@@ -10,6 +10,7 @@ use Wirechat\Wirechat\Livewire\Chat\Group\Links\Links;
 use Wirechat\Wirechat\Livewire\Chat\Group\Links\ListLinks;
 use Wirechat\Wirechat\Livewire\Chat\Group\Links\Send;
 use Wirechat\Wirechat\Livewire\Chat\Group\Links\Show;
+use Wirechat\Wirechat\Livewire\Chat\Group\Members\AddMembers;
 use Wirechat\Wirechat\Models\Group;
 use Wirechat\Wirechat\Policies\GroupPolicy;
 
@@ -22,6 +23,11 @@ class InviteGroupPolicy extends GroupPolicy
     public function manageInvites($user, Group $group, $actorParticipant = null): bool
     {
         return self::$answers[__FUNCTION__] ?? parent::manageInvites($user, $group, $actorParticipant);
+    }
+
+    public function inviteViaLink($user, Group $group, $actorParticipant = null): bool
+    {
+        return self::$answers[__FUNCTION__] ?? parent::inviteViaLink($user, $group, $actorParticipant);
     }
 
     public function manageJoinRequests($user, Group $group, $actorParticipant = null): bool
@@ -115,6 +121,20 @@ it('hides the join request count in group info when the policy denies an admin',
 
     Livewire::actingAs($this->owner)->test(Info::class, ['conversation' => $this->conversation])
         ->assertDontSeeHtml('group_info_join_requests_count');
+});
+
+it('does not offer or create an invite link while adding members when the policy denies an admin', function () {
+    InviteGroupPolicy::$answers = ['inviteViaLink' => false];
+
+    Livewire::actingAs($this->owner)->test(AddMembers::class, ['conversation' => $this->conversation])
+        ->assertSet('primaryInviteUrl', null);
+
+    expect($this->conversation->group->inviteLinks()->primary()->exists())->toBeFalse();
+
+    InviteGroupPolicy::$answers = [];
+
+    Livewire::actingAs($this->owner)->test(AddMembers::class, ['conversation' => $this->conversation])
+        ->assertNotSet('primaryInviteUrl', null);
 });
 
 it('refuses to delete a group when the panel has no delete chat action', function () {

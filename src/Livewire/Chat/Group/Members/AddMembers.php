@@ -273,7 +273,7 @@ class AddMembers extends ModalComponent
             return null;
         }
 
-        if (! $this->authParticipant?->isAdmin() && ! $this->group?->allowsMembersToInviteOthersViaLink()) {
+        if (! Access::group(auth()->user(), 'inviteViaLink', $this->group, $this->authParticipant)) {
             return null;
         }
 
