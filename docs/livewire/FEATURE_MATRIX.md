@@ -315,8 +315,7 @@ All classes are in `V/src/Attributes`, implemented by `V/src/Features/*/Base*.ph
   - Used: `mount`, `updating`, `updated*`, `hydrateLoadedMessages`, `mountHasPanel`/`hydrateHasPanel`, `hydrateReauthorizesDialog`. In line with docs.
 - Persistent middleware
   - Supported: yes (`V/src/Mechanisms/PersistentMiddleware`; default list at lines 20-29 holds auth and binding middleware).
-  - Used: none added. `routes/web.php:49-65` applies panel `getMiddleware()` and `getChatMiddleware()` to page routes; custom host middleware there is **not** re-run on Livewire update requests. `HasPanel::hydrateHasPanel` does re-check `canAccessWirechatPanel`.
-  - Adopt: **worth a decision**. A host that puts, say, a subscription or verified check in `middleware()` would expect it on actions too; either register panel middleware as persistent or document that it is page-only. Not tested.
+  - Used: yes, `Middleware\PersistPanelMiddleware` (tests/Feature/PersistentMiddlewareTest.php). It is the only class added to the persistent list and it sits on Wirechat's page routes; on an update it runs the panel's `middleware()`, plus `chatMiddleware()` on a chat page, without the `web` group, throttles, signature checks and `belongsToConversation`. Before, custom host middleware was not re-run on updates.
 - Release tokens
   - Supported: yes (`V/src/Features/SupportReleaseTokens/ReleaseToken.php:30-31`; per component `releaseToken()`).
   - Used: no.

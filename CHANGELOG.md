@@ -10,6 +10,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Panel middleware on Livewire updates
+- **Host-visible:** `middleware()` and `chatMiddleware()` of a panel now also run for the Livewire requests of its pages, not only when a page is loaded. Livewire itself repeated only a short list such as `auth`, so a subscription, verification or tenant check stopped nothing once the page was open. A middleware that denies or redirects now does so on the next action.
+- Not repeated: the `web` group, throttles, signed URL checks and `belongsToConversation` (components check membership themselves). A widget lives on a page of your application, so no panel middleware runs for it.
+- Your own routes are not affected: only `PersistPanelMiddleware`, which Wirechat's routes carry, is added to Livewire's persistent list. Run `php artisan route:cache` again if you cache routes.
+
 ### Search
 - On SQLite, the chat list, member, banned, past member and default user searches ignore upper and lower case for every letter ("zoë" finds "ZOË", "ß" finds "SS"), not for ASCII letters only. It is done by a `wirechat_fold()` function the package adds to the connection while searching; no columns or migrations. MySQL, MariaDB and PostgreSQL search as before. A `searchUsersUsing()` callback is unaffected; `Wirechat\Wirechat\Support\Like::orWhereContains($query, $column, $needle)` gives it the same search.
 

@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Route;
 use Wirechat\Wirechat\Http\Controllers\AttachmentController;
 use Wirechat\Wirechat\Http\Controllers\InviteController;
+use Wirechat\Wirechat\Middleware\PersistPanelMiddleware;
 use Wirechat\Wirechat\PanelRegistry;
 
 Route::name('wirechat.')
@@ -54,6 +55,8 @@ Route::name('wirechat.')
                     [
                         "wirechat.setPanel:{$panel->getId()}",
                         "wirechat.panelAccess:{$panel->getId()}",
+                        // Repeats the panel's own middleware on Livewire updates.
+                        PersistPanelMiddleware::class.":{$panel->getId()}",
                     ]
                 ))
                 ->group(function () use ($panel) {

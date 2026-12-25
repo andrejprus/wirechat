@@ -50,6 +50,7 @@ use Wirechat\Wirechat\Livewire\Pages\Chats as Index;
 use Wirechat\Wirechat\Livewire\Widgets\Wirechat;
 use Wirechat\Wirechat\Middleware\BelongsToConversation;
 use Wirechat\Wirechat\Middleware\EnsureWirechatPanelAccess;
+use Wirechat\Wirechat\Middleware\PersistPanelMiddleware;
 use Wirechat\Wirechat\Middleware\SetCurrentPanel;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Group;
@@ -304,6 +305,8 @@ class WirechatServiceProvider extends ServiceProvider
         $router->aliasMiddleware('belongsToConversation', BelongsToConversation::class);
         $router->aliasMiddleware('wirechat.setPanel', SetCurrentPanel::class);
         $router->aliasMiddleware('wirechat.panelAccess', EnsureWirechatPanelAccess::class);
+
+        Livewire::addPersistentMiddleware(PersistPanelMiddleware::class);
     }
 
     /**
