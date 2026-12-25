@@ -110,7 +110,7 @@ trait ReceivesLiveUpdates
     /** Events of other conversations are ignored; null listens to all. */
     protected function liveConversationId(): int|string|null
     {
-        return $this->conversation?->getKey();
+        return data_get($this, 'conversation')?->getKey();
     }
 
     /** Multiplies the panel's throttle for lists that are costly to render. */
