@@ -10,6 +10,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Search
+- On SQLite, the chat list, member, banned, past member and default user searches ignore upper and lower case for every letter ("zoë" finds "ZOË", "ß" finds "SS"), not for ASCII letters only. It is done by a `wirechat_fold()` function the package adds to the connection while searching; no columns or migrations. MySQL, MariaDB and PostgreSQL search as before. A `searchUsersUsing()` callback is unaffected; `Wirechat\Wirechat\Support\Like::orWhereContains($query, $column, $needle)` gives it the same search.
+
 ### Browser-facing surface
 - `handleComponentTermination()` can no longer be called from the browser (it redirected to any URL it was given). PHP callers are unchanged. The group member count and the invite lobby's invite, conversation and group are locked against client writes.
 
@@ -47,7 +50,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Deleting a group conversation now deletes the group as a model, so its cover, the cover file and its invite links go too; removing a group photo deletes the file. Files and rows already left behind are not cleaned up.
 - **Host-visible:** the pending message limit and the cooldown after a dismissal are the strictest of all registered panels with `messageRequests()`, whichever panel the request comes from. `createConversationWith()` now returns null, like `sendMessageRequestTo()`, for a sender the other person dismissed within the cooldown, unless they already have a conversation.
 - Saving a message no longer turns an empty, broken or JSON-null `meta` into SQL NULL, and a `meta` that holds a number, string or boolean no longer throws a TypeError. With encryption on, saving a new body still replaces such a value, because the envelope has to be stored.
-- `%` and `_` typed into the chat, member and default user searches now match themselves instead of acting as wildcards. Upper and lower case still follow the database: SQLite ignores case for ASCII letters only. A `searchUsersUsing()` callback is unaffected.
+- `%` and `_` typed into the chat, member and default user searches now match themselves instead of acting as wildcards. A `searchUsersUsing()` callback is unaffected.
 - Asking for a participant without global scopes no longer throws when the relation is loaded. A message whose reply you deleted for yourself is kept as deleted instead of removed for good. The recipient of a pending request can jump to a quoted message. A like, edit or invite send that fails no longer uses up a pending-request slot. `AttachmentResource` no longer swaps `attachable_id` and `attachable_type`. **Host-visible:** the send and open-chat rate-limit keys include the user morph type (`send-message:{type}:{id}`), and `wirechat:upgrade-morph-columns` exits with a failure on SQLite when a column needs converting, instead of reporting success, and leaves `varchar` columns alone.
 
 ### Fixes: group admin, drawers, group info, chat list and query counts

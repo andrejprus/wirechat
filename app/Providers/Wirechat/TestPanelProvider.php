@@ -6,6 +6,7 @@ use App\Models\User;
 use Wirechat\Wirechat\Http\Resources\WirechatUserResource;
 use Wirechat\Wirechat\Panel;
 use Wirechat\Wirechat\PanelProvider;
+use Wirechat\Wirechat\Support\Like;
 
 class TestPanelProvider extends PanelProvider
 {
@@ -39,7 +40,7 @@ class TestPanelProvider extends PanelProvider
                     User::query()
                         ->where(function ($q) use ($needle) {
                             foreach (['name'] as $field) {
-                                $q->orWhere($field, 'like', "%{$needle}%");
+                                Like::orWhereContains($q, $field, (string) $needle);
                             }
                         })
                         ->get()
