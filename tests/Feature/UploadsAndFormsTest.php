@@ -8,6 +8,8 @@ use Livewire\Livewire;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Livewire\Chat\Chat;
 use Wirechat\Wirechat\Livewire\Chat\Group\Info as GroupInfo;
+use Wirechat\Wirechat\Livewire\Chat\Group\Members\Members;
+use Wirechat\Wirechat\Livewire\Chats\Chats;
 use Wirechat\Wirechat\Livewire\New\Group as NewGroup;
 
 beforeEach(function () {
@@ -82,4 +84,15 @@ it('replaces the group photo and removes the old file', function () {
     expect($new->original_name)->toBe('new.png')->and($group->group->cover()->count())->toBe(1)
         ->and($disk->exists($old->file_path))->toBeFalse()->and($disk->exists($new->file_path))->toBeTrue()
         ->and($component->get('cover_url'))->toContain($new->file_name);
+});
+
+it('finds nothing for a search too long for SQLite, without an error', function () {
+    $owner = User::factory()->create();
+    test()->actingAs($owner);
+    $group = $owner->createGroup('g');
+    $needle = str_repeat('a', 60000);
+
+    Livewire::test(Members::class, ['conversation' => $group])->set('search', $needle)->assertOk()->assertCount('participants', 0);
+    Livewire::test(Chats::class)->set('search', $needle)->assertOk();
+    Livewire::test(NewGroup::class)->set('search', $needle)->assertOk()->assertSet('users', []);
 });
