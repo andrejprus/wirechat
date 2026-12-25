@@ -91,11 +91,13 @@ $chatShellStyles = trim(implode(' ', array_filter([
     conversationId:@js($conversation->id),
     conversationElement: document.getElementById('conversation'),
     loadEmojiPicker() {
-        if (!document.head.querySelector('script[src=\'https://cdn.jsdelivr.net/npm/emoji-picker-element@^1/index.js\']')) {
+        // An application may bundle emoji-picker-element itself; then nothing is loaded here.
+        if (!window.customElements.get('emoji-picker') && !document.head.querySelector('script[data-wirechat-emoji-picker]')) {
             let script = document.createElement('script');
             script.type = 'module';
             script.async = true; // Load asynchronously
-            script.src = 'https://cdn.jsdelivr.net/npm/emoji-picker-element@^1/index.js';
+            script.dataset.wirechatEmojiPicker = '';
+            script.src = @js(asset('vendor/wirechat/emoji/picker.js'));
             document.head.appendChild(script);
         }
     },

@@ -10,6 +10,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Breaking: assets are self-hosted, publish them
+The emoji picker (formerly from jsDelivr, with its emoji data) and the Figtree font (formerly from fonts.bunny.net) are now served by your application. Run this once after updating, or the emoji picker stays empty:
+
+```bash
+php artisan vendor:publish --tag=wirechat-assets --force
+```
+
+- The files are prebuilt in `dist/` and published to `public/vendor/wirechat`; they are also tagged `laravel-assets`. `wirechat:install` publishes them.
+- If you published the views (`wirechat-views`), your copies still load from the CDNs until you republish or edit them (`layouts/app.blade.php`, `livewire/chat/chat.blade.php`, `livewire/chat/partials/footer.blade.php`).
+
 ### Breaking: minimum versions
 - PHP 8.6 or newer is required. The package no longer installs on PHP 8.2 to 8.5.
 - Only Laravel 13 and Livewire 4 are supported. Laravel 11 and 12 and Livewire 3 were dropped.

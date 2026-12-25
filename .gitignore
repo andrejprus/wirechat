@@ -19,4 +19,5 @@ yarn-error.log
 /workbench/database/database.sqlite
 /workbench/node_modules
 /public/build
+/public/vendor
 /workbench/storage

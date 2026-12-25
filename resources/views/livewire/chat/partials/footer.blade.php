@@ -89,6 +89,7 @@
                             "w-full flex hidden sm:flex  inset-x-auto py-2 sm:px-4 py-1.5  "])>
 
                     <emoji-picker  dusk="emoji-picker" style="width: 100%"
+                        data-source="{{ asset('vendor/wirechat/emoji/data.json') }}"
                         class=" flex w-full h-full rounded-xl"></emoji-picker>
 
                     {{-- Clip-Arrow--}}

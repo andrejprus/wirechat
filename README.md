@@ -49,6 +49,33 @@ Tailwind 4 is [not designed to be used with Sass](https://tailwindcss.com/docs/c
 
 Do not load the package file with `@use`: Sass would inline it and Tailwind would then look for the package's classes in the wrong folders.
 
+## Assets (no CDN)
+
+Wirechat loads nothing from third-party servers. The emoji picker, its emoji data and the Figtree font are prebuilt files in the package's `dist/` folder, and your application serves them from `public/vendor/wirechat`:
+
+```bash
+php artisan vendor:publish --tag=wirechat-assets --force
+```
+
+`php artisan wirechat:install` runs this for you. Publish again after updating the package. A standard Laravel `composer.json` already does so: its `post-update-cmd` publishes the `laravel-assets` tag, which includes these files. On a server without internet access, deploy `public/vendor/wirechat` together with your application.
+
+- If you use your own layout and want the font, add `<link href="{{ asset('vendor/wirechat/fonts/figtree.css') }}" rel="stylesheet">`.
+- To bundle the picker with your own Vite instead, `npm install emoji-picker-element` and `import 'emoji-picker-element';` in your JavaScript. Wirechat then does not load its copy. The emoji data still comes from the published `emoji/data.json`.
+- Published views (`wirechat-views`) keep their old markup, which still uses the CDNs. Republish them, or port the changes to your copies of `layouts/app.blade.php`, `livewire/chat/chat.blade.php` and `livewire/chat/partials/footer.blade.php`.
+- Over plain HTTP (for example `http://192.168.x.x`), the emoji picker needs a web server that sends an `ETag` header for `emoji/data.json`, or it stays empty. nginx and Apache do so by default; `php artisan serve` and `php -S` do not. With HTTPS or on `localhost` it works either way.
+
+Maintainers update the bundled versions (pinned in `workbench/package-lock.json`) like this, then commit `dist/`:
+
+```bash
+cd workbench
+npm update emoji-picker-element emoji-picker-element-data @fontsource/figtree
+npm run build
+```
+
+`npm` and `composer` need their registries (or a mirror or cache of them) to install and update. Running the application does not.
+
+---
+
 ## Documentation 📚  
 Explore the full documentation to get started and unlock Wirechat's potential:  
 👉 [**Wirechat Documentation**](https://wirechat.namuio.com)  
@@ -67,6 +94,7 @@ git clone https://github.com/YOUR-USERNAME/wirechat.git
 cd wirechat
 composer install
 cp .env.example .env
+(cd workbench && npm ci && npm run build)
 ```
 
 The package uses the workbench application for local development and Orchestra Testbench for automated tests.

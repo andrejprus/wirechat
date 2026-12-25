@@ -96,6 +96,12 @@ class WirechatServiceProvider extends ServiceProvider
                 __DIR__.'/../resources/views' => resource_path('views/vendor/wirechat'),
             ], 'wirechat-views');
 
+            // Self-hosted emoji picker, emoji data and fonts. Laravel applications
+            // republish the "laravel-assets" tag after every composer update.
+            $this->publishes([
+                __DIR__.'/../dist' => public_path('vendor/wirechat'),
+            ], ['wirechat-assets', 'laravel-assets']);
+
             // Publish language files
             $this->publishes([
                 __DIR__.'/../lang' => lang_path('vendor/wirechat'),

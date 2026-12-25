@@ -14,6 +14,7 @@
 - Follow-up: add icons everywhere on the login, registration and password forms.
 - Follow-up: align all objects (findings of the alignment audit).
 - Follow-up: fully and completely update the Livewire code (Livewire 4 idioms).
+- Follow-up: remove all CDNs, use only node_modules, so the system updates and runs offline on an own server.
 
 ## Acceptance criteria
 
@@ -66,7 +67,7 @@ Done. The demo runs at https://wirechat.test on a SQLite file.
 ## Setup from a fresh clone
 
     composer install
-    (cd workbench && npm install && npm run build)
+    (cd workbench && npm ci && npm run build)
     mkdir -p workbench/storage/app/public
     ln -s ../workbench/storage/app/public public/storage
     workbench/scripts/testbench.sh migrate:fresh --force   # erases the demo data; seeds the five users
@@ -201,3 +202,17 @@ In EnvKit: add the project folder as site `wirechat` and set its PHP version to 
 - Headless Chrome, full page and widget: no console errors, except the expected 404 when `open-attachment` names a message that does not exist. Demo database and uploads were restored from a backup afterwards; the temporary widget route was removed.
 - Seen, not changed: the member count in group info does not rise after a join request is approved until reload (`totalParticipants` is set only in `mount()`); the group name check button also calls `saveDescription()`.
 - `AGENTS.md` still lists PHP 8.1+, Laravel 10+ and Livewire 3.
+
+## Self-hosted assets, no CDN (2026-12-25)
+
+- [x] No runtime request leaves the server: the emoji picker, its English emoji data and Figtree are built from `node_modules` (pinned in `workbench/package-lock.json`) into the committed `dist/`, published to `public/vendor/wirechat` (`wirechat-assets`, `laravel-assets`). The unused workbench layout with the unpkg Tailwind 2 link is deleted.
+- `npm run build` in `workbench/` rebuilds `dist/` and copies it to the demo's `public/vendor/wirechat` (git-ignored). `vendor:publish` through Testbench writes into the Testbench skeleton, not the demo's `public/`.
+- Guard: `tests/Feature/LocalAssetsTest.php` (external hosts in source and `dist/`, rendered chat, `dist/` against the lock file). Seen to fail with a CDN tag added.
+- `npm ci`, `npm run build`, `view:clear`, `vendor/bin/pest` on a fresh copy (1280 passed, 2 skipped), Pint, `verify-preview.sh` passed. `wirechat:install` run in a copy (Testbench skeleton, not a fresh Laravel application).
+- Headless Chrome with other hosts blocked, no external request: sign-in pages, chat list, chats, info and group drawers, members, links, requests, permissions, new chat and group, settings, invite, 403/404 on https://wirechat.test; widget, docked picker, sending an emoji and the signed-out invite on a copy.
+- The demo does not set Figtree as its font (as before); the local files were checked with `document.fonts.load`.
+- The demo logs "more efficient if the dataSource server exposes an ETag header": EnvKit's nginx sends no ETag, so the picker reloads the data (441 KB). It works.
+- Only English emoji data is shipped, as before.
+- Over plain HTTP on a LAN host name the picker stays empty if the server sends no `ETag` for `emoji/data.json` (`crypto.subtle` is missing there); with an `ETag` it works (both reproduced). Serve with HTTPS, or keep ETags on. Noted in the README.
+- Bundling `emoji-picker-element` through the application's Vite was tried in a copy: the published `picker.js` is not loaded, `data.json` comes from the server, no external request.
+- Seen, not changed: on an insecure origin `chat.blade.php` logs an error reading `navigator.serviceWorker.controller`.

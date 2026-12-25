@@ -33,6 +33,15 @@ class InstallWirechat extends Command
             }
         }
 
+        // Generated files served by the application itself: always overwrite.
+        $this->comment('Publishing assets...');
+        $this->call('vendor:publish', [
+            '--provider' => WirechatServiceProvider::class,
+            '--tag' => 'wirechat-assets',
+            '--force' => true,
+        ]);
+        $this->info('[✓] Published assets');
+
         // create storage sym link
         $this->comment('Creating storage symlink...');
 
