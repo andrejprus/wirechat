@@ -179,7 +179,7 @@ test('a pending recipient gets a placeholder and no file until accepting', funct
 
     expect(json_encode($component->snapshot))->not->toContain($attachment->file_name);
 
-    firstContactChat($recipient, $conversation)->call('download', encrypt($attachment->id))->assertStatus(403);
+    firstContactChat($recipient, $conversation)->call('download', encrypt($attachment->id))->assertStatus(404);
     firstContactChat($recipient, $conversation)->call('downloadMessageAttachment', encrypt($attachment->attachable_id))->assertStatus(403);
 
     Livewire::actingAs($recipient)->test(Requests::class, ['panel' => testPanelProvider()->getId()])
@@ -435,7 +435,7 @@ test('a pending recipient cannot fetch a file through any panel', function (?str
     $attachment = sendPendingImage($sender, $conversation);
     $url = attachmentUrl($attachment, $panel);
 
-    $this->actingAs($recipient)->get($url)->assertForbidden();
+    $this->actingAs($recipient)->get($url)->assertNotFound();
     $this->actingAs($sender)->get($url)->assertOk();
 
     $conversation->acceptMessageRequestFor($recipient, $recipient);
@@ -450,12 +450,12 @@ test('a pending recipient who was made a member gets no file through any panel',
     // Only host code can reach this state: the request is still pending.
     $conversation->addParticipant($recipient);
 
-    $this->actingAs($recipient)->get(attachmentUrl($attachment, $panel))->assertForbidden();
+    $this->actingAs($recipient)->get(attachmentUrl($attachment, $panel))->assertNotFound();
 
     Livewire::actingAs($recipient)->test(Chat::class, ['conversation' => $conversation->id, 'panel' => 'open'])
         ->assertDontSee($attachment->file_name, false)
         ->call('download', encrypt($attachment->id))
-        ->assertStatus(403);
+        ->assertStatus(404);
 })->with(['requests on' => 'test', 'requests off' => 'open', 'unknown' => 'nope', 'none' => null]);
 
 test('the pending limit holds in a panel without message requests', function () {

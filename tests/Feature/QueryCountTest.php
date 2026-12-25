@@ -190,7 +190,7 @@ it('downloads without rendering the chat again and still refuses', function () {
     chatOverDays($stranger, 1);
     $foreign = Wirechat::attachmentModelClass()::query()->latest('id')->firstOrFail();
 
-    $chat->call('download', encrypt($foreign->id))->assertForbidden();
+    $chat->call('download', encrypt($foreign->id))->assertNotFound();
 });
 
 /** The HTML the last update sent, null when the component did not render. */

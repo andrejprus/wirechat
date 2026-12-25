@@ -45,17 +45,18 @@ class ShowAttachmentRequest extends FormRequest
     {
         $user = Auth::user();
         abort_unless($user !== null, 401);
-        abort_unless(Access::panel($user, $this->panel), 403);
+        abort_unless(Access::panel($user, $this->panel), 404);
 
         return true;
     }
 
     /**
      * The requested attachment, or a 404. Whether the user may have it is
-     * checked by the controller, which answers 403.
+     * checked by the controller, which answers the same 404. modelOrFail() is
+     * not used: its JSON error names the missing id.
      */
     public function attachment(): Attachment
     {
-        return $this->modelOrFail('attachment', Wirechat::attachmentModelClass());
+        return $this->model('attachment', Wirechat::attachmentModelClass()) ?? abort(404);
     }
 }

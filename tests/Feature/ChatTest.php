@@ -2973,7 +2973,7 @@ describe('Sending messages ', function () {
 
         Livewire::actingAs($intruder)->test(ChatBox::class, ['conversation' => $intruderConversation->id])
             ->call('download', encrypt($attachment->id))
-            ->assertStatus(403);
+            ->assertStatus(404);
 
         Livewire::actingAs($auth)->test(ChatBox::class, ['conversation' => $conversation->id])
             ->call('download', encrypt($attachment->id))

@@ -7,6 +7,7 @@ use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Testing\TestResponse;
 use Livewire\Livewire;
 use Wirechat\Wirechat\Livewire\Chat\Chat;
 use Wirechat\Wirechat\Models\Attachment;
@@ -71,8 +72,24 @@ it('answers a missing id with 404', function () {
 it('refuses an attachment of a conversation the user is not in', function () {
     [, , $url] = requestAttachment();
 
-    $this->actingAs(User::factory()->create())->get($url)->assertForbidden();
+    $this->actingAs(User::factory()->create())->get($url)->assertNotFound();
 });
+
+it('gives a signed-in user the same answer for a missing attachment and a forbidden one', function (string $who) {
+    config(['app.debug' => false]);
+    [, $attachment, $url] = requestAttachment();
+    $user = $who === 'outsider' ? User::factory()->create() : User::factory()->unverified()->create();
+    $answers = fn (): array => array_map(
+        fn (TestResponse $response): array => [$response->getStatusCode(), $response->getContent()],
+        [$this->actingAs($user)->get($url), $this->actingAs($user)->getJson($url)],
+    );
+
+    $forbidden = $answers();
+    $attachment->delete();
+
+    expect($answers())->toBe($forbidden)
+        ->and(array_column($forbidden, 0))->toBe([404, 404]);
+})->with(['outsider', 'without panel access']);
 
 it('takes the id from the route, not from the query string', function () {
     [$sender, $own, $url] = requestAttachment();
@@ -87,7 +104,7 @@ it('checks the user before it looks the id up', function () {
     [, $attachment, $url] = requestAttachment();
 
     $this->get(missingUrl($url, $attachment))->assertUnauthorized();
-    $this->actingAs(User::factory()->unverified()->create())->get(missingUrl($url, $attachment))->assertForbidden();
+    $this->actingAs(User::factory()->unverified()->create())->get(missingUrl($url, $attachment))->assertNotFound();
 });
 
 it('accepts a user of another guard of the panel', function () {
@@ -98,7 +115,7 @@ it('accepts a user of another guard of the panel', function () {
     testPanelProvider()->guards(['web', 'admin'])->attachments();
     [$sender, , $url] = requestAttachment();
 
-    $this->actingAs(Admin::factory()->create(), 'admin')->get($url)->assertForbidden();
+    $this->actingAs(Admin::factory()->create(), 'admin')->get($url)->assertNotFound();
     auth('admin')->logout();
     $this->actingAs($sender, 'web')->get($url)->assertOk();
 });

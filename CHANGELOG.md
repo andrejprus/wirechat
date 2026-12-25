@@ -10,6 +10,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security: a forbidden attachment answers like a missing one
+A signed-in user now gets **404** (was 403) for an attachment they may not have: not a member of the conversation, a file hidden by a pending message request, or no access to the panel. The answer is the same as for an id that does not exist, so attachment ids cannot be probed. This applies to the protected attachment route and to the `download` action. A guest still gets 401. Application code or tests that expect 403 here need updating.
+
 ### Security: the panel a visitor picks no longer lifts message-request protection
 Panels are chosen by the client (`?panel=`, component arguments), and several panels share the same conversations. While a request is pending, its rules now come from any registered panel with `messageRequests()` when the current one has them off:
 
@@ -21,10 +24,10 @@ Panels are chosen by the client (`?panel=`, component arguments), and several pa
 With no panel using message requests, nothing changes.
 
 ### Form requests on the package's HTTP routes
-The attachment and invite routes validate and authorize in `Http\Requests\ShowAttachmentRequest` and `Http\Requests\InviteRequest`. Addresses, response codes and redirects are unchanged.
+The attachment and invite routes validate and authorize in `Http\Requests\ShowAttachmentRequest` and `Http\Requests\InviteRequest`. The move itself changes no address, response code or redirect (for the attachment 404, see above).
 
 - **Subclasses of the controllers:** `AttachmentController::show()` now takes `ShowAttachmentRequest $request`; `InviteController::show()` and `join()` take `InviteRequest $request`, without the `$attachment` / `$token` argument. The protected `InviteController::resolveInvite()` is gone.
-- The attachment is looked up with Laravel's `modelOrFail()` request helper (added in Laravel 13.44, covered by the existing ^13.47 requirement), using the configured attachment model. Invites are looked up by token; the helpers only look up primary keys.
+- The attachment is looked up with Laravel's `model()` request helper (added in Laravel 13.44, covered by the existing ^13.47 requirement), using the configured attachment model. Invites are looked up by token; the helpers only look up primary keys.
 - `FormRequest::failOnUnknownFields()` in an application does not apply to these two requests.
 - The demo's sign-in forms use form requests too (`app/Http/Requests/Auth`, not distributed).
 

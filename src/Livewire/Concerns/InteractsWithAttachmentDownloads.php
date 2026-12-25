@@ -29,7 +29,7 @@ trait InteractsWithAttachmentDownloads
 
     protected function completeDownload(int $attachmentId): StreamedResponse
     {
-        $attachment = Wirechat::attachmentModelClass()::query()->findOrFail($attachmentId);
+        $attachment = Wirechat::attachmentModelClass()::query()->find($attachmentId) ?? abort(404);
         $this->authorizeAttachmentDownload($attachment);
 
         $path = $attachment->file_path ?? $attachment->file_name;
@@ -40,6 +40,10 @@ trait InteractsWithAttachmentDownloads
         return Storage::disk($this->storageDisk())->download($path, $downloadName);
     }
 
+    /**
+     * A signed-in user who may not have the file gets the same 404 as for a
+     * file that does not exist, so attachments cannot be probed.
+     */
     protected function authorizeAttachmentDownload(Attachment $attachment): void
     {
         $auth = auth()->user();
@@ -48,11 +52,11 @@ trait InteractsWithAttachmentDownloads
 
         $conversation = $this->resolveAttachmentConversation($attachment);
 
-        abort_unless($conversation !== null && Access::conversation($auth, 'viewChat', $conversation), 403);
+        abort_unless($conversation !== null && Access::conversation($auth, 'viewChat', $conversation), 404);
 
         $panel = method_exists($this, 'panel') ? $this->panel() : Wirechat::currentPanel();
 
-        abort_if($conversation->hidesAttachmentsFrom($auth, $panel), 403);
+        abort_if($conversation->hidesAttachmentsFrom($auth, $panel), 404);
     }
 
     protected function resolveAttachmentConversation(Attachment $attachment): ?Conversation

@@ -38,7 +38,7 @@ it('serves a protected attachment to members only', function () {
     expect($url)->toContain('/wirechat/attachments/'.$attachment->id);
 
     $this->actingAs($peer)->get($url)->assertOk()->assertHeader('X-Content-Type-Options', 'nosniff');
-    $this->actingAs(User::factory()->create())->get($url)->assertForbidden();
+    $this->actingAs(User::factory()->create())->get($url)->assertNotFound();
     auth()->logout();
     $this->get($url)->assertUnauthorized();
 });
