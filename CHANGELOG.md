@@ -10,6 +10,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security: Livewire 4.4.13 or newer is required
+**Requires `livewire/livewire` ^4.4.13** (was ^4.0), so that an application cannot install a release with a published advisory: [GHSA-vw9g-2c4c-g767](https://github.com/advisories/GHSA-vw9g-2c4c-g767) (below 4.4.9), [GHSA-mhf7-xp6r-6qrc](https://github.com/advisories/GHSA-mhf7-xp6r-6qrc) (4.3.0 to below 4.4.8) and [GHSA-g3hc-697w-wm82](https://github.com/advisories/GHSA-g3hc-697w-wm82) (up to 4.3.3). If Composer cannot update, run `composer update wirechat/wirechat livewire/livewire`.
+
 ### Accessibility: text contrast meets WCAG 2.2 AA
 Text now reaches 4.5:1 with the default colours, in light and dark. Mostly one shade darker (light) or lighter (dark) for muted, primary and error text, and input placeholders.
 

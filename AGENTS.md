@@ -52,7 +52,7 @@ Main runtime dependencies from `composer.json`:
 
 - PHP `^8.6`
 - Laravel `^13`
-- Livewire `^4.0`
+- Livewire `^4.4.13` (older 4.x releases have security advisories)
 - Laravel Prompts
 
 Main dev/test tooling:

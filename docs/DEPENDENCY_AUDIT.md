@@ -18,7 +18,7 @@
 | Пакет | Установлено | Где объявлен | Результат |
 | --- | --- | --- | --- |
 | `laravel/framework` | 13.49.0 | `require` `^13.47` | актуален |
-| `livewire/livewire` | 4.4.13 | `require` `^4.0` | актуален |
+| `livewire/livewire` | 4.4.13 | `require` `^4.4.13` | актуален; ниже 4.4.9 есть security advisories |
 | `laravel/prompts` | 0.3.29 | `require` `^0.3.5` | актуален |
 | `laravel/pint` | 1.33.0 | `require-dev` | актуален |
 | `larastan/larastan` | 3.16.0 | `require-dev` | актуален |
