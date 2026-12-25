@@ -5,6 +5,7 @@ use Wirechat\Wirechat\Events\MessageCreated;
 use Wirechat\Wirechat\Events\MessageDeleted;
 use Wirechat\Wirechat\Livewire\Chat\Chat;
 use Wirechat\Wirechat\Livewire\Chat\Group\Info;
+use Wirechat\Wirechat\Livewire\Chat\Group\Join\Requests;
 use Wirechat\Wirechat\Livewire\Chat\Group\Members\Members;
 use App\Models\User;
 
@@ -83,3 +84,13 @@ test('blocking a member updates the list without a second request', function () 
         ->assertDispatched('participantsCountUpdated')
         ->assertDontSee('Friend');
 });
+
+test('reviewing all join requests refreshes the group info once', function (string $action) {
+    $group = $this->auth->createGroup('My Group');
+    testPanelProvider()->groupInvitations();
+    $group->group->requestToJoin($this->friend);
+
+    $dialog = Livewire::actingAs($this->auth)->test(Requests::class, ['conversation' => $group])->call($action);
+
+    expect(collect($dialog->effects['dispatches'])->where('name', 'refreshGroupInfo'))->toHaveCount(1);
+})->with(['approveAll', 'dismissAll']);

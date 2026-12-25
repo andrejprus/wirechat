@@ -151,8 +151,6 @@ class Requests extends ModalComponent
                 type: ($refusedCount > 0 ? ToastType::Warning : ToastType::Success)->value,
                 message: implode(' ', $messages),
             );
-
-            $this->dispatch('refreshGroupInfo')->to(Info::class);
         }
     }
 
@@ -176,8 +174,6 @@ class Requests extends ModalComponent
                 type: ToastType::Success->value,
                 message: trans_choice('wirechat::chat.group.join.requests.messages.dismissed_all_success', $dismissedCount, ['count' => $dismissedCount]),
             );
-
-            $this->dispatch('refreshGroupInfo')->to(Info::class);
         }
     }
 
