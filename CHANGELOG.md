@@ -16,12 +16,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Parallel requests take turns, on SQLite too: accepting and dismissing a message request (the loser no longer deletes an accepted conversation; `dismissMessageRequestFor()` returns null then), approving and dismissing a join request, two join requests of one user, releasing pending message slots, and banning while the member rejoins. Approving or dismissing a join request closes every pending request of that user. **Host-visible:** the losing action answers 404, and `acceptMessageRequestFor()` and `dismissMessageRequestFor()` no longer trust a loaded `messageRequests` relation.
 - Two requests creating a group's primary invite link at once no longer leave two, and "reset link" revokes every active primary link of the panel.
 - A database that stays locked through the retries shows a "busy" toast in the group dialogs instead of an error page, and "approve all" goes on with the other requests. New translation key `wirechat::errors.busy`.
-- The "send invite link" dialog refuses a link that was revoked, has expired or used up, or belongs to another panel.
 - The "send invite link" dialog refuses a link that was revoked, has expired or used up (410), or belongs to another panel (404).
 - A group member whose user account was deleted no longer breaks the member list; it is shown as "User" and can be removed, banned and unbanned. Republish `chat/group/members/list.blade.php` if you published it.
-- A group member whose user account was deleted no longer breaks the member list; it is shown as "User" and can be removed, banned and unbanned. Republish `chat/group/members/list.blade.php` if you published it.
 - Sending or receiving a message after jumping to an older one no longer leaves a permanent gap: your own message reloads the latest messages, an incoming one waits for "load newer".
-- Deleting a message for everyone is now broadcast on the current panel's channel instead of the default panel's, so other people in a second panel see it disappear.
 - Deleting a message for everyone is now broadcast on the current panel's channel instead of the default panel's, so other people in a second panel see it disappear.
 
 ### Fixes: group admin, drawers, group info, chat list and query counts
