@@ -1,9 +1,3 @@
-@php
-       $authIsAdminInGroup=  $participant?->isAdmin();
-       $authIsOwner=  $participant?->isOwner();
-       $isGroup=  $conversation?->isGroup();
-
-    @endphp
 
 <div x-data="{ openMemberMenu: null }"
     x-ref="members"
@@ -66,16 +60,17 @@
 
                 <ul class="overflow-auto flex flex-col">
 
-                    @foreach ($participants as $key => $participant)
-                        @php
-                            $loopParticipantIsAuth = $participant->isParticipantable(auth()->user());
-                            $canMessageParticipant = $this->canMessageParticipant($participant);
-                            $participantActionId = (string) $participant->id;
-                            $canManageMember = $authIsAdminInGroup || $authIsOwner;
-                            $canToggleMemberAdmin = $authIsOwner && ! $loopParticipantIsAuth;
-                            $canRemoveOrBanMember = $canManageMember && ! $participant->isOwner() && ! $loopParticipantIsAuth && ! $participant->isAdmin();
-                            $hasMemberActions = $canMessageParticipant || $canToggleMemberAdmin || $canRemoveOrBanMember;
-                        @endphp
+                    @foreach ($memberRows as [
+                        'key' => $key,
+                        'participant' => $participant,
+                        'loopParticipantIsAuth' => $loopParticipantIsAuth,
+                        'canMessageParticipant' => $canMessageParticipant,
+                        'participantActionId' => $participantActionId,
+                        'canManageMember' => $canManageMember,
+                        'canToggleMemberAdmin' => $canToggleMemberAdmin,
+                        'canRemoveOrBanMember' => $canRemoveOrBanMember,
+                        'hasMemberActions' => $hasMemberActions,
+                    ])
                         <li x-data="{ memberMenuId: {{ $participant->id }} }" x-ref="button" wire:key="member-{{ $participant->id }}"
                             @if ($hasMemberActions)
                                 @click="openMemberMenu = openMemberMenu === memberMenuId ? null : memberMenuId"

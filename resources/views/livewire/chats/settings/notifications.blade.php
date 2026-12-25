@@ -12,10 +12,7 @@
 
     <div class="divide-y divide-zinc-200 px-4 dark:divide-zinc-800">
         @foreach (['enabled', 'messages', 'groups', 'previews', 'sound'] as $key)
-            @php
-                $locked = $key !== 'enabled' && ! $this->enabled;
-            @endphp
-            <div wire:key="notification-{{ $key }}" @class(['flex items-center justify-between gap-4 py-4 text-left', 'opacity-50' => $locked])>
+            <div wire:key="notification-{{ $key }}" @class(['flex items-center justify-between gap-4 py-4 text-left', 'opacity-50' => $key !== 'enabled' && ! $this->enabled])>
                 <div class="min-w-0">
                     <h3 class="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
                         {{ __('wirechat::chats.settings.notifications.options.'.$key.'.label') }}
@@ -27,7 +24,7 @@
                 <button
                     type="button"
                     class="relative h-6 w-11 shrink-0 rounded-full bg-zinc-300 transition disabled:cursor-not-allowed dark:bg-zinc-700"
-                    @disabled($locked)
+                    @disabled($key !== 'enabled' && ! $this->enabled)
                     @style($this->{$key} ? ['background-color: var(--wc-brand-primary)'] : [])
                     wire:click="toggleNotificationSetting(@js($key))"
                     aria-pressed="{{ $this->{$key} ? 'true' : 'false' }}"

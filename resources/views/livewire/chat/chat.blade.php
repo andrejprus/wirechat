@@ -1,15 +1,6 @@
 @use('Wirechat\Wirechat\Helpers\Helper')
 @use('Wirechat\Wirechat\Facades\Wirechat')
 
-@php
-$primaryColor = isset($this->panel()->getColors()['primary']) ? $this->panel()->getColors()['primary'][500] : 'oklch(0.623 0.214 259.815)';
-$hasEmojiPicker= $this->panel()->hasEmojiPicker();
-$chatShellClass = trim('w-full transition wc-scrollbar-theme bg-[var(--wc-light-primary)] dark:bg-[var(--wc-dark-primary)] overflow-hidden h-full relative '.$this->getUiClass());
-$chatShellStyles = trim(implode(' ', array_filter([
-    'contain:content;',
-    $this->getUiStyles(),
-])));
-@endphp
 
 
 @if($hasEmojiPicker)
@@ -168,8 +159,8 @@ $chatShellStyles = trim(implode(' ', array_filter([
 
 
 "
-    class="{{ $chatShellClass }}"
-    style="{{ $chatShellStyles }}">
+    class="{{ trim('w-full transition wc-scrollbar-theme bg-[var(--wc-light-primary)] dark:bg-[var(--wc-dark-primary)] overflow-hidden h-full relative '.$this->getUiClass()) }}"
+    style="{{ trim(implode(' ', array_filter(['contain:content;', $this->getUiStyles()]))) }}">
 
     <div class=" flex flex-col  grow h-full   relative ">
         {{-- ---------- --}}

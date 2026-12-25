@@ -1,16 +1,6 @@
 <div id="group-info-modal" class="bg-[var(--wc-light-primary)] dark:bg-[var(--wc-dark-primary)]     min-h-screen">
 
 
-    @php
-        $authIsAdminInGroup = $participant?->isAdmin();
-        $authIsOwner = $participant?->isOwner();
-        $isGroup = $conversation?->isGroup();
-        $group = $conversation?->group;
-        $canManageJoinRequests = $this->panel()->hasGroupInvitations() && $group?->requiresInviteApproval()
-            && \Wirechat\Wirechat\Support\Access::group(auth()->user(), 'manageJoinRequests', $group, $participant);
-        $canUseInviteLinks = $this->panel()->hasGroupInvitations()
-            && \Wirechat\Wirechat\Support\Access::group(auth()->user(), 'inviteViaLink', $group, $participant);
-    @endphp
 
     <section class="flex gap-3 z-10 items-center px-7 py-3 sticky top-0 bg-[var(--wc-light-primary)] dark:bg-[var(--wc-dark-primary)]">
         <button type="button" aria-label="{{ __('wirechat::chat.accessibility.close') }}" wire:click="$dispatch('closeChatDrawer')" class="cursor-pointer rounded-full p-1.5 transition-colors hover:bg-zinc-100 dark:hover:bg-zinc-800 outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500"> <svg class="size-5"

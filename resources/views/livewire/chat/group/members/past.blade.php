@@ -28,15 +28,6 @@
             @else
                 <ul class="divide-y divide-zinc-200 dark:divide-zinc-700">
                     @foreach ($pastMembers as $pastMember)
-                        @php
-                            $reason = $pastMember->pastMembershipReason();
-                            $reasonLabel = match ($reason) {
-                                'blocked' => __('wirechat::chat.group.past_members.labels.reason_blocked'),
-                                'removed' => __('wirechat::chat.group.past_members.labels.reason_removed'),
-                                default => __('wirechat::chat.group.past_members.labels.reason_left'),
-                            };
-                            $atLabel = $pastMember->pastMembershipAt()?->diffForHumans();
-                        @endphp
 
                         <li class="py-4" wire:key="past-member-{{ $pastMember->id }}">
                             <div class="flex items-start gap-3">
@@ -48,9 +39,13 @@
                                         <p class="truncate text-sm text-gray-500 dark:text-gray-400">
                                             {{ $pastMember->participantable?->wirechat_subtitle }}</p>
                                     @endif
-                                    <p class="text-sm text-gray-600 dark:text-gray-300">{{ $reasonLabel }}</p>
-                                    @if ($atLabel)
-                                        <p class="text-xs text-gray-500 dark:text-gray-400">{{ __('wirechat::chat.group.past_members.labels.at', ['time' => $atLabel]) }}</p>
+                                    <p class="text-sm text-gray-600 dark:text-gray-300">{{ match ($pastMember->pastMembershipReason()) {
+                                        'blocked' => __('wirechat::chat.group.past_members.labels.reason_blocked'),
+                                        'removed' => __('wirechat::chat.group.past_members.labels.reason_removed'),
+                                        default => __('wirechat::chat.group.past_members.labels.reason_left'),
+                                    } }}</p>
+                                    @if ($pastMember->pastMembershipAt()?->diffForHumans())
+                                        <p class="text-xs text-gray-500 dark:text-gray-400">{{ __('wirechat::chat.group.past_members.labels.at', ['time' => $pastMember->pastMembershipAt()?->diffForHumans()]) }}</p>
                                     @endif
                                 </div>
                             </div>

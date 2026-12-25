@@ -238,6 +238,12 @@ class Group extends ModalComponent
     public function render()
     {
 
-        return view('wirechat::livewire.new.group', ['maxGroupMembers' => $this->panel()->getMaxGroupMembers()]);
+        return view('wirechat::livewire.new.group', [
+            'maxGroupMembers' => $this->panel()->getMaxGroupMembers(),
+            'userRows' => collect($this->users)->map(fn (array $user): array => [
+                'user' => $user,
+                'needsContact' => (bool) ($user['needs_contact'] ?? false),
+            ])->values()->all(),
+        ]);
     }
 }

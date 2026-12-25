@@ -1,15 +1,11 @@
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" >
-@php
-    $currentPanel= \Wirechat\Wirechat\Facades\Wirechat::currentPanel();
-    $title = $currentPanel->getHeading()?? config('app.name', 'Laravel');
-@endphp
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <title>{{ $title }}</title>
+    <title>{{ \Wirechat\Wirechat\Facades\Wirechat::currentPanel()->getHeading() ?? config('app.name', 'Laravel') }}</title>
 
       <!--THEME:--ADD TO TOP OT PREVENT FLICKERING -->
       <script>
@@ -40,8 +36,8 @@
       </script>
 
     {{--Set up Favicon--}}
-    @if($currentPanel->hasFavicon())
-        <link rel="icon" href="{{ $currentPanel->getFavicon() }}" />
+    @if(\Wirechat\Wirechat\Facades\Wirechat::currentPanel()->hasFavicon())
+        <link rel="icon" href="{{ \Wirechat\Wirechat\Facades\Wirechat::currentPanel()->getFavicon() }}" />
     @endif
 
     <!-- Fonts -->

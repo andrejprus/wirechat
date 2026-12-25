@@ -113,12 +113,13 @@
 
             <ul class="overflow-auto flex flex-col">
 
-                @foreach ($users as $key => $user)
-                    @php
-                        $isAlreadyAParticipant = $user['belongsToConversation'];
-                        $isBanned = (bool) ($user['isBanned'] ?? false);
-                        $needsContact = ! $isAlreadyAParticipant && (bool) ($user['needsContact'] ?? false);
-                    @endphp
+                @foreach ($userRows as [
+                    'key' => $key,
+                    'user' => $user,
+                    'isAlreadyAParticipant' => $isAlreadyAParticipant,
+                    'isBanned' => $isBanned,
+                    'needsContact' => $needsContact,
+                ])
                     <li
                         wire:key="users-{{ md5((string) $user['type']) }}-{{ $user['id'] }}"
                         @class([

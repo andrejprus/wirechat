@@ -196,6 +196,23 @@ class Requests extends ModalComponent
         return $this->navigateToChat($conversation->id);
     }
 
+    /**
+     * The listed requests with the other person and a preview of their last message.
+     */
+    protected function requestRows(bool $isIncomingTab): array
+    {
+        return $this->currentRequests->map(function (MessageRequest $request) use ($isIncomingTab): array {
+            $lastMessage = $request->conversation?->lastMessage;
+
+            return [
+                'request' => $request,
+                'peer' => $isIncomingTab ? $request->sender : $request->recipient,
+                'preview' => $lastMessage?->body
+                    ?: ($lastMessage?->isAttachment() ? '📎 '.__('wirechat::chats.labels.attachment') : __('wirechat::chats.requests.labels.no_message')),
+            ];
+        })->values()->all();
+    }
+
     protected function resolveDefaultTab(): string
     {
         if ($this->incomingRequests->isNotEmpty()) {
@@ -209,6 +226,15 @@ class Requests extends ModalComponent
 
     public function render()
     {
-        return view('wirechat::livewire.chats.requests');
+        $isIncomingTab = $this->activeTab === MessageRequestTab::Incoming->value;
+
+        return view('wirechat::livewire.chats.requests', [
+            'incomingRequests' => $this->incomingRequests,
+            'outgoingRequests' => $this->outgoingRequests,
+            'currentRequests' => $this->currentRequests,
+            'hasRequests' => $this->hasRequests,
+            'isIncomingTab' => $isIncomingTab,
+            'requestRows' => $this->requestRows($isIncomingTab),
+        ]);
     }
 }

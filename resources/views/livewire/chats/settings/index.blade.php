@@ -1,7 +1,3 @@
-@php
-    $auth = auth()->user();
-@endphp
-
 <div class="flex min-h-full flex-col bg-zinc-50 text-zinc-900 dark:bg-zinc-900 dark:text-zinc-100">
     <header class="sticky top-0 z-10 border-b border-zinc-200 bg-zinc-50/95 px-4 py-3 backdrop-blur dark:border-zinc-800 dark:bg-zinc-900/95">
         <div class="flex items-center justify-between gap-3">
@@ -27,14 +23,14 @@
             </h2>
 
             <div class="flex items-center gap-3 text-left">
-                <x-wirechat::avatar :src="data_get($auth, 'wirechat_avatar_url')" class="size-14 shrink-0" />
+                <x-wirechat::avatar :src="data_get(auth()->user(), 'wirechat_avatar_url')" class="size-14 shrink-0" />
                 <div class="min-w-0">
                     <h3 class="truncate text-base font-semibold text-zinc-900 dark:text-zinc-100">
-                        {{ data_get($auth, 'wirechat_name') ?? data_get($auth, 'name') ?? __('wirechat::chats.settings.labels.profile') }}
+                        {{ data_get(auth()->user(), 'wirechat_name') ?? data_get(auth()->user(), 'name') ?? __('wirechat::chats.settings.labels.profile') }}
                     </h3>
-                    @if (filled(data_get($auth, 'wirechat_subtitle')))
+                    @if (filled(data_get(auth()->user(), 'wirechat_subtitle')))
                         <p class="mt-1 truncate text-sm text-zinc-500 dark:text-zinc-400">
-                            {{ data_get($auth, 'wirechat_subtitle') }}
+                            {{ data_get(auth()->user(), 'wirechat_subtitle') }}
                         </p>
                     @endif
                 </div>

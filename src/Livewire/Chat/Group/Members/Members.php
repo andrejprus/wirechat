@@ -336,11 +336,43 @@ class Members extends ModalComponent
         $this->participants = new EloquentCollection(collect($this->participants)->all());
         $this->participants->loadMissing('participantable');
 
-        // Pass data to the view
-        return view('wirechat::livewire.chat.group.members.list', [
-            'participant' => $this->conversation->participant(auth()->user()),
+        $participant = $this->conversation->participant(auth()->user());
+        $authIsAdminInGroup = $participant?->isAdmin();
+        $authIsOwner = $participant?->isOwner();
 
+        return view('wirechat::livewire.chat.group.members.list', [
+            'participant' => $participant,
+            'authIsAdminInGroup' => $authIsAdminInGroup,
+            'authIsOwner' => $authIsOwner,
+            'isGroup' => $this->conversation->isGroup(),
+            'memberRows' => $this->memberRows((bool) $authIsAdminInGroup, (bool) $authIsOwner),
         ]);
+    }
+
+    /**
+     * The loaded members with what the signed-in user may do with each of them.
+     */
+    protected function memberRows(bool $authIsAdmin, bool $authIsOwner): array
+    {
+        return $this->participants->map(function (Participant $participant, int $key) use ($authIsAdmin, $authIsOwner): array {
+            $isAuth = $participant->isParticipantable(auth()->user());
+            $canMessage = $this->canMessageParticipant($participant);
+            $canManage = $authIsAdmin || $authIsOwner;
+            $canToggleAdmin = $authIsOwner && ! $isAuth;
+            $canRemoveOrBan = $canManage && ! $participant->isOwner() && ! $isAuth && ! $participant->isAdmin();
+
+            return [
+                'key' => $key,
+                'participant' => $participant,
+                'loopParticipantIsAuth' => $isAuth,
+                'canMessageParticipant' => $canMessage,
+                'participantActionId' => (string) $participant->id,
+                'canManageMember' => $canManage,
+                'canToggleMemberAdmin' => $canToggleAdmin,
+                'canRemoveOrBanMember' => $canRemoveOrBan,
+                'hasMemberActions' => $canMessage || $canToggleAdmin || $canRemoveOrBan,
+            ];
+        })->values()->all();
     }
 
     #[\Override]

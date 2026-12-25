@@ -103,7 +103,30 @@ class Create extends ModalComponent
 
     public function render()
     {
-        return view('wirechat::livewire.chat.group.links.create');
+        $expiry = [];
+
+        foreach (InviteExpiryPreset::cases() as $preset) {
+            $expiry[$preset->value] = __('wirechat::chat.group.invite_link.create.options.expiry.'.$preset->value);
+        }
+
+        $usage = [];
+
+        foreach (InviteUsagePreset::cases() as $preset) {
+            $usage[$preset->value] = $preset === InviteUsagePreset::UNLIMITED
+                ? __('wirechat::chat.group.invite_link.create.options.usage.unlimited')
+                : $preset->value;
+        }
+
+        $usageKeys = array_map('strval', array_keys($usage));
+
+        return view('wirechat::livewire.chat.group.links.create', [
+            'expirySliderOptions' => $expiry,
+            'expirySliderKeys' => array_keys($expiry),
+            'expirySliderIndex' => array_search($this->expiryPreset, array_keys($expiry), true),
+            'usageSliderOptions' => $usage,
+            'usageSliderKeys' => $usageKeys,
+            'usageSliderIndex' => array_search($this->usagePreset, $usageKeys, true),
+        ]);
     }
 
     #[\Override]

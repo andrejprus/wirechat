@@ -1948,6 +1948,8 @@ class Chat extends Component
 
     public function render()
     {
-        return view('wirechat::livewire.chat.chat');
+        return view('wirechat::livewire.chat.chat', [
+            'hasEmojiPicker' => $this->panel()->hasEmojiPicker(),
+        ]);
     }
 }

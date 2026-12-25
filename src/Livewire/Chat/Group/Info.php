@@ -296,10 +296,21 @@ class Info extends ModalComponent
 
         //  dd($this->isWidget(),$participant);
 
-        // Pass data to the view
+        $isGroup = $this->conversation->isGroup();
+        // A public property wins over view data, so the view's $group is refreshed here:
+        // after the group is deleted it must be null, not the model the request came with.
+        $this->group = $group = $this->conversation->group;
+        $hasInvitations = $this->panel()->hasGroupInvitations();
+
         return view('wirechat::livewire.chat.group.info', [
             'receiver' => $this->conversation->getReceiver(),
             'participant' => $participant,
+            'authIsAdminInGroup' => $participant?->isAdmin(),
+            'authIsOwner' => $participant?->isOwner(),
+            'isGroup' => $isGroup,
+            'canManageJoinRequests' => $hasInvitations && $group?->requiresInviteApproval()
+                && Access::group(auth()->user(), 'manageJoinRequests', $group, $participant),
+            'canUseInviteLinks' => $hasInvitations && Access::group(auth()->user(), 'inviteViaLink', $group, $participant),
         ]);
     }
 

@@ -207,6 +207,13 @@ class AddMembers extends ModalComponent
     {
         return view('wirechat::livewire.chat.group.members.add', [
             'maxGroupMembers' => $this->panel()->getMaxGroupMembers(),
+            'userRows' => collect($this->users)->map(fn (array $user, int|string $key): array => [
+                'key' => $key,
+                'user' => $user,
+                'isAlreadyAParticipant' => $user['belongsToConversation'],
+                'isBanned' => (bool) ($user['isBanned'] ?? false),
+                'needsContact' => ! $user['belongsToConversation'] && (bool) ($user['needsContact'] ?? false),
+            ])->values()->all(),
         ]);
     }
 

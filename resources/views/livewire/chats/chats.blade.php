@@ -1,8 +1,4 @@
 @use('Wirechat\Wirechat\Facades\Wirechat')
-@php
-    $chatsShellClass = trim('relative flex flex-col bg-[var(--wc-light-primary)] dark:bg-[var(--wc-dark-primary)] transition-all h-full overflow-hidden w-full'.$this->getUiClass());
-    $chatsShellStyles = $this->getUiStyles();
-@endphp
 <div
     x-data="{
         selectedConversationId: @js(request()->conversation ?? $selectedConversationId),
@@ -80,16 +76,12 @@
         //});
         //observer.observe(container, { childList: true, subtree: true });
     "
-     class="{{ $chatsShellClass }}"
-     @if($chatsShellStyles) style="{{ $chatsShellStyles }}" @endif>
+     class="{{ trim('relative flex flex-col bg-[var(--wc-light-primary)] dark:bg-[var(--wc-dark-primary)] transition-all h-full overflow-hidden w-full'.$this->getUiClass()) }}"
+     @if($this->getUiStyles()) style="{{ $this->getUiStyles() }}" @endif>
 
-    @php
-        /* Show header if any of these conditions are true  */
-        $showHeader = $createChatAction || $chatsSearch || $redirectToHomeAction || !empty($heading) || $this->panel()->hasSettings();
-    @endphp
 
     {{-- include header --}}
-    @includeWhen($showHeader, 'wirechat::livewire.chats.partials.header')
+    @includeWhen($createChatAction || $chatsSearch || $redirectToHomeAction || ! empty($heading) || $this->panel()->hasSettings(), 'wirechat::livewire.chats.partials.header')
 
     <main x-data
         @scroll.self.debounce="
@@ -120,15 +112,10 @@
             {{-- include load more if true --}}
             @includeWhen($canLoadMore, 'wirechat::livewire.chats.partials.load-more-button')
         @else
-            @php
-                $emptyStateLabel = trim((string) ($search ?? '')) !== ''
-                    ? __('wirechat::chats.labels.no_conversations_found')
-                    : __('wirechat::chats.labels.no_conversations_yet');
-            @endphp
 
             <div class="flex h-full min-h-40 w-full flex-col items-center justify-center gap-3 px-6 py-8 text-center" dusk="chats-empty-state">
                 <x-wirechat::icons.messages-plus class="size-8 text-zinc-300 dark:text-zinc-600" />
-                <p class="max-w-64 text-sm font-normal leading-5 text-zinc-500 dark:text-zinc-400">{{ $emptyStateLabel }}</p>
+                <p class="max-w-64 text-sm font-normal leading-5 text-zinc-500 dark:text-zinc-400">{{ trim((string) ($search ?? '')) !== '' ? __('wirechat::chats.labels.no_conversations_found') : __('wirechat::chats.labels.no_conversations_yet') }}</p>
             </div>
         @endif
     </main>

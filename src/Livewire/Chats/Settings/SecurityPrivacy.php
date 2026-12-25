@@ -53,6 +53,8 @@ class SecurityPrivacy extends SettingsPage
 
     public function render()
     {
-        return view('wirechat::livewire.chats.settings.security-privacy');
+        return view('wirechat::livewire.chats.settings.security-privacy', [
+            'appName' => config('app.name', __('wirechat::chat.labels.this_app')),
+        ]);
     }
 }

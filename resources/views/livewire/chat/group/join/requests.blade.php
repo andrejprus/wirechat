@@ -48,22 +48,18 @@
 
             <div class="divide-y divide-[var(--wc-light-border)] dark:divide-[var(--wc-dark-border)]">
                 @forelse ($requests as $request)
-                    @php
-                        $meta = $request->data ?? [];
-                        $requester = $request->requester;
-                    @endphp
 
                     <div wire:key="join-request-{{ $request->id }}" class="py-4">
                     <div class="flex items-start gap-3">
-                        <x-wirechat::avatar :src="$requester?->wirechat_avatar_url" class="h-12 w-12 shrink-0" />
+                        <x-wirechat::avatar :src="$request->requester?->wirechat_avatar_url" class="h-12 w-12 shrink-0" />
 
                         <div class="min-w-0 flex-1">
                             <div class="flex flex-wrap items-start justify-between gap-3">
                                 <div class="min-w-0 text-start">
-                                    <p class="font-medium">{{ $requester?->wirechat_name ?: __('wirechat::chat.group.join.requests.labels.unknown_user') }}</p>
-                                    @if (filled($requester?->wirechat_subtitle))
+                                    <p class="font-medium">{{ $request->requester?->wirechat_name ?: __('wirechat::chat.group.join.requests.labels.unknown_user') }}</p>
+                                    @if (filled($request->requester?->wirechat_subtitle))
                                         <p class="mt-1 truncate text-sm text-gray-500 dark:text-gray-400">
-                                            {{ $requester?->wirechat_subtitle }}
+                                            {{ $request->requester?->wirechat_subtitle }}
                                         </p>
                                     @endif
                                     <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">

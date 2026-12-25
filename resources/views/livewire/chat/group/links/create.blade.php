@@ -1,27 +1,5 @@
-@php
-    use Wirechat\Wirechat\Enums\InviteExpiryPreset;
-    use Wirechat\Wirechat\Enums\InviteUsagePreset;
-
-    $expirySliderOptions = [];
-
-    foreach (InviteExpiryPreset::cases() as $preset) {
-        $expirySliderOptions[$preset->value] = __('wirechat::chat.group.invite_link.create.options.expiry.'.$preset->value);
-    }
-
-    $expirySliderKeys = array_keys($expirySliderOptions);
-    $expirySliderIndex = array_search($expiryPreset, $expirySliderKeys, true);
-
-    $usageSliderOptions = [];
-
-    foreach (InviteUsagePreset::cases() as $preset) {
-        $usageSliderOptions[$preset->value] = $preset === InviteUsagePreset::UNLIMITED
-            ? __('wirechat::chat.group.invite_link.create.options.usage.unlimited')
-            : $preset->value;
-    }
-
-    $usageSliderKeys = array_map('strval', array_keys($usageSliderOptions));
-    $usageSliderIndex = array_search((string) $usagePreset, $usageSliderKeys, true);
-@endphp
+@use('Wirechat\Wirechat\Enums\InviteExpiryPreset')
+@use('Wirechat\Wirechat\Enums\InviteUsagePreset')
 
 <div class=" max-w-xl rounded-xl border border-[var(--wc-light-border)] dark:border-[var(--wc-dark-border)] bg-[var(--wc-light-primary)] dark:bg-[var(--wc-dark-primary)] p-6 text-zinc-900 shadow-xl dark:text-white">
     <div class="flex items-center justify-between gap-4">

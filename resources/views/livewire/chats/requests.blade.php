@@ -21,13 +21,6 @@
         </div>
     </header>
 
-    @php
-        $incomingRequests = $this->incomingRequests;
-        $outgoingRequests = $this->outgoingRequests;
-        $currentRequests = $this->currentRequests;
-        $hasRequests = $this->hasRequests;
-        $isIncomingTab = $activeTab === \Wirechat\Wirechat\Support\Enums\MessageRequestTab::Incoming->value;
-    @endphp
 
     <div class="border-b border-zinc-200 px-4 dark:border-zinc-800">
         <div
@@ -106,14 +99,7 @@
             </div>
         @else
             <div class="divide-y divide-zinc-200 dark:divide-zinc-800">
-                @foreach ($currentRequests as $request)
-                    @php
-                        $conversation = $request->conversation;
-                        $peer = $isIncomingTab ? $request->sender : $request->recipient;
-                        $lastMessage = $conversation?->lastMessage;
-                        $preview = $lastMessage?->body
-                            ?: ($lastMessage?->isAttachment() ? '📎 '.__('wirechat::chats.labels.attachment') : __('wirechat::chats.requests.labels.no_message'));
-                    @endphp
+                @foreach ($requestRows as ['request' => $request, 'peer' => $peer, 'preview' => $preview])
 
                     <button
                         type="button"

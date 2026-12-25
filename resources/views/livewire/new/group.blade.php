@@ -206,8 +206,10 @@
                 <section class="my-4 grid">
                     @if (count($users)!=0)
                         <ul class="overflow-auto flex flex-col">
-                            @foreach ($users as $key => $user)
-                                @php $needsContact = (bool) ($user['needs_contact'] ?? false); @endphp
+                            @foreach ($userRows as [
+                                    'user' => $user,
+                                    'needsContact' => $needsContact,
+                                ])
                                 <li wire:key="new-group-users-{{ md5((string) $user['type']) }}-{{ $user['id'] }}" @class(['flex gap-2 items-center p-2', 'group cursor-pointer' => ! $needsContact, 'cursor-not-allowed opacity-60' => $needsContact])>
 
                                     <button type="button"
