@@ -391,3 +391,27 @@ it('F5 does not report a later action of the same request as busy', function () 
 
     expect($response->status())->toBe(500);
 });
+
+it('F5 does not call an accepted request busy when only its timestamp is locked', function () {
+    [$sender, $recipient] = User::factory()->count(2)->create();
+    test()->actingAs($sender);
+    $conversation = $sender->sendMessageRequestTo($recipient);
+    test()->actingAs($recipient);
+    $snapshot = Livewire::test(Chat::class, ['conversation' => $conversation->id])->snapshot;
+    // touch() writes nothing within the second the row was last saved in.
+    test()->travel(1)->hours();
+    $locked = false;
+    DB::listen(function ($query) use (&$locked) {
+        if (str_starts_with($query->sql, 'update "'.Wirechat::formatTableName('conversations').'" set "updated_at"')) {
+            $locked = true;
+            throw new PDOException('database is locked');
+        }
+    });
+
+    $response = lwPost([[$snapshot, [lwCall('acceptMessageRequest')]]])->assertOk();
+
+    expect($locked)->toBeTrue()
+        ->and(collect($response->json('components.0.effects.dispatches'))->pluck('params.message'))
+        ->toContain(__('wirechat::chat.message_request.messages.accepted'))
+        ->not->toContain(__('wirechat::errors.busy'));
+});

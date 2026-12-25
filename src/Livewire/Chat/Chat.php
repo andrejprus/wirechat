@@ -1945,7 +1945,8 @@ class Chat extends Component
         $sender = $request?->sender;
 
         $this->conversation->acceptMessageRequestFor($this->auth, $this->auth);
-        $this->conversation->touch();
+        // Accepted by now: a lock on the list order alone must not read as "nothing happened".
+        rescue(fn () => $this->conversation->touch());
 
         if ($sender instanceof Model) {
             event(new MessageRequestUpdated($sender, $this->conversation->id, MessageRequestStatus::ACCEPTED, $this->panel()->getId()));

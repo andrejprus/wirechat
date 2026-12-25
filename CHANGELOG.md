@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Second security review
+- Chat info no longer lazy loads the other person's account, which stopped applications that call `Model::preventLazyLoading()` on the next request.
 - The chat header view no longer queries the database; its composer passes `latestJoinRequestId` and `ownsGroup`. Published copies of `chat/partials/header.blade.php` keep working.
 - An upload that fails without a reason says that the file could not be uploaded, not "Validation error: undefined". New translation key `wirechat::chat.labels.upload_failed`; add it to published language files and republish `chat/partials/footer.blade.php` if you published it.
 - A blank text sent with an attachment no longer becomes an empty message, a search for "0" filters the member lists, "load more" stays when every loaded member was removed, and an array as the name or description of a new group is refused. Republish `chat/group/members/list.blade.php` if you published it.
