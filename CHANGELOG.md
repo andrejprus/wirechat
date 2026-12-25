@@ -17,7 +17,7 @@ Details: `docs/MODERNIZATION_PLAN.md`.
 - Fixed: the back and close buttons of the settings drawers, message requests and invite dialogs did nothing (a regression within this unreleased version: `Livewire.on()` does not receive Alpine's `$dispatch()`).
 - The package views have no `@php` blocks. Partial variables come from view composers, component views get them from `render()`. Variable names are unchanged.
 - New components: `switch`, `checkbox-switch`, `search-input`, `member-chip`, `selection-mark`, `upload-remove`, `settings-header`, `member-history-header` (`docs/COMPONENTS.md`).
-- `app.scss`: declarations that used undefined variables are written as their computed value or removed. Nine unused utilities (`start-0`, `end-0`, `shrink`, `origin-top` and variants) are no longer generated from the package's sources.
+- `app.scss`: declarations that used undefined variables are written as their computed value or removed. Eight unused utilities (`start-0`, `end-0`, `shrink`, `origin-top` and variants) are no longer generated from the package's sources.
 
 **After updating, run `php artisan view:clear`:** views compiled before still contain the old directive output.
 

@@ -8,7 +8,7 @@ element unless noted.
 
 | Component | Props | Notes |
 |---|---|---|
-| `button` | `type`, `variant` (default, primary, secondary, filled, outline, link, subtle), `size` (sm, base, md, link), `fullWidth` | |
+| `button` | `type`, `variant` (default, primary, secondary, filled, outline, link, subtle), `size` (sm, base, md, link), `outline`, `fullWidth` | |
 | `switch` | `on` | A button with `aria-pressed`; state stays on the server |
 | `checkbox-switch` | none | Attributes (`wire:model`, `aria-label`) go to the checkbox |
 | `search-input` | `label` | Bound to the Livewire `$search`; the label is also the placeholder |

@@ -159,7 +159,7 @@ Assets of the demo build (`npm run build`), bytes and `gzip -9`:
 
 | File | Before | After |
 |---|---|---|
-| demo CSS | 96746, Vite gzip 15.87 kB | 95229, gzip 15397 (Vite: 15.68 kB) |
+| demo CSS | 96746, gzip 15592 (Vite: 15.87 kB) | 95229, gzip 15397 (Vite: 15.68 kB) |
 | app JS | 92991 | 92991 (same file), gzip 25503 |
 
 `dist/` is unchanged: `emoji/picker.js` 47983, `emoji/data.json` 441321 bytes plus fonts. Browser timings (FCP, LCP, INP, CLS) are still **not measured**. The figures were taken before the close-button fix, which changes only the text of `x-on:click` attributes.
