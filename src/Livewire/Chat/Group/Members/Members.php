@@ -254,7 +254,6 @@ class Members extends ModalComponent
         $this->totalMembersCount = $this->totalMembersCount - 1;
 
         $this->dispatch('participantsCountUpdated', $this->totalMembersCount)->to('wirechat.chat.group.info');
-        $this->dispatch('refresh')->self();
     }
 
     public function banMember(int|string $participantId)

@@ -5,6 +5,7 @@ use Wirechat\Wirechat\Events\MessageCreated;
 use Wirechat\Wirechat\Events\MessageDeleted;
 use Wirechat\Wirechat\Livewire\Chat\Chat;
 use Wirechat\Wirechat\Livewire\Chat\Group\Info;
+use Wirechat\Wirechat\Livewire\Chat\Group\Members\Members;
 use App\Models\User;
 
 /** A broadcast event as the browser delivers it to the component. */
@@ -70,3 +71,15 @@ test('a new group name or removed photo refreshes only the chat and the chat lis
         ['name' => 'refresh', 'to' => 'wirechat.chat'],
     ]);
 })->with(['updateGroupName', 'deletePhoto']);
+
+test('blocking a member updates the list without a second request', function () {
+    $group = $this->auth->createGroup('My Group');
+    $participant = $group->addParticipant($this->friend);
+
+    Livewire::actingAs($this->auth)->test(Members::class, ['conversation' => $group])
+        ->assertSee('Friend')
+        ->call('blockMember', $participant->id)
+        ->assertNotDispatched('refresh')
+        ->assertDispatched('participantsCountUpdated')
+        ->assertDontSee('Friend');
+});
