@@ -52,14 +52,25 @@ Known limits:
 | `toggleMember` (new group, add members, send invite) | Selection held by the dialog; nothing stored |
 | `reactToMessage` | One button adds and removes by design. It compares with the stored reaction, so a tab that missed a reaction of the same user removes it on click. |
 
+## Stages 1 to 4a (second session)
+
+| Commit | Change | Regression test |
+|---|---|---|
+| `823d9be` | Description saved once (checked in Chrome: check button and click away each send one `$commit`) | Chat/Group/InfoTest |
+| see `git log` | No render for an ignored Echo event; `refresh` targeted to chat and list; no second request in `blockMember`; one `refreshGroupInfo`; invite link name without `.live`; message id encrypted once | RedundantRenderTest |
+
+Skipped, with reason:
+
+- `skipRender()` in `resetAttachmentErrors`: its only caller is a button shown when there are errors, so it never has nothing to do.
+- Web push "double refresh": checked in Chrome with real Reverb delivery. The Echo listener and `Livewire.dispatch('refresh-chats')` go out in one request with one render, so dropping the dispatch would only break host listeners.
+- Cap on search results (stage 3): the package's own search already has `limit(20)`; only a host's `searchUsersUsing()` callback is unlimited, and the host controls it. Left to the owner.
+- 4b island for the message list: prototyped and clicked in Chrome. Reply, react and edit start inside the island, so only its fragment is rendered (about 150 KB of 188 KB) and the footer is not updated (no reply bar). Forcing the full render would send the list twice. Only `removeReply` gains (188 KB to 38 KB). Not adopted.
+- Compression is a web server matter. On the demo nginx compresses HTML pages but not the Livewire update JSON (`encodedBodySize` equals `decodedBodySize`): add `application/json` to `gzip_types`. EnvKit config was not changed.
+
 ## Remaining (PLAN.md stages)
 
 | Stage | Open rows |
 |---|---|
-| 1. Defects | Description saved twice (blur, then the check button). Needs a browser check. |
-| 2. Redundant requests and renders | All rows: skip render on ignored Echo events, targeted `refresh` from group info, `refresh` to self in `blockMember`, double `refreshGroupInfo`, web push double refresh, `.live` on the invite link name. |
-| 3. Query growth | Cap on rendered search results (changes what hosts see; decide with the owner). |
-| 4. Payload | 4a compression and `encrypt()` per message; 4b island for the message list (needs a browser gate). |
 | 5. Loading and error states | All rows, including untranslated abort messages and the page title. |
 | 6. Live updates | 6.0 foundation and all blocks. Until then the member count, lists, permissions and group details of other users stay stale until a render. |
 | 7. Clean-up | All rows. |
