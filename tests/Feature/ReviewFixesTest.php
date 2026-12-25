@@ -2,6 +2,7 @@
 
 use App\Models\User;
 use Livewire\Livewire;
+use Wirechat\Wirechat\Livewire\Chat\Chat;
 use Wirechat\Wirechat\Livewire\Chat\Group\Links\Send;
 use Wirechat\Wirechat\Livewire\Chat\Group\Members\Banned;
 use Wirechat\Wirechat\Livewire\Chat\Group\Members\Members;
@@ -46,3 +47,33 @@ it('lists, removes and unbans a member whose account was deleted', function () {
 
     Livewire::test(Banned::class, ['conversation' => $group])->call('liftBan', $member->id)->assertOk();
 });
+
+it('shows the latest messages without a gap when sending or receiving after a jump into history', function (string $action) {
+    [$auth, $peer] = User::factory()->count(2)->create();
+    $conversation = $auth->createConversationWith($peer, 'Message 1');
+    foreach (range(2, 30) as $index) {
+        $auth->sendMessageTo($conversation, "Message {$index}");
+    }
+    $all = fn () => $conversation->messages()->orderBy('created_at')->orderBy('id')->pluck('id')->all();
+
+    $chat = Livewire::actingAs($auth)->test(Chat::class, ['conversation' => $conversation->id])->call('jumpToMessage', $all()[11]);
+    $loaded = fn () => collect($chat->instance()->loadedMessages)->flatten(1)->pluck('id')->all();
+    $window = $loaded();
+
+    if ($action === 'send') {
+        $chat->set('body', 'new')->call('sendMessage');
+
+        expect($loaded())->toBe(array_slice($all(), -count($loaded())))
+            ->and($chat->instance()->canLoadNewer)->toBeFalse()
+            ->and($chat->instance()->anchorId)->toBeNull();
+
+        return;
+    }
+
+    $message = $peer->sendMessageTo($conversation, 'from the peer');
+    $chat->call('appendNewMessage', ['message' => ['id' => $message->id, 'conversation_id' => $conversation->id]]);
+
+    expect($loaded())->toBe($window);
+    $chat->call('loadNewer');
+    expect($loaded())->toBe(array_slice($all(), -count($loaded())));
+})->with(['send', 'receive']);

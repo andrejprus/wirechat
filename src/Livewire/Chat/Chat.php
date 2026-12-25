@@ -245,8 +245,11 @@ class Chat extends Component
             return;
         }
 
-        if ($this->canLoadNewer && $this->anchorId === null) {
-            $this->reloadLoadedWindow();
+        if ($this->canLoadNewer) {
+            // While reading history the new message waits for loadNewer().
+            if ($this->anchorId === null) {
+                $this->reloadLoadedWindow();
+            }
         } else {
             $this->pushMessage($newMessage);
             $this->dispatch('scroll-bottom');
@@ -1065,6 +1068,19 @@ class Chat extends Component
     // helper to push message to loadedMessages
     private function pushMessage(Message $message)
     {
+        if ($this->flattenLoadedMessages()->contains(fn (Message $loaded) => (string) $loaded->getKey() === (string) $message->getKey())) {
+            return;
+        }
+
+        // After a jump into history the window does not reach the newest messages:
+        // appending there would leave a gap that loading newer can no longer fill.
+        if ($this->canLoadNewer) {
+            $this->anchorId = null;
+            $this->loadLatestWindow();
+
+            return;
+        }
+
         $groupKey = $this->messageGroupKey($message);
 
         // Ensure loadedMessages is a Collection
