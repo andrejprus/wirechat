@@ -137,15 +137,16 @@ class Members extends ModalComponent
      * Admin actions */
     public function dismissAdmin(int|string $participantId)
     {
-        $this->toggleAdmin($this->resolveParticipant($participantId));
+        $this->setAdminRole($this->resolveParticipant($participantId), ParticipantRole::PARTICIPANT);
     }
 
     public function makeAdmin(int|string $participantId)
     {
-        $this->toggleAdmin($this->resolveParticipant($participantId));
+        $this->setAdminRole($this->resolveParticipant($participantId), ParticipantRole::ADMIN);
     }
 
-    private function toggleAdmin(Participant $participant)
+    /** Sets the role asked for, never the opposite of the current one: a dialog may be stale. */
+    private function setAdminRole(Participant $participant, ParticipantRole $role)
     {
 
         abort_unless(auth()->check(), 401);
@@ -158,12 +159,11 @@ class Members extends ModalComponent
         // abort if user participants is owner
         abort_if($participant->isOwner(), 403, __('wirechat::errors.owner_role_fixed'));
 
-        // toggle
-        if ($participant->isAdmin()) {
-            $participant->update(['role' => ParticipantRole::PARTICIPANT]);
-        } else {
-            $participant->update(['role' => ParticipantRole::ADMIN]);
+        if ($participant->role !== $role) {
+            $participant->update(['role' => $role]);
         }
+
+        // Also when nothing changed, so that a stale dialog shows the real role.
         $this->dispatch('refresh')->self();
 
     }

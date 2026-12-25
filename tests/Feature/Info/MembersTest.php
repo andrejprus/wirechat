@@ -1072,3 +1072,47 @@ describe('actions test', function () {
     });
 
 });
+
+describe('admin role actions say which role they want', function () {
+
+    function groupMemberWithRole(ParticipantRole $role): array
+    {
+        $owner = User::factory()->create();
+        $conversation = $owner->createGroup('My Group');
+        $participant = $conversation->addParticipant(User::factory()->create());
+        $participant->update(['role' => $role]);
+
+        return [$owner, $conversation, $participant];
+    }
+
+    test('repeating an action, or sending it from a stale dialog, keeps the role', function (string $action, ParticipantRole $role) {
+        [$owner, $conversation, $participant] = groupMemberWithRole($role);
+
+        $dialog = Livewire::actingAs($owner)->test(Members::class, ['conversation' => $conversation]);
+
+        // Checked after each call: two toggles would end on the right role.
+        foreach (range(1, 2) as $call) {
+            $dialog->call($action, $participant->id)->assertDispatched('refresh');
+
+            expect($participant->refresh()->role)->toBe($role);
+        }
+    })->with([
+        'dismiss a participant' => ['dismissAdmin', ParticipantRole::PARTICIPANT],
+        'promote an admin' => ['makeAdmin', ParticipantRole::ADMIN],
+    ]);
+
+    test('only the owner may call an action that would change nothing', function (string $action, ParticipantRole $role) {
+        [, $conversation, $participant] = groupMemberWithRole($role);
+        $admin = User::factory()->create();
+        $conversation->addParticipant($admin)->update(['role' => ParticipantRole::ADMIN]);
+
+        Livewire::actingAs($admin)->test(Members::class, ['conversation' => $conversation])
+            ->call($action, $participant->id)
+            ->assertDispatched('wirechat-toast', type: 'error');
+
+        expect($participant->refresh()->role)->toBe($role);
+    })->with([
+        'dismiss a participant' => ['dismissAdmin', ParticipantRole::PARTICIPANT],
+        'promote an admin' => ['makeAdmin', ParticipantRole::ADMIN],
+    ]);
+});
