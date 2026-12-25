@@ -64,6 +64,20 @@ Main dev/test tooling:
 
 Only PHP 8.6+, Laravel 13 and Livewire 4 are supported. Do not add branches or workarounds for older versions.
 
+## Architecture Rules
+
+- Actions / Services (and the models and traits of this package) hold business logic.
+- Livewire components hold server state and authorization.
+- Alpine holds local UI state only; never trust it for permissions.
+- Blade components hold reusable markup, under `wirechat::`.
+- Tailwind is the design system; `app.scss` stays valid plain CSS.
+- Vite builds the assets; nothing loads from a CDN.
+- No `@php` in `resources/views`: prepare data in `render()`, a view composer (`src/View/Composers`, for partials) or a support class. A public property overrides view data of the same name.
+- Blade directives must not resolve request data while compiling.
+- Events that `Livewire.on()` listens for must be sent with `Livewire.dispatch()` (or `$wire`), not Alpine's `$dispatch()`.
+
+See `docs/DESIGN_SYSTEM.md` and `docs/COMPONENTS.md`.
+
 ## Main Package Concepts
 
 ### 1. Panels are a core extension surface

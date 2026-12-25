@@ -138,3 +138,28 @@ The timings above **do not show a gain from the indexes**: the datasets are too 
 | MySQL and PostgreSQL | not measured |
 
 No browser was used in this pass.
+
+## Re-measurement after the view refactor (2026-12-25)
+
+Same script, PHP 8.6.0, same machine. "Before" is commit `78ef3eb` (run in a separate worktree), "after" is `022ceff`. The tables above are older and predate the accessibility and translation commits, so their byte counts are not comparable with these.
+
+- **Queries and models loaded: identical in all 44 measurements.**
+- **Response bytes:** unchanged within 0.4 %, except past members (about 1 % smaller) and add members with 5 selected (8.6 % smaller: 35,377 -> 32,329 small, 35,422 -> 32,374 large).
+- **Median time:** differences are within 1 ms, which this setup cannot resolve. Add members went 2.0 -> 2.5 ms and past members (large) 3.7 -> 4.3 ms.
+
+| Scenario (large) | Bytes before -> after | Median ms |
+|---|---|---|
+| chat list: open | 78235 -> 78191 | 11.2 -> 11.0 |
+| group chat: open | 197340 -> 196934 | 12.5 -> 12.4 |
+| group chat, 40 messages: refresh | 536229 -> 534613 | 22.4 -> 22.1 |
+| group chat: send message | 194667 -> 194217 | 12.2 -> 12.3 |
+| members: open | 77476 -> 77229 | 5.7 -> 5.7 |
+
+Assets of the demo build (`npm run build`), bytes and `gzip -9`:
+
+| File | Before | After |
+|---|---|---|
+| demo CSS | 96746, Vite gzip 15.87 kB | 95229, gzip 15397 (Vite: 15.68 kB) |
+| app JS | 92991 | 92991 (same file), gzip 25503 |
+
+`dist/` is unchanged: `emoji/picker.js` 47983, `emoji/data.json` 441321 bytes plus fonts. Browser timings (FCP, LCP, INP, CLS) are still **not measured**. The figures were taken before the close-button fix, which changes only the text of `x-on:click` attributes.

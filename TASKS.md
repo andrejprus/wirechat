@@ -77,7 +77,7 @@ Done. The demo runs at https://wirechat.test on a SQLite file.
 In EnvKit: add the project folder as site `wirechat` and set its PHP version to 8.6.0. Run `composer` and `vendor/bin/*` with PHP 8.6 (`~/Library/Application Support/envkit/bin/php86`) first in `PATH`. Then add the custom process and the proxy route described under "Realtime", and turn off the database option of live reload. These are EnvKit settings, not files in this repository.
 
 - Rebuild the CSS (`npm run build`) after changing Blade views.
-- Run `php artisan view:clear` after changing a panel provider. Do not run `config:cache`: the demo reads `env()` outside config files.
+- Run `php artisan view:clear` after upgrading the package (compiled views keep old directive output). Do not run `config:cache`: the demo reads `env()` outside config files.
 
 ## Verified on 2026-12-25
 
@@ -224,3 +224,10 @@ In EnvKit: add the project folder as site `wirechat` and set its PHP version to 
 - Data moved, not recreated: database, uploads, key; `public/storage` relinked. The `*_type` columns of the demo database were changed from `Workbench\App\Models\User` to `App\Models\User`.
 - Guard: `tests/Feature/PackageBoundaryTest.php`.
 - Dropped as never loaded or empty: `workbench/config/*`, `routes/api.php`, `demo-env.php` (now `.env`), `scripts/testbench.sh`.
+
+## Front-end modernization pass (2026-12-25)
+
+- [x] Directives per request, no `@php` in package views, shared components, dead CSS variables, docs. See `docs/MODERNIZATION_PLAN.md`.
+- [x] Fixed close and back buttons that did nothing.
+- Follow-up (not done): `--wirechat-primary-color` in group info and members is defined nowhere; `resources/demo/views/auth` still uses `@php`; islands for the message list need their own change with browser tests.
+
