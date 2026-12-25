@@ -16,7 +16,7 @@ Numbers and the measurement script: `docs/PERFORMANCE_REPORT.md`.
 - Chat: reply, sender and attachment relations of the loaded messages are loaded once per request, not once per loaded day. Replies to a message without text no longer run a query each.
 - Members and past members are restored in one query instead of one or more per person. Both properties are now always Eloquent collections.
 - The chat list no longer loads the members of groups.
-- The join dialog and the invite page load only the members they preview. The join dialog keeps its member count after an action.
+- The join dialog and the invite page load only the members they preview. The join dialog keeps its member count after an action. Both previews are now ordered by participant id (before, the order was unspecified).
 - `download()` and `downloadMessageAttachment()` no longer re-render the component.
 
 **Upgrade step (optional, recommended): new indexes**
@@ -50,7 +50,7 @@ php artisan migrate
 
 **Check after updating:**
 - Custom views or code that upload or send likes need the panel to enable them: `->attachments()`, `->mediaAttachments()`, `->fileAttachments()` or `->heart()`. The heart is off by default.
-- A `GroupPolicy` of your own, or a `Gate::before` callback, now decides the group actions above for members, so it can allow as well as refuse them. The package views still show the buttons by role.
+- A `GroupPolicy` of your own, or a `Gate::before` callback, now decides the group actions above for members, so it can allow as well as refuse them. For the member, admin, permission and delete buttons the package views still go by role; invite and join-request entries ask the policy.
 - Someone other than the owner who is allowed `deleteGroup` can delete the group once no other members are left, while the owner is still in it.
 - If you override one of the locked properties in a subclass, repeat `#[Locked]`. Views can no longer change them with `$set` or `wire:model`.
 - PHP code that used the return value of `loadMessages()` should read `$loadedMessages` instead.

@@ -16,7 +16,7 @@ WIRECHAT_PERF_OUT=/tmp/perf.json vendor/bin/pest tests/Performance/MeasureTest.p
 - Queued jobs are faked. With the `sync` queue a send also runs the notification job in the request (the small dataset took 118 queries instead of 31 before these changes); that job was not changed.
 - Times are a few milliseconds on an in-memory database with no network. Differences of about 1 ms are noise.
 
-"Before" is `tests/Performance/baseline.json`, recorded on commit `a2c8c21` (the authorization fixes are already in it) with the script as committed in `1c96793`. "After" is `tests/Performance/after.json`, recorded on `f8bb48a`, index migration included.
+"Before" is `tests/Performance/baseline.json`, recorded on commit `a2c8c21` (the authorization fixes are already in it) with the script as committed in `1c96793`. "After" is `tests/Performance/after.json`, recorded on `f8bb48a`, index migration included. A later authorization change in the add-members dialog was re-measured: its queries, models and bytes are identical.
 
 Datasets:
 
@@ -104,11 +104,11 @@ Added by `2026_12_25_000002_add_wirechat_performance_indexes`. Each was checked 
 | Index | Effect on the plan |
 |---|---|
 | `groups (conversation_id)` | Table scan of `groups` becomes an index search |
-| participants `(participantable_id, participantable_type)` | The chat search's lookups by user use it instead of scanning |
+| participants `(participantable_id, participantable_type)` | The contact check of the add-members search (message requests on) searches by user instead of scanning |
 | messages `(conversation_id, created_at, id)` | Used for message pages; the temporary sort for `ORDER BY` disappears |
 | messages `(reply_id)` | `hasReply()` searches instead of scanning `messages` |
 
-An index on `messages.participant_id` was tried and not added: no query used it.
+An index on `messages.participant_id` was tried and not added: no measured `SELECT` used it. The foreign key cascade when a participant is deleted was not examined.
 
 The timings above **do not show a gain from the indexes**: the datasets are too small. Their effect on large tables was not measured. MySQL and PostgreSQL were not tested.
 
