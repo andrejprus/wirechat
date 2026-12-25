@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Second security review
+- A database that stays locked shows the "busy" toast, not an error page, when accepting or dismissing a message request, creating a chat or a group, and saving a group permission or description.
 - A group name or description sent as an array is refused like any other invalid value; it passed the length limits before. Group info shows the saved name and description while a rejected one is still in the field. Republish `chat/group/info.blade.php` if you published it.
 - The invite lobby of a group deleted meanwhile answers 404 instead of a server error. A subclass of `Lobby` with a `hydrate()` of its own has to call `parent::hydrate()`.
 - Deleting the message somebody was replying to made every later request of that open chat answer 404. The reply is now dropped and the typed message is sent.

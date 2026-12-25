@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\Storage;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\On;
 use Livewire\WithFileUploads;
+use PDOException;
 use Wirechat\Wirechat\Enums\ParticipantRole;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Jobs\DeleteConversationJob;
@@ -157,7 +158,15 @@ class Info extends ModalComponent
             ['description' => 'nullable|string|max:500']
         );
 
-        $this->conversation->group?->updateOrCreate(['conversation_id' => $this->conversation->id], ['description' => $value]);
+        try {
+            $this->conversation->group?->updateOrCreate(['conversation_id' => $this->conversation->id], ['description' => $value]);
+        } catch (PDOException $exception) {
+            $this->toastBusy($exception);
+            $this->description = $this->storedDetails['description'] ?? null;
+
+            return;
+        }
+
         $this->storedDetails['description'] = $value;
     }
 

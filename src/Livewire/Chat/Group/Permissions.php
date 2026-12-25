@@ -4,6 +4,7 @@ namespace Wirechat\Wirechat\Livewire\Chat\Group;
 
 use Livewire\Attributes\Locked;
 use Livewire\WithFileUploads;
+use PDOException;
 // use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 use Wirechat\Wirechat\Enums\GroupPermission;
 use Wirechat\Wirechat\Facades\Wirechat;
@@ -65,27 +66,37 @@ class Permissions extends ModalComponent
         ];
     }
 
+    protected bool $saveFailed = false;
+
     public function updating($field, $value)
     {
         $user = auth()->user();
         abort_unless($user !== null, 401);
         abort_unless(GroupPermission::tryFrom((string) $field) !== null && is_bool($value), 422);
 
-        WriteTransaction::run($this->conversation, function () use ($user, $field, $value) {
-            abort_unless($this->conversation->isGroup(), 403, __('wirechat::errors.groups_only'));
-            abort_unless($user->belongsToConversation($this->conversation), 403, __('wirechat::errors.resource_forbidden'));
+        try {
+            WriteTransaction::run($this->conversation, function () use ($user, $field, $value) {
+                abort_unless($this->conversation->isGroup(), 403, __('wirechat::errors.groups_only'));
+                abort_unless($user->belongsToConversation($this->conversation), 403, __('wirechat::errors.resource_forbidden'));
 
-            $participant = $this->conversation->participants()
-                ->whereParticipantable($user)
-                ->lockForUpdate()
-                ->first();
+                $participant = $this->conversation->participants()
+                    ->whereParticipantable($user)
+                    ->lockForUpdate()
+                    ->first();
 
-            $this->group = Wirechat::groupModelClass()::query()->where('conversation_id', $this->conversation->getKey())->firstOrFail();
+                $this->group = Wirechat::groupModelClass()::query()->where('conversation_id', $this->conversation->getKey())->firstOrFail();
 
-            abort_unless($participant instanceof Participant && Access::group($user, 'managePermissions', $this->group, $participant), 403, __('wirechat::errors.cannot_edit_permissions'));
+                abort_unless($participant instanceof Participant && Access::group($user, 'managePermissions', $this->group, $participant), 403, __('wirechat::errors.cannot_edit_permissions'));
 
-            $this->group->setAttribute($field, $value)->save();
-        });
+                $this->group->setAttribute($field, $value)->save();
+            });
+        } catch (PDOException $exception) {
+            // Livewire still assigns the new value, so render() reads the stored one back.
+            $this->toastBusy($exception);
+            $this->saveFailed = true;
+
+            return;
+        }
 
         $this->dispatch('refreshGroupInvites');
     }
@@ -117,6 +128,11 @@ class Permissions extends ModalComponent
 
     public function render()
     {
+        if ($this->saveFailed) {
+            $this->conversation->unsetRelation('group');
+            $this->group = $this->conversation->group;
+            $this->setDefaultValues();
+        }
 
         // Pass data to the view
         return view('wirechat::livewire.chat.group.permissions', ['maxGroupMembers' => $this->panel()->getMaxGroupMembers()]);

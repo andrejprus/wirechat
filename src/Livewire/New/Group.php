@@ -49,6 +49,12 @@ class Group extends ModalComponent
 
     public bool $showAddMembers = false;
 
+    #[\Override]
+    protected function toastsWhenBusy(string $methodName): bool
+    {
+        return $methodName === 'create';
+    }
+
     public function messages(): array
     {
         return [

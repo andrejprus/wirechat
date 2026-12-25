@@ -40,6 +40,7 @@ use Wirechat\Wirechat\Helpers\Helper;
 use Wirechat\Wirechat\Helpers\MorphClassResolver;
 use Wirechat\Wirechat\Jobs\NotifyParticipants;
 use Wirechat\Wirechat\Livewire\Chats\Chats;
+use Wirechat\Wirechat\Livewire\Concerns\HandlesWirechatActionErrors;
 use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
 use Wirechat\Wirechat\Livewire\Concerns\InteractsWithAttachmentDownloads;
 use Wirechat\Wirechat\Livewire\Concerns\InteractsWithUI;
@@ -67,6 +68,7 @@ use Wirechat\Wirechat\View\Composers\ComponentViewData;
 #[On('refresh')]
 class Chat extends Component
 {
+    use HandlesWirechatActionErrors;
     use HasPanel;
     use InteractsWithAttachmentDownloads;
     use InteractsWithUI;
@@ -2022,6 +2024,11 @@ class Chat extends Component
         if ($this->requestIsSingleCall(allowedUpdates: ['body'])) {
             $this->skipRender();
         }
+    }
+
+    protected function toastsWhenBusy(string $methodName): bool
+    {
+        return in_array($methodName, ['acceptMessageRequest', 'dismissMessageRequest'], true);
     }
 
     public function hydrate(): void

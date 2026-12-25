@@ -11,7 +11,9 @@ use Wirechat\Wirechat\Livewire\Chat\Group\Join\Requests;
 use Wirechat\Wirechat\Livewire\Chat\Group\Members\Banned;
 use Wirechat\Wirechat\Livewire\Chat\Group\Members\Members;
 use Wirechat\Wirechat\Livewire\Chat\Group\Members\PastMembers;
+use Wirechat\Wirechat\Livewire\Chat\Group\Permissions;
 use Wirechat\Wirechat\Livewire\Concerns\ModalComponent;
+use Wirechat\Wirechat\Livewire\New\Chat as NewChat;
 use Wirechat\Wirechat\Livewire\New\Group as NewGroup;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Invite;
@@ -268,4 +270,124 @@ it('F6 shows the stored name and description after a rejected one', function () 
     $component->set('description', str_repeat('D', 501))->assertHasErrors('description')
         ->assertDontSeeHtml('whitespace-pre-line ">'.str_repeat('D', 501))
         ->assertSee('Original')->assertSee('Stored about');
+});
+
+it('F5 answers without a 500 when the database stays locked', function (string $case) {
+    [$a, $b] = User::factory()->count(2)->create();
+    $b->update(['name' => 'Bbb']);
+    test()->actingAs($a);
+    $needle = '1 = 0';
+    $calls = $updates = [];
+
+    if ($case === 'accept' || $case === 'dismiss') {
+        $conversation = $a->sendMessageRequestTo($b);
+        test()->actingAs($b);
+        $component = Livewire::test(Chat::class, ['conversation' => $conversation->id]);
+        $calls = [lwCall($case.'MessageRequest')];
+    } elseif ($case === 'newchat') {
+        $component = Livewire::test(NewChat::class)->set('search', 'Bbb');
+        $calls = [lwCall('createConversation', $b->id, $b->getMorphClass())];
+    } elseif ($case === 'newgroup') {
+        testPanelProvider()->messageRequests(false);
+        $component = Livewire::test(NewGroup::class)->set('name', 'x');
+        $calls = [lwCall('create')];
+        $needle = 'insert into "'.Wirechat::formatTableName('groups').'"';
+    } elseif ($case === 'permissions') {
+        $component = Livewire::test(Permissions::class, ['conversation' => $a->createGroup('g')]);
+        $updates = ['allow_members_to_send_messages' => false];
+    } else {
+        $component = Livewire::test(GroupInfo::class, ['conversation' => $a->createGroup('g')]);
+        $updates = ['description' => 'new'];
+        $needle = 'update "'.Wirechat::formatTableName('groups').'"';
+    }
+
+    $snapshot = $component->snapshot;
+    DB::listen(function ($query) use ($needle) {
+        if (str_contains($query->sql, $needle)) {
+            throw new PDOException('SQLSTATE[HY000]: General error: 5 database is locked');
+        }
+    });
+
+    lwPost([[$snapshot, $calls, $updates]])->assertOk()->assertJsonPath('components.0.effects.dispatches.0.name', 'wirechat-toast');
+})->with(['accept', 'dismiss', 'newchat', 'newgroup', 'permissions', 'description']);
+
+it('F5 does not skip authorization when the lock error comes from a hydrate check', function () {
+    [$owner, $member, , $group] = auditGroup();
+    test()->actingAs($member);
+    $snapshot = Livewire::test(Members::class, ['conversation' => $group])->snapshot;
+    $group->participant($member)->removeByAdmin($owner);
+    test()->actingAs($member);
+    $thrown = false;
+    DB::listen(function ($query) use (&$thrown) {
+        if (! $thrown && str_starts_with($query->sql, 'select exists') && str_contains($query->sql, Wirechat::formatTableName('participants'))) {
+            $thrown = true;
+            throw new PDOException('database is locked');
+        }
+    });
+
+    $response = lwPost([[$snapshot, [lwCall('$refresh')]]]);
+
+    expect($thrown)->toBeTrue()->and($response->status())->not->toBe(200);
+});
+
+it('F5 shows the stored switch when a permission could not be saved', function () {
+    $owner = User::factory()->create();
+    test()->actingAs($owner);
+    $group = $owner->createGroup('g');
+    $snapshot = Livewire::test(Permissions::class, ['conversation' => $group])->snapshot;
+    DB::listen(function ($query) {
+        if (str_contains($query->sql, '1 = 0')) {
+            throw new PDOException('database is locked');
+        }
+    });
+
+    $response = lwPost([[$snapshot, [], ['allow_members_to_send_messages' => false]]])->assertOk();
+
+    expect(json_decode($response->json('components.0.snapshot'), true)['data']['allow_members_to_send_messages'])->toBeTrue()
+        ->and($group->group->fresh()->allow_members_to_send_messages)->toBeTrue();
+});
+
+it('F5 leaves no half made conversation behind the busy toast', function (string $case) {
+    [$a, $b] = User::factory()->count(2)->create();
+    $b->update(['name' => 'Bbb']);
+    test()->actingAs($a);
+    testPanelProvider()->messageRequests($case === 'newchat');
+
+    if ($case === 'newchat') {
+        $snapshot = Livewire::test(NewChat::class)->set('search', 'Bbb')->snapshot;
+        $call = lwCall('createConversation', $b->id, $b->getMorphClass());
+        $needle = '1 = 0';
+    } else {
+        $snapshot = Livewire::test(NewGroup::class)->set('name', 'x')->snapshot;
+        $call = lwCall('create');
+        $needle = 'insert into "'.Wirechat::formatTableName('groups').'"';
+    }
+
+    $before = DB::table(Wirechat::formatTableName('conversations'))->count();
+    DB::listen(function ($query) use ($needle) {
+        if (str_contains($query->sql, $needle)) {
+            throw new PDOException('database is locked');
+        }
+    });
+
+    lwPost([[$snapshot, [$call]]])->assertOk();
+
+    expect(DB::table(Wirechat::formatTableName('conversations'))->count())->toBe($before);
+})->with(['newchat', 'newgroup']);
+
+it('F5 does not report a later action of the same request as busy', function () {
+    [$sender, $recipient] = User::factory()->count(2)->create();
+    test()->actingAs($sender);
+    $conversation = $sender->sendMessageRequestTo($recipient);
+    test()->actingAs($recipient);
+    $snapshot = Livewire::test(Chat::class, ['conversation' => $conversation->id])->snapshot;
+    DB::listen(function ($query) {
+        if (str_starts_with($query->sql, 'insert into "'.Wirechat::formatTableName('messages').'"')) {
+            throw new PDOException('database is locked');
+        }
+    });
+
+    $response = lwPost([[$snapshot, [lwCall('acceptMessageRequest'), lwCall('sendMessage')], ['body' => 'hello']]]);
+
+    expect($response->status())->toBe(500);
 });

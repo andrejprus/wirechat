@@ -16,19 +16,23 @@ trait HandlesWirechatActionErrors
 
     public function callHandlesWirechatActionErrors(string $methodName): void
     {
-        if ($this->isWirechatGroupComponent()) {
-            $this->wirechatActionMethod = $methodName;
-        }
+        // Set for actions only, so an error from a hydrate check is never swallowed,
+        // and per call: a later action of the request must not pass as the earlier one.
+        $this->wirechatActionMethod = $this->isWirechatGroupComponent() || $this->toastsWhenBusy($methodName) ? $methodName : null;
     }
 
     public function exceptionHandlesWirechatActionErrors(Throwable $e, callable $stopPropagation): void
     {
-        if (! $this->isWirechatGroupComponent() || $this->wirechatActionMethod === null) {
+        if ($this->wirechatActionMethod === null) {
             return;
         }
 
         // Still locked after the retries: nothing was changed, so the user can try again.
         $busy = $this->causedByConcurrencyError($e);
+
+        if (! $busy && ! $this->isWirechatGroupComponent()) {
+            return;
+        }
 
         if (! $busy && ! $e instanceof HttpExceptionInterface && ! $e instanceof ModelNotFoundException) {
             return;
@@ -55,6 +59,20 @@ trait HandlesWirechatActionErrors
 
         $this->dispatch('wirechat-toast', type: ToastType::Error->value, message: $message);
         $stopPropagation();
+    }
+
+    /** Actions outside the group dialogs that change nothing when the database stays locked. */
+    protected function toastsWhenBusy(string $methodName): bool
+    {
+        return false;
+    }
+
+    /** For property updates, which have no call hook. Rethrows anything but a lock error. */
+    protected function toastBusy(Throwable $e): void
+    {
+        throw_unless($this->causedByConcurrencyError($e), $e);
+        report($e);
+        $this->dispatch('wirechat-toast', type: ToastType::Error->value, message: __('wirechat::errors.busy'));
     }
 
     protected function isWirechatGroupComponent(): bool

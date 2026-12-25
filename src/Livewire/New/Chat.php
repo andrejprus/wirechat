@@ -36,6 +36,12 @@ class Chat extends ModalComponent
 
     }
 
+    #[\Override]
+    protected function toastsWhenBusy(string $methodName): bool
+    {
+        return $methodName === 'createConversation';
+    }
+
     /**
      * Search For users to create conversations with
      */
