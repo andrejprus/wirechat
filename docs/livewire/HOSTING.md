@@ -2,7 +2,7 @@
 
 ## Content Security Policy: the CSP-safe build is not supported
 
-Do not set `livewire.csp_safe` to `true`. Livewire then ships a build of Alpine that parses expressions itself and understands far less JavaScript than the package's views use: Alpine objects with methods written in `x-data` and `@assets` scripts (arrow functions, default parameters, template literals), and statements in `x-init`.
+Do not set `livewire.csp_safe` to `true`. Livewire then ships a build of Alpine that parses expressions itself and understands far less JavaScript than the package's views use: Alpine objects with methods written in `x-data` and `@script` blocks (arrow functions, default parameters, template literals), and statements in `x-init`. `@script` blocks go through Alpine's evaluator; `@assets` scripts are ordinary `<script>` tags that the browser runs itself.
 
 Checked on 2026-12-25 by turning it on in the demo and opening a chat: the console filled with several hundred "CSP Parser Error" and "Undefined variable" messages, and the chat drawer, the chat list drawer, attachments, menus and the list entries did not get their behaviour.
 
