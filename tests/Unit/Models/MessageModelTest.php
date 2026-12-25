@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Wirechat\Wirechat\Enums\MessageType;
 use Wirechat\Wirechat\Enums\ParticipantRole;
+use Wirechat\Wirechat\Facades\WirechatEncryption;
 use Wirechat\Wirechat\Models\Attachment;
 use Wirechat\Wirechat\Models\Message;
 
@@ -985,4 +986,52 @@ describe('excludeDeletedScope', function () {
 
     });
 
+});
+
+it('shows a body that is an envelope of this application as the text that was typed', function (bool $enabled) {
+    config()->set('wirechat.encryption.enabled', true);
+    $envelope = WirechatEncryption::encryptString('a secret from somewhere else');
+    config()->set('wirechat.encryption.enabled', $enabled);
+
+    $created = Message::factory()->create(['body' => $envelope]);
+
+    $updated = Message::factory()->create(['body' => 'Original']);
+    $updated = $updated->fresh();
+    $updated->body = $envelope;
+    expect($updated->body)->toBe($envelope);
+    $updated->save();
+
+    $edited = Message::factory()->create(['body' => 'Original'])->fresh();
+    $edited->editBody($envelope);
+
+    config()->set('wirechat.encryption.enabled', true);
+    $encrypted = Message::factory()->create(['body' => 'Original'])->fresh();
+    config()->set('wirechat.encryption.enabled', $enabled);
+    $encrypted->update(['body' => $envelope]);
+
+    foreach ([$created, $updated, $edited, $encrypted] as $message) {
+        expect($message->body)->toBe($envelope)
+            ->and($message->fresh()->body)->toBe($envelope);
+    }
+})->with(['encryption on' => true, 'encryption off' => false]);
+
+it('keeps an encrypted body readable when only its meta is replaced, copied or refreshed', function () {
+    config()->set('wirechat.encryption.enabled', true);
+    config()->set('wirechat.encryption.compression.min_bytes', 10);
+    $text = str_repeat('see https://example.com ', 20);
+
+    $message = Message::factory()->create(['body' => $text])->fresh();
+    $message->meta = ['custom' => true];
+    expect($message->body)->toBe($text);
+    $message->save();
+
+    expect($message->fresh()->body)->toBe($text)
+        ->and($message->fresh()->type)->toBe(MessageType::LINK)
+        ->and($message->fresh()->meta['custom'])->toBeTrue()
+        ->and($message->refresh()->body)->toBe($text);
+
+    $copy = $message->replicate();
+    $copy->save();
+
+    expect($copy->fresh()->body)->toBe($text);
 });

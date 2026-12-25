@@ -33,10 +33,11 @@ class WirechatEncryption
      */
     public function encryptStringForStorage(?string $value, ?array $meta = null): array
     {
-        if (! $this->shouldEncrypt($value)) {
+        // The value is always plain text here, also when it looks like an envelope of ours.
+        if ($value === null || $value === '' || ! $this->isEnabled()) {
             return [
                 'body' => $value,
-                'meta' => $this->isEncrypted($value) ? $meta : $this->withoutEncryptionMeta($meta),
+                'meta' => $this->withoutEncryptionMeta($meta),
             ];
         }
 
@@ -63,31 +64,30 @@ class WirechatEncryption
      */
     public function decryptString(?string $value, ?array $meta = null): ?string
     {
+        if ($this->encryptionMeta($meta) === null && $this->isEncrypted($value)) {
+            return $this->decryptPayload(substr((string) $value, strlen($this->prefix())), self::COMPRESSION_NONE);
+        }
+
         return $this->decryptStringFromStorage($value, $meta);
     }
 
     /**
+     * Read a stored value. Only `$meta['encryption']`, which the package writes next
+     * to every value it encrypts, marks a value as encrypted. Anything else is
+     * returned as it is, so text that only looks like an envelope stays text.
+     *
      * @param  array<string, mixed>|null  $meta
      */
     public function decryptStringFromStorage(?string $value, ?array $meta = null): ?string
     {
-        if ($value === null || $value === '' || ! str_starts_with($value, $this->prefix())) {
+        if ($value === null || $value === '' || $this->encryptionMeta($meta) === null || ! str_starts_with($value, $this->prefix())) {
             return $value;
         }
 
         $payload = substr($value, strlen($this->prefix()));
-        $hasEncryptionMeta = $this->encryptionMeta($meta) !== null;
 
         if (! $this->hasLaravelEncryptedPayloadShape($payload)) {
-            if ($hasEncryptionMeta) {
-                throw new DecryptException('Invalid Wirechat encrypted payload.');
-            }
-
-            return $value;
-        }
-
-        if (! $hasEncryptionMeta && ! $this->isEncrypted($value)) {
-            return $value;
+            throw new DecryptException('Invalid Wirechat encrypted payload.');
         }
 
         return $this->decryptPayload(

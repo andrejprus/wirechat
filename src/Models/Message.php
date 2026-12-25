@@ -102,6 +102,11 @@ class Message extends Model
         'kept_at' => 'datetime',
     ];
 
+    /**
+     * Whether `body` holds plain text assigned since the row was read or written.
+     */
+    private bool $bodyAssigned = false;
+
     public function __construct(array $attributes = [])
     {
         $this->table = Wirechat::formatTableName('messages');
@@ -211,21 +216,71 @@ class Message extends Model
 
     public function getBodyAttribute(?string $value): ?string
     {
-        return WirechatEncryption::decryptStringFromStorage($value, $this->meta);
+        if ($this->bodyAssigned) {
+            return $value;
+        }
+
+        $meta = is_array($this->meta) ? $this->meta : [];
+        $envelope = $this->storedEncryptionEnvelope();
+
+        if ($envelope !== null) {
+            $meta['encryption'] ??= $envelope;
+        }
+
+        return WirechatEncryption::decryptStringFromStorage($value, $meta);
+    }
+
+    public function setBodyAttribute(?string $value): void
+    {
+        $this->attributes['body'] = $value;
+        $this->bodyAssigned = true;
+    }
+
+    #[\Override]
+    public function setRawAttributes(array $attributes, $sync = false)
+    {
+        $this->bodyAssigned = false;
+
+        return parent::setRawAttributes($attributes, $sync);
+    }
+
+    /**
+     * How the stored body was encrypted, when it was. `meta` may have been replaced since.
+     *
+     * @return array<string, mixed>|null
+     */
+    private function storedEncryptionEnvelope(): ?array
+    {
+        $meta = $this->exists ? $this->getOriginal('meta') : null;
+        $envelope = is_array($meta) ? ($meta['encryption'] ?? null) : null;
+
+        return is_array($envelope) ? $envelope : null;
     }
 
     protected function encryptBodyForStorage(?string $body): void
     {
         $rawBody = $this->getAttributes()['body'] ?? null;
 
-        if (is_string($rawBody) && WirechatEncryption::isEncrypted($rawBody) && ! $this->isDirty('body')) {
+        // A body nobody assigned stays as stored if it is already encrypted.
+        if (! $this->bodyAssigned && is_string($rawBody) && WirechatEncryption::isEncrypted($rawBody)) {
+            $envelope = $this->storedEncryptionEnvelope();
+
+            if ($envelope !== null && ! isset($this->meta['encryption'])) {
+                $this->meta = [...$this->meta ?? [], 'encryption' => $envelope];
+            }
+
             return;
         }
 
-        $encrypted = WirechatEncryption::encryptStringForStorage($body, $this->meta);
+        $meta = is_array($this->meta) ? $this->meta : null;
+        $encrypted = WirechatEncryption::encryptStringForStorage($body, $meta);
 
         $this->attributes['body'] = $encrypted['body'];
-        $this->meta = $encrypted['meta'];
+        $this->bodyAssigned = false;
+
+        if ($encrypted['meta'] !== $meta) {
+            $this->meta = $encrypted['meta'];
+        }
     }
 
     /**
