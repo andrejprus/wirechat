@@ -14,6 +14,7 @@ use Wirechat\Wirechat\Database\Factories\GroupFactory;
 use Wirechat\Wirechat\Enums\GroupType;
 use Wirechat\Wirechat\Enums\ParticipantRole;
 use Wirechat\Wirechat\Facades\Wirechat;
+use Wirechat\Wirechat\Panel;
 use Wirechat\Wirechat\Support\JoinRequestData;
 use Wirechat\Wirechat\Support\LiveUpdates;
 use Wirechat\Wirechat\Support\WriteTransaction;
@@ -142,6 +143,15 @@ class Group extends Model
     public function getCoverUrlAttribute(): ?string
     {
         return $this->cover?->url;
+    }
+
+    /**
+     * The photo for those in the group: resized on a panel with imageThumbnails(),
+     * else cover_url. Pages for people outside the group use cover_url.
+     */
+    public function coverImageUrl(string $size = 'small', ?Panel $panel = null): ?string
+    {
+        return $this->cover?->thumbnailUrl($size, $panel) ?? $this->cover_url;
     }
 
     /**

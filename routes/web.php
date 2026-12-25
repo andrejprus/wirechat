@@ -3,9 +3,11 @@
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Route;
 use Wirechat\Wirechat\Http\Controllers\AttachmentController;
+use Wirechat\Wirechat\Http\Controllers\AttachmentImageController;
 use Wirechat\Wirechat\Http\Controllers\InviteController;
 use Wirechat\Wirechat\Middleware\PersistPanelMiddleware;
 use Wirechat\Wirechat\PanelRegistry;
+use Wirechat\Wirechat\Support\Thumbnails;
 
 Route::name('wirechat.')
     ->group(function () {
@@ -15,6 +17,13 @@ Route::name('wirechat.')
             ->middleware('web')
             ->whereNumber('attachment')
             ->name('attachment');
+
+        // Resized copies for panels with imageThumbnails(), behind the same check.
+        Route::get('/wirechat/attachments/{attachment}/{size}', [AttachmentImageController::class, 'image'])
+            ->middleware('web')
+            ->whereNumber('attachment')
+            ->whereIn('size', array_keys(Thumbnails::SIZES))
+            ->name('attachment.image');
 
         $panels = app(PanelRegistry::class)->all();
         if (empty($panels)) {

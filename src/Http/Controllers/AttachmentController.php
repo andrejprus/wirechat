@@ -24,24 +24,30 @@ class AttachmentController extends Controller
         $disk = Storage::disk($this->storageDisk());
         abort_unless($disk->exists($file->file_path), 404);
 
+        return $this->serve((string) $file->file_path, (string) $file->mime_type);
+    }
+
+    protected function serve(string $filePath, string $mime): Response
+    {
+        $disk = Storage::disk($this->storageDisk());
+
         // Only types a browser cannot run as a page are shown in place.
-        $mime = (string) $file->mime_type;
         $inline = $mime === 'application/pdf'
             || (Str::startsWith($mime, ['image/', 'video/', 'audio/']) && ! str_contains($mime, 'svg'));
         $disposition = $inline ? 'inline' : 'attachment';
         $headers = ['X-Content-Type-Options' => 'nosniff', 'Cache-Control' => 'private, max-age=300'];
 
-        $path = $disk->path($file->file_path);
+        $path = $disk->path($filePath);
 
         // A local file supports range requests, which video players need.
         if (is_file($path)) {
             $response = response()->file($path, $headers);
-            $response->setContentDisposition($disposition, basename($file->file_path));
+            $response->setContentDisposition($disposition, basename($filePath));
             $response->setPrivate();
 
             return $response;
         }
 
-        return $disk->response($file->file_path, basename($file->file_path), $headers, $disposition);
+        return $disk->response($filePath, basename($filePath), $headers, $disposition);
     }
 }

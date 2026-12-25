@@ -80,7 +80,7 @@ class Info extends ModalComponent
     {
         $this->description = $this->group?->description;
         $this->groupName = $this->group?->name;
-        $this->cover_url = $this->conversation->group?->cover_url;
+        $this->cover_url = $this->conversation->group?->coverImageUrl('large', $this->panel());
         $this->storedDetails = ['name' => $this->groupName, 'description' => $this->description];
     }
 
@@ -116,7 +116,7 @@ class Info extends ModalComponent
             $this->storedDetails[$column] = $group?->{$column};
         }
 
-        $this->cover_url = $group?->cover_url;
+        $this->cover_url = $group?->coverImageUrl('large', $this->panel());
     }
 
     public function messages(): array
@@ -221,7 +221,7 @@ class Info extends ModalComponent
             $path = $photo->store(Wirechat::storage()->attachmentsDirectory(), Wirechat::storage()->disk());
             $url = Storage::disk(Wirechat::storage()->disk())->url($path);
             // create attachment
-            $this->conversation->group?->cover()?->create([
+            $cover = $this->conversation->group?->cover()?->create([
                 'file_path' => $path,
                 'file_name' => basename($path),
                 'original_name' => $photo->getClientOriginalName(),
@@ -233,7 +233,7 @@ class Info extends ModalComponent
                 'url' => $url,
             ]);
 
-            $this->cover_url = $url;
+            $this->cover_url = $cover?->thumbnailUrl('large', $this->panel()) ?? $url;
             $this->reset('photo');
 
             $this->refreshViewsOfTheGroup();

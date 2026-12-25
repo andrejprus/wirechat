@@ -10,6 +10,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Image thumbnails (opt-in)
+- New panel method `imageThumbnails()`: message images and group photos are shown as WebP copies of at most 960 and 256 pixels, turned upright and without the metadata of the original. Off by default.
+- Needs `composer require intervention/image:^4.2` (listed under "suggest") and GD or Imagick with WebP. Without them, and for SVG, GIF, animated WebP or PNG and images over 24 megapixels or 30 MB, the file itself is shown as before.
+- Copies are made on first request by the new route `wirechat.attachment.image`, which asks the same as a download and answers 404 otherwise, stored beside the file and deleted with it. Images of a panel with thumbnails therefore go through PHP, also on a public disk. Pages for people outside a group (invite page, lobby, invite preview), notifications and users' own avatar URLs are unchanged.
+- The original stays reachable through the download action. New: `Attachment::thumbnailUrl()`, `Group::coverImageUrl()`. Republish the views you published.
+
 ### Chat list
 - A group renamed, or given another photo, by someone else updates the chat list of its members without a reload. `ParticipantStateChanged` carries a new value, `details`, sent to everybody still in the group (one event per 100 members).
 

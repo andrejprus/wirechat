@@ -54,7 +54,7 @@
             <div class="shrink-0">
                 <x-wirechat::avatar key="chat-list-conversation-{{ $conversation->id }}" wire:key="chatslist-key-{{ $conversation->id }}" disappearing="{{ $conversation->hasDisappearingTurnedOn() }}"
                     group="{{ $conversation->isGroup() }}"
-                    :src="$group ? $group?->cover_url : $receiver?->wirechat_avatar_url ?? null" class="w-12 h-12" />
+                    :src="$group ? $group->coverImageUrl('small', $this->panel()) : $receiver?->wirechat_avatar_url ?? null" class="w-12 h-12" />
             </div>
 
             <aside class="flex min-w-0 flex-1 items-center gap-2">

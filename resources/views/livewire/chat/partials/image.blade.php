@@ -10,7 +10,7 @@
         @if ($imageWidth > 0) width="{{ $imageWidth }}" @endif
         @if ($imageHeight > 0) height="{{ $imageHeight }}" @endif
         @if ($imageFrame) style="{{ $imageFrame }}" @endif
-        src="{{ $attachment?->url }}"
+        src="{{ $imageSource }}"
         alt="{{ __('wirechat::chat.labels.attachment') }}"
     >
 </span>

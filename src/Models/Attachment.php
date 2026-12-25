@@ -17,9 +17,11 @@ use Wirechat\Wirechat\Database\Factories\AttachmentFactory;
 use Wirechat\Wirechat\Enums\StorageVisibility;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Models\Concerns\HasTypedColumns;
+use Wirechat\Wirechat\Panel;
 use Wirechat\Wirechat\PanelRegistry;
 use Wirechat\Wirechat\Support\AttachmentMeta;
 use Wirechat\Wirechat\Support\LiveUpdates;
+use Wirechat\Wirechat\Support\Thumbnails;
 
 /**
  * @property int $id
@@ -143,6 +145,8 @@ class Attachment extends Model
             if (Storage::disk($disk)->exists($media->file_path)) {
                 Storage::disk($disk)->delete($media->file_path);
             }
+
+            Thumbnails::delete((string) $media->file_path);
         });
     }
 
@@ -158,6 +162,25 @@ class Attachment extends Model
             get: fn ($value, array $attributes) => $this->protectedUrl($attributes)
                 ?? $this->generateUrl($attributes['file_path'] ?? null)
         );
+    }
+
+    /**
+     * The address of a resized copy, or null where the panel, the server or the
+     * kind of file leaves only url. The route asks the same as a download.
+     */
+    public function thumbnailUrl(string $size = 'large', ?Panel $panel = null): ?string
+    {
+        $panel ??= app(PanelRegistry::class)->getCurrent();
+
+        if (! $panel?->hasImageThumbnails() || ! $this->exists || ! Thumbnails::supports($this) || ! Thumbnails::available()) {
+            return null;
+        }
+
+        return route('wirechat.attachment.image', [
+            'attachment' => $this->getKey(),
+            'size' => $size,
+            'panel' => $panel->getId(),
+        ]);
     }
 
     /**

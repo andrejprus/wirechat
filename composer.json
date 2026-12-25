@@ -42,6 +42,9 @@
         "laravel/prompts": "^0.3.5"
     },
     "prefer-stable": true,
+    "suggest": {
+        "intervention/image": "Resized WebP images on panels with imageThumbnails() (^4.2, with GD or Imagick)."
+    },
     "require-dev": {
         "orchestra/testbench": "^11.0",
         "pestphp/pest": "^5.0",
@@ -49,7 +52,8 @@
         "christophrumpel/missing-livewire-assertions": "^4.0",
         "laravel/pint": "^1.29",
         "larastan/larastan": "^3.0",
-        "laravel/reverb": "^1.15"
+        "laravel/reverb": "^1.15",
+        "intervention/image": "^4.2"
     },
     "scripts": {
         "post-autoload-dump": [

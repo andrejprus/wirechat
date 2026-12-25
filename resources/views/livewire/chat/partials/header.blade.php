@@ -41,7 +41,7 @@
                         >
                         <button type="button" class="flex w-full items-center gap-2 cursor-pointer rounded-lg outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500">
                             <x-wirechat::avatar disappearing="{{ $conversation->hasDisappearingTurnedOn() }}"
-                                :group="true" :src="$group?->cover_url ?? null "
+                                :group="true" :src="$group?->coverImageUrl('small', $this->panel()) "
                                 class="h-8 w-8 lg:w-10 lg:h-10 " />
                             <span class="block text-start font-semibold text-[15px] text-zinc-900 dark:text-white w-full truncate">
                                 {{ $group?->name }}

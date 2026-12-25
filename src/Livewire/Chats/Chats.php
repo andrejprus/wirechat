@@ -186,7 +186,7 @@ class Chats extends Component
         $conversations = $conversationQuery
             ->with([
                 'lastMessage.participant.participantable',
-                'group.cover' => fn ($q) => $q->select('id', 'url', 'attachable_type', 'attachable_id', 'file_path'),
+                'group.cover' => fn ($q) => $q->select('id', 'url', 'attachable_type', 'attachable_id', 'file_path', 'mime_type'),
             ])
             ->get()
             // Preserve the exact order of loaded ids (prevents swapping)
