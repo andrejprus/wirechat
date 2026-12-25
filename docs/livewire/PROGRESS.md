@@ -67,14 +67,31 @@ Skipped, with reason:
 - 4b island for the message list: prototyped and clicked in Chrome. Reply, react and edit start inside the island, so only its fragment is rendered (about 150 KB of 188 KB) and the footer is not updated (no reply bar). Forcing the full render would send the list twice. Only `removeReply` gains (188 KB to 38 KB). Not adopted.
 - Compression is a web server matter. On the demo nginx compresses HTML pages but not the Livewire update JSON (`encodedBodySize` equals `decodedBodySize`): add `application/json` to `gzip_types`. EnvKit config was not changed.
 
-## Remaining (PLAN.md stages)
+## Stages 5 to 7
 
-| Stage | Open rows |
-|---|---|
-| 5. Loading and error states | All rows, including untranslated abort messages and the page title. |
-| 6. Live updates | 6.0 foundation and all blocks. Until then the member count, lists, permissions and group details of other users stay stale until a render. |
-| 7. Clean-up | All rows. |
+| Commit | Change | Regression test |
+|---|---|---|
+| `39f4955`, `a556510` | Stage 5: controls disabled while their request runs; abort messages and page title translated | LoadingStateTest, TranslationTest |
+| `bd2e5c9` | Stage 6.0 server: panel `liveUpdates()`, two events, `Support\LiveUpdates`, model hooks | LiveUpdatesTest (includes a queue worker run) |
+| `d91c54a`, `2ce8ee5`, `8ce1053` | Stage 6 client: `x-wirechat::live`, `ReceivesLiveUpdates`, listeners on chat, lists and dialogs | LiveComponentsTest, JavaScript/live-updates.test.mjs |
+| `77f4d3e` | Stage 7: termination helper refused from the browser; server-owned properties locked | ClientCallSurfaceTest |
 
-Also open, from FEATURE_MATRIX.md: persistent middleware, CSP support and the upload size ceiling need a decision.
+Deviations from PLAN.md:
 
-Nothing above was verified in a browser.
+- The listener script is loaded with `@assets` from its own component, not from `@wirechatAssets`, so a host layout without that directive keeps working.
+- A group chat is one render: it is skipped unless the group, its cover or the user's role changed. A rename or a permission change renders the whole chat (about 100 KB in the demo).
+- ListLinks has no listener; Links refreshes it while the viewer may manage invites.
+
+Skipped, with reason:
+
+- `wire:offline` line (optional in the plan): no observed problem.
+- A rename of a group by someone else does not itself update the chat list: its listener follows membership and join requests only. Announcing details to every participant channel needs a decision on fan-out.
+- Removing the duplicated drawer `attributes` key, unused traits and public properties: published views and subclasses may use them.
+
+Checked in Chrome with real Reverb (second actor: `artisan tinker` or a second HTTP session): member count; ignored change; rename with a draft and focus in the composer; half-typed group name held until blur; one batched request per second in a burst; join request banner; removal of the user with drawer and members modal open (redirect to the chat list); no console errors.
+
+Not checked in a browser: widget mode (the demo has no widget page), a queue worker (test only), permissions, links, past and banned lists, lobby, chat list on being added (tests only), scroll position during a live render. A hidden tab was simulated by overriding `document.hidden`.
+
+## Remaining
+
+Also open, from FEATURE_MATRIX.md: persistent middleware, CSP support and the upload size ceiling need a decision. Left to the owner: a cap on a host's `searchUsersUsing()` results, `application/json` in nginx `gzip_types`, group renames in the chat list.

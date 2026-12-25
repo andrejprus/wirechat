@@ -1,7 +1,49 @@
 # Performance measurements
 
-Two sets of figures. "After the fixes" was measured at `59a3c52`; everything from "Baseline" on was measured at `20c4713`.
+Figures from three rounds. The newest is first. "After the fixes" was measured at `59a3c52`; everything from "Baseline" on was measured at `20c4713`.
 PHP 8.6.0, Livewire 4.4.13, SQLite in memory, Testbench, Livewire test client.
+
+## Stages 1 to 7 (`a3ae24a` -> `8ce1053`)
+
+`vendor/bin/pest tests/Performance/MeasureTest.php`, run at both commits.
+
+Query counts are the same in every scenario. Response bytes (large dataset):
+
+| Scenario | Queries | Bytes before -> after | Why |
+|---|---|---|---|
+| chat list: open | 8 | 78,191 -> 80,335 | live listener |
+| chat list: refresh | 7 | 65,198 -> 67,432 | live listener |
+| private chat: open | 15 | 176,249 -> 176,342 | no listener in private chats |
+| group chat: open | 19 | 196,731 -> 198,979 | live listener |
+| group chat: send message | 21 | 177,526 -> 179,855 | live listener |
+| group info: open | 6 | 19,405 -> 21,637 | live listener |
+| members: open | 6 | 77,553 -> 81,774 | live listener, disabled-while-loading attributes |
+| members: load more | 7 | 154,052 -> 160,879 | same |
+| past members: open | 10 | 27,215 -> 29,367 | live listener |
+
+The listener costs about 2.2 KB uncompressed per listening component.
+
+One render with 10 and 20 messages, raw / gzip bytes (temporary script, attachments and editing on), before and after `fa5cd75` (message ids encrypted once):
+
+| Messages | Before | After |
+|---|---|---|
+| 10 | 255,661 / 34,485 | 255,606 / 24,406 (gzip -29 %) |
+| 20 | 413,026 / 44,715 | 412,916 / 25,406 (gzip -43 %) |
+
+### In Chrome on the demo (Reverb, sync queue), response bytes of live requests
+
+| Change made by another process | Requests | Response bytes |
+|---|---|---|
+| Member rejoined, chat open | chat only | 1,863 (no render) |
+| Join request, chat open | chat only | 1,993 (banner event, no render) |
+| Group renamed, chat open | chat | 101,245 |
+| Member left, group info open | group info | 22,066 |
+| Three renames within 0.3 s, chat and group info open | 2 requests, 991 ms apart | NOT MEASURED |
+| Change while the tab was hidden | none; 1 request after return | NOT MEASURED |
+
+Demo nginx does not compress the update JSON (`encodedBodySize` = `decodedBodySize`, 188,756 bytes).
+
+4b island prototype clicked in Chrome: `setReply` 153,699 bytes (fragment 145,751; footer not updated), react 155,225, start editing 156,598, `removeReply` 37,813 (about 188 KB without the island). Not adopted.
 
 ## After the fixes (`59a3c52`)
 
@@ -163,4 +205,4 @@ Query counts do not drop: hydration and header queries dominate. `@island(..., a
 
 ## NOT MEASURED
 
-Anything in a browser (FCP, LCP, INP, CLS, morph time, scroll behaviour, island morphing, Echo delivery, number of HTTP requests per interaction), compressed update responses (only one gzip figure above), memory, concurrency, queue worker and broadcast time, MySQL, PostgreSQL, full-page route GET, widget shell, the chat list with message requests on, the private-chat info drawer, Links, ListLinks, Create, Show, Join requests, Permissions, Settings dialogs.
+At `20c4713`: anything in a browser (FCP, LCP, INP, CLS, morph time, scroll behaviour, island morphing, Echo delivery, number of HTTP requests per interaction), compressed update responses (only one gzip figure above), memory, concurrency, queue worker and broadcast time, MySQL, PostgreSQL, full-page route GET, widget shell, the chat list with message requests on, the private-chat info drawer, Links, ListLinks, Create, Show, Join requests, Permissions, Settings dialogs.
