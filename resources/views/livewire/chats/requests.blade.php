@@ -12,7 +12,7 @@
 
             <button
                 type="button"
-                wire:click="closeChatListDrawer"
+                x-on:click="$dispatch('closeChatListDrawer')"
                 class="inline-flex size-9 shrink-0 items-center justify-center rounded-full text-zinc-500 transition hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
                 aria-label="{{ __('wirechat::chats.requests.actions.close.label') }}"
             >
@@ -102,6 +102,7 @@
 
                     <button
                         type="button"
+                        wire:key="request-{{ $request->id }}"
                         wire:click="openConversation(@js($request->id))"
                         class="flex w-full items-start gap-3 py-3.5 text-left transition hover:bg-zinc-100/70 dark:hover:bg-zinc-800/60"
                     >

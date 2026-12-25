@@ -375,9 +375,7 @@
                     // keep track of previous message
                     // The ($key -1 ) will get the previous message from loaded
                     // messages since $key is directly linked to $message
-                    if ($key > 0) {
-                        $previousMessage = $messageGroup->get($key - 1);
-                    }
+                    $previousMessage = $key > 0 ? $messageGroup->get($key - 1) : null;
 
                     // Get the next message
                     $nextMessage = $key < $messageGroup->count() - 1 ? $messageGroup->get($key + 1) : null;

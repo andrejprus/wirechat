@@ -14,6 +14,10 @@
         tooltipText: @js($text),
         tooltipArrow: @js($arrow),
         tooltipId: null,
+        hideOnOutsideTouch: null,
+        destroy() {
+            document.removeEventListener('touchstart', this.hideOnOutsideTouch);
+        },
     }"
     x-init="
         tooltipId = $id('tooltip');
@@ -41,14 +45,13 @@
             event.stopPropagation();
             tooltipVisible = true;
         }, { passive: true });
-        const hideOnOutsideTouch = (event) => {
+        hideOnOutsideTouch = (event) => {
             if (!$el.contains(event.target)) {
                 clearAriaOnActive();
                 tooltipVisible = false;
             }
         };
         document.addEventListener('touchstart', hideOnOutsideTouch, { passive: true });
-        $cleanup(() => document.removeEventListener('touchstart', hideOnOutsideTouch));
     "
     :style="`--tooltip-space: ${@js($spacing)}rem`"
     class="relative "

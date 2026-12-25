@@ -11,7 +11,7 @@
 
             <button
                 type="button"
-                wire:click="closeChatListDrawer"
+                x-on:click="$dispatch('closeChatListDrawer')"
                 class="inline-flex size-9 items-center justify-center rounded-full border border-zinc-200 text-zinc-500 transition hover:bg-zinc-100 hover:text-zinc-900 dark:border-zinc-700 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
                 aria-label="{{ __('wirechat::chats.settings.actions.close.label') }}"
             >

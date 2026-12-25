@@ -345,10 +345,10 @@ it('updates the usage slider position when the selected usage preset changes', f
     Livewire::actingAs($owner)
         ->test(Create::class, ['conversation' => $conversation, 'panel' => testPanelProvider()->getId()])
         ->set('usagePreset', '10')
-        ->assertSeeHtml('wire:key="usage-slider-10"')
+        ->assertSeeHtml('wire:key="usage-slider"')
         ->assertSeeHtml('value="1"')
         ->set('usagePreset', '100')
-        ->assertSeeHtml('wire:key="usage-slider-100"')
+        ->assertSeeHtml('wire:key="usage-slider"')
         ->assertSeeHtml('value="3"');
 });
 

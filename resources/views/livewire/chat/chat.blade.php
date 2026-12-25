@@ -195,13 +195,10 @@ $chatShellStyles = trim(implode(' ', array_filter([
 
     <script>
       {{-- These are handing in the public/wirechat/js/sw.js--}}
-        window.addEventListener('load', () => {
-            if (navigator.serviceWorker.controller) {
-                navigator.serviceWorker.controller.postMessage({
-                    type: 'REGISTER_CHAT',
-                    tag: '{{$this->panel()->getId()}}-wirechat-tab'
-                });
-            }
+        {{-- Runs right away: after wire:navigate or a later widget open, window "load" has already fired. --}}
+        navigator.serviceWorker?.controller?.postMessage({
+            type: 'REGISTER_CHAT',
+            tag: '{{$this->panel()->getId()}}-wirechat-tab'
         });
 
     </script>

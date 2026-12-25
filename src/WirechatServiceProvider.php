@@ -334,10 +334,15 @@ class WirechatServiceProvider extends ServiceProvider
 
                 $script = <<<HTML
                              <script>
-                                document.addEventListener("DOMContentLoaded", function() {
+                                (function () {
+                                  // Runs again on wire:navigate, when DOMContentLoaded and load are long over.
+                                  const start = function() {
+                                    const listenerKey = "{$panelId}.{$encodedType}.{$userId}";
+                                    window.wirechatNotificationListeners ??= {};
+                                    if (window.wirechatNotificationListeners[listenerKey]) return;
 
-                                   if ('serviceWorker' in navigator) {
-                                        window.addEventListener('load', async () => {
+                                    if ('serviceWorker' in navigator) {
+                                        const register = async () => {
                                             try {
                                                 const registrations = await navigator.serviceWorker.getRegistrations();
 
@@ -353,7 +358,9 @@ class WirechatServiceProvider extends ServiceProvider
                                             } catch (err) {
                                                 console.error('Wirechat Service Worker registration failed:', err);
                                             }
-                                        });
+                                        };
+
+                                        document.readyState === 'complete' ? register() : window.addEventListener('load', register, { once: true });
                                     }
 
                                     Echo.private(`{$panelId}.participant.{$encodedType}.{$userId}`)
@@ -378,6 +385,8 @@ class WirechatServiceProvider extends ServiceProvider
                                                 }
                                             }
                                     });
+
+                                    window.wirechatNotificationListeners[listenerKey] = true;
 
                                     function showNotification(e) {
                                         const senderName = e.message.sendable?.wirechat_name || 'User';
@@ -429,7 +438,10 @@ class WirechatServiceProvider extends ServiceProvider
                                             new Notification(title, options);
                                         }
                                     }
-                                    });
+                                  };
+
+                                  document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', start) : start();
+                                })();
                              </script>
                           HTML;
             }

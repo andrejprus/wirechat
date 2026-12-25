@@ -4,12 +4,43 @@
     $chatsShellStyles = $this->getUiStyles();
 @endphp
 <div
-    x-data="{ selectedConversationId: @js(request()->conversation ?? $selectedConversationId) }"
+    x-data="{
+        selectedConversationId: @js(request()->conversation ?? $selectedConversationId),
+
+        scrollToConversation(attempts = 10, delay = 200) {
+            const container = document.getElementById('wirechat-chats-scrollable-container');
+            requestAnimationFrame(() => {
+            const el = document.getElementById('conversation-' + this.selectedConversationId);
+            if (!container || !el || !this.selectedConversationId) {
+                if (attempts > 0) {
+                    setTimeout(() => this.scrollToConversation(attempts - 1, delay), delay);
+                }
+                return;
+            }
+
+            // Get element's position relative to container
+            const containerRect = container.getBoundingClientRect();
+            const elementRect = el.getBoundingClientRect();
+            const elementTop = elementRect.top - containerRect.top + container.scrollTop;
+            const elementHeight = elementRect.height;
+
+            const offsetToCenter = (container.clientHeight - elementHeight) / 2;
+            let scrollOffset = elementTop - offsetToCenter;
+
+            const maxScroll = container.scrollHeight - container.clientHeight;
+            const finalScroll = Math.max(0, Math.min(scrollOffset, maxScroll));
+
+            // Animate scroll
+
+                container.scrollTo({ top: finalScroll, behavior: 'smooth' });
+            });
+        }
+    }"
+     x-on:livewire:navigated.document="setTimeout(() => scrollToConversation(), 400)"
      x-on:open-chat.window="selectedConversationId = $event.detail.conversation; $wire.selectedConversationId = $event.detail.conversation;"
      x-on:chat-opened.window="selectedConversationId = $event.detail.conversation"
      x-on:chat-closed.window="selectedConversationId = null"
      x-init="
-        const container = document.getElementById('wirechat-chats-scrollable-container');
         const pendingInviteToken = @js($pendingInviteToken);
         const pendingInvitePanel = @js($pendingInvitePanel);
         const pendingConversationId = @js($pendingConversationId);
@@ -39,41 +70,8 @@
             }, 250);
         }
 
-        function scrollToConversation(attempts = 10, delay = 200) {
-            requestAnimationFrame(() => {
-            const el = document.getElementById('conversation-' + selectedConversationId);
-            if (!container || !el || !selectedConversationId) {
-                if (attempts > 0) {
-                    setTimeout(() => scrollToConversation(attempts - 1, delay), delay);
-                }
-                return;
-            }
-
-            // Get element's position relative to container
-            const containerRect = container.getBoundingClientRect();
-            const elementRect = el.getBoundingClientRect();
-            const elementTop = elementRect.top - containerRect.top + container.scrollTop;
-            const elementHeight = elementRect.height;
-
-            const offsetToCenter = (container.clientHeight - elementHeight) / 2;
-            let scrollOffset = elementTop - offsetToCenter;
-
-            const maxScroll = container.scrollHeight - container.clientHeight;
-            const finalScroll = Math.max(0, Math.min(scrollOffset, maxScroll));
-
-            // Animate scroll
-
-                container.scrollTo({ top: finalScroll, behavior: 'smooth' });
-            });
-        }
-
         // Initial scroll on load
         setTimeout(() => scrollToConversation(), 400);
-
-        // Scroll after navigation
-        document.addEventListener('livewire:navigated', () => {
-            setTimeout(() => scrollToConversation(), 400);
-        });
 
 
         // Optional: track scroll when more messages are prepended (Load More)

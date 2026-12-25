@@ -64,7 +64,7 @@
                     <ul class="overflow-auto flex flex-col">
 
                         @foreach ($users as $key => $user)
-                            <li wire:key="user-{{ $key }}"
+                            <li wire:key="user-{{ md5((string) $user['type']) }}-{{ $user['id'] }}"
                                 wire:click="createConversation(@js((string) $user['id']), @js($user['type']))"
                                 class="flex cursor-pointer group gap-2 items-center p-2">
 

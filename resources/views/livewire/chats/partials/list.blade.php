@@ -66,7 +66,7 @@ $unreadIndicatorType = $this->panel()->getUnreadIndicatorType();
                 'dark:bg-[var(--wc-dark-secondary)] bg-[var(--wc-light-secondary)]'">
 
             <div class="shrink-0">
-                <x-wirechat::avatar key="chat-list-conversation-{{$key}}" wire:key="chatslist-key-{{$key}}" disappearing="{{ $conversation->hasDisappearingTurnedOn() }}"
+                <x-wirechat::avatar key="chat-list-conversation-{{ $conversation->id }}" wire:key="chatslist-key-{{ $conversation->id }}" disappearing="{{ $conversation->hasDisappearingTurnedOn() }}"
                     group="{{ $conversation->isGroup() }}"
                     :src="$group ? $group?->cover_url : $receiver?->wirechat_avatar_url ?? null" class="w-12 h-12" />
             </div>

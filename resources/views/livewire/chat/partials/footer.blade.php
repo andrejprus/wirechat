@@ -145,7 +145,7 @@
                                 {{-- Loop through media for preview --}}
                                 @foreach ($media as $key => $mediaItem)
                                     @if (str()->startsWith($mediaItem->getMimeType(), 'image/'))
-                                        <div class="relative h-24 sm:h-36 aspect-4/3 ">
+                                        <div class="relative h-24 sm:h-36 aspect-4/3 " wire:key="media-{{ $mediaItem->getFilename() }}">
                                             {{-- Delete image --}}
                                             <button wire:loading.attr="disabled"
                                                 class="disabled:cursor-progress absolute -top-2 -right-2  z-10 dark:text-gray-50"
@@ -166,7 +166,7 @@
 
                                     {{-- Attachemnt is Video/ --}}
                                     @if (str()->startsWith($mediaItem->getMimeType(), 'video/'))
-                                        <div class="relative h-24 sm:h-36 ">
+                                        <div class="relative h-24 sm:h-36 " wire:key="media-{{ $mediaItem->getFilename() }}">
                                             <button wire:loading.attr="disabled"
                                                 class="disabled:cursor-progress absolute -top-2 -right-2  z-10 dark:text-gray-50"
                                                 @click="removeUpload(@js($mediaItem->getFilename()))">
@@ -218,7 +218,7 @@
 
                             {{-- Loop through files for preview --}}
                             @foreach ($files as $key => $file)
-                                <div class="relative shrink-0">
+                                <div class="relative shrink-0" wire:key="file-{{ $file->getFilename() }}">
                                     {{-- Delete file button --}}
                                     <button wire:loading.attr="disabled"
                                         class="disabled:cursor-progress absolute -top-2 -right-2  z-10"
@@ -329,33 +329,20 @@
                         textarea.style.height = 'auto';
                         textarea.style.height = textarea.scrollHeight + 'px';
 
+                    },
+                    sendOnEnter: function(event) {
+                        {{-- Enter that commits an input method composition must not send. --}}
+                        if (event.shiftKey || event.isComposing || event.keyCode === 229) return;
+
+                        event.preventDefault();
+
+                        if (event.repeat) return;
+
+                        if (this.body?.trim().length > 0 || this.$wire.media.length > 0 || this.$wire.files.length > 0) {
+                            this.$wire.sendMessage();
+                        }
                     }
-                }" x-init="
-                    @if($hasEmojiPicker)
-                {{-- Emoji picture click event listener --}}
-                document.querySelector('emoji-picker')
-                    .addEventListener('emoji-click', event => {
-                        // Get the emoji unicode from the event
-                        const emoji = event.detail['unicode'];
-
-                        // Get the current value and cursor position
-                        const inputField = $refs.body;
-                        const inputFieldValue = inputField._x_model.get() ?? '';
-
-                        const startPos = inputField.selectionStart;
-                        const endPos = inputField.selectionEnd;
-
-                        // Insert the emoji at the current cursor position
-                        const newValue = inputFieldValue.substring(0, startPos) + emoji + inputFieldValue.substring(endPos);
-
-                        // Update the value and move cursor after the emoji
-                        inputField._x_model.set(newValue);
-
-
-                        inputField.setSelectionRange(startPos + emoji.length, startPos + emoji.length);
-                    });
-                @endif
-                    "
+                }"
                     @submit.prevent="((body && body?.trim().length > 0) || ($wire.media && $wire.media.length > 0)|| ($wire.files && $wire.files.length > 0)) ? $wire.sendMessage() : null"
                     method="POST" autocapitalize="off" @class(['flex  items-center col-span-12 w-full  gap-2 gap-5'])>
                     @csrf
@@ -503,9 +490,8 @@
                             wire:loading.delay.longest.attr="disabled" wire:target="sendMessage" id="chat-input-field" autofocus
                             type="text" name="message" placeholder="{{ __('wirechat::chat.inputs.message.placeholder') }}" maxlength="{{ $this->panel()->getMaxMessageLength() }}" rows="1"
                             @input="$el.style.height = 'auto'; $el.style.height = $el.scrollHeight + 'px';"
-                            @keydown.shift.enter.prevent="insertNewLine($el)" {{-- @keydown.enter.prevent prevents the
-                               default behavior of Enter key press only if Shift is not held down. --}} @keydown.enter.prevent=""
-                            @keyup.enter.prevent="$event.shiftKey ? null : (((body && body?.trim().length > 0) || ($wire.media && $wire.media.length > 0)) ? $wire.sendMessage() : null)"
+                            @keydown.shift.enter.prevent="insertNewLine($el)"
+                            @keydown.enter="sendOnEnter($event)"
                             class="wc-textarea bg-inherit dark:bg-inherit w-full disabled:cursor-progress resize-none h-auto max-h-20  sm:max-h-72 flex grow border-0 outline-0 focus:border-0 focus:ring-0 focus:shadow-none hover:ring-0 rounded-[1.5rem] px-3 py-2.5 text-[15px] leading-5 dark:text-white bg-none dark:bg-inherit  focus:outline-hidden   "
                             x-init="
                               @if($hasEmojiPicker)
@@ -527,12 +513,14 @@
                                     // Update Alpine.js model (x-model='body') with the new value
                                     inputField._x_model.set(newValue);
 
-                                    // Set the cursor position after the inserted emoji
-                                    inputField.setSelectionRange(startPos + emoji.length, startPos + emoji.length);
+                                    // x-model writes the value on the next tick; only then can the caret move.
+                                    $nextTick(() => {
+                                        inputField.setSelectionRange(startPos + emoji.length, startPos + emoji.length);
 
-                                    // Ensure the textarea resizes correctly after adding the emoji
-                                    inputField.style.height = 'auto';
-                                    inputField.style.height = inputField.scrollHeight + 'px';
+                                        // Ensure the textarea resizes correctly after adding the emoji
+                                        inputField.style.height = 'auto';
+                                        inputField.style.height = inputField.scrollHeight + 'px';
+                                    });
                                 });
                             @endif
                                 "

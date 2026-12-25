@@ -31,11 +31,8 @@
         }
     }
 }"
+x-on:resize.window="popoverPositionCalculate()"
 x-init="
-    that = this;
-    window.addEventListener('resize', function(){
-        popoverPositionCalculate();
-    });
     $watch('popoverOpen', function(value){
         if(value){
             popoverPositionCalculate();

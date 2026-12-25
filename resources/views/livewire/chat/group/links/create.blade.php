@@ -25,7 +25,7 @@
 
 <div class=" max-w-xl rounded-xl border border-[var(--wc-light-border)] dark:border-[var(--wc-dark-border)] bg-[var(--wc-light-primary)] dark:bg-[var(--wc-dark-primary)] p-6 text-zinc-900 shadow-xl dark:text-white">
     <div class="flex items-center justify-between gap-4">
-        <button type="button" wire:click="closeWirechatModal" class="rounded-full p-2 text-zinc-500 transition hover:bg-[var(--wc-light-secondary)] dark:hover:bg-[var(--wc-dark-secondary)]">
+        <button type="button" x-on:click="$dispatch('closeWirechatModal')" class="rounded-full p-2 text-zinc-500 transition hover:bg-[var(--wc-light-secondary)] dark:hover:bg-[var(--wc-dark-secondary)]">
             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" class="h-6 w-6">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
             </svg>
@@ -51,14 +51,16 @@
             <div class="mt-3 flex w-full flex-col items-center">
                 <div class="w-full">
                     <input
-                        wire:key="expiry-slider-{{ $expiryPreset }}"
+                        wire:key="expiry-slider"
                         type="range"
                         min="0"
                         max="{{ count($expirySliderKeys) - 1 }}"
                         step="1"
                         value="{{ $expirySliderIndex === false ? count($expirySliderKeys) - 1 : $expirySliderIndex }}"
-                        x-data="{}"
-                        x-on:input="$wire.set('expiryPreset', @js(array_values($expirySliderKeys))[$event.target.value] ?? 'never')"
+                        x-data="{ keys: @js(array_values($expirySliderKeys)) }"
+                        {{-- The property, not the attribute, moves a thumb the user has already dragged. --}}
+                        x-effect="const index = keys.indexOf(String($wire.expiryPreset)); $el.value = index < 0 ? keys.length - 1 : index"
+                        x-on:change="$wire.set('expiryPreset', keys[$el.value] ?? 'never')"
                         class="wc-range-zinc mx-auto w-full"
                     />
                 </div>
@@ -85,14 +87,16 @@
             <div class="mt-3 flex w-full flex-col items-center">
                 <div class=" w-full">
                     <input
-                        wire:key="usage-slider-{{ $usagePreset }}"
+                        wire:key="usage-slider"
                         type="range"
                         min="0"
                         max="{{ count($usageSliderKeys) - 1 }}"
                         step="1"
                         value="{{ $usageSliderIndex === false ? count($usageSliderKeys) - 1 : $usageSliderIndex }}"
-                        x-data="{}"
-                        x-on:input="$wire.set('usagePreset', @js(array_values($usageSliderKeys))[$event.target.value] ?? 'unlimited')"
+                        x-data="{ keys: @js(array_values($usageSliderKeys)) }"
+                        {{-- The property, not the attribute, moves a thumb the user has already dragged. --}}
+                        x-effect="const index = keys.indexOf(String($wire.usagePreset)); $el.value = index < 0 ? keys.length - 1 : index"
+                        x-on:change="$wire.set('usagePreset', keys[$el.value] ?? 'unlimited')"
                         class="wc-range-zinc mx-auto w-full"
                     />
                 </div>

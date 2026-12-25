@@ -7,11 +7,23 @@
     bannerVisibleAfter: 300,
     counter: 3000, 
     timer: null,
-    closeToast:function(){
-
+    startTimer() {
+        clearInterval(this.timer);
+        this.timer = setInterval(() => {
+            if (this.counter <= 0) {
+                this.bannerVisible = false;
+                clearInterval(this.timer);
+            } else {
+                this.counter -= 100;
+            }
+        }, 100);
+    },
+    closeToast() {
         this.bannerVisible = false;
         clearInterval(this.timer);
-
+    },
+    destroy() {
+        clearInterval(this.timer);
     }
     }"
 
@@ -20,27 +32,10 @@
         type = $event.detail.type || 'default';
         bannerVisible = true;
         counter = 3000;
-        if (timer) clearInterval(timer);
-        timer = setInterval(() => {
-            if (counter <= 0) {
-                bannerVisible = false;
-                clearInterval(timer);
-            } else {
-                counter -= 100;
-            }
-        }, 100);
+        startTimer();
     "
     @mouseenter="clearInterval(timer)"
-    @mouseleave="
-        timer = setInterval(() => {
-            if (counter <= 0) {
-                bannerVisible = false;
-                clearInterval(timer);
-            } else {
-                counter -= 100;
-            }
-        }, 100);
-    "
+    @mouseleave="if (bannerVisible) startTimer()"
     x-show="bannerVisible"
     x-transition:enter="transition ease-out duration-500"
     x-transition:enter-start="-translate-y-10"
@@ -90,8 +85,7 @@
                 :class="{
                     'text-yellow-700 dark:text-yellow-300': type === 'warning',
                     'text-blue-700 dark:text-blue-300': type === 'info',
-                    'text-red-700 dark:text-red-300': type === 'error',
-                    'text-red-700 dark:text-red-300': type === 'danger',
+                    'text-red-700 dark:text-red-300': type === 'error' || type === 'danger',
                     'text-green-700 dark:text-green-300': type === 'success',
                     'text-zinc-900 dark:text-zinc-100': !['warning', 'info', 'error', 'danger', 'success'].includes(type),
                 }"
