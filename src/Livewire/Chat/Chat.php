@@ -1909,7 +1909,7 @@ class Chat extends Component
     {
         $this->initializePanel($this->panel);
 
-        $conversation = Wirechat::conversationModelClass()::find($this->conversation?->getKey());
+        $conversation = Wirechat::conversationModelClass()::find($this->conversationId ?? $this->conversation?->getKey());
         $user = $this->auth;
         $panel = $this->panel();
 
@@ -2020,6 +2020,18 @@ class Chat extends Component
     {
         if ($this->requestIsSingleCall(allowedUpdates: ['body'])) {
             $this->skipRender();
+        }
+    }
+
+    public function hydrate(): void
+    {
+        // The user may have been removed since the last request. A deleted
+        // conversation is left to the action: a dismissed request redirects itself.
+        $this->initializePanel($this->panel);
+        $conversation = Wirechat::conversationModelClass()::find($this->conversationId);
+
+        if ($conversation && ! Access::viewChat($this->auth, $conversation)) {
+            $this->restoreAccessibleConversation();
         }
     }
 

@@ -16,13 +16,14 @@ trait InspectsRequest
      */
     protected function requestIsSingleCall(?string $method = null, array $allowedUpdates = []): bool
     {
-        foreach ((array) request()->input('components') as $component) {
-            $snapshot = json_decode((string) data_get($component, 'snapshot'), true);
+        // A request may name one component several times; each entry runs.
+        $entries = array_values(array_filter(
+            (array) request()->input('components'),
+            fn ($component) => data_get(json_decode((string) data_get($component, 'snapshot'), true), 'memo.id') === $this->getId(),
+        ));
 
-            if (data_get($snapshot, 'memo.id') !== $this->getId()) {
-                continue;
-            }
-
+        if (count($entries) === 1) {
+            $component = $entries[0];
             $calls = (array) data_get($component, 'calls');
 
             return count($calls) === 1

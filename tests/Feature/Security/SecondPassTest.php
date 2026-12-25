@@ -1,8 +1,14 @@
 <?php
 
 use App\Models\User;
+use Illuminate\Support\Facades\DB;
 use Livewire\Livewire;
+use Wirechat\Wirechat\Facades\Wirechat;
+use Wirechat\Wirechat\Livewire\Chat\Chat;
+use Wirechat\Wirechat\Livewire\Chat\Group\Join\Requests;
+use Wirechat\Wirechat\Livewire\Chat\Group\Members\Banned;
 use Wirechat\Wirechat\Livewire\Chat\Group\Members\Members;
+use Wirechat\Wirechat\Livewire\Chat\Group\Members\PastMembers;
 use Wirechat\Wirechat\Livewire\Concerns\ModalComponent;
 use Wirechat\Wirechat\Livewire\New\Group as NewGroup;
 use Wirechat\Wirechat\Models\Conversation;
@@ -96,4 +102,102 @@ it('F1 keeps the helpers fluent in PHP', function () {
     $dialog = new SecondPassFluentDialog;
 
     expect($dialog->finish())->toBe($dialog)->and($dialog->forceClose)->toBeTrue()->and($dialog->skipModals)->toBe(1);
+});
+
+it('F2 keeps refusing a demoted admin who sends the dialog twice in one request', function (string $class) {
+    [$owner, $member, , $group] = auditGroup();
+    $group->participant($member)->update(['role' => 'admin']);
+    $group->group->update(['admins_must_approve_new_members' => true]);
+    test()->actingAs($member);
+    $snapshot = Livewire::test($class, ['conversation' => $group])->snapshot;
+    $group->participant($member)->update(['role' => 'participant']);
+
+    $new = User::factory()->create(['name' => 'SecretNewcomer']);
+    if ($class === Requests::class) {
+        $group->group->requestToJoin($new);
+    } else {
+        $group->addParticipant($new);
+        $class === Banned::class ? $group->participant($new)->banByAdmin($owner) : $group->participant($new)->removeByAdmin($owner);
+    }
+    test()->actingAs($member);
+
+    $response = lwPost([
+        [$snapshot, [lwCall('syncLiveState', [])]],
+        $class === Requests::class ? [$snapshot, [lwCall('loadMore')]] : [$snapshot, [], ['search' => 'Secret']],
+    ]);
+
+    $response->assertForbidden();
+    expect($response->getContent())->not->toContain('SecretNewcomer');
+})->with([PastMembers::class, Banned::class, Requests::class]);
+
+it('F2 does not let a removed member list the group or message its members that way', function () {
+    [$owner, $member, $other, $group] = auditGroup();
+    test()->actingAs($member);
+    $snapshot = Livewire::test(Members::class, ['conversation' => $group])->snapshot;
+    $group->participant($member)->removeByAdmin($owner);
+    test()->actingAs($member);
+    $table = Wirechat::formatTableName('conversations');
+    $before = DB::table($table)->count();
+
+    lwPost([
+        [$snapshot, [lwCall('syncLiveState', ['members'])]],
+        [$snapshot, [lwCall('sendMessage', (string) $group->participant($other)->id)]],
+    ])->assertForbidden();
+
+    expect(DB::table($table)->count())->toBe($before);
+});
+
+it('F3 shows a removed member nothing new in an open chat', function (string $method) {
+    [$owner, $member, , $group] = auditGroup();
+    $message = $owner->sendMessageTo($group, 'before removal');
+    test()->actingAs($member);
+    $snapshot = Livewire::test(Chat::class, ['conversation' => $group->id])->snapshot;
+    $group->participant($member)->removeByAdmin($owner);
+    $message->update(['body' => 'EDITED-AFTER-REMOVAL']);
+    $group->group->update(['name' => 'RENAMED-AFTER-REMOVAL']);
+    test()->actingAs($member);
+
+    $response = lwPost([[$snapshot, [lwCall($method)]]]);
+
+    expect($response->getContent())->not->toContain('EDITED-AFTER-REMOVAL')->not->toContain('RENAMED-AFTER-REMOVAL');
+})->with(['$refresh', 'removeReply', 'cancelEditingMessage', 'resetAttachmentErrors']);
+
+it('F3 still sends the requester of a dismissed request back to the list', function () {
+    [$sender, $recipient] = User::factory()->count(2)->create();
+    test()->actingAs($sender);
+    $conversation = $sender->sendMessageRequestTo($recipient);
+    $snapshot = Livewire::test(Chat::class, ['conversation' => $conversation->id])->snapshot;
+    $conversation->dismissMessageRequestFor($recipient, $recipient);
+    test()->actingAs($sender);
+
+    $response = lwPost([[$snapshot, [lwCall('handleMessageRequestUpdated', ['conversation_id' => $conversation->id, 'status' => 'dismissed'])]]]);
+
+    $response->assertOk();
+    expect($response->json('components.0.effects.redirect'))->toBe(testPanelProvider()->chatsUrl());
+});
+
+it('F3 leaves the open chat of a member as it was, and renders it', function (bool $widget) {
+    [$owner, $member, , $group] = auditGroup();
+    $message = $owner->sendMessageTo($group, 'first body');
+    test()->actingAs($member);
+    $snapshot = Livewire::test(Chat::class, ['conversation' => $group->id, 'widget' => $widget])->snapshot;
+    $message->update(['body' => 'EDITED-LATER']);
+
+    $response = lwPost([[$snapshot, [lwCall('$refresh')]]])->assertOk();
+
+    expect($response->json('components.0.effects.html'))->toContain('EDITED-LATER')
+        ->and($response->json('components.0.effects.redirect'))->toBeNull();
+})->with([false, true]);
+
+it('F3 closes the open chat of a removed member in the widget', function () {
+    [$owner, $member, , $group] = auditGroup();
+    test()->actingAs($member);
+    $snapshot = Livewire::test(Chat::class, ['conversation' => $group->id, 'widget' => true])->snapshot;
+    $group->participant($member)->removeByAdmin($owner);
+    test()->actingAs($member);
+
+    $response = lwPost([[$snapshot, [lwCall('$refresh')]]])->assertOk();
+
+    expect($response->json('components.0.effects.html'))->toBeNull()
+        ->and(collect($response->json('components.0.effects.dispatches'))->pluck('name'))->toContain('close-chat');
 });
