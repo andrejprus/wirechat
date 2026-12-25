@@ -16,6 +16,7 @@ class ListLinks extends Component
     #[Locked]
     public Conversation $conversation;
 
+    #[Locked]
     public int $perPage = 3;
 
     protected int $perPageStep = 10;

@@ -26,6 +26,7 @@ class Requests extends ModalComponent
     #[Locked]
     public Conversation $conversation;
 
+    #[Locked]
     public int $visibleRequestCount = 5;
 
     #[Locked]

@@ -10,6 +10,7 @@ use Wirechat\Wirechat\Livewire\Concerns\ModalComponent;
 use Wirechat\Wirechat\Livewire\Concerns\ReauthorizesDialog;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Participant;
+use Wirechat\Wirechat\Support\Access;
 use Wirechat\Wirechat\Support\Enums\ToastType;
 
 class Banned extends ModalComponent
@@ -91,7 +92,7 @@ class Banned extends ModalComponent
     {
         $this->authParticipant = $this->conversation->participant(auth()->user());
 
-        abort_unless($this->authParticipant?->isAdmin(), 403, $message);
+        abort_unless(Access::group(auth()->user(), 'manageMembers', $this->conversation->group, $this->authParticipant), 403, $message);
     }
 
     protected function loadBannedMembers(): void

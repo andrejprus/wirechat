@@ -15,6 +15,10 @@ use Wirechat\Wirechat\Models\Attachment;
 use Wirechat\Wirechat\Models\Message;
 use Workbench\App\Models\User;
 
+beforeEach(function () {
+    testPanelProvider()->attachments();
+});
+
 class ChatWithSendHook extends Chat
 {
     public static array $sendHookCalls = [];

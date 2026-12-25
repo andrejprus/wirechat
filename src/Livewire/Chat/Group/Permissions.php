@@ -6,10 +6,12 @@ use Livewire\Attributes\Locked;
 // use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 use Livewire\WithFileUploads;
 use Wirechat\Wirechat\Enums\GroupPermission;
+use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
 use Wirechat\Wirechat\Livewire\Concerns\ModalComponent;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Participant;
+use Wirechat\Wirechat\Support\Access;
 
 class Permissions extends ModalComponent
 {
@@ -75,9 +77,10 @@ class Permissions extends ModalComponent
                 ->lockForUpdate()
                 ->first();
 
-            abort_unless($participant instanceof Participant && $participant->isOwner(), 403, 'You do not have permission to edit group permissions');
+            $this->group = Wirechat::groupModelClass()::query()->where('conversation_id', $this->conversation->getKey())->firstOrFail();
 
-            $this->group = $this->conversation->group()->firstOrFail();
+            abort_unless($participant instanceof Participant && Access::group($user, 'managePermissions', $this->group, $participant), 403, 'You do not have permission to edit group permissions');
+
             $this->group->setAttribute($field, $value)->save();
         });
 
@@ -89,11 +92,11 @@ class Permissions extends ModalComponent
         abort_unless(auth()->check(), 401);
         abort_unless(auth()->user()->belongsToConversation($this->conversation), 403, 'You do not have permission to access this resource');
 
-        abort_unless($this->conversation->isOwner(auth()->user()), 403, 'You do not have permission to edit group permissions');
-
         abort_if($this->conversation->isPrivate(), 403, 'This feature is only available for groups');
 
         $this->group = $this->conversation->group;
+
+        abort_unless(Access::group(auth()->user(), 'managePermissions', $this->group), 403, 'You do not have permission to edit group permissions');
 
         $this->setDefaultValues();
     }

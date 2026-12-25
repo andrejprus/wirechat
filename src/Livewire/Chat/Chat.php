@@ -91,6 +91,7 @@ class Chat extends Component
     #[Locked]
     public $loadedMessages;
 
+    #[Locked]
     public int $chunk = 10;
 
     public int $paginate_var = 10;
@@ -128,6 +129,7 @@ class Chat extends Component
     #[Locked]
     public $replyMessage = null;
 
+    #[Locked]
     public bool $canRespondToMessageRequest = false;
 
     public bool $hasPendingOutgoingMessageRequest = false;
@@ -401,6 +403,10 @@ class Chat extends Component
 
         // Membership, role and group settings may have changed since the chat was opened.
         $this->authParticipant = $this->resolvePostingParticipant();
+
+        // The upload buttons are only hidden in the browser, so check the panel here too.
+        abort_if($this->media !== [] && ! $this->panel()->hasMediaAttachments(), 403);
+        abort_if($this->files !== [] && ! $this->panel()->hasFileAttachments(), 403);
 
         return $this->sendWithRetryProtection(array_merge($this->media, $this->files));
     }
@@ -938,6 +944,13 @@ class Chat extends Component
             return false;
         }
 
+        // Browsers can call this with any participant id: only answer about the user here.
+        if ((string) $participant->conversation_id !== (string) $this->conversation->getKey()
+            || (string) $participant->participantable_id !== (string) $this->auth?->getKey()
+            || $participant->participantable_type !== $this->auth->getMorphClass()) {
+            return false;
+        }
+
         if ($this->conversation->isPrivate()) {
             return $this->canSendMessage();
         }
@@ -1345,6 +1358,7 @@ class Chat extends Component
     /** Send Like as  message */
     public function sendLike()
     {
+        abort_unless($this->panel()->hasHeart(), 403);
         abort_unless($this->authParticipant !== null, 403, __('wirechat::chat.message_request.messages.accept_required'));
 
         if ($this->conversation->isPrivate() && $this->receiver instanceof Model) {
@@ -1531,12 +1545,11 @@ class Chat extends Component
         $this->loadOlder();
     }
 
-    // Legacy alias kept for backward compatibility.
+    // Legacy alias kept for backward compatibility. It returns nothing: Livewire
+    // sends return values to the browser, which would expose the message models.
     public function loadMessages()
     {
         $this->loadLatestWindow();
-
-        return $this->loadedMessages;
     }
 
     public function placeholder()

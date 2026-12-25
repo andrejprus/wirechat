@@ -2,7 +2,9 @@
 
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Queue;
+use Livewire\Features\SupportLockedProperties\CannotUpdateLockedPropertyException;
 use Livewire\Livewire;
+use Symfony\Component\HttpKernel\Exception\HttpException;
 use Wirechat\Wirechat\Events\NotifyParticipant;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Jobs\NotifyParticipants;
@@ -15,7 +17,7 @@ use Workbench\App\Models\User;
 beforeEach(function () {
     testPanelProvider()->registerRoutes(true);
     testPanelProvider()->groupInvitations(true);
-    testPanelProvider()->messageRequests(true);
+    testPanelProvider()->messageRequests(true)->heart();
 });
 
 function sendInviteLinkViaChat(User $sender, User $recipient): void
@@ -124,11 +126,15 @@ test('a sender cannot accept their own request', function () {
     $conversation = $sender->sendMessageRequestTo($recipient);
 
     Livewire::actingAs($sender)->test(Chat::class, ['conversation' => $conversation->id])
-        ->set('canRespondToMessageRequest', true)
+        ->tap(fn ($chat) => expect(fn () => $chat->set('canRespondToMessageRequest', true))
+            ->toThrow(CannotUpdateLockedPropertyException::class))
         ->call('acceptMessageRequest')
-        ->assertStatus(404);
+        ->assertStatus(403);
 
     $conversation = Conversation::findOrFail($conversation->getKey());
+
+    // The model refuses too, whatever the component believes.
+    expect(fn () => $conversation->acceptMessageRequestFor($sender))->toThrow(HttpException::class);
 
     expect($conversation->participants()->count())->toBe(1)
         ->and($conversation->hasPendingMessageRequestFor($recipient))->toBeTrue();

@@ -35,7 +35,7 @@ class SecurityHostComponent extends Component
 }
 
 beforeEach(function () {
-    testPanelProvider()->groupInvitations(true)->registerRoutes(true);
+    testPanelProvider()->groupInvitations(true)->registerRoutes(true)->heart();
     Livewire::component('security-host-component', SecurityHostComponent::class);
     User::$wirechatMessageDenyList = [];
 });

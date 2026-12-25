@@ -14,6 +14,10 @@ use Wirechat\Wirechat\Livewire\Chat\Chat;
 use Wirechat\Wirechat\Models\Attachment;
 use Workbench\App\Models\User;
 
+beforeEach(function () {
+    testPanelProvider()->attachments();
+});
+
 test('retrying after a successful send with a lost response keeps one batch', function (bool $withAttachment) {
     config()->set('wirechat.storage.disk', 'attachments');
     $disk = Storage::fake('attachments');

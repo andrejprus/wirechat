@@ -16,6 +16,7 @@ use Wirechat\Wirechat\Livewire\Concerns\ReauthorizesDialog;
 use Wirechat\Wirechat\Livewire\Concerns\Widget;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Participant;
+use Wirechat\Wirechat\Support\Access;
 use Wirechat\Wirechat\Support\Enums\ToastType;
 
 #[On('refresh')]
@@ -49,6 +50,7 @@ class Members extends ModalComponent
 
     public $canLoadMore;
 
+    #[Locked]
     public int $perPage = 10;
 
     #[Locked]
@@ -119,6 +121,11 @@ class Members extends ModalComponent
     {
         abort_unless(auth()->check(), 401);
 
+        // Browsers can call this with any participant id: only answer about this group's members.
+        if ((string) $participant->conversation_id !== (string) $this->conversation->getKey()) {
+            return false;
+        }
+
         $participant->loadMissing('participantable');
 
         return auth()->user()->canSendMessageTo($participant->participantable);
@@ -144,7 +151,7 @@ class Members extends ModalComponent
         $this->authorizeConversationParticipant($participant);
 
         abort_unless(auth()->user()->belongsToConversation($this->conversation), 403, 'You do not have permission to perform this action in this group. Only admins can proceed.');
-        abort_unless(auth()->user()->isOwnerOf($this->conversation), 403, 'Only the group owner can manage admins.');
+        abort_unless(Access::group(auth()->user(), 'manageAdmins', $this->conversation->group), 403, 'Only the group owner can manage admins.');
 
         // abort if user participants is owner
         abort_if($participant->isOwner(), 403, 'Owner role cannot be changed');
@@ -286,7 +293,7 @@ class Members extends ModalComponent
         $this->authorizeConversationParticipant($participant);
 
         abort_unless(auth()->user()->belongsToConversation($this->conversation), 403, 'You do not have permission to perform this action in this group. Only admins can proceed.');
-        abort_unless(auth()->user()->isAdminIn($this->conversation), 403, 'You do not have permission to perform this action in this group. Only admins can proceed.');
+        abort_unless(Access::group(auth()->user(), 'manageMembers', $this->conversation->group), 403, 'You do not have permission to perform this action in this group. Only admins can proceed.');
         abort_if($participant->isOwner(), 403, ucfirst($action).' action cannot target the group owner.');
         abort_if($participant->isAdmin(), 403, ucfirst($action).' action cannot target another admin.');
         abort_if(

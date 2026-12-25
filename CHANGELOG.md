@@ -10,6 +10,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+- `Chat::loadMessages()` no longer returns the loaded messages. Livewire sent that return value to the browser, including user attributes, read timestamps and attachment paths that the chat itself hides.
+- Sending now enforces the panel: media and files are refused (403) unless `hasMediaAttachments()` / `hasFileAttachments()` is true, and `sendLike()` is refused unless `hasHeart()` is true.
+- Group actions now ask your `GroupPolicy`: `manageAdmins` (promote and dismiss admins), `manageMembers` (remove, ban, lift bans, past and banned members), `managePermissions` and `deleteGroup`. The default policy answers as before.
+- `Chat::$chunk`, `Chat::$canRespondToMessageRequest`, `perPage` of `Members`, `PastMembers` and `ListLinks`, and `Requests::$visibleRequestCount` of group join requests are `#[Locked]`.
+- `Chat::canPostMessages()` answers `false` for any participant but the signed-in user's own, and `Members::canMessageParticipant()` answers `false` for participants of other conversations.
+
+**Check after updating:**
+- Custom views or code that upload or send likes need the panel to enable them: `->attachments()`, `->mediaAttachments()`, `->fileAttachments()` or `->heart()`. The heart is off by default.
+- A `GroupPolicy` of your own, or a `Gate::before` callback, now decides the group actions above for members, so it can allow as well as refuse them. The package views still show the buttons by role.
+- Someone other than the owner who is allowed `deleteGroup` can delete the group once no other members are left, while the owner is still in it.
+- If you override one of the locked properties in a subclass, repeat `#[Locked]`. Views can no longer change them with `$set` or `wire:model`.
+- PHP code that used the return value of `loadMessages()` should read `$loadedMessages` instead.
+
 ### Breaking: assets are self-hosted, publish them
 The emoji picker (formerly from jsDelivr, with its emoji data) and the Figtree font (formerly from fonts.bunny.net) are now served by your application. Run this once after updating, or the emoji picker stays empty:
 

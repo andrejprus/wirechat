@@ -1080,6 +1080,11 @@ describe('mount()', function () {
 
 describe('Validation', function () {
 
+    beforeEach(function () {
+        // Uploads and likes are refused unless the panel enables them.
+        testPanelProvider()->attachments()->heart();
+    });
+
     test('message body is required', function () {
         $auth = User::factory()->create();
         $receiver = User::factory()->create(['name' => 'John']);
@@ -2253,6 +2258,11 @@ describe('Testing permissions accssibility ', function () {
 });
 
 describe('Sending messages ', function () {
+
+    beforeEach(function () {
+        // Uploads and likes are refused unless the panel enables them.
+        testPanelProvider()->attachments()->heart();
+    });
 
     // message
     test('it renders new message to chatbox when it is sent', function () {
@@ -4388,6 +4398,11 @@ describe('Exiting Conversation', function () {
 });
 
 describe('deleteMessage ForEveryone', function () {
+
+    beforeEach(function () {
+        // Uploads and likes are refused unless the panel enables them.
+        testPanelProvider()->attachments()->heart();
+    });
 
     test('user cannot delete message that does not belong to them ', function () {
 

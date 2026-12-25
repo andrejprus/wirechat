@@ -29,6 +29,7 @@ class PastMembers extends ModalComponent
     #[Locked]
     public $pastMembers;
 
+    #[Locked]
     public int $perPage = 10;
 
     public int $page = 1;
@@ -60,7 +61,7 @@ class PastMembers extends ModalComponent
         $this->group = $this->conversation->group;
         $this->authParticipant = $this->conversation->participant(auth()->user());
 
-        abort_unless($this->authParticipant?->isAdmin(), 403, 'You do not have permission to view past members');
+        abort_unless(Access::group(auth()->user(), 'manageMembers', $this->group, $this->authParticipant), 403, 'You do not have permission to view past members');
 
         $this->loadPastMembers();
     }

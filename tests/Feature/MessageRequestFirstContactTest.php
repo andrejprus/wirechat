@@ -5,6 +5,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
+use Livewire\Features\SupportLockedProperties\CannotUpdateLockedPropertyException;
 use Livewire\Livewire;
 use Wirechat\Wirechat\Events\NotifyParticipant;
 use Wirechat\Wirechat\Facades\Wirechat;
@@ -24,7 +25,7 @@ beforeEach(function () {
     Queue::fake();
     testPanelProvider()->registerRoutes(true);
     testPanelProvider()->attachments()->groupInvitations()->downloadAttachmentAction()->deleteMessageActions()->editMessageAction();
-    testPanelProvider()->messageRequests(true);
+    testPanelProvider()->messageRequests(true)->heart();
 });
 
 function firstContactPair(string $recipientName = 'Riley Recipient'): array
@@ -167,8 +168,9 @@ test('a pending recipient gets a placeholder and no file until accepting', funct
         ->assertSee(__('wirechat::chat.message_request.labels.attachment_hidden'))
         ->assertDontSee($attachment->file_name, false)
         ->assertDontSee('secret-photo')
-        // The browser can change this property; hiding must not depend on it.
-        ->set('canRespondToMessageRequest', false)
+        // The browser cannot change this property.
+        ->tap(fn ($chat) => expect(fn () => $chat->set('canRespondToMessageRequest', false))
+            ->toThrow(CannotUpdateLockedPropertyException::class))
         ->assertDontSee($attachment->file_name, false);
 
     expect(json_encode($component->snapshot))->not->toContain($attachment->file_name);
