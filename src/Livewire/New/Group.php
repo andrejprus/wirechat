@@ -37,10 +37,12 @@ class Group extends ModalComponent
     public $selectedMembers;
 
     #[Validate('required')]
+    #[Validate('string')]
     #[Validate('max:120')]
     public $name;
 
     #[Validate('nullable')]
+    #[Validate('string')]
     #[Validate('max:500')]
     public $description;
 

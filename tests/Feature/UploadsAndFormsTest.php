@@ -8,7 +8,9 @@ use Livewire\Livewire;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Livewire\Chat\Chat;
 use Wirechat\Wirechat\Livewire\Chat\Group\Info as GroupInfo;
+use Wirechat\Wirechat\Livewire\Chat\Group\Members\Banned;
 use Wirechat\Wirechat\Livewire\Chat\Group\Members\Members;
+use Wirechat\Wirechat\Livewire\Chat\Group\Members\PastMembers;
 use Wirechat\Wirechat\Livewire\Chats\Chats;
 use Wirechat\Wirechat\Livewire\New\Group as NewGroup;
 
@@ -95,4 +97,68 @@ it('finds nothing for a search too long for SQLite, without an error', function 
     Livewire::test(Members::class, ['conversation' => $group])->set('search', $needle)->assertOk()->assertCount('participants', 0);
     Livewire::test(Chats::class)->set('search', $needle)->assertOk();
     Livewire::test(NewGroup::class)->set('search', $needle)->assertOk()->assertSet('users', []);
+});
+
+it('refuses an array as the name or description of a new group', function (string $field) {
+    $user = User::factory()->create();
+    test()->actingAs($user);
+
+    Livewire::test(NewGroup::class)->set('name', 'x')->set($field, ['a'])->call('validateDetails')->assertOk()->assertHasErrors($field);
+})->with(['name', 'description']);
+
+it('sends an attachment with a blank text as the attachment only', function () {
+    $user = User::factory()->create();
+    test()->actingAs($user);
+    $group = $user->createGroup('g');
+
+    Livewire::test(Chat::class, ['conversation' => $group->id])
+        ->set('media', [UploadedFile::fake()->image('a.png')])->set('body', "  \n ")->call('sendMessage')->assertOk();
+
+    expect($group->messages()->pluck('body')->all())->toBe([null]);
+});
+
+it('keeps "0" as a text sent with an attachment', function () {
+    $user = User::factory()->create();
+    test()->actingAs($user);
+    $group = $user->createGroup('g');
+
+    Livewire::test(Chat::class, ['conversation' => $group->id])
+        ->set('media', [UploadedFile::fake()->image('a.png')])->set('body', '0')->call('sendMessage')->assertOk();
+
+    expect($group->messages()->whereNotNull('body')->count())->toBe(1);
+});
+
+it('searches the member lists for "0"', function (string $component) {
+    $owner = User::factory()->create(['name' => 'Owner']);
+    test()->actingAs($owner);
+    $group = $owner->createGroup('g');
+    foreach (['Agent 0', 'Nobody'] as $name) {
+        $member = User::factory()->create(['name' => $name, 'email' => fake()->unique()->lexify('??????').'@example.com']);
+        $group->addParticipant($member);
+        match ($component) {
+            Banned::class => $group->participant($member)->banByAdmin($owner),
+            PastMembers::class => $group->participant($member)->removeByAdmin($owner),
+            default => null,
+        };
+    }
+    $owner->update(['email' => 'owner@example.com']);
+
+    Livewire::test($component, ['conversation' => $group])->set('search', '0')->assertSee('Agent 0')->assertDontSee('Nobody');
+})->with([Members::class, Banned::class, PastMembers::class]);
+
+it('keeps "load more" when every loaded member was removed', function () {
+    $owner = User::factory()->create(['name' => 'Owner', 'email' => 'owner@example.com']);
+    test()->actingAs($owner);
+    $group = $owner->createGroup('g');
+    foreach (range(1, 12) as $i) {
+        $group->addParticipant(User::factory()->create(['name' => "Zed {$i}", 'email' => "zed{$i}@example.com"]));
+    }
+    $component = Livewire::test(Members::class, ['conversation' => $group])->set('search', 'Zed');
+
+    foreach ($component->get('participants')->pluck('id') as $id) {
+        $component->call('removeFromGroup', $id);
+    }
+
+    $component->assertSeeHtml('dusk="loadMoreButton"')
+        ->assertDontSee(__('wirechat::chat.group.members.labels.no_members_found'));
 });

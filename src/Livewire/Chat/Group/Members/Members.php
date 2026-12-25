@@ -190,7 +190,7 @@ class Members extends ModalComponent
         $additionalParticipants = $this->conversation->participants()
             ->with('participantable')
             ->when($beforeCount > 0, fn ($query) => $query->whereKeyNot(collect($this->participants)->map->getKey()->all()))
-            ->when($this->search, function ($query) use ($searchableFields, &$columnCache) {
+            ->when(filled($this->search), function ($query) use ($searchableFields, &$columnCache) {
                 $query->whereHas('participantable', function ($query2) use ($searchableFields, &$columnCache) {
                     $query2->where(function ($query3) use ($searchableFields, &$columnCache) {
                         $table = $query3->getModel()->getTable();

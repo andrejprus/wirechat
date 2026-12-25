@@ -535,7 +535,7 @@ class Chat extends Component
         }
 
         // Claimed before any file is stored. A multi-file send creates several messages.
-        $count = count($attachments) + ($this->body != null ? 1 : 0);
+        $count = count($attachments) + (filled($this->body) ? 1 : 0);
         $request = $this->conversation->pendingRequestLimiting($this->auth, $this->panel());
 
         if ($request && ! $this->reservePendingSlots($request, $count)) {
@@ -672,7 +672,7 @@ class Chat extends Component
                     $messages[] = $message;
                 }
 
-                if ($this->body != null) {
+                if (filled($this->body)) {
                     $message = $messageModel::create($attributes + [
                         'reply_id' => $this->replyMessage?->id,
                         'body' => $this->body,
