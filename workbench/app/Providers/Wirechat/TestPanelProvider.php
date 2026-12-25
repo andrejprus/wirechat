@@ -17,15 +17,21 @@ class TestPanelProvider extends PanelProvider
                 ->createGroupAction()
                 ->attachments()
                 ->emojiPicker()
-                ->groupInvitations();
+                ->clearChatAction()
+                ->deleteChatAction()
+                ->groupInvitations()
+                ->copyMessageAction()
+                ->downloadAttachmentAction()
+                ->editMessageAction()
+                ->messageReactions();
         }
 
         return $panel
             ->id('test')
             ->path('test')
             ->settings()
-            // Off in the demo, so a new chat shows in both users' lists at once.
-            ->messageRequests(! env('WIRECHAT_DEMO'))
+            // A first contact waits in the recipient's Requests drawer until accepted.
+            ->messageRequests()
             ->chatsSearch(true)
             ->searchUsersUsing(function ($needle) {
                 return WirechatUserResource::collection(

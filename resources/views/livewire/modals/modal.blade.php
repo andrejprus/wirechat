@@ -176,7 +176,7 @@
                 x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100"
                 x-transition:leave="ease-in duration-200" x-transition:leave-start="opacity-100"
                 x-transition:leave-end="opacity-0" class="fixed inset-0 z-0 transition-all">
-                <div class="absolute inset-0 bg-[var(--wc-light-primary)] dark:bg-[var(--wc-dark-primary)] opacity-75"></div>
+                <div class="absolute inset-0 bg-zinc-900/40 backdrop-blur-[2px] dark:bg-black/60"></div>
             </div>
 
             <span class="hidden sm:inline-block sm:align-middle sm:h-screen " aria-hidden="true">&#8203;</span>
@@ -189,7 +189,7 @@
                 x-transition:leave-start="opacity-100 translate-y-0 sm:scale-100"
                 x-transition:leave-end="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
 
-                class="relative z-10 inline-block align-bottom wc-scrollbar-theme rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle w-full sm:max-w-lg"
+                class="relative z-10 inline-block align-bottom wc-scrollbar-theme rounded-2xl text-left overflow-hidden shadow-2xl transform transition-all sm:my-8 sm:align-middle w-full sm:max-w-lg"
                 id="chat-dialog-container" x-trap.noscroll.inert="show && showActiveModalComponent" aria-modal="true">
                 @forelse($components as $id => $component)
                     <div  x-show.immediate="activeModalComponent == '{{ $id }}'" x-ref="{{ $id }}"

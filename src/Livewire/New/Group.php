@@ -10,6 +10,8 @@ use Wirechat\Wirechat\Livewire\Concerns\ModalComponent;
 use Wirechat\Wirechat\Livewire\Concerns\ProtectsGroupAddPrivacy;
 use Wirechat\Wirechat\Livewire\Concerns\ResolvesPanelSearchResults;
 use Wirechat\Wirechat\Livewire\Concerns\Widget;
+use Wirechat\Wirechat\Support\Access;
+use Wirechat\Wirechat\Support\Enums\ToastType;
 
 class Group extends ModalComponent
 {
@@ -83,7 +85,12 @@ class Group extends ModalComponent
             $this->users = [];
         } else {
 
-            $this->users = WirechatUserResource::collection($this->groupAddableSearchResultModels())->resolve();
+            $this->users = $this->groupAddableSearchResultModels()
+                ->map(fn ($model): array => array_merge(
+                    (new WirechatUserResource($model))->resolve(),
+                    ['needs_contact' => $this->needsContactBeforeGroupAdd($model)]
+                ))
+                ->all();
 
         }
     }
@@ -155,6 +162,12 @@ class Group extends ModalComponent
         $this->validate();
 
         foreach ($this->selectedMembers as $participant) {
+            if ($this->needsContactBeforeGroupAdd($participant)) {
+                $this->dispatch('wirechat-toast', type: ToastType::Error->value, message: $this->groupContactsOnlyMessage($participant));
+
+                return;
+            }
+
             $this->authorizeCanBeAddedToGroups($participant);
         }
 
@@ -185,7 +198,7 @@ class Group extends ModalComponent
     {
 
         abort_unless(auth()->check(), 401);
-        abort_unless(auth()->user()->canCreateGroups(), 403, 'You do not have permission to create groups.');
+        abort_unless(Access::createGroups(auth()->user()), 403, 'You do not have permission to create groups.');
 
         $this->selectedMembers = collect();
     }

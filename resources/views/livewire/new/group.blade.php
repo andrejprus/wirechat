@@ -2,7 +2,7 @@
 <div x-data dusk="new_group_modal">
 
     <div
-        class="relative w-full h-[410px] border overflow-hidden  items-center justify-center border-[var(--wc-light-border)] dark:border-[var(--wc-dark-border)] overflow-auto bg-[var(--wc-light-primary)] dark:bg-[var(--wc-dark-primary)] dark:text-white sm:max-w-lg rounded-xl">
+        class="relative w-full h-[410px] border overflow-hidden  items-center justify-center border-[var(--wc-light-border)] dark:border-[var(--wc-dark-border)] overflow-auto bg-[var(--wc-light-primary)] dark:bg-[var(--wc-dark-primary)] dark:text-white sm:max-w-lg rounded-2xl">
 
         {{--  Group Details --}}
         <section x-show="$wire.showAddMembers==false"
@@ -191,6 +191,12 @@
                     </ul>
                 </section>
 
+                @if ($this->panel()->hasMessageRequests())
+                    <p class="py-2 text-xs text-zinc-500 dark:text-zinc-400" dusk="contacts_only_hint">
+                        {{ __('wirechat::chat.group.add_members.messages.'.($this->panel()->hasGroupInvitations() ? 'contacts_only_hint_after_create' : 'contacts_only_hint')) }}
+                    </p>
+                @endif
+
             </header>
 
 
@@ -201,11 +207,12 @@
                     @if (count($users)!=0)
                         <ul class="overflow-auto flex flex-col">
                             @foreach ($users as $key => $user)
-                                <li wire:key="new-group-users-{{ md5((string) $user['type']) }}-{{ $user['id'] }}" class="flex cursor-pointer group gap-2 items-center p-2">
+                                @php $needsContact = (bool) ($user['needs_contact'] ?? false); @endphp
+                                <li wire:key="new-group-users-{{ md5((string) $user['type']) }}-{{ $user['id'] }}" @class(['flex gap-2 items-center p-2', 'group cursor-pointer' => ! $needsContact, 'cursor-not-allowed opacity-60' => $needsContact])>
 
                                     <label
-                                        wire:click="toggleMember(@js((string) $user['id']), @js($user['type']))"
-                                        class="flex cursor-pointer gap-2 items-center w-full">
+                                        @if (! $needsContact) wire:click="toggleMember(@js((string) $user['id']), @js($user['type']))" @endif
+                                        @class(['flex gap-2 items-center w-full', 'cursor-pointer' => ! $needsContact, 'cursor-not-allowed' => $needsContact])>
                                         <x-wirechat::avatar  src="{{ $user['wirechat_avatar_url'] }}" class="w-10 h-10" />
 
                                         <div class="min-w-0 flex-1">
@@ -215,6 +222,10 @@
                                             @if (filled($user['wirechat_subtitle'] ?? null))
                                                 <p class="truncate text-sm text-gray-500 dark:text-gray-400">
                                                     {{ $user['wirechat_subtitle'] }}</p>
+                                            @endif
+
+                                            @if ($needsContact)
+                                                <span class="text-sm text-gray-600 dark:text-gray-400">{{ __('wirechat::chat.group.add_members.messages.contacts_only_label') }}</span>
                                             @endif
                                         </div>
 

@@ -61,15 +61,30 @@ return [
         'labels' => [
             'profile' => 'Profil',
         ],
+        'general' => [
+            'heading' => 'Allgemein',
+            'profile' => [
+                'description' => 'Dein Profil in :app.',
+            ],
+        ],
         'options' => [
             'notifications' => [
                 'label' => 'Benachrichtigungen',
-                'description' => 'Nachrichten, Gruppen, Vorschauen',
+                'description' => 'Nachrichten, Gruppen, Vorschauen, Ton',
+            ],
+            'security_privacy' => [
+                'label' => 'Sicherheit & Datenschutz',
+                'description' => 'Gruppen, Lesebestätigungen',
             ],
         ],
         'notifications' => [
             'heading' => 'Benachrichtigungen',
+            'description' => 'Lege fest, wie :app dich über neue Aktivitäten benachrichtigen soll.',
             'options' => [
+                'enabled' => [
+                    'label' => 'Benachrichtigungen erlauben',
+                    'description' => 'Benachrichtigungen für neue Nachrichten anzeigen.',
+                ],
                 'messages' => [
                     'label' => 'Nachrichten',
                     'description' => 'Benachrichtigen, wenn neue Direktnachrichten eingehen.',
@@ -82,11 +97,43 @@ return [
                     'label' => 'Vorschauen anzeigen',
                     'description' => 'Nachrichtentext in Benachrichtigungen anzeigen.',
                 ],
+                'sound' => [
+                    'label' => 'Ton',
+                    'description' => 'Bei neuen Benachrichtigungen Ton abspielen und vibrieren.',
+                ],
             ],
             'preview_disabled' => [
                 'private_title' => 'Neue Nachricht',
                 'private_body' => ':sender hat dir eine Nachricht gesendet',
                 'group_body' => ':sender hat eine Nachricht gesendet',
+            ],
+        ],
+        'security_privacy' => [
+            'heading' => 'Sicherheit & Datenschutz',
+            'description' => 'Lege fest, wie andere mit dir interagieren können.',
+            'options' => [
+                'groups' => [
+                    'label' => 'Gruppen',
+                    'description' => 'Lege fest, wer dich zu Gruppen hinzufügen kann.',
+                ],
+            ],
+            'groups' => [
+                'heading' => 'Gruppen',
+                'options' => [
+                    'add_me' => [
+                        'label' => 'Anderen erlauben, mich zu Gruppen hinzuzufügen',
+                        'description' => 'Wenn dies deaktiviert ist, kann man dich in :app nicht über die Gruppensuche finden oder zu Gruppen hinzufügen.',
+                    ],
+                ],
+            ],
+            'read_receipts' => [
+                'heading' => 'Lesebestätigungen',
+                'options' => [
+                    'share' => [
+                        'label' => 'Zeitpunkt des letzten Lesens teilen',
+                        'description' => 'Wenn dies deaktiviert ist, wird der Zeitpunkt, zu dem du einen Chat zuletzt gelesen hast, nicht in den Daten an andere Personen in :app mitgesendet. Deine eigenen Ungelesen-Zähler bleiben unverändert.',
+                    ],
+                ],
             ],
         ],
     ],

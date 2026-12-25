@@ -9,6 +9,7 @@ use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
 use Wirechat\Wirechat\Livewire\Concerns\ModalComponent;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Participant;
+use Wirechat\Wirechat\Support\Enums\ToastType;
 
 class Banned extends ModalComponent
 {
@@ -72,7 +73,7 @@ class Banned extends ModalComponent
 
         $this->loadBannedMembers();
 
-        $this->dispatch('wirechat-toast', type: 'success', message: __('wirechat::chat.group.banned_members.messages.unbanned_success', ['member' => $participant->participantable->wirechat_name]));
+        $this->dispatch('wirechat-toast', type: ToastType::Success->value, message: __('wirechat::chat.group.banned_members.messages.unbanned_success', ['member' => $participant->participantable->wirechat_name]));
         $this->dispatch('refresh')->to(Members::class);
     }
 

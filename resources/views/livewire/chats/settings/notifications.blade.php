@@ -11,29 +11,29 @@
     </header>
 
     <div class="divide-y divide-zinc-200 px-4 dark:divide-zinc-800">
-        @foreach ([
-            ['key' => 'messages', 'property' => 'messages'],
-            ['key' => 'groups', 'property' => 'groups'],
-            ['key' => 'previews', 'property' => 'previews'],
-        ] as $row)
-            <div class="flex items-center justify-between gap-4 py-4 text-left">
+        @foreach (['enabled', 'messages', 'groups', 'previews', 'sound'] as $key)
+            @php
+                $locked = $key !== 'enabled' && ! $this->enabled;
+            @endphp
+            <div @class(['flex items-center justify-between gap-4 py-4 text-left', 'opacity-50' => $locked])>
                 <div class="min-w-0">
                     <h3 class="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
-                        {{ __('wirechat::chats.settings.notifications.options.'.$row['key'].'.label') }}
+                        {{ __('wirechat::chats.settings.notifications.options.'.$key.'.label') }}
                     </h3>
                     <p class="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
-                        {{ __('wirechat::chats.settings.notifications.options.'.$row['key'].'.description') }}
+                        {{ __('wirechat::chats.settings.notifications.options.'.$key.'.description') }}
                     </p>
                 </div>
                 <button
                     type="button"
-                    class="relative h-6 w-11 shrink-0 rounded-full bg-zinc-300 transition dark:bg-zinc-700"
-                    @style($this->{$row['property']} ? ['background-color: var(--wc-brand-primary)'] : [])
-                    wire:click="toggleNotificationSetting(@js($row['property']))"
-                    aria-pressed="{{ $this->{$row['property']} ? 'true' : 'false' }}"
-                    dusk="settings-notifications-{{ $row['key'] }}-toggle"
+                    class="relative h-6 w-11 shrink-0 rounded-full bg-zinc-300 transition disabled:cursor-not-allowed dark:bg-zinc-700"
+                    @disabled($locked)
+                    @style($this->{$key} ? ['background-color: var(--wc-brand-primary)'] : [])
+                    wire:click="toggleNotificationSetting(@js($key))"
+                    aria-pressed="{{ $this->{$key} ? 'true' : 'false' }}"
+                    dusk="settings-notifications-{{ $key }}-toggle"
                 >
-                    <span class="absolute left-0 top-0.5 size-5 rounded-full bg-white shadow transition" @style(['transform: translateX(1.375rem)' => $this->{$row['property']}, 'transform: translateX(0.125rem)' => ! $this->{$row['property']}])></span>
+                    <span class="absolute left-0 top-0.5 size-5 rounded-full bg-white shadow transition" @style(['transform: translateX(1.375rem)' => $this->{$key}, 'transform: translateX(0.125rem)' => ! $this->{$key}])></span>
                 </button>
             </div>
         @endforeach

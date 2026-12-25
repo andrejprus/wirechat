@@ -21,7 +21,6 @@ use Wirechat\Wirechat\Events\MessageRequestUpdated;
 use Wirechat\Wirechat\Events\NotifyParticipant;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Jobs\NotifyParticipants;
-use Wirechat\Wirechat\Models\Attachment;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Group;
 use Wirechat\Wirechat\Models\Message;
@@ -29,6 +28,7 @@ use Wirechat\Wirechat\Models\Participant;
 use Wirechat\Wirechat\Models\Setting;
 use Wirechat\Wirechat\Panel;
 use Wirechat\Wirechat\PanelRegistry;
+use Wirechat\Wirechat\Support\Access;
 
 /**
  * @property-read string|null $cover_url
@@ -77,7 +77,7 @@ trait InteractsWithWirechat
      */
     public function createConversationWith(Model $peer, ?string $message = null): ?Conversation
     {
-        abort_unless($this->canCreateChats(), 403, 'You do not have permission to create chats.');
+        abort_unless(Access::createChats($this), 403, 'You do not have permission to create chats.');
         abort_unless($this->canSendMessageTo($peer), 403, 'You are not allowed to send messages to this user.');
 
         $authType = $this->getMorphClass();
@@ -144,7 +144,7 @@ trait InteractsWithWirechat
      */
     public function sendMessageRequestTo(Model $peer): ?Conversation
     {
-        abort_unless($this->canCreateChats(), 403, 'You do not have permission to create chats.');
+        abort_unless(Access::createChats($this), 403, 'You do not have permission to create chats.');
         abort_unless($this->canSendMessageTo($peer), 403, 'You are not allowed to send messages to this user.');
 
         $authType = $this->getMorphClass();
@@ -166,6 +166,10 @@ trait InteractsWithWirechat
                 return $this->reusePrivateConversation($existing, $connection);
             }
 
+            if ($this->isCoolingDownFromMessageRequest($peer)) {
+                return null;
+            }
+
             $conversation = Wirechat::conversationModel();
             $conversation->type = ConversationType::PRIVATE;
             $conversation->save();
@@ -184,6 +188,26 @@ trait InteractsWithWirechat
 
             return $conversation;
         });
+    }
+
+    /**
+     * Whether the peer dismissed a request from this user too recently for a
+     * new one. It does not stop the peer from writing first.
+     */
+    private function isCoolingDownFromMessageRequest(Model $peer): bool
+    {
+        $panel = Wirechat::currentPanel() ?? rescue(fn () => Wirechat::getDefaultPanel(), report: false);
+
+        if (! $panel?->hasMessageRequests() || $panel->getMessageRequestCooldownDays() === 0) {
+            return false;
+        }
+
+        return Wirechat::messageRequestModelClass()::query()
+            ->dismissed()
+            ->whereSender($this)
+            ->whereRecipient($peer)
+            ->where('reviewed_at', '>', now()->subDays($panel->getMessageRequestCooldownDays()))
+            ->exists();
     }
 
     /**
@@ -408,7 +432,7 @@ trait InteractsWithWirechat
     {
 
         // abort if is not allowed to create new groups
-        abort_unless($this->canCreateGroups(), 403, 'You do not have permission to create groups.');
+        abort_unless(Access::createGroups($this), 403, 'You do not have permission to create groups.');
 
         // Otherwise, create a new conversation
         $conversation = Wirechat::conversationModel();
@@ -431,7 +455,7 @@ trait InteractsWithWirechat
                 'file_path' => $path,
                 'file_name' => basename($path),
                 'original_name' => $photo->getClientOriginalName(),
-                'mime_type' => Attachment::resolveMimeType(
+                'mime_type' => Wirechat::attachmentModelClass()::resolveMimeType(
                     $photo,
                     $path,
                     Wirechat::storage()->disk()

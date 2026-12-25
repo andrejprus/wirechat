@@ -11,11 +11,15 @@ use Wirechat\Wirechat\Models\Group;
 use Wirechat\Wirechat\Models\Invite;
 use Wirechat\Wirechat\Models\JoinRequest;
 use Wirechat\Wirechat\Models\Message;
+use Wirechat\Wirechat\Models\MessageReaction;
 use Wirechat\Wirechat\Models\MessageRequest;
 use Wirechat\Wirechat\Models\Participant;
 use Wirechat\Wirechat\Models\Setting;
 use Wirechat\Wirechat\Panel;
 use Wirechat\Wirechat\PanelRegistry;
+use Wirechat\Wirechat\Policies\ConversationPolicy;
+use Wirechat\Wirechat\Policies\GroupPolicy;
+use Wirechat\Wirechat\Policies\MessagePolicy;
 use Wirechat\Wirechat\Services\Concerns\InteractsWithLinks;
 use Wirechat\Wirechat\Settings\UserSettings;
 
@@ -396,6 +400,21 @@ class WirechatService
     }
 
     /**
+     * Get the MessageReaction model class from the configuration.
+     *
+     * @return class-string<MessageReaction> The MessageReaction model class.
+     *
+     * @throws \InvalidArgumentException When the configured class is invalid.
+     */
+    public function messageReactionModelClass(): string
+    {
+        $class = (string) config('wirechat.models.message_reaction', MessageReaction::class);
+        $this->validateModelClass($class, MessageReaction::class, 'wirechat.models.message_reaction');
+
+        return $class;
+    }
+
+    /**
      * Get the MessageRequest model class from the configuration.
      *
      * @return class-string<MessageRequest> The MessageRequest model class.
@@ -441,6 +460,51 @@ class WirechatService
     }
 
     /**
+     * Get the Conversation policy class from the configuration.
+     *
+     * @return class-string<ConversationPolicy>
+     *
+     * @throws \InvalidArgumentException When the configured class is invalid.
+     */
+    public function conversationPolicyClass(): string
+    {
+        $class = (string) config('wirechat.policies.conversation', ConversationPolicy::class);
+        $this->validateClass($class, ConversationPolicy::class, 'wirechat.policies.conversation', 'Policy');
+
+        return $class;
+    }
+
+    /**
+     * Get the Group policy class from the configuration.
+     *
+     * @return class-string<GroupPolicy>
+     *
+     * @throws \InvalidArgumentException When the configured class is invalid.
+     */
+    public function groupPolicyClass(): string
+    {
+        $class = (string) config('wirechat.policies.group', GroupPolicy::class);
+        $this->validateClass($class, GroupPolicy::class, 'wirechat.policies.group', 'Policy');
+
+        return $class;
+    }
+
+    /**
+     * Get the Message policy class from the configuration.
+     *
+     * @return class-string<MessagePolicy>
+     *
+     * @throws \InvalidArgumentException When the configured class is invalid.
+     */
+    public function messagePolicyClass(): string
+    {
+        $class = (string) config('wirechat.policies.message', MessagePolicy::class);
+        $this->validateClass($class, MessagePolicy::class, 'wirechat.policies.message', 'Policy');
+
+        return $class;
+    }
+
+    /**
      * Validate that a model class exists and extends the expected base class.
      *
      * @param  string  $class  The class to validate.
@@ -451,15 +515,23 @@ class WirechatService
      */
     protected function validateModelClass(string $class, string $baseClass, string $configKey): void
     {
+        $this->validateClass($class, $baseClass, $configKey, 'Model');
+    }
+
+    /**
+     * @throws \InvalidArgumentException When the class is invalid.
+     */
+    protected function validateClass(string $class, string $baseClass, string $configKey, string $kind): void
+    {
         if (! class_exists($class)) {
             throw new \InvalidArgumentException(
-                "Model class '{$class}' configured in '{$configKey}' does not exist."
+                "{$kind} class '{$class}' configured in '{$configKey}' does not exist."
             );
         }
 
         if (! is_a($class, $baseClass, true)) {
             throw new \InvalidArgumentException(
-                "Model class '{$class}' configured in '{$configKey}' must extend '{$baseClass}'."
+                "{$kind} class '{$class}' configured in '{$configKey}' must extend '{$baseClass}'."
             );
         }
     }
@@ -532,6 +604,16 @@ class WirechatService
     public function messageModelTable(): string
     {
         return $this->getCachedTableName('message', fn () => $this->messageModel());
+    }
+
+    /**
+     * Get the MessageRequest model table name.
+     *
+     * @return string The MessageRequest model table name.
+     */
+    public function messageReactionModelTable(): string
+    {
+        return $this->getCachedTableName('message_reaction', fn () => $this->messageReactionModel());
     }
 
     /**
@@ -639,6 +721,17 @@ class WirechatService
     public function messageModel(array $attributes = []): Message
     {
         return new ($this->messageModelClass())($attributes);
+    }
+
+    /**
+     * Create a new MessageReaction model instance.
+     *
+     * @param  array  $attributes  The attributes to set on the model.
+     * @return MessageReaction The MessageReaction model instance.
+     */
+    public function messageReactionModel(array $attributes = []): MessageReaction
+    {
+        return new ($this->messageReactionModelClass())($attributes);
     }
 
     /**

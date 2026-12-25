@@ -131,6 +131,65 @@ class MessageRequest extends Model
         });
     }
 
+    /**
+     * Messages the sender has put into this thread while it was pending. The
+     * stored counter survives deletions; the row count covers messages that
+     * were sent without reserving a slot.
+     */
+    public function usedPendingMessages(): int
+    {
+        $participant = Wirechat::participantModelClass()::withoutGlobalScopes()
+            ->where('conversation_id', $this->conversation_id)
+            ->where('participantable_id', $this->sender_id)
+            ->where('participantable_type', $this->sender_type)
+            ->first();
+
+        $stored = $participant === null || $this->conversation_id === null ? 0 : Wirechat::messageModelClass()::withoutGlobalScopes()
+            ->where('conversation_id', $this->conversation_id)
+            ->where('participant_id', $participant->getKey())
+            ->count();
+
+        return max((int) data_get($this->data, 'pending_messages', 0), $stored);
+    }
+
+    /**
+     * Claim slots for messages that are about to be sent. Returns false, and
+     * claims nothing, when they do not all fit under the limit.
+     */
+    public function reservePendingMessages(int $count, int $limit): bool
+    {
+        return $this->getConnection()->transaction(function () use ($count, $limit): bool {
+            // Writing first takes the row (or SQLite write) lock before reading.
+            $this->newQuery()->whereKey($this->getKey())->update([$this->getUpdatedAtColumn() => now()]);
+
+            $request = $this->newQuery()->whereKey($this->getKey())->lockForUpdate()->first();
+
+            if (! $request) {
+                return true;
+            }
+
+            $used = $request->usedPendingMessages();
+
+            if ($used + $count > $limit) {
+                return false;
+            }
+
+            $request->forceFill(['data' => array_merge($request->data ?? [], ['pending_messages' => $used + $count])])->save();
+
+            return true;
+        }, attempts: 3);
+    }
+
+    /** Give back slots claimed for a send that failed. */
+    public function releasePendingMessages(int $count): void
+    {
+        $request = $this->newQuery()->whereKey($this->getKey())->first();
+
+        $request?->forceFill(['data' => array_merge($request->data ?? [], [
+            'pending_messages' => max(0, (int) data_get($request->data, 'pending_messages', 0) - $count),
+        ])])->save();
+    }
+
     public function approve(Model|Authenticatable|null $reviewedBy = null): void
     {
         $this->forceFill([

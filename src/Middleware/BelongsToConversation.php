@@ -6,6 +6,7 @@ use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Wirechat\Wirechat\Facades\Wirechat;
+use Wirechat\Wirechat\Support\Access;
 
 class BelongsToConversation
 {
@@ -22,7 +23,7 @@ class BelongsToConversation
 
         $conversation = Wirechat::conversationModelClass()::findOrFail($conversationId);
 
-        if (! $user || ! $user->canAccessConversation($conversation)) {
+        if (! Access::viewChat($user, $conversation)) {
             abort(403, 'Forbidden');
         }
 

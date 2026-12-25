@@ -10,8 +10,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Added notification settings toggles for turning all notifications off and for notification sound; the realtime notification payload now includes a `sound` key.
+- Added a read receipts privacy setting that omits a participant's `conversation_read_at` from data shared with other users.
+- Added message actions, each off by default: `copyMessageAction()`, `downloadAttachmentAction()`, `editMessageAction()` and `messageReactions()` (with `reactionEmojis()`).
+- Added `MessageUpdated` and `MessageReactionUpdated` broadcast events.
+- Added the `message_reaction` model override and the `message_reactions` table. Publish and run the new migration before enabling `messageReactions()`.
+- Added `maxPendingRequestMessages()` (default 3) and `messageRequestCooldownDays()` (default 7) panel options for message requests.
+
 ### Changed
-- No unreleased changes documented yet.
+- Message action buttons can now be reached with the keyboard and are visible on touch devices.
+- With message requests enabled, only people who share a private chat with the user can be added to a group. Invite links and join requests work as before.
+- With message requests enabled, a pending recipient sees a placeholder instead of attachments and invite group covers, and cannot download files until accepting.
+- With message requests enabled, a sender can post a limited number of messages to a pending request (a changed edit counts as one), and must wait before sending a new request to someone who dismissed one. `sendMessageRequestTo()` returns `null` during that wait. `sendMessageTo()` is not limited.
+
+### Removed
+- Removed the `wirechat:upgrade-namespace-to-v0.3x`, `wirechat:upgrade-to-v0.3x` and `wirechat:activate` commands.
+
+### Fixed
+- `attachments()`, `fileAttachments()` and `mediaAttachments()` now evaluate closures. Before, `attachments(fn () => false)` enabled uploads and a closure passed to only one kind never did.
+- File uploads are checked in the browser against `fileMaxUploadSize()` instead of `mediaMaxUploadSize()`.
+- Sending an invite link to several people, some of whom are skipped, now reports both the sent and skipped counts. Before, the warning replaced the success message.
 
 ---
 

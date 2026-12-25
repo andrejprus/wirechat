@@ -6,6 +6,8 @@ return [
      * Chat
      *------------------------*/
     'labels' => [
+        'edited' => 'düzenlendi',
+        'message_actions' => 'Mesaj işlemleri',
 
         'you_replied_to_yourself' => 'Kendinize cevap verdininiz',
         'participant_replied_to_you' => ':sender sana cevap verdi',
@@ -23,6 +25,14 @@ return [
             'label' => 'Mesaj',
             'placeholder' => 'Mesaj yazınız',
         ],
+        'media' => [
+            'label' => 'Medya',
+            'placeholder' => 'Medya',
+        ],
+        'files' => [
+            'label' => 'Dosyalar',
+            'placeholder' => 'Dosyalar',
+        ],
     ],
 
     'message_groups' => [
@@ -31,6 +41,23 @@ return [
     ],
 
     'actions' => [
+        'copy_message' => [
+            'label' => 'Kopyala',
+            'success_message' => 'Mesaj kopyalandı',
+            'prompt' => 'Mesajı kopyala',
+        ],
+        'download_attachment' => [
+            'label' => 'İndir',
+        ],
+        'edit_message' => [
+            'label' => 'Düzenle',
+            'heading' => 'Mesajı düzenle',
+            'save' => 'Kaydet',
+            'cancel' => 'İptal',
+        ],
+        'react' => [
+            'label' => ':emoji ile tepki ver',
+        ],
         'open_group_info' => [
             'label' => 'Grup Bilgisi',
         ],
@@ -84,6 +111,7 @@ return [
 
     'message_request' => [
         'labels' => [
+            'attachment_hidden' => 'Bu isteği kabul edene kadar ek gizli kalır.',
             'heading' => 'Mesaj isteği',
             'description' => 'Yanıt verebilmek için konuşmayı açıp isteği kabul et.',
             'outgoing_notice' => 'Bu mesaj isteği hâlâ beklemede. Alıcı konuşmaya katılmadan önce akışı inceleyebilir.',
@@ -100,6 +128,9 @@ return [
             'accepted' => 'Mesaj isteği kabul edildi.',
             'dismissed' => 'Mesaj isteği reddedildi.',
             'accept_required' => 'Mesaj göndermeden önce bu isteği kabul et.',
+            'unavailable' => 'Şu anda bu kişiye mesaj isteği gönderemezsin.',
+            'pending_limit' => 'İstek kabul edilmeden önce yalnızca :limit mesaj gönderilebilir. :remaining mesaj daha gönderebilirsin.',
+            'some_not_sent' => ':count alıcıya gönderilmedi: şu anda mesaj isteği gönderilemiyor.',
         ],
     ],
 
@@ -270,6 +301,13 @@ return [
                 'invalid_conversation_type_error' => 'Yalnızca grup sohbetlerine izin verilir',
                 'members_limit_error' => 'Üye sayısı :count\'u aşamaz',
                 'member_already_exists' => ' Zaten gruba eklenmiş',
+                'group_add_privacy_denied' => ':member, başkalarının kendisini gruplara eklemesine izin vermiyor.',
+                'group_add_contacts_only' => ':member henüz sohbetlerinde olmadığı için ekleyemezsin.',
+                'group_add_contacts_only_invite' => ':member henüz sohbetlerinde olmadığı için ekleyemezsin. Bunun yerine grubun davet bağlantısını gönder.',
+                'contacts_only_hint' => 'Yalnızca zaten sohbet ettiğin kişileri ekleyebilirsin.',
+                'contacts_only_hint_invite' => 'Yalnızca zaten sohbet ettiğin kişileri ekleyebilirsin. Diğerleri davet bağlantısıyla katılabilir.',
+                'contacts_only_hint_after_create' => 'Yalnızca zaten sohbet ettiğin kişileri ekleyebilirsin. Grubu oluştur, ardından davet bağlantısını paylaş.',
+                'contacts_only_label' => 'Henüz sohbetlerinde değil',
             ],
         ],
         // permissions component

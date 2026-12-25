@@ -12,6 +12,8 @@ use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
 use Wirechat\Wirechat\Livewire\Concerns\ModalComponent;
 use Wirechat\Wirechat\Livewire\Concerns\Widget;
 use Wirechat\Wirechat\Models\MessageRequest;
+use Wirechat\Wirechat\Support\Access;
+use Wirechat\Wirechat\Support\Enums\MessageRequestTab;
 
 /**
  * @property-read Authenticatable|null $auth
@@ -71,13 +73,15 @@ class Requests extends ModalComponent
         ];
     }
 
-    public function setActiveTab(string $tab): void
+    public function setActiveTab(MessageRequestTab|string $tab): void
     {
-        if (! in_array($tab, ['incoming', 'outgoing'], true)) {
+        $tab = $tab instanceof MessageRequestTab ? $tab : MessageRequestTab::tryFrom($tab);
+
+        if ($tab === null) {
             return;
         }
 
-        $this->activeTab = $tab;
+        $this->activeTab = $tab->value;
     }
 
     public function refreshRequests(): void
@@ -145,7 +149,7 @@ class Requests extends ModalComponent
     #[Computed]
     public function currentRequests()
     {
-        return $this->activeTab === 'outgoing'
+        return $this->activeTab === MessageRequestTab::Outgoing->value
             ? $this->outgoingRequests
             : $this->incomingRequests;
     }
@@ -159,7 +163,7 @@ class Requests extends ModalComponent
     #[Computed]
     public function currentEmptyState(): string
     {
-        return $this->activeTab === 'outgoing'
+        return $this->activeTab === MessageRequestTab::Outgoing->value
             ? __('wirechat::chats.requests.labels.outgoing_empty_state')
             : __('wirechat::chats.requests.labels.incoming_empty_state');
     }
@@ -183,7 +187,7 @@ class Requests extends ModalComponent
 
         $conversation = $request->conversation;
 
-        abort_if(! $conversation || ! $this->auth->canAccessConversation($conversation), 403);
+        abort_if(! $conversation || ! Access::viewChat($this->auth, $conversation), 403);
 
         $this->closeChatListDrawer();
 
@@ -193,10 +197,12 @@ class Requests extends ModalComponent
     protected function resolveDefaultTab(): string
     {
         if ($this->incomingRequests->isNotEmpty()) {
-            return 'incoming';
+            return MessageRequestTab::Incoming->value;
         }
 
-        return $this->outgoingRequests->isNotEmpty() ? 'outgoing' : 'incoming';
+        return $this->outgoingRequests->isNotEmpty()
+            ? MessageRequestTab::Outgoing->value
+            : MessageRequestTab::Incoming->value;
     }
 
     public function render()

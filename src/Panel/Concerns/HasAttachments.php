@@ -26,10 +26,10 @@ trait HasAttachments
     {
         $this->attachments = $condition;
 
-        if ($condition) {
-
-            $this->fileAttachments = true;
-            $this->mediaAttachments = true;
+        // A closure is passed through and evaluated later, so it decides both kinds.
+        if ($condition !== false) {
+            $this->fileAttachments = $condition;
+            $this->mediaAttachments = $condition;
         }
 
         return $this;
@@ -119,18 +119,18 @@ trait HasAttachments
 
     public function hasAttachments(): bool
     {
-        return $this->attachments === true
-            || $this->fileAttachments === true
-            || $this->mediaAttachments === true;
+        return (bool) $this->evaluate($this->attachments)
+            || (bool) $this->evaluate($this->fileAttachments)
+            || (bool) $this->evaluate($this->mediaAttachments);
     }
 
     public function hasMediaAttachments(): bool
     {
-        return $this->hasAttachments() && ! empty($this->mediaMimes) && $this->mediaAttachments === true;
+        return (bool) $this->evaluate($this->mediaAttachments) && ! empty($this->getMediaMimes());
     }
 
     public function hasFileAttachments(): bool
     {
-        return $this->hasAttachments() && ! empty($this->fileMimes) && $this->fileAttachments === true;
+        return (bool) $this->evaluate($this->fileAttachments) && ! empty($this->getFileMimes());
     }
 }

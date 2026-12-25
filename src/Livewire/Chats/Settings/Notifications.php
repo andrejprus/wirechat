@@ -3,16 +3,21 @@
 namespace Wirechat\Wirechat\Livewire\Chats\Settings;
 
 use Illuminate\Database\Eloquent\Model;
+use Wirechat\Wirechat\Enums\NotificationSetting;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Services\WirechatSettingsManager;
 
 class Notifications extends SettingsPage
 {
+    public bool $enabled = true;
+
     public bool $messages = true;
 
     public bool $groups = true;
 
     public bool $previews = true;
+
+    public bool $sound = true;
 
     public function mount(): void
     {
@@ -21,23 +26,31 @@ class Notifications extends SettingsPage
         $owner = $this->settingsOwner();
         $settings = Wirechat::settings($owner);
 
+        $this->enabled = $settings->notifications_enabled;
         $this->messages = $settings->direct_message_notifications_enabled;
         $this->groups = $settings->group_message_notifications_enabled;
         $this->previews = $settings->notification_previews_enabled;
+        $this->sound = $settings->sound_enabled;
     }
 
-    public function toggleNotificationSetting(string $setting): void
+    public function toggleNotificationSetting(NotificationSetting|string $setting): void
     {
-        if (! in_array($setting, ['messages', 'groups', 'previews'], true)) {
+        $setting = $setting instanceof NotificationSetting ? $setting : NotificationSetting::tryFrom($setting);
+
+        if ($setting === null) {
             return;
         }
 
-        $this->{$setting} = ! $this->{$setting};
+        // While notifications are off the other rows are locked, so their stored values survive.
+        // The stored value decides: public properties can be changed by the client.
+        if ($setting !== NotificationSetting::ENABLED && ! Wirechat::settings($this->settingsOwner())->notifications_enabled) {
+            return;
+        }
+
+        $this->{$setting->value} = ! $this->{$setting->value};
 
         app(WirechatSettingsManager::class)->updateFor($this->settingsOwner(), [
-            'direct_message_notifications_enabled' => $this->messages,
-            'group_message_notifications_enabled' => $this->groups,
-            'notification_previews_enabled' => $this->previews,
+            $setting->setting()->value => $this->{$setting->value},
         ]);
     }
 

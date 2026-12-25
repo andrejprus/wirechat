@@ -61,15 +61,30 @@ return [
         'labels' => [
             'profile' => 'Profil',
         ],
+        'general' => [
+            'heading' => 'Genel',
+            'profile' => [
+                'description' => ':app uygulamasındaki profilin.',
+            ],
+        ],
         'options' => [
             'notifications' => [
                 'label' => 'Bildirimler',
-                'description' => 'Mesajlar, gruplar, önizlemeler',
+                'description' => 'Mesajlar, gruplar, önizlemeler, ses',
+            ],
+            'security_privacy' => [
+                'label' => 'Güvenlik ve Gizlilik',
+                'description' => 'Gruplar, okundu bilgisi',
             ],
         ],
         'notifications' => [
             'heading' => 'Bildirimler',
+            'description' => ':app uygulamasının yeni etkinlikleri sana nasıl bildireceğini seç.',
             'options' => [
+                'enabled' => [
+                    'label' => 'Bildirimlere izin ver',
+                    'description' => 'Yeni mesajlar için bildirim göster.',
+                ],
                 'messages' => [
                     'label' => 'Mesajlar',
                     'description' => 'Yeni direkt mesajlar geldiğinde bildir.',
@@ -82,11 +97,43 @@ return [
                     'label' => 'Önizlemeleri göster',
                     'description' => 'Bildirimlerde mesaj metnini önizle.',
                 ],
+                'sound' => [
+                    'label' => 'Ses',
+                    'description' => 'Yeni bildirimlerde ses çal ve titret.',
+                ],
             ],
             'preview_disabled' => [
                 'private_title' => 'Yeni mesaj',
                 'private_body' => ':sender sana bir mesaj gönderdi',
                 'group_body' => ':sender bir mesaj gönderdi',
+            ],
+        ],
+        'security_privacy' => [
+            'heading' => 'Güvenlik ve Gizlilik',
+            'description' => 'Diğer kullanıcıların sizinle nasıl etkileşim kurabileceğini yönetin.',
+            'options' => [
+                'groups' => [
+                    'label' => 'Gruplar',
+                    'description' => 'Sizi gruplara kimlerin ekleyebileceğini belirleyin.',
+                ],
+            ],
+            'groups' => [
+                'heading' => 'Gruplar',
+                'options' => [
+                    'add_me' => [
+                        'label' => 'Başkalarının beni gruplara eklemesine izin ver',
+                        'description' => 'Bu kapalıyken :app uygulamasında kimse sizi grup ekleme aramalarında bulamaz veya gruplara ekleyemez.',
+                    ],
+                ],
+            ],
+            'read_receipts' => [
+                'heading' => 'Okundu bilgisi',
+                'options' => [
+                    'share' => [
+                        'label' => 'Son okuma zamanımı paylaş',
+                        'description' => 'Bu kapalıyken, bir sohbeti en son okuduğunuz zaman :app uygulamasında diğer kişilere gönderilen verilere eklenmez. Kendi okunmamış sayılarınız etkilenmez.',
+                    ],
+                ],
             ],
         ],
     ],

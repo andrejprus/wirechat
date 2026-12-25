@@ -335,7 +335,7 @@ describe('Creating conversation', function () {
             ->and(MessageRequest::query()->whereKey($requestRecord->id)->exists())->toBeFalse();
     });
 
-    test('it creates a fresh request when a dismissed request history already exists', function () {
+    test('it refuses a new request during the cooldown after a dismissal, and allows it afterwards', function () {
         $auth = ModelsUser::factory()->create();
         $otherUser = ModelsUser::factory()->create(['name' => 'John']);
 
@@ -346,6 +346,16 @@ describe('Creating conversation', function () {
 
         expect(Conversation::query()->find($dismissedConversation->id))->toBeNull()
             ->and(MessageRequest::query()->dismissed()->whereKey($dismissedRequest->id)->exists())->toBeTrue();
+
+        Livewire::actingAs($auth)->test(NewChat::class)
+            ->set('search', 'Joh')
+            ->call('createConversation', $otherUser->id, ModelsUser::class)
+            ->assertOk()
+            ->assertDispatched('wirechat-toast', type: 'warning', message: __('wirechat::chat.message_request.messages.unavailable'));
+
+        expect(MessageRequest::query()->pending()->count())->toBe(0);
+
+        $this->travel(testPanelProvider()->getMessageRequestCooldownDays() + 1)->days();
 
         Livewire::actingAs($auth)->test(NewChat::class)
             ->set('search', 'Joh')

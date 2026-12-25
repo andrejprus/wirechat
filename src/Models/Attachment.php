@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Symfony\Component\Mime\MimeTypes;
 use Throwable;
+use Wirechat\Wirechat\Enums\StorageVisibility;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Workbench\Database\Factories\AttachmentFactory;
 
@@ -147,7 +148,7 @@ class Attachment extends Model
         $disk = Storage::disk($storageDisk);
 
         // If the disk is set to private, generate a temporary URL
-        if (($diskVisibility) === 'private') {
+        if ($diskVisibility === StorageVisibility::PRIVATE->value) {
             return $disk->temporaryUrl($path, now()->addMinutes(5));
         }
 

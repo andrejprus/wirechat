@@ -343,6 +343,7 @@ describe('Creteing group', function () {
     it('does not create a group if a selected member later disallows group adds', function () {
         $auth = ModelsUser::factory()->create();
         $member = ModelsUser::factory()->create(['name' => 'Micheal']);
+        $auth->createConversationWith($member);
 
         $request = Livewire::actingAs($auth)->test(NewGroup::class)
             ->set('name', 'Test Group')
@@ -355,7 +356,7 @@ describe('Creteing group', function () {
             ->call('create')
             ->assertStatus(403, __('wirechat::chat.group.add_members.messages.group_add_privacy_denied', ['member' => $member->wirechat_name]));
 
-        expect(Conversation::withoutGlobalScopes()->count())->toBe(0);
+        expect(Conversation::withoutGlobalScopes()->where('type', ConversationType::GROUP)->count())->toBe(0);
     });
 
     it('Creates group model', function () {
@@ -433,8 +434,11 @@ describe('Creteing group', function () {
         $auth = ModelsUser::factory()->create();
         // create another user
         $member1 = ModelsUser::factory()->create(['name' => 'Micheal']);
+        $auth->createConversationWith($member1);
         $member2 = ModelsUser::factory()->create(['name' => 'Boost']);
+        $auth->createConversationWith($member2);
         $member3 = ModelsUser::factory()->create(['name' => 'Ultra']);
+        $auth->createConversationWith($member3);
 
         $request = Livewire::actingAs($auth)->test(NewGroup::class);
         $file = UploadedFile::fake()->create('photo.png');
@@ -455,7 +459,7 @@ describe('Creteing group', function () {
                 // create group
             ->call('create');
 
-        $conversation = Conversation::withoutGlobalScopes()->first();
+        $conversation = Conversation::withoutGlobalScopes()->where('type', ConversationType::GROUP)->sole();
 
         expect($conversation->participants->count())->toBe(4);
     });

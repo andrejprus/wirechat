@@ -6,6 +6,8 @@ return [
      * Chat
      *------------------------*/
     'labels' => [
+        'edited' => 'bearbeitet',
+        'message_actions' => 'Nachrichtenaktionen',
 
         'you_replied_to_yourself' => 'Du hast dir selbst geantwortet',
         'participant_replied_to_you' => ':Sender hat dir geantwortet',
@@ -40,6 +42,23 @@ return [
     ],
 
     'actions' => [
+        'copy_message' => [
+            'label' => 'Kopieren',
+            'success_message' => 'Nachricht kopiert',
+            'prompt' => 'Nachricht kopieren',
+        ],
+        'download_attachment' => [
+            'label' => 'Herunterladen',
+        ],
+        'edit_message' => [
+            'label' => 'Bearbeiten',
+            'heading' => 'Nachricht bearbeiten',
+            'save' => 'Speichern',
+            'cancel' => 'Abbrechen',
+        ],
+        'react' => [
+            'label' => 'Mit :emoji reagieren',
+        ],
         'open_group_info' => [
             'label' => 'Gruppeninfo',
         ],
@@ -95,6 +114,7 @@ return [
 
     'message_request' => [
         'labels' => [
+            'attachment_hidden' => 'Der Anhang bleibt verborgen, bis du diese Anfrage annimmst.',
             'heading' => 'Nachrichtenanfrage',
             'description' => 'Öffne die Konversation und akzeptiere sie, bevor du antworten kannst.',
             'outgoing_notice' => 'Diese Nachrichtenanfrage ist noch ausstehend. Der Empfänger kann den Verlauf prüfen, bevor er beitritt.',
@@ -111,6 +131,9 @@ return [
             'accepted' => 'Nachrichtenanfrage akzeptiert.',
             'dismissed' => 'Nachrichtenanfrage abgelehnt.',
             'accept_required' => 'Akzeptiere diese Nachrichtenanfrage, bevor du Nachrichten sendest.',
+            'unavailable' => 'Du kannst dieser Person gerade keine Nachrichtenanfrage senden.',
+            'pending_limit' => 'Bis zur Annahme der Anfrage sind nur :limit Nachrichten möglich. Du kannst noch :remaining senden.',
+            'some_not_sent' => 'An :count Empfänger nicht gesendet: Eine Nachrichtenanfrage ist gerade nicht möglich.',
         ],
     ],
 
@@ -290,6 +313,13 @@ return [
                 'invalid_conversation_type_error' => 'Nur Gruppenkonversationen erlaubt',
                 'members_limit_error' => 'Mitgliederzahl darf :count nicht überschreiten',
                 'member_already_exists' => 'Bereits zur Gruppe hinzugefügt',
+                'group_add_privacy_denied' => ':member erlaubt es anderen nicht, die eigene Person zu Gruppen hinzuzufügen.',
+                'group_add_contacts_only' => ':member ist noch nicht in deinen Chats und kann deshalb nicht hinzugefügt werden.',
+                'group_add_contacts_only_invite' => ':member ist noch nicht in deinen Chats und kann deshalb nicht hinzugefügt werden. Sende stattdessen den Einladungslink der Gruppe.',
+                'contacts_only_hint' => 'Du kannst nur Personen hinzufügen, mit denen du bereits chattest.',
+                'contacts_only_hint_invite' => 'Du kannst nur Personen hinzufügen, mit denen du bereits chattest. Andere können über den Einladungslink beitreten.',
+                'contacts_only_hint_after_create' => 'Du kannst nur Personen hinzufügen, mit denen du bereits chattest. Erstelle die Gruppe und teile dann ihren Einladungslink mit anderen.',
+                'contacts_only_label' => 'Noch nicht in deinen Chats',
             ],
         ],
         // permissions component

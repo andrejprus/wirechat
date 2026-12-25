@@ -3,6 +3,7 @@
 namespace Wirechat\Wirechat\Livewire\Chats\Settings;
 
 use Illuminate\Database\Eloquent\Model;
+use Wirechat\Wirechat\Enums\UserSetting;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Services\WirechatSettingsManager;
 
@@ -10,11 +11,16 @@ class SecurityPrivacy extends SettingsPage
 {
     public bool $groupsCanAddMe = true;
 
+    public bool $readReceipts = true;
+
     public function mount(): void
     {
         parent::mount();
 
-        $this->groupsCanAddMe = Wirechat::settings($this->settingsOwner())->groups_can_add_me;
+        $settings = Wirechat::settings($this->settingsOwner());
+
+        $this->groupsCanAddMe = $settings->groups_can_add_me;
+        $this->readReceipts = $settings->read_receipts_enabled;
     }
 
     public function toggleGroupsCanAddMe(): void
@@ -22,7 +28,16 @@ class SecurityPrivacy extends SettingsPage
         $this->groupsCanAddMe = ! $this->groupsCanAddMe;
 
         app(WirechatSettingsManager::class)->updateFor($this->settingsOwner(), [
-            'groups_can_add_me' => $this->groupsCanAddMe,
+            UserSetting::GROUPS_CAN_ADD_ME->value => $this->groupsCanAddMe,
+        ]);
+    }
+
+    public function toggleReadReceipts(): void
+    {
+        $this->readReceipts = ! $this->readReceipts;
+
+        app(WirechatSettingsManager::class)->updateFor($this->settingsOwner(), [
+            UserSetting::READ_RECEIPTS->value => $this->readReceipts,
         ]);
     }
 

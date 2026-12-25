@@ -14,7 +14,7 @@
     dusk="message-attachment-shell"
     @class([
         'inline-flex max-w-full flex-col overflow-hidden',
-        'rounded-lg p-1',
+        'rounded-2xl p-1',
         'wc-primary-tone-bg' => $belongsToAuth,
         'bg-zinc-200/70 dark:bg-zinc-700/70' => ! $belongsToAuth,
 

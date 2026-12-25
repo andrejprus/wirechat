@@ -48,5 +48,32 @@
                 </div>
             </div>
         </section>
+
+        <section class="mt-7 space-y-3 text-left" aria-labelledby="settings-security-privacy-read-receipts-heading">
+            <h3 id="settings-security-privacy-read-receipts-heading" class="text-sm font-semibold text-zinc-900 dark:text-zinc-100" dusk="settings-security-privacy-read-receipts-heading">
+                {{ __('wirechat::chats.settings.security_privacy.read_receipts.heading') }}
+            </h3>
+
+            <div class="flex items-center justify-between gap-4 py-4 text-left">
+                <div class="min-w-0">
+                    <p class="text-sm font-medium text-zinc-900 dark:text-zinc-100">
+                        {{ __('wirechat::chats.settings.security_privacy.read_receipts.options.share.label') }}
+                    </p>
+                    <p class="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
+                        {{ __('wirechat::chats.settings.security_privacy.read_receipts.options.share.description', ['app' => $appName]) }}
+                    </p>
+                </div>
+                <button
+                    type="button"
+                    class="relative h-6 w-11 shrink-0 rounded-full bg-zinc-300 transition dark:bg-zinc-700"
+                    @style($readReceipts ? ['background-color: var(--wc-brand-primary)'] : [])
+                    wire:click="toggleReadReceipts"
+                    aria-pressed="{{ $readReceipts ? 'true' : 'false' }}"
+                    dusk="settings-security-privacy-read-receipts-toggle"
+                >
+                    <span class="absolute left-0 top-0.5 size-5 rounded-full bg-white shadow transition" @style(['transform: translateX(1.375rem)' => $readReceipts, 'transform: translateX(0.125rem)' => ! $readReceipts])></span>
+                </button>
+            </div>
+        </section>
     </main>
 </div>

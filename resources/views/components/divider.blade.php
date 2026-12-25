@@ -1,4 +1,4 @@
 <div 
-{{$attributes->merge([ 'class'=>"w-full h-2 shadow-xs bg-[var(--wc-light-secondary)] dark:bg-[var(--wc-dark-secondary)]  "])}} >
+{{$attributes->merge([ 'class'=>"w-full h-px my-1 bg-zinc-200/80 dark:bg-zinc-800"])}} >
 
 </div>

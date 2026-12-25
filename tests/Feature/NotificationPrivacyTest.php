@@ -2,10 +2,13 @@
 
 use Illuminate\Broadcasting\Broadcasters\LogBroadcaster;
 use Illuminate\Support\Facades\Broadcast;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Wirechat\Wirechat\Events\NotifyParticipant;
+use Wirechat\Wirechat\Http\Resources\ParticipantResource;
 use Wirechat\Wirechat\Jobs\NotifyParticipants;
 use Wirechat\Wirechat\Models\Conversation;
+use Wirechat\Wirechat\Models\Setting;
 use Workbench\App\Models\User;
 
 class NotificationTestRecipient extends User
@@ -78,6 +81,7 @@ test('authorized notifications still deliver the existing payload and preference
         ->and($payload['notification'])->toBe([
             'enabled' => true,
             'show_preview' => false,
+            'sound' => true,
             'conversation_name' => 'Test group',
             'conversation_avatar_url' => null,
         ])
@@ -89,6 +93,121 @@ test('authorized notifications still deliver the existing payload and preference
     (new NotifyParticipants($conversation, $message))->handle();
 
     expect($recorder->notifications)->toHaveCount(1);
+});
+
+/**
+ * The message payload as a client receives it, after JSON serialization.
+ *
+ * @return array<string, mixed>
+ */
+function sentMessagePayload(NotifyParticipant $event): array
+{
+    return json_decode(json_encode($event->broadcastWith()['message'], JSON_THROW_ON_ERROR), true, flags: JSON_THROW_ON_ERROR);
+}
+
+test('the sender last-read time is shared only while read receipts are on', function (bool $enabled) {
+    $this->travelTo(now()->startOfSecond());
+
+    $sender = User::factory()->create();
+    $recipient = User::factory()->create();
+    $sender->wirechatSettings()->create(['data' => ['read_receipts_enabled' => $enabled]]);
+
+    $conversation = $sender->createConversationWith($recipient);
+    $message = $sender->sendMessageTo($conversation, 'hello');
+
+    // Read after sending, at a time nothing else in the payload can share.
+    $this->travel(5)->minutes();
+    $conversation->markAsRead($sender);
+    // Opening the chat also records activity.
+    $conversation->participant($sender)->update(['last_active_at' => now()]);
+
+    $stored = $conversation->participant($sender)->fresh();
+    $payload = sentMessagePayload(new NotifyParticipant($recipient, $message->fresh()));
+
+    foreach (['conversation_read_at', 'last_active_at', 'updated_at'] as $field) {
+        expect($stored->{$field}?->equalTo(now()))->toBeTrue()
+            ->and($payload['participant'])->toHaveKey($field)
+            ->and($payload['participant'][$field])->toBe($enabled ? $stored->{$field}->toJSON() : null);
+    }
+
+    expect(str_contains(json_encode($payload, JSON_THROW_ON_ERROR), now()->toJSON()))->toBe($enabled);
+})->with([true, false]);
+
+test('activity times stay hidden with read receipts off before anything was read', function () {
+    $sender = User::factory()->create();
+    $sender->wirechatSettings()->create(['data' => ['read_receipts_enabled' => false]]);
+    $conversation = $sender->createConversationWith(User::factory()->create());
+    $sender->sendMessageTo($conversation, 'hello');
+
+    $participant = $conversation->participant($sender)->fresh();
+
+    expect($participant->conversation_read_at)->toBeNull()
+        ->and($participant->last_active_at)->not->toBeNull();
+
+    $payload = (new ParticipantResource($participant))->resolve();
+
+    expect($payload['last_active_at'])->toBeNull()
+        ->and($payload['updated_at'])->toBeNull();
+});
+
+test('resolving read receipts does not add the participantable to the payload', function (bool $enabled) {
+    $sender = User::factory()->create();
+    $sender->wirechatSettings()->create(['data' => ['read_receipts_enabled' => $enabled]]);
+    $conversation = $sender->createConversationWith(User::factory()->create());
+    $conversation->markAsRead($sender);
+
+    $participant = $conversation->participant($sender)->fresh();
+    $payload = (new ParticipantResource($participant))->resolve();
+
+    expect($payload)->not->toHaveKey('participantable')
+        ->and($payload['conversation_read_at'] !== null)->toBe($enabled)
+        ->and($participant->relationLoaded('participantable'))->toBeFalse();
+})->with([true, false]);
+
+test('turning read receipts off keeps the owner unread count working', function () {
+    $sender = User::factory()->create();
+    $owner = User::factory()->create();
+    $owner->wirechatSettings()->create(['data' => ['read_receipts_enabled' => false]]);
+    $conversation = $sender->createConversationWith($owner);
+
+    $this->travel(1)->minutes();
+    $sender->sendMessageTo($conversation, 'hello');
+
+    expect($conversation->getUnreadCountFor($owner))->toBe(1);
+
+    $this->travel(1)->minutes();
+    $conversation->markAsRead($owner);
+
+    expect($conversation->getUnreadCountFor($owner))->toBe(0);
+});
+
+test('notifying many recipients reads the sender settings once', function () {
+    $sender = User::factory()->create();
+    $sender->wirechatSettings()->create(['data' => ['read_receipts_enabled' => false]]);
+    $conversation = $sender->createGroup('Test group');
+
+    foreach (User::factory()->count(3)->create() as $recipient) {
+        $conversation->addParticipant($recipient);
+    }
+
+    $conversation->markAsRead($sender);
+    $message = $sender->sendMessageTo($conversation, 'hello');
+
+    config()->set('broadcasting.default', 'log');
+    $table = (new Setting)->getTable();
+    $senderQueries = 0;
+
+    DB::listen(function ($query) use ($table, $sender, &$senderQueries) {
+        // The eager-load form binds only the owner type and inlines the key.
+        if (str_contains($query->sql, $table)
+            && (in_array($sender->getKey(), $query->bindings, true) || str_contains($query->sql, 'in ('.$sender->getKey().')'))) {
+            $senderQueries++;
+        }
+    });
+
+    (new NotifyParticipants($conversation, $message->fresh()))->handle();
+
+    expect($senderQueries)->toBe(1);
 });
 
 test('a pending message request can still notify its recipient', function () {

@@ -26,7 +26,7 @@
         $outgoingRequests = $this->outgoingRequests;
         $currentRequests = $this->currentRequests;
         $hasRequests = $this->hasRequests;
-        $isIncomingTab = $activeTab === 'incoming';
+        $isIncomingTab = $activeTab === \Wirechat\Wirechat\Support\Enums\MessageRequestTab::Incoming->value;
     @endphp
 
     <div class="border-b border-zinc-200 px-4 dark:border-zinc-800">
@@ -96,7 +96,8 @@
                         $conversation = $request->conversation;
                         $peer = $isIncomingTab ? $request->sender : $request->recipient;
                         $lastMessage = $conversation?->lastMessage;
-                        $preview = $lastMessage?->body ?: __('wirechat::chats.requests.labels.no_message');
+                        $preview = $lastMessage?->body
+                            ?: ($lastMessage?->isAttachment() ? '📎 '.__('wirechat::chats.labels.attachment') : __('wirechat::chats.requests.labels.no_message'));
                     @endphp
 
                     <button

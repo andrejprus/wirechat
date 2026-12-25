@@ -10,6 +10,7 @@ use Wirechat\Wirechat\Models\Attachment;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Group;
 use Wirechat\Wirechat\Models\Message;
+use Wirechat\Wirechat\Support\Access;
 
 trait InteractsWithAttachmentDownloads
 {
@@ -45,7 +46,11 @@ trait InteractsWithAttachmentDownloads
 
         $conversation = $this->resolveAttachmentConversation($attachment);
 
-        abort_unless($conversation !== null && $auth->belongsToConversation($conversation), 403);
+        abort_unless($conversation !== null && Access::conversation($auth, 'viewChat', $conversation), 403);
+
+        $panel = method_exists($this, 'panel') ? $this->panel() : Wirechat::currentPanel();
+
+        abort_if($conversation->hidesAttachmentsFrom($auth, $panel), 403);
     }
 
     protected function resolveAttachmentConversation(Attachment $attachment): ?Conversation

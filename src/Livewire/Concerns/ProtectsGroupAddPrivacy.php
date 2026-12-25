@@ -4,10 +4,18 @@ namespace Wirechat\Wirechat\Livewire\Concerns;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
+use Wirechat\Wirechat\Enums\ConversationType;
 use Wirechat\Wirechat\Facades\Wirechat;
+use Wirechat\Wirechat\Support\Enums\ToastType;
 
 trait ProtectsGroupAddPrivacy
 {
+    /** @var array<string, bool> */
+    protected array $groupContacts = [];
+
+    /** @var array<string, bool> */
+    protected array $groupAddSettings = [];
+
     /**
      * @return Collection<int, Model>
      */
@@ -17,16 +25,26 @@ trait ProtectsGroupAddPrivacy
             return collect();
         }
 
-        return collect($this->panel()->searchUsers($this->search)->collection)
+        $models = collect($this->panel()->searchUsers($this->search)->collection)
             ->map(fn ($resource) => $resource->resource ?? null)
             ->filter(fn ($model) => $model instanceof Model)
-            ->filter(fn (Model $model): bool => $this->canBeAddedToGroups($model))
+            ->filter(fn (Model $model): bool => $this->allowsGroupAdds($model))
             ->values();
+
+        $this->loadGroupContacts($models);
+
+        return $models;
     }
 
     protected function resolveGroupAddableSearchResult($id, string $class): ?Model
     {
         $model = $this->resolvePanelSearchResult($id, $class);
+
+        if ($model && $this->needsContactBeforeGroupAdd($model)) {
+            $this->dispatch('wirechat-toast', type: ToastType::Warning->value, message: $this->groupContactsOnlyMessage($model));
+
+            return null;
+        }
 
         if ($model) {
             $this->authorizeCanBeAddedToGroups($model);
@@ -48,6 +66,92 @@ trait ProtectsGroupAddPrivacy
 
     protected function canBeAddedToGroups(Model $model): bool
     {
-        return Wirechat::settings($model)->groups_can_add_me;
+        return $this->allowsGroupAdds($model) && ! $this->needsContactBeforeGroupAdd($model);
+    }
+
+    protected function allowsGroupAdds(Model $model): bool
+    {
+        // Settings are read from the database, so look each user up once per request.
+        return $this->groupAddSettings[$this->groupContactKey($model->getMorphClass(), $model->getKey())]
+            ??= Wirechat::settings($model)->groups_can_add_me;
+    }
+
+    /**
+     * With message requests on, only people the user already shares a private
+     * chat with can be added. Everyone else joins through an invite link.
+     */
+    protected function needsContactBeforeGroupAdd(Model $model): bool
+    {
+        // The user's own privacy setting is reported first.
+        if (! $this->panel()->hasMessageRequests() || $model->is(auth()->user()) || ! $this->allowsGroupAdds($model)) {
+            return false;
+        }
+
+        $this->loadGroupContacts(collect([$model]));
+
+        return ! $this->groupContacts[$this->groupContactKey($model->getMorphClass(), $model->getKey())];
+    }
+
+    protected function groupContactsOnlyMessage(Model $model): string
+    {
+        $key = $this->panel()->hasGroupInvitations() ? 'group_add_contacts_only_invite' : 'group_add_contacts_only';
+
+        return __('wirechat::chat.group.add_members.messages.'.$key, [
+            'member' => data_get($model, 'wirechat_name', __('wirechat::chat.labels.user')),
+        ]);
+    }
+
+    /**
+     * Looks up all given users at once. A pending request is not a contact,
+     * because its recipient is not a participant yet.
+     *
+     * @param  Collection<int, Model>  $models
+     */
+    protected function loadGroupContacts(Collection $models): void
+    {
+        if (! $this->panel()->hasMessageRequests()) {
+            return;
+        }
+
+        $unknown = $models->reject(
+            fn (Model $model): bool => isset($this->groupContacts[$this->groupContactKey($model->getMorphClass(), $model->getKey())])
+        );
+
+        if ($unknown->isEmpty()) {
+            return;
+        }
+
+        foreach ($unknown as $model) {
+            $this->groupContacts[$this->groupContactKey($model->getMorphClass(), $model->getKey())] = false;
+        }
+
+        $participants = Wirechat::participantModelClass();
+        $conversation = Wirechat::conversationModel();
+
+        $shared = $conversation->newQueryWithoutScopes()
+            ->where('type', ConversationType::PRIVATE)
+            ->whereIn($conversation->getKeyName(), $participants::withoutGlobalScopes()
+                ->whereParticipantable(auth()->user())
+                ->select('conversation_id'))
+            ->select($conversation->getKeyName());
+
+        $participants::withoutGlobalScopes()
+            ->whereIn('conversation_id', $shared)
+            ->where(function ($query) use ($unknown): void {
+                foreach ($unknown as $model) {
+                    $query->orWhere(fn ($pair) => $pair
+                        ->where('participantable_type', $model->getMorphClass())
+                        ->where('participantable_id', $model->getKey()));
+                }
+            })
+            ->get(['participantable_type', 'participantable_id'])
+            ->each(function ($participant): void {
+                $this->groupContacts[$this->groupContactKey($participant->participantable_type, $participant->participantable_id)] = true;
+            });
+    }
+
+    private function groupContactKey(string $type, int|string $id): string
+    {
+        return $type.'|'.$id;
     }
 }

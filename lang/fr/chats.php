@@ -59,15 +59,30 @@ return [
         'labels' => [
             'profile' => 'Profil',
         ],
+        'general' => [
+            'heading' => 'Général',
+            'profile' => [
+                'description' => 'Votre profil dans :app.',
+            ],
+        ],
         'options' => [
             'notifications' => [
                 'label' => 'Notifications',
-                'description' => 'Messages, groupes, aperçus',
+                'description' => 'Messages, groupes, aperçus, son',
+            ],
+            'security_privacy' => [
+                'label' => 'Sécurité et confidentialité',
+                'description' => 'Groupes, confirmations de lecture',
             ],
         ],
         'notifications' => [
             'heading' => 'Notifications',
+            'description' => 'Choisissez comment :app vous informe des nouvelles activités.',
             'options' => [
+                'enabled' => [
+                    'label' => 'Autoriser les notifications',
+                    'description' => 'Afficher des notifications pour les nouveaux messages.',
+                ],
                 'messages' => [
                     'label' => 'Messages',
                     'description' => 'Recevoir une notification pour les nouveaux messages directs.',
@@ -80,11 +95,43 @@ return [
                     'label' => 'Afficher les aperçus',
                     'description' => 'Afficher le texte du message dans les notifications.',
                 ],
+                'sound' => [
+                    'label' => 'Son',
+                    'description' => 'Émettre un son et vibrer pour les nouvelles notifications.',
+                ],
             ],
             'preview_disabled' => [
                 'private_title' => 'Nouveau message',
                 'private_body' => ':sender vous a envoyé un message',
                 'group_body' => ':sender a envoyé un message',
+            ],
+        ],
+        'security_privacy' => [
+            'heading' => 'Sécurité et confidentialité',
+            'description' => 'Gérez la façon dont les autres utilisateurs peuvent interagir avec vous.',
+            'options' => [
+                'groups' => [
+                    'label' => 'Groupes',
+                    'description' => 'Choisissez qui peut vous ajouter à des groupes.',
+                ],
+            ],
+            'groups' => [
+                'heading' => 'Groupes',
+                'options' => [
+                    'add_me' => [
+                        'label' => 'Autoriser les autres à m’ajouter à des groupes',
+                        'description' => 'Si cette option est désactivée, personne ne peut vous trouver dans la recherche d’ajout aux groupes ni vous ajouter à des groupes sur :app.',
+                    ],
+                ],
+            ],
+            'read_receipts' => [
+                'heading' => 'Confirmations de lecture',
+                'options' => [
+                    'share' => [
+                        'label' => 'Partager l’heure de ma dernière lecture',
+                        'description' => 'Si cette option est désactivée, l’heure à laquelle vous avez lu une discussion pour la dernière fois n’est pas incluse dans les données envoyées aux autres personnes sur :app. Vos propres compteurs de messages non lus ne changent pas.',
+                    ],
+                ],
             ],
         ],
     ],

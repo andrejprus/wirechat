@@ -3,12 +3,16 @@
 namespace Wirechat\Wirechat\Livewire\Chat\Group\Links;
 
 use Illuminate\Support\Carbon;
+use Illuminate\Validation\Rule;
 use Livewire\Attributes\Locked;
+use Wirechat\Wirechat\Enums\InviteExpiryPreset;
+use Wirechat\Wirechat\Enums\InviteUsagePreset;
 use Wirechat\Wirechat\Livewire\Concerns\CreatesGroupInvites;
 use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
 use Wirechat\Wirechat\Livewire\Concerns\ModalComponent;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Participant;
+use Wirechat\Wirechat\Support\Enums\ToastType;
 
 class Create extends ModalComponent
 {
@@ -63,8 +67,8 @@ class Create extends ModalComponent
 
         $this->validate([
             'name' => ['nullable', 'string', 'max:120'],
-            'expiryPreset' => ['required', 'in:1_hour,1_day,1_week,never'],
-            'usagePreset' => ['required', 'in:1,10,50,100,unlimited'],
+            'expiryPreset' => ['required', Rule::in(array_column(InviteExpiryPreset::cases(), 'value'))],
+            'usagePreset' => ['required', Rule::in(array_column(InviteUsagePreset::cases(), 'value'))],
         ]);
 
         $auth = auth()->user();
@@ -80,23 +84,18 @@ class Create extends ModalComponent
         ]);
 
         $this->dispatch('refreshGroupInvites');
-        $this->dispatch('wirechat-toast', type: 'success', message: __('wirechat::chat.group.invite_link.create.messages.created_success'));
+        $this->dispatch('wirechat-toast', type: ToastType::Success->value, message: __('wirechat::chat.group.invite_link.create.messages.created_success'));
         $this->closeWirechatModal();
     }
 
     protected function resolveLimit(): ?int
     {
-        return $this->usagePreset === 'unlimited' ? null : (int) $this->usagePreset;
+        return InviteUsagePreset::tryFrom($this->usagePreset)?->limit();
     }
 
     protected function resolveExpiry(): ?Carbon
     {
-        return match ($this->expiryPreset) {
-            '1_hour' => now()->addHour(),
-            '1_day' => now()->addDay(),
-            '1_week' => now()->addWeek(),
-            default => null,
-        };
+        return InviteExpiryPreset::tryFrom($this->expiryPreset)?->expiresAt();
     }
 
     public function render()

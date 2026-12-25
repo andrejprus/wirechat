@@ -17,7 +17,7 @@
             'bg-zinc-200/70 text-zinc-900 dark:bg-zinc-700/70 dark:text-white' => ! $belongsToAuth,
         ])>
         <div class="flex flex-row items-start gap-3 px-4 py-3">
-            <x-wirechat::avatar :group="true" :src="$preview['cover_url']" class="size-12 shrink-0" />
+            <x-wirechat::avatar :group="true" :src="($hidesAttachments ?? false) ? null : $preview['cover_url']" class="size-12 shrink-0" />
 
             <div
                 @class([

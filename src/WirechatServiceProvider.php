@@ -3,6 +3,7 @@
 namespace Wirechat\Wirechat;
 
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Contracts\Auth\Access\Gate;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Router;
 use Illuminate\Support\Facades\Blade;
@@ -11,13 +12,10 @@ use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
 use Livewire\Livewire;
-use Wirechat\Wirechat\Console\Commands\ActivateWirechatPro;
 use Wirechat\Wirechat\Console\Commands\InstallWirechat;
 use Wirechat\Wirechat\Console\Commands\MakePanelCommand;
-use Wirechat\Wirechat\Console\Commands\MigrateConfigToPanelCommand;
 use Wirechat\Wirechat\Console\Commands\SetupNotifications;
 use Wirechat\Wirechat\Console\Commands\UpgradeMorphColumns;
-use Wirechat\Wirechat\Console\Commands\UpgradeNamespaceCommand;
 use Wirechat\Wirechat\Enums\ColorTone;
 use Wirechat\Wirechat\Facades\WirechatColor;
 use Wirechat\Wirechat\Helpers\MorphClassResolver;
@@ -52,6 +50,9 @@ use Wirechat\Wirechat\Livewire\Widgets\Wirechat;
 use Wirechat\Wirechat\Middleware\BelongsToConversation;
 use Wirechat\Wirechat\Middleware\EnsureWirechatPanelAccess;
 use Wirechat\Wirechat\Middleware\SetCurrentPanel;
+use Wirechat\Wirechat\Models\Conversation;
+use Wirechat\Wirechat\Models\Group;
+use Wirechat\Wirechat\Models\Message;
 use Wirechat\Wirechat\Services\ColorService;
 use Wirechat\Wirechat\Services\WirechatEncryption;
 use Wirechat\Wirechat\Services\WirechatService;
@@ -70,12 +71,9 @@ class WirechatServiceProvider extends ServiceProvider
         // Register the command if we are using the application via the CLI
         if ($this->app->runningInConsole()) {
             $this->commands([
-                ActivateWirechatPro::class,
                 InstallWirechat::class,
                 SetupNotifications::class,
                 MakePanelCommand::class,
-                MigrateConfigToPanelCommand::class,
-                UpgradeNamespaceCommand::class,
                 UpgradeMorphColumns::class,
             ]);
         }
@@ -83,6 +81,7 @@ class WirechatServiceProvider extends ServiceProvider
         // Trigger auto-discovery
         //        app(\Wirechat\Wirechat\PanelRegistry::class)->autoDiscover();
 
+        $this->registerPolicies();
         $this->loadLivewireComponents();
         $this->configureRateLimiting();
 
@@ -142,6 +141,27 @@ class WirechatServiceProvider extends ServiceProvider
 
         // load translations
         $this->loadTranslationsFrom(__DIR__.'/../lang', 'wirechat');
+    }
+
+    /**
+     * Register the configured policies on the package's base models. Overridden
+     * models inherit them, and policies registered by the application win.
+     */
+    public function registerPolicies(): void
+    {
+        $gate = $this->app->make(Gate::class);
+
+        $policies = [
+            Conversation::class => Facades\Wirechat::conversationPolicyClass(),
+            Group::class => Facades\Wirechat::groupPolicyClass(),
+            Message::class => Facades\Wirechat::messagePolicyClass(),
+        ];
+
+        foreach ($policies as $model => $policy) {
+            if (! isset($gate->policies()[$model])) {
+                $gate->policy($model, $policy);
+            }
+        }
     }
 
     protected function bootColors()
@@ -375,7 +395,6 @@ class WirechatServiceProvider extends ServiceProvider
                                         const options = {
                                             body: body,
                                             icon: icon,
-                                            vibrate: [200, 100, 200],
                                             tag: 'wirechat-notification-' + e.message.conversation_id,
                                             renotify: true,
                                             data: {
@@ -385,6 +404,13 @@ class WirechatServiceProvider extends ServiceProvider
                                                 tag: 'wirechat-notification-' + e.message.conversation_id
                                             }
                                         };
+
+                                        // Browsers throw a TypeError when `silent` is combined with `vibrate`.
+                                        if (e.notification?.sound === false) {
+                                            options.silent = true;
+                                        } else {
+                                            options.vibrate = [200, 100, 200];
+                                        }
 
                                         if ('serviceWorker' in navigator && navigator.serviceWorker.controller) {
                                             navigator.serviceWorker.controller.postMessage({

@@ -6,6 +6,7 @@ use Livewire\Attributes\Title;
 use Livewire\Component;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
+use Wirechat\Wirechat\Support\Access;
 
 class Chat extends Component
 {
@@ -22,7 +23,7 @@ class Chat extends Component
         $this->conversation = Wirechat::conversationModelClass()::where('id', $this->conversation)->firstOrFail();
 
         // Check if the user belongs to the conversation
-        abort_unless(auth()->user()->canAccessConversation($this->conversation), 403);
+        abort_unless(Access::viewChat(auth()->user(), $this->conversation), 403);
 
     }
 

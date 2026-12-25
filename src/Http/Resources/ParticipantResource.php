@@ -2,9 +2,12 @@
 
 namespace Wirechat\Wirechat\Http\Resources;
 
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Models\Participant;
+use Wirechat\Wirechat\Settings\UserSettings;
 
 /**
  * @mixin Participant
@@ -18,6 +21,9 @@ class ParticipantResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
+        // These fields all move when a chat is read or opened, so they are shared together.
+        $sharesReadReceipts = $this->sharesReadReceipts();
+
         return [
             'id' => $this->id,
             'conversation_id' => $this->conversation_id,
@@ -27,12 +33,41 @@ class ParticipantResource extends JsonResource
             'exited_at' => $this->exited_at,
             'conversation_deleted_at' => $this->conversation_deleted_at,
             'conversation_cleared_at' => $this->conversation_cleared_at,
-            'conversation_read_at' => $this->conversation_read_at,
-            'last_active_at' => $this->last_active_at,
+            'conversation_read_at' => $sharesReadReceipts ? $this->conversation_read_at : null,
+            'last_active_at' => $sharesReadReceipts ? $this->last_active_at : null,
             'conversation' => $this->whenLoaded('conversation', fn () => new ConversationResource($this->conversation)),
             'participantable' => $this->whenLoaded('participantable', fn () => new WirechatUserResource($this->participantable)),
             'created_at' => $this->created_at,
-            'updated_at' => $this->updated_at,
+            'updated_at' => $sharesReadReceipts ? $this->updated_at : null,
         ];
+    }
+
+    /**
+     * Whether the participant lets others see when they read: false when they turned
+     * read receipts off. Stored values are left alone, as unread counts use them.
+     *
+     * The request user is deliberately ignored: while broadcasting, it is the sender.
+     */
+    protected function sharesReadReceipts(): bool
+    {
+        // Resolve without setting the relation, or `participantable` would be added to the payload.
+        $owner = $this->resource->relationLoaded('participantable')
+            ? $this->resource->participantable
+            : $this->resource->participantable()->getResults();
+
+        if (! $owner instanceof Model) {
+            return true;
+        }
+
+        // Loading the relation keeps this to one query while the same models are
+        // serialized for many recipients.
+        if (method_exists($owner, 'wirechatSettings')) {
+            $owner->loadMissing('wirechatSettings');
+            $settings = UserSettings::fromArray($owner->getRelationValue('wirechatSettings')->data ?? []);
+        } else {
+            $settings = Wirechat::settings($owner);
+        }
+
+        return $settings->read_receipts_enabled;
     }
 }

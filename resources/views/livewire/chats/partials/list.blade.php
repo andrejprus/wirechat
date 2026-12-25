@@ -5,7 +5,7 @@
 $unreadIndicatorType = $this->panel()->getUnreadIndicatorType();
 @endphp
 
-<ul wire:loading.delay.long.remove wire:target="search" class="p-2 grid w-full space-y-2">
+<ul wire:loading.delay.long.remove wire:target="search" class="px-2 grid grid-cols-1 w-full gap-0.5">
     @foreach ($conversations as $key=> $conversation)
     @php
     //$receiver =$conversation->getReceiver();
@@ -61,7 +61,7 @@ $unreadIndicatorType = $this->panel()->getUnreadIndicatorType();
         @else
         wire:navigate
          href="{{ $chatRoute }}" @endif
-            class="py-3 flex gap-4  dark:hover:bg-[var(--wc-dark-secondary)]  hover:bg-[var(--wc-light-secondary)]  rounded-lg transition-colors duration-150  relative w-full cursor-pointer px-2"
+            class="flex items-center gap-3 px-2.5 py-2.5 dark:hover:bg-[var(--wc-dark-secondary)]/60 hover:bg-[var(--wc-light-secondary)]/60 rounded-2xl transition-colors duration-150 relative w-full cursor-pointer outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500"
             :class="$wire.selectedConversationId == conversationID &&
                 'dark:bg-[var(--wc-dark-secondary)] bg-[var(--wc-light-secondary)]'">
 
@@ -71,13 +71,12 @@ $unreadIndicatorType = $this->panel()->getUnreadIndicatorType();
                     :src="$group ? $group?->cover_url : $receiver?->wirechat_avatar_url ?? null" class="w-12 h-12" />
             </div>
 
-            <aside class="grid  grid-cols-12 w-full">
-                <div
-                    class="col-span-10 border-b pb-2 border-[var(--wc-light-border)] dark:border-[var(--wc-dark-border)] relative overflow-hidden truncate leading-5 w-full flex-nowrap p-1">
+            <aside class="flex min-w-0 flex-1 items-center gap-2">
+                <div class="relative min-w-0 flex-1 overflow-hidden leading-5">
 
                     {{-- name --}}
-                    <div class="flex gap-1 mb-1 w-full items-center">
-                        <h6 class="truncate font-medium text-gray-900 dark:text-white">
+                    <div class="flex gap-1 mb-0.5 w-full items-center">
+                        <h6 class="truncate text-[15px] font-semibold text-zinc-900 dark:text-zinc-50">
                             {{ $group ? $group?->name : $receiver?->wirechat_name }}
                         </h6>
 
@@ -98,20 +97,20 @@ $unreadIndicatorType = $this->panel()->getUnreadIndicatorType();
                 {{-- Only show if AUTH is NOT onwer of message --}}
                 @if ($showUnreadStatus)
                     @if ($unreadIndicatorType === UnreadIndicatorType::Count)
-                        <div x-show="selectedConversationId != conversationID" dusk="unreadMessagesCount" class="col-span-2 flex flex-col text-center my-auto items-end">
+                        <div x-show="selectedConversationId != conversationID" dusk="unreadMessagesCount" class="flex shrink-0 flex-col items-end text-center">
                             <span class="sr-only">unread messages count</span>
                             <span
-                                class="inline-flex bg-(--wc-primary-600)/90 min-w-6 items-center opacity-90 justify-center rounded-full px-2 py-1 text-xs font-semibold leading-none text-white"
+                                class="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-(--wc-primary-600) px-1.5 text-[11px] font-semibold leading-none tabular-nums text-white"
                             >
                                 {{ $unreadIndicatorCount }}
                             </span>
                         </div>
                     @else
-                        <div x-show="selectedConversationId != conversationID" dusk="unreadMessagesDot" class=" col-span-2 flex flex-col text-center my-auto">
+                        <div x-show="selectedConversationId != conversationID" dusk="unreadMessagesDot" class="flex shrink-0 items-center">
                             {{-- Dots icon --}}
                             <span dusk="unreadDotItem" class="sr-only">unread dot</span>
-                            <svg @style(['color:var(--wc-brand-primary)']) xmlns="http://www.w3.org/2000/svg" width="16" height="16"
-                                fill="currentColor" class="bi bi-dot w-10 h-10 " viewBox="0 0 16 16">
+                            <svg @style(['color:var(--wc-brand-primary)']) xmlns="http://www.w3.org/2000/svg" width="10" height="10"
+                                fill="currentColor" class="bi bi-dot size-2.5" viewBox="6.5 6.5 3 3">
                                 <path d="M8 9.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z" />
                             </svg>
 

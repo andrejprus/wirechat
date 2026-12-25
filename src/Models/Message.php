@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\MorphOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -37,6 +38,7 @@ use Wirechat\Wirechat\Workbench\Database\Factories\MessageFactory;
  * @property-read Collection<int, Action> $actions
  * @property-read int|null $actions_count
  * @property-read Attachment|null $attachment
+ * @property-read Collection<int, MessageReaction> $reactions
  * @property-read Conversation|null $conversation
  * @property-read Message|null $parent
  * @property-read Message|null $reply
@@ -209,6 +211,39 @@ class Message extends Model
 
         $this->attributes['body'] = $encrypted['body'];
         $this->meta = $encrypted['meta'];
+    }
+
+    /**
+     * Emoji reactions. Only query these when the panel has message reactions enabled.
+     */
+    public function reactions(): HasMany
+    {
+        return $this->hasMany(Wirechat::messageReactionModelClass(), 'message_id');
+    }
+
+    /**
+     * Whether the text was changed after sending.
+     */
+    public function isEdited(): bool
+    {
+        return isset($this->meta['edited_at']);
+    }
+
+    /**
+     * Replace the text of the message and mark it as edited.
+     * Saving through the model keeps encryption and the message type correct.
+     */
+    public function editBody(string $body): bool
+    {
+        $meta = $this->meta ?? [];
+        $meta['edited_at'] = now()->toIso8601String();
+        // The saving hook adds this again when the new body gets encrypted.
+        unset($meta['encryption']);
+
+        $this->meta = $meta;
+        $this->body = $body;
+
+        return $this->save();
     }
 
     public function attachment(): MorphOne

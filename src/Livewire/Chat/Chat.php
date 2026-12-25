@@ -23,12 +23,15 @@ use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 use Livewire\WithFileUploads;
 use Livewire\WithPagination;
 use RuntimeException;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 use Wirechat\Wirechat\Enums\ConversationType;
 use Wirechat\Wirechat\Enums\MessageRequestStatus;
 use Wirechat\Wirechat\Enums\MessageType;
 use Wirechat\Wirechat\Events\MessageCreated;
 use Wirechat\Wirechat\Events\MessageDeleted;
+use Wirechat\Wirechat\Events\MessageReactionUpdated;
 use Wirechat\Wirechat\Events\MessageRequestUpdated;
+use Wirechat\Wirechat\Events\MessageUpdated;
 use Wirechat\Wirechat\Events\NotifyParticipant;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Helpers\Helper;
@@ -44,8 +47,11 @@ use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Group;
 use Wirechat\Wirechat\Models\Invite;
 use Wirechat\Wirechat\Models\Message;
+use Wirechat\Wirechat\Models\MessageRequest;
 use Wirechat\Wirechat\Models\Participant;
+use Wirechat\Wirechat\Support\Access;
 use Wirechat\Wirechat\Support\AttachmentMeta;
+use Wirechat\Wirechat\Support\Enums\ToastType;
 
 /**
  * Chat Component
@@ -121,6 +127,11 @@ class Chat extends Component
 
     public bool $hasPendingOutgoingMessageRequest = false;
 
+    #[Locked]
+    public ?int $editingMessageId = null;
+
+    public string $editBody = '';
+
     public function getListeners()
     {
         $conversationId = $this->conversationId ?? $this->conversation?->id;
@@ -151,6 +162,14 @@ class Chat extends Component
             $channelName = "{$panelId}.conversation.{$conversationId}";
             $listeners["echo-private:{$channelName},.Wirechat\\Wirechat\\Events\\MessageCreated"] = 'appendNewMessage';
             $listeners["echo-private:{$channelName},.Wirechat\\Wirechat\\Events\\MessageDeleted"] = 'removeDeletedMessage';
+
+            if ($this->panel()->hasEditMessageAction()) {
+                $listeners["echo-private:{$channelName},.Wirechat\\Wirechat\\Events\\MessageUpdated"] = 'refreshChangedMessage';
+            }
+
+            if ($this->panel()->hasMessageReactions()) {
+                $listeners["echo-private:{$channelName},.Wirechat\\Wirechat\\Events\\MessageReactionUpdated"] = 'refreshChangedMessage';
+            }
         }
 
         return $listeners;
@@ -245,6 +264,8 @@ class Chat extends Component
 
         // check if user belongs to message
         abort_unless($this->auth->belongsToConversation($this->conversation), 403);
+
+        abort_unless(Access::message($this->auth, 'reply', $message, $this->conversation, $this->authParticipant), 403);
 
         // Set owner as Id we are replying to
         $this->replyMessage = $message;
@@ -354,6 +375,7 @@ class Chat extends Component
     public function messages(): array
     {
         return [
+            'editBody.required' => __('wirechat::validation.required', ['attribute' => __('wirechat::chat.inputs.message.label')]),
             'body.required' => __('wirechat::validation.required', ['attribute' => __('wirechat::chat.inputs.message.label')]),
             'media.max' => __('wirechat::validation.max.array', ['attribute' => __('wirechat::chat.inputs.media.label')]),
             'media.*.max' => __('wirechat::validation.max.file', ['attribute' => __('wirechat::chat.inputs.media.label')]),
@@ -503,13 +525,44 @@ class Chat extends Component
                     $this->addError($field, $messages[0]);
                 }
 
-                return $this->dispatch('wirechat-toast', type: 'warning', message: $th->getMessage());
+                return $this->dispatch('wirechat-toast', type: ToastType::Warning->value, message: $th->getMessage());
             }
 
         }
 
-        $this->persistSend($attachments, $rememberSend);
+        // Claimed before any file is stored. A multi-file send creates several messages.
+        $count = count($attachments) + ($this->body != null ? 1 : 0);
+        $request = $this->conversation->pendingRequestLimiting($this->auth, $this->panel());
+
+        if ($request && ! $this->reservePendingSlots($request, $count)) {
+            return;
+        }
+
+        try {
+            $this->persistSend($attachments, $rememberSend);
+        } catch (\Throwable $failure) {
+            $request?->releasePendingMessages($count);
+
+            throw $failure;
+        }
+
         $this->finishSend();
+    }
+
+    private function reservePendingSlots(MessageRequest $request, int $count): bool
+    {
+        $limit = $this->panel()->getMaxPendingRequestMessages();
+
+        if ($request->reservePendingMessages($count, $limit)) {
+            return true;
+        }
+
+        $this->dispatch('wirechat-toast', type: ToastType::Warning->value, message: __('wirechat::chat.message_request.messages.pending_limit', [
+            'limit' => $limit,
+            'remaining' => max(0, $limit - $request->usedPendingMessages()),
+        ]));
+
+        return false;
     }
 
     private function finishSend(): void
@@ -579,7 +632,7 @@ class Chat extends Component
                     }
                 }
 
-                $mimeType = Attachment::resolveMimeType($upload, $path, $diskName);
+                $mimeType = Wirechat::attachmentModelClass()::resolveMimeType($upload, $path, $diskName);
                 $attachments[] = [
                     'file_path' => $path,
                     'file_name' => $fileName,
@@ -717,6 +770,8 @@ class Chat extends Component
         // We are checking the $message->conversation for extra security because the param might be tempered with
         abort_unless($this->auth->belongsToConversation($message->conversation), 403);
 
+        abort_unless(Access::message($this->auth, 'deleteForMe', $message, $this->conversation, $this->authParticipant), 403);
+
         // remove message from collection
         $this->removeMessage($message);
 
@@ -746,7 +801,7 @@ class Chat extends Component
         abort_unless(auth()->check(), 401);
 
         // make sure user owns message OR allow if is admin in group
-        abort_unless($message->ownedBy($this->auth) || ($authParticipant->isAdmin() && $this->conversation->isGroup()), 403);
+        abort_unless(Access::message($this->auth, 'deleteForEveryone', $message, $this->conversation, $authParticipant), 403);
 
         // make sure user belongs to conversation from the message
         // We are checking the $message->conversation for extra security because the  might be tempered with
@@ -782,6 +837,229 @@ class Chat extends Component
 
             // else Force delete message from database
             $message->forceDelete();
+        }
+    }
+
+    /**
+     * Download the attachment of a message from its actions menu.
+     */
+    public function downloadMessageAttachment(string $id): StreamedResponse
+    {
+        abort_unless(auth()->check(), 401);
+        abort_unless($this->panel()->hasDownloadAttachmentAction(), 403);
+
+        $attachment = $this->resolveActionableMessage($id)->attachment;
+
+        abort_if($attachment === null, 404);
+
+        return $this->completeDownload((int) $attachment->getKey());
+    }
+
+    public function startEditingMessage(string $id): void
+    {
+        $message = $this->resolveEditableMessage($id);
+
+        $this->resetErrorBag('editBody');
+        $this->editingMessageId = (int) $message->getKey();
+        $this->editBody = (string) $message->body;
+    }
+
+    public function cancelEditingMessage(): void
+    {
+        $this->resetErrorBag('editBody');
+        $this->editingMessageId = null;
+        $this->editBody = '';
+    }
+
+    /**
+     * Save the message opened with startEditingMessage().
+     */
+    public function updateMessage(): void
+    {
+        abort_unless($this->editingMessageId !== null, 404);
+
+        $message = $this->resolveEditableMessage(encrypt($this->editingMessageId));
+
+        $this->validate(['editBody' => 'required|string']);
+
+        if ($this->editBody === (string) $message->body) {
+            $this->cancelEditingMessage();
+
+            return;
+        }
+
+        $this->rateLimit();
+
+        // While a request is pending, new text counts like a new message.
+        $request = $this->conversation->pendingRequestLimiting($this->auth, $this->panel());
+
+        if ($request && ! $this->reservePendingSlots($request, 1)) {
+            return;
+        }
+
+        abort_unless($message->editBody($this->editBody), 500);
+
+        $this->cancelEditingMessage();
+        $this->syncLoadedMessage($message);
+        $this->dispatch('refresh')->to('wirechat.chats');
+        $this->broadcastMessageChange(new MessageUpdated($message, $this->panel()->getId()));
+    }
+
+    /**
+     * Add, replace or (when the same emoji is chosen again) remove the user's reaction.
+     */
+    public function reactToMessage(string $id, string $emoji): void
+    {
+        abort_unless(auth()->check(), 401);
+        abort_unless($this->panel()->hasMessageReactions(), 403);
+
+        $message = $this->resolveActionableMessage($id);
+        $participant = $this->resolvePostingParticipant();
+
+        abort_unless(in_array($emoji, $this->panel()->getReactionEmojis(), true), 422);
+
+        $this->rateLimit();
+
+        $key = ['message_id' => $message->getKey(), 'participant_id' => $participant->getKey()];
+        $reactionModel = Wirechat::messageReactionModelClass();
+        $existing = $reactionModel::query()->where($key)->first();
+
+        // Compared in PHP: some database collations treat different emojis as equal.
+        if ($existing?->emoji === $emoji) {
+            $existing->delete();
+        } else {
+            $reactionModel::query()->updateOrCreate($key, ['emoji' => $emoji]);
+        }
+
+        $this->syncLoadedMessage($message);
+        $this->broadcastMessageChange(new MessageReactionUpdated($message, $this->panel()->getId()));
+    }
+
+    /**
+     * Another participant edited or reacted to a message.
+     */
+    public function refreshChangedMessage($event): void
+    {
+        if (($event['message']['conversation_id'] ?? null) != $this->conversation->id || ! $this->restoreAccessibleConversation()) {
+            return;
+        }
+
+        $message = $this->conversation->messages()->find($event['message']['id'] ?? null);
+
+        if (! $message instanceof Message) {
+            return;
+        }
+
+        $this->syncLoadedMessage($message);
+        $this->dispatch('refresh')->to('wirechat.chats');
+    }
+
+    /**
+     * Whether the user may currently write to this conversation.
+     */
+    public function canPostMessages(?Participant $participant = null): bool
+    {
+        $participant ??= $this->authParticipant;
+
+        if (! $participant instanceof Participant) {
+            return false;
+        }
+
+        if ($this->conversation->isPrivate()) {
+            return $this->canSendMessage();
+        }
+
+        if ($this->conversation->isGroup()) {
+            return (bool) $this->conversation->group?->allowsMembersToSendMessages() || $participant->isAdmin();
+        }
+
+        return true;
+    }
+
+    /**
+     * A message of this conversation that the user can currently see.
+     */
+    private function resolveActionableMessage(string $id): Message
+    {
+        abort_unless(auth()->check(), 401);
+        abort_unless($this->auth->canAccessWirechatPanel($this->panel()), 403);
+        abort_unless($this->auth->belongsToConversation($this->conversation), 403);
+
+        /** @var Message $message */
+        $message = $this->conversation->messages()->whereKey(decrypt($id))->firstOrFail();
+
+        return $message;
+    }
+
+    private function resolvePostingParticipant(): Participant
+    {
+        $participant = $this->conversation->participant($this->auth);
+
+        abort_unless($participant !== null && $this->canPostMessages($participant), 403);
+
+        // Honour a host policy that stops this user from writing here.
+        abort_unless(Access::conversation($this->auth, 'sendMessage', $this->conversation, $participant, $this->receiver instanceof Model ? $this->receiver : null), 403);
+
+        return $participant;
+    }
+
+    private function resolveEditableMessage(string $id): Message
+    {
+        abort_unless(auth()->check(), 401);
+        abort_unless($this->panel()->hasEditMessageAction(), 403);
+
+        $message = $this->resolveActionableMessage($id);
+        $this->resolvePostingParticipant();
+
+        abort_unless($message->ownedBy($this->auth), 403);
+        abort_if($message->isAttachment() || blank($message->body), 403);
+
+        return $message;
+    }
+
+    /**
+     * Bring the rendered copies of a changed message up to date.
+     */
+    private function syncLoadedMessage(Message $message): void
+    {
+        $fresh = $this->conversation->messages()
+            ->with($this->messageRelations())
+            ->find($message->getKey());
+
+        if (! $fresh instanceof Message) {
+            return;
+        }
+
+        $this->loadedMessages = collect($this->loadedMessages)->map(
+            fn ($group) => new EloquentCollection(collect($group)->map(function (Message $loaded) use ($fresh) {
+                if ($loaded->is($fresh)) {
+                    return $fresh;
+                }
+
+                if ((int) $loaded->reply_id === (int) $fresh->getKey()) {
+                    $loaded->setRelation('parent', $fresh);
+                }
+
+                return $loaded;
+            })->values()->all())
+        );
+
+        if ($this->replyMessage instanceof Message && $this->replyMessage->is($fresh)) {
+            $this->replyMessage = $fresh->withoutRelations();
+        }
+    }
+
+    private function broadcastMessageChange(object $event): void
+    {
+        if ($this->conversation->isSelf()) {
+            return;
+        }
+
+        // Broadcasting services may be unreachable; the change itself is already saved.
+        try {
+            broadcast($event)->toOthers();
+        } catch (\Throwable $th) {
+            Log::error($th->getMessage());
         }
     }
 
@@ -821,7 +1099,7 @@ class Chat extends Component
 
         // Keep the loaded history and catch up one page at a time.
         $messages = $this->conversation->messages()
-            ->with('participant.participantable', 'parent.participant.participantable', 'attachment')
+            ->with($this->messageRelations())
             ->where(function (Builder $query) use ($oldest): void {
                 $query->where('created_at', '>', $oldest->created_at)
                     ->orWhere(function (Builder $query) use ($oldest): void {
@@ -971,7 +1249,7 @@ class Chat extends Component
     public function loadLatestWindow(): void
     {
         $messages = $this->conversation->messages()
-            ->with('participant.participantable', 'parent.participant.participantable', 'attachment')
+            ->with($this->messageRelations())
             ->orderBy('created_at', 'desc')
             ->orderBy('id', 'desc')
             ->take($this->chunk)
@@ -993,13 +1271,28 @@ class Chat extends Component
      */
     public function hydrateLoadedMessages()
     {
+        $relations = $this->messageRelations();
+
         $this->loadedMessages = collect($this->loadedMessages)
-            ->map(function ($group) {
-                return new EloquentCollection(collect($group)->filter()->map(function ($message) {
-                    return $message->loadMissing('participant.participantable', 'parent.participant.participantable', 'attachment');
-                })->values()->all());
-            })
+            ->map(fn ($group) => (new EloquentCollection(collect($group)->filter()->values()->all()))->loadMissing($relations))
             ->filter(fn (EloquentCollection $group) => $group->isNotEmpty());
+    }
+
+    /**
+     * Relations the message list renders. Reactions are only queried when the
+     * panel enables them, so installs without that table keep working.
+     *
+     * @return array<int, string>
+     */
+    protected function messageRelations(): array
+    {
+        $relations = ['participant.participantable', 'parent.participant.participantable', 'attachment'];
+
+        if ($this->panel()?->hasMessageReactions()) {
+            $relations[] = 'reactions.participant.participantable';
+        }
+
+        return $relations;
     }
 
     // Method to remove method from collection
@@ -1077,10 +1370,20 @@ class Chat extends Component
     {
         abort_unless($this->authParticipant !== null, 403, __('wirechat::chat.message_request.messages.accept_required'));
 
+        if ($this->conversation->isPrivate() && $this->receiver instanceof Model) {
+            abort_unless($this->canSendMessage(), 403, 'You are not allowed to send messages to this user.');
+        }
+
         // sleep(2);
 
         // rate limit
         $this->rateLimit();
+
+        $request = $this->conversation->pendingRequestLimiting($this->auth, $this->panel());
+
+        if ($request && ! $this->reservePendingSlots($request, 1)) {
+            return;
+        }
 
         $message = Wirechat::messageModelClass()::create([
             'conversation_id' => $this->conversation->id,
@@ -1121,12 +1424,12 @@ class Chat extends Component
 
         /** @var Message $anchor */
         $anchor = $this->conversation->messages()
-            ->with('participant.participantable', 'parent.participant.participantable', 'attachment')
+            ->with($this->messageRelations())
             ->whereKey($messageId)
             ->firstOrFail();
 
         $before = $this->conversation->messages()
-            ->with('participant.participantable', 'parent.participant.participantable', 'attachment')
+            ->with($this->messageRelations())
             ->where(function (Builder $query) use ($anchor): void {
                 $query->where('created_at', '<', $anchor->created_at)
                     ->orWhere(function (Builder $query) use ($anchor): void {
@@ -1141,7 +1444,7 @@ class Chat extends Component
             ->reverse();
 
         $after = $this->conversation->messages()
-            ->with('participant.participantable', 'parent.participant.participantable', 'attachment')
+            ->with($this->messageRelations())
             ->where(function (Builder $query) use ($anchor): void {
                 $query->where('created_at', '>', $anchor->created_at)
                     ->orWhere(function (Builder $query) use ($anchor): void {
@@ -1172,7 +1475,7 @@ class Chat extends Component
         }
 
         $older = $this->conversation->messages()
-            ->with('participant.participantable', 'parent.participant.participantable', 'attachment')
+            ->with($this->messageRelations())
             ->where(function (Builder $query): void {
                 $query->where('created_at', '<', $this->olderCreatedAt)
                     ->orWhere(function (Builder $query): void {
@@ -1209,7 +1512,7 @@ class Chat extends Component
         }
 
         $newer = $this->conversation->messages()
-            ->with('participant.participantable', 'parent.participant.participantable', 'attachment')
+            ->with($this->messageRelations())
             ->where(function (Builder $query): void {
                 $query->where('created_at', '>', $this->newerCreatedAt)
                     ->orWhere(function (Builder $query): void {
@@ -1288,7 +1591,7 @@ class Chat extends Component
         // $this->conversation = Conversation::where('id', $conversation)->firstOr(fn () => abort(404));
         $this->conversationId = $this->conversation->id;
         $this->totalMessageCount = Wirechat::messageModelClass()::where('conversation_id', $this->conversation->id)->count();
-        abort_unless($this->auth->canAccessConversation($this->conversation), 403);
+        abort_unless(Access::viewChat($this->auth, $this->conversation), 403);
     }
 
     /**
@@ -1540,7 +1843,7 @@ class Chat extends Component
         $panel = $this->panel();
 
         if (! $conversation || ! $panel || ! $user || ! $user->canAccessWirechatPanel($panel)
-            || ! $user->canAccessConversation($conversation)) {
+            || ! Access::viewChat($user, $conversation)) {
             $this->skipRender();
             $this->handleComponentTermination(
                 redirectRoute: $panel?->chatsUrl(),
@@ -1576,7 +1879,7 @@ class Chat extends Component
 
         $this->refreshConversationContext();
         $this->dispatch('refresh')->to(Chats::class);
-        $this->dispatch('wirechat-toast', type: 'success', message: __('wirechat::chat.message_request.messages.accepted'));
+        $this->dispatch('wirechat-toast', type: ToastType::Success->value, message: __('wirechat::chat.message_request.messages.accepted'));
     }
 
     public function dismissMessageRequest()
@@ -1595,7 +1898,7 @@ class Chat extends Component
             event(new MessageRequestUpdated($sender, $conversationId, MessageRequestStatus::DISMISSED, $this->panel()->getId()));
         }
 
-        $this->dispatch('wirechat-toast', type: 'success', message: __('wirechat::chat.message_request.messages.dismissed'));
+        $this->dispatch('wirechat-toast', type: ToastType::Success->value, message: __('wirechat::chat.message_request.messages.dismissed'));
 
         return $this->handleComponentTermination(
             redirectRoute: $this->panel()->chatsUrl(),

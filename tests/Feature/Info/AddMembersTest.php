@@ -201,6 +201,7 @@ describe('actions test', function () {
 
         // add participant
         $user = User::factory()->create(['name' => 'Micheal']);
+        $auth->createConversationWith($user);
         $conversation->addParticipant($user);
         $request = Livewire::actingAs($auth)->test(AddMembers::class, ['conversation' => $conversation, 'panel' => testPanelProvider()->getId()]);
 
@@ -247,6 +248,7 @@ describe('actions test', function () {
 
         // add participant
         $user = User::factory()->create(['name' => 'Micheal']);
+        $auth->createConversationWith($user);
 
         $request = Livewire::actingAs($auth)->test(AddMembers::class, ['conversation' => $conversation, 'panel' => testPanelProvider()->getId()]);
 
@@ -266,6 +268,7 @@ describe('actions test', function () {
 
         // add participant
         $user = User::factory()->create(['name' => 'Micheal']);
+        $auth->createConversationWith($user);
 
         $request = Livewire::actingAs($auth)->test(AddMembers::class, ['conversation' => $conversation, 'panel' => testPanelProvider()->getId()]);
 
@@ -284,6 +287,7 @@ describe('actions test', function () {
         $auth = User::factory()->create();
         $conversation = $auth->createGroup('My Group');
         $user = User::factory()->create(['name' => 'Micheal']);
+        $auth->createConversationWith($user);
         User::factory()->create(['name' => 'Jessica']);
 
         Livewire::actingAs($auth)->test(AddMembers::class, ['conversation' => $conversation, 'panel' => testPanelProvider()->getId()])
@@ -304,6 +308,7 @@ describe('actions test', function () {
 
         // add participant
         $user = User::factory()->create(['name' => 'Micheal']);
+        $auth->createConversationWith($user);
         $conversation->addParticipant($user);
 
         $request = Livewire::actingAs($auth)->test(AddMembers::class, ['conversation' => $conversation, 'panel' => testPanelProvider()->getId()]);
@@ -325,6 +330,8 @@ describe('actions test', function () {
         $conversation->addParticipant($randomUser);
 
         $userTobeRemoved = User::factory()->create(['name' => 'Micheal']);
+        $auth->createConversationWith($userTobeRemoved);
+        $randomUser->createConversationWith($userTobeRemoved);
         $participant = $conversation->addParticipant($userTobeRemoved);
 
         $participant->exitConversation();
@@ -345,6 +352,8 @@ describe('actions test', function () {
         $conversation->addParticipant($randomUser);
 
         $userTobeRemoved = User::factory()->create(['name' => 'Micheal']);
+        $auth->createConversationWith($userTobeRemoved);
+        $randomUser->createConversationWith($userTobeRemoved);
         $participant = $conversation->addParticipant($userTobeRemoved);
 
         // remove by auth
@@ -362,6 +371,7 @@ describe('actions test', function () {
         $conversation = $auth->createGroup('My Group');
 
         $blockedUser = User::factory()->create(['name' => 'Blocked User']);
+        $auth->createConversationWith($blockedUser);
         $participant = $conversation->addParticipant($blockedUser);
         $participant->banByAdmin($auth);
 
@@ -378,6 +388,7 @@ describe('actions test', function () {
         $conversation = $auth->createGroup('My Group');
 
         $userTobeRemoved = User::factory()->create(['name' => 'Micheal']);
+        $auth->createConversationWith($userTobeRemoved);
         $participant = $conversation->addParticipant($userTobeRemoved);
 
         // assert new count is 2
@@ -423,6 +434,7 @@ describe('actions test', function () {
 
         // add participant
         $user = User::factory()->create(['name' => 'Micheal']);
+        $auth->createConversationWith($user);
         $request = Livewire::actingAs($auth)->test(AddMembers::class, ['conversation' => $conversation, 'panel' => testPanelProvider()->getId()]);
 
         $request
@@ -440,6 +452,7 @@ describe('actions test', function () {
         $auth = User::factory()->create();
         $conversation = $auth->createGroup('My Group');
         $user = User::factory()->create(['name' => 'Micheal']);
+        $auth->createConversationWith($user);
 
         $request = Livewire::actingAs($auth)
             ->test(AddMembers::class, ['conversation' => $conversation, 'panel' => testPanelProvider()->getId()])
@@ -462,6 +475,7 @@ describe('actions test', function () {
 
         // add participant
         $user = User::factory()->create(['name' => 'Micheal']);
+        $auth->createConversationWith($user);
         $request = Livewire::actingAs($auth)->test(AddMembers::class, ['conversation' => $conversation, 'panel' => testPanelProvider()->getId()]);
 
         $request
@@ -480,6 +494,7 @@ describe('actions test', function () {
 
         // add participant
         $user = User::factory()->create(['name' => 'Micheal']);
+        $auth->createConversationWith($user);
         $request = Livewire::actingAs($auth)->test(AddMembers::class, ['conversation' => $conversation, 'panel' => testPanelProvider()->getId()]);
 
         $request

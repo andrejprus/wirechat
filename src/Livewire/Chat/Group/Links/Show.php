@@ -8,6 +8,7 @@ use Wirechat\Wirechat\Livewire\Concerns\ModalComponent;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Invite;
 use Wirechat\Wirechat\Models\Participant;
+use Wirechat\Wirechat\Support\Enums\ToastType;
 
 class Show extends ModalComponent
 {
@@ -69,7 +70,7 @@ class Show extends ModalComponent
         $this->invite->revoke();
 
         $this->dispatch('refreshGroupInvites');
-        $this->dispatch('wirechat-toast', type: 'success', message: __('wirechat::chat.group.invite_link.show.messages.revoked_success'));
+        $this->dispatch('wirechat-toast', type: ToastType::Success->value, message: __('wirechat::chat.group.invite_link.show.messages.revoked_success'));
         $this->closeWirechatModal();
     }
 

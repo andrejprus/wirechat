@@ -16,6 +16,7 @@ use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Message;
 use Wirechat\Wirechat\Models\Participant;
 use Wirechat\Wirechat\PanelRegistry;
+use Wirechat\Wirechat\Support\Access;
 use Wirechat\Wirechat\Traits\InteractsWithPanel;
 
 class NotifyParticipant implements ShouldBroadcastNow
@@ -110,7 +111,7 @@ class NotifyParticipant implements ShouldBroadcastNow
             return method_exists($recipient, 'canAccessWirechatPanel')
                 && method_exists($recipient, 'canAccessConversation')
                 && $recipient->canAccessWirechatPanel($panel)
-                && $recipient->canAccessConversation($conversation);
+                && Access::viewChat($recipient, $conversation);
         } finally {
             if ($previousPanel !== null) {
                 $registry->setCurrent($previousPanel->getId());
@@ -136,8 +137,18 @@ class NotifyParticipant implements ShouldBroadcastNow
         $conversationId = $conversation?->id;
         $isMessageRequest = (bool) ($conversation?->isPrivate() && $conversation->hasActiveMessageRequest());
 
+        // Payloads must not carry a file URL to someone who has not accepted yet.
+        $message = $this->message;
+        $recipient = $this->participant instanceof Participant
+            ? $this->participant->participantable
+            : $this->participant;
+
+        if ($conversation?->hidesAttachmentsFrom($recipient, $this->getPanel())) {
+            $message = (clone $this->message)->unsetRelation('attachment');
+        }
+
         return [
-            'message' => new MessageResource($this->message),
+            'message' => new MessageResource($message),
             'redirect_url' => $conversationId !== null
                 ? $this->getPanel()->chatUrl($conversationId)
                 : null,
@@ -147,7 +158,7 @@ class NotifyParticipant implements ShouldBroadcastNow
     }
 
     /**
-     * @return array{enabled: bool, show_preview: bool, conversation_name: string|null, conversation_avatar_url: string|null}
+     * @return array{enabled: bool, show_preview: bool, sound: bool, conversation_name: string|null, conversation_avatar_url: string|null}
      */
     protected function notificationPreferences($conversation): array
     {
@@ -165,6 +176,7 @@ class NotifyParticipant implements ShouldBroadcastNow
         return [
             'enabled' => $settings->notifications_enabled && $conversationNotificationsEnabled,
             'show_preview' => $settings->notification_previews_enabled,
+            'sound' => $settings->sound_enabled,
             'conversation_name' => $conversation?->isGroup()
                 ? ($conversation->group?->name ?: __('wirechat::chat.group.invite_link.page.labels.group_fallback'))
                 : null,

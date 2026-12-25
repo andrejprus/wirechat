@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Log;
 use Livewire\Attributes\Locked;
 use Wirechat\Wirechat\Events\MessageCreated;
+use Wirechat\Wirechat\Events\NotifyParticipant;
 use Wirechat\Wirechat\Jobs\NotifyParticipants;
 use Wirechat\Wirechat\Livewire\Chats\Chats;
 use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
@@ -14,6 +15,7 @@ use Wirechat\Wirechat\Livewire\Concerns\ResolvesPanelSearchResults;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Invite;
 use Wirechat\Wirechat\Models\Participant;
+use Wirechat\Wirechat\Support\Enums\ToastType;
 
 class Send extends ModalComponent
 {
@@ -110,21 +112,41 @@ class Send extends ModalComponent
             'url' => $inviteUrl,
         ]);
 
+        $sent = 0;
+
         foreach ($this->selectedMembers as $member) {
             if (! $member instanceof Model) {
                 continue;
             }
 
-            $message = auth()->user()->sendMessageTo($member, $messageBody);
+            // First contact goes through a message request, like the other entry points.
+            $target = $this->panel()->hasMessageRequests()
+                ? auth()->user()->sendMessageRequestTo($member)
+                : $member;
+
+            // A recipient who dismissed this sender, or whose pending thread is
+            // full, is skipped without stopping the others.
+            $request = $target instanceof Conversation ? $target->pendingRequestLimiting(auth()->user(), $this->panel()) : null;
+
+            if ($request && ! $request->reservePendingMessages(1, $this->panel()->getMaxPendingRequestMessages())) {
+                continue;
+            }
+
+            $message = $target ? auth()->user()->sendMessageTo($target, $messageBody) : null;
 
             if (! $message) {
                 continue;
             }
 
+            $sent++;
+
             try {
                 broadcast(new MessageCreated($message, $this->panel()->getId()))->toOthers();
 
-                if (! $message->conversation->isSelf()) {
+                if ($message->conversation->isPrivate() && $message->conversation->hasActiveMessageRequest()) {
+                    // The recipient is not a participant yet, so the job would find nobody.
+                    broadcast(new NotifyParticipant($member, $message, $this->panel()->getId()));
+                } elseif (! $message->conversation->isSelf()) {
                     NotifyParticipants::dispatch($message->conversation, $message, $this->panel);
                 }
             } catch (\Throwable $throwable) {
@@ -134,7 +156,22 @@ class Send extends ModalComponent
 
         // Refresh the chat list so newly created or updated DM threads show up immediately.
         $this->dispatch('refresh-chats')->to(Chats::class);
-        $this->dispatch('wirechat-toast', type: 'success', message: __('wirechat::chat.group.invite_link.send_via_chat.messages.sent_success', ['count' => $this->selectedMembers->count()]));
+        // The toast shows one message at a time, so a partial send reports both counts together.
+        $skipped = $this->selectedMembers->count() - $sent;
+        $messages = [];
+
+        if ($sent > 0) {
+            $messages[] = __('wirechat::chat.group.invite_link.send_via_chat.messages.sent_success', ['count' => $sent]);
+        }
+
+        if ($skipped > 0) {
+            $messages[] = __('wirechat::chat.message_request.messages.some_not_sent', ['count' => $skipped]);
+        }
+
+        if ($messages !== []) {
+            $this->dispatch('wirechat-toast', type: ($skipped > 0 ? ToastType::Warning : ToastType::Success)->value, message: implode(' ', $messages));
+        }
+
         $this->closeWirechatModal();
     }
 

@@ -5,6 +5,8 @@ return [
      * Chat
      *------------------------*/
     'labels' => [
+        'edited' => 'modifié',
+        'message_actions' => 'Actions du message',
         'you_replied_to_yourself' => 'Vous vous êtes répondu',
         'participant_replied_to_you' => ':sender vous a répondu',
         'participant_replied_to_themself' => ':sender s\'est répondu à lui-même',
@@ -37,6 +39,23 @@ return [
     ],
 
     'actions' => [
+        'copy_message' => [
+            'label' => 'Copier',
+            'success_message' => 'Message copié',
+            'prompt' => 'Copier le message',
+        ],
+        'download_attachment' => [
+            'label' => 'Télécharger',
+        ],
+        'edit_message' => [
+            'label' => 'Modifier',
+            'heading' => 'Modifier le message',
+            'save' => 'Enregistrer',
+            'cancel' => 'Annuler',
+        ],
+        'react' => [
+            'label' => 'Réagir avec :emoji',
+        ],
         'open_group_info' => [
             'label' => 'Infos du groupe',
         ],
@@ -89,6 +108,7 @@ return [
 
     'message_request' => [
         'labels' => [
+            'attachment_hidden' => 'La pièce jointe reste masquée tant que vous n’avez pas accepté cette demande.',
             'heading' => 'Demande de message',
             'description' => 'Ouvrez la conversation et acceptez-la avant de pouvoir répondre.',
             'outgoing_notice' => 'Cette demande de message est toujours en attente. Le destinataire peut consulter le fil avant de le rejoindre.',
@@ -105,6 +125,9 @@ return [
             'accepted' => 'Demande de message acceptée.',
             'dismissed' => 'Demande de message refusée.',
             'accept_required' => 'Acceptez cette demande de message avant d’envoyer des messages.',
+            'unavailable' => 'Vous ne pouvez pas envoyer de demande de message à cette personne pour le moment.',
+            'pending_limit' => 'Seuls :limit messages peuvent être envoyés avant l’acceptation de la demande. Vous pouvez encore en envoyer :remaining.',
+            'some_not_sent' => 'Non envoyé à :count destinataire(s) : une demande de message n’est pas possible pour le moment.',
         ],
     ],
 
@@ -271,6 +294,13 @@ return [
                 'invalid_conversation_type_error' => 'Seules les conversations de groupe sont autorisées',
                 'members_limit_error' => 'Le nombre de membres ne peut pas dépasser :count',
                 'member_already_exists' => 'Déjà ajouté au groupe',
+                'group_add_privacy_denied' => ':member n’autorise pas les autres à l’ajouter à des groupes.',
+                'group_add_contacts_only' => ':member ne fait pas encore partie de vos discussions, vous ne pouvez donc pas l’ajouter.',
+                'group_add_contacts_only_invite' => ':member ne fait pas encore partie de vos discussions, vous ne pouvez donc pas l’ajouter. Envoyez-lui plutôt le lien d’invitation du groupe.',
+                'contacts_only_hint' => 'Vous ne pouvez ajouter que des personnes avec qui vous discutez déjà.',
+                'contacts_only_hint_invite' => 'Vous ne pouvez ajouter que des personnes avec qui vous discutez déjà. Les autres peuvent rejoindre avec le lien d’invitation.',
+                'contacts_only_hint_after_create' => 'Vous ne pouvez ajouter que des personnes avec qui vous discutez déjà. Créez le groupe, puis partagez son lien d’invitation.',
+                'contacts_only_label' => 'Pas encore dans vos discussions',
             ],
         ],
         // permissions component

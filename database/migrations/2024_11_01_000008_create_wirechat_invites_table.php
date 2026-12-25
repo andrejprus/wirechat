@@ -3,7 +3,7 @@
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
-use Wirechat\Wirechat\Models\Invite;
+use Wirechat\Wirechat\Facades\Wirechat;
 
 return new class extends Migration
 {
@@ -12,7 +12,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create((new Invite)->getTable(), function (Blueprint $table) {
+        Schema::create(Wirechat::inviteModel()->getTable(), function (Blueprint $table) {
             $table->id();
 
             $table->string('panel_id')->index();
@@ -43,6 +43,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists((new Invite)->getTable());
+        Schema::dropIfExists(Wirechat::inviteModel()->getTable());
     }
 };

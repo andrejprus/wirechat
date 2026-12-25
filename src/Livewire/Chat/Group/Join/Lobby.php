@@ -10,6 +10,7 @@ use Wirechat\Wirechat\Livewire\Concerns\Widget;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Group;
 use Wirechat\Wirechat\Models\Invite;
+use Wirechat\Wirechat\Support\Enums\ToastType;
 
 class Lobby extends ModalComponent
 {
@@ -96,7 +97,7 @@ class Lobby extends ModalComponent
         $this->invite = $this->invite->fresh();
 
         if (! $this->invite->isActive()) {
-            $this->dispatch('wirechat-toast', type: 'error', message: __('wirechat::chat.group.join.lobby.messages.invite_inactive'));
+            $this->dispatch('wirechat-toast', type: ToastType::Error->value, message: __('wirechat::chat.group.join.lobby.messages.invite_inactive'));
 
             return null;
         }
@@ -109,13 +110,13 @@ class Lobby extends ModalComponent
         }
 
         if ($this->joinBlocked) {
-            $this->dispatch('wirechat-toast', type: 'error', message: __('wirechat::chat.group.join.lobby.messages.join_blocked'));
+            $this->dispatch('wirechat-toast', type: ToastType::Error->value, message: __('wirechat::chat.group.join.lobby.messages.join_blocked'));
 
             return null;
         }
 
         if ($this->requiresApproval && $this->hasPendingJoinRequest) {
-            $this->dispatch('wirechat-toast', type: 'info', message: __('wirechat::chat.group.join.lobby.messages.pending_request'));
+            $this->dispatch('wirechat-toast', type: ToastType::Info->value, message: __('wirechat::chat.group.join.lobby.messages.pending_request'));
 
             return null;
         }
@@ -124,7 +125,7 @@ class Lobby extends ModalComponent
             $this->group->requestToJoin($auth, $this->invite);
             $this->syncState();
 
-            $this->dispatch('wirechat-toast', type: 'success', message: __('wirechat::chat.group.join.lobby.messages.request_sent'));
+            $this->dispatch('wirechat-toast', type: ToastType::Success->value, message: __('wirechat::chat.group.join.lobby.messages.request_sent'));
 
             return null;
         }

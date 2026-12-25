@@ -18,6 +18,7 @@ use Wirechat\Wirechat\Enums\ParticipantRole;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Models\Concerns\HasDynamicIds;
 use Wirechat\Wirechat\Models\Scopes\WithoutRemovedMessages;
+use Wirechat\Wirechat\Panel;
 use Wirechat\Wirechat\Traits\Actionable;
 use Wirechat\Wirechat\Workbench\Database\Factories\ConversationFactory;
 
@@ -86,6 +87,17 @@ class Conversation extends Model
     protected static function booted(): void
     {
         // static::addGlobalScope(new WithoutDeletedScope());
+        // Attachments need model events to remove their files. This runs before
+        // the delete because the database may cascade the messages away with it.
+        static::deleting(function ($conversation) {
+            $message = Wirechat::messageModel();
+
+            Wirechat::attachmentModelClass()::query()
+                ->where('attachable_type', $message->getMorphClass())
+                ->whereIn('attachable_id', $conversation->messages()->withoutGlobalScopes()->select($message->getQualifiedKeyName()))
+                ->eachById(fn ($attachment) => $attachment->delete());
+        });
+
         // DELETED event
         static::deleted(function ($conversation) {
 
@@ -542,6 +554,34 @@ class Conversation extends Model
         }
 
         return $this->pendingMessageRequestFor($reference)?->sender;
+    }
+
+    /**
+     * The pending request that limits what this sender may still send here, or
+     * null when the panel does not use requests or nothing is pending.
+     */
+    public function pendingRequestLimiting(Model|Authenticatable $sender, ?Panel $panel): ?MessageRequest
+    {
+        if (! $panel?->hasMessageRequests() || ! $this->isPrivate()) {
+            return null;
+        }
+
+        /** @var ?MessageRequest $request */
+        $request = $this->pendingMessageRequests()->whereSender($sender)->latest('id')->first();
+
+        return $request;
+    }
+
+    /**
+     * Whether files in this thread must stay hidden from the viewer because
+     * they have not accepted its message request yet.
+     */
+    public function hidesAttachmentsFrom(Model|Authenticatable|null $viewer, ?Panel $panel): bool
+    {
+        return $viewer !== null
+            && (bool) $panel?->hasMessageRequests()
+            && $this->isPrivate()
+            && $this->pendingMessageRequests()->whereRecipient($viewer)->exists();
     }
 
     public function forgetLoadedMessageRequests(): void
@@ -1088,7 +1128,12 @@ class Conversation extends Model
             });
 
             // If all participants have deleted the conversation, force delete it
-            if ($deletedByBothParticipants) {
+            // A pending thread only has its sender as participant. Removing it would
+            // orphan the request and let the sender start over with a fresh limit.
+            $keepsPendingRequest = (bool) (Wirechat::currentPanel() ?? rescue(fn () => Wirechat::getDefaultPanel(), report: false))?->hasMessageRequests()
+                && $this->pendingMessageRequests()->exists();
+
+            if ($deletedByBothParticipants && ! $keepsPendingRequest) {
                 return $this->forceDelete();
             }
         }

@@ -1891,3 +1891,34 @@ describe('UUID()', function () {
         //   dd($createdAttachment);
     });
 })->skip();
+
+it('removes attachment files once both users delete a private chat', function () {
+    Storage::fake('public');
+    config()->set('wirechat.storage.disk', 'public');
+
+    $auth = User::factory()->create();
+    $peer = User::factory()->create();
+    $conversation = $auth->createConversationWith($peer, 'hello');
+
+    Storage::disk('public')->put('attachments/note.txt', 'note');
+    $attachment = $conversation->messages()->first()->attachment()->create([
+        'file_path' => 'attachments/note.txt',
+        'file_name' => 'note.txt',
+        'original_name' => 'note.txt',
+        'mime_type' => 'text/plain',
+        'url' => Storage::disk('public')->url('attachments/note.txt'),
+    ]);
+
+    $this->actingAs($auth);
+    $conversation->deleteFor($auth);
+
+    // The peer still has the chat, so the file stays.
+    Storage::disk('public')->assertExists('attachments/note.txt');
+
+    $this->travel(1)->minutes();
+    $this->actingAs($peer);
+    $conversation->deleteFor($peer);
+
+    Storage::disk('public')->assertMissing('attachments/note.txt');
+    $this->assertModelMissing($attachment);
+});

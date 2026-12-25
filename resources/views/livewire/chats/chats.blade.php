@@ -110,7 +110,7 @@
             "
           id="wirechat-chats-scrollable-container"
           wire:navigate:scroll
-        class=" overflow-y-auto py-2  scrollbar-thumb-zinc-400/70 dark:scrollbar-thumb-zinc-700 scrollbar-track-transparent grow  h-full relative " style="contain:content">
+        class=" overflow-y-auto py-1.5  scrollbar-thumb-zinc-400/70 dark:scrollbar-thumb-zinc-700 scrollbar-track-transparent grow  h-full relative " style="contain:content">
 
         {{-- loading indicator --}}
 
@@ -128,7 +128,8 @@
                     : __('wirechat::chats.labels.no_conversations_yet');
             @endphp
 
-            <div class="flex h-full min-h-40 w-full items-center justify-center px-6 py-8 text-center" dusk="chats-empty-state">
+            <div class="flex h-full min-h-40 w-full flex-col items-center justify-center gap-3 px-6 py-8 text-center" dusk="chats-empty-state">
+                <x-wirechat::icons.messages-plus class="size-8 text-zinc-300 dark:text-zinc-600" />
                 <p class="max-w-64 text-sm font-normal leading-5 text-zinc-500 dark:text-zinc-400">{{ $emptyStateLabel }}</p>
             </div>
         @endif

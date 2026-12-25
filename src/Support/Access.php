@@ -1,0 +1,106 @@
+<?php
+
+namespace Wirechat\Wirechat\Support;
+
+use Illuminate\Contracts\Auth\Authenticatable;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Gate;
+use Wirechat\Wirechat\Facades\Wirechat;
+use Wirechat\Wirechat\Models\Conversation;
+use Wirechat\Wirechat\Models\Group;
+use Wirechat\Wirechat\Models\Message;
+use Wirechat\Wirechat\Models\Participant;
+
+/**
+ * The single place where Wirechat asks whether an actor may do something.
+ *
+ * Membership is checked here, outside the Gate, so that a Gate::before callback
+ * or a custom policy can never grant a non-member access to a conversation.
+ */
+class Access
+{
+    public static function createChats(Model|Authenticatable|null $user): bool
+    {
+        return $user !== null
+            && static::inspect($user, 'createChats', Wirechat::conversationModelClass(), Wirechat::conversationPolicyClass());
+    }
+
+    public static function createGroups(Model|Authenticatable|null $user): bool
+    {
+        return $user !== null
+            && static::inspect($user, 'createGroups', Wirechat::groupModelClass(), Wirechat::groupPolicyClass());
+    }
+
+    /**
+     * Whether the user may open a conversation. This includes recipients of a
+     * pending message request, as decided by canAccessConversation().
+     */
+    public static function viewChat(Model|Authenticatable|null $user, Conversation $conversation): bool
+    {
+        return $user !== null
+            && $user->canAccessConversation($conversation)
+            && static::inspect($user, 'viewChat', $conversation, Wirechat::conversationPolicyClass());
+    }
+
+    public static function conversation(Model|Authenticatable|null $user, string $ability, Conversation $conversation, ?Participant $participant = null, mixed ...$arguments): bool
+    {
+        return static::isMember($user, $conversation, $participant)
+            && static::inspect($user, $ability, $conversation, Wirechat::conversationPolicyClass(), $arguments);
+    }
+
+    public static function group(Model|Authenticatable|null $user, string $ability, ?Group $group, ?Participant $participant = null): bool
+    {
+        $conversation = $group?->conversation;
+
+        return $conversation !== null
+            && static::isMember($user, $conversation, $participant)
+            && static::inspect($user, $ability, $group, Wirechat::groupPolicyClass(), [$participant]);
+    }
+
+    public static function message(Model|Authenticatable|null $user, string $ability, Message $message, ?Conversation $context = null, ?Participant $participant = null): bool
+    {
+        // Reuse the open conversation when the message belongs to it.
+        $conversation = $context !== null && (string) $context->getKey() === (string) $message->conversation_id
+            ? $context
+            : $message->conversation;
+
+        return $conversation !== null
+            && static::isMember($user, $conversation, $participant)
+            && static::inspect($user, $ability, $message, Wirechat::messagePolicyClass(), [$context, $participant]);
+    }
+
+    protected static function isMember(Model|Authenticatable|null $user, Conversation $conversation, ?Participant $participant): bool
+    {
+        if ($user === null) {
+            return false;
+        }
+
+        if ($participant !== null
+            && (string) $participant->conversation_id === (string) $conversation->getKey()
+            && (string) $participant->participantable_id === (string) $user->getKey()
+            && $participant->participantable_type === $user->getMorphClass()) {
+            return true;
+        }
+
+        return $user->belongsToConversation($conversation);
+    }
+
+    /**
+     * @param  Model|class-string  $subject
+     * @param  class-string  $fallbackPolicy
+     * @param  array<int, mixed>  $arguments
+     */
+    protected static function inspect(Model|Authenticatable $user, string $ability, Model|string $subject, string $fallbackPolicy, array $arguments = []): bool
+    {
+        $gate = Gate::forUser($user);
+        $policy = $gate->getPolicyFor($subject);
+
+        // A host policy written for other purposes may not know this ability.
+        // forUser() returns a copy, so this fallback does not change the app's Gate.
+        if (! is_object($policy) || ! method_exists($policy, $ability)) {
+            $gate->policy(is_string($subject) ? $subject : $subject::class, $fallbackPolicy);
+        }
+
+        return $gate->allows($ability, [$subject, ...$arguments]);
+    }
+}

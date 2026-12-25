@@ -55,7 +55,7 @@
             </div>
         @endif
         <div id="chat-footer" x-data="{ 'openEmojiPicker': false }"
-            class=" px-3 md:px-1 border-t  shadow-sm bg-[var(--wc-light-primary)]   dark:bg-[var(--wc-dark-secondary)]   z-50   border-[var(--wc-light-border)] dark:border-[var(--wc-dark-primary)] flex flex-col gap-3 items-center  w-full   mx-auto">
+            class=" px-3 md:px-1 bg-[var(--wc-light-primary)] dark:bg-[var(--wc-dark-secondary)] border-t border-zinc-200/80 dark:border-zinc-700/60 z-50 flex flex-col gap-3 items-center w-full mx-auto">
 
             {{-- Emoji section , we put it seperate to avoid interfering as overlay for form when opened --}}
             @if($hasEmojiPicker)
@@ -114,7 +114,7 @@
 
             {{-- form and detail section  --}}
             <section
-                class="  sm:px-4 py-3.5   z-50     flex flex-col gap-3 items-center  w-full mx-auto">
+                class="  sm:px-4 py-3   z-50     flex flex-col gap-3 items-center  w-full mx-auto">
 
                 {{-- Media preview section --}}
                 <section x-show="$wire.media.length>0 ||$wire.files.length>0" x-cloak
@@ -497,7 +497,7 @@
                     {{-- TextArea Input --}}
                     {{-- --------------- --}}
 
-                    <div @class(['flex gap-2 sm:px-2 w-full'])>
+                    <div @class(['flex min-w-0 w-full items-center rounded-[1.5rem] px-1 bg-[var(--wc-light-secondary)] dark:bg-[var(--wc-dark-primary)] ring-primary-500/40 focus-within:ring-2'])>
                         <textarea @focus-input-field.window="$el.focus()" autocomplete="off" x-model='body' x-ref="body"
                             wire:loading.delay.longest.attr="disabled" wire:target="sendMessage" id="chat-input-field" autofocus
                             type="text" name="message" placeholder="{{ __('wirechat::chat.inputs.message.placeholder') }}" maxlength="1700" rows="1"
@@ -505,7 +505,7 @@
                             @keydown.shift.enter.prevent="insertNewLine($el)" {{-- @keydown.enter.prevent prevents the
                                default behavior of Enter key press only if Shift is not held down. --}} @keydown.enter.prevent=""
                             @keyup.enter.prevent="$event.shiftKey ? null : (((body && body?.trim().length > 0) || ($wire.media && $wire.media.length > 0)) ? $wire.sendMessage() : null)"
-                            class="wc-textarea bg-inherit dark:bg-inherit w-full disabled:cursor-progress resize-none h-auto max-h-20  sm:max-h-72 flex grow border-0 outline-0 focus:border-0 focus:ring-0  hover:ring-0 rounded-lg   dark:text-white bg-none dark:bg-inherit  focus:outline-hidden   "
+                            class="wc-textarea bg-inherit dark:bg-inherit w-full disabled:cursor-progress resize-none h-auto max-h-20  sm:max-h-72 flex grow border-0 outline-0 focus:border-0 focus:ring-0 focus:shadow-none hover:ring-0 rounded-[1.5rem] px-3 py-2.5 text-[15px] leading-5 dark:text-white bg-none dark:bg-inherit  focus:outline-hidden   "
                             x-init="
                               @if($hasEmojiPicker)
                             document.querySelector('emoji-picker')
@@ -549,12 +549,12 @@
 
                         {{--  Submit button --}}
                             {{-- Add shell height --}}
-                            <div class="h-5 flex justify-center items-center">
+                            <div class="flex justify-center items-center">
 
                             <button
                                 x-show="((body?.trim()?.length>0) ||  $wire.media.length > 0 || $wire.files.length > 0 )"
                                 wire:loading.attr="disabled" wire:target="sendMessage" type="submit"
-                                id="sendMessageButton" class="bg-(--primary-600)/90 rounded-full p-2 cursor-pointer hover:text-[var(--primary-500)] transition-color ml-auto disabled:cursor-progress cursor-pointer font-bold">
+                                id="sendMessageButton" class="grid size-10 place-items-center rounded-full bg-(--primary-600) cursor-pointer transition hover:brightness-110 ml-auto disabled:cursor-progress outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2">
 
                                 <svg class="size-4.5 text-white  dark:text-gray-200" xmlns="http://www.w3.org/2000/svg"
                                     width="36" height="36" viewBox="0 0 24 24" fill="none"
@@ -616,7 +616,7 @@
                         type: type, // Type of file being uploaded (e.g., "media" or "file")
                         isUploading: false, // Indicates if files are currently uploading
                         MAXFILES: @json($this->panel()->getMaxUploads()), // Maximum number of files allowed
-                        maxSize:  @json($this->panel()->getMediaMaxUploadSize()) * 1024, // Max size per file (in bytes)
+                        maxSize: (type === 'media' ? @json($this->panel()->getMediaMaxUploadSize()) : @json($this->panel()->getFileMaxUploadSize())) * 1024, // Max size per file (in bytes)
                         allowedFileTypes: type === 'media' ? @json($this->panel()->getMediaMimes()) :@json($this->panel()->getFileMimes()), // Allowed MIME types based on type
                         progress: 0, // Progress of the current upload (0-100)
                         wireModel: type, // The Livewire model to bind to
@@ -714,7 +714,7 @@
                                             type: 'warning',
                                             message:this.type==='media'?
                                                     @js(__('wirechat::validation.max.file', ['attribute' => __('wirechat::chat.inputs.media.label'),'max'=>$this->panel()->getMediaMaxUploadSize()])):
-                                                    @js(__('wirechat::validation.max.file', ['attribute' => __('wirechat::chat.inputs.media.label'),'max'=>$this->panel()->getFileMaxUploadSize()]))
+                                                    @js(__('wirechat::validation.max.file', ['attribute' => __('wirechat::chat.inputs.files.label'),'max'=>$this->panel()->getFileMaxUploadSize()]))
 
                                          //   message: `File size exceeds the maximum limit (${this.maxSize / 1024 / 1024}MB): ${file.name}`
                                         });
@@ -724,7 +724,7 @@
                                             type: 'warning',
                                             message: this.type==='media'?
                                                     @js(__('wirechat::validation.mimes', [ 'attribute' => __('wirechat::chat.inputs.media.label'), 'values' => implode(', ', $this->panel()->getMediaMimes()) ])):
-                                                    @js(__('wirechat::validation.mimes', [ 'attribute' => __('wirechat::chat.inputs.media.label'), 'values' => implode(', ', $this->panel()->getFileMimes()) ]))
+                                                    @js(__('wirechat::validation.mimes', [ 'attribute' => __('wirechat::chat.inputs.files.label'), 'values' => implode(', ', $this->panel()->getFileMimes()) ]))
                                            // message: `One or more Files not uploaded: .${extension} (type not allowed)`
                                         });
 

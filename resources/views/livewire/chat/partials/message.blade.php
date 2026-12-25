@@ -27,38 +27,16 @@
 <div
 
 @class([
-    'flex flex-wrap shadow-xs max-w-fit text-[15px] border border-gray-200/40 dark:border-none rounded-xl p-2.5 flex flex-col',
+    'flex max-w-fit flex-col flex-wrap rounded-[1.25rem] px-3 py-2 text-[15px]',
     'wc-primary-tone-bg' => $belongsToAuth,
     'font-normal' => $belongsToAuth,
     'font-[420] text-black bg-[var(--wc-light-secondary)] dark:bg-[var(--wc-dark-secondary)] dark:text-white' => !$belongsToAuth,
 
-    // Message styles based on position and ownership
-
-    // RIGHT
-    // First message on RIGHT
-    'rounded-br-md rounded-tr-2xl' => ($isSameAsNext && $isNotSameAsPrevious && $belongsToAuth),
-
-    // Middle message on RIGHT
-    'rounded-r-md' => ($isSameAsPrevious && $belongsToAuth),
-
-    // Standalone message RIGHT
-    'rounded-br-xl rounded-r-xl' => ($isNotSameAsPrevious && $isNotSameAsNext && $belongsToAuth),
-
-    // Last Message on RIGHT
-    'rounded-br-2xl' => ($isNotSameAsNext && $belongsToAuth),
-
-    // LEFT
-    // First message on LEFT
-    'rounded-bl-md rounded-tl-2xl' => ($isSameAsNext && $isNotSameAsPrevious && !$belongsToAuth),
-
-    // Middle message on LEFT
-    'rounded-l-md' => ($isSameAsPrevious && !$belongsToAuth),
-
-    // Standalone message LEFT
-    'rounded-bl-xl rounded-l-xl' => ($isNotSameAsPrevious && $isNotSameAsNext && !$belongsToAuth),
-
-    // Last message on LEFT
-    'rounded-bl-2xl' => ($isNotSameAsNext && !$belongsToAuth),
+    // Corners tighten on the sender's side where messages of one run touch
+    'rounded-tr-md' => ($isSameAsPrevious && $belongsToAuth),
+    'rounded-br-md' => ($isSameAsNext && $belongsToAuth),
+    'rounded-tl-md' => ($isSameAsPrevious && !$belongsToAuth),
+    'rounded-bl-md' => ($isSameAsNext && !$belongsToAuth),
 ])
 >
 @if (!$belongsToAuth && $isGroup)
@@ -131,7 +109,7 @@
         wire:click="handleOpenChat(@js($encryptedInviteLink))"
         data-invite-link="true"
         @class([
-            'mt-2 -mx-2.5  block border-t px-4 py-2 text-center text-sm font-semibold transition hover:opacity-95',
+            'mt-2 -mx-3 -mb-1 block border-t px-4 py-2 text-center text-sm font-semibold transition hover:opacity-95',
             'border-white/20 text-white/90' => $belongsToAuth && $hasSolidColorTone,
             'border-zinc-900/10 text-zinc-800 dark:border-white/20 dark:text-white/90' => $belongsToAuth && ! $hasSolidColorTone,
             'border-[var(--wc-light-border)] text-[var(--primary-500)] dark:border-[var(--wc-dark-border)] dark:text-[var(--primary-300)]' => ! $belongsToAuth,

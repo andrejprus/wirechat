@@ -13,6 +13,7 @@ use Wirechat\Wirechat\Livewire\Concerns\ModalComponent;
 use Wirechat\Wirechat\Livewire\Concerns\Widget;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Participant;
+use Wirechat\Wirechat\Support\Enums\ToastType;
 
 class Members extends ModalComponent
 {
@@ -84,6 +85,12 @@ class Members extends ModalComponent
         $conversation = $this->panel()->hasMessageRequests()
             ? auth()->user()->sendMessageRequestTo($participant->participantable)
             : auth()->user()->createConversationWith($participant->participantable);
+
+        if (! $conversation) {
+            $this->dispatch('wirechat-toast', type: ToastType::Warning->value, message: __('wirechat::chat.message_request.messages.unavailable'));
+
+            return;
+        }
 
         $this->closeWirechatModal();
 

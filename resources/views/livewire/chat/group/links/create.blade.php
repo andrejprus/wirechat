@@ -1,20 +1,24 @@
 @php
-    $expirySliderOptions = [
-        '1_hour' => __('wirechat::chat.group.invite_link.create.options.expiry.1_hour'),
-        '1_day' => __('wirechat::chat.group.invite_link.create.options.expiry.1_day'),
-        '1_week' => __('wirechat::chat.group.invite_link.create.options.expiry.1_week'),
-        'never' => __('wirechat::chat.group.invite_link.create.options.expiry.never'),
-    ];
+    use Wirechat\Wirechat\Enums\InviteExpiryPreset;
+    use Wirechat\Wirechat\Enums\InviteUsagePreset;
+
+    $expirySliderOptions = [];
+
+    foreach (InviteExpiryPreset::cases() as $preset) {
+        $expirySliderOptions[$preset->value] = __('wirechat::chat.group.invite_link.create.options.expiry.'.$preset->value);
+    }
+
     $expirySliderKeys = array_keys($expirySliderOptions);
     $expirySliderIndex = array_search($expiryPreset, $expirySliderKeys, true);
 
-    $usageSliderOptions = [
-        '1' => '1',
-        '10' => '10',
-        '50' => '50',
-        '100' => '100',
-        'unlimited' => __('wirechat::chat.group.invite_link.create.options.usage.unlimited'),
-    ];
+    $usageSliderOptions = [];
+
+    foreach (InviteUsagePreset::cases() as $preset) {
+        $usageSliderOptions[$preset->value] = $preset === InviteUsagePreset::UNLIMITED
+            ? __('wirechat::chat.group.invite_link.create.options.usage.unlimited')
+            : $preset->value;
+    }
+
     $usageSliderKeys = array_map('strval', array_keys($usageSliderOptions));
     $usageSliderIndex = array_search((string) $usagePreset, $usageSliderKeys, true);
 @endphp
@@ -74,7 +78,7 @@
                                 'font-medium text-[var(--wc-brand-primary)]' => $expiryPreset === $key,
                                 'text-zinc-600 dark:text-zinc-300' => $expiryPreset !== $key,
                             ])>
-                            @if ($key === 'never')
+                            @if ($key === InviteExpiryPreset::NEVER->value)
                                 <x-wirechat::icons.infinite class="size-3" />
                                 <span class="sr-only">{{ $label }}</span>
                             @else
@@ -132,7 +136,7 @@
                         >
                             <span class="text-zinc-400 dark:text-zinc-500">|</span>
 
-                            @if ($key === 'unlimited')
+                            @if ($key === InviteUsagePreset::UNLIMITED->value)
                                 <x-wirechat::icons.infinite class="size-3" />
                                 <span class="sr-only">{{ $label }}</span>
                             @else

@@ -11,6 +11,7 @@ use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
 use Wirechat\Wirechat\Livewire\Concerns\ModalComponent;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Participant;
+use Wirechat\Wirechat\Support\Enums\ToastType;
 
 class Requests extends ModalComponent
 {
@@ -70,7 +71,7 @@ class Requests extends ModalComponent
 
         $this->syncLoadedRequests();
         $this->refreshSurfaces();
-        $this->dispatch('wirechat-toast', type: 'success', message: __('wirechat::chat.group.join.requests.messages.approved_success'));
+        $this->dispatch('wirechat-toast', type: ToastType::Success->value, message: __('wirechat::chat.group.join.requests.messages.approved_success'));
     }
 
     public function dismiss(int $requestId): void
@@ -82,7 +83,7 @@ class Requests extends ModalComponent
 
         $this->syncLoadedRequests();
         $this->refreshSurfaces();
-        $this->dispatch('wirechat-toast', type: 'success', message: __('wirechat::chat.group.join.requests.messages.dismissed_success'));
+        $this->dispatch('wirechat-toast', type: ToastType::Success->value, message: __('wirechat::chat.group.join.requests.messages.dismissed_success'));
     }
 
     public function approveAll(): void
@@ -106,7 +107,7 @@ class Requests extends ModalComponent
         if ($approvedCount > 0) {
             $this->dispatch(
                 'wirechat-toast',
-                type: 'success',
+                type: ToastType::Success->value,
                 message: trans_choice('wirechat::chat.group.join.requests.messages.approved_all_success', $approvedCount, ['count' => $approvedCount]),
             );
 
@@ -134,7 +135,7 @@ class Requests extends ModalComponent
         if ($dismissedCount > 0) {
             $this->dispatch(
                 'wirechat-toast',
-                type: 'success',
+                type: ToastType::Success->value,
                 message: trans_choice('wirechat::chat.group.join.requests.messages.dismissed_all_success', $dismissedCount, ['count' => $dismissedCount]),
             );
 

@@ -1,4 +1,4 @@
-<div class="h-[calc(100vh_-_10rem)] rounded-xl  sm:h-[450px] bg-[var(--wc-light-primary)] dark:bg-[var(--wc-dark-primary)] dark:text-white border border-zinc-200 dark:border-zinc-700 overflow-y-auto overflow-x-hidden  ">
+<div class="h-[calc(100vh_-_10rem)] rounded-2xl  sm:h-[450px] bg-[var(--wc-light-primary)] dark:bg-[var(--wc-dark-primary)] dark:text-white border border-zinc-200 dark:border-zinc-700 overflow-y-auto overflow-x-hidden  ">
 
 <header class=" sticky top-0 bg-[var(--wc-light-primary)] dark:bg-[var(--wc-dark-primary)] z-10 p-2">
     <div class="flex items-center pb-2">
@@ -67,6 +67,12 @@
         </section>
     @endif
 
+    @if ($this->panel()->hasMessageRequests())
+        <p class="py-2 text-xs text-zinc-500 dark:text-zinc-400" dusk="contacts_only_hint">
+            {{ __('wirechat::chat.group.add_members.messages.'.($this->panel()->hasGroupInvitations() ? 'contacts_only_hint_invite' : 'contacts_only_hint')) }}
+        </p>
+    @endif
+
     <section class="  overflow-x-hidden my-1">
         <ul style="-ms-overflow-style: none;scrollbar-width: none;
           "
@@ -113,31 +119,32 @@
                     @php
                         $isAlreadyAParticipant = $user['belongsToConversation'];
                         $isBanned = (bool) ($user['isBanned'] ?? false);
+                        $needsContact = ! $isAlreadyAParticipant && (bool) ($user['needsContact'] ?? false);
                     @endphp
                     <li
                         wire:key="users-{{ md5((string) $user['type']) }}-{{ $user['id'] }}"
                         @class([
                             'flex group gap-2 items-center p-2',
-                            'cursor-not-allowed opacity-60' => $isBanned,
-                            'cursor-pointer' => ! $isBanned,
+                            'cursor-not-allowed opacity-60' => $isBanned || $needsContact,
+                            'cursor-pointer' => ! $isBanned && ! $needsContact,
                         ])>
 
                         <label
                         {{-- The wire:click attribute is only rendered if $isAlreadyAParticipant is false. --}}
-                         @if (!$isAlreadyAParticipant)
+                         @if (!$isAlreadyAParticipant && ! $needsContact)
                          wire:click="toggleMember(@js((string) $user['id']), @js($user['type']))"
                          @endif
 
                             @class([
                                 'flex gap-2 items-center w-full min-w-0',
-                                'cursor-not-allowed' => $isBanned,
-                                'cursor-pointer' => ! $isBanned,
+                                'cursor-not-allowed' => $isBanned || $needsContact,
+                                'cursor-pointer' => ! $isBanned && ! $needsContact,
                             ])>
                             <x-wirechat::avatar src="{{$user['wirechat_avatar_url']}}" class="w-10 h-10 shrink-0" />
 
                            <div @class(['min-w-0 flex-1', 'opacity-70' => $isAlreadyAParticipant || $isBanned]) >
                             <p
-                            @class(['transition-all truncate', 'group-hover:underline ' => !$isAlreadyAParticipant])>
+                            @class(['transition-all truncate', 'group-hover:underline ' => !$isAlreadyAParticipant && ! $needsContact])>
                                 {{ $user['wirechat_name'] }}</p>
 
                             @if (filled($user['wirechat_subtitle'] ?? null))
@@ -151,6 +158,8 @@
                                 {{__('wirechat::chat.group.add_members.messages.member_already_exists')}}
                                 @elseif ($isBanned)
                                 {{ __('wirechat::chat.group.join.lobby.labels.join_blocked') }}
+                                @elseif ($needsContact)
+                                {{ __('wirechat::chat.group.add_members.messages.contacts_only_label') }}
                                 @endif
                             </span>
                            </div>

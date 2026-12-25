@@ -6,6 +6,8 @@ return [
      * Chat
      *------------------------*/
     'labels' => [
+        'edited' => 'edited',
+        'message_actions' => 'Message actions',
 
         'you_replied_to_yourself' => 'You replied to Yourself',
         'participant_replied_to_you' => ':sender replied to You',
@@ -40,6 +42,23 @@ return [
     ],
 
     'actions' => [
+        'copy_message' => [
+            'label' => 'Copy',
+            'success_message' => 'Message copied',
+            'prompt' => 'Copy message',
+        ],
+        'download_attachment' => [
+            'label' => 'Download',
+        ],
+        'edit_message' => [
+            'label' => 'Edit',
+            'heading' => 'Edit message',
+            'save' => 'Save',
+            'cancel' => 'Cancel',
+        ],
+        'react' => [
+            'label' => 'React with :emoji',
+        ],
         'open_group_info' => [
             'label' => 'Group Info',
         ],
@@ -95,6 +114,7 @@ return [
 
     'message_request' => [
         'labels' => [
+            'attachment_hidden' => 'Attachment hidden until you accept this request.',
             'heading' => 'Message request',
             'description' => 'Open the conversation and accept it before you can reply.',
             'outgoing_notice' => 'This message request is still pending. The recipient can review the thread before joining.',
@@ -111,6 +131,9 @@ return [
             'accepted' => 'Message request accepted.',
             'dismissed' => 'Message request rejected.',
             'accept_required' => 'Accept this message request before sending messages.',
+            'unavailable' => 'You can’t send a message request to this person right now.',
+            'pending_limit' => 'Only :limit messages can be sent before the request is accepted. You can send :remaining more.',
+            'some_not_sent' => 'Not sent to :count recipient(s): a message request is not possible right now.',
         ],
     ],
 
@@ -291,6 +314,12 @@ return [
                 'members_limit_error' => 'Members cannot exceed :count',
                 'member_already_exists' => ' Already added to group',
                 'group_add_privacy_denied' => ':member does not allow others to add them to groups.',
+                'group_add_contacts_only' => ':member is not in your chats yet, so you can’t add them.',
+                'group_add_contacts_only_invite' => ':member is not in your chats yet, so you can’t add them. Send them the group’s invite link instead.',
+                'contacts_only_hint' => 'You can only add people you already chat with.',
+                'contacts_only_hint_invite' => 'You can only add people you already chat with. Others can join with the invite link.',
+                'contacts_only_hint_after_create' => 'You can only add people you already chat with. Create the group, then share its invite link with others.',
+                'contacts_only_label' => 'Not in your chats yet',
             ],
         ],
         // permissions component

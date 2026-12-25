@@ -270,8 +270,8 @@ test('settings drawer persists notification preferences', function () {
         ->assertSeeHtml('dusk="settings-notifications-messages-toggle"')
         ->assertSeeHtml('dusk="settings-notifications-groups-toggle"')
         ->assertSeeHtml('dusk="settings-notifications-previews-toggle"')
-        ->assertDontSee('Sounds')
-        ->assertDontSeeHtml('dusk="settings-notifications-sounds-toggle"')
+        ->assertSeeHtml('dusk="settings-notifications-enabled-toggle"')
+        ->assertSeeHtml('dusk="settings-notifications-sound-toggle"')
         ->call('toggleNotificationSetting', 'messages')
         ->call('toggleNotificationSetting', 'groups')
         ->call('toggleNotificationSetting', 'previews')
@@ -284,6 +284,68 @@ test('settings drawer persists notification preferences', function () {
     expect($settings->direct_message_notifications_enabled)->toBeFalse()
         ->and($settings->group_message_notifications_enabled)->toBeFalse()
         ->and($settings->notification_previews_enabled)->toBeFalse();
+});
+
+test('settings drawer persists the master and sound notification toggles', function () {
+    testPanelProvider()->settings();
+
+    $auth = User::factory()->create(['name' => 'Auth']);
+
+    Livewire::actingAs($auth)->test(NotificationsDrawer::class)
+        ->assertSet('enabled', true)
+        ->assertSet('sound', true)
+        ->assertDontSeeHtml('opacity-50')
+        ->call('toggleNotificationSetting', 'sound')
+        ->call('toggleNotificationSetting', 'previews')
+        ->call('toggleNotificationSetting', 'enabled')
+        ->assertSet('enabled', false)
+        ->assertSeeHtml('opacity-50')
+        // Locked while the master toggle is off.
+        ->call('toggleNotificationSetting', 'messages')
+        ->call('toggleNotificationSetting', 'sound')
+        ->assertSet('messages', true)
+        ->assertSet('sound', false);
+
+    $settings = Wirechat::settings($auth);
+
+    expect($settings->notifications_enabled)->toBeFalse()
+        ->and($settings->sound_enabled)->toBeFalse()
+        ->and($settings->notification_previews_enabled)->toBeFalse()
+        ->and($settings->direct_message_notifications_enabled)->toBeTrue()
+        ->and($settings->group_message_notifications_enabled)->toBeTrue();
+
+    Livewire::actingAs($auth)->test(NotificationsDrawer::class)
+        ->assertSet('enabled', false)
+        ->assertSet('sound', false);
+});
+
+test('settings drawer ignores unknown notification setting keys', function () {
+    testPanelProvider()->settings();
+
+    $auth = User::factory()->create(['name' => 'Auth']);
+
+    Livewire::actingAs($auth)->test(NotificationsDrawer::class)
+        ->call('toggleNotificationSetting', 'read_receipts_enabled')
+        ->call('toggleNotificationSetting', 'panel');
+
+    expect($auth->wirechatSettings()->exists())->toBeFalse();
+});
+
+test('settings drawer persists read receipts preference', function () {
+    testPanelProvider()->settings();
+
+    $auth = User::factory()->create(['name' => 'Auth']);
+
+    Livewire::actingAs($auth)->test(SecurityPrivacyDrawer::class)
+        ->assertSet('readReceipts', true)
+        ->assertSeeHtml('dusk="settings-security-privacy-read-receipts-toggle"')
+        ->call('toggleReadReceipts')
+        ->assertSet('readReceipts', false);
+
+    expect(Wirechat::settings($auth)->read_receipts_enabled)->toBeFalse();
+
+    Livewire::actingAs($auth)->test(SecurityPrivacyDrawer::class)
+        ->assertSet('readReceipts', false);
 });
 
 test('settings drawer persists group add preference', function () {

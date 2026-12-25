@@ -8,9 +8,13 @@ use Wirechat\Wirechat\Models\Group;
 use Wirechat\Wirechat\Models\Invite;
 use Wirechat\Wirechat\Models\JoinRequest;
 use Wirechat\Wirechat\Models\Message;
+use Wirechat\Wirechat\Models\MessageReaction;
 use Wirechat\Wirechat\Models\MessageRequest;
 use Wirechat\Wirechat\Models\Participant;
 use Wirechat\Wirechat\Models\Setting;
+use Wirechat\Wirechat\Policies\ConversationPolicy;
+use Wirechat\Wirechat\Policies\GroupPolicy;
+use Wirechat\Wirechat\Policies\MessagePolicy;
 
 return [
 
@@ -51,9 +55,26 @@ return [
         'invite' => Invite::class,
         'join_request' => JoinRequest::class,
         'message' => Message::class,
+        'message_reaction' => MessageReaction::class,
         'message_request' => MessageRequest::class,
         'participant' => Participant::class,
         'setting' => Setting::class,
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Policies
+    |--------------------------------------------------------------------------
+    |
+    | The classes that decide what a participant may do. A custom policy must
+    | extend the default one it replaces. A policy your application registers
+    | with Gate::policy() for a Wirechat model takes precedence.
+    |
+    */
+    'policies' => [
+        'conversation' => ConversationPolicy::class,
+        'group' => GroupPolicy::class,
+        'message' => MessagePolicy::class,
     ],
 
     /*

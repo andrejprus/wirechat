@@ -13,6 +13,7 @@ use Wirechat\Wirechat\Livewire\Concerns\ProtectsGroupAddPrivacy;
 use Wirechat\Wirechat\Livewire\Concerns\ResolvesPanelSearchResults;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Participant;
+use Wirechat\Wirechat\Support\Enums\ToastType;
 
 class AddMembers extends ModalComponent
 {
@@ -91,6 +92,7 @@ class AddMembers extends ModalComponent
             'wirechat_subtitle' => data_get($model, 'wirechat_subtitle'),
             'belongsToConversation' => $model->belongsToConversation($this->conversation),
             'isBanned' => (bool) $this->conversation->participant($model, withoutGlobalScopes: true)?->isBannedByAdmin(),
+            'needsContact' => $this->needsContactBeforeGroupAdd($model),
         ];
     }
 
@@ -121,7 +123,7 @@ class AddMembers extends ModalComponent
             if ($participant?->isBannedByAdmin()) {
                 $this->dispatch(
                     'wirechat-toast',
-                    type: 'warning',
+                    type: ToastType::Warning->value,
                     message: 'Cannot add '.$model->wirechat_name.' because they were banned from the group by an Admin.'
                 );
 
@@ -211,8 +213,14 @@ class AddMembers extends ModalComponent
 
     protected function canAddSelectedMember(Model $member): bool
     {
+        if ($this->needsContactBeforeGroupAdd($member)) {
+            $this->dispatch('wirechat-toast', type: ToastType::Error->value, message: $this->groupContactsOnlyMessage($member));
+
+            return false;
+        }
+
         if (! $this->canBeAddedToGroups($member)) {
-            $this->dispatch('wirechat-toast', type: 'error', message: __('wirechat::chat.group.add_members.messages.group_add_privacy_denied', [
+            $this->dispatch('wirechat-toast', type: ToastType::Error->value, message: __('wirechat::chat.group.add_members.messages.group_add_privacy_denied', [
                 'member' => data_get($member, 'wirechat_name', __('wirechat::chat.labels.user')),
             ]));
 
@@ -220,7 +228,7 @@ class AddMembers extends ModalComponent
         }
 
         if ($member->belongsToConversation($this->conversation)) {
-            $this->dispatch('wirechat-toast', type: 'error', message: $member->wirechat_name.' is already a member of this group.');
+            $this->dispatch('wirechat-toast', type: ToastType::Error->value, message: $member->wirechat_name.' is already a member of this group.');
 
             return false;
         }
@@ -228,19 +236,19 @@ class AddMembers extends ModalComponent
         $participant = $this->conversation->participant($member, withoutGlobalScopes: true);
 
         if ($participant?->isBannedByAdmin()) {
-            $this->dispatch('wirechat-toast', type: 'error', message: 'Cannot add '.$member->wirechat_name.' because they are banned from this group.');
+            $this->dispatch('wirechat-toast', type: ToastType::Error->value, message: 'Cannot add '.$member->wirechat_name.' because they are banned from this group.');
 
             return false;
         }
 
         if ($participant?->hasExited()) {
-            $this->dispatch('wirechat-toast', type: 'error', message: 'Cannot add '.$member->wirechat_name.' because they left this group.');
+            $this->dispatch('wirechat-toast', type: ToastType::Error->value, message: 'Cannot add '.$member->wirechat_name.' because they left this group.');
 
             return false;
         }
 
         if ($participant?->isRemovedByAdmin() && ! $this->authParticipant?->isAdmin()) {
-            $this->dispatch('wirechat-toast', type: 'error', message: 'Cannot add '.$member->wirechat_name.' because they were removed from this group by an admin.');
+            $this->dispatch('wirechat-toast', type: ToastType::Error->value, message: 'Cannot add '.$member->wirechat_name.' because they were removed from this group by an admin.');
 
             return false;
         }

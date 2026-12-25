@@ -247,8 +247,12 @@
                 dusk="widget-empty-state"
                 class="absolute inset-0 flex items-center justify-center px-4 text-center"
             >
-
-                <h4 class="font-medium p-2 px-3 rounded-full font-semibold bg-[var(--wc-light-secondary)] dark:bg-[var(--wc-dark-secondary)] dark:text-white dark:font-normal">@lang('wirechat::widgets.wirechat.messages.welcome')</h4>
+                <div class="flex flex-col items-center gap-3">
+                    <span class="grid size-16 place-items-center rounded-full bg-primary-500/10 text-primary-600 dark:text-primary-400">
+                        <x-wirechat::icons.message-plus-circle class="size-7 dark:text-primary-400!" />
+                    </span>
+                    <h4 class="max-w-xs text-[15px] font-medium text-zinc-600 dark:text-zinc-300">@lang('wirechat::widgets.wirechat.messages.welcome')</h4>
+                </div>
 
             </div>
 

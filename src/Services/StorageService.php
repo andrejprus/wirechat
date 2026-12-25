@@ -2,6 +2,9 @@
 
 namespace Wirechat\Wirechat\Services;
 
+use BackedEnum;
+use Wirechat\Wirechat\Enums\StorageVisibility;
+
 class StorageService
 {
     /**
@@ -25,8 +28,10 @@ class StorageService
      */
     public static function visibility(): string
     {
-        return (string) config('wirechat.storage.visibility')
-            ?: config('wirechat.attachments.disk_visibility', 'public');
+        $visibility = config('wirechat.storage.visibility')
+            ?: config('wirechat.attachments.disk_visibility', StorageVisibility::PUBLIC);
+
+        return (string) ($visibility instanceof BackedEnum ? $visibility->value : $visibility);
     }
 
     /**

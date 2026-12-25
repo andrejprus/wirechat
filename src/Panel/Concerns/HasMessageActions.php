@@ -10,6 +10,95 @@ trait HasMessageActions
 
     protected bool|Closure $messageReplyAction = true;
 
+    protected bool|Closure $copyMessageAction = false;
+
+    protected bool|Closure $downloadAttachmentAction = false;
+
+    protected bool|Closure $editMessageAction = false;
+
+    protected bool|Closure $messageReactions = false;
+
+    /** @var array<int, string>|Closure */
+    protected array|Closure $reactionEmojis = ['👍', '❤️', '😂', '😮', '😢', '🙏'];
+
+    /**
+     * Offer "Copy" on messages that have text.
+     */
+    public function copyMessageAction(bool|Closure $condition = true): static
+    {
+        $this->copyMessageAction = $condition;
+
+        return $this;
+    }
+
+    /**
+     * Offer "Download" in the actions menu of attachment messages.
+     */
+    public function downloadAttachmentAction(bool|Closure $condition = true): static
+    {
+        $this->downloadAttachmentAction = $condition;
+
+        return $this;
+    }
+
+    /**
+     * Let users edit the text of their own messages.
+     */
+    public function editMessageAction(bool|Closure $condition = true): static
+    {
+        $this->editMessageAction = $condition;
+
+        return $this;
+    }
+
+    /**
+     * Let users react to messages with an emoji. Requires the message reactions migration.
+     */
+    public function messageReactions(bool|Closure $condition = true): static
+    {
+        $this->messageReactions = $condition;
+
+        return $this;
+    }
+
+    /**
+     * The emojis users can react with.
+     *
+     * @param  array<int, string>|Closure  $emojis
+     */
+    public function reactionEmojis(array|Closure $emojis): static
+    {
+        $this->reactionEmojis = $emojis;
+
+        return $this;
+    }
+
+    public function hasCopyMessageAction(): bool
+    {
+        return (bool) $this->evaluate($this->copyMessageAction);
+    }
+
+    public function hasDownloadAttachmentAction(): bool
+    {
+        return (bool) $this->evaluate($this->downloadAttachmentAction);
+    }
+
+    public function hasEditMessageAction(): bool
+    {
+        return (bool) $this->evaluate($this->editMessageAction);
+    }
+
+    public function hasMessageReactions(): bool
+    {
+        return (bool) $this->evaluate($this->messageReactions);
+    }
+
+    /** @return array<int, string> */
+    public function getReactionEmojis(): array
+    {
+        return array_values((array) $this->evaluate($this->reactionEmojis));
+    }
+
     public function deleteMessageActions(bool|Closure $condition = true): static
     {
         $this->deleteMessageActions = $condition;

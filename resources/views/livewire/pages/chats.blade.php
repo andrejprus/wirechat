@@ -6,7 +6,10 @@
 
     <div class="m-auto text-center justify-center flex gap-3 flex-col   items-center  col-span-12">
 
-             <h4 class="font-medium p-2 px-3 rounded-full font-semibold bg-[var(--wc-light-secondary)] dark:bg-[var(--wc-dark-secondary)] dark:text-white dark:font-normal">@lang('wirechat::pages.chat.messages.welcome')</h4>
+             <span class="grid size-16 place-items-center rounded-full bg-primary-500/10 text-primary-600 dark:text-primary-400">
+                 <x-wirechat::icons.message-plus-circle class="size-7 dark:text-primary-400!" />
+             </span>
+             <h4 class="max-w-xs px-4 text-[15px] font-medium text-zinc-600 dark:text-zinc-300">@lang('wirechat::pages.chat.messages.welcome')</h4>
 
         </div>
     </main>

@@ -8,6 +8,7 @@ use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
 use Wirechat\Wirechat\Livewire\Concerns\ModalComponent;
 use Wirechat\Wirechat\Livewire\Concerns\ResolvesPanelSearchResults;
 use Wirechat\Wirechat\Livewire\Concerns\Widget;
+use Wirechat\Wirechat\Support\Enums\ToastType;
 
 class Chat extends ModalComponent
 {
@@ -59,6 +60,8 @@ class Chat extends ModalComponent
                 return $this->navigateToChat($createdConversation->id);
 
             }
+
+            $this->dispatch('wirechat-toast', type: ToastType::Warning->value, message: __('wirechat::chat.message_request.messages.unavailable'));
         }
     }
 

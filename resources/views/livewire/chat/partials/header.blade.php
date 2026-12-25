@@ -12,7 +12,7 @@
 <header
     class="w-full sticky inset-x-0 top-0 z-10 flex flex-col bg-[var(--wc-light-primary)] dark:bg-[var(--wc-dark-secondary)]">
 
-    <div class="border-b border-zinc-200/80 dark:border-zinc-700/60 flex w-full items-center px-4 py-3.5 gap-2 md:gap-5">
+    <div class="border-b border-zinc-200/80 dark:border-zinc-700/60 flex w-full items-center px-4 py-3 gap-2 md:gap-4">
 
         {{-- Return --}}
         @if ($this->isWidget() || $chatsRoute === null)
@@ -21,7 +21,7 @@
                 aria-label="{{ __('wirechat::chat.actions.close_chat.label') }}"
                 @click="$dispatch('close-chat', { conversation: @js($conversation->id) })"
                 dusk="return_to_home_button_dispatch"
-                class="shrink-0 cursor-pointer dark:text-white"
+                class="shrink-0 cursor-pointer rounded-full p-1 transition-colors hover:bg-zinc-100 dark:text-white dark:hover:bg-zinc-800 outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500"
                 id="chatReturn">
                 <x-wirechat::icons.chevron-left />
             </button>
@@ -30,7 +30,7 @@
                 href="{{ $chatsRoute }}"
                 aria-label="{{ __('wirechat::chat.actions.close_chat.label') }}"
                 dusk="return_to_home_button_link"
-                class="shrink-0 cursor-pointer dark:text-white lg:hidden"
+                class="shrink-0 cursor-pointer rounded-full p-1 transition-colors hover:bg-zinc-100 dark:text-white dark:hover:bg-zinc-800 outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500 lg:hidden"
                 id="chatReturn">
                 <x-wirechat::icons.chevron-left />
             </a>
@@ -51,7 +51,7 @@
                             <x-wirechat::avatar disappearing="{{ $conversation->hasDisappearingTurnedOn() }}"
                                 :group="true" :src="$group?->cover_url ?? null "
                                 class="h-8 w-8 lg:w-10 lg:h-10 " />
-                            <h6 class="font-bold text-base text-gray-800 dark:text-white w-full truncate">
+                            <h6 class="font-semibold text-[15px] text-zinc-900 dark:text-white w-full truncate">
                                 {{ $group?->name }}
                             </h6>
                         </div>
@@ -63,7 +63,7 @@
                             <x-wirechat::avatar disappearing="{{ $conversation->hasDisappearingTurnedOn() }}"
                                 :group="false" :src="$receiver?->wirechat_avatar_url ?? null"
                                 class="h-8 w-8 lg:w-10 lg:h-10 " />
-                            <h6 class="font-bold text-base text-gray-800 dark:text-white w-full truncate">
+                            <h6 class="font-semibold text-[15px] text-zinc-900 dark:text-white w-full truncate">
                                 {{ $receiver?->wirechat_name }} @if ($conversation->isSelfConversation())
                                     ({{ __('wirechat::chat.labels.you') }})
                                 @endif
@@ -78,7 +78,7 @@
                                 <x-wirechat::avatar disappearing="{{ $conversation->hasDisappearingTurnedOn() }}"
                                     :group="false" :src="$receiver?->wirechat_avatar_url ?? null"
                                     class="h-8 w-8 lg:w-10 lg:h-10 " />
-                                <h6 class="font-bold text-base text-gray-800 dark:text-white w-full truncate">
+                                <h6 class="font-semibold text-[15px] text-zinc-900 dark:text-white w-full truncate">
                                     {{ $receiver?->wirechat_name }} @if ($conversation->isSelfConversation())
                                         ({{ __('wirechat::chat.labels.you') }})
                                     @endif
@@ -95,9 +95,9 @@
             <div class="flex gap-2 items-center ml-auto col-span-1">
                 <x-wirechat::dropdown align="right" width="48">
                     <x-slot name="trigger">
-                        <button class="cursor-pointer inline-flex px-0 text-gray-700 dark:text-gray-400">
+                        <button class="cursor-pointer inline-flex size-9 items-center justify-center rounded-full text-zinc-600 transition-colors hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-800 outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500">
                             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
-                                stroke-width="1.9" stroke="currentColor" class="size-6 w-7 h-7">
+                                stroke-width="1.9" stroke="currentColor" class="size-6">
                                 <path stroke-linecap="round" stroke-linejoin="round"
                                     d="M12 6.75a.75.75 0 1 1 0-1.5.75.75 0 0 1 0 1.5ZM12 12.75a.75.75 0 1 1 0-1.5.75.75 0 0 1 0 1.5ZM12 18.75a.75.75 0 1 1 0-1.5.75.75 0 0 1 0 1.5Z" />
                             </svg>

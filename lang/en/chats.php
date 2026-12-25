@@ -70,17 +70,21 @@ return [
         'options' => [
             'notifications' => [
                 'label' => 'Notifications',
-                'description' => 'Messages, groups, previews',
+                'description' => 'Messages, groups, previews, sound',
             ],
             'security_privacy' => [
                 'label' => 'Security & Privacy',
-                'description' => 'Groups',
+                'description' => 'Groups, read receipts',
             ],
         ],
         'notifications' => [
             'heading' => 'Notifications',
             'description' => 'Choose how :app should notify you about new activity.',
             'options' => [
+                'enabled' => [
+                    'label' => 'Allow notifications',
+                    'description' => 'Show notifications for new messages.',
+                ],
                 'messages' => [
                     'label' => 'Messages',
                     'description' => 'Notify when new direct messages arrive.',
@@ -92,6 +96,10 @@ return [
                 'previews' => [
                     'label' => 'Show previews',
                     'description' => 'Preview message text inside notifications.',
+                ],
+                'sound' => [
+                    'label' => 'Sound',
+                    'description' => 'Play sound and vibrate for new notifications.',
                 ],
             ],
             'preview_disabled' => [
@@ -115,6 +123,15 @@ return [
                     'add_me' => [
                         'label' => 'Allow others to add me to groups',
                         'description' => 'When this is off, people cannot find you in group add searches or add you to groups in :app.',
+                    ],
+                ],
+            ],
+            'read_receipts' => [
+                'heading' => 'Read receipts',
+                'options' => [
+                    'share' => [
+                        'label' => 'Share my last-read time',
+                        'description' => 'When this is off, the time you last read a chat is left out of the data sent to other people in :app. Your own unread counts are not affected.',
                     ],
                 ],
             ],

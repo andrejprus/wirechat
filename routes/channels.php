@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\Log;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Helpers\MorphClassResolver;
 use Wirechat\Wirechat\PanelRegistry;
+use Wirechat\Wirechat\Support\Access;
 
 /*
 |--------------------------------------------------------------------------
@@ -54,7 +55,7 @@ foreach ($panels as $panel) {
 
         $conversation = Wirechat::conversationModelClass()::find($conversationId);
 
-        return $conversation && $user->canAccessConversation($conversation);
+        return $conversation && Access::viewChat($user, $conversation);
     }, [
         'guards' => $guards,
         'middleware' => $middleware,

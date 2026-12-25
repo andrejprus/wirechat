@@ -316,7 +316,7 @@
 
     x-cloak
     x-bind:class="{'opacity-0 pointer-events-none': initializing}"
-     class='flex flex-col h-full scrollbar-thumb-zinc-400/70 dark:scrollbar-thumb-zinc-700 scrollbar-track-transparent transition-opacity duration-150 relative gap-2 gap-y-4 p-4 md:p-5 lg:p-8 grow overscroll-contain overflow-x-hidden w-full my-auto'
+     class='flex flex-col h-full scrollbar-thumb-zinc-400/70 dark:scrollbar-thumb-zinc-700 scrollbar-track-transparent transition-opacity duration-150 relative gap-1 p-4 md:p-5 lg:p-8 grow overscroll-contain overflow-x-hidden w-full my-auto'
     data-message-today="{{ __('wirechat::chat.message_groups.today') }}"
     data-message-yesterday="{{ __('wirechat::chat.message_groups.yesterday') }}"
     style="contain: layout paint"
@@ -330,6 +330,14 @@
     @php
         $previousMessage = null;
         $authIsAdmin = $authParticipant?->isAdmin() ?? false;
+        $canPostMessages = $this->canPostMessages();
+        // Decided here, not from a public property the browser could change.
+        $hidesAttachments = $conversation->hidesAttachmentsFrom($this->auth, $this->panel());
+        $copyEnabled = $this->panel()->hasCopyMessageAction();
+        $downloadEnabled = $this->panel()->hasDownloadAttachmentAction();
+        $editEnabled = $this->panel()->hasEditMessageAction();
+        $hasReactions = $this->panel()->hasMessageReactions();
+        $reactionEmojis = $hasReactions ? $this->panel()->getReactionEmojis() : [];
     @endphp
 
     <!--Message-->
@@ -352,7 +360,15 @@
                     $canDeleteMessageForMe = $canUseConversationMessageActions
                         && $this->panel()->hasDeleteMessageActions()
                         && ! $isGroup;
-                    $hasDropdownMessageActions = $canDeleteMessageForEveryone || $canDeleteMessageForMe || $canReplyToMessage;
+                    // Copying and downloading only read, so they do not need send permission.
+                    $canCopyMessage = $copyEnabled && filled($message->body);
+                    $canDownloadAttachment = $downloadEnabled && $attachment && $authParticipant;
+                    $canEditMessage = $editEnabled && $canPostMessages && $belongsToAuth
+                        && ! $message->isAttachment() && filled($message->body);
+                    $canReactToMessage = $canPostMessages && $reactionEmojis !== [];
+                    $isEditing = $canEditMessage && $editingMessageId === $message->id;
+                    $hasDropdownMessageActions = $canDeleteMessageForEveryone || $canDeleteMessageForMe || $canReplyToMessage
+                        || $canCopyMessage || $canDownloadAttachment || $canEditMessage || $canReactToMessage;
                     $hasMessageActions = $canReplyToMessage || $hasDropdownMessageActions;
 
 
@@ -373,12 +389,13 @@
                     data-wirechat-local-date-separator
                     data-wirechat-local-date="{{ $message->created_at?->toIso8601String() }}"
                     style="display: {{ $key === 0 ? 'flex' : 'none' }}"
-                    class="sticky top-2 z-50 mx-auto mb-2 flex h-6 w-24 py-3 items-center justify-center rounded-full border border-zinc-200/70 bg-white/85 px-2.5 text-center text-[11px] font-medium leading-none text-zinc-600 shadow-xs backdrop-blur dark:border-zinc-700/70 dark:bg-zinc-800/85 dark:text-zinc-300"
+                    class="sticky top-2 z-50 mx-auto mt-3 mb-2 flex h-6 w-24 py-3 items-center justify-center rounded-full border border-zinc-200/70 bg-white/85 px-2.5 text-center text-[11px] font-medium leading-none text-zinc-600 shadow-xs backdrop-blur dark:border-zinc-700/70 dark:bg-zinc-800/85 dark:text-zinc-300"
                 >
                     {{ $date }}
                 </div>
+                {{-- Messages of one sender sit close together, a new run gets air --}}
                 <div
-                    class="flex gap-2"
+                    @class(['flex gap-2', 'mt-2.5' => $key === 0 || ! ($previousMessage &&$message->sendable?->is($previousMessage->sendable))])
                     data-message-id="{{ $message->id }}"
                     id="message-{{ $message->id }}"
                     wire:key="msg-{{ $message->id }}"
@@ -467,8 +484,9 @@
                                 <div dusk="message_actions" @class([ 'my-auto flex  w-auto  items-center gap-2', 'order-1' => !$belongsToAuth, ])>
                                     {{-- reply button --}}
                                     @if ($canReplyToMessage)
-                                    <button dusk="reply_to_message_icon" wire:click="setReply(@js(encrypt($message->id)))"
-                                        class=" invisible  group-hover:visible hover:scale-110 transition-transform">
+                                    <button type="button" dusk="reply_to_message_icon" wire:click="setReply(@js(encrypt($message->id)))"
+                                        aria-label="{{ __('wirechat::chat.actions.reply.label') }}"
+                                        class="opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 [@media(hover:none)]:opacity-100 hover:scale-110 transition">
 
                                         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
                                             fill="currentColor" class="bi bi-reply-fill w-4 h-4 dark:text-white"
@@ -480,11 +498,13 @@
                                     @endif
                                     @if ($hasDropdownMessageActions)
                                     {{-- Dropdown actions button --}}
-                                    <x-wirechat::dropdown class="w-40" align="{{ $belongsToAuth ? 'right' : 'left' }}"
+                                    <x-wirechat::dropdown class="{{ $canReactToMessage ? 'w-56' : 'w-40' }}" align="{{ $belongsToAuth ? 'right' : 'left' }}"
                                         width="48">
                                         <x-slot name="trigger">
                                             {{-- Dots --}}
-                                            <button dusk="message_actions_dropdown" class="invisible  group-hover:visible hover:scale-110 transition-transform">
+                                            <button type="button" dusk="message_actions_dropdown" aria-haspopup="true"
+                                                aria-label="{{ __('wirechat::chat.labels.message_actions') }}"
+                                                class="opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 [@media(hover:none)]:opacity-100 p-1 hover:scale-110 transition">
                                                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
                                                     fill="currentColor"
                                                     class="bi bi-three-dots h-3 w-3 text-gray-700 dark:text-white"
@@ -495,6 +515,46 @@
                                             </button>
                                         </x-slot>
                                         <x-slot name="content">
+
+                                            @if ($canReactToMessage)
+                                                <div dusk="message_reaction_picker" class="grid grid-cols-6 border-b border-zinc-200 pb-1 dark:border-zinc-700">
+                                                    @foreach ($reactionEmojis as $emoji)
+                                                        <button type="button" wire:click="reactToMessage(@js(encrypt($message->id)), @js($emoji))"
+                                                            aria-label="{{ __('wirechat::chat.actions.react.label', ['emoji' => $emoji]) }}"
+                                                            class="rounded-md p-1 text-lg leading-none hover:bg-zinc-100 dark:hover:bg-zinc-800">{{ $emoji }}</button>
+                                                    @endforeach
+                                                </div>
+                                            @endif
+
+                                            @if ($canCopyMessage)
+                                                <x-wirechat::actions.copy
+                                                    x-on:click="open = false"
+                                                    :value="$message->body"
+                                                    :success-message="__('wirechat::chat.actions.copy_message.success_message')"
+                                                    :prompt-message="__('wirechat::chat.actions.copy_message.prompt')">
+                                                    <button type="button" dusk="copy_message_button" class="w-full text-start">
+                                                        <x-wirechat::dropdown-link>
+                                                            @lang('wirechat::chat.actions.copy_message.label')
+                                                        </x-wirechat::dropdown-link>
+                                                    </button>
+                                                </x-wirechat::actions.copy>
+                                            @endif
+
+                                            @if ($canDownloadAttachment)
+                                                <button type="button" dusk="download_attachment_button" wire:click="downloadMessageAttachment(@js(encrypt($message->id)))" class="w-full text-start">
+                                                    <x-wirechat::dropdown-link>
+                                                        @lang('wirechat::chat.actions.download_attachment.label')
+                                                    </x-wirechat::dropdown-link>
+                                                </button>
+                                            @endif
+
+                                            @if ($canEditMessage)
+                                                <button type="button" dusk="edit_message_button" wire:click="startEditingMessage(@js(encrypt($message->id)))" class="w-full text-start">
+                                                    <x-wirechat::dropdown-link>
+                                                        @lang('wirechat::chat.actions.edit_message.label')
+                                                    </x-wirechat::dropdown-link>
+                                                </button>
+                                            @endif
 
                                             @if ($canDeleteMessageForEveryone)
                                                 <button dusk="delete_message_for_everyone" wire:click="deleteForEveryone(@js(encrypt($message->id)))"
@@ -560,8 +620,12 @@
                                             :belongs-to-auth="$belongsToAuth"
                                             :has-solid-color-tone="$this->panel()->hasSolidColorTone()"
                                         >
+                                            @if ($hidesAttachments)
+                                                <p dusk="message-attachment-hidden" class="max-w-xs px-3 py-2 text-sm italic text-zinc-500 dark:text-zinc-400">
+                                                    {{ __('wirechat::chat.message_request.labels.attachment_hidden') }}
+                                                </p>
                                             {{-- Attachment is video --}}
-                                            @if ($attachment->isVideo())
+                                            @elseif ($attachment->isVideo())
                                                 @php
                                                     $videoWidth = (int) data_get($attachment->meta, 'video.width', 0);
                                                     $videoHeight = (int) data_get($attachment->meta, 'video.height', 0);
@@ -590,7 +654,28 @@
                                     @endif
 
                                     {{-- if message is emoji then don't show the styled messagebody layout --}}
-                                    @if ($isEmoji)
+                                    @if ($isEditing)
+                                        <form wire:submit="updateMessage" wire:key="edit-{{ $message->id }}" dusk="edit_message_form"
+                                            class="flex w-64 max-w-full flex-col gap-2 rounded-xl border border-zinc-200 bg-zinc-50 p-2 sm:w-96 dark:border-zinc-700 dark:bg-zinc-800">
+                                            <textarea wire:model="editBody" rows="3" maxlength="1700"
+                                                aria-label="{{ __('wirechat::chat.actions.edit_message.heading') }}"
+                                                x-init="$nextTick(() => { $el.focus(); $el.setSelectionRange($el.value.length, $el.value.length) })"
+                                                x-on:keydown.enter="if (! $event.shiftKey && ! $event.isComposing) { $event.preventDefault(); $wire.updateMessage() }"
+                                                x-on:keydown.escape.stop.prevent="$wire.cancelEditingMessage()"
+                                                class="w-full resize-none rounded-lg border border-zinc-200 bg-white text-base text-zinc-900 focus:border-primary-500 focus:ring-primary-500 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100"></textarea>
+                                            @error('editBody')
+                                                <p class="text-xs text-red-600 dark:text-red-400">{{ $message }}</p>
+                                            @enderror
+                                            <div class="flex justify-end gap-2 text-sm">
+                                                <button type="button" wire:click="cancelEditingMessage" class="rounded-md px-3 py-1 text-zinc-600 hover:bg-zinc-200 dark:text-zinc-300 dark:hover:bg-zinc-700">
+                                                    @lang('wirechat::chat.actions.edit_message.cancel')
+                                                </button>
+                                                <button type="submit" wire:loading.attr="disabled" class="rounded-md bg-primary-600 px-3 py-1 font-medium text-white hover:bg-primary-700">
+                                                    @lang('wirechat::chat.actions.edit_message.save')
+                                                </button>
+                                            </div>
+                                        </form>
+                                    @elseif ($isEmoji)
                                         <p class="text-5xl dark:text-white ">
                                             {{ $message->body }}
                                         </p>
@@ -601,8 +686,42 @@
                                     {{-- If message is not emoji then show the message body styles --}}
                                     {{-- -------------------- --}}
 
-                                    @if ($message->body && !$isEmoji)
+                                    @if ($message->body && !$isEmoji && !$isEditing)
                                     @include('wirechat::livewire.chat.partials.message', [ 'previousMessage' => $previousMessage, 'message' => $message, 'nextMessage' => $nextMessage, 'belongsToAuth' => $belongsToAuth, 'isGroup' => $isGroup, 'attachment' => $attachment])
+                                    @endif
+
+                                    @if ($message->isEdited())
+                                        <span dusk="message_edited" @class(['text-[11px] text-zinc-500 dark:text-zinc-400', 'ml-auto' => $belongsToAuth])>
+                                            {{ __('wirechat::chat.labels.edited') }}
+                                        </span>
+                                    @endif
+
+                                    @if ($hasReactions && $message->reactions->isNotEmpty())
+                                        <div dusk="message_reactions" wire:key="reactions-{{ $message->id }}" @class(['flex flex-wrap gap-1', 'justify-end' => $belongsToAuth])>
+                                            @foreach ($message->reactions->groupBy('emoji') as $emoji => $reactions)
+                                                @php
+                                                    $reactedByAuth = $authParticipant && $reactions->contains('participant_id', $authParticipant->getKey());
+                                                    $reactorNames = $reactions->map(fn ($reaction) => $reaction->participant?->participantable?->wirechat_name)->filter()->implode(', ');
+                                                @endphp
+                                                <button type="button" wire:key="reaction-{{ $message->id }}-{{ $emoji }}"
+                                                    @if ($canReactToMessage && in_array($emoji, $reactionEmojis, true))
+                                                        wire:click="reactToMessage(@js(encrypt($message->id)), @js($emoji))"
+                                                    @else
+                                                        disabled
+                                                    @endif
+                                                    title="{{ $reactorNames }}"
+                                                    aria-label="{{ $emoji }} {{ $reactions->count() }} {{ $reactorNames }}"
+                                                    aria-pressed="{{ $reactedByAuth ? 'true' : 'false' }}"
+                                                    @class([
+                                                        'inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-sm',
+                                                        'border-primary-500 bg-primary-50 dark:bg-primary-950' => $reactedByAuth,
+                                                        'border-zinc-200 bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-800' => ! $reactedByAuth,
+                                                    ])>
+                                                    <span>{{ $emoji }}</span>
+                                                    <span class="text-xs text-zinc-500 dark:text-zinc-400">{{ $reactions->count() }}</span>
+                                                </button>
+                                            @endforeach
+                                        </div>
                                     @endif
 
                                 </div>

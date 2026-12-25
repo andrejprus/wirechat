@@ -4,7 +4,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 use Wirechat\Wirechat\Enums\JoinRequestStatus;
-use Wirechat\Wirechat\Models\JoinRequest;
+use Wirechat\Wirechat\Facades\Wirechat;
 
 return new class extends Migration
 {
@@ -13,7 +13,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create((new JoinRequest)->getTable(), function (Blueprint $table) {
+        Schema::create(Wirechat::joinRequestModel()->getTable(), function (Blueprint $table) {
             $table->id();
 
             $table->unsignedBigInteger('joinable_id');
@@ -45,6 +45,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists((new JoinRequest)->getTable());
+        Schema::dropIfExists(Wirechat::joinRequestModel()->getTable());
     }
 };

@@ -44,6 +44,13 @@ trait HasEmojiPicker
 
     public function emojiPickerPosition(): ?EmojiPickerPosition
     {
-        return $this->evaluate($this->emojiPickerPosition);
+        $position = $this->evaluate($this->emojiPickerPosition);
+
+        // A closure may return a string.
+        if (is_string($position)) {
+            return EmojiPickerPosition::tryFrom($position) ?? EmojiPickerPosition::Floating;
+        }
+
+        return $position;
     }
 }

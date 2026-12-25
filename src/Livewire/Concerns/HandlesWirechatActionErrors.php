@@ -5,6 +5,7 @@ namespace Wirechat\Wirechat\Livewire\Concerns;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 use Throwable;
+use Wirechat\Wirechat\Support\Enums\ToastType;
 
 trait HandlesWirechatActionErrors
 {
@@ -42,7 +43,7 @@ trait HandlesWirechatActionErrors
             };
         }
 
-        $this->dispatch('wirechat-toast', type: 'error', message: $message);
+        $this->dispatch('wirechat-toast', type: ToastType::Error->value, message: $message);
         $stopPropagation();
     }
 

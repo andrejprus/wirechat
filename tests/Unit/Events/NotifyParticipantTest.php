@@ -3,6 +3,7 @@
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Event;
 use Wirechat\Wirechat\Events\NotifyParticipant;
+use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Helpers\MorphClassResolver;
 use Workbench\App\Models\Admin;
 use Workbench\App\Models\User;
@@ -73,6 +74,7 @@ describe(' Data verifiction ', function () {
             expect($broadcastMessage['notification'])->toBe([
                 'enabled' => false,
                 'show_preview' => false,
+                'sound' => true,
                 'conversation_name' => null,
                 'conversation_avatar_url' => null,
             ]);
@@ -106,6 +108,7 @@ describe(' Data verifiction ', function () {
             expect($broadcastMessage['notification'])->toBe([
                 'enabled' => false,
                 'show_preview' => true,
+                'sound' => true,
                 'conversation_name' => 'New group',
                 'conversation_avatar_url' => null,
             ]);
@@ -114,6 +117,25 @@ describe(' Data verifiction ', function () {
 
             return true;
         });
+    });
+
+    test('turning notifications off disables them and keeps the other preferences', function () {
+        $auth = User::factory()->create();
+        $receiver = User::factory()->create();
+        $receiver->wirechatSettings()->create([
+            'data' => ['notifications_enabled' => false, 'sound_enabled' => false],
+        ]);
+
+        $message = $auth->sendMessageTo($receiver, 'hello');
+
+        $notification = (new NotifyParticipant($receiver, $message))->broadcastWith()['notification'];
+        $settings = Wirechat::settings($receiver);
+
+        expect($notification['enabled'])->toBeFalse()
+            ->and($notification['sound'])->toBeFalse()
+            ->and($settings->direct_message_notifications_enabled)->toBeTrue()
+            ->and($settings->group_message_notifications_enabled)->toBeTrue()
+            ->and($settings->notification_previews_enabled)->toBeTrue();
     });
 
     it('broadcasts on correct  private channnel when Particiapant model is param ', function () {
