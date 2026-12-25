@@ -9,6 +9,11 @@ use Wirechat\Wirechat\Panel;
 use Wirechat\Wirechat\PanelProvider;
 use Wirechat\Wirechat\PanelRegistry;
 
+beforeEach(function () {
+    // The dialogs answer 403 while the panel has their action off.
+    testPanelProvider()->createChatAction()->createGroupAction();
+});
+
 /* Both drawers take their arguments, the panel among them, from the browser. */
 
 class DrawerUnregisteredPanelProvider extends PanelProvider

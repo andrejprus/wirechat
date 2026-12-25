@@ -8,6 +8,8 @@ use Wirechat\Wirechat\Livewire\Chat\Chat;
 use Wirechat\Wirechat\Livewire\Chat\Group\Links\Send;
 use Wirechat\Wirechat\Livewire\Chat\Group\Members\Banned;
 use Wirechat\Wirechat\Livewire\Chat\Group\Members\Members;
+use Wirechat\Wirechat\Livewire\New\Chat as NewChat;
+use Wirechat\Wirechat\Livewire\New\Group as NewGroup;
 use Wirechat\Wirechat\Models\Invite;
 use Wirechat\Wirechat\Panel;
 use Wirechat\Wirechat\PanelRegistry;
@@ -95,3 +97,19 @@ it('broadcasts a deletion on the channel of the panel it happened in', function 
 
     Event::assertDispatched(MessageDeleted::class, fn (MessageDeleted $event) => $event->broadcastOn()[0]->name === "private-second.conversation.{$conversation->id}");
 });
+
+it('refuses the new chat and new group dialogs when the panel turns them off', function (Closure $disable, string $component) {
+    $this->actingAs(User::factory()->create(['email_verified_at' => now()]));
+    testPanelProvider()->createChatAction()->createGroupAction();
+    $open = Livewire::test($component)->assertOk();
+
+    $disable(testPanelProvider());
+
+    Livewire::test($component)->assertStatus(403);
+    // A dialog that was already open stops working too.
+    $open->set('search', 'a')->assertStatus(403);
+})->with([
+    'createChatAction(false)' => [fn (Panel $panel) => $panel->createChatAction(false), NewChat::class],
+    'createGroupAction(false)' => [fn (Panel $panel) => $panel->createGroupAction(false), NewGroup::class],
+    'groups(false)' => [fn (Panel $panel) => $panel->groups(false), NewGroup::class],
+]);

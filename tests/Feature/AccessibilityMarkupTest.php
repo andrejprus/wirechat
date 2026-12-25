@@ -11,6 +11,8 @@ use Wirechat\Wirechat\Livewire\Chats\Settings\Notifications;
 use Wirechat\Wirechat\Livewire\New\Chat as NewChat;
 
 beforeEach(function () {
+    // The dialogs answer 403 while the panel has their action off.
+    testPanelProvider()->createChatAction()->createGroupAction();
     testPanelProvider()->registerRoutes(true);
 });
 

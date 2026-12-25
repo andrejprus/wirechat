@@ -16,6 +16,8 @@ use Wirechat\Wirechat\Models\JoinRequest;
 use Wirechat\Wirechat\Models\Message;
 
 beforeEach(function () {
+    // The dialogs answer 403 while the panel has their action off.
+    testPanelProvider()->createChatAction()->createGroupAction();
     testPanelProvider()->groupInvitations(true)->registerRoutes(true);
 });
 

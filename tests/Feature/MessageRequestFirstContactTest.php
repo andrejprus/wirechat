@@ -25,6 +25,8 @@ use Wirechat\Wirechat\Panel;
 use Wirechat\Wirechat\PanelRegistry;
 
 beforeEach(function () {
+    // The dialogs answer 403 while the panel has their action off.
+    testPanelProvider()->createChatAction()->createGroupAction();
     Storage::fake(Wirechat::storage()->disk());
     Queue::fake();
     testPanelProvider()->registerRoutes(true);

@@ -18,7 +18,7 @@ class ChatsHeader extends Composer
 
         $hasSettings = $panel->hasSettings();
         $hasMessageRequests = $panel->hasMessageRequests();
-        $canCreateGroups = $panel->hasCreateGroupAction() && auth()->user()?->canCreateGroups();
+        $canCreateGroups = $panel->hasGroups() && $panel->hasCreateGroupAction() && auth()->user()?->canCreateGroups();
 
         return [
             'hasSettings' => $hasSettings,

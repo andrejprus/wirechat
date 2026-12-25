@@ -13,6 +13,8 @@ use Wirechat\Wirechat\Models\Message;
 // "Image validation now excludes SVGs" (Laravel 12 guide).
 
 beforeEach(function () {
+    // The dialogs answer 403 while the panel has their action off.
+    testPanelProvider()->createChatAction()->createGroupAction();
     Storage::fake('public');
     testPanelProvider()->attachments();
 });

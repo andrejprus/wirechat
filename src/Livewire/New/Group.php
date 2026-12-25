@@ -12,6 +12,7 @@ use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
 use Wirechat\Wirechat\Livewire\Concerns\ModalComponent;
 use Wirechat\Wirechat\Livewire\Concerns\ProtectsGroupAddPrivacy;
 use Wirechat\Wirechat\Livewire\Concerns\RateLimitsActions;
+use Wirechat\Wirechat\Livewire\Concerns\ReauthorizesDialog;
 use Wirechat\Wirechat\Livewire\Concerns\ResolvesPanelSearchResults;
 use Wirechat\Wirechat\Livewire\Concerns\Widget;
 use Wirechat\Wirechat\Support\Access;
@@ -23,6 +24,7 @@ class Group extends ModalComponent
     use HasPanel;
     use ProtectsGroupAddPrivacy;
     use RateLimitsActions;
+    use ReauthorizesDialog;
     use ResolvesPanelSearchResults;
     use Widget;
     use WithFileUploads;
@@ -231,9 +233,22 @@ class Group extends ModalComponent
     {
 
         abort_unless(auth()->check(), 401);
-        abort_unless(Access::createGroups(auth()->user()), 403, __('wirechat::errors.cannot_create_groups'));
+        // Trait mount hooks run after this method.
+        $this->initializePanel($this->panel);
+        $this->authorizeDialog();
 
         $this->selectedMembers = collect();
+    }
+
+    /** The panel may hide the action, but a browser can open any component. */
+    #[\Override]
+    protected function authorizeDialog(): void
+    {
+        abort_unless(
+            $this->panel()->hasGroups() && $this->panel()->hasCreateGroupAction() && Access::createGroups(auth()->user()),
+            403,
+            __('wirechat::errors.cannot_create_groups'),
+        );
     }
 
     public function render()

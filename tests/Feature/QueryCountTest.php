@@ -29,6 +29,8 @@ use Wirechat\Wirechat\Services\WirechatSettingsManager;
 use Wirechat\Wirechat\Settings\UserSettings;
 
 beforeEach(function () {
+    // The dialogs answer 403 while the panel has their action off.
+    testPanelProvider()->createChatAction()->createGroupAction();
     Storage::fake(Wirechat::storage()->disk());
     testPanelProvider()->attachments()->groupInvitations()->registerRoutes(true);
     $this->owner = User::factory()->create();

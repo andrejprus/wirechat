@@ -15,6 +15,8 @@ use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Services\WirechatSettingsManager;
 
 beforeEach(function () {
+    // The dialogs answer 403 while the panel has their action off.
+    testPanelProvider()->createChatAction()->createGroupAction();
 
     Storage::fake(Wirechat::storage()->disk());
 });

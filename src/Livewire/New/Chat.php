@@ -7,6 +7,7 @@ use Wirechat\Wirechat\Http\Resources\WirechatUserResource;
 use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
 use Wirechat\Wirechat\Livewire\Concerns\ModalComponent;
 use Wirechat\Wirechat\Livewire\Concerns\RateLimitsActions;
+use Wirechat\Wirechat\Livewire\Concerns\ReauthorizesDialog;
 use Wirechat\Wirechat\Livewire\Concerns\ResolvesPanelSearchResults;
 use Wirechat\Wirechat\Livewire\Concerns\Widget;
 use Wirechat\Wirechat\Support\Enums\ToastType;
@@ -15,6 +16,7 @@ class Chat extends ModalComponent
 {
     use HasPanel;
     use RateLimitsActions;
+    use ReauthorizesDialog;
     use ResolvesPanelSearchResults;
     use Widget;
 
@@ -98,6 +100,16 @@ class Chat extends ModalComponent
     {
 
         abort_unless(auth()->check(), 401);
+        // Trait mount hooks run after this method.
+        $this->initializePanel($this->panel);
+        $this->authorizeDialog();
+    }
+
+    /** The panel may hide the action, but a browser can open any component. */
+    #[\Override]
+    protected function authorizeDialog(): void
+    {
+        abort_unless($this->panel()->hasCreateChatAction(), 403, __('wirechat::errors.cannot_create_chats'));
     }
 
     public function render()

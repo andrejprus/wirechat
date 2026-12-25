@@ -14,6 +14,11 @@ use Wirechat\Wirechat\Livewire\New\Chat as NewChat;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\MessageRequest;
 
+beforeEach(function () {
+    // The dialogs answer 403 while the panel has their action off.
+    testPanelProvider()->createChatAction()->createGroupAction();
+});
+
 it('user must be authenticated', function () {
     $auth = ModelsUser::factory()->create();
     $request = Livewire::test(NewChat::class);
