@@ -104,6 +104,8 @@ The repository root is a Laravel application around the package (`src/`), used f
 
 Serve `public/` with a web server, or run `php artisan serve` after setting `APP_URL=http://127.0.0.1:8000` and `SESSION_SECURE_COOKIE=false` in `.env`. Realtime updates need `php artisan reverb:start` and a web server that proxies `/app/` to it (the Echo client in `resources/js/app.js` connects to port 443). Without that, messages appear after a reload.
 
+Let the web server compress `application/json` (nginx: `gzip_types application/json;`), or the Livewire responses travel uncompressed. See [`docs/livewire/HOSTING.md`](docs/livewire/HOSTING.md), also for the upload limits.
+
 The demo is for local use only: it runs in debug mode with known passwords and open registration.
 
 Before opening a pull request, run the checks that match your change:

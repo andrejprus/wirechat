@@ -323,7 +323,7 @@ All classes are in `V/src/Attributes`, implemented by `V/src/Features/*/Base*.ph
 - CSP-safe build
   - Supported: yes (`csp_safe`, `V/dist/livewire.csp*.js`).
   - Used: no (false).
-  - Adopt: no in the package. Note that hosts turning it on will likely break wirechat: large inline Alpine objects, `onclick=` (`components/actions/close-modal.blade.php:2`, `copy.blade.php:9`), inline scripts in the layout and `renderAssets()`, and `$this->js()`. Not tested. Document as unsupported or plan separate work.
+  - Adopt: no in the package; documented as unsupported in HOSTING.md (checked in a browser: the views do not run under it).
 - Redirects, downloads, events, teleport, morph markers, locales, Octane support: handled by the framework; `$this->redirect` at `Concerns/Widget.php:56,70`.
 - Testing
   - Used: `Livewire::test` in (tests), `christophrumpel/missing-livewire-assertions`. Browser testing was not looked at.
@@ -335,6 +335,6 @@ Folders in `V/src/Features` with no entry of their own are treated as framework 
 1. Raise `composer.json` to `^4.4.13` (security). **Done** `3af9183`.
 2. Drop `.live` on the invite link name input.
 3. Test batching, then consider `skipRender()` in the early-return event handlers.
-4. Decide and document persistent middleware, CSP and the upload size ceiling.
+4. Decide and document persistent middleware, CSP and the upload size ceiling. **Done** (PROGRESS.md, HOSTING.md).
 5. Measure before touching: lazy drawer info panels, islands, `loadedMessages` snapshot size, `@persist` for the list.
 6. Optional: `wire:intersect` for the chat list, release token.

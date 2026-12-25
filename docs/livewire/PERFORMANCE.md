@@ -204,6 +204,24 @@ Query counts do not drop: hydration and header queries dominate. `@island(..., a
 - Lobby: client updates of `conversation`, `group`, `invite` left the models unchanged; `isMember` was accepted (recomputed by `proceed()`).
 - Chat drawer accepts `panel: 'no-such-panel'` and keeps it in the entry's arguments.
 
+## Tagged memoized cache: measured, not used (2026-12-25)
+
+`Cache::memo()->tags()` (Laravel 13.33) was considered for values read more than once in a request. Queries with identical SQL and bindings were counted on a demo-like data set (group of nine, eight private chats):
+
+| Request | Queries | Repeats | What repeats |
+|---|---|---|---|
+| Chat list page | 11 | 0 | |
+| Chat page | 30 | 5 | membership checks, the conversation and participant row, one user list loaded by two components |
+| Send a message (sync queue) | 103 | 48 | 16 are `NotifyParticipant` reading the conversation twice per recipient to authorize; the rest are model reloads and membership checks |
+| Chat list refresh | 11 | 1 | one user list |
+| Group info | 7 | 0 | |
+
+Not adopted:
+
+- The repeats are authorization reads or models. A cached copy must not decide access after a write, and a queue job checks each recipient fresh on purpose.
+- The memo reads through the application's cache store, so a value lives beyond the request and would need invalidation on every write, including bulk queries.
+- Tags need a store that has them. `database` and `file` (the usual defaults) do not. Note: `Cache::memo()->supportsTags()` answers `true` for them, because the memo store has a `tags()` method, and `tags()` then throws. Guard with `Cache::store()->supportsTags()`.
+
 ## NOT MEASURED
 
 At `20c4713`: anything in a browser (FCP, LCP, INP, CLS, morph time, scroll behaviour, island morphing, Echo delivery, number of HTTP requests per interaction), compressed update responses (only one gzip figure above), memory, concurrency, queue worker and broadcast time, MySQL, PostgreSQL, full-page route GET, widget shell, the chat list with message requests on, the private-chat info drawer, Links, ListLinks, Create, Show, Join requests, Permissions, Settings dialogs.

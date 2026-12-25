@@ -34,7 +34,7 @@ Behaviour changes are in `CHANGELOG.md`. Tests: `tests/Feature/ReviewFixesTest.p
 | `81b4704`, `5110153` | "Database is locked" shows a toast in the group dialogs |
 | `b951982`, `5ca591c`, `8424139`, `4bcc6c2`, `14ec25a` | M1-M5 |
 | `c473df3`, `dee994b`, `33fb85b`, `5f24943`, `3a01665` | M3 follow-up (read marking), M6-M9 |
-| `b2f23c2`, `89001e2` | Low list (non-ASCII case-insensitive search is not fixed) |
+| `b2f23c2`, `89001e2` | Low list (non-ASCII case-insensitive search was fixed later, see below) |
 
 Known limits:
 
@@ -85,7 +85,6 @@ Deviations from PLAN.md:
 Skipped, with reason:
 
 - `wire:offline` line (optional in the plan): no observed problem.
-- A rename of a group by someone else does not itself update the chat list: its listener follows membership and join requests only. Announcing details to every participant channel needs a decision on fan-out.
 - Removing the duplicated drawer `attributes` key, unused traits and public properties: published views and subclasses may use them.
 
 Checked in Chrome with real Reverb. The other side was `artisan tinker`, and once a second HTTP session (`exitConversation`):
@@ -102,6 +101,25 @@ A hidden tab was simulated by overriding `document.hidden`: no request while hid
 
 Not checked in a browser: a queue worker (covered by a test only), invite links, past and banned lists, join request list, lobby, focus inside the members search.
 
+## Fourth session
+
+| Change | Test |
+|---|---|
+| Sender runs found with `Collection::chunkBy()` in `MessageList` (day grouping stays `groupBy`: it is merged by key) | MessageRunsTest |
+| Search folds case for all letters on SQLite (`Support\Like`) | SearchCaseTest |
+| Panel `middleware()` and `chatMiddleware()` run on Livewire updates (`PersistPanelMiddleware`); `routes/app.php` no longer overrides the package's panel routes | PersistentMiddlewareTest |
+| Group rename or photo updates the members' chat list (`details`, one event per 100 members) | LiveUpdatesTest, LiveComponentsTest |
+| Panel `imageThumbnails()`: WebP copies through Illuminate Image | ImageThumbnailsTest |
+| CSP, upload limits and compression written down in HOSTING.md | |
+
+Checked in Chrome on the demo (temporary panel changes reverted, demo data restored): the renamed group appeared in the open chat list without a reload; a 2400x1600 JPEG was shown from a 960x640 WebP; with `csp_safe` the views break.
+
+Not applied:
+
+- `Cache::memo()->tags()`: no fitting value (PERFORMANCE.md).
+- Thumbnails of users' avatars: `wirechat_avatar_url` is an address the host gives, not a file of the package, and fetching it would let user data steer requests of the server. Group photos on pages for non-members and in notifications keep the public address.
+- Imagick was not run here (the extension is not installed).
+
 ## Remaining
 
-Also open, from FEATURE_MATRIX.md: persistent middleware, CSP support and the upload size ceiling need a decision. Left to the owner: a cap on a host's `searchUsersUsing()` results, `application/json` in nginx `gzip_types`, group renames in the chat list.
+Left to the owner: a cap on a host's `searchUsersUsing()` results. In the environment, not in the repository: `application/json` in nginx `gzip_types`. Widgets get no panel middleware, as they live on the host's pages.
