@@ -1150,3 +1150,20 @@ describe('Exiting Chat', function () {
     });
 
 });
+
+test('the member count follows the database when the dialog rerenders', function (string $event, array $parameters) {
+    $owner = User::factory()->create();
+    $conversation = $owner->createGroup('My Group');
+
+    $dialog = Livewire::actingAs($owner)->test(Info::class, ['conversation' => $conversation])
+        ->assertSet('totalParticipants', 1);
+
+    $conversation->addParticipant(User::factory()->create());
+
+    $dialog->dispatch($event, ...$parameters)->assertSet('totalParticipants', 2);
+})->with([
+    'refresh' => ['refresh', []],
+    'refreshGroupInfo' => ['refreshGroupInfo', []],
+    // A member list sends its own count, which may be older than the database.
+    'a stale pushed count' => ['participantsCountUpdated', [1]],
+]);

@@ -49,6 +49,9 @@ class Info extends ModalComponent
 
     public int $pendingJoinRequestsCount = 0;
 
+    /** Set by mount(), which has just counted the members. */
+    protected bool $participantsCounted = false;
+
     #[On('participantsCountUpdated')]
     public function participantsCountUpdated(int $newCount)
     {
@@ -280,6 +283,7 @@ class Info extends ModalComponent
         $this->conversation = $this->conversation->load('group.conversation', 'group.cover')->loadCount('participants');
 
         $this->totalParticipants = $this->conversation->participants_count;
+        $this->participantsCounted = true;
         $this->group = $this->conversation->group;
         $this->pendingJoinRequestsCount = $this->group->requiresInviteApproval()
             ? (int) $this->group->pendingJoinRequests()->count()
@@ -289,6 +293,11 @@ class Info extends ModalComponent
 
     public function render()
     {
+
+        // Members may join or leave in other requests, so the database decides.
+        if (! $this->participantsCounted) {
+            $this->totalParticipants = $this->conversation->participants()->count();
+        }
 
         $participant = $this->conversation->participant(auth()->user());
         $this->pendingJoinRequestsCount = $this->conversation->isGroup() && $this->panel()->hasGroupInvitations() && Access::group(auth()->user(), 'manageJoinRequests', $this->group, $participant) && $this->group->requiresInviteApproval()
