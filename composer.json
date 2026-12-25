@@ -41,7 +41,6 @@
         "laravel/framework": "^13.47",
         "laravel/prompts": "^0.3.5"
     },
-    "minimum-stability": "dev",
     "prefer-stable": true,
     "require-dev": {
         "orchestra/testbench": "^11.0",
