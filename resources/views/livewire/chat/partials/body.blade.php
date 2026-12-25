@@ -560,7 +560,7 @@
                                     @if ($attachment)
                                         @if (!$belongsToAuth && $isGroup)
                                             <div dusk="message-sender-name" @class([
-                                                'max-w-60 truncate shrink-0 text-xs font-semibold leading-tight text-[var(--wc-brand-primary)] dark:text-[var(--primary-300)]',
+                                                'max-w-60 truncate shrink-0 text-xs font-semibold leading-tight text-[var(--primary-600)] dark:text-[var(--primary-300)]',
                                                 // Hide sender name if the previous message is from the same user
                                                 'hidden' => $previousMessage && $message?->user?->is($previousMessage?->user),
                                             ])>
@@ -576,7 +576,7 @@
                                             :has-solid-color-tone="$this->panel()->hasSolidColorTone()"
                                         >
                                             @if ($hidesAttachments)
-                                                <p dusk="message-attachment-hidden" class="max-w-xs px-3 py-2 text-sm italic text-zinc-500 dark:text-zinc-400">
+                                                <p dusk="message-attachment-hidden" class="max-w-xs px-3 py-2 text-sm italic text-zinc-600 dark:text-zinc-400">
                                                     {{ __('wirechat::chat.message_request.labels.attachment_hidden') }}
                                                 </p>
                                             {{-- Attachment is video --}}
@@ -659,7 +659,7 @@
                                                         'border-zinc-200 bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-800' => ! $reactedByAuth,
                                                     ])>
                                                     <span>{{ $emoji }}</span>
-                                                    <span class="text-xs text-zinc-500 dark:text-zinc-400">{{ $reactions->count() }}</span>
+                                                    <span class="text-xs text-zinc-600 dark:text-zinc-400">{{ $reactions->count() }}</span>
                                                 </button>
                                             @endforeach
                                         </div>

@@ -65,8 +65,13 @@
     /* Placeholder styles */
     .wc-input::placeholder,
     .wc-textarea::placeholder {
-        color: var(--color-gray-500);
+        color: var(--color-gray-600);
         opacity: 1;
+    }
+
+    .dark .wc-input::placeholder,
+    .dark .wc-textarea::placeholder {
+        color: var(--color-gray-400);
     }
 
     .wc-range-zinc {

@@ -219,10 +219,21 @@ test('wirechat styles can use solid color tone for primary surfaces', function (
 
     expect($styles)
         ->toContain('--wc-primary-500: '.Color::Rose[500].';')
-        ->toContain('--wc-primary-tone-bg: var(--wc-primary-500);')
+        ->toContain('--wc-primary-tone-bg: var(--wc-primary-600);')
         ->toContain('--wc-primary-tone-text: #fff;')
         ->toContain('--wc-primary-tone-dark-bg: var(--wc-primary-600);')
         ->toContain('--wc-primary-tone-dark-text: #fff;');
+});
+
+test('a primary color given as shade 500 only keeps its hue in the other shades the views use', function () {
+    app(PanelRegistry::class)->register(
+        Panel::make()->id('one-shade')->path('one-shade')->colors(['primary' => [500 => 'rebeccapurple']])
+    );
+
+    expect(Blade::render('@wirechatStyles(one-shade)'))
+        ->toContain('--wc-primary-400: color-mix(in oklab, rebeccapurple 75%, white);')
+        ->toContain('--wc-primary-600: color-mix(in oklab, rebeccapurple 85%, black);')
+        ->toContain('--wc-primary-700: color-mix(in oklab, rebeccapurple 70%, black);');
 });
 
 test('toast renders a semantic icon and color for each supported type', function () {

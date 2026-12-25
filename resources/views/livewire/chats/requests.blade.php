@@ -51,7 +51,7 @@
                 <span @class([
                     'text-xs',
                     'text-zinc-700 dark:text-zinc-300' => $isIncomingTab,
-                    'text-zinc-400 dark:text-zinc-500' => ! $isIncomingTab,
+                    'text-zinc-500 dark:text-zinc-400' => ! $isIncomingTab,
                 ])>{{ $incomingRequests->count() }}</span>
             </button>
 
@@ -77,7 +77,7 @@
                 <span @class([
                     'text-xs',
                     'text-zinc-700 dark:text-zinc-300' => ! $isIncomingTab,
-                    'text-zinc-400 dark:text-zinc-500' => $isIncomingTab,
+                    'text-zinc-500 dark:text-zinc-400' => $isIncomingTab,
                 ])>{{ $outgoingRequests->count() }}</span>
             </button>
         </div>
@@ -116,23 +116,23 @@
                                 </h4>
 
                                 @if ($isIncomingTab)
-                                    <span class="shrink-0 text-xs text-zinc-400">
+                                    <span class="shrink-0 text-xs text-zinc-600 dark:text-zinc-400">
                                         {{ optional($request->created_at)->diffForHumans() }}
                                     </span>
                                 @else
-                                    <span class="shrink-0 text-xs text-zinc-400 dark:text-zinc-500">
+                                    <span class="shrink-0 text-xs text-zinc-600 dark:text-zinc-400">
                                         {{ __('wirechat::chats.requests.labels.pending') }}
                                     </span>
                                 @endif
                             </div>
 
                             @if (filled($peer?->wirechat_subtitle))
-                                <p class="mt-1 truncate text-sm text-zinc-500 dark:text-zinc-400">
+                                <p class="mt-1 truncate text-sm text-zinc-600 dark:text-zinc-400">
                                     {{ $peer?->wirechat_subtitle }}
                                 </p>
                             @endif
 
-                            <p class="mt-1 line-clamp-2 text-sm text-zinc-500 dark:text-zinc-400">
+                            <p class="mt-1 line-clamp-2 text-sm text-zinc-600 dark:text-zinc-400">
                                 {{ $preview }}
                             </p>
                         </div>

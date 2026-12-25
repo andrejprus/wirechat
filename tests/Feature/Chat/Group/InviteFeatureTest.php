@@ -334,7 +334,7 @@ it('marks the selected usage preset as active in the create invite link modal', 
     Livewire::actingAs($owner)
         ->test(Create::class, ['conversation' => $conversation, 'panel' => testPanelProvider()->getId()])
         ->set('usagePreset', '10')
-        ->assertSeeHtml('font-medium text-[var(--wc-brand-primary)]')
+        ->assertSeeHtml('font-medium text-[var(--primary-600)] dark:text-[var(--primary-400)]')
         ->assertSee('10');
 });
 

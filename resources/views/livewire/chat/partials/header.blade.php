@@ -141,7 +141,7 @@
                             @endif
 
                            @if($this->panel()->hasDeleteChatAction())
-                            <x-wirechat::dropdown-item dusk="delete-chat-action" wire:click="deleteConversation" wire:confirm="{{ __('wirechat::chat.actions.delete_chat.confirmation_message') }}" class="text-red-500 dark:text-red-500">
+                            <x-wirechat::dropdown-item dusk="delete-chat-action" wire:click="deleteConversation" wire:confirm="{{ __('wirechat::chat.actions.delete_chat.confirmation_message') }}" class="text-red-700 dark:text-red-400">
                                 @lang('wirechat::chat.actions.delete_chat.label')
                             </x-wirechat::dropdown-item>
                            @endif
@@ -150,7 +150,7 @@
 
 
                         @if ($conversation->isGroup() && !$this->auth->isOwnerOf($conversation))
-                            <x-wirechat::dropdown-item wire:click="exitConversation" wire:confirm="{{ __('wirechat::chat.actions.exit_group.confirmation_message') }}" class="text-red-500 dark:text-gray-500">
+                            <x-wirechat::dropdown-item wire:click="exitConversation" wire:confirm="{{ __('wirechat::chat.actions.exit_group.confirmation_message') }}" class="text-red-700 dark:text-gray-400">
                                 @lang('wirechat::chat.actions.exit_group.label')
                             </x-wirechat::dropdown-item>
                         @endif
@@ -257,11 +257,11 @@
                         <div class="flex items-center gap-2">
                             <x-wirechat::icons.user-clock class="ml-1 size-5 dark:text-zinc-300" />
 
-                            <span class="font-bold text-[var(--primary-500)]">
+                            <span class="font-bold text-[var(--primary-600)] dark:text-[var(--primary-400)]">
                                 {{ __('wirechat::chat.group.join.requests.labels.review') }}
                             </span>
 
-                            <span class="font-medium text-[var(--primary-500)]" x-text="pendingCount">
+                            <span class="font-medium text-[var(--primary-600)] dark:text-[var(--primary-400)]" x-text="pendingCount">
                                 {{ $pendingJoinRequestsCount }}
                             </span>
 

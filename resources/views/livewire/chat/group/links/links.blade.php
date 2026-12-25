@@ -106,10 +106,10 @@
                         <button type="button" class="flex w-full items-center justify-between gap-3 text-left">
                             <div>
                                 <p class="font-medium">{{ __('wirechat::chat.group.invite_link.labels.join_requests') }}</p>
-                                <p class="text-sm text-gray-500 dark:text-gray-400">{{ __('wirechat::chat.group.invite_link.labels.join_requests_helper') }}</p>
+                                <p class="text-sm text-gray-600 dark:text-gray-400">{{ __('wirechat::chat.group.invite_link.labels.join_requests_helper') }}</p>
                             </div>
 
-                            <span class="inline-flex min-w-10 items-center justify-center rounded-full bg-[var(--wc-brand-primary)] px-3 py-1 text-sm font-semibold text-white">
+                            <span class="inline-flex min-w-10 items-center justify-center rounded-full bg-[var(--primary-600)] px-3 py-1 text-sm font-semibold text-white">
                                 {{ $pendingJoinRequestsCount }}
                             </span>
                         </button>

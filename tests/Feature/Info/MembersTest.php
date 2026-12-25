@@ -133,7 +133,7 @@ describe('presence test', function () {
         expect($html)
             ->toContain('class="flex cursor-pointer gap-2 items-center w-full min-w-0"')
             ->toContain('class="grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)_auto] gap-x-2"')
-            ->toContain('class="col-start-1 min-w-0 truncate text-sm text-gray-500 dark:text-gray-400"')
+            ->toContain('class="col-start-1 min-w-0 truncate text-sm text-gray-600 dark:text-gray-400"')
             ->toContain('@click.stop')
             ->toContain('type="button"')
             ->toContain('wire:click="removeFromGroup(\'')
@@ -1035,7 +1035,7 @@ describe('actions test', function () {
         Livewire::actingAs($auth)->test(Banned::class, ['conversation' => $conversation, 'panel' => testPanelProvider()->getId()])
             ->assertSee($blockedUser->wirechat_name)
             ->assertSee($blockedUser->wirechat_subtitle)
-            ->assertSeeHtml('text-emerald-600')
+            ->assertSeeHtml('text-emerald-700')
             ->assertDontSeeHtml('text-[var(--wc-brand-primary)]')
             ->call('liftBan', $participant->id)
             ->assertDontSee($blockedUser->wirechat_name);

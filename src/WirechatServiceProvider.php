@@ -551,6 +551,18 @@ class WirechatServiceProvider extends ServiceProvider
 
         $colors = $currentPanel?->getColors() ?? [];
 
+        // White text sits on shade 600 and brand text uses 600 / 400. A palette
+        // without them gets shades of its own 500, not the default blue.
+        $custom = $colors['primary'] ?? null;
+
+        if (is_array($custom) && isset($custom[500])) {
+            $colors['primary'] += [
+                400 => "color-mix(in oklab, {$custom[500]} 75%, white)",
+                600 => "color-mix(in oklab, {$custom[500]} 85%, black)",
+                700 => "color-mix(in oklab, {$custom[500]} 70%, black)",
+            ];
+        }
+
         foreach ($colors as $name => $palette) {
             if (isset($defaultPalettes[$name]) && is_array($palette)) {
                 $colors[$name] = array_replace($defaultPalettes[$name], $palette);
@@ -589,7 +601,7 @@ class WirechatServiceProvider extends ServiceProvider
         $toneDarkText = '#fff';
 
         if ($colorTone === ColorTone::Solid) {
-            $toneLightBackground = 'var(--wc-primary-500)';
+            $toneLightBackground = 'var(--wc-primary-600)';
             $toneLightText = '#fff';
             $toneDarkBackground = 'var(--wc-primary-600)';
         }

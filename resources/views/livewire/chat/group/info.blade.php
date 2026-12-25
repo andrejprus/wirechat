@@ -56,7 +56,7 @@
                     </div>
 
                     @error('photo')
-                        <span class="text-red-500">{{ $message }}</span>
+                        <span class="text-red-600 dark:text-red-400">{{ $message }}</span>
                     @enderror
                 </section>
 
@@ -81,7 +81,7 @@
 
 
                             @error('groupName')
-                                <p class="text-red-500 inline">{{ $message }}</p>
+                                <p class="text-red-600 dark:text-red-400 inline">{{ $message }}</p>
                             @enderror
                         </div>
 
@@ -139,7 +139,7 @@
                             </textarea>
 
                             @error('description')
-                                <p class="text-red-500">{{ $message }}</p>
+                                <p class="text-red-600 dark:text-red-400">{{ $message }}</p>
                             @enderror
                         </span>
 
@@ -243,7 +243,7 @@
                         <span>{{ __('wirechat::chat.group.join.requests.heading.label') }}</span>
                     </span>
 
-                    <span dusk="group_info_join_requests_count" class="inline-flex min-w-10 items-center justify-center rounded-full bg-[var(--wc-brand-primary)] px-3 py-1 text-xs font-semibold text-white">
+                    <span dusk="group_info_join_requests_count" class="inline-flex min-w-10 items-center justify-center rounded-full bg-[var(--primary-600)] px-3 py-1 text-xs font-semibold text-white">
                         {{ $pendingJoinRequestsCount }}
                     </span>
                 </button>
@@ -263,7 +263,7 @@
             {{-- Delete group --}}
             @if ($this->panel()->hasDeleteChatAction())
                 <button wire:confirm="{{ __('wirechat::chat.group.info.actions.delete_group.confirmation_message') }}" wire:click="deleteGroup"
-                    class="cursor-pointer w-full py-5 px-8 hover:bg-[var(--wc-light-secondary)] dark:hover:bg-[var(--wc-dark-secondary)] transition text-start space-y-2   gap-3   text-red-500">
+                    class="cursor-pointer w-full py-5 px-8 hover:bg-[var(--wc-light-secondary)] dark:hover:bg-[var(--wc-dark-secondary)] transition text-start space-y-2   gap-3   text-red-700 dark:text-red-400">
                     <div class="flex gap-3 items-center ">
 
                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
@@ -274,7 +274,7 @@
                         <span>{{ __('wirechat::chat.group.info.actions.delete_group.label') }}</span>
                     </div>
 
-                    <p class="dark:text-white/60 text-sm text-gray-600/80">@lang('wirechat::chat.group.info.actions.delete_group.helper_text')</p>
+                    <p class="dark:text-white/60 text-sm text-gray-600">@lang('wirechat::chat.group.info.actions.delete_group.helper_text')</p>
                 </button>
             @endif
             {{-- Permissions --}}
@@ -299,7 +299,7 @@
         @else
         {{-- Exit Group --}}
             <button wire:confirm="{{ __('wirechat::chat.group.info.actions.exit_group.confirmation_message') }}" wire:click="exitConversation"
-                class="cursor-pointer w-full py-5 px-8 hover:bg-[var(--wc-light-secondary)] dark:hover:bg-[var(--wc-dark-secondary)] transition flex gap-3 items-center text-red-500">
+                class="cursor-pointer w-full py-5 px-8 hover:bg-[var(--wc-light-secondary)] dark:hover:bg-[var(--wc-dark-secondary)] transition flex gap-3 items-center text-red-700 dark:text-red-400">
                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
                     class="bi bi-box-arrow-right w-5 h-5" viewBox="0 0 16 16">
                     <path fill-rule="evenodd"

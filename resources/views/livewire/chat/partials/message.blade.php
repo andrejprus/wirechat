@@ -22,7 +22,7 @@
     dusk="message-sender-name"
     @class([
         'max-w-60 truncate shrink-0 text-xs font-normal leading-tight',
-        'text-[var(--wc-brand-primary)] dark:text-[var(--primary-400)]',
+        'text-[var(--primary-600)] dark:text-[var(--primary-400)]',
         // Hide sender name if the previous message is from the same user
         'hidden' => $isSameAsPrevious
     ])>
@@ -83,7 +83,7 @@
             'mt-2 -mx-3 -mb-1 block border-t px-4 py-2 text-center text-sm font-semibold transition hover:opacity-95',
             'border-white/20 text-white/90' => $belongsToAuth && $hasSolidColorTone,
             'border-zinc-900/10 text-zinc-800 dark:border-white/20 dark:text-white/90' => $belongsToAuth && ! $hasSolidColorTone,
-            'border-[var(--wc-light-border)] text-[var(--primary-500)] dark:border-[var(--wc-dark-border)] dark:text-[var(--primary-300)]' => ! $belongsToAuth,
+            'border-[var(--wc-light-border)] text-[var(--primary-600)] dark:border-[var(--wc-dark-border)] dark:text-[var(--primary-300)]' => ! $belongsToAuth,
         ])>
         {{ __('wirechat::chat.group.invite_message.actions.view_group.label') }}
     </button>

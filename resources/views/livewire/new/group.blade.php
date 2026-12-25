@@ -48,7 +48,7 @@
                             <input id='name' type="text" wire:model='name' autofocus placeholder="{{__('wirechat::new.group.inputs.name.placeholder') }}"
                                 class="wc-input w-full border-0 px-0  bg-inherit dark:text-white outline-hidden w-full focus:outline-hidden  focus:ring-0 hover:ring-0">
 
-                            <span class="text-red-500 text-sm ">
+                            <span class="text-red-600 dark:text-red-400 text-sm ">
                                 @error('name')
                                     {{ $message }}
                                 @enderror
@@ -59,7 +59,7 @@
 
                     </div>
 
-                    <span class="text-red-500 text-sm ">
+                    <span class="text-red-600 dark:text-red-400 text-sm ">
                         @error('photo')
                             {{ $message }}
                         @enderror
@@ -77,7 +77,7 @@
                         </textarea>
 
 
-                        <span class="text-red-500 text-sm ">
+                        <span class="text-red-600 dark:text-red-400 text-sm ">
                             @error('description')
                                 {{ $message }}
                             @enderror
@@ -144,7 +144,7 @@
                   showError=true;
                   setTimeout(()=>{ showError=false; },1500);
                   "
-                 class="text-red-500 text-sm mx-auto ">
+                 class="text-red-600 dark:text-red-400 text-sm mx-auto ">
                    <span x-transition x-show="showError">
                     @lang('wirechat::new.group.messages.members_limit_error',['count'=>$maxGroupMembers])
                    </span>

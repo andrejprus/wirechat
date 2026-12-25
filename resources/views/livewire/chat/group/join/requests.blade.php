@@ -29,7 +29,7 @@
                             wire:click="dismissAll"
                             wire:loading.attr="disabled"
                             wire:confirm="{{ __('wirechat::chat.group.join.requests.actions.dismiss_all.confirmation_message') }}"
-                            class="inline-flex disabled:cursor-not-allowed disabled:opacity-80 transition-all text-red-500 items-center justify-center rounded-md px-3 py-2 text-sm font-medium hover:bg-red-50 dark:hover:bg-red-500/10">
+                            class="inline-flex disabled:cursor-not-allowed disabled:opacity-80 transition-all text-red-700 dark:text-red-400 items-center justify-center rounded-md px-3 py-2 text-sm font-medium hover:bg-red-50 dark:hover:bg-red-500/10">
                             {{ __('wirechat::chat.group.join.requests.actions.dismiss_all.label') }}
                         </button>
 
@@ -38,7 +38,7 @@
                             wire:click="approveAll"
                             wire:loading.attr="disabled"
                             wire:confirm="{{ __('wirechat::chat.group.join.requests.actions.approve_all.confirmation_message') }}"
-                            class="inline-flex disabled:cursor-not-allowed disabled:opacity-80 transition-all items-center justify-center rounded-md px-3 py-2 text-sm font-medium text-[var(--wc-brand-primary)] hover:bg-[var(--wc-light-secondary)] dark:hover:bg-[var(--wc-dark-secondary)]">
+                            class="inline-flex disabled:cursor-not-allowed disabled:opacity-80 transition-all items-center justify-center rounded-md px-3 py-2 text-sm font-medium text-[var(--primary-600)] dark:text-[var(--primary-400)] hover:bg-[var(--wc-light-secondary)] dark:hover:bg-[var(--wc-dark-secondary)]">
                             {{ __('wirechat::chat.group.join.requests.actions.approve_all.label') }}
                         </button>
                     </div>

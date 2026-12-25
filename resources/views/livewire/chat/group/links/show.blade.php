@@ -14,7 +14,7 @@
             {{-- Invite Link --}}
             <div class="rounded-xl border border-dashed border-[var(--wc-light-border)] p-4 dark:border-[var(--wc-dark-border)]">
                 <p class="text-sm   text-gray-500 dark:text-gray-400">{{ __('wirechat::chat.group.invite_link.show.labels.link') }}</p>
-                <p class="mt-3 break-all text-[var(--primary-500)] text-sm">{{ $inviteUrl }}</p>
+                <p class="mt-3 break-all text-[var(--primary-600)] dark:text-[var(--primary-400)] text-sm">{{ $inviteUrl }}</p>
             </div>
         @endif
 
@@ -86,7 +86,7 @@
 
         @if ($canRevokeLink)
             <button type="button" wire:click="revokeLink" wire:confirm="{{ __('wirechat::chat.group.invite_link.show.messages.revoke_confirmation') }}"
-                class="inline-flex w-full items-center justify-center rounded-xl border border-red-200 px-4 py-3 text-sm font-medium text-red-500 dark:border-red-900/60">
+                class="inline-flex w-full items-center justify-center rounded-xl border border-red-200 px-4 py-3 text-sm font-medium text-red-600 dark:text-red-400 dark:border-red-900/60">
                 {{ __('wirechat::chat.group.invite_link.show.actions.revoke.label') }}
             </button>
         @endif

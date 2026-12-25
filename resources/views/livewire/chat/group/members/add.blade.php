@@ -38,7 +38,7 @@
       showError=true;
       setTimeout(()=>{ showError=false; },1500);
       "
-       class="text-red-500 text-sm mx-auto ">
+       class="text-red-600 dark:text-red-400 text-sm mx-auto ">
        <span x-transition x-show="showError">
         {{__('wirechat::chat.group.add_members.messages.members_limit_error',['count'=>$maxGroupMembers])}}
        </span>

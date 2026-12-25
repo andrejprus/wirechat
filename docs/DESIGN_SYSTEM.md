@@ -18,6 +18,26 @@ the look.
 All runtime values come from the panel's `colors()`, so host applications theme the chat
 without rebuilding.
 
+## Contrast
+
+Text meets WCAG 2.2 AA (4.5:1) with the default palette, in light and dark. Pick shades by
+the surface behind the text:
+
+| Text | On white / `zinc-50` | On `zinc-100` and tinted surfaces | On dark surfaces |
+|---|---|---|---|
+| Muted | `zinc-500` / `gray-500` | `zinc-600` / `gray-600` | `zinc-400` / `gray-400` |
+| Primary | `primary-600` | `primary-600` | `primary-400` |
+| Danger | `red-600` | `red-700` | `red-400` |
+
+- White text on a primary surface: `primary-600`, hover `primary-700`. Do not fade the
+  surface with `opacity` on hover.
+- Cards inside a solid outgoing bubble darken it (`bg-black/10`); a lighter card fails.
+- `zinc-400` / `gray-400` are not text colours on light surfaces.
+- `--wc-brand-primary` (`primary-500`) is for marks that are not text: switches, dots,
+  spinners, icons.
+- A host palette decides its own contrast. A light hue, such as amber or lime, can fail
+  with white text on shade 600.
+
 ## Public classes
 
 Host applications may use these; do not rename or remove them.

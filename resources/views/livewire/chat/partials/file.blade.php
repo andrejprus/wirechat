@@ -1,5 +1,9 @@
 
-<div dusk="message-file-attachment" class="grid w-72 max-w-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 overflow-hidden rounded-xl bg-white/30 p-3 dark:bg-zinc-900/10 sm:w-[26rem]">
+<div dusk="message-file-attachment" @class([
+    'grid w-72 max-w-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 overflow-hidden rounded-xl p-3 sm:w-[26rem]',
+    'bg-black/10' => $usesSolidOutgoingTone,
+    'bg-white/30 dark:bg-zinc-900/10' => ! $usesSolidOutgoingTone,
+])>
     <span
         @class([
             'relative grid h-12 w-12 shrink-0 place-items-center',

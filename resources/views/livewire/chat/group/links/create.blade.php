@@ -18,7 +18,7 @@
                 class="wc-input w-full rounded-lg border border-[var(--wc-light-border)] bg-[var(--wc-light-primary)] px-4 py-3 text-base dark:border-[var(--wc-dark-border)] dark:bg-[var(--wc-dark-primary)]">
             <p class="mt-2 text-xs text-zinc-500 dark:text-zinc-400">{{ __('wirechat::chat.group.invite_link.create.inputs.name.helper_text') }}</p>
             @error('name')
-                <p class="mt-2 text-sm text-red-500">{{ $message }}</p>
+                <p class="mt-2 text-sm text-red-600 dark:text-red-400">{{ $message }}</p>
             @enderror
         </div>
 
@@ -47,16 +47,16 @@
                 <div class="relative mt-2 h-9 w-full text-xs">
                     @foreach ($expirySliderOptions as $key => $label)
                         <button type="button" wire:click="$set('expiryPreset', @js($key))"
-                            @class(['absolute top-0 flex flex-col gap-1 transition cursor-pointer', 'items-start' => $loop->first, 'items-center' => ! $loop->first, 'font-medium text-[var(--wc-brand-primary)]' => $expiryPreset === $key, 'text-zinc-600 dark:text-zinc-300' => $expiryPreset !== $key])
+                            @class(['absolute top-0 flex flex-col gap-1 transition cursor-pointer', 'items-start' => $loop->first, 'items-center' => ! $loop->first, 'font-medium text-[var(--primary-600)] dark:text-[var(--primary-400)]' => $expiryPreset === $key, 'text-zinc-600 dark:text-zinc-300' => $expiryPreset !== $key])
                             style="left: calc(0.5rem + (100% - 1rem) * {{ $loop->index / ($loop->count - 1) }}); transform: translateX({{ $loop->first ? '-0.125rem' : '-50%' }});">
-                            <span class="leading-4 text-zinc-400 dark:text-zinc-500">|</span>
+                            <span class="leading-4 text-zinc-500 dark:text-zinc-400">|</span>
                             @if ($key === InviteExpiryPreset::NEVER->value) <x-wirechat::icons.infinite class="size-3" /><span class="sr-only">{{ $label }}</span> @else {{ $label }} @endif
                         </button>
                     @endforeach
                 </div>
             </div>
             @error('expiryPreset')
-                <p class="mt-2 text-sm text-red-500">{{ $message }}</p>
+                <p class="mt-2 text-sm text-red-600 dark:text-red-400">{{ $message }}</p>
             @enderror
         </div>
 
@@ -84,16 +84,16 @@
                 <div class="relative mt-2 h-9 w-full text-xs">
                     @foreach ($usageSliderOptions as $key => $label)
                         <button type="button" wire:click="$set('usagePreset', @js((string) $key))"
-                            @class(['absolute top-0 flex flex-col gap-1 transition cursor-pointer', 'items-start' => $loop->first, 'items-center' => ! $loop->first, 'font-medium text-[var(--wc-brand-primary)]' => (string) $usagePreset === (string) $key, 'text-zinc-600 dark:text-zinc-300' => (string) $usagePreset !== (string) $key])
+                            @class(['absolute top-0 flex flex-col gap-1 transition cursor-pointer', 'items-start' => $loop->first, 'items-center' => ! $loop->first, 'font-medium text-[var(--primary-600)] dark:text-[var(--primary-400)]' => (string) $usagePreset === (string) $key, 'text-zinc-600 dark:text-zinc-300' => (string) $usagePreset !== (string) $key])
                             style="left: calc(0.5rem + (100% - 1rem) * {{ $loop->index / ($loop->count - 1) }}); transform: translateX({{ $loop->first ? '-0.125rem' : '-50%' }});">
-                            <span class="leading-4 text-zinc-400 dark:text-zinc-500">|</span>
+                            <span class="leading-4 text-zinc-500 dark:text-zinc-400">|</span>
                             @if ($key === InviteUsagePreset::UNLIMITED->value) <x-wirechat::icons.infinite class="size-3" /><span class="sr-only">{{ $label }}</span> @else {{ $label }} @endif
                         </button>
                     @endforeach
                 </div>
             </div>
             @error('usagePreset')
-                <p class="mt-2 text-sm text-red-500">{{ $message }}</p>
+                <p class="mt-2 text-sm text-red-600 dark:text-red-400">{{ $message }}</p>
             @enderror
         </div>
 

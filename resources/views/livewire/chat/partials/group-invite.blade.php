@@ -8,7 +8,7 @@
         @class([
             'mx-auto mb-2 w-full max-w-full overflow-hidden rounded-lg text-start',
             '-mt-1.5' => ! $hasVisibleSenderName,
-            'bg-white/10 text-white dark:bg-white/10 dark:text-white' => $usesSolidOutgoingTone,
+            'bg-black/10 text-white dark:text-white' => $usesSolidOutgoingTone,
             'bg-white/50 text-black dark:bg-[color-mix(in_srgb,var(--primary-300)_40%,transparent)] dark:text-white' => $belongsToAuth && ! $usesSolidOutgoingTone,
             'bg-zinc-200/70 text-zinc-900 dark:bg-zinc-700/70 dark:text-white' => ! $belongsToAuth,
         ])>

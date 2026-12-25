@@ -657,7 +657,7 @@ describe('Presense', function () {
 
         expect($html)
             ->toContain(__('wirechat::chat.group.invite_message.actions.view_group.label'))
-            ->toMatch('/dusk="group-invite-preview"[^>]*class="[^"]*bg-white\/10 text-white/')
+            ->toMatch('/dusk="group-invite-preview"[^>]*class="[^"]*bg-black\/10 text-white/')
             ->toMatch('/<button[^>]*dusk="group-invite-action"[^>]*data-invite-link="true"[^>]*class="[^"]*border-white\/20 text-white\/90/')
             ->not->toContain('href="'.$invite->url(testPanelProvider()).'"');
     });

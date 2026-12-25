@@ -10,6 +10,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Accessibility: text contrast meets WCAG 2.2 AA
+Text now reaches 4.5:1 with the default colours, in light and dark. Mostly one shade darker (light) or lighter (dark) for muted, primary and error text, and input placeholders.
+
+- White text sits on `primary-600` instead of `primary-500`: primary buttons, the invite page button, join request badges and, with `colorTone(ColorTone::Solid)`, your own messages in light mode (`--wc-primary-tone-bg` is now `var(--wc-primary-600)`).
+- Primary buttons darken to `primary-700` on hover instead of fading.
+- File and group invite cards inside a solid bubble darken it instead of lightening it.
+- **Custom colours:** brand text and solid surfaces use your `primary` shades 600 and 400 where they used 500. A full palette is unchanged otherwise. If you pass shade 500 without 400, 600 or 700, the missing ones are now mixed from your 500 (before: the default blue). Contrast with your own colours depends on them.
+- Published views keep their old classes until you republish them.
+- Run `npm run build` (or your own Tailwind build) to get the new classes.
+
 ### Security: a forbidden attachment answers like a missing one
 A signed-in user now gets **404** (was 403) for an attachment they may not have: not a member of the conversation, a file hidden by a pending message request, or no access to the panel. The answer is the same as for an id that does not exist, so attachment ids cannot be probed. This applies to the protected attachment route and to the `download` action. A guest still gets 401. Application code or tests that expect 403 here need updating.
 

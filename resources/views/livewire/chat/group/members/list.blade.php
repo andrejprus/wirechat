@@ -101,7 +101,7 @@
                                         </span>
                                         @endif
                                         @if (filled($participant->participantable?->wirechat_subtitle))
-                                            <p class="col-start-1 min-w-0 truncate text-sm text-gray-500 dark:text-gray-400">
+                                            <p class="col-start-1 min-w-0 truncate text-sm text-gray-600 dark:text-gray-400">
                                                 {{ $participant->participantable?->wirechat_subtitle }}</p>
                                         @endif
 
@@ -154,14 +154,14 @@
                                             <x-wirechat::dropdown-button
                                                 wire:click="removeFromGroup('{{ $participantActionId }}')"
                                                 wire:confirm="{{__('wirechat::chat.group.members.actions.remove_from_group.confirmation_message',['member'=>$participant->participantable?->wirechat_name])}}"
-                                                class="text-red-500 ">
+                                                class="text-red-700 dark:text-red-400 ">
                                                 {{__('wirechat::chat.group.members.actions.remove_from_group.label')}}
                                             </x-wirechat::dropdown-button>
 
                                             <x-wirechat::dropdown-button
                                                 wire:click="banMember('{{ $participantActionId }}')"
                                                 wire:confirm="{{__('wirechat::chat.group.members.actions.ban_member.confirmation_message',['member'=>$participant->participantable?->wirechat_name])}}"
-                                                class="text-red-500 ">
+                                                class="text-red-700 dark:text-red-400 ">
                                                 {{__('wirechat::chat.group.members.actions.ban_member.label')}}
                                             </x-wirechat::dropdown-button>
                                             @endif
@@ -186,7 +186,7 @@
                 @if ($canLoadMore)
                     <section class="w-full justify-center flex my-3">
                         <button dusk="loadMoreButton" @click="$wire.loadMore()"
-                            class=" text-sm dark:text-white hover:text-gray-700 transition-colors dark:hover:text-gray-500 dark:gray-200">
+                            class=" text-sm dark:text-white hover:text-gray-700 transition-colors dark:hover:text-gray-400 dark:gray-200">
                             {{__('wirechat::chat.group.members.actions.load_more.label')}}
                         </button>
                     </section>
