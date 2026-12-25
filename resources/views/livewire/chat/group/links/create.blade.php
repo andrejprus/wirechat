@@ -3,7 +3,7 @@
 
 <div class=" max-w-xl rounded-xl border border-[var(--wc-light-border)] dark:border-[var(--wc-dark-border)] bg-[var(--wc-light-primary)] dark:bg-[var(--wc-dark-primary)] p-6 text-zinc-900 shadow-xl dark:text-white">
     <div class="flex items-center justify-between gap-4">
-        <button type="button" aria-label="{{ __('wirechat::chat.accessibility.close') }}" x-on:click="$dispatch('closeWirechatModal')" class="rounded-full p-2 text-zinc-500 transition hover:bg-[var(--wc-light-secondary)] dark:hover:bg-[var(--wc-dark-secondary)]">
+        <button type="button" aria-label="{{ __('wirechat::chat.accessibility.close') }}" x-on:click="Livewire.dispatch('closeWirechatModal')" class="rounded-full p-2 text-zinc-500 transition hover:bg-[var(--wc-light-secondary)] dark:hover:bg-[var(--wc-dark-secondary)]">
             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" class="h-6 w-6">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
             </svg>

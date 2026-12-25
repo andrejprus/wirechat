@@ -101,3 +101,11 @@ it('prepares the variables of a partial that the application has published', fun
 
     unlink($directory.'/livewire/chats/partials/header.blade.php');
 });
+
+it('closes modals and drawers with events their Livewire.on listeners receive', function () {
+    // Livewire.on() ignores the plain DOM events that Alpine's $dispatch() sends.
+    foreach (Finder::create()->files()->name('*.blade.php')->in(__DIR__.'/../../resources/views') as $file) {
+        expect(preg_match('/(x-on:|@)click[\w.]*="\s*\$dispatch\(\'close(ChatListDrawer|ChatDrawer|WirechatModal)/', $file->getContents()))
+            ->toBe(0, $file->getRelativePathname());
+    }
+});

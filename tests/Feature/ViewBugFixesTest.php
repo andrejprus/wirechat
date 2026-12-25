@@ -40,14 +40,14 @@ it('closes dialogs in the browser without a request', function (string $componen
 
     Livewire::actingAs($owner)
         ->test($component, $parameters)
-        ->assertSeeHtml('$dispatch(\'closeWirechatModal\')')
+        ->assertSeeHtml('Livewire.dispatch(\'closeWirechatModal\')')
         ->assertDontSeeHtml('wire:click="closeWirechatModal"');
 })->with([Create::class, Lobby::class]);
 
 it('closes the notification settings without a request', function () {
     Livewire::actingAs(User::factory()->create())
         ->test(Notifications::class, ['panel' => testPanelProvider()->getId()])
-        ->assertSeeHtml('$dispatch(\'closeChatListDrawer\')')
+        ->assertSeeHtml('Livewire.dispatch(\'closeChatListDrawer\')')
         ->assertDontSeeHtml('wire:click="closeChatListDrawer"');
 });
 
