@@ -4,6 +4,7 @@ use App\Models\User;
 use Illuminate\Support\Facades\Blade;
 use Livewire\Livewire;
 use Wirechat\Wirechat\Enums\ColorTone;
+use Wirechat\Wirechat\Helpers\MorphClassResolver;
 use Wirechat\Wirechat\Livewire\Chat\Chat;
 use Wirechat\Wirechat\Livewire\Chats\Chats;
 use Wirechat\Wirechat\Livewire\Widgets\Wirechat;
@@ -317,4 +318,46 @@ test('widget chat does not mount its own drawer instance', function () {
     ])->html();
 
     expect($html)->not->toContain('id="chat-drawer"');
+});
+
+it('resolves the directives on every render, not when the view is compiled', function () {
+    $panel = testPanelProvider()->webPushNotifications();
+    $first = User::factory()->create();
+    $second = User::factory()->create();
+
+    // The same template both times: the second render reuses the compiled view.
+    $render = fn (): string => Blade::render('@wirechatAssets(panel: $panel)', ['panel' => 'test']);
+
+    $this->actingAs($first);
+    app()->setLocale('en');
+    $english = $render();
+
+    $this->actingAs($second);
+    app()->setLocale('de');
+    $german = $render();
+
+    $key = fn (User $user): string => 'test.participant.'.MorphClassResolver::encode($user->getMorphClass()).".{$user->id}`";
+    $title = fn (string $locale): string => json_encode(__('wirechat::chats.settings.notifications.preview_disabled.private_title', [], $locale), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
+
+    expect($english)->toContain($key($first))->toContain($title('en'))
+        ->and($german)->toContain($key($second))->not->toContain($key($first))
+        ->toContain($title('de'))->not->toContain($title('en'));
+
+    $panel->webPushNotifications(false);
+    expect($render())->not->toContain('NotifyParticipant');
+
+    auth()->logout();
+    expect(trim($render()))->toBe('');
+});
+
+it('uses the palette of the panel given at render time', function () {
+    foreach (['emerald' => Color::Emerald, 'rose' => Color::Rose] as $id => $palette) {
+        app(PanelRegistry::class)->register(Panel::make()->id($id)->path($id)->colors(['primary' => $palette]));
+    }
+
+    $render = fn (?string $panel): string => Blade::render('@wirechatStyles(panel: $panel)', ['panel' => $panel]);
+
+    expect($render('emerald'))->toContain('--wc-primary-500: '.Color::Emerald[500].';')
+        ->and($render('rose'))->toContain('--wc-primary-500: '.Color::Rose[500].';')
+        ->and(Blade::render('@wirechatStyles(panel: $panel)'))->toContain('--wc-primary-500: ');
 });
