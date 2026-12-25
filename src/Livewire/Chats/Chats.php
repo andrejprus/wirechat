@@ -74,6 +74,9 @@ class Chats extends Component
     #[Locked]
     public ?string $heading = '';
 
+    /** How many chats the next reload from the top fetches, so a refresh keeps those loaded. */
+    protected int $reloadDepth = 0;
+
     public function mount(): void
     {
         abort_unless(auth()->check(), 401);
@@ -220,7 +223,8 @@ class Chats extends Component
         abort_if(! $auth instanceof Model, 401);
 
         $table = Wirechat::conversationModelTable();
-        $perPage = 10;
+        $perPage = max(10, $this->reloadDepth);
+        $this->reloadDepth = 0;
 
         $baseQuery = Wirechat::conversationModel()->newQuery();
         $baseQuery->whereHasParticipant($auth->getKey(), $auth->getMorphClass());
@@ -303,10 +307,20 @@ class Chats extends Component
 
     public function updatedSearch($value): void
     {
+        // Other results: start again from the first page.
+        $this->reloadDepth = 0;
         $this->hardRefresh();
     }
 
+    /** Reload from the top, keeping as many chats as are loaded now. */
     #[On('refresh')]
+    public function refreshLoadedChats(): void
+    {
+        // The list may already be empty when two events arrive in one request.
+        $this->reloadDepth = max($this->reloadDepth, count($this->conversationIds));
+        $this->hardRefresh();
+    }
+
     #[On('hardRefresh')]
     public function hardRefresh(): void
     {
@@ -320,7 +334,7 @@ class Chats extends Component
     #[On('refresh-chats')]
     public function refreshChats(): void
     {
-        $this->hardRefresh();
+        $this->refreshLoadedChats();
     }
 
     #[On('chat-deleted')]
@@ -339,7 +353,7 @@ class Chats extends Component
     }
 
     /**
-     * Real-time notify: reset so latest conversation can jump to top.
+     * Real-time notify: reload so latest conversation can jump to top.
      * Skip for message requests — those are handled by the Requests component.
      */
     public function refreshComponent($event): void
@@ -348,7 +362,7 @@ class Chats extends Component
             return;
         }
 
-        $this->hardRefresh();
+        $this->refreshLoadedChats();
     }
 
     protected function initialize(): void

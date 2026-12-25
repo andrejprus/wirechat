@@ -1855,3 +1855,60 @@ describe('Search', function () {
             });
     });
 });
+
+describe('the loaded depth of the chat list', function () {
+
+    function listWithChats(int $chats): array
+    {
+        $auth = User::factory()->create();
+        $start = now();
+
+        foreach (range(1, $chats) as $i) {
+            Carbon::setTestNow($start->copy()->subSeconds(1000 - $i));
+            $auth->createConversationWith(User::factory()->create(), "message $i");
+        }
+        Carbon::setTestNow();
+
+        return [$auth, Livewire::actingAs($auth)->test(Chatlist::class)];
+    }
+
+    it('survives a refresh', function (string $event, array $parameters) {
+        [, $list] = listWithChats(35);
+        $list->call('loadMore')->call('loadMore');
+        $ids = $list->get('conversationIds');
+        expect($ids)->toHaveCount(30);
+
+        $list->dispatch($event, ...$parameters);
+
+        expect($list->get('conversationIds'))->toBe($ids);
+        $list->assertSet('canLoadMore', true)->call('loadMore');
+        expect($list->get('conversationIds'))->toHaveCount(35)
+            ->and(array_slice($list->get('conversationIds'), 0, 30))->toBe($ids);
+    })->with([
+        'refresh' => ['refresh', []],
+        'refresh-chats' => ['refresh-chats', []],
+    ]);
+
+    it('survives a new message notification and a second refresh in the same request', function () {
+        [, $list] = listWithChats(25);
+        $list->call('loadMore');
+
+        $list->call('refreshComponent', ['is_request' => false]);
+        expect($list->get('conversationIds'))->toHaveCount(20);
+
+        $list->update(calls: [
+            ['method' => '__dispatch', 'params' => ['refresh', []], 'path' => ''],
+            ['method' => '__dispatch', 'params' => ['refresh-chats', []], 'path' => ''],
+        ]);
+        expect($list->get('conversationIds'))->toHaveCount(20);
+    });
+
+    it('returns to the first page for a new search', function () {
+        [, $list] = listWithChats(25);
+        $list->call('loadMore');
+
+        $list->set('search', 'a')->set('search', '');
+
+        expect($list->get('conversationIds'))->toHaveCount(10);
+    });
+});
