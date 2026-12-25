@@ -12,8 +12,11 @@ use Livewire\Livewire;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 use Wirechat\Wirechat\Enums\JoinRequestStatus;
 use Wirechat\Wirechat\Facades\Wirechat;
+use Wirechat\Wirechat\Livewire\Chat\Group\Join\Lobby;
 use Wirechat\Wirechat\Livewire\Chat\Group\Join\Requests;
+use Wirechat\Wirechat\Livewire\Chat\Group\Links\Links;
 use Wirechat\Wirechat\Models\Conversation;
+use Wirechat\Wirechat\Models\Invite;
 
 beforeEach(fn () => testPanelProvider()->groupInvitations()->messageRequests());
 
@@ -115,6 +118,34 @@ it('closes every pending row of a requester at once', function (string $action) 
 
     expect($conversation->group->pendingJoinRequests()->count())->toBe(0);
 })->with(['approve', 'dismiss']);
+
+it('keeps one primary link when another appears while the dialog opens', function () {
+    [$owner, , $conversation] = groupAndJoiner();
+    $primaries = fn () => $conversation->group->inviteLinks()->active()->primary();
+
+    raceAfter(
+        fn (string $sql) => str_starts_with($sql, 'select') && str_contains($sql, '"is_primary"'),
+        fn () => $conversation->group->inviteLinks()->create(['panel_id' => testPanelProvider()->getId(), 'token' => Invite::generateToken(), 'is_primary' => true]),
+    );
+
+    Livewire::actingAs($owner)->test(Links::class, ['conversation' => $conversation]);
+
+    expect($primaries()->count())->toBe(1);
+});
+
+it('revokes every active primary link of the panel on reset', function () {
+    [$owner, , $conversation] = groupAndJoiner();
+    $create = fn (string $panel) => $conversation->group->inviteLinks()->create(['panel_id' => $panel, 'token' => Invite::generateToken(), 'is_primary' => true]);
+    $create(testPanelProvider()->getId());
+    $component = Livewire::actingAs($owner)->test(Links::class, ['conversation' => $conversation]);
+    $other = $create('another-panel');
+    $create(testPanelProvider()->getId());
+
+    $component->call('resetLink');
+
+    expect($conversation->group->inviteLinks()->active()->primary()->where('panel_id', testPanelProvider()->getId())->count())->toBe(1)
+        ->and($other->fresh()->revoked_at)->toBeNull();
+});
 
 it('takes the write lock before deciding', function (string $case) {
     [$owner, $joiner, $conversation] = groupAndJoiner();
