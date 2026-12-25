@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\User;
+use Illuminate\Support\Facades\DB;
 use Livewire\Livewire;
 use Wirechat\Wirechat\Enums\ParticipantRole;
 use Wirechat\Wirechat\Livewire\Chat\Chat;
@@ -246,3 +247,21 @@ test('a requester waiting in the lobby sees the answer', function () {
 
     sync($lobby, ['join-request'])->assertSet('isMember', true);
 });
+
+test('the listeners add no queries to a render', function (string $class) {
+    testPanelProvider()->groupInvitations();
+
+    $queries = function (bool $live) use ($class): int {
+        testPanelProvider()->liveUpdates($live);
+        $component = component($this, $class);
+
+        DB::flushQueryLog();
+        DB::enableQueryLog();
+        $component->call('$refresh');
+        DB::disableQueryLog();
+
+        return count(DB::getQueryLog());
+    };
+
+    expect($queries(true))->toBe($queries(false));
+})->with([Chat::class, Info::class, Links::class]);

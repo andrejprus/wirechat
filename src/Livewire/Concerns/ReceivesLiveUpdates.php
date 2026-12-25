@@ -5,7 +5,9 @@ namespace Wirechat\Wirechat\Livewire\Concerns;
 use Wirechat\Wirechat\Events\ConversationStateChanged;
 use Wirechat\Wirechat\Events\ParticipantStateChanged;
 use Wirechat\Wirechat\Helpers\MorphClassResolver;
+use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Group;
+use Wirechat\Wirechat\Models\Participant;
 use Wirechat\Wirechat\Support\Access;
 
 /**
@@ -135,11 +137,23 @@ trait ReceivesLiveUpdates
         return true;
     }
 
-    /** Join request counts are only news to those who may review them. */
-    protected function reviewsJoinRequests(?Group $group): bool
+    /**
+     * Join request counts are only news to those who may review them. The user's
+     * participant, when the component already has it, saves looking it up.
+     */
+    protected function reviewsJoinRequests(?Group $group, ?Participant $participant = null): bool
     {
-        return $this->panel()->hasGroupInvitations()
-            && Access::group(auth()->user(), 'manageJoinRequests', $group);
+        if (! $this->panel()->hasGroupInvitations()) {
+            return false;
+        }
+
+        $conversation = data_get($this, 'conversation');
+
+        if ($conversation instanceof Conversation && ! $group?->relationLoaded('conversation')) {
+            $group?->setRelation('conversation', $conversation->withoutRelations());
+        }
+
+        return Access::group(auth()->user(), 'manageJoinRequests', $group, $participant);
     }
 
     /**

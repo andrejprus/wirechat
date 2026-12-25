@@ -17,6 +17,7 @@ use Wirechat\Wirechat\Livewire\Concerns\ReauthorizesDialog;
 use Wirechat\Wirechat\Livewire\Concerns\ReceivesLiveUpdates;
 use Wirechat\Wirechat\Livewire\Concerns\Widget;
 use Wirechat\Wirechat\Models\Conversation;
+use Wirechat\Wirechat\Models\Participant;
 use Wirechat\Wirechat\Support\Access;
 use Wirechat\Wirechat\View\Composers\ComponentViewData;
 
@@ -64,6 +65,9 @@ class Info extends ModalComponent
     /** Set by mount(), which has just counted the members. */
     protected bool $participantsCounted = false;
 
+    /** The user's participant, as render() found it. */
+    protected ?Participant $viewer = null;
+
     #[On('participantsCountUpdated')]
     public function participantsCountUpdated(int $newCount)
     {
@@ -83,7 +87,7 @@ class Info extends ModalComponent
     protected function liveScopes(): array
     {
         // Only for those who see the count, so that a request is not news to every member.
-        $requests = $this->reviewsJoinRequests($this->conversation->group) ? ['join-requests'] : [];
+        $requests = $this->reviewsJoinRequests($this->conversation->group, $this->viewer) ? ['join-requests'] : [];
 
         return ['conversation' => ['info', 'members', 'permissions', ...$requests]];
     }
@@ -352,7 +356,7 @@ class Info extends ModalComponent
             $this->totalParticipants = $this->conversation->participants()->count();
         }
 
-        $participant = $this->conversation->participant(auth()->user());
+        $participant = $this->viewer = $this->conversation->participant(auth()->user());
         $this->pendingJoinRequestsCount = $this->conversation->isGroup() && $this->panel()->hasGroupInvitations() && Access::group(auth()->user(), 'manageJoinRequests', $this->group, $participant) && $this->group->requiresInviteApproval()
             ? (int) $this->group->pendingJoinRequests()->count()
             : 0;

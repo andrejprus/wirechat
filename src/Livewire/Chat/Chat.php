@@ -2044,7 +2044,7 @@ class Chat extends Component
             return [];
         }
 
-        $requests = $this->reviewsJoinRequests($this->conversation->group) ? ['join-requests'] : [];
+        $requests = $this->reviewsJoinRequests($this->conversation->group, $this->authParticipant) ? ['join-requests'] : [];
 
         return ['conversation' => ['info', 'members', 'permissions', ...$requests]];
     }
@@ -2098,7 +2098,7 @@ class Chat extends Component
     {
         $group = $this->conversation->group;
 
-        if (! $group || ! $this->reviewsJoinRequests($group)) {
+        if (! $group || ! $this->reviewsJoinRequests($group, $this->authParticipant)) {
             return;
         }
 

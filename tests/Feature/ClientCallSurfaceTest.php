@@ -19,6 +19,7 @@ test('the browser cannot call the termination helper', function (string $method)
 })->with(['handleComponentTermination', 'HANDLECOMPONENTTERMINATION']);
 
 test('the component still ends a chat through it', function () {
+    testPanelProvider()->deleteChatAction();
     $chat = $this->owner->createConversationWith(User::factory()->create());
 
     Livewire::actingAs($this->owner)->test(Chat::class, ['conversation' => $chat->id])

@@ -44,6 +44,9 @@ class Links extends ModalComponent
         ];
     }
 
+    /** The user's participant, as render() found it. */
+    protected ?Participant $viewer = null;
+
     public function mount(): void
     {
         $this->initializePanel($this->panel);
@@ -93,7 +96,7 @@ class Links extends ModalComponent
     {
         $this->group = $this->group->fresh();
 
-        $authParticipant = $this->conversation->participant(auth()->user());
+        $authParticipant = $this->viewer = $this->conversation->participant(auth()->user());
         $canManageInvites = Access::group(auth()->user(), 'manageInvites', $this->group, $authParticipant);
         $primaryInvite = $this->invite->fresh(['createdBy']);
         $requiresApproval = $this->group->requiresInviteApproval();
@@ -123,7 +126,7 @@ class Links extends ModalComponent
 
     protected function liveScopes(): array
     {
-        $requests = $this->reviewsJoinRequests($this->conversation->group) ? ['join-requests'] : [];
+        $requests = $this->reviewsJoinRequests($this->group, $this->viewer) ? ['join-requests'] : [];
 
         return ['conversation' => ['invites', 'permissions', ...$requests]];
     }
