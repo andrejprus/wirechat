@@ -19,6 +19,15 @@ Numbers and the measurement script: `docs/PERFORMANCE_REPORT.md`.
 - The join dialog and the invite page load only the members they preview. The join dialog keeps its member count after an action.
 - `download()` and `downloadMessageAttachment()` no longer re-render the component.
 
+**Upgrade step (optional, recommended): new indexes**
+
+```bash
+php artisan vendor:publish --tag=wirechat-migrations
+php artisan migrate
+```
+
+`2026_12_25_000002_add_wirechat_performance_indexes` adds indexes on `groups.conversation_id`, participants `(participantable_id, participantable_type)`, messages `(conversation_id, created_at, id)` and `messages.reply_id`, skipping any columns already indexed. It changes no data; back up first, and on large MySQL or PostgreSQL tables run it at a quiet time, since building an index takes time. The package works without it. It was tested on SQLite only.
+
 **Check after updating:**
 - Published or custom views that read `$conversation->participants` of a group in the chat list, the join dialog or the invite page now load it on first use (an error with `Model::preventLazyLoading()`).
 - A subclass that overrides a download method needs its own `#[Renderless]`, and one that relied on a re-render after a download no longer gets it.

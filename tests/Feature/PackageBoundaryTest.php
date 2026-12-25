@@ -53,7 +53,7 @@ test('every publish tag yields package files only', function (string $tag, strin
     'laravel assets' => ['laravel-assets', '~^dist/~'],
     'translations' => ['wirechat-translations', '~^lang/(de|en|fr|tr)/(chat|chats|new|pages|validation|widgets)\.php$~'],
     'config' => ['wirechat-config', '~^config/wirechat\.php$~'],
-    'migrations' => ['wirechat-migrations', '~^database/migrations/\d{4}_\d{2}_\d{2}_\d{6}_create_wirechat_\w+_table\.php$~'],
+    'migrations' => ['wirechat-migrations', '~^database/migrations/\d{4}_\d{2}_\d{2}_\d{6}_(create_wirechat_\w+_table|add_wirechat_\w+_indexes)\.php$~'],
     'morph upgrade' => ['wirechat-update-morphs-migration', '~^stubs/upgradeMorphColumns\.stub$~'],
     '0.4 upgrade' => ['wirechat-upgrade-0.4', '~^stubs/add_participant_id_to_messages_table\.stub$~'],
 ]);
