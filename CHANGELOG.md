@@ -10,6 +10,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixes: group admin, drawers, group info, chat list and query counts
+- `dismissAdmin` only demotes and `makeAdmin` only promotes. Both toggled, so a stale dialog could make a participant an admin. Code that relied on the toggle needs to call the other method.
+- Security: the chat and chat list drawers drop a `panel` argument that names no registered panel, as the modal already did.
+- Group info recounts members when it rerenders.
+- The chat list keeps its loaded chats on `refresh`, `refresh-chats` and new message notifications, instead of going back to the first 10.
+- Saving a group name no longer saves the description too. Republish `chat/group/info.blade.php` if you published it.
+- Loading more members, the add member, send invite and new group searches, and the banned list no longer run more queries the more rows they show.
+
 ### Security: Livewire 4.4.13 or newer is required
 **Requires `livewire/livewire` ^4.4.13** (was ^4.0), so that an application cannot install a release with a published advisory: [GHSA-vw9g-2c4c-g767](https://github.com/advisories/GHSA-vw9g-2c4c-g767) (below 4.4.9), [GHSA-mhf7-xp6r-6qrc](https://github.com/advisories/GHSA-mhf7-xp6r-6qrc) (4.3.0 to below 4.4.8) and [GHSA-g3hc-697w-wm82](https://github.com/advisories/GHSA-g3hc-697w-wm82) (up to 4.3.3). If Composer cannot update, run `composer update wirechat/wirechat livewire/livewire`.
 
