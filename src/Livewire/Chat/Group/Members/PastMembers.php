@@ -55,14 +55,14 @@ class PastMembers extends ModalComponent
         $this->initializePanel($this->panel);
 
         abort_unless(auth()->check(), 401);
-        abort_unless(auth()->user()->belongsToConversation($this->conversation), 403, 'You do not have permission to access this resource');
-        abort_if($this->conversation->isPrivate(), 403, 'This feature is only available for groups');
+        abort_unless(auth()->user()->belongsToConversation($this->conversation), 403, __('wirechat::errors.resource_forbidden'));
+        abort_if($this->conversation->isPrivate(), 403, __('wirechat::errors.groups_only'));
 
         $this->conversation = $this->conversation->load('group');
         $this->group = $this->conversation->group;
         $this->authParticipant = $this->conversation->participant(auth()->user());
 
-        abort_unless(Access::group(auth()->user(), 'manageMembers', $this->group, $this->authParticipant), 403, 'You do not have permission to view past members');
+        abort_unless(Access::group(auth()->user(), 'manageMembers', $this->group, $this->authParticipant), 403, __('wirechat::errors.cannot_view_past_members'));
 
         $this->loadPastMembers();
     }
@@ -154,6 +154,6 @@ class PastMembers extends ModalComponent
     #[\Override]
     protected function authorizeDialog(): void
     {
-        abort_unless(Access::group(auth()->user(), 'manageMembers', $this->conversation->group), 403, 'You do not have permission to view past members');
+        abort_unless(Access::group(auth()->user(), 'manageMembers', $this->conversation->group), 403, __('wirechat::errors.cannot_view_past_members'));
     }
 }

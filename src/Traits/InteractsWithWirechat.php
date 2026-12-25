@@ -77,8 +77,8 @@ trait InteractsWithWirechat
      */
     public function createConversationWith(Model $peer, ?string $message = null): ?Conversation
     {
-        abort_unless(Access::createChats($this), 403, 'You do not have permission to create chats.');
-        abort_unless($this->canSendMessageTo($peer), 403, 'You are not allowed to send messages to this user.');
+        abort_unless(Access::createChats($this), 403, __('wirechat::errors.cannot_create_chats'));
+        abort_unless($this->canSendMessageTo($peer), 403, __('wirechat::errors.cannot_message_user'));
 
         $authType = $this->getMorphClass();
         $authId = (string) $this->getKey();
@@ -144,8 +144,8 @@ trait InteractsWithWirechat
      */
     public function sendMessageRequestTo(Model $peer): ?Conversation
     {
-        abort_unless(Access::createChats($this), 403, 'You do not have permission to create chats.');
-        abort_unless($this->canSendMessageTo($peer), 403, 'You are not allowed to send messages to this user.');
+        abort_unless(Access::createChats($this), 403, __('wirechat::errors.cannot_create_chats'));
+        abort_unless($this->canSendMessageTo($peer), 403, __('wirechat::errors.cannot_message_user'));
 
         $authType = $this->getMorphClass();
         $authId = (string) $this->getKey();
@@ -432,7 +432,7 @@ trait InteractsWithWirechat
     {
 
         // abort if is not allowed to create new groups
-        abort_unless(Access::createGroups($this), 403, 'You do not have permission to create groups.');
+        abort_unless(Access::createGroups($this), 403, __('wirechat::errors.cannot_create_groups'));
 
         // Otherwise, create a new conversation
         $conversation = Wirechat::conversationModel();
@@ -525,7 +525,7 @@ trait InteractsWithWirechat
 
             // Optionally, check that the current model is part of the conversation
             if (! $this->belongsToConversation($conversation)) {
-                abort(403, 'You do not have access to this conversation.'); // Exit if not a participant
+                abort(403, __('wirechat::errors.no_conversation_access')); // Exit if not a participant
             }
         }
 

@@ -87,7 +87,7 @@ class Members extends ModalComponent
         $participant = $this->resolveParticipant($participantId);
         $this->authorizeConversationParticipant($participant);
 
-        abort_unless($this->canMessageParticipant($participant), 403, 'You are not allowed to send messages to this user.');
+        abort_unless($this->canMessageParticipant($participant), 403, __('wirechat::errors.cannot_message_user'));
 
         if (! $this->withinRateLimit('chats')) {
             return;
@@ -151,11 +151,11 @@ class Members extends ModalComponent
 
         $this->authorizeConversationParticipant($participant);
 
-        abort_unless(auth()->user()->belongsToConversation($this->conversation), 403, 'You do not have permission to perform this action in this group. Only admins can proceed.');
-        abort_unless(Access::group(auth()->user(), 'manageAdmins', $this->conversation->group), 403, 'Only the group owner can manage admins.');
+        abort_unless(auth()->user()->belongsToConversation($this->conversation), 403, __('wirechat::errors.admins_only_action'));
+        abort_unless(Access::group(auth()->user(), 'manageAdmins', $this->conversation->group), 403, __('wirechat::errors.owner_manages_admins'));
 
         // abort if user participants is owner
-        abort_if($participant->isOwner(), 403, 'Owner role cannot be changed');
+        abort_if($participant->isOwner(), 403, __('wirechat::errors.owner_role_fixed'));
 
         // toggle
         if ($participant->isAdmin()) {
@@ -280,7 +280,7 @@ class Members extends ModalComponent
 
         $this->totalMembersCount = $this->conversation->participants_count ?? 0;
 
-        abort_if($this->conversation->isPrivate(), 403, 'This is a private conversation');
+        abort_if($this->conversation->isPrivate(), 403, __('wirechat::errors.private_conversation'));
 
         $this->authorizeDialog();
 
@@ -289,18 +289,18 @@ class Members extends ModalComponent
         $this->loadParticipants();
     }
 
-    protected function authorizeAdminAction(Participant $participant, string $action = 'manage'): void
+    protected function authorizeAdminAction(Participant $participant, string $action = 'remove'): void
     {
         $this->authorizeConversationParticipant($participant);
 
-        abort_unless(auth()->user()->belongsToConversation($this->conversation), 403, 'You do not have permission to perform this action in this group. Only admins can proceed.');
-        abort_unless(Access::group(auth()->user(), 'manageMembers', $this->conversation->group), 403, 'You do not have permission to perform this action in this group. Only admins can proceed.');
-        abort_if($participant->isOwner(), 403, ucfirst($action).' action cannot target the group owner.');
-        abort_if($participant->isAdmin(), 403, ucfirst($action).' action cannot target another admin.');
+        abort_unless(auth()->user()->belongsToConversation($this->conversation), 403, __('wirechat::errors.admins_only_action'));
+        abort_unless(Access::group(auth()->user(), 'manageMembers', $this->conversation->group), 403, __('wirechat::errors.admins_only_action'));
+        abort_if($participant->isOwner(), 403, __("wirechat::errors.{$action}_owner"));
+        abort_if($participant->isAdmin(), 403, __("wirechat::errors.{$action}_admin"));
         abort_if(
             $participant->participantable_id == auth()->id() && $participant->participantable_type == auth()->user()->getMorphClass(),
             403,
-            'You cannot '.strtolower($action).' yourself from the group.'
+            __("wirechat::errors.{$action}_self")
         );
     }
 
@@ -318,8 +318,8 @@ class Members extends ModalComponent
     {
         $participant->loadMissing('participantable');
 
-        abort_unless((string) $participant->conversation_id === (string) $this->conversation->getKey(), 403, 'This user does not belong to conversation');
-        abort_unless($participant->participantable->belongsToConversation($this->conversation), 403, 'This user does not belong to conversation');
+        abort_unless((string) $participant->conversation_id === (string) $this->conversation->getKey(), 403, __('wirechat::errors.not_in_conversation'));
+        abort_unless($participant->participantable->belongsToConversation($this->conversation), 403, __('wirechat::errors.not_in_conversation'));
     }
 
     protected function removeParticipantFromLoadedList(Participant $participant): void
@@ -346,6 +346,6 @@ class Members extends ModalComponent
     #[\Override]
     protected function authorizeDialog(): void
     {
-        abort_unless(auth()->user()->belongsToConversation($this->conversation), 403, 'You do not have permission to access this resource');
+        abort_unless(auth()->user()->belongsToConversation($this->conversation), 403, __('wirechat::errors.resource_forbidden'));
     }
 }

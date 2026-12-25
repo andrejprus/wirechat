@@ -332,6 +332,8 @@ class WirechatServiceProvider extends ServiceProvider
                 $groupPreviewDisabledBody = json_encode(__('wirechat::chats.settings.notifications.preview_disabled.group_body'), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
                 $groupNotificationFallbackTitle = json_encode(__('wirechat::chat.group.invite_link.page.labels.group_fallback'), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
 
+                $fallbackSenderName = json_encode(__('wirechat::chat.labels.user'), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
+
                 $script = <<<HTML
                              <script>
                                 (function () {
@@ -389,7 +391,7 @@ class WirechatServiceProvider extends ServiceProvider
                                     window.wirechatNotificationListeners[listenerKey] = true;
 
                                     function showNotification(e) {
-                                        const senderName = e.message.sendable?.wirechat_name || 'User';
+                                        const senderName = e.message.sendable?.wirechat_name || {$fallbackSenderName};
                                         const showPreview = e.notification?.show_preview !== false;
                                         const privatePreviewDisabledTitle = {$privatePreviewDisabledTitle};
                                         const privatePreviewDisabledBody = {$privatePreviewDisabledBody};

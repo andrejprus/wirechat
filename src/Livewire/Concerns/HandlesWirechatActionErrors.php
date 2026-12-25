@@ -33,13 +33,13 @@ trait HandlesWirechatActionErrors
 
         if ($message === '') {
             $message = match ($status) {
-                401 => 'You must be signed in to continue.',
-                403 => 'You do not have permission to perform this action.',
-                404 => 'This group action is no longer available.',
-                405 => 'This action is not available here.',
-                410 => 'This invite is no longer active.',
-                422 => 'This action cannot be completed.',
-                default => 'Something went wrong. Please try again.',
+                401 => __('wirechat::errors.signed_in_required'),
+                403 => __('wirechat::errors.action_forbidden'),
+                404 => __('wirechat::errors.group_action_gone'),
+                405 => __('wirechat::errors.action_unavailable'),
+                410 => __('wirechat::errors.invite_no_longer_active'),
+                422 => __('wirechat::errors.action_incomplete'),
+                default => __('wirechat::errors.unexpected'),
             };
         }
 

@@ -1,5 +1,5 @@
 @php
-    $appName = config('app.name', 'this app');
+    $appName = config('app.name', __('wirechat::chat.labels.this_app'));
 @endphp
 
 <div class="flex min-h-full flex-col bg-zinc-50 text-zinc-900 dark:bg-zinc-900 dark:text-zinc-100">

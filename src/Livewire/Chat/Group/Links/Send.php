@@ -195,8 +195,8 @@ class Send extends ModalComponent
         abort_unless($this->panel()->hasGroupInvitations(), 404);
 
         abort_unless(auth()->check(), 401);
-        abort_unless(auth()->user()->belongsToConversation($this->conversation), 403, 'You do not have permission to access this resource');
-        abort_if($this->conversation->isPrivate(), 403, 'This feature is only available for groups');
+        abort_unless(auth()->user()->belongsToConversation($this->conversation), 403, __('wirechat::errors.resource_forbidden'));
+        abort_if($this->conversation->isPrivate(), 403, __('wirechat::errors.groups_only'));
 
         $this->conversation = $this->conversation->load('group');
         $this->group = $this->conversation->group;
@@ -207,7 +207,7 @@ class Send extends ModalComponent
         abort_unless(
             $this->invite->inviteable_type === $this->group->getMorphClass() && (string) $this->invite->inviteable_id === (string) $this->group->getKey(),
             404,
-            'Invite link not found for this group'
+            __('wirechat::errors.link_not_found')
         );
 
         $this->selectedMembers = collect();
@@ -255,10 +255,10 @@ class Send extends ModalComponent
         abort_unless(
             Access::group(auth()->user(), 'inviteViaLink', $this->conversation->group),
             403,
-            'You do not have permission to send group invite links'
+            __('wirechat::errors.cannot_send_links')
         );
 
-        abort_unless($this->invite->is_primary || Access::group(auth()->user(), 'manageInvites', $this->conversation->group, $this->authParticipant), 403, 'You do not have permission to send this invite link');
+        abort_unless($this->invite->is_primary || Access::group(auth()->user(), 'manageInvites', $this->conversation->group, $this->authParticipant), 403, __('wirechat::errors.cannot_send_this_link'));
     }
 
     #[\Override]

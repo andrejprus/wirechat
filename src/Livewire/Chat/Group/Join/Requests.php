@@ -61,13 +61,13 @@ class Requests extends ModalComponent
 
         abort_unless(auth()->check(), 401);
         abort_unless(auth()->user()->belongsToConversation($this->conversation), 403);
-        abort_if($this->conversation->isPrivate(), 403, 'This feature is only available for groups');
+        abort_if($this->conversation->isPrivate(), 403, __('wirechat::errors.groups_only'));
 
         $this->conversation = $this->conversation->load('group.cover');
         $this->group = $this->conversation->group;
         $this->authParticipant = $this->conversation->participant(auth()->user());
 
-        abort_unless(Access::group(auth()->user(), 'manageJoinRequests', $this->group, $this->authParticipant), 403, 'Only admins can manage join requests.');
+        abort_unless(Access::group(auth()->user(), 'manageJoinRequests', $this->group, $this->authParticipant), 403, __('wirechat::errors.admins_manage_requests'));
 
         $this->syncLoadedRequests();
     }
@@ -203,7 +203,7 @@ class Requests extends ModalComponent
     {
         $reviewedBy = auth()->user();
 
-        abort_unless(Access::group($reviewedBy, 'manageJoinRequests', $this->conversation->group), 403, 'Only admins can manage join requests.');
+        abort_unless(Access::group($reviewedBy, 'manageJoinRequests', $this->conversation->group), 403, __('wirechat::errors.admins_manage_requests'));
 
         return $reviewedBy;
     }
@@ -289,6 +289,6 @@ class Requests extends ModalComponent
     #[\Override]
     protected function authorizeDialog(): void
     {
-        abort_unless(Access::group(auth()->user(), 'manageJoinRequests', $this->conversation->group), 403, 'Only admins can manage join requests.');
+        abort_unless(Access::group(auth()->user(), 'manageJoinRequests', $this->conversation->group), 403, __('wirechat::errors.admins_manage_requests'));
     }
 }

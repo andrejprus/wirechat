@@ -246,14 +246,14 @@ class Conversation extends Model
             abort_if(
                 $participant->isBannedByAdmin(),
                 403,
-                'Cannot add '.$user->wirechat_name.' because they were banned from the group by an Admin.'
+                __('wirechat::errors.add_banned_by_admin', ['member' => $user->wirechat_name])
             );
 
             // Abort if the participant exited themselves
             abort_if(
                 $participant->hasExited(),
                 403,
-                'Cannot add '.$user->wirechat_name.' because they left the group.'
+                __('wirechat::errors.add_left_sentence', ['member' => $user->wirechat_name])
             );
 
             // Check if the participant was removed by an admin or owner
@@ -262,7 +262,7 @@ class Conversation extends Model
                 abort_if(
                     ! $undoAdminRemovalAction,
                     403,
-                    'Cannot add '.$user->wirechat_name.' because they were removed from the group by an Admin.'
+                    __('wirechat::errors.add_removed_by_admin', ['member' => $user->wirechat_name])
                 );
 
                 // If undoAdminRemovalAction is true, remove admin removal actions and return the participant
@@ -276,7 +276,7 @@ class Conversation extends Model
             }
 
             // Abort if the participant is already in the group and has not exited
-            abort(422, 'Participant is already in the conversation.');
+            abort(422, __('wirechat::errors.already_participant'));
         }
 
         // Validate participant limits for private or self conversations
@@ -284,7 +284,7 @@ class Conversation extends Model
             abort_if(
                 $this->participants()->count() >= 2,
                 422,
-                'Private conversations cannot have more than two participants.'
+                __('wirechat::errors.private_two_only')
             );
         }
 
@@ -292,7 +292,7 @@ class Conversation extends Model
             abort_if(
                 $this->participants()->count() >= 1,
                 422,
-                'Self conversations cannot have more than one participant.'
+                __('wirechat::errors.self_one_only')
             );
         }
 
@@ -325,7 +325,7 @@ class Conversation extends Model
 
     private function rejoinOrAdd(Model|Authenticatable $user, Model|Authenticatable|null $reviewedBy): Participant
     {
-        abort_if($this->isPrivate() || $this->isSelf(), 403, 'Only groups can be joined via invite links.');
+        abort_if($this->isPrivate() || $this->isSelf(), 403, __('wirechat::errors.invite_groups_only'));
 
         /** @var Participant|null $participant */
         $participant = $this->participants()
@@ -341,7 +341,7 @@ class Conversation extends Model
         abort_if(
             $participant->isBannedByAdmin(),
             403,
-            'You cannot join this group because you were banned by an admin.'
+            __('wirechat::errors.join_banned')
         );
 
         if ($participant->isRemovedByAdmin() && ! $participant->hasExited()) {
@@ -377,7 +377,7 @@ class Conversation extends Model
             return $participant->refresh();
         }
 
-        abort(422, 'Participant is already in the conversation.');
+        abort(422, __('wirechat::errors.already_participant'));
     }
 
     /**
@@ -494,12 +494,12 @@ class Conversation extends Model
 
     public function createMessageRequestFor(Model|Authenticatable $recipient, Model|Authenticatable|null $sender = null): MessageRequest
     {
-        abort_if(! $this->isPrivate(), 403, 'Message requests are only available for private conversations.');
+        abort_if(! $this->isPrivate(), 403, __('wirechat::errors.request_private_only'));
 
         $sender ??= auth()->user();
 
-        abort_if(! $sender, 403, 'A sender is required to create a message request.');
-        abort_if($recipient->belongsToConversation($this), 422, 'Participant is already in the conversation.');
+        abort_if(! $sender, 403, __('wirechat::errors.request_needs_sender'));
+        abort_if($recipient->belongsToConversation($this), 422, __('wirechat::errors.already_participant'));
 
         $existingRequest = $this->pendingMessageRequestFor($recipient);
 
@@ -524,11 +524,11 @@ class Conversation extends Model
 
     public function acceptMessageRequestFor(Model|Authenticatable $recipient, Model|Authenticatable|null $reviewedBy = null): Participant
     {
-        abort_if(! $this->isPrivate(), 403, 'Message requests are only available for private conversations.');
+        abort_if(! $this->isPrivate(), 403, __('wirechat::errors.request_private_only'));
 
         $request = $this->pendingMessageRequestFor($recipient);
 
-        abort_if(! $request, 404, 'Message request not found.');
+        abort_if(! $request, 404, __('wirechat::errors.request_not_found'));
 
         /** @var Participant|null $participant */
         $participant = $this->participants()
@@ -554,7 +554,7 @@ class Conversation extends Model
 
     public function dismissMessageRequestFor(Model|Authenticatable $recipient, Model|Authenticatable|null $reviewedBy = null): ?MessageRequest
     {
-        abort_if(! $this->isPrivate(), 403, 'Message requests are only available for private conversations.');
+        abort_if(! $this->isPrivate(), 403, __('wirechat::errors.request_private_only'));
 
         $request = $this->pendingMessageRequestFor($recipient);
 
@@ -1152,7 +1152,7 @@ class Conversation extends Model
     public function deleteFor(Model|Authenticatable $user): ?bool
     {
         // Ensure the participant belongs to the conversation
-        abort_unless($user->belongsToConversation($this), 403, 'User does not belong to conversation');
+        abort_unless($user->belongsToConversation($this), 403, __('wirechat::errors.user_not_in_conversation'));
 
         // Clear conversation history for this user
         $this->clearFor($user);
@@ -1206,7 +1206,7 @@ class Conversation extends Model
     public function clearFor(Model|Authenticatable $user)
     {
         // Ensure the participant belongs to the conversation
-        abort_unless($user->belongsToConversation($this), 403, 'User does not belong to conversation');
+        abort_unless($user->belongsToConversation($this), 403, __('wirechat::errors.user_not_in_conversation'));
 
         // Update the participant's `conversation_cleared_at` to the current timestamp
         $this->participant($user)->update(['conversation_cleared_at' => now()]);

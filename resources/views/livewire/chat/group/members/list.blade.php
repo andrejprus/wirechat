@@ -100,7 +100,7 @@
 
                                 <div class="grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)_auto] gap-x-2">
                                     <h6 @class(['transition-all truncate group-hover:underline col-start-1 min-w-0' ])>
-                                        {{ $loopParticipantIsAuth ? 'You' : $participant->participantable->wirechat_name }}</h6>
+                                        {{ $loopParticipantIsAuth ? __('wirechat::chat.labels.you') : $participant->participantable->wirechat_name }}</h6>
                                         @if ($participant->isOwner()|| $participant->isAdmin())
                                         <span  style="background-color: var(--wirechat-primary-color);" class=" col-start-2 row-start-1 row-span-2 self-center whitespace-nowrap shrink-0 dark:text-white text-xs font-medium ml-auto px-2.5 py-px rounded-sm ">
                                             {{$participant->isOwner()? __('wirechat::chat.group.members.labels.owner'): __('wirechat::chat.group.members.labels.admin')}}

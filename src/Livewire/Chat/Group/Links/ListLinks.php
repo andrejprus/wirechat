@@ -67,7 +67,7 @@ class ListLinks extends Component
 
         abort_unless(auth()->check(), 401);
         abort_unless(auth()->user()->belongsToConversation($this->conversation), 403, $message);
-        abort_if($this->conversation->isPrivate(), 403, 'This feature is only available for groups');
+        abort_if($this->conversation->isPrivate(), 403, __('wirechat::errors.groups_only'));
 
         abort_unless(Access::group(auth()->user(), 'manageInvites', $this->conversation->loadMissing('group')->group), 403, $message);
     }

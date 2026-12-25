@@ -41,7 +41,7 @@
     @elseif ($conversation->isGroup() && !$conversation->group?->allowsMembersToSendMessages() && !$authIsAdmin)
         <div
             class="dark:bg-[var(--wc-dark-secondary)]  bg-[var(--wc-light-secondary)] w-full text-center text-gray-600 dark:text-gray-200 justify-center text-sm flex py-4 ">
-            Only admins can send messages
+            {{ __('wirechat::chat.labels.only_admins_can_send') }}
         </div>
     @elseif ($conversation->isPrivate() && ! $this->canSendMessage())
         <div
@@ -180,7 +180,7 @@
                                             </button>
                                             <video src="{{ $mediaItem->temporaryUrl() }}" preload="metadata" playsinline
                                                 class="block h-full max-w-full rounded-lg object-contain">
-                                                your browser does not support html5 video
+                                                {{ __('wirechat::chat.labels.video_unsupported') }}
                                             </video>
                                         </div>
                                     @endif
@@ -300,7 +300,7 @@
 
                         {{-- Message being replied to --}}
                         <p class="truncate text-sm text-gray-500 dark:text-gray-200 max-w-md">
-                            {{ $replyMessage->body != '' ? $replyMessage->body : ($replyMessage->hasAttachment() ? 'Attachment' : '') }}
+                            {{ $replyMessage->body != '' ? $replyMessage->body : ($replyMessage->hasAttachment() ? __('wirechat::chat.labels.attachment') : '') }}
                         </p>
 
                     </section>
@@ -647,7 +647,7 @@
                                     (error) => {
                                         // this.isUploading = false;
                                         fileProgress[index] = -1; // Mark as failed
-                                        $dispatch('wirechat-toast', { type: 'error', message: `Validation error: ${error}` });
+                                        $dispatch('wirechat-toast', { type: 'error', message: @js(__('wirechat::chat.labels.validation_error')).replace(':error', () => error) });
                                     },
                                     (event) => {
                                         fileProgress[index] = event.detail.progress; // Update per-file progress

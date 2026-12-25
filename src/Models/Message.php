@@ -364,7 +364,7 @@ class Message extends Model
         // Resolve this user's participant in the conversation
         $actorParticipant = $conversation->participant($user);
 
-        abort_unless($actorParticipant != null, 403, 'You do not belong to this conversation');
+        abort_unless($actorParticipant != null, 403, __('wirechat::errors.you_not_in_conversation'));
 
         // Create an action with PARTICIPANT as actor
         $this->actions()->create([
@@ -406,10 +406,10 @@ class Message extends Model
         $message = $this;
 
         // Make sure auth belongs to conversation for this message
-        abort_unless($user->belongsToConversation($conversation), 403, 'You do not belong to this conversation');
+        abort_unless($user->belongsToConversation($conversation), 403, __('wirechat::errors.you_not_in_conversation'));
 
         // make sure user owns message OR allow if is admin in group
-        abort_unless($message->ownedBy($user) || ($participant->isAdmin() && $message->conversation->isGroup()), 403, 'You do not have permission to delete this message');
+        abort_unless($message->ownedBy($user) || ($participant->isAdmin() && $message->conversation->isGroup()), 403, __('wirechat::errors.cannot_delete_message'));
 
         // if message has reply then only-soft delete it
         if ($message->hasReply()) {

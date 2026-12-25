@@ -47,8 +47,8 @@ class Banned extends ModalComponent
         $this->initializePanel($this->panel);
 
         abort_unless(auth()->check(), 401);
-        abort_unless(auth()->user()->belongsToConversation($this->conversation), 403, 'You do not have permission to access this resource');
-        abort_if($this->conversation->isPrivate(), 403, 'This feature is only available for groups');
+        abort_unless(auth()->user()->belongsToConversation($this->conversation), 403, __('wirechat::errors.resource_forbidden'));
+        abort_if($this->conversation->isPrivate(), 403, __('wirechat::errors.groups_only'));
 
         $this->conversation = $this->conversation->load('group');
         $this->group = $this->conversation->group;
@@ -73,7 +73,7 @@ class Banned extends ModalComponent
             ->whereKey($participantId)
             ->firstOrFail();
         /** @var Participant $participant */
-        abort_unless($participant->isBannedByAdmin(), 404, 'Member is not banned.');
+        abort_unless($participant->isBannedByAdmin(), 404, __('wirechat::errors.not_banned'));
 
         $participant->liftBanByAdmin();
 

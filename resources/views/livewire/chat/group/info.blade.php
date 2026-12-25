@@ -55,7 +55,7 @@
                         @else
                             <button type="button" aria-label="{{ __('wirechat::chat.accessibility.delete_photo') }}" wire:target="photo" wire:loading.attr="disabled"
                                 class="disabled:cursor-not-allowed bottom-0 inset-x-0 bg-gray-500/40 hover:bg-gray-500/80 m-0 p-0 border-0  dark:bg-white/40  dark:hover:bg-gray-700 transition-colors  text-red-800 flex items-center justify-center  absolute "
-                                wire:confirm="Are you sure you want to delete photo ?" wire:click="deletePhoto">
+                                wire:confirm="{{ __('wirechat::chat.group.info.actions.delete_photo.confirmation_message') }}" wire:click="deletePhoto">
                                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
                                     stroke-width="1.5" stroke="currentColor" class="size-6 w-5 h-5">
                                     <path stroke-linecap="round" stroke-linejoin="round"

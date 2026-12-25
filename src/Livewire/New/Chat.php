@@ -88,7 +88,7 @@ class Chat extends ModalComponent
         $model = $this->resolvePanelSearchResult($id, $class);
 
         if ($model instanceof Model) {
-            abort_unless(auth()->user()->canSendMessageTo($model), 403, 'You are not allowed to send messages to this user.');
+            abort_unless(auth()->user()->canSendMessageTo($model), 403, __('wirechat::errors.cannot_message_user'));
         }
 
         return $model;

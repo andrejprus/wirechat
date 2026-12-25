@@ -230,7 +230,7 @@ class Group extends ModalComponent
     {
 
         abort_unless(auth()->check(), 401);
-        abort_unless(Access::createGroups(auth()->user()), 403, 'You do not have permission to create groups.');
+        abort_unless(Access::createGroups(auth()->user()), 403, __('wirechat::errors.cannot_create_groups'));
 
         $this->selectedMembers = collect();
     }

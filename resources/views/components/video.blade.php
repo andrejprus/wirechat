@@ -42,7 +42,7 @@
         @if ($mediaHeight) height="{{ $mediaHeight }}" @endif
         class="absolute inset-0 block h-full w-full rounded-xl object-contain"
     >
-        your browser does not support html5 video
+        {{ __('wirechat::chat.labels.video_unsupported') }}
     </video>
 
         @if ($controls==true)

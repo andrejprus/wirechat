@@ -49,14 +49,14 @@ class Links extends ModalComponent
         abort_unless($this->panel()->hasGroupInvitations(), 404);
 
         abort_unless(auth()->check(), 401);
-        abort_unless(auth()->user()->belongsToConversation($this->conversation), 403, 'You do not have permission to access this resource');
-        abort_if($this->conversation->isPrivate(), 403, 'This feature is only available for groups');
+        abort_unless(auth()->user()->belongsToConversation($this->conversation), 403, __('wirechat::errors.resource_forbidden'));
+        abort_if($this->conversation->isPrivate(), 403, __('wirechat::errors.groups_only'));
 
         $this->conversation = $this->conversation->load('group.cover');
         $this->group = $this->conversation->group;
         $this->authParticipant = $this->conversation->participant(auth()->user());
 
-        abort_unless($this->canUseInviteLinks(), 403, 'You do not have permission to use group invite links');
+        abort_unless($this->canUseInviteLinks(), 403, __('wirechat::errors.cannot_use_links'));
 
         $this->invite = $this->resolvePrimaryInvite();
     }
@@ -87,7 +87,7 @@ class Links extends ModalComponent
 
     public function resetLink(): void
     {
-        abort_unless(Access::group(auth()->user(), 'manageInvites', $this->conversation->group), 403, 'You do not have permission to reset group invite links');
+        abort_unless(Access::group(auth()->user(), 'manageInvites', $this->conversation->group), 403, __('wirechat::errors.cannot_reset_links'));
 
         $this->invite->revoke();
         $this->invite = $this->createInvite(primary: true);
@@ -124,6 +124,6 @@ class Links extends ModalComponent
     #[\Override]
     protected function authorizeDialog(): void
     {
-        abort_unless(Access::group(auth()->user(), 'inviteViaLink', $this->conversation->group), 403, 'You do not have permission to use group invite links');
+        abort_unless(Access::group(auth()->user(), 'inviteViaLink', $this->conversation->group), 403, __('wirechat::errors.cannot_use_links'));
     }
 }

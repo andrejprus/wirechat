@@ -100,7 +100,7 @@ $unreadIndicatorType = $this->panel()->getUnreadIndicatorType();
                 @if ($showUnreadStatus)
                     @if ($unreadIndicatorType === UnreadIndicatorType::Count)
                         <div x-show="selectedConversationId != conversationID" dusk="unreadMessagesCount" class="flex shrink-0 flex-col items-end text-center">
-                            <span class="sr-only">unread messages count</span>
+                            <span class="sr-only">{{ __('wirechat::chat.accessibility.unread_count') }}</span>
                             <span
                                 class="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-(--wc-primary-600) px-1.5 text-[11px] font-semibold leading-none tabular-nums text-white"
                             >
@@ -110,7 +110,7 @@ $unreadIndicatorType = $this->panel()->getUnreadIndicatorType();
                     @else
                         <div x-show="selectedConversationId != conversationID" dusk="unreadMessagesDot" class="flex shrink-0 items-center">
                             {{-- Dots icon --}}
-                            <span dusk="unreadDotItem" class="sr-only">unread dot</span>
+                            <span dusk="unreadDotItem" class="sr-only">{{ __('wirechat::chat.accessibility.unread_dot') }}</span>
                             <svg @style(['color:var(--wc-brand-primary)']) xmlns="http://www.w3.org/2000/svg" width="10" height="10"
                                 fill="currentColor" class="bi bi-dot size-2.5" viewBox="6.5 6.5 3 3">
                                 <path d="M8 9.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z" />

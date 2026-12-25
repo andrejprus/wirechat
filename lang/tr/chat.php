@@ -6,6 +6,10 @@ return [
      * Chat
      *------------------------*/
     'labels' => [
+        'only_admins_can_send' => 'Yalnızca yöneticiler mesaj gönderebilir',
+        'video_unsupported' => 'tarayıcınız HTML5 videoyu desteklemiyor',
+        'validation_error' => 'Doğrulama hatası: :error',
+        'this_app' => 'bu uygulama',
         'edited' => 'düzenlendi',
         'message_actions' => 'Mesaj işlemleri',
 
@@ -191,6 +195,9 @@ return [
                 ],
             ],
             'actions' => [
+                'delete_photo' => [
+                    'confirmation_message' => 'Fotoğrafı silmek istediğinizden emin misiniz?',
+                ],
                 'delete_group' => [
                     'label' => 'Grubu Sil',
                     'confirmation_message' => 'Bu grubu silmek istediğinizden emin misiniz?',
@@ -680,6 +687,9 @@ return [
      * Accessible names of controls without visible text
      *------------------------*/
     'accessibility' => [
+        'unread_count' => 'okunmamış mesaj sayısı',
+        'unread_dot' => 'okunmadı',
+        'disappearing' => 'kaybolan mesajlar',
         'close' => 'Kapat',
         'back' => 'Geri',
         'message' => 'Mesaj',

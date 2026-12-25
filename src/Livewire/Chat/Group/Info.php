@@ -203,11 +203,11 @@ class Info extends ModalComponent
         abort_unless(auth()->check(), 401);
         abort_unless($this->panel()->hasDeleteChatAction(), 403);
 
-        abort_unless(auth()->user()->belongsToConversation($this->conversation), 403, 'Forbidden: You do not have permission to delete this group.');
+        abort_unless(auth()->user()->belongsToConversation($this->conversation), 403, __('wirechat::errors.cannot_delete_group'));
 
-        abort_if($this->conversation->isPrivate(), 403, 'Operation not allowed: Private chats cannot be deleted.');
+        abort_if($this->conversation->isPrivate(), 403, __('wirechat::errors.cannot_delete_private'));
 
-        abort_unless(Access::group(auth()->user(), 'deleteGroup', $this->conversation->group), 403, 'Forbidden: You do not have permission to delete this group.');
+        abort_unless(Access::group(auth()->user(), 'deleteGroup', $this->conversation->group), 403, __('wirechat::errors.cannot_delete_group'));
 
         // Ensure all participants are removed before deleting the group
         $participantCount = $this->conversation->participants()
@@ -215,7 +215,7 @@ class Info extends ModalComponent
             ->where('role', '!=', ParticipantRole::OWNER)
             ->count();
 
-        abort_unless($participantCount == 0, 403, 'Cannot delete group: Please remove all members before attempting to delete the group.');
+        abort_unless($participantCount == 0, 403, __('wirechat::errors.remove_members_first'));
 
         // handle widget termination
         $this->handleComponentTermination(
@@ -242,7 +242,7 @@ class Info extends ModalComponent
         $auth = auth()->user();
 
         // make sure owner if group cannot be removed from chat
-        abort_if($auth->isOwnerOf($this->conversation), 403, 'Owner cannot exit conversation');
+        abort_if($auth->isOwnerOf($this->conversation), 403, __('wirechat::errors.owner_cannot_exit'));
 
         // delete conversation
         $auth->exitConversation($this->conversation);
@@ -306,6 +306,6 @@ class Info extends ModalComponent
     #[\Override]
     protected function authorizeDialog(): void
     {
-        abort_unless(auth()->user()->belongsToConversation($this->conversation), 403, 'You do not have permission to access this resource');
+        abort_unless(auth()->user()->belongsToConversation($this->conversation), 403, __('wirechat::errors.resource_forbidden'));
     }
 }

@@ -120,7 +120,7 @@ class AddMembers extends ModalComponent
         $model = $this->resolveGroupAddableSearchResult($id, $class);
 
         if ($model) {
-            abort_if($model->belongsToConversation($this->conversation), 403, $model->wirechat_name.' Is already a member');
+            abort_if($model->belongsToConversation($this->conversation), 403, __('wirechat::errors.already_member', ['member' => $model->wirechat_name]));
 
             if ($this->newTotalCount >= $this->panel()->getMaxGroupMembers()) {
                 return $this->dispatch('show-member-limit-error');
@@ -132,15 +132,15 @@ class AddMembers extends ModalComponent
                 $this->dispatch(
                     'wirechat-toast',
                     type: ToastType::Warning->value,
-                    message: 'Cannot add '.$model->wirechat_name.' because they were banned from the group by an Admin.'
+                    message: __('wirechat::errors.add_banned_by_admin', ['member' => $model->wirechat_name])
                 );
 
                 return;
             }
-            abort_if($participant?->hasExited(), 403, 'Cannot add '.$model->wirechat_name.' because they left the group');
+            abort_if($participant?->hasExited(), 403, __('wirechat::errors.add_left', ['member' => $model->wirechat_name]));
 
             if ($participant?->isRemovedByAdmin()) {
-                abort_unless($this->authParticipant?->isAdmin(), 403, 'Cannot add '.$model->wirechat_name.' because they were removed from the group by an Admin.');
+                abort_unless($this->authParticipant?->isAdmin(), 403, __('wirechat::errors.add_removed_by_admin', ['member' => $model->wirechat_name]));
             }
 
             $this->selectedMembers->push($model);
@@ -189,7 +189,7 @@ class AddMembers extends ModalComponent
 
         abort_unless(auth()->check(), 401);
         abort_unless(auth()->user()->belongsToConversation($this->conversation), 403);
-        abort_if($this->conversation->isPrivate(), 403, 'Cannot add members to private conversation');
+        abort_if($this->conversation->isPrivate(), 403, __('wirechat::errors.private_no_members'));
 
         $this->conversation = $this->conversation->load('group')->loadCount('participants');
         $this->group = $this->conversation->group;
@@ -218,7 +218,7 @@ class AddMembers extends ModalComponent
         abort_unless(
             Access::group(auth()->user(), 'addMembers', $this->conversation->group),
             403,
-            'You do not have permission to add members to this group'
+            __('wirechat::errors.cannot_add_members')
         );
     }
 
@@ -239,7 +239,7 @@ class AddMembers extends ModalComponent
         }
 
         if ($member->belongsToConversation($this->conversation)) {
-            $this->dispatch('wirechat-toast', type: ToastType::Error->value, message: $member->wirechat_name.' is already a member of this group.');
+            $this->dispatch('wirechat-toast', type: ToastType::Error->value, message: __('wirechat::errors.already_in_group', ['member' => $member->wirechat_name]));
 
             return false;
         }
@@ -247,19 +247,19 @@ class AddMembers extends ModalComponent
         $participant = $this->conversation->participant($member, withoutGlobalScopes: true);
 
         if ($participant?->isBannedByAdmin()) {
-            $this->dispatch('wirechat-toast', type: ToastType::Error->value, message: 'Cannot add '.$member->wirechat_name.' because they are banned from this group.');
+            $this->dispatch('wirechat-toast', type: ToastType::Error->value, message: __('wirechat::errors.add_banned', ['member' => $member->wirechat_name]));
 
             return false;
         }
 
         if ($participant?->hasExited()) {
-            $this->dispatch('wirechat-toast', type: ToastType::Error->value, message: 'Cannot add '.$member->wirechat_name.' because they left this group.');
+            $this->dispatch('wirechat-toast', type: ToastType::Error->value, message: __('wirechat::errors.add_left_this', ['member' => $member->wirechat_name]));
 
             return false;
         }
 
         if ($participant?->isRemovedByAdmin() && ! $this->authParticipant?->isAdmin()) {
-            $this->dispatch('wirechat-toast', type: ToastType::Error->value, message: 'Cannot add '.$member->wirechat_name.' because they were removed from this group by an admin.');
+            $this->dispatch('wirechat-toast', type: ToastType::Error->value, message: __('wirechat::errors.add_removed_this', ['member' => $member->wirechat_name]));
 
             return false;
         }

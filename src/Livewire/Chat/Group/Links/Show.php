@@ -45,21 +45,21 @@ class Show extends ModalComponent
         abort_unless($this->panel()->hasGroupInvitations(), 404);
 
         abort_unless(auth()->check(), 401);
-        abort_unless(auth()->user()->belongsToConversation($this->conversation), 403, 'You do not have permission to access this resource');
-        abort_if($this->conversation->isPrivate(), 403, 'This feature is only available for groups');
+        abort_unless(auth()->user()->belongsToConversation($this->conversation), 403, __('wirechat::errors.resource_forbidden'));
+        abort_if($this->conversation->isPrivate(), 403, __('wirechat::errors.groups_only'));
 
         $this->conversation = $this->conversation->load('group');
         $this->group = $this->conversation->group;
         $this->authParticipant = $this->conversation->participant(auth()->user());
 
-        abort_unless(Access::group(auth()->user(), 'manageInvites', $this->group, $this->authParticipant), 403, 'You do not have permission to access invite links');
+        abort_unless(Access::group(auth()->user(), 'manageInvites', $this->group, $this->authParticipant), 403, __('wirechat::errors.cannot_access_links'));
 
         abort_unless(
             $this->invite->inviteable_type === $this->group->getMorphClass()
             && (string) $this->invite->inviteable_id === (string) $this->group->getKey()
             && $this->invite->panel_id === $this->panel()->getId(),
             404,
-            'Invite link not found for this group'
+            __('wirechat::errors.link_not_found')
         );
 
         $this->invite = $this->invite->loadMissing('createdBy');
@@ -67,8 +67,8 @@ class Show extends ModalComponent
 
     public function revokeLink(): void
     {
-        abort_unless(Access::group(auth()->user(), 'manageInvites', $this->conversation->group), 403, 'You do not have permission to revoke invite links');
-        abort_if($this->invite->is_primary, 403, 'Primary invite links cannot be revoked here.');
+        abort_unless(Access::group(auth()->user(), 'manageInvites', $this->conversation->group), 403, __('wirechat::errors.cannot_revoke_links'));
+        abort_if($this->invite->is_primary, 403, __('wirechat::errors.primary_link_permanent'));
 
         $this->invite->revoke();
 
@@ -88,6 +88,6 @@ class Show extends ModalComponent
     #[\Override]
     protected function authorizeDialog(): void
     {
-        abort_unless(Access::group(auth()->user(), 'manageInvites', $this->conversation->group), 403, 'You do not have permission to access invite links');
+        abort_unless(Access::group(auth()->user(), 'manageInvites', $this->conversation->group), 403, __('wirechat::errors.cannot_access_links'));
     }
 }

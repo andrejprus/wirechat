@@ -5,6 +5,10 @@ return [
      * Chat
      *------------------------*/
     'labels' => [
+        'only_admins_can_send' => 'Seuls les administrateurs peuvent envoyer des messages',
+        'video_unsupported' => 'Votre navigateur ne prend pas en charge la vidéo HTML5',
+        'validation_error' => 'Erreur de validation : :error',
+        'this_app' => 'cette application',
         'edited' => 'modifié',
         'message_actions' => 'Actions du message',
         'you_replied_to_yourself' => 'Vous vous êtes répondu',
@@ -186,6 +190,9 @@ return [
                 ],
             ],
             'actions' => [
+                'delete_photo' => [
+                    'confirmation_message' => 'Voulez-vous vraiment supprimer la photo ?',
+                ],
                 'delete_group' => [
                     'label' => 'Supprimer le groupe',
                     'confirmation_message' => 'Êtes-vous sûr de vouloir supprimer ce groupe?',
@@ -671,6 +678,9 @@ return [
      * Accessible names of controls without visible text
      *------------------------*/
     'accessibility' => [
+        'unread_count' => 'nombre de messages non lus',
+        'unread_dot' => 'non lu',
+        'disappearing' => 'messages éphémères',
         'close' => 'Fermer',
         'back' => 'Retour',
         'message' => 'Message',

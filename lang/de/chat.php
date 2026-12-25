@@ -6,6 +6,10 @@ return [
      * Chat
      *------------------------*/
     'labels' => [
+        'only_admins_can_send' => 'Nur Admins können Nachrichten senden',
+        'video_unsupported' => 'Dein Browser unterstützt kein HTML5-Video',
+        'validation_error' => 'Validierungsfehler: :error',
+        'this_app' => 'diese App',
         'edited' => 'bearbeitet',
         'message_actions' => 'Nachrichtenaktionen',
 
@@ -197,6 +201,9 @@ return [
                 ],
             ],
             'actions' => [
+                'delete_photo' => [
+                    'confirmation_message' => 'Möchtest du das Foto wirklich löschen?',
+                ],
                 'delete_group' => [
                     'label' => 'Gruppe löschen',
                     'confirmation_message' => 'Möchten Sie diese Gruppe wirklich löschen?',
@@ -694,6 +701,9 @@ return [
      * Accessible names of controls without visible text
      *------------------------*/
     'accessibility' => [
+        'unread_count' => 'Anzahl ungelesener Nachrichten',
+        'unread_dot' => 'ungelesen',
+        'disappearing' => 'selbstlöschende Nachrichten',
         'close' => 'Schließen',
         'back' => 'Zurück',
         'message' => 'Nachricht',

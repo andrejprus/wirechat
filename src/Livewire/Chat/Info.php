@@ -34,7 +34,7 @@ class Info extends ModalComponent
         abort_unless($this->panel()->hasDeleteChatAction(), 403);
 
         abort_unless(auth()->user()->belongsToConversation($this->conversation), 403);
-        abort_unless($this->conversation->isSelf() || $this->conversation->isPrivate(), 403, 'This operation is not available for Groups.');
+        abort_unless($this->conversation->isSelf() || $this->conversation->isPrivate(), 403, __('wirechat::errors.not_for_groups'));
 
         // delete conversation
         $this->conversation->deleteFor(auth()->user());
@@ -93,6 +93,6 @@ class Info extends ModalComponent
     #[\Override]
     protected function authorizeDialog(): void
     {
-        abort_unless(auth()->user()->belongsToConversation($this->conversation), 403, 'You do not have permission to access this resource');
+        abort_unless(auth()->user()->belongsToConversation($this->conversation), 403, __('wirechat::errors.resource_forbidden'));
     }
 }

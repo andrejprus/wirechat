@@ -25,7 +25,7 @@ class InviteController extends Controller
             ->with('inviteable')
             ->firstOrFail();
 
-        abort_unless($invite->isActive(), 410, 'Invite link is no longer active.');
+        abort_unless($invite->isActive(), 410, __('wirechat::errors.invite_link_inactive'));
 
         return $invite;
     }

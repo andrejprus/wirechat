@@ -69,8 +69,8 @@ class Permissions extends ModalComponent
         abort_unless(GroupPermission::tryFrom((string) $field) !== null && is_bool($value), 422);
 
         $this->conversation->getConnection()->transaction(function () use ($user, $field, $value) {
-            abort_unless($this->conversation->isGroup(), 403, 'This feature is only available for groups');
-            abort_unless($user->belongsToConversation($this->conversation), 403, 'You do not have permission to access this resource');
+            abort_unless($this->conversation->isGroup(), 403, __('wirechat::errors.groups_only'));
+            abort_unless($user->belongsToConversation($this->conversation), 403, __('wirechat::errors.resource_forbidden'));
 
             $participant = $this->conversation->participants()
                 ->whereParticipantable($user)
@@ -79,7 +79,7 @@ class Permissions extends ModalComponent
 
             $this->group = Wirechat::groupModelClass()::query()->where('conversation_id', $this->conversation->getKey())->firstOrFail();
 
-            abort_unless($participant instanceof Participant && Access::group($user, 'managePermissions', $this->group, $participant), 403, 'You do not have permission to edit group permissions');
+            abort_unless($participant instanceof Participant && Access::group($user, 'managePermissions', $this->group, $participant), 403, __('wirechat::errors.cannot_edit_permissions'));
 
             $this->group->setAttribute($field, $value)->save();
         });
@@ -90,13 +90,13 @@ class Permissions extends ModalComponent
     public function mount()
     {
         abort_unless(auth()->check(), 401);
-        abort_unless(auth()->user()->belongsToConversation($this->conversation), 403, 'You do not have permission to access this resource');
+        abort_unless(auth()->user()->belongsToConversation($this->conversation), 403, __('wirechat::errors.resource_forbidden'));
 
-        abort_if($this->conversation->isPrivate(), 403, 'This feature is only available for groups');
+        abort_if($this->conversation->isPrivate(), 403, __('wirechat::errors.groups_only'));
 
         $this->group = $this->conversation->group;
 
-        abort_unless(Access::group(auth()->user(), 'managePermissions', $this->group), 403, 'You do not have permission to edit group permissions');
+        abort_unless(Access::group(auth()->user(), 'managePermissions', $this->group), 403, __('wirechat::errors.cannot_edit_permissions'));
 
         $this->setDefaultValues();
     }
