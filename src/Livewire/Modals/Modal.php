@@ -9,11 +9,13 @@ use Illuminate\Support\Reflector;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\On;
 use Livewire\Component;
+use Wirechat\Wirechat\Livewire\Concerns\ChecksPanelArgument;
 use Wirechat\Wirechat\Livewire\Concerns\ModalComponent;
-use Wirechat\Wirechat\PanelRegistry;
 
 class Modal extends Component
 {
+    use ChecksPanelArgument;
+
     public ?string $activeComponent;
 
     /** Only the server may fill this: every entry is mounted as a component. */
@@ -31,9 +33,7 @@ class Modal extends Component
     {
         $componentClass = $this->resolveComponentClass($component);
 
-        if (isset($arguments['panel']) && ! $this->isRegisteredPanel($arguments['panel'])) {
-            unset($arguments['panel']);
-        }
+        $arguments = $this->withoutUnregisteredPanel($arguments);
 
         $id = md5($component.serialize($arguments));
 
@@ -53,17 +53,6 @@ class Modal extends Component
         $this->activeComponent = $id;
 
         $this->dispatch('activeWirechatModalComponentChanged', id: $id);
-    }
-
-    /**
-     * The arguments come from the browser, and PanelRegistry::get() would load
-     * any provider class named there. Accept a panel id, or the class of a
-     * provider the application has registered.
-     */
-    private function isRegisteredPanel(mixed $panel): bool
-    {
-        return is_string($panel)
-            && (isset(app(PanelRegistry::class)->all()[$panel]) || app()->getProvider($panel) !== null);
     }
 
     public function resolveComponentProps(array $attributes, Component $component): Collection

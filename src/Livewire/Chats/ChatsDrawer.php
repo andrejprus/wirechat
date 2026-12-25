@@ -9,10 +9,13 @@ use Illuminate\Support\Reflector;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\On;
 use Livewire\Component;
+use Wirechat\Wirechat\Livewire\Concerns\ChecksPanelArgument;
 use Wirechat\Wirechat\Livewire\Concerns\ModalComponent;
 
 class ChatsDrawer extends Component
 {
+    use ChecksPanelArgument;
+
     public ?string $activeDrawerComponent = null;
 
     /** Only the server may fill this: every entry is mounted as a component. */
@@ -39,6 +42,7 @@ class ChatsDrawer extends Component
     public function openChatListDrawer($component, $arguments = [], $modalAttributes = []): void
     {
         $componentClass = $this->resolveComponentClass($component);
+        $arguments = $this->withoutUnregisteredPanel($arguments);
         $id = md5($component.serialize($arguments));
 
         $arguments = collect($arguments)
