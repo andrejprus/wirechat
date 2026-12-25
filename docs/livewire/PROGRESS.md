@@ -22,6 +22,27 @@ Behaviour to know about:
 - The `refresh` event is now handled by `Chats::refreshLoadedChats()`, which calls `hardRefresh()`, so a subclass override of the latter still runs.
 - Published copies of `chat/group/info.blade.php` keep the old save button until republished.
 
+## Code review fixes (`.unlazy/REVIEW.md`)
+
+Behaviour changes are in `CHANGELOG.md`. Tests: `tests/Feature/ReviewFixesTest.php` unless named.
+
+| Commit | Finding |
+|---|---|
+| `e69e096` | H1: typed text that looks like an encrypted body is not decrypted (Unit/Models/MessageModelTest) |
+| `3fbaee3` | H2: "delete for me" keeps a pending request (MessageRequestFirstContactTest) |
+| `65ffdcf`, `2dfeb78` | H3, R1-R5, R7: parallel writes take turns (`Support\WriteTransaction`, Security/ConcurrentWritesTest) |
+| `81b4704`, `5110153` | "Database is locked" shows a toast in the group dialogs |
+| `b951982`, `5ca591c`, `8424139`, `4bcc6c2`, `14ec25a` | M1-M5 |
+| `c473df3`, `dee994b`, `33fb85b`, `5f24943`, `3a01665` | M3 follow-up (read marking), M6-M9 |
+| `b2f23c2`, `89001e2` | Low list |
+
+Known limits:
+
+- The "busy" toast covers `Chat\Group\*` components only, and not their authorization on hydrate. Accepting or dismissing a message request and the new chat and new group dialogs can still answer 500 if the database stays locked through the retries.
+- `createChatAction="true"` on the chat list component still shows the button on a panel without `createChatAction()`; the dialog answers 403.
+- `Chat::finalizeConversationState()` stays public: it only touches the caller's own read state, as opening the chat does.
+- PHPStan can run out of its 256M limit with a cold result cache; `--memory-limit=1G` passes.
+
 ## Other toggle-style actions, checked and left as they are
 
 | Action | Why |
@@ -42,6 +63,6 @@ Behaviour to know about:
 | 6. Live updates | 6.0 foundation and all blocks. Until then the member count, lists, permissions and group details of other users stay stale until a render. |
 | 7. Clean-up | All rows. |
 
-Also open, from FEATURE_MATRIX.md: persistent middleware, CSP support and the upload size ceiling need a decision. `New\Chat` does not check the panel's create-chat flag (AUDIT.md; confirm the intent before changing).
+Also open, from FEATURE_MATRIX.md: persistent middleware, CSP support and the upload size ceiling need a decision.
 
 Nothing above was verified in a browser.
