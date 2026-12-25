@@ -4,7 +4,7 @@ Audited 2026-12-25 at commit 20c4713; line numbers refer to that state and may h
 
 Conventions
 - "V" = `vendor/livewire/livewire`. "JS" = `V/dist/livewire.esm.js` (line numbers).
-- Usage paths are relative to the project root and are in the shipped package unless marked (demo) or (tests).
+- Usage paths are relative to the project root and are in the shipped package unless marked (application) or (tests).
 - "Since" is 4.0 unless stated. It comes from the release notes and upgrade guide; where neither names the first version it was not checked against old tags.
 - "Adopt: no" means no concrete problem in this code was found that the feature would solve.
 - Nothing here was verified in a browser or by running tests.
@@ -40,7 +40,7 @@ Behaviour changes and deprecations:
 
 ## 2. Config
 
-- **The project has no `config/livewire.php`** (`config/` holds `demo.php`, `view.php`, `wirechat.php`), so `V/config/livewire.php` applies in the demo and each host's own file applies in production. There is nothing to diff.
+- **The project has no `config/livewire.php`** (`config/` holds `view.php`, `wirechat.php`), so `V/config/livewire.php` applies in the application and each host's own file applies in production. There is nothing to diff.
 - Only runtime override found: (tests) `tests/TestCase.php:76` sets `livewire.temporary_file_upload.disk=public`; `tests/Feature/ChatTest.php:1134,1160` set upload `rules`.
 - No `setUpdateRoute`, `setScriptRoute`, `forceAssetInjection` or `addPersistentMiddleware` calls.
 

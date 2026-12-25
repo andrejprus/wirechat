@@ -29,9 +29,9 @@
 - [x] Demo: login, registration and password reset pages instead of the automatic sign-in.
 - [x] Demo: create a group, invite by link or chat, join directly or by admin-approved request, reject a request, revoke a link.
 - [x] Security audit findings fixed; the package fixes have tests in `tests/Feature/Security/`. Behaviour changes are listed in `CHANGELOG.md`.
-- [x] Stylesheets are SCSS (`resources/css/app.scss`, `resources/css/demo.scss`); the built rules match the former CSS build. Breaking for apps that import the old `app.css` (see `CHANGELOG.md`).
-- [x] Logo in the demo (`public/brand/`): chat list header, sign-in pages, favicon. The package's default look has no logo.
-- [x] Icons in the sign-in forms (`resources/demo/views/auth/`).
+- [x] Stylesheets are SCSS (`resources/css/app.scss`, `resources/css/application.scss`); the built rules match the former CSS build. Breaking for apps that import the old `app.css` (see `CHANGELOG.md`).
+- [x] Logo in the application (`public/brand/`): chat list header, sign-in pages, favicon. The package's default look has no logo.
+- [x] Icons in the sign-in forms (`resources/app/views/auth/`).
 - [x] Alignment audit fixes, including widget container queries.
 - [x] Components and views reviewed against the Livewire 4 docs and upgrade guide: listeners use `#[On]`, description autosave on blur restored.
 - [x] Queued jobs fail permanent errors on the first attempt and retry temporary ones; tests run a real database queue worker (`tests/Feature/Queue/`). Queued broadcast events only retry: Laravel's `BroadcastEvent` cannot be failed by `FailOnException`.
@@ -82,7 +82,7 @@ Done. The application runs at https://wirechat.test on a SQLite file.
 In EnvKit: add the project folder as site `wirechat` and set its PHP version to 8.6.0. Run `composer` and `vendor/bin/*` with PHP 8.6 (`~/Library/Application Support/envkit/bin/php86`) first in `PATH`. Then add the custom process and the proxy route described under "Realtime", and turn off the database option of live reload. These are EnvKit settings, not files in this repository.
 
 - Rebuild the CSS (`npm run build`) after changing Blade views.
-- Run `php artisan view:clear` after upgrading the package (compiled views keep old directive output). The demo reads its own switch from `config/demo.php`, so `config:cache`, `route:cache` and `view:cache` work; clear all three before running the tests.
+- Run `php artisan view:clear` after upgrading the package (compiled views keep old directive output). The application reads its environment in config files only, so `config:cache`, `route:cache` and `view:cache` work; clear all three before running the tests.
 
 ## Verified on 2026-12-25
 

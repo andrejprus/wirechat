@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Schema;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\On;
+use Livewire\Attributes\Session;
 use Livewire\Component;
 use Wirechat\Wirechat\Enums\ConversationType;
 use Wirechat\Wirechat\Facades\Wirechat;
@@ -19,6 +20,7 @@ use Wirechat\Wirechat\Livewire\Concerns\InteractsWithUI;
 use Wirechat\Wirechat\Livewire\Concerns\ReceivesLiveUpdates;
 use Wirechat\Wirechat\Livewire\Concerns\Widget;
 use Wirechat\Wirechat\Models\Conversation;
+use Wirechat\Wirechat\Panel;
 use Wirechat\Wirechat\Support\Enums\UnreadIndicatorType;
 use Wirechat\Wirechat\Support\Like;
 
@@ -33,6 +35,8 @@ class Chats extends Component
     use HasPanel, InteractsWithUI, Widget;
     use ReceivesLiveUpdates;
 
+    /** Kept in the session: on the full page, opening a chat mounts this list again. */
+    #[Session(key: 'wirechat_chats_search:{searchSessionScope}')]
     public $search;
 
     /**
@@ -84,6 +88,11 @@ class Chats extends Component
     {
         abort_unless(auth()->check(), 401);
 
+        // A restored search must not filter a list that has no search field to clear it.
+        if (! ($this->chatsSearch ?? Wirechat::getPanel($this->resolvePanelId())?->hasChatsSearch())) {
+            $this->search = null;
+        }
+
         $this->selectedConversationId = request()->conversation;
         $this->pendingInviteToken = session()->pull('wirechat_pending_invite_token');
         $this->pendingInvitePanel = session()->pull('wirechat_pending_invite_panel');
@@ -94,6 +103,32 @@ class Chats extends Component
         $this->cursorCreatedAt = null;
         $this->cursorId = null;
         $this->canLoadMore = false;
+    }
+
+    /**
+     * Each panel, account and layout has its own remembered search. The panel
+     * property is still empty when the session is read on the default panel.
+     */
+    #[Computed(cache: false)]
+    public function searchSessionScope(): string
+    {
+        $user = auth()->user();
+
+        return implode(':', [
+            $this->resolvePanelId(),
+            MorphClassResolver::encode($user?->getMorphClass() ?? 'guest'),
+            $user?->getAuthIdentifier(),
+            $this->widget ? 'widget' : 'page',
+        ]);
+    }
+
+    protected function resolvePanelId(): ?string
+    {
+        if ($this->panel instanceof Panel) {
+            return $this->panel->getId();
+        }
+
+        return $this->panel ?: Wirechat::getDefaultPanel()?->getId();
     }
 
     #[\Override]
@@ -310,6 +345,9 @@ class Chats extends Component
 
     public function updatedSearch($value): void
     {
+        // The field's maxlength is only a browser hint, and this value is stored in the session.
+        $this->search = is_string($this->search) ? mb_substr($this->search, 0, 100) : null;
+
         // Other results: start again from the first page.
         $this->reloadDepth = 0;
         $this->hardRefresh();

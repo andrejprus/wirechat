@@ -60,6 +60,7 @@ use Wirechat\Wirechat\Services\WirechatEncryption;
 use Wirechat\Wirechat\Services\WirechatService;
 use Wirechat\Wirechat\Services\WirechatSettingsManager;
 use Wirechat\Wirechat\Support\Color;
+use Wirechat\Wirechat\Support\InviteLookups;
 use Wirechat\Wirechat\Support\LiveUpdates;
 use Wirechat\Wirechat\View\Composers\ChatFooter;
 use Wirechat\Wirechat\View\Composers\ChatHeader;
@@ -217,6 +218,8 @@ class WirechatServiceProvider extends ServiceProvider
         $this->app->singleton(WirechatSettingsManager::class, fn () => new WirechatSettingsManager);
         // One per request or job: it gathers what changed until the response is sent.
         $this->app->scoped(LiveUpdates::class);
+        // Invite previews are looked up once per request or job, not once per process.
+        $this->app->scoped(InviteLookups::class);
 
         // Register PanelRegistry with auto-discovery
         // Bind PanelRegistry to the container

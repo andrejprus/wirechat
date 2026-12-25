@@ -2,6 +2,7 @@
 
 namespace Wirechat\Wirechat\Livewire\Chat\Group\Links;
 
+use Illuminate\Support\Arr;
 use Illuminate\Support\Carbon;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Locked;
@@ -110,19 +111,19 @@ class Create extends ModalComponent
     /** @see ComponentViewData */
     protected function wirechatViewData(array $data): array
     {
-        $expiry = [];
+        $expiry = Arr::pluck(
+            InviteExpiryPreset::cases(),
+            fn (InviteExpiryPreset $preset) => __('wirechat::chat.group.invite_link.create.options.expiry.'.$preset->value),
+            'value',
+        );
 
-        foreach (InviteExpiryPreset::cases() as $preset) {
-            $expiry[$preset->value] = __('wirechat::chat.group.invite_link.create.options.expiry.'.$preset->value);
-        }
-
-        $usage = [];
-
-        foreach (InviteUsagePreset::cases() as $preset) {
-            $usage[$preset->value] = $preset === InviteUsagePreset::UNLIMITED
+        $usage = Arr::pluck(
+            InviteUsagePreset::cases(),
+            fn (InviteUsagePreset $preset) => $preset === InviteUsagePreset::UNLIMITED
                 ? __('wirechat::chat.group.invite_link.create.options.usage.unlimited')
-                : $preset->value;
-        }
+                : $preset->value,
+            'value',
+        );
 
         $usageKeys = array_map('strval', array_keys($usage));
 

@@ -23,6 +23,7 @@ use Wirechat\Wirechat\Helpers\Helper;
 use Wirechat\Wirechat\Models\Concerns\HasTypedColumns;
 use Wirechat\Wirechat\Models\Scopes\WithoutRemovedMessages;
 use Wirechat\Wirechat\Panel;
+use Wirechat\Wirechat\Support\InviteLookups;
 use Wirechat\Wirechat\Support\MessageMeta;
 use Wirechat\Wirechat\Traits\Actionable;
 
@@ -77,8 +78,10 @@ class Message extends Model
     use HasTypedColumns;
     use SoftDeletes;
 
+    /** @deprecated Not used: lookups are kept per request in {@see InviteLookups}. */
     protected static array $groupInvitePreviewCache = [];
 
+    /** @deprecated Not used: lookups are kept per request in {@see InviteLookups}. */
     protected static array $groupInviteTokenCache = [];
 
     #[\Override]
@@ -518,8 +521,10 @@ class Message extends Model
 
         $cacheKey = "{$resolvedPanel->getId()}:{$token}";
 
-        if (array_key_exists($cacheKey, static::$groupInvitePreviewCache)) {
-            return static::$groupInvitePreviewCache[$cacheKey];
+        $lookups = app(InviteLookups::class);
+
+        if (array_key_exists($cacheKey, $lookups->previews)) {
+            return $lookups->previews[$cacheKey];
         }
 
         $invite = Wirechat::inviteModelClass()::query()
@@ -529,7 +534,7 @@ class Message extends Model
             ->first();
 
         if (! $invite || ! $invite->inviteable instanceof Group) {
-            return static::$groupInvitePreviewCache[$cacheKey] = null;
+            return $lookups->previews[$cacheKey] = null;
         }
 
         /** @var Group $group */
@@ -537,7 +542,7 @@ class Message extends Model
         $group->loadMissing('cover', 'conversation');
         $group->conversation->loadCount('participants');
 
-        return static::$groupInvitePreviewCache[$cacheKey] = [
+        return $lookups->previews[$cacheKey] = [
             'token' => $invite->token,
             'url' => $resolvedPanel->inviteRouteIfRegistered($invite->token),
             'name' => $group->name ?: __('wirechat::chat.group.join.lobby.labels.default_group_name'),
@@ -570,11 +575,13 @@ class Message extends Model
 
         $cacheKey = "{$panel->getId()}:{$this->getKey()}:".md5($body);
 
-        if (array_key_exists($cacheKey, static::$groupInviteTokenCache)) {
-            return static::$groupInviteTokenCache[$cacheKey];
+        $lookups = app(InviteLookups::class);
+
+        if (array_key_exists($cacheKey, $lookups->tokens)) {
+            return $lookups->tokens[$cacheKey];
         }
 
-        return static::$groupInviteTokenCache[$cacheKey] = $this->extractGroupInviteTokenFromText($panel, $body);
+        return $lookups->tokens[$cacheKey] = $this->extractGroupInviteTokenFromText($panel, $body);
     }
 
     protected function extractGroupInviteTokenFromText(Panel $panel, string $text): ?string

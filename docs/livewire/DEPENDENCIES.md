@@ -24,7 +24,7 @@ wirechat.modal (registered by the host layout / @wirechatAssets) -> new.chat, ne
 
 Which dialog opens as modal or drawer is decided by the `actions.open-modal` / `actions.open-chat-drawer` call in the view. `Modal`, `Drawer`, `ChatsDrawer` accept any `ModalComponent` subclass.
 
-Demo Blade pages `views/pages/{chats,chat}.blade.php` embed the same children.
+The Blade pages `views/pages/{chats,chat}.blade.php` embed the same children.
 
 ## Livewire and browser events
 

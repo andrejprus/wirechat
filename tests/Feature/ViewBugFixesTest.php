@@ -26,6 +26,29 @@ it('keeps the invite link sliders in place and sends their value on change only'
         ->assertDontSeeHtml('x-on:input="$wire.set(');
 });
 
+it('lists the invite link slider options in preset order', function () {
+    $owner = User::factory()->create();
+    $conversation = $owner->createGroup('Test');
+
+    $component = Livewire::actingAs($owner)
+        ->test(Create::class, ['conversation' => $conversation, 'panel' => testPanelProvider()->getId()])
+        ->instance();
+
+    $data = (fn (): array => $this->wirechatViewData([]))->call($component);
+    $option = 'wirechat::chat.group.invite_link.create.options.';
+
+    expect($data['expirySliderOptions'])->toBe([
+        '1_hour' => __($option.'expiry.1_hour'),
+        '1_day' => __($option.'expiry.1_day'),
+        '1_week' => __($option.'expiry.1_week'),
+        'never' => __($option.'expiry.never'),
+    ])
+        ->and($data['usageSliderOptions'])->toBe([1 => '1', 10 => '10', 50 => '50', 100 => '100', 'unlimited' => __($option.'usage.unlimited')])
+        ->and($data['usageSliderKeys'])->toBe(['1', '10', '50', '100', 'unlimited'])
+        ->and($data['expirySliderIndex'])->toBe(3)
+        ->and($data['usageSliderIndex'])->toBe(4);
+});
+
 it('closes dialogs in the browser without a request', function (string $component) {
     $owner = User::factory()->create();
     $conversation = $owner->createGroup('Test');

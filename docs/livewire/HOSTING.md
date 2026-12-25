@@ -4,7 +4,7 @@
 
 Do not set `livewire.csp_safe` to `true`. Livewire then ships a build of Alpine that parses expressions itself and understands far less JavaScript than the package's views use: Alpine objects with methods written in `x-data` and `@script` blocks (arrow functions, default parameters, template literals), and statements in `x-init`. `@script` blocks go through Alpine's evaluator; `@assets` scripts are ordinary `<script>` tags that the browser runs itself.
 
-Checked on 2026-12-25 by turning it on in the demo and opening a chat: the console filled with several hundred "CSP Parser Error" and "Undefined variable" messages, and the chat drawer, the chat list drawer, attachments, menus and the list entries did not get their behaviour.
+Checked on 2026-12-25 by turning it on in the application and opening a chat: the console filled with several hundred "CSP Parser Error" and "Undefined variable" messages, and the chat drawer, the chat list drawer, attachments, menus and the list entries did not get their behaviour.
 
 A policy of your own with Livewire's normal build has to allow `'unsafe-eval'` (Alpine evaluates expressions) and inline code: the package has inline `<script>` blocks in its layout and views and `onclick` attributes (`components/actions/close-modal.blade.php`, `copy.blade.php`). A policy with nonces only was not tested; `onclick` attributes cannot carry a nonce.
 
@@ -30,4 +30,4 @@ gzip on;
 gzip_types application/json text/css application/javascript image/svg+xml;
 ```
 
-On the local demo, HTML arrives compressed and the update JSON does not. The server's configuration is not part of this repository.
+On the local site, HTML arrives compressed and the update JSON does not. The server's configuration is not part of this repository.
