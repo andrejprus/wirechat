@@ -128,7 +128,7 @@ class Links extends ModalComponent
     {
         $requests = $this->reviewsJoinRequests($this->group, $this->viewer) ? ['join-requests'] : [];
 
-        return ['conversation' => ['invites', 'permissions', ...$requests]];
+        return ['conversation' => ['invites', 'permissions', 'members', ...$requests]];
     }
 
     protected function liveThrottleFactor(): int

@@ -2102,7 +2102,8 @@ class Chat extends Component
             return;
         }
 
-        $count = $group->pendingJoinRequests()->count();
+        // The header's rule: nothing to review while approval is off.
+        $count = $group->requiresInviteApproval() ? $group->pendingJoinRequests()->count() : 0;
 
         $this->dispatch(
             'wirechat-join-requests-banner-updated',

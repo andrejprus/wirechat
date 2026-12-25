@@ -265,3 +265,23 @@ test('the listeners add no queries to a render', function (string $class) {
 
     expect($queries(true))->toBe($queries(false));
 })->with([Chat::class, Info::class, Links::class]);
+
+test('the banner stays away while approval is off', function () {
+    testPanelProvider()->groupInvitations();
+    $chat = Livewire::actingAs($this->owner)->test(Chat::class, ['conversation' => $this->group->id]);
+
+    $this->group->group->requestToJoin(User::factory()->create());
+
+    sync($chat, ['join-requests'])->assertDispatched('wirechat-join-requests-banner-updated', count: 0);
+});
+
+test('a demoted admin\'s admin dialog closes', function (string $class) {
+    testPanelProvider()->groupInvitations();
+    $participant = $this->group->participant($this->member);
+    $participant->update(['role' => ParticipantRole::ADMIN]);
+    $dialog = component($this, $class, $this->member);
+
+    $participant->update(['role' => ParticipantRole::PARTICIPANT]);
+
+    sync($dialog, ['members'])->assertOk()->assertDispatched('closeChatDrawer', force: true);
+})->with([Requests::class, Links::class]);

@@ -331,7 +331,8 @@ class Requests extends ModalComponent
 
     protected function liveScopes(): array
     {
-        return ['conversation' => ['join-requests']];
+        // 'members': a demotion closes the dialog at once.
+        return ['conversation' => ['join-requests', 'members']];
     }
 
     /** The newest requests come first, so the visible ones are chosen again. */
