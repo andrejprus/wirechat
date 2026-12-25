@@ -66,6 +66,7 @@ php artisan migrate
 - The `workbench/` folder is gone: the repository root is now a runnable Laravel application around the package, which stays in `src/`. The application is not part of the distribution archive and nothing of it is published.
 - Old to new: `workbench/app` to `app` (namespace `App\`; `WorkbenchServiceProvider` is now `DemoServiceProvider`), `workbench/routes/web.php` to `routes/app.php`, `workbench/resources/views` and `workbench/lang` to `resources/demo/`, `workbench/resources/css/app.scss` to `resources/css/demo.scss`, `workbench/database/migrations` to `database/demo-migrations`, `workbench/scripts` to `scripts`. `package.json` and `vite.config.js` are in the root.
 - `vendor/bin/testbench serve` and `composer build` are gone; use `php artisan`.
+- The demo reads `WIRECHAT_DEMO` through `config/demo.php` (not distributed), so `php artisan config:cache` no longer switches it off.
 - The development-only factories of the package models moved to the `Wirechat\Wirechat\Database\Factories` namespace (`database/package-factories`).
 - An existing demo database stores `Workbench\App\Models\User` in its `*_type` columns. Change these to `App\Models\User`.
 

@@ -229,5 +229,13 @@ In EnvKit: add the project folder as site `wirechat` and set its PHP version to 
 
 - [x] Directives per request, no `@php` in package views, shared components, dead CSS variables, docs. See `docs/MODERNIZATION_PLAN.md`.
 - [x] Fixed close and back buttons that did nothing.
-- Follow-up (not done): `--wirechat-primary-color` in group info and members is defined nowhere; `resources/demo/views/auth` still uses `@php`; islands for the message list need their own change with browser tests.
+- Follow-up (not done): `--wirechat-primary-color` in group info and members is defined nowhere; islands for the message list need their own change with browser tests.
+
+## Cached demo, click-through and host probes (2026-12-25)
+
+- [x] `config:cache`, `route:cache`, `view:cache` work in the demo (`config/demo.php`). Clear them before `vendor/bin/pest`.
+- [x] Fixed: the full-page info drawer closed on a new message and on saving the group name.
+- [x] Fixed: a subclass `render()` returning a package view failed on undefined variables.
+- What was clicked and not clicked, overflow and contrast results: `docs/MODERNIZATION_PROGRESS.md`.
+- Open: the contrast failures listed there (colours unchanged).
 

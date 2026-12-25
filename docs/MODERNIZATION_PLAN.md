@@ -24,12 +24,17 @@ was introduced into `src/`. The demo in the repository root is not part of the p
 under `wirechat::`. A second namespace would collide with components of host applications
 and would not be published with `wirechat-views`.
 
-**View composers for partials, `render()` for component views.** A composer is bound to
+**View composers for partials and for component views.** A composer is bound to
 the view name, so it also serves a partial that an application has published, whatever
 parent includes it. Variable names are the same as before. `$hidesAttachments` is
 computed by the composer of the message list; it is not a property the browser can set.
 Rows of a loop are prepared in PHP and destructured in `@foreach`, so no value carries
-over from one row to the next.
+over from one row to the next. A composer replaces a value passed to `@include` under
+the same name (breaking for customised published partials, see `CHANGELOG.md`).
+
+Component views first took their new variables from `render()`, which broke subclasses
+with their own `render()`. `ComponentViewData` now adds them from a protected
+`wirechatViewData()` method; what `render()` passes wins.
 
 **Anonymous components stay anonymous.** Their former `@php` blocks became `@class`,
 `match` and `Support\MediaFrame`. Class strings stay in Blade, because Tailwind does not
@@ -56,6 +61,5 @@ search field has a different shape and stays inline.
 
 - `views/livewire/chat/group/info.blade.php` and `members/list.blade.php` use
   `--wirechat-primary-color`, which nothing defines.
-- `resources/demo/views/auth/` still contains `@php`; it is demo code.
 - The components `tabs.*`, `tooltip` and several icons are not used by the package.
   They are publishable and may be used by host applications.
