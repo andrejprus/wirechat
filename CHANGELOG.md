@@ -10,6 +10,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Chat list
+- A group renamed, or given another photo, by someone else updates the chat list of its members without a reload. `ParticipantStateChanged` carries a new value, `details`, sent to everybody still in the group (one event per 100 members).
+
 ### Panel middleware on Livewire updates
 - **Host-visible:** `middleware()` and `chatMiddleware()` of a panel now also run for the Livewire requests of its pages, not only when a page is loaded. Livewire itself repeated only a short list such as `auth`, so a subscription, verification or tenant check stopped nothing once the page was open. A middleware that denies or redirects now does so on the next action.
 - Not repeated: the `web` group, throttles, signed URL checks and `belongsToConversation` (components check membership themselves). A widget lives on a page of your application, so no panel middleware runs for it.

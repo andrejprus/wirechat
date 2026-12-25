@@ -5,6 +5,7 @@ namespace Wirechat\Wirechat\Support;
 use Illuminate\Database\Eloquent\Model;
 use Wirechat\Wirechat\Events\ConversationStateChanged;
 use Wirechat\Wirechat\Events\ParticipantStateChanged;
+use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Helpers\MorphClassResolver;
 use Wirechat\Wirechat\Panel;
 use Wirechat\Wirechat\PanelRegistry;
@@ -72,6 +73,22 @@ class LiveUpdates
         $this->participant($source, $requesterType, $requesterId, $conversationId, 'join-request');
     }
 
+    /** @var array<int|string, true> groups whose name or photo changed */
+    private array $renamed = [];
+
+    /** A group's name or photo changed, which every member sees in the chat list. */
+    public function nameOrPhoto(Model $source, int|string|null $conversationId): void
+    {
+        // Members of a new group hear of it through membership().
+        if ($conversationId === null || array_key_exists($conversationId, $this->created)) {
+            return;
+        }
+
+        $this->afterCommit($source, function () use ($conversationId): void {
+            $this->renamed[$conversationId] = true;
+        });
+    }
+
     /**
      * @param  Model  $source  the changed row, whose transaction decides whether this is sent
      */
@@ -103,13 +120,20 @@ class LiveUpdates
     public function flush(): void
     {
         [$conversations, $participants] = [$this->conversations, $this->participants];
-        $this->conversations = $this->participants = $this->created = [];
+        $renamed = $this->renamed;
+        $this->conversations = $this->participants = $this->renamed = $this->created = [];
 
         // Members of one conversation may use different panels.
         $panels = array_filter(
             app(PanelRegistry::class)->all(),
             fn (Panel $panel): bool => $panel->hasLiveUpdates(),
         );
+
+        foreach ($panels === [] ? [] : array_keys($renamed) as $conversationId) {
+            foreach ($this->members($conversationId) as $member) {
+                $participants[$conversationId][$member]['details'] = true;
+            }
+        }
 
         foreach ($panels as $panel) {
             foreach ($conversations as $conversationId => $scopes) {
@@ -130,6 +154,22 @@ class LiveUpdates
                 }
             }
         }
+    }
+
+    /**
+     * The channel names of those still in the conversation: not the ones who
+     * left or were removed or banned.
+     *
+     * @return list<string>
+     */
+    private function members(int|string $conversationId): array
+    {
+        return Wirechat::participantModelClass()::query()
+            ->where('conversation_id', $conversationId)
+            ->toBase()
+            ->get(['participantable_type', 'participantable_id'])
+            ->map(fn (object $row): string => MorphClassResolver::encode((string) $row->participantable_type).'.'.$row->participantable_id)
+            ->all();
     }
 
     private function afterCommit(Model $source, \Closure $remember): void

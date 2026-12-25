@@ -11,7 +11,8 @@ use Illuminate\Foundation\Events\Dispatchable;
 use Wirechat\Wirechat\PanelRegistry;
 
 /**
- * Somebody joined or left a conversation, or their join request changed. One
+ * Somebody joined or left a conversation, their join request changed, or a
+ * group they are in got another name or photo ("details"). One
  * event serves everybody it happened to in the same way.
  */
 class ParticipantStateChanged implements ShouldBroadcast, ShouldDispatchAfterCommit, ShouldRescue

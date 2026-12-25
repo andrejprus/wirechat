@@ -130,6 +130,7 @@ class Attachment extends Model
                 $conversationId = Wirechat::groupModelClass()::query()->whereKey($media->attachable_id)->value('conversation_id');
 
                 app(LiveUpdates::class)->conversation($media, $conversationId, 'info');
+                app(LiveUpdates::class)->nameOrPhoto($media, $conversationId);
             }
         };
 

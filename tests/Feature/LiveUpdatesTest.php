@@ -166,3 +166,31 @@ test('a queue worker sends the event on the panel of the change, without the sen
         ->and($name)->toBe(ConversationStateChanged::class)
         ->and($payload)->toBe(['conversation_id' => $this->group->id, 'changed' => ['members'], 'socket' => '12.34']);
 });
+
+test('a new name or photo reaches the chat list of everybody still in the group', function (Closure $change) use ($channelOf) {
+    $this->group->addParticipant($this->member);
+    [$left, $removed, $banned] = User::factory()->count(3)->create()
+        ->map(fn (User $user) => $this->group->addParticipant($user))->all();
+    $left->exitConversation();
+    $removed->removeByAdmin($this->owner);
+    $banned->banByAdmin($this->owner);
+    app()->forgetInstance(LiveUpdates::class);
+    Event::fake([ParticipantStateChanged::class]);
+
+    $change($this->group->fresh());
+
+    Event::assertDispatchedTimes(ParticipantStateChanged::class, 1);
+    Event::assertDispatched(ParticipantStateChanged::class, function ($event) use ($channelOf) {
+        return collect($event->participants)->sort()->values()->all() === collect([$channelOf($this->owner), $channelOf($this->member)])->sort()->values()->all()
+            && $event->broadcastWith() === ['conversation_id' => $this->group->id, 'changed' => ['details']];
+    });
+})->with([
+    'name' => [fn ($group) => $group->group->update(['name' => 'Other'])],
+    'photo' => [fn ($group) => $group->group->cover()->create(['file_path' => 'a.png', 'file_name' => 'a.png', 'original_name' => 'a.png', 'mime_type' => 'image/png', 'url' => '/a.png'])],
+]);
+
+test('what the chat list does not show is not sent to the members', function () {
+    $this->group->group->update(['description' => 'Other']);
+
+    Event::assertNotDispatched(ParticipantStateChanged::class);
+});

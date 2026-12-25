@@ -236,6 +236,15 @@ test('the chat list shows a group the user was added to', function () {
     sync($chats, ['membership'])->assertSee('My Group');
 });
 
+test('the chat list shows a new group name', function () {
+    $this->owner->sendMessageTo($this->group, 'Hello');
+    $chats = Livewire::actingAs($this->member)->test(Chats::class)->assertSee('My Group');
+
+    $this->group->group->update(['name' => 'Renamed Group']);
+
+    sync($chats, ['details'])->assertSee('Renamed Group');
+});
+
 test('a requester waiting in the lobby sees the answer', function () {
     testPanelProvider()->groupInvitations();
     $this->group->group->forceFill(['admins_must_approve_new_members' => true])->save();

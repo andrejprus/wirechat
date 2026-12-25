@@ -97,6 +97,11 @@ class Group extends Model
                 app(LiveUpdates::class)->conversation($group, $group->conversation_id, 'info');
             }
 
+            // The chat list shows these two.
+            if ($group->wasChanged(['name', 'avatar_url'])) {
+                app(LiveUpdates::class)->nameOrPhoto($group, $group->conversation_id);
+            }
+
             if ($group->wasChanged([
                 'type',
                 'allow_members_to_send_messages',

@@ -458,7 +458,7 @@ class Chats extends Component
 
     protected function liveScopes(): array
     {
-        return ['participant' => ['membership', 'join-request']];
+        return ['participant' => ['membership', 'join-request', 'details']];
     }
 
     protected function liveConversationId(): int|string|null
