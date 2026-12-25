@@ -2,6 +2,7 @@
 
 use App\Models\User;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
@@ -189,3 +190,24 @@ it('applies the strictest request limit and cooldown of all panels', function (s
         // An existing chat still opens.
         ->and($sender->createConversationWith($recipient))->not->toBeNull();
 })->with(['test', 'strict', 'open']);
+
+it('reads and keeps message meta that is empty, broken or no array', function (?string $stored) {
+    config()->set('wirechat.encryption.enabled', false);
+    [$auth, $peer] = User::factory()->count(2)->create();
+    $conversation = $auth->createConversationWith($peer, 'hello');
+    $id = $conversation->messages()->sole()->id;
+    $table = DB::table(Wirechat::formatTableName('messages'));
+    (clone $table)->where('id', $id)->update(['meta' => $stored]);
+
+    $message = $conversation->messages()->findOrFail($id);
+    expect($message->body)->toBe('hello');
+    $message->forceFill(['kept_at' => now()])->save();
+
+    expect($table->where('id', $id)->value('meta'))->toBe($stored);
+
+    $message->body = 'changed';
+    $message->save();
+
+    expect($table->where('id', $id)->value('meta'))->toBe($stored)
+        ->and($message->fresh()->body)->toBe('changed');
+})->with([null, 'null', '{}', '[]', '{bad', '5', '"x"', 'true', '0']);

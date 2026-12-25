@@ -199,8 +199,9 @@ class WirechatEncryption
      */
     protected function withoutEncryptionMeta(?array $meta): ?array
     {
-        if ($meta === null) {
-            return null;
+        // An empty array nobody removed anything from is stored data, not ours to drop.
+        if ($meta === null || ! array_key_exists('encryption', $meta)) {
+            return $meta;
         }
 
         unset($meta['encryption']);

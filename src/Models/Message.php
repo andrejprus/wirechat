@@ -265,8 +265,10 @@ class Message extends Model
         if (! $this->bodyAssigned && is_string($rawBody) && WirechatEncryption::isEncrypted($rawBody)) {
             $envelope = $this->storedEncryptionEnvelope();
 
-            if ($envelope !== null && ! isset($this->meta['encryption'])) {
-                $this->meta = [...$this->meta ?? [], 'encryption' => $envelope];
+            $meta = is_array($this->meta) ? $this->meta : [];
+
+            if ($envelope !== null && ! isset($meta['encryption'])) {
+                $this->meta = [...$meta, 'encryption' => $envelope];
             }
 
             return;
@@ -278,7 +280,8 @@ class Message extends Model
         $this->attributes['body'] = $encrypted['body'];
         $this->bodyAssigned = false;
 
-        if ($encrypted['meta'] !== $meta) {
+        // `meta` that is broken, empty or no array stays as stored unless the envelope changes.
+        if (($encrypted['meta']['encryption'] ?? null) !== ($meta['encryption'] ?? null)) {
             $this->meta = $encrypted['meta'];
         }
     }
