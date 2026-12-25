@@ -48,7 +48,7 @@ The docs commit that last changed this file is not in the table.
 
 **Host application probes.** Run on `f4b9054` and on the current code in separate clones.
 
-- A subclass with its own `render()` returning the package view: 6 of 8 components failed on an undefined variable before `fb8411e`, none on `f4b9054` or after the fix (`tests/Feature/HostOverrideTest.php`).
+- A subclass with its own `render()` returning the package view: all 8 components could fail on an undefined variable before `fb8411e` (six on opening, add members and new group once search results were listed); the first eight probes passed on `f4b9054`, and all pass after the fix (`tests/Feature/HostOverrideTest.php`).
 - A variable passed by a published view to `@include` of a partial: a composer replaces it. Only customised partials that read or default it are affected; documented as breaking in `CHANGELOG.md`.
 
 **Click-through** at https://wirechat.test, headless Chrome, mouse and keyboard events, one session per user. Database and uploads were backed up and restored afterwards (row counts, file hashes and the database dump match).

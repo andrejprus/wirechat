@@ -135,5 +135,18 @@ test('the group view does not keep a group that was deleted during the request',
     Livewire::actingAs($auth)
         ->test(HostDeletedGroupInfo::class, ['conversation' => $conversation])
         ->call('loseGroup')
-        ->assertViewHas('group', null);
+        ->assertViewHas('group', fn ($group) => $group === null);
 });
+
+test('search results of an overriding subclass are listed', function (string $class, bool $needsConversation) {
+    [$auth, $conversation] = hostGroupChat();
+    User::factory()->create(['name' => 'Findable Person']);
+
+    Livewire::actingAs($auth)
+        ->test($class, $needsConversation ? ['conversation' => $conversation] : [])
+        ->set('search', 'Findable')
+        ->assertSee('Findable Person');
+})->with([
+    'add members' => [HostAddMembers::class, true],
+    'new group' => [HostNewGroup::class, false],
+]);

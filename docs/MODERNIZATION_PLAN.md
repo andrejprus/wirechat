@@ -34,7 +34,8 @@ the same name (breaking for customised published partials, see `CHANGELOG.md`).
 
 Component views first took their new variables from `render()`, which broke subclasses
 with their own `render()`. `ComponentViewData` now adds them from a protected
-`wirechatViewData()` method; what `render()` passes wins.
+`wirechatViewData()` method; what `render()` passes wins, except `$group` of the group info
+view, which the composer always sets (it is also a public property and may be stale).
 
 **Anonymous components stay anonymous.** Their former `@php` blocks became `@class`,
 `match` and `Support\MediaFrame`. Class strings stay in Blade, because Tailwind does not
