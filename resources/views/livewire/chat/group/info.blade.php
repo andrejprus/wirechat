@@ -1,4 +1,5 @@
 <div id="group-info-modal" class="bg-[var(--wc-light-primary)] dark:bg-[var(--wc-dark-primary)]     min-h-screen">
+    <x-wirechat::live :config="$this->liveUpdatesConfig()" />
 
 
 

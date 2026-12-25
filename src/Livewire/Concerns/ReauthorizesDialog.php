@@ -2,6 +2,8 @@
 
 namespace Wirechat\Wirechat\Livewire\Concerns;
 
+use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
+
 /**
  * A dialog can stay open after its user was removed or demoted, so the check
  * made when it opened is repeated on every later request.
@@ -12,7 +14,13 @@ trait ReauthorizesDialog
     {
         abort_unless(auth()->check(), 401);
 
-        $this->authorizeDialog();
+        try {
+            $this->authorizeDialog();
+        } catch (HttpExceptionInterface $exception) {
+            // A live update must not fail: it shares its request with other components,
+            // and the user did nothing. The dialog closes instead of rendering.
+            throw_unless(method_exists($this, 'noteAccessLostDuringLiveUpdate') && $this->noteAccessLostDuringLiveUpdate(), $exception);
+        }
     }
 
     abstract protected function authorizeDialog(): void;

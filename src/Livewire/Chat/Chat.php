@@ -40,6 +40,7 @@ use Wirechat\Wirechat\Helpers\MorphClassResolver;
 use Wirechat\Wirechat\Jobs\NotifyParticipants;
 use Wirechat\Wirechat\Livewire\Chats\Chats;
 use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
+use Wirechat\Wirechat\Livewire\Concerns\InspectsRequest;
 use Wirechat\Wirechat\Livewire\Concerns\InteractsWithAttachmentDownloads;
 use Wirechat\Wirechat\Livewire\Concerns\InteractsWithUI;
 use Wirechat\Wirechat\Livewire\Concerns\Widget;
@@ -66,6 +67,7 @@ use Wirechat\Wirechat\View\Composers\ComponentViewData;
 class Chat extends Component
 {
     use HasPanel;
+    use InspectsRequest;
     use InteractsWithAttachmentDownloads;
     use InteractsWithUI;
     use Widget;
@@ -2008,26 +2010,12 @@ class Chat extends Component
 
     /**
      * Leaves the page as it is after a broadcast event that changes nothing here.
-     *
-     * skipRender() counts for the whole request, so it is used only when this event
-     * is the one thing the request asks of this component. A typed draft may come
-     * along: the browser already shows it.
+     * A typed draft may come along: the browser already shows it.
      */
     private function skipRenderForIgnoredEvent(): void
     {
-        foreach ((array) request()->input('components') as $component) {
-            $snapshot = json_decode((string) data_get($component, 'snapshot'), true);
-
-            if (data_get($snapshot, 'memo.id') !== $this->getId()) {
-                continue;
-            }
-
-            if (count((array) data_get($component, 'calls')) === 1
-                && array_diff(array_keys((array) data_get($component, 'updates')), ['body']) === []) {
-                $this->skipRender();
-            }
-
-            return;
+        if ($this->requestIsSingleCall(allowedUpdates: ['body'])) {
+            $this->skipRender();
         }
     }
 

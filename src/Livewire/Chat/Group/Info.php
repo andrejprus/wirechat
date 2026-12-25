@@ -14,6 +14,7 @@ use Wirechat\Wirechat\Livewire\Chats\Chats;
 use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
 use Wirechat\Wirechat\Livewire\Concerns\ModalComponent;
 use Wirechat\Wirechat\Livewire\Concerns\ReauthorizesDialog;
+use Wirechat\Wirechat\Livewire\Concerns\ReceivesLiveUpdates;
 use Wirechat\Wirechat\Livewire\Concerns\Widget;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Support\Access;
@@ -25,6 +26,7 @@ class Info extends ModalComponent
 {
     use HasPanel;
     use ReauthorizesDialog;
+    use ReceivesLiveUpdates;
     use Widget;
     use WithFileUploads;
 
@@ -49,6 +51,15 @@ class Info extends ModalComponent
 
     public int $pendingJoinRequestsCount = 0;
 
+    /**
+     * Name and description as last read or saved: a field that differs was typed
+     * into and is not replaced by a live update.
+     *
+     * @var array{name?: ?string, description?: ?string}
+     */
+    #[Locked]
+    public array $storedDetails = [];
+
     /** Set by mount(), which has just counted the members. */
     protected bool $participantsCounted = false;
 
@@ -65,7 +76,43 @@ class Info extends ModalComponent
         $this->description = $this->group?->description;
         $this->groupName = $this->group?->name;
         $this->cover_url = $this->conversation->group?->cover_url;
+        $this->storedDetails = ['name' => $this->groupName, 'description' => $this->description];
+    }
 
+    protected function liveScopes(): array
+    {
+        // Only for those who see the count, so that a request is not news to every member.
+        $managesRequests = $this->panel()->hasGroupInvitations()
+            && Access::group(auth()->user(), 'manageJoinRequests', $this->conversation->group);
+
+        return ['conversation' => ['info', 'members', 'permissions', ...$managesRequests ? ['join-requests'] : []]];
+    }
+
+    protected function holdsLiveUpdatesWhileTyping(): bool
+    {
+        return true;
+    }
+
+    protected function liveTypedProperties(): array
+    {
+        return ['groupName'];
+    }
+
+    /** The members and pending requests are counted again by render(). */
+    protected function applyLiveState(array $scopes): void
+    {
+        $this->conversation->unsetRelation('group');
+        $group = $this->conversation->group;
+
+        foreach (['groupName' => 'name', 'description' => 'description'] as $property => $column) {
+            if ($this->{$property} === ($this->storedDetails[$column] ?? null)) {
+                $this->{$property} = $group?->{$column};
+            }
+
+            $this->storedDetails[$column] = $group?->{$column};
+        }
+
+        $this->cover_url = $group?->cover_url;
     }
 
     public function messages(): array
@@ -100,6 +147,7 @@ class Info extends ModalComponent
         );
 
         $this->conversation->group?->updateOrCreate(['conversation_id' => $this->conversation->id], ['description' => $value]);
+        $this->storedDetails['description'] = $value;
     }
 
     public function saveDescription(?string $value = null): void
@@ -123,6 +171,7 @@ class Info extends ModalComponent
         );
 
         $this->conversation->group?->updateOrCreate(['conversation_id' => $this->conversation->id], ['name' => $this->groupName]);
+        $this->storedDetails['name'] = $this->groupName;
 
         $this->refreshViewsOfTheGroup();
     }

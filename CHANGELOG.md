@@ -10,6 +10,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Live updates
+- Parts of the chat now render again when somebody else changes what they show, with no polling. Needs broadcasting and a queue worker (or the `sync` queue). At most one render per second per part (a panel setting), paused while the tab is hidden and run when it is seen again. On by default; `->liveUpdates(false)` turns it off, `->liveUpdates(throttle: 5000)` slows it down.
+- Two new broadcast events on the existing private channels, `ConversationStateChanged` and `ParticipantStateChanged`, carry only the conversation id and what changed. They go to the panel's events queue, after the response, and not for a rolled back change.
+- New panel methods `liveUpdates()`, `hasLiveUpdates()` and `getLiveUpdatesThrottle()`. Republish the views you published to get the listeners.
+
 ### Loading and error states
 - The messages of the banned list and the invite link list, and the page title of the chat pages, are translated (new keys in `lang/*/errors.php`; add them to published language files).
 - Settings switches, reaction buttons, member actions, "load more", the new chat results and "reset link" are disabled while their request runs, so a double click cannot repeat or undo the action. Republish the views you published to get this.
