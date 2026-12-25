@@ -10,6 +10,7 @@ use Wirechat\Wirechat\Livewire\Chat\Group\Members\Banned;
 use Wirechat\Wirechat\Livewire\Chat\Group\Members\Members;
 use Wirechat\Wirechat\Livewire\New\Chat as NewChat;
 use Wirechat\Wirechat\Livewire\New\Group as NewGroup;
+use Wirechat\Wirechat\Livewire\Widgets\Wirechat as Widget;
 use Wirechat\Wirechat\Models\Invite;
 use Wirechat\Wirechat\Panel;
 use Wirechat\Wirechat\PanelRegistry;
@@ -119,3 +120,14 @@ it('refuses the new chat and new group dialogs when the panel turns them off', f
     'createGroupAction(false)' => [fn (Panel $panel) => $panel->createGroupAction(false), NewGroup::class],
     'groups(false)' => [fn (Panel $panel) => $panel->groups(false), NewGroup::class],
 ]);
+
+it('rerenders the widget with an open chat and the emoji picker', function () {
+    testPanelProvider()->emojiPicker();
+    [$auth, $peer] = User::factory()->count(2)->create();
+    $conversation = $auth->createConversationWith($peer, 'hello');
+
+    Livewire::actingAs($auth)->test(Widget::class)
+        ->call('openChatWidget', $conversation->id)
+        ->call('$refresh')
+        ->assertOk();
+});

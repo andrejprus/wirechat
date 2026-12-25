@@ -22,6 +22,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Deleting a message for everyone is now broadcast on the current panel's channel instead of the default panel's, so other people in a second panel see it disappear.
 - **Host-visible:** the "new chat" dialog answers 403 on a panel without `createChatAction()`, and the "new group" dialog without `createGroupAction()` or with `groups(false)`. Before, only the button was hidden. A button you add yourself (also with `createChatAction` set on the chat list component) needs the action enabled on the panel.
 - A message that arrives while you read older history stays unread until you load up to it.
+- The widget no longer fails with "Invalid Livewire child tag name" when it rerenders with a chat open and the emoji picker on. Republish `chat/chat.blade.php` if you published it.
 
 ### Fixes: group admin, drawers, group info, chat list and query counts
 - `dismissAdmin` only demotes and `makeAdmin` only promotes. Both toggled, so a stale dialog could make a participant an admin. Code that relied on the toggle needs to call the other method.
