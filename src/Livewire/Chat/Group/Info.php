@@ -7,6 +7,8 @@ use Livewire\Attributes\Locked;
 use Livewire\Attributes\On;
 use Livewire\WithFileUploads;
 use PDOException;
+use RuntimeException;
+use Throwable;
 use Wirechat\Wirechat\Enums\ParticipantRole;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Jobs\DeleteConversationJob;
@@ -235,23 +237,38 @@ class Info extends ModalComponent
         // create and save photo is present
         if ($photo) {
 
-            // remove current photo
-            $this->group?->cover?->delete();
+            // The current photo goes only once the new one is stored and saved.
+            $previous = $this->conversation->group?->cover()->get();
+            $disk = Storage::disk(Wirechat::storage()->disk());
             // save photo to disk
             $path = $photo->store(Wirechat::storage()->attachmentsDirectory(), Wirechat::storage()->disk());
-            $url = Storage::disk(Wirechat::storage()->disk())->url($path);
-            // create attachment
-            $cover = $this->conversation->group?->cover()?->create([
-                'file_path' => $path,
-                'file_name' => basename($path),
-                'original_name' => $photo->getClientOriginalName(),
-                'mime_type' => Wirechat::attachmentModelClass()::resolveMimeType(
-                    $photo,
-                    $path,
-                    Wirechat::storage()->disk()
-                ),
-                'url' => $url,
-            ]);
+
+            if ($path === false) {
+                throw new RuntimeException('Unable to store a group photo.');
+            }
+
+            try {
+                $url = $disk->url($path);
+                // create attachment
+                $cover = $this->conversation->group?->cover()?->create([
+                    'file_path' => $path,
+                    'file_name' => basename($path),
+                    'original_name' => $photo->getClientOriginalName(),
+                    'mime_type' => Wirechat::attachmentModelClass()::resolveMimeType(
+                        $photo,
+                        $path,
+                        Wirechat::storage()->disk()
+                    ),
+                    'url' => $url,
+                ]);
+            } catch (Throwable $exception) {
+                $disk->delete($path);
+
+                throw $exception;
+            }
+
+            $previous?->each->delete();
+            $this->conversation->group?->unsetRelation('cover');
 
             $this->cover_url = $cover?->thumbnailUrl('large', $this->panel()) ?? $url;
             $this->reset('photo');

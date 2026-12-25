@@ -2,10 +2,12 @@
 
 use App\Models\User;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Livewire\Chat\Chat;
+use Wirechat\Wirechat\Livewire\Chat\Group\Info as GroupInfo;
 use Wirechat\Wirechat\Livewire\New\Group as NewGroup;
 
 beforeEach(function () {
@@ -32,4 +34,46 @@ it('renders the new group dialog with a photo that has no preview', function () 
         ->assertOk()
         ->call('validateDetails')
         ->assertHasErrors('photo');
+});
+
+it('keeps the old group photo when the new one cannot be saved', function (string $failure) {
+    $owner = User::factory()->create();
+    test()->actingAs($owner);
+    $group = $owner->createGroup('g', null, UploadedFile::fake()->image('old.png'));
+    $old = $group->group->cover()->first();
+    $disk = Storage::disk(Wirechat::storage()->disk());
+    $component = Livewire::test(GroupInfo::class, ['conversation' => $group]);
+
+    if ($failure === 'row') {
+        DB::listen(function ($query) {
+            if (str_starts_with($query->sql, 'insert into "'.Wirechat::formatTableName('attachments').'"')) {
+                throw new RuntimeException('insert failed');
+            }
+        });
+    }
+
+    try {
+        $component->set('photo', UploadedFile::fake()->image('new.png'));
+    } catch (Throwable $e) {
+    }
+
+    expect($group->group->cover()->first()?->getKey())->toBe($old->getKey())
+        ->and($disk->exists($old->file_path))->toBeTrue()
+        ->and($disk->allFiles(Wirechat::storage()->attachmentsDirectory()))->toHaveCount(1);
+})->with(['row']);
+
+it('replaces the group photo and removes the old file', function () {
+    $owner = User::factory()->create();
+    test()->actingAs($owner);
+    $group = $owner->createGroup('g', null, UploadedFile::fake()->image('old.png'));
+    $old = $group->group->cover()->first();
+    $disk = Storage::disk(Wirechat::storage()->disk());
+
+    $component = Livewire::test(GroupInfo::class, ['conversation' => $group])
+        ->set('photo', UploadedFile::fake()->image('new.png'))->assertOk();
+    $new = $group->group->fresh()->cover;
+
+    expect($new->original_name)->toBe('new.png')->and($group->group->cover()->count())->toBe(1)
+        ->and($disk->exists($old->file_path))->toBeFalse()->and($disk->exists($new->file_path))->toBeTrue()
+        ->and($component->get('cover_url'))->toContain($new->file_name);
 });
