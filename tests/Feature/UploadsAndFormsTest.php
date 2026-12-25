@@ -44,6 +44,12 @@ it('keeps the old group photo when the new one cannot be saved', function (strin
     $disk = Storage::disk(Wirechat::storage()->disk());
     $component = Livewire::test(GroupInfo::class, ['conversation' => $group]);
 
+    if ($failure === 'write') {
+        $broken = Mockery::mock($disk)->makePartial();
+        $broken->shouldReceive('put')->andReturnFalse();
+        Storage::set(Wirechat::storage()->disk(), $broken);
+    }
+
     if ($failure === 'row') {
         DB::listen(function ($query) {
             if (str_starts_with($query->sql, 'insert into "'.Wirechat::formatTableName('attachments').'"')) {
@@ -60,7 +66,7 @@ it('keeps the old group photo when the new one cannot be saved', function (strin
     expect($group->group->cover()->first()?->getKey())->toBe($old->getKey())
         ->and($disk->exists($old->file_path))->toBeTrue()
         ->and($disk->allFiles(Wirechat::storage()->attachmentsDirectory()))->toHaveCount(1);
-})->with(['row']);
+})->with(['row', 'write']);
 
 it('replaces the group photo and removes the old file', function () {
     $owner = User::factory()->create();

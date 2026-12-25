@@ -243,7 +243,8 @@ class Info extends ModalComponent
             // save photo to disk
             $path = $photo->store(Wirechat::storage()->attachmentsDirectory(), Wirechat::storage()->disk());
 
-            if ($path === false) {
+            // Livewire returns the path whether or not the disk wrote the file.
+            if ($path === false || ! $disk->exists($path)) {
                 throw new RuntimeException('Unable to store a group photo.');
             }
 
