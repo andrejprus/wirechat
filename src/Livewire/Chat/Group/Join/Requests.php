@@ -18,6 +18,7 @@ use Wirechat\Wirechat\Models\JoinRequest;
 use Wirechat\Wirechat\Models\Participant;
 use Wirechat\Wirechat\Support\Access;
 use Wirechat\Wirechat\Support\Enums\ToastType;
+use Wirechat\Wirechat\Support\LiveUpdates;
 use Wirechat\Wirechat\Support\WriteTransaction;
 
 class Requests extends ModalComponent
@@ -158,12 +159,23 @@ class Requests extends ModalComponent
     {
         $reviewedBy = $this->authorizeAdmin();
         // Only rows that are still pending change, and only those are counted.
-        $dismissedCount = WriteTransaction::run($this->conversation, fn (): int => $this->group->pendingJoinRequests()->update([
-            'status' => JoinRequestStatus::DISMISSED,
-            'reviewed_by_id' => $reviewedBy->getKey(),
-            'reviewed_by_type' => $reviewedBy->getMorphClass(),
-            'reviewed_at' => now(),
-        ]));
+        $dismissedCount = WriteTransaction::run($this->conversation, function () use ($reviewedBy): int {
+            $requesters = $this->group->pendingJoinRequests()->get(['id', 'requester_type', 'requester_id']);
+
+            $count = $this->group->pendingJoinRequests()->update([
+                'status' => JoinRequestStatus::DISMISSED,
+                'reviewed_by_id' => $reviewedBy->getKey(),
+                'reviewed_by_type' => $reviewedBy->getMorphClass(),
+                'reviewed_at' => now(),
+            ]);
+
+            // A bulk update fires no model events.
+            foreach ($requesters as $request) {
+                app(LiveUpdates::class)->joinRequest($request, $this->conversation->getKey(), (string) $request->requester_type, $request->requester_id);
+            }
+
+            return $count;
+        });
 
         $this->syncLoadedRequests();
         $this->refreshSurfaces();

@@ -15,6 +15,7 @@ use Wirechat\Wirechat\Enums\GroupType;
 use Wirechat\Wirechat\Enums\ParticipantRole;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Support\JoinRequestData;
+use Wirechat\Wirechat\Support\LiveUpdates;
 use Wirechat\Wirechat\Support\WriteTransaction;
 
 /**
@@ -91,6 +92,23 @@ class Group extends Model
     #[\Override]
     protected static function booted(): void
     {
+        static::updated(function (self $group): void {
+            if ($group->wasChanged(['name', 'description', 'avatar_url'])) {
+                app(LiveUpdates::class)->conversation($group, $group->conversation_id, 'info');
+            }
+
+            if ($group->wasChanged([
+                'type',
+                'allow_members_to_send_messages',
+                'allow_members_to_add_others',
+                'allow_members_to_edit_group_info',
+                'allow_members_to_invite_others_via_link',
+                'admins_must_approve_new_members',
+            ])) {
+                app(LiveUpdates::class)->conversation($group, $group->conversation_id, 'permissions');
+            }
+        });
+
         static::deleted(function ($group) {
             if ($group->cover?->exists()) {
                 $group->cover->delete();

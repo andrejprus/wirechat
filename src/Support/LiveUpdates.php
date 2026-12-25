@@ -1,0 +1,144 @@
+<?php
+
+namespace Wirechat\Wirechat\Support;
+
+use Illuminate\Database\Eloquent\Model;
+use Wirechat\Wirechat\Events\ConversationStateChanged;
+use Wirechat\Wirechat\Events\ParticipantStateChanged;
+use Wirechat\Wirechat\Helpers\MorphClassResolver;
+use Wirechat\Wirechat\Panel;
+use Wirechat\Wirechat\PanelRegistry;
+
+use function Illuminate\Support\defer;
+
+/**
+ * Tells open pages which parts of them are out of date.
+ *
+ * The models report changes here. They are gathered for one request or job, sent
+ * once after the response, and not sent at all when their transaction rolls back.
+ */
+class LiveUpdates
+{
+    /** Pusher and Reverb take this many channels in one publish. */
+    private const CHANNELS_PER_EVENT = 100;
+
+    /** @var array<int|string, array<string, true>> scopes by conversation */
+    private array $conversations = [];
+
+    /** @var array<int|string, array<string, array<string, true>>> scopes by conversation and participant */
+    private array $participants = [];
+
+    /** @var array<int|string, bool> conversations of this request, true for groups */
+    private array $created = [];
+
+    public function conversationCreated(int|string $conversationId, bool $isGroup): void
+    {
+        $this->created[$conversationId] = $isGroup;
+    }
+
+    /**
+     * Somebody became or stopped being a member, or their role changed.
+     * Nobody listens to a conversation that did not exist before this request.
+     * A new private chat is not announced either: the first message does that.
+     */
+    public function membership(Model $participant, bool $joinedOrLeft = true): void
+    {
+        $conversationId = $participant->getAttribute('conversation_id');
+        $isNew = array_key_exists($conversationId, $this->created);
+
+        if ($isNew && ! $this->created[$conversationId]) {
+            return;
+        }
+
+        if (! $isNew) {
+            $this->conversation($participant, $conversationId, 'members');
+        }
+
+        if ($joinedOrLeft) {
+            $this->participant(
+                $participant,
+                (string) $participant->getAttribute('participantable_type'),
+                $participant->getAttribute('participantable_id'),
+                $conversationId,
+                'membership',
+            );
+        }
+    }
+
+    /** A join request was made, approved or dismissed: admins and the requester see that. */
+    public function joinRequest(Model $source, int|string|null $conversationId, string $requesterType, int|string|null $requesterId): void
+    {
+        $this->conversation($source, $conversationId, 'join-requests');
+        $this->participant($source, $requesterType, $requesterId, $conversationId, 'join-request');
+    }
+
+    /**
+     * @param  Model  $source  the changed row, whose transaction decides whether this is sent
+     */
+    public function conversation(Model $source, int|string|null $conversationId, string $scope): void
+    {
+        if ($conversationId === null) {
+            return;
+        }
+
+        $this->afterCommit($source, function () use ($conversationId, $scope): void {
+            $this->conversations[$conversationId][$scope] = true;
+        });
+    }
+
+    public function participant(Model $source, string $type, int|string|null $id, int|string|null $conversationId, string $scope): void
+    {
+        if ($type === '' || $id === null || $conversationId === null) {
+            return;
+        }
+
+        $key = MorphClassResolver::encode($type).'.'.$id;
+
+        $this->afterCommit($source, function () use ($key, $conversationId, $scope): void {
+            $this->participants[$conversationId][$key][$scope] = true;
+        });
+    }
+
+    /** Sends what was gathered. Runs on its own after the response or job. */
+    public function flush(): void
+    {
+        [$conversations, $participants] = [$this->conversations, $this->participants];
+        $this->conversations = $this->participants = $this->created = [];
+
+        // Members of one conversation may use different panels.
+        $panels = array_filter(
+            app(PanelRegistry::class)->all(),
+            fn (Panel $panel): bool => $panel->hasLiveUpdates(),
+        );
+
+        foreach ($panels as $panel) {
+            foreach ($conversations as $conversationId => $scopes) {
+                broadcast(new ConversationStateChanged($panel->getId(), $conversationId, array_keys($scopes)))->toOthers();
+            }
+
+            foreach ($participants as $conversationId => $recipients) {
+                $byScopes = [];
+
+                foreach ($recipients as $recipient => $scopes) {
+                    $byScopes[implode(',', array_keys($scopes))][] = $recipient;
+                }
+
+                foreach ($byScopes as $scopes => $channels) {
+                    foreach (array_chunk($channels, self::CHANNELS_PER_EVENT) as $chunk) {
+                        broadcast(new ParticipantStateChanged($panel->getId(), $chunk, $conversationId, explode(',', $scopes)))->toOthers();
+                    }
+                }
+            }
+        }
+    }
+
+    private function afterCommit(Model $source, \Closure $remember): void
+    {
+        $source->getConnection()->afterCommit(function () use ($remember): void {
+            $remember();
+
+            // The name makes all changes of a request share one callback.
+            defer(fn () => $this->flush(), 'wirechat.live-updates')->always();
+        });
+    }
+}

@@ -12,6 +12,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Http\Client\RequestException;
 use Illuminate\Http\Client\Response;
 use Illuminate\Notifications\SendQueuedNotifications;
+use Illuminate\Support\Defer\DeferredCallbackCollection;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Broadcast;
 use Illuminate\Support\Facades\DB;
@@ -267,6 +268,8 @@ describe('NotifyParticipants', function () {
         $group = $this->sender->createGroup('Team');
         User::factory(3)->create()->each(fn (User $user) => $group->addParticipant($user));
         $message = $this->sender->sendMessageTo($group, 'hello');
+        // The live update of the new members is deferred, so send it before the queue is emptied.
+        app(DeferredCallbackCollection::class)->invoke();
         DB::table('jobs')->delete();
         $this->broadcaster->sent = [];
         $this->broadcaster->script = [null, null, outage()];

@@ -59,6 +59,7 @@ use Wirechat\Wirechat\Services\WirechatEncryption;
 use Wirechat\Wirechat\Services\WirechatService;
 use Wirechat\Wirechat\Services\WirechatSettingsManager;
 use Wirechat\Wirechat\Support\Color;
+use Wirechat\Wirechat\Support\LiveUpdates;
 use Wirechat\Wirechat\View\Composers\ChatFooter;
 use Wirechat\Wirechat\View\Composers\ChatHeader;
 use Wirechat\Wirechat\View\Composers\ChatsHeader;
@@ -213,6 +214,8 @@ class WirechatServiceProvider extends ServiceProvider
         $this->app->singleton(ColorService::class, fn () => new ColorService);
         $this->app->singleton(WirechatEncryption::class, fn () => new WirechatEncryption);
         $this->app->singleton(WirechatSettingsManager::class, fn () => new WirechatSettingsManager);
+        // One per request or job: it gathers what changed until the response is sent.
+        $this->app->scoped(LiveUpdates::class);
 
         // Register PanelRegistry with auto-discovery
         // Bind PanelRegistry to the container

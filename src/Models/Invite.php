@@ -10,6 +10,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Panel;
+use Wirechat\Wirechat\Support\LiveUpdates;
 
 /**
  * @property int $id
@@ -77,6 +78,28 @@ class Invite extends Model
         $this->table = Wirechat::formatTableName('invites');
 
         parent::__construct($attributes);
+    }
+
+    #[\Override]
+    protected static function booted(): void
+    {
+        $changed = static function (self $invite): void {
+            if ($invite->inviteable_type !== Wirechat::groupModel()->getMorphClass()) {
+                return;
+            }
+
+            $conversationId = Wirechat::groupModelClass()::query()->whereKey($invite->inviteable_id)->value('conversation_id');
+
+            app(LiveUpdates::class)->conversation($invite, $conversationId, 'invites');
+        };
+
+        static::created($changed);
+        // Not for use counters: they move whenever somebody opens the link.
+        static::updated(function (self $invite) use ($changed): void {
+            if ($invite->wasChanged(['name', 'limit', 'expires_at', 'revoked_at'])) {
+                $changed($invite);
+            }
+        });
     }
 
     public function inviteable(): MorphTo

@@ -21,6 +21,7 @@ use Wirechat\Wirechat\Models\Concerns\HasDynamicIds;
 use Wirechat\Wirechat\Models\Scopes\WithoutRemovedMessages;
 use Wirechat\Wirechat\Panel;
 use Wirechat\Wirechat\PanelRegistry;
+use Wirechat\Wirechat\Support\LiveUpdates;
 use Wirechat\Wirechat\Support\WriteTransaction;
 use Wirechat\Wirechat\Traits\Actionable;
 
@@ -102,6 +103,8 @@ class Conversation extends Model
                 ->whereIn('attachable_id', $conversation->messages()->withoutGlobalScopes()->select($message->getQualifiedKeyName()))
                 ->eachById(fn ($attachment) => $attachment->delete());
         });
+
+        static::created(fn (self $conversation) => app(LiveUpdates::class)->conversationCreated($conversation->getKey(), $conversation->isGroup()));
 
         // DELETED event
         static::deleted(function ($conversation) {
@@ -277,6 +280,8 @@ class Conversation extends Model
                     ->where('type', Actions::REMOVED_BY_ADMIN)
                     ->delete();
 
+                app(LiveUpdates::class)->membership($participant);
+
                 return $participant;
             }
 
@@ -358,6 +363,8 @@ class Conversation extends Model
                 ->where('type', Actions::REMOVED_BY_ADMIN->value)
                 ->delete();
 
+            app(LiveUpdates::class)->membership($participant);
+
             $this->group?->acceptPendingJoinRequest($user, $reviewedBy, true);
 
             return $participant->refresh();
@@ -374,6 +381,8 @@ class Conversation extends Model
             $participant->actions()
                 ->where('type', Actions::REMOVED_BY_ADMIN->value)
                 ->delete();
+
+            app(LiveUpdates::class)->membership($participant);
 
             $this->group?->acceptPendingJoinRequest($user, $reviewedBy, true);
 

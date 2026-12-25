@@ -14,6 +14,7 @@ use Wirechat\Wirechat\Enums\JoinRequestStatus;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Models\Concerns\HasTypedColumns;
 use Wirechat\Wirechat\Support\JoinRequestData;
+use Wirechat\Wirechat\Support\LiveUpdates;
 
 /**
  * @property int $id
@@ -65,6 +66,30 @@ class JoinRequest extends Model
         $this->table = Wirechat::formatTableName('join_requests');
 
         parent::__construct($attributes);
+    }
+
+    #[\Override]
+    protected static function booted(): void
+    {
+        $changed = static function (self $request): void {
+            if ($request->joinable_type !== Wirechat::groupModel()->getMorphClass()) {
+                return;
+            }
+
+            app(LiveUpdates::class)->joinRequest(
+                $request,
+                Wirechat::groupModelClass()::query()->whereKey($request->joinable_id)->value('conversation_id'),
+                (string) $request->requester_type,
+                $request->requester_id,
+            );
+        };
+
+        static::created($changed);
+        static::updated(function (self $request) use ($changed): void {
+            if ($request->wasChanged('status')) {
+                $changed($request);
+            }
+        });
     }
 
     #[\Override]

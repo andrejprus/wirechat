@@ -17,6 +17,7 @@ use Wirechat\Wirechat\Enums\Actions;
 use Wirechat\Wirechat\Enums\ParticipantRole;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Models\Scopes\WithoutRemovedActionScope;
+use Wirechat\Wirechat\Support\LiveUpdates;
 use Wirechat\Wirechat\Support\WriteTransaction;
 use Wirechat\Wirechat\Traits\Actionable;
 use Wirechat\Wirechat\Traits\Actor;
@@ -113,8 +114,18 @@ class Participant extends Model
 
         static::addGlobalScope(WithoutRemovedActionScope::class);
 
+        static::created(fn (self $participant) => app(LiveUpdates::class)->membership($participant));
+
+        // Only what others see: read and activity timestamps change on every visit.
+        static::updated(function (self $participant): void {
+            if ($participant->wasChanged(['role', 'exited_at'])) {
+                app(LiveUpdates::class)->membership($participant, $participant->wasChanged('exited_at'));
+            }
+        });
+
         // listen to deleted
         static::deleted(function ($participant) {
+            app(LiveUpdates::class)->membership($participant);
 
             // Delete reads
             // Use a DB transaction to ensure atomicity
@@ -364,6 +375,8 @@ class Participant extends Model
                     'actor_type' => $adminParticipant->getMorphClass(),
                     'type' => Actions::REMOVED_BY_ADMIN,
                 ]);
+
+                app(LiveUpdates::class)->membership($this);
             }
 
             // downgrade role to normal participant
@@ -402,6 +415,8 @@ class Participant extends Model
                     'actor_type' => $adminParticipant->getMorphClass(),
                     'type' => Actions::BANNED_BY_ADMIN,
                 ]);
+
+                app(LiveUpdates::class)->membership($this);
             }
 
             $this->forgetLoadedActions();
@@ -432,6 +447,8 @@ class Participant extends Model
             $this->actions()
                 ->whereIn('type', Actions::bannedValues())
                 ->delete();
+
+            app(LiveUpdates::class)->membership($this, joinedOrLeft: false);
 
             $this->forgetLoadedActions();
         });

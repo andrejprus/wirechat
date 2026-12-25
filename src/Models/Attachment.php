@@ -19,6 +19,7 @@ use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Models\Concerns\HasTypedColumns;
 use Wirechat\Wirechat\PanelRegistry;
 use Wirechat\Wirechat\Support\AttachmentMeta;
+use Wirechat\Wirechat\Support\LiveUpdates;
 
 /**
  * @property int $id
@@ -123,6 +124,18 @@ class Attachment extends Model
     #[\Override]
     protected static function booted(): void
     {
+        // A group's cover is an attachment, so a new or removed photo arrives here.
+        $coverChanged = static function (Attachment $media): void {
+            if ($media->attachable_type === Wirechat::groupModel()->getMorphClass()) {
+                $conversationId = Wirechat::groupModelClass()::query()->whereKey($media->attachable_id)->value('conversation_id');
+
+                app(LiveUpdates::class)->conversation($media, $conversationId, 'info');
+            }
+        };
+
+        static::created($coverChanged);
+        static::deleted($coverChanged);
+
         static::deleted(function (Attachment $media) {
             $disk = Wirechat::storage()->disk();
 
