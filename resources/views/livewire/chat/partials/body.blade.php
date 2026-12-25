@@ -336,6 +336,7 @@
             @foreach ($messageRows[$date] as [
                 'key' => $key,
                 'message' => $message,
+                'encryptedId' => $encryptedId,
                 'belongsToAuth' => $belongsToAuth,
                 'parent' => $parent,
                 'attachment' => $attachment,
@@ -453,7 +454,7 @@
                                 <div dusk="message_actions" @class([ 'my-auto flex  w-auto  items-center gap-2', 'order-1' => !$belongsToAuth, ])>
                                     {{-- reply button --}}
                                     @if ($canReplyToMessage)
-                                    <button type="button" dusk="reply_to_message_icon" wire:click="setReply(@js(encrypt($message->id)))"
+                                    <button type="button" dusk="reply_to_message_icon" wire:click="setReply(@js($encryptedId))"
                                         aria-label="{{ __('wirechat::chat.actions.reply.label') }}"
                                         class="opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 [@media(hover:none)]:opacity-100 hover:scale-110 transition">
 
@@ -488,7 +489,7 @@
                                             @if ($canReactToMessage)
                                                 <div dusk="message_reaction_picker" class="grid grid-cols-6 border-b border-zinc-200 pb-1 dark:border-zinc-700">
                                                     @foreach ($reactionEmojis as $emoji)
-                                                        <button type="button" wire:click="reactToMessage(@js(encrypt($message->id)), @js($emoji))"
+                                                        <button type="button" wire:click="reactToMessage(@js($encryptedId), @js($emoji))"
                                                             aria-label="{{ __('wirechat::chat.actions.react.label', ['emoji' => $emoji]) }}"
                                                             class="rounded-md p-1 text-lg leading-none hover:bg-zinc-100 dark:hover:bg-zinc-800">{{ $emoji }}</button>
                                                     @endforeach
@@ -508,19 +509,19 @@
                                             @endif
 
                                             @if ($canDownloadAttachment)
-                                                <x-wirechat::dropdown-item dusk="download_attachment_button" wire:click="downloadMessageAttachment('{{ encrypt($message->id) }}')">
+                                                <x-wirechat::dropdown-item dusk="download_attachment_button" wire:click="downloadMessageAttachment('{{ $encryptedId }}')">
                                                     @lang('wirechat::chat.actions.download_attachment.label')
                                                 </x-wirechat::dropdown-item>
                                             @endif
 
                                             @if ($canEditMessage)
-                                                <x-wirechat::dropdown-item dusk="edit_message_button" wire:click="startEditingMessage('{{ encrypt($message->id) }}')">
+                                                <x-wirechat::dropdown-item dusk="edit_message_button" wire:click="startEditingMessage('{{ $encryptedId }}')">
                                                     @lang('wirechat::chat.actions.edit_message.label')
                                                 </x-wirechat::dropdown-item>
                                             @endif
 
                                             @if ($canDeleteMessageForEveryone)
-                                                <x-wirechat::dropdown-item dusk="delete_message_for_everyone" wire:click="deleteForEveryone('{{ encrypt($message->id) }}')" wire:confirm="{{ __('wirechat::chat.actions.delete_for_everyone.confirmation_message') }}">
+                                                <x-wirechat::dropdown-item dusk="delete_message_for_everyone" wire:click="deleteForEveryone('{{ $encryptedId }}')" wire:confirm="{{ __('wirechat::chat.actions.delete_for_everyone.confirmation_message') }}">
                                                     @lang('wirechat::chat.actions.delete_for_everyone.label')
                                                 </x-wirechat::dropdown-item>
                                             @endif
@@ -528,14 +529,14 @@
 
                                             {{-- Dont show delete for me if is group --}}
                                             @if ($canDeleteMessageForMe)
-                                            <x-wirechat::dropdown-item dusk="delete_message_for_me" wire:click="deleteForMe('{{ encrypt($message->id) }}')" wire:confirm="{{ __('wirechat::chat.actions.delete_for_me.confirmation_message') }}">
+                                            <x-wirechat::dropdown-item dusk="delete_message_for_me" wire:click="deleteForMe('{{ $encryptedId }}')" wire:confirm="{{ __('wirechat::chat.actions.delete_for_me.confirmation_message') }}">
                                                 @lang('wirechat::chat.actions.delete_for_me.label')
                                             </x-wirechat::dropdown-item>
                                             @endif
 
 
                                             @if ($canReplyToMessage)
-                                            <x-wirechat::dropdown-item dusk="reply_to_message_button" wire:click="setReply('{{ encrypt($message->id) }}')">
+                                            <x-wirechat::dropdown-item dusk="reply_to_message_button" wire:click="setReply('{{ $encryptedId }}')">
                                                 @lang('wirechat::chat.actions.reply.label')
                                             </x-wirechat::dropdown-item>
                                             @endif
@@ -646,7 +647,7 @@
                                             @foreach ($reactionGroups as ['emoji' => $emoji, 'reactions' => $reactions, 'reactedByAuth' => $reactedByAuth, 'reactorNames' => $reactorNames])
                                                 <button type="button" wire:key="reaction-{{ $message->id }}-{{ $emoji }}"
                                                     @if ($canReactToMessage && in_array($emoji, $reactionEmojis, true))
-                                                        wire:click="reactToMessage(@js(encrypt($message->id)), @js($emoji))"
+                                                        wire:click="reactToMessage(@js($encryptedId), @js($emoji))"
                                                     @else
                                                         disabled
                                                     @endif

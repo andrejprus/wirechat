@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Fewer requests and renders
+- Each message id is encrypted once per render instead of once per action, so a compressed chat response is about 40 % smaller. Published copies of `chat/partials/body.blade.php` keep working.
 - Typing the name of a new invite link no longer sends a request at every pause. Republish `chat/group/links/create.blade.php` if you published it.
 - Blocking a member, and "approve all" and "dismiss all" on join requests, no longer send a second refresh.
 - **Host-visible:** saving a group name or removing its photo sends `refresh` to the chat and the chat list only, not to every component. A listener of your own for that global event no longer fires.

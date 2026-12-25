@@ -104,3 +104,16 @@ test('typing an invite link name sends no request of its own', function () {
         ->assertSeeHtml('wire:model="name"')
         ->assertDontSeeHtml('wire:model.live="name"');
 });
+
+test('each message id is encrypted once and shared by its actions', function () {
+    testPanelProvider()->messageReactions()->editMessageAction()->deleteMessageActions();
+
+    $html = Livewire::actingAs($this->auth)->test(Chat::class, ['conversation' => $this->conversation->id])->html();
+
+    // Reply, edit, delete and the reaction buttons of the one message.
+    preg_match_all('/(?:setReply|reactToMessage|startEditingMessage|deleteForEveryone|deleteForMe)\((?:\'|JSON\.parse\(\'\\\\u0022)?([A-Za-z0-9=+\/]+)/', $html, $calls);
+
+    expect(count($calls[1]))->toBeGreaterThan(3)
+        ->and(array_unique($calls[1]))->toHaveCount(1)
+        ->and(decrypt($calls[1][0]))->toBe($this->own->id);
+});

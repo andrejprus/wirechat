@@ -104,6 +104,8 @@ class MessageList extends Composer
             'isEditing' => $canEdit && $context['editingMessageId'] === $message->id,
             'hasDropdownMessageActions' => $hasDropdown,
             'hasMessageActions' => $canReply || $hasDropdown,
+            // The id every action of this message sends back, encrypted once.
+            'encryptedId' => $canReply || $hasDropdown ? encrypt($message->id) : null,
             // Neighbours within the same day.
             'previousMessage' => $key > 0 ? $messageGroup->get($key - 1) : null,
             'nextMessage' => $key < $messageGroup->count() - 1 ? $messageGroup->get($key + 1) : null,
