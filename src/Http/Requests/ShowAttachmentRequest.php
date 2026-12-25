@@ -23,8 +23,10 @@ class ShowAttachmentRequest extends FormRequest
     protected function prepareForValidation(): void
     {
         $registry = app(PanelRegistry::class);
-        $panel = $registry->get((string) $this->query('panel'));
-        abort_if($panel === null, 404);
+        // Only ids of registered panels: PanelRegistry::get() would also load a
+        // provider class that the visitor names.
+        $id = $this->query('panel');
+        $panel = (is_string($id) ? $registry->all()[$id] ?? null : null) ?? $registry->getDefault();
 
         $this->panel = $panel;
         $registry->setCurrent($panel->getId());

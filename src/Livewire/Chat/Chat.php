@@ -533,7 +533,7 @@ class Chat extends Component
 
     private function reservePendingSlots(MessageRequest $request, int $count): bool
     {
-        $limit = $this->panel()->getMaxPendingRequestMessages();
+        $limit = $this->conversation->pendingMessageLimit($this->panel());
 
         if ($request->reservePendingMessages($count, $limit)) {
             return true;

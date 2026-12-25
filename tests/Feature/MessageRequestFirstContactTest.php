@@ -5,6 +5,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Features\SupportLockedProperties\CannotUpdateLockedPropertyException;
 use Livewire\Livewire;
@@ -16,9 +17,12 @@ use Wirechat\Wirechat\Livewire\Chat\Group\Members\AddMembers;
 use Wirechat\Wirechat\Livewire\Chat\Group\Members\Members;
 use Wirechat\Wirechat\Livewire\Chats\Requests;
 use Wirechat\Wirechat\Livewire\New\Group as NewGroup;
+use Wirechat\Wirechat\Models\Attachment;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Invite;
 use Wirechat\Wirechat\Models\MessageRequest;
+use Wirechat\Wirechat\Panel;
+use Wirechat\Wirechat\PanelRegistry;
 
 beforeEach(function () {
     Storage::fake(Wirechat::storage()->disk());
@@ -405,4 +409,104 @@ test('a group cover in an invite message stays hidden until accepting', function
 
     firstContactChat($sender, $conversation)->assertSee($cover, false);
     firstContactChat($recipient, $conversation)->assertSee('Covered')->assertDontSee($cover, false);
+});
+
+/* Another panel chosen by the client */
+
+/** A second panel the same users may use, without message requests. */
+function openPanel(): Panel
+{
+    $panel = Panel::make()->id('open')->path('open')->attachments()->deleteMessageActions()->deleteChatAction()->heart();
+    app(PanelRegistry::class)->register($panel);
+
+    return $panel;
+}
+
+function attachmentUrl(Attachment $attachment, ?string $panel): string
+{
+    config(['wirechat.storage.protect_attachments' => true]);
+
+    return route('wirechat.attachment', ['attachment' => $attachment->id, 'panel' => $panel]);
+}
+
+test('a pending recipient cannot fetch a file through any panel', function (?string $panel) {
+    openPanel();
+    [$sender, $recipient, $conversation] = firstContactPair();
+    $attachment = sendPendingImage($sender, $conversation);
+    $url = attachmentUrl($attachment, $panel);
+
+    $this->actingAs($recipient)->get($url)->assertForbidden();
+    $this->actingAs($sender)->get($url)->assertOk();
+
+    $conversation->acceptMessageRequestFor($recipient, $recipient);
+
+    $this->actingAs($recipient)->get($url)->assertOk();
+})->with(['requests on' => 'test', 'requests off' => 'open', 'unknown' => 'nope', 'none' => null]);
+
+test('a pending recipient who was made a member gets no file through any panel', function (?string $panel) {
+    openPanel();
+    [$sender, $recipient, $conversation] = firstContactPair();
+    $attachment = sendPendingImage($sender, $conversation);
+    // Only host code can reach this state: the request is still pending.
+    $conversation->addParticipant($recipient);
+
+    $this->actingAs($recipient)->get(attachmentUrl($attachment, $panel))->assertForbidden();
+
+    Livewire::actingAs($recipient)->test(Chat::class, ['conversation' => $conversation->id, 'panel' => 'open'])
+        ->assertDontSee($attachment->file_name, false)
+        ->call('download', encrypt($attachment->id))
+        ->assertStatus(403);
+})->with(['requests on' => 'test', 'requests off' => 'open', 'unknown' => 'nope', 'none' => null]);
+
+test('the pending limit holds in a panel without message requests', function () {
+    openPanel();
+    testPanelProvider()->maxPendingRequestMessages(2);
+    [$sender, , $conversation] = firstContactPair();
+    $chat = Livewire::actingAs($sender)->test(Chat::class, ['conversation' => $conversation->id, 'panel' => 'open']);
+
+    $chat->call('sendLike')->call('sendLike')->call('sendLike')
+        ->set('body', 'more')->call('sendMessage')
+        ->assertDispatched('wirechat-toast', type: 'warning');
+
+    expect(sentCount($conversation))->toBe(2);
+});
+
+test('sending an invite link from a panel without message requests keeps the pending limit', function () {
+    openPanel()->registerRoutes(true)->groupInvitations()->searchableAttributes(['name']);
+    // The routes of the other panels are registered when the application boots.
+    Route::get('/open/invites/{token}', fn () => null)->name('wirechat.open.invite.show');
+    Route::getRoutes()->refreshNameLookups();
+    [$sender, $full] = [User::factory()->create(), User::factory()->create(['name' => 'Riley Full'])];
+    $thread = $sender->sendMessageRequestTo($full);
+    firstContactChat($sender, $thread)->call('sendLike')->call('sendLike')->call('sendLike');
+    [$group] = groupWithInvite($sender);
+    $invite = $group->group->inviteLinks()->create([
+        'panel_id' => 'open',
+        'created_by_id' => $sender->getKey(),
+        'created_by_type' => $sender->getMorphClass(),
+        'token' => Invite::generateToken(),
+        'is_primary' => true,
+    ]);
+
+    Livewire::actingAs($sender)->test(Send::class, ['conversation' => $group, 'invite' => $invite, 'panel' => 'open'])
+        ->set('search', 'Riley Full')
+        ->call('toggleMember', $full->getKey(), $full->getMorphClass())
+        ->assertCount('selectedMembers', 1)
+        ->call('save')
+        ->assertDispatched('wirechat-toast', type: 'warning');
+
+    expect(sentCount($thread))->toBe(3);
+});
+
+test('deleting the chat in a panel without message requests keeps the request', function () {
+    openPanel();
+    [$sender, $recipient, $conversation] = firstContactPair();
+    firstContactChat($sender, $conversation)->call('sendLike')->call('sendLike')->call('sendLike');
+
+    Livewire::actingAs($sender)->test(Chat::class, ['conversation' => $conversation->id, 'panel' => 'open'])
+        ->call('deleteConversation');
+
+    expect($sender->sendMessageRequestTo($recipient)->getKey())->toBe($conversation->getKey())
+        ->and(sentCount($conversation))->toBe(3)
+        ->and(MessageRequest::query()->count())->toBe(1);
 });

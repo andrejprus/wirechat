@@ -10,6 +10,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security: the panel a visitor picks no longer lifts message-request protection
+Panels are chosen by the client (`?panel=`, component arguments), and several panels share the same conversations. While a request is pending, its rules now come from any registered panel with `messageRequests()` when the current one has them off:
+
+- **Pending message limit:** a sender can no longer send past it from a panel without requests. The strictest limit among the panels with requests applies.
+- **Deleting the chat:** the pending thread is kept in every panel, so the limit cannot be reset.
+- **Attachments:** a pending recipient who was added as a participant by application code still gets no files. A recipient who is not a participant never got them, through any panel.
+- The attachment route and `openWirechatModal` no longer load a `PanelProvider` class named by the visitor. An unregistered panel counts as the default panel.
+
+With no panel using message requests, nothing changes.
+
 ### Form requests on the package's HTTP routes
 The attachment and invite routes validate and authorize in `Http\Requests\ShowAttachmentRequest` and `Http\Requests\InviteRequest`. Addresses, response codes and redirects are unchanged.
 

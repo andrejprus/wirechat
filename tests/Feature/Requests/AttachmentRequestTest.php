@@ -6,9 +6,13 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Livewire\Livewire;
 use Wirechat\Wirechat\Livewire\Chat\Chat;
 use Wirechat\Wirechat\Models\Attachment;
+use Wirechat\Wirechat\Panel;
+use Wirechat\Wirechat\PanelProvider;
+use Wirechat\Wirechat\PanelRegistry;
 
 class HiddenAttachment extends Attachment
 {
@@ -16,6 +20,15 @@ class HiddenAttachment extends Attachment
     protected static function booted(): void
     {
         static::addGlobalScope('none', fn (Builder $query) => $query->whereRaw('1 = 0'));
+    }
+}
+
+class UnregisteredPanelProvider extends PanelProvider
+{
+    #[Override]
+    public function panel(Panel $panel): Panel
+    {
+        return $panel->id('unregistered');
     }
 }
 
@@ -103,6 +116,22 @@ it('treats an unknown panel as the default panel', function () {
 
     $this->get($url)->assertUnauthorized();
     $this->actingAs($sender)->get($url)->assertOk();
+});
+
+it('does not let the query string load a panel provider', function () {
+    [$sender, $attachment] = requestAttachment();
+
+    $this->actingAs($sender)
+        ->get(route('wirechat.attachment', ['attachment' => $attachment->id, 'panel' => UnregisteredPanelProvider::class]))
+        ->assertOk();
+
+    expect(app(PanelRegistry::class)->all())->not->toHaveKey('unregistered');
+});
+
+it('treats a panel that is not a string as the default panel', function () {
+    [$sender, , $url] = requestAttachment();
+
+    $this->actingAs($sender)->get(Str::before($url, '?').'?panel[]=test')->assertOk();
 });
 
 it('keeps working when the application rejects unknown fields in form requests', function () {

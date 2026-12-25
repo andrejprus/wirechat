@@ -611,12 +611,40 @@ class Conversation extends Model
     }
 
     /**
+     * The panel whose message-request rules bind a stored pending request. The
+     * client chooses the panel, so one without requests must not lift them: the
+     * strictest panel with requests applies instead. Null when no panel has them.
+     */
+    private function messageRequestRulesPanel(?Panel $panel): ?Panel
+    {
+        if ($panel?->hasMessageRequests()) {
+            return $panel;
+        }
+
+        $panels = array_filter(app(PanelRegistry::class)->all(), fn (Panel $other): bool => $other->hasMessageRequests());
+
+        usort($panels, fn (Panel $a, Panel $b): int => $a->getMaxPendingRequestMessages() <=> $b->getMaxPendingRequestMessages());
+
+        return array_first($panels);
+    }
+
+    /**
+     * How many messages a sender may have in this thread while its request is
+     * pending, seen from the given panel. Only meaningful together with
+     * pendingRequestLimiting().
+     */
+    public function pendingMessageLimit(?Panel $panel): int
+    {
+        return (int) $this->messageRequestRulesPanel($panel)?->getMaxPendingRequestMessages();
+    }
+
+    /**
      * The pending request that limits what this sender may still send here, or
-     * null when the panel does not use requests or nothing is pending.
+     * null when no panel uses requests or nothing is pending.
      */
     public function pendingRequestLimiting(Model|Authenticatable $sender, ?Panel $panel): ?MessageRequest
     {
-        if (! $panel?->hasMessageRequests() || ! $this->isPrivate()) {
+        if (! $this->isPrivate() || $this->messageRequestRulesPanel($panel) === null) {
             return null;
         }
 
@@ -633,8 +661,8 @@ class Conversation extends Model
     public function hidesAttachmentsFrom(Model|Authenticatable|null $viewer, ?Panel $panel): bool
     {
         return $viewer !== null
-            && (bool) $panel?->hasMessageRequests()
             && $this->isPrivate()
+            && $this->messageRequestRulesPanel($panel) !== null
             && $this->pendingMessageRequests()->whereRecipient($viewer)->exists();
     }
 
@@ -1184,7 +1212,7 @@ class Conversation extends Model
             // If all participants have deleted the conversation, force delete it
             // A pending thread only has its sender as participant. Removing it would
             // orphan the request and let the sender start over with a fresh limit.
-            $keepsPendingRequest = (bool) (Wirechat::currentPanel() ?? rescue(fn () => Wirechat::getDefaultPanel(), report: false))?->hasMessageRequests()
+            $keepsPendingRequest = $this->messageRequestRulesPanel(Wirechat::currentPanel() ?? rescue(fn () => Wirechat::getDefaultPanel(), report: false)) !== null
                 && $this->pendingMessageRequests()->exists();
 
             if ($deletedByBothParticipants && ! $keepsPendingRequest) {

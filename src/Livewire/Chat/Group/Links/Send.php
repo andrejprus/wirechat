@@ -135,13 +135,13 @@ class Send extends ModalComponent
             // First contact goes through a message request, like the other entry points.
             $target = $this->panel()->hasMessageRequests()
                 ? auth()->user()->sendMessageRequestTo($member)
-                : $member;
+                : auth()->user()->createConversationWith($member);
 
             // A recipient who dismissed this sender, or whose pending thread is
             // full, is skipped without stopping the others.
-            $request = $target instanceof Conversation ? $target->pendingRequestLimiting(auth()->user(), $this->panel()) : null;
+            $request = $target?->pendingRequestLimiting(auth()->user(), $this->panel());
 
-            if ($request && ! $request->reservePendingMessages(1, $this->panel()->getMaxPendingRequestMessages())) {
+            if ($request && ! $request->reservePendingMessages(1, $target->pendingMessageLimit($this->panel()))) {
                 continue;
             }
 
