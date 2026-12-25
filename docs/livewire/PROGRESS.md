@@ -13,6 +13,7 @@ Start here. AUDIT.md (components), DEPENDENCIES.md (events), PLAN.md (stages), F
 | `8cf2c56` | Chat list keeps its loaded depth on `refresh`, `refresh-chats` and notifications | ChatsTest |
 | `3d0c388` | Saving the group name no longer saves the description | Chat/Group/InfoTest |
 | `59a3c52` | No query growth: member paging, add members / send invite / new group search, banned list | QueryCountTest |
+| `fd5918f` | The batched lookups group ids by morph type (`Support\MorphPairs`), so more than 1000 results do not exceed SQLite's expression limit. Also covers the older contact lookup with message requests on | QueryCountTest |
 
 Behaviour to know about:
 

@@ -29,12 +29,12 @@ Primary names are in each section. Legacy aliases (public, keep): `wirechat.chat
 | Chat | open 19, refresh 15, send 21, older 25 |
 | Chats | open 8, refresh 7, search 12, more 11 |
 | Group Info | open 6, rename 18 |
-| Members | open 6, refresh 5, load more 7 on every page |
+| Members | now (`59a3c52`): open 6, refresh 5, load more 7 on every page |
 | PastMembers | open 10, refresh 10 |
-| Banned (20 rows) | open 10, refresh 9 |
-| AddMembers | refresh 11 (5 selected), search 12 |
-| Send | search 10 |
-| New Chat / New Group | search 1 / 3 |
+| Banned (20 rows) | now (`59a3c52`): open 10, refresh 9 |
+| AddMembers | refresh 11 (5 selected); now (`59a3c52`): search 12 |
+| Send | now (`59a3c52`): search 10 |
+| New Chat / New Group | search 1 / now (`59a3c52`) 3 |
 | Lobby | open 12 |
 | Drawer (opening an entry) | 6 to 10, including the child |
 | ChatsDrawer, Modal, Widget, Pages (2), Chat Info, Permissions, Join Requests, Links, ListLinks, Create, Show, Requests, Settings (3) | NOT MEASURED |
@@ -107,7 +107,7 @@ Problems:
 ## ChatsDrawer: `wirechat.chats.drawer`, Chats/ChatsDrawer.php, chats/drawer.blade.php
 activeDrawerComponent (unlocked string), drawerComponents (Lk array). openChatListDrawer (ModalComponent subclass check), destroyChatListDrawer, resetState; public helpers resolveComponentProps, getPublicPropertyTypes. Re-render yes. No queries of its own.
 Tests: ChatsDrawerTest, ModalTest, Security/AccessControlTest.
-Problem: **Fixed** (`be14d2d`): the `panel` argument was passed on unchecked; all three shells now use `Concerns/ChecksPanelArgument`. Remaining: repeated code in Drawer, Modal and widget.
+Problem: **Fixed** (`be14d2d`): the `panel` argument was passed on unchecked; the modal and both drawers now use `Concerns/ChecksPanelArgument` (the widget passes no browser arguments on to its children). Remaining: repeated code in Drawer, Modal and widget.
 
 ## Drawer: `wirechat.chat.drawer`, Chat/Drawer.php, chat/drawer.blade.php
 Same shape as ChatsDrawer. Each entry stores the arguments twice (`attributes`, marked deprecated, and `arguments`). Snap 1,161 with one entry, 2,748 with four. The unchecked `panel` argument is **fixed** (`be14d2d`). Tests: ChatDrawerTest, ModalTest, AccessControlTest.
