@@ -47,6 +47,7 @@ class Info extends ModalComponent
     #[Locked]
     public $cover_url;
 
+    #[Locked]
     public $totalParticipants;
 
     public int $pendingJoinRequestsCount = 0;

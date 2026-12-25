@@ -10,6 +10,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Browser-facing surface
+- `handleComponentTermination()` can no longer be called from the browser (it redirected to any URL it was given). PHP callers are unchanged. The group member count and the invite lobby's invite, conversation and group are locked against client writes.
+
 ### Live updates
 - What renders: group info, the member, past member and banned lists, join requests, invite links, permissions, the lobby, the chat list, and a group chat when its name, picture, permissions or your role change (the join request banner is updated without rendering the chat).
 - Parts of the chat now render again when somebody else changes what they show, with no polling. Needs broadcasting and a queue worker (or the `sync` queue). At most one render per second per part (a panel setting), paused while the tab is hidden and run when it is seen again. On by default; `->liveUpdates(false)` turns it off, `->liveUpdates(throttle: 5000)` slows it down.

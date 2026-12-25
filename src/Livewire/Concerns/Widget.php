@@ -33,6 +33,15 @@ trait Widget
      * If the component is a widget, it dispatches events to refresh the chat list
      * and notify the listener to close the chat. Otherwise, it redirects to the chats page.
      */
+    /**
+     * handleComponentTermination() is public for PHP callers only: from the browser
+     * it would redirect anywhere and dispatch any event.
+     */
+    public function callWidget(string $methodName): void
+    {
+        abort_if(strcasecmp($methodName, 'handleComponentTermination') === 0, 403);
+    }
+
     public function handleComponentTermination(?string $redirectRoute = null, ?array $events = null)
     {
 

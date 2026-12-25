@@ -1,0 +1,32 @@
+<?php
+
+use App\Models\User;
+use Livewire\Features\SupportLockedProperties\CannotUpdateLockedPropertyException;
+use Livewire\Livewire;
+use Wirechat\Wirechat\Livewire\Chat\Chat;
+use Wirechat\Wirechat\Livewire\Chat\Group\Info;
+
+beforeEach(function () {
+    $this->owner = User::factory()->create();
+    $this->group = $this->owner->createGroup('My Group');
+});
+
+test('the browser cannot call the termination helper', function (string $method) {
+    Livewire::actingAs($this->owner)->test(Chat::class, ['conversation' => $this->group->id])
+        ->call($method, 'https://example.com')
+        ->assertForbidden()
+        ->assertNoRedirect();
+})->with(['handleComponentTermination', 'HANDLECOMPONENTTERMINATION']);
+
+test('the component still ends a chat through it', function () {
+    $chat = $this->owner->createConversationWith(User::factory()->create());
+
+    Livewire::actingAs($this->owner)->test(Chat::class, ['conversation' => $chat->id])
+        ->call('deleteConversation')
+        ->assertRedirect(testPanelProvider()->chatsUrl());
+});
+
+test('the member count is not writable from the browser', function () {
+    Livewire::actingAs($this->owner)->test(Info::class, ['conversation' => $this->group])
+        ->set('totalParticipants', 99);
+})->throws(CannotUpdateLockedPropertyException::class);

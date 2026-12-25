@@ -25,10 +25,13 @@ class Lobby extends ModalComponent
     #[Locked]
     public string $token;
 
+    #[Locked]
     public ?Invite $invite = null;
 
+    #[Locked]
     public ?Conversation $conversation = null;
 
+    #[Locked]
     public ?Group $group = null;
 
     public bool $isMember = false;
