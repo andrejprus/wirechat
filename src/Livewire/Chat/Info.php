@@ -81,7 +81,9 @@ class Info extends ModalComponent
     public function render()
     {
 
-        $receiver = $this->conversation->peerParticipant(auth()->user())?->participantable;
+        // Later requests restore the conversation without relations: load explicitly,
+        // so that an application which prevents lazy loading does not stop here.
+        $receiver = $this->conversation->peerParticipant(auth()->user())?->loadMissing('participantable')->participantable;
 
         // Pass data to the view
         return view('wirechat::livewire.chat.info', [

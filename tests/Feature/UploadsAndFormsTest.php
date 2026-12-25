@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\User;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -14,6 +15,7 @@ use Wirechat\Wirechat\Livewire\Chat\Group\Info as GroupInfo;
 use Wirechat\Wirechat\Livewire\Chat\Group\Members\Banned;
 use Wirechat\Wirechat\Livewire\Chat\Group\Members\Members;
 use Wirechat\Wirechat\Livewire\Chat\Group\Members\PastMembers;
+use Wirechat\Wirechat\Livewire\Chat\Info as ChatInfo;
 use Wirechat\Wirechat\Livewire\Chats\Chats;
 use Wirechat\Wirechat\Livewire\New\Group as NewGroup;
 
@@ -262,4 +264,22 @@ it('does not query the database from the chat header view', function () {
         ->assertSee(__('wirechat::chat.group.join.requests.labels.review'));
 
     expect($queries)->toBe([]);
+});
+
+it('renders chat info on a later request while lazy loading is prevented', function () {
+    $auth = User::factory()->create();
+    $conversation = $auth->createConversationWith(User::factory()->create(['name' => 'John Peer']));
+
+    Model::preventLazyLoading();
+
+    try {
+        Livewire::actingAs($auth)
+            ->test(ChatInfo::class, ['conversation' => $conversation])
+            ->assertSee('John Peer')
+            ->call('$refresh')
+            ->assertOk()
+            ->assertSee('John Peer');
+    } finally {
+        Model::preventLazyLoading(false);
+    }
 });
