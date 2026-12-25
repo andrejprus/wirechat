@@ -9,6 +9,7 @@ return [
         'only_admins_can_send' => 'Only admins can send messages',
         'video_unsupported' => 'your browser does not support html5 video',
         'validation_error' => 'Validation error: :error',
+        'upload_failed' => 'The file could not be uploaded.',
         'this_app' => 'this app',
         'edited' => 'edited',
         'message_actions' => 'Message actions',

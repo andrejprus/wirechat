@@ -9,6 +9,7 @@ return [
         'only_admins_can_send' => 'Nur Admins können Nachrichten senden',
         'video_unsupported' => 'Dein Browser unterstützt kein HTML5-Video',
         'validation_error' => 'Validierungsfehler: :error',
+        'upload_failed' => 'Die Datei konnte nicht hochgeladen werden.',
         'this_app' => 'diese App',
         'edited' => 'bearbeitet',
         'message_actions' => 'Nachrichtenaktionen',

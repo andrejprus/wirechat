@@ -617,7 +617,7 @@
                                     (error) => {
                                         // this.isUploading = false;
                                         fileProgress[index] = -1; // Mark as failed
-                                        $dispatch('wirechat-toast', { type: 'error', message: @js(__('wirechat::chat.labels.validation_error')).replace(':error', () => error) });
+                                        $dispatch('wirechat-toast', { type: 'error', message: error ? @js(__('wirechat::chat.labels.validation_error')).replace(':error', () => error) : @js(__('wirechat::chat.labels.upload_failed')) });
                                     },
                                     (event) => {
                                         fileProgress[index] = event.detail.progress; // Update per-file progress

@@ -8,6 +8,7 @@ return [
         'only_admins_can_send' => 'Seuls les administrateurs peuvent envoyer des messages',
         'video_unsupported' => 'Votre navigateur ne prend pas en charge la vidéo HTML5',
         'validation_error' => 'Erreur de validation : :error',
+        'upload_failed' => 'Le fichier n’a pas pu être téléversé.',
         'this_app' => 'cette application',
         'edited' => 'modifié',
         'message_actions' => 'Actions du message',

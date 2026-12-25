@@ -4,7 +4,10 @@ use App\Models\User;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Livewire\Livewire;
+use Symfony\Component\Process\ExecutableFinder;
+use Symfony\Component\Process\Process;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Livewire\Chat\Chat;
 use Wirechat\Wirechat\Livewire\Chat\Group\Info as GroupInfo;
@@ -161,4 +164,45 @@ it('keeps "load more" when every loaded member was removed', function () {
 
     $component->assertSeeHtml('dusk="loadMoreButton"')
         ->assertDontSee(__('wirechat::chat.group.members.labels.no_members_found'));
+});
+
+it('does not show "Validation error: undefined" when an upload fails', function () {
+    $node = (new ExecutableFinder)->find('node');
+
+    if ($node === null) {
+        $this->markTestSkipped('node is needed to run the rendered script');
+    }
+
+    testPanelProvider()->attachments()->mediaAttachments();
+
+    $auth = User::factory()->create();
+    $conversation = $auth->createConversationWith(User::factory()->create());
+
+    $component = Livewire::actingAs($auth)->test(Chat::class, ['conversation' => $conversation->id]);
+
+    $script = collect($component->effects['scripts'] ?? [])
+        ->first(fn (string $script): bool => str_contains($script, "Alpine.data('attachments'"));
+
+    expect($script)->not->toBeNull();
+
+    $js = Str::between($script, '<script>', '</script>');
+
+    // Livewire 4 calls the upload error callback without any argument.
+    $harness = <<<'JS'
+        let factory;
+        const messages = [];
+        const Alpine = { data: (name, f) => { factory = f; } };
+        const $wire = { upload: (model, file, done, failed) => failed() };
+        const $dispatch = (event, detail) => messages.push(detail.message);
+        const $js = () => {};
+        JS;
+
+    $process = new Process([$node, '-']);
+    $process->setInput($harness."\n".$js."\nfactory('media').uploadFiles([{ name: 'a.png' }]);\nprocess.stdout.write(JSON.stringify(messages));");
+    $process->mustRun();
+
+    $messages = json_decode($process->getOutput(), true);
+
+    expect($messages)->toHaveCount(1)
+        ->and($messages[0])->toBeString()->not->toBeEmpty()->not->toContain('undefined');
 });

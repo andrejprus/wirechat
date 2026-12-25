@@ -9,6 +9,7 @@ return [
         'only_admins_can_send' => 'Yalnızca yöneticiler mesaj gönderebilir',
         'video_unsupported' => 'tarayıcınız HTML5 videoyu desteklemiyor',
         'validation_error' => 'Doğrulama hatası: :error',
+        'upload_failed' => 'Dosya yüklenemedi.',
         'this_app' => 'bu uygulama',
         'edited' => 'düzenlendi',
         'message_actions' => 'Mesaj işlemleri',

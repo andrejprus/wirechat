@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Second security review
+- An upload that fails without a reason says that the file could not be uploaded, not "Validation error: undefined". New translation key `wirechat::chat.labels.upload_failed`; add it to published language files and republish `chat/partials/footer.blade.php` if you published it.
 - A blank text sent with an attachment no longer becomes an empty message, a search for "0" filters the member lists, "load more" stays when every loaded member was removed, and an array as the name or description of a new group is refused. Republish `chat/group/members/list.blade.php` if you published it.
 - A search of more than 50,000 bytes finds nothing on SQLite instead of ending in a server error.
 - A new group photo that cannot be stored or saved no longer costs the group its old one.
