@@ -1,6 +1,8 @@
 <?php
 
+use App\Models\User;
 use Livewire\Livewire;
+use Wirechat\Wirechat\Livewire\Chat\Chat;
 use Wirechat\Wirechat\Livewire\Chat\Drawer;
 
 test('chat drawer stays scoped to the chat shell without locking page scroll', function () {
@@ -26,4 +28,18 @@ test('chat drawer stays scoped to the chat shell without locking page scroll', f
         ->not->toContain('attributes.closeModalOnClickAway')
         ->not->toContain("document.body.classList.add('overflow-y-hidden');")
         ->not->toContain("document.body.classList.remove('overflow-y-hidden');");
+});
+
+test('a new message does not remount the drawer of the chat, which would close it', function () {
+    $auth = User::factory()->create();
+    $conversation = $auth->createConversationWith(User::factory()->create(), 'first');
+    $auth->sendMessageTo($conversation, 'second');
+
+    $chat = Livewire::actingAs($auth)->test(Chat::class, ['conversation' => $conversation->id]);
+    $before = $chat->snapshot['memo']['children'];
+
+    $chat->set('body', 'third')->call('sendMessage');
+
+    expect($before)->toHaveCount(1)
+        ->and($chat->snapshot['memo']['children'])->toBe($before);
 });
