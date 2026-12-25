@@ -11,6 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Fewer requests and renders
+- Typing the name of a new invite link no longer sends a request at every pause. Republish `chat/group/links/create.blade.php` if you published it.
+- Blocking a member, and "approve all" and "dismiss all" on join requests, no longer send a second refresh.
 - **Host-visible:** saving a group name or removing its photo sends `refresh` to the chat and the chat list only, not to every component. A listener of your own for that global event no longer fires.
 - An open chat is no longer rendered again for a broadcast event it ignores (your own message from another tab, a message already shown, a message request of another chat).
 - The group description is saved once, when the field loses focus. The check button only closes the editor. Republish `chat/group/info.blade.php` if you published it; `saveDescription()` stays for published copies.

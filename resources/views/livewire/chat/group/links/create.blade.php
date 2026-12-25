@@ -14,7 +14,7 @@
 
     <div class="mt-6 space-y-6">
         <div>
-            <input type="text" aria-label="{{ __('wirechat::chat.accessibility.link_name') }}" wire:model.live="name" maxlength="120" placeholder="{{ __('wirechat::chat.group.invite_link.create.inputs.name.placeholder') }}"
+            <input type="text" aria-label="{{ __('wirechat::chat.accessibility.link_name') }}" wire:model="name" maxlength="120" placeholder="{{ __('wirechat::chat.group.invite_link.create.inputs.name.placeholder') }}"
                 class="wc-input w-full rounded-lg border border-[var(--wc-light-border)] bg-[var(--wc-light-primary)] px-4 py-3 text-base dark:border-[var(--wc-dark-border)] dark:bg-[var(--wc-dark-primary)]">
             <p class="mt-2 text-xs text-zinc-500 dark:text-zinc-400">{{ __('wirechat::chat.group.invite_link.create.inputs.name.helper_text') }}</p>
             @error('name')

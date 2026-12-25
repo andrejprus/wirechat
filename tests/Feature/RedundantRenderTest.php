@@ -6,6 +6,7 @@ use Wirechat\Wirechat\Events\MessageDeleted;
 use Wirechat\Wirechat\Livewire\Chat\Chat;
 use Wirechat\Wirechat\Livewire\Chat\Group\Info;
 use Wirechat\Wirechat\Livewire\Chat\Group\Join\Requests;
+use Wirechat\Wirechat\Livewire\Chat\Group\Links\Create;
 use Wirechat\Wirechat\Livewire\Chat\Group\Members\Members;
 use App\Models\User;
 
@@ -94,3 +95,12 @@ test('reviewing all join requests refreshes the group info once', function (stri
 
     expect(collect($dialog->effects['dispatches'])->where('name', 'refreshGroupInfo'))->toHaveCount(1);
 })->with(['approveAll', 'dismissAll']);
+
+test('typing an invite link name sends no request of its own', function () {
+    testPanelProvider()->groupInvitations();
+    $group = $this->auth->createGroup('My Group');
+
+    Livewire::actingAs($this->auth)->test(Create::class, ['conversation' => $group])
+        ->assertSeeHtml('wire:model="name"')
+        ->assertDontSeeHtml('wire:model.live="name"');
+});
