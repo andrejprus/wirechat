@@ -89,13 +89,18 @@ trait InteractsWithWirechat
         $isSelf = ($authId === $peerId) && ($authType === $peerType);
         $conversationType = $isSelf ? ConversationType::SELF : ConversationType::PRIVATE;
 
-        return $this->withConversationPairLock($peer, function (Connection $connection) use ($conversationType, $isSelf, $authType, $authId, $peerType, $peerId, $message) {
+        return $this->withConversationPairLock($peer, function (Connection $connection) use ($conversationType, $isSelf, $authType, $authId, $peer, $peerType, $peerId, $message) {
             $existing = $isSelf
                 ? $this->findExistingSelfConversation($authType, $authId, $connection)
                 : $this->findExistingPrivateConversationForPair($authType, $authId, $peerType, $peerId);
 
             if ($existing) {
                 return $isSelf ? $existing : $this->reusePrivateConversation($existing, $connection);
+            }
+
+            // A panel without requests must not be a way around a dismissal.
+            if (! $isSelf && $this->isCoolingDownFromMessageRequest($peer)) {
+                return null;
             }
 
             $conversation = Wirechat::conversationModel();
@@ -196,9 +201,13 @@ trait InteractsWithWirechat
      */
     private function isCoolingDownFromMessageRequest(Model $peer): bool
     {
-        $panel = Wirechat::currentPanel() ?? rescue(fn () => Wirechat::getDefaultPanel(), report: false);
+        // The client picks the panel, so the longest wait of any panel with requests applies.
+        $days = max([0, ...array_map(
+            fn (Panel $panel): int => $panel->hasMessageRequests() ? $panel->getMessageRequestCooldownDays() : 0,
+            array_values(app(PanelRegistry::class)->all()),
+        )]);
 
-        if (! $panel?->hasMessageRequests() || $panel->getMessageRequestCooldownDays() === 0) {
+        if ($days === 0) {
             return false;
         }
 
@@ -206,7 +215,7 @@ trait InteractsWithWirechat
             ->dismissed()
             ->whereSender($this)
             ->whereRecipient($peer)
-            ->where('reviewed_at', '>', now()->subDays($panel->getMessageRequestCooldownDays()))
+            ->where('reviewed_at', '>', now()->subDays($days))
             ->exists();
     }
 

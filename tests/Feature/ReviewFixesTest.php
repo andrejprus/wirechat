@@ -167,3 +167,25 @@ it('removes the file with a deleted group photo', function () {
     expect($conversation->group->cover()->exists())->toBeFalse()
         ->and(Storage::disk(Wirechat::storage()->disk())->exists($path))->toBeFalse();
 });
+
+it('applies the strictest request limit and cooldown of all panels', function (string $current) {
+    testPanelProvider()->maxPendingRequestMessages(5)->messageRequestCooldownDays(1);
+    $panels = app(PanelRegistry::class);
+    $panels->register(Panel::make()->id('strict')->path('strict')->messageRequests()->maxPendingRequestMessages(2)->messageRequestCooldownDays(30));
+    $panels->register(Panel::make()->id('open')->path('open'));
+    $panels->setCurrent($current);
+    [$sender, $recipient] = User::factory()->count(2)->create();
+    $this->actingAs($sender);
+    $conversation = $sender->sendMessageRequestTo($recipient);
+
+    expect($conversation->pendingMessageLimit(Wirechat::getPanel($current)))->toBe(2);
+
+    $conversation->dismissMessageRequestFor($recipient, $recipient);
+    $this->travel(10)->days();
+
+    expect($sender->sendMessageRequestTo($recipient))->toBeNull()
+        ->and($sender->createConversationWith($recipient))->toBeNull()
+        ->and($recipient->createConversationWith($sender))->not->toBeNull()
+        // An existing chat still opens.
+        ->and($sender->createConversationWith($recipient))->not->toBeNull();
+})->with(['test', 'strict', 'open']);

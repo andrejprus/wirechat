@@ -631,16 +631,15 @@ class Conversation extends Model
 
     /**
      * The panel whose message-request rules bind a stored pending request. The
-     * client chooses the panel, so one without requests must not lift them: the
-     * strictest panel with requests applies instead. Null when no panel has them.
+     * client chooses the panel, so it cannot lift or loosen them: the strictest
+     * panel with requests applies. Null when no panel has them.
      */
     private function messageRequestRulesPanel(?Panel $panel): ?Panel
     {
-        if ($panel?->hasMessageRequests()) {
-            return $panel;
-        }
-
-        $panels = array_filter(app(PanelRegistry::class)->all(), fn (Panel $other): bool => $other->hasMessageRequests());
+        $panels = array_filter(
+            [...array_values(app(PanelRegistry::class)->all()), $panel],
+            fn (?Panel $other): bool => (bool) $other?->hasMessageRequests(),
+        );
 
         usort($panels, fn (Panel $a, Panel $b): int => $a->getMaxPendingRequestMessages() <=> $b->getMaxPendingRequestMessages());
 
