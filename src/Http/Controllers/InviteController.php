@@ -3,36 +3,17 @@
 namespace Wirechat\Wirechat\Http\Controllers;
 
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Illuminate\View\View;
-use Wirechat\Wirechat\Facades\Wirechat;
+use Wirechat\Wirechat\Http\Requests\InviteRequest;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Group;
-use Wirechat\Wirechat\Models\Invite;
 
 class InviteController extends Controller
 {
-    protected function resolveInvite(string $token): Invite
+    public function show(InviteRequest $request): View|RedirectResponse
     {
-        $panel = Wirechat::currentPanel();
-
-        abort_if($panel === null || ! $panel->hasGroupInvitations(), 404);
-
-        $invite = Wirechat::inviteModelClass()::query()
-            ->where('panel_id', $panel->getId())
-            ->where('token', $token)
-            ->with('inviteable')
-            ->firstOrFail();
-
-        abort_unless($invite->isActive(), 410, __('wirechat::errors.invite_link_inactive'));
-
-        return $invite;
-    }
-
-    public function show(Request $request, string $token): View|RedirectResponse
-    {
-        $invite = $this->resolveInvite($token);
+        $invite = $request->invite();
         $group = $invite->inviteable;
 
         abort_unless($group instanceof Group, 404);
@@ -40,9 +21,7 @@ class InviteController extends Controller
         /** @var Conversation $conversation */
         $conversation = $group->conversation()->withCount('participants')->firstOrFail();
         $auth = $request->user();
-        $panel = Wirechat::currentPanel();
-
-        abort_if($panel === null, 404);
+        $panel = $request->panel();
 
         $isMember = false;
         $hasPendingJoinRequest = false;
@@ -77,7 +56,7 @@ class InviteController extends Controller
         }
 
         return view('wirechat::pages.invite', [
-            'panel' => Wirechat::currentPanel()->getId(),
+            'panel' => $panel->getId(),
             'invite' => $invite,
             'group' => $group,
             'conversation' => $conversation,
@@ -89,19 +68,17 @@ class InviteController extends Controller
         ]);
     }
 
-    public function join(Request $request, string $token): RedirectResponse
+    public function join(InviteRequest $request): RedirectResponse
     {
-        $invite = $this->resolveInvite($token);
-        $panel = Wirechat::currentPanel();
-
-        abort_if($panel === null, 404);
+        $invite = $request->invite();
+        $panel = $request->panel();
 
         abort_unless($invite->inviteable instanceof Group, 404);
 
         $request->session()->put('wirechat_pending_invite_token', $invite->token);
         $request->session()->put('wirechat_pending_invite_panel', $panel->getId());
 
-        $redirect = $panel->getInviteJoinRedirectUrl($request)
+        $redirect = $panel->getInviteJoinRedirectUrl(request())
             ?? $panel->chatsUrl();
 
         abort_if($redirect === null, 404);

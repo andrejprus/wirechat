@@ -10,6 +10,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Form requests on the package's HTTP routes
+The attachment and invite routes validate and authorize in `Http\Requests\ShowAttachmentRequest` and `Http\Requests\InviteRequest`. Addresses, response codes and redirects are unchanged.
+
+- **Subclasses of the controllers:** `AttachmentController::show()` now takes `ShowAttachmentRequest $request`; `InviteController::show()` and `join()` take `InviteRequest $request`, without the `$attachment` / `$token` argument. The protected `InviteController::resolveInvite()` is gone.
+- The attachment is looked up with Laravel's `modelOrFail()` request helper (added in Laravel 13.44, covered by the existing ^13.47 requirement), using the configured attachment model. Invites are looked up by token; the helpers only look up primary keys.
+- `FormRequest::failOnUnknownFields()` in an application does not apply to these two requests.
+- The demo's sign-in forms use form requests too (`app/Http/Requests/Auth`, not distributed).
+
 ### Typed JSON columns
 Five models expose their structured JSON column as a value object, under a second attribute (`Casts\AsTypedColumn`). **`data` and `meta` are unchanged:** same casts, same arrays, same stored format, no migration.
 

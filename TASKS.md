@@ -17,6 +17,7 @@
 - Follow-up: remove all CDNs, use only node_modules, so the system updates and runs offline on an own server.
 - Follow-up: move everything out of `workbench/` into the repository root.
 - Follow-up: fail permanent errors in queued work at once and retry temporary ones (`FailOnException`, https://laravel-news.com/laravel-fail-queued-notifications).
+- Follow-up: use the Form Request model helpers (https://laravel-news.com/laravel-form-request-model-helpers).
 
 ## Acceptance criteria
 
@@ -34,6 +35,8 @@
 - [x] Alignment audit fixes, including widget container queries.
 - [x] Components and views reviewed against the Livewire 4 docs and upgrade guide: listeners use `#[On]`, description autosave on blur restored.
 - [x] Queued jobs fail permanent errors on the first attempt and retry temporary ones; tests run a real database queue worker (`tests/Feature/Queue/`). Queued broadcast events only retry: Laravel's `BroadcastEvent` cannot be failed by `FailOnException`.
+- [x] HTTP input goes through Form Requests (`src/Http/Requests`, `app/Http/Requests/Auth`); the attachment route uses `modelOrFail()`. Response codes are unchanged (`tests/Feature/Requests/`).
+- [ ] Open decision: a signed-in non-member gets 403 for an existing attachment and 404 for a missing one, which shows which ids exist. A membership scope on the lookup would answer 404 for both.
 
 ## Stylesheets
 

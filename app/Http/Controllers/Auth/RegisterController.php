@@ -2,9 +2,9 @@
 
 namespace App\Http\Controllers\Auth;
 
+use App\Http\Requests\Auth\RegisterRequest;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 
@@ -15,16 +15,9 @@ class RegisterController extends AuthController
         return view('demo::auth.register');
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(RegisterRequest $request): RedirectResponse
     {
-        $this->throttle('demo-register:'.$request->ip(), 5);
-        $this->normalizeEmail($request);
-
-        $data = $this->validateForm($request, [
-            'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'string', 'email', 'max:255', 'unique:'.User::class],
-            'password' => ['required', 'string', 'min:8', 'max:72', 'confirmed'],
-        ]);
+        $data = $request->validated();
 
         // The demo has no email verification; the chat panel requires the mark.
         $user = new User($data);

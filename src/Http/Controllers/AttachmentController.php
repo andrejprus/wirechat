@@ -2,16 +2,12 @@
 
 namespace Wirechat\Wirechat\Http\Controllers;
 
-use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Symfony\Component\HttpFoundation\Response;
-use Wirechat\Wirechat\Facades\Wirechat;
+use Wirechat\Wirechat\Http\Requests\ShowAttachmentRequest;
 use Wirechat\Wirechat\Livewire\Concerns\InteractsWithAttachmentDownloads;
-use Wirechat\Wirechat\PanelRegistry;
-use Wirechat\Wirechat\Support\Access;
 
 /**
  * Serves message attachments when wirechat.storage.protect_attachments is on.
@@ -20,24 +16,9 @@ class AttachmentController extends Controller
 {
     use InteractsWithAttachmentDownloads;
 
-    public function show(Request $request, string $attachment): Response
+    public function show(ShowAttachmentRequest $request): Response
     {
-        $registry = app(PanelRegistry::class);
-        $panel = $registry->get((string) $request->query('panel'));
-        abort_if($panel === null, 404);
-        $registry->setCurrent($panel->getId());
-
-        $guard = array_find($panel->getGuards(), fn ($guard): bool => Auth::guard($guard)->check());
-
-        if ($guard !== null) {
-            Auth::shouldUse($guard);
-        }
-
-        $user = Auth::user();
-        abort_unless($user !== null, 401);
-        abort_unless(Access::panel($user, $panel), 403);
-
-        $file = Wirechat::attachmentModelClass()::query()->findOrFail($attachment);
+        $file = $request->attachment();
         $this->authorizeAttachmentDownload($file);
 
         $disk = Storage::disk($this->storageDisk());

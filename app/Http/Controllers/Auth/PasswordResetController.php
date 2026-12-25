@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Auth;
 
+use App\Http\Requests\Auth\ForgotPasswordRequest;
+use App\Http\Requests\Auth\ResetPasswordRequest;
 use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -20,14 +22,9 @@ class PasswordResetController extends AuthController
         return view('demo::auth.forgot-password');
     }
 
-    public function email(Request $request): RedirectResponse
+    public function email(ForgotPasswordRequest $request): RedirectResponse
     {
-        $this->throttle('demo-forgot:'.$request->ip(), 5);
-        $this->normalizeEmail($request);
-
-        $data = $this->validateForm($request, [
-            'email' => ['required', 'string', 'email', 'max:255'],
-        ]);
+        $data = $request->validated();
 
         // Sent after the response and always answered alike, so neither the
         // text nor the timing tells whether the address has an account.
@@ -50,16 +47,9 @@ class PasswordResetController extends AuthController
         ]);
     }
 
-    public function update(Request $request): RedirectResponse
+    public function update(ResetPasswordRequest $request): RedirectResponse
     {
-        $this->throttle('demo-reset:'.$request->ip(), 5);
-        $this->normalizeEmail($request);
-
-        $data = $this->validateForm($request, [
-            'token' => ['required', 'string'],
-            'email' => ['required', 'string', 'email', 'max:255'],
-            'password' => ['required', 'string', 'min:8', 'max:72', 'confirmed'],
-        ]);
+        $data = $request->validated();
 
         // The broker checks the expiry and deletes the token after use.
         $status = Password::reset($data, function ($user, string $password) {

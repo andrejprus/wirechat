@@ -1,0 +1,52 @@
+<?php
+
+namespace Wirechat\Wirechat\Http\Requests;
+
+use Illuminate\Foundation\Http\Attributes\FailOnUnknownFields;
+use Illuminate\Foundation\Http\FormRequest;
+use Wirechat\Wirechat\Facades\Wirechat;
+use Wirechat\Wirechat\Models\Invite;
+use Wirechat\Wirechat\Panel;
+
+/**
+ * Resolves the invite of the current panel from the token in the route.
+ *
+ * The request's model helpers look up primary keys only, so they do not fit.
+ */
+#[FailOnUnknownFields(false)]
+class InviteRequest extends FormRequest
+{
+    private Panel $panel;
+
+    private Invite $invite;
+
+    public function authorize(): bool
+    {
+        $panel = Wirechat::currentPanel();
+
+        abort_if($panel === null || ! $panel->hasGroupInvitations(), 404);
+
+        $invite = Wirechat::inviteModelClass()::query()
+            ->where('panel_id', $panel->getId())
+            ->where('token', (string) $this->route('token'))
+            ->with('inviteable')
+            ->firstOrFail();
+
+        abort_unless($invite->isActive(), 410, __('wirechat::errors.invite_link_inactive'));
+
+        $this->panel = $panel;
+        $this->invite = $invite;
+
+        return true;
+    }
+
+    public function panel(): Panel
+    {
+        return $this->panel;
+    }
+
+    public function invite(): Invite
+    {
+        return $this->invite;
+    }
+}
