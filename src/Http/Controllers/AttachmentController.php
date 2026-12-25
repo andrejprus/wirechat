@@ -27,7 +27,7 @@ class AttachmentController extends Controller
         abort_if($panel === null, 404);
         $registry->setCurrent($panel->getId());
 
-        $guard = array_find($panel->getGuards(), fn (string $guard): bool => Auth::guard($guard)->check());
+        $guard = array_find($panel->getGuards(), fn ($guard): bool => Auth::guard($guard)->check());
 
         if ($guard !== null) {
             Auth::shouldUse($guard);

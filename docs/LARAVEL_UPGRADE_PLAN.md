@@ -176,7 +176,7 @@
 - проверки частей домена в `InteractsWithLinks` - `array_all()`;
 - поиск guard в `AttachmentController` и `routes/channels.php` - `array_find()`.
 
-Функции 8.6 (`clamp()`, частичное применение `f(?, ...)`) в бинарнике есть, но подходящих мест не найдено. Атрибуты `#[Table]`, `#[Fillable]`, `#[Tries]` и т. п. не вводились: они меняют то, что приложения переопределяют свойствами. Типы, `final` и `readonly` к переопределяемым членам не добавлялись.
+Функции 8.6 `clamp()` и частичное применение `f(?, ...)` в бинарнике есть. Мест для `clamp()` не найдено. Частичное применение не вводилось: замена существующих коротких замыканий была бы косметической, а поддержка синтаксиса в Pint и PHPStan не проверялась. Атрибуты `#[Table]`, `#[Fillable]`, `#[Tries]` и т. п. не вводились: они меняют то, что приложения переопределяют свойствами. Типы, `final` и `readonly` к переопределяемым членам не добавлялись.
 
 ## Потенциальные проблемы
 
@@ -236,7 +236,7 @@
 - [x] `composer.json` требует Laravel 13; установлен 13.49.0.
 - [x] Все зависимости в lock совместимы с Laravel 13; `composer audit` чист.
 - [x] Пройдены все пункты руководств 12.x и 13.x.
-- [x] `vendor/bin/pest`: 1418 passed, 2 skipped (6373 assertions) на PHP 8.6.0.
+- [x] `vendor/bin/pest`: 1423 passed, 2 skipped (6381 assertions) на PHP 8.6.0.
 - [x] T1 исправлена и покрыта тестом.
 - [x] `vendor/bin/phpstan analyse` без ошибок.
 - [x] `vendor/bin/pint --test` проходит.
@@ -255,7 +255,7 @@
 | незакоммиченное дерево | 8.6.0, тесты 15:23, анализ 15:25 | 1270 passed, 2 skipped (4327) | 6 ошибок | passed |
 | дерево `001f1b1` | 8.6.0, 15:27 | 1270 passed, 2 skipped (4327) | 6 ошибок | 1 файл |
 
-После этапа (25.12.2026, копия дерева, PHP 8.6.0): Pest 1418 passed, 2 skipped (6373 assertions); PHPStan без ошибок; Pint passed.
+После этапа (25.12.2026, копия дерева, PHP 8.6.0): Pest 1423 passed, 2 skipped (6381 assertions); PHPStan без ошибок; Pint passed.
 
 - Для `adee865` использовалась копия текущего `vendor/`.
 - Пропущены: `MySqlConversationSnapshotTest` (нет `WIRECHAT_MYSQL_TEST_SOCKET`) и один UUID-тест в `tests/Unit/Models/ConversationTest.php`.

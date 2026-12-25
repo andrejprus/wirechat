@@ -46,6 +46,42 @@ function primaryInviteFor(User $owner): Invite
     ]);
 }
 
+/** Writes the session out and reads it back, so that values really pass through the serializer. */
+function reloadSession(): void
+{
+    session()->save();
+    session()->flush();
+    session()->start();
+}
+
+test('the serialization under test is JSON', function () {
+    config(['session.serialization' => 'json']);
+    app('session')->forgetDrivers();
+    app()->forgetInstance('session.store');
+
+    session()->start();
+    session()->put('probe', (object) ['a' => 1]);
+    reloadSession();
+
+    expect(session()->get('probe'))->toBe(['a' => 1]);
+});
+
+test('a pending conversation survives a JSON serialized session', function () {
+    config(['session.serialization' => 'json']);
+    testPanelProvider()->registerRoutes(false)->mountUrl('/app');
+
+    $owner = User::factory()->create();
+    $invite = primaryInviteFor($owner);
+    $conversation = $invite->inviteable->conversation;
+
+    $this->actingAs($owner)->get(testPanelProvider()->inviteRoute($invite->token))->assertRedirect();
+    reloadSession();
+
+    Livewire::test(Chats::class)
+        ->assertSet('pendingConversationId', $conversation->id)
+        ->assertSet('pendingConversationPanel', testPanelProvider()->getId());
+});
+
 test('a pending invite survives a JSON serialized session', function () {
     config(['session.serialization' => 'json']);
 
@@ -54,6 +90,7 @@ test('a pending invite survives a JSON serialized session', function () {
     $this->actingAs(User::factory()->create());
 
     $this->post(testPanelProvider()->inviteJoinRoute($invite->token))->assertRedirect();
+    reloadSession();
 
     expect(session()->get('wirechat_pending_invite_token'))->toBe($invite->token);
 
