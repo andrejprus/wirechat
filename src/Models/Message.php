@@ -434,9 +434,10 @@ class Message extends Model
             'type' => Actions::DELETE,
         ]);
 
-        // If it's a private conversation (only 2 participants), check if both deleted the message
-        if ($conversation->isPrivate()) {
-            $conversation->loadMissing('participants');
+        // If it's a private conversation (only 2 participants), check if both deleted the message.
+        // While a request is pending the recipient is not a participant yet and has not deleted anything.
+        if ($conversation->isPrivate() && ! $conversation->pendingMessageRequests()->exists()) {
+            $conversation->load('participants');
 
             $deletedByBothParticipants = true;
 

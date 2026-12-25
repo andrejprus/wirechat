@@ -211,6 +211,20 @@ test('the notification payload carries the file only after accepting or with req
     expect($payload())->toContain($attachment->file_name);
 })->with([true, false]);
 
+test('delete for me keeps a pending message for the recipient', function () {
+    [$sender, $recipient, $conversation] = firstContactPair();
+    $chat = firstContactChat($sender, $conversation);
+    $chat->set('body', 'one')->call('sendMessage');
+    $message = $conversation->messages()->withoutGlobalScopes()->sole();
+
+    $chat->call('deleteForMe', encrypt($message->id));
+
+    $conversation->refresh()->acceptMessageRequestFor($recipient, $recipient);
+    $this->actingAs($recipient);
+
+    expect($conversation->messages()->pluck('id')->all())->toBe([$message->id]);
+});
+
 /* Message limit while pending */
 
 test('a sender is limited while the request is pending, and deleting does not free a slot', function () {
@@ -231,7 +245,8 @@ test('a sender is limited while the request is pending, and deleting does not fr
         ->call('sendLike')
         ->assertDispatched('wirechat-toast', type: 'warning', message: $limit);
 
-    expect(sentCount($conversation))->toBe(1);
+    // Deleted for everyone is gone, deleted for the sender is kept for the recipient, the like was refused.
+    expect(sentCount($conversation))->toBe(2);
 });
 
 test('a changed edit uses a slot and is refused at the limit', function () {
