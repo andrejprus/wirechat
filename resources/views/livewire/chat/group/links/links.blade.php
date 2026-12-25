@@ -80,7 +80,7 @@
                     </span>
 
                     @if ($canResetLink)
-                        <x-wirechat::button variant="link" wire:click="resetLink">
+                        <x-wirechat::button variant="link" wire:click="resetLink" wire:loading.attr="disabled" wire:target="resetLink">
                             {{ __('wirechat::chat.group.invite_link.actions.reset_link.label') }}
                         </x-wirechat::button>
                     @endif

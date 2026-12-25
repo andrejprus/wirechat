@@ -489,7 +489,7 @@
                                             @if ($canReactToMessage)
                                                 <div dusk="message_reaction_picker" class="grid grid-cols-6 border-b border-zinc-200 pb-1 dark:border-zinc-700">
                                                     @foreach ($reactionEmojis as $emoji)
-                                                        <button type="button" wire:click="reactToMessage(@js($encryptedId), @js($emoji))"
+                                                        <button type="button" wire:click="reactToMessage(@js($encryptedId), @js($emoji))" wire:loading.attr="disabled" wire:target="reactToMessage"
                                                             aria-label="{{ __('wirechat::chat.actions.react.label', ['emoji' => $emoji]) }}"
                                                             class="rounded-md p-1 text-lg leading-none hover:bg-zinc-100 dark:hover:bg-zinc-800">{{ $emoji }}</button>
                                                     @endforeach
@@ -647,7 +647,7 @@
                                             @foreach ($reactionGroups as ['emoji' => $emoji, 'reactions' => $reactions, 'reactedByAuth' => $reactedByAuth, 'reactorNames' => $reactorNames])
                                                 <button type="button" wire:key="reaction-{{ $message->id }}-{{ $emoji }}"
                                                     @if ($canReactToMessage && in_array($emoji, $reactionEmojis, true))
-                                                        wire:click="reactToMessage(@js($encryptedId), @js($emoji))"
+                                                        wire:click="reactToMessage(@js($encryptedId), @js($emoji))" wire:loading.attr="disabled" wire:target="reactToMessage"
                                                     @else
                                                         disabled
                                                     @endif

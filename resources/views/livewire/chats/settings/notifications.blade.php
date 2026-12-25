@@ -16,6 +16,7 @@
                 <x-wirechat::switch :on="$this->{$key}"
                     :disabled="$key !== 'enabled' && ! $this->enabled"
                     :wire:click="'toggleNotificationSetting(\''.$key.'\')'"
+                    wire:loading.attr="disabled" wire:target="toggleNotificationSetting"
                     dusk="settings-notifications-{{ $key }}-toggle"
                     aria-label="{{ __('wirechat::chats.settings.notifications.options.'.$key.'.label') }}"
                 />

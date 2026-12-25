@@ -117,7 +117,7 @@
                                         </svg>   --}}
 
                                     @if ($canMessageParticipant)
-                                        <x-wirechat::dropdown-button wire:click="sendMessage('{{ $participantActionId }}')"
+                                        <x-wirechat::dropdown-button wire:click="sendMessage('{{ $participantActionId }}')" wire:loading.attr="disabled" wire:target="sendMessage"
                                             class="truncate ">
                                             @if ($loopParticipantIsAuth)
 
@@ -135,14 +135,14 @@
                                         @if ($authIsOwner && !$loopParticipantIsAuth)
                                             @if ($participant->isAdmin())
                                                 <x-wirechat::dropdown-button
-                                                    wire:click="dismissAdmin('{{ $participantActionId }}')"
+                                                    wire:click="dismissAdmin('{{ $participantActionId }}')" wire:loading.attr="disabled" wire:target="dismissAdmin"
                                                     wire:confirm="{{__('wirechat::chat.group.members.actions.dismiss_admin.confirmation_message',['member'=>$memberName])}}"
                                                     class="  ">
                                                     {{__('wirechat::chat.group.members.actions.dismiss_admin.label')}}
                                                 </x-wirechat::dropdown-button>
                                             @else
                                                 <x-wirechat::dropdown-button
-                                                    wire:click="makeAdmin('{{ $participantActionId }}')"
+                                                    wire:click="makeAdmin('{{ $participantActionId }}')" wire:loading.attr="disabled" wire:target="makeAdmin"
                                                     wire:confirm="{{__('wirechat::chat.group.members.actions.make_admin.confirmation_message',['member'=>$memberName])}}"
                                                     class=" ">
                                                     {{__('wirechat::chat.group.members.actions.make_admin.label')}}
@@ -153,14 +153,14 @@
                                             {{--AND We only want to show remove actions if participant is not owner of conversation because we don't want to remove owner--}}
                                             @if ($canRemoveOrBanMember)
                                             <x-wirechat::dropdown-button
-                                                wire:click="removeFromGroup('{{ $participantActionId }}')"
+                                                wire:click="removeFromGroup('{{ $participantActionId }}')" wire:loading.attr="disabled" wire:target="removeFromGroup"
                                                 wire:confirm="{{__('wirechat::chat.group.members.actions.remove_from_group.confirmation_message',['member'=>$memberName])}}"
                                                 class="text-red-700 dark:text-red-400 ">
                                                 {{__('wirechat::chat.group.members.actions.remove_from_group.label')}}
                                             </x-wirechat::dropdown-button>
 
                                             <x-wirechat::dropdown-button
-                                                wire:click="banMember('{{ $participantActionId }}')"
+                                                wire:click="banMember('{{ $participantActionId }}')" wire:loading.attr="disabled" wire:target="banMember"
                                                 wire:confirm="{{__('wirechat::chat.group.members.actions.ban_member.confirmation_message',['member'=>$memberName])}}"
                                                 class="text-red-700 dark:text-red-400 ">
                                                 {{__('wirechat::chat.group.members.actions.ban_member.label')}}
@@ -186,7 +186,7 @@
                 {{-- Load more button --}}
                 @if ($canLoadMore)
                     <section class="w-full justify-center flex my-3">
-                        <button dusk="loadMoreButton" @click="$wire.loadMore()"
+                        <button dusk="loadMoreButton" type="button" wire:click="loadMore" wire:loading.attr="disabled" wire:target="loadMore"
                             class=" text-sm dark:text-white hover:text-gray-700 transition-colors dark:hover:text-gray-400 dark:gray-200">
                             {{__('wirechat::chat.group.members.actions.load_more.label')}}
                         </button>

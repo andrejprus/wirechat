@@ -25,6 +25,7 @@
                     </div>
                     <x-wirechat::switch :on="$groupsCanAddMe"
                         wire:click="toggleGroupsCanAddMe"
+                        wire:loading.attr="disabled" wire:target="toggleGroupsCanAddMe"
                         dusk="settings-security-privacy-groups-add-me-toggle"
                         aria-label="{{ __('wirechat::chats.settings.security_privacy.groups.options.add_me.label') }}"
                     />
@@ -48,6 +49,7 @@
                 </div>
                 <x-wirechat::switch :on="$readReceipts"
                     wire:click="toggleReadReceipts"
+                    wire:loading.attr="disabled" wire:target="toggleReadReceipts"
                     dusk="settings-security-privacy-read-receipts-toggle"
                     aria-label="{{ __('wirechat::chats.settings.security_privacy.read_receipts.options.share.label') }}"
                 />

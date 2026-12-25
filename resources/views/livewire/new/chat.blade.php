@@ -69,7 +69,7 @@
                             <li wire:key="user-{{ md5((string) $user['type']) }}-{{ $user['id'] }}"
                                 class="flex">
                                 <button type="button"
-                                    wire:click="createConversation(@js((string) $user['id']), @js($user['type']))"
+                                    wire:click="createConversation(@js((string) $user['id']), @js($user['type']))" wire:loading.attr="disabled" wire:target="createConversation"
                                     class="flex w-full cursor-pointer group gap-2 items-center p-2 text-start rounded-lg outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-500">
 
                                     <x-wirechat::avatar :src="$user['wirechat_avatar_url']" class="w-10 h-10"/>

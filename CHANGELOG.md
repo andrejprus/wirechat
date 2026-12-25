@@ -10,6 +10,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Loading and error states
+- Settings switches, reaction buttons, member actions, "load more", the new chat results and "reset link" are disabled while their request runs, so a double click cannot repeat or undo the action. Republish the views you published to get this.
+
 ### Fewer requests and renders
 - Each message id is encrypted once per render instead of once per action, so a compressed chat response is about 40 % smaller. Published copies of `chat/partials/body.blade.php` keep working.
 - Typing the name of a new invite link no longer sends a request at every pause. Republish `chat/group/links/create.blade.php` if you published it.
