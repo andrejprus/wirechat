@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Collection;
 use Wirechat\Wirechat\Http\Resources\WirechatUserResource;
+use Wirechat\Wirechat\Support\Like;
 
 trait HasUsersSearch
 {
@@ -54,7 +55,7 @@ trait HasUsersSearch
         return $userModel::query()
             ->where(function ($q) use ($needle) {
                 foreach ($this->getSearchableAttributes() as $field) {
-                    $q->orWhere($field, 'like', "%{$needle}%");
+                    Like::orWhereContains($q, $field, (string) $needle);
                 }
             })
             ->limit(20)

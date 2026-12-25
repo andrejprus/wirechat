@@ -13,6 +13,7 @@ use Wirechat\Wirechat\Livewire\Concerns\ReauthorizesDialog;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Participant;
 use Wirechat\Wirechat\Support\Access;
+use Wirechat\Wirechat\Support\Like;
 
 class PastMembers extends ModalComponent
 {
@@ -128,7 +129,7 @@ class PastMembers extends ModalComponent
                             $columnCache[$table] ??= Schema::getColumnListing($table);
 
                             if (in_array($field, $columnCache[$table])) {
-                                $query3->orWhere($field, 'LIKE', '%'.$this->search.'%');
+                                Like::orWhereContains($query3, $field, (string) $this->search);
                             }
                         }
                     });

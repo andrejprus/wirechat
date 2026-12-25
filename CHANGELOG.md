@@ -26,6 +26,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Deleting a group conversation now deletes the group as a model, so its cover, the cover file and its invite links go too; removing a group photo deletes the file. Files and rows already left behind are not cleaned up.
 - **Host-visible:** the pending message limit and the cooldown after a dismissal are the strictest of all registered panels with `messageRequests()`, whichever panel the request comes from. `createConversationWith()` now returns null, like `sendMessageRequestTo()`, for a sender the other person dismissed within the cooldown, unless they already have a conversation.
 - Saving a message no longer turns an empty, broken or JSON-null `meta` into SQL NULL, and a `meta` that holds a number, string or boolean no longer throws a TypeError. With encryption on, saving a new body still replaces such a value, because the envelope has to be stored.
+- `%` and `_` typed into the chat, member and default user searches now match themselves instead of acting as wildcards. Upper and lower case still follow the database: SQLite ignores case for ASCII letters only. A `searchUsersUsing()` callback is unaffected.
 
 ### Fixes: group admin, drawers, group info, chat list and query counts
 - `dismissAdmin` only demotes and `makeAdmin` only promotes. Both toggled, so a stale dialog could make a participant an admin. Code that relied on the toggle needs to call the other method.

@@ -13,6 +13,7 @@ use Wirechat\Wirechat\Livewire\Chat\Group\Info;
 use Wirechat\Wirechat\Livewire\Chat\Group\Links\Send;
 use Wirechat\Wirechat\Livewire\Chat\Group\Members\Banned;
 use Wirechat\Wirechat\Livewire\Chat\Group\Members\Members;
+use Wirechat\Wirechat\Livewire\Chats\Chats;
 use Wirechat\Wirechat\Livewire\New\Chat as NewChat;
 use Wirechat\Wirechat\Livewire\New\Group as NewGroup;
 use Wirechat\Wirechat\Livewire\Widgets\Wirechat as Widget;
@@ -211,3 +212,25 @@ it('reads and keeps message meta that is empty, broken or no array', function (?
     expect($table->where('id', $id)->value('meta'))->toBe($stored)
         ->and($message->fresh()->body)->toBe('changed');
 })->with([null, 'null', '{}', '[]', '{bad', '5', '"x"', 'true', '0']);
+
+it('searches percent and underscore as ordinary characters', function () {
+    testPanelProvider()->searchableAttributes(['name']);
+    // A panel without a search callback, which runs the package's own query.
+    $search = Panel::make()->id('plain')->searchableAttributes(['name']);
+    $auth = User::factory()->create(['name' => 'Searcher']);
+    $this->actingAs($auth);
+    foreach (['100% Real', '100 Real', 'snake_case', 'snakeXcase', 'bang!'] as $name) {
+        User::factory()->create(['name' => $name]);
+    }
+    $found = fn (string $needle) => $search->searchUsers($needle)->collection->pluck('wirechat_name')->all();
+
+    expect($found('0%'))->toHaveCount(1)
+        ->and($found('e_c'))->toHaveCount(1)
+        ->and($found('!'))->toHaveCount(1);
+
+    $auth->createGroup('50% off');
+    $auth->createGroup('500 off');
+
+    $chats = Livewire::test(Chats::class)->set('search', '0%');
+    $chats->assertSee('50% off')->assertDontSee('500 off');
+});

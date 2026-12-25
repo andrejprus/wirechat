@@ -20,6 +20,7 @@ use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Participant;
 use Wirechat\Wirechat\Support\Access;
 use Wirechat\Wirechat\Support\Enums\ToastType;
+use Wirechat\Wirechat\Support\Like;
 use Wirechat\Wirechat\View\Composers\ComponentViewData;
 
 #[On('refresh')]
@@ -196,7 +197,7 @@ class Members extends ModalComponent
                             $columnCache[$table] ??= Schema::getColumnListing($table);
 
                             if (in_array($field, $columnCache[$table])) {
-                                $query3->orWhere($field, 'LIKE', '%'.$this->search.'%');
+                                Like::orWhereContains($query3, $field, (string) $this->search);
                             }
                         }
                     });

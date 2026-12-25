@@ -19,6 +19,7 @@ use Wirechat\Wirechat\Livewire\Concerns\InteractsWithUI;
 use Wirechat\Wirechat\Livewire\Concerns\Widget;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Support\Enums\UnreadIndicatorType;
+use Wirechat\Wirechat\Support\Like;
 
 /**
  * @property-read Authenticatable|null $auth
@@ -400,7 +401,7 @@ class Chats extends Component
                         $table = $query3->getModel()->getTable();
                         foreach ($searchableFields as $field) {
                             if ($this->columnExists($table, $field, $columnCache)) {
-                                $query3->orWhere($field, 'LIKE', '%'.$this->search.'%');
+                                Like::orWhereContains($query3, $field, (string) $this->search);
                             }
                         }
                     });
@@ -418,7 +419,7 @@ class Chats extends Component
                                         $table = $query3->getModel()->getTable();
                                         foreach ($searchableFields as $field) {
                                             if ($this->columnExists($table, $field, $columnCache)) {
-                                                $query3->orWhere($field, 'LIKE', '%'.$this->search.'%');
+                                                Like::orWhereContains($query3, $field, (string) $this->search);
                                             }
                                         }
                                     });
@@ -430,7 +431,7 @@ class Chats extends Component
             return $query->orWhereHas('group', function ($groupQuery) use ($groupSearchableFields) {
                 $groupQuery->where(function ($q) use ($groupSearchableFields) {
                     foreach ($groupSearchableFields as $field) {
-                        $q->orWhere($field, 'LIKE', '%'.$this->search.'%');
+                        Like::orWhereContains($q, $field, (string) $this->search);
                     }
                 });
             });
