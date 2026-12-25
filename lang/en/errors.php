@@ -69,4 +69,9 @@ return [
     'private_no_exit' => 'Participant cannot exit a private conversation',
     'cannot_create_chats' => 'You do not have permission to create chats.',
     'no_conversation_access' => 'You do not have access to this conversation.',
+    'cannot_view_banned' => 'You do not have permission to view banned members',
+    'cannot_lift_bans' => 'You do not have permission to lift bans',
+    'cannot_manage_links' => 'You do not have permission to manage group invite links',
+    'cannot_load_more_links' => 'You do not have permission to load more group invite links',
+    'cannot_view_links' => 'You do not have permission to view group invite links',
 ];

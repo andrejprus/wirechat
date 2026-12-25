@@ -69,4 +69,9 @@ return [
     'private_no_exit' => 'Impossible de quitter une conversation privée',
     'cannot_create_chats' => 'Vous n’êtes pas autorisé à créer des discussions.',
     'no_conversation_access' => 'Vous n’avez pas accès à cette conversation.',
+    'cannot_view_banned' => 'Vous n’êtes pas autorisé à voir les membres bannis',
+    'cannot_lift_bans' => 'Vous n’êtes pas autorisé à lever les bannissements',
+    'cannot_manage_links' => 'Vous n’êtes pas autorisé à gérer les liens d’invitation du groupe',
+    'cannot_load_more_links' => 'Vous n’êtes pas autorisé à charger d’autres liens d’invitation du groupe',
+    'cannot_view_links' => 'Vous n’êtes pas autorisé à voir les liens d’invitation du groupe',
 ];

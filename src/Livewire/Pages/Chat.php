@@ -3,7 +3,6 @@
 namespace Wirechat\Wirechat\Livewire\Pages;
 
 use Livewire\Attributes\Locked;
-use Livewire\Attributes\Title;
 use Livewire\Component;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
@@ -29,10 +28,10 @@ class Chat extends Component
 
     }
 
-    #[Title('Chats')]
     public function render()
     {
         return view('wirechat::livewire.pages.chat')
+            ->title(__('wirechat::chats.labels.heading'))
             ->layout($this->panel()->getLayout());
     }
 }

@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Loading and error states
+- The messages of the banned list and the invite link list, and the page title of the chat pages, are translated (new keys in `lang/*/errors.php`; add them to published language files).
 - Settings switches, reaction buttons, member actions, "load more", the new chat results and "reset link" are disabled while their request runs, so a double click cannot repeat or undo the action. Republish the views you published to get this.
 
 ### Fewer requests and renders

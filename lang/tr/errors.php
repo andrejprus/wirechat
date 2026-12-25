@@ -69,4 +69,9 @@ return [
     'private_no_exit' => 'Özel sohbetten ayrılınamaz',
     'cannot_create_chats' => 'Sohbet oluşturma yetkiniz yok.',
     'no_conversation_access' => 'Bu sohbete erişiminiz yok.',
+    'cannot_view_banned' => 'Yasaklanan üyeleri görüntüleme izniniz yok',
+    'cannot_lift_bans' => 'Yasakları kaldırma izniniz yok',
+    'cannot_manage_links' => 'Grup davet bağlantılarını yönetme izniniz yok',
+    'cannot_load_more_links' => 'Daha fazla grup davet bağlantısı yükleme izniniz yok',
+    'cannot_view_links' => 'Grup davet bağlantılarını görüntüleme izniniz yok',
 ];

@@ -69,4 +69,9 @@ return [
     'private_no_exit' => 'Eine private Unterhaltung kann nicht verlassen werden',
     'cannot_create_chats' => 'Du hast keine Berechtigung, Chats zu erstellen.',
     'no_conversation_access' => 'Du hast keinen Zugriff auf diese Unterhaltung.',
+    'cannot_view_banned' => 'Sie haben keine Berechtigung, gesperrte Mitglieder anzusehen',
+    'cannot_lift_bans' => 'Sie haben keine Berechtigung, Sperren aufzuheben',
+    'cannot_manage_links' => 'Sie haben keine Berechtigung, Einladungslinks der Gruppe zu verwalten',
+    'cannot_load_more_links' => 'Sie haben keine Berechtigung, weitere Einladungslinks der Gruppe zu laden',
+    'cannot_view_links' => 'Sie haben keine Berechtigung, Einladungslinks der Gruppe anzusehen',
 ];

@@ -43,3 +43,11 @@ it('uses only language keys that exist', function () use ($root) {
 
     expect($missing)->toBe([]);
 });
+
+it('keeps the messages of the banned list, the link list and the page titles translatable', function () use ($root) {
+    foreach (['Chat/Group/Members/Banned', 'Chat/Group/Links/ListLinks', 'Pages/Chats', 'Pages/Chat'] as $component) {
+        $source = file_get_contents("$root/src/Livewire/$component.php");
+
+        expect($source)->not->toContain('You do not have permission')->not->toContain("Title('Chats')");
+    }
+});

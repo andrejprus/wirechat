@@ -55,7 +55,7 @@ class Banned extends ModalComponent
         $this->conversation = $this->conversation->load('group');
         $this->group = $this->conversation->group;
 
-        $this->authorizeBannedMembersAccess('You do not have permission to view banned members');
+        $this->authorizeBannedMembersAccess(__('wirechat::errors.cannot_view_banned'));
 
         $this->loadBannedMembers();
     }
@@ -67,7 +67,7 @@ class Banned extends ModalComponent
 
     public function liftBan(int $participantId): void
     {
-        $this->authorizeBannedMembersAccess('You do not have permission to lift bans');
+        $this->authorizeBannedMembersAccess(__('wirechat::errors.cannot_lift_bans'));
 
         $participant = $this->conversation->participants()
             ->withoutGlobalScopes()
@@ -135,6 +135,6 @@ class Banned extends ModalComponent
     #[\Override]
     protected function authorizeDialog(): void
     {
-        $this->authorizeBannedMembersAccess('You do not have permission to view banned members');
+        $this->authorizeBannedMembersAccess(__('wirechat::errors.cannot_view_banned'));
     }
 }

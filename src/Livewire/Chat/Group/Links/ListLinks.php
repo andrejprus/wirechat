@@ -26,21 +26,21 @@ class ListLinks extends Component
     {
         $this->initializePanel($this->panel);
 
-        $this->authorizeAccess('You do not have permission to manage group invite links');
+        $this->authorizeAccess(__('wirechat::errors.cannot_manage_links'));
 
         $this->conversation = $this->conversation->load('group');
     }
 
     public function loadMore(): void
     {
-        $this->authorizeAccess('You do not have permission to load more group invite links');
+        $this->authorizeAccess(__('wirechat::errors.cannot_load_more_links'));
 
         $this->perPage += $this->perPageStep;
     }
 
     public function render()
     {
-        $this->authorizeAccess('You do not have permission to view group invite links');
+        $this->authorizeAccess(__('wirechat::errors.cannot_view_links'));
 
         $group = $this->conversation->loadMissing('group')->group;
 
