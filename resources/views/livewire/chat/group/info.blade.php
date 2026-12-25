@@ -156,7 +156,7 @@
 
                             </button>
 
-                            <button type="button" x-cloak aria-label="{{ __('wirechat::chat.accessibility.save_description') }}" @click="$wire.saveDescription($refs.groupDescriptionInput?.value ?? ''); editing=false" x-show="editing">
+                            <button type="button" x-cloak aria-label="{{ __('wirechat::chat.accessibility.save_description') }}" @click="editing=false" x-show="editing">
                                 {{-- check --}}
                                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
                                     fill="currentColor" class="bi bi-check-lg w-5 h-5" viewBox="0 0 16 16">

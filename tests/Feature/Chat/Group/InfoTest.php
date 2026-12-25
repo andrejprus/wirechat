@@ -1187,3 +1187,14 @@ test('saving the group name does not save the description', function () {
     expect($conversation->group->refresh()->only('name', 'description'))
         ->toBe(['name' => 'New name', 'description' => 'Newer description']);
 });
+
+test('the description is saved by leaving the field, not a second time by the check button', function () {
+    $owner = User::factory()->create();
+    $conversation = $owner->createGroup('My Group', 'Stored description');
+
+    $dialog = Livewire::actingAs($owner)->test(Info::class, ['conversation' => $conversation]);
+
+    $section = str($dialog->html())->after('x-ref="groupDescriptionInput"')->before('</section>');
+
+    expect($section->toString())->toContain('editing=false')->not->toContain('saveDescription');
+});

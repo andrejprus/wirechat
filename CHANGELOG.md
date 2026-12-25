@@ -10,6 +10,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fewer requests and renders
+- The group description is saved once, when the field loses focus. The check button only closes the editor. Republish `chat/group/info.blade.php` if you published it; `saveDescription()` stays for published copies.
+
 ### Security and data safety: code review fixes
 - Security: a message body that looks like an encrypted envelope (`wcenc:v1:…`) is shown as the text that was typed. It was decrypted if it was ciphertext of your `APP_KEY`. Only `meta.encryption`, which the package writes with every body it encrypts, now marks a body as encrypted. **Host-visible:** `WirechatEncryption::decryptStringFromStorage()` returns a value without that meta unchanged (`decryptString()` still decrypts it), `encryptStringForStorage()` treats its input as plain text, and a ready-made envelope assigned to `$message->body` is stored as text. A stored row that has an envelope but no `meta.encryption` (for example after code replaced `meta` on an encrypted message) is now shown encrypted: it cannot be told apart from typed text. Restore such a row by setting `meta.encryption` to `{"v":1,"compression":"none"}` once you know where it came from.
 - "Delete for me" on a message of a pending message request no longer deletes it for the recipient too.
