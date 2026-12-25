@@ -103,7 +103,7 @@ Tests for 6.0: `LiveUpdatesTest` (Event::fake: channel names per panel, payload 
 | Removed or banned in open chat | C members | Chat: `restoreAccessibleConversation()` bounces | 0 delay, throttled | removed user gets close-chat/redirect |
 | Added, removed, banned: chat list | P membership | Chats: reload at current depth | 1000 | added group appears |
 | Lobby result for requester | P join-request | Lobby: `syncState()`; Chats reload | 1000 | approval turns pending into member |
-| Group rename/photo in chat list | P info (optional) | Chats | 5000 | fan-out equals member count: only with owner's agreement, otherwise leave stale |
+| Group rename/photo in chat list | P info (optional) | Chats | 5000 | **Done** (PROGRESS.md, fourth session): one event per 100 members |
 
 Already live (messages, deletions, edits, reactions, message requests): leave on the current Livewire listeners; do not move them. Other-tab own messages: separate decision (the handlers drop them on purpose today). Cross-device read state: not planned.
 

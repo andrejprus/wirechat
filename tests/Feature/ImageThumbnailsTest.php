@@ -177,3 +177,20 @@ it('works beside protected attachments', function () {
     $this->actingAs($this->peer)->get($attachment->thumbnailUrl('small', testPanelProvider()))->assertOk();
     $this->get($attachment->fresh()->url)->assertOk();
 });
+
+it('serves the file and leaves nothing behind when the copy cannot be written', function (string $method, Closure $failure) {
+    $original = png(600, 600);
+    $url = imageAttachment($this, $original, 'image/png', 'w.png')->thumbnailUrl('small', testPanelProvider());
+    $disk = Mockery::mock(Storage::disk('public'));
+    $disk->shouldReceive($method)->andReturnUsing($failure);
+    Storage::set('public', $disk);
+
+    $response = $this->actingAs($this->auth)->get($url)->assertOk();
+
+    expect($response->baseResponse->getFile()->getContent())->toBe($original)
+        ->and(glob($disk->path('attachments').'/w.png.*'))->toBe([]);
+})->with([
+    'write refused' => ['put', fn () => false],
+    'rename refused' => ['move', fn () => false],
+    'rename throws' => ['move', fn () => throw new RuntimeException('disk')],
+]);

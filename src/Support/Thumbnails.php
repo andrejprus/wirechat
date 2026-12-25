@@ -61,6 +61,8 @@ class Thumbnails
             return $target;
         }
 
+        $part = $target.'.'.Str::random(8);
+
         try {
             if (! $disk->exists($source) || $disk->size($source) > self::MAX_BYTES) {
                 return null;
@@ -80,12 +82,16 @@ class Thumbnails
                 ->quality(80)
                 ->toBytes();
 
-            // Renamed into place, so that nobody is sent half a file.
-            $part = $target.'.'.Str::random(8);
-            $disk->put($part, $driver === 'imagick' ? self::strip($webp) : $webp);
-            $disk->move($part, $target);
+            // Renamed into place, so that nobody is sent half a file. A disk may
+            // answer false instead of throwing.
+            if (! $disk->put($part, $driver === 'imagick' ? self::strip($webp) : $webp) || ! $disk->move($part, $target)) {
+                $disk->delete($part);
+
+                return null;
+            }
         } catch (Throwable $exception) {
             report($exception);
+            rescue(fn () => $disk->delete($part), report: false);
 
             return null;
         }
