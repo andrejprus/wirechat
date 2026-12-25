@@ -7,6 +7,7 @@ use Illuminate\Support\Collection;
 use Wirechat\Wirechat\Enums\ConversationType;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Support\Enums\ToastType;
+use Wirechat\Wirechat\Support\MorphPairs;
 
 trait ProtectsGroupAddPrivacy
 {
@@ -150,16 +151,10 @@ trait ProtectsGroupAddPrivacy
                 ->select('conversation_id'))
             ->select($conversation->getKeyName());
 
-        $participants::withoutGlobalScopes()
-            ->whereIn('conversation_id', $shared)
-            ->where(function ($query) use ($unknown): void {
-                foreach ($unknown as $model) {
-                    $query->orWhere(fn ($pair) => $pair
-                        ->where('participantable_type', $model->getMorphClass())
-                        ->where('participantable_id', $model->getKey()));
-                }
-            })
-            ->get(['participantable_type', 'participantable_id'])
+        $contacts = $participants::withoutGlobalScopes()->whereIn('conversation_id', $shared);
+        MorphPairs::constrain($contacts, $unknown, 'participantable');
+
+        $contacts->get(['participantable_type', 'participantable_id'])
             ->each(function ($participant): void {
                 $this->groupContacts[$this->groupContactKey($participant->participantable_type, $participant->participantable_id)] = true;
             });

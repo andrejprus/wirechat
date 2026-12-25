@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Models\Setting;
 use Wirechat\Wirechat\Settings\UserSettings;
+use Wirechat\Wirechat\Support\MorphPairs;
 
 class WirechatSettingsManager
 {
@@ -30,14 +31,10 @@ class WirechatSettingsManager
             return $owners->map(fn (Model $owner): UserSettings => $this->for($owner))->all();
         }
 
-        $rows = Wirechat::settingModel()->newQuery()
-            ->where(function (Builder $query) use ($owners): void {
-                foreach ($owners as $owner) {
-                    $query->orWhere(fn (Builder $pair) => $pair
-                        ->where('owner_type', $owner->getMorphClass())
-                        ->where('owner_id', $owner->getKey()));
-                }
-            })
+        $query = Wirechat::settingModel()->newQuery();
+        MorphPairs::constrain($query, $owners, 'owner');
+
+        $rows = $query
             ->get()
             ->keyBy(fn (Setting $row): string => $row->owner_type.'|'.$row->owner_id);
 

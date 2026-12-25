@@ -366,3 +366,28 @@ it('asks a replaced settings manager about each search result', function () {
 
     expect(names($search['users']))->toContain('Found outsider 1')->not->toContain('Found outsider 0');
 });
+
+it('searches a result set larger than the database can take as one condition per result', function (string $component, bool $messageRequests) {
+    // SQLite refuses an expression of more than 1000 levels.
+    testPanelProvider()->messageRequests($messageRequests);
+    $conversation = $this->owner->createGroup('Large');
+    User::query()->insert(collect(range(1, 1100))->map(fn (int $i): array => [
+        'name' => "Found {$i}", 'email' => "found{$i}@example.test", 'password' => 'secret',
+    ])->all());
+    $arguments = match ($component) {
+        AddMembers::class => ['conversation' => $conversation],
+        Send::class => ['conversation' => $conversation, 'invite' => $conversation->group->inviteLinks()->create([
+            'panel_id' => testPanelProvider()->getId(),
+            'token' => str()->random(22),
+            'created_by_id' => $this->owner->getKey(),
+            'created_by_type' => $this->owner->getMorphClass(),
+            'is_primary' => true,
+        ])],
+        default => [],
+    };
+
+    $search = searchCost($this->owner, $component, $arguments);
+
+    expect($search['users'])->toHaveCount(1100);
+})->with([AddMembers::class, Send::class, NewGroup::class])
+    ->with(['open panel' => false, 'message requests' => true]);

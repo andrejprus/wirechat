@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
 use Wirechat\Wirechat\Models\Participant;
+use Wirechat\Wirechat\Support\MorphPairs;
 
 /**
  * Reads the participants behind a page of search results in one query.
@@ -25,13 +26,8 @@ trait LoadsSearchParticipants
             return new EloquentCollection;
         }
 
-        $query = $this->conversation->participants()->where(function ($query) use ($models): void {
-            foreach ($models as $model) {
-                $query->orWhere(fn ($pair) => $pair
-                    ->where('participantable_type', $model->getMorphClass())
-                    ->where('participantable_id', $model->getKey()));
-            }
-        });
+        $query = $this->conversation->participants();
+        MorphPairs::constrain($query, $models, 'participantable');
 
         if ($withoutGlobalScopes) {
             $query->withoutGlobalScopes()->with('actions');
