@@ -34,10 +34,11 @@ Behaviour changes are in `CHANGELOG.md`. Tests: `tests/Feature/ReviewFixesTest.p
 | `81b4704`, `5110153` | "Database is locked" shows a toast in the group dialogs |
 | `b951982`, `5ca591c`, `8424139`, `4bcc6c2`, `14ec25a` | M1-M5 |
 | `c473df3`, `dee994b`, `33fb85b`, `5f24943`, `3a01665` | M3 follow-up (read marking), M6-M9 |
-| `b2f23c2`, `89001e2` | Low list |
+| `b2f23c2`, `89001e2` | Low list (non-ASCII case-insensitive search is not fixed) |
 
 Known limits:
 
+- Attachment files are removed as soon as their row is deleted. If the surrounding transaction finally rolls back, the row stays without its file.
 - The "busy" toast covers `Chat\Group\*` components only, and not their authorization on hydrate. Accepting or dismissing a message request and the new chat and new group dialogs can still answer 500 if the database stays locked through the retries.
 - `createChatAction="true"` on the chat list component still shows the button on a panel without `createChatAction()`; the dialog answers 403.
 - `Chat::finalizeConversationState()` stays public: it only touches the caller's own read state, as opening the chat does.

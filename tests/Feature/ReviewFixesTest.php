@@ -2,6 +2,7 @@
 
 use App\Models\User;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\RateLimiter;
@@ -91,6 +92,18 @@ it('shows the latest messages without a gap when sending or receiving after a ju
     $message = $peer->sendMessageTo($conversation, 'from the peer');
     $chat->call('appendNewMessage', ['message' => ['id' => $message->id, 'conversation_id' => $conversation->id]]);
 
+    if ($action === 'receive then send') {
+        $this->travel(1)->seconds();
+        $chat->set('body', 'new')->call('sendMessage');
+
+        expect($loaded())->toContain($message->id)
+            ->and($conversation->getUnreadCountFor($auth))->toBe(0);
+
+        return;
+    }
+
+    $chat->call('appendNewMessage', ['message' => ['id' => $message->id, 'conversation_id' => $conversation->id]]);
+
     expect($loaded())->toBe($window)
         ->and($conversation->getUnreadCountFor($auth))->toBeGreaterThan(0);
 
@@ -99,7 +112,7 @@ it('shows the latest messages without a gap when sending or receiving after a ju
 
     expect($loaded())->toBe(array_slice($all(), -count($loaded())))
         ->and($conversation->getUnreadCountFor($auth))->toBe(0);
-})->with(['send', 'receive']);
+})->with(['send', 'receive', 'receive then send']);
 
 it('broadcasts a deletion on the channel of the panel it happened in', function () {
     $second = Panel::make()->id('second')->path('second');
@@ -175,7 +188,7 @@ it('removes the file with a deleted group photo', function () {
 });
 
 it('applies the strictest request limit and cooldown of all panels', function (string $current) {
-    testPanelProvider()->maxPendingRequestMessages(5)->messageRequestCooldownDays(1);
+    testPanelProvider()->messageRequests()->maxPendingRequestMessages(5)->messageRequestCooldownDays(1);
     $panels = app(PanelRegistry::class);
     $panels->register(Panel::make()->id('strict')->path('strict')->messageRequests()->maxPendingRequestMessages(2)->messageRequestCooldownDays(30));
     $panels->register(Panel::make()->id('open')->path('open'));
@@ -191,6 +204,7 @@ it('applies the strictest request limit and cooldown of all panels', function (s
 
     expect($sender->sendMessageRequestTo($recipient))->toBeNull()
         ->and($sender->createConversationWith($recipient))->toBeNull()
+        ->and($sender->sendMessageTo($recipient, 'again'))->toBeNull()
         ->and($recipient->createConversationWith($sender))->not->toBeNull()
         // An existing chat still opens.
         ->and($sender->createConversationWith($recipient))->not->toBeNull();
@@ -315,10 +329,14 @@ it('puts the id and the type of an attachment owner in their own fields', functi
 });
 
 it('does not report an upgrade that SQLite cannot make', function () {
-    $this->artisan('wirechat:upgrade-morph-columns')
-        ->expectsOutputToContain('Not converted:')
-        ->doesntExpectOutputToContain('Updated attachable_id')
-        ->assertFailed();
+    $table = Wirechat::attachmentModelTable();
+
+    expect(Artisan::call('wirechat:upgrade-morph-columns'))->toBe(1);
+
+    // attachable_type is a string already.
+    expect(Artisan::output())->toContain("{$table}.attachable_id")
+        ->not->toContain("{$table}.attachable_type")
+        ->not->toContain('Updated attachable_id');
 });
 
 it('gives back the reserved slot when an invite link cannot be sent', function () {

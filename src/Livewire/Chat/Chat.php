@@ -1084,6 +1084,8 @@ class Chat extends Component
         if ($this->canLoadNewer) {
             $this->anchorId = null;
             $this->loadLatestWindow();
+            // Whatever arrived while reading history is on screen now.
+            $this->conversation->markAsRead();
 
             return;
         }

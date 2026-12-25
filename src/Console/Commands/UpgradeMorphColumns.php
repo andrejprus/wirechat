@@ -67,7 +67,7 @@ class UpgradeMorphColumns extends Command
 
                 // If NOT already string/text → change it.
                 $current = Schema::getColumnType($table, $col); // integer, bigint, uuid, string, text, char, ...
-                $needs = ! in_array($current, ['string', 'text'], true);
+                $needs = ! in_array($current, ['string', 'varchar', 'text'], true);
 
                 $this->line("  - {$col}: {$current} → {$to}".($needs ? '' : ' (ok)'));
                 if (! $needs || $dry) {
