@@ -245,17 +245,16 @@ class Chat extends Component
             return;
         }
 
-        if ($this->canLoadNewer) {
-            // While reading history the new message waits for loadNewer().
-            if ($this->anchorId === null) {
-                $this->reloadLoadedWindow();
-            }
-        } else {
+        // While reading history the new message waits for loadNewer() and stays unread.
+        if (! $this->canLoadNewer) {
             $this->pushMessage($newMessage);
             $this->dispatch('scroll-bottom');
+            $this->conversation->markAsRead();
+        } elseif ($this->anchorId === null) {
+            $this->reloadLoadedWindow();
+            $this->conversation->markAsRead();
         }
 
-        $this->conversation->markAsRead();
         $this->dispatch('refresh')->to('wirechat.chats');
     }
 
@@ -1562,6 +1561,12 @@ class Chat extends Component
         $flat = $this->flattenLoadedMessages();
         $this->syncCursorsFromFlat($flat);
         $this->syncCanLoadFlags();
+
+        // The newest message is on screen now.
+        if (! $this->canLoadNewer) {
+            $this->conversation->markAsRead();
+            $this->dispatch('refresh')->to('wirechat.chats');
+        }
     }
 
     // Legacy alias kept for backward compatibility.

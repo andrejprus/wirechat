@@ -76,12 +76,18 @@ it('shows the latest messages without a gap when sending or receiving after a ju
         return;
     }
 
+    $this->travel(1)->seconds();
     $message = $peer->sendMessageTo($conversation, 'from the peer');
     $chat->call('appendNewMessage', ['message' => ['id' => $message->id, 'conversation_id' => $conversation->id]]);
 
-    expect($loaded())->toBe($window);
+    expect($loaded())->toBe($window)
+        ->and($conversation->getUnreadCountFor($auth))->toBeGreaterThan(0);
+
+    $this->travel(1)->seconds();
     $chat->call('loadNewer');
-    expect($loaded())->toBe(array_slice($all(), -count($loaded())));
+
+    expect($loaded())->toBe(array_slice($all(), -count($loaded())))
+        ->and($conversation->getUnreadCountFor($auth))->toBe(0);
 })->with(['send', 'receive']);
 
 it('broadcasts a deletion on the channel of the panel it happened in', function () {
