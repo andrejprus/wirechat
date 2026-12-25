@@ -28,6 +28,11 @@ trait ProtectsGroupAddPrivacy
         $models = collect($this->panel()->searchUsers($this->search)->collection)
             ->map(fn ($resource) => $resource->resource ?? null)
             ->filter(fn ($model) => $model instanceof Model)
+            ->values();
+
+        $this->loadGroupAddSettings($models);
+
+        $models = $models
             ->filter(fn (Model $model): bool => $this->allowsGroupAdds($model))
             ->values();
 
@@ -74,6 +79,16 @@ trait ProtectsGroupAddPrivacy
         // Settings are read from the database, so look each user up once per request.
         return $this->groupAddSettings[$this->groupContactKey($model->getMorphClass(), $model->getKey())]
             ??= Wirechat::settings($model)->groups_can_add_me;
+    }
+
+    /**
+     * @param  Collection<int, Model>  $models
+     */
+    protected function loadGroupAddSettings(Collection $models): void
+    {
+        foreach (Wirechat::settingsManager()->forMany($models) as $key => $settings) {
+            $this->groupAddSettings[$key] = $settings->groups_can_add_me;
+        }
     }
 
     /**

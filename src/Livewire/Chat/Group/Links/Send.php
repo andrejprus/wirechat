@@ -10,6 +10,7 @@ use Wirechat\Wirechat\Events\NotifyParticipant;
 use Wirechat\Wirechat\Jobs\NotifyParticipants;
 use Wirechat\Wirechat\Livewire\Chats\Chats;
 use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
+use Wirechat\Wirechat\Livewire\Concerns\LoadsSearchParticipants;
 use Wirechat\Wirechat\Livewire\Concerns\ModalComponent;
 use Wirechat\Wirechat\Livewire\Concerns\RateLimitsActions;
 use Wirechat\Wirechat\Livewire\Concerns\ReauthorizesDialog;
@@ -23,6 +24,7 @@ use Wirechat\Wirechat\Support\Enums\ToastType;
 class Send extends ModalComponent
 {
     use HasPanel;
+    use LoadsSearchParticipants;
     use RateLimitsActions;
     use ReauthorizesDialog;
     use ResolvesPanelSearchResults;
@@ -37,6 +39,9 @@ class Send extends ModalComponent
     public $group;
 
     protected ?Participant $authParticipant = null;
+
+    /** @var array<string, Participant>|null The participants behind the results being filtered. */
+    protected ?array $searchParticipants = null;
 
     public $users;
 
@@ -64,7 +69,13 @@ class Send extends ModalComponent
             return;
         }
 
-        $this->users = collect($this->panel()->searchUsers($this->search)->collection)
+        $results = collect($this->panel()->searchUsers($this->search)->collection);
+
+        $this->searchParticipants = $this->participantsOf($results->pluck('resource'), withoutGlobalScopes: true)
+            ->keyBy(fn (Participant $participant): string => $this->participantKey($participant->participantable_type, $participant->participantable_id))
+            ->all();
+
+        $this->users = $results
             ->filter(fn ($resource) => $this->canReceiveInviteLink($resource->resource))
             ->map(function ($resource) {
                 $model = $resource->resource;
@@ -78,6 +89,8 @@ class Send extends ModalComponent
                 ];
             })
             ->values();
+
+        $this->searchParticipants = null;
     }
 
     public function toggleMember($id, string $class): void
@@ -220,7 +233,9 @@ class Send extends ModalComponent
 
     protected function canReceiveInviteLink(Model $model, bool $shouldAbort = false): bool
     {
-        $participant = $this->conversation->participant($model, withoutGlobalScopes: true);
+        $participant = $this->searchParticipants === null
+            ? $this->conversation->participant($model, withoutGlobalScopes: true)
+            : $this->searchParticipants[$this->participantKey($model->getMorphClass(), $model->getKey())] ?? null;
 
         if (! $participant) {
             return true;

@@ -8,6 +8,7 @@ use Livewire\Attributes\Locked;
 use Livewire\WithFileUploads;
 use Wirechat\Wirechat\Livewire\Concerns\CreatesGroupInvites;
 use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
+use Wirechat\Wirechat\Livewire\Concerns\LoadsSearchParticipants;
 use Wirechat\Wirechat\Livewire\Concerns\ModalComponent;
 use Wirechat\Wirechat\Livewire\Concerns\ProtectsGroupAddPrivacy;
 use Wirechat\Wirechat\Livewire\Concerns\ReauthorizesDialog;
@@ -22,6 +23,7 @@ class AddMembers extends ModalComponent
 {
     use CreatesGroupInvites;
     use HasPanel;
+    use LoadsSearchParticipants;
     use ProtectsGroupAddPrivacy;
     use ReauthorizesDialog;
     use ResolvesPanelSearchResults;
@@ -85,12 +87,25 @@ class AddMembers extends ModalComponent
             return;
         }
 
-        $this->users = $this->groupAddableSearchResultModels()
-            ->map($this->formatSearchResult(...))
+        $models = $this->groupAddableSearchResultModels();
+
+        // A copy of the conversation holding only the results' participants, so the
+        // user model's own membership check answers without a query each.
+        $membership = (clone $this->conversation)->setRelation('participants', $this->participantsOf($models));
+
+        $records = $this->participantsOf($models, withoutGlobalScopes: true)
+            ->keyBy(fn (Participant $participant): string => $this->participantKey($participant->participantable_type, $participant->participantable_id));
+
+        $this->users = $models
+            ->map(fn (Model $model): array => $this->formatSearchResult(
+                $model,
+                $membership,
+                $records->get($this->participantKey($model->getMorphClass(), $model->getKey())),
+            ))
             ->values();
     }
 
-    private function formatSearchResult(Model $model): array
+    private function formatSearchResult(Model $model, Conversation $membership, ?Participant $participant): array
     {
         return [
             'id' => $model->getKey(),
@@ -98,8 +113,8 @@ class AddMembers extends ModalComponent
             'wirechat_name' => $model->wirechat_name,
             'wirechat_avatar_url' => $model->wirechat_avatar_url,
             'wirechat_subtitle' => data_get($model, 'wirechat_subtitle'),
-            'belongsToConversation' => $model->belongsToConversation($this->conversation),
-            'isBanned' => (bool) $this->conversation->participant($model, withoutGlobalScopes: true)?->isBannedByAdmin(),
+            'belongsToConversation' => $model->belongsToConversation($membership),
+            'isBanned' => (bool) $participant?->isBannedByAdmin(),
             'needsContact' => $this->needsContactBeforeGroupAdd($model),
         ];
     }

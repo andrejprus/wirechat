@@ -5,19 +5,28 @@
  */
 
 use App\Models\User;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Features\SupportTesting\Testable;
 use Livewire\Livewire;
 use Wirechat\Wirechat\Enums\MessageType;
+use Wirechat\Wirechat\Enums\ParticipantRole;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Livewire\Chat\Chat;
 use Wirechat\Wirechat\Livewire\Chat\Group\Join\Lobby;
+use Wirechat\Wirechat\Livewire\Chat\Group\Links\Send;
+use Wirechat\Wirechat\Livewire\Chat\Group\Members\AddMembers;
+use Wirechat\Wirechat\Livewire\Chat\Group\Members\Banned;
 use Wirechat\Wirechat\Livewire\Chat\Group\Members\Members;
 use Wirechat\Wirechat\Livewire\Chat\Group\Members\PastMembers;
 use Wirechat\Wirechat\Livewire\Chats\Chats;
+use Wirechat\Wirechat\Livewire\New\Group as NewGroup;
 use Wirechat\Wirechat\Models\Conversation;
+use Wirechat\Wirechat\Services\WirechatSettingsManager;
+use Wirechat\Wirechat\Settings\UserSettings;
 
 beforeEach(function () {
     Storage::fake(Wirechat::storage()->disk());
@@ -198,3 +207,162 @@ function renderedHtmlOf(Testable $component): ?string
 {
     return (fn () => $this->lastState->getEffects()['html'] ?? null)->call($component);
 }
+
+it('loads each further page of members with the same queries', function () {
+    testPanelProvider()->maxGroupMembers(100);
+    $conversation = groupWith($this->owner, 55);
+    test()->actingAs($this->owner);
+    $dialog = Livewire::test(Members::class, ['conversation' => $conversation]);
+    $counts = [];
+
+    foreach (range(1, 5) as $click) {
+        $counts[] = costOf($this->owner, fn () => $dialog->call('loadMore'))['queries'];
+    }
+
+    expect(array_unique($counts))->toHaveCount(1);
+    $dialog->assertCount('participants', 56)->assertSet('canLoadMore', false);
+});
+
+it('skips no member when loading more after others left or changed role', function () {
+    $conversation = groupWith($this->owner, 24);
+    test()->actingAs($this->owner);
+    $dialog = Livewire::test(Members::class, ['conversation' => $conversation]);
+    $loaded = $dialog->get('participants');
+
+    // Both would shift the offsets of a second page.
+    $dialog->call('removeFromGroup', $loaded[1]->getKey())
+        ->call('removeFromGroup', $loaded[2]->getKey());
+    $conversation->participants()->whereKeyNot($loaded->modelKeys())->first()
+        ->update(['role' => ParticipantRole::ADMIN]);
+
+    $dialog->call('loadMore')->call('loadMore');
+
+    expect($dialog->get('participants')->modelKeys())
+        ->toEqualCanonicalizing($conversation->participants()->get()->modelKeys());
+});
+
+/**
+ * People a search for "Found" returns: outsiders, members, people who left,
+ * were removed or were banned, and one who may not be added to groups.
+ */
+function searchableGroup(User $owner, int $ofEach): Conversation
+{
+    $conversation = $owner->createGroup('Searched');
+    $make = fn (string $kind) => User::factory($ofEach)->sequence(
+        fn ($sequence) => ['name' => "Found {$kind} {$sequence->index}"]
+    )->create();
+
+    $make('outsider');
+    $make('member')->each(fn (User $user) => $conversation->addParticipant($user));
+    $make('leaver')->each(function (User $user) use ($conversation): void {
+        $conversation->addParticipant($user);
+        $user->exitConversation($conversation->fresh());
+    });
+    $make('removed')->each(fn (User $user) => $conversation->addParticipant($user)->removeByAdmin($owner));
+    $make('banned')->each(fn (User $user) => $conversation->addParticipant($user)->banByAdmin($owner));
+    $private = User::factory()->create(['name' => 'Found private']);
+    Wirechat::settingsManager()->updateFor($private, ['groups_can_add_me' => false]);
+
+    return $conversation->fresh();
+}
+
+/** @return array{queries: int, users: Collection} */
+function searchCost(User $owner, string $component, array $arguments): array
+{
+    test()->actingAs($owner);
+    $dialog = Livewire::test($component, $arguments);
+    $queries = costOf($owner, fn () => $dialog->set('search', 'Found'))['queries'];
+
+    return ['queries' => $queries, 'users' => collect($dialog->get('users'))];
+}
+
+/** @return array<int, string> */
+function names(Collection $users, ?Closure $filter = null): array
+{
+    return ($filter ? $users->filter($filter) : $users)->pluck('wirechat_name')->sort()->values()->all();
+}
+
+it('searches people to add with the same queries for any number of results', function () {
+    $small = searchCost($this->owner, AddMembers::class, ['conversation' => searchableGroup($this->owner, 1)]);
+    User::query()->whereKeyNot($this->owner->getKey())->update(['name' => 'Earlier']);
+    $large = searchCost($this->owner, AddMembers::class, ['conversation' => searchableGroup($this->owner, 4)]);
+
+    expect($large['queries'])->toBe($small['queries'])
+        ->and($large['users'])->toHaveCount(20)
+        ->and(names($large['users']))->not->toContain('Found private')
+        ->and(names($large['users'], fn (array $user) => $user['belongsToConversation']))
+        ->toBe(names($large['users'], fn (array $user) => str($user['wirechat_name'])->contains(' member ')))
+        ->and(names($large['users'], fn (array $user) => $user['isBanned']))
+        ->toBe(names($large['users'], fn (array $user) => str($user['wirechat_name'])->contains(' banned ')));
+});
+
+it('searches people to invite with the same queries for any number of results', function () {
+    $arguments = function (int $ofEach): array {
+        $conversation = searchableGroup($this->owner, $ofEach);
+        $invite = $conversation->group->inviteLinks()->create([
+            'panel_id' => testPanelProvider()->getId(),
+            'token' => str()->random(22),
+            'created_by_id' => $this->owner->getKey(),
+            'created_by_type' => $this->owner->getMorphClass(),
+            'is_primary' => true,
+        ]);
+
+        return ['conversation' => $conversation, 'invite' => $invite];
+    };
+
+    $small = searchCost($this->owner, Send::class, $arguments(1));
+    User::query()->whereKeyNot($this->owner->getKey())->update(['name' => 'Earlier']);
+    $large = searchCost($this->owner, Send::class, $arguments(4));
+
+    expect($large['queries'])->toBe($small['queries'])
+        // Outsiders, members and the private user.
+        ->and($large['users'])->toHaveCount(9)
+        ->and(names($large['users'], fn (array $user) => str($user['wirechat_name'])->contains(['leaver', 'removed', 'banned'])))
+        ->toBe([]);
+});
+
+it('searches people for a new group with the same queries for any number of results', function () {
+    searchableGroup($this->owner, 1);
+    $small = searchCost($this->owner, NewGroup::class, []);
+    User::query()->whereKeyNot($this->owner->getKey())->update(['name' => 'Earlier']);
+    searchableGroup($this->owner, 4);
+    $large = searchCost($this->owner, NewGroup::class, []);
+
+    expect($large['queries'])->toBe($small['queries'])
+        ->and($large['users'])->toHaveCount(20);
+});
+
+it('refreshes the banned list with the same queries for any number of members', function () {
+    $counts = [];
+
+    foreach ([2, 9] as $size) {
+        $conversation = $this->owner->createGroup('Banned');
+        User::factory($size)->create()->each(
+            fn (User $user) => $conversation->addParticipant($user)->banByAdmin($this->owner)
+        );
+
+        test()->actingAs($this->owner);
+        $dialog = Livewire::test(Banned::class, ['conversation' => $conversation->fresh()]);
+        $counts[] = costOf($this->owner, fn () => $dialog->call('$refresh'))['queries'];
+    }
+
+    expect($counts[1])->toBe($counts[0]);
+});
+
+it('asks a replaced settings manager about each search result', function () {
+    app()->instance(WirechatSettingsManager::class, new class extends WirechatSettingsManager
+    {
+        public function for(Model $owner): UserSettings
+        {
+            return new UserSettings(groups_can_add_me: $owner->name !== 'Found outsider 0');
+        }
+    });
+
+    $search = searchCost($this->owner, NewGroup::class, []);
+    expect($search['users'])->toHaveCount(0);
+
+    searchableGroup($this->owner, 2);
+    $search = searchCost($this->owner, NewGroup::class, []);
+
+    expect(names($search['users']))->toContain('Found outsider 1')->not->toContain('Found outsider 0');
+});

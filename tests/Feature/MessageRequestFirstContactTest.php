@@ -281,7 +281,8 @@ test('a group search reads contacts once and each setting once', function () {
     $settings = Wirechat::settingModel()->getTable();
     $contacts = $queries->filter(fn (string $sql): bool => str_starts_with($sql, 'select "participantable_type", "participantable_id"'));
 
-    expect($queries->filter(fn (string $sql): bool => str_contains($sql, 'from "'.$settings.'"')))->toHaveCount(4)
+    // The settings of all results come from one query.
+    expect($queries->filter(fn (string $sql): bool => str_contains($sql, 'from "'.$settings.'"')))->toHaveCount(1)
         ->and($contacts)->toHaveCount(1);
 });
 

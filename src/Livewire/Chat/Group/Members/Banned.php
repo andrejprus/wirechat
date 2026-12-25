@@ -2,6 +2,7 @@
 
 namespace Wirechat\Wirechat\Livewire\Chat\Group\Members;
 
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Facades\Schema;
 use Livewire\Attributes\Locked;
 use Wirechat\Wirechat\Enums\Actions;
@@ -85,6 +86,10 @@ class Banned extends ModalComponent
 
     public function render()
     {
+        // Load the relations in one query each: a restored list comes without them.
+        $this->bannedMembers = new EloquentCollection(collect($this->bannedMembers)->all());
+        $this->bannedMembers->loadMissing(['participantable', 'actions.actor.participantable']);
+
         return view('wirechat::livewire.chat.group.members.banned');
     }
 

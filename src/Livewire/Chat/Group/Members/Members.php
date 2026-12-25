@@ -39,6 +39,7 @@ class Members extends ModalComponent
 
     public int $totalMembersCount;
 
+    /** Unused: further pages are found by leaving out the loaded members. Kept for subclasses. */
     protected $page = 1;
 
     public $users;
@@ -72,7 +73,6 @@ class Members extends ModalComponent
 
     public function updatedSearch($value)
     {
-        $this->page = 1; // Reset page number when search changes
         $this->participants = new EloquentCollection; // Reset to empty collection
 
         $this->loadParticipants();
@@ -178,8 +178,11 @@ class Members extends ModalComponent
 
         $beforeCount = $this->participants->count();
 
+        // Leaving out the loaded members, not skipping by offset: members who left
+        // or changed role since the last page would shift the offsets.
         $additionalParticipants = $this->conversation->participants()
             ->with('participantable')
+            ->when($beforeCount > 0, fn ($query) => $query->whereKeyNot(collect($this->participants)->map->getKey()->all()))
             ->when($this->search, function ($query) use ($searchableFields, &$columnCache) {
                 $query->whereHas('participantable', function ($query2) use ($searchableFields, &$columnCache) {
                     $query2->where(function ($query3) use ($searchableFields, &$columnCache) {
@@ -207,15 +210,14 @@ class Members extends ModalComponent
                 ParticipantRole::PARTICIPANT->value,
             ])
             ->latest('updated_at')
-            ->paginate($this->perPage, ['*'], 'page', $this->page);
-        // Merge participants and remove duplicates
-        $this->participants = $this->participants->merge($additionalParticipants->items())->unique('id')->values();
+            // One more than a page shows whether another page follows.
+            ->limit($this->perPage + 1)
+            ->get();
 
-        // Only allow loading more if paginator has more pages AND this page added new unique members.
-        $addedCount = $this->participants->count() - $beforeCount;
-        $this->canLoadMore = $additionalParticipants->hasMorePages();
+        $this->canLoadMore = $additionalParticipants->count() > $this->perPage;
+        $this->participants = $this->participants->merge($additionalParticipants->take($this->perPage))->values();
 
-        return $addedCount;
+        return $this->participants->count() - $beforeCount;
     }
 
     /* Deleting from group */
@@ -260,15 +262,8 @@ class Members extends ModalComponent
      */
     public function loadMore()
     {
-
-        // Skip empty/duplicate-only pages in one click.
-        while ($this->canLoadMore) {
-            $this->page++;
-            $addedCount = $this->loadParticipants();
-
-            if ($addedCount > 0) {
-                break;
-            }
+        if ($this->canLoadMore) {
+            $this->loadParticipants();
         }
     }
 
