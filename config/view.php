@@ -1,6 +1,6 @@
 <?php
 
-// Demo application only. resources/views belongs to the package.
+// Application only. resources/views belongs to the package.
 return [
-    'paths' => [resource_path('demo/views')],
+    'paths' => [resource_path('app/views')],
 ];

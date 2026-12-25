@@ -373,7 +373,7 @@ composer test
 Testing environment notes:
 
 - tests use Orchestra Testbench
-- the repository root is also the demo application (`app/`, `bootstrap/`, `routes/app.php`, `resources/demo/`); tests run on Testbench and never boot it
+- the repository root is also an application around the package (`app/`, `bootstrap/`, `routes/app.php`, `routes/auth.php`, `resources/app/`); tests run on Testbench and never boot it
 - `routes/web.php`, `routes/channels.php`, `resources/views`, `resources/css/app.scss`, `lang/`, `config/wirechat.php`, `database/migrations` and `dist/` are shipped by the package: keep application files out of them (`tests/Feature/PackageBoundaryTest.php`)
 - `App\` and the application's `Database\` namespaces stay in `autoload-dev`; add new application-only paths to `.gitattributes`
 - package test setup is in `tests/TestCase.php`
@@ -396,10 +396,10 @@ High-value directories:
 - `routes` - package routes and channels
 - `tests/Feature` - user-facing behavior
 - `tests/Unit` - model/service/trait behavior
-- `app/` - demo application and the panel providers used in tests
-- `resources/demo/` - views and translations of the demo
-- `database/demo-migrations/`, `database/package-factories/` - the demo's tables, the factories of the package models
-- `scripts/` - asset build and checks of the running demo
+- `app/` - the application; `TestPanelProvider` is the panel of the tests, `ChatPanelProvider` extends it for the application
+- `resources/app/` - views and translations of the application
+- `database/app-migrations/`, `database/package-factories/` - the application's tables, the factories of the package models
+- `scripts/` - asset build and checks of the running application
 
 ## Working Style For This Repo
 

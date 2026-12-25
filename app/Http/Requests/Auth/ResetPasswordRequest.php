@@ -10,7 +10,7 @@ class ResetPasswordRequest extends AuthRequest
     #[\Override]
     protected function prepareForValidation(): void
     {
-        $this->throttle('demo-reset:'.$this->ip(), 5);
+        $this->throttle('auth-reset:'.$this->ip(), 5);
 
         parent::prepareForValidation();
     }

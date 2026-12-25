@@ -1,14 +1,18 @@
 <?php
 
 /*
- * End-to-end check of the realtime demo at https://wirechat.test (Reverb must run).
+ * End-to-end check of realtime updates at https://wirechat.test (Reverb must run).
  *
- * Demo User subscribes over the public wss:// address, Demo Friend sends and deletes
+ * A reader subscribes over the public wss:// address, a sender sends and deletes
  * a message through the real chat component, and the events have to arrive.
  *
  *   php scripts/verify-realtime.php              full check, removes its message
- *   php scripts/verify-realtime.php send "text"  send as Demo Friend and keep it
- *   php scripts/verify-realtime.php delete <id>  Demo Friend deletes that message
+ *   php scripts/verify-realtime.php send "text"  send as the sender and keep it
+ *   php scripts/verify-realtime.php delete <id>  the sender deletes that message
+ *
+ * Accounts, by default the seeded ones: WIRECHAT_CHECK_EMAIL (reader),
+ * WIRECHAT_CHECK_PEER_EMAIL (sender), WIRECHAT_CHECK_OUTSIDER_EMAIL (in no chat
+ * with them) and WIRECHAT_CHECK_PASSWORD (all three).
  */
 
 use App\Models\User;
@@ -87,8 +91,7 @@ final class Visitor
         [$status, $html] = $this->request(BASE.'/login', http_build_query([
             '_token' => $token[1] ?? '',
             'email' => $email,
-            // The password of the seeded demo users.
-            'password' => 'password',
+            'password' => getenv('WIRECHAT_CHECK_PASSWORD') ?: 'password',
         ]));
         check($status === 200 && str_contains($html, 'wirechat.chats'), "signed in as {$email}");
 
@@ -277,16 +280,16 @@ $sent = null;
 $command = $argv[1] ?? 'check';
 
 try {
-    // Booted only to look up demo rows and to encrypt message ids like the page does.
+    // Booted only to look up the accounts and to encrypt message ids like the page does.
     // Inside the try: a boot error must end in a non-zero exit code.
     $app = require $projectRoot.'/bootstrap/app.php';
     $app->make(Kernel::class)->bootstrap();
 
-    $demo = User::where('email', 'demo@example.test')->firstOrFail();
-    $friend = User::where('email', 'friend@example.test')->firstOrFail();
-    $conversationId = $friend->createConversationWith($demo)->getKey();
+    $reader = User::where('email', getenv('WIRECHAT_CHECK_EMAIL') ?: 'alice@example.test')->firstOrFail();
+    $peer = User::where('email', getenv('WIRECHAT_CHECK_PEER_EMAIL') ?: 'bob@example.test')->firstOrFail();
+    $conversationId = $peer->createConversationWith($reader)->getKey();
 
-    $sender = (new Visitor($ca))->signIn($friend->email);
+    $sender = (new Visitor($ca))->signIn($peer->email);
     $chat = $sender->openChat($conversationId);
 
     if ($command === 'delete') {
@@ -303,22 +306,22 @@ try {
         exit(0);
     }
 
-    $listener = (new Visitor($ca))->signIn($demo->email);
+    $listener = (new Visitor($ca))->signIn($reader->email);
     $listener->openChat($conversationId);
     $socket = new PusherSocket($ca);
 
     $conversationChannel = 'private-'.PANEL.'.conversation.'.$conversationId;
-    $participantChannel = 'private-'.PANEL.'.participant.'.MorphClassResolver::encode($demo->getMorphClass()).'.'.$demo->getKey();
+    $participantChannel = 'private-'.PANEL.'.participant.'.MorphClassResolver::encode($reader->getMorphClass()).'.'.$reader->getKey();
 
     foreach ([$conversationChannel, $participantChannel] as $channel) {
         [$code, $response] = $listener->authorizeChannel($socket->socketId, $channel);
-        check($code === 200, "Demo User may join {$channel}");
+        check($code === 200, "the reader may join {$channel}");
         $socket->send('pusher:subscribe', ['channel' => $channel] + json_decode($response, true));
         $socket->waitFor('pusher_internal:subscription_succeeded', $channel);
     }
 
     // Rejections: a non-participant, another user's channel, a visitor without a session.
-    $guest = (new Visitor($ca))->signIn('guest@example.test');
+    $guest = (new Visitor($ca))->signIn(getenv('WIRECHAT_CHECK_OUTSIDER_EMAIL') ?: 'carol@example.test');
     [, $html] = $guest->request(BASE.'/'.PANEL);
     preg_match('/<meta name="csrf-token" content="([^"]+)"/', $html, $csrf);
     $guest->csrf = $csrf[1] ?? '';
@@ -326,7 +329,7 @@ try {
     [$code] = $guest->authorizeChannel($socket->socketId, $conversationChannel);
     check($code === 403, "a non-participant is refused the conversation channel ({$code})");
     [$code] = $sender->authorizeChannel($socket->socketId, $participantChannel);
-    check($code === 403, "Demo Friend is refused Demo User's participant channel ({$code})");
+    check($code === 403, "the sender is refused the reader's participant channel ({$code})");
     [$code, $response] = (new Visitor($ca))->authorizeChannel($socket->socketId, $conversationChannel);
     check(! str_contains($response, '"auth"'), "a visitor without a session gets no signature ({$code})");
 

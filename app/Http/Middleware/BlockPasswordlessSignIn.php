@@ -7,7 +7,7 @@ use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * The demo must never offer a passwordless sign-in (Testbench ships one under
+ * The application must never offer a passwordless sign-in (Testbench ships one under
  * /_workbench), and its home page is the chat list.
  */
 class BlockPasswordlessSignIn

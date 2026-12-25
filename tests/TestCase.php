@@ -84,15 +84,16 @@ abstract class TestCase extends \Orchestra\Testbench\TestCase
 
     }
 
-    /** The home and login routes of the demo application. */
+    /** Stand-ins for the home and login pages of a host application. */
     protected function defineWebRoutes($router)
     {
-        require __DIR__.'/../routes/app.php';
+        $router->get('/', fn () => 'welcome');
+        $router->middleware('guest')->get('/login', fn () => 'login page')->name('login');
     }
 
     protected function defineDatabaseMigrations()
     {
-        $this->loadMigrationsFrom(__DIR__.'/../database/demo-migrations');
+        $this->loadMigrationsFrom(__DIR__.'/../database/app-migrations');
         $this->loadMigrationsFrom(__DIR__.'/../database/migrations');
     }
 

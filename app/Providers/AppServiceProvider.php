@@ -1,0 +1,83 @@
+<?php
+
+namespace App\Providers;
+
+use App\Broadcasting\TolerantPusherBroadcaster;
+use Illuminate\Broadcasting\BroadcastManager;
+use Illuminate\Support\Facades\Broadcast;
+use Illuminate\Support\ServiceProvider;
+
+class AppServiceProvider extends ServiceProvider
+{
+    /**
+     * Whether events reach a broadcaster; "null" and "log" deliver nothing.
+     */
+    public static function hasBroadcaster(): bool
+    {
+        return ! in_array(config('broadcasting.default'), [null, 'null', 'log'], true);
+    }
+
+    /**
+     * Register services.
+     */
+    #[\Override]
+    public function register(): void
+    {
+        // The private "local" disk is not served over HTTP.
+        config(['filesystems.disks.local.serve' => false]);
+
+        // With a queue worker a failed publish has to fail its job, so it is retried.
+        if (config('broadcasting.default') === 'reverb' && config('queue.default') === 'sync') {
+            $this->tolerateUnreachableReverb();
+        }
+    }
+
+    /**
+     * Registered early: the package resolves the broadcaster while booting, to
+     * attach its channels, so the replacement has to be in place before that.
+     */
+    protected function tolerateUnreachableReverb(): void
+    {
+        // Do not hold up a request for long when Reverb is down.
+        config(['broadcasting.connections.reverb.client_options' => ['connect_timeout' => 1, 'timeout' => 3]]);
+
+        $this->callAfterResolving(BroadcastManager::class, function (BroadcastManager $manager) {
+            $manager->extend('reverb', fn ($app, array $config) => new TolerantPusherBroadcaster(
+                $app->make(BroadcastManager::class)->pusher($config)
+            ));
+        });
+    }
+
+    /**
+     * Bootstrap services.
+     */
+    public function boot(): void
+    {
+        // The application's own tables, kept out of database/migrations, which the package publishes.
+        $this->loadMigrationsFrom(database_path('app-migrations'));
+
+        // The application's Vite entry is SCSS.
+        config(['wirechat.stylesheet' => 'resources/css/application.scss']);
+
+        if (static::hasBroadcaster()) {
+            $this->configureBroadcasting();
+        }
+
+        // Login, registration and password reset pages.
+        $this->app->register(AuthServiceProvider::class);
+    }
+
+    /**
+     * Realtime updates.
+     */
+    protected function configureBroadcasting(): void
+    {
+        // Reverb accepts browsers on the application's own host only.
+        if (is_string($host = parse_url((string) config('app.url'), PHP_URL_HOST))) {
+            config(['reverb.apps.apps.0.allowed_origins' => [$host]]);
+        }
+
+        // The application registers no /broadcasting/auth route otherwise.
+        Broadcast::routes(['middleware' => ['web', 'auth']]);
+    }
+}

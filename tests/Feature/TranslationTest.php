@@ -8,7 +8,7 @@ $root = dirname(__DIR__, 2);
 it('has the same keys and placeholders in every language', function (string $file) use ($root) {
     $english = Arr::dot(require "$root/lang/en/$file");
 
-    foreach (['de', 'fr', 'tr'] as $locale) {
+    foreach (['de', 'fr', 'lt', 'ru', 'tr'] as $locale) {
         $lines = Arr::dot(require "$root/lang/$locale/$file");
 
         expect(array_keys(array_diff_key($english, $lines)))->toBe([], "missing in $locale/$file");
@@ -43,6 +43,40 @@ it('uses only language keys that exist', function () use ($root) {
 
     expect($missing)->toBe([]);
 });
+
+it('picks the right plural form', function (string $locale, array $expected) use ($root) {
+    $used = [];
+
+    foreach (Finder::create()->files()->in(["$root/src", "$root/resources/views"])->name('*.php') as $file) {
+        preg_match_all('/trans_choice\(\s*[\'"]wirechat::([a-z0-9_]+)\.([a-z0-9_.]+)[\'"]/', $file->getContents(), $matches, PREG_SET_ORDER);
+
+        foreach ($matches as [, $group, $key]) {
+            $used["$group.$key"] = [$group, $key];
+        }
+    }
+
+    expect($used)->not->toBeEmpty();
+
+    foreach ($used as [$group, $key]) {
+        // Read the file itself: a missing line would silently fall back to English.
+        $line = Arr::get(require "$root/lang/$locale/$group.php", $key);
+
+        expect($line)->toBeString("$group.$key in $locale");
+
+        $forms = explode('|', $line);
+
+        expect($forms)->toHaveCount(3, "$group.$key in $locale")
+            ->and(preg_grep('/^\s*[{\[]/', $forms))->toBe([], "$group.$key in $locale");
+
+        foreach ($expected as $count => $form) {
+            expect(trans_choice("wirechat::$group.$key", $count, ['count' => $count], $locale))
+                ->toBe(trim(str_replace(':count', (string) $count, $forms[$form])), "$group.$key in $locale for $count");
+        }
+    }
+})->with([
+    'Russian' => ['ru', [1 => 0, 2 => 1, 5 => 2, 11 => 2, 21 => 0, 22 => 1]],
+    'Lithuanian' => ['lt', [1 => 0, 2 => 1, 10 => 2, 11 => 2, 21 => 0, 22 => 1]],
+]);
 
 it('keeps the messages of the banned list, the link list and the page titles translatable', function () use ($root) {
     foreach (['Chat/Group/Members/Banned', 'Chat/Group/Links/ListLinks', 'Pages/Chats', 'Pages/Chat'] as $component) {

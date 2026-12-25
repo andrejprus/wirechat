@@ -12,14 +12,14 @@ class RegisterController extends AuthController
 {
     public function create(): View
     {
-        return view('demo::auth.register');
+        return view('app::auth.register');
     }
 
     public function store(RegisterRequest $request): RedirectResponse
     {
         $data = $request->validated();
 
-        // The demo has no email verification; the chat panel requires the mark.
+        // There is no email verification yet; the chat panel requires the mark.
         $user = new User($data);
         $user->forceFill(['email_verified_at' => now()])->save();
 

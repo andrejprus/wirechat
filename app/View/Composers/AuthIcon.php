@@ -4,7 +4,7 @@ namespace App\View\Composers;
 
 use Illuminate\View\View;
 
-/** Heroicons (outline, MIT) path data for the demo sign-in pages. */
+/** Heroicons (outline, MIT) path data for the sign-in pages. */
 class AuthIcon
 {
     private const array PATHS = [

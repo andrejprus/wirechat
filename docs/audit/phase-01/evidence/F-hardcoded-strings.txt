@@ -1,0 +1,27 @@
+resources/views/livewire/chat/partials/localize-times-js.blade.php:10: text timeZone,
+resources/views/livewire/chat/partials/localize-times-js.blade.php:11: text hour: '2-digit',
+resources/views/livewire/chat/partials/localize-times-js.blade.php:12: text minute: '2-digit',
+resources/views/livewire/chat/partials/localize-times-js.blade.php:13: text hourCycle: 'h23',
+resources/views/livewire/chat/partials/localize-times-js.blade.php:15: text // Date.UTC needs Gregorian years and digits JavaScript can read. Keep these options off the formatters used for display.
+resources/views/livewire/chat/partials/localize-times-js.blade.php:17: text calendar: 'gregory',
+resources/views/livewire/chat/partials/localize-times-js.blade.php:18: text numberingSystem: 'latn',
+resources/views/livewire/chat/partials/localize-times-js.blade.php:19: text timeZone,
+resources/views/livewire/chat/partials/localize-times-js.blade.php:20: text year: 'numeric',
+resources/views/livewire/chat/partials/localize-times-js.blade.php:21: text month: '2-digit',
+resources/views/livewire/chat/partials/localize-times-js.blade.php:22: text day: '2-digit',
+resources/views/livewire/chat/partials/localize-times-js.blade.php:25: text timeZone,
+resources/views/livewire/chat/partials/localize-times-js.blade.php:26: text weekday: 'long',
+resources/views/livewire/chat/partials/localize-times-js.blade.php:29: text timeZone,
+resources/views/livewire/chat/partials/localize-times-js.blade.php:30: text day: '2-digit',
+resources/views/livewire/chat/partials/localize-times-js.blade.php:31: text month: '2-digit',
+resources/views/livewire/chat/partials/localize-times-js.blade.php:32: text year: 'numeric',
+resources/views/livewire/chat/partials/localize-times-js.blade.php:39: text // Use local Gregorian parts as a UTC day number. DST days can be 23 or 25 hours.
+resources/views/livewire/chat/partials/localize-times-js.blade.php:40: text return Date.UTC(
+resources/views/livewire/chat/partials/localize-times-js.blade.php:41: text Number(parts.year),
+resources/views/livewire/chat/partials/localize-times-js.blade.php:42: text Number(parts.month) - 1,
+resources/views/livewire/chat/partials/localize-times-js.blade.php:43: text Number(parts.day),
+resources/views/livewire/chat/partials/localize-times-js.blade.php:52: text element,
+resources/views/livewire/chat/partials/localize-times-js.blade.php:53: text formattedTime: timeFormatter.format(new Date(element.dataset.wirechatTimestamp)),
+resources/views/livewire/chat/partials/localize-times-js.blade.php:59: text // The observer also sees our edits. Skip unchanged text to avoid an endless update loop.
+resources/views/livewire/chat/partials/localize-times-js.blade.php:76: text ? weekdayFormatter.format(date)
+resources/views/livewire/chat/partials/localize-times-js.blade.php:88: text // Keep the server-rendered fallback visible when local date formatting is unavailable.

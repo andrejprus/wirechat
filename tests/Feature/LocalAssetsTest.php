@@ -8,7 +8,7 @@ use Wirechat\Wirechat\Support\Enums\EmojiPickerPosition;
 use Wirechat\Wirechat\WirechatServiceProvider;
 
 /*
- * The package and the demo must work without internet access: every script,
+ * The package and the application must work without internet access: every script,
  * stylesheet, font and data file is served by the application itself.
  */
 
@@ -17,7 +17,7 @@ function packageRoot(): string
     return dirname(__DIR__, 2);
 }
 
-/** Hosts that may be written down: XML namespaces, the local demo and examples. */
+/** Hosts that may be written down: XML namespaces, the local site and examples. */
 function isLocalHost(string $host): bool
 {
     return in_array($host, ['www.w3.org', 'localhost', '127.0.0.1', 'wirechat.test', 'example.com', 'example.test'], true);
@@ -41,7 +41,7 @@ test('the matcher catches CDN urls', function (string $code) {
     'script.src = "https:\/\/cdn.example.org\/x.js"',
 ]);
 
-test('no shipped or demo file names an external host', function () {
+test('no shipped or application file names an external host', function () {
     $root = packageRoot();
 
     $folders = array_map(fn (string $folder) => "{$root}/{$folder}", [

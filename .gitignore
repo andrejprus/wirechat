@@ -21,7 +21,7 @@ yarn-error.log
 /.vscode
 /public/build
 /public/vendor
-# Runtime data of the demo application. The directory skeleton is committed.
+# Runtime data of the application. The directory skeleton is committed.
 /storage/**
 !/storage/**/
 !/storage/**/.gitignore

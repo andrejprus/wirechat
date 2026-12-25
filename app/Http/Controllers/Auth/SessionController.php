@@ -14,20 +14,20 @@ class SessionController extends AuthController
 {
     public function create(): View
     {
-        return view('demo::auth.login');
+        return view('app::auth.login');
     }
 
     public function store(LoginRequest $request): RedirectResponse
     {
         $credentials = $request->validated();
 
-        $key = 'demo-login:'.$credentials['email'].'|'.$request->ip();
+        $key = 'auth-login:'.$credentials['email'].'|'.$request->ip();
 
-        $this->throttle('demo-login-ip:'.$request->ip(), 30);
+        $this->throttle('auth-login-ip:'.$request->ip(), 30);
         $this->throttle($key, 5);
 
         if (! Auth::attempt($credentials, $request->boolean('remember'))) {
-            throw ValidationException::withMessages(['email' => __('demo::auth.errors.failed')]);
+            throw ValidationException::withMessages(['email' => __('app::auth.errors.failed')]);
         }
 
         RateLimiter::clear($key);

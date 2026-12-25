@@ -8,54 +8,31 @@ use Illuminate\Database\Seeder;
 class DatabaseSeeder extends Seeder
 {
     /**
-     * Run the database seeds.
+     * Accounts for local development. Their password is public, so they are
+     * never created anywhere else.
      */
     public function run(): void
     {
-        User::query()->updateOrCreate(
-            ['email' => 'demo@example.test'],
-            [
-                'name' => 'Demo User',
-                'password' => 'password',
-                'email_verified_at' => now(),
-            ],
-        );
+        if (! app()->environment(['local', 'testing'])) {
+            $this->command?->warn('No accounts seeded: the environment is not local or testing.');
 
-        User::query()->updateOrCreate(
-            ['email' => 'friend@example.test'],
-            [
-                'name' => 'Demo Friend',
-                'password' => 'password',
-                'email_verified_at' => now(),
-            ],
-        );
+            return;
+        }
 
-        User::query()->updateOrCreate(
-            ['email' => 'guest@example.test'],
-            [
-                'name' => 'Demo Guest',
-                'password' => 'password',
-                'email_verified_at' => now(),
-            ],
-        );
+        $accounts = [
+            'alice@example.test' => 'Alice Adams',
+            'bob@example.test' => 'Bob Brown',
+            'carol@example.test' => 'Carol Clark',
+            'dave@example.test' => 'Dave Davis',
+            // Stays out of the others' chats, to check that they are private.
+            'sam@example.test' => 'Sam Stranger',
+        ];
 
-        User::query()->updateOrCreate(
-            ['email' => 'visitor@example.test'],
-            [
-                'name' => 'Demo Visitor',
-                'password' => 'password',
-                'email_verified_at' => now(),
-            ],
-        );
-
-        // A third account, to check that others cannot read a private chat.
-        User::query()->updateOrCreate(
-            ['email' => 'stranger@example.test'],
-            [
-                'name' => 'Sam Stranger',
-                'password' => 'password',
-                'email_verified_at' => now(),
-            ],
-        );
+        foreach ($accounts as $email => $name) {
+            User::query()->firstOrCreate(
+                ['email' => $email],
+                ['name' => $name, 'password' => 'password'],
+            )->forceFill(['email_verified_at' => now()])->save();
+        }
     }
 }

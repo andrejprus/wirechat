@@ -6,7 +6,7 @@ use Illuminate\Support\ServiceProvider;
 use Wirechat\Wirechat\WirechatServiceProvider;
 
 /*
- * The repository is also the package's demo application. Nothing of that
+ * The repository is also an application around the package. Nothing of that
  * application may reach an application that requires the package.
  */
 
@@ -51,7 +51,7 @@ test('every publish tag yields package files only', function (string $tag, strin
     'views' => ['wirechat-views', '~^resources/views/(layouts/app|pages/(chat|chats|invite)|(livewire|components)/.+)\.blade\.php$~'],
     'assets' => ['wirechat-assets', '~^dist/~'],
     'laravel assets' => ['laravel-assets', '~^dist/~'],
-    'translations' => ['wirechat-translations', '~^lang/(de|en|fr|tr)/(chat|chats|errors|new|pages|validation|widgets)\.php$~'],
+    'translations' => ['wirechat-translations', '~^lang/(de|en|fr|lt|ru|tr)/(chat|chats|errors|new|pages|validation|widgets)\.php$~'],
     'config' => ['wirechat-config', '~^config/wirechat\.php$~'],
     'migrations' => ['wirechat-migrations', '~^database/migrations/\d{4}_\d{2}_\d{2}_\d{6}_(create_wirechat_\w+_table|add_wirechat_\w+_indexes)\.php$~'],
     'morph upgrade' => ['wirechat-update-morphs-migration', '~^stubs/upgradeMorphColumns\.stub$~'],
@@ -81,16 +81,16 @@ test('the application namespaces are not autoloaded for applications requiring t
     expect(array_keys($composer['autoload']['psr-4']))->toBe(['Wirechat\\Wirechat\\']);
 });
 
-test('the tests never use the demo application or its database', function () {
+test('the tests never use the application or its database', function () {
     expect(realpath(base_path()))->not->toBe(realpath(dirname(__DIR__, 2)))
         ->and(DB::connection()->getDatabaseName())->toBe(':memory:');
 });
 
-test('the demo application reads its environment in config files only', function () {
+test('the application reads its environment in config files only', function () {
     $root = dirname(__DIR__, 2);
     $offenders = [];
 
-    foreach (['app', 'bootstrap', 'routes', 'resources/demo'] as $directory) {
+    foreach (['app', 'bootstrap', 'routes', 'resources/app'] as $directory) {
         foreach (File::allFiles($root.'/'.$directory) as $file) {
             // bootstrap/cache holds generated files.
             if (! str_starts_with($file->getRelativePathname(), 'cache/')
@@ -104,8 +104,13 @@ test('the demo application reads its environment in config files only', function
     expect($offenders)->toBe([]);
 });
 
-test('the config file of the demo application is not distributed', function () {
-    exec('git -C '.escapeshellarg(dirname(__DIR__, 2)).' check-attr export-ignore -- config/demo.php', $output);
+test('the files of the application are not distributed', function (string $path) {
+    exec('git -C '.escapeshellarg(dirname(__DIR__, 2)).' check-attr export-ignore -- '.escapeshellarg($path), $output);
 
-    expect($output)->toBe(['config/demo.php: export-ignore: set']);
-});
+    expect(file_exists(dirname(__DIR__, 2).'/'.$path))->toBeTrue()
+        ->and($output)->toBe(["{$path}: export-ignore: set"]);
+})->with([
+    '.env.example', 'app', 'artisan', 'bootstrap', 'config/view.php', 'database/app-migrations',
+    'database/seeders/DatabaseSeeder.php', 'resources/app', 'resources/css/application.scss',
+    'resources/js', 'routes/app.php', 'routes/auth.php', 'routes/console.php',
+]);

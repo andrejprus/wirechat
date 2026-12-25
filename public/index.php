@@ -1,7 +1,7 @@
 <?php
 
 /*
- * Front controller of the demo application (EnvKit or `php artisan serve`).
+ * Front controller of the application (EnvKit or `php artisan serve`).
  */
 
 use Illuminate\Foundation\Application;

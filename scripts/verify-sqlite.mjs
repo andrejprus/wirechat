@@ -1,4 +1,4 @@
-// Checks the SQLite file that the local demo is configured to use (see .env).
+// Checks the SQLite file that the application is configured to use (see .env).
 import { execFileSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
@@ -19,7 +19,6 @@ const tables = db.prepare("select name from sqlite_master where type = 'table'")
 for (const table of ['users', 'wirechat_conversations', 'wirechat_participants', 'wirechat_messages']) {
     if (!tables.includes(table)) throw new Error(`Missing table: ${table}`);
 }
-const users = db.prepare("select count(*) as n from users where email in ('demo@example.test', 'friend@example.test')").get().n;
-if (users !== 2) throw new Error('Demo users are not seeded');
+if (db.prepare('select count(*) as n from users').get().n < 2) throw new Error('No users: run php artisan migrate --seed');
 
 console.log(`SQLite connection verified: ${file}`);

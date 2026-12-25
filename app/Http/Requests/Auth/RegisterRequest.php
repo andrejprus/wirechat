@@ -12,7 +12,7 @@ class RegisterRequest extends AuthRequest
     #[\Override]
     protected function prepareForValidation(): void
     {
-        $this->throttle('demo-register:'.$this->ip(), 5);
+        $this->throttle('auth-register:'.$this->ip(), 5);
 
         parent::prepareForValidation();
     }

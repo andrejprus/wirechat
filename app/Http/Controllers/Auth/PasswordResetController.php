@@ -19,7 +19,7 @@ class PasswordResetController extends AuthController
 {
     public function request(): View
     {
-        return view('demo::auth.forgot-password');
+        return view('app::auth.forgot-password');
     }
 
     public function email(ForgotPasswordRequest $request): RedirectResponse
@@ -36,12 +36,12 @@ class PasswordResetController extends AuthController
             }
         });
 
-        return back()->with('status', __('demo::auth.forgot.sent'));
+        return back()->with('status', __('app::auth.forgot.sent'));
     }
 
     public function edit(Request $request, string $token): View
     {
-        return view('demo::auth.reset-password', [
+        return view('app::auth.reset-password', [
             'token' => $token,
             'email' => $request->string('email')->toString(),
         ]);
@@ -63,9 +63,9 @@ class PasswordResetController extends AuthController
 
         if ($status !== Password::PASSWORD_RESET) {
             // One message for an unknown address and a bad token.
-            throw ValidationException::withMessages(['email' => __('demo::auth.errors.reset')]);
+            throw ValidationException::withMessages(['email' => __('app::auth.errors.reset')]);
         }
 
-        return redirect()->route('login')->with('status', __('demo::auth.reset.done'));
+        return redirect()->route('login')->with('status', __('app::auth.reset.done'));
     }
 }

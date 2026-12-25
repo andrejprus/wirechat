@@ -40,20 +40,20 @@
 
 ## Stylesheets
 
-- Tailwind 4 is not designed for Sass. The demo entry is compiled by Sass, then by `@tailwindcss/postcss`; `@tailwindcss/vite` ignores `.scss`.
+- Tailwind 4 is not designed for Sass. The application entry is compiled by Sass, then by `@tailwindcss/postcss`; `@tailwindcss/vite` ignores `.scss`.
 - Keep the package's `app.scss` valid as plain CSS (no Sass variables, `//` comments or `#{}`): applications import it straight from their `app.css`.
 
 ## Status
 
-Done. The demo runs at https://wirechat.test on a SQLite file.
+Done. The application runs at https://wirechat.test on a SQLite file.
 
 ## How it is served
 
 - EnvKit site `wirechat` (type detected, web root `public/`, PHP 8.6.0 for this site only). The package needs PHP 8.6, Laravel 13 and Livewire 4.
 - `public/index.php` boots the Laravel application in the repository root (`bootstrap/app.php`); the package is in `src/`. No `artisan serve` process or port under EnvKit.
-- `.env` (git-ignored, template `.env.example`) holds the demo settings and key. The tests do not load it.
+- `.env` (git-ignored, template `.env.example`) holds the application settings and key. The tests do not load it.
 - Database: `database/database.sqlite` (git-ignored). Uploads: `storage/app/public`.
-- Sign-in: https://wirechat.test/login (guests are sent there). Seeded users `demo@`, `friend@`, `guest@`, `visitor@`, `stranger@example.test`, password `password`. "Log out" is at the bottom of the chat settings drawer. Use separate browser profiles for two users at once.
+- Sign-in: https://wirechat.test/login (guests are sent there). Seeded users (local only) `alice@`, `bob@`, `carol@`, `dave@`, `sam@example.test`, password `password`; a database seeded before 2026-12-25 keeps its earlier accounts. "Log out" is at the bottom of the chat settings drawer. Use separate browser profiles for two users at once.
 - Register: `/register`. Forgot password: `/forgot-password`; the mail is caught by EnvKit's Mailpit (http://127.0.0.1:8025), which must be running. Links expire after 60 minutes and work once.
 
 ## Realtime (Laravel Reverb)
@@ -63,12 +63,12 @@ Done. The demo runs at https://wirechat.test on a SQLite file.
 
       "$HOME/Library/Application Support/envkit/bin/php86" artisan reverb:start --host=127.0.0.1 --port=8391
 
-  The same command starts it by hand. Restart the process after changing demo or broadcasting settings.
+  The same command starts it by hand. Restart the process after changing application or broadcasting settings.
 - EnvKit proxy route of the site: `/app` to port 8391, prefix kept. Do not add `/apps` (Reverb's publish API). Requests under `/app/` go to Reverb; `/apps/...` was checked and stays with PHP.
-- Demo wiring: `.env` (credentials, port), `DemoServiceProvider` (`/broadcasting/auth`, allowed origin), `resources/js/app.js` (Echo client; its key must match `REVERB_APP_KEY`).
+- Wiring: `.env` (credentials, port), `AppServiceProvider` (`/broadcasting/auth`, allowed origin from `APP_URL`), `resources/js/app.js` (Echo client; takes `VITE_REVERB_APP_KEY` at build time).
 - If Reverb is down, sending and deleting still work: `TolerantPusherBroadcaster` logs the failed publish. Others see the change after a reload.
 - EnvKit "live reload" reloads on database saves by default, which reloads the other chat tabs on every message. That option is off for this site; file live reload is still on.
-- Check (Reverb running): `php scripts/verify-realtime.php`. It removes its own test message.
+- Check (Reverb running): `php scripts/verify-realtime.php`. It removes its own test message. Other accounts: see the variables at the top of the script.
 
 ## Setup from a fresh clone
 

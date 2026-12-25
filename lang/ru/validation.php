@@ -1,0 +1,39 @@
+<?php
+
+return [
+
+    /*
+    |--------------------------------------------------------------------------
+    | Default Laravel Validation Language Lines
+    |--------------------------------------------------------------------------
+    |
+    | The following language lines contain the default  error messages used by
+    | the Laravel validator class. Some of these rules have multiple versions such
+    | as the size rules. Feel free to tweak each of these messages here.
+    |
+    */
+    'file' => 'Поле «:attribute» должно содержать файл.',
+    'image' => 'Поле «:attribute» должно содержать изображение.',
+    'required' => 'Поле «:attribute» обязательно для заполнения.',
+    'max' => [
+        'array' => 'Максимальное число элементов в поле «:attribute»: :max.',
+        'file' => 'Размер файла в поле «:attribute» не должен превышать :max КБ.',
+        'numeric' => 'Значение поля «:attribute» не должно превышать :max.',
+        'string' => 'Максимальная длина поля «:attribute» (в символах): :max.',
+    ],
+    'mimes' => 'Поле «:attribute»: допустимые типы файлов — :values.',
+
+    /*
+    |--------------------------------------------------------------------------
+    | Custom Validation Language Lines
+    |--------------------------------------------------------------------------
+    |
+    | Here you may specify custom validation messages for attributes using the
+    | convention "attribute.rule" to name the lines. This makes it quick to
+    | specify a specific custom language line for a given attribute rule.
+    |
+    */
+
+    'custom' => [],
+
+];

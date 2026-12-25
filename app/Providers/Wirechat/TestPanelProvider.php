@@ -13,21 +13,6 @@ class TestPanelProvider extends PanelProvider
     #[\Override]
     public function panel(Panel $panel): Panel
     {
-        // Actions a visitor of the local demo needs to try the chat.
-        if (config('demo.enabled')) {
-            $panel->createChatAction()
-                ->createGroupAction()
-                ->attachments()
-                ->emojiPicker()
-                ->clearChatAction()
-                ->deleteChatAction()
-                ->groupInvitations()
-                ->copyMessageAction()
-                ->downloadAttachmentAction()
-                ->editMessageAction()
-                ->messageReactions();
-        }
-
         return $panel
             ->id('test')
             ->path('test')
@@ -48,9 +33,7 @@ class TestPanelProvider extends PanelProvider
 
             })
             ->middleware(['web', 'auth'])
-            // The demo has no Echo server, which web push needs.
-            ->webPushNotifications(! config('demo.enabled'))
-            ->favicon(config('demo.enabled') ? '/brand/favicon.svg' : null)
+            ->webPushNotifications()
             ->default();
     }
 }

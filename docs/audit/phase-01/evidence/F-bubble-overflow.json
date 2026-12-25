@@ -1,0 +1,90 @@
+[
+ {
+  "width": 1280,
+  "chat": 41,
+  "bubbles": 3,
+  "overflowing": 0,
+  "sample": [],
+  "listScrollWidth": 780,
+  "listClientWidth": 780,
+  "docScrollWidth": 1280,
+  "viewport": 1280
+ },
+ {
+  "width": 1280,
+  "chat": 1,
+  "bubbles": 3,
+  "overflowing": 0,
+  "sample": [],
+  "listScrollWidth": 780,
+  "listClientWidth": 780,
+  "docScrollWidth": 1280,
+  "viewport": 1280
+ },
+ {
+  "width": 1280,
+  "chat": 2,
+  "bubbles": 3,
+  "overflowing": 0,
+  "sample": [],
+  "listScrollWidth": 780,
+  "listClientWidth": 780,
+  "docScrollWidth": 1280,
+  "viewport": 1280
+ },
+ {
+  "width": 375,
+  "chat": 41,
+  "bubbles": 3,
+  "overflowing": 3,
+  "sample": [
+   {
+    "over": 7,
+    "tag": "DIV",
+    "text": "LongunbrokennameLongunbrokenna",
+    "bubbleWidth": 245,
+    "elWidth": 240
+   },
+   {
+    "over": 7,
+    "tag": "PRE",
+    "text": "group message 2",
+    "bubbleWidth": 245,
+    "elWidth": 240
+   },
+   {
+    "over": 7,
+    "tag": "SPAN",
+    "text": "23:17",
+    "bubbleWidth": 245,
+    "elWidth": 29
+   }
+  ],
+  "listScrollWidth": 375,
+  "listClientWidth": 375,
+  "docScrollWidth": 375,
+  "viewport": 375
+ },
+ {
+  "width": 375,
+  "chat": 1,
+  "bubbles": 3,
+  "overflowing": 0,
+  "sample": [],
+  "listScrollWidth": 375,
+  "listClientWidth": 375,
+  "docScrollWidth": 375,
+  "viewport": 375
+ },
+ {
+  "width": 375,
+  "chat": 2,
+  "bubbles": 3,
+  "overflowing": 0,
+  "sample": [],
+  "listScrollWidth": 375,
+  "listClientWidth": 375,
+  "docScrollWidth": 375,
+  "viewport": 375
+ }
+]

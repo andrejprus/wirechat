@@ -10,7 +10,7 @@ class ForgotPasswordRequest extends AuthRequest
     #[\Override]
     protected function prepareForValidation(): void
     {
-        $this->throttle('demo-forgot:'.$this->ip(), 5);
+        $this->throttle('auth-forgot:'.$this->ip(), 5);
 
         parent::prepareForValidation();
     }

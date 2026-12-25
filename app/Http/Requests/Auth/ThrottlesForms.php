@@ -14,7 +14,7 @@ trait ThrottlesForms
     {
         if (RateLimiter::tooManyAttempts($key, $maxAttempts)) {
             throw ValidationException::withMessages([
-                'throttle' => __('demo::auth.errors.throttle', ['seconds' => RateLimiter::availableIn($key)]),
+                'throttle' => __('app::auth.errors.throttle', ['seconds' => RateLimiter::availableIn($key)]),
             ]);
         }
 

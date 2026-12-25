@@ -1,0 +1,146 @@
+<?php
+
+return [
+
+    /**-------------------------
+     * Chats
+     *------------------------*/
+    'labels' => [
+        'heading' => 'Pokalbiai',
+        'no_conversations_yet' => 'Pokalbių dar nėra. Kai būsite pasiruošę, pradėkite naują pokalbį.',
+        'no_conversations_found' => 'Pokalbių nerasta.',
+        'you' => 'Jūs',
+        'attachment' => 'Priedas',
+        'now' => 'Dabar',
+        'load_more' => 'Įkelti daugiau',
+
+    ],
+
+    'inputs' => [
+        'search' => [
+            'label' => 'Ieškoti pokalbių',
+            'placeholder' => 'Paieška',
+        ],
+    ],
+
+    'requests' => [
+        'heading' => 'Žinučių užklausos',
+        'actions' => [
+            'open' => [
+                'label' => 'Užklausos',
+            ],
+            'close' => [
+                'label' => 'Uždaryti užklausas',
+            ],
+        ],
+        'labels' => [
+            'description' => 'Peržiūrėkite gautas užklausas ir sekite išsiųstas.',
+            'incoming' => 'Gautos',
+            'outgoing' => 'Išsiųstos',
+            'pending' => 'Laukiama',
+            'no_message' => 'Žinučių dar nėra',
+            'empty_state' => 'Šiuo metu aktyvių žinučių užklausų neturite.',
+            'incoming_empty_state' => 'Šiuo metu gautų žinučių užklausų neturite.',
+            'outgoing_empty_state' => 'Šiuo metu aktyvių išsiųstų žinučių užklausų neturite.',
+        ],
+    ],
+
+    'settings' => [
+        'heading' => 'Nustatymai',
+        'actions' => [
+            'open' => [
+                'label' => 'Nustatymai',
+            ],
+            'close' => [
+                'label' => 'Uždaryti nustatymus',
+            ],
+            'back' => [
+                'label' => 'Atgal',
+            ],
+        ],
+        'labels' => [
+            'profile' => 'Profilis',
+        ],
+        'general' => [
+            'heading' => 'Bendrieji',
+            'profile' => [
+                'description' => 'Jūsų profilis (:app).',
+            ],
+        ],
+        'options' => [
+            'notifications' => [
+                'label' => 'Pranešimai',
+                'description' => 'Žinutės, grupės, peržiūros, garsas',
+            ],
+            'security_privacy' => [
+                'label' => 'Saugumas ir privatumas',
+                'description' => 'Grupės, skaitymo patvirtinimai',
+            ],
+        ],
+        'notifications' => [
+            'heading' => 'Pranešimai',
+            'description' => 'Pasirinkite, kaip :app turėtų jums pranešti apie naują veiklą.',
+            'options' => [
+                'enabled' => [
+                    'label' => 'Leisti pranešimus',
+                    'description' => 'Rodyti pranešimus apie naujas žinutes.',
+                ],
+                'messages' => [
+                    'label' => 'Žinutės',
+                    'description' => 'Pranešti, kai gaunama naujų tiesioginių žinučių.',
+                ],
+                'groups' => [
+                    'label' => 'Grupės',
+                    'description' => 'Pranešti, kai grupėse atsiranda naujos veiklos.',
+                ],
+                'previews' => [
+                    'label' => 'Rodyti peržiūras',
+                    'description' => 'Pranešimuose rodyti žinutės teksto peržiūrą.',
+                ],
+                'sound' => [
+                    'label' => 'Garsas',
+                    'description' => 'Gavus naują pranešimą, leisti garsą ir vibruoti.',
+                ],
+            ],
+            'preview_disabled' => [
+                'private_title' => 'Nauja žinutė',
+                'private_body' => ':sender atsiuntė jums žinutę',
+                'group_body' => ':sender atsiuntė žinutę',
+            ],
+        ],
+        'security_privacy' => [
+            'heading' => 'Saugumas ir privatumas',
+            'description' => 'Tvarkykite privatumo nustatymus, lemiančius, kaip kiti naudotojai gali su jumis bendrauti.',
+            'options' => [
+                'groups' => [
+                    'label' => 'Grupės',
+                    'description' => 'Valdykite, kas gali jus pridėti į grupes.',
+                ],
+            ],
+            'groups' => [
+                'heading' => 'Grupės',
+                'options' => [
+                    'add_me' => [
+                        'label' => 'Leisti kitiems pridėti mane į grupes',
+                        'description' => 'Kai ši parinktis išjungta, žmonės negali jūsų rasti pridėdami narius į grupę ir negali jūsų pridėti į grupes (:app).',
+                    ],
+                ],
+            ],
+            'read_receipts' => [
+                'heading' => 'Skaitymo patvirtinimai',
+                'options' => [
+                    'share' => [
+                        'label' => 'Bendrinti mano paskutinio skaitymo laiką',
+                        'description' => 'Kai ši parinktis išjungta, laikas, kada paskutinį kartą skaitėte pokalbį, neįtraukiamas į kitiems žmonėms siunčiamus duomenis (:app). Jūsų neskaitytų žinučių skaičiui tai įtakos neturi.',
+                    ],
+                ],
+            ],
+        ],
+    ],
+
+    'actions' => [
+        'new_group' => [
+            'label' => 'Nauja grupė',
+        ],
+    ],
+];

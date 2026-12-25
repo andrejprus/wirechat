@@ -1,0 +1,345 @@
+<?php
+
+/*
+ * Audit probes (agent E). Copy into tests/Feature/ of a throwaway clone at the
+ * baseline SHA and run: php vendor/bin/pest tests/Feature/EProbeTest.php
+ * Results are appended as JSON lines to the file in E_PROBE_OUT.
+ */
+
+use App\Models\User;
+use Illuminate\Broadcasting\Broadcasters\Broadcaster;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Broadcast;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Storage;
+use Livewire\Livewire;
+use Wirechat\Wirechat\Facades\Wirechat;
+use Wirechat\Wirechat\Jobs\NotifyParticipants;
+use Wirechat\Wirechat\Livewire\Chat\Chat;
+use Wirechat\Wirechat\Models\Attachment;
+use Wirechat\Wirechat\Models\Message;
+
+class ERecorder extends Broadcaster
+{
+    public static array $log = [];
+    public static ?Closure $inspect = null;
+    public static bool $fail = false;
+
+    public function auth($request) {}
+
+    public function validAuthenticationResponse($request, $result) {}
+
+    public function broadcast(array $channels, $event, array $payload = [])
+    {
+        if (self::$fail) {
+            throw new Illuminate\Broadcasting\BroadcastException('broadcaster unreachable');
+        }
+        self::$log[] = [
+            'event' => class_basename($event),
+            'channels' => array_map(strval(...), $channels),
+            'bytes' => strlen(json_encode($payload)),
+            'keys' => array_keys($payload),
+            'tx' => DB::transactionLevel(),
+        ] + (self::$inspect ? (self::$inspect)($event, $payload) : []);
+    }
+}
+
+function e_out(string $probe, mixed $data): void
+{
+    file_put_contents(getenv('E_PROBE_OUT'), json_encode([$probe => $data], JSON_UNESCAPED_SLASHES).PHP_EOL, FILE_APPEND);
+}
+
+function e_record(): void
+{
+    Broadcast::extend('erec', fn () => new ERecorder);
+    config()->set('broadcasting.connections.erec', ['driver' => 'erec']);
+    config()->set('broadcasting.default', 'erec');
+    ERecorder::$log = [];
+    ERecorder::$inspect = null;
+    ERecorder::$fail = false;
+}
+
+function e_group(int $members): array
+{
+    $owner = User::factory()->create();
+    $conversation = $owner->createGroup('Probe group');
+    $users = [];
+    for ($i = 0; $i < $members; $i++) {
+        $conversation->addParticipant($users[] = User::factory()->create());
+    }
+
+    return [$owner, $conversation, $users];
+}
+
+test('publishes per send on the sync queue', function () {
+    e_record();
+    $a = User::factory()->create();
+    $b = User::factory()->create();
+    $private = $a->createConversationWith($b);
+    $this->actingAs($a);
+    ERecorder::$log = [];
+    Livewire::test(Chat::class, ['conversation' => $private->id])->set('body', 'hello')->call('sendMessage');
+    e_out('send_private', ERecorder::$log);
+
+    [$owner, $group] = e_group(3);
+    $this->actingAs($owner);
+    ERecorder::$log = [];
+    Livewire::test(Chat::class, ['conversation' => $group->id])->set('body', 'hello')->call('sendMessage');
+    e_out('send_group_3_others', ERecorder::$log);
+});
+
+test('database queue: job rows and publishes', function () {
+    Schema::create('jobs', function (Blueprint $t) {
+        $t->id();
+        $t->string('queue')->index();
+        $t->longText('payload');
+        $t->unsignedTinyInteger('attempts');
+        $t->unsignedInteger('reserved_at')->nullable();
+        $t->unsignedInteger('available_at');
+        $t->unsignedInteger('created_at');
+    });
+    config()->set('queue.connections.database', ['driver' => 'database', 'table' => 'jobs', 'queue' => 'default', 'retry_after' => 90]);
+    config()->set('queue.default', 'database');
+    e_record();
+    [$owner, $group] = e_group(3);
+    DB::table('jobs')->delete();
+    $this->actingAs($owner);
+    Livewire::test(Chat::class, ['conversation' => $group->id])->set('body', 'hello')->call('sendMessage');
+    $rows = DB::table('jobs')->get()->map(fn ($j) => ['queue' => $j->queue, 'job' => class_basename(json_decode($j->payload)->displayName), 'payload_bytes' => strlen($j->payload)])->all();
+    $sync = ERecorder::$log;
+    Illuminate\Support\Facades\Artisan::call('queue:work', ['--once' => true]);
+    $afterDefault = DB::table('jobs')->get()->map(fn ($j) => $j->queue.':'.class_basename(json_decode($j->payload)->displayName))->all();
+    Illuminate\Support\Facades\Artisan::call('queue:work', ['--once' => true, '--queue' => 'messages']);
+    e_out('database_queue', ['rows' => $rows, 'published_in_request' => $sync, 'left_after_plain_queue_work' => $afterDefault, 'published_after_workers' => ERecorder::$log]);
+});
+
+test('NotifyParticipant payload size by script', function () {
+    e_record();
+    $a = User::factory()->create();
+    $b = User::factory()->create();
+    $conversation = $a->createConversationWith($b);
+    $this->actingAs($a);
+    $out = [];
+    foreach (['ascii' => 'a', 'cyrillic' => 'я', 'emoji' => "\u{1F600}"] as $name => $char) {
+        ERecorder::$log = [];
+        Livewire::test(Chat::class, ['conversation' => $conversation->id])->set('body', str_repeat($char, 1700))->call('sendMessage')->assertHasNoErrors();
+        foreach (ERecorder::$log as $row) {
+            if ($row['event'] === 'NotifyParticipant') {
+                $out[$name] = $row['bytes'];
+            }
+        }
+    }
+    e_out('notify_bytes_1700_chars', $out);
+});
+
+test('queries per notified recipient', function (int $members) {
+    e_record();
+    Queue::fake();
+    app(\Wirechat\Wirechat\PanelRegistry::class)->get('test')->maxGroupMembers(500);
+    [$owner, $group] = e_group($members);
+    $message = $owner->sendMessageTo($group, 'hello');
+    $this->actingAs($owner);
+    $job = new NotifyParticipants($group->fresh(), $message->fresh(), 'test');
+    $job = unserialize(serialize($job));
+    auth()->logout();
+    ERecorder::$log = [];
+    $queries = 0;
+    DB::listen(function () use (&$queries) { $queries++; });
+    $start = hrtime(true);
+    $job->handle();
+    e_out("notify_job_$members", ['published' => count(ERecorder::$log), 'queries' => $queries, 'ms_noisy_logdriver' => round((hrtime(true) - $start) / 1e6)]);
+})->with([10, 50, 100]);
+
+test('job serialization after a Livewire send', function () {
+    Queue::fake();
+    e_record();
+    [$owner, $group] = e_group(20);
+    $this->actingAs($owner);
+    Livewire::test(Chat::class, ['conversation' => $group->id])->set('body', 'hello')->call('sendMessage');
+    $job = Queue::pushed(NotifyParticipants::class)->first();
+    $serialized = serialize($job);
+    $queries = [];
+    DB::listen(function ($q) use (&$queries) { $queries[] = $q->sql; });
+    $restored = unserialize($serialized);
+    e_out('job_serialization', ['bytes' => strlen($serialized), 'restore_queries' => count($queries), 'restored_relations' => array_keys($restored->conversation->getRelations())]);
+});
+
+test('admin delete for everyone: author view and ordering', function () {
+    e_record();
+    [$owner, $group, $users] = e_group(1);
+    $member = $users[0];
+    $message = $member->sendMessageTo($group, 'member text');
+
+    $this->actingAs($member);
+    $authorTab = Livewire::test(Chat::class, ['conversation' => $group->id]);
+
+    ERecorder::$inspect = fn ($event) => ['row_exists_at_publish' => Message::withoutGlobalScopes()->withTrashed()->whereKey($message->id)->exists()];
+    ERecorder::$log = [];
+    $this->actingAs($owner);
+    Livewire::test(Chat::class, ['conversation' => $group->id])->call('deleteForEveryone', encrypt($message->id));
+    $publish = ERecorder::$log;
+
+    $this->actingAs($member);
+    $authorTab->call('removeDeletedMessage', ['message' => ['id' => $message->id, 'conversation_id' => $group->id, 'participant_id' => $message->participant_id]]);
+    $rerendered = array_key_exists('html', $authorTab->effects);
+    $still = collect($authorTab->get('loadedMessages'))->flatten()->pluck('id')->contains($message->id);
+    e_out('admin_delete', ['publish' => $publish, 'row_exists_after' => Message::withoutGlobalScopes()->whereKey($message->id)->exists(), 'author_tab_still_lists_it_server' => $still, 'author_tab_rerendered' => $rerendered]);
+});
+
+test('broadcaster failure while accepting a request', function () {
+    e_record();
+    $sender = User::factory()->create();
+    $recipient = User::factory()->create();
+    $conversation = $sender->sendMessageRequestTo($recipient);
+    $sender->sendMessageTo($conversation, 'hi');
+    $this->actingAs($recipient);
+    $chat = Livewire::test(Chat::class, ['conversation' => $conversation->id]);
+    ERecorder::$fail = true;
+    $error = null;
+    try {
+        $chat->call('acceptMessageRequest');
+    } catch (Throwable $e) {
+        $error = $e::class;
+    }
+    e_out('accept_with_broken_broadcaster', ['exception' => $error, 'accepted_anyway' => $recipient->belongsToConversation($conversation->fresh())]);
+});
+
+test('broadcasting(false) on the panel', function () {
+    e_record();
+    Wirechat::currentPanel()?->broadcasting(false);
+    app(\Wirechat\Wirechat\PanelRegistry::class)->get('test')->broadcasting(false);
+    $a = User::factory()->create();
+    $b = User::factory()->create();
+    $conversation = $a->createConversationWith($b);
+    $this->actingAs($a);
+    ERecorder::$log = [];
+    Livewire::test(Chat::class, ['conversation' => $conversation->id])->set('body', 'x')->call('sendMessage');
+    e_out('broadcasting_false_publishes', array_column(ERecorder::$log, 'event'));
+});
+
+test('sendMessageTo inside a caller transaction', function () {
+    e_record();
+    Queue::fake();
+    $a = User::factory()->create();
+    $b = User::factory()->create();
+    $conversation = $a->createConversationWith($b);
+    $this->actingAs($a);
+    $pushed = null;
+    try {
+        DB::transaction(function () use ($a, $conversation, &$pushed) {
+            $a->sendMessageTo($conversation, 'x', broadcast: true);
+            $pushed = ['tx' => DB::transactionLevel(), 'jobs' => array_keys(Queue::pushedJobs())];
+            throw new RuntimeException('rollback');
+        });
+    } catch (RuntimeException) {
+    }
+    e_out('send_in_rolled_back_tx', $pushed + ['messages_after' => Message::withoutGlobalScopes()->count()]);
+});
+
+test('files versus rolled back rows', function () {
+    Storage::fake('public');
+    e_record();
+    Queue::fake();
+    [$owner, $group] = e_group(1);
+    $message = $owner->sendMessageTo($group, 'x');
+    Storage::disk('public')->put('attachments/probe.txt', 'data');
+    $message->attachment()->create(['file_path' => 'attachments/probe.txt', 'file_name' => 'probe.txt', 'original_name' => 'probe.txt', 'mime_type' => 'text/plain', 'url' => '/x']);
+    try {
+        DB::transaction(function () use ($group) {
+            $group->delete();
+            throw new RuntimeException('rollback');
+        });
+    } catch (RuntimeException) {
+    }
+    e_out('delete_conversation_rolled_back', ['attachment_row' => Attachment::where('file_path', 'attachments/probe.txt')->exists(), 'file' => Storage::disk('public')->exists('attachments/probe.txt')]);
+
+    // Group creation that fails after the photo was stored.
+    $before = count(Storage::disk('public')->allFiles());
+    try {
+        DB::transaction(function () use ($owner) {
+            $owner->createGroup('g', null, Illuminate\Http\UploadedFile::fake()->image('p.png'));
+            throw new RuntimeException('rollback');
+        });
+    } catch (RuntimeException) {
+    }
+    e_out('create_group_rolled_back', ['orphan_files' => count(Storage::disk('public')->allFiles()) - $before]);
+});
+
+test('createGroup when the disk refuses the write', function () {
+    e_record();
+    $root = sys_get_temp_dir().'/e-ro-'.getmypid();
+    @mkdir($root);
+    @mkdir($root.'/attachments');
+    chmod($root.'/attachments', 0500);
+    config()->set('filesystems.disks.ero', ['driver' => 'local', 'root' => $root, 'url' => '/ero', 'throw' => false]);
+    config()->set('wirechat.storage.disk', 'ero');
+    $owner = User::factory()->create();
+    $result = null;
+    try {
+        $group = $owner->createGroup('g', null, Illuminate\Http\UploadedFile::fake()->image('p.png'))->group;
+        $cover = $group->cover()->first();
+        $result = ['cover_row' => (bool) $cover, 'file_path' => $cover?->file_path, 'file_name' => $cover?->file_name];
+    } catch (Throwable $e) {
+        $result = ['exception' => $e::class];
+    }
+    chmod($root.'/attachments', 0700);
+    exec('rm -rf '.escapeshellarg($root));
+    e_out('create_group_disk_refuses', $result);
+});
+
+test('invite preview static cache', function () {
+    e_record();
+    $panel = app(\Wirechat\Wirechat\PanelRegistry::class)->get('test');
+    $panel->groupInvitations();
+    [$owner, $group] = e_group(0);
+    $this->actingAs($owner);
+    $invite = $group->group->inviteLinks()->create(["panel_id" => $panel->getId(), "token" => \Illuminate\Support\Str::random(32), "created_by_id" => $owner->getKey(), "created_by_type" => $owner->getMorphClass()]);
+    $url = url($panel->getRoutePrefix().'/invites/'.$invite->token);
+    $message = $owner->sendMessageTo($group, "join $url");
+    $first = $message->groupInvitePreview($panel);
+    $group->group->update(['name' => 'Renamed']);
+    $invite->update(['revoked_at' => now()]);
+    $second = $message->fresh()->groupInvitePreview($panel);
+    e_out('invite_preview_cache', ['first' => $first['name'] ?? null, 'after_rename_and_revoke' => $second['name'] ?? null]);
+});
+
+test('attachment after delete for me', function () {
+    Storage::fake('public');
+    e_record();
+    Queue::fake();
+    [$owner, $group, $users] = e_group(1);
+    $message = $owner->sendMessageTo($group, 'x');
+    Storage::disk('public')->put('attachments/probe.txt', 'data');
+    $att = $message->attachment()->create(['file_path' => 'attachments/probe.txt', 'file_name' => 'probe.txt', 'original_name' => 'probe.txt', 'mime_type' => 'text/plain', 'url' => '/x']);
+    $this->actingAs($users[0]);
+    $before = $this->get(route('wirechat.attachment', $att->id))->baseResponse->getStatusCode();
+    $message->deleteFor($users[0]);
+    $after = $this->get(route('wirechat.attachment', $att->id))->baseResponse->getStatusCode();
+    $users[0]->exitConversation($group);
+    e_out('attachment_visibility', ['member' => $before, 'after_delete_for_me' => $after, 'after_exit' => $this->get(route('wirechat.attachment', $att->id))->baseResponse->getStatusCode()]);
+});
+
+test('deletion by the author and seen by another member rerenders', function () {
+    e_record();
+    [$owner, $group, $users] = e_group(1);
+    $message = $owner->sendMessageTo($group, 'owner text');
+    $this->actingAs($users[0]);
+    $tab = Livewire::test(Chat::class, ['conversation' => $group->id]);
+    $this->actingAs($owner);
+    Livewire::test(Chat::class, ['conversation' => $group->id])->call('deleteForEveryone', encrypt($message->id));
+    $this->actingAs($users[0]);
+    $tab->call('removeDeletedMessage', ['message' => ['id' => $message->id, 'conversation_id' => $group->id, 'participant_id' => $message->participant_id]]);
+    e_out('delete_seen_by_other_rerendered', array_key_exists('html', $tab->effects));
+});
+
+test('sender second tab ignores own message', function () {
+    e_record();
+    [$owner, $group] = e_group(1);
+    $this->actingAs($owner);
+    $tab = Livewire::test(Chat::class, ['conversation' => $group->id]);
+    $message = $owner->sendMessageTo($group, 'from other tab');
+    $tab->call('appendNewMessage', ['message' => ['id' => $message->id, 'conversation_id' => $group->id]]);
+    e_out('own_message_in_second_tab', ['listed' => collect($tab->get('loadedMessages'))->flatten()->pluck('id')->contains($message->id), 'rerendered' => array_key_exists('html', $tab->effects)]);
+});

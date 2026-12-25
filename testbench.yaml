@@ -2,5 +2,5 @@ providers:
   - Livewire\LivewireServiceProvider
   - Wirechat\Wirechat\WirechatServiceProvider
 migrations:
-  - database/demo-migrations
+  - database/app-migrations
   - database/migrations

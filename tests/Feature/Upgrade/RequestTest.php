@@ -43,7 +43,7 @@ test('the invite join route is covered by the request forgery middleware', funct
     expect(app('router')->gatherRouteMiddleware($route))->toContain(PreventRequestForgery::class);
 });
 
-test('a route name shared with the demo application leads to one address', function () {
+test('a route name shared with the application leads to one address', function () {
     $addresses = collect(Route::getRoutes()->getRoutes())
         ->filter(fn ($route) => str_starts_with((string) $route->getName(), 'wirechat.'))
         ->groupBy(fn ($route) => $route->getName())

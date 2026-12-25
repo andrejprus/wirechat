@@ -95,18 +95,18 @@ composer install
 cp .env.example .env
 php artisan key:generate
 touch database/database.sqlite
-php artisan migrate --seed   # five demo users, password "password"
+php artisan migrate --seed   # local only: alice@, bob@, carol@, dave@, sam@example.test, password "password"
 php artisan storage:link
 npm ci && npm run build
 ```
 
 The repository root is a Laravel application around the package (`src/`), used for local development; Orchestra Testbench runs the automated tests without it. The application is not part of the distributed package.
 
-Serve `public/` with a web server, or run `php artisan serve` after setting `APP_URL=http://127.0.0.1:8000` and `SESSION_SECURE_COOKIE=false` in `.env`. Realtime updates need `php artisan reverb:start` and a web server that proxies `/app/` to it (the Echo client in `resources/js/app.js` connects to port 443). Without that, messages appear after a reload.
+Serve `public/` with a web server, or run `php artisan serve` after setting `APP_URL=http://127.0.0.1:8000` and `SESSION_SECURE_COOKIE=false` in `.env`. Realtime updates need `BROADCAST_CONNECTION=reverb` with your own `REVERB_APP_*` values in `.env` (before `npm run build`), `php artisan reverb:start` and a web server that proxies `/app/` to it (the Echo client in `resources/js/app.js` connects to port 443). Without that, messages appear after a reload.
 
 Let the web server compress `application/json` (nginx: `gzip_types application/json;`), or the Livewire responses travel uncompressed. See [`docs/livewire/HOSTING.md`](docs/livewire/HOSTING.md), also for the upload limits.
 
-The demo is for local use only: it runs in debug mode with known passwords and open registration.
+Sign-in, registration and password reset are always on. Before exposing the application beyond your machine, set `APP_ENV=production` and `APP_DEBUG=false`, use your own Reverb secret and remove any seeded accounts. Registration is open and does not verify email addresses, and signed-in users can search all others and see their addresses.
 
 Before opening a pull request, run the checks that match your change:
 

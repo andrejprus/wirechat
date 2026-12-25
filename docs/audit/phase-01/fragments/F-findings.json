@@ -1,0 +1,986 @@
+[
+ {
+  "id": "WC-JS-001",
+  "title": "Conversation channels stay subscribed after the chat is left",
+  "category": "realtime",
+  "priority": "P2",
+  "confidence": "CONFIRMED",
+  "verification_status": "MEASURED",
+  "commit": "b7e36f471ae90a238f90cfc2d9514b4a860e9d72",
+  "files": [
+   {
+    "path": "resources/views/components/live.blade.php",
+    "lines": "19-27"
+   },
+   {
+    "path": "src/Livewire/Chat/Chat.php",
+    "lines": "163-236"
+   }
+  ],
+  "class": null,
+  "method": null,
+  "evidence": [
+   "evidence/F-echo-reconnect.mjs (socket connected): 5 chats visited, 4 left channels subscribed with 0 listeners",
+   "evidence/F-channels.mjs (socket disconnected): 11 client channel objects after 10 row clicks"
+  ],
+  "reproduction_steps": [
+   "Open several chats in one session",
+   "Inspect window.Echo.connector.channels"
+  ],
+  "root_cause": "Cleanup uses stopListening only.",
+  "current_behavior": "Listeners are removed with stopListening; the Echo channel is never left.",
+  "expected_behavior": "A conversation channel with no listener is left.",
+  "user_impact": "Growing socket traffic and re-authorization on every reconnect in long sessions.",
+  "performance_impact": "One subscription and one auth request per visited conversation.",
+  "maintenance_impact": "",
+  "compatibility_impact": "",
+  "recommendation": "Leave the conversation channel when its last listener is removed, keeping shared participant channels.",
+  "alternatives": [],
+  "effort": "M",
+  "dependencies": [],
+  "suggested_phase": "15",
+  "acceptance_criteria": [
+   "Subscribed conversation channels do not exceed the open chats"
+  ],
+  "regression_tests": [
+   "browser test: visit 5 chats, count subscribed channels"
+  ]
+ },
+ {
+  "id": "WC-JS-002",
+  "title": "Intermittent Alpine scope errors when switching chats with wire:navigate",
+  "category": "javascript",
+  "priority": "P2",
+  "confidence": "HIGH",
+  "verification_status": "VERIFIED_WITH_LIMITATIONS",
+  "commit": "b7e36f471ae90a238f90cfc2d9514b4a860e9d72",
+  "files": [
+   {
+    "path": "resources/views/livewire/chats/partials/list.blade.php",
+    "lines": "20-60"
+   },
+   {
+    "path": "resources/views/livewire/chats/chats.blade.php",
+    "lines": "1-105"
+   }
+  ],
+  "class": null,
+  "method": null,
+  "evidence": [
+   "evidence/F-navigate-errors.mjs: 21 page errors on one click in 1 of 3 runs; also seen without instrumentation"
+  ],
+  "reproduction_steps": [
+   "Open the full-page panel with more than 7 chats",
+   "Click chats down the list one after another"
+  ],
+  "root_cause": null,
+  "current_behavior": "Sometimes a click throws \"conversationID is not defined\", \"loaded is not defined\" and \"Illegal invocation\".",
+  "expected_behavior": "Navigation between chats raises no script error.",
+  "user_impact": "Possibly unbound list rows until the next render; visible impact not established.",
+  "performance_impact": "",
+  "maintenance_impact": "",
+  "compatibility_impact": "",
+  "recommendation": "Reproduce in a browser test, find which swapped tree is evaluated without scope, then fix.",
+  "alternatives": [],
+  "effort": "M",
+  "dependencies": [],
+  "suggested_phase": "24",
+  "acceptance_criteria": [
+   "50 consecutive chat switches produce no page error"
+  ],
+  "regression_tests": [
+   "browser test asserting no pageerror during chat switching"
+  ]
+ },
+ {
+  "id": "WC-JS-003",
+  "title": "Each loaded message adds about 21 global listeners, 2 observers and 32 DOM nodes",
+  "category": "performance",
+  "priority": "P2",
+  "confidence": "CONFIRMED",
+  "verification_status": "MEASURED",
+  "commit": "b7e36f471ae90a238f90cfc2d9514b4a860e9d72",
+  "files": [
+   {
+    "path": "resources/views/livewire/chat/partials/body.blade.php",
+    "lines": "470-545"
+   },
+   {
+    "path": "resources/views/components/dropdown.blade.php",
+    "lines": "4-25"
+   }
+  ],
+  "class": null,
+  "method": null,
+  "evidence": [
+   "evidence/F-dom.mjs: 10 to 70 messages: listeners 366 to 1626, observers 19 to 149, nodes 690 to 2610",
+   "evidence/F-listeners-per-message.mjs: per 10 messages +60 each livewire-upload-start/finish/error, +10 click, resize, scroll"
+  ],
+  "reproduction_steps": [],
+  "root_cause": null,
+  "current_behavior": "Menus and six reaction buttons with wire:loading exist for every message.",
+  "expected_behavior": "Per-message overhead is small and independent of closed menus.",
+  "user_impact": "",
+  "performance_impact": "Linear growth with loaded history; released when the chat is left. Measured with reactions enabled.",
+  "maintenance_impact": "",
+  "compatibility_impact": "",
+  "recommendation": "Render menus on demand and scope loading state once per message.",
+  "alternatives": [],
+  "effort": "L",
+  "dependencies": [],
+  "suggested_phase": "27",
+  "acceptance_criteria": [
+   "Listener count grows by at most a few per message"
+  ],
+  "regression_tests": [
+   "browser metric: listeners and observers per 10 messages"
+  ]
+ },
+ {
+  "id": "WC-JS-004",
+  "title": "Reopening a widget chat right after closing it can be lost",
+  "category": "javascript",
+  "priority": "P3",
+  "confidence": "HIGH",
+  "verification_status": "VERIFIED_WITH_LIMITATIONS",
+  "commit": "b7e36f471ae90a238f90cfc2d9514b4a860e9d72",
+  "files": [
+   {
+    "path": "resources/views/livewire/widgets/wire-chat.blade.php",
+    "lines": "111-169"
+   }
+  ],
+  "class": null,
+  "method": null,
+  "evidence": [
+   "evidence/F-widget-reopen-race.mjs: empty widget after reopening 50-150 ms after close in 4 of 6 runs; a second click recovers"
+  ],
+  "reproduction_steps": [],
+  "root_cause": "Uncancelled timers (inferred from code and timing).",
+  "current_behavior": "The 300 ms reset timer and resetState still run after a new chat was requested.",
+  "expected_behavior": "The last user choice wins.",
+  "user_impact": "Click appears ignored.",
+  "performance_impact": "",
+  "maintenance_impact": "",
+  "compatibility_impact": "",
+  "recommendation": "Store and cancel the reset timer, or ignore a stale reset.",
+  "alternatives": [],
+  "effort": "S",
+  "dependencies": [],
+  "suggested_phase": "24",
+  "acceptance_criteria": [
+   "Close then open within 100 ms shows the chat"
+  ],
+  "regression_tests": [
+   "browser test for quick close and reopen"
+  ]
+ },
+ {
+  "id": "WC-JS-005",
+  "title": "Notification script assumes Echo and asks permission outside a user action",
+  "category": "javascript",
+  "priority": "P3",
+  "confidence": "MEDIUM",
+  "verification_status": "STATIC_ANALYSIS_ONLY",
+  "commit": "b7e36f471ae90a238f90cfc2d9514b4a860e9d72",
+  "files": [
+   {
+    "path": "src/WirechatServiceProvider.php",
+    "lines": "414-535"
+   }
+  ],
+  "class": null,
+  "method": null,
+  "evidence": [
+   "Echo.private at line 456 has no guard; requestPermission at line 470 runs inside a channel callback"
+  ],
+  "reproduction_steps": [],
+  "root_cause": null,
+  "current_behavior": "Without window.Echo the script throws; some browsers block the permission prompt.",
+  "expected_behavior": "Missing Echo is tolerated and permission is requested from a user control.",
+  "user_impact": "Notifications may never be enabled.",
+  "performance_impact": "",
+  "maintenance_impact": "",
+  "compatibility_impact": "",
+  "recommendation": "Guard Echo and request permission from the notification settings or another click.",
+  "alternatives": [],
+  "effort": "S",
+  "dependencies": [],
+  "suggested_phase": "24",
+  "acceptance_criteria": [
+   "No error without Echo",
+   "Permission requested only after a click"
+  ],
+  "regression_tests": [
+   "browser test with webPushNotifications and no Echo"
+  ]
+ },
+ {
+  "id": "WC-JS-006",
+  "title": "Service worker client registry is lost when the worker restarts",
+  "category": "javascript",
+  "priority": "P3",
+  "confidence": "MEDIUM",
+  "verification_status": "STATIC_ANALYSIS_ONLY",
+  "commit": "b7e36f471ae90a238f90cfc2d9514b4a860e9d72",
+  "files": [
+   {
+    "path": "stubs/ServiceWorkerJsScript.stub",
+    "lines": "1-54"
+   }
+  ],
+  "class": null,
+  "method": null,
+  "evidence": [
+   "chatClients is a module-level Map filled by REGISTER_CHAT messages"
+  ],
+  "reproduction_steps": [],
+  "root_cause": null,
+  "current_behavior": "After the browser stops and restarts the worker, a notification click opens a new window.",
+  "expected_behavior": "An existing chat tab is focused.",
+  "user_impact": "Duplicate tabs.",
+  "performance_impact": "",
+  "maintenance_impact": "",
+  "compatibility_impact": "",
+  "recommendation": "Match client URLs instead of relying on in-memory registration.",
+  "alternatives": [],
+  "effort": "S",
+  "dependencies": [],
+  "suggested_phase": "24",
+  "acceptance_criteria": [
+   "Click focuses an existing chat tab after a worker restart"
+  ],
+  "regression_tests": [
+   "manual browser check"
+  ]
+ },
+ {
+  "id": "WC-JS-007",
+  "title": "Every chat-list row registers its own window listeners",
+  "category": "performance",
+  "priority": "P4",
+  "confidence": "CONFIRMED",
+  "verification_status": "MEASURED",
+  "commit": "b7e36f471ae90a238f90cfc2d9514b4a860e9d72",
+  "files": [
+   {
+    "path": "resources/views/livewire/chats/partials/list.blade.php",
+    "lines": "20-40"
+   }
+  ],
+  "class": null,
+  "method": null,
+  "evidence": [
+   "11 chat-opened and 11 chat-closed window listeners with 10 rows"
+  ],
+  "reproduction_steps": [],
+  "root_cause": null,
+  "current_behavior": "Each row handles chat-opened and chat-closed and writes the same state.",
+  "expected_behavior": "One listener on the list.",
+  "user_impact": "",
+  "performance_impact": "Expected to grow with Load more (inferred from code, not measured).",
+  "maintenance_impact": "",
+  "compatibility_impact": "",
+  "recommendation": "Handle the events once on the list root.",
+  "alternatives": [],
+  "effort": "S",
+  "dependencies": [],
+  "suggested_phase": "24",
+  "acceptance_criteria": [
+   "Listener count independent of rows"
+  ],
+  "regression_tests": [
+   "browser metric"
+  ]
+ },
+ {
+  "id": "WC-JS-008",
+  "title": "resources/js/sw.js contains only placeholder text",
+  "category": "javascript",
+  "priority": "P4",
+  "confidence": "CONFIRMED",
+  "verification_status": "VERIFIED",
+  "commit": "b7e36f471ae90a238f90cfc2d9514b4a860e9d72",
+  "files": [
+   {
+    "path": "resources/js/sw.js",
+    "lines": "1"
+   }
+  ],
+  "class": null,
+  "method": null,
+  "evidence": [
+   "File content: \"existing sw.js content\"; export-ignored"
+  ],
+  "reproduction_steps": [],
+  "root_cause": null,
+  "current_behavior": "A tracked file that is not JavaScript.",
+  "expected_behavior": "Removed or meaningful.",
+  "user_impact": "",
+  "performance_impact": "",
+  "maintenance_impact": "Confusing.",
+  "compatibility_impact": "",
+  "recommendation": "Delete it after confirming no test depends on it.",
+  "alternatives": [],
+  "effort": "XS",
+  "dependencies": [],
+  "suggested_phase": "05",
+  "acceptance_criteria": [
+   "File removed or documented"
+  ],
+  "regression_tests": []
+ },
+ {
+  "id": "WC-BLADE-001",
+  "title": "Package layout requires the host entry resources/js/app.js",
+  "category": "blade",
+  "priority": "P3",
+  "confidence": "HIGH",
+  "verification_status": "STATIC_ANALYSIS_ONLY",
+  "commit": "b7e36f471ae90a238f90cfc2d9514b4a860e9d72",
+  "files": [
+   {
+    "path": "resources/views/layouts/app.blade.php",
+    "lines": "48"
+   }
+  ],
+  "class": null,
+  "method": null,
+  "evidence": [
+   "@vite lists a configurable stylesheet and a fixed resources/js/app.js"
+  ],
+  "reproduction_steps": [],
+  "root_cause": null,
+  "current_behavior": "A host without that entry gets a Vite manifest error on package pages.",
+  "expected_behavior": "The script entry is configurable or optional.",
+  "user_impact": "",
+  "performance_impact": "",
+  "maintenance_impact": "",
+  "compatibility_impact": "Additive.",
+  "recommendation": "Add a config key with the current value as default.",
+  "alternatives": [],
+  "effort": "XS",
+  "dependencies": [],
+  "suggested_phase": "25",
+  "acceptance_criteria": [
+   "Custom or absent script entry renders"
+  ],
+  "regression_tests": [
+   "feature test of the layout with a custom entry"
+  ]
+ },
+ {
+  "id": "WC-BLADE-002",
+  "title": "Some components are not used by the package",
+  "category": "blade",
+  "priority": "P4",
+  "confidence": "HIGH",
+  "verification_status": "STATIC_ANALYSIS_ONLY",
+  "commit": "b7e36f471ae90a238f90cfc2d9514b4a860e9d72",
+  "files": [
+   {
+    "path": "resources/views/components/tooltip.blade.php",
+    "lines": "1-113"
+   }
+  ],
+  "class": null,
+  "method": null,
+  "evidence": [
+   "evidence/F-blade-inventory.py: icons.bell, icons.user-group, tooltip, tabs.* have no use in views or src"
+  ],
+  "reproduction_steps": [],
+  "root_cause": null,
+  "current_behavior": "Unused public anonymous components are maintained.",
+  "expected_behavior": "Documented as public or deprecated.",
+  "user_impact": "",
+  "performance_impact": "",
+  "maintenance_impact": "Extra code; hosts may use them.",
+  "compatibility_impact": "",
+  "recommendation": "Keep until a major version or deprecate.",
+  "alternatives": [],
+  "effort": "XS",
+  "dependencies": [],
+  "suggested_phase": "25",
+  "acceptance_criteria": [
+   "Status of each documented"
+  ],
+  "regression_tests": []
+ },
+ {
+  "id": "WC-CSS-001",
+  "title": "wc-border-primary uses the light token in dark mode",
+  "category": "css",
+  "priority": "P3",
+  "confidence": "CONFIRMED",
+  "verification_status": "STATIC_ANALYSIS_ONLY",
+  "commit": "b7e36f471ae90a238f90cfc2d9514b4a860e9d72",
+  "files": [
+   {
+    "path": "resources/css/app.scss",
+    "lines": "331-336"
+   }
+  ],
+  "class": null,
+  "method": null,
+  "evidence": [
+   "dark:border-[var(--wc-light-primary)] in both rules"
+  ],
+  "reproduction_steps": [],
+  "root_cause": null,
+  "current_behavior": "Dark mode gets a light border.",
+  "expected_behavior": "Dark token, as in the sibling classes.",
+  "user_impact": "",
+  "performance_impact": "",
+  "maintenance_impact": "",
+  "compatibility_impact": "Public class; visual change.",
+  "recommendation": "Use --wc-dark-primary.",
+  "alternatives": [],
+  "effort": "XS",
+  "dependencies": [],
+  "suggested_phase": "23",
+  "acceptance_criteria": [
+   "Compiled dark rule references the dark token"
+  ],
+  "regression_tests": [
+   "stylesheet assertion"
+  ]
+ },
+ {
+  "id": "WC-CSS-002",
+  "title": "Emoji picker dark variables follow the OS, not the dark class",
+  "category": "css",
+  "priority": "P3",
+  "confidence": "HIGH",
+  "verification_status": "STATIC_ANALYSIS_ONLY",
+  "commit": "b7e36f471ae90a238f90cfc2d9514b4a860e9d72",
+  "files": [
+   {
+    "path": "resources/views/livewire/chat/chat.blade.php",
+    "lines": "93-160"
+   }
+  ],
+  "class": null,
+  "method": null,
+  "evidence": [
+   "@media (prefers-color-scheme: dark) block beside .dark rules"
+  ],
+  "reproduction_steps": [],
+  "root_cause": null,
+  "current_behavior": "A light, class-themed host on a dark OS gets dark picker variables.",
+  "expected_behavior": "Picker follows the page theme.",
+  "user_impact": "",
+  "performance_impact": "",
+  "maintenance_impact": "",
+  "compatibility_impact": "",
+  "recommendation": "Drop the media query in favour of .dark.",
+  "alternatives": [],
+  "effort": "XS",
+  "dependencies": [],
+  "suggested_phase": "23",
+  "acceptance_criteria": [
+   "Picker matches page theme"
+  ],
+  "regression_tests": [
+   "browser check"
+  ]
+ },
+ {
+  "id": "WC-A11Y-001",
+  "title": "Some controls have no visible keyboard focus",
+  "category": "accessibility",
+  "priority": "P2",
+  "confidence": "CONFIRMED",
+  "verification_status": "VERIFIED_WITH_LIMITATIONS",
+  "commit": "b7e36f471ae90a238f90cfc2d9514b4a860e9d72",
+  "files": [
+   {
+    "path": "resources/views/livewire/chats/partials/header.blade.php",
+    "lines": "37"
+   },
+   {
+    "path": "resources/views/components/button.blade.php",
+    "lines": "11"
+   },
+   {
+    "path": "resources/views/livewire/chat/group/info.blade.php",
+    "lines": "201-241"
+   },
+   {
+    "path": "resources/css/app.scss",
+    "lines": "85-87"
+   }
+  ],
+  "class": null,
+  "method": null,
+  "evidence": [
+   "F-kbd.mjs: New chat focused by Tab has no outline or ring",
+   "Other controls: focus outline removed with no focus-visible style (static)"
+  ],
+  "reproduction_steps": [],
+  "root_cause": null,
+  "current_behavior": "Focus is invisible on New chat, x-wirechat::button, group-info rows and range sliders.",
+  "expected_behavior": "WCAG 2.4.7: visible focus on every control.",
+  "user_impact": "Keyboard users lose their place.",
+  "performance_impact": "",
+  "maintenance_impact": "",
+  "compatibility_impact": "",
+  "recommendation": "Add focus-visible:ring-2 focus-visible:ring-primary-500.",
+  "alternatives": [],
+  "effort": "S",
+  "dependencies": [],
+  "suggested_phase": "30",
+  "acceptance_criteria": [
+   "Each control shows a ring on keyboard focus"
+  ],
+  "regression_tests": [
+   "browser check of computed focus style"
+  ]
+ },
+ {
+  "id": "WC-A11Y-002",
+  "title": "Incoming messages are not announced to assistive technology",
+  "category": "accessibility",
+  "priority": "P2",
+  "confidence": "CONFIRMED",
+  "verification_status": "VERIFIED_WITH_LIMITATIONS",
+  "commit": "b7e36f471ae90a238f90cfc2d9514b4a860e9d72",
+  "files": [
+   {
+    "path": "resources/views/livewire/chat/partials/body.blade.php",
+    "lines": "1-330"
+   }
+  ],
+  "class": null,
+  "method": null,
+  "evidence": [
+   "Live regions on an open chat: toast and two status spinners only; no role=\"log\" or aria-live on the list; screen reader not run"
+  ],
+  "reproduction_steps": [],
+  "root_cause": null,
+  "current_behavior": "New messages change the DOM silently.",
+  "expected_behavior": "WCAG 4.1.3: new messages are announced without moving focus.",
+  "user_impact": "Blind users do not learn of new messages.",
+  "performance_impact": "",
+  "maintenance_impact": "",
+  "compatibility_impact": "",
+  "recommendation": "Use a log region or a polite announcer that skips history loads.",
+  "alternatives": [],
+  "effort": "M",
+  "dependencies": [],
+  "suggested_phase": "30",
+  "acceptance_criteria": [
+   "A screen reader announces an incoming message once"
+  ],
+  "regression_tests": [
+   "DOM test for the announcer"
+  ]
+ },
+ {
+  "id": "WC-A11Y-003",
+  "title": "Duplicate main landmarks, missing h1 and heading order",
+  "category": "accessibility",
+  "priority": "P3",
+  "confidence": "CONFIRMED",
+  "verification_status": "MEASURED",
+  "commit": "b7e36f471ae90a238f90cfc2d9514b4a860e9d72",
+  "files": [
+   {
+    "path": "resources/views/layouts/app.blade.php",
+    "lines": "57"
+   },
+   {
+    "path": "resources/views/pages/chats.blade.php",
+    "lines": "11"
+   },
+   {
+    "path": "resources/views/livewire/chats/chats.blade.php",
+    "lines": "86"
+   }
+  ],
+  "class": null,
+  "method": null,
+  "evidence": [
+   "F-axe.json: landmark rules 20/20, heading-order 14/20, page-has-heading-one 12/20"
+  ],
+  "reproduction_steps": [],
+  "root_cause": null,
+  "current_behavior": "Nested main elements; h6 previews; no h1.",
+  "expected_behavior": "One main, ordered headings.",
+  "user_impact": "",
+  "performance_impact": "",
+  "maintenance_impact": "",
+  "compatibility_impact": "Published views and host CSS may target main.",
+  "recommendation": "Use div/section inside the layout and add a heading.",
+  "alternatives": [],
+  "effort": "S",
+  "dependencies": [],
+  "suggested_phase": "30",
+  "acceptance_criteria": [
+   "axe reports none of these rules"
+  ],
+  "regression_tests": [
+   "axe browser check"
+  ]
+ },
+ {
+  "id": "WC-A11Y-004",
+  "title": "No reduced-motion handling; very small message action targets",
+  "category": "accessibility",
+  "priority": "P4",
+  "confidence": "CONFIRMED",
+  "verification_status": "VERIFIED_WITH_LIMITATIONS",
+  "commit": "b7e36f471ae90a238f90cfc2d9514b4a860e9d72",
+  "files": [
+   {
+    "path": "resources/views/livewire/chat/partials/body.blade.php",
+    "lines": "448-485"
+   }
+  ],
+  "class": null,
+  "method": null,
+  "evidence": [
+   "No motion-reduce/prefers-reduced-motion in views or app.scss; buttons 16x16 and 20x20 px"
+  ],
+  "reproduction_steps": [],
+  "root_cause": null,
+  "current_behavior": "Slide transitions always run; small touch targets.",
+  "expected_behavior": "Motion reduced on request; larger hit areas.",
+  "user_impact": "",
+  "performance_impact": "",
+  "maintenance_impact": "",
+  "compatibility_impact": "",
+  "recommendation": "Add motion-reduce variants and padding.",
+  "alternatives": [],
+  "effort": "S",
+  "dependencies": [],
+  "suggested_phase": "28",
+  "acceptance_criteria": [
+   "Transitions off with reduced motion"
+  ],
+  "regression_tests": []
+ },
+ {
+  "id": "WC-A11Y-005",
+  "title": "Group bubble with a long sender name overflows its background on a phone",
+  "category": "ui",
+  "priority": "P3",
+  "confidence": "CONFIRMED",
+  "verification_status": "MEASURED",
+  "commit": "b7e36f471ae90a238f90cfc2d9514b4a860e9d72",
+  "files": [
+   {
+    "path": "resources/views/livewire/chat/partials/body.blade.php",
+    "lines": "360-600"
+   }
+  ],
+  "class": null,
+  "method": null,
+  "evidence": [
+   "evidence/F-bubble-overflow.json: at 375 px three descendants end 7 px outside a 245 px bubble; 1280 px unaffected",
+   "evidence/F-bubble-overflow-375.png"
+  ],
+  "reproduction_steps": [
+   "Open a group at 375 px with a message from a member whose name is long and unbroken"
+  ],
+  "root_cause": null,
+  "current_behavior": "Name, text row and time stick out of the bubble on the right.",
+  "expected_behavior": "Content stays inside the bubble.",
+  "user_impact": "Visible layout defect in groups with long names.",
+  "performance_impact": "",
+  "maintenance_impact": "",
+  "compatibility_impact": "",
+  "recommendation": "Give the bubble and its flex parents min-width:0 so the sender name truncates within it.",
+  "alternatives": [],
+  "effort": "XS",
+  "dependencies": [],
+  "suggested_phase": "28",
+  "acceptance_criteria": [
+   "No descendant exceeds the bubble at 375 px"
+  ],
+  "regression_tests": [
+   "browser check comparing bubble and descendant boxes"
+  ]
+ },
+ {
+  "id": "WC-I18N-001",
+  "title": "No right-to-left support",
+  "category": "i18n",
+  "priority": "P3",
+  "confidence": "CONFIRMED",
+  "verification_status": "VERIFIED_WITH_LIMITATIONS",
+  "commit": "b7e36f471ae90a238f90cfc2d9514b4a860e9d72",
+  "files": [
+   {
+    "path": "resources/views/layouts/app.blade.php",
+    "lines": "2"
+   }
+  ],
+  "class": null,
+  "method": null,
+  "evidence": [
+   "No dir attribute; about 108 physical vs 30 logical direction utilities; forced RTL partly adapts",
+   "evidence/F-rtl-text-375.png: Arabic sentence punctuation placed on the wrong side; no dir=auto on message bodies"
+  ],
+  "reproduction_steps": [],
+  "root_cause": null,
+  "current_behavior": "Host RTL locales render left-to-right in the package layout.",
+  "expected_behavior": "dir follows the locale and layout mirrors.",
+  "user_impact": "",
+  "performance_impact": "",
+  "maintenance_impact": "",
+  "compatibility_impact": "",
+  "recommendation": "Set dir and use logical utilities, or document RTL as unsupported.",
+  "alternatives": [],
+  "effort": "M",
+  "dependencies": [],
+  "suggested_phase": "31",
+  "acceptance_criteria": [
+   "Arabic locale renders mirrored"
+  ],
+  "regression_tests": [
+   "browser screenshot check"
+  ]
+ },
+ {
+  "id": "WC-I18N-002",
+  "title": "Translation keys without a literal use",
+  "category": "i18n",
+  "priority": "P4",
+  "confidence": "MEDIUM",
+  "verification_status": "STATIC_ANALYSIS_ONLY",
+  "commit": "b7e36f471ae90a238f90cfc2d9514b4a860e9d72",
+  "files": [
+   {
+    "path": "lang/en/chat.php",
+    "lines": "1"
+   }
+  ],
+  "class": null,
+  "method": null,
+  "evidence": [
+   "F-i18n-report.json: 46 candidates"
+  ],
+  "reproduction_steps": [],
+  "root_cause": null,
+  "current_behavior": "Unused strings are translated in four locales.",
+  "expected_behavior": "Used or removed deliberately.",
+  "user_impact": "",
+  "performance_impact": "",
+  "maintenance_impact": "",
+  "compatibility_impact": "Published views may use them.",
+  "recommendation": "Review candidates; remove only in a major version.",
+  "alternatives": [],
+  "effort": "S",
+  "dependencies": [],
+  "suggested_phase": "31",
+  "acceptance_criteria": [
+   "Parity test passes after cleanup"
+  ],
+  "regression_tests": [
+   "key parity test"
+  ]
+ },
+ {
+  "id": "WC-I18N-003",
+  "title": "Invite creation date is formatted in English",
+  "category": "i18n",
+  "priority": "P4",
+  "confidence": "HIGH",
+  "verification_status": "STATIC_ANALYSIS_ONLY",
+  "commit": "b7e36f471ae90a238f90cfc2d9514b4a860e9d72",
+  "files": [
+   {
+    "path": "resources/views/livewire/chat/group/links/show.blade.php",
+    "lines": "31"
+   }
+  ],
+  "class": null,
+  "method": null,
+  "evidence": [
+   "format('M j, Y g:i A')"
+  ],
+  "reproduction_steps": [],
+  "root_cause": null,
+  "current_behavior": "English month names and 12-hour clock in all locales.",
+  "expected_behavior": "Locale-aware format.",
+  "user_impact": "",
+  "performance_impact": "",
+  "maintenance_impact": "",
+  "compatibility_impact": "",
+  "recommendation": "Use isoFormat or translatedFormat.",
+  "alternatives": [],
+  "effort": "XS",
+  "dependencies": [],
+  "suggested_phase": "31",
+  "acceptance_criteria": [
+   "German locale shows German month"
+  ],
+  "regression_tests": [
+   "component test with de locale"
+  ]
+ },
+ {
+  "id": "WC-DOC-001",
+  "title": "Internal work ledgers with local paths ship in the package archive",
+  "category": "documentation",
+  "priority": "P3",
+  "confidence": "CONFIRMED",
+  "verification_status": "VERIFIED",
+  "commit": "b7e36f471ae90a238f90cfc2d9514b4a860e9d72",
+  "files": [
+   {
+    "path": ".gitattributes",
+    "lines": "1-30"
+   },
+   {
+    "path": "GATES.md",
+    "lines": "1-25"
+   }
+  ],
+  "class": null,
+  "method": null,
+  "evidence": [
+   "git archive output contains GATES.md and TASKS.md; GATES.md contains developer-machine absolute paths"
+  ],
+  "reproduction_steps": [],
+  "root_cause": null,
+  "current_behavior": "Installers receive internal notes including a local user path.",
+  "expected_behavior": "Internal files are export-ignored and paths are relative.",
+  "user_impact": "",
+  "performance_impact": "",
+  "maintenance_impact": "",
+  "compatibility_impact": "",
+  "recommendation": "Export-ignore GATES.md and TASKS.md; remove absolute paths.",
+  "alternatives": [],
+  "effort": "XS",
+  "dependencies": [],
+  "suggested_phase": "04",
+  "acceptance_criteria": [
+   "Archive excludes them"
+  ],
+  "regression_tests": [
+   "PackageBoundaryTest assertion"
+  ]
+ },
+ {
+  "id": "WC-DOC-002",
+  "title": "AGENTS.md panel, config and model lists are behind the code",
+  "category": "documentation",
+  "priority": "P4",
+  "confidence": "CONFIRMED",
+  "verification_status": "VERIFIED",
+  "commit": "b7e36f471ae90a238f90cfc2d9514b4a860e9d72",
+  "files": [
+   {
+    "path": "AGENTS.md",
+    "lines": "103-143"
+   },
+   {
+    "path": "AGENTS.md",
+    "lines": "234-290"
+   }
+  ],
+  "class": null,
+  "method": null,
+  "evidence": [
+   "F-docs-check.php: 23 fluent panel methods and 5 config keys not listed"
+  ],
+  "reproduction_steps": [],
+  "root_cause": null,
+  "current_behavior": "Agents and contributors miss public surface.",
+  "expected_behavior": "Lists complete or generated.",
+  "user_impact": "",
+  "performance_impact": "",
+  "maintenance_impact": "",
+  "compatibility_impact": "",
+  "recommendation": "Update or point to the source directories.",
+  "alternatives": [],
+  "effort": "S",
+  "dependencies": [],
+  "suggested_phase": "39",
+  "acceptance_criteria": [
+   "Check script reports no omissions"
+  ],
+  "regression_tests": [
+   "docs check"
+  ]
+ },
+ {
+  "id": "WC-DOC-003",
+  "title": "README presents composer test as a check and omits package commands",
+  "category": "documentation",
+  "priority": "P3",
+  "confidence": "CONFIRMED",
+  "verification_status": "VERIFIED",
+  "commit": "b7e36f471ae90a238f90cfc2d9514b4a860e9d72",
+  "files": [
+   {
+    "path": "README.md",
+    "lines": "108-120"
+   },
+   {
+    "path": "composer.json",
+    "lines": "79-83"
+   }
+  ],
+  "class": null,
+  "method": null,
+  "evidence": [
+   "composer test runs pint without --test; several artisan commands undocumented in README"
+  ],
+  "reproduction_steps": [],
+  "root_cause": null,
+  "current_behavior": "A check step rewrites contributor files; installers rely on an external site.",
+  "expected_behavior": "Read-only check commands; commands listed.",
+  "user_impact": "",
+  "performance_impact": "",
+  "maintenance_impact": "",
+  "compatibility_impact": "",
+  "recommendation": "Reword and add a commands section.",
+  "alternatives": [],
+  "effort": "S",
+  "dependencies": [],
+  "suggested_phase": "39",
+  "acceptance_criteria": [
+   "README check commands do not modify files"
+  ],
+  "regression_tests": []
+ },
+ {
+  "id": "WC-DOC-004",
+  "title": "COMPONENTS.md omits two components",
+  "category": "documentation",
+  "priority": "P4",
+  "confidence": "CONFIRMED",
+  "verification_status": "VERIFIED",
+  "commit": "b7e36f471ae90a238f90cfc2d9514b4a860e9d72",
+  "files": [
+   {
+    "path": "docs/COMPONENTS.md",
+    "lines": "1-54"
+   }
+  ],
+  "class": null,
+  "method": null,
+  "evidence": [
+   "live and placeholders.chat are not listed"
+  ],
+  "reproduction_steps": [],
+  "root_cause": null,
+  "current_behavior": "Incomplete reference.",
+  "expected_behavior": "All components listed or marked internal.",
+  "user_impact": "",
+  "performance_impact": "",
+  "maintenance_impact": "",
+  "compatibility_impact": "",
+  "recommendation": "Add both.",
+  "alternatives": [],
+  "effort": "XS",
+  "dependencies": [],
+  "suggested_phase": "39",
+  "acceptance_criteria": [
+   "Inventory matches the document"
+  ],
+  "regression_tests": []
+ }
+]

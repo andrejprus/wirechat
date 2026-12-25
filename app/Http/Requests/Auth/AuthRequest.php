@@ -6,7 +6,7 @@ use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Str;
 
 /**
- * A form of the demo's sign-in pages: translated messages, and the email address
+ * A form of the sign-in pages: translated messages, and the email address
  * in the form it is looked up in.
  */
 abstract class AuthRequest extends FormRequest
@@ -35,12 +35,12 @@ abstract class AuthRequest extends FormRequest
     #[\Override]
     public function messages(): array
     {
-        return trans('demo::auth.validation');
+        return trans('app::auth.validation');
     }
 
     #[\Override]
     public function attributes(): array
     {
-        return trans('demo::auth.attributes');
+        return trans('app::auth.attributes');
     }
 }

@@ -6,7 +6,7 @@ import { build } from 'vite';
 
 const modules = fileURLToPath(new URL('../node_modules/', import.meta.url));
 const dist = fileURLToPath(new URL('../dist/', import.meta.url));
-const demo = fileURLToPath(new URL('../public/vendor/wirechat/', import.meta.url));
+const published = fileURLToPath(new URL('../public/vendor/wirechat/', import.meta.url));
 const read = (file) => readFileSync(modules + file, 'utf8');
 
 rmSync(dist, { recursive: true, force: true });
@@ -70,6 +70,6 @@ for (const name of ['emoji-picker-element', 'emoji-picker-element-data', '@fonts
 }
 writeFileSync(dist + 'versions.json', JSON.stringify(versions, null, 4) + '\n');
 
-// The local demo serves the repository's public/ folder.
-rmSync(demo, { recursive: true, force: true });
-cpSync(dist, demo, { recursive: true });
+// The application serves the repository's public/ folder.
+rmSync(published, { recursive: true, force: true });
+cpSync(dist, published, { recursive: true });

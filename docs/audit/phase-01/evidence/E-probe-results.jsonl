@@ -1,0 +1,21 @@
+{"send_private":[{"event":"MessageCreated","channels":["private-test.conversation.1"],"bytes":54,"keys":["message","socket"],"tx":0},{"event":"NotifyParticipant","channels":["private-test.participant.4170705c4d6f64656c735c55736572.2"],"bytes":1557,"keys":["message","redirect_url","is_request","notification","socket"],"tx":0}]}
+{"send_group_3_others":[{"event":"MessageCreated","channels":["private-test.conversation.2"],"bytes":54,"keys":["message","socket"],"tx":0},{"event":"NotifyParticipant","channels":["private-test.participant.4170705c4d6f64656c735c55736572.4"],"bytes":1708,"keys":["message","redirect_url","is_request","notification","socket"],"tx":0},{"event":"NotifyParticipant","channels":["private-test.participant.4170705c4d6f64656c735c55736572.5"],"bytes":1708,"keys":["message","redirect_url","is_request","notification","socket"],"tx":0},{"event":"NotifyParticipant","channels":["private-test.participant.4170705c4d6f64656c735c55736572.6"],"bytes":1708,"keys":["message","redirect_url","is_request","notification","socket"],"tx":0}]}
+{"database_queue":{"rows":[{"queue":"messages","job":"MessageCreated","payload_bytes":1334},{"queue":"default","job":"NotifyParticipants","payload_bytes":1389}],"published_in_request":[],"left_after_plain_queue_work":["messages:MessageCreated","default:ParticipantStateChanged"],"published_after_workers":[{"event":"NotifyParticipant","channels":["private-test.participant.4170705c4d6f64656c735c55736572.2"],"bytes":1717,"keys":["message","redirect_url","is_request","notification","socket"],"tx":0},{"event":"NotifyParticipant","channels":["private-test.participant.4170705c4d6f64656c735c55736572.3"],"bytes":1717,"keys":["message","redirect_url","is_request","notification","socket"],"tx":0},{"event":"NotifyParticipant","channels":["private-test.participant.4170705c4d6f64656c735c55736572.4"],"bytes":1717,"keys":["message","redirect_url","is_request","notification","socket"],"tx":0},{"event":"MessageCreated","channels":["private-test.conversation.1"],"bytes":54,"keys":["message","socket"],"tx":0}]}}
+{"notify_bytes_1700_chars":{"ascii":3282,"cyrillic":11782,"emoji":21982}}
+{"notify_job_10":{"published":10,"queries":101,"ms_noisy_logdriver":119}}
+{"notify_job_50":{"published":50,"queries":462,"ms_noisy_logdriver":882}}
+{"notify_job_100":{"published":100,"queries":913,"ms_noisy_logdriver":990}}
+{"job_serialization":{"bytes":873,"restore_queries":6,"restored_relations":["group"]}}
+{"admin_delete":{"publish":[{"event":"MessageDeleted","channels":["private-test.conversation.1"],"bytes":73,"keys":["message","socket"],"tx":0,"row_exists_at_publish":true}],"row_exists_after":false,"author_tab_still_lists_it_server":false,"author_tab_rerendered":false}}
+{"accept_with_broken_broadcaster":{"exception":"Illuminate\\Broadcasting\\BroadcastException","accepted_anyway":true}}
+{"broadcasting_false_publishes":["MessageCreated","NotifyParticipant"]}
+{"send_in_rolled_back_tx":{"tx":1,"jobs":["Illuminate\\Broadcasting\\BroadcastEvent","Wirechat\\Wirechat\\Jobs\\NotifyParticipants"],"messages_after":0}}
+{"delete_conversation_rolled_back":{"attachment_row":true,"file":false}}
+{"create_group_rolled_back":{"orphan_files":1}}
+{"create_group_disk_refuses":{"cover_row":true,"file_path":"0","file_name":""}}
+{"attachment_visibility":{"member":200,"after_delete_for_me":404,"after_exit":404}}
+{"delete_seen_by_other_rerendered":true}
+{"own_message_in_second_tab":{"listed":false,"rerendered":false}}
+{"invite_preview_cache":{"first":"Probe group","after_rename_and_revoke":"Probe group"}}
+{"reverb_publish":{"ascii_1700":"accepted","cyrillic_1200":"BroadcastException: Pusher error: Payload too large..","cyrillic_1700":"BroadcastException: Pusher error: Payload too large..","emoji_700":"BroadcastException: Pusher error: Payload too large..","emoji_1700":"BroadcastException: Pusher error: Payload too large.."}}
+{"other_event_bytes":{"MessageUpdated":54,"MessageReactionUpdated":54,"MessageRequestUpdated":100,"ConversationStateChanged":57,"ParticipantStateChanged":60}}

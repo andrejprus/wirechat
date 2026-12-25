@@ -6,7 +6,7 @@ use Illuminate\Broadcasting\Broadcasters\PusherBroadcaster;
 use Illuminate\Broadcasting\BroadcastException;
 
 /**
- * Used by the local demo only. Its queue is "sync", so an unreachable Reverb
+ * Used by the application while its queue is "sync": an unreachable Reverb
  * would otherwise fail the request that sends or deletes a message.
  */
 class TolerantPusherBroadcaster extends PusherBroadcaster

@@ -1,7 +1,7 @@
 <?php
 
 /*
- * The demo application of the package. The tests do not boot it, they run on
+ * The application around the package. The tests do not boot it, they run on
  * Orchestra Testbench.
  */
 
@@ -23,6 +23,6 @@ $app = Application::configure(basePath: dirname(__DIR__))
     })->create();
 
 // lang/ holds the package's translations, not the application's.
-$app->useLangPath(dirname(__DIR__).'/resources/demo/lang');
+$app->useLangPath(dirname(__DIR__).'/resources/app/lang');
 
 return $app;

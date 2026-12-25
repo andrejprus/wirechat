@@ -1,0 +1,185 @@
+{
+  "commit": "b7e36f471ae90a238f90cfc2d9514b4a860e9d72",
+  "composer": {
+    "locked_runtime": 75,
+    "locked_dev": 80,
+    "direct": [
+      {
+        "name": "php",
+        "constraint": "^8.6",
+        "scope": "require",
+        "locked": null
+      },
+      {
+        "name": "livewire/livewire",
+        "constraint": "^4.4.13",
+        "scope": "require",
+        "locked": "v4.4.13"
+      },
+      {
+        "name": "laravel/framework",
+        "constraint": "^13.47",
+        "scope": "require",
+        "locked": "v13.49.0"
+      },
+      {
+        "name": "laravel/prompts",
+        "constraint": "^0.3.5",
+        "scope": "require",
+        "locked": "v0.3.29"
+      },
+      {
+        "name": "orchestra/testbench",
+        "constraint": "^11.0",
+        "scope": "require-dev",
+        "locked": "v11.5.1"
+      },
+      {
+        "name": "pestphp/pest",
+        "constraint": "^5.0",
+        "scope": "require-dev",
+        "locked": "v5.5.0"
+      },
+      {
+        "name": "pestphp/pest-plugin-laravel",
+        "constraint": "^5.0",
+        "scope": "require-dev",
+        "locked": "v5.0.1"
+      },
+      {
+        "name": "christophrumpel/missing-livewire-assertions",
+        "constraint": "^4.0",
+        "scope": "require-dev",
+        "locked": "v4.0.1"
+      },
+      {
+        "name": "laravel/pint",
+        "constraint": "^1.29",
+        "scope": "require-dev",
+        "locked": "v1.33.0"
+      },
+      {
+        "name": "larastan/larastan",
+        "constraint": "^3.0",
+        "scope": "require-dev",
+        "locked": "v3.16.0"
+      },
+      {
+        "name": "laravel/reverb",
+        "constraint": "^1.15",
+        "scope": "require-dev",
+        "locked": "v1.15.0"
+      },
+      {
+        "name": "intervention/image",
+        "constraint": "^4.2",
+        "scope": "require-dev",
+        "locked": "4.4.4"
+      }
+    ],
+    "outdated_transitive": [
+      {
+        "name": "brianium/paratest",
+        "locked": "v7.29.0",
+        "latest": "v7.31.0",
+        "status": "semver-safe-update"
+      },
+      {
+        "name": "guzzlehttp/promises",
+        "locked": "3.2.0",
+        "latest": "3.2.1",
+        "status": "semver-safe-update"
+      },
+      {
+        "name": "guzzlehttp/psr7",
+        "locked": "3.7.0",
+        "latest": "3.8.0",
+        "status": "semver-safe-update"
+      },
+      {
+        "name": "iamcal/sql-parser",
+        "locked": "v0.7",
+        "latest": "v0.8",
+        "status": "update-possible"
+      },
+      {
+        "name": "phpunit/phpunit",
+        "locked": "13.4.7",
+        "latest": "13.5.6",
+        "status": "semver-safe-update"
+      },
+      {
+        "name": "voku/portable-ascii",
+        "locked": "2.1.1",
+        "latest": "3.1.5",
+        "status": "update-possible"
+      }
+    ],
+    "advisories": 0,
+    "validate_strict": "passed",
+    "platform_reqs": "passed"
+  },
+  "npm": {
+    "locked_entries": 129,
+    "direct": [
+      {
+        "name": "@fontsource/figtree",
+        "constraint": "^5.3.1",
+        "locked": "5.3.1"
+      },
+      {
+        "name": "@tailwindcss/postcss",
+        "constraint": "^4.3.5",
+        "locked": "4.3.5"
+      },
+      {
+        "name": "emoji-picker-element",
+        "constraint": "^1.30.2",
+        "locked": "1.30.2"
+      },
+      {
+        "name": "emoji-picker-element-data",
+        "constraint": "^1.9.0",
+        "locked": "1.9.0"
+      },
+      {
+        "name": "laravel-echo",
+        "constraint": "^2.6.5",
+        "locked": "2.6.5"
+      },
+      {
+        "name": "pusher-js",
+        "constraint": "^8.6.0",
+        "locked": "8.6.0"
+      },
+      {
+        "name": "sass-embedded",
+        "constraint": "^1.109.0",
+        "locked": "1.109.0"
+      },
+      {
+        "name": "tailwindcss",
+        "constraint": "^4.3.5",
+        "locked": "4.3.5"
+      },
+      {
+        "name": "vite",
+        "constraint": "^8.4.6",
+        "locked": "8.4.6"
+      }
+    ],
+    "outdated_direct": [
+      {
+        "name": "@fontsource/figtree",
+        "locked": "5.3.1",
+        "latest": "6.0.0"
+      },
+      {
+        "name": "sass-embedded",
+        "locked": "1.109.0",
+        "latest": "2.3.0"
+      }
+    ],
+    "advisories": 0
+  }
+}
