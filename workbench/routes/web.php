@@ -58,5 +58,3 @@ Route::name('wirechat.')
                 });
         }
     });
-
-Route::middleware(['web', 'auth'])->get('/_smoke-widget', fn () => view('wirechat::layouts.app', ['slot' => new \Illuminate\Support\HtmlString(\Illuminate\Support\Facades\Blade::render('<div style="height:90vh"><livewire:wirechat panel="test" /></div>'))]));

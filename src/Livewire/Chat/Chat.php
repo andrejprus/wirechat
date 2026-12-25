@@ -142,7 +142,7 @@ class Chat extends Component
      * declared with #[On] on their methods.
      */
     #[\Override]
-    public function getListeners(): array
+    public function getListeners()
     {
         $listeners = [];
         $panel = $this->panel();

@@ -13,6 +13,7 @@
 - Follow-up: design and add an own logo.
 - Follow-up: add icons everywhere on the login, registration and password forms.
 - Follow-up: align all objects (findings of the alignment audit).
+- Follow-up: fully and completely update the Livewire code (Livewire 4 idioms).
 
 ## Acceptance criteria
 
@@ -28,6 +29,7 @@
 - [x] Logo in the demo (`public/brand/`): chat list header, sign-in pages, favicon. The package's default look has no logo.
 - [x] Icons in the sign-in forms (`workbench/resources/views/auth/`).
 - [x] Alignment audit fixes, including widget container queries.
+- [x] Components and views reviewed against the Livewire 4 docs and upgrade guide: listeners use `#[On]`, description autosave on blur restored.
 
 ## Stylesheets
 
@@ -186,3 +188,16 @@ In EnvKit: add the project folder as site `wirechat` and set its PHP version to 
 - `npm run build`, `view:clear`, `vendor/bin/pest` on a fresh copy (1264 passed, 2 skipped), Pint on changed PHP, `verify-preview.sh`.
 - Headless Chrome on https://wirechat.test: sign-in pages at 375/768/1440, light and dark; chat list and a group chat. No errors. Opening a chat logs one warning (preloaded stylesheet not used); the build from before these changes logs it too.
 - Alignment re-measured on an isolated copy with seeded data (port 8479, stopped afterwards).
+
+## Livewire 4 idioms (2026-12-25)
+
+- Listeners: static ones and `Chat`'s MessageCreated/MessageDeleted channels are `#[On]`; `$listeners` is gone. `getListeners()` stays in `Chat`, `Chats`, `Requests` for channels that depend on panel settings or the signed-in user (`#[On]` cannot be conditional). Test: `tests/Feature/ComponentListenersTest.php`. The listener maps of 43 component mounts (features on and off) were identical before and after.
+- `wire:model.blur` in group info is now `wire:model.live.blur` (in v4 `.blur` alone sends no request).
+- Workbench: `@livewireStyles` / `@livewireScripts`; v3 keys renamed in `workbench/config/livewire.php` (Testbench does not load that file).
+- Not adopted, no measured gain or a behaviour change: islands, lazy/defer, `#[Async]`, `.renderless`, `data-loading`, `wire:sort`, `Route::livewire`, single-file components. No `get*Property` methods existed.
+- Full `vendor/bin/pest` on a fresh copy: 1270 passed, 2 skipped. Pint passed, PHPStan the same 6 errors, `npm run build`, `view:clear`, `verify-preview.sh`, `verify-realtime.php` passed.
+- Not checked in the browser: the Banned Members tab, removal of a deleted message on the other user's screen (delivery is covered by `verify-realtime.php`), arrival of the invite link sent via chat, persistence of the settings toggles, the description check button.
+- While this work ran, another session committed the tree (`001f1b1`, branch `migration/laravel-13`). That commit contains the temporary `/_smoke-widget` route in `workbench/routes/web.php`; the working tree has it removed and needs committing.
+- Headless Chrome, full page and widget: no console errors, except the expected 404 when `open-attachment` names a message that does not exist. Demo database and uploads were restored from a backup afterwards; the temporary widget route was removed.
+- Seen, not changed: the member count in group info does not rise after a join request is approved until reload (`totalParticipants` is set only in `mount()`); the group name check button also calls `saveDescription()`.
+- `AGENTS.md` still lists PHP 8.1+, Laravel 10+ and Livewire 3.
