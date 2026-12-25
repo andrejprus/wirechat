@@ -21,6 +21,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A group member whose user account was deleted no longer breaks the member list; it is shown as "User" and can be removed, banned and unbanned. Republish `chat/group/members/list.blade.php` if you published it.
 - A group member whose user account was deleted no longer breaks the member list; it is shown as "User" and can be removed, banned and unbanned. Republish `chat/group/members/list.blade.php` if you published it.
 - Sending or receiving a message after jumping to an older one no longer leaves a permanent gap: your own message reloads the latest messages, an incoming one waits for "load newer".
+- Deleting a message for everyone is now broadcast on the current panel's channel instead of the default panel's, so other people in a second panel see it disappear.
+- Deleting a message for everyone is now broadcast on the current panel's channel instead of the default panel's, so other people in a second panel see it disappear.
 
 ### Fixes: group admin, drawers, group info, chat list and query counts
 - `dismissAdmin` only demotes and `makeAdmin` only promotes. Both toggled, so a stale dialog could make a participant an admin. Code that relied on the toggle needs to call the other method.

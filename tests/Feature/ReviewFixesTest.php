@@ -1,12 +1,16 @@
 <?php
 
 use App\Models\User;
+use Illuminate\Support\Facades\Event;
 use Livewire\Livewire;
+use Wirechat\Wirechat\Events\MessageDeleted;
 use Wirechat\Wirechat\Livewire\Chat\Chat;
 use Wirechat\Wirechat\Livewire\Chat\Group\Links\Send;
 use Wirechat\Wirechat\Livewire\Chat\Group\Members\Banned;
 use Wirechat\Wirechat\Livewire\Chat\Group\Members\Members;
 use Wirechat\Wirechat\Models\Invite;
+use Wirechat\Wirechat\Panel;
+use Wirechat\Wirechat\PanelRegistry;
 
 it('does not send a link that was revoked or belongs to another panel', function (string $case) {
     testPanelProvider()->groupInvitations()->searchableAttributes(['name']);
@@ -77,3 +81,17 @@ it('shows the latest messages without a gap when sending or receiving after a ju
     $chat->call('loadNewer');
     expect($loaded())->toBe(array_slice($all(), -count($loaded())));
 })->with(['send', 'receive']);
+
+it('broadcasts a deletion on the channel of the panel it happened in', function () {
+    $second = Panel::make()->id('second')->path('second');
+    app(PanelRegistry::class)->register($second);
+    [$auth, $peer] = User::factory()->count(2)->create();
+    $conversation = $auth->createConversationWith($peer, 'hello');
+    $message = $conversation->messages()->sole();
+    Event::fake([MessageDeleted::class]);
+
+    Livewire::actingAs($auth)->test(Chat::class, ['conversation' => $conversation->id, 'panel' => 'second'])
+        ->call('deleteForEveryone', encrypt($message->id));
+
+    Event::assertDispatched(MessageDeleted::class, fn (MessageDeleted $event) => $event->broadcastOn()[0]->name === "private-second.conversation.{$conversation->id}");
+});

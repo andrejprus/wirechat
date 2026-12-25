@@ -803,7 +803,7 @@ class Chat extends Component
         $this->dispatch('refresh')->to('wirechat.chats');
 
         try {
-            MessageDeleted::dispatch($message);
+            MessageDeleted::dispatch($message, $this->panel()->getId());
 
             if ($this->conversation->isPrivate() && $this->conversation->hasActiveMessageRequest()) {
                 $messageRequest = $this->conversation->pendingMessageRequests()->first();
