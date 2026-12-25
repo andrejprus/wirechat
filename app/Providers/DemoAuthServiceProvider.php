@@ -3,6 +3,8 @@
 namespace App\Providers;
 
 use App\Http\Middleware\BlockPasswordlessSignIn;
+use App\View\Composers\AuthField;
+use App\View\Composers\AuthIcon;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Contracts\Http\Kernel;
 use Illuminate\Notifications\Messages\MailMessage;
@@ -25,6 +27,8 @@ class DemoAuthServiceProvider extends ServiceProvider
         $this->loadTranslationsFrom($demo.'/lang', 'demo');
         $this->loadJsonTranslationsFrom($demo.'/lang');
         $this->loadViewsFrom($demo.'/views', 'demo');
+        View::composer('demo::auth.field', AuthField::class);
+        View::composer('demo::auth.icon', AuthIcon::class);
 
         // Adds "Log out" to the chat settings drawer without changing the package.
         View::getFinder()->prependNamespace('wirechat', $demo.'/views/overrides');

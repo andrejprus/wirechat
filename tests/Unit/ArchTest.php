@@ -78,9 +78,11 @@ it('js encodes dynamic blade action arguments', function () {
 it('keeps PHP blocks out of the blade views', function () {
     $violations = [];
 
-    foreach (Finder::create()->files()->in(dirname(__DIR__, 2).'/resources/views')->name('*.blade.php') as $view) {
+    $root = dirname(__DIR__, 2);
+
+    foreach (Finder::create()->files()->in([$root.'/resources/views', $root.'/resources/demo/views'])->name('*.blade.php') as $view) {
         if (preg_match('/@(?:end)?php\b|<\?(?:php|=)/', $view->getContents()) === 1) {
-            $violations[] = $view->getRelativePathname();
+            $violations[] = str_replace($root.'/', '', $view->getPathname());
         }
     }
 
