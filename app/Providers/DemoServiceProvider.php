@@ -18,7 +18,7 @@ class DemoServiceProvider extends ServiceProvider
         // The private "local" disk is not served over HTTP.
         config(['filesystems.disks.local.serve' => false]);
 
-        if (env('WIRECHAT_DEMO')) {
+        if (config('demo.enabled')) {
             $this->tolerateUnreachableReverb();
         }
     }
@@ -55,7 +55,7 @@ class DemoServiceProvider extends ServiceProvider
      */
     protected function configureLocalDemo(): void
     {
-        if (! env('WIRECHAT_DEMO')) {
+        if (! config('demo.enabled')) {
             return;
         }
 

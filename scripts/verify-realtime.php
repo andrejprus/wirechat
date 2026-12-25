@@ -170,7 +170,7 @@ final class PusherSocket
         stream_set_timeout($this->stream, 10);
 
         fwrite($this->stream, implode("\r\n", [
-            'GET /app/'.getenv('REVERB_APP_KEY').'?protocol=7 HTTP/1.1',
+            'GET /app/'.config('broadcasting.connections.reverb.key').'?protocol=7 HTTP/1.1',
             'Host: '.HOST,
             'Origin: '.BASE,
             'Connection: Upgrade',
@@ -331,7 +331,7 @@ try {
     check(! str_contains($response, '"auth"'), "a visitor without a session gets no signature ({$code})");
 
     $intruder = new PusherSocket($ca);
-    $intruder->send('pusher:subscribe', ['channel' => $conversationChannel, 'auth' => getenv('REVERB_APP_KEY').':'.str_repeat('0', 64)]);
+    $intruder->send('pusher:subscribe', ['channel' => $conversationChannel, 'auth' => config('broadcasting.connections.reverb.key').':'.str_repeat('0', 64)]);
     $error = $intruder->waitFor('pusher:error');
     check(true, 'Reverb rejects a forged signature: '.($error['data']['message'] ?? 'error'));
 

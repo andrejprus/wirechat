@@ -13,7 +13,7 @@ class TestPanelProvider extends PanelProvider
     public function panel(Panel $panel): Panel
     {
         // Actions a visitor of the local demo needs to try the chat.
-        if (env('WIRECHAT_DEMO')) {
+        if (config('demo.enabled')) {
             $panel->createChatAction()
                 ->createGroupAction()
                 ->attachments()
@@ -48,8 +48,8 @@ class TestPanelProvider extends PanelProvider
             })
             ->middleware(['web', 'auth'])
             // The demo has no Echo server, which web push needs.
-            ->webPushNotifications(! env('WIRECHAT_DEMO'))
-            ->favicon(env('WIRECHAT_DEMO') ? '/brand/favicon.svg' : null)
+            ->webPushNotifications(! config('demo.enabled'))
+            ->favicon(config('demo.enabled') ? '/brand/favicon.svg' : null)
             ->default();
     }
 }

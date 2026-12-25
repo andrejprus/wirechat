@@ -85,3 +85,27 @@ test('the tests never use the demo application or its database', function () {
     expect(realpath(base_path()))->not->toBe(realpath(dirname(__DIR__, 2)))
         ->and(DB::connection()->getDatabaseName())->toBe(':memory:');
 });
+
+test('the demo application reads its environment in config files only', function () {
+    $root = dirname(__DIR__, 2);
+    $offenders = [];
+
+    foreach (['app', 'bootstrap', 'routes', 'resources/demo'] as $directory) {
+        foreach (File::allFiles($root.'/'.$directory) as $file) {
+            // bootstrap/cache holds generated files.
+            if (! str_starts_with($file->getRelativePathname(), 'cache/')
+                && preg_match('/\b(env|getenv)\s*\(|\$_ENV\b|\bEnv::get/', $file->getContents())) {
+                $offenders[] = $directory.'/'.$file->getRelativePathname();
+            }
+        }
+    }
+
+    // `php artisan config:cache` leaves those reads empty.
+    expect($offenders)->toBe([]);
+});
+
+test('the config file of the demo application is not distributed', function () {
+    exec('git -C '.escapeshellarg(dirname(__DIR__, 2)).' check-attr export-ignore -- config/demo.php', $output);
+
+    expect($output)->toBe(['config/demo.php: export-ignore: set']);
+});

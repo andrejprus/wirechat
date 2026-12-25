@@ -77,7 +77,7 @@ Done. The demo runs at https://wirechat.test on a SQLite file.
 In EnvKit: add the project folder as site `wirechat` and set its PHP version to 8.6.0. Run `composer` and `vendor/bin/*` with PHP 8.6 (`~/Library/Application Support/envkit/bin/php86`) first in `PATH`. Then add the custom process and the proxy route described under "Realtime", and turn off the database option of live reload. These are EnvKit settings, not files in this repository.
 
 - Rebuild the CSS (`npm run build`) after changing Blade views.
-- Run `php artisan view:clear` after upgrading the package (compiled views keep old directive output). Do not run `config:cache`: the demo reads `env()` outside config files.
+- Run `php artisan view:clear` after upgrading the package (compiled views keep old directive output). The demo reads its own switch from `config/demo.php`, so `config:cache`, `route:cache` and `view:cache` work; clear all three before running the tests.
 
 ## Verified on 2026-12-25
 

@@ -17,7 +17,7 @@ use Wirechat\Wirechat\PanelRegistry;
 
 // Needed for testing purposes
 Route::get('/', function () {
-    if (env('WIRECHAT_DEMO')) {
+    if (config('demo.enabled')) {
         return redirect('/test');
     }
 
@@ -25,7 +25,7 @@ Route::get('/', function () {
 });
 
 // Needed for testing purposes. The local demo has real pages (demo-auth.php).
-if (! env('WIRECHAT_DEMO')) {
+if (! config('demo.enabled')) {
     Route::middleware('guest')->get('/login', fn () => 'login page')->name('login');
 }
 
