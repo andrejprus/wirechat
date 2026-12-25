@@ -21,8 +21,8 @@ class AttachmentResource extends JsonResource
     {
         return [
             'id' => $this->id,
-            'attachable_id' => $this->attachable_type,
-            'attachable_type' => $this->attachable_id,
+            'attachable_id' => $this->attachable_id,
+            'attachable_type' => $this->attachable_type,
             'file_path' => $this->file_path,
             'url' => $this->url,
             'mime_type' => $this->mime_type,

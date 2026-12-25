@@ -177,7 +177,8 @@ class Conversation extends Model
      */
     public function participant(Model|Authenticatable $user, bool $withoutGlobalScopes = false): ?Participant
     {
-        $query = $this->relationLoaded('participants')
+        // A loaded relation cannot drop scopes, so that needs a query.
+        $query = $this->relationLoaded('participants') && ! $withoutGlobalScopes
             ? $this->participants
             : $this->participants();
 

@@ -294,7 +294,7 @@ describe('editing', function () {
 
         $component = chatAs($auth, $conversation)->call('startEditingMessage', encrypt($message->id))->set('editBody', 'x');
 
-        RateLimiter::increment('send-message:'.$auth->id, amount: 60);
+        RateLimiter::increment('send-message:'.$auth->getMorphClass().':'.$auth->id, amount: 60);
 
         $component->call('updateMessage')->assertStatus(429);
     });

@@ -36,7 +36,7 @@
 - [x] Components and views reviewed against the Livewire 4 docs and upgrade guide: listeners use `#[On]`, description autosave on blur restored.
 - [x] Queued jobs fail permanent errors on the first attempt and retry temporary ones; tests run a real database queue worker (`tests/Feature/Queue/`). Queued broadcast events only retry: Laravel's `BroadcastEvent` cannot be failed by `FailOnException`.
 - [x] HTTP input goes through Form Requests (`src/Http/Requests`, `app/Http/Requests/Auth`); the attachment route uses `modelOrFail()`. Response codes are unchanged (`tests/Feature/Requests/`).
-- [ ] Open decision: a signed-in non-member gets 403 for an existing attachment and 404 for a missing one, which shows which ids exist. A membership scope on the lookup would answer 404 for both.
+- [x] A signed-in non-member gets 404 for an existing attachment, the same answer as for a missing one, so ids do not show which exist (`tests/Feature/Requests/AttachmentRequestTest.php`).
 
 ## Stylesheets
 

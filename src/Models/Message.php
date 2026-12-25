@@ -390,7 +390,8 @@ class Message extends Model
     // Method to check if the message has a reply
     public function hasReply(): bool
     {
-        return $this->reply()->exists();
+        // Also replies the current user no longer sees: the others still do.
+        return $this->reply()->withoutGlobalScopes()->exists();
     }
 
     // Method to check if the message has a parent

@@ -709,13 +709,9 @@ trait InteractsWithWirechat
     public function belongsToConversation(Conversation $conversation, bool $withoutGlobalScopes = false): bool
     {
         // Check if participants are already loaded
-        if ($conversation->relationLoaded('participants')) {
+        if ($conversation->relationLoaded('participants') && ! $withoutGlobalScopes) {
             // If loaded, simply check the existing collection
             $participants = $conversation->participants;
-
-            if ($withoutGlobalScopes) {
-                $participants->withoutGlobalScopes();
-            }
 
             return $participants->contains(function ($participant) {
                 return $participant->participantable_id == $this->getKey() &&

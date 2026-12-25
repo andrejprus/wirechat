@@ -43,6 +43,8 @@ class UpgradeMorphColumns extends Command
             ],
         ];
 
+        $unchanged = [];
+
         foreach ($plans as $table => $columns) {
             if (! Schema::hasTable($table)) {
                 $this->warn("Skipping: {$table} does not exist.");
@@ -87,8 +89,10 @@ class UpgradeMorphColumns extends Command
                         break;
 
                     case 'sqlite':
-                        $this->warn('    SQLite: in-place ALTER not supported; consider a table rebuild or migrate:fresh.');
-                        break;
+                        $this->warn('    SQLite: in-place ALTER not supported; consider a table rebuild.');
+                        $unchanged[] = "{$table}.{$col}";
+
+                        continue 2;
 
                     default:
                         // Fallback (requires doctrine/dbal)
@@ -116,6 +120,12 @@ class UpgradeMorphColumns extends Command
             } catch (\Throwable) {
                 // ignore "already exists"
             }
+        }
+
+        if ($unchanged !== []) {
+            $this->error('Not converted: '.implode(', ', $unchanged));
+
+            return self::FAILURE;
         }
 
         $this->info('Done.');

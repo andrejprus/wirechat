@@ -2600,7 +2600,7 @@ describe('Sending messages ', function () {
         Carbon::setTestNow(Carbon::now()); // Freeze the current time
 
         for ($i = 0; $i < 60; $i++) {
-            RateLimiter::increment('send-message:'.$auth->id);
+            RateLimiter::increment('send-message:'.$auth->getMorphClass().':'.$auth->id);
         }
 
         // Move the time forward slightly for the 61st message
@@ -2849,7 +2849,7 @@ describe('Sending messages ', function () {
         $request = Livewire::actingAs($auth)->test(ChatBox::class, ['conversation' => $conversation->id]);
 
         for ($i = 0; $i < 60; $i++) {
-            RateLimiter::increment('send-message:'.$auth->id);
+            RateLimiter::increment('send-message:'.$auth->getMorphClass().':'.$auth->id);
         }
 
         // Test that the rate limit is hit

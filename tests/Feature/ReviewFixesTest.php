@@ -4,10 +4,12 @@ use App\Models\User;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 use Wirechat\Wirechat\Events\MessageDeleted;
 use Wirechat\Wirechat\Facades\Wirechat;
+use Wirechat\Wirechat\Http\Resources\AttachmentResource;
 use Wirechat\Wirechat\Livewire\Chat\Chat;
 use Wirechat\Wirechat\Livewire\Chat\Group\Info;
 use Wirechat\Wirechat\Livewire\Chat\Group\Links\Send;
@@ -17,7 +19,9 @@ use Wirechat\Wirechat\Livewire\Chats\Chats;
 use Wirechat\Wirechat\Livewire\New\Chat as NewChat;
 use Wirechat\Wirechat\Livewire\New\Group as NewGroup;
 use Wirechat\Wirechat\Livewire\Widgets\Wirechat as Widget;
+use Wirechat\Wirechat\Models\Attachment;
 use Wirechat\Wirechat\Models\Invite;
+use Wirechat\Wirechat\Models\Message;
 use Wirechat\Wirechat\Panel;
 use Wirechat\Wirechat\PanelRegistry;
 
@@ -233,4 +237,109 @@ it('searches percent and underscore as ordinary characters', function () {
 
     $chats = Livewire::test(Chats::class)->set('search', '0%');
     $chats->assertSee('50% off')->assertDontSee('500 off');
+});
+
+it('queries for participants without scopes when the relation is loaded', function () {
+    [$auth, $peer] = User::factory()->count(2)->create();
+    $conversation = $auth->createConversationWith($peer);
+    $conversation->load('participants');
+
+    expect($conversation->participant($peer, withoutGlobalScopes: true))->not->toBeNull()
+        ->and($peer->belongsToConversation($conversation, withoutGlobalScopes: true))->toBeTrue();
+});
+
+it('keeps a parent whose reply the deleter no longer sees', function () {
+    [$auth, $peer] = User::factory()->count(2)->create();
+    $conversation = $auth->createConversationWith($peer);
+    $this->actingAs($auth);
+    $parent = $auth->sendMessageTo($conversation, 'parent');
+    $reply = $peer->sendMessageTo($conversation, 'reply');
+    $reply->update(['reply_id' => $parent->id]);
+    $reply->deleteFor($auth);
+
+    $parent->deleteForEveryone($auth);
+
+    expect($parent->newQueryWithoutScopes()->find($parent->id)?->trashed())->toBeTrue()
+        ->and($reply->newQueryWithoutScopes()->find($reply->id)->reply_id)->toBe($parent->id);
+});
+
+it('lets the recipient of a pending request jump to a message', function () {
+    testPanelProvider()->messageRequests();
+    [$sender, $recipient] = User::factory()->count(2)->create();
+    $this->actingAs($sender);
+    $conversation = $sender->sendMessageRequestTo($recipient);
+    $message = $sender->sendMessageTo($conversation, 'first');
+
+    Livewire::actingAs($recipient)->test(Chat::class, ['conversation' => $conversation->id])
+        ->call('jumpToMessage', $message->id)
+        ->assertOk()
+        ->assertDispatched('scroll-to-message');
+});
+
+it('gives back the reserved slot when a like or an edit fails to save', function (string $action) {
+    testPanelProvider()->messageRequests()->heart()->maxPendingRequestMessages(3);
+    [$sender, $recipient] = User::factory()->count(2)->create();
+    $this->actingAs($sender);
+    $conversation = $sender->sendMessageRequestTo($recipient);
+    $message = $sender->sendMessageTo($conversation, 'first');
+    $request = $conversation->pendingMessageRequests()->sole();
+    $used = $request->usedPendingMessages();
+    $chat = Livewire::test(Chat::class, ['conversation' => $conversation->id]);
+
+    Event::listen('eloquent.saving: '.Message::class, fn () => throw new RuntimeException('disk full'));
+
+    expect(fn () => $action === 'like'
+        ? $chat->call('sendLike')
+        : $chat->set('editingMessageId', $message->id)->set('editBody', 'changed')->call('updateMessage'))
+        ->toThrow(Exception::class);
+
+    expect($request->fresh()->usedPendingMessages())->toBe($used);
+})->with(['like', 'edit']);
+
+it('counts the send rate per participant type, not per id alone', function () {
+    [$auth, $peer] = User::factory()->count(2)->create();
+    $conversation = $auth->createConversationWith($peer);
+    RateLimiter::increment('send-message:'.$auth->getMorphClass().':'.$auth->id);
+
+    Livewire::actingAs($auth)->test(Chat::class, ['conversation' => $conversation->id])
+        ->set('body', 'hi')->call('sendMessage');
+
+    expect(RateLimiter::attempts('send-message:'.$auth->getMorphClass().':'.$auth->id))->toBe(2);
+});
+
+it('puts the id and the type of an attachment owner in their own fields', function () {
+    $attachment = new Attachment(['attachable_id' => 7, 'attachable_type' => 'message']);
+
+    expect((new AttachmentResource($attachment))->toArray(request()))
+        ->toMatchArray(['attachable_id' => 7, 'attachable_type' => 'message']);
+});
+
+it('does not report an upgrade that SQLite cannot make', function () {
+    $this->artisan('wirechat:upgrade-morph-columns')
+        ->expectsOutputToContain('Not converted:')
+        ->doesntExpectOutputToContain('Updated attachable_id')
+        ->assertFailed();
+});
+
+it('gives back the reserved slot when an invite link cannot be sent', function () {
+    testPanelProvider()->messageRequests()->groupInvitations();
+    [$sender, $recipient] = User::factory()->count(2)->create();
+    $this->actingAs($sender);
+    $group = $sender->createGroup('Circle');
+    $invite = $group->group->inviteLinks()->create([
+        'panel_id' => testPanelProvider()->getId(),
+        'token' => Invite::generateToken(),
+        'created_by_id' => $sender->getKey(),
+        'created_by_type' => $sender->getMorphClass(),
+        'is_primary' => true,
+    ]);
+    $conversation = $sender->sendMessageRequestTo($recipient);
+    $send = Livewire::test(Send::class, ['conversation' => $group, 'invite' => $invite, 'panel' => testPanelProvider()->getId()])
+        ->set('search', $recipient->name)
+        ->call('toggleMember', $recipient->getKey(), $recipient->getMorphClass());
+
+    Event::listen('eloquent.saving: '.Message::class, fn () => throw new RuntimeException('disk full'));
+
+    expect(fn () => $send->call('save'))->toThrow(Exception::class)
+        ->and($conversation->pendingMessageRequests()->sole()->usedPendingMessages())->toBe(0);
 });

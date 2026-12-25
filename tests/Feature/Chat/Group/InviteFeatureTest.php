@@ -1055,7 +1055,7 @@ it('handleOpenChat throttles excessive calls', function () {
     $hostConversation = $owner->createGroup('Host');
     $hostConversation->addParticipant($member);
 
-    RateLimiter::clear('wirechat-open-chat:'.$member->getKey());
+    RateLimiter::clear('wirechat-open-chat:'.$member->getMorphClass().':'.$member->getKey());
 
     $groupConversation = $owner->createGroup('Target');
     $invite = $groupConversation->group->inviteLinks()->create([
@@ -1066,7 +1066,7 @@ it('handleOpenChat throttles excessive calls', function () {
         'is_primary' => true,
     ]);
 
-    RateLimiter::increment('wirechat-open-chat:'.$member->getKey(), 60, 60);
+    RateLimiter::increment('wirechat-open-chat:'.$member->getMorphClass().':'.$member->getKey(), 60, 60);
 
     Livewire::actingAs($member)
         ->test(Chat::class, ['conversation' => $hostConversation->id, 'panel' => testPanelProvider()->getId()])

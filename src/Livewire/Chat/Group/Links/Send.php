@@ -158,9 +158,17 @@ class Send extends ModalComponent
                 continue;
             }
 
-            $message = $target ? auth()->user()->sendMessageTo($target, $messageBody) : null;
+            try {
+                $message = $target ? auth()->user()->sendMessageTo($target, $messageBody) : null;
+            } catch (\Throwable $failure) {
+                $request?->releasePendingMessages(1);
+
+                throw $failure;
+            }
 
             if (! $message) {
+                $request?->releasePendingMessages(1);
+
                 continue;
             }
 

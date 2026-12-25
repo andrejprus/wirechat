@@ -389,13 +389,15 @@ class Chat extends Component
     protected function rateLimit()
     {
         $perMinute = 60;
+        // Ids repeat across participant models, so the type is part of the key.
+        $key = 'send-message:'.auth()->user()?->getMorphClass().':'.auth()->id();
 
-        if (RateLimiter::tooManyAttempts('send-message:'.auth()->id(), $perMinute)) {
+        if (RateLimiter::tooManyAttempts($key, $perMinute)) {
 
             return abort(429, __('wirechat::chat.messages.rate_limit'));
         }
 
-        RateLimiter::increment('send-message:'.auth()->id());
+        RateLimiter::increment($key);
     }
 
     /**
@@ -886,7 +888,13 @@ class Chat extends Component
             return;
         }
 
-        abort_unless($message->editBody($this->editBody), 500);
+        try {
+            abort_unless($message->editBody($this->editBody), 500);
+        } catch (\Throwable $failure) {
+            $request?->releasePendingMessages(1);
+
+            throw $failure;
+        }
 
         $this->cancelEditingMessage();
         $this->syncLoadedMessage($message);
@@ -1400,12 +1408,18 @@ class Chat extends Component
             return;
         }
 
-        $message = Wirechat::messageModelClass()::create([
-            'conversation_id' => $this->conversation->id,
-            'participant_id' => $this->authParticipant->getKey(),
-            'body' => '❤️',
-            'type' => MessageType::TEXT,
-        ]);
+        try {
+            $message = Wirechat::messageModelClass()::create([
+                'conversation_id' => $this->conversation->id,
+                'participant_id' => $this->authParticipant->getKey(),
+                'body' => '❤️',
+                'type' => MessageType::TEXT,
+            ]);
+        } catch (\Throwable $failure) {
+            $request?->releasePendingMessages(1);
+
+            throw $failure;
+        }
 
         // update the conversation model - for sorting in chatlist
         $this->conversation->updated_at = now();
@@ -1427,7 +1441,8 @@ class Chat extends Component
     #[On('open-attachment')]
     public function jumpToMessage(int $messageId): void
     {
-        abort_unless($this->auth->belongsToConversation($this->conversation), 403);
+        // Who may read the chat, which includes the recipient of a pending request.
+        abort_unless(Access::viewChat($this->auth, $this->conversation), 403);
         abort_unless($this->auth->canAccessWirechatPanel($this->panel()), 403);
 
         $flat = $this->flattenLoadedMessages();
@@ -1804,7 +1819,7 @@ class Chat extends Component
 
     protected function handleOpenChatRateLimit(): void
     {
-        $key = 'wirechat-open-chat:'.auth()->id();
+        $key = 'wirechat-open-chat:'.auth()->user()?->getMorphClass().':'.auth()->id();
         $perMinute = 60;
 
         if (RateLimiter::tooManyAttempts($key, $perMinute)) {
