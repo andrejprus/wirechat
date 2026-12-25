@@ -52,7 +52,7 @@ class Show extends ModalComponent
         $this->group = $this->conversation->group;
         $this->authParticipant = $this->conversation->participant(auth()->user());
 
-        abort_unless($this->authParticipant?->isAdmin(), 403, 'You do not have permission to access invite links');
+        abort_unless(Access::group(auth()->user(), 'manageInvites', $this->group, $this->authParticipant), 403, 'You do not have permission to access invite links');
 
         abort_unless(
             $this->invite->inviteable_type === $this->group->getMorphClass()
@@ -67,9 +67,7 @@ class Show extends ModalComponent
 
     public function revokeLink(): void
     {
-        $authParticipant = $this->conversation->participant(auth()->user());
-
-        abort_unless($authParticipant?->isAdmin(), 403, 'You do not have permission to revoke invite links');
+        abort_unless(Access::group(auth()->user(), 'manageInvites', $this->conversation->group), 403, 'You do not have permission to revoke invite links');
         abort_if($this->invite->is_primary, 403, 'Primary invite links cannot be revoked here.');
 
         $this->invite->revoke();
@@ -83,7 +81,7 @@ class Show extends ModalComponent
     {
         return view('wirechat::livewire.chat.group.links.show', [
             'inviteUrl' => $this->panel()->inviteRouteIfRegistered($this->invite->token),
-            'canRevokeLink' => (bool) $this->conversation->participant(auth()->user())?->isAdmin() && ! $this->invite->is_primary,
+            'canRevokeLink' => Access::group(auth()->user(), 'manageInvites', $this->conversation->group) && ! $this->invite->is_primary,
         ]);
     }
 

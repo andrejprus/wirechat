@@ -6,9 +6,10 @@
         $authIsOwner = $participant?->isOwner();
         $isGroup = $conversation?->isGroup();
         $group = $conversation?->group;
-        $canManageInvites = $authIsAdminInGroup && $this->panel()->hasGroupInvitations();
-        $canManageJoinRequests = $canManageInvites && $group?->requiresInviteApproval();
-        $canUseInviteLinks = ($authIsAdminInGroup || $group?->allowsMembersToInviteOthersViaLink()) && $this->panel()->hasGroupInvitations();
+        $canManageJoinRequests = $this->panel()->hasGroupInvitations() && $group?->requiresInviteApproval()
+            && \Wirechat\Wirechat\Support\Access::group(auth()->user(), 'manageJoinRequests', $group, $participant);
+        $canUseInviteLinks = $this->panel()->hasGroupInvitations()
+            && \Wirechat\Wirechat\Support\Access::group(auth()->user(), 'inviteViaLink', $group, $participant);
     @endphp
 
     <section class="flex gap-3 z-10 items-center px-7 py-3 sticky top-0 bg-[var(--wc-light-primary)] dark:bg-[var(--wc-dark-primary)]">

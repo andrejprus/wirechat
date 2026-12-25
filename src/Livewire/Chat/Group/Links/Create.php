@@ -61,14 +61,12 @@ class Create extends ModalComponent
         $this->group = $this->conversation->group;
         $this->authParticipant = $this->conversation->participant(auth()->user());
 
-        abort_unless($this->authParticipant?->isAdmin(), 403, 'You do not have permission to create invite links');
+        abort_unless(Access::group(auth()->user(), 'manageInvites', $this->group, $this->authParticipant), 403, 'You do not have permission to create invite links');
     }
 
     public function createLink(): void
     {
-        $authParticipant = $this->conversation->participant(auth()->user());
-
-        abort_unless($authParticipant?->isAdmin(), 403, 'You do not have permission to create invite links');
+        abort_unless(Access::group(auth()->user(), 'manageInvites', $this->conversation->group), 403, 'You do not have permission to create invite links');
 
         $this->validate([
             'name' => ['nullable', 'string', 'max:120'],

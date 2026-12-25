@@ -67,7 +67,7 @@ class Requests extends ModalComponent
         $this->group = $this->conversation->group;
         $this->authParticipant = $this->conversation->participant(auth()->user());
 
-        abort_unless($this->authParticipant?->isAdmin(), 403, 'Only admins can manage join requests.');
+        abort_unless(Access::group(auth()->user(), 'manageJoinRequests', $this->group, $this->authParticipant), 403, 'Only admins can manage join requests.');
 
         $this->syncLoadedRequests();
     }
@@ -202,9 +202,8 @@ class Requests extends ModalComponent
     protected function authorizeAdmin(): Model|Authenticatable
     {
         $reviewedBy = auth()->user();
-        $authParticipant = $this->conversation->participant($reviewedBy);
 
-        abort_unless($authParticipant?->isAdmin(), 403, 'Only admins can manage join requests.');
+        abort_unless(Access::group($reviewedBy, 'manageJoinRequests', $this->conversation->group), 403, 'Only admins can manage join requests.');
 
         return $reviewedBy;
     }

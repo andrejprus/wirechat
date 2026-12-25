@@ -201,6 +201,7 @@ class Info extends ModalComponent
     public function deleteGroup()
     {
         abort_unless(auth()->check(), 401);
+        abort_unless($this->panel()->hasDeleteChatAction(), 403);
 
         abort_unless(auth()->user()->belongsToConversation($this->conversation), 403, 'Forbidden: You do not have permission to delete this group.');
 
@@ -289,7 +290,7 @@ class Info extends ModalComponent
     {
 
         $participant = $this->conversation->participant(auth()->user());
-        $this->pendingJoinRequestsCount = $this->conversation->isGroup() && $participant?->isAdmin() && $this->panel()->hasGroupInvitations() && $this->group->requiresInviteApproval()
+        $this->pendingJoinRequestsCount = $this->conversation->isGroup() && $this->panel()->hasGroupInvitations() && Access::group(auth()->user(), 'manageJoinRequests', $this->group, $participant) && $this->group->requiresInviteApproval()
             ? (int) $this->group->pendingJoinRequests()->count()
             : 0;
 

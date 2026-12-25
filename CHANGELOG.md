@@ -18,6 +18,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - An existing demo database stores `Workbench\App\Models\User` in its `*_type` columns. Change these to `App\Models\User`.
 
 ### Security
+- Join requests and invite links ask your `GroupPolicy` (`manageJoinRequests`, `manageInvites`, and `inviteViaLink` for the invite panel) instead of checking the admin role. The default policy answers as before.
+- `Info::deleteGroup()` is refused unless the panel has `deleteChatAction()`, which the button already required. Code that calls it on a panel without the action must enable it.
 - `Chat::loadMessages()` no longer returns the loaded messages. Livewire sent that return value to the browser, including user attributes, read timestamps and attachment paths that the chat itself hides.
 - Sending now enforces the panel: media and files are refused (403) unless `hasMediaAttachments()` / `hasFileAttachments()` is true, and `sendLike()` is refused unless `hasHeart()` is true.
 - Group actions now ask your `GroupPolicy`: `manageAdmins` (promote and dismiss admins), `manageMembers` (remove, ban, lift bans, past and banned members), `managePermissions` and `deleteGroup`. The default policy answers as before.

@@ -87,9 +87,7 @@ class Links extends ModalComponent
 
     public function resetLink(): void
     {
-        $authParticipant = $this->conversation->participant(auth()->user());
-
-        abort_unless($authParticipant?->isAdmin(), 403, 'You do not have permission to reset group invite links');
+        abort_unless(Access::group(auth()->user(), 'manageInvites', $this->conversation->group), 403, 'You do not have permission to reset group invite links');
 
         $this->invite->revoke();
         $this->invite = $this->createInvite(primary: true);
@@ -102,7 +100,7 @@ class Links extends ModalComponent
         $this->group = $this->group->fresh();
 
         $authParticipant = $this->conversation->participant(auth()->user());
-        $canManageInvites = (bool) $authParticipant?->isAdmin();
+        $canManageInvites = Access::group(auth()->user(), 'manageInvites', $this->group, $authParticipant);
         $primaryInvite = $this->invite->fresh(['createdBy']);
         $requiresApproval = $this->group->requiresInviteApproval();
 
@@ -111,7 +109,7 @@ class Links extends ModalComponent
             'primaryInviteUrl' => $this->panel()->inviteRouteIfRegistered($primaryInvite->token),
             'canManageInvites' => $canManageInvites,
             'canResetLink' => $canManageInvites,
-            'canManageJoinRequests' => $canManageInvites && $requiresApproval,
+            'canManageJoinRequests' => $requiresApproval && Access::group(auth()->user(), 'manageJoinRequests', $this->group, $authParticipant),
             'canEditGroupAccess' => (bool) $authParticipant?->isOwner(),
             'pendingJoinRequestsCount' => $requiresApproval ? $this->group->pendingJoinRequests()->count() : 0,
             'requiresAdminApproval' => $requiresApproval,
@@ -120,7 +118,7 @@ class Links extends ModalComponent
 
     protected function canUseInviteLinks(): bool
     {
-        return (bool) ($this->authParticipant?->isAdmin() || $this->group?->allowsMembersToInviteOthersViaLink());
+        return Access::group(auth()->user(), 'inviteViaLink', $this->group, $this->authParticipant);
     }
 
     #[\Override]

@@ -258,7 +258,7 @@ class Send extends ModalComponent
             'You do not have permission to send group invite links'
         );
 
-        abort_unless($this->authParticipant?->isAdmin() || $this->invite->is_primary, 403, 'You do not have permission to send this invite link');
+        abort_unless($this->invite->is_primary || Access::group(auth()->user(), 'manageInvites', $this->conversation->group, $this->authParticipant), 403, 'You do not have permission to send this invite link');
     }
 
     #[\Override]

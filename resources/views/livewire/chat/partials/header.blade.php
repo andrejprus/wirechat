@@ -2,7 +2,9 @@
 
 @php
     $group = $conversation->group;
-    $pendingJoinRequestsCount = $conversation->isGroup() && $authParticipant?->isAdmin() && $this->panel()->hasGroupInvitations() && $group?->requiresInviteApproval() ? $group->pendingJoinRequests()->count(): 0;
+    $canReviewJoinRequests = $conversation->isGroup() && $this->panel()->hasGroupInvitations()
+        && \Wirechat\Wirechat\Support\Access::group(auth()->user(), 'manageJoinRequests', $group, $authParticipant);
+    $pendingJoinRequestsCount = $canReviewJoinRequests && $group->requiresInviteApproval() ? $group->pendingJoinRequests()->count(): 0;
     $hasMessageRequests = $this->panel()->hasMessageRequests();
     $hasActiveMessageRequest = $hasMessageRequests && $conversation->isPrivate() && $conversation->hasActiveMessageRequest();
     $conversationActionId = (string) $conversation->id;
@@ -191,7 +193,7 @@
 
     </div>
 
-    @if ($conversation->isGroup() && $authParticipant?->isAdmin() && $this->panel()->hasGroupInvitations())
+    @if ($canReviewJoinRequests)
         <div
             x-data="{
                 key: @js('wirechat.join-requests-banner.' . $this->panel()->getId() . '.' . $conversation->id),

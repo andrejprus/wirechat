@@ -7,6 +7,7 @@ use Livewire\Attributes\On;
 use Livewire\Component;
 use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
 use Wirechat\Wirechat\Models\Conversation;
+use Wirechat\Wirechat\Support\Access;
 
 #[On('refreshGroupInvites')]
 class ListLinks extends Component
@@ -68,8 +69,6 @@ class ListLinks extends Component
         abort_unless(auth()->user()->belongsToConversation($this->conversation), 403, $message);
         abort_if($this->conversation->isPrivate(), 403, 'This feature is only available for groups');
 
-        $participant = $this->conversation->participant(auth()->user());
-
-        abort_unless($participant?->isAdmin(), 403, $message);
+        abort_unless(Access::group(auth()->user(), 'manageInvites', $this->conversation->loadMissing('group')->group), 403, $message);
     }
 }

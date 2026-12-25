@@ -761,6 +761,10 @@ describe('updating group name and description', function () {
 
 describe('Deleting Group', function () {
 
+    beforeEach(function () {
+        testPanelProvider()->deleteChatAction();
+    });
+
     test('it deletes group from database after delete is successful', function () {
         // Queue::fake();
         Carbon::setTestNow(now()->subMinutes(4));
