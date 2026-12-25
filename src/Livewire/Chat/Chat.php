@@ -18,6 +18,7 @@ use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\On;
+use Livewire\Attributes\Renderless;
 use Livewire\Component;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 use Livewire\WithFileUploads;
@@ -822,6 +823,7 @@ class Chat extends Component
     /**
      * Download the attachment of a message from its actions menu.
      */
+    #[Renderless]
     public function downloadMessageAttachment(string $id): StreamedResponse
     {
         abort_unless(auth()->check(), 401);
@@ -1261,11 +1263,12 @@ class Chat extends Component
      */
     public function hydrateLoadedMessages()
     {
-        $relations = $this->messageRelations();
-
         $this->loadedMessages = collect($this->loadedMessages)
-            ->map(fn ($group) => (new EloquentCollection(collect($group)->filter()->values()->all()))->loadMissing($relations))
+            ->map(fn ($group) => new EloquentCollection(collect($group)->filter()->values()->all()))
             ->filter(fn (EloquentCollection $group) => $group->isNotEmpty());
+
+        // One load for all days, not one per day. The groups hold the same instances.
+        (new EloquentCollection($this->flattenLoadedMessages()->all()))->loadMissing($this->messageRelations());
     }
 
     /**
@@ -1276,7 +1279,7 @@ class Chat extends Component
      */
     protected function messageRelations(): array
     {
-        $relations = ['participant.participantable', 'parent.participant.participantable', 'attachment'];
+        $relations = ['participant.participantable', 'parent.participant.participantable', 'parent.attachment', 'attachment'];
 
         if ($this->panel()?->hasMessageReactions()) {
             $relations[] = 'reactions.participant.participantable';

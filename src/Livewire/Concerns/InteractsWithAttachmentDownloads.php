@@ -4,6 +4,7 @@ namespace Wirechat\Wirechat\Livewire\Concerns;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Storage;
+use Livewire\Attributes\Renderless;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Models\Attachment;
@@ -20,6 +21,7 @@ trait InteractsWithAttachmentDownloads
      * This is intended to be called from a Livewire action:
      *   wire:click="download('{{ encrypt($attachment->id) }}')"
      */
+    #[Renderless]
     public function download(string $encryptedId): StreamedResponse
     {
         return $this->completeDownload((int) decrypt($encryptedId));

@@ -2,6 +2,7 @@
 
 namespace Wirechat\Wirechat\Livewire\Chat\Group\Members;
 
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Schema;
 use Livewire\Attributes\Locked;
@@ -86,6 +87,10 @@ class PastMembers extends ModalComponent
 
     public function render()
     {
+        // Load the relations in one query each. A dialog opened before an update may still send a plain collection.
+        $this->pastMembers = new EloquentCollection(collect($this->pastMembers)->all());
+        $this->pastMembers->loadMissing(['participantable', 'actions.actor.participantable']);
+
         return view('wirechat::livewire.chat.group.members.past');
     }
 
@@ -94,9 +99,10 @@ class PastMembers extends ModalComponent
         $searchableFields = $this->panel()->getSearchableAttributes();
         $columnCache = [];
 
-        $this->pastMembers ??= collect();
+        // An Eloquent collection, so Livewire restores it with one query.
+        $this->pastMembers ??= new EloquentCollection;
         if ($this->page === 1) {
-            $this->pastMembers = collect();
+            $this->pastMembers = new EloquentCollection;
         }
 
         $beforeCount = $this->pastMembers->count();

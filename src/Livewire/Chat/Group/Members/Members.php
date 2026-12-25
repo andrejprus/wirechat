@@ -2,6 +2,7 @@
 
 namespace Wirechat\Wirechat\Livewire\Chat\Group\Members;
 
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Facades\Schema;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\On;
@@ -71,7 +72,7 @@ class Members extends ModalComponent
     public function updatedSearch($value)
     {
         $this->page = 1; // Reset page number when search changes
-        $this->participants = collect([]); // Reset to empty collection
+        $this->participants = new EloquentCollection; // Reset to empty collection
 
         $this->loadParticipants();
     }
@@ -171,8 +172,8 @@ class Members extends ModalComponent
 
         $searchableFields = $this->panel()->getSearchableAttributes();
         $columnCache = []; // Initialize cache for column checks
-        // Check if $this->participants is initialized
-        $this->participants ??= collect();
+        // An Eloquent collection, so Livewire restores it with one query.
+        $this->participants ??= new EloquentCollection;
 
         $beforeCount = $this->participants->count();
 
@@ -283,7 +284,7 @@ class Members extends ModalComponent
 
         $this->authorizeDialog();
 
-        $this->participants = collect();
+        $this->participants = new EloquentCollection;
 
         $this->loadParticipants();
     }
@@ -331,8 +332,9 @@ class Members extends ModalComponent
 
     public function render()
     {
-
-        //
+        // Load the users in one query. A dialog opened before an update may still send a plain collection.
+        $this->participants = new EloquentCollection(collect($this->participants)->all());
+        $this->participants->loadMissing('participantable');
 
         // Pass data to the view
         return view('wirechat::livewire.chat.group.members.list', [

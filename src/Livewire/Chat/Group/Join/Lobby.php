@@ -75,7 +75,7 @@ class Lobby extends ModalComponent
 
         /** @var Conversation $conversation */
         $conversation = $group->conversation()
-            ->with(['participants.participantable', 'group.cover'])
+            ->with('group.cover')
             ->withCount('participants')
             ->firstOrFail();
 
@@ -187,10 +187,13 @@ class Lobby extends ModalComponent
             ]);
         }
 
-        $members = $this->conversation->participants;
-        $membersPreview = $members->take(6);
-        $memberTotal = $this->conversation->participants_count ?? $members->count();
-        $remainingMembersCount = max($memberTotal - $membersPreview->count(), 0);
+        // Livewire restores the model without the count on later requests.
+        if ($this->conversation->participants_count === null) {
+            $this->conversation->loadCount('participants');
+        }
+
+        $membersPreview = $this->conversation->participants()->with('participantable')->orderBy('id')->limit(6)->get();
+        $remainingMembersCount = max($this->conversation->participants_count - $membersPreview->count(), 0);
 
         return view('wirechat::livewire.chat.group.join.lobby', [
             'membersPreview' => $membersPreview,

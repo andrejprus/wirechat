@@ -2,6 +2,8 @@
 
 @php
     $group = $conversation->group;
+    // The policy reads the group's conversation; hand it over instead of querying it again.
+    $group?->setRelation('conversation', $conversation->withoutRelations());
     $canReviewJoinRequests = $conversation->isGroup() && $this->panel()->hasGroupInvitations()
         && \Wirechat\Wirechat\Support\Access::group(auth()->user(), 'manageJoinRequests', $group, $authParticipant);
     $pendingJoinRequestsCount = $canReviewJoinRequests && $group->requiresInviteApproval() ? $group->pendingJoinRequests()->count(): 0;

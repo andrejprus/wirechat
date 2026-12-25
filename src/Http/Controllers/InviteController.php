@@ -38,7 +38,7 @@ class InviteController extends Controller
         abort_unless($group instanceof Group, 404);
 
         /** @var Conversation $conversation */
-        $conversation = $group->conversation()->with(['participants.participantable'])->firstOrFail();
+        $conversation = $group->conversation()->withCount('participants')->firstOrFail();
         $auth = $request->user();
         $panel = Wirechat::currentPanel();
 
@@ -81,7 +81,7 @@ class InviteController extends Controller
             'invite' => $invite,
             'group' => $group,
             'conversation' => $conversation,
-            'membersPreview' => $conversation->participants->take(5),
+            'membersPreview' => $conversation->participants()->with('participantable')->orderBy('id')->limit(5)->get(),
             'isMember' => $isMember,
             'hasPendingJoinRequest' => $hasPendingJoinRequest,
             'joinBlocked' => $joinBlocked,

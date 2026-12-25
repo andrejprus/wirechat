@@ -181,18 +181,23 @@ class Chats extends Component
             ->with([
                 'lastMessage.participant.participantable',
                 'group.cover' => fn ($q) => $q->select('id', 'url', 'attachable_type', 'attachable_id', 'file_path'),
-                'participants' => fn ($q) => $q->select(
-                    'id',
-                    'participantable_id',
-                    'participantable_type',
-                    'conversation_id',
-                    'conversation_read_at'
-                )->with(['participantable', 'actions']),
             ])
             ->get()
             // Preserve the exact order of loaded ids (prevents swapping)
             ->sortBy(fn (Conversation $c) => $positions[$c->id] ?? PHP_INT_MAX)
             ->values();
+
+        // The list shows the peer of a private chat but no members of a group, so
+        // groups leave the relation unloaded instead of holding all their members.
+        $conversations->reject(fn (Conversation $conversation) => $conversation->isGroup())->load([
+            'participants' => fn ($q) => $q->select(
+                'id',
+                'participantable_id',
+                'participantable_type',
+                'conversation_id',
+                'conversation_read_at'
+            )->with(['participantable', 'actions']),
+        ]);
 
         // Set peer/auth participants without extra queries (participants already loaded)
         $conversations->each(function (Conversation $conversation) use ($user) {

@@ -10,6 +10,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Performance
+Numbers and the measurement script: `docs/PERFORMANCE_REPORT.md`.
+
+- Chat: reply, sender and attachment relations of the loaded messages are loaded once per request, not once per loaded day. Replies to a message without text no longer run a query each.
+- Members and past members are restored in one query instead of one or more per person. Both properties are now always Eloquent collections.
+- The chat list no longer loads the members of groups.
+- The join dialog and the invite page load only the members they preview. The join dialog keeps its member count after an action.
+- `download()` and `downloadMessageAttachment()` no longer re-render the component.
+
+**Check after updating:**
+- Published or custom views that read `$conversation->participants` of a group in the chat list, the join dialog or the invite page now load it on first use (an error with `Model::preventLazyLoading()`).
+- A subclass that overrides a download method needs its own `#[Renderless]`, and one that relied on a re-render after a download no longer gets it.
+
 ### Repository layout (contributors)
 - The `workbench/` folder is gone: the repository root is now a runnable Laravel application around the package, which stays in `src/`. The application is not part of the distribution archive and nothing of it is published.
 - Old to new: `workbench/app` to `app` (namespace `App\`; `WorkbenchServiceProvider` is now `DemoServiceProvider`), `workbench/routes/web.php` to `routes/app.php`, `workbench/resources/views` and `workbench/lang` to `resources/demo/`, `workbench/resources/css/app.scss` to `resources/css/demo.scss`, `workbench/database/migrations` to `database/demo-migrations`, `workbench/scripts` to `scripts`. `package.json` and `vite.config.js` are in the root.
