@@ -22,24 +22,14 @@
         </div>
 
         <section class="flex flex-wrap items-center px-0 border-b border-[var(--wc-light-secondary)] dark:border-[var(--wc-dark-secondary)]">
-            <input type="search" aria-label="{{ __('wirechat::chat.group.invite_link.send_via_chat.inputs.search.placeholder') }}" wire:model.live.debounce="search" autocomplete="off"
-                placeholder="{{ __('wirechat::chat.group.invite_link.send_via_chat.inputs.search.placeholder') }}"
-                class="wc-input w-full border-0 p-2 w-auto dark:bg-none dark:bg-transparent outline-hidden focus:outline-hidden bg-none rounded-lg focus:ring-0 hover:ring-0">
+            <x-wirechat::search-input :label="__('wirechat::chat.group.invite_link.send_via_chat.inputs.search.placeholder')"
+                class="p-2 w-auto dark:bg-none dark:bg-transparent bg-none" />
         </section>
 
         <section class="overflow-x-hidden my-2">
             <ul style="-ms-overflow-style: none; scrollbar-width: none;" class="flex w-full overflow-x-auto gap-3">
                 @foreach ($selectedMembers as $member)
-                    <li class="flex items-center text-nowrap min-w-fit px-2 py-1 text-sm font-medium text-gray-800 bg-[var(--wc-light-secondary)] rounded-sm dark:bg-[var(--wc-dark-secondary)] dark:text-gray-300" wire:key="selected-invite-member-{{ md5($member->getMorphClass()) }}-{{ $member->getKey() }}">
-                        {{ $member->wirechat_name }}
-                        <button type="button" wire:click="toggleMember(@js((string) $member->getKey()), @js($member->getMorphClass()))"
-                            aria-label="{{ __('wirechat::chat.accessibility.remove_member', ['member' => $member->wirechat_name]) }}"
-                            class="relative after:absolute after:-inset-1 flex items-center p-1 ms-2 text-sm text-gray-400 bg-transparent rounded-xs hover:bg-gray-200 hover:text-gray-900 dark:hover:bg-gray-600 dark:hover:text-gray-300">
-                            <svg class="w-2 h-2" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 14 14">
-                                <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m1 1 6 6m0 0 6 6M7 7l6-6M7 7l-6 6" />
-                            </svg>
-                        </button>
-                    </li>
+                    <x-wirechat::member-chip :member="$member" wire:key="selected-invite-member-{{ md5($member->getMorphClass()) }}-{{ $member->getKey() }}" />
                 @endforeach
             </ul>
         </section>

@@ -1,14 +1,6 @@
 <div class="flex min-h-full flex-col bg-zinc-50 text-zinc-900 dark:bg-zinc-900 dark:text-zinc-100">
-    <header class="sticky top-0 z-10 border-b border-zinc-200 bg-zinc-50/95 px-4 py-3 backdrop-blur dark:border-zinc-800 dark:bg-zinc-900/95">
-        <div class="flex items-center gap-3">
-            <button type="button" x-on:click="$dispatch('closeChatListDrawer')" class="inline-flex size-9 items-center justify-center rounded-full text-zinc-500 transition hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100" aria-label="{{ __('wirechat::chats.settings.actions.back.label') }}">
-                <x-wirechat::icons.chevron-left class="size-5" />
-            </button>
-            <h2 data-wc-dialog-title id="wc-title-{{ $this->getId() }}" class="truncate text-left text-lg font-semibold" dusk="settings-notifications-heading">
-                {{ __('wirechat::chats.settings.notifications.heading') }}
-            </h2>
-        </div>
-    </header>
+    <x-wirechat::settings-header :title="__('wirechat::chats.settings.notifications.heading')" :title-id="'wc-title-'.$this->getId()"
+        dusk="settings-notifications-heading" />
 
     <div class="divide-y divide-zinc-200 px-4 dark:divide-zinc-800">
         @foreach (['enabled', 'messages', 'groups', 'previews', 'sound'] as $key)
@@ -21,18 +13,12 @@
                         {{ __('wirechat::chats.settings.notifications.options.'.$key.'.description') }}
                     </p>
                 </div>
-                <button
-                    type="button"
-                    class="relative h-6 w-11 shrink-0 rounded-full bg-zinc-300 transition disabled:cursor-not-allowed dark:bg-zinc-700"
-                    @disabled($key !== 'enabled' && ! $this->enabled)
-                    @style($this->{$key} ? ['background-color: var(--wc-brand-primary)'] : [])
-                    wire:click="toggleNotificationSetting(@js($key))"
-                    aria-pressed="{{ $this->{$key} ? 'true' : 'false' }}"
+                <x-wirechat::switch :on="$this->{$key}"
+                    :disabled="$key !== 'enabled' && ! $this->enabled"
+                    :wire:click="'toggleNotificationSetting(\''.$key.'\')'"
                     dusk="settings-notifications-{{ $key }}-toggle"
                     aria-label="{{ __('wirechat::chats.settings.notifications.options.'.$key.'.label') }}"
-                >
-                    <span class="absolute left-0 top-0.5 size-5 rounded-full bg-white shadow transition" @style(['transform: translateX(1.375rem)' => $this->{$key}, 'transform: translateX(0.125rem)' => ! $this->{$key}])></span>
-                </button>
+                />
             </div>
         @endforeach
     </div>

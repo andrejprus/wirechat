@@ -1,14 +1,6 @@
 <div class="flex min-h-full flex-col bg-zinc-50 text-zinc-900 dark:bg-zinc-900 dark:text-zinc-100">
-    <header class="sticky top-0 z-10 border-b border-zinc-200 bg-zinc-50/95 px-4 py-3 backdrop-blur dark:border-zinc-800 dark:bg-zinc-900/95">
-        <div class="flex items-center gap-3">
-            <button type="button" x-on:click="$dispatch('closeChatListDrawer')" class="inline-flex size-9 items-center justify-center rounded-full text-zinc-500 transition hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100" aria-label="{{ __('wirechat::chats.settings.actions.back.label') }}">
-                <x-wirechat::icons.chevron-left class="size-5" />
-            </button>
-            <h2 data-wc-dialog-title id="wc-title-{{ $this->getId() }}" class="truncate text-left text-lg font-semibold" dusk="settings-security-privacy-heading">
-                {{ __('wirechat::chats.settings.security_privacy.heading') }}
-            </h2>
-        </div>
-    </header>
+    <x-wirechat::settings-header :title="__('wirechat::chats.settings.security_privacy.heading')" :title-id="'wc-title-'.$this->getId()"
+        dusk="settings-security-privacy-heading" />
 
     <main class="flex-1 overflow-y-auto px-4 py-5">
         <section class="space-y-3 text-left" aria-labelledby="settings-security-privacy-groups-heading">
@@ -31,17 +23,11 @@
                             {{ __('wirechat::chats.settings.security_privacy.groups.options.add_me.description', ['app' => $appName]) }}
                         </p>
                     </div>
-                    <button
-                        type="button"
-                        class="relative h-6 w-11 shrink-0 rounded-full bg-zinc-300 transition dark:bg-zinc-700"
-                        @style($groupsCanAddMe ? ['background-color: var(--wc-brand-primary)'] : [])
+                    <x-wirechat::switch :on="$groupsCanAddMe"
                         wire:click="toggleGroupsCanAddMe"
-                        aria-pressed="{{ $groupsCanAddMe ? 'true' : 'false' }}"
                         dusk="settings-security-privacy-groups-add-me-toggle"
                         aria-label="{{ __('wirechat::chats.settings.security_privacy.groups.options.add_me.label') }}"
-                    >
-                        <span class="absolute left-0 top-0.5 size-5 rounded-full bg-white shadow transition" @style(['transform: translateX(1.375rem)' => $groupsCanAddMe, 'transform: translateX(0.125rem)' => ! $groupsCanAddMe])></span>
-                    </button>
+                    />
                 </div>
             </div>
         </section>
@@ -60,17 +46,11 @@
                         {{ __('wirechat::chats.settings.security_privacy.read_receipts.options.share.description', ['app' => $appName]) }}
                     </p>
                 </div>
-                <button
-                    type="button"
-                    class="relative h-6 w-11 shrink-0 rounded-full bg-zinc-300 transition dark:bg-zinc-700"
-                    @style($readReceipts ? ['background-color: var(--wc-brand-primary)'] : [])
+                <x-wirechat::switch :on="$readReceipts"
                     wire:click="toggleReadReceipts"
-                    aria-pressed="{{ $readReceipts ? 'true' : 'false' }}"
                     dusk="settings-security-privacy-read-receipts-toggle"
                     aria-label="{{ __('wirechat::chats.settings.security_privacy.read_receipts.options.share.label') }}"
-                >
-                    <span class="absolute left-0 top-0.5 size-5 rounded-full bg-white shadow transition" @style(['transform: translateX(1.375rem)' => $readReceipts, 'transform: translateX(0.125rem)' => ! $readReceipts])></span>
-                </button>
+                />
             </div>
         </section>
     </main>
