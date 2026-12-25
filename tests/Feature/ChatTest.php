@@ -3184,7 +3184,9 @@ describe('Sending messages ', function () {
             ->toContain('playsinline')
             ->toContain('[overflow-anchor:none]')
             ->toContain('h-[24rem] w-[13.5rem]')
-            ->toContain('h-[14.625rem] w-[26rem]')
+            ->toContain('aspect-video w-[26rem] max-w-full')
+            // The image frame takes the shape of the image: no bars around it.
+            ->toContain('height: auto; aspect-ratio: 1024 / 768')
             ->toContain('h-[14.625rem] sm:max-w-[26rem]')
             ->toContain('width="1024"')
             ->toContain('height="768"')

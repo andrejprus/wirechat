@@ -76,8 +76,10 @@ class Message extends Model
 
     protected static array $groupInviteTokenCache = [];
 
+    #[\Override]
     public $timestamps = true;
 
+    #[\Override]
     protected $fillable = [
         'body',
         'participant_id',
@@ -88,6 +90,7 @@ class Message extends Model
         'kept_at',
     ];
 
+    #[\Override]
     protected $casts = [
         'type' => MessageType::class,
         'meta' => 'array',
@@ -153,6 +156,7 @@ class Message extends Model
         return MessageFactory::new();
     }
 
+    #[\Override]
     protected static function booted()
     {
         // Add scope if authenticated
@@ -540,13 +544,7 @@ class Message extends Model
 
         $patterns = $this->groupInviteRoutePatterns($panel, $placeholder, '[^\s/?#]+');
 
-        foreach ($patterns as $pattern) {
-            if (preg_match($pattern, $text)) {
-                return true;
-            }
-        }
-
-        return false;
+        return array_any($patterns, preg_match(?, $text));
     }
 
     protected function groupInviteRoutePatterns(Panel $panel, string $placeholder, string $tokenPattern = '[A-Za-z0-9]{10,255}'): array

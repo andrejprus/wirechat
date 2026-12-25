@@ -16,6 +16,7 @@ class WorkbenchServiceProvider extends ServiceProvider
     /**
      * Register services.
      */
+    #[\Override]
     public function register(): void
     {
         if (env('WIRECHAT_DEMO')) {
@@ -71,10 +72,16 @@ class WorkbenchServiceProvider extends ServiceProvider
         // The web root of the local site, holding the Vite build and uploads.
         $this->app->usePublicPath($root.'/public');
 
+        // The demo's Vite entry is SCSS.
+        config(['wirechat.stylesheet' => 'resources/css/app.scss']);
+
         // Keep uploads out of vendor/.
         config(['filesystems.disks.public.root' => $root.'/workbench/storage/app/public']);
 
         $this->configureLocalDemoBroadcasting();
+
+        // Login, registration and password reset pages of the demo.
+        $this->app->register(DemoAuthServiceProvider::class);
     }
 
     /**

@@ -7,8 +7,10 @@ use Illuminate\Support\Facades\File;
 
 class SetupNotifications extends Command
 {
+    #[\Override]
     protected $signature = 'wirechat:setup-notifications';
 
+    #[\Override]
     protected $description = 'Setup Wirechat service worker for notifications';
 
     public function handle()

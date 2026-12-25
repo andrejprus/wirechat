@@ -2,6 +2,7 @@
 
 namespace Wirechat\Wirechat\Livewire\Pages;
 
+use Livewire\Attributes\Locked;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 use Wirechat\Wirechat\Facades\Wirechat;
@@ -10,6 +11,7 @@ use Wirechat\Wirechat\Support\Access;
 
 class Chat extends Component
 {
+    #[Locked]
     public $conversation;
 
     use HasPanel;

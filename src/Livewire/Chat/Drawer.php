@@ -6,14 +6,17 @@ use Illuminate\Contracts\Routing\UrlRoutable;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Reflector;
+use Livewire\Attributes\Locked;
+use Livewire\Attributes\On;
 use Livewire\Component;
-use Livewire\Mechanisms\ComponentRegistry;
 use Wirechat\Wirechat\Livewire\Concerns\ModalComponent;
 
 class Drawer extends Component
 {
     public ?string $activeDrawerComponent;
 
+    /** Only the server may fill this: every entry is mounted as a component. */
+    #[Locked]
     public array $drawerComponents = [];
 
     public function resetState(): void
@@ -32,6 +35,7 @@ class Drawer extends Component
         ];
     }
 
+    #[On('openChatDrawer')]
     public function openChatDrawer($component, $arguments = [], $modalAttributes = []): void
     {
 
@@ -61,12 +65,7 @@ class Drawer extends Component
 
     protected function resolveComponentClass(string $component): string
     {
-        if (class_exists(ComponentRegistry::class)
-            && app()->bound(ComponentRegistry::class)) {
-            $componentClass = app(ComponentRegistry::class)->getClass($component);
-        } else {
-            $componentClass = app('livewire.finder')->resolveClassComponentClassName($component);
-        }
+        $componentClass = app('livewire.finder')->resolveClassComponentClassName($component);
 
         abort_unless(is_subclass_of($componentClass, ModalComponent::class), 403);
 
@@ -75,11 +74,6 @@ class Drawer extends Component
 
     protected function getComponentName(string $class): string
     {
-        if (class_exists(ComponentRegistry::class)
-            && app()->bound(ComponentRegistry::class)) {
-            return app(ComponentRegistry::class)->getName($class);
-        }
-
         return app('livewire.finder')->normalizeName($class);
     }
 
@@ -115,7 +109,7 @@ class Drawer extends Component
         $instance = app()->make($parameterClassName);
 
         if (! $model = $instance->resolveRouteBinding($parameterValue)) {
-            throw (new ModelNotFoundException)->setModel(get_class($instance), [$parameterValue]);
+            throw (new ModelNotFoundException)->setModel($instance::class, [$parameterValue]);
         }
 
         return $model;
@@ -134,17 +128,10 @@ class Drawer extends Component
 
     }
 
+    #[On('destroyChatDrawer')]
     public function destroyChatDrawer($id): void
     {
         unset($this->drawerComponents[$id]);
-    }
-
-    public function getListeners(): array
-    {
-        return [
-            'openChatDrawer',
-            'destroyChatDrawer',
-        ];
     }
 
     public function render()

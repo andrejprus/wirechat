@@ -247,7 +247,7 @@
                                             </svg>
                                         </span>
 
-                                        <p class="mt-auto  p-2 text-gray-600 dark:text-gray-100 text-sm">
+                                        <p class="max-w-48 truncate p-2 text-gray-600 dark:text-gray-100 text-sm">
                                             {{ $file->getClientOriginalName() }}
                                         </p>
                                     </div>
@@ -257,7 +257,7 @@
                             {{-- Add more files --}}
                             {{-- TODO @if "( count($media)< $MAXFILES )" to hide upload button when maz files exceeded --}}
                             <label wire:loading.class="cursor-progress"
-                                class="cursor-pointer shrink-0 relative w-16 h-14 rounded-lg bg-[var(--wc-light-primary)] dark:bg-[var(--wc-dark-primary)]   hover:border-[var(--wc-light-primary)] dark:hover:border-[var(--wc-dark-primary)] border border-[var(--wc-light-secondary)] dark:border-[var(--wc-dark-secondary)]  transition-colors   flex text-center justify-center  ">
+                                class="cursor-pointer shrink-0 relative w-16 self-stretch rounded-lg bg-[var(--wc-light-primary)] dark:bg-[var(--wc-dark-primary)]   hover:border-[var(--wc-light-primary)] dark:hover:border-[var(--wc-dark-primary)] border border-[var(--wc-light-secondary)] dark:border-[var(--wc-dark-secondary)]  transition-colors   flex text-center justify-center  ">
                                 <input wire:loading.attr="disabled"
                                     @change="handleFileSelect(event, @js(count($files)))" type="file" multiple
                                        accept="{{ collect($this->panel()->getFileMimes())->map(fn($ext) => '.' . $ext)->implode(',') }}"
@@ -500,7 +500,7 @@
                     <div @class(['flex min-w-0 w-full items-center rounded-[1.5rem] px-1 bg-[var(--wc-light-secondary)] dark:bg-[var(--wc-dark-primary)] ring-primary-500/40 focus-within:ring-2'])>
                         <textarea @focus-input-field.window="$el.focus()" autocomplete="off" x-model='body' x-ref="body"
                             wire:loading.delay.longest.attr="disabled" wire:target="sendMessage" id="chat-input-field" autofocus
-                            type="text" name="message" placeholder="{{ __('wirechat::chat.inputs.message.placeholder') }}" maxlength="1700" rows="1"
+                            type="text" name="message" placeholder="{{ __('wirechat::chat.inputs.message.placeholder') }}" maxlength="{{ $this->panel()->getMaxMessageLength() }}" rows="1"
                             @input="$el.style.height = 'auto'; $el.style.height = $el.scrollHeight + 'px';"
                             @keydown.shift.enter.prevent="insertNewLine($el)" {{-- @keydown.enter.prevent prevents the
                                default behavior of Enter key press only if Shift is not held down. --}} @keydown.enter.prevent=""
@@ -545,7 +545,7 @@
                     {{-- input Actions --}}
                     {{-- --------------- --}}
 
-                    <div x-cloak @class(['w-[5%] flex justify-end min-w-max  items-center gap-2 '])>
+                    <div x-cloak @class(['flex shrink-0 justify-end items-center gap-2']) @if(! $this->panel()->hasHeart()) x-show="(body?.trim()?.length>0) || $wire.media.length > 0 || $wire.files.length > 0" @endif>
 
                         {{--  Submit button --}}
                             {{-- Add shell height --}}

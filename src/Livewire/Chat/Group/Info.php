@@ -4,6 +4,7 @@ namespace Wirechat\Wirechat\Livewire\Chat\Group;
 
 use Illuminate\Support\Facades\Storage;
 use Livewire\Attributes\Locked;
+use Livewire\Attributes\On;
 use Livewire\WithFileUploads;
 use Wirechat\Wirechat\Enums\ParticipantRole;
 use Wirechat\Wirechat\Facades\Wirechat;
@@ -12,18 +13,24 @@ use Wirechat\Wirechat\Livewire\Chat\Chat;
 use Wirechat\Wirechat\Livewire\Chats\Chats;
 use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
 use Wirechat\Wirechat\Livewire\Concerns\ModalComponent;
+use Wirechat\Wirechat\Livewire\Concerns\ReauthorizesDialog;
 use Wirechat\Wirechat\Livewire\Concerns\Widget;
 use Wirechat\Wirechat\Models\Conversation;
+use Wirechat\Wirechat\Support\Access;
 
+#[On('refresh')]
+#[On('refreshGroupInfo')]
 class Info extends ModalComponent
 {
     use HasPanel;
+    use ReauthorizesDialog;
     use Widget;
     use WithFileUploads;
 
     #[Locked]
     public Conversation $conversation;
 
+    #[Locked]
     public $group;
 
     public $description;
@@ -34,18 +41,14 @@ class Info extends ModalComponent
 
     public $photo;
 
+    #[Locked]
     public $cover_url;
-
-    protected $listeners = [
-        'participantsCountUpdated',
-        'refresh' => '$refresh',
-        'refreshGroupInfo' => '$refresh',
-    ];
 
     public $totalParticipants;
 
     public int $pendingJoinRequestsCount = 0;
 
+    #[On('participantsCountUpdated')]
     public function participantsCountUpdated(int $newCount)
     {
 
@@ -86,7 +89,7 @@ class Info extends ModalComponent
     {
 
         abort_unless($this->conversation->isGroup(), 405);
-        // dd($value,str($value)->length() );
+        $this->authorizeEditGroupInfo();
 
         $this->validate(
             ['description' => 'max:500|nullable']
@@ -109,6 +112,7 @@ class Info extends ModalComponent
     {
 
         abort_unless($this->conversation->isGroup(), 405);
+        $this->authorizeEditGroupInfo();
 
         $this->validate(
             ['groupName' => 'required|max:120|nullable']
@@ -126,6 +130,7 @@ class Info extends ModalComponent
     {
 
         abort_unless($this->conversation->isGroup(), 405);
+        $this->authorizeEditGroupInfo();
         // delete photo from group
 
         $this->group?->cover()?->delete();
@@ -144,6 +149,7 @@ class Info extends ModalComponent
     {
 
         abort_unless($this->conversation->isGroup(), 405);
+        $this->authorizeEditGroupInfo();
 
         // validate
         $this->validate([
@@ -179,6 +185,15 @@ class Info extends ModalComponent
 
         }
 
+    }
+
+    private function authorizeEditGroupInfo(): void
+    {
+        abort_unless(
+            Access::group(auth()->user(), 'editGroupInfo', $this->conversation->group),
+            403,
+            __('wirechat::chat.group.info.messages.edit_not_allowed')
+        );
     }
 
     /**
@@ -285,5 +300,11 @@ class Info extends ModalComponent
             'receiver' => $this->conversation->getReceiver(),
             'participant' => $participant,
         ]);
+    }
+
+    #[\Override]
+    protected function authorizeDialog(): void
+    {
+        abort_unless(auth()->user()->belongsToConversation($this->conversation), 403, 'You do not have permission to access this resource');
     }
 }

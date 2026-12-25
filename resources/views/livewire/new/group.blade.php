@@ -110,7 +110,7 @@
             class="px-7 relative h-full overflow-x-hidden ">
 
             <header class=" sticky top-0 bg-[var(--wc-light-primary)] dark:bg-[var(--wc-dark-primary)] z-10 py-2">
-                <div class="flex items-center pb-2">
+                <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-2 pb-2 [&>:first-child]:justify-self-start [&>:last-child]:justify-self-end">
 
                     <button @click="$wire.showAddMembers=false"
                         class="p-2 ml-0 text-gray-600 dark:hover:bg-[var(--wc-dark-secondary)] dark:hover:text-white rounded-full hover:text-gray-800 hover:bg-[var(--wc-light-secondary)]">
@@ -122,7 +122,7 @@
 
                     </button>
 
-                    <h3 class="text-sm mx-auto font-semibold "><span>@lang('wirechat::new.group.labels.add_members')</span> {{count($selectedMembers)}} / {{$maxGroupMembers}}</h3>
+                    <h3 class="text-sm text-center font-semibold "><span>@lang('wirechat::new.group.labels.add_members')</span> <span class="whitespace-nowrap">{{count($selectedMembers) + 1}} / {{$maxGroupMembers}}</span></h3>
 
                     <button
                         wire:click="create"

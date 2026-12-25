@@ -316,7 +316,7 @@
 
     x-cloak
     x-bind:class="{'opacity-0 pointer-events-none': initializing}"
-     class='flex flex-col h-full scrollbar-thumb-zinc-400/70 dark:scrollbar-thumb-zinc-700 scrollbar-track-transparent transition-opacity duration-150 relative gap-1 p-4 md:p-5 lg:p-8 grow overscroll-contain overflow-x-hidden w-full my-auto'
+     class='flex flex-col h-full scrollbar-thumb-zinc-400/70 dark:scrollbar-thumb-zinc-700 scrollbar-track-transparent transition-opacity duration-150 relative gap-1 p-4 md:p-5 lg:p-4 grow overscroll-contain overflow-x-hidden w-full my-auto'
     data-message-today="{{ __('wirechat::chat.message_groups.today') }}"
     data-message-yesterday="{{ __('wirechat::chat.message_groups.yesterday') }}"
     style="contain: layout paint"
@@ -416,7 +416,7 @@
                     @endif
 
                     {{-- we use w-[95%] to leave space for the image --}}
-                    <div class="w-[95%] mx-auto">
+                    <div class="min-w-0 flex-1">
                         <div @class([
                             'max-w-[85%] md:max-w-[78%]  flex flex-col gap-y-2  ',
                             'ml-auto' => $belongsToAuth])>
@@ -498,7 +498,7 @@
                                     @endif
                                     @if ($hasDropdownMessageActions)
                                     {{-- Dropdown actions button --}}
-                                    <x-wirechat::dropdown class="{{ $canReactToMessage ? 'w-56' : 'w-40' }}" align="{{ $belongsToAuth ? 'right' : 'left' }}"
+                                    <x-wirechat::dropdown class="{{ $canReactToMessage ? 'min-w-56' : 'min-w-40' }}" align="{{ $belongsToAuth ? 'right' : 'left' }}"
                                         width="48">
                                         <x-slot name="trigger">
                                             {{-- Dots --}}
@@ -605,7 +605,7 @@
                                     @if ($attachment)
                                         @if (!$belongsToAuth && $isGroup)
                                             <div dusk="message-sender-name" @class([
-                                                'shrink-0 text-xs font-semibold leading-none text-[var(--wc-brand-primary)] dark:text-[var(--primary-300)]',
+                                                'max-w-60 truncate shrink-0 text-xs font-semibold leading-tight text-[var(--wc-brand-primary)] dark:text-[var(--primary-300)]',
                                                 // Hide sender name if the previous message is from the same user
                                                 'hidden' => $previousMessage && $message?->user?->is($previousMessage?->user),
                                             ])>
@@ -657,7 +657,7 @@
                                     @if ($isEditing)
                                         <form wire:submit="updateMessage" wire:key="edit-{{ $message->id }}" dusk="edit_message_form"
                                             class="flex w-64 max-w-full flex-col gap-2 rounded-xl border border-zinc-200 bg-zinc-50 p-2 sm:w-96 dark:border-zinc-700 dark:bg-zinc-800">
-                                            <textarea wire:model="editBody" rows="3" maxlength="1700"
+                                            <textarea wire:model="editBody" rows="3" maxlength="{{ $this->panel()->getMaxMessageLength() }}"
                                                 aria-label="{{ __('wirechat::chat.actions.edit_message.heading') }}"
                                                 x-init="$nextTick(() => { $el.focus(); $el.setSelectionRange($el.value.length, $el.value.length) })"
                                                 x-on:keydown.enter="if (! $event.shiftKey && ! $event.isComposing) { $event.preventDefault(); $wire.updateMessage() }"

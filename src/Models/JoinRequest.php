@@ -34,6 +34,7 @@ class JoinRequest extends Model
 {
     use HasFactory;
 
+    #[\Override]
     protected $fillable = [
         'joinable_id',
         'joinable_type',
@@ -47,6 +48,7 @@ class JoinRequest extends Model
         'data',
     ];
 
+    #[\Override]
     protected $casts = [
         'status' => JoinRequestStatus::class,
         'reviewed_at' => 'datetime',

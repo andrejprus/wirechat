@@ -13,6 +13,7 @@ use Workbench\App\Models\User;
  */
 class ParticipantFactory extends Factory
 {
+    #[\Override]
     protected $model = Participant::class;
 
     /**

@@ -20,6 +20,7 @@ class WithoutRemovedMessages implements Scope
      *
      * @return void
      */
+    #[\Override]
     public function apply(Builder $builder, Model $model)
     {
         $messagesTable = Wirechat::messageModelTable();

@@ -13,6 +13,7 @@ use Workbench\App\Models\User;
  */
 class MessageRequestFactory extends Factory
 {
+    #[\Override]
     protected $model = MessageRequest::class;
 
     public function definition(): array

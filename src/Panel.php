@@ -23,6 +23,7 @@ use Wirechat\Wirechat\Panel\Concerns\HasHeart;
 use Wirechat\Wirechat\Panel\Concerns\HasId;
 use Wirechat\Wirechat\Panel\Concerns\HasLayout;
 use Wirechat\Wirechat\Panel\Concerns\HasMessageActions;
+use Wirechat\Wirechat\Panel\Concerns\HasMessageLength;
 use Wirechat\Wirechat\Panel\Concerns\HasMessageLinks;
 use Wirechat\Wirechat\Panel\Concerns\HasMessageRequests;
 use Wirechat\Wirechat\Panel\Concerns\HasMiddleware;
@@ -57,6 +58,7 @@ class Panel
     use HasId;
     use HasLayout;
     use HasMessageActions;
+    use HasMessageLength;
     use HasMessageLinks;
     use HasMessageRequests;
     use HasMiddleware;

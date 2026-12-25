@@ -10,18 +10,22 @@ use Wirechat\Wirechat\Enums\InviteUsagePreset;
 use Wirechat\Wirechat\Livewire\Concerns\CreatesGroupInvites;
 use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
 use Wirechat\Wirechat\Livewire\Concerns\ModalComponent;
+use Wirechat\Wirechat\Livewire\Concerns\ReauthorizesDialog;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Participant;
+use Wirechat\Wirechat\Support\Access;
 use Wirechat\Wirechat\Support\Enums\ToastType;
 
 class Create extends ModalComponent
 {
     use CreatesGroupInvites;
     use HasPanel;
+    use ReauthorizesDialog;
 
     #[Locked]
     public Conversation $conversation;
 
+    #[Locked]
     public $group;
 
     protected ?Participant $authParticipant = null;
@@ -32,6 +36,7 @@ class Create extends ModalComponent
 
     public string $usagePreset = 'unlimited';
 
+    #[\Override]
     public static function modalAttributes(): array
     {
         return [
@@ -101,5 +106,11 @@ class Create extends ModalComponent
     public function render()
     {
         return view('wirechat::livewire.chat.group.links.create');
+    }
+
+    #[\Override]
+    protected function authorizeDialog(): void
+    {
+        abort_unless(Access::group(auth()->user(), 'manageInvites', $this->conversation->group), 403, 'You do not have permission to create invite links');
     }
 }

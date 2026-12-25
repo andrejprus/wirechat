@@ -3,13 +3,13 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
     <link href="https://unpkg.com/tailwindcss@^2/dist/tailwind.min.css" rel="stylesheet">
-    <livewire:styles />
+    @livewireStyles
     @wirechatStyles
 </head>
 <body>
     {{ $slot }}
 
-    <livewire:scripts />
+    @livewireScripts
     @wirechatAssets
 
 </body>

@@ -16,6 +16,7 @@ class WithoutRemovedActionScope implements Scope
      * @param  Builder  $builder  The Eloquent query builder instance.
      * @param  Model  $model  The model instance on which the scope is applied.
      */
+    #[\Override]
     public function apply(Builder $builder, Model $model): void
     {
         $builder->whereDoesntHave('actions', function (Builder $query) {

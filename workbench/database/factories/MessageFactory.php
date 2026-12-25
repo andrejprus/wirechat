@@ -11,6 +11,7 @@ use Workbench\App\Models\User;
 
 class MessageFactory extends Factory
 {
+    #[\Override]
     protected $model = Message::class;
 
     public function definition(): array
@@ -30,7 +31,7 @@ class MessageFactory extends Factory
         return [
             'conversation_id' => $conversation->id,
             'participant_id' => $participant->id,
-            'body' => $this->faker->text,
+            'body' => $this->faker->text(),
             'reply_id' => null,
         ];
     }

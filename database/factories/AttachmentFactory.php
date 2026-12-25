@@ -10,6 +10,7 @@ use Wirechat\Wirechat\Models\Attachment;
  */
 class AttachmentFactory extends Factory
 {
+    #[\Override]
     protected $model = Attachment::class;
 
     /**
@@ -17,6 +18,7 @@ class AttachmentFactory extends Factory
      *
      * @return array<string, mixed>
      */
+    #[\Override]
     public function definition(): array
     {
         return [

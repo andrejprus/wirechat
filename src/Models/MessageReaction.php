@@ -21,6 +21,7 @@ use Wirechat\Wirechat\Facades\Wirechat;
  */
 class MessageReaction extends Model
 {
+    #[\Override]
     protected $fillable = ['message_id', 'participant_id', 'emoji'];
 
     public function __construct(array $attributes = [])

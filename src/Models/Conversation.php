@@ -19,6 +19,7 @@ use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Models\Concerns\HasDynamicIds;
 use Wirechat\Wirechat\Models\Scopes\WithoutRemovedMessages;
 use Wirechat\Wirechat\Panel;
+use Wirechat\Wirechat\PanelRegistry;
 use Wirechat\Wirechat\Traits\Actionable;
 use Wirechat\Wirechat\Workbench\Database\Factories\ConversationFactory;
 
@@ -64,12 +65,14 @@ class Conversation extends Model
     use HasDynamicIds;
     use HasFactory;
 
+    #[\Override]
     protected $fillable = [
         'disappearing_started_at',
         'disappearing_duration',
         'meta',
     ];
 
+    #[\Override]
     protected $casts = [
         'type' => ConversationType::class,
         'updated_at' => 'datetime',
@@ -84,6 +87,7 @@ class Conversation extends Model
         parent::__construct($attributes);
     }
 
+    #[\Override]
     protected static function booted(): void
     {
         // static::addGlobalScope(new WithoutDeletedScope());
@@ -197,6 +201,39 @@ class Conversation extends Model
      */
     public function addParticipant(Model $user, ParticipantRole $role = ParticipantRole::PARTICIPANT, bool $undoAdminRemovalAction = false, Model|Authenticatable|null $reviewedBy = null): Participant
     {
+        return $this->getConnection()->transaction(
+            fn (): Participant => $this->insertParticipant($user, $role, $undoAdminRemovalAction, $reviewedBy)
+        );
+    }
+
+    /**
+     * Refuse another member once the group has reached the panel's limit.
+     * The conversation row stays locked until the surrounding transaction ends,
+     * so two members cannot take the last place at the same time.
+     */
+    protected function ensureGroupHasRoom(): void
+    {
+        if (! $this->isGroup()) {
+            return;
+        }
+
+        $limit = app(PanelRegistry::class)->getCurrent()?->getMaxGroupMembers();
+
+        if ($limit === null) {
+            return;
+        }
+
+        $this->newQueryWithoutScopes()->whereKey($this->getKey())->lockForUpdate()->first();
+
+        abort_if(
+            $this->participants()->count() >= $limit,
+            422,
+            __('wirechat::chat.group.add_members.messages.members_limit_error', ['count' => $limit])
+        );
+    }
+
+    private function insertParticipant(Model $user, ParticipantRole $role, bool $undoAdminRemovalAction, Model|Authenticatable|null $reviewedBy): Participant
+    {
         /** @var Participant|null $participant */
         $participant = $this->participants()
             ->withoutGlobalScopes()
@@ -229,6 +266,8 @@ class Conversation extends Model
                 );
 
                 // If undoAdminRemovalAction is true, remove admin removal actions and return the participant
+                $this->ensureGroupHasRoom();
+
                 $participant->actions()
                     ->where('type', Actions::REMOVED_BY_ADMIN)
                     ->delete();
@@ -257,6 +296,8 @@ class Conversation extends Model
             );
         }
 
+        $this->ensureGroupHasRoom();
+
         /** @var Participant|null $participant */
         $participant = $this->participants()->create([
             'participantable_id' => $user->getKey(),
@@ -276,6 +317,13 @@ class Conversation extends Model
      * themselves, while still keeping admin blocks enforced.
      */
     public function join(Model|Authenticatable $user, Model|Authenticatable|null $reviewedBy = null): Participant
+    {
+        return $this->getConnection()->transaction(
+            fn (): Participant => $this->rejoinOrAdd($user, $reviewedBy)
+        );
+    }
+
+    private function rejoinOrAdd(Model|Authenticatable $user, Model|Authenticatable|null $reviewedBy): Participant
     {
         abort_if($this->isPrivate() || $this->isSelf(), 403, 'Only groups can be joined via invite links.');
 
@@ -297,6 +345,8 @@ class Conversation extends Model
         );
 
         if ($participant->isRemovedByAdmin() && ! $participant->hasExited()) {
+            $this->ensureGroupHasRoom();
+
             $participant->forceFill([
                 'role' => ParticipantRole::PARTICIPANT,
             ])->save();
@@ -311,6 +361,8 @@ class Conversation extends Model
         }
 
         if ($participant->hasExited()) {
+            $this->ensureGroupHasRoom();
+
             $participant->forceFill([
                 'exited_at' => null,
                 'role' => ParticipantRole::PARTICIPANT,
@@ -444,7 +496,7 @@ class Conversation extends Model
     {
         abort_if(! $this->isPrivate(), 403, 'Message requests are only available for private conversations.');
 
-        $sender = $sender ?? auth()->user();
+        $sender ??= auth()->user();
 
         abort_if(! $sender, 403, 'A sender is required to create a message request.');
         abort_if($recipient->belongsToConversation($this), 422, 'Participant is already in the conversation.');
@@ -849,7 +901,7 @@ class Conversation extends Model
     public function markAsRead(?Model $user = null)
     {
 
-        $user = $user ?? auth()->user();
+        $user ??= auth()->user();
         if ($user == null) {
 
             return null;

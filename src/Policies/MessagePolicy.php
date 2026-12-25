@@ -33,7 +33,14 @@ class MessagePolicy
             return true;
         }
 
-        $conversation ??= $message->conversation;
+        // Admin rights only count in the group the message was sent in.
+        if ($conversation === null || (string) $conversation->getKey() !== (string) $message->conversation_id) {
+            $conversation = $message->conversation;
+        }
+
+        if ($actorParticipant !== null && (string) $actorParticipant->conversation_id !== (string) $message->conversation_id) {
+            $actorParticipant = null;
+        }
 
         return $conversation->isGroup()
             && (bool) ($actorParticipant ?? $conversation->participant($user))?->isAdmin();

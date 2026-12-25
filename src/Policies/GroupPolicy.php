@@ -24,13 +24,10 @@ class GroupPolicy
 
     /**
      * Change the group name, description and photo.
-     *
-     * The edit form is additionally limited to admins unless the group allows
-     * members to edit its information.
      */
     public function editGroupInfo($user, Group $group, ?Participant $actorParticipant = null): bool
     {
-        return true;
+        return $this->isAdmin($user, $group, $actorParticipant) || $group->allowsMembersToEditGroupInfo();
     }
 
     public function addMembers($user, Group $group, ?Participant $actorParticipant = null): bool

@@ -175,7 +175,6 @@ it('allows panels to modify the conversations query', function () {
         $component->initializePanel(testPanelProvider()->getId());
 
         $method = new ReflectionMethod($component, 'loadConversationIds');
-        $method->setAccessible(true);
         $method->invoke($component);
 
         expect($component->conversationIds)->toBe([(int) $visibleConversation->getKey()]);

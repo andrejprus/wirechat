@@ -111,13 +111,7 @@ trait InteractsWithLinks
             return false;
         }
 
-        foreach ($matches[0] as $token) {
-            if ($this->resolveLinkToken($token) !== null) {
-                return true;
-            }
-        }
-
-        return false;
+        return array_any($matches[0], fn ($token) => $this->resolveLinkToken($token) !== null);
     }
 
     /**
@@ -189,7 +183,7 @@ trait InteractsWithLinks
             return null;
         }
 
-        return array_values(array_filter(array_map('strtolower', (array) $allowed)));
+        return array_values(array_filter(array_map(strtolower(...), (array) $allowed)));
     }
 
     private function linkifyPattern(): string

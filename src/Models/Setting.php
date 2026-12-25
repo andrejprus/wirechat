@@ -20,12 +20,14 @@ use Wirechat\Wirechat\Facades\Wirechat;
  */
 class Setting extends Model
 {
+    #[\Override]
     protected $fillable = [
         'owner_id',
         'owner_type',
         'data',
     ];
 
+    #[\Override]
     protected $casts = [
         'data' => 'array',
     ];

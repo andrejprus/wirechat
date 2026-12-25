@@ -245,7 +245,7 @@ trait InteractsWithWirechat
         }
 
         // Both request directions lock the same existing account row.
-        $participant = array_values($participants)[0];
+        $participant = array_first($participants);
         $participantConnection = $participant->getConnection();
 
         return $participantConnection->transaction(function () use ($participant, $participantConnection, $connection, $operation) {

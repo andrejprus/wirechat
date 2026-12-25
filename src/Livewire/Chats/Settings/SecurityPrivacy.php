@@ -13,6 +13,7 @@ class SecurityPrivacy extends SettingsPage
 
     public bool $readReceipts = true;
 
+    #[\Override]
     public function mount(): void
     {
         parent::mount();

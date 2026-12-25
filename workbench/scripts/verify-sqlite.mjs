@@ -5,7 +5,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { fileURLToPath } from 'node:url';
 
 const env = fileURLToPath(new URL('../demo-env.php', import.meta.url));
-const php = process.env.WIRECHAT_PHP ?? `${process.env.HOME}/Library/Application Support/envkit/bin/php85`;
+const php = process.env.WIRECHAT_PHP ?? `${process.env.HOME}/Library/Application Support/envkit/bin/php86`;
 const file = execFileSync(php, ['-r', 'require $argv[1]; echo getenv("DB_DATABASE");', '--', env], { encoding: 'utf8' });
 
 if (!existsSync(file)) throw new Error(`Missing database: ${file}`);

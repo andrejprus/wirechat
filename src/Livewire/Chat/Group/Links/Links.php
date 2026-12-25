@@ -3,32 +3,36 @@
 namespace Wirechat\Wirechat\Livewire\Chat\Group\Links;
 
 use Livewire\Attributes\Locked;
+use Livewire\Attributes\On;
 use Wirechat\Wirechat\Livewire\Concerns\CreatesGroupInvites;
 use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
 use Wirechat\Wirechat\Livewire\Concerns\ModalComponent;
+use Wirechat\Wirechat\Livewire\Concerns\ReauthorizesDialog;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Invite;
 use Wirechat\Wirechat\Models\Participant;
+use Wirechat\Wirechat\Support\Access;
 use Wirechat\Wirechat\Support\Enums\ToastType;
 
+#[On('refreshGroupInvites')]
 class Links extends ModalComponent
 {
     use CreatesGroupInvites;
     use HasPanel;
-
-    protected $listeners = [
-        'refreshGroupInvites' => '$refresh',
-    ];
+    use ReauthorizesDialog;
 
     #[Locked]
     public Conversation $conversation;
 
+    #[Locked]
     public $group;
 
     protected ?Participant $authParticipant = null;
 
+    #[Locked]
     public Invite $invite;
 
+    #[\Override]
     public static function modalAttributes(): array
     {
         return [
@@ -117,5 +121,11 @@ class Links extends ModalComponent
     protected function canUseInviteLinks(): bool
     {
         return (bool) ($this->authParticipant?->isAdmin() || $this->group?->allowsMembersToInviteOthersViaLink());
+    }
+
+    #[\Override]
+    protected function authorizeDialog(): void
+    {
+        abort_unless(Access::group(auth()->user(), 'inviteViaLink', $this->conversation->group), 403, 'You do not have permission to use group invite links');
     }
 }

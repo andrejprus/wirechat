@@ -1,5 +1,16 @@
 <?php
 
+use Wirechat\Wirechat\Livewire\Chat\Chat;
+use Wirechat\Wirechat\Livewire\Chat\Group\Members\Members;
+use Wirechat\Wirechat\Livewire\Chat\Info;
+use Wirechat\Wirechat\Livewire\Chats\Chats;
+use Wirechat\Wirechat\Livewire\Concerns\Widget;
+use Wirechat\Wirechat\Livewire\New\Group;
+use Wirechat\Wirechat\Models\Conversation;
+use Wirechat\Wirechat\Models\Participant;
+use Wirechat\Wirechat\Traits\Actionable;
+use Wirechat\Wirechat\Traits\Actor;
+
 arch('app')
     ->expect('Wirechat\Wirechat')
     ->not->toUse(['die', 'dd', 'dump']);
@@ -9,23 +20,23 @@ arch('Traits test ')
     ->toBeTraits();
 
 arch('Make sure Actor is only used in Participant Model')
-    ->expect('Wirechat\Wirechat\Traits\Actor')
-    ->toOnlyBeUsedIn('Wirechat\Wirechat\Models\Participant');
+    ->expect(Actor::class)
+    ->toOnlyBeUsedIn(Participant::class);
 
 arch('Make sure Actionable is used in Conversation Model')
-    ->expect('Wirechat\\Wirechat\\Traits\\Actionable')
-    ->toBeUsedIn('Wirechat\Wirechat\Models\Conversation');
+    ->expect(Actionable::class)
+    ->toBeUsedIn(Conversation::class);
 
 arch('Ensure Widget Trait is used in Components')
-    ->expect('Wirechat\\Wirechat\\Livewire\\Concerns\Widget')
+    ->expect(Widget::class)
     ->toBeUsedIn([
-        'Wirechat\Wirechat\Livewire\Chat\Chat',
-        'Wirechat\Wirechat\Livewire\Chats\Chats',
-        'Wirechat\Wirechat\Livewire\New\Chat',
-        'Wirechat\Wirechat\Livewire\New\Group',
+        Chat::class,
+        Chats::class,
+        Wirechat\Wirechat\Livewire\New\Chat::class,
+        Group::class,
         // 'Wirechat\Wirechat\Livewire\Chat\Group\Members\AddMembers',
-        'Wirechat\Wirechat\Livewire\Chat\Info',
-        'Wirechat\Wirechat\Livewire\Chat\Group\Members\Members',
+        Info::class,
+        Members::class,
     ]);
 
 it('js encodes dynamic blade action arguments', function () {

@@ -117,12 +117,7 @@ class PanelRegistry
                 $provider = $reflection->newInstanceWithoutConstructor();
                 $panel = $method->invoke($provider, Panel::make());
 
-                // Check if panel ID already exists to avoid duplicate registration
-                if (isset($this->panels[$panel->getId()])) {
-                    return $this->panels[$panel->getId()];
-                }
-
-                return $panel;
+                return $this->panels[$panel->getId()] ?? $panel;
             }
         }
 

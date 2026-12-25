@@ -7,6 +7,7 @@ use Livewire\Attributes\Locked;
 use Wirechat\Wirechat\Enums\Actions;
 use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
 use Wirechat\Wirechat\Livewire\Concerns\ModalComponent;
+use Wirechat\Wirechat\Livewire\Concerns\ReauthorizesDialog;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Participant;
 use Wirechat\Wirechat\Support\Enums\ToastType;
@@ -14,18 +15,22 @@ use Wirechat\Wirechat\Support\Enums\ToastType;
 class Banned extends ModalComponent
 {
     use HasPanel;
+    use ReauthorizesDialog;
 
     #[Locked]
     public Conversation $conversation;
 
+    #[Locked]
     public $group;
 
     public $search;
 
+    #[Locked]
     public $bannedMembers;
 
     protected ?Participant $authParticipant = null;
 
+    #[\Override]
     public static function modalAttributes(): array
     {
         return [
@@ -106,9 +111,7 @@ class Banned extends ModalComponent
                         $table = $query3->getModel()->getTable();
 
                         foreach ($searchableFields as $field) {
-                            if (! isset($columnCache[$table])) {
-                                $columnCache[$table] = Schema::getColumnListing($table);
-                            }
+                            $columnCache[$table] ??= Schema::getColumnListing($table);
 
                             if (in_array($field, $columnCache[$table])) {
                                 $query3->orWhere($field, 'LIKE', '%'.$this->search.'%');
@@ -120,5 +123,11 @@ class Banned extends ModalComponent
             ->latest('updated_at')
             ->get()
             ->values();
+    }
+
+    #[\Override]
+    protected function authorizeDialog(): void
+    {
+        $this->authorizeBannedMembersAccess('You do not have permission to view banned members');
     }
 }

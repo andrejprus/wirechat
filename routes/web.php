@@ -2,11 +2,19 @@
 
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Route;
+use Wirechat\Wirechat\Http\Controllers\AttachmentController;
 use Wirechat\Wirechat\Http\Controllers\InviteController;
 use Wirechat\Wirechat\PanelRegistry;
 
 Route::name('wirechat.')
     ->group(function () {
+        // Used when wirechat.storage.protect_attachments is on. It checks the
+        // panel's guards and the user's membership itself.
+        Route::get('/wirechat/attachments/{attachment}', [AttachmentController::class, 'show'])
+            ->middleware('web')
+            ->whereNumber('attachment')
+            ->name('attachment');
+
         $panels = app(PanelRegistry::class)->all();
         if (empty($panels)) {
             Log::warning('No panels registered in wirechatPanelRegistry');

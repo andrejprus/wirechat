@@ -10,6 +10,7 @@ use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Group;
 use Wirechat\Wirechat\Models\Message;
 use Wirechat\Wirechat\Models\Participant;
+use Wirechat\Wirechat\Panel;
 
 /**
  * The single place where Wirechat asks whether an actor may do something.
@@ -29,6 +30,15 @@ class Access
     {
         return $user !== null
             && static::inspect($user, 'createGroups', Wirechat::groupModelClass(), Wirechat::groupPolicyClass());
+    }
+
+    /**
+     * The user model's canAccessWirechatPanel() decides who may use a panel.
+     * A model without the method is not restricted.
+     */
+    public static function panel(Model|Authenticatable $user, Panel $panel): bool
+    {
+        return ! method_exists($user, 'canAccessWirechatPanel') || $user->canAccessWirechatPanel($panel);
     }
 
     /**
@@ -63,6 +73,15 @@ class Access
         $conversation = $context !== null && (string) $context->getKey() === (string) $message->conversation_id
             ? $context
             : $message->conversation;
+
+        // A policy must never see rights the user holds in another conversation.
+        if ($context !== null && $context !== $conversation) {
+            $context = $conversation;
+        }
+
+        if ($participant !== null && (string) $participant->conversation_id !== (string) $message->conversation_id) {
+            $participant = null;
+        }
 
         return $conversation !== null
             && static::isMember($user, $conversation, $participant)

@@ -29,7 +29,7 @@ describe('Getting conversations', function () {
 
             $conversationExists = $conversation->participants()
                 ->where('participantable_id', $auth->id)
-                ->where('participantable_type', get_class($auth))
+                ->where('participantable_type', $auth::class)
                 ->exists();
             expect($conversationExists)->toBe(true);
         }
@@ -149,13 +149,13 @@ describe('createConversationWith() ', function () {
         // assert partipant $auth
         expect($conversation->participants()
             ->where('participantable_id', $auth->id)
-            ->where('participantable_type', get_class($auth))
+            ->where('participantable_type', $auth::class)
             ->exists())->toBe(true);
 
         // assert partipant $receiver
         expect($conversation->participants()
             ->where('participantable_id', $receiver->id)
-            ->where('participantable_type', get_class($receiver))
+            ->where('participantable_type', $receiver::class)
             ->exists())->toBe(true);
 
     });
@@ -264,7 +264,7 @@ describe('createConversationWith() ', function () {
         foreach ($participants as $key => $participant) {
 
             expect($participant->participantable_id)->toBe($auth->id);
-            expect($participant->participantable_type)->toBe(get_class($auth));
+            expect($participant->participantable_type)->toBe($auth::class);
 
         }
 

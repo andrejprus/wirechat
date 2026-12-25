@@ -52,6 +52,7 @@ class Permissions extends ModalComponent
         return false;
     }
 
+    #[\Override]
     public static function modalAttributes(): array
     {
         return [

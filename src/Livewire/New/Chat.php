@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 use Wirechat\Wirechat\Http\Resources\WirechatUserResource;
 use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
 use Wirechat\Wirechat\Livewire\Concerns\ModalComponent;
+use Wirechat\Wirechat\Livewire\Concerns\RateLimitsActions;
 use Wirechat\Wirechat\Livewire\Concerns\ResolvesPanelSearchResults;
 use Wirechat\Wirechat\Livewire\Concerns\Widget;
 use Wirechat\Wirechat\Support\Enums\ToastType;
@@ -13,6 +14,7 @@ use Wirechat\Wirechat\Support\Enums\ToastType;
 class Chat extends ModalComponent
 {
     use HasPanel;
+    use RateLimitsActions;
     use ResolvesPanelSearchResults;
     use Widget;
 
@@ -20,6 +22,7 @@ class Chat extends ModalComponent
 
     public $search;
 
+    #[\Override]
     public static function modalAttributes(): array
     {
         return [
@@ -48,6 +51,10 @@ class Chat extends ModalComponent
         $model = $this->resolveMessageableSearchResult($id, $class);
 
         if ($model instanceof Model) {
+            if (! $this->withinRateLimit('chats')) {
+                return;
+            }
+
             $createdConversation = $this->panel()->hasMessageRequests()
                 ? auth()->user()->sendMessageRequestTo($model)
                 : auth()->user()->createConversationWith($model);

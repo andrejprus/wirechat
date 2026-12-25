@@ -11,7 +11,7 @@
         $canUseInviteLinks = ($authIsAdminInGroup || $group?->allowsMembersToInviteOthersViaLink()) && $this->panel()->hasGroupInvitations();
     @endphp
 
-    <section class="flex gap-3 z-10 items-center px-4 py-3 sticky top-0 bg-[var(--wc-light-primary)] dark:bg-[var(--wc-dark-primary)]">
+    <section class="flex gap-3 z-10 items-center px-7 py-3 sticky top-0 bg-[var(--wc-light-primary)] dark:bg-[var(--wc-dark-primary)]">
         <button wire:click="$dispatch('closeChatDrawer')" class="cursor-pointer rounded-full p-1.5 transition-colors hover:bg-zinc-100 dark:hover:bg-zinc-800 outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500"> <svg class="size-5"
                 xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8"
                 stroke="currentColor">
@@ -71,17 +71,17 @@
 
 
                 {{-- Form --}}
-                <div class="space-y-3 grid  overflow-x-hidden">
+                <div class="space-y-3 grid w-full overflow-x-hidden">
 
                     {{-- Form to update Group name  --}}
                     <form @dusk="edit_group_name_form" wire:submit="updateGroupName" x-data="{ editing: false }"
-                        class=" justify-center flex   items-center w-full gap-5 px-5 items-center">
+                        class="grid grid-cols-[1.25rem_minmax(0,1fr)_1.25rem] items-center w-full gap-3 px-8">
                         @csrf
 
-                        {{-- Left side input --}}
-                        <div class="   max-w-[90%] grid h-auto">
+                        <span class="w-5 shrink-0" aria-hidden="true"></span>
+                        <div class="min-w-0 grid h-auto">
                             <div x-show="!editing">
-                                <h4 dusk="form_group_name_when_not_editing" class="font-medium  break-all   whitespace-pre-line   text-2xl ">{{ $groupName }} </h4>
+                                <h4 dusk="form_group_name_when_not_editing" class="font-medium  wrap-anywhere   whitespace-pre-line   text-2xl ">{{ $groupName }} </h4>
                             </div>
 
                             <input x-cloak maxlength="110" x-show="editing" id='groupName' type="text"
@@ -95,7 +95,7 @@
                         </div>
 
                         {{-- Right Side --}}
-                        <span class=" items-center">
+                        <span class="flex items-center justify-end">
 
                             <button type="button" @click="editing=true" x-show="!editing">
                                 {{-- pencil/edit --}}
@@ -127,22 +127,23 @@
 
 
                 {{-- About --}}
-                <section class=" px-8 py-5 ">
+                <section class="w-full px-8 py-5">
                     <div @dusk="edit_description_section" x-data="{ editing: false }" @click.outside="editing=false"
-                        class="grid grid-cols-12 items-center">
+                        class="grid grid-cols-[1.25rem_minmax(0,1fr)_1.25rem] gap-3 items-center">
+                        <span aria-hidden="true"></span>
 
                         {{-- Left side input --}}
-                        <span class="col-span-11">
+                        <span class="min-w-0">
                             <div x-show="!editing">
                                 @if (empty($description))
                                     <p class="text-sm" style="color: var(--wirechat-primary-color)">{{ __('wirechat::chat.group.info.labels.add_description') }}  </p>
                                 @else
-                                    <p class="font-medium break-all   whitespace-pre-line ">{{ $description }}
+                                    <p class="font-medium wrap-anywhere   whitespace-pre-line ">{{ $description }}
                                     </p>
                                 @endif
                             </div>
 
-                            <textarea x-ref="groupDescriptionInput" x-cloak maxlength="501" x-show="editing" id='description' type="text" wire:model.blur='description'
+                            <textarea x-ref="groupDescriptionInput" x-cloak maxlength="501" x-show="editing" id='description' type="text" wire:model.live.blur='description'
                                 class="resize-none font-medium w-full border-0 px-0 py-0 py-0 border-b border-[var(--wc-light-border)] dark:border-[var(--wc-dark-border)] bg-inherit dark:text-white outline-hidden w-full focus:outline-hidden  focus:ring-0 hover:ring-0">
                             </textarea>
 
@@ -152,7 +153,7 @@
                         </span>
 
                         {{-- Right Side --}}
-                        <span class="col-span-1 flex items-center justify-end">
+                        <span class="flex items-center justify-end">
 
                             <button @click="editing=true" x-show="!editing">
                                 {{-- pencil/edit --}}
@@ -186,9 +187,9 @@
             {{-- Plain group information --}}
             <div @dusk="non_editable_group_information_section" class="flex  flex-col items-center gap-5 py-5 px-4  ">
                 <x-wirechat::avatar :src="$cover_url" class=" h-32 w-32 mx-auto" />
-                <h4 dusk="group_name" class="font-medium  break-all   whitespace-pre-line   text-2xl ">{{ $groupName }} </h4>
+                <h4 dusk="group_name" class="font-medium  wrap-anywhere   whitespace-pre-line   text-2xl ">{{ $groupName }} </h4>
                 <p class="mx-auto">{{ __('wirechat::chat.group.info.labels.members') }}  {{ $totalParticipants }} </p>
-                <p class="font-medium break-all   whitespace-pre-line ">{{ $description }} </p>
+                <p class="font-medium wrap-anywhere   whitespace-pre-line ">{{ $description }} </p>
             </div>
         @endif
 

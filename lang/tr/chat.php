@@ -211,6 +211,7 @@ return [
                 ],
             ],
             'messages' => [
+                'edit_not_allowed' => 'Bu grubu düzenleme izniniz yok.',
                 'invalid_conversation_type_error' => 'Yalnızca grup sohbetlerine izin verilir',
             ],
         ],
@@ -562,6 +563,8 @@ return [
                     ],
                 ],
                 'messages' => [
+                    'not_approved' => 'Onaylanmayan: :count. Grup dolu veya davet bağlantısı artık etkin değil.',
+                    'invite_inactive' => 'Bu davet bağlantısı artık etkin değil, bu yüzden istek onaylanamıyor.',
                     'approved_success' => 'Katılma isteği onaylandı.',
                     'approved_all_success' => '{1} :count katılma isteği onaylandı.|[2,*] :count katılma isteği onaylandı.',
                     'dismissed_success' => 'Katılma isteği reddedildi.',

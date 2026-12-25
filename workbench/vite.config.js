@@ -1,17 +1,23 @@
-import tailwindcss from '@tailwindcss/vite';
+import tailwindcss from '@tailwindcss/postcss';
+import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
 
 // Builds the two entries that the package layout loads through @vite().
 export default defineConfig({
     base: '/build/',
     publicDir: false,
-    plugins: [tailwindcss()],
+    css: {
+        // Runs after Sass. The @tailwindcss/vite plugin only reads .css files.
+        postcss: {
+            plugins: [tailwindcss({ base: fileURLToPath(new URL('.', import.meta.url)) })],
+        },
+    },
     build: {
         outDir: '../public/build',
         emptyOutDir: true,
         manifest: 'manifest.json',
         rollupOptions: {
-            input: ['resources/css/app.css', 'resources/js/app.js'],
+            input: ['resources/css/app.scss', 'resources/js/app.js'],
         },
     },
 });

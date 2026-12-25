@@ -1,6 +1,6 @@
 <div class="h-[calc(100vh_-_10rem)] sm:h-[450px] bg-[var(--wc-light-primary)] dark:bg-[var(--wc-dark-primary)] dark:text-white border border-[var(--wc-light-secondary)] dark:border-[var(--wc-dark-secondary)] overflow-y-auto overflow-x-hidden rounded-2xl">
     <header class="sticky top-0 bg-[var(--wc-light-primary)] dark:bg-[var(--wc-dark-primary)] z-10 p-2">
-        <div class="flex items-center pb-2">
+        <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-2 pb-2 [&>:first-child]:justify-self-start [&>:last-child]:justify-self-end">
             <x-wirechat::actions.close-modal>
                 <button class="p-2 ml-0 text-gray-600 hover:bg-[var(--wc-light-secondary)] dark:hover:bg-[var(--wc-dark-secondary)] dark:hover:text-white rounded-full hover:text-gray-800">
                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
@@ -9,7 +9,7 @@
                 </button>
             </x-wirechat::actions.close-modal>
 
-            <h3 class="text-sm mx-auto font-semibold">{{ __('wirechat::chat.group.invite_link.send_via_chat.heading.label') }}</h3>
+            <h3 class="text-sm text-center font-semibold">{{ __('wirechat::chat.group.invite_link.send_via_chat.heading.label') }}</h3>
 
             <button wire:click="save" wire:loading.attr="disabled" wire:target="save"
                 @disabled(count($selectedMembers) == 0)

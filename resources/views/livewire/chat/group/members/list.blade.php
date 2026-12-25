@@ -27,7 +27,7 @@
             </button>
             </x-wirechat::actions.close-modal>
 
-            <h3 class=" mx-auto font-semibold ">{{__('wirechat::chat.group.members.heading.label')}} </h3>
+            <h3 class=" mx-auto font-semibold ">{{__('wirechat::chat.group.members.heading.label')}} </h3><span class="size-9 shrink-0" aria-hidden="true"></span>
 
 
 
@@ -41,7 +41,7 @@
         </section>
 
         @if ($authIsAdminInGroup || $authIsOwner)
-            <section class="grid grid-cols-2 gap-2 pt-3">
+            <section class="flex flex-wrap gap-2 pt-3 whitespace-nowrap [&>*]:grow">
                 <x-wirechat::actions.open-modal component="wirechat.chat.group.members.past"
                     conversation="{{ $conversation?->id }}"  :panel="$this->panel">
                     <x-wirechat::button variant="filled"  type="button" class="w-full" >
@@ -93,16 +93,16 @@
                                 <x-wirechat::avatar src="{{ $participant->participantable->wirechat_avatar_url }}"
                                     class="w-10 h-10 shrink-0" />
 
-                                <div class="grid min-w-0 flex-1 grid-cols-12 gap-x-2">
-                                    <h6 @class(['transition-all truncate group-hover:underline col-span-10 min-w-0' ])>
+                                <div class="grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)_auto] gap-x-2">
+                                    <h6 @class(['transition-all truncate group-hover:underline col-start-1 min-w-0' ])>
                                         {{ $loopParticipantIsAuth ? 'You' : $participant->participantable->wirechat_name }}</h6>
                                         @if ($participant->isOwner()|| $participant->isAdmin())
-                                        <span  style="background-color: var(--wirechat-primary-color);" class=" flex items-center col-span-2 shrink-0 dark:text-white text-xs font-medium ml-auto px-2.5 py-px rounded-sm ">
+                                        <span  style="background-color: var(--wirechat-primary-color);" class=" col-start-2 row-start-1 row-span-2 self-center whitespace-nowrap shrink-0 dark:text-white text-xs font-medium ml-auto px-2.5 py-px rounded-sm ">
                                             {{$participant->isOwner()? __('wirechat::chat.group.members.labels.owner'): __('wirechat::chat.group.members.labels.admin')}}
                                         </span>
                                         @endif
                                         @if (filled($participant->participantable?->wirechat_subtitle))
-                                            <p class="col-span-10 min-w-0 truncate text-sm text-gray-500 dark:text-gray-400">
+                                            <p class="col-start-1 min-w-0 truncate text-sm text-gray-500 dark:text-gray-400">
                                                 {{ $participant->participantable?->wirechat_subtitle }}</p>
                                         @endif
 
@@ -111,7 +111,7 @@
                                 @if ($hasMemberActions)
                                     <div x-cloak x-show="openMemberMenu === memberMenuId" @click.stop
                                         x-anchor.bottom-end="$refs.button"
-                                        class="z-20 ml-auto shrink-0 bg-[var(--wc-light-secondary)] dark:bg-[var(--wc-dark-secondary)] border dark:border-zinc-700 py-4 shadow-lg rounded-md grid space-y-2 w-52">
+                                        class="z-20 ml-auto shrink-0 bg-[var(--wc-light-secondary)] dark:bg-[var(--wc-dark-secondary)] border dark:border-zinc-700 py-4 shadow-lg rounded-md grid space-y-2 w-max min-w-52 max-w-[calc(100vw-2rem)]">
                                         {{-- <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6 text-gray-600 dark:text-gray-300  w-6 h-6">
                                             <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
                                         </svg>   --}}

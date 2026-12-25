@@ -27,6 +27,7 @@ class User extends Authenticatable implements WirechatUser
      *
      * @var array<int, string>
      */
+    #[\Override]
     protected $fillable = [
         'name',
         'email',
@@ -38,6 +39,7 @@ class User extends Authenticatable implements WirechatUser
      *
      * @var array<int, string>
      */
+    #[\Override]
     protected $hidden = [
         'password',
         'remember_token',
@@ -48,6 +50,7 @@ class User extends Authenticatable implements WirechatUser
      *
      * @var array<string, string>
      */
+    #[\Override]
     protected $casts = [
         'email_verified_at' => 'datetime',
         'password' => 'hashed',
@@ -86,11 +89,13 @@ class User extends Authenticatable implements WirechatUser
         return $this->email;
     }
 
+    #[\Override]
     public function canCreateGroups(): bool
     {
         return $this->hasVerifiedEmail() == true;
     }
 
+    #[\Override]
     public function canCreateChats(): bool
     {
         return $this->hasVerifiedEmail() == true;
@@ -103,6 +108,7 @@ class User extends Authenticatable implements WirechatUser
         return ! in_array((string) $recipient->getKey(), $deniedRecipients, true);
     }
 
+    #[\Override]
     public function canAccessWirechatPanel(Panel $panel): bool
     {
         return $this->hasVerifiedEmail();

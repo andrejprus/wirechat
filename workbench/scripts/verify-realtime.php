@@ -12,6 +12,9 @@
  */
 
 use Illuminate\Contracts\Console\Kernel;
+use Wirechat\Wirechat\Events\MessageCreated;
+use Wirechat\Wirechat\Events\MessageDeleted;
+use Wirechat\Wirechat\Events\NotifyParticipant;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Helpers\MorphClassResolver;
 use Workbench\App\Models\User;
@@ -41,7 +44,7 @@ function check(bool $ok, string $label): void
 /** One visitor of the site, with its own cookie jar. */
 final class Visitor
 {
-    private CurlHandle $curl;
+    private readonly CurlHandle $curl;
 
     public string $csrf = '';
 
@@ -53,6 +56,8 @@ final class Visitor
             CURLOPT_RETURNTRANSFER => true,
             CURLOPT_FOLLOWLOCATION => true,
             CURLOPT_TIMEOUT => 30,
+            // PHP builds whose curl uses c-ares do not read the system resolver for .test names.
+            CURLOPT_RESOLVE => [HOST.':443:127.0.0.1'],
         ] + ($ca ? [CURLOPT_CAINFO => $ca] : []));
     }
 
@@ -79,8 +84,15 @@ final class Visitor
 
     public function signIn(string $email): static
     {
-        [$status] = $this->request(BASE.'/_workbench/login/'.$email);
-        check($status === 200, "signed in as {$email}");
+        [, $form] = $this->request(BASE.'/login');
+        preg_match('/name="_token" value="([^"]+)"/', $form, $token);
+        [$status, $html] = $this->request(BASE.'/login', http_build_query([
+            '_token' => $token[1] ?? '',
+            'email' => $email,
+            // The password of the seeded demo users.
+            'password' => 'password',
+        ]));
+        check($status === 200 && str_contains($html, 'wirechat.chats'), "signed in as {$email}");
 
         return $this;
     }
@@ -328,14 +340,14 @@ try {
     $chat = $sender->call($chat, 'sendMessage', updates: ['body' => $body]);
     $sent = Wirechat::messageModelClass()::where('body', $body)->latest('id')->firstOrFail();
 
-    $created = $socket->waitFor('Wirechat\Wirechat\Events\MessageCreated', $conversationChannel);
+    $created = $socket->waitFor(MessageCreated::class, $conversationChannel);
     check($created['data']['message']['id'] == $sent->getKey(), "MessageCreated arrived (message {$sent->getKey()})");
 
-    $notified = $socket->waitFor('Wirechat\Wirechat\Events\NotifyParticipant', $participantChannel);
+    $notified = $socket->waitFor(NotifyParticipant::class, $participantChannel);
     check($notified['data']['message']['body'] === $body, 'NotifyParticipant arrived with the text (chat list update)');
 
     $sender->call($chat, 'deleteForEveryone', [encrypt($sent->getKey())]);
-    $deleted = $socket->waitFor('Wirechat\Wirechat\Events\MessageDeleted', $conversationChannel);
+    $deleted = $socket->waitFor(MessageDeleted::class, $conversationChannel);
     check($deleted['data']['message']['id'] == $sent->getKey(), 'MessageDeleted arrived');
 
     echo "Realtime broadcasting verified\n";

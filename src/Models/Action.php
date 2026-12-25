@@ -45,6 +45,7 @@ class Action extends Model
 {
     use HasFactory;
 
+    #[\Override]
     protected $fillable = [
         'actor_id',
         'actor_type',
@@ -62,6 +63,7 @@ class Action extends Model
         parent::__construct($attributes);
     }
 
+    #[\Override]
     protected $casts = [
         'type' => Actions::class,
     ];

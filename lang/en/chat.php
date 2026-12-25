@@ -218,6 +218,7 @@ return [
                 ],
             ],
             'messages' => [
+                'edit_not_allowed' => 'You do not have permission to edit this group.',
                 'invalid_conversation_type_error' => 'Only group conversations allowed',
             ],
         ],
@@ -576,6 +577,8 @@ return [
                     ],
                 ],
                 'messages' => [
+                    'not_approved' => 'Not approved: :count. The group is full or the invite link is no longer active.',
+                    'invite_inactive' => 'This invite link is no longer active, so the request cannot be approved.',
                     'approved_success' => 'Join request approved.',
                     'approved_all_success' => '{1} :count join request approved.|[2,*] :count join requests approved.',
                     'dismissed_success' => 'Join request dismissed.',

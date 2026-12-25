@@ -13,6 +13,7 @@ use Workbench\App\Models\User;
 
 class NotificationTestRecipient extends User
 {
+    #[Override]
     protected $table = 'users';
 
     public function canAccessConversation(Conversation $conversation): bool

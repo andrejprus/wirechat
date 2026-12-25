@@ -14,11 +14,13 @@ use function Laravel\Prompts\text;
 
 class MakePanelCommand extends Command
 {
+    #[\Override]
     protected $signature = 'make:wirechat-panel {id?}';
 
+    #[\Override]
     protected $description = 'Create a new Wirechat panel provider';
 
-    protected bool $isLaravel11OrHigherWithBootstrapFile;
+    protected bool $hasBootstrapProvidersFile;
 
     public string $stubPath;
 
@@ -96,8 +98,7 @@ class MakePanelCommand extends Command
 
         file_put_contents($path, $stub);
 
-        $this->isLaravel11OrHigherWithBootstrapFile = version_compare(App::version(), '11.0', '>=') &&
-            file_exists(App::getBootstrapProvidersPath());
+        $this->hasBootstrapProvidersFile = file_exists(App::getBootstrapProvidersPath());
 
         try {
             $this->registerProvider($namespace, $className);
@@ -110,7 +111,7 @@ class MakePanelCommand extends Command
             return 1;
         }
 
-        if ($this->isLaravel11OrHigherWithBootstrapFile) {
+        if ($this->hasBootstrapProvidersFile) {
             $this->warn("We’ve tried to add [{$displayPath}] into your [bootstrap/providers.php] file. If you encounter errors accessing your panel, the automatic registration may have failed. In that case, please add it manually to the returned array.");
         } else {
             $this->warn("We’ve attempted to register [{$displayPath}] in your [config/app.php] providers list. If you run into issues, the change might not have applied correctly — you can always insert it yourself in the 'providers' array.");
@@ -123,7 +124,7 @@ class MakePanelCommand extends Command
     {
         $providerClass = "{$namespace}\\{$className}";
 
-        if ($this->isLaravel11OrHigherWithBootstrapFile) {
+        if ($this->hasBootstrapProvidersFile) {
             $bootstrapPath = App::getBootstrapProvidersPath();
             ServiceProvider::addProviderToBootstrapFile($providerClass, $bootstrapPath);
         } else {

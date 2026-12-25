@@ -1,11 +1,11 @@
 <div class="min-h-screen w-full bg-[var(--wc-light-primary)] dark:bg-[var(--wc-dark-primary)] text-gray-900 dark:text-white">
-    <section class="sticky top-0 z-10 flex items-center gap-4 border-b dark:border-zinc-700 bg-[var(--wc-light-primary)] dark:bg-[var(--wc-dark-primary)] px-5 py-4">
-        <button wire:click="$dispatch('closeChatDrawer')" class="focus:outline-hidden">
-            <svg class="h-7 w-7" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
+    <section class="sticky top-0 z-10 flex items-center gap-3 border-b dark:border-zinc-700 bg-[var(--wc-light-primary)] dark:bg-[var(--wc-dark-primary)] px-4 py-3">
+        <button wire:click="$dispatch('closeChatDrawer')" class="cursor-pointer rounded-full p-1.5 transition-colors hover:bg-zinc-100 dark:hover:bg-zinc-800 outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500">
+            <svg class="size-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
             </svg>
         </button>
-        <h3 class="text-lg font-medium">{{ __('wirechat::chat.group.invite_link.heading.label') }}</h3>
+        <h3 class="text-[15px] font-semibold">{{ __('wirechat::chat.group.invite_link.heading.label') }}</h3>
     </section>
 
     <section class="mx-auto flex max-w-3xl flex-col gap-6 px-5 py-8 sm:px-8">
@@ -42,7 +42,7 @@
                     @endif
                 </div>
 
-                <div class="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div class="mt-3 flex flex-wrap gap-3 whitespace-nowrap [&>*]:grow">
                     <x-wirechat::actions.copy
                         :value="$primaryInviteUrl"
                         :success-message="__('wirechat::chat.group.invite_link.messages.copied_success')"
@@ -117,7 +117,7 @@
                 </div>
             @endif
 
-            <div class="flex gap-2 text-sm text-start items-center">
+            <div class="flex flex-wrap gap-x-2 text-sm text-start items-center">
              <p class="text-sm leading-6 text-gray-600 dark:text-gray-300">
                 @if ($requiresAdminApproval)
                     {{ __('wirechat::chat.group.invite_link.labels.group_access_requires_approval') }}
@@ -132,7 +132,7 @@
                     :conversation="$conversation->id"
                     :panel="$this->panel"
                 >
-                    <x-wirechat::button variant="link">
+                    <x-wirechat::button variant="link" class="whitespace-nowrap">
                         {{ __('wirechat::chat.group.invite_link.actions.edit_permissions.label') }}
                     </x-wirechat::button>
                 </x-wirechat::actions.open-chat-drawer>

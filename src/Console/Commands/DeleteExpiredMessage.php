@@ -7,8 +7,10 @@ use Wirechat\Wirechat\Jobs\DeleteExpiredMessagesJob;
 
 class DeleteExpiredMessage extends Command
 {
+    #[\Override]
     protected $signature = 'wirechat:delete-expired';
 
+    #[\Override]
     protected $description = 'Deletes expired disappearing messages from conversations';
 
     public function handle()

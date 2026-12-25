@@ -5,14 +5,17 @@ namespace Wirechat\Wirechat\Livewire\Chat\Group\Links;
 use Livewire\Attributes\Locked;
 use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
 use Wirechat\Wirechat\Livewire\Concerns\ModalComponent;
+use Wirechat\Wirechat\Livewire\Concerns\ReauthorizesDialog;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Invite;
 use Wirechat\Wirechat\Models\Participant;
+use Wirechat\Wirechat\Support\Access;
 use Wirechat\Wirechat\Support\Enums\ToastType;
 
 class Show extends ModalComponent
 {
     use HasPanel;
+    use ReauthorizesDialog;
 
     #[Locked]
     public Conversation $conversation;
@@ -20,10 +23,12 @@ class Show extends ModalComponent
     #[Locked]
     public Invite $invite;
 
+    #[Locked]
     public $group;
 
     protected ?Participant $authParticipant = null;
 
+    #[\Override]
     public static function modalAttributes(): array
     {
         return [
@@ -80,5 +85,11 @@ class Show extends ModalComponent
             'inviteUrl' => $this->panel()->inviteRouteIfRegistered($this->invite->token),
             'canRevokeLink' => (bool) $this->conversation->participant(auth()->user())?->isAdmin() && ! $this->invite->is_primary,
         ]);
+    }
+
+    #[\Override]
+    protected function authorizeDialog(): void
+    {
+        abort_unless(Access::group(auth()->user(), 'manageInvites', $this->conversation->group), 403, 'You do not have permission to access invite links');
     }
 }

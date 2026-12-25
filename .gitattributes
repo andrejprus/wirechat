@@ -1,0 +1,6 @@
+# Left out of distribution archives (composer install --prefer-dist).
+/.gitattributes export-ignore
+/public export-ignore
+/testbench.yaml export-ignore
+/tests export-ignore
+/workbench export-ignore

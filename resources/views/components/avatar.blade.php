@@ -4,9 +4,11 @@
     x-data="{ loaded: false }"
 
     x-init="
-        if('{{ $src }}') {
+        const source = @js($src ? (string) $src : null);
+
+        if (source) {
             let img = new Image();
-            img.src = '{{ $src }}';
+            img.src = source;
             img.onload = () => loaded = true;
             img.onerror = () => loaded = false;
         }

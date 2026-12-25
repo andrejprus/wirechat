@@ -61,7 +61,7 @@ $unreadIndicatorType = $this->panel()->getUnreadIndicatorType();
         @else
         wire:navigate
          href="{{ $chatRoute }}" @endif
-            class="flex items-center gap-3 px-2.5 py-2.5 dark:hover:bg-[var(--wc-dark-secondary)]/60 hover:bg-[var(--wc-light-secondary)]/60 rounded-2xl transition-colors duration-150 relative w-full cursor-pointer outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500"
+            class="flex items-center gap-3 px-2 py-2.5 dark:hover:bg-[var(--wc-dark-secondary)]/60 hover:bg-[var(--wc-light-secondary)]/60 rounded-2xl transition-colors duration-150 relative w-full cursor-pointer outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500"
             :class="$wire.selectedConversationId == conversationID &&
                 'dark:bg-[var(--wc-dark-secondary)] bg-[var(--wc-light-secondary)]'">
 
@@ -81,7 +81,7 @@ $unreadIndicatorType = $this->panel()->getUnreadIndicatorType();
                         </h6>
 
                         @if ($conversation->isSelfConversation())
-                            <span class="font-medium dark:text-white">({{__('wirechat::chats.labels.you')  }})</span>
+                            <span class="text-[15px] font-medium dark:text-white">({{__('wirechat::chats.labels.you')  }})</span>
                         @endif
 
                     </div>
@@ -95,6 +95,7 @@ $unreadIndicatorType = $this->panel()->getUnreadIndicatorType();
 
                 {{-- Read status --}}
                 {{-- Only show if AUTH is NOT onwer of message --}}
+                <div @class(['flex shrink-0 justify-end', 'min-w-2.5' => $this->panel()->hasUnreadIndicator()])>
                 @if ($showUnreadStatus)
                     @if ($unreadIndicatorType === UnreadIndicatorType::Count)
                         <div x-show="selectedConversationId != conversationID" dusk="unreadMessagesCount" class="flex shrink-0 flex-col items-end text-center">
@@ -117,6 +118,7 @@ $unreadIndicatorType = $this->panel()->getUnreadIndicatorType();
                         </div>
                     @endif
                 @endif
+                </div>
 
 
             </aside>

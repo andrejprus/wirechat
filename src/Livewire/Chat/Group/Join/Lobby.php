@@ -2,10 +2,12 @@
 
 namespace Wirechat\Wirechat\Livewire\Chat\Group\Join;
 
+use Illuminate\Support\Facades\DB;
 use Livewire\Attributes\Locked;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
 use Wirechat\Wirechat\Livewire\Concerns\ModalComponent;
+use Wirechat\Wirechat\Livewire\Concerns\RateLimitsActions;
 use Wirechat\Wirechat\Livewire\Concerns\Widget;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Group;
@@ -15,6 +17,7 @@ use Wirechat\Wirechat\Support\Enums\ToastType;
 class Lobby extends ModalComponent
 {
     use HasPanel;
+    use RateLimitsActions;
     use Widget;
 
     #[Locked]
@@ -34,6 +37,7 @@ class Lobby extends ModalComponent
 
     public bool $joinBlocked = false;
 
+    #[\Override]
     public static function modalAttributes(): array
     {
         return [
@@ -121,6 +125,10 @@ class Lobby extends ModalComponent
             return null;
         }
 
+        if (! $this->withinRateLimit('join_requests')) {
+            return null;
+        }
+
         if ($this->requiresApproval) {
             $this->group->requestToJoin($auth, $this->invite);
             $this->syncState();
@@ -130,16 +138,34 @@ class Lobby extends ModalComponent
             return null;
         }
 
-        $hadPendingJoinRequest = $this->group->hasPendingJoinRequest($auth);
+        $joined = DB::connection($this->invite->getConnectionName())->transaction(function () use ($auth): bool {
+            // Locked so that two people cannot take the last use of a link.
+            $invite = $this->invite->newQuery()->whereKey($this->invite->getKey())->lockForUpdate()->first();
 
-        if ($hadPendingJoinRequest) {
-            $this->group->requestToJoin($auth, $this->invite);
-        }
+            if (! $invite?->isActive()) {
+                return false;
+            }
 
-        $this->conversation->join($auth);
+            $this->invite = $invite;
+            $hadPendingJoinRequest = $this->group->hasPendingJoinRequest($auth);
 
-        if (! $hadPendingJoinRequest) {
-            $this->invite?->markUsed();
+            if ($hadPendingJoinRequest) {
+                $this->group->requestToJoin($auth, $invite);
+            }
+
+            $this->conversation->join($auth);
+
+            if (! $hadPendingJoinRequest) {
+                $invite->markUsed();
+            }
+
+            return true;
+        });
+
+        if (! $joined) {
+            $this->dispatch('wirechat-toast', type: ToastType::Error->value, message: __('wirechat::chat.group.join.lobby.messages.invite_inactive'));
+
+            return null;
         }
 
         return $this->redirectAfterJoin();

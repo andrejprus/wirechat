@@ -45,9 +45,7 @@ class WirechatService
      */
     protected function getCachedTableName(string $modelKey, callable $modelFactory): string
     {
-        if (! isset($this->tableNames[$modelKey])) {
-            $this->tableNames[$modelKey] = $modelFactory()->getTable();
-        }
+        $this->tableNames[$modelKey] ??= $modelFactory()->getTable();
 
         return $this->tableNames[$modelKey];
     }

@@ -10,6 +10,73 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Breaking: minimum versions
+- PHP 8.6 or newer is required. The package no longer installs on PHP 8.2 to 8.5.
+- Only Laravel 13 and Livewire 4 are supported. Laravel 11 and 12 and Livewire 3 were dropped.
+- `Chat::_finishUpload()` is no longer overridden (it only served Livewire 3); Livewire's own `WithFileUploads` method is used, and the protected `isLivewireThree()` and `livewireFinishUpload()` methods are gone.
+- UUID conversation keys are always UUIDv7.
+- Class constants are typed. A subclass that redeclares `Attachment::GENERIC_MIME_TYPES`, `IMAGE_EXTENSIONS`, `VIDEO_EXTENSIONS` (`array`) or a panel `*_ROUTE_NAME` (`string`) constant must declare the same type, or PHP stops with a fatal error.
+- Code was modernised for the new minimum (typed constants, `#[\Override]`, `AttachmentMeta` is a `readonly` class, partial application and `clamp()`).
+
+### Livewire 4 idioms
+Component names, event names, mount arguments and channel names are unchanged.
+
+- Event listeners are declared with `#[On]`. `getListeners()` remains only for broadcast channels that depend on the panel's settings or the signed-in user (`Chat`, `Chats`, `Requests`); the `$listeners` properties are gone.
+- **Breaking if you extend a component:** a method you override loses its listener unless you repeat its `#[On]` attribute, and overriding `$listeners` or `getListeners()` no longer removes the listeners declared with `#[On]`.
+- Fixed: the group description is saved again when its field loses focus. Livewire 4 changed `wire:model.blur` to no longer send a request by itself. If you published this view, use `wire:model.live.blur`.
+
+### Breaking: the stylesheet is SCSS
+`resources/css/app.css` of the package was removed; it is now `resources/css/app.scss`. An application that still imports the old file fails to build after the update.
+
+Migrate by editing one line of your stylesheet:
+
+- Tailwind entry `resources/css/app.css` (the Laravel default), no Sass needed:
+  `@import '../../vendor/wirechat/wirechat/resources/css/app.scss';`
+- Your own SCSS entry: see "Stylesheet" in the README. Set `wirechat.stylesheet` to its path so that the package layout loads it.
+
+A new run of `php artisan wirechat:install` also rewrites the import, but it is the whole installer: it publishes the migrations again, runs `storage:link`, and asks before overwriting the config and the `chats` panel provider (answer "no" to both, or you lose your changes). It creates that provider if your panel has another name.
+
+### Interface
+- Alignment fixes across the chat, drawers and dialogs; dialog titles are centred and long sender and file names are shortened.
+- The embeddable widget switches between one and two columns by its own width (container queries), not the window's.
+- Image messages with stored dimensions take the shape of the image, without bars around it (images without them look as before).
+- Demo only: logo and favicon (`public/brand/`), and icons with a show-password button on the sign-in pages.
+
+### Security
+- A signed-in user could make the modal, drawer or widget mount any Livewire component with chosen arguments. Their component lists can no longer be written from the browser.
+- Removed, banned and exited members could keep posting from an open tab. Muted members could post, and a custom `sendMessage` policy was skipped for new messages and likes.
+- A group admin could delete messages of other conversations, including private chats.
+- Outsiders could list the members of any group and read the names of groups through the chat list.
+- Any member could rename a group or change its description and photo.
+- The browser could switch a component to another panel, and `canAccessWirechatPanel()` was not applied to broadcast channels or components.
+- The group member limit was not applied to new groups, joining by link, approving join requests or `addParticipant()`.
+- An avatar URL could run script in the page.
+- Open group dialogs now re-check the user's role on every request.
+- A join request can no longer be approved once its invite link is revoked, expired or used up, and two people can no longer take the last use of a link.
+- Disabling `deleteChatAction()` now also blocks the call behind the button.
+
+### Added
+- `maxMessageLength()` panel option (default 1700 characters) for new and edited messages.
+- `wirechat.rate_limits` config for new chats, invite links sent, new groups and joins through links.
+- `wirechat.storage.protect_attachments` config (off by default) to serve message attachments only to members of the conversation.
+- `Access::panel()`.
+
+### Behaviour changes
+- `GroupPolicy::editGroupInfo()` now returns `true` only for admins, or for members when the group allows them to edit its information. Custom policies that call the parent are affected.
+- `addParticipant()` and `join()` abort with 422 when the group is at `maxGroupMembers()` (default 50), also when called from your own code.
+- The member limit counts the owner. A new group can hold the owner and `maxGroupMembers() - 1` others, and the add-members counter includes the owner.
+- Users rejected by `canAccessWirechatPanel()` get 403 from components. The widget renders empty for them instead.
+- The member list component requires membership.
+- `deleteForEveryone()` and `deleteForMe()` only accept messages of the open conversation.
+- `deleteChat` on the chat info panel returns 403 unless `deleteChatAction()` is enabled.
+- Livewire properties that hold component lists, the panel, chat and dialog state are `#[Locked]`. Tests or code that set them from the browser now fail.
+- Join requests left pending behind a reset or revoked link can only be dismissed.
+- Messages and edits longer than 1700 characters are rejected on the server. Raise `maxMessageLength()` if your published views allow more.
+- The new rate limits are on by default: per minute 30 new chats, 30 invite links, 10 new groups and 10 joins through links.
+- `addParticipant()` and `join()` use the limit of the current panel, or of the default panel where there is none, such as jobs and commands.
+- A user who loses access while a chat or group dialog is open gets 403 on the next request.
+- The distribution archive no longer includes `public/`, `tests/`, `workbench/` and `testbench.yaml`.
+
 ### Added
 - Added notification settings toggles for turning all notifications off and for notification sound; the realtime notification payload now includes a `sound` key.
 - Added a read receipts privacy setting that omits a participant's `conversation_read_at` from data shared with other users.

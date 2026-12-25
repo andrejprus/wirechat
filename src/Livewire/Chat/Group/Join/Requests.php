@@ -4,28 +4,36 @@ namespace Wirechat\Wirechat\Livewire\Chat\Group\Join;
 
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\DB;
 use Livewire\Attributes\Locked;
+use Symfony\Component\HttpKernel\Exception\HttpException;
 use Wirechat\Wirechat\Enums\JoinRequestStatus;
+use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Livewire\Chat\Group\Info;
 use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
 use Wirechat\Wirechat\Livewire\Concerns\ModalComponent;
+use Wirechat\Wirechat\Livewire\Concerns\ReauthorizesDialog;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Participant;
+use Wirechat\Wirechat\Support\Access;
 use Wirechat\Wirechat\Support\Enums\ToastType;
 
 class Requests extends ModalComponent
 {
     use HasPanel;
+    use ReauthorizesDialog;
 
     #[Locked]
     public Conversation $conversation;
 
     public int $visibleRequestCount = 5;
 
+    #[Locked]
     public array $loadedRequestIds = [];
 
     public bool $hasMoreRequests = false;
 
+    #[Locked]
     public $group;
 
     protected ?Participant $authParticipant = null;
@@ -34,6 +42,7 @@ class Requests extends ModalComponent
 
     protected int $bulkActionChunkSize = 100;
 
+    #[\Override]
     public static function modalAttributes(): array
     {
         return [
@@ -90,25 +99,41 @@ class Requests extends ModalComponent
     {
         $reviewedBy = $this->authorizeAdmin();
         $approvedCount = 0;
+        $refusedCount = 0;
 
         $this->group->pendingJoinRequests()
             ->with(['requester', 'invite'])
             ->orderBy('id')
-            ->chunkById($this->bulkActionChunkSize, function ($requests) use (&$approvedCount, $reviewedBy) {
+            ->chunkById($this->bulkActionChunkSize, function ($requests) use (&$approvedCount, &$refusedCount, $reviewedBy) {
                 foreach ($requests as $request) {
-                    $this->reviewRequest($request, $reviewedBy);
-                    $approvedCount++;
+                    // A full group or a dead link leaves that request pending.
+                    try {
+                        $this->reviewRequest($request, $reviewedBy);
+                        $approvedCount++;
+                    } catch (HttpException) {
+                        $refusedCount++;
+                    }
                 }
             });
 
         $this->syncLoadedRequests();
         $this->refreshSurfaces();
 
+        $messages = [];
+
         if ($approvedCount > 0) {
+            $messages[] = trans_choice('wirechat::chat.group.join.requests.messages.approved_all_success', $approvedCount, ['count' => $approvedCount]);
+        }
+
+        if ($refusedCount > 0) {
+            $messages[] = __('wirechat::chat.group.join.requests.messages.not_approved', ['count' => $refusedCount]);
+        }
+
+        if ($messages !== []) {
             $this->dispatch(
                 'wirechat-toast',
-                type: ToastType::Success->value,
-                message: trans_choice('wirechat::chat.group.join.requests.messages.approved_all_success', $approvedCount, ['count' => $approvedCount]),
+                type: ($refusedCount > 0 ? ToastType::Warning : ToastType::Success)->value,
+                message: implode(' ', $messages),
             );
 
             $this->dispatch('refreshGroupInfo')->to(Info::class);
@@ -187,15 +212,28 @@ class Requests extends ModalComponent
     {
         $requester = $request->requester;
 
-        if ($requester instanceof Model) {
-            if (! $requester->belongsToConversation($this->conversation)) {
-                $this->conversation->join($requester, $reviewedBy);
-            } else {
-                $request->approve($reviewedBy);
-            }
-        } else {
+        if (! $requester instanceof Model) {
             $request->dismiss($reviewedBy);
+
+            return;
         }
+
+        if ($requester->belongsToConversation($this->conversation)) {
+            $request->approve($reviewedBy);
+
+            return;
+        }
+
+        DB::connection($request->getConnectionName())->transaction(function () use ($request, $requester, $reviewedBy): void {
+            // A request made through a link dies with the link.
+            if ($request->invite_id !== null) {
+                $invite = Wirechat::inviteModelClass()::query()->whereKey($request->invite_id)->lockForUpdate()->first();
+
+                abort_unless((bool) $invite?->isActive(), 410, __('wirechat::chat.group.join.requests.messages.invite_inactive'));
+            }
+
+            $this->conversation->join($requester, $reviewedBy);
+        });
     }
 
     protected function refreshSurfaces(): void
@@ -222,7 +260,7 @@ class Requests extends ModalComponent
             ->pluck('id')
             ->all();
 
-        $this->loadedRequestIds = array_values(array_map('intval', $currentPendingIds));
+        $this->loadedRequestIds = array_values(array_map(intval(...), $currentPendingIds));
 
         while (count($this->loadedRequestIds) < $this->visibleRequestCount) {
             $missingCount = $this->visibleRequestCount - count($this->loadedRequestIds);
@@ -239,12 +277,18 @@ class Requests extends ModalComponent
 
             $this->loadedRequestIds = array_values(array_unique([
                 ...$this->loadedRequestIds,
-                ...array_map('intval', $nextRequestIds),
+                ...array_map(intval(...), $nextRequestIds),
             ]));
         }
 
         $this->hasMoreRequests = $this->pendingRequestsQuery()
             ->when($this->loadedRequestIds !== [], fn ($query) => $query->whereNotIn('id', $this->loadedRequestIds))
             ->exists();
+    }
+
+    #[\Override]
+    protected function authorizeDialog(): void
+    {
+        abort_unless(Access::group(auth()->user(), 'manageJoinRequests', $this->conversation->group), 403, 'Only admins can manage join requests.');
     }
 }

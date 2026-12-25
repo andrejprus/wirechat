@@ -68,6 +68,7 @@ class Participant extends Model
     use Actor;
     use HasFactory;
 
+    #[\Override]
     protected $fillable = [
         'conversation_id',
         'participantable_id',
@@ -81,6 +82,7 @@ class Participant extends Model
         'meta',
     ];
 
+    #[\Override]
     protected $casts = [
         'role' => ParticipantRole::class,
         'exited_at' => 'datetime',
@@ -101,6 +103,7 @@ class Participant extends Model
     /**
      * Scope to exclude exited participants by default.
      */
+    #[\Override]
     protected static function booted()
     {
         static::addGlobalScope('withoutExited', function ($query) {

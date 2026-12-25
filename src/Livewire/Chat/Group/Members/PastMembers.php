@@ -8,20 +8,25 @@ use Livewire\Attributes\Locked;
 use Wirechat\Wirechat\Enums\Actions;
 use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
 use Wirechat\Wirechat\Livewire\Concerns\ModalComponent;
+use Wirechat\Wirechat\Livewire\Concerns\ReauthorizesDialog;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Participant;
+use Wirechat\Wirechat\Support\Access;
 
 class PastMembers extends ModalComponent
 {
     use HasPanel;
+    use ReauthorizesDialog;
 
     #[Locked]
     public Conversation $conversation;
 
+    #[Locked]
     public $group;
 
     public $search;
 
+    #[Locked]
     public $pastMembers;
 
     public int $perPage = 10;
@@ -32,6 +37,7 @@ class PastMembers extends ModalComponent
 
     protected ?Participant $authParticipant = null;
 
+    #[\Override]
     public static function modalAttributes(): array
     {
         return [
@@ -87,7 +93,7 @@ class PastMembers extends ModalComponent
         $searchableFields = $this->panel()->getSearchableAttributes();
         $columnCache = [];
 
-        $this->pastMembers = $this->pastMembers ?? collect();
+        $this->pastMembers ??= collect();
         if ($this->page === 1) {
             $this->pastMembers = collect();
         }
@@ -112,9 +118,7 @@ class PastMembers extends ModalComponent
                         $table = $query3->getModel()->getTable();
 
                         foreach ($searchableFields as $field) {
-                            if (! isset($columnCache[$table])) {
-                                $columnCache[$table] = Schema::getColumnListing($table);
-                            }
+                            $columnCache[$table] ??= Schema::getColumnListing($table);
 
                             if (in_array($field, $columnCache[$table])) {
                                 $query3->orWhere($field, 'LIKE', '%'.$this->search.'%');
@@ -138,5 +142,11 @@ class PastMembers extends ModalComponent
         $this->canLoadMore = $participants->hasMorePages();
 
         return $this->pastMembers->count() - $beforeCount;
+    }
+
+    #[\Override]
+    protected function authorizeDialog(): void
+    {
+        abort_unless(Access::group(auth()->user(), 'manageMembers', $this->conversation->group), 403, 'You do not have permission to view past members');
     }
 }

@@ -33,28 +33,28 @@ trait HasRoutes
      *
      * @const string
      */
-    public const CHATS_ROUTE_NAME = 'chats';
+    public const string CHATS_ROUTE_NAME = 'chats';
 
     /**
      * Route name for the chat show route.
      *
      * @const string
      */
-    public const CHAT_ROUTE_NAME = 'chat';
+    public const string CHAT_ROUTE_NAME = 'chat';
 
     /**
      * Route name for the invite preview route.
      *
      * @const string
      */
-    public const INVITE_SHOW_ROUTE_NAME = 'invite.show';
+    public const string INVITE_SHOW_ROUTE_NAME = 'invite.show';
 
     /**
      * Route name for the invite join route.
      *
      * @const string
      */
-    public const INVITE_JOIN_ROUTE_NAME = 'invite.join';
+    public const string INVITE_JOIN_ROUTE_NAME = 'invite.join';
 
     /**
      * Check if panel has registered routes

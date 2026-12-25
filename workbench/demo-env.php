@@ -7,11 +7,35 @@
 
 $root = dirname(__DIR__);
 
+// A random key, generated once into a git-ignored file.
+$demoKey = static function (string $file): string {
+    if (! is_file($file) || filesize($file) === 0) {
+        is_dir(dirname($file)) || mkdir(dirname($file), 0755, true);
+        $draft = $file.'.'.getmypid();
+        touch($draft);
+        chmod($draft, 0600);
+        file_put_contents($draft, 'base64:'.base64_encode(random_bytes(32)));
+        // Fails when another request wrote the key first, which then wins.
+        @link($draft, $file);
+        unlink($draft);
+    }
+
+    return trim((string) file_get_contents($file));
+};
+
 foreach ([
     'WIRECHAT_DEMO' => 'true',
     'APP_URL' => 'https://wirechat.test',
-    // Testbench's public default key; web requests do not get it on their own.
-    'APP_KEY' => 'AckfSECXIvnK5r28GVIWUAxmbBSjTsmF',
+    'APP_NAME' => 'Wirechat',
+    'SESSION_SECURE_COOKIE' => 'true',
+    // Mail (password reset links) goes to EnvKit's Mailpit, never further.
+    'MAIL_MAILER' => 'smtp',
+    'MAIL_HOST' => '127.0.0.1',
+    'MAIL_PORT' => '1025',
+    'MAIL_FROM_ADDRESS' => 'demo@wirechat.test',
+    'MAIL_FROM_NAME' => 'Wirechat',
+    // Web requests get no key from Testbench on their own.
+    'APP_KEY' => $demoKey($root.'/workbench/storage/demo-app.key'),
     'DB_CONNECTION' => 'sqlite',
     'DB_DATABASE' => $root.'/workbench/database/database.sqlite',
     'SESSION_DRIVER' => 'file',
@@ -35,4 +59,4 @@ foreach ([
 }
 
 is_dir($_ENV['VIEW_COMPILED_PATH']) || mkdir($_ENV['VIEW_COMPILED_PATH'], 0755, true);
-unset($root, $key, $value);
+unset($root, $key, $value, $demoKey);

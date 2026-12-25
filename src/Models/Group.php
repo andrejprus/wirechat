@@ -60,6 +60,7 @@ class Group extends Model
 {
     use HasFactory;
 
+    #[\Override]
     protected $fillable = [
         'conversation_id',
         'name',
@@ -68,6 +69,7 @@ class Group extends Model
         'meta',
     ];
 
+    #[\Override]
     protected $casts = [
         'type' => GroupType::class,
         'allow_members_to_send_messages' => 'boolean',
@@ -84,6 +86,7 @@ class Group extends Model
         parent::__construct($attributes);
     }
 
+    #[\Override]
     protected static function booted(): void
     {
         static::deleted(function ($group) {

@@ -8,16 +8,16 @@ use Symfony\Component\Process\ExecutableFinder;
 use Symfony\Component\Process\Process;
 use Throwable;
 
-final class AttachmentMeta
+final readonly class AttachmentMeta
 {
     /**
      * @param  array<string, mixed>|null  $image
      * @param  array<string, mixed>|null  $video
      */
     private function __construct(
-        private readonly ?int $size,
-        private readonly ?array $image = null,
-        private readonly ?array $video = null,
+        private ?int $size,
+        private ?array $image = null,
+        private ?array $video = null,
     ) {}
 
     public static function fromUploadedFile(UploadedFile $file, string $mimeType): self

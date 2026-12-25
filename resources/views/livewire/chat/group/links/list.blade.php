@@ -1,7 +1,7 @@
 <x-wirechat::section
     :title="__('wirechat::chat.group.invite_link.labels.additional_links')"
     :description="__('wirechat::chat.group.invite_link.labels.additional_links_helper')"
-    class="space-y-4"
+    class="space-y-4 p-5"
 >
     <x-slot:actions>
         <x-wirechat::actions.open-modal

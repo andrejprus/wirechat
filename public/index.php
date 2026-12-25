@@ -7,6 +7,10 @@
 
 use Illuminate\Http\Request;
 
+// Notices raised before Laravel handles errors go to the log, never into a page.
+ini_set('display_errors', '0');
+ini_set('log_errors', '1');
+
 define('LARAVEL_START', microtime(true));
 define('TESTBENCH_WORKING_PATH', dirname(__DIR__));
 

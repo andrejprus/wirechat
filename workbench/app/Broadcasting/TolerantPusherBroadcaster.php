@@ -11,6 +11,7 @@ use Illuminate\Broadcasting\BroadcastException;
  */
 class TolerantPusherBroadcaster extends PusherBroadcaster
 {
+    #[\Override]
     public function broadcast(array $channels, $event, array $payload = [])
     {
         try {

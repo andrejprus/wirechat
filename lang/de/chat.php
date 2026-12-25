@@ -218,6 +218,7 @@ return [
                 ],
             ],
             'messages' => [
+                'edit_not_allowed' => 'Du darfst diese Gruppe nicht bearbeiten.',
                 'invalid_conversation_type_error' => 'Nur Gruppenkonversationen erlaubt',
             ],
         ],
@@ -576,6 +577,8 @@ return [
                     ],
                 ],
                 'messages' => [
+                    'not_approved' => 'Nicht angenommen: :count. Die Gruppe ist voll oder der Einladungslink ist nicht mehr aktiv.',
+                    'invite_inactive' => 'Dieser Einladungslink ist nicht mehr aktiv, daher kann die Anfrage nicht angenommen werden.',
                     'approved_success' => 'Beitrittsanfrage genehmigt.',
                     'approved_all_success' => '{1} :count Beitrittsanfrage genehmigt.|[2,*] :count Beitrittsanfragen genehmigt.',
                     'dismissed_success' => 'Beitrittsanfrage abgelehnt.',

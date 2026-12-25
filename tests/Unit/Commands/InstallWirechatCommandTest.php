@@ -5,12 +5,12 @@ beforeEach(function () {
 
     $this->filePath = app_path('Providers/Wirechat/ChatsPanelProvider.php');
     $this->cssPath = resource_path('css/app.css');
-    $this->isLaravel11OrHigherWithBootstrapFile = version_compare(App::version(), '11.0', '>=') &&
-        /** @phpstan-ignore-next-line */
+    $this->scssPath = resource_path('css/app.scss');
+    $this->hasBootstrapProvidersFile = /** @phpstan-ignore-next-line */
         file_exists(App::getBootstrapProvidersPath());
 
     // Save a copy of the original providers file
-    $this->providersFile = $this->isLaravel11OrHigherWithBootstrapFile
+    $this->providersFile = $this->hasBootstrapProvidersFile
         ? App::getBootstrapProvidersPath()
         : config_path('app.php');
 
@@ -19,6 +19,10 @@ beforeEach(function () {
         : null;
     $this->originalCssContent = File::exists($this->cssPath)
         ? File::get($this->cssPath)
+        : null;
+
+    $this->originalScssContent = File::exists($this->scssPath)
+        ? File::get($this->scssPath)
         : null;
 
     // Delete config
@@ -46,6 +50,12 @@ afterEach(function () {
         File::put($this->cssPath, $this->originalCssContent);
     } elseif (File::exists($this->cssPath)) {
         File::delete($this->cssPath);
+    }
+
+    if ($this->originalScssContent !== null) {
+        File::put($this->scssPath, $this->originalScssContent);
+    } elseif (File::exists($this->scssPath)) {
+        File::delete($this->scssPath);
     }
 });
 
@@ -117,7 +127,7 @@ test('it adds the free package stylesheet import to app css', function () {
 
     expect(File::get($this->cssPath))->toContain(implode(PHP_EOL, [
         "@import 'tailwindcss';",
-        "@import '../../vendor/wirechat/wirechat/resources/css/app.css';",
+        "@import '../../vendor/wirechat/wirechat/resources/css/app.scss';",
         '',
         "@source '../views/**/*.blade.php';",
     ]));
@@ -135,5 +145,52 @@ test('it does not add the free package stylesheet import when pro stylesheet is 
 
     expect(File::get($this->cssPath))
         ->toContain('vendor/wirechat/wirechat-pro/resources/css/app.css')
-        ->not->toContain('vendor/wirechat/wirechat/resources/css/app.css');
+        ->not->toContain('vendor/wirechat/wirechat/resources/css/app.scss');
+});
+
+test('it replaces the old css import of the package once', function () {
+    File::ensureDirectoryExists(dirname($this->cssPath));
+    File::delete($this->scssPath);
+    File::put($this->cssPath, "@import 'tailwindcss';\n@import \"../../vendor/wirechat/wirechat/resources/css/app.css\" layer(chat);\n");
+
+    $this->artisan('wirechat:install');
+    File::delete([config_path('wirechat.php'), $this->filePath]);
+    $this->artisan('wirechat:install');
+
+    expect(File::get($this->cssPath))
+        ->toBe("@import 'tailwindcss';\n@import '../../vendor/wirechat/wirechat/resources/css/app.scss' layer(chat);\n");
+});
+
+test('it adds a url import to an scss entry so that sass passes it through', function () {
+    File::ensureDirectoryExists(dirname($this->scssPath));
+    File::delete($this->cssPath);
+    File::put($this->scssPath, "@import 'tailwindcss/index.css';\n");
+
+    $this->artisan('wirechat:install');
+
+    expect(File::get($this->scssPath))->toContain(implode(PHP_EOL, [
+        "@import 'tailwindcss/index.css';",
+        "@import url('../../vendor/wirechat/wirechat/resources/css/app.scss');",
+    ]));
+});
+
+test('it rewrites an old css import in an scss entry to the url form', function () {
+    File::ensureDirectoryExists(dirname($this->scssPath));
+    File::delete($this->cssPath);
+    File::put($this->scssPath, "@import 'tailwindcss/index.css';\n@import '../../vendor/wirechat/wirechat/resources/css/app.css';\n");
+
+    $this->artisan('wirechat:install');
+
+    expect(File::get($this->scssPath))
+        ->toBe("@import 'tailwindcss/index.css';\n@import url('../../vendor/wirechat/wirechat/resources/css/app.scss');\n");
+});
+
+test('it leaves an scss file without a tailwind import alone', function () {
+    File::ensureDirectoryExists(dirname($this->scssPath));
+    File::delete($this->cssPath);
+    File::put($this->scssPath, "@use 'variables';\n");
+
+    $this->artisan('wirechat:install');
+
+    expect(File::get($this->scssPath))->toBe("@use 'variables';\n");
 });

@@ -2,12 +2,16 @@
 
 namespace Wirechat\Wirechat\Livewire\New;
 
+use Illuminate\Support\Facades\DB;
+use Livewire\Attributes\Locked;
 use Livewire\Attributes\Validate;
 use Livewire\WithFileUploads;
+use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Http\Resources\WirechatUserResource;
 use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
 use Wirechat\Wirechat\Livewire\Concerns\ModalComponent;
 use Wirechat\Wirechat\Livewire\Concerns\ProtectsGroupAddPrivacy;
+use Wirechat\Wirechat\Livewire\Concerns\RateLimitsActions;
 use Wirechat\Wirechat\Livewire\Concerns\ResolvesPanelSearchResults;
 use Wirechat\Wirechat\Livewire\Concerns\Widget;
 use Wirechat\Wirechat\Support\Access;
@@ -17,6 +21,7 @@ class Group extends ModalComponent
 {
     use HasPanel;
     use ProtectsGroupAddPrivacy;
+    use RateLimitsActions;
     use ResolvesPanelSearchResults;
     use Widget;
     use WithFileUploads;
@@ -25,6 +30,7 @@ class Group extends ModalComponent
 
     public $search;
 
+    #[Locked]
     public $selectedMembers;
 
     #[Validate('required')]
@@ -62,6 +68,7 @@ class Group extends ModalComponent
         $this->reset('photo');
     }
 
+    #[\Override]
     public static function modalAttributes(): array
     {
         return [
@@ -103,6 +110,12 @@ class Group extends ModalComponent
 
             if ($model) {
                 if (! $this->selectedMembers->contains(fn ($member) => (string) $member->getKey() === (string) $model->getKey() && $member->getMorphClass() === $model->getMorphClass())) {
+                    if (! $model->is(auth()->user()) && $this->memberCountWithOwner() >= $this->panel()->getMaxGroupMembers()) {
+                        $this->dispatch('show-member-limit-error');
+
+                        return;
+                    }
+
                     $this->selectedMembers->push($model);
                 }
             }
@@ -136,7 +149,7 @@ class Group extends ModalComponent
 
         if ($model) {
             // validte members count
-            if (count($this->selectedMembers) >= $this->panel()->getMaxGroupMembers()) {
+            if (! $model->is(auth()->user()) && $this->memberCountWithOwner() >= $this->panel()->getMaxGroupMembers()) {
                 return $this->dispatch('show-member-limit-error');
             }
 
@@ -144,6 +157,12 @@ class Group extends ModalComponent
             $this->selectedMembers->push($model);
 
         }
+    }
+
+    /** The members the new group would have: the owner and everyone selected. */
+    private function memberCountWithOwner(): int
+    {
+        return 1 + $this->selectedMembers->reject(fn ($member) => $member->is(auth()->user()))->count();
     }
 
     public function validateDetails()
@@ -171,19 +190,32 @@ class Group extends ModalComponent
             $this->authorizeCanBeAddedToGroups($participant);
         }
 
-        // create group
-        /* @var $conversation */
-        $conversation = auth()->user()->createGroup($this->name, $this->description, $this->photo);
+        if ($this->memberCountWithOwner() > $this->panel()->getMaxGroupMembers()) {
+            $this->dispatch('show-member-limit-error');
 
-        // Add participants
-        foreach ($this->selectedMembers as $participant) {
-            // make sure user does not belong to conversation already
-            // mostly this is the auth user
-            $alreadyExists = $conversation->participants()->where('participantable_id', $participant->id)->where('participantable_type', $participant->getMorphClass())->exists();
-            if (! $alreadyExists) {
-                $conversation->addParticipant($participant);
-            }
+            return;
         }
+
+        if (! $this->withinRateLimit('groups')) {
+            return;
+        }
+
+        // create group
+        $conversation = DB::connection(Wirechat::conversationModel()->getConnectionName())->transaction(function () {
+            $conversation = auth()->user()->createGroup($this->name, $this->description, $this->photo);
+
+            // Add participants
+            foreach ($this->selectedMembers as $participant) {
+                // make sure user does not belong to conversation already
+                // mostly this is the auth user
+                $alreadyExists = $conversation->participants()->where('participantable_id', $participant->id)->where('participantable_type', $participant->getMorphClass())->exists();
+                if (! $alreadyExists) {
+                    $conversation->addParticipant($participant);
+                }
+            }
+
+            return $conversation;
+        });
 
         // close dialog
         // The froce close is importnat because it will close all dialogs including parents or children

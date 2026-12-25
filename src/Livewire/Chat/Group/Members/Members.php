@@ -4,20 +4,26 @@ namespace Wirechat\Wirechat\Livewire\Chat\Group\Members;
 
 use Illuminate\Support\Facades\Schema;
 use Livewire\Attributes\Locked;
+use Livewire\Attributes\On;
 use Livewire\WithFileUploads;
 use Livewire\WithPagination;
 use Wirechat\Wirechat\Enums\ParticipantRole;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
 use Wirechat\Wirechat\Livewire\Concerns\ModalComponent;
+use Wirechat\Wirechat\Livewire\Concerns\RateLimitsActions;
+use Wirechat\Wirechat\Livewire\Concerns\ReauthorizesDialog;
 use Wirechat\Wirechat\Livewire\Concerns\Widget;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Participant;
 use Wirechat\Wirechat\Support\Enums\ToastType;
 
+#[On('refresh')]
 class Members extends ModalComponent
 {
     use HasPanel;
+    use RateLimitsActions;
+    use ReauthorizesDialog;
     use Widget;
     use WithFileUploads;
     use WithPagination;
@@ -25,6 +31,7 @@ class Members extends ModalComponent
     #[Locked]
     public Conversation $conversation;
 
+    #[Locked]
     public $group;
 
     public int $totalMembersCount;
@@ -37,6 +44,7 @@ class Members extends ModalComponent
 
     public $selectedMembers;
 
+    #[Locked]
     public $participants;
 
     public $canLoadMore;
@@ -45,10 +53,6 @@ class Members extends ModalComponent
 
     #[Locked]
     public $newTotalCount;
-
-    protected $listeners = [
-        'refresh' => '$refresh',
-    ];
 
     public static function closeModalOnClickAway(): bool
     {
@@ -81,6 +85,10 @@ class Members extends ModalComponent
         $this->authorizeConversationParticipant($participant);
 
         abort_unless($this->canMessageParticipant($participant), 403, 'You are not allowed to send messages to this user.');
+
+        if (! $this->withinRateLimit('chats')) {
+            return;
+        }
 
         $conversation = $this->panel()->hasMessageRequests()
             ? auth()->user()->sendMessageRequestTo($participant->participantable)
@@ -157,7 +165,7 @@ class Members extends ModalComponent
         $searchableFields = $this->panel()->getSearchableAttributes();
         $columnCache = []; // Initialize cache for column checks
         // Check if $this->participants is initialized
-        $this->participants = $this->participants ?? collect();
+        $this->participants ??= collect();
 
         $beforeCount = $this->participants->count();
 
@@ -169,9 +177,7 @@ class Members extends ModalComponent
                         $table = $query3->getModel()->getTable();
 
                         foreach ($searchableFields as $field) {
-                            if (! isset($columnCache[$table])) {
-                                $columnCache[$table] = Schema::getColumnListing($table);
-                            }
+                            $columnCache[$table] ??= Schema::getColumnListing($table);
 
                             if (in_array($field, $columnCache[$table])) {
                                 $query3->orWhere($field, 'LIKE', '%'.$this->search.'%');
@@ -268,6 +274,8 @@ class Members extends ModalComponent
 
         abort_if($this->conversation->isPrivate(), 403, 'This is a private conversation');
 
+        $this->authorizeDialog();
+
         $this->participants = collect();
 
         $this->loadParticipants();
@@ -324,5 +332,11 @@ class Members extends ModalComponent
             'participant' => $this->conversation->participant(auth()->user()),
 
         ]);
+    }
+
+    #[\Override]
+    protected function authorizeDialog(): void
+    {
+        abort_unless(auth()->user()->belongsToConversation($this->conversation), 403, 'You do not have permission to access this resource');
     }
 }

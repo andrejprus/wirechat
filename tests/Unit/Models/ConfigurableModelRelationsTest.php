@@ -36,28 +36,28 @@ it('uses configured model classes in package relations', function () {
     $customAction = new class extends Action {};
 
     config([
-        'wirechat.models.action' => get_class($customAction),
-        'wirechat.models.attachment' => get_class($customAttachment),
-        'wirechat.models.conversation' => get_class($customConversation),
-        'wirechat.models.group' => get_class($customGroup),
-        'wirechat.models.invite' => get_class($customInvite),
-        'wirechat.models.join_request' => get_class($customJoinRequest),
-        'wirechat.models.message' => get_class($customMessage),
-        'wirechat.models.participant' => get_class($customParticipant),
+        'wirechat.models.action' => $customAction::class,
+        'wirechat.models.attachment' => $customAttachment::class,
+        'wirechat.models.conversation' => $customConversation::class,
+        'wirechat.models.group' => $customGroup::class,
+        'wirechat.models.invite' => $customInvite::class,
+        'wirechat.models.join_request' => $customJoinRequest::class,
+        'wirechat.models.message' => $customMessage::class,
+        'wirechat.models.participant' => $customParticipant::class,
     ]);
 
     Wirechat::resetTableNameCache();
 
-    expect((new Conversation)->participants()->getRelated())->toBeInstanceOf(get_class($customParticipant))
-        ->and((new Conversation)->messages()->getRelated())->toBeInstanceOf(get_class($customMessage))
-        ->and((new Conversation)->group()->getRelated())->toBeInstanceOf(get_class($customGroup))
-        ->and((new Group)->conversation()->getRelated())->toBeInstanceOf(get_class($customConversation))
-        ->and((new Group)->inviteLinks()->getRelated())->toBeInstanceOf(get_class($customInvite))
-        ->and((new Group)->joinRequests()->getRelated())->toBeInstanceOf(get_class($customJoinRequest))
-        ->and((new JoinRequest)->invite()->getRelated())->toBeInstanceOf(get_class($customInvite))
-        ->and((new Message)->conversation()->getRelated())->toBeInstanceOf(get_class($customConversation))
-        ->and((new Message)->participant()->getRelated())->toBeInstanceOf(get_class($customParticipant))
-        ->and((new Message)->attachment()->getRelated())->toBeInstanceOf(get_class($customAttachment))
-        ->and((new Participant)->conversation()->getRelated())->toBeInstanceOf(get_class($customConversation))
-        ->and((new Participant)->messages()->getRelated())->toBeInstanceOf(get_class($customMessage));
+    expect((new Conversation)->participants()->getRelated())->toBeInstanceOf($customParticipant::class)
+        ->and((new Conversation)->messages()->getRelated())->toBeInstanceOf($customMessage::class)
+        ->and((new Conversation)->group()->getRelated())->toBeInstanceOf($customGroup::class)
+        ->and((new Group)->conversation()->getRelated())->toBeInstanceOf($customConversation::class)
+        ->and((new Group)->inviteLinks()->getRelated())->toBeInstanceOf($customInvite::class)
+        ->and((new Group)->joinRequests()->getRelated())->toBeInstanceOf($customJoinRequest::class)
+        ->and((new JoinRequest)->invite()->getRelated())->toBeInstanceOf($customInvite::class)
+        ->and((new Message)->conversation()->getRelated())->toBeInstanceOf($customConversation::class)
+        ->and((new Message)->participant()->getRelated())->toBeInstanceOf($customParticipant::class)
+        ->and((new Message)->attachment()->getRelated())->toBeInstanceOf($customAttachment::class)
+        ->and((new Participant)->conversation()->getRelated())->toBeInstanceOf($customConversation::class)
+        ->and((new Participant)->messages()->getRelated())->toBeInstanceOf($customMessage::class);
 });

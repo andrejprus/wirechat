@@ -6,12 +6,14 @@ use Livewire\Attributes\Locked;
 use Wirechat\Wirechat\Livewire\Chats\Chats;
 use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
 use Wirechat\Wirechat\Livewire\Concerns\ModalComponent;
+use Wirechat\Wirechat\Livewire\Concerns\ReauthorizesDialog;
 use Wirechat\Wirechat\Livewire\Concerns\Widget;
 use Wirechat\Wirechat\Models\Conversation;
 
 class Info extends ModalComponent
 {
     use HasPanel;
+    use ReauthorizesDialog;
     use Widget;
 
     #[Locked]
@@ -29,6 +31,7 @@ class Info extends ModalComponent
     public function deleteChat()
     {
         abort_unless(auth()->check(), 401);
+        abort_unless($this->panel()->hasDeleteChatAction(), 403);
 
         abort_unless(auth()->user()->belongsToConversation($this->conversation), 403);
         abort_unless($this->conversation->isSelf() || $this->conversation->isPrivate(), 403, 'This operation is not available for Groups.');
@@ -61,6 +64,7 @@ class Info extends ModalComponent
 
     public function mount()
     {
+        $this->initializePanel($this->panel);
 
         abort_if(empty($this->conversation), 404);
 
@@ -84,5 +88,11 @@ class Info extends ModalComponent
             'receiver' => $receiver,
             'wirechat_avatar_url' => $receiver?->wirechat_avatar_url,
         ]);
+    }
+
+    #[\Override]
+    protected function authorizeDialog(): void
+    {
+        abort_unless(auth()->user()->belongsToConversation($this->conversation), 403, 'You do not have permission to access this resource');
     }
 }

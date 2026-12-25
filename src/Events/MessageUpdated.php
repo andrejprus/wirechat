@@ -36,6 +36,7 @@ class MessageUpdated implements ShouldBroadcast
      *
      * @return array<int, PrivateChannel>
      */
+    #[\Override]
     public function broadcastOn(): array
     {
         $panelId = $this->getPanel()->getId();

@@ -178,6 +178,7 @@ class WirechatServiceProvider extends ServiceProvider
         ]);
     }
 
+    #[\Override]
     public function register()
     {
 

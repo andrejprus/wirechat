@@ -19,6 +19,7 @@ class UserFactory extends Factory
      */
     protected static ?string $password;
 
+    #[\Override]
     protected $model = User::class;
 
     /**
@@ -53,7 +54,7 @@ class UserFactory extends Factory
             // Create participant for this user in the conversation
             $participant = $conversation->participants()->firstOrCreate([
                 'participantable_id' => $user->id,
-                'participantable_type' => get_class($user),
+                'participantable_type' => $user::class,
                 'role' => 'owner', // or whatever default role you want
             ]);
 

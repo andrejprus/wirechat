@@ -25,7 +25,7 @@ describe('Delete Permanently', function () {
             'actionable_id' => $participant->id,
             'actionable_type' => Participant::class,
             'actor_id' => $auth->id,  // The admin who performed the action
-            'actor_type' => get_class($auth),  // Assuming 'User' is the actor model
+            'actor_type' => $auth::class,  // Assuming 'User' is the actor model
             'type' => Actions::REMOVED_BY_ADMIN,  // Type of action
         ]);
 
@@ -297,7 +297,7 @@ describe('removeByAdmin()', function () {
             }
         };
 
-        config(['wirechat.models.action' => get_class($customActionClass)]);
+        config(['wirechat.models.action' => $customActionClass::class]);
 
         $auth = User::factory()->create();
         $conversation = $auth->createGroup('My Group');

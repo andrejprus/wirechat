@@ -15,7 +15,39 @@ Some of the features include :
 
 
  
+## Requirements
+
+- PHP 8.6 or newer
+- Laravel 13
+- Livewire 4
+
 ---
+
+## Stylesheet
+
+The package ships `resources/css/app.scss` (there is no CSS file). `php artisan wirechat:install` adds it to your stylesheet. It uses only syntax that is also valid CSS, so Tailwind 4 can read it without Sass:
+
+```css
+/* resources/css/app.css */
+@import 'tailwindcss';
+@import '../../vendor/wirechat/wirechat/resources/css/app.scss';
+@custom-variant dark (&:where(.dark, .dark *));
+```
+
+Tailwind 4 is [not designed to be used with Sass](https://tailwindcss.com/docs/compatibility), and `@tailwindcss/vite` ignores `.scss` files. If your own entry is SCSS:
+
+1. `npm install -D sass-embedded@^1 @tailwindcss/postcss`
+2. In `vite.config.js`, replace the `@tailwindcss/vite` plugin with `css: { postcss: { plugins: [tailwindcss()] } }`, importing `tailwindcss` from `@tailwindcss/postcss`. Vite then runs Sass first and Tailwind second.
+3. Write the imports so that Sass passes them through to Tailwind:
+
+```scss
+@import 'tailwindcss/index.css';
+@import url('../../vendor/wirechat/wirechat/resources/css/app.scss');
+```
+
+4. Set `'stylesheet' => 'resources/css/app.scss'` in `config/wirechat.php` (and use the same path in `vite.config.js`).
+
+Do not load the package file with `@use`: Sass would inline it and Tailwind would then look for the package's classes in the wrong folders.
 
 ## Documentation 📚  
 Explore the full documentation to get started and unlock Wirechat's potential:  

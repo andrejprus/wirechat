@@ -428,12 +428,12 @@ describe('WirechatService Model Resolution', function () {
                 }
             };
 
-            config(['wirechat.models.action' => get_class($customActionClass)]);
+            config(['wirechat.models.action' => $customActionClass::class]);
 
-            expect(Wirechat::actionModelClass())->toBe(get_class($customActionClass));
+            expect(Wirechat::actionModelClass())->toBe($customActionClass::class);
 
             $instance = Wirechat::actionModel();
-            expect($instance)->toBeInstanceOf(get_class($customActionClass))
+            expect($instance)->toBeInstanceOf($customActionClass::class)
                 ->and($instance->customMethod())->toBe('custom');
 
             // Reset config to prevent leakage to other tests
@@ -485,7 +485,7 @@ describe('WirechatService Model Resolution', function () {
             };
 
             // Change config to use custom model
-            config(['wirechat.models.message' => get_class($customMessageClass)]);
+            config(['wirechat.models.message' => $customMessageClass::class]);
 
             // Table should still be cached (old value)
             expect(Wirechat::messageModelTable())->toBe($initialTable);
@@ -505,7 +505,6 @@ describe('WirechatService Model Resolution', function () {
             // Verify they're cached by checking internal state via reflection
             $reflection = new ReflectionClass(Wirechat::getFacadeRoot());
             $tableNamesProperty = $reflection->getProperty('tableNames');
-            $tableNamesProperty->setAccessible(true);
             $cachedNames = $tableNamesProperty->getValue(Wirechat::getFacadeRoot());
 
             expect($cachedNames)->toHaveKeys(['message', 'action']);

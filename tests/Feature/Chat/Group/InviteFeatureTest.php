@@ -820,7 +820,7 @@ it('handleOpenChat resolves invites through the configured invite model', functi
             return parent::newQuery();
         }
     };
-    $customInviteClass = get_class($customInvite);
+    $customInviteClass = $customInvite::class;
 
     config(['wirechat.models.invite' => $customInviteClass]);
     Wirechat::resetTableNameCache('invite');

@@ -206,6 +206,7 @@ return [
                 ],
             ],
             'messages' => [
+                'edit_not_allowed' => 'Vous n’êtes pas autorisé à modifier ce groupe.',
                 'invalid_conversation_type_error' => 'Seules les conversations de groupe sont autorisées',
             ],
         ],
@@ -554,6 +555,8 @@ return [
                     ],
                 ],
                 'messages' => [
+                    'not_approved' => 'Non approuvées : :count. Le groupe est complet ou le lien d’invitation n’est plus actif.',
+                    'invite_inactive' => 'Ce lien d’invitation n’est plus actif, la demande ne peut donc pas être approuvée.',
                     'approved_success' => "Demande d'adhésion approuvée.",
                     'approved_all_success' => '{1} :count demande d’adhésion approuvée.|[2,*] :count demandes d’adhésion approuvées.',
                     'dismissed_success' => "Demande d'adhésion ignorée.",

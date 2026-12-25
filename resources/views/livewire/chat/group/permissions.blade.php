@@ -1,11 +1,11 @@
 <div class="bg-[var(--wc-light-primary)] dark:bg-[var(--wc-dark-primary)]  overfo opaticy-100   min-h-screen w-full">
-    <section class="flex gap-4 z-10  items-center p-5 sticky top-0 bg-[var(--wc-light-primary)] dark:bg-[var(--wc-dark-primary)]   ">
-        <button wire:click="$dispatch('closeChatDrawer')" class="focus:outline-hidden"> <svg class="w-7 h-7"
+    <section class="flex gap-3 z-10  items-center px-4 py-3 sticky top-0 bg-[var(--wc-light-primary)] dark:bg-[var(--wc-dark-primary)]   ">
+        <button wire:click="$dispatch('closeChatDrawer')" class="cursor-pointer rounded-full p-1.5 transition-colors hover:bg-zinc-100 dark:hover:bg-zinc-800 outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500"> <svg class="size-5"
                 xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8"
                 stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
             </svg> </button>
-        <h3>{{__('wirechat::chat.group.permissions.heading.label')}} </h3>
+        <h3 class="text-[15px] font-semibold">{{__('wirechat::chat.group.permissions.heading.label')}} </h3>
     </section>
 
 
@@ -19,7 +19,7 @@
 
             <ul class="space-y-2">
                 {{-- Edit Group Settings  --}}
-                <li class="w-full flex  p-5">
+                <li class="w-full flex items-center p-5">
                     <span class="w-12">
                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
                             stroke="currentColor" class="size-6 w-5 h-5">
@@ -36,7 +36,7 @@
 
 
 
-                    <span class="w-12">
+                    <span class="w-12 flex">
 
                         <label class="inline-flex items-center cursor-pointer">
                             <input wire:model.live.debounce="allow_members_to_edit_group_info" type="checkbox"  class="sr-only peer">
@@ -72,7 +72,7 @@
                     </span>
 
 
-                    <span class="w-12">
+                    <span class="w-12 flex">
 
                         <label class="inline-flex items-center cursor-pointer">
                             <input wire:model.live.debounce="allow_members_to_send_messages" type="checkbox" class="sr-only peer">
@@ -111,7 +111,7 @@
 
 
 
-                    <span class="w-12">
+                    <span class="w-12 flex">
 
                         <label class="inline-flex items-center cursor-pointer">
                             <input wire:model.live.debounce="allow_members_to_add_others" type="checkbox"  class="sr-only peer">
@@ -147,7 +147,7 @@
                         <p>@lang('wirechat::chat.group.permissions.actions.invite_others_via_link.helper_text')</p>
                     </span>
 
-                    <span class="w-12">
+                    <span class="w-12 flex">
                         <label class="inline-flex items-center cursor-pointer">
                             <input wire:model.live.debounce="allow_members_to_invite_others_via_link" type="checkbox" class="sr-only peer">
                             <div class="relative w-11 h-6  peer-focus:outline-hidden rounded-full peer
@@ -195,7 +195,7 @@
                         <p>@lang('wirechat::chat.group.permissions.actions.admin_approval.helper_text')</p>
                     </span>
 
-                    <span class="w-12">
+                    <span class="w-12 flex">
                         <label class="inline-flex items-center cursor-pointer">
                             <input wire:model.live.debounce="admins_must_approve_new_members" type="checkbox" class="sr-only peer">
                             <div class="relative w-11 h-6 peer-focus:outline-hidden rounded-full peer bg-[var(--wc-light-secondary)] dark:bg-[var(--wc-dark-secondary)] shadow-2xs peer-checked:border-[var(--wc-brand-primary)] peer-checked:after:translate-x-full peer-checked:rtl:after:-translate-x-full peer-checked:dark:border-[var(--wc-dark-primary)] peer-checked:border-[var(--wc-light-primary)] after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white dark:after:bg-gray-100 after:shadow peer-checked:after:bg-[var(--wc-brand-primary)] peer-checked:dark:after:bg-[var(--wc-brand-primary)] peer-checked:after:border-[var(--wc-brand-primary)] peer-checked:dark:after:border-[var(--wc-brand-primary)] dark:after:border-[var(--wc-dark-primary)] after:border-[var(--wc-light-primary)] after:border after:rounded-full after:h-5 after:w-5 after:transition-all ease-in-out"></div>

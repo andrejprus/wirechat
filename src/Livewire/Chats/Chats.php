@@ -37,6 +37,7 @@ class Chats extends Component
      *
      * @var array<int,int|string>
      */
+    #[Locked]
     public array $conversationIds = [];
 
     public bool $canLoadMore = false;
@@ -89,16 +90,14 @@ class Chats extends Component
         $this->canLoadMore = false;
     }
 
+    #[\Override]
     public function getListeners(): array
     {
         $user = $this->auth;
         $encodedType = MorphClassResolver::encode($user?->getMorphClass());
         $userId = $user?->getKey();
 
-        $listeners = [
-            'refresh' => 'hardRefresh',
-            'hardRefresh',
-        ];
+        $listeners = [];
 
         if ($this->panel() === null) {
             \Log::warning('Wirechat: No panels registered in Chat Component');
@@ -165,8 +164,10 @@ class Chats extends Component
         $positions = array_flip($ids);
         $table = Wirechat::conversationModelTable();
 
+        // Checked on every render: the user may have left a conversation since it was listed.
         $conversationQuery = Wirechat::conversationModelClass()::query()
-            ->whereIn($table.'.id', $ids);
+            ->whereIn($table.'.id', $ids)
+            ->whereHasParticipant($user->getKey(), $user->getMorphClass());
 
         if ($this->panel()->hasUnreadIndicator()) {
             if ($this->panel()->getUnreadIndicatorType() === UnreadIndicatorType::Count) {
@@ -300,6 +301,8 @@ class Chats extends Component
         $this->hardRefresh();
     }
 
+    #[On('refresh')]
+    #[On('hardRefresh')]
     public function hardRefresh(): void
     {
         $this->conversationIds = [];
@@ -351,19 +354,13 @@ class Chats extends Component
             $this->heading = $this->panel()?->getHeading();
         }
 
-        if ($this->createChatAction === null) {
-            $this->createChatAction = $this->panel()?->hasCreateChatAction();
-        }
+        $this->createChatAction ??= $this->panel()?->hasCreateChatAction();
 
-        if ($this->chatsSearch === null) {
-            $this->chatsSearch = $this->panel()?->hasChatsSearch();
-        }
+        $this->chatsSearch ??= $this->panel()?->hasChatsSearch();
 
-        if ($this->redirectToHomeAction === null) {
-            $this->redirectToHomeAction = $this->widget
-                ? false
-                : $this->panel()?->hasRedirectToHomeAction();
-        }
+        $this->redirectToHomeAction ??= $this->widget
+            ? false
+            : $this->panel()?->hasRedirectToHomeAction();
     }
 
     protected function applySearchConditions($query): Builder
@@ -423,9 +420,7 @@ class Chats extends Component
 
     protected function columnExists($table, $field, &$columnCache): bool
     {
-        if (! isset($columnCache[$table])) {
-            $columnCache[$table] = Schema::getColumnListing($table);
-        }
+        $columnCache[$table] ??= Schema::getColumnListing($table);
 
         return in_array($field, $columnCache[$table], true);
     }

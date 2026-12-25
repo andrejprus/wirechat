@@ -172,7 +172,7 @@ describe('Add members page', function () {
         $request
             ->set('showAddMembers', true)
             ->assertSee('Add Members')
-            ->assertSee('0 / 1000');
+            ->assertSee('1 / 1000');
 
     });
 

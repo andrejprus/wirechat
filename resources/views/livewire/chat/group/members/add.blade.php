@@ -1,7 +1,7 @@
 <div class="h-[calc(100vh_-_10rem)] rounded-2xl  sm:h-[450px] bg-[var(--wc-light-primary)] dark:bg-[var(--wc-dark-primary)] dark:text-white border border-zinc-200 dark:border-zinc-700 overflow-y-auto overflow-x-hidden  ">
 
 <header class=" sticky top-0 bg-[var(--wc-light-primary)] dark:bg-[var(--wc-dark-primary)] z-10 p-2">
-    <div class="flex items-center pb-2">
+    <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-2 pb-2 [&>:first-child]:justify-self-start [&>:last-child]:justify-self-end">
 
         <x-wirechat::actions.close-modal>
         <button
@@ -14,7 +14,7 @@
         </button>
         </x-wirechat::actions.close-modal>
 
-        <h3  class="text-sm mx-auto font-semibold "  ><span>{{__('wirechat::chat.group.add_members.heading.label')}} </span> {{$newTotalCount}} / {{$maxGroupMembers}}</h3>
+        <h3  class="text-sm text-center font-semibold "  ><span>{{__('wirechat::chat.group.add_members.heading.label')}} </span> <span class="whitespace-nowrap">{{$newTotalCount}} / {{$maxGroupMembers}}</span></h3>
 
         <button
             wire:click="save"

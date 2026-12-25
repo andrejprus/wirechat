@@ -15,6 +15,7 @@ class GroupFactory extends Factory
      *
      * @return array<string, mixed>
      */
+    #[\Override]
     protected $model = Group::class;
 
     public function definition(): array

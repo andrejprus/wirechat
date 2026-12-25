@@ -18,6 +18,7 @@ use Wirechat\Wirechat\Services\ColorService;
  */
 class WirechatColor extends Facade
 {
+    #[\Override]
     protected static function getFacadeAccessor(): string
     {
         return ColorService::class;

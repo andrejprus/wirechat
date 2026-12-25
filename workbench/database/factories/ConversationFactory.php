@@ -18,6 +18,7 @@ class ConversationFactory extends Factory
      *
      * @return array<string, mixed>
      */
+    #[\Override]
     protected $model = Conversation::class;
 
     public function definition(): array
@@ -31,7 +32,7 @@ class ConversationFactory extends Factory
     {
         return $this->afterCreating(function (Conversation $conversation) use ($models, $role) {
 
-            $role = $role ? $role : ParticipantRole::OWNER;
+            $role = $role ?: ParticipantRole::OWNER;
 
             foreach ($models as $key => $model) {
 

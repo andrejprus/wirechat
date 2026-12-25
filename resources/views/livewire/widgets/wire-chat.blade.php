@@ -3,7 +3,8 @@
     $widgetShellStyles = $this->getUiStyles();
 @endphp
 
-<div class="h-full ">
+{{-- The query container: the breakpoints below measure the widget including its border. --}}
+<div class="@container h-full">
     @script
         <script>
             window.ChatWidget = () => {
@@ -202,8 +203,9 @@
 
      class="{{ $widgetShellClass }}"
      @if($widgetShellStyles) style="{{ $widgetShellStyles }}" @endif>
-      <div :class="chatIsOpen && 'hidden md:grid'" class="relative  w-full h-full  md:w-[360px] lg:w-[400px] xl:w-[450px] shrink-0 overflow-y-auto  ">
-          <livewire:wirechat.chats :widget="true" :panel="$this->panel" :class="' sm:border-r border-zinc-200 dark:border-zinc-700  ' .$this->chatsClass" :styles="$this->chatsStyles" />
+      {{-- Container variants: the layout follows the width of the widget, not of the window. --}}
+      <div :class="chatIsOpen && 'hidden @3xl:grid'" class="relative  w-full h-full  @3xl:w-[360px] @5xl:w-[400px] @7xl:w-[450px] shrink-0 overflow-y-auto  ">
+          <livewire:wirechat.chats :widget="true" :panel="$this->panel" :class="' @3xl:border-r border-zinc-200 dark:border-zinc-700  ' .$this->chatsClass" :styles="$this->chatsStyles" />
       </div>
       <main
            x-data="ChatWidget()"
@@ -218,7 +220,7 @@
            aria-modal="true"
            tabindex="0"
            class="w-full h-full min-h-full grid relative grow  focus:outline-hidden focus:border-none"
-           :class="!chatIsOpen && 'hidden md:grid'"
+           :class="!chatIsOpen && 'hidden @3xl:grid'"
            style="contain:content;">
             <div
                 x-cloak

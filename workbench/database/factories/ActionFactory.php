@@ -12,6 +12,7 @@ class ActionFactory extends Factory
      *
      * @return array<string, mixed>
      */
+    #[\Override]
     protected $model = Action::class;
 
     public function definition(): array

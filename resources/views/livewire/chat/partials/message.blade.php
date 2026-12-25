@@ -43,7 +43,7 @@
 <div
     dusk="message-sender-name"
     @class([
-        'shrink-0 text-xs font-normal leading-none',
+        'max-w-60 truncate shrink-0 text-xs font-normal leading-tight',
         'text-[var(--wc-brand-primary)] dark:text-[var(--primary-400)]',
         // Hide sender name if the previous message is from the same user
         'hidden' => $isSameAsPrevious

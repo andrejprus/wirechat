@@ -195,10 +195,6 @@ it('defers notifications until the surrounding transaction commits', function ()
 });
 
 it('cleans up uploads if a surrounding transaction rolls back', function (bool $withSavepoint) {
-    if (! method_exists(DB::connection(), 'afterRollBack')) {
-        $this->markTestSkipped('The database connection does not support rollback callbacks.');
-    }
-
     config()->set('wirechat.storage.disk', 'attachments');
     $disk = Storage::fake('attachments');
     $sender = User::factory()->create();

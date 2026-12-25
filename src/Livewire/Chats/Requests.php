@@ -39,6 +39,7 @@ class Requests extends ModalComponent
         $this->activeTab = $this->resolveDefaultTab();
     }
 
+    #[\Override]
     public static function modalAttributes(): array
     {
         return [
@@ -55,6 +56,7 @@ class Requests extends ModalComponent
         return auth()->user();
     }
 
+    #[\Override]
     public function getListeners(): array
     {
         $user = $this->auth;

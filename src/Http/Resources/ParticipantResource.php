@@ -19,6 +19,7 @@ class ParticipantResource extends JsonResource
      *
      * @return array<string, mixed>
      */
+    #[\Override]
     public function toArray(Request $request): array
     {
         // These fields all move when a chat is read or opened, so they are shared together.

@@ -9,6 +9,7 @@ use Workbench\App\Models\User;
 
 class TestPanelProvider extends PanelProvider
 {
+    #[\Override]
     public function panel(Panel $panel): Panel
     {
         // Actions a visitor of the local demo needs to try the chat.
@@ -48,7 +49,7 @@ class TestPanelProvider extends PanelProvider
             ->middleware(['web', 'auth'])
             // The demo has no Echo server, which web push needs.
             ->webPushNotifications(! env('WIRECHAT_DEMO'))
-            ->favicon(env('WIRECHAT_DEMO') ? 'data:,' : null)
+            ->favicon(env('WIRECHAT_DEMO') ? '/brand/favicon.svg' : null)
             ->default();
     }
 }

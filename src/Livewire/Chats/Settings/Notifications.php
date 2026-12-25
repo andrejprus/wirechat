@@ -19,6 +19,7 @@ class Notifications extends SettingsPage
 
     public bool $sound = true;
 
+    #[\Override]
     public function mount(): void
     {
         parent::mount();

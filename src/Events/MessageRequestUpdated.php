@@ -41,6 +41,7 @@ class MessageRequestUpdated implements ShouldBroadcastNow
         return $this->getPanel()->getEventsQueue();
     }
 
+    #[\Override]
     public function broadcastOn(): array
     {
         $encodedType = MorphClassResolver::encode($this->participantType);

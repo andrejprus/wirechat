@@ -10,14 +10,16 @@ use Wirechat\Wirechat\Facades\Wirechat;
 
 class UpgradeMorphColumns extends Command
 {
+    #[\Override]
     protected $signature = 'wirechat:upgrade-morph-columns {--dry-run : Show what would change without applying}';
 
+    #[\Override]
     protected $description = 'Convert Wirechat polymorphic *_id/*_type columns to strings (UUID/int/ULID-safe).';
 
     // Fixed lengths
-    private const ID_LEN = 64;   // fits UUID/ULID/Bigint-as-string
+    private const int ID_LEN = 64;   // fits UUID/ULID/Bigint-as-string
 
-    private const TYPE_LEN = 100;  // morph type (class alias)
+    private const int TYPE_LEN = 100;  // morph type (class alias)
 
     public function handle(): int
     {
@@ -111,7 +113,7 @@ class UpgradeMorphColumns extends Command
                         $t->index(['attachable_id', 'attachable_type'], 'attachments_attachable_idx');
                     }
                 });
-            } catch (\Throwable $e) {
+            } catch (\Throwable) {
                 // ignore "already exists"
             }
         }

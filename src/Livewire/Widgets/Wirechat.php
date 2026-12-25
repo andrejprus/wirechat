@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Reflector;
 use Livewire\Attributes\Locked;
+use Livewire\Attributes\On;
 use Livewire\Component;
 use Wirechat\Wirechat\Facades\Wirechat as WirechatFacade;
 use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
@@ -21,6 +22,8 @@ class Wirechat extends Component
 
     public $selectedConversationId = null;
 
+    /** Only the server may fill this: every entry is mounted as a component. */
+    #[Locked]
     public array $widgetComponents = [];
 
     #[Locked]
@@ -78,6 +81,8 @@ class Wirechat extends Component
         ];
     }
 
+    #[On('openChatWidget')]
+    #[On('open-chat')]
     public function openChatWidget($conversation, $arguments = [], $modalAttributes = []): void
     {
         if (is_array($conversation) && array_key_exists('conversation', $conversation)) {
@@ -170,22 +175,13 @@ class Wirechat extends Component
 
     }
 
+    #[On('destroyChatWidget')]
     public function destroyChatWidget($id): void
     {
         unset($this->widgetComponents[$id]);
     }
 
-    public function getListeners(): array
-    {
-        return [
-            'openChatWidget',
-            'destroyChatWidget',
-            'closeChatWidget',
-            'open-chat' => 'openChatWidget',
-
-        ];
-    }
-
+    #[On('closeChatWidget')]
     public function closeChatWidget($data = []): void
     {
         if ($this->activeWirechatWidgetComponent) {
@@ -202,8 +198,23 @@ class Wirechat extends Component
 
     }
 
+    /**
+     * The widget is often embedded in a shared layout, so a user without panel
+     * access gets an empty widget instead of an error for the whole page.
+     */
+    protected function authorizePanelAccess(): void
+    {
+        if ($this->wirechatPanelHydrated) {
+            abort_unless($this->hasPanelAccess(), 403);
+        }
+    }
+
     public function render()
     {
+
+        if (! $this->hasPanelAccess()) {
+            return '<div></div>';
+        }
 
         return view('wirechat::livewire.widgets.wire-chat');
     }

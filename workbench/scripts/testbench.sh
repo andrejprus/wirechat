@@ -4,7 +4,7 @@
 set -eu
 
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
-PHP=${WIRECHAT_PHP:-"$HOME/Library/Application Support/envkit/bin/php85"}
+PHP=${WIRECHAT_PHP:-"$HOME/Library/Application Support/envkit/bin/php86"}
 
 cd "$ROOT"
 [ -f workbench/database/database.sqlite ] || : > workbench/database/database.sqlite

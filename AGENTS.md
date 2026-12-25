@@ -50,9 +50,9 @@ When working here:
 
 Main runtime dependencies from `composer.json`:
 
-- PHP `^8.1|^8.2|^8.3|^8.4`
-- Laravel `^10|^11|^12|^13`
-- Livewire `^3.7|^4.0`
+- PHP `^8.6`
+- Laravel `^13`
+- Livewire `^4.0`
 - Laravel Prompts
 
 Main dev/test tooling:
@@ -62,7 +62,7 @@ Main dev/test tooling:
 - Laravel Pint
 - Larastan / PHPStan
 
-Backward compatibility across supported Laravel and Livewire versions matters.
+Only PHP 8.6+, Laravel 13 and Livewire 4 are supported. Do not add branches or workarounds for older versions.
 
 ## Main Package Concepts
 

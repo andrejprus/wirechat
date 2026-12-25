@@ -30,6 +30,7 @@ class MessageDeleted implements ShouldBroadcastNow
      *
      * @return array<int, PrivateChannel>
      */
+    #[\Override]
     public function broadcastOn(): array
     {
         $channels = [];

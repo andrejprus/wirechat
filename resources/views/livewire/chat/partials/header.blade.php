@@ -37,7 +37,7 @@
         @endif
 
         {{-- Receiver wirechat::Avatar --}}
-        <section class="grid grid-cols-12 w-full">
+        <section class="grid grid-cols-12 w-full items-center">
             <div class="shrink-0 col-span-11 w-full truncate overflow-h-hidden relative">
 
                 {{-- Group --}}
@@ -110,7 +110,7 @@
                         @if ($conversation->isGroup())
                             {{-- Open group info button --}}
                             <x-wirechat::actions.show-group-info conversation="{{ $conversation->id }}"
-                                widget="{{ $this->isWidget() }}">
+                                widget="{{ $this->isWidget() }}" panel="{{ $this->panel }}">
                                 <button class="w-full text-start">
                                     <x-wirechat::dropdown-link>
                                         {{ __('wirechat::chat.actions.open_group_info.label') }}
@@ -120,7 +120,7 @@
                         @elseif (! $hasActiveMessageRequest)
                             {{-- Open chat info button --}}
                             <x-wirechat::actions.show-chat-info conversation="{{ $conversation->id }}"
-                                widget="{{ $this->isWidget() }}">
+                                widget="{{ $this->isWidget() }}" panel="{{ $this->panel }}">
                                 <button class="w-full text-start">
                                     <x-wirechat::dropdown-link>
                                         {{ __('wirechat::chat.actions.open_chat_info.label') }}
@@ -280,7 +280,7 @@
                     :panel="$this->panel"
                     class="min-w-0 flex-1"
                 >
-                    <button type="button" class="w-full text-left">
+                    <button type="button" class="block w-full text-left">
                         <div class="flex items-center gap-2">
                             <x-wirechat::icons.user-clock class="ml-1 size-5 dark:text-zinc-300" />
 

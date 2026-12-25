@@ -2,7 +2,6 @@
 
 namespace Wirechat\Wirechat\Livewire\Chat;
 
-use Composer\InstalledVersions;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Contracts\Cache\LockProvider;
 use Illuminate\Contracts\Cache\LockTimeoutException;
@@ -18,6 +17,7 @@ use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Locked;
+use Livewire\Attributes\On;
 use Livewire\Component;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 use Livewire\WithFileUploads;
@@ -60,25 +60,27 @@ use Wirechat\Wirechat\Support\Enums\ToastType;
  *
  * @property Authenticatable|null $auth
  */
+#[On('refresh')]
 class Chat extends Component
 {
     use HasPanel;
     use InteractsWithAttachmentDownloads;
     use InteractsWithUI;
     use Widget;
-    use WithFileUploads {
-        _finishUpload as protected livewireFinishUpload;
-    }
+    use WithFileUploads;
     use WithPagination;
 
     // public ?Conversation $conversation;
+    #[Locked]
     public $conversation;
 
+    #[Locked]
     public $conversationId;
 
     #[Locked]
     public $TYPE;
 
+    #[Locked]
     public $receiver;
 
     public $body;
@@ -86,6 +88,7 @@ class Chat extends Component
     #[Locked]
     public ?string $sendAttempt = null;
 
+    #[Locked]
     public $loadedMessages;
 
     public int $chunk = 10;
@@ -115,12 +118,14 @@ class Chat extends Component
 
     public array $files = [];
 
+    #[Locked]
     public Participant|Model|null $authParticipant = null;
 
-    // #[Locked]
+    #[Locked]
     public Participant|Model|null $receiverParticipant = null;
 
     // Theme
+    #[Locked]
     public $replyMessage = null;
 
     public bool $canRespondToMessageRequest = false;
@@ -132,44 +137,38 @@ class Chat extends Component
 
     public string $editBody = '';
 
-    public function getListeners()
+    /**
+     * The listeners that depend on the panel's settings. The others are
+     * declared with #[On] on their methods.
+     */
+    #[\Override]
+    public function getListeners(): array
     {
-        $conversationId = $this->conversationId ?? $this->conversation?->id;
+        $listeners = [];
+        $panel = $this->panel();
 
-        if (! $conversationId) {
-            return [
-                'refresh' => '$refresh',
-            ];
+        if (! $panel) {
+            Log::warning('Wirechat:No panels registered in Chat Component');
+
+            return $listeners;
         }
 
-        $listeners = [
-            'refresh' => '$refresh',
-            'open-attachment' => 'jumpToMessage',
-        ];
-
+        $panelId = $panel->getId();
         $user = $this->auth;
 
-        if ($this->panel() !== null && $user && $this->panel()->hasMessageRequests()) {
-            $panelId = $this->panel()->getId();
+        if ($user && $panel->hasMessageRequests()) {
             $encodedType = MorphClassResolver::encode($user->getMorphClass());
             $listeners["echo-private:{$panelId}.participant.{$encodedType}.{$user->getKey()},.Wirechat\\Wirechat\\Events\\MessageRequestUpdated"] = 'handleMessageRequestUpdated';
         }
 
-        if ($this->panel() == null) {
-            Log::warning('Wirechat:No panels registered in Chat Component');
-        } else {
-            $panelId = $this->panel()->getId();
-            $channelName = "{$panelId}.conversation.{$conversationId}";
-            $listeners["echo-private:{$channelName},.Wirechat\\Wirechat\\Events\\MessageCreated"] = 'appendNewMessage';
-            $listeners["echo-private:{$channelName},.Wirechat\\Wirechat\\Events\\MessageDeleted"] = 'removeDeletedMessage';
+        $channelName = "{$panelId}.conversation.{$this->conversationId}";
 
-            if ($this->panel()->hasEditMessageAction()) {
-                $listeners["echo-private:{$channelName},.Wirechat\\Wirechat\\Events\\MessageUpdated"] = 'refreshChangedMessage';
-            }
+        if ($panel->hasEditMessageAction()) {
+            $listeners["echo-private:{$channelName},.Wirechat\\Wirechat\\Events\\MessageUpdated"] = 'refreshChangedMessage';
+        }
 
-            if ($this->panel()->hasMessageReactions()) {
-                $listeners["echo-private:{$channelName},.Wirechat\\Wirechat\\Events\\MessageReactionUpdated"] = 'refreshChangedMessage';
-            }
+        if ($panel->hasMessageReactions()) {
+            $listeners["echo-private:{$channelName},.Wirechat\\Wirechat\\Events\\MessageReactionUpdated"] = 'refreshChangedMessage';
         }
 
         return $listeners;
@@ -178,6 +177,7 @@ class Chat extends Component
     /**
      * Method to remove message from group key
      */
+    #[On('echo-private:{panel}.conversation.{conversationId},.Wirechat\\Wirechat\\Events\\MessageDeleted')]
     public function removeDeletedMessage($event)
     {
         // before appending message make sure it belong to this conversation
@@ -213,6 +213,7 @@ class Chat extends Component
         }
     }
 
+    #[On('echo-private:{panel}.conversation.{conversationId},.Wirechat\\Wirechat\\Events\\MessageCreated')]
     public function appendNewMessage($event)
     {
         if (($event['message']['conversation_id'] ?? null) != $this->conversation->id || ! $this->restoreAccessibleConversation()) {
@@ -280,46 +281,6 @@ class Chat extends Component
         $this->replyMessage = null;
     }
 
-    /**
-     * livewire method
-     * Keep the legacy append workaround for Livewire 3 only.
-     *
-     * Livewire 4 handles append behavior internally and now passes signed
-     * temporary upload references that must be resolved by the framework
-     * implementation before creating TemporaryUploadedFile instances.
-     */
-    public function _finishUpload($name, $tmpPath, $isMultiple, $append = true)
-    {
-        if (! $this->isLivewireThree()) {
-            return $this->livewireFinishUpload($name, $tmpPath, $isMultiple, $append);
-        }
-
-        $this->cleanupOldUploads();
-
-        $files = collect($tmpPath)->map(function ($i) {
-            return TemporaryUploadedFile::createFromLivewire($i);
-        })->toArray();
-        $this->dispatch('upload:finished', name: $name, tmpFilenames: collect($files)->map->getFilename()->toArray())->self();
-
-        // If the property is an array, APPEND the upload to the array.
-        $currentValue = $this->getPropertyValue($name);
-
-        if (is_array($currentValue)) {
-            $files = array_merge($currentValue, $files);
-        } else {
-            $files = $files[0];
-        }
-
-        app('livewire')->updateProperty($this, $name, $files);
-    }
-
-    protected function isLivewireThree(): bool
-    {
-        $version = InstalledVersions::getVersion('livewire/livewire');
-
-        return $version !== null && version_compare($version, '4.0.0', '<');
-    }
-
     public function resetAttachmentErrors()
     {
 
@@ -377,6 +338,8 @@ class Chat extends Component
         return [
             'editBody.required' => __('wirechat::validation.required', ['attribute' => __('wirechat::chat.inputs.message.label')]),
             'body.required' => __('wirechat::validation.required', ['attribute' => __('wirechat::chat.inputs.message.label')]),
+            'body.max' => __('wirechat::validation.max.string', ['attribute' => __('wirechat::chat.inputs.message.label')]),
+            'editBody.max' => __('wirechat::validation.max.string', ['attribute' => __('wirechat::chat.inputs.message.label')]),
             'media.max' => __('wirechat::validation.max.array', ['attribute' => __('wirechat::chat.inputs.media.label')]),
             'media.*.max' => __('wirechat::validation.max.file', ['attribute' => __('wirechat::chat.inputs.media.label')]),
             'media.*.mimes' => __('wirechat::validation.mimes', ['attribute' => __('wirechat::chat.inputs.media.label')]),
@@ -436,6 +399,9 @@ class Chat extends Component
             abort_unless($this->canSendMessage(), 403, 'You are not allowed to send messages to this user.');
         }
 
+        // Membership, role and group settings may have changed since the chat was opened.
+        $this->authParticipant = $this->resolvePostingParticipant();
+
         return $this->sendWithRetryProtection(array_merge($this->media, $this->files));
     }
 
@@ -485,9 +451,11 @@ class Chat extends Component
     {
         $this->rateLimit();
 
+        $maxLength = $this->panel()->getMaxMessageLength();
+
         // If combined files array is empty, continue to validate body
         if (empty($attachments)) {
-            $this->validate(['body' => 'required|string']);
+            $this->validate(['body' => "required|string|max:$maxLength"]);
         }
 
         if (count($attachments) != 0) {
@@ -511,6 +479,7 @@ class Chat extends Component
             try {
 
                 $this->validate([
+                    'body' => "nullable|string|max:$maxLength",
                     'files' => "array|max:$maxUploads|nullable",
                     'files.*' => "max:$fileMaxUploadSize|mimes:$fileMimes",
                     'media' => "array|max:$maxUploads|nullable",
@@ -684,13 +653,13 @@ class Chat extends Component
 
                 $this->conversation->touch();
 
-                if ($disk !== null && $connection->transactionLevel() > 1 && (new \ReflectionClass($connection))->hasMethod('afterRollBack')) {
+                if ($disk !== null && $connection->transactionLevel() > 1) {
                     $cleanup = function () use ($disk, &$paths): void {
                         $this->deleteFailedAttachments($disk, $paths);
                         $paths = [];
                     };
 
-                    // Laravel 12 drops rollback callbacks from committed savepoints.
+                    // Laravel drops rollback callbacks from committed savepoints.
                     foreach (app('db.transactions')->getPendingTransactions() as $transaction) {
                         if ($transaction->connection === $connection->getName()) {
                             $transaction->addCallbackForRollback($cleanup);
@@ -769,6 +738,7 @@ class Chat extends Component
         // make sure user belongs to conversation from the message
         // We are checking the $message->conversation for extra security because the param might be tempered with
         abort_unless($this->auth->belongsToConversation($message->conversation), 403);
+        abort_unless((string) $message->conversation_id === (string) $this->conversation->getKey(), 403);
 
         abort_unless(Access::message($this->auth, 'deleteForMe', $message, $this->conversation, $this->authParticipant), 403);
 
@@ -799,6 +769,9 @@ class Chat extends Component
         // make sure user is authenticated
 
         abort_unless(auth()->check(), 401);
+
+        // Only messages of the open conversation: the events and the list below belong to it.
+        abort_unless((string) $message->conversation_id === (string) $this->conversation->getKey(), 403);
 
         // make sure user owns message OR allow if is admin in group
         abort_unless(Access::message($this->auth, 'deleteForEveryone', $message, $this->conversation, $authParticipant), 403);
@@ -880,7 +853,7 @@ class Chat extends Component
 
         $message = $this->resolveEditableMessage(encrypt($this->editingMessageId));
 
-        $this->validate(['editBody' => 'required|string']);
+        $this->validate(['editBody' => 'required|string|max:'.$this->panel()->getMaxMessageLength()]);
 
         if ($this->editBody === (string) $message->body) {
             $this->cancelEditingMessage();
@@ -1248,6 +1221,10 @@ class Chat extends Component
 
     public function loadLatestWindow(): void
     {
+        if (! $this->canStillRead()) {
+            return;
+        }
+
         $messages = $this->conversation->messages()
             ->with($this->messageRelations())
             ->orderBy('created_at', 'desc')
@@ -1374,7 +1351,7 @@ class Chat extends Component
             abort_unless($this->canSendMessage(), 403, 'You are not allowed to send messages to this user.');
         }
 
-        // sleep(2);
+        $this->authParticipant = $this->resolvePostingParticipant();
 
         // rate limit
         $this->rateLimit();
@@ -1409,9 +1386,11 @@ class Chat extends Component
         $this->dispatchMessageCreatedEvent($message);
     }
 
+    #[On('open-attachment')]
     public function jumpToMessage(int $messageId): void
     {
         abort_unless($this->auth->belongsToConversation($this->conversation), 403);
+        abort_unless($this->auth->canAccessWirechatPanel($this->panel()), 403);
 
         $flat = $this->flattenLoadedMessages();
 
@@ -1470,6 +1449,10 @@ class Chat extends Component
 
     public function loadOlder(): void
     {
+        if (! $this->canStillRead()) {
+            return;
+        }
+
         if (! $this->canLoadOlder || ! $this->olderCreatedAt || ! $this->olderId) {
             return;
         }
@@ -1507,6 +1490,10 @@ class Chat extends Component
 
     public function loadNewer(): void
     {
+        if (! $this->canStillRead()) {
+            return;
+        }
+
         if (! $this->canLoadNewer || ! $this->newerCreatedAt || ! $this->newerId) {
             return;
         }
@@ -1832,6 +1819,15 @@ class Chat extends Component
         } else {
             $this->syncCanLoadFlags();
         }
+    }
+
+    /**
+     * Whether messages may still be loaded into an open chat. A user who lost
+     * access is sent back to the chat list.
+     */
+    private function canStillRead(): bool
+    {
+        return Access::viewChat($this->auth, $this->conversation) || $this->restoreAccessibleConversation();
     }
 
     private function restoreAccessibleConversation(): bool

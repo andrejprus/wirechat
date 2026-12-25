@@ -203,7 +203,7 @@ it('returns user when sendable is called ', function () {
 
     // dd($message->sendable);
     expect($message->sendable->id)->toBe($auth->id);
-    expect(get_class($message->sendable))->toBe(get_class($auth));
+    expect($message->sendable::class)->toBe($auth::class);
 });
 
 it('returns correct attachment ', function () {

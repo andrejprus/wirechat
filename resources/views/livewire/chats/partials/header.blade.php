@@ -57,7 +57,7 @@
             @if ($hasHeaderMenuActions)
             <div class="ml-auto my-auto flex items-center">
                 <x-wirechat::dropdown align="right" width="48">
-                    <x-slot name="trigger" class="size-8 mt-1 flex items-center justify-center hover:bg-zinc-50 dark:hover:bg-zinc-800 rounded-full p-2 px-2.5 transition-colors shrink-0">
+                    <x-slot name="trigger" class="size-8 flex items-center justify-center hover:bg-zinc-50 dark:hover:bg-zinc-800 rounded-full p-2 px-2.5 transition-colors shrink-0">
                         <button type="button" >
                                <x-wirechat::icon icon="wirechat::icons.ellipsis-vertical" class="size-7 " />
                          </button>

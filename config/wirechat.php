@@ -78,6 +78,22 @@ return [
     ],
 
     /*
+    |--------------------------------------------------------------------------
+    | Rate Limits
+    |--------------------------------------------------------------------------
+    |
+    | How often one user may do these things from the chat screens, per minute.
+    | Set a limit to 0 or null to turn it off.
+    |
+    */
+    'rate_limits' => [
+        'chats' => 30,          // new chats and message requests
+        'invites' => 30,        // invite links sent, counted per recipient
+        'groups' => 10,         // groups created
+        'join_requests' => 10,  // joins and join requests through invite links
+    ],
+
+    /*
      |--------------------------------------------------------------------------
      | Storage
      |--------------------------------------------------------------------------
@@ -89,6 +105,14 @@ return [
     'storage' => [
         'disk' => env('WIRECHAT_STORAGE_DISK', 'public'),
         'visibility' => 'public',
+
+        /*
+         * Link message attachments to a route that checks conversation
+         * membership on every request, instead of to the file on the disk.
+         * Files already on a public disk stay reachable at their old address
+         * until you move them to a private one.
+         */
+        'protect_attachments' => env('WIRECHAT_PROTECT_ATTACHMENTS', false),
         'directories' => [
             'attachments' => 'attachments',
         ],
@@ -132,4 +156,16 @@ return [
             'info', 'biz', 'xyz', 'site', 'store', 'shop', 'pro', 'cloud',
         ],
     ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Stylesheet entry
+    |--------------------------------------------------------------------------
+    |
+    | The Vite entry of your application that the package layout loads with
+    | @vite(). Change it if your entry is an SCSS file.
+    |
+    */
+    'stylesheet' => 'resources/css/app.css',
+
 ];

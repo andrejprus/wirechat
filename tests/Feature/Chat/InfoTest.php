@@ -109,6 +109,10 @@ describe('presence test', function () {
 
 describe('Deleting Chat', function () {
 
+    beforeEach(function () {
+        testPanelProvider()->deleteChatAction();
+    });
+
     test('it redirects to index route and Does NOT dispatch  "close-chat"  & "chat-deleted" events after deleting Private conversation when isNotWidget', function () {
 
         $auth = User::factory()->create();

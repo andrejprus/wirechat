@@ -119,6 +119,7 @@ class NotifyParticipant implements ShouldBroadcastNow
         }
     }
 
+    #[\Override]
     public function broadcastOn(): array
     {
         $encodedType = MorphClassResolver::encode($this->participantType);

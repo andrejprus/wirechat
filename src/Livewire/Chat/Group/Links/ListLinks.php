@@ -3,17 +3,15 @@
 namespace Wirechat\Wirechat\Livewire\Chat\Group\Links;
 
 use Livewire\Attributes\Locked;
+use Livewire\Attributes\On;
 use Livewire\Component;
 use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
 use Wirechat\Wirechat\Models\Conversation;
 
+#[On('refreshGroupInvites')]
 class ListLinks extends Component
 {
     use HasPanel;
-
-    protected $listeners = [
-        'refreshGroupInvites' => '$refresh',
-    ];
 
     #[Locked]
     public Conversation $conversation;

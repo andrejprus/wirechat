@@ -8,15 +8,15 @@ use Throwable;
 
 class WirechatEncryption
 {
-    private const VERSION = 1;
+    private const int VERSION = 1;
 
-    private const PREFIX = 'wcenc:v'.self::VERSION.':';
+    private const string PREFIX = 'wcenc:v'.self::VERSION.':';
 
-    private const COMPRESSION_NONE = 'none';
+    private const string COMPRESSION_NONE = 'none';
 
-    private const COMPRESSION_GZIP = 'gzip';
+    private const string COMPRESSION_GZIP = 'gzip';
 
-    private const DEFAULT_REQUIRE_SMALLER_OUTPUT = true;
+    private const bool DEFAULT_REQUIRE_SMALLER_OUTPUT = true;
 
     public function encryptString(?string $value): ?string
     {
@@ -347,7 +347,7 @@ class WirechatEncryption
 
     protected function compressionLevel(): int
     {
-        return max(0, min(9, (int) config('wirechat.encryption.compression.level', 6)));
+        return clamp((int) config('wirechat.encryption.compression.level', 6), 0, 9);
     }
 
     protected function requiresSmallerCompressionOutput(): bool

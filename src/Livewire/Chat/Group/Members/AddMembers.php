@@ -10,9 +10,11 @@ use Wirechat\Wirechat\Livewire\Concerns\CreatesGroupInvites;
 use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
 use Wirechat\Wirechat\Livewire\Concerns\ModalComponent;
 use Wirechat\Wirechat\Livewire\Concerns\ProtectsGroupAddPrivacy;
+use Wirechat\Wirechat\Livewire\Concerns\ReauthorizesDialog;
 use Wirechat\Wirechat\Livewire\Concerns\ResolvesPanelSearchResults;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Participant;
+use Wirechat\Wirechat\Support\Access;
 use Wirechat\Wirechat\Support\Enums\ToastType;
 
 class AddMembers extends ModalComponent
@@ -20,12 +22,14 @@ class AddMembers extends ModalComponent
     use CreatesGroupInvites;
     use HasPanel;
     use ProtectsGroupAddPrivacy;
+    use ReauthorizesDialog;
     use ResolvesPanelSearchResults;
     use WithFileUploads;
 
     #[Locked]
     public Conversation $conversation;
 
+    #[Locked]
     public $group;
 
     protected ?Participant $authParticipant = null;
@@ -34,6 +38,7 @@ class AddMembers extends ModalComponent
 
     public $search;
 
+    #[Locked]
     public $selectedMembers;
 
     public $participants;
@@ -41,6 +46,7 @@ class AddMembers extends ModalComponent
     #[Locked]
     public $newTotalCount;
 
+    #[Locked]
     public $exitingMembersCount;
 
     public ?string $primaryInviteUrl = null;
@@ -55,6 +61,7 @@ class AddMembers extends ModalComponent
         return false;
     }
 
+    #[\Override]
     public static function modalAttributes(): array
     {
         return [
@@ -99,6 +106,7 @@ class AddMembers extends ModalComponent
     public function toggleMember($id, string $class)
     {
         $this->authorizeAddMembersAccess();
+        $this->refreshMemberCounts();
 
         if ($this->selectedMembers->contains(fn ($member) => (string) $member->getKey() === (string) $id && $member->getMorphClass() === $class)) {
             $this->selectedMembers = $this->selectedMembers
@@ -147,6 +155,8 @@ class AddMembers extends ModalComponent
         if ($this->selectedMembers->isEmpty()) {
             return;
         }
+
+        $this->refreshMemberCounts();
 
         if ($this->newTotalCount > $this->panel()->getMaxGroupMembers()) {
             return $this->dispatch('show-member-limit-error');
@@ -204,8 +214,9 @@ class AddMembers extends ModalComponent
     {
         $this->authParticipant = $this->conversation->participant(auth()->user());
 
+        // Checks membership as well: a removed member keeps the dialog open.
         abort_unless(
-            $this->authParticipant?->isAdmin() || $this->group?->allowsMembersToAddOthers(),
+            Access::group(auth()->user(), 'addMembers', $this->conversation->group),
             403,
             'You do not have permission to add members to this group'
         );
@@ -285,5 +296,18 @@ class AddMembers extends ModalComponent
         }
 
         return $this->panel()->inviteRouteIfRegistered($invite->token);
+    }
+
+    #[\Override]
+    protected function authorizeDialog(): void
+    {
+        $this->authorizeAddMembersAccess();
+    }
+
+    /** Read fresh: others may have joined while this dialog was open. */
+    private function refreshMemberCounts(): void
+    {
+        $this->exitingMembersCount = $this->conversation->participants()->count();
+        $this->newTotalCount = count($this->selectedMembers) + $this->exitingMembersCount;
     }
 }

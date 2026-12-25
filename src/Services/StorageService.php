@@ -35,6 +35,14 @@ class StorageService
     }
 
     /**
+     * Whether message attachments are served through the membership check.
+     */
+    public static function protectsAttachments(): bool
+    {
+        return filter_var(config('wirechat.storage.protect_attachments', false), FILTER_VALIDATE_BOOL);
+    }
+
+    /**
      * --------------------
      * Directories
      * i.e attachments , reports etc

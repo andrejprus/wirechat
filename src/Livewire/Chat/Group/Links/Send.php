@@ -11,15 +11,20 @@ use Wirechat\Wirechat\Jobs\NotifyParticipants;
 use Wirechat\Wirechat\Livewire\Chats\Chats;
 use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
 use Wirechat\Wirechat\Livewire\Concerns\ModalComponent;
+use Wirechat\Wirechat\Livewire\Concerns\RateLimitsActions;
+use Wirechat\Wirechat\Livewire\Concerns\ReauthorizesDialog;
 use Wirechat\Wirechat\Livewire\Concerns\ResolvesPanelSearchResults;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Invite;
 use Wirechat\Wirechat\Models\Participant;
+use Wirechat\Wirechat\Support\Access;
 use Wirechat\Wirechat\Support\Enums\ToastType;
 
 class Send extends ModalComponent
 {
     use HasPanel;
+    use RateLimitsActions;
+    use ReauthorizesDialog;
     use ResolvesPanelSearchResults;
 
     #[Locked]
@@ -28,6 +33,7 @@ class Send extends ModalComponent
     #[Locked]
     public Invite $invite;
 
+    #[Locked]
     public $group;
 
     protected ?Participant $authParticipant = null;
@@ -36,8 +42,10 @@ class Send extends ModalComponent
 
     public $search;
 
+    #[Locked]
     public $selectedMembers;
 
+    #[\Override]
     public static function modalAttributes(): array
     {
         return [
@@ -117,6 +125,11 @@ class Send extends ModalComponent
         foreach ($this->selectedMembers as $member) {
             if (! $member instanceof Model) {
                 continue;
+            }
+
+            // Recipients past the limit are reported with the skipped ones.
+            if (! $this->withinRateLimit('invites')) {
+                break;
             }
 
             // First contact goes through a message request, like the other entry points.
@@ -238,12 +251,19 @@ class Send extends ModalComponent
     {
         $this->authParticipant = $this->conversation->participant(auth()->user());
 
+        // Checks membership as well: a removed member keeps the dialog open.
         abort_unless(
-            $this->authParticipant?->isAdmin() || $this->group?->allowsMembersToInviteOthersViaLink(),
+            Access::group(auth()->user(), 'inviteViaLink', $this->conversation->group),
             403,
             'You do not have permission to send group invite links'
         );
 
         abort_unless($this->authParticipant?->isAdmin() || $this->invite->is_primary, 403, 'You do not have permission to send this invite link');
+    }
+
+    #[\Override]
+    protected function authorizeDialog(): void
+    {
+        $this->authorizeSendAccess();
     }
 }

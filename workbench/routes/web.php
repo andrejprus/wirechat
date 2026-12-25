@@ -18,21 +18,16 @@ use Wirechat\Wirechat\PanelRegistry;
 // Needed for testing purposes
 Route::get('/', function () {
     if (env('WIRECHAT_DEMO')) {
-        return redirect(auth()->check() ? '/test' : '/_workbench');
+        return redirect('/test');
     }
 
     return 'welcome';
 });
 
-// Needed for testing purposes
-Route::middleware('guest')->get('/login', function () {
-    // The local demo signs in as the workbench user instead.
-    if (env('WIRECHAT_DEMO')) {
-        return redirect('/_workbench');
-    }
-
-    return 'login page';
-})->name('login');
+// Needed for testing purposes. The local demo has real pages (demo-auth.php).
+if (! env('WIRECHAT_DEMO')) {
+    Route::middleware('guest')->get('/login', fn () => 'login page')->name('login');
+}
 
 Route::name('wirechat.')
     ->group(function () {
@@ -63,3 +58,5 @@ Route::name('wirechat.')
                 });
         }
     });
+
+Route::middleware(['web', 'auth'])->get('/_smoke-widget', fn () => view('wirechat::layouts.app', ['slot' => new \Illuminate\Support\HtmlString(\Illuminate\Support\Facades\Blade::render('<div style="height:90vh"><livewire:wirechat panel="test" /></div>'))]));

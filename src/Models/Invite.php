@@ -45,6 +45,7 @@ class Invite extends Model
 {
     use HasFactory;
 
+    #[\Override]
     protected $fillable = [
         'panel_id',
         'inviteable_id',
@@ -62,6 +63,7 @@ class Invite extends Model
         'meta',
     ];
 
+    #[\Override]
     protected $casts = [
         'is_primary' => 'boolean',
         'expires_at' => 'datetime',

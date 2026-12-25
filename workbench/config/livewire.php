@@ -40,7 +40,7 @@ return [
     |
     */
 
-    'layout' => 'wirechat::layouts.app',
+    'component_layout' => 'wirechat::layouts.app',
 
     /*
     |---------------------------------------------------------------------------
@@ -52,7 +52,7 @@ return [
     |
     */
 
-    'lazy_placeholder' => null,
+    'component_placeholder' => null,
 
     /*
     |---------------------------------------------------------------------------

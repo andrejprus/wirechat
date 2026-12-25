@@ -35,6 +35,7 @@ class MessageCreated implements ShouldBroadcast
      *
      * @return array<int, PrivateChannel>
      */
+    #[\Override]
     public function broadcastOn(): array
     {
         $channels = [];

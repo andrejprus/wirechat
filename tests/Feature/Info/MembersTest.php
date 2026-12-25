@@ -20,13 +20,13 @@ test('user must be authenticated', function () {
         ->assertStatus(401);
 });
 
-test('does not abort if user doest not belog to conversation', function () {
+test('aborts if user does not belong to conversation', function () {
 
     $auth = User::factory()->create(['id' => '345678']);
 
     $conversation = Conversation::factory()->create(['type' => ConversationType::GROUP]);
     Livewire::actingAs($auth)->test(Members::class, ['conversation' => $conversation])
-        ->assertStatus(200);
+        ->assertStatus(403);
 });
 
 test('aborts if conversation is private', function () {
@@ -132,8 +132,8 @@ describe('presence test', function () {
 
         expect($html)
             ->toContain('class="flex cursor-pointer gap-2 items-center w-full min-w-0"')
-            ->toContain('class="grid min-w-0 flex-1 grid-cols-12 gap-x-2"')
-            ->toContain('class="col-span-10 min-w-0 truncate text-sm text-gray-500 dark:text-gray-400"')
+            ->toContain('class="grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)_auto] gap-x-2"')
+            ->toContain('class="col-start-1 min-w-0 truncate text-sm text-gray-500 dark:text-gray-400"')
             ->toContain('@click.stop')
             ->toContain('type="button"')
             ->toContain('wire:click="removeFromGroup(\'')

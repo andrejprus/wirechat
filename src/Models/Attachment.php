@@ -14,6 +14,7 @@ use Symfony\Component\Mime\MimeTypes;
 use Throwable;
 use Wirechat\Wirechat\Enums\StorageVisibility;
 use Wirechat\Wirechat\Facades\Wirechat;
+use Wirechat\Wirechat\PanelRegistry;
 use Wirechat\Wirechat\Workbench\Database\Factories\AttachmentFactory;
 
 /**
@@ -54,13 +55,13 @@ class Attachment extends Model
 {
     use HasFactory;
 
-    protected const GENERIC_MIME_TYPES = [
+    protected const array GENERIC_MIME_TYPES = [
         'application/octet-stream',
         'application/x-empty',
         'inode/x-empty',
     ];
 
-    protected const IMAGE_EXTENSIONS = [
+    protected const array IMAGE_EXTENSIONS = [
         'png',
         'jpg',
         'jpeg',
@@ -73,7 +74,7 @@ class Attachment extends Model
         'heif',
     ];
 
-    protected const VIDEO_EXTENSIONS = [
+    protected const array VIDEO_EXTENSIONS = [
         'mp4',
         'mov',
         'avi',
@@ -83,8 +84,10 @@ class Attachment extends Model
         'mkv',
     ];
 
+    #[\Override]
     protected $fillable = ['attachable_id', 'attachable_type', 'file_path', 'file_name', 'mime_type', 'url', 'original_name', 'meta'];
 
+    #[\Override]
     protected $casts = [
         'meta' => 'array',
     ];
@@ -106,6 +109,7 @@ class Attachment extends Model
         return AttachmentFactory::new();
     }
 
+    #[\Override]
     protected static function booted(): void
     {
         static::deleted(function (Attachment $media) {
@@ -126,8 +130,32 @@ class Attachment extends Model
     protected function url(): Attribute
     {
         return Attribute::make(
-            get: fn ($value, array $attributes) => $this->generateUrl($attributes['file_path'] ?? null)
+            get: fn ($value, array $attributes) => $this->protectedUrl($attributes)
+                ?? $this->generateUrl($attributes['file_path'] ?? null)
         );
+    }
+
+    /**
+     * The membership-checked address of a message attachment, when
+     * wirechat.storage.protect_attachments is on. Group covers are not
+     * protected: the invite page shows them to people who are not members.
+     *
+     * @param  array<string, mixed>  $attributes
+     */
+    protected function protectedUrl(array $attributes): ?string
+    {
+        $key = $attributes[$this->getKeyName()] ?? null;
+
+        if ($key === null
+            || ! Wirechat::storage()->protectsAttachments()
+            || ($attributes['attachable_type'] ?? null) !== Wirechat::messageModel()->getMorphClass()) {
+            return null;
+        }
+
+        return route('wirechat.attachment', [
+            'attachment' => $key,
+            'panel' => app(PanelRegistry::class)->getCurrent()?->getId(),
+        ]);
     }
 
     /**

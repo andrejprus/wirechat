@@ -38,6 +38,7 @@ class MessageRequest extends Model
 {
     use HasFactory;
 
+    #[\Override]
     protected $fillable = [
         'conversation_id',
         'sender_id',
@@ -51,6 +52,7 @@ class MessageRequest extends Model
         'data',
     ];
 
+    #[\Override]
     protected $casts = [
         'status' => MessageRequestStatus::class,
         'reviewed_at' => 'datetime',

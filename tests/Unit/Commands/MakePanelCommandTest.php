@@ -17,12 +17,11 @@ beforeEach(function () {
     $this->providerClass = 'App\\Providers\\Wirechat\\'.$this->className;
     $this->stubPath = dirname(__DIR__, 3).'/stubs/PanelProvider.stub';
 
-    $this->isLaravel11OrHigherWithBootstrapFile = version_compare(App::version(), '11.0', '>=') &&
-        /** @phpstan-ignore-next-line */
+    $this->hasBootstrapProvidersFile = /** @phpstan-ignore-next-line */
         file_exists(App::getBootstrapProvidersPath());
 
     // Save a copy of the original providers file
-    $this->providersFile = $this->isLaravel11OrHigherWithBootstrapFile
+    $this->providersFile = $this->hasBootstrapProvidersFile
         ? App::getBootstrapProvidersPath()
         : config_path('app.php');
 
@@ -51,7 +50,7 @@ it('creates a new wirechat panel provider using a fresh ID', function () {
         ->assertExitCode(0)
         ->expectsOutput("Wirechat panel [$this->providerClass] created successfully.");
 
-    if ($this->isLaravel11OrHigherWithBootstrapFile) {
+    if ($this->hasBootstrapProvidersFile) {
         $artisan->expectsOutput("We’ve tried to add [{$this->displayPath}] into your [bootstrap/providers.php] file. If you encounter errors accessing your panel, the automatic registration may have failed. In that case, please add it manually to the returned array.");
     } else {
         $artisan->expectsOutput("We’ve attempted to register [{$this->displayPath}] in your [config/app.php] providers list. If you run into issues, the change might not have applied correctly — you can always insert it yourself in the 'providers' array.");
@@ -129,7 +128,6 @@ return [
 PHP;
 
     $method = new ReflectionMethod(MakePanelCommand::class, 'addProviderToAppConfig');
-    $method->setAccessible(true);
 
     $registeredConfig = $method->invoke(new MakePanelCommand, $appConfig, $this->providerClass);
 

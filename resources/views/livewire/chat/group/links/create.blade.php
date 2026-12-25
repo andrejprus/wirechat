@@ -63,27 +63,13 @@
                     />
                 </div>
 
-                <div class="mt-1 flex justify-between px-2  items-center w-full text-xs text-zinc-400 dark:text-zinc-500">
-                    @foreach ($expirySliderKeys as $key)
-                        <span class="justify-self-center">|</span>
-                    @endforeach
-                </div>
-
-                <div class="mt-2 flex justify-between w-full   text-center text-xs">
+                <div class="relative mt-2 h-9 w-full text-xs">
                     @foreach ($expirySliderOptions as $key => $label)
-                        <button type="button"
-                            wire:click="$set('expiryPreset', @js($key))"
-                            @class([
-                                'flex items-center justify-center transition cursor-pointer',
-                                'font-medium text-[var(--wc-brand-primary)]' => $expiryPreset === $key,
-                                'text-zinc-600 dark:text-zinc-300' => $expiryPreset !== $key,
-                            ])>
-                            @if ($key === InviteExpiryPreset::NEVER->value)
-                                <x-wirechat::icons.infinite class="size-3" />
-                                <span class="sr-only">{{ $label }}</span>
-                            @else
-                                {{ $label }}
-                            @endif
+                        <button type="button" wire:click="$set('expiryPreset', @js($key))"
+                            @class(['absolute top-0 flex flex-col gap-1 transition cursor-pointer', 'items-start' => $loop->first, 'items-center' => ! $loop->first, 'font-medium text-[var(--wc-brand-primary)]' => $expiryPreset === $key, 'text-zinc-600 dark:text-zinc-300' => $expiryPreset !== $key])
+                            style="left: calc(0.5rem + (100% - 1rem) * {{ $loop->index / ($loop->count - 1) }}); transform: translateX({{ $loop->first ? '-0.125rem' : '-50%' }});">
+                            <span class="leading-4 text-zinc-400 dark:text-zinc-500">|</span>
+                            @if ($key === InviteExpiryPreset::NEVER->value) <x-wirechat::icons.infinite class="size-3" /><span class="sr-only">{{ $label }}</span> @else {{ $label }} @endif
                         </button>
                     @endforeach
                 </div>
@@ -111,37 +97,13 @@
                     />
                 </div>
 
-                <div class="relative mt-2 px-4 h-9 w-[97.5%] text-xs">
+                <div class="relative mt-2 h-9 w-full text-xs">
                     @foreach ($usageSliderOptions as $key => $label)
-                        @php
-                            $usageTransform = match ($key) {
-                                '10' => 'translateX(calc(-50% + 0.25rem))',
-                                '100' => 'translateX(calc(-50% - 0.25rem))',
-                                default => 'translateX(-50%)',
-                            };
-                        @endphp
-                        <button type="button"
-                            wire:click="$set('usagePreset', @js((string) $key))"
-                            @class([
-                                'absolute top-0 flex flex-col gap-1 transition cursor-pointer',
-                                'left-0 items-start text-left' => $loop->first,
-                                'right-0 items-end text-right' => $loop->last,
-                                'items-center text-center' => ! $loop->first && ! $loop->last,
-                                'font-medium text-[var(--wc-brand-primary)]' => (string) $usagePreset === (string) $key,
-                                'text-zinc-600 dark:text-zinc-300' => (string) $usagePreset !== (string) $key,
-                            ])
-                            @if (! $loop->first && ! $loop->last)
-                                style="left: {{ ($loop->index / (count($usageSliderOptions) - 1)) * 100 }}%; transform: {{ $usageTransform }};"
-                            @endif
-                        >
-                            <span class="text-zinc-400 dark:text-zinc-500">|</span>
-
-                            @if ($key === InviteUsagePreset::UNLIMITED->value)
-                                <x-wirechat::icons.infinite class="size-3" />
-                                <span class="sr-only">{{ $label }}</span>
-                            @else
-                                {{ $label }}
-                            @endif
+                        <button type="button" wire:click="$set('usagePreset', @js((string) $key))"
+                            @class(['absolute top-0 flex flex-col gap-1 transition cursor-pointer', 'items-start' => $loop->first, 'items-center' => ! $loop->first, 'font-medium text-[var(--wc-brand-primary)]' => (string) $usagePreset === (string) $key, 'text-zinc-600 dark:text-zinc-300' => (string) $usagePreset !== (string) $key])
+                            style="left: calc(0.5rem + (100% - 1rem) * {{ $loop->index / ($loop->count - 1) }}); transform: translateX({{ $loop->first ? '-0.125rem' : '-50%' }});">
+                            <span class="leading-4 text-zinc-400 dark:text-zinc-500">|</span>
+                            @if ($key === InviteUsagePreset::UNLIMITED->value) <x-wirechat::icons.infinite class="size-3" /><span class="sr-only">{{ $label }}</span> @else {{ $label }} @endif
                         </button>
                     @endforeach
                 </div>

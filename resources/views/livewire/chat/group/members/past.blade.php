@@ -9,7 +9,7 @@
                 </button>
             </x-wirechat::actions.close-modal>
 
-            <h3 class="text-sm mx-auto font-semibold">{{ __('wirechat::chat.group.past_members.heading.label') }}</h3>
+            <h3 class="text-sm mx-auto font-semibold">{{ __('wirechat::chat.group.past_members.heading.label') }}</h3><span class="size-9 shrink-0" aria-hidden="true"></span>
         </div>
 
         <section class="flex flex-wrap items-center px-0 border-b border-zinc-200 dark:border-zinc-700">

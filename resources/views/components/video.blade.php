@@ -29,7 +29,7 @@
 >
 
     <div class="h-[24rem] w-[13.5rem]" @if ($initialOrientation !== 'portrait') style="display: none;" @endif aria-hidden="true"></div>
-    <div class="h-[14.625rem] w-[26rem]" @if ($initialOrientation === 'portrait') style="display: none;" @endif aria-hidden="true"></div>
+    <div class="aspect-video w-[26rem] max-w-full" @if ($initialOrientation === 'portrait') style="display: none;" @endif aria-hidden="true"></div>
 
     <video
         x-ref="player"

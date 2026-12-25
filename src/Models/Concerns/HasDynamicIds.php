@@ -29,12 +29,7 @@ trait HasDynamicIds
     public function newUniqueId()
     {
         if (Wirechat::usesUuidForConversations()) {
-            /** @phpstan-ignore-next-line */
-            if (method_exists(Str::class, 'uuid7')) {
-                return (string) Str::uuid7();
-            }
-
-            return (string) Str::uuid();
+            return (string) Str::uuid7();
         }
 
         return null;
@@ -119,7 +114,7 @@ trait HasDynamicIds
      */
     protected function handleInvalidUniqueId($value, $field)
     {
-        throw (new ModelNotFoundException)->setModel(get_class($this), $value);
+        throw (new ModelNotFoundException)->setModel($this::class, $value);
     }
 
     /**

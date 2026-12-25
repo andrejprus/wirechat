@@ -7,6 +7,12 @@
 - Follow-up: add realtime broadcasting, using only PHP on the server (Laravel Reverb).
 - Follow-up: message requests for safer first contact.
 - Follow-up: group chats with invitations and join requests (already in the package; switched on in the demo).
+- Follow-up: fix every finding of the security audit.
+- Follow-up: support only Laravel 13 and rewrite the code for PHP 8.6 (behaviour unchanged).
+- Follow-up: move all CSS files to SCSS and delete the CSS.
+- Follow-up: design and add an own logo.
+- Follow-up: add icons everywhere on the login, registration and password forms.
+- Follow-up: align all objects (findings of the alignment audit).
 
 ## Acceptance criteria
 
@@ -15,7 +21,18 @@
 - [x] Start the local preview and provide its working URL.
 - [x] Record verified setup steps and any remaining work in the project guide.
 - [x] Messages, deletions and the chat list update without a reload.
+- [x] Demo: login, registration and password reset pages instead of the automatic sign-in.
 - [x] Demo: create a group, invite by link or chat, join directly or by admin-approved request, reject a request, revoke a link.
+- [x] Security audit findings fixed; the package fixes have tests in `tests/Feature/Security/`. Behaviour changes are listed in `CHANGELOG.md`.
+- [x] Stylesheets are SCSS (`resources/css/app.scss`, `workbench/resources/css/app.scss`); the built rules match the former CSS build. Breaking for apps that import the old `app.css` (see `CHANGELOG.md`).
+- [x] Logo in the demo (`public/brand/`): chat list header, sign-in pages, favicon. The package's default look has no logo.
+- [x] Icons in the sign-in forms (`workbench/resources/views/auth/`).
+- [x] Alignment audit fixes, including widget container queries.
+
+## Stylesheets
+
+- Tailwind 4 is not designed for Sass. The demo entry is compiled by Sass, then by `@tailwindcss/postcss`; `@tailwindcss/vite` ignores `.scss`.
+- Keep the package's `app.scss` valid as plain CSS (no Sass variables, `//` comments or `#{}`): applications import it straight from their `app.css`.
 
 ## Status
 
@@ -23,11 +40,12 @@ Done. The demo runs at https://wirechat.test on a SQLite file.
 
 ## How it is served
 
-- EnvKit site `wirechat` (type detected, web root `public/`, PHP 8.5.12 for this site only; PHP 8.6 prints deprecation notices from vendor code).
+- EnvKit site `wirechat` (type detected, web root `public/`, PHP 8.6.0 for this site only). The package needs PHP 8.6, Laravel 13 and Livewire 4.
 - `public/index.php` boots the Testbench workbench under nginx/PHP-FPM. No `testbench serve` process or port: EnvKit does not allow managed processes on proxy sites.
 - `workbench/demo-env.php` holds the demo settings. The tests do not load it.
 - Database: `workbench/database/database.sqlite` (git-ignored). Uploads: `workbench/storage/app/public`.
-- Opening the site signs in as `demo@example.test`. Demo Friend: https://wirechat.test/_workbench/login/friend@example.test (all five seeded users have password `password`; no login form).
+- Sign-in: https://wirechat.test/login (guests are sent there). Seeded users `demo@`, `friend@`, `guest@`, `visitor@`, `stranger@example.test`, password `password`. "Log out" is at the bottom of the chat settings drawer. Use separate browser profiles for two users at once.
+- Register: `/register`. Forgot password: `/forgot-password`; the mail is caught by EnvKit's Mailpit (http://127.0.0.1:8025), which must be running. Links expire after 60 minutes and work once.
 
 ## Realtime (Laravel Reverb)
 
@@ -52,7 +70,7 @@ Done. The demo runs at https://wirechat.test on a SQLite file.
     workbench/scripts/testbench.sh migrate:fresh --force   # erases the demo data; seeds the five users
     workbench/scripts/testbench.sh view:clear
 
-In EnvKit: add the project folder as site `wirechat` and set its PHP version to 8.5.12. Then add the custom process and the proxy route described under "Realtime", and turn off the database option of live reload. These are EnvKit settings, not files in this repository.
+In EnvKit: add the project folder as site `wirechat` and set its PHP version to 8.6.0. Run `composer` and `vendor/bin/*` with PHP 8.6 (`~/Library/Application Support/envkit/bin/php86`) first in `PATH`. Then add the custom process and the proxy route described under "Realtime", and turn off the database option of live reload. These are EnvKit settings, not files in this repository.
 
 - Rebuild the CSS (`npm run build` in `workbench/`) after changing Blade views.
 - Run `workbench/scripts/testbench.sh view:clear` after changing a panel provider.
@@ -95,17 +113,17 @@ In EnvKit: add the project folder as site `wirechat` and set its PHP version to 
 ## Group chats, invitations, join requests (2026-12-25)
 
 - Demo only: `groupInvitations()` in `TestPanelProvider`; package default unchanged. No `src/` changes were needed.
-- Logins (password `password`): `https://wirechat.test/_workbench/login/<email>` for `demo@`, `friend@`, `guest@`, `visitor@`, `stranger@example.test`.
+- Logins: see "How it is served".
 - Group info > Group Permissions > "Approve New Members": off joins at once, on creates a join request.
 - Headless Chrome, a separate session per user: create group; guest joins by primary link and posts; link sent via chat (arrived as a message request, "View group" opens the join dialog); approval on; visitor approved and gets in; friend rejected and gets 403; additional link created, revoked, then 410.
 - Left in the demo: "Demo Invite Group" (https://wirechat.test/test/4; demo, guest, visitor), approval on, primary link https://wirechat.test/test/invites/YNaN5ilcr1IA2DqCvP23no. `friend@` and `stranger@` are not members. The link send left a pending message request from Demo User to `visitor@`.
 - Group tests (`tests/Feature/Chat/Group`): 159 passed. Full `vendor/bin/pest` (PHP 8.5.12, other work in progress in the tree): 1166 passed, 2 failed, 2 skipped. The failures were missing-file errors; `MessageActionsTest.php` and `AttachmentSendTest.php` pass alone (41 passed). Likely cause, not confirmed: parallel Pest runs sharing the test disk.
-- A signed-out visitor sees the invite preview, but "Continue" goes to `/login`, then `/_workbench`, which signs in as Demo User and drops the invite. A real app needs its own login that keeps the session.
+- A signed-out visitor sees the invite preview; "Continue" goes to `/login`, and after signing in the join dialog opens (see "Demo sign-in").
 - Not tried: widget mode, "Reset Link", expiry and usage limits, "Accept All" / "Reject All".
 
 ## Remaining
 
-- Sign-in is automatic, so do not share the site publicly or on the LAN.
+- Do not share the site publicly or on the LAN: the `APP_KEY` is public, the seeded passwords are known, debug mode is on and registration is open without email verification.
 
 ## Private one-to-one conversations (2026-12-25)
 
@@ -142,3 +160,29 @@ In EnvKit: add the project folder as site `wirechat` and set its PHP version to 
 - `npm run build`, `view:clear`, `verify-preview.sh` passed. Full `vendor/bin/pest` on a fresh copy (PHP 8.5.12): 1183 passed, 2 skipped.
 - The "Demo data" line under "First-contact safety" is out of date: the `[safety test]` messages are gone.
 - Not tried: video and PDF placeholders in the widget, touch devices, live Reverb updates during these browser checks (broadcasting was off in the copy), seeking within a video.
+
+## Demo sign-in (2026-12-25)
+
+- Demo only, nothing in `src/`: `DemoAuthServiceProvider` (registered when `WIRECHAT_DEMO` is set), `workbench/routes/demo-auth.php`, controllers in `workbench/app/Http/Controllers/Auth`, views in `workbench/resources/views/auth`, strings (en, de, fr, tr) in `workbench/lang`.
+- "Log out" comes from a view override in `workbench/resources/views/overrides` that includes the package's settings drawer.
+- `/_workbench*` (passwordless sign-in) answers 404 in the demo.
+- New accounts are marked as email-verified, because the chat panel requires it.
+- Language follows the app locale (`APP_LOCALE`, default `en`); the demo has no switcher. There is no `ru` translation.
+- Tests: `tests/Feature/Demo/AuthTest.php` (21 passed). Full `vendor/bin/pest` (PHP 8.5.12), run before the last added test: 1203 passed, 2 skipped. `verify-preview.sh` (now signs in through the form) and `verify-realtime.php` passed. No migration was needed. Database backup: `~/wirechat-demo-backup-20261225-135039.sqlite`.
+- Headless Chrome: register, logout, login, wrong password, forgot, mail in Mailpit, reset, login, reused link refused, group invite kept across login. The throwaway account was deleted afterwards.
+
+## PHP 8.6 and Laravel 13 only (2026-12-25)
+
+- Minimum PHP 8.6, Laravel 13, Livewire 4; older-version branches removed. Dependencies were already current. Code modernised with Rector (scratch install, not a project dependency) plus `#[\Override]`.
+- Site switched to PHP 8.6.0 (EnvKit default is also 8.6.0, so the site follows the default rather than a pin). Reverb restarted on 8.6.0.
+- Full `vendor/bin/pest` (PHP 8.6.0): 1260 passed, 2 skipped, no runtime deprecations. PHPStan: the same 6 errors as before. Pint, `npm run build`, `verify-preview.sh`, `verify-realtime.php` passed; headless Chrome: login, send, attach, group, modals, widget, no PHP notices.
+- Third-party 8.6 compile deprecations remain in `guzzlehttp/promises` (`Is` class), `hamcrest/hamcrest-php` and `psy/psysh` (dev). The demo front controller turns `display_errors` off.
+- EnvKit's PHP 8.6.0 curl uses c-ares, which cannot resolve `.test` names; `verify-realtime.php` pins `wirechat.test` to 127.0.0.1.
+
+
+## Verified on 2026-12-25 (SCSS, logo, sign-in icons, alignment)
+
+- Built CSS before and after the SCSS move: same 1793 declarations in the same order; the only difference is `:is(a,b,c,d):focus` written out as a selector list.
+- `npm run build`, `view:clear`, `vendor/bin/pest` on a fresh copy (1264 passed, 2 skipped), Pint on changed PHP, `verify-preview.sh`.
+- Headless Chrome on https://wirechat.test: sign-in pages at 375/768/1440, light and dark; chat list and a group chat. No errors. Opening a chat logs one warning (preloaded stylesheet not used); the build from before these changes logs it too.
+- Alignment re-measured on an isolated copy with seeded data (port 8479, stopped afterwards).

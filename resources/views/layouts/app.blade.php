@@ -50,7 +50,7 @@
     <!-- Scripts -->
 
 
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @vite([config('wirechat.stylesheet', 'resources/css/app.css'), 'resources/js/app.js'])
     @livewireStyles
     @wirechatStyles(panel: $panel)
 </head>

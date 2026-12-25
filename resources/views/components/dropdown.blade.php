@@ -22,7 +22,7 @@ switch ($width) {
 @endphp
 
 <div x-ref="button" class="relative" x-data="{ open: false }" @keydown.escape="if (open) { open = false; $event.stopPropagation() }" @click.outside="open = false" @close.stop="open = false">
-    <div {{ $trigger->attributes->class('inline-flex items-center justify-center') }} @click="open = ! open">
+    <div {{ $trigger->attributes->class('flex items-center justify-center') }} @click="open = ! open">
         {{ $trigger }}
     </div>
 
@@ -36,7 +36,7 @@ switch ($width) {
             x-transition:leave-end="opacity-0 scale-95"
 
             {{-- class="absolute z-50 mt-2 shadow-lg {{ $alignmentClasses }}" --}}
-            {{$attributes->merge(['class'=>"rounded-lg absolute z-50 mt-2 p-1  shadow-xs w-48 bg-white dark:bg-zinc-900 rounded-xl border border-zinc-200 dark:border-zinc-700 shadow-sm overflow-hidden"])}}
+            {{$attributes->merge(['class'=>"rounded-lg absolute z-50 mt-2 p-1  shadow-xs w-max min-w-48 max-w-[calc(100vw-2rem)] bg-white dark:bg-zinc-900 rounded-xl border border-zinc-200 dark:border-zinc-700 shadow-sm overflow-hidden"])}}
             style="display: none;"
             @click="open = false">
         <div>
