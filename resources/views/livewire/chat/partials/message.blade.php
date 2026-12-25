@@ -80,7 +80,7 @@
         wire:click="handleOpenChat(@js($encryptedInviteLink))"
         data-invite-link="true"
         @class([
-            'mt-2 -mx-3 -mb-1 block border-t px-4 py-2 text-center text-sm font-semibold transition hover:opacity-95',
+            'mt-2 -mx-3 -mb-1 block border-t px-4 py-2 text-center text-sm font-semibold transition hover:underline',
             'border-white/20 text-white/90' => $belongsToAuth && $hasSolidColorTone,
             'border-zinc-900/10 text-zinc-800 dark:border-white/20 dark:text-white/90' => $belongsToAuth && ! $hasSolidColorTone,
             'border-[var(--wc-light-border)] text-[var(--primary-600)] dark:border-[var(--wc-dark-border)] dark:text-[var(--primary-300)]' => ! $belongsToAuth,

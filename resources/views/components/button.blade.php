@@ -22,7 +22,7 @@
         'filled' => 'text-gray-900   dark:text-white bg-zinc-200/60 dark:bg-zinc-800/60   hover:bg-zinc-100/60  dark:hover:bg-zinc-800/90',
         'outline' => 'border border-[var(--wc-light-border)] dark:border-[var(--wc-dark-border)] bg-transparent text-gray-900 dark:text-white hover:bg-[var(--wc-light-secondary)]/60 dark:hover:bg-[var(--wc-dark-secondary)]/60',
         'link' => 'rounded-none p-0 font-medium text-[var(--primary-600)] dark:text-[var(--primary-400)] hover:underline',
-        'subtle' => ' bg-transparent text-gray-500 dark:text-gray-400 hover:bg-zinc-300/60 dark:hover:bg-zinc-800/60',
+        'subtle' => ' bg-transparent text-gray-600 dark:text-gray-400 hover:bg-zinc-300/60 dark:hover:bg-zinc-800/60',
         default => 'text-gray-900 border  border-zinc-200 dark:border-zinc-600/70 dark:text-white shadow-xs dark:shadow-none dark:bg-zinc-800/80  hover:bg-zinc-100/60 dark:hover:bg-zinc-800/90',
     },
     'w-full' => $fullWidth,
