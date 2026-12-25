@@ -8,6 +8,7 @@ use Wirechat\Wirechat\Livewire\Concerns\CreatesGroupInvites;
 use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
 use Wirechat\Wirechat\Livewire\Concerns\ModalComponent;
 use Wirechat\Wirechat\Livewire\Concerns\ReauthorizesDialog;
+use Wirechat\Wirechat\Livewire\Concerns\ReceivesLiveUpdates;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Invite;
 use Wirechat\Wirechat\Models\Participant;
@@ -20,6 +21,7 @@ class Links extends ModalComponent
     use CreatesGroupInvites;
     use HasPanel;
     use ReauthorizesDialog;
+    use ReceivesLiveUpdates;
 
     #[Locked]
     public Conversation $conversation;
@@ -117,5 +119,30 @@ class Links extends ModalComponent
     protected function authorizeDialog(): void
     {
         abort_unless(Access::group(auth()->user(), 'inviteViaLink', $this->conversation->group), 403, __('wirechat::errors.cannot_use_links'));
+    }
+
+    protected function liveScopes(): array
+    {
+        $requests = $this->reviewsJoinRequests($this->conversation->group) ? ['join-requests'] : [];
+
+        return ['conversation' => ['invites', 'permissions', ...$requests]];
+    }
+
+    protected function liveThrottleFactor(): int
+    {
+        return 2;
+    }
+
+    protected function applyLiveState(array $scopes): void
+    {
+        $this->group = $this->group->fresh();
+
+        // Somebody else may have reset the link. Nothing is created here.
+        $this->invite = $this->primaryInvites($this->group, $this->panel()->getId())->first() ?? $this->invite;
+
+        // The list of further links refuses a viewer who may no longer manage them.
+        if (in_array('invites', $scopes, true) && Access::group(auth()->user(), 'manageInvites', $this->group)) {
+            $this->dispatch('refreshGroupInvites')->to(ListLinks::class);
+        }
     }
 }

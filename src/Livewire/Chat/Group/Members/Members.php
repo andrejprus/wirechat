@@ -15,6 +15,7 @@ use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
 use Wirechat\Wirechat\Livewire\Concerns\ModalComponent;
 use Wirechat\Wirechat\Livewire\Concerns\RateLimitsActions;
 use Wirechat\Wirechat\Livewire\Concerns\ReauthorizesDialog;
+use Wirechat\Wirechat\Livewire\Concerns\ReceivesLiveUpdates;
 use Wirechat\Wirechat\Livewire\Concerns\Widget;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Participant;
@@ -29,6 +30,7 @@ class Members extends ModalComponent
     use HasPanel;
     use RateLimitsActions;
     use ReauthorizesDialog;
+    use ReceivesLiveUpdates;
     use Widget;
     use WithFileUploads;
     use WithPagination;
@@ -394,5 +396,28 @@ class Members extends ModalComponent
     protected function authorizeDialog(): void
     {
         abort_unless(auth()->user()->belongsToConversation($this->conversation), 403, __('wirechat::errors.resource_forbidden'));
+    }
+
+    protected function liveScopes(): array
+    {
+        return ['conversation' => ['members', 'permissions']];
+    }
+
+    protected function liveThrottleFactor(): int
+    {
+        return 2;
+    }
+
+    /** Reads as many members again as are listed; the search stays. */
+    protected function applyLiveState(array $scopes): void
+    {
+        $perPage = $this->perPage;
+        $this->perPage = max($perPage, $this->participants->count());
+        $this->participants = new EloquentCollection;
+        $this->conversation->unsetRelation('group');
+        $this->loadParticipants();
+        $this->perPage = $perPage;
+
+        $this->totalMembersCount = $this->conversation->participants()->count();
     }
 }

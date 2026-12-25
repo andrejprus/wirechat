@@ -7,6 +7,7 @@ use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
 use Wirechat\Wirechat\Livewire\Concerns\ModalComponent;
 use Wirechat\Wirechat\Livewire\Concerns\RateLimitsActions;
+use Wirechat\Wirechat\Livewire\Concerns\ReceivesLiveUpdates;
 use Wirechat\Wirechat\Livewire\Concerns\Widget;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Group;
@@ -18,6 +19,7 @@ class Lobby extends ModalComponent
 {
     use HasPanel;
     use RateLimitsActions;
+    use ReceivesLiveUpdates;
     use Widget;
 
     #[Locked]
@@ -199,5 +201,20 @@ class Lobby extends ModalComponent
             'membersPreview' => $membersPreview,
             'remainingMembersCount' => $remainingMembersCount,
         ]);
+    }
+
+    protected function liveScopes(): array
+    {
+        return ['participant' => ['join-request', 'membership']];
+    }
+
+    /** The answer to a request shows while the requester waits. */
+    protected function applyLiveState(array $scopes): void
+    {
+        $this->group = $this->group?->fresh();
+
+        if ($this->group) {
+            $this->syncState();
+        }
     }
 }

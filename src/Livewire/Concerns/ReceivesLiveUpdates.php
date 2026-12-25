@@ -5,6 +5,8 @@ namespace Wirechat\Wirechat\Livewire\Concerns;
 use Wirechat\Wirechat\Events\ConversationStateChanged;
 use Wirechat\Wirechat\Events\ParticipantStateChanged;
 use Wirechat\Wirechat\Helpers\MorphClassResolver;
+use Wirechat\Wirechat\Models\Group;
+use Wirechat\Wirechat\Support\Access;
 
 /**
  * A component that renders again when somebody else changes what it shows. The
@@ -62,18 +64,19 @@ trait ReceivesLiveUpdates
     }
 
     /**
-     * @return array{channels: list<array{name: string, event: string}>, scopes: list<string>, conversation: ?string, throttle: int, holdWhileTyping: bool}|null
+     * @return array{channels: list<array{name: string, event: string}>, scopes: list<string>, conversation: ?string, throttle: int, holdWhileTyping: bool, reconnect: bool}|null
      */
     protected function liveUpdatesConfig(): ?array
     {
         $panel = $this->panel();
         $user = auth()->user();
 
-        if (! $panel->hasLiveUpdates() || $user === null) {
+        $scopes = $this->liveScopes();
+
+        if (! $panel->hasLiveUpdates() || $user === null || $scopes === []) {
             return null;
         }
 
-        $scopes = $this->liveScopes();
         $conversationId = $this->liveConversationId();
         $channels = [];
 
@@ -97,6 +100,7 @@ trait ReceivesLiveUpdates
             'conversation' => $conversationId === null ? null : (string) $conversationId,
             'throttle' => $panel->getLiveUpdatesThrottle() * $this->liveThrottleFactor(),
             'holdWhileTyping' => $this->holdsLiveUpdatesWhileTyping(),
+            'reconnect' => $this->syncsAfterReconnect(),
         ];
     }
 
@@ -125,6 +129,19 @@ trait ReceivesLiveUpdates
         return false;
     }
 
+    /** Events sent while the connection was down are lost. */
+    protected function syncsAfterReconnect(): bool
+    {
+        return true;
+    }
+
+    /** Join request counts are only news to those who may review them. */
+    protected function reviewsJoinRequests(?Group $group): bool
+    {
+        return $this->panel()->hasGroupInvitations()
+            && Access::group(auth()->user(), 'manageJoinRequests', $group);
+    }
+
     /**
      * Deferred wire:model properties that may travel with the call. They must
      * not have an update hook: it would run before the access check counts.
@@ -139,8 +156,10 @@ trait ReceivesLiveUpdates
     protected function closeAfterLiveAccessLoss(): void
     {
         // The dialog is in one of the two hosts; the other ignores a close it did not open.
-        $this->forceClose();
-        $this->closeChatDrawer();
-        $this->closeWirechatModal();
+        if ($this instanceof ModalComponent) {
+            $this->forceClose();
+            $this->closeChatDrawer();
+            $this->closeWirechatModal();
+        }
     }
 }

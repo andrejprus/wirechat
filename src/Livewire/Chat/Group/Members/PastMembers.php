@@ -10,6 +10,7 @@ use Wirechat\Wirechat\Enums\Actions;
 use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
 use Wirechat\Wirechat\Livewire\Concerns\ModalComponent;
 use Wirechat\Wirechat\Livewire\Concerns\ReauthorizesDialog;
+use Wirechat\Wirechat\Livewire\Concerns\ReceivesLiveUpdates;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Participant;
 use Wirechat\Wirechat\Support\Access;
@@ -19,6 +20,7 @@ class PastMembers extends ModalComponent
 {
     use HasPanel;
     use ReauthorizesDialog;
+    use ReceivesLiveUpdates;
 
     #[Locked]
     public Conversation $conversation;
@@ -156,5 +158,27 @@ class PastMembers extends ModalComponent
     protected function authorizeDialog(): void
     {
         abort_unless(Access::group(auth()->user(), 'manageMembers', $this->conversation->group), 403, __('wirechat::errors.cannot_view_past_members'));
+    }
+
+    protected function liveScopes(): array
+    {
+        return ['conversation' => ['members']];
+    }
+
+    protected function liveThrottleFactor(): int
+    {
+        return 5;
+    }
+
+    protected function applyLiveState(array $scopes): void
+    {
+        $pages = $this->page;
+        $this->page = 1;
+        $this->loadPastMembers();
+
+        while ($this->page < $pages && $this->canLoadMore) {
+            $this->page++;
+            $this->loadPastMembers();
+        }
     }
 }

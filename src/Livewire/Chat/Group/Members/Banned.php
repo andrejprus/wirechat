@@ -9,6 +9,7 @@ use Wirechat\Wirechat\Enums\Actions;
 use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
 use Wirechat\Wirechat\Livewire\Concerns\ModalComponent;
 use Wirechat\Wirechat\Livewire\Concerns\ReauthorizesDialog;
+use Wirechat\Wirechat\Livewire\Concerns\ReceivesLiveUpdates;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Participant;
 use Wirechat\Wirechat\Support\Access;
@@ -19,6 +20,7 @@ class Banned extends ModalComponent
 {
     use HasPanel;
     use ReauthorizesDialog;
+    use ReceivesLiveUpdates;
 
     #[Locked]
     public Conversation $conversation;
@@ -136,5 +138,20 @@ class Banned extends ModalComponent
     protected function authorizeDialog(): void
     {
         $this->authorizeBannedMembersAccess(__('wirechat::errors.cannot_view_banned'));
+    }
+
+    protected function liveScopes(): array
+    {
+        return ['conversation' => ['members']];
+    }
+
+    protected function liveThrottleFactor(): int
+    {
+        return 5;
+    }
+
+    protected function applyLiveState(array $scopes): void
+    {
+        $this->loadBannedMembers();
     }
 }

@@ -47,4 +47,5 @@
             @endif
         </section>
     </div>
+    <x-wirechat::live :config="$this->liveUpdatesConfig()" />
 </div>

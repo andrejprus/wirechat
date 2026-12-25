@@ -13,6 +13,7 @@ use Wirechat\Wirechat\Livewire\Chat\Group\Info;
 use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
 use Wirechat\Wirechat\Livewire\Concerns\ModalComponent;
 use Wirechat\Wirechat\Livewire\Concerns\ReauthorizesDialog;
+use Wirechat\Wirechat\Livewire\Concerns\ReceivesLiveUpdates;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\JoinRequest;
 use Wirechat\Wirechat\Models\Participant;
@@ -25,6 +26,7 @@ class Requests extends ModalComponent
 {
     use HasPanel;
     use ReauthorizesDialog;
+    use ReceivesLiveUpdates;
 
     #[Locked]
     public Conversation $conversation;
@@ -325,5 +327,17 @@ class Requests extends ModalComponent
     protected function authorizeDialog(): void
     {
         abort_unless(Access::group(auth()->user(), 'manageJoinRequests', $this->conversation->group), 403, __('wirechat::errors.admins_manage_requests'));
+    }
+
+    protected function liveScopes(): array
+    {
+        return ['conversation' => ['join-requests']];
+    }
+
+    /** The newest requests come first, so the visible ones are chosen again. */
+    protected function applyLiveState(array $scopes): void
+    {
+        $this->loadedRequestIds = [];
+        $this->syncLoadedRequests();
     }
 }

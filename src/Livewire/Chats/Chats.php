@@ -16,6 +16,7 @@ use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Helpers\MorphClassResolver;
 use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
 use Wirechat\Wirechat\Livewire\Concerns\InteractsWithUI;
+use Wirechat\Wirechat\Livewire\Concerns\ReceivesLiveUpdates;
 use Wirechat\Wirechat\Livewire\Concerns\Widget;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Support\Enums\UnreadIndicatorType;
@@ -30,6 +31,7 @@ use Wirechat\Wirechat\Support\Like;
 class Chats extends Component
 {
     use HasPanel, InteractsWithUI, Widget;
+    use ReceivesLiveUpdates;
 
     public $search;
 
@@ -452,5 +454,20 @@ class Chats extends Component
         return view('wirechat::livewire.chats.chats', [
             'conversations' => $this->conversations,
         ]);
+    }
+
+    protected function liveScopes(): array
+    {
+        return ['participant' => ['membership', 'join-request']];
+    }
+
+    protected function liveConversationId(): int|string|null
+    {
+        return null;
+    }
+
+    protected function applyLiveState(array $scopes): void
+    {
+        $this->refreshLoadedChats();
     }
 }

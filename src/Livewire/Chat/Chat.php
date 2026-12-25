@@ -40,9 +40,9 @@ use Wirechat\Wirechat\Helpers\MorphClassResolver;
 use Wirechat\Wirechat\Jobs\NotifyParticipants;
 use Wirechat\Wirechat\Livewire\Chats\Chats;
 use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
-use Wirechat\Wirechat\Livewire\Concerns\InspectsRequest;
 use Wirechat\Wirechat\Livewire\Concerns\InteractsWithAttachmentDownloads;
 use Wirechat\Wirechat\Livewire\Concerns\InteractsWithUI;
+use Wirechat\Wirechat\Livewire\Concerns\ReceivesLiveUpdates;
 use Wirechat\Wirechat\Livewire\Concerns\Widget;
 use Wirechat\Wirechat\Models\Attachment;
 use Wirechat\Wirechat\Models\Conversation;
@@ -67,9 +67,9 @@ use Wirechat\Wirechat\View\Composers\ComponentViewData;
 class Chat extends Component
 {
     use HasPanel;
-    use InspectsRequest;
     use InteractsWithAttachmentDownloads;
     use InteractsWithUI;
+    use ReceivesLiveUpdates;
     use Widget;
     use WithFileUploads;
     use WithPagination;
@@ -137,6 +137,10 @@ class Chat extends Component
     // Theme
     #[Locked]
     public $replyMessage = null;
+
+    /** What the last render showed of the group and this user's part in it. */
+    #[Locked]
+    public ?string $liveSignature = null;
 
     #[Locked]
     public bool $canRespondToMessageRequest = false;
@@ -2021,6 +2025,10 @@ class Chat extends Component
 
     public function render()
     {
+        if ($this->conversation->isGroup()) {
+            $this->liveSignature = $this->currentLiveSignature();
+        }
+
         return view('wirechat::livewire.chat.chat');
     }
 
@@ -2028,5 +2036,80 @@ class Chat extends Component
     protected function wirechatViewData(array $data): array
     {
         return ['hasEmojiPicker' => $this->panel()->hasEmojiPicker()];
+    }
+
+    protected function liveScopes(): array
+    {
+        if (! $this->conversation->isGroup()) {
+            return [];
+        }
+
+        $requests = $this->reviewsJoinRequests($this->conversation->group) ? ['join-requests'] : [];
+
+        return ['conversation' => ['info', 'members', 'permissions', ...$requests]];
+    }
+
+    protected function liveTypedProperties(): array
+    {
+        return ['body', 'editBody'];
+    }
+
+    /** resyncConversation() already runs after a reconnect. */
+    protected function syncsAfterReconnect(): bool
+    {
+        return false;
+    }
+
+    /**
+     * The whole chat is one render, so it is skipped unless what the header,
+     * composer or message actions show has changed for this user.
+     */
+    protected function applyLiveState(array $scopes): void
+    {
+        if (! $this->restoreAccessibleConversation()) {
+            return;
+        }
+
+        $this->initializeParticipants();
+
+        if (in_array('join-requests', $scopes, true)) {
+            $this->announceJoinRequests();
+        }
+
+        if ($this->liveSignature === $this->currentLiveSignature() && $this->requestIsSingleCall('syncLiveState', $this->liveTypedProperties())) {
+            $this->skipRender();
+        }
+    }
+
+    /** Uses relations the view loads anyway, so a render costs no query more. */
+    private function currentLiveSignature(): string
+    {
+        $group = $this->conversation->group;
+
+        return md5((string) json_encode([
+            $group?->getAttributes(),
+            $group?->cover?->url,
+            $this->authParticipant?->role,
+        ]));
+    }
+
+    /** The banner keeps its count in the browser, so it is told, not rendered. */
+    private function announceJoinRequests(): void
+    {
+        $group = $this->conversation->group;
+
+        if (! $group || ! $this->reviewsJoinRequests($group)) {
+            return;
+        }
+
+        $count = $group->pendingJoinRequests()->count();
+
+        $this->dispatch(
+            'wirechat-join-requests-banner-updated',
+            conversationId: $this->conversation->id,
+            count: $count,
+            summary: trans_choice('wirechat::chat.group.join.requests.labels.summary', $count, ['count' => $count]),
+            latestRequestId: $count > 0 ? $group->pendingJoinRequests()->latest('id')->value('id') : 0,
+        );
     }
 }

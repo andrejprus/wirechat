@@ -152,4 +152,5 @@
             />
         @endif
     </section>
+    <x-wirechat::live :config="$this->liveUpdatesConfig()" />
 </div>

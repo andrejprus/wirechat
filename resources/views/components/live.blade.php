@@ -35,7 +35,7 @@
                 // Events sent while the connection was down are lost.
                 const connection = window.Echo.connector?.pusher?.connection;
 
-                if (connection) {
+                if (connection && config.reconnect !== false) {
                     let hasConnected = connection.state === 'connected';
                     const connected = () => {
                         if (hasConnected) {

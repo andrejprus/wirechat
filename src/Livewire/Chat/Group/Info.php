@@ -82,10 +82,9 @@ class Info extends ModalComponent
     protected function liveScopes(): array
     {
         // Only for those who see the count, so that a request is not news to every member.
-        $managesRequests = $this->panel()->hasGroupInvitations()
-            && Access::group(auth()->user(), 'manageJoinRequests', $this->conversation->group);
+        $requests = $this->reviewsJoinRequests($this->conversation->group) ? ['join-requests'] : [];
 
-        return ['conversation' => ['info', 'members', 'permissions', ...$managesRequests ? ['join-requests'] : []]];
+        return ['conversation' => ['info', 'members', 'permissions', ...$requests]];
     }
 
     protected function holdsLiveUpdatesWhileTyping(): bool

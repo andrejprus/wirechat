@@ -122,4 +122,5 @@
 
     <livewire:wirechat.chats.drawer wire:key="chats-drawer" />
 
+    <x-wirechat::live :config="$this->liveUpdatesConfig()" />
 </div>

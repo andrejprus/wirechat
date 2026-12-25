@@ -182,6 +182,8 @@
         <livewire:wirechat.chat.drawer wire:key="chat-drawer" />
     @endunless
 
+    <x-wirechat::live class="!top-16" :config="$this->liveUpdatesConfig()" />
+
     @script
 
     <script>

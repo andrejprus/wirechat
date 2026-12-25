@@ -9,6 +9,7 @@ use Wirechat\Wirechat\Enums\GroupPermission;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
 use Wirechat\Wirechat\Livewire\Concerns\ModalComponent;
+use Wirechat\Wirechat\Livewire\Concerns\ReceivesLiveUpdates;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Participant;
 use Wirechat\Wirechat\Support\Access;
@@ -17,6 +18,7 @@ use Wirechat\Wirechat\Support\WriteTransaction;
 class Permissions extends ModalComponent
 {
     use HasPanel;
+    use ReceivesLiveUpdates;
     use WithFileUploads;
 
     #[Locked]
@@ -118,5 +120,27 @@ class Permissions extends ModalComponent
 
         // Pass data to the view
         return view('wirechat::livewire.chat.group.permissions', ['maxGroupMembers' => $this->panel()->getMaxGroupMembers()]);
+    }
+
+    protected function liveScopes(): array
+    {
+        return ['conversation' => ['permissions', 'members']];
+    }
+
+    protected function applyLiveState(array $scopes): void
+    {
+        $this->conversation->unsetRelation('group');
+        $group = $this->conversation->group;
+
+        // This dialog has no check on every request: it may have been demoted since.
+        if (! $group || ! Access::group(auth()->user(), 'managePermissions', $group)) {
+            $this->skipRender();
+            $this->closeAfterLiveAccessLoss();
+
+            return;
+        }
+
+        $this->group = $group;
+        $this->setDefaultValues();
     }
 }
