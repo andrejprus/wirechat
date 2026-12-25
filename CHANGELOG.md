@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Fewer requests and renders
+- An open chat is no longer rendered again for a broadcast event it ignores (your own message from another tab, a message already shown, a message request of another chat).
 - The group description is saved once, when the field loses focus. The check button only closes the editor. Republish `chat/group/info.blade.php` if you published it; `saveDescription()` stays for published copies.
 
 ### Security and data safety: code review fixes

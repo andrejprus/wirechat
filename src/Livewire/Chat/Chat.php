@@ -197,6 +197,8 @@ class Chat extends Component
             $peerParticipant = Wirechat::participantModelClass()::find($event['message']['participant_id']);
 
             if ($peerParticipant?->isParticipantable(auth()->user())) {
+                $this->skipRenderForIgnoredEvent();
+
                 return null;
             }
 
@@ -225,23 +227,30 @@ class Chat extends Component
     #[On('echo-private:{panel}.conversation.{conversationId},.Wirechat\\Wirechat\\Events\\MessageCreated')]
     public function appendNewMessage($event)
     {
-        if (($event['message']['conversation_id'] ?? null) != $this->conversation->id || ! $this->restoreAccessibleConversation()) {
+        if (($event['message']['conversation_id'] ?? null) != $this->conversation->id) {
+            $this->skipRenderForIgnoredEvent();
+
+            return;
+        }
+
+        if (! $this->restoreAccessibleConversation()) {
             return;
         }
 
         $messageId = $event['message']['id'] ?? null;
 
-        if (! is_int($messageId) && ! is_string($messageId)) {
-            return;
-        }
+        if ((! is_int($messageId) && ! is_string($messageId))
+            || $this->flattenLoadedMessages()->contains(fn (Message $message) => (string) $message->getKey() === (string) $messageId)) {
+            $this->skipRenderForIgnoredEvent();
 
-        if ($this->flattenLoadedMessages()->contains(fn (Message $message) => (string) $message->getKey() === (string) $messageId)) {
             return;
         }
 
         $newMessage = $this->conversation->messages()->find($messageId);
 
         if (! $newMessage instanceof Message || $newMessage->ownedBy($this->auth)) {
+            $this->skipRenderForIgnoredEvent();
+
             return;
         }
 
@@ -1979,6 +1988,8 @@ class Chat extends Component
         $myConversationId = $this->conversationId ?? $this->conversation?->id;
 
         if ((string) ($event['conversation_id'] ?? '') !== (string) $myConversationId) {
+            $this->skipRenderForIgnoredEvent();
+
             return;
         }
 
@@ -1993,6 +2004,31 @@ class Chat extends Component
         }
 
         $this->refreshConversationContext();
+    }
+
+    /**
+     * Leaves the page as it is after a broadcast event that changes nothing here.
+     *
+     * skipRender() counts for the whole request, so it is used only when this event
+     * is the one thing the request asks of this component. A typed draft may come
+     * along: the browser already shows it.
+     */
+    private function skipRenderForIgnoredEvent(): void
+    {
+        foreach ((array) request()->input('components') as $component) {
+            $snapshot = json_decode((string) data_get($component, 'snapshot'), true);
+
+            if (data_get($snapshot, 'memo.id') !== $this->getId()) {
+                continue;
+            }
+
+            if (count((array) data_get($component, 'calls')) === 1
+                && array_diff(array_keys((array) data_get($component, 'updates')), ['body']) === []) {
+                $this->skipRender();
+            }
+
+            return;
+        }
     }
 
     public function render()

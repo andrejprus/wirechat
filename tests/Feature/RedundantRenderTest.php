@@ -1,0 +1,58 @@
+<?php
+
+use Livewire\Livewire;
+use Wirechat\Wirechat\Events\MessageCreated;
+use Wirechat\Wirechat\Events\MessageDeleted;
+use Wirechat\Wirechat\Livewire\Chat\Chat;
+use App\Models\User;
+
+/** A broadcast event as the browser delivers it to the component. */
+function echoCall(int $conversationId, string $event, array $payload): array
+{
+    return [
+        'method' => '__dispatch',
+        'params' => ["echo-private:test.conversation.{$conversationId},.".$event, [$payload]],
+        'path' => '',
+    ];
+}
+
+beforeEach(function () {
+    $this->auth = User::factory()->create();
+    $this->friend = User::factory()->create(['name' => 'Friend']);
+    $this->conversation = $this->auth->createConversationWith($this->friend);
+    $this->own = $this->auth->sendMessageTo($this->friend, 'mine');
+
+    $this->chat = Livewire::actingAs($this->auth)->test(Chat::class, ['conversation' => $this->conversation->id]);
+});
+
+test('a broadcast event that changes nothing does not render the chat again', function (string $event, Closure $payload) {
+    $this->chat->update([echoCall($this->conversation->id, $event, $payload($this))]);
+
+    expect($this->chat->effects)->not->toHaveKey('html');
+})->with([
+    'a message already shown' => [MessageCreated::class, fn ($test) => [
+        'message' => ['id' => $test->own->id, 'conversation_id' => $test->conversation->id],
+    ]],
+    'another conversation' => [MessageCreated::class, fn ($test) => ['message' => ['id' => 1, 'conversation_id' => 999]]],
+    'the deletion of an own message' => [MessageDeleted::class, fn ($test) => [
+        'message' => ['id' => $test->own->id, 'conversation_id' => $test->conversation->id, 'participant_id' => $test->own->participant_id],
+    ]],
+]);
+
+test('an ignored event does not drop the render another call of the request needs', function () {
+    $this->chat->update([
+        echoCall($this->conversation->id, MessageCreated::class, ['message' => ['id' => 1, 'conversation_id' => 999]]),
+        ['method' => '$refresh', 'params' => [], 'path' => ''],
+    ]);
+
+    expect($this->chat->effects)->toHaveKey('html');
+});
+
+test('an ignored event sent with a changed property still renders', function () {
+    $this->chat->update(
+        [echoCall($this->conversation->id, MessageCreated::class, ['message' => ['id' => 1, 'conversation_id' => 999]])],
+        ['canLoadMore' => true],
+    );
+
+    expect($this->chat->effects)->toHaveKey('html');
+});
