@@ -18,6 +18,9 @@ final class Like
     /** The SQL name of the folding function on SQLite connections. */
     private const string FUNCTION = 'wirechat_fold';
 
+    /** SQLite's default SQLITE_MAX_LIKE_PATTERN_LENGTH. */
+    private const int SQLITE_PATTERN_BYTES = 50000;
+
     /** @var WeakMap<Sqlite, true>|null PDO connections that know the function. */
     private static ?WeakMap $prepared = null;
 
@@ -38,6 +41,13 @@ final class Like
 
         // "!" instead of a backslash, which MySQL also reads as a string escape.
         $pattern = '%'.str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $needle).'%';
+
+        // SQLite refuses a longer pattern with an error. No name is that long, so nothing matches.
+        if (strlen($pattern) > self::SQLITE_PATTERN_BYTES && $connection->getDriverName() === 'sqlite') {
+            $query->orWhereRaw('1 = 0');
+
+            return;
+        }
 
         $query->orWhereRaw($expression." like ? escape '!'", [$pattern]);
     }
