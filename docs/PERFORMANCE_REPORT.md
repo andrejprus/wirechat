@@ -1,0 +1,140 @@
+# Performance report (2026-12-25)
+
+Server-side measurements of the package's requests, before and after the changes of this pass.
+
+## Method
+
+`tests/Performance/MeasureTest.php` seeds an in-memory SQLite database (fixed Faker seed, frozen dates) and runs each request through Testbench and the Livewire test client. It is outside the Unit and Feature suites.
+
+```bash
+WIRECHAT_PERF_OUT=/tmp/perf.json vendor/bin/pest tests/Performance/MeasureTest.php
+```
+
+- PHP 8.6.0, one developer machine, 5 runs after one warm-up; the median is shown.
+- **Queries**: SQL statements of the one measured request. **Models loaded**: Eloquent models retrieved from the database in it.
+- **Response bytes**: rendered HTML for an opening request, the JSON body of the update for later ones, the page for the invite GET. Uncompressed. **Snapshot bytes**: the Livewire state the browser sends back.
+- Queued jobs are faked. With the `sync` queue a send also runs the notification job in the request (the small dataset took 118 queries instead of 31 before these changes); that job was not changed.
+- Times are a few milliseconds on an in-memory database with no network. Differences of about 1 ms are noise.
+
+"Before" is `tests/Performance/baseline.json`, recorded on commit `a2c8c21` (the authorization fixes are already in it) with the script as committed in `1c96793`. "After" is `tests/Performance/after.json`, recorded on `f8bb48a`, index migration included.
+
+Datasets:
+
+| | Private chats | Groups beside the main one | Members per side group | Main group members | Main group messages (4 a day) | Past members |
+|---|---|---|---|---|---|---|
+| small | 3 | 1 | 5 | 10 | 60 | 3 |
+| large | 30 | 10 | 40 | 200 | 300 | 30 |
+
+In the large dataset the first page of the chat list holds only groups, which is why its query count is lower than in the small one.
+
+## Results
+
+### Small dataset
+
+| Scenario | Queries | Models loaded | Median ms | Response bytes | Snapshot bytes |
+|---|---|---|---|---|---|
+| chat list: open | 11 | 57 -> 36 | 8.2 -> 8.3 | 51549 | 936 |
+| chat list: refresh | 10 | 52 -> 31 | 7 -> 7.1 | 39773 | 936 |
+| chat list: search | 15 | 44 -> 21 | 6.8 -> 6.8 | 29733 | 938 |
+| chat list: load more | 10 | 52 -> 31 | 7 -> 7.1 | 39777 | 936 |
+| private chat: open | 15 | 20 | 9.8 -> 10.1 | 171590 | 2039 |
+| private chat: refresh | 18 -> 12 | 25 -> 17 | 7.3 -> 7 | 152626 | 2039 |
+| group chat: open | 20 -> 19 | 37 | 11.2 -> 11.5 | 191813 | 1907 |
+| group chat: refresh | 25 -> 15 | 42 -> 36 | 9 -> 8.4 | 173821 | 1907 |
+| group chat: send message | 31 -> 21 | 35 -> 33 | 12.4 -> 12 | 187077 | 1969 |
+| group chat: load older | 29 -> 25 | 59 -> 58 | 14.7 -> 14.8 | 296624 | 2312 |
+| group chat, 40 messages: refresh | 68 -> 22 | 139 -> 82 | 24.4 -> 20.7 | 526120 | 3251 |
+| group chat: download attachment | 22 -> 13 | 31 -> 25 | 8.9 -> 2.7 | 160866 -> 3557 | 1783 |
+| group info: open | 6 | 4 | 2.1 -> 2 | 19032 | 826 |
+| members: open | 7 | 23 | 4.9 -> 4.9 | 69208 -> 68066 | 1654 -> 982 |
+| members: refresh | 23 -> 5 | 22 | 5.5 -> 4.3 | 70298 -> 69480 | 1654 -> 982 |
+| members: search | 9 | 4 | 2 -> 2.1 | 11907 -> 11908 | 958 -> 961 |
+| members: load more | 23 -> 5 | 22 | 5.6 -> 4.4 | 70302 -> 69484 | 1654 -> 982 |
+| past members: open | 10 | 14 | 2.2 -> 2.3 | 10856 -> 10589 | 1057 -> 910 |
+| past members: refresh | 26 -> 10 | 19 -> 15 | 2.3 -> 2 | 10749 -> 10568 | 1057 -> 910 |
+| add members, 5 selected: refresh | 11 | 10 | 1.9 -> 2 | 34616 | 2366 |
+| invite dialog (lobby): open | 11 -> 12 | 26 -> 18 | 2.3 -> 2.3 | 14479 | 912 |
+| invite page: GET | 8 -> 9 | 24 -> 14 | 1.7 -> 1.7 | 26829 | n/a |
+
+### Large dataset
+
+| Scenario | Queries | Models loaded | Median ms | Response bytes | Snapshot bytes |
+|---|---|---|---|---|---|
+| chat list: open | 11 -> 8 | 813 -> 53 | 17.8 -> 11 | 75559 | 956 |
+| chat list: refresh | 10 -> 7 | 802 -> 42 | 16.1 -> 9.2 | 64800 | 956 |
+| chat list: search | 15 -> 12 | 813 -> 53 | 17.5 -> 10.5 | 64808 | 962 |
+| chat list: load more | 11 | 911 -> 121 | 24.9 -> 16.2 | 114871 | 986 |
+| private chat: open | 15 | 20 | 10 -> 10.1 | 171590 | 2039 |
+| private chat: refresh | 18 -> 12 | 25 -> 17 | 7.5 -> 7 | 152626 | 2039 |
+| group chat: open | 20 -> 19 | 37 | 12.8 -> 12.1 | 191891 | 1929 |
+| group chat: refresh | 25 -> 15 | 42 -> 36 | 9.1 -> 8.4 | 173891 | 1929 |
+| group chat: send message | 31 -> 21 | 35 | 12.9 -> 11.8 | 188819 | 1986 |
+| group chat: load older | 29 -> 25 | 59 -> 60 | 15.9 -> 14.8 | 296746 | 2344 |
+| group chat, 40 messages: refresh | 68 -> 22 | 139 -> 82 | 24.6 -> 21 | 526243 | 3316 |
+| group chat: download attachment | 22 -> 13 | 31 -> 27 | 9 -> 2.7 | 162604 -> 3574 | 1799 |
+| group info: open | 6 | 4 | 2.2 -> 2.2 | 19041 | 829 |
+| members: open | 7 | 23 | 5.6 -> 5.7 | 69685 -> 68543 | 1665 -> 993 |
+| members: refresh | 23 -> 5 | 22 | 5.6 -> 4.3 | 70791 -> 69973 | 1665 -> 993 |
+| members: search | 9 | 22 | 5.1 -> 5.1 | 72191 -> 71373 | 1671 -> 999 |
+| members: load more | 26 -> 8 | 42 | 9.3 -> 8.1 | 137295 -> 135567 | 2455 -> 1033 |
+| past members: open | 10 | 35 | 3.6 -> 3.7 | 28531 -> 27389 | 1614 -> 942 |
+| past members: refresh | 75 -> 10 | 54 -> 36 | 5.7 -> 3.3 | 28846 -> 28028 | 1614 -> 942 |
+| add members, 5 selected: refresh | 11 | 10 | 2 -> 2 | 34661 | 2385 |
+| invite dialog (lobby): open | 11 -> 12 | 406 -> 18 | 6.5 -> 2.5 | 14486 | 914 |
+| invite page: GET | 8 -> 9 | 404 -> 14 | 5.2 -> 1.9 | 26829 | n/a |
+
+## What changed
+
+| Effect | Change |
+|---|---|
+| Chat refresh with 40 messages: 68 -> 22 queries | Relations of all loaded messages are loaded once, not once per day |
+| Replies to a message without text | The parent's attachment is eager loaded instead of an `exists` query each |
+| Group chat requests | The header hands the loaded conversation to the group policy instead of querying it again |
+| Members and past members: up to 75 -> 10 queries | Both lists are Eloquent collections, restored in one query |
+| Chat list, large: 813 -> 53 models | Members of groups are no longer loaded |
+| Join dialog and invite page, large: about 400 -> 14 to 18 models | Only the previewed members are loaded; this costs one extra query |
+| Download: about 160 KB -> 3.5 KB | The download actions are `#[Renderless]` |
+
+Query counts are guarded by `tests/Feature/QueryCountTest.php`.
+
+## Indexes
+
+Added by `2026_12_25_000002_add_wirechat_performance_indexes`. Each was checked with SQLite's `EXPLAIN QUERY PLAN` on the queries of the large dataset, plus `Message::hasReply()`:
+
+| Index | Effect on the plan |
+|---|---|
+| `groups (conversation_id)` | Table scan of `groups` becomes an index search |
+| participants `(participantable_id, participantable_type)` | The chat search's lookups by user use it instead of scanning |
+| messages `(conversation_id, created_at, id)` | Used for message pages; the temporary sort for `ORDER BY` disappears |
+| messages `(reply_id)` | `hasReply()` searches instead of scanning `messages` |
+
+An index on `messages.participant_id` was tried and not added: no query used it.
+
+The timings above **do not show a gain from the indexes**: the datasets are too small. Their effect on large tables was not measured. MySQL and PostgreSQL were not tested.
+
+## Not changed
+
+- **Message list payload**: about 13 KB per message (526 KB for 40 messages). This is the rendered markup and remains the largest cost.
+- **Loaded messages**: Livewire still runs one message query per loaded day, because `$loadedMessages` is public and grouped by day. Changing its shape would break published views and code that reads it.
+- **Selected members** in the add and invite dialogs stay a plain collection of models: they can mix user model classes, which an Eloquent collection cannot store in Livewire.
+- **`Chat::$totalMessageCount`** is counted on mount and not read by the package (one query). It is public, so published views may read it.
+- **Search** still uses `LIKE '%term%'`, which no index helps.
+- The chat list's queries for listing conversations were not restructured.
+
+## Not measured
+
+| Metric | Status |
+|---|---|
+| First Contentful Paint (FCP) | not measured |
+| Largest Contentful Paint (LCP) | not measured |
+| Interaction to Next Paint (INP) | not measured |
+| Cumulative Layout Shift (CLS) | not measured |
+| Time to First Byte over a network | not measured |
+| JavaScript and CSS transfer size and execution time | not measured |
+| Compressed (gzip or brotli) response size | not measured |
+| Memory use | not measured |
+| Behaviour under concurrent load | not measured |
+| Broadcast and queue worker time | not measured |
+| MySQL and PostgreSQL | not measured |
+
+No browser was used in this pass.
