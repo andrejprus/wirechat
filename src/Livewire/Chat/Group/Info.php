@@ -137,7 +137,7 @@ class Info extends ModalComponent
         $this->authorizeEditGroupInfo();
         // delete photo from group
 
-        $this->group?->cover()?->delete();
+        $this->group?->cover()->first()?->delete();
 
         $this->reset('photo');
         $this->cover_url = null;

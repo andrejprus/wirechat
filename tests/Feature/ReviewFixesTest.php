@@ -1,10 +1,14 @@
 <?php
 
 use App\Models\User;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 use Wirechat\Wirechat\Events\MessageDeleted;
+use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Livewire\Chat\Chat;
+use Wirechat\Wirechat\Livewire\Chat\Group\Info;
 use Wirechat\Wirechat\Livewire\Chat\Group\Links\Send;
 use Wirechat\Wirechat\Livewire\Chat\Group\Members\Banned;
 use Wirechat\Wirechat\Livewire\Chat\Group\Members\Members;
@@ -130,4 +134,36 @@ it('rerenders the widget with an open chat and the emoji picker', function () {
         ->call('openChatWidget', $conversation->id)
         ->call('$refresh')
         ->assertOk();
+});
+
+/** @return array{User, Wirechat\Wirechat\Models\Conversation, string} */
+function groupWithCover(): array
+{
+    Storage::fake(Wirechat::storage()->disk());
+    $owner = User::factory()->create();
+    test()->actingAs($owner);
+    $conversation = $owner->createGroup('Circle', photo: UploadedFile::fake()->image('cover.png'));
+
+    return [$owner, $conversation, $conversation->group->cover->file_path];
+}
+
+it('takes the cover, its file and the invite links with a deleted group', function () {
+    [, $conversation, $path] = groupWithCover();
+    $group = $conversation->group;
+    $group->inviteLinks()->create(['panel_id' => testPanelProvider()->getId(), 'token' => Invite::generateToken()]);
+
+    $conversation->delete();
+
+    expect($group->cover()->exists())->toBeFalse()
+        ->and($group->inviteLinks()->exists())->toBeFalse()
+        ->and(Storage::disk(Wirechat::storage()->disk())->exists($path))->toBeFalse();
+});
+
+it('removes the file with a deleted group photo', function () {
+    [, $conversation, $path] = groupWithCover();
+
+    Livewire::test(Info::class, ['conversation' => $conversation])->call('deletePhoto');
+
+    expect($conversation->group->cover()->exists())->toBeFalse()
+        ->and(Storage::disk(Wirechat::storage()->disk())->exists($path))->toBeFalse();
 });

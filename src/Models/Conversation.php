@@ -120,8 +120,8 @@ class Conversation extends Model
                 // Delete actions
                 $conversation->actions()?->delete();
 
-                // Delete group
-                $conversation->group()?->delete();
+                // Delete the group as a model, so that its cover, invite links and join requests go too.
+                $conversation->group()->first()?->delete();
             });
         });
 
