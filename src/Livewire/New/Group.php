@@ -16,6 +16,7 @@ use Wirechat\Wirechat\Livewire\Concerns\ResolvesPanelSearchResults;
 use Wirechat\Wirechat\Livewire\Concerns\Widget;
 use Wirechat\Wirechat\Support\Access;
 use Wirechat\Wirechat\Support\Enums\ToastType;
+use Wirechat\Wirechat\View\Composers\ComponentViewData;
 
 class Group extends ModalComponent
 {
@@ -240,10 +241,17 @@ class Group extends ModalComponent
 
         return view('wirechat::livewire.new.group', [
             'maxGroupMembers' => $this->panel()->getMaxGroupMembers(),
+        ]);
+    }
+
+    /** @see ComponentViewData */
+    protected function wirechatViewData(array $data): array
+    {
+        return [
             'userRows' => collect($this->users)->map(fn (array $user): array => [
                 'user' => $user,
                 'needsContact' => (bool) ($user['needs_contact'] ?? false),
             ])->values()->all(),
-        ]);
+        ];
     }
 }

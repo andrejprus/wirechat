@@ -62,6 +62,7 @@ use Wirechat\Wirechat\Support\Color;
 use Wirechat\Wirechat\View\Composers\ChatFooter;
 use Wirechat\Wirechat\View\Composers\ChatHeader;
 use Wirechat\Wirechat\View\Composers\ChatsHeader;
+use Wirechat\Wirechat\View\Composers\ComponentViewData;
 use Wirechat\Wirechat\View\Composers\ConversationList;
 use Wirechat\Wirechat\View\Composers\FileAttachment;
 use Wirechat\Wirechat\View\Composers\GroupInvitePreview;
@@ -321,6 +322,19 @@ class WirechatServiceProvider extends ServiceProvider
 
         foreach ($composers as $view => $composer) {
             ViewFactory::composer("wirechat::livewire.{$view}", $composer);
+        }
+
+        foreach ([
+            'chat.chat',
+            'chat.group.info',
+            'chat.group.links.create',
+            'chat.group.members.add',
+            'chat.group.members.list',
+            'chats.requests',
+            'chats.settings.security-privacy',
+            'new.group',
+        ] as $view) {
+            ViewFactory::composer("wirechat::livewire.{$view}", ComponentViewData::class);
         }
     }
 

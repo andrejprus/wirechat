@@ -17,6 +17,7 @@ use Wirechat\Wirechat\Livewire\Concerns\ReauthorizesDialog;
 use Wirechat\Wirechat\Livewire\Concerns\Widget;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Support\Access;
+use Wirechat\Wirechat\View\Composers\ComponentViewData;
 
 #[On('refresh')]
 #[On('refreshGroupInfo')]
@@ -296,22 +297,31 @@ class Info extends ModalComponent
 
         //  dd($this->isWidget(),$participant);
 
-        $isGroup = $this->conversation->isGroup();
         // A public property wins over view data, so the view's $group is refreshed here:
         // after the group is deleted it must be null, not the model the request came with.
-        $this->group = $group = $this->conversation->group;
-        $hasInvitations = $this->panel()->hasGroupInvitations();
+        $this->group = $this->conversation->group;
 
         return view('wirechat::livewire.chat.group.info', [
             'receiver' => $this->conversation->getReceiver(),
             'participant' => $participant,
+        ]);
+    }
+
+    /** @see ComponentViewData */
+    protected function wirechatViewData(array $data): array
+    {
+        $participant = $data['participant'] ?? $this->conversation->participant(auth()->user());
+        $group = $this->conversation->group;
+        $hasInvitations = $this->panel()->hasGroupInvitations();
+
+        return [
             'authIsAdminInGroup' => $participant?->isAdmin(),
             'authIsOwner' => $participant?->isOwner(),
-            'isGroup' => $isGroup,
+            'isGroup' => $this->conversation->isGroup(),
             'canManageJoinRequests' => $hasInvitations && $group?->requiresInviteApproval()
                 && Access::group(auth()->user(), 'manageJoinRequests', $group, $participant),
             'canUseInviteLinks' => $hasInvitations && Access::group(auth()->user(), 'inviteViaLink', $group, $participant),
-        ]);
+        ];
     }
 
     #[\Override]

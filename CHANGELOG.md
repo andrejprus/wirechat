@@ -15,13 +15,30 @@ Details: `docs/MODERNIZATION_PLAN.md`.
 
 - Fixed: `@wirechatAssets` and `@wirechatStyles` built their output while the view was compiled, so the notification script (user id and type, locale, texts) and the colours of whoever compiled the view were served to everyone. Both now run on every request, and `panel:` is honoured (before, the default panel was always used).
 - Fixed: the back and close buttons of the settings drawers, message requests and invite dialogs did nothing (a regression within this unreleased version: `Livewire.on()` does not receive Alpine's `$dispatch()`).
-- The package views have no `@php` blocks. Partial variables come from view composers, component views get them from `render()`. Variable names are unchanged.
+- The package views have no `@php` blocks. View composers prepare the variables of the partials and of the components' own views. Variable names are unchanged. A subclass whose `render()` returns a package view keeps working, and a value its `render()` passes wins over the package's.
+- Fixed: the chat info drawer (full page) closed whenever the chat rendered again, for example on a new message or when the group name was saved.
 - New components: `switch`, `checkbox-switch`, `search-input`, `member-chip`, `selection-mark`, `upload-remove`, `settings-header`, `member-history-header` (`docs/COMPONENTS.md`).
 - `app.scss`: declarations that used undefined variables are written as their computed value or removed. Eight unused utilities (`start-0`, `end-0`, `shrink`, `origin-top` and variants) are no longer generated from the package's sources.
 
 **After updating, run `php artisan view:clear`:** views compiled before still contain the old directive output.
 
-**Published views:** they keep working. A published copy of a view that uses the new components is not changed; republish it to get them.
+**Published views:** an unchanged published copy keeps working. A published copy is not changed by the update; republish it to get the new components.
+
+**Breaking for customised published partials.** A composer now sets its variables on the partial, replacing anything your view passed to `@include` under the same name. This affects a partial you edited to read, or default (`$homeUrl ?? ...`), a passed value. (An unchanged old copy computed these values itself and already ignored what was passed.) Upgrade: pass your value under a different name and read that, for example `@include('wirechat::livewire.chats.partials.header', ['myHomeUrl' => $url])` with `{{ $myHomeUrl ?? $homeUrl }}` in the partial. The names set, per partial:
+
+| Partial | Variables |
+| --- | --- |
+| `chat.partials.body` | `previousMessage`, `authIsAdmin`, `canPostMessages`, `hidesAttachments`, `copyEnabled`, `downloadEnabled`, `editEnabled`, `hasReactions`, `reactionEmojis`, `messageRows` |
+| `chat.partials.message` | `isSameAsNext`, `isNotSameAsNext`, `isSameAsPrevious`, `isNotSameAsPrevious`, `groupInvitePreview`, `inviteToken`, `encryptedInviteLink`, `canParseMessageUrls`, `body`, `segments`, `hasVisibleSenderName`, `hasSolidColorTone` |
+| `chat.partials.header` | `group`, `canReviewJoinRequests`, `pendingJoinRequestsCount`, `hasMessageRequests`, `hasActiveMessageRequest`, `conversationActionId`, `chatsRoute` |
+| `chat.partials.footer` | `hasEmojiPicker`, `floatingEmojiPicker`, `authIsAdmin` |
+| `chat.partials.image` | `imageWidth`, `imageHeight`, `imageOrientation`, `imageFrame` |
+| `chat.partials.file` | `fileExtension`, `fileIconExtension`, `usesSolidOutgoingTone` |
+| `chat.partials.group-invite` | `hasVisibleSenderName` (a passed value is kept), `usesSolidOutgoingTone` |
+| `chats.partials.header` | `hasSettings`, `hasMessageRequests`, `pendingMessageRequestsCount`, `canCreateGroups`, `hasHeaderMenuActions`, `homeUrl` |
+| `chats.partials.list` | `unreadIndicatorType`, `conversationRows` |
+
+The composers of `body`, `message`, `header` and `footer` under `chat.partials` need the rendering component to be `Chat` or a subclass, those of `chats.partials.header` and `list` need `Chats` or a subclass. Including one of these partials from any other component now throws a `LogicException`.
 
 ### Performance
 Numbers and the measurement script: `docs/PERFORMANCE_REPORT.md`.

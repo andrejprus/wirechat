@@ -16,6 +16,7 @@ use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Participant;
 use Wirechat\Wirechat\Support\Access;
 use Wirechat\Wirechat\Support\Enums\ToastType;
+use Wirechat\Wirechat\View\Composers\ComponentViewData;
 
 class AddMembers extends ModalComponent
 {
@@ -207,6 +208,13 @@ class AddMembers extends ModalComponent
     {
         return view('wirechat::livewire.chat.group.members.add', [
             'maxGroupMembers' => $this->panel()->getMaxGroupMembers(),
+        ]);
+    }
+
+    /** @see ComponentViewData */
+    protected function wirechatViewData(array $data): array
+    {
+        return [
             'userRows' => collect($this->users)->map(fn (array $user, int|string $key): array => [
                 'key' => $key,
                 'user' => $user,
@@ -214,7 +222,7 @@ class AddMembers extends ModalComponent
                 'isBanned' => (bool) ($user['isBanned'] ?? false),
                 'needsContact' => ! $user['belongsToConversation'] && (bool) ($user['needsContact'] ?? false),
             ])->values()->all(),
-        ]);
+        ];
     }
 
     protected function authorizeAddMembersAccess(): void

@@ -19,6 +19,7 @@ use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Participant;
 use Wirechat\Wirechat\Support\Access;
 use Wirechat\Wirechat\Support\Enums\ToastType;
+use Wirechat\Wirechat\View\Composers\ComponentViewData;
 
 #[On('refresh')]
 class Members extends ModalComponent
@@ -336,17 +337,24 @@ class Members extends ModalComponent
         $this->participants = new EloquentCollection(collect($this->participants)->all());
         $this->participants->loadMissing('participantable');
 
-        $participant = $this->conversation->participant(auth()->user());
+        return view('wirechat::livewire.chat.group.members.list', [
+            'participant' => $this->conversation->participant(auth()->user()),
+        ]);
+    }
+
+    /** @see ComponentViewData */
+    protected function wirechatViewData(array $data): array
+    {
+        $participant = $data['participant'] ?? $this->conversation->participant(auth()->user());
         $authIsAdminInGroup = $participant?->isAdmin();
         $authIsOwner = $participant?->isOwner();
 
-        return view('wirechat::livewire.chat.group.members.list', [
-            'participant' => $participant,
+        return [
             'authIsAdminInGroup' => $authIsAdminInGroup,
             'authIsOwner' => $authIsOwner,
             'isGroup' => $this->conversation->isGroup(),
             'memberRows' => $this->memberRows((bool) $authIsAdminInGroup, (bool) $authIsOwner),
-        ]);
+        ];
     }
 
     /**

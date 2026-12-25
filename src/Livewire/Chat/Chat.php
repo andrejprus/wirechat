@@ -53,6 +53,7 @@ use Wirechat\Wirechat\Models\Participant;
 use Wirechat\Wirechat\Support\Access;
 use Wirechat\Wirechat\Support\AttachmentMeta;
 use Wirechat\Wirechat\Support\Enums\ToastType;
+use Wirechat\Wirechat\View\Composers\ComponentViewData;
 
 /**
  * Chat Component
@@ -1948,8 +1949,12 @@ class Chat extends Component
 
     public function render()
     {
-        return view('wirechat::livewire.chat.chat', [
-            'hasEmojiPicker' => $this->panel()->hasEmojiPicker(),
-        ]);
+        return view('wirechat::livewire.chat.chat');
+    }
+
+    /** @see ComponentViewData */
+    protected function wirechatViewData(array $data): array
+    {
+        return ['hasEmojiPicker' => $this->panel()->hasEmojiPicker()];
     }
 }

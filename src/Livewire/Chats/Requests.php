@@ -14,6 +14,7 @@ use Wirechat\Wirechat\Livewire\Concerns\Widget;
 use Wirechat\Wirechat\Models\MessageRequest;
 use Wirechat\Wirechat\Support\Access;
 use Wirechat\Wirechat\Support\Enums\MessageRequestTab;
+use Wirechat\Wirechat\View\Composers\ComponentViewData;
 
 /**
  * @property-read Authenticatable|null $auth
@@ -226,15 +227,21 @@ class Requests extends ModalComponent
 
     public function render()
     {
+        return view('wirechat::livewire.chats.requests');
+    }
+
+    /** @see ComponentViewData */
+    protected function wirechatViewData(array $data): array
+    {
         $isIncomingTab = $this->activeTab === MessageRequestTab::Incoming->value;
 
-        return view('wirechat::livewire.chats.requests', [
+        return [
             'incomingRequests' => $this->incomingRequests,
             'outgoingRequests' => $this->outgoingRequests,
             'currentRequests' => $this->currentRequests,
             'hasRequests' => $this->hasRequests,
             'isIncomingTab' => $isIncomingTab,
             'requestRows' => $this->requestRows($isIncomingTab),
-        ]);
+        ];
     }
 }

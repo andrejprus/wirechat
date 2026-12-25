@@ -15,6 +15,7 @@ use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Participant;
 use Wirechat\Wirechat\Support\Access;
 use Wirechat\Wirechat\Support\Enums\ToastType;
+use Wirechat\Wirechat\View\Composers\ComponentViewData;
 
 class Create extends ModalComponent
 {
@@ -103,6 +104,12 @@ class Create extends ModalComponent
 
     public function render()
     {
+        return view('wirechat::livewire.chat.group.links.create');
+    }
+
+    /** @see ComponentViewData */
+    protected function wirechatViewData(array $data): array
+    {
         $expiry = [];
 
         foreach (InviteExpiryPreset::cases() as $preset) {
@@ -119,14 +126,14 @@ class Create extends ModalComponent
 
         $usageKeys = array_map('strval', array_keys($usage));
 
-        return view('wirechat::livewire.chat.group.links.create', [
+        return [
             'expirySliderOptions' => $expiry,
             'expirySliderKeys' => array_keys($expiry),
             'expirySliderIndex' => array_search($this->expiryPreset, array_keys($expiry), true),
             'usageSliderOptions' => $usage,
             'usageSliderKeys' => $usageKeys,
             'usageSliderIndex' => array_search($this->usagePreset, $usageKeys, true),
-        ]);
+        ];
     }
 
     #[\Override]
