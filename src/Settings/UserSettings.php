@@ -2,7 +2,9 @@
 
 namespace Wirechat\Wirechat\Settings;
 
-final class UserSettings
+use Wirechat\Wirechat\Contracts\TypedColumn;
+
+final class UserSettings implements TypedColumn
 {
     public function __construct(
         public bool $notifications_enabled = true,
@@ -44,5 +46,45 @@ final class UserSettings
             'read_receipts_enabled' => $this->read_receipts_enabled,
             'groups_can_add_me' => $this->groups_can_add_me,
         ];
+    }
+
+    /**
+     * The settings that differ from their defaults, which is all that gets stored.
+     *
+     * @return array<string, bool>
+     */
+    public function changed(): array
+    {
+        $defaults = (new self)->toArray();
+
+        return array_filter(
+            $this->toArray(),
+            fn (bool $value, string $key): bool => $value !== $defaults[$key],
+            ARRAY_FILTER_USE_BOTH,
+        );
+    }
+
+    /**
+     * Changed settings, plus any keys of the stored data that are not settings.
+     *
+     * @param  array<array-key, mixed>  $current
+     * @return array<array-key, mixed>
+     */
+    public function toColumn(array $current): array
+    {
+        // Nothing to write when the stored data already means these settings.
+        if (self::fromArray($current)->toArray() === $this->toArray()) {
+            return $current;
+        }
+
+        return array_merge(array_diff_key($current, $this->toArray()), $this->changed());
+    }
+
+    /**
+     * @return array<string, bool>
+     */
+    public function jsonSerialize(): array
+    {
+        return $this->toArray();
     }
 }

@@ -10,6 +10,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Typed JSON columns
+Five models expose their structured JSON column as a value object, under a second attribute (`Casts\AsTypedColumn`). **`data` and `meta` are unchanged:** same casts, same arrays, same stored format, no migration.
+
+| Model | Attribute | Value object | Column |
+| --- | --- | --- | --- |
+| `Setting` | `typed_data` | `Settings\UserSettings` | `data` |
+| `Attachment` | `typed_meta` | `Support\AttachmentMeta` | `meta` |
+| `Message` | `typed_meta` | `Support\MessageMeta` | `meta` |
+| `MessageRequest` | `typed_data` | `Support\MessageRequestData` | `data` |
+| `JoinRequest` | `typed_data` | `Support\JoinRequestData` | `data` |
+
+- Reading always returns an object; for an empty or unreadable column it holds nothing (settings: the defaults). It is a copy: assign it back to change the column, for example `$s = $setting->typed_data; $s->sound_enabled = false; $setting->typed_data = $s;`. Assigning equal data writes nothing.
+- Assigning takes the value object, an array or `null`. Keys a value object does not know are kept.
+- The new attributes are not part of `toArray()` or JSON, so API responses and broadcasts are unchanged.
+- **Reserved names:** a model override with its own column, accessor or relation called `typed_data` / `typed_meta` collides with these.
+- Model overrides keep them when they redeclare `$casts`, and may cast `data` / `meta` differently.
+- `UserSettings` implements `Contracts\TypedColumn` and has `changed()`, the non-default values.
+- Fixed: sending to a pending message request failed when its `data` held JSON that is not an object or list.
+
 ### Queued notifications
 - Fixed: `NotifyParticipants` never applied its 60 second age limit, because Carbon 3 returns a signed difference and the job computed it backwards.
 

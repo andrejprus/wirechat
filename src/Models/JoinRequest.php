@@ -9,8 +9,11 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Support\Carbon;
+use Wirechat\Wirechat\Casts\AsTypedColumn;
 use Wirechat\Wirechat\Enums\JoinRequestStatus;
 use Wirechat\Wirechat\Facades\Wirechat;
+use Wirechat\Wirechat\Models\Concerns\HasTypedColumns;
+use Wirechat\Wirechat\Support\JoinRequestData;
 
 /**
  * @property int $id
@@ -24,6 +27,7 @@ use Wirechat\Wirechat\Facades\Wirechat;
  * @property string|null $reviewed_by_type
  * @property Carbon|null $reviewed_at
  * @property array<string, mixed>|null $data
+ * @property JoinRequestData $typed_data `data` as a value object
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property-read Invite|null $invite
@@ -33,6 +37,7 @@ use Wirechat\Wirechat\Facades\Wirechat;
 class JoinRequest extends Model
 {
     use HasFactory;
+    use HasTypedColumns;
 
     #[\Override]
     protected $fillable = [
@@ -60,6 +65,12 @@ class JoinRequest extends Model
         $this->table = Wirechat::formatTableName('join_requests');
 
         parent::__construct($attributes);
+    }
+
+    #[\Override]
+    protected function typedColumns(): array
+    {
+        return ['typed_data' => AsTypedColumn::class.':'.JoinRequestData::class.',data'];
     }
 
     public function joinable(): MorphTo

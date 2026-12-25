@@ -14,6 +14,7 @@ use Wirechat\Wirechat\Database\Factories\GroupFactory;
 use Wirechat\Wirechat\Enums\GroupType;
 use Wirechat\Wirechat\Enums\ParticipantRole;
 use Wirechat\Wirechat\Facades\Wirechat;
+use Wirechat\Wirechat\Support\JoinRequestData;
 
 /**
  * @property int $id
@@ -246,7 +247,7 @@ class Group extends Model
             if ($invite) {
                 $request->forceFill([
                     'invite_id' => $invite->getKey(),
-                    'data' => ['invite_id' => $invite->getKey(), 'token' => $invite->token],
+                    'data' => JoinRequestData::fromInvite($invite)->toArray(),
                 ])->save();
             }
 
@@ -258,7 +259,7 @@ class Group extends Model
             'requester_id' => $user->getKey(),
             'requester_type' => $user->getMorphClass(),
             'invite_id' => $invite?->getKey(),
-            'data' => $invite ? ['invite_id' => $invite->getKey(), 'token' => $invite->token] : null,
+            'data' => $invite ? JoinRequestData::fromInvite($invite)->toArray() : null,
         ]);
 
         return $created;

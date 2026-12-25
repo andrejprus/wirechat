@@ -13,14 +13,17 @@ use Illuminate\Database\Eloquent\Relations\MorphOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use Wirechat\Wirechat\Casts\AsTypedColumn;
 use Wirechat\Wirechat\Database\Factories\MessageFactory;
 use Wirechat\Wirechat\Enums\Actions;
 use Wirechat\Wirechat\Enums\MessageType;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Facades\WirechatEncryption;
 use Wirechat\Wirechat\Helpers\Helper;
+use Wirechat\Wirechat\Models\Concerns\HasTypedColumns;
 use Wirechat\Wirechat\Models\Scopes\WithoutRemovedMessages;
 use Wirechat\Wirechat\Panel;
+use Wirechat\Wirechat\Support\MessageMeta;
 use Wirechat\Wirechat\Traits\Actionable;
 
 /**
@@ -31,6 +34,7 @@ use Wirechat\Wirechat\Traits\Actionable;
  * @property string|null $body
  * @property MessageType $type
  * @property array|null $meta
+ * @property MessageMeta $typed_meta `meta` as a value object
  * @property Carbon|null $kept_at filled when a message is kept from disappearing
  * @property Carbon|null $deleted_at
  * @property Carbon|null $created_at
@@ -70,6 +74,7 @@ class Message extends Model
 {
     use Actionable;
     use HasFactory;
+    use HasTypedColumns;
     use SoftDeletes;
 
     protected static array $groupInvitePreviewCache = [];
@@ -102,6 +107,12 @@ class Message extends Model
         $this->table = Wirechat::formatTableName('messages');
 
         parent::__construct($attributes);
+    }
+
+    #[\Override]
+    protected function typedColumns(): array
+    {
+        return ['typed_meta' => AsTypedColumn::class.':'.MessageMeta::class.',meta'];
     }
 
     /* relationship */
@@ -230,7 +241,7 @@ class Message extends Model
      */
     public function isEdited(): bool
     {
-        return isset($this->meta['edited_at']);
+        return $this->typed_meta->isEdited();
     }
 
     /**
@@ -239,12 +250,7 @@ class Message extends Model
      */
     public function editBody(string $body): bool
     {
-        $meta = $this->meta ?? [];
-        $meta['edited_at'] = now()->toIso8601String();
-        // The saving hook adds this again when the new body gets encrypted.
-        unset($meta['encryption']);
-
-        $this->meta = $meta;
+        $this->typed_meta = $this->typed_meta->edited(now());
         $this->body = $body;
 
         return $this->save();

@@ -9,9 +9,12 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Support\Carbon;
+use Wirechat\Wirechat\Casts\AsTypedColumn;
 use Wirechat\Wirechat\Database\Factories\MessageRequestFactory;
 use Wirechat\Wirechat\Enums\MessageRequestStatus;
 use Wirechat\Wirechat\Facades\Wirechat;
+use Wirechat\Wirechat\Models\Concerns\HasTypedColumns;
+use Wirechat\Wirechat\Support\MessageRequestData;
 
 /**
  * @property int $id
@@ -25,6 +28,7 @@ use Wirechat\Wirechat\Facades\Wirechat;
  * @property string|null $reviewed_by_type
  * @property Carbon|null $reviewed_at
  * @property array<string, mixed>|null $data
+ * @property MessageRequestData $typed_data `data` as a value object
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property-read Conversation|null $conversation
@@ -37,6 +41,7 @@ use Wirechat\Wirechat\Facades\Wirechat;
 class MessageRequest extends Model
 {
     use HasFactory;
+    use HasTypedColumns;
 
     #[\Override]
     protected $fillable = [
@@ -64,6 +69,12 @@ class MessageRequest extends Model
         $this->table = Wirechat::formatTableName('message_requests');
 
         parent::__construct($attributes);
+    }
+
+    #[\Override]
+    protected function typedColumns(): array
+    {
+        return ['typed_data' => AsTypedColumn::class.':'.MessageRequestData::class.',data'];
     }
 
     protected static function newFactory()
@@ -151,7 +162,7 @@ class MessageRequest extends Model
             ->where('participant_id', $participant->getKey())
             ->count();
 
-        return max((int) data_get($this->data, 'pending_messages', 0), $stored);
+        return max($this->typed_data->pendingMessages(), $stored);
     }
 
     /**
@@ -176,7 +187,7 @@ class MessageRequest extends Model
                 return false;
             }
 
-            $request->forceFill(['data' => array_merge($request->data ?? [], ['pending_messages' => $used + $count])])->save();
+            $request->forceFill(['typed_data' => $request->typed_data->withPendingMessages($used + $count)])->save();
 
             return true;
         }, attempts: 3);
@@ -187,9 +198,9 @@ class MessageRequest extends Model
     {
         $request = $this->newQuery()->whereKey($this->getKey())->first();
 
-        $request?->forceFill(['data' => array_merge($request->data ?? [], [
-            'pending_messages' => max(0, (int) data_get($request->data, 'pending_messages', 0) - $count),
-        ])])->save();
+        $request?->forceFill(['typed_data' => $request->typed_data->withPendingMessages(
+            max(0, $request->typed_data->pendingMessages() - $count),
+        )])->save();
     }
 
     public function approve(Model|Authenticatable|null $reviewedBy = null): void

@@ -239,3 +239,9 @@ In EnvKit: add the project folder as site `wirechat` and set its PHP version to 
 - What was clicked and not clicked, overflow and contrast results: `docs/MODERNIZATION_PROGRESS.md`.
 - Open: the contrast failures listed there (colours unchanged).
 
+
+## Custom casts (2026-12-25)
+
+- [x] `typed_data` / `typed_meta` value objects (`src/Casts/AsTypedColumn.php`) on Setting, Attachment, Message, MessageRequest, JoinRequest. Raw columns stay arrays. See `CHANGELOG.md`.
+- No cast: `meta` of Conversation, Group, Participant, Invite (nothing in the package reads or writes it: host data); `Action.data` (plain string column, never written by the package); MessageReaction (no JSON). The article's phone and address casts have no matching data here.
+- Seen, not changed (same at the previous commit): saving a message turns `meta` of `null`, `{}` or broken JSON into SQL NULL; a message whose `meta` is a JSON number or string throws a TypeError on save and on reading `body`.

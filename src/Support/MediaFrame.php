@@ -14,9 +14,10 @@ class MediaFrame
      */
     public static function image(?Attachment $attachment): array
     {
-        $width = (int) data_get($attachment?->meta, 'image.width', 0);
-        $height = (int) data_get($attachment?->meta, 'image.height', 0);
-        $orientation = data_get($attachment?->meta, 'image.orientation');
+        $meta = $attachment?->typed_meta;
+        $width = (int) ($meta?->image()['width'] ?? 0);
+        $height = (int) ($meta?->image()['height'] ?? 0);
+        $orientation = $meta?->image()['orientation'] ?? null;
 
         if (! self::isOrientation($orientation)) {
             $orientation = $height > $width ? 'portrait' : 'landscape';
@@ -42,9 +43,10 @@ class MediaFrame
      */
     public static function video(Attachment $attachment): array
     {
-        $width = (int) data_get($attachment->meta, 'video.width', 0);
-        $height = (int) data_get($attachment->meta, 'video.height', 0);
-        $orientation = data_get($attachment->meta, 'video.orientation');
+        $video = $attachment->typed_meta->video();
+        $width = (int) ($video['width'] ?? 0);
+        $height = (int) ($video['height'] ?? 0);
+        $orientation = $video['orientation'] ?? null;
 
         if (! self::isOrientation($orientation)) {
             $orientation = $height > $width ? 'portrait' : null;

@@ -12,10 +12,13 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Symfony\Component\Mime\MimeTypes;
 use Throwable;
+use Wirechat\Wirechat\Casts\AsTypedColumn;
 use Wirechat\Wirechat\Database\Factories\AttachmentFactory;
 use Wirechat\Wirechat\Enums\StorageVisibility;
 use Wirechat\Wirechat\Facades\Wirechat;
+use Wirechat\Wirechat\Models\Concerns\HasTypedColumns;
 use Wirechat\Wirechat\PanelRegistry;
+use Wirechat\Wirechat\Support\AttachmentMeta;
 
 /**
  * @property int $id
@@ -27,6 +30,7 @@ use Wirechat\Wirechat\PanelRegistry;
  * @property string $url
  * @property string $mime_type
  * @property array<string, mixed>|null $meta
+ * @property AttachmentMeta $typed_meta `meta` as a value object
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property-read Model|\Eloquent $attachable
@@ -54,6 +58,7 @@ use Wirechat\Wirechat\PanelRegistry;
 class Attachment extends Model
 {
     use HasFactory;
+    use HasTypedColumns;
 
     protected const array GENERIC_MIME_TYPES = [
         'application/octet-stream',
@@ -97,6 +102,12 @@ class Attachment extends Model
         $this->table = Wirechat::formatTableName('attachments');
 
         parent::__construct($attributes);
+    }
+
+    #[\Override]
+    protected function typedColumns(): array
+    {
+        return ['typed_meta' => AsTypedColumn::class.':'.AttachmentMeta::class.',meta'];
     }
 
     /**
@@ -216,10 +227,10 @@ class Attachment extends Model
     {
         return Attribute::make(
             get: function (): ?int {
-                $size = $this->meta['size'] ?? null;
+                $size = $this->typed_meta->size();
 
-                if (is_numeric($size)) {
-                    return (int) $size;
+                if ($size !== null) {
+                    return $size;
                 }
 
                 $path = (string) $this->file_path;

@@ -7,63 +7,120 @@ use Illuminate\Support\Str;
 use Symfony\Component\Process\ExecutableFinder;
 use Symfony\Component\Process\Process;
 use Throwable;
+use Wirechat\Wirechat\Contracts\TypedColumn;
 
-final readonly class AttachmentMeta
+/**
+ * The `meta` column of an attachment: measured from a file, or read back from the
+ * column. Keys it does not know are kept.
+ */
+final readonly class AttachmentMeta implements TypedColumn
 {
     /**
-     * @param  array<string, mixed>|null  $image
-     * @param  array<string, mixed>|null  $video
+     * @param  array<array-key, mixed>  $data
      */
-    private function __construct(
-        private ?int $size,
-        private ?array $image = null,
-        private ?array $video = null,
-    ) {}
+    private function __construct(private array $data) {}
+
+    /**
+     * @param  array<array-key, mixed>  $data
+     */
+    public static function fromArray(array $data = []): self
+    {
+        return new self($data);
+    }
 
     public static function fromUploadedFile(UploadedFile $file, string $mimeType): self
     {
         $path = $file->getRealPath();
 
-        return new self(
-            size: $file->getSize(),
-            image: Str::startsWith($mimeType, 'image/') ? self::image($path) : null,
-            video: Str::startsWith($mimeType, 'video/') ? self::video($path) : null,
+        return self::measured(
+            $file->getSize(),
+            Str::startsWith($mimeType, 'image/') ? self::measureImage($path) : null,
+            Str::startsWith($mimeType, 'video/') ? self::measureVideo($path) : null,
         );
     }
 
     public static function fromLocalPath(string $path, string $mimeType, ?int $size = null, bool $isImage = false, bool $isVideo = false): self
     {
-        return new self(
-            size: $size,
-            image: ($isImage || Str::startsWith($mimeType, 'image/')) ? self::image($path) : null,
-            video: ($isVideo || Str::startsWith($mimeType, 'video/')) ? self::video($path) : null,
+        return self::measured(
+            $size,
+            ($isImage || Str::startsWith($mimeType, 'image/')) ? self::measureImage($path) : null,
+            ($isVideo || Str::startsWith($mimeType, 'video/')) ? self::measureVideo($path) : null,
         );
     }
 
     /**
-     * @return array<string, mixed>
+     * The stored file size in bytes, or null when it is missing or not a number.
+     */
+    public function size(): ?int
+    {
+        $size = $this->data['size'] ?? null;
+
+        return is_numeric($size) ? (int) $size : null;
+    }
+
+    /**
+     * @return array<array-key, mixed> width, height, orientation and aspect_ratio; empty when unknown
+     */
+    public function image(): array
+    {
+        return is_array($this->data['image'] ?? null) ? $this->data['image'] : [];
+    }
+
+    /**
+     * @return array<array-key, mixed> as image(), plus rotation
+     */
+    public function video(): array
+    {
+        return is_array($this->data['video'] ?? null) ? $this->data['video'] : [];
+    }
+
+    /**
+     * @return array<array-key, mixed>
      */
     public function toArray(): array
     {
-        $meta = [
-            'size' => $this->size,
-        ];
+        return $this->data;
+    }
 
-        if ($this->image !== null) {
-            $meta['image'] = $this->image;
+    /**
+     * @return array<array-key, mixed>
+     */
+    public function toColumn(array $current): array
+    {
+        return $this->data;
+    }
+
+    /**
+     * @return array<array-key, mixed>
+     */
+    public function jsonSerialize(): array
+    {
+        return $this->data;
+    }
+
+    /**
+     * @param  array<string, mixed>|null  $image
+     * @param  array<string, mixed>|null  $video
+     */
+    private static function measured(?int $size, ?array $image, ?array $video): self
+    {
+        $data = ['size' => $size];
+
+        if ($image !== null) {
+            $data['image'] = $image;
         }
 
-        if ($this->video !== null) {
-            $meta['video'] = $this->video;
+        if ($video !== null) {
+            $data['video'] = $video;
         }
 
-        return $meta;
+        return new self($data);
     }
 
     /**
      * @return array<string, mixed>|null
      */
-    private static function image(string|false|null $path): ?array
+    private static function measureImage(string|false|null $path): ?array
     {
         if (! is_string($path) || $path === '') {
             return null;
@@ -88,7 +145,7 @@ final readonly class AttachmentMeta
     /**
      * @return array<string, mixed>|null
      */
-    private static function video(string|false|null $path): ?array
+    private static function measureVideo(string|false|null $path): ?array
     {
         if (! is_string($path) || $path === '') {
             return null;

@@ -12,9 +12,7 @@ class WirechatSettingsManager
 {
     public function for(Model $owner): UserSettings
     {
-        $setting = $this->rowFor($owner);
-
-        return UserSettings::fromArray($setting->data ?? []);
+        return $this->rowFor($owner)->typed_data ?? new UserSettings;
     }
 
     public function rowFor(Model $owner): ?Setting
@@ -74,10 +72,6 @@ class WirechatSettingsManager
      */
     protected function changedData(UserSettings $settings): array
     {
-        $defaults = (new UserSettings)->toArray();
-
-        return collect($settings->toArray())
-            ->filter(fn (bool $value, string $key): bool => $value !== $defaults[$key])
-            ->all();
+        return $settings->changed();
     }
 }

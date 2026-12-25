@@ -64,7 +64,7 @@ class ParticipantResource extends JsonResource
         // serialized for many recipients.
         if (method_exists($owner, 'wirechatSettings')) {
             $owner->loadMissing('wirechatSettings');
-            $settings = UserSettings::fromArray($owner->getRelationValue('wirechatSettings')->data ?? []);
+            $settings = $owner->getRelationValue('wirechatSettings')->typed_data ?? new UserSettings;
         } else {
             $settings = Wirechat::settings($owner);
         }
