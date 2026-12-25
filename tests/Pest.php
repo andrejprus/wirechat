@@ -1,6 +1,8 @@
 <?php
 
+use App\Models\User;
 use Wirechat\Wirechat\Facades\Wirechat;
+use Wirechat\Wirechat\Models\Invite;
 use Wirechat\Wirechat\Panel;
 use Wirechat\Wirechat\Tests\TestCase;
 
@@ -51,4 +53,15 @@ function something()
 function testPanelProvider(): Panel
 {
     return Wirechat::getPanel('test');
+}
+
+function primaryInviteFor(User $owner): Invite
+{
+    return $owner->createGroup('Group')->group->inviteLinks()->create([
+        'panel_id' => testPanelProvider()->getId(),
+        'created_by_id' => $owner->getKey(),
+        'created_by_type' => $owner->getMorphClass(),
+        'token' => Invite::generateToken(),
+        'is_primary' => true,
+    ]);
 }

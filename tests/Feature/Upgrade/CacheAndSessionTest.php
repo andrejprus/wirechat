@@ -7,7 +7,6 @@ use Illuminate\Support\Facades\Event;
 use Livewire\Livewire;
 use Wirechat\Wirechat\Livewire\Chat\Chat;
 use Wirechat\Wirechat\Livewire\Chats\Chats;
-use Wirechat\Wirechat\Models\Invite;
 use Wirechat\Wirechat\Models\Message;
 
 // Cache `serializable_classes` and session `serialization` (Laravel 13 guide).
@@ -34,17 +33,6 @@ test('sending a message caches no objects', function () {
         ->and($written)->not->toBeEmpty()
         ->and(array_filter($written, fn ($value) => ! is_scalar($value)))->toBe([]);
 });
-
-function primaryInviteFor(User $owner): Invite
-{
-    return $owner->createGroup('Group')->group->inviteLinks()->create([
-        'panel_id' => testPanelProvider()->getId(),
-        'created_by_id' => $owner->getKey(),
-        'created_by_type' => $owner->getMorphClass(),
-        'token' => Invite::generateToken(),
-        'is_primary' => true,
-    ]);
-}
 
 /** Writes the session out and reads it back, so that values really pass through the serializer. */
 function reloadSession(): void
