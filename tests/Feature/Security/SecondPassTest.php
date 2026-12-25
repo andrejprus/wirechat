@@ -201,3 +201,17 @@ it('F3 closes the open chat of a removed member in the widget', function () {
     expect($response->json('components.0.effects.html'))->toBeNull()
         ->and(collect($response->json('components.0.effects.dispatches'))->pluck('name'))->toContain('close-chat');
 });
+
+it('F4 keeps the chat usable when the message being replied to is deleted', function () {
+    [$owner, $member, , $group] = auditGroup();
+    $message = $owner->sendMessageTo($group, 'to be deleted');
+    test()->actingAs($member);
+    $snapshot = Livewire::test(Chat::class, ['conversation' => $group->id])->call('setReply', encrypt($message->id))->snapshot;
+    test()->actingAs($owner);
+    Livewire::test(Chat::class, ['conversation' => $group->id])->call('deleteForEveryone', encrypt($message->id))->assertOk();
+    test()->actingAs($member);
+
+    lwPost([[$snapshot, [lwCall('sendMessage')], ['body' => 'my typed answer']]])->assertOk();
+
+    expect($group->messages()->where('body', 'my typed answer')->count())->toBe(1);
+});

@@ -9,6 +9,7 @@ use Illuminate\Contracts\Filesystem\Filesystem;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\RateLimiter;
@@ -2025,6 +2026,14 @@ class Chat extends Component
 
     public function hydrate(): void
     {
+        // A reply to a message deleted elsewhere would fail every later request.
+        // Restored models load on first use, so this is where a missing one shows.
+        try {
+            $this->replyMessage?->getKey();
+        } catch (ModelNotFoundException) {
+            $this->replyMessage = null;
+        }
+
         // The user may have been removed since the last request. A deleted
         // conversation is left to the action: a dismissed request redirects itself.
         $this->initializePanel($this->panel);

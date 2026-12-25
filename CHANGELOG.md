@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Second security review
+- Deleting the message somebody was replying to made every later request of that open chat answer 404. The reply is now dropped and the typed message is sent.
 - Security: an open chat of a member who was removed meanwhile rendered newer messages and edits on the next request. It now closes and sends the user to the chat list. A subclass of `Chat` with a `hydrate()` of its own has to call `parent::hydrate()`.
 - Security: a request that named the same component twice skipped the re-check of the member, past member, banned and join request dialogs, so a removed or demoted user could still list and search them.
 - Security: `forceClose()`, `skipPreviousModal()`, `skipPreviousModals()` and `destroySkippedModals()` could be called from the browser and answered with every public property of the dialog, models included. A dialog (`ModalComponent`) now serializes to `null`, so neither these nor a method of yours that returns `$this` sends it. The methods stay chainable in PHP.
