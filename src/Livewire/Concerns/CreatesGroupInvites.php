@@ -2,6 +2,7 @@
 
 namespace Wirechat\Wirechat\Livewire\Concerns;
 
+use Closure;
 use Illuminate\Database\QueryException;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Models\Conversation;
@@ -12,43 +13,34 @@ use Wirechat\Wirechat\Support\WriteTransaction;
 trait CreatesGroupInvites
 {
     /**
-     * The group's primary link for this panel, created if there is none.
+     * The group's primary link for this panel, made by $create if there is none.
+     *
+     * @param  Closure(): Invite  $create
      */
-    protected function resolvePrimaryInvite(Conversation $conversation, Group $group, string $panelId): Invite
+    protected function findOrCreatePrimaryInvite(Conversation $conversation, Group $group, string $panelId, Closure $create): Invite
     {
         // Opening a dialog only takes the write lock when the link is missing.
         return $this->primaryInvites($group, $panelId)->first()
-            ?? WriteTransaction::run($conversation, fn (): Invite => $this->primaryInvites($group, $panelId)->lockForUpdate()->first()
-                ?? $this->createPrimaryInvite($group, $panelId));
+            ?? WriteTransaction::run($conversation, fn (): Invite => $this->primaryInvites($group, $panelId)->lockForUpdate()->first() ?? $create());
     }
 
     /**
-     * Revoke every primary link of the group for this panel and create a new one.
+     * Revoke every primary link of the group for this panel and make a new one.
+     *
+     * @param  Closure(): Invite  $create
      */
-    protected function replacePrimaryInvite(Conversation $conversation, Group $group, string $panelId): Invite
+    protected function replacePrimaryInvite(Conversation $conversation, Group $group, string $panelId, Closure $create): Invite
     {
-        return WriteTransaction::run($conversation, function () use ($group, $panelId): Invite {
+        return WriteTransaction::run($conversation, function () use ($group, $panelId, $create): Invite {
             $this->primaryInvites($group, $panelId)->lockForUpdate()->get()->each(fn (Invite $invite) => $invite->revoke());
 
-            return $this->createPrimaryInvite($group, $panelId);
+            return $create();
         });
     }
 
     private function primaryInvites(Group $group, string $panelId)
     {
         return $group->inviteLinks()->active()->where('panel_id', $panelId)->primary()->latest('id');
-    }
-
-    private function createPrimaryInvite(Group $group, string $panelId): Invite
-    {
-        $auth = auth()->user();
-
-        return $this->createInviteWithUniqueToken($group->inviteLinks(), [
-            'panel_id' => $panelId,
-            'created_by_id' => $auth?->getKey(),
-            'created_by_type' => $auth?->getMorphClass(),
-            'is_primary' => true,
-        ]);
     }
 
     protected function createInviteWithUniqueToken($inviteLinks, array $attributes, int $attempts = 5): Invite

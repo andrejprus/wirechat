@@ -309,7 +309,16 @@ class AddMembers extends ModalComponent
             return null;
         }
 
-        $invite = $this->resolvePrimaryInvite($this->conversation, $this->group, $this->panel()->getId());
+        $invite = $this->findOrCreatePrimaryInvite($this->conversation, $this->group, $this->panel()->getId(), function () {
+            $auth = auth()->user();
+
+            return $this->createInviteWithUniqueToken($this->group->inviteLinks(), [
+                'panel_id' => $this->panel()->getId(),
+                'created_by_id' => $auth?->getKey(),
+                'created_by_type' => $auth?->getMorphClass(),
+                'is_primary' => true,
+            ]);
+        });
 
         return $this->panel()->inviteRouteIfRegistered($invite->token);
     }

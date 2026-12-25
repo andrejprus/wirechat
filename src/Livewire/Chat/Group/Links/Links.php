@@ -58,14 +58,31 @@ class Links extends ModalComponent
 
         abort_unless($this->canUseInviteLinks(), 403, __('wirechat::errors.cannot_use_links'));
 
-        $this->invite = $this->resolvePrimaryInvite($this->conversation, $this->group, $this->panel()->getId());
+        $this->invite = $this->resolvePrimaryInvite();
+    }
+
+    protected function resolvePrimaryInvite(): Invite
+    {
+        return $this->findOrCreatePrimaryInvite($this->conversation, $this->group, $this->panel()->getId(), fn () => $this->createInvite(primary: true));
+    }
+
+    protected function createInvite(bool $primary = false, array $attributes = []): Invite
+    {
+        $auth = auth()->user();
+
+        return $this->createInviteWithUniqueToken($this->group->inviteLinks(), array_merge([
+            'panel_id' => $this->panel()->getId(),
+            'created_by_id' => $auth?->getKey(),
+            'created_by_type' => $auth?->getMorphClass(),
+            'is_primary' => $primary,
+        ], $attributes));
     }
 
     public function resetLink(): void
     {
         abort_unless(Access::group(auth()->user(), 'manageInvites', $this->conversation->group), 403, __('wirechat::errors.cannot_reset_links'));
 
-        $this->invite = $this->replacePrimaryInvite($this->conversation, $this->group, $this->panel()->getId());
+        $this->invite = $this->replacePrimaryInvite($this->conversation, $this->group, $this->panel()->getId(), fn () => $this->createInvite(primary: true));
 
         $this->dispatch('wirechat-toast', type: ToastType::Success->value, message: __('wirechat::chat.group.invite_link.messages.reset_success'));
     }
