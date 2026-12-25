@@ -21,7 +21,7 @@
 
                         @if ($photo)
                             <div class="relative  w-28 h-28 overflow-clip rounded-full">
-                                <x-wirechat::avatar :src="$photo->temporaryUrl()" class="w-28 h-28" />
+                                <x-wirechat::avatar :src="$photo->isPreviewable() ? $photo->temporaryUrl() : null" class="w-28 h-28" />
                                 <button
                                     type="button"
                                     aria-label="{{ __('wirechat::chat.accessibility.delete_photo') }}"

@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Second security review
+- Choosing media that has no preview (HEIC, WebM and the like, where the panel allows it) or a group photo that is not an image no longer ends in a server error. Republish `chat/partials/footer.blade.php` and `new/group.blade.php` if you published them.
 - A database that stays locked shows the "busy" toast, not an error page, when accepting or dismissing a message request, creating a chat or a group, and saving a group permission or description.
 - A group name or description sent as an array is refused like any other invalid value; it passed the length limits before. Group info shows the saved name and description while a rejected one is still in the field. Republish `chat/group/info.blade.php` if you published it.
 - The invite lobby of a group deleted meanwhile answers 404 instead of a server error. A subclass of `Lobby` with a `hydrate()` of its own has to call `parent::hydrate()`.

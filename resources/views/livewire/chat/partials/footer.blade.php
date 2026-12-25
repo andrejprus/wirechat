@@ -142,8 +142,12 @@
                                         <div class="relative h-24 sm:h-36 aspect-4/3 " wire:key="media-{{ $mediaItem->getFilename() }}">
                                             {{-- Delete image --}}
                                             <x-wirechat::upload-remove :upload="$mediaItem" class="dark:text-gray-50" />
-                                            <img class="h-full w-full  rounded-lg object-scale-down"
-                                                src="{{ $mediaItem->temporaryUrl() }}" alt="{{ $mediaItem->getClientOriginalName() }}">
+                                            @if ($mediaItem->isPreviewable())
+                                                <img class="h-full w-full  rounded-lg object-scale-down"
+                                                    src="{{ $mediaItem->temporaryUrl() }}" alt="{{ $mediaItem->getClientOriginalName() }}">
+                                            @else
+                                                <p class="max-w-48 truncate p-2 text-gray-600 dark:text-gray-100 text-sm">{{ $mediaItem->getClientOriginalName() }}</p>
+                                            @endif
 
                                         </div>
                                     @endif
@@ -152,10 +156,14 @@
                                     @if (str()->startsWith($mediaItem->getMimeType(), 'video/'))
                                         <div class="relative h-24 sm:h-36 " wire:key="media-{{ $mediaItem->getFilename() }}">
                                             <x-wirechat::upload-remove :upload="$mediaItem" class="dark:text-gray-50" />
-                                            <video src="{{ $mediaItem->temporaryUrl() }}" preload="metadata" playsinline
-                                                class="block h-full max-w-full rounded-lg object-contain">
-                                                {{ __('wirechat::chat.labels.video_unsupported') }}
-                                            </video>
+                                            @if ($mediaItem->isPreviewable())
+                                                <video src="{{ $mediaItem->temporaryUrl() }}" preload="metadata" playsinline
+                                                    class="block h-full max-w-full rounded-lg object-contain">
+                                                    {{ __('wirechat::chat.labels.video_unsupported') }}
+                                                </video>
+                                            @else
+                                                <p class="max-w-48 truncate p-2 text-gray-600 dark:text-gray-100 text-sm">{{ $mediaItem->getClientOriginalName() }}</p>
+                                            @endif
                                         </div>
                                     @endif
                                 @endforeach
