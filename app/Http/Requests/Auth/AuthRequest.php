@@ -13,9 +13,6 @@ abstract class AuthRequest extends FormRequest
 {
     use ThrottlesForms;
 
-    /**
-     * Runs before validation, so invalid posts count too.
-     */
     protected function prepareForValidation(): void
     {
         $this->normalizeEmail();

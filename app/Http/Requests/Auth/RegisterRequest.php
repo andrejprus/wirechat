@@ -6,6 +6,9 @@ use App\Models\User;
 
 class RegisterRequest extends AuthRequest
 {
+    /**
+     * Throttles before validation, so invalid posts count too.
+     */
     #[\Override]
     protected function prepareForValidation(): void
     {

@@ -4,6 +4,9 @@ namespace App\Http\Requests\Auth;
 
 class ForgotPasswordRequest extends AuthRequest
 {
+    /**
+     * Throttles before validation, so invalid posts count too.
+     */
     #[\Override]
     protected function prepareForValidation(): void
     {
