@@ -156,6 +156,8 @@ class Conversation extends Model
 
     /**
      * Define a relationship to fetch participants for this conversation.
+     *
+     * @return HasMany<Participant, $this>
      */
     public function participants(): HasMany
     {

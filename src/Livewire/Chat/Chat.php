@@ -121,6 +121,11 @@ class Chat extends Component
 
     public array $files = [];
 
+    /**
+     * The native type keeps Model so subclasses can redeclare the property.
+     *
+     * @var Participant|null
+     */
     #[Locked]
     public Participant|Model|null $authParticipant = null;
 

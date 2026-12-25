@@ -20,9 +20,11 @@ use Wirechat\Wirechat\Livewire\Chats\Chats;
 use Wirechat\Wirechat\Livewire\Chats\ChatsDrawer;
 use Wirechat\Wirechat\Livewire\Modals\Modal;
 use Wirechat\Wirechat\Livewire\Widgets\Wirechat as Widget;
+use Wirechat\Wirechat\Models\Group;
 use Wirechat\Wirechat\Models\Message;
 use Wirechat\Wirechat\Panel;
 use Wirechat\Wirechat\PanelRegistry;
+use Wirechat\Wirechat\Policies\GroupPolicy;
 
 class SecurityHostComponent extends Component
 {
@@ -328,3 +330,9 @@ it('refuses an open admin dialog once its user is demoted', function (string $di
 
     $component->call('$refresh')->assertStatus(403);
 })->with([Requests::class, PastMembers::class, Banned::class]);
+
+test('the group policy denies a group whose conversation is missing', function (string $ability) {
+    $group = (new Group)->setRelation('conversation', null);
+
+    expect((new GroupPolicy)->{$ability}(User::factory()->create(), $group))->toBeFalse();
+})->with(['manageMembers', 'managePermissions']);

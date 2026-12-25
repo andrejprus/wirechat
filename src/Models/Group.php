@@ -31,7 +31,7 @@ use Wirechat\Wirechat\Facades\Wirechat;
  * @property string|null $deleted_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property-read Conversation $conversation
+ * @property-read Conversation|null $conversation
  * @property-read Attachment|null $cover
  * @property-read string|null $cover_url
  * @property-read Collection<int, Invite> $inviteLinks
