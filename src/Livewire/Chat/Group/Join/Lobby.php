@@ -64,6 +64,12 @@ class Lobby extends ModalComponent
         $this->syncState();
     }
 
+    public function hydrate(): void
+    {
+        // The group may have been deleted while the lobby was open.
+        abort_if($this->conversation !== null && ! Wirechat::conversationModelClass()::query()->whereKey($this->conversation->getKey())->exists(), 404);
+    }
+
     protected function resolveContext(): void
     {
         $invite = Wirechat::inviteModelClass()::query()

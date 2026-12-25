@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Second security review
+- The invite lobby of a group deleted meanwhile answers 404 instead of a server error. A subclass of `Lobby` with a `hydrate()` of its own has to call `parent::hydrate()`.
 - Deleting the message somebody was replying to made every later request of that open chat answer 404. The reply is now dropped and the typed message is sent.
 - Security: an open chat of a member who was removed meanwhile rendered newer messages and edits on the next request. It now closes and sends the user to the chat list. A subclass of `Chat` with a `hydrate()` of its own has to call `parent::hydrate()`.
 - Security: a request that named the same component twice skipped the re-check of the member, past member, banned and join request dialogs, so a removed or demoted user could still list and search them.

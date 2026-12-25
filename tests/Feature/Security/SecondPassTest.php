@@ -5,6 +5,8 @@ use Illuminate\Support\Facades\DB;
 use Livewire\Livewire;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Livewire\Chat\Chat;
+use Wirechat\Wirechat\Livewire\Chat\Group\Info as GroupInfo;
+use Wirechat\Wirechat\Livewire\Chat\Group\Join\Lobby;
 use Wirechat\Wirechat\Livewire\Chat\Group\Join\Requests;
 use Wirechat\Wirechat\Livewire\Chat\Group\Members\Banned;
 use Wirechat\Wirechat\Livewire\Chat\Group\Members\Members;
@@ -215,3 +217,18 @@ it('F4 keeps the chat usable when the message being replied to is deleted', func
 
     expect($group->messages()->where('body', 'my typed answer')->count())->toBe(1);
 });
+
+it('F7 answers 404 in the invite lobby of a deleted group', function (string $method) {
+    [$owner, $member, $other, $group] = auditGroup();
+    $invite = auditInvite($group, $owner);
+    $joiner = User::factory()->create();
+    test()->actingAs($joiner);
+    $snapshot = Livewire::test(Lobby::class, ['token' => $invite->token])->snapshot;
+    test()->actingAs($owner);
+    $group->participant($member)->removeByAdmin($owner);
+    $group->participant($other)->removeByAdmin($owner);
+    Livewire::test(GroupInfo::class, ['conversation' => $group->fresh()])->call('deleteGroup')->assertOk();
+    test()->actingAs($joiner);
+
+    lwPost([[$snapshot, [lwCall($method)]]])->assertNotFound();
+})->with(['proceed', '$refresh']);
