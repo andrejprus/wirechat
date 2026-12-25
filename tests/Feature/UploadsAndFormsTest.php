@@ -206,3 +206,60 @@ it('does not show "Validation error: undefined" when an upload fails', function 
     expect($messages)->toHaveCount(1)
         ->and($messages[0])->toBeString()->not->toBeEmpty()->not->toContain('undefined');
 });
+
+it('renders the chat header without querying from the view', function () {
+    testPanelProvider()->groupInvitations();
+    $owner = User::factory()->create();
+    test()->actingAs($owner);
+    $group = $owner->createGroup('g');
+    $group->group->forceFill(['admins_must_approve_new_members' => true])->save();
+    $group->group->requestToJoin(User::factory()->create());
+
+    expect(file_get_contents(__DIR__.'/../../resources/views/livewire/chat/partials/header.blade.php'))
+        ->not->toContain('pendingJoinRequests(');
+
+    Livewire::test(Chat::class, ['conversation' => $group->id])->assertSeeHtml('latestRequestId: '.$group->group->pendingJoinRequests()->value('id').',');
+});
+
+it('does not query the database from the chat header view', function () {
+    testPanelProvider()->groupInvitations();
+
+    $auth = User::factory()->create();
+    $conversation = $auth->createGroup('Group');
+    $conversation->group->forceFill(['admins_must_approve_new_members' => true])->save();
+
+    expect($conversation->group->fresh()->requiresInviteApproval())->toBeTrue();
+
+    $requester = User::factory()->create();
+    $conversation->group->joinRequests()->create([
+        'requester_id' => $requester->getKey(),
+        'requester_type' => $requester->getMorphClass(),
+        'status' => 'pending',
+    ]);
+
+    $compiled = app('blade.compiler')->getCompiledPath(
+        view('wirechat::livewire.chat.partials.header')->getPath()
+    );
+
+    // A query belongs to the header when the innermost compiled view that led to it is the header.
+    $queries = [];
+    $compiledDirectory = dirname($compiled);
+
+    DB::listen(function ($query) use (&$queries, $compiled, $compiledDirectory): void {
+        foreach (debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS) as $frame) {
+            if (isset($frame['file']) && str_starts_with($frame['file'], $compiledDirectory.DIRECTORY_SEPARATOR)) {
+                if ($frame['file'] === $compiled) {
+                    $queries[] = $query->sql;
+                }
+
+                return;
+            }
+        }
+    });
+
+    Livewire::actingAs($auth)
+        ->test(Chat::class, ['conversation' => $conversation->id])
+        ->assertSee(__('wirechat::chat.group.join.requests.labels.review'));
+
+    expect($queries)->toBe([]);
+});

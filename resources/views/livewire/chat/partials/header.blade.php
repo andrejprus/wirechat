@@ -149,7 +149,7 @@
                         @endif
 
 
-                        @if ($conversation->isGroup() && !$this->auth->isOwnerOf($conversation))
+                        @if ($conversation->isGroup() && ! $ownsGroup)
                             <x-wirechat::dropdown-item wire:click="exitConversation" wire:confirm="{{ __('wirechat::chat.actions.exit_group.confirmation_message') }}" class="text-red-700 dark:text-gray-400">
                                 @lang('wirechat::chat.actions.exit_group.label')
                             </x-wirechat::dropdown-item>
@@ -171,7 +171,7 @@
                 conversationId: @js($conversation->id),
                 pendingCount: @js($pendingJoinRequestsCount),
                 summary: @js(trans_choice('wirechat::chat.group.join.requests.labels.summary', $pendingJoinRequestsCount, ['count' => $pendingJoinRequestsCount])),
-                latestRequestId: @js($pendingJoinRequestsCount > 0 ? $conversation->group?->pendingJoinRequests()->latest('id')->value('id') : 0),
+                latestRequestId: @js($latestJoinRequestId),
                 joinRequestsBannerDismissed: false,
                 ensureStore() {
                     if (window.__wirechatJoinRequestsBannerStoreRegistered) {

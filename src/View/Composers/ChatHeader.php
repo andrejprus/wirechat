@@ -25,11 +25,14 @@ class ChatHeader extends Composer
         $canReviewJoinRequests = $conversation->isGroup() && $panel->hasGroupInvitations()
             && Access::group(auth()->user(), 'manageJoinRequests', $group, $data['authParticipant'] ?? null);
         $hasMessageRequests = $panel->hasMessageRequests();
+        $pendingCount = $canReviewJoinRequests && $group->requiresInviteApproval() ? $group->pendingJoinRequests()->count() : 0;
 
         return [
             'group' => $group,
             'canReviewJoinRequests' => $canReviewJoinRequests,
-            'pendingJoinRequestsCount' => $canReviewJoinRequests && $group->requiresInviteApproval() ? $group->pendingJoinRequests()->count() : 0,
+            'pendingJoinRequestsCount' => $pendingCount,
+            'latestJoinRequestId' => $pendingCount > 0 ? $group->pendingJoinRequests()->latest('id')->value('id') : 0,
+            'ownsGroup' => $conversation->isGroup() && auth()->user()?->isOwnerOf($conversation),
             'hasMessageRequests' => $hasMessageRequests,
             'hasActiveMessageRequest' => $hasMessageRequests && $conversation->isPrivate() && $conversation->hasActiveMessageRequest(),
             'conversationActionId' => (string) $conversation->id,
