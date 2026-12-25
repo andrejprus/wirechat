@@ -7,6 +7,7 @@ return [
     'action_unavailable' => 'Bu işlem burada kullanılamaz.',
     'invite_no_longer_active' => 'Bu davet artık etkin değil.',
     'action_incomplete' => 'Bu işlem tamamlanamıyor.',
+    'busy' => 'Sohbet şu anda meşgul. Lütfen tekrar deneyin.',
     'unexpected' => 'Bir şeyler ters gitti. Lütfen tekrar deneyin.',
     'invite_link_inactive' => 'Davet bağlantısı artık etkin değil.',
     'not_for_groups' => 'Bu işlem gruplar için kullanılamaz.',

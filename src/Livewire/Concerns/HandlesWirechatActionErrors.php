@@ -2,6 +2,7 @@
 
 namespace Wirechat\Wirechat\Livewire\Concerns;
 
+use Illuminate\Database\DetectsConcurrencyErrors;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 use Throwable;
@@ -9,6 +10,8 @@ use Wirechat\Wirechat\Support\Enums\ToastType;
 
 trait HandlesWirechatActionErrors
 {
+    use DetectsConcurrencyErrors;
+
     protected ?string $wirechatActionMethod = null;
 
     public function callHandlesWirechatActionErrors(string $methodName): void
@@ -24,12 +27,19 @@ trait HandlesWirechatActionErrors
             return;
         }
 
-        if (! $e instanceof HttpExceptionInterface && ! $e instanceof ModelNotFoundException) {
+        // Still locked after the retries: nothing was changed, so the user can try again.
+        $busy = $this->causedByConcurrencyError($e);
+
+        if (! $busy && ! $e instanceof HttpExceptionInterface && ! $e instanceof ModelNotFoundException) {
             return;
         }
 
+        if ($busy) {
+            report($e);
+        }
+
         $status = $e instanceof HttpExceptionInterface ? $e->getStatusCode() : 404;
-        $message = trim($e->getMessage());
+        $message = $busy ? __('wirechat::errors.busy') : trim($e->getMessage());
 
         if ($message === '') {
             $message = match ($status) {

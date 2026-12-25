@@ -5,6 +5,7 @@ namespace Wirechat\Wirechat\Livewire\Chat\Group\Join;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Database\Eloquent\Model;
 use Livewire\Attributes\Locked;
+use PDOException;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 use Wirechat\Wirechat\Enums\JoinRequestStatus;
 use Wirechat\Wirechat\Facades\Wirechat;
@@ -121,6 +122,11 @@ class Requests extends ModalComponent
                         $this->reviewRequest($request, $reviewedBy);
                         $approvedCount++;
                     } catch (HttpException) {
+                        $refusedCount++;
+                    } catch (PDOException $exception) {
+                        // A locked database leaves this request pending and does not stop the others.
+                        throw_unless($this->causedByConcurrencyError($exception), $exception);
+                        report($exception);
                         $refusedCount++;
                     }
                 }

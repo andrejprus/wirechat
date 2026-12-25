@@ -7,6 +7,7 @@ return [
     'action_unavailable' => 'Cette action n’est pas disponible ici.',
     'invite_no_longer_active' => 'Cette invitation n’est plus active.',
     'action_incomplete' => 'Cette action ne peut pas être effectuée.',
+    'busy' => 'Le chat est momentanément occupé. Veuillez réessayer.',
     'unexpected' => 'Une erreur s’est produite. Veuillez réessayer.',
     'invite_link_inactive' => 'Le lien d’invitation n’est plus actif.',
     'not_for_groups' => 'Cette opération n’est pas disponible pour les groupes.',

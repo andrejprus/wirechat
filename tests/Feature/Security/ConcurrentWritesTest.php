@@ -184,3 +184,41 @@ it('counts a release after locking the request row', function () {
 
     expect($log[0])->toBe(['update', 1]);
 });
+
+it('answers a lock that does not clear with a toast instead of an error', function () {
+    [, $joiner, $conversation] = groupAndJoiner();
+    $invite = $conversation->group->inviteLinks()->create(['panel_id' => testPanelProvider()->getId(), 'token' => Invite::generateToken()]);
+    $component = Livewire::actingAs($joiner)->test(Lobby::class, ['token' => $invite->token]);
+
+    DB::listen(function ($query) {
+        if (str_contains($query->sql, '1 = 0')) {
+            throw new PDOException('SQLSTATE[HY000]: General error: 5 database is locked');
+        }
+    });
+
+    $component->call('proceed')
+        ->assertOk()
+        ->assertDispatched('wirechat-toast', type: 'error', message: __('wirechat::errors.busy'));
+
+    expect($joiner->belongsToConversation($conversation->fresh()))->toBeFalse();
+});
+
+it('goes on approving when one request meets a lock that does not clear', function () {
+    [$owner, $joiner, $conversation] = groupAndJoiner(approval: true);
+    $conversation->group->requestToJoin($joiner);
+    $conversation->group->requestToJoin(User::factory()->create());
+    $component = Livewire::actingAs($owner)->test(Requests::class, ['conversation' => $conversation]);
+
+    $locks = 0;
+    DB::listen(function ($query) use (&$locks) {
+        // The first request fails on all three attempts.
+        if (str_contains($query->sql, '1 = 0') && DB::transactionLevel() === 1 && ++$locks <= 3) {
+            throw new PDOException('database is locked');
+        }
+    });
+
+    $component->call('approveAll')->assertOk();
+
+    expect($conversation->group->pendingJoinRequests()->count())->toBe(1)
+        ->and($joiner->belongsToConversation($conversation->fresh()))->toBeFalse();
+});
