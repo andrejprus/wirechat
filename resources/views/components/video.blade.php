@@ -7,17 +7,6 @@
     'frameOrientation' => null,
 ])
 
-@php
-    $initialOrientation = in_array($frameOrientation, ['portrait', 'landscape'], true) ? $frameOrientation : null;
-    $mediaWidth = is_numeric($mediaWidth) ? (int) $mediaWidth : null;
-    $mediaHeight = is_numeric($mediaHeight) ? (int) $mediaHeight : null;
-
-    if ($initialOrientation === null && $mediaWidth > 0 && $mediaHeight > 0) {
-        $initialOrientation = $mediaHeight > $mediaWidth ? 'portrait' : 'landscape';
-    }
-
-    $initialOrientation ??= 'landscape';
-@endphp
 
 <div
     x-data="{ playing: false, muted: false }"
@@ -28,8 +17,8 @@
     x-intersect:leave="$refs.player.pause()"
 >
 
-    <div class="h-[24rem] w-[13.5rem]" @if ($initialOrientation !== 'portrait') style="display: none;" @endif aria-hidden="true"></div>
-    <div class="aspect-video w-[26rem] max-w-full" @if ($initialOrientation === 'portrait') style="display: none;" @endif aria-hidden="true"></div>
+    <div class="h-[24rem] w-[13.5rem]" @if (! \Wirechat\Wirechat\Support\MediaFrame::isPortraitVideo($frameOrientation, $mediaWidth, $mediaHeight)) style="display: none;" @endif aria-hidden="true"></div>
+    <div class="aspect-video w-[26rem] max-w-full" @if (\Wirechat\Wirechat\Support\MediaFrame::isPortraitVideo($frameOrientation, $mediaWidth, $mediaHeight)) style="display: none;" @endif aria-hidden="true"></div>
 
     <video
         x-ref="player"
@@ -38,8 +27,8 @@
         @pause="playing=false"
         preload="metadata"
         playsinline
-        @if ($mediaWidth) width="{{ $mediaWidth }}" @endif
-        @if ($mediaHeight) height="{{ $mediaHeight }}" @endif
+        @if (is_numeric($mediaWidth) && (int) $mediaWidth) width="{{ (int) $mediaWidth }}" @endif
+        @if (is_numeric($mediaHeight) && (int) $mediaHeight) height="{{ (int) $mediaHeight }}" @endif
         class="absolute inset-0 block h-full w-full rounded-xl object-contain"
     >
         {{ __('wirechat::chat.labels.video_unsupported') }}

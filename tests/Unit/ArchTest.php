@@ -1,5 +1,8 @@
 <?php
 
+use App\Models\User;
+use Livewire\Livewire;
+use Symfony\Component\Finder\Finder;
 use Wirechat\Wirechat\Livewire\Chat\Chat;
 use Wirechat\Wirechat\Livewire\Chat\Group\Members\Members;
 use Wirechat\Wirechat\Livewire\Chat\Info;
@@ -70,4 +73,31 @@ it('js encodes dynamic blade action arguments', function () {
     }
 
     expect($violations)->toBeEmpty();
+});
+
+it('keeps PHP blocks out of the blade views', function () {
+    $violations = [];
+
+    foreach (Finder::create()->files()->in(dirname(__DIR__, 2).'/resources/views')->name('*.blade.php') as $view) {
+        if (preg_match('/@(?:end)?php\b|<\?(?:php|=)/', $view->getContents()) === 1) {
+            $violations[] = $view->getRelativePathname();
+        }
+    }
+
+    expect($violations)->toBeEmpty('Prepare the data in PHP: render(), a view composer or a support class.');
+});
+
+it('prepares the variables of a partial that the application has published', function () {
+    $directory = sys_get_temp_dir().'/wirechat-published-'.uniqid();
+    mkdir($directory.'/livewire/chats/partials', recursive: true);
+    file_put_contents($directory.'/livewire/chats/partials/header.blade.php', '<div>published:{{ $hasHeaderMenuActions ? "menu" : "plain" }}</div>');
+    view()->prependNamespace('wirechat', $directory);
+
+    testPanelProvider()->heading('Chats')->settings();
+
+    Livewire::actingAs(User::factory()->create())
+        ->test(Chats::class)
+        ->assertSee('published:menu');
+
+    unlink($directory.'/livewire/chats/partials/header.blade.php');
 });

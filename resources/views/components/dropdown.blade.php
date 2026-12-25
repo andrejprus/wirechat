@@ -1,25 +1,5 @@
 @props(['align' => 'right', 'width' => '48', 'contentClasses' => ''])
 
-@php
-switch ($align) {
-    case 'left':
-        $alignmentClasses = 'ltr:origin-top-left rtl:origin-top-right start-0';
-        break;
-    case 'top':
-        $alignmentClasses = 'origin-top';
-        break;
-    case 'right':
-    default:
-        $alignmentClasses = 'ltr:origin-top-right rtl:origin-top-left end-0';
-        break;
-}
-
-switch ($width) {
-    case '48':
-        $width = 'w-48';
-        break;
-}
-@endphp
 
 <div x-ref="button" class="relative" x-data="{ open: false, focusTrigger() { this.$refs.trigger?.querySelector('button, a[href], [tabindex]')?.focus({ preventScroll: true }) } }" @keydown.escape="if (open) { open = false; focusTrigger(); $event.stopPropagation() }" @click.outside="open = false" @close.stop="open = false">
     <div x-ref="trigger" {{ $trigger->attributes->class('flex items-center justify-center') }} @click="open = ! open">

@@ -6,9 +6,6 @@
     'hasSolidColorTone' => false,
 ])
 
-@php
-    $hasCaption = trim((string) ($message?->body ?? '')) !== '';
-@endphp
 
 <div
     dusk="message-attachment-shell"
@@ -22,7 +19,7 @@
 >
     {{ $slot }}
 
-    @unless ($hasCaption)
+    @if (trim((string) ($message?->body ?? '')) === '')
         <span
             dusk="message-attachment-time"
             data-wirechat-timestamp="{{ $message?->created_at?->toIso8601String() }}"
@@ -35,5 +32,5 @@
         >
             {{ $message?->created_at?->format('H:i') }}
         </span>
-    @endunless
+    @endif
 </div>
