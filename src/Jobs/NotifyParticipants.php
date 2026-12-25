@@ -6,16 +6,28 @@ use Illuminate\Bus\Batchable;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
+use Illuminate\Queue\Attributes\Backoff;
+use Illuminate\Queue\Attributes\FailOnTimeout;
 use Illuminate\Queue\Attributes\WithoutRelations;
 use Illuminate\Queue\InteractsWithQueue;
+use Illuminate\Queue\Middleware\FailOnException;
 use Illuminate\Queue\SerializesModels;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
+use RuntimeException;
+use Throwable;
 use Wirechat\Wirechat\Events\NotifyParticipant;
 use Wirechat\Wirechat\Facades\Wirechat;
+use Wirechat\Wirechat\Jobs\Support\QueueFailure;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Message;
 use Wirechat\Wirechat\Traits\InteractsWithPanel;
 
+/**
+ * A temporary error is retried only while the message is young enough to be announced.
+ */
+#[Backoff(2, 5)]
+#[FailOnTimeout]
 class NotifyParticipants implements ShouldQueue
 {
     use Batchable,Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
@@ -29,7 +41,7 @@ class NotifyParticipants implements ShouldQueue
 
     public int $retry_after = 65;
 
-    public int $tries = 1;
+    public int $tries = 3;
 
     protected $auth;
 
@@ -67,8 +79,15 @@ class NotifyParticipants implements ShouldQueue
         // Carbon 3 signs the difference, so the older date has to be the caller.
         $messageAgeInSeconds = $this->message->created_at->diffInSeconds(now());
 
+        // A retry that starts too late is a failed job, not one to drop.
+        if ($this->attempts() > 1 && $messageAgeInSeconds >= QueueFailure::WINDOW) {
+            $this->fail(new RuntimeException('Participants not notified: the retry started after the notification window.'));
+
+            return;
+        }
+
         // delete the job if it is greater then 60 seconds
-        if ($messageAgeInSeconds > 60) {
+        if ($messageAgeInSeconds > QueueFailure::WINDOW) {
             // Delete the job and stop further processing
             // $this->fail();
             $this->delete();
@@ -77,21 +96,82 @@ class NotifyParticipants implements ShouldQueue
             return;
         }
 
+        // Participants an earlier attempt of this job already reached.
+        $delivered = $this->attempts() > 1 ? $this->deliveredParticipants() : [];
+
         /**
          * Fetch participants, ordered by `last_active_at` in descending order,
          * so that the most recently active participants are notified first. */
-        Wirechat::participantModelClass()::where('conversation_id', $this->conversation->id)
-            ->withoutParticipantable($this->auth)
-            ->latest('last_active_at') // Prioritize active participants
-            ->chunk(50, function ($participants) {
-                foreach ($participants as $participant) {
-                    $event = new NotifyParticipant($participant, $this->message, $this->getPanel()->getId());
+        try {
+            Wirechat::participantModelClass()::where('conversation_id', $this->conversation->id)
+                ->withoutParticipantable($this->auth)
+                ->latest('last_active_at') // Prioritize active participants
+                ->chunk(50, function ($participants) use (&$delivered) {
+                    foreach ($participants as $participant) {
+                        if (isset($delivered[$participant->getKey()])) {
+                            continue;
+                        }
 
-                    if ($event->canNotify()) {
-                        broadcast($event);
+                        $event = new NotifyParticipant($participant, $this->message, $this->getPanel()->getId());
+
+                        if ($event->canNotify()) {
+                            broadcast($event);
+                            $delivered[$participant->getKey()] = true;
+                        }
                     }
-                }
-            });
+                });
+        } catch (Throwable $exception) {
+            $this->rememberDelivered($delivered);
 
+            throw $exception;
+        }
+    }
+
+    /**
+     * @return list<object>
+     */
+    public function middleware()
+    {
+        return [new FailOnException(
+            static fn (Throwable $exception, self $job): bool => QueueFailure::failsNow($exception, $job, $job->message->created_at)
+        )];
+    }
+
+    /**
+     * @return void
+     */
+    public function failed(?Throwable $exception)
+    {
+        QueueFailure::log($this, $exception, [
+            'message_id' => $this->message->getKey(),
+            'conversation_id' => $this->conversation->getKey(),
+            'panel' => $this->panel,
+            'queue' => $this->queue,
+            'attempts' => $this->attempts(),
+        ]);
+    }
+
+    /**
+     * @return array<int|string, true>
+     */
+    private function deliveredParticipants(): array
+    {
+        return rescue(fn (): array => (array) Cache::get($this->deliveredKey(), []), [], false);
+    }
+
+    /**
+     * @param  array<int|string, true>  $delivered
+     */
+    private function rememberDelivered(array $delivered): void
+    {
+        // A cache that is down must not hide the original exception.
+        if ($this->job !== null && $delivered !== []) {
+            rescue(fn () => Cache::put($this->deliveredKey(), $delivered, QueueFailure::WINDOW * 2), report: false);
+        }
+    }
+
+    private function deliveredKey(): string
+    {
+        return 'wirechat:notified:'.$this->job?->uuid();
     }
 }

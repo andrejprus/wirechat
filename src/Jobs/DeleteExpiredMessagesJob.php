@@ -8,12 +8,19 @@ use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Foundation\Bus\Dispatchable;
+use Illuminate\Queue\Attributes\Backoff;
+use Illuminate\Queue\Attributes\Tries;
 use Illuminate\Queue\InteractsWithQueue;
+use Illuminate\Queue\Middleware\FailOnException;
 use Illuminate\Queue\SerializesModels;
+use Throwable;
 use Wirechat\Wirechat\Enums\Actions;
 use Wirechat\Wirechat\Facades\Wirechat;
+use Wirechat\Wirechat\Jobs\Support\QueueFailure;
 use Wirechat\Wirechat\Models\Message;
 
+#[Tries(3)]
+#[Backoff(60, 300)]
 class DeleteExpiredMessagesJob implements ShouldQueue
 {
     use Batchable,Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
@@ -77,5 +84,24 @@ class DeleteExpiredMessagesJob implements ShouldQueue
             }
         }
 
+    }
+
+    /**
+     * @return list<object>
+     */
+    public function middleware()
+    {
+        return [new FailOnException(static fn (Throwable $exception): bool => QueueFailure::isPermanent($exception))];
+    }
+
+    /**
+     * @return void
+     */
+    public function failed(?Throwable $exception)
+    {
+        QueueFailure::log($this, $exception, [
+            'queue' => $this->queue,
+            'attempts' => $this->attempts(),
+        ]);
     }
 }

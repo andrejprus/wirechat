@@ -30,10 +30,35 @@ Five models expose their structured JSON column as a value object, under a secon
 - `UserSettings` implements `Contracts\TypedColumn` and has `changed()`, the non-default values.
 - Fixed: sending to a pending message request failed when its `data` held JSON that is not an object or list.
 
-### Queued notifications
-- Fixed: `NotifyParticipants` never applied its 60 second age limit, because Carbon 3 returns a signed difference and the job computed it backwards.
+### Queued work: permanent errors fail at once, temporary ones are retried
 
-**Behaviour change.** The limit now runs for the first time. A `NotifyParticipants` job that starts more than 60 seconds after its message was created (delayed, retried, or waiting behind a busy or stopped worker) deletes itself, logs an error and notifies nobody. No `NotifyParticipant` event is dispatched for it, so application listeners of that event no longer receive old messages. Broadcasts of messages older than a minute were already suppressed by the event's `broadcastWhen()`. If the log shows "Participants not notified", check that a worker is running the panel's events queue.
+**Requires `laravel/framework` ^13.47** (was ^13.0).
+
+| Queued work | Attempts | Backoff (seconds) | Permanent error |
+| --- | --- | --- | --- |
+| `Jobs\NotifyParticipants` | 3 (was 1) | 2, 5 | fails on the first attempt |
+| `Jobs\BroadcastMessage` | 3 | 5, 15 | fails on the first attempt |
+| `Jobs\DeleteConversationJob` | 3 | 10, 60 | fails on the first attempt |
+| `Jobs\DeleteExpiredMessagesJob` | 3 | 60, 300 | fails on the first attempt |
+| `Events\MessageCreated`, `MessageUpdated`, `MessageReactionUpdated` | 3 | 2, 5 | **retried too** (see below) |
+| A subclass of `Notifications\NewMessageNotification` that implements `ShouldQueue` | 3 | 10, 60 | fails on the first attempt |
+
+- **Permanent** (`Jobs\Support\QueueFailure::isPermanent()`): PHP errors, `LogicException` (not a lost database connection), `JsonException`, authorization, missing model, no panel, Pusher configuration errors and HTTP 4xx except 408, 425 and 429. Everything else is temporary.
+- **Broadcaster errors are treated as temporary.** Laravel's Pusher, Reverb and Ably broadcasters report bad credentials and an outage with the same `BroadcastException`, with no status, so a misconfiguration is retried until the attempts are used up.
+- **Broadcast events cannot fail early.** `FailOnException` needs a job that has `fail()`, which Laravel's `BroadcastEvent` does not. The events marked `ShouldBroadcastNow` (`MessageDeleted`, `MessageRequestUpdated`, `NotifyParticipant`) are not queued at all. The package has no queued listeners.
+- `NewMessageNotification` itself is still not queued and is sent as before. In a queued subclass these settings cover building the notification; the broadcast channel then queues Laravel's own event, which has none of them.
+- A job whose model was deleted before it runs still fails or is dropped by Laravel itself, without `failed()` being called.
+- These values replace the worker's `--tries` and `--backoff` for the work listed. Queue names still come from the panel's `messagesQueue()` and `eventsQueue()`.
+- `failed()` logs "Wirechat queued work failed." with ids, panel, queue, attempt, exception class and code, never the message text or the exception message. The `failed_jobs` table still stores the full exception, as Laravel always does.
+- On the `sync` queue nothing is retried and callers receive the same exception as before. The only addition is the log entry.
+- `NotifyParticipants` remembers, in the default cache store, whom a failed attempt already notified, so a retry does not notify them again.
+- `DeleteConversationJob` now deletes in one database transaction, so a retry can finish a failed cleanup.
+- **Subclasses:** `middleware()` and `failed(?Throwable $exception)` are new methods on the jobs, and `failed()` on the three events. A subclass that already declares one with an incompatible signature (for example `failed(Throwable $e)`) must adjust it. `NewMessageNotification` adds `middleware(object $notifiable, string $channel)` and `failed(?Throwable $exception)`. A subclass keeps its own `$tries`, `$backoff` or `backoff()`.
+
+**The 60 second limit of `NotifyParticipants`**
+- Fixed: the job never applied its age limit, because Carbon 3 returns a signed difference and the job computed it backwards.
+- **Behaviour change.** The limit now runs for the first time. A job whose first attempt starts more than 60 seconds after its message was created (delayed, or waiting behind a busy or stopped worker) deletes itself, logs an error and notifies nobody. No `NotifyParticipant` event is dispatched for it, so application listeners of that event no longer receive old messages. Broadcasts of messages older than a minute were already suppressed by the event's `broadcastWhen()`. If the log shows "Participants not notified", check that a worker is running the panel's events queue.
+- A retry never silently drops: if the next attempt would start too close to the limit, the job fails with the original error, and a retry that a busy worker starts too late fails too. Both appear in `failed_jobs`. `BroadcastMessage` does the same. A timeout fails the job.
 
 ### Views and styles
 Details: `docs/MODERNIZATION_PLAN.md`.

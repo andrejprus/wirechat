@@ -16,6 +16,7 @@
 - Follow-up: fully and completely update the Livewire code (Livewire 4 idioms).
 - Follow-up: remove all CDNs, use only node_modules, so the system updates and runs offline on an own server.
 - Follow-up: move everything out of `workbench/` into the repository root.
+- Follow-up: fail permanent errors in queued work at once and retry temporary ones (`FailOnException`, https://laravel-news.com/laravel-fail-queued-notifications).
 
 ## Acceptance criteria
 
@@ -32,6 +33,7 @@
 - [x] Icons in the sign-in forms (`resources/demo/views/auth/`).
 - [x] Alignment audit fixes, including widget container queries.
 - [x] Components and views reviewed against the Livewire 4 docs and upgrade guide: listeners use `#[On]`, description autosave on blur restored.
+- [x] Queued jobs fail permanent errors on the first attempt and retry temporary ones; tests run a real database queue worker (`tests/Feature/Queue/`). Queued broadcast events only retry: Laravel's `BroadcastEvent` cannot be failed by `FailOnException`.
 
 ## Stylesheets
 
