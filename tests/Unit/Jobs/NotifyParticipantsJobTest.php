@@ -100,8 +100,8 @@ describe('Actions', function () {
         // Create Job instance
         $job = (new NotifyParticipants($conversation, $message));
 
-        // Travel future
-        Carbon::setTestNowAndTimezone(now()->subSeconds(139));
+        // Back to the present: the message is now 200 seconds old.
+        Carbon::setTestNow();
 
         $job->handle();
 

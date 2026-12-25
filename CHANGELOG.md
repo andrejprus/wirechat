@@ -10,6 +10,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Queued notifications
+- Fixed: `NotifyParticipants` never applied its 60 second age limit, because Carbon 3 returns a signed difference and the job computed it backwards.
+
+**Behaviour change.** The limit now runs for the first time. A `NotifyParticipants` job that starts more than 60 seconds after its message was created (delayed, retried, or waiting behind a busy or stopped worker) deletes itself, logs an error and notifies nobody. No `NotifyParticipant` event is dispatched for it, so application listeners of that event no longer receive old messages. Broadcasts of messages older than a minute were already suppressed by the event's `broadcastWhen()`. If the log shows "Participants not notified", check that a worker is running the panel's events queue.
+
 ### Views and styles
 Details: `docs/MODERNIZATION_PLAN.md`.
 

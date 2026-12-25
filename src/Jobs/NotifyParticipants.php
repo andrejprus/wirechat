@@ -64,14 +64,15 @@ class NotifyParticipants implements ShouldQueue
     {
 
         // Check if the message is too old
-        $messageAgeInSeconds = now()->diffInSeconds($this->message->created_at);
+        // Carbon 3 signs the difference, so the older date has to be the caller.
+        $messageAgeInSeconds = $this->message->created_at->diffInSeconds(now());
 
         // delete the job if it is greater then 60 seconds
         if ($messageAgeInSeconds > 60) {
             // Delete the job and stop further processing
             // $this->fail();
             $this->delete();
-            Log::error('Participants not notified : Job older than '.$messageAgeInSeconds.'seconds');
+            Log::error('Participants not notified : Job older than '.(int) $messageAgeInSeconds.'seconds');
 
             return;
         }
