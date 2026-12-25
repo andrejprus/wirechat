@@ -2,6 +2,7 @@
 
 // /Presence test
 
+use App\Models\User as ModelsUser;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Event;
 use Livewire\Livewire;
@@ -12,7 +13,6 @@ use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Livewire\New\Chat as NewChat;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\MessageRequest;
-use Workbench\App\Models\User as ModelsUser;
 
 it('user must be authenticated', function () {
     $auth = ModelsUser::factory()->create();

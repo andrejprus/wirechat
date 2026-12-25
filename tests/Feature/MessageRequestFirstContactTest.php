@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\User;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
@@ -18,7 +19,6 @@ use Wirechat\Wirechat\Livewire\New\Group as NewGroup;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Invite;
 use Wirechat\Wirechat\Models\MessageRequest;
-use Workbench\App\Models\User;
 
 beforeEach(function () {
     Storage::fake(Wirechat::storage()->disk());

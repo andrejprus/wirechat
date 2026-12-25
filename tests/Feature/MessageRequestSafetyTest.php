@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\User;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Queue;
 use Livewire\Features\SupportLockedProperties\CannotUpdateLockedPropertyException;
@@ -12,7 +13,6 @@ use Wirechat\Wirechat\Livewire\Chat\Chat;
 use Wirechat\Wirechat\Livewire\Chat\Group\Links\Send;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Invite;
-use Workbench\App\Models\User;
 
 beforeEach(function () {
     testPanelProvider()->registerRoutes(true);

@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\User;
 use Illuminate\Support\Facades\RateLimiter;
 use Livewire\Livewire;
 use Wirechat\Wirechat\Enums\GroupType;
@@ -17,7 +18,6 @@ use Wirechat\Wirechat\Livewire\Chat\Group\Links\Send;
 use Wirechat\Wirechat\Livewire\Chat\Group\Links\Show;
 use Wirechat\Wirechat\Livewire\Chat\Group\Permissions;
 use Wirechat\Wirechat\Models\Invite;
-use Workbench\App\Models\User;
 
 beforeEach(function () {
     testPanelProvider()->registerRoutes(true);

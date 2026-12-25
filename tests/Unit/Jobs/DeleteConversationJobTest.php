@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Bus;
 use Wirechat\Wirechat\Enums\ParticipantRole;
@@ -7,7 +8,6 @@ use Wirechat\Wirechat\Jobs\DeleteConversationJob;
 use Wirechat\Wirechat\Jobs\DeleteExpiredMessagesJob;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Message;
-use Workbench\App\Models\User;
 
 test('it deletes conversation succesfully', function () {
 

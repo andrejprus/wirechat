@@ -1,5 +1,7 @@
 <?php
 
+use App\Models\Admin;
+use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Queue;
 use Livewire\Livewire;
@@ -7,8 +9,6 @@ use Wirechat\Wirechat\Jobs\DeleteConversationJob;
 use Wirechat\Wirechat\Livewire\Chat\Info;
 use Wirechat\Wirechat\Livewire\Chats\Chats;
 use Wirechat\Wirechat\Models\Conversation;
-use Workbench\App\Models\Admin;
-use Workbench\App\Models\User;
 
 test('user must be authenticated', function () {
 

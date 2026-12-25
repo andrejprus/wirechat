@@ -1,12 +1,12 @@
 <?php
 
+use App\Models\Admin;
+use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Event;
 use Wirechat\Wirechat\Events\NotifyParticipant;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Helpers\MorphClassResolver;
-use Workbench\App\Models\Admin;
-use Workbench\App\Models\User;
 
 describe(' Data verifiction ', function () {
 

@@ -64,10 +64,9 @@ php artisan vendor:publish --tag=wirechat-assets --force
 - Published views (`wirechat-views`) keep their old markup, which still uses the CDNs. Republish them, or port the changes to your copies of `layouts/app.blade.php`, `livewire/chat/chat.blade.php` and `livewire/chat/partials/footer.blade.php`.
 - Over plain HTTP (for example `http://192.168.x.x`), the emoji picker needs a web server that sends an `ETag` header for `emoji/data.json`, or it stays empty. nginx and Apache do so by default; `php artisan serve` and `php -S` do not. With HTTPS or on `localhost` it works either way.
 
-Maintainers update the bundled versions (pinned in `workbench/package-lock.json`) like this, then commit `dist/`:
+Maintainers update the bundled versions (pinned in `package-lock.json`) like this, then commit `dist/`:
 
 ```bash
-cd workbench
 npm update emoji-picker-element emoji-picker-element-data @fontsource/figtree
 npm run build
 ```
@@ -94,10 +93,18 @@ git clone https://github.com/YOUR-USERNAME/wirechat.git
 cd wirechat
 composer install
 cp .env.example .env
-(cd workbench && npm ci && npm run build)
+php artisan key:generate
+touch database/database.sqlite
+php artisan migrate --seed   # five demo users, password "password"
+php artisan storage:link
+npm ci && npm run build
 ```
 
-The package uses the workbench application for local development and Orchestra Testbench for automated tests.
+The repository root is a Laravel application around the package (`src/`), used for local development; Orchestra Testbench runs the automated tests without it. The application is not part of the distributed package.
+
+Serve `public/` with a web server, or run `php artisan serve` after setting `APP_URL=http://127.0.0.1:8000` and `SESSION_SECURE_COOKIE=false` in `.env`. Realtime updates need `php artisan reverb:start` and a web server that proxies `/app/` to it (the Echo client in `resources/js/app.js` connects to port 443). Without that, messages appear after a reload.
+
+The demo is for local use only: it runs in debug mode with known passwords and open registration.
 
 Before opening a pull request, run the checks that match your change:
 

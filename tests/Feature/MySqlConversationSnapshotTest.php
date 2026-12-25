@@ -2,10 +2,10 @@
 
 namespace Wirechat\Wirechat\Tests\Feature;
 
+use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Tests\TestCase;
-use Workbench\App\Models\User;
 
 class MySqlConversationSnapshotTest extends TestCase
 {

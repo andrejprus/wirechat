@@ -82,7 +82,7 @@ Key files:
 - `src/PanelProvider.php`
 - `src/PanelRegistry.php`
 - `src/Services/WirechatService.php`
-- `workbench/app/Providers/Wirechat/TestPanelProvider.php`
+- `app/Providers/Wirechat/TestPanelProvider.php`
 
 If a change affects routes, middleware, search, theming, auth, uploads, group behavior, or widget behavior, check whether it should be panel-aware.
 
@@ -251,8 +251,8 @@ These are high-value extension points and should be changed carefully:
 
 Users configure behavior through panel providers. Example providers live in:
 
-- `workbench/app/Providers/Wirechat/TestPanelProvider.php`
-- `workbench/app/Providers/Wirechat/AdminPanelProvider.php`
+- `app/Providers/Wirechat/TestPanelProvider.php`
+- `app/Providers/Wirechat/AdminPanelProvider.php`
 
 Panel APIs should be easy for base-package users to reason about. Do not frame configuration as if advanced or pro-style setups are the default.
 
@@ -359,7 +359,9 @@ composer test
 Testing environment notes:
 
 - tests use Orchestra Testbench
-- the workbench app lives in `workbench/`
+- the repository root is also the demo application (`app/`, `bootstrap/`, `routes/app.php`, `resources/demo/`); tests run on Testbench and never boot it
+- `routes/web.php`, `routes/channels.php`, `resources/views`, `resources/css/app.scss`, `lang/`, `config/wirechat.php`, `database/migrations` and `dist/` are shipped by the package: keep application files out of them (`tests/Feature/PackageBoundaryTest.php`)
+- `App\` and the application's `Database\` namespaces stay in `autoload-dev`; add new application-only paths to `.gitattributes`
 - package test setup is in `tests/TestCase.php`
 - Vite is disabled in tests with `$this->withoutVite()`
 - SQLite in-memory is the default test database
@@ -380,7 +382,10 @@ High-value directories:
 - `routes` - package routes and channels
 - `tests/Feature` - user-facing behavior
 - `tests/Unit` - model/service/trait behavior
-- `workbench/` - example app and panel providers used in tests
+- `app/` - demo application and the panel providers used in tests
+- `resources/demo/` - views and translations of the demo
+- `database/demo-migrations/`, `database/package-factories/` - the demo's tables, the factories of the package models
+- `scripts/` - asset build and checks of the running demo
 
 ## Working Style For This Repo
 

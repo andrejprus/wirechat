@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\User;
 use Illuminate\Broadcasting\Broadcasters\LogBroadcaster;
 use Illuminate\Support\Facades\Broadcast;
 use Illuminate\Support\Facades\DB;
@@ -9,7 +10,6 @@ use Wirechat\Wirechat\Http\Resources\ParticipantResource;
 use Wirechat\Wirechat\Jobs\NotifyParticipants;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Setting;
-use Workbench\App\Models\User;
 
 class NotificationTestRecipient extends User
 {

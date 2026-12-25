@@ -1,6 +1,8 @@
 <?php
 
 use App\Livewire\Test;
+use App\Models\Admin;
+use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Config;
@@ -10,8 +12,6 @@ use Wirechat\Wirechat\Models\Action;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Group;
 use Wirechat\Wirechat\Models\Message;
-use Workbench\App\Models\Admin;
-use Workbench\App\Models\User;
 
 // beforeEach(function(){
 //

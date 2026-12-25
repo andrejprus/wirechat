@@ -1,5 +1,7 @@
 <?php
 
+use App\Models\Admin;
+use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Http\UploadedFile;
 use Wirechat\Wirechat\Enums\ConversationType;
@@ -11,8 +13,6 @@ use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Group;
 use Wirechat\Wirechat\Models\Message;
 use Wirechat\Wirechat\Models\MessageRequest;
-use Workbench\App\Models\Admin;
-use Workbench\App\Models\User;
 
 describe('Getting conversations', function () {
 

@@ -12,10 +12,10 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Symfony\Component\Mime\MimeTypes;
 use Throwable;
+use Wirechat\Wirechat\Database\Factories\AttachmentFactory;
 use Wirechat\Wirechat\Enums\StorageVisibility;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\PanelRegistry;
-use Wirechat\Wirechat\Workbench\Database\Factories\AttachmentFactory;
 
 /**
  * @property int $id

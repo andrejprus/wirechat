@@ -15,6 +15,7 @@
 - Follow-up: align all objects (findings of the alignment audit).
 - Follow-up: fully and completely update the Livewire code (Livewire 4 idioms).
 - Follow-up: remove all CDNs, use only node_modules, so the system updates and runs offline on an own server.
+- Follow-up: move everything out of `workbench/` into the repository root.
 
 ## Acceptance criteria
 
@@ -26,9 +27,9 @@
 - [x] Demo: login, registration and password reset pages instead of the automatic sign-in.
 - [x] Demo: create a group, invite by link or chat, join directly or by admin-approved request, reject a request, revoke a link.
 - [x] Security audit findings fixed; the package fixes have tests in `tests/Feature/Security/`. Behaviour changes are listed in `CHANGELOG.md`.
-- [x] Stylesheets are SCSS (`resources/css/app.scss`, `workbench/resources/css/app.scss`); the built rules match the former CSS build. Breaking for apps that import the old `app.css` (see `CHANGELOG.md`).
+- [x] Stylesheets are SCSS (`resources/css/app.scss`, `resources/css/demo.scss`); the built rules match the former CSS build. Breaking for apps that import the old `app.css` (see `CHANGELOG.md`).
 - [x] Logo in the demo (`public/brand/`): chat list header, sign-in pages, favicon. The package's default look has no logo.
-- [x] Icons in the sign-in forms (`workbench/resources/views/auth/`).
+- [x] Icons in the sign-in forms (`resources/demo/views/auth/`).
 - [x] Alignment audit fixes, including widget container queries.
 - [x] Components and views reviewed against the Livewire 4 docs and upgrade guide: listeners use `#[On]`, description autosave on blur restored.
 
@@ -44,9 +45,9 @@ Done. The demo runs at https://wirechat.test on a SQLite file.
 ## How it is served
 
 - EnvKit site `wirechat` (type detected, web root `public/`, PHP 8.6.0 for this site only). The package needs PHP 8.6, Laravel 13 and Livewire 4.
-- `public/index.php` boots the Testbench workbench under nginx/PHP-FPM. No `testbench serve` process or port: EnvKit does not allow managed processes on proxy sites.
-- `workbench/demo-env.php` holds the demo settings. The tests do not load it.
-- Database: `workbench/database/database.sqlite` (git-ignored). Uploads: `workbench/storage/app/public`.
+- `public/index.php` boots the Laravel application in the repository root (`bootstrap/app.php`); the package is in `src/`. No `artisan serve` process or port under EnvKit.
+- `.env` (git-ignored, template `.env.example`) holds the demo settings and key. The tests do not load it.
+- Database: `database/database.sqlite` (git-ignored). Uploads: `storage/app/public`.
 - Sign-in: https://wirechat.test/login (guests are sent there). Seeded users `demo@`, `friend@`, `guest@`, `visitor@`, `stranger@example.test`, password `password`. "Log out" is at the bottom of the chat settings drawer. Use separate browser profiles for two users at once.
 - Register: `/register`. Forgot password: `/forgot-password`; the mail is caught by EnvKit's Mailpit (http://127.0.0.1:8025), which must be running. Links expire after 60 minutes and work once.
 
@@ -55,28 +56,28 @@ Done. The demo runs at https://wirechat.test on a SQLite file.
 - Reverb (`laravel/reverb`, require-dev) listens on `127.0.0.1:8391`. PHP publishes to it over plain HTTP; the browser connects to `wss://wirechat.test/app/...`.
 - EnvKit runs it as the `wirechat` site's custom process `reverb` (restart: always), with this command in the project folder:
 
-      sh workbench/scripts/testbench.sh reverb:start --host=127.0.0.1 --port=8391
+      "$HOME/Library/Application Support/envkit/bin/php86" artisan reverb:start --host=127.0.0.1 --port=8391
 
   The same command starts it by hand. Restart the process after changing demo or broadcasting settings.
 - EnvKit proxy route of the site: `/app` to port 8391, prefix kept. Do not add `/apps` (Reverb's publish API). Requests under `/app/` go to Reverb; `/apps/...` was checked and stays with PHP.
-- Demo wiring: `workbench/demo-env.php` (credentials, port), `WorkbenchServiceProvider` (`/broadcasting/auth`, allowed origin), `workbench/resources/js/app.js` (Echo client; its key must match `REVERB_APP_KEY`).
+- Demo wiring: `.env` (credentials, port), `DemoServiceProvider` (`/broadcasting/auth`, allowed origin), `resources/js/app.js` (Echo client; its key must match `REVERB_APP_KEY`).
 - If Reverb is down, sending and deleting still work: `TolerantPusherBroadcaster` logs the failed publish. Others see the change after a reload.
 - EnvKit "live reload" reloads on database saves by default, which reloads the other chat tabs on every message. That option is off for this site; file live reload is still on.
-- Check (Reverb running): `php workbench/scripts/verify-realtime.php`. It removes its own test message.
+- Check (Reverb running): `php scripts/verify-realtime.php`. It removes its own test message.
 
 ## Setup from a fresh clone
 
     composer install
-    (cd workbench && npm ci && npm run build)
-    mkdir -p workbench/storage/app/public
-    ln -s ../workbench/storage/app/public public/storage
-    workbench/scripts/testbench.sh migrate:fresh --force   # erases the demo data; seeds the five users
-    workbench/scripts/testbench.sh view:clear
+    cp .env.example .env && php artisan key:generate
+    touch database/database.sqlite
+    php artisan migrate --seed   # seeds the five users
+    php artisan storage:link
+    npm ci && npm run build
 
 In EnvKit: add the project folder as site `wirechat` and set its PHP version to 8.6.0. Run `composer` and `vendor/bin/*` with PHP 8.6 (`~/Library/Application Support/envkit/bin/php86`) first in `PATH`. Then add the custom process and the proxy route described under "Realtime", and turn off the database option of live reload. These are EnvKit settings, not files in this repository.
 
-- Rebuild the CSS (`npm run build` in `workbench/`) after changing Blade views.
-- Run `workbench/scripts/testbench.sh view:clear` after changing a panel provider.
+- Rebuild the CSS (`npm run build`) after changing Blade views.
+- Run `php artisan view:clear` after changing a panel provider. Do not run `config:cache`: the demo reads `env()` outside config files.
 
 ## Verified on 2026-12-25
 
@@ -216,3 +217,10 @@ In EnvKit: add the project folder as site `wirechat` and set its PHP version to 
 - Over plain HTTP on a LAN host name the picker stays empty if the server sends no `ETag` for `emoji/data.json` (`crypto.subtle` is missing there); with an `ETag` it works (both reproduced). Serve with HTTPS, or keep ETags on. Noted in the README.
 - Bundling `emoji-picker-element` through the application's Vite was tried in a copy: the published `picker.js` is not loaded, `data.json` comes from the server, no external request.
 - Seen, not changed: on an insecure origin `chat.blade.php` logs an error reading `navigator.serviceWorker.controller`.
+
+## workbench/ moved into the root (2026-12-25)
+
+- The sections above are dated records; their `workbench/...` paths are the old ones. Map: `CHANGELOG.md`, "Repository layout".
+- Data moved, not recreated: database, uploads, key; `public/storage` relinked. The `*_type` columns of the demo database were changed from `Workbench\App\Models\User` to `App\Models\User`.
+- Guard: `tests/Feature/PackageBoundaryTest.php`.
+- Dropped as never loaded or empty: `workbench/config/*`, `routes/api.php`, `demo-env.php` (now `.env`), `scripts/testbench.sh`.

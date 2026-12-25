@@ -3,4 +3,27 @@
 /public export-ignore
 /testbench.yaml export-ignore
 /tests export-ignore
-/workbench export-ignore
+
+# The demo application. Only the package is distributed.
+/.env.example export-ignore
+/app export-ignore
+/artisan export-ignore
+/bootstrap export-ignore
+/config/view.php export-ignore
+/database/demo-migrations export-ignore
+/database/factories/AdminFactory.php export-ignore
+/database/factories/UserFactory.php export-ignore
+/database/package-factories export-ignore
+/database/seeders/DatabaseSeeder.php export-ignore
+/package.json export-ignore
+/package-lock.json export-ignore
+/resources/css/demo.scss export-ignore
+/resources/demo export-ignore
+/resources/js export-ignore
+/routes/app.php export-ignore
+/routes/console.php export-ignore
+/routes/demo-auth.php export-ignore
+/scripts export-ignore
+/storage export-ignore
+/vite.config.js export-ignore
+/pint.json export-ignore

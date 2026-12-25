@@ -13,10 +13,10 @@
     "autoload-dev": {
         "psr-4": {
             "Wirechat\\Wirechat\\Tests\\": "tests/",
-            "Workbench\\App\\": "workbench/app/",
-            "Workbench\\Database\\Seeders\\": "workbench/database/seeders/",
-            "Wirechat\\Wirechat\\Workbench\\Database\\Factories\\": "workbench/database/factories/",
-            "Wirechat\\Wirechat\\Workbench\\Database\\Seeders\\": "workbench/database/seeders/"
+            "Wirechat\\Wirechat\\Database\\Factories\\": "database/package-factories/",
+            "App\\": "app/",
+            "Database\\Factories\\": "database/factories/",
+            "Database\\Seeders\\": "database/seeders/"
         }
     },
     "authors": [
@@ -28,6 +28,10 @@
         "laravel": {
             "providers": [
                 "Wirechat\\Wirechat\\WirechatServiceProvider"
+            ],
+            "dont-discover": [
+                "orchestra/canvas",
+                "orchestra/canvas-core"
             ]
         }
     },
@@ -51,7 +55,8 @@
     "scripts": {
         "post-autoload-dump": [
             "@clear",
-            "@prepare"
+            "@prepare",
+            "@php artisan package:discover --ansi"
         ],
         "post-install-cmd": [
             "git config core.hooksPath .githooks || true"
@@ -61,11 +66,9 @@
         ],
         "clear": "@php vendor/bin/testbench package:purge-skeleton --ansi",
         "prepare": "@php vendor/bin/testbench package:discover --ansi",
-        "build": "@php vendor/bin/testbench workbench:build --ansi",
         "serve": [
             "Composer\\Config::disableProcessTimeout",
-            "@build",
-            "@php vendor/bin/testbench serve"
+            "@php artisan serve"
         ],
         "lint": [
             "@php vendor/bin/phpstan analyse"

@@ -1,13 +1,13 @@
 <?php
 
+use App\Models\Admin;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Wirechat\Wirechat\Enums\ColorTone;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Panel;
 use Wirechat\Wirechat\Support\Enums\UnreadIndicatorType;
 use Wirechat\Wirechat\Support\Enums\UnReadType;
-use Workbench\App\Models\Admin;
-use Workbench\App\Models\User;
 
 beforeEach(function () {
     testPanelProvider()->registerRoutes(true);

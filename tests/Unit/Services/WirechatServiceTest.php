@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\User;
 use Illuminate\Support\Str;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Models\Action;
@@ -14,7 +15,6 @@ use Wirechat\Wirechat\Models\Participant;
 use Wirechat\Wirechat\Models\Setting;
 use Wirechat\Wirechat\Services\WirechatSettingsManager;
 use Wirechat\Wirechat\Settings\UserSettings;
-use Workbench\App\Models\User;
 
 it('reports whether message encryption is enabled', function () {
     config()->set('wirechat.encryption.enabled', false);

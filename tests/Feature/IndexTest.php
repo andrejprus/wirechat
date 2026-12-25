@@ -1,10 +1,10 @@
 <?php
 
+use App\Models\User;
 use Livewire\Livewire;
 use Wirechat\Wirechat\Livewire\Chat\Chat;
 use Wirechat\Wirechat\Livewire\Chats\Chats as Chatlist;
 use Wirechat\Wirechat\Livewire\Pages\Chats;
-use Workbench\App\Models\User;
 
 // /Auth checks
 it('it redirecdts to login page if guest user tries to access chats page ', function () {

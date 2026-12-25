@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\User;
 use Illuminate\Support\Facades\Broadcast;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Queue;
@@ -9,7 +10,6 @@ use Wirechat\Wirechat\Jobs\NotifyParticipants;
 use Wirechat\Wirechat\Panel;
 use Wirechat\Wirechat\PanelRegistry;
 use Wirechat\Wirechat\WirechatServiceProvider;
-use Workbench\App\Models\User;
 
 test('conversation channel authorization uses the channel panel settings', function () {
     testPanelProvider()->messageRequests();

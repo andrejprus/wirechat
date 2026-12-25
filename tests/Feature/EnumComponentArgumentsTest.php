@@ -1,11 +1,11 @@
 <?php
 
+use App\Models\User;
 use Livewire\Livewire;
 use Wirechat\Wirechat\Enums\NotificationSetting;
 use Wirechat\Wirechat\Livewire\Chats\Requests;
 use Wirechat\Wirechat\Livewire\Chats\Settings\Notifications;
 use Wirechat\Wirechat\Support\Enums\MessageRequestTab;
-use Workbench\App\Models\User;
 
 it('switches the request tab by enum or string and ignores unknown values', function () {
     testPanelProvider()->messageRequests();

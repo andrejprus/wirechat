@@ -7,9 +7,9 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Support\Carbon;
+use Wirechat\Wirechat\Database\Factories\ActionFactory;
 use Wirechat\Wirechat\Enums\Actions;
 use Wirechat\Wirechat\Facades\Wirechat;
-use Wirechat\Wirechat\Workbench\Database\Factories\ActionFactory;
 
 /**
  * @property int $id

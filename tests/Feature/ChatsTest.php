@@ -1,5 +1,7 @@
 <?php
 
+use App\Models\Admin;
+use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
@@ -19,8 +21,6 @@ use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Message;
 use Wirechat\Wirechat\Models\MessageRequest;
 use Wirechat\Wirechat\Support\Enums\UnreadIndicatorType;
-use Workbench\App\Models\Admin;
-use Workbench\App\Models\User;
 
 // /Auth checks
 it('checks if users is authenticated before loading chatlist', function () {

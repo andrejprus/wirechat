@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\User;
 use Illuminate\Support\Facades\Blade;
 use Livewire\Livewire;
 use Wirechat\Wirechat\Livewire\Chat\Chat;
@@ -13,7 +14,6 @@ use Wirechat\Wirechat\Livewire\New\Group as NewGroup;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\JoinRequest;
 use Wirechat\Wirechat\Models\Message;
-use Workbench\App\Models\User;
 
 beforeEach(function () {
     testPanelProvider()->groupInvitations(true)->registerRoutes(true);

@@ -1,8 +1,8 @@
 <?php
 
+use App\Models\User;
 use Livewire\Features\SupportEvents\SupportEvents;
 use Livewire\Livewire;
-use Workbench\App\Models\User;
 
 function listenersOf(User $user, string $component, array $arguments = []): array
 {

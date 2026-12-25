@@ -2,6 +2,7 @@
 
 namespace Wirechat\Wirechat\Tests\Feature\Chat;
 
+use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Livewire\Livewire;
@@ -9,7 +10,6 @@ use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Livewire\Chat\Chat as ChatBox;
 use Wirechat\Wirechat\Models\MessageReaction;
 use Wirechat\Wirechat\Tests\TestCase;
-use Workbench\App\Models\User;
 
 /** Message actions with `uses_uuid_for_conversations` on, so it applies to the migrations. */
 class MessageActionsUuidTest extends TestCase

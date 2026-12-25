@@ -1,11 +1,11 @@
 <?php
 
+use App\Models\User;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 use Wirechat\Wirechat\Livewire\Chat\Chat;
 use Wirechat\Wirechat\Models\Attachment;
-use Workbench\App\Models\User;
 
 beforeEach(function () {
     testPanelProvider()->attachments();

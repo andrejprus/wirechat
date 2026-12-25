@@ -1,10 +1,10 @@
 <?php
 
+use App\Models\User;
 use Wirechat\Wirechat\Enums\Actions;
 use Wirechat\Wirechat\Models\Action;
 use Wirechat\Wirechat\Models\Message;
 use Wirechat\Wirechat\Models\Participant;
-use Workbench\App\Models\User;
 
 it('it saves action to database when created', function () {
 

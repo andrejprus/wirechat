@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\User;
 use Illuminate\Support\Facades\Blade;
 use Livewire\Livewire;
 use Wirechat\Wirechat\Enums\ColorTone;
@@ -10,7 +11,6 @@ use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Panel;
 use Wirechat\Wirechat\PanelRegistry;
 use Wirechat\Wirechat\Support\Color;
-use Workbench\App\Models\User;
 
 test('user must be authenticated', function () {
 

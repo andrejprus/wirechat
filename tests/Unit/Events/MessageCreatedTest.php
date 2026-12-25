@@ -1,10 +1,10 @@
 <?php
 
+use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Event;
 use Wirechat\Wirechat\Events\MessageCreated;
 use Wirechat\Wirechat\Models\Message;
-use Workbench\App\Models\User;
 
 describe('broadcastWith() Data verifiction ', function () {
 

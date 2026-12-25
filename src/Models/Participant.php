@@ -12,13 +12,13 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use Wirechat\Wirechat\Database\Factories\ParticipantFactory;
 use Wirechat\Wirechat\Enums\Actions;
 use Wirechat\Wirechat\Enums\ParticipantRole;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Models\Scopes\WithoutRemovedActionScope;
 use Wirechat\Wirechat\Traits\Actionable;
 use Wirechat\Wirechat\Traits\Actor;
-use Wirechat\Wirechat\Workbench\Database\Factories\ParticipantFactory;
 
 /**
  * @property int $id

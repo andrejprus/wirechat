@@ -1,8 +1,8 @@
 <?php
 
+use App\Models\User;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
-use Workbench\App\Models\User;
 
 it('deletes attachment from storage when message is deleted', function () {
     $auth = User::factory()->create();

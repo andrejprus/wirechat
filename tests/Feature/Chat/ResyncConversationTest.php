@@ -1,8 +1,8 @@
 <?php
 
+use App\Models\User;
 use Livewire\Livewire;
 use Wirechat\Wirechat\Livewire\Chat\Chat;
-use Workbench\App\Models\User;
 
 test('an open chat can catch up after a disconnect without losing its draft or duplicating messages', function () {
     $user = User::factory()->create();

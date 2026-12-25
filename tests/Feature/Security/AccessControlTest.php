@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\User;
 use Illuminate\Contracts\Broadcasting\Factory as BroadcastFactory;
 use Livewire\Component;
 use Livewire\Livewire;
@@ -22,7 +23,6 @@ use Wirechat\Wirechat\Livewire\Widgets\Wirechat as Widget;
 use Wirechat\Wirechat\Models\Message;
 use Wirechat\Wirechat\Panel;
 use Wirechat\Wirechat\PanelRegistry;
-use Workbench\App\Models\User;
 
 class SecurityHostComponent extends Component
 {

@@ -2,6 +2,7 @@
 
 // /Presence test
 
+use App\Models\User as ModelsUser;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Storage;
@@ -12,7 +13,6 @@ use Wirechat\Wirechat\Livewire\New\Group as NewGroup;
 use Wirechat\Wirechat\Models\Attachment;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Services\WirechatSettingsManager;
-use Workbench\App\Models\User as ModelsUser;
 
 beforeEach(function () {
 

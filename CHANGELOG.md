@@ -10,6 +10,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Repository layout (contributors)
+- The `workbench/` folder is gone: the repository root is now a runnable Laravel application around the package, which stays in `src/`. The application is not part of the distribution archive and nothing of it is published.
+- Old to new: `workbench/app` to `app` (namespace `App\`; `WorkbenchServiceProvider` is now `DemoServiceProvider`), `workbench/routes/web.php` to `routes/app.php`, `workbench/resources/views` and `workbench/lang` to `resources/demo/`, `workbench/resources/css/app.scss` to `resources/css/demo.scss`, `workbench/database/migrations` to `database/demo-migrations`, `workbench/scripts` to `scripts`. `package.json` and `vite.config.js` are in the root.
+- `vendor/bin/testbench serve` and `composer build` are gone; use `php artisan`.
+- The development-only factories of the package models moved to the `Wirechat\Wirechat\Database\Factories` namespace (`database/package-factories`).
+- An existing demo database stores `Workbench\App\Models\User` in its `*_type` columns. Change these to `App\Models\User`.
+
 ### Security
 - `Chat::loadMessages()` no longer returns the loaded messages. Livewire sent that return value to the browser, including user attributes, read timestamps and attachment paths that the chat itself hides.
 - Sending now enforces the panel: media and files are refused (403) unless `hasMediaAttachments()` / `hasFileAttachments()` is true, and `sendLike()` is refused unless `hasHeart()` is true.
@@ -99,7 +106,7 @@ A new run of `php artisan wirechat:install` also rewrites the import, but it is 
 - The new rate limits are on by default: per minute 30 new chats, 30 invite links, 10 new groups and 10 joins through links.
 - `addParticipant()` and `join()` use the limit of the current panel, or of the default panel where there is none, such as jobs and commands.
 - A user who loses access while a chat or group dialog is open gets 403 on the next request.
-- The distribution archive no longer includes `public/`, `tests/`, `workbench/` and `testbench.yaml`.
+- The distribution archive no longer includes `public/`, `tests/`, the demo application and `testbench.yaml`.
 
 ### Added
 - Added notification settings toggles for turning all notifications off and for notification sound; the realtime notification payload now includes a `sound` key.

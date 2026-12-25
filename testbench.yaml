@@ -1,36 +1,6 @@
 providers:
   - Livewire\LivewireServiceProvider
   - Wirechat\Wirechat\WirechatServiceProvider
-  - Workbench\App\Providers\WorkbenchServiceProvider
-  - Workbench\App\Providers\Wirechat\AdminPanelProvider
-  - Workbench\App\Providers\Wirechat\TestPanelProvider
 migrations:
-   - workbench/database/migrations
-   - database/migrations
-
-
-seeders:
-  - Workbench\Database\Seeders\DatabaseSeeder
-
-#laravel: "./skeleton"
-
-workbench:
-  start: '/test'
-  user: 'demo@example.test'
-  install: true
-  purge:
-  discovers:
-    web: true
-    api: true
-    commands: true
-    components: true
-    views: true
-  build:
-    - create-sqlite-db
-    #- migrate --database=testbench
-   # - orchid:install
-
-
-  assets: []
-  sync: [
-  ]
+  - database/demo-migrations
+  - database/migrations

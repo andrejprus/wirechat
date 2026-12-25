@@ -1,11 +1,11 @@
 <?php
 
+use App\Models\User;
 use Carbon\Carbon;
 use Wirechat\Wirechat\Enums\ParticipantRole;
 use Wirechat\Wirechat\Jobs\DeleteExpiredMessagesJob;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Message;
-use Workbench\App\Models\User;
 
 test('expired_messages_are_deleted', function () {
 

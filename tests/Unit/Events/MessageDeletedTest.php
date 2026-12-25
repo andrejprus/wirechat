@@ -1,9 +1,9 @@
 <?php
 
+use App\Models\User;
 use Illuminate\Support\Facades\Event;
 use Wirechat\Wirechat\Events\MessageDeleted;
 use Wirechat\Wirechat\Models\Message;
-use Workbench\App\Models\User;
 
 describe(' Data verifiction ', function () {
 

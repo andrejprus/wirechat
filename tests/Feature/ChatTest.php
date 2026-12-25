@@ -1,5 +1,7 @@
 <?php
 
+use App\Models\Admin;
+use App\Models\User;
 use Carbon\Carbon;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Encryption\DecryptException;
@@ -34,8 +36,6 @@ use Wirechat\Wirechat\Models\Invite;
 use Wirechat\Wirechat\Models\Message;
 use Wirechat\Wirechat\Models\MessageRequest;
 use Wirechat\Wirechat\Support\Enums\EmojiPickerPosition;
-use Workbench\App\Models\Admin;
-use Workbench\App\Models\User;
 
 // /Auth checks
 it('checks if users is authenticated before loading chatbox', function () {

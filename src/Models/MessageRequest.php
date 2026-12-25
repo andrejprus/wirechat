@@ -9,9 +9,9 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Support\Carbon;
+use Wirechat\Wirechat\Database\Factories\MessageRequestFactory;
 use Wirechat\Wirechat\Enums\MessageRequestStatus;
 use Wirechat\Wirechat\Facades\Wirechat;
-use Wirechat\Wirechat\Workbench\Database\Factories\MessageRequestFactory;
 
 /**
  * @property int $id

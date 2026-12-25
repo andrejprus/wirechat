@@ -1,0 +1,27 @@
+<?php
+
+namespace Wirechat\Wirechat\Database\Factories;
+
+use Illuminate\Database\Eloquent\Factories\Factory;
+use Wirechat\Wirechat\Models\Group;
+
+/**
+ * @extends Factory<Group>
+ */
+class GroupFactory extends Factory
+{
+    /**
+     * Define the model's default state.
+     *
+     * @return array<string, mixed>
+     */
+    #[\Override]
+    protected $model = Group::class;
+
+    public function definition(): array
+    {
+        return [
+            //
+        ];
+    }
+}

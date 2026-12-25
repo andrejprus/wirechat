@@ -1,12 +1,12 @@
 <?php
 
+use App\Models\User;
 use Carbon\Carbon;
 use Wirechat\Wirechat\Enums\Actions;
 use Wirechat\Wirechat\Enums\ParticipantRole;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Models\Action;
 use Wirechat\Wirechat\Models\Participant;
-use Workbench\App\Models\User;
 
 describe('Delete Permanently', function () {
 

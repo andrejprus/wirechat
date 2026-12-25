@@ -1,11 +1,11 @@
 <?php
 
+use App\Models\User;
 use Livewire\Livewire;
 use Wirechat\Wirechat\Enums\ParticipantRole;
 use Wirechat\Wirechat\Livewire\Chat\Group\Members\AddMembers;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Services\WirechatSettingsManager;
-use Workbench\App\Models\User;
 
 beforeEach(function () {
     testPanelProvider()->groupInvitations(true);

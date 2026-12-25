@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\User;
 use Illuminate\Cache\ArrayStore;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Cache;
@@ -12,7 +13,6 @@ use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Jobs\NotifyParticipants;
 use Wirechat\Wirechat\Livewire\Chat\Chat;
 use Wirechat\Wirechat\Models\Attachment;
-use Workbench\App\Models\User;
 
 beforeEach(function () {
     testPanelProvider()->attachments();

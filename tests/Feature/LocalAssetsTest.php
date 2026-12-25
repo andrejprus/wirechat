@@ -1,11 +1,11 @@
 <?php
 
+use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\ServiceProvider;
 use Symfony\Component\Finder\Finder;
 use Wirechat\Wirechat\Support\Enums\EmojiPickerPosition;
 use Wirechat\Wirechat\WirechatServiceProvider;
-use Workbench\App\Models\User;
 
 /*
  * The package and the demo must work without internet access: every script,
@@ -44,10 +44,9 @@ test('the matcher catches CDN urls', function (string $code) {
 test('no shipped or demo file names an external host', function () {
     $root = packageRoot();
 
-    $folders = array_filter(array_map(fn (string $folder) => "{$root}/{$folder}", [
-        'config', 'database', 'dist', 'lang', 'resources', 'routes', 'src', 'stubs', 'public/brand',
-        'workbench/app', 'workbench/config', 'workbench/database', 'workbench/lang', 'workbench/resources', 'workbench/routes',
-    ]), is_dir(...));
+    $folders = array_map(fn (string $folder) => "{$root}/{$folder}", [
+        'app', 'config', 'database', 'dist', 'lang', 'resources', 'routes', 'src', 'stubs', 'public/brand',
+    ]);
 
     $files = Finder::create()->files()->in($folders)
         ->name(['*.php', '*.blade.php', '*.js', '*.mjs', '*.css', '*.scss', '*.json', '*.svg', '*.stub', '*.html']);
@@ -60,7 +59,7 @@ test('no shipped or demo file names an external host', function () {
         }
     }
 
-    foreach (['workbench/sw.js', 'workbench/demo-env.php', 'workbench/vite.config.js', 'public/index.php'] as $file) {
+    foreach (['bootstrap/app.php', 'bootstrap/providers.php', '.env.example', 'vite.config.js', 'public/index.php'] as $file) {
         foreach (externalHosts(file_get_contents("{$root}/{$file}")) as $host) {
             $found[] = "{$file}: {$host}";
         }
@@ -118,10 +117,10 @@ test('the self-hosted files exist and are publishable', function () {
 });
 
 test('the committed dist matches the locked npm versions', function () {
-    $lock = json_decode(file_get_contents(packageRoot().'/workbench/package-lock.json'), true)['packages'];
+    $lock = json_decode(file_get_contents(packageRoot().'/package-lock.json'), true)['packages'];
     $built = json_decode(file_get_contents(packageRoot().'/dist/versions.json'), true);
 
     foreach ($built as $name => $version) {
-        expect($version)->toBe($lock["node_modules/{$name}"]['version'], "Run `npm run build` in workbench/ after updating {$name}.");
+        expect($version)->toBe($lock["node_modules/{$name}"]['version'], "Run `npm run build` in the repository root after updating {$name}.");
     }
 });

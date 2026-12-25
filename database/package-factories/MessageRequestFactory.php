@@ -1,0 +1,33 @@
+<?php
+
+namespace Wirechat\Wirechat\Database\Factories;
+
+use App\Models\User;
+use Illuminate\Database\Eloquent\Factories\Factory;
+use Wirechat\Wirechat\Enums\MessageRequestStatus;
+use Wirechat\Wirechat\Models\Conversation;
+use Wirechat\Wirechat\Models\MessageRequest;
+
+/**
+ * @extends Factory<MessageRequest>
+ */
+class MessageRequestFactory extends Factory
+{
+    #[\Override]
+    protected $model = MessageRequest::class;
+
+    public function definition(): array
+    {
+        $sender = User::factory()->create();
+        $recipient = User::factory()->create();
+
+        return [
+            'conversation_id' => Conversation::factory()->create()->getKey(),
+            'sender_id' => $sender->getKey(),
+            'sender_type' => $sender->getMorphClass(),
+            'recipient_id' => $recipient->getKey(),
+            'recipient_type' => $recipient->getMorphClass(),
+            'status' => MessageRequestStatus::PENDING,
+        ];
+    }
+}

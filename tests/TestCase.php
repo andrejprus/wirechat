@@ -2,6 +2,8 @@
 
 namespace Wirechat\Wirechat\Tests;
 
+use App\Models\User;
+use App\Providers\Wirechat\TestPanelProvider;
 use Christophrumpel\MissingLivewireAssertions\MissingLivewireAssertionsServiceProvider;
 use Illuminate\Config\Repository;
 use Illuminate\Database\Eloquent\Model;
@@ -12,10 +14,6 @@ use Illuminate\Support\Facades\View;
 use Livewire\LivewireServiceProvider;
 use Orchestra\Testbench\Concerns\WithWorkbench;
 use Wirechat\Wirechat\WirechatServiceProvider;
-use Workbench\App\Models\User;
-use Workbench\App\Providers\Wirechat\TestPanelProvider;
-
-use function Orchestra\Testbench\workbench_path;
 
 abstract class TestCase extends \Orchestra\Testbench\TestCase
 {
@@ -64,6 +62,7 @@ abstract class TestCase extends \Orchestra\Testbench\TestCase
             //                'sslmode'  => 'prefer',
             //            ]);
 
+            $config->set('auth.providers.users.model', User::class);
             $config->set('wirechat.models.user', User::class);
             $config->set('wirechat.user_model', User::class);
             $wirechatConfig = require __DIR__.'/../config/wirechat.php';
@@ -85,12 +84,16 @@ abstract class TestCase extends \Orchestra\Testbench\TestCase
 
     }
 
+    /** The home and login routes of the demo application. */
+    protected function defineWebRoutes($router)
+    {
+        require __DIR__.'/../routes/app.php';
+    }
+
     protected function defineDatabaseMigrations()
     {
-        $this->loadMigrationsFrom(__DIR__.'/../workbench/database/migrations');
+        $this->loadMigrationsFrom(__DIR__.'/../database/demo-migrations');
         $this->loadMigrationsFrom(__DIR__.'/../database/migrations');
-        //  $this->loadMigrationsFrom(workbench_path('database/migrations'));
-
     }
 
     protected function setUp(): void

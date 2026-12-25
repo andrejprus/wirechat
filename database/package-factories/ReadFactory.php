@@ -1,0 +1,27 @@
+<?php
+
+namespace Wirechat\Wirechat\Database\Factories;
+
+use Illuminate\Database\Eloquent\Factories\Factory;
+use Wirechat\Wirechat\Models\Read;
+
+/**
+ * @extends Factory<Read>
+ */
+class ReadFactory extends Factory
+{
+    /**
+     * Define the model's default state.
+     *
+     * @return array<string, mixed>
+     */
+    #[\Override]
+    protected $model = Read::class;
+
+    public function definition(): array
+    {
+        return [
+            //
+        ];
+    }
+}

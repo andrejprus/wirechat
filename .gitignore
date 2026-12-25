@@ -3,9 +3,12 @@
 /node_modules
 /.env
 /.vscode
-/.DS_Store
+.DS_Store
 /public/storage
 /storage/*.key
+/.env.*
+!/.env.example
+/database/database.sqlite*
 /.phpunit.result.cache
 /.php_cs.cache
 Homestead.json
@@ -16,8 +19,11 @@ yarn-error.log
 /.fleet
 /.idea
 /.vscode
-/workbench/database/database.sqlite
-/workbench/node_modules
 /public/build
 /public/vendor
-/workbench/storage
+# Runtime data of the demo application. The directory skeleton is committed.
+/storage/**
+!/storage/**/
+!/storage/**/.gitignore
+/bootstrap/cache/*
+!/bootstrap/cache/.gitignore

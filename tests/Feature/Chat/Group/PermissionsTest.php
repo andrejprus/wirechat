@@ -1,10 +1,10 @@
 <?php
 
+use App\Models\User;
 use Livewire\Livewire;
 use Wirechat\Wirechat\Enums\ParticipantRole;
 use Wirechat\Wirechat\Livewire\Chat\Group\Permissions;
 use Wirechat\Wirechat\Models\Conversation;
-use Workbench\App\Models\User;
 
 test('user must be authenticated', function () {
 

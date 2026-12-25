@@ -1,15 +1,13 @@
 <?php
 
+use App\Models\User;
+use App\Providers\DemoAuthServiceProvider;
 use Illuminate\Auth\Notifications\ResetPassword;
-use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Facades\Route;
-use Illuminate\Support\Facades\Schema;
-use Workbench\App\Models\User;
-use Workbench\App\Providers\DemoAuthServiceProvider;
 
 use function Pest\Laravel\actingAs;
 use function Pest\Laravel\assertAuthenticatedAs;
@@ -26,12 +24,6 @@ beforeEach(function () {
     config(['auth.providers.users.model' => User::class]);
     app()->register(DemoAuthServiceProvider::class);
     Route::getRoutes()->refreshNameLookups();
-
-    Schema::create('password_reset_tokens', function (Blueprint $table) {
-        $table->string('email')->primary();
-        $table->string('token');
-        $table->timestamp('created_at')->nullable();
-    });
 });
 
 function demoUser(string $email = 'jane@example.test'): User
@@ -233,7 +225,7 @@ it('translates the pages', function (string $locale) {
         get("/{$page}")->assertOk()->assertDontSee('demo::auth');
     }
 
-    $keys = fn (string $of) => array_keys(Arr::dot(require __DIR__."/../../../workbench/lang/{$of}/auth.php"));
+    $keys = fn (string $of) => array_keys(Arr::dot(require __DIR__."/../../../resources/demo/lang/{$of}/auth.php"));
 
     expect($keys($locale))->toBe($keys('en'));
 })->with(['de', 'fr', 'tr']);
