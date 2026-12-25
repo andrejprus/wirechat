@@ -38,8 +38,9 @@ One render with 10 and 20 messages, raw / gzip bytes (temporary script, attachme
 | Join request, chat open | chat only | 1,993 (banner event, no render) |
 | Group renamed, chat open | chat | 101,245 |
 | Member left, group info open | group info | 22,066 |
+| Group renamed, 30 messages loaded | chat | 637,328 |
 | Three renames within 0.3 s, chat and group info open | 2 requests, 991 ms apart | NOT MEASURED |
-| Change while the tab was hidden | none; 1 request after return | NOT MEASURED |
+| Change while the tab was hidden (simulated) | none; 2 requests after return (chat and group info, chat list) | NOT MEASURED |
 
 Demo nginx does not compress the update JSON (`encodedBodySize` = `decodedBodySize`, 188,756 bytes).
 

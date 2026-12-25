@@ -88,9 +88,19 @@ Skipped, with reason:
 - A rename of a group by someone else does not itself update the chat list: its listener follows membership and join requests only. Announcing details to every participant channel needs a decision on fan-out.
 - Removing the duplicated drawer `attributes` key, unused traits and public properties: published views and subclasses may use them.
 
-Checked in Chrome with real Reverb (second actor: `artisan tinker` or a second HTTP session): member count; ignored change; rename with a draft and focus in the composer; half-typed group name held until blur; one batched request per second in a burst; join request banner; removal of the user with drawer and members modal open (redirect to the chat list); no console errors.
+Checked in Chrome with real Reverb. The other side was `artisan tinker`, and once a second HTTP session (`exitConversation`):
 
-Not checked in a browser: widget mode (the demo has no widget page), a queue worker (test only), permissions, links, past and banned lists, lobby, chat list on being added (tests only), scroll position during a live render. A hidden tab was simulated by overriding `document.hidden`.
+- Group info member count; a member change that leaves the chat unrendered; a rename with a draft and focus in the composer.
+- A rename with 30 messages loaded and the list scrolled to the middle: same `scrollTop`, same first visible message, same loaded count, draft and focus kept.
+- A half-typed group name held until blur; a burst gives at most one request per second; the join request banner updates without a chat render.
+- Permission switches follow an outside change, including one clicked just before.
+- Full page: removing the user with drawer and members modal open redirects to the chat list (the reload means requests and console of that step were not observed).
+- Widget (temporary route, removed): members modal follows a join and a removal and keeps the search; removing the user closes the chat, drawer and modal with no console errors; the chat list follows being added.
+- A group without a visible message does not appear in the chat list when the user is added (`withoutBlanks()`, unchanged behaviour).
+
+A hidden tab was simulated by overriding `document.hidden`: no request while hidden; on return the chat and group info batch (with the existing resync), then a chat list dispatch.
+
+Not checked in a browser: a queue worker (covered by a test only), invite links, past and banned lists, join request list, lobby, focus inside the members search.
 
 ## Remaining
 
