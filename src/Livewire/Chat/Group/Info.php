@@ -124,7 +124,7 @@ class Info extends ModalComponent
 
         $this->conversation->group?->updateOrCreate(['conversation_id' => $this->conversation->id], ['name' => $this->groupName]);
 
-        $this->dispatch('refresh');
+        $this->refreshViewsOfTheGroup();
     }
 
     /**
@@ -142,8 +142,7 @@ class Info extends ModalComponent
         $this->reset('photo');
         $this->cover_url = null;
 
-        $this->dispatch('refresh');
-
+        $this->refreshViewsOfTheGroup();
     }
 
     /**
@@ -184,11 +183,16 @@ class Info extends ModalComponent
             $this->cover_url = $url;
             $this->reset('photo');
 
-            $this->dispatch('refresh')->to('wirechat.chats');
-            $this->dispatch('refresh')->to('wirechat.chat');
-
+            $this->refreshViewsOfTheGroup();
         }
 
+    }
+
+    /** The chat and the chat list show the name and photo; this dialog renders anyway. */
+    private function refreshViewsOfTheGroup(): void
+    {
+        $this->dispatch('refresh')->to(Chats::class);
+        $this->dispatch('refresh')->to(Chat::class);
     }
 
     private function authorizeEditGroupInfo(): void

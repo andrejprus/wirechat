@@ -4,6 +4,7 @@ use Livewire\Livewire;
 use Wirechat\Wirechat\Events\MessageCreated;
 use Wirechat\Wirechat\Events\MessageDeleted;
 use Wirechat\Wirechat\Livewire\Chat\Chat;
+use Wirechat\Wirechat\Livewire\Chat\Group\Info;
 use App\Models\User;
 
 /** A broadcast event as the browser delivers it to the component. */
@@ -56,3 +57,16 @@ test('an ignored event sent with a changed property still renders', function () 
 
     expect($this->chat->effects)->toHaveKey('html');
 });
+
+test('a new group name or removed photo refreshes only the chat and the chat list', function (string $action) {
+    $group = $this->auth->createGroup('My Group');
+
+    $dialog = Livewire::actingAs($this->auth)->test(Info::class, ['conversation' => $group])
+        ->set('groupName', 'New name')
+        ->call($action);
+
+    expect(collect($dialog->effects['dispatches'])->map(fn (array $event) => ['name' => $event['name'], 'to' => $event['component'] ?? null])->all())->toBe([
+        ['name' => 'refresh', 'to' => 'wirechat.chats'],
+        ['name' => 'refresh', 'to' => 'wirechat.chat'],
+    ]);
+})->with(['updateGroupName', 'deletePhoto']);
