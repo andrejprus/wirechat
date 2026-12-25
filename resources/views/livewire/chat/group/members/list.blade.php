@@ -62,6 +62,7 @@
                     @foreach ($memberRows as [
                         'key' => $key,
                         'participant' => $participant,
+                        'memberName' => $memberName,
                         'loopParticipantIsAuth' => $loopParticipantIsAuth,
                         'canMessageParticipant' => $canMessageParticipant,
                         'participantActionId' => $participantActionId,
@@ -83,18 +84,18 @@
 
                             @if ($hasMemberActions)
                                 <button type="button" x-ref="toggle"
-                                    aria-label="{{ __('wirechat::chat.accessibility.member_actions', ['member' => $participant->participantable->wirechat_name]) }}"
+                                    aria-label="{{ __('wirechat::chat.accessibility.member_actions', ['member' => $memberName]) }}"
                                     aria-expanded="false" x-bind:aria-expanded="(openMemberMenu === memberMenuId).toString()"
                                     class="absolute inset-0 cursor-pointer rounded-md outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-500"></button>
                             @endif
 
                             <div class="flex cursor-pointer gap-2 items-center w-full min-w-0">
-                                <x-wirechat::avatar src="{{ $participant->participantable->wirechat_avatar_url }}"
+                                <x-wirechat::avatar src="{{ $participant->participantable?->wirechat_avatar_url }}"
                                     class="w-10 h-10 shrink-0" />
 
                                 <div class="grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)_auto] gap-x-2">
                                     <h6 @class(['transition-all truncate group-hover:underline col-start-1 min-w-0' ])>
-                                        {{ $loopParticipantIsAuth ? __('wirechat::chat.labels.you') : $participant->participantable->wirechat_name }}</h6>
+                                        {{ $loopParticipantIsAuth ? __('wirechat::chat.labels.you') : $memberName }}</h6>
                                         @if ($participant->isOwner()|| $participant->isAdmin())
                                         <span  style="background-color: var(--wirechat-primary-color);" class=" col-start-2 row-start-1 row-span-2 self-center whitespace-nowrap shrink-0 dark:text-white text-xs font-medium ml-auto px-2.5 py-px rounded-sm ">
                                             {{$participant->isOwner()? __('wirechat::chat.group.members.labels.owner'): __('wirechat::chat.group.members.labels.admin')}}
@@ -123,7 +124,7 @@
                                             {{__('wirechat::chat.group.members.actions.send_message_to_yourself.label')}}
                                             @else
 
-                                            {{__('wirechat::chat.group.members.actions.send_message_to_member.label',['member'=>$participant->participantable?->wirechat_name ])}}
+                                            {{__('wirechat::chat.group.members.actions.send_message_to_member.label',['member'=>$memberName ])}}
                                             @endif
                                         </x-wirechat::dropdown-button>
                                     @endif
@@ -135,14 +136,14 @@
                                             @if ($participant->isAdmin())
                                                 <x-wirechat::dropdown-button
                                                     wire:click="dismissAdmin('{{ $participantActionId }}')"
-                                                    wire:confirm="{{__('wirechat::chat.group.members.actions.dismiss_admin.confirmation_message',['member'=>$participant->participantable?->wirechat_name])}}"
+                                                    wire:confirm="{{__('wirechat::chat.group.members.actions.dismiss_admin.confirmation_message',['member'=>$memberName])}}"
                                                     class="  ">
                                                     {{__('wirechat::chat.group.members.actions.dismiss_admin.label')}}
                                                 </x-wirechat::dropdown-button>
                                             @else
                                                 <x-wirechat::dropdown-button
                                                     wire:click="makeAdmin('{{ $participantActionId }}')"
-                                                    wire:confirm="{{__('wirechat::chat.group.members.actions.make_admin.confirmation_message',['member'=>$participant->participantable?->wirechat_name])}}"
+                                                    wire:confirm="{{__('wirechat::chat.group.members.actions.make_admin.confirmation_message',['member'=>$memberName])}}"
                                                     class=" ">
                                                     {{__('wirechat::chat.group.members.actions.make_admin.label')}}
                                                 </x-wirechat::dropdown-button>
@@ -153,14 +154,14 @@
                                             @if ($canRemoveOrBanMember)
                                             <x-wirechat::dropdown-button
                                                 wire:click="removeFromGroup('{{ $participantActionId }}')"
-                                                wire:confirm="{{__('wirechat::chat.group.members.actions.remove_from_group.confirmation_message',['member'=>$participant->participantable?->wirechat_name])}}"
+                                                wire:confirm="{{__('wirechat::chat.group.members.actions.remove_from_group.confirmation_message',['member'=>$memberName])}}"
                                                 class="text-red-700 dark:text-red-400 ">
                                                 {{__('wirechat::chat.group.members.actions.remove_from_group.label')}}
                                             </x-wirechat::dropdown-button>
 
                                             <x-wirechat::dropdown-button
                                                 wire:click="banMember('{{ $participantActionId }}')"
-                                                wire:confirm="{{__('wirechat::chat.group.members.actions.ban_member.confirmation_message',['member'=>$participant->participantable?->wirechat_name])}}"
+                                                wire:confirm="{{__('wirechat::chat.group.members.actions.ban_member.confirmation_message',['member'=>$memberName])}}"
                                                 class="text-red-700 dark:text-red-400 ">
                                                 {{__('wirechat::chat.group.members.actions.ban_member.label')}}
                                             </x-wirechat::dropdown-button>

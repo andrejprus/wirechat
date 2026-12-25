@@ -80,7 +80,7 @@ class Banned extends ModalComponent
 
         $this->loadBannedMembers();
 
-        $this->dispatch('wirechat-toast', type: ToastType::Success->value, message: __('wirechat::chat.group.banned_members.messages.unbanned_success', ['member' => $participant->participantable->wirechat_name]));
+        $this->dispatch('wirechat-toast', type: ToastType::Success->value, message: __('wirechat::chat.group.banned_members.messages.unbanned_success', ['member' => data_get($participant, 'participantable.wirechat_name') ?? __('wirechat::chat.labels.user')]));
         $this->dispatch('refresh')->to(Members::class);
     }
 

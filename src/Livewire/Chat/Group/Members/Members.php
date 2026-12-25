@@ -3,6 +3,7 @@
 namespace Wirechat\Wirechat\Livewire\Chat\Group\Members;
 
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Schema;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\On;
@@ -130,7 +131,10 @@ class Members extends ModalComponent
 
         $participant->loadMissing('participantable');
 
-        return auth()->user()->canSendMessageTo($participant->participantable);
+        // The account behind a member may have been deleted.
+        $account = $participant->getRelationValue('participantable');
+
+        return $account instanceof Model && auth()->user()->canSendMessageTo($account);
     }
 
     /**
@@ -315,7 +319,14 @@ class Members extends ModalComponent
         $participant->loadMissing('participantable');
 
         abort_unless((string) $participant->conversation_id === (string) $this->conversation->getKey(), 403, __('wirechat::errors.not_in_conversation'));
-        abort_unless($participant->participantable->belongsToConversation($this->conversation), 403, __('wirechat::errors.not_in_conversation'));
+        // Without an account the member can still be removed or banned.
+        $account = $participant->getRelationValue('participantable');
+
+        abort_if(
+            $account instanceof Model && ! $account->belongsToConversation($this->conversation),
+            403,
+            __('wirechat::errors.not_in_conversation'),
+        );
     }
 
     protected function removeParticipantFromLoadedList(Participant $participant): void
@@ -367,6 +378,7 @@ class Members extends ModalComponent
             return [
                 'key' => $key,
                 'participant' => $participant,
+                'memberName' => data_get($participant, 'participantable.wirechat_name') ?? __('wirechat::chat.labels.user'),
                 'loopParticipantIsAuth' => $isAuth,
                 'canMessageParticipant' => $canMessage,
                 'participantActionId' => (string) $participant->id,

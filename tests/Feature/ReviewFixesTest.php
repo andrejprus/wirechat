@@ -3,6 +3,8 @@
 use App\Models\User;
 use Livewire\Livewire;
 use Wirechat\Wirechat\Livewire\Chat\Group\Links\Send;
+use Wirechat\Wirechat\Livewire\Chat\Group\Members\Banned;
+use Wirechat\Wirechat\Livewire\Chat\Group\Members\Members;
 use Wirechat\Wirechat\Models\Invite;
 
 it('does not send a link that was revoked or belongs to another panel', function (string $case) {
@@ -29,3 +31,18 @@ it('does not send a link that was revoked or belongs to another panel', function
 
     expect($owner->conversations()->count())->toBe(1);
 })->with(['revoked', 'panel']);
+
+it('lists, removes and unbans a member whose account was deleted', function () {
+    [$owner, $gone] = User::factory()->count(2)->create();
+    $this->actingAs($owner);
+    $group = $owner->createGroup('Circle');
+    $member = $group->addParticipant($gone);
+    $gone->delete();
+
+    Livewire::test(Members::class, ['conversation' => $group])
+        ->assertSee(__('wirechat::chat.labels.user'))
+        ->call('banMember', $member->id)
+        ->assertOk();
+
+    Livewire::test(Banned::class, ['conversation' => $group])->call('liftBan', $member->id)->assertOk();
+});
