@@ -1,9 +1,3 @@
-@php
-
-    $hasEmojiPicker= $this->panel()->hasEmojiPicker();
-    $floatingEmojiPicker=$this->panel()->emojiPickerPosition()===\Wirechat\Wirechat\Support\Enums\EmojiPickerPosition::Floating;
-    $authIsAdmin = $authParticipant?->isAdmin() ?? false;
-@endphp
 <footer class="shrink-0 h-auto relative   sticky bottom-0 mt-auto">
 
     {{-- Check if group allows :sending messages --}}

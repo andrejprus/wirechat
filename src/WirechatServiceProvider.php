@@ -9,6 +9,7 @@ use Illuminate\Routing\Router;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\View as ViewFactory;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
 use Livewire\Livewire;
@@ -58,6 +59,15 @@ use Wirechat\Wirechat\Services\WirechatEncryption;
 use Wirechat\Wirechat\Services\WirechatService;
 use Wirechat\Wirechat\Services\WirechatSettingsManager;
 use Wirechat\Wirechat\Support\Color;
+use Wirechat\Wirechat\View\Composers\ChatFooter;
+use Wirechat\Wirechat\View\Composers\ChatHeader;
+use Wirechat\Wirechat\View\Composers\ChatsHeader;
+use Wirechat\Wirechat\View\Composers\ConversationList;
+use Wirechat\Wirechat\View\Composers\FileAttachment;
+use Wirechat\Wirechat\View\Composers\GroupInvitePreview;
+use Wirechat\Wirechat\View\Composers\ImageAttachment;
+use Wirechat\Wirechat\View\Composers\MessageBubble;
+use Wirechat\Wirechat\View\Composers\MessageList;
 
 class WirechatServiceProvider extends ServiceProvider
 {
@@ -88,6 +98,7 @@ class WirechatServiceProvider extends ServiceProvider
         $this->loadRoutesFrom(__DIR__.'/../routes/web.php');
         $this->loadViewsFrom(__DIR__.'/../resources/views', 'wirechat');
         $this->loadBladeComponents();
+        $this->registerViewComposers();
 
         // publish views
         if ($this->app->runningInConsole()) {
@@ -289,6 +300,28 @@ class WirechatServiceProvider extends ServiceProvider
         $router->aliasMiddleware('belongsToConversation', BelongsToConversation::class);
         $router->aliasMiddleware('wirechat.setPanel', SetCurrentPanel::class);
         $router->aliasMiddleware('wirechat.panelAccess', EnsureWirechatPanelAccess::class);
+    }
+
+    /**
+     * The variables of the package's partials are prepared in PHP, not in the views.
+     */
+    protected function registerViewComposers(): void
+    {
+        $composers = [
+            'chat.partials.body' => MessageList::class,
+            'chat.partials.message' => MessageBubble::class,
+            'chat.partials.image' => ImageAttachment::class,
+            'chat.partials.file' => FileAttachment::class,
+            'chat.partials.group-invite' => GroupInvitePreview::class,
+            'chat.partials.header' => ChatHeader::class,
+            'chat.partials.footer' => ChatFooter::class,
+            'chats.partials.header' => ChatsHeader::class,
+            'chats.partials.list' => ConversationList::class,
+        ];
+
+        foreach ($composers as $view => $composer) {
+            ViewFactory::composer("wirechat::livewire.{$view}", $composer);
+        }
     }
 
     protected function loadBladeComponents(): void

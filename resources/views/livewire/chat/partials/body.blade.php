@@ -327,59 +327,39 @@
     </div>
 
     {{-- Define previous message outside the loop --}}
-    @php
-        $previousMessage = null;
-        $authIsAdmin = $authParticipant?->isAdmin() ?? false;
-        $canPostMessages = $this->canPostMessages();
-        // Decided here, not from a public property the browser could change.
-        $hidesAttachments = $conversation->hidesAttachmentsFrom($this->auth, $this->panel());
-        $copyEnabled = $this->panel()->hasCopyMessageAction();
-        $downloadEnabled = $this->panel()->hasDownloadAttachmentAction();
-        $editEnabled = $this->panel()->hasEditMessageAction();
-        $hasReactions = $this->panel()->hasMessageReactions();
-        $reactionEmojis = $hasReactions ? $this->panel()->getReactionEmojis() : [];
-    @endphp
 
     <!--Message-->
     @if ($loadedMessages)
         {{-- @dd($loadedMessages) --}}
         @foreach ($loadedMessages as $date => $messageGroup)
 
-            @foreach ($messageGroup as $key => $message)
-                {{-- @dd($message) --}}
-                @php
-                    $belongsToAuth = $message->belongsToAuth();
-                    $parent = $message->parent ?? null;
-                    $attachment = $message->attachment ?? null;
-                    $isEmoji = $message->isEmoji();
-                    $canUseConversationMessageActions = ($isGroup && $conversation->group?->allowsMembersToSendMessages()) || $authIsAdmin;
-                    $canReplyToMessage = $canUseConversationMessageActions && $this->panel()->hasMessageReplyAction();
-                    $canDeleteMessageForEveryone = $canUseConversationMessageActions
-                        && $this->panel()->hasDeleteMessageActions()
-                        && ($message->ownedBy($this->auth) || ($authIsAdmin && $isGroup));
-                    $canDeleteMessageForMe = $canUseConversationMessageActions
-                        && $this->panel()->hasDeleteMessageActions()
-                        && ! $isGroup;
-                    // Copying and downloading only read, so they do not need send permission.
-                    $canCopyMessage = $copyEnabled && filled($message->body);
-                    $canDownloadAttachment = $downloadEnabled && $attachment && $authParticipant;
-                    $canEditMessage = $editEnabled && $canPostMessages && $belongsToAuth
-                        && ! $message->isAttachment() && filled($message->body);
-                    $canReactToMessage = $canPostMessages && $reactionEmojis !== [];
-                    $isEditing = $canEditMessage && $editingMessageId === $message->id;
-                    $hasDropdownMessageActions = $canDeleteMessageForEveryone || $canDeleteMessageForMe || $canReplyToMessage
-                        || $canCopyMessage || $canDownloadAttachment || $canEditMessage || $canReactToMessage;
-                    $hasMessageActions = $canReplyToMessage || $hasDropdownMessageActions;
-
-
-                    // keep track of previous message
-                    // The ($key -1 ) will get the previous message from loaded
-                    // messages since $key is directly linked to $message
-                    $previousMessage = $key > 0 ? $messageGroup->get($key - 1) : null;
-
-                    // Get the next message
-                    $nextMessage = $key < $messageGroup->count() - 1 ? $messageGroup->get($key + 1) : null;
-                @endphp
+            @foreach ($messageRows[$date] as [
+                'key' => $key,
+                'message' => $message,
+                'belongsToAuth' => $belongsToAuth,
+                'parent' => $parent,
+                'attachment' => $attachment,
+                'isEmoji' => $isEmoji,
+                'canUseConversationMessageActions' => $canUseConversationMessageActions,
+                'canReplyToMessage' => $canReplyToMessage,
+                'canDeleteMessageForEveryone' => $canDeleteMessageForEveryone,
+                'canDeleteMessageForMe' => $canDeleteMessageForMe,
+                'canCopyMessage' => $canCopyMessage,
+                'canDownloadAttachment' => $canDownloadAttachment,
+                'canEditMessage' => $canEditMessage,
+                'canReactToMessage' => $canReactToMessage,
+                'isEditing' => $isEditing,
+                'hasDropdownMessageActions' => $hasDropdownMessageActions,
+                'hasMessageActions' => $hasMessageActions,
+                'previousMessage' => $previousMessage,
+                'nextMessage' => $nextMessage,
+                'sender' => $sender,
+                'receiver' => $receiver,
+                'videoWidth' => $videoWidth,
+                'videoHeight' => $videoHeight,
+                'videoFrameOrientation' => $videoFrameOrientation,
+                'reactionGroups' => $reactionGroups,
+            ])
                 {{-- One stable separator per message lets local dates split or merge around UTC midnight during Livewire morphs. --}}
                 <div
                     wire:key="date-{{ $message->id }}"
@@ -430,15 +410,6 @@
                                 ])>
 
 
-                                    @php
-                                    $sender = $message?->ownedBy($this->auth)
-                                        ? __('wirechat::chat.labels.you')
-                                        : ($message->sendable?->wirechat_name ?? __('wirechat::chat.labels.user'));
-
-                                    $receiver = $parent?->ownedBy($this->auth)
-                                        ? __('wirechat::chat.labels.you')
-                                        : ($parent->sendable?->wirechat_name ?? __('wirechat::chat.labels.user'));
-                                    @endphp
 
                                     <h6 class="text-xs text-gray-500 dark:text-gray-300 px-2">
                                         @if ($parent?->ownedBy($this->auth) && $message?->ownedBy($this->auth))
@@ -610,16 +581,6 @@
                                                 </p>
                                             {{-- Attachment is video --}}
                                             @elseif ($attachment->isVideo())
-                                                @php
-                                                    $videoWidth = (int) data_get($attachment->meta, 'video.width', 0);
-                                                    $videoHeight = (int) data_get($attachment->meta, 'video.height', 0);
-                                                    $videoFrameOrientation = data_get($attachment->meta, 'video.orientation');
-
-                                                    if (! in_array($videoFrameOrientation, ['portrait', 'landscape'], true)) {
-                                                        $videoFrameOrientation = $videoHeight > $videoWidth ? 'portrait' : null;
-                                                    }
-                                                @endphp
-
                                                 <x-wirechat::video
                                                     source="{{ $attachment?->url }}"
                                                     :media-width="$videoWidth > 0 ? $videoWidth : null"
@@ -682,11 +643,7 @@
 
                                     @if ($hasReactions && $message->reactions->isNotEmpty())
                                         <div dusk="message_reactions" wire:key="reactions-{{ $message->id }}" @class(['flex flex-wrap gap-1', 'justify-end' => $belongsToAuth])>
-                                            @foreach ($message->reactions->groupBy('emoji') as $emoji => $reactions)
-                                                @php
-                                                    $reactedByAuth = $authParticipant && $reactions->contains('participant_id', $authParticipant->getKey());
-                                                    $reactorNames = $reactions->map(fn ($reaction) => $reaction->participant?->participantable?->wirechat_name)->filter()->implode(', ');
-                                                @endphp
+                                            @foreach ($reactionGroups as ['emoji' => $emoji, 'reactions' => $reactions, 'reactedByAuth' => $reactedByAuth, 'reactorNames' => $reactorNames])
                                                 <button type="button" wire:key="reaction-{{ $message->id }}-{{ $emoji }}"
                                                     @if ($canReactToMessage && in_array($emoji, $reactionEmojis, true))
                                                         wire:click="reactToMessage(@js(encrypt($message->id)), @js($emoji))"

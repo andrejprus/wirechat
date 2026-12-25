@@ -1,7 +1,3 @@
-@php
-    $hasVisibleSenderName = $hasVisibleSenderName ?? false;
-    $usesSolidOutgoingTone = ($belongsToAuth ?? false) && ($hasSolidColorTone ?? false);
-@endphp
 
 <div @class([
     '-mx-1.5',

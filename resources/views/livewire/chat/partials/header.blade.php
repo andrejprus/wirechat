@@ -1,17 +1,5 @@
 @use('Wirechat\Wirechat\Facades\Wirechat')
 
-@php
-    $group = $conversation->group;
-    // The policy reads the group's conversation; hand it over instead of querying it again.
-    $group?->setRelation('conversation', $conversation->withoutRelations());
-    $canReviewJoinRequests = $conversation->isGroup() && $this->panel()->hasGroupInvitations()
-        && \Wirechat\Wirechat\Support\Access::group(auth()->user(), 'manageJoinRequests', $group, $authParticipant);
-    $pendingJoinRequestsCount = $canReviewJoinRequests && $group->requiresInviteApproval() ? $group->pendingJoinRequests()->count(): 0;
-    $hasMessageRequests = $this->panel()->hasMessageRequests();
-    $hasActiveMessageRequest = $hasMessageRequests && $conversation->isPrivate() && $conversation->hasActiveMessageRequest();
-    $conversationActionId = (string) $conversation->id;
-    $chatsRoute = $this->panel()->chatsRouteIfRegistered();
-@endphp
 
 <header
     class="w-full sticky inset-x-0 top-0 z-10 flex flex-col bg-[var(--wc-light-primary)] dark:bg-[var(--wc-dark-secondary)]">

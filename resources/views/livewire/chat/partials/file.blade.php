@@ -1,8 +1,3 @@
-@php
-    $fileExtension = str($attachment->extension ?: 'file')->upper()->toString();
-    $fileIconExtension = str($fileExtension)->limit(4, '')->toString();
-    $usesSolidOutgoingTone = ($belongsToAuth ?? false) && ($hasSolidColorTone ?? false);
-@endphp
 
 <div dusk="message-file-attachment" class="grid w-72 max-w-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 overflow-hidden rounded-xl bg-white/30 p-3 dark:bg-zinc-900/10 sm:w-[26rem]">
     <span

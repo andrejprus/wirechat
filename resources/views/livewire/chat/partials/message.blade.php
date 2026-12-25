@@ -1,28 +1,6 @@
 @use('Wirechat\Wirechat\Facades\Wirechat')
 
 
-@php
-
-   $isSameAsNext = (bool) ($nextMessage && $message?->sendable?->is($nextMessage?->sendable));
-   $isNotSameAsNext = !$isSameAsNext;
-   $isSameAsPrevious = (bool) ($previousMessage && $message?->sendable?->is($previousMessage?->sendable));
-   $isNotSameAsPrevious = !$isSameAsPrevious;
-   $groupInvitePreview = $message?->groupInvitePreview($this->panel());
-   $inviteToken = $groupInvitePreview['token'] ?? null;
-   $encryptedInviteLink = $inviteToken !== null ? encrypt($inviteToken) : null;
-   $canParseMessageUrls = $this->panel()->canParseMessageUrls();
-   $body = (string) ($message?->body ?? '');
-   $segments = ($canParseMessageUrls && Wirechat::containsLink($body))
-        ? Wirechat::linkifyMessage($body)
-        : [[
-            'text' => $body,
-            'href' => null,
-            'is_link' => false,
-        ]];
-   $hasVisibleSenderName = ! $belongsToAuth && $isGroup && $isNotSameAsPrevious;
-   $hasSolidColorTone = $this->panel()->hasSolidColorTone();
-   $messageTextClasses = 'whitespace-pre-wrap tracking-normal wrap-anywhere font-normal text-base dark:text-white lg:tracking-normal';
-@endphp
 
 <div
 
@@ -63,15 +41,12 @@
 
 <pre
     dusk="message-text"
-    class="{{ $messageTextClasses }}"
-    style="font-family: inherit;">@foreach ($segments as $segment)@if ($segment['is_link'])@php
-                    $isInviteLink = $message?->isGroupInviteLink((string) $segment['href'], $this->panel()) === true;
-                    $encryptedSegmentInviteLink = $isInviteLink ? encrypt($segment['href']) : null;
-                @endphp@if ($isInviteLink)<button
+    class="whitespace-pre-wrap tracking-normal wrap-anywhere font-normal text-base dark:text-white lg:tracking-normal"
+    style="font-family: inherit;">@foreach ($segments as $segment)@if ($segment['is_link'])@if ($segment['is_invite'])<button
                 dusk="message-invite-action"
                 type="button"
                 data-invite-link="true"
-                wire:click="handleOpenChat(@js($encryptedSegmentInviteLink))"
+                wire:click="handleOpenChat(@js($segment['encrypted_invite_link']))"
                 @class([
                     'inline cursor-pointer appearance-none border-0 bg-transparent p-0 text-left font-[inherit] underline tracking-normal wrap-anywhere text-base lg:tracking-normal',
                     'text-white/90' => $belongsToAuth && $hasSolidColorTone,
@@ -96,11 +71,7 @@
     'text-white/90' => $belongsToAuth && $hasSolidColorTone,
     'text-zinc-700 dark:text-white/90' => $belongsToAuth && ! $hasSolidColorTone,
 ])>
-    @php
-        // If the message was created today, show only the time (e.g., 1:00 AM)
-        echo $message?->created_at?->format('H:i');
-    @endphp
-</span>
+    {{ $message?->created_at?->format('H:i') }}</span>
 
 @if ($groupInvitePreview)
     <button

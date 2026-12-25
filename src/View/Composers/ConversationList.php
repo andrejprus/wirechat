@@ -1,0 +1,55 @@
+<?php
+
+namespace Wirechat\Wirechat\View\Composers;
+
+use Livewire\Component;
+use Wirechat\Wirechat\Livewire\Chats\Chats;
+use Wirechat\Wirechat\Support\Enums\UnreadIndicatorType;
+
+/**
+ * livewire.chats.partials.list: one row per conversation.
+ */
+class ConversationList extends Composer
+{
+    #[\Override]
+    protected function data(array $data, ?Component $component): array
+    {
+        $component = $this->renderedBy($component, Chats::class);
+        $panel = $component->panel();
+        $type = $panel->getUnreadIndicatorType();
+        $rows = [];
+
+        foreach ($data['conversations'] as $key => $conversation) {
+            $isGroup = $conversation->isGroup();
+            $lastMessage = $conversation->lastMessage;
+
+            $count = $type === UnreadIndicatorType::Count ? (int) $conversation->getAttribute('unread_messages_count') : null;
+            $hasUnread = $count !== null ? $count > 0 : (bool) $conversation->getAttribute('has_unread_messages');
+            $chatRoute = $panel->chatRouteIfRegistered($conversation->id);
+
+            $rows[] = [
+                'key' => $key,
+                'conversation' => $conversation,
+                'group' => $isGroup ? $conversation->group : null,
+                'receiver' => match (true) {
+                    $isGroup => null,
+                    $conversation->isPrivate() => $conversation->peer_participant?->participantable,
+                    default => $component->auth,
+                },
+                'lastMessage' => $lastMessage,
+                'belongsToAuth' => $lastMessage?->belongsToAuth(),
+                'unreadIndicatorCount' => $count,
+                'hasUnreadMessages' => $hasUnread,
+                'unreadIndicatorKey' => $count ?? (int) $hasUnread,
+                'showUnreadStatus' => $panel->hasUnreadIndicator()
+                    && $lastMessage != null
+                    && $hasUnread
+                    && ($data['selectedConversationId'] ?? null) != $conversation->id,
+                'chatRoute' => $chatRoute,
+                'useInternalChatNavigation' => ($data['widget'] ?? false) || $chatRoute === null,
+            ];
+        }
+
+        return ['unreadIndicatorType' => $type, 'conversationRows' => $rows];
+    }
+}

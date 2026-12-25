@@ -1,12 +1,5 @@
 @use("Wirechat\Wirechat\Facades\Wirechat")
 
-@php
-    $hasSettings = $this->panel()->hasSettings();
-    $hasMessageRequests = $this->panel()->hasMessageRequests();
-    $pendingMessageRequestsCount = $hasMessageRequests ? $this->pendingMessageRequestsCount() : 0;
-    $canCreateGroups = $this->panel()->hasCreateGroupAction() && auth()->user()?->canCreateGroups();
-    $hasHeaderMenuActions = $hasSettings || $hasMessageRequests || $canCreateGroups;
-@endphp
 
 <header class="sticky top-0 z-10 flex w-full flex-col gap-1.5 border-b border-zinc-100 bg-[var(--wc-light-primary)] px-4 py-3 dark:border-zinc-800 dark:bg-[var(--wc-dark-primary)]" dusk="header">
 
@@ -27,8 +20,7 @@
 
 
             {{-- Widget-Action:Redirect to home --}}
-            @php $homeUrl = $this->panel()->getHomeUrl(); @endphp
-            @if ($redirectToHomeAction && $homeUrl)
+                        @if ($redirectToHomeAction && $homeUrl)
             <a aria-label="{{ __('wirechat::chat.accessibility.home') }}" id="redirect-button" href="{{ $homeUrl }}" class="flex items-center hover:bg-zinc-50 dark:hover:bg-zinc-800 rounded-full p-2 px-2.5 transition-colors shrink-0">
                       <x-wirechat::icon
                                 :icon="$this->panel()->redirectToHomeActionIcon()"

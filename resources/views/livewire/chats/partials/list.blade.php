@@ -1,37 +1,22 @@
 @use('Wirechat\Wirechat\Facades\Wirechat')
 @use('Wirechat\Wirechat\Support\Enums\UnreadIndicatorType')
 
-@php
-$unreadIndicatorType = $this->panel()->getUnreadIndicatorType();
-@endphp
 
 <ul wire:loading.delay.long.remove wire:target="search" class="px-2 grid grid-cols-1 w-full gap-0.5">
-    @foreach ($conversations as $key=> $conversation)
-    @php
-    //$receiver =$conversation->getReceiver();
-    $group = $conversation->isGroup() ? $conversation->group : null;
-    $receiver = $conversation->isGroup() ? null : ($conversation->isPrivate() ? $conversation->peer_participant?->participantable : $this->auth);
-    //$receiver = $conversation->isGroup() ? null : ($conversation->isPrivate() ? $conversation->peerParticipant()?->participantable : $this->auth);
-    $lastMessage = $conversation->lastMessage;
-    $belongsToAuth = $lastMessage?->belongsToAuth();
-    $unreadIndicatorCount = $unreadIndicatorType === UnreadIndicatorType::Count
-        ? (int) $conversation->getAttribute('unread_messages_count')
-        : null;
-    $hasUnreadMessages = $unreadIndicatorType === UnreadIndicatorType::Count
-        ? $unreadIndicatorCount > 0
-        : (bool) $conversation->getAttribute('has_unread_messages');
-    $unreadIndicatorKey = $unreadIndicatorType === UnreadIndicatorType::Count
-        ? $unreadIndicatorCount
-        : (int) $hasUnreadMessages;
-    $showUnreadStatus = $this->panel()->hasUnreadIndicator()
-        && $lastMessage != null
-        && $hasUnreadMessages
-        && $selectedConversationId != $conversation->id;
-    $chatRoute = $this->panel()->chatRouteIfRegistered($conversation->id);
-    $useInternalChatNavigation = $widget || $chatRoute === null;
-
-
-    @endphp
+    @foreach ($conversationRows as [
+        'key' => $key,
+        'conversation' => $conversation,
+        'group' => $group,
+        'receiver' => $receiver,
+        'lastMessage' => $lastMessage,
+        'belongsToAuth' => $belongsToAuth,
+        'unreadIndicatorCount' => $unreadIndicatorCount,
+        'hasUnreadMessages' => $hasUnreadMessages,
+        'unreadIndicatorKey' => $unreadIndicatorKey,
+        'showUnreadStatus' => $showUnreadStatus,
+        'chatRoute' => $chatRoute,
+        'useInternalChatNavigation' => $useInternalChatNavigation,
+    ])
 
     <li x-data="{
         conversationID: @js($conversation->id),

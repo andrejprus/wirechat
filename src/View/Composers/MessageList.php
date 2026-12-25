@@ -1,0 +1,125 @@
+<?php
+
+namespace Wirechat\Wirechat\View\Composers;
+
+use Livewire\Component;
+use Wirechat\Wirechat\Livewire\Chat\Chat;
+use Wirechat\Wirechat\Support\MediaFrame;
+
+/**
+ * livewire.chat.partials.body: what the signed-in user may see and do with each loaded message.
+ */
+class MessageList extends Composer
+{
+    #[\Override]
+    protected function data(array $data, ?Component $component): array
+    {
+        $component = $this->renderedBy($component, Chat::class);
+        $panel = $component->panel();
+        $conversation = $data['conversation'];
+        $authParticipant = $data['authParticipant'] ?? null;
+        $auth = $component->auth;
+
+        $list = [
+            'previousMessage' => null,
+            'authIsAdmin' => $authParticipant?->isAdmin() ?? false,
+            'canPostMessages' => $component->canPostMessages(),
+            // Decided here, not from a public property the browser could change.
+            'hidesAttachments' => $conversation->hidesAttachmentsFrom($auth, $panel),
+            'copyEnabled' => $panel->hasCopyMessageAction(),
+            'downloadEnabled' => $panel->hasDownloadAttachmentAction(),
+            'editEnabled' => $panel->hasEditMessageAction(),
+            'hasReactions' => $panel->hasMessageReactions(),
+        ];
+        $list['reactionEmojis'] = $list['hasReactions'] ? $panel->getReactionEmojis() : [];
+
+        $context = $list + [
+            'panel' => $panel,
+            'auth' => $auth,
+            'conversation' => $conversation,
+            'authParticipant' => $authParticipant,
+            'isGroup' => $data['isGroup'] ?? $conversation->isGroup(),
+            'editingMessageId' => $data['editingMessageId'] ?? null,
+        ];
+
+        $rows = [];
+
+        foreach ($data['loadedMessages'] ?? [] as $date => $messageGroup) {
+            $rows[$date] = [];
+
+            foreach ($messageGroup as $key => $message) {
+                $rows[$date][] = $this->row($key, $message, $messageGroup, $context);
+            }
+        }
+
+        return $list + ['messageRows' => $rows];
+    }
+
+    private function row(int|string $key, $message, $messageGroup, array $context): array
+    {
+        ['panel' => $panel, 'auth' => $auth, 'isGroup' => $isGroup, 'authIsAdmin' => $authIsAdmin] = $context;
+
+        $belongsToAuth = $message->belongsToAuth();
+        $parent = $message->parent ?? null;
+        $attachment = $message->attachment ?? null;
+
+        $canUse = ($isGroup && $context['conversation']->group?->allowsMembersToSendMessages()) || $authIsAdmin;
+        $canReply = $canUse && $panel->hasMessageReplyAction();
+        $canDeleteForEveryone = $canUse && $panel->hasDeleteMessageActions()
+            && ($message->ownedBy($auth) || ($authIsAdmin && $isGroup));
+        $canDeleteForMe = $canUse && $panel->hasDeleteMessageActions() && ! $isGroup;
+        // Copying and downloading only read, so they do not need send permission.
+        $canCopy = $context['copyEnabled'] && filled($message->body);
+        $canDownload = $context['downloadEnabled'] && $attachment && $context['authParticipant'];
+        $canEdit = $context['editEnabled'] && $context['canPostMessages'] && $belongsToAuth
+            && ! $message->isAttachment() && filled($message->body);
+        $canReact = $context['canPostMessages'] && $context['reactionEmojis'] !== [];
+        $hasDropdown = $canDeleteForEveryone || $canDeleteForMe || $canReply
+            || $canCopy || $canDownload || $canEdit || $canReact;
+
+        $you = __('wirechat::chat.labels.you');
+        $name = fn ($of): string => $of->sendable->wirechat_name ?? __('wirechat::chat.labels.user');
+
+        $video = ['videoWidth' => 0, 'videoHeight' => 0, 'videoFrameOrientation' => null];
+
+        if ($attachment && ! $context['hidesAttachments'] && $attachment->isVideo()) {
+            $video = MediaFrame::video($attachment);
+        }
+
+        return $video + [
+            'key' => $key,
+            'message' => $message,
+            'belongsToAuth' => $belongsToAuth,
+            'parent' => $parent,
+            'attachment' => $attachment,
+            'isEmoji' => $message->isEmoji(),
+            'canUseConversationMessageActions' => $canUse,
+            'canReplyToMessage' => $canReply,
+            'canDeleteMessageForEveryone' => $canDeleteForEveryone,
+            'canDeleteMessageForMe' => $canDeleteForMe,
+            'canCopyMessage' => $canCopy,
+            'canDownloadAttachment' => $canDownload,
+            'canEditMessage' => $canEdit,
+            'canReactToMessage' => $canReact,
+            'isEditing' => $canEdit && $context['editingMessageId'] === $message->id,
+            'hasDropdownMessageActions' => $hasDropdown,
+            'hasMessageActions' => $canReply || $hasDropdown,
+            // Neighbours within the same day.
+            'previousMessage' => $key > 0 ? $messageGroup->get($key - 1) : null,
+            'nextMessage' => $key < $messageGroup->count() - 1 ? $messageGroup->get($key + 1) : null,
+            'sender' => $parent ? ($message->ownedBy($auth) ? $you : $name($message)) : null,
+            'receiver' => $parent ? ($parent->ownedBy($auth) ? $you : $name($parent)) : null,
+            'reactionGroups' => $context['hasReactions'] ? $this->reactionGroups($message, $context['authParticipant']) : [],
+        ];
+    }
+
+    private function reactionGroups($message, $authParticipant): array
+    {
+        return $message->reactions->groupBy('emoji')->map(fn ($reactions, $emoji): array => [
+            'emoji' => $emoji,
+            'reactions' => $reactions,
+            'reactedByAuth' => $authParticipant && $reactions->contains('participant_id', $authParticipant->getKey()),
+            'reactorNames' => $reactions->map(fn ($reaction) => $reaction->participant?->participantable?->wirechat_name)->filter()->implode(', '),
+        ])->values()->all();
+    }
+}
