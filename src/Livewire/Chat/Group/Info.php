@@ -146,8 +146,15 @@ class Info extends ModalComponent
         abort_unless($this->conversation->isGroup(), 405);
         $this->authorizeEditGroupInfo();
 
+        // The browser may send an array, which the view cannot print.
+        if (is_array($value)) {
+            $this->description = $this->storedDetails['description'] ?? null;
+
+            return;
+        }
+
         $this->validate(
-            ['description' => 'max:500|nullable']
+            ['description' => 'nullable|string|max:500']
         );
 
         $this->conversation->group?->updateOrCreate(['conversation_id' => $this->conversation->id], ['description' => $value]);
@@ -170,8 +177,12 @@ class Info extends ModalComponent
         abort_unless($this->conversation->isGroup(), 405);
         $this->authorizeEditGroupInfo();
 
+        if (is_array($this->groupName)) {
+            $this->groupName = null;
+        }
+
         $this->validate(
-            ['groupName' => 'required|max:120|nullable']
+            ['groupName' => 'required|string|max:120']
         );
 
         $this->conversation->group?->updateOrCreate(['conversation_id' => $this->conversation->id], ['name' => $this->groupName]);

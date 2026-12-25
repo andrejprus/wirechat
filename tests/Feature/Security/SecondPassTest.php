@@ -232,3 +232,40 @@ it('F7 answers 404 in the invite lobby of a deleted group', function (string $me
 
     lwPost([[$snapshot, [lwCall($method)]]])->assertNotFound();
 })->with(['proceed', '$refresh']);
+
+it('F6 applies the length limits to array values too', function () {
+    [$owner, , , $group] = auditGroup();
+    test()->actingAs($owner);
+    $snapshot = Livewire::test(GroupInfo::class, ['conversation' => $group])->snapshot;
+
+    lwPost([[$snapshot, [lwCall('updateGroupName')], ['groupName' => [str_repeat('A', 5000)]]]]);
+    lwPost([[$snapshot, [], ['description' => [str_repeat('B', 5000)]]]]);
+
+    expect(strlen((string) $group->group->fresh()->name))->toBeLessThanOrEqual(120)
+        ->and(strlen((string) $group->group->fresh()->description))->toBeLessThanOrEqual(500);
+});
+
+it('F6 answers an array value without a 500', function (string $case) {
+    [$owner, , , $group] = auditGroup();
+    test()->actingAs($owner);
+    $snapshot = Livewire::test(GroupInfo::class, ['conversation' => $group])->snapshot;
+
+    lwPost([$case === 'name'
+        ? [$snapshot, [lwCall('updateGroupName')], ['groupName' => ['a']]]
+        : [$snapshot, [], ['description' => ['a']]]])->assertOk();
+
+    expect($group->group->fresh()->name)->toBe('Original')->and($group->group->fresh()->description)->toBeNull();
+})->with(['name', 'description']);
+
+it('F6 shows the stored name and description after a rejected one', function () {
+    [$owner, , , $group] = auditGroup();
+    $group->group->update(['description' => 'Stored about']);
+    test()->actingAs($owner);
+    $component = Livewire::test(GroupInfo::class, ['conversation' => $group]);
+
+    $component->set('groupName', str_repeat('N', 121))->call('updateGroupName')->assertHasErrors('groupName')
+        ->assertDontSeeHtml('>'.str_repeat('N', 121));
+    $component->set('description', str_repeat('D', 501))->assertHasErrors('description')
+        ->assertDontSeeHtml('whitespace-pre-line ">'.str_repeat('D', 501))
+        ->assertSee('Original')->assertSee('Stored about');
+});

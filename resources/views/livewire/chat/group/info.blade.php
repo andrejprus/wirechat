@@ -73,7 +73,7 @@
                         <span class="w-5 shrink-0" aria-hidden="true"></span>
                         <div class="min-w-0 grid h-auto">
                             <div x-show="!editing">
-                                <h4 dusk="form_group_name_when_not_editing" class="font-medium  wrap-anywhere   whitespace-pre-line   text-2xl ">{{ $groupName }} </h4>
+                                <h4 dusk="form_group_name_when_not_editing" class="font-medium  wrap-anywhere   whitespace-pre-line   text-2xl ">{{ $storedDetails['name'] ?? '' }} </h4>
                             </div>
 
                             <input x-cloak maxlength="110" x-show="editing" id='groupName' type="text" aria-label="{{ __('wirechat::chat.group.info.inputs.name.label') }}"
@@ -127,10 +127,10 @@
                         {{-- Left side input --}}
                         <span class="min-w-0">
                             <div x-show="!editing">
-                                @if (empty($description))
+                                @if (empty($storedDetails['description']))
                                     <p class="text-sm" style="color: var(--wirechat-primary-color)">{{ __('wirechat::chat.group.info.labels.add_description') }}  </p>
                                 @else
-                                    <p class="font-medium wrap-anywhere   whitespace-pre-line ">{{ $description }}
+                                    <p class="font-medium wrap-anywhere   whitespace-pre-line ">{{ $storedDetails['description'] }}
                                     </p>
                                 @endif
                             </div>
@@ -179,9 +179,9 @@
             {{-- Plain group information --}}
             <div @dusk="non_editable_group_information_section" class="flex  flex-col items-center gap-5 py-5 px-4  ">
                 <x-wirechat::avatar :src="$cover_url" class=" h-32 w-32 mx-auto" />
-                <h4 dusk="group_name" class="font-medium  wrap-anywhere   whitespace-pre-line   text-2xl ">{{ $groupName }} </h4>
+                <h4 dusk="group_name" class="font-medium  wrap-anywhere   whitespace-pre-line   text-2xl ">{{ $storedDetails['name'] ?? '' }} </h4>
                 <p class="mx-auto">{{ __('wirechat::chat.group.info.labels.members') }}  {{ $totalParticipants }} </p>
-                <p class="font-medium wrap-anywhere   whitespace-pre-line ">{{ $description }} </p>
+                <p class="font-medium wrap-anywhere   whitespace-pre-line ">{{ $storedDetails['description'] ?? '' }} </p>
             </div>
         @endif
 
