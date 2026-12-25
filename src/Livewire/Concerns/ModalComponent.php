@@ -2,9 +2,10 @@
 
 namespace Wirechat\Wirechat\Livewire\Concerns;
 
+use JsonSerializable;
 use Livewire\Component;
 
-abstract class ModalComponent extends Component
+abstract class ModalComponent extends Component implements JsonSerializable
 {
     use HandlesWirechatActionErrors;
 
@@ -13,6 +14,16 @@ abstract class ModalComponent extends Component
     public int $skipModals = 0;
 
     public bool $destroySkipped = false;
+
+    /**
+     * The helpers below return the component for chaining in PHP. Called from the
+     * browser, or returned by another action, it must not be sent there: that
+     * would be every public property, models with all their visible attributes.
+     */
+    public function jsonSerialize(): mixed
+    {
+        return null;
+    }
 
     public function destroySkippedModals(): self
     {

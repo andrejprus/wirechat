@@ -10,6 +10,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Second security review
+- Security: `forceClose()`, `skipPreviousModal()`, `skipPreviousModals()` and `destroySkippedModals()` could be called from the browser and answered with every public property of the dialog, models included. A dialog (`ModalComponent`) now serializes to `null`, so neither these nor a method of yours that returns `$this` sends it. The methods stay chainable in PHP.
+
 ### Image thumbnails (opt-in)
 - New panel method `imageThumbnails()`: message images and group photos are shown as WebP copies of at most 960 and 256 pixels, turned upright and without the metadata of the original. Off by default.
 - Needs `composer require intervention/image:^4.2` (listed under "suggest") and GD or Imagick with WebP. Without them, and for SVG, GIF, animated WebP or PNG and images over 24 megapixels or 30 MB, the file itself is shown as before.
