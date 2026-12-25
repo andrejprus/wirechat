@@ -29,7 +29,7 @@
             {{-- Widget-Action:Redirect to home --}}
             @php $homeUrl = $this->panel()->getHomeUrl(); @endphp
             @if ($redirectToHomeAction && $homeUrl)
-            <a id="redirect-button" href="{{ $homeUrl }}" class="flex items-center hover:bg-zinc-50 dark:hover:bg-zinc-800 rounded-full p-2 px-2.5 transition-colors shrink-0">
+            <a aria-label="{{ __('wirechat::chat.accessibility.home') }}" id="redirect-button" href="{{ $homeUrl }}" class="flex items-center hover:bg-zinc-50 dark:hover:bg-zinc-800 rounded-full p-2 px-2.5 transition-colors shrink-0">
                       <x-wirechat::icon
                                 :icon="$this->panel()->redirectToHomeActionIcon()"
                                  default="wirechat::icons.home-01"
@@ -42,7 +42,7 @@
             {{-- Panel-action:Create Chat Action--}}
             @if ($createChatAction)
             <x-wirechat::actions.new-chat widget="{{$this->isWidget()}}" panel="{{$this->panel}}" >
-                <button id="open-new-chat-modal-button" class="hover:bg-zinc-50 dark:hover:bg-zinc-800 rounded-full p-2 px-2.5 transition-colors shrink-0 flex  items-center focus:outline-hidden">
+                <button type="button" aria-label="{{ __('wirechat::chat.accessibility.new_chat') }}" id="open-new-chat-modal-button" class="hover:bg-zinc-50 dark:hover:bg-zinc-800 rounded-full p-2 px-2.5 transition-colors shrink-0 flex  items-center focus:outline-hidden">
                          <x-wirechat::icon
                                 :icon="$this->panel()->createChatActionIcon()"
                                 default="wirechat::icons.message-plus-circle"
@@ -58,7 +58,7 @@
             <div class="ml-auto my-auto flex items-center">
                 <x-wirechat::dropdown align="right" width="48">
                     <x-slot name="trigger" class="size-8 flex items-center justify-center hover:bg-zinc-50 dark:hover:bg-zinc-800 rounded-full p-2 px-2.5 transition-colors shrink-0">
-                        <button type="button" >
+                        <button type="button" aria-label="{{ __('wirechat::chat.accessibility.more_options') }}" aria-expanded="false" x-bind:aria-expanded="open.toString()">
                                <x-wirechat::icon icon="wirechat::icons.ellipsis-vertical" class="size-7 " />
                          </button>
                     </x-slot>
@@ -120,7 +120,7 @@
                     </svg>
                 </label>
 
-                <input id="chats-search-field" name="chats_search" maxlength="100" type="search" wire:model.live.debounce='search'
+                <input aria-label="{{ __('wirechat::chat.accessibility.search_conversations') }}" id="chats-search-field" name="chats_search" maxlength="100" type="search" wire:model.live.debounce='search'
                     placeholder="{{ __('wirechat::chats.inputs.search.placeholder')  }}" autocomplete="off"
                     class="wc-input min-w-0 flex-1 border-0 py-2 text-sm bg-transparent dark:bg-transparent dark:text-white outline-hidden focus:outline-hidden focus:ring-0 focus:shadow-none hover:ring-0">
 

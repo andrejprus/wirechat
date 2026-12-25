@@ -676,4 +676,40 @@ return [
 
     ],
 
+    /**-------------------------
+     * Accessible names of controls without visible text
+     *------------------------*/
+    'accessibility' => [
+        'close' => 'Kapat',
+        'back' => 'Geri',
+        'message' => 'Mesaj',
+        'chat_options' => 'Sohbet seçenekleri',
+        'more_options' => 'Diğer seçenekler',
+        'new_chat' => 'Yeni sohbet',
+        'home' => 'Ana sayfa',
+        'emoji' => 'Emoji',
+        'attach' => 'Dosya ekle',
+        'send' => 'Gönder',
+        'send_like' => 'Beğeni gönder',
+        'remove_upload' => ':file dosyasını kaldır',
+        'cancel_reply' => 'Yanıtı iptal et',
+        'play' => 'Videoyu oynat',
+        'pause' => 'Videoyu duraklat',
+        'mute' => 'Videonun sesini kapat',
+        'download' => ':file dosyasını indir',
+        'add_media' => 'Fotoğraf ve video ekle',
+        'add_files' => 'Dosya ekle',
+        'group_photo' => 'Grup fotoğrafı',
+        'delete_photo' => 'Fotoğrafı sil',
+        'edit_group_name' => 'Grup adını düzenle',
+        'save_group_name' => 'Grup adını kaydet',
+        'edit_description' => 'Açıklamayı düzenle',
+        'save_description' => 'Açıklamayı kaydet',
+        'link_options' => 'Bağlantı seçenekleri',
+        'link_name' => 'Bağlantı adı',
+        'remove_member' => ':member kişisini çıkar',
+        'member_actions' => ':member için işlemler',
+        'search_conversations' => 'Sohbetlerde ara',
+    ],
+
 ];

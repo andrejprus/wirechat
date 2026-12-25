@@ -2,7 +2,7 @@
     <header class="sticky top-0 z-10 border-b border-zinc-200 bg-zinc-50/95 px-4 py-3 backdrop-blur dark:border-zinc-800 dark:bg-zinc-900/95">
         <div class="flex items-center justify-between gap-3">
             <div class="min-w-0">
-                <h2 class="truncate text-left text-lg font-semibold" dusk="requests-heading">
+                <h2 data-wc-dialog-title id="wc-title-{{ $this->getId() }}" class="truncate text-left text-lg font-semibold" dusk="requests-heading">
                     {{ __('wirechat::chats.requests.heading') }}
                 </h2>
                 <p class="mt-0.5 truncate text-left text-sm text-zinc-500 dark:text-zinc-400" dusk="requests-description">
@@ -38,6 +38,13 @@
         >
             <button
                 type="button"
+                role="tab"
+                x-ref="incomingTab"
+                id="wc-requests-incoming-{{ $this->getId() }}"
+                aria-controls="wc-requests-panel-{{ $this->getId() }}"
+                tabindex="{{ $isIncomingTab ? '0' : '-1' }}"
+                x-on:keydown.arrow-left.prevent="$refs.outgoingTab.focus(); $wire.setActiveTab('outgoing')"
+                x-on:keydown.arrow-right.prevent="$refs.outgoingTab.focus(); $wire.setActiveTab('outgoing')"
                 wire:click="setActiveTab('incoming')"
                 dusk="incoming-requests-tab"
                 @class([
@@ -45,7 +52,7 @@
                     'border-zinc-900 text-zinc-900 dark:border-zinc-100 dark:text-zinc-100' => $isIncomingTab,
                     'border-transparent text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100' => ! $isIncomingTab,
                 ])
-                aria-pressed="{{ $isIncomingTab ? 'true' : 'false' }}"
+                aria-selected="{{ $isIncomingTab ? 'true' : 'false' }}"
             >
                 <span>{{ __('wirechat::chats.requests.labels.incoming') }}</span>
                 <span @class([
@@ -57,6 +64,13 @@
 
             <button
                 type="button"
+                role="tab"
+                x-ref="outgoingTab"
+                id="wc-requests-outgoing-{{ $this->getId() }}"
+                aria-controls="wc-requests-panel-{{ $this->getId() }}"
+                tabindex="{{ ! $isIncomingTab ? '0' : '-1' }}"
+                x-on:keydown.arrow-left.prevent="$refs.incomingTab.focus(); $wire.setActiveTab('incoming')"
+                x-on:keydown.arrow-right.prevent="$refs.incomingTab.focus(); $wire.setActiveTab('incoming')"
                 wire:click="setActiveTab('outgoing')"
                 dusk="outgoing-requests-tab"
                 @class([
@@ -64,7 +78,7 @@
                     'border-zinc-900 text-zinc-900 dark:border-zinc-100 dark:text-zinc-100' => ! $isIncomingTab,
                     'border-transparent text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100' => $isIncomingTab,
                 ])
-                aria-pressed="{{ ! $isIncomingTab ? 'true' : 'false' }}"
+                aria-selected="{{ ! $isIncomingTab ? 'true' : 'false' }}"
             >
                 <span>{{ __('wirechat::chats.requests.labels.outgoing') }}</span>
                 <span @class([
@@ -76,7 +90,8 @@
         </div>
     </div>
 
-    <main class="flex-1 overflow-y-auto px-4">
+    <div class="flex-1 overflow-y-auto px-4" role="tabpanel" id="wc-requests-panel-{{ $this->getId() }}"
+        aria-labelledby="wc-requests-{{ $isIncomingTab ? 'incoming' : 'outgoing' }}-{{ $this->getId() }}">
         @if (! $hasRequests)
             <div class="flex min-h-40 items-center justify-center text-center" dusk="requests-empty-state">
                 <p class="max-w-64 text-sm font-normal leading-5 text-zinc-500 dark:text-zinc-400">
@@ -139,5 +154,5 @@
                 @endforeach
             </div>
         @endif
-    </main>
+    </div>
 </div>

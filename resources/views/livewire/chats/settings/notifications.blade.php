@@ -4,7 +4,7 @@
             <button type="button" x-on:click="$dispatch('closeChatListDrawer')" class="inline-flex size-9 items-center justify-center rounded-full text-zinc-500 transition hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100" aria-label="{{ __('wirechat::chats.settings.actions.back.label') }}">
                 <x-wirechat::icons.chevron-left class="size-5" />
             </button>
-            <h2 class="truncate text-left text-lg font-semibold" dusk="settings-notifications-heading">
+            <h2 data-wc-dialog-title id="wc-title-{{ $this->getId() }}" class="truncate text-left text-lg font-semibold" dusk="settings-notifications-heading">
                 {{ __('wirechat::chats.settings.notifications.heading') }}
             </h2>
         </div>
@@ -32,6 +32,7 @@
                     wire:click="toggleNotificationSetting(@js($key))"
                     aria-pressed="{{ $this->{$key} ? 'true' : 'false' }}"
                     dusk="settings-notifications-{{ $key }}-toggle"
+                    aria-label="{{ __('wirechat::chats.settings.notifications.options.'.$key.'.label') }}"
                 >
                     <span class="absolute left-0 top-0.5 size-5 rounded-full bg-white shadow transition" @style(['transform: translateX(1.375rem)' => $this->{$key}, 'transform: translateX(0.125rem)' => ! $this->{$key}])></span>
                 </button>

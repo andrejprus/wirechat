@@ -58,6 +58,7 @@ $unreadIndicatorType = $this->panel()->getUnreadIndicatorType();
         data-internal-chat-action="true"
         @click="$dispatch('open-chat',{conversation:@js($conversation->id)})"
         @keydown.enter="$dispatch('open-chat',{conversation:@js($conversation->id)})"
+        @keydown.space.prevent="$dispatch('open-chat',{conversation:@js($conversation->id)})"
         @else
         wire:navigate
          href="{{ $chatRoute }}" @endif

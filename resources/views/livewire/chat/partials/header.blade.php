@@ -51,14 +51,14 @@
                         widget="{{ $this->isWidget() }}"
                          panel="{{$this->panel}}"
                         >
-                        <div class="flex items-center gap-2 cursor-pointer ">
+                        <button type="button" class="flex w-full items-center gap-2 cursor-pointer rounded-lg outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500">
                             <x-wirechat::avatar disappearing="{{ $conversation->hasDisappearingTurnedOn() }}"
                                 :group="true" :src="$group?->cover_url ?? null "
                                 class="h-8 w-8 lg:w-10 lg:h-10 " />
-                            <h6 class="font-semibold text-[15px] text-zinc-900 dark:text-white w-full truncate">
+                            <span class="block text-start font-semibold text-[15px] text-zinc-900 dark:text-white w-full truncate">
                                 {{ $group?->name }}
-                            </h6>
-                        </div>
+                            </span>
+                        </button>
                     </x-wirechat::actions.show-group-info>
                 @else
                     {{-- Not Group --}}
@@ -78,16 +78,16 @@
                         conversation="{{ $conversation->id }}"
                             widget="{{ $this->isWidget() }}"
                             panel="{{$this->panel}}">
-                            <div class="flex items-center gap-2 cursor-pointer ">
+                            <button type="button" class="flex w-full items-center gap-2 cursor-pointer rounded-lg outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500">
                                 <x-wirechat::avatar disappearing="{{ $conversation->hasDisappearingTurnedOn() }}"
                                     :group="false" :src="$receiver?->wirechat_avatar_url ?? null"
                                     class="h-8 w-8 lg:w-10 lg:h-10 " />
-                                <h6 class="font-semibold text-[15px] text-zinc-900 dark:text-white w-full truncate">
+                                <span class="block text-start font-semibold text-[15px] text-zinc-900 dark:text-white w-full truncate">
                                     {{ $receiver?->wirechat_name }} @if ($conversation->isSelfConversation())
                                         ({{ __('wirechat::chat.labels.you') }})
                                     @endif
-                                </h6>
-                            </div>
+                                </span>
+                            </button>
                         </x-wirechat::actions.show-chat-info>
                     @endif
                 @endif
@@ -99,7 +99,8 @@
             <div class="flex gap-2 items-center ml-auto col-span-1">
                 <x-wirechat::dropdown align="right" width="48">
                     <x-slot name="trigger">
-                        <button class="cursor-pointer inline-flex size-9 items-center justify-center rounded-full text-zinc-600 transition-colors hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-800 outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500">
+                        <button type="button" aria-label="{{ __('wirechat::chat.accessibility.chat_options') }}" aria-expanded="false" x-bind:aria-expanded="open.toString()"
+                            class="cursor-pointer inline-flex size-9 items-center justify-center rounded-full text-zinc-600 transition-colors hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-800 outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500">
                             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
                                 stroke-width="1.9" stroke="currentColor" class="size-6">
                                 <path stroke-linecap="round" stroke-linejoin="round"
@@ -115,31 +116,27 @@
                             {{-- Open group info button --}}
                             <x-wirechat::actions.show-group-info conversation="{{ $conversation->id }}"
                                 widget="{{ $this->isWidget() }}" panel="{{ $this->panel }}">
-                                <button class="w-full text-start">
-                                    <x-wirechat::dropdown-link>
-                                        {{ __('wirechat::chat.actions.open_group_info.label') }}
-                                    </x-wirechat::dropdown-link>
-                                </button>
+                                <x-wirechat::dropdown-item>
+                                    {{ __('wirechat::chat.actions.open_group_info.label') }}
+                                </x-wirechat::dropdown-item>
                             </x-wirechat::actions.show-group-info>
                         @elseif (! $hasActiveMessageRequest)
                             {{-- Open chat info button --}}
                             <x-wirechat::actions.show-chat-info conversation="{{ $conversation->id }}"
                                 widget="{{ $this->isWidget() }}" panel="{{ $this->panel }}">
-                                <button class="w-full text-start">
-                                    <x-wirechat::dropdown-link>
-                                        {{ __('wirechat::chat.actions.open_chat_info.label') }}
-                                    </x-wirechat::dropdown-link>
-                                </button>
+                                <x-wirechat::dropdown-item>
+                                    {{ __('wirechat::chat.actions.open_chat_info.label') }}
+                                </x-wirechat::dropdown-item>
                             </x-wirechat::actions.show-chat-info>
                         @endif
 
 
                         @if ($this->isWidget() || $chatsRoute === null)
-                            <x-wirechat::dropdown-link
+                            <x-wirechat::dropdown-item
                                 data-conversation-id="{{ $conversationActionId }}"
                                 @click="$dispatch('close-chat', { conversation: $el.dataset.conversationId })">
                                 @lang('wirechat::chat.actions.close_chat.label')
-                            </x-wirechat::dropdown-link>
+                            </x-wirechat::dropdown-item>
                         @else
                             <x-wirechat::dropdown-link href="{{ $chatsRoute }}" class="shrink-0">
                                 @lang('wirechat::chat.actions.close_chat.label')
@@ -150,40 +147,24 @@
                         {{-- Only show delete and clear if conversation is NOT group --}}
                         @if (!$conversation->isGroup() && ! $hasActiveMessageRequest)
                             @if($this->panel()->hasClearChatAction())
-                            <button dusk="clear-chat-action" class="w-full" wire:click="clearConversation"
-                                wire:confirm="{{ __('wirechat::chat.actions.clear_chat.confirmation_message') }}">
-
-                                <x-wirechat::dropdown-link>
-                                    @lang('wirechat::chat.actions.clear_chat.label')
-                                </x-wirechat::dropdown-link>
-                            </button>
+                            <x-wirechat::dropdown-item dusk="clear-chat-action" wire:click="clearConversation" wire:confirm="{{ __('wirechat::chat.actions.clear_chat.confirmation_message') }}">
+                                @lang('wirechat::chat.actions.clear_chat.label')
+                            </x-wirechat::dropdown-item>
                             @endif
 
                            @if($this->panel()->hasDeleteChatAction())
-                            <button dusk="delete-chat-action" wire:click="deleteConversation"
-                                wire:confirm="{{ __('wirechat::chat.actions.delete_chat.confirmation_message') }}"
-                                class="w-full text-start">
-
-                                <x-wirechat::dropdown-link class="text-red-500 dark:text-red-500">
-                                    @lang('wirechat::chat.actions.delete_chat.label')
-                                </x-wirechat::dropdown-link>
-
-                            </button>
+                            <x-wirechat::dropdown-item dusk="delete-chat-action" wire:click="deleteConversation" wire:confirm="{{ __('wirechat::chat.actions.delete_chat.confirmation_message') }}" class="text-red-500 dark:text-red-500">
+                                @lang('wirechat::chat.actions.delete_chat.label')
+                            </x-wirechat::dropdown-item>
                            @endif
 
                         @endif
 
 
                         @if ($conversation->isGroup() && !$this->auth->isOwnerOf($conversation))
-                            <button wire:click="exitConversation"
-                                wire:confirm="{{ __('wirechat::chat.actions.exit_group.confirmation_message') }}"
-                                class="w-full text-start ">
-
-                                <x-wirechat::dropdown-link class="text-red-500 dark:text-gray-500">
-                                    @lang('wirechat::chat.actions.exit_group.label')
-                                </x-wirechat::dropdown-link>
-
-                            </button>
+                            <x-wirechat::dropdown-item wire:click="exitConversation" wire:confirm="{{ __('wirechat::chat.actions.exit_group.confirmation_message') }}" class="text-red-500 dark:text-gray-500">
+                                @lang('wirechat::chat.actions.exit_group.label')
+                            </x-wirechat::dropdown-item>
                         @endif
 
                     </x-slot>

@@ -2,14 +2,14 @@
     <header class="sticky top-0 bg-[var(--wc-light-primary)] dark:bg-[var(--wc-dark-primary)] z-10 p-2">
         <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-2 pb-2 [&>:first-child]:justify-self-start [&>:last-child]:justify-self-end">
             <x-wirechat::actions.close-modal>
-                <button class="p-2 ml-0 text-gray-600 hover:bg-[var(--wc-light-secondary)] dark:hover:bg-[var(--wc-dark-secondary)] dark:hover:text-white rounded-full hover:text-gray-800">
+                <button type="button" aria-label="{{ __('wirechat::chat.accessibility.back') }}" class="p-2 ml-0 text-gray-600 hover:bg-[var(--wc-light-secondary)] dark:hover:bg-[var(--wc-dark-secondary)] dark:hover:text-white rounded-full hover:text-gray-800">
                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18" />
                     </svg>
                 </button>
             </x-wirechat::actions.close-modal>
 
-            <h3 class="text-sm text-center font-semibold">{{ __('wirechat::chat.group.invite_link.send_via_chat.heading.label') }}</h3>
+            <h3 data-wc-dialog-title id="wc-title-{{ $this->getId() }}" class="text-sm text-center font-semibold">{{ __('wirechat::chat.group.invite_link.send_via_chat.heading.label') }}</h3>
 
             <button wire:click="save" wire:loading.attr="disabled" wire:target="save"
                 @disabled(count($selectedMembers) == 0)
@@ -22,7 +22,7 @@
         </div>
 
         <section class="flex flex-wrap items-center px-0 border-b border-[var(--wc-light-secondary)] dark:border-[var(--wc-dark-secondary)]">
-            <input type="search" wire:model.live.debounce="search" autocomplete="off"
+            <input type="search" aria-label="{{ __('wirechat::chat.group.invite_link.send_via_chat.inputs.search.placeholder') }}" wire:model.live.debounce="search" autocomplete="off"
                 placeholder="{{ __('wirechat::chat.group.invite_link.send_via_chat.inputs.search.placeholder') }}"
                 class="wc-input w-full border-0 p-2 w-auto dark:bg-none dark:bg-transparent outline-hidden focus:outline-hidden bg-none rounded-lg focus:ring-0 hover:ring-0">
         </section>
@@ -33,7 +33,8 @@
                     <li class="flex items-center text-nowrap min-w-fit px-2 py-1 text-sm font-medium text-gray-800 bg-[var(--wc-light-secondary)] rounded-sm dark:bg-[var(--wc-dark-secondary)] dark:text-gray-300" wire:key="selected-invite-member-{{ md5($member->getMorphClass()) }}-{{ $member->getKey() }}">
                         {{ $member->wirechat_name }}
                         <button type="button" wire:click="toggleMember(@js((string) $member->getKey()), @js($member->getMorphClass()))"
-                            class="flex items-center p-1 ms-2 text-sm text-gray-400 bg-transparent rounded-xs hover:bg-gray-200 hover:text-gray-900 dark:hover:bg-gray-600 dark:hover:text-gray-300">
+                            aria-label="{{ __('wirechat::chat.accessibility.remove_member', ['member' => $member->wirechat_name]) }}"
+                            class="relative after:absolute after:-inset-1 flex items-center p-1 ms-2 text-sm text-gray-400 bg-transparent rounded-xs hover:bg-gray-200 hover:text-gray-900 dark:hover:bg-gray-600 dark:hover:text-gray-300">
                             <svg class="w-2 h-2" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 14 14">
                                 <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m1 1 6 6m0 0 6 6M7 7l6-6M7 7l-6 6" />
                             </svg>
@@ -50,7 +51,9 @@
                 <ul class="overflow-auto flex flex-col">
                     @foreach ($users as $key => $user)
                         <li wire:key="invite-users-{{ md5((string) $user['type']) }}-{{ $user['id'] }}" class="flex cursor-pointer group gap-2 items-center p-2">
-                            <label wire:click="toggleMember(@js((string) $user['id']), @js($user['type']))" class="flex cursor-pointer gap-2 items-center w-full min-w-0">
+                            <button type="button" wire:click="toggleMember(@js((string) $user['id']), @js($user['type']))"
+                                aria-pressed="{{ $selectedMembers->contains(fn($member) => (string) $member->getKey() === (string) $user['id'] && $member->getMorphClass() === $user['type']) ? 'true' : 'false' }}"
+                                class="flex cursor-pointer gap-2 items-center w-full min-w-0 text-start rounded-lg outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500">
                                 <x-wirechat::avatar src="{{ $user['wirechat_avatar_url'] }}" class="w-10 h-10 shrink-0" />
 
                                 <div class="min-w-0 flex-1">
@@ -74,7 +77,7 @@
                                         </svg>
                                     @endif
                                 </div>
-                            </label>
+                            </button>
                         </li>
                     @endforeach
                 </ul>

@@ -690,4 +690,40 @@ return [
 
     ],
 
+    /**-------------------------
+     * Accessible names of controls without visible text
+     *------------------------*/
+    'accessibility' => [
+        'close' => 'Schließen',
+        'back' => 'Zurück',
+        'message' => 'Nachricht',
+        'chat_options' => 'Chat-Optionen',
+        'more_options' => 'Weitere Optionen',
+        'new_chat' => 'Neuer Chat',
+        'home' => 'Startseite',
+        'emoji' => 'Emoji',
+        'attach' => 'Anhängen',
+        'send' => 'Senden',
+        'send_like' => 'Like senden',
+        'remove_upload' => ':file entfernen',
+        'cancel_reply' => 'Antwort abbrechen',
+        'play' => 'Video abspielen',
+        'pause' => 'Video pausieren',
+        'mute' => 'Video stummschalten',
+        'download' => ':file herunterladen',
+        'add_media' => 'Fotos und Videos hinzufügen',
+        'add_files' => 'Dateien hinzufügen',
+        'group_photo' => 'Gruppenbild',
+        'delete_photo' => 'Foto löschen',
+        'edit_group_name' => 'Gruppennamen bearbeiten',
+        'save_group_name' => 'Gruppennamen speichern',
+        'edit_description' => 'Beschreibung bearbeiten',
+        'save_description' => 'Beschreibung speichern',
+        'link_options' => 'Link-Optionen',
+        'link_name' => 'Linkname',
+        'remove_member' => ':member entfernen',
+        'member_actions' => 'Aktionen für :member',
+        'search_conversations' => 'Unterhaltungen suchen',
+    ],
+
 ];

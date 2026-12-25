@@ -17,7 +17,7 @@
         <div class="flex items-center justify-center pb-2">
 
             <x-wirechat::actions.close-modal>
-            <button  dusk="close_modal_button"
+            <button type="button" aria-label="{{ __('wirechat::chat.accessibility.back') }}" dusk="close_modal_button"
                 class="p-2 ml-0 text-gray-600 hover:bg-[var(--wc-light-secondary)] dark:hover:bg-[var(--wc-dark-secondary)] dark:hover:text-white rounded-full hover:text-gray-800 ">
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
                     stroke="currentColor" class=" w-5 w-5">
@@ -27,7 +27,7 @@
             </button>
             </x-wirechat::actions.close-modal>
 
-            <h3 class=" mx-auto font-semibold ">{{__('wirechat::chat.group.members.heading.label')}} </h3><span class="size-9 shrink-0" aria-hidden="true"></span>
+            <h3 data-wc-dialog-title id="wc-title-{{ $this->getId() }}" class=" mx-auto font-semibold ">{{__('wirechat::chat.group.members.heading.label')}} </h3><span class="size-9 shrink-0" aria-hidden="true"></span>
 
 
 
@@ -35,7 +35,7 @@
 
         {{-- Member limit error --}}
         <section class="flex flex-wrap items-center px-0 border-b dark:border-[var(--wc-dark-secondary)]">
-            <input type="search" id="users-search-field" wire:model.live.debounce='search' autocomplete="off"
+            <input type="search" id="users-search-field" aria-label="{{ __('wirechat::chat.group.members.inputs.search.placeholder') }}" wire:model.live.debounce='search' autocomplete="off"
                 placeholder="{{__('wirechat::chat.group.members.inputs.search.placeholder')}}"
                 class="wc-input w-full border-0 p-1 w-auto dark:bg-[var(--wc-dark-primary)] outline-hidden focus:outline-hidden bg-[var(--wc-light-primary)] rounded-lg focus:ring-0 hover:ring-0">
         </section>
@@ -80,14 +80,19 @@
                             @if ($hasMemberActions)
                                 @click="openMemberMenu = openMemberMenu === memberMenuId ? null : memberMenuId"
                             @endif
-                            aria-modal="true"
-                            tabindex="0"
-                            x-on:keydown.escape.stop="openMemberMenu = null"
+                            x-on:keydown.escape="if (openMemberMenu === memberMenuId) { $event.stopPropagation(); openMemberMenu = null; $refs.toggle?.focus() }"
                             :class="openMemberMenu !== memberMenuId || 'bg-[var(--wc-light-secondary)] dark:bg-[var(--wc-dark-secondary)]'"
                             @class([
-                                'flex group gap-2 items-center overflow-x-hidden p-2 py-3',
+                                'relative flex group gap-2 items-center overflow-x-hidden p-2 py-3',
                                 'cursor-pointer' => $hasMemberActions,
                             ])>
+
+                            @if ($hasMemberActions)
+                                <button type="button" x-ref="toggle"
+                                    aria-label="{{ __('wirechat::chat.accessibility.member_actions', ['member' => $participant->participantable->wirechat_name]) }}"
+                                    aria-expanded="false" x-bind:aria-expanded="(openMemberMenu === memberMenuId).toString()"
+                                    class="absolute inset-0 cursor-pointer rounded-md outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-500"></button>
+                            @endif
 
                             <div class="flex cursor-pointer gap-2 items-center w-full min-w-0">
                                 <x-wirechat::avatar src="{{ $participant->participantable->wirechat_avatar_url }}"

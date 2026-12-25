@@ -500,7 +500,7 @@
                                         width="48">
                                         <x-slot name="trigger">
                                             {{-- Dots --}}
-                                            <button type="button" dusk="message_actions_dropdown" aria-haspopup="true"
+                                            <button type="button" dusk="message_actions_dropdown" aria-haspopup="true" aria-expanded="false" x-bind:aria-expanded="open.toString()"
                                                 aria-label="{{ __('wirechat::chat.labels.message_actions') }}"
                                                 class="opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 [@media(hover:none)]:opacity-100 p-1 hover:scale-110 transition">
                                                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
@@ -530,57 +530,43 @@
                                                     :value="$message->body"
                                                     :success-message="__('wirechat::chat.actions.copy_message.success_message')"
                                                     :prompt-message="__('wirechat::chat.actions.copy_message.prompt')">
-                                                    <button type="button" dusk="copy_message_button" class="w-full text-start">
-                                                        <x-wirechat::dropdown-link>
-                                                            @lang('wirechat::chat.actions.copy_message.label')
-                                                        </x-wirechat::dropdown-link>
-                                                    </button>
+                                                    <x-wirechat::dropdown-item dusk="copy_message_button">
+                                                        @lang('wirechat::chat.actions.copy_message.label')
+                                                    </x-wirechat::dropdown-item>
                                                 </x-wirechat::actions.copy>
                                             @endif
 
                                             @if ($canDownloadAttachment)
-                                                <button type="button" dusk="download_attachment_button" wire:click="downloadMessageAttachment(@js(encrypt($message->id)))" class="w-full text-start">
-                                                    <x-wirechat::dropdown-link>
-                                                        @lang('wirechat::chat.actions.download_attachment.label')
-                                                    </x-wirechat::dropdown-link>
-                                                </button>
+                                                <x-wirechat::dropdown-item dusk="download_attachment_button" wire:click="downloadMessageAttachment('{{ encrypt($message->id) }}')">
+                                                    @lang('wirechat::chat.actions.download_attachment.label')
+                                                </x-wirechat::dropdown-item>
                                             @endif
 
                                             @if ($canEditMessage)
-                                                <button type="button" dusk="edit_message_button" wire:click="startEditingMessage(@js(encrypt($message->id)))" class="w-full text-start">
-                                                    <x-wirechat::dropdown-link>
-                                                        @lang('wirechat::chat.actions.edit_message.label')
-                                                    </x-wirechat::dropdown-link>
-                                                </button>
+                                                <x-wirechat::dropdown-item dusk="edit_message_button" wire:click="startEditingMessage('{{ encrypt($message->id) }}')">
+                                                    @lang('wirechat::chat.actions.edit_message.label')
+                                                </x-wirechat::dropdown-item>
                                             @endif
 
                                             @if ($canDeleteMessageForEveryone)
-                                                <button dusk="delete_message_for_everyone" wire:click="deleteForEveryone(@js(encrypt($message->id)))"
-                                                    wire:confirm="{{ __('wirechat::chat.actions.delete_for_everyone.confirmation_message') }}" class="w-full text-start">
-                                                    <x-wirechat::dropdown-link>
-                                                        @lang('wirechat::chat.actions.delete_for_everyone.label')
-                                                    </x-wirechat::dropdown-link>
-                                                </button>
+                                                <x-wirechat::dropdown-item dusk="delete_message_for_everyone" wire:click="deleteForEveryone('{{ encrypt($message->id) }}')" wire:confirm="{{ __('wirechat::chat.actions.delete_for_everyone.confirmation_message') }}">
+                                                    @lang('wirechat::chat.actions.delete_for_everyone.label')
+                                                </x-wirechat::dropdown-item>
                                             @endif
 
 
                                             {{-- Dont show delete for me if is group --}}
                                             @if ($canDeleteMessageForMe)
-                                            <button dusk="delete_message_for_me" wire:click="deleteForMe(@js(encrypt($message->id)))"
-                                                wire:confirm="{{ __('wirechat::chat.actions.delete_for_me.confirmation_message') }}" class="w-full text-start">
-                                                <x-wirechat::dropdown-link>
-                                                    @lang('wirechat::chat.actions.delete_for_me.label')
-                                                </x-wirechat::dropdown-link>
-                                            </button>
+                                            <x-wirechat::dropdown-item dusk="delete_message_for_me" wire:click="deleteForMe('{{ encrypt($message->id) }}')" wire:confirm="{{ __('wirechat::chat.actions.delete_for_me.confirmation_message') }}">
+                                                @lang('wirechat::chat.actions.delete_for_me.label')
+                                            </x-wirechat::dropdown-item>
                                             @endif
 
 
                                             @if ($canReplyToMessage)
-                                            <button dusk="reply_to_message_button" wire:click="setReply(@js(encrypt($message->id)))"class="w-full text-start">
-                                                <x-wirechat::dropdown-link>
-                                                    @lang('wirechat::chat.actions.reply.label')
-                                                </x-wirechat::dropdown-link>
-                                            </button>
+                                            <x-wirechat::dropdown-item dusk="reply_to_message_button" wire:click="setReply('{{ encrypt($message->id) }}')">
+                                                @lang('wirechat::chat.actions.reply.label')
+                                            </x-wirechat::dropdown-item>
                                             @endif
 
 

@@ -13,6 +13,33 @@
                     drawerComponentTransitionTimeout: null,
                     componentHistory: [],
                     listeners: [],
+                    titleId: null,
+                    opener: null,
+                    returnFocus: {},
+                    focusable: 'a[href], button:not([disabled]), input:not([type=hidden]):not([disabled]), textarea:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])',
+                    focusComponent(id) {
+                        this.$nextTick(() => setTimeout(() => {
+                            const root = this.$refs[id];
+                            if (!root || this.activeDrawerComponent !== id) return;
+
+                            this.titleId = root.querySelector('[data-wc-dialog-title]')?.id ?? null;
+
+                            const previous = this.returnFocus[id];
+                            const target = previous?.isConnected ? previous : (root.querySelector('[autofocus]') ?? root.querySelector(this.focusable));
+                            target?.focus({ preventScroll: true });
+                        }, 60));
+                    },
+                    wrapTab(event) {
+                        const items = [...this.$el.querySelectorAll(this.focusable)].filter((item) => item.getClientRects().length > 0);
+                        if (!items.length) return;
+
+                        const edge = event.shiftKey ? items[0] : items[items.length - 1];
+
+                        if (document.activeElement === edge || document.activeElement === this.$el) {
+                            event.preventDefault();
+                            items[event.shiftKey ? items.length - 1 : 0].focus();
+                        }
+                    },
                     closeOnEscape: false,
                     closeOnEscapeIsForceful: false,
                     dispatchCloseEvent: false,
@@ -96,6 +123,10 @@
 
                         const previousDrawerComponent = this.activeDrawerComponent;
 
+                        if (previousDrawerComponent !== false && skip === false && this.$refs[previousDrawerComponent]?.contains(document.activeElement)) {
+                            this.returnFocus[previousDrawerComponent] = document.activeElement;
+                        }
+
                         if (this.activeDrawerComponent !== false && skip === false) {
                             this.componentHistory.push(this.activeDrawerComponent);
                         }
@@ -141,19 +172,22 @@
                         this.destroyOnClose = attributes.destroyOnClose ?? true;
                         this.closeOnClickAway = attributes.closeOnClickAway ?? false;
 
-                        this.$nextTick(() => {
-                            const focusable = this.$refs[id]?.querySelector('[autofocus]');
-
-                            if (focusable) {
-                                setTimeout(() => {
-                                    focusable.focus();
-                                }, 50);
-                            }
-                        });
+                        this.focusComponent(id);
                     },
 
                     setShowPropertyTo(show) {
+                        if (show && !this.show) {
+                            this.opener = document.activeElement;
+                        }
+
+                        const wasShown = this.show;
                         this.show = show;
+
+                        if (!show && wasShown) {
+                            this.returnFocus = {};
+                            const opener = this.opener;
+                            this.$nextTick(() => opener?.isConnected && opener.focus({ preventScroll: true }));
+                        }
 
                         if (!show) {
                             this.previousDrawerComponent = false;
@@ -231,7 +265,10 @@
         x-show="show"
         class="pointer-events-none absolute inset-0 z-50 h-full overflow-y-auto"
         style="display: none;"
-        tabindex="0"
+        tabindex="-1"
+        role="dialog"
+        x-bind:aria-labelledby="titleId"
+        x-on:keydown.tab="wrapTab($event)"
     >
         <div class="pointer-events-auto relative h-full overflow-x-hidden bg-[var(--wc-light-primary)] text-left dark:bg-[var(--wc-dark-primary)]">
             <div

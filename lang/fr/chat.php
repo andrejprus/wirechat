@@ -666,4 +666,41 @@ return [
             ],
         ],
     ],
+
+    /**-------------------------
+     * Accessible names of controls without visible text
+     *------------------------*/
+    'accessibility' => [
+        'close' => 'Fermer',
+        'back' => 'Retour',
+        'message' => 'Message',
+        'chat_options' => 'Options de la discussion',
+        'more_options' => 'Plus d’options',
+        'new_chat' => 'Nouvelle discussion',
+        'home' => 'Accueil',
+        'emoji' => 'Émoji',
+        'attach' => 'Joindre',
+        'send' => 'Envoyer',
+        'send_like' => 'Envoyer un j’aime',
+        'remove_upload' => 'Retirer :file',
+        'cancel_reply' => 'Annuler la réponse',
+        'play' => 'Lire la vidéo',
+        'pause' => 'Mettre la vidéo en pause',
+        'mute' => 'Couper le son de la vidéo',
+        'download' => 'Télécharger :file',
+        'add_media' => 'Ajouter des photos et des vidéos',
+        'add_files' => 'Ajouter des fichiers',
+        'group_photo' => 'Photo du groupe',
+        'delete_photo' => 'Supprimer la photo',
+        'edit_group_name' => 'Modifier le nom du groupe',
+        'save_group_name' => 'Enregistrer le nom du groupe',
+        'edit_description' => 'Modifier la description',
+        'save_description' => 'Enregistrer la description',
+        'link_options' => 'Options du lien',
+        'link_name' => 'Nom du lien',
+        'remove_member' => 'Retirer :member',
+        'member_actions' => 'Actions pour :member',
+        'search_conversations' => 'Rechercher des conversations',
+    ],
+
 ];

@@ -217,8 +217,7 @@
            "
            x-on:close-chat.stop.window="setShowPropertyTo(false)"
            x-on:keydown.escape.stop.window="closeChatWidgetOnEscape({ modalType: 'ChatWidget', event: $event });"
-           aria-modal="true"
-           tabindex="0"
+           tabindex="-1"
            class="w-full h-full min-h-full grid relative grow  focus:outline-hidden focus:border-none"
            :class="!chatIsOpen && 'hidden @3xl:grid'"
            style="contain:content;">
@@ -228,8 +227,7 @@
                 x-transition:enter-start="opacity-0 -translate-x-full" x-transition:enter-end="opacity-100 translate-x-0"
                 x-transition:leave="ease-in duration-100 " x-transition:leave-start="opacity-100 translate-x-0"
                 x-transition:leave-end="opacity-0 -translate-x-full"
-                class="absolute inset-0" id="chatwidget-container"
-                aria-modal="true">
+                class="absolute inset-0" id="chatwidget-container">
                 @forelse($widgetComponents as $id => $component)
                     <div x-show.immediate="activeWidgetComponent == @js($id)"
                          x-ref="@js($id)"

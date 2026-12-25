@@ -53,6 +53,7 @@
     <button
         type="button"
         wire:loading.attr="disabled"
+        aria-label="{{ __('wirechat::chat.accessibility.download', ['file' => $attachment->original_name]) }}"
         wire:click="download(@js(encrypt($attachment->id)))"
         @class([
             'grid shrink-0 place-items-center rounded-full border p-2 transition-colors disabled:cursor-progress',

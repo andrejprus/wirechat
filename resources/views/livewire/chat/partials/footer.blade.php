@@ -147,7 +147,7 @@
                                     @if (str()->startsWith($mediaItem->getMimeType(), 'image/'))
                                         <div class="relative h-24 sm:h-36 aspect-4/3 " wire:key="media-{{ $mediaItem->getFilename() }}">
                                             {{-- Delete image --}}
-                                            <button wire:loading.attr="disabled"
+                                            <button type="button" aria-label="{{ __('wirechat::chat.accessibility.remove_upload', ['file' => $mediaItem->getClientOriginalName()]) }}" wire:loading.attr="disabled"
                                                 class="disabled:cursor-progress absolute -top-2 -right-2  z-10 dark:text-gray-50"
                                                 @click="removeUpload(@js($mediaItem->getFilename()))">
                                                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
@@ -159,7 +159,7 @@
                                                 </svg>
                                             </button>
                                             <img class="h-full w-full  rounded-lg object-scale-down"
-                                                src="{{ $mediaItem->temporaryUrl() }}" alt="mediaItem">
+                                                src="{{ $mediaItem->temporaryUrl() }}" alt="{{ $mediaItem->getClientOriginalName() }}">
 
                                         </div>
                                     @endif
@@ -167,7 +167,7 @@
                                     {{-- Attachemnt is Video/ --}}
                                     @if (str()->startsWith($mediaItem->getMimeType(), 'video/'))
                                         <div class="relative h-24 sm:h-36 " wire:key="media-{{ $mediaItem->getFilename() }}">
-                                            <button wire:loading.attr="disabled"
+                                            <button type="button" aria-label="{{ __('wirechat::chat.accessibility.remove_upload', ['file' => $mediaItem->getClientOriginalName()]) }}" wire:loading.attr="disabled"
                                                 class="disabled:cursor-progress absolute -top-2 -right-2  z-10 dark:text-gray-50"
                                                 @click="removeUpload(@js($mediaItem->getFilename()))">
                                                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
@@ -188,9 +188,9 @@
 
 
                                 <label wire:loading.class="cursor-progress"
-                                    class="shrink-0 cursor-pointer relative w-16 h-14 rounded-lg  bg-[var(--wc-light-secondary)] dark:bg-[var(--wc-dark-primary)]   hover:bg-[var(--wc-light-primary)] dark:hover:bg-[var(--wc-dark-primary)] border border-[var(--wc-light-secondary)] dark:border-[var(--wc-dark-secondary)]  flex text-center justify-center ">
+                                    class="shrink-0 cursor-pointer relative w-16 h-14 rounded-lg has-focus-visible:ring-2 has-focus-visible:ring-primary-500  bg-[var(--wc-light-secondary)] dark:bg-[var(--wc-dark-primary)]   hover:bg-[var(--wc-light-primary)] dark:hover:bg-[var(--wc-dark-primary)] border border-[var(--wc-light-secondary)] dark:border-[var(--wc-dark-secondary)]  flex text-center justify-center ">
                                     <input wire:loading.attr="disabled"
-                                        @change="handleFileSelect(event, @js(count($media)))" type="file" multiple
+                                        @change="handleFileSelect(event, @js(count($media)))" type="file" multiple aria-label="{{ __('wirechat::chat.accessibility.add_media') }}"
                                            accept="{{ collect($this->panel()->getMediaMimes())->map(fn($ext) => '.' . $ext)->implode(',') }}"
                                            class="sr-only">
                                     <span class="m-auto ">
@@ -220,7 +220,7 @@
                             @foreach ($files as $key => $file)
                                 <div class="relative shrink-0" wire:key="file-{{ $file->getFilename() }}">
                                     {{-- Delete file button --}}
-                                    <button wire:loading.attr="disabled"
+                                    <button type="button" aria-label="{{ __('wirechat::chat.accessibility.remove_upload', ['file' => $file->getClientOriginalName()]) }}" wire:loading.attr="disabled"
                                         class="disabled:cursor-progress absolute -top-2 -right-2  z-10"
                                         @click="removeUpload(@js($file->getFilename()))">
                                         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
@@ -258,13 +258,12 @@
                             {{-- Add more files --}}
                             {{-- TODO @if "( count($media)< $MAXFILES )" to hide upload button when maz files exceeded --}}
                             <label wire:loading.class="cursor-progress"
-                                class="cursor-pointer shrink-0 relative w-16 self-stretch rounded-lg bg-[var(--wc-light-primary)] dark:bg-[var(--wc-dark-primary)]   hover:border-[var(--wc-light-primary)] dark:hover:border-[var(--wc-dark-primary)] border border-[var(--wc-light-secondary)] dark:border-[var(--wc-dark-secondary)]  transition-colors   flex text-center justify-center  ">
+                                class="cursor-pointer shrink-0 relative w-16 self-stretch rounded-lg has-focus-visible:ring-2 has-focus-visible:ring-primary-500 bg-[var(--wc-light-primary)] dark:bg-[var(--wc-dark-primary)]   hover:border-[var(--wc-light-primary)] dark:hover:border-[var(--wc-dark-primary)] border border-[var(--wc-light-secondary)] dark:border-[var(--wc-dark-secondary)]  transition-colors   flex text-center justify-center  ">
                                 <input wire:loading.attr="disabled"
-                                    @change="handleFileSelect(event, @js(count($files)))" type="file" multiple
+                                    @change="handleFileSelect(event, @js(count($files)))" type="file" multiple aria-label="{{ __('wirechat::chat.accessibility.add_files') }}"
                                        accept="{{ collect($this->panel()->getFileMimes())->map(fn($ext) => '.' . $ext)->implode(',') }}"
 
-                                       class="sr-only"
-                                    hidden>
+                                       class="sr-only">
                                 <span class="  m-auto">
 
                                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"
@@ -290,7 +289,7 @@
                             <h6 class="text-sm">
                                     {{ $replyMessage?->ownedBy($this->auth) ? __('wirechat::chat.labels.replying_to_yourself'): __('wirechat::chat.labels.replying_to',['participant'=>$replyMessage->sendable?->wirechat_name])  }}
                             </h6>
-                            <button wire:loading.attr="disabled" wire:click="removeReply()"
+                            <button type="button" aria-label="{{ __('wirechat::chat.accessibility.cancel_reply') }}" wire:loading.attr="disabled" wire:click="removeReply()"
                                 class="disabled:cursor-progress">
                                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
                                     stroke-width="2" stroke="currentColor" class="w-5 h-5">
@@ -353,7 +352,7 @@
                     @if($hasEmojiPicker)
                     {{-- Emoji Triggger icon --}}
                     <div class="w-10 hidden sm:flex max-w-fit  items-center">
-                        <button wire:loading.attr="disabled" type="button" dusk="emoji-trigger-button"
+                        <button wire:loading.attr="disabled" type="button" dusk="emoji-trigger-button" aria-label="{{ __('wirechat::chat.accessibility.emoji') }}" aria-expanded="false" x-bind:aria-expanded="openEmojiPicker.toString()"
                                 x-on:keydown.escape.stop=" openEmojiPicker=false"
                             @click="openEmojiPicker = ! openEmojiPicker" id="emojipickerbutton"
                             class="cursor-pointer hover:scale-105 transition-transform disabled:cursor-progress rounded-full p-px dark:border-gray-700">
@@ -361,9 +360,8 @@
                                 viewBox="0 0 24 24" height="24" width="24"
                                 preserveAspectRatio="xMidYMid meet"
                                 class="w-7 h-7 text-gray-600 dark:text-gray-300 srtoke-[1.3] dark:stroke-[1.2]"
-                                version="1.1" x="0px" y="0px" enable-background="new 0 0 24 24">
-                                <title>smiley</title>
-                                <path fill="currentColor"
+                                aria-hidden="true" version="1.1" x="0px" y="0px" enable-background="new 0 0 24 24">
+                                                                <path fill="currentColor"
                                     d="M9.153,11.603c0.795,0,1.439-0.879,1.439-1.962S9.948,7.679,9.153,7.679 S7.714,8.558,7.714,9.641S8.358,11.603,9.153,11.603z M5.949,12.965c-0.026-0.307-0.131,5.218,6.063,5.551 c6.066-0.25,6.066-5.551,6.066-5.551C12,14.381,5.949,12.965,5.949,12.965z M17.312,14.073c0,0-0.669,1.959-5.051,1.959 c-3.505,0-5.388-1.164-5.607-1.959C6.654,14.073,12.566,15.128,17.312,14.073z M11.804,1.011c-6.195,0-10.826,5.022-10.826,11.217 s4.826,10.761,11.021,10.761S23.02,18.423,23.02,12.228C23.021,6.033,17.999,1.011,11.804,1.011z M12,21.354 c-5.273,0-9.381-3.886-9.381-9.159s3.942-9.548,9.215-9.548s9.548,4.275,9.548,9.548C21.381,17.467,17.273,21.354,12,21.354z  M15.108,11.603c0.795,0,1.439-0.879,1.439-1.962s-0.644-1.962-1.439-1.962s-1.439,0.879-1.439,1.962S14.313,11.603,15.108,11.603z">
                                 </path>
                             </svg>
@@ -376,7 +374,7 @@
                     @if (count($this->media) == 0 && count($this->files) == 0 && $this->panel()->hasAttachments())
                         <x-wirechat::popover position="top" popoverOffset="70">
 
-                            <x-slot name="trigger" wire:loading.attr="disabled">
+                            <x-slot name="trigger" wire:loading.attr="disabled" aria-label="{{ __('wirechat::chat.accessibility.attach') }}">
                                 <span dusk="upload-trigger-button">
 
                                     {{-- <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
@@ -420,10 +418,10 @@
 
                                                accept="{{ collect($this->panel()->getFileMimes())->map(fn($ext) => '.' . $ext)->implode(',') }}"
 
-                                               class="sr-only" style="display: none">
+                                               class="sr-only peer">
 
                                         <div
-                                            class="w-full  flex items-center gap-3 px-1.5 py-2 rounded-md hover:bg-[var(--wc-light-primary)] dark:hover:bg-[var(--wc-dark-primary)] cursor-pointer">
+                                            class="w-full  flex items-center gap-3 px-1.5 py-2 rounded-md peer-focus-visible:ring-2 peer-focus-visible:ring-primary-500 hover:bg-[var(--wc-light-primary)] dark:hover:bg-[var(--wc-dark-primary)] cursor-pointer">
 
                                             <span>
                                                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
@@ -454,10 +452,10 @@
                                             multiple
                                                accept="{{ collect($this->panel()->getMediaMimes())->map(fn($ext) => '.' . $ext)->implode(',') }}"
 
-                                               class="sr-only" style="display: none">
+                                               class="sr-only peer">
 
                                         <div
-                                            class="w-full flex items-center gap-3 px-1.5 py-2 rounded-md hover:bg-[var(--wc-light-primary)] dark:hover:bg-[var(--wc-dark-primary)] cursor-pointer">
+                                            class="w-full flex items-center gap-3 px-1.5 py-2 rounded-md peer-focus-visible:ring-2 peer-focus-visible:ring-primary-500 hover:bg-[var(--wc-light-primary)] dark:hover:bg-[var(--wc-dark-primary)] cursor-pointer">
 
                                             <span class="">
                                                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
@@ -487,7 +485,7 @@
 
                     <div @class(['flex min-w-0 w-full items-center rounded-[1.5rem] px-1 bg-[var(--wc-light-secondary)] dark:bg-[var(--wc-dark-primary)] ring-primary-500/40 focus-within:ring-2'])>
                         <textarea @focus-input-field.window="$el.focus()" autocomplete="off" x-model='body' x-ref="body"
-                            wire:loading.delay.longest.attr="disabled" wire:target="sendMessage" id="chat-input-field" autofocus
+                            wire:loading.delay.longest.attr="disabled" wire:target="sendMessage" id="chat-input-field" autofocus aria-label="{{ __('wirechat::chat.accessibility.message') }}"
                             type="text" name="message" placeholder="{{ __('wirechat::chat.inputs.message.placeholder') }}" maxlength="{{ $this->panel()->getMaxMessageLength() }}" rows="1"
                             @input="$el.style.height = 'auto'; $el.style.height = $el.scrollHeight + 'px';"
                             @keydown.shift.enter.prevent="insertNewLine($el)"
@@ -543,7 +541,7 @@
                             <button
                                 x-show="((body?.trim()?.length>0) ||  $wire.media.length > 0 || $wire.files.length > 0 )"
                                 wire:loading.attr="disabled" wire:target="sendMessage" type="submit"
-                                id="sendMessageButton" class="grid size-10 place-items-center rounded-full bg-(--primary-600) cursor-pointer transition hover:brightness-110 ml-auto disabled:cursor-progress outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2">
+                                id="sendMessageButton" aria-label="{{ __('wirechat::chat.accessibility.send') }}" class="grid size-10 place-items-center rounded-full bg-(--primary-600) cursor-pointer transition hover:brightness-110 ml-auto disabled:cursor-progress outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2">
 
                                 <svg class="size-4.5 text-white  dark:text-gray-200" xmlns="http://www.w3.org/2000/svg"
                                     width="36" height="36" viewBox="0 0 24 24" fill="none"
@@ -561,7 +559,7 @@
                                 <button
                                     x-show="!((body?.trim()?.length>0) || $wire.media.length > 0 || $wire.files.length > 0 )"
                                     wire:loading.attr="disabled" wire:target="sendLike" wire:click='sendLike()'
-                                    dusk="heart-button"
+                                    dusk="heart-button" aria-label="{{ __('wirechat::chat.accessibility.send_like') }}"
                                     type="button" class="hover:scale-105 cursor-pointer group disabled:cursor-progress">
 
                                     <!-- outlined heart -->

@@ -13,12 +13,12 @@
     @endphp
 
     <section class="flex gap-3 z-10 items-center px-7 py-3 sticky top-0 bg-[var(--wc-light-primary)] dark:bg-[var(--wc-dark-primary)]">
-        <button wire:click="$dispatch('closeChatDrawer')" class="cursor-pointer rounded-full p-1.5 transition-colors hover:bg-zinc-100 dark:hover:bg-zinc-800 outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500"> <svg class="size-5"
+        <button type="button" aria-label="{{ __('wirechat::chat.accessibility.close') }}" wire:click="$dispatch('closeChatDrawer')" class="cursor-pointer rounded-full p-1.5 transition-colors hover:bg-zinc-100 dark:hover:bg-zinc-800 outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500"> <svg class="size-5"
                 xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8"
                 stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
             </svg> </button>
-        <h3 class="text-[15px] font-semibold">{{__('wirechat::chat.group.info.heading.label')}}</h3>
+        <h3 data-wc-dialog-title id="wc-title-{{ $this->getId() }}" class="text-[15px] font-semibold">{{__('wirechat::chat.group.info.heading.label')}}</h3>
     </section>
     {{-- Details --}}
     <header>
@@ -29,7 +29,7 @@
 
                 {{-- Avatar --}}
                 <section class="mx-auto items-center justify-center grid">
-                    <div @dusk="edit_avatar_label" class="relative  h-32 w-32 overflow-clip mx-auto rounded-full">
+                    <div @dusk="edit_avatar_label" class="relative  h-32 w-32 overflow-clip mx-auto rounded-full has-focus-visible:ring-2 has-focus-visible:ring-primary-500">
 
                         <label wire:target="photo" wire:loading.class="cursor-not-allowed" for="photo"
                             class=" cursor-pointer w-full h-full">
@@ -37,7 +37,7 @@
                                 :src="$cover_url" class="w-full h-full absolute inset-0" />
                         </label>
                         <input accept=".jpg,.jpeg,.png,.webp" wire:loading.attr="disabled" id="photo"
-                            wire:model="photo" dusk="add_photo_field" type="file" hidden>
+                            wire:model="photo" dusk="add_photo_field" type="file" class="sr-only" aria-label="{{ __('wirechat::chat.accessibility.group_photo') }}">
 
 
                         @if (empty($cover_url))
@@ -53,7 +53,7 @@
 
                             </label>
                         @else
-                            <button type="button" wire:target="photo" wire:loading.attr="disabled"
+                            <button type="button" aria-label="{{ __('wirechat::chat.accessibility.delete_photo') }}" wire:target="photo" wire:loading.attr="disabled"
                                 class="disabled:cursor-not-allowed bottom-0 inset-x-0 bg-gray-500/40 hover:bg-gray-500/80 m-0 p-0 border-0  dark:bg-white/40  dark:hover:bg-gray-700 transition-colors  text-red-800 flex items-center justify-center  absolute "
                                 wire:confirm="Are you sure you want to delete photo ?" wire:click="deletePhoto">
                                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
@@ -85,7 +85,7 @@
                                 <h4 dusk="form_group_name_when_not_editing" class="font-medium  wrap-anywhere   whitespace-pre-line   text-2xl ">{{ $groupName }} </h4>
                             </div>
 
-                            <input x-cloak maxlength="110" x-show="editing" id='groupName' type="text"
+                            <input x-cloak maxlength="110" x-show="editing" id='groupName' type="text" aria-label="{{ __('wirechat::chat.group.info.inputs.name.label') }}"
                                 wire:model='groupName'
                                 class="resize-none text-2xl font-medium  border-0 px-0 py-0 py-0 border-b border-[var(--wc-light-border)] dark:border-[var(--wc-dark-border)]  bg-inherit dark:text-white outline-hidden w-full focus:outline-hidden  focus:ring-0 hover:ring-0">
 
@@ -98,7 +98,7 @@
                         {{-- Right Side --}}
                         <span class="flex items-center justify-end">
 
-                            <button type="button" @click="editing=true" x-show="!editing">
+                            <button type="button" aria-label="{{ __('wirechat::chat.accessibility.edit_group_name') }}" @click="editing=true" x-show="!editing">
                                 {{-- pencil/edit --}}
                                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"
                                     class="size-6  w-5 h-5">
@@ -108,7 +108,7 @@
 
                             </button>
 
-                            <button x-cloak @click="$wire.saveDescription(); editing=false" x-show="editing">
+                            <button x-cloak aria-label="{{ __('wirechat::chat.accessibility.save_group_name') }}" @click="$wire.saveDescription(); editing=false" x-show="editing">
                                 {{-- check/submit --}}
                                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
                                     fill="currentColor" class="bi bi-check-lg w-5 h-5" viewBox="0 0 16 16">
@@ -144,7 +144,7 @@
                                 @endif
                             </div>
 
-                            <textarea x-ref="groupDescriptionInput" x-cloak maxlength="501" x-show="editing" id='description' type="text" wire:model.live.blur='description'
+                            <textarea x-ref="groupDescriptionInput" x-cloak maxlength="501" x-show="editing" id='description' type="text" aria-label="{{ __('wirechat::chat.group.info.inputs.description.label') }}" wire:model.live.blur='description'
                                 class="resize-none font-medium w-full border-0 px-0 py-0 py-0 border-b border-[var(--wc-light-border)] dark:border-[var(--wc-dark-border)] bg-inherit dark:text-white outline-hidden w-full focus:outline-hidden  focus:ring-0 hover:ring-0">
                             </textarea>
 
@@ -156,7 +156,7 @@
                         {{-- Right Side --}}
                         <span class="flex items-center justify-end">
 
-                            <button @click="editing=true" x-show="!editing">
+                            <button type="button" aria-label="{{ __('wirechat::chat.accessibility.edit_description') }}" @click="editing=true" x-show="!editing">
                                 {{-- pencil/edit --}}
                                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"
                                     class="size-6  w-5 h-5">
@@ -166,7 +166,7 @@
 
                             </button>
 
-                            <button x-cloak @click="$wire.saveDescription($refs.groupDescriptionInput?.value ?? ''); editing=false" x-show="editing">
+                            <button type="button" x-cloak aria-label="{{ __('wirechat::chat.accessibility.save_description') }}" @click="$wire.saveDescription($refs.groupDescriptionInput?.value ?? ''); editing=false" x-show="editing">
                                 {{-- check --}}
                                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
                                     fill="currentColor" class="bi bi-check-lg w-5 h-5" viewBox="0 0 16 16">

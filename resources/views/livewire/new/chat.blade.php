@@ -7,11 +7,13 @@
         <header class=" sticky top-0 bg-[var(--wc-light-primary)] dark:bg-[var(--wc-dark-primary)] z-10 pt-3 pb-1">
             <div class="flex justify-between items-center justify-between pb-2">
 
-                <h3 class="text-lg font-semibold">{{__('wirechat::new.chat.labels.heading') }}</h3>
+                <h3 data-wc-dialog-title id="wc-title-{{ $this->getId() }}" class="text-lg font-semibold">{{__('wirechat::new.chat.labels.heading') }}</h3>
 
                 <x-wirechat::actions.close-modal>
                     <button
                         dusk="close_modal_button"
+                        type="button"
+                        aria-label="{{ __('wirechat::chat.accessibility.close') }}"
                         class="p-2  text-gray-600 hover:bg-[var(--wc-light-secondary)] dark:hover:bg-[var(--wc-dark-secondary)] dark:hover:text-white rounded-full hover:text-gray-800 ">
                         <svg class="w-5 h-5 cursor-pointer" xmlns="http://www.w3.org/2000/svg" fill="none"
                              viewBox="0 0 24 24" stroke-width="1.2" stroke="currentColor">
@@ -25,7 +27,7 @@
 
             <section
                 class="flex items-center rounded-full px-2 bg-[var(--wc-light-secondary)] dark:bg-[var(--wc-dark-secondary)] ring-primary-500/60 focus-within:ring-2">
-                <input dusk="search_users_field" autofocus type="search" id="users-search-field"
+                <input dusk="search_users_field" autofocus type="search" aria-label="{{ __('wirechat::new.chat.inputs.search.placeholder') }}" id="users-search-field"
                        wire:model.live.debounce='search' autocomplete="off"
                        placeholder="{{__('wirechat::new.chat.inputs.search.placeholder')}}"
                        class="wc-input w-full border-0 py-2 px-2 text-sm bg-transparent dark:bg-transparent outline-hidden focus:outline-hidden focus:ring-0 focus:shadow-none hover:ring-0">
@@ -65,20 +67,23 @@
 
                         @foreach ($users as $key => $user)
                             <li wire:key="user-{{ md5((string) $user['type']) }}-{{ $user['id'] }}"
-                                wire:click="createConversation(@js((string) $user['id']), @js($user['type']))"
-                                class="flex cursor-pointer group gap-2 items-center p-2">
+                                class="flex">
+                                <button type="button"
+                                    wire:click="createConversation(@js((string) $user['id']), @js($user['type']))"
+                                    class="flex w-full cursor-pointer group gap-2 items-center p-2 text-start rounded-lg outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-500">
 
-                                <x-wirechat::avatar :src="$user['wirechat_avatar_url']" class="w-10 h-10"/>
+                                    <x-wirechat::avatar :src="$user['wirechat_avatar_url']" class="w-10 h-10"/>
 
-                                <div class="min-w-0">
-                                    <p class="group-hover:underline transition-all truncate">
-                                        {{ $user['wirechat_name'] }}</p>
+                                    <span class="block min-w-0">
+                                        <span class="block group-hover:underline transition-all truncate">
+                                            {{ $user['wirechat_name'] }}</span>
 
-                                    @if (filled($user['wirechat_subtitle'] ?? null))
-                                        <p class="truncate text-sm text-gray-500 dark:text-gray-400">
-                                            {{ $user['wirechat_subtitle'] }}</p>
-                                    @endif
-                                </div>
+                                        @if (filled($user['wirechat_subtitle'] ?? null))
+                                            <span class="block truncate text-sm text-gray-500 dark:text-gray-400">
+                                                {{ $user['wirechat_subtitle'] }}</span>
+                                        @endif
+                                    </span>
+                                </button>
 
                             </li>
                         @endforeach

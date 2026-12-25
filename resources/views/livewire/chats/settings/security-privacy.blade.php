@@ -8,7 +8,7 @@
             <button type="button" x-on:click="$dispatch('closeChatListDrawer')" class="inline-flex size-9 items-center justify-center rounded-full text-zinc-500 transition hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100" aria-label="{{ __('wirechat::chats.settings.actions.back.label') }}">
                 <x-wirechat::icons.chevron-left class="size-5" />
             </button>
-            <h2 class="truncate text-left text-lg font-semibold" dusk="settings-security-privacy-heading">
+            <h2 data-wc-dialog-title id="wc-title-{{ $this->getId() }}" class="truncate text-left text-lg font-semibold" dusk="settings-security-privacy-heading">
                 {{ __('wirechat::chats.settings.security_privacy.heading') }}
             </h2>
         </div>
@@ -42,6 +42,7 @@
                         wire:click="toggleGroupsCanAddMe"
                         aria-pressed="{{ $groupsCanAddMe ? 'true' : 'false' }}"
                         dusk="settings-security-privacy-groups-add-me-toggle"
+                        aria-label="{{ __('wirechat::chats.settings.security_privacy.groups.options.add_me.label') }}"
                     >
                         <span class="absolute left-0 top-0.5 size-5 rounded-full bg-white shadow transition" @style(['transform: translateX(1.375rem)' => $groupsCanAddMe, 'transform: translateX(0.125rem)' => ! $groupsCanAddMe])></span>
                     </button>
@@ -70,6 +71,7 @@
                     wire:click="toggleReadReceipts"
                     aria-pressed="{{ $readReceipts ? 'true' : 'false' }}"
                     dusk="settings-security-privacy-read-receipts-toggle"
+                    aria-label="{{ __('wirechat::chats.settings.security_privacy.read_receipts.options.share.label') }}"
                 >
                     <span class="absolute left-0 top-0.5 size-5 rounded-full bg-white shadow transition" @style(['transform: translateX(1.375rem)' => $readReceipts, 'transform: translateX(0.125rem)' => ! $readReceipts])></span>
                 </button>

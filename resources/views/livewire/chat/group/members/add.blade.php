@@ -4,7 +4,7 @@
     <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-2 pb-2 [&>:first-child]:justify-self-start [&>:last-child]:justify-self-end">
 
         <x-wirechat::actions.close-modal>
-        <button
+        <button type="button" aria-label="{{ __('wirechat::chat.accessibility.back') }}"
             class="p-2 ml-0 text-gray-600  hover:bg-[var(--wc-light-secondary)] dark:hover:bg-[var(--wc-dark-secondary)] dark:hover:text-white rounded-full hover:text-gray-800">
             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
                 stroke="currentColor" class=" w-5 h-5">
@@ -14,7 +14,7 @@
         </button>
         </x-wirechat::actions.close-modal>
 
-        <h3  class="text-sm text-center font-semibold "  ><span>{{__('wirechat::chat.group.add_members.heading.label')}} </span> <span class="whitespace-nowrap">{{$newTotalCount}} / {{$maxGroupMembers}}</span></h3>
+        <h3 data-wc-dialog-title id="wc-title-{{ $this->getId() }}"  class="text-sm text-center font-semibold "  ><span>{{__('wirechat::chat.group.add_members.heading.label')}} </span> <span class="whitespace-nowrap">{{$newTotalCount}} / {{$maxGroupMembers}}</span></h3>
 
         <button
             wire:click="save"
@@ -45,7 +45,7 @@
     </div>
 
     <section class="flex flex-wrap items-center px-0 border-b border-zinc-200 dark:border-zinc-700">
-        <input type="search" id="users-search-field" wire:model.live.debounce='search' autocomplete="off"
+        <input type="search" id="users-search-field" aria-label="{{ __('wirechat::chat.group.add_members.inputs.search.placeholder') }}" wire:model.live.debounce='search' autocomplete="off"
             placeholder="{{ __('wirechat::chat.group.add_members.inputs.search.placeholder') }}"
             class="wc-input  w-full border-0 w-auto p-1 dark:bg-none dark:bg-transparent outline-hidden focus:outline-hidden bg-none rounded-lg focus:ring-0 hover:ring-0">
     </section>
@@ -86,15 +86,13 @@
                         {{ $member->wirechat_name }}
                         <button type="button"
                             wire:click="toggleMember(@js((string) $member->getKey()), @js($member->getMorphClass()))"
-                            class="flex items-center p-1 ms-2 text-sm text-gray-400 bg-transparent rounded-xs hover:bg-gray-200 hover:text-gray-900 dark:hover:bg-gray-600 dark:hover:text-gray-300"
-                            aria-label="Remove">
+                            class="relative after:absolute after:-inset-1 flex items-center p-1 ms-2 text-sm text-gray-400 bg-transparent rounded-xs hover:bg-gray-200 hover:text-gray-900 dark:hover:bg-gray-600 dark:hover:text-gray-300"
+                            aria-label="{{ __('wirechat::chat.accessibility.remove_member', ['member' => $member->wirechat_name]) }}">
                             <svg class="w-2 h-2" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"
                                 fill="none" viewBox="0 0 14 14">
                                 <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
                                     stroke-width="2" d="m1 1 6 6m0 0 6 6M7 7l6-6M7 7l-6 6" />
                             </svg>
-                            <span class="sr-only">Remove badge</span>
-
                         </button>
                     </li>
                 @endforeach
@@ -129,14 +127,17 @@
                             'cursor-pointer' => ! $isBanned && ! $needsContact,
                         ])>
 
-                        <label
+                        <button type="button"
                         {{-- The wire:click attribute is only rendered if $isAlreadyAParticipant is false. --}}
                          @if (!$isAlreadyAParticipant && ! $needsContact)
                          wire:click="toggleMember(@js((string) $user['id']), @js($user['type']))"
+                         aria-pressed="{{ $selectedMembers->contains(fn($member) => (string) $member->getKey() === (string) $user['id'] && $member->getMorphClass() === $user['type']) ? 'true' : 'false' }}"
+                         @else
+                         aria-disabled="true"
                          @endif
 
                             @class([
-                                'flex gap-2 items-center w-full min-w-0',
+                                'flex gap-2 items-center w-full min-w-0 text-start rounded-lg outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500',
                                 'cursor-not-allowed' => $isBanned || $needsContact,
                                 'cursor-pointer' => ! $isBanned && ! $needsContact,
                             ])>
@@ -182,7 +183,7 @@
                                     </svg>
                                 @endif
                             </div>
-                        </label>
+                        </button>
 
                     </li>
                 @endforeach

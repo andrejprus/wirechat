@@ -45,7 +45,7 @@ x-init="
 "
 class="relative overflow-visible">
 
-<button {{$trigger->attributes->class(["flex items-center cursor-pointer hover:scale-105 transition-transform justify-center disabled:cursor-progress"] )}} type="button" x-ref="popoverButton" @click="popoverOpen=!popoverOpen">
+<button {{$trigger->attributes->class(["flex items-center cursor-pointer hover:scale-105 transition-transform justify-center disabled:cursor-progress"] )}} type="button" x-ref="popoverButton" @click="popoverOpen=!popoverOpen" aria-expanded="false" x-bind:aria-expanded="popoverOpen.toString()">
      {{$trigger}}
 </button>
 
@@ -55,10 +55,10 @@ class="relative overflow-visible">
 
     x-init="setTimeout(function(){ popoverHeightCalculate(); }, 100);"
     @click.away="popoverOpen=false;"
-    @keydown.escape.window="popoverOpen=false"
+    @keydown.escape.window="if (popoverOpen && $root.contains(document.activeElement)) $refs.popoverButton.focus(); popoverOpen=false"
     class=" min-w-[13rem]  max-w-fit " 
     x-cloak
-    @click="popoverOpen=false" >
+    @click="popoverOpen=false; if ($event.detail === 0) $refs.popoverButton.focus()" >
     <div 
     
     

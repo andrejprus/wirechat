@@ -2,12 +2,12 @@
 
 
     <section class="flex gap-3 z-10 items-center px-7 py-3 sticky top-0 bg-[var(--wc-light-primary)] dark:bg-[var(--wc-dark-primary)]">
-        <button wire:click="$dispatch('closeChatDrawer')" class="cursor-pointer rounded-full p-1.5 transition-colors hover:bg-zinc-100 dark:hover:bg-zinc-800 outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500"> <svg class="size-5"
+        <button type="button" aria-label="{{ __('wirechat::chat.accessibility.close') }}" wire:click="$dispatch('closeChatDrawer')" class="cursor-pointer rounded-full p-1.5 transition-colors hover:bg-zinc-100 dark:hover:bg-zinc-800 outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500"> <svg class="size-5"
                 xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8"
                 stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
             </svg> </button>
-        <h3 class="text-[15px] font-semibold">{{ __('wirechat::chat.info.heading.label') }}</h3>
+        <h3 data-wc-dialog-title id="wc-title-{{ $this->getId() }}" class="text-[15px] font-semibold">{{ __('wirechat::chat.info.heading.label') }}</h3>
     </section>
     {{-- Details --}}
 
@@ -17,7 +17,8 @@
 
                 <div class="mx-auto items-center justify-center grid">
 
-                    <a href="{{ $receiver?->wirechat_profile_url }}">
+                    {{-- Same target as the named link below. --}}
+                    <a href="{{ $receiver?->wirechat_profile_url }}" tabindex="-1" aria-hidden="true">
                         <x-wirechat::avatar :src="$wirechat_avatar_url" class=" h-32 w-32 mx-auto" />
                     </a>
                 </div>

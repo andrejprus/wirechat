@@ -25,18 +25,18 @@
 
 <div class=" max-w-xl rounded-xl border border-[var(--wc-light-border)] dark:border-[var(--wc-dark-border)] bg-[var(--wc-light-primary)] dark:bg-[var(--wc-dark-primary)] p-6 text-zinc-900 shadow-xl dark:text-white">
     <div class="flex items-center justify-between gap-4">
-        <button type="button" x-on:click="$dispatch('closeWirechatModal')" class="rounded-full p-2 text-zinc-500 transition hover:bg-[var(--wc-light-secondary)] dark:hover:bg-[var(--wc-dark-secondary)]">
+        <button type="button" aria-label="{{ __('wirechat::chat.accessibility.close') }}" x-on:click="$dispatch('closeWirechatModal')" class="rounded-full p-2 text-zinc-500 transition hover:bg-[var(--wc-light-secondary)] dark:hover:bg-[var(--wc-dark-secondary)]">
             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" class="h-6 w-6">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
             </svg>
         </button>
-        <h3 class="text-lg font-semibold">{{ __('wirechat::chat.group.invite_link.create.heading.label') }}</h3>
+        <h3 data-wc-dialog-title id="wc-title-{{ $this->getId() }}" class="text-lg font-semibold">{{ __('wirechat::chat.group.invite_link.create.heading.label') }}</h3>
         <span class="w-10"></span>
     </div>
 
     <div class="mt-6 space-y-6">
         <div>
-            <input type="text" wire:model.live="name" maxlength="120" placeholder="{{ __('wirechat::chat.group.invite_link.create.inputs.name.placeholder') }}"
+            <input type="text" aria-label="{{ __('wirechat::chat.accessibility.link_name') }}" wire:model.live="name" maxlength="120" placeholder="{{ __('wirechat::chat.group.invite_link.create.inputs.name.placeholder') }}"
                 class="wc-input w-full rounded-lg border border-[var(--wc-light-border)] bg-[var(--wc-light-primary)] px-4 py-3 text-base dark:border-[var(--wc-dark-border)] dark:bg-[var(--wc-dark-primary)]">
             <p class="mt-2 text-xs text-zinc-500 dark:text-zinc-400">{{ __('wirechat::chat.group.invite_link.create.inputs.name.helper_text') }}</p>
             @error('name')
@@ -52,6 +52,7 @@
                 <div class="w-full">
                     <input
                         wire:key="expiry-slider"
+                        aria-label="{{ __('wirechat::chat.group.invite_link.create.sections.expiry.label') }}"
                         type="range"
                         min="0"
                         max="{{ count($expirySliderKeys) - 1 }}"
@@ -88,6 +89,7 @@
                 <div class=" w-full">
                     <input
                         wire:key="usage-slider"
+                        aria-label="{{ __('wirechat::chat.group.invite_link.create.sections.usage.label') }}"
                         type="range"
                         min="0"
                         max="{{ count($usageSliderKeys) - 1 }}"

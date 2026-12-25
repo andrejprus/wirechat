@@ -690,4 +690,40 @@ return [
 
     ],
 
+    /**-------------------------
+     * Accessible names of controls without visible text
+     *------------------------*/
+    'accessibility' => [
+        'close' => 'Close',
+        'back' => 'Back',
+        'message' => 'Message',
+        'chat_options' => 'Chat options',
+        'more_options' => 'More options',
+        'new_chat' => 'New chat',
+        'home' => 'Home',
+        'emoji' => 'Emoji',
+        'attach' => 'Attach',
+        'send' => 'Send',
+        'send_like' => 'Send a like',
+        'remove_upload' => 'Remove :file',
+        'cancel_reply' => 'Cancel reply',
+        'play' => 'Play video',
+        'pause' => 'Pause video',
+        'mute' => 'Mute video',
+        'download' => 'Download :file',
+        'add_media' => 'Add photos and videos',
+        'add_files' => 'Add files',
+        'group_photo' => 'Group photo',
+        'delete_photo' => 'Delete photo',
+        'edit_group_name' => 'Edit group name',
+        'save_group_name' => 'Save group name',
+        'edit_description' => 'Edit description',
+        'save_description' => 'Save description',
+        'link_options' => 'Link options',
+        'link_name' => 'Link name',
+        'remove_member' => 'Remove :member',
+        'member_actions' => 'Actions for :member',
+        'search_conversations' => 'Search conversations',
+    ],
+
 ];
