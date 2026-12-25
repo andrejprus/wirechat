@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\User;
 use Livewire\Livewire;
 use Wirechat\Wirechat\Events\MessageCreated;
 use Wirechat\Wirechat\Events\MessageDeleted;
@@ -8,7 +9,6 @@ use Wirechat\Wirechat\Livewire\Chat\Group\Info;
 use Wirechat\Wirechat\Livewire\Chat\Group\Join\Requests;
 use Wirechat\Wirechat\Livewire\Chat\Group\Links\Create;
 use Wirechat\Wirechat\Livewire\Chat\Group\Members\Members;
-use App\Models\User;
 
 /** A broadcast event as the browser delivers it to the component. */
 function echoCall(int $conversationId, string $event, array $payload): array
