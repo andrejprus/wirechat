@@ -22,7 +22,8 @@ Five models expose their structured JSON column as a value object, under a secon
 | `JoinRequest` | `typed_data` | `Support\JoinRequestData` | `data` |
 
 - Reading always returns an object; for an empty or unreadable column it holds nothing (settings: the defaults). It is a copy: assign it back to change the column, for example `$s = $setting->typed_data; $s->sound_enabled = false; $setting->typed_data = $s;`. Assigning equal data writes nothing.
-- Assigning takes the value object, an array or `null`. Keys a value object does not know are kept.
+- Assigning takes the value object, an array or `null`. Keys a value object does not know are kept when assigning it. (Saving through the settings screens or `Wirechat::settings()` tooling still writes only the changed settings and deletes the row when all are default, as before.)
+- The attributes are not fillable: `create()`, `update()` and `fill()` ignore them by default. Assign the property or use `forceFill()`, or pass `data` / `meta`.
 - The new attributes are not part of `toArray()` or JSON, so API responses and broadcasts are unchanged.
 - **Reserved names:** a model override with its own column, accessor or relation called `typed_data` / `typed_meta` collides with these.
 - Model overrides keep them when they redeclare `$casts`, and may cast `data` / `meta` differently.
