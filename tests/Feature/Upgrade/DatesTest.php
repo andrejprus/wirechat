@@ -4,7 +4,9 @@ use App\Models\User;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Log;
 use Wirechat\Wirechat\Events\NotifyParticipant;
+use Wirechat\Wirechat\Jobs\DeleteExpiredMessagesJob;
 use Wirechat\Wirechat\Jobs\NotifyParticipants;
+use Wirechat\Wirechat\Models\Message;
 
 // Carbon 3 (Laravel 12 guide): diffIn*() returns a signed float.
 
@@ -42,3 +44,21 @@ test('a notification job older than 60 seconds is deleted without notifying', fu
     $job->assertDeleted();
     Log::shouldHaveReceived('error')->with("Participants not notified : Job older than {$seconds}seconds")->once();
 })->with([61, 3600]);
+
+test('a disappearing message is removed only after its duration', function (int $seconds, int $left) {
+    $this->freezeSecond();
+
+    $sender = User::factory()->create();
+    $conversation = $sender->sendMessageTo(User::factory()->create(), 'first')->conversation;
+    $conversation->turnOnDisappearing(3600);
+    $this->travel(1)->seconds();
+    $message = $sender->sendMessageTo($conversation, 'gone later');
+
+    $this->travel($seconds)->seconds();
+    (new DeleteExpiredMessagesJob)->handle();
+
+    expect(Message::withoutGlobalScopes()->withTrashed()->whereKey($message->getKey())->count())->toBe($left);
+})->with([
+    'inside the duration' => [3600, 1],
+    'past the duration' => [3601, 0],
+]);

@@ -74,13 +74,9 @@ trait InteractsWithLinks
         }
 
         // Validate each label (RFC-ish): a-z0-9, hyphen not at ends, length 1..63
-        foreach ($labels as $label) {
-            if ($label === '' || strlen($label) > 63) {
-                return false;
-            }
-            if (! preg_match('/^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/', $label)) {
-                return false;
-            }
+        if (! array_all($labels, fn (string $label): bool => strlen($label) <= 63
+            && preg_match('/^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/', $label) === 1)) {
+            return false;
         }
 
         // --- Chat heuristics to avoid auto-linking random "word.tld" ---
@@ -271,13 +267,9 @@ trait InteractsWithLinks
             return false;
         }
 
-        foreach ($labels as $label) {
-            if ($label === '' || strlen($label) > 63) {
-                return false;
-            }
-            if (! preg_match('/^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/', $label)) {
-                return false;
-            }
+        if (! array_all($labels, fn (string $label): bool => strlen($label) <= 63
+            && preg_match('/^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/', $label) === 1)) {
+            return false;
         }
 
         return $local !== '';

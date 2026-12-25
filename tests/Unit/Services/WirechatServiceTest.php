@@ -393,6 +393,20 @@ describe('WirechatService Model Resolution', function () {
                 ->toContain('mailto:foo@example.com?subject=Hello');
         });
 
+        it('refuses a host or email domain with one bad label', function (string $text) {
+            config([
+                'wirechat.message_url_parsing.allow_bare_domains' => true,
+                'wirechat.message_url_parsing.allowed_tlds' => ['com'],
+            ]);
+
+            expect(Wirechat::containsLink($text))->toBeFalse();
+        })->with([
+            'hyphen ending a label' => ['www.bad-.example.com'],
+            'label over 63 characters' => ['www.'.str_repeat('a', 64).'.com'],
+            'empty label' => ['www..example.com'],
+            'email domain' => ['foo@bad-.example.com'],
+        ]);
+
         it('linkifies localhost or ip hosts in local/testing', function () {
             config([
                 'wirechat.message_url_parsing.allow_bare_domains' => true,

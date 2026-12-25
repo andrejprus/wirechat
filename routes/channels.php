@@ -46,14 +46,8 @@ foreach ($panels as $panel) {
         // If $user is already authenticated by the application's broadcast auth, use it
         if (! $user) {
             // Fallback to checking each guard defined in the panel
-            $authenticatedUser = null;
-            foreach ($guards as $guard) {
-                if (Auth::guard($guard)->check()) {
-                    $authenticatedUser = Auth::guard($guard)->user();
-                    break;
-                }
-            }
-            $user = $authenticatedUser ?? null;
+            $guard = array_find($guards, fn ($guard): bool => Auth::guard($guard)->check());
+            $user = $guard === null ? null : Auth::guard($guard)->user();
 
             if (! $user) {
                 return false;
@@ -77,14 +71,8 @@ foreach ($panels as $panel) {
         // If $user is already authenticated by the application's broadcast auth, use it
         if (! $user) {
             // Fallback to checking each guard defined in the panel
-            $authenticatedUser = null;
-            foreach ($guards as $guard) {
-                if (Auth::guard($guard)->check()) {
-                    $authenticatedUser = Auth::guard($guard)->user();
-                    break;
-                }
-            }
-            $user = $authenticatedUser ?? null;
+            $guard = array_find($guards, fn ($guard): bool => Auth::guard($guard)->check());
+            $user = $guard === null ? null : Auth::guard($guard)->user();
 
             if (! $user) {
                 return false;

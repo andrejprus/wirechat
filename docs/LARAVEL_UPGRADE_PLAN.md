@@ -10,7 +10,16 @@
 
 **Важно про «с Laravel 11».** Первый коммит репозитория `82bb6de` разрешал в `composer.json` Laravel `^11.0|^12.0|^13.0`, но в `composer.lock` уже был зафиксирован `laravel/framework` 13.49.0. На Laravel 11 или 12 проект в этом репозитории не запускался, исходных результатов для них нет.
 
-**Git.** Ветка миграции: `migration/laravel-13`, создана от `adee865` без изменения файлов. В 15:26:35, во время подготовки документа, в этой ветке появился коммит `001f1b1` («Upgrade to PHP 8.6, Laravel 13, and Livewire 4, and convert CSS to SCSS»), сделанный не при подготовке документа. В него вошли прежние незакоммиченные изменения. `main` остаётся на `adee865`.
+**Git.** Ветка миграции: `migration/laravel-13`, создана от `adee865` без изменения файлов. В 15:26:35, во время подготовки документа, в этой ветке появился коммит `001f1b1` («Upgrade to PHP 8.6, Laravel 13, and Livewire 4, and convert CSS to SCSS»), сделанный не при подготовке документа. В него вошли прежние незакоммиченные изменения. На тот момент `main` был на `adee865`. Позже ветка объединена в `main`, а приложение из `workbench/` перенесено в корень репозитория (`5906d21`).
+
+## Этап 1
+
+Этап 1 (Laravel 11 → 12) считается пройденным по решению владельца. Код уже работал на Laravel 13 (`composer.lock` с первого коммита фиксировал 13.49.0), поэтому:
+
+- **понижения до Laravel 12 не было**: оно откатило бы требования пакета и зависимости только ради повторного обновления, а исходных результатов на Laravel 11 и 12 для этого репозитория нет;
+- **коммита «upgrade project from Laravel 11 to Laravel 12» нет**: создать его без понижения можно было бы только как пустой или фиктивный.
+
+Вместо этого каждый пункт руководства 12.x проверен на коде с Laravel 13 (таблица ниже), а изменённое поведение закреплено тестами в `tests/Feature/Upgrade`.
 
 ## Версии
 
@@ -42,7 +51,7 @@
 
 ### Frontend
 
-В корне `package.json` нет. Всё находится в `workbench/package.json` и `workbench/package-lock.json`: `vite` 8.4.6, `tailwindcss` 4.3.5, `@tailwindcss/postcss` 4.3.5, `sass-embedded` 1.109.0, `laravel-echo` 2.6.5, `pusher-js` 8.6.0. В `82bb6de` вместо `@tailwindcss/postcss` и `sass-embedded` использовался `@tailwindcss/vite`.
+`package.json` и `package-lock.json` находятся в корне: `vite` 8.4.6, `tailwindcss` 4.3.5, `@tailwindcss/postcss` 4.3.5, `sass-embedded` 1.109.0, `laravel-echo` 2.6.5, `pusher-js` 8.6.0. В `82bb6de` они лежали в `workbench/`, а вместо `@tailwindcss/postcss` и `sass-embedded` использовался `@tailwindcss/vite`.
 
 ## Несовместимые пакеты
 
@@ -84,64 +93,90 @@
 
 | № | Задача | Где |
 |---|---|---|
-| T1 | Carbon 3 возвращает разность со знаком: `now()->diffInSeconds($this->message->created_at)` для прошлого сообщения отрицательна (проверено: -299 для сообщения пятиминутной давности), поэтому отсечка «старше 60 секунд» не срабатывает. Изменить порядок операндов и добавить тест. | `src/Jobs/NotifyParticipants.php:67` (есть уже в `82bb6de`) |
+| T1 | **Сделано.** Отсечка старше 60 секунд в `NotifyParticipants` работает; тесты по обе стороны границы - `tests/Feature/Upgrade/DatesTest.php`. Изменение поведения описано в `CHANGELOG.md`. | `src/Jobs/NotifyParticipants.php` |
 | T2 | Написать инструкцию обновления для приложений (порядок ниже, в «Последовательности миграции»). | `README.md` или `UPGRADE.md` |
-| T3 | Исправить 6 ошибок PHPStan и 1 замечание Pint (см. «Известные ошибки»). | |
+| T3 | **Сделано.** 6 ошибок PHPStan исправлены уточнением типов, без `ignore` и baseline; два неиспользуемых `ignoreErrors` удалены из `phpstan.neon`. Pint проходит. | |
 | T4 | Прогнать тесты на MariaDB и PostgreSQL, запустить `MySqlConversationSnapshotTest`. | `tests/TestCase.php` жёстко задаёт SQLite |
 | T5 | Выбрать номер релиза (изменения ломающие) и оформить `[Unreleased]`. | `CHANGELOG.md` |
 
 ### Проверка руководства 11.x → 12.0
 
-Статусы: **сделано**, **не применимо**, **приложение** (действие на стороне потребителя пакета), **TODO**.
+Сверено с https://laravel.com/docs/12.x/upgrade (исходник `laravel/docs`, ветка `12.x`) 25.12.2026. «Тест» - файл в `tests/Feature/Upgrade`.
 
-| Пункт | Статус | Основание |
+| Пункт | Применимо | Основание |
 |---|---|---|
-| Updating Dependencies | сделано | `composer.json`: сразу `^13.0`, Pest `^5.0` |
-| Carbon 3 | **TODO (T1)** | lock: `nesbot/carbon` 3.16.1. Остальные `diffIn*` (`DeleteExpiredMessagesJob.php:74`, `message-body.blade.php:33`) вызываются от прошлой даты к `now()` |
-| Laravel Installer | не применимо | пакет, не приложение |
-| `DatabaseTokenRepository` `$expires` | не применимо | класс не используется; демо работает через фасад `Password` |
-| Concurrency result index mapping | не применимо | `Concurrency::` не используется |
-| Container и значения по умолчанию | не применимо | nullable-параметры есть (policies, методы панели и моделей), но их значения передаются явно или `null` и есть ожидаемое значение; замыкания панели разрешает собственный `EvaluatesClosures::evaluate()` |
-| Multi-schema inspecting | не применимо | `getTables`/`getViews`/`getTypes`/`getTableListing` не используются; `hasTable`/`hasColumn` в миграциях и `UpgradeMorphColumns.php` - с именем без схемы |
-| Конструкторы `Blueprint`/`Grammar` | не применимо | не создаются вручную |
-| UUIDv7 | сделано | пакет использует свой `HasDynamicIds` с `Str::uuid7()`; `HasUuids`/`HasVersion7Uuids` не используются |
-| Nested `mergeIfMissing` | не применимо | не используется |
-| Route precedence | не применимо для пакета | имена маршрутов зависят от `path` панели (`routes/web.php`). `workbench/routes/web.php` повторно объявляет `wirechat.{path}.chats/chat` - это тестовое приложение, тесты проходят |
-| Корень диска `local` | приложение | по умолчанию пакет использует `public` (`config/wirechat.php`, `WIRECHAT_STORAGE_DISK`). Если приложение выбрало `local` и не объявляет этот диск, файлы будут искаться в `storage/app/private` |
-| `image` не принимает SVG | не применимо | фото групп ограничены `mimes:png,jpg,jpeg,webp` (`Group/Info.php:156`, `New/Group.php:44`); вложения проверяются правилом `mimes` |
-| Miscellaneous (скелет приложения) | приложение | сравнить `laravel/laravel` 11.x...12.x |
+| Updating Dependencies | да, сделано | `composer.json`: сразу `^13.0`, Pest `^5.0` (PHPUnit 13.4.7) |
+| Carbon 3 | да, исправлено | `NotifyParticipants` вычислял разность в обратную сторону. Остальные `diffIn*` (`DeleteExpiredMessagesJob`, `chats/partials/message-body.blade.php`) идут от прошлой даты к `now()`. Тест: `DatesTest` |
+| Laravel Installer | нет | пакет, не приложение |
+| `DatabaseTokenRepository` `$expires` | нет | класс не используется; демо работает через фасад `Password` |
+| Concurrency result index mapping | нет | `Concurrency::` не используется |
+| Container и значения по умолчанию | нет | в методах, которые вызывает контейнер, один nullable-параметр с классом - `Chat::canPostMessages(?Participant)`, и `null` там ожидаемое значение (см. 13.x). Тест: `ContainerTest` |
+| Multi-schema inspecting | нет | `getTables`/`getViews`/`getTypes`/`getTableListing` не используются; `hasTable`/`hasColumn`/`hasIndex`/`getColumnListing` вызываются с именем без схемы |
+| Конструкторы `Blueprint`/`Grammar`, префиксы | нет | не создаются вручную, удалённые методы не вызываются |
+| UUIDv7 | да, сделано | пакет использует свой `HasDynamicIds` с `Str::uuid7()`; `HasUuids`/`HasVersion7Uuids` не используются. Ключи v4 остаются действительными. Тест: `UuidsTest` |
+| Nested `mergeIfMissing` | нет | не используется |
+| Route precedence | нет | демо (`routes/app.php`) повторно объявляет `wirechat.{path}.chats/chat`, но адреса и проверки доступа совпадают. Тест: `RequestTest` |
+| Корень диска `local` | приложению | пакет по умолчанию пишет на `public` (`WIRECHAT_STORAGE_DISK`). Приложению, выбравшему `local` без объявления диска: файлы ищутся в `storage/app/private`. Тест: `FilesystemTest` |
+| `image` не принимает SVG | да, поведение подходит | фото групп ограничены `png,jpg,jpeg,webp`, вложения - `mimes` панели. Тест: `ValidationTest` |
+| Miscellaneous (скелет) | см. сравнение конфигурации | |
 
 ### Проверка руководства 12.x → 13.0
 
-| Пункт | Статус | Основание |
+Сверено с https://laravel.com/docs/13.x/upgrade (ветка `13.x`) 25.12.2026.
+
+| Пункт | Применимо | Основание |
 |---|---|---|
-| Updating Dependencies | сделано | framework `^13.0`; PHPUnit 13.4.7 через Pest 5; tinker 3.2.0 (dev, транзитивно); Boost не используется |
-| Upgrading Using AI, Laravel Installer | не применимо | |
-| Cache prefixes и имя session cookie | приложение | задать `CACHE_PREFIX`, `REDIS_PREFIX`, `SESSION_COOKIE`, чтобы не разлогинить пользователей и не потерять кэш |
-| `Store`/`Repository::touch` | не применимо | своих реализаций нет |
-| `serializable_classes` | сделано | пакет кэширует только `true` (`Chat.php:442`); единственный `#[Computed]` с настройкой кэша - `cache: false` (`HasPanel.php:89`), `#[Session]` не используется |
-| `Container::call` и nullable | не применимо | пакет не вызывает `Container::call` (`EvaluatesClosures::evaluate()` вызывает замыкание сам); nullable-параметры компонентов не рассчитывают на автосоздание объекта |
-| `Dispatcher`, `ResponseFactory`, `MustVerifyEmail` | не применимо | своих реализаций нет (`workbench/app/Models/User.php`: импорт закомментирован) |
-| `upsert` с пустым `uniqueBy` | не применимо | `upsert` не используется |
-| `DELETE` с `JOIN`/`ORDER BY`/`LIMIT` | не применимо | таких запросов не найдено; в удаляемых отношениях нет `orderBy`/`limit`/`join` |
-| Создание моделей во время boot | не применимо | `booted()` моделей только регистрируют scopes и события |
-| Имена polymorphic pivot | не применимо | своих pivot-классов нет; таблица задана явно (`InteractsWithWirechat::conversations()`) |
-| Сериализация коллекций с отношениями | не применимо | конструкторы в `src/Jobs` и `src/Events` принимают отдельные модели, не коллекции |
-| HTTP Client `throw`/`throwIf` | не применимо | своих Response-классов нет |
-| Тема письма сброса пароля | сделано (демо) | `workbench/lang/en/auth.php`: «Reset your password»; пакет писем не шлёт |
-| Очередные уведомления и удалённые модели | не применимо | уведомления пакета не реализуют `ShouldQueue` |
-| `JobAttempted`, `QueueBusy`, контракт `Queue` | не применимо | не используются |
-| Приоритет доменных маршрутов | не применимо | `Route::domain()` не используется |
-| Session `serialization` = `json` | сделано | в сессию кладутся только идентификаторы и строки (`InviteController.php:68-69, 101-102`). Приложению: смена значения завершит активные сессии |
-| `withScheduling` | не применимо | пакет расписание не регистрирует |
-| Request Forgery Protection | сделано | на `VerifyCsrfToken` ссылок нет; POST приглашения в группе `web`, в формах есть `@csrf` (`views/pages/invite.blade.php:24`) |
-| Manager `extend` | сделано | замыкание в `WorkbenchServiceProvider.php:37` не использует `$this` провайдера |
-| Сброс фабрик `Str` | не применимо | не используются |
-| `Js::from` Unicode | сделано | `@js` используется в views, тесты проходят |
-| PHP 8.5 polyfill | не применимо | PHP 8.6; `array_first()` (`InteractsWithWirechat.php:248`) встроенная |
-| Bootstrap pagination views | не применимо | не используются |
-| Удаление global scope во вложенных `where` | не применимо | во вложенных `where(fn)` scopes не снимаются; в `Conversation.php:672` это `whereHas`, покрыт тестами |
-| Miscellaneous (скелет приложения) | приложение | сравнить `laravel/laravel` 12.x...13.x |
+| Updating Dependencies | да, сделано | framework `^13.0`; PHPUnit 13.4.7 через Pest 5; tinker 3.2.0 (dev, транзитивно); Boost не используется |
+| Upgrading Using AI, Laravel Installer | нет | |
+| Request Forgery Protection | да, проверено | на `VerifyCsrfToken` ссылок нет; POST приглашения в группе `web`, в формах есть `@csrf`. Теперь запрос того же источника проходит по `Sec-Fetch-Site`, чужого без токена - 419. Тест: `RequestTest` |
+| Cache prefixes и имя session cookie | приложению | задать `CACHE_PREFIX`, `REDIS_PREFIX`, `SESSION_COOKIE`, чтобы не разлогинить пользователей и не потерять кэш |
+| `Store`/`Repository::touch` | нет | своих реализаций нет |
+| `serializable_classes` | да, проверено | пакет кэширует только `true` (защита от повторной отправки в `Chat`); `#[Computed]` кэш приложения не использует, `#[Session]` нет. Тест: `CacheAndSessionTest` |
+| `Container::call` и nullable | да, поведение подходит | Livewire вызывает действия через контейнер: `canPostMessages()` без аргумента из браузера получает `null` и отвечает про вошедшего пользователя (раньше получил бы пустую модель). Тест: `ContainerTest` |
+| `Dispatcher`, `ResponseFactory`, `MustVerifyEmail` | нет | своих реализаций нет |
+| `upsert` с пустым `uniqueBy` | нет | `upsert` не используется |
+| `DELETE` с `JOIN`/`ORDER BY`/`LIMIT` | нет | тест собирает SQL удалений сообщения, участника и диалога (`EloquentTest`) |
+| Создание моделей во время boot | нет | тест загружает все модели пакета заново (`EloquentTest`) |
+| Имена polymorphic pivot | нет | своих pivot-классов нет, таблица задана явно (`EloquentTest`) |
+| Сериализация коллекций с отношениями | нет | задания и события принимают отдельные модели |
+| HTTP Client `throw`/`throwIf` | нет | своих Response-классов нет |
+| Тема письма сброса пароля | да (демо), сделано | `resources/demo/lang`; пакет писем не шлёт |
+| Очередные уведомления и удалённые модели | нет | уведомления пакета не реализуют `ShouldQueue` |
+| `JobAttempted`, `QueueBusy`, контракт `Queue` | нет | не используются |
+| Приоритет доменных маршрутов | нет | `Route::domain()` не используется |
+| Session `serialization` = `json` | приложению, пакет совместим | в сессию кладутся только идентификаторы и строки. Смена значения завершит активные сессии. Тест: `CacheAndSessionTest` |
+| `withScheduling` | нет | пакет расписание не регистрирует |
+| Manager `extend` | да (демо), совместимо | замыкание в `DemoServiceProvider` не использует `$this` |
+| Сброс фабрик `Str` | нет | не используются |
+| `Js::from` Unicode | да, без последствий | тесты не сравнивают escape-последовательности |
+| PHP 8.5 polyfill | нет | PHP 8.6, `array_first()` встроенная; своих функций с такими именами нет |
+| Bootstrap pagination views | нет | не используются |
+| Удаление global scope во вложенных `where` | нет | во вложенных `where(fn)` нет `withoutGlobalScope(s)`, `withExited`, `withTrashed`, `onlyTrashed` |
+| Miscellaneous (скелет) | см. сравнение конфигурации | |
+
+## Сравнение конфигурации с laravel/laravel 13.x
+
+Только сравнение, файлы скелета не копировались (скелет на коммите `a61022a`). В корневом `config/` лежат `wirechat.php` (пакет), `demo.php` и `view.php` (демо), поэтому демо использует значения фреймворка из `vendor/laravel/framework/config` и `.env`.
+
+| Настройка | Скелет | Демо (фактически) | Решение |
+|---|---|---|---|
+| `cache.serializable_classes` | `false` | не задано: разрешены все классы | не менялось; пакет совместим с `false` |
+| `session.serialization` | `json` | не задано: `php` | не менялось (завершило бы сессии); пакет совместим с `json` |
+| `cache.prefix`, Redis prefix, `session.cookie` | с дефисом | `wirechat-cache-`, `wirechat-database-`, `wirechat_session` (`.env` не задаёт; это значения конфигурации фреймворка, имя cookie там по-прежнему с подчёркиванием) | без изменений |
+| `.env.example`: сессии, кэш, очередь | `database` | `file`, `file`, `sync` | демо на SQLite и без worker, без изменений |
+| `.env.example`: `FILESYSTEM_DISK`, `MAIL_MAILER`, `BROADCAST_CONNECTION` | `local`, `log`, `log` | `local`, `smtp` (Mailpit), `reverb` | без изменений |
+| `.env.example`: `APP_LOCALE`, `LOG_STACK`, `LOG_DEPRECATIONS_CHANNEL` и др. | есть | значения фреймворка | без изменений |
+| `bootstrap/app.php`: `health: '/up'`, `shouldRenderJsonWhen` | есть | нет | демо без API и мониторинга, не добавлялось |
+| `composer.json`: framework, tinker | `^13.17`, `^3.0` | `^13.0`, tinker транзитивно | это библиотека, нижняя граница не поднималась |
+
+## Проход по PHP 8.6 и Laravel 13
+
+Просмотрены PHP-файлы репозитория поиском по конструкциям; `php -l` с `E_ALL` на 8.6.0 не выдал предупреждений. Основная модернизация выполнена раньше (`001f1b1`). Сейчас изменено только:
+
+- проверки частей домена в `InteractsWithLinks` - `array_all()`;
+- поиск guard в `AttachmentController` и `routes/channels.php` - `array_find()`.
+
+Функции 8.6 (`clamp()`, частичное применение `f(?, ...)`) в бинарнике есть, но подходящих мест не найдено. Атрибуты `#[Table]`, `#[Fillable]`, `#[Tries]` и т. п. не вводились: они меняют то, что приложения переопределяют свойствами. Типы, `final` и `readonly` к переопределяемым членам не добавлялись.
 
 ## Потенциальные проблемы
 
@@ -154,6 +189,7 @@
 - **Опубликованные views.** Обновить вручную; в частности, `wire:model.blur` заменить на `wire:model.live.blur`.
 - **Расширенные компоненты.** Переопределённый метод теряет слушатель без повторного `#[On]`; `$listeners` больше нет.
 - **Типизированные константы** в подклассах должны объявлять тот же тип.
+- **Уведомления.** `NotifyParticipants` старше 60 секунд теперь удаляется без уведомлений (раньше отсечка не работала). Очередь событий панели должна обрабатываться без задержек.
 - **Стили.** `app.css` пакета удалён, импортировать `app.scss`.
 - **Файлы.** Уже опубликованные вложения на диске `public` остаются доступны по старым URL, даже с `protect_attachments`.
 - **Кэш и сессии.** См. префиксы, `SESSION_COOKIE` и `serialization` в таблице 13.x.
@@ -163,6 +199,7 @@
 - Покрытие только SQLite. Ветки для MySQL/MariaDB и PostgreSQL (блокировки в `InteractsWithWirechat.php:215-295`, `UpgradeMorphColumns.php`) обычным прогоном не проверяются. `MySqlConversationSnapshotTest` запускается только с `WIRECHAT_MYSQL_TEST_SOCKET`.
 - PHP 8.6 как минимум сильно сужает круг приложений, которые смогут обновиться.
 - CI в репозитории нет (каталога `.github` нет).
+- Демо не задаёт `serializable_classes` и `serialization` (см. сравнение конфигурации).
 - По записи в `TASKS.md` (повторно не проверялось): сторонние `guzzlehttp/promises`, `hamcrest/hamcrest-php`, `psy/psysh` дают compile deprecations на PHP 8.6.
 - Во время подготовки документа дерево меняли параллельно; перед релизом повторить все проверки на финальном коммите.
 
@@ -173,8 +210,8 @@
 1. ~~Исходный импорт `82bb6de`.~~
 2. ~~Функциональные доработки `adee865`.~~
 3. ~~PHP 8.6, Laravel 13, Livewire 4, SCSS: `001f1b1` в `migration/laravel-13`.~~
-4. T1: исправить отсечку старых уведомлений, добавить тест.
-5. T3: PHPStan и Pint.
+4. ~~T1: отсечка старых уведомлений и тест.~~
+5. ~~T3: PHPStan и Pint.~~
 6. T4: прогон на MariaDB и PostgreSQL.
 7. T2 и T5: инструкция обновления, номер релиза.
 8. Повторить все проверки, объединить в `main`.
@@ -199,10 +236,10 @@
 - [x] `composer.json` требует Laravel 13; установлен 13.49.0.
 - [x] Все зависимости в lock совместимы с Laravel 13; `composer audit` чист.
 - [x] Пройдены все пункты руководств 12.x и 13.x.
-- [x] `vendor/bin/pest`: 1270 passed, 2 skipped на PHP 8.6.0.
-- [ ] T1 исправлена и покрыта тестом.
-- [ ] `vendor/bin/phpstan analyse` без ошибок (сейчас 6).
-- [ ] `vendor/bin/pint --test` проходит (сейчас 1 файл).
+- [x] `vendor/bin/pest`: 1418 passed, 2 skipped (6373 assertions) на PHP 8.6.0.
+- [x] T1 исправлена и покрыта тестом.
+- [x] `vendor/bin/phpstan analyse` без ошибок.
+- [x] `vendor/bin/pint --test` проходит.
 - [ ] Тесты проходят на MariaDB и PostgreSQL.
 - [ ] Обновление существующих данных с v0.6.0 проверено на копии базы.
 - [ ] Есть инструкция обновления, выбран номер релиза.
@@ -218,6 +255,8 @@
 | незакоммиченное дерево | 8.6.0, тесты 15:23, анализ 15:25 | 1270 passed, 2 skipped (4327) | 6 ошибок | passed |
 | дерево `001f1b1` | 8.6.0, 15:27 | 1270 passed, 2 skipped (4327) | 6 ошибок | 1 файл |
 
+После этапа (25.12.2026, копия дерева, PHP 8.6.0): Pest 1418 passed, 2 skipped (6373 assertions); PHPStan без ошибок; Pint passed.
+
 - Для `adee865` использовалась копия текущего `vendor/`.
 - Пропущены: `MySqlConversationSnapshotTest` (нет `WIRECHAT_MYSQL_TEST_SOCKET`) и один UUID-тест в `tests/Unit/Models/ConversationTest.php`.
 - JavaScript: `node --test tests/JavaScript/local-time.test.mjs` - 14 из 14 на `82bb6de` и на незакоммиченной копии 15:23.
@@ -225,6 +264,8 @@
 - Браузерные проверки при подготовке документа не выполнялись; прежние описаны в `TASKS.md`.
 
 ## Известные ошибки
+
+Все перечисленные ниже исправлены; раздел сохранён как история.
 
 ### Были уже в `82bb6de`
 
