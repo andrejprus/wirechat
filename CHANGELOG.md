@@ -16,6 +16,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Parallel requests take turns, on SQLite too: accepting and dismissing a message request (the loser no longer deletes an accepted conversation; `dismissMessageRequestFor()` returns null then), approving and dismissing a join request, two join requests of one user, releasing pending message slots, and banning while the member rejoins. Approving or dismissing a join request closes every pending request of that user. **Host-visible:** the losing action answers 404, and `acceptMessageRequestFor()` and `dismissMessageRequestFor()` no longer trust a loaded `messageRequests` relation.
 - Two requests creating a group's primary invite link at once no longer leave two, and "reset link" revokes every active primary link of the panel.
 - A database that stays locked through the retries shows a "busy" toast in the group dialogs instead of an error page, and "approve all" goes on with the other requests. New translation key `wirechat::errors.busy`.
+- The "send invite link" dialog refuses a link that was revoked, has expired or used up, or belongs to another panel.
+- The "send invite link" dialog refuses a link that was revoked, has expired or used up (410), or belongs to another panel (404).
 
 ### Fixes: group admin, drawers, group info, chat list and query counts
 - `dismissAdmin` only demotes and `makeAdmin` only promotes. Both toggled, so a stale dialog could make a participant an admin. Code that relied on the toggle needs to call the other method.

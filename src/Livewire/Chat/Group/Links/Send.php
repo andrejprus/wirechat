@@ -274,6 +274,10 @@ class Send extends ModalComponent
         );
 
         abort_unless($this->invite->is_primary || Access::group(auth()->user(), 'manageInvites', $this->conversation->group, $this->authParticipant), 403, __('wirechat::errors.cannot_send_this_link'));
+
+        // The link may belong to another panel, or have been revoked while the dialog was open.
+        abort_unless($this->invite->panel_id === $this->panel()->getId(), 404, __('wirechat::errors.link_not_found'));
+        abort_unless($this->invite->isActive(), 410, __('wirechat::errors.invite_no_longer_active'));
     }
 
     #[\Override]
