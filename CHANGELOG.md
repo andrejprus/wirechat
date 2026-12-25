@@ -52,7 +52,7 @@ Five models expose their structured JSON column as a value object, under a secon
 - `failed()` logs "Wirechat queued work failed." with ids, panel, queue, attempt, exception class and code, never the message text or the exception message. The `failed_jobs` table still stores the full exception, as Laravel always does.
 - On the `sync` queue nothing is retried and callers receive the same exception as before. The only addition is the log entry.
 - `NotifyParticipants` remembers, in the default cache store, whom a failed attempt already notified, so a retry does not notify them again.
-- `DeleteConversationJob` now deletes in one database transaction, so a retry can finish a failed cleanup.
+- `DeleteConversationJob` now deletes in one database transaction, so a retry can finish a failed cleanup. A rollback restores the database rows, not attachment files already removed from disk.
 - **Subclasses:** `middleware()` and `failed(?Throwable $exception)` are new methods on the jobs, and `failed()` on the three events. A subclass that already declares one with an incompatible signature (for example `failed(Throwable $e)`) must adjust it. `NewMessageNotification` adds `middleware(object $notifiable, string $channel)` and `failed(?Throwable $exception)`. A subclass keeps its own `$tries`, `$backoff` or `backoff()`.
 
 **The 60 second limit of `NotifyParticipants`**

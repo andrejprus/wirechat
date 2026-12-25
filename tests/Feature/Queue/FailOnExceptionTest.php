@@ -18,6 +18,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Storage;
 use Wirechat\Wirechat\Events\MessageCreated;
 use Wirechat\Wirechat\Events\MessageReactionUpdated;
 use Wirechat\Wirechat\Events\MessageUpdated;
@@ -27,6 +28,7 @@ use Wirechat\Wirechat\Jobs\DeleteConversationJob;
 use Wirechat\Wirechat\Jobs\DeleteExpiredMessagesJob;
 use Wirechat\Wirechat\Jobs\NotifyParticipants;
 use Wirechat\Wirechat\Jobs\Support\QueueFailure;
+use Wirechat\Wirechat\Models\Attachment;
 use Wirechat\Wirechat\Models\Message;
 use Wirechat\Wirechat\Notifications\NewMessageNotification;
 
@@ -178,7 +180,7 @@ test('permanent errors are told apart from temporary ones', function (Throwable 
 ]);
 
 describe('NotifyParticipants', function () {
-    test('a timeout fails the job instead of retrying it past the age limit', function () {
+    test('is queued to fail on a timeout instead of being retried past the age limit', function () {
         NotifyParticipants::dispatch($this->conversation, $this->message);
 
         expect(json_decode(DB::table('jobs')->value('payload'), true))
@@ -320,20 +322,30 @@ describe('the other jobs', function () {
     });
 
     test('DeleteConversationJob retries a failed cleanup and finishes it', function () {
+        // The first attempt removes this file before it fails; the second finds it gone.
+        Storage::fake('public');
+        Storage::disk('public')->put('attachments/photo.jpg', 'x');
+        $this->message->attachment()->create([
+            'file_path' => 'attachments/photo.jpg', 'file_name' => 'photo.jpg', 'original_name' => 'photo.jpg',
+            'mime_type' => 'image/jpeg', 'url' => 'attachments/photo.jpg',
+        ]);
         DeleteConversationJob::dispatch($this->conversation);
         failQueryOnce('delete from "wirechat_actions"', new RuntimeException('deadlock'));
         $this->travel(5)->seconds();
 
         work();
         expect(queueState())->toBe(['pending' => 1, 'failed' => 0])
-            ->and(retryDelay())->toBe(10);
+            ->and(retryDelay())->toBe(10)
+            ->and(Attachment::count())->toBe(1);
+        Storage::disk('public')->assertMissing('attachments/photo.jpg');
 
         $this->travel(10)->seconds();
         work();
 
         expect(queueState())->toBe(['pending' => 0, 'failed' => 0])
             ->and($this->conversation->fresh())->toBeNull()
-            ->and(Message::withoutGlobalScopes()->count())->toBe(0);
+            ->and(Message::withoutGlobalScopes()->count())->toBe(0)
+            ->and(Attachment::count())->toBe(0);
     });
 
     test('DeleteExpiredMessagesJob fails permanent errors at once and retries temporary ones', function (Throwable $failure, array $state) {
