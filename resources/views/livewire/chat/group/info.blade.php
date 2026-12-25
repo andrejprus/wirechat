@@ -98,7 +98,7 @@
 
                             </button>
 
-                            <button x-cloak aria-label="{{ __('wirechat::chat.accessibility.save_group_name') }}" @click="$wire.saveDescription(); editing=false" x-show="editing">
+                            <button x-cloak aria-label="{{ __('wirechat::chat.accessibility.save_group_name') }}" @click="editing=false" x-show="editing">
                                 {{-- check/submit --}}
                                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
                                     fill="currentColor" class="bi bi-check-lg w-5 h-5" viewBox="0 0 16 16">

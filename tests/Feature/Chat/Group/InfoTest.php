@@ -1167,3 +1167,23 @@ test('the member count follows the database when the dialog rerenders', function
     // A member list sends its own count, which may be older than the database.
     'a stale pushed count' => ['participantsCountUpdated', [1]],
 ]);
+
+test('saving the group name does not save the description', function () {
+    $owner = User::factory()->create();
+    $conversation = $owner->createGroup('My Group', 'Stored description');
+
+    $dialog = Livewire::actingAs($owner)->test(Info::class, ['conversation' => $conversation]);
+
+    // Livewire tests run no Alpine, so what the button calls is read from the markup.
+    $form = str($dialog->html())->after('wire:submit="updateGroupName"')->before('</form>');
+
+    expect($form->toString())->toContain('editing=false')->not->toContain('saveDescription');
+
+    // Another tab changed the description after this dialog opened.
+    $conversation->group->update(['description' => 'Newer description']);
+
+    $dialog->set('groupName', 'New name')->call('updateGroupName');
+
+    expect($conversation->group->refresh()->only('name', 'description'))
+        ->toBe(['name' => 'New name', 'description' => 'Newer description']);
+});
