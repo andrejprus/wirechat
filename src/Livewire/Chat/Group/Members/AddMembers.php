@@ -3,7 +3,6 @@
 namespace Wirechat\Wirechat\Livewire\Chat\Group\Members;
 
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Facades\DB;
 use Livewire\Attributes\Locked;
 use Livewire\WithFileUploads;
 use Wirechat\Wirechat\Livewire\Concerns\CreatesGroupInvites;
@@ -17,6 +16,7 @@ use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Participant;
 use Wirechat\Wirechat\Support\Access;
 use Wirechat\Wirechat\Support\Enums\ToastType;
+use Wirechat\Wirechat\Support\WriteTransaction;
 use Wirechat\Wirechat\View\Composers\ComponentViewData;
 
 class AddMembers extends ModalComponent
@@ -184,7 +184,9 @@ class AddMembers extends ModalComponent
             }
         }
 
-        DB::transaction(function () {
+        WriteTransaction::run($this->conversation, function (): void {
+            $this->conversation->unsetRelation('participants');
+
             foreach ($this->selectedMembers as $member) {
                 $alreadyExists = $member->belongsToConversation($this->conversation);
 

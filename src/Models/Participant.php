@@ -17,6 +17,7 @@ use Wirechat\Wirechat\Enums\Actions;
 use Wirechat\Wirechat\Enums\ParticipantRole;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Models\Scopes\WithoutRemovedActionScope;
+use Wirechat\Wirechat\Support\WriteTransaction;
 use Wirechat\Wirechat\Traits\Actionable;
 use Wirechat\Wirechat\Traits\Actor;
 
@@ -210,23 +211,28 @@ class Participant extends Model
      */
     public function exitConversation(): bool
     {
-        // make sure conversation is not private
-        abort_if($this->conversation->isPrivate(), 403, __('wirechat::errors.private_no_exit'));
+        return WriteTransaction::run($this->conversation, function (): bool {
+            // What another request wrote since this model was read.
+            $this->refresh();
 
-        // make sure owner if group cannot be removed from chat
-        abort_if($this->isOwner(), 403, __('wirechat::errors.owner_cannot_exit'));
+            // make sure conversation is not private
+            abort_if($this->conversation->isPrivate(), 403, __('wirechat::errors.private_no_exit'));
 
-        // update Role to Participant
-        $this->role = ParticipantRole::PARTICIPANT;
-        $this->save();
+            // make sure owner if group cannot be removed from chat
+            abort_if($this->isOwner(), 403, __('wirechat::errors.owner_cannot_exit'));
 
-        if (! $this->hasExited()) {
-            $this->exited_at = now();
+            // update Role to Participant
+            $this->role = ParticipantRole::PARTICIPANT;
+            $this->save();
 
-            return $this->save();
-        }
+            if (! $this->hasExited()) {
+                $this->exited_at = now();
 
-        return false; // Already exited or conversation mismatch
+                return $this->save();
+            }
+
+            return false; // Already exited or conversation mismatch
+        });
     }
 
     /**
@@ -330,66 +336,76 @@ class Participant extends Model
      */
     public function removeByAdmin(Model|Authenticatable $admin): void
     {
-        // Resolve admin as participant in this conversation
-        $adminParticipant = $this->conversation->participant($admin);
+        WriteTransaction::run($this->conversation, function () use ($admin): void {
+            // What another request wrote since this model was read.
+            $this->refresh();
 
-        if (! $adminParticipant) {
-            // admin does not belong to this conversation as a participant
-            return;
-        }
+            // Resolve admin as participant in this conversation
+            $adminParticipant = $this->conversation->participant($admin);
 
-        // Check if a remove action already exists for this participant
-        $exists = Wirechat::actionModelClass()::where('actionable_id', $this->getKey())
-            ->where('actionable_type', $this->getMorphClass())  // 🔁 match create()
-            ->where('type', Actions::REMOVED_BY_ADMIN)
-            ->where('actor_id', $adminParticipant->getKey())
-            ->where('actor_type', $adminParticipant->getMorphClass())
-            ->exists();
+            if (! $adminParticipant) {
+                // admin does not belong to this conversation as a participant
+                return;
+            }
 
-        if (! $exists) {
-            Wirechat::actionModelClass()::create([
-                'actionable_id' => $this->getKey(),
-                'actionable_type' => $this->getMorphClass(),
-                'actor_id' => $adminParticipant->getKey(),
-                'actor_type' => $adminParticipant->getMorphClass(),
-                'type' => Actions::REMOVED_BY_ADMIN,
-            ]);
-        }
+            // Check if a remove action already exists for this participant
+            $exists = Wirechat::actionModelClass()::where('actionable_id', $this->getKey())
+                ->where('actionable_type', $this->getMorphClass())  // 🔁 match create()
+                ->where('type', Actions::REMOVED_BY_ADMIN)
+                ->where('actor_id', $adminParticipant->getKey())
+                ->where('actor_type', $adminParticipant->getMorphClass())
+                ->exists();
 
-        // downgrade role to normal participant
-        $this->role = ParticipantRole::PARTICIPANT;
-        $this->save();
-        $this->forgetLoadedActions();
+            if (! $exists) {
+                Wirechat::actionModelClass()::create([
+                    'actionable_id' => $this->getKey(),
+                    'actionable_type' => $this->getMorphClass(),
+                    'actor_id' => $adminParticipant->getKey(),
+                    'actor_type' => $adminParticipant->getMorphClass(),
+                    'type' => Actions::REMOVED_BY_ADMIN,
+                ]);
+            }
+
+            // downgrade role to normal participant
+            $this->role = ParticipantRole::PARTICIPANT;
+            $this->save();
+            $this->forgetLoadedActions();
+        });
     }
 
     public function banByAdmin(Model|Authenticatable $admin): void
     {
-        $this->removeByAdmin($admin);
+        WriteTransaction::run($this->conversation, function () use ($admin): void {
+            // What another request wrote since this model was read.
+            $this->refresh();
 
-        $adminParticipant = $this->conversation->participant($admin);
+            $this->removeByAdmin($admin);
 
-        if (! $adminParticipant) {
-            return;
-        }
+            $adminParticipant = $this->conversation->participant($admin);
 
-        $exists = Wirechat::actionModelClass()::where('actionable_id', $this->getKey())
-            ->where('actionable_type', $this->getMorphClass())
-            ->whereIn('type', Actions::bannedValues())
-            ->where('actor_id', $adminParticipant->getKey())
-            ->where('actor_type', $adminParticipant->getMorphClass())
-            ->exists();
+            if (! $adminParticipant) {
+                return;
+            }
 
-        if (! $exists) {
-            Wirechat::actionModelClass()::create([
-                'actionable_id' => $this->getKey(),
-                'actionable_type' => $this->getMorphClass(),
-                'actor_id' => $adminParticipant->getKey(),
-                'actor_type' => $adminParticipant->getMorphClass(),
-                'type' => Actions::BANNED_BY_ADMIN,
-            ]);
-        }
+            $exists = Wirechat::actionModelClass()::where('actionable_id', $this->getKey())
+                ->where('actionable_type', $this->getMorphClass())
+                ->whereIn('type', Actions::bannedValues())
+                ->where('actor_id', $adminParticipant->getKey())
+                ->where('actor_type', $adminParticipant->getMorphClass())
+                ->exists();
 
-        $this->forgetLoadedActions();
+            if (! $exists) {
+                Wirechat::actionModelClass()::create([
+                    'actionable_id' => $this->getKey(),
+                    'actionable_type' => $this->getMorphClass(),
+                    'actor_id' => $adminParticipant->getKey(),
+                    'actor_type' => $adminParticipant->getMorphClass(),
+                    'type' => Actions::BANNED_BY_ADMIN,
+                ]);
+            }
+
+            $this->forgetLoadedActions();
+        });
     }
 
     /**
@@ -402,18 +418,23 @@ class Participant extends Model
 
     public function liftBanByAdmin(): void
     {
-        if (! $this->hasExited()) {
-            $this->forceFill([
-                'role' => ParticipantRole::PARTICIPANT,
-                'exited_at' => now(),
-            ])->save();
-        }
+        WriteTransaction::run($this->conversation, function (): void {
+            // What another request wrote since this model was read.
+            $this->refresh();
 
-        $this->actions()
-            ->whereIn('type', Actions::bannedValues())
-            ->delete();
+            if (! $this->hasExited()) {
+                $this->forceFill([
+                    'role' => ParticipantRole::PARTICIPANT,
+                    'exited_at' => now(),
+                ])->save();
+            }
 
-        $this->forgetLoadedActions();
+            $this->actions()
+                ->whereIn('type', Actions::bannedValues())
+                ->delete();
+
+            $this->forgetLoadedActions();
+        });
     }
 
     /**

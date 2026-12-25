@@ -3,8 +3,8 @@
 namespace Wirechat\Wirechat\Livewire\Chat\Group;
 
 use Livewire\Attributes\Locked;
-// use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 use Livewire\WithFileUploads;
+// use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 use Wirechat\Wirechat\Enums\GroupPermission;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
@@ -12,6 +12,7 @@ use Wirechat\Wirechat\Livewire\Concerns\ModalComponent;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Participant;
 use Wirechat\Wirechat\Support\Access;
+use Wirechat\Wirechat\Support\WriteTransaction;
 
 class Permissions extends ModalComponent
 {
@@ -68,7 +69,7 @@ class Permissions extends ModalComponent
         abort_unless($user !== null, 401);
         abort_unless(GroupPermission::tryFrom((string) $field) !== null && is_bool($value), 422);
 
-        $this->conversation->getConnection()->transaction(function () use ($user, $field, $value) {
+        WriteTransaction::run($this->conversation, function () use ($user, $field, $value) {
             abort_unless($this->conversation->isGroup(), 403, __('wirechat::errors.groups_only'));
             abort_unless($user->belongsToConversation($this->conversation), 403, __('wirechat::errors.resource_forbidden'));
 

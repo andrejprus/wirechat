@@ -2,7 +2,6 @@
 
 namespace Wirechat\Wirechat\Livewire\Chat\Group\Join;
 
-use Illuminate\Support\Facades\DB;
 use Livewire\Attributes\Locked;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
@@ -13,6 +12,7 @@ use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Group;
 use Wirechat\Wirechat\Models\Invite;
 use Wirechat\Wirechat\Support\Enums\ToastType;
+use Wirechat\Wirechat\Support\WriteTransaction;
 
 class Lobby extends ModalComponent
 {
@@ -138,7 +138,7 @@ class Lobby extends ModalComponent
             return null;
         }
 
-        $joined = DB::connection($this->invite->getConnectionName())->transaction(function () use ($auth): bool {
+        $joined = WriteTransaction::run($this->conversation, function () use ($auth): bool {
             // Locked so that two people cannot take the last use of a link.
             $invite = $this->invite->newQuery()->whereKey($this->invite->getKey())->lockForUpdate()->first();
 

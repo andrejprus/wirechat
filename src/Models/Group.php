@@ -15,6 +15,7 @@ use Wirechat\Wirechat\Enums\GroupType;
 use Wirechat\Wirechat\Enums\ParticipantRole;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Support\JoinRequestData;
+use Wirechat\Wirechat\Support\WriteTransaction;
 
 /**
  * @property int $id
@@ -237,71 +238,84 @@ class Group extends Model
 
     public function requestToJoin(Model|Authenticatable $user, ?Invite $invite = null): JoinRequest
     {
-        /** @var JoinRequest|null $request */
-        $request = $this->pendingJoinRequests()
-            ->whereRequester($user)
-            ->latest('id')
-            ->first();
+        return WriteTransaction::run($this->conversation ?? $this, function () use ($user, $invite): JoinRequest {
+            /** @var JoinRequest|null $request */
+            $request = $this->pendingJoinRequests()
+                ->whereRequester($user)
+                ->latest('id')
+                ->lockForUpdate()
+                ->first();
 
-        if ($request) {
-            if ($invite) {
-                $request->forceFill([
-                    'invite_id' => $invite->getKey(),
-                    'data' => JoinRequestData::fromInvite($invite)->toArray(),
-                ])->save();
+            if ($request) {
+                if ($invite) {
+                    $request->forceFill([
+                        'invite_id' => $invite->getKey(),
+                        'data' => JoinRequestData::fromInvite($invite)->toArray(),
+                    ])->save();
+                }
+
+                return $request->refresh();
             }
 
-            return $request->refresh();
-        }
+            /** @var JoinRequest $created */
+            $created = $this->joinRequests()->create([
+                'requester_id' => $user->getKey(),
+                'requester_type' => $user->getMorphClass(),
+                'invite_id' => $invite?->getKey(),
+                'data' => $invite ? JoinRequestData::fromInvite($invite)->toArray() : null,
+            ]);
 
-        /** @var JoinRequest $created */
-        $created = $this->joinRequests()->create([
-            'requester_id' => $user->getKey(),
-            'requester_type' => $user->getMorphClass(),
-            'invite_id' => $invite?->getKey(),
-            'data' => $invite ? JoinRequestData::fromInvite($invite)->toArray() : null,
-        ]);
-
-        return $created;
+            return $created;
+        });
     }
 
     public function acceptPendingJoinRequest(Model|Authenticatable $user, Model|Authenticatable|null $reviewedBy = null, bool $markInviteUsed = false): ?JoinRequest
     {
-        /** @var JoinRequest|null $request */
-        $request = $this->pendingJoinRequests()
-            ->whereRequester($user)
-            ->with('invite')
-            ->latest('id')
-            ->first();
+        return WriteTransaction::run($this->conversation ?? $this, function () use ($user, $reviewedBy, $markInviteUsed): ?JoinRequest {
+            $requests = $this->pendingJoinRequestsOf($user);
+            $request = $requests->first();
 
-        if (! $request) {
-            return null;
-        }
+            if (! $request) {
+                return null;
+            }
 
-        $request->approve($reviewedBy);
+            // Every pending row of this user, so that no duplicate stays in the list.
+            $requests->each(fn (JoinRequest $pending) => $pending->approve($reviewedBy));
 
-        if ($markInviteUsed && $request->invite?->isActive()) {
-            $request->invite->markUsed();
-        }
+            if ($markInviteUsed && $request->invite?->isActive()) {
+                $request->invite->markUsed();
+            }
 
-        return $request->refresh();
+            return $request->refresh();
+        });
     }
 
     public function dismissPendingJoinRequest(Model|Authenticatable $user, Model|Authenticatable|null $reviewedBy = null): ?JoinRequest
     {
-        /** @var JoinRequest|null $request */
-        $request = $this->pendingJoinRequests()
+        return WriteTransaction::run($this->conversation ?? $this, function () use ($user, $reviewedBy): ?JoinRequest {
+            $requests = $this->pendingJoinRequestsOf($user);
+            $requests->each(fn (JoinRequest $pending) => $pending->dismiss($reviewedBy));
+
+            return $requests->first()?->refresh();
+        });
+    }
+
+    /**
+     * Newest first, locked. More than one only if they were stored before requests took turns.
+     *
+     * @return Collection<int, JoinRequest>
+     */
+    private function pendingJoinRequestsOf(Model|Authenticatable $user): Collection
+    {
+        /** @var Collection<int, JoinRequest> $requests */
+        $requests = $this->pendingJoinRequests()
             ->whereRequester($user)
+            ->with('invite')
             ->latest('id')
-            ->first();
+            ->lockForUpdate()
+            ->get();
 
-        if (! $request) {
-            return null;
-        }
-
-        $request->dismiss($reviewedBy);
-
-        return $request->refresh();
+        return $requests;
     }
 
     public function clearJoinRequest(Model|Authenticatable $user, Model|Authenticatable|null $reviewedBy = null, bool $markInviteUsed = false): ?JoinRequest

@@ -1910,7 +1910,12 @@ class Chat extends Component
         $sender = $request?->sender;
         $conversationId = $this->conversation->id;
 
-        $this->conversation->dismissMessageRequestFor($this->auth, $this->auth);
+        // Null when another tab accepted or dismissed it first.
+        abort_if(
+            $this->conversation->dismissMessageRequestFor($this->auth, $this->auth) === null,
+            404,
+            __('wirechat::errors.request_not_found'),
+        );
 
         if ($sender instanceof Model) {
             event(new MessageRequestUpdated($sender, $conversationId, MessageRequestStatus::DISMISSED, $this->panel()->getId()));

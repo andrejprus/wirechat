@@ -21,6 +21,7 @@ use Wirechat\Wirechat\Models\Concerns\HasDynamicIds;
 use Wirechat\Wirechat\Models\Scopes\WithoutRemovedMessages;
 use Wirechat\Wirechat\Panel;
 use Wirechat\Wirechat\PanelRegistry;
+use Wirechat\Wirechat\Support\WriteTransaction;
 use Wirechat\Wirechat\Traits\Actionable;
 
 /**
@@ -203,7 +204,8 @@ class Conversation extends Model
      */
     public function addParticipant(Model $user, ParticipantRole $role = ParticipantRole::PARTICIPANT, bool $undoAdminRemovalAction = false, Model|Authenticatable|null $reviewedBy = null): Participant
     {
-        return $this->getConnection()->transaction(
+        return WriteTransaction::run(
+            $this,
             fn (): Participant => $this->insertParticipant($user, $role, $undoAdminRemovalAction, $reviewedBy)
         );
     }
@@ -320,9 +322,7 @@ class Conversation extends Model
      */
     public function join(Model|Authenticatable $user, Model|Authenticatable|null $reviewedBy = null): Participant
     {
-        return $this->getConnection()->transaction(
-            fn (): Participant => $this->rejoinOrAdd($user, $reviewedBy)
-        );
+        return WriteTransaction::run($this, fn (): Participant => $this->rejoinOrAdd($user, $reviewedBy));
     }
 
     private function rejoinOrAdd(Model|Authenticatable $user, Model|Authenticatable|null $reviewedBy): Participant
@@ -528,54 +528,73 @@ class Conversation extends Model
     {
         abort_if(! $this->isPrivate(), 403, __('wirechat::errors.request_private_only'));
 
-        $request = $this->pendingMessageRequestFor($recipient);
+        // Accepting and dismissing take turns; whoever comes second finds no pending request.
+        return WriteTransaction::run($this, function () use ($recipient, $reviewedBy): Participant {
+            $request = $this->lockPendingMessageRequestFor($recipient);
 
-        abort_if(! $request, 404, __('wirechat::errors.request_not_found'));
+            abort_if(! $request, 404, __('wirechat::errors.request_not_found'));
 
-        /** @var Participant|null $participant */
-        $participant = $this->participants()
-            ->withoutGlobalScopes()
-            ->whereParticipantable($recipient)
-            ->first();
+            /** @var Participant|null $participant */
+            $participant = $this->participants()
+                ->withoutGlobalScopes()
+                ->whereParticipantable($recipient)
+                ->first();
 
-        if (! $participant) {
-            $participant = $this->addParticipant($recipient, ParticipantRole::OWNER);
-        }
+            if (! $participant) {
+                $participant = $this->addParticipant($recipient, ParticipantRole::OWNER);
+            }
 
-        $participant->forceFill([
-            'conversation_read_at' => now(),
-            'last_active_at' => now(),
-        ])->save();
+            $participant->forceFill([
+                'conversation_read_at' => now(),
+                'last_active_at' => now(),
+            ])->save();
 
-        $request->approve($reviewedBy);
-        $request->delete();
-        $this->forgetLoadedMessageRequests();
+            $request->approve($reviewedBy);
+            $request->delete();
+            $this->forgetLoadedMessageRequests();
 
-        return $participant->refresh();
+            return $participant->refresh();
+        });
     }
 
     public function dismissMessageRequestFor(Model|Authenticatable $recipient, Model|Authenticatable|null $reviewedBy = null): ?MessageRequest
     {
         abort_if(! $this->isPrivate(), 403, __('wirechat::errors.request_private_only'));
 
-        $request = $this->pendingMessageRequestFor($recipient);
+        return WriteTransaction::run($this, function () use ($recipient, $reviewedBy): ?MessageRequest {
+            $request = $this->lockPendingMessageRequestFor($recipient);
 
-        if (! $request) {
-            return null;
-        }
+            if (! $request) {
+                return null;
+            }
 
-        $request->dismiss($reviewedBy);
-        $request->forceFill([
-            'conversation_id' => null,
-        ])->save();
+            $request->dismiss($reviewedBy);
+            $request->forceFill([
+                'conversation_id' => null,
+            ])->save();
 
-        $this->forgetLoadedMessageRequests();
+            $this->forgetLoadedMessageRequests();
+            $this->unsetRelation('participants');
 
-        if (! $recipient->belongsToConversation($this)) {
-            $this->delete();
-        }
+            if (! $recipient->belongsToConversation($this)) {
+                $this->delete();
+            }
 
-        return $request->refresh();
+            return $request->refresh();
+        });
+    }
+
+    /** The stored pending request, not one loaded before the lock was held. */
+    private function lockPendingMessageRequestFor(Model|Authenticatable $recipient): ?MessageRequest
+    {
+        /** @var ?MessageRequest $request */
+        $request = $this->pendingMessageRequests()
+            ->whereRecipient($recipient)
+            ->latest('id')
+            ->lockForUpdate()
+            ->first();
+
+        return $request;
     }
 
     public function canBeAccessedBy(Model|Authenticatable $user): bool

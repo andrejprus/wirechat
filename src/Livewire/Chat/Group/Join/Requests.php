@@ -4,7 +4,6 @@ namespace Wirechat\Wirechat\Livewire\Chat\Group\Join;
 
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Facades\DB;
 use Livewire\Attributes\Locked;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 use Wirechat\Wirechat\Enums\JoinRequestStatus;
@@ -14,9 +13,11 @@ use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
 use Wirechat\Wirechat\Livewire\Concerns\ModalComponent;
 use Wirechat\Wirechat\Livewire\Concerns\ReauthorizesDialog;
 use Wirechat\Wirechat\Models\Conversation;
+use Wirechat\Wirechat\Models\JoinRequest;
 use Wirechat\Wirechat\Models\Participant;
 use Wirechat\Wirechat\Support\Access;
 use Wirechat\Wirechat\Support\Enums\ToastType;
+use Wirechat\Wirechat\Support\WriteTransaction;
 
 class Requests extends ModalComponent
 {
@@ -89,7 +90,15 @@ class Requests extends ModalComponent
         $reviewedBy = $this->authorizeAdmin();
         $request = $this->pendingRequestsQuery()->findOrFail($requestId);
 
-        $request->dismiss($reviewedBy);
+        WriteTransaction::run($this->conversation, function () use ($request, $reviewedBy): void {
+            $pending = $this->lockPendingRequest($request->getKey());
+
+            if ($request->requester instanceof Model) {
+                $this->group->dismissPendingJoinRequest($request->requester, $reviewedBy);
+            } else {
+                $pending->dismiss($reviewedBy);
+            }
+        });
 
         $this->syncLoadedRequests();
         $this->refreshSurfaces();
@@ -144,16 +153,13 @@ class Requests extends ModalComponent
     public function dismissAll(): void
     {
         $reviewedBy = $this->authorizeAdmin();
-        $dismissedCount = $this->group->pendingJoinRequests()->count();
-
-        if ($dismissedCount > 0) {
-            $this->group->pendingJoinRequests()->update([
-                'status' => JoinRequestStatus::DISMISSED,
-                'reviewed_by_id' => $reviewedBy->getKey(),
-                'reviewed_by_type' => $reviewedBy->getMorphClass(),
-                'reviewed_at' => now(),
-            ]);
-        }
+        // Only rows that are still pending change, and only those are counted.
+        $dismissedCount = WriteTransaction::run($this->conversation, fn (): int => $this->group->pendingJoinRequests()->update([
+            'status' => JoinRequestStatus::DISMISSED,
+            'reviewed_by_id' => $reviewedBy->getKey(),
+            'reviewed_by_type' => $reviewedBy->getMorphClass(),
+            'reviewed_at' => now(),
+        ]));
 
         $this->syncLoadedRequests();
         $this->refreshSurfaces();
@@ -212,28 +218,43 @@ class Requests extends ModalComponent
     {
         $requester = $request->requester;
 
-        if (! $requester instanceof Model) {
-            $request->dismiss($reviewedBy);
+        WriteTransaction::run($this->conversation, function () use ($request, $requester, $reviewedBy): void {
+            $pending = $this->lockPendingRequest($request->getKey());
 
-            return;
-        }
+            if (! $requester instanceof Model) {
+                $pending->dismiss($reviewedBy);
 
-        if ($requester->belongsToConversation($this->conversation)) {
-            $request->approve($reviewedBy);
+                return;
+            }
 
-            return;
-        }
+            $this->conversation->unsetRelation('participants');
 
-        DB::connection($request->getConnectionName())->transaction(function () use ($request, $requester, $reviewedBy): void {
+            if ($requester->belongsToConversation($this->conversation)) {
+                $this->group->acceptPendingJoinRequest($requester, $reviewedBy);
+
+                return;
+            }
+
             // A request made through a link dies with the link.
-            if ($request->invite_id !== null) {
-                $invite = Wirechat::inviteModelClass()::query()->whereKey($request->invite_id)->lockForUpdate()->first();
+            if ($pending->invite_id !== null) {
+                $invite = Wirechat::inviteModelClass()::query()->whereKey($pending->invite_id)->lockForUpdate()->first();
 
                 abort_unless((bool) $invite?->isActive(), 410, __('wirechat::chat.group.join.requests.messages.invite_inactive'));
             }
 
             $this->conversation->join($requester, $reviewedBy);
         });
+    }
+
+    /** Aborts when the request was approved or dismissed in the meantime. */
+    protected function lockPendingRequest(int|string $requestId): JoinRequest
+    {
+        /** @var JoinRequest|null $pending */
+        $pending = $this->group->pendingJoinRequests()->whereKey($requestId)->lockForUpdate()->first();
+
+        abort_if(! $pending, 404);
+
+        return $pending;
     }
 
     protected function refreshSurfaces(): void

@@ -196,11 +196,16 @@ class MessageRequest extends Model
     /** Give back slots claimed for a send that failed. */
     public function releasePendingMessages(int $count): void
     {
-        $request = $this->newQuery()->whereKey($this->getKey())->first();
+        $this->getConnection()->transaction(function () use ($count): void {
+            // Writing first, as in reservePendingMessages(), so that no other count is lost.
+            $this->newQuery()->whereKey($this->getKey())->update([$this->getUpdatedAtColumn() => now()]);
 
-        $request?->forceFill(['typed_data' => $request->typed_data->withPendingMessages(
-            max(0, $request->typed_data->pendingMessages() - $count),
-        )])->save();
+            $request = $this->newQuery()->whereKey($this->getKey())->lockForUpdate()->first();
+
+            $request?->forceFill(['typed_data' => $request->typed_data->withPendingMessages(
+                max(0, $request->typed_data->pendingMessages() - $count),
+            )])->save();
+        }, attempts: 3);
     }
 
     public function approve(Model|Authenticatable|null $reviewedBy = null): void
