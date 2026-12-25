@@ -47,12 +47,31 @@ class MessageList extends Composer
         foreach ($data['loadedMessages'] ?? [] as $date => $messageGroup) {
             $rows[$date] = [];
 
-            foreach ($messageGroup as $key => $message) {
-                $rows[$date][] = $this->row($key, $message, $messageGroup, $context);
+            // A run is what one sender wrote without anybody in between. Only neighbours
+            // count, so A, A, B, A is three runs, and a new day always starts one.
+            foreach ($messageGroup->chunkBy($this->senderKey(...)) as $run) {
+                $first = $run->keys()->first();
+
+                foreach ($run as $key => $message) {
+                    $rows[$date][] = $this->row($key, $message, $messageGroup, $context) + ['startsRun' => $key === $first];
+                }
             }
         }
 
         return $list + ['messageRows' => $rows];
+    }
+
+    /**
+     * A string, so that the loose comparison of chunkBy() cannot mistake two senders.
+     * A message without a sender is a run of its own.
+     */
+    private function senderKey($message): string
+    {
+        $sender = $message->sendable;
+
+        return $sender
+            ? $sender->getMorphClass().':'.$sender->getKey()
+            : 'message:'.$message->getKey();
     }
 
     private function row(int|string $key, $message, $messageGroup, array $context): array

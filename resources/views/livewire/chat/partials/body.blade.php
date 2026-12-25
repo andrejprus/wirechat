@@ -360,6 +360,7 @@
                 'videoHeight' => $videoHeight,
                 'videoFrameOrientation' => $videoFrameOrientation,
                 'reactionGroups' => $reactionGroups,
+                'startsRun' => $startsRun,
             ])
                 {{-- One stable separator per message lets local dates split or merge around UTC midnight during Livewire morphs. --}}
                 <div
@@ -374,7 +375,7 @@
                 </div>
                 {{-- Messages of one sender sit close together, a new run gets air --}}
                 <div
-                    @class(['flex gap-2', 'mt-2.5' => $key === 0 || ! ($previousMessage &&$message->sendable?->is($previousMessage->sendable))])
+                    @class(['flex gap-2', 'mt-2.5' => $startsRun])
                     data-message-id="{{ $message->id }}"
                     id="message-{{ $message->id }}"
                     wire:key="msg-{{ $message->id }}"
@@ -385,10 +386,8 @@
                     @if (!$belongsToAuth && !$isPrivate)
                         <div @class([
                             'shrink-0 mb-auto  -mb-2',
-                            // Hide avatar if the next message is from the same user
-                            'invisible' =>
-                                $previousMessage &&
-                                $message?->sendable?->is($previousMessage?->sendable),
+                            // One avatar per run, next to its first message
+                            'invisible' => ! $startsRun,
                         ])>
                             <x-wirechat::avatar src="{{ $message->sendable?->wirechat_avatar_url ?? null }}" class="h-8 w-8" />
                         </div>
@@ -563,7 +562,7 @@
                                             <div dusk="message-sender-name" @class([
                                                 'max-w-60 truncate shrink-0 text-xs font-semibold leading-tight text-[var(--primary-600)] dark:text-[var(--primary-300)]',
                                                 // Hide sender name if the previous message is from the same user
-                                                'hidden' => $previousMessage && $message?->user?->is($previousMessage?->user),
+                                                'hidden' => ! $startsRun,
                                             ])>
                                                 {{ $message->user?->wirechat_name ?? __('wirechat::chat.labels.user') }}
                                             </div>
