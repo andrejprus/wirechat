@@ -1280,7 +1280,7 @@ class Chat extends Component
             $this->anchorId = $messages->first()?->id;
         }
 
-        if ($replacing && $messages->isNotEmpty() && $this->olderId !== null && $this->newerId !== null) {
+        if ($replacing && $messages->isNotEmpty()) {
             $this->trackEviction($messages->first(), $messages->last());
         }
 
@@ -1292,10 +1292,18 @@ class Chat extends Component
 
     private function trackEviction(Message $first, Message $last): void
     {
+        if (! isset($this->olderCreatedAt, $this->olderId, $this->newerCreatedAt, $this->newerId)) {
+            return;
+        }
+
         $from = $this->evictedOlderFrom ?? [$this->olderCreatedAt, $this->olderId];
         $through = $this->evictedNewerThrough ?? [$this->newerCreatedAt, $this->newerId];
         $left = [$first->created_at->toDateTimeString(), (int) $first->id];
         $right = [$last->created_at->toDateTimeString(), (int) $last->id];
+
+        // A pre-upgrade window can have paging cursors only. Trimming
+        // its newest rows does not turn them into new deliveries.
+        $this->latestLoadedCursor ??= $through;
 
         // A distant jump starts a new continuous walk. Never claim the
         // skipped pages were fetched or keep a growing list of past visits.
@@ -1365,8 +1373,11 @@ class Chat extends Component
         $this->canLoadNewer = $newer ?? $history->after($newest->created_at, $newest->id)->exists();
         $this->canLoadMore = $this->canLoadOlder;
 
+        // Even a partial page can restore the rest of an evicted range
+        // after a deletion, without displacing rows at the opposite end.
+        $left = [$this->olderCreatedAt, $this->olderId];
         $cursor = [$newest->created_at->toDateTimeString(), (int) $newest->id];
-        if ($this->evictedOlderFrom !== null && (! $this->canLoadOlder || [$this->olderCreatedAt, $this->olderId] <= $this->evictedOlderFrom)) {
+        if ($this->evictedOlderFrom !== null && (! $this->canLoadOlder || $left <= $this->evictedOlderFrom)) {
             $this->evictedOlderFrom = null;
         }
         if ($this->evictedNewerThrough !== null && (! $this->canLoadNewer || $cursor >= $this->evictedNewerThrough)) {
@@ -1443,7 +1454,7 @@ class Chat extends Component
 
         $previousDays = collect($this->loadedMessages)->keys()->all();
         $changedRows = $trimmed || $ids !== $visible->modelKeys();
-        $this->setLoadedMessagesFromFlat($visible);
+        $this->setLoadedMessagesFromFlat($visible, replacing: $trimmed);
         $this->windowChanged = $this->windowChanged || $changedRows || $previousDays !== $this->loadedMessages->keys()->all();
         if ($changedRows) {
             if ($this->editingMessageId !== null && in_array($this->editingMessageId, $ids, true) && ! $visible->find($this->editingMessageId)) {

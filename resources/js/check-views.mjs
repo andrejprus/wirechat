@@ -6,7 +6,7 @@ import { runInNewContext } from 'node:vm';
 import { build } from 'vite';
 
 // Use the current entries, even on a clean checkout with no built assets.
-// Only capture Alpine.data registrations. Never evaluate Blade expressions.
+// Inspect the providers without mounting them or evaluating Blade expressions.
 async function registeredProviders(entry) {
     const result = await build({
         configFile: false,
@@ -19,12 +19,20 @@ async function registeredProviders(entry) {
         },
     });
     const [chunk] = [result].flat()[0].output;
-    const providers = new Set();
+    const providers = new Map();
+    // These two factories read options before Alpine calls init().
+    const inputs = new Map([
+        ['wirechatHistory', [{}, { newerId: null }]],
+        ['wirechatNotifications', [{}]],
+    ]);
     const Alpine = {
         data(name, factory) {
             assert.equal(typeof factory, 'function', name);
             assert.ok(!providers.has(name), 'Duplicate Alpine provider ' + name);
-            providers.add(name);
+            const data = factory(...(inputs.get(name) ?? []));
+            // Reading a getter can require a live DOM or Livewire component.
+            const descriptors = Object.getOwnPropertyDescriptors(data);
+            providers.set(name, Object.keys(descriptors).filter(key => typeof descriptors[key].value === 'function'));
         },
     };
     runInNewContext(chunk.code, { window: { Alpine } }, { filename: entry });
@@ -34,7 +42,7 @@ async function registeredProviders(entry) {
 
 // Check the source templates before building either application or package assets.
 // The two synchronous external scripts and data passed with @js are intentional.
-function checkView(source, file, providers = new Set()) {
+function checkView(source, file, providers) {
     const markup = source.replace(/\{\{--[\s\S]*?--\}\}/g, '');
     assert.doesNotMatch(markup, /@(?:end)?script\b|\son[a-z]+\s*=|\s(?:href|src)\s*=\s*["']?\s*javascript:/i,
         file + ' contains inline JavaScript');
@@ -64,9 +72,16 @@ function checkView(source, file, providers = new Set()) {
         if (!/^(?:x-|@|:)/.test(name)) continue;
         // Components evaluate :prop as PHP. Blade passes ::prop through to Alpine.
         if (component && /^:[^:]/.test(name)) continue;
-        if (name === 'x-data') {
+        if (providers && name === 'x-data') {
             const provider = expression.trimStart().match(/^[a-zA-Z_$][\w$]*/)?.[0];
             if (provider) assert.ok(providers.has(provider), file + ' uses unknown Alpine provider ' + provider);
+        } else if (providers) {
+            // A partial may inherit actions from an enclosing component.
+            const call = expression.match(/^\s*([a-zA-Z_]\w*)\s*\(/)?.[1];
+            if (call && !['String', 'Number', 'Boolean'].includes(call)) {
+                assert.ok([...providers.values()].some(methods => methods.includes(call)),
+                    file + ' ' + name + ' calls unknown Alpine method ' + call);
+            }
         }
         // A semicolon in an escaped operator or a quoted CSS value is not a statement boundary.
         const code = expression.replaceAll('&lt;', '<').replaceAll('&gt;', '>').replaceAll('&amp;', '&')
@@ -140,11 +155,11 @@ test('includes Livewire settings and placeholders outside livewire directories i
     }
 });
 
-test('checks named Alpine providers against the TypeScript entries', async () => {
+test('checks named Alpine providers against the TypeScript entries', async t => {
     const shared = await registeredProviders('resources/js/wirechat.ts');
     const profile = await registeredProviders('resources/js/profile.ts');
     const appearance = await registeredProviders('resources/js/chat-appearance.ts');
-    const application = new Set([...shared, ...profile, ...appearance]);
+    const application = new Map([...shared, ...profile, ...appearance]);
     assert.equal(application.size, shared.size + profile.size + appearance.size, 'Application shadows a package provider');
     assert.throws(() => checkView('<div x-data="wirechatChatt()">', 'example', shared), /unknown Alpine provider/);
     const editor = '<form x-data="WirechatProfileEditor()">';
@@ -153,6 +168,16 @@ test('checks named Alpine providers against the TypeScript entries', async () =>
     const preview = '<div x-data="wirechatChatAppearance">';
     assert.throws(() => checkView(preview, 'package', shared), /unknown Alpine provider/);
     checkView(preview, 'app', application);
+
+    await t.test('checks direct Alpine method calls against registered controllers', () => {
+        assert.throws(() => checkView('<button x-on:click="selectTba(1)">', 'example', shared), /unknown Alpine method selectTba/);
+        const save = '<button @click.prevent="saveProfile()">';
+        assert.throws(() => checkView(save, 'package', shared), /unknown Alpine method saveProfile/);
+        checkView(save, 'app', application);
+        checkView('<button @click="selectTab(@js($tab))">', 'package', shared);
+        checkView('<x-row :items="collect($rows)" ::class="String(id)" />', 'package', shared);
+        checkView('<button x-on:click="$wire.save()" @focus="$dispatch(\'focus\')">', 'package', shared);
+    });
 
     for (const [root, providers] of [['resources/views', shared], ['app/views', application]]) {
         const files = readdirSync(root, { recursive: true }).filter(file => file.endsWith('.blade.php'));

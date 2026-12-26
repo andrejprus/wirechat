@@ -1,4 +1,6 @@
-@includeWhen($this->windowStart !== null, 'wirechat::livewire.chats.partials.load-newer-button')
+@if ($this->windowStart !== null)
+    @include('wirechat::livewire.chats.partials.load-newer-button')
+@endif
 
 @include('wirechat::livewire.chats.partials.list', ['wirechatRowsView' => 'wirechat::livewire.chats.partials.page'])
 

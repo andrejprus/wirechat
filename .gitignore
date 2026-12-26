@@ -19,6 +19,7 @@ yarn-error.log
 /.fleet
 /.idea
 /.vscode
+/dist/
 /public/build
 /public/vendor
 # Runtime data of the application. The directory skeleton is committed.

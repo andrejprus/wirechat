@@ -4,7 +4,16 @@ import { panelAccess, type AccessWire } from './access';
 interface Chats extends AccessWire {
     selectedConversationId: Id | null;
     canLoadMore: boolean;
+    windowStart: unknown[] | null;
+    search: string | null;
     loadMore(): Promise<void>;
+    loadNewer(): Promise<void>;
+}
+
+/** Where the rows in view sit, so a changed list can be put back under the reader. */
+interface Anchor {
+    rows: [string, number][];
+    search: string | null;
 }
 
 export function wirechatChats(pendingId: Id | null, inviteToken: string | null, panel: string, widget: boolean) {
@@ -16,8 +25,11 @@ export function wirechatChats(pendingId: Id | null, inviteToken: string | null, 
         inviteTimer: undefined as number | undefined,
         conversationTimer: undefined as number | undefined,
         loadingMore: false,
+        anchor: null as Anchor | null,
+        stopAnchoring: undefined as (() => void) | undefined,
 
         init() {
+            this.keepScrollPosition();
             if (pendingId != null) {
                 this.conversationTimer = setTimeout(() => {
                     this.$dispatch('open-chat', { conversation: pendingId });
@@ -37,6 +49,7 @@ export function wirechatChats(pendingId: Id | null, inviteToken: string | null, 
         },
 
         destroy() {
+            this.stopAnchoring?.();
             clearTimeout(this.scrollTimer);
             clearTimeout(this.inviteTimer);
             clearTimeout(this.conversationTimer);
@@ -60,6 +73,63 @@ export function wirechatChats(pendingId: Id | null, inviteToken: string | null, 
             this.selectedConversationId = id;
         },
 
+        /** Rows come and go around the reader: keep the ones in view where they are. */
+        keepScrollPosition() {
+            const container = this.$refs.chatList;
+            if (!container) return;
+
+            const capture = () => this.captureAnchor();
+            // A reader who scrolls has taken over from a pending jump to the selected chat.
+            const takeOver = () => clearTimeout(this.scrollTimer);
+            const observer = new MutationObserver(() => this.restoreAnchor());
+            observer.observe(container, { childList: true, subtree: true });
+            container.addEventListener('scroll', capture, { passive: true });
+            container.addEventListener('wheel', takeOver, { passive: true });
+            container.addEventListener('touchstart', takeOver, { passive: true });
+            this.stopAnchoring = () => {
+                observer.disconnect();
+                container.removeEventListener('scroll', capture);
+                container.removeEventListener('wheel', takeOver);
+                container.removeEventListener('touchstart', takeOver);
+            };
+        },
+
+        captureAnchor() {
+            const container = this.$refs.chatList;
+            this.anchor = null;
+            // At the top of the newest rows the list should show what arrives.
+            if (!container || (container.scrollTop <= 1 && this.$wire.windowStart == null)) return;
+
+            const box = container.getBoundingClientRect();
+            const rows: [string, number][] = [];
+            for (const row of container.querySelectorAll<HTMLElement>('ul > li[id]')) {
+                const at = row.getBoundingClientRect();
+                if (at.top >= box.bottom) break;
+                if (at.bottom > box.top) rows.push([row.id, at.top - box.top]);
+            }
+            this.anchor = { rows, search: this.$wire.search };
+        },
+
+        restoreAnchor() {
+            const container = this.$refs.chatList;
+            const anchor = this.anchor;
+            if (!container || !anchor || anchor.search !== this.$wire.search) return;
+
+            const top = container.getBoundingClientRect().top;
+            const moved: number[] = [];
+            for (const [id, offset] of anchor.rows) {
+                const row = container.querySelector('#' + CSS.escape(id));
+                if (row) moved.push(row.getBoundingClientRect().top - top - offset);
+            }
+            if (!moved.length) return;
+
+            // The median ignores a row that itself jumped to another place.
+            moved.sort((a, b) => a - b);
+            const shift = moved[Math.floor(moved.length / 2)]!;
+            if (Math.abs(shift) >= 1) container.scrollTop += shift;
+            this.captureAnchor();
+        },
+
         scrollToConversation(attempts = 10, delay = 400) {
             clearTimeout(this.scrollTimer);
             if (this.selectedConversationId == null) return;
@@ -76,23 +146,35 @@ export function wirechatChats(pendingId: Id | null, inviteToken: string | null, 
 
                 const box = row.getBoundingClientRect();
                 const top = box.top - container.getBoundingClientRect().top + container.scrollTop;
-                container.scrollTo({ top: top - (container.clientHeight - box.height) / 2, behavior: 'smooth' });
+                const behavior = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth';
+                container.scrollTo({ top: top - (container.clientHeight - box.height) / 2, behavior });
             }, delay);
         },
 
         loadMoreIfNeeded(container: HTMLElement) {
+            if (!container.clientHeight) return;
+            if (container.scrollTop <= 1 && this.$wire.windowStart != null) return this.loadPreviousPage();
             // A pending scroll event can fire after filtering has shortened the list.
-            if (container.scrollTop <= 0 || !container.clientHeight) return;
+            if (container.scrollTop <= 0) return;
             if (container.scrollTop + container.clientHeight < container.scrollHeight - 1) return;
             return this.loadNextPage();
         },
 
-        async loadNextPage() {
-            if (this.loadingMore || !this.$wire.canLoadMore) return;
+        loadNextPage() {
+            return this.loadPage(this.$wire.canLoadMore, () => this.$wire.loadMore());
+        },
+
+        loadPreviousPage() {
+            return this.loadPage(this.$wire.windowStart != null, () => this.$wire.loadNewer());
+        },
+
+        async loadPage(available: boolean, load: () => Promise<void>) {
+            if (this.loadingMore || !available) return;
 
             this.loadingMore = true;
             try {
-                await this.$wire.loadMore();
+                this.captureAnchor();
+                await load();
             } finally {
                 this.loadingMore = false;
             }
