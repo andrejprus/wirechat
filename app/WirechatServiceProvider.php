@@ -319,6 +319,7 @@ class WirechatServiceProvider extends ServiceProvider
 
         Livewire::addPersistentMiddleware([SetCurrentPanel::class, PersistPanelMiddleware::class]);
         Livewire::listen('call', new Support\RefusesUnbindableArguments);
+        Livewire::listen('update', new Support\RefusesUnreachableKeys);
     }
 
     /**
