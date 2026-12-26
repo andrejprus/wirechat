@@ -110,3 +110,69 @@ test('resync closes a conversation when the signed-in user loses access', functi
 
     $chat->call('resyncConversation')->assertDispatched('close-chat');
 });
+
+/** A chat open on one read message, then `$missed` messages that no event delivered. */
+function chatWithMissedMessages(int $missed): array
+{
+    $user = User::factory()->create();
+    $peer = User::factory()->create();
+    $conversation = $user->createConversationWith($peer);
+    $peer->sendMessageTo($conversation, 'Already loaded');
+
+    test()->travel(1)->seconds();
+    $chat = Livewire::actingAs($user)->test(Chat::class, ['conversation' => $conversation->getKey()]);
+
+    test()->travel(1)->seconds();
+    $ids = collect(range(1, $missed))->map(fn (int $i) => $peer->sendMessageTo($conversation, "Missed {$i}")->getKey())->all();
+    test()->travel(1)->seconds();
+
+    $unread = fn (): int => $conversation->fresh()->getUnreadCountFor($user);
+    $receive = fn (int $id) => $chat->call('appendNewMessage', ['message' => ['conversation_id' => $conversation->getKey(), 'id' => $id]]);
+    $loaded = fn (): array => $chat->get('loadedMessages')->flatten(1)->pluck('id')->all();
+
+    return [$chat, $ids, $unread, $receive, $loaded];
+}
+
+test('resync leaves the messages it did not fetch unread until they are loaded', function () {
+    [$chat, , $unread] = chatWithMissedMessages(12);
+
+    $chat->call('resyncConversation')->assertSet('canLoadNewer', true);
+    expect($unread())->toBe(12);
+
+    $chat->call('loadNewer')->assertSet('canLoadNewer', false);
+    expect($unread())->toBe(0);
+});
+
+test('resync marks the conversation read when it fetched everything', function () {
+    [$chat, , $unread] = chatWithMissedMessages(10);
+
+    $chat->call('resyncConversation')->assertSet('canLoadNewer', false);
+    expect($unread())->toBe(0);
+});
+
+test('a broadcast after lost events fetches the gap before anything is marked read', function () {
+    [$chat, $ids, $unread, $receive, $loaded] = chatWithMissedMessages(3);
+
+    $receive(end($ids))->assertDispatched('scroll-bottom');
+
+    expect($loaded())->toContain(...$ids)
+        ->and($unread())->toBe(0);
+});
+
+test('a broadcast after more lost events than a page leaves them unread', function () {
+    [$chat, $ids, $unread, $receive, $loaded] = chatWithMissedMessages(15);
+
+    $receive(end($ids))->assertSet('canLoadNewer', true);
+
+    expect($loaded())->not->toContain(end($ids))
+        ->and($unread())->toBe(15);
+});
+
+test('a broadcast does not mark a later message read before it is on screen', function () {
+    [$chat, $ids, $unread, $receive, $loaded] = chatWithMissedMessages(2);
+
+    $receive($ids[0]);
+
+    expect($loaded())->toContain(...$ids)
+        ->and($unread())->toBe(0);
+});

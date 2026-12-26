@@ -10,6 +10,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Read state after a reconnect
+- An open chat marks the conversation read only once its newest message is loaded. After missing more messages than one page, they stay unread until the reader scrolls down to them. A broadcast that arrives after lost events now loads the gap instead of appending past it.
+
 ### Settings
 
 - The [settings window](docs/SETTINGS.md) now supports localized search, direct links to controls and keyboard navigation. It centers on desktop, fills a small screen and stays inside embedded chat.

@@ -271,12 +271,22 @@ class Chat extends Component
         }
 
         // While reading history the new message waits for loadNewer() and stays unread.
-        if (! $this->canLoadNewer) {
+        $atEnd = ! $this->canLoadNewer;
+
+        // Appending over messages that no event delivered would leave them off screen.
+        if ($atEnd && ! $this->hasUnloadedMessagesBesides($newMessage)) {
             $this->pushMessage($newMessage);
             $this->dispatch('scroll-bottom');
-            $this->conversation->markAsRead();
-        } elseif ($this->anchorId === null) {
+        } elseif ($atEnd || $this->anchorId === null) {
             $this->reloadLoadedWindow();
+
+            if ($atEnd && ! $this->canLoadNewer) {
+                $this->dispatch('scroll-bottom');
+            }
+        }
+
+        // One read marker covers the whole conversation: move it only with the newest message loaded.
+        if (! $this->canLoadNewer) {
             $this->conversation->markAsRead();
         }
 
@@ -1124,6 +1134,15 @@ class Chat extends Component
         $this->syncCanLoadFlags();
     }
 
+    private function hasUnloadedMessagesBesides(Message $message): bool
+    {
+        $unloaded = $this->newerCreatedAt !== null && $this->newerId !== null
+            ? (new MessageHistory($this->conversation))->after($this->newerCreatedAt, $this->newerId)
+            : $this->conversation->messages();
+
+        return $unloaded->whereKeyNot($message->getKey())->exists();
+    }
+
     private function reloadLoadedWindow(): void
     {
         $loaded = $this->flattenLoadedMessages();
@@ -1816,7 +1835,12 @@ class Chat extends Component
         if ($reloadMessages) {
             $this->totalMessageCount = $this->conversation->messages()->count();
             $this->reloadLoadedWindow();
-            $this->conversation->markAsRead();
+
+            // More was missed than one page holds: loadNewer() marks it read at the end.
+            if (! $this->canLoadNewer) {
+                $this->conversation->markAsRead();
+            }
+
             $this->dispatch('refresh')->to(Chats::class);
         } else {
             $this->syncCanLoadFlags();
