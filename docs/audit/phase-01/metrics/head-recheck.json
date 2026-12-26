@@ -250,6 +250,11 @@
       "status": "present",
       "evidence": "SQLite-specific lock and SQL matching remains, and the new case in tests/Feature/Security/SecondPassTest.php also matches double-quoted SQL.",
       "method": "code"
+    },
+    "WC-CONC-001": {
+      "status": "present",
+      "evidence": "Coordinator re-ran evidence/concurrency-run.php (delete_job_while_sending) at b93676d: 20 to 32 of 40 deletions failed with 'database is locked'.",
+      "method": "test"
     }
   }
 }
