@@ -92,7 +92,7 @@
     "after": {
       "executions": 8,
       "same_bindings": 0,
-      "profile_ms": 0.16,
+      "profile_ms": 0.6,
       "plans": [
         "pa5082ec918"
       ],
@@ -143,7 +143,7 @@
     "after": {
       "executions": 8,
       "same_bindings": 0,
-      "profile_ms": 0.08,
+      "profile_ms": 0.51,
       "plans": [
         "pfa7816244d"
       ],
@@ -198,7 +198,7 @@
     "after": {
       "executions": 8,
       "same_bindings": 0,
-      "profile_ms": 0.55,
+      "profile_ms": 2.21,
       "plans": [
         "p0d6a0aad14"
       ],
@@ -270,7 +270,7 @@
     "after": {
       "executions": 20,
       "same_bindings": 0,
-      "profile_ms": 0.5,
+      "profile_ms": 1.52,
       "plans": [
         "p5d812cb4dd",
         "pd67917a425"
@@ -377,7 +377,7 @@
     "after": {
       "executions": 37,
       "same_bindings": 0,
-      "profile_ms": 0.46,
+      "profile_ms": 1.38,
       "plans": [
         "p75e8c70323"
       ],
@@ -493,7 +493,7 @@
     "after": {
       "executions": 9,
       "same_bindings": 0,
-      "profile_ms": 0.11,
+      "profile_ms": 0.29,
       "plans": [
         "p7588567a62"
       ],
@@ -544,27 +544,6 @@
       "sources": [
         "Wirechat\\Wirechat\\Livewire\\Chats\\Chats::pendingMessageRequestsCount"
       ]
-    },
-    "after": {
-      "executions": 8,
-      "same_bindings": 0,
-      "profile_ms": 0.1,
-      "plans": [
-        "p97958cb32f"
-      ],
-      "workflows": {
-        "small/chat list: open": 1,
-        "small/chat list: refresh": 1,
-        "small/chat list: search": 1,
-        "small/chat list: load more": 1,
-        "large/chat list: open": 1,
-        "large/chat list: refresh": 1,
-        "large/chat list: search": 1,
-        "large/chat list: load more": 1
-      },
-      "sources": [
-        "Wirechat\\Wirechat\\Livewire\\Chats\\Chats::pendingMessageRequestsCount"
-      ]
     }
   },
   "0cee7eba70fc0b35": {
@@ -596,7 +575,7 @@
     "after": {
       "executions": 4,
       "same_bindings": 0,
-      "profile_ms": 0.08,
+      "profile_ms": 0.81,
       "plans": [
         "p2f65e2cac1"
       ],
@@ -639,7 +618,7 @@
     "after": {
       "executions": 4,
       "same_bindings": 0,
-      "profile_ms": 0.08,
+      "profile_ms": 0.24,
       "plans": [
         "pcd85777d5b"
       ],
@@ -681,7 +660,7 @@
     "after": {
       "executions": 4,
       "same_bindings": 0,
-      "profile_ms": 0.04,
+      "profile_ms": 0.09,
       "plans": [
         "p13ac351fdc"
       ],
@@ -813,7 +792,7 @@
     "after": {
       "executions": 36,
       "same_bindings": 6,
-      "profile_ms": 0.36,
+      "profile_ms": 1.05,
       "plans": [
         "pec1242b224"
       ],
@@ -893,7 +872,7 @@
     "after": {
       "executions": 4,
       "same_bindings": 0,
-      "profile_ms": 0.51,
+      "profile_ms": 1.5,
       "plans": [
         "p96d88ce7b7"
       ],
@@ -969,7 +948,7 @@
     "after": {
       "executions": 42,
       "same_bindings": 6,
-      "profile_ms": 0.65,
+      "profile_ms": 2.08,
       "plans": [
         "pda44ee26bd"
       ],
@@ -1043,7 +1022,7 @@
     "after": {
       "executions": 3,
       "same_bindings": 0,
-      "profile_ms": 0.06,
+      "profile_ms": 0.29,
       "plans": [
         "p4041b76d80"
       ],
@@ -1084,7 +1063,7 @@
     "after": {
       "executions": 2,
       "same_bindings": 0,
-      "profile_ms": 0.02,
+      "profile_ms": 0.06,
       "plans": [
         "pa86b552566"
       ],
@@ -1151,7 +1130,7 @@
     "after": {
       "executions": 32,
       "same_bindings": 6,
-      "profile_ms": 0.6,
+      "profile_ms": 1.29,
       "plans": [
         "pc71a3db320"
       ],
@@ -1220,7 +1199,7 @@
     "after": {
       "executions": 4,
       "same_bindings": 0,
-      "profile_ms": 0.28,
+      "profile_ms": 0.81,
       "plans": [
         "p96d88ce7b7"
       ],
@@ -1277,7 +1256,7 @@
     "after": {
       "executions": 14,
       "same_bindings": 0,
-      "profile_ms": 0.19,
+      "profile_ms": 0.66,
       "plans": [
         "pfa7816244d"
       ],
@@ -1416,7 +1395,7 @@
     "after": {
       "executions": 14,
       "same_bindings": 0,
-      "profile_ms": 0.19,
+      "profile_ms": 0.55,
       "plans": [
         "pa5082ec918"
       ],
@@ -1472,7 +1451,7 @@
     "after": {
       "executions": 4,
       "same_bindings": 0,
-      "profile_ms": 0.05,
+      "profile_ms": 0.28,
       "plans": [
         "p616246e36f"
       ],
@@ -1527,7 +1506,7 @@
     "after": {
       "executions": 60,
       "same_bindings": 0,
-      "profile_ms": 0.65,
+      "profile_ms": 2.27,
       "plans": [
         "pe0f1154fe7"
       ],
@@ -1608,7 +1587,7 @@
     "after": {
       "executions": 14,
       "same_bindings": 0,
-      "profile_ms": 0.14,
+      "profile_ms": 0.35,
       "plans": [
         "p75e8c70323"
       ],
@@ -1659,7 +1638,7 @@
     "after": {
       "executions": 8,
       "same_bindings": 0,
-      "profile_ms": 0.08,
+      "profile_ms": 0.22,
       "plans": [
         "p8be56df461"
       ],
@@ -1706,7 +1685,7 @@
     "after": {
       "executions": 2,
       "same_bindings": 0,
-      "profile_ms": 0.04,
+      "profile_ms": 0.07,
       "plans": [
         "pc71a3db320"
       ],
@@ -1757,7 +1736,7 @@
     "after": {
       "executions": 12,
       "same_bindings": 0,
-      "profile_ms": 0.12,
+      "profile_ms": 0.31,
       "plans": [
         "pfa7816244d"
       ],
@@ -1805,7 +1784,7 @@
     "after": {
       "executions": 2,
       "same_bindings": 0,
-      "profile_ms": 0.03,
+      "profile_ms": 0.06,
       "plans": [],
       "workflows": {
         "small/group chat: send message": 1,
@@ -1895,7 +1874,7 @@
     "after": {
       "executions": 2,
       "same_bindings": 0,
-      "profile_ms": 0.02,
+      "profile_ms": 0.07,
       "plans": [
         "p748007abb3"
       ],
@@ -1938,7 +1917,7 @@
     "after": {
       "executions": 2,
       "same_bindings": 0,
-      "profile_ms": 0.14,
+      "profile_ms": 0.5,
       "plans": [
         "p0d6a0aad14"
       ],
@@ -1986,7 +1965,7 @@
     "after": {
       "executions": 6,
       "same_bindings": 0,
-      "profile_ms": 0.06,
+      "profile_ms": 0.17,
       "plans": [
         "pa5082ec918"
       ],
@@ -2073,7 +2052,7 @@
     "after": {
       "executions": 4,
       "same_bindings": 0,
-      "profile_ms": 0.04,
+      "profile_ms": 0.08,
       "plans": [
         "pfa7816244d"
       ],
@@ -2120,7 +2099,7 @@
     "after": {
       "executions": 4,
       "same_bindings": 0,
-      "profile_ms": 0.12,
+      "profile_ms": 0.22,
       "plans": [
         "pb5ad5aec20"
       ],
@@ -2163,7 +2142,7 @@
     "after": {
       "executions": 2,
       "same_bindings": 0,
-      "profile_ms": 0.09,
+      "profile_ms": 0.19,
       "plans": [
         "p328ffa53b5"
       ],
@@ -2208,7 +2187,7 @@
     "after": {
       "executions": 6,
       "same_bindings": 0,
-      "profile_ms": 0.12,
+      "profile_ms": 0.22,
       "plans": [
         "p8be56df461"
       ],
@@ -2255,7 +2234,7 @@
     "after": {
       "executions": 2,
       "same_bindings": 0,
-      "profile_ms": 0.19,
+      "profile_ms": 0.41,
       "plans": [
         "p40077d4e46"
       ],
@@ -2302,7 +2281,7 @@
     "after": {
       "executions": 5,
       "same_bindings": 0,
-      "profile_ms": 0.05,
+      "profile_ms": 0.08,
       "plans": [
         "p75e8c70323"
       ],
@@ -2399,7 +2378,7 @@
     "after": {
       "executions": 4,
       "same_bindings": 0,
-      "profile_ms": 0.06,
+      "profile_ms": 0.17,
       "plans": [
         "p5d812cb4dd"
       ],
@@ -2443,7 +2422,7 @@
     "after": {
       "executions": 4,
       "same_bindings": 0,
-      "profile_ms": 0.04,
+      "profile_ms": 0.13,
       "plans": [
         "p639793723e"
       ],
@@ -2488,7 +2467,7 @@
     "after": {
       "executions": 4,
       "same_bindings": 0,
-      "profile_ms": 0.04,
+      "profile_ms": 0.08,
       "plans": [
         "p96359b07b8"
       ],
@@ -2535,7 +2514,7 @@
     "after": {
       "executions": 4,
       "same_bindings": 0,
-      "profile_ms": 0.12,
+      "profile_ms": 0.23,
       "plans": [
         "pb5ad5aec20"
       ],
@@ -2579,7 +2558,7 @@
     "after": {
       "executions": 4,
       "same_bindings": 0,
-      "profile_ms": 0.04,
+      "profile_ms": 0.08,
       "plans": [
         "p390b87075a"
       ],
@@ -2624,7 +2603,7 @@
     "after": {
       "executions": 4,
       "same_bindings": 0,
-      "profile_ms": 0.11,
+      "profile_ms": 0.24,
       "plans": [
         "pd96a44a0b1"
       ],
@@ -2692,7 +2671,7 @@
     "after": {
       "executions": 1,
       "same_bindings": 0,
-      "profile_ms": 0.07,
+      "profile_ms": 0.15,
       "plans": [
         "p328ffa53b5"
       ],
@@ -2718,7 +2697,7 @@
     "after": {
       "executions": 2,
       "same_bindings": 0,
-      "profile_ms": 0.33,
+      "profile_ms": 1.08,
       "plans": [
         "pd4a3e74484"
       ],
@@ -2746,7 +2725,7 @@
     "after": {
       "executions": 8,
       "same_bindings": 0,
-      "profile_ms": 1.65,
+      "profile_ms": 7.39,
       "plans": [
         "pcfc2addfc5"
       ],
@@ -2777,7 +2756,7 @@
     "after": {
       "executions": 4,
       "same_bindings": 0,
-      "profile_ms": 0.14,
+      "profile_ms": 0.48,
       "plans": [
         "pd96a44a0b1"
       ],
@@ -2789,6 +2768,37 @@
       },
       "sources": [
         "Wirechat\\Wirechat\\Models\\Conversation::loadListPreviews"
+      ]
+    }
+  },
+  "00a1d031ac08f545": {
+    "operation": "select",
+    "kind": "aggregate",
+    "tables": [
+      "wirechat_conversations",
+      "wirechat_message_requests"
+    ],
+    "projection": "count(*) as \"aggregate\"",
+    "sql": "select count(*) as \"aggregate\" from \"wirechat_message_requests\" where exists (select * from \"wirechat_conversations\" where \"wirechat_message_requests\".\"conversation_id\" = \"wirechat_conversations\".\"id\") and ((\"recipient_id\" = ? and \"recipient_type\" = ? and \"status\" = ?) or (\"sender_id\" = ? and \"sender_type\" = ? and \"status\" = ?))",
+    "after": {
+      "executions": 8,
+      "same_bindings": 0,
+      "profile_ms": 0.56,
+      "plans": [
+        "pfd702905d5"
+      ],
+      "workflows": {
+        "small/chat list: open": 1,
+        "small/chat list: refresh": 1,
+        "small/chat list: search": 1,
+        "small/chat list: load more": 1,
+        "large/chat list: open": 1,
+        "large/chat list: refresh": 1,
+        "large/chat list: search": 1,
+        "large/chat list: load more": 1
+      },
+      "sources": [
+        "Wirechat\\Wirechat\\Livewire\\Chats\\Chats::pendingMessageRequestsCount"
       ]
     }
   },
@@ -2807,7 +2817,7 @@
     "after": {
       "executions": 2,
       "same_bindings": 0,
-      "profile_ms": 0.45,
+      "profile_ms": 2.4,
       "plans": [
         "pdda0976327"
       ],
@@ -2831,7 +2841,7 @@
     "after": {
       "executions": 2,
       "same_bindings": 0,
-      "profile_ms": 0.02,
+      "profile_ms": 0.08,
       "plans": [
         "p98c92bb02f"
       ],
@@ -2859,7 +2869,7 @@
     "after": {
       "executions": 2,
       "same_bindings": 0,
-      "profile_ms": 0.15,
+      "profile_ms": 0.32,
       "plans": [
         "p09c89499ca"
       ],
@@ -2887,7 +2897,7 @@
     "after": {
       "executions": 4,
       "same_bindings": 0,
-      "profile_ms": 0.25,
+      "profile_ms": 0.65,
       "plans": [
         "p515f97520b"
       ],
@@ -2917,7 +2927,7 @@
     "after": {
       "executions": 2,
       "same_bindings": 0,
-      "profile_ms": 0.19,
+      "profile_ms": 0.64,
       "plans": [
         "p6b9d25c926"
       ],
@@ -2942,7 +2952,7 @@
     "after": {
       "executions": 2,
       "same_bindings": 0,
-      "profile_ms": 0.1,
+      "profile_ms": 0.21,
       "plans": [
         "p328ffa53b5"
       ],
@@ -2969,7 +2979,7 @@
     "after": {
       "executions": 1,
       "same_bindings": 0,
-      "profile_ms": 0.18,
+      "profile_ms": 0.65,
       "plans": [
         "pd4a3e74484"
       ],

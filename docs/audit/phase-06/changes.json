@@ -24,6 +24,7 @@
         "tests/Performance/ScaleTest.php",
         "tests/Performance/InventoryTest.php",
         "tests/Performance/ConversationPlanTest.php",
+        "tests/Performance/RequestPlanTest.php",
         "tests/Performance/EngineReadTest.php",
         "tests/Performance/check-engine.sh"
       ],
@@ -116,6 +117,7 @@
     {
       "area": "Regression suite",
       "files": [
+        "tests/Feature/Chat/MessageActionsUuidTest.php",
         "tests/Feature/Database/EloquentStrictModeTest.php",
         "tests/Feature/Database/GroupSelectionTest.php",
         "tests/Feature/Database/HistoryWindowTest.php",

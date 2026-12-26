@@ -13,7 +13,7 @@
         "snapshot_isolation": 1
       },
       "result": "passed",
-      "assertions": 39
+      "assertions": 48
     },
     "mariadb-uuid": {
       "driver": "mariadb",
@@ -28,7 +28,7 @@
         "snapshot_isolation": 1
       },
       "result": "passed",
-      "assertions": 39
+      "assertions": 47
     },
     "mysql-int": {
       "driver": "mysql",
@@ -42,7 +42,7 @@
         "isolation": "REPEATABLE-READ"
       },
       "result": "passed",
-      "assertions": 41
+      "assertions": 50
     },
     "mysql-uuid": {
       "driver": "mysql",
@@ -56,7 +56,7 @@
         "isolation": "REPEATABLE-READ"
       },
       "result": "passed",
-      "assertions": 41
+      "assertions": 49
     },
     "pgsql-int": {
       "driver": "pgsql",
@@ -69,7 +69,7 @@
         "isolation": "read committed"
       },
       "result": "passed",
-      "assertions": 39
+      "assertions": 48
     },
     "pgsql-uuid": {
       "driver": "pgsql",
@@ -82,7 +82,7 @@
         "isolation": "read committed"
       },
       "result": "passed",
-      "assertions": 39
+      "assertions": 47
     },
     "sqlite-int": {
       "driver": "sqlite",
@@ -94,7 +94,7 @@
         "timezone": "UTC"
       },
       "result": "passed",
-      "assertions": 37
+      "assertions": 46
     },
     "sqlite-uuid": {
       "driver": "sqlite",
@@ -106,7 +106,117 @@
         "timezone": "UTC"
       },
       "result": "passed",
-      "assertions": 37
+      "assertions": 46
+    }
+  },
+  "package_prefix_only": {
+    "mariadb-int": {
+      "driver": "mariadb",
+      "version": "11.8.9",
+      "key": "int",
+      "package_prefix": "chat_",
+      "connection_prefix": "",
+      "settings": {
+        "sql_mode": "ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION",
+        "timezone": "+00:00",
+        "isolation_level": "REPEATABLE-READ",
+        "snapshot_isolation": 1
+      },
+      "result": "passed",
+      "assertions": 48
+    },
+    "mariadb-uuid": {
+      "driver": "mariadb",
+      "version": "11.8.9",
+      "key": "string",
+      "package_prefix": "chat_",
+      "connection_prefix": "",
+      "settings": {
+        "sql_mode": "ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION",
+        "timezone": "+00:00",
+        "isolation_level": "REPEATABLE-READ",
+        "snapshot_isolation": 1
+      },
+      "result": "passed",
+      "assertions": 47
+    },
+    "mysql-int": {
+      "driver": "mysql",
+      "version": "8.4.13",
+      "key": "int",
+      "package_prefix": "chat_",
+      "connection_prefix": "",
+      "settings": {
+        "sql_mode": "ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION",
+        "timezone": "+00:00",
+        "isolation": "REPEATABLE-READ"
+      },
+      "result": "passed",
+      "assertions": 50
+    },
+    "mysql-uuid": {
+      "driver": "mysql",
+      "version": "8.4.13",
+      "key": "string",
+      "package_prefix": "chat_",
+      "connection_prefix": "",
+      "settings": {
+        "sql_mode": "ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION",
+        "timezone": "+00:00",
+        "isolation": "REPEATABLE-READ"
+      },
+      "result": "passed",
+      "assertions": 49
+    },
+    "pgsql-int": {
+      "driver": "pgsql",
+      "version": "17.2",
+      "key": "int",
+      "package_prefix": "chat_",
+      "connection_prefix": "",
+      "settings": {
+        "timezone": "UTC",
+        "isolation": "read committed"
+      },
+      "result": "passed",
+      "assertions": 48
+    },
+    "pgsql-uuid": {
+      "driver": "pgsql",
+      "version": "17.2",
+      "key": "string",
+      "package_prefix": "chat_",
+      "connection_prefix": "",
+      "settings": {
+        "timezone": "UTC",
+        "isolation": "read committed"
+      },
+      "result": "passed",
+      "assertions": 47
+    },
+    "sqlite-int": {
+      "driver": "sqlite",
+      "version": "3.45.2",
+      "key": "int",
+      "package_prefix": "chat_",
+      "connection_prefix": "",
+      "settings": {
+        "timezone": "UTC"
+      },
+      "result": "passed",
+      "assertions": 46
+    },
+    "sqlite-uuid": {
+      "driver": "sqlite",
+      "version": "3.45.2",
+      "key": "string",
+      "package_prefix": "chat_",
+      "connection_prefix": "",
+      "settings": {
+        "timezone": "UTC"
+      },
+      "result": "passed",
+      "assertions": 46
     }
   },
   "repeatable_read": {
@@ -126,7 +236,16 @@
       "assertions": 6,
       "snapshot_isolation": 0,
       "scope": "separate disposable server",
-      "int_and_uuid_assertions": 78
+      "int_and_uuid_assertions": 95
     }
+  },
+  "dismiss_uuid_request": {
+    "before": {
+      "mysql": "SQLSTATE 22007, 1292",
+      "pgsql": "SQLSTATE 22P02",
+      "mariadb": "Deleted an unrelated numeric action with the same morph type and numeric prefix",
+      "sqlite": "Removed action with exact UUID"
+    },
+    "after": "Conversation removed on all tested engines. Numeric neighbor survives and SQLite removes the full UUID action. Native UUID action columns in a host schema were not exercised."
   }
 }

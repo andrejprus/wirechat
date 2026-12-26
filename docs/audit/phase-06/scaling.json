@@ -2152,57 +2152,57 @@
       "1": {
         "queries": 7,
         "models": 6,
-        "sql_ms": 0.5,
-        "ms": 17.936,
+        "sql_ms": 0.44,
+        "ms": 16.061,
         "peak_kb": 3210
       },
       "10": {
         "queries": 7,
         "models": 51,
-        "sql_ms": 0.56,
-        "ms": 12.171,
+        "sql_ms": 0.49,
+        "ms": 11.473,
         "peak_kb": 964
       },
       "25": {
         "queries": 7,
         "models": 51,
-        "sql_ms": 0.58,
-        "ms": 14.996,
+        "sql_ms": 0.5,
+        "ms": 10.931,
         "peak_kb": 958
       },
       "50": {
         "queries": 7,
         "models": 51,
-        "sql_ms": 0.81,
-        "ms": 19.082,
+        "sql_ms": 0.53,
+        "ms": 13.624,
         "peak_kb": 946
       },
       "100": {
         "queries": 7,
         "models": 51,
-        "sql_ms": 0.68,
-        "ms": 13.806,
+        "sql_ms": 0.62,
+        "ms": 11.702,
         "peak_kb": 946
       },
       "250": {
         "queries": 7,
         "models": 51,
-        "sql_ms": 1.27,
-        "ms": 18.141,
+        "sql_ms": 0.86,
+        "ms": 16.366,
         "peak_kb": 946
       },
       "500": {
         "queries": 7,
         "models": 51,
-        "sql_ms": 2.08,
-        "ms": 23.652,
+        "sql_ms": 1.63,
+        "ms": 14.813,
         "peak_kb": 946
       },
       "1000": {
         "queries": 7,
         "models": 51,
-        "sql_ms": 2.29,
-        "ms": 15.96,
+        "sql_ms": 2.53,
+        "ms": 15.902,
         "peak_kb": 946
       }
     },
@@ -2210,43 +2210,43 @@
       "10": {
         "queries": 7,
         "models": 51,
-        "sql_ms": 2.31,
-        "ms": 14.698,
+        "sql_ms": 2.05,
+        "ms": 13.237,
         "peak_kb": 947
       },
       "20": {
         "queries": 7,
         "models": 101,
-        "sql_ms": 2.39,
-        "ms": 20.145,
+        "sql_ms": 2.17,
+        "ms": 18.402,
         "peak_kb": 1114
       },
       "50": {
         "queries": 7,
         "models": 251,
-        "sql_ms": 3.52,
-        "ms": 41.149,
+        "sql_ms": 2.33,
+        "ms": 33.565,
         "peak_kb": 1887
       },
       "100": {
         "queries": 7,
         "models": 501,
-        "sql_ms": 2.95,
-        "ms": 63.384,
+        "sql_ms": 2.99,
+        "ms": 65.511,
         "peak_kb": 3238
       },
       "250": {
         "queries": 7,
         "models": 1251,
-        "sql_ms": 4.81,
-        "ms": 167.282,
+        "sql_ms": 4.24,
+        "ms": 171.285,
         "peak_kb": 7385
       },
       "500": {
         "queries": 7,
         "models": 2501,
-        "sql_ms": 6.64,
-        "ms": 287.42,
+        "sql_ms": 6.17,
+        "ms": 292.016,
         "peak_kb": 13928
       }
     },
@@ -2255,49 +2255,49 @@
         "queries": 1,
         "models": 10,
         "sql_ms": 0.12,
-        "ms": 0.662,
+        "ms": 0.619,
         "peak_kb": 101
       },
       "50": {
         "queries": 1,
         "models": 10,
         "sql_ms": 0.07,
-        "ms": 0.437,
+        "ms": 0.412,
         "peak_kb": 99
       },
       "100": {
         "queries": 1,
         "models": 10,
-        "sql_ms": 0.08,
-        "ms": 0.444,
+        "sql_ms": 0.07,
+        "ms": 0.422,
         "peak_kb": 99
       },
       "500": {
         "queries": 1,
         "models": 10,
         "sql_ms": 0.07,
-        "ms": 0.424,
+        "ms": 0.407,
         "peak_kb": 99
       },
       "1000": {
         "queries": 1,
         "models": 10,
         "sql_ms": 0.07,
-        "ms": 0.421,
+        "ms": 0.428,
         "peak_kb": 99
       },
       "10000": {
         "queries": 1,
         "models": 10,
-        "sql_ms": 0.09,
-        "ms": 0.54,
+        "sql_ms": 0.1,
+        "ms": 0.554,
         "peak_kb": 99
       },
       "100000": {
         "queries": 1,
         "models": 10,
-        "sql_ms": 0.12,
-        "ms": 0.663,
+        "sql_ms": 0.13,
+        "ms": 0.659,
         "peak_kb": 99,
         "statements": [
           {
@@ -2339,50 +2339,50 @@
       "10": {
         "queries": 1,
         "models": 1,
-        "sql_ms": 0.1,
-        "ms": 1.031,
+        "sql_ms": 0.11,
+        "ms": 1.016,
         "peak_kb": 171
       },
       "50": {
         "queries": 1,
         "models": 1,
-        "sql_ms": 0.09,
-        "ms": 1.016,
+        "sql_ms": 0.08,
+        "ms": 0.959,
         "peak_kb": 171
       },
       "100": {
         "queries": 1,
         "models": 1,
-        "sql_ms": 0.1,
-        "ms": 0.993,
+        "sql_ms": 0.09,
+        "ms": 0.958,
         "peak_kb": 171
       },
       "500": {
         "queries": 1,
         "models": 1,
         "sql_ms": 0.1,
-        "ms": 0.982,
+        "ms": 0.965,
         "peak_kb": 171
       },
       "1000": {
         "queries": 1,
         "models": 1,
-        "sql_ms": 0.14,
-        "ms": 1.074,
+        "sql_ms": 0.13,
+        "ms": 1.036,
         "peak_kb": 171
       },
       "10000": {
         "queries": 1,
         "models": 1,
-        "sql_ms": 0.57,
-        "ms": 1.483,
+        "sql_ms": 0.6,
+        "ms": 1.55,
         "peak_kb": 171
       },
       "100000": {
         "queries": 1,
         "models": 1,
-        "sql_ms": 5.86,
-        "ms": 7.025,
+        "sql_ms": 5.95,
+        "ms": 6.96,
         "peak_kb": 171
       }
     },
@@ -2391,49 +2391,49 @@
         "queries": 1,
         "models": 1,
         "sql_ms": 0.09,
-        "ms": 0.982,
+        "ms": 0.965,
         "peak_kb": 171
       },
       "50": {
         "queries": 1,
         "models": 1,
-        "sql_ms": 0.09,
-        "ms": 1.02,
+        "sql_ms": 0.08,
+        "ms": 0.939,
         "peak_kb": 171
       },
       "100": {
         "queries": 1,
         "models": 1,
         "sql_ms": 0.09,
-        "ms": 1.095,
+        "ms": 0.94,
         "peak_kb": 171
       },
       "500": {
         "queries": 1,
         "models": 1,
-        "sql_ms": 0.14,
-        "ms": 1.079,
+        "sql_ms": 0.1,
+        "ms": 0.949,
         "peak_kb": 171
       },
       "1000": {
         "queries": 1,
         "models": 1,
-        "sql_ms": 0.15,
-        "ms": 1.082,
+        "sql_ms": 0.13,
+        "ms": 1.051,
         "peak_kb": 171
       },
       "10000": {
         "queries": 1,
         "models": 1,
-        "sql_ms": 0.57,
-        "ms": 1.507,
+        "sql_ms": 0.59,
+        "ms": 1.509,
         "peak_kb": 171
       },
       "100000": {
         "queries": 1,
         "models": 1,
-        "sql_ms": 5.18,
-        "ms": 6.241,
+        "sql_ms": 5.31,
+        "ms": 6.387,
         "peak_kb": 171
       }
     },
@@ -2441,35 +2441,35 @@
       "10": {
         "queries": 2,
         "models": 0,
-        "sql_ms": 0.08,
-        "ms": 0.47,
+        "sql_ms": 0.07,
+        "ms": 0.461,
         "peak_kb": 89
       },
       "50": {
         "queries": 2,
         "models": 0,
-        "sql_ms": 0.08,
-        "ms": 0.492,
+        "sql_ms": 0.07,
+        "ms": 0.445,
         "peak_kb": 89
       },
       "100": {
         "queries": 2,
         "models": 0,
         "sql_ms": 0.07,
-        "ms": 0.464,
+        "ms": 0.448,
         "peak_kb": 89
       },
       "500": {
         "queries": 2,
         "models": 0,
-        "sql_ms": 0.09,
-        "ms": 0.552,
+        "sql_ms": 0.07,
+        "ms": 0.448,
         "peak_kb": 89
       },
       "1000": {
         "queries": 2,
         "models": 0,
-        "sql_ms": 0.09,
+        "sql_ms": 0.07,
         "ms": 0.481,
         "peak_kb": 89
       },
@@ -2477,14 +2477,14 @@
         "queries": 2,
         "models": 0,
         "sql_ms": 0.07,
-        "ms": 0.476,
+        "ms": 0.477,
         "peak_kb": 89
       },
       "100000": {
         "queries": 2,
         "models": 0,
-        "sql_ms": 0.09,
-        "ms": 0.525,
+        "sql_ms": 0.1,
+        "ms": 0.534,
         "peak_kb": 89
       }
     },
@@ -2493,49 +2493,49 @@
         "queries": 1,
         "models": 0,
         "sql_ms": 0.08,
-        "ms": 0.504,
+        "ms": 0.491,
         "peak_kb": 92
       },
       "50": {
         "queries": 1,
         "models": 0,
-        "sql_ms": 0.08,
-        "ms": 0.549,
+        "sql_ms": 0.07,
+        "ms": 0.477,
         "peak_kb": 92
       },
       "100": {
         "queries": 1,
         "models": 0,
         "sql_ms": 0.08,
-        "ms": 0.505,
+        "ms": 0.487,
         "peak_kb": 92
       },
       "500": {
         "queries": 1,
         "models": 0,
-        "sql_ms": 0.11,
-        "ms": 0.544,
+        "sql_ms": 0.09,
+        "ms": 0.505,
         "peak_kb": 92
       },
       "1000": {
         "queries": 1,
         "models": 0,
-        "sql_ms": 0.13,
-        "ms": 0.546,
+        "sql_ms": 0.16,
+        "ms": 0.685,
         "peak_kb": 92
       },
       "10000": {
         "queries": 1,
         "models": 0,
-        "sql_ms": 0.57,
-        "ms": 0.991,
+        "sql_ms": 0.58,
+        "ms": 1.023,
         "peak_kb": 92
       },
       "100000": {
         "queries": 1,
         "models": 0,
-        "sql_ms": 5.47,
-        "ms": 5.951,
+        "sql_ms": 5.33,
+        "ms": 5.768,
         "peak_kb": 92
       }
     },
@@ -2544,49 +2544,49 @@
         "queries": 1,
         "models": 1,
         "sql_ms": 0.08,
-        "ms": 0.971,
+        "ms": 0.937,
         "peak_kb": 171
       },
       "50": {
         "queries": 1,
         "models": 1,
         "sql_ms": 0.08,
-        "ms": 0.976,
+        "ms": 0.935,
         "peak_kb": 171
       },
       "100": {
         "queries": 1,
         "models": 1,
-        "sql_ms": 0.09,
-        "ms": 0.965,
+        "sql_ms": 0.08,
+        "ms": 0.942,
         "peak_kb": 171
       },
       "500": {
         "queries": 1,
         "models": 1,
-        "sql_ms": 0.11,
-        "ms": 1.042,
+        "sql_ms": 0.1,
+        "ms": 0.957,
         "peak_kb": 171
       },
       "1000": {
         "queries": 1,
         "models": 1,
-        "sql_ms": 0.13,
-        "ms": 1.013,
+        "sql_ms": 0.15,
+        "ms": 1.092,
         "peak_kb": 171
       },
       "10000": {
         "queries": 1,
         "models": 1,
-        "sql_ms": 0.57,
-        "ms": 1.453,
+        "sql_ms": 0.62,
+        "ms": 1.541,
         "peak_kb": 171
       },
       "100000": {
         "queries": 1,
         "models": 1,
-        "sql_ms": 5.49,
-        "ms": 6.899,
+        "sql_ms": 4.96,
+        "ms": 5.914,
         "peak_kb": 171
       }
     },
@@ -2595,49 +2595,49 @@
         "queries": 1,
         "models": 1,
         "sql_ms": 0.08,
-        "ms": 0.949,
+        "ms": 0.943,
         "peak_kb": 171
       },
       "50": {
         "queries": 1,
         "models": 1,
-        "sql_ms": 0.12,
-        "ms": 0.995,
+        "sql_ms": 0.08,
+        "ms": 0.921,
         "peak_kb": 171
       },
       "100": {
         "queries": 1,
         "models": 1,
         "sql_ms": 0.08,
-        "ms": 0.963,
+        "ms": 0.933,
         "peak_kb": 171
       },
       "500": {
         "queries": 1,
         "models": 1,
-        "sql_ms": 0.13,
-        "ms": 1.043,
+        "sql_ms": 0.08,
+        "ms": 0.926,
         "peak_kb": 171
       },
       "1000": {
         "queries": 1,
         "models": 1,
         "sql_ms": 0.09,
-        "ms": 0.956,
+        "ms": 0.95,
         "peak_kb": 171
       },
       "10000": {
         "queries": 1,
         "models": 1,
-        "sql_ms": 0.1,
-        "ms": 1.072,
+        "sql_ms": 0.09,
+        "ms": 1.009,
         "peak_kb": 171
       },
       "100000": {
         "queries": 1,
         "models": 1,
-        "sql_ms": 0.18,
-        "ms": 1.19,
+        "sql_ms": 0.12,
+        "ms": 1.12,
         "peak_kb": 171
       }
     },
@@ -2645,50 +2645,50 @@
       "10": {
         "queries": 2,
         "models": 0,
-        "sql_ms": 0.07,
-        "ms": 0.454,
+        "sql_ms": 0.12,
+        "ms": 0.601,
         "peak_kb": 89
       },
       "50": {
         "queries": 2,
         "models": 0,
-        "sql_ms": 0.1,
-        "ms": 0.548,
+        "sql_ms": 0.07,
+        "ms": 0.444,
         "peak_kb": 89
       },
       "100": {
         "queries": 2,
         "models": 0,
-        "sql_ms": 0.09,
+        "sql_ms": 0.07,
         "ms": 0.48,
         "peak_kb": 89
       },
       "500": {
         "queries": 2,
         "models": 0,
-        "sql_ms": 0.08,
-        "ms": 0.489,
+        "sql_ms": 0.07,
+        "ms": 0.439,
         "peak_kb": 89
       },
       "1000": {
         "queries": 2,
         "models": 0,
-        "sql_ms": 0.08,
-        "ms": 0.508,
+        "sql_ms": 0.07,
+        "ms": 0.454,
         "peak_kb": 89
       },
       "10000": {
         "queries": 2,
         "models": 0,
-        "sql_ms": 0.08,
-        "ms": 0.484,
+        "sql_ms": 0.07,
+        "ms": 0.477,
         "peak_kb": 89
       },
       "100000": {
         "queries": 2,
         "models": 0,
         "sql_ms": 0.1,
-        "ms": 0.548,
+        "ms": 0.504,
         "peak_kb": 89
       }
     },
@@ -2696,50 +2696,50 @@
       "10": {
         "queries": 1,
         "models": 0,
-        "sql_ms": 0.07,
-        "ms": 0.489,
+        "sql_ms": 0.09,
+        "ms": 0.541,
         "peak_kb": 92
       },
       "50": {
         "queries": 1,
         "models": 0,
-        "sql_ms": 0.1,
-        "ms": 0.54,
+        "sql_ms": 0.07,
+        "ms": 0.486,
         "peak_kb": 92
       },
       "100": {
         "queries": 1,
         "models": 0,
         "sql_ms": 0.08,
-        "ms": 0.504,
+        "ms": 0.49,
         "peak_kb": 92
       },
       "500": {
         "queries": 1,
         "models": 0,
-        "sql_ms": 0.1,
-        "ms": 0.531,
+        "sql_ms": 0.09,
+        "ms": 0.493,
         "peak_kb": 92
       },
       "1000": {
         "queries": 1,
         "models": 0,
-        "sql_ms": 0.13,
-        "ms": 0.57,
+        "sql_ms": 0.12,
+        "ms": 0.531,
         "peak_kb": 92
       },
       "10000": {
         "queries": 1,
         "models": 0,
-        "sql_ms": 0.55,
-        "ms": 0.979,
+        "sql_ms": 0.59,
+        "ms": 1.089,
         "peak_kb": 92
       },
       "100000": {
         "queries": 1,
         "models": 0,
-        "sql_ms": 5.09,
-        "ms": 5.549,
+        "sql_ms": 4.76,
+        "ms": 5.198,
         "peak_kb": 92
       }
     },
@@ -2747,50 +2747,50 @@
       "10": {
         "queries": 1,
         "models": 1,
-        "sql_ms": 0.12,
-        "ms": 1.087,
+        "sql_ms": 0.1,
+        "ms": 0.973,
         "peak_kb": 171
       },
       "50": {
         "queries": 1,
         "models": 1,
-        "sql_ms": 0.11,
-        "ms": 1.293,
+        "sql_ms": 0.09,
+        "ms": 0.955,
         "peak_kb": 171
       },
       "100": {
         "queries": 1,
         "models": 1,
         "sql_ms": 0.11,
-        "ms": 0.99,
+        "ms": 0.971,
         "peak_kb": 171
       },
       "500": {
         "queries": 1,
         "models": 1,
-        "sql_ms": 0.25,
-        "ms": 1.134,
+        "sql_ms": 0.23,
+        "ms": 1.086,
         "peak_kb": 171
       },
       "1000": {
         "queries": 1,
         "models": 1,
         "sql_ms": 0.42,
-        "ms": 1.333,
+        "ms": 1.277,
         "peak_kb": 171
       },
       "10000": {
         "queries": 1,
         "models": 1,
-        "sql_ms": 3.24,
-        "ms": 4.134,
+        "sql_ms": 3.36,
+        "ms": 4.304,
         "peak_kb": 171
       },
       "100000": {
         "queries": 1,
         "models": 1,
-        "sql_ms": 33.23,
-        "ms": 34.226,
+        "sql_ms": 31.5,
+        "ms": 32.407,
         "peak_kb": 171
       }
     },
@@ -2798,50 +2798,50 @@
       "10": {
         "queries": 1,
         "models": 1,
-        "sql_ms": 0.12,
-        "ms": 1.114,
+        "sql_ms": 0.09,
+        "ms": 0.954,
         "peak_kb": 171
       },
       "50": {
         "queries": 1,
         "models": 1,
         "sql_ms": 0.08,
-        "ms": 0.982,
+        "ms": 0.944,
         "peak_kb": 171
       },
       "100": {
         "queries": 1,
         "models": 1,
-        "sql_ms": 0.09,
-        "ms": 0.952,
+        "sql_ms": 0.08,
+        "ms": 0.93,
         "peak_kb": 171
       },
       "500": {
         "queries": 1,
         "models": 1,
-        "sql_ms": 0.1,
-        "ms": 1.493,
+        "sql_ms": 0.08,
+        "ms": 0.946,
         "peak_kb": 171
       },
       "1000": {
         "queries": 1,
         "models": 1,
-        "sql_ms": 0.09,
-        "ms": 0.996,
+        "sql_ms": 0.08,
+        "ms": 1.098,
         "peak_kb": 171
       },
       "10000": {
         "queries": 1,
         "models": 1,
         "sql_ms": 0.09,
-        "ms": 0.971,
+        "ms": 1.023,
         "peak_kb": 171
       },
       "100000": {
         "queries": 1,
         "models": 1,
-        "sql_ms": 0.14,
-        "ms": 1.175,
+        "sql_ms": 0.1,
+        "ms": 1.005,
         "peak_kb": 171
       }
     },
@@ -2849,50 +2849,50 @@
       "10": {
         "queries": 2,
         "models": 0,
-        "sql_ms": 0.1,
-        "ms": 0.492,
+        "sql_ms": 0.08,
+        "ms": 0.466,
         "peak_kb": 89
       },
       "50": {
         "queries": 2,
         "models": 0,
-        "sql_ms": 0.1,
-        "ms": 0.652,
+        "sql_ms": 0.08,
+        "ms": 0.467,
         "peak_kb": 89
       },
       "100": {
         "queries": 2,
         "models": 0,
-        "sql_ms": 0.1,
-        "ms": 0.478,
+        "sql_ms": 0.09,
+        "ms": 0.482,
         "peak_kb": 89
       },
       "500": {
         "queries": 2,
         "models": 0,
-        "sql_ms": 0.37,
-        "ms": 0.909,
+        "sql_ms": 0.2,
+        "ms": 0.576,
         "peak_kb": 89
       },
       "1000": {
         "queries": 2,
         "models": 0,
-        "sql_ms": 0.35,
-        "ms": 0.751,
+        "sql_ms": 0.33,
+        "ms": 0.726,
         "peak_kb": 89
       },
       "10000": {
         "queries": 2,
         "models": 0,
-        "sql_ms": 2.63,
-        "ms": 3.014,
+        "sql_ms": 2.77,
+        "ms": 3.183,
         "peak_kb": 89
       },
       "100000": {
         "queries": 2,
         "models": 0,
-        "sql_ms": 26.24,
-        "ms": 26.657,
+        "sql_ms": 25.6,
+        "ms": 25.998,
         "peak_kb": 89
       }
     },
@@ -2900,50 +2900,50 @@
       "10": {
         "queries": 1,
         "models": 0,
-        "sql_ms": 0.09,
-        "ms": 0.59,
+        "sql_ms": 0.08,
+        "ms": 0.485,
         "peak_kb": 92
       },
       "50": {
         "queries": 1,
         "models": 0,
-        "sql_ms": 0.1,
-        "ms": 0.684,
+        "sql_ms": 0.09,
+        "ms": 0.502,
         "peak_kb": 92
       },
       "100": {
         "queries": 1,
         "models": 0,
         "sql_ms": 0.1,
-        "ms": 0.519,
+        "ms": 0.507,
         "peak_kb": 92
       },
       "500": {
         "queries": 1,
         "models": 0,
-        "sql_ms": 0.25,
-        "ms": 0.804,
+        "sql_ms": 0.23,
+        "ms": 0.651,
         "peak_kb": 92
       },
       "1000": {
         "queries": 1,
         "models": 0,
-        "sql_ms": 0.41,
-        "ms": 0.85,
+        "sql_ms": 0.39,
+        "ms": 0.794,
         "peak_kb": 92
       },
       "10000": {
         "queries": 1,
         "models": 0,
-        "sql_ms": 6.78,
-        "ms": 7.228,
+        "sql_ms": 3.38,
+        "ms": 3.842,
         "peak_kb": 92
       },
       "100000": {
         "queries": 1,
         "models": 0,
-        "sql_ms": 32.52,
-        "ms": 33.141,
+        "sql_ms": 31.01,
+        "ms": 31.477,
         "peak_kb": 92
       }
     },
@@ -2951,36 +2951,36 @@
       "10": {
         "queries": 1,
         "models": 1,
-        "sql_ms": 0.11,
-        "ms": 1.014,
+        "sql_ms": 0.09,
+        "ms": 0.937,
         "peak_kb": 171
       },
       "50": {
         "queries": 1,
         "models": 1,
-        "sql_ms": 0.12,
-        "ms": 0.999,
+        "sql_ms": 0.14,
+        "ms": 1.121,
         "peak_kb": 171
       },
       "100": {
         "queries": 1,
         "models": 1,
         "sql_ms": 0.13,
-        "ms": 0.996,
+        "ms": 0.981,
         "peak_kb": 171
       },
       "500": {
         "queries": 1,
         "models": 1,
-        "sql_ms": 0.36,
-        "ms": 1.259,
+        "sql_ms": 0.35,
+        "ms": 1.223,
         "peak_kb": 171
       },
       "1000": {
         "queries": 1,
         "models": 1,
-        "sql_ms": 0.64,
-        "ms": 1.589,
+        "sql_ms": 0.61,
+        "ms": 1.464,
         "peak_kb": 171,
         "statements": [
           {
@@ -2989,7 +2989,7 @@
             "shape": "a59d71283eee912e",
             "bindings": 26,
             "repeat_of": null,
-            "ms": 0.62,
+            "ms": 0.63,
             "rows": 1,
             "plan": [
               "SEARCH wirechat_conversations USING INTEGER PRIMARY KEY (rowid=?)",
@@ -3029,15 +3029,15 @@
       "10000": {
         "queries": 1,
         "models": 1,
-        "sql_ms": 12.76,
-        "ms": 14.837,
+        "sql_ms": 5.65,
+        "ms": 6.581,
         "peak_kb": 171
       },
       "100000": {
         "queries": 1,
         "models": 1,
-        "sql_ms": 56.52,
-        "ms": 57.612,
+        "sql_ms": 54.31,
+        "ms": 55.37,
         "peak_kb": 171
       }
     },
@@ -3045,36 +3045,36 @@
       "10": {
         "queries": 1,
         "models": 1,
-        "sql_ms": 0.11,
-        "ms": 1.014,
+        "sql_ms": 0.08,
+        "ms": 0.93,
         "peak_kb": 171
       },
       "50": {
         "queries": 1,
         "models": 1,
-        "sql_ms": 0.09,
-        "ms": 0.97,
+        "sql_ms": 0.1,
+        "ms": 1.023,
         "peak_kb": 171
       },
       "100": {
         "queries": 1,
         "models": 1,
         "sql_ms": 0.08,
-        "ms": 0.939,
+        "ms": 0.925,
         "peak_kb": 171
       },
       "500": {
         "queries": 1,
         "models": 1,
-        "sql_ms": 0.12,
-        "ms": 1.012,
+        "sql_ms": 0.08,
+        "ms": 0.937,
         "peak_kb": 171
       },
       "1000": {
         "queries": 1,
         "models": 1,
-        "sql_ms": 0.1,
-        "ms": 1.228,
+        "sql_ms": 0.09,
+        "ms": 0.977,
         "peak_kb": 171,
         "statements": [
           {
@@ -3123,15 +3123,15 @@
       "10000": {
         "queries": 1,
         "models": 1,
-        "sql_ms": 0.31,
-        "ms": 2.481,
+        "sql_ms": 0.09,
+        "ms": 1.003,
         "peak_kb": 171
       },
       "100000": {
         "queries": 1,
         "models": 1,
-        "sql_ms": 0.13,
-        "ms": 1.157,
+        "sql_ms": 0.14,
+        "ms": 1.175,
         "peak_kb": 171
       }
     },
@@ -3139,36 +3139,36 @@
       "10": {
         "queries": 2,
         "models": 0,
-        "sql_ms": 0.09,
-        "ms": 0.505,
+        "sql_ms": 0.07,
+        "ms": 0.454,
         "peak_kb": 89
       },
       "50": {
         "queries": 2,
         "models": 0,
-        "sql_ms": 0.11,
-        "ms": 0.583,
+        "sql_ms": 0.1,
+        "ms": 0.502,
         "peak_kb": 89
       },
       "100": {
         "queries": 2,
         "models": 0,
         "sql_ms": 0.12,
-        "ms": 0.497,
+        "ms": 0.513,
         "peak_kb": 89
       },
       "500": {
         "queries": 2,
         "models": 0,
-        "sql_ms": 0.33,
-        "ms": 0.731,
+        "sql_ms": 0.32,
+        "ms": 0.694,
         "peak_kb": 89
       },
       "1000": {
         "queries": 2,
         "models": 0,
-        "sql_ms": 0.58,
-        "ms": 0.964,
+        "sql_ms": 0.63,
+        "ms": 1.066,
         "peak_kb": 89,
         "statements": [
           {
@@ -3193,7 +3193,7 @@
             "shape": "fd9e6717159cb0b2",
             "bindings": 22,
             "repeat_of": null,
-            "ms": 0.56,
+            "ms": 0.61,
             "rows": 1,
             "plan": [
               "SEARCH wirechat_messages USING INDEX wirechat_messages_conv_date_idx (conversation_id=?)",
@@ -3228,15 +3228,15 @@
       "10000": {
         "queries": 2,
         "models": 0,
-        "sql_ms": 10.94,
-        "ms": 11.812,
+        "sql_ms": 5.38,
+        "ms": 5.788,
         "peak_kb": 89
       },
       "100000": {
         "queries": 2,
         "models": 0,
-        "sql_ms": 56.61,
-        "ms": 57.037,
+        "sql_ms": 50.86,
+        "ms": 51.322,
         "peak_kb": 89
       }
     },
@@ -3244,36 +3244,36 @@
       "10": {
         "queries": 1,
         "models": 0,
-        "sql_ms": 0.09,
-        "ms": 0.54,
+        "sql_ms": 0.08,
+        "ms": 0.487,
         "peak_kb": 92
       },
       "50": {
         "queries": 1,
         "models": 0,
         "sql_ms": 0.11,
-        "ms": 0.543,
+        "ms": 0.527,
         "peak_kb": 92
       },
       "100": {
         "queries": 1,
         "models": 0,
-        "sql_ms": 0.13,
-        "ms": 0.541,
+        "sql_ms": 0.12,
+        "ms": 0.536,
         "peak_kb": 92
       },
       "500": {
         "queries": 1,
         "models": 0,
-        "sql_ms": 0.35,
-        "ms": 0.77,
+        "sql_ms": 0.34,
+        "ms": 0.75,
         "peak_kb": 92
       },
       "1000": {
         "queries": 1,
         "models": 0,
-        "sql_ms": 0.62,
-        "ms": 1.04,
+        "sql_ms": 0.67,
+        "ms": 1.132,
         "peak_kb": 92,
         "statements": [
           {
@@ -3282,7 +3282,7 @@
             "shape": "39ceb8f4fc7a7b20",
             "bindings": 25,
             "repeat_of": null,
-            "ms": 0.65,
+            "ms": 0.69,
             "rows": 1,
             "plan": [
               "SEARCH wirechat_participants USING INDEX wirechat_participants_morph_idx (participantable_id=? AND participantable_type=?)",
@@ -3320,15 +3320,15 @@
       "10000": {
         "queries": 1,
         "models": 0,
-        "sql_ms": 8.1,
-        "ms": 8.919,
+        "sql_ms": 5.94,
+        "ms": 6.387,
         "peak_kb": 92
       },
       "100000": {
         "queries": 1,
         "models": 0,
-        "sql_ms": 60.08,
-        "ms": 60.769,
+        "sql_ms": 53.65,
+        "ms": 54.302,
         "peak_kb": 92
       }
     },
@@ -3336,8 +3336,8 @@
       "visible": {
         "queries": 1,
         "models": 0,
-        "sql_ms": 4.81,
-        "ms": 5.11,
+        "sql_ms": 4.6,
+        "ms": 4.903,
         "peak_kb": 81,
         "statements": [
           {
@@ -3346,7 +3346,7 @@
             "shape": "3dc3e75264c452fc",
             "bindings": 18,
             "repeat_of": null,
-            "ms": 4.51,
+            "ms": 4.65,
             "rows": 1,
             "plan": [
               "SEARCH wirechat_messages USING INDEX wirechat_messages_conv_date_idx (conversation_id=?)",
@@ -3377,8 +3377,8 @@
       "without viewer filter (diagnostic)": {
         "queries": 1,
         "models": 0,
-        "sql_ms": 0.32,
-        "ms": 0.373,
+        "sql_ms": 0.34,
+        "ms": 0.388,
         "peak_kb": 15,
         "statements": [
           {
@@ -3387,7 +3387,7 @@
             "shape": "0b1e56f850cd2b95",
             "bindings": 1,
             "repeat_of": null,
-            "ms": 0.31,
+            "ms": 0.34,
             "rows": 1,
             "plan": [
               "SEARCH wirechat_messages USING INDEX wirechat_messages_conv_date_idx (conversation_id=?)"
@@ -3402,78 +3402,78 @@
       "1": {
         "queries": 13,
         "models": 9,
-        "sql_ms": 0.58,
-        "ms": 12.944,
-        "peak_kb": 2029
+        "sql_ms": 0.55,
+        "ms": 12.328,
+        "peak_kb": 2030
       },
       "10": {
         "queries": 13,
         "models": 18,
-        "sql_ms": 0.57,
-        "ms": 12.936,
-        "peak_kb": 895
+        "sql_ms": 0.58,
+        "ms": 12.588,
+        "peak_kb": 894
       },
       "20": {
         "queries": 13,
         "models": 28,
-        "sql_ms": 0.6,
-        "ms": 17.918,
+        "sql_ms": 0.59,
+        "ms": 18.345,
         "peak_kb": 1054
       },
       "40": {
         "queries": 13,
         "models": 48,
-        "sql_ms": 0.7,
-        "ms": 30.92,
+        "sql_ms": 0.6,
+        "ms": 27.498,
         "peak_kb": 1584
       },
       "50": {
         "queries": 13,
         "models": 58,
-        "sql_ms": 0.75,
-        "ms": 34.81,
+        "sql_ms": 0.64,
+        "ms": 32.963,
         "peak_kb": 1855
       },
       "80": {
         "queries": 13,
         "models": 88,
-        "sql_ms": 0.66,
-        "ms": 53.176,
+        "sql_ms": 0.63,
+        "ms": 48.299,
         "peak_kb": 2693
       },
       "100": {
         "queries": 13,
         "models": 108,
-        "sql_ms": 0.86,
-        "ms": 66.355,
+        "sql_ms": 1.13,
+        "ms": 74.418,
         "peak_kb": 3273
       },
       "160": {
         "queries": 13,
         "models": 168,
-        "sql_ms": 0.77,
-        "ms": 96.104,
+        "sql_ms": 0.75,
+        "ms": 94.906,
         "peak_kb": 5014
       },
       "250": {
         "queries": 13,
         "models": 258,
-        "sql_ms": 1.36,
-        "ms": 150.07,
+        "sql_ms": 1.02,
+        "ms": 181.074,
         "peak_kb": 7612
       },
       "320": {
         "queries": 13,
         "models": 328,
-        "sql_ms": 0.99,
-        "ms": 204.743,
-        "peak_kb": 9657
+        "sql_ms": 1.32,
+        "ms": 261.423,
+        "peak_kb": 9656
       },
       "500": {
         "queries": 13,
         "models": 507,
-        "sql_ms": 1.24,
-        "ms": 323.393,
+        "sql_ms": 1.33,
+        "ms": 316.977,
         "peak_kb": 14848
       }
     },
@@ -3481,78 +3481,78 @@
       "1": {
         "queries": 10,
         "models": 7,
-        "sql_ms": 0.16,
-        "ms": 6.371,
+        "sql_ms": 0.14,
+        "ms": 5.847,
         "peak_kb": 787
       },
       "10": {
         "queries": 10,
         "models": 16,
         "sql_ms": 0.16,
-        "ms": 10.607,
+        "ms": 9.611,
         "peak_kb": 812
       },
       "20": {
         "queries": 10,
         "models": 26,
-        "sql_ms": 0.31,
-        "ms": 15.215,
-        "peak_kb": 1018
+        "sql_ms": 0.2,
+        "ms": 15.04,
+        "peak_kb": 1017
       },
       "40": {
         "queries": 10,
         "models": 46,
-        "sql_ms": 0.22,
-        "ms": 28.218,
+        "sql_ms": 0.18,
+        "ms": 23.159,
         "peak_kb": 1800
       },
       "50": {
         "queries": 10,
         "models": 56,
         "sql_ms": 0.23,
-        "ms": 29.597,
-        "peak_kb": 2186
+        "ms": 27.184,
+        "peak_kb": 2185
       },
       "80": {
         "queries": 10,
         "models": 86,
-        "sql_ms": 0.26,
-        "ms": 56.161,
-        "peak_kb": 3354
+        "sql_ms": 0.24,
+        "ms": 48.311,
+        "peak_kb": 3353
       },
       "100": {
         "queries": 10,
         "models": 106,
-        "sql_ms": 0.33,
-        "ms": 60.6,
-        "peak_kb": 4136
+        "sql_ms": 0.35,
+        "ms": 51.098,
+        "peak_kb": 4135
       },
       "160": {
         "queries": 10,
         "models": 166,
-        "sql_ms": 0.32,
-        "ms": 84.169,
+        "sql_ms": 0.45,
+        "ms": 91.129,
         "peak_kb": 6488
       },
       "250": {
         "queries": 10,
         "models": 256,
-        "sql_ms": 0.39,
-        "ms": 128.784,
+        "sql_ms": 1.63,
+        "ms": 233.215,
         "peak_kb": 10010
       },
       "320": {
         "queries": 10,
         "models": 326,
-        "sql_ms": 0.45,
-        "ms": 162.843,
+        "sql_ms": 0.62,
+        "ms": 185.046,
         "peak_kb": 12744
       },
       "500": {
         "queries": 10,
         "models": 506,
-        "sql_ms": 0.61,
-        "ms": 255.579,
+        "sql_ms": 0.67,
+        "ms": 295.919,
         "peak_kb": 19780
       }
     },
@@ -3560,29 +3560,29 @@
       "1": {
         "queries": 10,
         "models": 106,
-        "sql_ms": 0.26,
-        "ms": 54.5,
+        "sql_ms": 0.35,
+        "ms": 71.353,
         "peak_kb": 4144
       },
       "10": {
         "queries": 19,
         "models": 106,
-        "sql_ms": 0.31,
-        "ms": 55.498,
-        "peak_kb": 4157
+        "sql_ms": 0.34,
+        "ms": 74.824,
+        "peak_kb": 4161
       },
       "30": {
         "queries": 39,
         "models": 106,
         "sql_ms": 0.49,
-        "ms": 56.048,
+        "ms": 59.681,
         "peak_kb": 4192
       },
       "90": {
         "queries": 99,
         "models": 106,
-        "sql_ms": 0.69,
-        "ms": 56.61,
+        "sql_ms": 0.82,
+        "ms": 63.474,
         "peak_kb": 4275
       }
     },
@@ -3590,57 +3590,57 @@
       "2": {
         "queries": 6,
         "models": 7,
-        "sql_ms": 0.12,
-        "ms": 4.342,
+        "sql_ms": 0.15,
+        "ms": 4.855,
         "peak_kb": 800
       },
       "10": {
         "queries": 6,
         "models": 23,
-        "sql_ms": 0.12,
-        "ms": 5.221,
+        "sql_ms": 0.14,
+        "ms": 6.352,
         "peak_kb": 602
       },
       "25": {
         "queries": 6,
         "models": 24,
-        "sql_ms": 0.13,
-        "ms": 5.717,
+        "sql_ms": 0.15,
+        "ms": 26.674,
         "peak_kb": 603
       },
       "50": {
         "queries": 6,
         "models": 24,
-        "sql_ms": 0.13,
-        "ms": 5.853,
+        "sql_ms": 0.17,
+        "ms": 8.29,
         "peak_kb": 601
       },
       "100": {
         "queries": 6,
         "models": 24,
-        "sql_ms": 0.15,
-        "ms": 5.507,
+        "sql_ms": 0.19,
+        "ms": 8.437,
         "peak_kb": 601
       },
       "200": {
         "queries": 6,
         "models": 24,
-        "sql_ms": 0.16,
-        "ms": 5.606,
+        "sql_ms": 0.33,
+        "ms": 10.498,
         "peak_kb": 601
       },
       "500": {
         "queries": 6,
         "models": 24,
-        "sql_ms": 0.24,
-        "ms": 5.558,
+        "sql_ms": 0.34,
+        "ms": 12.555,
         "peak_kb": 601
       },
       "1000": {
         "queries": 6,
         "models": 24,
-        "sql_ms": 0.58,
-        "ms": 6.442,
+        "sql_ms": 0.47,
+        "ms": 13.773,
         "peak_kb": 601
       }
     },
@@ -3648,36 +3648,36 @@
       "1": {
         "queries": 12,
         "models": 8,
-        "sql_ms": 0.15,
-        "ms": 1.757,
+        "sql_ms": 0.16,
+        "ms": 2.41,
         "peak_kb": 119
       },
       "9": {
         "queries": 36,
         "models": 40,
-        "sql_ms": 0.46,
-        "ms": 3.766,
+        "sql_ms": 0.57,
+        "ms": 4.08,
         "peak_kb": 108
       },
       "24": {
         "queries": 81,
         "models": 100,
-        "sql_ms": 0.87,
-        "ms": 7.384,
+        "sql_ms": 2.64,
+        "ms": 78.898,
         "peak_kb": 194
       },
       "49": {
         "queries": 156,
         "models": 200,
-        "sql_ms": 1.77,
-        "ms": 15.103,
+        "sql_ms": 3.11,
+        "ms": 28.337,
         "peak_kb": 348
       },
       "99": {
         "queries": 308,
         "models": 400,
-        "sql_ms": 3.39,
-        "ms": 28.961,
+        "sql_ms": 4.09,
+        "ms": 38.18,
         "peak_kb": 658
       }
     },
@@ -3685,29 +3685,29 @@
       "10": {
         "queries": 7,
         "models": 23,
-        "sql_ms": 0.16,
-        "ms": 5.568,
+        "sql_ms": 0.25,
+        "ms": 11.649,
         "peak_kb": 691
       },
       "100": {
         "queries": 7,
         "models": 24,
-        "sql_ms": 0.18,
-        "ms": 5.473,
+        "sql_ms": 0.47,
+        "ms": 9.462,
         "peak_kb": 580
       },
       "500": {
         "queries": 7,
         "models": 24,
-        "sql_ms": 0.19,
-        "ms": 5.175,
+        "sql_ms": 0.54,
+        "ms": 14.554,
         "peak_kb": 580
       },
       "1000": {
         "queries": 7,
         "models": 24,
-        "sql_ms": 0.21,
-        "ms": 5.34,
+        "sql_ms": 0.35,
+        "ms": 8.153,
         "peak_kb": 580
       }
     },
@@ -3715,29 +3715,29 @@
       "10": {
         "queries": 8,
         "models": 24,
-        "sql_ms": 0.14,
-        "ms": 4.246,
+        "sql_ms": 0.36,
+        "ms": 8.637,
         "peak_kb": 376
       },
       "100": {
         "queries": 9,
         "models": 45,
-        "sql_ms": 0.19,
-        "ms": 6.253,
+        "sql_ms": 0.28,
+        "ms": 11.568,
         "peak_kb": 454
       },
       "500": {
         "queries": 9,
         "models": 45,
-        "sql_ms": 0.23,
-        "ms": 6.196,
+        "sql_ms": 0.42,
+        "ms": 13.647,
         "peak_kb": 454
       },
       "1000": {
         "queries": 9,
         "models": 45,
-        "sql_ms": 0.3,
-        "ms": 6.663,
+        "sql_ms": 0.6,
+        "ms": 15.353,
         "peak_kb": 454
       }
     },
@@ -3745,36 +3745,36 @@
       "0": {
         "queries": 14,
         "models": 17,
-        "sql_ms": 0.35,
-        "ms": 13.912,
+        "sql_ms": 0.53,
+        "ms": 18.85,
         "peak_kb": 1071
       },
       "1": {
         "queries": 15,
         "models": 28,
-        "sql_ms": 0.42,
-        "ms": 16.141,
+        "sql_ms": 0.62,
+        "ms": 20.693,
         "peak_kb": 973
       },
       "5": {
         "queries": 15,
         "models": 76,
-        "sql_ms": 0.49,
-        "ms": 15.335,
+        "sql_ms": 0.51,
+        "ms": 19.907,
         "peak_kb": 1080
       },
       "10": {
         "queries": 15,
         "models": 136,
-        "sql_ms": 0.44,
-        "ms": 16.019,
+        "sql_ms": 0.69,
+        "ms": 23.039,
         "peak_kb": 1215
       },
       "25": {
         "queries": 15,
         "models": 316,
-        "sql_ms": 0.52,
-        "ms": 18.717,
+        "sql_ms": 0.79,
+        "ms": 26.783,
         "peak_kb": 1629
       }
     },
@@ -3782,29 +3782,29 @@
       "0": {
         "queries": 13,
         "models": 17,
-        "sql_ms": 0.34,
-        "ms": 12.666,
+        "sql_ms": 0.58,
+        "ms": 28.84,
         "peak_kb": 1016
       },
       "1": {
         "queries": 13,
         "models": 18,
-        "sql_ms": 0.36,
-        "ms": 11.665,
+        "sql_ms": 1.08,
+        "ms": 24.383,
         "peak_kb": 928
       },
       "5": {
         "queries": 13,
         "models": 22,
-        "sql_ms": 0.56,
-        "ms": 11.842,
-        "peak_kb": 969
+        "sql_ms": 0.48,
+        "ms": 17.663,
+        "peak_kb": 968
       },
       "10": {
         "queries": 13,
         "models": 27,
-        "sql_ms": 0.32,
-        "ms": 11.898,
+        "sql_ms": 0.79,
+        "ms": 28.762,
         "peak_kb": 925
       }
     },
@@ -3812,29 +3812,29 @@
       "1": {
         "queries": 17,
         "models": 12,
-        "sql_ms": 0.41,
-        "ms": 8.727,
+        "sql_ms": 0.68,
+        "ms": 14.254,
         "peak_kb": 942
       },
       "10": {
         "queries": 17,
         "models": 30,
-        "sql_ms": 0.47,
-        "ms": 13.446,
+        "sql_ms": 1.09,
+        "ms": 27.734,
         "peak_kb": 909
       },
       "50": {
         "queries": 17,
         "models": 110,
-        "sql_ms": 0.51,
-        "ms": 39.568,
+        "sql_ms": 1.08,
+        "ms": 58.24,
         "peak_kb": 2033
       },
       "100": {
         "queries": 17,
         "models": 209,
-        "sql_ms": 0.73,
-        "ms": 68.523,
+        "sql_ms": 1.72,
+        "ms": 103.828,
         "peak_kb": 3616
       }
     },
@@ -3842,62 +3842,62 @@
       "2": {
         "queries": 51,
         "models": 100,
-        "sql_ms": 0.18,
-        "ms": 1.964,
+        "sql_ms": 0.72,
+        "ms": 3.578,
         "peak_kb": 314,
-        "json_bytes": 25767
+        "json_bytes": 25777
       },
       "1": {
         "queries": 51,
         "models": 100,
-        "sql_ms": 0.23,
-        "ms": 2.04,
+        "sql_ms": 0.67,
+        "ms": 3.139,
         "peak_kb": 313,
-        "json_bytes": 25711
+        "json_bytes": 25716
       }
     },
     "morph explicit": {
       "2": {
         "queries": 3,
         "models": 100,
-        "sql_ms": 0.15,
-        "ms": 1.09,
+        "sql_ms": 0.17,
+        "ms": 1.213,
         "peak_kb": 324,
-        "json_bytes": 25767
+        "json_bytes": 25777
       },
       "1": {
         "queries": 2,
         "models": 100,
-        "sql_ms": 0.1,
-        "ms": 0.858,
+        "sql_ms": 0.16,
+        "ms": 1.494,
         "peak_kb": 318,
-        "json_bytes": 25711
+        "json_bytes": 25716
       }
     },
     "morph automatic": {
       "2": {
         "queries": 3,
         "models": 100,
-        "sql_ms": 0.11,
-        "ms": 0.928,
+        "sql_ms": 0.13,
+        "ms": 1.161,
         "peak_kb": 360,
-        "json_bytes": 25767
+        "json_bytes": 25777
       },
       "1": {
         "queries": 2,
         "models": 100,
-        "sql_ms": 0.09,
-        "ms": 0.864,
+        "sql_ms": 0.18,
+        "ms": 2.213,
         "peak_kb": 355,
-        "json_bytes": 25711
+        "json_bytes": 25716
       }
     },
     "inverse": {
       "lazy": {
         "queries": 51,
         "models": 100,
-        "sql_ms": 0.27,
-        "ms": 2.597,
+        "sql_ms": 0.76,
+        "ms": 4.782,
         "peak_kb": 329,
         "same_instance": false,
         "json_bytes": 21282
@@ -3905,8 +3905,8 @@
       "explicit": {
         "queries": 2,
         "models": 51,
-        "sql_ms": 0.14,
-        "ms": 0.929,
+        "sql_ms": 0.44,
+        "ms": 2.471,
         "peak_kb": 242,
         "same_instance": false,
         "json_bytes": 21282
@@ -3914,8 +3914,8 @@
       "chaperone": {
         "queries": 1,
         "models": 50,
-        "sql_ms": 0.19,
-        "ms": 1.035,
+        "sql_ms": 0.42,
+        "ms": 1.294,
         "peak_kb": 213,
         "same_instance": true,
         "json_bytes": 21282
@@ -3925,29 +3925,29 @@
       "1": {
         "queries": 5,
         "models": 2,
-        "sql_ms": 0.08,
-        "ms": 0.762,
+        "sql_ms": 0.09,
+        "ms": 0.998,
         "peak_kb": 132
       },
       "10": {
         "queries": 23,
         "models": 11,
-        "sql_ms": 0.11,
-        "ms": 1.275,
+        "sql_ms": 0.25,
+        "ms": 1.747,
         "peak_kb": 88
       },
       "50": {
         "queries": 103,
         "models": 51,
-        "sql_ms": 0.24,
-        "ms": 4.887,
+        "sql_ms": 0.92,
+        "ms": 8.087,
         "peak_kb": 234
       },
       "100": {
         "queries": 204,
         "models": 101,
-        "sql_ms": 0.44,
-        "ms": 9.412,
+        "sql_ms": 3,
+        "ms": 19.805,
         "peak_kb": 418
       }
     },
@@ -3955,22 +3955,22 @@
       "jump": {
         "queries": 16,
         "models": 40,
-        "sql_ms": 0.5,
-        "ms": 23.368,
+        "sql_ms": 0.52,
+        "ms": 25.541,
         "peak_kb": 1547
       },
       "newer": {
         "queries": 15,
         "models": 39,
-        "sql_ms": 0.4,
-        "ms": 28.314,
+        "sql_ms": 0.43,
+        "ms": 32.672,
         "peak_kb": 2022
       },
       "resync": {
         "queries": 16,
         "models": 39,
-        "sql_ms": 0.41,
-        "ms": 25.535,
+        "sql_ms": 1.24,
+        "ms": 50.301,
         "peak_kb": 2017
       }
     },
@@ -3978,36 +3978,36 @@
       "1": {
         "queries": 11,
         "models": 5,
-        "sql_ms": 0.27,
-        "ms": 7.521,
+        "sql_ms": 0.32,
+        "ms": 8.422,
         "peak_kb": 924
       },
       "5": {
         "queries": 11,
         "models": 5,
-        "sql_ms": 0.29,
-        "ms": 9.785,
+        "sql_ms": 0.3,
+        "ms": 9.401,
         "peak_kb": 924
       },
       "10": {
         "queries": 11,
         "models": 5,
-        "sql_ms": 0.35,
-        "ms": 8.225,
+        "sql_ms": 0.39,
+        "ms": 10.577,
         "peak_kb": 924
       },
       "50": {
         "queries": 11,
         "models": 5,
-        "sql_ms": 0.32,
-        "ms": 8.542,
+        "sql_ms": 0.31,
+        "ms": 9.314,
         "peak_kb": 924
       },
       "100": {
         "queries": 11,
         "models": 5,
-        "sql_ms": 0.28,
-        "ms": 7.937,
+        "sql_ms": 0.31,
+        "ms": 8.119,
         "peak_kb": 924
       }
     },
@@ -4015,36 +4015,36 @@
       "1": {
         "queries": 8,
         "models": 5,
-        "sql_ms": 0.25,
-        "ms": 4.577,
+        "sql_ms": 0.15,
+        "ms": 4.587,
         "peak_kb": 647
       },
       "5": {
         "queries": 8,
         "models": 5,
-        "sql_ms": 0.21,
-        "ms": 8.112,
+        "sql_ms": 0.16,
+        "ms": 3.607,
         "peak_kb": 552
       },
       "10": {
         "queries": 8,
         "models": 5,
-        "sql_ms": 0.14,
-        "ms": 3.17,
+        "sql_ms": 0.21,
+        "ms": 5.429,
         "peak_kb": 552
       },
       "50": {
         "queries": 8,
         "models": 5,
-        "sql_ms": 0.17,
-        "ms": 3.325,
+        "sql_ms": 0.33,
+        "ms": 5.165,
         "peak_kb": 552
       },
       "100": {
         "queries": 8,
         "models": 5,
-        "sql_ms": 0.14,
-        "ms": 3.693,
+        "sql_ms": 0.15,
+        "ms": 3.294,
         "peak_kb": 552
       }
     },
@@ -4053,35 +4053,35 @@
         "queries": 10,
         "models": 6,
         "sql_ms": 0.17,
-        "ms": 4.77,
+        "ms": 3.574,
         "peak_kb": 468
       },
       "5": {
         "queries": 10,
         "models": 14,
-        "sql_ms": 0.56,
-        "ms": 13.587,
+        "sql_ms": 0.17,
+        "ms": 3.662,
         "peak_kb": 360
       },
       "10": {
         "queries": 10,
         "models": 14,
-        "sql_ms": 0.16,
-        "ms": 3.315,
+        "sql_ms": 0.28,
+        "ms": 4.957,
         "peak_kb": 361
       },
       "50": {
         "queries": 10,
         "models": 14,
-        "sql_ms": 0.16,
-        "ms": 3.521,
+        "sql_ms": 0.19,
+        "ms": 3.544,
         "peak_kb": 361
       },
       "100": {
         "queries": 10,
         "models": 14,
-        "sql_ms": 0.25,
-        "ms": 4.395,
+        "sql_ms": 0.19,
+        "ms": 3.827,
         "peak_kb": 361
       }
     },
@@ -4089,36 +4089,36 @@
       "1": {
         "queries": 11,
         "models": 7,
-        "sql_ms": 0.23,
-        "ms": 3.82,
+        "sql_ms": 0.27,
+        "ms": 3.515,
         "peak_kb": 322
       },
       "5": {
         "queries": 11,
         "models": 15,
-        "sql_ms": 0.39,
-        "ms": 6.661,
+        "sql_ms": 0.2,
+        "ms": 4.625,
         "peak_kb": 353
       },
       "10": {
         "queries": 11,
         "models": 25,
-        "sql_ms": 0.19,
-        "ms": 4.296,
+        "sql_ms": 0.2,
+        "ms": 5.886,
         "peak_kb": 400
       },
       "50": {
         "queries": 11,
         "models": 25,
         "sql_ms": 0.19,
-        "ms": 4.218,
+        "ms": 4.901,
         "peak_kb": 400
       },
       "100": {
         "queries": 11,
         "models": 25,
-        "sql_ms": 0.27,
-        "ms": 5.811,
+        "sql_ms": 0.21,
+        "ms": 4.607,
         "peak_kb": 400
       }
     },
@@ -4127,7 +4127,7 @@
         "queries": 1,
         "models": 0,
         "sql_ms": 0.02,
-        "ms": 0.093,
+        "ms": 0.101,
         "peak_kb": 10,
         "statements": [
           {
@@ -4152,7 +4152,7 @@
         "queries": 1,
         "models": 0,
         "sql_ms": 0.01,
-        "ms": 0.055,
+        "ms": 0.062,
         "peak_kb": 9,
         "statements": [
           {
@@ -4177,7 +4177,7 @@
         "queries": 1,
         "models": 0,
         "sql_ms": 0.01,
-        "ms": 0.049,
+        "ms": 0.047,
         "peak_kb": 8,
         "statements": [
           {
@@ -4203,22 +4203,22 @@
       "1": {
         "queries": 18,
         "models": 11,
-        "sql_ms": 0.51,
-        "ms": 21.906,
+        "sql_ms": 0.59,
+        "ms": 20.671,
         "peak_kb": 1625
       },
       "5": {
         "queries": 26,
         "models": 19,
-        "sql_ms": 0.69,
-        "ms": 15.795,
-        "peak_kb": 963
+        "sql_ms": 0.65,
+        "ms": 15.658,
+        "peak_kb": 962
       },
       "10": {
         "queries": 36,
         "models": 28,
         "sql_ms": 0.71,
-        "ms": 19.921,
+        "ms": 19.915,
         "peak_kb": 1079
       }
     },
@@ -4227,21 +4227,21 @@
         "queries": 18,
         "models": 6,
         "sql_ms": 0.2,
-        "ms": 2.4,
+        "ms": 2.389,
         "peak_kb": 170
       },
       "5": {
         "queries": 62,
         "models": 22,
-        "sql_ms": 0.56,
-        "ms": 5.141,
+        "sql_ms": 0.59,
+        "ms": 5.68,
         "peak_kb": 209
       },
       "10": {
         "queries": 117,
         "models": 42,
-        "sql_ms": 0.96,
-        "ms": 9.17,
+        "sql_ms": 1.14,
+        "ms": 10.443,
         "peak_kb": 262
       }
     },
@@ -4250,21 +4250,21 @@
         "queries": 27,
         "models": 12,
         "sql_ms": 0.31,
-        "ms": 3.641,
+        "ms": 3.62,
         "peak_kb": 492
       },
       "5": {
         "queries": 75,
         "models": 28,
-        "sql_ms": 0.75,
-        "ms": 7.955,
+        "sql_ms": 0.84,
+        "ms": 7.837,
         "peak_kb": 528
       },
       "10": {
         "queries": 135,
         "models": 48,
-        "sql_ms": 1.47,
-        "ms": 13.008,
+        "sql_ms": 1.37,
+        "ms": 13.279,
         "peak_kb": 576
       }
     },
@@ -4272,8 +4272,8 @@
       "1": {
         "queries": 52,
         "models": 101,
-        "sql_ms": 0.29,
-        "ms": 3.496,
+        "sql_ms": 0.51,
+        "ms": 4.254,
         "peak_kb": 516,
         "snapshot": 742,
         "html_bytes": 2187
@@ -4281,8 +4281,8 @@
       "2": {
         "queries": 52,
         "models": 101,
-        "sql_ms": 0.45,
-        "ms": 3.547,
+        "sql_ms": 0.61,
+        "ms": 5.055,
         "peak_kb": 510,
         "snapshot": 742,
         "html_bytes": 2187
@@ -4292,8 +4292,8 @@
       "1": {
         "queries": 51,
         "models": 100,
-        "sql_ms": 0.25,
-        "ms": 2.892,
+        "sql_ms": 0.51,
+        "ms": 3.752,
         "peak_kb": 495,
         "snapshot": 742,
         "html_bytes": 1013
@@ -4301,8 +4301,8 @@
       "2": {
         "queries": 51,
         "models": 100,
-        "sql_ms": 0.33,
-        "ms": 2.93,
+        "sql_ms": 0.47,
+        "ms": 3.291,
         "peak_kb": 495,
         "snapshot": 742,
         "html_bytes": 1013
@@ -4312,8 +4312,8 @@
       "1": {
         "queries": 3,
         "models": 101,
-        "sql_ms": 0.13,
-        "ms": 1.946,
+        "sql_ms": 0.12,
+        "ms": 2.187,
         "peak_kb": 466,
         "snapshot": 746,
         "html_bytes": 2191
@@ -4321,8 +4321,8 @@
       "2": {
         "queries": 4,
         "models": 101,
-        "sql_ms": 0.13,
-        "ms": 2.337,
+        "sql_ms": 0.12,
+        "ms": 2.154,
         "peak_kb": 467,
         "snapshot": 746,
         "html_bytes": 2191
@@ -4332,8 +4332,8 @@
       "1": {
         "queries": 2,
         "models": 100,
-        "sql_ms": 0.09,
-        "ms": 1.691,
+        "sql_ms": 0.11,
+        "ms": 2.252,
         "peak_kb": 456,
         "snapshot": 746,
         "html_bytes": 1013
@@ -4341,8 +4341,8 @@
       "2": {
         "queries": 3,
         "models": 100,
-        "sql_ms": 0.09,
-        "ms": 1.74,
+        "sql_ms": 0.1,
+        "ms": 1.816,
         "peak_kb": 456,
         "snapshot": 746,
         "html_bytes": 1013
@@ -4352,8 +4352,8 @@
       "1": {
         "queries": 3,
         "models": 101,
-        "sql_ms": 0.1,
-        "ms": 1.78,
+        "sql_ms": 0.13,
+        "ms": 2.166,
         "peak_kb": 505,
         "snapshot": 747,
         "html_bytes": 2192
@@ -4362,7 +4362,7 @@
         "queries": 4,
         "models": 101,
         "sql_ms": 0.12,
-        "ms": 1.931,
+        "ms": 2.095,
         "peak_kb": 506,
         "snapshot": 747,
         "html_bytes": 2192
@@ -4372,8 +4372,8 @@
       "1": {
         "queries": 2,
         "models": 100,
-        "sql_ms": 0.07,
-        "ms": 1.575,
+        "sql_ms": 0.09,
+        "ms": 1.813,
         "peak_kb": 494,
         "snapshot": 747,
         "html_bytes": 1013
@@ -4381,8 +4381,8 @@
       "2": {
         "queries": 3,
         "models": 100,
-        "sql_ms": 0.09,
-        "ms": 1.676,
+        "sql_ms": 0.11,
+        "ms": 2.146,
         "peak_kb": 495,
         "snapshot": 747,
         "html_bytes": 1013
@@ -4392,31 +4392,31 @@
       "pending": {
         "queries": 31,
         "models": 14,
-        "sql_ms": 0.46,
-        "ms": 7.98,
-        "peak_kb": 845
+        "sql_ms": 0.49,
+        "ms": 8.88,
+        "peak_kb": 844
       },
       "active": {
         "queries": 14,
         "models": 5,
-        "sql_ms": 0.36,
-        "ms": 7.236,
-        "peak_kb": 820
+        "sql_ms": 0.35,
+        "ms": 8.313,
+        "peak_kb": 819
       }
     },
     "private delete": {
       "pending": {
         "queries": 29,
         "models": 14,
-        "sql_ms": 0.37,
-        "ms": 6.126,
+        "sql_ms": 0.43,
+        "ms": 7.958,
         "peak_kb": 776
       },
       "active": {
         "queries": 17,
         "models": 8,
-        "sql_ms": 0.24,
-        "ms": 4.711,
+        "sql_ms": 0.29,
+        "ms": 5.829,
         "peak_kb": 767
       }
     }

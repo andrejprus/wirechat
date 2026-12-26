@@ -2,40 +2,40 @@
   "connection": "testbench",
   "driver": "sqlite",
   "source_map": {
-    "app/Livewire/Chats/Chats.php:307": "Wirechat\\Wirechat\\Livewire\\Chats\\Chats::loadConversationIds",
-    "app/Livewire/Chats/Chats.php:228": "Wirechat\\Wirechat\\Livewire\\Chats\\Chats::conversations",
-    "app/Livewire/Chats/Chats.php:233": "Wirechat\\Wirechat\\Livewire\\Chats\\Chats::conversations",
+    "app/Livewire/Chats/Chats.php:308": "Wirechat\\Wirechat\\Livewire\\Chats\\Chats::loadConversationIds",
+    "app/Livewire/Chats/Chats.php:229": "Wirechat\\Wirechat\\Livewire\\Chats\\Chats::conversations",
+    "app/Livewire/Chats/Chats.php:234": "Wirechat\\Wirechat\\Livewire\\Chats\\Chats::conversations",
     "app/Models/Conversation.php:498": "Wirechat\\Wirechat\\Models\\Conversation::attachLastMessages",
     "app/Models/Conversation.php:474": "Wirechat\\Wirechat\\Models\\Conversation::loadListPreviews",
     "app/Models/Conversation.php:478": "Wirechat\\Wirechat\\Models\\Conversation::loadListPreviews",
     "app/Models/Conversation.php:479": "Wirechat\\Wirechat\\Models\\Conversation::loadListPreviews",
-    "app/Livewire/Chats/Chats.php:189": "Wirechat\\Wirechat\\Livewire\\Chats\\Chats::pendingMessageRequestsCount",
-    "app/Livewire/Chats/Chats.php:431": "Wirechat\\Wirechat\\Livewire\\Chats\\Chats::applySearchConditions",
+    "app/Livewire/Chats/Chats.php:190": "Wirechat\\Wirechat\\Livewire\\Chats\\Chats::pendingMessageRequestsCount",
+    "app/Livewire/Chats/Chats.php:432": "Wirechat\\Wirechat\\Livewire\\Chats\\Chats::applySearchConditions",
     "app/Queries/ParticipantSearch.php:29": "Wirechat\\Wirechat\\Queries\\ParticipantSearch::apply",
-    "app/Livewire/Chat/Chat.php:1563": "Wirechat\\Wirechat\\Livewire\\Chat\\Chat::initializeConversation",
-    "app/Livewire/Chat/Chat.php:1576": "Wirechat\\Wirechat\\Livewire\\Chat\\Chat::initializeConversation",
+    "app/Livewire/Chat/Chat.php:1567": "Wirechat\\Wirechat\\Livewire\\Chat\\Chat::initializeConversation",
+    "app/Livewire/Chat/Chat.php:1580": "Wirechat\\Wirechat\\Livewire\\Chat\\Chat::initializeConversation",
     "app/Traits/InteractsWithWirechat.php:734": "Wirechat\\Wirechat\\Traits\\InteractsWithWirechat::belongsToConversation",
-    "app/Livewire/Chat/Chat.php:1605": "Wirechat\\Wirechat\\Livewire\\Chat\\Chat::initializeParticipants",
-    "app/Livewire/Chat/Chat.php:1271": "Wirechat\\Wirechat\\Livewire\\Chat\\Chat::loadLatestWindow",
+    "app/Livewire/Chat/Chat.php:1609": "Wirechat\\Wirechat\\Livewire\\Chat\\Chat::initializeParticipants",
+    "app/Livewire/Chat/Chat.php:1275": "Wirechat\\Wirechat\\Livewire\\Chat\\Chat::loadLatestWindow",
     "app/Queries/MessageHistory.php:77": "Wirechat\\Wirechat\\Queries\\MessageHistory::loadMissing",
     "app/Models/Conversation.php:814": "Wirechat\\Wirechat\\Models\\Conversation::hidesAttachmentsFrom",
-    "app/Livewire/Chat/Chat.php:1968": "Wirechat\\Wirechat\\Livewire\\Chat\\Chat::hydrate",
-    "app/Livewire/Chat/Chat.php:1283": "Wirechat\\Wirechat\\Livewire\\Chat\\Chat::hydrateLoadedMessages",
+    "app/Livewire/Chat/Chat.php:1972": "Wirechat\\Wirechat\\Livewire\\Chat\\Chat::hydrate",
+    "app/Livewire/Chat/Chat.php:1287": "Wirechat\\Wirechat\\Livewire\\Chat\\Chat::hydrateLoadedMessages",
     "app/Models/Conversation.php:621": "Wirechat\\Wirechat\\Models\\Conversation::hasActiveMessageRequest",
     "Livewire": "Livewire model restoration",
     "app/Models/Participant.php:214": "Wirechat\\Wirechat\\Models\\Participant::isAdmin",
-    "app/Livewire/Chat/Chat.php:1622": "Wirechat\\Wirechat\\Livewire\\Chat\\Chat::initializeParticipants",
+    "app/Livewire/Chat/Chat.php:1626": "Wirechat\\Wirechat\\Livewire\\Chat\\Chat::initializeParticipants",
     "app/Models/Conversation.php:199": "Wirechat\\Wirechat\\Models\\Conversation::participant",
-    "app/Livewire/Chat/Chat.php:2044": "Wirechat\\Wirechat\\Livewire\\Chat\\Chat::currentLiveSignature",
     "app/Livewire/Chat/Chat.php:2048": "Wirechat\\Wirechat\\Livewire\\Chat\\Chat::currentLiveSignature",
+    "app/Livewire/Chat/Chat.php:2052": "Wirechat\\Wirechat\\Livewire\\Chat\\Chat::currentLiveSignature",
     "app/Queries/MessageHistory.php:71": "Wirechat\\Wirechat\\Queries\\MessageHistory::loadMissing",
-    "app/Livewire/Chat/Chat.php:2049": "Wirechat\\Wirechat\\Livewire\\Chat\\Chat::currentLiveSignature",
-    "app/Livewire/Chat/Chat.php:992": "Wirechat\\Wirechat\\Livewire\\Chat\\Chat::canPostMessages",
-    "app/Livewire/Chat/Chat.php:679": "Wirechat\\Wirechat\\Livewire\\Chat\\Chat::persistSend",
-    "app/Livewire/Chat/Chat.php:1256": "Wirechat\\Wirechat\\Livewire\\Chat\\Chat::syncCanLoadFlags",
-    "app/Livewire/Chat/Chat.php:1257": "Wirechat\\Wirechat\\Livewire\\Chat\\Chat::syncCanLoadFlags",
+    "app/Livewire/Chat/Chat.php:2053": "Wirechat\\Wirechat\\Livewire\\Chat\\Chat::currentLiveSignature",
+    "app/Livewire/Chat/Chat.php:996": "Wirechat\\Wirechat\\Livewire\\Chat\\Chat::canPostMessages",
+    "app/Livewire/Chat/Chat.php:683": "Wirechat\\Wirechat\\Livewire\\Chat\\Chat::persistSend",
+    "app/Livewire/Chat/Chat.php:1260": "Wirechat\\Wirechat\\Livewire\\Chat\\Chat::syncCanLoadFlags",
+    "app/Livewire/Chat/Chat.php:1261": "Wirechat\\Wirechat\\Livewire\\Chat\\Chat::syncCanLoadFlags",
     "app/Models/Message.php:189": "Wirechat\\Wirechat\\Models\\Message::getUserAttribute",
-    "app/Livewire/Chat/Chat.php:1485": "Wirechat\\Wirechat\\Livewire\\Chat\\Chat::loadOlder",
+    "app/Livewire/Chat/Chat.php:1489": "Wirechat\\Wirechat\\Livewire\\Chat\\Chat::loadOlder",
     "app/Livewire/Concerns/InteractsWithAttachmentDownloads.php:32": "Wirechat\\Wirechat\\Livewire\\Concerns\\InteractsWithAttachmentDownloads::completeDownload",
     "app/Livewire/Concerns/InteractsWithAttachmentDownloads.php:64": "Wirechat\\Wirechat\\Livewire\\Concerns\\InteractsWithAttachmentDownloads::resolveAttachmentConversation",
     "app/Livewire/Concerns/InteractsWithAttachmentDownloads.php:71": "Wirechat\\Wirechat\\Livewire\\Concerns\\InteractsWithAttachmentDownloads::resolveAttachmentConversation",
@@ -71,7 +71,7 @@
       "chat list: open": {
         "queries": 10,
         "rows": 30,
-        "sql_ms": 0.56,
+        "sql_ms": 1.92,
         "exact_repeats": 0,
         "phases": {
           "application": 9,
@@ -82,52 +82,52 @@
             "seq": 1,
             "shape": "ed626a21a6242ea1",
             "phase": "application",
-            "site": "app/Livewire/Chats/Chats.php:307",
+            "site": "app/Livewire/Chats/Chats.php:308",
             "bindings_count": 20,
             "placeholders": 23,
             "repeat_of": null,
             "rows": 5,
             "models": 0,
-            "ms": 0.17,
+            "ms": 0.62,
             "plan": "pd4a3e74484"
           },
           {
             "seq": 2,
             "shape": "a4669247e6527b2e",
             "phase": "application",
-            "site": "app/Livewire/Chats/Chats.php:228",
+            "site": "app/Livewire/Chats/Chats.php:229",
             "bindings_count": 51,
             "placeholders": 56,
             "repeat_of": null,
             "rows": 5,
             "models": 5,
-            "ms": 0.21,
+            "ms": 0.66,
             "plan": "pcfc2addfc5"
           },
           {
             "seq": 3,
             "shape": "9fa59ed82e6dc4b6",
             "phase": "application",
-            "site": "app/Livewire/Chats/Chats.php:233",
+            "site": "app/Livewire/Chats/Chats.php:234",
             "bindings_count": 0,
             "placeholders": 2,
             "repeat_of": null,
             "rows": 2,
             "models": 2,
-            "ms": 0.02,
+            "ms": 0.07,
             "plan": "pa5082ec918"
           },
           {
             "seq": 4,
             "shape": "607d15908c035c5d",
             "phase": "application",
-            "site": "app/Livewire/Chats/Chats.php:233",
+            "site": "app/Livewire/Chats/Chats.php:234",
             "bindings_count": 1,
             "placeholders": 3,
             "repeat_of": null,
             "rows": 0,
             "models": 0,
-            "ms": 0.01,
+            "ms": 0.04,
             "plan": "pfa7816244d"
           },
           {
@@ -140,7 +140,7 @@
             "repeat_of": null,
             "rows": 5,
             "models": 5,
-            "ms": 0.07,
+            "ms": 0.23,
             "plan": "p0d6a0aad14"
           },
           {
@@ -153,7 +153,7 @@
             "repeat_of": null,
             "rows": 6,
             "models": 6,
-            "ms": 0.03,
+            "ms": 0.08,
             "plan": "pd96a44a0b1"
           },
           {
@@ -166,7 +166,7 @@
             "repeat_of": null,
             "rows": 0,
             "models": 0,
-            "ms": 0.01,
+            "ms": 0.03,
             "plan": "p7588567a62"
           },
           {
@@ -179,7 +179,7 @@
             "repeat_of": null,
             "rows": 2,
             "models": 2,
-            "ms": 0.02,
+            "ms": 0.09,
             "plan": "p5d812cb4dd"
           },
           {
@@ -192,28 +192,28 @@
             "repeat_of": null,
             "rows": 4,
             "models": 4,
-            "ms": 0.01,
+            "ms": 0.05,
             "plan": "p75e8c70323"
           },
           {
             "seq": 10,
-            "shape": "5aa0b847f2984d6e",
+            "shape": "00a1d031ac08f545",
             "phase": "composer",
-            "site": "app/Livewire/Chats/Chats.php:189",
-            "bindings_count": 5,
-            "placeholders": 5,
+            "site": "app/Livewire/Chats/Chats.php:190",
+            "bindings_count": 6,
+            "placeholders": 6,
             "repeat_of": null,
             "rows": 1,
             "models": 0,
-            "ms": 0.01,
-            "plan": "p97958cb32f"
+            "ms": 0.05,
+            "plan": "pfd702905d5"
           }
         ]
       },
       "chat list: refresh": {
         "queries": 9,
         "rows": 25,
-        "sql_ms": 0.41,
+        "sql_ms": 0.82,
         "exact_repeats": 0,
         "phases": {
           "application": 8,
@@ -224,39 +224,39 @@
             "seq": 1,
             "shape": "a4669247e6527b2e",
             "phase": "application",
-            "site": "app/Livewire/Chats/Chats.php:228",
+            "site": "app/Livewire/Chats/Chats.php:229",
             "bindings_count": 51,
             "placeholders": 56,
             "repeat_of": null,
             "rows": 5,
             "models": 5,
-            "ms": 0.22,
+            "ms": 0.47,
             "plan": "pcfc2addfc5"
           },
           {
             "seq": 2,
             "shape": "9fa59ed82e6dc4b6",
             "phase": "application",
-            "site": "app/Livewire/Chats/Chats.php:233",
+            "site": "app/Livewire/Chats/Chats.php:234",
             "bindings_count": 0,
             "placeholders": 2,
             "repeat_of": null,
             "rows": 2,
             "models": 2,
-            "ms": 0.02,
+            "ms": 0.04,
             "plan": "pa5082ec918"
           },
           {
             "seq": 3,
             "shape": "607d15908c035c5d",
             "phase": "application",
-            "site": "app/Livewire/Chats/Chats.php:233",
+            "site": "app/Livewire/Chats/Chats.php:234",
             "bindings_count": 1,
             "placeholders": 3,
             "repeat_of": null,
             "rows": 0,
             "models": 0,
-            "ms": 0.01,
+            "ms": 0.02,
             "plan": "pfa7816244d"
           },
           {
@@ -269,7 +269,7 @@
             "repeat_of": null,
             "rows": 5,
             "models": 5,
-            "ms": 0.07,
+            "ms": 0.14,
             "plan": "p0d6a0aad14"
           },
           {
@@ -282,7 +282,7 @@
             "repeat_of": null,
             "rows": 6,
             "models": 6,
-            "ms": 0.03,
+            "ms": 0.05,
             "plan": "pd96a44a0b1"
           },
           {
@@ -295,7 +295,7 @@
             "repeat_of": null,
             "rows": 0,
             "models": 0,
-            "ms": 0.01,
+            "ms": 0.02,
             "plan": "p7588567a62"
           },
           {
@@ -308,7 +308,7 @@
             "repeat_of": null,
             "rows": 2,
             "models": 2,
-            "ms": 0.02,
+            "ms": 0.03,
             "plan": "p5d812cb4dd"
           },
           {
@@ -321,28 +321,28 @@
             "repeat_of": null,
             "rows": 4,
             "models": 4,
-            "ms": 0.01,
+            "ms": 0.02,
             "plan": "p75e8c70323"
           },
           {
             "seq": 9,
-            "shape": "5aa0b847f2984d6e",
+            "shape": "00a1d031ac08f545",
             "phase": "composer",
-            "site": "app/Livewire/Chats/Chats.php:189",
-            "bindings_count": 5,
-            "placeholders": 5,
+            "site": "app/Livewire/Chats/Chats.php:190",
+            "bindings_count": 6,
+            "placeholders": 6,
             "repeat_of": null,
             "rows": 1,
             "models": 0,
-            "ms": 0.02,
-            "plan": "p97958cb32f"
+            "ms": 0.03,
+            "plan": "pfd702905d5"
           }
         ]
       },
       "chat list: search": {
         "queries": 13,
         "rows": 30,
-        "sql_ms": 0.56,
+        "sql_ms": 1.62,
         "exact_repeats": 0,
         "phases": {
           "application": 12,
@@ -353,13 +353,13 @@
             "seq": 1,
             "shape": "0cee7eba70fc0b35",
             "phase": "application",
-            "site": "app/Livewire/Chats/Chats.php:431",
+            "site": "app/Livewire/Chats/Chats.php:432",
             "bindings_count": 0,
             "placeholders": 0,
             "repeat_of": null,
             "rows": 1,
             "models": 0,
-            "ms": 0.01,
+            "ms": 0.04,
             "plan": "p2f65e2cac1"
           },
           {
@@ -372,7 +372,7 @@
             "repeat_of": null,
             "rows": 9,
             "models": 0,
-            "ms": 0.02,
+            "ms": 0.05,
             "plan": "pcd85777d5b"
           },
           {
@@ -385,59 +385,59 @@
             "repeat_of": null,
             "rows": 1,
             "models": 0,
-            "ms": 0.01,
+            "ms": 0.02,
             "plan": "p13ac351fdc"
           },
           {
             "seq": 4,
             "shape": "84a1780acadbe8e7",
             "phase": "application",
-            "site": "app/Livewire/Chats/Chats.php:307",
+            "site": "app/Livewire/Chats/Chats.php:308",
             "bindings_count": 29,
             "placeholders": 35,
             "repeat_of": null,
             "rows": 3,
             "models": 0,
-            "ms": 0.19,
+            "ms": 0.48,
             "plan": "pdda0976327"
           },
           {
             "seq": 5,
             "shape": "a4669247e6527b2e",
             "phase": "application",
-            "site": "app/Livewire/Chats/Chats.php:228",
+            "site": "app/Livewire/Chats/Chats.php:229",
             "bindings_count": 49,
             "placeholders": 54,
             "repeat_of": null,
             "rows": 3,
             "models": 3,
-            "ms": 0.17,
+            "ms": 0.49,
             "plan": "pcfc2addfc5"
           },
           {
             "seq": 6,
             "shape": "9fa59ed82e6dc4b6",
             "phase": "application",
-            "site": "app/Livewire/Chats/Chats.php:233",
+            "site": "app/Livewire/Chats/Chats.php:234",
             "bindings_count": 0,
             "placeholders": 2,
             "repeat_of": null,
             "rows": 2,
             "models": 2,
-            "ms": 0.02,
+            "ms": 0.04,
             "plan": "pa5082ec918"
           },
           {
             "seq": 7,
             "shape": "607d15908c035c5d",
             "phase": "application",
-            "site": "app/Livewire/Chats/Chats.php:233",
+            "site": "app/Livewire/Chats/Chats.php:234",
             "bindings_count": 1,
             "placeholders": 3,
             "repeat_of": null,
             "rows": 0,
             "models": 0,
-            "ms": 0.01,
+            "ms": 0.14,
             "plan": "pfa7816244d"
           },
           {
@@ -450,7 +450,7 @@
             "repeat_of": null,
             "rows": 3,
             "models": 3,
-            "ms": 0.06,
+            "ms": 0.2,
             "plan": "p0d6a0aad14"
           },
           {
@@ -463,7 +463,7 @@
             "repeat_of": null,
             "rows": 2,
             "models": 2,
-            "ms": 0.02,
+            "ms": 0.04,
             "plan": "p4041b76d80"
           },
           {
@@ -476,7 +476,7 @@
             "repeat_of": null,
             "rows": 0,
             "models": 0,
-            "ms": 0.01,
+            "ms": 0.02,
             "plan": "p7588567a62"
           },
           {
@@ -489,7 +489,7 @@
             "repeat_of": null,
             "rows": 2,
             "models": 2,
-            "ms": 0.02,
+            "ms": 0.04,
             "plan": "p5d812cb4dd"
           },
           {
@@ -502,28 +502,28 @@
             "repeat_of": null,
             "rows": 3,
             "models": 3,
-            "ms": 0.01,
+            "ms": 0.02,
             "plan": "p75e8c70323"
           },
           {
             "seq": 13,
-            "shape": "5aa0b847f2984d6e",
+            "shape": "00a1d031ac08f545",
             "phase": "composer",
-            "site": "app/Livewire/Chats/Chats.php:189",
-            "bindings_count": 5,
-            "placeholders": 5,
+            "site": "app/Livewire/Chats/Chats.php:190",
+            "bindings_count": 6,
+            "placeholders": 6,
             "repeat_of": null,
             "rows": 1,
             "models": 0,
-            "ms": 0.01,
-            "plan": "p97958cb32f"
+            "ms": 0.04,
+            "plan": "pfd702905d5"
           }
         ]
       },
       "chat list: load more": {
         "queries": 9,
         "rows": 25,
-        "sql_ms": 0.36,
+        "sql_ms": 0.82,
         "exact_repeats": 0,
         "phases": {
           "application": 8,
@@ -534,39 +534,39 @@
             "seq": 1,
             "shape": "a4669247e6527b2e",
             "phase": "application",
-            "site": "app/Livewire/Chats/Chats.php:228",
+            "site": "app/Livewire/Chats/Chats.php:229",
             "bindings_count": 51,
             "placeholders": 56,
             "repeat_of": null,
             "rows": 5,
             "models": 5,
-            "ms": 0.2,
+            "ms": 0.45,
             "plan": "pcfc2addfc5"
           },
           {
             "seq": 2,
             "shape": "9fa59ed82e6dc4b6",
             "phase": "application",
-            "site": "app/Livewire/Chats/Chats.php:233",
+            "site": "app/Livewire/Chats/Chats.php:234",
             "bindings_count": 0,
             "placeholders": 2,
             "repeat_of": null,
             "rows": 2,
             "models": 2,
-            "ms": 0.02,
+            "ms": 0.04,
             "plan": "pa5082ec918"
           },
           {
             "seq": 3,
             "shape": "607d15908c035c5d",
             "phase": "application",
-            "site": "app/Livewire/Chats/Chats.php:233",
+            "site": "app/Livewire/Chats/Chats.php:234",
             "bindings_count": 1,
             "placeholders": 3,
             "repeat_of": null,
             "rows": 0,
             "models": 0,
-            "ms": 0.01,
+            "ms": 0.02,
             "plan": "pfa7816244d"
           },
           {
@@ -579,7 +579,7 @@
             "repeat_of": null,
             "rows": 5,
             "models": 5,
-            "ms": 0.06,
+            "ms": 0.15,
             "plan": "p0d6a0aad14"
           },
           {
@@ -592,7 +592,7 @@
             "repeat_of": null,
             "rows": 6,
             "models": 6,
-            "ms": 0.02,
+            "ms": 0.05,
             "plan": "pd96a44a0b1"
           },
           {
@@ -605,7 +605,7 @@
             "repeat_of": null,
             "rows": 0,
             "models": 0,
-            "ms": 0.01,
+            "ms": 0.02,
             "plan": "p7588567a62"
           },
           {
@@ -618,7 +618,7 @@
             "repeat_of": null,
             "rows": 2,
             "models": 2,
-            "ms": 0.02,
+            "ms": 0.04,
             "plan": "p5d812cb4dd"
           },
           {
@@ -631,28 +631,28 @@
             "repeat_of": null,
             "rows": 4,
             "models": 4,
-            "ms": 0.01,
+            "ms": 0.02,
             "plan": "p75e8c70323"
           },
           {
             "seq": 9,
-            "shape": "5aa0b847f2984d6e",
+            "shape": "00a1d031ac08f545",
             "phase": "composer",
-            "site": "app/Livewire/Chats/Chats.php:189",
-            "bindings_count": 5,
-            "placeholders": 5,
+            "site": "app/Livewire/Chats/Chats.php:190",
+            "bindings_count": 6,
+            "placeholders": 6,
             "repeat_of": null,
             "rows": 1,
             "models": 0,
-            "ms": 0.01,
-            "plan": "p97958cb32f"
+            "ms": 0.03,
+            "plan": "pfd702905d5"
           }
         ]
       },
       "private chat: open": {
         "queries": 9,
         "rows": 19,
-        "sql_ms": 0.26,
+        "sql_ms": 0.48,
         "exact_repeats": 0,
         "phases": {
           "application": 7,
@@ -663,26 +663,26 @@
             "seq": 1,
             "shape": "e3426084bb7e9959",
             "phase": "application",
-            "site": "app/Livewire/Chat/Chat.php:1563",
+            "site": "app/Livewire/Chat/Chat.php:1567",
             "bindings_count": 1,
             "placeholders": 2,
             "repeat_of": null,
             "rows": 1,
             "models": 1,
-            "ms": 0.01,
+            "ms": 0.02,
             "plan": "pec1242b224"
           },
           {
             "seq": 2,
             "shape": "51fa4866d6b7fef6",
             "phase": "application",
-            "site": "app/Livewire/Chat/Chat.php:1576",
+            "site": "app/Livewire/Chat/Chat.php:1580",
             "bindings_count": 18,
             "placeholders": 19,
             "repeat_of": null,
             "rows": 1,
             "models": 0,
-            "ms": 0.08,
+            "ms": 0.16,
             "plan": "p96d88ce7b7"
           },
           {
@@ -695,59 +695,59 @@
             "repeat_of": null,
             "rows": 1,
             "models": 0,
-            "ms": 0.02,
+            "ms": 0.03,
             "plan": "pda44ee26bd"
           },
           {
             "seq": 4,
             "shape": "a4f13273c7673270",
             "phase": "application",
-            "site": "app/Livewire/Chat/Chat.php:1605",
+            "site": "app/Livewire/Chat/Chat.php:1609",
             "bindings_count": 2,
             "placeholders": 3,
             "repeat_of": null,
             "rows": 2,
             "models": 2,
-            "ms": 0.02,
+            "ms": 0.03,
             "plan": "p4041b76d80"
           },
           {
             "seq": 5,
             "shape": "36c659251b051a18",
             "phase": "application",
-            "site": "app/Livewire/Chat/Chat.php:1605",
+            "site": "app/Livewire/Chat/Chat.php:1609",
             "bindings_count": 0,
             "placeholders": 2,
             "repeat_of": null,
             "rows": 2,
             "models": 2,
-            "ms": 0.01,
+            "ms": 0.02,
             "plan": "p75e8c70323"
           },
           {
             "seq": 6,
             "shape": "004641f34b4e9cdd",
             "phase": "application",
-            "site": "app/Livewire/Chat/Chat.php:1605",
+            "site": "app/Livewire/Chat/Chat.php:1609",
             "bindings_count": 0,
             "placeholders": 1,
             "repeat_of": null,
             "rows": 0,
             "models": 0,
-            "ms": 0.01,
+            "ms": 0.02,
             "plan": "pa86b552566"
           },
           {
             "seq": 7,
             "shape": "ec1d737bbd61db78",
             "phase": "application",
-            "site": "app/Livewire/Chat/Chat.php:1271",
+            "site": "app/Livewire/Chat/Chat.php:1275",
             "bindings_count": 18,
             "placeholders": 20,
             "repeat_of": null,
             "rows": 11,
             "models": 11,
-            "ms": 0.07,
+            "ms": 0.14,
             "plan": "p96d88ce7b7"
           },
           {
@@ -760,7 +760,7 @@
             "repeat_of": null,
             "rows": 0,
             "models": 0,
-            "ms": 0.02,
+            "ms": 0.03,
             "plan": "pfa7816244d"
           },
           {
@@ -773,7 +773,7 @@
             "repeat_of": null,
             "rows": 1,
             "models": 0,
-            "ms": 0.02,
+            "ms": 0.03,
             "plan": "p616246e36f"
           }
         ]
@@ -781,7 +781,7 @@
       "private chat: refresh": {
         "queries": 12,
         "rows": 20,
-        "sql_ms": 0.15,
+        "sql_ms": 0.3,
         "exact_repeats": 0,
         "phases": {
           "application": 2,
@@ -793,13 +793,13 @@
             "seq": 1,
             "shape": "e3426084bb7e9959",
             "phase": "application",
-            "site": "app/Livewire/Chat/Chat.php:1968",
+            "site": "app/Livewire/Chat/Chat.php:1972",
             "bindings_count": 1,
             "placeholders": 2,
             "repeat_of": null,
             "rows": 1,
             "models": 1,
-            "ms": 0.01,
+            "ms": 0.02,
             "plan": "pec1242b224"
           },
           {
@@ -812,14 +812,27 @@
             "repeat_of": null,
             "rows": 1,
             "models": 0,
-            "ms": 0.02,
+            "ms": 0.04,
             "plan": "pda44ee26bd"
           },
           {
             "seq": 3,
             "shape": "abef35a01e12c39f",
             "phase": "restoration",
-            "site": "app/Livewire/Chat/Chat.php:1283",
+            "site": "app/Livewire/Chat/Chat.php:1287",
+            "bindings_count": 0,
+            "placeholders": 4,
+            "repeat_of": null,
+            "rows": 4,
+            "models": 4,
+            "ms": 0.03,
+            "plan": "pe0f1154fe7"
+          },
+          {
+            "seq": 4,
+            "shape": "abef35a01e12c39f",
+            "phase": "restoration",
+            "site": "app/Livewire/Chat/Chat.php:1287",
             "bindings_count": 0,
             "placeholders": 4,
             "repeat_of": null,
@@ -829,29 +842,16 @@
             "plan": "pe0f1154fe7"
           },
           {
-            "seq": 4,
-            "shape": "abef35a01e12c39f",
-            "phase": "restoration",
-            "site": "app/Livewire/Chat/Chat.php:1283",
-            "bindings_count": 0,
-            "placeholders": 4,
-            "repeat_of": null,
-            "rows": 4,
-            "models": 4,
-            "ms": 0.01,
-            "plan": "pe0f1154fe7"
-          },
-          {
             "seq": 5,
             "shape": "abef35a01e12c39f",
             "phase": "restoration",
-            "site": "app/Livewire/Chat/Chat.php:1283",
+            "site": "app/Livewire/Chat/Chat.php:1287",
             "bindings_count": 0,
             "placeholders": 2,
             "repeat_of": null,
             "rows": 2,
             "models": 2,
-            "ms": 0.01,
+            "ms": 0.02,
             "plan": "pe0f1154fe7"
           },
           {
@@ -864,7 +864,7 @@
             "repeat_of": null,
             "rows": 0,
             "models": 0,
-            "ms": 0.01,
+            "ms": 0.03,
             "plan": "pfa7816244d"
           },
           {
@@ -877,7 +877,7 @@
             "repeat_of": null,
             "rows": 2,
             "models": 2,
-            "ms": 0.02,
+            "ms": 0.04,
             "plan": "p5d812cb4dd"
           },
           {
@@ -890,7 +890,7 @@
             "repeat_of": null,
             "rows": 2,
             "models": 2,
-            "ms": 0.01,
+            "ms": 0.02,
             "plan": "p75e8c70323"
           },
           {
@@ -903,7 +903,7 @@
             "repeat_of": null,
             "rows": 1,
             "models": 0,
-            "ms": 0.01,
+            "ms": 0.02,
             "plan": "p98c92bb02f"
           },
           {
@@ -916,7 +916,7 @@
             "repeat_of": null,
             "rows": 1,
             "models": 1,
-            "ms": 0.01,
+            "ms": 0.02,
             "plan": "p75e8c70323"
           },
           {
@@ -929,7 +929,7 @@
             "repeat_of": null,
             "rows": 1,
             "models": 1,
-            "ms": 0.01,
+            "ms": 0.02,
             "plan": "p8be56df461"
           },
           {
@@ -942,7 +942,7 @@
             "repeat_of": null,
             "rows": 1,
             "models": 0,
-            "ms": 0.01,
+            "ms": 0.02,
             "plan": "p616246e36f"
           }
         ]
@@ -950,7 +950,7 @@
       "group chat: open": {
         "queries": 14,
         "rows": 36,
-        "sql_ms": 0.38,
+        "sql_ms": 0.75,
         "exact_repeats": 2,
         "phases": {
           "application": 9,
@@ -961,26 +961,26 @@
             "seq": 1,
             "shape": "e3426084bb7e9959",
             "phase": "application",
-            "site": "app/Livewire/Chat/Chat.php:1563",
+            "site": "app/Livewire/Chat/Chat.php:1567",
             "bindings_count": 1,
             "placeholders": 2,
             "repeat_of": null,
             "rows": 1,
             "models": 1,
-            "ms": 0.01,
+            "ms": 0.02,
             "plan": "pec1242b224"
           },
           {
             "seq": 2,
             "shape": "51fa4866d6b7fef6",
             "phase": "application",
-            "site": "app/Livewire/Chat/Chat.php:1576",
+            "site": "app/Livewire/Chat/Chat.php:1580",
             "bindings_count": 18,
             "placeholders": 19,
             "repeat_of": null,
             "rows": 1,
             "models": 0,
-            "ms": 0.11,
+            "ms": 0.21,
             "plan": "p96d88ce7b7"
           },
           {
@@ -993,20 +993,20 @@
             "repeat_of": null,
             "rows": 1,
             "models": 0,
-            "ms": 0.02,
+            "ms": 0.03,
             "plan": "pda44ee26bd"
           },
           {
             "seq": 4,
             "shape": "31c1695801a9bdce",
             "phase": "application",
-            "site": "app/Livewire/Chat/Chat.php:1622",
+            "site": "app/Livewire/Chat/Chat.php:1626",
             "bindings_count": 5,
             "placeholders": 6,
             "repeat_of": null,
             "rows": 1,
             "models": 1,
-            "ms": 0.02,
+            "ms": 0.03,
             "plan": "pc71a3db320"
           },
           {
@@ -1019,7 +1019,7 @@
             "repeat_of": null,
             "rows": 1,
             "models": 1,
-            "ms": 0.02,
+            "ms": 0.03,
             "plan": "pc71a3db320"
           },
           {
@@ -1032,46 +1032,46 @@
             "repeat_of": 3,
             "rows": 1,
             "models": 0,
-            "ms": 0.01,
+            "ms": 0.02,
             "plan": "pda44ee26bd"
           },
           {
             "seq": 7,
             "shape": "ec1d737bbd61db78",
             "phase": "application",
-            "site": "app/Livewire/Chat/Chat.php:1271",
+            "site": "app/Livewire/Chat/Chat.php:1275",
             "bindings_count": 18,
             "placeholders": 20,
             "repeat_of": null,
             "rows": 11,
             "models": 11,
-            "ms": 0.07,
+            "ms": 0.14,
             "plan": "p96d88ce7b7"
           },
           {
             "seq": 8,
             "shape": "f7cc88b5b654377b",
             "phase": "application",
-            "site": "app/Livewire/Chat/Chat.php:2044",
+            "site": "app/Livewire/Chat/Chat.php:2048",
             "bindings_count": 1,
             "placeholders": 2,
             "repeat_of": null,
             "rows": 1,
             "models": 1,
-            "ms": 0.02,
+            "ms": 0.03,
             "plan": "pa5082ec918"
           },
           {
             "seq": 9,
             "shape": "d843ccf4a6dad2e2",
             "phase": "application",
-            "site": "app/Livewire/Chat/Chat.php:2048",
+            "site": "app/Livewire/Chat/Chat.php:2052",
             "bindings_count": 2,
             "placeholders": 3,
             "repeat_of": null,
             "rows": 0,
             "models": 0,
-            "ms": 0.01,
+            "ms": 0.02,
             "plan": "pfa7816244d"
           },
           {
@@ -1084,7 +1084,7 @@
             "repeat_of": null,
             "rows": 2,
             "models": 2,
-            "ms": 0.02,
+            "ms": 0.05,
             "plan": "pe0f1154fe7"
           },
           {
@@ -1097,7 +1097,7 @@
             "repeat_of": null,
             "rows": 1,
             "models": 1,
-            "ms": 0.01,
+            "ms": 0.04,
             "plan": "pfa7816244d"
           },
           {
@@ -1110,7 +1110,7 @@
             "repeat_of": null,
             "rows": 7,
             "models": 7,
-            "ms": 0.03,
+            "ms": 0.06,
             "plan": "pd67917a425"
           },
           {
@@ -1123,7 +1123,7 @@
             "repeat_of": null,
             "rows": 7,
             "models": 7,
-            "ms": 0.01,
+            "ms": 0.03,
             "plan": "p75e8c70323"
           },
           {
@@ -1136,7 +1136,7 @@
             "repeat_of": 5,
             "rows": 1,
             "models": 1,
-            "ms": 0.02,
+            "ms": 0.04,
             "plan": "pc71a3db320"
           }
         ]
@@ -1144,7 +1144,7 @@
       "group chat: refresh": {
         "queries": 13,
         "rows": 32,
-        "sql_ms": 0.16,
+        "sql_ms": 0.36,
         "exact_repeats": 0,
         "phases": {
           "application": 4,
@@ -1156,13 +1156,13 @@
             "seq": 1,
             "shape": "e3426084bb7e9959",
             "phase": "application",
-            "site": "app/Livewire/Chat/Chat.php:1968",
+            "site": "app/Livewire/Chat/Chat.php:1972",
             "bindings_count": 1,
             "placeholders": 2,
             "repeat_of": null,
             "rows": 1,
             "models": 1,
-            "ms": 0.01,
+            "ms": 0.02,
             "plan": "pec1242b224"
           },
           {
@@ -1175,85 +1175,85 @@
             "repeat_of": null,
             "rows": 1,
             "models": 0,
-            "ms": 0.02,
+            "ms": 0.04,
             "plan": "pda44ee26bd"
           },
           {
             "seq": 3,
             "shape": "abef35a01e12c39f",
             "phase": "restoration",
-            "site": "app/Livewire/Chat/Chat.php:1283",
+            "site": "app/Livewire/Chat/Chat.php:1287",
             "bindings_count": 0,
             "placeholders": 2,
             "repeat_of": null,
             "rows": 2,
             "models": 2,
-            "ms": 0.01,
+            "ms": 0.03,
             "plan": "pe0f1154fe7"
           },
           {
             "seq": 4,
             "shape": "abef35a01e12c39f",
             "phase": "restoration",
-            "site": "app/Livewire/Chat/Chat.php:1283",
+            "site": "app/Livewire/Chat/Chat.php:1287",
             "bindings_count": 0,
             "placeholders": 4,
             "repeat_of": null,
             "rows": 4,
             "models": 4,
-            "ms": 0.01,
+            "ms": 0.02,
             "plan": "pe0f1154fe7"
           },
           {
             "seq": 5,
             "shape": "abef35a01e12c39f",
             "phase": "restoration",
-            "site": "app/Livewire/Chat/Chat.php:1283",
+            "site": "app/Livewire/Chat/Chat.php:1287",
             "bindings_count": 0,
             "placeholders": 4,
             "repeat_of": null,
             "rows": 4,
             "models": 4,
-            "ms": 0.01,
+            "ms": 0.02,
             "plan": "pe0f1154fe7"
           },
           {
             "seq": 6,
             "shape": "f7cc88b5b654377b",
             "phase": "application",
-            "site": "app/Livewire/Chat/Chat.php:2044",
+            "site": "app/Livewire/Chat/Chat.php:2048",
             "bindings_count": 1,
             "placeholders": 2,
             "repeat_of": null,
             "rows": 1,
             "models": 1,
-            "ms": 0.01,
+            "ms": 0.03,
             "plan": "pa5082ec918"
           },
           {
             "seq": 7,
             "shape": "d843ccf4a6dad2e2",
             "phase": "application",
-            "site": "app/Livewire/Chat/Chat.php:2048",
+            "site": "app/Livewire/Chat/Chat.php:2052",
             "bindings_count": 2,
             "placeholders": 3,
             "repeat_of": null,
             "rows": 0,
             "models": 0,
-            "ms": 0.01,
+            "ms": 0.02,
             "plan": "pfa7816244d"
           },
           {
             "seq": 8,
             "shape": "97765b0dd6c62824",
             "phase": "restoration",
-            "site": "app/Livewire/Chat/Chat.php:2049",
+            "site": "app/Livewire/Chat/Chat.php:2053",
             "bindings_count": 1,
             "placeholders": 2,
             "repeat_of": null,
             "rows": 1,
             "models": 1,
-            "ms": 0.01,
+            "ms": 0.02,
             "plan": "p8be56df461"
           },
           {
@@ -1266,7 +1266,7 @@
             "repeat_of": null,
             "rows": 2,
             "models": 2,
-            "ms": 0.01,
+            "ms": 0.02,
             "plan": "pe0f1154fe7"
           },
           {
@@ -1279,7 +1279,7 @@
             "repeat_of": null,
             "rows": 1,
             "models": 1,
-            "ms": 0.01,
+            "ms": 0.03,
             "plan": "pfa7816244d"
           },
           {
@@ -1292,7 +1292,7 @@
             "repeat_of": null,
             "rows": 7,
             "models": 7,
-            "ms": 0.02,
+            "ms": 0.05,
             "plan": "pd67917a425"
           },
           {
@@ -1305,7 +1305,7 @@
             "repeat_of": null,
             "rows": 7,
             "models": 7,
-            "ms": 0.01,
+            "ms": 0.03,
             "plan": "p75e8c70323"
           },
           {
@@ -1318,7 +1318,7 @@
             "repeat_of": null,
             "rows": 1,
             "models": 1,
-            "ms": 0.02,
+            "ms": 0.03,
             "plan": "pc71a3db320"
           }
         ]
@@ -1326,7 +1326,7 @@
       "group chat: send message": {
         "queries": 17,
         "rows": 35,
-        "sql_ms": 0.31,
+        "sql_ms": 0.91,
         "exact_repeats": 1,
         "phases": {
           "application": 9,
@@ -1338,13 +1338,13 @@
             "seq": 1,
             "shape": "e3426084bb7e9959",
             "phase": "application",
-            "site": "app/Livewire/Chat/Chat.php:1968",
+            "site": "app/Livewire/Chat/Chat.php:1972",
             "bindings_count": 1,
             "placeholders": 2,
             "repeat_of": null,
             "rows": 1,
             "models": 1,
-            "ms": 0.01,
+            "ms": 0.03,
             "plan": "pec1242b224"
           },
           {
@@ -1357,46 +1357,46 @@
             "repeat_of": null,
             "rows": 1,
             "models": 0,
-            "ms": 0.02,
+            "ms": 0.04,
             "plan": "pda44ee26bd"
           },
           {
             "seq": 3,
             "shape": "abef35a01e12c39f",
             "phase": "restoration",
-            "site": "app/Livewire/Chat/Chat.php:1283",
+            "site": "app/Livewire/Chat/Chat.php:1287",
             "bindings_count": 0,
             "placeholders": 2,
             "repeat_of": null,
             "rows": 2,
             "models": 2,
-            "ms": 0.01,
+            "ms": 0.03,
             "plan": "pe0f1154fe7"
           },
           {
             "seq": 4,
             "shape": "abef35a01e12c39f",
             "phase": "restoration",
-            "site": "app/Livewire/Chat/Chat.php:1283",
+            "site": "app/Livewire/Chat/Chat.php:1287",
             "bindings_count": 0,
             "placeholders": 4,
             "repeat_of": null,
             "rows": 4,
             "models": 4,
-            "ms": 0.01,
+            "ms": 0.07,
             "plan": "pe0f1154fe7"
           },
           {
             "seq": 5,
             "shape": "abef35a01e12c39f",
             "phase": "restoration",
-            "site": "app/Livewire/Chat/Chat.php:1283",
+            "site": "app/Livewire/Chat/Chat.php:1287",
             "bindings_count": 0,
             "placeholders": 4,
             "repeat_of": null,
             "rows": 4,
             "models": 4,
-            "ms": 0.01,
+            "ms": 0.04,
             "plan": "pe0f1154fe7"
           },
           {
@@ -1409,59 +1409,59 @@
             "repeat_of": null,
             "rows": 1,
             "models": 1,
-            "ms": 0.02,
+            "ms": 0.05,
             "plan": "pc71a3db320"
           },
           {
             "seq": 7,
             "shape": "f7cc88b5b654377b",
             "phase": "application",
-            "site": "app/Livewire/Chat/Chat.php:992",
+            "site": "app/Livewire/Chat/Chat.php:996",
             "bindings_count": 1,
             "placeholders": 2,
             "repeat_of": null,
             "rows": 1,
             "models": 1,
-            "ms": 0.01,
+            "ms": 0.04,
             "plan": "pa5082ec918"
           },
           {
             "seq": 8,
             "shape": "0b2e899e46933f0c",
             "phase": "application",
-            "site": "app/Livewire/Chat/Chat.php:679",
+            "site": "app/Livewire/Chat/Chat.php:683",
             "bindings_count": 7,
             "placeholders": 7,
             "repeat_of": null,
             "rows": null,
             "models": 0,
-            "ms": 0.01,
+            "ms": 0.03,
             "plan": null
           },
           {
             "seq": 9,
             "shape": "9d02e42f5b699d47",
             "phase": "application",
-            "site": "app/Livewire/Chat/Chat.php:1256",
+            "site": "app/Livewire/Chat/Chat.php:1260",
             "bindings_count": 21,
             "placeholders": 22,
             "repeat_of": null,
             "rows": 1,
             "models": 0,
-            "ms": 0.07,
+            "ms": 0.17,
             "plan": "p09c89499ca"
           },
           {
             "seq": 10,
             "shape": "c91eabe7612a5ed5",
             "phase": "application",
-            "site": "app/Livewire/Chat/Chat.php:1257",
+            "site": "app/Livewire/Chat/Chat.php:1261",
             "bindings_count": 21,
             "placeholders": 22,
             "repeat_of": null,
             "rows": 1,
             "models": 0,
-            "ms": 0.05,
+            "ms": 0.13,
             "plan": "p515f97520b"
           },
           {
@@ -1474,20 +1474,20 @@
             "repeat_of": null,
             "rows": 1,
             "models": 1,
-            "ms": 0.01,
+            "ms": 0.04,
             "plan": "p75e8c70323"
           },
           {
             "seq": 12,
             "shape": "d843ccf4a6dad2e2",
             "phase": "application",
-            "site": "app/Livewire/Chat/Chat.php:2048",
+            "site": "app/Livewire/Chat/Chat.php:2052",
             "bindings_count": 2,
             "placeholders": 3,
             "repeat_of": null,
             "rows": 0,
             "models": 0,
-            "ms": 0.01,
+            "ms": 0.03,
             "plan": "pfa7816244d"
           },
           {
@@ -1500,7 +1500,7 @@
             "repeat_of": null,
             "rows": 2,
             "models": 2,
-            "ms": 0.01,
+            "ms": 0.03,
             "plan": "pe0f1154fe7"
           },
           {
@@ -1513,7 +1513,7 @@
             "repeat_of": null,
             "rows": 1,
             "models": 1,
-            "ms": 0.01,
+            "ms": 0.03,
             "plan": "pfa7816244d"
           },
           {
@@ -1526,7 +1526,7 @@
             "repeat_of": null,
             "rows": 7,
             "models": 7,
-            "ms": 0.02,
+            "ms": 0.07,
             "plan": "pd67917a425"
           },
           {
@@ -1539,7 +1539,7 @@
             "repeat_of": null,
             "rows": 7,
             "models": 7,
-            "ms": 0.01,
+            "ms": 0.04,
             "plan": "p75e8c70323"
           },
           {
@@ -1552,7 +1552,7 @@
             "repeat_of": 6,
             "rows": 1,
             "models": 1,
-            "ms": 0.02,
+            "ms": 0.04,
             "plan": "pc71a3db320"
           }
         ]
@@ -1560,7 +1560,7 @@
       "group chat: load older": {
         "queries": 16,
         "rows": 48,
-        "sql_ms": 0.33,
+        "sql_ms": 1.69,
         "exact_repeats": 1,
         "phases": {
           "application": 7,
@@ -1572,13 +1572,13 @@
             "seq": 1,
             "shape": "e3426084bb7e9959",
             "phase": "application",
-            "site": "app/Livewire/Chat/Chat.php:1968",
+            "site": "app/Livewire/Chat/Chat.php:1972",
             "bindings_count": 1,
             "placeholders": 2,
             "repeat_of": null,
             "rows": 1,
             "models": 1,
-            "ms": 0.01,
+            "ms": 0.07,
             "plan": "pec1242b224"
           },
           {
@@ -1591,46 +1591,46 @@
             "repeat_of": null,
             "rows": 1,
             "models": 0,
-            "ms": 0.02,
+            "ms": 0.1,
             "plan": "pda44ee26bd"
           },
           {
             "seq": 3,
             "shape": "abef35a01e12c39f",
             "phase": "restoration",
-            "site": "app/Livewire/Chat/Chat.php:1283",
+            "site": "app/Livewire/Chat/Chat.php:1287",
             "bindings_count": 0,
             "placeholders": 2,
             "repeat_of": null,
             "rows": 2,
             "models": 2,
-            "ms": 0.01,
+            "ms": 0.07,
             "plan": "pe0f1154fe7"
           },
           {
             "seq": 4,
             "shape": "abef35a01e12c39f",
             "phase": "restoration",
-            "site": "app/Livewire/Chat/Chat.php:1283",
+            "site": "app/Livewire/Chat/Chat.php:1287",
             "bindings_count": 0,
             "placeholders": 4,
             "repeat_of": null,
             "rows": 4,
             "models": 4,
-            "ms": 0.01,
+            "ms": 0.09,
             "plan": "pe0f1154fe7"
           },
           {
             "seq": 5,
             "shape": "abef35a01e12c39f",
             "phase": "restoration",
-            "site": "app/Livewire/Chat/Chat.php:1283",
+            "site": "app/Livewire/Chat/Chat.php:1287",
             "bindings_count": 0,
             "placeholders": 4,
             "repeat_of": null,
             "rows": 4,
             "models": 4,
-            "ms": 0.01,
+            "ms": 0.03,
             "plan": "pe0f1154fe7"
           },
           {
@@ -1643,72 +1643,72 @@
             "repeat_of": 2,
             "rows": 1,
             "models": 0,
-            "ms": 0.01,
+            "ms": 0.1,
             "plan": "pda44ee26bd"
           },
           {
             "seq": 7,
             "shape": "65b00dbcbd7ffd27",
             "phase": "application",
-            "site": "app/Livewire/Chat/Chat.php:1485",
+            "site": "app/Livewire/Chat/Chat.php:1489",
             "bindings_count": 21,
             "placeholders": 23,
             "repeat_of": null,
             "rows": 11,
             "models": 11,
-            "ms": 0.09,
+            "ms": 0.46,
             "plan": "p6b9d25c926"
           },
           {
             "seq": 8,
             "shape": "c91eabe7612a5ed5",
             "phase": "application",
-            "site": "app/Livewire/Chat/Chat.php:1257",
+            "site": "app/Livewire/Chat/Chat.php:1261",
             "bindings_count": 21,
             "placeholders": 22,
             "repeat_of": null,
             "rows": 1,
             "models": 0,
-            "ms": 0.06,
+            "ms": 0.31,
             "plan": "p515f97520b"
           },
           {
             "seq": 9,
             "shape": "f7cc88b5b654377b",
             "phase": "application",
-            "site": "app/Livewire/Chat/Chat.php:2044",
+            "site": "app/Livewire/Chat/Chat.php:2048",
             "bindings_count": 1,
             "placeholders": 2,
             "repeat_of": null,
             "rows": 1,
             "models": 1,
-            "ms": 0.01,
+            "ms": 0.05,
             "plan": "pa5082ec918"
           },
           {
             "seq": 10,
             "shape": "d843ccf4a6dad2e2",
             "phase": "application",
-            "site": "app/Livewire/Chat/Chat.php:2048",
+            "site": "app/Livewire/Chat/Chat.php:2052",
             "bindings_count": 2,
             "placeholders": 3,
             "repeat_of": null,
             "rows": 0,
             "models": 0,
-            "ms": 0.01,
+            "ms": 0.03,
             "plan": "pfa7816244d"
           },
           {
             "seq": 11,
             "shape": "97765b0dd6c62824",
             "phase": "restoration",
-            "site": "app/Livewire/Chat/Chat.php:2049",
+            "site": "app/Livewire/Chat/Chat.php:2053",
             "bindings_count": 1,
             "placeholders": 2,
             "repeat_of": null,
             "rows": 1,
             "models": 1,
-            "ms": 0.01,
+            "ms": 0.02,
             "plan": "p8be56df461"
           },
           {
@@ -1721,7 +1721,7 @@
             "repeat_of": null,
             "rows": 4,
             "models": 4,
-            "ms": 0.01,
+            "ms": 0.12,
             "plan": "pe0f1154fe7"
           },
           {
@@ -1734,7 +1734,7 @@
             "repeat_of": null,
             "rows": 2,
             "models": 2,
-            "ms": 0.02,
+            "ms": 0.05,
             "plan": "pfa7816244d"
           },
           {
@@ -1747,7 +1747,7 @@
             "repeat_of": null,
             "rows": 7,
             "models": 7,
-            "ms": 0.02,
+            "ms": 0.08,
             "plan": "pd67917a425"
           },
           {
@@ -1760,7 +1760,7 @@
             "repeat_of": null,
             "rows": 7,
             "models": 7,
-            "ms": 0.01,
+            "ms": 0.05,
             "plan": "p75e8c70323"
           },
           {
@@ -1773,7 +1773,7 @@
             "repeat_of": null,
             "rows": 1,
             "models": 1,
-            "ms": 0.02,
+            "ms": 0.06,
             "plan": "pc71a3db320"
           }
         ]
@@ -1781,7 +1781,7 @@
       "group chat, 40 messages: refresh": {
         "queries": 20,
         "rows": 71,
-        "sql_ms": 0.27,
+        "sql_ms": 1.04,
         "exact_repeats": 0,
         "phases": {
           "application": 4,
@@ -1793,13 +1793,13 @@
             "seq": 1,
             "shape": "e3426084bb7e9959",
             "phase": "application",
-            "site": "app/Livewire/Chat/Chat.php:1968",
+            "site": "app/Livewire/Chat/Chat.php:1972",
             "bindings_count": 1,
             "placeholders": 2,
             "repeat_of": null,
             "rows": 1,
             "models": 1,
-            "ms": 0.02,
+            "ms": 0.08,
             "plan": "pec1242b224"
           },
           {
@@ -1812,176 +1812,176 @@
             "repeat_of": null,
             "rows": 1,
             "models": 0,
-            "ms": 0.02,
+            "ms": 0.1,
             "plan": "pda44ee26bd"
           },
           {
             "seq": 3,
             "shape": "abef35a01e12c39f",
             "phase": "restoration",
-            "site": "app/Livewire/Chat/Chat.php:1283",
+            "site": "app/Livewire/Chat/Chat.php:1287",
             "bindings_count": 0,
             "placeholders": 4,
             "repeat_of": null,
             "rows": 4,
             "models": 4,
-            "ms": 0.02,
+            "ms": 0.06,
             "plan": "pe0f1154fe7"
           },
           {
             "seq": 4,
             "shape": "abef35a01e12c39f",
             "phase": "restoration",
-            "site": "app/Livewire/Chat/Chat.php:1283",
+            "site": "app/Livewire/Chat/Chat.php:1287",
             "bindings_count": 0,
             "placeholders": 4,
             "repeat_of": null,
             "rows": 4,
             "models": 4,
-            "ms": 0.01,
+            "ms": 0.04,
             "plan": "pe0f1154fe7"
           },
           {
             "seq": 5,
             "shape": "abef35a01e12c39f",
             "phase": "restoration",
-            "site": "app/Livewire/Chat/Chat.php:1283",
+            "site": "app/Livewire/Chat/Chat.php:1287",
             "bindings_count": 0,
             "placeholders": 4,
             "repeat_of": null,
             "rows": 4,
             "models": 4,
-            "ms": 0.01,
+            "ms": 0.03,
             "plan": "pe0f1154fe7"
           },
           {
             "seq": 6,
             "shape": "abef35a01e12c39f",
             "phase": "restoration",
-            "site": "app/Livewire/Chat/Chat.php:1283",
+            "site": "app/Livewire/Chat/Chat.php:1287",
             "bindings_count": 0,
             "placeholders": 4,
             "repeat_of": null,
             "rows": 4,
             "models": 4,
-            "ms": 0.01,
+            "ms": 0.03,
             "plan": "pe0f1154fe7"
           },
           {
             "seq": 7,
             "shape": "abef35a01e12c39f",
             "phase": "restoration",
-            "site": "app/Livewire/Chat/Chat.php:1283",
+            "site": "app/Livewire/Chat/Chat.php:1287",
             "bindings_count": 0,
             "placeholders": 4,
             "repeat_of": null,
             "rows": 4,
             "models": 4,
-            "ms": 0.01,
+            "ms": 0.03,
             "plan": "pe0f1154fe7"
           },
           {
             "seq": 8,
             "shape": "abef35a01e12c39f",
             "phase": "restoration",
-            "site": "app/Livewire/Chat/Chat.php:1283",
+            "site": "app/Livewire/Chat/Chat.php:1287",
             "bindings_count": 0,
             "placeholders": 4,
             "repeat_of": null,
             "rows": 4,
             "models": 4,
-            "ms": 0.01,
+            "ms": 0.03,
             "plan": "pe0f1154fe7"
           },
           {
             "seq": 9,
             "shape": "abef35a01e12c39f",
             "phase": "restoration",
-            "site": "app/Livewire/Chat/Chat.php:1283",
+            "site": "app/Livewire/Chat/Chat.php:1287",
             "bindings_count": 0,
             "placeholders": 4,
             "repeat_of": null,
             "rows": 4,
             "models": 4,
-            "ms": 0.01,
+            "ms": 0.06,
             "plan": "pe0f1154fe7"
           },
           {
             "seq": 10,
             "shape": "abef35a01e12c39f",
             "phase": "restoration",
-            "site": "app/Livewire/Chat/Chat.php:1283",
+            "site": "app/Livewire/Chat/Chat.php:1287",
             "bindings_count": 0,
             "placeholders": 4,
             "repeat_of": null,
             "rows": 4,
             "models": 4,
-            "ms": 0.01,
+            "ms": 0.03,
             "plan": "pe0f1154fe7"
           },
           {
             "seq": 11,
             "shape": "abef35a01e12c39f",
             "phase": "restoration",
-            "site": "app/Livewire/Chat/Chat.php:1283",
+            "site": "app/Livewire/Chat/Chat.php:1287",
             "bindings_count": 0,
             "placeholders": 4,
             "repeat_of": null,
             "rows": 4,
             "models": 4,
-            "ms": 0.01,
+            "ms": 0.03,
             "plan": "pe0f1154fe7"
           },
           {
             "seq": 12,
             "shape": "abef35a01e12c39f",
             "phase": "restoration",
-            "site": "app/Livewire/Chat/Chat.php:1283",
+            "site": "app/Livewire/Chat/Chat.php:1287",
             "bindings_count": 0,
             "placeholders": 4,
             "repeat_of": null,
             "rows": 4,
             "models": 4,
-            "ms": 0.01,
+            "ms": 0.03,
             "plan": "pe0f1154fe7"
           },
           {
             "seq": 13,
             "shape": "f7cc88b5b654377b",
             "phase": "application",
-            "site": "app/Livewire/Chat/Chat.php:2044",
+            "site": "app/Livewire/Chat/Chat.php:2048",
             "bindings_count": 1,
             "placeholders": 2,
             "repeat_of": null,
             "rows": 1,
             "models": 1,
-            "ms": 0.01,
+            "ms": 0.08,
             "plan": "pa5082ec918"
           },
           {
             "seq": 14,
             "shape": "d843ccf4a6dad2e2",
             "phase": "application",
-            "site": "app/Livewire/Chat/Chat.php:2048",
+            "site": "app/Livewire/Chat/Chat.php:2052",
             "bindings_count": 2,
             "placeholders": 3,
             "repeat_of": null,
             "rows": 0,
             "models": 0,
-            "ms": 0.01,
+            "ms": 0.04,
             "plan": "pfa7816244d"
           },
           {
             "seq": 15,
             "shape": "97765b0dd6c62824",
             "phase": "restoration",
-            "site": "app/Livewire/Chat/Chat.php:2049",
+            "site": "app/Livewire/Chat/Chat.php:2053",
             "bindings_count": 1,
             "placeholders": 2,
             "repeat_of": null,
             "rows": 1,
             "models": 1,
-            "ms": 0.01,
+            "ms": 0.02,
             "plan": "p8be56df461"
           },
           {
@@ -1994,7 +1994,7 @@
             "repeat_of": null,
             "rows": 8,
             "models": 8,
-            "ms": 0.01,
+            "ms": 0.07,
             "plan": "pe0f1154fe7"
           },
           {
@@ -2007,7 +2007,7 @@
             "repeat_of": null,
             "rows": 4,
             "models": 4,
-            "ms": 0.02,
+            "ms": 0.07,
             "plan": "pfa7816244d"
           },
           {
@@ -2020,7 +2020,7 @@
             "repeat_of": null,
             "rows": 7,
             "models": 7,
-            "ms": 0.03,
+            "ms": 0.08,
             "plan": "pd67917a425"
           },
           {
@@ -2033,7 +2033,7 @@
             "repeat_of": null,
             "rows": 7,
             "models": 7,
-            "ms": 0.01,
+            "ms": 0.06,
             "plan": "p75e8c70323"
           },
           {
@@ -2046,7 +2046,7 @@
             "repeat_of": null,
             "rows": 1,
             "models": 1,
-            "ms": 0.02,
+            "ms": 0.07,
             "plan": "pc71a3db320"
           }
         ]
@@ -2054,7 +2054,7 @@
       "group chat: download attachment": {
         "queries": 9,
         "rows": 16,
-        "sql_ms": 0.16,
+        "sql_ms": 0.75,
         "exact_repeats": 2,
         "phases": {
           "application": 6,
@@ -2065,13 +2065,13 @@
             "seq": 1,
             "shape": "e3426084bb7e9959",
             "phase": "application",
-            "site": "app/Livewire/Chat/Chat.php:1968",
+            "site": "app/Livewire/Chat/Chat.php:1972",
             "bindings_count": 1,
             "placeholders": 2,
             "repeat_of": null,
             "rows": 1,
             "models": 1,
-            "ms": 0.01,
+            "ms": 0.05,
             "plan": "pec1242b224"
           },
           {
@@ -2084,46 +2084,46 @@
             "repeat_of": null,
             "rows": 1,
             "models": 0,
-            "ms": 0.02,
+            "ms": 0.06,
             "plan": "pda44ee26bd"
           },
           {
             "seq": 3,
             "shape": "abef35a01e12c39f",
             "phase": "restoration",
-            "site": "app/Livewire/Chat/Chat.php:1283",
+            "site": "app/Livewire/Chat/Chat.php:1287",
             "bindings_count": 0,
             "placeholders": 2,
             "repeat_of": null,
             "rows": 2,
             "models": 2,
-            "ms": 0.01,
+            "ms": 0.04,
             "plan": "pe0f1154fe7"
           },
           {
             "seq": 4,
             "shape": "abef35a01e12c39f",
             "phase": "restoration",
-            "site": "app/Livewire/Chat/Chat.php:1283",
+            "site": "app/Livewire/Chat/Chat.php:1287",
             "bindings_count": 0,
             "placeholders": 4,
             "repeat_of": null,
             "rows": 4,
             "models": 4,
-            "ms": 0.01,
+            "ms": 0.03,
             "plan": "pe0f1154fe7"
           },
           {
             "seq": 5,
             "shape": "abef35a01e12c39f",
             "phase": "restoration",
-            "site": "app/Livewire/Chat/Chat.php:1283",
+            "site": "app/Livewire/Chat/Chat.php:1287",
             "bindings_count": 0,
             "placeholders": 4,
             "repeat_of": null,
             "rows": 4,
             "models": 4,
-            "ms": 0.01,
+            "ms": 0.03,
             "plan": "pe0f1154fe7"
           },
           {
@@ -2136,7 +2136,7 @@
             "repeat_of": null,
             "rows": 1,
             "models": 1,
-            "ms": 0.01,
+            "ms": 0.05,
             "plan": "p748007abb3"
           },
           {
@@ -2149,7 +2149,7 @@
             "repeat_of": null,
             "rows": 1,
             "models": 1,
-            "ms": 0.07,
+            "ms": 0.34,
             "plan": "p0d6a0aad14"
           },
           {
@@ -2162,7 +2162,7 @@
             "repeat_of": 1,
             "rows": 1,
             "models": 1,
-            "ms": 0.01,
+            "ms": 0.04,
             "plan": "pec1242b224"
           },
           {
@@ -2175,7 +2175,7 @@
             "repeat_of": 2,
             "rows": 1,
             "models": 0,
-            "ms": 0.01,
+            "ms": 0.11,
             "plan": "pda44ee26bd"
           }
         ]
@@ -2183,7 +2183,7 @@
       "group info: open": {
         "queries": 6,
         "rows": 5,
-        "sql_ms": 0.09,
+        "sql_ms": 0.18,
         "exact_repeats": 0,
         "phases": {
           "application": 6
@@ -2199,7 +2199,7 @@
             "repeat_of": null,
             "rows": 1,
             "models": 0,
-            "ms": 0.02,
+            "ms": 0.05,
             "plan": "pda44ee26bd"
           },
           {
@@ -2212,7 +2212,7 @@
             "repeat_of": null,
             "rows": 1,
             "models": 1,
-            "ms": 0.01,
+            "ms": 0.03,
             "plan": "pa5082ec918"
           },
           {
@@ -2238,7 +2238,7 @@
             "repeat_of": null,
             "rows": 0,
             "models": 0,
-            "ms": 0.01,
+            "ms": 0.02,
             "plan": "pfa7816244d"
           },
           {
@@ -2251,7 +2251,7 @@
             "repeat_of": null,
             "rows": 1,
             "models": 1,
-            "ms": 0.02,
+            "ms": 0.03,
             "plan": "pb5ad5aec20"
           },
           {
@@ -2264,7 +2264,7 @@
             "repeat_of": null,
             "rows": 1,
             "models": 1,
-            "ms": 0.02,
+            "ms": 0.04,
             "plan": "pc71a3db320"
           }
         ]
@@ -2272,7 +2272,7 @@
       "members: open": {
         "queries": 6,
         "rows": 24,
-        "sql_ms": 0.11,
+        "sql_ms": 0.23,
         "exact_repeats": 0,
         "phases": {
           "application": 6
@@ -2288,7 +2288,7 @@
             "repeat_of": null,
             "rows": 1,
             "models": 1,
-            "ms": 0.01,
+            "ms": 0.03,
             "plan": "pa5082ec918"
           },
           {
@@ -2301,7 +2301,7 @@
             "repeat_of": null,
             "rows": 1,
             "models": 1,
-            "ms": 0.02,
+            "ms": 0.04,
             "plan": "pb5ad5aec20"
           },
           {
@@ -2314,7 +2314,7 @@
             "repeat_of": null,
             "rows": 1,
             "models": 0,
-            "ms": 0.01,
+            "ms": 0.03,
             "plan": "pda44ee26bd"
           },
           {
@@ -2327,7 +2327,7 @@
             "repeat_of": null,
             "rows": 10,
             "models": 10,
-            "ms": 0.03,
+            "ms": 0.07,
             "plan": "p328ffa53b5"
           },
           {
@@ -2340,7 +2340,7 @@
             "repeat_of": null,
             "rows": 10,
             "models": 10,
-            "ms": 0.02,
+            "ms": 0.03,
             "plan": "p75e8c70323"
           },
           {
@@ -2353,7 +2353,7 @@
             "repeat_of": null,
             "rows": 1,
             "models": 1,
-            "ms": 0.02,
+            "ms": 0.03,
             "plan": "pc71a3db320"
           }
         ]
@@ -2361,7 +2361,7 @@
       "members: refresh": {
         "queries": 5,
         "rows": 23,
-        "sql_ms": 0.07,
+        "sql_ms": 0.13,
         "exact_repeats": 0,
         "phases": {
           "restoration": 2,
@@ -2391,7 +2391,7 @@
             "repeat_of": null,
             "rows": 1,
             "models": 0,
-            "ms": 0.01,
+            "ms": 0.03,
             "plan": "pda44ee26bd"
           },
           {
@@ -2404,7 +2404,7 @@
             "repeat_of": null,
             "rows": 10,
             "models": 10,
-            "ms": 0.02,
+            "ms": 0.03,
             "plan": "p8be56df461"
           },
           {
@@ -2417,7 +2417,7 @@
             "repeat_of": null,
             "rows": 10,
             "models": 10,
-            "ms": 0.01,
+            "ms": 0.03,
             "plan": "p75e8c70323"
           },
           {
@@ -2430,7 +2430,7 @@
             "repeat_of": null,
             "rows": 1,
             "models": 1,
-            "ms": 0.02,
+            "ms": 0.03,
             "plan": "pc71a3db320"
           }
         ]
@@ -2438,7 +2438,7 @@
       "members: search": {
         "queries": 8,
         "rows": 16,
-        "sql_ms": 0.16,
+        "sql_ms": 0.42,
         "exact_repeats": 0,
         "phases": {
           "restoration": 1,
@@ -2455,7 +2455,7 @@
             "repeat_of": null,
             "rows": 1,
             "models": 1,
-            "ms": 0.01,
+            "ms": 0.03,
             "plan": "pec1242b224"
           },
           {
@@ -2468,7 +2468,7 @@
             "repeat_of": null,
             "rows": 1,
             "models": 0,
-            "ms": 0.02,
+            "ms": 0.05,
             "plan": "pda44ee26bd"
           },
           {
@@ -2481,7 +2481,7 @@
             "repeat_of": null,
             "rows": 1,
             "models": 0,
-            "ms": 0.01,
+            "ms": 0.03,
             "plan": "p2f65e2cac1"
           },
           {
@@ -2494,7 +2494,7 @@
             "repeat_of": null,
             "rows": 9,
             "models": 0,
-            "ms": 0.02,
+            "ms": 0.06,
             "plan": "pcd85777d5b"
           },
           {
@@ -2507,7 +2507,7 @@
             "repeat_of": null,
             "rows": 1,
             "models": 0,
-            "ms": 0.01,
+            "ms": 0.02,
             "plan": "p13ac351fdc"
           },
           {
@@ -2520,7 +2520,7 @@
             "repeat_of": null,
             "rows": 1,
             "models": 1,
-            "ms": 0.06,
+            "ms": 0.16,
             "plan": "p40077d4e46"
           },
           {
@@ -2533,7 +2533,7 @@
             "repeat_of": null,
             "rows": 1,
             "models": 1,
-            "ms": 0.01,
+            "ms": 0.02,
             "plan": "p75e8c70323"
           },
           {
@@ -2546,7 +2546,7 @@
             "repeat_of": null,
             "rows": 1,
             "models": 1,
-            "ms": 0.02,
+            "ms": 0.05,
             "plan": "pc71a3db320"
           }
         ]
@@ -2554,7 +2554,7 @@
       "members: load more": {
         "queries": 5,
         "rows": 23,
-        "sql_ms": 0.08,
+        "sql_ms": 0.15,
         "exact_repeats": 0,
         "phases": {
           "restoration": 2,
@@ -2571,7 +2571,7 @@
             "repeat_of": null,
             "rows": 1,
             "models": 1,
-            "ms": 0.01,
+            "ms": 0.02,
             "plan": "pec1242b224"
           },
           {
@@ -2584,7 +2584,7 @@
             "repeat_of": null,
             "rows": 1,
             "models": 0,
-            "ms": 0.01,
+            "ms": 0.03,
             "plan": "pda44ee26bd"
           },
           {
@@ -2597,7 +2597,7 @@
             "repeat_of": null,
             "rows": 10,
             "models": 10,
-            "ms": 0.02,
+            "ms": 0.04,
             "plan": "p8be56df461"
           },
           {
@@ -2610,7 +2610,7 @@
             "repeat_of": null,
             "rows": 10,
             "models": 10,
-            "ms": 0.02,
+            "ms": 0.03,
             "plan": "p75e8c70323"
           },
           {
@@ -2623,7 +2623,7 @@
             "repeat_of": null,
             "rows": 1,
             "models": 1,
-            "ms": 0.02,
+            "ms": 0.03,
             "plan": "pc71a3db320"
           }
         ]
@@ -2631,7 +2631,7 @@
       "past members: open": {
         "queries": 9,
         "rows": 15,
-        "sql_ms": 0.13,
+        "sql_ms": 0.27,
         "exact_repeats": 0,
         "phases": {
           "application": 9
@@ -2647,7 +2647,7 @@
             "repeat_of": null,
             "rows": 1,
             "models": 0,
-            "ms": 0.02,
+            "ms": 0.04,
             "plan": "pda44ee26bd"
           },
           {
@@ -2660,7 +2660,7 @@
             "repeat_of": null,
             "rows": 1,
             "models": 1,
-            "ms": 0.01,
+            "ms": 0.02,
             "plan": "pa5082ec918"
           },
           {
@@ -2673,7 +2673,7 @@
             "repeat_of": null,
             "rows": 1,
             "models": 1,
-            "ms": 0.02,
+            "ms": 0.04,
             "plan": "pc71a3db320"
           },
           {
@@ -2699,7 +2699,7 @@
             "repeat_of": null,
             "rows": 3,
             "models": 3,
-            "ms": 0.03,
+            "ms": 0.07,
             "plan": "p328ffa53b5"
           },
           {
@@ -2712,7 +2712,7 @@
             "repeat_of": null,
             "rows": 3,
             "models": 3,
-            "ms": 0.01,
+            "ms": 0.03,
             "plan": "p7588567a62"
           },
           {
@@ -2725,7 +2725,7 @@
             "repeat_of": null,
             "rows": 3,
             "models": 3,
-            "ms": 0.01,
+            "ms": 0.02,
             "plan": "p75e8c70323"
           },
           {
@@ -2738,7 +2738,7 @@
             "repeat_of": null,
             "rows": 1,
             "models": 1,
-            "ms": 0.01,
+            "ms": 0.03,
             "plan": "p5d812cb4dd"
           },
           {
@@ -2759,7 +2759,7 @@
       "past members: refresh": {
         "queries": 10,
         "rows": 16,
-        "sql_ms": 0.11,
+        "sql_ms": 0.33,
         "exact_repeats": 1,
         "phases": {
           "restoration": 2,
@@ -2776,7 +2776,7 @@
             "repeat_of": null,
             "rows": 1,
             "models": 1,
-            "ms": 0.01,
+            "ms": 0.03,
             "plan": "pec1242b224"
           },
           {
@@ -2789,7 +2789,7 @@
             "repeat_of": null,
             "rows": 1,
             "models": 1,
-            "ms": 0.01,
+            "ms": 0.03,
             "plan": "pa5082ec918"
           },
           {
@@ -2815,7 +2815,7 @@
             "repeat_of": null,
             "rows": 1,
             "models": 0,
-            "ms": 0.01,
+            "ms": 0.04,
             "plan": "pda44ee26bd"
           },
           {
@@ -2828,7 +2828,7 @@
             "repeat_of": null,
             "rows": 1,
             "models": 1,
-            "ms": 0.01,
+            "ms": 0.03,
             "plan": "pc71a3db320"
           },
           {
@@ -2841,7 +2841,7 @@
             "repeat_of": null,
             "rows": 3,
             "models": 3,
-            "ms": 0.02,
+            "ms": 0.03,
             "plan": "p8be56df461"
           },
           {
@@ -2854,7 +2854,7 @@
             "repeat_of": null,
             "rows": 3,
             "models": 3,
-            "ms": 0.01,
+            "ms": 0.03,
             "plan": "p7588567a62"
           },
           {
@@ -2867,7 +2867,7 @@
             "repeat_of": null,
             "rows": 3,
             "models": 3,
-            "ms": 0.01,
+            "ms": 0.02,
             "plan": "p75e8c70323"
           },
           {
@@ -2880,7 +2880,7 @@
             "repeat_of": null,
             "rows": 1,
             "models": 1,
-            "ms": 0.01,
+            "ms": 0.08,
             "plan": "p5d812cb4dd"
           },
           {
@@ -2893,7 +2893,7 @@
             "repeat_of": null,
             "rows": 1,
             "models": 1,
-            "ms": 0.01,
+            "ms": 0.03,
             "plan": "p75e8c70323"
           }
         ]
@@ -2901,7 +2901,7 @@
       "add members, 5 selected: refresh": {
         "queries": 11,
         "rows": 11,
-        "sql_ms": 0.11,
+        "sql_ms": 0.25,
         "exact_repeats": 2,
         "phases": {
           "restoration": 6,
@@ -2918,7 +2918,7 @@
             "repeat_of": null,
             "rows": 1,
             "models": 1,
-            "ms": 0.01,
+            "ms": 0.02,
             "plan": "pec1242b224"
           },
           {
@@ -2931,7 +2931,7 @@
             "repeat_of": null,
             "rows": 1,
             "models": 1,
-            "ms": 0.02,
+            "ms": 0.04,
             "plan": "pc71a3db320"
           },
           {
@@ -2944,7 +2944,7 @@
             "repeat_of": null,
             "rows": 1,
             "models": 1,
-            "ms": 0.01,
+            "ms": 0.03,
             "plan": "pa5082ec918"
           },
           {
@@ -2957,7 +2957,7 @@
             "repeat_of": 1,
             "rows": 1,
             "models": 1,
-            "ms": 0,
+            "ms": 0.01,
             "plan": "pec1242b224"
           },
           {
@@ -2970,7 +2970,7 @@
             "repeat_of": null,
             "rows": 1,
             "models": 0,
-            "ms": 0.01,
+            "ms": 0.03,
             "plan": "pda44ee26bd"
           },
           {
@@ -2983,7 +2983,7 @@
             "repeat_of": 2,
             "rows": 1,
             "models": 1,
-            "ms": 0.01,
+            "ms": 0.03,
             "plan": "pc71a3db320"
           },
           {
@@ -2996,7 +2996,7 @@
             "repeat_of": null,
             "rows": 1,
             "models": 1,
-            "ms": 0.01,
+            "ms": 0.03,
             "plan": "p75e8c70323"
           },
           {
@@ -3009,7 +3009,7 @@
             "repeat_of": null,
             "rows": 1,
             "models": 1,
-            "ms": 0.01,
+            "ms": 0.02,
             "plan": "p75e8c70323"
           },
           {
@@ -3022,7 +3022,7 @@
             "repeat_of": null,
             "rows": 1,
             "models": 1,
-            "ms": 0.01,
+            "ms": 0.02,
             "plan": "p75e8c70323"
           },
           {
@@ -3056,7 +3056,7 @@
       "invite dialog (lobby): open": {
         "queries": 8,
         "rows": 16,
-        "sql_ms": 0.11,
+        "sql_ms": 0.24,
         "exact_repeats": 0,
         "phases": {
           "application": 8
@@ -3072,7 +3072,7 @@
             "repeat_of": null,
             "rows": 1,
             "models": 1,
-            "ms": 0.01,
+            "ms": 0.03,
             "plan": "p639793723e"
           },
           {
@@ -3085,7 +3085,7 @@
             "repeat_of": null,
             "rows": 1,
             "models": 1,
-            "ms": 0.01,
+            "ms": 0.02,
             "plan": "p96359b07b8"
           },
           {
@@ -3098,7 +3098,7 @@
             "repeat_of": null,
             "rows": 0,
             "models": 0,
-            "ms": 0.01,
+            "ms": 0.02,
             "plan": "pfa7816244d"
           },
           {
@@ -3111,7 +3111,7 @@
             "repeat_of": null,
             "rows": 1,
             "models": 1,
-            "ms": 0.02,
+            "ms": 0.04,
             "plan": "pb5ad5aec20"
           },
           {
@@ -3124,7 +3124,7 @@
             "repeat_of": null,
             "rows": 1,
             "models": 0,
-            "ms": 0.01,
+            "ms": 0.03,
             "plan": "pda44ee26bd"
           },
           {
@@ -3137,7 +3137,7 @@
             "repeat_of": null,
             "rows": 0,
             "models": 0,
-            "ms": 0.01,
+            "ms": 0.02,
             "plan": "p390b87075a"
           },
           {
@@ -3150,7 +3150,7 @@
             "repeat_of": null,
             "rows": 6,
             "models": 6,
-            "ms": 0.02,
+            "ms": 0.05,
             "plan": "pd96a44a0b1"
           },
           {
@@ -3163,7 +3163,7 @@
             "repeat_of": null,
             "rows": 6,
             "models": 6,
-            "ms": 0.02,
+            "ms": 0.03,
             "plan": "p75e8c70323"
           }
         ]
@@ -3171,7 +3171,7 @@
       "invite page: GET": {
         "queries": 9,
         "rows": 15,
-        "sql_ms": 0.11,
+        "sql_ms": 0.25,
         "exact_repeats": 0,
         "phases": {
           "application": 9
@@ -3187,7 +3187,7 @@
             "repeat_of": null,
             "rows": 1,
             "models": 1,
-            "ms": 0.01,
+            "ms": 0.03,
             "plan": "p639793723e"
           },
           {
@@ -3200,7 +3200,7 @@
             "repeat_of": null,
             "rows": 1,
             "models": 1,
-            "ms": 0.01,
+            "ms": 0.02,
             "plan": "p96359b07b8"
           },
           {
@@ -3213,7 +3213,7 @@
             "repeat_of": null,
             "rows": 1,
             "models": 1,
-            "ms": 0.02,
+            "ms": 0.04,
             "plan": "pb5ad5aec20"
           },
           {
@@ -3226,7 +3226,7 @@
             "repeat_of": null,
             "rows": 1,
             "models": 0,
-            "ms": 0.01,
+            "ms": 0.03,
             "plan": "pda44ee26bd"
           },
           {
@@ -3252,7 +3252,7 @@
             "repeat_of": null,
             "rows": 0,
             "models": 0,
-            "ms": 0.01,
+            "ms": 0.02,
             "plan": "p390b87075a"
           },
           {
@@ -3265,7 +3265,7 @@
             "repeat_of": null,
             "rows": 5,
             "models": 5,
-            "ms": 0.02,
+            "ms": 0.05,
             "plan": "pd96a44a0b1"
           },
           {
@@ -3278,7 +3278,7 @@
             "repeat_of": null,
             "rows": 5,
             "models": 5,
-            "ms": 0.01,
+            "ms": 0.03,
             "plan": "p75e8c70323"
           },
           {
@@ -3291,7 +3291,7 @@
             "repeat_of": null,
             "rows": 0,
             "models": 0,
-            "ms": 0.01,
+            "ms": 0.02,
             "plan": "pfa7816244d"
           }
         ]
@@ -3301,7 +3301,7 @@
       "chat list: open": {
         "queries": 8,
         "rows": 54,
-        "sql_ms": 0.52,
+        "sql_ms": 1.66,
         "exact_repeats": 0,
         "phases": {
           "application": 7,
@@ -3312,52 +3312,52 @@
             "seq": 1,
             "shape": "ed626a21a6242ea1",
             "phase": "application",
-            "site": "app/Livewire/Chats/Chats.php:307",
+            "site": "app/Livewire/Chats/Chats.php:308",
             "bindings_count": 20,
             "placeholders": 23,
             "repeat_of": null,
             "rows": 11,
             "models": 0,
-            "ms": 0.16,
+            "ms": 0.46,
             "plan": "pd4a3e74484"
           },
           {
             "seq": 2,
             "shape": "a4669247e6527b2e",
             "phase": "application",
-            "site": "app/Livewire/Chats/Chats.php:228",
+            "site": "app/Livewire/Chats/Chats.php:229",
             "bindings_count": 56,
             "placeholders": 61,
             "repeat_of": null,
             "rows": 10,
             "models": 10,
-            "ms": 0.21,
+            "ms": 0.56,
             "plan": "pcfc2addfc5"
           },
           {
             "seq": 3,
             "shape": "9fa59ed82e6dc4b6",
             "phase": "application",
-            "site": "app/Livewire/Chats/Chats.php:233",
+            "site": "app/Livewire/Chats/Chats.php:234",
             "bindings_count": 0,
             "placeholders": 10,
             "repeat_of": null,
             "rows": 10,
             "models": 10,
-            "ms": 0.02,
+            "ms": 0.08,
             "plan": "pa5082ec918"
           },
           {
             "seq": 4,
             "shape": "607d15908c035c5d",
             "phase": "application",
-            "site": "app/Livewire/Chats/Chats.php:233",
+            "site": "app/Livewire/Chats/Chats.php:234",
             "bindings_count": 1,
             "placeholders": 11,
             "repeat_of": null,
             "rows": 0,
             "models": 0,
-            "ms": 0.01,
+            "ms": 0.04,
             "plan": "pfa7816244d"
           },
           {
@@ -3370,7 +3370,7 @@
             "repeat_of": null,
             "rows": 10,
             "models": 10,
-            "ms": 0.07,
+            "ms": 0.24,
             "plan": "p0d6a0aad14"
           },
           {
@@ -3383,7 +3383,7 @@
             "repeat_of": null,
             "rows": 10,
             "models": 10,
-            "ms": 0.03,
+            "ms": 0.12,
             "plan": "pd67917a425"
           },
           {
@@ -3396,28 +3396,28 @@
             "repeat_of": null,
             "rows": 2,
             "models": 2,
-            "ms": 0.01,
+            "ms": 0.04,
             "plan": "p75e8c70323"
           },
           {
             "seq": 8,
-            "shape": "5aa0b847f2984d6e",
+            "shape": "00a1d031ac08f545",
             "phase": "composer",
-            "site": "app/Livewire/Chats/Chats.php:189",
-            "bindings_count": 5,
-            "placeholders": 5,
+            "site": "app/Livewire/Chats/Chats.php:190",
+            "bindings_count": 6,
+            "placeholders": 6,
             "repeat_of": null,
             "rows": 1,
             "models": 0,
-            "ms": 0.01,
-            "plan": "p97958cb32f"
+            "ms": 0.12,
+            "plan": "pfd702905d5"
           }
         ]
       },
       "chat list: refresh": {
         "queries": 7,
         "rows": 43,
-        "sql_ms": 0.36,
+        "sql_ms": 1.36,
         "exact_repeats": 0,
         "phases": {
           "application": 6,
@@ -3428,39 +3428,39 @@
             "seq": 1,
             "shape": "a4669247e6527b2e",
             "phase": "application",
-            "site": "app/Livewire/Chats/Chats.php:228",
+            "site": "app/Livewire/Chats/Chats.php:229",
             "bindings_count": 56,
             "placeholders": 61,
             "repeat_of": null,
             "rows": 10,
             "models": 10,
-            "ms": 0.21,
+            "ms": 0.64,
             "plan": "pcfc2addfc5"
           },
           {
             "seq": 2,
             "shape": "9fa59ed82e6dc4b6",
             "phase": "application",
-            "site": "app/Livewire/Chats/Chats.php:233",
+            "site": "app/Livewire/Chats/Chats.php:234",
             "bindings_count": 0,
             "placeholders": 10,
             "repeat_of": null,
             "rows": 10,
             "models": 10,
-            "ms": 0.02,
+            "ms": 0.09,
             "plan": "pa5082ec918"
           },
           {
             "seq": 3,
             "shape": "607d15908c035c5d",
             "phase": "application",
-            "site": "app/Livewire/Chats/Chats.php:233",
+            "site": "app/Livewire/Chats/Chats.php:234",
             "bindings_count": 1,
             "placeholders": 11,
             "repeat_of": null,
             "rows": 0,
             "models": 0,
-            "ms": 0.01,
+            "ms": 0.11,
             "plan": "pfa7816244d"
           },
           {
@@ -3473,7 +3473,7 @@
             "repeat_of": null,
             "rows": 10,
             "models": 10,
-            "ms": 0.07,
+            "ms": 0.3,
             "plan": "p0d6a0aad14"
           },
           {
@@ -3486,7 +3486,7 @@
             "repeat_of": null,
             "rows": 10,
             "models": 10,
-            "ms": 0.03,
+            "ms": 0.14,
             "plan": "pd67917a425"
           },
           {
@@ -3499,28 +3499,28 @@
             "repeat_of": null,
             "rows": 2,
             "models": 2,
-            "ms": 0.01,
+            "ms": 0.03,
             "plan": "p75e8c70323"
           },
           {
             "seq": 7,
-            "shape": "5aa0b847f2984d6e",
+            "shape": "00a1d031ac08f545",
             "phase": "composer",
-            "site": "app/Livewire/Chats/Chats.php:189",
-            "bindings_count": 5,
-            "placeholders": 5,
+            "site": "app/Livewire/Chats/Chats.php:190",
+            "bindings_count": 6,
+            "placeholders": 6,
             "repeat_of": null,
             "rows": 1,
             "models": 0,
-            "ms": 0.01,
-            "plan": "p97958cb32f"
+            "ms": 0.05,
+            "plan": "pfd702905d5"
           }
         ]
       },
       "chat list: search": {
         "queries": 11,
         "rows": 65,
-        "sql_ms": 0.67,
+        "sql_ms": 6.57,
         "exact_repeats": 0,
         "phases": {
           "application": 10,
@@ -3531,13 +3531,13 @@
             "seq": 1,
             "shape": "0cee7eba70fc0b35",
             "phase": "application",
-            "site": "app/Livewire/Chats/Chats.php:431",
+            "site": "app/Livewire/Chats/Chats.php:432",
             "bindings_count": 0,
             "placeholders": 0,
             "repeat_of": null,
             "rows": 1,
             "models": 0,
-            "ms": 0.03,
+            "ms": 0.69,
             "plan": "p2f65e2cac1"
           },
           {
@@ -3550,7 +3550,7 @@
             "repeat_of": null,
             "rows": 9,
             "models": 0,
-            "ms": 0.02,
+            "ms": 0.09,
             "plan": "pcd85777d5b"
           },
           {
@@ -3563,59 +3563,59 @@
             "repeat_of": null,
             "rows": 1,
             "models": 0,
-            "ms": 0.01,
+            "ms": 0.03,
             "plan": "p13ac351fdc"
           },
           {
             "seq": 4,
             "shape": "84a1780acadbe8e7",
             "phase": "application",
-            "site": "app/Livewire/Chats/Chats.php:307",
+            "site": "app/Livewire/Chats/Chats.php:308",
             "bindings_count": 29,
             "placeholders": 35,
             "repeat_of": null,
             "rows": 11,
             "models": 0,
-            "ms": 0.26,
+            "ms": 1.92,
             "plan": "pdda0976327"
           },
           {
             "seq": 5,
             "shape": "a4669247e6527b2e",
             "phase": "application",
-            "site": "app/Livewire/Chats/Chats.php:228",
+            "site": "app/Livewire/Chats/Chats.php:229",
             "bindings_count": 56,
             "placeholders": 61,
             "repeat_of": null,
             "rows": 10,
             "models": 10,
-            "ms": 0.19,
+            "ms": 2.74,
             "plan": "pcfc2addfc5"
           },
           {
             "seq": 6,
             "shape": "9fa59ed82e6dc4b6",
             "phase": "application",
-            "site": "app/Livewire/Chats/Chats.php:233",
+            "site": "app/Livewire/Chats/Chats.php:234",
             "bindings_count": 0,
             "placeholders": 10,
             "repeat_of": null,
             "rows": 10,
             "models": 10,
-            "ms": 0.02,
+            "ms": 0.13,
             "plan": "pa5082ec918"
           },
           {
             "seq": 7,
             "shape": "607d15908c035c5d",
             "phase": "application",
-            "site": "app/Livewire/Chats/Chats.php:233",
+            "site": "app/Livewire/Chats/Chats.php:234",
             "bindings_count": 1,
             "placeholders": 11,
             "repeat_of": null,
             "rows": 0,
             "models": 0,
-            "ms": 0.01,
+            "ms": 0.05,
             "plan": "pfa7816244d"
           },
           {
@@ -3628,7 +3628,7 @@
             "repeat_of": null,
             "rows": 10,
             "models": 10,
-            "ms": 0.07,
+            "ms": 0.51,
             "plan": "p0d6a0aad14"
           },
           {
@@ -3641,7 +3641,7 @@
             "repeat_of": null,
             "rows": 10,
             "models": 10,
-            "ms": 0.03,
+            "ms": 0.16,
             "plan": "pd67917a425"
           },
           {
@@ -3654,28 +3654,28 @@
             "repeat_of": null,
             "rows": 2,
             "models": 2,
-            "ms": 0.01,
+            "ms": 0.11,
             "plan": "p75e8c70323"
           },
           {
             "seq": 11,
-            "shape": "5aa0b847f2984d6e",
+            "shape": "00a1d031ac08f545",
             "phase": "composer",
-            "site": "app/Livewire/Chats/Chats.php:189",
-            "bindings_count": 5,
-            "placeholders": 5,
+            "site": "app/Livewire/Chats/Chats.php:190",
+            "bindings_count": 6,
+            "placeholders": 6,
             "repeat_of": null,
             "rows": 1,
             "models": 0,
-            "ms": 0.02,
-            "plan": "p97958cb32f"
+            "ms": 0.14,
+            "plan": "pfd702905d5"
           }
         ]
       },
       "chat list: load more": {
         "queries": 10,
         "rows": 103,
-        "sql_ms": 0.66,
+        "sql_ms": 3.36,
         "exact_repeats": 0,
         "phases": {
           "application": 9,
@@ -3686,52 +3686,52 @@
             "seq": 1,
             "shape": "21523caeb60ff550",
             "phase": "application",
-            "site": "app/Livewire/Chats/Chats.php:307",
+            "site": "app/Livewire/Chats/Chats.php:308",
             "bindings_count": 26,
             "placeholders": 29,
             "repeat_of": null,
             "rows": 11,
             "models": 0,
-            "ms": 0.18,
+            "ms": 0.65,
             "plan": "pd4a3e74484"
           },
           {
             "seq": 2,
             "shape": "a4669247e6527b2e",
             "phase": "application",
-            "site": "app/Livewire/Chats/Chats.php:228",
+            "site": "app/Livewire/Chats/Chats.php:229",
             "bindings_count": 66,
             "placeholders": 71,
             "repeat_of": null,
             "rows": 20,
             "models": 20,
-            "ms": 0.24,
+            "ms": 1.38,
             "plan": "pcfc2addfc5"
           },
           {
             "seq": 3,
             "shape": "9fa59ed82e6dc4b6",
             "phase": "application",
-            "site": "app/Livewire/Chats/Chats.php:233",
+            "site": "app/Livewire/Chats/Chats.php:234",
             "bindings_count": 0,
             "placeholders": 11,
             "repeat_of": null,
             "rows": 11,
             "models": 11,
-            "ms": 0.02,
+            "ms": 0.11,
             "plan": "pa5082ec918"
           },
           {
             "seq": 4,
             "shape": "607d15908c035c5d",
             "phase": "application",
-            "site": "app/Livewire/Chats/Chats.php:233",
+            "site": "app/Livewire/Chats/Chats.php:234",
             "bindings_count": 1,
             "placeholders": 12,
             "repeat_of": null,
             "rows": 0,
             "models": 0,
-            "ms": 0.01,
+            "ms": 0.09,
             "plan": "pfa7816244d"
           },
           {
@@ -3744,7 +3744,7 @@
             "repeat_of": null,
             "rows": 20,
             "models": 20,
-            "ms": 0.08,
+            "ms": 0.44,
             "plan": "p0d6a0aad14"
           },
           {
@@ -3757,7 +3757,7 @@
             "repeat_of": null,
             "rows": 18,
             "models": 18,
-            "ms": 0.06,
+            "ms": 0.3,
             "plan": "pd96a44a0b1"
           },
           {
@@ -3770,7 +3770,7 @@
             "repeat_of": null,
             "rows": 0,
             "models": 0,
-            "ms": 0.01,
+            "ms": 0.06,
             "plan": "p7588567a62"
           },
           {
@@ -3783,7 +3783,7 @@
             "repeat_of": null,
             "rows": 11,
             "models": 11,
-            "ms": 0.03,
+            "ms": 0.13,
             "plan": "pd67917a425"
           },
           {
@@ -3796,28 +3796,28 @@
             "repeat_of": null,
             "rows": 11,
             "models": 11,
-            "ms": 0.02,
+            "ms": 0.1,
             "plan": "p75e8c70323"
           },
           {
             "seq": 10,
-            "shape": "5aa0b847f2984d6e",
+            "shape": "00a1d031ac08f545",
             "phase": "composer",
-            "site": "app/Livewire/Chats/Chats.php:189",
-            "bindings_count": 5,
-            "placeholders": 5,
+            "site": "app/Livewire/Chats/Chats.php:190",
+            "bindings_count": 6,
+            "placeholders": 6,
             "repeat_of": null,
             "rows": 1,
             "models": 0,
-            "ms": 0.01,
-            "plan": "p97958cb32f"
+            "ms": 0.1,
+            "plan": "pfd702905d5"
           }
         ]
       },
       "private chat: open": {
         "queries": 9,
         "rows": 19,
-        "sql_ms": 0.24,
+        "sql_ms": 1.63,
         "exact_repeats": 0,
         "phases": {
           "application": 7,
@@ -3828,26 +3828,26 @@
             "seq": 1,
             "shape": "e3426084bb7e9959",
             "phase": "application",
-            "site": "app/Livewire/Chat/Chat.php:1563",
+            "site": "app/Livewire/Chat/Chat.php:1567",
             "bindings_count": 1,
             "placeholders": 2,
             "repeat_of": null,
             "rows": 1,
             "models": 1,
-            "ms": 0.01,
+            "ms": 0.08,
             "plan": "pec1242b224"
           },
           {
             "seq": 2,
             "shape": "51fa4866d6b7fef6",
             "phase": "application",
-            "site": "app/Livewire/Chat/Chat.php:1576",
+            "site": "app/Livewire/Chat/Chat.php:1580",
             "bindings_count": 18,
             "placeholders": 19,
             "repeat_of": null,
             "rows": 1,
             "models": 0,
-            "ms": 0.08,
+            "ms": 0.47,
             "plan": "p96d88ce7b7"
           },
           {
@@ -3860,59 +3860,59 @@
             "repeat_of": null,
             "rows": 1,
             "models": 0,
-            "ms": 0.01,
+            "ms": 0.19,
             "plan": "pda44ee26bd"
           },
           {
             "seq": 4,
             "shape": "a4f13273c7673270",
             "phase": "application",
-            "site": "app/Livewire/Chat/Chat.php:1605",
+            "site": "app/Livewire/Chat/Chat.php:1609",
             "bindings_count": 2,
             "placeholders": 3,
             "repeat_of": null,
             "rows": 2,
             "models": 2,
-            "ms": 0.02,
+            "ms": 0.22,
             "plan": "p4041b76d80"
           },
           {
             "seq": 5,
             "shape": "36c659251b051a18",
             "phase": "application",
-            "site": "app/Livewire/Chat/Chat.php:1605",
+            "site": "app/Livewire/Chat/Chat.php:1609",
             "bindings_count": 0,
             "placeholders": 2,
             "repeat_of": null,
             "rows": 2,
             "models": 2,
-            "ms": 0.02,
+            "ms": 0.08,
             "plan": "p75e8c70323"
           },
           {
             "seq": 6,
             "shape": "004641f34b4e9cdd",
             "phase": "application",
-            "site": "app/Livewire/Chat/Chat.php:1605",
+            "site": "app/Livewire/Chat/Chat.php:1609",
             "bindings_count": 0,
             "placeholders": 1,
             "repeat_of": null,
             "rows": 0,
             "models": 0,
-            "ms": 0.01,
+            "ms": 0.04,
             "plan": "pa86b552566"
           },
           {
             "seq": 7,
             "shape": "ec1d737bbd61db78",
             "phase": "application",
-            "site": "app/Livewire/Chat/Chat.php:1271",
+            "site": "app/Livewire/Chat/Chat.php:1275",
             "bindings_count": 18,
             "placeholders": 20,
             "repeat_of": null,
             "rows": 11,
             "models": 11,
-            "ms": 0.07,
+            "ms": 0.33,
             "plan": "p96d88ce7b7"
           },
           {
@@ -3925,7 +3925,7 @@
             "repeat_of": null,
             "rows": 0,
             "models": 0,
-            "ms": 0.01,
+            "ms": 0.1,
             "plan": "pfa7816244d"
           },
           {
@@ -3938,7 +3938,7 @@
             "repeat_of": null,
             "rows": 1,
             "models": 0,
-            "ms": 0.01,
+            "ms": 0.12,
             "plan": "p616246e36f"
           }
         ]
@@ -3946,7 +3946,7 @@
       "private chat: refresh": {
         "queries": 12,
         "rows": 20,
-        "sql_ms": 0.14,
+        "sql_ms": 1.04,
         "exact_repeats": 0,
         "phases": {
           "application": 2,
@@ -3958,13 +3958,13 @@
             "seq": 1,
             "shape": "e3426084bb7e9959",
             "phase": "application",
-            "site": "app/Livewire/Chat/Chat.php:1968",
+            "site": "app/Livewire/Chat/Chat.php:1972",
             "bindings_count": 1,
             "placeholders": 2,
             "repeat_of": null,
             "rows": 1,
             "models": 1,
-            "ms": 0.01,
+            "ms": 0.13,
             "plan": "pec1242b224"
           },
           {
@@ -3977,46 +3977,46 @@
             "repeat_of": null,
             "rows": 1,
             "models": 0,
-            "ms": 0.02,
+            "ms": 0.07,
             "plan": "pda44ee26bd"
           },
           {
             "seq": 3,
             "shape": "abef35a01e12c39f",
             "phase": "restoration",
-            "site": "app/Livewire/Chat/Chat.php:1283",
+            "site": "app/Livewire/Chat/Chat.php:1287",
             "bindings_count": 0,
             "placeholders": 4,
             "repeat_of": null,
             "rows": 4,
             "models": 4,
-            "ms": 0.01,
+            "ms": 0.09,
             "plan": "pe0f1154fe7"
           },
           {
             "seq": 4,
             "shape": "abef35a01e12c39f",
             "phase": "restoration",
-            "site": "app/Livewire/Chat/Chat.php:1283",
+            "site": "app/Livewire/Chat/Chat.php:1287",
             "bindings_count": 0,
             "placeholders": 4,
             "repeat_of": null,
             "rows": 4,
             "models": 4,
-            "ms": 0.01,
+            "ms": 0.09,
             "plan": "pe0f1154fe7"
           },
           {
             "seq": 5,
             "shape": "abef35a01e12c39f",
             "phase": "restoration",
-            "site": "app/Livewire/Chat/Chat.php:1283",
+            "site": "app/Livewire/Chat/Chat.php:1287",
             "bindings_count": 0,
             "placeholders": 2,
             "repeat_of": null,
             "rows": 2,
             "models": 2,
-            "ms": 0.01,
+            "ms": 0.07,
             "plan": "pe0f1154fe7"
           },
           {
@@ -4029,7 +4029,7 @@
             "repeat_of": null,
             "rows": 0,
             "models": 0,
-            "ms": 0.01,
+            "ms": 0.1,
             "plan": "pfa7816244d"
           },
           {
@@ -4042,7 +4042,7 @@
             "repeat_of": null,
             "rows": 2,
             "models": 2,
-            "ms": 0.02,
+            "ms": 0.09,
             "plan": "p5d812cb4dd"
           },
           {
@@ -4055,7 +4055,7 @@
             "repeat_of": null,
             "rows": 2,
             "models": 2,
-            "ms": 0.01,
+            "ms": 0.05,
             "plan": "p75e8c70323"
           },
           {
@@ -4068,7 +4068,7 @@
             "repeat_of": null,
             "rows": 1,
             "models": 0,
-            "ms": 0.01,
+            "ms": 0.06,
             "plan": "p98c92bb02f"
           },
           {
@@ -4081,7 +4081,7 @@
             "repeat_of": null,
             "rows": 1,
             "models": 1,
-            "ms": 0.01,
+            "ms": 0.09,
             "plan": "p75e8c70323"
           },
           {
@@ -4094,7 +4094,7 @@
             "repeat_of": null,
             "rows": 1,
             "models": 1,
-            "ms": 0.01,
+            "ms": 0.09,
             "plan": "p8be56df461"
           },
           {
@@ -4107,7 +4107,7 @@
             "repeat_of": null,
             "rows": 1,
             "models": 0,
-            "ms": 0.01,
+            "ms": 0.11,
             "plan": "p616246e36f"
           }
         ]
@@ -4115,7 +4115,7 @@
       "group chat: open": {
         "queries": 14,
         "rows": 36,
-        "sql_ms": 0.47,
+        "sql_ms": 1.35,
         "exact_repeats": 2,
         "phases": {
           "application": 9,
@@ -4126,26 +4126,26 @@
             "seq": 1,
             "shape": "e3426084bb7e9959",
             "phase": "application",
-            "site": "app/Livewire/Chat/Chat.php:1563",
+            "site": "app/Livewire/Chat/Chat.php:1567",
             "bindings_count": 1,
             "placeholders": 2,
             "repeat_of": null,
             "rows": 1,
             "models": 1,
-            "ms": 0.01,
+            "ms": 0.03,
             "plan": "pec1242b224"
           },
           {
             "seq": 2,
             "shape": "51fa4866d6b7fef6",
             "phase": "application",
-            "site": "app/Livewire/Chat/Chat.php:1576",
+            "site": "app/Livewire/Chat/Chat.php:1580",
             "bindings_count": 18,
             "placeholders": 19,
             "repeat_of": null,
             "rows": 1,
             "models": 0,
-            "ms": 0.24,
+            "ms": 0.66,
             "plan": "p96d88ce7b7"
           },
           {
@@ -4158,20 +4158,20 @@
             "repeat_of": null,
             "rows": 1,
             "models": 0,
-            "ms": 0.01,
+            "ms": 0.04,
             "plan": "pda44ee26bd"
           },
           {
             "seq": 4,
             "shape": "31c1695801a9bdce",
             "phase": "application",
-            "site": "app/Livewire/Chat/Chat.php:1622",
+            "site": "app/Livewire/Chat/Chat.php:1626",
             "bindings_count": 5,
             "placeholders": 6,
             "repeat_of": null,
             "rows": 1,
             "models": 1,
-            "ms": 0.02,
+            "ms": 0.04,
             "plan": "pc71a3db320"
           },
           {
@@ -4184,7 +4184,7 @@
             "repeat_of": null,
             "rows": 1,
             "models": 1,
-            "ms": 0.01,
+            "ms": 0.04,
             "plan": "pc71a3db320"
           },
           {
@@ -4197,46 +4197,46 @@
             "repeat_of": 3,
             "rows": 1,
             "models": 0,
-            "ms": 0.01,
+            "ms": 0.03,
             "plan": "pda44ee26bd"
           },
           {
             "seq": 7,
             "shape": "ec1d737bbd61db78",
             "phase": "application",
-            "site": "app/Livewire/Chat/Chat.php:1271",
+            "site": "app/Livewire/Chat/Chat.php:1275",
             "bindings_count": 18,
             "placeholders": 20,
             "repeat_of": null,
             "rows": 11,
             "models": 11,
-            "ms": 0.07,
+            "ms": 0.2,
             "plan": "p96d88ce7b7"
           },
           {
             "seq": 8,
             "shape": "f7cc88b5b654377b",
             "phase": "application",
-            "site": "app/Livewire/Chat/Chat.php:2044",
+            "site": "app/Livewire/Chat/Chat.php:2048",
             "bindings_count": 1,
             "placeholders": 2,
             "repeat_of": null,
             "rows": 1,
             "models": 1,
-            "ms": 0.02,
+            "ms": 0.05,
             "plan": "pa5082ec918"
           },
           {
             "seq": 9,
             "shape": "d843ccf4a6dad2e2",
             "phase": "application",
-            "site": "app/Livewire/Chat/Chat.php:2048",
+            "site": "app/Livewire/Chat/Chat.php:2052",
             "bindings_count": 2,
             "placeholders": 3,
             "repeat_of": null,
             "rows": 0,
             "models": 0,
-            "ms": 0.01,
+            "ms": 0.02,
             "plan": "pfa7816244d"
           },
           {
@@ -4249,7 +4249,7 @@
             "repeat_of": null,
             "rows": 2,
             "models": 2,
-            "ms": 0.01,
+            "ms": 0.04,
             "plan": "pe0f1154fe7"
           },
           {
@@ -4262,7 +4262,7 @@
             "repeat_of": null,
             "rows": 1,
             "models": 1,
-            "ms": 0.01,
+            "ms": 0.04,
             "plan": "pfa7816244d"
           },
           {
@@ -4275,7 +4275,7 @@
             "repeat_of": null,
             "rows": 7,
             "models": 7,
-            "ms": 0.02,
+            "ms": 0.07,
             "plan": "pd67917a425"
           },
           {
@@ -4288,7 +4288,7 @@
             "repeat_of": null,
             "rows": 7,
             "models": 7,
-            "ms": 0.01,
+            "ms": 0.04,
             "plan": "p75e8c70323"
           },
           {
@@ -4301,7 +4301,7 @@
             "repeat_of": 5,
             "rows": 1,
             "models": 1,
-            "ms": 0.02,
+            "ms": 0.05,
             "plan": "pc71a3db320"
           }
         ]
@@ -4309,7 +4309,7 @@
       "group chat: refresh": {
         "queries": 13,
         "rows": 32,
-        "sql_ms": 0.17,
+        "sql_ms": 0.78,
         "exact_repeats": 0,
         "phases": {
           "application": 4,
@@ -4321,13 +4321,13 @@
             "seq": 1,
             "shape": "e3426084bb7e9959",
             "phase": "application",
-            "site": "app/Livewire/Chat/Chat.php:1968",
+            "site": "app/Livewire/Chat/Chat.php:1972",
             "bindings_count": 1,
             "placeholders": 2,
             "repeat_of": null,
             "rows": 1,
             "models": 1,
-            "ms": 0.01,
+            "ms": 0.04,
             "plan": "pec1242b224"
           },
           {
@@ -4340,85 +4340,85 @@
             "repeat_of": null,
             "rows": 1,
             "models": 0,
-            "ms": 0.02,
+            "ms": 0.1,
             "plan": "pda44ee26bd"
           },
           {
             "seq": 3,
             "shape": "abef35a01e12c39f",
             "phase": "restoration",
-            "site": "app/Livewire/Chat/Chat.php:1283",
+            "site": "app/Livewire/Chat/Chat.php:1287",
             "bindings_count": 0,
             "placeholders": 2,
             "repeat_of": null,
             "rows": 2,
             "models": 2,
-            "ms": 0.01,
+            "ms": 0.1,
             "plan": "pe0f1154fe7"
           },
           {
             "seq": 4,
             "shape": "abef35a01e12c39f",
             "phase": "restoration",
-            "site": "app/Livewire/Chat/Chat.php:1283",
+            "site": "app/Livewire/Chat/Chat.php:1287",
             "bindings_count": 0,
             "placeholders": 4,
             "repeat_of": null,
             "rows": 4,
             "models": 4,
-            "ms": 0.01,
+            "ms": 0.08,
             "plan": "pe0f1154fe7"
           },
           {
             "seq": 5,
             "shape": "abef35a01e12c39f",
             "phase": "restoration",
-            "site": "app/Livewire/Chat/Chat.php:1283",
+            "site": "app/Livewire/Chat/Chat.php:1287",
             "bindings_count": 0,
             "placeholders": 4,
             "repeat_of": null,
             "rows": 4,
             "models": 4,
-            "ms": 0.01,
+            "ms": 0.04,
             "plan": "pe0f1154fe7"
           },
           {
             "seq": 6,
             "shape": "f7cc88b5b654377b",
             "phase": "application",
-            "site": "app/Livewire/Chat/Chat.php:2044",
+            "site": "app/Livewire/Chat/Chat.php:2048",
             "bindings_count": 1,
             "placeholders": 2,
             "repeat_of": null,
             "rows": 1,
             "models": 1,
-            "ms": 0.01,
+            "ms": 0.07,
             "plan": "pa5082ec918"
           },
           {
             "seq": 7,
             "shape": "d843ccf4a6dad2e2",
             "phase": "application",
-            "site": "app/Livewire/Chat/Chat.php:2048",
+            "site": "app/Livewire/Chat/Chat.php:2052",
             "bindings_count": 2,
             "placeholders": 3,
             "repeat_of": null,
             "rows": 0,
             "models": 0,
-            "ms": 0.01,
+            "ms": 0.05,
             "plan": "pfa7816244d"
           },
           {
             "seq": 8,
             "shape": "97765b0dd6c62824",
             "phase": "restoration",
-            "site": "app/Livewire/Chat/Chat.php:2049",
+            "site": "app/Livewire/Chat/Chat.php:2053",
             "bindings_count": 1,
             "placeholders": 2,
             "repeat_of": null,
             "rows": 1,
             "models": 1,
-            "ms": 0.01,
+            "ms": 0.03,
             "plan": "p8be56df461"
           },
           {
@@ -4431,7 +4431,7 @@
             "repeat_of": null,
             "rows": 2,
             "models": 2,
-            "ms": 0.01,
+            "ms": 0.04,
             "plan": "pe0f1154fe7"
           },
           {
@@ -4444,7 +4444,7 @@
             "repeat_of": null,
             "rows": 1,
             "models": 1,
-            "ms": 0.01,
+            "ms": 0.04,
             "plan": "pfa7816244d"
           },
           {
@@ -4457,7 +4457,7 @@
             "repeat_of": null,
             "rows": 7,
             "models": 7,
-            "ms": 0.03,
+            "ms": 0.08,
             "plan": "pd67917a425"
           },
           {
@@ -4470,7 +4470,7 @@
             "repeat_of": null,
             "rows": 7,
             "models": 7,
-            "ms": 0.01,
+            "ms": 0.04,
             "plan": "p75e8c70323"
           },
           {
@@ -4483,7 +4483,7 @@
             "repeat_of": null,
             "rows": 1,
             "models": 1,
-            "ms": 0.02,
+            "ms": 0.07,
             "plan": "pc71a3db320"
           }
         ]
@@ -4491,7 +4491,7 @@
       "group chat: send message": {
         "queries": 17,
         "rows": 35,
-        "sql_ms": 0.35,
+        "sql_ms": 0.68,
         "exact_repeats": 1,
         "phases": {
           "application": 9,
@@ -4503,13 +4503,13 @@
             "seq": 1,
             "shape": "e3426084bb7e9959",
             "phase": "application",
-            "site": "app/Livewire/Chat/Chat.php:1968",
+            "site": "app/Livewire/Chat/Chat.php:1972",
             "bindings_count": 1,
             "placeholders": 2,
             "repeat_of": null,
             "rows": 1,
             "models": 1,
-            "ms": 0.01,
+            "ms": 0.02,
             "plan": "pec1242b224"
           },
           {
@@ -4522,46 +4522,46 @@
             "repeat_of": null,
             "rows": 1,
             "models": 0,
-            "ms": 0.02,
+            "ms": 0.04,
             "plan": "pda44ee26bd"
           },
           {
             "seq": 3,
             "shape": "abef35a01e12c39f",
             "phase": "restoration",
-            "site": "app/Livewire/Chat/Chat.php:1283",
+            "site": "app/Livewire/Chat/Chat.php:1287",
             "bindings_count": 0,
             "placeholders": 2,
             "repeat_of": null,
             "rows": 2,
             "models": 2,
-            "ms": 0.01,
+            "ms": 0.03,
             "plan": "pe0f1154fe7"
           },
           {
             "seq": 4,
             "shape": "abef35a01e12c39f",
             "phase": "restoration",
-            "site": "app/Livewire/Chat/Chat.php:1283",
+            "site": "app/Livewire/Chat/Chat.php:1287",
             "bindings_count": 0,
             "placeholders": 4,
             "repeat_of": null,
             "rows": 4,
             "models": 4,
-            "ms": 0.01,
+            "ms": 0.02,
             "plan": "pe0f1154fe7"
           },
           {
             "seq": 5,
             "shape": "abef35a01e12c39f",
             "phase": "restoration",
-            "site": "app/Livewire/Chat/Chat.php:1283",
+            "site": "app/Livewire/Chat/Chat.php:1287",
             "bindings_count": 0,
             "placeholders": 4,
             "repeat_of": null,
             "rows": 4,
             "models": 4,
-            "ms": 0.01,
+            "ms": 0.02,
             "plan": "pe0f1154fe7"
           },
           {
@@ -4574,59 +4574,59 @@
             "repeat_of": null,
             "rows": 1,
             "models": 1,
-            "ms": 0.02,
+            "ms": 0.04,
             "plan": "pc71a3db320"
           },
           {
             "seq": 7,
             "shape": "f7cc88b5b654377b",
             "phase": "application",
-            "site": "app/Livewire/Chat/Chat.php:992",
+            "site": "app/Livewire/Chat/Chat.php:996",
             "bindings_count": 1,
             "placeholders": 2,
             "repeat_of": null,
             "rows": 1,
             "models": 1,
-            "ms": 0.01,
+            "ms": 0.03,
             "plan": "pa5082ec918"
           },
           {
             "seq": 8,
             "shape": "0b2e899e46933f0c",
             "phase": "application",
-            "site": "app/Livewire/Chat/Chat.php:679",
+            "site": "app/Livewire/Chat/Chat.php:683",
             "bindings_count": 7,
             "placeholders": 7,
             "repeat_of": null,
             "rows": null,
             "models": 0,
-            "ms": 0.02,
+            "ms": 0.03,
             "plan": null
           },
           {
             "seq": 9,
             "shape": "9d02e42f5b699d47",
             "phase": "application",
-            "site": "app/Livewire/Chat/Chat.php:1256",
+            "site": "app/Livewire/Chat/Chat.php:1260",
             "bindings_count": 21,
             "placeholders": 22,
             "repeat_of": null,
             "rows": 1,
             "models": 0,
-            "ms": 0.08,
+            "ms": 0.15,
             "plan": "p09c89499ca"
           },
           {
             "seq": 10,
             "shape": "c91eabe7612a5ed5",
             "phase": "application",
-            "site": "app/Livewire/Chat/Chat.php:1257",
+            "site": "app/Livewire/Chat/Chat.php:1261",
             "bindings_count": 21,
             "placeholders": 22,
             "repeat_of": null,
             "rows": 1,
             "models": 0,
-            "ms": 0.06,
+            "ms": 0.1,
             "plan": "p515f97520b"
           },
           {
@@ -4639,20 +4639,20 @@
             "repeat_of": null,
             "rows": 1,
             "models": 1,
-            "ms": 0.01,
+            "ms": 0.02,
             "plan": "p75e8c70323"
           },
           {
             "seq": 12,
             "shape": "d843ccf4a6dad2e2",
             "phase": "application",
-            "site": "app/Livewire/Chat/Chat.php:2048",
+            "site": "app/Livewire/Chat/Chat.php:2052",
             "bindings_count": 2,
             "placeholders": 3,
             "repeat_of": null,
             "rows": 0,
             "models": 0,
-            "ms": 0.01,
+            "ms": 0.02,
             "plan": "pfa7816244d"
           },
           {
@@ -4665,7 +4665,7 @@
             "repeat_of": null,
             "rows": 2,
             "models": 2,
-            "ms": 0.01,
+            "ms": 0.02,
             "plan": "pe0f1154fe7"
           },
           {
@@ -4678,7 +4678,7 @@
             "repeat_of": null,
             "rows": 1,
             "models": 1,
-            "ms": 0.01,
+            "ms": 0.03,
             "plan": "pfa7816244d"
           },
           {
@@ -4691,7 +4691,7 @@
             "repeat_of": null,
             "rows": 7,
             "models": 7,
-            "ms": 0.03,
+            "ms": 0.05,
             "plan": "pd67917a425"
           },
           {
@@ -4704,7 +4704,7 @@
             "repeat_of": null,
             "rows": 7,
             "models": 7,
-            "ms": 0.01,
+            "ms": 0.03,
             "plan": "p75e8c70323"
           },
           {
@@ -4717,7 +4717,7 @@
             "repeat_of": 6,
             "rows": 1,
             "models": 1,
-            "ms": 0.02,
+            "ms": 0.03,
             "plan": "pc71a3db320"
           }
         ]
@@ -4725,7 +4725,7 @@
       "group chat: load older": {
         "queries": 16,
         "rows": 48,
-        "sql_ms": 0.39,
+        "sql_ms": 0.66,
         "exact_repeats": 1,
         "phases": {
           "application": 7,
@@ -4737,13 +4737,13 @@
             "seq": 1,
             "shape": "e3426084bb7e9959",
             "phase": "application",
-            "site": "app/Livewire/Chat/Chat.php:1968",
+            "site": "app/Livewire/Chat/Chat.php:1972",
             "bindings_count": 1,
             "placeholders": 2,
             "repeat_of": null,
             "rows": 1,
             "models": 1,
-            "ms": 0.01,
+            "ms": 0.02,
             "plan": "pec1242b224"
           },
           {
@@ -4756,46 +4756,46 @@
             "repeat_of": null,
             "rows": 1,
             "models": 0,
-            "ms": 0.02,
+            "ms": 0.04,
             "plan": "pda44ee26bd"
           },
           {
             "seq": 3,
             "shape": "abef35a01e12c39f",
             "phase": "restoration",
-            "site": "app/Livewire/Chat/Chat.php:1283",
+            "site": "app/Livewire/Chat/Chat.php:1287",
             "bindings_count": 0,
             "placeholders": 2,
             "repeat_of": null,
             "rows": 2,
             "models": 2,
-            "ms": 0.01,
+            "ms": 0.02,
             "plan": "pe0f1154fe7"
           },
           {
             "seq": 4,
             "shape": "abef35a01e12c39f",
             "phase": "restoration",
-            "site": "app/Livewire/Chat/Chat.php:1283",
+            "site": "app/Livewire/Chat/Chat.php:1287",
             "bindings_count": 0,
             "placeholders": 4,
             "repeat_of": null,
             "rows": 4,
             "models": 4,
-            "ms": 0.01,
+            "ms": 0.02,
             "plan": "pe0f1154fe7"
           },
           {
             "seq": 5,
             "shape": "abef35a01e12c39f",
             "phase": "restoration",
-            "site": "app/Livewire/Chat/Chat.php:1283",
+            "site": "app/Livewire/Chat/Chat.php:1287",
             "bindings_count": 0,
             "placeholders": 4,
             "repeat_of": null,
             "rows": 4,
             "models": 4,
-            "ms": 0.01,
+            "ms": 0.02,
             "plan": "pe0f1154fe7"
           },
           {
@@ -4808,40 +4808,40 @@
             "repeat_of": 2,
             "rows": 1,
             "models": 0,
-            "ms": 0.01,
+            "ms": 0.03,
             "plan": "pda44ee26bd"
           },
           {
             "seq": 7,
             "shape": "65b00dbcbd7ffd27",
             "phase": "application",
-            "site": "app/Livewire/Chat/Chat.php:1485",
+            "site": "app/Livewire/Chat/Chat.php:1489",
             "bindings_count": 21,
             "placeholders": 23,
             "repeat_of": null,
             "rows": 11,
             "models": 11,
-            "ms": 0.1,
+            "ms": 0.18,
             "plan": "p6b9d25c926"
           },
           {
             "seq": 8,
             "shape": "c91eabe7612a5ed5",
             "phase": "application",
-            "site": "app/Livewire/Chat/Chat.php:1257",
+            "site": "app/Livewire/Chat/Chat.php:1261",
             "bindings_count": 21,
             "placeholders": 22,
             "repeat_of": null,
             "rows": 1,
             "models": 0,
-            "ms": 0.08,
+            "ms": 0.11,
             "plan": "p515f97520b"
           },
           {
             "seq": 9,
             "shape": "f7cc88b5b654377b",
             "phase": "application",
-            "site": "app/Livewire/Chat/Chat.php:2044",
+            "site": "app/Livewire/Chat/Chat.php:2048",
             "bindings_count": 1,
             "placeholders": 2,
             "repeat_of": null,
@@ -4854,20 +4854,20 @@
             "seq": 10,
             "shape": "d843ccf4a6dad2e2",
             "phase": "application",
-            "site": "app/Livewire/Chat/Chat.php:2048",
+            "site": "app/Livewire/Chat/Chat.php:2052",
             "bindings_count": 2,
             "placeholders": 3,
             "repeat_of": null,
             "rows": 0,
             "models": 0,
-            "ms": 0.01,
+            "ms": 0.02,
             "plan": "pfa7816244d"
           },
           {
             "seq": 11,
             "shape": "97765b0dd6c62824",
             "phase": "restoration",
-            "site": "app/Livewire/Chat/Chat.php:2049",
+            "site": "app/Livewire/Chat/Chat.php:2053",
             "bindings_count": 1,
             "placeholders": 2,
             "repeat_of": null,
@@ -4899,7 +4899,7 @@
             "repeat_of": null,
             "rows": 2,
             "models": 2,
-            "ms": 0.02,
+            "ms": 0.03,
             "plan": "pfa7816244d"
           },
           {
@@ -4912,7 +4912,7 @@
             "repeat_of": null,
             "rows": 7,
             "models": 7,
-            "ms": 0.03,
+            "ms": 0.05,
             "plan": "pd67917a425"
           },
           {
@@ -4925,7 +4925,7 @@
             "repeat_of": null,
             "rows": 7,
             "models": 7,
-            "ms": 0.01,
+            "ms": 0.03,
             "plan": "p75e8c70323"
           },
           {
@@ -4938,7 +4938,7 @@
             "repeat_of": null,
             "rows": 1,
             "models": 1,
-            "ms": 0.02,
+            "ms": 0.04,
             "plan": "pc71a3db320"
           }
         ]
@@ -4946,7 +4946,7 @@
       "group chat, 40 messages: refresh": {
         "queries": 20,
         "rows": 71,
-        "sql_ms": 0.27,
+        "sql_ms": 0.55,
         "exact_repeats": 0,
         "phases": {
           "application": 4,
@@ -4958,13 +4958,13 @@
             "seq": 1,
             "shape": "e3426084bb7e9959",
             "phase": "application",
-            "site": "app/Livewire/Chat/Chat.php:1968",
+            "site": "app/Livewire/Chat/Chat.php:1972",
             "bindings_count": 1,
             "placeholders": 2,
             "repeat_of": null,
             "rows": 1,
             "models": 1,
-            "ms": 0.01,
+            "ms": 0.03,
             "plan": "pec1242b224"
           },
           {
@@ -4977,170 +4977,170 @@
             "repeat_of": null,
             "rows": 1,
             "models": 0,
-            "ms": 0.02,
+            "ms": 0.05,
             "plan": "pda44ee26bd"
           },
           {
             "seq": 3,
             "shape": "abef35a01e12c39f",
             "phase": "restoration",
-            "site": "app/Livewire/Chat/Chat.php:1283",
+            "site": "app/Livewire/Chat/Chat.php:1287",
             "bindings_count": 0,
             "placeholders": 4,
             "repeat_of": null,
             "rows": 4,
             "models": 4,
-            "ms": 0.02,
+            "ms": 0.04,
             "plan": "pe0f1154fe7"
           },
           {
             "seq": 4,
             "shape": "abef35a01e12c39f",
             "phase": "restoration",
-            "site": "app/Livewire/Chat/Chat.php:1283",
+            "site": "app/Livewire/Chat/Chat.php:1287",
             "bindings_count": 0,
             "placeholders": 4,
             "repeat_of": null,
             "rows": 4,
             "models": 4,
-            "ms": 0.01,
+            "ms": 0.02,
             "plan": "pe0f1154fe7"
           },
           {
             "seq": 5,
             "shape": "abef35a01e12c39f",
             "phase": "restoration",
-            "site": "app/Livewire/Chat/Chat.php:1283",
+            "site": "app/Livewire/Chat/Chat.php:1287",
             "bindings_count": 0,
             "placeholders": 4,
             "repeat_of": null,
             "rows": 4,
             "models": 4,
-            "ms": 0.01,
+            "ms": 0.02,
             "plan": "pe0f1154fe7"
           },
           {
             "seq": 6,
             "shape": "abef35a01e12c39f",
             "phase": "restoration",
-            "site": "app/Livewire/Chat/Chat.php:1283",
+            "site": "app/Livewire/Chat/Chat.php:1287",
             "bindings_count": 0,
             "placeholders": 4,
             "repeat_of": null,
             "rows": 4,
             "models": 4,
-            "ms": 0.01,
+            "ms": 0.02,
             "plan": "pe0f1154fe7"
           },
           {
             "seq": 7,
             "shape": "abef35a01e12c39f",
             "phase": "restoration",
-            "site": "app/Livewire/Chat/Chat.php:1283",
+            "site": "app/Livewire/Chat/Chat.php:1287",
             "bindings_count": 0,
             "placeholders": 4,
             "repeat_of": null,
             "rows": 4,
             "models": 4,
-            "ms": 0.01,
+            "ms": 0.02,
             "plan": "pe0f1154fe7"
           },
           {
             "seq": 8,
             "shape": "abef35a01e12c39f",
             "phase": "restoration",
-            "site": "app/Livewire/Chat/Chat.php:1283",
+            "site": "app/Livewire/Chat/Chat.php:1287",
             "bindings_count": 0,
             "placeholders": 4,
             "repeat_of": null,
             "rows": 4,
             "models": 4,
-            "ms": 0.01,
+            "ms": 0.02,
             "plan": "pe0f1154fe7"
           },
           {
             "seq": 9,
             "shape": "abef35a01e12c39f",
             "phase": "restoration",
-            "site": "app/Livewire/Chat/Chat.php:1283",
+            "site": "app/Livewire/Chat/Chat.php:1287",
             "bindings_count": 0,
             "placeholders": 4,
             "repeat_of": null,
             "rows": 4,
             "models": 4,
-            "ms": 0.01,
+            "ms": 0.02,
             "plan": "pe0f1154fe7"
           },
           {
             "seq": 10,
             "shape": "abef35a01e12c39f",
             "phase": "restoration",
-            "site": "app/Livewire/Chat/Chat.php:1283",
+            "site": "app/Livewire/Chat/Chat.php:1287",
             "bindings_count": 0,
             "placeholders": 4,
             "repeat_of": null,
             "rows": 4,
             "models": 4,
-            "ms": 0.01,
+            "ms": 0.02,
             "plan": "pe0f1154fe7"
           },
           {
             "seq": 11,
             "shape": "abef35a01e12c39f",
             "phase": "restoration",
-            "site": "app/Livewire/Chat/Chat.php:1283",
+            "site": "app/Livewire/Chat/Chat.php:1287",
             "bindings_count": 0,
             "placeholders": 4,
             "repeat_of": null,
             "rows": 4,
             "models": 4,
-            "ms": 0.01,
+            "ms": 0.02,
             "plan": "pe0f1154fe7"
           },
           {
             "seq": 12,
             "shape": "abef35a01e12c39f",
             "phase": "restoration",
-            "site": "app/Livewire/Chat/Chat.php:1283",
+            "site": "app/Livewire/Chat/Chat.php:1287",
             "bindings_count": 0,
             "placeholders": 4,
             "repeat_of": null,
             "rows": 4,
             "models": 4,
-            "ms": 0.01,
+            "ms": 0.02,
             "plan": "pe0f1154fe7"
           },
           {
             "seq": 13,
             "shape": "f7cc88b5b654377b",
             "phase": "application",
-            "site": "app/Livewire/Chat/Chat.php:2044",
+            "site": "app/Livewire/Chat/Chat.php:2048",
             "bindings_count": 1,
             "placeholders": 2,
             "repeat_of": null,
             "rows": 1,
             "models": 1,
-            "ms": 0.02,
+            "ms": 0.03,
             "plan": "pa5082ec918"
           },
           {
             "seq": 14,
             "shape": "d843ccf4a6dad2e2",
             "phase": "application",
-            "site": "app/Livewire/Chat/Chat.php:2048",
+            "site": "app/Livewire/Chat/Chat.php:2052",
             "bindings_count": 2,
             "placeholders": 3,
             "repeat_of": null,
             "rows": 0,
             "models": 0,
-            "ms": 0.01,
+            "ms": 0.02,
             "plan": "pfa7816244d"
           },
           {
             "seq": 15,
             "shape": "97765b0dd6c62824",
             "phase": "restoration",
-            "site": "app/Livewire/Chat/Chat.php:2049",
+            "site": "app/Livewire/Chat/Chat.php:2053",
             "bindings_count": 1,
             "placeholders": 2,
             "repeat_of": null,
@@ -5159,7 +5159,7 @@
             "repeat_of": null,
             "rows": 8,
             "models": 8,
-            "ms": 0.01,
+            "ms": 0.03,
             "plan": "pe0f1154fe7"
           },
           {
@@ -5172,7 +5172,7 @@
             "repeat_of": null,
             "rows": 4,
             "models": 4,
-            "ms": 0.02,
+            "ms": 0.04,
             "plan": "pfa7816244d"
           },
           {
@@ -5185,7 +5185,7 @@
             "repeat_of": null,
             "rows": 7,
             "models": 7,
-            "ms": 0.03,
+            "ms": 0.05,
             "plan": "pd67917a425"
           },
           {
@@ -5198,7 +5198,7 @@
             "repeat_of": null,
             "rows": 7,
             "models": 7,
-            "ms": 0.01,
+            "ms": 0.03,
             "plan": "p75e8c70323"
           },
           {
@@ -5211,7 +5211,7 @@
             "repeat_of": null,
             "rows": 1,
             "models": 1,
-            "ms": 0.02,
+            "ms": 0.04,
             "plan": "pc71a3db320"
           }
         ]
@@ -5219,7 +5219,7 @@
       "group chat: download attachment": {
         "queries": 9,
         "rows": 16,
-        "sql_ms": 0.16,
+        "sql_ms": 0.37,
         "exact_repeats": 2,
         "phases": {
           "application": 6,
@@ -5230,13 +5230,13 @@
             "seq": 1,
             "shape": "e3426084bb7e9959",
             "phase": "application",
-            "site": "app/Livewire/Chat/Chat.php:1968",
+            "site": "app/Livewire/Chat/Chat.php:1972",
             "bindings_count": 1,
             "placeholders": 2,
             "repeat_of": null,
             "rows": 1,
             "models": 1,
-            "ms": 0.01,
+            "ms": 0.03,
             "plan": "pec1242b224"
           },
           {
@@ -5249,46 +5249,46 @@
             "repeat_of": null,
             "rows": 1,
             "models": 0,
-            "ms": 0.02,
+            "ms": 0.05,
             "plan": "pda44ee26bd"
           },
           {
             "seq": 3,
             "shape": "abef35a01e12c39f",
             "phase": "restoration",
-            "site": "app/Livewire/Chat/Chat.php:1283",
+            "site": "app/Livewire/Chat/Chat.php:1287",
             "bindings_count": 0,
             "placeholders": 2,
             "repeat_of": null,
             "rows": 2,
             "models": 2,
-            "ms": 0.01,
+            "ms": 0.03,
             "plan": "pe0f1154fe7"
           },
           {
             "seq": 4,
             "shape": "abef35a01e12c39f",
             "phase": "restoration",
-            "site": "app/Livewire/Chat/Chat.php:1283",
+            "site": "app/Livewire/Chat/Chat.php:1287",
             "bindings_count": 0,
             "placeholders": 4,
             "repeat_of": null,
             "rows": 4,
             "models": 4,
-            "ms": 0.01,
+            "ms": 0.02,
             "plan": "pe0f1154fe7"
           },
           {
             "seq": 5,
             "shape": "abef35a01e12c39f",
             "phase": "restoration",
-            "site": "app/Livewire/Chat/Chat.php:1283",
+            "site": "app/Livewire/Chat/Chat.php:1287",
             "bindings_count": 0,
             "placeholders": 4,
             "repeat_of": null,
             "rows": 4,
             "models": 4,
-            "ms": 0.01,
+            "ms": 0.02,
             "plan": "pe0f1154fe7"
           },
           {
@@ -5301,7 +5301,7 @@
             "repeat_of": null,
             "rows": 1,
             "models": 1,
-            "ms": 0.01,
+            "ms": 0.02,
             "plan": "p748007abb3"
           },
           {
@@ -5314,7 +5314,7 @@
             "repeat_of": null,
             "rows": 1,
             "models": 1,
-            "ms": 0.07,
+            "ms": 0.16,
             "plan": "p0d6a0aad14"
           },
           {
@@ -5340,7 +5340,7 @@
             "repeat_of": 2,
             "rows": 1,
             "models": 0,
-            "ms": 0.01,
+            "ms": 0.03,
             "plan": "pda44ee26bd"
           }
         ]
@@ -5348,7 +5348,7 @@
       "group info: open": {
         "queries": 6,
         "rows": 5,
-        "sql_ms": 0.11,
+        "sql_ms": 0.22,
         "exact_repeats": 0,
         "phases": {
           "application": 6
@@ -5364,7 +5364,7 @@
             "repeat_of": null,
             "rows": 1,
             "models": 0,
-            "ms": 0.02,
+            "ms": 0.05,
             "plan": "pda44ee26bd"
           },
           {
@@ -5377,7 +5377,7 @@
             "repeat_of": null,
             "rows": 1,
             "models": 1,
-            "ms": 0.01,
+            "ms": 0.03,
             "plan": "pa5082ec918"
           },
           {
@@ -5403,7 +5403,7 @@
             "repeat_of": null,
             "rows": 0,
             "models": 0,
-            "ms": 0.01,
+            "ms": 0.02,
             "plan": "pfa7816244d"
           },
           {
@@ -5416,7 +5416,7 @@
             "repeat_of": null,
             "rows": 1,
             "models": 1,
-            "ms": 0.04,
+            "ms": 0.07,
             "plan": "pb5ad5aec20"
           },
           {
@@ -5429,7 +5429,7 @@
             "repeat_of": null,
             "rows": 1,
             "models": 1,
-            "ms": 0.02,
+            "ms": 0.04,
             "plan": "pc71a3db320"
           }
         ]
@@ -5437,7 +5437,7 @@
       "members: open": {
         "queries": 6,
         "rows": 25,
-        "sql_ms": 0.16,
+        "sql_ms": 0.32,
         "exact_repeats": 0,
         "phases": {
           "application": 6
@@ -5453,7 +5453,7 @@
             "repeat_of": null,
             "rows": 1,
             "models": 1,
-            "ms": 0.01,
+            "ms": 0.03,
             "plan": "pa5082ec918"
           },
           {
@@ -5466,7 +5466,7 @@
             "repeat_of": null,
             "rows": 1,
             "models": 1,
-            "ms": 0.04,
+            "ms": 0.08,
             "plan": "pb5ad5aec20"
           },
           {
@@ -5479,7 +5479,7 @@
             "repeat_of": null,
             "rows": 1,
             "models": 0,
-            "ms": 0.01,
+            "ms": 0.03,
             "plan": "pda44ee26bd"
           },
           {
@@ -5492,7 +5492,7 @@
             "repeat_of": null,
             "rows": 11,
             "models": 11,
-            "ms": 0.06,
+            "ms": 0.12,
             "plan": "p328ffa53b5"
           },
           {
@@ -5505,7 +5505,7 @@
             "repeat_of": null,
             "rows": 10,
             "models": 10,
-            "ms": 0.02,
+            "ms": 0.03,
             "plan": "p75e8c70323"
           },
           {
@@ -5518,7 +5518,7 @@
             "repeat_of": null,
             "rows": 1,
             "models": 1,
-            "ms": 0.02,
+            "ms": 0.03,
             "plan": "pc71a3db320"
           }
         ]
@@ -5526,7 +5526,7 @@
       "members: refresh": {
         "queries": 5,
         "rows": 23,
-        "sql_ms": 0.08,
+        "sql_ms": 0.15,
         "exact_repeats": 0,
         "phases": {
           "restoration": 2,
@@ -5543,7 +5543,7 @@
             "repeat_of": null,
             "rows": 1,
             "models": 1,
-            "ms": 0.01,
+            "ms": 0.02,
             "plan": "pec1242b224"
           },
           {
@@ -5556,7 +5556,7 @@
             "repeat_of": null,
             "rows": 1,
             "models": 0,
-            "ms": 0.02,
+            "ms": 0.03,
             "plan": "pda44ee26bd"
           },
           {
@@ -5569,7 +5569,7 @@
             "repeat_of": null,
             "rows": 10,
             "models": 10,
-            "ms": 0.02,
+            "ms": 0.04,
             "plan": "p8be56df461"
           },
           {
@@ -5582,7 +5582,7 @@
             "repeat_of": null,
             "rows": 10,
             "models": 10,
-            "ms": 0.01,
+            "ms": 0.03,
             "plan": "p75e8c70323"
           },
           {
@@ -5595,7 +5595,7 @@
             "repeat_of": null,
             "rows": 1,
             "models": 1,
-            "ms": 0.02,
+            "ms": 0.03,
             "plan": "pc71a3db320"
           }
         ]
@@ -5603,7 +5603,7 @@
       "members: search": {
         "queries": 8,
         "rows": 35,
-        "sql_ms": 0.26,
+        "sql_ms": 0.47,
         "exact_repeats": 0,
         "phases": {
           "restoration": 1,
@@ -5620,7 +5620,7 @@
             "repeat_of": null,
             "rows": 1,
             "models": 1,
-            "ms": 0.01,
+            "ms": 0.02,
             "plan": "pec1242b224"
           },
           {
@@ -5633,7 +5633,7 @@
             "repeat_of": null,
             "rows": 1,
             "models": 0,
-            "ms": 0.02,
+            "ms": 0.03,
             "plan": "pda44ee26bd"
           },
           {
@@ -5646,7 +5646,7 @@
             "repeat_of": null,
             "rows": 1,
             "models": 0,
-            "ms": 0.03,
+            "ms": 0.05,
             "plan": "p2f65e2cac1"
           },
           {
@@ -5659,7 +5659,7 @@
             "repeat_of": null,
             "rows": 9,
             "models": 0,
-            "ms": 0.02,
+            "ms": 0.04,
             "plan": "pcd85777d5b"
           },
           {
@@ -5672,7 +5672,7 @@
             "repeat_of": null,
             "rows": 1,
             "models": 0,
-            "ms": 0.01,
+            "ms": 0.02,
             "plan": "p13ac351fdc"
           },
           {
@@ -5685,7 +5685,7 @@
             "repeat_of": null,
             "rows": 11,
             "models": 11,
-            "ms": 0.13,
+            "ms": 0.25,
             "plan": "p40077d4e46"
           },
           {
@@ -5698,7 +5698,7 @@
             "repeat_of": null,
             "rows": 10,
             "models": 10,
-            "ms": 0.02,
+            "ms": 0.03,
             "plan": "p75e8c70323"
           },
           {
@@ -5711,7 +5711,7 @@
             "repeat_of": null,
             "rows": 1,
             "models": 1,
-            "ms": 0.02,
+            "ms": 0.03,
             "plan": "pc71a3db320"
           }
         ]
@@ -5719,7 +5719,7 @@
       "members: load more": {
         "queries": 6,
         "rows": 44,
-        "sql_ms": 0.16,
+        "sql_ms": 0.31,
         "exact_repeats": 0,
         "phases": {
           "restoration": 2,
@@ -5736,7 +5736,7 @@
             "repeat_of": null,
             "rows": 1,
             "models": 1,
-            "ms": 0.01,
+            "ms": 0.02,
             "plan": "pec1242b224"
           },
           {
@@ -5749,7 +5749,7 @@
             "repeat_of": null,
             "rows": 1,
             "models": 0,
-            "ms": 0.02,
+            "ms": 0.03,
             "plan": "pda44ee26bd"
           },
           {
@@ -5762,7 +5762,7 @@
             "repeat_of": null,
             "rows": 10,
             "models": 10,
-            "ms": 0.02,
+            "ms": 0.04,
             "plan": "p8be56df461"
           },
           {
@@ -5775,7 +5775,7 @@
             "repeat_of": null,
             "rows": 11,
             "models": 11,
-            "ms": 0.07,
+            "ms": 0.15,
             "plan": "p328ffa53b5"
           },
           {
@@ -5788,7 +5788,7 @@
             "repeat_of": null,
             "rows": 20,
             "models": 20,
-            "ms": 0.02,
+            "ms": 0.04,
             "plan": "p75e8c70323"
           },
           {
@@ -5801,7 +5801,7 @@
             "repeat_of": null,
             "rows": 1,
             "models": 1,
-            "ms": 0.02,
+            "ms": 0.03,
             "plan": "pc71a3db320"
           }
         ]
@@ -5809,7 +5809,7 @@
       "past members: open": {
         "queries": 9,
         "rows": 37,
-        "sql_ms": 0.2,
+        "sql_ms": 0.38,
         "exact_repeats": 0,
         "phases": {
           "application": 9
@@ -5825,7 +5825,7 @@
             "repeat_of": null,
             "rows": 1,
             "models": 0,
-            "ms": 0.02,
+            "ms": 0.05,
             "plan": "pda44ee26bd"
           },
           {
@@ -5838,7 +5838,7 @@
             "repeat_of": null,
             "rows": 1,
             "models": 1,
-            "ms": 0.01,
+            "ms": 0.03,
             "plan": "pa5082ec918"
           },
           {
@@ -5851,7 +5851,7 @@
             "repeat_of": null,
             "rows": 1,
             "models": 1,
-            "ms": 0.02,
+            "ms": 0.04,
             "plan": "pc71a3db320"
           },
           {
@@ -5877,7 +5877,7 @@
             "repeat_of": null,
             "rows": 11,
             "models": 11,
-            "ms": 0.07,
+            "ms": 0.14,
             "plan": "p328ffa53b5"
           },
           {
@@ -5890,7 +5890,7 @@
             "repeat_of": null,
             "rows": 10,
             "models": 10,
-            "ms": 0.02,
+            "ms": 0.04,
             "plan": "p7588567a62"
           },
           {
@@ -5903,7 +5903,7 @@
             "repeat_of": null,
             "rows": 10,
             "models": 10,
-            "ms": 0.02,
+            "ms": 0.03,
             "plan": "p75e8c70323"
           },
           {
@@ -5916,7 +5916,7 @@
             "repeat_of": null,
             "rows": 1,
             "models": 1,
-            "ms": 0.02,
+            "ms": 0.03,
             "plan": "p5d812cb4dd"
           },
           {
@@ -5937,7 +5937,7 @@
       "past members: refresh": {
         "queries": 10,
         "rows": 37,
-        "sql_ms": 0.16,
+        "sql_ms": 0.28,
         "exact_repeats": 1,
         "phases": {
           "restoration": 2,
@@ -5954,7 +5954,7 @@
             "repeat_of": null,
             "rows": 1,
             "models": 1,
-            "ms": 0.01,
+            "ms": 0.02,
             "plan": "pec1242b224"
           },
           {
@@ -5967,7 +5967,7 @@
             "repeat_of": null,
             "rows": 1,
             "models": 1,
-            "ms": 0.02,
+            "ms": 0.03,
             "plan": "pa5082ec918"
           },
           {
@@ -5993,7 +5993,7 @@
             "repeat_of": null,
             "rows": 1,
             "models": 0,
-            "ms": 0.02,
+            "ms": 0.04,
             "plan": "pda44ee26bd"
           },
           {
@@ -6006,7 +6006,7 @@
             "repeat_of": null,
             "rows": 1,
             "models": 1,
-            "ms": 0.02,
+            "ms": 0.03,
             "plan": "pc71a3db320"
           },
           {
@@ -6019,7 +6019,7 @@
             "repeat_of": null,
             "rows": 10,
             "models": 10,
-            "ms": 0.02,
+            "ms": 0.04,
             "plan": "p8be56df461"
           },
           {
@@ -6032,7 +6032,7 @@
             "repeat_of": null,
             "rows": 10,
             "models": 10,
-            "ms": 0.02,
+            "ms": 0.04,
             "plan": "p7588567a62"
           },
           {
@@ -6045,7 +6045,7 @@
             "repeat_of": null,
             "rows": 10,
             "models": 10,
-            "ms": 0.01,
+            "ms": 0.03,
             "plan": "p75e8c70323"
           },
           {
@@ -6058,7 +6058,7 @@
             "repeat_of": null,
             "rows": 1,
             "models": 1,
-            "ms": 0.02,
+            "ms": 0.03,
             "plan": "p5d812cb4dd"
           },
           {
@@ -6079,7 +6079,7 @@
       "add members, 5 selected: refresh": {
         "queries": 11,
         "rows": 11,
-        "sql_ms": 0.12,
+        "sql_ms": 0.34,
         "exact_repeats": 2,
         "phases": {
           "restoration": 6,
@@ -6096,7 +6096,7 @@
             "repeat_of": null,
             "rows": 1,
             "models": 1,
-            "ms": 0.01,
+            "ms": 0.04,
             "plan": "pec1242b224"
           },
           {
@@ -6109,7 +6109,7 @@
             "repeat_of": null,
             "rows": 1,
             "models": 1,
-            "ms": 0.02,
+            "ms": 0.06,
             "plan": "pc71a3db320"
           },
           {
@@ -6122,7 +6122,7 @@
             "repeat_of": null,
             "rows": 1,
             "models": 1,
-            "ms": 0.01,
+            "ms": 0.03,
             "plan": "pa5082ec918"
           },
           {
@@ -6148,7 +6148,7 @@
             "repeat_of": null,
             "rows": 1,
             "models": 0,
-            "ms": 0.01,
+            "ms": 0.06,
             "plan": "pda44ee26bd"
           },
           {
@@ -6161,7 +6161,7 @@
             "repeat_of": 2,
             "rows": 1,
             "models": 1,
-            "ms": 0.01,
+            "ms": 0.05,
             "plan": "pc71a3db320"
           },
           {
@@ -6174,7 +6174,7 @@
             "repeat_of": null,
             "rows": 1,
             "models": 1,
-            "ms": 0.01,
+            "ms": 0.02,
             "plan": "p75e8c70323"
           },
           {
@@ -6213,7 +6213,7 @@
             "repeat_of": null,
             "rows": 1,
             "models": 1,
-            "ms": 0.01,
+            "ms": 0.03,
             "plan": "p75e8c70323"
           },
           {
@@ -6226,7 +6226,7 @@
             "repeat_of": null,
             "rows": 1,
             "models": 1,
-            "ms": 0.01,
+            "ms": 0.02,
             "plan": "p75e8c70323"
           }
         ]
@@ -6234,7 +6234,7 @@
       "invite dialog (lobby): open": {
         "queries": 8,
         "rows": 16,
-        "sql_ms": 0.14,
+        "sql_ms": 0.31,
         "exact_repeats": 0,
         "phases": {
           "application": 8
@@ -6250,7 +6250,7 @@
             "repeat_of": null,
             "rows": 1,
             "models": 1,
-            "ms": 0.01,
+            "ms": 0.04,
             "plan": "p639793723e"
           },
           {
@@ -6263,7 +6263,7 @@
             "repeat_of": null,
             "rows": 1,
             "models": 1,
-            "ms": 0.01,
+            "ms": 0.02,
             "plan": "p96359b07b8"
           },
           {
@@ -6276,7 +6276,7 @@
             "repeat_of": null,
             "rows": 0,
             "models": 0,
-            "ms": 0.01,
+            "ms": 0.02,
             "plan": "pfa7816244d"
           },
           {
@@ -6289,7 +6289,7 @@
             "repeat_of": null,
             "rows": 1,
             "models": 1,
-            "ms": 0.04,
+            "ms": 0.08,
             "plan": "pb5ad5aec20"
           },
           {
@@ -6302,7 +6302,7 @@
             "repeat_of": null,
             "rows": 1,
             "models": 0,
-            "ms": 0.01,
+            "ms": 0.03,
             "plan": "pda44ee26bd"
           },
           {
@@ -6315,7 +6315,7 @@
             "repeat_of": null,
             "rows": 0,
             "models": 0,
-            "ms": 0.01,
+            "ms": 0.02,
             "plan": "p390b87075a"
           },
           {
@@ -6328,7 +6328,7 @@
             "repeat_of": null,
             "rows": 6,
             "models": 6,
-            "ms": 0.04,
+            "ms": 0.07,
             "plan": "pd96a44a0b1"
           },
           {
@@ -6341,7 +6341,7 @@
             "repeat_of": null,
             "rows": 6,
             "models": 6,
-            "ms": 0.01,
+            "ms": 0.03,
             "plan": "p75e8c70323"
           }
         ]
@@ -6349,7 +6349,7 @@
       "invite page: GET": {
         "queries": 9,
         "rows": 15,
-        "sql_ms": 0.14,
+        "sql_ms": 0.3,
         "exact_repeats": 0,
         "phases": {
           "application": 9
@@ -6365,7 +6365,7 @@
             "repeat_of": null,
             "rows": 1,
             "models": 1,
-            "ms": 0.01,
+            "ms": 0.03,
             "plan": "p639793723e"
           },
           {
@@ -6378,7 +6378,7 @@
             "repeat_of": null,
             "rows": 1,
             "models": 1,
-            "ms": 0.01,
+            "ms": 0.02,
             "plan": "p96359b07b8"
           },
           {
@@ -6391,7 +6391,7 @@
             "repeat_of": null,
             "rows": 1,
             "models": 1,
-            "ms": 0.04,
+            "ms": 0.07,
             "plan": "pb5ad5aec20"
           },
           {
@@ -6404,7 +6404,7 @@
             "repeat_of": null,
             "rows": 1,
             "models": 0,
-            "ms": 0.01,
+            "ms": 0.03,
             "plan": "pda44ee26bd"
           },
           {
@@ -6430,7 +6430,7 @@
             "repeat_of": null,
             "rows": 0,
             "models": 0,
-            "ms": 0.01,
+            "ms": 0.02,
             "plan": "p390b87075a"
           },
           {
@@ -6443,7 +6443,7 @@
             "repeat_of": null,
             "rows": 5,
             "models": 5,
-            "ms": 0.03,
+            "ms": 0.07,
             "plan": "pd96a44a0b1"
           },
           {
@@ -6456,7 +6456,7 @@
             "repeat_of": null,
             "rows": 5,
             "models": 5,
-            "ms": 0.01,
+            "ms": 0.03,
             "plan": "p75e8c70323"
           },
           {
@@ -6469,7 +6469,7 @@
             "repeat_of": null,
             "rows": 0,
             "models": 0,
-            "ms": 0.01,
+            "ms": 0.02,
             "plan": "pfa7816244d"
           }
         ]
