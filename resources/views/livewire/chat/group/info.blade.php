@@ -1,4 +1,4 @@
-<div id="group-info-modal" class="bg-[var(--wc-light-primary)] dark:bg-[var(--wc-dark-primary)]     min-h-screen">
+<div id="{{ $this->wirechatElementId('group-info-modal') }}" class="bg-[var(--wc-light-primary)] dark:bg-[var(--wc-dark-primary)]     min-h-screen">
     <x-wirechat::live :config="$this->liveUpdatesConfig()" />
 
 
@@ -22,19 +22,19 @@
                 <section class="mx-auto items-center justify-center grid">
                     <div @dusk="edit_avatar_label" class="relative  h-32 w-32 overflow-clip mx-auto rounded-full has-focus-visible:ring-2 has-focus-visible:ring-primary-500">
 
-                        <label wire:target="photo" wire:loading.class="cursor-not-allowed" for="photo"
+                        <label wire:target="photo" wire:loading.class="cursor-not-allowed" for="{{ $this->wirechatElementId('photo') }}"
                             class=" cursor-pointer w-full h-full">
                             <x-wirechat::avatar wire:loading.class="cursor-not-allowed" group="{{ $isGroup }}"
                                 :src="$cover_url" class="w-full h-full absolute inset-0" />
                         </label>
-                        <input accept=".jpg,.jpeg,.png,.webp" wire:loading.attr="disabled" id="photo"
+                        <input accept=".jpg,.jpeg,.png,.webp" wire:loading.attr="disabled" id="{{ $this->wirechatElementId('photo') }}"
                             wire:model="photo" dusk="add_photo_field" type="file" class="sr-only" aria-label="{{ __('wirechat::chat.accessibility.group_photo') }}">
 
 
                         @if (empty($cover_url))
                             {{-- penceil --}}
                             <label wire:target="photo" wire:loading.class="cursor-not-allowed"
-                                wire:loading.class.remove="cursor-pointer" for="photo"
+                                wire:loading.class.remove="cursor-pointer" for="{{ $this->wirechatElementId('photo') }}"
                                 class=" cursor-pointer bottom-0 inset-x-0 bg-gray-500/40 hover:bg-gray-500/80 dark:bg-white/40 dark:hover:bg-gray-700  transition-colors text-gray-600 flex items-center justify-center  absolute ">
                                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"
                                     class="size-6  w-5 h-5">
@@ -76,7 +76,7 @@
                                 <h4 dusk="form_group_name_when_not_editing" class="font-medium  wrap-anywhere   whitespace-pre-line   text-2xl ">{{ $storedDetails['name'] ?? '' }} </h4>
                             </div>
 
-                            <input x-cloak maxlength="120" x-show="editing" id='groupName' type="text" aria-label="{{ __('wirechat::chat.group.info.inputs.name.label') }}"
+                            <input x-cloak maxlength="120" x-show="editing" id="{{ $this->wirechatElementId('groupName') }}" type="text" aria-label="{{ __('wirechat::chat.group.info.inputs.name.label') }}"
                                 wire:model='groupName'
                                 class="resize-none text-2xl font-medium  border-0 px-0 py-0 py-0 border-b border-[var(--wc-light-border)] dark:border-[var(--wc-dark-border)]  bg-inherit dark:text-white outline-hidden w-full focus:outline-hidden  focus:ring-0 hover:ring-0">
 
@@ -135,7 +135,7 @@
                                 @endif
                             </div>
 
-                            <textarea x-ref="groupDescriptionInput" x-cloak maxlength="500" x-show="editing" id='description' type="text" aria-label="{{ __('wirechat::chat.group.info.inputs.description.label') }}" wire:model.live.blur='description'
+                            <textarea x-ref="groupDescriptionInput" x-cloak maxlength="500" x-show="editing" id="{{ $this->wirechatElementId('description') }}" type="text" aria-label="{{ __('wirechat::chat.group.info.inputs.description.label') }}" wire:model.live.blur='description'
                                 class="resize-none font-medium w-full border-0 px-0 py-0 py-0 border-b border-[var(--wc-light-border)] dark:border-[var(--wc-dark-border)] bg-inherit dark:text-white outline-hidden w-full focus:outline-hidden  focus:ring-0 hover:ring-0">
                             </textarea>
 

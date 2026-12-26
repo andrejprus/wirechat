@@ -52,13 +52,16 @@ onClose(event) {
     if (!data.force && event.target !== window && this.$el.contains(event.target)
         && !this.$refs[this.activeId]?.contains(event.target)) return;
 
+    const source = event.target.closest?.('[data-wc-widget]');
     if (this.entriesProperty === 'drawerComponents') {
         const widget = this.$el.closest('[data-wc-widget]');
-        const source = event.target.closest?.('[data-wc-widget]');
         const owner = data.widgetId ?? event.target.closest?.('[data-wc-widget-owner]')?.dataset?.wcWidgetOwner;
         if (source && source !== widget) return;
         if (owner && owner !== widget?.getAttribute('wire:id')) return;
         if (data.panel && this.$wire.panel && this.$wire.panel !== data.panel) return;
+    } else if (source && source.getAttribute('wire:id') !== this.entries[this.activeId]?.modalAttributes?.widgetId) {
+        // A drawer losing access also sends a force-close to the shared page modal.
+        return;
     }
     this.closeDialog(data.force, data.skipPreviousModals, data.destroySkipped);
 },

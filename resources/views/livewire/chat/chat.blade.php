@@ -202,7 +202,7 @@
         {{-- Runs right away: after wire:navigate or a later widget open, window "load" has already fired. --}}
         navigator.serviceWorker?.controller?.postMessage({
             type: 'REGISTER_CHAT',
-            tag: '{{$this->panel()->getId()}}-wirechat-tab'
+            tag: @js($this->panel()->getId().'-wirechat-tab')
         });
 
     </script>

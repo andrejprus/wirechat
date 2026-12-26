@@ -2174,6 +2174,9 @@ class Chat extends Component
 
         $signature = hash_init('xxh128');
         hash_update($signature, serialize([
+            $this->conversation->hasDisappearingTurnedOn(),
+            $this->receiver->wirechat_name ?? null,
+            $this->receiver->wirechat_avatar_url ?? null,
             $group?->getAttributes(),
             $group?->cover?->url,
             $this->authParticipant?->role,
@@ -2187,10 +2190,11 @@ class Chat extends Component
             $panel->hasDownloadAttachmentAction(),
             $panel->hasMessageReactions() ? $panel->getReactionEmojis() : null,
             $panel->hasAttachments(),
-            $panel->hasFileAttachments(),
-            $panel->hasMediaAttachments(),
+            $panel->getMaxUploads(),
+            $panel->hasFileAttachments() ? [$panel->getFileMimes(), $panel->getFileMaxUploadSize()] : null,
+            $panel->hasMediaAttachments() ? [$panel->getMediaMimes(), $panel->getMediaMaxUploadSize()] : null,
             $panel->getMaxMessageLength(),
-            $panel->hasEmojiPicker(),
+            $panel->hasEmojiPicker() ? $panel->emojiPickerPosition() : null,
             $panel->hasHeart(),
         ]));
 

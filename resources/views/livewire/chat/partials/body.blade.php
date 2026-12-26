@@ -637,7 +637,11 @@
                                                 aria-label="{{ __('wirechat::chat.actions.edit_message.heading') }}"
                                                 @if ($errors->has('editBody')) aria-invalid="true" aria-describedby="wc-edit-error-{{ $this->getId() }}" @endif
                                                 x-init="$nextTick(() => { $el.focus(); $el.setSelectionRange($el.value.length, $el.value.length) })"
-                                                x-on:keydown.enter="if (! $event.shiftKey && ! $event.isComposing) { $event.preventDefault(); $wire.updateMessage() }"
+                                                x-on:keydown.enter="
+                                                    if ($event.shiftKey || $event.isComposing || $event.keyCode === 229) return;
+                                                    $event.preventDefault();
+                                                    if (!$event.repeat && !$el.readOnly) $el.form.requestSubmit();
+                                                "
                                                 x-on:keydown.escape.stop.prevent="$wire.cancelEditingMessage()"
                                                 class="w-full resize-none rounded-lg border border-zinc-200 bg-white text-base text-zinc-900 focus:border-primary-500 focus:ring-primary-500 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100"></textarea>
                                             @error('editBody')
@@ -647,7 +651,7 @@
                                                 <button type="button" wire:click="cancelEditingMessage" class="rounded-md px-3 py-1 text-zinc-600 hover:bg-zinc-200 dark:text-zinc-300 dark:hover:bg-zinc-700">
                                                     @lang('wirechat::chat.actions.edit_message.cancel')
                                                 </button>
-                                                <button type="submit" wire:loading.attr="disabled" class="rounded-md bg-primary-600 px-3 py-1 font-medium text-white hover:bg-primary-700">
+                                                <button type="submit" class="rounded-md bg-primary-600 px-3 py-1 font-medium text-white hover:bg-primary-700">
                                                     @lang('wirechat::chat.actions.edit_message.save')
                                                 </button>
                                             </div>

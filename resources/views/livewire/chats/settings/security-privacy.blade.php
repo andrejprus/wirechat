@@ -3,9 +3,9 @@
         dusk="settings-security-privacy-heading" />
 
     <div class="wc-settings-body space-y-6 pt-2">
-        <section class="space-y-3 text-left" aria-labelledby="settings-security-privacy-groups-heading">
+        <section class="space-y-3 text-left" aria-labelledby="{{ $this->wirechatElementId('settings-security-privacy-groups-heading') }}">
             <div class="px-3">
-                <h3 id="settings-security-privacy-groups-heading" class="text-sm font-semibold" dusk="settings-security-privacy-groups-heading">
+                <h3 id="{{ $this->wirechatElementId('settings-security-privacy-groups-heading') }}" class="text-sm font-semibold" dusk="settings-security-privacy-groups-heading">
                     {{ __('wirechat::chats.settings.security_privacy.groups.heading') }}
                 </h3>
                 <p class="mt-1 text-[13px] leading-5 text-zinc-600 dark:text-zinc-400">
@@ -31,8 +31,8 @@
             </div>
         </section>
 
-        <section class="space-y-3 text-left" aria-labelledby="settings-security-privacy-read-receipts-heading">
-            <h3 id="settings-security-privacy-read-receipts-heading" class="px-3 text-sm font-semibold" dusk="settings-security-privacy-read-receipts-heading">
+        <section class="space-y-3 text-left" aria-labelledby="{{ $this->wirechatElementId('settings-security-privacy-read-receipts-heading') }}">
+            <h3 id="{{ $this->wirechatElementId('settings-security-privacy-read-receipts-heading') }}" class="px-3 text-sm font-semibold" dusk="settings-security-privacy-read-receipts-heading">
                 {{ __('wirechat::chats.settings.security_privacy.read_receipts.heading') }}
             </h3>
             <div class="wc-settings-group">
