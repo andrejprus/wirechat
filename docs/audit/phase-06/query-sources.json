@@ -1,6 +1,6 @@
 {
     "files_scanned": 367,
-    "candidate_sites": 1094,
+    "candidate_sites": 1095,
     "files_with_candidates": 108,
     "candidates": {
         "app/Console/Commands/InstallWirechat.php": {
@@ -319,487 +319,487 @@
         "app/Livewire/Account/Profile.php": {
             "save": {
                 "write.update": [
-                    32
+                    36
                 ]
             }
         },
         "app/Livewire/Chat/Chat.php": {
             "removeDeletedMessage": {
                 "read.find": [
-                    209
+                    214
                 ]
             },
             "appendNewMessage": {
                 "read.find": [
-                    261
+                    265
                 ],
                 "indirect.markAsRead": [
-                    273,
-                    276
+                    277,
+                    280
                 ]
             },
             "setReply": {
                 "read.first": [
-                    294
+                    298
                 ],
                 "indirect.belongsToConversation": [
-                    299
+                    303
                 ],
                 "indirect.authParticipant": [
-                    301
+                    305
                 ]
             },
             "deleteConversation": {
                 "indirect.authParticipant": [
-                    328
+                    332
                 ]
             },
             "clearConversation": {
                 "indirect.authParticipant": [
-                    349
+                    353
                 ]
             },
             "exitConversation": {
                 "indirect.isOwnerOf": [
-                    396
+                    400
                 ]
             },
             "rateLimit": {
                 "write.increment": [
-                    421
+                    425
                 ]
             },
             "sendMessage": {
                 "indirect.authParticipant": [
-                    430,
-                    437
+                    434,
+                    441
                 ]
             },
             "sendWithRetryProtection": {
                 "read.get": [
-                    472
+                    476
                 ]
             },
             "sendNewMessage": {
                 "read.value": [
-                    535
+                    539
                 ]
             },
             "reservePendingSlots": {
                 "read.value": [
-                    567
+                    571
                 ]
             },
             "sendRetryKey": {
                 "indirect.authParticipant": [
-                    596
+                    600
                 ]
             },
             "persistSend": {
                 "locking.transaction": [
-                    653
+                    657
                 ],
                 "locking.afterCommit": [
-                    654,
-                    721
+                    658,
+                    725
                 ],
                 "indirect.authParticipant": [
-                    662
+                    666
                 ],
                 "write.create": [
-                    666,
-                    671,
-                    679
+                    670,
+                    675,
+                    683
                 ],
                 "aggregate.exists": [
-                    671,
-                    671,
-                    685
+                    675,
+                    675,
+                    689
                 ],
                 "write.touch": [
-                    692
+                    696
                 ]
             },
             "deleteFailedAttachments": {
                 "write.delete": [
-                    749
+                    753
                 ]
             },
             "deleteForMe": {
                 "read.firstOrFail": [
-                    771
+                    775
                 ],
                 "indirect.belongsToConversation": [
-                    778
+                    782
                 ],
                 "indirect.authParticipant": [
-                    781
+                    785
                 ]
             },
             "deleteForEveryone": {
                 "read.firstOrFail": [
-                    804
+                    808
                 ],
                 "indirect.participant": [
-                    805
+                    809
                 ],
                 "indirect.belongsToConversation": [
-                    819
+                    823
                 ],
                 "write.delete": [
-                    840
+                    844
                 ],
                 "write.forceDelete": [
-                    844
+                    848
                 ]
             },
             "reactToMessage": {
                 "builder.query": [
-                    937,
-                    943
+                    941,
+                    947
                 ],
                 "read.first": [
-                    937
-                ],
-                "write.delete": [
                     941
                 ],
+                "write.delete": [
+                    945
+                ],
                 "write.updateOrCreate": [
-                    943
+                    947
                 ]
             },
             "refreshChangedMessage": {
                 "read.find": [
-                    959
+                    963
                 ]
             },
             "canPostMessages": {
                 "indirect.authParticipant": [
-                    974
+                    978
                 ]
             },
             "resolveActionableMessage": {
                 "indirect.canAccessWirechatPanel": [
-                    1004
+                    1008
                 ],
                 "indirect.belongsToConversation": [
-                    1005
+                    1009
                 ],
                 "builder.whereKey": [
-                    1008
+                    1012
                 ],
                 "read.firstOrFail": [
-                    1008
+                    1012
                 ]
             },
             "resolvePostingParticipant": {
                 "indirect.participant": [
-                    1015
+                    1019
                 ]
             },
             "syncLoadedMessage": {
                 "eager.with": [
-                    1045
+                    1049
                 ],
                 "read.find": [
-                    1046
+                    1050
                 ],
                 "eager.setRelation": [
-                    1059
+                    1063
                 ]
             },
             "pushMessage": {
                 "indirect.markAsRead": [
-                    1103
+                    1107
                 ],
                 "read.get": [
-                    1114
+                    1118
                 ]
             },
             "reloadLoadedWindow": {
                 "read.first": [
-                    1126
+                    1130
                 ],
                 "aggregate.count": [
-                    1139
+                    1143
                 ],
                 "read.chunk": [
-                    1139
+                    1143
                 ],
                 "read.get": [
-                    1140
+                    1144
                 ]
             },
             "prependLoadedMessages": {
                 "read.get": [
-                    1170
+                    1174
                 ]
             },
             "appendLoadedMessages": {
                 "read.get": [
-                    1203
+                    1207
                 ]
             },
             "syncCursorsFromFlat": {
                 "read.first": [
-                    1221
+                    1225
                 ]
             },
             "syncCanLoadFlags": {
                 "read.first": [
-                    1242
+                    1246
                 ],
                 "aggregate.exists": [
-                    1256,
-                    1257
+                    1260,
+                    1261
                 ]
             },
             "loadLatestWindow": {
                 "read.chunk": [
-                    1270,
-                    1273,
-                    1276
+                    1274,
+                    1277,
+                    1280
                 ],
                 "read.get": [
-                    1271
+                    1275
                 ],
                 "aggregate.count": [
-                    1276
+                    1280
                 ]
             },
             "loadWindowRelations": {
                 "eager.loadMissing": [
-                    1294
+                    1298
                 ]
             },
             "notifyPendingRecipient": {
                 "indirect.hasActiveMessageRequest": [
-                    1347
+                    1351
                 ],
                 "eager.with": [
-                    1353
+                    1357
                 ],
                 "read.first": [
-                    1353
+                    1357
                 ]
             },
             "dispatchMessageCreatedEvent": {
                 "indirect.authParticipant": [
-                    1376
+                    1380
                 ],
                 "eager.setRelation": [
-                    1381
+                    1385
                 ]
             },
             "sendLike": {
                 "indirect.authParticipant": [
-                    1394,
-                    1400,
-                    1414
+                    1398,
+                    1404,
+                    1418
                 ],
                 "write.create": [
-                    1412
+                    1416
                 ],
                 "write.save": [
-                    1426
+                    1430
                 ]
             },
             "jumpToMessage": {
                 "indirect.canAccessWirechatPanel": [
-                    1446
+                    1450
                 ],
                 "builder.whereKey": [
-                    1458
+                    1462
                 ],
                 "read.firstOrFail": [
-                    1458
+                    1462
                 ],
                 "read.chunk": [
-                    1461,
-                    1463,
                     1465,
-                    1465,
+                    1467,
                     1469,
-                    1469
+                    1469,
+                    1473,
+                    1473
                 ],
                 "read.get": [
-                    1461,
-                    1463
+                    1465,
+                    1467
                 ],
                 "aggregate.count": [
-                    1469,
-                    1469
+                    1473,
+                    1473
                 ]
             },
             "loadOlder": {
                 "read.chunk": [
-                    1485,
-                    1488,
-                    1491
+                    1489,
+                    1492,
+                    1495
                 ],
                 "read.get": [
-                    1485
+                    1489
                 ],
                 "aggregate.count": [
-                    1491
+                    1495
                 ]
             },
             "loadNewer": {
                 "read.chunk": [
-                    1506,
-                    1514,
-                    1516
+                    1510,
+                    1518,
+                    1520
                 ],
                 "read.get": [
-                    1506
+                    1510
                 ],
                 "aggregate.count": [
-                    1516
+                    1520
                 ],
                 "indirect.markAsRead": [
-                    1520
+                    1524
                 ]
             },
             "initializeConversation": {
                 "read.find": [
-                    1563
+                    1567
                 ],
                 "aggregate.count": [
-                    1576
+                    1580
                 ]
             },
             "initializeParticipants": {
                 "eager.load": [
-                    1605
+                    1609
                 ],
                 "indirect.authParticipant": [
-                    1610,
-                    1616,
-                    1622
+                    1614,
+                    1620,
+                    1626
                 ],
                 "indirect.participant": [
-                    1610
+                    1614
                 ],
                 "indirect.peerParticipant": [
-                    1612
+                    1616
                 ],
                 "indirect.displayPeer": [
-                    1619
+                    1623
                 ],
                 "builder.whereParticipantable": [
-                    1622
+                    1626
                 ],
                 "read.first": [
-                    1622
+                    1626
                 ]
             },
             "finalizeConversationState": {
                 "indirect.markAsRead": [
-                    1630
+                    1634
                 ],
                 "indirect.authParticipant": [
-                    1632,
-                    1634,
-                    1637,
-                    1638
+                    1636,
+                    1638,
+                    1641,
+                    1642
                 ],
                 "write.update": [
-                    1634,
-                    1638
+                    1638,
+                    1642
                 ]
             },
             "handleOpenChat": {
                 "builder.query": [
-                    1670
-                ],
-                "eager.with": [
-                    1673
-                ],
-                "read.first": [
                     1674
                 ],
+                "eager.with": [
+                    1677
+                ],
+                "read.first": [
+                    1678
+                ],
                 "indirect.belongsToConversation": [
-                    1686
+                    1690
                 ]
             },
             "handleOpenChatRateLimit": {
                 "write.increment": [
-                    1769
+                    1773
                 ]
             },
             "syncMessageRequestState": {
                 "indirect.authParticipant": [
-                    1781,
-                    1784
+                    1785,
+                    1788
                 ],
                 "indirect.hasPendingMessageRequestFor": [
-                    1782
+                    1786
                 ],
                 "indirect.hasPendingMessageRequestFrom": [
-                    1786
+                    1790
                 ]
             },
             "refreshConversationContext": {
                 "aggregate.count": [
-                    1813
+                    1817
                 ],
                 "indirect.markAsRead": [
-                    1815
+                    1819
                 ]
             },
             "restoreAccessibleConversation": {
                 "read.find": [
-                    1835
+                    1839
                 ],
                 "indirect.canAccessWirechatPanel": [
-                    1839
+                    1843
                 ]
             },
             "acceptMessageRequest": {
                 "write.touch": [
-                    1869
+                    1873
                 ],
                 "read.value": [
-                    1877
+                    1881
                 ]
             },
             "dismissMessageRequest": {
                 "read.value": [
-                    1901
+                    1905
                 ]
             },
             "handleMessageRequestUpdated": {
                 "read.value": [
-                    1926
+                    1930
                 ]
             },
             "hydrate": {
                 "builder.query": [
-                    1968
+                    1972
                 ],
                 "locking.useWritePdo": [
-                    1968
+                    1972
                 ],
                 "read.find": [
-                    1968
+                    1972
                 ]
             },
             "liveScopes": {
                 "indirect.authParticipant": [
-                    2004
+                    2008
                 ]
             },
             "currentLiveSignature": {
                 "indirect.authParticipant": [
-                    2049
+                    2053
                 ]
             },
             "announceJoinRequests": {
                 "indirect.authParticipant": [
-                    2058
+                    2062
                 ],
                 "indirect.pendingJoinRequestSummary": [
-                    2063
+                    2067
                 ]
             }
         },
@@ -1652,93 +1652,93 @@
         "app/Livewire/Chats/Chats.php": {
             "pendingMessageRequestsCount": {
                 "builder.query": [
-                    179
-                ],
-                "builder.whereHas": [
                     181
                 ],
+                "builder.whereHas": [
+                    182
+                ],
                 "aggregate.count": [
-                    189
+                    190
                 ]
             },
             "conversations": {
                 "builder.query": [
-                    214
-                ],
-                "builder.whereIn": [
                     215
                 ],
-                "builder.whereHasParticipant": [
+                "builder.whereIn": [
                     216
                 ],
+                "builder.whereHasParticipant": [
+                    217
+                ],
                 "builder.withUnreadCountFor": [
-                    220
+                    221
                 ],
                 "builder.withUnreadExistsFor": [
-                    222
+                    223
                 ],
                 "builder.withLastMessageId": [
-                    227
-                ],
-                "read.get": [
                     228
                 ],
-                "eager.load": [
-                    233
+                "read.get": [
+                    229
                 ],
-                "builder.select": [
+                "eager.load": [
                     234
                 ],
+                "builder.select": [
+                    235
+                ],
                 "indirect.participant": [
-                    241
+                    242
                 ],
                 "indirect.peerParticipant": [
-                    242
+                    243
                 ]
             },
             "loadConversationIds": {
                 "builder.newQuery": [
-                    262
-                ],
-                "builder.whereHasParticipant": [
                     263
                 ],
-                "builder.whereIn": [
+                "builder.whereHasParticipant": [
                     264
                 ],
+                "builder.whereIn": [
+                    265
+                ],
                 "builder.addSelect": [
-                    302
+                    303
                 ],
                 "read.get": [
-                    307,
-                    308
+                    308,
+                    309
                 ],
                 "aggregate.count": [
-                    310
+                    311
                 ],
                 "read.pluck": [
-                    314
+                    315
                 ]
             },
             "applySearchConditions": {
                 "builder.whereHas": [
-                    426,
-                    431,
-                    437
+                    427,
+                    432,
+                    438
                 ],
                 "builder.whereParticipantable": [
-                    440
-                ],
-                "builder.whereHasMorph": [
                     441
                 ],
+                "builder.whereHasMorph": [
+                    442
+                ],
                 "builder.orWhereHas": [
-                    446
+                    447
                 ]
             },
             "columnExists": {
                 "schema.getColumnListing": [
-                    458
+                    459
                 ]
             }
         },
@@ -2102,35 +2102,34 @@
         "app/Models/Conversation.php": {
             "__construct": {
                 "builder.table": [
-                    89
+                    90
                 ]
             },
             "booted": {
                 "builder.query": [
-                    103
+                    104
                 ],
                 "builder.whereIn": [
-                    105
+                    106
                 ],
                 "scope.withoutGlobalScopes": [
-                    105,
-                    118,
-                    123
+                    106,
+                    119,
+                    124
                 ],
                 "builder.select": [
-                    105
+                    106
                 ],
                 "write.delete": [
-                    106,
-                    126,
+                    107,
                     129
                 ],
                 "locking.transaction": [
-                    115
+                    116
                 ],
                 "write.forceDelete": [
-                    118,
-                    123
+                    119,
+                    124
                 ],
                 "read.first": [
                     129
@@ -2640,6 +2639,14 @@
             "isAdmin": {
                 "indirect.participant": [
                     1436
+                ]
+            },
+            "deleteConversationActions": {
+                "schema.getSchemaBuilder": [
+                    1451
+                ],
+                "write.delete": [
+                    1457
                 ]
             }
         },

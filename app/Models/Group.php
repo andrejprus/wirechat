@@ -212,8 +212,8 @@ class Group extends Model
     {
         $requests = $this->pendingJoinRequests();
         $model = $requests->getRelated();
-        if ($model->getKeyType() !== 'int') {
-            // Some engines cannot aggregate a UUID key.
+        if (static::class !== self::class || $model::class !== JoinRequest::class || $model->getKeyType() !== 'int') {
+            // Keep host projections and casts. Not every engine can aggregate UUID keys.
             $count = $requests->count();
 
             return [$count, $count ? $requests->latest('id')->value('id') : 0];

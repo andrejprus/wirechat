@@ -153,6 +153,31 @@ class Message extends Model
     }
 
     /**
+     * Match only full, active participant rows fetched for this read. The
+     * caller still loads missing authors through the scoped relationship.
+     *
+     * @internal
+     *
+     * @param  iterable<Message>  $messages
+     * @param  Collection<array-key, Participant>  $participants
+     */
+    public static function matchParticipants(iterable $messages, Collection $participants): void
+    {
+        $byId = $participants->keyBy('id');
+        foreach ($messages as $message) {
+            if ($message::class !== self::class || $message->relationLoaded('participant')) {
+                continue;
+            }
+            $member = $byId->get($message->participant_id);
+            if ($member instanceof Participant && $member::class === Participant::class
+                && $member->conversation_id === $message->conversation_id
+                && $member->getConnectionName() === $message->getConnectionName()) {
+                $message->setRelation('participant', $member);
+            }
+        }
+    }
+
+    /**
      * Accessor to get the actual user (participantable) who sent the message.
      *
      * Since participants are polymorphic (`participantable`), this returns

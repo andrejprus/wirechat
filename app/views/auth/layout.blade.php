@@ -7,14 +7,7 @@
     <title>{{ $title }} - {{ config('app.name') }}</title>
     <link rel="icon" type="image/svg+xml" href="/brand/favicon.svg">
 
-    <script>
-        (() => {
-            const query = window.matchMedia('(prefers-color-scheme: dark)');
-            const apply = () => document.documentElement.classList.toggle('dark', query.matches);
-            apply();
-            query.addEventListener('change', apply);
-        })();
-    </script>
+    <x-wirechat::appearance-script />
 
     @vite(['resources/css/application.scss'])
     @wirechatStyles(panel: 'test')

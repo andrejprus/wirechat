@@ -25,7 +25,9 @@
         "Socket-only PostgreSQL 17.2, MariaDB 11.8.9 and MySQL 8.4.13 probes and memory SQLite passed integer and UUID workflows with both prefixes. MySQL concurrency passed separately, MariaDB reproduces 1020 with snapshot isolation on.",
         "Reran 44 comparable measurements, 36 scaling checks. Added strict marker projections, a probe lifetime check and fixed an observed past-member pagination gap on rejoin. All 116 related cases passed.",
         "Profiled pending recipient notification. Send 32 to 31 and delete 30 to 29 queries, with no change to active private costs. 282 tests passed. Checked 3 disposable SQLite index candidates in 240 assertions.",
-        "Verified the integrated settings layout in Chromium and WebKit. All 26 flag and endonym labels fit the login control at 320px."
+        "Verified the integrated settings layout in Chromium and WebKit. All 26 flag and endonym labels fit the login control at 320px.",
+        "Pending count now uses the sender and recipient indexes on SQLite. 10 of 10000 rows took 0.502 ms before and 0.014 ms after.",
+        "Added a dismissal probe for numeric and UUID conversations. PostgreSQL and MySQL rejected comparing an integer action with a UUID and MariaDB deleted an unrelated fixture. The narrow, schema-aware cleanup passed both key types on all four engines with two prefixes."
     ],
-    "next": "Consolidate profiles, regression limits and per-engine evidence. Verify guards, plans, docs and full checks."
+    "next": "Verify the unprefixed workflows, reconcile the SQL and timings, finish reports and rerun full checks."
 }

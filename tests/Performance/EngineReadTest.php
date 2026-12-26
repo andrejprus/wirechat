@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Livewire\Livewire;
 use LogicException;
+use Wirechat\Wirechat\Enums\Actions;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Livewire\Chat\Chat;
 use Wirechat\Wirechat\Livewire\Chat\Group\Join\Requests;
@@ -180,7 +181,19 @@ class EngineReadTest extends TestCase
         $outgoing = $me->sendMessageRequestTo(User::factory()->create());
         $incoming = User::factory()->create()->sendMessageRequestTo($me);
         $this->assertSame(2, $listComponent->pendingMessageRequestsCount());
+        $action = ['actor_type' => $me->getMorphClass(), 'actor_id' => $me->getKey(), 'type' => Actions::ARCHIVE];
+        $uuid = Str::isUuid((string) $incoming->getKey());
+        $unrelated = Wirechat::actionModelClass()::create($action + [
+            'actionable_id' => $uuid ? (int) substr($incoming->getKey(), 0, 8) : $outgoing->getKey(),
+            'actionable_type' => $incoming->getMorphClass(),
+        ]);
+        $matching = ! $uuid || $db->getDriverName() === 'sqlite' ? $incoming->actions()->create($action) : null;
         $incoming->dismissMessageRequestFor($me, $me);
+        $this->assertModelMissing($incoming);
+        $this->assertModelExists($unrelated);
+        if ($matching) {
+            $this->assertModelMissing($matching);
+        }
         $this->assertSame(1, $listComponent->pendingMessageRequestsCount());
         $this->assertTrue($outgoing->fresh()->hasPendingMessageRequestFrom($me));
 

@@ -14,6 +14,7 @@ use Wirechat\Wirechat\Panel;
 use Wirechat\Wirechat\Traits\InteractsWithWirechat;
 
 /**
+ * @property string $name
  * @property string $email
  */
 class User extends Authenticatable implements MustVerifyEmail, WirechatUser

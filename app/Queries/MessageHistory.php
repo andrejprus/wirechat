@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Message;
+use Wirechat\Wirechat\Models\Participant;
 
 /** Each boundary starts with a fresh, scoped conversation relation. */
 final readonly class MessageHistory
@@ -48,8 +49,9 @@ final readonly class MessageHistory
     /**
      * @param  Collection<int, Message>  $messages
      * @param  array<int, string>  $relations
+     * @param  Collection<array-key, Participant>|null  $directParticipants
      */
-    public static function loadMissing(Collection $messages, array $relations): void
+    public static function loadMissing(Collection $messages, array $relations, ?Collection $directParticipants = null): void
     {
         if ($messages->isEmpty()) {
             return;
@@ -68,6 +70,9 @@ final readonly class MessageHistory
         // discard one of them by key, leaving it to lazy-load in the view.
         $messages->loadMissing('parent');
         $all = $messages->concat($messages->pluck('parent')->filter());
+        if ($directParticipants !== null) {
+            Message::matchParticipants($all, $directParticipants);
+        }
         if (! $reactions) {
             $all->loadMissing(['attachment', 'participant.participantable']);
 

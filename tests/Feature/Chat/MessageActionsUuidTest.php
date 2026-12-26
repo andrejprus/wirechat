@@ -6,6 +6,7 @@ use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Livewire\Livewire;
+use Wirechat\Wirechat\Enums\Actions;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Livewire\Chat\Chat as ChatBox;
 use Wirechat\Wirechat\Models\MessageReaction;
@@ -47,5 +48,26 @@ class MessageActionsUuidTest extends TestCase
         $conversation->delete();
 
         $this->assertSame(0, MessageReaction::count());
+    }
+
+    public function test_dismissing_a_request_removes_only_actions_with_the_full_uuid(): void
+    {
+        Wirechat::getPanel('test')->messageRequests();
+        [$sender, $recipient] = User::factory(2)->create()->all();
+        $request = $sender->sendMessageRequestTo($recipient);
+        $this->assertTrue(Str::isUuid($request->getKey()));
+
+        $attributes = ['actor_type' => $sender->getMorphClass(), 'actor_id' => $sender->getKey(), 'type' => Actions::ARCHIVE];
+        $matching = $request->actions()->create($attributes);
+        $other = Wirechat::actionModelClass()::create($attributes + [
+            'actionable_id' => (int) substr($request->getKey(), 0, 8),
+            'actionable_type' => $request->getMorphClass(),
+        ]);
+
+        $request->dismissMessageRequestFor($recipient);
+
+        $this->assertModelMissing($request);
+        $this->assertModelMissing($matching);
+        $this->assertModelExists($other);
     }
 }

@@ -43,7 +43,7 @@ Open the menu above the chat list and choose **Settings**. The panel provider en
 - Search is local to the window. It matches translated sections and controls without sending the query to the server. Enter opens the first matching setting. Search for **Sound** or **Read receipts** to focus that specific control. A disabled switch takes focus on the surrounding row.
 - Back and Escape return one screen at a time. Back restores the query and the control used to enter the section. Escape in a nonempty search clears it first. Close or a click on the desktop backdrop dismisses the entire window. The chat list regains focus, or the conversation's back link does if the list disappeared during a resize.
 - The notification master switch preserves the four individual preferences while disabled. Privacy controls govern group additions and the sharing of last-read times. Changes use the existing server-side operations.
-- The local application shows the signed-in email under the name. The pencil opens the name editor. Saving trims repeated whitespace and requires a name of at most 255 characters. The address and photo remain read-only. The language dropdown posts one of 26 native names with its flag. Logging out uses the existing POST route.
+- The local application shows the signed-in email under the name. The pencil opens the name editor. Saving trims repeated whitespace and requires a name of at most 255 characters. The address and photo remain read-only. The language dropdown lists 26 native names with flags and submits the selected locale code. Logging out uses the existing POST route.
 - **Appearance** offers System, Light and Dark. The choice applies to chat and authentication pages in the same browser origin and follows changes from other tabs. System also follows the operating system. If storage is blocked, the choice lasts for the current page. The embedded widget follows its host.
 
 ## Integration and upgrades
@@ -67,3 +67,7 @@ node scripts/verify-settings.mjs --all-locales
 ```
 
 The optional browser check requires local Playwright and its Chromium binary. It serves a fresh seeded SQLite database on loopback, builds the assets with broadcasting disabled and removes the temporary directory on exit. Set `WIRECHAT_SETTINGS_SCREENSHOTS` to an output directory to keep the visual results. Omitting `--all-locales` runs the shorter English and Russian flow. The browser check covers keyboard navigation, disabled controls, persistence, the open conversation during resize, a small phone, logout and a 344 × 525 widget.
+
+### Verified on 2026-12-26
+
+The two focused Pest files passed 19 cases with 288 assertions. Chromium covered English and Russian interactions, all 26 language selections, a 1280 × 820 desktop, 390 × 844 and 320 × 480 phone layouts and a 344 × 525 widget. Screenshots confirmed that narrow rows can put the current value on a second line. A browser resize with a draft open kept settings accessible and returned focus to the conversation after closing. The tests used emulated viewports and generated accounts. See the [project register](../TASKS.md#telegram-inspired-settings-acceptance) for the full suite and the pre-existing skip.

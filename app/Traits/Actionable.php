@@ -2,9 +2,9 @@
 
 namespace Wirechat\Wirechat\Traits;
 
-use Wirechat\Wirechat\Models\Action;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Wirechat\Wirechat\Facades\Wirechat;
+use Wirechat\Wirechat\Models\Action;
 
 /**
  * Trait Actionable

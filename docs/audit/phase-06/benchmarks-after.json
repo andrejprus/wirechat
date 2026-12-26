@@ -14,10 +14,10 @@
                 "rows": 30,
                 "queries": 10,
                 "models": 24,
-                "sql_ms": 0.49,
-                "ms": 9.095,
+                "sql_ms": 1,
+                "ms": 18.591,
                 "peak_kb": 857,
-                "bytes": 59790,
+                "bytes": 59852,
                 "snapshot": 950,
                 "ranges": {
                     "queries": {
@@ -29,20 +29,20 @@
                         "max": 24
                     },
                     "sql_ms": {
-                        "min": 0.48,
-                        "max": 0.52
+                        "min": 0.89,
+                        "max": 1.6
                     },
                     "ms": {
-                        "min": 8.789,
-                        "max": 9.368
+                        "min": 16.472,
+                        "max": 28.22
                     },
                     "peak_kb": {
                         "min": 857,
                         "max": 858
                     },
                     "bytes": {
-                        "min": 59790,
-                        "max": 59790
+                        "min": 59852,
+                        "max": 59852
                     },
                     "snapshot": {
                         "min": 950,
@@ -53,46 +53,46 @@
                     {
                         "queries": 10,
                         "models": 24,
-                        "sql_ms": 0.49,
-                        "ms": 9.148,
+                        "sql_ms": 1.6,
+                        "ms": 28.22,
                         "peak_kb": 858,
-                        "bytes": 59790,
+                        "bytes": 59852,
                         "snapshot": 950
                     },
                     {
                         "queries": 10,
                         "models": 24,
-                        "sql_ms": 0.48,
-                        "ms": 8.789,
+                        "sql_ms": 1.06,
+                        "ms": 19.853,
                         "peak_kb": 857,
-                        "bytes": 59790,
+                        "bytes": 59852,
                         "snapshot": 950
                     },
                     {
                         "queries": 10,
                         "models": 24,
-                        "sql_ms": 0.5,
-                        "ms": 9.368,
+                        "sql_ms": 1,
+                        "ms": 18.591,
                         "peak_kb": 857,
-                        "bytes": 59790,
+                        "bytes": 59852,
                         "snapshot": 950
                     },
                     {
                         "queries": 10,
                         "models": 24,
-                        "sql_ms": 0.52,
-                        "ms": 9.095,
+                        "sql_ms": 0.94,
+                        "ms": 17.063,
                         "peak_kb": 857,
-                        "bytes": 59790,
+                        "bytes": 59852,
                         "snapshot": 950
                     },
                     {
                         "queries": 10,
                         "models": 24,
-                        "sql_ms": 0.49,
-                        "ms": 9.033,
+                        "sql_ms": 0.89,
+                        "ms": 16.472,
                         "peak_kb": 857,
-                        "bytes": 59790,
+                        "bytes": 59852,
                         "snapshot": 950
                     }
                 ]
@@ -101,8 +101,8 @@
                 "rows": 25,
                 "queries": 9,
                 "models": 24,
-                "sql_ms": 0.39,
-                "ms": 7.36,
+                "sql_ms": 1.02,
+                "ms": 21.789,
                 "peak_kb": 853,
                 "bytes": 42443,
                 "snapshot": 950,
@@ -116,12 +116,12 @@
                         "max": 24
                     },
                     "sql_ms": {
-                        "min": 0.38,
-                        "max": 0.39
+                        "min": 0.92,
+                        "max": 1.4
                     },
                     "ms": {
-                        "min": 7.237,
-                        "max": 7.484
+                        "min": 18.382,
+                        "max": 27.35
                     },
                     "peak_kb": {
                         "min": 853,
@@ -140,8 +140,8 @@
                     {
                         "queries": 9,
                         "models": 24,
-                        "sql_ms": 0.39,
-                        "ms": 7.36,
+                        "sql_ms": 1.02,
+                        "ms": 18.382,
                         "peak_kb": 853,
                         "bytes": 42443,
                         "snapshot": 950
@@ -149,8 +149,8 @@
                     {
                         "queries": 9,
                         "models": 24,
-                        "sql_ms": 0.39,
-                        "ms": 7.39,
+                        "sql_ms": 1,
+                        "ms": 21.789,
                         "peak_kb": 853,
                         "bytes": 42443,
                         "snapshot": 950
@@ -158,8 +158,8 @@
                     {
                         "queries": 9,
                         "models": 24,
-                        "sql_ms": 0.38,
-                        "ms": 7.267,
+                        "sql_ms": 1.32,
+                        "ms": 24.652,
                         "peak_kb": 853,
                         "bytes": 42443,
                         "snapshot": 950
@@ -167,8 +167,8 @@
                     {
                         "queries": 9,
                         "models": 24,
-                        "sql_ms": 0.39,
-                        "ms": 7.484,
+                        "sql_ms": 1.4,
+                        "ms": 27.35,
                         "peak_kb": 853,
                         "bytes": 42443,
                         "snapshot": 950
@@ -176,8 +176,8 @@
                     {
                         "queries": 9,
                         "models": 24,
-                        "sql_ms": 0.38,
-                        "ms": 7.237,
+                        "sql_ms": 0.92,
+                        "ms": 19.163,
                         "peak_kb": 853,
                         "bytes": 42443,
                         "snapshot": 950
@@ -188,8 +188,8 @@
                 "rows": 30,
                 "queries": 13,
                 "models": 15,
-                "sql_ms": 0.61,
-                "ms": 7.276,
+                "sql_ms": 1.46,
+                "ms": 19.341,
                 "peak_kb": 828,
                 "bytes": 32411,
                 "snapshot": 952,
@@ -203,12 +203,12 @@
                         "max": 15
                     },
                     "sql_ms": {
-                        "min": 0.58,
-                        "max": 0.61
+                        "min": 1.4,
+                        "max": 3.98
                     },
                     "ms": {
-                        "min": 7.103,
-                        "max": 12.228
+                        "min": 16.454,
+                        "max": 39.959
                     },
                     "peak_kb": {
                         "min": 828,
@@ -227,8 +227,8 @@
                     {
                         "queries": 13,
                         "models": 15,
-                        "sql_ms": 0.59,
-                        "ms": 7.233,
+                        "sql_ms": 2.15,
+                        "ms": 29.696,
                         "peak_kb": 828,
                         "bytes": 32411,
                         "snapshot": 952
@@ -236,8 +236,8 @@
                     {
                         "queries": 13,
                         "models": 15,
-                        "sql_ms": 0.61,
-                        "ms": 7.103,
+                        "sql_ms": 3.98,
+                        "ms": 39.959,
                         "peak_kb": 828,
                         "bytes": 32411,
                         "snapshot": 952
@@ -245,8 +245,8 @@
                     {
                         "queries": 13,
                         "models": 15,
-                        "sql_ms": 0.61,
-                        "ms": 7.276,
+                        "sql_ms": 1.4,
+                        "ms": 16.454,
                         "peak_kb": 828,
                         "bytes": 32411,
                         "snapshot": 952
@@ -254,8 +254,8 @@
                     {
                         "queries": 13,
                         "models": 15,
-                        "sql_ms": 0.58,
-                        "ms": 12.228,
+                        "sql_ms": 1.45,
+                        "ms": 17.795,
                         "peak_kb": 828,
                         "bytes": 32411,
                         "snapshot": 952
@@ -263,8 +263,8 @@
                     {
                         "queries": 13,
                         "models": 15,
-                        "sql_ms": 0.61,
-                        "ms": 7.428,
+                        "sql_ms": 1.46,
+                        "ms": 19.341,
                         "peak_kb": 828,
                         "bytes": 32411,
                         "snapshot": 952
@@ -275,8 +275,8 @@
                 "rows": 25,
                 "queries": 9,
                 "models": 24,
-                "sql_ms": 0.37,
-                "ms": 7.34,
+                "sql_ms": 0.72,
+                "ms": 14.602,
                 "peak_kb": 858,
                 "bytes": 42447,
                 "snapshot": 950,
@@ -290,12 +290,12 @@
                         "max": 24
                     },
                     "sql_ms": {
-                        "min": 0.36,
-                        "max": 0.41
+                        "min": 0.7,
+                        "max": 0.82
                     },
                     "ms": {
-                        "min": 7.192,
-                        "max": 7.838
+                        "min": 14.175,
+                        "max": 15.563
                     },
                     "peak_kb": {
                         "min": 858,
@@ -314,8 +314,8 @@
                     {
                         "queries": 9,
                         "models": 24,
-                        "sql_ms": 0.41,
-                        "ms": 7.838,
+                        "sql_ms": 0.77,
+                        "ms": 14.975,
                         "peak_kb": 858,
                         "bytes": 42447,
                         "snapshot": 950
@@ -323,8 +323,8 @@
                     {
                         "queries": 9,
                         "models": 24,
-                        "sql_ms": 0.36,
-                        "ms": 7.246,
+                        "sql_ms": 0.72,
+                        "ms": 14.444,
                         "peak_kb": 858,
                         "bytes": 42447,
                         "snapshot": 950
@@ -332,8 +332,8 @@
                     {
                         "queries": 9,
                         "models": 24,
-                        "sql_ms": 0.39,
-                        "ms": 7.453,
+                        "sql_ms": 0.7,
+                        "ms": 14.175,
                         "peak_kb": 858,
                         "bytes": 42447,
                         "snapshot": 950
@@ -341,8 +341,8 @@
                     {
                         "queries": 9,
                         "models": 24,
-                        "sql_ms": 0.37,
-                        "ms": 7.34,
+                        "sql_ms": 0.71,
+                        "ms": 14.602,
                         "peak_kb": 858,
                         "bytes": 42447,
                         "snapshot": 950
@@ -350,8 +350,8 @@
                     {
                         "queries": 9,
                         "models": 24,
-                        "sql_ms": 0.36,
-                        "ms": 7.192,
+                        "sql_ms": 0.82,
+                        "ms": 15.563,
                         "peak_kb": 858,
                         "bytes": 42447,
                         "snapshot": 950
@@ -362,8 +362,8 @@
                 "rows": 19,
                 "queries": 9,
                 "models": 16,
-                "sql_ms": 0.25,
-                "ms": 11.394,
+                "sql_ms": 0.51,
+                "ms": 20.336,
                 "peak_kb": 870,
                 "bytes": 176396,
                 "snapshot": 1985,
@@ -377,12 +377,12 @@
                         "max": 16
                     },
                     "sql_ms": {
-                        "min": 0.22,
-                        "max": 0.29
+                        "min": 0.48,
+                        "max": 0.53
                     },
                     "ms": {
-                        "min": 10.127,
-                        "max": 11.659
+                        "min": 20.053,
+                        "max": 21.558
                     },
                     "peak_kb": {
                         "min": 870,
@@ -401,8 +401,8 @@
                     {
                         "queries": 9,
                         "models": 16,
-                        "sql_ms": 0.25,
-                        "ms": 10.127,
+                        "sql_ms": 0.53,
+                        "ms": 21.558,
                         "peak_kb": 870,
                         "bytes": 176396,
                         "snapshot": 1985
@@ -410,8 +410,8 @@
                     {
                         "queries": 9,
                         "models": 16,
-                        "sql_ms": 0.22,
-                        "ms": 10.387,
+                        "sql_ms": 0.53,
+                        "ms": 20.336,
                         "peak_kb": 870,
                         "bytes": 176396,
                         "snapshot": 1985
@@ -419,8 +419,8 @@
                     {
                         "queries": 9,
                         "models": 16,
-                        "sql_ms": 0.29,
-                        "ms": 11.659,
+                        "sql_ms": 0.48,
+                        "ms": 20.386,
                         "peak_kb": 870,
                         "bytes": 176396,
                         "snapshot": 1985
@@ -428,8 +428,8 @@
                     {
                         "queries": 9,
                         "models": 16,
-                        "sql_ms": 0.24,
-                        "ms": 11.616,
+                        "sql_ms": 0.51,
+                        "ms": 20.053,
                         "peak_kb": 870,
                         "bytes": 176396,
                         "snapshot": 1985
@@ -437,8 +437,8 @@
                     {
                         "queries": 9,
                         "models": 16,
-                        "sql_ms": 0.28,
-                        "ms": 11.394,
+                        "sql_ms": 0.51,
+                        "ms": 20.252,
                         "peak_kb": 870,
                         "bytes": 176396,
                         "snapshot": 1985
@@ -449,8 +449,8 @@
                 "rows": 20,
                 "queries": 12,
                 "models": 17,
-                "sql_ms": 0.15,
-                "ms": 8.185,
+                "sql_ms": 0.3,
+                "ms": 15.675,
                 "peak_kb": 808,
                 "bytes": 155354,
                 "snapshot": 1985,
@@ -464,12 +464,12 @@
                         "max": 17
                     },
                     "sql_ms": {
-                        "min": 0.14,
-                        "max": 0.15
+                        "min": 0.28,
+                        "max": 0.3
                     },
                     "ms": {
-                        "min": 8.127,
-                        "max": 8.76
+                        "min": 15.535,
+                        "max": 16.657
                     },
                     "peak_kb": {
                         "min": 808,
@@ -488,8 +488,8 @@
                     {
                         "queries": 12,
                         "models": 17,
-                        "sql_ms": 0.15,
-                        "ms": 8.127,
+                        "sql_ms": 0.3,
+                        "ms": 16.657,
                         "peak_kb": 872,
                         "bytes": 155354,
                         "snapshot": 1985
@@ -497,8 +497,8 @@
                     {
                         "queries": 12,
                         "models": 17,
-                        "sql_ms": 0.15,
-                        "ms": 8.168,
+                        "sql_ms": 0.3,
+                        "ms": 15.874,
                         "peak_kb": 808,
                         "bytes": 155354,
                         "snapshot": 1985
@@ -506,8 +506,8 @@
                     {
                         "queries": 12,
                         "models": 17,
-                        "sql_ms": 0.15,
-                        "ms": 8.76,
+                        "sql_ms": 0.29,
+                        "ms": 15.598,
                         "peak_kb": 808,
                         "bytes": 155354,
                         "snapshot": 1985
@@ -515,8 +515,8 @@
                     {
                         "queries": 12,
                         "models": 17,
-                        "sql_ms": 0.14,
-                        "ms": 8.21,
+                        "sql_ms": 0.3,
+                        "ms": 15.675,
                         "peak_kb": 808,
                         "bytes": 155354,
                         "snapshot": 1985
@@ -524,8 +524,8 @@
                     {
                         "queries": 12,
                         "models": 17,
-                        "sql_ms": 0.15,
-                        "ms": 8.185,
+                        "sql_ms": 0.28,
+                        "ms": 15.535,
                         "peak_kb": 808,
                         "bytes": 155354,
                         "snapshot": 1985
@@ -536,8 +536,8 @@
                 "rows": 36,
                 "queries": 14,
                 "models": 33,
-                "sql_ms": 0.36,
-                "ms": 11.993,
+                "sql_ms": 0.7,
+                "ms": 23.643,
                 "peak_kb": 942,
                 "bytes": 198969,
                 "snapshot": 1900,
@@ -551,12 +551,12 @@
                         "max": 33
                     },
                     "sql_ms": {
-                        "min": 0.34,
-                        "max": 0.38
+                        "min": 0.69,
+                        "max": 0.78
                     },
                     "ms": {
-                        "min": 11.929,
-                        "max": 12.953
+                        "min": 22.841,
+                        "max": 23.794
                     },
                     "peak_kb": {
                         "min": 942,
@@ -575,8 +575,8 @@
                     {
                         "queries": 14,
                         "models": 33,
-                        "sql_ms": 0.37,
-                        "ms": 12.953,
+                        "sql_ms": 0.69,
+                        "ms": 23.794,
                         "peak_kb": 942,
                         "bytes": 198969,
                         "snapshot": 1900
@@ -584,8 +584,8 @@
                     {
                         "queries": 14,
                         "models": 33,
-                        "sql_ms": 0.36,
-                        "ms": 12.138,
+                        "sql_ms": 0.73,
+                        "ms": 23.45,
                         "peak_kb": 942,
                         "bytes": 198969,
                         "snapshot": 1900
@@ -593,8 +593,8 @@
                     {
                         "queries": 14,
                         "models": 33,
-                        "sql_ms": 0.36,
-                        "ms": 11.993,
+                        "sql_ms": 0.78,
+                        "ms": 23.643,
                         "peak_kb": 942,
                         "bytes": 198969,
                         "snapshot": 1900
@@ -602,8 +602,8 @@
                     {
                         "queries": 14,
                         "models": 33,
-                        "sql_ms": 0.38,
-                        "ms": 11.929,
+                        "sql_ms": 0.7,
+                        "ms": 23.665,
                         "peak_kb": 947,
                         "bytes": 198969,
                         "snapshot": 1900
@@ -611,8 +611,8 @@
                     {
                         "queries": 14,
                         "models": 33,
-                        "sql_ms": 0.34,
-                        "ms": 11.943,
+                        "sql_ms": 0.7,
+                        "ms": 22.841,
                         "peak_kb": 942,
                         "bytes": 198969,
                         "snapshot": 1900
@@ -623,8 +623,8 @@
                 "rows": 32,
                 "queries": 13,
                 "models": 31,
-                "sql_ms": 0.17,
-                "ms": 9.394,
+                "sql_ms": 0.37,
+                "ms": 18.846,
                 "peak_kb": 869,
                 "bytes": 179003,
                 "snapshot": 1900,
@@ -638,12 +638,12 @@
                         "max": 31
                     },
                     "sql_ms": {
-                        "min": 0.17,
-                        "max": 0.18
+                        "min": 0.34,
+                        "max": 0.62
                     },
                     "ms": {
-                        "min": 9.21,
-                        "max": 9.475
+                        "min": 17.924,
+                        "max": 23.393
                     },
                     "peak_kb": {
                         "min": 869,
@@ -662,8 +662,8 @@
                     {
                         "queries": 13,
                         "models": 31,
-                        "sql_ms": 0.17,
-                        "ms": 9.342,
+                        "sql_ms": 0.37,
+                        "ms": 18.244,
                         "peak_kb": 869,
                         "bytes": 179003,
                         "snapshot": 1900
@@ -671,8 +671,8 @@
                     {
                         "queries": 13,
                         "models": 31,
-                        "sql_ms": 0.17,
-                        "ms": 9.475,
+                        "sql_ms": 0.34,
+                        "ms": 17.924,
                         "peak_kb": 869,
                         "bytes": 179003,
                         "snapshot": 1900
@@ -680,8 +680,8 @@
                     {
                         "queries": 13,
                         "models": 31,
-                        "sql_ms": 0.18,
-                        "ms": 9.394,
+                        "sql_ms": 0.36,
+                        "ms": 18.846,
                         "peak_kb": 933,
                         "bytes": 179003,
                         "snapshot": 1900
@@ -689,8 +689,8 @@
                     {
                         "queries": 13,
                         "models": 31,
-                        "sql_ms": 0.17,
-                        "ms": 9.21,
+                        "sql_ms": 0.37,
+                        "ms": 20.568,
                         "peak_kb": 869,
                         "bytes": 179003,
                         "snapshot": 1900
@@ -698,8 +698,8 @@
                     {
                         "queries": 13,
                         "models": 31,
-                        "sql_ms": 0.18,
-                        "ms": 9.394,
+                        "sql_ms": 0.62,
+                        "ms": 23.393,
                         "peak_kb": 869,
                         "bytes": 179003,
                         "snapshot": 1900
@@ -710,8 +710,8 @@
                 "rows": 35,
                 "queries": 17,
                 "models": 32,
-                "sql_ms": 0.33,
-                "ms": 11.851,
+                "sql_ms": 1.02,
+                "ms": 37.357,
                 "peak_kb": 977,
                 "bytes": 189730,
                 "snapshot": 2081,
@@ -725,12 +725,12 @@
                         "max": 32
                     },
                     "sql_ms": {
-                        "min": 0.31,
-                        "max": 0.34
+                        "min": 0.74,
+                        "max": 1.23
                     },
                     "ms": {
-                        "min": 11.821,
-                        "max": 12.19
+                        "min": 27.462,
+                        "max": 320.598
                     },
                     "peak_kb": {
                         "min": 977,
@@ -749,8 +749,8 @@
                     {
                         "queries": 17,
                         "models": 32,
-                        "sql_ms": 0.33,
-                        "ms": 12.19,
+                        "sql_ms": 1.23,
+                        "ms": 36.705,
                         "peak_kb": 977,
                         "bytes": 189730,
                         "snapshot": 2081
@@ -758,8 +758,8 @@
                     {
                         "queries": 17,
                         "models": 32,
-                        "sql_ms": 0.34,
-                        "ms": 12.027,
+                        "sql_ms": 1.02,
+                        "ms": 37.357,
                         "peak_kb": 977,
                         "bytes": 189730,
                         "snapshot": 2081
@@ -767,8 +767,8 @@
                     {
                         "queries": 17,
                         "models": 32,
-                        "sql_ms": 0.33,
-                        "ms": 11.84,
+                        "sql_ms": 1.02,
+                        "ms": 38.293,
                         "peak_kb": 977,
                         "bytes": 189730,
                         "snapshot": 2081
@@ -776,8 +776,8 @@
                     {
                         "queries": 17,
                         "models": 32,
-                        "sql_ms": 0.32,
-                        "ms": 11.821,
+                        "sql_ms": 0.86,
+                        "ms": 27.462,
                         "peak_kb": 977,
                         "bytes": 189730,
                         "snapshot": 2081
@@ -785,8 +785,8 @@
                     {
                         "queries": 17,
                         "models": 32,
-                        "sql_ms": 0.31,
-                        "ms": 11.851,
+                        "sql_ms": 0.74,
+                        "ms": 320.598,
                         "peak_kb": 977,
                         "bytes": 189730,
                         "snapshot": 2081
@@ -797,8 +797,8 @@
                 "rows": 48,
                 "queries": 16,
                 "models": 45,
-                "sql_ms": 0.39,
-                "ms": 16.714,
+                "sql_ms": 1.1,
+                "ms": 40.94,
                 "peak_kb": 1183,
                 "bytes": 301600,
                 "snapshot": 2221,
@@ -812,12 +812,12 @@
                         "max": 45
                     },
                     "sql_ms": {
-                        "min": 0.33,
-                        "max": 0.4
+                        "min": 0.79,
+                        "max": 1.87
                     },
                     "ms": {
-                        "min": 16.462,
-                        "max": 16.824
+                        "min": 33.528,
+                        "max": 73.023
                     },
                     "peak_kb": {
                         "min": 1183,
@@ -836,8 +836,8 @@
                     {
                         "queries": 16,
                         "models": 45,
-                        "sql_ms": 0.35,
-                        "ms": 16.824,
+                        "sql_ms": 1.56,
+                        "ms": 62.495,
                         "peak_kb": 1183,
                         "bytes": 301600,
                         "snapshot": 2221
@@ -845,8 +845,8 @@
                     {
                         "queries": 16,
                         "models": 45,
-                        "sql_ms": 0.39,
-                        "ms": 16.783,
+                        "sql_ms": 1.1,
+                        "ms": 38.519,
                         "peak_kb": 1183,
                         "bytes": 301600,
                         "snapshot": 2221
@@ -854,8 +854,8 @@
                     {
                         "queries": 16,
                         "models": 45,
-                        "sql_ms": 0.4,
-                        "ms": 16.714,
+                        "sql_ms": 0.81,
+                        "ms": 33.528,
                         "peak_kb": 1183,
                         "bytes": 301600,
                         "snapshot": 2221
@@ -863,8 +863,8 @@
                     {
                         "queries": 16,
                         "models": 45,
-                        "sql_ms": 0.33,
-                        "ms": 16.462,
+                        "sql_ms": 0.79,
+                        "ms": 40.94,
                         "peak_kb": 1183,
                         "bytes": 301600,
                         "snapshot": 2221
@@ -872,8 +872,8 @@
                     {
                         "queries": 16,
                         "models": 45,
-                        "sql_ms": 0.39,
-                        "ms": 16.689,
+                        "sql_ms": 1.87,
+                        "ms": 73.023,
                         "peak_kb": 1183,
                         "bytes": 301600,
                         "snapshot": 2221
@@ -884,8 +884,8 @@
                 "rows": 71,
                 "queries": 20,
                 "models": 70,
-                "sql_ms": 0.28,
-                "ms": 26.396,
+                "sql_ms": 0.67,
+                "ms": 52.564,
                 "peak_kb": 1924,
                 "bytes": 548682,
                 "snapshot": 3026,
@@ -899,12 +899,12 @@
                         "max": 70
                     },
                     "sql_ms": {
-                        "min": 0.27,
-                        "max": 0.29
+                        "min": 0.53,
+                        "max": 1.07
                     },
                     "ms": {
-                        "min": 25.629,
-                        "max": 28.752
+                        "min": 50.027,
+                        "max": 77.789
                     },
                     "peak_kb": {
                         "min": 1924,
@@ -923,8 +923,8 @@
                     {
                         "queries": 20,
                         "models": 70,
-                        "sql_ms": 0.29,
-                        "ms": 27.277,
+                        "sql_ms": 0.55,
+                        "ms": 50.027,
                         "peak_kb": 1924,
                         "bytes": 548682,
                         "snapshot": 3026
@@ -932,8 +932,8 @@
                     {
                         "queries": 20,
                         "models": 70,
-                        "sql_ms": 0.28,
-                        "ms": 26.219,
+                        "sql_ms": 1.07,
+                        "ms": 77.789,
                         "peak_kb": 1924,
                         "bytes": 548682,
                         "snapshot": 3026
@@ -941,8 +941,8 @@
                     {
                         "queries": 20,
                         "models": 70,
-                        "sql_ms": 0.27,
-                        "ms": 26.396,
+                        "sql_ms": 0.67,
+                        "ms": 52.564,
                         "peak_kb": 1924,
                         "bytes": 548682,
                         "snapshot": 3026
@@ -950,8 +950,8 @@
                     {
                         "queries": 20,
                         "models": 70,
-                        "sql_ms": 0.27,
-                        "ms": 25.629,
+                        "sql_ms": 0.53,
+                        "ms": 51.854,
                         "peak_kb": 1924,
                         "bytes": 548682,
                         "snapshot": 3026
@@ -959,8 +959,8 @@
                     {
                         "queries": 20,
                         "models": 70,
-                        "sql_ms": 0.28,
-                        "ms": 28.752,
+                        "sql_ms": 0.68,
+                        "ms": 65.691,
                         "peak_kb": 1924,
                         "bytes": 548682,
                         "snapshot": 3026
@@ -971,8 +971,8 @@
                 "rows": 16,
                 "queries": 9,
                 "models": 14,
-                "sql_ms": 0.23,
-                "ms": 3.207,
+                "sql_ms": 0.46,
+                "ms": 6.03,
                 "peak_kb": 7446,
                 "bytes": 3708,
                 "snapshot": 1900,
@@ -986,12 +986,12 @@
                         "max": 14
                     },
                     "sql_ms": {
-                        "min": 0.2,
-                        "max": 0.24
+                        "min": 0.37,
+                        "max": 0.83
                     },
                     "ms": {
-                        "min": 2.868,
-                        "max": 3.311
+                        "min": 5.195,
+                        "max": 9.408
                     },
                     "peak_kb": {
                         "min": 7446,
@@ -1010,8 +1010,8 @@
                     {
                         "queries": 9,
                         "models": 14,
-                        "sql_ms": 0.21,
-                        "ms": 3.032,
+                        "sql_ms": 0.83,
+                        "ms": 9.408,
                         "peak_kb": 7446,
                         "bytes": 3708,
                         "snapshot": 1900
@@ -1019,8 +1019,8 @@
                     {
                         "queries": 9,
                         "models": 14,
-                        "sql_ms": 0.2,
-                        "ms": 2.868,
+                        "sql_ms": 0.49,
+                        "ms": 6.782,
                         "peak_kb": 7446,
                         "bytes": 3708,
                         "snapshot": 1900
@@ -1028,8 +1028,8 @@
                     {
                         "queries": 9,
                         "models": 14,
-                        "sql_ms": 0.23,
-                        "ms": 3.224,
+                        "sql_ms": 0.38,
+                        "ms": 5.785,
                         "peak_kb": 7446,
                         "bytes": 3708,
                         "snapshot": 1900
@@ -1037,8 +1037,8 @@
                     {
                         "queries": 9,
                         "models": 14,
-                        "sql_ms": 0.23,
-                        "ms": 3.207,
+                        "sql_ms": 0.46,
+                        "ms": 6.03,
                         "peak_kb": 7446,
                         "bytes": 3708,
                         "snapshot": 1900
@@ -1046,8 +1046,8 @@
                     {
                         "queries": 9,
                         "models": 14,
-                        "sql_ms": 0.24,
-                        "ms": 3.311,
+                        "sql_ms": 0.37,
+                        "ms": 5.195,
                         "peak_kb": 7446,
                         "bytes": 3708,
                         "snapshot": 1900
@@ -1058,8 +1058,8 @@
                 "rows": 5,
                 "queries": 6,
                 "models": 4,
-                "sql_ms": 0.11,
-                "ms": 3.248,
+                "sql_ms": 0.14,
+                "ms": 4.68,
                 "peak_kb": 543,
                 "bytes": 21625,
                 "snapshot": 911,
@@ -1073,12 +1073,12 @@
                         "max": 4
                     },
                     "sql_ms": {
-                        "min": 0.1,
-                        "max": 0.13
+                        "min": 0.14,
+                        "max": 0.17
                     },
                     "ms": {
-                        "min": 3.148,
-                        "max": 3.951
+                        "min": 4.472,
+                        "max": 5.579
                     },
                     "peak_kb": {
                         "min": 543,
@@ -1097,8 +1097,8 @@
                     {
                         "queries": 6,
                         "models": 4,
-                        "sql_ms": 0.1,
-                        "ms": 3.148,
+                        "sql_ms": 0.17,
+                        "ms": 5.579,
                         "peak_kb": 543,
                         "bytes": 21625,
                         "snapshot": 911
@@ -1106,8 +1106,8 @@
                     {
                         "queries": 6,
                         "models": 4,
-                        "sql_ms": 0.11,
-                        "ms": 3.951,
+                        "sql_ms": 0.17,
+                        "ms": 4.978,
                         "peak_kb": 543,
                         "bytes": 21625,
                         "snapshot": 911
@@ -1115,8 +1115,8 @@
                     {
                         "queries": 6,
                         "models": 4,
-                        "sql_ms": 0.13,
-                        "ms": 3.732,
+                        "sql_ms": 0.14,
+                        "ms": 4.68,
                         "peak_kb": 543,
                         "bytes": 21625,
                         "snapshot": 911
@@ -1124,8 +1124,8 @@
                     {
                         "queries": 6,
                         "models": 4,
-                        "sql_ms": 0.12,
-                        "ms": 3.248,
+                        "sql_ms": 0.14,
+                        "ms": 4.495,
                         "peak_kb": 543,
                         "bytes": 21625,
                         "snapshot": 911
@@ -1133,8 +1133,8 @@
                     {
                         "queries": 6,
                         "models": 4,
-                        "sql_ms": 0.1,
-                        "ms": 3.157,
+                        "sql_ms": 0.14,
+                        "ms": 4.472,
                         "peak_kb": 543,
                         "bytes": 21625,
                         "snapshot": 911
@@ -1145,8 +1145,8 @@
                 "rows": 24,
                 "queries": 6,
                 "models": 23,
-                "sql_ms": 0.16,
-                "ms": 6.831,
+                "sql_ms": 0.22,
+                "ms": 9.381,
                 "peak_kb": 599,
                 "bytes": 78842,
                 "snapshot": 996,
@@ -1160,12 +1160,12 @@
                         "max": 23
                     },
                     "sql_ms": {
-                        "min": 0.14,
-                        "max": 0.3
+                        "min": 0.21,
+                        "max": 0.24
                     },
                     "ms": {
-                        "min": 6.155,
-                        "max": 10.287
+                        "min": 9.303,
+                        "max": 9.91
                     },
                     "peak_kb": {
                         "min": 599,
@@ -1184,8 +1184,8 @@
                     {
                         "queries": 6,
                         "models": 23,
-                        "sql_ms": 0.15,
-                        "ms": 6.563,
+                        "sql_ms": 0.24,
+                        "ms": 9.91,
                         "peak_kb": 599,
                         "bytes": 78842,
                         "snapshot": 996
@@ -1193,8 +1193,8 @@
                     {
                         "queries": 6,
                         "models": 23,
-                        "sql_ms": 0.14,
-                        "ms": 6.155,
+                        "sql_ms": 0.22,
+                        "ms": 9.524,
                         "peak_kb": 599,
                         "bytes": 78842,
                         "snapshot": 996
@@ -1202,8 +1202,8 @@
                     {
                         "queries": 6,
                         "models": 23,
-                        "sql_ms": 0.16,
-                        "ms": 8.966,
+                        "sql_ms": 0.21,
+                        "ms": 9.303,
                         "peak_kb": 599,
                         "bytes": 78842,
                         "snapshot": 996
@@ -1211,8 +1211,8 @@
                     {
                         "queries": 6,
                         "models": 23,
-                        "sql_ms": 0.3,
-                        "ms": 10.287,
+                        "sql_ms": 0.21,
+                        "ms": 9.381,
                         "peak_kb": 599,
                         "bytes": 78842,
                         "snapshot": 996
@@ -1220,8 +1220,8 @@
                     {
                         "queries": 6,
                         "models": 23,
-                        "sql_ms": 0.16,
-                        "ms": 6.831,
+                        "sql_ms": 0.23,
+                        "ms": 9.324,
                         "peak_kb": 599,
                         "bytes": 78842,
                         "snapshot": 996
@@ -1232,8 +1232,8 @@
                 "rows": 23,
                 "queries": 5,
                 "models": 22,
-                "sql_ms": 0.09,
-                "ms": 5.249,
+                "sql_ms": 0.17,
+                "ms": 9.593,
                 "peak_kb": 597,
                 "bytes": 80600,
                 "snapshot": 996,
@@ -1247,12 +1247,12 @@
                         "max": 22
                     },
                     "sql_ms": {
-                        "min": 0.09,
-                        "max": 0.11
+                        "min": 0.13,
+                        "max": 0.25
                     },
                     "ms": {
-                        "min": 4.923,
-                        "max": 5.503
+                        "min": 9.085,
+                        "max": 14.433
                     },
                     "peak_kb": {
                         "min": 597,
@@ -1271,8 +1271,8 @@
                     {
                         "queries": 5,
                         "models": 22,
-                        "sql_ms": 0.09,
-                        "ms": 5.249,
+                        "sql_ms": 0.13,
+                        "ms": 9.085,
                         "peak_kb": 597,
                         "bytes": 80600,
                         "snapshot": 996
@@ -1280,8 +1280,8 @@
                     {
                         "queries": 5,
                         "models": 22,
-                        "sql_ms": 0.09,
-                        "ms": 5.38,
+                        "sql_ms": 0.17,
+                        "ms": 9.593,
                         "peak_kb": 597,
                         "bytes": 80600,
                         "snapshot": 996
@@ -1289,8 +1289,8 @@
                     {
                         "queries": 5,
                         "models": 22,
-                        "sql_ms": 0.1,
-                        "ms": 5.503,
+                        "sql_ms": 0.18,
+                        "ms": 9.32,
                         "peak_kb": 597,
                         "bytes": 80600,
                         "snapshot": 996
@@ -1298,8 +1298,8 @@
                     {
                         "queries": 5,
                         "models": 22,
-                        "sql_ms": 0.11,
-                        "ms": 5.209,
+                        "sql_ms": 0.17,
+                        "ms": 10.128,
                         "peak_kb": 597,
                         "bytes": 80600,
                         "snapshot": 996
@@ -1307,8 +1307,8 @@
                     {
                         "queries": 5,
                         "models": 22,
-                        "sql_ms": 0.09,
-                        "ms": 4.923,
+                        "sql_ms": 0.25,
+                        "ms": 14.433,
                         "peak_kb": 597,
                         "bytes": 80600,
                         "snapshot": 996
@@ -1319,8 +1319,8 @@
                 "rows": 16,
                 "queries": 8,
                 "models": 4,
-                "sql_ms": 0.16,
-                "ms": 2.548,
+                "sql_ms": 0.32,
+                "ms": 4.711,
                 "peak_kb": 539,
                 "bytes": 15158,
                 "snapshot": 975,
@@ -1334,12 +1334,12 @@
                         "max": 4
                     },
                     "sql_ms": {
-                        "min": 0.16,
-                        "max": 0.16
+                        "min": 0.27,
+                        "max": 0.37
                     },
                     "ms": {
-                        "min": 2.493,
-                        "max": 2.57
+                        "min": 4.431,
+                        "max": 5.454
                     },
                     "peak_kb": {
                         "min": 539,
@@ -1358,8 +1358,8 @@
                     {
                         "queries": 8,
                         "models": 4,
-                        "sql_ms": 0.16,
-                        "ms": 2.57,
+                        "sql_ms": 0.37,
+                        "ms": 5.454,
                         "peak_kb": 539,
                         "bytes": 15158,
                         "snapshot": 975
@@ -1367,8 +1367,8 @@
                     {
                         "queries": 8,
                         "models": 4,
-                        "sql_ms": 0.16,
-                        "ms": 2.548,
+                        "sql_ms": 0.32,
+                        "ms": 4.857,
                         "peak_kb": 539,
                         "bytes": 15158,
                         "snapshot": 975
@@ -1376,8 +1376,8 @@
                     {
                         "queries": 8,
                         "models": 4,
-                        "sql_ms": 0.16,
-                        "ms": 2.551,
+                        "sql_ms": 0.27,
+                        "ms": 4.431,
                         "peak_kb": 539,
                         "bytes": 15158,
                         "snapshot": 975
@@ -1385,8 +1385,8 @@
                     {
                         "queries": 8,
                         "models": 4,
-                        "sql_ms": 0.16,
-                        "ms": 2.493,
+                        "sql_ms": 0.32,
+                        "ms": 4.711,
                         "peak_kb": 539,
                         "bytes": 15158,
                         "snapshot": 975
@@ -1394,8 +1394,8 @@
                     {
                         "queries": 8,
                         "models": 4,
-                        "sql_ms": 0.16,
-                        "ms": 2.516,
+                        "sql_ms": 0.28,
+                        "ms": 4.504,
                         "peak_kb": 539,
                         "bytes": 15158,
                         "snapshot": 975
@@ -1406,8 +1406,8 @@
                 "rows": 23,
                 "queries": 5,
                 "models": 22,
-                "sql_ms": 0.09,
-                "ms": 4.91,
+                "sql_ms": 0.16,
+                "ms": 8.97,
                 "peak_kb": 602,
                 "bytes": 80604,
                 "snapshot": 996,
@@ -1421,12 +1421,12 @@
                         "max": 22
                     },
                     "sql_ms": {
-                        "min": 0.09,
-                        "max": 0.11
+                        "min": 0.15,
+                        "max": 0.2
                     },
                     "ms": {
-                        "min": 4.893,
-                        "max": 5.447
+                        "min": 8.368,
+                        "max": 10.602
                     },
                     "peak_kb": {
                         "min": 602,
@@ -1445,8 +1445,8 @@
                     {
                         "queries": 5,
                         "models": 22,
-                        "sql_ms": 0.09,
-                        "ms": 4.903,
+                        "sql_ms": 0.16,
+                        "ms": 8.488,
                         "peak_kb": 602,
                         "bytes": 80604,
                         "snapshot": 996
@@ -1454,8 +1454,8 @@
                     {
                         "queries": 5,
                         "models": 22,
-                        "sql_ms": 0.09,
-                        "ms": 4.893,
+                        "sql_ms": 0.15,
+                        "ms": 8.368,
                         "peak_kb": 602,
                         "bytes": 80604,
                         "snapshot": 996
@@ -1463,8 +1463,8 @@
                     {
                         "queries": 5,
                         "models": 22,
-                        "sql_ms": 0.09,
-                        "ms": 4.91,
+                        "sql_ms": 0.17,
+                        "ms": 8.97,
                         "peak_kb": 602,
                         "bytes": 80604,
                         "snapshot": 996
@@ -1472,8 +1472,8 @@
                     {
                         "queries": 5,
                         "models": 22,
-                        "sql_ms": 0.09,
-                        "ms": 5.005,
+                        "sql_ms": 0.15,
+                        "ms": 10.602,
                         "peak_kb": 602,
                         "bytes": 80604,
                         "snapshot": 996
@@ -1481,8 +1481,8 @@
                     {
                         "queries": 5,
                         "models": 22,
-                        "sql_ms": 0.11,
-                        "ms": 5.447,
+                        "sql_ms": 0.2,
+                        "ms": 9.69,
                         "peak_kb": 602,
                         "bytes": 80604,
                         "snapshot": 996
@@ -1493,8 +1493,8 @@
                 "rows": 15,
                 "queries": 9,
                 "models": 14,
-                "sql_ms": 0.14,
-                "ms": 3.052,
+                "sql_ms": 0.32,
+                "ms": 6.847,
                 "peak_kb": 325,
                 "bytes": 12062,
                 "snapshot": 924,
@@ -1508,12 +1508,12 @@
                         "max": 14
                     },
                     "sql_ms": {
-                        "min": 0.14,
-                        "max": 0.14
+                        "min": 0.23,
+                        "max": 0.41
                     },
                     "ms": {
-                        "min": 2.958,
-                        "max": 3.099
+                        "min": 5.567,
+                        "max": 7.532
                     },
                     "peak_kb": {
                         "min": 325,
@@ -1532,8 +1532,8 @@
                     {
                         "queries": 9,
                         "models": 14,
-                        "sql_ms": 0.14,
-                        "ms": 3.052,
+                        "sql_ms": 0.23,
+                        "ms": 5.567,
                         "peak_kb": 325,
                         "bytes": 12062,
                         "snapshot": 924
@@ -1541,8 +1541,8 @@
                     {
                         "queries": 9,
                         "models": 14,
-                        "sql_ms": 0.14,
-                        "ms": 3.099,
+                        "sql_ms": 0.32,
+                        "ms": 6.236,
                         "peak_kb": 325,
                         "bytes": 12062,
                         "snapshot": 924
@@ -1550,8 +1550,8 @@
                     {
                         "queries": 9,
                         "models": 14,
-                        "sql_ms": 0.14,
-                        "ms": 3.062,
+                        "sql_ms": 0.41,
+                        "ms": 6.899,
                         "peak_kb": 325,
                         "bytes": 12062,
                         "snapshot": 924
@@ -1559,8 +1559,8 @@
                     {
                         "queries": 9,
                         "models": 14,
-                        "sql_ms": 0.14,
-                        "ms": 2.958,
+                        "sql_ms": 0.32,
+                        "ms": 6.847,
                         "peak_kb": 325,
                         "bytes": 12062,
                         "snapshot": 924
@@ -1568,8 +1568,8 @@
                     {
                         "queries": 9,
                         "models": 14,
-                        "sql_ms": 0.14,
-                        "ms": 2.981,
+                        "sql_ms": 0.38,
+                        "ms": 7.532,
                         "peak_kb": 325,
                         "bytes": 12062,
                         "snapshot": 924
@@ -1580,8 +1580,8 @@
                 "rows": 16,
                 "queries": 10,
                 "models": 15,
-                "sql_ms": 0.13,
-                "ms": 2.736,
+                "sql_ms": 0.26,
+                "ms": 5.818,
                 "peak_kb": 324,
                 "bytes": 12129,
                 "snapshot": 924,
@@ -1595,12 +1595,12 @@
                         "max": 15
                     },
                     "sql_ms": {
-                        "min": 0.12,
-                        "max": 0.15
+                        "min": 0.24,
+                        "max": 0.35
                     },
                     "ms": {
-                        "min": 2.709,
-                        "max": 2.776
+                        "min": 4.778,
+                        "max": 7.061
                     },
                     "peak_kb": {
                         "min": 324,
@@ -1619,8 +1619,8 @@
                     {
                         "queries": 10,
                         "models": 15,
-                        "sql_ms": 0.12,
-                        "ms": 2.735,
+                        "sql_ms": 0.26,
+                        "ms": 7.061,
                         "peak_kb": 324,
                         "bytes": 12129,
                         "snapshot": 924
@@ -1628,8 +1628,8 @@
                     {
                         "queries": 10,
                         "models": 15,
-                        "sql_ms": 0.13,
-                        "ms": 2.709,
+                        "sql_ms": 0.3,
+                        "ms": 6.087,
                         "peak_kb": 324,
                         "bytes": 12129,
                         "snapshot": 924
@@ -1637,8 +1637,8 @@
                     {
                         "queries": 10,
                         "models": 15,
-                        "sql_ms": 0.13,
-                        "ms": 2.746,
+                        "sql_ms": 0.24,
+                        "ms": 4.778,
                         "peak_kb": 324,
                         "bytes": 12129,
                         "snapshot": 924
@@ -1646,8 +1646,8 @@
                     {
                         "queries": 10,
                         "models": 15,
-                        "sql_ms": 0.13,
-                        "ms": 2.736,
+                        "sql_ms": 0.25,
+                        "ms": 4.958,
                         "peak_kb": 324,
                         "bytes": 12129,
                         "snapshot": 924
@@ -1655,8 +1655,8 @@
                     {
                         "queries": 10,
                         "models": 15,
-                        "sql_ms": 0.15,
-                        "ms": 2.776,
+                        "sql_ms": 0.35,
+                        "ms": 5.818,
                         "peak_kb": 324,
                         "bytes": 12129,
                         "snapshot": 924
@@ -1667,8 +1667,8 @@
                 "rows": 11,
                 "queries": 11,
                 "models": 10,
-                "sql_ms": 0.13,
-                "ms": 3.028,
+                "sql_ms": 0.26,
+                "ms": 6.156,
                 "peak_kb": 493,
                 "bytes": 31317,
                 "snapshot": 2281,
@@ -1682,12 +1682,12 @@
                         "max": 10
                     },
                     "sql_ms": {
-                        "min": 0.13,
-                        "max": 0.18
+                        "min": 0.17,
+                        "max": 1.31
                     },
                     "ms": {
-                        "min": 2.743,
-                        "max": 4.02
+                        "min": 5.014,
+                        "max": 8.725
                     },
                     "peak_kb": {
                         "min": 493,
@@ -1706,8 +1706,8 @@
                     {
                         "queries": 11,
                         "models": 10,
-                        "sql_ms": 0.13,
-                        "ms": 2.844,
+                        "sql_ms": 1.31,
+                        "ms": 8.725,
                         "peak_kb": 493,
                         "bytes": 31317,
                         "snapshot": 2281
@@ -1715,8 +1715,26 @@
                     {
                         "queries": 11,
                         "models": 10,
-                        "sql_ms": 0.13,
-                        "ms": 2.743,
+                        "sql_ms": 0.29,
+                        "ms": 6.593,
+                        "peak_kb": 493,
+                        "bytes": 31317,
+                        "snapshot": 2281
+                    },
+                    {
+                        "queries": 11,
+                        "models": 10,
+                        "sql_ms": 0.26,
+                        "ms": 6.156,
+                        "peak_kb": 493,
+                        "bytes": 31317,
+                        "snapshot": 2281
+                    },
+                    {
+                        "queries": 11,
+                        "models": 10,
+                        "sql_ms": 0.17,
+                        "ms": 5.014,
                         "peak_kb": 493,
                         "bytes": 31317,
                         "snapshot": 2281
@@ -1725,25 +1743,7 @@
                         "queries": 11,
                         "models": 10,
                         "sql_ms": 0.18,
-                        "ms": 4.02,
-                        "peak_kb": 493,
-                        "bytes": 31317,
-                        "snapshot": 2281
-                    },
-                    {
-                        "queries": 11,
-                        "models": 10,
-                        "sql_ms": 0.16,
-                        "ms": 3.028,
-                        "peak_kb": 493,
-                        "bytes": 31317,
-                        "snapshot": 2281
-                    },
-                    {
-                        "queries": 11,
-                        "models": 10,
-                        "sql_ms": 0.13,
-                        "ms": 3.423,
+                        "ms": 5.115,
                         "peak_kb": 493,
                         "bytes": 31317,
                         "snapshot": 2281
@@ -1754,8 +1754,8 @@
                 "rows": 16,
                 "queries": 8,
                 "models": 15,
-                "sql_ms": 0.15,
-                "ms": 3.035,
+                "sql_ms": 0.22,
+                "ms": 4.489,
                 "peak_kb": 349,
                 "bytes": 16925,
                 "snapshot": 926,
@@ -1769,12 +1769,12 @@
                         "max": 15
                     },
                     "sql_ms": {
-                        "min": 0.13,
-                        "max": 0.16
+                        "min": 0.2,
+                        "max": 0.22
                     },
                     "ms": {
-                        "min": 2.679,
-                        "max": 3.228
+                        "min": 4.318,
+                        "max": 4.57
                     },
                     "peak_kb": {
                         "min": 349,
@@ -1793,8 +1793,8 @@
                     {
                         "queries": 8,
                         "models": 15,
-                        "sql_ms": 0.15,
-                        "ms": 3.035,
+                        "sql_ms": 0.22,
+                        "ms": 4.495,
                         "peak_kb": 349,
                         "bytes": 16925,
                         "snapshot": 926
@@ -1802,8 +1802,8 @@
                     {
                         "queries": 8,
                         "models": 15,
-                        "sql_ms": 0.14,
-                        "ms": 3.214,
+                        "sql_ms": 0.21,
+                        "ms": 4.57,
                         "peak_kb": 349,
                         "bytes": 16925,
                         "snapshot": 926
@@ -1811,8 +1811,8 @@
                     {
                         "queries": 8,
                         "models": 15,
-                        "sql_ms": 0.16,
-                        "ms": 3.228,
+                        "sql_ms": 0.22,
+                        "ms": 4.354,
                         "peak_kb": 349,
                         "bytes": 16925,
                         "snapshot": 926
@@ -1820,8 +1820,8 @@
                     {
                         "queries": 8,
                         "models": 15,
-                        "sql_ms": 0.13,
-                        "ms": 2.679,
+                        "sql_ms": 0.2,
+                        "ms": 4.318,
                         "peak_kb": 349,
                         "bytes": 16925,
                         "snapshot": 926
@@ -1829,8 +1829,8 @@
                     {
                         "queries": 8,
                         "models": 15,
-                        "sql_ms": 0.15,
-                        "ms": 2.754,
+                        "sql_ms": 0.22,
+                        "ms": 4.489,
                         "peak_kb": 349,
                         "bytes": 16925,
                         "snapshot": 926
@@ -1841,8 +1841,8 @@
                 "rows": 15,
                 "queries": 9,
                 "models": 14,
-                "sql_ms": 0.13,
-                "ms": 2.305,
+                "sql_ms": 0.2,
+                "ms": 3.496,
                 "peak_kb": 320,
                 "bytes": 28511,
                 "snapshot": null,
@@ -1856,12 +1856,12 @@
                         "max": 14
                     },
                     "sql_ms": {
-                        "min": 0.12,
-                        "max": 0.15
+                        "min": 0.2,
+                        "max": 0.22
                     },
                     "ms": {
-                        "min": 2.188,
-                        "max": 2.374
+                        "min": 3.412,
+                        "max": 3.665
                     },
                     "peak_kb": {
                         "min": 320,
@@ -1880,8 +1880,8 @@
                     {
                         "queries": 9,
                         "models": 14,
-                        "sql_ms": 0.12,
-                        "ms": 2.305,
+                        "sql_ms": 0.22,
+                        "ms": 3.648,
                         "peak_kb": 320,
                         "bytes": 28511,
                         "snapshot": null
@@ -1889,8 +1889,8 @@
                     {
                         "queries": 9,
                         "models": 14,
-                        "sql_ms": 0.12,
-                        "ms": 2.188,
+                        "sql_ms": 0.21,
+                        "ms": 3.496,
                         "peak_kb": 320,
                         "bytes": 28511,
                         "snapshot": null
@@ -1898,8 +1898,8 @@
                     {
                         "queries": 9,
                         "models": 14,
-                        "sql_ms": 0.15,
-                        "ms": 2.374,
+                        "sql_ms": 0.2,
+                        "ms": 3.412,
                         "peak_kb": 320,
                         "bytes": 28511,
                         "snapshot": null
@@ -1907,8 +1907,8 @@
                     {
                         "queries": 9,
                         "models": 14,
-                        "sql_ms": 0.15,
-                        "ms": 2.366,
+                        "sql_ms": 0.2,
+                        "ms": 3.665,
                         "peak_kb": 320,
                         "bytes": 28511,
                         "snapshot": null
@@ -1916,8 +1916,8 @@
                     {
                         "queries": 9,
                         "models": 14,
-                        "sql_ms": 0.13,
-                        "ms": 2.235,
+                        "sql_ms": 0.2,
+                        "ms": 3.438,
                         "peak_kb": 320,
                         "bytes": 28511,
                         "snapshot": null
@@ -1941,10 +1941,10 @@
                 "rows": 54,
                 "queries": 8,
                 "models": 42,
-                "sql_ms": 0.59,
-                "ms": 12.166,
+                "sql_ms": 1.96,
+                "ms": 37.853,
                 "peak_kb": 915,
-                "bytes": 83800,
+                "bytes": 83862,
                 "snapshot": 970,
                 "ranges": {
                     "queries": {
@@ -1956,20 +1956,20 @@
                         "max": 42
                     },
                     "sql_ms": {
-                        "min": 0.54,
-                        "max": 3
+                        "min": 1.33,
+                        "max": 2.28
                     },
                     "ms": {
-                        "min": 11.254,
-                        "max": 43.517
+                        "min": 29.387,
+                        "max": 40.242
                     },
                     "peak_kb": {
                         "min": 915,
                         "max": 916
                     },
                     "bytes": {
-                        "min": 83800,
-                        "max": 83800
+                        "min": 83862,
+                        "max": 83862
                     },
                     "snapshot": {
                         "min": 970,
@@ -1980,46 +1980,46 @@
                     {
                         "queries": 8,
                         "models": 42,
-                        "sql_ms": 0.59,
-                        "ms": 11.326,
+                        "sql_ms": 1.82,
+                        "ms": 34.857,
                         "peak_kb": 916,
-                        "bytes": 83800,
+                        "bytes": 83862,
                         "snapshot": 970
                     },
                     {
                         "queries": 8,
                         "models": 42,
-                        "sql_ms": 0.55,
-                        "ms": 11.254,
+                        "sql_ms": 1.96,
+                        "ms": 39.627,
                         "peak_kb": 915,
-                        "bytes": 83800,
+                        "bytes": 83862,
                         "snapshot": 970
                     },
                     {
                         "queries": 8,
                         "models": 42,
-                        "sql_ms": 0.54,
-                        "ms": 12.166,
+                        "sql_ms": 2.28,
+                        "ms": 37.853,
                         "peak_kb": 915,
-                        "bytes": 83800,
+                        "bytes": 83862,
                         "snapshot": 970
                     },
                     {
                         "queries": 8,
                         "models": 42,
-                        "sql_ms": 3,
-                        "ms": 43.517,
+                        "sql_ms": 1.98,
+                        "ms": 40.242,
                         "peak_kb": 915,
-                        "bytes": 83800,
+                        "bytes": 83862,
                         "snapshot": 970
                     },
                     {
                         "queries": 8,
                         "models": 42,
-                        "sql_ms": 1.59,
-                        "ms": 18.948,
+                        "sql_ms": 1.33,
+                        "ms": 29.387,
                         "peak_kb": 915,
-                        "bytes": 83800,
+                        "bytes": 83862,
                         "snapshot": 970
                     }
                 ]
@@ -2028,8 +2028,8 @@
                 "rows": 43,
                 "queries": 7,
                 "models": 42,
-                "sql_ms": 0.45,
-                "ms": 10.615,
+                "sql_ms": 0.92,
+                "ms": 21.917,
                 "peak_kb": 911,
                 "bytes": 67470,
                 "snapshot": 970,
@@ -2043,12 +2043,12 @@
                         "max": 42
                     },
                     "sql_ms": {
-                        "min": 0.4,
-                        "max": 1.5
+                        "min": 0.81,
+                        "max": 1.74
                     },
                     "ms": {
-                        "min": 9.553,
-                        "max": 14.591
+                        "min": 20.468,
+                        "max": 146.824
                     },
                     "peak_kb": {
                         "min": 911,
@@ -2067,8 +2067,8 @@
                     {
                         "queries": 7,
                         "models": 42,
-                        "sql_ms": 0.42,
-                        "ms": 11.206,
+                        "sql_ms": 1.27,
+                        "ms": 30.753,
                         "peak_kb": 911,
                         "bytes": 67470,
                         "snapshot": 970
@@ -2076,8 +2076,8 @@
                     {
                         "queries": 7,
                         "models": 42,
-                        "sql_ms": 1.5,
-                        "ms": 14.591,
+                        "sql_ms": 0.92,
+                        "ms": 21.917,
                         "peak_kb": 911,
                         "bytes": 67470,
                         "snapshot": 970
@@ -2085,8 +2085,8 @@
                     {
                         "queries": 7,
                         "models": 42,
-                        "sql_ms": 0.46,
-                        "ms": 10.615,
+                        "sql_ms": 0.81,
+                        "ms": 20.468,
                         "peak_kb": 911,
                         "bytes": 67470,
                         "snapshot": 970
@@ -2094,8 +2094,8 @@
                     {
                         "queries": 7,
                         "models": 42,
-                        "sql_ms": 0.45,
-                        "ms": 10.188,
+                        "sql_ms": 0.85,
+                        "ms": 21.488,
                         "peak_kb": 911,
                         "bytes": 67470,
                         "snapshot": 970
@@ -2103,8 +2103,8 @@
                     {
                         "queries": 7,
                         "models": 42,
-                        "sql_ms": 0.4,
-                        "ms": 9.553,
+                        "sql_ms": 1.74,
+                        "ms": 146.824,
                         "peak_kb": 911,
                         "bytes": 67470,
                         "snapshot": 970
@@ -2115,8 +2115,8 @@
                 "rows": 65,
                 "queries": 11,
                 "models": 42,
-                "sql_ms": 0.72,
-                "ms": 10.768,
+                "sql_ms": 3.71,
+                "ms": 50.459,
                 "peak_kb": 916,
                 "bytes": 67478,
                 "snapshot": 976,
@@ -2130,12 +2130,12 @@
                         "max": 42
                     },
                     "sql_ms": {
-                        "min": 0.7,
-                        "max": 0.91
+                        "min": 3.06,
+                        "max": 4.01
                     },
                     "ms": {
-                        "min": 10.33,
-                        "max": 10.987
+                        "min": 47.317,
+                        "max": 52.775
                     },
                     "peak_kb": {
                         "min": 916,
@@ -2154,8 +2154,8 @@
                     {
                         "queries": 11,
                         "models": 42,
-                        "sql_ms": 0.7,
-                        "ms": 10.33,
+                        "sql_ms": 3.71,
+                        "ms": 50.459,
                         "peak_kb": 916,
                         "bytes": 67478,
                         "snapshot": 976
@@ -2163,8 +2163,8 @@
                     {
                         "queries": 11,
                         "models": 42,
-                        "sql_ms": 0.74,
-                        "ms": 10.844,
+                        "sql_ms": 3.82,
+                        "ms": 47.317,
                         "peak_kb": 916,
                         "bytes": 67478,
                         "snapshot": 976
@@ -2172,8 +2172,8 @@
                     {
                         "queries": 11,
                         "models": 42,
-                        "sql_ms": 0.72,
-                        "ms": 10.402,
+                        "sql_ms": 3.06,
+                        "ms": 50.584,
                         "peak_kb": 916,
                         "bytes": 67478,
                         "snapshot": 976
@@ -2181,8 +2181,8 @@
                     {
                         "queries": 11,
                         "models": 42,
-                        "sql_ms": 0.71,
-                        "ms": 10.768,
+                        "sql_ms": 4.01,
+                        "ms": 52.775,
                         "peak_kb": 916,
                         "bytes": 67478,
                         "snapshot": 976
@@ -2190,8 +2190,8 @@
                     {
                         "queries": 11,
                         "models": 42,
-                        "sql_ms": 0.91,
-                        "ms": 10.987,
+                        "sql_ms": 3.07,
+                        "ms": 49.262,
                         "peak_kb": 916,
                         "bytes": 67478,
                         "snapshot": 976
@@ -2202,8 +2202,8 @@
                 "rows": 103,
                 "queries": 10,
                 "models": 91,
-                "sql_ms": 0.68,
-                "ms": 15.816,
+                "sql_ms": 3.05,
+                "ms": 74.496,
                 "peak_kb": 1077,
                 "bytes": 117501,
                 "snapshot": 1000,
@@ -2217,12 +2217,12 @@
                         "max": 91
                     },
                     "sql_ms": {
-                        "min": 0.64,
-                        "max": 0.7
+                        "min": 2.81,
+                        "max": 3.45
                     },
                     "ms": {
-                        "min": 15.253,
-                        "max": 16.105
+                        "min": 71.522,
+                        "max": 155.51
                     },
                     "peak_kb": {
                         "min": 1077,
@@ -2241,8 +2241,8 @@
                     {
                         "queries": 10,
                         "models": 91,
-                        "sql_ms": 0.69,
-                        "ms": 16.105,
+                        "sql_ms": 3.31,
+                        "ms": 76.052,
                         "peak_kb": 1077,
                         "bytes": 117501,
                         "snapshot": 1000
@@ -2250,8 +2250,8 @@
                     {
                         "queries": 10,
                         "models": 91,
-                        "sql_ms": 0.67,
-                        "ms": 15.781,
+                        "sql_ms": 3.05,
+                        "ms": 74.496,
                         "peak_kb": 1077,
                         "bytes": 117501,
                         "snapshot": 1000
@@ -2259,8 +2259,8 @@
                     {
                         "queries": 10,
                         "models": 91,
-                        "sql_ms": 0.68,
-                        "ms": 15.97,
+                        "sql_ms": 3.45,
+                        "ms": 72.061,
                         "peak_kb": 1077,
                         "bytes": 117501,
                         "snapshot": 1000
@@ -2268,8 +2268,8 @@
                     {
                         "queries": 10,
                         "models": 91,
-                        "sql_ms": 0.64,
-                        "ms": 15.253,
+                        "sql_ms": 2.83,
+                        "ms": 71.522,
                         "peak_kb": 1077,
                         "bytes": 117501,
                         "snapshot": 1000
@@ -2277,8 +2277,8 @@
                     {
                         "queries": 10,
                         "models": 91,
-                        "sql_ms": 0.7,
-                        "ms": 15.816,
+                        "sql_ms": 2.81,
+                        "ms": 155.51,
                         "peak_kb": 1077,
                         "bytes": 117501,
                         "snapshot": 1000
@@ -2289,8 +2289,8 @@
                 "rows": 19,
                 "queries": 9,
                 "models": 16,
-                "sql_ms": 0.25,
-                "ms": 10.542,
+                "sql_ms": 1.34,
+                "ms": 63.386,
                 "peak_kb": 870,
                 "bytes": 176396,
                 "snapshot": 1985,
@@ -2304,12 +2304,12 @@
                         "max": 16
                     },
                     "sql_ms": {
-                        "min": 0.24,
-                        "max": 0.26
+                        "min": 1.15,
+                        "max": 6.34
                     },
                     "ms": {
-                        "min": 10.274,
-                        "max": 10.556
+                        "min": 53.421,
+                        "max": 65.488
                     },
                     "peak_kb": {
                         "min": 870,
@@ -2328,8 +2328,8 @@
                     {
                         "queries": 9,
                         "models": 16,
-                        "sql_ms": 0.24,
-                        "ms": 10.545,
+                        "sql_ms": 1.68,
+                        "ms": 56.456,
                         "peak_kb": 870,
                         "bytes": 176396,
                         "snapshot": 1985
@@ -2337,8 +2337,8 @@
                     {
                         "queries": 9,
                         "models": 16,
-                        "sql_ms": 0.25,
-                        "ms": 10.323,
+                        "sql_ms": 1.15,
+                        "ms": 65.488,
                         "peak_kb": 870,
                         "bytes": 176396,
                         "snapshot": 1985
@@ -2346,8 +2346,8 @@
                     {
                         "queries": 9,
                         "models": 16,
-                        "sql_ms": 0.25,
-                        "ms": 10.556,
+                        "sql_ms": 1.34,
+                        "ms": 63.888,
                         "peak_kb": 870,
                         "bytes": 176396,
                         "snapshot": 1985
@@ -2355,8 +2355,8 @@
                     {
                         "queries": 9,
                         "models": 16,
-                        "sql_ms": 0.25,
-                        "ms": 10.542,
+                        "sql_ms": 6.34,
+                        "ms": 63.386,
                         "peak_kb": 870,
                         "bytes": 176396,
                         "snapshot": 1985
@@ -2364,8 +2364,8 @@
                     {
                         "queries": 9,
                         "models": 16,
-                        "sql_ms": 0.26,
-                        "ms": 10.274,
+                        "sql_ms": 1.23,
+                        "ms": 53.421,
                         "peak_kb": 870,
                         "bytes": 176396,
                         "snapshot": 1985
@@ -2376,8 +2376,8 @@
                 "rows": 20,
                 "queries": 12,
                 "models": 17,
-                "sql_ms": 0.14,
-                "ms": 8.239,
+                "sql_ms": 0.75,
+                "ms": 29.659,
                 "peak_kb": 808,
                 "bytes": 155354,
                 "snapshot": 1985,
@@ -2391,12 +2391,12 @@
                         "max": 17
                     },
                     "sql_ms": {
-                        "min": 0.14,
-                        "max": 0.17
+                        "min": 0.38,
+                        "max": 1.09
                     },
                     "ms": {
-                        "min": 8.172,
-                        "max": 8.961
+                        "min": 21.697,
+                        "max": 41.557
                     },
                     "peak_kb": {
                         "min": 808,
@@ -2415,8 +2415,8 @@
                     {
                         "queries": 12,
                         "models": 17,
-                        "sql_ms": 0.14,
-                        "ms": 8.172,
+                        "sql_ms": 1.09,
+                        "ms": 41.557,
                         "peak_kb": 808,
                         "bytes": 155354,
                         "snapshot": 1985
@@ -2424,8 +2424,8 @@
                     {
                         "queries": 12,
                         "models": 17,
-                        "sql_ms": 0.14,
-                        "ms": 8.961,
+                        "sql_ms": 0.83,
+                        "ms": 30.059,
                         "peak_kb": 808,
                         "bytes": 155354,
                         "snapshot": 1985
@@ -2433,8 +2433,8 @@
                     {
                         "queries": 12,
                         "models": 17,
-                        "sql_ms": 0.14,
-                        "ms": 8.239,
+                        "sql_ms": 0.75,
+                        "ms": 25.919,
                         "peak_kb": 808,
                         "bytes": 155354,
                         "snapshot": 1985
@@ -2442,8 +2442,8 @@
                     {
                         "queries": 12,
                         "models": 17,
-                        "sql_ms": 0.17,
-                        "ms": 8.708,
+                        "sql_ms": 0.38,
+                        "ms": 21.697,
                         "peak_kb": 872,
                         "bytes": 155354,
                         "snapshot": 1985
@@ -2451,8 +2451,8 @@
                     {
                         "queries": 12,
                         "models": 17,
-                        "sql_ms": 0.15,
-                        "ms": 8.18,
+                        "sql_ms": 0.43,
+                        "ms": 29.659,
                         "peak_kb": 808,
                         "bytes": 155354,
                         "snapshot": 1985
@@ -2463,8 +2463,8 @@
                 "rows": 36,
                 "queries": 14,
                 "models": 33,
-                "sql_ms": 0.49,
-                "ms": 11.964,
+                "sql_ms": 1.93,
+                "ms": 46.46,
                 "peak_kb": 942,
                 "bytes": 199033,
                 "snapshot": 1916,
@@ -2478,12 +2478,12 @@
                         "max": 33
                     },
                     "sql_ms": {
-                        "min": 0.49,
-                        "max": 0.52
+                        "min": 1.67,
+                        "max": 2.04
                     },
                     "ms": {
-                        "min": 11.666,
-                        "max": 12.343
+                        "min": 43.248,
+                        "max": 49.538
                     },
                     "peak_kb": {
                         "min": 942,
@@ -2502,8 +2502,8 @@
                     {
                         "queries": 14,
                         "models": 33,
-                        "sql_ms": 0.49,
-                        "ms": 12.166,
+                        "sql_ms": 2.04,
+                        "ms": 46.46,
                         "peak_kb": 942,
                         "bytes": 199033,
                         "snapshot": 1916
@@ -2511,8 +2511,8 @@
                     {
                         "queries": 14,
                         "models": 33,
-                        "sql_ms": 0.52,
-                        "ms": 12.343,
+                        "sql_ms": 1.67,
+                        "ms": 43.248,
                         "peak_kb": 942,
                         "bytes": 199033,
                         "snapshot": 1916
@@ -2520,8 +2520,8 @@
                     {
                         "queries": 14,
                         "models": 33,
-                        "sql_ms": 0.51,
-                        "ms": 11.964,
+                        "sql_ms": 1.81,
+                        "ms": 49.538,
                         "peak_kb": 942,
                         "bytes": 199033,
                         "snapshot": 1916
@@ -2529,8 +2529,8 @@
                     {
                         "queries": 14,
                         "models": 33,
-                        "sql_ms": 0.49,
-                        "ms": 11.9,
+                        "sql_ms": 1.93,
+                        "ms": 46.827,
                         "peak_kb": 947,
                         "bytes": 199033,
                         "snapshot": 1916
@@ -2538,8 +2538,8 @@
                     {
                         "queries": 14,
                         "models": 33,
-                        "sql_ms": 0.49,
-                        "ms": 11.666,
+                        "sql_ms": 2.04,
+                        "ms": 43.947,
                         "peak_kb": 942,
                         "bytes": 199033,
                         "snapshot": 1916
@@ -2550,8 +2550,8 @@
                 "rows": 32,
                 "queries": 13,
                 "models": 31,
-                "sql_ms": 0.17,
-                "ms": 9.159,
+                "sql_ms": 0.53,
+                "ms": 29.095,
                 "peak_kb": 869,
                 "bytes": 179065,
                 "snapshot": 1916,
@@ -2565,12 +2565,12 @@
                         "max": 31
                     },
                     "sql_ms": {
-                        "min": 0.17,
-                        "max": 0.18
+                        "min": 0.36,
+                        "max": 0.79
                     },
                     "ms": {
-                        "min": 9.025,
-                        "max": 9.309
+                        "min": 18.159,
+                        "max": 35.258
                     },
                     "peak_kb": {
                         "min": 869,
@@ -2589,8 +2589,8 @@
                     {
                         "queries": 13,
                         "models": 31,
-                        "sql_ms": 0.17,
-                        "ms": 9.309,
+                        "sql_ms": 0.63,
+                        "ms": 35.258,
                         "peak_kb": 869,
                         "bytes": 179065,
                         "snapshot": 1916
@@ -2598,8 +2598,8 @@
                     {
                         "queries": 13,
                         "models": 31,
-                        "sql_ms": 0.17,
-                        "ms": 9.025,
+                        "sql_ms": 0.53,
+                        "ms": 29.095,
                         "peak_kb": 869,
                         "bytes": 179065,
                         "snapshot": 1916
@@ -2607,8 +2607,8 @@
                     {
                         "queries": 13,
                         "models": 31,
-                        "sql_ms": 0.17,
-                        "ms": 9.159,
+                        "sql_ms": 0.79,
+                        "ms": 33.957,
                         "peak_kb": 869,
                         "bytes": 179065,
                         "snapshot": 1916
@@ -2616,8 +2616,8 @@
                     {
                         "queries": 13,
                         "models": 31,
-                        "sql_ms": 0.17,
-                        "ms": 9.207,
+                        "sql_ms": 0.38,
+                        "ms": 19.348,
                         "peak_kb": 869,
                         "bytes": 179065,
                         "snapshot": 1916
@@ -2625,8 +2625,8 @@
                     {
                         "queries": 13,
                         "models": 31,
-                        "sql_ms": 0.18,
-                        "ms": 9.097,
+                        "sql_ms": 0.36,
+                        "ms": 18.159,
                         "peak_kb": 869,
                         "bytes": 179065,
                         "snapshot": 1916
@@ -2637,8 +2637,8 @@
                 "rows": 35,
                 "queries": 17,
                 "models": 32,
-                "sql_ms": 0.46,
-                "ms": 16.367,
+                "sql_ms": 0.78,
+                "ms": 24.814,
                 "peak_kb": 977,
                 "bytes": 189791,
                 "snapshot": 2096,
@@ -2652,12 +2652,12 @@
                         "max": 32
                     },
                     "sql_ms": {
-                        "min": 0.39,
-                        "max": 0.78
+                        "min": 0.72,
+                        "max": 2.14
                     },
                     "ms": {
-                        "min": 13.868,
-                        "max": 19.834
+                        "min": 24.183,
+                        "max": 61.417
                     },
                     "peak_kb": {
                         "min": 977,
@@ -2676,35 +2676,8 @@
                     {
                         "queries": 17,
                         "models": 32,
-                        "sql_ms": 0.39,
-                        "ms": 13.868,
-                        "peak_kb": 977,
-                        "bytes": 189791,
-                        "snapshot": 2096
-                    },
-                    {
-                        "queries": 17,
-                        "models": 32,
-                        "sql_ms": 0.44,
-                        "ms": 16.367,
-                        "peak_kb": 977,
-                        "bytes": 189791,
-                        "snapshot": 2096
-                    },
-                    {
-                        "queries": 17,
-                        "models": 32,
-                        "sql_ms": 0.55,
-                        "ms": 19.834,
-                        "peak_kb": 977,
-                        "bytes": 189791,
-                        "snapshot": 2096
-                    },
-                    {
-                        "queries": 17,
-                        "models": 32,
                         "sql_ms": 0.78,
-                        "ms": 16.995,
+                        "ms": 24.814,
                         "peak_kb": 977,
                         "bytes": 189791,
                         "snapshot": 2096
@@ -2712,8 +2685,35 @@
                     {
                         "queries": 17,
                         "models": 32,
-                        "sql_ms": 0.46,
-                        "ms": 14.528,
+                        "sql_ms": 0.72,
+                        "ms": 24.183,
+                        "peak_kb": 977,
+                        "bytes": 189791,
+                        "snapshot": 2096
+                    },
+                    {
+                        "queries": 17,
+                        "models": 32,
+                        "sql_ms": 2.14,
+                        "ms": 61.417,
+                        "peak_kb": 977,
+                        "bytes": 189791,
+                        "snapshot": 2096
+                    },
+                    {
+                        "queries": 17,
+                        "models": 32,
+                        "sql_ms": 0.73,
+                        "ms": 25.61,
+                        "peak_kb": 977,
+                        "bytes": 189791,
+                        "snapshot": 2096
+                    },
+                    {
+                        "queries": 17,
+                        "models": 32,
+                        "sql_ms": 0.79,
+                        "ms": 24.774,
                         "peak_kb": 977,
                         "bytes": 189791,
                         "snapshot": 2096
@@ -2724,8 +2724,8 @@
                 "rows": 48,
                 "queries": 16,
                 "models": 45,
-                "sql_ms": 0.38,
-                "ms": 16.424,
+                "sql_ms": 0.77,
+                "ms": 36.876,
                 "peak_kb": 1183,
                 "bytes": 301716,
                 "snapshot": 2247,
@@ -2739,12 +2739,12 @@
                         "max": 45
                     },
                     "sql_ms": {
-                        "min": 0.36,
-                        "max": 0.63
+                        "min": 0.7,
+                        "max": 1.32
                     },
                     "ms": {
-                        "min": 16.353,
-                        "max": 26.965
+                        "min": 30.723,
+                        "max": 49.847
                     },
                     "peak_kb": {
                         "min": 1183,
@@ -2763,8 +2763,8 @@
                     {
                         "queries": 16,
                         "models": 45,
-                        "sql_ms": 0.38,
-                        "ms": 16.424,
+                        "sql_ms": 0.7,
+                        "ms": 30.723,
                         "peak_kb": 1183,
                         "bytes": 301716,
                         "snapshot": 2247
@@ -2772,8 +2772,8 @@
                     {
                         "queries": 16,
                         "models": 45,
-                        "sql_ms": 0.36,
-                        "ms": 16.353,
+                        "sql_ms": 0.76,
+                        "ms": 32.125,
                         "peak_kb": 1183,
                         "bytes": 301716,
                         "snapshot": 2247
@@ -2781,8 +2781,8 @@
                     {
                         "queries": 16,
                         "models": 45,
-                        "sql_ms": 0.45,
-                        "ms": 18.813,
+                        "sql_ms": 0.77,
+                        "ms": 36.876,
                         "peak_kb": 1183,
                         "bytes": 301716,
                         "snapshot": 2247
@@ -2790,8 +2790,8 @@
                     {
                         "queries": 16,
                         "models": 45,
-                        "sql_ms": 0.63,
-                        "ms": 26.965,
+                        "sql_ms": 1.01,
+                        "ms": 49.847,
                         "peak_kb": 1183,
                         "bytes": 301716,
                         "snapshot": 2247
@@ -2799,8 +2799,8 @@
                     {
                         "queries": 16,
                         "models": 45,
-                        "sql_ms": 0.37,
-                        "ms": 16.353,
+                        "sql_ms": 1.32,
+                        "ms": 47.545,
                         "peak_kb": 1183,
                         "bytes": 301716,
                         "snapshot": 2247
@@ -2811,8 +2811,8 @@
                 "rows": 71,
                 "queries": 20,
                 "models": 70,
-                "sql_ms": 0.26,
-                "ms": 23.956,
+                "sql_ms": 0.64,
+                "ms": 54.759,
                 "peak_kb": 1931,
                 "bytes": 550467,
                 "snapshot": 3072,
@@ -2826,12 +2826,12 @@
                         "max": 70
                     },
                     "sql_ms": {
-                        "min": 0.25,
-                        "max": 0.27
+                        "min": 0.52,
+                        "max": 0.86
                     },
                     "ms": {
-                        "min": 23.696,
-                        "max": 24.46
+                        "min": 47.13,
+                        "max": 61.364
                     },
                     "peak_kb": {
                         "min": 1931,
@@ -2850,8 +2850,8 @@
                     {
                         "queries": 20,
                         "models": 70,
-                        "sql_ms": 0.26,
-                        "ms": 23.805,
+                        "sql_ms": 0.52,
+                        "ms": 47.13,
                         "peak_kb": 1931,
                         "bytes": 550467,
                         "snapshot": 3072
@@ -2859,8 +2859,8 @@
                     {
                         "queries": 20,
                         "models": 70,
-                        "sql_ms": 0.26,
-                        "ms": 24.46,
+                        "sql_ms": 0.59,
+                        "ms": 54.759,
                         "peak_kb": 1931,
                         "bytes": 550467,
                         "snapshot": 3072
@@ -2868,8 +2868,8 @@
                     {
                         "queries": 20,
                         "models": 70,
-                        "sql_ms": 0.27,
-                        "ms": 23.995,
+                        "sql_ms": 0.68,
+                        "ms": 55.807,
                         "peak_kb": 1931,
                         "bytes": 550467,
                         "snapshot": 3072
@@ -2877,8 +2877,8 @@
                     {
                         "queries": 20,
                         "models": 70,
-                        "sql_ms": 0.26,
-                        "ms": 23.956,
+                        "sql_ms": 0.86,
+                        "ms": 52.486,
                         "peak_kb": 1995,
                         "bytes": 550467,
                         "snapshot": 3072
@@ -2886,8 +2886,8 @@
                     {
                         "queries": 20,
                         "models": 70,
-                        "sql_ms": 0.25,
-                        "ms": 23.696,
+                        "sql_ms": 0.64,
+                        "ms": 61.364,
                         "peak_kb": 1931,
                         "bytes": 550467,
                         "snapshot": 3072
@@ -2898,8 +2898,8 @@
                 "rows": 16,
                 "queries": 9,
                 "models": 14,
-                "sql_ms": 0.16,
-                "ms": 2.23,
+                "sql_ms": 0.33,
+                "ms": 4.576,
                 "peak_kb": 7446,
                 "bytes": 3725,
                 "snapshot": 1916,
@@ -2913,12 +2913,12 @@
                         "max": 14
                     },
                     "sql_ms": {
-                        "min": 0.16,
-                        "max": 0.19
+                        "min": 0.32,
+                        "max": 0.43
                     },
                     "ms": {
-                        "min": 2.177,
-                        "max": 2.305
+                        "min": 4.311,
+                        "max": 5.52
                     },
                     "peak_kb": {
                         "min": 7446,
@@ -2937,8 +2937,8 @@
                     {
                         "queries": 9,
                         "models": 14,
-                        "sql_ms": 0.16,
-                        "ms": 2.207,
+                        "sql_ms": 0.35,
+                        "ms": 4.699,
                         "peak_kb": 7446,
                         "bytes": 3725,
                         "snapshot": 1916
@@ -2946,8 +2946,8 @@
                     {
                         "queries": 9,
                         "models": 14,
-                        "sql_ms": 0.16,
-                        "ms": 2.23,
+                        "sql_ms": 0.33,
+                        "ms": 4.524,
                         "peak_kb": 7446,
                         "bytes": 3725,
                         "snapshot": 1916
@@ -2955,8 +2955,8 @@
                     {
                         "queries": 9,
                         "models": 14,
-                        "sql_ms": 0.16,
-                        "ms": 2.305,
+                        "sql_ms": 0.33,
+                        "ms": 4.576,
                         "peak_kb": 7446,
                         "bytes": 3725,
                         "snapshot": 1916
@@ -2964,8 +2964,8 @@
                     {
                         "queries": 9,
                         "models": 14,
-                        "sql_ms": 0.19,
-                        "ms": 2.294,
+                        "sql_ms": 0.32,
+                        "ms": 4.311,
                         "peak_kb": 7446,
                         "bytes": 3725,
                         "snapshot": 1916
@@ -2973,8 +2973,8 @@
                     {
                         "queries": 9,
                         "models": 14,
-                        "sql_ms": 0.16,
-                        "ms": 2.177,
+                        "sql_ms": 0.43,
+                        "ms": 5.52,
                         "peak_kb": 7446,
                         "bytes": 3725,
                         "snapshot": 1916
@@ -2985,8 +2985,8 @@
                 "rows": 5,
                 "queries": 6,
                 "models": 4,
-                "sql_ms": 0.09,
-                "ms": 2.302,
+                "sql_ms": 0.21,
+                "ms": 5.342,
                 "peak_kb": 543,
                 "bytes": 21637,
                 "snapshot": 914,
@@ -3000,12 +3000,12 @@
                         "max": 4
                     },
                     "sql_ms": {
-                        "min": 0.08,
-                        "max": 0.11
+                        "min": 0.19,
+                        "max": 0.25
                     },
                     "ms": {
-                        "min": 2.262,
-                        "max": 2.443
+                        "min": 4.819,
+                        "max": 6.084
                     },
                     "peak_kb": {
                         "min": 543,
@@ -3024,8 +3024,8 @@
                     {
                         "queries": 6,
                         "models": 4,
-                        "sql_ms": 0.11,
-                        "ms": 2.443,
+                        "sql_ms": 0.2,
+                        "ms": 5.397,
                         "peak_kb": 543,
                         "bytes": 21637,
                         "snapshot": 914
@@ -3033,8 +3033,8 @@
                     {
                         "queries": 6,
                         "models": 4,
-                        "sql_ms": 0.09,
-                        "ms": 2.319,
+                        "sql_ms": 0.23,
+                        "ms": 5.342,
                         "peak_kb": 543,
                         "bytes": 21637,
                         "snapshot": 914
@@ -3042,8 +3042,8 @@
                     {
                         "queries": 6,
                         "models": 4,
-                        "sql_ms": 0.08,
-                        "ms": 2.302,
+                        "sql_ms": 0.25,
+                        "ms": 6.084,
                         "peak_kb": 543,
                         "bytes": 21637,
                         "snapshot": 914
@@ -3051,8 +3051,8 @@
                     {
                         "queries": 6,
                         "models": 4,
-                        "sql_ms": 0.09,
-                        "ms": 2.288,
+                        "sql_ms": 0.21,
+                        "ms": 5.221,
                         "peak_kb": 543,
                         "bytes": 21637,
                         "snapshot": 914
@@ -3060,8 +3060,8 @@
                     {
                         "queries": 6,
                         "models": 4,
-                        "sql_ms": 0.09,
-                        "ms": 2.262,
+                        "sql_ms": 0.19,
+                        "ms": 4.819,
                         "peak_kb": 543,
                         "bytes": 21637,
                         "snapshot": 914
@@ -3072,8 +3072,8 @@
                 "rows": 25,
                 "queries": 6,
                 "models": 24,
-                "sql_ms": 0.17,
-                "ms": 4.812,
+                "sql_ms": 0.32,
+                "ms": 10.133,
                 "peak_kb": 599,
                 "bytes": 79357,
                 "snapshot": 1007,
@@ -3087,12 +3087,12 @@
                         "max": 24
                     },
                     "sql_ms": {
-                        "min": 0.14,
-                        "max": 0.18
+                        "min": 0.32,
+                        "max": 0.35
                     },
                     "ms": {
-                        "min": 4.743,
-                        "max": 5.027
+                        "min": 9.951,
+                        "max": 10.764
                     },
                     "peak_kb": {
                         "min": 599,
@@ -3111,8 +3111,8 @@
                     {
                         "queries": 6,
                         "models": 24,
-                        "sql_ms": 0.17,
-                        "ms": 4.882,
+                        "sql_ms": 0.33,
+                        "ms": 10.133,
                         "peak_kb": 599,
                         "bytes": 79357,
                         "snapshot": 1007
@@ -3120,8 +3120,8 @@
                     {
                         "queries": 6,
                         "models": 24,
-                        "sql_ms": 0.18,
-                        "ms": 5.027,
+                        "sql_ms": 0.32,
+                        "ms": 10.36,
                         "peak_kb": 599,
                         "bytes": 79357,
                         "snapshot": 1007
@@ -3129,8 +3129,8 @@
                     {
                         "queries": 6,
                         "models": 24,
-                        "sql_ms": 0.17,
-                        "ms": 4.812,
+                        "sql_ms": 0.35,
+                        "ms": 10.764,
                         "peak_kb": 599,
                         "bytes": 79357,
                         "snapshot": 1007
@@ -3138,8 +3138,8 @@
                     {
                         "queries": 6,
                         "models": 24,
-                        "sql_ms": 0.14,
-                        "ms": 4.785,
+                        "sql_ms": 0.32,
+                        "ms": 10.023,
                         "peak_kb": 599,
                         "bytes": 79357,
                         "snapshot": 1007
@@ -3147,8 +3147,8 @@
                     {
                         "queries": 6,
                         "models": 24,
-                        "sql_ms": 0.16,
-                        "ms": 4.743,
+                        "sql_ms": 0.32,
+                        "ms": 9.951,
                         "peak_kb": 599,
                         "bytes": 79357,
                         "snapshot": 1007
@@ -3159,8 +3159,8 @@
                 "rows": 23,
                 "queries": 5,
                 "models": 22,
-                "sql_ms": 0.09,
-                "ms": 4.185,
+                "sql_ms": 0.15,
+                "ms": 8.257,
                 "peak_kb": 597,
                 "bytes": 81137,
                 "snapshot": 1007,
@@ -3174,12 +3174,12 @@
                         "max": 22
                     },
                     "sql_ms": {
-                        "min": 0.08,
-                        "max": 0.09
+                        "min": 0.14,
+                        "max": 0.17
                     },
                     "ms": {
-                        "min": 4.131,
-                        "max": 4.443
+                        "min": 8.043,
+                        "max": 8.923
                     },
                     "peak_kb": {
                         "min": 597,
@@ -3198,8 +3198,8 @@
                     {
                         "queries": 5,
                         "models": 22,
-                        "sql_ms": 0.08,
-                        "ms": 4.443,
+                        "sql_ms": 0.15,
+                        "ms": 8.043,
                         "peak_kb": 597,
                         "bytes": 81137,
                         "snapshot": 1007
@@ -3207,8 +3207,8 @@
                     {
                         "queries": 5,
                         "models": 22,
-                        "sql_ms": 0.09,
-                        "ms": 4.173,
+                        "sql_ms": 0.14,
+                        "ms": 8.923,
                         "peak_kb": 597,
                         "bytes": 81137,
                         "snapshot": 1007
@@ -3216,8 +3216,8 @@
                     {
                         "queries": 5,
                         "models": 22,
-                        "sql_ms": 0.08,
-                        "ms": 4.131,
+                        "sql_ms": 0.17,
+                        "ms": 8.257,
                         "peak_kb": 597,
                         "bytes": 81137,
                         "snapshot": 1007
@@ -3225,8 +3225,8 @@
                     {
                         "queries": 5,
                         "models": 22,
-                        "sql_ms": 0.09,
-                        "ms": 4.185,
+                        "sql_ms": 0.16,
+                        "ms": 8.293,
                         "peak_kb": 597,
                         "bytes": 81137,
                         "snapshot": 1007
@@ -3234,8 +3234,8 @@
                     {
                         "queries": 5,
                         "models": 22,
-                        "sql_ms": 0.09,
-                        "ms": 4.226,
+                        "sql_ms": 0.14,
+                        "ms": 8.183,
                         "peak_kb": 597,
                         "bytes": 81137,
                         "snapshot": 1007
@@ -3246,8 +3246,8 @@
                 "rows": 35,
                 "queries": 8,
                 "models": 23,
-                "sql_ms": 0.26,
-                "ms": 4.63,
+                "sql_ms": 0.48,
+                "ms": 9.115,
                 "peak_kb": 603,
                 "bytes": 82991,
                 "snapshot": 1013,
@@ -3261,12 +3261,12 @@
                         "max": 23
                     },
                     "sql_ms": {
-                        "min": 0.24,
-                        "max": 0.26
+                        "min": 0.45,
+                        "max": 0.5
                     },
                     "ms": {
-                        "min": 4.545,
-                        "max": 4.654
+                        "min": 8.953,
+                        "max": 9.315
                     },
                     "peak_kb": {
                         "min": 603,
@@ -3285,8 +3285,8 @@
                     {
                         "queries": 8,
                         "models": 23,
-                        "sql_ms": 0.26,
-                        "ms": 4.639,
+                        "sql_ms": 0.47,
+                        "ms": 9.19,
                         "peak_kb": 603,
                         "bytes": 82991,
                         "snapshot": 1013
@@ -3294,8 +3294,8 @@
                     {
                         "queries": 8,
                         "models": 23,
-                        "sql_ms": 0.26,
-                        "ms": 4.63,
+                        "sql_ms": 0.5,
+                        "ms": 9.315,
                         "peak_kb": 603,
                         "bytes": 82991,
                         "snapshot": 1013
@@ -3303,8 +3303,8 @@
                     {
                         "queries": 8,
                         "models": 23,
-                        "sql_ms": 0.25,
-                        "ms": 4.613,
+                        "sql_ms": 0.48,
+                        "ms": 9.115,
                         "peak_kb": 603,
                         "bytes": 82991,
                         "snapshot": 1013
@@ -3312,8 +3312,8 @@
                     {
                         "queries": 8,
                         "models": 23,
-                        "sql_ms": 0.26,
-                        "ms": 4.654,
+                        "sql_ms": 0.45,
+                        "ms": 8.953,
                         "peak_kb": 603,
                         "bytes": 82991,
                         "snapshot": 1013
@@ -3321,8 +3321,8 @@
                     {
                         "queries": 8,
                         "models": 23,
-                        "sql_ms": 0.24,
-                        "ms": 4.545,
+                        "sql_ms": 0.48,
+                        "ms": 8.991,
                         "peak_kb": 603,
                         "bytes": 82991,
                         "snapshot": 1013
@@ -3333,8 +3333,8 @@
                 "rows": 44,
                 "queries": 6,
                 "models": 43,
-                "sql_ms": 0.16,
-                "ms": 6.924,
+                "sql_ms": 0.35,
+                "ms": 14.967,
                 "peak_kb": 674,
                 "bytes": 155981,
                 "snapshot": 1047,
@@ -3348,12 +3348,12 @@
                         "max": 43
                     },
                     "sql_ms": {
-                        "min": 0.16,
-                        "max": 0.16
+                        "min": 0.33,
+                        "max": 0.4
                     },
                     "ms": {
-                        "min": 6.843,
-                        "max": 7.131
+                        "min": 14.654,
+                        "max": 17.848
                     },
                     "peak_kb": {
                         "min": 674,
@@ -3372,8 +3372,8 @@
                     {
                         "queries": 6,
                         "models": 43,
-                        "sql_ms": 0.16,
-                        "ms": 7.131,
+                        "sql_ms": 0.38,
+                        "ms": 14.654,
                         "peak_kb": 674,
                         "bytes": 155981,
                         "snapshot": 1047
@@ -3381,8 +3381,8 @@
                     {
                         "queries": 6,
                         "models": 43,
-                        "sql_ms": 0.16,
-                        "ms": 6.843,
+                        "sql_ms": 0.35,
+                        "ms": 14.783,
                         "peak_kb": 674,
                         "bytes": 155981,
                         "snapshot": 1047
@@ -3390,8 +3390,8 @@
                     {
                         "queries": 6,
                         "models": 43,
-                        "sql_ms": 0.16,
-                        "ms": 6.89,
+                        "sql_ms": 0.33,
+                        "ms": 15.052,
                         "peak_kb": 674,
                         "bytes": 155981,
                         "snapshot": 1047
@@ -3399,8 +3399,8 @@
                     {
                         "queries": 6,
                         "models": 43,
-                        "sql_ms": 0.16,
-                        "ms": 6.939,
+                        "sql_ms": 0.4,
+                        "ms": 17.848,
                         "peak_kb": 674,
                         "bytes": 155981,
                         "snapshot": 1047
@@ -3408,8 +3408,8 @@
                     {
                         "queries": 6,
                         "models": 43,
-                        "sql_ms": 0.16,
-                        "ms": 6.924,
+                        "sql_ms": 0.34,
+                        "ms": 14.967,
                         "peak_kb": 674,
                         "bytes": 155981,
                         "snapshot": 1047
@@ -3420,8 +3420,8 @@
                 "rows": 37,
                 "queries": 9,
                 "models": 36,
-                "sql_ms": 0.19,
-                "ms": 4.548,
+                "sql_ms": 0.37,
+                "ms": 9.297,
                 "peak_kb": 408,
                 "bytes": 27297,
                 "snapshot": 956,
@@ -3435,12 +3435,12 @@
                         "max": 36
                     },
                     "sql_ms": {
-                        "min": 0.18,
-                        "max": 0.2
+                        "min": 0.32,
+                        "max": 0.4
                     },
                     "ms": {
-                        "min": 4.512,
-                        "max": 4.688
+                        "min": 8.943,
+                        "max": 9.543
                     },
                     "peak_kb": {
                         "min": 408,
@@ -3459,8 +3459,8 @@
                     {
                         "queries": 9,
                         "models": 36,
-                        "sql_ms": 0.18,
-                        "ms": 4.512,
+                        "sql_ms": 0.37,
+                        "ms": 9.297,
                         "peak_kb": 408,
                         "bytes": 27297,
                         "snapshot": 956
@@ -3468,8 +3468,8 @@
                     {
                         "queries": 9,
                         "models": 36,
-                        "sql_ms": 0.19,
-                        "ms": 4.548,
+                        "sql_ms": 0.4,
+                        "ms": 9.543,
                         "peak_kb": 408,
                         "bytes": 27297,
                         "snapshot": 956
@@ -3477,8 +3477,8 @@
                     {
                         "queries": 9,
                         "models": 36,
-                        "sql_ms": 0.2,
-                        "ms": 4.525,
+                        "sql_ms": 0.37,
+                        "ms": 9.159,
                         "peak_kb": 408,
                         "bytes": 27297,
                         "snapshot": 956
@@ -3486,8 +3486,8 @@
                     {
                         "queries": 9,
                         "models": 36,
-                        "sql_ms": 0.19,
-                        "ms": 4.684,
+                        "sql_ms": 0.36,
+                        "ms": 8.943,
                         "peak_kb": 408,
                         "bytes": 27297,
                         "snapshot": 956
@@ -3495,8 +3495,8 @@
                     {
                         "queries": 9,
                         "models": 36,
-                        "sql_ms": 0.19,
-                        "ms": 4.688,
+                        "sql_ms": 0.32,
+                        "ms": 9.315,
                         "peak_kb": 408,
                         "bytes": 27297,
                         "snapshot": 956
@@ -3507,8 +3507,8 @@
                 "rows": 37,
                 "queries": 10,
                 "models": 36,
-                "sql_ms": 0.16,
-                "ms": 4.349,
+                "sql_ms": 0.25,
+                "ms": 7.999,
                 "peak_kb": 408,
                 "bytes": 27993,
                 "snapshot": 956,
@@ -3522,12 +3522,12 @@
                         "max": 36
                     },
                     "sql_ms": {
-                        "min": 0.15,
-                        "max": 0.26
+                        "min": 0.23,
+                        "max": 0.28
                     },
                     "ms": {
-                        "min": 4.167,
-                        "max": 5.085
+                        "min": 7.926,
+                        "max": 9.214
                     },
                     "peak_kb": {
                         "min": 408,
@@ -3546,35 +3546,8 @@
                     {
                         "queries": 10,
                         "models": 36,
-                        "sql_ms": 0.16,
-                        "ms": 4.349,
-                        "peak_kb": 408,
-                        "bytes": 27993,
-                        "snapshot": 956
-                    },
-                    {
-                        "queries": 10,
-                        "models": 36,
-                        "sql_ms": 0.15,
-                        "ms": 4.581,
-                        "peak_kb": 408,
-                        "bytes": 27993,
-                        "snapshot": 956
-                    },
-                    {
-                        "queries": 10,
-                        "models": 36,
-                        "sql_ms": 0.16,
-                        "ms": 4.167,
-                        "peak_kb": 408,
-                        "bytes": 27993,
-                        "snapshot": 956
-                    },
-                    {
-                        "queries": 10,
-                        "models": 36,
-                        "sql_ms": 0.16,
-                        "ms": 4.274,
+                        "sql_ms": 0.28,
+                        "ms": 9.214,
                         "peak_kb": 408,
                         "bytes": 27993,
                         "snapshot": 956
@@ -3583,7 +3556,34 @@
                         "queries": 10,
                         "models": 36,
                         "sql_ms": 0.26,
-                        "ms": 5.085,
+                        "ms": 8.304,
+                        "peak_kb": 408,
+                        "bytes": 27993,
+                        "snapshot": 956
+                    },
+                    {
+                        "queries": 10,
+                        "models": 36,
+                        "sql_ms": 0.24,
+                        "ms": 7.999,
+                        "peak_kb": 408,
+                        "bytes": 27993,
+                        "snapshot": 956
+                    },
+                    {
+                        "queries": 10,
+                        "models": 36,
+                        "sql_ms": 0.25,
+                        "ms": 7.987,
+                        "peak_kb": 408,
+                        "bytes": 27993,
+                        "snapshot": 956
+                    },
+                    {
+                        "queries": 10,
+                        "models": 36,
+                        "sql_ms": 0.23,
+                        "ms": 7.926,
                         "peak_kb": 408,
                         "bytes": 27993,
                         "snapshot": 956
@@ -3594,8 +3594,8 @@
                 "rows": 11,
                 "queries": 11,
                 "models": 10,
-                "sql_ms": 0.12,
-                "ms": 2.595,
+                "sql_ms": 0.37,
+                "ms": 9.223,
                 "peak_kb": 493,
                 "bytes": 31352,
                 "snapshot": 2295,
@@ -3609,12 +3609,12 @@
                         "max": 10
                     },
                     "sql_ms": {
-                        "min": 0.12,
-                        "max": 0.13
+                        "min": 0.22,
+                        "max": 0.51
                     },
                     "ms": {
-                        "min": 2.534,
-                        "max": 2.665
+                        "min": 5.264,
+                        "max": 11.116
                     },
                     "peak_kb": {
                         "min": 493,
@@ -3633,8 +3633,8 @@
                     {
                         "queries": 11,
                         "models": 10,
-                        "sql_ms": 0.12,
-                        "ms": 2.534,
+                        "sql_ms": 0.51,
+                        "ms": 11.116,
                         "peak_kb": 493,
                         "bytes": 31352,
                         "snapshot": 2295
@@ -3642,8 +3642,8 @@
                     {
                         "queries": 11,
                         "models": 10,
-                        "sql_ms": 0.12,
-                        "ms": 2.602,
+                        "sql_ms": 0.24,
+                        "ms": 6.108,
                         "peak_kb": 493,
                         "bytes": 31352,
                         "snapshot": 2295
@@ -3651,8 +3651,8 @@
                     {
                         "queries": 11,
                         "models": 10,
-                        "sql_ms": 0.12,
-                        "ms": 2.595,
+                        "sql_ms": 0.49,
+                        "ms": 9.629,
                         "peak_kb": 493,
                         "bytes": 31352,
                         "snapshot": 2295
@@ -3660,8 +3660,8 @@
                     {
                         "queries": 11,
                         "models": 10,
-                        "sql_ms": 0.12,
-                        "ms": 2.584,
+                        "sql_ms": 0.37,
+                        "ms": 9.223,
                         "peak_kb": 493,
                         "bytes": 31352,
                         "snapshot": 2295
@@ -3669,8 +3669,8 @@
                     {
                         "queries": 11,
                         "models": 10,
-                        "sql_ms": 0.13,
-                        "ms": 2.665,
+                        "sql_ms": 0.22,
+                        "ms": 5.264,
                         "peak_kb": 493,
                         "bytes": 31352,
                         "snapshot": 2295
@@ -3681,8 +3681,8 @@
                 "rows": 16,
                 "queries": 8,
                 "models": 15,
-                "sql_ms": 0.13,
-                "ms": 2.24,
+                "sql_ms": 0.3,
+                "ms": 4.673,
                 "peak_kb": 349,
                 "bytes": 16941,
                 "snapshot": 928,
@@ -3696,12 +3696,12 @@
                         "max": 15
                     },
                     "sql_ms": {
-                        "min": 0.13,
-                        "max": 0.17
+                        "min": 0.27,
+                        "max": 0.33
                     },
                     "ms": {
-                        "min": 2.186,
-                        "max": 2.866
+                        "min": 4.559,
+                        "max": 5.153
                     },
                     "peak_kb": {
                         "min": 349,
@@ -3720,8 +3720,8 @@
                     {
                         "queries": 8,
                         "models": 15,
-                        "sql_ms": 0.13,
-                        "ms": 2.24,
+                        "sql_ms": 0.33,
+                        "ms": 4.959,
                         "peak_kb": 349,
                         "bytes": 16941,
                         "snapshot": 928
@@ -3729,8 +3729,8 @@
                     {
                         "queries": 8,
                         "models": 15,
-                        "sql_ms": 0.13,
-                        "ms": 2.186,
+                        "sql_ms": 0.27,
+                        "ms": 4.559,
                         "peak_kb": 349,
                         "bytes": 16941,
                         "snapshot": 928
@@ -3738,8 +3738,8 @@
                     {
                         "queries": 8,
                         "models": 15,
-                        "sql_ms": 0.13,
-                        "ms": 2.189,
+                        "sql_ms": 0.33,
+                        "ms": 5.153,
                         "peak_kb": 349,
                         "bytes": 16941,
                         "snapshot": 928
@@ -3747,8 +3747,8 @@
                     {
                         "queries": 8,
                         "models": 15,
-                        "sql_ms": 0.17,
-                        "ms": 2.866,
+                        "sql_ms": 0.3,
+                        "ms": 4.673,
                         "peak_kb": 349,
                         "bytes": 16941,
                         "snapshot": 928
@@ -3756,8 +3756,8 @@
                     {
                         "queries": 8,
                         "models": 15,
-                        "sql_ms": 0.17,
-                        "ms": 2.45,
+                        "sql_ms": 0.3,
+                        "ms": 4.64,
                         "peak_kb": 349,
                         "bytes": 16941,
                         "snapshot": 928
@@ -3768,8 +3768,8 @@
                 "rows": 15,
                 "queries": 9,
                 "models": 14,
-                "sql_ms": 0.14,
-                "ms": 1.857,
+                "sql_ms": 0.3,
+                "ms": 4.074,
                 "peak_kb": 320,
                 "bytes": 28513,
                 "snapshot": null,
@@ -3783,12 +3783,12 @@
                         "max": 14
                     },
                     "sql_ms": {
-                        "min": 0.14,
-                        "max": 0.15
+                        "min": 0.27,
+                        "max": 0.36
                     },
                     "ms": {
-                        "min": 1.795,
-                        "max": 2
+                        "min": 3.861,
+                        "max": 4.463
                     },
                     "peak_kb": {
                         "min": 320,
@@ -3807,8 +3807,8 @@
                     {
                         "queries": 9,
                         "models": 14,
-                        "sql_ms": 0.14,
-                        "ms": 1.912,
+                        "sql_ms": 0.3,
+                        "ms": 3.861,
                         "peak_kb": 320,
                         "bytes": 28513,
                         "snapshot": null
@@ -3816,8 +3816,8 @@
                     {
                         "queries": 9,
                         "models": 14,
-                        "sql_ms": 0.14,
-                        "ms": 1.838,
+                        "sql_ms": 0.28,
+                        "ms": 3.951,
                         "peak_kb": 320,
                         "bytes": 28513,
                         "snapshot": null
@@ -3825,8 +3825,8 @@
                     {
                         "queries": 9,
                         "models": 14,
-                        "sql_ms": 0.15,
-                        "ms": 1.857,
+                        "sql_ms": 0.27,
+                        "ms": 4.074,
                         "peak_kb": 320,
                         "bytes": 28513,
                         "snapshot": null
@@ -3834,8 +3834,8 @@
                     {
                         "queries": 9,
                         "models": 14,
-                        "sql_ms": 0.14,
-                        "ms": 1.795,
+                        "sql_ms": 0.33,
+                        "ms": 4.115,
                         "peak_kb": 320,
                         "bytes": 28513,
                         "snapshot": null
@@ -3843,8 +3843,8 @@
                     {
                         "queries": 9,
                         "models": 14,
-                        "sql_ms": 0.15,
-                        "ms": 2,
+                        "sql_ms": 0.36,
+                        "ms": 4.463,
                         "peak_kb": 320,
                         "bytes": 28513,
                         "snapshot": null

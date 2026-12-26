@@ -53,7 +53,7 @@ it('changes only the current account name and returns to the updated window', fu
     Livewire::test(Index::class)->assertSee('Лена Ким')->assertSee('ЛК');
 });
 
-it('rejects blank and oversized names without dismissing the editor', function (string $name, string $rule) {
+it('rejects invalid names without dismissing the editor', function (mixed $name, string $rule) {
     $user = User::factory()->create(['name' => 'Unchanged']);
 
     Livewire::actingAs($user)->test(Profile::class)
@@ -65,7 +65,7 @@ it('rejects blank and oversized names without dismissing the editor', function (
         ->assertNotDispatched('closeChatListDrawer');
 
     expect($user->fresh()->name)->toBe('Unchanged');
-})->with([['   ', 'required'], [str_repeat('Я', 256), 'max']]);
+})->with([['   ', 'required'], [str_repeat('Я', 256), 'max'], [['Alice'], 'string']]);
 
 it('refuses guest, unverified, foreign-model and inaccessible panel profile requests', function () {
     Livewire::test(Profile::class)->assertStatus(401);

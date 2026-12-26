@@ -344,6 +344,7 @@ class WirechatServiceProvider extends ServiceProvider
             'chat.group.members.add',
             'chat.group.members.list',
             'chats.requests',
+            'chats.settings.index',
             'chats.settings.security-privacy',
             'new.group',
         ] as $view) {

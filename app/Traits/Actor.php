@@ -3,8 +3,8 @@
 namespace Wirechat\Wirechat\Traits;
 
 use Illuminate\Database\Eloquent\Relations\MorphMany;
-use Wirechat\Wirechat\Models\Action;
 use Wirechat\Wirechat\Facades\Wirechat;
+use Wirechat\Wirechat\Models\Action;
 
 /**
  * Trait Actionable

@@ -29,10 +29,19 @@
 
 ## Telegram-inspired settings acceptance
 
-- [ ] Compare the official Telegram Desktop and Web interfaces and record a Wirechat-specific design and implementation plan before editing the interface.
-- [ ] Implement a coherent profile, searchable settings and nested pages, preserving notification and privacy controls, panel access, language dropdown and logout.
-- [ ] Provide an application-only name editor and a persistent system, light or dark appearance choice on supported layouts. Keep account data and host theming isolated.
-- [ ] Verify desktop, phone and embedded widget layout, search, keyboard navigation and return focus, saving, localization, package boundaries and build. Update the guides with verified behavior and remaining limitations.
+- [x] Compare the official Telegram Desktop and Web interfaces and record a Wirechat-specific design and implementation plan before editing the interface.
+- [x] Implement a coherent profile, searchable settings and nested pages, preserving notification and privacy controls, panel access, language dropdown and logout.
+- [x] Provide an application-only name editor and a persistent system, light or dark appearance choice on supported layouts. Keep account data and host theming isolated.
+- [x] Verify desktop, phone and embedded widget layout, search, keyboard navigation and return focus, saving, localization, package boundaries and build. Update the guides with verified behavior and remaining limitations.
+
+### Settings results (2026-12-26)
+
+The [settings guide](docs/SETTINGS.md) records the analysis of Telegram Desktop and Web A, the implementation plan and the integration details. On the local [chat page](https://wirechat.test/test), use the menu above the chat list and choose Settings.
+
+- The desktop dialog, full-screen phone view and embedded widget use the same search and navigation. Search reaches five notification switches and two privacy options. Back restores the query and keyboard focus. A resize with a conversation open leaves the dialog accessible and preserves the message draft.
+- The application provides verified account name editing, a read-only email, an appearance preference for this browser, the existing flag dropdown and logout. Widgets inherit the host theme. Package views retain polymorphic accessors and support custom render methods. The list, requests and conversation omit Echo subscriptions on panels with broadcasting off.
+- The 19 focused settings cases passed with 288 assertions. The complete Pest run passed 2,032 tests with 22,541 assertions. The legacy UUID attachment case in ConversationTest remains explicitly skipped. The transaction case used a fresh socket-only MariaDB 11.8.9 instance with innodb_snapshot_isolation disabled for that process. The application database was untouched by the write tests.
+- All 23 JavaScript tests, PHPStan, Pint, Composer validation and the Vite build passed. Chromium exercised the real login and settings navigation on wirechat.test. The repeatable browser check used newly seeded fixtures, including persistence, two tabs, all 26 locales at 320px, a 390px phone and a 344 × 525 widget. Manual review confirmed the revised dark dividers and wrapping. The browser checks used viewport emulation. Native mobile browsers were outside this run.
 
 ## Database investigation acceptance
 
@@ -115,7 +124,7 @@ Done. The application runs at https://wirechat.test on a SQLite file.
 - `public/index.php` boots the Laravel application in the repository root (`bootstrap/app.php`); the package and application share `app/`. No `artisan serve` process or port under EnvKit.
 - `.env` (git-ignored, template `.env.example`) holds the application settings and key. The tests do not load it.
 - Database: `database/database.sqlite` (git-ignored). Uploads: `storage/app/public`.
-- Sign-in: https://wirechat.test/login (guests are sent there). Seeded users (local only) `alice@`, `bob@`, `carol@`, `dave@`, `sam@example.test`, password `password`; a database seeded before 2026-12-25 keeps its earlier accounts. "Log out" is at the bottom of the chat settings drawer. Use separate browser profiles for two users at once.
+- Sign-in: https://wirechat.test/login (guests are sent there). Seeded users (local only) `alice@`, `bob@`, `carol@`, `dave@`, `sam@example.test`, password `password`; a database seeded before 2026-12-25 keeps its earlier accounts. "Log out" is the final row of the settings window. Use separate browser profiles for two users at once.
 - Register at `/register` and verify the email address to open chat. Use `/forgot-password` for password resets. EnvKit's Mailpit (http://127.0.0.1:8025) must be running to receive local mail. Password reset links expire after 60 minutes and work once.
 
 ## Realtime (Laravel Reverb)

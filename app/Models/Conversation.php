@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Wirechat\Wirechat\Database\Factories\ConversationFactory;
 use Wirechat\Wirechat\Enums\Actions;
 use Wirechat\Wirechat\Enums\ConversationType;
@@ -36,14 +37,14 @@ use Wirechat\Wirechat\Traits\Actionable;
  * @property \Illuminate\Support\Carbon|null $updated_at
  * @property Participant|null $auth_participant
  * @property Participant|null $peer_participant
- * @property-read \Illuminate\Database\Eloquent\Collection<int, Action> $actions
+ * @property-read EloquentCollection<int, Action> $actions
  * @property-read int|null $actions_count
  * @property-read Group|null $group
  * @property-read Message|null $lastMessage
- * @property-read \Illuminate\Database\Eloquent\Collection<int, MessageRequest> $messageRequests
- * @property-read \Illuminate\Database\Eloquent\Collection<int, Message> $messages
+ * @property-read EloquentCollection<int, MessageRequest> $messageRequests
+ * @property-read EloquentCollection<int, Message> $messages
  * @property-read int|null $messages_count
- * @property-read \Illuminate\Database\Eloquent\Collection<int, Participant> $participants
+ * @property-read EloquentCollection<int, Participant> $participants
  * @property-read int|null $participants_count
  *
  * @method static Builder|Conversation newModelQuery()
@@ -122,8 +123,7 @@ class Conversation extends Model
                 // Delete associated messages
                 $conversation->messages()?->withoutGlobalScopes()?->forceDelete();
 
-                // Delete actions
-                $conversation->actions()?->delete();
+                $conversation->deleteConversationActions();
 
                 // Delete the group as a model, so that its cover, invite links and join requests go too.
                 $conversation->group()->first()?->delete();
@@ -472,18 +472,9 @@ class Conversation extends Model
 
         $messages = self::attachLastMessages($conversations);
         $direct->load('participants.actions');
-        $members = new EloquentCollection($direct->pluck('participants')->collapse()->all());
-        $byId = $members->keyBy('id');
+        $members = new EloquentCollection($direct->flatMap(fn (self $chat) => $chat->participants->all())->all());
 
-        // Message::participant and Conversation::participants both apply the
-        // active participant scopes. Only reuse a complete row from this chat.
-        foreach ($messages as $message) {
-            $member = $byId->get($message->participant_id);
-            if ($member instanceof Participant && $member->conversation_id === $message->conversation_id) {
-                $message->setRelation('participant', $member);
-            }
-        }
-
+        Message::matchParticipants($messages, $members);
         $messages->loadMissing('participant');
         $members->concat($messages->pluck('participant')->filter())->loadMissing('participantable');
     }
@@ -499,7 +490,7 @@ class Conversation extends Model
             ->unique(fn (self $conversation) => spl_object_id($conversation))
             ->partition(fn (self $conversation) => array_key_exists(self::LAST_MESSAGE_ID, $conversation->getAttributes()));
 
-        (new \Illuminate\Database\Eloquent\Collection($others->values()->all()))->load('lastMessage.participant.participantable');
+        (new EloquentCollection($others->values()->all()))->load('lastMessage.participant.participantable');
 
         $ids = $found->map(fn (self $conversation) => $conversation->getAttribute(self::LAST_MESSAGE_ID))->filter()->values()->all();
 
@@ -1123,9 +1114,9 @@ class Conversation extends Model
      * Retrieve unread messages in this conversation for a specific user.
      *
      * @param  Model  $user
-     * @return \Illuminate\Database\Eloquent\Collection<int,Message>
+     * @return EloquentCollection<int,Message>
      */
-    public function unreadMessages(Model|Authenticatable $user): \Illuminate\Database\Eloquent\Collection
+    public function unreadMessages(Model|Authenticatable $user): EloquentCollection
     {
         return $this->unreadHistoryFor($user)?->get() ?? new EloquentCollection;
     }
@@ -1445,5 +1436,24 @@ class Conversation extends Model
         $participant = $this->participant($model);
 
         return $participant->isAdmin();
+    }
+
+    private function deleteConversationActions(): void
+    {
+        $actions = $this->actions();
+        $action = $actions->getRelated();
+        $connection = $action->getConnection();
+
+        // The package action key stays numeric even for UUID conversations.
+        // Some servers coerce a UUID to an unrelated integer during DELETE.
+        // SQLite can store the full UUID, as can custom text or UUID columns.
+        if (Str::isUuid((string) $this->getKey()) && in_array($connection->getDriverName(), ['mysql', 'mariadb', 'pgsql'], true)) {
+            $type = $connection->getSchemaBuilder()->getColumnType($action->getTable(), $actions->getForeignKeyName());
+            if (in_array($type, ['bigint', 'integer', 'int', 'smallint', 'mediumint', 'tinyint', 'int8', 'int4', 'int2'], true)) {
+                return;
+            }
+        }
+
+        $actions->delete();
     }
 }
