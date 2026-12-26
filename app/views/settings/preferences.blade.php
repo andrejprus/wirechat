@@ -1,10 +1,10 @@
 @if (! $this->isWidget())
-    <div x-data="{ expanded: false, mode: window.WirechatAppearance?.mode ?? 'system' }"
+    <div x-data="wirechatPreferences"
         x-on:wc-appearance-changed.window="mode = $event.detail"
-        x-show="window.WirechatAppearance && (!term || matches($refs.appearance))"
-        x-on:keydown.escape="if (expanded) { expanded = false; $refs.appearance.focus(); $event.stopPropagation() }">
+        x-show="available && (!term || matches($refs.appearance))"
+        x-on:keydown.escape="closeAppearance($event)">
         <button type="button" class="wc-settings-row" x-ref="appearance" dusk="settings-appearance"
-            x-on:click="expanded = !expanded; if (expanded) $nextTick(() => $refs.modes.scrollIntoView({ block: 'nearest' }))"
+            x-on:click="toggleAppearance()"
             x-bind:aria-expanded="expanded" aria-controls="wc-modes-{{ $this->getId() }}"
             data-wc-search="{{ implode(' ', __('wirechat::chats.settings.appearance')) }}">
             <span class="wc-settings-symbol bg-violet-500"><x-wirechat::settings-icon name="appearance" /></span>
@@ -23,7 +23,7 @@
             @foreach (['system', 'light', 'dark'] as $mode)
                 <label class="min-w-0 cursor-pointer text-center">
                     <input type="radio" name="appearance" value="{{ $mode }}" dusk="settings-theme-{{ $mode }}"
-                        x-bind:checked="mode === $el.value" x-on:change="window.WirechatAppearance.setMode($el.value)" class="peer sr-only">
+                        x-bind:checked="mode === $el.value" x-on:change="setMode($el.value)" class="peer sr-only">
                     <span aria-hidden="true" @class([
                         'relative grid h-14 content-center gap-1.5 rounded-xl border border-zinc-200 p-2.5 peer-checked:ring-2 peer-checked:ring-primary-500 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-4 dark:border-zinc-700',
                         'bg-[linear-gradient(115deg,#e1efff_50%,#1e2b42_50%)]' => $mode === 'system',

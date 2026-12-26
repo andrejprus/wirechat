@@ -40,5 +40,6 @@
 /routes/auth.php export-ignore
 /scripts export-ignore
 /storage export-ignore
+/tsconfig.json export-ignore
 /vite.config.js export-ignore
 /pint.json export-ignore

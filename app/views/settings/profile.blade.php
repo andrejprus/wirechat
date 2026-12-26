@@ -1,5 +1,7 @@
 <div class="wc-settings-page">
-    @include('app::settings.photo-script')
+    @assets
+        @vite('resources/js/profile.ts')
+    @endassets
 
     <x-wirechat::settings-header :title="__('wirechat::chats.settings.edit_profile')" :title-id="'wc-title-'.$this->getId()"
         dusk="settings-profile-heading" />
@@ -12,7 +14,7 @@
                 @include('app::settings.photo')
             @endif
             @error('photo')
-                <p class="px-2 text-center text-sm text-red-600 dark:text-red-400" role="alert" x-init="$nextTick(() => $el.scrollIntoView({ block: 'nearest' }))">{{ $message }}</p>
+                <p class="px-2 text-center text-sm text-red-600 dark:text-red-400" role="alert" x-init="revealError($el)">{{ $message }}</p>
             @enderror
             <div class="wc-settings-group space-y-3 p-4">
                 <div>
@@ -22,7 +24,7 @@
                         class="block h-11 w-full rounded-xl border border-zinc-300 bg-transparent px-3 text-base focus:border-primary-500 focus:ring-1 focus:ring-primary-500 focus:outline-none dark:border-zinc-600"
                         @error('name') aria-invalid="true" aria-describedby="wc-name-error-{{ $this->getId() }}" @enderror>
                     @error('name')
-                        <p class="mt-1.5 text-sm text-red-600 dark:text-red-400" role="alert" x-init="$nextTick(() => $el.scrollIntoView({ block: 'nearest' }))" id="wc-name-error-{{ $this->getId() }}">{{ $message }}</p>
+                        <p class="mt-1.5 text-sm text-red-600 dark:text-red-400" role="alert" x-init="revealError($el)" id="wc-name-error-{{ $this->getId() }}">{{ $message }}</p>
                     @enderror
                 </div>
                 <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">

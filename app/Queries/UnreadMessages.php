@@ -11,6 +11,7 @@ use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Message;
 use Wirechat\Wirechat\Models\Participant;
+use Wirechat\Wirechat\Models\Scopes\WithoutRemovedMessages;
 
 final readonly class UnreadMessages
 {
@@ -68,7 +69,7 @@ final readonly class UnreadMessages
             ->whereIsNotOwnedBy($this->reader)
             ->whereColumn($messages.'.conversation_id', $participants.'.conversation_id');
         if ($indicator) {
-            if ($history->getModel()->getConnection()->getDriverName() === 'mysql') {
+            if (MessageHistory::readDriver($history->getModel()->getConnection()) === 'mysql') {
                 // This key is constant for each marker. Keep MySQL's backward scan.
                 $history->orderByDesc($messages.'.conversation_id');
             }
@@ -90,6 +91,20 @@ final readonly class UnreadMessages
 
         // A missing active membership returns NULL for the indicator and zero for the count.
         return $indicator ? $value : $value->newQuery()->selectRaw('coalesce(('.$value->toSql().'), 0)', $value->getBindings());
+    }
+
+    /** @return Builder<Message> The total spans all of the reader's conversations. */
+    public function forTotal(): Builder
+    {
+        $query = $this->forAggregate();
+        // On a fresh MariaDB import the nested OR can rescan every deletion
+        // for every unread candidate. Preserve custom visibility and relations.
+        if (MessageHistory::readDriver($query->getConnection()) === 'mariadb'
+            && (new MessageHistory(Wirechat::conversationModel()))->usesDefaultVisibility()) {
+            $query->withGlobalScope(WithoutRemovedMessages::class, WithoutRemovedMessages::forTotal());
+        }
+
+        return $query;
     }
 
     /** @return Builder<Message> Fresh query for a list subquery or the total across all conversations. */

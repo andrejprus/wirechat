@@ -1,97 +1,8 @@
 @use('Wirechat\Wirechat\Helpers\Helper')
 @use('Wirechat\Wirechat\Facades\Wirechat')
 
-<div x-data="{
-    accessDenied: false,
-    initializing: true,
-    initialTimer: null,
-    initialFrame: null,
-    conversationId:@js($conversation->id),
-    loadEmojiPicker() {
-        // An application may bundle emoji-picker-element itself; then nothing is loaded here.
-        if (!window.customElements.get('emoji-picker') && !document.head.querySelector('script[data-wirechat-emoji-picker]')) {
-            let script = document.createElement('script');
-            script.type = 'module';
-            script.async = true; // Load asynchronously
-            script.dataset.wirechatEmojiPicker = '';
-            script.src = @js(asset('vendor/wirechat/emoji/picker.js'));
-            document.head.appendChild(script);
-        }
-    },
-    stopRealtimeSync: null,
-    startRealtimeSync() {
-        this.stopRealtimeSync?.();
-        const connector = window.Echo?.connector;
-        const connection = connector?.pusher?.connection;
-        let timer;
-
-        const schedule = () => {
-            clearTimeout(timer);
-            if (document.visibilityState !== 'visible') return;
-
-            timer = setTimeout(() => {
-                if (document.visibilityState === 'visible' && this.$el.isConnected) this.$wire.resyncConversation();
-            }, 250);
-        };
-
-        let stopConnectionListener;
-
-        if (typeof connector?.onConnectionChange === 'function') {
-            stopConnectionListener = connector.onConnectionChange(status => {
-                if (status === 'connected') schedule();
-            });
-        } else if (connection) {
-            connection.bind('connected', schedule);
-            stopConnectionListener = () => connection.unbind('connected', schedule);
-        }
-
-        window.addEventListener('online', schedule);
-        document.addEventListener('visibilitychange', schedule);
-
-        this.stopRealtimeSync = () => {
-            stopConnectionListener?.();
-            window.removeEventListener('online', schedule);
-            document.removeEventListener('visibilitychange', schedule);
-            clearTimeout(timer);
-        };
-    },
-    destroy() {
-        clearTimeout(this.initialTimer);
-        cancelAnimationFrame(this.initialFrame);
-        this.stopRealtimeSync?.();
-        this.stopRealtimeSync = null;
-    },
-    get isWidget() {
-
-        return $wire.widget == true;
-    }
-}"
-
- x-init="
-    @if($this->panel()->hasBroadcasting())
-        startRealtimeSync();
-    @endif
-
-    initialTimer = setTimeout(() => {
-        initialFrame = requestAnimationFrame(() => {
-            if (!$el.isConnected) return;
-            initializing = false;
-            $wire.dispatch('focus-input-field');
-            @if($hasEmojiPicker)
-            loadEmojiPicker();
-            @endif
-            {{-- if (isWidget) { --}}
-                //NotifyListeners about chat opened
-                $wire.dispatch('chat-opened',{conversation:conversationId});
-            {{-- } --}}
-        });
-
-    }, 120);
-
-
-
-"
-    @wc-panel-denied.window="if ($event.detail?.panel === $wire.panel && $event.detail?.viewer === $wire.wirechatViewer) accessDenied = true"
+<div x-data="wirechatChat(@js($conversation->id), @js($this->panel()->hasBroadcasting()), @js($hasEmojiPicker))"
+    @wc-panel-denied.window="onPanelDenied($event)"
     x-show.important="!accessDenied" class="{{ trim('w-full transition wc-scrollbar-theme bg-[var(--wc-light-primary)] dark:bg-[var(--wc-dark-primary)] overflow-hidden h-full relative '.$this->getUiClass()) }}"
     style="{{ trim(implode(' ', array_filter(['contain:content;', $this->getUiStyles()]))) }}">
 
@@ -194,17 +105,4 @@
     @endunless
 
     <x-wirechat::live class="!top-16" :config="$this->liveUpdatesConfig()" />
-
-    @script
-
-    <script>
-      {{-- These are handing in the public/wirechat/js/sw.js--}}
-        {{-- Runs right away: after wire:navigate or a later widget open, window "load" has already fired. --}}
-        navigator.serviceWorker?.controller?.postMessage({
-            type: 'REGISTER_CHAT',
-            tag: @js($this->panel()->getId().'-wirechat-tab')
-        });
-
-    </script>
-    @endscript
 </div>

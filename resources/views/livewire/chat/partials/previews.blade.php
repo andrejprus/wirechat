@@ -9,7 +9,7 @@
     class="  flex flex-col w-full gap-3" wire:loading.class="animate-pulse" wire:target="sendMessage">
 
     @if ($media && $this->panel()->hasMediaAttachments())
-        <div x-data="$wire.$js.wirechatAttachments('media', transfer)">
+        <div x-data="wirechatAttachments('media')">
             <section
                 class="flex overflow-x-scroll items-center w-full col-span-12 p-2 gap-5"
                 style=" scrollbar-width: none; -ms-overflow-style: none;">
@@ -71,7 +71,7 @@
     {{-- ----------------------- --}}
     {{-- Files preview section --}}
     @if ($files && $this->panel()->hasFileAttachments())
-        <section x-data="$wire.$js.wirechatAttachments('files', transfer)"
+        <section x-data="wirechatAttachments('files')"
             class="flex overflow-x-scroll items-center w-full col-span-12 p-2 gap-5"
             style=" scrollbar-width: none; -ms-overflow-style: none;">
 
@@ -136,7 +136,7 @@
             </h6>
             <button type="button" aria-label="{{ __('wirechat::chat.accessibility.cancel_reply') }}"
                 wire:loading.attr="disabled" wire:target="removeReply"
-                @click="footer.querySelector('textarea[name=message]')?.focus({ preventScroll: true }); $wire.removeReply()"
+                @click="cancelReply()"
                 class="disabled:cursor-progress">
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
                     stroke-width="2" stroke="currentColor" class="w-5 h-5">

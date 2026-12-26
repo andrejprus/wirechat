@@ -3,14 +3,19 @@
 namespace Wirechat\Wirechat\Queries;
 
 use DateTimeInterface;
+use Illuminate\Database\Connection;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\SoftDeletingScope;
 use Illuminate\Database\MySqlConnection;
 use PDO;
 use Wirechat\Wirechat\Facades\Wirechat;
+use Wirechat\Wirechat\Models\Action;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Message;
+use Wirechat\Wirechat\Models\MessageRequest;
 use Wirechat\Wirechat\Models\Participant;
+use Wirechat\Wirechat\Models\Scopes\WithoutRemovedMessages;
 
 /** Each boundary starts with a fresh, scoped conversation relation. */
 final readonly class MessageHistory
@@ -18,6 +23,48 @@ final readonly class MessageHistory
     private const array RELATIONS = ['participant.participantable', 'parent.participant.participantable', 'parent.attachment', 'attachment'];
 
     public function __construct(private Conversation $conversation) {}
+
+    /** A host can constrain its relation, replace a scope or add a new one. */
+    public function usesDefaultVisibility(): bool
+    {
+        return $this->conversation::class === Conversation::class
+            && Wirechat::conversationModelClass() === Conversation::class
+            && Wirechat::messageModelClass() === Message::class
+            && Wirechat::participantModelClass() === Participant::class
+            && Wirechat::messageRequestModelClass() === MessageRequest::class
+            && Wirechat::actionModelClass() === Action::class
+            && $this->conversation->getGlobalScopes() === []
+            && (new Participant)->usesStandardMembershipScopes()
+            && (new MessageRequest)->getGlobalScopes() === []
+            && (new Action)->getGlobalScopes() === []
+            && array_map(get_class(...), (new Message)->getGlobalScopes()) === [
+                SoftDeletingScope::class => SoftDeletingScope::class,
+                WithoutRemovedMessages::class => WithoutRemovedMessages::class,
+            ];
+    }
+
+    /** Count the complete visible history, independently of any loaded page. */
+    public function visibleCount(): int
+    {
+        $messages = $this->conversation->messages();
+        if ($messages->getRelated()->getConnection()->getDriverName() === 'sqlite' && $this->usesDefaultVisibility()) {
+            $messages->getQuery()->withGlobalScope(WithoutRemovedMessages::class, WithoutRemovedMessages::forCount($this->conversation));
+        }
+
+        return $messages->count();
+    }
+
+    /** A host may use Laravel's mysql driver for a MariaDB reader. */
+    public static function readDriver(Connection $db): string
+    {
+        $driver = $db->getDriverName();
+        if ($driver === 'mysql' && $db instanceof MySqlConnection
+            && str_contains($db->getReadPdo()->getAttribute(PDO::ATTR_SERVER_VERSION), 'MariaDB')) {
+            return 'mariadb';
+        }
+
+        return $driver;
+    }
 
     /** @return Builder<Message> */
     public function before(DateTimeInterface|string $at, int $id): Builder

@@ -114,6 +114,19 @@ class Chat extends Component
     #[Locked]
     public bool $canLoadNewer = false;
 
+    /** @var array{string, int}|null Furthest (created_at, id) fetched in this chat, even after eviction. */
+    #[Locked]
+    public ?array $latestLoadedCursor = null;
+
+    #[Locked]
+    public bool $hasUnfetchedTail = false;
+
+    // A client hint to hold the current view. It grants no access to messages.
+    public bool $readingHistory = false;
+
+    #[Locked]
+    public ?int $pendingReadId = null;
+
     #[Locked]
     public ?string $olderCreatedAt = null;
 
@@ -271,20 +284,29 @@ class Chat extends Component
 
         $newMessage = $this->conversation->messages()->find($messageId);
 
-        if (! $newMessage instanceof Message || $newMessage->ownedBy($this->auth)) {
+        if (! $newMessage instanceof Message || $newMessage->ownedBy($this->auth)
+            || ($this->olderCreatedAt !== null && [$newMessage->created_at->toDateTimeString(), $newMessage->id] < [$this->olderCreatedAt, $this->olderId])) {
             $this->skipRenderForIgnoredEvent();
 
             return;
         }
 
-        // While reading history the new message waits for loadNewer() and stays unread.
+        // A jump can be inside the last page. An available tail alone says
+        // nothing about the reader's position within that page.
+        if ($this->readingHistory || $this->anchorId !== null) {
+            $this->syncCanLoadFlags();
+            $this->dispatch('refresh')->to('wirechat.chats');
+
+            return;
+        }
+
         $atEnd = ! $this->canLoadNewer;
 
         // Appending over messages that no event delivered would leave them off screen.
         if ($atEnd && ! $this->hasUnloadedMessagesBesides($newMessage)) {
             $this->pushMessages([$newMessage]);
             $this->dispatch('scroll-bottom');
-        } elseif ($atEnd || $this->anchorId === null) {
+        } else {
             $this->reloadLoadedWindow();
 
             if ($atEnd && ! $this->canLoadNewer) {
@@ -292,10 +314,7 @@ class Chat extends Component
             }
         }
 
-        // One read marker covers the whole conversation: move it only with the newest message loaded.
-        if (! $this->canLoadNewer) {
-            $this->conversation->markAsRead();
-        }
+        $this->markLoadedTailRead();
 
         $this->dispatch('refresh')->to('wirechat.chats');
     }
@@ -931,7 +950,7 @@ class Chat extends Component
                 MessageDeleted::dispatch($message, $this->panel);
                 $this->notifyPendingRecipient($message);
             } catch (\Throwable $failure) {
-                report($failure);
+                $this->logDeliveryFailure(MessageDeleted::class, $failure);
             }
         });
     }
@@ -1178,8 +1197,8 @@ class Chat extends Component
         // Broadcasting services may be unreachable; the change itself is already saved.
         try {
             broadcast($event)->toOthers();
-        } catch (\Throwable $th) {
-            Log::error($th->getMessage());
+        } catch (\Throwable $failure) {
+            $this->logDeliveryFailure($event::class, $failure);
         }
     }
 
@@ -1309,6 +1328,9 @@ class Chat extends Component
             $this->canLoadOlder = false;
             $this->canLoadNewer = false;
             $this->canLoadMore = false;
+            $this->latestLoadedCursor = null;
+            $this->hasUnfetchedTail = false;
+            $this->pendingReadId = null;
 
             return;
         }
@@ -1319,6 +1341,20 @@ class Chat extends Component
         $this->canLoadOlder = $older ?? $history->before($oldest->created_at, $oldest->id)->exists();
         $this->canLoadNewer = $newer ?? $history->after($newest->created_at, $newest->id)->exists();
         $this->canLoadMore = $this->canLoadOlder;
+
+        // The current right boundary moves backwards on eviction. Only a
+        // delivery beyond the furthest fetched tuple is new to this visit.
+        $cursor = [$newest->created_at->toDateTimeString(), (int) $newest->id];
+        if (! $this->canLoadNewer || $this->latestLoadedCursor === null || $cursor >= $this->latestLoadedCursor) {
+            $this->latestLoadedCursor = $cursor;
+            $this->hasUnfetchedTail = $this->canLoadNewer;
+        } else {
+            $this->hasUnfetchedTail = $history->after(...$this->latestLoadedCursor)->exists();
+        }
+
+        // A deletion can reveal an earlier unread end, even when the next
+        // cursor request returns no rows. Only the current end can be confirmed.
+        $this->pendingReadId = $this->readingHistory && $this->tailNeedsReceipt() ? $this->newerId : null;
     }
 
     public function loadLatestWindow(): void
@@ -1333,7 +1369,14 @@ class Chat extends Component
             ->take($this->chunk + 1)
             ->get();
 
+        // On mount a missing extra row proves this fresh page is complete.
+        // A later reload must not overwrite an existing total.
+        if ($page->count() <= $this->chunk) {
+            $this->totalMessageCount ??= $page->count();
+        }
+
         $this->anchorId = null;
+        $this->readingHistory = false;
         $messages = $page->take($this->chunk)->reverse();
         $this->setLoadedMessagesFromFlat($messages);
         $this->syncCanLoadFlags(older: $page->count() > $this->chunk, newer: false);
@@ -1476,8 +1519,8 @@ class Chat extends Component
             }
 
             NotifyParticipants::dispatch($this->conversation, $message, $this->panel);
-        } catch (\Throwable $th) {
-            Log::error($th->getMessage());
+        } catch (\Throwable $failure) {
+            $this->logDeliveryFailure(MessageCreated::class, $failure);
         }
     }
 
@@ -1554,9 +1597,10 @@ class Chat extends Component
             return;
         }
 
-        // Who may read the chat, which includes the recipient of a pending request.
-        abort_unless(Access::viewChat($this->auth, $this->conversation), 403);
-        abort_unless($this->auth->canAccessWirechatPanel($this->panel()), 403);
+        if (! $this->readAccessChecked) {
+            abort_unless(Access::viewChat($this->auth, $this->conversation), 403);
+            $this->authorizePanelAccess();
+        }
 
         $flat = $this->flattenLoadedMessages();
 
@@ -1625,12 +1669,46 @@ class Chat extends Component
         $this->mergePage($page, older: false);
         $this->syncCanLoadFlags(newer: $page->count() > $this->chunk);
 
-        // The newest message is on screen now.
         if (! $this->canLoadNewer) {
             $this->anchorId = null;
-            $this->conversation->markAsRead();
+            $this->markLoadedTailRead();
             $this->dispatch('refresh')->to('wirechat.chats');
         }
+    }
+
+    private function tailNeedsReceipt(): bool
+    {
+        return ! $this->canLoadNewer && $this->newerId !== null && $this->newerCreatedAt !== null
+            && ! $this->authParticipant?->conversation_read_at?->gte($this->newerCreatedAt);
+    }
+
+    private function markLoadedTailRead(): void
+    {
+        // A stable append can leave the reader above the newly fetched rows.
+        // The browser will confirm the pending ID when it becomes visible.
+        if (! $this->readingHistory && $this->tailNeedsReceipt()) {
+            $this->conversation->markAsRead();
+        }
+    }
+
+    public function acknowledgeVisibleTail(int $id): void
+    {
+        if (! $this->canStillRead()) {
+            return;
+        }
+        if ($this->pendingReadId !== $id || $this->newerId !== $id || $this->newerCreatedAt === null) {
+            $this->skipRenderForIgnoredEvent();
+
+            return;
+        }
+
+        // A later delivery may be waiting without a broadcast. A stale
+        // acknowledgement must not cover it with the conversation-wide marker.
+        $more = (new MessageHistory($this->conversation))->after($this->newerCreatedAt, $id)->useWritePdo()->exists();
+        $this->syncCanLoadFlags(newer: $more);
+        $this->markLoadedTailRead();
+        $this->dispatch('refresh')->to('wirechat.chats');
+        $this->skipRenderForIgnoredEvent();
     }
 
     // Legacy alias kept for backward compatibility.
@@ -1655,12 +1733,22 @@ class Chat extends Component
     {
         $this->initializePanel($this->panel);
         $this->initializeConversation($conversation);
+        $history = new MessageHistory($this->conversation);
+        // Host hooks can inspect the total before the first page is loaded.
+        $this->totalMessageCount = static::class === self::class && $history->usesDefaultVisibility()
+            ? null : $history->visibleCount();
         $this->initializeParticipants();
         $this->syncMessageRequestState();
+        if ($this->authParticipant?->conversation_deleted_at !== null) {
+            // Finalization can expire the deletion marker. Keep the original read point.
+            $this->totalMessageCount ??= $history->visibleCount();
+        }
         $this->finalizeConversationState();
         $this->readAccessChecked = true;
         $this->loadLatestWindow();
         $this->readAccessChecked = false;
+
+        $this->totalMessageCount ??= $history->visibleCount();
     }
 
     private function initializeConversation($conversation)
@@ -1680,7 +1768,6 @@ class Chat extends Component
 
         abort_unless(Access::viewChat($this->auth, $this->conversation), 403);
         $this->conversationId = $this->conversation->getKey();
-        $this->totalMessageCount = $this->conversation->messages()->count();
     }
 
     /**
@@ -1896,7 +1983,7 @@ class Chat extends Component
 
     public function resyncConversation(): void
     {
-        $this->refreshConversationContext($this->anchorId === null);
+        $this->refreshConversationContext(! $this->readingHistory && $this->anchorId === null);
     }
 
     protected function refreshConversationContext(bool $reloadMessages = false): void
@@ -1909,13 +1996,10 @@ class Chat extends Component
         $this->syncMessageRequestState();
 
         if ($reloadMessages) {
-            $this->totalMessageCount = $this->conversation->messages()->count();
+            $this->totalMessageCount = (new MessageHistory($this->conversation))->visibleCount();
             $this->reloadLoadedWindow();
 
-            // More was missed than one page holds: loadNewer() marks it read at the end.
-            if (! $this->canLoadNewer) {
-                $this->conversation->markAsRead();
-            }
+            $this->markLoadedTailRead();
 
             $this->dispatch('refresh')->to(Chats::class);
         } else {
@@ -1958,6 +2042,10 @@ class Chat extends Component
     private function closeUnavailableConversation(): void
     {
         $this->conversationUnavailable = $this->liveAccessLost = true;
+        $this->anchorId = null;
+        $this->readingHistory = false;
+        $this->setLoadedMessagesFromFlat([]);
+        $this->syncCanLoadFlags();
         $this->skipRender();
         $this->handleComponentTermination(
             redirectRoute: $this->panel()?->chatsUrl(),
@@ -2065,7 +2153,7 @@ class Chat extends Component
             $passive = [
                 '$refresh', '__dispatch', 'syncLiveState', 'resyncConversation',
                 'handleMessageRequestUpdated', 'appendNewMessage', 'removeDeletedMessage',
-                'refreshChangedMessage', 'loadLatestWindow', 'loadMore', 'loadMessages', 'loadOlder', 'loadNewer',
+                'refreshChangedMessage', 'loadLatestWindow', 'loadMore', 'loadMessages', 'loadOlder', 'loadNewer', 'acknowledgeVisibleTail',
             ];
             abort_unless($entry !== null
                 && array_diff(array_column($entry['calls'] ?? [], 'method'), $passive) === []
@@ -2077,9 +2165,11 @@ class Chat extends Component
         // Only a standalone read can reuse hydration's authorized conversation.
         // A bundled action or a membership change needs a fresh lookup.
         $call = $this->singleWirechatCall($this->liveTypedProperties());
-        $this->readAccessChecked = in_array($call['method'] ?? null, [
-            'loadOlder', 'loadNewer', 'loadLatestWindow', 'loadMore', 'loadMessages', 'resyncConversation', 'syncLiveState',
-        ], true);
+        $method = $call['method'] ?? null;
+        $this->readAccessChecked = in_array($method, [
+            'loadOlder', 'loadNewer', 'loadLatestWindow', 'loadMore', 'loadMessages',
+            'jumpToMessage', 'resyncConversation', 'syncLiveState',
+        ], true) || ($method === '__dispatch' && ($call['params'][0] ?? null) === 'open-attachment');
 
         if (($call['method'] ?? null) === '_uploadErrored') {
             $field = $call['params'][0] ?? null;
@@ -2137,7 +2227,7 @@ class Chat extends Component
 
     protected function liveTypedProperties(): array
     {
-        return ['body', 'editBody'];
+        return ['body', 'editBody', 'readingHistory'];
     }
 
     /** resyncConversation() already runs after a reconnect. */

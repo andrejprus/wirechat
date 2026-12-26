@@ -17,6 +17,7 @@ use Wirechat\Wirechat\Livewire\Concerns\ProtectsGroupAddPrivacy;
 use Wirechat\Wirechat\Livewire\Concerns\RateLimitsActions;
 use Wirechat\Wirechat\Livewire\Concerns\ReauthorizesDialog;
 use Wirechat\Wirechat\Livewire\Concerns\ResolvesPanelSearchResults;
+use Wirechat\Wirechat\Livewire\Concerns\RestoresSelectedMembers;
 use Wirechat\Wirechat\Livewire\Concerns\Widget;
 use Wirechat\Wirechat\Support\Access;
 use Wirechat\Wirechat\Support\Enums\ToastType;
@@ -29,6 +30,7 @@ class Group extends ModalComponent
     use RateLimitsActions;
     use ReauthorizesDialog;
     use ResolvesPanelSearchResults;
+    use RestoresSelectedMembers;
     use Widget;
     use WithFileUploads;
 
@@ -36,9 +38,6 @@ class Group extends ModalComponent
     public $users = [];
 
     public $search;
-
-    #[Locked]
-    public $selectedMembers;
 
     #[Validate('required')]
     #[Validate('string')]
@@ -187,6 +186,9 @@ class Group extends ModalComponent
     /** * Create group */
     public function create()
     {
+        if ($this->missingSelectedMembers > 0) {
+            return;
+        }
 
         $this->validateGroupDetails();
 
@@ -235,6 +237,11 @@ class Group extends ModalComponent
 
         return $this->navigateToChat($conversation->id);
 
+    }
+
+    public function hydrateSelectedMembers(): void
+    {
+        $this->restoreSelectedMembers();
     }
 
     public function mount()

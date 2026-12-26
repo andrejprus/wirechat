@@ -4,6 +4,7 @@ return [
     'signed_in_required' => '続けるにはログインしてください。',
     'action_forbidden' => 'この操作を行う権限がありません。',
     'group_action_gone' => 'このグループ操作は現在利用できません。',
+    'selection_changed' => '利用できなくなったアカウントを選択から外しました。選択内容を確認してから続けてください。',
     'action_unavailable' => 'ここではこの操作を行えません。',
     'invite_no_longer_active' => 'この招待は無効になっています。',
     'action_incomplete' => 'この操作を完了できません。',

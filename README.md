@@ -23,6 +23,23 @@ Some of the features include :
 
 ---
 
+## Database upgrades
+
+For an existing consumer, review pending application migrations and the configured connection, model tables, prefixes and conversation ID type. Publish missing package migrations without overwriting existing files.
+
+~~~sh
+php artisan vendor:publish --tag=wirechat-migrations
+php artisan migrate:status
+php artisan migrate
+php artisan migrate:status
+~~~
+
+The new `2026_12_26_000002_add_wirechat_group_lookup_indexes` migration adds ordered lookups for active members and pending join requests. Rehearse index builds on large groups and allow for locks. Resolve incompatible names before running the migration. Keep existing published filenames. The package checks index definitions and records ownership on objects it creates. Previously published files keep their own rollback logic.
+
+Review the [upgrade notes](CHANGELOG.md) before reverting. Undoing the reactions migration destroys reaction data. The optional morph conversion is separate and does not enable UUID account IDs in the default participant table. Developers with the verification workspace can find the detailed rollout and recovery procedure at `docs/audit/phase-07/36-deployment-runbook.md`.
+
+---
+
 ## Stylesheet
 
 The package ships `resources/css/app.scss` (there is no CSS file). `php artisan wirechat:install` adds it to your stylesheet. It uses only syntax that is also valid CSS, so Tailwind 4 can read it without Sass:
@@ -51,7 +68,7 @@ Do not load the package file with `@use`: Sass would inline it and Tailwind woul
 
 ## Assets (no CDN)
 
-Wirechat loads nothing from third-party servers. The emoji picker, its emoji data and the Figtree font are prebuilt files in the package's `dist/` folder, and your application serves them from `public/vendor/wirechat`:
+Wirechat loads nothing from third-party servers. The chat and theme scripts, emoji picker, emoji data and Figtree font are prebuilt files in the package's `dist/` folder, and your application serves them from `public/vendor/wirechat`:
 
 ```bash
 php artisan vendor:publish --tag=wirechat-assets --force
@@ -59,10 +76,23 @@ php artisan vendor:publish --tag=wirechat-assets --force
 
 `php artisan wirechat:install` runs this for you. Publish again after updating the package. A standard Laravel `composer.json` already does so: its `post-update-cmd` publishes the `laravel-assets` tag, which includes these files. On a server without internet access, deploy `public/vendor/wirechat` together with your application.
 
+Livewire supplies Alpine.js. Keep `@livewireStyles` and `@wirechatStyles(panel: $panel)` in your layout head and `@livewireScripts` and `@wirechatAssets(panel: $panel)` before the closing body tag. Livewire's shared `@assets` directive loads `wirechat.min.js` once, including when a page has several widgets. The default full-page layout opts into the saved theme with `data-wirechat-appearance` on `<html>`. A custom layout can include `<x-wirechat::appearance-script />` before its stylesheets to apply the saved theme before first paint. Embedded widgets inherit the host theme.
+
 - If you use your own layout and want the font, add `<link href="{{ asset('vendor/wirechat/fonts/figtree.css') }}" rel="stylesheet">`.
-- To bundle the picker with your own Vite instead, `npm install emoji-picker-element` and `import 'emoji-picker-element';` in your JavaScript. Wirechat then does not load its copy. The emoji data still comes from the published `emoji/data.json`.
-- Published views (`wirechat-views`) keep their old markup, which still uses the CDNs. Republish them, or port the changes to your copies of `layouts/app.blade.php`, `livewire/chat/chat.blade.php` and `livewire/chat/partials/footer.blade.php`.
+- If your application already registers `emoji-picker-element`, Wirechat uses that element. The single chat script contains the picker code, but initializes it only on an enabled panel without a host picker. Emoji data still comes from the published `emoji/data.json`.
+- If you published `wirechat-views`, merge the layout, chat, list, drawer, modal, widget, settings and component bindings together. Replace any published inline script bodies with the new partials. Keep `@include('wirechat::livewire.recheck-access')` inside the chat and chat list roots. Publish the matching assets, clear compiled views with `php artisan view:clear` and rebuild your Tailwind entry.
+- A published chat footer or conversation list without the new Livewire Islands still receives ordinary component renders. To adopt partial updates, merge the footer with `chat/partials/previews` and the list root with `chats/partials/results`. Keep the preview and result includes inside their respective `always: true` boundaries. Keep the search field, text input and drawers outside them.
 - Over plain HTTP (for example `http://192.168.x.x`), the emoji picker needs a web server that sends an `ETag` header for `emoji/data.json`, or it stays empty. nginx and Apache do so by default; `php artisan serve` and `php -S` do not. With HTTPS or on `localhost` it works either way.
+
+### Working on the scripts
+
+The package entry point is [resources/js/wirechat.ts](resources/js/wirechat.ts). Its Alpine components live in [resources/js/wirechat](resources/js/wirechat). Keep data such as upload limits and translations in Blade bindings using `@js`. Keep authorization in Livewire. The application loads `auth.ts` on account pages and `profile.ts` when the editor opens.
+
+Keep method bodies and callbacks in TypeScript. Blade can bind a handler such as `x-on:keydown.enter="openMatch($event)"` to its Alpine component. Run `npm run typecheck` for strict TypeScript checks, including indexed access and optional fields. Run `npm run check:views` to catch inline scripts, HTML event handlers and multi-step Alpine handlers in both view trees.
+
+`npm run build` runs both checks, generates the package assets and then builds the application into `public/build/`. The package build validates its output in memory before replacing each file in `dist/` and `public/vendor/wirechat/` atomically. Pages can keep loading the previous file while its replacement is being built. Keep the committed package assets in sync with their sources.
+
+Vite emits the chat runtime as one minified `dist/wirechat.min.js` without source maps. It contains the theme initializer, Alpine controllers and optional picker. `appearance.js` serves guest pages and custom layouts. `emoji/picker.js` remains available to older published views. The default chat loads only the combined package script. The host still supplies Livewire, optional Echo and its own application entry points. Treat the shipped script as public code. Keep credentials and authorization decisions on the server.
 
 Maintainers update the bundled versions (pinned in `package-lock.json`) like this, then commit `dist/`:
 
@@ -104,7 +134,9 @@ The package (`Wirechat\Wirechat\`) and local Laravel application (`App\`) share 
 
 Package views live in `resources/views/`. The sign-in pages and local settings override live in `app/views/`. Both use `lang/`, where the application owns `<locale>/auth.php` and the JSON catalogs. The `wirechat-translations` tag publishes only the package groups.
 
-The local application offers 26 languages on the account pages and in chat settings. A single native dropdown shows a country flag and the language's own name. The choice is applied on selection and remembered in the session and a cookie. Without JavaScript, choose a language and use the check button. The supported names and codes live in [SetLocale](app/Http/Middleware/SetLocale.php). The [language checks](docs/audit/phase-06/languages.json) cover the catalogs and the dropdown in three browser engines. The package continues to use the host application's locale.
+The local application offers 26 languages on the account pages and in chat settings. A single native dropdown shows a country flag and each language's own name. The choice applies immediately and is remembered in the session and a cookie. On an account page without JavaScript, choose a language and use the check button. In settings, searching for the translated word for Language and pressing Enter focuses the dropdown. Escape cancels an open picker without closing settings.
+
+The [language list](app/Http/Middleware/SetLocale.php) also determines the default. Without a saved choice, the application matches a configured regional locale such as `pt_BR` to `pt`, then tries the fallback locale and finally English. Only the exact listed codes are accepted as visitor preferences. The [browser checks](docs/SETTINGS.md#verification) cover all 26 selections. The package continues to use the host application's locale.
 
 For chat lists, use `withUnreadCountFor()` for exact totals or `withUnreadExistsFor()` for a dot. Single-conversation unread methods check the current membership and read marker even if the caller loaded a subset of messages or participants. The [database performance guide](docs/audit/phase-06/README.md) includes the measured query budgets, driver checks and opt-in benchmark commands. A [Russian report](docs/audit/phase-06/REPORT.ru.md) covers the results and limitations.
 

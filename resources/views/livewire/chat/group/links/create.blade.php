@@ -2,6 +2,7 @@
 @use('Wirechat\Wirechat\Enums\InviteUsagePreset')
 
 <div class=" max-w-xl rounded-xl border border-[var(--wc-light-border)] dark:border-[var(--wc-dark-border)] bg-[var(--wc-light-primary)] dark:bg-[var(--wc-dark-primary)] p-6 text-zinc-900 shadow-xl dark:text-white">
+    @include('wirechat::livewire.scripts')
     <div class="flex items-center justify-between gap-4">
         <button type="button" aria-label="{{ __('wirechat::chat.accessibility.close') }}" x-on:click="Livewire.dispatch('closeWirechatModal')" class="rounded-full p-2 text-zinc-500 transition hover:bg-[var(--wc-light-secondary)] dark:hover:bg-[var(--wc-dark-secondary)]">
             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" class="h-6 w-6">
@@ -36,9 +37,9 @@
                         max="{{ count($expirySliderKeys) - 1 }}"
                         step="1"
                         value="{{ $expirySliderIndex === false ? count($expirySliderKeys) - 1 : $expirySliderIndex }}"
-                        x-data="{ keys: @js(array_values($expirySliderKeys)) }"
+                        x-data="wirechatPreset(@js(array_values($expirySliderKeys)))"
                         {{-- The property, not the attribute, moves a thumb the user has already dragged. --}}
-                        x-effect="const index = keys.indexOf(String($wire.expiryPreset)); $el.value = index < 0 ? keys.length - 1 : index"
+                        x-effect="syncPreset($el, $wire.expiryPreset)"
                         x-on:change="$wire.set('expiryPreset', keys[$el.value] ?? 'never')"
                         class="wc-range-zinc mx-auto w-full"
                     />
@@ -73,9 +74,9 @@
                         max="{{ count($usageSliderKeys) - 1 }}"
                         step="1"
                         value="{{ $usageSliderIndex === false ? count($usageSliderKeys) - 1 : $usageSliderIndex }}"
-                        x-data="{ keys: @js(array_values($usageSliderKeys)) }"
+                        x-data="wirechatPreset(@js(array_values($usageSliderKeys)))"
                         {{-- The property, not the attribute, moves a thumb the user has already dragged. --}}
-                        x-effect="const index = keys.indexOf(String($wire.usagePreset)); $el.value = index < 0 ? keys.length - 1 : index"
+                        x-effect="syncPreset($el, $wire.usagePreset)"
                         x-on:change="$wire.set('usagePreset', keys[$el.value] ?? 'unlimited')"
                         class="wc-range-zinc mx-auto w-full"
                     />

@@ -1,53 +1,6 @@
 <div>
-    @script
-        <script>
-            window.ChatListDrawer = () => ({
-                @include('wirechat::livewire.modals.partials.drawer')
-                closedEvent: 'chatsDrawerClosed',
-                settingsWindow: false,
-                stopSaving: null,
-                configureWindow(entry) {
-                    this.settingsWindow = entry.modalAttributes.settingsWindow === true && ![true, 1, '1'].includes(entry.arguments?.widget);
-                },
-                findOpener() {
-                    const active = document.activeElement;
-                    const trigger = active?.closest('[x-ref="button"]')?.querySelector('[aria-expanded]');
-                    return trigger ?? (active === document.body
-                        ? this.$wire.$el.parentElement?.querySelector('header button[aria-expanded]')
-                        : active);
-                },
-                fallbackOpener() {
-                    const host = this.$el.closest('[data-wc-widget]') ?? document;
-                    return host.querySelector('[dusk="return_to_home_button_dispatch"], #chatReturn');
-                },
-                holdFocusWhileSaving(event) {
-                    // Livewire temporarily disables the button, which drops keyboard focus to the body.
-                    const control = event.target;
-                    if (!control.disabled || event.relatedTarget) return;
-                    const row = control.closest('[data-wc-setting], [data-wc-settings-form]');
-                    if (!row) return;
+    @include('wirechat::livewire.scripts')
 
-                    this.stopSaving?.();
-                    row.focus({ preventScroll: true });
-                    const ready = new MutationObserver(() => {
-                        if (control.disabled) return;
-                        stop();
-                        if (document.activeElement === row) {
-                            (row.querySelector('[aria-invalid="true"]') ?? control).focus({ preventScroll: true });
-                        }
-                    });
-                    const stop = () => {
-                        ready.disconnect();
-                        row.removeEventListener('blur', stop);
-                        this.stopSaving = null;
-                    };
-                    this.stopSaving = stop;
-                    ready.observe(control, { attributes: true, attributeFilter: ['disabled'] });
-                    row.addEventListener('blur', stop, { once: true });
-                },
-            });
-        </script>
-    @endscript
 
     <div
         data-modal-type="ChatListDrawer"
@@ -62,8 +15,8 @@
         x-bind:aria-modal="show && settingsWindow ? 'true' : null"
         x-trap.inert.noscroll.noautofocus.noreturn="show && settingsWindow"
         {{-- WebKit does not focus a clicked button. Keep Enter on a search result anchored to the search field. --}}
-        x-on:click.capture="if ($event.detail > 0) $event.target.closest('.wc-settings-page button')?.focus({ preventScroll: true })"
-        x-on:click.self="if (settingsWindow) closeOnBackdrop()"
+        x-on:click.capture="focusSettingsButton($event)"
+        x-on:click.self="settingsWindow && closeOnBackdrop()"
         class="pointer-events-none absolute inset-0 z-50 h-full overflow-y-auto"
         style="display: none;"
         tabindex="-1"

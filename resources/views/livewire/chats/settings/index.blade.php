@@ -1,37 +1,18 @@
 <div class="wc-settings-page"
-    x-data="{
-        query: '',
-        normalize(value) {
-            return value.trim().toLocaleLowerCase(document.documentElement.lang.split(/[-_]/)[0] || undefined)
-                .normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-        },
-        get term() { return this.normalize(this.query) },
-        matches(item) { return this.normalize(item.dataset.wcSearch).includes(this.term) },
-        get firstMatch() {
-            return [...this.$root.querySelectorAll('[data-wc-search]')].find(item => this.matches(item));
-        },
-        openMatch() {
-            if (!this.term || !this.firstMatch) return;
-            if (this.firstMatch.tagName === 'BUTTON') this.firstMatch.click();
-            else this.firstMatch.querySelector('select')?.focus();
-        },
-        clearSearch() {
-            this.query = '';
-            this.$refs.search.focus();
-        }
-    }"
-    x-on:keydown.escape="if (query) { $event.stopPropagation(); clearSearch() }"
+    x-data="wirechatSettings"
+    x-on:keydown.escape="escapeSearch($event)"
     @isset ($profileEditor)
         x-on:wc-profile-updated.window="$wire.$refresh()"
     @endisset
 >
+    @include('wirechat::livewire.scripts')
     <x-wirechat::settings-header :home="true" :title="__('wirechat::chats.settings.heading')"
         :title-id="'wc-title-'.$this->getId()" dusk="settings-heading" />
 
     <div class="mx-4 mb-2 flex shrink-0 items-center gap-2 rounded-xl bg-white px-3 text-zinc-500 focus-within:ring-2 focus-within:ring-primary-500 dark:bg-zinc-900 dark:text-zinc-400" role="search">
         <x-wirechat::settings-icon name="search" />
         <input x-ref="search" x-model="query" type="text" role="searchbox" dusk="settings-search"
-            x-on:keydown.enter="if (!$event.isComposing) { $event.preventDefault(); openMatch() }"
+            x-on:keydown.enter="openMatch($event)"
             autocomplete="off" spellcheck="false"
             class="h-11 min-w-0 flex-1 border-0 bg-transparent p-0 text-base text-zinc-900 placeholder:text-zinc-500 focus:ring-0 focus:outline-none dark:text-zinc-100 dark:placeholder:text-zinc-400"
             placeholder="{{ __('wirechat::chats.settings.search.placeholder') }}"
@@ -43,7 +24,7 @@
         </button>
     </div>
 
-    <div class="wc-settings-body" x-init="$watch('query', () => $el.scrollTop = 0)">
+    <div class="wc-settings-body" x-ref="settingsBody">
         <div x-show="!term" class="wc-settings-profile flex flex-col items-center gap-2 pt-3 pb-4 text-center">
             <div class="relative shrink-0">
                 <div class="wc-settings-picture relative grid size-20 place-items-center overflow-hidden rounded-full bg-linear-to-br from-sky-400 to-blue-600 text-[28px] font-semibold text-white" aria-hidden="true">

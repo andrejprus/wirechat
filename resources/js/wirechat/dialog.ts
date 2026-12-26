@@ -1,0 +1,348 @@
+import { component, type Stop } from './alpine';
+import { focusButton, scopeChat } from './actions';
+
+interface Entry {
+    name: string;
+    retained?: boolean;
+    arguments?: { widget?: boolean | number | string };
+    modalAttributes: {
+        widgetId?: string;
+        dispatchCloseEvent?: boolean;
+        closeOnEscape?: boolean;
+        closeOnEscapeIsForceful?: boolean;
+        closeOnClickAway?: boolean;
+        focusSetting?: string;
+        settingsWindow?: boolean;
+    };
+}
+
+interface CloseOptions {
+    force?: boolean;
+    widgetId?: string;
+    panel?: string;
+    skipPreviousModals?: number;
+    destroySkipped?: boolean;
+}
+
+interface Dialog {
+    $el: HTMLElement;
+    panel?: string;
+    get(key: 'components' | 'drawerComponents'): Record<string, Entry>;
+    get(key: 'activeComponent' | 'activeDrawerComponent'): string | null;
+    dispatch(name: string, detail: object): void;
+    returnToDialog(id: string, previous: string | null, destroySkipped: boolean): Promise<void>;
+}
+
+export const WirechatModal = () => dialog('wireChatModalClosed');
+export const ChatDrawer = () => dialog('chatDrawerClosed');
+export const ChatListDrawer = () => dialog('chatsDrawerClosed');
+
+function dialog(closedEvent: 'wireChatModalClosed' | 'chatDrawerClosed' | 'chatsDrawerClosed') {
+    const drawer = closedEvent !== 'wireChatModalClosed';
+    const settings = closedEvent === 'chatsDrawerClosed';
+    const entriesProperty = drawer ? 'drawerComponents' : 'components';
+    const activeProperty = drawer ? 'activeDrawerComponent' : 'activeComponent';
+
+    return component<Dialog>()({
+        entriesProperty,
+        activeProperty,
+        closedEvent,
+        scopeChat,
+        get activeModalComponent(): string {
+            return this.activeId;
+        },
+        show: false,
+        activeId: '',
+        titleId: null as string | null,
+        opener: null as HTMLElement | null,
+        returnFocus: {} as Record<string, HTMLElement>,
+        focusable: 'a[href], button:not([disabled]), input:not([type=hidden]):not([disabled]), textarea:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])',
+        focusObserver: null as ResizeObserver | null,
+        generation: 0,
+        closeOnEscape: false,
+        closeOnEscapeIsForceful: false,
+        closeOnClickAway: false,
+
+        get entries(): Record<string, Entry> {
+            return this.$wire.get(entriesProperty);
+        },
+        get componentHistory(): string[] {
+            const ids = Object.keys(this.entries).filter(id => !this.entries[id]?.retained);
+            return ids.slice(0, Math.max(0, ids.indexOf(this.activeId)));
+        },
+        init() {
+            const id = this.$wire.get(activeProperty);
+            if (id) this.activate(id);
+
+            // Direct destroy/reset calls may arrive without a close event.
+            this.$watch('$wire.' + this.activeProperty, id => {
+                if (!this.show) return;
+                if (!id) {
+                    this.hide();
+                } else if (!this.entries[this.activeId] || this.entries[this.activeId]?.retained) {
+                    this.activate(id, true);
+                }
+            });
+        },
+        destroy() {
+            this.cancelPending();
+        },
+        cancelPending() {
+            this.generation++;
+            this.focusObserver?.disconnect();
+            this.focusObserver = null;
+            if (drawer) this.stopTransition();
+            this.stopSaving?.();
+        },
+        onOpen(event: CustomEvent<{ id?: string }>) {
+            if (event.target !== window && event.target !== this.$wire.$el) return;
+            const id = event.detail?.id;
+            if (id && id === this.$wire.get(activeProperty)) this.activate(id);
+        },
+        onClose(event: CustomEvent<CloseOptions>) {
+            const data = event.detail ?? {};
+            const target = event.target instanceof Element ? event.target : null;
+            if (!data.force && target && this.$el.contains(target)
+                && !this.$refs[this.activeId]?.contains(target)) return;
+
+            const source = target?.closest('[data-wc-widget]');
+            if (this.entriesProperty === 'drawerComponents') {
+                const widget = this.$el.closest('[data-wc-widget]');
+                const owner = data.widgetId ?? target?.closest<HTMLElement>('[data-wc-widget-owner]')?.dataset.wcWidgetOwner;
+                if (source && source !== widget) return;
+                if (owner && owner !== widget?.getAttribute('wire:id')) return;
+                if (data.panel && this.$wire.panel && this.$wire.panel !== data.panel) return;
+            } else if (source && source.getAttribute('wire:id') !== this.entries[this.activeId]?.modalAttributes?.widgetId) {
+                // A drawer losing access also sends a force-close to the shared page modal.
+                return;
+            }
+            this.closeDialog(data.force, data.skipPreviousModals, data.destroySkipped);
+        },
+        closingModal(eventName: string) {
+            const entry = this.entries[this.activeId];
+            if (!this.show || !entry) return false;
+
+            const params = { id: this.activeId, closing: true };
+            const child = this.$refs[this.activeId]?.firstElementChild?.getAttribute('wire:id');
+            if (child) window.Livewire.find(child)?.$dispatchSelf(eventName, params);
+            return params.closing;
+        },
+        closeOnEscapeKey() {
+            if (this.closeOnEscape && this.closingModal('closingModalOnEscape')) {
+                this.closeDialog(this.closeOnEscapeIsForceful === true);
+            }
+        },
+        focusSettingsButton(event: MouseEvent) {
+            focusButton(event, '.wc-settings-page button');
+        },
+        closeOnBackdrop() {
+            if (this.closeOnClickAway && this.closingModal('closingModalOnClickAway')) {
+                this.closeDialog(true);
+            }
+        },
+        closeDialog(force = false, skipPreviousModals = 0, destroySkipped = false) {
+            const id = this.activeId;
+            const entry = this.entries[id];
+            if (!this.show || !entry) return;
+
+            if (entry.modalAttributes.dispatchCloseEvent === true) {
+                this.$wire.dispatch(this.closedEvent, { name: entry.name });
+            }
+
+            const skip = Number.isSafeInteger(skipPreviousModals) ? Math.max(0, skipPreviousModals) : 0;
+            const previous = force ? null : this.componentHistory.at(-1 - skip) ?? null;
+            // Reveal a previous child only after the server has rechecked its viewer.
+            if (!previous) this.hide();
+            // One id-checked operation replaces a destroy followed by a delayed reset.
+            this.$wire.returnToDialog(id, previous, destroySkipped === true);
+        },
+        activate(id: string, back = false) {
+            const entry = this.entries[id];
+            if (!entry || entry.retained) return;
+
+            const from = this.activeId;
+            this.cancelPending();
+            if (!this.show) {
+                this.opener = this.findOpener();
+            } else if (!back && from !== id && this.$refs[from]?.contains(document.activeElement)) {
+                this.returnFocus[from] = document.activeElement as HTMLElement;
+            }
+
+            this.show = true;
+            this.activeId = id;
+            this.titleId = null;
+            for (const key of Object.keys(this.returnFocus)) {
+                if (!this.entries[key] || this.entries[key].retained) delete this.returnFocus[key];
+            }
+
+            const attributes = entry.modalAttributes;
+            this.closeOnEscape = attributes.closeOnEscape ?? false;
+            this.closeOnEscapeIsForceful = attributes.closeOnEscapeIsForceful ?? false;
+            this.closeOnClickAway = attributes.closeOnClickAway ?? false;
+            if (drawer) this.transition(from, id, back, entry);
+            this.focusComponent(id, back ? null : attributes.focusSetting);
+        },
+        focusComponent(id: string, setting?: string | null) {
+            const generation = this.generation;
+            const focus = () => {
+                if (generation !== this.generation || this.activeId !== id) return;
+                const root = this.$refs[id];
+                if (!root?.isConnected) return;
+
+                // x-show can keep the incoming page hidden for another frame.
+                // Wait for layout before deciding whether the previous control is visible.
+                if (root.offsetWidth === 0 && root.offsetHeight === 0) {
+                    if (!this.focusObserver) {
+                        this.focusObserver = new ResizeObserver(focus);
+                        this.focusObserver.observe(root);
+                    }
+                    return;
+                }
+
+                this.focusObserver?.disconnect();
+                this.focusObserver = null;
+                this.titleId = root.querySelector('[data-wc-dialog-title]')?.id ?? null;
+
+                const row = setting && [...root.querySelectorAll<HTMLElement>('[data-wc-setting]')]
+                    .find(item => item.dataset.wcSetting === setting);
+                if (row) {
+                    row.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+                    (row.querySelector<HTMLElement>(this.focusable) ?? row).focus({ preventScroll: true });
+                    return;
+                }
+
+                const previous = this.returnFocus[id];
+                const target = previous?.getClientRects().length ? previous : (root.querySelector<HTMLElement>('[autofocus]') ?? root.querySelector<HTMLElement>(this.focusable));
+                (target ?? this.$el).focus({ preventScroll: true });
+            };
+            this.$nextTick(focus);
+        },
+        hide() {
+            this.cancelPending();
+            this.show = false;
+            this.activeId = '';
+            this.titleId = null;
+            this.returnFocus = {};
+            const opener = this.opener;
+            this.opener = null;
+            const generation = this.generation;
+            this.$nextTick(() => {
+                if (generation !== this.generation || !this.$el.isConnected) return;
+                const target = opener?.getClientRects().length ? opener : this.fallbackOpener();
+                target?.focus({ preventScroll: true });
+            });
+        },
+
+        // Drawer navigation and transitions.
+        showActiveComponent: true,
+        previousDrawerComponent: '',
+        transitioningDrawerComponent: false,
+        drawerComponentTransitionDirection: 'forward',
+        drawerComponentTransitionPhase: 'idle',
+        drawerComponentTransitionTimeout: undefined as number | undefined,
+        transitionFrame: 0,
+
+        get activeDrawerComponent(): string {
+            return this.activeId;
+        },
+        wrapTab(event: KeyboardEvent) {
+            if (this.settingsWindow) return; // The full-page dialog has an Alpine focus trap.
+            const items = [...this.$el.querySelectorAll<HTMLElement>(this.focusable)]
+                .filter(item => !item.closest('[inert]') && item.getClientRects().length > 0);
+            if (!items.length) return;
+
+            const edge = event.shiftKey ? items[0] : items[items.length - 1];
+            if (document.activeElement === edge || document.activeElement === this.$el) {
+                event.preventDefault();
+                items[event.shiftKey ? items.length - 1 : 0]?.focus();
+            }
+        },
+        stopTransition() {
+            cancelAnimationFrame(this.transitionFrame);
+            clearTimeout(this.drawerComponentTransitionTimeout);
+            this.previousDrawerComponent = '';
+            this.transitioningDrawerComponent = false;
+            this.drawerComponentTransitionPhase = 'idle';
+        },
+        transition(from: string, id: string, back: boolean, entry: Entry) {
+            if (settings) this.configureWindow(entry);
+            if (!from || from === id) return;
+
+            this.previousDrawerComponent = from;
+            this.transitioningDrawerComponent = true;
+            this.drawerComponentTransitionDirection = back ? 'back' : 'forward';
+            this.drawerComponentTransitionPhase = 'start';
+            this.transitionFrame = requestAnimationFrame(() => {
+                this.transitionFrame = requestAnimationFrame(() => {
+                    this.drawerComponentTransitionPhase = 'end';
+                });
+            });
+            this.drawerComponentTransitionTimeout = setTimeout(() => this.stopTransition(), 300);
+        },
+        shouldShowDrawerComponent(id: string) {
+            return this.activeDrawerComponent === id || this.previousDrawerComponent === id;
+        },
+        drawerComponentTransitionClasses(id: string) {
+            const isActive = this.activeDrawerComponent === id;
+            const isPrevious = this.previousDrawerComponent === id;
+            const forward = this.drawerComponentTransitionDirection === 'forward';
+
+            if (!this.transitioningDrawerComponent) {
+                return isActive ? 'translate-x-0 opacity-100' : 'translate-x-full opacity-0';
+            }
+            if (this.drawerComponentTransitionPhase === 'start') {
+                if (isActive) return forward ? 'translate-x-full opacity-100' : '-translate-x-full opacity-100';
+                return isPrevious ? 'translate-x-0 opacity-100' : 'translate-x-full opacity-0';
+            }
+            if (isActive) return 'translate-x-0 opacity-100';
+            if (isPrevious) return forward ? '-translate-x-full opacity-100' : 'translate-x-full opacity-100';
+            return 'translate-x-full opacity-0';
+        },
+
+        // The list drawer can also host the settings window.
+        settingsWindow: false,
+        stopSaving: null as Stop | null,
+        configureWindow(entry: Entry) {
+            this.settingsWindow = entry.modalAttributes.settingsWindow === true && ![true, 1, '1'].includes(entry.arguments?.widget ?? false);
+        },
+        findOpener() {
+            const active = document.activeElement as HTMLElement | null;
+            if (!settings) return active;
+            const trigger = active?.closest('[x-ref="button"]')?.querySelector<HTMLElement>('[aria-expanded]');
+            return trigger ?? (active === document.body
+                ? this.$wire.$el.parentElement?.querySelector<HTMLElement>('header button[aria-expanded]') ?? active
+                : active);
+        },
+        fallbackOpener() {
+            if (!settings) return null;
+            const host = this.$el.closest('[data-wc-widget]') ?? document;
+            return host.querySelector<HTMLElement>('[dusk="return_to_home_button_dispatch"], #chatReturn');
+        },
+        holdFocusWhileSaving(event: FocusEvent) {
+            // Livewire temporarily disables the button, which drops keyboard focus to the body.
+            const control = event.target;
+            if (!(control instanceof HTMLButtonElement || control instanceof HTMLInputElement || control instanceof HTMLSelectElement)
+                || !control.disabled || event.relatedTarget) return;
+            const row = control.closest<HTMLElement>('[data-wc-setting], [data-wc-settings-form]');
+            if (!row) return;
+
+            this.stopSaving?.();
+            row.focus({ preventScroll: true });
+            const ready = new MutationObserver(() => {
+                if (control.disabled) return;
+                stop();
+                if (document.activeElement === row) {
+                    (row.querySelector<HTMLElement>('[aria-invalid="true"]') ?? control).focus({ preventScroll: true });
+                }
+            });
+            const stop = () => {
+                ready.disconnect();
+                row.removeEventListener('blur', stop);
+                this.stopSaving = null;
+            };
+            this.stopSaving = stop;
+            ready.observe(control, { attributes: true, attributeFilter: ['disabled'] });
+            row.addEventListener('blur', stop, { once: true });
+        },
+    });
+}

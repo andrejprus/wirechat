@@ -9,7 +9,6 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Group;
 use Wirechat\Wirechat\Models\Participant;
-use Wirechat\Wirechat\Models\Scopes\WithoutRemovedActionScope;
 
 /** Reads for a single render of a group membership dialog. */
 final class GroupMembership
@@ -22,7 +21,7 @@ final class GroupMembership
         // PostgreSQL needs the middle sort key to seek the roster index.
         // In the default active relation every returned exited_at is NULL.
         if ($conversation::class === Conversation::class && $model::class === Participant::class
-            && $model->getConnection()->getDriverName() === 'pgsql' && $model::hasGlobalScope('withoutExited')
+            && $model->getConnection()->getDriverName() === 'pgsql' && $model->usesStandardMembershipScopes()
             && ! in_array('withoutExited', $members->getQuery()->removedScopes(), true)) {
             $members->orderBy('exited_at');
         }
@@ -47,7 +46,7 @@ final class GroupMembership
         if (! $conversation->relationLoaded('group') && $conversation::class === Conversation::class
             && $model::class === Participant::class && $conversation->group()->getRelated()::class === Group::class
             // A host scope that adds a join can change row cardinality.
-            && array_keys($model->getGlobalScopes()) === ['withoutExited', WithoutRemovedActionScope::class]
+            && $model->usesStandardMembershipScopes()
             && $model->getConnection() === $conversation->getConnection()) {
             $conversation->load(['group' => fn ($query) => $query->addSelect([
                 'wirechat_active_on_page' => (clone $active)->selectRaw('count(*)')->getQuery(),

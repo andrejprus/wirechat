@@ -3,6 +3,7 @@
 namespace Wirechat\Wirechat\Livewire\Concerns;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Collection;
 
 trait ResolvesPanelSearchResults
 {
@@ -24,9 +25,16 @@ trait ResolvesPanelSearchResults
             return null;
         }
 
+        return $this->panelSearchModels()
+            ->first(fn (Model $model): bool => $this->matchesPanelSearchResult($model, $id, $class));
+    }
+
+    /** @return Collection<int, Model> */
+    protected function panelSearchModels(): Collection
+    {
         return collect($this->panel()->searchUsers($this->search)->collection)
             ->map(fn ($resource) => $resource->resource ?? null)
             ->filter(fn ($model) => $model instanceof Model)
-            ->first(fn (Model $model): bool => $this->matchesPanelSearchResult($model, $id, $class));
+            ->values();
     }
 }

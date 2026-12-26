@@ -9,7 +9,7 @@
 
     <x-wirechat::appearance-script />
 
-    @vite(['resources/css/application.scss'])
+    @vite(['resources/css/application.scss', 'resources/js/auth.ts'])
     @wirechatStyles(panel: 'test')
 </head>
 <body class="bg-zinc-50 font-sans text-zinc-900 antialiased dark:bg-zinc-900 dark:text-zinc-100">
@@ -50,18 +50,5 @@
             </div>
         </div>
     </main>
-    <script>
-        document.querySelectorAll('[data-password-toggle]').forEach((button) => {
-            const input = document.getElementById(button.getAttribute('aria-controls'));
-            button.hidden = false;
-            button.addEventListener('click', () => {
-                const show = input.type === 'password';
-                input.type = show ? 'text' : 'password';
-                button.setAttribute('aria-pressed', String(show));
-            });
-            // Never submit or keep a revealed password as plain text.
-            input.form.addEventListener('submit', () => { input.type = 'password'; });
-        });
-    </script>
 </body>
 </html>

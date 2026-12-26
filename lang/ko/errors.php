@@ -4,6 +4,7 @@ return [
     'signed_in_required' => '계속하려면 로그인하세요.',
     'action_forbidden' => '이 작업을 수행할 권한이 없습니다.',
     'group_action_gone' => '이 그룹 작업은 더 이상 사용할 수 없습니다.',
+    'selection_changed' => '사용할 수 없는 계정을 선택 목록에서 제외했습니다. 계속하기 전에 선택한 계정을 확인하세요.',
     'action_unavailable' => '여기서는 이 작업을 할 수 없습니다.',
     'invite_no_longer_active' => '이 초대는 더 이상 유효하지 않습니다.',
     'action_incomplete' => '이 작업을 완료할 수 없습니다.',

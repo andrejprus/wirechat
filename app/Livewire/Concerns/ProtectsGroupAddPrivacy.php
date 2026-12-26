@@ -27,10 +27,7 @@ trait ProtectsGroupAddPrivacy
             return collect();
         }
 
-        $models = collect($this->panel()->searchUsers($this->search)->collection)
-            ->map(fn ($resource) => $resource->resource ?? null)
-            ->filter(fn ($model) => $model instanceof Model)
-            ->values();
+        $models = $this->panelSearchModels();
 
         $this->loadGroupAddSettings($models);
 

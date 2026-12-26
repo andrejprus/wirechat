@@ -4,6 +4,7 @@ return [
     'signed_in_required' => 'Du måste logga in för att fortsätta.',
     'action_forbidden' => 'Du har inte behörighet att utföra den här åtgärden.',
     'group_action_gone' => 'Den här gruppåtgärden är inte längre tillgänglig.',
+    'selection_changed' => 'Konton som inte längre är tillgängliga har tagits bort. Kontrollera ditt val innan du fortsätter.',
     'action_unavailable' => 'Den här åtgärden är inte tillgänglig här.',
     'invite_no_longer_active' => 'Den här inbjudan gäller inte längre.',
     'action_incomplete' => 'Det går inte att slutföra åtgärden.',

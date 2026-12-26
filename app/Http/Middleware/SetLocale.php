@@ -7,7 +7,7 @@ use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * The language a visitor chose. Without a choice APP_LOCALE stays.
+ * Resolve the visitor's preference or a supported language for the configured locale.
  */
 class SetLocale
 {
@@ -45,15 +45,31 @@ class SetLocale
 
     public function handle(Request $request, Closure $next): Response
     {
-        // The cookie outlives the session, which ends at log out.
-        foreach ([$request->session()->get(self::KEY), $request->cookie(self::KEY)] as $locale) {
-            if (is_string($locale) && array_key_exists($locale, self::LOCALES)) {
-                app()->setLocale($locale);
-
-                break;
-            }
+        $locale = $this->language($request);
+        if ($locale !== app()->getLocale()) {
+            app()->setLocale($locale);
         }
 
         return $next($request);
+    }
+
+    private function language(Request $request): string
+    {
+        // The cookie outlives the session, which ends at log out.
+        foreach ([$request->session()->get(self::KEY), $request->cookie(self::KEY)] as $locale) {
+            if (is_string($locale) && isset(self::LOCALES[$locale])) {
+                return $locale;
+            }
+        }
+
+        // Only configuration may contain regional variants such as pt_BR or fr-CA.
+        foreach ([app()->getLocale(), app()->getFallbackLocale()] as $locale) {
+            $language = strtolower(explode('-', str_replace('_', '-', $locale), 2)[0]);
+            if (isset(self::LOCALES[$language])) {
+                return $language;
+            }
+        }
+
+        return 'en';
     }
 }

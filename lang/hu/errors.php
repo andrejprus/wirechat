@@ -4,6 +4,7 @@ return [
     'signed_in_required' => 'A folytatáshoz jelentkezz be.',
     'action_forbidden' => 'Nincs jogosultságod ehhez a művelethez.',
     'group_action_gone' => 'Ez a csoportművelet már nem érhető el.',
+    'selection_changed' => 'A már nem elérhető fiókokat eltávolítottuk. Folytatás előtt ellenőrizd a kiválasztott fiókokat.',
     'action_unavailable' => 'Ez a művelet itt nem érhető el.',
     'invite_no_longer_active' => 'Ez a meghívó már nem aktív.',
     'action_incomplete' => 'A műveletet nem lehet befejezni.',

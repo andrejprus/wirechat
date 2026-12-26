@@ -4,6 +4,7 @@ return [
     'signed_in_required' => 'Vous devez être connecté pour continuer.',
     'action_forbidden' => 'Vous n’êtes pas autorisé à effectuer cette action.',
     'group_action_gone' => 'Cette action de groupe n’est plus disponible.',
+    'selection_changed' => 'Les comptes indisponibles ont été retirés. Vérifiez votre sélection avant de continuer.',
     'action_unavailable' => 'Cette action n’est pas disponible ici.',
     'invite_no_longer_active' => 'Cette invitation n’est plus active.',
     'action_incomplete' => 'Cette action ne peut pas être effectuée.',

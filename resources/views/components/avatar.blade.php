@@ -1,36 +1,19 @@
 @props(['src' => null, 'story' => null, 'group' => false, 'disappearing' => false])
 
-<div
-    x-data="{ loaded: false }"
-    {{ $attributes->merge([
-        'class' => "shrink-0 inline-flex items-center justify-center relative transition
-                    overflow-visible rounded-full border border-[var(--wc-light-secondary)] text-gray-300 bg-[var(--wc-light-secondary)] dark:bg-[var(--wc-dark-secondary)]
-                    dark:border-[var(--wc-dark-secondary)] text-base",
-    ])->class(
-        $story ? 'bg-linear-to-r p-[2px] ring-2 ring-white from-purple-400 via-pink-500 to-red-500 rounded-full' : ' ',
-    ) }}
->
-    {{-- Recreate only the image when its URL changes, so the old photo cannot stay visible during the download. --}}
-    @if ($src)
-        <img
-            wire:key="wc-avatar-{{ md5((string) $src) }}"
-            x-cloak
-            x-init="loaded = $el.complete && $el.naturalWidth > 0"
-            x-on:load="loaded = true"
-            x-on:error="loaded = false"
-            x-show="loaded"
-            x-transition.opacity
-            class="shrink-0 w-full h-full object-cover object-center rounded-full"
-            src="{{ $src }}"
-            alt=""
-        />
-    @endif
+<div x-data="{ loaded: false }"
+ {{ $attributes->merge([
+     'class' => 'shrink-0 inline-flex items-center justify-center relative transition overflow-visible rounded-full border border-[var(--wc-light-secondary)] text-gray-300 bg-[var(--wc-light-secondary)] dark:bg-[var(--wc-dark-secondary)] dark:border-[var(--wc-dark-secondary)] text-base',
+ ])->class(
+     $story ? 'bg-linear-to-r p-[2px] ring-2 ring-white from-purple-400 via-pink-500 to-red-500 rounded-full' : ' ',
+ ) }}>
+ {{-- Recreate only the image when its URL changes, so the old photo cannot stay visible during the download. --}}
+ @if ($src)
+  <img wire:key="wc-avatar-{{ md5((string) $src) }}" x-cloak x-init="loaded = $el.complete && $el.naturalWidth > 0" x-on:load="loaded = true" x-on:error="loaded = false" x-show="loaded" x-transition.opacity
+   class="shrink-0 w-full h-full object-cover object-center rounded-full" src="{{ $src }}" alt="" />
+ @endif
 
-    {{-- Fallback (initials/icon/group) --}}
-    <div
-        @if ($src) x-show="!loaded" @endif
-        class="shrink-0 w-full h-full items-center justify-center rounded-full flex"
-    >
+ {{-- Fallback (initials/icon/group) --}}
+ <div @if ($src) x-show="!loaded" @endif class="shrink-0 w-full h-full items-center justify-center rounded-full flex">
         @if($group)
             <svg class="w-full h-full text-gray-400 dark:text-gray-300 bg-gray-100 dark:bg-[var(--wc-dark-secondary)] rounded-full"
                  xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
@@ -41,8 +24,7 @@
                 <path d="M24 20.993V24H0v-2.996A14.977 14.977 0 0112.004 15c4.904 0 9.26 2.354 11.996 5.993zM16.002 8.999a4 4 0 11-8 0 4 4 0 018 0z"/>
             </svg>
         @endif
-    </div>
-
+ </div>
 
 @if ($disappearing)
         <span dusk="disappearing_messages_icon"
@@ -62,7 +44,4 @@
             </svg>
         </span>
     @endif
-
-
-
 </div>

@@ -3,7 +3,6 @@
 namespace Wirechat\Wirechat\Livewire\Chat\Group\Links;
 
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Facades\Log;
 use Livewire\Attributes\Locked;
 use Wirechat\Wirechat\Events\MessageCreated;
 use Wirechat\Wirechat\Events\NotifyParticipant;
@@ -16,6 +15,7 @@ use Wirechat\Wirechat\Livewire\Concerns\ModalComponent;
 use Wirechat\Wirechat\Livewire\Concerns\RateLimitsActions;
 use Wirechat\Wirechat\Livewire\Concerns\ReauthorizesDialog;
 use Wirechat\Wirechat\Livewire\Concerns\ResolvesPanelSearchResults;
+use Wirechat\Wirechat\Livewire\Concerns\RestoresSelectedMembers;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Invite;
 use Wirechat\Wirechat\Models\Participant;
@@ -30,6 +30,7 @@ class Send extends ModalComponent
     use RateLimitsActions;
     use ReauthorizesDialog;
     use ResolvesPanelSearchResults;
+    use RestoresSelectedMembers;
 
     #[Locked]
     public Conversation $conversation;
@@ -49,9 +50,6 @@ class Send extends ModalComponent
     public $users;
 
     public $search;
-
-    #[Locked]
-    public $selectedMembers;
 
     #[\Override]
     public static function modalAttributes(): array
@@ -123,7 +121,7 @@ class Send extends ModalComponent
     {
         $this->authorizeSendAccess();
 
-        if ($this->selectedMembers->isEmpty()) {
+        if ($this->selectedMembers->isEmpty() && $this->missingSelectedMembers === 0) {
             return;
         }
 
@@ -182,15 +180,16 @@ class Send extends ModalComponent
                 } elseif (! $message->conversation->isSelf()) {
                     NotifyParticipants::dispatch($message->conversation, $message, $this->panel);
                 }
-            } catch (\Throwable $throwable) {
-                Log::error($throwable->getMessage());
+            } catch (\Throwable $failure) {
+                $this->logDeliveryFailure(MessageCreated::class, $failure);
             }
         }
 
         // Refresh the chat list so newly created or updated DM threads show up immediately.
         $this->dispatch('refresh-chats')->to(Chats::class);
         // The toast shows one message at a time, so a partial send reports both counts together.
-        $skipped = $this->selectedMembers->count() - $sent;
+        $skipped = $this->selectedMembers->count() + $this->missingSelectedMembers - $sent;
+        $this->missingSelectedMembers = 0;
         $messages = [];
 
         if ($sent > 0) {
@@ -206,6 +205,11 @@ class Send extends ModalComponent
         }
 
         $this->closeWirechatModal();
+    }
+
+    public function hydrateSelectedMembers(): void
+    {
+        $this->restoreSelectedMembers();
     }
 
     public function mount(): void

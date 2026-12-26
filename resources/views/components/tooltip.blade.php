@@ -8,56 +8,22 @@
 ])
 
 <div
-    x-data="{
-        tooltipPosition: @js($position),
-        tooltipVisible: @js($tooltipVisible),
-        tooltipText: @js($text),
-        tooltipArrow: @js($arrow),
-        tooltipId: null,
-        hideOnOutsideTouch: null,
-        destroy() {
-            document.removeEventListener('touchstart', this.hideOnOutsideTouch);
-        },
-    }"
-    x-init="
-        tooltipId = $id('tooltip');
-        const clearAriaOnActive = () => {
-            if ($refs.content.contains(document.activeElement)) {
-                document.activeElement.removeAttribute('aria-describedby');
-            }
-        };
-        $refs.content.addEventListener('mouseenter', () => { tooltipVisible = true; });
-        $refs.content.addEventListener('mouseleave', () => {
-            if ($refs.content.contains(document.activeElement)) return;
-            tooltipVisible = false;
-        });
-        $refs.content.addEventListener('focusin', (event) => {
-            tooltipVisible = true;
-            event.target.setAttribute('aria-describedby', tooltipId);
-        });
-        $refs.content.addEventListener('focusout', (event) => {
-            event.target.removeAttribute('aria-describedby');
-            const next = event.relatedTarget;
-            if (next && $refs.content.contains(next)) return;
-            tooltipVisible = false;
-        });
-        $refs.content.addEventListener('touchstart', (event) => {
-            event.stopPropagation();
-            tooltipVisible = true;
-        }, { passive: true });
-        hideOnOutsideTouch = (event) => {
-            if (!$el.contains(event.target)) {
-                clearAriaOnActive();
-                tooltipVisible = false;
-            }
-        };
-        document.addEventListener('touchstart', hideOnOutsideTouch, { passive: true });
-    "
+    x-data="wirechatTooltip(@js([
+        'tooltipPosition' => $position,
+        'tooltipVisible' => $tooltipVisible,
+        'tooltipText' => $text,
+        'tooltipArrow' => $arrow,
+    ]))"
+    @keydown.escape="escape($event)"
+    @touchstart.outside.passive="hide()"
     :style="`--tooltip-space: ${@js($spacing)}rem`"
     class="relative "
 >
+    @once
+        @include('wirechat::livewire.scripts')
+    @endonce
     <div
-        x-bind:x-anchor="`${tooltipPosition} $refs.content`"
+        x-anchor.{{ in_array($position, ['top', 'right', 'bottom', 'left'], true) ? $position : 'top' }}="$refs.content"
         x-ref="tooltip"
         x-show="tooltipVisible"
         x-cloak
@@ -106,7 +72,10 @@
         </div>
     </div>
 
-    <div x-ref="content">
+    <div x-ref="content"
+        @mouseenter="tooltipVisible = true" @mouseleave="leave()"
+        @focusin="describe($event)" @focusout="hide()"
+        @touchstart.passive="tooltipVisible = true">
         {{ $slot }}
     </div>
 </div>

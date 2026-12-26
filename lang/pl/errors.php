@@ -4,6 +4,7 @@ return [
     'signed_in_required' => 'Zaloguj się, aby kontynuować.',
     'action_forbidden' => 'Nie masz uprawnień do wykonania tej czynności.',
     'group_action_gone' => 'Ta czynność nie jest już dostępna w grupie.',
+    'selection_changed' => 'Niedostępne konta usunięto z listy. Zanim przejdziesz dalej, sprawdź swój wybór.',
     'action_unavailable' => 'Ta czynność nie jest tutaj dostępna.',
     'invite_no_longer_active' => 'To zaproszenie jest już nieaktywne.',
     'action_incomplete' => 'Nie można wykonać tej czynności.',

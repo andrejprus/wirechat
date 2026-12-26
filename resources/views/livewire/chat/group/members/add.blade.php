@@ -94,6 +94,7 @@
                     'key' => $key,
                     'user' => $user,
                     'isAlreadyAParticipant' => $isAlreadyAParticipant,
+                    'isSelected' => $isSelected,
                     'isBanned' => $isBanned,
                     'needsContact' => $needsContact,
                 ])
@@ -106,12 +107,11 @@
                         ])>
 
                         <button type="button"
-                        {{-- The wire:click attribute is only rendered if $isAlreadyAParticipant is false. --}}
-                         @if (!$isAlreadyAParticipant && ! $needsContact)
+                         @if (!$isAlreadyAParticipant && !$isBanned && !$needsContact)
                          wire:click="toggleMember(@js((string) $user['id']), @js($user['type']))"
-                         aria-pressed="{{ $selectedMembers->contains(fn($member) => (string) $member->getKey() === (string) $user['id'] && $member->getMorphClass() === $user['type']) ? 'true' : 'false' }}"
+                         aria-pressed="{{ $isSelected ? 'true' : 'false' }}"
                          @else
-                         aria-disabled="true"
+                         disabled aria-disabled="true"
                          @endif
 
                             @class([
@@ -144,7 +144,7 @@
                            </div>
 
                             <div class="ml-auto shrink-0">
-                                <x-wirechat::selection-mark :selected="$selectedMembers->contains(fn($member) => (string) $member->getKey() === (string) $user['id'] && $member->getMorphClass() === $user['type']) || $isAlreadyAParticipant" />
+                                <x-wirechat::selection-mark :selected="$isSelected || $isAlreadyAParticipant" />
                             </div>
                         </button>
 

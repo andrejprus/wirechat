@@ -4,6 +4,7 @@ return [
     'signed_in_required' => 'Ak chcete pokračovať, prihláste sa.',
     'action_forbidden' => 'Na túto akciu nemáte oprávnenie.',
     'group_action_gone' => 'Táto akcia už nie je v skupine dostupná.',
+    'selection_changed' => 'Nedostupné účty sme z výberu odstránili. Pred pokračovaním skontrolujte svoj výber.',
     'action_unavailable' => 'Táto akcia tu nie je dostupná.',
     'invite_no_longer_active' => 'Táto pozvánka už neplatí.',
     'action_incomplete' => 'Túto akciu sa nepodarilo dokončiť.',

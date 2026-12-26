@@ -2,6 +2,7 @@
 
 namespace Wirechat\Wirechat\Models;
 
+use Closure;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
@@ -71,6 +72,10 @@ class Participant extends Model
     use Actor;
     use HasFactory;
 
+    private const Closure WITHOUT_EXITED = static function (Builder $query): void {
+        $query->whereNull('exited_at');
+    };
+
     #[\Override]
     protected $fillable = [
         'conversation_id',
@@ -109,9 +114,7 @@ class Participant extends Model
     #[\Override]
     protected static function booted()
     {
-        static::addGlobalScope('withoutExited', function ($query) {
-            $query->whereNull('exited_at');
-        });
+        static::addGlobalScope('withoutExited', self::WITHOUT_EXITED);
 
         static::addGlobalScope(WithoutRemovedActionScope::class);
 
@@ -184,6 +187,17 @@ class Participant extends Model
     {
         $query->where('participantable_id', $model->getKey())
             ->where('participantable_type', $model->getMorphClass());
+    }
+
+    /** @internal A host can replace a scope under the same name or introduce a join. */
+    public function usesStandardMembershipScopes(): bool
+    {
+        $scopes = $this->getGlobalScopes();
+
+        return static::class === self::class && count($scopes) === 2
+            && ($scopes['withoutExited'] ?? null) === self::WITHOUT_EXITED
+            && isset($scopes[WithoutRemovedActionScope::class])
+            && $scopes[WithoutRemovedActionScope::class]::class === WithoutRemovedActionScope::class;
     }
 
     /**

@@ -80,6 +80,58 @@ Only PHP 8.6+, Laravel 13 and Livewire 4 are supported. Do not add branches or w
 
 See `docs/DESIGN_SYSTEM.md` and `docs/COMPONENTS.md`.
 
+## Frontend Architecture
+
+### Blade, JavaScript and CSS Separation
+
+#### Templates and modules
+
+- Keep Blade templates focused on presentation markup and concise declarative bindings. Keep all user-facing strings translatable.
+- Do not add executable inline `<script>` blocks or static inline `<style>` blocks to Livewire Blade templates. Do not create JavaScript-only Blade partials.
+- Keep large multiline Alpine component definitions out of `x-data` and large procedural handlers out of event attributes such as `x-on:click`.
+- Put reusable JavaScript behavior in standalone modules. Define package Alpine factories in dedicated TypeScript modules under `resources/js/wirechat/` and register them through `register()` in `resources/js/wirechat.ts`.
+- Keep Blade directives and PHP expressions out of JavaScript and TypeScript source files. Pass runtime configuration through safely serialized `data-*` attributes, supported Alpine factory arguments or established component data.
+- Keep application-specific frontend behavior outside the reusable package runtime.
+
+#### Styles
+
+- Follow the [Tailwind and plain CSS rules](#architecture-rules). Put static package styles in `resources/css/app.scss` or dedicated CSS modules it imports.
+- Prefer existing CSS custom properties for configurable runtime themes. Use inline styles only when a value must vary at runtime.
+
+#### Component lifecycle
+
+- Never initialize Alpine, Livewire or Echo more than once. Keep mutable component state isolated per instance.
+- Use global JavaScript listeners only when necessary. On teardown, remove owned listeners, clear timers, disconnect observers and release subscriptions.
+- Preserve correct behavior after `wire:navigate`, component replacement, dynamic modal creation and widget destruction.
+
+#### Build and distribution
+
+- Keep the [existing CDN-free Vite build](#architecture-rules) and package asset distribution process. Ship all required runtime assets with the package.
+- Keep build scripts and configuration available in a clean development checkout. Never rely on required build dependencies that exist only in ignored local directories.
+- After changing JavaScript, TypeScript, CSS or asset configuration, verify the production build with `npm run build`. Review the generated package assets in `dist/` whenever source modules change.
+- Before completing frontend changes, run the Blade inline-asset regression check with `npm run check:views`. The production build also runs this check.
+
+### Realtime Architecture
+
+#### Access and event contracts
+
+- Treat broadcast payloads as untrusted change notifications. Revalidate current resource access on the server before reading or mutating protected state.
+- Preserve isolation by current panel, authentication guard and participant morph identity (type and ID).
+- Preserve public event names and payload contracts. Dispatch events that depend on committed state only after the relevant database transaction commits successfully.
+- Never log private message contents, authentication credentials, sensitive notification payloads or complete production snapshots.
+
+#### Delivery and recovery
+
+- Handle duplicate and out-of-order events safely. Make event application idempotent where appropriate.
+- WebSockets do not guarantee durable replay. Reconcile missed changes against authoritative server state.
+- Bound the state used for event coalescing and deduplication. Throttling must never silently discard legitimate changes.
+
+#### Shared subscriptions
+
+- When a component is destroyed, remove only its own listeners. Leave a shared Echo channel only after its last consumer releases it.
+- Do not register duplicate reconnect handlers.
+- Keep [broadcasting and notifications](#broadcasting-and-notifications) optional. Installations without realtime features must not require Reverb or Redis.
+
 ## Main Package Concepts
 
 ### 1. Panels are a core extension surface

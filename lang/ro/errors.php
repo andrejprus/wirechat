@@ -4,6 +4,7 @@ return [
     'signed_in_required' => 'Autentifică-te pentru a continua.',
     'action_forbidden' => 'Nu ai permisiunea de a efectua această acțiune.',
     'group_action_gone' => 'Această acțiune nu mai este disponibilă în grup.',
+    'selection_changed' => 'Conturile indisponibile au fost eliminate. Verifică selecția înainte de a continua.',
     'action_unavailable' => 'Această acțiune nu este disponibilă aici.',
     'invite_no_longer_active' => 'Această invitație nu mai este activă.',
     'action_incomplete' => 'Acțiunea nu poate fi finalizată.',

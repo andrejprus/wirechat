@@ -4,6 +4,7 @@ return [
     'signed_in_required' => 'Devam etmek için oturum açmalısınız.',
     'action_forbidden' => 'Bu işlemi yapma yetkiniz yok.',
     'group_action_gone' => 'Bu grup işlemi artık kullanılamıyor.',
+    'selection_changed' => 'Artık kullanılamayan hesaplar seçimden çıkarıldı. Devam etmeden önce seçiminizi kontrol edin.',
     'action_unavailable' => 'Bu işlem burada kullanılamaz.',
     'invite_no_longer_active' => 'Bu davet artık etkin değil.',
     'action_incomplete' => 'Bu işlem tamamlanamıyor.',

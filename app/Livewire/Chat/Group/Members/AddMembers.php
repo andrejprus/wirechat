@@ -3,15 +3,18 @@
 namespace Wirechat\Wirechat\Livewire\Chat\Group\Members;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Collection;
 use Livewire\Attributes\Locked;
 use Livewire\WithFileUploads;
 use Wirechat\Wirechat\Livewire\Concerns\CreatesGroupInvites;
 use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
+use Wirechat\Wirechat\Livewire\Concerns\InspectsRequest;
 use Wirechat\Wirechat\Livewire\Concerns\LoadsSearchParticipants;
 use Wirechat\Wirechat\Livewire\Concerns\ModalComponent;
 use Wirechat\Wirechat\Livewire\Concerns\ProtectsGroupAddPrivacy;
 use Wirechat\Wirechat\Livewire\Concerns\ReauthorizesDialog;
 use Wirechat\Wirechat\Livewire\Concerns\ResolvesPanelSearchResults;
+use Wirechat\Wirechat\Livewire\Concerns\RestoresSelectedMembers;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Participant;
 use Wirechat\Wirechat\Queries\GroupMembership;
@@ -24,10 +27,14 @@ class AddMembers extends ModalComponent
 {
     use CreatesGroupInvites;
     use HasPanel;
+    use InspectsRequest;
     use LoadsSearchParticipants;
     use ProtectsGroupAddPrivacy;
     use ReauthorizesDialog;
-    use ResolvesPanelSearchResults;
+    use ResolvesPanelSearchResults {
+        panelSearchModels as private queryPanelSearchModels;
+    }
+    use RestoresSelectedMembers;
     use WithFileUploads;
 
     #[Locked]
@@ -41,13 +48,16 @@ class AddMembers extends ModalComponent
     /** @var array<string, Participant>|null Only during preflight, never inside the write transaction. */
     private ?array $selectionHistory = null;
 
+    private bool $membershipChecked = false;
+
     #[Locked]
     public $users;
 
     public $search;
 
+    /** @var list<string> Positions in the locked selection, never an authorization source. */
     #[Locked]
-    public $selectedMembers;
+    public array $selectedMemberKeys = [];
 
     public $participants;
 
@@ -87,19 +97,26 @@ class AddMembers extends ModalComponent
      */
     public function updatedSearch()
     {
-        if (blank($this->search)) {
-            $this->users = null;
+        $this->refreshPicker(recount: false);
+    }
 
-            return;
-        }
-
+    /** @return Collection<int, Model> */
+    private function loadSearchResults(): Collection
+    {
         $models = $this->groupAddableSearchResultModels();
+        $history = $this->participantsOf($models, withoutGlobalScopes: true);
 
-        // A copy of the conversation holding only the results' participants, so the
-        // user model's own membership check answers without a query each.
-        $membership = (clone $this->conversation)->setRelation('participants', $this->participantsOf($models));
+        // The default scopes only exclude rows. If no history exists, a
+        // second lookup of the same identities cannot find active members.
+        $participant = $this->conversation->participants()->getRelated();
+        $active = $history->isEmpty() && $this->conversation::class === Conversation::class
+            && $participant::class === Participant::class
+            && $participant->usesStandardMembershipScopes()
+            ? $history
+            : $this->participantsOf($models);
+        $membership = (clone $this->conversation)->setRelation('participants', $active);
 
-        $records = $this->participantsOf($models, withoutGlobalScopes: true)
+        $records = $history
             ->keyBy(fn (Participant $participant): string => $this->participantKey($participant->participantable_type, $participant->participantable_id));
 
         $this->users = $models
@@ -109,6 +126,8 @@ class AddMembers extends ModalComponent
                 $records->get($this->participantKey($model->getMorphClass(), $model->getKey())),
             ))
             ->values();
+
+        return $models;
     }
 
     private function formatSearchResult(Model $model, Conversation $membership, ?Participant $participant): array
@@ -130,7 +149,7 @@ class AddMembers extends ModalComponent
         $this->authorizeAddMembersAccess();
         $this->refreshMemberCounts();
 
-        if ($this->selectedMembers->contains(fn ($member) => $this->matchesPanelSearchResult($member, $id, $class))) {
+        if ($this->isSelected($id, $class)) {
             $this->selectedMembers = $this->selectedMembers
                 ->reject(fn ($member) => $this->matchesPanelSearchResult($member, $id, $class))
                 ->values();
@@ -170,11 +189,55 @@ class AddMembers extends ModalComponent
         }
     }
 
+    private function isSelected(mixed $id, string $class): bool
+    {
+        if (! is_string($id) && ! is_int($id)) {
+            return false;
+        }
+
+        // A preceding call in the same update may already have changed the selection.
+        if ($this->requestIsSingleCall('toggleMember') && count($this->selectedMemberKeys) === count($this->selectedMembers)
+            && ! in_array($this->participantKey($class, $id), $this->selectedMemberKeys, true)) {
+            return false;
+        }
+
+        $this->restoreSelectedMembers();
+
+        return $this->selectedMembers->contains(fn ($member) => $this->matchesPanelSearchResult($member, $id, $class));
+    }
+
+    /** @return Collection<int, Model> */
+    protected function panelSearchModels(): Collection
+    {
+        $models = $this->queryPanelSearchModels();
+        if ($this->selectedMemberKeys !== [] && $this->requestIsSingleCall('toggleMember')) {
+            $this->reuseSelectedModels($models);
+        }
+
+        return $models;
+    }
+
+    /** @param  Collection<int, Model>  $models */
+    private function reuseSelectedModels(Collection $models): void
+    {
+        // Reading a lazy chip's key triggers a query. Only reuse a clean result
+        // with the exact class and locked identity, regardless of search order.
+        $matches = $models->keyBy(fn (Model $model) => $this->participantKey($model->getMorphClass(), $model->getKey()));
+        $this->selectedMembers = $this->selectedMembers->map(function (Model $member, int $position) use ($matches): Model {
+            $match = $matches->get($this->selectedMemberKeys[$position] ?? '');
+
+            return $match instanceof Model && $match::class === $member::class && $match->exists && ! $match->isDirty()
+                ? $match
+                : $member;
+        });
+    }
+
     public function save()
     {
         $this->authorizeAddMembersAccess();
+        $this->restoreSelectedMembers();
 
-        if ($this->selectedMembers->isEmpty()) {
+        if ($this->selectedMembers->isEmpty() || $this->missingSelectedMembers > 0) {
             return;
         }
 
@@ -240,19 +303,61 @@ class AddMembers extends ModalComponent
 
     public function render()
     {
+        if ($this->wirechatPanelHydrated && ! $this->membershipChecked) {
+            $this->refreshPicker(recount: true);
+        } else {
+            $this->restoreSelectedMembers();
+            $this->newTotalCount = count($this->selectedMembers) + $this->exitingMembersCount;
+        }
+
+        $this->selectedMemberKeys = $this->selectedMembers->map(
+            fn (Model $member) => $this->participantKey($member->getMorphClass(), $member->getKey())
+        )->values()->all();
+
         return view('wirechat::livewire.chat.group.members.add', [
             'maxGroupMembers' => $this->panel()->getMaxGroupMembers(),
         ]);
     }
 
+    /** Reconcile visible rows only. Selections made in another search are checked on save. */
+    private function refreshPicker(bool $recount): void
+    {
+        $this->membershipChecked = true;
+        $previousCount = $this->selectedMembers->count();
+        if (blank($this->search)) {
+            $this->users = null;
+            $this->restoreSelectedMembers();
+        } else {
+            $matches = $this->loadSearchResults();
+            $unavailable = collect($this->users)
+                ->filter(fn (array $row) => $row['belongsToConversation'] || $row['isBanned'] || $row['needsContact'])
+                ->keyBy(fn (array $row) => $this->participantKey($row['type'], $row['id']));
+
+            if ($recount) {
+                $this->reuseSelectedModels($matches);
+            }
+            $this->restoreSelectedMembers();
+            $this->selectedMembers = $this->selectedMembers
+                ->reject(fn (Model $member) => $unavailable->has($this->participantKey($member->getMorphClass(), $member->getKey())))
+                ->values();
+        }
+
+        if ($recount || $previousCount !== $this->selectedMembers->count()) {
+            $this->refreshMemberCounts();
+        }
+    }
+
     /** @see ComponentViewData */
     protected function wirechatViewData(array $data): array
     {
+        $selected = array_fill_keys($this->selectedMemberKeys, true);
+
         return [
             'userRows' => collect($this->users)->map(fn (array $user, int|string $key): array => [
                 'key' => $key,
                 'user' => $user,
                 'isAlreadyAParticipant' => $user['belongsToConversation'],
+                'isSelected' => isset($selected[$this->participantKey($user['type'], $user['id'])]),
                 'isBanned' => (bool) ($user['isBanned'] ?? false),
                 'needsContact' => ! $user['belongsToConversation'] && (bool) ($user['needsContact'] ?? false),
             ])->values()->all(),
@@ -359,6 +464,7 @@ class AddMembers extends ModalComponent
     /** Read fresh: others may have joined while this dialog was open. */
     private function refreshMemberCounts(): void
     {
+        $this->membershipChecked = true;
         $this->exitingMembersCount = $this->conversation->participants()->count();
         $this->newTotalCount = count($this->selectedMembers) + $this->exitingMembersCount;
     }

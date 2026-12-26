@@ -9,7 +9,7 @@
 
 
 <div
-    x-data="{ playing: false, muted: false }"
+    x-data="wirechatVideo"
     class="relative inline-block max-w-full overflow-hidden rounded-xl bg-black/5 dark:bg-black/20 max-h-[24rem] sm:max-w-[26rem] [overflow-anchor:none]"
     wire:ignore
     dusk="message-video-frame"
@@ -17,6 +17,9 @@
     x-intersect:leave="$refs.player.pause()"
 >
 
+    @once
+        @include('wirechat::livewire.scripts')
+    @endonce
     <div class="h-[24rem] w-[13.5rem]" @if (! \Wirechat\Wirechat\Support\MediaFrame::isPortraitVideo($frameOrientation, $mediaWidth, $mediaHeight)) style="display: none;" @endif aria-hidden="true"></div>
     <div class="aspect-video w-[26rem] max-w-full" @if (\Wirechat\Wirechat\Support\MediaFrame::isPortraitVideo($frameOrientation, $mediaWidth, $mediaHeight)) style="display: none;" @endif aria-hidden="true"></div>
 
@@ -25,6 +28,7 @@
         src="{{ $source }}"
         @play="playing=true"
         @pause="playing=false"
+        @volumechange="muted = $el.muted"
         preload="metadata"
         playsinline
         @if (is_numeric($mediaWidth) && (int) $mediaWidth) width="{{ (int) $mediaWidth }}" @endif
@@ -38,7 +42,7 @@
             
 
         {{-- play / pause: one button, so keyboard focus stays on it --}}
-        <button type="button" @click="playing ? $refs.player.pause() : $refs.player.play()"
+        <button type="button" @click="togglePlayback(@js(__('wirechat::chat.labels.video_unsupported')))"
             x-bind:aria-label="playing ? @js(__('wirechat::chat.accessibility.pause')) : @js(__('wirechat::chat.accessibility.play'))"
             class="group/play absolute z-10 inset-0 flex items-center justify-center w-full h-full cursor-pointer rounded-xl outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-500">
             <svg x-cloak x-show="!playing" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-play-fill w-16 h-16 text-white" viewBox="0 0 16 16">
@@ -51,7 +55,7 @@
 
         {{-- mute --}}
         @if ($showToggleSound==true)
-        <button type="button" @click="muted = !muted; $refs.player.muted = muted" aria-pressed="false" x-bind:aria-pressed="muted.toString()"
+        <button type="button" @click="toggleMute()" aria-pressed="false" x-bind:aria-pressed="muted.toString()"
             aria-label="{{ __('wirechat::chat.accessibility.mute') }}"
             class="absolute z-100 bottom-2 right-2 m-4 flex bg-gray-900 text-white rounded-lg p-1 cursor-pointer outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500">
             <svg x-cloak x-show="!muted" aria-hidden="true"  xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-volume-mute-fill w-h w-4" viewBox="0 0 16 16">

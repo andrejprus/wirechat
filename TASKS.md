@@ -30,6 +30,14 @@
 - 2026-12-26 — “prodolzaj $unlazy”. Continue the settings work. The next step chosen for the application is editing the profile photo alongside the name.
 
 - 2026-12-26 — “WIRECHAT — PHASE 07 / DATABASE MIGRATIONS, INDEXES & QUERY OPTIMIZATION”. Implement and independently verify justified schema, query and migration improvements against the actual checkout. Preserve existing published files, consumer objects, package APIs, data and Phase 01–06 evidence.
+- 2026-12-26 — “prodolzaj $unlazy”. Continue Phase 07 under the same acceptance criteria, including native scale controls, failure investigation and independent verification.
+
+## Continuation of language selection and Phase 06 (2026-12-26)
+
+- Request. “prodolzaj”. Continue the dropdown and database work. The previous report identified limits around keyboard input, scoped totals on long histories and MariaDB repeatable reads.
+- [ ] Reproduce language selection with regional defaults, invalid preferences and separate sessions. Check the original 26 locales, date and emoji strings and keyboard input in the actual native dropdown.
+- [ ] Measure exact visible counts on large generated histories. Compare any candidate with the complete existing visibility rules including missing or mismatched authors, pending requests, clear times, personal deletes and host overrides. Keep the public count exact.
+- [ ] Recheck driver behavior, controls and tests without changing a host database, schema, dependencies, transaction isolation or Git tracking rules. Update the guides with the scope, verified results and limitations.
 
 ## Phase 07 acceptance
 
@@ -395,6 +403,7 @@ Use the actual shared checkout on main, starting at `73e2e30` with local changes
 - [ ] Establish an isolated baseline, count root and fragment effects separately, compare interaction costs and loaded-window growth with reproducible synthetic fixtures.
 - [ ] Prototype and implement measured partial rendering. Review history, composer, replies, files, list, search, counters, groups, settings, widgets and modals. Preserve authorization, ordering, drafts, shared state and realtime behavior.
 - [ ] Verify actual effects, compatibility, validation, concurrent actions, caching, DOM, scroll and browser workflows, complete quality checks and record limitations, decisions and follow-up work for phases 11–15.
+- [ ] Follow-up. “v konce cerez  vite sdelaj kompiliaciju v 1 fajl i sdelaj min.js fajl i ctob ego nevozmozno bylo poniat i razobrat i dekompilirovat i voobse razobratsia voobse nikak daze s pomosju iskustvennogo intelekta”. Build the Wirechat runtime through Vite as one minified JS artifact, omit source maps and check the production artifact in browsers. Explain the limits of client-side confidentiality.
 
 ## Chat history growth (2026-12-26)
 
@@ -419,3 +428,29 @@ Use the actual shared checkout on main, starting at `73e2e30` with local changes
 - [ ] Preserve the existing scroll helpers, coordinate observers and native anchoring, and test late image decode past 900 ms, reflow, resize and anchor correction in both layouts and the virtual study.
 - [ ] Preserve the existing ResyncConversationTest contract, including lost events, drafts, unique ordered history, missed pages, older anchors, access loss and read state. Check separate transitions for retention, missing deliveries and participant reads.
 - [ ] Record measured browser behavior, limits and reproducible regression checks in the guides.
+
+## Blade scripts in TypeScript (2026-12-26)
+
+- Request. “perenesi kod iz blade fajlov na sobstvennye typescript fajly iz blade fajlov, nado perenesti iz blade fajlov <script>...</script> i ispolzuj kakoj nibud framework na javascripte ctob bylo minimum osibok ili vobse ne bylo osibok”
+- [x] Move executable script blocks and their JavaScript includes in both view trees to dedicated TypeScript modules. Use Livewire's Alpine for component lifecycle and keep panel data and authorization server-side.
+- [x] Type-check and build local assets for the package and application, including the early theme, password fields and profile editor.
+- [x] Verify rendered bindings, lifecycle, notifications, uploads, chat history and settings on isolated fixtures, including full pages and widgets. Document the build and update path.
+- Moved the code from 13 active scripts into `resources/js/`. Both Blade trees passed the inline script check. Two external script references load the pre-paint theme and shared Alpine components. Vite loads the account forms and profile editor separately. The strict type check runs before both builds.
+- All seven acceptance checks passed on rerun. The package suite passed 365 tests and the built JavaScript passed 51 tests. No checks remain open for this migration.
+- Verified the local package files against an in-memory Vite build. Chromium covered history, access changes, settings, uploads, drafts, mobile and dual-widget navigation. Chromium, Firefox and WebKit passed the account, language, clipboard and asset-loading checks. The extra application, chat and host-override suite passed 543 tests after retrying temporary storage errors and updating assertions for the new bindings.
+- See README for the build and upgrade instructions. Consumers with published templates need to merge the bindings and publish the matching assets. The repository excludes local tests, verification scripts and docs from Git.
+
+## Blade and Alpine follow-up (2026-12-26)
+
+- Request. “rabotaj dalse” continues the Blade to TypeScript migration above.
+- [ ] Move remaining component methods, callbacks and multi-step browser handlers from Blade into typed Alpine providers. Preserve server-supplied values, local state and published host behavior.
+- [ ] Strengthen type checking and catch inline scripts and procedural Alpine code before production builds.
+- [ ] Verify keyboard, focus, group alerts, search, attachments, settings, component teardown, navigation and widget isolation on generated fixtures. Update usage and upgrade guidance.
+- [ ] Keep local package assets available during a rebuild. A concurrent build deleted the served scripts and font stylesheet while the language check was navigating, which caused HTTP 404 responses.
+- [ ] Preserve the access check include used by previously published chat and chat list roots. Check denied writes and teardown with the distributed bundle.
+
+## Permanent frontend architecture rules (2026-12-26)
+
+- Request 94. Add permanent rules for Blade, JavaScript and CSS separation and realtime architecture to `AGENTS.md`. Preserve the existing instructions and avoid equivalent duplicates.
+- [ ] Check the full rule list against the guide, confirm the frontend commands and bootstrap path, and verify Markdown rendering and consistency with the existing architecture.
+- [ ] Validate named Alpine providers against the current TypeScript entries during the pre-build checks. Reject misspellings and use of the app profile editor in package views.

@@ -7,7 +7,7 @@
             <span class="wc-settings-symbol bg-sky-500"><x-wirechat::settings-icon name="language" /></span>
             <span class="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-x-3 gap-y-0.5">
                 <span>{{ __('app::auth.language') }}</span>
-                <span aria-hidden="true" class="text-sm font-normal text-zinc-600 dark:text-zinc-400">
+                <span aria-hidden="true" translate="no" lang="{{ $currentLocale }}" class="text-sm font-normal text-zinc-600 dark:text-zinc-400">
                     {{ $locales[$currentLocale] ?? $currentLocale }}
                 </span>
             </span>
@@ -15,8 +15,15 @@
         @else
             <span class="sr-only">{{ __('app::auth.language') }}</span>
         @endif
-        <select name="locale" dusk="locale" onchange="this.form.requestSubmit()"
+        <select name="locale" dusk="locale" translate="no"
+            @if ($inSettings ?? false)
+                x-on:change="$el.form.requestSubmit()"
+                x-on:keydown.escape="escapeSelect($event)"
+            @else
+                data-submit-locale
+            @endif
             @class([
+                'app-locale',
                 'absolute inset-0 size-full cursor-pointer opacity-0' => $inSettings ?? false,
                 'min-h-11 w-full cursor-pointer appearance-none rounded-xl border border-zinc-300 bg-white py-2 pl-4 pr-10 text-base font-medium text-zinc-800 shadow-sm transition hover:border-zinc-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-700 dark:border-zinc-600 dark:bg-zinc-800 dark:text-zinc-100 dark:hover:border-zinc-400 dark:focus-visible:outline-zinc-200' => ! ($inSettings ?? false),
             ])>

@@ -4,6 +4,7 @@ return [
     'signed_in_required' => 'Prisijunkite, kad galėtumėte tęsti.',
     'action_forbidden' => 'Neturite leidimo atlikti šio veiksmo.',
     'group_action_gone' => 'Šis grupės veiksmas nebepasiekiamas.',
+    'selection_changed' => 'Nebepasiekiamos paskyros pašalintos iš sąrašo. Prieš tęsdami patikrinkite, ką pasirinkote.',
     'action_unavailable' => 'Šis veiksmas čia nepasiekiamas.',
     'invite_no_longer_active' => 'Šis kvietimas nebegalioja.',
     'action_incomplete' => 'Šio veiksmo užbaigti negalima.',

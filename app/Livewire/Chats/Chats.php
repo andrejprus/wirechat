@@ -357,8 +357,9 @@ class Chats extends Component
 
         // A panel may order by a joined column or expression that the time
         // cursor cannot represent. Continue in that order past the known ids.
-        if ($customOrder && $this->conversationIds !== []) {
-            $baseQuery->whereNotIn($table.'.id', $this->conversationIds);
+        // With no ids left, such a list starts again from the top.
+        if ($customOrder) {
+            $baseQuery->when($this->conversationIds !== [], fn ($query) => $query->whereNotIn($table.'.id', $this->conversationIds));
         } elseif ($this->cursorUpdatedAt !== null && $this->cursorCreatedAt !== null && $this->cursorId !== null) {
             $baseQuery->where(function ($q) use ($table) {
                 $q->where($table.'.updated_at', '<', $this->cursorUpdatedAt)
@@ -425,18 +426,25 @@ class Chats extends Component
         $this->refreshResults('$commit');
     }
 
-    /** Search commits and paging share the same request queue as incoming events. */
-    private function refreshResults(string $method): void
+    /** Search, paging and notifications use the ordinary component request queue. */
+    private function refreshResults(string ...$methods): void
     {
-        $updates = $method === '$commit' ? ['search', 'selectedConversationId'] : ['selectedConversationId'];
+        $updates = in_array('$commit', $methods, true) ? ['search', 'selectedConversationId'] : ['selectedConversationId'];
         if (static::class !== self::class || $this->headerSignature === null
-            || ! $this->requestCanRenderIsland([$method], $updates)) {
+            || ! $this->requestCanRenderIsland($methods, $updates)) {
             return;
         }
 
         $this->initialize();
-        if ($this->headerSignature !== ChatsHeader::signature($this)
-            || $this->conversations->count() !== count($this->conversationIds)) {
+        if ($this->headerSignature !== ChatsHeader::signature($this)) {
+            return;
+        }
+
+        // A listed chat is no longer accessible. Forget its id and replace the
+        // whole list once, so later pages can render the island again.
+        if ($this->conversations->count() !== count($this->conversationIds)) {
+            $this->conversationIds = $this->conversations->map(fn (Conversation $chat) => $chat->getKey())->all();
+
             return;
         }
 
@@ -528,6 +536,11 @@ class Chats extends Component
         }
 
         $this->refreshLoadedChats();
+        // Only ordinary participant notifications carry this explicit flag.
+        // Request decisions and general refresh events still update the whole list.
+        if (($event['is_request'] ?? null) === false) {
+            $this->refreshResults('refreshComponent', '__dispatch');
+        }
     }
 
     protected function initialize(): void

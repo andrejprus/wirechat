@@ -4,6 +4,7 @@ return [
     'signed_in_required' => '请先登录再继续。',
     'action_forbidden' => '你没有执行此操作的权限。',
     'group_action_gone' => '此群聊操作已不可用。',
+    'selection_changed' => '已取消选择不可用的账号。请确认所选账号后再继续。',
     'action_unavailable' => '此处无法执行该操作。',
     'invite_no_longer_active' => '此邀请已失效。',
     'action_incomplete' => '无法完成此操作。',

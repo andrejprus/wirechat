@@ -5,12 +5,34 @@ namespace Wirechat\Wirechat\Models\Scopes;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Scope;
-use Illuminate\Support\Facades\DB;
 use Wirechat\Wirechat\Enums\Actions;
 use Wirechat\Wirechat\Facades\Wirechat;
+use Wirechat\Wirechat\Models\Conversation;
 
 class WithoutRemovedMessages implements Scope
 {
+    private ?Conversation $counted = null;
+
+    private bool $separateActors = false;
+
+    /** @internal For one unread total only. Never modify the registered scope. */
+    public static function forTotal(): self
+    {
+        $scope = new self;
+        $scope->separateActors = true;
+
+        return $scope;
+    }
+
+    /** @internal For one fresh messages() count only. Never change the shared scope. */
+    public static function forCount(Conversation $conversation): self
+    {
+        $scope = new self;
+        $scope->counted = $conversation;
+
+        return $scope;
+    }
+
     /**
      * Apply the scope to a given Eloquent query builder.
      *
@@ -34,72 +56,63 @@ class WithoutRemovedMessages implements Scope
         $legacyActorType = $user->getMorphClass();
         $legacyActorId = $user->getKey();
 
-        // Exclude messages that have a DELETE action performed by *this* authenticated actor
-        $builder->whereDoesntHave('actions', function ($q) use (
-            $legacyActorType,
-            $legacyActorId,
-            $messagesTable,
-            $participantsTable
-        ) {
-            $q->where('type', Actions::DELETE)
-                ->where(function ($sub) use (
-                    $legacyActorType,
-                    $legacyActorId,
-                    $messagesTable,
-                    $participantsTable
-                ) {
-                    // Case A: legacy user actor (actor stored as the user model)
-                    $sub->where(function ($a) use ($legacyActorType, $legacyActorId) {
-                        $a->where('actor_type', $legacyActorType)
-                            ->where('actor_id', $legacyActorId);
-                    });
+        // A deletion can identify the account directly or its participant in
+        // this conversation. The latter must match both morph and account ID.
+        $participant = Wirechat::participantModelClass();
+        $alias = app($participant)->getMorphClass();
+        $legacy = fn ($q) => $q->where('actor_type', $legacyActorType)->where('actor_id', $legacyActorId);
+        $actor = fn ($q) => $q->where('actor_type', $participant)->orWhere('actor_type', $alias);
+        if ($this->separateActors) {
+            // MariaDB can materialize these independent exclusions once. Keep
+            // the join inside NOT EXISTS so actions cannot multiply messages.
+            $builder->whereDoesntHave('actions', fn ($q) => $q->where('type', Actions::DELETE)->where($legacy))
+                ->whereDoesntHave('actions', fn ($q) => $q
+                    ->join($participantsTable.' as deleting_member', 'deleting_member.id', '=', $q->qualifyColumn('actor_id'))
+                    ->whereColumn('deleting_member.conversation_id', "$messagesTable.conversation_id")
+                    ->where($q->qualifyColumn('type'), Actions::DELETE)
+                    ->where($actor)
+                    ->where('deleting_member.participantable_id', $legacyActorId)
+                    ->where('deleting_member.participantable_type', $legacyActorType));
+        } else {
+            $matching = fn ($q) => $q->selectRaw('1')->from($participantsTable)
+                ->whereColumn("$participantsTable.id", 'actor_id')
+                ->whereColumn("$participantsTable.conversation_id", "$messagesTable.conversation_id")
+                ->where("$participantsTable.participantable_id", $legacyActorId)
+                ->where("$participantsTable.participantable_type", $legacyActorType);
+            $builder->whereDoesntHave('actions', fn ($q) => $q->where('type', Actions::DELETE)
+                ->where(fn ($sub) => $sub->where($legacy)
+                    ->orWhere(fn ($member) => $member->where($actor)->whereExists($matching))));
+        }
 
-                    // Case B: actor stored as Participant (either class name or morph alias) — but we must ensure
-                    // the participant row represents the current user for the same conversation.
-                    $sub->orWhere(function ($b) use ($messagesTable, $participantsTable, $legacyActorId, $legacyActorType) {
-                        $participantClass = Wirechat::participantModelClass();
-                        $participantMorphAlias = app($participantClass)->getMorphClass();
+        $viewer = fn ($q) => $q->where('participantable_id', $legacyActorId)
+            ->where('participantable_type', $legacyActorType);
+        $noCutoff = fn ($q) => $q->whereNull('conversation_cleared_at')->whereNull('conversation_deleted_at');
+        $visible = fn ($q) => $viewer($q)->where(fn ($dates) => $dates->where($noCutoff)
+            ->orWhereColumn("$messagesTable.created_at", '>', "$participantsTable.conversation_cleared_at")
+            ->orWhereColumn("$messagesTable.created_at", '>', "$participantsTable.conversation_deleted_at"));
+        $pending = fn ($q) => $q->pending()->whereRecipient($user);
 
-                        $b->where(function ($actorTypeQuery) use ($participantClass, $participantMorphAlias) {
-                            $actorTypeQuery->where('actor_type', $participantClass)
-                                ->orWhere('actor_type', $participantMorphAlias);
-                        })
-                            // Ensure there exists a participant row such that:
-                            // participants.id = actions.actor_id
-                            // participants.conversation_id = messages.conversation_id
-                            // participants.participantable_{id,type} = current user
-                            ->whereExists(function ($ex) use ($participantsTable, $messagesTable, $legacyActorId, $legacyActorType) {
-                                $ex->select(DB::raw(1))
-                                    ->from($participantsTable)
-                                    ->whereColumn("$participantsTable.id", 'actor_id') // actor_id (actions) = participants.id
-                                    ->whereColumn("$participantsTable.conversation_id", "$messagesTable.conversation_id")
-                                    ->where("$participantsTable.participantable_id", $legacyActorId)
-                                    ->where("$participantsTable.participantable_type", $legacyActorType);
-                            });
-                    });
-                });
-        });
+        if (! $this->counted) {
+            $builder->where(fn ($q) => $q->whereHas('participant.conversation.participants', $visible)
+                ->orWhereHas('conversation.messageRequests', $pending));
 
-        // Ensure the message is visible according to the current user's participant row
-        // or because the user is the recipient of a pending message request.
-        $builder->where(function (Builder $visibilityQuery) use ($user, $messagesTable, $participantsTable) {
-            $visibilityQuery->whereHas('participant.conversation.participants', function ($q) use ($user, $messagesTable, $participantsTable) {
-                $q->where('participantable_id', $user->getKey())
-                    ->where('participantable_type', $user->getMorphClass())
-                    ->where(function ($q2) use ($messagesTable, $participantsTable) {
-                        $q2->where(function ($q3) {
-                            $q3->whereNull('conversation_cleared_at')
-                                ->whereNull('conversation_deleted_at');
-                        })
-                            ->orWhere(function ($q4) use ($messagesTable, $participantsTable) {
-                                $q4->whereColumn("$messagesTable.created_at", '>', "$participantsTable.conversation_cleared_at")
-                                    ->orWhereColumn("$messagesTable.created_at", '>', "$participantsTable.conversation_deleted_at");
-                            });
-                    });
-            })->orWhereHas('conversation.messageRequests', function (Builder $q) use ($user) {
-                /** @phpstan-ignore-next-line method.notFound */
-                $q->pending()->whereRecipient($user);
-            });
-        });
+            return;
+        }
+
+        // A single conversation and morph pair identify at most one viewer.
+        // SQLite can resolve these scoped subqueries once for the whole count.
+        $id = $this->counted->getKey();
+        $requests = $this->counted->newQuery()->whereKey($id)->whereHas('messageRequests', $pending);
+        $member = $viewer($this->counted->participants()->getQuery())->whereHas('conversation')->toBase();
+        $dates = fn ($q) => $q->whereExists($noCutoff(clone $member))
+            ->orWhere("$messagesTable.created_at", '>', (clone $member)->select('conversation_cleared_at'))
+            ->orWhere("$messagesTable.created_at", '>', (clone $member)->select('conversation_deleted_at'));
+
+        // Author scopes still apply. Imported rows may point to a different
+        // conversation and must keep the original check on that conversation.
+        $local = fn ($q) => $q->where('conversation_id', $id)->where($dates);
+        $other = fn ($q) => $q->where('conversation_id', '<>', $id)->whereHas('conversation.participants', $visible);
+        $builder->where(fn ($q) => $q->whereIn("$messagesTable.conversation_id", $requests->select('id'))
+            ->orWhereHas('participant', fn ($author) => $author->where($local)->orWhere($other)));
     }
 }

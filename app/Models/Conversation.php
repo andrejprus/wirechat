@@ -21,10 +21,10 @@ use Wirechat\Wirechat\Enums\MessageRequestStatus;
 use Wirechat\Wirechat\Enums\ParticipantRole;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Models\Concerns\HasDynamicIds;
-use Wirechat\Wirechat\Models\Scopes\WithoutRemovedActionScope;
 use Wirechat\Wirechat\Models\Scopes\WithoutRemovedMessages;
 use Wirechat\Wirechat\Panel;
 use Wirechat\Wirechat\PanelRegistry;
+use Wirechat\Wirechat\Queries\MessageHistory;
 use Wirechat\Wirechat\Queries\UnreadMessages;
 use Wirechat\Wirechat\Support\LiveUpdates;
 use Wirechat\Wirechat\Support\WriteTransaction;
@@ -442,7 +442,7 @@ class Conversation extends Model
         // The first key is constant within this conversation. Naming it lets
         // the planner walk the history index backwards and stop at one row.
         if (static::class === self::class && $message::class === Message::class
-            && $message->getConnection()->getDriverName() === 'mysql') {
+            && MessageHistory::readDriver($message->getConnection()) === 'mysql') {
             $latest->orderByDesc($message->qualifyColumn('conversation_id'));
         }
 
@@ -1179,8 +1179,11 @@ class Conversation extends Model
             && Wirechat::participantModelClass() === Participant::class
             && Wirechat::messageModelClass() === Message::class
             // A host join can multiply the marker or shadow a correlated column.
-            && array_keys((new Participant)->getGlobalScopes()) === ['withoutExited', WithoutRemovedActionScope::class]
-            && array_keys((new Message)->getGlobalScopes()) === [SoftDeletingScope::class, WithoutRemovedMessages::class];
+            && (new Participant)->usesStandardMembershipScopes()
+            && array_map(get_class(...), (new Message)->getGlobalScopes()) === [
+                SoftDeletingScope::class => SoftDeletingScope::class,
+                WithoutRemovedMessages::class => WithoutRemovedMessages::class,
+            ];
     }
 
     /**
@@ -1196,7 +1199,7 @@ class Conversation extends Model
     ): Builder {
         // MariaDB already ranges on a known marker. The joined count also
         // filters senders earlier than a nested scalar on multi-chat pages.
-        $count = self::usesStandardUnreadQueries() && $query->getModel()->getConnection()->getDriverName() !== 'mariadb'
+        $count = self::usesStandardUnreadQueries() && MessageHistory::readDriver($query->getModel()->getConnection()) !== 'mariadb'
             ? (new UnreadMessages($user))->forList(indicator: false)
             : static::unreadCountSubqueryFor($user);
 
@@ -1226,7 +1229,7 @@ class Conversation extends Model
      */
     public static function getTotalUnreadCountFor(Model|Authenticatable $user): int
     {
-        return (int) (new UnreadMessages($user))->forAggregate()->count();
+        return (int) (new UnreadMessages($user))->forTotal()->count();
     }
 
     /**

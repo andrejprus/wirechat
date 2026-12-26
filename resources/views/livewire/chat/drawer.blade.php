@@ -1,13 +1,6 @@
 <div>
+    @include('wirechat::livewire.scripts')
 
-    @script
-        <script>
-            window.ChatDrawer = () => ({
-                @include('wirechat::livewire.modals.partials.drawer')
-                closedEvent: 'chatDrawerClosed',
-            });
-        </script>
-    @endscript
 
     <div
         data-modal-type="ChatDrawer"

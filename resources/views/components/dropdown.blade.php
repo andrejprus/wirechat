@@ -1,7 +1,11 @@
 @props(['align' => 'right', 'width' => '48', 'contentClasses' => ''])
 
 
-<div x-ref="button" class="relative" x-data="{ open: false, focusTrigger() { this.$refs.trigger?.querySelector('button, a[href], [tabindex]')?.focus({ preventScroll: true }) } }" @keydown.escape="if (open) { open = false; focusTrigger(); $event.stopPropagation() }" @click.outside="open = false" @close.stop="open = false">
+<div x-ref="button" class="relative" x-data="wirechatDropdown"
+    @keydown.escape="escapeDropdown($event)" @click.outside="open = false" @close.stop="open = false">
+    @once
+        @include('wirechat::livewire.scripts')
+    @endonce
     <div x-ref="trigger" {{ $trigger->attributes->class('flex items-center justify-center') }} @click="open = ! open">
         {{ $trigger }}
     </div>
@@ -18,8 +22,7 @@
             {{-- class="absolute z-50 mt-2 shadow-lg {{ $alignmentClasses }}" --}}
             {{$attributes->merge(['class'=>"rounded-lg absolute z-50 mt-2 p-1  shadow-xs w-max min-w-48 max-w-[calc(100vw-2rem)] bg-white dark:bg-zinc-900 rounded-xl border border-zinc-200 dark:border-zinc-700 shadow-sm overflow-hidden"])}}
             style="display: none;"
-            {{-- A keyboard "click" has no detail. The trigger is the place a dialog later returns focus to. --}}
-            @click="open = false; if ($event.detail === 0) focusTrigger()">
+            @click="selectItem($event)">
         <div>
             {{ $content }}
         </div>

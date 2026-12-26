@@ -1,48 +1,12 @@
-
-
-<div x-data="{
-    announcement: '',
-    bannerVisible: false,
-    type:'default',
-    message:' ',
-    bannerVisibleAfter: 300,
-    counter: 3000, 
-    timer: null,
-    startTimer() {
-        clearInterval(this.timer);
-        this.timer = setInterval(() => {
-            if (this.counter <= 0) {
-                this.bannerVisible = false;
-                clearInterval(this.timer);
-            } else {
-                this.counter -= 100;
-            }
-        }, 100);
-    },
-    closeToast() {
-        this.bannerVisible = false;
-        clearInterval(this.timer);
-    },
-    destroy() {
-        clearInterval(this.timer);
-    }
-    }"
-
-    @wirechat-toast.window="
-        message = $event.detail.message;
-        type = $event.detail.type || 'default';
-        bannerVisible = true;
-        counter = 3000;
-        startTimer();
-        announcement = '';
-        $nextTick(() => announcement = message);
-    "
-    >
+<div x-data="wirechatToast" @wirechat-toast.window="announce($event.detail)">
+    @include('wirechat::livewire.scripts')
     <div role="status" aria-live="polite" aria-atomic="true" class="sr-only" x-text="announcement"></div>
 
     <div
-    @mouseenter="clearInterval(timer)"
-    @mouseleave="if (bannerVisible) startTimer()"
+    @mouseenter="hold('hover', true)"
+    @mouseleave="hold('hover', false)"
+    @focusin="hold('focus', true)"
+    @focusout="hold('focus', false)"
     x-show="bannerVisible"
     x-transition:enter="transition ease-out duration-500"
     x-transition:enter-start="-translate-y-10"

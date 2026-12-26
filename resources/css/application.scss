@@ -12,6 +12,49 @@
 /* The package layout toggles the "dark" class on <html>. */
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* Use the browser's own select and keep the system picker on touch devices. */
+@supports (appearance: base-select) and selector(::picker(select)) {
+    @media (pointer: fine) {
+        .app-locale,
+        .app-locale::picker(select) {
+            appearance: base-select;
+        }
+
+        .app-locale::picker-icon {
+            display: none;
+        }
+
+        .app-locale::picker(select) {
+            @apply my-1 overflow-y-auto overscroll-contain rounded-xl border border-zinc-200 bg-white p-1 text-base text-zinc-800 shadow-lg;
+            /* Fit up to eight whole rows plus the picker padding and border. */
+            max-block-size: 45dvh;
+            max-block-size: calc(clamp(2.5rem, round(down, 45dvh - 0.5rem - 2px, 2.5rem), 20rem) + 0.5rem + 2px);
+            max-inline-size: calc(100vw - 1rem);
+        }
+
+        .dark .app-locale::picker(select) {
+            @apply border-zinc-700 bg-zinc-800 text-zinc-100;
+        }
+
+        .app-locale option {
+            @apply flex min-h-10 cursor-pointer items-center gap-3 rounded-lg px-3 py-1 hover:bg-zinc-100 dark:hover:bg-zinc-700;
+        }
+
+        .app-locale option:checked {
+            @apply bg-zinc-100 font-semibold dark:bg-zinc-700;
+        }
+
+        .app-locale option::checkmark {
+            order: 1;
+            margin-inline-start: auto;
+        }
+
+        .app-locale option:focus-visible {
+            @apply outline-2 -outline-offset-2 outline-zinc-700 dark:outline-zinc-200;
+        }
+    }
+}
+
 /*
  * Application only: the logo next to the chat list heading. The heading text stays the
  * panel's heading(), and the package itself has no logo.

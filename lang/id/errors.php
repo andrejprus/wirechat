@@ -4,6 +4,7 @@ return [
     'signed_in_required' => 'Anda harus masuk untuk melanjutkan.',
     'action_forbidden' => 'Anda tidak memiliki izin untuk melakukan tindakan ini.',
     'group_action_gone' => 'Tindakan grup ini sudah tidak tersedia.',
+    'selection_changed' => 'Akun yang tidak tersedia telah dihapus dari pilihan. Periksa pilihan Anda sebelum melanjutkan.',
     'action_unavailable' => 'Tindakan ini tidak tersedia di sini.',
     'invite_no_longer_active' => 'Undangan ini sudah tidak aktif.',
     'action_incomplete' => 'Tindakan ini tidak bisa diselesaikan.',

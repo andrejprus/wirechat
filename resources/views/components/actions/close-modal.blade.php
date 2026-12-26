@@ -1,4 +1,4 @@
 
-<div  onclick="Livewire.dispatch('closeWirechatModal')">
+<div x-on:click="Livewire.dispatch('closeWirechatModal')">
     {{ $slot }}
 </div>

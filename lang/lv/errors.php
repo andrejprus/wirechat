@@ -4,6 +4,7 @@ return [
     'signed_in_required' => 'Lai turpinātu, piesakies.',
     'action_forbidden' => 'Tev nav atļaujas veikt šo darbību.',
     'group_action_gone' => 'Šī darbība grupā vairs nav pieejama.',
+    'selection_changed' => 'Nepieejamie konti ir noņemti no atlases. Pirms turpināt, pārbaudiet savu izvēli.',
     'action_unavailable' => 'Šī darbība šeit nav pieejama.',
     'invite_no_longer_active' => 'Šis uzaicinājums vairs nav aktīvs.',
     'action_incomplete' => 'Šo darbību nevar pabeigt.',

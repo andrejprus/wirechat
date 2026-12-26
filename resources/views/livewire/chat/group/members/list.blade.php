@@ -1,12 +1,11 @@
 
-<div x-data="{ openMemberMenu: null }"
-    x-ref="members"
-    x-init="$watch('openMemberMenu', value => {
-        $refs.members.style.overflow = value === null ? '' : 'hidden';
-    })"
+<div x-data="wirechatMembers"
+    x-bind:style="openMemberMenu === null ? {} : { overflow: 'hidden' }"
+    @input="openMemberMenu = null"
     @click.outside="openMemberMenu = null"
     class="h-[calc(100vh_-_6rem)]  sm:h-[450px] bg-[var(--wc-light-primary)] dark:bg-[var(--wc-dark-primary)] dark:text-white border border-[var(--wc-light-secondary)] dark:border-[var(--wc-dark-secondary)]  overflow-y-auto overflow-x-hidden  ">
 
+    @include('wirechat::livewire.scripts')
     <header class=" sticky top-0 bg-[var(--wc-light-primary)] dark:bg-[var(--wc-dark-primary)] z-10 p-2">
         <div class="flex items-center justify-center pb-2">
 
@@ -75,7 +74,7 @@
                             @if ($hasMemberActions)
                                 @click="openMemberMenu = openMemberMenu === memberMenuId ? null : memberMenuId"
                             @endif
-                            x-on:keydown.escape="if (openMemberMenu === memberMenuId) { $event.stopPropagation(); openMemberMenu = null; $refs.toggle?.focus() }"
+                            x-on:keydown.escape="escapeMenu($event, memberMenuId, $refs.toggle)"
                             :class="openMemberMenu !== memberMenuId || 'bg-[var(--wc-light-secondary)] dark:bg-[var(--wc-dark-secondary)]'"
                             @class([
                                 'relative flex group gap-2 items-center overflow-x-hidden p-2 py-3',

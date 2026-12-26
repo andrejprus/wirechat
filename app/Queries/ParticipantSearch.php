@@ -29,6 +29,8 @@ final class ParticipantSearch
         $this->columns[$key][$table] ??= $connection->getSchemaBuilder()->getColumnListing($table);
 
         $query->where(function (Builder $where) use ($key, $table): void {
+            $searched = false;
+
             foreach ($this->fields as $field) {
                 $present = $this->columnExists
                     ? ($this->columnExists)($table, $field, $this->columns[$key])
@@ -36,7 +38,13 @@ final class ParticipantSearch
 
                 if ($present) {
                     Like::orWhereContains($where, $field, $this->needle);
+                    $searched = true;
                 }
+            }
+
+            // Laravel drops an empty group, which would match every account.
+            if (! $searched) {
+                $where->whereRaw('0 = 1');
             }
         });
     }

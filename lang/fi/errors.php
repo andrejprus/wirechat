@@ -4,6 +4,7 @@ return [
     'signed_in_required' => 'Kirjaudu sisään jatkaaksesi.',
     'action_forbidden' => 'Sinulla ei ole oikeutta suorittaa tätä toimintoa.',
     'group_action_gone' => 'Tämä ryhmätoiminto ei ole enää käytettävissä.',
+    'selection_changed' => 'Valinnasta poistettiin tilit, jotka eivät ole enää käytettävissä. Tarkista valinta ennen kuin jatkat.',
     'action_unavailable' => 'Tätä toimintoa ei voi käyttää täällä.',
     'invite_no_longer_active' => 'Tämä kutsu ei ole enää voimassa.',
     'action_incomplete' => 'Toimintoa ei voi suorittaa loppuun.',

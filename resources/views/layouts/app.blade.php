@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" >
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" data-wirechat-appearance>
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -7,7 +7,7 @@
 
     <title>{{ \Wirechat\Wirechat\Facades\Wirechat::currentPanel()->getHeading() ?? config('app.name', 'Laravel') }}</title>
 
-    <x-wirechat::appearance-script />
+    @include('wirechat::livewire.scripts')
 
     {{--Set up Favicon--}}
     @if(\Wirechat\Wirechat\Facades\Wirechat::currentPanel()->hasFavicon())
@@ -37,29 +37,6 @@
     @livewireScripts
     @wirechatAssets(panel: $panel)
 
-{{--    <script>--}}
-{{--        document.addEventListener('livewire:updated', function () {--}}
-{{--            document.querySelectorAll('img[src]').forEach(img => {--}}
-{{--                const src = img.getAttribute('src');--}}
-{{--                const svg = img.nextElementSibling;--}}
-{{--                if (src) {--}}
-{{--                    const preloadImg = new Image();--}}
-{{--                    preloadImg.src = src;--}}
-{{--                    preloadImg.onload = () => {--}}
-{{--                        img.style.display = 'inline-flex';--}}
-{{--                        svg.style.display = 'none';--}}
-{{--                    };--}}
-{{--                    preloadImg.onerror = () => {--}}
-{{--                        img.style.display = 'none';--}}
-{{--                        svg.style.display = 'inline-flex';--}}
-{{--                    };--}}
-{{--                } else {--}}
-{{--                    img.style.display = 'none';--}}
-{{--                    svg.style.display = 'inline-flex';--}}
-{{--                }--}}
-{{--            });--}}
-{{--        });--}}
-{{--    </script>--}}
 </body>
 
 </html>

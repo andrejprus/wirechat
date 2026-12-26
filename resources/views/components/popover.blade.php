@@ -5,20 +5,15 @@
 
     ]
 )
-<div x-data="{
-    popoverOpen: false,
-    popoverArrow: false,
-    popoverPosition: 'top',
-    popoverPositionCalculate() {
-        const button = this.$refs.popoverButton.getBoundingClientRect();
-        this.popoverPosition = button.bottom + 40 + this.$refs.popover.offsetHeight > window.innerHeight ? 'top' : 'bottom';
-    }
-}"
-x-on:resize.window="if (popoverOpen) popoverPositionCalculate()"
-x-init="$watch('popoverOpen', open => { if (open) $nextTick(() => popoverPositionCalculate()) })"
-class="relative overflow-visible">
+<div x-data="wirechatPopover"
+    x-on:resize.window="positionPopover()"
+    x-on:keydown.escape="closePopover($event)"
+    class="relative overflow-visible">
+    @once
+        @include('wirechat::livewire.scripts')
+    @endonce
 
-<button {{$trigger->attributes->class(["flex items-center cursor-pointer hover:scale-105 transition-transform justify-center disabled:cursor-progress"] )}} type="button" x-ref="popoverButton" @click="popoverOpen=!popoverOpen" aria-expanded="false" x-bind:aria-expanded="popoverOpen.toString()">
+<button {{$trigger->attributes->class(["flex items-center cursor-pointer hover:scale-105 transition-transform justify-center disabled:cursor-progress"] )}} type="button" x-ref="popoverButton" @click="togglePopover()" aria-expanded="false" x-bind:aria-expanded="popoverOpen.toString()">
      {{$trigger}}
 </button>
 
@@ -26,11 +21,10 @@ class="relative overflow-visible">
     x-anchor.offset.17="$refs.popoverButton"  
     x-show="popoverOpen"
 
-    @click.away="popoverOpen=false;"
-    @keydown.escape.window="if (popoverOpen && $root.contains(document.activeElement)) $refs.popoverButton.focus(); popoverOpen=false"
+    @click.away="popoverOpen = false"
     class=" min-w-[13rem]  max-w-fit " 
     x-cloak
-    @click="popoverOpen=false; if ($event.detail === 0) $refs.popoverButton.focus()" >
+    @click="closePopover($event)">
     <div 
     
     

@@ -1,4 +1,5 @@
 <div class="flex min-h-full flex-col bg-zinc-50 text-zinc-900 dark:bg-zinc-900 dark:text-zinc-100">
+    @include('wirechat::livewire.scripts')
     <header class="sticky top-0 z-10 border-b border-zinc-200 bg-zinc-50/95 px-4 py-3 backdrop-blur dark:border-zinc-800 dark:bg-zinc-900/95">
         <div class="flex items-center justify-between gap-3">
             <div class="min-w-0">
@@ -25,6 +26,7 @@
     <div class="border-b border-zinc-200 px-4 dark:border-zinc-800">
         <div
             class="flex gap-5"
+            x-data="wirechatRequestTabs"
             role="tablist"
             aria-label="{{ __('wirechat::chats.requests.heading') }}"
             dusk="requests-tabs"
@@ -36,8 +38,8 @@
                 id="wc-requests-incoming-{{ $this->getId() }}"
                 aria-controls="wc-requests-panel-{{ $this->getId() }}"
                 tabindex="{{ $isIncomingTab ? '0' : '-1' }}"
-                x-on:keydown.arrow-left.prevent="$refs.outgoingTab.focus(); $wire.setActiveTab('outgoing')"
-                x-on:keydown.arrow-right.prevent="$refs.outgoingTab.focus(); $wire.setActiveTab('outgoing')"
+                x-on:keydown.arrow-left.prevent="selectTab('outgoing')"
+                x-on:keydown.arrow-right.prevent="selectTab('outgoing')"
                 wire:click="setActiveTab('incoming')"
                 dusk="incoming-requests-tab"
                 @class([
@@ -62,8 +64,8 @@
                 id="wc-requests-outgoing-{{ $this->getId() }}"
                 aria-controls="wc-requests-panel-{{ $this->getId() }}"
                 tabindex="{{ ! $isIncomingTab ? '0' : '-1' }}"
-                x-on:keydown.arrow-left.prevent="$refs.incomingTab.focus(); $wire.setActiveTab('incoming')"
-                x-on:keydown.arrow-right.prevent="$refs.incomingTab.focus(); $wire.setActiveTab('incoming')"
+                x-on:keydown.arrow-left.prevent="selectTab('incoming')"
+                x-on:keydown.arrow-right.prevent="selectTab('incoming')"
                 wire:click="setActiveTab('outgoing')"
                 dusk="outgoing-requests-tab"
                 @class([

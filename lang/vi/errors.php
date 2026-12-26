@@ -4,6 +4,7 @@ return [
     'signed_in_required' => 'Bạn cần đăng nhập để tiếp tục.',
     'action_forbidden' => 'Bạn không có quyền thực hiện thao tác này.',
     'group_action_gone' => 'Thao tác này không còn khả dụng trong nhóm.',
+    'selection_changed' => 'Các tài khoản không còn khả dụng đã được bỏ chọn. Hãy kiểm tra lựa chọn trước khi tiếp tục.',
     'action_unavailable' => 'Bạn không thể thực hiện thao tác này tại đây.',
     'invite_no_longer_active' => 'Lời mời này không còn hiệu lực.',
     'action_incomplete' => 'Không thể hoàn tất thao tác này.',

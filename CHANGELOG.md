@@ -10,6 +10,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Livewire rendering
+
+- Selecting or cancelling a reply and changing temporary attachments can update the composer previews alone. Searches, pagination and regular message notifications can update just the conversation results. Changes to access or dependent controls use a coordinated render.
+- Kept a draft typed while a send is pending, preserved unrelated validation errors and scoped input, message and scroll targets to each widget. A jump to a loaded visible message can now run without rendering HTML.
+- Preserved full rendering for component subclasses and published templates without the new boundaries. When merging the new views, update the local package assets at the same time.
+- Bundled chat controllers, theme setup and the optional emoji picker in a single local `wirechat.min.js` built with Vite. Repeated widgets share the script. Guest pages still load their small theme initializer.
+
 ### Theming variables
 - Form controls, the range input, scrollbars and the settings window read optional `--wc-*` CSS variables, so a host can restyle them without rebuilding. The panel colours are also available as utilities, such as `bg-wc-light-primary`. The default look is unchanged. See [the list](docs/DESIGN_SYSTEM.md#variables). Rebuild styles after updating.
 
@@ -35,6 +42,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - In an existing checkout, run `composer dump-autoload`, `php artisan view:clear` and `npm run build` to refresh generated paths and styles.
 
 ### Last message and unread counts
+- A chat that fits on the first page now takes its total from that page. For longer histories, the default SQLite count resolves the viewer's visibility markers once per query. Host-defined relations and filters keep their original count.
 - Single-conversation counts now recheck the active participant and read marker, including after a second session reads the chat or the participant leaves. This can add a scalar lookup when the caller supplied a loaded participant. List badges use the projected count or existence field. Message read status stops at the first unread row.
 - Conversation discovery starts from active memberships. History and replies share author and attachment batches. Group invitation previews, notification recipients and group selection reads are batched. Former-member pages keep their place when a member rejoins.
 - Dismissing a UUID conversation now avoids comparing its key with an integer action target on MySQL, MariaDB and PostgreSQL. This prevents a failed delete or removal of another target's action. SQLite continues to clean up exact UUID matches.
@@ -62,6 +70,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Security: `forceClose()`, `skipPreviousModal()`, `skipPreviousModals()` and `destroySkippedModals()` could be called from the browser and answered with every public property of the dialog, models included. A dialog (`ModalComponent`) now serializes to `null`, so neither these nor a method of yours that returns `$this` sends it. The methods stay chainable in PHP.
 
 ### Languages
+- A regional default such as `es-MX` now selects the corresponding language in the local application's dropdown. Escape can dismiss an open list while keeping the settings search. Invite creation dates use the active language, including month names in Hindi and Indonesian.
 - Wirechat is now translated into Russian (`ru`) and Lithuanian (`lt`).
 - Added Czech, Danish, Spanish, Finnish, Hindi, Hungarian, Indonesian, Italian, Japanese, Korean, Latvian, Dutch, Polish, Portuguese, Romanian, Slovak, Swedish, Ukrainian, Vietnamese and Simplified Chinese. The local sign-in and settings screens share one dropdown with country flags and native language names for all 26 locales.
 
@@ -253,9 +262,9 @@ Numbers and the measurement script: `docs/PERFORMANCE_REPORT.md`.
 - The join dialog and the invite page load only the members they preview. The join dialog keeps its member count after an action. Both previews are now ordered by participant id (before, the order was unspecified).
 - `download()` and `downloadMessageAttachment()` no longer re-render the component.
 
-**Upgrade step (optional, recommended): new indexes**
+**Package index upgrade**
 
-Check existing index names and definitions before publishing. Both index migrations skip matching column lists on the way up and drop by name on the way down. A host index using a package name can be removed on rollback, even if it is unique. Resolve any conflicts before migrating. If the migrations have already run and ownership is uncertain, review the installation history before rolling back.
+Review the pending migrations and the actual index definitions first. Fresh copies of the three index migrations reuse compatible leading keys, detect incompatible names before creation and mark the indexes they create. Their reversals retain unmarked host indexes, including unique keys. Keep the matching package code installed to run these migrations. Previously published files still run their original code. In particular, the two older files could remove a same-named host index on rollback. Check those files before reversing any batch.
 
 ```bash
 php artisan vendor:publish --tag=wirechat-migrations
@@ -266,11 +275,13 @@ php artisan migrate
 
 `2026_12_25_000003_add_wirechat_lookup_indexes` adds indexes on actions `(actionable_id, actionable_type, type)`, `messages.participant_id` and `message_reactions.participant_id`, the same way. On SQLite without `ANALYZE`, with 10,000 "delete for me" rows from other conversations and 1,000 messages of history, opening the chat list took 4.2 s of SQL without the first one and 12 ms with it.
 
-On SQLite, a full teardown can take much longer than reverting these two index migrations. The self-reference on `messages.reply_id` remains active after the lookup index is gone. Check the actual migration order and see the [schema and rollback investigation](docs/audit/phase-07/README.md) for timings, host index checks and the distinction between conversation UUIDs and user identifiers.
+`2026_12_26_000002_add_wirechat_group_lookup_indexes` adds `participants (conversation_id, exited_at, id)` and `join_requests (joinable_id, joinable_type, status, created_at, id)`. Pending review now uses descending id to break creation-time ties. The membership check for deleting a group can stop on the first other active non-owner. The history, latest-message and unread-list queries use the existing time index. MariaDB retains its joined unread count even through the MySQL driver.
 
-When scheduling an online index build separately, check for active writers and inspect the catalog after a timeout. A failed PostgreSQL concurrent build can leave an invalid index with the requested name.
+Allow for index build space and writer locks. When scheduling an online build separately, inspect the catalog after any timeout. A failed PostgreSQL concurrent build can leave an invalid index with the requested name.
 
-Keep `wirechat:upgrade-morph-columns` out of this upgrade. Even its `--dry-run` option can create indexes. The command targets actions and attachments only. It leaves `participants.participantable_id` unchanged. Inspect the database catalog directly when assessing UUID compatibility.
+Index-only rollback preserves rows. Rolling back `2026_12_25_000001` drops every reaction. A full rollback drops package tables. On SQLite, the revised messages reversal builds a temporary partial reply index to keep the self-reference searchable until table removal. Older published copies can still take much longer on large histories. See `docs/audit/phase-07/36-deployment-runbook.md` in the verification workspace.
+
+The optional `wirechat:upgrade-morph-columns` command is separate. Its `--dry-run` now leaves the schema unchanged. Conversion covers selected actions and attachment columns, skips existing text, and refuses incompatible PostgreSQL parent types before the first change. It leaves `participants.participantable_id` unchanged.
 
 **Check after updating:**
 - Published or custom views that read `$conversation->participants` of a group in the chat list, the join dialog or the invite page now load it on first use (an error with `Model::preventLazyLoading()`).

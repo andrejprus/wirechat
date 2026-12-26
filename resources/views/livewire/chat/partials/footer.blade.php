@@ -50,7 +50,7 @@
     <div
         @if ($canCompose)
             id="{{ $this->wirechatElementId('chat-footer') }}"
-            x-data="$wire.$js.wirechatComposer($el)"
+            x-data="wirechatComposer($el, @js($uploadOptions))"
             class="px-3 md:px-1 bg-[var(--wc-light-primary)] dark:bg-[var(--wc-dark-secondary)] border-t border-zinc-200/80 dark:border-zinc-700/60 z-50 flex flex-col gap-3 items-center w-full mx-auto"
         @else
             hidden
@@ -128,7 +128,7 @@
                 @enderror
                 <progress x-cloak x-show="transfer.field" max="100" :value="transfer.progress"
                     aria-label="{{ __('wirechat::chat.accessibility.attach') }}" class="w-full"></progress>
-                <form x-data="$wire.$js.wirechatDraft($wire.entangle('body'))"
+                <form x-data="wirechatDraft($wire.entangle('body'))"
                     @submit.prevent="sendDraft()"
                     method="POST" autocapitalize="off" @class(['flex  items-center col-span-12 w-full  gap-2 gap-5'])>
                     @csrf
@@ -178,7 +178,7 @@
 
                                     {{-- Upload Files --}}
                                     @if ($this->panel()->hasFileAttachments())
-                                        <label wire:loading.class="cursor-progress" x-data="$wire.$js.wirechatAttachments('files', transfer)"
+                                        <label wire:loading.class="cursor-progress" x-data="wirechatAttachments('files')"
                                             class="cursor-pointer">
                                             <input wire:loading.attr="disabled" wire:target="sendMessage"
                                                 dusk="file-upload-input"
@@ -210,7 +210,7 @@
 
                                     {{-- Upload Media --}}
                                     @if ($this->panel()->hasMediaAttachments())
-                                        <label wire:loading.class="cursor-progress" x-data="$wire.$js.wirechatAttachments('media', transfer)"
+                                        <label wire:loading.class="cursor-progress" x-data="wirechatAttachments('media')"
                                             class="cursor-pointer">
 
                                             {{-- Trigger image upload --}}
@@ -248,24 +248,24 @@
                     @endif
 
                     <div @class(['flex min-w-0 w-full items-center rounded-[1.5rem] px-1 bg-[var(--wc-light-secondary)] dark:bg-[var(--wc-dark-primary)] ring-primary-500/40 focus-within:ring-2'])>
-                        <textarea @focus-input-field.window="if ($event.target === $wire.$el || $event.target === window) $el.focus({ preventScroll: true })" autocomplete="off" x-model='body' x-ref="body"
+                        <textarea @focus-input-field.window="focusDraft($event)" autocomplete="off" x-model='body' x-ref="body"
                             @if ($errors->has('body')) aria-invalid="true" aria-describedby="wc-body-error-{{ $this->getId() }}" @endif
                             id="{{ $this->wirechatElementId('chat-input-field') }}" autofocus aria-label="{{ __('wirechat::chat.accessibility.message') }}"
                             type="text" name="message" placeholder="{{ __('wirechat::chat.inputs.message.placeholder') }}" maxlength="{{ $this->panel()->getMaxMessageLength() }}" rows="1"
-                            @input="$el.style.height = 'auto'; $el.style.height = $el.scrollHeight + 'px';"
+                            @input="resizeDraft()"
                             @keydown.enter="sendOnEnter($event)"
                             class="wc-textarea bg-inherit dark:bg-inherit w-full disabled:cursor-progress resize-none h-auto max-h-20  sm:max-h-72 flex grow border-0 outline-0 focus:border-0 focus:ring-0 focus:shadow-none hover:ring-0 rounded-[1.5rem] px-3 py-2.5 text-[15px] leading-5 dark:text-white bg-none dark:bg-inherit  focus:outline-hidden   "></textarea>
 
                     </div>
 
-                    <div x-cloak @class(['flex shrink-0 justify-end items-center gap-2']) @if(! $this->panel()->hasHeart()) x-show="(body?.trim()?.length>0) || $wire.media.length > 0 || $wire.files.length > 0" @endif>
+                    <div x-cloak @class(['flex shrink-0 justify-end items-center gap-2']) @if(! $this->panel()->hasHeart()) x-show="hasDraftContent()" @endif>
 
                         {{--  Submit button --}}
 
                             <div class="flex justify-center items-center">
 
                             <button
-                                x-show="((body?.trim()?.length>0) ||  $wire.media.length > 0 || $wire.files.length > 0 )"
+                                x-show="hasDraftContent()"
                                 :disabled="!!transfer.field || sending" type="submit"
                                 id="{{ $this->wirechatElementId('sendMessageButton') }}" aria-label="{{ __('wirechat::chat.accessibility.send') }}" class="grid size-10 place-items-center rounded-full bg-(--primary-600) cursor-pointer transition hover:brightness-110 ml-auto disabled:cursor-progress outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2">
 
@@ -283,7 +283,7 @@
                                {{-- send Like button --}}
                             @if($this->panel()->hasHeart())
                                 <button
-                                    x-show="!((body?.trim()?.length>0) || $wire.media.length > 0 || $wire.files.length > 0 )"
+                                    x-show="!hasDraftContent()"
                                     :disabled="!!transfer.field || sending" wire:loading.attr="disabled" wire:target="sendLike" wire:click='sendLike()'
                                     dusk="heart-button" aria-label="{{ __('wirechat::chat.accessibility.send_like') }}"
                                     type="button" class="hover:scale-105 cursor-pointer group disabled:cursor-progress">
@@ -315,133 +315,4 @@
             @endif
         </section>
     </div>
-
-    @script
-    <script>
-        $wire.$js('wirechatComposer', footer => ({
-            openEmojiPicker: false,
-            footer,
-            transfer: { field: null, progress: 0, disposed: false },
-            sending: false,
-            destroy() {
-                this.transfer.disposed = true;
-                if (this.transfer.field && this.transfer.transmitting) {
-                    this.$wire.cancelUpload(this.transfer.field);
-                }
-            },
-            insertEmoji(emoji) {
-                const input = this.footer.querySelector('textarea[name=message]');
-                if (!input || !emoji) return;
-                input.setRangeText(emoji, input.selectionStart, input.selectionEnd, 'end');
-                input.dispatchEvent(new Event('input', { bubbles: true }));
-            }
-        }));
-
-        $wire.$js('wirechatDraft', body => ({
-            body,
-            sendOnEnter(event) {
-                // Enter can also commit an input method composition.
-                if (event.shiftKey || event.isComposing || event.keyCode === 229) return;
-
-                event.preventDefault();
-
-                if (!event.repeat) this.sendDraft();
-            },
-            async sendDraft() {
-                if (this.transfer.field || this.sending) return;
-                if (this.body?.trim().length > 0 || this.$wire.media.length > 0 || this.$wire.files.length > 0) {
-                    this.sending = true;
-                    const input = this.$refs.body;
-                    const stop = this.$wire.interceptMessage('sendMessage', ({ onSend, onSuccess }) => {
-                        let submitted;
-                        onSend(() => { submitted = input.value });
-                        onSuccess(({ onSync }) => {
-                            // A successful send clears the submitted text. Keep later typing
-                            // in the same Alpine transaction, before the next queued update.
-                            const next = input.value;
-                            if (!input.isConnected || next === submitted) return;
-                            onSync(() => {
-                                if (this.$wire.body === null) this.$wire.body = next;
-                            });
-                        });
-                    });
-                    try {
-                        await this.$wire.sendMessage();
-                    } finally {
-                        stop();
-                        this.sending = false;
-                    }
-                }
-            }
-        }));
-
-        const options = @js($uploadOptions);
-        $wire.$js('wirechatAttachments', (type = 'media', transfer = {}) => ({
-            handleFileSelect(event) {
-                const files = Array.from(event.target.files);
-                event.target.value = '';
-                if (transfer.field || this.sending || !files.length) return;
-
-                const rules = options[type];
-                const remaining = options.maxUploads === null ? files.length
-                    : Math.max(0, options.maxUploads - $wire.files.length - $wire.media.length);
-                const warn = message => this.$dispatch('wirechat-toast', { type: 'warning', message });
-                if (files.length > remaining) warn(rules.tooMany);
-
-                const valid = files.slice(0, remaining).filter(file => {
-                    const dot = file.name.lastIndexOf('.');
-                    const extension = dot < 0 ? '' : file.name.slice(dot + 1).toLowerCase();
-                    if (file.size > rules.maxBytes) {
-                        warn(rules.tooLarge);
-                        return false;
-                    }
-                    if (!rules.extensions.includes(extension)) {
-                        warn(rules.invalidType);
-                        return false;
-                    }
-                    return true;
-                });
-                if (valid.length) this.uploadFiles(valid);
-            },
-
-            uploadFiles(files) {
-                transfer.field = type;
-                transfer.progress = 0;
-                const reset = () => {
-                    transfer.field = null;
-                    transfer.transmitting = false;
-                    transfer.progress = 0;
-                };
-                const failed = () => {
-                    reset();
-                    if (!transfer.disposed) this.$dispatch('wirechat-toast', { type: 'error', message: options.failed });
-                };
-                // Allow for multipart headers. S3 and large payloads need individual requests.
-                const bytes = files.reduce((total, file) => total + file.size + 1024, 1024);
-                const batch = files.length > 1 && files.length <= options.batchSize
-                    && (options.maxPostBytes <= 0 || bytes <= options.maxPostBytes);
-                const progress = (index, count) => event => {
-                    transfer.transmitting = event.detail.progress < 100;
-                    transfer.progress = Math.round((index * 100 + event.detail.progress) / count);
-                };
-                if (batch) {
-                    $wire.uploadMultiple(type, files, reset, failed, progress(0, 1), reset);
-                    return;
-                }
-
-                const next = index => {
-                    if (transfer.disposed || index === files.length) return reset();
-                    // Start after Livewire has drained its current upload callback.
-                    const done = () => queueMicrotask(() => next(index + 1));
-                    $wire.upload(type, files[index], done, failed, progress(index, files.length), reset);
-                };
-                next(0);
-            },
-
-            removeUpload(filename) {
-                $wire.removeUpload(type, filename);
-            },
-        }));
-    </script>
-    @endscript
 </footer>

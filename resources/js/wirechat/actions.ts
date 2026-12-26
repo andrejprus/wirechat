@@ -1,0 +1,66 @@
+import { component, type ChatEvent, type Id } from './alpine';
+
+interface OpenDialog {
+    component: string;
+    arguments: {
+        widget: boolean;
+        panel: string | null;
+        conversation?: Id | null;
+        [key: string]: unknown;
+    };
+    modalAttributes?: { focusSetting: string };
+}
+
+// WebKit does not always focus a button on pointer clicks. A keyboard click
+// should keep the existing return target, such as the settings search field.
+export function focusButton(event: MouseEvent, selector = 'button') {
+    if (event.detail > 0 && event.target instanceof Element) {
+        event.target.closest<HTMLElement>(selector)?.focus({ preventScroll: true });
+    }
+}
+
+export function scopeChat(event: ChatEvent, widgetId?: string) {
+    if (widgetId && event.detail?.conversation != null) {
+        event.detail.arguments = { ...event.detail.arguments, widgetId };
+    }
+}
+
+function widgetOwner(trigger: HTMLElement) {
+    return trigger.closest('[data-wc-widget]')?.getAttribute('wire:id')
+        ?? trigger.closest<HTMLElement>('[data-wc-widget-owner]')?.dataset.wcWidgetOwner;
+}
+
+function openDrawer(trigger: HTMLElement, type: 'ChatDrawer' | 'ChatListDrawer', detail: OpenDialog) {
+    const widget = trigger.closest('[data-wc-widget]');
+    const owner = widgetOwner(trigger);
+    if (!widget && !owner) {
+        window.Livewire.dispatch('open' + type, detail);
+        return;
+    }
+
+    // A dialog can be outside the widget in the shared modal. If its owner
+    // has already gone away, never send its action to another widget.
+    const root = widget ?? (owner ? window.Livewire.find(owner)?.$el : null);
+    const id = root?.querySelector('[data-modal-type=' + type + ']')?.parentElement?.getAttribute('wire:id');
+    if (id) window.Livewire.find(id)?.$dispatchSelf('open' + type, detail);
+}
+
+export function wirechatActions() {
+    return component()({
+        openWirechatModal(event: MouseEvent, name: string, args: OpenDialog['arguments']) {
+            focusButton(event);
+            window.Livewire.dispatch('openWirechatModal', {
+                component: name,
+                arguments: args,
+                modalAttributes: { widgetId: widgetOwner(this.$el) },
+            });
+        },
+        openChatDrawer(event: MouseEvent, detail: OpenDialog) {
+            focusButton(event);
+            openDrawer(this.$el, 'ChatDrawer', detail);
+        },
+        openChatListDrawer(detail: OpenDialog) {
+            openDrawer(this.$el, 'ChatListDrawer', detail);
+        },
+    });
+}

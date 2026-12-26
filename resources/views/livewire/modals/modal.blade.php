@@ -1,18 +1,6 @@
 <div>
+    @include('wirechat::livewire.scripts')
 
-    @script
-        <script>
-            window.WirechatModal = () => ({
-                @include('wirechat::livewire.modals.partials.dialog')
-                entriesProperty: 'components',
-                activeProperty: 'activeComponent',
-                closedEvent: 'wireChatModalClosed',
-                get activeModalComponent() {
-                    return this.activeId;
-                },
-            });
-        </script>
-    @endscript
 
     <div x-data="WirechatModal()"
             x-on:active-wirechat-modal-component-changed.camel.window="onOpen($event)"
@@ -49,11 +37,7 @@
                         wire:key="modal-{{ $id }}"
                         @isset($component['modalAttributes']['widgetId'])
                             data-wc-widget-owner="{{ $component['modalAttributes']['widgetId'] }}"
-                            x-on:open-chat="
-                                if ($event.detail?.conversation != null) {
-                                    $event.detail.arguments = { ...$event.detail.arguments, widgetId: $el.dataset.wcWidgetOwner };
-                                }
-                            "
+                            x-on:open-chat="scopeChat($event, $el.dataset.wcWidgetOwner)"
                         @endisset
                     >
                         @livewire($component['name'], $component['arguments'], key($id))

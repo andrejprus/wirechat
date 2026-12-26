@@ -4,6 +4,7 @@ return [
     'signed_in_required' => 'Log in om door te gaan.',
     'action_forbidden' => 'Je hebt geen toestemming om deze actie uit te voeren.',
     'group_action_gone' => 'Deze groepsactie is niet meer beschikbaar.',
+    'selection_changed' => 'Niet-beschikbare accounts zijn uit je selectie verwijderd. Controleer je selectie voordat je doorgaat.',
     'action_unavailable' => 'Deze actie is hier niet beschikbaar.',
     'invite_no_longer_active' => 'Deze uitnodiging is niet meer actief.',
     'action_incomplete' => 'Deze actie kan niet worden voltooid.',

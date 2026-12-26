@@ -2,7 +2,9 @@
     "private": true,
     "type": "module",
     "scripts": {
-        "build": "vite build && node scripts/build-assets.mjs"
+        "typecheck": "tsc --noEmit",
+        "check:views": "node --test resources/js/check-views.mjs",
+        "build": "npm run typecheck && npm run check:views && node resources/js/build-assets.mjs && vite build"
     },
     "devDependencies": {
         "@fontsource/figtree": "^5.3.1",
@@ -10,9 +12,11 @@
         "emoji-picker-element": "^1.30.2",
         "emoji-picker-element-data": "^1.9.0",
         "laravel-echo": "^2.6.5",
+        "playwright": "^1.65.2",
         "pusher-js": "^8.6.0",
         "sass-embedded": "^1.109.0",
         "tailwindcss": "^4.3.5",
+        "typescript": "^7.1.2",
         "vite": "^8.4.6"
     }
 }

@@ -4,6 +4,7 @@ return [
     'signed_in_required' => 'Du skal logge ind for at fortsætte.',
     'action_forbidden' => 'Du har ikke tilladelse til at udføre denne handling.',
     'group_action_gone' => 'Denne gruppehandling er ikke længere tilgængelig.',
+    'selection_changed' => 'Utilgængelige konti er fjernet. Tjek dit valg, før du fortsætter.',
     'action_unavailable' => 'Denne handling er ikke tilgængelig her.',
     'invite_no_longer_active' => 'Denne invitation er ikke længere aktiv.',
     'action_incomplete' => 'Handlingen kan ikke gennemføres.',
