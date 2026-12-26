@@ -11,6 +11,7 @@ use Wirechat\Wirechat\Enums\InviteUsagePreset;
 use Wirechat\Wirechat\Livewire\Concerns\CreatesGroupInvites;
 use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
 use Wirechat\Wirechat\Livewire\Concerns\ModalComponent;
+use Wirechat\Wirechat\Livewire\Concerns\RateLimitsActions;
 use Wirechat\Wirechat\Livewire\Concerns\ReauthorizesDialog;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Participant;
@@ -23,6 +24,7 @@ class Create extends ModalComponent
 {
     use CreatesGroupInvites;
     use HasPanel;
+    use RateLimitsActions;
     use ReauthorizesDialog;
 
     #[Locked]
@@ -76,6 +78,10 @@ class Create extends ModalComponent
             'expiryPreset' => ['required', Rule::in(array_column(InviteExpiryPreset::cases(), 'value'))],
             'usagePreset' => ['required', Rule::in(array_column(InviteUsagePreset::cases(), 'value'))],
         ]);
+
+        if (! $this->withinRateLimit('invite_links')) {
+            return;
+        }
 
         $auth = auth()->user();
 

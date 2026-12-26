@@ -8,6 +8,7 @@ use Wirechat\Wirechat\Livewire\Chat\Group\ChecksInviteContext;
 use Wirechat\Wirechat\Livewire\Concerns\CreatesGroupInvites;
 use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
 use Wirechat\Wirechat\Livewire\Concerns\ModalComponent;
+use Wirechat\Wirechat\Livewire\Concerns\RateLimitsActions;
 use Wirechat\Wirechat\Livewire\Concerns\ReauthorizesDialog;
 use Wirechat\Wirechat\Livewire\Concerns\ReceivesLiveUpdates;
 use Wirechat\Wirechat\Models\Conversation;
@@ -23,6 +24,7 @@ class Links extends ModalComponent
     use ChecksInviteContext;
     use CreatesGroupInvites;
     use HasPanel;
+    use RateLimitsActions;
     use ReauthorizesDialog;
     use ReceivesLiveUpdates;
 
@@ -86,6 +88,11 @@ class Links extends ModalComponent
     public function resetLink(): void
     {
         abort_unless(Access::group(auth()->user(), 'manageInvites', $this->conversation->group), 403, __('wirechat::errors.cannot_reset_links'));
+
+        // A reset makes a link too.
+        if (! $this->withinRateLimit('invite_links')) {
+            return;
+        }
 
         $this->invite = $this->replacePrimaryInvite($this->conversation, $this->group, $this->panel()->getId(), fn () => $this->createInvite(primary: true));
 

@@ -13,7 +13,13 @@ trait RateLimitsActions
      */
     protected function withinRateLimit(string $action): bool
     {
-        $perMinute = (int) config("wirechat.rate_limits.$action");
+        // For limits added after a host may have published its config.
+        $default = match ($action) {
+            'invite_links' => 30,
+            default => 0,
+        };
+
+        $perMinute = (int) config("wirechat.rate_limits.$action", $default);
         $user = auth()->user();
 
         if ($perMinute < 1 || $user === null) {
