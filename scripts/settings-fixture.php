@@ -47,6 +47,10 @@ if (config('database.default') !== 'sqlite' || DB::connection()->getDatabaseName
     throw new RuntimeException('Expected an isolated SQLite fixture');
 }
 
+if (config('filesystems.disks.local.root') !== $directory.'/storage/app/private') {
+    throw new RuntimeException('Expected isolated private storage for the profile editor');
+}
+
 if (PHP_SAPI === 'cli') {
     if (DB::connection()->getSchemaBuilder()->getTables() !== []) {
         throw new RuntimeException('Expected an empty database');

@@ -42,6 +42,17 @@ return [
     'back' => 'Girişe dön',
     'show_password' => 'Şifreyi göster',
     'logout' => 'Çıkış yap',
+    'photo' => [
+        'label' => 'Profil fotoğrafı',
+        'choose' => 'Fotoğraf seç',
+        'remove' => 'Fotoğrafı kaldır',
+        'undo' => 'Geri al',
+        'zoom' => 'Yakınlaştırma',
+        'hint' => 'Fotoğrafı sürükleyin veya ok tuşlarıyla taşıyın.',
+        'invalid' => 'En fazla 8 MB ve 40 MP boyutunda geçerli bir JPEG, PNG veya WebP dosyası seçin.',
+        'failed' => 'Profil kaydedilemedi. Tekrar deneyin.',
+        'stale' => 'Profiliniz değişti. Değişiklikleri görmek için düzenleyiciyi yeniden açın.',
+    ],
     'fields' => [
         'name' => 'Ad',
         'email' => 'E-posta',

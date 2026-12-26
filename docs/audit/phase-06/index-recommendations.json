@@ -1,0 +1,701 @@
+[
+  {
+    "table": "wirechat_messages",
+    "columns": [
+      "conversation_id",
+      "created_at",
+      "id"
+    ],
+    "existing_overlap": [
+      "wirechat_messages_conv_date_idx",
+      "wirechat_messages_conversation_id_index"
+    ],
+    "priority": "retain",
+    "workflow": "Visible history, last message and read boundary",
+    "evidence": {
+      "fingerprint": "65b00dbcbd7ffd27",
+      "plans": [
+        "p6b9d25c926"
+      ]
+    },
+    "expected_benefit": "Existing messages_conv_date_idx covers the keyset in both directions.",
+    "disposable_trial": null,
+    "write_cost": "Maintained on inserts, deletes and date changes.",
+    "storage": "No extra space if retained. Cost of a new tree unmeasured.",
+    "compatibility": "Existing definitions inventoried on SQLite. Retest plans, key width and collation for integer and UUID conversations on MySQL, MariaDB and PostgreSQL.",
+    "future_migration": "None recommended.",
+    "test": "Equal-time tie across pages, imported message, clear and hidden tail. Inspect sort and range access."
+  },
+  {
+    "table": "wirechat_messages",
+    "columns": [
+      "participant_id",
+      "created_at"
+    ],
+    "existing_overlap": [
+      "wirechat_messages_participant_idx"
+    ],
+    "priority": "defer",
+    "workflow": "Messages by author",
+    "evidence": {
+      "feature": "author_messages",
+      "plans": [
+        "SEARCH wirechat_messages USING INDEX wirechat_messages_participant_idx (participant_id=?)",
+        "CORRELATED SCALAR SUBQUERY 2",
+        "SEARCH wirechat_actions USING INDEX wirechat_actions_target_type_idx (actionable_id=? AND actionable_type=? AND type=?)",
+        "CORRELATED SCALAR SUBQUERY 1",
+        "SEARCH wirechat_participants USING INTEGER PRIMARY KEY (rowid=?)",
+        "CORRELATED SCALAR SUBQUERY 7",
+        "SEARCH wirechat_participants USING INTEGER PRIMARY KEY (rowid=?)",
+        "CORRELATED SCALAR SUBQUERY 5",
+        "SEARCH wirechat_conversations USING INTEGER PRIMARY KEY (rowid=?)",
+        "CORRELATED SCALAR SUBQUERY 4",
+        "SEARCH wirechat_participants USING INDEX conv_part_id_type_unique (conversation_id=? AND participantable_id=? AND participantable_type=?)",
+        "CORRELATED SCALAR SUBQUERY 3",
+        "SEARCH wirechat_actions USING INDEX wirechat_actions_target_type_idx (actionable_id=? AND actionable_type=? AND type=?)",
+        "CORRELATED SCALAR SUBQUERY 6",
+        "SEARCH wirechat_actions USING INDEX wirechat_actions_target_type_idx (actionable_id=? AND actionable_type=? AND type=?)",
+        "CORRELATED SCALAR SUBQUERY 9",
+        "SEARCH wirechat_conversations USING INTEGER PRIMARY KEY (rowid=?)",
+        "CORRELATED SCALAR SUBQUERY 8",
+        "SEARCH wirechat_message_requests USING INDEX wmr_recipient_status_idx (recipient_id=? AND recipient_type=? AND status=?)"
+      ]
+    },
+    "expected_benefit": "Only the leading column is needed in the measured lookup. No date predicate.",
+    "disposable_trial": null,
+    "write_cost": "A second or wider tree on every message insert.",
+    "storage": "No extra space if retained. Cost of a new tree unmeasured.",
+    "compatibility": "Existing definitions inventoried on SQLite. Retest plans, key width and collation for integer and UUID conversations on MySQL, MariaDB and PostgreSQL.",
+    "future_migration": "None recommended.",
+    "test": "Compare only with a real time-filtered author workload. Retain LookupIndexTest."
+  },
+  {
+    "table": "wirechat_participants",
+    "columns": [
+      "participantable_type",
+      "participantable_id",
+      "conversation_id"
+    ],
+    "existing_overlap": [
+      "conv_part_id_type_unique",
+      "wirechat_participants_morph_idx"
+    ],
+    "priority": "defer",
+    "workflow": "Dialog discovery by identity",
+    "evidence": {
+      "fingerprint": "ed626a21a6242ea1",
+      "plans": [
+        "pd4a3e74484"
+      ]
+    },
+    "expected_benefit": "Reversing the leading equality pair has no measured advantage. Test the covering alternative separately.",
+    "disposable_trial": null,
+    "write_cost": "Adds a tree on joins and deletes.",
+    "storage": "No extra space if retained. Cost of a new tree unmeasured.",
+    "compatibility": "Existing definitions inventoried on SQLite. Retest plans, key width and collation for integer and UUID conversations on MySQL, MariaDB and PostgreSQL.",
+    "future_migration": "None recommended.",
+    "test": "Sparse and dense membership, identical ids under two aliases, old participants."
+  },
+  {
+    "table": "wirechat_participants",
+    "columns": [
+      "participantable_id",
+      "participantable_type",
+      "exited_at",
+      "conversation_id"
+    ],
+    "existing_overlap": [
+      "conv_part_id_type_unique",
+      "wirechat_participants_exited_at_index",
+      "wirechat_participants_morph_idx"
+    ],
+    "priority": "investigate",
+    "workflow": "Cover active memberships after the order index experiment",
+    "evidence": {
+      "fingerprint": "ed626a21a6242ea1",
+      "plans": [
+        "pd4a3e74484"
+      ]
+    },
+    "expected_benefit": "SQLite chose a covering lookup. Few gains for a sparse actor. Isolate the interaction with ordering on other engines.",
+    "disposable_trial": {
+      "engine": "SQLite 3.45.2",
+      "page_growth_bytes": 622592,
+      "build_ms": 2.518,
+      "scenarios": {
+        "sparse": {
+          "from_ms": 0.061,
+          "to_ms": 0.061,
+          "from_plan": [
+            "SEARCH wirechat_conversations USING INTEGER PRIMARY KEY (rowid=?)",
+            "LIST SUBQUERY 2",
+            "SEARCH wirechat_participants USING INDEX wirechat_participants_morph_idx (participantable_id=? AND participantable_type=?)",
+            "CORRELATED SCALAR SUBQUERY 1",
+            "SEARCH wirechat_actions USING INDEX wirechat_actions_target_type_idx (actionable_id=? AND actionable_type=? AND type=?)",
+            "CORRELATED SCALAR SUBQUERY 4",
+            "SEARCH wirechat_participants USING INDEX conv_part_id_type_unique (conversation_id=?)",
+            "CORRELATED SCALAR SUBQUERY 3",
+            "SEARCH wirechat_actions USING INDEX wirechat_actions_target_type_idx (actionable_id=? AND actionable_type=? AND type=?)",
+            "CORRELATED SCALAR SUBQUERY 6",
+            "SEARCH wirechat_participants USING INDEX conv_part_id_type_unique (conversation_id=? AND participantable_id=? AND participantable_type=?)",
+            "CORRELATED SCALAR SUBQUERY 5",
+            "SEARCH wirechat_actions USING INDEX wirechat_actions_target_type_idx (actionable_id=? AND actionable_type=? AND type=?)",
+            "CORRELATED SCALAR SUBQUERY 9",
+            "SEARCH wirechat_messages USING INDEX wirechat_messages_conv_date_idx (conversation_id=?)",
+            "CORRELATED SCALAR SUBQUERY 8",
+            "SEARCH wirechat_actions USING INDEX wirechat_actions_target_type_idx (actionable_id=? AND actionable_type=? AND type=?)",
+            "CORRELATED SCALAR SUBQUERY 7",
+            "SEARCH wirechat_participants USING INTEGER PRIMARY KEY (rowid=?)",
+            "USE TEMP B-TREE FOR ORDER BY"
+          ],
+          "to_plan": [
+            "SEARCH wirechat_conversations USING INTEGER PRIMARY KEY (rowid=?)",
+            "LIST SUBQUERY 2",
+            "SEARCH wirechat_participants USING COVERING INDEX experimental_membership (participantable_id=? AND participantable_type=? AND exited_at=?)",
+            "CORRELATED SCALAR SUBQUERY 1",
+            "SEARCH wirechat_actions USING INDEX wirechat_actions_target_type_idx (actionable_id=? AND actionable_type=? AND type=?)",
+            "CORRELATED SCALAR SUBQUERY 4",
+            "SEARCH wirechat_participants USING INDEX conv_part_id_type_unique (conversation_id=?)",
+            "CORRELATED SCALAR SUBQUERY 3",
+            "SEARCH wirechat_actions USING INDEX wirechat_actions_target_type_idx (actionable_id=? AND actionable_type=? AND type=?)",
+            "CORRELATED SCALAR SUBQUERY 6",
+            "SEARCH wirechat_participants USING INDEX conv_part_id_type_unique (conversation_id=? AND participantable_id=? AND participantable_type=?)",
+            "CORRELATED SCALAR SUBQUERY 5",
+            "SEARCH wirechat_actions USING INDEX wirechat_actions_target_type_idx (actionable_id=? AND actionable_type=? AND type=?)",
+            "CORRELATED SCALAR SUBQUERY 9",
+            "SEARCH wirechat_messages USING INDEX wirechat_messages_conv_date_idx (conversation_id=?)",
+            "CORRELATED SCALAR SUBQUERY 8",
+            "SEARCH wirechat_actions USING INDEX wirechat_actions_target_type_idx (actionable_id=? AND actionable_type=? AND type=?)",
+            "CORRELATED SCALAR SUBQUERY 7",
+            "SEARCH wirechat_participants USING INTEGER PRIMARY KEY (rowid=?)",
+            "USE TEMP B-TREE FOR ORDER BY"
+          ]
+        },
+        "dense": {
+          "from_ms": 14.411,
+          "to_ms": 13.794,
+          "from_plan": [
+            "SEARCH wirechat_conversations USING INTEGER PRIMARY KEY (rowid=?)",
+            "LIST SUBQUERY 2",
+            "SEARCH wirechat_participants USING INDEX wirechat_participants_morph_idx (participantable_id=? AND participantable_type=?)",
+            "CORRELATED SCALAR SUBQUERY 1",
+            "SEARCH wirechat_actions USING INDEX wirechat_actions_target_type_idx (actionable_id=? AND actionable_type=? AND type=?)",
+            "CORRELATED SCALAR SUBQUERY 4",
+            "SEARCH wirechat_participants USING INDEX conv_part_id_type_unique (conversation_id=?)",
+            "CORRELATED SCALAR SUBQUERY 3",
+            "SEARCH wirechat_actions USING INDEX wirechat_actions_target_type_idx (actionable_id=? AND actionable_type=? AND type=?)",
+            "CORRELATED SCALAR SUBQUERY 6",
+            "SEARCH wirechat_participants USING INDEX conv_part_id_type_unique (conversation_id=? AND participantable_id=? AND participantable_type=?)",
+            "CORRELATED SCALAR SUBQUERY 5",
+            "SEARCH wirechat_actions USING INDEX wirechat_actions_target_type_idx (actionable_id=? AND actionable_type=? AND type=?)",
+            "CORRELATED SCALAR SUBQUERY 9",
+            "SEARCH wirechat_messages USING INDEX wirechat_messages_conv_date_idx (conversation_id=?)",
+            "CORRELATED SCALAR SUBQUERY 8",
+            "SEARCH wirechat_actions USING INDEX wirechat_actions_target_type_idx (actionable_id=? AND actionable_type=? AND type=?)",
+            "CORRELATED SCALAR SUBQUERY 7",
+            "SEARCH wirechat_participants USING INTEGER PRIMARY KEY (rowid=?)",
+            "USE TEMP B-TREE FOR ORDER BY"
+          ],
+          "to_plan": [
+            "SEARCH wirechat_conversations USING INTEGER PRIMARY KEY (rowid=?)",
+            "LIST SUBQUERY 2",
+            "SEARCH wirechat_participants USING COVERING INDEX experimental_membership (participantable_id=? AND participantable_type=? AND exited_at=?)",
+            "CORRELATED SCALAR SUBQUERY 1",
+            "SEARCH wirechat_actions USING INDEX wirechat_actions_target_type_idx (actionable_id=? AND actionable_type=? AND type=?)",
+            "CORRELATED SCALAR SUBQUERY 4",
+            "SEARCH wirechat_participants USING INDEX conv_part_id_type_unique (conversation_id=?)",
+            "CORRELATED SCALAR SUBQUERY 3",
+            "SEARCH wirechat_actions USING INDEX wirechat_actions_target_type_idx (actionable_id=? AND actionable_type=? AND type=?)",
+            "CORRELATED SCALAR SUBQUERY 6",
+            "SEARCH wirechat_participants USING INDEX conv_part_id_type_unique (conversation_id=? AND participantable_id=? AND participantable_type=?)",
+            "CORRELATED SCALAR SUBQUERY 5",
+            "SEARCH wirechat_actions USING INDEX wirechat_actions_target_type_idx (actionable_id=? AND actionable_type=? AND type=?)",
+            "CORRELATED SCALAR SUBQUERY 9",
+            "SEARCH wirechat_messages USING INDEX wirechat_messages_conv_date_idx (conversation_id=?)",
+            "CORRELATED SCALAR SUBQUERY 8",
+            "SEARCH wirechat_actions USING INDEX wirechat_actions_target_type_idx (actionable_id=? AND actionable_type=? AND type=?)",
+            "CORRELATED SCALAR SUBQUERY 7",
+            "SEARCH wirechat_participants USING INTEGER PRIMARY KEY (rowid=?)",
+            "USE TEMP B-TREE FOR ORDER BY"
+          ]
+        }
+      }
+    },
+    "write_cost": "Wider actor key plus updates at exit and rejoin.",
+    "storage": "Observed SQLite page growth is in disposable_trial. Other engines require size measurements.",
+    "compatibility": "Existing definitions inventoried on SQLite. Retest plans, key width and collation for integer and UUID conversations on MySQL, MariaDB and PostgreSQL.",
+    "future_migration": "Only after replication. Add a new named index with prefix handling and ownership-safe rollback. Keep historical migrations intact.",
+    "test": "Compare caps and sparse and dense plans with both keys. Test with and without the order index."
+  },
+  {
+    "table": "wirechat_participants",
+    "columns": [
+      "conversation_id",
+      "participantable_type",
+      "participantable_id"
+    ],
+    "existing_overlap": [
+      "conv_part_id_type_unique",
+      "wirechat_participants_morph_idx"
+    ],
+    "priority": "defer",
+    "workflow": "Exact membership with all three keys",
+    "evidence": {
+      "fingerprint": "4c6a8dc441021967",
+      "plans": [
+        "pc71a3db320"
+      ]
+    },
+    "expected_benefit": "conv_part_id_type_unique already provides equality and uniqueness on this triple in another order.",
+    "disposable_trial": null,
+    "write_cost": "An extra tree for every membership write.",
+    "storage": "No extra space if retained. Cost of a new tree unmeasured.",
+    "compatibility": "Existing definitions inventoried on SQLite. Retest plans, key width and collation for integer and UUID conversations on MySQL, MariaDB and PostgreSQL.",
+    "future_migration": "None recommended.",
+    "test": "Exercise active and historical lookups with two morph aliases. Preserve uniqueness."
+  },
+  {
+    "table": "wirechat_participants",
+    "columns": [
+      "conversation_id",
+      "updated_at desc",
+      "id asc"
+    ],
+    "existing_overlap": [
+      "conv_part_id_type_unique"
+    ],
+    "priority": "investigate",
+    "workflow": "Former members on a group of 1000",
+    "evidence": {
+      "experiment": "experiments.after.900 former of 1000",
+      "plans": [
+        "SEARCH wirechat_participants USING INDEX conv_part_id_type_unique (conversation_id=?)",
+        "CORRELATED SCALAR SUBQUERY 1",
+        "SEARCH wirechat_actions USING INDEX wirechat_actions_target_type_idx (actionable_id=? AND actionable_type=? AND type=?)",
+        "USE TEMP B-TREE FOR ORDER BY"
+      ]
+    },
+    "expected_benefit": "Higher former-member density benefits the first page. Evaluate write cost before adoption.",
+    "disposable_trial": {
+      "engine": "SQLite 3.45.2",
+      "page_growth_bytes": 36864,
+      "build_ms": 0.142,
+      "scenarios": {
+        "10 former of 1000": {
+          "from_ms": 0.114,
+          "to_ms": 0.114,
+          "from_plan": [
+            "SEARCH wirechat_participants USING INDEX conv_part_id_type_unique (conversation_id=?)",
+            "CORRELATED SCALAR SUBQUERY 1",
+            "SEARCH wirechat_actions USING INDEX wirechat_actions_target_type_idx (actionable_id=? AND actionable_type=? AND type=?)",
+            "USE TEMP B-TREE FOR ORDER BY"
+          ],
+          "to_plan": [
+            "SEARCH wirechat_participants USING INDEX experimental_former (conversation_id=?)",
+            "CORRELATED SCALAR SUBQUERY 1",
+            "SEARCH wirechat_actions USING INDEX wirechat_actions_target_type_idx (actionable_id=? AND actionable_type=? AND type=?)"
+          ]
+        },
+        "900 former of 1000": {
+          "from_ms": 0.083,
+          "to_ms": 0.022,
+          "from_plan": [
+            "SEARCH wirechat_participants USING INDEX conv_part_id_type_unique (conversation_id=?)",
+            "CORRELATED SCALAR SUBQUERY 1",
+            "SEARCH wirechat_actions USING INDEX wirechat_actions_target_type_idx (actionable_id=? AND actionable_type=? AND type=?)",
+            "USE TEMP B-TREE FOR ORDER BY"
+          ],
+          "to_plan": [
+            "SEARCH wirechat_participants USING INDEX experimental_former (conversation_id=?)",
+            "CORRELATED SCALAR SUBQUERY 1",
+            "SEARCH wirechat_actions USING INDEX wirechat_actions_target_type_idx (actionable_id=? AND actionable_type=? AND type=?)"
+          ]
+        }
+      }
+    },
+    "write_cost": "Maintained on every updated_at change including reads that advance a marker.",
+    "storage": "Observed SQLite page growth is in disposable_trial. Other engines require size measurements.",
+    "compatibility": "Existing definitions inventoried on SQLite. Retest plans, key width and collation for integer and UUID conversations on MySQL, MariaDB and PostgreSQL.",
+    "future_migration": "Only after replication. Add a new named index with prefix handling and ownership-safe rollback. Keep historical migrations intact.",
+    "test": "Run 10 and 900 past members. Check ties, rejoin and removal across pages, write p95 and direction support."
+  },
+  {
+    "table": "wirechat_conversations",
+    "columns": [
+      "updated_at",
+      "created_at",
+      "id"
+    ],
+    "existing_overlap": [],
+    "priority": "defer",
+    "workflow": "Ordered discovery of authorized ids",
+    "evidence": {
+      "fingerprint": "ed626a21a6242ea1",
+      "plans": [
+        "pd4a3e74484"
+      ]
+    },
+    "expected_benefit": "The current plan retains a temporary sort. A strong dense result on the old correlated query does not transfer to this plan.",
+    "disposable_trial": {
+      "engine": "SQLite 3.45.2",
+      "page_growth_bytes": 512000,
+      "build_ms": 1.485,
+      "scenarios": {
+        "sparse": {
+          "from_ms": 0.06,
+          "to_ms": 0.061,
+          "from_plan": [
+            "SEARCH wirechat_conversations USING INTEGER PRIMARY KEY (rowid=?)",
+            "LIST SUBQUERY 2",
+            "SEARCH wirechat_participants USING INDEX wirechat_participants_morph_idx (participantable_id=? AND participantable_type=?)",
+            "CORRELATED SCALAR SUBQUERY 1",
+            "SEARCH wirechat_actions USING INDEX wirechat_actions_target_type_idx (actionable_id=? AND actionable_type=? AND type=?)",
+            "CORRELATED SCALAR SUBQUERY 4",
+            "SEARCH wirechat_participants USING INDEX conv_part_id_type_unique (conversation_id=?)",
+            "CORRELATED SCALAR SUBQUERY 3",
+            "SEARCH wirechat_actions USING INDEX wirechat_actions_target_type_idx (actionable_id=? AND actionable_type=? AND type=?)",
+            "CORRELATED SCALAR SUBQUERY 6",
+            "SEARCH wirechat_participants USING INDEX conv_part_id_type_unique (conversation_id=? AND participantable_id=? AND participantable_type=?)",
+            "CORRELATED SCALAR SUBQUERY 5",
+            "SEARCH wirechat_actions USING INDEX wirechat_actions_target_type_idx (actionable_id=? AND actionable_type=? AND type=?)",
+            "CORRELATED SCALAR SUBQUERY 9",
+            "SEARCH wirechat_messages USING INDEX wirechat_messages_conv_date_idx (conversation_id=?)",
+            "CORRELATED SCALAR SUBQUERY 8",
+            "SEARCH wirechat_actions USING INDEX wirechat_actions_target_type_idx (actionable_id=? AND actionable_type=? AND type=?)",
+            "CORRELATED SCALAR SUBQUERY 7",
+            "SEARCH wirechat_participants USING INTEGER PRIMARY KEY (rowid=?)",
+            "USE TEMP B-TREE FOR ORDER BY"
+          ],
+          "to_plan": [
+            "SEARCH wirechat_conversations USING INTEGER PRIMARY KEY (rowid=?)",
+            "LIST SUBQUERY 2",
+            "SEARCH wirechat_participants USING INDEX wirechat_participants_morph_idx (participantable_id=? AND participantable_type=?)",
+            "CORRELATED SCALAR SUBQUERY 1",
+            "SEARCH wirechat_actions USING INDEX wirechat_actions_target_type_idx (actionable_id=? AND actionable_type=? AND type=?)",
+            "CORRELATED SCALAR SUBQUERY 4",
+            "SEARCH wirechat_participants USING INDEX conv_part_id_type_unique (conversation_id=?)",
+            "CORRELATED SCALAR SUBQUERY 3",
+            "SEARCH wirechat_actions USING INDEX wirechat_actions_target_type_idx (actionable_id=? AND actionable_type=? AND type=?)",
+            "CORRELATED SCALAR SUBQUERY 6",
+            "SEARCH wirechat_participants USING INDEX conv_part_id_type_unique (conversation_id=? AND participantable_id=? AND participantable_type=?)",
+            "CORRELATED SCALAR SUBQUERY 5",
+            "SEARCH wirechat_actions USING INDEX wirechat_actions_target_type_idx (actionable_id=? AND actionable_type=? AND type=?)",
+            "CORRELATED SCALAR SUBQUERY 9",
+            "SEARCH wirechat_messages USING INDEX wirechat_messages_conv_date_idx (conversation_id=?)",
+            "CORRELATED SCALAR SUBQUERY 8",
+            "SEARCH wirechat_actions USING INDEX wirechat_actions_target_type_idx (actionable_id=? AND actionable_type=? AND type=?)",
+            "CORRELATED SCALAR SUBQUERY 7",
+            "SEARCH wirechat_participants USING INTEGER PRIMARY KEY (rowid=?)",
+            "USE TEMP B-TREE FOR ORDER BY"
+          ]
+        },
+        "dense": {
+          "from_ms": 14.563,
+          "to_ms": 14.411,
+          "from_plan": [
+            "SEARCH wirechat_conversations USING INTEGER PRIMARY KEY (rowid=?)",
+            "LIST SUBQUERY 2",
+            "SEARCH wirechat_participants USING INDEX wirechat_participants_morph_idx (participantable_id=? AND participantable_type=?)",
+            "CORRELATED SCALAR SUBQUERY 1",
+            "SEARCH wirechat_actions USING INDEX wirechat_actions_target_type_idx (actionable_id=? AND actionable_type=? AND type=?)",
+            "CORRELATED SCALAR SUBQUERY 4",
+            "SEARCH wirechat_participants USING INDEX conv_part_id_type_unique (conversation_id=?)",
+            "CORRELATED SCALAR SUBQUERY 3",
+            "SEARCH wirechat_actions USING INDEX wirechat_actions_target_type_idx (actionable_id=? AND actionable_type=? AND type=?)",
+            "CORRELATED SCALAR SUBQUERY 6",
+            "SEARCH wirechat_participants USING INDEX conv_part_id_type_unique (conversation_id=? AND participantable_id=? AND participantable_type=?)",
+            "CORRELATED SCALAR SUBQUERY 5",
+            "SEARCH wirechat_actions USING INDEX wirechat_actions_target_type_idx (actionable_id=? AND actionable_type=? AND type=?)",
+            "CORRELATED SCALAR SUBQUERY 9",
+            "SEARCH wirechat_messages USING INDEX wirechat_messages_conv_date_idx (conversation_id=?)",
+            "CORRELATED SCALAR SUBQUERY 8",
+            "SEARCH wirechat_actions USING INDEX wirechat_actions_target_type_idx (actionable_id=? AND actionable_type=? AND type=?)",
+            "CORRELATED SCALAR SUBQUERY 7",
+            "SEARCH wirechat_participants USING INTEGER PRIMARY KEY (rowid=?)",
+            "USE TEMP B-TREE FOR ORDER BY"
+          ],
+          "to_plan": [
+            "SEARCH wirechat_conversations USING INTEGER PRIMARY KEY (rowid=?)",
+            "LIST SUBQUERY 2",
+            "SEARCH wirechat_participants USING INDEX wirechat_participants_morph_idx (participantable_id=? AND participantable_type=?)",
+            "CORRELATED SCALAR SUBQUERY 1",
+            "SEARCH wirechat_actions USING INDEX wirechat_actions_target_type_idx (actionable_id=? AND actionable_type=? AND type=?)",
+            "CORRELATED SCALAR SUBQUERY 4",
+            "SEARCH wirechat_participants USING INDEX conv_part_id_type_unique (conversation_id=?)",
+            "CORRELATED SCALAR SUBQUERY 3",
+            "SEARCH wirechat_actions USING INDEX wirechat_actions_target_type_idx (actionable_id=? AND actionable_type=? AND type=?)",
+            "CORRELATED SCALAR SUBQUERY 6",
+            "SEARCH wirechat_participants USING INDEX conv_part_id_type_unique (conversation_id=? AND participantable_id=? AND participantable_type=?)",
+            "CORRELATED SCALAR SUBQUERY 5",
+            "SEARCH wirechat_actions USING INDEX wirechat_actions_target_type_idx (actionable_id=? AND actionable_type=? AND type=?)",
+            "CORRELATED SCALAR SUBQUERY 9",
+            "SEARCH wirechat_messages USING INDEX wirechat_messages_conv_date_idx (conversation_id=?)",
+            "CORRELATED SCALAR SUBQUERY 8",
+            "SEARCH wirechat_actions USING INDEX wirechat_actions_target_type_idx (actionable_id=? AND actionable_type=? AND type=?)",
+            "CORRELATED SCALAR SUBQUERY 7",
+            "SEARCH wirechat_participants USING INTEGER PRIMARY KEY (rowid=?)",
+            "USE TEMP B-TREE FOR ORDER BY"
+          ]
+        }
+      }
+    },
+    "write_cost": "Every conversation touch reorders the tree.",
+    "storage": "Observed SQLite page growth is in disposable_trial. Other engines require size measurements.",
+    "compatibility": "Existing definitions inventoried on SQLite. Retest plans, key width and collation for integer and UUID conversations on MySQL, MariaDB and PostgreSQL.",
+    "future_migration": "None recommended.",
+    "test": "Repeat first and cursor pages with both actor densities and new messages between requests."
+  },
+  {
+    "table": "wirechat_actions",
+    "columns": [
+      "actionable_id",
+      "actionable_type",
+      "type"
+    ],
+    "existing_overlap": [
+      "wirechat_actions_actionable_id_actionable_type_index",
+      "wirechat_actions_target_type_idx",
+      "wirechat_actions_type_index"
+    ],
+    "priority": "retain",
+    "workflow": "Single-actor deletion visibility and historical membership",
+    "evidence": {
+      "fingerprint": "ec1d737bbd61db78",
+      "plans": [
+        "p96d88ce7b7"
+      ]
+    },
+    "expected_benefit": "Preserve actions_target_type_idx for correlated exclusions.",
+    "disposable_trial": null,
+    "write_cost": "Maintained on action writes.",
+    "storage": "No extra space if retained. Cost of a new tree unmeasured.",
+    "compatibility": "Existing definitions inventoried on SQLite. Retest plans, key width and collation for integer and UUID conversations on MySQL, MariaDB and PostgreSQL.",
+    "future_migration": "None recommended.",
+    "test": "Keep LookupIndexTest for direct and correlated targets. Check legacy actor and participant actor separately."
+  },
+  {
+    "table": "wirechat_attachments",
+    "columns": [
+      "attachable_type",
+      "attachable_id"
+    ],
+    "existing_overlap": [
+      "wirechat_attachments_attachable_id_attachable_type_index"
+    ],
+    "priority": "defer",
+    "workflow": "Message and group cover batch",
+    "evidence": {
+      "fingerprint": "e2871448de01098b",
+      "plans": [
+        "pfa7816244d"
+      ]
+    },
+    "expected_benefit": "Existing (attachable_id, attachable_type) covers the observed lookups. Type-only reads need independent evidence.",
+    "disposable_trial": null,
+    "write_cost": "Another tree for a polymorphic attachment row.",
+    "storage": "No extra space if retained. Cost of a new tree unmeasured.",
+    "compatibility": "Existing definitions inventoried on SQLite. Retest plans, key width and collation for integer and UUID conversations on MySQL, MariaDB and PostgreSQL.",
+    "future_migration": "None recommended.",
+    "test": "Compare mixed message and group batches with equal ids and distinct types."
+  },
+  {
+    "table": "wirechat_message_reactions",
+    "columns": [
+      "message_id",
+      "participant_id"
+    ],
+    "existing_overlap": [
+      "wirechat_reaction_msg_part_unique",
+      "wirechat_reactions_participant_idx"
+    ],
+    "priority": "retain",
+    "workflow": "Emoji authors and current reaction",
+    "evidence": {
+      "feature": "message_reactions",
+      "plans": [
+        "SEARCH wirechat_message_reactions USING INDEX wirechat_reaction_msg_part_unique (message_id=?)",
+        "SEARCH wirechat_participants USING INDEX wirechat_participants_exited_at_index (exited_at=? AND rowid=?)",
+        "CORRELATED SCALAR SUBQUERY 1",
+        "SEARCH wirechat_actions USING INDEX wirechat_actions_target_type_idx (actionable_id=? AND actionable_type=? AND type=?)",
+        "SEARCH users USING INTEGER PRIMARY KEY (rowid=?)"
+      ]
+    },
+    "expected_benefit": "The unique pair also serves message-only batches. Keep reactions_participant_idx for the inverse lookup.",
+    "disposable_trial": null,
+    "write_cost": "Already enforced at reaction writes.",
+    "storage": "No extra space if retained. Cost of a new tree unmeasured.",
+    "compatibility": "Existing definitions inventoried on SQLite. Retest plans, key width and collation for integer and UUID conversations on MySQL, MariaDB and PostgreSQL.",
+    "future_migration": "None recommended.",
+    "test": "Reaction toggles, duplicate pair prevention and absent feature table."
+  },
+  {
+    "table": "wirechat_invites",
+    "columns": [
+      "panel_id",
+      "token"
+    ],
+    "existing_overlap": [
+      "wirechat_invites_panel_id_index",
+      "wirechat_invites_token_unique"
+    ],
+    "priority": "defer",
+    "workflow": "100 requested tokens among 10000 invites",
+    "evidence": {
+      "feature": "invitation_previews",
+      "plans": [
+        "SEARCH wirechat_invites USING INDEX wirechat_invites_panel_id_index (panel_id=?)",
+        "SEARCH wirechat_groups USING INTEGER PRIMARY KEY (rowid=?)",
+        "SEARCH wirechat_attachments USING INDEX wirechat_attachments_attachable_id_attachable_type_index (attachable_id=? AND attachable_type=?)",
+        "SEARCH wirechat_conversations USING INTEGER PRIMARY KEY (rowid=?)",
+        "CORRELATED SCALAR SUBQUERY 2",
+        "SEARCH wirechat_participants USING INDEX conv_part_id_type_unique (conversation_id=?)",
+        "CORRELATED SCALAR SUBQUERY 1",
+        "SEARCH wirechat_actions USING INDEX wirechat_actions_target_type_idx (actionable_id=? AND actionable_type=? AND type=?)"
+      ]
+    },
+    "expected_benefit": "SQLite uses the token unique key after statistics. The composite offered no observed gain there.",
+    "disposable_trial": {
+      "engine": "SQLite 3.45.2",
+      "page_growth_bytes": 356352,
+      "build_ms": 1.579,
+      "scenarios": {
+        "100 of 10000": {
+          "from_ms": 0.127,
+          "to_ms": 0.138,
+          "from_plan": [
+            "SEARCH wirechat_invites USING INDEX wirechat_invites_token_unique (token=?)"
+          ],
+          "to_plan": [
+            "SEARCH wirechat_invites USING INDEX experimental_panel_token (panel_id=? AND token=?)"
+          ]
+        }
+      }
+    },
+    "write_cost": "An additional long key on create, rotate or delete.",
+    "storage": "Observed SQLite page growth is in disposable_trial. Other engines require size measurements.",
+    "compatibility": "Existing definitions inventoried on SQLite. Retest plans, key width and collation for integer and UUID conversations on MySQL, MariaDB and PostgreSQL.",
+    "future_migration": "None recommended.",
+    "test": "Test panel separation, case sensitivity, missing tokens and stale statistics."
+  },
+  {
+    "table": "wirechat_message_requests",
+    "columns": [
+      "sender_id",
+      "sender_type",
+      "status"
+    ],
+    "existing_overlap": [
+      "wirechat_message_requests_pair_index",
+      "wirechat_message_requests_status_index",
+      "wmr_sender_status_idx"
+    ],
+    "priority": "retain",
+    "workflow": "Pending badge with grouped sender and recipient branches",
+    "evidence": {
+      "experiment": "lookup_experiments.after.pending count.10000",
+      "plans": [
+        "MULTI-INDEX OR",
+        "INDEX 1",
+        "SEARCH wirechat_message_requests USING INDEX wmr_recipient_status_idx (recipient_id=? AND recipient_type=? AND status=?)",
+        "INDEX 2",
+        "SEARCH wirechat_message_requests USING INDEX wmr_sender_status_idx (sender_id=? AND sender_type=? AND status=?)",
+        "CORRELATED SCALAR SUBQUERY 1",
+        "SEARCH wirechat_conversations USING INTEGER PRIMARY KEY (rowid=?)"
+      ]
+    },
+    "expected_benefit": "Existing role index used by SQLite MULTI-INDEX OR. Duplicating the index has no demonstrated benefit.",
+    "disposable_trial": null,
+    "write_cost": "Maintained on request and status changes.",
+    "storage": "No extra space if retained. Cost of a new tree unmeasured.",
+    "compatibility": "Existing definitions inventoried on SQLite. Retest plans, key width and collation for integer and UUID conversations on MySQL, MariaDB and PostgreSQL.",
+    "future_migration": "None recommended.",
+    "test": "Confirm both index branches and agreement after acceptance or dismissal."
+  },
+  {
+    "table": "wirechat_message_requests",
+    "columns": [
+      "recipient_id",
+      "recipient_type",
+      "status"
+    ],
+    "existing_overlap": [
+      "wirechat_message_requests_status_index",
+      "wmr_recipient_status_idx"
+    ],
+    "priority": "retain",
+    "workflow": "Pending badge with grouped sender and recipient branches",
+    "evidence": {
+      "experiment": "lookup_experiments.after.pending count.10000",
+      "plans": [
+        "MULTI-INDEX OR",
+        "INDEX 1",
+        "SEARCH wirechat_message_requests USING INDEX wmr_recipient_status_idx (recipient_id=? AND recipient_type=? AND status=?)",
+        "INDEX 2",
+        "SEARCH wirechat_message_requests USING INDEX wmr_sender_status_idx (sender_id=? AND sender_type=? AND status=?)",
+        "CORRELATED SCALAR SUBQUERY 1",
+        "SEARCH wirechat_conversations USING INTEGER PRIMARY KEY (rowid=?)"
+      ]
+    },
+    "expected_benefit": "Existing role index used by SQLite MULTI-INDEX OR. Duplicating the index has no demonstrated benefit.",
+    "disposable_trial": null,
+    "write_cost": "Maintained on request and status changes.",
+    "storage": "No extra space if retained. Cost of a new tree unmeasured.",
+    "compatibility": "Existing definitions inventoried on SQLite. Retest plans, key width and collation for integer and UUID conversations on MySQL, MariaDB and PostgreSQL.",
+    "future_migration": "None recommended.",
+    "test": "Confirm both index branches and agreement after acceptance or dismissal."
+  },
+  {
+    "table": "wirechat_message_requests",
+    "columns": [
+      "conversation_id",
+      "status"
+    ],
+    "existing_overlap": [
+      "wirechat_message_requests_status_index",
+      "wmr_conversation_status_idx"
+    ],
+    "priority": "retain",
+    "workflow": "Live request for one dialog",
+    "evidence": {
+      "fingerprint": "1310edc41000f828",
+      "plans": [
+        "p616246e36f"
+      ]
+    },
+    "expected_benefit": "Existing wmr_conversation_status_idx serves the relationship.",
+    "disposable_trial": null,
+    "write_cost": "Maintained on status and conversation changes.",
+    "storage": "No extra space if retained. Cost of a new tree unmeasured.",
+    "compatibility": "Existing definitions inventoried on SQLite. Retest plans, key width and collation for integer and UUID conversations on MySQL, MariaDB and PostgreSQL.",
+    "future_migration": "None recommended.",
+    "test": "Recheck a locked request after a state transition and with a null conversation."
+  },
+  {
+    "table": "wirechat_join_requests",
+    "columns": [
+      "joinable_id",
+      "joinable_type",
+      "status"
+    ],
+    "existing_overlap": [
+      "wirechat_join_requests_joinable_id_joinable_type_index",
+      "wirechat_join_requests_joinable_id_joinable_type_status_index",
+      "wirechat_join_requests_status_index"
+    ],
+    "priority": "retain",
+    "workflow": "Pending group count and latest id",
+    "evidence": {
+      "feature": "join_request_banner",
+      "plans": [
+        "SEARCH wirechat_join_requests USING COVERING INDEX wirechat_join_requests_joinable_id_joinable_type_status_index (joinable_id=? AND joinable_type=? AND status=?)"
+      ]
+    },
+    "expected_benefit": "The joinable is the group. Existing triple covers this aggregate on SQLite.",
+    "disposable_trial": null,
+    "write_cost": "Maintained when a request changes state.",
+    "storage": "No extra space if retained. Cost of a new tree unmeasured.",
+    "compatibility": "Existing definitions inventoried on SQLite. Retest plans, key width and collation for integer and UUID conversations on MySQL, MariaDB and PostgreSQL.",
+    "future_migration": "None recommended.",
+    "test": "Verify zero and repeated requesters, integer and UUID conversations and review pagination."
+  }
+]

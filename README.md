@@ -104,7 +104,13 @@ The package (`Wirechat\Wirechat\`) and local Laravel application (`App\`) share 
 
 Package views live in `resources/views/`. The sign-in pages and local settings override live in `app/views/`. Both use `lang/`, where the application owns `<locale>/auth.php` and the JSON catalogs. The `wirechat-translations` tag publishes only the package groups.
 
+The local application offers 26 languages on the account pages and in chat settings. A single native dropdown shows a country flag and the language's own name. The choice is applied on selection and remembered in the session and a cookie. Without JavaScript, choose a language and use the check button. The supported names and codes live in [SetLocale](app/Http/Middleware/SetLocale.php). The package continues to use the host application's locale.
+
+For chat lists, use `withUnreadCountFor()` for exact totals or `withUnreadExistsFor()` for a dot. Single-conversation unread methods check the current membership and read marker even if the caller loaded a subset of messages or participants. The [database performance guide](docs/audit/phase-06/README.md) includes the measured query budgets, driver checks and opt-in benchmark commands.
+
 After updating an existing checkout to this layout, run `composer dump-autoload`, `php artisan view:clear` and `npm run build` from the repository root.
+
+The local [profile editor](docs/SETTINGS.md#profile-photos) uses PHP GD with JPEG support and the private `local` disk. For an older checkout, run `php artisan migrate --path=database/app-migrations` to add `users.avatar_url` if missing. The photo editor and this migration belong to the local application.
 
 Serve `public/` with a web server, or run `php artisan serve` after setting `APP_URL=http://127.0.0.1:8000` and `SESSION_SECURE_COOKIE=false` in `.env`. Realtime updates need `BROADCAST_CONNECTION=reverb` with your own `REVERB_APP_*` values in `.env` (before `npm run build`), `php artisan reverb:start` and a web server that proxies `/app/` to it (the Echo client in `resources/js/app.js` connects to port 443). Without that, messages appear after a reload.
 

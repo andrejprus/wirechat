@@ -23,6 +23,7 @@ use Wirechat\Wirechat\Helpers\Helper;
 use Wirechat\Wirechat\Models\Concerns\HasTypedColumns;
 use Wirechat\Wirechat\Models\Scopes\WithoutRemovedMessages;
 use Wirechat\Wirechat\Panel;
+use Wirechat\Wirechat\Queries\UnreadMessages;
 use Wirechat\Wirechat\Support\InviteLookups;
 use Wirechat\Wirechat\Support\MessageMeta;
 use Wirechat\Wirechat\Traits\Actionable;
@@ -368,7 +369,12 @@ class Message extends Model
             $user = $user->participantable;
         }
 
-        return $this->conversation->getUnreadCountFor($user) <= 0;
+        $conversation = $this->conversation;
+        if ($conversation::class !== Conversation::class) {
+            return $conversation->getUnreadCountFor($user) <= 0;
+        }
+
+        return ! (new UnreadMessages($user))->inConversation($conversation)?->exists();
     }
 
     /**

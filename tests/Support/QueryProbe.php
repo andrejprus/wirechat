@@ -2,6 +2,7 @@
 
 namespace Wirechat\Wirechat\Tests\Support;
 
+use Closure;
 use Illuminate\Container\Attributes\Singleton;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Events\QueryExecuted;
@@ -18,6 +19,8 @@ final class QueryProbe
     private bool $active = false;
 
     private bool $profile = false;
+
+    private ?Closure $capture = null;
 
     private int $queries = 0;
 
@@ -49,10 +52,38 @@ final class QueryProbe
         });
     }
 
+    /**
+     * Keep selected fixture queries in memory only for the plan tests. Do not
+     * install a new listener or include any plan queries in a timed request.
+     *
+     * @return array{mixed, list<QueryExecuted>}
+     */
+    public function captureSelects(Closure $operation, string $contains = '', int $limit = 1): array
+    {
+        if ($this->active || $this->capture) {
+            throw new LogicException('A query measurement is already in progress.');
+        }
+
+        PerformanceFixtures::guard();
+        $queries = [];
+        $this->capture = static function (QueryExecuted $query) use (&$queries, $contains, $limit): void {
+            if (count($queries) < $limit && str_starts_with($query->sql, 'select') && str_contains($query->sql, $contains)) {
+                $queries[] = $query;
+            }
+        };
+        try {
+            $result = $operation();
+
+            return [$result, $queries];
+        } finally {
+            $this->capture = null;
+        }
+    }
+
     /** @return array{mixed, array} The result and the measurements, respectively. */
     public function measure(callable $action, bool $profile = false): array
     {
-        if ($this->active) {
+        if ($this->active || $this->capture) {
             throw new LogicException('A query measurement is already in progress.');
         }
 
@@ -104,6 +135,10 @@ final class QueryProbe
     private function onQuery(QueryExecuted $query): void
     {
         if (! $this->active) {
+            if ($this->capture) {
+                ($this->capture)($query);
+            }
+
             return;
         }
 

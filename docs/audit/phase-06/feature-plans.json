@@ -6,7 +6,7 @@
             "shape": "331ae382a8606baf",
             "bindings": 1,
             "repeat_of": null,
-            "ms": 0.09,
+            "ms": 0.18,
             "rows": 10,
             "plan": [
                 "SEARCH wirechat_message_reactions USING INDEX wirechat_reaction_msg_part_unique (message_id=?)"
@@ -20,7 +20,7 @@
             "shape": "6c809083090b40fd",
             "bindings": 2,
             "repeat_of": null,
-            "ms": 0.13,
+            "ms": 0.21,
             "rows": 10,
             "plan": [
                 "SEARCH wirechat_participants USING INDEX wirechat_participants_exited_at_index (exited_at=? AND rowid=?)",
@@ -36,7 +36,7 @@
             "shape": "36c659251b051a18",
             "bindings": 0,
             "repeat_of": null,
-            "ms": 0.07,
+            "ms": 0.15,
             "rows": 10,
             "plan": [
                 "SEARCH users USING INTEGER PRIMARY KEY (rowid=?)"
@@ -52,7 +52,7 @@
             "shape": "52e3e4ff9da1e5ed",
             "bindings": 1,
             "repeat_of": null,
-            "ms": 0.06,
+            "ms": 10.1,
             "rows": 1,
             "plan": [
                 "SEARCH wirechat_message_reactions USING INDEX wirechat_reactions_participant_idx (participant_id=?)"
@@ -68,7 +68,7 @@
             "shape": "b97d88a890056ac1",
             "bindings": 18,
             "repeat_of": null,
-            "ms": 0.32,
+            "ms": 10.06,
             "rows": 10,
             "plan": [
                 "SEARCH wirechat_messages USING INDEX wirechat_messages_participant_idx (participant_id=?)",
@@ -102,7 +102,7 @@
             "shape": "ab3cc81f432d29a5",
             "bindings": 11,
             "repeat_of": null,
-            "ms": 0.1,
+            "ms": 0.31,
             "rows": 10,
             "plan": [
                 "SEARCH wirechat_invites USING INDEX wirechat_invites_panel_id_index (panel_id=?)"
@@ -116,7 +116,7 @@
             "shape": "6c4ebec4efc591f0",
             "bindings": 0,
             "repeat_of": null,
-            "ms": 0.03,
+            "ms": 0.07,
             "rows": 1,
             "plan": [
                 "SEARCH wirechat_groups USING INTEGER PRIMARY KEY (rowid=?)"
@@ -130,7 +130,7 @@
             "shape": "68f0e1eebe3231f0",
             "bindings": 1,
             "repeat_of": null,
-            "ms": 0.03,
+            "ms": 1.74,
             "rows": 0,
             "plan": [
                 "SEARCH wirechat_attachments USING INDEX wirechat_attachments_attachable_id_attachable_type_index (attachable_id=? AND attachable_type=?)"
@@ -144,7 +144,7 @@
             "shape": "c42f545c6ae673ac",
             "bindings": 2,
             "repeat_of": null,
-            "ms": 0.08,
+            "ms": 2.29,
             "rows": 1,
             "plan": [
                 "SEARCH wirechat_conversations USING INTEGER PRIMARY KEY (rowid=?)",
@@ -164,7 +164,7 @@
             "shape": "366fc59be6a23121",
             "bindings": 3,
             "repeat_of": null,
-            "ms": 0.08,
+            "ms": 0.14,
             "rows": 1,
             "plan": [
                 "SEARCH wirechat_join_requests USING COVERING INDEX wirechat_join_requests_joinable_id_joinable_type_status_index (joinable_id=? AND joinable_type=? AND status=?)"
@@ -180,7 +180,7 @@
             "shape": "dadd22b611a36f74",
             "bindings": 3,
             "repeat_of": null,
-            "ms": 0.06,
+            "ms": 0.23,
             "rows": 6,
             "plan": [
                 "SEARCH wirechat_join_requests USING INDEX wirechat_join_requests_joinable_id_joinable_type_status_index (joinable_id=? AND joinable_type=? AND status=?)",

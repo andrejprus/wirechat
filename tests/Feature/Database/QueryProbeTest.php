@@ -32,3 +32,25 @@ it('separates exact repetitions from repeated shapes without retaining bindings 
     [, $next] = $probe->measure(fn () => User::count());
     expect($next['queries'])->toBe(1)->and($next['models'])->toBe(0)->and($external)->toBe(11);
 });
+
+it('isolates plan captures, their limits and exceptions inside a single passive listener', function () {
+    $probe = app(QueryProbe::class);
+    $listeners = fn () => count(app('events')->getListeners(QueryExecuted::class));
+    $registered = $listeners();
+    foreach ([1, 2, 1] as $limit) {
+        [$result, $queries] = $probe->captureSelects(function () {
+            DB::select('select 1');
+            User::count();
+
+            return User::count();
+        }, '"users"', $limit);
+        expect($result)->toBe(0)->and($queries)->toHaveCount($limit)
+            ->and($queries[0]->sql)->toContain('"users"')
+            ->and($listeners())->toBe($registered);
+    }
+
+    expect(fn () => $probe->captureSelects(fn () => $probe->measure(fn () => User::count())))->toThrow(LogicException::class);
+    expect(fn () => $probe->measure(fn () => $probe->captureSelects(fn () => User::count())))->toThrow(LogicException::class);
+    [, $queries] = $probe->captureSelects(fn () => User::count());
+    expect($queries)->toHaveCount(1)->and($listeners())->toBe($registered);
+});

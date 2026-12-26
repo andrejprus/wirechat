@@ -27,7 +27,11 @@
         "Profiled pending recipient notification. Send 32 to 31 and delete 30 to 29 queries, with no change to active private costs. 282 tests passed. Checked 3 disposable SQLite index candidates in 240 assertions.",
         "Verified the integrated settings layout in Chromium and WebKit. All 26 flag and endonym labels fit the login control at 320px.",
         "Pending count now uses the sender and recipient indexes on SQLite. 10 of 10000 rows took 0.502 ms before and 0.014 ms after.",
-        "Added a dismissal probe for numeric and UUID conversations. PostgreSQL and MySQL rejected comparing an integer action with a UUID and MariaDB deleted an unrelated fixture. The narrow, schema-aware cleanup passed both key types on all four engines with two prefixes."
+        "Added a dismissal probe for numeric and UUID conversations. PostgreSQL and MySQL rejected comparing an integer action with a UUID and MariaDB deleted an unrelated fixture. The narrow, schema-aware cleanup passed both key types on all four engines with two prefixes.",
+        "Both prefix variants passed all 16 engine cases, including fresh read transitions. The separate MySQL concurrency case passed. The MariaDB control passed on an independent disposable server.",
+        "A retained historical participant and an older read marker gave inconsistent unread counts in additional tests. Fresh scoped scalar lookup and an existence check now pass. All 43 related cases passed.",
+        "Seven alternating count and existence checks per 100000-message distribution completed. The expanded scaling profile passed 42 tests and 399 assertions. A fourth confirmation run reproduced the same SQL, model and row counts.",
+        "Recorded 13 models, 47 relationships, 67 statement shapes, 41 distinct SQLite plans, 15 index hypotheses and 50 budgets. Reconciled all 44 workflow pairs and four repeat runs. All 56 database tests passed."
     ],
-    "next": "Verify the unprefixed workflows, reconcile the SQL and timings, finish reports and rerun full checks."
+    "next": "Monitor serial and parallel Pest, finish integrated static analysis and review the current checkout."
 }

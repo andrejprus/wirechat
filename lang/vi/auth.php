@@ -42,6 +42,17 @@ return [
     'back' => 'Quay lại trang đăng nhập',
     'show_password' => 'Hiện mật khẩu',
     'logout' => 'Đăng xuất',
+    'photo' => [
+        'label' => 'Ảnh đại diện',
+        'choose' => 'Chọn ảnh',
+        'remove' => 'Xóa ảnh',
+        'undo' => 'Hoàn tác',
+        'zoom' => 'Thu phóng',
+        'hint' => 'Kéo ảnh hoặc dùng các phím mũi tên để di chuyển ảnh.',
+        'invalid' => 'Chọn ảnh JPEG, PNG hoặc WebP hợp lệ có dung lượng tối đa 8 MB và độ phân giải tối đa 40 MP.',
+        'failed' => 'Không thể lưu hồ sơ. Hãy thử lại.',
+        'stale' => 'Hồ sơ đã thay đổi. Mở lại trình chỉnh sửa để xem các thay đổi.',
+    ],
     'fields' => [
         'name' => 'Tên',
         'email' => 'Địa chỉ email',

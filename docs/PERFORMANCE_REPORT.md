@@ -1,5 +1,7 @@
 # Performance report (2026-12-25)
 
+> **26 December 2026 update.** [Phase 06](audit/phase-06/README.md) contains the [per-operation results](audit/phase-06/29-performance-comparison.md) and [measured regression limits](audit/phase-06/28-query-budgets.md). Its isolated Testbench runs used a warm-up, a separate diagnostic pass and five timed iterations. The 44-scenario totals changed from 562 to 452 SQL statements and 1,452 to 1,190 retrieved models. The figures below describe the earlier run and its original measurement method.
+
 Server-side measurements of the package's requests, before and after the changes of this pass.
 
 ## Method

@@ -1,0 +1,19 @@
+{
+  "phase": "07",
+  "status": "IN_PROGRESS",
+  "initial_head": "80e83ec158a10ae5fd16bd390bebbd3e00c1fc3e",
+  "reference": "58c9b821fa53819cdaafdab540a3dd78928c2c0b",
+  "outcomes": {
+    "environment": "verified",
+    "baseline": "running",
+    "catalog": "running",
+    "native_engines": "running",
+    "upgrade": "running",
+    "sqlite_rollback": "running",
+    "integrity": "running",
+    "index_trials": "pending",
+    "implementation": "pending",
+    "quality": "pending",
+    "documentation": "pending"
+  }
+}

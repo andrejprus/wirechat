@@ -42,6 +42,17 @@ return [
     'back' => 'Kembali ke halaman masuk',
     'show_password' => 'Tampilkan kata sandi',
     'logout' => 'Keluar',
+    'photo' => [
+        'label' => 'Foto profil',
+        'choose' => 'Pilih foto',
+        'remove' => 'Hapus foto',
+        'undo' => 'Urungkan',
+        'zoom' => 'Perbesaran',
+        'hint' => 'Seret foto atau gunakan tombol panah untuk menggesernya.',
+        'invalid' => 'Pilih gambar JPEG, PNG, atau WebP yang valid dengan ukuran maksimal 8 MB dan 40 MP.',
+        'failed' => 'Profil gagal disimpan. Coba lagi.',
+        'stale' => 'Profil Anda telah berubah. Buka kembali editor untuk melihat perubahan.',
+    ],
     'fields' => [
         'name' => 'Nama',
         'email' => 'Alamat email',

@@ -1,0 +1,239 @@
+{
+  "scope": "Phase 07 synthetic SQLite integrity and lifecycle fixtures. Excludes real user data and server engines.",
+  "base_commit": "80e83ec158a10ae5fd16bd390bebbd3e00c1fc3e",
+  "worktree": "Current worktree with Phase 06, account and Phase 07 changes. Lifecycle observations precede any new Phase 07 migrations.",
+  "preflight": {
+    "testbench": "11.5.1",
+    "laravel": "13.49.0",
+    "livewire": "4.4.13",
+    "pest": "5.5.0",
+    "app_env": "testing",
+    "connection": "testbench",
+    "host": null,
+    "file": "",
+    "existing_tables": 0,
+    "migration_repository_exists": false,
+    "transaction_level": 0,
+    "cache_store": "array",
+    "queue": "sync",
+    "filesystem": "public",
+    "attachment_storage": "Testbench fake disk",
+    "default_testcase_foreign_keys": 0,
+    "configured_foreign_key_constraints": true
+  },
+  "php": "8.6.0",
+  "driver": "sqlite",
+  "version": "3.45.2",
+  "database": ":memory:",
+  "prefix": "host_",
+  "package_prefix": "audit_",
+  "foreign_keys": 1,
+  "clean_counts": {
+    "duplicate_memberships": 0,
+    "duplicate_group_conversations": 0,
+    "duplicate_setting_owners": 0,
+    "duplicate_invite_tokens": 0,
+    "duplicate_reactions": 0,
+    "participants_missing_conversation": 0,
+    "messages_missing_conversation": 0,
+    "messages_missing_participant": 0,
+    "replies_missing_message": 0,
+    "requests_missing_conversation": 0,
+    "reactions_missing_message": 0,
+    "reactions_missing_participant": 0,
+    "groups_missing_conversation": 0,
+    "join_requests_missing_invite": 0,
+    "join_requests_missing_group": 0,
+    "invites_missing_group": 0,
+    "attachments_missing_message": 0,
+    "attachments_missing_group": 0,
+    "actions_missing_message": 0,
+    "actions_missing_participant": 0,
+    "actions_missing_participant_actor": 0,
+    "messages_wrong_conversation": 0,
+    "replies_wrong_conversation": 0,
+    "reactions_wrong_conversation": 0,
+    "group_conversations_missing_group": 0,
+    "groups_wrong_conversation_type": 0
+  },
+  "aggregate_selects": 26,
+  "read_statements": 27,
+  "tests": {
+    "tests": 7,
+    "assertions": 112,
+    "errors": 0,
+    "failures": 0,
+    "skipped": 0,
+    "cases": {
+      "All seven keys reject missing parents and an in use conversation cannot be rekeyed": 15,
+      "Cascades and null references roll back with the parent delete": 15,
+      "Identity keys include type and remain unique after exit or revocation": 12,
+      "User visibility and soft deletion do not trigger physical cascades": 13,
+      "Conversation events clean up files and group relations beyond the foreign keys": 19,
+      "Read only counts detect logical errors even when foreign key check is clean": 33,
+      "Unavailable reaction checks are distinct from zero violations": 5
+    }
+  },
+  "integration": {
+    "runner": "Pest --parallel --processes=2",
+    "filter": "SchemaIntegrityTest|DatabaseSchemaTest",
+    "tests": 12,
+    "assertions": 145,
+    "skipped": 0,
+    "failures": 0,
+    "attempts": [
+      "Two positional paths rejected by ParaTest before tests.",
+      "Optional --functional stopped in the Pest wrapper at realpath() before any test.",
+      "Ordinary --parallel with one directory and a class filter passed."
+    ]
+  },
+  "regression_path": "tests/Feature/Database/SchemaIntegrityTest.php",
+  "diagnostics_path": "tests/Support/SchemaIntegrity.php",
+  "enforcement": {
+    "missing_parent_inserts_rejected": [
+      "participants.conversation_id",
+      "messages.conversation_id",
+      "messages.participant_id",
+      "messages.reply_id",
+      "message_reactions.message_id",
+      "message_reactions.participant_id",
+      "message_requests.conversation_id"
+    ],
+    "rekey_rejected": "conversations.id with children",
+    "duplicates_rejected": [
+      "participants (conversation_id, participantable_id, participantable_type) including an exited row",
+      "settings (owner_type, owner_id) for both tested owner types",
+      "invites (token) across panels after revocation",
+      "message_reactions (message_id, participant_id) despite a different emoji sequence"
+    ],
+    "transaction_rollback": "Parent, reply link and two reactions restored after a participant DELETE.",
+    "nullable_links": [
+      "messages.reply_id after physical message delete",
+      "message_requests.conversation_id after conversation delete with status retained"
+    ],
+    "custom_table": "host_audit_media",
+    "unavailable_reactions": "All four related counters are null when no table resolves. A rolled-back table rename restores their zero values."
+  },
+  "negative_control_design": "A separate newly generated legacy projection with primary keys but without secondary unique or foreign key declarations. PRAGMA foreign_keys remained 1. Independent expected counts matched twice. The fixture deliberately mixes missing references, duplicated keys and mismatched conversations.",
+  "negative_controls": {
+    "duplicate_memberships": 1,
+    "duplicate_group_conversations": 1,
+    "duplicate_setting_owners": 1,
+    "duplicate_invite_tokens": 1,
+    "duplicate_reactions": 1,
+    "participants_missing_conversation": 2,
+    "messages_missing_conversation": 1,
+    "messages_missing_participant": 1,
+    "replies_missing_message": 1,
+    "requests_missing_conversation": 1,
+    "reactions_missing_message": 2,
+    "reactions_missing_participant": 2,
+    "groups_missing_conversation": 1,
+    "join_requests_missing_invite": 1,
+    "join_requests_missing_group": 1,
+    "invites_missing_group": 2,
+    "attachments_missing_message": 1,
+    "attachments_missing_group": 1,
+    "actions_missing_message": 1,
+    "actions_missing_participant": 1,
+    "actions_missing_participant_actor": 1,
+    "messages_wrong_conversation": 1,
+    "replies_wrong_conversation": 1,
+    "reactions_wrong_conversation": 1,
+    "group_conversations_missing_group": 1,
+    "groups_wrong_conversation_type": 2
+  },
+  "lifecycle_design": "A separate migrated test database, integer keys, active participant and message aliases. One sender removed by an administrator, one message, one file, one delete-for-viewer action and one removal action. Each branch starts from the same rows via transaction rollback until the final conversation model deletion.",
+  "lifecycle": {
+    "initial": {
+      "foreign_key_violations": 0,
+      "integrity_check": "ok",
+      "findings": {},
+      "participants": 2,
+      "messages": 1,
+      "groups": 1,
+      "attachments": 1,
+      "disk_files": 1,
+      "actions": 2,
+      "accounts": 2
+    },
+    "raw_conversation_delete": {
+      "foreign_key_violations": 0,
+      "integrity_check": "ok",
+      "findings": {
+        "groups_missing_conversation": 1,
+        "attachments_missing_message": 1,
+        "actions_missing_message": 1,
+        "actions_missing_participant": 1,
+        "actions_missing_participant_actor": 2
+      },
+      "participants": 0,
+      "messages": 0,
+      "groups": 1,
+      "attachments": 1,
+      "disk_files": 1,
+      "actions": 2,
+      "accounts": 2
+    },
+    "rolled_back": {
+      "foreign_key_violations": 0,
+      "integrity_check": "ok",
+      "findings": {},
+      "participants": 2,
+      "messages": 1,
+      "groups": 1,
+      "attachments": 1,
+      "disk_files": 1,
+      "actions": 2,
+      "accounts": 2
+    },
+    "participant_model_delete": {
+      "foreign_key_violations": 0,
+      "integrity_check": "ok",
+      "findings": {
+        "attachments_missing_message": 1,
+        "actions_missing_message": 1
+      },
+      "participants": 1,
+      "messages": 0,
+      "groups": 1,
+      "attachments": 1,
+      "disk_files": 1,
+      "actions": 1,
+      "accounts": 2
+    },
+    "host_user_model_delete": {
+      "foreign_key_violations": 0,
+      "integrity_check": "ok",
+      "findings": {},
+      "participants": 2,
+      "messages": 1,
+      "groups": 1,
+      "attachments": 1,
+      "disk_files": 1,
+      "actions": 2,
+      "accounts": 1
+    },
+    "conversation_model_delete": {
+      "foreign_key_violations": 0,
+      "integrity_check": "ok",
+      "findings": {
+        "actions_missing_message": 1,
+        "actions_missing_participant": 1,
+        "actions_missing_participant_actor": 2
+      },
+      "participants": 0,
+      "messages": 0,
+      "groups": 0,
+      "attachments": 0,
+      "disk_files": 0,
+      "actions": 2,
+      "accounts": 2
+    }
+  },
+  "limits": [
+    "The counters cover known package morph targets on one connection. Host account tables, unknown morph types, actions targeting conversations and file storage require separate checks.",
+    "Counts overlap. Each duplicate count measures repeated key groups. No count establishes which records should be retained.",
+    "An integrity_check result of ok and an empty foreign_key_check can coexist with logically orphaned rows. No cleanup is performed by the diagnostic."
+  ]
+}

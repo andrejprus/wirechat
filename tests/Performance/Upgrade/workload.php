@@ -1,0 +1,253 @@
+<?php
+
+use App\Models\User;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Storage;
+use Livewire\Livewire;
+use Wirechat\Wirechat\Enums\ParticipantRole;
+use Wirechat\Wirechat\Facades\Wirechat;
+use Wirechat\Wirechat\Tests\Performance\Upgrade\Consumer;
+
+function probe(string $action, bool $isRoot): array
+{
+    Carbon::setTestNow('2026-01-15 12:00:00 UTC');
+    $model = $isRoot ? User::class : Consumer::class;
+    config(['auth.providers.users.model' => $model, 'wirechat.models.user' => $model]);
+
+    return match ($action) {
+        'catalog' => catalog(),
+        'customize' => customize(),
+        'seed' => seedHost($model),
+        'read' => logicalResults($model),
+        'reaction' => addReaction(),
+        'smoke' => smoke($model),
+        default => throw new InvalidArgumentException('Unknown fixture probe'),
+    };
+}
+
+/** A consumer can migrate before it has any account tables. */
+function actors(string $model): array
+{
+    $table = (new $model)->getTable();
+    if ($model === Consumer::class && ! Schema::hasTable($table)) {
+        Schema::create($table, function (Blueprint $table) {
+            $table->id();
+            $table->string('name');
+            $table->timestamps();
+        });
+    }
+
+    // No password authentication is involved. Keep the synthetic accounts inert.
+    if (DB::table($table)->doesntExist()) {
+        DB::table($table)->insert(array_map(fn ($id) => ['id' => $id, 'name' => "Member $id"] + (
+            $model === User::class
+                ? ['email' => "user$id@example.test", 'password' => '', 'email_verified_at' => now()]
+                : []
+        ), range(1, 8)));
+    }
+    $users = $model::query()->get()->keyBy('id')->all();
+    Auth::setUser($users[1]);
+
+    return $users;
+}
+
+/** Start all populated upgrade cases with seven conversations and 38 messages. */
+function seedHost(string $model): array
+{
+    $u = actors($model);
+    $dialog = $u[1]->createConversationWith($u[2]);
+    $messages = [];
+    for ($i = 1; $i <= 28; $i++) {
+        $sender = $u[$i % 2 ? 1 : 2];
+        Auth::setUser($sender);
+        config(['wirechat.encryption.enabled' => $i === 17]);
+        $messages[$i] = $sender->sendMessageTo($dialog, "Message $i Ąžuolas Привет Łódź العربية 中文 日本語 👩🏽‍💻 e\u{0301}");
+    }
+
+    Auth::setUser($u[1]);
+    $messages[3]->forceFill(['reply_id' => $messages[2]->getKey(), 'meta' => ['custom' => ['n' => 3]]])->save();
+    $messages[4]->deleteFor($u[1]);
+    Auth::setUser($u[2]);
+    $messages[2]->deleteForEveryone($u[2]); // Parent of a reply remains soft-deleted.
+    Auth::setUser($u[1]);
+    $dialog->markAsRead($u[1]);
+
+    $self = $u[1]->createConversationWith($u[1]);
+    $u[1]->sendMessageTo($self, 'self');
+    $deleted = $u[1]->createConversationWith($u[3], 'deleted for one reader');
+    $deleted->deleteFor($u[1]);
+    $cleared = $u[1]->createConversationWith($u[4], 'cleared for one reader');
+    $cleared->clearFor($u[1]);
+
+    $group = $u[1]->createGroup('Support', 'Description');
+    foreach ([2, 3, 4, 5] as $i) {
+        $group->addParticipant($u[$i]);
+        Auth::setUser($u[$i]);
+        $u[$i]->sendMessageTo($group, "Group $i");
+    }
+
+    Auth::setUser($u[1]);
+    $group->participant($u[2])->update(['role' => ParticipantRole::ADMIN]);
+    $group->participant($u[4])->exitConversation();
+    $group->participant($u[5])->removeByAdmin($u[1]);
+    $u[1]->sendMessageTo($group, 'follow-up');
+    $file = $u[1]->sendMessageTo($group, 'attachment');
+    $file->forceFill(['type' => 'attachment', 'body' => null])->save();
+    Storage::disk('public')->put('attachments/note.txt', 'fixture');
+    $file->attachment()->create([
+        'file_path' => 'attachments/note.txt', 'file_name' => 'note.txt',
+        'original_name' => 'note.txt', 'mime_type' => 'text/plain',
+        'url' => '/storage/attachments/note.txt', 'meta' => ['fixture' => 1],
+    ]);
+    $group->group->forceFill(['admins_must_approve_new_members' => true])->save();
+    $invite = $group->group->inviteLinks()->create([
+        'panel_id' => 'test', 'token' => str_repeat('Q', 40), 'is_primary' => true,
+        'created_by_id' => $u[1]->getKey(), 'created_by_type' => $u[1]->getMorphClass(),
+    ]);
+    $group->group->requestToJoin($u[6], $invite);
+
+    Auth::setUser($u[6]);
+    $u[6]->sendMessageTo($u[6]->sendMessageRequestTo($u[2]), 'pending');
+    Auth::setUser($u[7]);
+    $accepted = $u[7]->sendMessageRequestTo($u[2]);
+    Auth::setUser($u[2]);
+    $accepted->acceptMessageRequestFor($u[2], $u[2]);
+    Auth::setUser($u[8]);
+    $dismissed = $u[8]->sendMessageRequestTo($u[2]);
+    Auth::setUser($u[2]);
+    $dismissed->dismissMessageRequestFor($u[2], $u[2]);
+    DB::table(Wirechat::settingModelTable())->insert([
+        'owner_type' => $u[1]->getMorphClass(), 'owner_id' => $u[1]->getKey(), 'data' => '{"notifications":false}',
+    ]);
+
+    $participants = DB::table(Wirechat::participantModelTable());
+
+    return [
+        'people' => count($u),
+        'read' => $participants->clone()->whereNotNull('conversation_read_at')->count(),
+        'cleared' => $participants->clone()->whereNotNull('conversation_cleared_at')->count(),
+        'deleted' => $participants->clone()->whereNotNull('conversation_deleted_at')->count(),
+        'soft_deleted' => DB::table(Wirechat::messageModelTable())->whereNotNull('deleted_at')->count(),
+        'requests' => DB::table(Wirechat::messageRequestModelTable())->orderBy('status')->pluck('status')->all(),
+    ];
+}
+
+/** Compare user-by-conversation results without printing message contents. */
+function logicalResults(string $model): array
+{
+    $visible = $unread = [];
+    foreach ($model::orderBy('id')->get() as $user) {
+        Auth::setUser($user);
+        foreach ($user->conversations()->get()->sortBy('id') as $chat) {
+            $key = $user->getKey().'/'.$chat->getKey();
+            $visible[$key] = $chat->messages()->pluck('id')->sort()->values()->all();
+            $unread[$key] = $chat->unreadMessages($user)->count();
+        }
+    }
+
+    $bodies = hash_init('sha256');
+    foreach (Wirechat::messageModelClass()::withoutGlobalScopes()->orderBy('id')->cursor() as $message) {
+        hash_update($bodies, json_encode([$message->id, $message->body], JSON_THROW_ON_ERROR));
+    }
+
+    return [
+        'users' => $model::count(), 'chat_memberships' => count($visible),
+        'visible_ids_sha256' => hash('sha256', json_encode($visible, JSON_THROW_ON_ERROR)),
+        'unread_sha256' => hash('sha256', json_encode($unread, JSON_THROW_ON_ERROR)),
+        'total_unread' => array_sum($unread), 'decoded_bodies_sha256' => hash_final($bodies),
+        'attachment_accessible' => Storage::disk('public')->get('attachments/note.txt') === 'fixture',
+    ];
+}
+
+function addReaction(): array
+{
+    $first = Wirechat::messageModelClass()::withoutGlobalScopes()->firstOrFail();
+    $reaction = Wirechat::messageReactionModelClass()::create([
+        'participant_id' => $first->participant_id, 'message_id' => $first->id, 'emoji' => '❤️',
+    ]);
+
+    return ['reaction_round_trip' => $reaction->fresh()->emoji === '❤️'];
+}
+
+function smoke(string $model): array
+{
+    $u = actors($model);
+    $group = $u[1]->createGroup('New group');
+    $group->addParticipant($u[2]);
+    $message = $u[1]->sendMessageTo($group, 'after migration');
+    Auth::setUser($u[2]);
+    $chat = $u[2]->conversations()->whereKey($group->getKey())->firstOrFail();
+    $result = [
+        'new_group_visible' => $chat->group->name === 'New group',
+        'message_visible' => $chat->messages()->whereKey($message->getKey())->firstOrFail()->body === 'after migration',
+        'unread' => $chat->unreadMessages($u[2])->count(),
+        'panel' => Wirechat::getDefaultPanel()->getId(),
+    ];
+    if (is_dir(resource_path('views/vendor/wirechat'))) {
+        $view = app('view')->getFinder()->find('wirechat::livewire.chat.chat');
+        $result['published_chat_view'] = str_starts_with($view, resource_path('views/vendor/wirechat/'));
+        $result['rendered'] = str_contains(Livewire::mount('wirechat.chat', ['conversation' => $group->getKey(), 'panel' => 'test']), 'after migration');
+    }
+
+    return $result;
+}
+
+/** One column with a constraint, one general index and one equivalent lookup. */
+function customize(): array
+{
+    $messages = Wirechat::messageModelTable();
+    $wrapped = DB::connection()->getQueryGrammar()->wrapTable($messages);
+    DB::statement("alter table $wrapped add column host_ref text check (length(host_ref) <= 24)");
+    DB::table($messages)->where('id', 1)->update(['host_ref' => 'imported']);
+    Schema::table($messages, function (Blueprint $table) {
+        $table->unique('host_ref', 'host_reference');
+        $table->index('participant_id', 'host_authors');
+    });
+
+    return catalog();
+}
+
+/** Compare every field in primary-key order, retaining only counts and hashes. */
+function catalog(): array
+{
+    $prefix = config('wirechat.table_prefix');
+    $tables = $host = [];
+    foreach (Schema::getTableListing('main', false) as $table) {
+        if (! str_starts_with($table, $prefix)) {
+            $host[] = $table;
+
+            continue;
+        }
+        $rows = 0;
+        $data = hash_init('sha256');
+        $keys = hash_init('sha256');
+        foreach (DB::table($table)->orderBy('id')->cursor() as $row) {
+            hash_update($data, json_encode($row, JSON_THROW_ON_ERROR)."\n");
+            hash_update($keys, json_encode($row->id, JSON_THROW_ON_ERROR)."\n");
+            $rows++;
+        }
+        $indexes = Schema::getIndexes($table);
+        $tables[substr($table, strlen($prefix))] = [
+            'rows' => $rows, 'data' => hash_final($data), 'keys' => hash_final($keys),
+            'ddl' => hash('sha256', DB::scalar("select sql from sqlite_schema where name = ? and type = 'table'", [$table])),
+            'columns' => count(Schema::getColumns($table)), 'references' => count(Schema::getForeignKeys($table)),
+            'primary' => count(array_filter($indexes, fn ($index) => $index['primary'])),
+            'unique' => count(array_filter($indexes, fn ($index) => $index['unique'] && ! $index['primary'])),
+            'indexes' => (object) array_column(array_filter($indexes, fn ($index) => ! $index['primary']), 'columns', 'name'),
+        ];
+    }
+    sort($host);
+    ksort($tables);
+
+    return [
+        'sqlite' => DB::scalar('select sqlite_version()'), 'php' => PHP_VERSION, 'laravel' => app()->version(),
+        'foreign_keys' => DB::scalar('pragma foreign_keys'), 'foreign_key_violations' => count(DB::select('pragma foreign_key_check')),
+        'integrity' => DB::scalar('pragma integrity_check'), 'prefix' => $prefix,
+        'tables' => $tables, 'host_tables' => $host, 'ledger' => DB::table('migrations')->orderBy('id')->get()->all(),
+        'conversation_key_type' => Wirechat::conversationModel()->getKeyType(),
+    ];
+}

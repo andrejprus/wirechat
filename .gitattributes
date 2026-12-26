@@ -16,6 +16,7 @@
 /app/Models/Admin.php export-ignore
 /app/Models/User.php export-ignore
 /app/Providers export-ignore
+/app/Services/Account export-ignore
 /app/View/Composers/Auth*.php export-ignore
 /app/View/Composers/LocaleSelector.php export-ignore
 /app/views export-ignore

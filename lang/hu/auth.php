@@ -42,6 +42,17 @@ return [
     'back' => 'Vissza a bejelentkezéshez',
     'show_password' => 'Jelszó megjelenítése',
     'logout' => 'Kijelentkezés',
+    'photo' => [
+        'label' => 'Profilkép',
+        'choose' => 'Kép kiválasztása',
+        'remove' => 'Kép eltávolítása',
+        'undo' => 'Visszavonás',
+        'zoom' => 'Nagyítás',
+        'hint' => 'Húzd a képet a kívánt helyre, vagy mozgasd a nyílbillentyűkkel.',
+        'invalid' => 'Válassz érvényes JPEG-, PNG- vagy WebP-képet, legfeljebb 8 MB és 40 MP méretben.',
+        'failed' => 'Nem sikerült menteni a profilt. Próbáld újra.',
+        'stale' => 'A profilod megváltozott. A módosítások megtekintéséhez nyisd meg újra a szerkesztőt.',
+    ],
     'fields' => [
         'name' => 'Név',
         'email' => 'E-mail-cím',

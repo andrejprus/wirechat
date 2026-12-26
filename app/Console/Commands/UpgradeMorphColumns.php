@@ -4,7 +4,6 @@ namespace Wirechat\Wirechat\Console\Commands;
 
 use Illuminate\Console\Command;
 use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Wirechat\Wirechat\Facades\Wirechat;
 
@@ -14,118 +13,101 @@ class UpgradeMorphColumns extends Command
     protected $signature = 'wirechat:upgrade-morph-columns {--dry-run : Show what would change without applying}';
 
     #[\Override]
-    protected $description = 'Convert Wirechat polymorphic *_id/*_type columns to strings (UUID/int/ULID-safe).';
-
-    // Fixed lengths
-    private const int ID_LEN = 64;   // fits UUID/ULID/Bigint-as-string
-
-    private const int TYPE_LEN = 100;  // morph type (class alias)
+    protected $description = 'Convert numeric action and attachment morph columns to strings';
 
     public function handle(): int
     {
         $dry = (bool) $this->option('dry-run');
-        $driver = Schema::getConnection()->getDriverName();
+        $schema = Schema::connection(null);
+        $driver = $schema->getConnection()->getDriverName();
 
         $this->line("<info>Driver:</info> {$driver}");
         $this->line('<info>Dry run:</info> '.($dry ? 'yes' : 'no'));
 
-        // Exactly these two tables
+        // Membership, settings and request identities have separate contracts.
         $plans = [
-            Wirechat::actionModelTable() => [
-                ['col' => 'actionable_id',   'is_id' => true],
-                ['col' => 'actionable_type', 'is_id' => false],
-                ['col' => 'actor_id',        'is_id' => true],
-                ['col' => 'actor_type',      'is_id' => false],
-            ],
-            Wirechat::attachmentModelTable() => [
-                ['col' => 'attachable_id',   'is_id' => true],
-                ['col' => 'attachable_type', 'is_id' => false],
-            ],
+            Wirechat::actionModelTable() => ['actionable_id', 'actionable_type', 'actor_id', 'actor_type'],
+            Wirechat::attachmentModelTable() => ['attachable_id', 'attachable_type'],
         ];
 
+        $changes = [];
         $unchanged = [];
 
         foreach ($plans as $table => $columns) {
-            if (! Schema::hasTable($table)) {
+            if (! $schema->hasTable($table)) {
                 $this->warn("Skipping: {$table} does not exist.");
 
                 continue;
             }
 
             $this->info("Table: {$table}");
+            $definitions = array_column($schema->getColumns($table), null, 'name');
 
-            foreach ($columns as $step) {
-                $col = $step['col'];
-                $isId = $step['is_id'];
-                $to = 'varchar('.($isId ? self::ID_LEN : self::TYPE_LEN).')';
-
-                if (! Schema::hasColumn($table, $col)) {
-                    $this->warn("  - {$col} missing, skip.");
+            foreach ($columns as $column) {
+                if (! isset($definitions[$column])) {
+                    $this->warn("  - {$column} missing, skip.");
 
                     continue;
                 }
 
-                // If NOT already string/text → change it.
-                $current = Schema::getColumnType($table, $col); // integer, bigint, uuid, string, text, char, ...
-                $needs = ! in_array($current, ['string', 'varchar', 'text'], true);
+                $definition = $definitions[$column];
+                $current = $definition['type_name'];
+                if (in_array($current, ['string', 'varchar', 'char', 'bpchar', 'text', 'longtext', 'mediumtext', 'tinytext'], true)) {
+                    $this->line("  - {$column}: {$current} (ok)");
 
-                $this->line("  - {$col}: {$current} → {$to}".($needs ? '' : ' (ok)'));
-                if (! $needs || $dry) {
                     continue;
                 }
 
-                switch ($driver) {
-                    case 'pgsql':
-                        // Cast to text first, then tighten to varchar(N)
-                        DB::statement("ALTER TABLE {$table} ALTER COLUMN {$col} TYPE text USING {$col}::text");
-                        DB::statement("ALTER TABLE {$table} ALTER COLUMN {$col} TYPE {$to}");
-                        break;
+                $length = str_ends_with($column, '_id') ? 64 : 100;
+                $this->line("  - {$column}: {$current} → varchar({$length})");
 
-                    case 'mysql':
-                    case 'mariadb':
-                        // For *_id columns, force ASCII for smaller indexes (optional but nice)
-                        $charset = $isId ? ' CHARACTER SET ascii COLLATE ascii_bin' : '';
-                        DB::statement("ALTER TABLE {$table} MODIFY {$col} {$to}{$charset}");
-                        break;
+                if ($driver === 'sqlite') {
+                    $this->warn('    SQLite: in-place ALTER not supported; consider a table rebuild.');
+                    $unchanged[] = "{$table}.{$column}";
 
-                    case 'sqlite':
-                        $this->warn('    SQLite: in-place ALTER not supported; consider a table rebuild.');
-                        $unchanged[] = "{$table}.{$col}";
-
-                        continue 2;
-
-                    default:
-                        // Fallback (requires doctrine/dbal)
-                        Schema::table($table, function (Blueprint $t) use ($col, $isId) {
-                            $t->string($col, $isId ? self::ID_LEN : self::TYPE_LEN)->change();
-                        });
-                        break;
+                    continue;
                 }
 
-                $this->info("    Updated {$col}.");
-            }
+                // change() drops omitted modifiers. Leave custom definitions to the host.
+                if (! in_array($current, ['tinyint', 'smallint', 'mediumint', 'int', 'integer', 'bigint', 'int2', 'int4', 'int8'], true)
+                    || $definition['auto_increment'] || $definition['generation'] !== null
+                    || $definition['default'] !== null || $definition['comment'] !== null) {
+                    $this->warn('    Custom definition requires a reviewed migration.');
+                    $unchanged[] = "{$table}.{$column}";
 
-            // Ensure helpful composite indexes (idempotent)
-            try {
-                Schema::table($table, function (Blueprint $t) use ($table) {
-                    if ($table === Wirechat::actionModelTable()) {
-                        $t->index(['actionable_id', 'actionable_type'], 'actions_actionable_idx');
-                        $t->index(['actor_id', 'actor_type'], 'actions_actor_idx');
-                        $t->index('type', 'actions_type_idx');
-                    }
-                    if ($table === Wirechat::attachmentModelTable()) {
-                        $t->index(['attachable_id', 'attachable_type'], 'attachments_attachable_idx');
-                    }
-                });
-            } catch (\Throwable) {
-                // ignore "already exists"
+                    continue;
+                }
+
+                $changes[$table][$column] = [$length, $definition['nullable']];
             }
+        }
+
+        // Inspect both tables before the first DDL. Only the migrations own indexes.
+        if ($dry) {
+            return self::SUCCESS;
         }
 
         if ($unchanged !== []) {
             $this->error('Not converted: '.implode(', ', $unchanged));
 
             return self::FAILURE;
+        }
+
+        foreach ($changes as $table => $columns) {
+            $schema->table($table, function (Blueprint $blueprint) use ($columns, $driver) {
+                foreach ($columns as $column => [$length, $nullable]) {
+                    $field = $blueprint->string($column, $length)->nullable($nullable)->change();
+                    if ($driver === 'pgsql') {
+                        // Only the fixed column names above are used in this expression.
+                        $field->using($column.'::text');
+                    } elseif (in_array($driver, ['mysql', 'mariadb'], true) && str_ends_with($column, '_id')) {
+                        $field->charset('ascii')->collation('ascii_bin');
+                    }
+                }
+            });
+            foreach (array_keys($columns) as $column) {
+                $this->info("    Updated {$column}.");
+            }
         }
 
         $this->info('Done.');

@@ -42,6 +42,17 @@ return [
     'back' => 'Wróć do logowania',
     'show_password' => 'Pokaż hasło',
     'logout' => 'Wyloguj się',
+    'photo' => [
+        'label' => 'Zdjęcie profilowe',
+        'choose' => 'Wybierz zdjęcie',
+        'remove' => 'Usuń zdjęcie',
+        'undo' => 'Cofnij',
+        'zoom' => 'Powiększenie',
+        'hint' => 'Przeciągnij zdjęcie lub przesuń je klawiszami strzałek.',
+        'invalid' => 'Wybierz poprawny plik JPEG, PNG lub WebP do 8 MB i 40 MP.',
+        'failed' => 'Nie udało się zapisać profilu. Spróbuj ponownie.',
+        'stale' => 'Profil się zmienił. Otwórz edytor ponownie, aby zobaczyć zmiany.',
+    ],
     'fields' => [
         'name' => 'Imię',
         'email' => 'Adres e-mail',

@@ -42,6 +42,17 @@ return [
     'back' => 'Grįžti į prisijungimą',
     'show_password' => 'Rodyti slaptažodį',
     'logout' => 'Atsijungti',
+    'photo' => [
+        'label' => 'Profilio nuotrauka',
+        'choose' => 'Pasirinkti nuotrauką',
+        'remove' => 'Pašalinti nuotrauką',
+        'undo' => 'Atšaukti',
+        'zoom' => 'Mastelis',
+        'hint' => 'Vilkite nuotrauką arba judinkite ją rodyklių klavišais.',
+        'invalid' => 'Pasirinkite tinkamą JPEG, PNG arba WebP failą iki 8 MB ir 40 MP.',
+        'failed' => 'Nepavyko išsaugoti profilio. Bandykite dar kartą.',
+        'stale' => 'Profilis pasikeitė. Vėl atverkite rengyklę, kad matytumėte pakeitimus.',
+    ],
     'fields' => [
         'name' => 'Vardas',
         'email' => 'El. paštas',

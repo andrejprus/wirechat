@@ -16,6 +16,12 @@ Use the account-first ordering, direct search and reversible navigation. Retain 
 4. Let the surrounding application supply the account name editor, email, appearance choice, language selector and logout. Keep the 26 native language names and flags in the existing dropdown. Store the light, dark or system choice on this device only.
 5. Exercise navigation, access checks, saving, keyboard focus, language and theme persistence. Inspect the built desktop, narrow and widget interfaces in light and dark modes.
 
+## Profile photo plan
+
+1. Put a circular frame above the name. Let the user reposition a local image by dragging or using the arrow keys, zoom and undo changes until Save.
+2. Send only the square crop when the form is submitted. Verify ownership and image contents on the server. Keep each saved version in private application storage and retire obsolete files after the account change commits.
+3. Keep the application editor separate from the package. Check fresh and older application schemas, rejected files, failure recovery, mobile and widget layouts, keyboard use and translated controls.
+
 ## Visual decisions
 
 Use Figtree or the host font. The scale is 20 px for the profile, 18 px for the title, 15 px for a row and 13 px for secondary information. Text aligns to the start of the row and its inset divider. Keep the account centered with initials when a photo is unavailable. Use the panel accent for focus and actions. Use white (#ffffff), light zinc (#f4f4f5), graphite (#18181b), dark zinc (#27272a) and muted zinc (#52525b) for structure and text. Small colored symbols distinguish categories. The control or current value occupies the trailing edge.
@@ -43,30 +49,53 @@ Open the menu above the chat list and choose **Settings**. The panel provider en
 - Search is local to the window. It matches translated sections and controls without sending the query to the server. Enter opens the first matching setting. Search for **Sound** or **Read receipts** to focus that specific control. A disabled switch takes focus on the surrounding row.
 - Back and Escape return one screen at a time. Back restores the query and the control used to enter the section. Escape in a nonempty search clears it first. Close or a click on the desktop backdrop dismisses the entire window. The chat list regains focus, or the conversation's back link does if the list disappeared during a resize.
 - The notification master switch preserves the four individual preferences while disabled. Privacy controls govern group additions and the sharing of last-read times. Changes use the existing server-side operations.
-- The local application shows the signed-in email under the name. The pencil opens the name editor. Saving trims repeated whitespace and requires a name of at most 255 characters. The address and photo remain read-only. The language dropdown lists 26 native names with flags and submits the selected locale code. Logging out uses the existing POST route.
+- The local application shows the signed-in email under the name. The pencil opens the profile editor. Saving trims repeated whitespace and requires a name of at most 255 characters. The email stays read-only. The language dropdown lists 26 native names with flags and submits the selected locale code. Logging out uses the existing POST route.
 - **Appearance** offers System, Light and Dark. The choice applies to chat and authentication pages in the same browser origin and follows changes from other tabs. System also follows the operating system. If storage is blocked, the choice lasts for the current page. The embedded widget follows its host.
+
+## Profile photos
+
+Open the pencil next to the avatar, or search for **Photo** in the application. Choose a JPEG, PNG or WebP up to 8 MB and 40 megapixels. Drag the circular preview with a pointer or a finger. The arrow keys move the image, and Shift increases the step. The zoom slider ranges from 100% to 400%.
+
+**Undo** restores the previously saved picture. **Remove photo** previews the initials. **Save** commits the name and photo together. A name validation error keeps the crop. Back, Escape or closing the editor discards unsaved work. If the account changed in another tab, reopen the editor before saving.
+
+### Application setup
+
+Fresh application installs already include a nullable `users.avatar_url`. From the repository root, an existing checkout can apply the specific repair with
+
+```sh
+php artisan migrate --path=database/app-migrations/2026_12_26_000001_add_missing_avatar_url_to_users_table.php
+```
+
+The repair only adds the column if the users table exists and the column is missing. Its rollback intentionally leaves the column in place to preserve pre-existing data. The application leaves unrecognized legacy values alone. Name editing still works before the repair or when GD with JPEG support is unavailable.
+
+### Data and access
+
+- The original stays on the device. The editor blanks the corners outside the circle before sending a 512 × 512 JPEG on Save. PHP checks the format, dimensions and 512 KiB limit on the decoded file and uses GD to re-encode the pixels.
+- The server checks the verified account, panel access and profile version. Files live under `profile-photos/{owner}/` on the private `local` disk. The database holds a relative path with a random version. The authenticated photo route serves the current version to verified application users who have the URL. Keep the disk private.
+- A replacement or removal retires the previous file after commit. A rollback removes the new file. The same cleanup runs on Eloquent account deletion. Failed cleanup is reported. Superseded URLs stop resolving even when physical cleanup fails.
+- Returning to settings refreshes the profile. Another open chat list picks up the current avatar on its next Livewire update or reload. The editor sends no separate broadcast.
 
 ## Integration and upgrades
 
 The package index uses `wirechat_name`, `wirechat_avatar_url` and `wirechat_subtitle` for the current participant. Its composer supplies fallback initials and search targets even if a subclass returns the package view from its own `render()`. The package does not assume an email column, a user table or an account-editing route.
 
-The application override in `app/views/overrides/livewire/chats/settings/index.blade.php` includes the shared view with optional profile, preferences and footer content. The registered `app.settings.profile` Livewire component only updates the verified application account's name. Changing locale uses the existing session and cookie. The preference key `wirechat.appearance` lives in local storage. Neither choice needs a migration.
+The application override in `app/views/overrides/livewire/chats/settings/index.blade.php` includes the shared view with optional profile, preferences and footer content. The registered `app.settings.profile` Livewire component updates the verified account's name and photo. Changing locale uses the existing session and cookie. The preference key `wirechat.appearance` lives in local storage. Neither preference needs a migration.
 
 The settings pages check authentication, access to the panel and `hasSettings()` on mount and on subsequent Livewire requests. Subclasses overriding `hydrate()` should call `parent::hydrate()`. The message requests drawer keeps its list-scoped presentation. When a panel disables broadcasting, the conversation, list and request drawer omit their Echo subscriptions. This affects client subscriptions only.
 
-If you maintain published templates, merge the changes to the chat-list drawer, settings screens, their Blade components, the chat page wrappers and layout. Merge the new `chats.settings` translations into published catalogs. Rebuild the Tailwind entry after updating the package styles. Widgets do not need the appearance script. Custom full-page layouts can include `<x-wirechat::appearance-script />` in the head to apply the choice before first paint.
+If you maintain published templates, merge the changes to the chat-list drawer, settings screens, avatar, their Blade components, the chat page wrappers and layout. Merge the new `chats.settings` translations into published catalogs. Rebuild the Tailwind entry after updating the package styles. Widgets do not need the appearance script. Custom full-page layouts can include `<x-wirechat::appearance-script />` in the head to apply the choice before first paint.
 
 ## Verification
 
 Run the package and application regressions from the repository root.
 
 ```sh
-php vendor/bin/pest tests/Feature/SettingsWindowTest.php tests/Application/SettingsTest.php
+php vendor/bin/pest tests/Feature/SettingsWindowTest.php tests/Application/SettingsTest.php tests/Application/ProfilePhotoTest.php
 npm run build
 node scripts/verify-settings.mjs --all-locales
 ```
 
-The optional browser check requires local Playwright and its Chromium binary. It serves a fresh seeded SQLite database on loopback, builds the assets with broadcasting disabled and removes the temporary directory on exit. Set `WIRECHAT_SETTINGS_SCREENSHOTS` to an output directory to keep the visual results. Omitting `--all-locales` runs the shorter English and Russian flow. The browser check covers keyboard navigation, disabled controls, persistence, the open conversation during resize, a small phone, logout and a 344 × 525 widget.
+The optional browser check requires PHP GD with JPEG support, local Playwright and its Chromium binary. It uses a fresh seeded SQLite database and private storage on loopback, builds the assets with broadcasting disabled and removes the temporary directory on exit. Set `WIRECHAT_SETTINGS_SCREENSHOTS` to an output directory to keep the visual results. Omitting `--all-locales` runs the shorter English and Russian flow. Use `--photos-only` for the two-account photo checks. The browser check covers keyboard navigation, disabled controls, persistence, the open conversation during resize, a small phone, logout and a 344 × 525 widget.
 
 ### Verified on 2026-12-26
 

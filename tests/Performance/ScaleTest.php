@@ -123,8 +123,26 @@ it('varies history length, read position and message visibility', function () {
             $exists = scaleRead("exists $kind", $n, fn () => $list()->withUnreadExistsFor($this->me)->first()->has_unread_messages, $plan);
             $scalar = scaleRead("single $kind", $n, fn () => $group->getUnreadCountFor($this->me), $plan);
             $total = scaleRead("total $kind", $n, fn () => Conversation::getTotalUnreadCountFor($this->me), $plan);
+            $message = $read->first()->setRelation('conversation', $group);
+            $readBy = scaleRead("read by $kind", $n, fn () => $message->readBy($this->me), $plan);
             expect((int) $count)->toBe($unread)->and((bool) $exists)->toBe($unread > 0)
-                ->and($scalar)->toBe($unread)->and($total)->toBe($unread);
+                ->and($scalar)->toBe($unread)->and($total)->toBe($unread)->and($readBy)->toBe($unread === 0);
+
+            if ($n === 100000) {
+                // Compare both predicates on the same connection, alternating
+                // order after the warm calls above to reduce timing drift.
+                $checks = [
+                    'count' => fn () => $group->getUnreadCountFor($this->me) <= 0,
+                    'exists' => fn () => $message->readBy($this->me),
+                ];
+                foreach (range(1, 7) as $run) {
+                    $checks = array_reverse($checks, true);
+                    foreach ($checks as $method => $check) {
+                        $answer = scaleRead("paired $kind $method", $run, $check);
+                        expect($answer)->toBe($unread === 0);
+                    }
+                }
+            }
         }
     }
 });

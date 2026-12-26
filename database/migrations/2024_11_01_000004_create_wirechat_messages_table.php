@@ -46,6 +46,33 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists(Wirechat::messageModelTable());
+        $table = Wirechat::messageModelTable();
+        $schema = Schema::connection($this->getConnection());
+        $connection = $schema->getConnection();
+
+        if ($connection->getDriverName() !== 'sqlite' || ! $connection->scalar('pragma foreign_keys', [], false)
+            || ! $schema->hasColumn($table, 'reply_id')) {
+            $schema->dropIfExists($table);
+
+            return;
+        }
+
+        // SQLite deletes each row during DROP. The later reply index is already
+        // gone, so SET NULL would scan every remaining message for each parent.
+        // Exclude nulls even if ANALYZE saw a history with no replies. The
+        // lookup disappears with the table, or rolls back if a host FK blocks it.
+        $connection->transaction(function () use ($schema, $table, $connection) {
+            [$namespace, $name] = $schema->parseSchemaAndTable($table);
+            $grammar = $connection->getQueryGrammar();
+            $target = $grammar->wrapTable($name);
+            $prefix = $namespace === null ? '' : $grammar->wrap($namespace).'.';
+            $index = 'wc_drop_replies_'.hash('xxh3', $target);
+            while ($connection->scalar("select 1 from {$prefix}sqlite_master where name = ? collate nocase", [$index], false)) {
+                $index .= '_';
+            }
+
+            $connection->statement("create index {$prefix}{$index} on {$target} (reply_id) where reply_id is not null");
+            $schema->dropIfExists($table);
+        });
     }
 };

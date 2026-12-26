@@ -42,6 +42,17 @@ return [
     'back' => 'Tilbage til login',
     'show_password' => 'Vis adgangskode',
     'logout' => 'Log ud',
+    'photo' => [
+        'label' => 'Profilbillede',
+        'choose' => 'Vælg billede',
+        'remove' => 'Fjern billede',
+        'undo' => 'Fortryd',
+        'zoom' => 'Zoom',
+        'hint' => 'Træk billedet, eller flyt det med piletasterne.',
+        'invalid' => 'Vælg et gyldigt JPEG-, PNG- eller WebP-billede på højst 8 MB og 40 MP.',
+        'failed' => 'Profilen kunne ikke gemmes. Prøv igen.',
+        'stale' => 'Din profil er ændret. Åbn editoren igen for at se ændringerne.',
+    ],
     'fields' => [
         'name' => 'Navn',
         'email' => 'Mailadresse',

@@ -42,6 +42,17 @@ return [
     'back' => 'Atgriezties pie pieteikšanās',
     'show_password' => 'Rādīt paroli',
     'logout' => 'Atteikties',
+    'photo' => [
+        'label' => 'Profila fotoattēls',
+        'choose' => 'Izvēlēties fotoattēlu',
+        'remove' => 'Noņemt fotoattēlu',
+        'undo' => 'Atsaukt',
+        'zoom' => 'Mērogs',
+        'hint' => 'Velciet fotoattēlu vai pārvietojiet to ar bulttaustiņiem.',
+        'invalid' => 'Izvēlieties derīgu JPEG, PNG vai WebP failu līdz 8 MB un 40 MP.',
+        'failed' => 'Neizdevās saglabāt profilu. Mēģiniet vēlreiz.',
+        'stale' => 'Profils ir mainīts. Atkārtoti atveriet redaktoru, lai skatītu izmaiņas.',
+    ],
     'fields' => [
         'name' => 'Vārds',
         'email' => 'E-pasta adrese',

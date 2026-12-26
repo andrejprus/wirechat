@@ -19,6 +19,7 @@
             "/app/Models/Admin.php",
             "/app/Models/User.php",
             "/app/Providers/",
+            "/app/Services/Account/",
             "/app/View/Composers/Auth*.php",
             "/app/View/Composers/LocaleSelector.php",
             "/app/views/"

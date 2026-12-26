@@ -42,6 +42,17 @@ return [
     'back' => 'Takaisin kirjautumiseen',
     'show_password' => 'Näytä salasana',
     'logout' => 'Kirjaudu ulos',
+    'photo' => [
+        'label' => 'Profiilikuva',
+        'choose' => 'Valitse kuva',
+        'remove' => 'Poista kuva',
+        'undo' => 'Kumoa',
+        'zoom' => 'Zoomaus',
+        'hint' => 'Vedä kuvaa tai siirrä sitä nuolinäppäimillä.',
+        'invalid' => 'Valitse kelvollinen JPEG-, PNG- tai WebP-kuva, jonka koko on enintään 8 Mt ja 40 MP.',
+        'failed' => 'Profiilin tallentaminen epäonnistui. Yritä uudelleen.',
+        'stale' => 'Profiilisi on muuttunut. Avaa muokkain uudelleen nähdäksesi muutokset.',
+    ],
     'fields' => [
         'name' => 'Nimi',
         'email' => 'Sähköpostiosoite',

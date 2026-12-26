@@ -146,6 +146,7 @@
         "appends": [],
         "visible": [],
         "hidden": [
+            "avatar_url",
             "email",
             "password",
             "remember_token"
@@ -155,8 +156,12 @@
             "conversations",
             "wirechatSettings"
         ],
-        "events": [],
-        "hooks": [],
+        "events": [
+            "deleted"
+        ],
+        "hooks": [
+            "booted"
+        ],
         "global_scopes": [],
         "local_scopes": [],
         "builder": "Illuminate\\Database\\Eloquent\\Builder",

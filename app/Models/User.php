@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\Account\ProfilePhoto;
 use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -47,6 +48,7 @@ class User extends Authenticatable implements MustVerifyEmail, WirechatUser
      */
     #[\Override]
     protected $hidden = [
+        'avatar_url',
         'email',
         'password',
         'remember_token',
@@ -73,10 +75,21 @@ class User extends Authenticatable implements MustVerifyEmail, WirechatUser
         return UserFactory::new();
     }
 
+    #[\Override]
+    protected static function booted(): void
+    {
+        static::deleted(static function (self $user) {
+            if ($path = ProfilePhoto::path($user)) {
+                $user->getConnection()->afterCommit(static fn () => ProfilePhoto::delete($path));
+            }
+        });
+    }
+
     public function getCoverUrlAttribute(): ?string
     {
+        $path = ProfilePhoto::path($this);
 
-        return null;
+        return $path ? route('profile.photo', ['owner' => $this->getKey(), 'version' => basename($path, '.jpg')], absolute: false) : null;
     }
 
     public function wireChatProfileUrl(): ?string

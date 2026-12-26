@@ -42,6 +42,17 @@ return [
     'back' => 'Zurück zur Anmeldung',
     'show_password' => 'Passwort anzeigen',
     'logout' => 'Abmelden',
+    'photo' => [
+        'label' => 'Profilfoto',
+        'choose' => 'Foto auswählen',
+        'remove' => 'Foto entfernen',
+        'undo' => 'Rückgängig',
+        'zoom' => 'Zoom',
+        'hint' => 'Ziehe das Foto oder verschiebe es mit den Pfeiltasten.',
+        'invalid' => 'Wähle eine gültige JPEG-, PNG- oder WebP-Datei mit bis zu 8 MB und 40 MP.',
+        'failed' => 'Dein Profil konnte nicht gespeichert werden. Versuche es erneut.',
+        'stale' => 'Dein Profil wurde geändert. Öffne den Editor erneut, um die Änderungen zu sehen.',
+    ],
     'fields' => [
         'name' => 'Name',
         'email' => 'E-Mail',

@@ -42,6 +42,17 @@ return [
     'back' => 'Înapoi la autentificare',
     'show_password' => 'Arată parola',
     'logout' => 'Deconectează-te',
+    'photo' => [
+        'label' => 'Fotografie de profil',
+        'choose' => 'Alege fotografia',
+        'remove' => 'Elimină fotografia',
+        'undo' => 'Anulează',
+        'zoom' => 'Zoom',
+        'hint' => 'Trage fotografia sau mut-o cu tastele săgeți.',
+        'invalid' => 'Alege o imagine JPEG, PNG sau WebP validă de cel mult 8 MB și 40 MP.',
+        'failed' => 'Profilul nu a putut fi salvat. Încearcă din nou.',
+        'stale' => 'Profilul s-a schimbat. Redeschide editorul pentru a vedea modificările.',
+    ],
     'fields' => [
         'name' => 'Nume',
         'email' => 'E-mail',

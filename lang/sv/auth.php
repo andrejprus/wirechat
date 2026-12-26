@@ -42,6 +42,17 @@ return [
     'back' => 'Tillbaka till inloggningen',
     'show_password' => 'Visa lösenord',
     'logout' => 'Logga ut',
+    'photo' => [
+        'label' => 'Profilbild',
+        'choose' => 'Välj bild',
+        'remove' => 'Ta bort bild',
+        'undo' => 'Ångra',
+        'zoom' => 'Zoom',
+        'hint' => 'Dra bilden eller flytta den med piltangenterna.',
+        'invalid' => 'Välj en giltig JPEG-, PNG- eller WebP-bild på högst 8 MB och 40 MP.',
+        'failed' => 'Det gick inte att spara profilen. Försök igen.',
+        'stale' => 'Din profil har ändrats. Öppna redigeraren igen för att se ändringarna.',
+    ],
     'fields' => [
         'name' => 'Namn',
         'email' => 'E-postadress',

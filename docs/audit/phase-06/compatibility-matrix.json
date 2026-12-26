@@ -13,7 +13,7 @@
         "snapshot_isolation": 1
       },
       "result": "passed",
-      "assertions": 48
+      "assertions": 50
     },
     "mariadb-uuid": {
       "driver": "mariadb",
@@ -28,7 +28,7 @@
         "snapshot_isolation": 1
       },
       "result": "passed",
-      "assertions": 47
+      "assertions": 49
     },
     "mysql-int": {
       "driver": "mysql",
@@ -42,7 +42,7 @@
         "isolation": "REPEATABLE-READ"
       },
       "result": "passed",
-      "assertions": 50
+      "assertions": 52
     },
     "mysql-uuid": {
       "driver": "mysql",
@@ -56,7 +56,7 @@
         "isolation": "REPEATABLE-READ"
       },
       "result": "passed",
-      "assertions": 49
+      "assertions": 51
     },
     "pgsql-int": {
       "driver": "pgsql",
@@ -69,7 +69,7 @@
         "isolation": "read committed"
       },
       "result": "passed",
-      "assertions": 48
+      "assertions": 50
     },
     "pgsql-uuid": {
       "driver": "pgsql",
@@ -82,7 +82,7 @@
         "isolation": "read committed"
       },
       "result": "passed",
-      "assertions": 47
+      "assertions": 49
     },
     "sqlite-int": {
       "driver": "sqlite",
@@ -94,7 +94,7 @@
         "timezone": "UTC"
       },
       "result": "passed",
-      "assertions": 46
+      "assertions": 48
     },
     "sqlite-uuid": {
       "driver": "sqlite",
@@ -106,7 +106,7 @@
         "timezone": "UTC"
       },
       "result": "passed",
-      "assertions": 46
+      "assertions": 48
     }
   },
   "package_prefix_only": {
@@ -123,7 +123,7 @@
         "snapshot_isolation": 1
       },
       "result": "passed",
-      "assertions": 48
+      "assertions": 50
     },
     "mariadb-uuid": {
       "driver": "mariadb",
@@ -138,7 +138,7 @@
         "snapshot_isolation": 1
       },
       "result": "passed",
-      "assertions": 47
+      "assertions": 49
     },
     "mysql-int": {
       "driver": "mysql",
@@ -152,7 +152,7 @@
         "isolation": "REPEATABLE-READ"
       },
       "result": "passed",
-      "assertions": 50
+      "assertions": 52
     },
     "mysql-uuid": {
       "driver": "mysql",
@@ -166,7 +166,7 @@
         "isolation": "REPEATABLE-READ"
       },
       "result": "passed",
-      "assertions": 49
+      "assertions": 51
     },
     "pgsql-int": {
       "driver": "pgsql",
@@ -179,7 +179,7 @@
         "isolation": "read committed"
       },
       "result": "passed",
-      "assertions": 48
+      "assertions": 50
     },
     "pgsql-uuid": {
       "driver": "pgsql",
@@ -192,7 +192,7 @@
         "isolation": "read committed"
       },
       "result": "passed",
-      "assertions": 47
+      "assertions": 49
     },
     "sqlite-int": {
       "driver": "sqlite",
@@ -204,7 +204,7 @@
         "timezone": "UTC"
       },
       "result": "passed",
-      "assertions": 46
+      "assertions": 48
     },
     "sqlite-uuid": {
       "driver": "sqlite",
@@ -216,7 +216,7 @@
         "timezone": "UTC"
       },
       "result": "passed",
-      "assertions": 46
+      "assertions": 48
     }
   },
   "repeatable_read": {
@@ -236,7 +236,7 @@
       "assertions": 6,
       "snapshot_isolation": 0,
       "scope": "separate disposable server",
-      "int_and_uuid_assertions": 95
+      "int_and_uuid_assertions": 99
     }
   },
   "dismiss_uuid_request": {

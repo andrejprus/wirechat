@@ -23,6 +23,7 @@ use Wirechat\Wirechat\Models\Concerns\HasDynamicIds;
 use Wirechat\Wirechat\Models\Scopes\WithoutRemovedMessages;
 use Wirechat\Wirechat\Panel;
 use Wirechat\Wirechat\PanelRegistry;
+use Wirechat\Wirechat\Queries\UnreadMessages;
 use Wirechat\Wirechat\Support\LiveUpdates;
 use Wirechat\Wirechat\Support\WriteTransaction;
 use Wirechat\Wirechat\Traits\Actionable;
@@ -1118,43 +1119,7 @@ class Conversation extends Model
      */
     public function unreadMessages(Model|Authenticatable $user): EloquentCollection
     {
-        return $this->unreadHistoryFor($user)?->get() ?? new EloquentCollection;
-    }
-
-    /**
-     * A window of messages cannot answer a whole-history question. A constrained
-     * participants relation may also omit the reader or their read timestamp.
-     *
-     * @return HasMany<Message, $this>|null
-     */
-    private function unreadHistoryFor(Model|Authenticatable $user): ?HasMany
-    {
-        $reader = $this->relationLoaded('participants') ? $this->participant($user) : null;
-        if ($reader && array_key_exists('conversation_read_at', $reader->getAttributes())) {
-            $marker = $reader->conversation_read_at;
-        } elseif (static::class === self::class && Wirechat::participantModelClass() === Participant::class) {
-            // Keep the date range indexable. A missing row differs from a null marker.
-            $row = $this->participants()->whereParticipantable($user)->toBase()->first(['conversation_read_at']);
-            if (! $row) {
-                return null;
-            }
-            $marker = $row->conversation_read_at;
-        } else {
-            // Preserve a host participant resolver and its casts.
-            $reader = $this->withoutRelation('participants')->participant($user);
-            if (! $reader) {
-                return null;
-            }
-            $marker = $reader->conversation_read_at;
-        }
-
-        $history = $this->messages();
-        $history->whereIsNotOwnedBy($user);
-        if ($marker !== null) {
-            $history->where('created_at', '>', $marker);
-        }
-
-        return $history;
+        return (new UnreadMessages($user))->inConversation($this)?->get() ?? new EloquentCollection;
     }
 
     /**
@@ -1164,29 +1129,8 @@ class Conversation extends Model
      */
     protected static function unreadSubqueryFor(Model|Authenticatable $user): Builder
     {
-        return self::unreadQueryFor($user)
+        return (new UnreadMessages($user))->forAggregate()
             ->whereColumn(Wirechat::messageModelTable().'.conversation_id', Wirechat::conversationModelTable().'.id');
-    }
-
-    /** @return Builder<Message> */
-    private static function unreadQueryFor(Model|Authenticatable $user): Builder
-    {
-        $messagesTable = Wirechat::messageModelTable();
-
-        $participantSubquery = Wirechat::participantModelClass()::query()
-            ->select('conversation_id', 'conversation_read_at')
-            ->where('participantable_id', $user->getKey())
-            ->where('participantable_type', $user->getMorphClass());
-
-        return Wirechat::messageModelClass()::query()
-            ->joinSub($participantSubquery, 'auth_participant', function ($join) use ($messagesTable) {
-                $join->on('auth_participant.conversation_id', '=', $messagesTable.'.conversation_id');
-            })
-            ->whereIsNotOwnedBy($user)
-            ->where(function ($query) use ($messagesTable) {
-                $query->whereNull('auth_participant.conversation_read_at')
-                    ->orWhereColumn($messagesTable.'.created_at', '>', 'auth_participant.conversation_read_at');
-            });
     }
 
     /**
@@ -1249,7 +1193,7 @@ class Conversation extends Model
      */
     public static function getTotalUnreadCountFor(Model|Authenticatable $user): int
     {
-        return (int) self::unreadQueryFor($user)->count();
+        return (int) (new UnreadMessages($user))->forAggregate()->count();
     }
 
     /**
@@ -1257,7 +1201,7 @@ class Conversation extends Model
      */
     public function getUnreadCountFor(Model $model): int
     {
-        return (int) $this->unreadHistoryFor($model)?->count();
+        return (int) (new UnreadMessages($model))->inConversation($this)?->count();
     }
 
     /**

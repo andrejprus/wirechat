@@ -42,6 +42,17 @@ return [
     'back' => 'Torna alla pagina di accesso',
     'show_password' => 'Mostra password',
     'logout' => 'Esci',
+    'photo' => [
+        'label' => 'Foto del profilo',
+        'choose' => 'Scegli foto',
+        'remove' => 'Rimuovi foto',
+        'undo' => 'Annulla',
+        'zoom' => 'Zoom',
+        'hint' => 'Trascina la foto o spostala con i tasti freccia.',
+        'invalid' => 'Scegli un’immagine JPEG, PNG o WebP valida fino a 8 MB e 40 MP.',
+        'failed' => 'Impossibile salvare il profilo. Riprova.',
+        'stale' => 'Il profilo è cambiato. Riapri l’editor per vedere le modifiche.',
+    ],
     'fields' => [
         'name' => 'Nome',
         'email' => 'Email',

@@ -42,6 +42,17 @@ return [
     'back' => 'Back to log in',
     'show_password' => 'Show password',
     'logout' => 'Log out',
+    'photo' => [
+        'label' => 'Profile photo',
+        'choose' => 'Choose photo',
+        'remove' => 'Remove photo',
+        'undo' => 'Undo',
+        'zoom' => 'Zoom',
+        'hint' => 'Drag the photo or use the arrow keys to move it.',
+        'invalid' => 'Choose a valid JPEG, PNG or WebP up to 8 MB and 40 MP.',
+        'failed' => 'Couldn’t save your profile. Try again.',
+        'stale' => 'Your profile has changed. Reopen the editor to see the latest version.',
+    ],
     'fields' => [
         'name' => 'Name',
         'email' => 'Email',

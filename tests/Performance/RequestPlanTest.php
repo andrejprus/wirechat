@@ -10,6 +10,7 @@ use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Livewire\Chats\Chats;
 use Wirechat\Wirechat\Support\InviteLookups;
 use Wirechat\Wirechat\Tests\Support\PerformanceFixtures;
+use Wirechat\Wirechat\Tests\Support\QueryProbe;
 use Wirechat\Wirechat\Tests\TestCase;
 
 uses(TestCase::class);
@@ -17,13 +18,8 @@ uses(TestCase::class);
 /** Capture only the first matching statement. Discard its bindings after the experiment. */
 function profileLookup(string $table, Closure $operation): QueryExecuted
 {
-    $query = null;
-    DB::listen(function (QueryExecuted $event) use (&$query, $table) {
-        if (! $query && str_starts_with($event->sql, 'select ') && str_contains($event->sql, '"'.$table.'"')) {
-            $query = $event;
-        }
-    });
-    $operation();
+    [, $queries] = app(QueryProbe::class)->captureSelects($operation, '"'.$table.'"');
+    $query = $queries[0] ?? null;
     expect($query)->toBeInstanceOf(QueryExecuted::class);
 
     return $query;

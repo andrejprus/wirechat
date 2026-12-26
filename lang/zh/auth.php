@@ -42,6 +42,17 @@ return [
     'back' => '返回登录',
     'show_password' => '显示密码',
     'logout' => '退出登录',
+    'photo' => [
+        'label' => '个人头像',
+        'choose' => '选择照片',
+        'remove' => '移除照片',
+        'undo' => '撤销',
+        'zoom' => '缩放',
+        'hint' => '拖动照片或使用方向键调整位置。',
+        'invalid' => '请选择不超过 8 MB 和 4000 万像素的有效 JPEG、PNG 或 WebP 图片。',
+        'failed' => '无法保存个人资料，请重试。',
+        'stale' => '个人资料已更改，请重新打开编辑页面查看最新内容。',
+    ],
     'fields' => [
         'name' => '姓名',
         'email' => '邮箱',

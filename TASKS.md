@@ -27,6 +27,18 @@
 
 - 2026-12-26 — “sdelaj analiz kak sdelano okno nastrojek u telegram, sdelaj plan i realiziruj”. Follow-ups “prodolzaj” twice and “prodolzaj $unlazy”.
 
+- 2026-12-26 — “prodolzaj $unlazy”. Continue the settings work. The next step chosen for the application is editing the profile photo alongside the name.
+
+- 2026-12-26 — “WIRECHAT — PHASE 07 / DATABASE MIGRATIONS, INDEXES & QUERY OPTIMIZATION”. Implement and independently verify justified schema, query and migration improvements against the actual checkout. Preserve existing published files, consumer objects, package APIs, data and Phase 01–06 evidence.
+
+## Phase 07 acceptance
+
+- [ ] Verify the actual checkout, isolation and baseline. Reconstruct physical package tables, columns, keys, constraints, index overlap and migration order separately from the root application.
+- [ ] Capture fresh plans, deterministic scale profiles through one million messages where feasible, comparable request timings, index write and storage costs. Keep only changes backed by representative evidence.
+- [ ] Exercise installation, repeated publishing, supported upgrades, custom schemas, ownership collisions, partial completion, rollback and reapplication on generated fixtures. Investigate SQLite teardown and concurrent writers.
+- [ ] Preserve visibility, unread agreement, history and latest-message order, prefixes, polymorphic users, UUIDs, custom connections and existing integrity behavior. Check available engines separately.
+- [ ] Add regression checks, run the focused and complete quality gates, reconcile the Phase 07 evidence, and document deployment, recovery, known limitations and remaining work.
+
 ## Telegram-inspired settings acceptance
 
 - [x] Compare the official Telegram Desktop and Web interfaces and record a Wirechat-specific design and implementation plan before editing the interface.
@@ -42,6 +54,13 @@ The [settings guide](docs/SETTINGS.md) records the analysis of Telegram Desktop 
 - The application provides verified account name editing, a read-only email, an appearance preference for this browser, the existing flag dropdown and logout. Widgets inherit the host theme. Package views retain polymorphic accessors and support custom render methods. The list, requests and conversation omit Echo subscriptions on panels with broadcasting off.
 - The 19 focused settings cases passed with 288 assertions. The complete Pest run passed 2,032 tests with 22,541 assertions. The legacy UUID attachment case in ConversationTest remains explicitly skipped. The transaction case used a fresh socket-only MariaDB 11.8.9 instance with innodb_snapshot_isolation disabled for that process. The application database was untouched by the write tests.
 - All 23 JavaScript tests, PHPStan, Pint, Composer validation and the Vite build passed. Chromium exercised the real login and settings navigation on wirechat.test. The repeatable browser check used newly seeded fixtures, including persistence, two tabs, all 26 locales at 320px, a 390px phone and a 344 × 525 widget. Manual review confirmed the revised dark dividers and wrapping. The browser checks used viewport emulation. Native mobile browsers were outside this run.
+
+### Profile photo acceptance
+
+- [ ] Keep original files on the device. Provide a circular preview, keyboard and pointer positioning, zoom, cancellation, replacement and removal with undo before saving.
+- [ ] Validate the submitted image and signed-in owner. Restrict photo reads, preserve existing data on failure, and support fresh and older application schemas without changing the shipped package schema.
+- [ ] Check an existing conversation list in another session on its next Livewire update. Restore the fallback icon after removal and show the new photo after replacement.
+- [ ] Verify desktop, phone and widget behavior, all locales, regressions and package boundaries on generated fixtures. Update the integration guide and changelog.
 
 ## Database investigation acceptance
 
@@ -66,13 +85,21 @@ The [report and measurements](docs/audit/phase-07/README.md) cover the database 
 - [x] Use only a dropdown showing a country flag and native language name per option on auth screens and in chat settings. Retain the selected locale across requests and validate the allowlist.
 - [x] Verify keyboard use, responsive layout, session and cookie persistence, translations, placeholders, plural forms and package publishing.
 
+### Language selection results (2026-12-26)
+
+The local account screens and chat settings use the same native select. All 26 options show a flag and an endonym. Added `cs`, `da`, `es`, `fi`, `hi`, `hu`, `id`, `it`, `ja`, `ko`, `lv`, `nl`, `pl`, `pt`, `ro`, `sk`, `sv`, `uk`, `vi` and `zh` with package, account and mail translations. The integration run passed 98 cases. Testbench HTML and local styles worked in Chromium, Firefox and WebKit at 320, 375 and 1,280 px, including the no-script fallback. Native OS menus and native-speaker review remain outside this check.
+
 ## Phase 06 acceptance
 
 - [x] Verify Testbench isolation before database work. Record a fresh baseline, account for the differences from b93676d8 and keep historical measurements intact.
-- [ ] Inventory models, relationships, scopes, SQL, hydration and plans. Measure repeated requests and independently scaled workloads, with no private bindings.
-- [ ] Implement and test justified improvements in listing, history, unread counts, participants, groups, search, requests, invitations, reactions and attachments. Preserve access checks, customization, event and transaction semantics.
+- [x] Inventory models, relationships, scopes, SQL, hydration and plans. Measure repeated requests and independently scaled workloads, with no private bindings.
+- [x] Implement and test justified improvements in listing, history, unread counts, participants, groups, search, requests, invitations, reactions and attachments. Preserve access checks, customization, event and transaction semantics.
 - [x] Verify strict mode, partial relations, latest visible messages, cursor ties, multiple model types and query budgets in the normal suite.
 - [ ] Compare all benchmark scenarios, run serial and parallel Pest, Larastan, Pint and supported isolated engine checks. Record limitations, future index candidates and evidence under `docs/audit/phase-06/`. No schema, historical migration, dependency or application data changes.
+
+### Phase 06 results (2026-12-26)
+
+The [44 measured operations](docs/audit/phase-06/29-performance-comparison.md) used 562 → 452 SQL statements, 1,452 → 1,190 models and 1,574 → 1,341 returned rows. The [evidence verifier](docs/audit/phase-06/verify.py) reconciles the measurements, plans, hydration, repeated runs and 50 query and model limits. The default database directory passed 56 tests and 730 assertions during integration. The [driver report](docs/audit/phase-06/30-database-compatibility.md) records 16 integer and UUID checks on SQLite, MySQL, MariaDB and PostgreSQL. A separate nested-transaction test still reproduces MariaDB error 1020 with snapshot isolation on. Phase 06 changed no schema or dependencies. Concurrent account and Phase 07 migration work is tracked separately.
 
 ## Acceptance criteria
 
@@ -321,3 +348,12 @@ In EnvKit: add the project folder as site `wirechat` and set its PHP version to 
 - [x] `typed_data` / `typed_meta` value objects (`app/Casts/AsTypedColumn.php`) on Setting, Attachment, Message, MessageRequest, JoinRequest. Raw columns stay arrays. See `CHANGELOG.md`.
 - No cast: `meta` of Conversation, Group, Participant, Invite (nothing in the package reads or writes it: host data); `Action.data` (plain string column, never written by the package); MessageReaction (no JSON). The article's phone and address casts have no matching data here.
 - Seen, not changed (same at the previous commit): saving a message turns `meta` of `null`, `{}` or broken JSON into SQL NULL; a message whose `meta` is a JSON number or string throws a TypeError on save and on reading `body`.
+
+## Phase 08 — Livewire 4 Architecture & Best Practices (2026-12-26)
+
+The request covers the checkout at `80e83ec` including local changes. Keep work on the current branch and worktree, use only generated fixtures, preserve consumer APIs, application overrides and concurrent changes, and leave all work uncommitted. [Phase 08 checkpoint](docs/audit/phase-08/progress.json).
+
+- [ ] Reconcile component registrations and classes, state, actions, lifecycle, events, templates and concerns against installed Livewire.
+- [ ] Reproduce and correct confirmed issues with authorization, panel and user isolation, message windows, drafts, forms, search, settings, dialogs, widgets, optional broadcasts and listener cleanup.
+- [ ] Measure comparable server requests and exercise desktop, mobile and embedded flows separately. Run focused and complete tests, static checks, formatting, package and build checks.
+- [ ] Review the final changes, update affected guides, publish evidence and limitations in the Phase 08 reports and separate follow-up work for phases 09–15.

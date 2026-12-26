@@ -6,6 +6,7 @@
 
 use App\Http\Controllers\Auth\LocaleController;
 use App\Http\Controllers\Auth\PasswordResetController;
+use App\Http\Controllers\Auth\ProfilePhotoController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\SessionController;
 use App\Http\Controllers\Auth\VerificationController;
@@ -25,6 +26,11 @@ Route::middleware('guest')->group(function () {
 });
 
 Route::middleware('auth')->group(function () {
+    Route::get('/profile-photos/{owner}/{version}.jpg', ProfilePhotoController::class)
+        ->whereNumber('owner')->where('version', '[a-f0-9]{40}')
+        ->middleware('verified')
+        ->name('profile.photo');
+
     Route::get('/email/verify', [VerificationController::class, 'notice'])->name('verification.notice');
     // Signed without the host: the link is built from APP_URL (AuthServiceProvider).
     Route::get('/email/verify/{id}/{hash}', [VerificationController::class, 'verify'])

@@ -1,7 +1,7 @@
 {
-    "files_scanned": 367,
-    "candidate_sites": 1095,
-    "files_with_candidates": 108,
+    "files_scanned": 373,
+    "candidate_sites": 1109,
+    "files_with_candidates": 113,
     "candidates": {
         "app/Console/Commands/InstallWirechat.php": {
             "configExists": {
@@ -188,6 +188,13 @@
                 ]
             }
         },
+        "app/Http/Controllers/Auth/ProfilePhotoController.php": {
+            "__invoke": {
+                "aggregate.exists": [
+                    20
+                ]
+            }
+        },
         "app/Http/Controllers/Auth/RegisterController.php": {
             "store": {
                 "write.create": [
@@ -317,9 +324,9 @@
             }
         },
         "app/Livewire/Account/Profile.php": {
-            "save": {
-                "write.update": [
-                    36
+            "mount": {
+                "read.refresh": [
+                    33
                 ]
             }
         },
@@ -2102,551 +2109,521 @@
         "app/Models/Conversation.php": {
             "__construct": {
                 "builder.table": [
-                    90
+                    91
                 ]
             },
             "booted": {
                 "builder.query": [
-                    104
+                    105
                 ],
                 "builder.whereIn": [
-                    106
+                    107
                 ],
                 "scope.withoutGlobalScopes": [
-                    106,
-                    119,
-                    124
+                    107,
+                    120,
+                    125
                 ],
                 "builder.select": [
-                    106
+                    107
                 ],
                 "write.delete": [
-                    107,
-                    129
+                    108,
+                    130
                 ],
                 "locking.transaction": [
-                    116
+                    117
                 ],
                 "write.forceDelete": [
-                    119,
-                    124
+                    120,
+                    125
                 ],
                 "read.first": [
-                    129
+                    130
                 ]
             },
             "participants": {
                 "relation.hasMany": [
-                    170
+                    171
                 ]
             },
             "participant": {
                 "scope.withoutGlobalScopes": [
-                    191
+                    192
                 ],
                 "read.first": [
-                    199
+                    200
                 ]
             },
             "ensureGroupHasRoom": {
                 "scope.newQueryWithoutScopes": [
-                    236
+                    237
                 ],
                 "builder.whereKey": [
-                    236
+                    237
                 ],
                 "locking.lockForUpdate": [
-                    236
+                    237
                 ],
                 "read.first": [
-                    236
+                    237
                 ],
                 "aggregate.count": [
-                    239
+                    240
                 ]
             },
             "insertParticipant": {
                 "scope.withoutGlobalScopes": [
-                    249
+                    250
                 ],
                 "read.first": [
-                    252
+                    253
                 ],
                 "indirect.isBannedByAdmin": [
-                    257
+                    258
                 ],
                 "indirect.isRemovedByAdmin": [
-                    270
+                    271
                 ],
                 "write.delete": [
-                    283
+                    284
                 ],
                 "aggregate.count": [
-                    297,
-                    305
+                    298,
+                    306
                 ],
                 "write.create": [
-                    314
+                    315
                 ]
             },
             "rejoinOrAdd": {
                 "scope.withoutGlobalScopes": [
-                    342
+                    343
                 ],
                 "read.first": [
-                    345
+                    346
                 ],
                 "indirect.isBannedByAdmin": [
-                    352
+                    353
                 ],
                 "indirect.isRemovedByAdmin": [
-                    357
+                    358
                 ],
                 "write.save": [
-                    362,
-                    381
+                    363,
+                    382
                 ],
                 "read.value": [
-                    365,
-                    384
-                ],
-                "write.delete": [
                     366,
                     385
                 ],
+                "write.delete": [
+                    367,
+                    386
+                ],
                 "read.refresh": [
-                    372,
-                    391
+                    373,
+                    392
                 ]
             },
             "messages": {
                 "relation.hasMany": [
-                    404
+                    405
                 ]
             },
             "lastMessage": {
                 "relation.hasOne": [
-                    416
+                    417
                 ],
                 "relation.ofMany": [
-                    416
+                    417
                 ]
             },
             "scopeWithLastMessageId": {
                 "builder.addSelect": [
-                    434
-                ],
-                "builder.newQuery": [
-                    434
-                ],
-                "builder.select": [
                     435
                 ],
-                "builder.whereColumn": [
+                "builder.newQuery": [
+                    435
+                ],
+                "builder.select": [
                     436
+                ],
+                "builder.whereColumn": [
+                    437
                 ]
             },
             "loadLastMessages": {
                 "eager.loadMissing": [
-                    451
+                    452
                 ]
             },
             "loadListPreviews": {
                 "eager.load": [
-                    468,
-                    474
+                    469,
+                    475
                 ],
                 "eager.loadMissing": [
-                    478,
-                    479
+                    479,
+                    480
                 ],
                 "read.pluck": [
-                    479
+                    480
                 ]
             },
             "attachLastMessages": {
                 "eager.load": [
-                    493
+                    494
                 ],
                 "builder.query": [
-                    497
-                ],
-                "read.findMany": [
                     498
                 ],
+                "read.findMany": [
+                    499
+                ],
                 "eager.setRelation": [
-                    504
+                    505
                 ],
                 "read.get": [
-                    504
+                    505
                 ]
             },
             "messageRequests": {
                 "relation.hasMany": [
-                    523
+                    524
                 ]
             },
             "pendingMessageRequestFor": {
                 "read.first": [
-                    543,
-                    552
+                    544,
+                    553
                 ]
             },
             "pendingMessageRequestFrom": {
                 "read.first": [
-                    566,
-                    575
+                    567,
+                    576
                 ]
             },
             "latestPendingMessageRequest": {
                 "read.first": [
-                    587,
-                    595
+                    588,
+                    596
                 ]
             },
             "hasPendingMessageRequestFor": {
                 "aggregate.exists": [
-                    603
+                    604
                 ]
             },
             "hasPendingMessageRequestFrom": {
                 "aggregate.exists": [
-                    612
+                    613
                 ]
             },
             "hasActiveMessageRequest": {
                 "aggregate.exists": [
-                    621
+                    622
                 ]
             },
             "createMessageRequestFor": {
                 "indirect.belongsToConversation": [
-                    634
+                    635
                 ],
                 "indirect.hasActiveMessageRequest": [
-                    642
+                    643
                 ],
                 "write.create": [
-                    645
+                    646
                 ]
             },
             "acceptMessageRequestFor": {
                 "scope.withoutGlobalScopes": [
-                    669
-                ],
-                "builder.whereParticipantable": [
                     670
                 ],
-                "read.first": [
+                "builder.whereParticipantable": [
                     671
                 ],
+                "read.first": [
+                    672
+                ],
                 "write.save": [
-                    680
+                    681
                 ],
                 "write.delete": [
-                    683
+                    684
                 ],
                 "read.refresh": [
-                    686
+                    687
                 ]
             },
             "dismissMessageRequestFor": {
                 "write.save": [
-                    704
+                    705
                 ],
                 "indirect.belongsToConversation": [
-                    709
-                ],
-                "write.delete": [
                     710
                 ],
+                "write.delete": [
+                    711
+                ],
                 "read.refresh": [
-                    713
+                    714
                 ]
             },
             "lockPendingMessageRequestFor": {
                 "locking.lockForUpdate": [
-                    724
+                    725
                 ],
                 "read.first": [
-                    725
+                    726
                 ]
             },
             "canBeAccessedBy": {
                 "indirect.belongsToConversation": [
-                    732
+                    733
                 ],
                 "indirect.hasPendingMessageRequestFor": [
-                    736
+                    737
                 ]
             },
             "displayPeer": {
                 "indirect.belongsToConversation": [
-                    749
+                    750
                 ],
                 "indirect.peerParticipant": [
-                    750
+                    751
                 ]
             },
             "pendingRequestLimiting": {
                 "read.first": [
-                    800
+                    801
                 ]
             },
             "hidesAttachmentsFrom": {
                 "aggregate.exists": [
-                    814
+                    815
                 ]
             },
             "scopeWhereHasParticipant": {
                 "builder.newQuery": [
-                    832
-                ],
-                "builder.select": [
                     833
                 ],
+                "builder.select": [
+                    834
+                ],
                 "builder.whereIn": [
-                    836
+                    837
                 ],
                 "builder.whereHas": [
-                    841
+                    842
                 ]
             },
             "scopeWithoutBlanks": {
                 "builder.whereHas": [
-                    861
+                    862
                 ],
                 "scope.withoutGlobalScope": [
-                    863
+                    864
                 ],
                 "builder.whereDoesntHave": [
-                    866
+                    867
                 ],
                 "builder.whereExists": [
-                    878
+                    879
                 ],
                 "builder.select": [
-                    879
+                    880
                 ],
                 "builder.raw": [
-                    879
+                    880
                 ],
                 "builder.whereColumn": [
-                    882,
-                    884
+                    883,
+                    885
                 ]
             },
             "withoutMarkedConversations": {
                 "builder.whereHas": [
-                    916
+                    917
                 ],
                 "builder.whereParticipantable": [
-                    917
+                    918
                 ]
             },
             "scopeWithDeleted": {
                 "builder.whereHas": [
-                    934
+                    935
                 ],
                 "builder.whereParticipantable": [
-                    935
+                    936
                 ]
             },
             "peerParticipant": {
                 "indirect.belongsToConversation": [
-                    953
+                    954
                 ],
                 "read.get": [
-                    964
+                    965
                 ],
                 "read.first": [
-                    969,
-                    978
+                    970,
+                    979
                 ]
             },
             "peerParticipants": {
                 "indirect.belongsToConversation": [
-                    995
+                    996
                 ],
                 "read.get": [
-                    1008
+                    1009
                 ]
             },
             "receiverParticipant": {
                 "relation.hasOne": [
-                    1023
+                    1024
                 ],
                 "eager.withWhereHas": [
-                    1026
+                    1027
                 ],
                 "builder.whereIn": [
-                    1027
+                    1028
                 ]
             },
             "authParticipant": {
                 "relation.hasOne": [
-                    1043
+                    1044
                 ],
                 "builder.whereParticipantable": [
-                    1044
+                    1045
                 ]
             },
             "getReceiver": {
                 "read.first": [
-                    1067
+                    1068
                 ]
             },
             "markAsRead": {
                 "indirect.participant": [
-                    1092
+                    1093
                 ],
                 "write.update": [
-                    1092
+                    1093
                 ]
             },
             "readBy": {
                 "indirect.participant": [
-                    1108
+                    1109
                 ]
             },
             "unreadMessages": {
                 "read.get": [
-                    1121
-                ]
-            },
-            "unreadHistoryFor": {
-                "indirect.participant": [
-                    1132,
-                    1144
-                ],
-                "builder.whereParticipantable": [
-                    1137
-                ],
-                "read.first": [
-                    1137
-                ],
-                "builder.whereIsNotOwnedBy": [
-                    1152
+                    1122
                 ]
             },
             "unreadSubqueryFor": {
                 "builder.whereColumn": [
-                    1168
-                ]
-            },
-            "unreadQueryFor": {
-                "builder.query": [
-                    1176,
-                    1181
-                ],
-                "builder.select": [
-                    1177
-                ],
-                "builder.joinSub": [
-                    1182
-                ],
-                "builder.whereIsNotOwnedBy": [
-                    1185
+                    1133
                 ]
             },
             "unreadCountSubqueryFor": {
                 "builder.selectRaw": [
-                    1203
+                    1147
                 ]
             },
             "unreadExistsSubqueryFor": {
                 "builder.selectRaw": [
-                    1214
+                    1158
                 ]
             },
             "scopeWithUnreadCountFor": {
                 "builder.addSelect": [
-                    1230
+                    1174
                 ]
             },
             "scopeWithUnreadExistsFor": {
                 "builder.addSelect": [
-                    1244
+                    1188
                 ]
             },
             "getTotalUnreadCountFor": {
                 "aggregate.count": [
-                    1252
+                    1196
                 ]
             },
             "getUnreadCountFor": {
                 "aggregate.count": [
-                    1260
+                    1204
                 ]
             },
             "turnOnDisappearing": {
                 "write.update": [
-                    1292
+                    1236
                 ]
             },
             "turnOffDisappearing": {
                 "write.update": [
-                    1303
+                    1247
                 ]
             },
             "deleteFor": {
                 "indirect.belongsToConversation": [
-                    1317
+                    1261
                 ],
                 "indirect.participant": [
-                    1323
+                    1267
                 ],
                 "write.save": [
-                    1325
+                    1269
                 ],
                 "write.forceDelete": [
-                    1329,
-                    1351
+                    1273,
+                    1295
                 ],
                 "read.get": [
-                    1337
+                    1281
                 ],
                 "aggregate.exists": [
-                    1348
+                    1292
                 ]
             },
             "hasBeenDeletedBy": {
                 "indirect.participant": [
-                    1363
+                    1307
                 ]
             },
             "clearFor": {
                 "indirect.belongsToConversation": [
-                    1371
+                    1315
                 ],
                 "indirect.participant": [
-                    1374
+                    1318
                 ],
                 "write.update": [
-                    1374
+                    1318
                 ]
             },
             "group": {
                 "relation.hasOne": [
-                    1391
+                    1335
                 ]
             },
             "isOwner": {
                 "indirect.participant": [
-                    1423
+                    1367
                 ]
             },
             "isAdmin": {
                 "indirect.participant": [
-                    1436
+                    1380
                 ]
             },
             "deleteConversationActions": {
                 "schema.getSchemaBuilder": [
-                    1451
+                    1395
                 ],
                 "write.delete": [
-                    1457
+                    1401
                 ]
             }
         },
@@ -2866,156 +2843,159 @@
         "app/Models/Message.php": {
             "__construct": {
                 "builder.table": [
-                    113
+                    114
                 ]
             },
             "conversation": {
                 "relation.belongsTo": [
-                    127
+                    128
                 ]
             },
             "participant": {
                 "relation.belongsTo": [
-                    152
+                    153
                 ]
             },
             "matchParticipants": {
                 "read.get": [
-                    171
+                    172
                 ],
                 "eager.setRelation": [
-                    175
+                    176
                 ]
             },
             "getUserAttribute": {
                 "indirect.participant": [
-                    189
+                    190
                 ]
             },
             "booted": {
                 "scope.addGlobalScope": [
-                    206
+                    207
                 ],
                 "write.delete": [
-                    229,
-                    234
+                    230,
+                    235
                 ],
                 "locking.transaction": [
-                    232
+                    233
                 ]
             },
             "storedEncryptionEnvelope": {
                 "aggregate.exists": [
-                    276
+                    277
                 ]
             },
             "reactions": {
                 "relation.hasMany": [
-                    318
+                    319
                 ]
             },
             "editBody": {
                 "write.save": [
-                    338
+                    339
                 ]
             },
             "attachment": {
                 "relation.morphOne": [
-                    344
+                    345
                 ]
             },
             "hasAttachment": {
                 "aggregate.exists": [
-                    349
+                    350
                 ]
             },
             "readBy": {
                 "aggregate.getUnreadCountFor": [
-                    371
+                    374
+                ],
+                "aggregate.exists": [
+                    377
                 ]
             },
             "ownedBy": {
                 "indirect.participant": [
-                    383,
-                    387,
-                    388
+                    389,
+                    393,
+                    394
                 ]
             },
             "belongsToAuth": {
                 "indirect.participant": [
-                    395,
-                    399,
-                    400
+                    401,
+                    405,
+                    406
                 ]
             },
             "parent": {
                 "relation.belongsTo": [
-                    406
+                    412
                 ],
                 "scope.withoutGlobalScope": [
-                    406
+                    412
                 ],
                 "scope.withTrashed": [
-                    406
+                    412
                 ]
             },
             "reply": {
                 "relation.hasOne": [
-                    412
+                    418
                 ]
             },
             "hasReply": {
                 "scope.withoutGlobalScopes": [
-                    419
+                    425
                 ],
-                "aggregate.exists": [
-                    419
-                ]
-            },
-            "hasParent": {
                 "aggregate.exists": [
                     425
                 ]
             },
+            "hasParent": {
+                "aggregate.exists": [
+                    431
+                ]
+            },
             "scopeWhereIsNotOwnedBy": {
                 "builder.whereDoesntHave": [
-                    430
+                    436
                 ]
             },
             "deleteFor": {
                 "indirect.belongsToConversation": [
-                    447
+                    453
                 ],
                 "write.forceDelete": [
-                    451,
-                    483
+                    457,
+                    489
                 ],
                 "indirect.participant": [
-                    455
+                    461
                 ],
                 "write.create": [
-                    460
+                    466
                 ],
                 "aggregate.exists": [
-                    468,
-                    479
+                    474,
+                    485
                 ],
                 "eager.load": [
-                    469
+                    475
                 ]
             },
             "deleteForEveryone": {
                 "indirect.participant": [
-                    496
+                    502
                 ],
                 "indirect.belongsToConversation": [
-                    500
+                    506
                 ],
                 "write.delete": [
-                    507
+                    513
                 ],
                 "write.forceDelete": [
-                    510
+                    516
                 ]
             }
         },
@@ -3332,6 +3312,16 @@
                 ]
             }
         },
+        "app/Models/User.php": {
+            "booted": {
+                "locking.afterCommit": [
+                    83
+                ],
+                "write.delete": [
+                    83
+                ]
+            }
+        },
         "app/Panel/Concerns/HasUnreadIndicator.php": {
             "getUnReadMessagesType": {
                 "read.value": [
@@ -3415,6 +3405,73 @@
                 ],
                 "schema.getColumnListing": [
                     29
+                ]
+            }
+        },
+        "app/Queries/UnreadMessages.php": {
+            "inConversation": {
+                "builder.whereParticipantable": [
+                    28
+                ],
+                "read.first": [
+                    28
+                ],
+                "indirect.participant": [
+                    31
+                ],
+                "builder.whereIsNotOwnedBy": [
+                    40
+                ]
+            },
+            "forAggregate": {
+                "builder.query": [
+                    52,
+                    57
+                ],
+                "builder.select": [
+                    53
+                ],
+                "builder.joinSub": [
+                    58
+                ],
+                "builder.whereIsNotOwnedBy": [
+                    61
+                ]
+            }
+        },
+        "app/Services/Account/ProfilePhoto.php": {
+            "delete": {
+                "write.delete": [
+                    84
+                ]
+            }
+        },
+        "app/Services/Account/UpdateProfile.php": {
+            "handle": {
+                "locking.transaction": [
+                    22
+                ],
+                "builder.newQuery": [
+                    23
+                ],
+                "locking.lockForUpdate": [
+                    23
+                ],
+                "read.findOrFail": [
+                    23
+                ],
+                "write.delete": [
+                    40,
+                    47
+                ],
+                "locking.afterCommit": [
+                    47
+                ],
+                "write.save": [
+                    51
+                ],
+                "read.refresh": [
+                    56
                 ]
             }
         },
@@ -4001,12 +4058,13 @@
         "routes/auth.php": {
             "(file)": {
                 "read.get": [
-                    15,
-                    18,
-                    21,
-                    23,
-                    28,
-                    30
+                    16,
+                    19,
+                    22,
+                    24,
+                    29,
+                    34,
+                    36
                 ]
             }
         },
@@ -4093,7 +4151,6 @@
         "app/Models/Admin.php",
         "app/Models/Concerns/HasDynamicIds.php",
         "app/Models/Concerns/HasTypedColumns.php",
-        "app/Models/User.php",
         "app/Notifications/NewMessageNotification.php",
         "app/Panel.php",
         "app/Panel/Concerns/HasActions.php",
@@ -4183,6 +4240,8 @@
         "app/views/auth/verify-email.blade.php",
         "app/views/overrides/livewire/chats/settings/index.blade.php",
         "app/views/settings/logout.blade.php",
+        "app/views/settings/photo-script.blade.php",
+        "app/views/settings/photo.blade.php",
         "app/views/settings/preferences.blade.php",
         "app/views/settings/profile.blade.php",
         "config/admin.php",

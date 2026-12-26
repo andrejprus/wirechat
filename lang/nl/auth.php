@@ -42,6 +42,17 @@ return [
     'back' => 'Terug naar inloggen',
     'show_password' => 'Wachtwoord tonen',
     'logout' => 'Uitloggen',
+    'photo' => [
+        'label' => 'Profielfoto',
+        'choose' => 'Foto kiezen',
+        'remove' => 'Foto verwijderen',
+        'undo' => 'Ongedaan maken',
+        'zoom' => 'Zoom',
+        'hint' => 'Sleep de foto of verplaats deze met de pijltjestoetsen.',
+        'invalid' => 'Kies een geldig JPEG-, PNG- of WebP-bestand van maximaal 8 MB en 40 MP.',
+        'failed' => 'Je profiel kon niet worden opgeslagen. Probeer het opnieuw.',
+        'stale' => 'Je profiel is gewijzigd. Open de editor opnieuw om de wijzigingen te bekijken.',
+    ],
     'fields' => [
         'name' => 'Naam',
         'email' => 'E-mailadres',

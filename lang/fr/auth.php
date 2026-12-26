@@ -42,6 +42,17 @@ return [
     'back' => 'Retour à la connexion',
     'show_password' => 'Afficher le mot de passe',
     'logout' => 'Se déconnecter',
+    'photo' => [
+        'label' => 'Photo de profil',
+        'choose' => 'Choisir une photo',
+        'remove' => 'Retirer la photo',
+        'undo' => 'Annuler',
+        'zoom' => 'Zoom',
+        'hint' => 'Faites glisser la photo ou utilisez les flèches du clavier pour la déplacer.',
+        'invalid' => 'Choisissez une image JPEG, PNG ou WebP valide de 8 Mo et 40 Mpx maximum.',
+        'failed' => 'Impossible d’enregistrer votre profil. Réessayez.',
+        'stale' => 'Votre profil a changé. Rouvrez l’éditeur pour voir les modifications.',
+    ],
     'fields' => [
         'name' => 'Nom',
         'email' => 'E-mail',

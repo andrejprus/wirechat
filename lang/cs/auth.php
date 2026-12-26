@@ -42,6 +42,17 @@ return [
     'back' => 'Zpět k přihlášení',
     'show_password' => 'Zobrazit heslo',
     'logout' => 'Odhlásit se',
+    'photo' => [
+        'label' => 'Profilová fotka',
+        'choose' => 'Vybrat fotku',
+        'remove' => 'Odebrat fotku',
+        'undo' => 'Vrátit zpět',
+        'zoom' => 'Přiblížení',
+        'hint' => 'Přetáhněte fotku nebo ji posuňte šipkami na klávesnici.',
+        'invalid' => 'Vyberte platný soubor JPEG, PNG nebo WebP do 8 MB a 40 MP.',
+        'failed' => 'Profil se nepodařilo uložit. Zkuste to znovu.',
+        'stale' => 'Profil se změnil. Znovu otevřete editor a zkontrolujte změny.',
+    ],
     'fields' => [
         'name' => 'Jméno',
         'email' => 'E-mail',

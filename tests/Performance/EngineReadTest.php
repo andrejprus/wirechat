@@ -147,6 +147,8 @@ class EngineReadTest extends TestCase
         $this->assertTrue($item->lastMessage->sendable->is($writer));
         $this->assertSame(21, (int) $item->unread_messages_count);
         $this->assertSame(1, (int) $item->has_unread_messages);
+        $status = $item->lastMessage->setRelation('conversation', $group->fresh(['participants']));
+        $this->assertFalse($status->readBy($me));
         $history = (new MessageHistory($group))->before(now()->subSeconds(12), $ids[11])->latest()->latest('id')->limit(10);
         $this->assertSame(range(10, 1), $history->get()->modelKeys());
 
@@ -169,6 +171,7 @@ class EngineReadTest extends TestCase
         Livewire::test(Chat::class, ['conversation' => $group->id])->call('loadOlder')
             ->assertSee('Post 2')->assertDontSee('Post 23');
         $this->assertSame(0, $group->fresh()->getUnreadCountFor($me));
+        $this->assertTrue($status->readBy($me));
         $reader->update(['conversation_cleared_at' => now()->subSeconds(3)]);
         $this->assertSame([$ids[21]], $group->messages()->get()->modelKeys());
         $this->actingAs($writer);

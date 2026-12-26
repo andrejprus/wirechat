@@ -10,6 +10,7 @@ use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Livewire\Chat\Group\Members\PastMembers;
 use Wirechat\Wirechat\Livewire\Chats\Chats;
 use Wirechat\Wirechat\Tests\Support\PerformanceFixtures;
+use Wirechat\Wirechat\Tests\Support\QueryProbe;
 use Wirechat\Wirechat\Tests\TestCase;
 
 uses(TestCase::class);
@@ -20,15 +21,7 @@ function listQueriesFor(User $viewer): array
     test()->actingAs($viewer);
     $component = new Chats;
     $component->initializePanel(testPanelProvider()->getId());
-    $queries = [];
-    $listening = true;
-    DB::listen(function (QueryExecuted $query) use (&$queries, &$listening) {
-        if ($listening && count($queries) < 2 && str_starts_with($query->sql, 'select')) {
-            $queries[] = $query;
-        }
-    });
-    $ids = $component->conversations()->modelKeys();
-    $listening = false;
+    [$ids, $queries] = app(QueryProbe::class)->captureSelects(fn () => $component->conversations()->modelKeys(), limit: 2);
     expect($queries)->toHaveCount(2);
 
     return [$ids, ...$queries];
@@ -118,13 +111,11 @@ it('checks the former member order index against two history densities', functio
     PerformanceFixtures::members($chat, 1000);
     $chat->participants()->whereBetween('id', [2, $past + 1])->update(['exited_at' => now()]);
     DB::statement('analyze');
-    $query = null;
-    DB::listen(function (QueryExecuted $statement) use (&$query) {
-        if (! $query && str_contains($statement->sql, 'order by "updated_at" desc, "id" asc')) {
-            $query = $statement;
-        }
-    });
-    $dialog = Livewire::test(PastMembers::class, ['conversation' => $chat]);
+    [$dialog, $queries] = app(QueryProbe::class)->captureSelects(
+        fn () => Livewire::test(PastMembers::class, ['conversation' => $chat]),
+        'order by "updated_at" desc, "id" asc',
+    );
+    $query = $queries[0] ?? null;
     $ids = $dialog->get('pastMembers')->modelKeys();
     expect($ids)->toBe(range(2, 11))->and($query)->toBeInstanceOf(QueryExecuted::class);
     $result['analyzed'] = listQueryCost($query, $ids, true);

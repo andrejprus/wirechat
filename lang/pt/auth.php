@@ -42,6 +42,17 @@ return [
     'back' => 'Voltar ao início de sessão',
     'show_password' => 'Mostrar palavra-passe',
     'logout' => 'Terminar sessão',
+    'photo' => [
+        'label' => 'Foto do perfil',
+        'choose' => 'Escolher foto',
+        'remove' => 'Remover foto',
+        'undo' => 'Desfazer',
+        'zoom' => 'Zoom',
+        'hint' => 'Arraste a foto ou use as setas do teclado para movê-la.',
+        'invalid' => 'Escolha uma imagem JPEG, PNG ou WebP válida de até 8 MB e 40 MP.',
+        'failed' => 'Não foi possível salvar o perfil. Tente novamente.',
+        'stale' => 'Seu perfil mudou. Abra o editor novamente para ver as alterações.',
+    ],
     'fields' => [
         'name' => 'Nome',
         'email' => 'Email',

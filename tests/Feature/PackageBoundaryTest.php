@@ -141,7 +141,8 @@ test('the files of the application are not distributed', function (string $path)
         ->and($output)->toBe(["{$path}: export-ignore: set"]);
 })->with([
     '.env.example', 'app/Application.php', 'app/Broadcasting', 'app/Http/Controllers/Auth', 'app/Http/Middleware',
-    'app/Http/Requests/Auth', 'app/Models/Admin.php', 'app/Models/User.php', 'app/Providers',
+    'app/Http/Requests/Auth', 'app/Livewire/Account', 'app/Models/Admin.php', 'app/Models/User.php', 'app/Providers',
+    'app/Services/Account',
     'app/View/Composers/AuthField.php', 'app/View/Composers/AuthIcon.php', 'app/View/Composers/LocaleSelector.php',
     'app/views', 'artisan', 'bootstrap', 'config/admin.php', 'config/view.php', 'database/app-migrations',
     'database/seeders/DatabaseSeeder.php', 'lang/en/auth.php', 'lang/ru.json', 'resources/css/application.scss',

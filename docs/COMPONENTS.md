@@ -18,7 +18,7 @@ element unless noted.
 
 | Component | Props | Notes |
 |---|---|---|
-| `avatar` | `src`, `group`, `story`, `disappearing` | |
+| `avatar` | `src`, `group`, `story`, `disappearing` | Tracks the rendered image's load and error events. A missing or removed source displays the person or group icon |
 | `member-chip` | `member`, `removeHoverClass` | Calls `toggleMember()`; put `wire:key` on the tag |
 | `selection-mark` | `selected` | Icon only |
 

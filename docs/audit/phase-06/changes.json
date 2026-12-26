@@ -12,7 +12,7 @@
     ],
     "staged": []
   },
-  "concurrent_work": "An external process committed 3469633 including partial work, staged further edits, changed settings and reviewed the schema. Source locations identify the profiled tree. No branches, worktrees, commits or staging by this run.",
+  "concurrent_work": "Other activity in the same checkout created 3469633, 728901d, 21c5480 and 80e83ec, combining this work with settings and a separate schema investigation. Main after timings and sites correspond to 21c5480. The later boolean read check and fresh marker change were independently remeasured. Concurrent profile work added a host-only avatar migration and autoload exclusion. Source locations identify the profiled tree. Later Phase 07 work touched migration rollback. Those changes are separate from Phase 06. No branches, worktrees, commits or staging by this run.",
   "batches": [
     {
       "area": "Instrumentation",
@@ -50,7 +50,8 @@
         "app/Models/Participant.php",
         "app/Models/Setting.php",
         "app/Traits/Actor.php",
-        "app/Traits/Actionable.php"
+        "app/Traits/Actionable.php",
+        "app/Queries/UnreadMessages.php"
       ],
       "evidence": [
         "models.json",

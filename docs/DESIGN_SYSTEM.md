@@ -71,6 +71,11 @@ have a text label alongside them. Values such as the active language wrap below
 the label when space runs out. The Back and Close controls stay reachable in
 every section. Reduced-motion mode skips the drawer slides.
 
+In the application profile editor, the crop is circular and scales with the
+dialog height. At heights up to 34rem and widths of at least 17rem the hint and
+zoom control sit beside the image. Keep the Save button outside the scrolling
+fields so it stays accessible in short widgets and when errors wrap.
+
 ## CSS rules
 
 - Use only variables that exist: Tailwind 4 has `--spacing` (a unit), not `--spacing-2`.

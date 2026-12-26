@@ -2,17 +2,6 @@
 
 <div
     x-data="{ loaded: false }"
-
-    x-init="
-        const source = @js($src ? (string) $src : null);
-
-        if (source) {
-            let img = new Image();
-            img.src = source;
-            img.onload = () => loaded = true;
-            img.onerror = () => loaded = false;
-        }
-    "
     {{ $attributes->merge([
         'class' => "shrink-0 inline-flex items-center justify-center relative transition
                     overflow-visible rounded-full border border-[var(--wc-light-secondary)] text-gray-300 bg-[var(--wc-light-secondary)] dark:bg-[var(--wc-dark-secondary)]
@@ -25,6 +14,9 @@
     @if ($src)
         <img
             x-cloak
+            x-init="loaded = $el.complete && $el.naturalWidth > 0"
+            x-on:load="loaded = true"
+            x-on:error="loaded = false"
             x-show="loaded"
             x-transition.opacity
             class="shrink-0 w-full h-full object-cover object-center rounded-full"
@@ -35,7 +27,7 @@
 
     {{-- Fallback (initials/icon/group) --}}
     <div
-        x-show="!loaded"
+        @if ($src) x-show="!loaded" @endif
         class="shrink-0 w-full h-full items-center justify-center rounded-full flex"
     >
         @if($group)
