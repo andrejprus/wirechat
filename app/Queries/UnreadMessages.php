@@ -99,7 +99,7 @@ final readonly class UnreadMessages
         $query = $this->forAggregate();
         // On a fresh MariaDB import the nested OR can rescan every deletion
         // for every unread candidate. Preserve custom visibility and relations.
-        if (MessageHistory::readDriver($query->getConnection()) === 'mariadb'
+        if (MessageHistory::readDriver($query->getModel()->getConnection()) === 'mariadb'
             && (new MessageHistory(Wirechat::conversationModel()))->usesDefaultVisibility()) {
             $query->withGlobalScope(WithoutRemovedMessages::class, WithoutRemovedMessages::forTotal());
         }
