@@ -11,6 +11,7 @@ use Wirechat\Wirechat\Livewire\Concerns\ReauthorizesDialog;
 use Wirechat\Wirechat\Livewire\Concerns\ReceivesLiveUpdates;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Participant;
+use Wirechat\Wirechat\Panel;
 use Wirechat\Wirechat\Queries\ParticipantSearch;
 use Wirechat\Wirechat\Support\Access;
 use Wirechat\Wirechat\Support\Enums\ToastType;
@@ -104,7 +105,18 @@ class Banned extends ModalComponent
     {
         $this->authParticipant = $this->conversation->participant(auth()->user());
 
-        abort_unless(Access::group(auth()->user(), 'manageMembers', $this->conversation->group, $this->authParticipant), 403, $message);
+        self::authorizeManagement($this->conversation, $this->authParticipant, $message);
+    }
+
+    #[\Override]
+    public static function authorizeDialogAccess(Panel $panel, array $arguments): void
+    {
+        self::authorizeManagement($arguments['conversation'], null, __('wirechat::errors.cannot_view_banned'));
+    }
+
+    private static function authorizeManagement(Conversation $conversation, ?Participant $participant, string $message): void
+    {
+        abort_unless(Access::group(auth()->user(), 'manageMembers', $conversation->group, $participant), 403, $message);
     }
 
     protected function loadBannedMembers(): void

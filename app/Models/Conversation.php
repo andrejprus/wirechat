@@ -442,7 +442,7 @@ class Conversation extends Model
         // The first key is constant within this conversation. Naming it lets
         // the planner walk the history index backwards and stop at one row.
         if (static::class === self::class && $message::class === Message::class
-            && MessageHistory::readDriver($message->getConnection()) === 'mysql') {
+            && MessageHistory::readDriver($query) === 'mysql') {
             $latest->orderByDesc($message->qualifyColumn('conversation_id'));
         }
 
@@ -1199,8 +1199,8 @@ class Conversation extends Model
     ): Builder {
         // MariaDB already ranges on a known marker. The joined count also
         // filters senders earlier than a nested scalar on multi-chat pages.
-        $count = self::usesStandardUnreadQueries() && MessageHistory::readDriver($query->getModel()->getConnection()) !== 'mariadb'
-            ? (new UnreadMessages($user))->forList(indicator: false)
+        $count = self::usesStandardUnreadQueries() && MessageHistory::readDriver($query) !== 'mariadb'
+            ? (new UnreadMessages($user))->forList(indicator: false, outer: $query)
             : static::unreadCountSubqueryFor($user);
 
         return $query->addSelect([$column => $count]);
@@ -1218,7 +1218,7 @@ class Conversation extends Model
         string $column = 'has_unread_messages'
     ): Builder {
         $indicator = self::usesStandardUnreadQueries()
-            ? (new UnreadMessages($user))->forList(indicator: true)
+            ? (new UnreadMessages($user))->forList(indicator: true, outer: $query)
             : static::unreadExistsSubqueryFor($user);
 
         return $query->addSelect([$column => $indicator]);

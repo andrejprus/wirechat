@@ -2,6 +2,7 @@
 
 namespace Wirechat\Wirechat\View\Composers;
 
+use Carbon\CarbonInterface;
 use Illuminate\View\View;
 use Livewire\Component;
 use Wirechat\Wirechat\Livewire\Chats\Chats;
@@ -19,14 +20,14 @@ class ConversationList extends Composer
     public static function usesPackageViews(): bool
     {
         $finder = view()->getFinder();
-        foreach (['chats', 'partials.results', 'partials.list', 'partials.rows', 'partials.message-body'] as $name) {
+        foreach (['chats', 'partials.results', 'partials.list', 'partials.page', 'partials.rows', 'partials.message-body'] as $name) {
             $shipped = self::DIRECTORY.str_replace('.', '/', $name).'.blade.php';
             if (realpath($finder->find('wirechat::livewire.chats.'.$name)) !== realpath($shipped)) {
                 return false;
             }
         }
 
-        return true;
+        return realpath($finder->find('wirechat::components.avatar')) === realpath(self::DIRECTORY.'../../components/avatar.blade.php');
     }
 
     /**
@@ -47,8 +48,9 @@ class ConversationList extends Composer
             $receiver = $chat->isPrivate() ? $chat->peer_participant?->participantable : $component->auth;
             $signature = hash('xxh128', $signature.serialize([
                 $chat->getKey(), $chat->type, $chat->getRawOriginal('updated_at'), $chat->hasDisappearingTurnedOn(),
-                $chat->getAttribute('unread_messages_count'), $chat->getAttribute('has_unread_messages'),
-                $group?->name ?? $receiver?->wirechat_name, $group ? $group->coverImageUrl('small', $panel) : $receiver?->wirechat_avatar_url,
+                $chat->unread_messages_count ?? null, $chat->has_unread_messages ?? null,
+                $group ? $group->name : $receiver?->wirechat_name,
+                $group ? $group->coverImageUrl('small', $panel) : $receiver?->wirechat_avatar_url,
                 $message?->getKey(), $message?->body, $message?->isAttachment(), $message?->belongsToAuth(),
                 $group ? $message?->sendable?->wirechat_name : null, $message ? self::previewTime($message->created_at) : null,
             ]));
@@ -57,7 +59,7 @@ class ConversationList extends Composer
         return $signature;
     }
 
-    public static function previewTime(\Carbon\CarbonInterface $createdAt): string
+    public static function previewTime(CarbonInterface $createdAt): string
     {
         return $createdAt->diffInMinutes(now()) < 1 ? __('wirechat::chats.labels.now') : $createdAt->shortAbsoluteDiffForHumans();
     }

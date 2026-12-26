@@ -77,9 +77,17 @@ class AppServiceProvider extends ServiceProvider
         // The application's Vite entry is SCSS.
         config(['wirechat.stylesheet' => 'resources/css/application.scss']);
 
-        // Livewire retains the shared stylesheet and replaces preload tags on each navigation.
-        Vite::usePreloadTagAttributes(static fn (string $src): array|false => $src === 'resources/css/application.scss'
-            && request()->header('X-Livewire-Navigate') === '1' ? false : []);
+        // Livewire keeps the chat assets active but replaces preload tags on each navigation.
+        Vite::usePreloadTagAttributes(static function (string $src, string $url, ?array $chunk, array $manifest): array|false {
+            if (request()->header('X-Livewire-Navigate') !== '1') {
+                return [];
+            }
+
+            $entry = 'resources/js/app.js';
+            $shared = ['resources/css/application.scss', $entry, ...($manifest[$entry]['imports'] ?? [])];
+
+            return in_array($src, $shared, true) ? false : [];
+        });
 
         if (static::hasBroadcaster()) {
             $this->configureBroadcasting();

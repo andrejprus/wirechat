@@ -5,6 +5,7 @@ namespace Wirechat\Wirechat\Livewire\Chats\Settings;
 use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
 use Wirechat\Wirechat\Livewire\Concerns\ModalComponent;
 use Wirechat\Wirechat\Livewire\Concerns\Widget;
+use Wirechat\Wirechat\Panel;
 
 abstract class SettingsPage extends ModalComponent
 {
@@ -17,13 +18,19 @@ abstract class SettingsPage extends ModalComponent
 
         $this->initializePanel($this->panel);
 
-        abort_unless($this->panel()?->hasSettings(), 404);
+        self::authorizeDialogAccess($this->panel(), []);
     }
 
     public function hydrate(): void
     {
         abort_unless(auth()->check(), 401);
-        abort_unless($this->panel()?->hasSettings(), 404);
+        self::authorizeDialogAccess($this->panel(), []);
+    }
+
+    #[\Override]
+    public static function authorizeDialogAccess(Panel $panel, array $arguments): void
+    {
+        abort_unless($panel->hasSettings(), 404);
     }
 
     #[\Override]

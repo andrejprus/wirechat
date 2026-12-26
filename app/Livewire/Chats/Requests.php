@@ -14,6 +14,7 @@ use Wirechat\Wirechat\Livewire\Concerns\InspectsRequest;
 use Wirechat\Wirechat\Livewire\Concerns\ModalComponent;
 use Wirechat\Wirechat\Livewire\Concerns\Widget;
 use Wirechat\Wirechat\Models\MessageRequest;
+use Wirechat\Wirechat\Panel;
 use Wirechat\Wirechat\Support\Access;
 use Wirechat\Wirechat\Support\Enums\MessageRequestTab;
 use Wirechat\Wirechat\View\Composers\ComponentViewData;
@@ -39,7 +40,7 @@ class Requests extends ModalComponent
     {
         abort_unless(auth()->check(), 401);
         $this->initializePanel($this->panel);
-        abort_unless($this->panel()->hasMessageRequests(), 404);
+        self::authorizeDialogAccess($this->panel(), []);
 
         $this->activeTab = $this->resolveDefaultTab();
     }
@@ -47,7 +48,13 @@ class Requests extends ModalComponent
     public function hydrate(): void
     {
         abort_unless(auth()->check(), 401);
-        abort_unless($this->panel()?->hasMessageRequests(), 404);
+        self::authorizeDialogAccess($this->panel(), []);
+    }
+
+    #[\Override]
+    public static function authorizeDialogAccess(Panel $panel, array $arguments): void
+    {
+        abort_unless($panel->hasMessageRequests(), 404);
     }
 
     #[\Override]

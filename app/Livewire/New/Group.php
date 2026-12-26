@@ -19,6 +19,7 @@ use Wirechat\Wirechat\Livewire\Concerns\ReauthorizesDialog;
 use Wirechat\Wirechat\Livewire\Concerns\ResolvesPanelSearchResults;
 use Wirechat\Wirechat\Livewire\Concerns\RestoresSelectedMembers;
 use Wirechat\Wirechat\Livewire\Concerns\Widget;
+use Wirechat\Wirechat\Panel;
 use Wirechat\Wirechat\Support\Access;
 use Wirechat\Wirechat\Support\Enums\ToastType;
 use Wirechat\Wirechat\View\Composers\ComponentViewData;
@@ -259,8 +260,14 @@ class Group extends ModalComponent
     #[\Override]
     protected function authorizeDialog(): void
     {
+        self::authorizeDialogAccess($this->panel(), []);
+    }
+
+    #[\Override]
+    public static function authorizeDialogAccess(Panel $panel, array $arguments): void
+    {
         abort_unless(
-            $this->panel()->hasGroups() && $this->panel()->hasCreateGroupAction() && Access::createGroups(auth()->user()),
+            $panel->hasGroups() && $panel->hasCreateGroupAction() && Access::createGroups(auth()->user()),
             403,
             __('wirechat::errors.cannot_create_groups'),
         );

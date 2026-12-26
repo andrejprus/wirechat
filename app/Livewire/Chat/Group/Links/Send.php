@@ -17,8 +17,10 @@ use Wirechat\Wirechat\Livewire\Concerns\ReauthorizesDialog;
 use Wirechat\Wirechat\Livewire\Concerns\ResolvesPanelSearchResults;
 use Wirechat\Wirechat\Livewire\Concerns\RestoresSelectedMembers;
 use Wirechat\Wirechat\Models\Conversation;
+use Wirechat\Wirechat\Models\Group;
 use Wirechat\Wirechat\Models\Invite;
 use Wirechat\Wirechat\Models\Participant;
+use Wirechat\Wirechat\Panel;
 use Wirechat\Wirechat\Support\Access;
 use Wirechat\Wirechat\Support\Enums\ToastType;
 
@@ -224,7 +226,6 @@ class Send extends ModalComponent
 
         $this->conversation = $this->conversation->load('group');
         $this->group = $this->conversation->group;
-        $this->authParticipant = $this->conversation->participant(auth()->user());
 
         $this->authorizeSendAccess();
 
@@ -296,22 +297,33 @@ class Send extends ModalComponent
 
     protected function authorizeSendAccess(): void
     {
-        abort_unless($this->panel()->hasGroupInvitations(), 404);
-        abort_unless(Access::createChats(auth()->user()), 403, __('wirechat::errors.cannot_create_chats'));
         $this->authParticipant = $this->conversation->participant(auth()->user());
+        self::authorizeSharing($this->panel(), $this->conversation, $this->group, $this->invite, $this->authParticipant);
+    }
 
-        // Checks membership as well: a removed member keeps the dialog open.
+    #[\Override]
+    public static function authorizeDialogAccess(Panel $panel, array $arguments): void
+    {
+        $conversation = $arguments['conversation'];
+        self::authorizeSharing($panel, $conversation, $conversation->group, $arguments['invite'], $conversation->participant(auth()->user()));
+    }
+
+    private static function authorizeSharing(Panel $panel, Conversation $conversation, ?Group $group, Invite $invite, ?Participant $actor): void
+    {
+        abort_unless($panel->hasGroupInvitations(), 404);
+        abort_unless(Access::createChats(auth()->user()), 403, __('wirechat::errors.cannot_create_chats'));
+
         abort_unless(
-            Access::group(auth()->user(), 'inviteViaLink', $this->conversation->group),
+            Access::group(auth()->user(), 'inviteViaLink', $conversation->group, $actor),
             403,
             __('wirechat::errors.cannot_send_links')
         );
 
-        abort_unless($this->invite->is_primary || Access::group(auth()->user(), 'manageInvites', $this->conversation->group, $this->authParticipant), 403, __('wirechat::errors.cannot_send_this_link'));
+        abort_unless($invite->is_primary || Access::group(auth()->user(), 'manageInvites', $conversation->group, $actor), 403, __('wirechat::errors.cannot_send_this_link'));
 
         // The link may belong to another panel, or have been revoked while the dialog was open.
-        $this->checkInviteContext($this->invite);
-        abort_unless($this->invite->isActive(), 410, __('wirechat::errors.invite_no_longer_active'));
+        self::assertInviteContext($panel, $conversation, $group, $invite);
+        abort_unless($invite->isActive(), 410, __('wirechat::errors.invite_no_longer_active'));
     }
 
     #[\Override]

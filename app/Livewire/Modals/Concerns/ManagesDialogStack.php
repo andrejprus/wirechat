@@ -16,6 +16,7 @@ use Wirechat\Wirechat\Livewire\Concerns\ResolvesComponentArguments;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\PanelRegistry;
 use Wirechat\Wirechat\Support\Access;
+use Wirechat\Wirechat\Support\PanelContext;
 
 trait ManagesDialogStack
 {
@@ -77,41 +78,56 @@ trait ManagesDialogStack
         ];
 
         if ($builtIn || is_subclass_of($class, SettingsPage::class)) {
-            $entry['viewer'] = $this->dialogViewer($arguments, $this->mountedDialogs[$id] ?? null);
+            $entry += $this->authorizedDialog($arguments, $this->mountedDialogs[$id] ?? null, $class);
+        } else {
+            $entry['arguments'] = $this->bindDialogArguments($class, $arguments);
         }
 
-        $entry['arguments'] = array_replace($arguments, $this->resolveComponentProps($arguments, new $class)->all());
-
         return [$id, $entry];
+    }
+
+    private function bindDialogArguments(string $class, array $arguments): array
+    {
+        return array_replace($arguments, $this->resolveComponentProps($arguments, new $class)->all());
     }
 
     /**
      * Check panel access before binding any supplied model id. Livewire stubs an
      * existing child by key, without running its mount or hydrate guards.
+     * Returning to a retained dialog reuses its already bound arguments.
+     *
+     * @return array{viewer: string, arguments: array}
      */
-    private function dialogViewer(array $arguments, ?array $mounted): string
+    private function authorizedDialog(array $arguments, ?array $mounted, ?string $bindClass = null): array
     {
         $registry = app(PanelRegistry::class);
         abort_if(isset($arguments['panel']) && ! isset($this->withoutUnregisteredPanel($arguments)['panel']), 403);
         $panel = isset($arguments['panel']) ? $registry->get($arguments['panel']) : $registry->getDefault();
-        $guard = $panel?->authenticatedGuard() ?? abort(401);
-        $viewer = $panel->authenticatedViewerKey($guard) ?? abort(401);
-        $user = auth($guard)->user() ?? abort(401);
-        abort_unless(Access::panel($user, $panel), 403);
+        abort_if($panel === null, 403);
+        $context = new PanelContext;
+        try {
+            $guard = $context->activate($panel) ?? abort(401);
+            $viewer = $panel->authenticatedViewerKey($guard) ?? abort(401);
+            $user = auth($guard)->user() ?? abort(401);
+            abort_unless(Access::panel($user, $panel), 403);
 
-        if ($mounted !== null) {
-            abort_unless(($mounted['viewer'] ?? null) === $viewer, 403);
-            $class = $this->resolveComponentClass($mounted['name']);
-            if (is_subclass_of($class, SettingsPage::class)) {
-                abort_unless($panel->hasSettings(), 404);
+            if ($mounted !== null) {
+                abort_unless(($mounted['viewer'] ?? null) === $viewer, 403);
+                $class = $this->resolveComponentClass($mounted['name']);
+                $conversation = $mounted['arguments']['conversation'] ?? null;
+                if ($conversation instanceof Conversation) {
+                    abort_unless(Access::conversation($user, 'viewChat', $conversation), 403, __('wirechat::errors.resource_forbidden'));
+                }
+                $class::authorizeDialogAccess($panel, $mounted['arguments']);
             }
-            $conversation = $mounted['arguments']['conversation'] ?? null;
-            if ($conversation instanceof Conversation) {
-                abort_unless(Access::conversation($user, 'viewChat', $conversation), 403, __('wirechat::errors.resource_forbidden'));
-            }
+
+            return [
+                'viewer' => $viewer,
+                'arguments' => $bindClass === null ? $arguments : $this->bindDialogArguments($bindClass, $arguments),
+            ];
+        } finally {
+            $context->restore();
         }
-
-        return $viewer;
     }
 
     /**
@@ -184,7 +200,7 @@ trait ManagesDialogStack
         }
 
         if (isset($entries[$previous]['viewer'])) {
-            $this->dialogViewer($entries[$previous]['arguments'], $entries[$previous]);
+            $this->authorizedDialog($entries[$previous]['arguments'], $entries[$previous]);
         }
 
         foreach (array_reverse($entries, true) as $key => $entry) {
@@ -221,7 +237,7 @@ trait ManagesDialogStack
                 return;
             }
             if (isset($entries[$previous]['viewer'])) {
-                $this->dialogViewer($entries[$previous]['arguments'], $entries[$previous]);
+                $this->authorizedDialog($entries[$previous]['arguments'], $entries[$previous]);
             }
             $active = $previous;
         }

@@ -14,6 +14,7 @@ use Wirechat\Wirechat\Livewire\Concerns\ModalComponent;
 use Wirechat\Wirechat\Livewire\Concerns\ReauthorizesDialog;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Participant;
+use Wirechat\Wirechat\Panel;
 use Wirechat\Wirechat\Support\Access;
 use Wirechat\Wirechat\Support\Enums\ToastType;
 use Wirechat\Wirechat\View\Composers\ComponentViewData;
@@ -140,8 +141,14 @@ class Create extends ModalComponent
     #[\Override]
     protected function authorizeDialog(): void
     {
-        abort_unless($this->panel()->hasGroupInvitations(), 404);
-        abort_unless(Access::group(auth()->user(), 'manageInvites', $this->conversation->group), 403, __('wirechat::errors.cannot_create_links'));
+        self::authorizeDialogAccess($this->panel(), ['conversation' => $this->conversation]);
         abort_unless($this->group?->is($this->conversation->group), 404);
+    }
+
+    #[\Override]
+    public static function authorizeDialogAccess(Panel $panel, array $arguments): void
+    {
+        abort_unless($panel->hasGroupInvitations(), 404);
+        abort_unless(Access::group(auth()->user(), 'manageInvites', $arguments['conversation']->group), 403, __('wirechat::errors.cannot_create_links'));
     }
 }

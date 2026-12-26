@@ -60,7 +60,7 @@ final readonly class UnreadMessages
      * Branch there so a known timestamp bounds the history index before visibility
      * checks. Never-read members can also see messages with a NULL created_at.
      */
-    public function forList(bool $indicator): Query
+    public function forList(bool $indicator, ?Builder $outer = null): Query
     {
         $messages = Wirechat::messageModelTable();
         $participants = Wirechat::participantModelTable();
@@ -69,13 +69,13 @@ final readonly class UnreadMessages
             ->whereIsNotOwnedBy($this->reader)
             ->whereColumn($messages.'.conversation_id', $participants.'.conversation_id');
         if ($indicator) {
-            if (MessageHistory::readDriver($history->getModel()->getConnection()) === 'mysql') {
+            if (MessageHistory::readDriver($outer ?? $history) === 'mysql') {
                 // This key is constant for each marker. Keep MySQL's backward scan.
                 $history->orderByDesc($messages.'.conversation_id');
             }
             $history->selectRaw('1')->orderByDesc($messages.'.created_at')->limit(1);
         } else {
-            $history->selectRaw(MessageHistory::mysqlIndexHint($history).'count(*)');
+            $history->selectRaw(MessageHistory::mysqlIndexHint($history, $outer).'count(*)');
         }
 
         // Freeze the same global scopes and their bindings for both branches.
@@ -99,7 +99,7 @@ final readonly class UnreadMessages
         $query = $this->forAggregate();
         // On a fresh MariaDB import the nested OR can rescan every deletion
         // for every unread candidate. Preserve custom visibility and relations.
-        if (MessageHistory::readDriver($query->getModel()->getConnection()) === 'mariadb'
+        if (MessageHistory::readDriver($query) === 'mariadb'
             && (new MessageHistory(Wirechat::conversationModel()))->usesDefaultVisibility()) {
             $query->withGlobalScope(WithoutRemovedMessages::class, WithoutRemovedMessages::forTotal());
         }

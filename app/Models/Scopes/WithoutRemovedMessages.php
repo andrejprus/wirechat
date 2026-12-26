@@ -61,7 +61,8 @@ class WithoutRemovedMessages implements Scope
         $participant = Wirechat::participantModelClass();
         $alias = app($participant)->getMorphClass();
         $legacy = fn ($q) => $q->where('actor_type', $legacyActorType)->where('actor_id', $legacyActorId);
-        $actor = fn ($q) => $q->where('actor_type', $participant)->orWhere('actor_type', $alias);
+        $actor = fn ($q) => $q->where($q->qualifyColumn('actor_type'), $participant)
+            ->orWhere($q->qualifyColumn('actor_type'), $alias);
         if ($this->separateActors) {
             // MariaDB can materialize these independent exclusions once. Keep
             // the join inside NOT EXISTS so actions cannot multiply messages.
@@ -74,14 +75,17 @@ class WithoutRemovedMessages implements Scope
                     ->where('deleting_member.participantable_id', $legacyActorId)
                     ->where('deleting_member.participantable_type', $legacyActorType));
         } else {
-            $matching = fn ($q) => $q->selectRaw('1')->from($participantsTable)
-                ->whereColumn("$participantsTable.id", 'actor_id')
-                ->whereColumn("$participantsTable.conversation_id", "$messagesTable.conversation_id")
-                ->where("$participantsTable.participantable_id", $legacyActorId)
-                ->where("$participantsTable.participantable_type", $legacyActorType);
+            // A host may also record actor_id on participants. Always correlate
+            // with the action that removed this message.
+            $matching = fn ($member) => $member->where($actor)->whereExists(
+                fn ($q) => $q->selectRaw('1')->from($participantsTable)
+                    ->whereColumn("$participantsTable.id", $member->qualifyColumn('actor_id'))
+                    ->whereColumn("$participantsTable.conversation_id", "$messagesTable.conversation_id")
+                    ->where("$participantsTable.participantable_id", $legacyActorId)
+                    ->where("$participantsTable.participantable_type", $legacyActorType)
+            );
             $builder->whereDoesntHave('actions', fn ($q) => $q->where('type', Actions::DELETE)
-                ->where(fn ($sub) => $sub->where($legacy)
-                    ->orWhere(fn ($member) => $member->where($actor)->whereExists($matching))));
+                ->where(fn ($sub) => $sub->where($legacy)->orWhere($matching)));
         }
 
         $viewer = fn ($q) => $q->where('participantable_id', $legacyActorId)

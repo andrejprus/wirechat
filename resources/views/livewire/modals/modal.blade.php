@@ -3,6 +3,7 @@
 
 
     <div x-data="WirechatModal()"
+            x-on:wc-panel-denied.window="onPanelDenied($event)"
             x-on:active-wirechat-modal-component-changed.camel.window="onOpen($event)"
             x-on:close-wirechat-modal.camel.window="onClose($event)"
             x-on:close.stop="closeDialog(true)"

@@ -8,7 +8,7 @@
     <section class="mb-1 flex items-center justify-between gap-3">
 
         @if (isset($heading))
-            <div class="min-w-0 flex-1 text-left" wire:ignore>
+            <div class="min-w-0 flex-1 text-left">
                 <h2 class="truncate text-[1.4rem] font-bold text-zinc-900 dark:text-white"  dusk="heading">{{$heading}}</h2>
             </div>
         @endif

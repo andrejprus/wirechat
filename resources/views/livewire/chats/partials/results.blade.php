@@ -1,4 +1,4 @@
-@include('wirechat::livewire.chats.partials.list')
+@include('wirechat::livewire.chats.partials.list', ['wirechatRowsView' => 'wirechat::livewire.chats.partials.page'])
 
 @if (count($conversations) === 0 && ! $canLoadMore)
     <div class="flex h-full min-h-40 w-full flex-col items-center justify-center gap-3 px-6 py-8 text-center" dusk="chats-empty-state">

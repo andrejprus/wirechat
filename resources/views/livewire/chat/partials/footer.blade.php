@@ -89,7 +89,7 @@
                 <emoji-picker dusk="emoji-picker" @emoji-click="insertEmoji($event.detail.unicode)"
                     x-init="$el.i18n = @js($emojiPickerI18n)"
                     data-source="{{ asset('vendor/wirechat/emoji/data.json') }}"
-                    class="wc-emoji-picker flex w-full h-full rounded-xl"></emoji-picker>
+                    class="wc-emoji-picker flex h-full rounded-xl"></emoji-picker>
             </section>
 
         @if ($floatingEmojiPicker) @endteleport @endif

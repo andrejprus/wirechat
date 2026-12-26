@@ -109,6 +109,8 @@ class Chats extends Component
 
     private int $previousDepth = 0;
 
+    private bool $headingResolved = false;
+
     /** Set once this request has reloaded the list for a notification. */
     private bool $notificationHandled = false;
 
@@ -125,6 +127,11 @@ class Chats extends Component
             'createChatAction' => $this->createChatAction,
             'redirectToHomeAction' => $this->redirectToHomeAction,
         ], fn ($value) => $value !== null);
+        // A literal title survives hydration. A typed null reverts to the
+        // empty default. Subclasses can still set their own title after mount.
+        if (static::class === self::class && ($this->heading === '' || $this->heading === null)) {
+            $this->featureOverrides['panelHeading'] = $this->heading !== null;
+        }
         $this->chatsSearch ??= $panel?->hasChatsSearch();
         $this->normalizeSearch();
 
@@ -439,13 +446,14 @@ class Chats extends Component
         $this->refreshResults('loadMore');
     }
 
-    /** The shipping rows include runs on mount, on a replacement and on a delta. */
+    /** A root may supply a custom iterable. Only a verified page uses the computed collection. */
     protected function conversationRowsData(bool $append): array
     {
-        $conversations = $this->rootConversations ?? $this->conversations;
         if ($append) {
-            $conversations = $conversations->slice($this->previousDepth);
+            $conversations = $this->conversations->slice($this->previousDepth);
             $this->skipRender();
+        } else {
+            $conversations = $this->rootConversations ?? $this->conversations;
         }
 
         // An older published root, results or list may have no paging markers.
@@ -666,10 +674,16 @@ class Chats extends Component
 
     protected function initialize(): void
     {
-        $defaults = get_class_vars(static::class);
-
-        if ($this->heading === $defaults['heading']) {
-            $this->heading = $this->panel()?->getHeading();
+        // A changed panel heading needs the root. Resolve callbacks only once
+        // if a tentative results render falls back to the full view.
+        if (! $this->headingResolved) {
+            $this->headingResolved = true;
+            $panelHeading = $this->featureOverrides['panelHeading'] ?? null;
+            if ($panelHeading === false) {
+                $this->heading = null;
+            } elseif ($panelHeading || $this->heading === get_class_vars(static::class)['heading']) {
+                $this->heading = $this->panel()?->getHeading();
+            }
         }
 
         $this->createChatAction = ($this->createChatAction ?? $this->panel()?->hasCreateChatAction())

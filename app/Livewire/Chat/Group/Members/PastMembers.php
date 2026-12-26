@@ -12,6 +12,7 @@ use Wirechat\Wirechat\Livewire\Concerns\ReauthorizesDialog;
 use Wirechat\Wirechat\Livewire\Concerns\ReceivesLiveUpdates;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Participant;
+use Wirechat\Wirechat\Panel;
 use Wirechat\Wirechat\Queries\ParticipantSearch;
 use Wirechat\Wirechat\Support\Access;
 
@@ -160,7 +161,13 @@ class PastMembers extends ModalComponent
     #[\Override]
     protected function authorizeDialog(): void
     {
-        abort_unless(Access::group(auth()->user(), 'manageMembers', $this->conversation->group), 403, __('wirechat::errors.cannot_view_past_members'));
+        self::authorizeDialogAccess($this->panel(), ['conversation' => $this->conversation]);
+    }
+
+    #[\Override]
+    public static function authorizeDialogAccess(Panel $panel, array $arguments): void
+    {
+        abort_unless(Access::group(auth()->user(), 'manageMembers', $arguments['conversation']->group), 403, __('wirechat::errors.cannot_view_past_members'));
     }
 
     protected function liveScopes(): array

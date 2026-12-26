@@ -7,7 +7,7 @@
             <span class="wc-settings-symbol bg-sky-500"><x-wirechat::settings-icon name="language" /></span>
             <span class="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-x-3 gap-y-0.5">
                 <span>{{ __('app::auth.language') }}</span>
-                <span aria-hidden="true" translate="no" lang="{{ $currentLocale }}" class="text-sm font-normal text-zinc-600 dark:text-zinc-400">
+                <span aria-hidden="true" translate="no" lang="{{ $currentLocale }}" class="app-locale-value text-sm font-normal text-zinc-600 dark:text-zinc-400">
                     {{ $locales[$currentLocale] ?? $currentLocale }}
                 </span>
             </span>

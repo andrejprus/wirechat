@@ -3,7 +3,7 @@
     <x-wirechat::settings-header :title="__('app::auth.chat_appearance.heading')"
         :title-id="'wc-title-'.$this->getId()" dusk="settings-chat-appearance-heading" />
 
-    <div class="wc-settings-body space-y-4">
+    <div class="wc-settings-body app-chat-content grid grid-cols-1 auto-rows-max content-start gap-4">
         <figure dusk="settings-chat-preview" class="app-chat-preview flex flex-col justify-center gap-3 rounded-2xl p-4">
             <figcaption class="sr-only">{{ __('app::auth.chat_appearance.preview') }}</figcaption>
             <div class="flex max-w-[85%] flex-col self-start rounded-[1.25rem] bg-[var(--wc-light-secondary)] px-3 py-2 text-black dark:bg-[var(--wc-dark-secondary)] dark:text-white">
@@ -20,7 +20,7 @@
             </div>
         </figure>
 
-        <div class="wc-settings-group divide-y divide-zinc-100 text-[15px] dark:divide-zinc-800">
+        <div class="wc-settings-group app-chat-controls divide-y divide-zinc-100 text-[15px] dark:divide-zinc-800">
             <div class="px-4 pt-4 pb-1.5" data-wc-setting="text_size">
                 <div class="flex items-center justify-between gap-2 font-semibold">
                     <label for="wc-chat-size-{{ $this->getId() }}">{{ __('app::auth.chat_appearance.text_size') }}</label>
@@ -44,7 +44,7 @@
                         <span class="text-sm text-zinc-600 dark:text-zinc-400" aria-hidden="true"
                             dusk="settings-background-value" x-text="backgroundLabel"></span>
                     </div>
-                    <div class="grid grid-cols-5 gap-2.5">
+                    <div class="grid grid-cols-5 gap-2">
                         @foreach ($chatBackgroundLabels as $key => $label)
                             <label class="relative min-w-0 cursor-pointer" title="{{ $label }}"
                                 x-bind:data-wc-setting="background === '{{ $key }}' ? 'background' : null">
@@ -64,7 +64,7 @@
             @endif
         </div>
 
-        <div class="space-y-2.5">
+        <div class="app-chat-actions grid gap-2.5">
             <button type="button" class="wc-settings-group min-h-12 w-full px-3 py-2 text-[15px] font-semibold text-primary-700 hover:bg-zinc-50 focus-visible:outline-2 focus-visible:outline-primary-500 aria-disabled:text-zinc-500 dark:text-primary-300 dark:hover:bg-zinc-800 dark:aria-disabled:text-zinc-400"
                 dusk="settings-chat-reset" x-bind:aria-disabled="isDefault" x-on:click="reset()">
                 {{ __('app::auth.chat_appearance.reset') }}

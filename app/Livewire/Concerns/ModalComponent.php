@@ -4,6 +4,7 @@ namespace Wirechat\Wirechat\Livewire\Concerns;
 
 use JsonSerializable;
 use Livewire\Component;
+use Wirechat\Wirechat\Panel;
 
 abstract class ModalComponent extends Component implements JsonSerializable
 {
@@ -89,6 +90,13 @@ abstract class ModalComponent extends Component implements JsonSerializable
         ];
 
     }
+
+    /**
+     * Livewire omits child hooks when a shell reveals an existing key.
+     * Built-in dialogs and settings receive their already bound arguments.
+     * The shell has checked the actor, panel and current conversation access.
+     */
+    public static function authorizeDialogAccess(Panel $panel, array $arguments): void {}
 
     private function emitModalEvents(array $events): void
     {

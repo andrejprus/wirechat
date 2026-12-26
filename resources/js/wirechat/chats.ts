@@ -80,9 +80,15 @@ export function wirechatChats(pendingId: Id | null, inviteToken: string | null, 
             }, delay);
         },
 
-        async loadMoreIfNeeded(container: HTMLElement) {
-            if (this.loadingMore || !this.$wire.canLoadMore) return;
+        loadMoreIfNeeded(container: HTMLElement) {
+            // A pending scroll event can fire after filtering has shortened the list.
+            if (container.scrollTop <= 0 || !container.clientHeight) return;
             if (container.scrollTop + container.clientHeight < container.scrollHeight - 1) return;
+            return this.loadNextPage();
+        },
+
+        async loadNextPage() {
+            if (this.loadingMore || !this.$wire.canLoadMore) return;
 
             this.loadingMore = true;
             try {

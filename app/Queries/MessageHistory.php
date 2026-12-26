@@ -3,7 +3,6 @@
 namespace Wirechat\Wirechat\Queries;
 
 use DateTimeInterface;
-use Illuminate\Database\Connection;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
@@ -55,15 +54,25 @@ final readonly class MessageHistory
     }
 
     /** A host may use Laravel's mysql driver for a MariaDB reader. */
-    public static function readDriver(Connection $db): string
+    public static function readDriver(Builder $query): string
     {
+        $db = $query->getModel()->getConnection();
         $driver = $db->getDriverName();
         if ($driver === 'mysql' && $db instanceof MySqlConnection
-            && str_contains($db->getReadPdo()->getAttribute(PDO::ATTR_SERVER_VERSION), 'MariaDB')) {
+            && str_contains(self::serverVersion($db, $query), 'MariaDB')) {
             return 'mariadb';
         }
 
         return $driver;
+    }
+
+    private static function serverVersion(MySqlConnection $db, Builder $query): string
+    {
+        // A nested SELECT uses the outer statement's connection, including
+        // lockForUpdate() and explicit useWritePdo() on split connections.
+        $pdo = $query->getQuery()->useWritePdo ? $db->getPdo() : $db->getReadPdo();
+
+        return (string) $pdo->getAttribute(PDO::ATTR_SERVER_VERSION);
     }
 
     /** @return Builder<Message> */
@@ -111,15 +120,16 @@ final readonly class MessageHistory
      *
      * @param  Builder<Message>  $query
      */
-    public static function mysqlIndexHint(Builder $query): string
+    public static function mysqlIndexHint(Builder $query, ?Builder $outer = null): string
     {
-        $db = $query->getConnection();
+        $db = $query->getModel()->getConnection();
         if (! $db instanceof MySqlConnection || $db->getDriverName() !== 'mysql'
+            || ($outer && $outer->getModel()->getConnection() !== $db)
             || $query->getModel()::class !== Message::class || $query->getQuery()->indexHint !== null) {
             return '';
         }
 
-        $version = $db->getReadPdo()->getAttribute(PDO::ATTR_SERVER_VERSION);
+        $version = self::serverVersion($db, $outer ?? $query);
         $table = $db->getTablePrefix().$query->getModel()->getTable();
         $index = $db->getTablePrefix().Wirechat::formatTableName('messages_conv_date_idx');
         if (str_contains($version, 'MariaDB') || version_compare($version, '8.0.20', '<')

@@ -11,6 +11,7 @@ use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Panel;
 use Wirechat\Wirechat\PanelRegistry;
 use Wirechat\Wirechat\Support\Access;
+use Wirechat\Wirechat\Support\PanelContext;
 
 trait HasPanel
 {
@@ -20,9 +21,7 @@ trait HasPanel
     #[Locked]
     public ?string $wirechatViewer = null;
 
-    private ?string $previousWirechatGuard = null;
-
-    private ?string $previousWirechatPanel = null;
+    private ?PanelContext $wirechatContext = null;
 
     /** Set once the component has been restored from a browser request. */
     protected bool $wirechatPanelHydrated = false;
@@ -30,7 +29,13 @@ trait HasPanel
     /** Session attributes run before mount, and need the same guard as the actions. */
     protected function wirechatGuard(): ?string
     {
-        return ($this->panel() ?? Wirechat::getDefaultPanel())?->authenticatedGuard();
+        $panel = $this->panel() ?? Wirechat::getDefaultPanel();
+        $context = new PanelContext;
+        try {
+            return $panel ? $context->activate($panel) : null;
+        } finally {
+            $context->restore();
+        }
     }
 
     /** Runs before the component's mount or hydrate, including in an embedded widget. */
@@ -41,22 +46,12 @@ trait HasPanel
             abort_unless(is_string($this->panel) && isset($registry->all()[$this->panel]), 403);
         }
 
-        $panel = $this->panel() ?? Wirechat::getDefaultPanel();
-        $this->previousWirechatPanel = $registry->getCurrent()?->getId();
-        if ($panel && $this->previousWirechatPanel !== $panel->getId()) {
-            $registry->setCurrent($panel->getId());
-        }
-
-        $guard = $panel?->authenticatedGuard();
-        $viewer = $panel?->authenticatedViewerKey($guard);
-        abort_if($guard === null || $viewer === null, 401);
+        $panel = $this->panel() ?? Wirechat::getDefaultPanel() ?? abort(401);
+        $this->wirechatContext = new PanelContext;
+        $guard = $this->wirechatContext->activate($panel) ?? abort(401);
+        $viewer = $panel->authenticatedViewerKey($guard) ?? abort(401);
         abort_if($this->wirechatViewer !== null && $this->wirechatViewer !== $viewer, 403);
         $this->wirechatViewer = $viewer;
-
-        if ($guard !== auth()->getDefaultDriver()) {
-            $this->previousWirechatGuard = auth()->getDefaultDriver();
-            auth()->shouldUse($guard);
-        }
     }
 
     /** Aborted requests skip dehydrate. Recoverable errors still render in this panel. */
@@ -77,16 +72,8 @@ trait HasPanel
 
     private function restoreWirechatContext(): void
     {
-        if ($this->previousWirechatGuard !== null) {
-            auth()->shouldUse($this->previousWirechatGuard);
-            $this->previousWirechatGuard = null;
-        }
-
-        $registry = app(PanelRegistry::class);
-        if ($this->previousWirechatPanel !== null && $this->previousWirechatPanel !== $registry->getCurrent()?->getId()) {
-            $registry->setCurrent($this->previousWirechatPanel);
-        }
-        $this->previousWirechatPanel = null;
+        $this->wirechatContext?->restore();
+        $this->wirechatContext = null;
     }
 
     /**

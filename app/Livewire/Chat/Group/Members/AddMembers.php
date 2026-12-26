@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
 use Livewire\Attributes\Locked;
 use Livewire\WithFileUploads;
+use ReflectionMethod;
 use Wirechat\Wirechat\Livewire\Concerns\CreatesGroupInvites;
 use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
 use Wirechat\Wirechat\Livewire\Concerns\InspectsRequest;
@@ -17,6 +18,7 @@ use Wirechat\Wirechat\Livewire\Concerns\ResolvesPanelSearchResults;
 use Wirechat\Wirechat\Livewire\Concerns\RestoresSelectedMembers;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Participant;
+use Wirechat\Wirechat\Panel;
 use Wirechat\Wirechat\Queries\GroupMembership;
 use Wirechat\Wirechat\Support\Access;
 use Wirechat\Wirechat\Support\Enums\ToastType;
@@ -223,10 +225,22 @@ class AddMembers extends ModalComponent
         // Reading a lazy chip's key triggers a query. Only reuse a clean result
         // with the exact class and locked identity, regardless of search order.
         $matches = $models->keyBy(fn (Model $model) => $this->participantKey($model->getMorphClass(), $model->getKey()));
-        $this->selectedMembers = $this->selectedMembers->map(function (Model $member, int $position) use ($matches): Model {
+        $defaults = [];
+        $this->selectedMembers = $this->selectedMembers->map(function (Model $member, int $position) use ($matches, &$defaults): Model {
             $match = $matches->get($this->selectedMemberKeys[$position] ?? '');
+            if (! $match instanceof Model || $match::class !== $member::class || ! $match->exists || $match->isDirty()) {
+                return $member;
+            }
 
-            return $match instanceof Model && $match::class === $member::class && $match->exists && ! $match->isDirty()
+            // Livewire restores a fresh instance on the writer. A search can
+            // target a directory, a replica or a custom restoration policy.
+            $class = $match::class;
+            $default = $defaults[$class] ??= new $class;
+            $db = $default->getConnection();
+
+            return $match->getTable() === $default->getTable() && $match->getConnection() === $db
+                && $db->getRawReadPdo() === null
+                && (new ReflectionMethod($class, 'newQueryForRestoration'))->getDeclaringClass()->getName() === Model::class
                 ? $match
                 : $member;
         });
@@ -368,9 +382,15 @@ class AddMembers extends ModalComponent
     {
         $this->authParticipant = $this->conversation->participant(auth()->user());
 
+        self::authorizeDialogAccess($this->panel(), ['conversation' => $this->conversation]);
+    }
+
+    #[\Override]
+    public static function authorizeDialogAccess(Panel $panel, array $arguments): void
+    {
         // Checks membership as well: a removed member keeps the dialog open.
         abort_unless(
-            Access::group(auth()->user(), 'addMembers', GroupMembership::forPolicy($this->conversation)),
+            Access::group(auth()->user(), 'addMembers', GroupMembership::forPolicy($arguments['conversation'])),
             403,
             __('wirechat::errors.cannot_add_members')
         );

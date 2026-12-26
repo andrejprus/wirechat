@@ -5,7 +5,6 @@ namespace Wirechat\Wirechat;
 use Illuminate\Support\Facades\Log;
 use ReflectionClass;
 use Wirechat\Wirechat\Exceptions\NoPanelProvidedException;
-use Wirechat\Wirechat\Facades\WirechatColor;
 
 class PanelRegistry
 {
@@ -52,11 +51,19 @@ class PanelRegistry
 
     public function setCurrent(string $panelId): void
     {
+        // ColorService overlays the current palette on its global defaults at read time.
         $this->currentPanel = $this->panels[$panelId] ?? $this->defaultPanel;
+    }
 
-        if ($this->currentPanel) {
-            WirechatColor::register($this->currentPanel->getColors());
+    public function restoreCurrent(?Panel $previous): void
+    {
+        if ($previous === null) {
+            $this->currentPanel = null;
+
+            return;
         }
+
+        $this->setCurrent($previous->getId());
     }
 
     public function getCurrent(): ?Panel

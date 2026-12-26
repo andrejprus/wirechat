@@ -13,6 +13,7 @@ use Wirechat\Wirechat\Livewire\Concerns\ReauthorizesDialog;
 use Wirechat\Wirechat\Livewire\Concerns\ReceivesLiveUpdates;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Participant;
+use Wirechat\Wirechat\Panel;
 use Wirechat\Wirechat\Support\Access;
 use Wirechat\Wirechat\Support\WriteTransaction;
 
@@ -115,7 +116,13 @@ class Permissions extends ModalComponent
     {
         abort_unless($this->conversation->isGroup(), 403, __('wirechat::errors.groups_only'));
         $this->group = $this->conversation->group;
-        abort_unless(Access::group(auth()->user(), 'managePermissions', $this->group), 403, __('wirechat::errors.cannot_edit_permissions'));
+        self::authorizeDialogAccess($this->panel(), ['conversation' => $this->conversation]);
+    }
+
+    #[\Override]
+    public static function authorizeDialogAccess(Panel $panel, array $arguments): void
+    {
+        abort_unless(Access::group(auth()->user(), 'managePermissions', $arguments['conversation']->group), 403, __('wirechat::errors.cannot_edit_permissions'));
     }
 
     private function setDefaultValues(): void

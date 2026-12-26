@@ -22,8 +22,12 @@ export function wirechatHistory(el: HTMLElement, $wire: HistoryWire) {
     // dimensions and a virtual spacer can reach the bottom without the row.
     let confirmingTail = false;
     let resumeLiveEnd = false;
+    function atBottom(el: HTMLElement): boolean {
+        return el.scrollHeight - el.clientHeight - el.scrollTop <= 1;
+    }
+
     function tailVisible(el: HTMLElement): boolean {
-        if (!el.clientHeight || el.scrollHeight - el.clientHeight - el.scrollTop > 1) return false;
+        if (!el.clientHeight || !atBottom(el)) return false;
         const id = $wire.newerId;
         if (id == null) return true;
         const row = el.querySelector(`[data-message-id='${CSS.escape(String(id))}']`);
@@ -138,7 +142,7 @@ export function wirechatHistory(el: HTMLElement, $wire: HistoryWire) {
             const container = this.el;
             if (!container?.clientHeight) return;
 
-            this.followBottom = !$wire.canLoadNewer && container.scrollHeight - container.clientHeight - container.scrollTop <= 1;
+            this.followBottom = !$wire.canLoadNewer && atBottom(container);
             readPosition(container);
             const containerTop = container.getBoundingClientRect().top;
             const nodes = container.querySelectorAll('[data-message-id]');
@@ -180,6 +184,8 @@ export function wirechatHistory(el: HTMLElement, $wire: HistoryWire) {
                 container.scrollTop += newOffset - this.anchorOffset;
             }
             this.lastScrollTop = container.scrollTop;
+            // A shorter last row or taller viewport can expose the end without a scroll event.
+            if (!$wire.canLoadNewer && atBottom(container)) this.captureAnchor();
         },
 
         queuePrependRestore() {

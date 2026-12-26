@@ -4,7 +4,8 @@ import { focusButton, scopeChat } from './actions';
 interface Entry {
     name: string;
     retained?: boolean;
-    arguments?: { widget?: boolean | number | string };
+    viewer?: string;
+    arguments?: { widget?: boolean | number | string; panel?: string };
     modalAttributes: {
         widgetId?: string;
         dispatchCloseEvent?: boolean;
@@ -30,6 +31,7 @@ interface Dialog {
     get(key: 'components' | 'drawerComponents'): Record<string, Entry>;
     get(key: 'activeComponent' | 'activeDrawerComponent'): string | null;
     dispatch(name: string, detail: object): void;
+    destroyWirechatModal(id: string): Promise<void>;
     returnToDialog(id: string, previous: string | null, destroySkipped: boolean): Promise<void>;
 }
 
@@ -98,6 +100,24 @@ function dialog(closedEvent: 'wireChatModalClosed' | 'chatDrawerClosed' | 'chats
             if (event.target !== window && event.target !== this.$wire.$el) return;
             const id = event.detail?.id;
             if (id && id === this.$wire.get(activeProperty)) this.activate(id);
+        },
+        onPanelDenied(event: CustomEvent<{ panel: string; viewer: string }>) {
+            const { panel, viewer } = event.detail ?? {};
+            if (drawer || !panel || !viewer) return;
+
+            // The page modal is shared. A mounted child resolves the default
+            // panel and provider aliases to the same id used by the widget.
+            for (const [id, entry] of Object.entries(this.entries)) {
+                if (entry.viewer !== viewer) continue;
+                const child = this.$refs[id]?.firstElementChild;
+                const key = child?.getAttribute('wire:id');
+                const owner = key ? window.Livewire.find(key)?.panel : undefined;
+                if ((owner ?? entry.arguments?.panel) !== panel) continue;
+
+                if (this.activeId === id) this.hide();
+                child?.remove();
+                void this.$wire.destroyWirechatModal(id);
+            }
         },
         onClose(event: CustomEvent<CloseOptions>) {
             const data = event.detail ?? {};

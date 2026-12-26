@@ -52,6 +52,8 @@
 @layer components {
     /* A floating picker is teleported to the body, outside the chat root. */
     .wc-emoji-picker {
+        /* Host pages may size their own emoji-picker elements globally. */
+        width: 100% !important;
         --background: none !important;
         --border-radius: 12px;
         --input-border-color: rgb(229 229 229);

@@ -10,6 +10,7 @@ use Wirechat\Wirechat\Livewire\Concerns\ReauthorizesDialog;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Invite;
 use Wirechat\Wirechat\Models\Participant;
+use Wirechat\Wirechat\Panel;
 use Wirechat\Wirechat\Support\Access;
 use Wirechat\Wirechat\Support\Enums\ToastType;
 
@@ -51,13 +52,7 @@ class Show extends ModalComponent
         abort_if($this->conversation->isPrivate(), 403, __('wirechat::errors.groups_only'));
 
         $this->conversation = $this->conversation->load('group');
-        $this->group = $this->conversation->group;
-        $this->authParticipant = $this->conversation->participant(auth()->user());
-
-        abort_unless(Access::group(auth()->user(), 'manageInvites', $this->group, $this->authParticipant), 403, __('wirechat::errors.cannot_access_links'));
-
-        $this->checkInviteContext($this->invite);
-
+        $this->authorizeDialog();
         $this->invite = $this->invite->loadMissing('createdBy');
     }
 
@@ -90,10 +85,21 @@ class Show extends ModalComponent
     #[\Override]
     protected function authorizeDialog(): void
     {
-        abort_unless($this->panel()->hasGroupInvitations(), 404);
         $this->group = $this->conversation->group;
         $this->authParticipant = $this->conversation->participant(auth()->user());
-        abort_unless(Access::group(auth()->user(), 'manageInvites', $this->group, $this->authParticipant), 403, __('wirechat::errors.cannot_access_links'));
-        $this->checkInviteContext($this->invite);
+        self::authorizeLink($this->panel(), $this->conversation, $this->invite, $this->authParticipant);
+    }
+
+    #[\Override]
+    public static function authorizeDialogAccess(Panel $panel, array $arguments): void
+    {
+        self::authorizeLink($panel, $arguments['conversation'], $arguments['invite'], null);
+    }
+
+    private static function authorizeLink(Panel $panel, Conversation $conversation, Invite $invite, ?Participant $participant): void
+    {
+        abort_unless($panel->hasGroupInvitations(), 404);
+        abort_unless(Access::group(auth()->user(), 'manageInvites', $conversation->group, $participant), 403, __('wirechat::errors.cannot_access_links'));
+        self::assertInviteContext($panel, $conversation, $conversation->group, $invite);
     }
 }

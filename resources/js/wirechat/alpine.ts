@@ -10,7 +10,7 @@ declare global {
         Alpine?: { data(name: string, factory: Provider): void };
         Echo?: Echo<'reverb'>;
         Livewire: {
-            find(id: string): { $el: HTMLElement; $dispatchSelf(name: string, detail: object): void } | undefined;
+            find(id: string): { $el: HTMLElement; panel?: string; $dispatchSelf(name: string, detail: object): void } | undefined;
             dispatch(name: string, detail?: object): void;
         };
     }

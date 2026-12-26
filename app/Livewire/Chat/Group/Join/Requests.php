@@ -17,6 +17,7 @@ use Wirechat\Wirechat\Livewire\Concerns\ReceivesLiveUpdates;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\JoinRequest;
 use Wirechat\Wirechat\Models\Participant;
+use Wirechat\Wirechat\Panel;
 use Wirechat\Wirechat\Support\Access;
 use Wirechat\Wirechat\Support\Enums\ToastType;
 use Wirechat\Wirechat\Support\LiveUpdates;
@@ -332,9 +333,15 @@ class Requests extends ModalComponent
     #[\Override]
     protected function authorizeDialog(): void
     {
-        abort_unless($this->panel()->hasGroupInvitations(), 404);
-        abort_unless(Access::group(auth()->user(), 'manageJoinRequests', $this->conversation->group), 403, __('wirechat::errors.admins_manage_requests'));
+        self::authorizeDialogAccess($this->panel(), ['conversation' => $this->conversation]);
         abort_unless($this->group?->is($this->conversation->group), 404);
+    }
+
+    #[\Override]
+    public static function authorizeDialogAccess(Panel $panel, array $arguments): void
+    {
+        abort_unless($panel->hasGroupInvitations(), 404);
+        abort_unless(Access::group(auth()->user(), 'manageJoinRequests', $arguments['conversation']->group), 403, __('wirechat::errors.admins_manage_requests'));
     }
 
     protected function liveScopes(): array

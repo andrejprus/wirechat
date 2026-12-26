@@ -114,6 +114,14 @@ class Chat extends Component
     #[Locked]
     public bool $canLoadNewer = false;
 
+    /** @var array{string, int}|null Start of the contiguous range evicted before this window. */
+    #[Locked]
+    public ?array $evictedOlderFrom = null;
+
+    /** @var array{string, int}|null End of the contiguous range evicted after this window. */
+    #[Locked]
+    public ?array $evictedNewerThrough = null;
+
     /** @var array{string, int}|null Furthest (created_at, id) fetched in this chat, even after eviction. */
     #[Locked]
     public ?array $latestLoadedCursor = null;
@@ -1261,11 +1269,12 @@ class Chat extends Component
         $this->syncCanLoadFlags();
     }
 
-    private function setLoadedMessagesFromFlat($messages, bool $loadingOlder = false): void
+    private function setLoadedMessagesFromFlat($messages, bool $loadingOlder = false, bool $replacing = false): void
     {
         $messages = collect($messages);
         $limit = $this->windowLimit();
         if ($messages->count() > $limit) {
+            $replacing = true;
             $messages = $messages->take($loadingOlder ? $limit : -$limit);
             if ($loadingOlder) {
                 // New deliveries and reconnects must not displace a reader
@@ -1277,10 +1286,28 @@ class Chat extends Component
             $this->anchorId = $messages->first()?->id;
         }
 
+        if ($replacing && $messages->isNotEmpty() && $this->olderId !== null && $this->newerId !== null) {
+            $this->trackEviction($messages->first(), $messages->last());
+        }
+
         $this->loadedMessages = new MessageWindow($messages
             ->groupBy(fn (Message $message) => $this->messageGroupKey($message))
             ->map(fn ($group) => new EloquentCollection($group->values()->all())));
         $this->syncCursorsFromFlat($messages);
+    }
+
+    private function trackEviction(Message $first, Message $last): void
+    {
+        $from = $this->evictedOlderFrom ?? [$this->olderCreatedAt, $this->olderId];
+        $through = $this->evictedNewerThrough ?? [$this->newerCreatedAt, $this->newerId];
+        $left = [$first->created_at->toDateTimeString(), (int) $first->id];
+        $right = [$last->created_at->toDateTimeString(), (int) $last->id];
+
+        // A distant jump starts a new continuous walk. Never claim the
+        // skipped pages were fetched or keep a growing list of past visits.
+        $overlaps = $left <= $through && $right >= $from;
+        $this->evictedOlderFrom = $overlaps && $from < $left ? $from : null;
+        $this->evictedNewerThrough = $overlaps && $through > $right ? $through : null;
     }
 
     private function flattenLoadedMessages()
@@ -1328,6 +1355,8 @@ class Chat extends Component
             $this->canLoadOlder = false;
             $this->canLoadNewer = false;
             $this->canLoadMore = false;
+            $this->evictedOlderFrom = null;
+            $this->evictedNewerThrough = null;
             $this->latestLoadedCursor = null;
             $this->hasUnfetchedTail = false;
             $this->pendingReadId = null;
@@ -1341,6 +1370,13 @@ class Chat extends Component
         $this->canLoadOlder = $older ?? $history->before($oldest->created_at, $oldest->id)->exists();
         $this->canLoadNewer = $newer ?? $history->after($newest->created_at, $newest->id)->exists();
         $this->canLoadMore = $this->canLoadOlder;
+
+        if (! $this->canLoadOlder || [$this->olderCreatedAt, $this->olderId] <= $this->evictedOlderFrom) {
+            $this->evictedOlderFrom = null;
+        }
+        if (! $this->canLoadNewer || [$this->newerCreatedAt, $this->newerId] >= $this->evictedNewerThrough) {
+            $this->evictedNewerThrough = null;
+        }
 
         // The current right boundary moves backwards on eviction. Only a
         // delivery beyond the furthest fetched tuple is new to this visit.
@@ -1378,7 +1414,7 @@ class Chat extends Component
         $this->anchorId = null;
         $this->readingHistory = false;
         $messages = $page->take($this->chunk)->reverse();
-        $this->setLoadedMessagesFromFlat($messages);
+        $this->setLoadedMessagesFromFlat($messages, replacing: true);
         $this->syncCanLoadFlags(older: $page->count() > $this->chunk, newer: false);
     }
 
@@ -1622,7 +1658,7 @@ class Chat extends Component
 
         $messages = $before->take($this->chunk)->reverse()->concat([$anchor])->concat($after->take($this->chunk));
         $this->anchorId = $anchor->id;
-        $this->setLoadedMessagesFromFlat($messages);
+        $this->setLoadedMessagesFromFlat($messages, replacing: true);
         $this->syncCanLoadFlags(older: $before->count() > $this->chunk, newer: $after->count() > $this->chunk);
 
         $this->dispatch('scroll-to-message', id: $anchor->id);

@@ -113,9 +113,7 @@ class NotifyParticipant implements ShouldBroadcastNow
                 && $recipient->canAccessWirechatPanel($panel)
                 && Access::viewChat($recipient, $conversation);
         } finally {
-            if ($previousPanel !== null) {
-                $registry->setCurrent($previousPanel->getId());
-            }
+            $registry->restoreCurrent($previousPanel);
         }
     }
 

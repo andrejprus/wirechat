@@ -13,6 +13,7 @@ use Wirechat\Wirechat\Livewire\Concerns\ReceivesLiveUpdates;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Invite;
 use Wirechat\Wirechat\Models\Participant;
+use Wirechat\Wirechat\Panel;
 use Wirechat\Wirechat\Support\Access;
 use Wirechat\Wirechat\Support\Enums\ToastType;
 
@@ -123,6 +124,13 @@ class Links extends ModalComponent
     protected function canUseInviteLinks(): bool
     {
         return Access::group(auth()->user(), 'inviteViaLink', $this->group, $this->authParticipant);
+    }
+
+    #[\Override]
+    public static function authorizeDialogAccess(Panel $panel, array $arguments): void
+    {
+        abort_unless($panel->hasGroupInvitations(), 404);
+        abort_unless(Access::group(auth()->user(), 'inviteViaLink', $arguments['conversation']->group), 403, __('wirechat::errors.cannot_use_links'));
     }
 
     #[\Override]

@@ -15,6 +15,7 @@ use Wirechat\Wirechat\Livewire\Concerns\Widget;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Group;
 use Wirechat\Wirechat\Models\Invite;
+use Wirechat\Wirechat\Panel;
 use Wirechat\Wirechat\Queries\GroupMembership;
 use Wirechat\Wirechat\Support\Enums\ToastType;
 use Wirechat\Wirechat\Support\WriteTransaction;
@@ -98,19 +99,34 @@ class Lobby extends ModalComponent
         abort_unless($this->invite->isActive() || $this->requestIsSingleCall('proceed'), 410);
     }
 
-    protected function resolveContext(): void
+    #[\Override]
+    public static function authorizeDialogAccess(Panel $panel, array $arguments): void
+    {
+        abort_unless($panel->hasGroupInvitations(), 404);
+        $invite = self::activeInvite($panel, $arguments['token']);
+        abort_unless($invite->inviteable instanceof Group && $invite->inviteable->conversation()->exists(), 404);
+    }
+
+    private static function activeInvite(Panel $panel, string $token): Invite
     {
         $invite = Wirechat::inviteModelClass()::query()
-            ->where('panel_id', $this->panel()->getId())
-            ->where('token', $this->token)
-            ->with('inviteable.cover')
+            ->where('panel_id', $panel->getId())
+            ->where('token', $token)
+            ->with('inviteable')
             ->firstOrFail();
 
         abort_unless($invite->isActive(), 410, __('wirechat::chat.group.join.lobby.messages.invite_inactive'));
 
+        return $invite;
+    }
+
+    protected function resolveContext(): void
+    {
+        $invite = self::activeInvite($this->panel(), $this->token);
         $group = $invite->inviteable;
 
         abort_unless($group instanceof Group, 404);
+        $group->loadMissing('cover');
 
         /** @var Conversation $conversation */
         $conversation = $group->conversation()->withCount('participants')->firstOrFail();
