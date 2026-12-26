@@ -27,3 +27,10 @@ yarn-error.log
 !/storage/**/.gitignore
 /bootstrap/cache/*
 !/bootstrap/cache/.gitignore
+
+# Documentation and tests
+/doc/
+/docs/
+/test/
+/tests/
+/scripts/

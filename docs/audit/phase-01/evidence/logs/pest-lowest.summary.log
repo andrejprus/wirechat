@@ -1,6 +1,0 @@
-   FAILED  Tests\Feature\PackageBoundaryTest > no Finder metadata is tracked…
-   FAILED  Tests\Feature\PackageBoundaryTest > the config file of the demo a…
-  Tests:    2 failed, 2 skipped, 1778 passed (7691 assertions)
-  Duration: 658.72s
-[1A  Parallel: 2 processes
-EXIT 1
