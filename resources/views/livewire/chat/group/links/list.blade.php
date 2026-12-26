@@ -26,7 +26,7 @@
             >
                 <button
                     type="button"
-                    class="flex w-full items-center gap-4 rounded-xl border dark:border-zinc-700 px-4 py-4 text-left transition hover:bg-[var(--wc-light-secondary)]/60 dark:hover:bg-[var(--wc-dark-secondary)]/60"
+                    class="flex w-full items-center gap-4 rounded-xl border border-zinc-200 dark:border-zinc-700 px-4 py-4 text-left transition hover:bg-[var(--wc-light-secondary)]/60 dark:hover:bg-[var(--wc-dark-secondary)]/60"
                 >
                     <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[var(--wc-light-secondary)] text-[var(--wc-brand-primary)] dark:bg-[var(--wc-dark-secondary)]">
                         <x-wirechat::icons.link class="size-5" />

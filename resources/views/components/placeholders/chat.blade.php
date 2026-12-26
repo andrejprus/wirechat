@@ -44,7 +44,7 @@
     </main>
 
         <!-- Loading spinner... -->
-    <foooter class=" sticky bottom-0 w-full h-16 flex items-center gap-3 p-4 dark:bg-gray-900 bg-gray-50 h-10 animate-pulse  border-t dark:border-gray-700">
+    <foooter class=" sticky bottom-0 w-full h-16 flex items-center gap-3 p-4 dark:bg-gray-900 bg-gray-50 h-10 animate-pulse  border-t border-zinc-200 dark:border-gray-700">
         <span class="rounded-full bg-gray-100 dark:bg-slate-800/40 h-9 w-9  animate-pulse ">
 
         </span>

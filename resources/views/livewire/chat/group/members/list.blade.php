@@ -27,7 +27,7 @@
         </div>
 
         {{-- Member limit error --}}
-        <section class="flex flex-wrap items-center px-0 border-b dark:border-[var(--wc-dark-secondary)]">
+        <section class="flex flex-wrap items-center px-0 border-b border-zinc-200 dark:border-[var(--wc-dark-secondary)]">
             <x-wirechat::search-input :label="__('wirechat::chat.group.members.inputs.search.placeholder')" id="users-search-field"
                 class="p-1 w-auto dark:bg-[var(--wc-dark-primary)] bg-[var(--wc-light-primary)]" />
         </section>
@@ -110,7 +110,7 @@
                                 @if ($hasMemberActions)
                                     <div x-cloak x-show="openMemberMenu === memberMenuId" @click.stop
                                         x-anchor.bottom-end="$refs.button"
-                                        class="z-20 ml-auto shrink-0 bg-[var(--wc-light-secondary)] dark:bg-[var(--wc-dark-secondary)] border dark:border-zinc-700 py-4 shadow-lg rounded-md grid space-y-2 w-max min-w-52 max-w-[calc(100vw-2rem)]">
+                                        class="z-20 ml-auto shrink-0 bg-[var(--wc-light-secondary)] dark:bg-[var(--wc-dark-secondary)] border border-zinc-200 dark:border-zinc-700 py-4 shadow-lg rounded-md grid space-y-2 w-max min-w-52 max-w-[calc(100vw-2rem)]">
                                         {{-- <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6 text-gray-600 dark:text-gray-300  w-6 h-6">
                                             <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
                                         </svg>   --}}

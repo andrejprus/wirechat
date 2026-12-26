@@ -34,15 +34,15 @@
         </div>
 
         <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
-            <div class="rounded-xl border dark:border-zinc-700 border-dashed p-3 flex flex-col">
+            <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 border-dashed p-3 flex flex-col">
                 <p class="text-sm text-gray-500 dark:text-gray-400">{{ __('wirechat::chat.group.invite_link.show.labels.uses') }}</p>
                 <p class="mt-2 text-sm font-medium">{{ $invite->usages }}</p>
             </div>
-            <div class="rounded-xl border dark:border-zinc-700 border-dashed p-3 flex flex-col">
+            <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 border-dashed p-3 flex flex-col">
                 <p class="text-sm text-gray-500 dark:text-gray-400">{{ __('wirechat::chat.group.invite_link.show.labels.limit') }}</p>
                 <p class="mt-2 text-sm font-medium">{{ $invite->limit ?: __('wirechat::chat.group.invite_link.show.labels.unlimited') }}</p>
             </div>
-            <div class="rounded-xl border dark:border-zinc-700 border-dashed p-3 flex flex-col">
+            <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 border-dashed p-3 flex flex-col">
                 <p class="text-sm text-gray-500 dark:text-gray-400">{{ __('wirechat::chat.group.invite_link.show.labels.expires') }}</p>
                 <p class="mt-2 text-sm font-medium">{{ $invite->expires_at?->diffForHumans() ?: __('wirechat::chat.group.invite_link.show.labels.never') }}</p>
             </div>
