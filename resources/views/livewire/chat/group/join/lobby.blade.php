@@ -11,7 +11,7 @@
 
     <div class="mt-6 space-y-6">
         <div class="flex items-start gap-4">
-            <x-wirechat::avatar :src="$group?->cover_url" class="size-16 shrink-0" />
+            <x-wirechat::avatar group :src="$group?->cover_url" class="size-16 shrink-0" />
 
             <div class="w-full flex flex-col gap-1">
                 <h4 class="text-xl font-semibold wrap-break-word">{{ $group?->name ?: __('wirechat::chat.group.join.lobby.labels.default_group_name') }}</h4>
