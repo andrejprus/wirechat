@@ -54,45 +54,106 @@ it('measures growth', function (string $name, int $n) {
     $extra = [];
 
     switch ($name) {
-        case 'chats.initial': case 'chats.initial.manyMessages': $run = function () use (&$component) { $component = Livewire::test(Chats::class); }; break;
-        case 'chats.search': $c = Livewire::test(Chats::class); $run = function () use ($c, &$component) { $component = $c->set('search', 'Peer'); }; break;
+        case 'chats.initial': case 'chats.initial.manyMessages': $run = function () use (&$component) {
+            $component = Livewire::test(Chats::class);
+        };
+            break;
+        case 'chats.search': $c = Livewire::test(Chats::class);
+            $run = function () use ($c, &$component) {
+                $component = $c->set('search', 'Peer');
+            };
+            break;
         case 'chats.loadAll':
             $c = Livewire::test(Chats::class);
-            while ($c->get('canLoadMore')) { $c->call('loadMore'); }
-            $run = function () use ($c, &$component) { $component = $c->call('$refresh'); }; break;
-        case 'chat.open': $run = function () use ($g, &$component) { $component = $g(); }; break;
+            while ($c->get('canLoadMore')) {
+                $c->call('loadMore');
+            }
+            $run = function () use ($c, &$component) {
+                $component = $c->call('$refresh');
+            };
+            break;
+        case 'chat.open': $run = function () use ($g, &$component) {
+            $component = $g();
+        };
+            break;
         case 'chat.refresh.allLoaded':
             $c = $g();
-            while ($c->get('canLoadOlder')) { $c->call('loadOlder'); }
-            $run = function () use ($c, &$component) { $component = $c->call('$refresh'); }; break;
-        case 'unread.total': $run = fn () => Wirechat::conversationModelClass()::getTotalUnreadCountFor(auth()->user()); break;
-        case 'job.deleteConversation': $job = new DeleteConversationJob($group, 'test'); $run = fn () => $job->handle(); break;
+            while ($c->get('canLoadOlder')) {
+                $c->call('loadOlder');
+            }
+            $run = function () use ($c, &$component) {
+                $component = $c->call('$refresh');
+            };
+            break;
+        case 'unread.total': $run = fn () => Wirechat::conversationModelClass()::getTotalUnreadCountFor(auth()->user());
+            break;
+        case 'job.deleteConversation': $job = new DeleteConversationJob($group, 'test');
+            $run = fn () => $job->handle();
+            break;
         case 'job.deleteExpired':
             $group->forceFill(['disappearing_duration' => 3600, 'disappearing_started_at' => '2026-01-01'])->saveQuietly();
             auth()->logout();
-            $job = new DeleteExpiredMessagesJob; $run = fn () => $job->handle(); break;
-        case 'members.open': $run = function () use ($group, &$component) { $component = Livewire::test(Members::class, ['conversation' => $group]); }; break;
-        case 'members.search': $c = Livewire::test(Members::class, ['conversation' => $group]); $run = function () use ($c, &$component) { $component = $c->set('search', 'Member'); }; break;
-        case 'group.info': $run = function () use ($group, &$component) { $component = Livewire::test(Info::class, ['conversation' => $group]); }; break;
+            $job = new DeleteExpiredMessagesJob;
+            $run = fn () => $job->handle();
+            break;
+        case 'members.open': $run = function () use ($group, &$component) {
+            $component = Livewire::test(Members::class, ['conversation' => $group]);
+        };
+            break;
+        case 'members.search': $c = Livewire::test(Members::class, ['conversation' => $group]);
+            $run = function () use ($c, &$component) {
+                $component = $c->set('search', 'Member');
+            };
+            break;
+        case 'group.info': $run = function () use ($group, &$component) {
+            $component = Livewire::test(Info::class, ['conversation' => $group]);
+        };
+            break;
         case 'job.notifyParticipants':
             $m = Wirechat::messageModelClass()::withoutGlobalScopes()->where('conversation_id', $group->id)->firstOrFail();
-            $m->created_at = now(); $m->saveQuietly();
-            $job = new NotifyParticipants($group, $m->fresh(), 'test'); $run = fn () => $job->handle(); break;
-        case 'pastMembers.open': $run = function () use ($group, &$component) { $component = Livewire::test(PastMembers::class, ['conversation' => $group]); }; break;
-        case 'banned.open': $run = function () use ($group, &$component) { $component = Livewire::test(Banned::class, ['conversation' => $group]); }; break;
+            $m->created_at = now();
+            $m->saveQuietly();
+            $job = new NotifyParticipants($group, $m->fresh(), 'test');
+            $run = fn () => $job->handle();
+            break;
+        case 'pastMembers.open': $run = function () use ($group, &$component) {
+            $component = Livewire::test(PastMembers::class, ['conversation' => $group]);
+        };
+            break;
+        case 'banned.open': $run = function () use ($group, &$component) {
+            $component = Livewire::test(Banned::class, ['conversation' => $group]);
+        };
+            break;
         case 'joinRequests.open': case 'joinRequests.approveAll':
             $group->group->update(['admins_must_approve_new_members' => true]);
-            foreach (range(1, $n) as $i) { $group->group->requestToJoin(au("Asker $i")); }
-            if ($name === 'joinRequests.open') { $run = function () use ($group, &$component) { $component = Livewire::test(JoinRequests::class, ['conversation' => $group]); }; break; }
-            $c = Livewire::test(JoinRequests::class, ['conversation' => $group]); $run = fn () => $c->call('approveAll'); break;
+            foreach (range(1, $n) as $i) {
+                $group->group->requestToJoin(au("Asker $i"));
+            }
+            if ($name === 'joinRequests.open') {
+                $run = function () use ($group, &$component) {
+                    $component = Livewire::test(JoinRequests::class, ['conversation' => $group]);
+                };
+                break;
+            }
+            $c = Livewire::test(JoinRequests::class, ['conversation' => $group]);
+            $run = fn () => $c->call('approveAll');
+            break;
         case 'messageRequests.drawer':
             testPanelProvider()->messageRequests();
-            foreach (range(1, $n) as $i) { au("Req $i")->sendMessageRequestTo($me); }
+            foreach (range(1, $n) as $i) {
+                au("Req $i")->sendMessageRequestTo($me);
+            }
             test()->actingAs(User::findOrFail($me->id));
-            $run = function () use (&$component) { $component = Livewire::test(Requests::class); }; break;
+            $run = function () use (&$component) {
+                $component = Livewire::test(Requests::class);
+            };
+            break;
         case 'search.newChat':
-            foreach (range(1, $n) as $i) { au("Findme $i"); }
-            $run = fn () => testPanelProvider()->searchUsers('Findme'); break;
+            foreach (range(1, $n) as $i) {
+                au("Findme $i");
+            }
+            $run = fn () => testPanelProvider()->searchUsers('Findme');
+            break;
     }
 
     $r = Rec::run($run, explain: false);

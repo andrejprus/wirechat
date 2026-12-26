@@ -8,6 +8,7 @@
  */
 
 use App\Models\Admin;
+use App\Models\User;
 use Illuminate\Support\Facades\Route;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Panel;
@@ -77,13 +78,13 @@ it('E6 panel for a non-default guard', function () {
 });
 
 it('E7 public $panel property on the user model', function () {
-    $user = (new App\Models\User)->forceFill(['panel' => 'blue']);
+    $user = (new User)->forceFill(['panel' => 'blue']);
     try {
         $r = var_export($user->panel, true);
     } catch (Throwable $e) {
         $r = $e->getMessage();
     }
-    $other = new App\Models\User;
+    $other = new User;
     $other->panel = 'green';
     auditBSay("E7 $r | attributes=".json_encode($other->getAttributes())); // uninitialized-property Error | []
 });

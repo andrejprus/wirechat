@@ -50,7 +50,7 @@ In a clean Laravel 13 host the whole host CSS (Laravel skeleton plus Wirechat) b
 
 ## Observations
 
-- `asset()` URLs for the picker and its data carry no version (`resources/views/livewire/chat/chat.blade.php:15`, `chat/partials/footer.blade.php:86`), so after an upgrade a cached copy can stay in use, depending on the web server's cache headers (WC-VITE-001, STATIC_ANALYSIS_ONLY).
+- `asset()` URLs for the picker and its data carry no version (`resources/views/livewire/chat/chat.blade.php:15`, `resources/views/livewire/chat/partials/footer.blade.php:86`), so after an upgrade a cached copy can stay in use, depending on the web server's cache headers (WC-VITE-001, STATIC_ANALYSIS_ONLY).
 - `resources/js/sw.js` is tracked, contains only the text `existing sw.js content`, and is referenced by nothing (WC-VITE-002).
 - The package layout requires host entries `resources/js/app.js` and `config('wirechat.stylesheet')` (`resources/views/layouts/app.blade.php:48`).
 

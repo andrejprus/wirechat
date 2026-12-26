@@ -9,7 +9,6 @@
  */
 
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Artisan;
 use Wirechat\Wirechat\Tests\TestCase;
 
 class AuditSchemaCase extends TestCase

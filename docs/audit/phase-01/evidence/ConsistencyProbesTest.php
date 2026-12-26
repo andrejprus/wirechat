@@ -10,7 +10,6 @@
 require_once __DIR__.'/QueryAuditCase.php';
 
 use App\Models\User;
-use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
@@ -20,7 +19,6 @@ use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Jobs\DeleteConversationJob;
 use Wirechat\Wirechat\Livewire\Chat\Chat;
 use Wirechat\Wirechat\Livewire\Chats\Chats;
-use Wirechat\Wirechat\Tests\TestCase;
 
 function probe(string $name, array $observed): void
 {

@@ -1,0 +1,255 @@
+{
+  "head": "b93676d",
+  "results": {
+    "WC-ARCH-001": {
+      "status": "present",
+      "evidence": "b-architecture-probes E5 printed middleware ['auth','web'] and E6 returned 302 to /login for the non-default guard panel.",
+      "method": "test"
+    },
+    "WC-ARCH-013": {
+      "status": "present",
+      "evidence": "src/WirechatServiceProvider.php:87-93 registers four commands and DeleteExpiredMessage is not among them.",
+      "method": "code"
+    },
+    "WC-COMPAT-001": {
+      "status": "present",
+      "evidence": "Coordinator queried the registry with composer show -a during this audit: newest wirechat/wirechat is v0.6.0 from the upstream repository.",
+      "method": "test"
+    },
+    "WC-DB-001": {
+      "status": "fixed",
+      "evidence": "LookupIndexTest passes and the query plan uses wirechat_actions_target_type_idx from database/migrations/2026_12_25_000003_add_wirechat_lookup_indexes.php (timings not re-measured; existing hosts must publish and run the migration).",
+      "method": "test"
+    },
+    "WC-DB-002": {
+      "status": "present",
+      "evidence": "src/Livewire/Chat/Chat.php:1658 and :1893 still count the whole history into an unread totalMessageCount and src/Models/Conversation.php:405 still uses latestOfMany.",
+      "method": "code"
+    },
+    "WC-LW-001": {
+      "status": "present",
+      "evidence": "D-livewire-defects.test.php 'LW-001', which asserts the defective behaviour, passes and shows ids 1,3,2 and then 1,3,2,3 after loadNewer.",
+      "method": "test"
+    },
+    "WC-LW-003": {
+      "status": "present",
+      "evidence": "D-livewire-defects.test.php 'LW-003', which asserts the defective behaviour, passes and confirms the author ignores an admin delete event.",
+      "method": "test"
+    },
+    "WC-LW-008": {
+      "status": "present",
+      "evidence": "D-livewire-defects.test.php 'LW-008', which asserts the defective behaviour, passes and confirms the loaded window has no upper bound.",
+      "method": "test"
+    },
+    "WC-QUEUE-001": {
+      "status": "present",
+      "evidence": "E-probes notify_job measured 101, 462 and 913 queries with 10, 50 and 100 publishes for as many recipients.",
+      "method": "test"
+    },
+    "WC-RT-001": {
+      "status": "present",
+      "evidence": "E-probes notify_bytes_1700_chars measured 11788 bytes for Cyrillic and 21988 for emoji, above Reverb's default limit (real Reverb publish not repeated).",
+      "method": "test"
+    },
+    "WC-A11Y-001": {
+      "status": "present",
+      "evidence": "resources/views/livewire/chats/partials/header.blade.php:37, components/button.blade.php:11 and chat/group/info.blade.php:201-241 still remove the outline without a focus-visible style (browser run not repeated).",
+      "method": "code"
+    },
+    "WC-A11Y-002": {
+      "status": "present",
+      "evidence": "resources/views/livewire/chat/partials/body.blade.php has no aria-live or role=\"log\" (browser run not repeated).",
+      "method": "code"
+    },
+    "WC-ACL-001": {
+      "status": "present",
+      "evidence": "routes/web.php:17 and :23 give attachment routes only 'web' middleware, and routes/channels.php:40-66 only passes panel middleware as a channel option.",
+      "method": "code"
+    },
+    "WC-ARCH-002": {
+      "status": "present",
+      "evidence": "b-architecture-probes E7 printed 'Typed property App\\Models\\User::$panel must not be accessed before initialization'.",
+      "method": "test"
+    },
+    "WC-ARCH-007": {
+      "status": "present",
+      "evidence": "b-architecture-probes E4 printed current=e4b while the primary colour stayed A-ONLY after switching panels.",
+      "method": "test"
+    },
+    "WC-CACHE-001": {
+      "status": "fixed",
+      "evidence": "InvitePreviewCacheTest 'an invite preview is not kept beyond the request or job' passes with the scoped src/Support/InviteLookups.php, whereas the old E probe renames within one scope and cannot detect the fix.",
+      "method": "test"
+    },
+    "WC-CI-001": {
+      "status": "present",
+      "evidence": "git ls-files at b93676d lists nothing under .github/.",
+      "method": "code"
+    },
+    "WC-COMPAT-005": {
+      "status": "present",
+      "evidence": "README.md at b93676d contains no composer require wirechat/wirechat step and mentions wirechat:install only for stylesheets and assets (README.md:28).",
+      "method": "code"
+    },
+    "WC-COMPAT-006": {
+      "status": "present",
+      "evidence": "src/Support/Like.php:37-52 folds case only when foldsOn() (SQLite) and otherwise applies plain like to the column; the PostgreSQL run was not repeated.",
+      "method": "code"
+    },
+    "WC-COMPAT-007": {
+      "status": "present",
+      "evidence": "The lookup-in-outer-transaction logic of src/Traits/InteractsWithWirechat.php is unchanged since b7e36f4 (locking branch at lines 299-323); the MariaDB 11.8.9 run was not repeated.",
+      "method": "code"
+    },
+    "WC-DB-003": {
+      "status": "fixed",
+      "evidence": "LookupIndexTest shows participant_id lookups on messages and reactions use the new indexes of migration 2026_12_25_000003 (existing hosts must publish and run it).",
+      "method": "test"
+    },
+    "WC-DB-004": {
+      "status": "present",
+      "evidence": "src/Jobs/DeleteExpiredMessagesJob.php:51-82 still uses unchunked get() and per-row forceDelete with no transaction.",
+      "method": "code"
+    },
+    "WC-DB-007": {
+      "status": "present",
+      "evidence": "ConsistencyProbesTest create_group_not_atomic observed 1 conversation, 1 group and 0 participants after an injected failure.",
+      "method": "test"
+    },
+    "WC-DB-010": {
+      "status": "present",
+      "evidence": "ConsistencyProbesTest suite_foreign_keys observed suite_default 0.",
+      "method": "test"
+    },
+    "WC-DB-013": {
+      "status": "present",
+      "evidence": "database/migrations/2024_11_01_000003_create_wirechat_participants_table.php:29 keeps unsignedBigInteger participantable_id and src/Console/Commands/UpgradeMorphColumns.php:34-40 covers only actions and attachments.",
+      "method": "code"
+    },
+    "WC-JS-001": {
+      "status": "present",
+      "evidence": "resources/views/components/live.blade.php:21-26 subscribes and only calls stopListening, never leaving the channel (browser run not repeated).",
+      "method": "code"
+    },
+    "WC-JS-002": {
+      "status": "not_checked",
+      "evidence": "This intermittent browser error cannot be confirmed by reading code and the browser reproduction was not run.",
+      "method": "code"
+    },
+    "WC-JS-003": {
+      "status": "present",
+      "evidence": "The per-message markup in chat/partials/body.blade.php and components/dropdown.blade.php (x-data, click.outside, x-anchor at lines 4-10) is unchanged since b7e36f4; listener counts were not re-measured.",
+      "method": "code"
+    },
+    "WC-LW-002": {
+      "status": "present",
+      "evidence": "D-livewire-defects.test.php 'LW-002', which asserts the defective behaviour, passes and confirms canLoadNewer stays true after deleting the newest message.",
+      "method": "test"
+    },
+    "WC-LW-004": {
+      "status": "present",
+      "evidence": "D-livewire-defects.test.php 'LW-004', which asserts the defective behaviour, passes and observes unread 0 while canLoadNewer is still true.",
+      "method": "test"
+    },
+    "WC-LW-005": {
+      "status": "present",
+      "evidence": "D-livewire-defects.test.php 'LW-005', which asserts the defective behaviour, passes and keeps a single Today group after midnight and merges newer messages into the older day.",
+      "method": "test"
+    },
+    "WC-LW-007": {
+      "status": "present",
+      "evidence": "D-livewire-defects.test.php 'LW-007', which asserts the defective behaviour, passes and measures 12 queries for 1 day group and 21 for 10.",
+      "method": "test"
+    },
+    "WC-LW-009": {
+      "status": "present",
+      "evidence": "D-livewire-defects.test.php 'LW-009', which asserts the defective behaviour, passes and confirms catch-up stays off after a jump.",
+      "method": "test"
+    },
+    "WC-LW-013": {
+      "status": "present",
+      "evidence": "src/Livewire/Chat/Chat.php:276 dispatches refresh to Chats while src/Livewire/Chats/Chats.php:151 also refreshes on NotifyParticipant.",
+      "method": "code"
+    },
+    "WC-LW-014": {
+      "status": "present",
+      "evidence": "src/Livewire/Chats/Chats.php:48 and :204 keep every loaded id and :264-265 reload that many rows.",
+      "method": "code"
+    },
+    "WC-LW-016": {
+      "status": "present",
+      "evidence": "Send and broadcast paths remain in Chat.php, src/Traits/InteractsWithWirechat.php:569-592 and src/Livewire/Chat/Group/Links/Send.php:162-184, and Chat.php has 2145 lines.",
+      "method": "code"
+    },
+    "WC-ORM-001": {
+      "status": "present",
+      "evidence": "src/Models/Message.php:182 still adds WithoutRemovedMessages, which depends on auth() (src/Models/Scopes/WithoutRemovedMessages.php:29-99).",
+      "method": "code"
+    },
+    "WC-PERF-001": {
+      "status": "present",
+      "evidence": "The list id query in src/Livewire/Chats/Chats.php:260-285 has the same shape, starting from all conversations filtered by whereHasParticipant, but its plan and timing with the new index were not re-measured.",
+      "method": "code"
+    },
+    "WC-PHP-001": {
+      "status": "present",
+      "evidence": "src/Livewire/Chat/Chat.php is 2145 lines.",
+      "method": "code"
+    },
+    "WC-PHP-002": {
+      "status": "present",
+      "evidence": "src/Traits/InteractsWithWirechat.php:569-592 and the send methods of src/Livewire/Chat/Chat.php remain two implementations that each catch Throwable.",
+      "method": "code"
+    },
+    "WC-QUEUE-002": {
+      "status": "present",
+      "evidence": "git grep at b93676d finds no worker queue or expiry schedule instructions in README.md, CHANGELOG.md, TASKS.md or docs/livewire.",
+      "method": "code"
+    },
+    "WC-QUEUE-003": {
+      "status": "present",
+      "evidence": "E-probes send_in_rolled_back_tx recorded BroadcastEvent and NotifyParticipants dispatched at transaction level 1 with 0 messages after rollback.",
+      "method": "test"
+    },
+    "WC-RT-003": {
+      "status": "present",
+      "evidence": "E-probes broadcasting_false_publishes observed MessageCreated and NotifyParticipant still published.",
+      "method": "test"
+    },
+    "WC-RT-004": {
+      "status": "present",
+      "evidence": "E-probes accept_with_broken_broadcaster still throws BroadcastException after the accept is committed (only touch() was rescued).",
+      "method": "test"
+    },
+    "WC-SEARCH-001": {
+      "status": "present",
+      "evidence": "ConsistencyProbesTest search_shapes still shows an unconditional select distinct participantable_type from wirechat_participants.",
+      "method": "test"
+    },
+    "WC-STORAGE-001": {
+      "status": "present",
+      "evidence": "E-probes delete_conversation_rolled_back observed the attachment row kept but its file gone.",
+      "method": "test"
+    },
+    "WC-STORAGE-003": {
+      "status": "present",
+      "evidence": "E-probes create_group_disk_refuses observed a cover row with file_path \"0\".",
+      "method": "test"
+    },
+    "WC-TEST-001": {
+      "status": "present",
+      "evidence": "tests/TestCase.php:48 still hardcodes the sqlite driver and there is no CI matrix.",
+      "method": "code"
+    },
+    "WC-TEST-003": {
+      "status": "present",
+      "evidence": "tests/ only publishes the upgrade stubs and tests the expiry job, never running wirechat:delete-expired or the stubs on populated tables, and tests/JavaScript still has two files.",
+      "method": "code"
+    },
+    "WC-TEST-004": {
+      "status": "present",
+      "evidence": "SQLite-specific lock and SQL matching remains, and the new case in tests/Feature/Security/SecondPassTest.php also matches double-quoted SQL.",
+      "method": "code"
+    }
+  }
+}

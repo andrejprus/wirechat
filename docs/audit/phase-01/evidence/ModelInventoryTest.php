@@ -7,8 +7,8 @@
 
 require_once __DIR__.'/QueryAuditCase.php';
 
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\Relation;
+use Illuminate\Support\Str;
 
 uses(QueryAuditCase::class);
 
@@ -63,7 +63,7 @@ it('inventories models', function () {
             'relations' => $relations,
             'accessors_mutators' => $accessors,
             'boot_hooks' => $events,
-            'config_override_key' => config('wirechat.models.'.\Illuminate\Support\Str::snake(class_basename($class))) ?: null,
+            'config_override_key' => config('wirechat.models.'.Str::snake(class_basename($class))) ?: null,
         ];
     }
     file_put_contents(getenv('AUDIT_OUT').'/models.json', json_encode($out, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES)."\n");

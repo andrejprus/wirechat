@@ -7,9 +7,7 @@
  */
 
 use Illuminate\Support\Facades\File;
-use Livewire\Attributes\Computed;
 use Livewire\Attributes\Locked;
-use Livewire\Attributes\On;
 use Livewire\Component;
 
 test('writes the component inventory', function () {

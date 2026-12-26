@@ -1,0 +1,37 @@
+./composer.json has been updated
+Running composer update wirechat/wirechat
+Loading composer repositories with package information
+Updating dependencies
+Lock file operations: 2 installs, 0 updates, 0 removals
+  - Locking livewire/livewire (v4.4.13)
+  - Locking wirechat/wirechat (dev-b7e36f471ae90a238f90cfc2d9514b4a860e9d72 b7e36f4)
+Writing lock file
+Installing dependencies from lock file (including require-dev)
+Package operations: 2 installs, 0 updates, 0 removals
+  - Installing livewire/livewire (v4.4.13): Extracting archive
+  - Installing wirechat/wirechat (dev-b7e36f471ae90a238f90cfc2d9514b4a860e9d72 b7e36f4): Mirroring from <scratch>/base
+1 package suggestions were added by new dependencies, use `composer suggest` to see details.
+Generating optimized autoload files
+> Illuminate\Foundation\ComposerScripts::postAutoloadDump
+> @php artisan package:discover --ansi
+
+ INFO Discovering packages.
+
+ laravel/pail .. DONE
+ laravel/pao .. DONE
+ laravel/tinker .. DONE
+ livewire/livewire .. DONE
+ nesbot/carbon .. DONE
+ nunomaduro/collision .. DONE
+ nunomaduro/termwind .. DONE
+ wirechat/wirechat .. DONE
+
+80 packages you are using are looking for funding.
+Use the `composer fund` command to find out more!
+> @php artisan vendor:publish --tag=laravel-assets --ansi --force
+
+ INFO Publishing [laravel-assets] assets.
+
+ Copying directory [vendor/wirechat/wirechat/dist] to [public/vendor/wirechat]  DONE
+
+No security vulnerability advisories found.

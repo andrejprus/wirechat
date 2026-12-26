@@ -4,7 +4,7 @@ Baseline `b7e36f4`. Clean host: `composer create-project laravel/laravel` (Larav
 
 ## Which code `composer require wirechat/wirechat` installs (VERIFIED, 2026-12-25)
 
-Packagist serves `wirechat/wirechat` v0.6.0 from the upstream repository (`php ^8.2`, Laravel 11-13, Livewire 3 or 4). This tree has other requirements (PHP 8.6, Laravel 13, Livewire 4), the same package name, no tag, and no README instruction for installing it. A dry run in the clean host locked the upstream v0.6.0. Installing this code needs a `repositories` entry and a `@dev` (or tag) constraint (WC-COMPAT-001).
+Packagist serves `wirechat/wirechat` v0.6.0 from the upstream repository (`php ^8.2`, Laravel 11-13, Livewire 3 or 4). This tree has other requirements (PHP 8.6, Laravel 13, Livewire 4), the same package name, no tag (in the local clones), and no README instruction for installing it. A dry run in the clean host locked the upstream v0.6.0. Installing this code needs a `repositories` entry and a `@dev` (or tag) constraint (WC-COMPAT-001).
 
 ## What `README.md` documents against what was needed
 
@@ -58,7 +58,7 @@ sequenceDiagram
 | `config:cache`, `route:cache`, `view:cache` | exit 0; pages 200 afterwards; both panel broadcast channels still registered |
 | `wirechat:setup-notifications` | creates `public/js/wirechat/sw.js` and `public/sw.js` |
 | `Conversation::factory()` in the host | `Class "...Database\Factories\ConversationFactory" not found` (WC-COMPAT-003) |
-| Realtime, browser rendering, widget mode in the host | NOT_TESTED |
+| Page request before `npm run build`; realtime, browser rendering, widget mode in the host | NOT_TESTED |
 | Upgrade from upstream 0.6.x data | NOT_TESTED |
 
 The host's npm install and build succeeded with its default packages (Tailwind 4, Vite 8). The stylesheet import added by the installer worked unchanged.
@@ -72,9 +72,10 @@ The host's npm install and build succeeded with its default packages (Tailwind 4
 | Axis | Tested | Status |
 | --- | --- | --- |
 | PHP 8.6.0 | yes | VERIFIED |
-| Laravel 13.49.0 / 13.47.0 | suite / lowest resolution | see 27 |
+| Laravel 13.49.0 and 13.47.0 (lowest) | full suite | VERIFIED |
 | Livewire 4.4.13 | yes (both lowest and latest) | VERIFIED |
-| SQLite, MariaDB 11.8, PostgreSQL 17.2 | see 27 | |
+| SQLite 3.45 | full suite | VERIFIED |
+| MariaDB 11.8, PostgreSQL 17.2 | 315-test subset (27); migrations run | VERIFIED_WITH_LIMITATIONS; WC-COMPAT-006, -007 |
 | MySQL | no binary | NOT_TESTED |
 
 ## Strengths

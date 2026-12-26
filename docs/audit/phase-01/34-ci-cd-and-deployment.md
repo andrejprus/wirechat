@@ -8,17 +8,17 @@
 | Dependabot / Renovate | no | nothing |
 | `.githooks/` | no | nothing |
 | Dockerfile / compose | no | nothing |
-| Release tags | none in the repository | nothing |
+| Release tags | none in the local clones (remote not checked) | nothing |
 | `composer.json` scripts | yes | see below |
 
-- `post-install-cmd` and `post-update-cmd` run `git config core.hooksPath .githooks || true` (`composer.json:66-71`). The directory does not exist. A contributor who runs `composer install` therefore has Git look for hooks in a missing directory: the hooks in `.git/hooks` stop running, silently (WC-CI-002).
-- `composer test` runs `pest --parallel`, then `pint` in **write** mode, then `phpstan analyse` (`composer.json:83-87`). `README.md` recommends it as a pre-pull-request check (WC-CI-003).
+- `post-install-cmd` and `post-update-cmd` run `git config core.hooksPath .githooks || true` (`composer.json:64-69`). The directory does not exist. A contributor who runs `composer install` therefore has Git look for hooks in a missing directory: the hooks in `.git/hooks` stop running, silently (WC-CI-002).
+- `composer test` runs `pest --parallel`, then `pint` in **write** mode, then `phpstan analyse` (`composer.json:79-83`). `README.md` recommends it as a pre-pull-request check (WC-CI-003).
 - `post-autoload-dump` runs Testbench `package:purge-skeleton` and `package:discover` (root package only).
 - `tests/JavaScript/*.mjs` (23 tests, pass with `node --test`) is wired to no npm or Composer script, so nothing runs it (WC-CI-004).
 - `scripts/verify-preview.sh`, `verify-realtime.php`, `verify-sqlite.mjs` check the local demo; not run by this agent (NOT_TESTED).
 - `npm run build` must be run by hand and `dist/` committed; no check that `dist/` matches `package-lock.json`. At the SHA it does (see 15).
 
-`CHANGELOG.md` mentions earlier workflow fixes on upstream branches, but no workflow exists in this tree. WC-CI-001.
+No workflow exists in this tree (WC-CI-001).
 
 ## Deployment requirements for a host (STATIC_ANALYSIS_ONLY unless noted)
 

@@ -1,835 +1,837 @@
 [
- {
-  "id": "WC-ARCH-001",
-  "title": "Panel for a non-default guard cannot be served: 'auth' middleware is always prepended",
-  "category": "architecture",
-  "priority": "P1",
-  "confidence": "CONFIRMED",
-  "verification_status": "VERIFIED",
-  "commit": "b7e36f471ae90a238f90cfc2d9514b4a860e9d72",
-  "files": [
-   {
-    "path": "src/Panel/Concerns/HasMiddleware.php",
-    "lines": "14-30"
-   },
-   {
-    "path": "routes/web.php",
-    "lines": "60-72"
-   }
-  ],
-  "class": "Wirechat\\Wirechat\\Panel",
-  "method": "middleware",
-  "evidence": [
-   "evidence/b-architecture-probes.test.php E5,E6: middleware=['auth','auth:admin'], status 302 /login"
-  ],
-  "reproduction_steps": [
-   "register panel guards(['admin'])->middleware(['auth:admin'])",
-   "log in on guard admin only",
-   "GET the panel path"
-  ],
-  "root_cause": "default middleware merged, never replaceable; guards() is not applied to page routes",
-  "current_behavior": "middleware() only appends to ['auth']; guards(['admin'])->middleware(['auth:admin']) redirects a user signed in on the admin guard only to /login",
-  "expected_behavior": "A panel restricted to another guard admits users of that guard",
-  "user_impact": "Multi-guard hosts cannot open the chat without also being logged in on the default guard",
-  "performance_impact": "",
-  "maintenance_impact": "",
-  "compatibility_impact": "Documented multi-auth feature does not work for HTTP pages; existing tests cover components and attachment requests, not page routes",
-  "recommendation": "Let panel middleware replace the default auth entry, or derive auth:<guards> from guards(), keeping 'auth' when nothing is configured; then verify components that call auth() on the same guard",
-  "alternatives": [],
-  "effort": "M",
-  "dependencies": [],
-  "suggested_phase": "22",
-  "acceptance_criteria": [
-   "HTTP test: admin-guard-only user gets 200 on the admin panel",
-   "default-guard panels unchanged"
-  ],
-  "regression_tests": [
-   "panel page + Livewire update with a non-default guard"
-  ]
- },
- {
-  "id": "WC-ARCH-002",
-  "title": "InteractsWithWirechat adds a public typed $panel property to the host user model",
-  "category": "compatibility",
-  "priority": "P2",
-  "confidence": "CONFIRMED",
-  "verification_status": "VERIFIED",
-  "commit": "b7e36f471ae90a238f90cfc2d9514b4a860e9d72",
-  "files": [
-   {
-    "path": "src/Traits/InteractsWithPanel.php",
-    "lines": "11-13"
-   },
-   {
-    "path": "src/Traits/InteractsWithWirechat.php",
-    "lines": "46-46"
-   }
-  ],
-  "class": "Wirechat\\Wirechat\\Traits\\InteractsWithPanel",
-  "method": null,
-  "evidence": [
-   "evidence/b-architecture-probes.test.php E7"
-  ],
-  "reproduction_steps": [
-   "(new User)->forceFill(['panel'=>'x'])->panel"
-  ],
-  "root_cause": "trait shared by jobs/events and the user model",
-  "current_behavior": "On a user model, a 'panel' column/attribute/relation is unreachable: reading $user->panel throws 'must not be accessed before initialization'; assigning it sets the property and is not persisted",
-  "expected_behavior": "The trait does not claim generic property names on host models",
-  "user_impact": "Hosts with a panel attribute get a fatal error or silent data loss on assignment",
-  "performance_impact": "",
-  "maintenance_impact": "",
-  "compatibility_impact": "Changing the property is itself a small API change",
-  "recommendation": "Move panel state off the model (parameter or protected, specifically named property) while keeping resolvePanel()/getPanel() compatible",
-  "alternatives": [],
-  "effort": "S",
-  "dependencies": [],
-  "suggested_phase": "03",
-  "acceptance_criteria": [
-   "$user->panel behaves as a normal Eloquent attribute"
-  ],
-  "regression_tests": [
-   "user model with a panel attribute"
-  ]
- },
- {
-  "id": "WC-ARCH-003",
-  "title": "Delete cascades use the default DB connection while models may use another",
-  "category": "architecture",
-  "priority": "P3",
-  "confidence": "MEDIUM",
-  "verification_status": "STATIC_ANALYSIS_ONLY",
-  "commit": "b7e36f471ae90a238f90cfc2d9514b4a860e9d72",
-  "files": [
-   {
-    "path": "src/Models/Conversation.php",
-    "lines": "112-126"
-   },
-   {
-    "path": "src/Models/Message.php",
-    "lines": "208-214"
-   },
-   {
-    "path": "src/Models/Participant.php",
-    "lines": "130-137"
-   }
-  ],
-  "class": null,
-  "method": null,
-  "evidence": [
-   "grep DB::transaction"
-  ],
-  "reproduction_steps": [],
-  "root_cause": null,
-  "current_behavior": "DB::transaction() wraps the cascades; with an overridden model on a non-default connection the cascade is not atomic",
-  "expected_behavior": "Transaction on the model's connection, as WriteTransaction does",
-  "user_impact": "",
-  "performance_impact": "",
-  "maintenance_impact": "",
-  "compatibility_impact": "none on default setups",
-  "recommendation": "Use $model->getConnection()->transaction()",
-  "alternatives": [],
-  "effort": "XS",
-  "dependencies": [],
-  "suggested_phase": "18",
-  "acceptance_criteria": [
-   "cascade rolls back on a secondary connection"
-  ],
-  "regression_tests": [
-   "model override with second sqlite connection, forced failure mid-cascade"
-  ]
- },
- {
-  "id": "WC-ARCH-004",
-  "title": "Unknown panel ids silently resolve to the default panel; getPanel() without argument throws TypeError",
-  "category": "architecture",
-  "priority": "P3",
-  "confidence": "CONFIRMED",
-  "verification_status": "VERIFIED",
-  "commit": "b7e36f471ae90a238f90cfc2d9514b4a860e9d72",
-  "files": [
-   {
-    "path": "src/PanelRegistry.php",
-    "lines": "53-104"
-   },
-   {
-    "path": "src/Services/WirechatService.php",
-    "lines": "70-73"
-   }
-  ],
-  "class": null,
-  "method": null,
-  "evidence": [
-   "evidence/b-architecture-probes.test.php E1,E2"
-  ],
-  "reproduction_steps": [],
-  "root_cause": null,
-  "current_behavior": "get('typo') and setCurrent('typo') use the default panel; the 404 branch in EnsureWirechatPanelAccess is unreachable; getPanel() fails with TypeError",
-  "expected_behavior": "Unknown id is an error (or logged); optional argument means default panel",
-  "user_impact": "",
-  "performance_impact": "",
-  "maintenance_impact": "Misconfiguration runs under another panel's policy without any signal",
-  "compatibility_impact": "Callers may rely on the fallback",
-  "recommendation": "Return null/throw for unknown ids in internal callers; handle null in get()",
-  "alternatives": [],
-  "effort": "S",
-  "dependencies": [],
-  "suggested_phase": "03",
-  "acceptance_criteria": [
-   "getPanel() returns the default panel",
-   "unknown id is observable"
-  ],
-  "regression_tests": [
-   "registry unit tests for both"
-  ]
- },
- {
-  "id": "WC-ARCH-005",
-  "title": "Two panels with the same path silently overwrite each other's routes",
-  "category": "architecture",
-  "priority": "P3",
-  "confidence": "CONFIRMED",
-  "verification_status": "VERIFIED",
-  "commit": "b7e36f471ae90a238f90cfc2d9514b4a860e9d72",
-  "files": [
-   {
-    "path": "routes/web.php",
-    "lines": "35-85"
-   },
-   {
-    "path": "src/PanelRegistry.php",
-    "lines": "27-50"
-   }
-  ],
-  "class": null,
-  "method": null,
-  "evidence": [
-   "evidence/b-architecture-probes.test.php E3"
-  ],
-  "reproduction_steps": [],
-  "root_cause": null,
-  "current_behavior": "Registration accepts duplicate paths; only the later panel's routes remain",
-  "expected_behavior": "Boot fails or warns",
-  "user_impact": "",
-  "performance_impact": "",
-  "maintenance_impact": "",
-  "compatibility_impact": "",
-  "recommendation": "Validate path uniqueness at registration",
-  "alternatives": [],
-  "effort": "XS",
-  "dependencies": [],
-  "suggested_phase": "03",
-  "acceptance_criteria": [
-   "duplicate path raises a clear exception"
-  ],
-  "regression_tests": [
-   "PanelTest duplicate path"
-  ]
- },
- {
-  "id": "WC-ARCH-006",
-  "title": "Default empty panel path registers a root catch-all /{conversation}",
-  "category": "architecture",
-  "priority": "P3",
-  "confidence": "HIGH",
-  "verification_status": "VERIFIED_WITH_LIMITATIONS",
-  "commit": "b7e36f471ae90a238f90cfc2d9514b4a860e9d72",
-  "files": [
-   {
-    "path": "src/Panel/Concerns/HasRoutes.php",
-    "lines": "30-31"
-   },
-   {
-    "path": "routes/web.php",
-    "lines": "74-84"
-   }
-  ],
-  "class": null,
-  "method": null,
-  "evidence": [
-   "evidence/b-architecture-probes.test.php E8"
-  ],
-  "reproduction_steps": [],
-  "root_cause": null,
-  "current_behavior": "A panel without path() captures single-segment URLs such as /dashboard (observed in the test app for a route registered after the package)",
-  "expected_behavior": "Safe default (path = id) or a numeric/uuid constraint on {conversation}",
-  "user_impact": "Host routes can be shadowed",
-  "performance_impact": "",
-  "maintenance_impact": "",
-  "compatibility_impact": "",
-  "recommendation": "Constrain the parameter and document path(); generated stubs already set path",
-  "alternatives": [],
-  "effort": "S",
-  "dependencies": [],
-  "suggested_phase": "03",
-  "acceptance_criteria": [
-   "/dashboard reaches the host route with a path-less panel"
-  ],
-  "regression_tests": [
-   "route resolution test"
-  ]
- },
- {
-  "id": "WC-ARCH-007",
-  "title": "Current panel and merged panel colours persist across requests in long-lived processes",
-  "category": "architecture",
-  "priority": "P2",
-  "confidence": "MEDIUM",
-  "verification_status": "VERIFIED_WITH_LIMITATIONS",
-  "commit": "b7e36f471ae90a238f90cfc2d9514b4a860e9d72",
-  "files": [
-   {
-    "path": "src/PanelRegistry.php",
-    "lines": "53-60"
-   },
-   {
-    "path": "src/Services/ColorService.php",
-    "lines": "1-70"
-   },
-   {
-    "path": "src/WirechatServiceProvider.php",
-    "lines": "223-225"
-   }
-  ],
-  "class": null,
-  "method": null,
-  "evidence": [
-   "evidence/b-architecture-probes.test.php E4",
-   "static: no reset hook"
-  ],
-  "reproduction_steps": [],
-  "root_cause": null,
-  "current_behavior": "currentPanel is singleton state never reset; setCurrent() writes panel colours into a global map (reproduced in one process); Octane not run",
-  "expected_behavior": "Per-request panel state does not leak",
-  "user_impact": "Wrong theme or panel options on pages without panel middleware under Octane",
-  "performance_impact": "",
-  "maintenance_impact": "",
-  "compatibility_impact": "",
-  "recommendation": "Reset on request/job boundaries; do not merge panel colours into the global map (ColorService::all already merges the current panel)",
-  "alternatives": [],
-  "effort": "S",
-  "dependencies": [],
-  "suggested_phase": "03",
-  "acceptance_criteria": [
-   "two sequential requests on different panels in one worker are independent"
-  ],
-  "regression_tests": [
-   "sequential request test without app refresh"
-  ]
- },
- {
-  "id": "WC-ARCH-008",
-  "title": "Panel::routes() is accepted but never registered",
-  "category": "architecture",
-  "priority": "P3",
-  "confidence": "CONFIRMED",
-  "verification_status": "STATIC_ANALYSIS_ONLY",
-  "commit": "b7e36f471ae90a238f90cfc2d9514b4a860e9d72",
-  "files": [
-   {
-    "path": "src/Panel/Concerns/HasRoutes.php",
-    "lines": "118-142"
-   }
-  ],
-  "class": null,
-  "method": null,
-  "evidence": [
-   "grep getRoutes: only the trait"
-  ],
-  "reproduction_steps": [],
-  "root_cause": null,
-  "current_behavior": "Closures passed to routes() are stored; getRoutes() has no caller",
-  "expected_behavior": "Routes are registered or the method is deprecated",
-  "user_impact": "Custom panel routes silently do not exist",
-  "performance_impact": "",
-  "maintenance_impact": "",
-  "compatibility_impact": "",
-  "recommendation": "Invoke inside the panel route group, or remove with deprecation",
-  "alternatives": [],
-  "effort": "XS",
-  "dependencies": [],
-  "suggested_phase": "03",
-  "acceptance_criteria": [
-   "routes() closure yields a route, or a deprecation notice"
-  ],
-  "regression_tests": [
-   "PanelTest route registration"
-  ]
- },
- {
-  "id": "WC-ARCH-009",
-  "title": "attachments(false) does not disable attachments enabled earlier",
-  "category": "architecture",
-  "priority": "P3",
-  "confidence": "CONFIRMED",
-  "verification_status": "VERIFIED",
-  "commit": "b7e36f471ae90a238f90cfc2d9514b4a860e9d72",
-  "files": [
-   {
-    "path": "src/Panel/Concerns/HasAttachments.php",
-    "lines": "25-36"
-   }
-  ],
-  "class": null,
-  "method": null,
-  "evidence": [
-   "evidence/b-architecture-probes.test.php E9"
-  ],
-  "reproduction_steps": [],
-  "root_cause": null,
-  "current_behavior": "false leaves fileAttachments and mediaAttachments true, so hasAttachments() and uploads stay enabled",
-  "expected_behavior": "attachments(false) disables attachments",
-  "user_impact": "A host overriding a shared configuration keeps uploads on",
-  "performance_impact": "",
-  "maintenance_impact": "",
-  "compatibility_impact": "Behaviour change for code relying on the quirk",
-  "recommendation": "Assign all three flags for every value",
-  "alternatives": [],
-  "effort": "XS",
-  "dependencies": [],
-  "suggested_phase": "03",
-  "acceptance_criteria": [
-   "hasAttachments() false after attachments(false)"
-  ],
-  "regression_tests": [
-   "PanelTest toggle sequence"
-  ]
- },
- {
-  "id": "WC-ARCH-010",
-  "title": "Group member limit depends on the request's current panel, not on the group",
-  "category": "architecture",
-  "priority": "P3",
-  "confidence": "HIGH",
-  "verification_status": "STATIC_ANALYSIS_ONLY",
-  "commit": "b7e36f471ae90a238f90cfc2d9514b4a860e9d72",
-  "files": [
-   {
-    "path": "src/Models/Conversation.php",
-    "lines": "222-241"
-   }
-  ],
-  "class": "Wirechat\\Wirechat\\Models\\Conversation",
-  "method": "ensureGroupHasRoom",
-  "evidence": [],
-  "reproduction_steps": [],
-  "root_cause": null,
-  "current_behavior": "addParticipant/join from console, queue or host code use the default panel's limit (none if no default)",
-  "expected_behavior": "Documented and deterministic limit",
-  "user_impact": "",
-  "performance_impact": "",
-  "maintenance_impact": "",
-  "compatibility_impact": "",
-  "recommendation": "Allow passing the panel/limit; document the default",
-  "alternatives": [],
-  "effort": "S",
-  "dependencies": [],
-  "suggested_phase": "13",
-  "acceptance_criteria": [
-   "limit used by server-side calls is documented and tested"
-  ],
-  "regression_tests": [
-   "addParticipant under two panels with different limits"
-  ]
- },
- {
-  "id": "WC-ARCH-011",
-  "title": "Distribution archive ships internal project files and tracked .DS_Store",
-  "category": "packaging",
-  "priority": "P4",
-  "confidence": "CONFIRMED",
-  "verification_status": "VERIFIED",
-  "commit": "b7e36f471ae90a238f90cfc2d9514b4a860e9d72",
-  "files": [
-   {
-    "path": ".gitattributes",
-    "lines": "1-28"
-   }
-  ],
-  "class": null,
-  "method": null,
-  "evidence": [
-   "git archive HEAD | tar -t"
-  ],
-  "reproduction_steps": [],
-  "root_cause": null,
-  "current_behavior": "git archive includes TASKS.md, GATES.md, AGENTS.md, docs/, phpunit.xml, phpstan.neon, composer.lock, preview PNG, a demo factory and seeder, src/.DS_Store, database/.DS_Store",
-  "expected_behavior": "Only package files are distributed",
-  "user_impact": "",
-  "performance_impact": "",
-  "maintenance_impact": "",
-  "compatibility_impact": "",
-  "recommendation": "Extend export-ignore, untrack .DS_Store",
-  "alternatives": [],
-  "effort": "XS",
-  "dependencies": [],
-  "suggested_phase": "04",
-  "acceptance_criteria": [
-   "archive list matches an allowlist"
-  ],
-  "regression_tests": [
-   "extend PackageBoundaryTest to the archive"
-  ]
- },
- {
-  "id": "WC-ARCH-012",
-  "title": "Legacy WirechatService accessors report values that differ from the panel configuration",
-  "category": "architecture",
-  "priority": "P3",
-  "confidence": "CONFIRMED",
-  "verification_status": "STATIC_ANALYSIS_ONLY",
-  "commit": "b7e36f471ae90a238f90cfc2d9514b4a860e9d72",
-  "files": [
-   {
-    "path": "src/Services/WirechatService.php",
-    "lines": "150-236"
-   }
-  ],
-  "class": null,
-  "method": null,
-  "evidence": [
-   "public-api.json config-key-unshipped"
-  ],
-  "reproduction_steps": [],
-  "root_cause": null,
-  "current_behavior": "Public maxGroupMembers() returns config default 1000 (panel: 50), messagesQueue() 'default' (panel: 'messages'); keys are not shipped; no src consumer found",
-  "expected_behavior": "Removed or delegating to the current panel, deprecated",
-  "user_impact": "",
-  "performance_impact": "",
-  "maintenance_impact": "",
-  "compatibility_impact": "Public methods: deprecate first",
-  "recommendation": "Deprecate and delegate",
-  "alternatives": [],
-  "effort": "XS",
-  "dependencies": [],
-  "suggested_phase": "03",
-  "acceptance_criteria": [
-   "accessors agree with the panel or are deprecated"
-  ],
-  "regression_tests": [
-   "WirechatServiceTest"
-  ]
- },
- {
-  "id": "WC-PHP-001",
-  "title": "Chat Livewire component holds nine responsibilities in 2,144 lines",
-  "category": "maintainability",
-  "priority": "P2",
-  "confidence": "CONFIRMED",
-  "verification_status": "STATIC_ANALYSIS_ONLY",
-  "commit": "b7e36f471ae90a238f90cfc2d9514b4a860e9d72",
-  "files": [
-   {
-    "path": "src/Livewire/Chat/Chat.php",
-    "lines": "1-2144"
-   }
-  ],
-  "class": "Wirechat\\Wirechat\\Livewire\\Chat\\Chat",
-  "method": null,
-  "evidence": [
-   "inventories/files.json"
-  ],
-  "reproduction_steps": [],
-  "root_cause": null,
-  "current_behavior": "82 methods, 55 imports: sending, uploads, pagination, events, requests, invites, lifecycle",
-  "expected_behavior": "Domain work behind small collaborators; component keeps state and authorization",
-  "user_impact": "",
-  "performance_impact": "",
-  "maintenance_impact": "High change risk and review cost",
-  "compatibility_impact": "",
-  "recommendation": "Follow the extraction order in 06-php-code-quality.md",
-  "alternatives": [],
-  "effort": "XL",
-  "dependencies": [],
-  "suggested_phase": "05",
-  "acceptance_criteria": [
-   "public methods/properties unchanged",
-   "existing ChatTest passes unchanged"
-  ],
-  "regression_tests": [
-   "characterisation tests listed in 06"
-  ]
- },
- {
-  "id": "WC-PHP-002",
-  "title": "Two divergent implementations announce a sent message; both swallow errors",
-  "category": "maintainability",
-  "priority": "P2",
-  "confidence": "CONFIRMED",
-  "verification_status": "STATIC_ANALYSIS_ONLY",
-  "commit": "b7e36f471ae90a238f90cfc2d9514b4a860e9d72",
-  "files": [
-   {
-    "path": "src/Livewire/Chat/Chat.php",
-    "lines": "1366-1408"
-   },
-   {
-    "path": "src/Traits/InteractsWithWirechat.php",
-    "lines": "569-600"
-   }
-  ],
-  "class": null,
-  "method": null,
-  "evidence": [
-   "source"
-  ],
-  "reproduction_steps": [],
-  "root_cause": null,
-  "current_behavior": "Trait path catches Throwable with an empty body; component path logs the message only; if no panel is resolved the trait passes null into the events, which resolve the default",
-  "expected_behavior": "One announcer that reports failures",
-  "user_impact": "Broadcast/notification failures from sendMessageTo() leave no trace",
-  "performance_impact": "",
-  "maintenance_impact": "",
-  "compatibility_impact": "",
-  "recommendation": "Extract MessageAnnouncer and use report()",
-  "alternatives": [],
-  "effort": "S",
-  "dependencies": [],
-  "suggested_phase": "14",
-  "acceptance_criteria": [
-   "both paths dispatch the same events",
-   "a broadcaster failure is reported and the send still succeeds"
-  ],
-  "regression_tests": [
-   "fake a throwing broadcaster"
-  ]
- },
- {
-  "id": "WC-PHP-003",
-  "title": "Domain classes depend on request context (auth(), abort(), current panel)",
-  "category": "maintainability",
-  "priority": "P3",
-  "confidence": "CONFIRMED",
-  "verification_status": "STATIC_ANALYSIS_ONLY",
-  "commit": "b7e36f471ae90a238f90cfc2d9514b4a860e9d72",
-  "files": [
-   {
-    "path": "src/Models/Conversation.php",
-    "lines": "222-260"
-   },
-   {
-    "path": "src/Models/Scopes/WithoutRemovedMessages.php",
-    "lines": "24-40"
-   },
-   {
-    "path": "src/Models/Message.php",
-    "lines": "503-560"
-   }
-  ],
-  "class": null,
-  "method": null,
-  "evidence": [
-   "grep auth()/abort in src/Models"
-  ],
-  "reproduction_steps": [],
-  "root_cause": null,
-  "current_behavior": "Model behaviour and errors differ between HTTP, console and queue",
-  "expected_behavior": "Actor and panel passed explicitly; domain exceptions at the model layer",
-  "user_impact": "",
-  "performance_impact": "",
-  "maintenance_impact": "Harder to test and reuse from jobs",
-  "compatibility_impact": "",
-  "recommendation": "Change gradually with the extractions; keep optional parameters",
-  "alternatives": [],
-  "effort": "L",
-  "dependencies": [],
-  "suggested_phase": "05",
-  "acceptance_criteria": [
-   "new collaborators take actor/panel as arguments"
-  ],
-  "regression_tests": [
-   "console-context tests"
-  ]
- },
- {
-  "id": "WC-PHP-004",
-  "title": "Unused traits, empty hook and commented-out code",
-  "category": "maintainability",
-  "priority": "P4",
-  "confidence": "CONFIRMED",
-  "verification_status": "STATIC_ANALYSIS_ONLY",
-  "commit": "b7e36f471ae90a238f90cfc2d9514b4a860e9d72",
-  "files": [
-   {
-    "path": "src/Panel/Concerns/HasSpaMode.php",
-    "lines": "1-45"
-   },
-   {
-    "path": "src/Panel/Concerns/HasBrandName.php",
-    "lines": "1-23"
-   },
-   {
-    "path": "src/Panel/Concerns/HasUnReadMessages.php",
-    "lines": "1-8"
-   },
-   {
-    "path": "src/Panel.php",
-    "lines": "103-106"
-   }
-  ],
-  "class": null,
-  "method": null,
-  "evidence": [
-   "grep"
-  ],
-  "reproduction_steps": [],
-  "root_cause": null,
-  "current_behavior": "Three traits are used by nothing; Panel::register() is empty",
-  "expected_behavior": "Removed",
-  "user_impact": "",
-  "performance_impact": "",
-  "maintenance_impact": "",
-  "compatibility_impact": "",
-  "recommendation": "Delete (check Pro compatibility first)",
-  "alternatives": [],
-  "effort": "XS",
-  "dependencies": [],
-  "suggested_phase": "05",
-  "acceptance_criteria": [
-   "suite and PHPStan unchanged"
-  ],
-  "regression_tests": []
- },
- {
-  "id": "WC-PHP-005",
-  "title": "Service worker and Echo JavaScript built as a PHP heredoc in the service provider",
-  "category": "maintainability",
-  "priority": "P3",
-  "confidence": "CONFIRMED",
-  "verification_status": "STATIC_ANALYSIS_ONLY",
-  "commit": "b7e36f471ae90a238f90cfc2d9514b4a860e9d72",
-  "files": [
-   {
-    "path": "src/WirechatServiceProvider.php",
-    "lines": "404-542"
-   }
-  ],
-  "class": null,
-  "method": null,
-  "evidence": [
-   "source"
-  ],
-  "reproduction_steps": [],
-  "root_cause": null,
-  "current_behavior": "139-line inline script with PHP interpolation (panel id and service-worker path unencoded, config-controlled); not lintable or testable as JS",
-  "expected_behavior": "A view or published script with JSON-encoded data",
-  "user_impact": "",
-  "performance_impact": "",
-  "maintenance_impact": "Errors surface only in browsers; inline script complicates CSP",
-  "compatibility_impact": "",
-  "recommendation": "Extract to a view/asset",
-  "alternatives": [],
-  "effort": "M",
-  "dependencies": [],
-  "suggested_phase": "25",
-  "acceptance_criteria": [
-   "rendered behaviour unchanged"
-  ],
-  "regression_tests": [
-   "directive snapshot"
-  ]
- },
- {
-  "id": "WC-PHP-006",
-  "title": "Searchable-column filter duplicated in four components with schema introspection per search",
-  "category": "maintainability",
-  "priority": "P3",
-  "confidence": "CONFIRMED",
-  "verification_status": "STATIC_ANALYSIS_ONLY",
-  "commit": "b7e36f471ae90a238f90cfc2d9514b4a860e9d72",
-  "files": [
-   {
-    "path": "src/Livewire/Chats/Chats.php",
-    "lines": "388-449"
-   },
-   {
-    "path": "src/Livewire/Chat/Group/Members/Members.php",
-    "lines": "188-210"
-   },
-   {
-    "path": "src/Livewire/Chat/Group/Members/Banned.php",
-    "lines": "108-135"
-   },
-   {
-    "path": "src/Livewire/Chat/Group/Members/PastMembers.php",
-    "lines": "102-140"
-   }
-  ],
-  "class": null,
-  "method": null,
-  "evidence": [
-   "grep getColumnListing"
-  ],
-  "reproduction_steps": [],
-  "root_cause": null,
-  "current_behavior": "Each request with a search term calls Schema::getColumnListing() per participant table",
-  "expected_behavior": "One helper with a per-process or validated-at-boot column list",
-  "user_impact": "",
-  "performance_impact": "extra catalogue query per search request; not measured",
-  "maintenance_impact": "",
-  "compatibility_impact": "",
-  "recommendation": "Extract SearchableColumns",
-  "alternatives": [],
-  "effort": "S",
-  "dependencies": [],
-  "suggested_phase": "20",
-  "acceptance_criteria": [
-   "one implementation",
-   "same results"
-  ],
-  "regression_tests": [
-   "search parity tests"
-  ]
- },
- {
-  "id": "WC-ARCH-013",
-  "title": "wirechat:delete-expired is not registered, so disappearing messages are never removed by the package",
-  "category": "architecture",
-  "priority": "P1",
-  "confidence": "CONFIRMED",
-  "verification_status": "VERIFIED",
-  "commit": "b7e36f471ae90a238f90cfc2d9514b4a860e9d72",
-  "files": [
-   {
-    "path": "src/WirechatServiceProvider.php",
-    "lines": "85-92"
-   },
-   {
-    "path": "src/Console/Commands/DeleteExpiredMessage.php",
-    "lines": "8-24"
-   }
-  ],
-  "class": "Wirechat\\Wirechat\\WirechatServiceProvider",
-  "method": "boot",
-  "evidence": [
-   "php artisan list on the demo app shows four Wirechat commands, not wirechat:delete-expired",
-   "grep: DeleteExpiredMessagesJob is dispatched only by the unregistered command",
-   "grep: no query filters on disappearing_duration"
-  ],
-  "reproduction_steps": [
-   "install the package",
-   "run php artisan wirechat:delete-expired: command is not defined"
-  ],
-  "root_cause": "command class missing from the commands() array",
-  "current_behavior": "Expired disappearing messages stay stored and visible unless the host schedules the job class itself",
-  "expected_behavior": "The command is registered and its scheduling is documented",
-  "user_impact": "A retention/privacy setting has no effect",
-  "performance_impact": "messages and attachments accumulate",
-  "maintenance_impact": "tests call the job directly, so the gap is invisible",
-  "compatibility_impact": "registering is additive; the first run on an existing install deletes the whole backlog, so note it in the release",
-  "recommendation": "Register the command and document the schedule",
-  "alternatives": [
-   "schedule the job from the provider (opt-in)"
-  ],
-  "effort": "XS",
-  "dependencies": [],
-  "suggested_phase": "17",
-  "acceptance_criteria": [
-   "artisan list shows the command",
-   "documented schedule"
-  ],
-  "regression_tests": [
-   "artisan('wirechat:delete-expired') deletes an expired message"
-  ]
- }
+  {
+    "id": "WC-ARCH-001",
+    "title": "Panel for a non-default guard cannot be served: 'auth' middleware is always prepended",
+    "category": "architecture",
+    "priority": "P1",
+    "confidence": "CONFIRMED",
+    "verification_status": "VERIFIED",
+    "commit": "b7e36f471ae90a238f90cfc2d9514b4a860e9d72",
+    "files": [
+      {
+        "path": "src/Panel/Concerns/HasMiddleware.php",
+        "lines": "14-30"
+      },
+      {
+        "path": "routes/web.php",
+        "lines": "60-72"
+      }
+    ],
+    "class": "Wirechat\\Wirechat\\Panel",
+    "method": "middleware",
+    "evidence": [
+      "evidence/b-architecture-probes.test.php E5,E6: middleware=['auth','auth:admin'], status 302 /login"
+    ],
+    "reproduction_steps": [
+      "register panel guards(['admin'])->middleware(['auth:admin'])",
+      "log in on guard admin only",
+      "GET the panel path"
+    ],
+    "root_cause": "default middleware merged, never replaceable; guards() is not applied to page routes",
+    "current_behavior": "middleware() only appends to ['auth']; guards(['admin'])->middleware(['auth:admin']) redirects a user signed in on the admin guard only to /login",
+    "expected_behavior": "A panel restricted to another guard admits users of that guard",
+    "user_impact": "Multi-guard hosts cannot open the chat without also being logged in on the default guard",
+    "performance_impact": "",
+    "maintenance_impact": "",
+    "compatibility_impact": "Documented multi-auth feature does not work for HTTP pages; existing tests cover components and attachment requests, not page routes",
+    "recommendation": "Let panel middleware replace the default auth entry, or derive auth:<guards> from guards(), keeping 'auth' when nothing is configured; then verify components that call auth() on the same guard",
+    "alternatives": [],
+    "effort": "M",
+    "dependencies": [],
+    "suggested_phase": "22",
+    "acceptance_criteria": [
+      "HTTP test: admin-guard-only user gets 200 on the admin panel",
+      "default-guard panels unchanged"
+    ],
+    "regression_tests": [
+      "panel page + Livewire update with a non-default guard"
+    ]
+  },
+  {
+    "id": "WC-ARCH-002",
+    "title": "InteractsWithWirechat adds a public typed $panel property to the host user model",
+    "category": "compatibility",
+    "priority": "P2",
+    "confidence": "CONFIRMED",
+    "verification_status": "VERIFIED",
+    "commit": "b7e36f471ae90a238f90cfc2d9514b4a860e9d72",
+    "files": [
+      {
+        "path": "src/Traits/InteractsWithPanel.php",
+        "lines": "11-13"
+      },
+      {
+        "path": "src/Traits/InteractsWithWirechat.php",
+        "lines": "46-46"
+      }
+    ],
+    "class": "Wirechat\\Wirechat\\Traits\\InteractsWithPanel",
+    "method": null,
+    "evidence": [
+      "evidence/b-architecture-probes.test.php E7"
+    ],
+    "reproduction_steps": [
+      "(new User)->forceFill(['panel'=>'x'])->panel"
+    ],
+    "root_cause": "trait shared by jobs/events and the user model",
+    "current_behavior": "On a user model, a 'panel' column/attribute/relation is unreachable: reading $user->panel throws 'must not be accessed before initialization'; assigning it sets the property and is not persisted",
+    "expected_behavior": "The trait does not claim generic property names on host models",
+    "user_impact": "Hosts with a panel attribute get a fatal error or silent data loss on assignment",
+    "performance_impact": "",
+    "maintenance_impact": "",
+    "compatibility_impact": "Changing the property is itself a small API change",
+    "recommendation": "Move panel state off the model (parameter or protected, specifically named property) while keeping resolvePanel()/getPanel() compatible",
+    "alternatives": [],
+    "effort": "S",
+    "dependencies": [],
+    "suggested_phase": "03",
+    "acceptance_criteria": [
+      "$user->panel behaves as a normal Eloquent attribute"
+    ],
+    "regression_tests": [
+      "user model with a panel attribute"
+    ]
+  },
+  {
+    "id": "WC-ARCH-003",
+    "title": "Delete cascades use the default DB connection while models may use another",
+    "category": "architecture",
+    "priority": "P3",
+    "confidence": "MEDIUM",
+    "verification_status": "STATIC_ANALYSIS_ONLY",
+    "commit": "b7e36f471ae90a238f90cfc2d9514b4a860e9d72",
+    "files": [
+      {
+        "path": "src/Models/Conversation.php",
+        "lines": "112-126"
+      },
+      {
+        "path": "src/Models/Message.php",
+        "lines": "208-214"
+      },
+      {
+        "path": "src/Models/Participant.php",
+        "lines": "130-137"
+      }
+    ],
+    "class": null,
+    "method": null,
+    "evidence": [
+      "grep DB::transaction"
+    ],
+    "reproduction_steps": [],
+    "root_cause": null,
+    "current_behavior": "DB::transaction() wraps the cascades; with an overridden model on a non-default connection the cascade is not atomic",
+    "expected_behavior": "Transaction on the model's connection, as WriteTransaction does",
+    "user_impact": "",
+    "performance_impact": "",
+    "maintenance_impact": "",
+    "compatibility_impact": "none on default setups",
+    "recommendation": "Use $model->getConnection()->transaction()",
+    "alternatives": [],
+    "effort": "XS",
+    "dependencies": [],
+    "suggested_phase": "18",
+    "acceptance_criteria": [
+      "cascade rolls back on a secondary connection"
+    ],
+    "regression_tests": [
+      "model override with second sqlite connection, forced failure mid-cascade"
+    ]
+  },
+  {
+    "id": "WC-ARCH-004",
+    "title": "Unknown panel ids silently resolve to the default panel; getPanel() without argument throws TypeError",
+    "category": "architecture",
+    "priority": "P3",
+    "confidence": "CONFIRMED",
+    "verification_status": "VERIFIED",
+    "commit": "b7e36f471ae90a238f90cfc2d9514b4a860e9d72",
+    "files": [
+      {
+        "path": "src/PanelRegistry.php",
+        "lines": "53-104"
+      },
+      {
+        "path": "src/Services/WirechatService.php",
+        "lines": "70-73"
+      }
+    ],
+    "class": null,
+    "method": null,
+    "evidence": [
+      "evidence/b-architecture-probes.test.php E1,E2"
+    ],
+    "reproduction_steps": [],
+    "root_cause": null,
+    "current_behavior": "get('typo') and setCurrent('typo') use the default panel; the 404 branch in EnsureWirechatPanelAccess is unreachable; getPanel() fails with TypeError",
+    "expected_behavior": "Unknown id is an error (or logged); optional argument means default panel",
+    "user_impact": "",
+    "performance_impact": "",
+    "maintenance_impact": "Misconfiguration runs under another panel's policy without any signal",
+    "compatibility_impact": "Callers may rely on the fallback",
+    "recommendation": "Return null/throw for unknown ids in internal callers; handle null in get()",
+    "alternatives": [],
+    "effort": "S",
+    "dependencies": [],
+    "suggested_phase": "03",
+    "acceptance_criteria": [
+      "getPanel() returns the default panel",
+      "unknown id is observable"
+    ],
+    "regression_tests": [
+      "registry unit tests for both"
+    ]
+  },
+  {
+    "id": "WC-ARCH-005",
+    "title": "Two panels with the same path silently overwrite each other's routes",
+    "category": "architecture",
+    "priority": "P3",
+    "confidence": "CONFIRMED",
+    "verification_status": "VERIFIED",
+    "commit": "b7e36f471ae90a238f90cfc2d9514b4a860e9d72",
+    "files": [
+      {
+        "path": "routes/web.php",
+        "lines": "35-80"
+      },
+      {
+        "path": "src/PanelRegistry.php",
+        "lines": "27-50"
+      }
+    ],
+    "class": null,
+    "method": null,
+    "evidence": [
+      "evidence/b-architecture-probes.test.php E3"
+    ],
+    "reproduction_steps": [],
+    "root_cause": null,
+    "current_behavior": "Registration accepts duplicate paths; only the later panel's routes remain",
+    "expected_behavior": "Boot fails or warns",
+    "user_impact": "",
+    "performance_impact": "",
+    "maintenance_impact": "",
+    "compatibility_impact": "",
+    "recommendation": "Validate path uniqueness at registration",
+    "alternatives": [],
+    "effort": "XS",
+    "dependencies": [],
+    "suggested_phase": "03",
+    "acceptance_criteria": [
+      "duplicate path raises a clear exception"
+    ],
+    "regression_tests": [
+      "PanelTest duplicate path"
+    ]
+  },
+  {
+    "id": "WC-ARCH-006",
+    "title": "Default empty panel path registers a root catch-all /{conversation}",
+    "category": "architecture",
+    "priority": "P3",
+    "confidence": "HIGH",
+    "verification_status": "VERIFIED_WITH_LIMITATIONS",
+    "commit": "b7e36f471ae90a238f90cfc2d9514b4a860e9d72",
+    "files": [
+      {
+        "path": "src/Panel/Concerns/HasRoutes.php",
+        "lines": "30-31"
+      },
+      {
+        "path": "routes/web.php",
+        "lines": "74-80"
+      }
+    ],
+    "class": null,
+    "method": null,
+    "evidence": [
+      "evidence/b-architecture-probes.test.php E8"
+    ],
+    "reproduction_steps": [],
+    "root_cause": null,
+    "current_behavior": "A panel without path() captures single-segment URLs such as /dashboard (observed in the test app for a route registered after the package)",
+    "expected_behavior": "Safe default (path = id) or a numeric/uuid constraint on {conversation}",
+    "user_impact": "Host routes can be shadowed",
+    "performance_impact": "",
+    "maintenance_impact": "",
+    "compatibility_impact": "",
+    "recommendation": "Constrain the parameter and document path(); generated stubs already set path",
+    "alternatives": [],
+    "effort": "S",
+    "dependencies": [],
+    "suggested_phase": "03",
+    "acceptance_criteria": [
+      "/dashboard reaches the host route with a path-less panel"
+    ],
+    "regression_tests": [
+      "route resolution test"
+    ]
+  },
+  {
+    "id": "WC-ARCH-007",
+    "title": "Current panel and merged panel colours persist across requests in long-lived processes",
+    "category": "architecture",
+    "priority": "P2",
+    "confidence": "MEDIUM",
+    "verification_status": "VERIFIED_WITH_LIMITATIONS",
+    "commit": "b7e36f471ae90a238f90cfc2d9514b4a860e9d72",
+    "files": [
+      {
+        "path": "src/PanelRegistry.php",
+        "lines": "53-60"
+      },
+      {
+        "path": "src/Services/ColorService.php",
+        "lines": "1-70"
+      },
+      {
+        "path": "src/WirechatServiceProvider.php",
+        "lines": "223-225"
+      }
+    ],
+    "class": null,
+    "method": null,
+    "evidence": [
+      "evidence/b-architecture-probes.test.php E4",
+      "static: no reset hook"
+    ],
+    "reproduction_steps": [],
+    "root_cause": null,
+    "current_behavior": "currentPanel is singleton state never reset; setCurrent() writes panel colours into a global map (reproduced in one process); Octane not run",
+    "expected_behavior": "Per-request panel state does not leak",
+    "user_impact": "Wrong theme or panel options on pages without panel middleware under Octane",
+    "performance_impact": "",
+    "maintenance_impact": "",
+    "compatibility_impact": "",
+    "recommendation": "Reset on request/job boundaries; do not merge panel colours into the global map (ColorService::all already merges the current panel)",
+    "alternatives": [],
+    "effort": "S",
+    "dependencies": [],
+    "suggested_phase": "03",
+    "acceptance_criteria": [
+      "two sequential requests on different panels in one worker are independent"
+    ],
+    "regression_tests": [
+      "sequential request test without app refresh"
+    ]
+  },
+  {
+    "id": "WC-ARCH-008",
+    "title": "Panel::routes() is accepted but never registered",
+    "category": "architecture",
+    "priority": "P3",
+    "confidence": "CONFIRMED",
+    "verification_status": "STATIC_ANALYSIS_ONLY",
+    "commit": "b7e36f471ae90a238f90cfc2d9514b4a860e9d72",
+    "files": [
+      {
+        "path": "src/Panel/Concerns/HasRoutes.php",
+        "lines": "118-142"
+      }
+    ],
+    "class": null,
+    "method": null,
+    "evidence": [
+      "grep getRoutes: only the trait"
+    ],
+    "reproduction_steps": [],
+    "root_cause": null,
+    "current_behavior": "Closures passed to routes() are stored; getRoutes() has no caller",
+    "expected_behavior": "Routes are registered or the method is deprecated",
+    "user_impact": "Custom panel routes silently do not exist",
+    "performance_impact": "",
+    "maintenance_impact": "",
+    "compatibility_impact": "",
+    "recommendation": "Invoke inside the panel route group, or remove with deprecation",
+    "alternatives": [],
+    "effort": "XS",
+    "dependencies": [],
+    "suggested_phase": "03",
+    "acceptance_criteria": [
+      "routes() closure yields a route, or a deprecation notice"
+    ],
+    "regression_tests": [
+      "PanelTest route registration"
+    ]
+  },
+  {
+    "id": "WC-ARCH-009",
+    "title": "attachments(false) does not disable attachments enabled earlier",
+    "category": "architecture",
+    "priority": "P3",
+    "confidence": "CONFIRMED",
+    "verification_status": "VERIFIED",
+    "commit": "b7e36f471ae90a238f90cfc2d9514b4a860e9d72",
+    "files": [
+      {
+        "path": "src/Panel/Concerns/HasAttachments.php",
+        "lines": "25-36"
+      }
+    ],
+    "class": null,
+    "method": null,
+    "evidence": [
+      "evidence/b-architecture-probes.test.php E9"
+    ],
+    "reproduction_steps": [],
+    "root_cause": null,
+    "current_behavior": "false leaves fileAttachments and mediaAttachments true, so hasAttachments() and uploads stay enabled",
+    "expected_behavior": "attachments(false) disables attachments",
+    "user_impact": "A host overriding a shared configuration keeps uploads on",
+    "performance_impact": "",
+    "maintenance_impact": "",
+    "compatibility_impact": "Behaviour change for code relying on the quirk",
+    "recommendation": "Assign all three flags for every value",
+    "alternatives": [],
+    "effort": "XS",
+    "dependencies": [],
+    "suggested_phase": "03",
+    "acceptance_criteria": [
+      "hasAttachments() false after attachments(false)"
+    ],
+    "regression_tests": [
+      "PanelTest toggle sequence"
+    ]
+  },
+  {
+    "id": "WC-ARCH-010",
+    "title": "Group member limit depends on the request's current panel, not on the group",
+    "category": "architecture",
+    "priority": "P3",
+    "confidence": "HIGH",
+    "verification_status": "STATIC_ANALYSIS_ONLY",
+    "commit": "b7e36f471ae90a238f90cfc2d9514b4a860e9d72",
+    "files": [
+      {
+        "path": "src/Models/Conversation.php",
+        "lines": "222-241"
+      }
+    ],
+    "class": "Wirechat\\Wirechat\\Models\\Conversation",
+    "method": "ensureGroupHasRoom",
+    "evidence": [
+      "src/Models/Conversation.php:228 reads the limit from PanelRegistry::getCurrent(), not from the conversation (static reading)"
+    ],
+    "reproduction_steps": [],
+    "root_cause": null,
+    "current_behavior": "addParticipant/join from console, queue or host code use the default panel's limit (none if no default)",
+    "expected_behavior": "Documented and deterministic limit",
+    "user_impact": "",
+    "performance_impact": "",
+    "maintenance_impact": "",
+    "compatibility_impact": "",
+    "recommendation": "Allow passing the panel/limit; document the default",
+    "alternatives": [],
+    "effort": "S",
+    "dependencies": [],
+    "suggested_phase": "13",
+    "acceptance_criteria": [
+      "limit used by server-side calls is documented and tested"
+    ],
+    "regression_tests": [
+      "addParticipant under two panels with different limits"
+    ]
+  },
+  {
+    "id": "WC-ARCH-011",
+    "title": "Distribution archive ships internal project files and tracked .DS_Store",
+    "category": "packaging",
+    "priority": "P4",
+    "confidence": "CONFIRMED",
+    "verification_status": "VERIFIED",
+    "commit": "b7e36f471ae90a238f90cfc2d9514b4a860e9d72",
+    "files": [
+      {
+        "path": ".gitattributes",
+        "lines": "1-28"
+      }
+    ],
+    "class": null,
+    "method": null,
+    "evidence": [
+      "git archive HEAD | tar -t"
+    ],
+    "reproduction_steps": [],
+    "root_cause": null,
+    "current_behavior": "git archive includes TASKS.md, GATES.md, AGENTS.md, docs/, phpunit.xml, phpstan.neon, composer.lock, preview PNG, a demo factory and seeder, src/.DS_Store, database/.DS_Store",
+    "expected_behavior": "Only package files are distributed",
+    "user_impact": "",
+    "performance_impact": "",
+    "maintenance_impact": "",
+    "compatibility_impact": "",
+    "recommendation": "Extend export-ignore, untrack .DS_Store",
+    "alternatives": [],
+    "effort": "XS",
+    "dependencies": [],
+    "suggested_phase": "04",
+    "acceptance_criteria": [
+      "archive list matches an allowlist"
+    ],
+    "regression_tests": [
+      "extend PackageBoundaryTest to the archive"
+    ]
+  },
+  {
+    "id": "WC-ARCH-012",
+    "title": "Legacy WirechatService accessors report values that differ from the panel configuration",
+    "category": "architecture",
+    "priority": "P3",
+    "confidence": "CONFIRMED",
+    "verification_status": "STATIC_ANALYSIS_ONLY",
+    "commit": "b7e36f471ae90a238f90cfc2d9514b4a860e9d72",
+    "files": [
+      {
+        "path": "src/Services/WirechatService.php",
+        "lines": "150-236"
+      }
+    ],
+    "class": null,
+    "method": null,
+    "evidence": [
+      "public-api.json config-key-unshipped"
+    ],
+    "reproduction_steps": [],
+    "root_cause": null,
+    "current_behavior": "Public maxGroupMembers() returns config default 1000 (panel: 50), messagesQueue() 'default' (panel: 'messages'); keys are not shipped; no src consumer found",
+    "expected_behavior": "Removed or delegating to the current panel, deprecated",
+    "user_impact": "",
+    "performance_impact": "",
+    "maintenance_impact": "",
+    "compatibility_impact": "Public methods: deprecate first",
+    "recommendation": "Deprecate and delegate",
+    "alternatives": [],
+    "effort": "XS",
+    "dependencies": [],
+    "suggested_phase": "03",
+    "acceptance_criteria": [
+      "accessors agree with the panel or are deprecated"
+    ],
+    "regression_tests": [
+      "WirechatServiceTest"
+    ]
+  },
+  {
+    "id": "WC-PHP-001",
+    "title": "Chat Livewire component holds nine responsibilities in 2,144 lines",
+    "category": "maintainability",
+    "priority": "P2",
+    "confidence": "CONFIRMED",
+    "verification_status": "STATIC_ANALYSIS_ONLY",
+    "commit": "b7e36f471ae90a238f90cfc2d9514b4a860e9d72",
+    "files": [
+      {
+        "path": "src/Livewire/Chat/Chat.php",
+        "lines": "1-2144"
+      }
+    ],
+    "class": "Wirechat\\Wirechat\\Livewire\\Chat\\Chat",
+    "method": null,
+    "evidence": [
+      "inventories/files.json"
+    ],
+    "reproduction_steps": [],
+    "root_cause": null,
+    "current_behavior": "82 methods, 55 imports: sending, uploads, pagination, events, requests, invites, lifecycle",
+    "expected_behavior": "Domain work behind small collaborators; component keeps state and authorization",
+    "user_impact": "",
+    "performance_impact": "",
+    "maintenance_impact": "High change risk and review cost",
+    "compatibility_impact": "",
+    "recommendation": "Follow the extraction order in 06-php-code-quality.md",
+    "alternatives": [],
+    "effort": "XL",
+    "dependencies": [],
+    "suggested_phase": "05",
+    "acceptance_criteria": [
+      "public methods/properties unchanged",
+      "existing ChatTest passes unchanged"
+    ],
+    "regression_tests": [
+      "characterisation tests listed in 06"
+    ]
+  },
+  {
+    "id": "WC-PHP-002",
+    "title": "Two divergent implementations announce a sent message; both swallow errors",
+    "category": "maintainability",
+    "priority": "P2",
+    "confidence": "CONFIRMED",
+    "verification_status": "STATIC_ANALYSIS_ONLY",
+    "commit": "b7e36f471ae90a238f90cfc2d9514b4a860e9d72",
+    "files": [
+      {
+        "path": "src/Livewire/Chat/Chat.php",
+        "lines": "1366-1408"
+      },
+      {
+        "path": "src/Traits/InteractsWithWirechat.php",
+        "lines": "569-600"
+      }
+    ],
+    "class": null,
+    "method": null,
+    "evidence": [
+      "source"
+    ],
+    "reproduction_steps": [],
+    "root_cause": null,
+    "current_behavior": "Trait path catches Throwable with an empty body; component path logs the message only; if no panel is resolved the trait passes null into the events, which resolve the default",
+    "expected_behavior": "One announcer that reports failures",
+    "user_impact": "Broadcast/notification failures from sendMessageTo() leave no trace",
+    "performance_impact": "",
+    "maintenance_impact": "",
+    "compatibility_impact": "",
+    "recommendation": "Extract MessageAnnouncer and use report()",
+    "alternatives": [],
+    "effort": "S",
+    "dependencies": [],
+    "suggested_phase": "14",
+    "acceptance_criteria": [
+      "both paths dispatch the same events",
+      "a broadcaster failure is reported and the send still succeeds"
+    ],
+    "regression_tests": [
+      "fake a throwing broadcaster"
+    ]
+  },
+  {
+    "id": "WC-PHP-003",
+    "title": "Domain classes depend on request context (auth(), abort(), current panel)",
+    "category": "maintainability",
+    "priority": "P3",
+    "confidence": "CONFIRMED",
+    "verification_status": "STATIC_ANALYSIS_ONLY",
+    "commit": "b7e36f471ae90a238f90cfc2d9514b4a860e9d72",
+    "files": [
+      {
+        "path": "src/Models/Conversation.php",
+        "lines": "222-260"
+      },
+      {
+        "path": "src/Models/Scopes/WithoutRemovedMessages.php",
+        "lines": "24-40"
+      },
+      {
+        "path": "src/Models/Message.php",
+        "lines": "503-560"
+      }
+    ],
+    "class": null,
+    "method": null,
+    "evidence": [
+      "grep auth()/abort in src/Models"
+    ],
+    "reproduction_steps": [],
+    "root_cause": null,
+    "current_behavior": "Model behaviour and errors differ between HTTP, console and queue",
+    "expected_behavior": "Actor and panel passed explicitly; domain exceptions at the model layer",
+    "user_impact": "",
+    "performance_impact": "",
+    "maintenance_impact": "Harder to test and reuse from jobs",
+    "compatibility_impact": "",
+    "recommendation": "Change gradually with the extractions; keep optional parameters",
+    "alternatives": [],
+    "effort": "L",
+    "dependencies": [],
+    "suggested_phase": "05",
+    "acceptance_criteria": [
+      "new collaborators take actor/panel as arguments"
+    ],
+    "regression_tests": [
+      "console-context tests"
+    ]
+  },
+  {
+    "id": "WC-PHP-004",
+    "title": "Unused traits, empty hook and commented-out code",
+    "category": "maintainability",
+    "priority": "P4",
+    "confidence": "CONFIRMED",
+    "verification_status": "STATIC_ANALYSIS_ONLY",
+    "commit": "b7e36f471ae90a238f90cfc2d9514b4a860e9d72",
+    "files": [
+      {
+        "path": "src/Panel/Concerns/HasSpaMode.php",
+        "lines": "1-45"
+      },
+      {
+        "path": "src/Panel/Concerns/HasBrandName.php",
+        "lines": "1-23"
+      },
+      {
+        "path": "src/Panel/Concerns/HasUnReadMessages.php",
+        "lines": "1-8"
+      },
+      {
+        "path": "src/Panel.php",
+        "lines": "95-100"
+      }
+    ],
+    "class": null,
+    "method": null,
+    "evidence": [
+      "grep"
+    ],
+    "reproduction_steps": [],
+    "root_cause": null,
+    "current_behavior": "Three traits are used by nothing; Panel::register() is empty",
+    "expected_behavior": "Removed",
+    "user_impact": "",
+    "performance_impact": "",
+    "maintenance_impact": "",
+    "compatibility_impact": "",
+    "recommendation": "Delete (check Pro compatibility first)",
+    "alternatives": [],
+    "effort": "XS",
+    "dependencies": [],
+    "suggested_phase": "05",
+    "acceptance_criteria": [
+      "suite and PHPStan unchanged"
+    ],
+    "regression_tests": []
+  },
+  {
+    "id": "WC-PHP-005",
+    "title": "Service worker and Echo JavaScript built as a PHP heredoc in the service provider",
+    "category": "maintainability",
+    "priority": "P3",
+    "confidence": "CONFIRMED",
+    "verification_status": "STATIC_ANALYSIS_ONLY",
+    "commit": "b7e36f471ae90a238f90cfc2d9514b4a860e9d72",
+    "files": [
+      {
+        "path": "src/WirechatServiceProvider.php",
+        "lines": "404-542"
+      }
+    ],
+    "class": null,
+    "method": null,
+    "evidence": [
+      "source"
+    ],
+    "reproduction_steps": [],
+    "root_cause": null,
+    "current_behavior": "139-line inline script with PHP interpolation (panel id and service-worker path unencoded, config-controlled); not lintable or testable as JS",
+    "expected_behavior": "A view or published script with JSON-encoded data",
+    "user_impact": "",
+    "performance_impact": "",
+    "maintenance_impact": "Errors surface only in browsers; inline script complicates CSP",
+    "compatibility_impact": "",
+    "recommendation": "Extract to a view/asset",
+    "alternatives": [],
+    "effort": "M",
+    "dependencies": [],
+    "suggested_phase": "25",
+    "acceptance_criteria": [
+      "rendered behaviour unchanged"
+    ],
+    "regression_tests": [
+      "directive snapshot"
+    ]
+  },
+  {
+    "id": "WC-PHP-006",
+    "title": "Searchable-column filter duplicated in four components with schema introspection per search",
+    "category": "maintainability",
+    "priority": "P3",
+    "confidence": "CONFIRMED",
+    "verification_status": "STATIC_ANALYSIS_ONLY",
+    "commit": "b7e36f471ae90a238f90cfc2d9514b4a860e9d72",
+    "files": [
+      {
+        "path": "src/Livewire/Chats/Chats.php",
+        "lines": "388-449"
+      },
+      {
+        "path": "src/Livewire/Chat/Group/Members/Members.php",
+        "lines": "188-210"
+      },
+      {
+        "path": "src/Livewire/Chat/Group/Members/Banned.php",
+        "lines": "108-135"
+      },
+      {
+        "path": "src/Livewire/Chat/Group/Members/PastMembers.php",
+        "lines": "102-140"
+      }
+    ],
+    "class": null,
+    "method": null,
+    "evidence": [
+      "grep getColumnListing"
+    ],
+    "reproduction_steps": [],
+    "root_cause": null,
+    "current_behavior": "Each request with a search term calls Schema::getColumnListing() per participant table",
+    "expected_behavior": "One helper with a per-process or validated-at-boot column list",
+    "user_impact": "",
+    "performance_impact": "extra catalogue query per search request; not measured",
+    "maintenance_impact": "",
+    "compatibility_impact": "",
+    "recommendation": "Extract SearchableColumns",
+    "alternatives": [],
+    "effort": "S",
+    "dependencies": [],
+    "suggested_phase": "20",
+    "acceptance_criteria": [
+      "one implementation",
+      "same results"
+    ],
+    "regression_tests": [
+      "search parity tests"
+    ]
+  },
+  {
+    "id": "WC-ARCH-013",
+    "title": "wirechat:delete-expired is not registered, so disappearing messages are never removed by the package",
+    "category": "architecture",
+    "priority": "P1",
+    "confidence": "CONFIRMED",
+    "verification_status": "VERIFIED",
+    "commit": "b7e36f471ae90a238f90cfc2d9514b4a860e9d72",
+    "files": [
+      {
+        "path": "src/WirechatServiceProvider.php",
+        "lines": "85-92"
+      },
+      {
+        "path": "src/Console/Commands/DeleteExpiredMessage.php",
+        "lines": "8-23"
+      }
+    ],
+    "class": "Wirechat\\Wirechat\\WirechatServiceProvider",
+    "method": "boot",
+    "evidence": [
+      "php artisan list on the demo app shows four Wirechat commands, not wirechat:delete-expired",
+      "grep: DeleteExpiredMessagesJob is dispatched only by the unregistered command",
+      "grep: no query filters on disappearing_duration"
+    ],
+    "reproduction_steps": [
+      "install the package",
+      "run php artisan wirechat:delete-expired: command is not defined"
+    ],
+    "root_cause": "command class missing from the commands() array",
+    "current_behavior": "Expired disappearing messages stay stored and visible unless the host schedules the job class itself",
+    "expected_behavior": "The command is registered and its scheduling is documented",
+    "user_impact": "A retention/privacy setting has no effect",
+    "performance_impact": "messages and attachments accumulate",
+    "maintenance_impact": "tests call the job directly, so the gap is invisible",
+    "compatibility_impact": "registering is additive; the first run on an existing install deletes the whole backlog, so note it in the release",
+    "recommendation": "Register the command and document the schedule",
+    "alternatives": [
+      "schedule the job from the provider (opt-in)"
+    ],
+    "effort": "XS",
+    "dependencies": [],
+    "suggested_phase": "17",
+    "acceptance_criteria": [
+      "artisan list shows the command",
+      "documented schedule"
+    ],
+    "regression_tests": [
+      "artisan('wirechat:delete-expired') deletes an expired message"
+    ]
+  }
 ]

@@ -51,22 +51,21 @@ array:2 [
 array:1 [ "queries in one mount" => 17 ]
 
    PASS  Tests\Feature\AuditLivewireDTest
-  ✓ LW-001 own message rendered before an earlier peer event is duplica… 3.89s  
-  ✓ LW-002 deleting the newest message leaves canLoadNewer true with ('… 0.39s  
-  ✓ LW-002 deleting the newest message leaves canLoadNewer true with ('… 0.36s  
-  ✓ LW-003 author ignores the delete event when a group admin deletes t… 0.37s  
-  ✓ LW-003 author ignores the delete event when a group admin deletes t… 0.28s  
-  ✓ LW-004 reconnect catch-up marks messages beyond the window as read   0.32s  
-  ✓ LW-005 after midnight a deleted message stays in the open chat       0.32s  
-  ✓ LW-005b after midnight newer messages are merged into an older day…  0.26s  
-  ✓ LW-006 text deleted for everyone stays visible as the quote of a re… 0.73s  
-  ✓ LW-007 queries of one request grow with the number of loaded day gr… 0.60s  
-  ✓ LW-008 the loaded window has no upper bound                          3.12s  
-  ✓ LW-009 after a jump, reconnect catch-up stops loading missed messag… 0.26s  
-  ✓ LW-010 queries of the notify job grow per recipient                  0.43s  
-  ✓ LW-011 createGroup leaves a group without owner when saving the pho… 0.14s  
-  ✓ LW-012 one chat mount runs a message count that nothing reads        0.11s  
+  ✓ LW-001 own message rendered before an earlier peer event is duplica… 3.89s
+  ✓ LW-002 deleting the newest message leaves canLoadNewer true with ('… 0.39s
+  ✓ LW-002 deleting the newest message leaves canLoadNewer true with ('… 0.36s
+  ✓ LW-003 author ignores the delete event when a group admin deletes t… 0.37s
+  ✓ LW-003 author ignores the delete event when a group admin deletes t… 0.28s
+  ✓ LW-004 reconnect catch-up marks messages beyond the window as read   0.32s
+  ✓ LW-005 after midnight a deleted message stays in the open chat       0.32s
+  ✓ LW-005b after midnight newer messages are merged into an older day…  0.26s
+  ✓ LW-006 text deleted for everyone stays visible as the quote of a re… 0.73s
+  ✓ LW-007 queries of one request grow with the number of loaded day gr… 0.60s
+  ✓ LW-008 the loaded window has no upper bound                          3.12s
+  ✓ LW-009 after a jump, reconnect catch-up stops loading missed messag… 0.26s
+  ✓ LW-010 queries of the notify job grow per recipient                  0.43s
+  ✓ LW-011 createGroup leaves a group without owner when saving the pho… 0.14s
+  ✓ LW-012 one chat mount runs a message count that nothing reads        0.11s
 
   Tests:    15 passed (21 assertions)
   Duration: 13.20s
-

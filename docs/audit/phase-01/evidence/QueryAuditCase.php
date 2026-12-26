@@ -10,6 +10,7 @@
 
 use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Events\TransactionBeginning;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -55,7 +56,7 @@ class Rec
                 self::$models[$c] = (self::$models[$c] ?? 0) + 1;
             }
         });
-        app('events')->listen(\Illuminate\Database\Events\TransactionBeginning::class, function () {
+        app('events')->listen(TransactionBeginning::class, function () {
             self::$on && self::$tx++;
         });
     }

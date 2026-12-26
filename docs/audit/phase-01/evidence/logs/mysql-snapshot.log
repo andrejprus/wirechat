@@ -1,0 +1,25 @@
+
+   FAIL  Wirechat\Wirechat\Tests\Feature\MySqlConversationSnapshotTest
+  ⨯ reuses and accepts a request committed after the outer transaction…  7.49s
+  ────────────────────────────────────────────────────────────────────────────
+   FAILED  Wirechat\Wirechat\Tests\Feature\MySqlConversat…  DeadlockException
+  SQLSTATE[HY000]: General error: 1020 Record has changed since last read in table 'wirechat_conversations'; try restarting transaction (Connection: testbench, Socket: <work>/my.sock, Database: wirechat_mysql_test, SQL: select * from `wirechat_conversations` where `type` = private and ((exists (select * from `wirechat_participants` where `wirechat_conversations`.`id` = `wirechat_participants`.`conversation_id` and `participantable_type` = App\Models\User and `participantable_id` = 2 and `exited_at` is null and not exists (select * from `wirechat_actions` where `wirechat_participants`.`id` = `wirechat_actions`.`actionable_id` and `wirechat_actions`.`actionable_type` = Wirechat\Wirechat\Models\Participant and `type` = removed-by-admin) for update) and exists (select * from `wirechat_participants` where `wirechat_conversations`.`id` = `wirechat_participants`.`conversation_id` and `participantable_type` = App\Models\User and `participantable_id` = 1 and `exited_at` is null and not exists (select * from `wirechat_actions` where `wirechat_participants`.`id` = `wirechat_actions`.`actionable_id` and `wirechat_actions`.`actionable_type` = Wirechat\Wirechat\Models\Participant and `type` = removed-by-admin) for update)) or exists (select * from `wirechat_message_requests` where `wirechat_conversations`.`id` = `wirechat_message_requests`.`conversation_id` and `status` = pending and ((`sender_type` = App\Models\User and `sender_id` = 2 and `recipient_type` = App\Models\User and `recipient_id` = 1) or (`sender_type` = App\Models\User and `sender_id` = 1 and `recipient_type` = App\Models\User and `recipient_id` = 2)) for update)) and `wirechat_conversations`.`id` = 1 order by `updated_at` desc limit 1 for update)
+
+  at vendor/laravel/framework/src/Illuminate/Database/Connection.php:862
+    858▕             $exceptionType = ($isUniqueConstraintError = $this->isUniqueConstraintError($e))
+    859▕                 ? UniqueConstraintViolationException::class
+    860▕                 : QueryException::class;
+    861▕
+  ➜ 862▕             $exception = new $exceptionType(
+    863▕                 $this->getNameWithReadWriteType(),
+    864▕                 $query,
+    865▕                 $this->prepareBindings($bindings),
+    866▕                 $e,
+
+      +11 vendor frames
+  12  src/Traits/InteractsWithWirechat.php:326
+  13  src/Traits/InteractsWithWirechat.php:369
+
+
+  Tests:    1 failed (3 assertions)
+  Duration: 8.00s

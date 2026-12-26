@@ -1,558 +1,692 @@
 [
- {
-  "id": "WC-COMPAT-001",
-  "title": "composer require wirechat/wirechat installs different code than this tree",
-  "category": "packaging",
-  "priority": "P1",
-  "confidence": "CONFIRMED",
-  "verification_status": "VERIFIED",
-  "commit": "b7e36f471ae90a238f90cfc2d9514b4a860e9d72",
-  "files": [
-   {
-    "path": "composer.json",
-    "lines": "2-3"
-   },
-   {
-    "path": "README.md",
-    "lines": "17-24"
-   }
-  ],
-  "class": null,
-  "method": null,
-  "evidence": [
-   "composer require wirechat/wirechat --dry-run in a clean host locked v0.6.0",
-   "composer show wirechat/wirechat --all",
-   "no git tags"
-  ],
-  "reproduction_steps": [
-   "composer create-project laravel/laravel host",
-   "composer require wirechat/wirechat --dry-run"
-  ],
-  "root_cause": null,
-  "current_behavior": "Packagist serves wirechat/wirechat v0.6.0 from the upstream repository (PHP ^8.2, Laravel 11-13). This tree requires PHP 8.6 / Laravel 13 under the same name, has no tag and no instruction for installing it.",
-  "expected_behavior": "A user of this repository can install its code by following its README.",
-  "user_impact": "The documented name silently delivers code without the changes of this tree.",
-  "performance_impact": "",
-  "maintenance_impact": "",
-  "compatibility_impact": "Breaking platform floor under an existing package name.",
-  "recommendation": "Choose the fork's identity (own package name, or tagged releases) and document the repositories entry and constraint.",
-  "alternatives": [],
-  "effort": "S",
-  "dependencies": [],
-  "suggested_phase": "04",
-  "acceptance_criteria": [
-   "Documented commands install a commit of this repository in a clean host"
-  ],
-  "regression_tests": [
-   "CI job installing the package into a fresh application"
-  ]
- },
- {
-  "id": "WC-COMPAT-002",
-  "title": "wirechat:delete-expired is not registered, disappearing messages are never removed by the package",
-  "category": "installation",
-  "priority": "P2",
-  "confidence": "CONFIRMED",
-  "verification_status": "VERIFIED",
-  "commit": "b7e36f471ae90a238f90cfc2d9514b4a860e9d72",
-  "files": [
-   {
-    "path": "src/WirechatServiceProvider.php",
-    "lines": "85-92"
-   },
-   {
-    "path": "src/Console/Commands/DeleteExpiredMessage.php",
-    "lines": "8-22"
-   }
-  ],
-  "class": null,
-  "method": null,
-  "evidence": [
-   "artisan list in a clean host shows no wirechat:delete-expired",
-   "no reference to the job outside the command in src/"
-  ],
-  "reproduction_steps": [
-   "Install in a clean host",
-   "php artisan list | grep wirechat"
-  ],
-  "root_cause": null,
-  "current_behavior": "The command class exists but is missing from commands([]); nothing schedules DeleteExpiredMessagesJob. Conversation::turnOnDisappearing() is public API.",
-  "expected_behavior": "The command is available (and scheduling documented), or the feature is removed.",
-  "user_impact": "A host using disappearing messages keeps expired messages unless it dispatches the job itself.",
-  "performance_impact": "",
-  "maintenance_impact": "",
-  "compatibility_impact": "",
-  "recommendation": "Register the command, document the schedule, and test it through Artisan.",
-  "alternatives": [],
-  "effort": "XS",
-  "dependencies": [],
-  "suggested_phase": "03",
-  "acceptance_criteria": [],
-  "regression_tests": [
-   "artisan('wirechat:delete-expired') dispatches the job"
-  ]
- },
- {
-  "id": "WC-COMPAT-003",
-  "title": "Model factories point to classes that consumers do not get",
-  "category": "autoload",
-  "priority": "P3",
-  "confidence": "CONFIRMED",
-  "verification_status": "VERIFIED",
-  "commit": "b7e36f471ae90a238f90cfc2d9514b4a860e9d72",
-  "files": [
-   {
-    "path": "composer.json",
-    "lines": "14-22"
-   },
-   {
-    "path": "src/Models/Conversation.php",
-    "lines": "156-159"
-   }
-  ],
-  "class": null,
-  "method": null,
-  "evidence": [
-   "Class \"Wirechat\\Wirechat\\Database\\Factories\\ConversationFactory\" not found in a clean host"
-  ],
-  "reproduction_steps": [],
-  "root_cause": null,
-  "current_behavior": "Models use HasFactory with Wirechat\\Wirechat\\Database\\Factories\\*, which is autoload-dev and export-ignored; Conversation::factory() fails in a host.",
-  "expected_behavior": "Factories ship with the package, or the models do not advertise them.",
-  "user_impact": "Host applications cannot use package factories in their tests.",
-  "performance_impact": "",
-  "maintenance_impact": "",
-  "compatibility_impact": "",
-  "recommendation": "Move factories into autoload and the archive, or document that they are internal and drop the override.",
-  "alternatives": [],
-  "effort": "S",
-  "dependencies": [],
-  "suggested_phase": "04",
-  "acceptance_criteria": [],
-  "regression_tests": []
- },
- {
-  "id": "WC-COMPAT-004",
-  "title": "Distribution archive ships development files, including local machine paths",
-  "category": "packaging",
-  "priority": "P3",
-  "confidence": "CONFIRMED",
-  "verification_status": "VERIFIED",
-  "commit": "b7e36f471ae90a238f90cfc2d9514b4a860e9d72",
-  "files": [
-   {
-    "path": ".gitattributes",
-    "lines": "1-30"
-   },
-   {
-    "path": "GATES.md",
-    "lines": ""
-   }
-  ],
-  "class": null,
-  "method": null,
-  "evidence": [
-   "git archive HEAD | tar -t (406 files)"
-  ],
-  "reproduction_steps": [],
-  "root_cause": null,
-  "current_behavior": "GATES.md (two absolute developer paths), TASKS.md, AGENTS.md, docs/, composer.lock, phpunit.xml, phpstan.neon, database/.DS_Store, the preview image and two stray factory/seeder files are installed into vendor/.",
-  "expected_behavior": "Only runtime files, licence, changelog and readme are distributed; no developer paths are published.",
-  "user_impact": "Larger install; leaks a local user name in paths.",
-  "performance_impact": "",
-  "maintenance_impact": "",
-  "compatibility_impact": "",
-  "recommendation": "Add export-ignore entries, remove database/.DS_Store from git, extend PackageBoundaryTest to the archive.",
-  "alternatives": [],
-  "effort": "XS",
-  "dependencies": [],
-  "suggested_phase": "04",
-  "acceptance_criteria": [],
-  "regression_tests": [
-   "Assert the git archive file list"
-  ]
- },
- {
-  "id": "WC-COMPAT-005",
-  "title": "README has no working installation procedure",
-  "category": "installation-docs",
-  "priority": "P2",
-  "confidence": "CONFIRMED",
-  "verification_status": "VERIFIED",
-  "commit": "b7e36f471ae90a238f90cfc2d9514b4a860e9d72",
-  "files": [
-   {
-    "path": "README.md",
-    "lines": "17-24"
-   },
-   {
-    "path": "src/Console/Commands/InstallWirechat.php",
-    "lines": "22-72"
-   }
-  ],
-  "class": null,
-  "method": null,
-  "evidence": [
-   "Clean host: 500 without login route, BadMethodCallException without the trait, fatal without the three can* methods"
-  ],
-  "reproduction_steps": [],
-  "root_cause": null,
-  "current_behavior": "No composer require, migrate, user contract/trait and its three methods, login route, host asset build, broadcasting or queue step, nor republishing migrations on update.",
-  "expected_behavior": "A clean Laravel application reaches a working chat by following the README.",
-  "user_impact": "First install fails with errors that do not name the missing step.",
-  "performance_impact": "",
-  "maintenance_impact": "",
-  "compatibility_impact": "",
-  "recommendation": "Add an install and upgrade section; let wirechat:install print the remaining steps.",
-  "alternatives": [
-   "Link to fork-specific documentation"
-  ],
-  "effort": "S",
-  "dependencies": [],
-  "suggested_phase": "39",
-  "acceptance_criteria": [],
-  "regression_tests": []
- },
- {
-  "id": "WC-TEST-001",
-  "title": "Database engines other than SQLite are not part of the suite",
-  "category": "compatibility-testing",
-  "priority": "P2",
-  "confidence": "CONFIRMED",
-  "verification_status": "VERIFIED",
-  "commit": "b7e36f471ae90a238f90cfc2d9514b4a860e9d72",
-  "files": [
-   {
-    "path": "tests/TestCase.php",
-    "lines": "46-52"
-   },
-   {
-    "path": "phpunit.xml",
-    "lines": "22-25"
-   },
-   {
-    "path": "tests/Feature/MySqlConversationSnapshotTest.php",
-    "lines": "17-20"
-   }
-  ],
-  "class": null,
-  "method": null,
-  "evidence": [
-   "probe test reports driver sqlite, :memory:",
-   "a server run needed an edit of TestCase"
-  ],
-  "reproduction_steps": [],
-  "root_cause": null,
-  "current_behavior": "TestCase hardcodes in-memory SQLite (the DB_CONNECTION env in phpunit.xml has no effect); the only MySQL test is skipped unless an env socket is set.",
-  "expected_behavior": "The engine can be chosen by environment and CI runs SQLite, MariaDB/MySQL and PostgreSQL.",
-  "user_impact": "",
-  "performance_impact": "",
-  "maintenance_impact": "Engine-specific regressions go unnoticed.",
-  "compatibility_impact": "",
-  "recommendation": "Read the connection from env with SQLite as default; reuse the schema per process for server databases.",
-  "alternatives": [],
-  "effort": "M",
-  "dependencies": [],
-  "suggested_phase": "33",
-  "acceptance_criteria": [],
-  "regression_tests": []
- },
- {
-  "id": "WC-TEST-002",
-  "title": "The suite never runs with Eloquent strict mode",
-  "category": "test-weakness",
-  "priority": "P3",
-  "confidence": "CONFIRMED",
-  "verification_status": "VERIFIED",
-  "commit": "b7e36f471ae90a238f90cfc2d9514b4a860e9d72",
-  "files": [
-   {
-    "path": "tests/TestCase.php",
-    "lines": "79-81"
-   }
-  ],
-  "class": null,
-  "method": null,
-  "evidence": [
-   "probe: runningInConsole=true, preventsLazyLoading=false"
-  ],
-  "reproduction_steps": [],
-  "root_cause": null,
-  "current_behavior": "Model::shouldBeStrict() is guarded by ! app()->runningInConsole(), which is true in tests, so it never runs.",
-  "expected_behavior": "Strict mode is on in tests, or the dead block is removed.",
-  "user_impact": "",
-  "performance_impact": "",
-  "maintenance_impact": "Lazy loading (N+1) and missing attributes are not caught by tests.",
-  "compatibility_impact": "",
-  "recommendation": "Enable it, then triage the failures.",
-  "alternatives": [],
-  "effort": "S",
-  "dependencies": [],
-  "suggested_phase": "33",
-  "acceptance_criteria": [],
-  "regression_tests": []
- },
- {
-  "id": "WC-TEST-003",
-  "title": "Host-facing paths without tests",
-  "category": "missing-tests",
-  "priority": "P2",
-  "confidence": "HIGH",
-  "verification_status": "STATIC_ANALYSIS_ONLY",
-  "commit": "b7e36f471ae90a238f90cfc2d9514b4a860e9d72",
-  "files": [
-   {
-    "path": "src/Console/Commands/DeleteExpiredMessage.php",
-    "lines": ""
-   },
-   {
-    "path": "stubs/add_participant_id_to_messages_table.stub",
-    "lines": ""
-   },
-   {
-    "path": "stubs/upgradeMorphColumns.stub",
-    "lines": ""
-   },
-   {
-    "path": "tests/JavaScript",
-    "lines": ""
-   }
-  ],
-  "class": null,
-  "method": null,
-  "evidence": [
-   "grep of tests/ (see 27)"
-  ],
-  "reproduction_steps": [],
-  "root_cause": null,
-  "current_behavior": "No test runs wirechat:delete-expired, the two upgrade stubs against populated tables, a clean-host install, or a browser; client behaviour has only two Node test files.",
-  "expected_behavior": "Upgrade and install paths and core client behaviour have automated checks.",
-  "user_impact": "",
-  "performance_impact": "",
-  "maintenance_impact": "Data-changing upgrade stubs can break unnoticed.",
-  "compatibility_impact": "",
-  "recommendation": "Add upgrade-stub tests with seeded old schema, a host install smoke test, and browser tests for the chat flow.",
-  "alternatives": [],
-  "effort": "L",
-  "dependencies": [],
-  "suggested_phase": "32",
-  "acceptance_criteria": [],
-  "regression_tests": []
- },
- {
-  "id": "WC-CI-001",
-  "title": "No continuous integration or dependency automation",
-  "category": "ci",
-  "priority": "P2",
-  "confidence": "CONFIRMED",
-  "verification_status": "VERIFIED",
-  "commit": "b7e36f471ae90a238f90cfc2d9514b4a860e9d72",
-  "files": [
-   {
-    "path": ".github",
-    "lines": ""
-   }
-  ],
-  "class": null,
-  "method": null,
-  "evidence": [
-   "git ls-files has no .github/"
-  ],
-  "reproduction_steps": [],
-  "root_cause": null,
-  "current_behavior": "No workflows, no dependabot, no release tags; every check is manual.",
-  "expected_behavior": "Tests, style, analysis, JS tests, audits and dist freshness run on every change.",
-  "user_impact": "",
-  "performance_impact": "",
-  "maintenance_impact": "",
-  "compatibility_impact": "",
-  "recommendation": "Add a workflow with a PHP, dependency and database matrix.",
-  "alternatives": [],
-  "effort": "M",
-  "dependencies": [],
-  "suggested_phase": "36",
-  "acceptance_criteria": [],
-  "regression_tests": []
- },
- {
-  "id": "WC-CI-002",
-  "title": "composer install points core.hooksPath at a directory that does not exist",
-  "category": "developer-tooling",
-  "priority": "P3",
-  "confidence": "CONFIRMED",
-  "verification_status": "VERIFIED",
-  "commit": "b7e36f471ae90a238f90cfc2d9514b4a860e9d72",
-  "files": [
-   {
-    "path": "composer.json",
-    "lines": "66-71"
-   }
-  ],
-  "class": null,
-  "method": null,
-  "evidence": [
-   "ls .githooks: no such directory"
-  ],
-  "reproduction_steps": [],
-  "root_cause": null,
-  "current_behavior": "post-install and post-update set core.hooksPath=.githooks; .githooks/ is not in the repository, so a contributor's .git/hooks stop running.",
-  "expected_behavior": "No git configuration change, or the hooks exist.",
-  "user_impact": "",
-  "performance_impact": "",
-  "maintenance_impact": "",
-  "compatibility_impact": "",
-  "recommendation": "Remove both scripts or commit the hooks.",
-  "alternatives": [],
-  "effort": "XS",
-  "dependencies": [],
-  "suggested_phase": "36",
-  "acceptance_criteria": [],
-  "regression_tests": [
-   "n/a"
-  ]
- },
- {
-  "id": "WC-CI-003",
-  "title": "composer test rewrites source files",
-  "category": "developer-tooling",
-  "priority": "P3",
-  "confidence": "CONFIRMED",
-  "verification_status": "STATIC_ANALYSIS_ONLY",
-  "commit": "b7e36f471ae90a238f90cfc2d9514b4a860e9d72",
-  "files": [
-   {
-    "path": "composer.json",
-    "lines": "83-87"
-   }
-  ],
-  "class": null,
-  "method": null,
-  "evidence": [],
-  "reproduction_steps": [],
-  "root_cause": null,
-  "current_behavior": "The test script runs pint without --test; README recommends it as a pre-PR check.",
-  "expected_behavior": "A test command does not modify the working tree.",
-  "user_impact": "",
-  "performance_impact": "",
-  "maintenance_impact": "",
-  "compatibility_impact": "",
-  "recommendation": "Use pint --test; add a separate format script.",
-  "alternatives": [],
-  "effort": "XS",
-  "dependencies": [],
-  "suggested_phase": "36",
-  "acceptance_criteria": [],
-  "regression_tests": []
- },
- {
-  "id": "WC-CI-004",
-  "title": "JavaScript tests are not wired to any script",
-  "category": "ci",
-  "priority": "P3",
-  "confidence": "CONFIRMED",
-  "verification_status": "VERIFIED",
-  "commit": "b7e36f471ae90a238f90cfc2d9514b4a860e9d72",
-  "files": [
-   {
-    "path": "package.json",
-    "lines": "4-6"
-   },
-   {
-    "path": "tests/JavaScript",
-    "lines": ""
-   }
-  ],
-  "class": null,
-  "method": null,
-  "evidence": [
-   "node --test: 23 pass, 0 fail"
-  ],
-  "reproduction_steps": [],
-  "root_cause": null,
-  "current_behavior": "23 node:test cases pass with node --test but no npm or composer script runs them.",
-  "expected_behavior": "npm test runs them and CI calls it.",
-  "user_impact": "",
-  "performance_impact": "",
-  "maintenance_impact": "",
-  "compatibility_impact": "",
-  "recommendation": "Add \"test\": \"node --test tests/JavaScript/*.mjs\".",
-  "alternatives": [],
-  "effort": "XS",
-  "dependencies": [],
-  "suggested_phase": "36",
-  "acceptance_criteria": [],
-  "regression_tests": []
- },
- {
-  "id": "WC-VITE-001",
-  "title": "Published asset URLs carry no version",
-  "category": "assets",
-  "priority": "P4",
-  "confidence": "MEDIUM",
-  "verification_status": "STATIC_ANALYSIS_ONLY",
-  "commit": "b7e36f471ae90a238f90cfc2d9514b4a860e9d72",
-  "files": [
-   {
-    "path": "resources/views/livewire/chat/chat.blade.php",
-    "lines": "15"
-   },
-   {
-    "path": "resources/views/livewire/chat/partials/footer.blade.php",
-    "lines": "86"
-   }
-  ],
-  "class": null,
-  "method": null,
-  "evidence": [],
-  "reproduction_steps": [],
-  "root_cause": null,
-  "current_behavior": "asset('vendor/wirechat/...') without a query string or hash for the picker and emoji data.",
-  "expected_behavior": "An upgrade changes the URL.",
-  "user_impact": "A cached old picker may stay in use after an upgrade, depending on cache headers.",
-  "performance_impact": "",
-  "maintenance_impact": "",
-  "compatibility_impact": "",
-  "recommendation": "Append a version from dist/versions.json or a hash.",
-  "alternatives": [],
-  "effort": "XS",
-  "dependencies": [],
-  "suggested_phase": "26",
-  "acceptance_criteria": [],
-  "regression_tests": []
- },
- {
-  "id": "WC-VITE-002",
-  "title": "Dead placeholder file resources/js/sw.js is tracked",
-  "category": "dead-code",
-  "priority": "P4",
-  "confidence": "CONFIRMED",
-  "verification_status": "VERIFIED",
-  "commit": "b7e36f471ae90a238f90cfc2d9514b4a860e9d72",
-  "files": [
-   {
-    "path": "resources/js/sw.js",
-    "lines": "1"
-   }
-  ],
-  "class": null,
-  "method": null,
-  "evidence": [
-   "git ls-files; grep"
-  ],
-  "reproduction_steps": [],
-  "root_cause": null,
-  "current_behavior": "Contains only 'existing sw.js content'; nothing references it (export-ignored).",
-  "expected_behavior": "No unused files.",
-  "user_impact": "",
-  "performance_impact": "",
-  "maintenance_impact": "",
-  "compatibility_impact": "",
-  "recommendation": "Delete it.",
-  "alternatives": [],
-  "effort": "XS",
-  "dependencies": [],
-  "suggested_phase": "05",
-  "acceptance_criteria": [],
-  "regression_tests": []
- }
+  {
+    "id": "WC-COMPAT-001",
+    "title": "composer require wirechat/wirechat installs different code than this tree",
+    "category": "packaging",
+    "priority": "P1",
+    "confidence": "CONFIRMED",
+    "verification_status": "VERIFIED",
+    "commit": "b7e36f471ae90a238f90cfc2d9514b4a860e9d72",
+    "files": [
+      {
+        "path": "composer.json",
+        "lines": "2-3"
+      },
+      {
+        "path": "README.md",
+        "lines": "18-24"
+      }
+    ],
+    "class": null,
+    "method": null,
+    "evidence": [
+      "composer require wirechat/wirechat --dry-run in a clean host locked v0.6.0",
+      "composer show wirechat/wirechat --all",
+      "no git tags in the local clones"
+    ],
+    "reproduction_steps": [
+      "composer create-project laravel/laravel host",
+      "composer require wirechat/wirechat --dry-run"
+    ],
+    "root_cause": null,
+    "current_behavior": "Packagist serves wirechat/wirechat v0.6.0 from the upstream repository (PHP ^8.2, Laravel 11-13). This tree requires PHP 8.6 / Laravel 13 under the same name, has no tag in the local clones and no instruction for installing it.",
+    "expected_behavior": "A user of this repository can install its code by following its README.",
+    "user_impact": "The documented name silently delivers code without the changes of this tree.",
+    "performance_impact": "",
+    "maintenance_impact": "",
+    "compatibility_impact": "Breaking platform floor under an existing package name.",
+    "recommendation": "Choose the fork's identity (own package name, or tagged releases) and document the repositories entry and constraint.",
+    "alternatives": [],
+    "effort": "S",
+    "dependencies": [],
+    "suggested_phase": "04",
+    "acceptance_criteria": [
+      "Documented commands install a commit of this repository in a clean host"
+    ],
+    "regression_tests": [
+      "CI job installing the package into a fresh application"
+    ]
+  },
+  {
+    "id": "WC-COMPAT-002",
+    "title": "wirechat:delete-expired is not registered, disappearing messages are never removed by the package",
+    "category": "installation",
+    "priority": "P2",
+    "confidence": "CONFIRMED",
+    "verification_status": "VERIFIED",
+    "commit": "b7e36f471ae90a238f90cfc2d9514b4a860e9d72",
+    "files": [
+      {
+        "path": "src/WirechatServiceProvider.php",
+        "lines": "85-92"
+      },
+      {
+        "path": "src/Console/Commands/DeleteExpiredMessage.php",
+        "lines": "8-22"
+      }
+    ],
+    "class": null,
+    "method": null,
+    "evidence": [
+      "artisan list in a clean host shows no wirechat:delete-expired",
+      "no reference to the job outside the command in src/"
+    ],
+    "reproduction_steps": [
+      "Install in a clean host",
+      "php artisan list | grep wirechat"
+    ],
+    "root_cause": null,
+    "current_behavior": "The command class exists but is missing from commands([]); nothing schedules DeleteExpiredMessagesJob. Conversation::turnOnDisappearing() is public API.",
+    "expected_behavior": "The command is available (and scheduling documented), or the feature is removed.",
+    "user_impact": "A host using disappearing messages keeps expired messages unless it dispatches the job itself.",
+    "performance_impact": "",
+    "maintenance_impact": "",
+    "compatibility_impact": "",
+    "recommendation": "Register the command, document the schedule, and test it through Artisan.",
+    "alternatives": [],
+    "effort": "XS",
+    "dependencies": [],
+    "suggested_phase": "03",
+    "acceptance_criteria": [],
+    "regression_tests": [
+      "artisan('wirechat:delete-expired') dispatches the job"
+    ]
+  },
+  {
+    "id": "WC-COMPAT-003",
+    "title": "Model factories point to classes that consumers do not get",
+    "category": "autoload",
+    "priority": "P3",
+    "confidence": "CONFIRMED",
+    "verification_status": "VERIFIED",
+    "commit": "b7e36f471ae90a238f90cfc2d9514b4a860e9d72",
+    "files": [
+      {
+        "path": "composer.json",
+        "lines": "13-21"
+      },
+      {
+        "path": "src/Models/Conversation.php",
+        "lines": "156-159"
+      }
+    ],
+    "class": null,
+    "method": null,
+    "evidence": [
+      "Class \"Wirechat\\Wirechat\\Database\\Factories\\ConversationFactory\" not found in a clean host"
+    ],
+    "reproduction_steps": [],
+    "root_cause": null,
+    "current_behavior": "Models use HasFactory with Wirechat\\Wirechat\\Database\\Factories\\*, which is autoload-dev and export-ignored; Conversation::factory() fails in a host.",
+    "expected_behavior": "Factories ship with the package, or the models do not advertise them.",
+    "user_impact": "Host applications cannot use package factories in their tests.",
+    "performance_impact": "",
+    "maintenance_impact": "",
+    "compatibility_impact": "",
+    "recommendation": "Move factories into autoload and the archive, or document that they are internal and drop the override.",
+    "alternatives": [],
+    "effort": "S",
+    "dependencies": [],
+    "suggested_phase": "04",
+    "acceptance_criteria": [],
+    "regression_tests": []
+  },
+  {
+    "id": "WC-COMPAT-004",
+    "title": "Distribution archive ships development files, including local machine paths",
+    "category": "packaging",
+    "priority": "P3",
+    "confidence": "CONFIRMED",
+    "verification_status": "VERIFIED",
+    "commit": "b7e36f471ae90a238f90cfc2d9514b4a860e9d72",
+    "files": [
+      {
+        "path": ".gitattributes",
+        "lines": "1-30"
+      },
+      {
+        "path": "GATES.md",
+        "lines": ""
+      }
+    ],
+    "class": null,
+    "method": null,
+    "evidence": [
+      "git archive HEAD | tar -t (406 files)"
+    ],
+    "reproduction_steps": [],
+    "root_cause": null,
+    "current_behavior": "GATES.md (two absolute developer paths), TASKS.md, AGENTS.md, docs/, composer.lock, phpunit.xml, phpstan.neon, database/.DS_Store, the preview image and two stray factory/seeder files are installed into vendor/.",
+    "expected_behavior": "Only runtime files, licence, changelog and readme are distributed; no developer paths are published.",
+    "user_impact": "Larger install; leaks a local user name in paths.",
+    "performance_impact": "",
+    "maintenance_impact": "",
+    "compatibility_impact": "",
+    "recommendation": "Add export-ignore entries, remove database/.DS_Store from git, extend PackageBoundaryTest to the archive.",
+    "alternatives": [],
+    "effort": "XS",
+    "dependencies": [],
+    "suggested_phase": "04",
+    "acceptance_criteria": [],
+    "regression_tests": [
+      "Assert the git archive file list"
+    ]
+  },
+  {
+    "id": "WC-COMPAT-005",
+    "title": "README has no working installation procedure",
+    "category": "installation-docs",
+    "priority": "P2",
+    "confidence": "CONFIRMED",
+    "verification_status": "VERIFIED",
+    "commit": "b7e36f471ae90a238f90cfc2d9514b4a860e9d72",
+    "files": [
+      {
+        "path": "README.md",
+        "lines": "18-24"
+      },
+      {
+        "path": "src/Console/Commands/InstallWirechat.php",
+        "lines": "22-72"
+      }
+    ],
+    "class": null,
+    "method": null,
+    "evidence": [
+      "Clean host: 500 without login route, BadMethodCallException without the trait, fatal without the three can* methods"
+    ],
+    "reproduction_steps": [],
+    "root_cause": null,
+    "current_behavior": "No composer require, migrate, user contract/trait and its three methods, login route, host asset build, broadcasting or queue step, nor republishing migrations on update.",
+    "expected_behavior": "A clean Laravel application reaches a working chat by following the README.",
+    "user_impact": "First install fails with errors that do not name the missing step.",
+    "performance_impact": "",
+    "maintenance_impact": "",
+    "compatibility_impact": "",
+    "recommendation": "Add an install and upgrade section; let wirechat:install print the remaining steps.",
+    "alternatives": [
+      "Link to fork-specific documentation"
+    ],
+    "effort": "S",
+    "dependencies": [],
+    "suggested_phase": "39",
+    "acceptance_criteria": [],
+    "regression_tests": []
+  },
+  {
+    "id": "WC-TEST-001",
+    "title": "Database engines other than SQLite are not part of the suite",
+    "category": "compatibility-testing",
+    "priority": "P2",
+    "confidence": "CONFIRMED",
+    "verification_status": "VERIFIED",
+    "commit": "b7e36f471ae90a238f90cfc2d9514b4a860e9d72",
+    "files": [
+      {
+        "path": "tests/TestCase.php",
+        "lines": "46-51"
+      },
+      {
+        "path": "phpunit.xml",
+        "lines": "22-25"
+      },
+      {
+        "path": "tests/Feature/MySqlConversationSnapshotTest.php",
+        "lines": "17-20"
+      }
+    ],
+    "class": null,
+    "method": null,
+    "evidence": [
+      "probe test reports driver sqlite, :memory:",
+      "a server run needed an edit of TestCase"
+    ],
+    "reproduction_steps": [],
+    "root_cause": null,
+    "current_behavior": "TestCase hardcodes in-memory SQLite (the DB_CONNECTION env in phpunit.xml has no effect); the only MySQL test is skipped unless an env socket is set.",
+    "expected_behavior": "The engine can be chosen by environment and CI runs SQLite, MariaDB/MySQL and PostgreSQL.",
+    "user_impact": "",
+    "performance_impact": "",
+    "maintenance_impact": "Engine-specific regressions go unnoticed.",
+    "compatibility_impact": "",
+    "recommendation": "Read the connection from env with SQLite as default; reuse the schema per process for server databases.",
+    "alternatives": [],
+    "effort": "M",
+    "dependencies": [],
+    "suggested_phase": "33",
+    "acceptance_criteria": [],
+    "regression_tests": []
+  },
+  {
+    "id": "WC-TEST-002",
+    "title": "The suite never runs with Eloquent strict mode",
+    "category": "test-weakness",
+    "priority": "P3",
+    "confidence": "CONFIRMED",
+    "verification_status": "VERIFIED",
+    "commit": "b7e36f471ae90a238f90cfc2d9514b4a860e9d72",
+    "files": [
+      {
+        "path": "tests/TestCase.php",
+        "lines": "81-83"
+      }
+    ],
+    "class": null,
+    "method": null,
+    "evidence": [
+      "probe: runningInConsole=true, preventsLazyLoading=false"
+    ],
+    "reproduction_steps": [],
+    "root_cause": null,
+    "current_behavior": "Model::shouldBeStrict() is guarded by ! app()->runningInConsole(), which is true in tests, so it never runs.",
+    "expected_behavior": "Strict mode is on in tests, or the dead block is removed.",
+    "user_impact": "",
+    "performance_impact": "",
+    "maintenance_impact": "Lazy loading (N+1) and missing attributes are not caught by tests.",
+    "compatibility_impact": "",
+    "recommendation": "Enable it, then triage the failures.",
+    "alternatives": [],
+    "effort": "S",
+    "dependencies": [],
+    "suggested_phase": "33",
+    "acceptance_criteria": [],
+    "regression_tests": []
+  },
+  {
+    "id": "WC-TEST-003",
+    "title": "Host-facing paths without tests",
+    "category": "missing-tests",
+    "priority": "P2",
+    "confidence": "HIGH",
+    "verification_status": "STATIC_ANALYSIS_ONLY",
+    "commit": "b7e36f471ae90a238f90cfc2d9514b4a860e9d72",
+    "files": [
+      {
+        "path": "src/Console/Commands/DeleteExpiredMessage.php",
+        "lines": ""
+      },
+      {
+        "path": "stubs/add_participant_id_to_messages_table.stub",
+        "lines": ""
+      },
+      {
+        "path": "stubs/upgradeMorphColumns.stub",
+        "lines": ""
+      },
+      {
+        "path": "tests/JavaScript",
+        "lines": ""
+      }
+    ],
+    "class": null,
+    "method": null,
+    "evidence": [
+      "grep of tests/ (see 27)"
+    ],
+    "reproduction_steps": [],
+    "root_cause": null,
+    "current_behavior": "No test runs wirechat:delete-expired, the two upgrade stubs against populated tables, a clean-host install, or a browser; client behaviour has only two Node test files.",
+    "expected_behavior": "Upgrade and install paths and core client behaviour have automated checks.",
+    "user_impact": "",
+    "performance_impact": "",
+    "maintenance_impact": "Data-changing upgrade stubs can break unnoticed.",
+    "compatibility_impact": "",
+    "recommendation": "Add upgrade-stub tests with seeded old schema, a host install smoke test, and browser tests for the chat flow.",
+    "alternatives": [],
+    "effort": "L",
+    "dependencies": [],
+    "suggested_phase": "32",
+    "acceptance_criteria": [],
+    "regression_tests": []
+  },
+  {
+    "id": "WC-CI-001",
+    "title": "No continuous integration or dependency automation",
+    "category": "ci",
+    "priority": "P2",
+    "confidence": "CONFIRMED",
+    "verification_status": "VERIFIED",
+    "commit": "b7e36f471ae90a238f90cfc2d9514b4a860e9d72",
+    "files": [
+      {
+        "path": "composer.json",
+        "lines": ""
+      }
+    ],
+    "class": null,
+    "method": null,
+    "evidence": [
+      "git ls-files has no .github/"
+    ],
+    "reproduction_steps": [],
+    "root_cause": null,
+    "current_behavior": "No workflows, no dependabot, no tags in the local clones; every check is manual.",
+    "expected_behavior": "Tests, style, analysis, JS tests, audits and dist freshness run on every change.",
+    "user_impact": "",
+    "performance_impact": "",
+    "maintenance_impact": "",
+    "compatibility_impact": "",
+    "recommendation": "Add a workflow with a PHP, dependency and database matrix.",
+    "alternatives": [],
+    "effort": "M",
+    "dependencies": [],
+    "suggested_phase": "36",
+    "acceptance_criteria": [],
+    "regression_tests": []
+  },
+  {
+    "id": "WC-CI-002",
+    "title": "composer install points core.hooksPath at a directory that does not exist",
+    "category": "developer-tooling",
+    "priority": "P3",
+    "confidence": "CONFIRMED",
+    "verification_status": "VERIFIED",
+    "commit": "b7e36f471ae90a238f90cfc2d9514b4a860e9d72",
+    "files": [
+      {
+        "path": "composer.json",
+        "lines": "64-69"
+      }
+    ],
+    "class": null,
+    "method": null,
+    "evidence": [
+      "ls .githooks: no such directory"
+    ],
+    "reproduction_steps": [],
+    "root_cause": null,
+    "current_behavior": "post-install and post-update set core.hooksPath=.githooks; .githooks/ is not in the repository, so a contributor's .git/hooks stop running.",
+    "expected_behavior": "No git configuration change, or the hooks exist.",
+    "user_impact": "",
+    "performance_impact": "",
+    "maintenance_impact": "",
+    "compatibility_impact": "",
+    "recommendation": "Remove both scripts or commit the hooks.",
+    "alternatives": [],
+    "effort": "XS",
+    "dependencies": [],
+    "suggested_phase": "36",
+    "acceptance_criteria": [],
+    "regression_tests": [
+      "n/a"
+    ]
+  },
+  {
+    "id": "WC-CI-003",
+    "title": "composer test rewrites source files",
+    "category": "developer-tooling",
+    "priority": "P3",
+    "confidence": "CONFIRMED",
+    "verification_status": "STATIC_ANALYSIS_ONLY",
+    "commit": "b7e36f471ae90a238f90cfc2d9514b4a860e9d72",
+    "files": [
+      {
+        "path": "composer.json",
+        "lines": "79-83"
+      }
+    ],
+    "class": null,
+    "method": null,
+    "evidence": [
+      "composer.json:79-83: the test script runs vendor/bin/pint without --test"
+    ],
+    "reproduction_steps": [],
+    "root_cause": null,
+    "current_behavior": "The test script runs pint without --test; README recommends it as a pre-PR check.",
+    "expected_behavior": "A test command does not modify the working tree.",
+    "user_impact": "",
+    "performance_impact": "",
+    "maintenance_impact": "",
+    "compatibility_impact": "",
+    "recommendation": "Use pint --test; add a separate format script.",
+    "alternatives": [],
+    "effort": "XS",
+    "dependencies": [],
+    "suggested_phase": "36",
+    "acceptance_criteria": [],
+    "regression_tests": []
+  },
+  {
+    "id": "WC-CI-004",
+    "title": "JavaScript tests are not wired to any script",
+    "category": "ci",
+    "priority": "P3",
+    "confidence": "CONFIRMED",
+    "verification_status": "VERIFIED",
+    "commit": "b7e36f471ae90a238f90cfc2d9514b4a860e9d72",
+    "files": [
+      {
+        "path": "package.json",
+        "lines": "4-6"
+      },
+      {
+        "path": "tests/JavaScript",
+        "lines": ""
+      }
+    ],
+    "class": null,
+    "method": null,
+    "evidence": [
+      "node --test: 23 pass, 0 fail"
+    ],
+    "reproduction_steps": [],
+    "root_cause": null,
+    "current_behavior": "23 node:test cases pass with node --test but no npm or composer script runs them.",
+    "expected_behavior": "npm test runs them and CI calls it.",
+    "user_impact": "",
+    "performance_impact": "",
+    "maintenance_impact": "",
+    "compatibility_impact": "",
+    "recommendation": "Add \"test\": \"node --test tests/JavaScript/*.mjs\".",
+    "alternatives": [],
+    "effort": "XS",
+    "dependencies": [],
+    "suggested_phase": "36",
+    "acceptance_criteria": [],
+    "regression_tests": []
+  },
+  {
+    "id": "WC-VITE-001",
+    "title": "Published asset URLs carry no version",
+    "category": "assets",
+    "priority": "P4",
+    "confidence": "MEDIUM",
+    "verification_status": "STATIC_ANALYSIS_ONLY",
+    "commit": "b7e36f471ae90a238f90cfc2d9514b4a860e9d72",
+    "files": [
+      {
+        "path": "resources/views/livewire/chat/chat.blade.php",
+        "lines": "15"
+      },
+      {
+        "path": "resources/views/livewire/chat/partials/footer.blade.php",
+        "lines": "86"
+      }
+    ],
+    "class": null,
+    "method": null,
+    "evidence": [
+      "resources/views/livewire/chat/chat.blade.php:15 and chat/partials/footer.blade.php:86 call asset() on vendor/wirechat files with no version query (static reading)"
+    ],
+    "reproduction_steps": [],
+    "root_cause": null,
+    "current_behavior": "asset('vendor/wirechat/...') without a query string or hash for the picker and emoji data.",
+    "expected_behavior": "An upgrade changes the URL.",
+    "user_impact": "A cached old picker may stay in use after an upgrade, depending on cache headers.",
+    "performance_impact": "",
+    "maintenance_impact": "",
+    "compatibility_impact": "",
+    "recommendation": "Append a version from dist/versions.json or a hash.",
+    "alternatives": [],
+    "effort": "XS",
+    "dependencies": [],
+    "suggested_phase": "26",
+    "acceptance_criteria": [],
+    "regression_tests": []
+  },
+  {
+    "id": "WC-VITE-002",
+    "title": "Dead placeholder file resources/js/sw.js is tracked",
+    "category": "dead-code",
+    "priority": "P4",
+    "confidence": "CONFIRMED",
+    "verification_status": "VERIFIED",
+    "commit": "b7e36f471ae90a238f90cfc2d9514b4a860e9d72",
+    "files": [
+      {
+        "path": "resources/js/sw.js",
+        "lines": "1"
+      }
+    ],
+    "class": null,
+    "method": null,
+    "evidence": [
+      "git ls-files; grep"
+    ],
+    "reproduction_steps": [],
+    "root_cause": null,
+    "current_behavior": "Contains only 'existing sw.js content'; nothing references it (export-ignored).",
+    "expected_behavior": "No unused files.",
+    "user_impact": "",
+    "performance_impact": "",
+    "maintenance_impact": "",
+    "compatibility_impact": "",
+    "recommendation": "Delete it.",
+    "alternatives": [],
+    "effort": "XS",
+    "dependencies": [],
+    "suggested_phase": "05",
+    "acceptance_criteria": [],
+    "regression_tests": []
+  },
+  {
+    "id": "WC-COMPAT-006",
+    "title": "On PostgreSQL search is case-sensitive and fails on non-text searchable attributes",
+    "category": "database-compatibility",
+    "priority": "P2",
+    "confidence": "CONFIRMED",
+    "verification_status": "VERIFIED",
+    "commit": "b7e36f471ae90a238f90cfc2d9514b4a860e9d72",
+    "files": [
+      {
+        "path": "src/Support/Like.php",
+        "lines": "33-58"
+      }
+    ],
+    "class": "Wirechat\\Wirechat\\Support\\Like",
+    "method": "orWhereContains",
+    "evidence": [
+      "PostgreSQL 17.2 run: 14 SearchCaseTest failures incl. SQLSTATE undefined function for email_verified_at"
+    ],
+    "reproduction_steps": [
+      "Run SearchCaseTest against PostgreSQL"
+    ],
+    "root_cause": null,
+    "current_behavior": "Like::orWhereContains() emits a raw LIKE; PostgreSQL compares it case-sensitively and raises 'operator does not exist' for a timestamp column.",
+    "expected_behavior": "Search ignores case on every supported engine and casts non-text columns.",
+    "user_impact": "Users do not find chats or members typed in another case; a host with a non-text searchable attribute gets a server error.",
+    "performance_impact": "",
+    "maintenance_impact": "",
+    "compatibility_impact": "CHANGELOG states PostgreSQL searches as before.",
+    "recommendation": "On pgsql use ILIKE on the column cast to text, or lower() on both sides.",
+    "alternatives": [],
+    "effort": "S",
+    "dependencies": [],
+    "suggested_phase": "20",
+    "acceptance_criteria": [],
+    "regression_tests": [
+      "SearchCaseTest on PostgreSQL in CI"
+    ]
+  },
+  {
+    "id": "WC-COMPAT-007",
+    "title": "Conversation lookup inside an outer transaction fails on MariaDB 11.8.9 defaults",
+    "category": "database-compatibility",
+    "priority": "P2",
+    "confidence": "HIGH",
+    "verification_status": "VERIFIED_WITH_LIMITATIONS",
+    "commit": "b7e36f471ae90a238f90cfc2d9514b4a860e9d72",
+    "files": [
+      {
+        "path": "src/Traits/InteractsWithWirechat.php",
+        "lines": "297-378"
+      },
+      {
+        "path": "tests/Feature/MySqlConversationSnapshotTest.php",
+        "lines": "39-66"
+      }
+    ],
+    "class": null,
+    "method": null,
+    "evidence": [
+      "MySqlConversationSnapshotTest on MariaDB 11.8.9: fails with snapshot isolation ON, passes with OFF"
+    ],
+    "reproduction_steps": [
+      "Start a private MariaDB 11.8",
+      "WIRECHAT_MYSQL_TEST_SOCKET=<socket> pest tests/Feature/MySqlConversationSnapshotTest.php"
+    ],
+    "root_cause": null,
+    "current_behavior": "With innodb_snapshot_isolation=ON a locking read of a row committed after the transaction's snapshot raises error 1020 (DeadlockException) instead of reusing the request.",
+    "expected_behavior": "The documented outer-transaction scenario works on MariaDB, or the limitation is stated.",
+    "user_impact": "A host that calls createConversationWith() inside its own transaction can get an error under concurrency.",
+    "performance_impact": "",
+    "maintenance_impact": "",
+    "compatibility_impact": "",
+    "recommendation": "Retry outside the snapshot or handle error 1020; add MariaDB to the test matrix.",
+    "alternatives": [],
+    "effort": "M",
+    "dependencies": [],
+    "suggested_phase": "18",
+    "acceptance_criteria": [],
+    "regression_tests": [
+      "The snapshot test on MariaDB"
+    ]
+  },
+  {
+    "id": "WC-TEST-004",
+    "title": "Lock, race, migration-rollback and search tests only work on SQLite",
+    "category": "test-portability",
+    "priority": "P2",
+    "confidence": "CONFIRMED",
+    "verification_status": "VERIFIED",
+    "commit": "b7e36f471ae90a238f90cfc2d9514b4a860e9d72",
+    "files": [
+      {
+        "path": "tests/Feature/Security/ConcurrentWritesTest.php",
+        "lines": "24-55"
+      },
+      {
+        "path": "tests/Feature/Security/SecondPassTest.php",
+        "lines": ""
+      },
+      {
+        "path": "tests/Feature/MigrationsUuidTest.php",
+        "lines": "17-29"
+      },
+      {
+        "path": "tests/Feature/PerformanceIndexMigrationTest.php",
+        "lines": ""
+      }
+    ],
+    "class": null,
+    "method": null,
+    "evidence": [
+      "MariaDB subset 60 failures, PostgreSQL 38, all classified in 27"
+    ],
+    "reproduction_steps": [],
+    "root_cause": null,
+    "current_behavior": "Lock assertions and lock-error simulations look for SQLite's '1 = 0' reservation (src takes lockForUpdate or advisory locks on server engines), race hooks match double-quoted SQL (MariaDB uses backticks), tables are dropped in an order server engines refuse, and a failed teardown cascades into later tests.",
+    "expected_behavior": "The same tests run on MariaDB/MySQL and PostgreSQL.",
+    "user_impact": "",
+    "performance_impact": "",
+    "maintenance_impact": "Concurrency guarantees are unverified on server databases.",
+    "compatibility_impact": "",
+    "recommendation": "Use the grammar's quoting, engine-specific lock assertions and simulation and foreign-key-safe drops.",
+    "alternatives": [],
+    "effort": "M",
+    "dependencies": [],
+    "suggested_phase": "33",
+    "acceptance_criteria": [],
+    "regression_tests": []
+  }
 ]

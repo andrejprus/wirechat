@@ -1,0 +1,23 @@
+Installing Wirechat Package..
+Publishing configuration..
+Existing configuration was not overwritten
+Publishing assets..
+
+ INFO Publishing [wirechat-assets] assets.
+
+ Copying directory [vendor/wirechat/wirechat/dist] to [public/vendor/wirechat]  DONE
+
+[✓] Published assets
+Creating storage symlink..
+[✓] Storage linked.
+Publishing migrations..
+
+ INFO Publishing [wirechat-migrations] assets.
+
+ Copying directory [vendor/wirechat/wirechat/database/migrations] to [database/migrations]  DONE
+
+[✓] Published migrations
+Operation cancelled.
+Configuring frontend stylesheet..
+[✓] Wirechat stylesheet already configured.
+[✓] Wirechat Package installed successfully.

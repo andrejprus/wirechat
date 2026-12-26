@@ -1,0 +1,30 @@
+[
+ {
+  "id": "WC-CONC-001",
+  "title": "DeleteConversationJob fails with 'database is locked' on SQLite while others are writing",
+  "category": "concurrency",
+  "priority": "P2",
+  "confidence": "CONFIRMED",
+  "verification_status": "VERIFIED",
+  "commit": "b7e36f471ae90a238f90cfc2d9514b4a860e9d72",
+  "files": [{"path": "src/Jobs/DeleteConversationJob.php", "lines": "40-45"}, {"path": "src/Models/Conversation.php", "lines": "98-130"}, {"path": "src/Support/WriteTransaction.php", "lines": "14-43"}],
+  "class": "DeleteConversationJob",
+  "method": "handle",
+  "evidence": ["evidence/concurrency-run.php scenario delete_job_while_sending: 2/4/8 processes, stock settings 21, 30, 33 of 40 deletes failed; WAL + busy_timeout 5000: 7, 22, 29 of 40. No send failed.", "Experiment in a disposable copy: the same closure run through WriteTransaction::run() gave 0 of 40 failures for 4 and 8 processes, both settings."],
+  "reproduction_steps": ["WIRECHAT_ROOT=<checkout with vendor> AUDIT_ONLY=delete_job_while_sending php evidence/concurrency-run.php <scratch dir> <out.json>"],
+  "root_cause": "handle() opens a deferred transaction and the deleting hook reads (attachments) before the first write. SQLite refuses to upgrade that read to a write when another connection holds or has committed a write, without waiting for busy_timeout. The package already has WriteTransaction for this case.",
+  "current_behavior": "QueryException code 5; the transaction rolls back and the conversation stays. handle() was called directly: the queue's 3 tries (backoff 10 and 60 s) were not exercised. On the sync driver there is no retry.",
+  "expected_behavior": "The delete waits for the write lock and succeeds.",
+  "user_impact": "A deleted group can remain stored if every try collides with other writes; the acting user no longer sees it (deleteFor runs first).",
+  "performance_impact": "",
+  "maintenance_impact": "",
+  "compatibility_impact": "None expected.",
+  "recommendation": "Run the delete through WriteTransaction::run($this->conversation, ...).",
+  "alternatives": ["Host setting transaction_mode IMMEDIATE (not measured)."],
+  "effort": "XS",
+  "dependencies": [],
+  "suggested_phase": "18",
+  "acceptance_criteria": ["delete_job_while_sending reports 0 failed deletes with 8 processes on both settings."],
+  "regression_tests": ["File-database test: a second connection writes between the job's first read and its delete."]
+ }
+]

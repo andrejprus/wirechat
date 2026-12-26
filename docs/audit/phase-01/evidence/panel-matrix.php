@@ -1,4 +1,7 @@
 <?php
+
+use Wirechat\Wirechat\Panel;
+
 /**
  * Panel option matrix (agent B). Usage: php panel.php <repo-root-with-vendor> <out.md>
  * A "setter" is a public Panel method returning static. Its readers are the public
@@ -13,8 +16,19 @@ $code = $load(fn ($f) => preg_match('#^(src|routes|resources/views)/.*\.php$#', 
 $panelCode = $load(fn ($f) => str_starts_with($f, 'src/Panel'));
 $tests = $load(fn ($f) => str_starts_with($f, 'tests/') && str_ends_with($f, '.php'));
 $docs = $load(fn ($f) => preg_match('#^(README\.md|CHANGELOG\.md|AGENTS\.md|docs/.*\.md)$#', $f));
-$grep = function (array $set, string $re): array { $h = []; foreach ($set as $f => $ls) foreach ($ls as $i => $l) if (preg_match($re, $l) && ! preg_match('#^\s*(\*|//|/\*)#', $l)) $h[] = "$f:".($i + 1); return $h; };
-$panel = new ReflectionClass(Wirechat\Wirechat\Panel::class);
+$grep = function (array $set, string $re): array {
+    $h = [];
+    foreach ($set as $f => $ls) {
+        foreach ($ls as $i => $l) {
+            if (preg_match($re, $l) && ! preg_match('#^\s*(\*|//|/\*)#', $l)) {
+                $h[] = "$f:".($i + 1);
+            }
+        }
+    }
+
+return $h;
+};
+$panel = new ReflectionClass(Panel::class);
 $defaults = $panel->getDefaultProperties();
 $body = fn (ReflectionMethod $m) => implode('', array_slice(file($m->getFileName()), $m->getStartLine() - 1, $m->getEndLine() - $m->getStartLine() + 1));
 $methods = $panel->getMethods(ReflectionMethod::IS_PUBLIC);
@@ -24,19 +38,40 @@ $md = "| option | defined | default | accepts closure | read by (src/routes/view
 $rows = [];
 foreach ($methods as $m) {
     $rt = (string) $m->getReturnType();
-    if ($rt !== 'static' || $m->isStatic()) continue;
+    if ($rt !== 'static' || $m->isStatic()) {
+        continue;
+    }
     preg_match_all('/\$this->(\w+)(?:\[\])?\s*=[^=]/', $body($m), $w);
     $props = array_unique($w[1]);
-    if (! $props && preg_match('/return \$this->(\w+)\(/', $body($m), $d)) { preg_match_all('/\$this->(\w+)\s*=[^=]/', $body($panel->getMethod($d[1])), $w); $props = array_unique($w[1]); }
+    if (! $props && preg_match('/return \$this->(\w+)\(/', $body($m), $d)) {
+        preg_match_all('/\$this->(\w+)\s*=[^=]/', $body($panel->getMethod($d[1])), $w);
+        $props = array_unique($w[1]);
+    }
     $readers = [];
     foreach ($methods as $g) {
-        if ((string) $g->getReturnType() === 'static') continue;
-        foreach ($props as $p) if (preg_match('/\$this->'.$p.'\b(?!\s*=[^=])/', $body($g))) $readers[$g->getName()] = true;
+        if ((string) $g->getReturnType() === 'static') {
+            continue;
+        }
+        foreach ($props as $p) {
+            if (preg_match('/\$this->'.$p.'\b(?!\s*=[^=])/', $body($g))) {
+                $readers[$g->getName()] = true;
+            }
+        }
     }
     // readers that wrap another reader
-    foreach ($methods as $g) if ((string) $g->getReturnType() !== 'static') foreach (array_keys($readers) as $r) if (str_contains($body($g), "\$this->$r(")) $readers[$g->getName()] = true;
+    foreach ($methods as $g) {
+        if ((string) $g->getReturnType() !== 'static') {
+            foreach (array_keys($readers) as $r) {
+                if (str_contains($body($g), "\$this->$r(")) {
+                    $readers[$g->getName()] = true;
+                }
+            }
+        }
+    }
     $consumers = [];
-    foreach (array_keys($readers) as $r) $consumers = array_merge($consumers, $grep($code, '/(->|::)'.$r.'\(/'));
+    foreach (array_keys($readers) as $r) {
+        $consumers = array_merge($consumers, $grep($code, '/(->|::)'.$r.'\(/'));
+    }
     $consumers = array_values(array_unique($consumers));
     $names = implode('|', array_merge([$m->getName()], array_keys($readers)));
     $t = array_unique(array_map(fn ($x) => explode(':', $x)[0], $grep($tests, '/(->|::)('.$names.')\(/')));
@@ -45,7 +80,7 @@ foreach ($methods as $m) {
     $def = implode(', ', array_map(fn ($p) => "$p=".$val($defaults[$p] ?? null), $props));
     $closure = str_contains(implode(' ', array_map(fn ($p) => (string) $p->getType(), $m->getParameters())), 'Closure') ? 'yes' : 'no';
     $short = fn (array $c) => $c ? implode(' ', array_slice(array_map(fn ($x) => str_replace(['src/', 'resources/views/'], ['', 'views/'], $x), $c), 0, 3)).(count($c) > 3 ? ' +'.(count($c) - 3) : '') : '**none**';
-    $md .= "| `{$m->getName()}()` | ".basename($trait).":{$m->getStartLine()} | $def | $closure | ".$short($consumers)." | ".count($t)." | ".($dd ? implode(' ', array_map('basename', $dd)) : 'no')." |\n";
+    $md .= "| `{$m->getName()}()` | ".basename($trait).":{$m->getStartLine()} | $def | $closure | ".$short($consumers).' | '.count($t).' | '.($dd ? implode(' ', array_map('basename', $dd)) : 'no')." |\n";
     $rows[] = ['name' => $m->getName(), 'file' => $trait, 'line' => $m->getStartLine(), 'signature' => trim(preg_replace('/\s+/', ' ', strstr($body($m), '{', true))), 'readers' => array_keys($readers), 'consumers' => $consumers, 'tests' => count($t), 'docs' => array_values($dd)];
 }
 file_put_contents($out, $md);

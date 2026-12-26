@@ -7,10 +7,17 @@
 
 use App\Models\User;
 use Carbon\Carbon;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
+use Wirechat\Wirechat\Events\NotifyParticipant;
+use Wirechat\Wirechat\Jobs\NotifyParticipants;
 use Wirechat\Wirechat\Livewire\Chat\Chat;
+use Wirechat\Wirechat\Models\Attachment;
+use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Message;
 
 beforeEach(fn () => Queue::fake());
@@ -187,7 +194,7 @@ test('LW-009 after a jump, reconnect catch-up stops loading missed messages for 
 });
 
 test('LW-010 queries of the notify job grow per recipient', function () {
-    Illuminate\Support\Facades\Event::fake([Wirechat\Wirechat\Events\NotifyParticipant::class]);
+    Event::fake([NotifyParticipant::class]);
     $counts = [];
     foreach ([5, 45] as $size) {
         $owner = User::factory()->create();
@@ -196,7 +203,7 @@ test('LW-010 queries of the notify job grow per recipient', function () {
             $conversation->addParticipant($member);
         }
         $message = $owner->sendMessageTo($conversation, 'hello');
-        $job = new Wirechat\Wirechat\Jobs\NotifyParticipants($conversation->fresh(), $message->fresh(), 'test');
+        $job = new NotifyParticipants($conversation->fresh(), $message->fresh(), 'test');
         DB::flushQueryLog();
         DB::enableQueryLog();
         $job->handle();
@@ -209,15 +216,15 @@ test('LW-010 queries of the notify job grow per recipient', function () {
 
 test('LW-011 createGroup leaves a group without owner when saving the photo fails', function () {
     $owner = User::factory()->create();
-    Illuminate\Support\Facades\Storage::fake(Wirechat\Wirechat\Facades\Wirechat::storage()->disk());
-    Wirechat\Wirechat\Models\Attachment::creating(function () {
+    Storage::fake(Wirechat\Wirechat\Facades\Wirechat::storage()->disk());
+    Attachment::creating(function () {
         throw new RuntimeException('audit: attachment insert failed');
     });
 
-    expect(fn () => $owner->createGroup('partial', null, Illuminate\Http\UploadedFile::fake()->create('p.png', 1, 'image/png')))
+    expect(fn () => $owner->createGroup('partial', null, UploadedFile::fake()->create('p.png', 1, 'image/png')))
         ->toThrow(RuntimeException::class);
 
-    $conversation = Wirechat\Wirechat\Models\Conversation::withoutGlobalScopes()->latest('id')->first();
+    $conversation = Conversation::withoutGlobalScopes()->latest('id')->first();
     expect($conversation)->not->toBeNull()
         ->and($conversation->participants()->count())->toBe(0);
 });
@@ -229,7 +236,7 @@ test('LW-012 one chat mount runs a message count that nothing reads', function (
     Livewire::actingAs($user)->test(Chat::class, ['conversation' => $conversation->getKey()]);
     $counts = collect(DB::getQueryLog())->pluck('query')
         ->filter(fn (string $sql) => str_contains($sql, 'count(*)') && str_contains($sql, 'messages'));
-    dump(["queries in one mount" => count(DB::getQueryLog())]);
+    dump(['queries in one mount' => count(DB::getQueryLog())]);
     DB::disableQueryLog();
     expect($counts)->not->toBeEmpty();
 });

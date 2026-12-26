@@ -1,4 +1,7 @@
 <?php
+
+use Wirechat\Wirechat\Panel;
+
 // Usage: php F-docs-check.php REPO_ROOT_WITH_VENDOR  -> claims in AGENTS.md / README / docs checked against the code.
 $root = rtrim($argv[1], '/');
 chdir($root);
@@ -6,7 +9,7 @@ require "$root/vendor/autoload.php";
 $agents = file_get_contents('AGENTS.md');
 preg_match('/Important panel options currently include:(.*?)When changing panel behavior/s', $agents, $m);
 preg_match_all('/- `(\w+)\(/', $m[1], $methods);
-$panel = new ReflectionClass(Wirechat\Wirechat\Panel::class);
+$panel = new ReflectionClass(Panel::class);
 $public = array_map(fn ($x) => $x->getName(), $panel->getMethods(ReflectionMethod::IS_PUBLIC));
 echo 'AGENTS panel methods listed: ', count($methods[1]), '; missing on Panel: ', json_encode(array_values(array_diff($methods[1], $public))), "\n";
 $fluent = array_values(array_filter($panel->getMethods(ReflectionMethod::IS_PUBLIC), fn ($x) => (string) $x->getReturnType() === 'static'));
@@ -20,12 +23,16 @@ foreach ($md as $file) {
     $text = file_get_contents($file);
     preg_match_all('/\]\((?!https?:|mailto:|#)([^)#\s]+)(#[^)\s]*)?\)/', $text, $l);
     foreach ($l[1] as $target) {
-        if (! file_exists(dirname($file).'/'.$target)) $links[] = "$file -> $target";
+        if (! file_exists(dirname($file).'/'.$target)) {
+            $links[] = "$file -> $target";
+        }
     }
     if (in_array($file, ['AGENTS.md', 'README.md', 'docs/COMPONENTS.md', 'docs/DESIGN_SYSTEM.md', 'docs/livewire/HOSTING.md'], true)) {
         preg_match_all('#`((?:src|tests|app|resources|routes|config|database|docs|lang|dist|stubs|scripts|bootstrap)/[^`\s]*)`#', $text, $p);
         foreach (array_unique($p[1]) as $path) {
-            if (! (str_contains($path, '*') ? glob(rtrim($path, '/')) : file_exists($path))) $paths[] = "$file -> $path";
+            if (! (str_contains($path, '*') ? glob(rtrim($path, '/')) : file_exists($path))) {
+                $paths[] = "$file -> $path";
+            }
         }
     }
 }
