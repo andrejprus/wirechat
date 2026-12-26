@@ -56,7 +56,7 @@
         <section class="my-4 grid">
             @if (count($participants)!=0)
 
-                <ul class="overflow-auto flex flex-col">
+                <ul class="flex flex-col">
 
                     @foreach ($memberRows as [
                         'key' => $key,
@@ -77,7 +77,7 @@
                             x-on:keydown.escape="escapeMenu($event, memberMenuId, $refs.toggle)"
                             :class="openMemberMenu !== memberMenuId || 'bg-[var(--wc-light-secondary)] dark:bg-[var(--wc-dark-secondary)]'"
                             @class([
-                                'relative flex group gap-2 items-center overflow-x-hidden p-2 py-3',
+                                'relative flex group gap-2 items-center p-2 py-3',
                                 'cursor-pointer' => $hasMemberActions,
                             ])>
 
