@@ -10,6 +10,7 @@ use Symfony\Component\HttpKernel\Exception\HttpException;
 use Wirechat\Wirechat\Enums\JoinRequestStatus;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Livewire\Chat\Group\Info;
+use Wirechat\Wirechat\Livewire\Concerns\BoundsPageSize;
 use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
 use Wirechat\Wirechat\Livewire\Concerns\ModalComponent;
 use Wirechat\Wirechat\Livewire\Concerns\ReauthorizesDialog;
@@ -25,6 +26,7 @@ use Wirechat\Wirechat\Support\WriteTransaction;
 
 class Requests extends ModalComponent
 {
+    use BoundsPageSize;
     use HasPanel;
     use ReauthorizesDialog;
     use ReceivesLiveUpdates;
@@ -63,6 +65,8 @@ class Requests extends ModalComponent
     public function mount(): void
     {
         $this->initializePanel($this->panel);
+        $this->visibleRequestCount = $this->boundedPageSize('visibleRequestCount');
+        $this->loadedRequestIds = [];
 
         abort_unless($this->panel()->hasGroupInvitations(), 404);
 
