@@ -662,16 +662,20 @@ class Chat extends Component
                     'body' => "nullable|string|max:$maxLength",
                     'files.*' => ['file', 'max:'.$panel->getFileMaxUploadSize(), 'mimes:'.implode(',', $panel->getFileMimes())],
                     'media.*' => ['file', 'max:'.$panel->getMediaMaxUploadSize(), 'mimes:'.implode(',', $panel->getMediaMimes())],
-                ]);
+                ], $this->attachmentValidationMessages($maxLength));
                 foreach ($editErrors as $error) {
                     $this->addError('editBody', $error);
                 }
             } catch (ValidationException $exception) {
+                // Ignored by Laravel unless the application stops ignoring ValidationException.
+                report($exception);
+
                 foreach ($exception->errors() as $field => $messages) {
                     $this->addError($field, $messages[0]);
                 }
 
-                return $this->dispatch('wirechat-toast', type: ToastType::Warning->value, message: $exception->getMessage());
+                // Not the exception's message: that appends an English count of the other errors.
+                return $this->dispatch('wirechat-toast', type: ToastType::Warning->value, message: $exception->validator->errors()->first());
             }
         }
 
@@ -692,6 +696,28 @@ class Chat extends Component
         }
 
         $this->finishSend();
+    }
+
+    /**
+     * The package's own translations: the application need not have any for these rules.
+     *
+     * @return array<string, string>
+     */
+    private function attachmentValidationMessages(int $maxLength): array
+    {
+        $messages = [
+            'body.max' => __('wirechat::validation.max.string', ['attribute' => __('wirechat::chat.accessibility.message'), 'max' => $maxLength]),
+        ];
+
+        foreach (['files' => 'upload_file', 'media' => 'upload_media'] as $field => $label) {
+            $attribute = ['attribute' => __("wirechat::chat.actions.$label.label")];
+
+            $messages["$field.max"] = __('wirechat::validation.max.array', $attribute);
+            $messages["$field.*.max"] = __('wirechat::validation.max.file', $attribute);
+            $messages["$field.*.mimes"] = __('wirechat::validation.mimes', $attribute);
+        }
+
+        return $messages;
     }
 
     private function reservePendingSlots(MessageRequest $request, int $count): bool
