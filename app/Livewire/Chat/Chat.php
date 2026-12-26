@@ -1431,22 +1431,33 @@ class Chat extends Component
             return;
         }
 
+        $messageModel = Wirechat::messageModelClass();
+        $connection = (new $messageModel)->getConnection();
+
         try {
-            $message = Wirechat::messageModelClass()::create([
-                'conversation_id' => $this->conversation->id,
-                'participant_id' => $this->authParticipant->getKey(),
-                'body' => '❤️',
-                'type' => MessageType::TEXT,
-            ]);
+            $message = $connection->transaction(function () use ($messageModel) {
+                $message = $messageModel::create([
+                    'conversation_id' => $this->conversation->id,
+                    'participant_id' => $this->authParticipant->getKey(),
+                    'body' => '❤️',
+                    'type' => MessageType::TEXT,
+                ]);
+
+                if (! $message->exists) {
+                    throw new RuntimeException('Unable to persist a chat message.');
+                }
+
+                // update the conversation model - for sorting in chatlist
+                $this->conversation->updated_at = now();
+                $this->conversation->save();
+
+                return $message;
+            });
         } catch (\Throwable $failure) {
             $request?->releasePendingMessages(1);
 
             throw $failure;
         }
-
-        // update the conversation model - for sorting in chatlist
-        $this->conversation->updated_at = now();
-        $this->conversation->save();
 
         // push the message
         $this->pushMessage($message);
@@ -1457,8 +1468,12 @@ class Chat extends Component
         // scroll to bottom
         $this->dispatch('scroll-bottom');
 
-        // dispatch event
-        $this->dispatchMessageCreatedEvent($message);
+        // Not before a transaction of the caller has committed.
+        if ($connection->transactionLevel() > 0) {
+            $connection->afterCommit(fn () => $this->dispatchMessageCreatedEvent($message));
+        } else {
+            $this->dispatchMessageCreatedEvent($message);
+        }
     }
 
     #[On('open-attachment')]

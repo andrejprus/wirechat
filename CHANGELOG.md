@@ -10,6 +10,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Sending a like
+- The like and the conversation's new position are saved in one transaction: if the second fails, no message is left behind. It is broadcast after the commit, also inside a caller's transaction.
+
 ### Read state after a reconnect
 - An open chat marks the conversation read only once its newest message is loaded. After missing more messages than one page, they stay unread until the reader scrolls down to them. A broadcast that arrives after lost events now loads the gap instead of appending past it.
 
