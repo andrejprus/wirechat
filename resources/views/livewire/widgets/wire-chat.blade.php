@@ -1,202 +1,100 @@
 
 {{-- The query container: the breakpoints below measure the widget including its border. --}}
-<div class="@container h-full">
+<div class="@container h-full" data-wc-widget>
     @script
         <script>
-            window.ChatWidget = () => {
-                return {
-                    show: false,
-                    showActiveComponent: true,
-                    activeWidgetComponent: false,
-                    componentHistory: [],
-                    listeners: [],
-                    //current component attributes
-                    closeOnEscape: false,
-                    closeOnEscapeIsForceful: false,
-                    dispatchCloseEvent: false,
-                    destroyOnClose: false,
-                    closeOnClickAway:false,
-                    closeChatWidgetOnEscape(trigger) {
+            window.ChatWidget = () => ({
+                show: false,
+                activeWidgetComponent: false,
+                conversation: null,
+                frame: null,
+                generation: 0,
 
-                        ///Only proceed if the trigger is for ChatDrawer
-                        if (trigger.modalType !== 'ChatWidget') {
-                            return;
-                        }
-
-                        //check if canCloseOnEsp
-                        if (this.closeOnEscape === false) {
-                            return;
-                        }
-
-                        //Fire closingModalOnEscape:event to parent
-                        if (!this.closingModal('closingModalOnEscape')) {
-                            return;
-                        }
-
-
-
-                        //check if should also close all children modal when this current on is closed
-                        const force = this.closeOnEscapeIsForceful === true;
-                        this.closeWidget(force);
-
-                    },
-                    closingModal(eventName) {
-                        const componentName = this.$wire.get('widgetComponents')[this.activeWidgetComponent].name;
-
-                        var params = {
-                            id: this.activeWidgetComponent,
-                            closing: true,
-                        };
-
-                        Livewire.dispatchTo(componentName, eventName, params);
-
-                        return params.closing;
-                    },
-
-                    closeWidget(force = false, skipPreviousModals = 0, destroySkipped = false) {
-
-                        if (this.show === false) {
-                            return;
-                        }
-
-                        //Check if should completley destroy component on close
-                        //Meaning state won't be retained if component is opened again
-                        if (this.destroyOnClose === true) {
-
-                            Livewire.dispatch('destroyChatWidget', {
-                                id: this.activeWidgetComponent
-                            });
-                        }
-
-                        const id = this.componentHistory.pop();
-                        if (id && !force) {
-                            if (id) {
-                                this.setActiveWidgetComponent(id, true);
-                            } else {
-                                this.setShowPropertyTo(false);
-                            }
-                        } else {
-                            this.setShowPropertyTo(false);
-                        }
-
-                    },
-
-                    setActiveWidgetComponent(id, skip = false) {
-
-                        this.setShowPropertyTo(true);
-                      //  this.closeWidget(true);
-
-
-                        if (this.activeWidgetComponent === id) {
-                            return;
-                        }
-
-                        if (this.activeWidgetComponent !== false && skip === false) {
-                            this.componentHistory.push(this.activeWidgetComponent);
-                        }
-
-                        let focusableTimeout = 50;
-
-                        if (this.activeWidgetComponent === false) {
-                            this.activeWidgetComponent = id
-                            this.showActiveComponent = true;
-                            this.$nextTick(() => {
-                                this.dispatchScrollBottom();
-                            });
-                        } else {
-
-                            this.showActiveComponent = false;
-                            focusableTimeout = 400;
-
-                            setTimeout(() => {
-                                this.activeWidgetComponent = id;
-                                this.showActiveComponent = true;
-                                this.$nextTick(() => {
-                                    this.dispatchScrollBottom();
-                                });
-                            }, 300);
-                        }
-
-
-                        // Fetch modal attributes and set Alpine properties
-                        const attributes = this.$wire.get('widgetComponents')[id]?.modalAttributes || {};
-                        this.closeOnEscape = attributes.closeOnEscape ?? false;
-                        this.closeOnEscapeIsForceful = attributes.closeOnEscapeIsForceful ?? false;
-                        this.dispatchCloseEvent = attributes.dispatchCloseEvent ?? false;
-                        this.destroyOnClose = attributes.destroyOnClose ?? false;
-                        this.closeOnClickAway = attributes.closeOnClickAway ?? false;
-
-                        this.$nextTick(() => {
-                            let focusable = this.$refs[id]?.querySelector('[autofocus]');
-                            if (focusable) {
-                                setTimeout(() => {
-                                    focusable.focus();
-                                }, focusableTimeout);
-                            }
-                        });
-                    },
-                    dispatchScrollBottom() {
-                        requestAnimationFrame(() => {
-                            window.dispatchEvent(new CustomEvent('scroll-bottom'));
-                        });
-                    },
-
-                    setShowPropertyTo(show) {
-                        this.show = show;
-                        if (!show) {
-                            Livewire.dispatch('closeChatDrawer', {
-                                force: true
-                            });
-
-                            setTimeout(() => {
-                                this.activeWidgetComponent = false;
-                                this.$wire.resetState();
-
-                                //Notify listeners that chat is
-
-                            }, 300);
-
-                            const conversation =  this.$wire.selectedConversationId;
-                                Livewire.dispatch('chat-closed', {
-                                    conversation:conversation
-                                });
-
-
-                        }
-
-
-                    },
-                    init() {
-
-                        /*! Changed the event to closeChatWidget in order to not interfere with the main modal */
-                        this.listeners.push(Livewire.on('closeChatWidget', (data) => { this.closeWidget(data?.force ?? false, data?.skipPreviousModals ?? 0, data ?.destroySkipped ?? false); }));
-
-                        /*! Changed listener name to activeChatWidgetComponentChanged to not interfer with main modal*/
-                        this.listeners.push(Livewire.on('activeChatWidgetComponentChanged', ({id}) => {
-                            this.setActiveWidgetComponent(id);
-                        }));
-                    },
-                    destroy() {
-                        this.listeners.forEach((listener) => {
-                            listener();
-                        });
+                init() {
+                    this.$watch('$wire.activeWirechatWidgetComponent', id => {
+                        if (!id) this.closeWidget(false);
+                    });
+                    if (this.$wire.activeWirechatWidgetComponent) {
+                        this.setActiveWidgetComponent(this.$wire.activeWirechatWidgetComponent);
                     }
-                };
-            }
+                },
+                destroy() {
+                    this.cancelPending();
+                },
+                cancelPending() {
+                    this.generation++;
+                    cancelAnimationFrame(this.frame);
+                },
+                accepts(event) {
+                    const source = event.target.closest?.('[data-wc-widget]');
+                    const panel = event.detail?.arguments?.panel ?? event.detail?.panel;
+                    const conversation = event.detail?.conversation;
+                    return (!source || source === this.$wire.$el)
+                        && (!panel || panel === this.$wire.panel)
+                        && (conversation == null || String(conversation) === String(this.conversation));
+                },
+                closeChatWidgetOnEscape(event) {
+                    const entry = this.$wire.widgetComponents[this.activeWidgetComponent];
+                    if (!this.show || !entry?.modalAttributes.closeOnEscape || event.defaultPrevented) return;
+
+                    const params = { id: this.activeWidgetComponent, closing: true };
+                    Livewire.dispatchTo(entry.name, 'closingModalOnEscape', params);
+                    if (params.closing) {
+                        event.stopPropagation();
+                        this.closeWidget();
+                    }
+                },
+                closeDrawer() {
+                    this.$wire.dispatch('closeChatDrawer', { force: true, widgetId: this.$wire.$id });
+                },
+                closeWidget(reset = true) {
+                    if (!this.show) return;
+
+                    const id = this.activeWidgetComponent;
+                    const conversation = this.conversation;
+                    this.cancelPending();
+                    this.show = false;
+                    this.activeWidgetComponent = false;
+                    this.conversation = null;
+                    this.closeDrawer();
+                    this.$wire.dispatch('chat-closed', { conversation });
+
+                    // A late close must never clear a subsequent selection.
+                    if (reset) this.$wire.destroyChatWidget(id);
+                },
+                setActiveWidgetComponent(id) {
+                    const entry = this.$wire.widgetComponents[id];
+                    if (!entry || id !== this.$wire.activeWirechatWidgetComponent || this.activeWidgetComponent === id) return;
+
+                    // The server mounts exactly one chat. Its predecessor can no
+                    // longer be selected as a back target, even during a switch.
+                    if (this.show) this.closeDrawer();
+                    this.cancelPending();
+                    this.activeWidgetComponent = id;
+                    this.conversation = entry.conversation;
+                    this.show = true;
+
+                    const generation = this.generation;
+                    this.$nextTick(() => {
+                        if (this.generation !== generation) return;
+                        this.frame = requestAnimationFrame(() => {
+                            if (this.generation !== generation || !this.$el.isConnected) return;
+                            this.$refs[id]?.querySelector('[autofocus]')?.focus({ preventScroll: true });
+                            this.$el.dispatchEvent(new CustomEvent('scroll-bottom', { bubbles: true }));
+                        });
+                    });
+                },
+            });
         </script>
     @endscript
 
-
     <div
-    x-data="{
-        selectedConversationId:null,
-        get chatIsOpen(){
-
-            return $wire.selectedConversationId !==null;
-
-        }
-    }"
-
+        x-data="{ get chatIsOpen() { return $wire.selectedConversationId !== null } }"
+        x-on:open-chat="
+            if ($event.detail?.conversation != null) {
+                $event.detail.arguments = { ...$event.detail.arguments, widgetId: $wire.$id };
+            }
+        "
      class="{{ trim('w-full h-full bg-[var(--wc-light-primary)] dark:bg-[var(--wc-dark-primary)] border border-[var(--wc-light-secondary)] dark:border-[var(--wc-dark-secondary)] flex overflow-hidden rounded-lg '.$this->getUiClass()) }}"
      @if($this->getUiStyles()) style="{{ $this->getUiStyles() }}" @endif>
       {{-- Container variants: the layout follows the width of the widget, not of the window. --}}
@@ -205,28 +103,25 @@
       </div>
       <main
            x-data="ChatWidget()"
-           x-on:open-chat.window="
-                if ($wire.selectedConversationId !== null && $wire.selectedConversationId != $event.detail.conversation) {
-                    Livewire.dispatch('closeChatDrawer', { force: true });
-                }
-                $wire.selectedConversationId = $event.detail.conversation;
+           x-on:active-chat-widget-component-changed.camel.window="
+                if ($event.target === window || $event.target === $wire.$el) setActiveWidgetComponent($event.detail?.id)
            "
-           x-on:close-chat.stop.window="setShowPropertyTo(false)"
-           x-on:keydown.escape.stop.window="closeChatWidgetOnEscape({ modalType: 'ChatWidget', event: $event });"
+           x-on:close-chat.window="if (accepts($event)) closeWidget()"
+           x-on:keydown.escape="closeChatWidgetOnEscape($event)"
            tabindex="-1"
            class="w-full h-full min-h-full grid relative grow  focus:outline-hidden focus:border-none"
            :class="!chatIsOpen && 'hidden @3xl:grid'"
            style="contain:content;">
             <div
                 x-cloak
-                x-show="show && showActiveComponent" x-transition:enter="ease-out duration-100"
+                x-show="show" x-transition:enter="ease-out duration-100"
                 x-transition:enter-start="opacity-0 -translate-x-full" x-transition:enter-end="opacity-100 translate-x-0"
                 x-transition:leave="ease-in duration-100 " x-transition:leave-start="opacity-100 translate-x-0"
                 x-transition:leave-end="opacity-0 -translate-x-full"
                 class="absolute inset-0" id="chatwidget-container">
                 @forelse($widgetComponents as $id => $component)
-                    <div x-show.immediate="activeWidgetComponent == @js($id)"
-                         x-ref="@js($id)"
+                    <div x-show="activeWidgetComponent === @js($id)"
+                         x-ref="{{ $id }}"
                          wire:key="key-{{$id }}"
                          class="h-full">
 
@@ -236,7 +131,7 @@
                 @endforelse
             </div>
             {{-- In widget mode, the drawer lives at the shell level so it survives chat component refreshes. --}}
-            <livewire:wirechat.chat.drawer wire:key="widget-chat-drawer" />
+            <livewire:wirechat.chat.drawer :panel="$this->panel" wire:key="widget-chat-drawer" />
 
             <div
                 x-show="!show && !chatIsOpen"
@@ -251,14 +146,8 @@
                 </div>
 
             </div>
-
-
-
       </main>
   </div>
-
-
-
 
 
 </div>

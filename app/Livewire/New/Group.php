@@ -29,6 +29,7 @@ class Group extends ModalComponent
     use Widget;
     use WithFileUploads;
 
+    #[Locked]
     public $users = [];
 
     public $search;
@@ -46,7 +47,7 @@ class Group extends ModalComponent
     #[Validate('max:500')]
     public $description;
 
-    #[Validate('image|max:12024|nullable|mimes:png,jpg,jpeg,webp')] // 1MB Max
+    #[Validate('image|max:12024|nullable|mimes:png,jpg,jpeg,webp')]
     public $photo = null;
 
     public bool $showAddMembers = false;
@@ -71,12 +72,8 @@ class Group extends ModalComponent
 
     public function deletePhoto()
     {
-
-        // delete from tmp-folder
-        // $this->removeUpload('photo', $this->photo->temporaryUrl());
-
-        // delete photo
         $this->reset('photo');
+        $this->resetValidation('photo');
     }
 
     #[\Override]
@@ -220,7 +217,7 @@ class Group extends ModalComponent
             foreach ($this->selectedMembers as $participant) {
                 // make sure user does not belong to conversation already
                 // mostly this is the auth user
-                $alreadyExists = $conversation->participants()->where('participantable_id', $participant->id)->where('participantable_type', $participant->getMorphClass())->exists();
+                $alreadyExists = $conversation->participants()->whereParticipantable($participant)->exists();
                 if (! $alreadyExists) {
                     $conversation->addParticipant($participant);
                 }
@@ -272,6 +269,7 @@ class Group extends ModalComponent
     protected function wirechatViewData(array $data): array
     {
         return [
+            'selectedMemberCount' => $this->memberCountWithOwner(),
             'userRows' => collect($this->users)->map(fn (array $user): array => [
                 'user' => $user,
                 'needsContact' => (bool) ($user['needs_contact'] ?? false),

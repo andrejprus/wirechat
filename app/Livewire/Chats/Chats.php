@@ -48,26 +48,33 @@ class Chats extends Component
     #[Locked]
     public array $conversationIds = [];
 
+    #[Locked]
     public bool $canLoadMore = false;
 
     public $selectedConversationId;
 
+    #[Locked]
     public ?string $pendingInviteToken = null;
 
+    #[Locked]
     public ?string $pendingInvitePanel = null;
 
     /** @var int|string|null */
+    #[Locked]
     public $pendingConversationId = null;
 
+    #[Locked]
     public ?string $pendingConversationPanel = null;
 
-    // Cursor state for stable "Load more"
-    // Cursor state for stable "Load more" (3-tuple: updated_at, created_at, id)
+    // The cursor belongs to the last row supplied by the server.
+    #[Locked]
     public ?string $cursorUpdatedAt = null;
 
+    #[Locked]
     public ?string $cursorCreatedAt = null;
 
     /** @var int|string|null */
+    #[Locked]
     public $cursorId = null;
 
     #[Locked]
@@ -75,6 +82,10 @@ class Chats extends Component
 
     #[Locked]
     public ?bool $chatsSearch = null;
+
+    /** @var array<string, bool> Explicit host choices survive panel changes. */
+    #[Locked]
+    public array $featureOverrides = [];
 
     #[Locked]
     public ?bool $redirectToHomeAction = null;
@@ -89,16 +100,29 @@ class Chats extends Component
     {
         abort_unless(auth()->check(), 401);
 
-        // A restored search must not filter a list that has no search field to clear it.
-        if (! ($this->chatsSearch ?? Wirechat::getPanel($this->resolvePanelId())?->hasChatsSearch())) {
-            $this->search = null;
+        $panel = Wirechat::getPanel($this->resolvePanelId());
+        $this->featureOverrides = array_filter([
+            'chatsSearch' => $this->chatsSearch,
+            'createChatAction' => $this->createChatAction,
+            'redirectToHomeAction' => $this->redirectToHomeAction,
+        ], fn ($value) => $value !== null);
+        $this->chatsSearch ??= $panel?->hasChatsSearch();
+        $this->normalizeSearch();
+
+        $selected = request()->route('conversation') ?? request()->conversation;
+        $this->selectedConversationId = $selected instanceof Conversation ? $selected->getKey() : $selected;
+        $this->updatedSelectedConversationId();
+
+        $this->pendingInviteToken = null;
+        $this->pendingInvitePanel = null;
+        $this->pendingConversationId = null;
+        $this->pendingConversationPanel = null;
+        if ($panel && session()->hasAny(['wirechat_pending_invite_token', 'wirechat_pending_conversation_id'])) {
+            // The trait's mount check normally runs after this method.
+            $this->initializePanel($this->panel);
+            $this->consumeHandoffs($panel);
         }
 
-        $this->selectedConversationId = request()->conversation;
-        $this->pendingInviteToken = session()->pull('wirechat_pending_invite_token');
-        $this->pendingInvitePanel = session()->pull('wirechat_pending_invite_panel');
-        $this->pendingConversationId = session()->pull('wirechat_pending_conversation_id');
-        $this->pendingConversationPanel = session()->pull('wirechat_pending_conversation_panel');
         $this->conversationIds = [];
         $this->cursorUpdatedAt = null;
         $this->cursorCreatedAt = null;
@@ -106,21 +130,62 @@ class Chats extends Component
         $this->canLoadMore = false;
     }
 
+    /** A page may render more than one panel. Leave another panel's handoff intact. */
+    private function consumeHandoffs(Panel $panel): void
+    {
+        $panelId = $panel->getId();
+        if (session('wirechat_pending_invite_panel', $panelId) === $panelId) {
+            $token = session()->pull('wirechat_pending_invite_token');
+            $this->pendingInvitePanel = session()->pull('wirechat_pending_invite_panel');
+            $this->pendingInviteToken = is_string($token) && $panel->hasGroupInvitations() ? $token : null;
+        }
+
+        if (session('wirechat_pending_conversation_panel', $panelId) === $panelId) {
+            $id = session()->pull('wirechat_pending_conversation_id');
+            $this->pendingConversationPanel = session()->pull('wirechat_pending_conversation_panel');
+            $this->pendingConversationId = is_int($id) || is_string($id) ? $id : null;
+        }
+    }
+
+    public function hydrate(): void
+    {
+        abort_unless(auth()->check(), 401);
+
+        // Resolve search before actions. initialize() fills the header defaults at render.
+        $this->chatsSearch = $this->featureOverrides['chatsSearch'] ?? $this->panel()?->hasChatsSearch();
+        $this->createChatAction = $this->featureOverrides['createChatAction'] ?? null;
+        $this->redirectToHomeAction = $this->featureOverrides['redirectToHomeAction'] ?? null;
+
+        if (! $this->chatsSearch && $this->search !== null) {
+            $this->search = null;
+            $this->hardRefresh();
+        }
+    }
+
+    public function updatedSelectedConversationId(): void
+    {
+        if (! is_string($this->selectedConversationId) && ! is_int($this->selectedConversationId)) {
+            $this->selectedConversationId = null;
+        }
+    }
+
     /**
-     * Each panel, account and layout has its own remembered search. The panel
-     * property is still empty when the session is read on the default panel.
+     * Livewire reads the session before mount. Resolve the panel guard even
+     * then, and keep dots in host identifiers out of Laravel's session paths.
      */
     #[Computed(cache: false)]
     public function searchSessionScope(): string
     {
-        $user = auth()->user();
+        $guard = $this->wirechatGuard();
+        $user = $guard === null ? null : auth($guard)->user();
 
-        return implode(':', [
-            $this->resolvePanelId(),
-            MorphClassResolver::encode($user?->getMorphClass() ?? 'guest'),
-            $user?->getAuthIdentifier(),
-            $this->widget ? 'widget' : 'page',
-        ]);
+        return hash('sha256', serialize([
+            Wirechat::getPanel($this->resolvePanelId())?->getId(),
+            $guard,
+            $user?->getMorphClass(),
+            (string) $user?->getKey(),
+            $this->widget,
+        ]));
     }
 
     protected function resolvePanelId(): ?string
@@ -136,9 +201,6 @@ class Chats extends Component
     public function getListeners(): array
     {
         $user = $this->auth;
-        $encodedType = MorphClassResolver::encode($user?->getMorphClass());
-        $userId = $user?->getKey();
-
         $listeners = [];
 
         if ($this->panel() === null) {
@@ -147,10 +209,12 @@ class Chats extends Component
             return $listeners;
         }
 
-        if (! $this->panel()->hasBroadcasting()) {
+        if (! $user || ! $this->panel()->hasBroadcasting()) {
             return $listeners;
         }
 
+        $encodedType = MorphClassResolver::encode($user->getMorphClass());
+        $userId = $user->getKey();
         $panelId = $this->panel()->getId();
         $channelName = "$panelId.participant.$encodedType.$userId";
         $listeners["echo-private:{$channelName},.Wirechat\\Wirechat\\Events\\NotifyParticipant"] = 'refreshComponent';
@@ -275,6 +339,7 @@ class Chats extends Component
         }
 
         $baseQuery = $this->panel()->applyConversationsQueryModifier($baseQuery, $auth);
+        $customOrder = ! empty($baseQuery->getQuery()->orders);
 
         // deterministic ordering for cursor paging (3-tuple: updated_at, created_at, id)
         $baseQuery
@@ -282,8 +347,11 @@ class Chats extends Component
             ->orderByDesc($table.'.created_at')
             ->orderByDesc($table.'.id');
 
-        // If we already have a cursor, load older than it (3-tuple comparison)
-        if ($this->cursorUpdatedAt !== null && $this->cursorCreatedAt !== null && $this->cursorId !== null) {
+        // A panel may order by a joined column or expression that the time
+        // cursor cannot represent. Continue in that order past the known ids.
+        if ($customOrder && $this->conversationIds !== []) {
+            $baseQuery->whereNotIn($table.'.id', $this->conversationIds);
+        } elseif ($this->cursorUpdatedAt !== null && $this->cursorCreatedAt !== null && $this->cursorId !== null) {
             $baseQuery->where(function ($q) use ($table) {
                 $q->where($table.'.updated_at', '<', $this->cursorUpdatedAt)
                     ->orWhere(function ($q2) use ($table) {
@@ -336,16 +404,21 @@ class Chats extends Component
         }
 
         $this->loadConversationIds();
+        unset($this->conversations);
     }
 
     public function updatedSearch($value): void
     {
-        // The field's maxlength is only a browser hint, and this value is stored in the session.
-        $this->search = is_string($this->search) ? mb_substr($this->search, 0, 100) : null;
+        $this->normalizeSearch();
 
         // Other results: start again from the first page.
-        $this->reloadDepth = 0;
         $this->hardRefresh();
+    }
+
+    private function normalizeSearch(): void
+    {
+        // Apply the field's limit to restored values and browser updates alike.
+        $this->search = $this->chatsSearch && is_string($this->search) ? mb_substr($this->search, 0, 100) : null;
     }
 
     /** Reload from the top, keeping as many chats as are loaded now. */
@@ -353,13 +426,16 @@ class Chats extends Component
     public function refreshLoadedChats(): void
     {
         // The list may already be empty when two events arrive in one request.
-        $this->reloadDepth = max($this->reloadDepth, count($this->conversationIds));
+        $depth = max($this->reloadDepth, count($this->conversationIds));
         $this->hardRefresh();
+        $this->reloadDepth = $depth;
     }
 
     #[On('hardRefresh')]
     public function hardRefresh(): void
     {
+        unset($this->conversations);
+        $this->reloadDepth = 0;
         $this->conversationIds = [];
         $this->cursorUpdatedAt = null;
         $this->cursorCreatedAt = null;
@@ -376,6 +452,11 @@ class Chats extends Component
     #[On('chat-deleted')]
     public function chatDeleted($conversationId): void
     {
+        if (! is_int($conversationId) && ! is_string($conversationId)) {
+            return;
+        }
+
+        unset($this->conversations);
         $this->conversationIds = array_values(array_filter(
             $this->conversationIds,
             fn ($id) => (string) $id !== (string) $conversationId

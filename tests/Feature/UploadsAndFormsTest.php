@@ -93,6 +93,23 @@ it('replaces the group photo and removes the old file', function () {
         ->and($component->get('cover_url'))->toContain($new->file_name);
 });
 
+it('discards the new group photo when the enclosing member transaction rolls back', function () {
+    $owner = User::factory()->create();
+    $disk = Storage::disk(Wirechat::storage()->disk());
+    $this->actingAs($owner);
+
+    expect(function () use ($owner, $disk) {
+        DB::transaction(function () use ($owner, $disk) {
+            $room = $owner->createGroup('A new group', photo: UploadedFile::fake()->image('cover.png'));
+            $disk->assertExists($room->group->cover->file_path);
+            throw new RuntimeException('Member insert failed');
+        });
+    })->toThrow(RuntimeException::class, 'Member insert failed');
+
+    expect($disk->allFiles(Wirechat::storage()->attachmentsDirectory()))->toBe([])
+        ->and(Wirechat::conversationModelClass()::count())->toBe(0);
+});
+
 it('finds nothing for a search too long for SQLite, without an error', function () {
     $owner = User::factory()->create();
     test()->actingAs($owner);

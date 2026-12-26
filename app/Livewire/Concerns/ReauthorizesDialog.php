@@ -2,6 +2,7 @@
 
 namespace Wirechat\Wirechat\Livewire\Concerns;
 
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 
 /**
@@ -16,7 +17,7 @@ trait ReauthorizesDialog
 
         try {
             $this->authorizeDialog();
-        } catch (HttpExceptionInterface $exception) {
+        } catch (HttpExceptionInterface|ModelNotFoundException $exception) {
             // A live update must not fail: it shares its request with other components,
             // and the user did nothing. The dialog closes instead of rendering.
             throw_unless(method_exists($this, 'noteAccessLostDuringLiveUpdate') && $this->noteAccessLostDuringLiveUpdate(), $exception);

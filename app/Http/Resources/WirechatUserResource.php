@@ -20,7 +20,7 @@ class WirechatUserResource extends JsonResource
     public function toArray(Request $request): array
     {
         return [
-            'id' => $this->id,
+            'id' => $this->getKey(),
             'type' => $this->getMorphClass(),
             'wirechat_name' => $this->wirechat_name,
             'wirechat_avatar_url' => $this->wirechat_avatar_url,

@@ -42,7 +42,8 @@ function indexSize(Connection $db, string $table, string $name): int
 $mode = $argv[1] ?? '';
 Fixture::check(in_array($mode, ['both', 'without_short'], true) && count($argv ?? []) === 6, 'Run through servers.py --overlaps');
 $fixture = new Fixture(server: array_slice($argv ?? [], 2));
-$fixture->install();
+// Reproduce the original four pairs in isolation. Phase07/catalog includes the later review index.
+$fixture->migrator->run(array_filter(glob($fixture->path.'/*.php'), fn ($path) => basename($path) < '2026_12_25_000004'));
 $db = $fixture->db;
 $schema = $db->getSchemaBuilder();
 $pg = $db->getDriverName() === 'pgsql';

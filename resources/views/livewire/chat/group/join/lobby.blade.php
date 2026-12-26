@@ -20,7 +20,7 @@
                 @endif
             </div>
         </div>
-        <p wire:ignore class=" text-sm text-gray-500 dark:text-gray-400">
+        <p class="text-sm text-gray-500 dark:text-gray-400">
             {{ trans_choice('wirechat::chat.group.join.lobby.labels.members_count', $conversation?->participants_count ?? 0, ['count' => $conversation?->participants_count ?? 0]) }}
         </p>
         @if ($membersPreview->isNotEmpty())

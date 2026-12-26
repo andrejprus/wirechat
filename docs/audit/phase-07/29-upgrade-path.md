@@ -2,6 +2,32 @@
 
 The [upgrade probe](../../../tests/Performance/Upgrade/run.py) creates a disposable Laravel application and a new file-backed SQLite database for each case. It starts the repository application through its own bootstrap in separate cases. All consumer cases use Composer without development autoloading, package auto-discovery and an independent account model. They check that the application’s user model and service provider cannot load. Consumer migrations run before an account table exists.
 
+## Observed results
+
+The [per-host results](upgrade.json) cover PHP 8.6.0, Laravel 13.49.0, Livewire 4.4.13 and SQLite 3.45.2. Counts below include non-primary unique indexes. The default v0.6.0 installation had 10 package tables, 116 columns, 10 primary keys, 5 foreign keys and 3 other unique keys. A fresh install and the default upgraded schema both had 11 tables, 122 columns, 11 primary keys, 7 foreign keys and 4 other unique keys.
+
+| Fixture | Ledger before → after | Secondary indexes before → after | Observation |
+| --- | --- | --- | --- |
+| Root application | 0 → 18 | 0 → 43 | Four application migrations also ran. The host tables were users, password resets, admins and the migration ledger. |
+| Root upgrade | 17 → 18 | 41 → 43 | Only the new group lookup migration ran. The original reaction and all previous messages survived. |
+| Clean consumer installer | 0 → 14 | 0 → 43 | `wirechat:install` generated a working `chats` panel, package config and migrations. |
+| Migration tag only | 0 → 14 | 0 → 43 | The host supplied its own panel. No development tables, views or configuration were published. |
+| Current populated consumer | 14 → 14 | 43 → 43 | Publishing and migrating again produced no new files, rows or batches. |
+| Empty v0.6.0 | 10 → 14 | 33 → 43 | Migration required no existing account or auth table. |
+| Populated v0.6.0 | 10 → 14 | 33 → 43 | The old code could still read the upgraded schema. |
+| Customized v0.6.0 | 10 → 14 | 36 → 44 | The `tenant_` prefix, an edited original migration, a checked column and three host indexes survived. |
+| v0.6.0 with views | 10 → 14 | 33 → 43 | All 93 published views retained their hashes. Livewire mounted the historical chat view and rendered the new message. |
+| v0.6.0 with UUID conversations | 10 → 14 | 33 → 43 | Conversation keys remained strings, with integer account and participant IDs. Rollback and reapplication preserved the data. |
+| Through 2026-12-25 000001 | 11 → 14 | 34 → 43 | All three index migrations ran. An existing reaction survived. |
+| Through 2026-12-25 000002 | 12 → 14 | 38 → 43 | Two index migrations ran. The history and reply indexes stayed in place. |
+| Through 2026-12-25 000003 | 13 → 14 | 41 → 43 | Only the two new indexes received ownership markers. Rolling back removed those two and kept the original seven unmarked lookups. |
+
+For the three clean installations `before` in the JSON records the first migrated catalog. A second `migrate` checked Laravel’s migration repository. In every case rerunning the migrator on the current schema kept the same ledger, rows and schema. All 13 applications created a group, added another member and sent a message. The recipient’s Eloquent query returned that conversation and the message, with an unread count of one. Every final SQLite integrity check returned `ok` with zero foreign key violations.
+
+The three intermediate states use Laravel’s `--path` to select migrations through each cutoff. The 000003 case recreates the seven older index definitions under their original names before applying 000002 and 000003. This models the unmarked schema of a previous deployment. It exercises the current files against that schema. Only the v0.6.0 cases use a historical release distribution.
+
+The four additions to v0.6.0 were the reactions feature, the performance indexes and the lookup indexes dated 2026-12-25, followed by [2026_12_26_000002_add_wirechat_group_lookup_indexes.php](../../../database/migrations/2026_12_26_000002_add_wirechat_group_lookup_indexes.php). The JSON lists their full filenames without the `.php` suffix, in migration order. The root application’s `2026_12_26_000001` belongs only to that host.
+
 ## Publication contract
 
 The [provider](../../../app/WirechatServiceProvider.php) publishes the package migration directory with the ordinary `publishes` method. Keep the filenames intact. Laravel’s [package migration helper](https://laravel.com/docs/13.x/packages#migrations) changes timestamps when publishing. The existing migration ledger tracks filenames without the extension. Reissuing the same migration under another timestamp can cause the host to try it again.
@@ -27,9 +53,15 @@ The release code builds the conversations and sends the messages. The private ch
 
 The probe streams rows by primary key and compares every stored column and the ordered keys independently. It also checks table definitions, indexes, effective [foreign-key enforcement](https://www.sqlite.org/foreignkeys.html#fk_enable), `foreign_key_check` and `integrity_check`. Per-user read checks cover the visible message IDs and unread count for each listed conversation. A separate digest covers decoded bodies. Only aggregate values reach the report. Encryption, generated keys and UUIDs can vary between runs. Comparisons always use the same generated database before and after each operation.
 
+The populated release had eight people, seven conversations, 38 messages and rows in all ten tables. The same 15 user-conversation pairs returned 24 total unread messages before and after. The visibility, unread and decoded-body digests matched, as did the attachment bytes. This fixture uses valid metadata. The [malformed metadata examples in Phase 01](../phase-01/42-upgrade-path.md) had different read behavior across versions.
+
 ## Recovery boundary
 
-An application rollback can leave additive indexes in place. The older code’s read behavior on an upgraded database is a separate check from migration rollback. Laravel’s [rollback selection](https://laravel.com/docs/13.x/migrations#rolling-back-migrations) depends on the migration ledger and batch boundaries. Reversing the feature installation removes the reaction table. Reapplying that migration creates an empty table. Never infer a safe rollback depth from the number of files published by another host.
+An application rollback can leave additive indexes in place. If reversing a new migration, keep the package version providing `LookupIndexes` installed while running its `down()`. Laravel’s [rollback selection](https://laravel.com/docs/13.x/migrations#rolling-back-migrations) depends on the migration ledger and batch boundaries. Never infer a safe rollback depth from the number of files published by another host.
+
+Reversing only Phase 07 took the default consumer from 43 secondary indexes to 41 and reapplying returned it to 43. The customized host supplied `host_active` for the participant lookup, so only the join-request index was added and removed (44 → 43 → 44). Even after reversing both earlier index migrations, the equivalent `host_authors` lookup, `host_active`, the unique `host_reference` and the populated `host_ref` column with its check constraint survived.
+
+Reversing the reactions feature dropped the table containing one synthetic reaction. Reapplying created an empty table. The other ten tables remained intact. The v0.6.0 published messages migration also retains its original destructive `down()`. Republishing leaves that code unchanged, including the [old full-teardown cost](30-rollback.md).
 
 ## Reproduction
 

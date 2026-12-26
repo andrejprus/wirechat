@@ -94,21 +94,25 @@ class Links extends ModalComponent
 
     public function render()
     {
-        $this->group = $this->group->fresh();
-
         $authParticipant = $this->viewer = $this->conversation->participant(auth()->user());
         $canManageInvites = Access::group(auth()->user(), 'manageInvites', $this->group, $authParticipant);
-        $primaryInvite = $this->invite->fresh(['createdBy']);
+        // A refresh may follow another user's reset, even without broadcasts.
+        // Never create a link as a side effect of rendering.
+        $primaryInvite = $this->primaryInvites($this->group, $this->panel()->getId())->with('createdBy')->first();
+        if ($primaryInvite) {
+            $this->invite = $primaryInvite;
+        }
         $requiresApproval = $this->group->requiresInviteApproval();
+        $canManageJoinRequests = $requiresApproval && Access::group(auth()->user(), 'manageJoinRequests', $this->group, $authParticipant);
 
         return view('wirechat::livewire.chat.group.links.links', [
             'primaryInvite' => $primaryInvite,
-            'primaryInviteUrl' => $this->panel()->inviteRouteIfRegistered($primaryInvite->token),
+            'primaryInviteUrl' => $primaryInvite ? $this->panel()->inviteRouteIfRegistered($primaryInvite->token) : null,
             'canManageInvites' => $canManageInvites,
             'canResetLink' => $canManageInvites,
-            'canManageJoinRequests' => $requiresApproval && Access::group(auth()->user(), 'manageJoinRequests', $this->group, $authParticipant),
-            'canEditGroupAccess' => (bool) $authParticipant?->isOwner(),
-            'pendingJoinRequestsCount' => $requiresApproval ? $this->group->pendingJoinRequests()->count() : 0,
+            'canManageJoinRequests' => $canManageJoinRequests,
+            'canEditGroupAccess' => Access::group(auth()->user(), 'managePermissions', $this->group, $authParticipant),
+            'pendingJoinRequestsCount' => $canManageJoinRequests ? $this->group->pendingJoinRequests()->count() : 0,
             'requiresAdminApproval' => $requiresApproval,
         ]);
     }
@@ -121,7 +125,9 @@ class Links extends ModalComponent
     #[\Override]
     protected function authorizeDialog(): void
     {
-        abort_unless(Access::group(auth()->user(), 'inviteViaLink', $this->conversation->group), 403, __('wirechat::errors.cannot_use_links'));
+        abort_unless($this->panel()->hasGroupInvitations(), 404);
+        $this->group = $this->conversation->group;
+        abort_unless(Access::group(auth()->user(), 'inviteViaLink', $this->group), 403, __('wirechat::errors.cannot_use_links'));
     }
 
     protected function liveScopes(): array
@@ -138,11 +144,6 @@ class Links extends ModalComponent
 
     protected function applyLiveState(array $scopes): void
     {
-        $this->group = $this->group->fresh();
-
-        // Somebody else may have reset the link. Nothing is created here.
-        $this->invite = $this->primaryInvites($this->group, $this->panel()->getId())->first() ?? $this->invite;
-
         // The list of further links refuses a viewer who may no longer manage them.
         if (in_array('invites', $scopes, true) && Access::group(auth()->user(), 'manageInvites', $this->group)) {
             $this->dispatch('refreshGroupInvites')->to(ListLinks::class);

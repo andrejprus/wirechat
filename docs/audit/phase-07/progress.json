@@ -7,13 +7,17 @@
     "environment": "verified",
     "baseline": "running",
     "catalog": "running",
-    "native_engines": "running",
+    "native_engines": "integer and UUID schema cycles passed on four drivers, populated native experiments running",
     "upgrade": "running",
     "sqlite_rollback": "running",
-    "integrity": "running",
-    "index_trials": "pending",
-    "implementation": "pending",
+    "integrity": "verified first-party tests and all 26 negative controls",
+    "index_trials": "11 isolated candidates, 100 / 1000 / 10000 groups, 2 selected",
+    "implementation": "14th migration and query changes under verification",
     "quality": "pending",
     "documentation": "pending"
-  }
+  },
+  "observed_heads": [
+    "80e83ec158a10ae5fd16bd390bebbd3e00c1fc3e",
+    "5461be79835675d6fab7aceb6c5e8e1a55f340b5"
+  ]
 }

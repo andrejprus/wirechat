@@ -20,7 +20,7 @@ it('stops at the first other active group member when denying deletion', functio
             $queries[] = $event->sql;
         }
     });
-    $screen->call('deleteGroup')->assertForbidden();
+    $screen->call('deleteGroup')->assertDispatched('wirechat-toast', type: 'error');
 
     expect($queries)->toHaveCount(1)
         ->and($queries[0])->toStartWith('select exists(')

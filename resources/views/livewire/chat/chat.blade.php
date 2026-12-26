@@ -179,7 +179,7 @@
     {{-- Widget mode keeps a single shared drawer in the widget shell so chat refreshes do not tear it down. --}}
     @unless($this->isWidget())
         {{-- Without its own key Livewire derives one from the wire:key of the messages above, and a new message would remount the drawer, closing it. --}}
-        <livewire:wirechat.chat.drawer wire:key="chat-drawer" />
+        <livewire:wirechat.chat.drawer :panel="$this->panel" wire:key="chat-drawer" />
     @endunless
 
     <x-wirechat::live class="!top-16" :config="$this->liveUpdatesConfig()" />

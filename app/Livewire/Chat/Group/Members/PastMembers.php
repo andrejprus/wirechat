@@ -36,8 +36,10 @@ class PastMembers extends ModalComponent
     #[Locked]
     public int $perPage = 10;
 
+    #[Locked]
     public int $page = 1;
 
+    #[Locked]
     public bool $canLoadMore = false;
 
     protected ?Participant $authParticipant = null;
@@ -75,6 +77,7 @@ class PastMembers extends ModalComponent
 
     public function updatedSearch(): void
     {
+        abort_unless($this->search === null || is_string($this->search), 422);
         $this->page = 1;
         $this->loadPastMembers();
     }

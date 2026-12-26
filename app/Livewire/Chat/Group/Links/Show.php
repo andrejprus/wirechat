@@ -3,6 +3,7 @@
 namespace Wirechat\Wirechat\Livewire\Chat\Group\Links;
 
 use Livewire\Attributes\Locked;
+use Wirechat\Wirechat\Livewire\Chat\Group\ChecksInviteContext;
 use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
 use Wirechat\Wirechat\Livewire\Concerns\ModalComponent;
 use Wirechat\Wirechat\Livewire\Concerns\ReauthorizesDialog;
@@ -14,6 +15,7 @@ use Wirechat\Wirechat\Support\Enums\ToastType;
 
 class Show extends ModalComponent
 {
+    use ChecksInviteContext;
     use HasPanel;
     use ReauthorizesDialog;
 
@@ -54,13 +56,7 @@ class Show extends ModalComponent
 
         abort_unless(Access::group(auth()->user(), 'manageInvites', $this->group, $this->authParticipant), 403, __('wirechat::errors.cannot_access_links'));
 
-        abort_unless(
-            $this->invite->inviteable_type === $this->group->getMorphClass()
-            && (string) $this->invite->inviteable_id === (string) $this->group->getKey()
-            && $this->invite->panel_id === $this->panel()->getId(),
-            404,
-            __('wirechat::errors.link_not_found')
-        );
+        $this->checkInviteContext($this->invite);
 
         $this->invite = $this->invite->loadMissing('createdBy');
     }
@@ -80,15 +76,17 @@ class Show extends ModalComponent
     public function render()
     {
         return view('wirechat::livewire.chat.group.links.show', [
-            'inviteUrl' => $this->panel()->inviteRouteIfRegistered($this->invite->token),
+            'inviteUrl' => $this->invite->isActive() ? $this->panel()->inviteRouteIfRegistered($this->invite->token) : null,
             'createdAtLabel' => $this->invite->created_at?->translatedFormat(__('wirechat::chat.date_formats.date_time')),
-            'canRevokeLink' => Access::group(auth()->user(), 'manageInvites', $this->conversation->group) && ! $this->invite->is_primary,
+            'canRevokeLink' => ! $this->invite->is_primary && ! $this->invite->revoked_at && Access::group(auth()->user(), 'manageInvites', $this->conversation->group),
         ]);
     }
 
     #[\Override]
     protected function authorizeDialog(): void
     {
+        abort_unless($this->panel()->hasGroupInvitations(), 404);
         abort_unless(Access::group(auth()->user(), 'manageInvites', $this->conversation->group), 403, __('wirechat::errors.cannot_access_links'));
+        $this->checkInviteContext($this->invite);
     }
 }

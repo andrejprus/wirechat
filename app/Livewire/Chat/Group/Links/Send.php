@@ -8,6 +8,7 @@ use Livewire\Attributes\Locked;
 use Wirechat\Wirechat\Events\MessageCreated;
 use Wirechat\Wirechat\Events\NotifyParticipant;
 use Wirechat\Wirechat\Jobs\NotifyParticipants;
+use Wirechat\Wirechat\Livewire\Chat\Group\ChecksInviteContext;
 use Wirechat\Wirechat\Livewire\Chats\Chats;
 use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
 use Wirechat\Wirechat\Livewire\Concerns\LoadsSearchParticipants;
@@ -23,6 +24,7 @@ use Wirechat\Wirechat\Support\Enums\ToastType;
 
 class Send extends ModalComponent
 {
+    use ChecksInviteContext;
     use HasPanel;
     use LoadsSearchParticipants;
     use RateLimitsActions;
@@ -43,6 +45,7 @@ class Send extends ModalComponent
     /** @var array<string, Participant>|null The participants behind the results being filtered. */
     protected ?array $searchParticipants = null;
 
+    #[Locked]
     public $users;
 
     public $search;
@@ -135,11 +138,7 @@ class Send extends ModalComponent
 
         $sent = 0;
 
-        foreach ($this->selectedMembers as $member) {
-            if (! $member instanceof Model) {
-                continue;
-            }
-
+        foreach ($this->eligibleRecipients() as $member) {
             // Recipients past the limit are reported with the skipped ones.
             if (! $this->withinRateLimit('invites')) {
                 break;
@@ -225,12 +224,6 @@ class Send extends ModalComponent
 
         $this->authorizeSendAccess();
 
-        abort_unless(
-            $this->invite->inviteable_type === $this->group->getMorphClass() && (string) $this->invite->inviteable_id === (string) $this->group->getKey(),
-            404,
-            __('wirechat::errors.link_not_found')
-        );
-
         $this->selectedMembers = collect();
     }
 
@@ -239,8 +232,35 @@ class Send extends ModalComponent
         return view('wirechat::livewire.chat.group.links.send');
     }
 
+    /** Recheck a selection in batches. A member may have left since the search. */
+    private function eligibleRecipients(): \Generator
+    {
+        foreach ($this->selectedMembers->chunk(250) as $batch) {
+            $models = $batch->filter(fn ($member) => $member instanceof Model);
+            $this->searchParticipants = $this->participantsOf($models, withoutGlobalScopes: true)
+                ->keyBy(fn (Participant $participant): string => $this->participantKey($participant->participantable_type, $participant->participantable_id))
+                ->all();
+
+            try {
+                foreach ($models as $model) {
+                    if ($this->canReceiveInviteLink($model)) {
+                        yield $model;
+                    }
+                }
+            } finally {
+                $this->searchParticipants = null;
+            }
+        }
+    }
+
     protected function canReceiveInviteLink(Model $model, bool $shouldAbort = false): bool
     {
+        if (! auth()->user()->canSendMessageTo($model)) {
+            abort_if($shouldAbort, 403, __('wirechat::errors.cannot_message_user'));
+
+            return false;
+        }
+
         $participant = $this->searchParticipants === null
             ? $this->conversation->participant($model, withoutGlobalScopes: true)
             : $this->searchParticipants[$this->participantKey($model->getMorphClass(), $model->getKey())] ?? null;
@@ -272,6 +292,7 @@ class Send extends ModalComponent
 
     protected function authorizeSendAccess(): void
     {
+        abort_unless($this->panel()->hasGroupInvitations(), 404);
         $this->authParticipant = $this->conversation->participant(auth()->user());
 
         // Checks membership as well: a removed member keeps the dialog open.
@@ -284,7 +305,7 @@ class Send extends ModalComponent
         abort_unless($this->invite->is_primary || Access::group(auth()->user(), 'manageInvites', $this->conversation->group, $this->authParticipant), 403, __('wirechat::errors.cannot_send_this_link'));
 
         // The link may belong to another panel, or have been revoked while the dialog was open.
-        abort_unless($this->invite->panel_id === $this->panel()->getId(), 404, __('wirechat::errors.link_not_found'));
+        $this->checkInviteContext($this->invite);
         abort_unless($this->invite->isActive(), 410, __('wirechat::errors.invite_no_longer_active'));
     }
 

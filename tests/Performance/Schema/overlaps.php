@@ -41,7 +41,8 @@ function benchmarkRead(Connection $db, string $sql, array $bindings): array
 }
 
 $fixture = new Fixture;
-$fixture->install();
+// Reproduce the original four pairs in isolation. Phase07/catalog includes the later review index.
+$fixture->migrator->run(array_filter(glob($fixture->path.'/*.php'), fn ($path) => basename($path) < '2026_12_25_000004'));
 $db = $fixture->db;
 Fixture::check($db->scalar('pragma auto_vacuum') === 0, 'Page measurement requires auto_vacuum=NONE');
 $viewer = (new User)->setRawAttributes(['id' => 1], true);

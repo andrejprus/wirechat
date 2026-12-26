@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\User;
+use Dom\HTMLDocument;
 use Illuminate\Support\Facades\Blade;
 use Livewire\Livewire;
 use Wirechat\Wirechat\Livewire\Chat\Chat;
@@ -134,12 +135,15 @@ it('does not use a link past its limit from a lobby that was already open', func
         ->and($invite->fresh()->usages)->toBe(1);
 });
 
-it('escapes an avatar URL inside the script', function () {
-    $html = Blade::render('<x-wirechat::avatar :src="$s" />', ['s' => "x');window.PWNED=1;('"]);
-    preg_match('/x-init="(.*?)"\s/s', $html, $matches);
-    $script = html_entity_decode($matches[1], ENT_QUOTES);
+it('keeps the avatar URL in one escaped image attribute and out of scripts', function () {
+    $src = "x');window.PWNED=1;('".'" & <quoted>';
+    $html = Blade::render('<x-wirechat::avatar :src="$src" />', ['src' => $src]);
+    $document = HTMLDocument::createFromString($html, LIBXML_NOERROR, 'UTF-8');
 
-    expect($script)->not->toContain("');window.PWNED=1;('")->toContain('img.src = source');
+    expect($document->querySelectorAll('img')->length)->toBe(1)
+        ->and($document->querySelector('img')->getAttribute('src'))->toBe($src)
+        ->and($html)->toContain('src="'.e($src).'"')
+        ->and(substr_count($html, 'window.PWNED'))->toBe(1);
 });
 
 it('limits the length of a new message', function () {

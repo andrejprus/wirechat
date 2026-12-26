@@ -1,4 +1,4 @@
-@use('Wirechat\Wirechat\Facades\Wirechat')
+@use('Wirechat\Wirechat\Support\Access')
 <div id="new-chat-modal ">
 
     <div
@@ -38,7 +38,7 @@
         <div class="relative w-full">
 
             {{-- New Group button --}}
-            @if ($this->panel()->hasGroups() && $this->panel()->hasCreateGroupAction() && auth()->user()->canCreateGroups())
+            @if ($this->panel()->hasGroups() && $this->panel()->hasCreateGroupAction() && Access::createGroups(auth()->user()))
 
                 {{-- Buton to trigger opening of new grop modal --}}
                 <x-wirechat::actions.new-group widget="{{$this->isWidget()}}" panel="{{$this->panel}}">

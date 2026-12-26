@@ -5,11 +5,11 @@ namespace Wirechat\Wirechat\Livewire\Chat\Group;
 use Livewire\Attributes\Locked;
 use Livewire\WithFileUploads;
 use PDOException;
-// use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 use Wirechat\Wirechat\Enums\GroupPermission;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
 use Wirechat\Wirechat\Livewire\Concerns\ModalComponent;
+use Wirechat\Wirechat\Livewire\Concerns\ReauthorizesDialog;
 use Wirechat\Wirechat\Livewire\Concerns\ReceivesLiveUpdates;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Participant;
@@ -19,15 +19,16 @@ use Wirechat\Wirechat\Support\WriteTransaction;
 class Permissions extends ModalComponent
 {
     use HasPanel;
+    use ReauthorizesDialog;
     use ReceivesLiveUpdates;
     use WithFileUploads;
 
     #[Locked]
     public Conversation $conversation;
 
+    #[Locked]
     public $group;
 
-    // #[Locked]
     protected ?Participant $authParticipant = null;
 
     public $users;
@@ -104,15 +105,17 @@ class Permissions extends ModalComponent
     public function mount()
     {
         abort_unless(auth()->check(), 401);
-        abort_unless(auth()->user()->belongsToConversation($this->conversation), 403, __('wirechat::errors.resource_forbidden'));
-
-        abort_if($this->conversation->isPrivate(), 403, __('wirechat::errors.groups_only'));
-
-        $this->group = $this->conversation->group;
-
-        abort_unless(Access::group(auth()->user(), 'managePermissions', $this->group), 403, __('wirechat::errors.cannot_edit_permissions'));
-
+        $this->initializePanel($this->panel);
+        $this->authorizeDialog();
         $this->setDefaultValues();
+    }
+
+    #[\Override]
+    protected function authorizeDialog(): void
+    {
+        abort_unless($this->conversation->isGroup(), 403, __('wirechat::errors.groups_only'));
+        $this->group = $this->conversation->group;
+        abort_unless(Access::group(auth()->user(), 'managePermissions', $this->group), 403, __('wirechat::errors.cannot_edit_permissions'));
     }
 
     private function setDefaultValues(): void
@@ -145,18 +148,6 @@ class Permissions extends ModalComponent
 
     protected function applyLiveState(array $scopes): void
     {
-        $this->conversation->unsetRelation('group');
-        $group = $this->conversation->group;
-
-        // This dialog has no check on every request: it may have been demoted since.
-        if (! $group || ! Access::group(auth()->user(), 'managePermissions', $group)) {
-            $this->skipRender();
-            $this->closeAfterLiveAccessLoss();
-
-            return;
-        }
-
-        $this->group = $group;
         $this->setDefaultValues();
     }
 }

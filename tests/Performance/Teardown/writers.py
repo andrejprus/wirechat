@@ -54,10 +54,15 @@ def trial(mode, workers):
     if len(migrations) != 1:
         raise ValueError('Need a single migrator')
     _, _, start, end, _, _ = migrations[0]
-    row['writes_overlapping_migrator'] = sum(
-        1 for stage, _, begin, stop, *_ in timeline if stage == 'building' and begin < end and start < stop
+    ddl = samples[0]['ddl']
+    if not ddl or any(not start <= begin <= stop <= end for _, begin, stop in ddl.values()):
+        raise ValueError('Incomplete index timings')
+    writes = [(begin, stop) for stage, _, begin, stop, *_ in timeline if stage == 'building']
+    row['writes_overlapping_migrator'] = sum(a < end and start < b for a, b in writes)
+    row['writes_overlapping_index_ddl'] = sum(
+        any(a < stop and begin < b for _, begin, stop in ddl.values()) for a, b in writes
     )
-    row['index_ddl_ms'] = samples[0]['ddl']
+    row['index_ddl_ms'] = {name: ms for name, (ms, _, _) in ddl.items()}
     row['stages'] = {
         name: stage_timings([e for e in timeline if e[0] == name])
         for name in dict.fromkeys(e[0] for e in timeline)
@@ -66,14 +71,24 @@ def trial(mode, workers):
 
 
 def measure():
-    report = {'repetitions': 3, 'runs': []}
+    report = {
+        'repetitions': 3,
+        'database': 'Private new SQLite file per run, transaction mode DEFERRED, package prefix trial_, empty host prefix.',
+        'workload': 'One migrator adds the Phase 07 indexes while N-1 writers send. All N processes then compete for one group place, send, attach, mark read and remove participants.',
+        'sampling': 'Per-run wall ms. Median, nearest-rank p95 and maximum. Throughput divides successes by first start to last finish of that stage.',
+        'overlap': 'Writer API intervals intersecting the entire migration call or at least one CREATE INDEX call. Neither measures exact lock ownership.',
+        'exact_lock_wait_ms': None,
+        'reservation_sql_ms': 'Elapsed SQL time for the successful outer zero-row write, including lock acquisition. Excludes failed attempts.',
+        'retry': 'Two connections after each run. A 25 ms timeout forces attempt one to fail. The competing reservation is released before attempt two.',
+        'runs': [],
+    }
     for repeat in range(3):
         for workers in (2, 4, 8):
             modes = ('wal', 'delete') if repeat % 2 else ('delete', 'wal')
             for mode in modes:
                 print(f'Run {repeat + 1}, {workers} processes, {mode}', file=sys.stderr, flush=True)
                 row = trial(mode, workers)
-                for key in ('sqlite', 'php', 'laravel', 'history', 'sends', 'migrations'):
+                for key in ('sqlite', 'php', 'laravel', 'history', 'past_members', 'sends', 'migrations'):
                     value = row.pop(key)
                     if report.setdefault(key, value) != value:
                         raise ValueError('Fixture changed between runs')

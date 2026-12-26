@@ -59,10 +59,9 @@ Route::name('wirechat.')
             Route::prefix($panel->getRoutePrefix())
                 ->name("{$panel->getPath()}.")
                 ->middleware(array_merge(
-                    ['web'],
+                    ['web', "wirechat.setPanel:{$panel->getId()}"],
                     $panel->getMiddleware(),
                     [
-                        "wirechat.setPanel:{$panel->getId()}",
                         "wirechat.panelAccess:{$panel->getId()}",
                         // Repeats the panel's own middleware on Livewire updates.
                         PersistPanelMiddleware::class.":{$panel->getId()}",

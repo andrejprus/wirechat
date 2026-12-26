@@ -5,10 +5,12 @@ namespace Wirechat\Wirechat\Livewire\Chats;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Database\Eloquent\Collection;
 use Livewire\Attributes\Computed;
+use Livewire\Attributes\Locked;
 use Livewire\Attributes\On;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Helpers\MorphClassResolver;
 use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
+use Wirechat\Wirechat\Livewire\Concerns\InspectsRequest;
 use Wirechat\Wirechat\Livewire\Concerns\ModalComponent;
 use Wirechat\Wirechat\Livewire\Concerns\Widget;
 use Wirechat\Wirechat\Models\MessageRequest;
@@ -27,8 +29,10 @@ use Wirechat\Wirechat\View\Composers\ComponentViewData;
 class Requests extends ModalComponent
 {
     use HasPanel;
+    use InspectsRequest;
     use Widget;
 
+    #[Locked]
     public string $activeTab = 'incoming';
 
     public function mount(): void
@@ -38,6 +42,12 @@ class Requests extends ModalComponent
         abort_unless($this->panel()->hasMessageRequests(), 404);
 
         $this->activeTab = $this->resolveDefaultTab();
+    }
+
+    public function hydrate(): void
+    {
+        abort_unless(auth()->check(), 401);
+        abort_unless($this->panel()?->hasMessageRequests(), 404);
     }
 
     #[\Override]
@@ -85,29 +95,34 @@ class Requests extends ModalComponent
         }
 
         $this->activeTab = $tab->value;
+        unset($this->currentRequests, $this->currentEmptyState);
     }
 
     public function refreshRequests(): void
     {
+        unset($this->incomingRequests, $this->outgoingRequests, $this->currentRequests, $this->hasRequests);
+
         if ($this->currentRequests->isEmpty()) {
-            $this->activeTab = $this->resolveDefaultTab();
+            $this->setActiveTab($this->resolveDefaultTab());
         }
     }
 
     public function refreshFromNotify(array $event): void
     {
         if (empty($event['is_request'])) {
+            if ($this->requestIsSingleCall()) {
+                $this->skipRender();
+            }
+
             return;
         }
 
-        unset($this->incomingRequests, $this->outgoingRequests, $this->currentRequests);
         $this->refreshRequests();
     }
 
     #[On('refresh-requests')]
     public function refreshFromJs(): void
     {
-        unset($this->incomingRequests, $this->outgoingRequests, $this->currentRequests);
         $this->refreshRequests();
     }
 
@@ -127,6 +142,7 @@ class Requests extends ModalComponent
                 'conversation' => fn ($query) => $query->scopes(['withLastMessageId']),
             ])
             ->latest('created_at')
+            ->latest('id')
             ->get());
     }
 
@@ -146,6 +162,7 @@ class Requests extends ModalComponent
                 'conversation' => fn ($query) => $query->scopes(['withLastMessageId']),
             ])
             ->latest('created_at')
+            ->latest('id')
             ->get());
     }
 
@@ -219,8 +236,9 @@ class Requests extends ModalComponent
             return [
                 'request' => $request,
                 'peer' => $isIncomingTab ? $request->sender : $request->recipient,
-                'preview' => $lastMessage?->body
-                    ?: ($lastMessage?->isAttachment() ? '📎 '.__('wirechat::chats.labels.attachment') : __('wirechat::chats.requests.labels.no_message')),
+                'preview' => filled($lastMessage?->body)
+                    ? $lastMessage->body
+                    : ($lastMessage?->isAttachment() ? '📎 '.__('wirechat::chats.labels.attachment') : __('wirechat::chats.requests.labels.no_message')),
             ];
         })->values()->all();
     }

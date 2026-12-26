@@ -98,7 +98,7 @@ final class Workload
         $queries['invite_tokens'] = Invite::query()->where('panel_id', 'main')->whereIn('token', array_map(fn ($i) => 'token-'.$i, range(1, 100)))->orderBy('id');
         $queries['invite_list'] = Group::findOrFail(1)->inviteLinks()->active()->where('panel_id', 'main')->additional()->latest('id')->limit(4);
         $group = Group::findOrFail(1);
-        $queries['pending_page'] = $group->pendingJoinRequests()->latest()->limit(11)->select('id');
+        $queries['pending_page'] = $group->pendingJoinRequests()->latest()->orderByDesc('id')->limit(6)->select('id');
         $queries['pending_one'] = $group->pendingJoinRequests()->where('requester_type', User::class)
             ->where('requester_id', 3 * $n + 1)->latest('id')->limit(1);
         $queries['pending_count'] = $group->pendingJoinRequests()->selectRaw('count(*) as aggregate');

@@ -56,6 +56,17 @@ def verify_rollback(report):
     assert large['drop_ms'] > 0.95 * large['total_ms']
     assert large['cpu_ms'] > max(r['cpu_ms'] for r in after if r['messages'] == 200000)
 
+    assert [r['messages'] for r in report['current_analyzed']] == [1000, 200000]
+    for run in report['current_analyzed']:
+        verify_drop(run, True)
+        assert run['analyze'] and run['reply_count'] == 0
+        assert len(run['down_ms']) == 14 and list(run['down_ms'])[1:] == list(before[0]['down_ms'])
+        trace = {sql[k]: elapsed for k, elapsed in run['ddl'].items()}
+        assert sum(stmt.startswith('drop index') for stmt in trace) == 9
+        assert run['drop_ms'] == trace['drop table if exists "wirechat_messages"']
+        assert [t for stmt, t in trace.items() if 'where reply_id is not null' in stmt] == [run['build_ms']]
+        assert not any('foreign_keys =' in stmt for stmt in trace)
+
     controls = {(r['scenario'], r['messages']): r for r in report['controls']}
     assert all(r['integrity'] == 'ok' and r['fk'] == 1 for r in controls.values())
     for name in ('full', 'participant-index', 'reply-analyzed'):
@@ -72,17 +83,23 @@ def verify_rollback(report):
         assert run['teardown_ms'] >= run['callbacks_ms'] >= run['migrators_ms'] >= run['drop_ms']
         assert run['integrity'] == 'ok' and run['violations'] == run['migrations_left'] == 0
         assert run['foreign_keys'] == 1 and set(before[0]['down_ms']) <= set(run['down_ms'])
+    assert [r['messages'] for r in report['bulk_transaction']] == list(SIZES)
+    for run in report['bulk_transaction']:
+        assert run['transaction_rollback_ms'] >= 0 and run['integrity'] == 'ok' and run['fk'] == 1
+        assert run['migrations'] == 13
+        assert run['remaining_messages'] == run['remaining_participants'] == run['remaining_conversations'] == 0
     assert {r['messages'] for r in report['release_only']} == {1000, 200000}
     for run in report['release_only']:
         assert run['collected'] == [True] * 4 and run['integrity'] == 'ok' and run['fk'] == 1
 
 
-def verify_trial(row, history, sends):
+def verify_trial(row, history, past_members, sends):
     p, n = row['pragmas'], row['workers']
     assert p['foreign_keys'] == 1 and p['busy_timeout'] > 0 and p['synchronous'] > 0
     assert row['retry']['attempts'] == 2 and row['retry']['ms'] > 0
     assert row['index_ddl_ms'] and all(ms >= 0 for ms in row['index_ddl_ms'].values())
-    assert row['writes_overlapping_migrator'] <= sends * (n - 1)
+    assert {'trial_participants_active_idx', 'trial_join_requests_page_idx'} <= set(row['index_ddl_ms'])
+    assert 0 <= row['writes_overlapping_index_ddl'] <= row['writes_overlapping_migrator'] <= sends * (n - 1)
     target = {'migrate': 1, 'building': sends * (n - 1), 'steady': sends * (n - 1), 'capacity': n,
               'send': sends * n, 'media': sends * n, 'remove': n, 'control': n}
     assert set(row['stages']) == set(target)
@@ -99,6 +116,7 @@ def verify_trial(row, history, sends):
     tags = (4 * n - 2) * sends
     assert row['integrity'] == {
         'messages': history + tags, 'tags': tags, 'attachments': sends * n, 'linked_files': sends * n,
+        'past_members': past_members, 'rejoin_requests': past_members,
         'read_markers': n, 'members': n + 1, 'remaining_participants': 1, 'remaining_messages': 0,
         'remaining_reactions': 0, 'control_writes': 1, 'pending_migrations': [], 'orphans': 0, 'sqlite': 'ok',
     }
@@ -107,24 +125,28 @@ def verify_trial(row, history, sends):
 def verify_writers(report):
     counts = Counter((r['pragmas']['journal_mode'], r['workers']) for r in report['runs'])
     assert counts == Counter({(m, n): 3 for m in ['delete', 'wal'] for n in [2, 4, 8]})
-    assert report['repetitions'] == 3 and len(report['migrations']) >= 13
-    assert sum(r['writes_overlapping_migrator'] for r in report['runs']) > 0
+    assert report['repetitions'] == 3 and len(report['migrations']) == 14
+    assert (report['history'], report['past_members'], report['sends']) == (50000, 20000, 12)
+    assert sum(r['writes_overlapping_index_ddl'] for r in report['runs']) > 0
     for row in report['runs']:
-        verify_trial(row, report['history'], report['sends'])
+        verify_trial(row, report['history'], report['past_members'], report['sends'])
 
 
 def smoke():
     output = subprocess.run(
-        ['php', str(HERE / 'series.php'), '100', '100:mixed', '100:release'],
+        ['php', str(HERE / 'series.php'), '100', '100:analyzed', '100:mixed', '100:transaction', '100:release'],
         check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=30,
         env={'APP_ENV': 'testing', 'PATH': os.environ['PATH']},
     )
-    empty, mixed, released = map(json.loads, output.stdout.splitlines())
+    empty, analyzed, mixed, rolled, released = map(json.loads, output.stdout.splitlines())
     verify_drop(empty, True)
+    verify_drop(analyzed, True)
+    assert analyzed['analyze'] and analyzed['reply_count'] == 0
     verify_drop(mixed, True)
+    assert rolled['remaining_messages'] == 0 and rolled['integrity'] == 'ok'
     assert mixed['reply_count'] == 10 and all(released['collected'])
     live = trial('delete', 2)
-    verify_trial(live, live['history'], live['sends'])
+    verify_trial(live, live['history'], live['past_members'], live['sends'])
 
 
 if __name__ == '__main__':

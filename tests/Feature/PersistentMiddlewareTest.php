@@ -1,8 +1,10 @@
 <?php
 
+use App\Models\Admin;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Router;
+use Illuminate\Support\Facades\Auth;
 use Livewire\Livewire;
 
 class PanelGate
@@ -96,3 +98,22 @@ it('adds the chat middleware on the chat page only', function () {
     $onChat()->assertStatus(418);
     $onList()->assertOk();
 });
+
+it('uses the current panel guard for the initial page and its subsequent requests', function (bool $alsoWeb) {
+    config([
+        'auth.guards.admin' => ['driver' => 'session', 'provider' => 'admins'],
+        'auth.providers.admins' => ['driver' => 'eloquent', 'model' => Admin::class],
+    ]);
+    $admin = Admin::factory()->create();
+    $room = $admin->createConversationWith(User::factory()->create(), 'In the admin panel');
+    testPanelProvider()->guards(fn () => ['admin', 'web']);
+    Auth::guard('admin')->setUser($admin);
+    if ($alsoWeb) {
+        Auth::guard('web')->setUser(User::factory()->create());
+    }
+
+    Auth::shouldUse('web');
+    $send = pageUpdate($this, testPanelProvider()->chatRoute($room->id), 'wirechat.chat');
+    Auth::shouldUse('web');
+    $send()->assertOk()->assertSee('In the admin panel');
+})->with([false, true]);

@@ -3,30 +3,45 @@
 namespace Wirechat\Wirechat\Livewire\Chats\Settings;
 
 use Illuminate\Database\Eloquent\Model;
+use Livewire\Attributes\Locked;
 use Wirechat\Wirechat\Enums\NotificationSetting;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Services\WirechatSettingsManager;
+use Wirechat\Wirechat\Settings\UserSettings;
 
 class Notifications extends SettingsPage
 {
+    #[Locked]
     public bool $enabled = true;
 
+    #[Locked]
     public bool $messages = true;
 
+    #[Locked]
     public bool $groups = true;
 
+    #[Locked]
     public bool $previews = true;
 
+    #[Locked]
     public bool $sound = true;
+
+    #[\Override]
+    protected function toastsWhenBusy(string $methodName): bool
+    {
+        return $methodName === 'toggleNotificationSetting';
+    }
 
     #[\Override]
     public function mount(): void
     {
         parent::mount();
 
-        $owner = $this->settingsOwner();
-        $settings = Wirechat::settings($owner);
+        $this->showSettings(Wirechat::settings($this->settingsOwner()));
+    }
 
+    private function showSettings(UserSettings $settings): void
+    {
         $this->enabled = $settings->notifications_enabled;
         $this->messages = $settings->direct_message_notifications_enabled;
         $this->groups = $settings->group_message_notifications_enabled;
@@ -42,17 +57,21 @@ class Notifications extends SettingsPage
             return;
         }
 
-        // While notifications are off the other rows are locked, so their stored values survive.
-        // The stored value decides: public properties can be changed by the client.
-        if ($setting !== NotificationSetting::ENABLED && ! Wirechat::settings($this->settingsOwner())->notifications_enabled) {
-            return;
+        $owner = $this->settingsOwner();
+        if ($setting !== NotificationSetting::ENABLED) {
+            $current = Wirechat::settings($owner);
+            if (! $current->notifications_enabled) {
+                // Another tab may have disabled notifications while this one was open.
+                $this->showSettings($current);
+
+                return;
+            }
         }
 
-        $this->{$setting->value} = ! $this->{$setting->value};
-
-        app(WirechatSettingsManager::class)->updateFor($this->settingsOwner(), [
-            $setting->setting()->value => $this->{$setting->value},
-        ]);
+        // Apply the intent shown by this switch, then display the saved values.
+        $this->showSettings(app(WirechatSettingsManager::class)->updateFor($owner, [
+            $setting->setting()->value => ! $this->{$setting->value},
+        ]));
     }
 
     protected function settingsOwner(): Model

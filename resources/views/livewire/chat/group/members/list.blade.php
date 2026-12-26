@@ -33,7 +33,7 @@
                 class="p-1 w-auto dark:bg-[var(--wc-dark-primary)] bg-[var(--wc-light-primary)]" />
         </section>
 
-        @if ($authIsAdminInGroup || $authIsOwner)
+        @if ($canManageMembers)
             <section class="flex flex-wrap gap-2 pt-3 whitespace-nowrap [&>*]:grow">
                 <x-wirechat::actions.open-modal component="wirechat.chat.group.members.past"
                     conversation="{{ $conversation?->id }}"  :panel="$this->panel">
@@ -71,7 +71,7 @@
                         'canRemoveOrBanMember' => $canRemoveOrBanMember,
                         'hasMemberActions' => $hasMemberActions,
                     ])
-                        <li x-data="{ memberMenuId: {{ $participant->id }} }" x-ref="button" wire:key="member-{{ $participant->id }}"
+                        <li x-data="{ memberMenuId: @js($participantActionId) }" x-ref="button" wire:key="member-{{ $participantActionId }}"
                             @if ($hasMemberActions)
                                 @click="openMemberMenu = openMemberMenu === memberMenuId ? null : memberMenuId"
                             @endif
@@ -132,7 +132,7 @@
                                     @if ($canManageMember)
                                         {{-- Only show admin actions to owner of group and if is not the current loop --}}
                                         {{--AND We only want to show admin actions if participant is not owner --}}
-                                        @if ($authIsOwner && !$loopParticipantIsAuth)
+                                        @if ($canToggleMemberAdmin)
                                             @if ($participant->isAdmin())
                                                 <x-wirechat::dropdown-button
                                                     wire:click="dismissAdmin('{{ $participantActionId }}')" wire:loading.attr="disabled" wire:target="dismissAdmin"

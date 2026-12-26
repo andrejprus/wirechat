@@ -85,7 +85,7 @@
         @endif
 
         @if ($canRevokeLink)
-            <button type="button" wire:click="revokeLink" wire:confirm="{{ __('wirechat::chat.group.invite_link.show.messages.revoke_confirmation') }}"
+            <button type="button" wire:click="revokeLink" wire:loading.attr="disabled" wire:target="revokeLink" wire:confirm="{{ __('wirechat::chat.group.invite_link.show.messages.revoke_confirmation') }}"
                 class="inline-flex w-full items-center justify-center rounded-xl border border-red-200 px-4 py-3 text-sm font-medium text-red-600 dark:text-red-400 dark:border-red-900/60">
                 {{ __('wirechat::chat.group.invite_link.show.actions.revoke.label') }}
             </button>

@@ -46,13 +46,14 @@ trait HasAuth
      */
     public function auth(): ?Authenticatable
     {
-        foreach ($this->getGuards() as $guard) {
-            if ($user = auth($guard)->user()) {
-                return $user;
-            }
-        }
+        $guard = $this->authenticatedGuard();
 
-        return null;
+        return $guard === null ? null : auth($guard)->user();
+    }
+
+    public function authenticatedGuard(): ?string
+    {
+        return array_find($this->getGuards(), fn (string $guard): bool => auth($guard)->check());
     }
 
     /**

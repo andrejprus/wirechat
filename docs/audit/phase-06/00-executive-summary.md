@@ -1,6 +1,6 @@
 # 00 · Results and decisions
 
-**COMPLETE_WITH_LIMITATIONS** · 26 December 2026. The standard test environment is Testbench on in-memory SQLite. The table sums one observation per workflow on each of two fixtures. This is a fixed basket of 44 operations, with no weighting by traffic.
+**INCOMPLETE** · 26 December 2026. The standard test environment is Testbench on in-memory SQLite. The table sums one observation per workflow on each of two fixtures. This is a fixed basket of 44 operations, with no weighting by traffic.
 
 | Measure | Before | After | Change | Change % |
 | --- | --- | --- | --- | --- |

@@ -40,6 +40,7 @@ class AddMembers extends ModalComponent
     /** @var array<string, Participant>|null Only during preflight, never inside the write transaction. */
     private ?array $selectionHistory = null;
 
+    #[Locked]
     public $users;
 
     public $search;
@@ -55,6 +56,7 @@ class AddMembers extends ModalComponent
     #[Locked]
     public $exitingMembersCount;
 
+    #[Locked]
     public ?string $primaryInviteUrl = null;
 
     public static function closeOnClickAway(): bool
@@ -326,6 +328,12 @@ class AddMembers extends ModalComponent
             return null;
         }
 
+        if ($this->wirechatPanelHydrated) {
+            $current = $this->primaryInvites($this->group, $this->panel()->getId())->first();
+
+            return $current ? $this->panel()->inviteRouteIfRegistered($current->token) : null;
+        }
+
         $invite = $this->findOrCreatePrimaryInvite($this->conversation, $this->group, $this->panel()->getId(), function () {
             $auth = auth()->user();
 
@@ -344,6 +352,8 @@ class AddMembers extends ModalComponent
     protected function authorizeDialog(): void
     {
         $this->authorizeAddMembersAccess();
+        $this->group = $this->conversation->group;
+        $this->primaryInviteUrl = $this->resolvePrimaryInviteUrl();
     }
 
     /** Read fresh: others may have joined while this dialog was open. */

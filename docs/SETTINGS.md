@@ -91,11 +91,16 @@ Run the package and application regressions from the repository root.
 
 ```sh
 php vendor/bin/pest tests/Feature/SettingsWindowTest.php tests/Application/SettingsTest.php tests/Application/ProfilePhotoTest.php
+php vendor/bin/pest tests/Feature/Security/LimitsTest.php
 npm run build
 node scripts/verify-settings.mjs --all-locales
+node scripts/verify-settings.mjs --browser=webkit --photos-only
+node scripts/verify-settings.mjs --browser=firefox --photos-only
 ```
 
-The optional browser check requires PHP GD with JPEG support, local Playwright and its Chromium binary. It uses a fresh seeded SQLite database and private storage on loopback, builds the assets with broadcasting disabled and removes the temporary directory on exit. Set `WIRECHAT_SETTINGS_SCREENSHOTS` to an output directory to keep the visual results. Omitting `--all-locales` runs the shorter English and Russian flow. Use `--photos-only` for the two-account photo checks. The browser check covers keyboard navigation, disabled controls, persistence, the open conversation during resize, a small phone, logout and a 344 × 525 widget.
+The browser check requires PHP GD with JPEG support, local Playwright and the selected browser binary. Chromium is the default. Use `--browser=webkit` or `--browser=firefox` to switch engines. Each run uses a freshly seeded SQLite database and private storage on loopback, builds the assets with broadcasting disabled and removes its temporary directory on exit. Set `WIRECHAT_SETTINGS_SCREENSHOTS` to an output directory to keep the visual results.
+
+Use `--photos-only` for the two-account photo checks. The default flow also exercises keyboard navigation, disabled controls, persistence, the open conversation during resize, a small phone, logout and a 344 × 525 widget in English and Russian. Adding `--all-locales` tests the overview, appearance and photo editor at 320 px in every language.
 
 ### Verified on 2026-12-26
 

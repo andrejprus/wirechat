@@ -48,11 +48,14 @@ function seriesRun(array $files, int $rows, string $mode): array
     $messages = Wirechat::messageModelTable();
     if ($mixed) {
         $db->table($messages)->whereRaw('id % 10 = 0')->update(['reply_id' => $db->raw('id - 1')]);
+    }
+    $analyze = $mixed || $mode === 'analyzed';
+    if ($analyze) {
         $db->statement('analyze');
     }
     Fixture::check($db->select('pragma foreign_key_check') === [], 'Initial references');
     $result = ['messages' => $rows, 'sqlite' => $db->scalar('select sqlite_version()'), 'fk' => $db->scalar('pragma foreign_keys'),
-        'reply_count' => $db->table($messages)->whereNotNull('reply_id')->count(), 'analyze' => $mixed,
+        'reply_count' => $db->table($messages)->whereNotNull('reply_id')->count(), 'analyze' => $analyze,
         'php' => PHP_VERSION, 'laravel' => Application::VERSION];
 
     if ($mode === 'transaction') {
@@ -140,10 +143,12 @@ function seriesRun(array $files, int $rows, string $mode): array
 }
 
 $files = glob(dirname(__DIR__, 3).'/database/migrations/*_*.php');
-foreach (array_slice($argv ?? [], 1) as $argument) {
+$arguments = array_slice($argv ?? [], 1);
+Fixture::check($arguments !== [], 'Provide at least one benchmark size');
+foreach ($arguments as $argument) {
     [$rows, $mode] = array_pad(explode(':', $argument, 2), 2, 'default');
     Fixture::check(in_array($rows, ['100', '1000', '10000', '50000', '100000', '200000'], true)
-        && in_array($mode, ['default', 'mixed', 'release', 'transaction'], true), 'Expected a size with optional :mixed, :release or :transaction');
+        && in_array($mode, ['default', 'mixed', 'analyzed', 'release', 'transaction'], true), 'Expected a size with optional :mixed, :analyzed, :release or :transaction');
     $result = seriesRun($files, (int) $rows, $mode);
     $start = hrtime(true);
     gc_collect_cycles();

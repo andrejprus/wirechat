@@ -19,12 +19,11 @@ function probe(string $action, bool $isRoot): array
     config(['auth.providers.users.model' => $model, 'wirechat.models.user' => $model]);
 
     return match ($action) {
-        'catalog' => catalog(),
-        'customize' => customize(),
+        'unmarked' => unmarkedIndexes(),
         'seed' => seedHost($model),
         'read' => logicalResults($model),
         'reaction' => addReaction(),
-        'smoke' => smoke($model),
+        'smoke' => ['orm' => smoke($model), 'catalog' => catalog()],
         default => throw new InvalidArgumentException('Unknown fixture probe'),
     };
 }
@@ -124,9 +123,15 @@ function seedHost(string $model): array
         'owner_type' => $u[1]->getMorphClass(), 'owner_id' => $u[1]->getKey(), 'data' => '{"notifications":false}',
     ]);
 
-    $participants = DB::table(Wirechat::participantModelTable());
+    if (getenv('FIXTURE_MODE') === 'v060-custom') {
+        customize();
+    }
+    if (Schema::hasTable(Wirechat::formatTableName('message_reactions'))) {
+        addReaction();
+    }
 
-    return [
+    $participants = DB::table(Wirechat::participantModelTable());
+    $seed = [
         'people' => count($u),
         'read' => $participants->clone()->whereNotNull('conversation_read_at')->count(),
         'cleared' => $participants->clone()->whereNotNull('conversation_cleared_at')->count(),
@@ -134,6 +139,8 @@ function seedHost(string $model): array
         'soft_deleted' => DB::table(Wirechat::messageModelTable())->whereNotNull('deleted_at')->count(),
         'requests' => DB::table(Wirechat::messageRequestModelTable())->orderBy('status')->pluck('status')->all(),
     ];
+
+    return ['seed' => $seed, 'logical' => logicalResults($model), 'catalog' => catalog()];
 }
 
 /** Compare user-by-conversation results without printing message contents. */
@@ -170,7 +177,9 @@ function addReaction(): array
         'participant_id' => $first->participant_id, 'message_id' => $first->id, 'emoji' => '❤️',
     ]);
 
-    return ['reaction_round_trip' => $reaction->fresh()->emoji === '❤️'];
+    ensureFixture($reaction->fresh()->emoji === '❤️', 'Reaction did not round-trip');
+
+    return catalog();
 }
 
 function smoke(string $model): array
@@ -196,8 +205,8 @@ function smoke(string $model): array
     return $result;
 }
 
-/** One column with a constraint, one general index and one equivalent lookup. */
-function customize(): array
+/** One checked column, one unique index and two equivalent host lookups. */
+function customize(): void
 {
     $messages = Wirechat::messageModelTable();
     $wrapped = DB::connection()->getQueryGrammar()->wrapTable($messages);
@@ -207,6 +216,25 @@ function customize(): array
         $table->unique('host_ref', 'host_reference');
         $table->index('participant_id', 'host_authors');
     });
+    Schema::table(Wirechat::participantModelTable(), fn (Blueprint $table) => $table->index(
+        ['conversation_id', 'exited_at', 'id'], 'host_active'
+    ));
+}
+
+/** Emulate a host with all seven historical unmarked definitions, under their original names. */
+function unmarkedIndexes(): array
+{
+    foreach ([
+        [Wirechat::groupModelTable(), ['conversation_id'], 'groups_conv_idx'],
+        [Wirechat::participantModelTable(), ['participantable_id', 'participantable_type'], 'participants_morph_idx'],
+        [Wirechat::messageModelTable(), ['conversation_id', 'created_at', 'id'], 'messages_conv_date_idx'],
+        [Wirechat::messageModelTable(), ['reply_id'], 'messages_reply_idx'],
+        [Wirechat::actionModelTable(), ['actionable_id', 'actionable_type', 'type'], 'actions_target_type_idx'],
+        [Wirechat::messageModelTable(), ['participant_id'], 'messages_participant_idx'],
+        [Wirechat::messageReactionModelTable(), ['participant_id'], 'reactions_participant_idx'],
+    ] as [$table, $columns, $name]) {
+        Schema::table($table, fn (Blueprint $t) => $t->index($columns, Wirechat::formatTableName($name)));
+    }
 
     return catalog();
 }
@@ -249,5 +277,6 @@ function catalog(): array
         'integrity' => DB::scalar('pragma integrity_check'), 'prefix' => $prefix,
         'tables' => $tables, 'host_tables' => $host, 'ledger' => DB::table('migrations')->orderBy('id')->get()->all(),
         'conversation_key_type' => Wirechat::conversationModel()->getKeyType(),
+        'marked' => DB::scalar("select count(*) from sqlite_schema where type='index' and sql like '%wirechat:v1:%'"),
     ];
 }

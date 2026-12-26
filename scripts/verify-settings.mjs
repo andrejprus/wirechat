@@ -68,7 +68,11 @@ async function startFixture() {
 async function signIn(width, height, colorScheme = 'light', email = 'alice@example.test') {
     const context = await browser.newContext({ viewport: { width, height }, colorScheme, hasTouch: width < 600 });
     const page = await context.newPage();
-    page.setDefaultTimeout(7500);
+    page.setDefaultTimeout(30000);
+    // Keep interception active across successive selections, including in Firefox.
+    page.on('filechooser', chooser => {
+        if (chooser.isMultiple()) issues.push('Expected one image in the settings picker');
+    });
     page.on('console', message => {
         if (['error', 'warning'].includes(message.type())) issues.push(message.text());
     });
@@ -88,7 +92,14 @@ const item = (page, name) => page.locator('[dusk="' + name + '"]:visible').first
 const menu = page => page.locator('[dusk=header] button[aria-expanded]').first();
 const dialog = page => page.locator('#chats-drawer');
 const panel = page => dialog(page).locator('> div').first();
-const focus = (page, name) => page.waitForFunction(key => document.activeElement?.getAttribute('dusk') === key, name);
+async function focus(page, name) {
+    try {
+        await page.waitForFunction(key => document.activeElement?.getAttribute('dusk') === key, name);
+    } catch (error) {
+        const active = await page.evaluate(() => document.activeElement?.getAttribute('dusk') ?? document.activeElement?.tagName);
+        throw new Error('Expected focus on ' + name + ', got ' + active, { cause: error });
+    }
+}
 
 async function open(page) {
     await menu(page).click();
@@ -154,9 +165,8 @@ async function choosePhoto(page, mimeType = 'image/png') {
         }
         return canvas.toDataURL(type).split(',')[1];
     }, mimeType);
-    const chooser = page.waitForEvent('filechooser');
-    await item(page, 'settings-photo-choose').click();
-    await (await chooser).setFiles({ name: 'landscape.' + mimeType.split('/')[1], mimeType, buffer: Buffer.from(data, 'base64') });
+    const [chooser] = await Promise.all([page.waitForEvent('filechooser'), item(page, 'settings-photo-choose').click()]);
+    await chooser.setFiles({ name: 'landscape.' + mimeType.split('/')[1], mimeType, buffer: Buffer.from(data, 'base64') });
     await focus(page, 'settings-photo-crop');
     return item(page, 'settings-photo-crop');
 }
@@ -176,8 +186,8 @@ async function pixels(locator) {
 }
 
 async function photos() {
-    const page = await signIn(1280, 820);
     const other = await signIn(1000, 740, 'light', 'bob@example.test');
+    const page = await signIn(1280, 820);
     const peer = other.locator('[id^=conversation-] a').filter({ hasText: 'Alice Adams' }).first();
     const search = other.locator('#chats-search-field');
     await peer.waitFor();
@@ -216,6 +226,11 @@ async function photos() {
     assert.deepEqual(posts, [], 'files and crop must stay on the device until Save');
     await page.keyboard.press('Escape');
     await focus(page, 'settings-result-profile');
+    await get('settings-search').focus();
+    await page.keyboard.press('Enter');
+    await focus(page, 'settings-profile-name');
+    await page.keyboard.press('Escape');
+    await focus(page, 'settings-search');
     await get('settings-search-clear').click();
     await edit();
     assert.equal(await get('settings-photo-current').count(), 0);
@@ -589,7 +604,16 @@ async function languages() {
 
 try {
     await startFixture();
-    browser = await engines[engine].launch();
+    const options = {};
+    if (engine === 'firefox' && process.platform === 'darwin') {
+        // Firefox looks up the macOS profile directory even with a temporary Playwright profile.
+        const home = join(dir, 'firefox-home');
+        for (const path of ['Library/Application Support/Firefox', 'Desktop', 'Documents', 'Downloads']) {
+            mkdirSync(join(home, path), { recursive: true });
+        }
+        options.env = { ...process.env, HOME: home, CFFIXED_USER_HOME: home };
+    }
+    browser = await engines[engine].launch(options);
     await photos();
     if (!process.argv.includes('--photos-only')) {
         await desktop();
@@ -609,5 +633,5 @@ try {
         server.kill();
         await exited;
     }
-    rmSync(dir, { recursive: true, force: true });
+    rmSync(dir, { recursive: true, force: true, maxRetries: 5 });
 }

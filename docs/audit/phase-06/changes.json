@@ -12,7 +12,7 @@
     ],
     "staged": []
   },
-  "concurrent_work": "Other activity in the same checkout created 3469633, 728901d, 21c5480 and 80e83ec, combining this work with settings and a separate schema investigation. Main after timings and sites correspond to 21c5480. The later boolean read check and fresh marker change were independently remeasured. Concurrent profile work added a host-only avatar migration and autoload exclusion. Source locations identify the profiled tree. Later Phase 07 work touched migration rollback. Those changes are separate from Phase 06. No branches, worktrees, commits or staging by this run.",
+  "concurrent_work": "The working copy was shared. Other activity created commits 3469633, 728901d, 21c5480, 80e83ec and 5461be7, combining overlapping work. Main after timings and sites correspond to 21c5480. A later fresh marker and boolean read change was measured separately. No staging, commits, branches or worktrees were performed by this run.",
   "batches": [
     {
       "area": "Instrumentation",
@@ -352,5 +352,15 @@
     "app/Support/WriteTransaction.php",
     "app/Models/Scopes/WithoutRemovedMessages.php",
     "app/Models/Scopes/WithoutRemovedActionScope.php"
-  ]
+  ],
+  "scope_check": {
+    "measured_migration_diff": "git diff b69ff923 80e83ec -- database composer.lock returned no changes.",
+    "subsequent_external_work": [
+      "Profile editor and avatar column in the local application",
+      "Application-only Composer classmap exclusions",
+      "Phase 07 rollback of the messages table and index ownership logic",
+      "Phase 07 group indexes for active participants and join requests and related changes in Info and Requests"
+    ],
+    "recorded_schema": "13 tables including 2 host models, 41 secondary indexes on the 11 package tables at the time of profiling. Do not mix with later schema experiments."
+  }
 }

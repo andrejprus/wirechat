@@ -40,6 +40,7 @@ class Members extends ModalComponent
     #[Locked]
     public $group;
 
+    #[Locked]
     public int $totalMembersCount;
 
     /** Unused: further pages are found by leaving out the loaded members. Kept for subclasses. */
@@ -54,7 +55,11 @@ class Members extends ModalComponent
     #[Locked]
     public $participants;
 
+    #[Locked]
     public $canLoadMore;
+
+    /** A search or live reload already read every row with the active member scopes. */
+    private bool $loadedFreshList = false;
 
     #[Locked]
     public int $perPage = 10;
@@ -76,6 +81,7 @@ class Members extends ModalComponent
 
     public function updatedSearch($value)
     {
+        abort_unless($this->search === null || is_string($this->search), 422);
         $this->participants = new EloquentCollection; // Reset to empty collection
 
         $this->loadParticipants();
@@ -172,6 +178,11 @@ class Members extends ModalComponent
         // Also when nothing changed, so that a stale dialog shows the real role.
         $this->dispatch('refresh')->self();
 
+        // The existing listener will render the fresh list. A bundled action
+        // or field update still needs its own response.
+        if ($this->requestIsSingleCall($role === ParticipantRole::ADMIN ? 'makeAdmin' : 'dismissAdmin')) {
+            $this->skipRender();
+        }
     }
 
     protected function loadParticipants(): int
@@ -181,6 +192,7 @@ class Members extends ModalComponent
         $this->participants ??= new EloquentCollection;
 
         $beforeCount = $this->participants->count();
+        $this->loadedFreshList = $beforeCount === 0;
 
         // Leaving out the loaded members, not skipping by offset: members who left
         // or changed role since the last page would shift the offsets.
@@ -203,6 +215,7 @@ class Members extends ModalComponent
                 ParticipantRole::PARTICIPANT->value,
             ])
             ->latest('updated_at')
+            ->orderBy('id')
             // One more than a page shows whether another page follows.
             ->limit($this->perPage + 1)
             ->get();
@@ -268,8 +281,6 @@ class Members extends ModalComponent
 
         $this->totalMembersCount = $this->conversation->participants_count ?? 0;
 
-        abort_if($this->conversation->isPrivate(), 403, __('wirechat::errors.private_conversation'));
-
         $this->authorizeDialog();
 
         $this->participants = new EloquentCollection;
@@ -329,6 +340,19 @@ class Members extends ModalComponent
     {
         // Load the users in one query. A dialog opened before an update may still send a plain collection.
         $this->participants = new EloquentCollection(collect($this->participants)->all());
+
+        // Model restoration bypasses global scopes. Someone may have left or
+        // been removed since the loaded page was sent to the browser.
+        if (! $this->loadedFreshList && $this->participants->isNotEmpty()) {
+            $activeIds = $this->conversation->participants()
+                ->whereKey($this->participants->modelKeys())
+                ->pluck($this->participants->first()->getKeyName());
+            if ($activeIds->count() !== $this->participants->count()) {
+                $this->participants = $this->participants->only($activeIds->all())->values();
+                $this->totalMembersCount = $this->conversation->participants()->count();
+            }
+        }
+
         $this->participants->loadMissing('participantable');
 
         return view('wirechat::livewire.chat.group.members.list', [
@@ -342,12 +366,16 @@ class Members extends ModalComponent
         $participant = $data['participant'] ?? $this->conversation->participant(auth()->user());
         $authIsAdminInGroup = $participant?->isAdmin();
         $authIsOwner = $participant?->isOwner();
+        $group = $this->conversation->group;
+        $canManageMembers = Access::group(auth()->user(), 'manageMembers', $group, $participant);
+        $canManageAdmins = Access::group(auth()->user(), 'manageAdmins', $group, $participant);
 
         return [
             'authIsAdminInGroup' => $authIsAdminInGroup,
             'authIsOwner' => $authIsOwner,
+            'canManageMembers' => $canManageMembers,
             'isGroup' => $this->conversation->isGroup(),
-            'memberRows' => $this->memberRows((bool) $authIsAdminInGroup, (bool) $authIsOwner),
+            'memberRows' => $this->memberRows($canManageMembers, $canManageAdmins),
         ];
     }
 
@@ -360,8 +388,8 @@ class Members extends ModalComponent
             $isAuth = $participant->isParticipantable(auth()->user());
             $canMessage = $this->canMessageParticipant($participant);
             $canManage = $authIsAdmin || $authIsOwner;
-            $canToggleAdmin = $authIsOwner && ! $isAuth;
-            $canRemoveOrBan = $canManage && ! $participant->isOwner() && ! $isAuth && ! $participant->isAdmin();
+            $canToggleAdmin = $authIsOwner && ! $participant->isOwner() && ! $isAuth;
+            $canRemoveOrBan = $authIsAdmin && ! $participant->isOwner() && ! $isAuth && ! $participant->isAdmin();
 
             return [
                 'key' => $key,
@@ -381,6 +409,7 @@ class Members extends ModalComponent
     #[\Override]
     protected function authorizeDialog(): void
     {
+        abort_unless($this->conversation->isGroup(), 403, __('wirechat::errors.groups_only'));
         abort_unless(auth()->user()->belongsToConversation($this->conversation), 403, __('wirechat::errors.resource_forbidden'));
     }
 

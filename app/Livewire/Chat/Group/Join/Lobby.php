@@ -4,9 +4,11 @@ namespace Wirechat\Wirechat\Livewire\Chat\Group\Join;
 
 use Livewire\Attributes\Locked;
 use Wirechat\Wirechat\Facades\Wirechat;
+use Wirechat\Wirechat\Livewire\Chat\Group\ChecksInviteContext;
 use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
 use Wirechat\Wirechat\Livewire\Concerns\ModalComponent;
 use Wirechat\Wirechat\Livewire\Concerns\RateLimitsActions;
+use Wirechat\Wirechat\Livewire\Concerns\ReauthorizesDialog;
 use Wirechat\Wirechat\Livewire\Concerns\ReceivesLiveUpdates;
 use Wirechat\Wirechat\Livewire\Concerns\Widget;
 use Wirechat\Wirechat\Models\Conversation;
@@ -17,8 +19,10 @@ use Wirechat\Wirechat\Support\WriteTransaction;
 
 class Lobby extends ModalComponent
 {
+    use ChecksInviteContext;
     use HasPanel;
     use RateLimitsActions;
+    use ReauthorizesDialog;
     use ReceivesLiveUpdates;
     use Widget;
 
@@ -34,12 +38,16 @@ class Lobby extends ModalComponent
     #[Locked]
     public ?Group $group = null;
 
+    #[Locked]
     public bool $isMember = false;
 
+    #[Locked]
     public bool $requiresApproval = false;
 
+    #[Locked]
     public bool $hasPendingJoinRequest = false;
 
+    #[Locked]
     public bool $joinBlocked = false;
 
     #[\Override]
@@ -68,6 +76,18 @@ class Lobby extends ModalComponent
     {
         // The group may have been deleted while the lobby was open.
         abort_if($this->conversation !== null && ! Wirechat::conversationModelClass()::query()->whereKey($this->conversation->getKey())->exists(), 404);
+    }
+
+    #[\Override]
+    protected function authorizeDialog(): void
+    {
+        abort_unless($this->panel()->hasGroupInvitations(), 404);
+        $this->checkInviteContext($this->invite);
+        abort_unless($this->invite->token === $this->token, 404);
+
+        // Only a direct join attempt reports an expired link with a toast.
+        // Other requests must not refresh the preview after revocation.
+        abort_unless($this->invite->isActive() || $this->requestIsSingleCall('proceed'), 410);
     }
 
     protected function resolveContext(): void
@@ -107,10 +127,8 @@ class Lobby extends ModalComponent
     {
         $auth = auth()->user();
 
-        $this->invite = $this->invite->fresh();
-
         if (! $this->invite->isActive()) {
-            $this->dispatch('wirechat-toast', type: ToastType::Error->value, message: __('wirechat::chat.group.join.lobby.messages.invite_inactive'));
+            $this->closeInactiveInvite();
 
             return null;
         }
@@ -155,6 +173,8 @@ class Lobby extends ModalComponent
                 return false;
             }
 
+            $this->checkInviteContext($invite);
+            abort_unless($invite->token === $this->token, 404);
             $this->invite = $invite;
             $hadPendingJoinRequest = $this->group->hasPendingJoinRequest($auth);
 
@@ -172,12 +192,19 @@ class Lobby extends ModalComponent
         });
 
         if (! $joined) {
-            $this->dispatch('wirechat-toast', type: ToastType::Error->value, message: __('wirechat::chat.group.join.lobby.messages.invite_inactive'));
+            $this->closeInactiveInvite();
 
             return null;
         }
 
         return $this->redirectAfterJoin();
+    }
+
+    private function closeInactiveInvite(): void
+    {
+        $this->skipRender();
+        $this->closeWirechatModal();
+        $this->dispatch('wirechat-toast', type: ToastType::Error->value, message: __('wirechat::chat.group.join.lobby.messages.invite_inactive'));
     }
 
     protected function redirectAfterJoin()

@@ -105,6 +105,7 @@
                         type="button"
                         wire:key="request-{{ $request->id }}"
                         wire:click="openConversation(@js($request->id))"
+                        wire:loading.attr="disabled" wire:target="openConversation"
                         class="flex w-full items-start gap-3 py-3.5 text-left transition hover:bg-zinc-100/70 dark:hover:bg-zinc-800/60"
                     >
                         <x-wirechat::avatar :src="$peer?->wirechat_avatar_url ?? null" class="size-10 shrink-0" />

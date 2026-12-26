@@ -106,7 +106,7 @@ Package views live in `resources/views/`. The sign-in pages and local settings o
 
 The local application offers 26 languages on the account pages and in chat settings. A single native dropdown shows a country flag and the language's own name. The choice is applied on selection and remembered in the session and a cookie. Without JavaScript, choose a language and use the check button. The supported names and codes live in [SetLocale](app/Http/Middleware/SetLocale.php). The package continues to use the host application's locale.
 
-For chat lists, use `withUnreadCountFor()` for exact totals or `withUnreadExistsFor()` for a dot. Single-conversation unread methods check the current membership and read marker even if the caller loaded a subset of messages or participants. The [database performance guide](docs/audit/phase-06/README.md) includes the measured query budgets, driver checks and opt-in benchmark commands.
+For chat lists, use `withUnreadCountFor()` for exact totals or `withUnreadExistsFor()` for a dot. Single-conversation unread methods check the current membership and read marker even if the caller loaded a subset of messages or participants. The [database performance guide](docs/audit/phase-06/README.md) includes the measured query budgets, driver checks and opt-in benchmark commands. A [Russian report](docs/audit/phase-06/REPORT.ru.md) covers the results and limitations.
 
 After updating an existing checkout to this layout, run `composer dump-autoload`, `php artisan view:clear` and `npm run build` from the repository root.
 

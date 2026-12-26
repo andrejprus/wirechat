@@ -27,7 +27,7 @@ it('has the same keys and placeholders in every language', function (string $fil
             expect($placeholders($lines[$key]))->toBe($placeholders($line), "placeholders of $key in $locale/$file");
         }
     }
-})->with(['chat.php', 'chats.php', 'errors.php', 'new.php', 'pages.php', 'validation.php', 'widgets.php']);
+})->with(['auth.php', 'chat.php', 'chats.php', 'errors.php', 'new.php', 'pages.php', 'validation.php', 'widgets.php']);
 
 it('uses only language keys that exist', function () use ($root) {
     $missing = [];

@@ -1,0 +1,158 @@
+{{-- Shared Alpine state for the modal and both drawers. Each host supplies its own event and property names. --}}
+show: false,
+activeId: false,
+titleId: null,
+opener: null,
+returnFocus: {},
+focusable: 'a[href], button:not([disabled]), input:not([type=hidden]):not([disabled]), textarea:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])',
+focusTimeout: null,
+generation: 0,
+closeOnEscape: false,
+closeOnEscapeIsForceful: false,
+closeOnClickAway: false,
+
+get entries() {
+    return this.$wire.get(this.entriesProperty);
+},
+get componentHistory() {
+    const ids = Object.keys(this.entries).filter(id => !this.entries[id].retained);
+    return ids.slice(0, Math.max(0, ids.indexOf(this.activeId)));
+},
+init() {
+    const id = this.$wire.get(this.activeProperty);
+    if (id) this.activate(id);
+
+    // Direct destroy/reset calls may arrive without a close event.
+    this.$watch('$wire.' + this.activeProperty, id => {
+        if (!this.show) return;
+        if (!id) {
+            this.hide();
+        } else if (!this.entries[this.activeId]) {
+            this.activate(id, true);
+        }
+    });
+},
+destroy() {
+    this.cancelPending();
+},
+cancelPending() {
+    this.generation++;
+    clearTimeout(this.focusTimeout);
+    this.stopTransition?.();
+    this.stopSaving?.();
+},
+onOpen(event) {
+    if (event.target !== window && event.target !== this.$wire.$el) return;
+    const id = event.detail?.id;
+    if (id && id === this.$wire.get(this.activeProperty)) this.activate(id);
+},
+onClose(event) {
+    const data = event.detail ?? {};
+    if (this.entriesProperty === 'drawerComponents') {
+        const widget = this.$el.closest('[data-wc-widget]');
+        const source = event.target.closest?.('[data-wc-widget]');
+        if (source && source !== widget) return;
+        if (data.widgetId && data.widgetId !== widget?.getAttribute('wire:id')) return;
+        if (data.panel && this.$wire.panel && this.$wire.panel !== data.panel) return;
+    }
+    this.closeDialog(data.force, data.skipPreviousModals, data.destroySkipped);
+},
+closingModal(eventName) {
+    const entry = this.entries[this.activeId];
+    if (!this.show || !entry) return false;
+
+    const params = { id: this.activeId, closing: true };
+    Livewire.dispatchTo(entry.name, eventName, params);
+    return params.closing;
+},
+closeOnEscapeKey() {
+    if (this.closeOnEscape && this.closingModal('closingModalOnEscape')) {
+        this.closeDialog(this.closeOnEscapeIsForceful === true);
+    }
+},
+closeOnBackdrop() {
+    if (this.closeOnClickAway && this.closingModal('closingModalOnClickAway')) {
+        this.closeDialog(true);
+    }
+},
+closeDialog(force = false, skipPreviousModals = 0, destroySkipped = false) {
+    const id = this.activeId;
+    const entry = this.entries[id];
+    if (!this.show || !entry) return;
+
+    if (entry.modalAttributes.dispatchCloseEvent === true) {
+        this.$wire.dispatch(this.closedEvent, { name: entry.name });
+    }
+
+    const skip = Number.isSafeInteger(skipPreviousModals) ? Math.max(0, skipPreviousModals) : 0;
+    const previous = force ? null : this.componentHistory.at(-1 - skip) ?? null;
+    if (previous) {
+        this.activate(previous, true);
+    } else {
+        this.hide();
+    }
+    // One id-checked operation replaces a destroy followed by a delayed reset.
+    this.$wire.returnToDialog(id, previous, destroySkipped === true);
+},
+activate(id, back = false) {
+    const entry = this.entries[id];
+    if (!entry || entry.retained) return;
+
+    const from = this.activeId;
+    this.cancelPending();
+    if (!this.show) {
+        this.opener = this.findOpener?.() ?? document.activeElement;
+    } else if (!back && from !== id && this.$refs[from]?.contains(document.activeElement)) {
+        this.returnFocus[from] = document.activeElement;
+    }
+
+    this.show = true;
+    this.activeId = id;
+    this.titleId = null;
+
+    const attributes = entry.modalAttributes;
+    this.closeOnEscape = attributes.closeOnEscape ?? false;
+    this.closeOnEscapeIsForceful = attributes.closeOnEscapeIsForceful ?? false;
+    this.closeOnClickAway = attributes.closeOnClickAway ?? false;
+    this.transition?.(from, id, back, entry);
+    this.focusComponent(id, back ? null : attributes.focusSetting);
+},
+focusComponent(id, setting = null) {
+    const generation = this.generation;
+    this.$nextTick(() => {
+        if (generation !== this.generation) return;
+        this.focusTimeout = setTimeout(() => {
+            const root = this.$refs[id];
+            if (generation !== this.generation || !root?.isConnected || this.activeId !== id) return;
+
+            this.titleId = root.querySelector('[data-wc-dialog-title]')?.id ?? null;
+
+            const row = setting && [...root.querySelectorAll('[data-wc-setting]')]
+                .find(item => item.dataset.wcSetting === setting);
+            if (row) {
+                row.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+                (row.querySelector(this.focusable) ?? row).focus({ preventScroll: true });
+                return;
+            }
+
+            const previous = this.returnFocus[id];
+            const target = previous?.isConnected ? previous : (root.querySelector('[autofocus]') ?? root.querySelector(this.focusable));
+            target?.focus({ preventScroll: true });
+        }, 60);
+    });
+},
+hide() {
+    this.cancelPending();
+    this.show = false;
+    this.activeId = false;
+    this.titleId = null;
+    this.returnFocus = {};
+    const opener = this.opener;
+    this.opener = null;
+    const generation = this.generation;
+    this.$nextTick(() => {
+        if (generation !== this.generation || !this.$el.isConnected) return;
+        const target = opener?.getClientRects().length ? opener : this.fallbackOpener?.();
+        target?.focus({ preventScroll: true });
+    });
+},

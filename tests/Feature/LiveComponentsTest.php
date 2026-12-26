@@ -254,6 +254,7 @@ test('a requester waiting in the lobby sees the answer', function () {
 
     component($this, Requests::class)->call('approve', $this->group->group->joinRequests()->value('id'));
 
+    $this->actingAs($requester);
     sync($lobby, ['join-request'])->assertSet('isMember', true);
 });
 

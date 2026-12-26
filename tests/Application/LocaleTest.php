@@ -29,6 +29,10 @@ function forgetLocale(): void
 }
 
 it('offers one dropdown with a flag and native name for every locale', function (string $page) {
+    if ($page === '/email/verify') {
+        actingAs(User::factory()->unverified()->create());
+    }
+
     $html = get($page)->assertOk()->assertSee('<html lang="en">', false)->getContent();
     $document = HTMLDocument::createFromString($html, LIBXML_NOERROR, 'UTF-8');
     $selects = $document->querySelectorAll('select[name="locale"]');
@@ -45,7 +49,7 @@ it('offers one dropdown with a flag and native name for every locale', function 
             ->and($option->textContent)->toBe($name)
             ->toMatch('/^\\p{Regional_Indicator}{2} \\p{L}/u');
     }
-})->with(['/login', '/register', '/forgot-password']);
+})->with(['/login', '/register', '/forgot-password', '/reset-password/example', '/email/verify']);
 
 it('accepts and selects each registered language', function (string $locale) {
     from('/login')->post('/locale', ['locale' => $locale])

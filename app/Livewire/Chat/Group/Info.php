@@ -42,8 +42,6 @@ class Info extends ModalComponent
 
     public $description;
 
-    // #[Validate('required', message: 'Please provide a group name.')]
-    // #[Validate('max:120', message: 'Name cannot exceed 120 characters.')]
     public $groupName;
 
     public $photo;
@@ -54,6 +52,7 @@ class Info extends ModalComponent
     #[Locked]
     public $totalParticipants;
 
+    #[Locked]
     public int $pendingJoinRequestsCount = 0;
 
     /**
@@ -309,12 +308,12 @@ class Info extends ModalComponent
         abort_unless(Access::group(auth()->user(), 'deleteGroup', $this->conversation->group), 403, __('wirechat::errors.cannot_delete_group'));
 
         // Ensure all participants are removed before deleting the group
-        $participantCount = $this->conversation->participants()
+        $hasOtherMembers = $this->conversation->participants()
             ->withoutParticipantable(auth()->user())
             ->where('role', '!=', ParticipantRole::OWNER)
-            ->count();
+            ->exists();
 
-        abort_unless($participantCount == 0, 403, __('wirechat::errors.remove_members_first'));
+        abort_if($hasOtherMembers, 403, __('wirechat::errors.remove_members_first'));
 
         // handle widget termination
         $this->handleComponentTermination(
@@ -391,16 +390,13 @@ class Info extends ModalComponent
             $this->totalParticipants = $this->conversation->participants()->count();
         }
 
-        $participant = $this->viewer = $this->conversation->participant(auth()->user());
-        $this->pendingJoinRequestsCount = $this->conversation->isGroup() && $this->panel()->hasGroupInvitations() && Access::group(auth()->user(), 'manageJoinRequests', $this->group, $participant) && $this->group->requiresInviteApproval()
-            ? (int) $this->group->pendingJoinRequests()->count()
-            : 0;
-
-        //  dd($this->isWidget(),$participant);
-
         // A public property wins over view data, so the view's $group is refreshed here:
         // after the group is deleted it must be null, not the model the request came with.
         $this->group = $this->conversation->group;
+        $participant = $this->viewer = $this->conversation->participant(auth()->user());
+        $this->pendingJoinRequestsCount = $this->group?->requiresInviteApproval() && $this->reviewsJoinRequests($this->group, $participant)
+            ? $this->group->pendingJoinRequests()->count()
+            : 0;
 
         return view('wirechat::livewire.chat.group.info', [
             'receiver' => $this->conversation->getReceiver(),
@@ -419,6 +415,10 @@ class Info extends ModalComponent
             'authIsAdminInGroup' => $participant?->isAdmin(),
             'authIsOwner' => $participant?->isOwner(),
             'isGroup' => $this->conversation->isGroup(),
+            'canEditGroupInfo' => Access::group(auth()->user(), 'editGroupInfo', $group, $participant),
+            'canAddMembers' => Access::group(auth()->user(), 'addMembers', $group, $participant),
+            'canManagePermissions' => Access::group(auth()->user(), 'managePermissions', $group, $participant),
+            'canDeleteGroup' => $this->panel()->hasDeleteChatAction() && Access::group(auth()->user(), 'deleteGroup', $group, $participant),
             'canManageJoinRequests' => $hasInvitations && $group?->requiresInviteApproval()
                 && Access::group(auth()->user(), 'manageJoinRequests', $group, $participant),
             'canUseInviteLinks' => $hasInvitations && Access::group(auth()->user(), 'inviteViaLink', $group, $participant),
@@ -428,6 +428,7 @@ class Info extends ModalComponent
     #[\Override]
     protected function authorizeDialog(): void
     {
+        abort_unless($this->conversation->isGroup(), 403, __('wirechat::errors.groups_only'));
         abort_unless(auth()->user()->belongsToConversation($this->conversation), 403, __('wirechat::errors.resource_forbidden'));
     }
 }

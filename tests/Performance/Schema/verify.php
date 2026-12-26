@@ -8,7 +8,7 @@ require dirname(__DIR__, 3).'/vendor/autoload.php';
 function probe(string $script, string ...$arguments): array
 {
     $process = new Process([PHP_BINARY, __DIR__.'/'.$script.'.php', ...$arguments]);
-    $process->mustRun();
+    $process->setTimeout(600)->mustRun();
 
     return json_decode($process->getOutput(), true, flags: JSON_THROW_ON_ERROR);
 }
@@ -60,7 +60,25 @@ function verifySchema(): void
             Fixture::check($apply['exit'] === (int) ($engine === 'sqlite') && count($apply['column_changes']) === ($engine === 'sqlite' ? 0 : 3), 'Conversion scope');
             if ($engine === 'sqlite') {
                 $fresh = probe('schema', $variant);
-                foreach (['tables', 'foreign_keys', 'identity', 'conversation', 'unindexed_by_stage', 'host_indexes', 'morph_command'] as $field) {
+                // Verify the exact pre-Phase-07 catalog after subtracting the two approved additions.
+                Fixture::check($fresh['rolled_back'] === 14 && $fresh['reinstalled'], 'Current migration cycle');
+                $prefix = $fresh['prefix'];
+                foreach ([
+                    'participants' => ['participants_active_idx', ['conversation_id', 'exited_at', 'id']],
+                    'join_requests' => ['join_requests_page_idx', ['joinable_id', 'joinable_type', 'status', 'created_at', 'id']],
+                ] as $table => [$name, $columns]) {
+                    Fixture::check($fresh['tables'][$prefix.$table]['indexes'][$prefix.$name] === $columns, 'New lookup mismatch');
+                    unset($fresh['tables'][$prefix.$table]['indexes'][$prefix.$name]);
+                }
+                $child = &$fresh['foreign_keys'][$prefix.'participants.conversation_id'];
+                $child['leading_indexes'] = array_values(array_diff($child['leading_indexes'], [$prefix.'participants_active_idx']));
+                unset($child);
+                Fixture::check(array_pop($fresh['unindexed_by_stage']) === [], 'Lost key coverage');
+                Fixture::check(array_values($fresh['host_indexes']['survived_down']) === [true, true, true, true], 'Consumer index loss');
+                $currentPreview = $fresh['morph_command']['preview'];
+                Fixture::check($currentPreview['schema_unchanged'] && ! $currentPreview['added_indexes_and_existing_equivalents'], 'Preview changed schema');
+                Fixture::check($fresh['morph_command']['apply']['schema_unchanged'] && $fresh['morph_command']['apply']['exit'] === 1, 'SQLite morph behavior');
+                foreach (['tables', 'foreign_keys', 'identity', 'conversation', 'unindexed_by_stage'] as $field) {
                     Fixture::check($run[$field] === $fresh[$field], 'SQLite drift: '.$field);
                 }
             } else {
@@ -95,8 +113,13 @@ function verifyRollback(): void
     }
     Fixture::check($large['partial-mixed']['reply_count'] === 20000, 'Reply distribution');
     foreach (['full', 'participant-index', 'reply-index', 'partial-analyzed'] as $scenario) {
-        $plan = probe('rollback', $scenario, '4000')['drop_plan'];
-        Fixture::check($plan === $samples[4000][$scenario]['drop_plan'], 'Plan drift: '.$scenario);
+        $run = probe('rollback', $scenario, '4000');
+        Fixture::check($run['drop_plan'] === $samples[4000][$scenario]['drop_plan'], 'Pre-down plan drift: '.$scenario);
+        Fixture::check(str_contains(implode(' ', $run['effective_drop_plan']), 'reply_id=?'), 'Missing reply lookup at DROP');
+    }
+    foreach ([1, 2, 3, 4] as $steps) {
+        $run = probe('rollback', 'step-'.$steps, '100');
+        Fixture::check($run['reactions_after_reinstall'] === (int) ($steps < 4), 'Reaction lifetime during current rollback');
     }
     $participant = evidence('participant');
     foreach (['before', 'after', 'analyzed', 'partial', 'mixed'] as $stage) {
@@ -112,7 +135,25 @@ function verifyRollback(): void
 function verifyOwnership(): void
 {
     $saved = evidence('ownership');
-    Fixture::check(probe('ownership') === $saved, 'Migration outcomes changed, review host-index handling');
+    $current = probe('ownership');
+    $checks = 0;
+    foreach ($current as $migration) {
+        foreach ($migration as $name => $cases) {
+            foreach ($cases as $case => $result) {
+                $checks++;
+                $expected = match ($case) {
+                    'absent' => ['up' => 'created', 'down' => 'removed package indexes'],
+                    'partial_other_name', 'replacement_after_up' => ['up' => 'created', 'down' => 'preserved'],
+                    'same_name_other_table', 'same_name_other_columns', 'conflict_plus_equivalent' => [
+                        'up' => 'conflict detected before DDL', 'new_indexes_on_failure' => 0, 'down' => 'not run',
+                    ],
+                    default => ['up' => 'skipped', 'down' => 'preserved'],
+                };
+                Fixture::check($result === $expected, 'Ownership drift: '.$name.' '.$case);
+            }
+        }
+    }
+    Fixture::check($checks === 81, 'Current ownership coverage');
     $count = 0;
     foreach ($saved as $migration) {
         foreach ($migration as $name => $cases) {
@@ -179,7 +220,17 @@ function verifyOverlaps(): void
 function verifyReport(): void
 {
     $root = dirname(__DIR__, 3);
-    (new Process(['git', 'diff', '--exit-code', '58c9b821', '--', 'database/migrations', 'config/wirechat.php'], $root))->mustRun();
+    $changed = (new Process(['git', 'diff', '--name-only', '58c9b821', '--', 'database/migrations', 'config/wirechat.php'], $root))->mustRun()->getOutput();
+    $allowed = [
+        'database/migrations/2024_11_01_000004_create_wirechat_messages_table.php',
+        'database/migrations/2026_12_25_000002_add_wirechat_performance_indexes.php',
+        'database/migrations/2026_12_25_000003_add_wirechat_lookup_indexes.php',
+        'database/migrations/2026_12_26_000002_add_wirechat_group_lookup_indexes.php',
+    ];
+    Fixture::check(! array_diff(array_filter(explode("\n", $changed)), $allowed), 'Unexpected migration or config change');
+    foreach ($allowed as $file) {
+        Fixture::check(is_file($root.'/'.$file), 'Missing migration '.$file);
+    }
     $guide = file_get_contents($root.'/docs/audit/phase-07/README.md');
     foreach (['58c9b821', '000002', '000003', 'index-scale.json', '42-upgrade-path.md', 'LIMITATIONS', 'reply_id', 'participantable_id'] as $topic) {
         Fixture::check(str_contains($guide, $topic), 'Missing topic: '.$topic);

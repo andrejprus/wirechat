@@ -2,22 +2,23 @@
 
 namespace Wirechat\Wirechat\Livewire\Widgets;
 
-use Illuminate\Contracts\Routing\UrlRoutable;
-use Illuminate\Database\Eloquent\ModelNotFoundException;
-use Illuminate\Support\Collection;
-use Illuminate\Support\Reflector;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\On;
 use Livewire\Component;
 use Wirechat\Wirechat\Facades\Wirechat as WirechatFacade;
 use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
 use Wirechat\Wirechat\Livewire\Concerns\InteractsWithUI;
+use Wirechat\Wirechat\Livewire\Concerns\ResolvesComponentArguments;
+use Wirechat\Wirechat\Models\Conversation;
+use Wirechat\Wirechat\Support\Access;
 
 class Wirechat extends Component
 {
     use HasPanel;
     use InteractsWithUI;
+    use ResolvesComponentArguments;
 
+    #[Locked]
     public ?string $activeWirechatWidgetComponent = null;
 
     public $selectedConversationId = null;
@@ -85,110 +86,70 @@ class Wirechat extends Component
     #[On('open-chat')]
     public function openChatWidget($conversation, $arguments = [], $modalAttributes = []): void
     {
-        if (is_array($conversation) && array_key_exists('conversation', $conversation)) {
-            $conversation = $conversation['conversation'];
+        abort_unless(is_array($arguments) && is_array($modalAttributes), 422, __('wirechat::errors.action_incomplete'));
+
+        // Global events are part of the public API. A list inside a widget
+        // supplies its host id so sibling widgets ignore that particular open.
+        $widgetId = $arguments['widgetId'] ?? null;
+        $panel = $arguments['panel'] ?? null;
+        if (($widgetId !== null && $widgetId !== $this->getId())
+            || ($panel !== null && $panel !== $this->panel && $panel !== $this->panel()?->getId())) {
+            return;
+        }
+        unset($arguments['widgetId'], $arguments['panel']);
+
+        abort_unless(auth()->check(), 401);
+
+        if (is_array($conversation)) {
+            $conversation = $conversation['conversation'] ?? null;
+        }
+        if ($conversation instanceof Conversation) {
+            $conversation = $conversation->getKey();
         }
 
-        $component = 'wirechat.chat';
+        abort_unless(is_int($conversation) || (is_string($conversation) && filled($conversation)), 422, __('wirechat::chat.messages.invalid_conversation_input'));
 
-        // Generate a unique ID using the conversationId and arguments
+        $component = 'wirechat.chat';
         $id = md5($component.(string) $conversation.serialize($arguments));
 
-        // Merge modal attributes with defaults
-        $defaultModalAttributes = [
-            'closeOnEscape' => true,
-            'closeOnEscapeIsForceful' => true,
-            'dispatchCloseEvent' => true,
-            'destroyOnClose' => true,
-        ];
-        $modalAttributes = array_merge($defaultModalAttributes, $modalAttributes);
+        // New children authorize in Chat::mount(). Livewire reuses an existing
+        // child by key, so a repeated open would otherwise skip that check.
+        if (isset($this->widgetComponents[$id])) {
+            $model = WirechatFacade::conversationModelClass()::query()->findOrFail($conversation);
+            abort_unless(Access::viewChat(auth()->user(), $model), 403);
+        }
+
         $this->widgetComponents = [
             $id => [
                 'name' => $component,
-                // 'conversationId' => $conversation,
                 'conversation' => $conversation,
-                'modalAttributes' => $modalAttributes,
+                'modalAttributes' => array_merge(static::modalAttributes(), ['closeOnEscapeIsForceful' => true], $modalAttributes),
             ],
         ];
 
         $this->activeWirechatWidgetComponent = $id;
-
-        // Set the selected conversationId
         $this->selectedConversationId = $conversation;
-
-        /* ! Changed listener name to activeChatWidgetComponentChanged to not interfere with main modal */
         $this->dispatch('activeChatWidgetComponentChanged', id: $id);
     }
 
-    public function resolveComponentProps(array $attributes, Component $component): Collection
+    /** Older published views write this display hint before dispatching open-chat. */
+    public function updatedSelectedConversationId(): void
     {
-
-        return $this->getPublicPropertyTypes($component)
-            ->intersectByKeys($attributes)
-            ->map(function ($className, $propName) use ($attributes) {
-                $resolved = $this->resolveParameter($attributes, $propName, $className);
-
-                return $resolved;
-            });
-    }
-
-    protected function resolveParameter($attributes, $parameterName, $parameterClassName)
-    {
-        $parameterValue = $attributes[$parameterName];
-
-        if ($parameterValue instanceof UrlRoutable) {
-            return $parameterValue;
-        }
-
-        if (enum_exists($parameterClassName)) {
-            /* @phpstan-ignore staticMethod.notFound */
-            $enum = $parameterClassName::tryFrom($parameterValue);
-
-            if ($enum !== null) {
-                return $enum;
-            }
-        }
-
-        $instance = app()->make($parameterClassName);
-
-        if (! $model = $instance->resolveRouteBinding($parameterValue)) {
-            throw (new ModelNotFoundException)->setModel(WirechatFacade::conversationModelClass(), [$parameterValue]);
-        }
-
-        return $model;
-    }
-
-    /**
-     * @param  object  $component
-     * @return Collection<string|null>
-     */
-    public function getPublicPropertyTypes($component): Collection
-    {
-        $types = collect($component->all())
-            ->map(function ($value, $name) use ($component) {
-                /* @phpstan-ignore argument.type */
-                return Reflector::getParameterClassName(new \ReflectionProperty($component, $name));
-            })
-            ->filter();
-
-        return $types;
-
+        $this->selectedConversationId = $this->widgetComponents[$this->activeWirechatWidgetComponent]['conversation'] ?? null;
     }
 
     #[On('destroyChatWidget')]
     public function destroyChatWidget($id): void
     {
-        unset($this->widgetComponents[$id]);
+        if ($id === $this->activeWirechatWidgetComponent) {
+            $this->resetState();
+        }
     }
 
     #[On('closeChatWidget')]
     public function closeChatWidget($data = []): void
     {
-        if ($this->activeWirechatWidgetComponent) {
-            $this->destroyChatWidget($this->activeWirechatWidgetComponent);
-            $this->activeWirechatWidgetComponent = null;
-            $this->selectedConversationId = null;
-        }
+        $this->resetState();
     }
 
     public function mount(): void

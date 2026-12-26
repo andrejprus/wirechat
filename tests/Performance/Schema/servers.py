@@ -13,15 +13,21 @@ import time
 parser = argparse.ArgumentParser()
 parser.add_argument("engine", choices=["mysql", "mariadb", "pgsql"])
 parser.add_argument("bin", type=Path, help="directory of the database server binaries")
-parser.add_argument("--overlaps", action="store_true", help="compare lookup plans on generated data")
+mode = parser.add_mutually_exclusive_group()
+mode.add_argument("--phase07", action="store_true", help="run the native catalog, migration and workload probes")
+mode.add_argument("--overlaps", action="store_true", help="compare lookup plans on generated data")
 args = parser.parse_args()
 bin_dir = args.bin.resolve(strict=True)
 engine = args.engine
 script = Path(__file__).with_name('server-overlaps.php' if args.overlaps else 'schema.php').resolve()
 
 
+if args.phase07:
+    script = Path(__file__).parent.parent.resolve()/'Phase07'/'native.php'
+
+
 def run(command, **options):
-    return subprocess.run(command, cwd=root, env=env, text=True, timeout=120,
+    return subprocess.run(command, cwd=root, env=env, text=True, timeout=600,
                           check=True, stdout=subprocess.PIPE, **options).stdout
 
 

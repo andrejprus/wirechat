@@ -19,7 +19,7 @@
 
                     <div class="flex gap-10 w-full">
 
-                        @if ($photo)
+                        @if ($photo instanceof \Livewire\Features\SupportFileUploads\TemporaryUploadedFile)
                             <div class="relative  w-28 h-28 overflow-clip rounded-full">
                                 <x-wirechat::avatar :src="$photo->isPreviewable() ? $photo->temporaryUrl() : null" class="w-28 h-28" />
                                 <button
@@ -37,7 +37,7 @@
                         @else
                             <label class="cursor-pointer rounded-full has-focus-visible:ring-2 has-focus-visible:ring-primary-500">
                                 <x-wirechat::avatar wire:loading.class="animate-pulse" wire:target="photo" :group="true" class="w-28 h-28" />
-                                <input wire:model="photo" dusk="add_photo_field" type="file" class="sr-only" aria-label="{{ __('wirechat::chat.accessibility.group_photo') }}" accept=".jpg,.jpeg,.png,.webp">
+                                <input wire:model="photo" wire:loading.attr="disabled" wire:target="photo" dusk="add_photo_field" type="file" class="sr-only" aria-label="{{ __('wirechat::chat.accessibility.group_photo') }}" accept=".jpg,.jpeg,.png,.webp">
                             </label>
                         @endif
 
@@ -45,7 +45,7 @@
 
                             <label for="name">@lang('wirechat::new.group.inputs.name.label')</label>
 
-                            <input id='name' type="text" wire:model='name' autofocus placeholder="{{__('wirechat::new.group.inputs.name.placeholder') }}"
+                            <input id='name' type="text" wire:model='name' maxlength="120" autofocus placeholder="{{__('wirechat::new.group.inputs.name.placeholder') }}"
                                 class="wc-input w-full border-0 px-0  bg-inherit dark:text-white outline-hidden w-full focus:outline-hidden  focus:ring-0 hover:ring-0">
 
                             <span class="text-red-600 dark:text-red-400 text-sm ">
@@ -72,7 +72,7 @@
 
                         <label class="my-2" for="description">@lang('wirechat::new.group.inputs.description.label')</label>
 
-                        <textarea id='description' type="text" wire:model='description' placeholder="{{__('wirechat::new.group.inputs.description.placeholder')}}" rows="4"
+                        <textarea id='description' wire:model='description' maxlength="500" placeholder="{{__('wirechat::new.group.inputs.description.placeholder')}}" rows="4"
                             class="wc-textarea w-full resize-none  p-2  rounded-lg border-[var(--wc-light-border)]  dark:border-[var(--wc-dark-border)]   bg-inherit dark:text-white outline-hidden w-full focus:outline-hidden  focus:ring-0 hover:ring-0">
                         </textarea>
 
@@ -94,7 +94,7 @@
                         </button>
                     </x-wirechat::actions.close-modal>
 
-                    <button type="submit" :disabled="!($wire.name?.trim()?.length)" dusk="next_button"
+                    <button type="submit" :disabled="!($wire.name?.trim()?.length)" wire:loading.attr="disabled" wire:target="photo,validateDetails" dusk="next_button"
                         :class="{ 'cursor-not-allowed hover:bg-none dark:hover:bg-inherit opacity-70': !($wire.name?.trim()?.length) }"
                         class="font-bold cursor-pointer transition hover:bg-[var(--wc-light-secondary)] dark:hover:bg-[var(--wc-dark-secondary)] p-3 px-4 rounded-xl ">
                         @lang('wirechat::new.group.actions.next.label')
@@ -124,7 +124,7 @@
 
                     </button>
 
-                    <h3 class="text-sm text-center font-semibold "><span>@lang('wirechat::new.group.labels.add_members')</span> <span class="whitespace-nowrap">{{count($selectedMembers) + 1}} / {{$maxGroupMembers}}</span></h3>
+                    <h3 class="text-sm text-center font-semibold "><span>@lang('wirechat::new.group.labels.add_members')</span> <span class="whitespace-nowrap">{{ $selectedMemberCount }} / {{ $maxGroupMembers }}</span></h3>
 
                     <button
                         wire:click="create"

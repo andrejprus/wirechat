@@ -48,7 +48,9 @@ trait ReceivesLiveUpdates
         $scopes = array_values(array_intersect($known, array_filter($scopes, is_string(...))));
 
         if ($scopes === [] || ! $this->panel()->hasLiveUpdates()) {
-            $this->skipRender();
+            if ($this->requestIsSingleCall('syncLiveState', $this->liveTypedProperties())) {
+                $this->skipRender();
+            }
 
             return;
         }

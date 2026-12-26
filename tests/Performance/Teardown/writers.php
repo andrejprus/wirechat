@@ -27,6 +27,7 @@ use Wirechat\Wirechat\Tests\Performance\Schema\Fixture;
 require dirname(__DIR__, 3).'/vendor/autoload.php';
 
 const HISTORY = 50000;
+const PAST_MEMBERS = 20000;
 const SENDS = 12;
 
 /** Build a minimal Laravel container with no host bootstrap or inherited database settings. */
@@ -58,7 +59,7 @@ function connectWriters(string $dir, int $workers): array
     return [$db, $fixture];
 }
 
-/** Start at the reactions migration so one process can build the pending indexes. */
+/** Start at the 13-file schema so only the Phase 07 indexes compete with writers. */
 function seedWriters(string $dir, int $workers, string $journal): void
 {
     [$db, $fixture] = connectWriters($dir, $workers);
@@ -68,15 +69,16 @@ function seedWriters(string $dir, int $workers, string $journal): void
     }
     $fixture->migrator->getRepository()->createRepository();
     $files = $fixture->migrator->getMigrationFiles($fixture->path);
-    $fixture->migrator->run(array_filter($files, fn ($name) => $name < '2026_12_25_000002', ARRAY_FILTER_USE_KEY));
+    $fixture->migrator->run(array_filter($files, fn ($name) => $name < '2026_12_26_000002', ARRAY_FILTER_USE_KEY));
     $db->getSchemaBuilder()->create('users', fn (Blueprint $table) => $table->id());
     $db->getSchemaBuilder()->create('control', fn (Blueprint $table) => $table->id());
-    $db->table('users')->insert(array_map(fn ($id) => ['id' => $id], range(1, 2 * $workers)));
+    $db->statement('with recursive n(i) as (select 1 union all select i+1 from n where i < ?)
+        insert into users (id) select i from n', [2 * $workers + PAST_MEMBERS]);
 
     // 1 receives messages. 2 has one place left. 3 holds the participants to delete.
     foreach ([1, 2, 3] as $chat) {
         $db->table(Wirechat::conversationModelTable())->insert(['id' => $chat, 'type' => 'group']);
-        $db->table(Wirechat::groupModelTable())->insert(['conversation_id' => $chat]);
+        $db->table(Wirechat::groupModelTable())->insert(['id' => $chat, 'conversation_id' => $chat]);
         foreach (range(1, $workers + (int) ($chat === 3)) as $user) {
             $id = $db->table(Wirechat::participantModelTable())->insertGetId([
                 'conversation_id' => $chat, 'participantable_type' => (new User)->getMorphClass(),
@@ -88,6 +90,17 @@ function seedWriters(string $dir, int $workers, string $journal): void
             }
         }
     }
+    // A long membership history with requests to rejoin. All identities exist.
+    $type = (new User)->getMorphClass();
+    $past = $db->table('users')->where('id', '>', 2 * $workers);
+    $db->table(Wirechat::participantModelTable())->insertUsing(
+        ['conversation_id', 'participantable_id', 'participantable_type', 'role', 'exited_at'],
+        (clone $past)->selectRaw("1, id, ?, 'participant', '2025-01-01 00:00:00'", [$type])
+    );
+    $db->table(Wirechat::joinRequestModelTable())->insertUsing(
+        ['joinable_id', 'joinable_type', 'requester_id', 'requester_type', 'created_at'],
+        $past->selectRaw("1, ?, id, ?, '2026-01-01 00:00:00'", [Wirechat::groupModel()->getMorphClass(), $type])
+    );
     $messages = $db->getQueryGrammar()->wrapTable(Wirechat::messageModelTable());
     $db->statement("with recursive n(i) as (select 1 union all select i+1 from n where i < ?)
         insert into {$messages} (conversation_id, participant_id, created_at)
@@ -119,7 +132,7 @@ function writer(string $dir, int $worker, int $workers, string $journal): array
 {
     [$db, $fixture] = connectWriters($dir, $workers);
     $pragmas = writerPragmas($db);
-    Fixture::check($pragmas['journal_mode'] === $journal && $db->table('migrations')->count() === 11, 'Wrong start state');
+    Fixture::check($pragmas['journal_mode'] === $journal && $db->table('migrations')->count() === 13, 'Wrong start state');
     $user = User::query()->findOrFail($worker);
     $candidate = User::query()->findOrFail($workers + $worker);
     app()->instance('auth', new RequestGuard(fn () => $user, Request::create('/')));
@@ -127,16 +140,23 @@ function writer(string $dir, int $worker, int $workers, string $journal): array
     $member = $remove->participant($user);
     $starts = 0;
     $locks = $operations = $ddl = [];
+    $ddlStart = null;
     // Count outer transaction attempts only. Nested calls use savepoints.
     $db->beforeStartingTransaction(function (Connection $db) use (&$starts) {
         $starts += (int) ($db->transactionLevel() === 0);
     });
-    $db->listen(function (QueryExecuted $query) use (&$locks, &$ddl) {
+    $db->beforeExecuting(function (string $sql) use (&$ddlStart) {
+        if (str_starts_with($sql, 'create index ')) {
+            $ddlStart = hrtime(true);
+        }
+    });
+    $db->listen(function (QueryExecuted $query) use (&$locks, &$ddl, &$ddlStart) {
         if (str_starts_with($query->sql, 'update ') && str_contains($query->sql, '1 = 0') && $query->connection->transactionLevel() === 1) {
             $locks[] = $query->time;
         }
         if (preg_match('/^create index "([^"]+)"/i', $query->sql, $match)) {
-            $ddl[$match[1]] = $query->time;
+            $ddl[$match[1]] = [$query->time, $ddlStart, hrtime(true)];
+            $ddlStart = null;
         }
     });
     $measure = function (string $stage, Closure $run) use (&$operations, &$starts, &$locks, $db): void {
@@ -234,6 +254,7 @@ function verifyWriters(string $dir, int $workers): array
     $messages = Wirechat::messageModelTable();
     $people = Wirechat::participantModelTable();
     $files = Wirechat::attachmentModelTable();
+    $requests = Wirechat::joinRequestModelTable();
     $pragmas = writerPragmas($db);
     $integrity = [
         'messages' => $db->table($messages)->where('conversation_id', 1)->count(),
@@ -243,6 +264,10 @@ function verifyWriters(string $dir, int $workers): array
             ->where('f.attachable_type', Wirechat::messageModel()->getMorphClass())
             ->whereColumn('f.file_name', 'm.body')->where('f.meta->width', 100)->count(),
         'read_markers' => $db->table($people)->where('conversation_id', 1)->whereNotNull('conversation_read_at')->count(),
+        'past_members' => $db->table($people)->whereNotNull('exited_at')->count(),
+        'rejoin_requests' => $db->table("$requests as r")->join("$people as p", 'r.requester_id', '=', 'p.participantable_id')
+            ->whereColumn('r.requester_type', 'p.participantable_type')->whereNotNull('p.exited_at')
+            ->where('p.conversation_id', 1)->where('r.joinable_id', 1)->where('r.joinable_type', Wirechat::groupModel()->getMorphClass())->count(),
         'members' => $db->table($people)->where('conversation_id', 2)->count(),
         'remaining_participants' => $db->table($people)->where('conversation_id', 3)->count(),
         'remaining_messages' => $db->table($messages)->where('conversation_id', 3)->count(),
@@ -307,7 +332,7 @@ try {
     Fixture::check(array_all($samples, fn (array $sample) => $sample['pragmas'] === $result['pragmas']), 'Inconsistent worker settings');
     DB::purge('holder');
     DB::purge('writers');
-    echo json_encode(compact('workers', 'samples') + $result + ['php' => PHP_VERSION, 'history' => HISTORY,
+    echo json_encode(compact('workers', 'samples') + $result + ['php' => PHP_VERSION, 'history' => HISTORY, 'past_members' => PAST_MEMBERS,
         'sends' => SENDS], JSON_THROW_ON_ERROR).PHP_EOL;
 } finally {
     foreach ($children as $pid => $i) {

@@ -3,6 +3,7 @@
 namespace Wirechat\Wirechat\Livewire\New;
 
 use Illuminate\Database\Eloquent\Model;
+use Livewire\Attributes\Locked;
 use Wirechat\Wirechat\Http\Resources\WirechatUserResource;
 use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
 use Wirechat\Wirechat\Livewire\Concerns\ModalComponent;
@@ -20,6 +21,7 @@ class Chat extends ModalComponent
     use ResolvesPanelSearchResults;
     use Widget;
 
+    #[Locked]
     public $users = [];
 
     public $search;

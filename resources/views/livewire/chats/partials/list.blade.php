@@ -18,25 +18,10 @@
         'useInternalChatNavigation' => $useInternalChatNavigation,
     ])
 
-    <li x-data="{
-        conversationID: @js($conversation->id),
-        handleChatOpened(event) {
-            if (event.detail.conversation== this.conversationID) {
-                selectedConversationId = event.detail.conversation;
-            }
-            $wire.selectedConversationId= event.detail.conversation;
-        },
-        handleChatClosed(event) {
-            $wire.selectedConversationId = null;
-            selectedConversationId = null;
-        }
-    }"
-    data-show-unread-status="{{ $showUnreadStatus ? '1' : '0' }}"
-
-    id="conversation-{{ $conversation->id }}"
-        wire:key="conversation-em-{{ $conversation->id }}-{{ $lastMessage?->id ?? 'none' }}-{{ $unreadIndicatorKey }}"
-        x-on:chat-opened.window="handleChatOpened($event)"
-        x-on:chat-closed.window="handleChatClosed($event)">
+    <li x-data="{ conversationID: @js($conversation->id) }"
+        data-show-unread-status="{{ $showUnreadStatus ? '1' : '0' }}"
+        id="conversation-{{ $conversation->id }}"
+        wire:key="conversation-em-{{ $conversation->id }}">
         <a @if ($useInternalChatNavigation) tabindex="0"
         role="button"
         dusk="openChatWidgetButton"

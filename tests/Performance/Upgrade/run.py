@@ -40,7 +40,8 @@ def files(directory):
 
 def source_digest():
     paths = [ROOT / "config/wirechat.php", ROOT / "app/WirechatServiceProvider.php",
-             ROOT / "app/Console/Commands/InstallWirechat.php", ROOT / "composer.json",
+             ROOT / "app/Console/Commands/InstallWirechat.php", ROOT / "app/Support/LookupIndexes.php",
+             ROOT / "composer.json",
              ROOT / "composer.lock", *ROOT.glob("database/*migrations/*.php"),
              *HERE.glob("*.php"), HERE / "run.py"]
     return digest({str(p.relative_to(ROOT)): hashlib.sha256(p.read_bytes()).hexdigest() for p in paths})
@@ -61,8 +62,8 @@ def install(directory, legacy):
     (directory / "composer.json").write_text(json.dumps(project))
     command = ["composer", "install", "--no-scripts", "--no-plugins", "--no-dev",
                "--prefer-dist", "--no-interaction", "--no-progress", "--quiet"]
-    subprocess.run(command, cwd=directory, env={**ENV, "COMPOSER_DISABLE_NETWORK": "1"},
-                   check=True, timeout=180)
+    subprocess.run(command, cwd=directory, env={**ENV, "COMPOSER_DISABLE_NETWORK": "1", "COMPOSER_MAX_PARALLEL_PROCESSES": "2"},
+                   check=True, timeout=600)
     vendor = directory / "vendor"
     installed = json.loads((vendor / "composer/installed.json").read_text())["packages"]
     package = next(p for p in installed if p["name"] == "wirechat/wirechat")
@@ -118,7 +119,12 @@ class Host:
                                 text=True, capture_output=True, timeout=120)
         if result.returncode:
             raise RuntimeError(f"{self.path.name} {action} failed\n{result.stdout[:950]}\n{result.stderr[:1200]}")
-        return json.loads(result.stdout) if action.startswith("probe:") else result.stdout
+        if action.startswith("probe:") or action in ("migrate", "migrate:rollback"):
+            try:
+                return json.loads(result.stdout.strip().splitlines()[-1])
+            except (ValueError, IndexError) as error:
+                raise RuntimeError(f"{self.path.name} {action} returned no catalog: {result.stdout[:600]}") from error
+        return result.stdout
 
     def publish(self, target="migrations"):
         self.artisan("vendor:publish", f"--tag=wirechat-{target}")
@@ -129,9 +135,9 @@ class Host:
             for name in names:
                 sub = "app-migrations" if name in APPLICATION else "migrations"
                 paths.append(f"--path=database/{sub}/{name}.php")
-        self.artisan("migrate", *paths)
+        summary = self.artisan("migrate", *paths)
         self.ledger += sorted(set(names) - set(self.ledger))
-        summary = self.artisan("probe:catalog")
+        check([r["migration"] for r in summary["ledger"]] == self.ledger, "Unexpected migration sequence")
         self.prefix = summary["prefix"]
         check(summary["foreign_keys"] == 1 and not summary["foreign_key_violations"]
               and summary["integrity"] == "ok", "SQLite integrity failure")
@@ -139,9 +145,9 @@ class Host:
 
     def rollback(self, count):
         check(0 < count <= len(PACKAGE) - REACTIONS, "Rollback outside fixture scope")
-        self.artisan("migrate:rollback", f"--step={count}")
+        result = self.artisan("migrate:rollback", f"--step={count}")
         self.ledger = self.ledger[:-count]
-        result = self.artisan("probe:catalog")
+        check([r["migration"] for r in result["ledger"]] == self.ledger, "Unexpected rollback sequence")
         check(not result["foreign_key_violations"] and result["integrity"] == "ok", "Rollback integrity failure")
         return result
 
@@ -207,19 +213,22 @@ def exercise(base, current, previous, mode):
     cutoff = {"after-000001": REACTIONS + 1, "after-000002": REACTIONS + 2,
               "after-000003": REFERENCE, "root-upgrade": REFERENCE}.get(mode)
     app = APPLICATION if root else []
+    if mode == "after-000003":
+        host.migrate(PACKAGE[:REACTIONS + 1], partial=True)
+        unmarked = host.artisan("probe:unmarked")
     start = host.migrate(initial[:cutoff] + app, partial=bool(cutoff))
+    if mode == "after-000003":
+        check(unmarked["tables"] == start["tables"] and start["marked"] == 0,
+              "Existing indexes were replaced or claimed")
     check(start["host_tables"] == (["admins", "migrations", "password_reset_tokens", "users"]
                                    if root else ["migrations"]), "Application tables leaked into package")
     populated = mode not in ("v060-empty", "published", "installer", "root")
     if populated:
-        result["seed"] = host.artisan("probe:seed")
-        if not legacy:
-            check(host.artisan("probe:reaction")["reaction_round_trip"], "Reaction not stored")
-        if mode == "v060-custom":
-            host.artisan("probe:customize")
-        start = host.artisan("probe:catalog")
+        seeded = host.artisan("probe:seed")
+        result["seed"] = seeded["seed"]
+        start = seeded["catalog"]
         result["original_rows"] = {name: table["rows"] for name, table in start["tables"].items()}
-        before = host.artisan("probe:read")
+        before = seeded["logical"]
         result["logical_before"] = before
 
     result["before"] = summarize(start)
@@ -243,6 +252,8 @@ def exercise(base, current, previous, mode):
     final = host.migrate(PACKAGE + app)
     result["applied"] = [r["migration"] for r in final["ledger"] if r["migration"] not in previous_ledger]
     result["after"] = summarize(final)
+    result["marked_before"] = start["marked"]
+    result["marked_after"] = final["marked"]
     result["prefix"] = final["prefix"]
     result["conversation_key_type"] = final["conversation_key_type"]
     result["versions"] = {k: final[k] for k in ("sqlite", "php", "laravel")}
@@ -259,17 +270,19 @@ def exercise(base, current, previous, mode):
         check(indexes["host_reference"] == ["host_ref"]
               and [name for name, cols in indexes.items() if cols == ["participant_id"]] == ["host_authors"],
               "Equivalent host lookup duplicated or dropped")
-        result["host_indexes"] = ["host_authors", "host_reference"]
+        check(final["tables"]["participants"]["indexes"]["host_active"] == ["conversation_id", "exited_at", "id"],
+              "The host participant lookup changed")
+        result["host_indexes"] = ["host_active", "host_authors", "host_reference"]
     if legacy and populated:
-        check(host.artisan("probe:reaction")["reaction_round_trip"], "Reaction model fallback failed")
-        final = host.artisan("probe:catalog")
+        final = host.artisan("probe:reaction")
     if not root and len(PACKAGE) > REFERENCE:
         undo = host.rollback(len(PACKAGE) - REFERENCE)
         check(all(final["tables"][t]["data"] == u["data"] for t, u in undo["tables"].items())
               and undo["tables"].keys() == final["tables"].keys(), "Phase 07 rollback changed rows")
-        if mode == "v060-custom":
+        if mode in ("v060-custom", "after-000003"):
             compare(start, undo)
         result["rollback"] = summarize(undo)
+        result["marked_rollback"] = undo["marked"]
         applied = host.migrate(PACKAGE)
         compare(final, applied)
         check(summarize(applied) == summarize(final), "Phase 07 did not reapply exactly")
@@ -277,8 +290,8 @@ def exercise(base, current, previous, mode):
         # Revert both older lookup migrations as well, keeping the host's equivalent index.
         undo = host.rollback(len(PACKAGE) - REACTIONS - 1)
         compare(start, undo)
-        result["host_indexes_after_rollback"] = sorted(set(undo["tables"]["messages"]["indexes"])
-                                                      & set(result["host_indexes"]))
+        result["host_indexes_after_rollback"] = sorted(i for t in undo["tables"].values()
+                                                       for i in t["indexes"] if i.startswith("host_"))
         compare(final, host.migrate(PACKAGE))
     if mode == "v060-populated":
         host.connect(previous)
@@ -292,8 +305,9 @@ def exercise(base, current, previous, mode):
         compare(start, restored)
         result["feature_rollback"] = {"reaction_rows_before": final["tables"]["message_reactions"]["rows"],
                                       "reaction_rows_reinstalled": restored["tables"]["message_reactions"]["rows"]}
-    result["smoke"] = host.artisan("probe:smoke")
-    result["post_write"] = summarize(host.artisan("probe:catalog"))
+    smoke = host.artisan("probe:smoke")
+    result["smoke"] = smoke["orm"]
+    result["post_write"] = summarize(smoke["catalog"])
     return result
 
 

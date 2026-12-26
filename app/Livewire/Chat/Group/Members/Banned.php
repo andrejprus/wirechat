@@ -63,6 +63,7 @@ class Banned extends ModalComponent
 
     public function updatedSearch(): void
     {
+        abort_unless($this->search === null || is_string($this->search), 422);
         $this->loadBannedMembers();
     }
 
@@ -90,7 +91,10 @@ class Banned extends ModalComponent
     {
         // Load the relations in one query each: a restored list comes without them.
         $this->bannedMembers = new EloquentCollection(collect($this->bannedMembers)->all());
-        $this->bannedMembers->loadMissing(['participantable', 'actions.actor.participantable']);
+        $this->bannedMembers = $this->bannedMembers->loadMissing('actions')
+            ->filter(fn (Participant $participant): bool => $participant->isBannedByAdmin())
+            ->values()
+            ->loadMissing(['participantable', 'actions.actor.participantable']);
 
         return view('wirechat::livewire.chat.group.members.banned');
     }
@@ -116,6 +120,7 @@ class Banned extends ModalComponent
                 $query->whereHas('participantable', $search->apply(...));
             })
             ->latest('updated_at')
+            ->orderBy('id')
             ->get()
             ->values();
     }

@@ -15,7 +15,7 @@
     <header>
 
         {{-- Edit group form  --}}
-        @if ($authIsAdminInGroup || $group?->allowsMembersToEditGroupInfo())
+        @if ($canEditGroupInfo)
             <div @dusk="edit_group_information_section" class="flex  flex-col items-center gap-5 py-5  px-4    ">
 
                 {{-- Avatar --}}
@@ -44,7 +44,7 @@
 
                             </label>
                         @else
-                            <button type="button" aria-label="{{ __('wirechat::chat.accessibility.delete_photo') }}" wire:target="photo" wire:loading.attr="disabled"
+                            <button type="button" aria-label="{{ __('wirechat::chat.accessibility.delete_photo') }}" wire:target="photo,deletePhoto" wire:loading.attr="disabled"
                                 class="disabled:cursor-not-allowed bottom-0 inset-x-0 bg-gray-500/40 hover:bg-gray-500/80 m-0 p-0 border-0  dark:bg-white/40  dark:hover:bg-gray-700 transition-colors  text-red-800 flex items-center justify-center  absolute "
                                 wire:confirm="{{ __('wirechat::chat.group.info.actions.delete_photo.confirmation_message') }}" wire:click="deletePhoto">
                                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
@@ -76,7 +76,7 @@
                                 <h4 dusk="form_group_name_when_not_editing" class="font-medium  wrap-anywhere   whitespace-pre-line   text-2xl ">{{ $storedDetails['name'] ?? '' }} </h4>
                             </div>
 
-                            <input x-cloak maxlength="110" x-show="editing" id='groupName' type="text" aria-label="{{ __('wirechat::chat.group.info.inputs.name.label') }}"
+                            <input x-cloak maxlength="120" x-show="editing" id='groupName' type="text" aria-label="{{ __('wirechat::chat.group.info.inputs.name.label') }}"
                                 wire:model='groupName'
                                 class="resize-none text-2xl font-medium  border-0 px-0 py-0 py-0 border-b border-[var(--wc-light-border)] dark:border-[var(--wc-dark-border)]  bg-inherit dark:text-white outline-hidden w-full focus:outline-hidden  focus:ring-0 hover:ring-0">
 
@@ -135,7 +135,7 @@
                                 @endif
                             </div>
 
-                            <textarea x-ref="groupDescriptionInput" x-cloak maxlength="501" x-show="editing" id='description' type="text" aria-label="{{ __('wirechat::chat.group.info.inputs.description.label') }}" wire:model.live.blur='description'
+                            <textarea x-ref="groupDescriptionInput" x-cloak maxlength="500" x-show="editing" id='description' type="text" aria-label="{{ __('wirechat::chat.group.info.inputs.description.label') }}" wire:model.live.blur='description'
                                 class="resize-none font-medium w-full border-0 px-0 py-0 py-0 border-b border-[var(--wc-light-border)] dark:border-[var(--wc-dark-border)] bg-inherit dark:text-white outline-hidden w-full focus:outline-hidden  focus:ring-0 hover:ring-0">
                             </textarea>
 
@@ -212,7 +212,7 @@
         </x-wirechat::actions.open-modal>
 
         {{-- Add Members --}}
-        @if ($authIsAdminInGroup || $group?->allowsMembersToAddOthers())
+        @if ($canAddMembers)
             <x-wirechat::actions.open-modal component="wirechat.chat.group.members.add"
                 conversation="{{ $conversation?->id }}" widget="{{ $this->isWidget() }}" :panel="$this->panel">
                 <button @dusk="open_add_members_modal_button"
@@ -259,11 +259,8 @@
     {{-- Footer section --}}
     <footer class="flex flex-col justify-start w-full">
 
-        @if ($authIsOwner)
-
-            {{-- Delete group --}}
-            @if ($this->panel()->hasDeleteChatAction())
-                <button wire:confirm="{{ __('wirechat::chat.group.info.actions.delete_group.confirmation_message') }}" wire:click="deleteGroup"
+        @if ($canDeleteGroup)
+                <button wire:confirm="{{ __('wirechat::chat.group.info.actions.delete_group.confirmation_message') }}" wire:click="deleteGroup" wire:loading.attr="disabled" wire:target="deleteGroup"
                     class="cursor-pointer w-full py-5 px-8 hover:bg-[var(--wc-light-secondary)] dark:hover:bg-[var(--wc-dark-secondary)] transition text-start space-y-2   gap-3   text-red-700 dark:text-red-400">
                     <div class="flex gap-3 items-center ">
 
@@ -277,12 +274,13 @@
 
                     <p class="dark:text-white/60 text-sm text-gray-600">@lang('wirechat::chat.group.info.actions.delete_group.helper_text')</p>
                 </button>
-            @endif
-            {{-- Permissions --}}
+        @endif
+
+        @if ($canManagePermissions)
             <div>
 
                 <x-wirechat::actions.open-chat-drawer component='wirechat.chat.group.permissions'
-                    conversation="{{ $conversation?->id }}">
+                    conversation="{{ $conversation?->id }}" :panel="$this->panel" :widget="$this->isWidget()">
                     <button
                         class="cursor-pointer w-full py-5 px-8 hover:bg-[var(--wc-light-secondary)] dark:hover:bg-[var(--wc-dark-secondary)] transition text-start space-y-2   gap-3   dark:text-white/90">
                         <div class="flex gap-3 items-center ">
@@ -297,9 +295,10 @@
                     </button>
                 </x-wirechat::actions.open-chat-drawer>
             </div>
-        @else
-        {{-- Exit Group --}}
-            <button wire:confirm="{{ __('wirechat::chat.group.info.actions.exit_group.confirmation_message') }}" wire:click="exitConversation"
+        @endif
+
+        @if (! $authIsOwner)
+            <button wire:confirm="{{ __('wirechat::chat.group.info.actions.exit_group.confirmation_message') }}" wire:click="exitConversation" wire:loading.attr="disabled" wire:target="exitConversation"
                 class="cursor-pointer w-full py-5 px-8 hover:bg-[var(--wc-light-secondary)] dark:hover:bg-[var(--wc-dark-secondary)] transition flex gap-3 items-center text-red-700 dark:text-red-400">
                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
                     class="bi bi-box-arrow-right w-5 h-5" viewBox="0 0 16 16">

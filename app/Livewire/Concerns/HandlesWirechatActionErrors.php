@@ -43,7 +43,11 @@ trait HandlesWirechatActionErrors
         }
 
         $status = $e instanceof HttpExceptionInterface ? $e->getStatusCode() : 404;
-        $message = $busy ? __('wirechat::errors.busy') : trim($e->getMessage());
+        $message = match (true) {
+            $busy => __('wirechat::errors.busy'),
+            $e instanceof HttpExceptionInterface && $status < 500 => trim($e->getMessage()),
+            default => '',
+        };
 
         if ($message === '') {
             $message = match ($status) {

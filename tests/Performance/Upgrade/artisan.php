@@ -105,4 +105,9 @@ ensureFixture(in_array($command, $isRoot
 foreach (array_slice($arguments, 2) as $argument) {
     ensureFixture((bool) preg_match('#^--(tag=wirechat-(config|views|migrations)|step=[1-9][0-9]*|path=database/(app-)?migrations/[0-9a-z_]+\.php)$#D', $argument), 'Unexpected option');
 }
-exit($app->handleCommand(new ArgvInput));
+$status = $app->handleCommand(new ArgvInput);
+if ($status === 0 && in_array($command, ['migrate', 'migrate:rollback'], true)) {
+    require __DIR__.'/workload.php';
+    echo "\n".json_encode(catalog(), JSON_THROW_ON_ERROR)."\n";
+}
+exit($status);

@@ -37,6 +37,7 @@ class Requests extends ModalComponent
     #[Locked]
     public array $loadedRequestIds = [];
 
+    #[Locked]
     public bool $hasMoreRequests = false;
 
     #[Locked]
@@ -218,7 +219,8 @@ class Requests extends ModalComponent
     {
         return $this->group->pendingJoinRequests()
             ->with(['requester', 'invite'])
-            ->latest();
+            ->latest()
+            ->orderByDesc('id');
     }
 
     protected function authorizeAdmin(): Model|Authenticatable
@@ -315,6 +317,7 @@ class Requests extends ModalComponent
     #[\Override]
     protected function authorizeDialog(): void
     {
+        abort_unless($this->panel()->hasGroupInvitations(), 404);
         abort_unless(Access::group(auth()->user(), 'manageJoinRequests', $this->conversation->group), 403, __('wirechat::errors.admins_manage_requests'));
     }
 

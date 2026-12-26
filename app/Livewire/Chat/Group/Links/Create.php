@@ -140,6 +140,7 @@ class Create extends ModalComponent
     #[\Override]
     protected function authorizeDialog(): void
     {
+        abort_unless($this->panel()->hasGroupInvitations(), 404);
         abort_unless(Access::group(auth()->user(), 'manageInvites', $this->conversation->group), 403, __('wirechat::errors.cannot_create_links'));
     }
 }

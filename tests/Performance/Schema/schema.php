@@ -182,13 +182,15 @@ function lockProbe(Connection $db, string $prefix): ?array
     return $result;
 }
 
-/** Replay both index migrations over host-created standalone indexes, not table constraints. */
+/** Replay all three index migrations over host-created standalone indexes, not table constraints. */
 function hostIndexes(Fixture $fixture, string $prefix, bool $unique): array
 {
     $schema = $fixture->db->getSchemaBuilder();
-    $steps = $fixture->migrator->rollback([$fixture->path], ['step' => 2]);
-    Fixture::check(count($steps) === 2, 'Could not isolate index migrations');
+    $steps = $fixture->migrator->rollback([$fixture->path], ['step' => 3]);
+    Fixture::check(count($steps) === 3, 'Could not isolate index migrations');
     $indexes = [
+        'participants_active_idx' => ['participants', 'conversation_id, exited_at, id'],
+        'join_requests_page_idx' => ['join_requests', 'joinable_id, joinable_type, status, created_at, id'],
         'groups_conv_idx' => ['groups', 'conversation_id'],
         'actions_target_type_idx' => ['actions', 'actionable_id, actionable_type, type'],
     ];
@@ -200,11 +202,13 @@ function hostIndexes(Fixture $fixture, string $prefix, bool $unique): array
     foreach ($indexes as $name => [$table]) {
         Fixture::check($schema->hasIndex($prefix.$table, $prefix.$name, $unique ? 'unique' : null), 'Missing pre-existing index');
     }
-    $fixture->migrator->rollback([$fixture->path], ['step' => 2]);
+    $fixture->migrator->rollback([$fixture->path], ['step' => 3]);
     $survived = [];
     foreach ($indexes as $name => [$table]) {
         $survived[$name] = $schema->hasIndex($prefix.$table, $prefix.$name);
     }
+
+    Fixture::check(! in_array(false, $survived, true), 'Removed a host index');
 
     return ['kind' => $kind, 'survived_down' => $survived];
 }
@@ -257,6 +261,9 @@ foreach (['000001', '000002', '000003'] as $stage) {
     $inventory = inventory($schema, $prefix);
     $result['unindexed_by_stage'][$stage] = $inventory['unindexed'];
 }
+$fixture->install();
+$inventory = inventory($schema, $prefix);
+$result['unindexed_by_stage']['group_lookups'] = $inventory['unindexed'];
 Fixture::check(count($fixture->migrator->getRepository()->getRan()) === count($files), 'Migration list changed');
 Fixture::check($inventory['unindexed'] === [], 'Missing child key lookup');
 $result['tables'] = $inventory['tables'];

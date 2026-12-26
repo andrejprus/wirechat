@@ -41,7 +41,7 @@ function participantDelete(Connection $db, int $authored, int $target = 2): arra
 
 $fixture = new Fixture;
 $db = $fixture->db;
-$files = glob($fixture->path.'/*.php');
+$files = array_filter(glob($fixture->path.'/*.php'), fn ($path) => basename($path) < '2026_12_25_000004');
 $lookup = array_pop($files);
 Fixture::check(str_ends_with($lookup, '2026_12_25_000003_add_wirechat_lookup_indexes.php'), 'Review migration ordering');
 $fixture->migrator->run($files);

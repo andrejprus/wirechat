@@ -93,14 +93,15 @@ abstract class ModalComponent extends Component implements JsonSerializable
     private function emitModalEvents(array $events): void
     {
         foreach ($events as $component => $event) {
+            $params = [];
             if (is_array($event)) {
                 [$event, $params] = $event;
             }
 
             if (is_numeric($component)) {
-                $this->dispatch($event, ...$params ?? []);
+                $this->dispatch($event, ...$params);
             } else {
-                $this->dispatch($event, ...$params ?? [])->to($component);
+                $this->dispatch($event, ...$params)->to($component);
             }
         }
     }

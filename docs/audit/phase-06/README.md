@@ -1,6 +1,6 @@
 # Phase 06 · Eloquent ORM and database performance
 
-**INCOMPLETE** · 26 December 2026 · [Summary](00-executive-summary.md) · [44 before/after observations](29-performance-comparison.md) · [Engine results](30-database-compatibility.md) · [Verification](34-final-verification.md)
+**INCOMPLETE** · 26 December 2026 · [Отчёт на русском](REPORT.ru.md) · [Summary](00-executive-summary.md) · [44 before/after observations](29-performance-comparison.md) · [Engine results](30-database-compatibility.md) · [Verification](34-final-verification.md)
 
 The comparable Testbench basket went from 562 to 452 SQL statements, 1,452 to 1,190 models and 1,574 to 1,341 returned SELECT rows. These totals count each workload once. The auditable unit is an individual row in [comparison.json](comparison.json). Wall times are sensitive to load. No production migration is part of Phase 06. The MariaDB outer-transaction limitation is recorded separately.
 
@@ -35,7 +35,7 @@ The opt-in [server launcher](../../../tests/Performance/check-engine.sh) takes a
 * [Progress](progress.json), [changes by area](changes.json), [schema indexes](indexes.json), [models](models.json) and [relations](relationships.json).
 * [Source inspection](query-sources.json), [normalized statements](query-fingerprints.json), [before](queries-before.json) and [after](queries-after.json) sequences. Match the shape key to the SQL and the plan ID to [execution plans](execution-plans.json). [Feature plans](feature-plans.json) extend the 22 scenarios.
 * [Hydration before](hydration-before.json) and [after](hydration-after.json) break down models by operation and statement. [Timed before](benchmarks-before.json), [after](benchmarks-after.json), [replications](repeat-measurements.json) and [controlled scales](scaling.json) retain the observations.
-* [Calibration](budget-observations.json), [ceilings](query-budgets.json), [compatibility](compatibility-matrix.json), [index hypotheses](index-recommendations.json) and [evidence verifier](verify.py). The verifier requires Python 3.10+ and uses only the standard library.
+* [Calibration](budget-observations.json), [ceilings](query-budgets.json), [compatibility](compatibility-matrix.json), [index hypotheses](index-recommendations.json) and [evidence verifier](verify.py). The verifier requires Python 3.9+ and uses only the standard library.
 
 ## Reports
 

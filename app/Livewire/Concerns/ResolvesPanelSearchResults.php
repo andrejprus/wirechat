@@ -6,9 +6,14 @@ use Illuminate\Database\Eloquent\Model;
 
 trait ResolvesPanelSearchResults
 {
+    public function updatingSearch($value, $key = null): void
+    {
+        abort_unless($key === null && ($value === null || is_string($value)), 422);
+    }
+
     protected function resolvePanelSearchResult($id, string $class): ?Model
     {
-        if (blank($this->search)) {
+        if ((! is_string($id) && ! is_int($id)) || blank($this->search)) {
             return null;
         }
 

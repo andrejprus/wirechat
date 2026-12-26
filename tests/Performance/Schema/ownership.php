@@ -9,6 +9,10 @@ require dirname(__DIR__, 3).'/vendor/autoload.php';
 // Run every case on an independent empty connection. No published application
 // migrations or host indexes are opened by this script.
 $targets = [
+    '2026_12_26_000002' => [
+        'participants_active_idx' => ['participants', ['conversation_id', 'exited_at', 'id']],
+        'join_requests_page_idx' => ['join_requests', ['joinable_id', 'joinable_type', 'status', 'created_at', 'id']],
+    ],
     '000002' => [
         'groups_conv_idx' => ['groups', ['conversation_id']],
         'participants_morph_idx' => ['participants', ['participantable_id', 'participantable_type']],
@@ -56,6 +60,9 @@ function probeOwnership(string $migration, string $table, string $name, array $c
     $exception = null;
     try {
         $fixture->migrator->run([$file]);
+    } catch (LogicException $error) {
+        Fixture::check(str_contains($error->getMessage(), $name), 'Unexpected collision');
+        $exception = 'conflict detected before DDL';
     } catch (QueryException $error) {
         if (! str_contains($error->getMessage(), 'already exists')) {
             throw $error;
@@ -93,7 +100,8 @@ function probeOwnership(string $migration, string $table, string $name, array $c
 
 function soleMigration(array $files, string $id): string
 {
-    $matches = array_values(array_filter($files, fn ($path) => str_contains($path, '2026_12_25_'.$id.'_add_wirechat_')));
+    $stamp = strlen($id) === 6 ? '2026_12_25_'.$id : $id;
+    $matches = array_values(array_filter($files, fn ($path) => str_contains($path, $stamp.'_add_wirechat_')));
     Fixture::check(count($matches) === 1, 'Missing migration '.$id);
 
     return $matches[0];

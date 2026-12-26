@@ -1,4 +1,4 @@
-"""Check the recorded Phase 06 evidence from the checkout with Python 3.10+."""
+"""Check the recorded Phase 06 evidence from the checkout with Python 3.9+."""
 
 from collections import Counter
 import hashlib
@@ -18,7 +18,11 @@ guide = (HERE / "README.md").read_text(encoding="utf-8")
 for p in reports:
     doc = p.read_text(encoding="utf-8")
     assert len(doc.strip()) > 260 and p.name in guide, p
-for p in [*reports, HERE / "README.md"]:
+ru = HERE / "REPORT.ru.md"
+assert ru.name in guide
+sections = re.split(r"^## (\d+)\. [^\n]+$", ru.read_text(encoding="utf-8"), flags=re.M)
+assert sections[1::2] == [str(i) for i in range(1, 37)]
+for p in [*reports, HERE / "README.md", ru]:
     for href in re.findall(r"\]\(([^#)]+)", p.read_text(encoding="utf-8")):
         if not href.startswith("https://"):
             assert (p.parent / href).exists(), (p, href)
@@ -81,6 +85,26 @@ def validate_sample(metrics, samples, ranges=None):
 
 cases = {(r["dataset"], r["scenario"]): r for r in data["comparison"]}
 assert len(cases) == len(data["comparison"]) == 44
+
+
+def report_values(size, name, columns):
+    values = cases[size, name]["metrics"]
+    pairs = [f"{values[k]['before']} → {values[k]['after']}" for k in columns]
+    return " / ".join(pairs).replace(".", ",")
+
+
+# The Russian tables follow the original benchmark order and include the slower cases.
+labels = []
+for section, columns in [(23, ["queries"]), (24, ["models"]), (25, ["ms", "sql_ms"]), (26, ["peak_kb"])]:
+    rows = [line.split(" | ") for line in sections[2 * section].splitlines() if line.startswith("| ")][2:]
+    current = [row[0] for row in rows]
+    assert len(set(current)) == len(rows) == 22 and (not labels or labels == current)
+    labels = current
+    for index, name in enumerate(data["benchmarks-before"]["small"]["results"]):
+        row = rows[index]
+        expected = [report_values(size, name, columns) for size in ["small", "large"]]
+        assert [row[1], row[2].removesuffix(" |")] == expected, (section, name)
+
 for stage in ("before", "after"):
     runs = data["benchmarks-" + stage]
     traces = data["queries-" + stage]
@@ -156,6 +180,15 @@ for series, group in data["scaling"]["before"].items():
     assert set(group) <= set(data["scaling"]["after"][series]), series
 assert "100000" in data["scaling"]["after"]["messages"]
 assert data["scaling"]["after"]["invite links"]["100"]["queries"] == 17
+unread = reports[13].read_text(encoding="utf-8")
+for distribution in ("none", "one", "half", "all"):
+    values = [data["scaling"][stage]["exists " + distribution]["100000"]["sql_ms"] for stage in ("before", "after")]
+    for mode in ("count", "exists"):
+        samples = data["scaling"]["after"][f"paired {distribution} {mode}"]
+        assert len(samples) == 7
+        assert all((run["queries"], run["models"]) == (2, 0) for run in samples.values())
+        values.append(median(run["sql_ms"] for run in samples.values()))
+    assert f"| {distribution} | " + " | ".join(map(str, values)) + " |" in unread
 
 
 def check_redaction(obj):

@@ -57,10 +57,18 @@ The [settings guide](docs/SETTINGS.md) records the analysis of Telegram Desktop 
 
 ### Profile photo acceptance
 
-- [ ] Keep original files on the device. Provide a circular preview, keyboard and pointer positioning, zoom, cancellation, replacement and removal with undo before saving.
-- [ ] Validate the submitted image and signed-in owner. Restrict photo reads, preserve existing data on failure, and support fresh and older application schemas without changing the shipped package schema.
-- [ ] Check an existing conversation list in another session on its next Livewire update. Restore the fallback icon after removal and show the new photo after replacement.
+- [x] Keep original files on the device. Provide a circular preview, keyboard and pointer positioning, zoom, cancellation, replacement and removal with undo before saving.
+- [x] Validate the submitted image and signed-in owner. Restrict photo reads, preserve existing data on failure, and support fresh and older application schemas without changing the shipped package schema.
+- [x] Check an existing conversation list in another session on its next Livewire update. Restore the fallback icon after removal and show the new photo after replacement.
+- [ ] Try to remove a newly replaced photo and change the name from a stale browser tab. Check that reopening the editor shows the saved profile.
+- [ ] Check the two-account photo flow in WebKit and Firefox in addition to Chromium. Restore focus after a pointer selection and preserve the search field for keyboard navigation.
 - [ ] Verify desktop, phone and widget behavior, all locales, regressions and package boundaries on generated fixtures. Update the integration guide and changelog.
+
+### Profile photo results (2026-12-26)
+
+- The [profile editor](docs/SETTINGS.md#profile-photos) accepts JPEG, PNG and WebP files. The browser blanks the corners and sends a 512 × 512 JPEG on Save. The email remains read-only. Files are private and available at the current versioned URL to verified application users.
+- Applied only the application repair `2026_12_26_000001_add_missing_avatar_url_to_users_table` to the local SQLite site. The eight users were present before and after the migration, all with the new field null. The photo chooser opened and cancelled on [wirechat.test](https://wirechat.test/test) without saving. All profile writes used generated accounts.
+- Browser checks include a second signed-in user, updates to an already open list, cancelled selections, image comparison against the crop, blank corners and rejection of obsolete links. The 320 × 480 and widget layouts keep Save outside the scrolling fields. With the two GD functions disabled, 30 profile and settings tests passed and five image-dependent cases skipped.
 
 ## Database investigation acceptance
 
@@ -150,7 +158,7 @@ Done. The application runs at https://wirechat.test on a SQLite file.
 - EnvKit site `wirechat` (type detected, web root `public/`, PHP 8.6.0 for this site only). The package needs PHP 8.6, Laravel 13 and Livewire 4.
 - `public/index.php` boots the Laravel application in the repository root (`bootstrap/app.php`); the package and application share `app/`. No `artisan serve` process or port under EnvKit.
 - `.env` (git-ignored, template `.env.example`) holds the application settings and key. The tests do not load it.
-- Database: `database/database.sqlite` (git-ignored). Uploads: `storage/app/public`.
+- The local application uses `database/database.sqlite` (git-ignored). Public uploads use `storage/app/public`. Managed profile photos use `storage/app/private/profile-photos`.
 - Sign-in: https://wirechat.test/login (guests are sent there). Seeded users (local only) `alice@`, `bob@`, `carol@`, `dave@`, `sam@example.test`, password `password`; a database seeded before 2026-12-25 keeps its earlier accounts. "Log out" is the final row of the settings window. Use separate browser profiles for two users at once.
 - Register at `/register` and verify the email address to open chat. Use `/forgot-password` for password resets. EnvKit's Mailpit (http://127.0.0.1:8025) must be running to receive local mail. Password reset links expire after 60 minutes and work once.
 

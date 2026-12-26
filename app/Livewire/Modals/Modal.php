@@ -2,21 +2,17 @@
 
 namespace Wirechat\Wirechat\Livewire\Modals;
 
-use Illuminate\Contracts\Routing\UrlRoutable;
-use Illuminate\Database\Eloquent\ModelNotFoundException;
-use Illuminate\Support\Collection;
-use Illuminate\Support\Reflector;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\On;
 use Livewire\Component;
 use Wirechat\Wirechat\Livewire\Concerns\ChecksPanelArgument;
-use Wirechat\Wirechat\Livewire\Concerns\ModalComponent;
 
 class Modal extends Component
 {
     use ChecksPanelArgument;
 
-    public ?string $activeComponent;
+    #[Locked]
+    public ?string $activeComponent = null;
 
     /** Only the server may fill this: every entry is mounted as a component. */
     #[Locked]
@@ -31,95 +27,29 @@ class Modal extends Component
     #[On('openWirechatModal')]
     public function openWirechatModal($component, $arguments = [], $modalAttributes = []): void
     {
-        $componentClass = $this->resolveComponentClass($component);
+        $dialog = $this->dialogEntry($component, $arguments, $modalAttributes);
+        if ($dialog === null) {
+            return;
+        }
 
-        $arguments = $this->withoutUnregisteredPanel($arguments);
-
-        $id = md5($component.serialize($arguments));
-
-        $arguments = collect($arguments)
-            ->merge($this->resolveComponentProps($arguments, new $componentClass))
-            ->all();
-
-        $this->components[$id] = [
-            'name' => $this->getComponentName($componentClass),
-            'arguments' => $arguments,
-            'modalAttributes' => array_merge(
-                $componentClass::modalAttributes(), // Fetch reusable modal attributes
-                $modalAttributes // Allow custom overrides
-            ),
-        ];
-
+        [$id, $entry] = $dialog;
+        // Bring a reused child to the top without changing its Livewire key.
+        unset($this->components[$id]);
+        $this->components[$id] = $entry;
         $this->activeComponent = $id;
 
         $this->dispatch('activeWirechatModalComponentChanged', id: $id);
     }
 
-    public function resolveComponentProps(array $attributes, Component $component): Collection
-    {
-        return $this->getPublicPropertyTypes($component)
-            ->intersectByKeys($attributes)
-            ->map(function ($className, $propName) use ($attributes) {
-                $resolved = $this->resolveParameter($attributes, $propName, $className);
-
-                return $resolved;
-            });
-    }
-
-    protected function resolveParameter($attributes, $parameterName, $parameterClassName)
-    {
-        $parameterValue = $attributes[$parameterName];
-
-        if ($parameterValue instanceof UrlRoutable) {
-            return $parameterValue;
-        }
-
-        if (enum_exists($parameterClassName)) {
-            /* @phpstan-ignore staticMethod.notFound */
-            $enum = $parameterClassName::tryFrom($parameterValue);
-
-            if ($enum !== null) {
-                return $enum;
-            }
-        }
-
-        $instance = app()->make($parameterClassName);
-
-        if (! $model = $instance->resolveRouteBinding($parameterValue)) {
-            throw (new ModelNotFoundException)->setModel($instance::class, [$parameterValue]);
-        }
-
-        return $model;
-    }
-
-    public function getPublicPropertyTypes($component): Collection
-    {
-        return collect($component->all())
-            ->map(function ($value, $name) use ($component) {
-                /* @phpstan-ignore argument.type */
-                return Reflector::getParameterClassName(new \ReflectionProperty($component, $name));
-            })
-            ->filter();
-    }
-
-    protected function resolveComponentClass(string $component): string
-    {
-        $componentClass = app('livewire.finder')->resolveClassComponentClassName($component);
-
-        abort_unless(is_subclass_of($componentClass, ModalComponent::class), 403);
-
-        return $componentClass;
-    }
-
-    protected function getComponentName(string $class): string
-    {
-        return app('livewire.finder')->normalizeName($class);
-    }
-
     #[On('destroyWirechatModal')]
     public function destroyWirechatModal($id): void
     {
-        unset($this->components[$id]);
+        $this->forgetDialog($this->components, $this->activeComponent, $id);
+    }
+
+    public function returnToDialog($id, $previous, $destroySkipped = false): void
+    {
+        $this->restoreDialog($this->components, $this->activeComponent, $id, $previous, $destroySkipped);
     }
 
     public function render()

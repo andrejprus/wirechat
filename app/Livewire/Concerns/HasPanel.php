@@ -2,6 +2,7 @@
 
 namespace Wirechat\Wirechat\Livewire\Concerns;
 
+use Illuminate\Database\Eloquent\Model;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Locked;
 use Wirechat\Wirechat\Exceptions\NoPanelProvidedException;
@@ -15,8 +16,55 @@ trait HasPanel
     #[Locked]
     public Panel|string|null $panel = null;
 
+    #[Locked]
+    public ?string $wirechatViewer = null;
+
+    private ?string $previousWirechatGuard = null;
+
+    private ?string $previousWirechatPanel = null;
+
     /** Set once the component has been restored from a browser request. */
     protected bool $wirechatPanelHydrated = false;
+
+    /** Session attributes run before mount, and need the same guard as the actions. */
+    protected function wirechatGuard(): ?string
+    {
+        $panel = $this->panel instanceof Panel ? $this->panel : $this->panel();
+
+        return ($panel ?? Wirechat::getDefaultPanel())?->authenticatedGuard();
+    }
+
+    /** Runs before the component's mount or hydrate, including in an embedded widget. */
+    public function bootHasPanel(): void
+    {
+        $guard = $this->wirechatGuard();
+        abort_if($guard === null, 401);
+
+        $user = auth($guard)->user();
+        $type = $user instanceof Model ? $user->getMorphClass() : $user::class;
+        $viewer = hash('sha256', serialize([$guard, $type, (string) $user->getAuthIdentifier()]));
+        abort_if($this->wirechatViewer !== null && $this->wirechatViewer !== $viewer, 403);
+        $this->wirechatViewer = $viewer;
+
+        $this->previousWirechatPanel = app(PanelRegistry::class)->getCurrent()?->getId();
+        if ($guard !== auth()->getDefaultDriver()) {
+            $this->previousWirechatGuard = auth()->getDefaultDriver();
+            auth()->shouldUse($guard);
+        }
+    }
+
+    /** A nested component or another component in the bundle can use a different guard. */
+    public function dehydrateHasPanel(): void
+    {
+        if ($this->previousWirechatGuard !== null) {
+            auth()->shouldUse($this->previousWirechatGuard);
+        }
+
+        $registry = app(PanelRegistry::class);
+        if ($this->previousWirechatPanel !== null && $this->previousWirechatPanel !== $registry->getCurrent()?->getId()) {
+            $registry->setCurrent($this->previousWirechatPanel);
+        }
+    }
 
     /**
      * Resolve and assign the panel during mount.
@@ -35,10 +83,10 @@ trait HasPanel
     {
         $this->wirechatPanelHydrated = true;
 
-        if (is_string($this->panel) && filled($this->panel)) {
-            app(PanelRegistry::class)->setCurrent($this->panel);
-            $this->authorizePanelAccess();
-        }
+        $registry = app(PanelRegistry::class);
+        abort_unless(is_string($this->panel) && isset($registry->all()[$this->panel]), 403);
+        $registry->setCurrent($this->panel);
+        $this->authorizePanelAccess();
     }
 
     /**
@@ -76,12 +124,11 @@ trait HasPanel
         // This method can be called from the browser like any public method.
         abort_if($this->wirechatPanelHydrated && $this->panel !== $id, 403);
 
-        $this->panel = $id;
-
-        if (! $this->panel || ! Wirechat::getPanel($this->panel)) {
+        if (! $id || ! ($panel = Wirechat::getPanel($id))) {
             throw NoPanelProvidedException::make();
         }
 
+        $this->panel = $panel->getId();
         app(PanelRegistry::class)->setCurrent($this->panel);
         $this->authorizePanelAccess();
     }

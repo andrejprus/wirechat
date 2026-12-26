@@ -6,6 +6,9 @@ use App\Models\User;
 use Closure;
 use Illuminate\Auth\RequestGuard;
 use Illuminate\Database\Connection;
+use Illuminate\Database\Events\MigrationEnded;
+use Illuminate\Database\Events\MigrationStarted;
+use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Http\Request;
 use Wirechat\Wirechat\Tests\Performance\Schema\Fixture;
 
@@ -18,6 +21,10 @@ final class Experiment
 
     public readonly array $additional;
 
+    public array $migrations = [];
+
+    private ?string $current = null;
+
     public function __construct(public readonly Fixture $fixture)
     {
         $this->db = $fixture->db;
@@ -26,6 +33,19 @@ final class Experiment
         $this->additional = array_diff($files, $this->baseline);
         Fixture::check(config('app.env') === 'testing' && $this->db->getName() === 'fixture'
             && ! $fixture->migrator->getRepository()->getRan() && count($this->baseline) === 13, 'Unexpected fixture');
+        app('events')->listen(MigrationStarted::class, function ($event) {
+            $this->current = $event->method.':'.$event->name;
+            $this->migrations[$this->current] = ['ddl' => [], 'transaction_level' => $this->db->transactionLevel()];
+        });
+        $this->db->listen(function (QueryExecuted $query) {
+            if ($this->current !== null && preg_match('/^(create|alter|drop|comment) /i', $query->sql)) {
+                $this->migrations[$this->current]['ddl'][] = ['sql' => $query->sql, 'ms' => $query->time, 'transaction_level' => $this->db->transactionLevel()];
+            }
+        });
+        app('events')->listen(MigrationEnded::class, function ($event) {
+            $this->migrations[$this->current]['duration_ms'] = $event->duration;
+            $this->current = null;
+        });
         $fixture->migrator->run($this->baseline);
     }
 

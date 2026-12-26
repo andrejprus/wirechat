@@ -10,7 +10,7 @@ require dirname(__DIR__, 3).'/vendor/autoload.php';
 $scenario = $argv[1] ?? 'full';
 $rows = $argv[2] ?? '1000';
 Fixture::check(in_array($scenario, [
-    'full', 'reply-index', 'participant-index', 'step-2', 'step-3',
+    'full', 'reply-index', 'participant-index', 'step-1', 'step-2', 'step-3', 'step-4',
     'reply-analyzed', 'reply-mixed', 'partial-analyzed', 'partial-mixed',
 ], true), 'Invalid scenario');
 Fixture::check(ctype_digit($rows) && $rows >= 1 && $rows <= 200000, 'Use 1 to 200000 messages');
@@ -32,11 +32,9 @@ if (str_ends_with($scenario, '-analyzed') || str_ends_with($scenario, '-mixed'))
     $db->statement('analyze');
 }
 
-$steps = match ($scenario) {
-    'step-2' => 2,
-    'step-3' => 3,
-    default => 0,
-};
+$steps = str_starts_with($scenario, 'step-') ? (int) substr($scenario, 5) : 0;
+$rolledNames = array_slice(array_reverse($fixture->migrator->getRepository()->getRan()), 0, $steps);
+$keepsReactions = ! array_any($rolledNames, fn ($name) => str_ends_with($name, '_create_wirechat_message_reactions_table'));
 $result = [
     'scenario' => $scenario, 'messages' => (int) $rows, 'sqlite' => $db->scalar('select sqlite_version()'),
     'fk' => $db->scalar('pragma foreign_keys'), 'reply_count' => $db->table('wirechat_messages')->whereNotNull('reply_id')->count(),
@@ -64,8 +62,13 @@ $events->listen(MigrationEnded::class, function ($event) use (&$result) {
         $result['down_ms'][$event->name] = $event->duration;
     }
 });
+$db->beforeExecuting(function (string $sql) use ($db, &$result) {
+    if ($sql === 'drop table if exists "wirechat_messages"') {
+        $result['effective_drop_plan'] = array_column($db->select('explain query plan '.$sql), 'detail');
+    }
+});
 $db->listen(function (QueryExecuted $query) use (&$result) {
-    if (preg_match('/^(drop|alter) /i', $query->sql)) {
+    if (preg_match('/^(drop|alter|create index) /i', $query->sql)) {
         $result['ddl'][] = ['sql' => $query->sql, 'ms' => $query->time];
     }
 });
@@ -77,11 +80,11 @@ $result['remaining_tables'] = $db->getSchemaBuilder()->getTableListing(schemaQua
 Fixture::check($db->select('pragma foreign_key_check') === [] && $db->scalar('pragma integrity_check') === 'ok', 'Integrity failure');
 if ($steps) {
     Fixture::check($db->table('wirechat_messages')->count() === (int) $rows, 'Lost messages');
-    Fixture::check($db->getSchemaBuilder()->hasTable('wirechat_message_reactions') === ($steps === 2), 'Unexpected reaction table state');
-    $result['remaining_reactions'] = $steps === 2 ? $db->table('wirechat_message_reactions')->count() : null;
+    Fixture::check($db->getSchemaBuilder()->hasTable('wirechat_message_reactions') === $keepsReactions, 'Unexpected reaction table state');
+    $result['remaining_reactions'] = $keepsReactions ? $db->table('wirechat_message_reactions')->count() : null;
     $result['reapplied'] = count($fixture->migrator->run([$fixture->path]));
     $result['reactions_after_reinstall'] = $db->table('wirechat_message_reactions')->count();
-    Fixture::check($result['reapplied'] === $steps && $result['reactions_after_reinstall'] === (int) ($steps === 2), 'Unexpected reinstallation state');
+    Fixture::check($result['reapplied'] === $steps && $result['reactions_after_reinstall'] === (int) $keepsReactions, 'Unexpected reinstallation state');
 } else {
     Fixture::check($result['remaining_tables'] === ['migrations'], 'Package tables remain');
 }
