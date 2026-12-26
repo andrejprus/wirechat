@@ -378,6 +378,7 @@ Testing environment notes:
 - the repository root is also an application around the package (`app/`, `bootstrap/`, `routes/app.php`, `routes/auth.php`, `app/views/`); tests run on Testbench and never boot it
 - `routes/web.php`, `routes/channels.php`, `resources/views`, `resources/css/app.scss`, `config/wirechat.php`, `database/migrations` and `dist/` are shipped by the package: keep application files out of them (`tests/Feature/PackageBoundaryTest.php`)
 - `App\` and the application's `Database\` namespaces stay in `autoload-dev`; add new application paths to `.gitattributes` and exclude application PHP from the package class map in `composer.json`
+- `app/Console/Commands` contains package commands registered by `WirechatServiceProvider`. The local application skips automatic discovery there. Register local commands explicitly in `bootstrap/app.php` or define them in `routes/console.php`.
 - package test setup is in `tests/TestCase.php`
 - Vite is disabled in tests with `$this->withoutVite()`
 - SQLite in-memory is the default test database

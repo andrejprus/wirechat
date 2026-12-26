@@ -43,6 +43,11 @@ function wirechat_create_filesystem_sandbox(): string
 {
     $sandbox = sys_get_temp_dir().'/wirechat-command-sandbox-'.bin2hex(random_bytes(8));
 
+    // Testbench tears the application down without running its termination callbacks.
+    test()->beforeApplicationDestroyed(static function () use ($sandbox): void {
+        wirechat_remove_path($sandbox);
+    });
+
     foreach ([
         'app', 'bootstrap/cache', 'config', 'database/migrations', 'lang/vendor',
         'public/js/wirechat', 'resources/css', 'storage/app/public', 'storage/framework/cache/data',
@@ -82,10 +87,6 @@ function wirechat_create_filesystem_sandbox(): string
             }
         }
     }
-
-    app()->terminating(static function () use ($sandbox): void {
-        wirechat_remove_path($sandbox);
-    });
 
     return $sandbox;
 }

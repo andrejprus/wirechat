@@ -24,6 +24,7 @@ use Wirechat\Wirechat\Jobs\NotifyParticipants;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Group;
 use Wirechat\Wirechat\Models\Message;
+use Wirechat\Wirechat\Models\MessageRequest;
 use Wirechat\Wirechat\Models\Participant;
 use Wirechat\Wirechat\Models\Setting;
 use Wirechat\Wirechat\Panel;
@@ -384,8 +385,10 @@ trait InteractsWithWirechat
                                         ->where('participantable_id', $peerId);
                                 });
                         })
-                        ->orWhereHas('pendingMessageRequests', function ($requestQuery) use ($authType, $authId, $peerType, $peerId, $lock) {
-                            $lock($requestQuery)
+                        ->orWhereHas('messageRequests', function ($requestQuery) use ($authType, $authId, $peerType, $peerId, $lock) {
+                            /** @var Builder<MessageRequest> $requests */
+                            $requests = $lock($requestQuery);
+                            $requests->pending()
                                 ->where(function ($pairQuery) use ($authType, $authId, $peerType, $peerId) {
                                     $pairQuery
                                         ->where(function ($forward) use ($authType, $authId, $peerType, $peerId) {

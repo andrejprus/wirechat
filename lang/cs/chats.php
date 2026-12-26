@@ -1,0 +1,137 @@
+<?php
+
+return [
+    'labels' => [
+        'heading' => 'Chaty',
+        'no_conversations_yet' => 'Zatím tu nejsou žádné chaty. Až budete chtít, začněte nový chat.',
+        'no_conversations_found' => 'Nebyly nalezeny žádné chaty.',
+        'you' => 'Vy',
+        'attachment' => 'Příloha',
+        'now' => 'Teď',
+        'load_more' => 'Načíst další',
+    ],
+    'inputs' => [
+        'search' => [
+            'label' => 'Hledat v chatech',
+            'placeholder' => 'Hledat',
+        ],
+    ],
+    'requests' => [
+        'heading' => 'Žádosti o chat',
+        'actions' => [
+            'open' => [
+                'label' => 'Žádosti',
+            ],
+            'close' => [
+                'label' => 'Zavřít žádosti',
+            ],
+        ],
+        'labels' => [
+            'description' => 'Projděte si příchozí žádosti a sledujte stav těch odeslaných.',
+            'incoming' => 'Příchozí',
+            'outgoing' => 'Odeslané',
+            'pending' => 'Čekající',
+            'no_message' => 'Zatím žádná zpráva',
+            'empty_state' => 'Teď nemáte žádné aktivní žádosti o chat.',
+            'incoming_empty_state' => 'Teď nemáte žádné příchozí žádosti o chat.',
+            'outgoing_empty_state' => 'Žádná z vašich odeslaných žádostí o chat teď není aktivní.',
+        ],
+    ],
+    'settings' => [
+        'heading' => 'Nastavení',
+        'actions' => [
+            'open' => [
+                'label' => 'Nastavení',
+            ],
+            'close' => [
+                'label' => 'Zavřít nastavení',
+            ],
+            'back' => [
+                'label' => 'Zpět',
+            ],
+        ],
+        'labels' => [
+            'profile' => 'Profil',
+        ],
+        'general' => [
+            'heading' => 'Obecné',
+            'profile' => [
+                'description' => 'Váš profil v aplikaci :app.',
+            ],
+        ],
+        'options' => [
+            'notifications' => [
+                'label' => 'Oznámení',
+                'description' => 'Zprávy, skupiny, náhledy, zvuk',
+            ],
+            'security_privacy' => [
+                'label' => 'Zabezpečení a soukromí',
+                'description' => 'Skupiny, potvrzení o přečtení',
+            ],
+        ],
+        'notifications' => [
+            'heading' => 'Oznámení',
+            'description' => 'Vyberte, jak vás má aplikace :app upozorňovat na novou aktivitu.',
+            'options' => [
+                'enabled' => [
+                    'label' => 'Povolit oznámení',
+                    'description' => 'Zobrazovat oznámení o nových zprávách.',
+                ],
+                'messages' => [
+                    'label' => 'Zprávy',
+                    'description' => 'Upozorňovat na nové soukromé zprávy.',
+                ],
+                'groups' => [
+                    'label' => 'Skupiny',
+                    'description' => 'Upozorňovat na novou aktivitu ve skupinách.',
+                ],
+                'previews' => [
+                    'label' => 'Zobrazovat náhledy',
+                    'description' => 'Zobrazovat v oznámeních náhled textu zprávy.',
+                ],
+                'sound' => [
+                    'label' => 'Zvuk',
+                    'description' => 'Při novém oznámení přehrát zvuk a zavibrovat.',
+                ],
+            ],
+            'preview_disabled' => [
+                'private_title' => 'Nová zpráva',
+                'private_body' => 'Máte zprávu od uživatele :sender',
+                'group_body' => 'Nová zpráva od uživatele :sender',
+            ],
+        ],
+        'security_privacy' => [
+            'heading' => 'Zabezpečení a soukromí',
+            'description' => 'Nastavte, jak s vámi mohou ostatní uživatelé komunikovat.',
+            'options' => [
+                'groups' => [
+                    'label' => 'Skupiny',
+                    'description' => 'Určete, kdo vás může přidávat do skupin.',
+                ],
+            ],
+            'groups' => [
+                'heading' => 'Skupiny',
+                'options' => [
+                    'add_me' => [
+                        'label' => 'Povolit ostatním přidávat mě do skupin',
+                        'description' => 'Když tuto možnost vypnete, ostatní vás v aplikaci :app nenajdou při hledání nových členů a nebudou vás moct přidávat do skupin.',
+                    ],
+                ],
+            ],
+            'read_receipts' => [
+                'heading' => 'Potvrzení o přečtení',
+                'options' => [
+                    'share' => [
+                        'label' => 'Sdílet čas posledního přečtení',
+                        'description' => 'Když tuto možnost vypnete, aplikace :app nebude ostatním posílat údaj o tom, kdy jste si chat naposledy přečetli. Na vaše počty nepřečtených zpráv to nemá vliv.',
+                    ],
+                ],
+            ],
+        ],
+    ],
+    'actions' => [
+        'new_group' => [
+            'label' => 'Nová skupina',
+        ],
+    ],
+];

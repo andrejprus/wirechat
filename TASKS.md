@@ -20,6 +20,22 @@
 - Follow-up: use the Form Request model helpers (https://laravel-news.com/laravel-form-request-model-helpers).
 - 2026-12-26 — “objedini resources/app/lang v /lang”, “perenesi vsio iz /resources/app v /app”, “perenesi vsio iz /src v /app i udali /src” (repeated), “prodolzaj drugije vse raboty”.
 - 2026-12-26 — “sdelaj pravilo nikogda ne sozdavat novye branchs i worktreees”.
+- 2026-12-26 — “WIRECHAT — PHASE 06 / ELOQUENT ORM & DATABASE PERFORMANCE”. Implement measured ORM improvements against the actual working tree, keep package compatibility and prepare evidence for Phase 07.
+- 2026-12-26 — “dobav esio 20 jazikov, i sdelaj vybor jazikov tolko cerex dropdown, gde budut v spiske dropdown flag strany i nativnoje nazvanije jazika”.
+
+## Language selection acceptance
+
+- [ ] Keep all six languages and add twenty complete locales, including account pages, mail and the package translations.
+- [ ] Use only a dropdown showing a country flag and native language name per option on auth screens and in chat settings. Retain the selected locale across requests and validate the allowlist.
+- [ ] Verify keyboard use, responsive layout, session and cookie persistence, translations, placeholders, plural forms and package publishing.
+
+## Phase 06 acceptance
+
+- [ ] Verify Testbench isolation before database work. Record a fresh baseline, account for the differences from b93676d8 and keep historical measurements intact.
+- [ ] Inventory models, relationships, scopes, SQL, hydration and plans. Measure repeated requests and independently scaled workloads, with no private bindings.
+- [ ] Implement and test justified improvements in listing, history, unread counts, participants, groups, search, requests, invitations, reactions and attachments. Preserve access checks, customization, event and transaction semantics.
+- [ ] Verify strict mode, partial relations, latest visible messages, cursor ties, multiple model types and query budgets in the normal suite.
+- [ ] Compare all benchmark scenarios, run serial and parallel Pest, Larastan, Pint and supported isolated engine checks. Record limitations, future index candidates and evidence under `docs/audit/phase-06/`. No schema, historical migration, dependency or application data changes.
 
 ## Acceptance criteria
 
@@ -39,10 +55,10 @@
 - [x] Queued jobs fail permanent errors on the first attempt and retry temporary ones; tests run a real database queue worker (`tests/Feature/Queue/`). Queued broadcast events only retry: Laravel's `BroadcastEvent` cannot be failed by `FailOnException`.
 - [x] HTTP input goes through Form Requests (`app/Http/Requests`, `app/Http/Requests/Auth`); the attachment route uses `modelOrFail()`. Response codes are unchanged (`tests/Feature/Requests/`).
 - [x] A signed-in non-member gets 404 for an existing attachment, the same answer as for a missing one, so ids do not show which exist (`tests/Feature/Requests/AttachmentRequestTest.php`).
-- [ ] Move package sources directly into `app/`, remove `src/` and retain the public PHP namespace, commands and package exports.
-- [ ] Merge the application's translations into `lang/` in every locale and keep the published translation set limited to the package.
-- [ ] Move the remaining application views into `app/views/`, remove `resources/app/` and verify authentication, the settings override and the asset build.
-- [ ] Record the rule against creating branches and Git worktrees in the Codex defaults and project guidance, including verification and delegated work.
+- [x] Move package sources directly into `app/`, remove `src/` and retain the public PHP namespace, commands and package exports.
+- [x] Merge the application's translations into `lang/` in every locale and keep the published translation set limited to the package.
+- [x] Move the remaining application views into `app/views/`, remove `resources/app/` and verify authentication, the settings override and the asset build.
+- [x] Record the rule against creating branches and Git worktrees in the Codex defaults and project guidance, including verification and delegated work.
 
 ## Stylesheets
 
@@ -53,6 +69,18 @@
 
 Done. The application runs at https://wirechat.test on a SQLite file.
 
+## Shared directories and Git rules (2026-12-26)
+
+- Use the current branch and worktree for all work, including tests, reviews, tools and delegated tasks. Never create new Git branches or worktrees. This rule is in the global Codex defaults, the project playbook and the contributor guide.
+- Moved the 211 package PHP files into `app/`, 11 application templates into `app/views/` and 11 application catalogs into `lang/`. The old `src/` and `resources/app/` directories are gone. Historical entries below keep their original paths.
+- Verified Composer autoloading with and without development dependencies, all 210 package symbols, 26 application classes, package helpers and four registered commands. The distribution keeps package code and 42 package translation files. Authentication catalogs, JSON and local views stay with the application.
+- Verified the application settings override and all six languages. Over HTTPS, each language rendered the expected login, registration and password reset titles. The local database predates the new seed accounts. The preview passed with `WIRECHAT_CHECK_EMAIL=demo@example.test sh scripts/verify-preview.sh`. SQLite was checked in place.
+- The command tests create fresh temporary application directories. Verified that Testbench removes them on teardown.
+- The default Pest suite passed 1,931 tests with 9,643 assertions and two skips. The UUID attachment case is disabled in the suite and the MySQL case requires a dedicated socket. After keeping the original message request lookup and adding its builder type, the focused conversation, request and security run passed 333 tests with the same UUID skip.
+- Reproduced the existing MariaDB 11.8.9 limitation [WC-COMPAT-007](docs/audit/phase-01/27-testing-baseline.md) on newly initialized socket-only databases. `MySqlConversationSnapshotTest` reports error 1020 with `innodb_snapshot_isolation=ON` and passes all six assertions with it off. No local server settings changed.
+- Verified `npm run build`, both logo URLs, all 23 JavaScript tests, Composer validation, PHPStan and Pint on the affected PHP paths. Rechecked boot, command discovery, package exports and translations with configuration, route and Blade caches in an isolated temporary directory.
+- Final verification covered seven layout and rule checks and four SQLite preview checks. All 11 were met, with zero unmet or abandoned. No migration or Git rule work remains.
+
 ## How it is served
 
 - EnvKit site `wirechat` (type detected, web root `public/`, PHP 8.6.0 for this site only). The package needs PHP 8.6, Laravel 13 and Livewire 4.
@@ -60,7 +88,7 @@ Done. The application runs at https://wirechat.test on a SQLite file.
 - `.env` (git-ignored, template `.env.example`) holds the application settings and key. The tests do not load it.
 - Database: `database/database.sqlite` (git-ignored). Uploads: `storage/app/public`.
 - Sign-in: https://wirechat.test/login (guests are sent there). Seeded users (local only) `alice@`, `bob@`, `carol@`, `dave@`, `sam@example.test`, password `password`; a database seeded before 2026-12-25 keeps its earlier accounts. "Log out" is at the bottom of the chat settings drawer. Use separate browser profiles for two users at once.
-- Register: `/register`. Forgot password: `/forgot-password`; the mail is caught by EnvKit's Mailpit (http://127.0.0.1:8025), which must be running. Links expire after 60 minutes and work once.
+- Register at `/register` and verify the email address to open chat. Use `/forgot-password` for password resets. EnvKit's Mailpit (http://127.0.0.1:8025) must be running to receive local mail. Password reset links expire after 60 minutes and work once.
 
 ## Realtime (Laravel Reverb)
 
@@ -138,7 +166,7 @@ In EnvKit: add the project folder as site `wirechat` and set its PHP version to 
 
 ## Remaining
 
-- Do not share the site publicly or on the LAN: the `APP_KEY` is public, the seeded passwords are known, debug mode is on and registration is open without email verification.
+- Keep the demo local. Before exposing it, replace the public development key, remove seeded accounts and disable debug mode. New registrations require email verification.
 
 ## Private one-to-one conversations (2026-12-25)
 

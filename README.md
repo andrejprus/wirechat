@@ -88,11 +88,9 @@ Thank you for considering contributing to WireChat! You can find out more on how
 
 Never create new Git branches or worktrees. Keep development, reviews and verification in the current branch and worktree.
 
-For a first installation, run the following commands.
+For a first installation, run these commands from the existing repository root.
 
 ```bash
-git clone https://github.com/YOUR-USERNAME/wirechat.git
-cd wirechat
 composer install
 cp .env.example .env
 php artisan key:generate

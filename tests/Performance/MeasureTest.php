@@ -10,15 +10,17 @@
  *
  * Each scenario reports SQL queries, median wall and SQL time of RUNS runs
  * (after one unrecorded warm-up run), rows the selects returned (counted in the
- * warm-up run, so that counting is not timed), Eloquent models hydrated, peak
+ * separate diagnostic pass after warm-up), Eloquent models hydrated, peak
  * memory above the level before the request and the response size in bytes: the
  * rendered HTML for an opening request, the JSON body of the Livewire update for
  * later requests. Set WIRECHAT_PERF_SQL to print the statements of the
- * scenarios whose name contains it.
+ * scenarios whose name contains it. WIRECHAT_PERF_TRACE writes the untimed
+ * diagnostic pass (normalized SQL, origins, plans and hydration) separately.
  * The data is seeded into an in-memory SQLite database at a frozen time.
  */
 
 use App\Models\User;
+use Illuminate\Cache\ArrayStore;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
@@ -35,6 +37,7 @@ use Wirechat\Wirechat\Livewire\Chat\Group\Members\Members;
 use Wirechat\Wirechat\Livewire\Chat\Group\Members\PastMembers;
 use Wirechat\Wirechat\Livewire\Chats\Chats;
 use Wirechat\Wirechat\Models\Conversation;
+use Wirechat\Wirechat\Tests\Support\QueryProbe;
 use Wirechat\Wirechat\Tests\TestCase;
 
 uses(TestCase::class);
@@ -175,72 +178,38 @@ function perfSeed(array $size): array
  * @param  Closure(): mixed  $prepare  builds the state, not measured
  * @param  Closure(mixed): mixed  $act  the measured request
  */
-function perfMeasure(User $actor, Closure $prepare, Closure $act): array
+function perfMeasure(User $actor, Closure $prepare, Closure $act, ?Closure $cleanup = null): array
 {
-    $queries = $rows = 0;
-    $sql = 0.0;
-    $statements = [];
-    $counting = $countingRows = false;
-    DB::listen(function ($query) use (&$queries, &$rows, &$sql, &$statements, &$counting, &$countingRows): void {
-        if (! $counting) {
-            return;
-        }
-
-        $queries++;
-        $sql += $query->time;
-        $statements[] = $query->sql;
-
-        if ($countingRows && preg_match('/^\s*(select|with)\b/i', $query->sql)) {
-            // Counted at once, before a later statement changes the data.
-            $counting = false;
-            $rows += (int) DB::selectOne("select count(*) as aggregate from ({$query->sql}) as perf_rows", $query->bindings)->aggregate;
-            $counting = true;
-        }
-    });
-
-    $models = 0;
-    app('events')->listen('eloquent.retrieved: *', function () use (&$models, &$counting): void {
-        $models += $counting ? 1 : 0;
-    });
-
-    $times = $sqlTimes = $peaks = [];
-    $fetched = 0;
-
-    foreach (range(0, RUNS) as $run) {
+    $probe = app(QueryProbe::class);
+    $iterations = [];
+    foreach (range(-1, RUNS) as $run) {
+        // Search is remembered on remount. A measured search must not filter
+        // the next preparation or the subsequent load-more scenario.
+        session()->flush();
         test()->actingAs(User::query()->findOrFail($actor->getKey()));
         $state = $prepare();
-        // A request loads its user once; do not carry relations over from the setup.
         test()->actingAs(User::query()->findOrFail($actor->getKey()));
-
-        $queries = $models = $rows = 0;
-        $sql = 0.0;
-        $statements = [];
-        gc_collect_cycles();
-        memory_reset_peak_usage();
-        $before = memory_get_usage();
-        $countingRows = $run === 0;
-        $counting = true;
-        $started = hrtime(true);
-        $result = $act($state);
-        $elapsed = (hrtime(true) - $started) / 1e6;
-        $counting = false;
-
+        [$result, $metrics] = $probe->measure(fn () => $act($state), profile: $run === 0);
+        $bytes = perfBytes($result);
         if ($run === 0) {
-            $fetched = $rows;
-        } else {
-            $times[] = $elapsed;
-            $sqlTimes[] = $sql;
-            $peaks[] = (memory_get_peak_usage() - $before) / 1024;
+            $diagnostics = $metrics;
+        } elseif ($run > 0) {
+            $iterations[] = $metrics + $bytes;
         }
+        $cleanup?->__invoke();
+        unset($state, $result);
     }
 
-    sort($times);
-    sort($sqlTimes);
-    sort($peaks);
-    $middle = intdiv(RUNS, 2);
+    $summary = ['rows' => $diagnostics['rows']];
+    $ranges = [];
+    foreach (array_keys($iterations[0]) as $metric) {
+        $values = array_column($iterations, $metric);
+        sort($values);
+        $summary[$metric] = $values[intdiv(RUNS, 2)];
+        $ranges[$metric] = ['min' => $values[0], 'max' => $values[RUNS - 1]];
+    }
 
-    return ['queries' => $queries, 'rows' => $fetched, 'models' => $models, 'ms' => round($times[$middle], 1),
-        'sql_ms' => round($sqlTimes[$middle], 2), 'peak_kb' => (int) round($peaks[$middle]), 'statements' => $statements] + perfBytes($result);
+    return $summary + ['ranges' => $ranges, 'iterations' => $iterations, 'diagnostics' => $diagnostics];
 }
 
 function perfBytes(mixed $result): array
@@ -272,6 +241,7 @@ function perfScenarios(array $data): array
 {
     ['me' => $me, 'private' => $private, 'main' => $main, 'invite' => $invite, 'outsider' => $outsider, 'newcomers' => $newcomers, 'attachment' => $attachment] = $data;
 
+    $lastSeedId = $main->messages()->max('id');
     $nothing = fn () => null;
     $chats = fn () => Livewire::test(Chats::class);
     $group = fn () => Livewire::test(Chat::class, ['conversation' => $main->id]);
@@ -309,7 +279,12 @@ function perfScenarios(array $data): array
         'private chat: refresh' => [$me, $direct, $refresh],
         'group chat: open' => [$me, $nothing, $group],
         'group chat: refresh' => [$me, $group, $refresh],
-        'group chat: send message' => [$me, fn () => $group()->set('body', 'Perf send'), fn ($c) => $c->call('sendMessage')],
+        'group chat: send message' => [
+            $me, fn () => $group()->set('body', 'Perf send'), fn ($c) => $c->call('sendMessage'),
+            // Only synthetic messages created here, after the response. Do not
+            // wrap the measured send in an outer transaction (after-commit hooks).
+            fn () => $main->messages()->where('id', '>', $lastSeedId)->forceDelete(),
+        ],
         'group chat: load older' => [$me, $group, fn ($c) => $c->call('loadOlder')],
         'group chat, 40 messages: refresh' => [$me, $deep, $refresh],
         'group chat: download attachment' => [$me, $group, fn ($c) => $c->call('download', encrypt($attachment->id))],
@@ -327,33 +302,42 @@ function perfScenarios(array $data): array
 }
 
 it('measures', function (string $name) {
+    expect(DB::getDriverName())->toBe('sqlite')
+        ->and(DB::connection()->getDatabaseName())->toBe(':memory:')
+        ->and(cache()->getStore())->toBeInstanceOf(ArrayStore::class);
     Storage::fake(Wirechat::storage()->disk());
     testPanelProvider()->attachments()->groupInvitations()->deleteChatAction()->maxGroupMembers(500)->registerRoutes(true);
     // Queued jobs run in a worker: they are not part of the request.
     Queue::fake();
-    expect(DB::connection()->getDatabaseName())->toBe(':memory:');
 
     $data = perfSeed(DATASETS[$name]);
-    $results = [];
+    $results = $trace = [];
 
-    foreach (perfScenarios($data) as $scenario => [$actor, $prepare, $act]) {
+    foreach (perfScenarios($data) as $scenario => $steps) {
         // Sends are limited per minute.
         cache()->flush();
-        $results[$scenario] = perfMeasure($actor, $prepare, $act);
+        $results[$scenario] = perfMeasure(...$steps);
 
         $printed = getenv('WIRECHAT_PERF_SQL');
 
         if ($printed !== false && str_contains($scenario, $printed)) {
-            fwrite(STDERR, "\n--- {$name}: {$scenario}\n".implode("\n", $results[$scenario]['statements'])."\n");
+            fwrite(STDERR, "\n--- {$name}: {$scenario}\n".implode("\n", array_column($results[$scenario]['diagnostics']['statements'], 'sql'))."\n");
         }
 
-        unset($results[$scenario]['statements']);
+        $trace[$scenario] = $results[$scenario]['diagnostics'];
+        unset($results[$scenario]['diagnostics']);
     }
 
     fwrite(STDERR, sprintf("\n%s (%s)\n%-36s %8s %6s %7s %9s %8s %8s %10s %10s\n", $name, json_encode(DATASETS[$name]), 'scenario', 'queries', 'rows', 'models', 'ms', 'sql ms', 'peak KB', 'bytes', 'snapshot'));
 
     foreach ($results as $scenario => $r) {
         fwrite(STDERR, sprintf("%-36s %8d %6d %7d %9.1f %8.2f %8d %10d %10s\n", $scenario, $r['queries'], $r['rows'], $r['models'], $r['ms'], $r['sql_ms'], $r['peak_kb'], $r['bytes'], $r['snapshot'] ?? '-'));
+    }
+
+    if ($out = getenv('WIRECHAT_PERF_TRACE')) {
+        $all = is_file($out) ? json_decode(file_get_contents($out), true, flags: JSON_THROW_ON_ERROR) : [];
+        $all[$name] = $trace;
+        file_put_contents($out, json_encode($all, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES)."\n");
     }
 
     if ($out = getenv('WIRECHAT_PERF_OUT')) {

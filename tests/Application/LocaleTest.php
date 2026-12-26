@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\SetLocale;
 use App\Models\User;
 use Illuminate\Support\Arr;
 use Livewire\Livewire;
@@ -26,13 +27,34 @@ function forgetLocale(): void
     app()->setLocale('en');
 }
 
-it('offers the six languages and keeps APP_LOCALE without a choice', function () {
-    $page = get('/login')->assertOk()->assertSee('<html lang="en">', false);
+it('offers one dropdown with a flag and native name for every locale', function (string $page) {
+    $html = get($page)->assertOk()->assertSee('<html lang="en">', false)->getContent();
+    $document = Dom\HTMLDocument::createFromString($html, LIBXML_NOERROR, 'UTF-8');
+    $selects = $document->querySelectorAll('select[name="locale"]');
+    expect($selects->length)->toBe(1)
+        ->and($document->querySelectorAll('button[name="locale"]')->length)->toBe(0)
+        ->and($selects[0]->querySelectorAll('option')->length)->toBe(26)
+        ->and($selects[0]->querySelectorAll('option[selected]')->length)->toBe(1)
+        ->and($selects[0]->querySelector('option[selected]')->getAttribute('value'))->toBe('en');
 
-    foreach (['en', 'de', 'fr', 'tr', 'ru', 'lt'] as $locale) {
-        $page->assertSee('dusk="locale-'.$locale.'"', false);
+    foreach (SetLocale::LOCALES as $locale => $name) {
+        $option = $selects[0]->querySelector('option[value="'.$locale.'"]');
+        expect($option->getAttribute('lang'))->toBe($locale)
+            ->and($option->getAttribute('dusk'))->toBe("locale-$locale")
+            ->and($option->textContent)->toBe($name)
+            ->toMatch('/^\\p{Regional_Indicator}{2} \\p{L}/u');
     }
-});
+})->with(['/login', '/register', '/forgot-password']);
+
+it('accepts and selects each registered language', function (string $locale) {
+    from('/login')->post('/locale', ['locale' => $locale])
+        ->assertRedirect('/login')->assertSessionHas('locale', $locale)->assertCookie('locale', $locale);
+    forgetLocale();
+    $html = get('/login')->assertOk()->assertSee('<html lang="'.$locale.'">', false)
+        ->assertSee(__('app::auth.login.title', locale: $locale))->getContent();
+    $document = Dom\HTMLDocument::createFromString($html, LIBXML_NOERROR, 'UTF-8');
+    expect($document->querySelector('select[name="locale"] option[selected]')->getAttribute('value'))->toBe($locale);
+})->with(array_keys(SetLocale::LOCALES));
 
 it('keeps the chosen language in the session and a cookie', function () {
     from('/login')->post('/locale', ['locale' => 'ru'])
@@ -52,10 +74,10 @@ it('refuses a language that is not on the list', function (mixed $locale) {
     post('/locale', ['locale' => $locale])->assertSessionHasErrors('locale')->assertCookieMissing('locale');
 
     expect(session('locale'))->toBeNull();
-})->with(['es', '../en', '', [['ru']]]);
+})->with(['xx', '../en', '', [['ru']]]);
 
 it('ignores a stored language that is not on the list', function () {
-    withCookie('locale', 'es')->get('/login')->assertSee('<html lang="en">', false);
+    withCookie('locale', 'xx')->get('/login')->assertSee('<html lang="en">', false);
 });
 
 it('keeps the language in Livewire update requests', function () {
@@ -79,13 +101,17 @@ it('keeps the language in Livewire update requests', function () {
 it('has the choice in the chat settings', function () {
     Livewire::actingAs(speaker())->test(Settings::class, ['panel' => 'test'])
         ->assertSee('dusk="locale-lt"', false)
+        ->assertSee('select name="locale"', false)
+        ->assertSee('🇪🇸 Español')
+        ->assertSee('🇯🇵 日本語')
+        ->assertDontSee('button name="locale"', false)
         ->assertSee(route('locale.update'), false);
 });
 
 it('has the same application strings in every language', function () {
     $keys = fn (string $locale): array => array_keys(Arr::dot(require __DIR__."/../../lang/$locale/auth.php"));
 
-    foreach (['de', 'fr', 'tr', 'ru', 'lt'] as $locale) {
+    foreach (array_keys(SetLocale::LOCALES) as $locale) {
         expect(array_diff($keys('en'), $keys($locale)))->toBe([], $locale);
     }
 });

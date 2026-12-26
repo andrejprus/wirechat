@@ -11,14 +11,34 @@ use Symfony\Component\HttpFoundation\Response;
  */
 class SetLocale
 {
-    /** The languages that can be chosen, under their own names. */
+    /** Option labels in the language being selected, independent of the current translation. */
     public const array LOCALES = [
-        'en' => 'English',
-        'de' => 'Deutsch',
-        'fr' => 'Français',
-        'tr' => 'Türkçe',
-        'ru' => 'Русский',
-        'lt' => 'Lietuvių',
+        'id' => '🇮🇩 Bahasa Indonesia',
+        'cs' => '🇨🇿 Čeština',
+        'da' => '🇩🇰 Dansk',
+        'de' => '🇩🇪 Deutsch',
+        'en' => '🇬🇧 English',
+        'es' => '🇪🇸 Español',
+        'fr' => '🇫🇷 Français',
+        'it' => '🇮🇹 Italiano',
+        'lv' => '🇱🇻 Latviešu',
+        'lt' => '🇱🇹 Lietuvių',
+        'hu' => '🇭🇺 Magyar',
+        'nl' => '🇳🇱 Nederlands',
+        'pl' => '🇵🇱 Polski',
+        'pt' => '🇵🇹 Português',
+        'ro' => '🇷🇴 Română',
+        'sk' => '🇸🇰 Slovenčina',
+        'fi' => '🇫🇮 Suomi',
+        'sv' => '🇸🇪 Svenska',
+        'vi' => '🇻🇳 Tiếng Việt',
+        'tr' => '🇹🇷 Türkçe',
+        'ru' => '🇷🇺 Русский',
+        'uk' => '🇺🇦 Українська',
+        'hi' => '🇮🇳 हिन्दी',
+        'zh' => '🇨🇳 简体中文',
+        'ja' => '🇯🇵 日本語',
+        'ko' => '🇰🇷 한국어',
     ];
 
     public const string KEY = 'locale';

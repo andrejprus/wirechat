@@ -51,7 +51,7 @@ test('every publish tag yields package files only', function (string $tag, strin
     'views' => ['wirechat-views', '~^resources/views/(layouts/app|pages/(chat|chats|invite)|(livewire|components)/.+)\.blade\.php$~'],
     'assets' => ['wirechat-assets', '~^dist/~'],
     'laravel assets' => ['laravel-assets', '~^dist/~'],
-    'translations' => ['wirechat-translations', '~^lang/(de|en|fr|lt|ru|tr)/(chat|chats|errors|new|pages|validation|widgets)\.php$~'],
+    'translations' => ['wirechat-translations', '~^lang/('.implode('|', array_keys(\App\Http\Middleware\SetLocale::LOCALES)).')/(chat|chats|errors|new|pages|validation|widgets)\.php$~'],
     'config' => ['wirechat-config', '~^config/wirechat\.php$~'],
     'migrations' => ['wirechat-migrations', '~^database/migrations/\d{4}_\d{2}_\d{2}_\d{6}_(create_wirechat_\w+_table|add_wirechat_\w+_indexes)\.php$~'],
     'morph upgrade' => ['wirechat-update-morphs-migration', '~^stubs/upgradeMorphColumns\.stub$~'],
@@ -75,10 +75,39 @@ test('the package has no publish tag that is not covered above', function () {
     expect(array_diff(array_keys($paths), $covered->all()))->toBe([]);
 });
 
-test('the application namespaces are not autoloaded for applications requiring the package', function () {
+test('only the package namespace and its helpers are autoloaded for consumers', function () {
     $composer = json_decode(file_get_contents(dirname(__DIR__, 2).'/composer.json'), true);
 
-    expect(array_keys($composer['autoload']['psr-4']))->toBe(['Wirechat\\Wirechat\\']);
+    expect($composer['autoload']['psr-4'])->toBe(['Wirechat\\Wirechat\\' => 'app/'])
+        ->and($composer['autoload']['files'])->toContain('app/Support/helpers.php')
+        ->and($composer['autoload-dev']['psr-4']['App\\'])->toBe('app/');
+});
+
+test('the distribution retains package code and translations in the shared directories', function () {
+    $root = dirname(__DIR__, 2);
+    $files = publishedFiles('wirechat-translations');
+    $files[] = 'app/Support/helpers.php';
+
+    foreach (File::allFiles($root.'/app') as $file) {
+        if (str_contains($file->getContents(), 'namespace Wirechat\\Wirechat')) {
+            $files[] = 'app/'.$file->getRelativePathname();
+        }
+    }
+
+    // A directory marked export-ignore hides its entire subtree in a distribution.
+    $paths = [];
+    foreach ($files as $file) {
+        for ($path = $file; $path !== '.'; $path = dirname($path)) {
+            $paths[$path] = escapeshellarg($path);
+        }
+    }
+
+    exec('git -C '.escapeshellarg($root).' check-attr export-ignore -- '.implode(' ', $paths), $output, $status);
+
+    expect($files)->toContain('app/WirechatServiceProvider.php', 'lang/en/chat.php')
+        ->and($status)->toBe(0)
+        ->and($output)->toHaveCount(count($paths))
+        ->and(preg_grep('/: export-ignore: set$/', $output))->toBe([]);
 });
 
 test('the tests never use the application or its database', function () {
