@@ -21,10 +21,13 @@ class ChatFooter extends Composer
         $conversation = $component->conversation;
         $admin = ($data['authParticipant'] ?? null)?->isAdmin() ?? false;
 
+        // The key itself comes back where neither the locale nor the fallback is shipped.
+        $emojiPickerI18n = __('wirechat::chat.emoji_picker');
+
         return [
             'hasEmojiPicker' => $panel->hasEmojiPicker(),
             'floatingEmojiPicker' => $panel->emojiPickerPosition() === EmojiPickerPosition::Floating,
-            'emojiPickerI18n' => __('wirechat::chat.emoji_picker'),
+            'emojiPickerI18n' => is_array($emojiPickerI18n) ? $emojiPickerI18n : __('wirechat::chat.emoji_picker', locale: 'en'),
             'authIsAdmin' => $admin,
             'uploadOptions' => $this->uploadOptions($panel),
             'canCompose' => ! $component->canRespondToMessageRequest
