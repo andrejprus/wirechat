@@ -31,6 +31,7 @@ use Wirechat\Wirechat\View\Composers\ConversationList;
 
 /**
  * @property-read Authenticatable|null $auth
+ * @property-read array $listHeader
  * @property-read Collection<int, Conversation> $conversations
  * @property int|string|null $selectedConversationId
  * @property array<int, int|string> $conversationIds
@@ -39,6 +40,9 @@ class Chats extends Component
 {
     use HasPanel, InteractsWithUI, Widget;
     use ReceivesLiveUpdates;
+
+    /** Most rows the default order keeps: more than a tall screen shows, plus a page. */
+    private const int WINDOW = 60;
 
     /** Kept in the session: on the full page, opening a chat mounts this list again. */
     #[Session(key: 'wirechat_chats_search:{searchSessionScope}')]
@@ -80,6 +84,15 @@ class Chats extends Component
     /** @var int|string|null */
     #[Locked]
     public $cursorId = null;
+
+    /**
+     * Sort key of the first kept row once newer rows have left the list;
+     * null while the list still starts at the top.
+     *
+     * @var array{0: string, 1: string, 2: int|string}|null
+     */
+    #[Locked]
+    public ?array $windowStart = null;
 
     #[Locked]
     public ?bool $createChatAction = null;
@@ -153,6 +166,7 @@ class Chats extends Component
         $this->cursorUpdatedAt = null;
         $this->cursorCreatedAt = null;
         $this->cursorId = null;
+        $this->windowStart = null;
         $this->canLoadMore = false;
     }
 
@@ -258,6 +272,13 @@ class Chats extends Component
         return auth()->user();
     }
 
+    /** Share this request's badge and policy checks with a possible root fallback. */
+    #[Computed]
+    protected function listHeader(): array
+    {
+        return ChatsHeader::values($this);
+    }
+
     public function pendingMessageRequestsCount(): int
     {
         $user = $this->auth;
@@ -360,6 +381,73 @@ class Chats extends Component
         $perPage = max(10, $this->reloadDepth);
         $this->reloadDepth = 0;
 
+        $baseQuery = $this->conversationsQuery($auth);
+        $customOrder = ! empty($baseQuery->getQuery()->orders);
+        $windowed = ! $customOrder && $this->windowed();
+        if (! $windowed) {
+            $this->windowStart = null;
+        }
+
+        // deterministic ordering for cursor paging (3-tuple: updated_at, created_at, id)
+        $baseQuery
+            ->orderByDesc($table.'.updated_at')
+            ->orderByDesc($table.'.created_at')
+            ->orderByDesc($table.'.id');
+
+        if ($this->windowStart !== null) {
+            $this->whereSortKey($baseQuery, '<', '<=', $this->windowStart);
+        }
+
+        // A panel may order by a joined column or expression that the time
+        // cursor cannot represent. Continue in that order past the known ids.
+        // With no ids left, such a list starts again from the top.
+        if ($customOrder) {
+            $baseQuery->when($this->conversationIds !== [], fn ($query) => $query->whereNotIn($table.'.id', $this->conversationIds));
+        } elseif ($this->cursorUpdatedAt !== null && $this->cursorCreatedAt !== null && $this->cursorId !== null) {
+            $this->whereSortKey($baseQuery, '<', '<', [$this->cursorUpdatedAt, $this->cursorCreatedAt, $this->cursorId]);
+        }
+
+        $rows = $this->conversationKeys($baseQuery, $perPage + 1);
+
+        // Every chat from the start of the window on is gone: show the newest.
+        if ($rows->isEmpty() && $this->windowStart !== null) {
+            $this->windowStart = null;
+            $this->cursorUpdatedAt = $this->cursorCreatedAt = $this->cursorId = null;
+            $this->reloadDepth = $perPage;
+            $this->loadConversationIds();
+
+            return;
+        }
+
+        $this->canLoadMore = $rows->count() > $perPage;
+
+        $rows = $rows->take($perPage)->values();
+
+        // Paging past the window lets the newest rows go. loadNewer() reads them again.
+        if ($windowed && $rows->count() > self::WINDOW) {
+            $rows = $rows->slice(-self::WINDOW)->values();
+            $this->windowStart = $this->sortKey($rows->first());
+        }
+
+        $newIds = $rows->pluck('id')->all();
+
+        // Append only; stable
+        $this->conversationIds = array_values(array_unique([
+            ...$this->conversationIds,
+            ...$newIds,
+        ]));
+
+        // Update cursor
+        $last = $rows->last();
+        if ($last) {
+            [$this->cursorUpdatedAt, $this->cursorCreatedAt, $this->cursorId] = $this->sortKey($last);
+        }
+    }
+
+    /** The listed chats: membership, type and search or deleted/blank conditions. */
+    private function conversationsQuery(Model $auth): Builder
+    {
+        $table = Wirechat::conversationModelTable();
         $baseQuery = Wirechat::conversationModel()->newQuery();
         $baseQuery->whereHasParticipant($auth->getKey(), $auth->getMorphClass());
         $baseQuery->whereIn($table.'.type', [ConversationType::GROUP, ConversationType::SELF, ConversationType::PRIVATE])
@@ -374,64 +462,68 @@ class Chats extends Component
             $baseQuery->withoutDeleted()->withoutBlanks();
         }
 
-        $baseQuery = $this->panel()->applyConversationsQueryModifier($baseQuery, $auth);
-        $customOrder = ! empty($baseQuery->getQuery()->orders);
+        return $this->panel()->applyConversationsQueryModifier($baseQuery, $auth);
+    }
 
-        // deterministic ordering for cursor paging (3-tuple: updated_at, created_at, id)
-        $baseQuery
-            ->orderByDesc($table.'.updated_at')
-            ->orderByDesc($table.'.created_at')
-            ->orderByDesc($table.'.id');
-
-        // A panel may order by a joined column or expression that the time
-        // cursor cannot represent. Continue in that order past the known ids.
-        // With no ids left, such a list starts again from the top.
-        if ($customOrder) {
-            $baseQuery->when($this->conversationIds !== [], fn ($query) => $query->whereNotIn($table.'.id', $this->conversationIds));
-        } elseif ($this->cursorUpdatedAt !== null && $this->cursorCreatedAt !== null && $this->cursorId !== null) {
-            $baseQuery->where(function ($q) use ($table) {
-                $q->where($table.'.updated_at', '<', $this->cursorUpdatedAt)
-                    ->orWhere(function ($q2) use ($table) {
-                        $q2->where($table.'.updated_at', '=', $this->cursorUpdatedAt)
-                            ->where($table.'.created_at', '<', $this->cursorCreatedAt);
-                    })
-                    ->orWhere(function ($q3) use ($table) {
-                        $q3->where($table.'.updated_at', '=', $this->cursorUpdatedAt)
-                            ->where($table.'.created_at', '=', $this->cursorCreatedAt)
-                            ->where($table.'.id', '<', $this->cursorId);
-                    });
-            });
-        }
+    /**
+     * Discovery only reads the sort columns.
+     *
+     * @return Collection<int, object>
+     */
+    private function conversationKeys(Builder $query, int $limit): Collection
+    {
+        $table = Wirechat::conversationModelTable();
 
         // A cursor row is discarded immediately. Preserve host casts,
         // eager loads and afterQuery callbacks when a panel customizes it.
-        $baseQuery->addSelect([$table.'.id', $table.'.updated_at', $table.'.created_at'])
-            ->take($perPage + 1);
-        $rows = $baseQuery->getModel()::class === Conversation::class
+        $query->addSelect([$table.'.id', $table.'.updated_at', $table.'.created_at'])
+            ->take($limit);
+
+        return $query->getModel()::class === Conversation::class
             && ! $this->panel()->hasConversationsQueryModifier()
-            && $baseQuery->getEagerLoads() === []
-            ? $baseQuery->toBase()->get()
-            : $baseQuery->get();
+            && $query->getEagerLoads() === []
+            ? $query->toBase()->get()
+            : $query->get()->toBase();
+    }
 
-        $this->canLoadMore = $rows->count() > $perPage;
+    /**
+     * The stored values, so a comparison matches the row they came from.
+     *
+     * @return array{0: string, 1: string, 2: int|string}
+     */
+    private function sortKey(object $row): array
+    {
+        $value = fn (string $column) => (string) ($row instanceof Model ? $row->getRawOriginal($column) : $row->{$column});
 
-        $rows = $rows->take($perPage);
+        return [$value('updated_at'), $value('created_at'), $row->id];
+    }
 
-        $newIds = $rows->pluck('id')->all();
+    /** @param  array{0: string, 1: string, 2: int|string}  $key */
+    private function whereSortKey(Builder $query, string $operator, string $idOperator, array $key): void
+    {
+        $table = Wirechat::conversationModelTable();
+        [$updatedAt, $createdAt, $id] = $key;
 
-        // Append only; stable
-        $this->conversationIds = array_values(array_unique([
-            ...$this->conversationIds,
-            ...$newIds,
-        ]));
+        $query->where(function ($q) use ($table, $operator, $idOperator, $updatedAt, $createdAt, $id) {
+            $q->where($table.'.updated_at', $operator, $updatedAt)
+                ->orWhere(function ($q2) use ($table, $operator, $updatedAt, $createdAt) {
+                    $q2->where($table.'.updated_at', '=', $updatedAt)
+                        ->where($table.'.created_at', $operator, $createdAt);
+                })
+                ->orWhere(function ($q3) use ($table, $idOperator, $updatedAt, $createdAt, $id) {
+                    $q3->where($table.'.updated_at', '=', $updatedAt)
+                        ->where($table.'.created_at', '=', $createdAt)
+                        ->where($table.'.id', $idOperator, $id);
+                });
+        });
+    }
 
-        // Update cursor
-        $last = $rows->last();
-        if ($last) {
-            $this->cursorUpdatedAt = (string) $last->updated_at;
-            $this->cursorCreatedAt = (string) $last->created_at;
-            $this->cursorId = $last->id;
-        }
+    /** Custom orders, subclasses and published list views keep every loaded row. */
+    private function windowed(): bool
+    {
+        return static::class === self::class
+            && ! $this->panel()->hasConversationsQueryModifier()
+            && ConversationList::usesPackageViews();
     }
 
     public function loadMore(): void
@@ -440,10 +532,51 @@ class Chats extends Component
             return;
         }
 
-        $this->previousDepth = count($this->conversationIds);
-        $this->loadConversationIds();
-        unset($this->conversations);
+        $loaded = count($this->conversationIds);
+        if ($this->windowed() && ($this->windowStart !== null || $loaded + 10 > self::WINDOW)) {
+            // Read the window again from its start: the whole of it renders.
+            $this->reloadFrom($this->windowStart, $loaded + 10);
+        } else {
+            $this->previousDepth = $loaded;
+            $this->loadConversationIds();
+            unset($this->conversations);
+        }
         $this->refreshResults('loadMore');
+    }
+
+    /** Bring back a page of the rows that paging further down dropped. */
+    public function loadNewer(): void
+    {
+        $auth = auth()->user();
+        abort_if(! $auth instanceof Model, 401);
+
+        if ($this->windowStart === null) {
+            return;
+        }
+
+        $table = Wirechat::conversationModelTable();
+        $query = $this->conversationsQuery($auth)
+            ->orderBy($table.'.updated_at')
+            ->orderBy($table.'.created_at')
+            ->orderBy($table.'.id');
+        $this->whereSortKey($query, '>', '>', $this->windowStart);
+        $newer = $this->conversationKeys($query, 11);
+
+        // With a page or less above the window, the list starts at the top again.
+        $this->reloadFrom(
+            $newer->count() > 10 ? $this->sortKey($newer[9]) : null,
+            min(self::WINDOW, count($this->conversationIds) + 10),
+        );
+        $this->refreshResults('loadNewer');
+    }
+
+    /** @param  array{0: string, 1: string, 2: int|string}|null  $start */
+    private function reloadFrom(?array $start, int $depth): void
+    {
+        $this->hardRefresh();
+        $this->windowStart = $start;
+        $this->reloadDepth = $depth;
+        $this->loadConversationIds();
     }
 
     /** A root may supply a custom iterable. Only a verified page uses the computed collection. */
@@ -555,8 +688,10 @@ class Chats extends Component
     {
         // The list may already be empty when two events arrive in one request.
         $depth = max($this->reloadDepth, count($this->conversationIds));
+        $start = $this->windowStart;
         $this->hardRefresh();
         $this->reloadDepth = $depth;
+        $this->windowStart = $start;
     }
 
     #[On('hardRefresh')]
@@ -568,6 +703,7 @@ class Chats extends Component
         $this->cursorUpdatedAt = null;
         $this->cursorCreatedAt = null;
         $this->cursorId = null;
+        $this->windowStart = null;
         $this->canLoadMore = false;
     }
 

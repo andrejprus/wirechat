@@ -4,7 +4,6 @@ namespace Wirechat\Wirechat\Livewire\Concerns;
 
 use Illuminate\Database\DetectsConcurrencyErrors;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
-use Illuminate\Support\Facades\Log;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 use Throwable;
 use Wirechat\Wirechat\Support\Enums\ToastType;
@@ -14,16 +13,6 @@ trait HandlesWirechatActionErrors
     use DetectsConcurrencyErrors;
 
     protected ?string $wirechatActionMethod = null;
-
-    /** Delivery happens after the write. A provider error can include the payload or a signed URL. */
-    protected function logDeliveryFailure(string $event, Throwable $failure): void
-    {
-        rescue(fn () => Log::error('Wirechat message delivery failed.', [
-            'event' => $event,
-            'exception' => $failure::class,
-            'code' => $failure->getCode(),
-        ]), report: false);
-    }
 
     public function callHandlesWirechatActionErrors(string $methodName): void
     {

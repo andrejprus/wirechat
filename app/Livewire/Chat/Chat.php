@@ -58,6 +58,7 @@ use Wirechat\Wirechat\Queries\MessageHistory;
 use Wirechat\Wirechat\Support\Access;
 use Wirechat\Wirechat\Support\AttachmentMeta;
 use Wirechat\Wirechat\Support\Enums\ToastType;
+use Wirechat\Wirechat\Support\MessageDelivery;
 use Wirechat\Wirechat\Support\MessageWindow;
 use Wirechat\Wirechat\View\Composers\ComponentViewData;
 
@@ -849,26 +850,18 @@ class Chat extends Component
             throw $failure;
         }
 
-        $broadcast = function (Message $message) use ($connection): void {
-            if ($connection->transactionLevel() > 0) {
-                $connection->afterCommit(fn () => $this->dispatchMessageCreatedEvent($message));
-            } else {
-                $this->dispatchMessageCreatedEvent($message);
-            }
-        };
-
         $attachmentCount = count($attachments);
         $textMessage = $messages[$attachmentCount] ?? null;
 
         // Attachment hooks run before anything from this send is added to the chat.
         foreach (array_slice($messages, 0, $attachmentCount) as $message) {
-            $broadcast($message);
+            MessageDelivery::afterCommit($message, fn () => $this->dispatchMessageCreatedEvent($message));
         }
 
         $this->pushMessages($messages);
 
         if ($textMessage !== null) {
-            $broadcast($textMessage);
+            MessageDelivery::afterCommit($textMessage, fn () => $this->dispatchMessageCreatedEvent($textMessage));
         }
     }
 
@@ -953,12 +946,12 @@ class Chat extends Component
         $this->removeMessage($message);
         $this->dispatch('refresh')->to('wirechat.chats');
 
-        $message->getConnection()->afterCommit(function () use ($message) {
+        MessageDelivery::afterCommit($message, function () use ($message) {
             try {
                 MessageDeleted::dispatch($message, $this->panel);
                 $this->notifyPendingRecipient($message);
             } catch (\Throwable $failure) {
-                $this->logDeliveryFailure(MessageDeleted::class, $failure);
+                MessageDelivery::reportFailure(MessageDeleted::class, $failure);
             }
         });
     }
@@ -1196,18 +1189,19 @@ class Chat extends Component
         }
     }
 
-    private function broadcastMessageChange(object $event): void
+    private function broadcastMessageChange(MessageUpdated|MessageReactionUpdated $event): void
     {
         if ($this->conversation->isSelf()) {
             return;
         }
 
-        // Broadcasting services may be unreachable; the change itself is already saved.
-        try {
-            broadcast($event)->toOthers();
-        } catch (\Throwable $failure) {
-            $this->logDeliveryFailure($event::class, $failure);
-        }
+        MessageDelivery::afterCommit($event->message, static function () use ($event): void {
+            try {
+                broadcast($event)->toOthers();
+            } catch (\Throwable $failure) {
+                MessageDelivery::reportFailure($event::class, $failure);
+            }
+        });
     }
 
     private function messageGroupKey(Message $message): string
@@ -1371,16 +1365,16 @@ class Chat extends Component
         $this->canLoadNewer = $newer ?? $history->after($newest->created_at, $newest->id)->exists();
         $this->canLoadMore = $this->canLoadOlder;
 
-        if (! $this->canLoadOlder || [$this->olderCreatedAt, $this->olderId] <= $this->evictedOlderFrom) {
+        $cursor = [$newest->created_at->toDateTimeString(), (int) $newest->id];
+        if ($this->evictedOlderFrom !== null && (! $this->canLoadOlder || [$this->olderCreatedAt, $this->olderId] <= $this->evictedOlderFrom)) {
             $this->evictedOlderFrom = null;
         }
-        if (! $this->canLoadNewer || [$this->newerCreatedAt, $this->newerId] >= $this->evictedNewerThrough) {
+        if ($this->evictedNewerThrough !== null && (! $this->canLoadNewer || $cursor >= $this->evictedNewerThrough)) {
             $this->evictedNewerThrough = null;
         }
 
         // The current right boundary moves backwards on eviction. Only a
         // delivery beyond the furthest fetched tuple is new to this visit.
-        $cursor = [$newest->created_at->toDateTimeString(), (int) $newest->id];
         if (! $this->canLoadNewer || $this->latestLoadedCursor === null || $cursor >= $this->latestLoadedCursor) {
             $this->latestLoadedCursor = $cursor;
             $this->hasUnfetchedTail = $this->canLoadNewer;
@@ -1556,7 +1550,7 @@ class Chat extends Component
 
             NotifyParticipants::dispatch($this->conversation, $message, $this->panel);
         } catch (\Throwable $failure) {
-            $this->logDeliveryFailure(MessageCreated::class, $failure);
+            MessageDelivery::reportFailure(MessageCreated::class, $failure);
         }
     }
 
@@ -1618,12 +1612,7 @@ class Chat extends Component
         // scroll to bottom
         $this->dispatch('scroll-bottom');
 
-        // Not before a transaction of the caller has committed.
-        if ($connection->transactionLevel() > 0) {
-            $connection->afterCommit(fn () => $this->dispatchMessageCreatedEvent($message));
-        } else {
-            $this->dispatchMessageCreatedEvent($message);
-        }
+        MessageDelivery::afterCommit($message, fn () => $this->dispatchMessageCreatedEvent($message));
     }
 
     #[On('open-attachment')]
@@ -2103,7 +2092,8 @@ class Chat extends Component
         rescue(fn () => $this->conversation->touch());
 
         if ($sender instanceof Model) {
-            event(new MessageRequestUpdated($sender, $this->conversation->id, MessageRequestStatus::ACCEPTED, $this->panel()->getId()));
+            $event = new MessageRequestUpdated($sender, $this->conversation->getKey(), MessageRequestStatus::ACCEPTED, $this->panel()->getId());
+            MessageDelivery::requestAfterCommit($this->conversation, static fn () => event($event));
         }
 
         $this->refreshConversationContext();
@@ -2119,7 +2109,7 @@ class Chat extends Component
 
         $request = $this->conversation->pendingMessageRequestFor($this->auth);
         $sender = $request?->sender;
-        $conversationId = $this->conversation->id;
+        $conversationId = $this->conversation->getKey();
 
         // Null when another tab accepted or dismissed it first.
         abort_if(
@@ -2129,7 +2119,8 @@ class Chat extends Component
         );
 
         if ($sender instanceof Model) {
-            event(new MessageRequestUpdated($sender, $conversationId, MessageRequestStatus::DISMISSED, $this->panel()->getId()));
+            $event = new MessageRequestUpdated($sender, $conversationId, MessageRequestStatus::DISMISSED, $this->panel()->getId());
+            MessageDelivery::requestAfterCommit($this->conversation, static fn () => event($event));
         }
 
         $this->dispatch('wirechat-toast', type: ToastType::Success->value, message: __('wirechat::chat.message_request.messages.dismissed'));

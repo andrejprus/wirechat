@@ -29,6 +29,7 @@ use Wirechat\Wirechat\Models\Setting;
 use Wirechat\Wirechat\Panel;
 use Wirechat\Wirechat\PanelRegistry;
 use Wirechat\Wirechat\Support\Access;
+use Wirechat\Wirechat\Support\MessageDelivery;
 
 /**
  * @property-read string|null $cover_url
@@ -189,7 +190,7 @@ trait InteractsWithWirechat
             );
 
             $conversation->createMessageRequestFor($peer, $this);
-            $connection->afterCommit(fn () => $this->dispatchMessageRequestRealtimeUpdate($peer, $conversation, MessageRequestStatus::PENDING));
+            MessageDelivery::requestAfterCommit($conversation, fn () => $this->dispatchMessageRequestRealtimeUpdate($peer, $conversation, MessageRequestStatus::PENDING));
 
             return $conversation;
         });
@@ -287,7 +288,7 @@ trait InteractsWithWirechat
         $sender = $incomingRequest->sender;
         $conversation->acceptMessageRequestFor($this, $this);
         $conversation->touch();
-        $connection->afterCommit(fn () => $this->dispatchMessageRequestRealtimeUpdate($sender, $conversation, MessageRequestStatus::ACCEPTED));
+        MessageDelivery::requestAfterCommit($conversation, fn () => $this->dispatchMessageRequestRealtimeUpdate($sender, $conversation, MessageRequestStatus::ACCEPTED));
 
         return $currentRead
             ? $conversation->newQueryWithoutScopes()->whereKey($conversation->getKey())->lockForUpdate()->first()
@@ -542,7 +543,7 @@ trait InteractsWithWirechat
             $conversation->save();
 
             if ($broadcast) {
-                $this->broadcastSentMessage($conversation, $createdMessage);
+                MessageDelivery::afterCommit($createdMessage, fn () => $this->broadcastSentMessage($conversation, $createdMessage));
             }
 
             return $createdMessage;
@@ -574,8 +575,8 @@ trait InteractsWithWirechat
             }
 
             NotifyParticipants::dispatch($conversation, $message, $panelId);
-        } catch (Throwable) {
-            //
+        } catch (Throwable $failure) {
+            MessageDelivery::reportFailure(MessageCreated::class, $failure);
         }
     }
 

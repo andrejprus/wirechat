@@ -44,6 +44,8 @@ function dialog(closedEvent: 'wireChatModalClosed' | 'chatDrawerClosed' | 'chats
     const settings = closedEvent === 'chatsDrawerClosed';
     const entriesProperty = drawer ? 'drawerComponents' : 'components';
     const activeProperty = drawer ? 'activeDrawerComponent' : 'activeComponent';
+    let stopRedirect: Stop | undefined;
+    let redirecting: Element | undefined;
 
     return component<Dialog>()({
         entriesProperty,
@@ -91,6 +93,9 @@ function dialog(closedEvent: 'wireChatModalClosed' | 'chatDrawerClosed' | 'chats
         },
         cancelPending() {
             this.generation++;
+            stopRedirect?.();
+            stopRedirect = undefined;
+            redirecting = undefined;
             this.focusObserver?.disconnect();
             this.focusObserver = null;
             if (drawer) this.stopTransition();
@@ -136,7 +141,7 @@ function dialog(closedEvent: 'wireChatModalClosed' | 'chatDrawerClosed' | 'chats
                 // A drawer losing access also sends a force-close to the shared page modal.
                 return;
             }
-            this.closeDialog(data.force, data.skipPreviousModals, data.destroySkipped);
+            this.closeDialog(data.force, data.skipPreviousModals, data.destroySkipped, target);
         },
         closingModal(eventName: string) {
             const entry = this.entries[this.activeId];
@@ -160,13 +165,20 @@ function dialog(closedEvent: 'wireChatModalClosed' | 'chatDrawerClosed' | 'chats
                 this.closeDialog(true);
             }
         },
-        closeDialog(force = false, skipPreviousModals = 0, destroySkipped = false) {
+        closeDialog(force = false, skipPreviousModals = 0, destroySkipped = false, source?: Element | null) {
             const id = this.activeId;
             const entry = this.entries[id];
             if (!this.show || !entry) return;
 
             if (entry.modalAttributes.dispatchCloseEvent === true) {
                 this.$wire.dispatch(this.closedEvent, { name: entry.name });
+            }
+
+            // Livewire can dispatch a close and redirect in the same response.
+            // A second POST from the departing page would be aborted.
+            if (source && source === redirecting) {
+                this.hide();
+                return;
             }
 
             const skip = Number.isSafeInteger(skipPreviousModals) ? Math.max(0, skipPreviousModals) : 0;
@@ -200,7 +212,27 @@ function dialog(closedEvent: 'wireChatModalClosed' | 'chatDrawerClosed' | 'chats
             this.closeOnEscapeIsForceful = attributes.closeOnEscapeIsForceful ?? false;
             this.closeOnClickAway = attributes.closeOnClickAway ?? false;
             if (drawer) this.transition(from, id, back, entry);
+            this.watchRedirect(id);
             this.focusComponent(id, back ? null : attributes.focusSetting);
+        },
+        watchRedirect(id: string) {
+            const generation = this.generation;
+            this.$nextTick(() => {
+                if (generation !== this.generation) return;
+                const key = this.$refs[id]?.firstElementChild?.getAttribute('wire:id');
+                const child = key ? window.Livewire.find(key) : undefined;
+                if (!child) return;
+
+                stopRedirect = child.interceptMessage(({ onSuccess, onFinish }) => {
+                    onSuccess(({ payload }) => {
+                        if (!payload.effects.redirect || generation !== this.generation) return;
+                        redirecting = child.$el;
+                        onFinish(() => {
+                            if (generation === this.generation) redirecting = undefined;
+                        });
+                    });
+                });
+            });
         },
         focusComponent(id: string, setting?: string | null) {
             const generation = this.generation;

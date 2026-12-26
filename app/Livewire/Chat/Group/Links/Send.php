@@ -23,6 +23,7 @@ use Wirechat\Wirechat\Models\Participant;
 use Wirechat\Wirechat\Panel;
 use Wirechat\Wirechat\Support\Access;
 use Wirechat\Wirechat\Support\Enums\ToastType;
+use Wirechat\Wirechat\Support\MessageDelivery;
 
 class Send extends ModalComponent
 {
@@ -173,18 +174,20 @@ class Send extends ModalComponent
 
             $sent++;
 
-            try {
-                broadcast(new MessageCreated($message, $this->panel()->getId()))->toOthers();
+            MessageDelivery::afterCommit($message, function () use ($member, $message): void {
+                try {
+                    broadcast(new MessageCreated($message, $this->panel()->getId()))->toOthers();
 
-                if ($message->conversation->isPrivate() && $message->conversation->hasActiveMessageRequest()) {
-                    // The recipient is not a participant yet, so the job would find nobody.
-                    broadcast(new NotifyParticipant($member, $message, $this->panel()->getId()));
-                } elseif (! $message->conversation->isSelf()) {
-                    NotifyParticipants::dispatch($message->conversation, $message, $this->panel);
+                    if ($message->conversation->isPrivate() && $message->conversation->hasActiveMessageRequest()) {
+                        // The recipient is not a participant yet, so the job would find nobody.
+                        broadcast(new NotifyParticipant($member, $message, $this->panel()->getId()));
+                    } elseif (! $message->conversation->isSelf()) {
+                        NotifyParticipants::dispatch($message->conversation, $message, $this->panel);
+                    }
+                } catch (\Throwable $failure) {
+                    MessageDelivery::reportFailure(MessageCreated::class, $failure);
                 }
-            } catch (\Throwable $failure) {
-                $this->logDeliveryFailure(MessageCreated::class, $failure);
-            }
+            });
         }
 
         // Refresh the chat list so newly created or updated DM threads show up immediately.

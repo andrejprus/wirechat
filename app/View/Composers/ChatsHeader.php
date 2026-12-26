@@ -15,22 +15,21 @@ class ChatsHeader extends Composer
     protected function data(array $data, ?Component $component): array
     {
         $component = $this->renderedBy($component, Chats::class);
-        $header = self::values($component);
-        $component->headerSignature = self::signature($component, $header);
+        $component->headerSignature = self::signature($component);
 
-        return $header;
+        return $component->listHeader;
     }
 
     /** Compare visible controls on an independent page or search result. */
-    public static function signature(Chats $component, ?array $header = null): string
+    public static function signature(Chats $component): string
     {
         return hash('xxh128', serialize([
             $component->heading, $component->createChatAction, $component->chatsSearch,
-            $component->redirectToHomeAction, app()->getLocale(), $header ?? self::values($component),
+            $component->redirectToHomeAction, app()->getLocale(), $component->listHeader,
         ]));
     }
 
-    private static function values(Chats $component): array
+    public static function values(Chats $component): array
     {
         $panel = $component->panel();
 

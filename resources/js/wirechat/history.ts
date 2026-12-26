@@ -22,12 +22,35 @@ export function wirechatHistory(el: HTMLElement, $wire: HistoryWire) {
     // dimensions and a virtual spacer can reach the bottom without the row.
     let confirmingTail = false;
     let resumeLiveEnd = false;
+    let tailInView = true;
+    let stopTailObserver: Stop | undefined;
+
     function atBottom(el: HTMLElement): boolean {
         return el.scrollHeight - el.clientHeight - el.scrollTop <= 1;
     }
 
+    // A scrollable host can clip the end of a widget while both the last
+    // row and its scroll container still fit inside the browser window.
+    // Observe the actual end against the viewport, independently of paging.
+    function observeVisibleTail(marker: Element | null, stable: () => boolean): Stop | undefined {
+        if (!marker || !('IntersectionObserver' in window)) return;
+        let stopped = false;
+        tailInView = false;
+        const observer = new IntersectionObserver(entries => {
+            const entry = entries.at(-1);
+            if (stopped || !entry) return;
+            tailInView = entry.isIntersecting && entry.intersectionRatio > 0;
+            if (stable() && (!el.clientHeight || atBottom(el))) readPosition(el);
+        }, { threshold: 0.01 });
+        observer.observe(marker);
+        return () => {
+            stopped = true;
+            observer.disconnect();
+        };
+    }
+
     function tailVisible(el: HTMLElement): boolean {
-        if (!el.clientHeight || !atBottom(el)) return false;
+        if (!tailInView || !el.clientHeight || !atBottom(el)) return false;
         const id = $wire.newerId;
         if (id == null) return true;
         const row = el.querySelector(`[data-message-id='${CSS.escape(String(id))}']`);
@@ -59,6 +82,8 @@ export function wirechatHistory(el: HTMLElement, $wire: HistoryWire) {
         el,
         init() {
             this.lastScrollTop = el.scrollTop;
+            stopTailObserver = observeVisibleTail(el.querySelector('[data-wc-history-tail]'),
+                () => !this.loadingOlder && !this.loadingNewer && !this.centering && !this.clampedByLayout());
             this.localizeChatTimes();
             this.observePrependedMessageResizes();
             if ('MutationObserver' in window) {
@@ -83,6 +108,7 @@ export function wirechatHistory(el: HTMLElement, $wire: HistoryWire) {
         },
 
         readPosition,
+        observeVisibleTail,
         onScrollToMessage(event: CustomEvent<{ id: Id }>) {
             if (event.target !== $wire.$el && event.target !== window) return;
             if (event.detail?.id != null) this.scrollToMessageCenterWithRetry(event.detail.id);
@@ -371,7 +397,13 @@ export function wirechatHistory(el: HTMLElement, $wire: HistoryWire) {
             this.highlights.forEach(timer => clearTimeout(timer));
             this.highlights.clear();
             this.localTimeObserver?.disconnect();
+            stopTailObserver?.();
             this.stopPrependResizeObserver();
+        },
+
+        clampedByLayout() {
+            const bottom = el.scrollHeight - el.clientHeight;
+            return this.lastScrollTop > bottom + 1 && Math.abs(el.scrollTop - bottom) <= 1;
         },
 
         onScroll() {
@@ -384,6 +416,12 @@ export function wirechatHistory(el: HTMLElement, $wire: HistoryWire) {
             // After the cursor changes, ignore any clamp caused by the morph.
             if ((this.loadingOlder && requestedEdge !== $wire.olderId) ||
                 (this.loadingNewer && requestedEdge !== $wire.newerId)) return;
+            // After text rewraps, a browser scroll event can arrive before
+            // ResizeObserver. Preserve the old row only at the forced limit.
+            if (this.anchorId && this.clampedByLayout()) {
+                this.queuePrependRestore();
+                return;
+            }
             // Before the first jump frame, replacing all the rows can clamp
             // scrollTop at the bottom or reset it to zero in WebKit.
             const bottom = c.scrollHeight - c.clientHeight;

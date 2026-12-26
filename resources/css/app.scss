@@ -509,6 +509,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+    [data-wc-settings-window] #chatsdrawer-container,
     [id^="chatsdrawer-container"],
     [id^="chatsdrawer-container"] > div {
         transition: none;

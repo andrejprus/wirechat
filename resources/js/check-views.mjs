@@ -41,21 +41,37 @@ function checkView(source, file, providers = new Set()) {
     const external = /<script\b[^>]*\ssrc\s*=\s*(?:"[^"]+"|'[^']+')[^>]*>\s*<\/script\s*>/gi;
     assert.doesNotMatch(markup.replace(external, ''), /<\/?script\b/i, file + ' contains a script block');
 
-    if (file.split(/[\\/]/).includes('livewire')) {
+    // Account settings and the chat loading placeholder render outside livewire/.
+    const path = file.replaceAll('\\', '/');
+    const livewireView = path.split('/').includes('livewire')
+        || path.startsWith('app/views/settings/')
+        || path.startsWith('resources/views/components/placeholders/');
+    if (livewireView) {
         for (const [, css] of markup.matchAll(/<style(?=[\s>])[^>]*>([\s\S]*?)<\/style\s*>/gi)) {
             assert.match(css, /\{\{[\s\S]+?\}\}|\{!![\s\S]+?!!\}/,
                 file + ' contains a static style block. Move it to the stylesheet.');
         }
     }
 
-    // A component's :prop can contain a PHP closure. Only inspect Alpine bindings.
-    const bindings = /\s(x-[\w.:-]+|@[\w.:-]+)\s*=\s*(["'])([\s\S]*?)\2/g;
-    for (const [, name, , expression] of markup.matchAll(bindings)) {
+    // Read each quoted attribute as a unit so comparisons inside it cannot change the tag.
+    const tokens = /<([a-z][\w.:-]*)|\s([@\w.:-]+)\s*=\s*(["'])([\s\S]*?)\3/gi;
+    let component = false;
+    for (const [, tag, name, , expression] of markup.matchAll(tokens)) {
+        if (tag) {
+            component = /^(?:x[-:]|livewire:)/i.test(tag);
+            continue;
+        }
+        if (!/^(?:x-|@|:)/.test(name)) continue;
+        // Components evaluate :prop as PHP. Blade passes ::prop through to Alpine.
+        if (component && /^:[^:]/.test(name)) continue;
         if (name === 'x-data') {
             const provider = expression.trimStart().match(/^[a-zA-Z_$][\w$]*/)?.[0];
             if (provider) assert.ok(providers.has(provider), file + ' uses unknown Alpine provider ' + provider);
         }
-        assert.doesNotMatch(expression, /\)\s*\{|(?<!@)\b(?:if|for|while|function)\s*\(|(?:\)|\b\w+)\s*=>|;\s*\S/,
+        // A semicolon in an escaped operator or a quoted CSS value is not a statement boundary.
+        const code = expression.replaceAll('&lt;', '<').replaceAll('&gt;', '>').replaceAll('&amp;', '&')
+            .replace(/'(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*"/g, "''");
+        assert.doesNotMatch(code, /\)\s*\{|(?<!@)\b(?:if|for|while|function)\s*\(|(?:\)|\b\w+)\s*=>|;\s*\S/,
             file + ' ' + name + ' should call a TypeScript method');
     }
 }
@@ -77,7 +93,24 @@ test('rejects inline scripts, HTML handlers, callbacks and method bodies', () =>
     ]) assert.throws(() => checkView(example, 'example'), assert.AssertionError, example);
     checkView('<script src="local.js" data-navigate-once></script><div @click="toggle($event)">', 'example');
     checkView('<div x-on:click="open({ @if($id) id: @js($id) @endif })">', 'example');
+});
+
+test('checks Alpine shorthand without treating server-side component parameters as JavaScript', () => {
+    for (const markup of [
+        '<div :class="rows.map(row => row.name)">',
+        '<button :title="rows.map(row =&gt; row.name)">',
+        "<button :disabled='validate(); submit()'>",
+        `<div :style="prepare('width; height'); apply()">`,
+        '<x-wirechat::row :label="$row->name" ::class="rows.map(row => row.name)" />',
+        '<x-row :selected="$active"><span :title="items.map(item => item.title)"></span></x-row>',
+    ]) assert.throws(() => checkView(markup, 'example'), /should call a TypeScript method/, markup);
+    checkView('<button :disabled="sending || !ready" :class="buttonClasses()">', 'example');
+    checkView('<button :disabled="sending &amp;&amp; count &gt; 0">', 'example');
+    checkView(`<div :style="'width: ' + width + 'px; height: ' + height + 'px'">`, 'example');
+    checkView('<x-wirechat::row :label="$item->name" ::class="rowClasses()" />', 'example');
     checkView('<x-row :selected="$items->contains(fn ($item) => $item->active)" />', 'example');
+    checkView('<x:row :visible="$count < $limit" :items="$items->map(fn ($item) => $item->name)" />', 'example');
+    checkView('<livewire:wirechat.chat :items="$items->filter(fn ($item) => $item->active)" />', 'example');
 });
 
 test('rejects static style blocks in Livewire views while allowing runtime values', () => {
@@ -93,6 +126,18 @@ test('rejects static style blocks in Livewire views while allowing runtime value
     checkView(dynamic + '<div style="color: {{ $color }}" x-bind:style="position"></div>', file);
     checkView('{{-- ' + styles + ' --}}', file);
     checkView(styles, 'app/views/auth/layout.blade.php');
+});
+
+test('includes Livewire settings and placeholders outside livewire directories in the style check', () => {
+    for (const file of [
+        'app/views/settings/profile.blade.php',
+        'app\\views\\settings\\chat-appearance.blade.php',
+        'app/views/settings/photo.blade.php',
+        'resources/views/components/placeholders/chat.blade.php',
+    ]) {
+        assert.throws(() => checkView('<style>.profile { display: grid }</style>', file), /static style block/, file);
+        checkView('<div style="--wc-color: {{ $color }}"></div>', file);
+    }
 });
 
 test('checks named Alpine providers against the TypeScript entries', async () => {

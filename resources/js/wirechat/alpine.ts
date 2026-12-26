@@ -5,12 +5,22 @@ export type Stop = () => void;
 
 type Provider = (...args: never[]) => object;
 
+interface LivewireChild {
+    $el: HTMLElement;
+    panel?: string;
+    $dispatchSelf(name: string, detail: object): void;
+    interceptMessage(callback: (hooks: {
+        onSuccess(handler: (response: { payload: { effects: { redirect?: string } } }) => void): void;
+        onFinish(handler: Stop): void;
+    }) => void): Stop;
+}
+
 declare global {
     interface Window {
         Alpine?: { data(name: string, factory: Provider): void };
         Echo?: Echo<'reverb'>;
         Livewire: {
-            find(id: string): { $el: HTMLElement; panel?: string; $dispatchSelf(name: string, detail: object): void } | undefined;
+            find(id: string): LivewireChild | undefined;
             dispatch(name: string, detail?: object): void;
         };
     }

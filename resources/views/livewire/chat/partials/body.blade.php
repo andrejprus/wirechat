@@ -373,4 +373,6 @@
 
     @endif
 
+    {{-- Cancel the flex gap and the marker's height to preserve the scroll range. --}}
+    <div wire:key="history-tail" data-wc-history-tail aria-hidden="true" class="pointer-events-none -mt-1 -mb-px h-px shrink-0"></div>
 </main>
