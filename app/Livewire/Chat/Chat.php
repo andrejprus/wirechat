@@ -339,7 +339,7 @@ class Chat extends Component
     {
         abort_unless($this->panel()->hasMessageReplyAction(), 403);
 
-        $messageId = decrypt($id);
+        $messageId = $this->decryptClientValue($id);
 
         $message = Wirechat::messageModelClass()::where('id', $messageId)
             ->where('conversation_id', $this->conversation->id)
@@ -893,7 +893,7 @@ class Chat extends Component
     {
         abort_unless($this->panel()->hasDeleteMessageActions(), 403);
 
-        $messageId = decrypt($id);
+        $messageId = $this->decryptClientValue($id);
 
         $message = Wirechat::messageModelClass()::where('id', $messageId)->firstOrFail();
 
@@ -921,7 +921,7 @@ class Chat extends Component
     {
         abort_unless($this->panel()->hasDeleteMessageActions(), 403);
 
-        $messageId = decrypt($id);
+        $messageId = $this->decryptClientValue($id);
 
         $message = Wirechat::messageModelClass()::where('id', $messageId)->firstOrFail();
         $authParticipant = $this->conversation->participant($this->auth);
@@ -1125,7 +1125,7 @@ class Chat extends Component
         abort_unless($this->auth->belongsToConversation($this->conversation), 403);
 
         /** @var Message $message */
-        $message = $this->conversation->messages()->whereKey(decrypt($id))->firstOrFail();
+        $message = $this->conversation->messages()->whereKey($this->decryptClientValue($id))->firstOrFail();
 
         return $message;
     }
