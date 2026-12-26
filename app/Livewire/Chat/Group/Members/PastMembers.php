@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Collection;
 use Livewire\Attributes\Locked;
 use Wirechat\Wirechat\Enums\Actions;
+use Wirechat\Wirechat\Livewire\Concerns\BoundsPageSize;
 use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
 use Wirechat\Wirechat\Livewire\Concerns\ModalComponent;
 use Wirechat\Wirechat\Livewire\Concerns\NormalizesSearch;
@@ -19,6 +20,7 @@ use Wirechat\Wirechat\Support\Access;
 
 class PastMembers extends ModalComponent
 {
+    use BoundsPageSize;
     use HasPanel;
     use NormalizesSearch;
     use ReauthorizesDialog;
@@ -64,6 +66,8 @@ class PastMembers extends ModalComponent
     public function mount(): void
     {
         $this->initializePanel($this->panel);
+        $this->perPage = $this->boundedPageSize('perPage');
+        $this->page = 1;
 
         abort_unless(auth()->check(), 401);
         abort_unless(auth()->user()->belongsToConversation($this->conversation), 403, __('wirechat::errors.resource_forbidden'));

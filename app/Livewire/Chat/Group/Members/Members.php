@@ -10,6 +10,7 @@ use Livewire\WithFileUploads;
 use Livewire\WithPagination;
 use Wirechat\Wirechat\Enums\ParticipantRole;
 use Wirechat\Wirechat\Facades\Wirechat;
+use Wirechat\Wirechat\Livewire\Concerns\BoundsPageSize;
 use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
 use Wirechat\Wirechat\Livewire\Concerns\ModalComponent;
 use Wirechat\Wirechat\Livewire\Concerns\NormalizesSearch;
@@ -28,6 +29,7 @@ use Wirechat\Wirechat\View\Composers\ComponentViewData;
 #[On('refresh')]
 class Members extends ModalComponent
 {
+    use BoundsPageSize;
     use HasPanel;
     use NormalizesSearch;
     use RateLimitsActions;
@@ -283,6 +285,7 @@ class Members extends ModalComponent
     public function mount(Conversation $conversation)
     {
         $this->initializePanel($this->panel);
+        $this->perPage = $this->boundedPageSize('perPage');
         abort_unless(auth()->check(), 401);
 
         $this->conversation = $conversation->load('group')->loadCount('participants');
