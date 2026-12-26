@@ -14,7 +14,7 @@
       <div :class="chatIsOpen && 'hidden @3xl:grid'" class="relative  w-full h-full  @3xl:w-[360px] @5xl:w-[400px] @7xl:w-[450px] shrink-0 overflow-y-auto  ">
           <livewire:wirechat.chats wire:key="widget-chat-list" :widget="true" :panel="$this->panel" :class="' @3xl:border-r border-zinc-200 dark:border-zinc-700  ' .$this->chatsClass" :styles="$this->chatsStyles" />
       </div>
-      <main
+      <div
            x-data="ChatWidget()"
            x-on:active-chat-widget-component-changed.camel.window="onWidgetChange($event)"
            x-on:close-chat.window="onWidgetClose($event)"
@@ -52,11 +52,11 @@
                     <span class="grid size-16 place-items-center rounded-full bg-primary-500/10 text-primary-600 dark:text-primary-400">
                         <x-wirechat::icons.message-plus-circle class="size-7 dark:text-primary-400!" />
                     </span>
-                    <h4 class="max-w-xs text-[15px] font-medium text-zinc-600 dark:text-zinc-300">@lang('wirechat::widgets.wirechat.messages.welcome')</h4>
+                    <p class="max-w-xs text-[15px] font-medium text-zinc-600 dark:text-zinc-300">@lang('wirechat::widgets.wirechat.messages.welcome')</p>
                 </div>
 
             </div>
-      </main>
+      </div>
   </div>
 
 

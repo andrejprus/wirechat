@@ -1,4 +1,4 @@
-<main
+<div
     x-ref="main-chat-body"
     @unless ($this->isWidget()) data-wc-chat-history @endunless
     x-data="wirechatHistory($el, $wire)"
@@ -105,7 +105,7 @@
 
 
 
-                                    <h6 class="text-xs text-gray-500 dark:text-gray-300 px-2">
+                                    <p class="text-xs text-gray-500 dark:text-gray-300 px-2">
                                         @if ($parent?->ownedBy($this->auth) && $message?->ownedBy($this->auth))
                                             {{ __('wirechat::chat.labels.you_replied_to_yourself') }}
                                         @elseif ($parent?->ownedBy($this->auth))
@@ -115,7 +115,7 @@
                                         @else
                                             {{ __('wirechat::chat.labels.participant_replied_other_participant', ['sender' => $sender, 'receiver' => $receiver]) }}
                                         @endif
-                                    </h6>
+                                    </p>
 
 
 
@@ -375,4 +375,4 @@
 
     {{-- Cancel the flex gap and the marker's height to preserve the scroll range. --}}
     <div wire:key="history-tail" data-wc-history-tail aria-hidden="true" class="pointer-events-none -mt-1 -mb-px h-px shrink-0"></div>
-</main>
+</div>

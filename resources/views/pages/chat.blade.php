@@ -1,6 +1,7 @@
 @extends(\Wirechat\Wirechat\Facades\Wirechat::currentPanel()->getLayout())
 
 @section('content')
+    <h1 class="sr-only">{{ __('wirechat::chats.labels.heading') }}</h1>
 
     <div  class="w-full flex min-h-full h-full rounded-lg" >
         <aside data-wc-chat-list-pane class="hidden md:grid">
@@ -10,9 +11,9 @@
         </aside>
 
 
-        <main  class="  grid  w-full  grow  h-full min-h-min relative overflow-y-auto"  style="contain:content">
+        <div  class="  grid  w-full  grow  h-full min-h-min relative overflow-y-auto"  style="contain:content">
             <livewire:wirechat.chat :panel="$panel" conversation="{{request()->conversation}}"/>
-        </main>
+        </div>
 
     </div>
 @endsection

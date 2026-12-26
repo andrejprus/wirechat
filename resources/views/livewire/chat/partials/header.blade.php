@@ -55,11 +55,11 @@
                             <x-wirechat::avatar disappearing="{{ $conversation->hasDisappearingTurnedOn() }}"
                                 :group="false" :src="$receiver?->wirechat_avatar_url ?? null"
                                 class="h-8 w-8 lg:w-10 lg:h-10 " />
-                            <h6 class="font-semibold text-[15px] text-zinc-900 dark:text-white w-full truncate">
+                            <span class="font-semibold text-[15px] text-zinc-900 dark:text-white w-full truncate">
                                 {{ $receiver?->wirechat_name }} @if ($conversation->isSelfConversation())
                                     ({{ __('wirechat::chat.labels.you') }})
                                 @endif
-                            </h6>
+                            </span>
                         </div>
                     @else
                         <x-wirechat::actions.show-chat-info

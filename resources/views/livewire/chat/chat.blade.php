@@ -9,6 +9,12 @@
     {{-- Inside the root element: anything before it confuses Livewire when the chat is a child. --}}
     @include('wirechat::livewire.recheck-access')
 
+    <div data-wc-incoming role="status" aria-live="polite" aria-atomic="true" class="sr-only">
+        @isset($incomingMessageId)
+            <span wire:key="incoming-{{ $incomingMessageId }}">{{ __('wirechat::chats.settings.notifications.preview_disabled.private_title') }}</span>
+        @endisset
+    </div>
+
     <div class=" flex flex-col  grow h-full   relative ">
         {{-- ---------- --}}
         {{-- --Header-- --}}

@@ -20,7 +20,7 @@ class ConversationList extends Composer
     public static function usesPackageViews(): bool
     {
         $finder = view()->getFinder();
-        foreach (['chats', 'partials.results', 'partials.list', 'partials.page', 'partials.rows', 'partials.message-body', 'partials.load-newer-button'] as $name) {
+        foreach (['chats', 'partials.results', 'partials.list', 'partials.page', 'partials.rows', 'partials.row', 'partials.message-body', 'partials.load-newer-button'] as $name) {
             $shipped = self::DIRECTORY.str_replace('.', '/', $name).'.blade.php';
             if (realpath($finder->find('wirechat::livewire.chats.'.$name)) !== realpath($shipped)) {
                 return false;
@@ -103,6 +103,7 @@ class ConversationList extends Composer
                 },
                 'lastMessage' => $lastMessage,
                 'belongsToAuth' => $lastMessage?->belongsToAuth(),
+                'unreadIndicatorType' => $type,
                 'unreadIndicatorCount' => $count,
                 'hasUnreadMessages' => $hasUnread,
                 'unreadIndicatorKey' => $count ?? (int) $hasUnread,

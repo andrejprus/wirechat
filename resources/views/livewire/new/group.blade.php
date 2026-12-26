@@ -67,7 +67,7 @@
 
                 </header>
 
-                <main class="my-5">
+                <div class="my-5">
                     <div class=" my-auto flex flex-col gap-y-2">
 
                         <label class="my-2" for="description">@lang('wirechat::new.group.inputs.description.label')</label>
@@ -85,11 +85,11 @@
 
                     </div>
 
-                </main>
+                </div>
 
                 <footer class="flex gap-4 justify-end mt-auto">
                     <x-wirechat::actions.close-modal>
-                        <button type="button" dusk="cancel_create_new_group_button"class="font-bold cursor-pointer hover:bg-[var(--wc-light-secondary)] dark:hover:bg-[var(--wc-dark-secondary)] p-3 px-4 rounded-xl ">
+                        <button type="button" dusk="cancel_create_new_group_button" class="font-bold cursor-pointer hover:bg-[var(--wc-light-secondary)] dark:hover:bg-[var(--wc-dark-secondary)] p-3 px-4 rounded-xl ">
                             @lang('wirechat::new.group.actions.cancel.label')
                         </button>
                     </x-wirechat::actions.close-modal>

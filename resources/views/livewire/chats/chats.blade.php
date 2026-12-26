@@ -13,7 +13,7 @@
 
     @includeWhen($createChatAction || $chatsSearch || $redirectToHomeAction || ! empty($heading) || $this->panel()->hasSettings(), 'wirechat::livewire.chats.partials.header')
 
-    <main x-ref="chatList"
+    <div x-ref="chatList"
           @scroll.self.debounce="loadMoreIfNeeded($el)"
           id="{{ $this->wirechatElementId('wirechat-chats-scrollable-container') }}"
           wire:navigate:scroll
@@ -24,7 +24,7 @@
         @island(name: 'conversation-results', always: true)
             @include('wirechat::livewire.chats.partials.results', $this->conversationResults($onlyResults ?? false))
         @endisland
-    </main>
+    </div>
 
     <livewire:wirechat.chats.drawer :panel="$this->panel" :embedded="$this->isWidget()" wire:key="chats-drawer" />
 

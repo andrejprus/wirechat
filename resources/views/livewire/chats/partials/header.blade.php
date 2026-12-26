@@ -34,7 +34,7 @@
             {{-- Panel-action:Create Chat Action--}}
             @if ($createChatAction)
             <x-wirechat::actions.new-chat widget="{{$this->isWidget()}}" panel="{{$this->panel}}" >
-                <button type="button" aria-label="{{ __('wirechat::chat.accessibility.new_chat') }}" id="{{ $this->wirechatElementId('open-new-chat-modal-button') }}" class="hover:bg-zinc-50 dark:hover:bg-zinc-800 rounded-full p-2 px-2.5 transition-colors shrink-0 flex  items-center focus:outline-hidden">
+                <button type="button" aria-label="{{ __('wirechat::chat.accessibility.new_chat') }}" id="{{ $this->wirechatElementId('open-new-chat-modal-button') }}" class="hover:bg-zinc-50 dark:hover:bg-zinc-800 rounded-full p-2 px-2.5 transition-colors shrink-0 flex  items-center outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500">
                          <x-wirechat::icon
                                 :icon="$this->panel()->createChatActionIcon()"
                                 default="wirechat::icons.message-plus-circle"

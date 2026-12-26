@@ -153,6 +153,8 @@ class Chat extends Component
 
     private bool $windowChanged = false;
 
+    private ?int $incomingMessageId = null;
+
     private bool $conversationUnavailable = false;
 
     private bool $readAccessChecked = false;
@@ -323,6 +325,7 @@ class Chat extends Component
             }
         }
 
+        $this->incomingMessageId = $messageId;
         $this->markLoadedTailRead();
 
         $this->dispatch('refresh')->to('wirechat.chats');
@@ -2249,7 +2252,12 @@ class Chat extends Component
         // days. Renderless downloads do not need the message graph.
         $this->loadWindowRelations();
 
-        return ['hasEmojiPicker' => $this->panel()->hasEmojiPicker()];
+        return [
+            'hasEmojiPicker' => $this->panel()->hasEmojiPicker(),
+            'incomingMessageId' => $this->incomingMessageId !== null && $this->flattenLoadedMessages()->contains('id', $this->incomingMessageId)
+                ? $this->incomingMessageId
+                : null,
+        ];
     }
 
     protected function liveScopes(): array

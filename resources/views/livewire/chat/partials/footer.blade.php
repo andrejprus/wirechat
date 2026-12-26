@@ -4,9 +4,9 @@
         <div class="border-t border-zinc-200 bg-zinc-50 px-4 py-4 dark:border-zinc-700 dark:bg-zinc-900">
             <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                    <h6 class="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+                    <h2 class="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
                         {{ __('wirechat::chat.message_request.labels.heading') }}
-                    </h6>
+                    </h2>
                     <p class="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
                         {{ __('wirechat::chat.message_request.labels.description') }}
                     </p>
