@@ -16,6 +16,8 @@ use Wirechat\Wirechat\Support\Access;
 
 trait InteractsWithAttachmentDownloads
 {
+    use DecryptsClientValues;
+
     /**
      * Download an attachment by encrypted ID.
      *
@@ -25,7 +27,7 @@ trait InteractsWithAttachmentDownloads
     #[Renderless]
     public function download(string $encryptedId): StreamedResponse
     {
-        return $this->completeDownload((int) decrypt($encryptedId));
+        return $this->completeDownload((int) $this->decryptClientValue($encryptedId));
     }
 
     protected function completeDownload(int $attachmentId): StreamedResponse
