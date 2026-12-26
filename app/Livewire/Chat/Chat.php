@@ -46,6 +46,7 @@ use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
 use Wirechat\Wirechat\Livewire\Concerns\InteractsWithAttachmentDownloads;
 use Wirechat\Wirechat\Livewire\Concerns\InteractsWithUI;
 use Wirechat\Wirechat\Livewire\Concerns\ReceivesLiveUpdates;
+use Wirechat\Wirechat\Livewire\Concerns\RechecksOpenChat;
 use Wirechat\Wirechat\Livewire\Concerns\Widget;
 use Wirechat\Wirechat\Models\Attachment;
 use Wirechat\Wirechat\Models\Conversation;
@@ -77,6 +78,7 @@ class Chat extends Component
     use InteractsWithAttachmentDownloads;
     use InteractsWithUI;
     use ReceivesLiveUpdates;
+    use RechecksOpenChat;
     use Widget;
     use WithFileUploads;
     use WithPagination;
@@ -1768,6 +1770,12 @@ class Chat extends Component
         return view('wirechat::components.placeholders.chat');
     }
 
+    /**
+     * Empty, for subclasses that call parent::hydrate(). Untyped, so theirs may
+     * be typed or not. The re-check is a trait hook.
+     */
+    public function hydrate() {}
+
     public function mount($conversation = null)
     {
         $this->initializePanel($this->panel);
@@ -2184,7 +2192,7 @@ class Chat extends Component
         return in_array($methodName, ['acceptMessageRequest', 'dismissMessageRequest'], true);
     }
 
-    public function hydrate(): void
+    protected function recheckOpenChat(): void
     {
         $this->initializePanel($this->panel);
         if (! $this->restoreAccessibleConversation()) {
