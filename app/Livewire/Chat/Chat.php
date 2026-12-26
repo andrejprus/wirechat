@@ -41,6 +41,7 @@ use Wirechat\Wirechat\Helpers\Helper;
 use Wirechat\Wirechat\Helpers\MorphClassResolver;
 use Wirechat\Wirechat\Jobs\NotifyParticipants;
 use Wirechat\Wirechat\Livewire\Chats\Chats;
+use Wirechat\Wirechat\Livewire\Concerns\ChecksUploadProperties;
 use Wirechat\Wirechat\Livewire\Concerns\HandlesWirechatActionErrors;
 use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
 use Wirechat\Wirechat\Livewire\Concerns\InteractsWithAttachmentDownloads;
@@ -73,6 +74,7 @@ use Wirechat\Wirechat\View\Composers\ComponentViewData;
 #[On('refresh')]
 class Chat extends Component
 {
+    use ChecksUploadProperties;
     use HandlesWirechatActionErrors;
     use HasPanel;
     use InteractsWithAttachmentDownloads;
