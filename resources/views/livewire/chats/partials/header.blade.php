@@ -112,7 +112,7 @@
                     </svg>
                 </label>
 
-                <input aria-label="{{ __('wirechat::chat.accessibility.search_conversations') }}" id="{{ $this->wirechatElementId('chats-search-field') }}" name="chats_search" maxlength="100" type="search" wire:model.live.debounce='search'
+                <input aria-label="{{ __('wirechat::chat.accessibility.search_conversations') }}" id="{{ $this->wirechatElementId('chats-search-field') }}" name="chats_search" maxlength="100" type="search" wire:model.live.debounce.300ms='search'
                     placeholder="{{ __('wirechat::chats.inputs.search.placeholder')  }}" autocomplete="off"
                     class="wc-input min-w-0 flex-1 border-0 py-2 text-sm bg-transparent dark:bg-transparent dark:text-white outline-hidden focus:outline-hidden focus:ring-0 focus:shadow-none hover:ring-0">
 

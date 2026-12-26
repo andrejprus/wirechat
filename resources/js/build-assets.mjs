@@ -1,5 +1,5 @@
-// Builds the package's TypeScript and local dependencies into dist/
-// (committed; published with `vendor:publish --tag=wirechat-assets`).
+// Include the generated dist/ directory in the release. Applications install
+// these prebuilt files with `vendor:publish --tag=wirechat-assets`.
 import { mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';

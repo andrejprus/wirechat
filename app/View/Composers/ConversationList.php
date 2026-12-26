@@ -116,6 +116,10 @@ class ConversationList extends Composer
             ];
         }
 
-        return ['unreadIndicatorType' => $type, 'conversationRows' => $rows];
+        return [
+            'unreadIndicatorType' => $type,
+            'conversationRows' => $rows,
+            'inheritRowContext' => ! self::usesPackageViews(),
+        ];
     }
 }

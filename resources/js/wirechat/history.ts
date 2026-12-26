@@ -5,6 +5,8 @@ interface HistoryWire {
     $el: HTMLElement;
     canLoadNewer: boolean;
     canLoadOlder: boolean;
+    hasUnfetchedTail: boolean;
+    anchorId: Id | null;
     olderId: Id | null;
     newerId: Id | null;
     loadNewer(): Promise<void>;
@@ -23,6 +25,7 @@ export function wirechatHistory(el: HTMLElement, $wire: HistoryWire) {
     let confirmingTail = false;
     let resumeLiveEnd = false;
     let tailInView = true;
+    let clippedEnd: Id | null = null;
     let stopTailObserver: Stop | undefined;
 
     function atBottom(el: HTMLElement): boolean {
@@ -32,15 +35,29 @@ export function wirechatHistory(el: HTMLElement, $wire: HistoryWire) {
     // A scrollable host can clip the end of a widget while both the last
     // row and its scroll container still fit inside the browser window.
     // Observe the actual end against the viewport, independently of paging.
-    function observeVisibleTail(marker: Element | null, stable: () => boolean): Stop | undefined {
+    function observeVisibleTail(marker: Element | null, stable: () => boolean, recover: Stop): Stop | undefined {
         if (!marker || !('IntersectionObserver' in window)) return;
         let stopped = false;
         tailInView = false;
         const observer = new IntersectionObserver(entries => {
             const entry = entries.at(-1);
             if (stopped || !entry) return;
+            const wasVisible = tailInView;
             tailInView = entry.isIntersecting && entry.intersectionRatio > 0;
-            if (stable() && (!el.clientHeight || atBottom(el))) readPosition(el);
+            if (el.clientHeight && (!stable() || !atBottom(el))) return;
+
+            // The host can return to a list already at its maximum scrollTop.
+            // Recover only new deliveries at the very same live edge, using
+            // the normal guarded append so the reader keeps their place.
+            const live = document.visibilityState === 'visible' && $wire.anchorId == null;
+            if (wasVisible && !tailInView && live && !$wire.readingHistory && !$wire.canLoadNewer) {
+                clippedEnd = $wire.newerId;
+            }
+            const missed = live && clippedEnd != null && clippedEnd === $wire.newerId &&
+                $wire.canLoadNewer && $wire.hasUnfetchedTail && tailVisible(el);
+            if (tailInView) clippedEnd = null;
+            readPosition(el);
+            if (missed) recover();
         }, { threshold: 0.01 });
         observer.observe(marker);
         return () => {
@@ -64,6 +81,7 @@ export function wirechatHistory(el: HTMLElement, $wire: HistoryWire) {
 
     function readPosition(el: HTMLElement) {
         if (!el?.isConnected) return;
+        if (!atBottom(el)) clippedEnd = null;
         const hidden = document.visibilityState !== 'visible';
         // A delivery while hidden can set canLoadNewer. Resume the normal
         // reconnect path only if this reader had been following the end.
@@ -83,7 +101,8 @@ export function wirechatHistory(el: HTMLElement, $wire: HistoryWire) {
         init() {
             this.lastScrollTop = el.scrollTop;
             stopTailObserver = observeVisibleTail(el.querySelector('[data-wc-history-tail]'),
-                () => !this.loadingOlder && !this.loadingNewer && !this.centering && !this.clampedByLayout());
+                () => !this.loadingOlder && !this.loadingNewer && !this.centering && !this.clampedByLayout(),
+                () => this.loadNewerIfNeeded());
             this.localizeChatTimes();
             this.observePrependedMessageResizes();
             if ('MutationObserver' in window) {

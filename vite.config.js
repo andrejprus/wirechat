@@ -4,10 +4,16 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
 
+const manifest = 'manifest.json';
+
 // Write into a fresh directory on the same filesystem. Even an unchanged
 // hashed script can otherwise be truncated while an open page is loading it.
 function publishApplication() {
     let destination, pending;
+    const cleanup = () => {
+        if (pending) rmSync(pending, { recursive: true, force: true });
+        pending = undefined;
+    };
     return {
         name: 'wirechat-publish-application',
         apply: (config, env) => env.command === 'build' && config.build?.write !== false,
@@ -23,16 +29,14 @@ function publishApplication() {
                 mkdirSync(dirname(path), { recursive: true });
                 renameSync(join(options.dir, file), path);
             };
-            const manifest = 'manifest.json';
             for (const file of Object.keys(bundle)) {
                 if (file !== manifest) publish(file);
             }
             // Only advertise the new URLs after all chunks and styles are ready.
             publish(manifest);
+            cleanup();
         },
-        closeBundle() {
-            if (pending) rmSync(pending, { recursive: true, force: true });
-        },
+        closeBundle: cleanup,
     };
 }
 
@@ -51,7 +55,7 @@ export default defineConfig({
         outDir: 'public/build',
         // Pages already rendered by Blade can still request the previous hashed files.
         emptyOutDir: false,
-        manifest: 'manifest.json',
+        manifest,
         rollupOptions: {
             input: ['resources/css/application.scss', 'resources/js/app.js', 'resources/js/auth.ts', 'resources/js/profile.ts'],
         },
