@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Js;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use League\Flysystem\FilesystemException;
@@ -1794,23 +1795,20 @@ class Chat extends Component
             return $this->navigateToChat($conversation->id);
         }
 
-        // Non-member: surface the lobby directly. The public preview page is
-        // only needed for cold-start entries (browser nav from outside the app).
-        // Note: dispatch via the JS bridge (matching the rest of the codebase's
-        // `Livewire.dispatch(...)` pattern) so the global Modal listener — which
-        // is registered by `@wirechatAssets` on the host layout — actually
-        // catches it. PHP `$this->dispatch` does not consistently propagate
-        // across the parent/child boundary used by the modal stack.
-        $payload = json_encode([
-            'component' => 'wirechat.chat.group.join.lobby',
-            'arguments' => [
-                'token' => $token,
-                'panel' => $panel->getId(),
-                'widget' => $this->isWidget(),
-            ],
-        ], JSON_THROW_ON_ERROR);
+        // A shared page modal must return the joined group to the originating widget.
+        $arguments = Js::encode([
+            'token' => $token,
+            'panel' => $panel->getId(),
+            'widget' => $this->isWidget(),
+        ]);
 
-        $this->js("Livewire.dispatch('openWirechatModal', {$payload})");
+        $this->js(<<<JS
+            Livewire.dispatch('openWirechatModal', {
+                component: 'wirechat.chat.group.join.lobby',
+                arguments: {$arguments},
+                modalAttributes: { widgetId: \$wire.\$el.closest('[data-wc-widget]')?.getAttribute('wire:id') }
+            })
+            JS);
 
         return null;
     }

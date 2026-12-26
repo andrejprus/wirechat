@@ -226,6 +226,8 @@ final readonly class LookupIndexes
 
     private function postgresParts(string $schema, string $table): array
     {
+        // indnatts also exists on PostgreSQL 10. INCLUDE parts on newer
+        // servers have no indclass entry, so cannot satisfy opcdefault.
         return $this->db->select(<<<'SQL'
             select i.relname as idx, a.attname as col, k.indisunique as is_unique,
                    (k.indoption[p.n - 1] & 1) as descending, obj_description(i.oid, 'pg_class') as marker,
@@ -235,7 +237,7 @@ final readonly class LookupIndexes
               from pg_index k join pg_class t on t.oid = k.indrelid
               join pg_namespace s on s.oid = t.relnamespace
               join pg_class i on i.oid = k.indexrelid join pg_am am on am.oid = i.relam
-              cross join generate_series(1, k.indnkeyatts) as p(n)
+              cross join generate_series(1, k.indnatts) as p(n)
               left join pg_attribute a on a.attrelid = t.oid and a.attnum = k.indkey[p.n - 1]
               left join pg_opclass c on c.oid = k.indclass[p.n - 1]
              where s.nspname = ? and t.relname = ?

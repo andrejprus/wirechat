@@ -68,7 +68,7 @@ final readonly class UnreadMessages
             ->whereIsNotOwnedBy($this->reader)
             ->whereColumn($messages.'.conversation_id', $participants.'.conversation_id');
         if ($indicator) {
-            if ($history->getConnection()->getDriverName() === 'mysql') {
+            if ($history->getModel()->getConnection()->getDriverName() === 'mysql') {
                 // This key is constant for each marker. Keep MySQL's backward scan.
                 $history->orderByDesc($messages.'.conversation_id');
             }
