@@ -12,6 +12,7 @@ use Wirechat\Wirechat\Enums\ParticipantRole;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
 use Wirechat\Wirechat\Livewire\Concerns\ModalComponent;
+use Wirechat\Wirechat\Livewire\Concerns\NormalizesSearch;
 use Wirechat\Wirechat\Livewire\Concerns\RateLimitsActions;
 use Wirechat\Wirechat\Livewire\Concerns\ReauthorizesDialog;
 use Wirechat\Wirechat\Livewire\Concerns\ReceivesLiveUpdates;
@@ -28,6 +29,7 @@ use Wirechat\Wirechat\View\Composers\ComponentViewData;
 class Members extends ModalComponent
 {
     use HasPanel;
+    use NormalizesSearch;
     use RateLimitsActions;
     use ReauthorizesDialog;
     use ReceivesLiveUpdates;

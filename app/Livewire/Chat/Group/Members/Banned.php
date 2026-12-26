@@ -7,6 +7,7 @@ use Livewire\Attributes\Locked;
 use Wirechat\Wirechat\Enums\Actions;
 use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
 use Wirechat\Wirechat\Livewire\Concerns\ModalComponent;
+use Wirechat\Wirechat\Livewire\Concerns\NormalizesSearch;
 use Wirechat\Wirechat\Livewire\Concerns\ReauthorizesDialog;
 use Wirechat\Wirechat\Livewire\Concerns\ReceivesLiveUpdates;
 use Wirechat\Wirechat\Models\Conversation;
@@ -19,6 +20,7 @@ use Wirechat\Wirechat\Support\Enums\ToastType;
 class Banned extends ModalComponent
 {
     use HasPanel;
+    use NormalizesSearch;
     use ReauthorizesDialog;
     use ReceivesLiveUpdates;
 
