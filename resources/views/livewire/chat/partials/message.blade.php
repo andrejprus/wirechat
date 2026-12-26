@@ -41,7 +41,7 @@
 
 <pre
     dusk="message-text"
-    class="whitespace-pre-wrap tracking-normal wrap-anywhere font-normal text-base dark:text-white lg:tracking-normal"
+    class="wc-message-text whitespace-pre-wrap tracking-normal wrap-anywhere font-normal text-base dark:text-white lg:tracking-normal"
     style="font-family: inherit;">@foreach ($segments as $segment)@if ($segment['is_link'])@if ($segment['is_invite'])<button
                 dusk="message-invite-action"
                 type="button"

@@ -1,4 +1,5 @@
-// Alpine ships with Livewire. The application only adds the Echo client for Laravel Reverb.
+// Alpine ships with Livewire. The application registers its own chat preferences.
+import './chat-appearance';
 import Echo from 'laravel-echo';
 import Pusher from 'pusher-js';
 

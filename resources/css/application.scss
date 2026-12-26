@@ -6,6 +6,7 @@
  */
 @import 'tailwindcss/index.css';
 @import url('./app.scss');
+@import url('./chat-appearance.scss');
 
 @source '../../app/views/**/*.blade.php';
 

@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Http\Middleware\BlockPasswordlessSignIn;
 use App\Http\Middleware\SetLocale;
+use App\Livewire\Account\ChatAppearance;
 use App\Livewire\Account\Profile;
 use App\View\Composers\AuthField;
 use App\View\Composers\AuthIcon;
@@ -36,8 +37,9 @@ class AuthServiceProvider extends ServiceProvider
         View::composer('app::auth.icon', AuthIcon::class);
         View::composer('app::auth.locale', LocaleSelector::class);
 
-        // The account editor, locale and logout belong to this application.
+        // Account editing and browser preferences belong to this application.
         Livewire::component('app.settings.profile', Profile::class);
+        Livewire::component('app.settings.chat-appearance', ChatAppearance::class);
         View::getFinder()->prependNamespace('wirechat', $views.'/overrides');
         View::addNamespace('wirechat-package', $root.'/resources/views');
 

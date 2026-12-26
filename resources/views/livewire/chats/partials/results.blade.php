@@ -7,4 +7,6 @@
     </div>
 @endif
 
-@includeWhen($canLoadMore, 'wirechat::livewire.chats.partials.load-more-button')
+@island(name: 'conversation-more', always: true)
+    @includeWhen($this->canLoadMore, 'wirechat::livewire.chats.partials.load-more-button')
+@endisland

@@ -1,5 +1,6 @@
 <main
     x-ref="main-chat-body"
+    @unless ($this->isWidget()) data-wc-chat-history @endunless
     x-data="wirechatHistory($el, $wire)"
     @scroll="onScroll()"
     @visibilitychange.document="readPosition(el)"

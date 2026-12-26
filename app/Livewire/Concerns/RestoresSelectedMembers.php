@@ -35,7 +35,7 @@ trait RestoresSelectedMembers
     public function renderingRestoresSelectedMembers(): void
     {
         if ($this->missingSelectedMembers > 0) {
-            $this->dispatch('wirechat-toast', type: ToastType::Warning->value, message: __('wirechat::errors.group_action_gone'));
+            $this->dispatch('wirechat-toast', type: ToastType::Warning->value, message: __('wirechat::errors.selection_changed'));
         }
     }
 }

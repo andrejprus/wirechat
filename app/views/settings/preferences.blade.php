@@ -40,6 +40,7 @@
             @endforeach
         </fieldset>
     </div>
+    @include('app::settings.chat-appearance-link')
 @endif
 
 @include('app::auth.locale', ['inSettings' => true])

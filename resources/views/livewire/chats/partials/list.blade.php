@@ -2,7 +2,7 @@
 @use('Wirechat\Wirechat\Support\Enums\UnreadIndicatorType')
 
 
-<ul wire:loading.delay.long.remove wire:target="search" class="px-2 grid grid-cols-1 w-full gap-0.5">
+@if ($rowsOnly ?? false)
     @foreach ($conversationRows as [
         'key' => $key,
         'conversation' => $conversation,
@@ -77,5 +77,11 @@
 </a>
 </li>
     @endforeach
-
+@else
+<ul wire:loading.delay.long.remove wire:target="search" class="px-2 grid grid-cols-1 w-full gap-0.5">
+    {{-- Its own island, so that paging can append rows to the list. --}}
+    @island(name: 'conversation-rows', always: true)
+        @include('wirechat::livewire.chats.partials.list', $this->conversationRowsData())
+    @endisland
 </ul>
+@endif

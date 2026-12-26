@@ -2,6 +2,7 @@
 
 namespace Wirechat\Wirechat\View\Composers;
 
+use Illuminate\View\View;
 use Livewire\Component;
 use Wirechat\Wirechat\Livewire\Chats\Chats;
 use Wirechat\Wirechat\Support\Enums\UnreadIndicatorType;
@@ -11,6 +12,17 @@ use Wirechat\Wirechat\Support\Enums\UnreadIndicatorType;
  */
 class ConversationList extends Composer
 {
+    /** The shipped list only frames its rows island, which renders the rows itself. */
+    #[\Override]
+    public function compose(View $view): void
+    {
+        $shipped = realpath(__DIR__.'/../../../resources/views/livewire/chats/partials/list.blade.php');
+
+        if (($view->getData()['rowsOnly'] ?? false) || realpath($view->getPath()) !== $shipped) {
+            parent::compose($view);
+        }
+    }
+
     #[\Override]
     protected function data(array $data, ?Component $component): array
     {

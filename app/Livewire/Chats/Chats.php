@@ -4,6 +4,7 @@ namespace Wirechat\Wirechat\Livewire\Chats;
 
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Schema;
@@ -100,6 +101,12 @@ class Chats extends Component
 
     #[Locked]
     public ?string $headerSignature = null;
+
+    /** @var EloquentCollection<int, Conversation>|null The page being appended. */
+    private ?EloquentCollection $appendedConversations = null;
+
+    /** Set once this request has reloaded the list for a notification. */
+    private bool $notificationHandled = false;
 
     /** Preserve a host render()'s own collection on root renders only. */
     private ?iterable $rootConversations = null;
@@ -278,8 +285,18 @@ class Chats extends Component
             return collect();
         }
 
+        return $this->hydrateConversations($this->conversationIds);
+    }
+
+    /**
+     * The models of the listed ids the viewer can still access, in list order.
+     *
+     * @param  array<int, int|string>  $ids
+     * @return EloquentCollection<int, Conversation>
+     */
+    private function hydrateConversations(array $ids): EloquentCollection
+    {
         $user = $this->auth;
-        $ids = $this->conversationIds;
         $positions = array_flip($ids);
         $table = Wirechat::conversationModelTable();
 
@@ -412,9 +429,73 @@ class Chats extends Component
             return;
         }
 
+        if ($this->appendMore()) {
+            return;
+        }
+
         $this->loadConversationIds();
         unset($this->conversations);
         $this->refreshResults('loadMore');
+    }
+
+    /**
+     * Load the next page and send only its rows. Returns false, having changed
+     * nothing, where the whole list has to be rendered instead.
+     */
+    private function appendMore(): bool
+    {
+        // A panel's modifier may order the list, and a published view may lack the islands.
+        if (static::class !== self::class || $this->headerSignature === null || $this->conversationIds === []
+            || $this->panel()->hasConversationsQueryModifier()
+            || ! $this->requestCanRenderIsland(['loadMore'], ['selectedConversationId'])
+            || array_diff(['conversation-rows', 'conversation-more'], array_column($this->getIslands(), 'name')) !== []) {
+            return false;
+        }
+
+        $this->initialize();
+        if ($this->headerSignature !== ChatsHeader::signature($this)) {
+            return false;
+        }
+
+        // The rows already shown stay in the browser: each must still be accessible.
+        $user = $this->auth;
+        $conversations = Wirechat::conversationModelClass()::query();
+        $accessible = $conversations
+            ->whereIn($conversations->getModel()->getQualifiedKeyName(), $this->conversationIds)
+            ->whereHasParticipant($user->getKey(), $user->getMorphClass())
+            ->count();
+        if ($accessible !== count($this->conversationIds)) {
+            return false;
+        }
+
+        $shown = $this->conversationIds;
+        $paging = [$this->cursorUpdatedAt, $this->cursorCreatedAt, $this->cursorId, $this->canLoadMore];
+        $this->loadConversationIds();
+        $added = array_values(array_diff($this->conversationIds, $shown));
+        $page = $added === [] ? null : $this->hydrateConversations($added);
+
+        if ($page === null || $page->count() !== count($added)) {
+            $this->conversationIds = $shown;
+            [$this->cursorUpdatedAt, $this->cursorCreatedAt, $this->cursorId, $this->canLoadMore] = $paging;
+
+            return false;
+        }
+
+        $this->appendedConversations = $page;
+        $this->skipRender();
+        $this->renderIsland('conversation-rows', mode: 'append');
+        $this->renderIsland('conversation-more');
+
+        return true;
+    }
+
+    /** The rows island: the new page while appending, otherwise every loaded chat. */
+    protected function conversationRowsData(): array
+    {
+        return [
+            'conversations' => $this->appendedConversations ?? $this->rootConversations ?? $this->conversations,
+            'rowsOnly' => true,
+        ];
     }
 
     public function updatedSearch($value): void
@@ -430,8 +511,14 @@ class Chats extends Component
     private function refreshResults(string ...$methods): void
     {
         $updates = in_array('$commit', $methods, true) ? ['search', 'selectedConversationId'] : ['selectedConversationId'];
-        if (static::class !== self::class || $this->headerSignature === null
-            || ! $this->requestCanRenderIsland($methods, $updates)) {
+        if ($this->requestCanRenderIsland($methods, $updates)) {
+            $this->renderResults();
+        }
+    }
+
+    private function renderResults(): void
+    {
+        if (static::class !== self::class || $this->headerSignature === null) {
             return;
         }
 
@@ -502,6 +589,12 @@ class Chats extends Component
     #[On('refresh-chats')]
     public function refreshChats(): void
     {
+        if ($this->isRepeatedNotification()) {
+            $this->refreshForNotification();
+
+            return;
+        }
+
         $this->refreshLoadedChats();
     }
 
@@ -535,12 +628,63 @@ class Chats extends Component
             return;
         }
 
+        if ($this->isRepeatedNotification()) {
+            $this->refreshForNotification();
+
+            return;
+        }
+
         $this->refreshLoadedChats();
         // Only ordinary participant notifications carry this explicit flag.
         // Request decisions and general refresh events still update the whole list.
         if (($event['is_request'] ?? null) === false) {
             $this->refreshResults('refreshComponent', '__dispatch');
         }
+    }
+
+    /**
+     * With web push, one broadcast reaches this list twice in a request: as its
+     * own Echo event and as the `refresh-chats` event of the notification script.
+     * True only if the request consists of such calls.
+     */
+    private function isRepeatedNotification(): bool
+    {
+        $entry = $this->wirechatRequestEntry();
+        $calls = $entry['calls'] ?? [];
+        if (static::class !== self::class || count($calls) < 2
+            || array_diff(array_keys($entry['updates'] ?? []), ['selectedConversationId']) !== []) {
+            return false;
+        }
+
+        $listeners = $this->getListeners();
+        $broadcasts = 0;
+        foreach ($calls as $call) {
+            $event = $call['params'][0] ?? null;
+            if (($call['method'] ?? null) !== '__dispatch' || isset($call['metadata']['island']) || ! is_string($event)) {
+                return false;
+            }
+            if ($event === 'refresh-chats') {
+                continue;
+            }
+            if (($listeners[$event] ?? null) !== 'refreshComponent' || data_get($call, 'params.1.0.is_request') !== false) {
+                return false;
+            }
+            $broadcasts++;
+        }
+
+        return $broadcasts > 0;
+    }
+
+    /** Reload and render once, whichever of those calls runs first. */
+    private function refreshForNotification(): void
+    {
+        if ($this->notificationHandled) {
+            return;
+        }
+
+        $this->notificationHandled = true;
+        $this->refreshLoadedChats();
+        $this->renderResults();
     }
 
     protected function initialize(): void

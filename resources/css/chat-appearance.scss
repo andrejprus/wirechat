@@ -1,0 +1,68 @@
+/* The host controls widgets. Only a full-page history and its local preview opt in. */
+[data-wirechat-appearance] :is([data-wc-chat-history], .app-chat-preview) .wc-message-text {
+    font-size: var(--wc-chat-text-size, 1rem);
+    line-height: 1.5;
+}
+
+[data-wc-chat-history] .wc-message-text > :is(a, button) {
+    font-size: inherit;
+    line-height: inherit;
+}
+
+/* The same palettes work on the page and on each individual swatch. */
+[data-wc-chat-background="mint"] {
+    --app-chat-colors: light-dark(#c2e9dd, #164444), light-dark(#e2f2c7, #274338), light-dark(#a6d9ce, #103638);
+}
+
+[data-wc-chat-background="sky"] {
+    --app-chat-colors: light-dark(#bdd9fa, #1d3658), light-dark(#d5f1fc, #194b61), light-dark(#a8d7f0, #122e4b);
+}
+
+[data-wc-chat-background="dusk"] {
+    --app-chat-colors: light-dark(#d4c7fc, #392d59), light-dark(#f5ddee, #4b3152), light-dark(#b6bfee, #252b49);
+}
+
+[data-wc-chat-background="peach"] {
+    --app-chat-colors: light-dark(#ffd3cb, #542f34), light-dark(#fff0cc, #573c2b), light-dark(#fac7ab, #3e282d);
+}
+
+[data-wc-chat-background]:not([data-wc-chat-background="default"]) {
+    --app-chat-wallpaper: url('./chat-pattern.svg'), linear-gradient(135deg, var(--app-chat-colors));
+}
+
+[data-wc-chat-background="default"] {
+    --app-chat-wallpaper: none;
+}
+
+.app-chat-preview,
+.app-chat-swatch {
+    background-color: var(--wc-light-primary);
+}
+
+.dark :is(.app-chat-preview, .app-chat-swatch) {
+    background-color: var(--wc-dark-primary);
+}
+
+[data-wc-chat-history],
+.app-chat-preview,
+.app-chat-swatch {
+    background-image: var(--app-chat-wallpaper, none);
+    background-size: 15rem 12rem, cover;
+}
+
+.app-chat-swatch {
+    background-size: 7.5rem 6rem, cover;
+}
+
+.app-chat-preview {
+    min-block-size: clamp(11rem, 34cqh, 15rem);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 6%, transparent);
+}
+
+@container wc-settings (max-height: 35rem) {
+    .app-chat-preview {
+        min-block-size: 9rem;
+        padding-block: 0.75rem;
+        gap: 0.5rem;
+    }
+}

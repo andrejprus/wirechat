@@ -35,9 +35,11 @@ async function registeredProviders(entry) {
 // Check the source templates before building either application or package assets.
 // The two synchronous external scripts and data passed with @js are intentional.
 function checkView(source, file, providers = new Set()) {
-    const markup = source.replace(/\{\{--[\s\S]*?--\}\}/g, '')
-        .replace(/<script\b[^>]*\ssrc\s*=\s*(?:"[^"]+"|'[^']+')[^>]*>\s*<\/script\s*>/gi, '');
-    assert.doesNotMatch(markup, /<\/?script\b|@(?:end)?script\b|\son[a-z]+\s*=/i, file + ' contains inline JavaScript');
+    const markup = source.replace(/\{\{--[\s\S]*?--\}\}/g, '');
+    assert.doesNotMatch(markup, /@(?:end)?script\b|\son[a-z]+\s*=|\s(?:href|src)\s*=\s*["']?\s*javascript:/i,
+        file + ' contains inline JavaScript');
+    const external = /<script\b[^>]*\ssrc\s*=\s*(?:"[^"]+"|'[^']+')[^>]*>\s*<\/script\s*>/gi;
+    assert.doesNotMatch(markup.replace(external, ''), /<\/?script\b/i, file + ' contains a script block');
 
     // A component's :prop can contain a PHP closure. Only inspect Alpine bindings.
     const bindings = /\s(x-[\w.:-]+|@[\w.:-]+)\s*=\s*(["'])([\s\S]*?)\2/g;
@@ -56,7 +58,9 @@ test('rejects inline scripts, HTML handlers, callbacks and method bodies', () =>
         '<script type="module">alert()</script>',
         '<script src="url">alert()</script>',
         '<script data-src="url"></script>',
+        '<script src="local.js" onload="start()"></script>',
         '@script',
+        '<a href="javascript:open()">',
         '<button onclick="doSomething()">',
         '<div x-data="{ toggle() { this.open = !this.open } }">',
         '<div x-init="$nextTick(() => focus())">',
@@ -72,12 +76,16 @@ test('rejects inline scripts, HTML handlers, callbacks and method bodies', () =>
 test('checks named Alpine providers against the TypeScript entries', async () => {
     const shared = await registeredProviders('resources/js/wirechat.ts');
     const profile = await registeredProviders('resources/js/profile.ts');
-    const application = new Set([...shared, ...profile]);
-    assert.equal(application.size, shared.size + profile.size, 'Application shadows a package provider');
+    const appearance = await registeredProviders('resources/js/chat-appearance.ts');
+    const application = new Set([...shared, ...profile, ...appearance]);
+    assert.equal(application.size, shared.size + profile.size + appearance.size, 'Application shadows a package provider');
     assert.throws(() => checkView('<div x-data="wirechatChatt()">', 'example', shared), /unknown Alpine provider/);
     const editor = '<form x-data="WirechatProfileEditor()">';
     assert.throws(() => checkView(editor, 'package', shared), /unknown Alpine provider/);
     checkView(editor, 'app', application);
+    const preview = '<div x-data="wirechatChatAppearance">';
+    assert.throws(() => checkView(preview, 'package', shared), /unknown Alpine provider/);
+    checkView(preview, 'app', application);
 
     for (const [root, providers] of [['resources/views', shared], ['app/views', application]]) {
         const files = readdirSync(root, { recursive: true }).filter(file => file.endsWith('.blade.php'));
