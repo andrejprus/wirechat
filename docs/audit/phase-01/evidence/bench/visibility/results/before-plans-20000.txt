@@ -1,0 +1,18 @@
+message page (latest 20)     current=0.2/0.16  off=0.06/0.05  actions only=0.11/0.08  no conversations hop=0.18/0.15  direct (not equivalent)=0.15/0.11
+load older (deep)            current=0.25/0.21  off=0.07/0.06  actions only=0.11/0.1  no conversations hop=0.21/0.19  direct (not equivalent)=0.16/0.14
+can load older (exists)      current=0.12/0.11  off=0.03/0.02  actions only=0.05/0.05  no conversations hop=0.11/0.1  direct (not equivalent)=0.08/0.07
+messages()->count()          current=8.78/3.73  off=0.71/0.47  actions only=2.29/1.5  no conversations hop=7.98/2.73  direct (not equivalent)=8.04/1.99
+last message (10 listed)     current=13.84/4.3  off=0.98/0.75  actions only=5.16/1.85  no conversations hop=19.24/3.22  direct (not equivalent)=5/2.73
+unread count (10 listed)     current=9.57/3.3  off=6/1.28  actions only=8.19/1.79  no conversations hop=5.85/2.84  direct (not equivalent)=5/2.04
+unread exists (10 listed)    current=0.32/0.28  off=0.18/0.16  actions only=0.21/0.19  no conversations hop=0.32/0.27  direct (not equivalent)=0.25/0.23
+total unread                 current=6.26/4.84  off=2.88/2.16  actions only=3.89/2.81  no conversations hop=9.31/4.09  direct (not equivalent)=8.98/3.55
+chat list component          current=24.02/4.95  off=7.44/3.84  actions only=11.05/4.31  no conversations hop=43.28/4.73  direct (not equivalent)=21.78/4.93
+chat list search             current=36.21/6.83  off=0.94/0.57  actions only=1.23/0.75  no conversations hop=4.28/1.44  direct (not equivalent)=1.71/0.94
+chat component (open)        current=30.01/4.37  off=1.1/0.64  actions only=6.69/1.47  no conversations hop=10.99/3  direct (not equivalent)=8.19/2.18
+
+   PASS  Tests\Bench\PlanTest
+  ✓ it explains and times                                               24.43s  
+
+  Tests:    1 passed (1 assertions)
+  Duration: 25.06s
+

@@ -4,6 +4,7 @@ use App\Models\User;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Models\Invite;
 use Wirechat\Wirechat\Panel;
+use Wirechat\Wirechat\Tests\Application\ApplicationTestCase;
 use Wirechat\Wirechat\Tests\TestCase;
 
 require_once __DIR__.'/Support/FilesystemSnapshots.php';
@@ -19,6 +20,8 @@ require_once __DIR__.'/Support/FilesystemSnapshots.php';
 |
 */
 uses(TestCase::class)->in('Unit', 'Feature');
+// The application around the package, apart from the tests of the package.
+uses(ApplicationTestCase::class)->in('Application');
 /*
 |--------------------------------------------------------------------------
 | Expectations
@@ -48,6 +51,21 @@ expect()->extend('assertUsesTrait', function () {
 function something()
 {
     // ..
+}
+
+/**
+ * The user models of the tests show no subtitle. Gives every user one, as a
+ * host application may, so the places that render it can be checked.
+ */
+function giveUsersSubtitles(): void
+{
+    $subtitle = fn (User $user) => $user->setRawAttributes(
+        [...$user->getAttributes(), 'wirechat_subtitle' => "@member-{$user->getKey()}"],
+        sync: true,
+    );
+
+    User::created($subtitle);
+    User::retrieved($subtitle);
 }
 
 function testPanelProvider(): Panel

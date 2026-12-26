@@ -1,0 +1,17 @@
+as seeded          before: latestOfMany         queries 4  wall median    60.57 min    52.02  cpu median    54.71 min    48.35
+as seeded          relation: ofMany(date, id)   queries 4  wall median    60.80 min    53.72  cpu median    56.14 min    52.27
+as seeded          after: list lookup           queries 4  wall median     5.40 min     4.44  cpu median     5.29 min     4.40
+as seeded          lazy before                  queries 2  wall median    48.86 min    44.94  cpu median    47.53 min    44.54
+as seeded          lazy after                   queries 2  wall median   106.96 min    86.25  cpu median   102.93 min    85.60
+long chat cleared  before: latestOfMany         queries 4  wall median    51.91 min    44.77  cpu median    50.61 min    44.50
+long chat cleared  relation: ofMany(date, id)   queries 4  wall median    53.84 min    49.33  cpu median    52.06 min    48.90
+long chat cleared  after: list lookup           queries 4  wall median    50.03 min    38.85  cpu median    47.98 min    38.84
+long chat cleared  lazy before                  queries 2  wall median    45.98 min    41.64  cpu median    44.66 min    41.35
+long chat cleared  lazy after                   queries 2  wall median    49.72 min    40.23  cpu median    46.78 min    40.01
+
+   PASS  Tests\Bench\AfterTest
+  ✓ it times the chat list rows before and after                         5.56s  
+
+  Tests:    1 passed (1 assertions)
+  Duration: 5.68s
+

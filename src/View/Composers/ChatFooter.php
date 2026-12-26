@@ -20,6 +20,7 @@ class ChatFooter extends Composer
         return [
             'hasEmojiPicker' => $panel->hasEmojiPicker(),
             'floatingEmojiPicker' => $panel->emojiPickerPosition() === EmojiPickerPosition::Floating,
+            'emojiPickerI18n' => __('wirechat::chat.emoji_picker'),
             'authIsAdmin' => ($data['authParticipant'] ?? null)?->isAdmin() ?? false,
         ];
     }

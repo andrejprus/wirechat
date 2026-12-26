@@ -13,6 +13,7 @@ class AdminPanelProvider extends PanelProvider
         return $panel
             ->id('admin')
             ->path('admin')
-            ->middleware(['web']);
+            // Administrators only: see User::canAccessWirechatPanel().
+            ->middleware(['web', 'verified']);
     }
 }

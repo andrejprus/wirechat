@@ -2,17 +2,18 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Database\Factories\UserFactory;
+use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Str;
 use Wirechat\Wirechat\Contracts\WirechatUser;
 use Wirechat\Wirechat\Panel;
 use Wirechat\Wirechat\Traits\InteractsWithWirechat;
 
-class User extends Authenticatable implements WirechatUser
+class User extends Authenticatable implements MustVerifyEmail, WirechatUser
 {
     use HasFactory, Notifiable;
 
@@ -35,12 +36,14 @@ class User extends Authenticatable implements WirechatUser
     ];
 
     /**
-     * The attributes that should be hidden for serialization.
+     * The attributes that should be hidden for serialization. The email address
+     * is hidden too: other people must not receive it.
      *
      * @var array<int, string>
      */
     #[\Override]
     protected $hidden = [
+        'email',
         'password',
         'remember_token',
     ];
@@ -84,11 +87,6 @@ class User extends Authenticatable implements WirechatUser
 
     }
 
-    public function getWirechatSubtitleAttribute(): ?string
-    {
-        return $this->email;
-    }
-
     #[\Override]
     public function canCreateGroups(): bool
     {
@@ -111,7 +109,13 @@ class User extends Authenticatable implements WirechatUser
     #[\Override]
     public function canAccessWirechatPanel(Panel $panel): bool
     {
-        return $this->hasVerifiedEmail();
+        return $this->hasVerifiedEmail()
+            && ($panel->getId() !== 'admin' || $this->isAdministrator());
+    }
 
+    /** Listed in ADMIN_EMAILS (config/admin.php). */
+    public function isAdministrator(): bool
+    {
+        return in_array(Str::lower((string) $this->email), (array) config('admin.emails', []), true);
     }
 }

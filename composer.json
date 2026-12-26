@@ -57,9 +57,8 @@
     },
     "scripts": {
         "post-autoload-dump": [
-            "@clear",
-            "@prepare",
-            "@php artisan package:discover --ansi"
+            "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",
+            "@php -r \"is_file('scripts/post-autoload-dump.php') && require 'scripts/post-autoload-dump.php';\""
         ],
         "post-install-cmd": [
             "git config core.hooksPath .githooks || true"

@@ -46,6 +46,48 @@ return [
 
     ],
 
+    // PHP date() formats of dates the server writes out.
+    'date_formats' => [
+        'date' => 'd/m/Y',
+        'date_time' => 'M j, Y g:i A',
+    ],
+
+    // Interface of the emoji picker.
+    'emoji_picker' => [
+        'categoriesLabel' => 'Categories',
+        'emojiUnsupportedMessage' => 'Your browser does not support color emoji.',
+        'favoritesLabel' => 'Favorites',
+        'loadingMessage' => 'Loading…',
+        'networkErrorMessage' => 'Could not load emoji.',
+        'regionLabel' => 'Emoji picker',
+        'searchDescription' => 'When search results are available, press up or down to select and enter to choose.',
+        'searchLabel' => 'Search',
+        'searchResultsLabel' => 'Search results',
+        'skinToneDescription' => 'When expanded, press up or down to select and enter to choose.',
+        'skinToneLabel' => 'Choose a skin tone (currently {skinTone})',
+        'skinTonesLabel' => 'Skin tones',
+        'skinTones' => [
+            'Default',
+            'Light',
+            'Medium-Light',
+            'Medium',
+            'Medium-Dark',
+            'Dark',
+        ],
+        'categories' => [
+            'custom' => 'Custom',
+            'smileys-emotion' => 'Smileys and emoticons',
+            'people-body' => 'People and body',
+            'animals-nature' => 'Animals and nature',
+            'food-drink' => 'Food and drink',
+            'travel-places' => 'Travel and places',
+            'activities' => 'Activities',
+            'objects' => 'Objects',
+            'symbols' => 'Symbols',
+            'flags' => 'Flags',
+        ],
+    ],
+
     'actions' => [
         'copy_message' => [
             'label' => 'Copy',
@@ -322,6 +364,7 @@ return [
                 'invalid_conversation_type_error' => 'Only group conversations allowed',
                 'members_limit_error' => 'Members cannot exceed :count',
                 'member_already_exists' => ' Already added to group',
+                'member_blocked' => 'Banned from this group',
                 'group_add_privacy_denied' => ':member does not allow others to add them to groups.',
                 'group_add_contacts_only' => ':member is not in your chats yet, so you can’t add them.',
                 'group_add_contacts_only_invite' => ':member is not in your chats yet, so you can’t add them. Send them the group’s invite link instead.',

@@ -18,6 +18,9 @@
     <testsuite name="Feature">
       <directory suffix="Test.php">./tests/Feature</directory>
     </testsuite>
+    <testsuite name="Application">
+      <directory suffix="Test.php">./tests/Application</directory>
+    </testsuite>
   </testsuites>
   <php>
     <env name="DB_CONNECTION" value="testing" force="true"/>

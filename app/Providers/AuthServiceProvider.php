@@ -3,18 +3,22 @@
 namespace App\Providers;
 
 use App\Http\Middleware\BlockPasswordlessSignIn;
+use App\Http\Middleware\SetLocale;
 use App\View\Composers\AuthField;
 use App\View\Composers\AuthIcon;
+use App\View\Composers\LocaleSelector;
 use Illuminate\Auth\Notifications\ResetPassword;
+use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Contracts\Http\Kernel;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Session\Middleware\AuthenticateSession;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
 /**
- * Sign-in, registration and password reset. Registered by AppServiceProvider.
+ * Sign-in, registration, email verification and password reset. Registered by AppServiceProvider.
  */
 class AuthServiceProvider extends ServiceProvider
 {
@@ -28,6 +32,7 @@ class AuthServiceProvider extends ServiceProvider
         $this->loadViewsFrom($resources.'/views', 'app');
         View::composer('app::auth.field', AuthField::class);
         View::composer('app::auth.icon', AuthIcon::class);
+        View::composer('app::auth.locale', LocaleSelector::class);
 
         // Adds "Log out" to the chat settings drawer without changing the package.
         View::getFinder()->prependNamespace('wirechat', $resources.'/views/overrides');
@@ -37,10 +42,35 @@ class AuthServiceProvider extends ServiceProvider
         $kernel->prependMiddleware(BlockPasswordlessSignIn::class);
         // Ends other sessions of a user after a password reset.
         $kernel->appendMiddlewareToGroup('web', AuthenticateSession::class);
+        // Livewire's update requests use this group too.
+        $kernel->appendMiddlewareToGroup('web', SetLocale::class);
 
         Route::middleware('web')->group($root.'/routes/auth.php');
 
         $this->configureResetMail();
+        $this->configureVerificationMail();
+    }
+
+    protected function configureVerificationMail(): void
+    {
+        $minutes = fn (): int => (int) config('auth.verification.expire', 60);
+
+        // Built from APP_URL, as the reset link below.
+        VerifyEmail::createUrlUsing(fn ($user) => rtrim(config('app.url'), '/').URL::temporarySignedRoute(
+            'verification.verify',
+            now()->addMinutes($minutes()),
+            ['id' => $user->getKey(), 'hash' => sha1($user->getEmailForVerification())],
+            absolute: false,
+        ));
+
+        VerifyEmail::toMailUsing(fn ($user, string $url) => (new MailMessage)
+            ->subject(__('app::auth.verify.mail.subject'))
+            ->greeting(__('app::auth.mail.greeting', ['name' => $user->name]))
+            ->line(__('app::auth.verify.mail.intro'))
+            ->action(__('app::auth.verify.mail.action'), $url)
+            ->line(__('app::auth.verify.mail.expires', ['count' => $minutes()]))
+            ->line(__('app::auth.verify.mail.ignore'))
+            ->salutation(config('app.name')));
     }
 
     protected function configureResetMail(): void

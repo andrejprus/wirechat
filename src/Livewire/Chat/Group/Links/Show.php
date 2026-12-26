@@ -81,6 +81,7 @@ class Show extends ModalComponent
     {
         return view('wirechat::livewire.chat.group.links.show', [
             'inviteUrl' => $this->panel()->inviteRouteIfRegistered($this->invite->token),
+            'createdAtLabel' => $this->invite->created_at?->translatedFormat(__('wirechat::chat.date_formats.date_time')),
             'canRevokeLink' => Access::group(auth()->user(), 'manageInvites', $this->conversation->group) && ! $this->invite->is_primary,
         ]);
     }

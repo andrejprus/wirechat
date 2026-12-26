@@ -5,7 +5,7 @@
                 <h2 data-wc-dialog-title id="wc-title-{{ $this->getId() }}" class="truncate text-left text-lg font-semibold" dusk="requests-heading">
                     {{ __('wirechat::chats.requests.heading') }}
                 </h2>
-                <p class="mt-0.5 truncate text-left text-sm text-zinc-500 dark:text-zinc-400" dusk="requests-description">
+                <p class="mt-0.5 text-left text-sm text-zinc-500 dark:text-zinc-400" dusk="requests-description">
                     {{ __('wirechat::chats.requests.labels.description') }}
                 </p>
             </div>

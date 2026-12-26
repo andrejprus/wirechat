@@ -46,6 +46,48 @@ return [
 
     ],
 
+    // PHP date() formats of dates the server writes out.
+    'date_formats' => [
+        'date' => 'Y-m-d',
+        'date_time' => 'Y-m-d H:i',
+    ],
+
+    // Interface of the emoji picker.
+    'emoji_picker' => [
+        'categoriesLabel' => 'Kategorijos',
+        'emojiUnsupportedMessage' => 'Jūsų naršyklė nerodo spalvotų jaustukų.',
+        'favoritesLabel' => 'Mėgstami',
+        'loadingMessage' => 'Įkeliama…',
+        'networkErrorMessage' => 'Nepavyko įkelti jaustukų.',
+        'regionLabel' => 'Jaustukų parinkiklis',
+        'searchDescription' => 'Kai rodomi paieškos rezultatai, rinkitės rodyklėmis aukštyn ir žemyn, o patvirtinkite klavišu „Enter“.',
+        'searchLabel' => 'Ieškoti',
+        'searchResultsLabel' => 'Paieškos rezultatai',
+        'skinToneDescription' => 'Kai sąrašas išskleistas, rinkitės rodyklėmis aukštyn ir žemyn, o patvirtinkite klavišu „Enter“.',
+        'skinToneLabel' => 'Pasirinkite odos atspalvį (dabar {skinTone})',
+        'skinTonesLabel' => 'Odos atspalviai',
+        'skinTones' => [
+            'Numatytasis',
+            'Šviesus',
+            'Vidutiniškai šviesus',
+            'Vidutinis',
+            'Vidutiniškai tamsus',
+            'Tamsus',
+        ],
+        'categories' => [
+            'custom' => 'Pasirinktiniai',
+            'smileys-emotion' => 'Šypsenėlės ir emocijos',
+            'people-body' => 'Žmonės ir kūnas',
+            'animals-nature' => 'Gyvūnai ir gamta',
+            'food-drink' => 'Maistas ir gėrimai',
+            'travel-places' => 'Kelionės ir vietos',
+            'activities' => 'Veikla',
+            'objects' => 'Daiktai',
+            'symbols' => 'Simboliai',
+            'flags' => 'Vėliavos',
+        ],
+    ],
+
     'actions' => [
         'copy_message' => [
             'label' => 'Kopijuoti',
@@ -322,6 +364,7 @@ return [
                 'invalid_conversation_type_error' => 'Leidžiami tik grupės pokalbiai',
                 'members_limit_error' => 'Narių skaičius negali viršyti :count',
                 'member_already_exists' => 'Jau grupėje',
+                'member_blocked' => 'Šioje grupėje užblokuota',
                 'group_add_privacy_denied' => ':member neleidžia kitiems pridėti savęs į grupes.',
                 'group_add_contacts_only' => ':member dar nėra tarp jūsų pokalbių, todėl pridėti negalite.',
                 'group_add_contacts_only_invite' => ':member dar nėra tarp jūsų pokalbių, todėl pridėti negalite. Vietoj to nusiųskite šiam asmeniui grupės kvietimo nuorodą.',

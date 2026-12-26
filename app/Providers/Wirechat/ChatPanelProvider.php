@@ -15,6 +15,8 @@ class ChatPanelProvider extends TestPanelProvider
     public function panel(Panel $panel): Panel
     {
         return parent::panel($panel)
+            // Unverified users are sent to the verification page.
+            ->middleware(['verified'])
             ->createChatAction()
             ->createGroupAction()
             ->attachments()

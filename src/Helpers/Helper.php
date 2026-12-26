@@ -52,7 +52,7 @@ class Helper
         } elseif ($messageDate->greaterThanOrEqualTo($timestamp::now()->subDays(7))) {
             $groupKey = $messageDate->translatedFormat('l');
         } else {
-            $groupKey = $messageDate->translatedFormat('d/m/Y');
+            $groupKey = $messageDate->translatedFormat(__('wirechat::chat.date_formats.date'));
         }
 
         return $groupKey;

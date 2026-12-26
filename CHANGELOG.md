@@ -10,6 +10,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Last message and unread counts
+- The preview of a chat and of a message request is the newest message of its history, by `created_at` and then by key. It was the message with the highest key, so imported older messages could take its place. `Conversation::lastMessage()` follows the same order; reading it lazily on a very long chat costs about twice as much as before.
+- The chat list and message requests find that message by looking backwards from the newest one instead of reading the whole history. New: `Conversation::scopeWithLastMessageId()` and `Conversation::loadLastMessages()`. An application model that overrides `lastMessage()` has its relation loaded as before.
+- `getUnreadCountFor()` and `unreadMessages()` no longer count a loaded `messages` relation, which may hold only a part of the history; they ask the database. Code that relied on the loaded relation makes a query now.
+- `Participant::latestMessage()` follows the same order, by `created_at` and then by key, instead of taking the highest key. A participant model that overrides it keeps its own.
+
 ### Second security review
 - Chat info no longer lazy loads the other person's account, which stopped applications that call `Model::preventLazyLoading()` on the next request.
 - The chat header view no longer queries the database; its composer passes `latestJoinRequestId` and `ownsGroup`. Published copies of `chat/partials/header.blade.php` keep working.
@@ -225,6 +231,8 @@ php artisan migrate
 ```
 
 `2026_12_25_000002_add_wirechat_performance_indexes` adds indexes on `groups.conversation_id`, participants `(participantable_id, participantable_type)`, messages `(conversation_id, created_at, id)` and `messages.reply_id`, skipping any columns already indexed. It changes no data; back up first, and on large MySQL or PostgreSQL tables run it at a quiet time, since building an index takes time. The package works without it. It was tested on SQLite only.
+
+`2026_12_25_000003_add_wirechat_lookup_indexes` adds indexes on actions `(actionable_id, actionable_type, type)`, `messages.participant_id` and `message_reactions.participant_id`, the same way. On SQLite without `ANALYZE`, with 10,000 "delete for me" rows from other conversations and 1,000 messages of history, opening the chat list took 4.2 s of SQL without the first one and 12 ms with it.
 
 **Check after updating:**
 - Published or custom views that read `$conversation->participants` of a group in the chat list, the join dialog or the invite page now load it on first use (an error with `Model::preventLazyLoading()`).

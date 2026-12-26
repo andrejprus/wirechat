@@ -9,6 +9,7 @@
 /app export-ignore
 /artisan export-ignore
 /bootstrap export-ignore
+/config/admin.php export-ignore
 /config/view.php export-ignore
 /database/app-migrations export-ignore
 /database/factories/AdminFactory.php export-ignore

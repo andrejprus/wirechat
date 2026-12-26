@@ -46,6 +46,48 @@ return [
 
     ],
 
+    // PHP date() formats of dates the server writes out.
+    'date_formats' => [
+        'date' => 'd.m.Y',
+        'date_time' => 'd.m.Y H:i',
+    ],
+
+    // Interface of the emoji picker.
+    'emoji_picker' => [
+        'categoriesLabel' => 'Категории',
+        'emojiUnsupportedMessage' => 'Ваш браузер не поддерживает цветные эмодзи.',
+        'favoritesLabel' => 'Избранное',
+        'loadingMessage' => 'Загрузка…',
+        'networkErrorMessage' => 'Не удалось загрузить эмодзи. Попробуйте перезагрузить страницу.',
+        'regionLabel' => 'Выберите эмодзи',
+        'searchDescription' => 'Когда результаты поиска станут доступны, выберите их с помощью стрелок вверх и вниз, затем нажмите для подтверждения.',
+        'searchLabel' => 'Искать',
+        'searchResultsLabel' => 'Результаты поиска',
+        'skinToneDescription' => 'При отображении используйте клавиши со стрелками вверх и вниз для выбора, нажмите для подтверждения.',
+        'skinToneLabel' => 'Выберите оттенок кожи (текущий {skinTone})',
+        'skinTonesLabel' => 'Оттенки кожи',
+        'skinTones' => [
+            'Стандартный',
+            'Светлый',
+            'Средне-светлый',
+            'Средний',
+            'Средне-темный',
+            'Темный',
+        ],
+        'categories' => [
+            'custom' => 'Пользовательский',
+            'smileys-emotion' => 'Смайлики и Эмотиконы',
+            'people-body' => 'Люди и Тела',
+            'animals-nature' => 'Животные и Природа',
+            'food-drink' => 'Еда и Напитки',
+            'travel-places' => 'Путешествия и Места',
+            'activities' => 'Виды деятельности',
+            'objects' => 'Объекты',
+            'symbols' => 'Символы',
+            'flags' => 'Флаги',
+        ],
+    ],
+
     'actions' => [
         'copy_message' => [
             'label' => 'Копировать',
@@ -322,6 +364,7 @@ return [
                 'invalid_conversation_type_error' => 'Доступно только для групповых чатов',
                 'members_limit_error' => 'Максимальное число участников: :count',
                 'member_already_exists' => ' Уже в группе',
+                'member_blocked' => 'Блокировка в этой группе',
                 'group_add_privacy_denied' => ':member: настройки конфиденциальности не позволяют другим добавлять этого пользователя в группы.',
                 'group_add_contacts_only' => ':member: этого пользователя пока нет в ваших чатах, поэтому добавить его нельзя.',
                 'group_add_contacts_only_invite' => ':member: этого пользователя пока нет в ваших чатах, поэтому добавить его нельзя. Вместо этого отправьте ссылку-приглашение в группу.',

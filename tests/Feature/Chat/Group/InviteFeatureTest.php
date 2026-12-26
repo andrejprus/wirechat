@@ -548,6 +548,8 @@ it('prevents sending a group invite link via chat to banned past members', funct
 });
 
 it('hides exited and removed past members from send invite search results', function () {
+    giveUsersSubtitles();
+
     $owner = User::factory()->create(['name' => 'Owner']);
     $exitedUser = User::factory()->create(['name' => 'Invite Candidate Left']);
     $removedUser = User::factory()->create(['name' => 'Invite Candidate Removed']);
@@ -572,12 +574,15 @@ it('hides exited and removed past members from send invite search results', func
         ->test(Send::class, ['conversation' => $conversation, 'invite' => $invite, 'panel' => testPanelProvider()->getId()])
         ->set('search', 'Invite Candidate')
         ->assertSee($availableUser->wirechat_name)
-        ->assertSee($availableUser->wirechat_subtitle)
+        ->assertSee('@member-'.$availableUser->id)
+        ->assertDontSee($availableUser->email)
         ->assertDontSee($exitedUser->wirechat_name)
         ->assertDontSee($removedUser->wirechat_name);
 });
 
 it('shows requester subtitles in the join requests drawer', function () {
+    giveUsersSubtitles();
+
     $owner = User::factory()->create();
     $receiver = User::factory()->create([
         'name' => 'Subtitle Requester',
@@ -598,7 +603,8 @@ it('shows requester subtitles in the join requests drawer', function () {
     Livewire::actingAs($owner)
         ->test(Requests::class, ['conversation' => $conversation, 'panel' => testPanelProvider()->getId()])
         ->assertSee($receiver->wirechat_name)
-        ->assertSee($receiver->wirechat_subtitle);
+        ->assertSee('@member-'.$receiver->id)
+        ->assertDontSee($receiver->email);
 });
 
 it('rejects direct send invite selection for an exited past member', function () {

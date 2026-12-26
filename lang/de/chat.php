@@ -46,6 +46,48 @@ return [
 
     ],
 
+    // PHP date() formats of dates the server writes out.
+    'date_formats' => [
+        'date' => 'd/m/Y',
+        'date_time' => 'd.m.Y H:i',
+    ],
+
+    // Interface of the emoji picker.
+    'emoji_picker' => [
+        'categoriesLabel' => 'Kategorien',
+        'emojiUnsupportedMessage' => 'Dein Browser unterstützt keine farbigen Emojis.',
+        'favoritesLabel' => 'Favoriten',
+        'loadingMessage' => 'Wird geladen…',
+        'networkErrorMessage' => 'Konnte Emoji nicht laden.',
+        'regionLabel' => 'Emoji auswählen',
+        'searchDescription' => 'Wenn Suchergebnisse verfügbar sind, wähle sie mit Pfeil rauf und runter, dann Eingabetaste, aus.',
+        'searchLabel' => 'Suchen',
+        'searchResultsLabel' => 'Suchergebnisse',
+        'skinToneDescription' => 'Wenn angezeigt, nutze Pfeiltasten rauf und runter zum Auswählen, Eingabe zum Akzeptieren.',
+        'skinToneLabel' => 'Wähle einen Hautton (aktuell {skinTone})',
+        'skinTonesLabel' => 'Hauttöne',
+        'skinTones' => [
+            'Standard',
+            'Hell',
+            'Mittel-hell',
+            'Mittel',
+            'Mittel-dunkel',
+            'Dunkel',
+        ],
+        'categories' => [
+            'custom' => 'Benutzerdefiniert',
+            'smileys-emotion' => 'Smileys und Emoticons',
+            'people-body' => 'Menschen und Körper',
+            'animals-nature' => 'Tiere und Natur',
+            'food-drink' => 'Essen und Trinken',
+            'travel-places' => 'Reisen und Orte',
+            'activities' => 'Aktivitäten',
+            'objects' => 'Objekte',
+            'symbols' => 'Symbole',
+            'flags' => 'Flaggen',
+        ],
+    ],
+
     'actions' => [
         'copy_message' => [
             'label' => 'Kopieren',
@@ -322,6 +364,7 @@ return [
                 'invalid_conversation_type_error' => 'Nur Gruppenkonversationen erlaubt',
                 'members_limit_error' => 'Mitgliederzahl darf :count nicht überschreiten',
                 'member_already_exists' => 'Bereits zur Gruppe hinzugefügt',
+                'member_blocked' => 'Aus dieser Gruppe verbannt',
                 'group_add_privacy_denied' => ':member erlaubt es anderen nicht, die eigene Person zu Gruppen hinzuzufügen.',
                 'group_add_contacts_only' => ':member ist noch nicht in deinen Chats und kann deshalb nicht hinzugefügt werden.',
                 'group_add_contacts_only_invite' => ':member ist noch nicht in deinen Chats und kann deshalb nicht hinzugefügt werden. Sende stattdessen den Einladungslink der Gruppe.',

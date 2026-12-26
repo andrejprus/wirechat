@@ -108,9 +108,22 @@ Added by `2026_12_25_000002_add_wirechat_performance_indexes`. Each was checked 
 | messages `(conversation_id, created_at, id)` | Used for message pages; the temporary sort for `ORDER BY` disappears |
 | messages `(reply_id)` | `hasReply()` searches instead of scanning `messages` |
 
-An index on `messages.participant_id` was tried and not added: no measured `SELECT` used it. The foreign key cascade when a participant is deleted was not examined.
+The timings above **do not show a gain from the indexes**: the datasets are too small. Their effect on large tables was not measured for this migration. MySQL and PostgreSQL were not tested.
 
-The timings above **do not show a gain from the indexes**: the datasets are too small. Their effect on large tables was not measured. MySQL and PostgreSQL were not tested.
+### Lookup indexes (`2026_12_25_000003_add_wirechat_lookup_indexes`)
+
+SQLite 3.45.2 in memory, no `ANALYZE`, 30 private chats, one of them with the history below, plus "delete for me" rows about other messages. SQL time of one request, median of 3, before -> after:
+
+| Messages / unrelated actions | Chat list: open | Chat: open | Queries (list, chat) |
+|---|---|---|---|
+| 1 000 / 0 | no measurable difference (3 to 9 ms) | no measurable difference (2 to 7 ms) | 10, 17 (unchanged) |
+| 1 000 / 10 000 | 4 180 -> 11.7 ms | 4 899 -> 17 ms | 10, 17 |
+| 10 000 / 10 000 | 74 043 -> 35 ms | 86 347 -> 20 ms | 10, 17 |
+
+- `actions (actionable_id, actionable_type, type)`: without it SQLite answers every "was this removed?" subquery through the index on `type` alone.
+- `messages (participant_id)` and `message_reactions (participant_id)`: foreign key checks. Deleting a participant who wrote nothing, 200 000 messages in the table: 31.6 -> 0.11 ms.
+
+Guarded by `tests/Feature/LookupIndexTest.php`.
 
 ## Not changed
 

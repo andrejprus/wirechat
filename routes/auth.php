@@ -4,9 +4,11 @@
  * Sign-in pages (see AuthServiceProvider).
  */
 
+use App\Http\Controllers\Auth\LocaleController;
 use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\SessionController;
+use App\Http\Controllers\Auth\VerificationController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('guest')->group(function () {
@@ -21,5 +23,16 @@ Route::middleware('guest')->group(function () {
     Route::get('/reset-password/{token}', [PasswordResetController::class, 'edit'])->name('password.reset');
     Route::post('/reset-password', [PasswordResetController::class, 'update'])->name('password.update');
 });
+
+Route::middleware('auth')->group(function () {
+    Route::get('/email/verify', [VerificationController::class, 'notice'])->name('verification.notice');
+    // Signed without the host: the link is built from APP_URL (AuthServiceProvider).
+    Route::get('/email/verify/{id}/{hash}', [VerificationController::class, 'verify'])
+        ->middleware(['signed:relative', 'throttle:6,1'])
+        ->name('verification.verify');
+    Route::post('/email/verification-notification', [VerificationController::class, 'send'])->name('verification.send');
+});
+
+Route::post('/locale', [LocaleController::class, 'update'])->name('locale.update');
 
 Route::post('/logout', [SessionController::class, 'destroy'])->middleware('auth')->name('logout');

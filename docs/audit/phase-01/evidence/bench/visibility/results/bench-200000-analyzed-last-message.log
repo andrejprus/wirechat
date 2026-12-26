@@ -1,0 +1,14 @@
+byId eager         median    39.15  min    35.39
+byId lazy          median    41.85  min    35.92
+byDate eager       median    45.91  min    39.91
+byDate lazy        median    78.94  min    72.49
+byWindow eager     median    72.25  min    65.41
+byWindow lazy      median     0.18  min     0.16
+correlated eager   median     0.34  min     0.26
+
+   PASS  Tests\Bench\LastMessageTest
+  ✓ it times the forms of lastMessage                                    5.07s  
+
+  Tests:    1 passed (3 assertions)
+  Duration: 5.26s
+

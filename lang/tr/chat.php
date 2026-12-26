@@ -45,6 +45,48 @@ return [
         'yesterday' => 'Dün',
     ],
 
+    // PHP date() formats of dates the server writes out.
+    'date_formats' => [
+        'date' => 'd/m/Y',
+        'date_time' => 'd.m.Y H:i',
+    ],
+
+    // Interface of the emoji picker.
+    'emoji_picker' => [
+        'categoriesLabel' => 'Kategoriler',
+        'emojiUnsupportedMessage' => 'Tarayıcınız renkli emojiyi desteklemiyor.',
+        'favoritesLabel' => 'Favoriler',
+        'loadingMessage' => 'Yükleniyor…',
+        'networkErrorMessage' => 'Emoji yüklenemedi.',
+        'regionLabel' => 'Emoji seçici',
+        'searchDescription' => 'Arama sonuçları mevcut olduğunda seçmek için yukarı veya aşağı basın ve seçmek için girin.',
+        'searchLabel' => 'Arama',
+        'searchResultsLabel' => 'Arama sonuçları',
+        'skinToneDescription' => 'Genişletildiğinde seçmek için yukarı veya aşağı basın ve seçmek için girin.',
+        'skinToneLabel' => 'Cilt tonu seçin (şu anda {skinTone})',
+        'skinTonesLabel' => 'Cilt tonları',
+        'skinTones' => [
+            'Varsayılan',
+            'Işık',
+            'Orta ışık',
+            'Orta',
+            'Orta koyu',
+            'Karanlık',
+        ],
+        'categories' => [
+            'custom' => 'Gelenek',
+            'smileys-emotion' => 'Suratlar ve ifadeler',
+            'people-body' => 'İnsanlar ve vücut',
+            'animals-nature' => 'Hayvanlar ve doğa',
+            'food-drink' => 'Yiyecek ve içecek',
+            'travel-places' => 'Seyahat ve yerler',
+            'activities' => 'Aktiviteler',
+            'objects' => 'Nesneler',
+            'symbols' => 'Semboller',
+            'flags' => 'Bayraklar',
+        ],
+    ],
+
     'actions' => [
         'copy_message' => [
             'label' => 'Kopyala',
@@ -310,6 +352,7 @@ return [
                 'invalid_conversation_type_error' => 'Yalnızca grup sohbetlerine izin verilir',
                 'members_limit_error' => 'Üye sayısı :count\'u aşamaz',
                 'member_already_exists' => ' Zaten gruba eklenmiş',
+                'member_blocked' => 'Bu gruptan yasaklandı',
                 'group_add_privacy_denied' => ':member, başkalarının kendisini gruplara eklemesine izin vermiyor.',
                 'group_add_contacts_only' => ':member henüz sohbetlerinde olmadığı için ekleyemezsin.',
                 'group_add_contacts_only_invite' => ':member henüz sohbetlerinde olmadığı için ekleyemezsin. Bunun yerine grubun davet bağlantısını gönder.',

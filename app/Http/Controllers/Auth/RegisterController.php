@@ -19,13 +19,20 @@ class RegisterController extends AuthController
     {
         $data = $request->validated();
 
-        // There is no email verification yet; the chat panel requires the mark.
-        $user = new User($data);
-        $user->forceFill(['email_verified_at' => now()])->save();
+        $user = User::create($data);
 
         Auth::login($user);
         $request->session()->regenerate();
 
-        return redirect()->intended('/test');
+        // The account exists either way; the next page can send the link again.
+        $sent = rescue(function () use ($user) {
+            $user->sendEmailVerificationNotification();
+
+            return true;
+        }, false);
+
+        // The intended address, such as a group invite, is kept until the address is verified.
+        return redirect()->route('verification.notice')
+            ->with($sent ? ['status' => __('app::auth.verify.sent')] : []);
     }
 }

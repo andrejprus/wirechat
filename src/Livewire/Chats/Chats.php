@@ -219,14 +219,16 @@ class Chats extends Component
         }
 
         $conversations = $conversationQuery
+            ->withLastMessageId()
             ->with([
-                'lastMessage.participant.participantable',
                 'group.cover' => fn ($q) => $q->select('id', 'url', 'attachable_type', 'attachable_id', 'file_path', 'mime_type'),
             ])
             ->get()
             // Preserve the exact order of loaded ids (prevents swapping)
             ->sortBy(fn (Conversation $c) => $positions[$c->id] ?? PHP_INT_MAX)
             ->values();
+
+        Wirechat::conversationModelClass()::loadLastMessages($conversations);
 
         // The list shows the peer of a private chat but no members of a group, so
         // groups leave the relation unloaded instead of holding all their members.

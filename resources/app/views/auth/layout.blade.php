@@ -51,6 +51,10 @@
             <div class="mt-6 space-y-2 text-center text-sm text-zinc-500 dark:text-zinc-400">
                 @yield('links')
             </div>
+
+            <div class="mt-6">
+                @include('app::auth.locale')
+            </div>
         </div>
     </main>
     <script>

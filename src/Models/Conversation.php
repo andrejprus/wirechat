@@ -67,6 +67,8 @@ class Conversation extends Model
     use HasDynamicIds;
     use HasFactory;
 
+    private const string LAST_MESSAGE_ID = 'wirechat_last_message_id';
+
     #[\Override]
     protected $fillable = [
         'disappearing_started_at',
@@ -400,9 +402,73 @@ class Conversation extends Model
         return $this->hasMany(Wirechat::messageModelClass());
     }
 
+    /**
+     * The newest message the viewer sees, in the order of the history: by
+     * `created_at`, then by key. Imported messages can have a higher key than
+     * newer ones.
+     */
     public function lastMessage(): HasOne
     {
-        return $this->hasOne(Wirechat::messageModelClass(), 'conversation_id')->latestOfMany();
+        return $this->hasOne(Wirechat::messageModelClass(), 'conversation_id')->ofMany(['created_at' => 'max', 'id' => 'max']);
+    }
+
+    /**
+     * Select what {@see self::loadLastMessages()} needs. The `lastMessage`
+     * relation reads the whole history of each conversation; this looks from the
+     * newest message backwards and stops at the first one the viewer sees.
+     *
+     * @param  Builder<static>  $query
+     */
+    public function scopeWithLastMessageId(Builder $query): void
+    {
+        if ($query->getModel()->overridesLastMessage()) {
+            return;
+        }
+
+        $message = Wirechat::messageModel();
+
+        $query->addSelect([self::LAST_MESSAGE_ID => $message->newQuery()
+            ->select($message->getQualifiedKeyName())
+            ->whereColumn($message->qualifyColumn('conversation_id'), $query->getModel()->getQualifiedKeyName())
+            ->orderByDesc($message->qualifyColumn($message->getCreatedAtColumn()))
+            ->orderByDesc($message->getQualifiedKeyName())
+            ->limit(1)]);
+    }
+
+    /**
+     * Set `lastMessage`, with its sender, on the conversations. Those queried
+     * with `withLastMessageId()` get it by key; the others, among them models
+     * that override `lastMessage()`, have the relation loaded.
+     *
+     * @param  iterable<Conversation>  $conversations
+     */
+    public static function loadLastMessages(iterable $conversations): void
+    {
+        // Two parents of one eager load share the instance: it is set once.
+        [$found, $others] = collect($conversations)
+            ->unique(fn (self $conversation) => spl_object_id($conversation))
+            ->partition(fn (self $conversation) => array_key_exists(self::LAST_MESSAGE_ID, $conversation->getAttributes()));
+
+        (new \Illuminate\Database\Eloquent\Collection($others->values()->all()))->load('lastMessage.participant.participantable');
+
+        $ids = $found->map(fn (self $conversation) => $conversation->getAttribute(self::LAST_MESSAGE_ID))->filter()->values()->all();
+
+        $messages = Wirechat::messageModelClass()::query()
+            ->with('participant.participantable')
+            ->findMany($ids)
+            ->keyBy(fn (Message $message) => $message->getKey());
+
+        foreach ($found as $conversation) {
+            $id = $conversation->getAttribute(self::LAST_MESSAGE_ID);
+
+            $conversation->setRelation('lastMessage', $id === null ? null : $messages->get($id));
+            unset($conversation->{self::LAST_MESSAGE_ID});
+        }
+    }
+
+    private function overridesLastMessage(): bool
+    {
+        return (new \ReflectionMethod($this, 'lastMessage'))->getDeclaringClass()->getName() !== self::class;
     }
 
     /**
@@ -1005,17 +1071,7 @@ class Conversation extends Model
 
         $lastReadAt = $participant->conversation_read_at;
 
-        // Check if the messages relation is already loaded
-        if ($this->relationLoaded('messages')) {
-            // Filter messages based on last read time and exclude messages belonging to the user
-            return $this->messages->filter(function ($message) use ($lastReadAt, $user) {
-                // If lastReadAt is null, consider all messages as unread
-                // Also, exclude messages that belong to the user
-                /** @var Message $message */
-                return ($lastReadAt == null || $message->created_at > $lastReadAt) && ! $message->ownedBy($user);
-            });
-        }
-
+        // A loaded `messages` relation is not used: it can hold only a part of the history.
         // Query builder for unread messages
         $query = $this->messages();
 
@@ -1138,10 +1194,6 @@ class Conversation extends Model
      */
     public function getUnreadCountFor(Model $model): int
     {
-        if ($this->relationLoaded('messages')) {
-            return $this->unreadMessages($model)->count();
-        }
-
         $participant = $this->participant($model);
 
         if (! $participant) {

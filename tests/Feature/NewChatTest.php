@@ -46,6 +46,8 @@ it('Title is set ', function () {
 });
 
 it('can filter users if search input is set', function () {
+    giveUsersSubtitles();
+
     $auth = ModelsUser::factory()->create();
 
     // create user
@@ -58,7 +60,8 @@ it('can filter users if search input is set', function () {
 
     $request->set('search', 'Joh')
         ->assertSee('John')
-        ->assertSee($user->wirechat_subtitle);
+        ->assertSee('@member-'.$user->id)
+        ->assertDontSee($user->email);
 
 });
 

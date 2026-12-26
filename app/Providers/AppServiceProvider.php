@@ -6,6 +6,7 @@ use App\Broadcasting\TolerantPusherBroadcaster;
 use Illuminate\Broadcasting\BroadcastManager;
 use Illuminate\Support\Facades\Broadcast;
 use Illuminate\Support\ServiceProvider;
+use Pusher\Pusher;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -26,9 +27,25 @@ class AppServiceProvider extends ServiceProvider
         // The private "local" disk is not served over HTTP.
         config(['filesystems.disks.local.serve' => false]);
 
+        $this->disableRealtimeWithoutPusher();
+
         // With a queue worker a failed publish has to fail its job, so it is retried.
         if (config('broadcasting.default') === 'reverb' && config('queue.default') === 'sync') {
             $this->tolerateUnreachableReverb();
+        }
+    }
+
+    /**
+     * The Reverb and Pusher drivers need the Pusher library, which arrives with
+     * laravel/reverb, a development dependency of this repository. After
+     * `composer install --no-dev` the application runs without realtime updates.
+     */
+    protected function disableRealtimeWithoutPusher(): void
+    {
+        $driver = config('broadcasting.connections.'.config('broadcasting.default').'.driver');
+
+        if (in_array($driver, ['reverb', 'pusher'], true) && ! class_exists(Pusher::class)) {
+            config(['broadcasting.default' => 'null']);
         }
     }
 

@@ -6,7 +6,7 @@
         <button type="button" x-on:click="Livewire.dispatch('closeChatListDrawer')" class="inline-flex size-9 items-center justify-center rounded-full text-zinc-500 transition hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100" aria-label="{{ __('wirechat::chats.settings.actions.back.label') }}">
             <x-wirechat::icons.chevron-left class="size-5" />
         </button>
-        <h2 data-wc-dialog-title id="{{ $titleId }}" class="truncate text-left text-lg font-semibold" {{ $attributes->only('dusk') }}>
+        <h2 data-wc-dialog-title id="{{ $titleId }}" class="min-w-0 break-words text-left text-lg font-semibold" {{ $attributes->only('dusk') }}>
             {{ $title }}
         </h2>
     </div>

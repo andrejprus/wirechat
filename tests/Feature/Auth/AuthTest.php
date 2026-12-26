@@ -3,6 +3,7 @@
 use App\Models\User;
 use App\Providers\AuthServiceProvider;
 use Illuminate\Auth\Notifications\ResetPassword;
+use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
@@ -67,19 +68,24 @@ it('keeps a signed-in user on the home page as themselves', function () {
     assertAuthenticatedAs($user);
 });
 
-it('registers a user with a hashed password who can open the chat', function () {
+it('registers a user with a hashed password who still has to verify the address', function () {
+    Notification::fake();
+
     post('/register', [
         'name' => 'Jane',
         'email' => ' Jane@Example.test ',
         'password' => 'secret-password',
         'password_confirmation' => 'secret-password',
-    ])->assertRedirect('/test');
+    ])->assertRedirect(route('verification.notice'));
 
     $user = User::where('email', 'jane@example.test')->firstOrFail();
 
     expect(Hash::check('secret-password', $user->password))->toBeTrue();
     assertAuthenticatedAs($user);
-    get('/test')->assertOk();
+    expect($user->hasVerifiedEmail())->toBeFalse();
+    Notification::assertSentToTimes($user, VerifyEmail::class, 1);
+    // Without the application's panel middleware the panel is simply closed.
+    get('/test')->assertNotFound();
 });
 
 it('validates registration', function () {

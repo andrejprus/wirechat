@@ -1,0 +1,673 @@
+
+--- message page (latest 20) #0
+select * from "wirechat_messages" where "wirechat_messages"."conversation_id" = ? and "wirechat_messages"."conversation_id" is not null and "wirechat_messages"."deleted_at" is null and not exists (select * from "wirechat_actions" where "wirechat_messages"."id" = "wirechat_actions"."actionable_id" and "wirechat_actions"."actionable_type" = ? and "type" = ? and (("actor_type" = ? and "actor_id" = ?) or (("actor_type" = ? or "actor_type" = ?) and exists (select 1 from "wirechat_participants" where "wirechat_participants"."id" = "actor_id" and "wirechat_participants"."conversation_id" = "wirechat_messages"."conversation_id" and "wirechat_participants"."participantable_id" = ? and "wirechat_participants"."participantable_type" = ?)))) and (exists (select * from "wirechat_participants" where "wirechat_messages"."participant_id" = "wirechat_participants"."id" and exists (select * from "wirechat_conversations" where "wirechat_participants"."conversation_id" = "wirechat_conversations"."id" and exists (select * from "wirechat_participants" where "wirechat_conversations"."id" = "wirechat_participants"."conversation_id" and "participantable_id" = ? and "participantable_type" = ? and (("conversation_cleared_at" is null and "conversation_deleted_at" is null) or ("wirechat_messages"."created_at" > "wirechat_participants"."conversation_cleared_at" or "wirechat_messages"."created_at" > "wirechat_participants"."conversation_deleted_at")) and "exited_at" is null and not exists (select * from "wirechat_actions" where "wirechat_participants"."id" = "wirechat_actions"."actionable_id" and "wirechat_actions"."actionable_type" = ? and "type" = ?))) and "exited_at" is null and not exists (select * from "wirechat_actions" where "wirechat_participants"."id" = "wirechat_actions"."actionable_id" and "wirechat_actions"."actionable_type" = ? and "type" = ?)) or exists (select * from "wirechat_conversations" where "wirechat_messages"."conversation_id" = "wirechat_conversations"."id" and exists (select * from "wirechat_message_requests" where "wirechat_conversations"."id" = "wirechat_message_requests"."conversation_id" and "status" = ? and "recipient_id" = ? and "recipient_type" = ?))) order by "created_at" desc, "id" desc limit 20
+[1,"Wirechat\\Wirechat\\Models\\Message","delete","App\\Models\\User",1,"Wirechat\\Wirechat\\Models\\Participant","Wirechat\\Wirechat\\Models\\Participant",1,"App\\Models\\User",1,"App\\Models\\User","Wirechat\\Wirechat\\Models\\Participant","removed-by-admin","Wirechat\\Wirechat\\Models\\Participant","removed-by-admin","pending",1,"App\\Models\\User"]
+  [6<0] SEARCH wirechat_messages USING INDEX wirechat_messages_conv_date_idx (conversation_id=?)
+  [16<0] CORRELATED SCALAR SUBQUERY 2
+  [21<16] SEARCH wirechat_actions USING INDEX wirechat_actions_target_type_idx (actionable_id=? AND actionable_type=? AND type=?)
+  [40<16] CORRELATED SCALAR SUBQUERY 1
+  [44<40] SEARCH wirechat_participants USING INTEGER PRIMARY KEY (rowid=?)
+  [65<0] CORRELATED SCALAR SUBQUERY 7
+  [69<65] SEARCH wirechat_participants USING INTEGER PRIMARY KEY (rowid=?)
+  [75<65] CORRELATED SCALAR SUBQUERY 5
+  [79<75] SEARCH wirechat_conversations USING INTEGER PRIMARY KEY (rowid=?)
+  [83<75] CORRELATED SCALAR SUBQUERY 4
+  [88<83] SEARCH wirechat_participants USING INDEX conv_part_id_type_unique (conversation_id=? AND participantable_id=? AND participantable_type=?)
+  [111<83] CORRELATED SCALAR SUBQUERY 3
+  [116<111] SEARCH wirechat_actions USING INDEX wirechat_actions_target_type_idx (actionable_id=? AND actionable_type=? AND type=?)
+  [140<65] CORRELATED SCALAR SUBQUERY 6
+  [145<140] SEARCH wirechat_actions USING INDEX wirechat_actions_target_type_idx (actionable_id=? AND actionable_type=? AND type=?)
+  [165<0] CORRELATED SCALAR SUBQUERY 9
+  [169<165] SEARCH wirechat_conversations USING INTEGER PRIMARY KEY (rowid=?)
+  [174<165] CORRELATED SCALAR SUBQUERY 8
+  [179<174] SEARCH wirechat_message_requests USING INDEX wmr_recipient_status_idx (recipient_id=? AND recipient_type=? AND status=?)
+message page (latest 20)     current=0.25/0.22  off=0.07/0.07  actions only=0.12/0.11  no conversations hop=0.22/0.2  direct (not equivalent)=0.17/0.15
+
+--- load older (deep) #0
+select * from "wirechat_messages" where "wirechat_messages"."conversation_id" = ? and "wirechat_messages"."conversation_id" is not null and ("created_at" < ? or ("created_at" = ? and "id" < ?)) and "wirechat_messages"."deleted_at" is null and not exists (select * from "wirechat_actions" where "wirechat_messages"."id" = "wirechat_actions"."actionable_id" and "wirechat_actions"."actionable_type" = ? and "type" = ? and (("actor_type" = ? and "actor_id" = ?) or (("actor_type" = ? or "actor_type" = ?) and exists (select 1 from "wirechat_participants" where "wirechat_participants"."id" = "actor_id" and "wirechat_participants"."conversation_id" = "wirechat_messages"."conversation_id" and "wirechat_participants"."participantable_id" = ? and "wirechat_participants"."participantable_type" = ?)))) and (exists (select * from "wirechat_participants" where "wirechat_messages"."participant_id" = "wirechat_participants"."id" and exists (select * from "wirechat_conversations" where "wirechat_participants"."conversation_id" = "wirechat_conversations"."id" and exists (select * from "wirechat_participants" where "wirechat_conversations"."id" = "wirechat_participants"."conversation_id" and "participantable_id" = ? and "participantable_type" = ? and (("conversation_cleared_at" is null and "conversation_deleted_at" is null) or ("wirechat_messages"."created_at" > "wirechat_participants"."conversation_cleared_at" or "wirechat_messages"."created_at" > "wirechat_participants"."conversation_deleted_at")) and "exited_at" is null and not exists (select * from "wirechat_actions" where "wirechat_participants"."id" = "wirechat_actions"."actionable_id" and "wirechat_actions"."actionable_type" = ? and "type" = ?))) and "exited_at" is null and not exists (select * from "wirechat_actions" where "wirechat_participants"."id" = "wirechat_actions"."actionable_id" and "wirechat_actions"."actionable_type" = ? and "type" = ?)) or exists (select * from "wirechat_conversations" where "wirechat_messages"."conversation_id" = "wirechat_conversations"."id" and exists (select * from "wirechat_message_requests" where "wirechat_conversations"."id" = "wirechat_message_requests"."conversation_id" and "status" = ? and "recipient_id" = ? and "recipient_type" = ?))) order by "created_at" desc, "id" desc limit 20
+[1,"2026-02-01 00:00:00","2026-02-01 00:00:00",1000,"Wirechat\\Wirechat\\Models\\Message","delete","App\\Models\\User",1,"Wirechat\\Wirechat\\Models\\Participant","Wirechat\\Wirechat\\Models\\Participant",1,"App\\Models\\User",1,"App\\Models\\User","Wirechat\\Wirechat\\Models\\Participant","removed-by-admin","Wirechat\\Wirechat\\Models\\Participant","removed-by-admin","pending",1,"App\\Models\\User"]
+  [6<0] SEARCH wirechat_messages USING INDEX wirechat_messages_conv_date_idx (conversation_id=?)
+  [22<0] CORRELATED SCALAR SUBQUERY 2
+  [27<22] SEARCH wirechat_actions USING INDEX wirechat_actions_target_type_idx (actionable_id=? AND actionable_type=? AND type=?)
+  [46<22] CORRELATED SCALAR SUBQUERY 1
+  [50<46] SEARCH wirechat_participants USING INTEGER PRIMARY KEY (rowid=?)
+  [71<0] CORRELATED SCALAR SUBQUERY 7
+  [75<71] SEARCH wirechat_participants USING INTEGER PRIMARY KEY (rowid=?)
+  [81<71] CORRELATED SCALAR SUBQUERY 5
+  [85<81] SEARCH wirechat_conversations USING INTEGER PRIMARY KEY (rowid=?)
+  [89<81] CORRELATED SCALAR SUBQUERY 4
+  [94<89] SEARCH wirechat_participants USING INDEX conv_part_id_type_unique (conversation_id=? AND participantable_id=? AND participantable_type=?)
+  [117<89] CORRELATED SCALAR SUBQUERY 3
+  [122<117] SEARCH wirechat_actions USING INDEX wirechat_actions_target_type_idx (actionable_id=? AND actionable_type=? AND type=?)
+  [146<71] CORRELATED SCALAR SUBQUERY 6
+  [151<146] SEARCH wirechat_actions USING INDEX wirechat_actions_target_type_idx (actionable_id=? AND actionable_type=? AND type=?)
+  [171<0] CORRELATED SCALAR SUBQUERY 9
+  [175<171] SEARCH wirechat_conversations USING INTEGER PRIMARY KEY (rowid=?)
+  [180<171] CORRELATED SCALAR SUBQUERY 8
+  [185<180] SEARCH wirechat_message_requests USING INDEX wmr_recipient_status_idx (recipient_id=? AND recipient_type=? AND status=?)
+load older (deep)            current=3/2.21  off=2.78/2.05  actions only=2.9/2.07  no conversations hop=3.07/2.23  direct (not equivalent)=2.95/2.14
+
+--- can load older (exists) #0
+select exists(select * from "wirechat_messages" where "wirechat_messages"."conversation_id" = ? and "wirechat_messages"."conversation_id" is not null and "created_at" < ? and "wirechat_messages"."deleted_at" is null and not exists (select * from "wirechat_actions" where "wirechat_messages"."id" = "wirechat_actions"."actionable_id" and "wirechat_actions"."actionable_type" = ? and "type" = ? and (("actor_type" = ? and "actor_id" = ?) or (("actor_type" = ? or "actor_type" = ?) and exists (select 1 from "wirechat_participants" where "wirechat_participants"."id" = "actor_id" and "wirechat_participants"."conversation_id" = "wirechat_messages"."conversation_id" and "wirechat_participants"."participantable_id" = ? and "wirechat_participants"."participantable_type" = ?)))) and (exists (select * from "wirechat_participants" where "wirechat_messages"."participant_id" = "wirechat_participants"."id" and exists (select * from "wirechat_conversations" where "wirechat_participants"."conversation_id" = "wirechat_conversations"."id" and exists (select * from "wirechat_participants" where "wirechat_conversations"."id" = "wirechat_participants"."conversation_id" and "participantable_id" = ? and "participantable_type" = ? and (("conversation_cleared_at" is null and "conversation_deleted_at" is null) or ("wirechat_messages"."created_at" > "wirechat_participants"."conversation_cleared_at" or "wirechat_messages"."created_at" > "wirechat_participants"."conversation_deleted_at")) and "exited_at" is null and not exists (select * from "wirechat_actions" where "wirechat_participants"."id" = "wirechat_actions"."actionable_id" and "wirechat_actions"."actionable_type" = ? and "type" = ?))) and "exited_at" is null and not exists (select * from "wirechat_actions" where "wirechat_participants"."id" = "wirechat_actions"."actionable_id" and "wirechat_actions"."actionable_type" = ? and "type" = ?)) or exists (select * from "wirechat_conversations" where "wirechat_messages"."conversation_id" = "wirechat_conversations"."id" and exists (select * from "wirechat_message_requests" where "wirechat_conversations"."id" = "wirechat_message_requests"."conversation_id" and "status" = ? and "recipient_id" = ? and "recipient_type" = ?)))) as "exists"
+[1,"2026-02-01 00:00:00","Wirechat\\Wirechat\\Models\\Message","delete","App\\Models\\User",1,"Wirechat\\Wirechat\\Models\\Participant","Wirechat\\Wirechat\\Models\\Participant",1,"App\\Models\\User",1,"App\\Models\\User","Wirechat\\Wirechat\\Models\\Participant","removed-by-admin","Wirechat\\Wirechat\\Models\\Participant","removed-by-admin","pending",1,"App\\Models\\User"]
+  [1<0] SCAN CONSTANT ROW
+  [4<0] SCALAR SUBQUERY 10
+  [12<4] SEARCH wirechat_messages USING INDEX wirechat_messages_conv_date_idx (conversation_id=? AND created_at<?)
+  [26<4] CORRELATED SCALAR SUBQUERY 2
+  [31<26] SEARCH wirechat_actions USING INDEX wirechat_actions_target_type_idx (actionable_id=? AND actionable_type=? AND type=?)
+  [50<26] CORRELATED SCALAR SUBQUERY 1
+  [54<50] SEARCH wirechat_participants USING INTEGER PRIMARY KEY (rowid=?)
+  [75<4] CORRELATED SCALAR SUBQUERY 7
+  [79<75] SEARCH wirechat_participants USING INTEGER PRIMARY KEY (rowid=?)
+  [85<75] CORRELATED SCALAR SUBQUERY 5
+  [89<85] SEARCH wirechat_conversations USING INTEGER PRIMARY KEY (rowid=?)
+  [93<85] CORRELATED SCALAR SUBQUERY 4
+  [98<93] SEARCH wirechat_participants USING INDEX conv_part_id_type_unique (conversation_id=? AND participantable_id=? AND participantable_type=?)
+  [121<93] CORRELATED SCALAR SUBQUERY 3
+  [126<121] SEARCH wirechat_actions USING INDEX wirechat_actions_target_type_idx (actionable_id=? AND actionable_type=? AND type=?)
+  [150<75] CORRELATED SCALAR SUBQUERY 6
+  [155<150] SEARCH wirechat_actions USING INDEX wirechat_actions_target_type_idx (actionable_id=? AND actionable_type=? AND type=?)
+  [175<4] CORRELATED SCALAR SUBQUERY 9
+  [179<175] SEARCH wirechat_conversations USING INTEGER PRIMARY KEY (rowid=?)
+  [184<175] CORRELATED SCALAR SUBQUERY 8
+  [189<184] SEARCH wirechat_message_requests USING INDEX wmr_recipient_status_idx (recipient_id=? AND recipient_type=? AND status=?)
+can load older (exists)      current=0.15/0.11  off=0.03/0.03  actions only=0.06/0.05  no conversations hop=0.13/0.1  direct (not equivalent)=0.1/0.07
+
+--- messages()->count() #0
+select count(*) as "aggregate" from "wirechat_messages" where "wirechat_messages"."conversation_id" = ? and "wirechat_messages"."conversation_id" is not null and "wirechat_messages"."deleted_at" is null and not exists (select * from "wirechat_actions" where "wirechat_messages"."id" = "wirechat_actions"."actionable_id" and "wirechat_actions"."actionable_type" = ? and "type" = ? and (("actor_type" = ? and "actor_id" = ?) or (("actor_type" = ? or "actor_type" = ?) and exists (select 1 from "wirechat_participants" where "wirechat_participants"."id" = "actor_id" and "wirechat_participants"."conversation_id" = "wirechat_messages"."conversation_id" and "wirechat_participants"."participantable_id" = ? and "wirechat_participants"."participantable_type" = ?)))) and (exists (select * from "wirechat_participants" where "wirechat_messages"."participant_id" = "wirechat_participants"."id" and exists (select * from "wirechat_conversations" where "wirechat_participants"."conversation_id" = "wirechat_conversations"."id" and exists (select * from "wirechat_participants" where "wirechat_conversations"."id" = "wirechat_participants"."conversation_id" and "participantable_id" = ? and "participantable_type" = ? and (("conversation_cleared_at" is null and "conversation_deleted_at" is null) or ("wirechat_messages"."created_at" > "wirechat_participants"."conversation_cleared_at" or "wirechat_messages"."created_at" > "wirechat_participants"."conversation_deleted_at")) and "exited_at" is null and not exists (select * from "wirechat_actions" where "wirechat_participants"."id" = "wirechat_actions"."actionable_id" and "wirechat_actions"."actionable_type" = ? and "type" = ?))) and "exited_at" is null and not exists (select * from "wirechat_actions" where "wirechat_participants"."id" = "wirechat_actions"."actionable_id" and "wirechat_actions"."actionable_type" = ? and "type" = ?)) or exists (select * from "wirechat_conversations" where "wirechat_messages"."conversation_id" = "wirechat_conversations"."id" and exists (select * from "wirechat_message_requests" where "wirechat_conversations"."id" = "wirechat_message_requests"."conversation_id" and "status" = ? and "recipient_id" = ? and "recipient_type" = ?)))
+[1,"Wirechat\\Wirechat\\Models\\Message","delete","App\\Models\\User",1,"Wirechat\\Wirechat\\Models\\Participant","Wirechat\\Wirechat\\Models\\Participant",1,"App\\Models\\User",1,"App\\Models\\User","Wirechat\\Wirechat\\Models\\Participant","removed-by-admin","Wirechat\\Wirechat\\Models\\Participant","removed-by-admin","pending",1,"App\\Models\\User"]
+  [5<0] SEARCH wirechat_messages USING INDEX wirechat_messages_conv_date_idx (conversation_id=?)
+  [15<0] CORRELATED SCALAR SUBQUERY 2
+  [20<15] SEARCH wirechat_actions USING INDEX wirechat_actions_target_type_idx (actionable_id=? AND actionable_type=? AND type=?)
+  [39<15] CORRELATED SCALAR SUBQUERY 1
+  [43<39] SEARCH wirechat_participants USING INTEGER PRIMARY KEY (rowid=?)
+  [64<0] CORRELATED SCALAR SUBQUERY 7
+  [68<64] SEARCH wirechat_participants USING INTEGER PRIMARY KEY (rowid=?)
+  [74<64] CORRELATED SCALAR SUBQUERY 5
+  [78<74] SEARCH wirechat_conversations USING INTEGER PRIMARY KEY (rowid=?)
+  [82<74] CORRELATED SCALAR SUBQUERY 4
+  [87<82] SEARCH wirechat_participants USING INDEX conv_part_id_type_unique (conversation_id=? AND participantable_id=? AND participantable_type=?)
+  [110<82] CORRELATED SCALAR SUBQUERY 3
+  [115<110] SEARCH wirechat_actions USING INDEX wirechat_actions_target_type_idx (actionable_id=? AND actionable_type=? AND type=?)
+  [139<64] CORRELATED SCALAR SUBQUERY 6
+  [144<139] SEARCH wirechat_actions USING INDEX wirechat_actions_target_type_idx (actionable_id=? AND actionable_type=? AND type=?)
+  [164<0] CORRELATED SCALAR SUBQUERY 9
+  [168<164] SEARCH wirechat_conversations USING INTEGER PRIMARY KEY (rowid=?)
+  [173<164] CORRELATED SCALAR SUBQUERY 8
+  [178<173] SEARCH wirechat_message_requests USING INDEX wmr_recipient_status_idx (recipient_id=? AND recipient_type=? AND status=?)
+messages()->count()          current=50.68/43.45  off=10.39/9.62  actions only=23.89/21.67  no conversations hop=43.01/36.48  direct (not equivalent)=34.42/27.37
+
+--- last message (10 listed) #0
+select "wirechat_messages".* from "wirechat_messages" inner join (select max("wirechat_messages"."id") as "id_aggregate", min("wirechat_messages"."created_at") as "created_at_aggregate", "wirechat_messages"."conversation_id" from "wirechat_messages" inner join (select max("wirechat_messages"."created_at") as "created_at_aggregate", "wirechat_messages"."conversation_id" from "wirechat_messages" where "wirechat_messages"."conversation_id" in (1, 2, 3, 4, 5, 6, 7, 8, 9, 10) and "wirechat_messages"."deleted_at" is null and not exists (select * from "wirechat_actions" where "wirechat_messages"."id" = "wirechat_actions"."actionable_id" and "wirechat_actions"."actionable_type" = ? and "type" = ? and (("actor_type" = ? and "actor_id" = ?) or (("actor_type" = ? or "actor_type" = ?) and exists (select 1 from "wirechat_participants" where "wirechat_participants"."id" = "actor_id" and "wirechat_participants"."conversation_id" = "wirechat_messages"."conversation_id" and "wirechat_participants"."participantable_id" = ? and "wirechat_participants"."participantable_type" = ?)))) and (exists (select * from "wirechat_participants" where "wirechat_messages"."participant_id" = "wirechat_participants"."id" and exists (select * from "wirechat_conversations" where "wirechat_participants"."conversation_id" = "wirechat_conversations"."id" and exists (select * from "wirechat_participants" where "wirechat_conversations"."id" = "wirechat_participants"."conversation_id" and "participantable_id" = ? and "participantable_type" = ? and (("conversation_cleared_at" is null and "conversation_deleted_at" is null) or ("wirechat_messages"."created_at" > "wirechat_participants"."conversation_cleared_at" or "wirechat_messages"."created_at" > "wirechat_participants"."conversation_deleted_at")) and "exited_at" is null and not exists (select * from "wirechat_actions" where "wirechat_participants"."id" = "wirechat_actions"."actionable_id" and "wirechat_actions"."actionable_type" = ? and "type" = ?))) and "exited_at" is null and not exists (select * from "wirechat_actions" where "wirechat_participants"."id" = "wirechat_actions"."actionable_id" and "wirechat_actions"."actionable_type" = ? and "type" = ?)) or exists (select * from "wirechat_conversations" where "wirechat_messages"."conversation_id" = "wirechat_conversations"."id" and exists (select * from "wirechat_message_requests" where "wirechat_conversations"."id" = "wirechat_message_requests"."conversation_id" and "status" = ? and "recipient_id" = ? and "recipient_type" = ?))) group by "wirechat_messages"."conversation_id") as "lastMessage" on "lastMessage"."created_at_aggregate" = "wirechat_messages"."created_at" and "lastMessage"."conversation_id" = "wirechat_messages"."conversation_id" where "wirechat_messages"."deleted_at" is null and not exists (select * from "wirechat_actions" where "wirechat_messages"."id" = "wirechat_actions"."actionable_id" and "wirechat_actions"."actionable_type" = ? and "type" = ? and (("actor_type" = ? and "actor_id" = ?) or (("actor_type" = ? or "actor_type" = ?) and exists (select 1 from "wirechat_participants" where "wirechat_participants"."id" = "actor_id" and "wirechat_participants"."conversation_id" = "wirechat_messages"."conversation_id" and "wirechat_participants"."participantable_id" = ? and "wirechat_participants"."participantable_type" = ?)))) and (exists (select * from "wirechat_participants" where "wirechat_messages"."participant_id" = "wirechat_participants"."id" and exists (select * from "wirechat_conversations" where "wirechat_participants"."conversation_id" = "wirechat_conversations"."id" and exists (select * from "wirechat_participants" where "wirechat_conversations"."id" = "wirechat_participants"."conversation_id" and "participantable_id" = ? and "participantable_type" = ? and (("conversation_cleared_at" is null and "conversation_deleted_at" is null) or ("wirechat_messages"."created_at" > "wirechat_participants"."conversation_cleared_at" or "wirechat_messages"."created_at" > "wirechat_participants"."conversation_deleted_at")) and "exited_at" is null and not exists (select * from "wirechat_actions" where "wirechat_participants"."id" = "wirechat_actions"."actionable_id" and "wirechat_actions"."actionable_type" = ? and "type" = ?))) and "exited_at" is null and not exists (select * from "wirechat_actions" where "wirechat_participants"."id" = "wirechat_actions"."actionable_id" and "wirechat_actions"."actionable_type" = ? and "type" = ?)) or exists (select * from "wirechat_conversations" where "wirechat_messages"."conversation_id" = "wirechat_conversations"."id" and exists (select * from "wirechat_message_requests" where "wirechat_conversations"."id" = "wirechat_message_requests"."conversation_id" and "status" = ? and "recipient_id" = ? and "recipient_type" = ?))) group by "wirechat_messages"."conversation_id") as "lastMessage" on "lastMessage"."id_aggregate" = "wirechat_messages"."id" and "lastMessage"."created_at_aggregate" = "wirechat_messages"."created_at" and "lastMessage"."conversation_id" = "wirechat_messages"."conversation_id" where "wirechat_messages"."deleted_at" is null and not exists (select * from "wirechat_actions" where "wirechat_messages"."id" = "wirechat_actions"."actionable_id" and "wirechat_actions"."actionable_type" = ? and "type" = ? and (("actor_type" = ? and "actor_id" = ?) or (("actor_type" = ? or "actor_type" = ?) and exists (select 1 from "wirechat_participants" where "wirechat_participants"."id" = "actor_id" and "wirechat_participants"."conversation_id" = "wirechat_messages"."conversation_id" and "wirechat_participants"."participantable_id" = ? and "wirechat_participants"."participantable_type" = ?)))) and (exists (select * from "wirechat_participants" where "wirechat_messages"."participant_id" = "wirechat_participants"."id" and exists (select * from "wirechat_conversations" where "wirechat_participants"."conversation_id" = "wirechat_conversations"."id" and exists (select * from "wirechat_participants" where "wirechat_conversations"."id" = "wirechat_participants"."conversation_id" and "participantable_id" = ? and "participantable_type" = ? and (("conversation_cleared_at" is null and "conversation_deleted_at" is null) or ("wirechat_messages"."created_at" > "wirechat_participants"."conversation_cleared_at" or "wirechat_messages"."created_at" > "wirechat_participants"."conversation_deleted_at")) and "exited_at" is null and not exists (select * from "wirechat_actions" where "wirechat_participants"."id" = "wirechat_actions"."actionable_id" and "wirechat_actions"."actionable_type" = ? and "type" = ?))) and "exited_at" is null and not exists (select * from "wirechat_actions" where "wirechat_participants"."id" = "wirechat_actions"."actionable_id" and "wirechat_actions"."actionable_type" = ? and "type" = ?)) or exists (select * from "wirechat_conversations" where "wirechat_messages"."conversation_id" = "wirechat_conversations"."id" and exists (select * from "wirechat_message_requests" where "wirechat_conversations"."id" = "wirechat_message_requests"."conversation_id" and "status" = ? and "recipient_id" = ? and "recipient_type" = ?)))
+["Wirechat\\Wirechat\\Models\\Message","delete","App\\Models\\User",1,"Wirechat\\Wirechat\\Models\\Participant","Wirechat\\Wirechat\\Models\\Participant",1,"App\\Models\\User",1,"App\\Models\\User","Wirechat\\Wirechat\\Models\\Participant","removed-by-admin","Wirechat\\Wirechat\\Models\\Participant","removed-by-admin","pending",1,"App\\Models\\User","Wirechat\\Wirechat\\Models\\Message","delete","App\\Models\\User",1,"Wirechat\\Wirechat\\Models\\Participant","Wirechat\\Wirechat\\Models\\Participant",1,"App\\Models\\User",1,"App\\Models\\User","Wirechat\\Wirechat\\Models\\Participant","removed-by-admin","Wirechat\\Wirechat\\Models\\Participant","removed-by-admin","pending",1,"App\\Models\\User","Wirechat\\Wirechat\\Models\\Message","delete","App\\Models\\User",1,"Wirechat\\Wirechat\\Models\\Participant","Wirechat\\Wirechat\\Models\\Participant",1,"App\\Models\\User",1,"App\\Models\\User","Wirechat\\Wirechat\\Models\\Participant","removed-by-admin","Wirechat\\Wirechat\\Models\\Participant","removed-by-admin","pending",1,"App\\Models\\User"]
+  [2<0] CO-ROUTINE lastMessage
+  [4<2] CO-ROUTINE lastMessage
+  [11<4] SEARCH wirechat_messages USING INDEX wirechat_messages_conv_date_idx (conversation_id=?)
+  [57<4] CORRELATED SCALAR SUBQUERY 2
+  [62<57] SEARCH wirechat_actions USING INDEX wirechat_actions_target_type_idx (actionable_id=? AND actionable_type=? AND type=?)
+  [81<57] CORRELATED SCALAR SUBQUERY 1
+  [85<81] SEARCH wirechat_participants USING INTEGER PRIMARY KEY (rowid=?)
+  [105<4] CORRELATED SCALAR SUBQUERY 7
+  [109<105] SEARCH wirechat_participants USING INTEGER PRIMARY KEY (rowid=?)
+  [115<105] CORRELATED SCALAR SUBQUERY 5
+  [119<115] SEARCH wirechat_conversations USING INTEGER PRIMARY KEY (rowid=?)
+  [123<115] CORRELATED SCALAR SUBQUERY 4
+  [128<123] SEARCH wirechat_participants USING INDEX conv_part_id_type_unique (conversation_id=? AND participantable_id=? AND participantable_type=?)
+  [151<123] CORRELATED SCALAR SUBQUERY 3
+  [156<151] SEARCH wirechat_actions USING INDEX wirechat_actions_target_type_idx (actionable_id=? AND actionable_type=? AND type=?)
+  [180<105] CORRELATED SCALAR SUBQUERY 6
+  [185<180] SEARCH wirechat_actions USING INDEX wirechat_actions_target_type_idx (actionable_id=? AND actionable_type=? AND type=?)
+  [205<4] CORRELATED SCALAR SUBQUERY 9
+  [209<205] SEARCH wirechat_conversations USING INTEGER PRIMARY KEY (rowid=?)
+  [213<205] CORRELATED SCALAR SUBQUERY 8
+  [218<213] SEARCH wirechat_message_requests USING INDEX wmr_recipient_status_idx (recipient_id=? AND recipient_type=? AND status=?)
+  [277<2] SCAN lastMessage
+  [280<2] SEARCH wirechat_messages USING INDEX wirechat_messages_conv_date_idx (conversation_id=? AND created_at=?)
+  [292<2] CORRELATED SCALAR SUBQUERY 12
+  [297<292] SEARCH wirechat_actions USING INDEX wirechat_actions_target_type_idx (actionable_id=? AND actionable_type=? AND type=?)
+  [316<292] CORRELATED SCALAR SUBQUERY 11
+  [320<316] SEARCH wirechat_participants USING INTEGER PRIMARY KEY (rowid=?)
+  [340<2] CORRELATED SCALAR SUBQUERY 17
+  [344<340] SEARCH wirechat_participants USING INTEGER PRIMARY KEY (rowid=?)
+  [350<340] CORRELATED SCALAR SUBQUERY 15
+  [354<350] SEARCH wirechat_conversations USING INTEGER PRIMARY KEY (rowid=?)
+  [358<350] CORRELATED SCALAR SUBQUERY 14
+  [363<358] SEARCH wirechat_participants USING INDEX conv_part_id_type_unique (conversation_id=? AND participantable_id=? AND participantable_type=?)
+  [386<358] CORRELATED SCALAR SUBQUERY 13
+  [391<386] SEARCH wirechat_actions USING INDEX wirechat_actions_target_type_idx (actionable_id=? AND actionable_type=? AND type=?)
+  [415<340] CORRELATED SCALAR SUBQUERY 16
+  [420<415] SEARCH wirechat_actions USING INDEX wirechat_actions_target_type_idx (actionable_id=? AND actionable_type=? AND type=?)
+  [440<2] CORRELATED SCALAR SUBQUERY 19
+  [444<440] SEARCH wirechat_conversations USING INTEGER PRIMARY KEY (rowid=?)
+  [448<440] CORRELATED SCALAR SUBQUERY 18
+  [453<448] SEARCH wirechat_message_requests USING INDEX wmr_recipient_status_idx (recipient_id=? AND recipient_type=? AND status=?)
+  [476<2] USE TEMP B-TREE FOR GROUP BY
+  [521<0] SCAN lastMessage
+  [524<0] SEARCH wirechat_messages USING INTEGER PRIMARY KEY (rowid=?)
+  [536<0] CORRELATED SCALAR SUBQUERY 22
+  [541<536] SEARCH wirechat_actions USING INDEX wirechat_actions_target_type_idx (actionable_id=? AND actionable_type=? AND type=?)
+  [560<536] CORRELATED SCALAR SUBQUERY 21
+  [564<560] SEARCH wirechat_participants USING INTEGER PRIMARY KEY (rowid=?)
+  [584<0] CORRELATED SCALAR SUBQUERY 27
+  [588<584] SEARCH wirechat_participants USING INTEGER PRIMARY KEY (rowid=?)
+  [594<584] CORRELATED SCALAR SUBQUERY 25
+  [598<594] SEARCH wirechat_conversations USING INTEGER PRIMARY KEY (rowid=?)
+  [602<594] CORRELATED SCALAR SUBQUERY 24
+  [607<602] SEARCH wirechat_participants USING INDEX conv_part_id_type_unique (conversation_id=? AND participantable_id=? AND participantable_type=?)
+  [630<602] CORRELATED SCALAR SUBQUERY 23
+  [635<630] SEARCH wirechat_actions USING INDEX wirechat_actions_target_type_idx (actionable_id=? AND actionable_type=? AND type=?)
+  [659<584] CORRELATED SCALAR SUBQUERY 26
+  [664<659] SEARCH wirechat_actions USING INDEX wirechat_actions_target_type_idx (actionable_id=? AND actionable_type=? AND type=?)
+  [684<0] CORRELATED SCALAR SUBQUERY 29
+  [688<684] SEARCH wirechat_conversations USING INTEGER PRIMARY KEY (rowid=?)
+  [692<684] CORRELATED SCALAR SUBQUERY 28
+  [697<692] SEARCH wirechat_message_requests USING INDEX wmr_recipient_status_idx (recipient_id=? AND recipient_type=? AND status=?)
+last message (10 listed)     current=44.03/35.81  off=11.92/9.22  actions only=22.32/18.61  no conversations hop=39.71/32.14  direct (not equivalent)=29.9/24.32
+
+--- unread count (10 listed) #0
+select "wirechat_conversations".*, (select COUNT(*) from "wirechat_messages" inner join (select "conversation_id", "conversation_read_at" from "wirechat_participants" where "participantable_id" = ? and "participantable_type" = ? and "exited_at" is null and not exists (select * from "wirechat_actions" where "wirechat_participants"."id" = "wirechat_actions"."actionable_id" and "wirechat_actions"."actionable_type" = ? and "type" = ?)) as "auth_participant" on "auth_participant"."conversation_id" = "wirechat_messages"."conversation_id" where "wirechat_messages"."conversation_id" = "wirechat_conversations"."id" and not exists (select * from "wirechat_participants" where "wirechat_messages"."participant_id" = "wirechat_participants"."id" and "participantable_type" = ? and "participantable_id" = ? and "exited_at" is null and not exists (select * from "wirechat_actions" where "wirechat_participants"."id" = "wirechat_actions"."actionable_id" and "wirechat_actions"."actionable_type" = ? and "type" = ?)) and ("auth_participant"."conversation_read_at" is null or "wirechat_messages"."created_at" > "auth_participant"."conversation_read_at") and "wirechat_messages"."deleted_at" is null and not exists (select * from "wirechat_actions" where "wirechat_messages"."id" = "wirechat_actions"."actionable_id" and "wirechat_actions"."actionable_type" = ? and "type" = ? and (("actor_type" = ? and "actor_id" = ?) or (("actor_type" = ? or "actor_type" = ?) and exists (select 1 from "wirechat_participants" where "wirechat_participants"."id" = "actor_id" and "wirechat_participants"."conversation_id" = "wirechat_messages"."conversation_id" and "wirechat_participants"."participantable_id" = ? and "wirechat_participants"."participantable_type" = ?)))) and (exists (select * from "wirechat_participants" where "wirechat_messages"."participant_id" = "wirechat_participants"."id" and exists (select * from "wirechat_conversations" where "wirechat_participants"."conversation_id" = "wirechat_conversations"."id" and exists (select * from "wirechat_participants" where "wirechat_conversations"."id" = "wirechat_participants"."conversation_id" and "participantable_id" = ? and "participantable_type" = ? and (("conversation_cleared_at" is null and "conversation_deleted_at" is null) or ("wirechat_messages"."created_at" > "wirechat_participants"."conversation_cleared_at" or "wirechat_messages"."created_at" > "wirechat_participants"."conversation_deleted_at")) and "exited_at" is null and not exists (select * from "wirechat_actions" where "wirechat_participants"."id" = "wirechat_actions"."actionable_id" and "wirechat_actions"."actionable_type" = ? and "type" = ?))) and "exited_at" is null and not exists (select * from "wirechat_actions" where "wirechat_participants"."id" = "wirechat_actions"."actionable_id" and "wirechat_actions"."actionable_type" = ? and "type" = ?)) or exists (select * from "wirechat_conversations" where "wirechat_messages"."conversation_id" = "wirechat_conversations"."id" and exists (select * from "wirechat_message_requests" where "wirechat_conversations"."id" = "wirechat_message_requests"."conversation_id" and "status" = ? and "recipient_id" = ? and "recipient_type" = ?)))) as "unread_messages_count" from "wirechat_conversations" where "id" in (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+[1,"App\\Models\\User","Wirechat\\Wirechat\\Models\\Participant","removed-by-admin","App\\Models\\User",1,"Wirechat\\Wirechat\\Models\\Participant","removed-by-admin","Wirechat\\Wirechat\\Models\\Message","delete","App\\Models\\User",1,"Wirechat\\Wirechat\\Models\\Participant","Wirechat\\Wirechat\\Models\\Participant",1,"App\\Models\\User",1,"App\\Models\\User","Wirechat\\Wirechat\\Models\\Participant","removed-by-admin","Wirechat\\Wirechat\\Models\\Participant","removed-by-admin","pending",1,"App\\Models\\User",1,2,3,4,5,6,7,8,9,10]
+  [2<0] SEARCH wirechat_conversations USING INTEGER PRIMARY KEY (rowid=?)
+  [50<0] CORRELATED SCALAR SUBQUERY 14
+  [58<50] SEARCH wirechat_participants USING INDEX conv_part_id_type_unique (conversation_id=? AND participantable_id=? AND participantable_type=?)
+  [71<50] CORRELATED SCALAR SUBQUERY 1
+  [76<71] SEARCH wirechat_actions USING INDEX wirechat_actions_target_type_idx (actionable_id=? AND actionable_type=? AND type=?)
+  [94<50] SEARCH wirechat_messages USING INDEX wirechat_messages_conv_date_idx (conversation_id=?)
+  [108<50] CORRELATED SCALAR SUBQUERY 4
+  [112<108] SEARCH wirechat_participants USING INTEGER PRIMARY KEY (rowid=?)
+  [122<108] CORRELATED SCALAR SUBQUERY 3
+  [127<122] SEARCH wirechat_actions USING INDEX wirechat_actions_target_type_idx (actionable_id=? AND actionable_type=? AND type=?)
+  [147<50] CORRELATED SCALAR SUBQUERY 6
+  [152<147] SEARCH wirechat_actions USING INDEX wirechat_actions_target_type_idx (actionable_id=? AND actionable_type=? AND type=?)
+  [171<147] CORRELATED SCALAR SUBQUERY 5
+  [175<171] SEARCH wirechat_participants USING INTEGER PRIMARY KEY (rowid=?)
+  [195<50] CORRELATED SCALAR SUBQUERY 11
+  [199<195] SEARCH wirechat_participants USING INTEGER PRIMARY KEY (rowid=?)
+  [205<195] CORRELATED SCALAR SUBQUERY 9
+  [209<205] SEARCH wirechat_conversations USING INTEGER PRIMARY KEY (rowid=?)
+  [213<205] CORRELATED SCALAR SUBQUERY 8
+  [218<213] SEARCH wirechat_participants USING INDEX conv_part_id_type_unique (conversation_id=? AND participantable_id=? AND participantable_type=?)
+  [241<213] CORRELATED SCALAR SUBQUERY 7
+  [246<241] SEARCH wirechat_actions USING INDEX wirechat_actions_target_type_idx (actionable_id=? AND actionable_type=? AND type=?)
+  [270<195] CORRELATED SCALAR SUBQUERY 10
+  [275<270] SEARCH wirechat_actions USING INDEX wirechat_actions_target_type_idx (actionable_id=? AND actionable_type=? AND type=?)
+  [295<50] CORRELATED SCALAR SUBQUERY 13
+  [299<295] SEARCH wirechat_conversations USING INTEGER PRIMARY KEY (rowid=?)
+  [303<295] CORRELATED SCALAR SUBQUERY 12
+  [308<303] SEARCH wirechat_message_requests USING INDEX wmr_recipient_status_idx (recipient_id=? AND recipient_type=? AND status=?)
+unread count (10 listed)     current=23.75/21.42  off=12.83/10.73  actions only=16.87/14.44  no conversations hop=22.51/19.84  direct (not equivalent)=18.63/16.82
+
+--- unread exists (10 listed) #0
+select "wirechat_conversations".*, (select 1 from "wirechat_messages" inner join (select "conversation_id", "conversation_read_at" from "wirechat_participants" where "participantable_id" = ? and "participantable_type" = ? and "exited_at" is null and not exists (select * from "wirechat_actions" where "wirechat_participants"."id" = "wirechat_actions"."actionable_id" and "wirechat_actions"."actionable_type" = ? and "type" = ?)) as "auth_participant" on "auth_participant"."conversation_id" = "wirechat_messages"."conversation_id" where "wirechat_messages"."conversation_id" = "wirechat_conversations"."id" and not exists (select * from "wirechat_participants" where "wirechat_messages"."participant_id" = "wirechat_participants"."id" and "participantable_type" = ? and "participantable_id" = ? and "exited_at" is null and not exists (select * from "wirechat_actions" where "wirechat_participants"."id" = "wirechat_actions"."actionable_id" and "wirechat_actions"."actionable_type" = ? and "type" = ?)) and ("auth_participant"."conversation_read_at" is null or "wirechat_messages"."created_at" > "auth_participant"."conversation_read_at") and "wirechat_messages"."deleted_at" is null and not exists (select * from "wirechat_actions" where "wirechat_messages"."id" = "wirechat_actions"."actionable_id" and "wirechat_actions"."actionable_type" = ? and "type" = ? and (("actor_type" = ? and "actor_id" = ?) or (("actor_type" = ? or "actor_type" = ?) and exists (select 1 from "wirechat_participants" where "wirechat_participants"."id" = "actor_id" and "wirechat_participants"."conversation_id" = "wirechat_messages"."conversation_id" and "wirechat_participants"."participantable_id" = ? and "wirechat_participants"."participantable_type" = ?)))) and (exists (select * from "wirechat_participants" where "wirechat_messages"."participant_id" = "wirechat_participants"."id" and exists (select * from "wirechat_conversations" where "wirechat_participants"."conversation_id" = "wirechat_conversations"."id" and exists (select * from "wirechat_participants" where "wirechat_conversations"."id" = "wirechat_participants"."conversation_id" and "participantable_id" = ? and "participantable_type" = ? and (("conversation_cleared_at" is null and "conversation_deleted_at" is null) or ("wirechat_messages"."created_at" > "wirechat_participants"."conversation_cleared_at" or "wirechat_messages"."created_at" > "wirechat_participants"."conversation_deleted_at")) and "exited_at" is null and not exists (select * from "wirechat_actions" where "wirechat_participants"."id" = "wirechat_actions"."actionable_id" and "wirechat_actions"."actionable_type" = ? and "type" = ?))) and "exited_at" is null and not exists (select * from "wirechat_actions" where "wirechat_participants"."id" = "wirechat_actions"."actionable_id" and "wirechat_actions"."actionable_type" = ? and "type" = ?)) or exists (select * from "wirechat_conversations" where "wirechat_messages"."conversation_id" = "wirechat_conversations"."id" and exists (select * from "wirechat_message_requests" where "wirechat_conversations"."id" = "wirechat_message_requests"."conversation_id" and "status" = ? and "recipient_id" = ? and "recipient_type" = ?))) limit 1) as "has_unread_messages" from "wirechat_conversations" where "id" in (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+[1,"App\\Models\\User","Wirechat\\Wirechat\\Models\\Participant","removed-by-admin","App\\Models\\User",1,"Wirechat\\Wirechat\\Models\\Participant","removed-by-admin","Wirechat\\Wirechat\\Models\\Message","delete","App\\Models\\User",1,"Wirechat\\Wirechat\\Models\\Participant","Wirechat\\Wirechat\\Models\\Participant",1,"App\\Models\\User",1,"App\\Models\\User","Wirechat\\Wirechat\\Models\\Participant","removed-by-admin","Wirechat\\Wirechat\\Models\\Participant","removed-by-admin","pending",1,"App\\Models\\User",1,2,3,4,5,6,7,8,9,10]
+  [2<0] SEARCH wirechat_conversations USING INTEGER PRIMARY KEY (rowid=?)
+  [50<0] CORRELATED SCALAR SUBQUERY 14
+  [61<50] SEARCH wirechat_participants USING INDEX conv_part_id_type_unique (conversation_id=? AND participantable_id=? AND participantable_type=?)
+  [74<50] CORRELATED SCALAR SUBQUERY 1
+  [79<74] SEARCH wirechat_actions USING INDEX wirechat_actions_target_type_idx (actionable_id=? AND actionable_type=? AND type=?)
+  [97<50] SEARCH wirechat_messages USING INDEX wirechat_messages_conv_date_idx (conversation_id=?)
+  [111<50] CORRELATED SCALAR SUBQUERY 4
+  [115<111] SEARCH wirechat_participants USING INTEGER PRIMARY KEY (rowid=?)
+  [125<111] CORRELATED SCALAR SUBQUERY 3
+  [130<125] SEARCH wirechat_actions USING INDEX wirechat_actions_target_type_idx (actionable_id=? AND actionable_type=? AND type=?)
+  [150<50] CORRELATED SCALAR SUBQUERY 6
+  [155<150] SEARCH wirechat_actions USING INDEX wirechat_actions_target_type_idx (actionable_id=? AND actionable_type=? AND type=?)
+  [174<150] CORRELATED SCALAR SUBQUERY 5
+  [178<174] SEARCH wirechat_participants USING INTEGER PRIMARY KEY (rowid=?)
+  [198<50] CORRELATED SCALAR SUBQUERY 11
+  [202<198] SEARCH wirechat_participants USING INTEGER PRIMARY KEY (rowid=?)
+  [208<198] CORRELATED SCALAR SUBQUERY 9
+  [212<208] SEARCH wirechat_conversations USING INTEGER PRIMARY KEY (rowid=?)
+  [216<208] CORRELATED SCALAR SUBQUERY 8
+  [221<216] SEARCH wirechat_participants USING INDEX conv_part_id_type_unique (conversation_id=? AND participantable_id=? AND participantable_type=?)
+  [244<216] CORRELATED SCALAR SUBQUERY 7
+  [249<244] SEARCH wirechat_actions USING INDEX wirechat_actions_target_type_idx (actionable_id=? AND actionable_type=? AND type=?)
+  [273<198] CORRELATED SCALAR SUBQUERY 10
+  [278<273] SEARCH wirechat_actions USING INDEX wirechat_actions_target_type_idx (actionable_id=? AND actionable_type=? AND type=?)
+  [298<50] CORRELATED SCALAR SUBQUERY 13
+  [302<298] SEARCH wirechat_conversations USING INTEGER PRIMARY KEY (rowid=?)
+  [306<298] CORRELATED SCALAR SUBQUERY 12
+  [311<306] SEARCH wirechat_message_requests USING INDEX wmr_recipient_status_idx (recipient_id=? AND recipient_type=? AND status=?)
+unread exists (10 listed)    current=0.7/0.69  off=0.61/0.59  actions only=0.63/0.62  no conversations hop=0.68/0.67  direct (not equivalent)=0.66/0.64
+
+--- total unread #0
+select count(*) as "aggregate" from "wirechat_messages" inner join (select "conversation_id", "conversation_read_at" from "wirechat_participants" where "participantable_id" = ? and "participantable_type" = ? and "exited_at" is null and not exists (select * from "wirechat_actions" where "wirechat_participants"."id" = "wirechat_actions"."actionable_id" and "wirechat_actions"."actionable_type" = ? and "type" = ?)) as "auth_participant" on "auth_participant"."conversation_id" = "wirechat_messages"."conversation_id" where not exists (select * from "wirechat_participants" where "wirechat_messages"."participant_id" = "wirechat_participants"."id" and "participantable_type" = ? and "participantable_id" = ? and "exited_at" is null and not exists (select * from "wirechat_actions" where "wirechat_participants"."id" = "wirechat_actions"."actionable_id" and "wirechat_actions"."actionable_type" = ? and "type" = ?)) and ("auth_participant"."conversation_read_at" is null or "wirechat_messages"."created_at" > "auth_participant"."conversation_read_at") and "wirechat_messages"."deleted_at" is null and not exists (select * from "wirechat_actions" where "wirechat_messages"."id" = "wirechat_actions"."actionable_id" and "wirechat_actions"."actionable_type" = ? and "type" = ? and (("actor_type" = ? and "actor_id" = ?) or (("actor_type" = ? or "actor_type" = ?) and exists (select 1 from "wirechat_participants" where "wirechat_participants"."id" = "actor_id" and "wirechat_participants"."conversation_id" = "wirechat_messages"."conversation_id" and "wirechat_participants"."participantable_id" = ? and "wirechat_participants"."participantable_type" = ?)))) and (exists (select * from "wirechat_participants" where "wirechat_messages"."participant_id" = "wirechat_participants"."id" and exists (select * from "wirechat_conversations" where "wirechat_participants"."conversation_id" = "wirechat_conversations"."id" and exists (select * from "wirechat_participants" where "wirechat_conversations"."id" = "wirechat_participants"."conversation_id" and "participantable_id" = ? and "participantable_type" = ? and (("conversation_cleared_at" is null and "conversation_deleted_at" is null) or ("wirechat_messages"."created_at" > "wirechat_participants"."conversation_cleared_at" or "wirechat_messages"."created_at" > "wirechat_participants"."conversation_deleted_at")) and "exited_at" is null and not exists (select * from "wirechat_actions" where "wirechat_participants"."id" = "wirechat_actions"."actionable_id" and "wirechat_actions"."actionable_type" = ? and "type" = ?))) and "exited_at" is null and not exists (select * from "wirechat_actions" where "wirechat_participants"."id" = "wirechat_actions"."actionable_id" and "wirechat_actions"."actionable_type" = ? and "type" = ?)) or exists (select * from "wirechat_conversations" where "wirechat_messages"."conversation_id" = "wirechat_conversations"."id" and exists (select * from "wirechat_message_requests" where "wirechat_conversations"."id" = "wirechat_message_requests"."conversation_id" and "status" = ? and "recipient_id" = ? and "recipient_type" = ?)))
+[1,"App\\Models\\User","Wirechat\\Wirechat\\Models\\Participant","removed-by-admin","App\\Models\\User",1,"Wirechat\\Wirechat\\Models\\Participant","removed-by-admin","Wirechat\\Wirechat\\Models\\Message","delete","App\\Models\\User",1,"Wirechat\\Wirechat\\Models\\Participant","Wirechat\\Wirechat\\Models\\Participant",1,"App\\Models\\User",1,"App\\Models\\User","Wirechat\\Wirechat\\Models\\Participant","removed-by-admin","Wirechat\\Wirechat\\Models\\Participant","removed-by-admin","pending",1,"App\\Models\\User"]
+  [6<0] SEARCH wirechat_participants USING INDEX wirechat_participants_morph_idx (participantable_id=? AND participantable_type=?)
+  [18<0] CORRELATED SCALAR SUBQUERY 1
+  [23<18] SEARCH wirechat_actions USING INDEX wirechat_actions_target_type_idx (actionable_id=? AND actionable_type=? AND type=?)
+  [38<0] SEARCH wirechat_messages USING INDEX wirechat_messages_conv_date_idx (conversation_id=?)
+  [52<0] CORRELATED SCALAR SUBQUERY 4
+  [56<52] SEARCH wirechat_participants USING INTEGER PRIMARY KEY (rowid=?)
+  [66<52] CORRELATED SCALAR SUBQUERY 3
+  [71<66] SEARCH wirechat_actions USING INDEX wirechat_actions_target_type_idx (actionable_id=? AND actionable_type=? AND type=?)
+  [91<0] CORRELATED SCALAR SUBQUERY 6
+  [96<91] SEARCH wirechat_actions USING INDEX wirechat_actions_target_type_idx (actionable_id=? AND actionable_type=? AND type=?)
+  [115<91] CORRELATED SCALAR SUBQUERY 5
+  [119<115] SEARCH wirechat_participants USING INTEGER PRIMARY KEY (rowid=?)
+  [139<0] CORRELATED SCALAR SUBQUERY 11
+  [143<139] SEARCH wirechat_participants USING INTEGER PRIMARY KEY (rowid=?)
+  [149<139] CORRELATED SCALAR SUBQUERY 9
+  [153<149] SEARCH wirechat_conversations USING INTEGER PRIMARY KEY (rowid=?)
+  [157<149] CORRELATED SCALAR SUBQUERY 8
+  [162<157] SEARCH wirechat_participants USING INDEX conv_part_id_type_unique (conversation_id=? AND participantable_id=? AND participantable_type=?)
+  [185<157] CORRELATED SCALAR SUBQUERY 7
+  [190<185] SEARCH wirechat_actions USING INDEX wirechat_actions_target_type_idx (actionable_id=? AND actionable_type=? AND type=?)
+  [214<139] CORRELATED SCALAR SUBQUERY 10
+  [219<214] SEARCH wirechat_actions USING INDEX wirechat_actions_target_type_idx (actionable_id=? AND actionable_type=? AND type=?)
+  [239<0] CORRELATED SCALAR SUBQUERY 13
+  [243<239] SEARCH wirechat_conversations USING INTEGER PRIMARY KEY (rowid=?)
+  [247<239] CORRELATED SCALAR SUBQUERY 12
+  [252<247] SEARCH wirechat_message_requests USING INDEX wmr_recipient_status_idx (recipient_id=? AND recipient_type=? AND status=?)
+total unread                 current=49.18/40.96  off=25.93/22.05  actions only=34.82/28.15  no conversations hop=46.07/36.71  direct (not equivalent)=37.39/33.31
+
+--- chat list component #0
+select "wirechat_conversations"."id", "wirechat_conversations"."updated_at", "wirechat_conversations"."created_at" from "wirechat_conversations" where exists (select * from "wirechat_participants" where "wirechat_conversations"."id" = "wirechat_participants"."conversation_id" and "participantable_id" = ? and "participantable_type" = ? and "exited_at" is null and not exists (select * from "wirechat_actions" where "wirechat_participants"."id" = "wirechat_actions"."actionable_id" and "wirechat_actions"."actionable_type" = ? and "type" = ?)) and ("type" = ? or "type" = ? or ("type" = ? and (select count(*) from "wirechat_participants" where "wirechat_conversations"."id" = "wirechat_participants"."conversation_id" and "exited_at" is null and not exists (select * from "wirechat_actions" where "wirechat_participants"."id" = "wirechat_actions"."actionable_id" and "wirechat_actions"."actionable_type" = ? and "type" = ?)) = 2)) and exists (select * from "wirechat_participants" where "wirechat_conversations"."id" = "wirechat_participants"."conversation_id" and "participantable_id" = ? and "participantable_type" = ? and  (conversation_deleted_at IS NULL OR conversation_deleted_at < wirechat_conversations.updated_at)  and "exited_at" is null and not exists (select * from "wirechat_actions" where "wirechat_participants"."id" = "wirechat_actions"."actionable_id" and "wirechat_actions"."actionable_type" = ? and "type" = ?)) and exists (select * from "wirechat_messages" where "wirechat_conversations"."id" = "wirechat_messages"."conversation_id" and not exists (select * from "wirechat_actions" where "wirechat_messages"."id" = "wirechat_actions"."actionable_id" and "wirechat_actions"."actionable_type" = ? and "type" = ? and ("actor_type" = ? or "actor_type" = ?) and exists (select 1 from "wirechat_participants" where "wirechat_participants"."id" = "actor_id" and "wirechat_participants"."conversation_id" = "wirechat_messages"."conversation_id" and "wirechat_participants"."participantable_id" = ? and "wirechat_participants"."participantable_type" = ?)) and "wirechat_messages"."deleted_at" is null) order by "wirechat_conversations"."updated_at" desc, "wirechat_conversations"."created_at" desc, "wirechat_conversations"."id" desc limit 11
+[1,"App\\Models\\User","Wirechat\\Wirechat\\Models\\Participant","removed-by-admin","group","self","private","Wirechat\\Wirechat\\Models\\Participant","removed-by-admin",1,"App\\Models\\User","Wirechat\\Wirechat\\Models\\Participant","removed-by-admin","Wirechat\\Wirechat\\Models\\Message","delete","Wirechat\\Wirechat\\Models\\Participant","Wirechat\\Wirechat\\Models\\Participant",1,"App\\Models\\User"]
+  [6<0] MULTI-INDEX OR
+  [7<6] INDEX 1
+  [15<7] SEARCH wirechat_conversations USING INDEX wirechat_conversations_type_index (type=?)
+  [20<6] INDEX 2
+  [28<20] SEARCH wirechat_conversations USING INDEX wirechat_conversations_type_index (type=?)
+  [33<6] INDEX 3
+  [42<33] CORRELATED SCALAR SUBQUERY 4
+  [48<42] SEARCH wirechat_participants USING INDEX conv_part_id_type_unique (conversation_id=?)
+  [56<42] CORRELATED SCALAR SUBQUERY 3
+  [61<56] SEARCH wirechat_actions USING INDEX wirechat_actions_target_type_idx (actionable_id=? AND actionable_type=? AND type=?)
+  [83<33] SEARCH wirechat_conversations USING INDEX wirechat_conversations_type_index (type=?)
+  [90<0] CORRELATED SCALAR SUBQUERY 2
+  [95<90] SEARCH wirechat_participants USING INDEX conv_part_id_type_unique (conversation_id=? AND participantable_id=? AND participantable_type=?)
+  [108<90] CORRELATED SCALAR SUBQUERY 1
+  [113<108] SEARCH wirechat_actions USING INDEX wirechat_actions_target_type_idx (actionable_id=? AND actionable_type=? AND type=?)
+  [133<0] CORRELATED SCALAR SUBQUERY 6
+  [138<133] SEARCH wirechat_participants USING INDEX conv_part_id_type_unique (conversation_id=? AND participantable_id=? AND participantable_type=?)
+  [156<133] CORRELATED SCALAR SUBQUERY 5
+  [161<156] SEARCH wirechat_actions USING INDEX wirechat_actions_target_type_idx (actionable_id=? AND actionable_type=? AND type=?)
+  [181<0] CORRELATED SCALAR SUBQUERY 9
+  [186<181] SEARCH wirechat_messages USING INDEX wirechat_messages_conv_date_idx (conversation_id=?)
+  [194<181] CORRELATED SCALAR SUBQUERY 8
+  [199<194] SEARCH wirechat_actions USING INDEX wirechat_actions_target_type_idx (actionable_id=? AND actionable_type=? AND type=?)
+  [214<194] CORRELATED SCALAR SUBQUERY 7
+  [218<214] SEARCH wirechat_participants USING INTEGER PRIMARY KEY (rowid=?)
+  [253<0] USE TEMP B-TREE FOR ORDER BY
+
+--- chat list component #1
+select "wirechat_conversations".*, (select 1 from "wirechat_messages" inner join (select "conversation_id", "conversation_read_at" from "wirechat_participants" where "participantable_id" = ? and "participantable_type" = ? and "exited_at" is null and not exists (select * from "wirechat_actions" where "wirechat_participants"."id" = "wirechat_actions"."actionable_id" and "wirechat_actions"."actionable_type" = ? and "type" = ?)) as "auth_participant" on "auth_participant"."conversation_id" = "wirechat_messages"."conversation_id" where "wirechat_messages"."conversation_id" = "wirechat_conversations"."id" and not exists (select * from "wirechat_participants" where "wirechat_messages"."participant_id" = "wirechat_participants"."id" and "participantable_type" = ? and "participantable_id" = ? and "exited_at" is null and not exists (select * from "wirechat_actions" where "wirechat_participants"."id" = "wirechat_actions"."actionable_id" and "wirechat_actions"."actionable_type" = ? and "type" = ?)) and ("auth_participant"."conversation_read_at" is null or "wirechat_messages"."created_at" > "auth_participant"."conversation_read_at") and "wirechat_messages"."deleted_at" is null and not exists (select * from "wirechat_actions" where "wirechat_messages"."id" = "wirechat_actions"."actionable_id" and "wirechat_actions"."actionable_type" = ? and "type" = ? and (("actor_type" = ? and "actor_id" = ?) or (("actor_type" = ? or "actor_type" = ?) and exists (select 1 from "wirechat_participants" where "wirechat_participants"."id" = "actor_id" and "wirechat_participants"."conversation_id" = "wirechat_messages"."conversation_id" and "wirechat_participants"."participantable_id" = ? and "wirechat_participants"."participantable_type" = ?)))) and (exists (select * from "wirechat_participants" where "wirechat_messages"."participant_id" = "wirechat_participants"."id" and exists (select * from "wirechat_conversations" where "wirechat_participants"."conversation_id" = "wirechat_conversations"."id" and exists (select * from "wirechat_participants" where "wirechat_conversations"."id" = "wirechat_participants"."conversation_id" and "participantable_id" = ? and "participantable_type" = ? and (("conversation_cleared_at" is null and "conversation_deleted_at" is null) or ("wirechat_messages"."created_at" > "wirechat_participants"."conversation_cleared_at" or "wirechat_messages"."created_at" > "wirechat_participants"."conversation_deleted_at")) and "exited_at" is null and not exists (select * from "wirechat_actions" where "wirechat_participants"."id" = "wirechat_actions"."actionable_id" and "wirechat_actions"."actionable_type" = ? and "type" = ?))) and "exited_at" is null and not exists (select * from "wirechat_actions" where "wirechat_participants"."id" = "wirechat_actions"."actionable_id" and "wirechat_actions"."actionable_type" = ? and "type" = ?)) or exists (select * from "wirechat_conversations" where "wirechat_messages"."conversation_id" = "wirechat_conversations"."id" and exists (select * from "wirechat_message_requests" where "wirechat_conversations"."id" = "wirechat_message_requests"."conversation_id" and "status" = ? and "recipient_id" = ? and "recipient_type" = ?))) limit 1) as "has_unread_messages", (select "wirechat_messages"."id" from "wirechat_messages" where "wirechat_messages"."conversation_id" = "wirechat_conversations"."id" and "wirechat_messages"."deleted_at" is null and not exists (select * from "wirechat_actions" where "wirechat_messages"."id" = "wirechat_actions"."actionable_id" and "wirechat_actions"."actionable_type" = ? and "type" = ? and (("actor_type" = ? and "actor_id" = ?) or (("actor_type" = ? or "actor_type" = ?) and exists (select 1 from "wirechat_participants" where "wirechat_participants"."id" = "actor_id" and "wirechat_participants"."conversation_id" = "wirechat_messages"."conversation_id" and "wirechat_participants"."participantable_id" = ? and "wirechat_participants"."participantable_type" = ?)))) and (exists (select * from "wirechat_participants" where "wirechat_messages"."participant_id" = "wirechat_participants"."id" and exists (select * from "wirechat_conversations" where "wirechat_participants"."conversation_id" = "wirechat_conversations"."id" and exists (select * from "wirechat_participants" where "wirechat_conversations"."id" = "wirechat_participants"."conversation_id" and "participantable_id" = ? and "participantable_type" = ? and (("conversation_cleared_at" is null and "conversation_deleted_at" is null) or ("wirechat_messages"."created_at" > "wirechat_participants"."conversation_cleared_at" or "wirechat_messages"."created_at" > "wirechat_participants"."conversation_deleted_at")) and "exited_at" is null and not exists (select * from "wirechat_actions" where "wirechat_participants"."id" = "wirechat_actions"."actionable_id" and "wirechat_actions"."actionable_type" = ? and "type" = ?))) and "exited_at" is null and not exists (select * from "wirechat_actions" where "wirechat_participants"."id" = "wirechat_actions"."actionable_id" and "wirechat_actions"."actionable_type" = ? and "type" = ?)) or exists (select * from "wirechat_conversations" where "wirechat_messages"."conversation_id" = "wirechat_conversations"."id" and exists (select * from "wirechat_message_requests" where "wirechat_conversations"."id" = "wirechat_message_requests"."conversation_id" and "status" = ? and "recipient_id" = ? and "recipient_type" = ?))) order by "wirechat_messages"."created_at" desc, "wirechat_messages"."id" desc limit 1) as "wirechat_last_message_id" from "wirechat_conversations" where "wirechat_conversations"."id" in (?, ?, ?, ?, ?, ?, ?, ?, ?, ?) and exists (select * from "wirechat_participants" where "wirechat_conversations"."id" = "wirechat_participants"."conversation_id" and "participantable_id" = ? and "participantable_type" = ? and "exited_at" is null and not exists (select * from "wirechat_actions" where "wirechat_participants"."id" = "wirechat_actions"."actionable_id" and "wirechat_actions"."actionable_type" = ? and "type" = ?))
+[1,"App\\Models\\User","Wirechat\\Wirechat\\Models\\Participant","removed-by-admin","App\\Models\\User",1,"Wirechat\\Wirechat\\Models\\Participant","removed-by-admin","Wirechat\\Wirechat\\Models\\Message","delete","App\\Models\\User",1,"Wirechat\\Wirechat\\Models\\Participant","Wirechat\\Wirechat\\Models\\Participant",1,"App\\Models\\User",1,"App\\Models\\User","Wirechat\\Wirechat\\Models\\Participant","removed-by-admin","Wirechat\\Wirechat\\Models\\Participant","removed-by-admin","pending",1,"App\\Models\\User","Wirechat\\Wirechat\\Models\\Message","delete","App\\Models\\User",1,"Wirechat\\Wirechat\\Models\\Participant","Wirechat\\Wirechat\\Models\\Participant",1,"App\\Models\\User",1,"App\\Models\\User","Wirechat\\Wirechat\\Models\\Participant","removed-by-admin","Wirechat\\Wirechat\\Models\\Participant","removed-by-admin","pending",1,"App\\Models\\User",2000,1900,1800,1700,1600,1500,1400,1300,1200,1100,1,"App\\Models\\User","Wirechat\\Wirechat\\Models\\Participant","removed-by-admin"]
+  [2<0] SEARCH wirechat_conversations USING INTEGER PRIMARY KEY (rowid=?)
+  [43<0] CORRELATED SCALAR SUBQUERY 26
+  [48<43] SEARCH wirechat_participants USING INDEX conv_part_id_type_unique (conversation_id=? AND participantable_id=? AND participantable_type=?)
+  [61<43] CORRELATED SCALAR SUBQUERY 25
+  [66<61] SEARCH wirechat_actions USING INDEX wirechat_actions_target_type_idx (actionable_id=? AND actionable_type=? AND type=?)
+  [93<0] CORRELATED SCALAR SUBQUERY 14
+  [104<93] SEARCH wirechat_participants USING INDEX conv_part_id_type_unique (conversation_id=? AND participantable_id=? AND participantable_type=?)
+  [117<93] CORRELATED SCALAR SUBQUERY 1
+  [122<117] SEARCH wirechat_actions USING INDEX wirechat_actions_target_type_idx (actionable_id=? AND actionable_type=? AND type=?)
+  [140<93] SEARCH wirechat_messages USING INDEX wirechat_messages_conv_date_idx (conversation_id=?)
+  [154<93] CORRELATED SCALAR SUBQUERY 4
+  [158<154] SEARCH wirechat_participants USING INTEGER PRIMARY KEY (rowid=?)
+  [168<154] CORRELATED SCALAR SUBQUERY 3
+  [173<168] SEARCH wirechat_actions USING INDEX wirechat_actions_target_type_idx (actionable_id=? AND actionable_type=? AND type=?)
+  [193<93] CORRELATED SCALAR SUBQUERY 6
+  [198<193] SEARCH wirechat_actions USING INDEX wirechat_actions_target_type_idx (actionable_id=? AND actionable_type=? AND type=?)
+  [217<193] CORRELATED SCALAR SUBQUERY 5
+  [221<217] SEARCH wirechat_participants USING INTEGER PRIMARY KEY (rowid=?)
+  [241<93] CORRELATED SCALAR SUBQUERY 11
+  [245<241] SEARCH wirechat_participants USING INTEGER PRIMARY KEY (rowid=?)
+  [251<241] CORRELATED SCALAR SUBQUERY 9
+  [255<251] SEARCH wirechat_conversations USING INTEGER PRIMARY KEY (rowid=?)
+  [259<251] CORRELATED SCALAR SUBQUERY 8
+  [264<259] SEARCH wirechat_participants USING INDEX conv_part_id_type_unique (conversation_id=? AND participantable_id=? AND participantable_type=?)
+  [287<259] CORRELATED SCALAR SUBQUERY 7
+  [292<287] SEARCH wirechat_actions USING INDEX wirechat_actions_target_type_idx (actionable_id=? AND actionable_type=? AND type=?)
+  [316<241] CORRELATED SCALAR SUBQUERY 10
+  [321<316] SEARCH wirechat_actions USING INDEX wirechat_actions_target_type_idx (actionable_id=? AND actionable_type=? AND type=?)
+  [341<93] CORRELATED SCALAR SUBQUERY 13
+  [345<341] SEARCH wirechat_conversations USING INTEGER PRIMARY KEY (rowid=?)
+  [349<341] CORRELATED SCALAR SUBQUERY 12
+  [354<349] SEARCH wirechat_message_requests USING INDEX wmr_recipient_status_idx (recipient_id=? AND recipient_type=? AND status=?)
+  [383<0] CORRELATED SCALAR SUBQUERY 24
+  [393<383] SEARCH wirechat_messages USING INDEX wirechat_messages_conv_date_idx (conversation_id=?)
+  [401<383] CORRELATED SCALAR SUBQUERY 16
+  [406<401] SEARCH wirechat_actions USING INDEX wirechat_actions_target_type_idx (actionable_id=? AND actionable_type=? AND type=?)
+  [425<401] CORRELATED SCALAR SUBQUERY 15
+  [429<425] SEARCH wirechat_participants USING INTEGER PRIMARY KEY (rowid=?)
+  [449<383] CORRELATED SCALAR SUBQUERY 21
+  [453<449] SEARCH wirechat_participants USING INTEGER PRIMARY KEY (rowid=?)
+  [459<449] CORRELATED SCALAR SUBQUERY 19
+  [463<459] SEARCH wirechat_conversations USING INTEGER PRIMARY KEY (rowid=?)
+  [467<459] CORRELATED SCALAR SUBQUERY 18
+  [472<467] SEARCH wirechat_participants USING INDEX conv_part_id_type_unique (conversation_id=? AND participantable_id=? AND participantable_type=?)
+  [495<467] CORRELATED SCALAR SUBQUERY 17
+  [500<495] SEARCH wirechat_actions USING INDEX wirechat_actions_target_type_idx (actionable_id=? AND actionable_type=? AND type=?)
+  [524<449] CORRELATED SCALAR SUBQUERY 20
+  [529<524] SEARCH wirechat_actions USING INDEX wirechat_actions_target_type_idx (actionable_id=? AND actionable_type=? AND type=?)
+  [549<383] CORRELATED SCALAR SUBQUERY 23
+  [553<549] SEARCH wirechat_conversations USING INTEGER PRIMARY KEY (rowid=?)
+  [557<549] CORRELATED SCALAR SUBQUERY 22
+  [562<557] SEARCH wirechat_message_requests USING INDEX wmr_recipient_status_idx (recipient_id=? AND recipient_type=? AND status=?)
+
+--- chat list component #2
+select * from "wirechat_messages" where "wirechat_messages"."id" in (199349, 199967, 198533, 197371, 199615, 199117, 196562, 197238, 197075, 199751) and "wirechat_messages"."deleted_at" is null and not exists (select * from "wirechat_actions" where "wirechat_messages"."id" = "wirechat_actions"."actionable_id" and "wirechat_actions"."actionable_type" = ? and "type" = ? and (("actor_type" = ? and "actor_id" = ?) or (("actor_type" = ? or "actor_type" = ?) and exists (select 1 from "wirechat_participants" where "wirechat_participants"."id" = "actor_id" and "wirechat_participants"."conversation_id" = "wirechat_messages"."conversation_id" and "wirechat_participants"."participantable_id" = ? and "wirechat_participants"."participantable_type" = ?)))) and (exists (select * from "wirechat_participants" where "wirechat_messages"."participant_id" = "wirechat_participants"."id" and exists (select * from "wirechat_conversations" where "wirechat_participants"."conversation_id" = "wirechat_conversations"."id" and exists (select * from "wirechat_participants" where "wirechat_conversations"."id" = "wirechat_participants"."conversation_id" and "participantable_id" = ? and "participantable_type" = ? and (("conversation_cleared_at" is null and "conversation_deleted_at" is null) or ("wirechat_messages"."created_at" > "wirechat_participants"."conversation_cleared_at" or "wirechat_messages"."created_at" > "wirechat_participants"."conversation_deleted_at")) and "exited_at" is null and not exists (select * from "wirechat_actions" where "wirechat_participants"."id" = "wirechat_actions"."actionable_id" and "wirechat_actions"."actionable_type" = ? and "type" = ?))) and "exited_at" is null and not exists (select * from "wirechat_actions" where "wirechat_participants"."id" = "wirechat_actions"."actionable_id" and "wirechat_actions"."actionable_type" = ? and "type" = ?)) or exists (select * from "wirechat_conversations" where "wirechat_messages"."conversation_id" = "wirechat_conversations"."id" and exists (select * from "wirechat_message_requests" where "wirechat_conversations"."id" = "wirechat_message_requests"."conversation_id" and "status" = ? and "recipient_id" = ? and "recipient_type" = ?)))
+["Wirechat\\Wirechat\\Models\\Message","delete","App\\Models\\User",1,"Wirechat\\Wirechat\\Models\\Participant","Wirechat\\Wirechat\\Models\\Participant",1,"App\\Models\\User",1,"App\\Models\\User","Wirechat\\Wirechat\\Models\\Participant","removed-by-admin","Wirechat\\Wirechat\\Models\\Participant","removed-by-admin","pending",1,"App\\Models\\User"]
+  [2<0] SEARCH wirechat_messages USING INTEGER PRIMARY KEY (rowid=?)
+  [45<0] CORRELATED SCALAR SUBQUERY 2
+  [50<45] SEARCH wirechat_actions USING INDEX wirechat_actions_target_type_idx (actionable_id=? AND actionable_type=? AND type=?)
+  [69<45] CORRELATED SCALAR SUBQUERY 1
+  [73<69] SEARCH wirechat_participants USING INTEGER PRIMARY KEY (rowid=?)
+  [93<0] CORRELATED SCALAR SUBQUERY 7
+  [97<93] SEARCH wirechat_participants USING INTEGER PRIMARY KEY (rowid=?)
+  [103<93] CORRELATED SCALAR SUBQUERY 5
+  [107<103] SEARCH wirechat_conversations USING INTEGER PRIMARY KEY (rowid=?)
+  [111<103] CORRELATED SCALAR SUBQUERY 4
+  [116<111] SEARCH wirechat_participants USING INDEX conv_part_id_type_unique (conversation_id=? AND participantable_id=? AND participantable_type=?)
+  [139<111] CORRELATED SCALAR SUBQUERY 3
+  [144<139] SEARCH wirechat_actions USING INDEX wirechat_actions_target_type_idx (actionable_id=? AND actionable_type=? AND type=?)
+  [168<93] CORRELATED SCALAR SUBQUERY 6
+  [173<168] SEARCH wirechat_actions USING INDEX wirechat_actions_target_type_idx (actionable_id=? AND actionable_type=? AND type=?)
+  [193<0] CORRELATED SCALAR SUBQUERY 9
+  [197<193] SEARCH wirechat_conversations USING INTEGER PRIMARY KEY (rowid=?)
+  [201<193] CORRELATED SCALAR SUBQUERY 8
+  [206<201] SEARCH wirechat_message_requests USING INDEX wmr_recipient_status_idx (recipient_id=? AND recipient_type=? AND status=?)
+chat list component          current=4.21/3.6  off=3.86/3.43  actions only=3.71/3.19  no conversations hop=4.22/3.64  direct (not equivalent)=4.07/3.49
+
+--- chat list search #0
+select "wirechat_conversations"."id", "wirechat_conversations"."updated_at", "wirechat_conversations"."created_at" from "wirechat_conversations" where exists (select * from "wirechat_participants" where "wirechat_conversations"."id" = "wirechat_participants"."conversation_id" and "participantable_id" = ? and "participantable_type" = ? and "exited_at" is null and not exists (select * from "wirechat_actions" where "wirechat_participants"."id" = "wirechat_actions"."actionable_id" and "wirechat_actions"."actionable_type" = ? and "type" = ?)) and ("type" = ? or "type" = ? or ("type" = ? and (select count(*) from "wirechat_participants" where "wirechat_conversations"."id" = "wirechat_participants"."conversation_id" and "exited_at" is null and not exists (select * from "wirechat_actions" where "wirechat_participants"."id" = "wirechat_actions"."actionable_id" and "wirechat_actions"."actionable_type" = ? and "type" = ?)) = 2)) and exists (select * from "wirechat_participants" where "wirechat_conversations"."id" = "wirechat_participants"."conversation_id" and "participantable_id" = ? and "participantable_type" = ? and  (conversation_deleted_at IS NULL OR conversation_deleted_at < wirechat_conversations.updated_at)  and "exited_at" is null and not exists (select * from "wirechat_actions" where "wirechat_participants"."id" = "wirechat_actions"."actionable_id" and "wirechat_actions"."actionable_type" = ? and "type" = ?)) and exists (select * from "wirechat_messages" where "wirechat_conversations"."id" = "wirechat_messages"."conversation_id" and not exists (select * from "wirechat_actions" where "wirechat_messages"."id" = "wirechat_actions"."actionable_id" and "wirechat_actions"."actionable_type" = ? and "type" = ? and ("actor_type" = ? or "actor_type" = ?) and exists (select 1 from "wirechat_participants" where "wirechat_participants"."id" = "actor_id" and "wirechat_participants"."conversation_id" = "wirechat_messages"."conversation_id" and "wirechat_participants"."participantable_id" = ? and "wirechat_participants"."participantable_type" = ?)) and "wirechat_messages"."deleted_at" is null) order by "wirechat_conversations"."updated_at" desc, "wirechat_conversations"."created_at" desc, "wirechat_conversations"."id" desc limit 11
+[1,"App\\Models\\User","Wirechat\\Wirechat\\Models\\Participant","removed-by-admin","group","self","private","Wirechat\\Wirechat\\Models\\Participant","removed-by-admin",1,"App\\Models\\User","Wirechat\\Wirechat\\Models\\Participant","removed-by-admin","Wirechat\\Wirechat\\Models\\Message","delete","Wirechat\\Wirechat\\Models\\Participant","Wirechat\\Wirechat\\Models\\Participant",1,"App\\Models\\User"]
+  [6<0] MULTI-INDEX OR
+  [7<6] INDEX 1
+  [15<7] SEARCH wirechat_conversations USING INDEX wirechat_conversations_type_index (type=?)
+  [20<6] INDEX 2
+  [28<20] SEARCH wirechat_conversations USING INDEX wirechat_conversations_type_index (type=?)
+  [33<6] INDEX 3
+  [42<33] CORRELATED SCALAR SUBQUERY 4
+  [48<42] SEARCH wirechat_participants USING INDEX conv_part_id_type_unique (conversation_id=?)
+  [56<42] CORRELATED SCALAR SUBQUERY 3
+  [61<56] SEARCH wirechat_actions USING INDEX wirechat_actions_target_type_idx (actionable_id=? AND actionable_type=? AND type=?)
+  [83<33] SEARCH wirechat_conversations USING INDEX wirechat_conversations_type_index (type=?)
+  [90<0] CORRELATED SCALAR SUBQUERY 2
+  [95<90] SEARCH wirechat_participants USING INDEX conv_part_id_type_unique (conversation_id=? AND participantable_id=? AND participantable_type=?)
+  [108<90] CORRELATED SCALAR SUBQUERY 1
+  [113<108] SEARCH wirechat_actions USING INDEX wirechat_actions_target_type_idx (actionable_id=? AND actionable_type=? AND type=?)
+  [133<0] CORRELATED SCALAR SUBQUERY 6
+  [138<133] SEARCH wirechat_participants USING INDEX conv_part_id_type_unique (conversation_id=? AND participantable_id=? AND participantable_type=?)
+  [156<133] CORRELATED SCALAR SUBQUERY 5
+  [161<156] SEARCH wirechat_actions USING INDEX wirechat_actions_target_type_idx (actionable_id=? AND actionable_type=? AND type=?)
+  [181<0] CORRELATED SCALAR SUBQUERY 9
+  [186<181] SEARCH wirechat_messages USING INDEX wirechat_messages_conv_date_idx (conversation_id=?)
+  [194<181] CORRELATED SCALAR SUBQUERY 8
+  [199<194] SEARCH wirechat_actions USING INDEX wirechat_actions_target_type_idx (actionable_id=? AND actionable_type=? AND type=?)
+  [214<194] CORRELATED SCALAR SUBQUERY 7
+  [218<214] SEARCH wirechat_participants USING INTEGER PRIMARY KEY (rowid=?)
+  [253<0] USE TEMP B-TREE FOR ORDER BY
+
+--- chat list search #1
+select "wirechat_conversations".*, (select 1 from "wirechat_messages" inner join (select "conversation_id", "conversation_read_at" from "wirechat_participants" where "participantable_id" = ? and "participantable_type" = ? and "exited_at" is null and not exists (select * from "wirechat_actions" where "wirechat_participants"."id" = "wirechat_actions"."actionable_id" and "wirechat_actions"."actionable_type" = ? and "type" = ?)) as "auth_participant" on "auth_participant"."conversation_id" = "wirechat_messages"."conversation_id" where "wirechat_messages"."conversation_id" = "wirechat_conversations"."id" and not exists (select * from "wirechat_participants" where "wirechat_messages"."participant_id" = "wirechat_participants"."id" and "participantable_type" = ? and "participantable_id" = ? and "exited_at" is null and not exists (select * from "wirechat_actions" where "wirechat_participants"."id" = "wirechat_actions"."actionable_id" and "wirechat_actions"."actionable_type" = ? and "type" = ?)) and ("auth_participant"."conversation_read_at" is null or "wirechat_messages"."created_at" > "auth_participant"."conversation_read_at") and "wirechat_messages"."deleted_at" is null and not exists (select * from "wirechat_actions" where "wirechat_messages"."id" = "wirechat_actions"."actionable_id" and "wirechat_actions"."actionable_type" = ? and "type" = ? and (("actor_type" = ? and "actor_id" = ?) or (("actor_type" = ? or "actor_type" = ?) and exists (select 1 from "wirechat_participants" where "wirechat_participants"."id" = "actor_id" and "wirechat_participants"."conversation_id" = "wirechat_messages"."conversation_id" and "wirechat_participants"."participantable_id" = ? and "wirechat_participants"."participantable_type" = ?)))) and (exists (select * from "wirechat_participants" where "wirechat_messages"."participant_id" = "wirechat_participants"."id" and exists (select * from "wirechat_conversations" where "wirechat_participants"."conversation_id" = "wirechat_conversations"."id" and exists (select * from "wirechat_participants" where "wirechat_conversations"."id" = "wirechat_participants"."conversation_id" and "participantable_id" = ? and "participantable_type" = ? and (("conversation_cleared_at" is null and "conversation_deleted_at" is null) or ("wirechat_messages"."created_at" > "wirechat_participants"."conversation_cleared_at" or "wirechat_messages"."created_at" > "wirechat_participants"."conversation_deleted_at")) and "exited_at" is null and not exists (select * from "wirechat_actions" where "wirechat_participants"."id" = "wirechat_actions"."actionable_id" and "wirechat_actions"."actionable_type" = ? and "type" = ?))) and "exited_at" is null and not exists (select * from "wirechat_actions" where "wirechat_participants"."id" = "wirechat_actions"."actionable_id" and "wirechat_actions"."actionable_type" = ? and "type" = ?)) or exists (select * from "wirechat_conversations" where "wirechat_messages"."conversation_id" = "wirechat_conversations"."id" and exists (select * from "wirechat_message_requests" where "wirechat_conversations"."id" = "wirechat_message_requests"."conversation_id" and "status" = ? and "recipient_id" = ? and "recipient_type" = ?))) limit 1) as "has_unread_messages", (select "wirechat_messages"."id" from "wirechat_messages" where "wirechat_messages"."conversation_id" = "wirechat_conversations"."id" and "wirechat_messages"."deleted_at" is null and not exists (select * from "wirechat_actions" where "wirechat_messages"."id" = "wirechat_actions"."actionable_id" and "wirechat_actions"."actionable_type" = ? and "type" = ? and (("actor_type" = ? and "actor_id" = ?) or (("actor_type" = ? or "actor_type" = ?) and exists (select 1 from "wirechat_participants" where "wirechat_participants"."id" = "actor_id" and "wirechat_participants"."conversation_id" = "wirechat_messages"."conversation_id" and "wirechat_participants"."participantable_id" = ? and "wirechat_participants"."participantable_type" = ?)))) and (exists (select * from "wirechat_participants" where "wirechat_messages"."participant_id" = "wirechat_participants"."id" and exists (select * from "wirechat_conversations" where "wirechat_participants"."conversation_id" = "wirechat_conversations"."id" and exists (select * from "wirechat_participants" where "wirechat_conversations"."id" = "wirechat_participants"."conversation_id" and "participantable_id" = ? and "participantable_type" = ? and (("conversation_cleared_at" is null and "conversation_deleted_at" is null) or ("wirechat_messages"."created_at" > "wirechat_participants"."conversation_cleared_at" or "wirechat_messages"."created_at" > "wirechat_participants"."conversation_deleted_at")) and "exited_at" is null and not exists (select * from "wirechat_actions" where "wirechat_participants"."id" = "wirechat_actions"."actionable_id" and "wirechat_actions"."actionable_type" = ? and "type" = ?))) and "exited_at" is null and not exists (select * from "wirechat_actions" where "wirechat_participants"."id" = "wirechat_actions"."actionable_id" and "wirechat_actions"."actionable_type" = ? and "type" = ?)) or exists (select * from "wirechat_conversations" where "wirechat_messages"."conversation_id" = "wirechat_conversations"."id" and exists (select * from "wirechat_message_requests" where "wirechat_conversations"."id" = "wirechat_message_requests"."conversation_id" and "status" = ? and "recipient_id" = ? and "recipient_type" = ?))) order by "wirechat_messages"."created_at" desc, "wirechat_messages"."id" desc limit 1) as "wirechat_last_message_id" from "wirechat_conversations" where "wirechat_conversations"."id" in (?, ?, ?, ?, ?, ?, ?, ?, ?, ?) and exists (select * from "wirechat_participants" where "wirechat_conversations"."id" = "wirechat_participants"."conversation_id" and "participantable_id" = ? and "participantable_type" = ? and "exited_at" is null and not exists (select * from "wirechat_actions" where "wirechat_participants"."id" = "wirechat_actions"."actionable_id" and "wirechat_actions"."actionable_type" = ? and "type" = ?))
+[1,"App\\Models\\User","Wirechat\\Wirechat\\Models\\Participant","removed-by-admin","App\\Models\\User",1,"Wirechat\\Wirechat\\Models\\Participant","removed-by-admin","Wirechat\\Wirechat\\Models\\Message","delete","App\\Models\\User",1,"Wirechat\\Wirechat\\Models\\Participant","Wirechat\\Wirechat\\Models\\Participant",1,"App\\Models\\User",1,"App\\Models\\User","Wirechat\\Wirechat\\Models\\Participant","removed-by-admin","Wirechat\\Wirechat\\Models\\Participant","removed-by-admin","pending",1,"App\\Models\\User","Wirechat\\Wirechat\\Models\\Message","delete","App\\Models\\User",1,"Wirechat\\Wirechat\\Models\\Participant","Wirechat\\Wirechat\\Models\\Participant",1,"App\\Models\\User",1,"App\\Models\\User","Wirechat\\Wirechat\\Models\\Participant","removed-by-admin","Wirechat\\Wirechat\\Models\\Participant","removed-by-admin","pending",1,"App\\Models\\User",2000,1900,1800,1700,1600,1500,1400,1300,1200,1100,1,"App\\Models\\User","Wirechat\\Wirechat\\Models\\Participant","removed-by-admin"]
+  [2<0] SEARCH wirechat_conversations USING INTEGER PRIMARY KEY (rowid=?)
+  [43<0] CORRELATED SCALAR SUBQUERY 26
+  [48<43] SEARCH wirechat_participants USING INDEX conv_part_id_type_unique (conversation_id=? AND participantable_id=? AND participantable_type=?)
+  [61<43] CORRELATED SCALAR SUBQUERY 25
+  [66<61] SEARCH wirechat_actions USING INDEX wirechat_actions_target_type_idx (actionable_id=? AND actionable_type=? AND type=?)
+  [93<0] CORRELATED SCALAR SUBQUERY 14
+  [104<93] SEARCH wirechat_participants USING INDEX conv_part_id_type_unique (conversation_id=? AND participantable_id=? AND participantable_type=?)
+  [117<93] CORRELATED SCALAR SUBQUERY 1
+  [122<117] SEARCH wirechat_actions USING INDEX wirechat_actions_target_type_idx (actionable_id=? AND actionable_type=? AND type=?)
+  [140<93] SEARCH wirechat_messages USING INDEX wirechat_messages_conv_date_idx (conversation_id=?)
+  [154<93] CORRELATED SCALAR SUBQUERY 4
+  [158<154] SEARCH wirechat_participants USING INTEGER PRIMARY KEY (rowid=?)
+  [168<154] CORRELATED SCALAR SUBQUERY 3
+  [173<168] SEARCH wirechat_actions USING INDEX wirechat_actions_target_type_idx (actionable_id=? AND actionable_type=? AND type=?)
+  [193<93] CORRELATED SCALAR SUBQUERY 6
+  [198<193] SEARCH wirechat_actions USING INDEX wirechat_actions_target_type_idx (actionable_id=? AND actionable_type=? AND type=?)
+  [217<193] CORRELATED SCALAR SUBQUERY 5
+  [221<217] SEARCH wirechat_participants USING INTEGER PRIMARY KEY (rowid=?)
+  [241<93] CORRELATED SCALAR SUBQUERY 11
+  [245<241] SEARCH wirechat_participants USING INTEGER PRIMARY KEY (rowid=?)
+  [251<241] CORRELATED SCALAR SUBQUERY 9
+  [255<251] SEARCH wirechat_conversations USING INTEGER PRIMARY KEY (rowid=?)
+  [259<251] CORRELATED SCALAR SUBQUERY 8
+  [264<259] SEARCH wirechat_participants USING INDEX conv_part_id_type_unique (conversation_id=? AND participantable_id=? AND participantable_type=?)
+  [287<259] CORRELATED SCALAR SUBQUERY 7
+  [292<287] SEARCH wirechat_actions USING INDEX wirechat_actions_target_type_idx (actionable_id=? AND actionable_type=? AND type=?)
+  [316<241] CORRELATED SCALAR SUBQUERY 10
+  [321<316] SEARCH wirechat_actions USING INDEX wirechat_actions_target_type_idx (actionable_id=? AND actionable_type=? AND type=?)
+  [341<93] CORRELATED SCALAR SUBQUERY 13
+  [345<341] SEARCH wirechat_conversations USING INTEGER PRIMARY KEY (rowid=?)
+  [349<341] CORRELATED SCALAR SUBQUERY 12
+  [354<349] SEARCH wirechat_message_requests USING INDEX wmr_recipient_status_idx (recipient_id=? AND recipient_type=? AND status=?)
+  [383<0] CORRELATED SCALAR SUBQUERY 24
+  [393<383] SEARCH wirechat_messages USING INDEX wirechat_messages_conv_date_idx (conversation_id=?)
+  [401<383] CORRELATED SCALAR SUBQUERY 16
+  [406<401] SEARCH wirechat_actions USING INDEX wirechat_actions_target_type_idx (actionable_id=? AND actionable_type=? AND type=?)
+  [425<401] CORRELATED SCALAR SUBQUERY 15
+  [429<425] SEARCH wirechat_participants USING INTEGER PRIMARY KEY (rowid=?)
+  [449<383] CORRELATED SCALAR SUBQUERY 21
+  [453<449] SEARCH wirechat_participants USING INTEGER PRIMARY KEY (rowid=?)
+  [459<449] CORRELATED SCALAR SUBQUERY 19
+  [463<459] SEARCH wirechat_conversations USING INTEGER PRIMARY KEY (rowid=?)
+  [467<459] CORRELATED SCALAR SUBQUERY 18
+  [472<467] SEARCH wirechat_participants USING INDEX conv_part_id_type_unique (conversation_id=? AND participantable_id=? AND participantable_type=?)
+  [495<467] CORRELATED SCALAR SUBQUERY 17
+  [500<495] SEARCH wirechat_actions USING INDEX wirechat_actions_target_type_idx (actionable_id=? AND actionable_type=? AND type=?)
+  [524<449] CORRELATED SCALAR SUBQUERY 20
+  [529<524] SEARCH wirechat_actions USING INDEX wirechat_actions_target_type_idx (actionable_id=? AND actionable_type=? AND type=?)
+  [549<383] CORRELATED SCALAR SUBQUERY 23
+  [553<549] SEARCH wirechat_conversations USING INTEGER PRIMARY KEY (rowid=?)
+  [557<549] CORRELATED SCALAR SUBQUERY 22
+  [562<557] SEARCH wirechat_message_requests USING INDEX wmr_recipient_status_idx (recipient_id=? AND recipient_type=? AND status=?)
+
+--- chat list search #2
+select * from "wirechat_messages" where "wirechat_messages"."id" in (199349, 199967, 198533, 197371, 199615, 199117, 196562, 197238, 197075, 199751) and "wirechat_messages"."deleted_at" is null and not exists (select * from "wirechat_actions" where "wirechat_messages"."id" = "wirechat_actions"."actionable_id" and "wirechat_actions"."actionable_type" = ? and "type" = ? and (("actor_type" = ? and "actor_id" = ?) or (("actor_type" = ? or "actor_type" = ?) and exists (select 1 from "wirechat_participants" where "wirechat_participants"."id" = "actor_id" and "wirechat_participants"."conversation_id" = "wirechat_messages"."conversation_id" and "wirechat_participants"."participantable_id" = ? and "wirechat_participants"."participantable_type" = ?)))) and (exists (select * from "wirechat_participants" where "wirechat_messages"."participant_id" = "wirechat_participants"."id" and exists (select * from "wirechat_conversations" where "wirechat_participants"."conversation_id" = "wirechat_conversations"."id" and exists (select * from "wirechat_participants" where "wirechat_conversations"."id" = "wirechat_participants"."conversation_id" and "participantable_id" = ? and "participantable_type" = ? and (("conversation_cleared_at" is null and "conversation_deleted_at" is null) or ("wirechat_messages"."created_at" > "wirechat_participants"."conversation_cleared_at" or "wirechat_messages"."created_at" > "wirechat_participants"."conversation_deleted_at")) and "exited_at" is null and not exists (select * from "wirechat_actions" where "wirechat_participants"."id" = "wirechat_actions"."actionable_id" and "wirechat_actions"."actionable_type" = ? and "type" = ?))) and "exited_at" is null and not exists (select * from "wirechat_actions" where "wirechat_participants"."id" = "wirechat_actions"."actionable_id" and "wirechat_actions"."actionable_type" = ? and "type" = ?)) or exists (select * from "wirechat_conversations" where "wirechat_messages"."conversation_id" = "wirechat_conversations"."id" and exists (select * from "wirechat_message_requests" where "wirechat_conversations"."id" = "wirechat_message_requests"."conversation_id" and "status" = ? and "recipient_id" = ? and "recipient_type" = ?)))
+["Wirechat\\Wirechat\\Models\\Message","delete","App\\Models\\User",1,"Wirechat\\Wirechat\\Models\\Participant","Wirechat\\Wirechat\\Models\\Participant",1,"App\\Models\\User",1,"App\\Models\\User","Wirechat\\Wirechat\\Models\\Participant","removed-by-admin","Wirechat\\Wirechat\\Models\\Participant","removed-by-admin","pending",1,"App\\Models\\User"]
+  [2<0] SEARCH wirechat_messages USING INTEGER PRIMARY KEY (rowid=?)
+  [45<0] CORRELATED SCALAR SUBQUERY 2
+  [50<45] SEARCH wirechat_actions USING INDEX wirechat_actions_target_type_idx (actionable_id=? AND actionable_type=? AND type=?)
+  [69<45] CORRELATED SCALAR SUBQUERY 1
+  [73<69] SEARCH wirechat_participants USING INTEGER PRIMARY KEY (rowid=?)
+  [93<0] CORRELATED SCALAR SUBQUERY 7
+  [97<93] SEARCH wirechat_participants USING INTEGER PRIMARY KEY (rowid=?)
+  [103<93] CORRELATED SCALAR SUBQUERY 5
+  [107<103] SEARCH wirechat_conversations USING INTEGER PRIMARY KEY (rowid=?)
+  [111<103] CORRELATED SCALAR SUBQUERY 4
+  [116<111] SEARCH wirechat_participants USING INDEX conv_part_id_type_unique (conversation_id=? AND participantable_id=? AND participantable_type=?)
+  [139<111] CORRELATED SCALAR SUBQUERY 3
+  [144<139] SEARCH wirechat_actions USING INDEX wirechat_actions_target_type_idx (actionable_id=? AND actionable_type=? AND type=?)
+  [168<93] CORRELATED SCALAR SUBQUERY 6
+  [173<168] SEARCH wirechat_actions USING INDEX wirechat_actions_target_type_idx (actionable_id=? AND actionable_type=? AND type=?)
+  [193<0] CORRELATED SCALAR SUBQUERY 9
+  [197<193] SEARCH wirechat_conversations USING INTEGER PRIMARY KEY (rowid=?)
+  [201<193] CORRELATED SCALAR SUBQUERY 8
+  [206<201] SEARCH wirechat_message_requests USING INDEX wmr_recipient_status_idx (recipient_id=? AND recipient_type=? AND status=?)
+
+--- chat list search #3
+select "wirechat_conversations".*, (select 1 from "wirechat_messages" inner join (select "conversation_id", "conversation_read_at" from "wirechat_participants" where "participantable_id" = ? and "participantable_type" = ? and "exited_at" is null and not exists (select * from "wirechat_actions" where "wirechat_participants"."id" = "wirechat_actions"."actionable_id" and "wirechat_actions"."actionable_type" = ? and "type" = ?)) as "auth_participant" on "auth_participant"."conversation_id" = "wirechat_messages"."conversation_id" where "wirechat_messages"."conversation_id" = "wirechat_conversations"."id" and not exists (select * from "wirechat_participants" where "wirechat_messages"."participant_id" = "wirechat_participants"."id" and "participantable_type" = ? and "participantable_id" = ? and "exited_at" is null and not exists (select * from "wirechat_actions" where "wirechat_participants"."id" = "wirechat_actions"."actionable_id" and "wirechat_actions"."actionable_type" = ? and "type" = ?)) and ("auth_participant"."conversation_read_at" is null or "wirechat_messages"."created_at" > "auth_participant"."conversation_read_at") and "wirechat_messages"."deleted_at" is null and not exists (select * from "wirechat_actions" where "wirechat_messages"."id" = "wirechat_actions"."actionable_id" and "wirechat_actions"."actionable_type" = ? and "type" = ? and (("actor_type" = ? and "actor_id" = ?) or (("actor_type" = ? or "actor_type" = ?) and exists (select 1 from "wirechat_participants" where "wirechat_participants"."id" = "actor_id" and "wirechat_participants"."conversation_id" = "wirechat_messages"."conversation_id" and "wirechat_participants"."participantable_id" = ? and "wirechat_participants"."participantable_type" = ?)))) and (exists (select * from "wirechat_participants" where "wirechat_messages"."participant_id" = "wirechat_participants"."id" and exists (select * from "wirechat_conversations" where "wirechat_participants"."conversation_id" = "wirechat_conversations"."id" and exists (select * from "wirechat_participants" where "wirechat_conversations"."id" = "wirechat_participants"."conversation_id" and "participantable_id" = ? and "participantable_type" = ? and (("conversation_cleared_at" is null and "conversation_deleted_at" is null) or ("wirechat_messages"."created_at" > "wirechat_participants"."conversation_cleared_at" or "wirechat_messages"."created_at" > "wirechat_participants"."conversation_deleted_at")) and "exited_at" is null and not exists (select * from "wirechat_actions" where "wirechat_participants"."id" = "wirechat_actions"."actionable_id" and "wirechat_actions"."actionable_type" = ? and "type" = ?))) and "exited_at" is null and not exists (select * from "wirechat_actions" where "wirechat_participants"."id" = "wirechat_actions"."actionable_id" and "wirechat_actions"."actionable_type" = ? and "type" = ?)) or exists (select * from "wirechat_conversations" where "wirechat_messages"."conversation_id" = "wirechat_conversations"."id" and exists (select * from "wirechat_message_requests" where "wirechat_conversations"."id" = "wirechat_message_requests"."conversation_id" and "status" = ? and "recipient_id" = ? and "recipient_type" = ?))) limit 1) as "has_unread_messages", (select "wirechat_messages"."id" from "wirechat_messages" where "wirechat_messages"."conversation_id" = "wirechat_conversations"."id" and "wirechat_messages"."deleted_at" is null and not exists (select * from "wirechat_actions" where "wirechat_messages"."id" = "wirechat_actions"."actionable_id" and "wirechat_actions"."actionable_type" = ? and "type" = ? and (("actor_type" = ? and "actor_id" = ?) or (("actor_type" = ? or "actor_type" = ?) and exists (select 1 from "wirechat_participants" where "wirechat_participants"."id" = "actor_id" and "wirechat_participants"."conversation_id" = "wirechat_messages"."conversation_id" and "wirechat_participants"."participantable_id" = ? and "wirechat_participants"."participantable_type" = ?)))) and (exists (select * from "wirechat_participants" where "wirechat_messages"."participant_id" = "wirechat_participants"."id" and exists (select * from "wirechat_conversations" where "wirechat_participants"."conversation_id" = "wirechat_conversations"."id" and exists (select * from "wirechat_participants" where "wirechat_conversations"."id" = "wirechat_participants"."conversation_id" and "participantable_id" = ? and "participantable_type" = ? and (("conversation_cleared_at" is null and "conversation_deleted_at" is null) or ("wirechat_messages"."created_at" > "wirechat_participants"."conversation_cleared_at" or "wirechat_messages"."created_at" > "wirechat_participants"."conversation_deleted_at")) and "exited_at" is null and not exists (select * from "wirechat_actions" where "wirechat_participants"."id" = "wirechat_actions"."actionable_id" and "wirechat_actions"."actionable_type" = ? and "type" = ?))) and "exited_at" is null and not exists (select * from "wirechat_actions" where "wirechat_participants"."id" = "wirechat_actions"."actionable_id" and "wirechat_actions"."actionable_type" = ? and "type" = ?)) or exists (select * from "wirechat_conversations" where "wirechat_messages"."conversation_id" = "wirechat_conversations"."id" and exists (select * from "wirechat_message_requests" where "wirechat_conversations"."id" = "wirechat_message_requests"."conversation_id" and "status" = ? and "recipient_id" = ? and "recipient_type" = ?))) order by "wirechat_messages"."created_at" desc, "wirechat_messages"."id" desc limit 1) as "wirechat_last_message_id" from "wirechat_conversations" where "wirechat_conversations"."id" in (?, ?, ?, ?, ?, ?, ?, ?, ?, ?) and exists (select * from "wirechat_participants" where "wirechat_conversations"."id" = "wirechat_participants"."conversation_id" and "participantable_id" = ? and "participantable_type" = ? and "exited_at" is null and not exists (select * from "wirechat_actions" where "wirechat_participants"."id" = "wirechat_actions"."actionable_id" and "wirechat_actions"."actionable_type" = ? and "type" = ?))
+[1,"App\\Models\\User","Wirechat\\Wirechat\\Models\\Participant","removed-by-admin","App\\Models\\User",1,"Wirechat\\Wirechat\\Models\\Participant","removed-by-admin","Wirechat\\Wirechat\\Models\\Message","delete","App\\Models\\User",1,"Wirechat\\Wirechat\\Models\\Participant","Wirechat\\Wirechat\\Models\\Participant",1,"App\\Models\\User",1,"App\\Models\\User","Wirechat\\Wirechat\\Models\\Participant","removed-by-admin","Wirechat\\Wirechat\\Models\\Participant","removed-by-admin","pending",1,"App\\Models\\User","Wirechat\\Wirechat\\Models\\Message","delete","App\\Models\\User",1,"Wirechat\\Wirechat\\Models\\Participant","Wirechat\\Wirechat\\Models\\Participant",1,"App\\Models\\User",1,"App\\Models\\User","Wirechat\\Wirechat\\Models\\Participant","removed-by-admin","Wirechat\\Wirechat\\Models\\Participant","removed-by-admin","pending",1,"App\\Models\\User",2000,1800,1700,1400,1100,1000,800,700,400,300,1,"App\\Models\\User","Wirechat\\Wirechat\\Models\\Participant","removed-by-admin"]
+  [2<0] SEARCH wirechat_conversations USING INTEGER PRIMARY KEY (rowid=?)
+  [43<0] CORRELATED SCALAR SUBQUERY 26
+  [48<43] SEARCH wirechat_participants USING INDEX conv_part_id_type_unique (conversation_id=? AND participantable_id=? AND participantable_type=?)
+  [61<43] CORRELATED SCALAR SUBQUERY 25
+  [66<61] SEARCH wirechat_actions USING INDEX wirechat_actions_target_type_idx (actionable_id=? AND actionable_type=? AND type=?)
+  [93<0] CORRELATED SCALAR SUBQUERY 14
+  [104<93] SEARCH wirechat_participants USING INDEX conv_part_id_type_unique (conversation_id=? AND participantable_id=? AND participantable_type=?)
+  [117<93] CORRELATED SCALAR SUBQUERY 1
+  [122<117] SEARCH wirechat_actions USING INDEX wirechat_actions_target_type_idx (actionable_id=? AND actionable_type=? AND type=?)
+  [140<93] SEARCH wirechat_messages USING INDEX wirechat_messages_conv_date_idx (conversation_id=?)
+  [154<93] CORRELATED SCALAR SUBQUERY 4
+  [158<154] SEARCH wirechat_participants USING INTEGER PRIMARY KEY (rowid=?)
+  [168<154] CORRELATED SCALAR SUBQUERY 3
+  [173<168] SEARCH wirechat_actions USING INDEX wirechat_actions_target_type_idx (actionable_id=? AND actionable_type=? AND type=?)
+  [193<93] CORRELATED SCALAR SUBQUERY 6
+  [198<193] SEARCH wirechat_actions USING INDEX wirechat_actions_target_type_idx (actionable_id=? AND actionable_type=? AND type=?)
+  [217<193] CORRELATED SCALAR SUBQUERY 5
+  [221<217] SEARCH wirechat_participants USING INTEGER PRIMARY KEY (rowid=?)
+  [241<93] CORRELATED SCALAR SUBQUERY 11
+  [245<241] SEARCH wirechat_participants USING INTEGER PRIMARY KEY (rowid=?)
+  [251<241] CORRELATED SCALAR SUBQUERY 9
+  [255<251] SEARCH wirechat_conversations USING INTEGER PRIMARY KEY (rowid=?)
+  [259<251] CORRELATED SCALAR SUBQUERY 8
+  [264<259] SEARCH wirechat_participants USING INDEX conv_part_id_type_unique (conversation_id=? AND participantable_id=? AND participantable_type=?)
+  [287<259] CORRELATED SCALAR SUBQUERY 7
+  [292<287] SEARCH wirechat_actions USING INDEX wirechat_actions_target_type_idx (actionable_id=? AND actionable_type=? AND type=?)
+  [316<241] CORRELATED SCALAR SUBQUERY 10
+  [321<316] SEARCH wirechat_actions USING INDEX wirechat_actions_target_type_idx (actionable_id=? AND actionable_type=? AND type=?)
+  [341<93] CORRELATED SCALAR SUBQUERY 13
+  [345<341] SEARCH wirechat_conversations USING INTEGER PRIMARY KEY (rowid=?)
+  [349<341] CORRELATED SCALAR SUBQUERY 12
+  [354<349] SEARCH wirechat_message_requests USING INDEX wmr_recipient_status_idx (recipient_id=? AND recipient_type=? AND status=?)
+  [383<0] CORRELATED SCALAR SUBQUERY 24
+  [393<383] SEARCH wirechat_messages USING INDEX wirechat_messages_conv_date_idx (conversation_id=?)
+  [401<383] CORRELATED SCALAR SUBQUERY 16
+  [406<401] SEARCH wirechat_actions USING INDEX wirechat_actions_target_type_idx (actionable_id=? AND actionable_type=? AND type=?)
+  [425<401] CORRELATED SCALAR SUBQUERY 15
+  [429<425] SEARCH wirechat_participants USING INTEGER PRIMARY KEY (rowid=?)
+  [449<383] CORRELATED SCALAR SUBQUERY 21
+  [453<449] SEARCH wirechat_participants USING INTEGER PRIMARY KEY (rowid=?)
+  [459<449] CORRELATED SCALAR SUBQUERY 19
+  [463<459] SEARCH wirechat_conversations USING INTEGER PRIMARY KEY (rowid=?)
+  [467<459] CORRELATED SCALAR SUBQUERY 18
+  [472<467] SEARCH wirechat_participants USING INDEX conv_part_id_type_unique (conversation_id=? AND participantable_id=? AND participantable_type=?)
+  [495<467] CORRELATED SCALAR SUBQUERY 17
+  [500<495] SEARCH wirechat_actions USING INDEX wirechat_actions_target_type_idx (actionable_id=? AND actionable_type=? AND type=?)
+  [524<449] CORRELATED SCALAR SUBQUERY 20
+  [529<524] SEARCH wirechat_actions USING INDEX wirechat_actions_target_type_idx (actionable_id=? AND actionable_type=? AND type=?)
+  [549<383] CORRELATED SCALAR SUBQUERY 23
+  [553<549] SEARCH wirechat_conversations USING INTEGER PRIMARY KEY (rowid=?)
+  [557<549] CORRELATED SCALAR SUBQUERY 22
+  [562<557] SEARCH wirechat_message_requests USING INDEX wmr_recipient_status_idx (recipient_id=? AND recipient_type=? AND status=?)
+
+--- chat list search #4
+select * from "wirechat_messages" where "wirechat_messages"."id" in (199349, 198533, 197371, 196562, 199751, 196461, 199389, 199831, 198935, 197973) and "wirechat_messages"."deleted_at" is null and not exists (select * from "wirechat_actions" where "wirechat_messages"."id" = "wirechat_actions"."actionable_id" and "wirechat_actions"."actionable_type" = ? and "type" = ? and (("actor_type" = ? and "actor_id" = ?) or (("actor_type" = ? or "actor_type" = ?) and exists (select 1 from "wirechat_participants" where "wirechat_participants"."id" = "actor_id" and "wirechat_participants"."conversation_id" = "wirechat_messages"."conversation_id" and "wirechat_participants"."participantable_id" = ? and "wirechat_participants"."participantable_type" = ?)))) and (exists (select * from "wirechat_participants" where "wirechat_messages"."participant_id" = "wirechat_participants"."id" and exists (select * from "wirechat_conversations" where "wirechat_participants"."conversation_id" = "wirechat_conversations"."id" and exists (select * from "wirechat_participants" where "wirechat_conversations"."id" = "wirechat_participants"."conversation_id" and "participantable_id" = ? and "participantable_type" = ? and (("conversation_cleared_at" is null and "conversation_deleted_at" is null) or ("wirechat_messages"."created_at" > "wirechat_participants"."conversation_cleared_at" or "wirechat_messages"."created_at" > "wirechat_participants"."conversation_deleted_at")) and "exited_at" is null and not exists (select * from "wirechat_actions" where "wirechat_participants"."id" = "wirechat_actions"."actionable_id" and "wirechat_actions"."actionable_type" = ? and "type" = ?))) and "exited_at" is null and not exists (select * from "wirechat_actions" where "wirechat_participants"."id" = "wirechat_actions"."actionable_id" and "wirechat_actions"."actionable_type" = ? and "type" = ?)) or exists (select * from "wirechat_conversations" where "wirechat_messages"."conversation_id" = "wirechat_conversations"."id" and exists (select * from "wirechat_message_requests" where "wirechat_conversations"."id" = "wirechat_message_requests"."conversation_id" and "status" = ? and "recipient_id" = ? and "recipient_type" = ?)))
+["Wirechat\\Wirechat\\Models\\Message","delete","App\\Models\\User",1,"Wirechat\\Wirechat\\Models\\Participant","Wirechat\\Wirechat\\Models\\Participant",1,"App\\Models\\User",1,"App\\Models\\User","Wirechat\\Wirechat\\Models\\Participant","removed-by-admin","Wirechat\\Wirechat\\Models\\Participant","removed-by-admin","pending",1,"App\\Models\\User"]
+  [2<0] SEARCH wirechat_messages USING INTEGER PRIMARY KEY (rowid=?)
+  [45<0] CORRELATED SCALAR SUBQUERY 2
+  [50<45] SEARCH wirechat_actions USING INDEX wirechat_actions_target_type_idx (actionable_id=? AND actionable_type=? AND type=?)
+  [69<45] CORRELATED SCALAR SUBQUERY 1
+  [73<69] SEARCH wirechat_participants USING INTEGER PRIMARY KEY (rowid=?)
+  [93<0] CORRELATED SCALAR SUBQUERY 7
+  [97<93] SEARCH wirechat_participants USING INTEGER PRIMARY KEY (rowid=?)
+  [103<93] CORRELATED SCALAR SUBQUERY 5
+  [107<103] SEARCH wirechat_conversations USING INTEGER PRIMARY KEY (rowid=?)
+  [111<103] CORRELATED SCALAR SUBQUERY 4
+  [116<111] SEARCH wirechat_participants USING INDEX conv_part_id_type_unique (conversation_id=? AND participantable_id=? AND participantable_type=?)
+  [139<111] CORRELATED SCALAR SUBQUERY 3
+  [144<139] SEARCH wirechat_actions USING INDEX wirechat_actions_target_type_idx (actionable_id=? AND actionable_type=? AND type=?)
+  [168<93] CORRELATED SCALAR SUBQUERY 6
+  [173<168] SEARCH wirechat_actions USING INDEX wirechat_actions_target_type_idx (actionable_id=? AND actionable_type=? AND type=?)
+  [193<0] CORRELATED SCALAR SUBQUERY 9
+  [197<193] SEARCH wirechat_conversations USING INTEGER PRIMARY KEY (rowid=?)
+  [201<193] CORRELATED SCALAR SUBQUERY 8
+  [206<201] SEARCH wirechat_message_requests USING INDEX wmr_recipient_status_idx (recipient_id=? AND recipient_type=? AND status=?)
+chat list search             current=5.74/4.67  off=0.58/0.46  actions only=0.76/0.6  no conversations hop=1.29/0.97  direct (not equivalent)=0.96/0.76
+
+--- chat component (open) #0
+select count(*) as "aggregate" from "wirechat_messages" where "conversation_id" = ? and "wirechat_messages"."deleted_at" is null and not exists (select * from "wirechat_actions" where "wirechat_messages"."id" = "wirechat_actions"."actionable_id" and "wirechat_actions"."actionable_type" = ? and "type" = ? and (("actor_type" = ? and "actor_id" = ?) or (("actor_type" = ? or "actor_type" = ?) and exists (select 1 from "wirechat_participants" where "wirechat_participants"."id" = "actor_id" and "wirechat_participants"."conversation_id" = "wirechat_messages"."conversation_id" and "wirechat_participants"."participantable_id" = ? and "wirechat_participants"."participantable_type" = ?)))) and (exists (select * from "wirechat_participants" where "wirechat_messages"."participant_id" = "wirechat_participants"."id" and exists (select * from "wirechat_conversations" where "wirechat_participants"."conversation_id" = "wirechat_conversations"."id" and exists (select * from "wirechat_participants" where "wirechat_conversations"."id" = "wirechat_participants"."conversation_id" and "participantable_id" = ? and "participantable_type" = ? and (("conversation_cleared_at" is null and "conversation_deleted_at" is null) or ("wirechat_messages"."created_at" > "wirechat_participants"."conversation_cleared_at" or "wirechat_messages"."created_at" > "wirechat_participants"."conversation_deleted_at")) and "exited_at" is null and not exists (select * from "wirechat_actions" where "wirechat_participants"."id" = "wirechat_actions"."actionable_id" and "wirechat_actions"."actionable_type" = ? and "type" = ?))) and "exited_at" is null and not exists (select * from "wirechat_actions" where "wirechat_participants"."id" = "wirechat_actions"."actionable_id" and "wirechat_actions"."actionable_type" = ? and "type" = ?)) or exists (select * from "wirechat_conversations" where "wirechat_messages"."conversation_id" = "wirechat_conversations"."id" and exists (select * from "wirechat_message_requests" where "wirechat_conversations"."id" = "wirechat_message_requests"."conversation_id" and "status" = ? and "recipient_id" = ? and "recipient_type" = ?)))
+[1,"Wirechat\\Wirechat\\Models\\Message","delete","App\\Models\\User",1,"Wirechat\\Wirechat\\Models\\Participant","Wirechat\\Wirechat\\Models\\Participant",1,"App\\Models\\User",1,"App\\Models\\User","Wirechat\\Wirechat\\Models\\Participant","removed-by-admin","Wirechat\\Wirechat\\Models\\Participant","removed-by-admin","pending",1,"App\\Models\\User"]
+  [4<0] SEARCH wirechat_messages USING INDEX wirechat_messages_conv_date_idx (conversation_id=?)
+  [14<0] CORRELATED SCALAR SUBQUERY 2
+  [19<14] SEARCH wirechat_actions USING INDEX wirechat_actions_target_type_idx (actionable_id=? AND actionable_type=? AND type=?)
+  [38<14] CORRELATED SCALAR SUBQUERY 1
+  [42<38] SEARCH wirechat_participants USING INTEGER PRIMARY KEY (rowid=?)
+  [63<0] CORRELATED SCALAR SUBQUERY 7
+  [67<63] SEARCH wirechat_participants USING INTEGER PRIMARY KEY (rowid=?)
+  [73<63] CORRELATED SCALAR SUBQUERY 5
+  [77<73] SEARCH wirechat_conversations USING INTEGER PRIMARY KEY (rowid=?)
+  [81<73] CORRELATED SCALAR SUBQUERY 4
+  [86<81] SEARCH wirechat_participants USING INDEX conv_part_id_type_unique (conversation_id=? AND participantable_id=? AND participantable_type=?)
+  [109<81] CORRELATED SCALAR SUBQUERY 3
+  [114<109] SEARCH wirechat_actions USING INDEX wirechat_actions_target_type_idx (actionable_id=? AND actionable_type=? AND type=?)
+  [138<63] CORRELATED SCALAR SUBQUERY 6
+  [143<138] SEARCH wirechat_actions USING INDEX wirechat_actions_target_type_idx (actionable_id=? AND actionable_type=? AND type=?)
+  [163<0] CORRELATED SCALAR SUBQUERY 9
+  [167<163] SEARCH wirechat_conversations USING INTEGER PRIMARY KEY (rowid=?)
+  [172<163] CORRELATED SCALAR SUBQUERY 8
+  [177<172] SEARCH wirechat_message_requests USING INDEX wmr_recipient_status_idx (recipient_id=? AND recipient_type=? AND status=?)
+
+--- chat component (open) #1
+select * from "wirechat_messages" where "wirechat_messages"."conversation_id" = ? and "wirechat_messages"."conversation_id" is not null and "wirechat_messages"."deleted_at" is null and not exists (select * from "wirechat_actions" where "wirechat_messages"."id" = "wirechat_actions"."actionable_id" and "wirechat_actions"."actionable_type" = ? and "type" = ? and (("actor_type" = ? and "actor_id" = ?) or (("actor_type" = ? or "actor_type" = ?) and exists (select 1 from "wirechat_participants" where "wirechat_participants"."id" = "actor_id" and "wirechat_participants"."conversation_id" = "wirechat_messages"."conversation_id" and "wirechat_participants"."participantable_id" = ? and "wirechat_participants"."participantable_type" = ?)))) and (exists (select * from "wirechat_participants" where "wirechat_messages"."participant_id" = "wirechat_participants"."id" and exists (select * from "wirechat_conversations" where "wirechat_participants"."conversation_id" = "wirechat_conversations"."id" and exists (select * from "wirechat_participants" where "wirechat_conversations"."id" = "wirechat_participants"."conversation_id" and "participantable_id" = ? and "participantable_type" = ? and (("conversation_cleared_at" is null and "conversation_deleted_at" is null) or ("wirechat_messages"."created_at" > "wirechat_participants"."conversation_cleared_at" or "wirechat_messages"."created_at" > "wirechat_participants"."conversation_deleted_at")) and "exited_at" is null and not exists (select * from "wirechat_actions" where "wirechat_participants"."id" = "wirechat_actions"."actionable_id" and "wirechat_actions"."actionable_type" = ? and "type" = ?))) and "exited_at" is null and not exists (select * from "wirechat_actions" where "wirechat_participants"."id" = "wirechat_actions"."actionable_id" and "wirechat_actions"."actionable_type" = ? and "type" = ?)) or exists (select * from "wirechat_conversations" where "wirechat_messages"."conversation_id" = "wirechat_conversations"."id" and exists (select * from "wirechat_message_requests" where "wirechat_conversations"."id" = "wirechat_message_requests"."conversation_id" and "status" = ? and "recipient_id" = ? and "recipient_type" = ?))) order by "created_at" desc, "id" desc limit 10
+[1,"Wirechat\\Wirechat\\Models\\Message","delete","App\\Models\\User",1,"Wirechat\\Wirechat\\Models\\Participant","Wirechat\\Wirechat\\Models\\Participant",1,"App\\Models\\User",1,"App\\Models\\User","Wirechat\\Wirechat\\Models\\Participant","removed-by-admin","Wirechat\\Wirechat\\Models\\Participant","removed-by-admin","pending",1,"App\\Models\\User"]
+  [6<0] SEARCH wirechat_messages USING INDEX wirechat_messages_conv_date_idx (conversation_id=?)
+  [16<0] CORRELATED SCALAR SUBQUERY 2
+  [21<16] SEARCH wirechat_actions USING INDEX wirechat_actions_target_type_idx (actionable_id=? AND actionable_type=? AND type=?)
+  [40<16] CORRELATED SCALAR SUBQUERY 1
+  [44<40] SEARCH wirechat_participants USING INTEGER PRIMARY KEY (rowid=?)
+  [65<0] CORRELATED SCALAR SUBQUERY 7
+  [69<65] SEARCH wirechat_participants USING INTEGER PRIMARY KEY (rowid=?)
+  [75<65] CORRELATED SCALAR SUBQUERY 5
+  [79<75] SEARCH wirechat_conversations USING INTEGER PRIMARY KEY (rowid=?)
+  [83<75] CORRELATED SCALAR SUBQUERY 4
+  [88<83] SEARCH wirechat_participants USING INDEX conv_part_id_type_unique (conversation_id=? AND participantable_id=? AND participantable_type=?)
+  [111<83] CORRELATED SCALAR SUBQUERY 3
+  [116<111] SEARCH wirechat_actions USING INDEX wirechat_actions_target_type_idx (actionable_id=? AND actionable_type=? AND type=?)
+  [140<65] CORRELATED SCALAR SUBQUERY 6
+  [145<140] SEARCH wirechat_actions USING INDEX wirechat_actions_target_type_idx (actionable_id=? AND actionable_type=? AND type=?)
+  [165<0] CORRELATED SCALAR SUBQUERY 9
+  [169<165] SEARCH wirechat_conversations USING INTEGER PRIMARY KEY (rowid=?)
+  [174<165] CORRELATED SCALAR SUBQUERY 8
+  [179<174] SEARCH wirechat_message_requests USING INDEX wmr_recipient_status_idx (recipient_id=? AND recipient_type=? AND status=?)
+
+--- chat component (open) #2
+select exists(select * from "wirechat_messages" where "wirechat_messages"."conversation_id" = ? and "wirechat_messages"."conversation_id" is not null and ("created_at" < ? or ("created_at" = ? and "id" < ?)) and "wirechat_messages"."deleted_at" is null and not exists (select * from "wirechat_actions" where "wirechat_messages"."id" = "wirechat_actions"."actionable_id" and "wirechat_actions"."actionable_type" = ? and "type" = ? and (("actor_type" = ? and "actor_id" = ?) or (("actor_type" = ? or "actor_type" = ?) and exists (select 1 from "wirechat_participants" where "wirechat_participants"."id" = "actor_id" and "wirechat_participants"."conversation_id" = "wirechat_messages"."conversation_id" and "wirechat_participants"."participantable_id" = ? and "wirechat_participants"."participantable_type" = ?)))) and (exists (select * from "wirechat_participants" where "wirechat_messages"."participant_id" = "wirechat_participants"."id" and exists (select * from "wirechat_conversations" where "wirechat_participants"."conversation_id" = "wirechat_conversations"."id" and exists (select * from "wirechat_participants" where "wirechat_conversations"."id" = "wirechat_participants"."conversation_id" and "participantable_id" = ? and "participantable_type" = ? and (("conversation_cleared_at" is null and "conversation_deleted_at" is null) or ("wirechat_messages"."created_at" > "wirechat_participants"."conversation_cleared_at" or "wirechat_messages"."created_at" > "wirechat_participants"."conversation_deleted_at")) and "exited_at" is null and not exists (select * from "wirechat_actions" where "wirechat_participants"."id" = "wirechat_actions"."actionable_id" and "wirechat_actions"."actionable_type" = ? and "type" = ?))) and "exited_at" is null and not exists (select * from "wirechat_actions" where "wirechat_participants"."id" = "wirechat_actions"."actionable_id" and "wirechat_actions"."actionable_type" = ? and "type" = ?)) or exists (select * from "wirechat_conversations" where "wirechat_messages"."conversation_id" = "wirechat_conversations"."id" and exists (select * from "wirechat_message_requests" where "wirechat_conversations"."id" = "wirechat_message_requests"."conversation_id" and "status" = ? and "recipient_id" = ? and "recipient_type" = ?)))) as "exists"
+[1,"2026-05-19T19:10:00.000000Z","2026-05-19T19:10:00.000000Z",199870,"Wirechat\\Wirechat\\Models\\Message","delete","App\\Models\\User",1,"Wirechat\\Wirechat\\Models\\Participant","Wirechat\\Wirechat\\Models\\Participant",1,"App\\Models\\User",1,"App\\Models\\User","Wirechat\\Wirechat\\Models\\Participant","removed-by-admin","Wirechat\\Wirechat\\Models\\Participant","removed-by-admin","pending",1,"App\\Models\\User"]
+  [1<0] SCAN CONSTANT ROW
+  [4<0] SCALAR SUBQUERY 10
+  [13<4] MULTI-INDEX OR
+  [14<13] INDEX 1
+  [28<14] SEARCH wirechat_messages USING INDEX wirechat_messages_conv_date_idx (conversation_id=? AND created_at<?)
+  [33<13] INDEX 2
+  [48<33] SEARCH wirechat_messages USING INDEX wirechat_messages_conv_date_idx (conversation_id=? AND created_at=? AND id<?)
+  [59<4] CORRELATED SCALAR SUBQUERY 2
+  [64<59] SEARCH wirechat_actions USING INDEX wirechat_actions_target_type_idx (actionable_id=? AND actionable_type=? AND type=?)
+  [83<59] CORRELATED SCALAR SUBQUERY 1
+  [87<83] SEARCH wirechat_participants USING INTEGER PRIMARY KEY (rowid=?)
+  [108<4] CORRELATED SCALAR SUBQUERY 7
+  [112<108] SEARCH wirechat_participants USING INTEGER PRIMARY KEY (rowid=?)
+  [118<108] CORRELATED SCALAR SUBQUERY 5
+  [122<118] SEARCH wirechat_conversations USING INTEGER PRIMARY KEY (rowid=?)
+  [126<118] CORRELATED SCALAR SUBQUERY 4
+  [131<126] SEARCH wirechat_participants USING INDEX conv_part_id_type_unique (conversation_id=? AND participantable_id=? AND participantable_type=?)
+  [154<126] CORRELATED SCALAR SUBQUERY 3
+  [159<154] SEARCH wirechat_actions USING INDEX wirechat_actions_target_type_idx (actionable_id=? AND actionable_type=? AND type=?)
+  [183<108] CORRELATED SCALAR SUBQUERY 6
+  [188<183] SEARCH wirechat_actions USING INDEX wirechat_actions_target_type_idx (actionable_id=? AND actionable_type=? AND type=?)
+  [208<4] CORRELATED SCALAR SUBQUERY 9
+  [212<208] SEARCH wirechat_conversations USING INTEGER PRIMARY KEY (rowid=?)
+  [217<208] CORRELATED SCALAR SUBQUERY 8
+  [222<217] SEARCH wirechat_message_requests USING INDEX wmr_recipient_status_idx (recipient_id=? AND recipient_type=? AND status=?)
+
+--- chat component (open) #3
+select exists(select * from "wirechat_messages" where "wirechat_messages"."conversation_id" = ? and "wirechat_messages"."conversation_id" is not null and ("created_at" > ? or ("created_at" = ? and "id" > ?)) and "wirechat_messages"."deleted_at" is null and not exists (select * from "wirechat_actions" where "wirechat_messages"."id" = "wirechat_actions"."actionable_id" and "wirechat_actions"."actionable_type" = ? and "type" = ? and (("actor_type" = ? and "actor_id" = ?) or (("actor_type" = ? or "actor_type" = ?) and exists (select 1 from "wirechat_participants" where "wirechat_participants"."id" = "actor_id" and "wirechat_participants"."conversation_id" = "wirechat_messages"."conversation_id" and "wirechat_participants"."participantable_id" = ? and "wirechat_participants"."participantable_type" = ?)))) and (exists (select * from "wirechat_participants" where "wirechat_messages"."participant_id" = "wirechat_participants"."id" and exists (select * from "wirechat_conversations" where "wirechat_participants"."conversation_id" = "wirechat_conversations"."id" and exists (select * from "wirechat_participants" where "wirechat_conversations"."id" = "wirechat_participants"."conversation_id" and "participantable_id" = ? and "participantable_type" = ? and (("conversation_cleared_at" is null and "conversation_deleted_at" is null) or ("wirechat_messages"."created_at" > "wirechat_participants"."conversation_cleared_at" or "wirechat_messages"."created_at" > "wirechat_participants"."conversation_deleted_at")) and "exited_at" is null and not exists (select * from "wirechat_actions" where "wirechat_participants"."id" = "wirechat_actions"."actionable_id" and "wirechat_actions"."actionable_type" = ? and "type" = ?))) and "exited_at" is null and not exists (select * from "wirechat_actions" where "wirechat_participants"."id" = "wirechat_actions"."actionable_id" and "wirechat_actions"."actionable_type" = ? and "type" = ?)) or exists (select * from "wirechat_conversations" where "wirechat_messages"."conversation_id" = "wirechat_conversations"."id" and exists (select * from "wirechat_message_requests" where "wirechat_conversations"."id" = "wirechat_message_requests"."conversation_id" and "status" = ? and "recipient_id" = ? and "recipient_type" = ?)))) as "exists"
+[1,"2026-05-19T21:20:00.000000Z","2026-05-19T21:20:00.000000Z",200000,"Wirechat\\Wirechat\\Models\\Message","delete","App\\Models\\User",1,"Wirechat\\Wirechat\\Models\\Participant","Wirechat\\Wirechat\\Models\\Participant",1,"App\\Models\\User",1,"App\\Models\\User","Wirechat\\Wirechat\\Models\\Participant","removed-by-admin","Wirechat\\Wirechat\\Models\\Participant","removed-by-admin","pending",1,"App\\Models\\User"]
+  [1<0] SCAN CONSTANT ROW
+  [4<0] SCALAR SUBQUERY 10
+  [13<4] MULTI-INDEX OR
+  [14<13] INDEX 1
+  [26<14] SEARCH wirechat_messages USING INDEX wirechat_messages_conv_date_idx (conversation_id=? AND created_at>?)
+  [31<13] INDEX 2
+  [45<31] SEARCH wirechat_messages USING INDEX wirechat_messages_conv_date_idx (conversation_id=? AND created_at=? AND id>?)
+  [56<4] CORRELATED SCALAR SUBQUERY 2
+  [61<56] SEARCH wirechat_actions USING INDEX wirechat_actions_target_type_idx (actionable_id=? AND actionable_type=? AND type=?)
+  [80<56] CORRELATED SCALAR SUBQUERY 1
+  [84<80] SEARCH wirechat_participants USING INTEGER PRIMARY KEY (rowid=?)
+  [105<4] CORRELATED SCALAR SUBQUERY 7
+  [109<105] SEARCH wirechat_participants USING INTEGER PRIMARY KEY (rowid=?)
+  [115<105] CORRELATED SCALAR SUBQUERY 5
+  [119<115] SEARCH wirechat_conversations USING INTEGER PRIMARY KEY (rowid=?)
+  [123<115] CORRELATED SCALAR SUBQUERY 4
+  [128<123] SEARCH wirechat_participants USING INDEX conv_part_id_type_unique (conversation_id=? AND participantable_id=? AND participantable_type=?)
+  [151<123] CORRELATED SCALAR SUBQUERY 3
+  [156<151] SEARCH wirechat_actions USING INDEX wirechat_actions_target_type_idx (actionable_id=? AND actionable_type=? AND type=?)
+  [180<105] CORRELATED SCALAR SUBQUERY 6
+  [185<180] SEARCH wirechat_actions USING INDEX wirechat_actions_target_type_idx (actionable_id=? AND actionable_type=? AND type=?)
+  [205<4] CORRELATED SCALAR SUBQUERY 9
+  [209<205] SEARCH wirechat_conversations USING INTEGER PRIMARY KEY (rowid=?)
+  [214<205] CORRELATED SCALAR SUBQUERY 8
+  [219<214] SEARCH wirechat_message_requests USING INDEX wmr_recipient_status_idx (recipient_id=? AND recipient_type=? AND status=?)
+chat component (open)        current=49.7/36.75  off=10.62/8.29  actions only=24.98/17.55  no conversations hop=44.8/32.82  direct (not equivalent)=32.61/23.48
+
+   PASS  Tests\Bench\PlanTest
+  ✓ it explains and times                                               14.84s  
+
+  Tests:    1 passed (1 assertions)
+  Duration: 15.01s
+

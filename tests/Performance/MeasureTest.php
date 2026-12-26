@@ -8,9 +8,13 @@
  *
  * Set WIRECHAT_PERF_OUT to also write the numbers to a JSON file.
  *
- * Each scenario reports SQL queries, median wall time of RUNS runs (after one
- * unrecorded warm-up run) and the response size in bytes: the rendered HTML for
- * an opening request, the JSON body of the Livewire update for later requests.
+ * Each scenario reports SQL queries, median wall and SQL time of RUNS runs
+ * (after one unrecorded warm-up run), rows the selects returned (counted in the
+ * warm-up run, so that counting is not timed), Eloquent models hydrated, peak
+ * memory above the level before the request and the response size in bytes: the
+ * rendered HTML for an opening request, the JSON body of the Livewire update for
+ * later requests. Set WIRECHAT_PERF_SQL to print the statements of the
+ * scenarios whose name contains it.
  * The data is seeded into an in-memory SQLite database at a frozen time.
  */
 
@@ -173,10 +177,25 @@ function perfSeed(array $size): array
  */
 function perfMeasure(User $actor, Closure $prepare, Closure $act): array
 {
-    $queries = 0;
-    $counting = false;
-    DB::listen(function () use (&$queries, &$counting): void {
-        $queries += $counting ? 1 : 0;
+    $queries = $rows = 0;
+    $sql = 0.0;
+    $statements = [];
+    $counting = $countingRows = false;
+    DB::listen(function ($query) use (&$queries, &$rows, &$sql, &$statements, &$counting, &$countingRows): void {
+        if (! $counting) {
+            return;
+        }
+
+        $queries++;
+        $sql += $query->time;
+        $statements[] = $query->sql;
+
+        if ($countingRows && preg_match('/^\s*(select|with)\b/i', $query->sql)) {
+            // Counted at once, before a later statement changes the data.
+            $counting = false;
+            $rows += (int) DB::selectOne("select count(*) as aggregate from ({$query->sql}) as perf_rows", $query->bindings)->aggregate;
+            $counting = true;
+        }
     });
 
     $models = 0;
@@ -184,7 +203,8 @@ function perfMeasure(User $actor, Closure $prepare, Closure $act): array
         $models += $counting ? 1 : 0;
     });
 
-    $times = [];
+    $times = $sqlTimes = $peaks = [];
+    $fetched = 0;
 
     foreach (range(0, RUNS) as $run) {
         test()->actingAs(User::query()->findOrFail($actor->getKey()));
@@ -192,21 +212,35 @@ function perfMeasure(User $actor, Closure $prepare, Closure $act): array
         // A request loads its user once; do not carry relations over from the setup.
         test()->actingAs(User::query()->findOrFail($actor->getKey()));
 
-        $queries = $models = 0;
+        $queries = $models = $rows = 0;
+        $sql = 0.0;
+        $statements = [];
+        gc_collect_cycles();
+        memory_reset_peak_usage();
+        $before = memory_get_usage();
+        $countingRows = $run === 0;
         $counting = true;
         $started = hrtime(true);
         $result = $act($state);
         $elapsed = (hrtime(true) - $started) / 1e6;
         $counting = false;
 
-        if ($run > 0) {
+        if ($run === 0) {
+            $fetched = $rows;
+        } else {
             $times[] = $elapsed;
+            $sqlTimes[] = $sql;
+            $peaks[] = (memory_get_peak_usage() - $before) / 1024;
         }
     }
 
     sort($times);
+    sort($sqlTimes);
+    sort($peaks);
+    $middle = intdiv(RUNS, 2);
 
-    return ['queries' => $queries, 'models' => $models, 'ms' => round($times[intdiv(count($times), 2)], 1)] + perfBytes($result);
+    return ['queries' => $queries, 'rows' => $fetched, 'models' => $models, 'ms' => round($times[$middle], 1),
+        'sql_ms' => round($sqlTimes[$middle], 2), 'peak_kb' => (int) round($peaks[$middle]), 'statements' => $statements] + perfBytes($result);
 }
 
 function perfBytes(mixed $result): array
@@ -306,12 +340,20 @@ it('measures', function (string $name) {
         // Sends are limited per minute.
         cache()->flush();
         $results[$scenario] = perfMeasure($actor, $prepare, $act);
+
+        $printed = getenv('WIRECHAT_PERF_SQL');
+
+        if ($printed !== false && str_contains($scenario, $printed)) {
+            fwrite(STDERR, "\n--- {$name}: {$scenario}\n".implode("\n", $results[$scenario]['statements'])."\n");
+        }
+
+        unset($results[$scenario]['statements']);
     }
 
-    fwrite(STDERR, sprintf("\n%s (%s)\n%-36s %8s %7s %9s %10s %10s\n", $name, json_encode(DATASETS[$name]), 'scenario', 'queries', 'models', 'ms', 'bytes', 'snapshot'));
+    fwrite(STDERR, sprintf("\n%s (%s)\n%-36s %8s %6s %7s %9s %8s %8s %10s %10s\n", $name, json_encode(DATASETS[$name]), 'scenario', 'queries', 'rows', 'models', 'ms', 'sql ms', 'peak KB', 'bytes', 'snapshot'));
 
     foreach ($results as $scenario => $r) {
-        fwrite(STDERR, sprintf("%-36s %8d %7d %9.1f %10d %10s\n", $scenario, $r['queries'], $r['models'], $r['ms'], $r['bytes'], $r['snapshot'] ?? '-'));
+        fwrite(STDERR, sprintf("%-36s %8d %6d %7d %9.1f %8.2f %8d %10d %10s\n", $scenario, $r['queries'], $r['rows'], $r['models'], $r['ms'], $r['sql_ms'], $r['peak_kb'], $r['bytes'], $r['snapshot'] ?? '-'));
     }
 
     if ($out = getenv('WIRECHAT_PERF_OUT')) {

@@ -163,10 +163,10 @@ class Participant extends Model
         return $this->hasMany(Wirechat::messageModelClass(), 'participant_id');
     }
 
-    /** Optional: fastest fetch of the latest message */
+    /** Newest message of this participant in the order of the history: by `created_at`, then by key. */
     public function latestMessage()
     {
-        return $this->hasOne(Wirechat::messageModelClass(), 'participant_id')->latestOfMany();
+        return $this->hasOne(Wirechat::messageModelClass(), 'participant_id')->ofMany(['created_at' => 'max', 'id' => 'max']);
     }
 
     /**

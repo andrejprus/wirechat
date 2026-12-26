@@ -9,6 +9,8 @@ use App\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 
+require_once __DIR__.'/autoload.php';
+
 // routes/web.php and routes/channels.php belong to the package, which loads them itself.
 $app = Application::configure(basePath: dirname(__DIR__))
     ->withRouting(

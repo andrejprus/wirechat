@@ -425,6 +425,8 @@ test('dropdown trigger slot classes are applied to the trigger wrapper', functio
 });
 
 test('requests drawer defaults to the incoming tab when incoming requests exist', function () {
+    giveUsersSubtitles();
+
     $auth = User::factory()->create(['name' => 'Auth']);
     $incomingSender = User::factory()->create([
         'name' => 'Incoming Sender',
@@ -438,7 +440,8 @@ test('requests drawer defaults to the incoming tab when incoming requests exist'
     Livewire::actingAs($auth)->test(RequestsDrawer::class)
         ->assertSet('activeTab', 'incoming')
         ->assertSee('Incoming Sender')
-        ->assertSee($incomingSender->wirechat_subtitle)
+        ->assertSee('@member-'.$incomingSender->id)
+        ->assertDontSee($incomingSender->email)
         ->assertDontSee('Outgoing Recipient');
 });
 

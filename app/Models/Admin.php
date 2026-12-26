@@ -35,6 +35,7 @@ class Admin extends Authenticatable implements WirechatUser
      */
     #[\Override]
     protected $hidden = [
+        'email',
         'password',
         'remember_token',
     ];
@@ -76,11 +77,6 @@ class Admin extends Authenticatable implements WirechatUser
 
         return $this->name ?? 'user';
 
-    }
-
-    public function getWirechatSubtitleAttribute(): ?string
-    {
-        return $this->email;
     }
 
     #[\Override]

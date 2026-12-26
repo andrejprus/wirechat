@@ -110,7 +110,7 @@ test('the files of the application are not distributed', function (string $path)
     expect(file_exists(dirname(__DIR__, 2).'/'.$path))->toBeTrue()
         ->and($output)->toBe(["{$path}: export-ignore: set"]);
 })->with([
-    '.env.example', 'app', 'artisan', 'bootstrap', 'config/view.php', 'database/app-migrations',
+    '.env.example', 'app', 'artisan', 'bootstrap', 'config/admin.php', 'config/view.php', 'database/app-migrations',
     'database/seeders/DatabaseSeeder.php', 'resources/app', 'resources/css/application.scss',
     'resources/js', 'routes/app.php', 'routes/auth.php', 'routes/console.php',
 ]);

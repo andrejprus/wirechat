@@ -187,6 +187,8 @@ describe('Add members page', function () {
     });
 
     test('Search can be filtered', function () {
+        giveUsersSubtitles();
+
         $auth = ModelsUser::factory()->create();
         // create another user
         $user = ModelsUser::factory()->create([
@@ -198,7 +200,8 @@ describe('Add members page', function () {
         $request
             ->set('search', 'Mic')
             ->assertSee('Micheal')
-            ->assertSee($user->wirechat_subtitle);
+            ->assertSee('@member-'.$user->id)
+            ->assertDontSee($user->email);
 
     });
 

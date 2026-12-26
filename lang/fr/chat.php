@@ -43,6 +43,48 @@ return [
         'yesterday' => 'Hier',
     ],
 
+    // PHP date() formats of dates the server writes out.
+    'date_formats' => [
+        'date' => 'd/m/Y',
+        'date_time' => 'd/m/Y H:i',
+    ],
+
+    // Interface of the emoji picker.
+    'emoji_picker' => [
+        'categoriesLabel' => 'Catégories',
+        'emojiUnsupportedMessage' => 'Votre navigateur ne supporte pas les emojis en couleur.',
+        'favoritesLabel' => 'Favoris',
+        'loadingMessage' => 'Chargement en cours…',
+        'networkErrorMessage' => 'Impossible de charger les emojis.',
+        'regionLabel' => 'Choisir un emoji',
+        'searchDescription' => 'Lorsque les résultats sont affichés, utilisez les flèches haut/bas pour naviguer et la touche entrée pour sélectionner.',
+        'searchLabel' => 'Rechercher',
+        'searchResultsLabel' => 'Résultats',
+        'skinToneDescription' => 'Quand disponible, utilisez les flèches haut/bas pour naviguer et la touche entrée pour sélectionner.',
+        'skinToneLabel' => 'Choisir une couleur de peau (actuellement {skinTone})',
+        'skinTonesLabel' => 'Couleurs de peau',
+        'skinTones' => [
+            'Par défaut',
+            'Clair',
+            'Moyennement clair',
+            'Moyen',
+            'Moyennement sombre',
+            'Sombre',
+        ],
+        'categories' => [
+            'custom' => 'Personnalisé',
+            'smileys-emotion' => 'Émoticônes',
+            'people-body' => 'Corps et métiers',
+            'animals-nature' => 'Animaux et nature',
+            'food-drink' => 'Nourriture et boissons',
+            'travel-places' => 'Voyages et lieux',
+            'activities' => 'Activités',
+            'objects' => 'Objets',
+            'symbols' => 'Symboles',
+            'flags' => 'Drapeaux',
+        ],
+    ],
+
     'actions' => [
         'copy_message' => [
             'label' => 'Copier',
@@ -303,6 +345,7 @@ return [
                 'invalid_conversation_type_error' => 'Seules les conversations de groupe sont autorisées',
                 'members_limit_error' => 'Le nombre de membres ne peut pas dépasser :count',
                 'member_already_exists' => 'Déjà ajouté au groupe',
+                'member_blocked' => 'Banni de ce groupe',
                 'group_add_privacy_denied' => ':member n’autorise pas les autres à l’ajouter à des groupes.',
                 'group_add_contacts_only' => ':member ne fait pas encore partie de vos discussions, vous ne pouvez donc pas l’ajouter.',
                 'group_add_contacts_only_invite' => ':member ne fait pas encore partie de vos discussions, vous ne pouvez donc pas l’ajouter. Envoyez-lui plutôt le lien d’invitation du groupe.',

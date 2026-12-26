@@ -28,7 +28,7 @@
                     @if (filled($invite->createdBy?->wirechat_subtitle))
                         <p class="truncate text-sm text-gray-500 dark:text-gray-400">{{ $invite->createdBy?->wirechat_subtitle }}</p>
                     @endif
-                    <p class="text-sm text-gray-500 dark:text-gray-400">{{ $invite->created_at?->format('M j, Y g:i A') }}</p>
+                    <p class="text-sm text-gray-500 dark:text-gray-400">{{ $createdAtLabel }}</p>
                 </div>
             </div>
         </div>

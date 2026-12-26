@@ -145,7 +145,7 @@
                                 @if ($isAlreadyAParticipant)
                                 {{__('wirechat::chat.group.add_members.messages.member_already_exists')}}
                                 @elseif ($isBanned)
-                                {{ __('wirechat::chat.group.join.lobby.labels.join_blocked') }}
+                                {{ __('wirechat::chat.group.add_members.messages.member_blocked') }}
                                 @elseif ($needsContact)
                                 {{ __('wirechat::chat.group.add_members.messages.contacts_only_label') }}
                                 @endif

@@ -122,6 +122,8 @@ describe('presence test', function () {
     });
 
     test('member rows constrain subtitles and keep action buttons outside labels', function () {
+        giveUsersSubtitles();
+
         $auth = User::factory()->create();
         $conversation = $auth->createGroup('My Group');
 

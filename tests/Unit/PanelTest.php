@@ -265,7 +265,8 @@ test('panel default user search uses the configured user model', function () {
         ->toHaveCount(1)
         ->and($results[0]['id'])->toBe($admin->id)
         ->and($results[0]['wirechat_name'])->toBe('Taylor Admin')
-        ->and($results[0]['wirechat_subtitle'])->toBe('taylor.admin@example.test');
+        ->and($results[0]['wirechat_subtitle'])->toBeNull()
+        ->and(json_encode($results))->not->toContain('taylor.admin@example.test');
 });
 
 test('panel private chat actions are disabled by default and can be enabled', function () {

@@ -118,16 +118,16 @@ class Requests extends ModalComponent
             return collect();
         }
 
-        return Wirechat::messageRequestModelClass()::query()
+        return $this->withLastMessages(Wirechat::messageRequestModelClass()::query()
             ->pending()
             ->whereRecipient($this->auth)
             ->whereHas('conversation')
             ->with([
                 'sender',
-                'conversation.lastMessage.participant.participantable',
+                'conversation' => fn ($query) => $query->scopes(['withLastMessageId']),
             ])
             ->latest('created_at')
-            ->get();
+            ->get());
     }
 
     #[Computed]
@@ -137,16 +137,27 @@ class Requests extends ModalComponent
             return collect();
         }
 
-        return Wirechat::messageRequestModelClass()::query()
+        return $this->withLastMessages(Wirechat::messageRequestModelClass()::query()
             ->pending()
             ->whereSender($this->auth)
             ->whereHas('conversation')
             ->with([
                 'recipient',
-                'conversation.lastMessage.participant.participantable',
+                'conversation' => fn ($query) => $query->scopes(['withLastMessageId']),
             ])
             ->latest('created_at')
-            ->get();
+            ->get());
+    }
+
+    /**
+     * @param  Collection<int, MessageRequest>  $requests
+     * @return Collection<int, MessageRequest>
+     */
+    private function withLastMessages(Collection $requests): Collection
+    {
+        Wirechat::conversationModelClass()::loadLastMessages($requests->pluck('conversation')->filter());
+
+        return $requests;
     }
 
     #[Computed]

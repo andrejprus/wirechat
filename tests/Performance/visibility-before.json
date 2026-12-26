@@ -1,0 +1,468 @@
+{
+    "small": {
+        "size": {
+            "privateChats": 3,
+            "groups": 1,
+            "groupSize": 5,
+            "mainMembers": 10,
+            "messages": 60,
+            "pastMembers": 3
+        },
+        "php": "8.6.0",
+        "results": {
+            "chat list: open": {
+                "queries": 11,
+                "rows": 37,
+                "models": 36,
+                "ms": 1044.6,
+                "sql_ms": 10.8,
+                "peak_kb": 910,
+                "bytes": 56345,
+                "snapshot": 950
+            },
+            "chat list: refresh": {
+                "queries": 10,
+                "rows": 32,
+                "models": 31,
+                "ms": 251.4,
+                "sql_ms": 2.98,
+                "peak_kb": 898,
+                "bytes": 42427,
+                "snapshot": 950
+            },
+            "chat list: search": {
+                "queries": 15,
+                "rows": 34,
+                "models": 21,
+                "ms": 742.9,
+                "sql_ms": 3.49,
+                "peak_kb": 868,
+                "bytes": 32395,
+                "snapshot": 952
+            },
+            "chat list: load more": {
+                "queries": 10,
+                "rows": 19,
+                "models": 18,
+                "ms": 543.9,
+                "sql_ms": 2.77,
+                "peak_kb": 863,
+                "bytes": 32399,
+                "snapshot": 952
+            },
+            "private chat: open": {
+                "queries": 15,
+                "rows": 25,
+                "models": 20,
+                "ms": 867.8,
+                "sql_ms": 5.27,
+                "peak_kb": 981,
+                "bytes": 176398,
+                "snapshot": 1986
+            },
+            "private chat: refresh": {
+                "queries": 14,
+                "rows": 20,
+                "models": 18,
+                "ms": 593.2,
+                "sql_ms": 1.05,
+                "peak_kb": 810,
+                "bytes": 155355,
+                "snapshot": 1986
+            },
+            "group chat: open": {
+                "queries": 19,
+                "rows": 42,
+                "models": 37,
+                "ms": 551.1,
+                "sql_ms": 26.71,
+                "peak_kb": 1055,
+                "bytes": 198971,
+                "snapshot": 1901
+            },
+            "group chat: refresh": {
+                "queries": 17,
+                "rows": 38,
+                "models": 37,
+                "ms": 337.2,
+                "sql_ms": 12.53,
+                "peak_kb": 890,
+                "bytes": 179004,
+                "snapshot": 1901
+            },
+            "group chat: send message": {
+                "queries": 23,
+                "rows": 42,
+                "models": 34,
+                "ms": 403.9,
+                "sql_ms": 66.41,
+                "peak_kb": 1011,
+                "bytes": 178131,
+                "snapshot": 1942
+            },
+            "group chat: load older": {
+                "queries": 27,
+                "rows": 63,
+                "models": 59,
+                "ms": 274.3,
+                "sql_ms": 5.95,
+                "peak_kb": 1255,
+                "bytes": 289108,
+                "snapshot": 2223
+            },
+            "group chat, 40 messages: refresh": {
+                "queries": 24,
+                "rows": 84,
+                "models": 83,
+                "ms": 58.3,
+                "sql_ms": 0.83,
+                "peak_kb": 1938,
+                "bytes": 536163,
+                "snapshot": 3025
+            },
+            "group chat: download attachment": {
+                "queries": 15,
+                "rows": 28,
+                "models": 26,
+                "ms": 96.6,
+                "sql_ms": 5.47,
+                "peak_kb": 7492,
+                "bytes": 3540,
+                "snapshot": 1760
+            },
+            "group info: open": {
+                "queries": 6,
+                "rows": 5,
+                "models": 4,
+                "ms": 15.4,
+                "sql_ms": 0.34,
+                "peak_kb": 550,
+                "bytes": 21625,
+                "snapshot": 911
+            },
+            "members: open": {
+                "queries": 6,
+                "rows": 24,
+                "models": 23,
+                "ms": 129.6,
+                "sql_ms": 0.48,
+                "peak_kb": 607,
+                "bytes": 81213,
+                "snapshot": 996
+            },
+            "members: refresh": {
+                "queries": 5,
+                "rows": 23,
+                "models": 22,
+                "ms": 39.1,
+                "sql_ms": 0.29,
+                "peak_kb": 598,
+                "bytes": 83021,
+                "snapshot": 996
+            },
+            "members: search": {
+                "queries": 8,
+                "rows": 16,
+                "models": 4,
+                "ms": 115.1,
+                "sql_ms": 1.59,
+                "peak_kb": 542,
+                "bytes": 15400,
+                "snapshot": 975
+            },
+            "members: load more": {
+                "queries": 5,
+                "rows": 23,
+                "models": 22,
+                "ms": 55.5,
+                "sql_ms": 0.4,
+                "peak_kb": 604,
+                "bytes": 83025,
+                "snapshot": 996
+            },
+            "past members: open": {
+                "queries": 10,
+                "rows": 16,
+                "models": 14,
+                "ms": 16.1,
+                "sql_ms": 0.61,
+                "peak_kb": 333,
+                "bytes": 12680,
+                "snapshot": 924
+            },
+            "past members: refresh": {
+                "queries": 10,
+                "rows": 16,
+                "models": 15,
+                "ms": 58.6,
+                "sql_ms": 3.25,
+                "peak_kb": 327,
+                "bytes": 12762,
+                "snapshot": 924
+            },
+            "add members, 5 selected: refresh": {
+                "queries": 11,
+                "rows": 11,
+                "models": 10,
+                "ms": 117.6,
+                "sql_ms": 0.52,
+                "peak_kb": 495,
+                "bytes": 32347,
+                "snapshot": 2366
+            },
+            "invite dialog (lobby): open": {
+                "queries": 12,
+                "rows": 19,
+                "models": 18,
+                "ms": 76.1,
+                "sql_ms": 0.82,
+                "peak_kb": 367,
+                "bytes": 16925,
+                "snapshot": 926
+            },
+            "invite page: GET": {
+                "queries": 9,
+                "rows": 15,
+                "models": 14,
+                "ms": 9.2,
+                "sql_ms": 0.69,
+                "peak_kb": 326,
+                "bytes": 28252,
+                "snapshot": null
+            }
+        }
+    },
+    "large": {
+        "size": {
+            "privateChats": 30,
+            "groups": 10,
+            "groupSize": 40,
+            "mainMembers": 200,
+            "messages": 300,
+            "pastMembers": 30
+        },
+        "php": "8.6.0",
+        "results": {
+            "chat list: open": {
+                "queries": 8,
+                "rows": 54,
+                "models": 53,
+                "ms": 399.5,
+                "sql_ms": 6.73,
+                "peak_kb": 943,
+                "bytes": 80355,
+                "snapshot": 970
+            },
+            "chat list: refresh": {
+                "queries": 7,
+                "rows": 43,
+                "models": 42,
+                "ms": 119.1,
+                "sql_ms": 2.04,
+                "peak_kb": 930,
+                "bytes": 67454,
+                "snapshot": 970
+            },
+            "chat list: search": {
+                "queries": 12,
+                "rows": 66,
+                "models": 53,
+                "ms": 189.1,
+                "sql_ms": 6.38,
+                "peak_kb": 939,
+                "bytes": 67462,
+                "snapshot": 976
+            },
+            "chat list: load more": {
+                "queries": 15,
+                "rows": 134,
+                "models": 121,
+                "ms": 307.6,
+                "sql_ms": 31.08,
+                "peak_kb": 1146,
+                "bytes": 117493,
+                "snapshot": 1006
+            },
+            "private chat: open": {
+                "queries": 15,
+                "rows": 25,
+                "models": 20,
+                "ms": 151.6,
+                "sql_ms": 2.97,
+                "peak_kb": 981,
+                "bytes": 176398,
+                "snapshot": 1986
+            },
+            "private chat: refresh": {
+                "queries": 14,
+                "rows": 20,
+                "models": 18,
+                "ms": 89.5,
+                "sql_ms": 0.94,
+                "peak_kb": 810,
+                "bytes": 155355,
+                "snapshot": 1986
+            },
+            "group chat: open": {
+                "queries": 19,
+                "rows": 42,
+                "models": 37,
+                "ms": 101.5,
+                "sql_ms": 2.44,
+                "peak_kb": 1054,
+                "bytes": 199035,
+                "snapshot": 1917
+            },
+            "group chat: refresh": {
+                "queries": 17,
+                "rows": 38,
+                "models": 37,
+                "ms": 214.3,
+                "sql_ms": 0.9,
+                "peak_kb": 889,
+                "bytes": 179066,
+                "snapshot": 1917
+            },
+            "group chat: send message": {
+                "queries": 23,
+                "rows": 42,
+                "models": 36,
+                "ms": 243,
+                "sql_ms": 4.87,
+                "peak_kb": 1011,
+                "bytes": 179856,
+                "snapshot": 1954
+            },
+            "group chat: load older": {
+                "queries": 27,
+                "rows": 65,
+                "models": 61,
+                "ms": 262.3,
+                "sql_ms": 11.31,
+                "peak_kb": 1262,
+                "bytes": 289201,
+                "snapshot": 2244
+            },
+            "group chat, 40 messages: refresh": {
+                "queries": 24,
+                "rows": 84,
+                "models": 83,
+                "ms": 439.1,
+                "sql_ms": 5.36,
+                "peak_kb": 1940,
+                "bytes": 536244,
+                "snapshot": 3066
+            },
+            "group chat: download attachment": {
+                "queries": 15,
+                "rows": 30,
+                "models": 28,
+                "ms": 79.3,
+                "sql_ms": 1.49,
+                "peak_kb": 7498,
+                "bytes": 3552,
+                "snapshot": 1771
+            },
+            "group info: open": {
+                "queries": 6,
+                "rows": 5,
+                "models": 4,
+                "ms": 15.7,
+                "sql_ms": 0.38,
+                "peak_kb": 550,
+                "bytes": 21637,
+                "snapshot": 914
+            },
+            "members: open": {
+                "queries": 6,
+                "rows": 26,
+                "models": 25,
+                "ms": 86,
+                "sql_ms": 0.59,
+                "peak_kb": 607,
+                "bytes": 81737,
+                "snapshot": 1007
+            },
+            "members: refresh": {
+                "queries": 5,
+                "rows": 23,
+                "models": 22,
+                "ms": 124.6,
+                "sql_ms": 0.31,
+                "peak_kb": 598,
+                "bytes": 83567,
+                "snapshot": 1007
+            },
+            "members: search": {
+                "queries": 8,
+                "rows": 36,
+                "models": 24,
+                "ms": 29.4,
+                "sql_ms": 1.71,
+                "peak_kb": 606,
+                "bytes": 85421,
+                "snapshot": 1013
+            },
+            "members: load more": {
+                "queries": 7,
+                "rows": 45,
+                "models": 44,
+                "ms": 123.3,
+                "sql_ms": 0.92,
+                "peak_kb": 677,
+                "bytes": 160841,
+                "snapshot": 1047
+            },
+            "past members: open": {
+                "queries": 10,
+                "rows": 37,
+                "models": 35,
+                "ms": 75.1,
+                "sql_ms": 1.21,
+                "peak_kb": 417,
+                "bytes": 29367,
+                "snapshot": 956
+            },
+            "past members: refresh": {
+                "queries": 10,
+                "rows": 37,
+                "models": 36,
+                "ms": 113.6,
+                "sql_ms": 0.81,
+                "peak_kb": 411,
+                "bytes": 30113,
+                "snapshot": 956
+            },
+            "add members, 5 selected: refresh": {
+                "queries": 11,
+                "rows": 11,
+                "models": 10,
+                "ms": 157,
+                "sql_ms": 1.74,
+                "peak_kb": 495,
+                "bytes": 32392,
+                "snapshot": 2385
+            },
+            "invite dialog (lobby): open": {
+                "queries": 12,
+                "rows": 19,
+                "models": 18,
+                "ms": 51.1,
+                "sql_ms": 1.66,
+                "peak_kb": 367,
+                "bytes": 16941,
+                "snapshot": 928
+            },
+            "invite page: GET": {
+                "queries": 9,
+                "rows": 15,
+                "models": 14,
+                "ms": 19,
+                "sql_ms": 0.83,
+                "peak_kb": 326,
+                "bytes": 28254,
+                "snapshot": null
+            }
+        }
+    }
+}

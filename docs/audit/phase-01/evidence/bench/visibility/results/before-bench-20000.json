@@ -1,0 +1,299 @@
+{
+    "message page (latest 20)": {
+        "current": {
+            "median_ms": 0.2,
+            "min_ms": 0.16,
+            "statements": 1
+        },
+        "off": {
+            "median_ms": 0.06,
+            "min_ms": 0.05,
+            "statements": 1
+        },
+        "actions only": {
+            "median_ms": 0.11,
+            "min_ms": 0.08,
+            "statements": 1
+        },
+        "no conversations hop": {
+            "median_ms": 0.18,
+            "min_ms": 0.15,
+            "statements": 1
+        },
+        "direct (not equivalent)": {
+            "median_ms": 0.15,
+            "min_ms": 0.11,
+            "statements": 1
+        }
+    },
+    "load older (deep)": {
+        "current": {
+            "median_ms": 0.25,
+            "min_ms": 0.21,
+            "statements": 1
+        },
+        "off": {
+            "median_ms": 0.07,
+            "min_ms": 0.06,
+            "statements": 1
+        },
+        "actions only": {
+            "median_ms": 0.11,
+            "min_ms": 0.1,
+            "statements": 1
+        },
+        "no conversations hop": {
+            "median_ms": 0.21,
+            "min_ms": 0.19,
+            "statements": 1
+        },
+        "direct (not equivalent)": {
+            "median_ms": 0.16,
+            "min_ms": 0.14,
+            "statements": 1
+        }
+    },
+    "can load older (exists)": {
+        "current": {
+            "median_ms": 0.12,
+            "min_ms": 0.11,
+            "statements": 1
+        },
+        "off": {
+            "median_ms": 0.03,
+            "min_ms": 0.02,
+            "statements": 1
+        },
+        "actions only": {
+            "median_ms": 0.05,
+            "min_ms": 0.05,
+            "statements": 1
+        },
+        "no conversations hop": {
+            "median_ms": 0.11,
+            "min_ms": 0.1,
+            "statements": 1
+        },
+        "direct (not equivalent)": {
+            "median_ms": 0.08,
+            "min_ms": 0.07,
+            "statements": 1
+        }
+    },
+    "messages()->count()": {
+        "current": {
+            "median_ms": 8.78,
+            "min_ms": 3.73,
+            "statements": 1
+        },
+        "off": {
+            "median_ms": 0.71,
+            "min_ms": 0.47,
+            "statements": 1
+        },
+        "actions only": {
+            "median_ms": 2.29,
+            "min_ms": 1.5,
+            "statements": 1
+        },
+        "no conversations hop": {
+            "median_ms": 7.98,
+            "min_ms": 2.73,
+            "statements": 1
+        },
+        "direct (not equivalent)": {
+            "median_ms": 8.04,
+            "min_ms": 1.99,
+            "statements": 1
+        }
+    },
+    "last message (10 listed)": {
+        "current": {
+            "median_ms": 13.84,
+            "min_ms": 4.3,
+            "statements": 1
+        },
+        "off": {
+            "median_ms": 0.98,
+            "min_ms": 0.75,
+            "statements": 1
+        },
+        "actions only": {
+            "median_ms": 5.16,
+            "min_ms": 1.85,
+            "statements": 1
+        },
+        "no conversations hop": {
+            "median_ms": 19.24,
+            "min_ms": 3.22,
+            "statements": 1
+        },
+        "direct (not equivalent)": {
+            "median_ms": 5,
+            "min_ms": 2.73,
+            "statements": 1
+        }
+    },
+    "unread count (10 listed)": {
+        "current": {
+            "median_ms": 9.57,
+            "min_ms": 3.3,
+            "statements": 1
+        },
+        "off": {
+            "median_ms": 6,
+            "min_ms": 1.28,
+            "statements": 1
+        },
+        "actions only": {
+            "median_ms": 8.19,
+            "min_ms": 1.79,
+            "statements": 1
+        },
+        "no conversations hop": {
+            "median_ms": 5.85,
+            "min_ms": 2.84,
+            "statements": 1
+        },
+        "direct (not equivalent)": {
+            "median_ms": 5,
+            "min_ms": 2.04,
+            "statements": 1
+        }
+    },
+    "unread exists (10 listed)": {
+        "current": {
+            "median_ms": 0.32,
+            "min_ms": 0.28,
+            "statements": 1
+        },
+        "off": {
+            "median_ms": 0.18,
+            "min_ms": 0.16,
+            "statements": 1
+        },
+        "actions only": {
+            "median_ms": 0.21,
+            "min_ms": 0.19,
+            "statements": 1
+        },
+        "no conversations hop": {
+            "median_ms": 0.32,
+            "min_ms": 0.27,
+            "statements": 1
+        },
+        "direct (not equivalent)": {
+            "median_ms": 0.25,
+            "min_ms": 0.23,
+            "statements": 1
+        }
+    },
+    "total unread": {
+        "current": {
+            "median_ms": 6.26,
+            "min_ms": 4.84,
+            "statements": 1
+        },
+        "off": {
+            "median_ms": 2.88,
+            "min_ms": 2.16,
+            "statements": 1
+        },
+        "actions only": {
+            "median_ms": 3.89,
+            "min_ms": 2.81,
+            "statements": 1
+        },
+        "no conversations hop": {
+            "median_ms": 9.31,
+            "min_ms": 4.09,
+            "statements": 1
+        },
+        "direct (not equivalent)": {
+            "median_ms": 8.98,
+            "min_ms": 3.55,
+            "statements": 1
+        }
+    },
+    "chat list component": {
+        "current": {
+            "median_ms": 24.02,
+            "min_ms": 4.95,
+            "statements": 3
+        },
+        "off": {
+            "median_ms": 7.44,
+            "min_ms": 3.84,
+            "statements": 3
+        },
+        "actions only": {
+            "median_ms": 11.05,
+            "min_ms": 4.31,
+            "statements": 3
+        },
+        "no conversations hop": {
+            "median_ms": 43.28,
+            "min_ms": 4.73,
+            "statements": 3
+        },
+        "direct (not equivalent)": {
+            "median_ms": 21.78,
+            "min_ms": 4.93,
+            "statements": 3
+        }
+    },
+    "chat list search": {
+        "current": {
+            "median_ms": 36.21,
+            "min_ms": 6.83,
+            "statements": 5
+        },
+        "off": {
+            "median_ms": 0.94,
+            "min_ms": 0.57,
+            "statements": 4
+        },
+        "actions only": {
+            "median_ms": 1.23,
+            "min_ms": 0.75,
+            "statements": 4
+        },
+        "no conversations hop": {
+            "median_ms": 4.28,
+            "min_ms": 1.44,
+            "statements": 4
+        },
+        "direct (not equivalent)": {
+            "median_ms": 1.71,
+            "min_ms": 0.94,
+            "statements": 4
+        }
+    },
+    "chat component (open)": {
+        "current": {
+            "median_ms": 30.01,
+            "min_ms": 4.37,
+            "statements": 4
+        },
+        "off": {
+            "median_ms": 1.1,
+            "min_ms": 0.64,
+            "statements": 4
+        },
+        "actions only": {
+            "median_ms": 6.69,
+            "min_ms": 1.47,
+            "statements": 4
+        },
+        "no conversations hop": {
+            "median_ms": 10.99,
+            "min_ms": 3,
+            "statements": 4
+        },
+        "direct (not equivalent)": {
+            "median_ms": 8.19,
+            "min_ms": 2.18,
+            "statements": 4
+        }
+    }
+}
