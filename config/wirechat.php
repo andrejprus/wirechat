@@ -89,6 +89,7 @@ return [
     'rate_limits' => [
         'chats' => 30,          // new chats and message requests
         'invites' => 30,        // invite links sent, counted per recipient
+        'invite_links' => 30,   // invite links created
         'groups' => 10,         // groups created
         'join_requests' => 10,  // joins and join requests through invite links
     ],
