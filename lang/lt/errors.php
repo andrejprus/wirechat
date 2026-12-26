@@ -75,4 +75,5 @@ return [
     'cannot_manage_links' => 'Neturite leidimo tvarkyti grupės kvietimo nuorodų',
     'cannot_load_more_links' => 'Neturite leidimo įkelti daugiau grupės kvietimo nuorodų',
     'cannot_view_links' => 'Neturite leidimo peržiūrėti grupės kvietimo nuorodų',
+    'panel_not_found' => 'Skydelis nerastas.',
 ];

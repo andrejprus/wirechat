@@ -75,4 +75,5 @@ return [
     'cannot_manage_links' => 'Nincs jogosultságod a csoport meghívólinkjeinek kezeléséhez.',
     'cannot_load_more_links' => 'Nincs jogosultságod a csoport további meghívólinkjeinek betöltéséhez.',
     'cannot_view_links' => 'Nincs jogosultságod a csoport meghívólinkjeinek megtekintéséhez.',
+    'panel_not_found' => 'A panel nem található.',
 ];

@@ -75,4 +75,5 @@ return [
     'cannot_manage_links' => 'Du har inte behörighet att hantera gruppens inbjudningslänkar.',
     'cannot_load_more_links' => 'Du har inte behörighet att läsa in fler inbjudningslänkar för gruppen.',
     'cannot_view_links' => 'Du har inte behörighet att se gruppens inbjudningslänkar.',
+    'panel_not_found' => 'Det gick inte att hitta panelen.',
 ];

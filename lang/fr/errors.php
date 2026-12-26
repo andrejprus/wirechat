@@ -75,4 +75,5 @@ return [
     'cannot_manage_links' => 'Vous n’êtes pas autorisé à gérer les liens d’invitation du groupe',
     'cannot_load_more_links' => 'Vous n’êtes pas autorisé à charger d’autres liens d’invitation du groupe',
     'cannot_view_links' => 'Vous n’êtes pas autorisé à voir les liens d’invitation du groupe',
+    'panel_not_found' => 'Panneau introuvable.',
 ];

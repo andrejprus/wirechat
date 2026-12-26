@@ -75,4 +75,5 @@ return [
     'cannot_manage_links' => 'Sie haben keine Berechtigung, Einladungslinks der Gruppe zu verwalten',
     'cannot_load_more_links' => 'Sie haben keine Berechtigung, weitere Einladungslinks der Gruppe zu laden',
     'cannot_view_links' => 'Sie haben keine Berechtigung, Einladungslinks der Gruppe anzusehen',
+    'panel_not_found' => 'Panel nicht gefunden.',
 ];

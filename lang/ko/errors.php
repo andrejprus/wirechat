@@ -75,4 +75,5 @@ return [
     'cannot_manage_links' => '그룹 초대 링크를 관리할 권한이 없습니다.',
     'cannot_load_more_links' => '그룹 초대 링크를 더 불러올 권한이 없습니다.',
     'cannot_view_links' => '그룹 초대 링크를 볼 권한이 없습니다.',
+    'panel_not_found' => '패널을 찾을 수 없습니다.',
 ];

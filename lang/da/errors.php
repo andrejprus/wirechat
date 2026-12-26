@@ -75,4 +75,5 @@ return [
     'cannot_manage_links' => 'Du har ikke tilladelse til at administrere gruppens invitationslinks.',
     'cannot_load_more_links' => 'Du har ikke tilladelse til at indlæse flere invitationslinks til gruppen.',
     'cannot_view_links' => 'Du har ikke tilladelse til at se gruppens invitationslinks.',
+    'panel_not_found' => 'Panelet blev ikke fundet.',
 ];

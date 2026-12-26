@@ -75,4 +75,5 @@ return [
     'cannot_manage_links' => 'Sinulla ei ole oikeutta hallita ryhmän kutsulinkkejä.',
     'cannot_load_more_links' => 'Sinulla ei ole oikeutta ladata lisää ryhmän kutsulinkkejä.',
     'cannot_view_links' => 'Sinulla ei ole oikeutta nähdä ryhmän kutsulinkkejä.',
+    'panel_not_found' => 'Paneelia ei löytynyt.',
 ];

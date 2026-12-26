@@ -24,7 +24,7 @@ class BelongsToConversation
         $conversation = Wirechat::conversationModelClass()::findOrFail($conversationId);
 
         if (! Access::viewChat($user, $conversation)) {
-            abort(403, 'Forbidden');
+            abort(403, __('wirechat::errors.no_conversation_access'));
         }
 
         return $next($request);

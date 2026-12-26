@@ -75,4 +75,5 @@ return [
     'cannot_manage_links' => 'Non hai l’autorizzazione per gestire i link di invito al gruppo.',
     'cannot_load_more_links' => 'Non hai l’autorizzazione per caricare altri link di invito al gruppo.',
     'cannot_view_links' => 'Non hai l’autorizzazione per vedere i link di invito al gruppo.',
+    'panel_not_found' => 'Pannello non trovato.',
 ];

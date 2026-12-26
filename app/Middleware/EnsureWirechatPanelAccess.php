@@ -21,7 +21,7 @@ class EnsureWirechatPanelAccess
         $panel = app(PanelRegistry::class)->get($panelId);
 
         if (! $panel) {
-            abort(404, 'Panel not found.');
+            abort(404, __('wirechat::errors.panel_not_found'));
         }
 
         $user = Auth::user();

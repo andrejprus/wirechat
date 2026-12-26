@@ -75,4 +75,5 @@ return [
     'cannot_manage_links' => 'You do not have permission to manage group invite links',
     'cannot_load_more_links' => 'You do not have permission to load more group invite links',
     'cannot_view_links' => 'You do not have permission to view group invite links',
+    'panel_not_found' => 'Panel not found.',
 ];

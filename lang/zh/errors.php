@@ -75,4 +75,5 @@ return [
     'cannot_manage_links' => '你没有管理群邀请链接的权限。',
     'cannot_load_more_links' => '你没有加载更多群邀请链接的权限。',
     'cannot_view_links' => '你没有查看群邀请链接的权限。',
+    'panel_not_found' => '未找到该面板。',
 ];

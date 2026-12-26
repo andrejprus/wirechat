@@ -75,4 +75,5 @@ return [
     'cannot_manage_links' => 'Tev nav atļaujas pārvaldīt grupas uzaicinājuma saites.',
     'cannot_load_more_links' => 'Tev nav atļaujas ielādēt vēl citas grupas uzaicinājuma saites.',
     'cannot_view_links' => 'Tev nav atļaujas skatīt grupas uzaicinājuma saites.',
+    'panel_not_found' => 'Panelis nav atrasts.',
 ];

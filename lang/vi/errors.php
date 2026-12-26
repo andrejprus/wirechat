@@ -75,4 +75,5 @@ return [
     'cannot_manage_links' => 'Bạn không có quyền quản lý liên kết mời vào nhóm.',
     'cannot_load_more_links' => 'Bạn không có quyền tải thêm liên kết mời vào nhóm.',
     'cannot_view_links' => 'Bạn không có quyền xem liên kết mời vào nhóm.',
+    'panel_not_found' => 'Không tìm thấy bảng điều khiển.',
 ];

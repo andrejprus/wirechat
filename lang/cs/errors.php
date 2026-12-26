@@ -75,4 +75,5 @@ return [
     'cannot_manage_links' => 'Nemáte oprávnění spravovat odkazy s pozvánkou do skupiny.',
     'cannot_load_more_links' => 'Nemáte oprávnění načíst další odkazy s pozvánkou do skupiny.',
     'cannot_view_links' => 'Nemáte oprávnění zobrazovat odkazy s pozvánkou do skupiny.',
+    'panel_not_found' => 'Panel nebyl nalezen.',
 ];

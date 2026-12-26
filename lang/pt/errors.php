@@ -75,4 +75,5 @@ return [
     'cannot_manage_links' => 'Não tens permissão para gerir as ligações de convite do grupo.',
     'cannot_load_more_links' => 'Não tens permissão para carregar mais ligações de convite do grupo.',
     'cannot_view_links' => 'Não tens permissão para ver as ligações de convite do grupo.',
+    'panel_not_found' => 'Não foi encontrado o painel.',
 ];

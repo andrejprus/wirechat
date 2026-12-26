@@ -75,4 +75,5 @@ return [
     'cannot_manage_links' => 'グループの招待リンクを管理する権限がありません。',
     'cannot_load_more_links' => 'グループの招待リンクをさらに読み込む権限がありません。',
     'cannot_view_links' => 'グループの招待リンクを表示する権限がありません。',
+    'panel_not_found' => 'パネルが見つかりません。',
 ];
