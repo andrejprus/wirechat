@@ -127,7 +127,7 @@
                         {{-- Left side input --}}
                         <span class="min-w-0">
                             <div x-show="!editing">
-                                @if (empty($storedDetails['description']))
+                                @if (blank($storedDetails['description'] ?? null))
                                     <p class="text-sm" style="color: var(--wirechat-primary-color)">{{ __('wirechat::chat.group.info.labels.add_description') }}  </p>
                                 @else
                                     <p class="font-medium wrap-anywhere   whitespace-pre-line ">{{ $storedDetails['description'] }}
