@@ -3,6 +3,7 @@
 namespace Wirechat\Wirechat\Livewire\Concerns;
 
 use Illuminate\Support\Str;
+use Livewire\Drawer\Utils;
 use Wirechat\Wirechat\PanelProvider;
 use Wirechat\Wirechat\PanelRegistry;
 
@@ -32,6 +33,34 @@ trait ChecksPanelArgument
         }
 
         return $arguments;
+    }
+
+    /**
+     * Livewire assigns the arguments to the public properties while the shell
+     * renders, where a wrong type ends in a server error. The same assignment is
+     * tried here first, so PHP converts, and refuses, exactly what it would there.
+     *
+     * @param  class-string  $componentClass
+     * @param  array<int|string, mixed>  $arguments  with the models already looked up
+     */
+    protected function refuseMistypedArguments(string $componentClass, array $arguments): void
+    {
+        $component = new $componentClass;
+        $properties = Utils::getPublicPropertiesDefinedOnSubclass($component);
+
+        foreach ($arguments as $name => $value) {
+            $name = str_contains((string) $name, '-') ? Str::camel((string) $name) : (string) $name;
+
+            if (! array_key_exists($name, $properties)) {
+                continue;
+            }
+
+            try {
+                $component->{$name} = $value;
+            } catch (\TypeError) {
+                abort(422);
+            }
+        }
     }
 
     protected function panelArguments(array $arguments, ?string $panel): ?array

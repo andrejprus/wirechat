@@ -89,7 +89,11 @@ trait ManagesDialogStack
 
     private function bindDialogArguments(string $class, array $arguments): array
     {
-        return array_replace($arguments, $this->resolveComponentProps($arguments, new $class)->all());
+        $arguments = array_replace($arguments, $this->resolveComponentProps($arguments, new $class)->all());
+        // Host dialogs too, and names or sizes the checks above let through.
+        $this->refuseMistypedArguments($class, $arguments);
+
+        return $arguments;
     }
 
     /**
