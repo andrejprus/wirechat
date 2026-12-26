@@ -318,6 +318,7 @@ class WirechatServiceProvider extends ServiceProvider
         $router->aliasMiddleware('wirechat.panelAccess', EnsureWirechatPanelAccess::class);
 
         Livewire::addPersistentMiddleware([SetCurrentPanel::class, PersistPanelMiddleware::class]);
+        Livewire::listen('call', new Support\RefusesUnbindableArguments);
     }
 
     /**
