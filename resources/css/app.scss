@@ -50,6 +50,51 @@
 }
 
 @layer components {
+    /* A floating picker is teleported to the body, outside the chat root. */
+    .wc-emoji-picker {
+        --background: none !important;
+        --border-radius: 12px;
+        --input-border-color: rgb(229 229 229);
+        --input-padding: 0.45rem;
+        --outline-color: none;
+        --outline-size: 1px;
+        --num-columns: 8;
+        --emoji-padding: 0.7rem;
+        --emoji-size: 1.5rem;
+        --border-color: none;
+        --indicator-color: #9ca3af;
+    }
+
+    @media screen and (min-width: 600px) {
+        .wc-emoji-picker {
+            --num-columns: 10;
+            --emoji-size: 1.8rem;
+        }
+    }
+
+    @media screen and (min-width: 900px) {
+        .wc-emoji-picker {
+            --num-columns: 16;
+            --emoji-size: 1.9rem;
+        }
+    }
+
+    @media (prefers-color-scheme: dark) {
+        .wc-emoji-picker {
+            --input-border-color: var(--wc-dark-border);
+            --input-font-color: white;
+            --indicator-color: var(--wc-dark-accent);
+            --button-hover-background: var(--wc-dark-accent);
+        }
+    }
+
+    .dark .wc-emoji-picker {
+        --input-border-color: var(--wc-dark-border);
+        --input-font-color: white;
+        --indicator-color: var(--wc-dark-accent);
+        --button-hover-background: var(--wc-dark-accent);
+    }
+
     /* Values shared by the form controls. The dark rule below swaps only these. */
     .wc-input,
     .wc-textarea,

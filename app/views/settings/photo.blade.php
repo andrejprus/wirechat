@@ -61,7 +61,7 @@
             {{ __('app::auth.photo.undo') }}
         </button>
     </div>
-    <p x-cloak x-show="invalid" role="alert" dusk="settings-photo-invalid" class="text-sm text-red-600 dark:text-red-400">
+    <p x-cloak x-bind:hidden="!invalid" role="alert" dusk="settings-photo-invalid" class="text-sm text-red-600 dark:text-red-400">
         {{ __('app::auth.photo.invalid') }}
     </p>
 </div>

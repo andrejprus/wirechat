@@ -56,10 +56,13 @@ function load() {
     apply();
 }
 
-function wirechatChatAppearance() {
+function wirechatChatAppearance(labels: Partial<Record<Background, string>>) {
     return component()({
         ...current,
         temporary,
+        get backgroundLabel(): string {
+            return labels[this.background] ?? '';
+        },
         get isDefault(): boolean {
             return this.size === defaults.size && this.background === defaults.background;
         },

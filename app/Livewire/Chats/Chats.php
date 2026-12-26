@@ -27,6 +27,7 @@ use Wirechat\Wirechat\Support\Access;
 use Wirechat\Wirechat\Support\Enums\UnreadIndicatorType;
 use Wirechat\Wirechat\Support\Like;
 use Wirechat\Wirechat\View\Composers\ChatsHeader;
+use Wirechat\Wirechat\View\Composers\ConversationList;
 
 /**
  * @property-read Authenticatable|null $auth
@@ -102,8 +103,11 @@ class Chats extends Component
     #[Locked]
     public ?string $headerSignature = null;
 
-    /** @var EloquentCollection<int, Conversation>|null The page being appended. */
-    private ?EloquentCollection $appendedConversations = null;
+    /** Only the package list with both paging boundaries opts into append. */
+    #[Locked]
+    public ?string $rowsSignature = null;
+
+    private int $previousDepth = 0;
 
     /** Set once this request has reloaded the list for a notification. */
     private bool $notificationHandled = false;
@@ -429,73 +433,28 @@ class Chats extends Component
             return;
         }
 
-        if ($this->appendMore()) {
-            return;
-        }
-
+        $this->previousDepth = count($this->conversationIds);
         $this->loadConversationIds();
         unset($this->conversations);
         $this->refreshResults('loadMore');
     }
 
-    /**
-     * Load the next page and send only its rows. Returns false, having changed
-     * nothing, where the whole list has to be rendered instead.
-     */
-    private function appendMore(): bool
+    /** The shipping rows include runs on mount, on a replacement and on a delta. */
+    protected function conversationRowsData(bool $append): array
     {
-        // A panel's modifier may order the list, and a published view may lack the islands.
-        if (static::class !== self::class || $this->headerSignature === null || $this->conversationIds === []
-            || $this->panel()->hasConversationsQueryModifier()
-            || ! $this->requestCanRenderIsland(['loadMore'], ['selectedConversationId'])
-            || array_diff(['conversation-rows', 'conversation-more'], array_column($this->getIslands(), 'name')) !== []) {
-            return false;
+        $conversations = $this->rootConversations ?? $this->conversations;
+        if ($append) {
+            $conversations = $conversations->slice($this->previousDepth);
+            $this->skipRender();
         }
 
-        $this->initialize();
-        if ($this->headerSignature !== ChatsHeader::signature($this)) {
-            return false;
-        }
+        // An older published root, results or list may have no paging markers.
+        $this->rowsSignature = $this->canLoadMore && static::class === self::class
+            && ! $this->panel()->hasConversationsQueryModifier() && ConversationList::usesPackageViews()
+            ? ConversationList::signature($this, $conversations, $append ? $this->rowsSignature : null)
+            : null;
 
-        // The rows already shown stay in the browser: each must still be accessible.
-        $user = $this->auth;
-        $conversations = Wirechat::conversationModelClass()::query();
-        $accessible = $conversations
-            ->whereIn($conversations->getModel()->getQualifiedKeyName(), $this->conversationIds)
-            ->whereHasParticipant($user->getKey(), $user->getMorphClass())
-            ->count();
-        if ($accessible !== count($this->conversationIds)) {
-            return false;
-        }
-
-        $shown = $this->conversationIds;
-        $paging = [$this->cursorUpdatedAt, $this->cursorCreatedAt, $this->cursorId, $this->canLoadMore];
-        $this->loadConversationIds();
-        $added = array_values(array_diff($this->conversationIds, $shown));
-        $page = $added === [] ? null : $this->hydrateConversations($added);
-
-        if ($page === null || $page->count() !== count($added)) {
-            $this->conversationIds = $shown;
-            [$this->cursorUpdatedAt, $this->cursorCreatedAt, $this->cursorId, $this->canLoadMore] = $paging;
-
-            return false;
-        }
-
-        $this->appendedConversations = $page;
-        $this->skipRender();
-        $this->renderIsland('conversation-rows', mode: 'append');
-        $this->renderIsland('conversation-more');
-
-        return true;
-    }
-
-    /** The rows island: the new page while appending, otherwise every loaded chat. */
-    protected function conversationRowsData(): array
-    {
-        return [
-            'conversations' => $this->appendedConversations ?? $this->rootConversations ?? $this->conversations,
-            'rowsOnly' => true,
-        ];
+        return ['conversations' => $conversations];
     }
 
     public function updatedSearch($value): void
@@ -535,6 +494,23 @@ class Chats extends Component
             return;
         }
 
+        // A participant count alone misses a hidden message, a remote edit or
+        // a peer rename. Compare the freshly authorized prefix before retaining it.
+        if ($this->previousDepth > 0 && $this->previousDepth < count($this->conversationIds)
+            && $this->rowsSignature !== null && ! $this->panel()->hasConversationsQueryModifier()
+            && ConversationList::usesPackageViews()) {
+            $prefix = $this->conversations->take($this->previousDepth);
+            if ($this->rowsSignature === ConversationList::signature($this, $prefix)) {
+                $this->renderIsland('conversation-rows', mode: 'append', with: ['appendPage' => true]);
+                $this->renderIsland('conversation-more');
+
+                return;
+            }
+
+            // A changed row can also change the order or no longer match the search.
+            $this->refreshLoadedChats();
+        }
+
         $this->renderIsland('conversation-results', with: ['onlyResults' => true]);
     }
 
@@ -543,6 +519,7 @@ class Chats extends Component
         // A missing compiled island can make Livewire call render() just to
         // resolve the parent path. Only an actual root replaces the header.
         $this->headerSignature = null;
+        $this->rowsSignature = null;
         $this->rootConversations = $data['conversations'] ?? null;
 
         return [];

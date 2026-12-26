@@ -1,4 +1,5 @@
-<div class="wc-settings-page" x-data="wirechatChatAppearance" x-on:wc-chat-appearance-changed.window="sync()">
+<div class="wc-settings-page" x-data="wirechatChatAppearance(@js($chatBackgroundLabels))"
+    x-on:wc-chat-appearance-changed.window="sync()">
     <x-wirechat::settings-header :title="__('app::auth.chat_appearance.heading')"
         :title-id="'wc-title-'.$this->getId()" dusk="settings-chat-appearance-heading" />
 
@@ -35,33 +36,32 @@
                 </div>
             </div>
 
-            <fieldset class="min-w-0 px-4 pt-4 pb-5">
-                <legend class="sr-only">{{ __('app::auth.chat_appearance.background') }}</legend>
-                <div class="mb-3 flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1">
-                    <span class="font-semibold" aria-hidden="true">{{ __('app::auth.chat_appearance.background') }}</span>
-                    <span class="text-sm text-zinc-600 dark:text-zinc-400" aria-hidden="true" dusk="settings-background-value">
-                        @foreach (__('app::auth.chat_appearance.backgrounds') as $key => $label)
-                            <span x-cloak x-show="background === '{{ $key }}'">{{ $label }}</span>
+            @if ($chatBackgroundLabels)
+                <fieldset class="min-w-0 px-4 pt-4 pb-5">
+                    <legend class="sr-only">{{ __('app::auth.chat_appearance.background') }}</legend>
+                    <div class="mb-3 flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1">
+                        <span class="font-semibold" aria-hidden="true">{{ __('app::auth.chat_appearance.background') }}</span>
+                        <span class="text-sm text-zinc-600 dark:text-zinc-400" aria-hidden="true"
+                            dusk="settings-background-value" x-text="backgroundLabel"></span>
+                    </div>
+                    <div class="grid grid-cols-5 gap-2.5">
+                        @foreach ($chatBackgroundLabels as $key => $label)
+                            <label class="relative min-w-0 cursor-pointer" title="{{ $label }}"
+                                x-bind:data-wc-setting="background === '{{ $key }}' ? 'background' : null">
+                                <input type="radio" name="wc-background-{{ $this->getId() }}" value="{{ $key }}"
+                                    dusk="settings-background-{{ $key }}" class="peer sr-only" aria-label="{{ $label }}"
+                                    x-bind:checked="background === $el.value" x-on:change="setBackground($el.value)">
+                                <span aria-hidden="true" data-wc-chat-background="{{ $key }}"
+                                    class="app-chat-swatch block aspect-square min-h-11 rounded-xl border border-black/10 peer-checked:ring-2 peer-checked:ring-primary-600 peer-checked:ring-offset-2 peer-checked:ring-offset-white peer-focus-visible:outline-2 peer-focus-visible:outline-offset-4 dark:border-white/15 dark:peer-checked:ring-primary-400 dark:peer-checked:ring-offset-zinc-900">
+                                </span>
+                                <span aria-hidden="true" class="absolute inset-0 m-auto hidden size-6 items-center justify-center rounded-full bg-primary-600 text-white shadow-sm peer-checked:flex">
+                                    <x-wirechat::icons.check class="size-4 stroke-[2.5]" />
+                                </span>
+                            </label>
                         @endforeach
-                    </span>
-                </div>
-                <div class="grid grid-cols-5 gap-2.5">
-                    @foreach (__('app::auth.chat_appearance.backgrounds') as $key => $label)
-                        <label class="relative min-w-0 cursor-pointer" title="{{ $label }}"
-                            x-bind:data-wc-setting="background === '{{ $key }}' ? 'background' : null">
-                            <input type="radio" name="wc-background-{{ $this->getId() }}" value="{{ $key }}"
-                                dusk="settings-background-{{ $key }}" class="peer sr-only" aria-label="{{ $label }}"
-                                x-bind:checked="background === $el.value" x-on:change="setBackground($el.value)">
-                            <span aria-hidden="true" data-wc-chat-background="{{ $key }}"
-                                class="app-chat-swatch block aspect-square min-h-11 rounded-xl border border-black/10 peer-checked:ring-2 peer-checked:ring-primary-600 peer-checked:ring-offset-2 peer-checked:ring-offset-white peer-focus-visible:outline-2 peer-focus-visible:outline-offset-4 dark:border-white/15 dark:peer-checked:ring-primary-400 dark:peer-checked:ring-offset-zinc-900">
-                            </span>
-                            <span aria-hidden="true" class="absolute inset-0 m-auto hidden size-6 items-center justify-center rounded-full bg-primary-600 text-white shadow-sm peer-checked:flex">
-                                <x-wirechat::icons.check class="size-4 stroke-[2.5]" />
-                            </span>
-                        </label>
-                    @endforeach
-                </div>
-            </fieldset>
+                    </div>
+                </fieldset>
+            @endif
         </div>
 
         <div class="space-y-2.5">

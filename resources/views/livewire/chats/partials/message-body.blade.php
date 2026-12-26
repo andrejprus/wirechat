@@ -18,5 +18,5 @@
    'ml-auto pl-1 text-xs shrink-0 tabular-nums',
    'font-medium text-gray-800 dark:text-zinc-100' => $showUnreadStatus && ! $belongsToAuth,
    'font-normal text-gray-600 dark:text-zinc-400' => ! ($showUnreadStatus && ! $belongsToAuth),
-  ])>{{ $lastMessage->created_at->diffInMinutes(now()) < 1 ? __('wirechat::chats.labels.now') : $lastMessage->created_at->shortAbsoluteDiffForHumans() }}</span>
+  ])>{{ Wirechat\Wirechat\View\Composers\ConversationList::previewTime($lastMessage->created_at) }}</span>
 </div>

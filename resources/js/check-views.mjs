@@ -41,6 +41,13 @@ function checkView(source, file, providers = new Set()) {
     const external = /<script\b[^>]*\ssrc\s*=\s*(?:"[^"]+"|'[^']+')[^>]*>\s*<\/script\s*>/gi;
     assert.doesNotMatch(markup.replace(external, ''), /<\/?script\b/i, file + ' contains a script block');
 
+    if (file.split(/[\\/]/).includes('livewire')) {
+        for (const [, css] of markup.matchAll(/<style(?=[\s>])[^>]*>([\s\S]*?)<\/style\s*>/gi)) {
+            assert.match(css, /\{\{[\s\S]+?\}\}|\{!![\s\S]+?!!\}/,
+                file + ' contains a static style block. Move it to the stylesheet.');
+        }
+    }
+
     // A component's :prop can contain a PHP closure. Only inspect Alpine bindings.
     const bindings = /\s(x-[\w.:-]+|@[\w.:-]+)\s*=\s*(["'])([\s\S]*?)\2/g;
     for (const [, name, , expression] of markup.matchAll(bindings)) {
@@ -71,6 +78,21 @@ test('rejects inline scripts, HTML handlers, callbacks and method bodies', () =>
     checkView('<script src="local.js" data-navigate-once></script><div @click="toggle($event)">', 'example');
     checkView('<div x-on:click="open({ @if($id) id: @js($id) @endif })">', 'example');
     checkView('<x-row :selected="$items->contains(fn ($item) => $item->active)" />', 'example');
+});
+
+test('rejects static style blocks in Livewire views while allowing runtime values', () => {
+    const file = 'resources/views/livewire/chat/chat.blade.php';
+    const styles = '<style>emoji-picker { width: 100% }</style>';
+    const dynamic = '<style>.panel { --wc-color: {{ $color }} }</style>';
+    for (const markup of [
+        styles,
+        '@assets\n<STYLE nonce="{{ $nonce }}">\n.chat { display: flex }\n</STYLE>\n@endassets',
+        dynamic + styles,
+    ]) assert.throws(() => checkView(markup, file), /static style block/);
+    assert.throws(() => checkView(styles, 'app\\views\\livewire\\widget.blade.php'), /static style block/);
+    checkView(dynamic + '<div style="color: {{ $color }}" x-bind:style="position"></div>', file);
+    checkView('{{-- ' + styles + ' --}}', file);
+    checkView(styles, 'app/views/auth/layout.blade.php');
 });
 
 test('checks named Alpine providers against the TypeScript entries', async () => {

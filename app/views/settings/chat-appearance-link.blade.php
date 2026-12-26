@@ -1,9 +1,10 @@
 @foreach ([null, 'text_size', 'background'] as $setting)
+    @continue($setting === 'background' && ! $chatBackgroundLabels)
     <x-wirechat::actions.open-chats-drawer component="app.settings.chat-appearance" :panel="$this->panel"
         :focus-setting="$setting" x-cloak x-show="{{ $setting ? 'term &&' : '!term ||' }} matches($el.firstElementChild)">
-        <button type="button" class="wc-settings-row"
+        <button type="button" class="wc-settings-row app-chat-entry"
             dusk="{{ $setting ? 'settings-result-'.$setting : 'settings-chat-appearance' }}"
-            data-wc-search="{{ __('app::auth.chat_appearance.'.($setting ?? 'heading')) }} {{ $setting === 'background' ? implode(' ', __('app::auth.chat_appearance.backgrounds')) : '' }}">
+            data-wc-search="{{ __('app::auth.chat_appearance.'.($setting ?? 'heading')) }} {{ $setting === 'background' ? $chatBackgroundSearch : '' }}">
             <span class="wc-settings-symbol bg-sky-600">
                 <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                     stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" class="size-5">
@@ -17,7 +18,10 @@
                     @if ($setting)
                         {{ __('app::auth.chat_appearance.heading') }}
                     @else
-                        {{ __('app::auth.chat_appearance.text_size') }} · {{ __('app::auth.chat_appearance.background') }}
+                        {{ __('app::auth.chat_appearance.text_size') }}
+                        @if ($chatBackgroundLabels)
+                            · {{ __('app::auth.chat_appearance.background') }}
+                        @endif
                     @endif
                 </small>
             </span>

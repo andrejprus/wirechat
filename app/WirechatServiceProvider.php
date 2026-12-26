@@ -333,6 +333,7 @@ class WirechatServiceProvider extends ServiceProvider
             'chat.partials.footer' => ChatFooter::class,
             'chats.partials.header' => ChatsHeader::class,
             'chats.partials.list' => ConversationList::class,
+            'chats.partials.rows' => ConversationList::class,
         ];
 
         foreach ($composers as $view => $composer) {

@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Broadcasting\TolerantPusherBroadcaster;
 use Illuminate\Broadcasting\BroadcastManager;
 use Illuminate\Support\Facades\Broadcast;
+use Illuminate\Support\Facades\Vite;
 use Illuminate\Support\ServiceProvider;
 use Pusher\Pusher;
 
@@ -75,6 +76,10 @@ class AppServiceProvider extends ServiceProvider
 
         // The application's Vite entry is SCSS.
         config(['wirechat.stylesheet' => 'resources/css/application.scss']);
+
+        // Livewire retains the shared stylesheet and replaces preload tags on each navigation.
+        Vite::usePreloadTagAttributes(static fn (string $src): array|false => $src === 'resources/css/application.scss'
+            && request()->header('X-Livewire-Navigate') === '1' ? false : []);
 
         if (static::hasBroadcaster()) {
             $this->configureBroadcasting();

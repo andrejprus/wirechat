@@ -11,19 +11,31 @@
 
 /* The same palettes work on the page and on each individual swatch. */
 [data-wc-chat-background="mint"] {
-    --app-chat-colors: light-dark(#c2e9dd, #164444), light-dark(#e2f2c7, #274338), light-dark(#a6d9ce, #103638);
+    --app-chat-light: #c2e9dd, #e2f2c7, #a6d9ce;
+    --app-chat-dark: #164444, #274338, #103638;
 }
 
 [data-wc-chat-background="sky"] {
-    --app-chat-colors: light-dark(#bdd9fa, #1d3658), light-dark(#d5f1fc, #194b61), light-dark(#a8d7f0, #122e4b);
+    --app-chat-light: #bdd9fa, #d5f1fc, #a8d7f0;
+    --app-chat-dark: #1d3658, #194b61, #122e4b;
 }
 
 [data-wc-chat-background="dusk"] {
-    --app-chat-colors: light-dark(#d4c7fc, #392d59), light-dark(#f5ddee, #4b3152), light-dark(#b6bfee, #252b49);
+    --app-chat-light: #d4c7fc, #f5ddee, #b6bfee;
+    --app-chat-dark: #392d59, #4b3152, #252b49;
 }
 
 [data-wc-chat-background="peach"] {
-    --app-chat-colors: light-dark(#ffd3cb, #542f34), light-dark(#fff0cc, #573c2b), light-dark(#fac7ab, #3e282d);
+    --app-chat-light: #ffd3cb, #fff0cc, #fac7ab;
+    --app-chat-dark: #542f34, #573c2b, #3e282d;
+}
+
+[data-wc-chat-background] {
+    --app-chat-colors: var(--app-chat-light);
+}
+
+:is(.dark, .dark *)[data-wc-chat-background] {
+    --app-chat-colors: var(--app-chat-dark);
 }
 
 [data-wc-chat-background]:not([data-wc-chat-background="default"]) {
@@ -43,6 +55,17 @@
     background-color: var(--wc-dark-primary);
 }
 
+/* Composite translucent panel tints on their usual surface so motifs never show through text. */
+html[data-wc-chat-background]:not([data-wc-chat-background="default"]) :is(.app-chat-preview, [data-wc-chat-history]) .wc-primary-tone-bg {
+    background-color: var(--wc-light-primary);
+    background-image: linear-gradient(var(--wc-primary-tone-bg), var(--wc-primary-tone-bg));
+}
+
+html.dark[data-wc-chat-background]:not([data-wc-chat-background="default"]) :is(.app-chat-preview, [data-wc-chat-history]) .wc-primary-tone-bg {
+    background-color: var(--wc-dark-primary);
+    background-image: linear-gradient(var(--wc-primary-tone-dark-bg), var(--wc-primary-tone-dark-bg));
+}
+
 [data-wc-chat-history],
 .app-chat-preview,
 .app-chat-swatch {
@@ -57,6 +80,22 @@
 .app-chat-preview {
     min-block-size: clamp(11rem, 34cqh, 15rem);
     box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 6%, transparent);
+}
+
+/* Leave the application sign-out row in view when all five settings are collapsed. */
+@container wc-settings (min-height: 36.01rem) {
+    .wc-settings-body:has(.app-chat-entry) {
+        --wc-settings-row-min-height: 3.25rem;
+        padding-bottom: 0.75rem;
+    }
+
+    .wc-settings-body:has(.app-chat-entry) .wc-settings-profile {
+        padding-block: 0.25rem 0.75rem;
+    }
+
+    .wc-settings-body:has(.app-chat-entry) .wc-settings-row {
+        padding-block: 0.625rem;
+    }
 }
 
 @container wc-settings (max-height: 35rem) {

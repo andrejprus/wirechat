@@ -6,6 +6,7 @@ use App\Http\Middleware\BlockPasswordlessSignIn;
 use App\Http\Middleware\SetLocale;
 use App\Livewire\Account\ChatAppearance;
 use App\Livewire\Account\Profile;
+use App\View\Composers\AppearanceLabels;
 use App\View\Composers\AuthField;
 use App\View\Composers\AuthIcon;
 use App\View\Composers\LocaleSelector;
@@ -36,6 +37,11 @@ class AuthServiceProvider extends ServiceProvider
         View::composer('app::auth.field', AuthField::class);
         View::composer('app::auth.icon', AuthIcon::class);
         View::composer('app::auth.locale', LocaleSelector::class);
+        View::composer([
+            'app::settings.preferences',
+            'app::settings.chat-appearance-link',
+            'app::settings.chat-appearance',
+        ], AppearanceLabels::class);
 
         // Account editing and browser preferences belong to this application.
         Livewire::component('app.settings.profile', Profile::class);

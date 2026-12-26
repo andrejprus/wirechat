@@ -5,20 +5,70 @@ namespace Wirechat\Wirechat\View\Composers;
 use Illuminate\View\View;
 use Livewire\Component;
 use Wirechat\Wirechat\Livewire\Chats\Chats;
+use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Support\Enums\UnreadIndicatorType;
 
 /**
- * livewire.chats.partials.list: one row per conversation.
+ * One row per conversation for the rows fragment and published lists.
  */
 class ConversationList extends Composer
 {
+    private const string DIRECTORY = __DIR__.'/../../../resources/views/livewire/chats/';
+
+    /** A published template may add dependencies or omit a paging boundary. */
+    public static function usesPackageViews(): bool
+    {
+        $finder = view()->getFinder();
+        foreach (['chats', 'partials.results', 'partials.list', 'partials.rows', 'partials.message-body'] as $name) {
+            $shipped = self::DIRECTORY.str_replace('.', '/', $name).'.blade.php';
+            if (realpath($finder->find('wirechat::livewire.chats.'.$name)) !== realpath($shipped)) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /**
+     * Compare visible inputs in display order. Extend the previous digest with
+     * the new page only after its prefix was checked against authorized models.
+     *
+     * @param  iterable<Conversation>  $conversations
+     */
+    public static function signature(Chats $component, iterable $conversations, ?string $previous = null): string
+    {
+        $panel = $component->panel();
+        $signature = $previous ?? hash('xxh128', serialize([
+            $panel->hasUnreadIndicator(), $panel->getUnreadIndicatorType(), $component->selectedConversationId,
+        ]));
+        foreach ($conversations as $chat) {
+            $message = $chat->lastMessage;
+            $group = $chat->isGroup() ? $chat->group : null;
+            $receiver = $chat->isPrivate() ? $chat->peer_participant?->participantable : $component->auth;
+            $signature = hash('xxh128', $signature.serialize([
+                $chat->getKey(), $chat->type, $chat->getRawOriginal('updated_at'), $chat->hasDisappearingTurnedOn(),
+                $chat->getAttribute('unread_messages_count'), $chat->getAttribute('has_unread_messages'),
+                $group?->name ?? $receiver?->wirechat_name, $group ? $group->coverImageUrl('small', $panel) : $receiver?->wirechat_avatar_url,
+                $message?->getKey(), $message?->body, $message?->isAttachment(), $message?->belongsToAuth(),
+                $group ? $message?->sendable?->wirechat_name : null, $message ? self::previewTime($message->created_at) : null,
+            ]));
+        }
+
+        return $signature;
+    }
+
+    public static function previewTime(\Carbon\CarbonInterface $createdAt): string
+    {
+        return $createdAt->diffInMinutes(now()) < 1 ? __('wirechat::chats.labels.now') : $createdAt->shortAbsoluteDiffForHumans();
+    }
+
     /** The shipped list only frames its rows island, which renders the rows itself. */
     #[\Override]
     public function compose(View $view): void
     {
-        $shipped = realpath(__DIR__.'/../../../resources/views/livewire/chats/partials/list.blade.php');
+        $shipped = realpath(self::DIRECTORY.'partials/list.blade.php');
 
-        if (($view->getData()['rowsOnly'] ?? false) || realpath($view->getPath()) !== $shipped) {
+        if (realpath($view->getPath()) !== $shipped) {
             parent::compose($view);
         }
     }

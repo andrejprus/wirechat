@@ -1,6 +1,6 @@
-@if (count($conversations) > 0)
-    @include('wirechat::livewire.chats.partials.list')
-@elseif (! $canLoadMore)
+@include('wirechat::livewire.chats.partials.list')
+
+@if (count($conversations) === 0 && ! $canLoadMore)
     <div class="flex h-full min-h-40 w-full flex-col items-center justify-center gap-3 px-6 py-8 text-center" dusk="chats-empty-state">
         <x-wirechat::icons.messages-plus class="size-8 text-zinc-300 dark:text-zinc-600" />
         <p class="max-w-64 text-sm font-normal leading-5 text-zinc-500 dark:text-zinc-400">{{ trim((string) ($search ?? '')) !== '' ? __('wirechat::chats.labels.no_conversations_found') : __('wirechat::chats.labels.no_conversations_yet') }}</p>
