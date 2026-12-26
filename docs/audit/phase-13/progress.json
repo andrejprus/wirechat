@@ -1,0 +1,38 @@
+{
+  "phase": 13,
+  "title": "Conversation list architecture and performance",
+  "baseline_commit": "73e2e303a0b4d99fced305f481faae11a4d133ef",
+  "current_commit": "73e2e303a0b4d99fced305f481faae11a4d133ef",
+  "status": "in_progress",
+  "baseline_tree": "HEAD 73e2e30 plus uncommitted changes from several sessions, including Chats.php island rendering, Conversation.php and UnreadMessages.php. The working tree on 2026-12-26 is the analysed source.",
+  "analysed_sha1": {
+    "app/Livewire/Chats/Chats.php": "6772f0da51354a7cff84278d12f4f1676d61e5ba",
+    "app/Models/Conversation.php": "5693149fc4014bfc5b111f44cd2099ade0b21d44"
+  },
+  "completed_sections": [
+    "01-method-inventory",
+    "02-state-ownership",
+    "03-current-pipeline",
+    "05-custom-ordering",
+    "10-search-architecture"
+  ],
+  "remaining_sections": [
+    "performance baseline and measurements",
+    "bounded window and virtualization",
+    "incremental and realtime updates",
+    "implementation",
+    "regression and browser verification",
+    "before/after comparison",
+    "final report"
+  ],
+  "blocked_items": [],
+  "next_action": "Reproduce the suspected defects with focused tests, then take a list performance baseline before changing code.",
+  "counts": {
+    "chats_own_methods": 30,
+    "custom_ordering_behaviours": 12,
+    "search_defects_and_costs": 5,
+    "measurements_taken_by_this_analysis": 0,
+    "tests_run_by_this_analysis": 0
+  },
+  "notes": "benchmarks/before/ was added by another session during this analysis; it was not read or verified here and is not listed as a completed section."
+}

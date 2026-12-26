@@ -31,18 +31,9 @@
 
     </div>
 
-    {{-- Member limit error --}}
-    <div
-      x-data="{ showError:false }"
-      x-on:show-member-limit-error.window="
-      showError=true;
-      setTimeout(()=>{ showError=false; },1500);
-      "
-       class="text-red-600 dark:text-red-400 text-sm mx-auto ">
-       <span x-transition x-show="showError">
-        {{__('wirechat::chat.group.add_members.messages.members_limit_error',['count'=>$maxGroupMembers])}}
-       </span>
-    </div>
+    <x-wirechat::member-limit-error>
+        @lang('wirechat::chat.group.add_members.messages.members_limit_error', ['count' => $maxGroupMembers])
+    </x-wirechat::member-limit-error>
 
     <section class="flex flex-wrap items-center px-0 border-b border-zinc-200 dark:border-zinc-700">
         <x-wirechat::search-input :label="__('wirechat::chat.group.add_members.inputs.search.placeholder')" id="users-search-field"

@@ -3,7 +3,9 @@
 namespace Wirechat\Wirechat\View\Composers;
 
 use Livewire\Component;
+use Livewire\Features\SupportFileUploads\FileUploadConfiguration;
 use Wirechat\Wirechat\Livewire\Chat\Chat;
+use Wirechat\Wirechat\Panel;
 use Wirechat\Wirechat\Support\Enums\EmojiPickerPosition;
 
 /**
@@ -16,12 +18,44 @@ class ChatFooter extends Composer
     {
         $component = $this->renderedBy($component, Chat::class);
         $panel = $component->panel();
+        $conversation = $component->conversation;
+        $admin = ($data['authParticipant'] ?? null)?->isAdmin() ?? false;
 
         return [
             'hasEmojiPicker' => $panel->hasEmojiPicker(),
             'floatingEmojiPicker' => $panel->emojiPickerPosition() === EmojiPickerPosition::Floating,
             'emojiPickerI18n' => __('wirechat::chat.emoji_picker'),
-            'authIsAdmin' => ($data['authParticipant'] ?? null)?->isAdmin() ?? false,
+            'authIsAdmin' => $admin,
+            'uploadOptions' => $this->uploadOptions($panel),
+            'canCompose' => ! $component->canRespondToMessageRequest
+                && (! $conversation->isGroup() || $admin || $conversation->group?->allowsMembersToSendMessages())
+                && (! $conversation->isPrivate() || $component->canSendMessage()),
         ];
+    }
+
+    private function uploadOptions(Panel $panel): array
+    {
+        $maxUploads = $panel->getMaxUploads();
+        $options = [
+            'maxUploads' => $maxUploads,
+            'batchSize' => FileUploadConfiguration::isUsingS3() ? 1 : (int) ini_get('max_file_uploads'),
+            'maxPostBytes' => ini_parse_quantity((string) ini_get('post_max_size')),
+            'failed' => __('wirechat::chat.labels.upload_failed'),
+        ];
+
+        foreach (['media', 'files'] as $field) {
+            $max = $field === 'media' ? $panel->getMediaMaxUploadSize() : $panel->getFileMaxUploadSize();
+            $extensions = $field === 'media' ? $panel->getMediaMimes() : $panel->getFileMimes();
+            $label = __("wirechat::chat.inputs.{$field}.label");
+            $options[$field] = [
+                'maxBytes' => $max * 1024,
+                'extensions' => array_map('strtolower', array_values($extensions ?? [])),
+                'tooMany' => __('wirechat::validation.max.array', ['attribute' => $label, 'max' => $maxUploads]),
+                'tooLarge' => __('wirechat::validation.max.file', ['attribute' => $label, 'max' => $max]),
+                'invalidType' => __('wirechat::validation.mimes', ['attribute' => $label, 'values' => implode(', ', $extensions ?? [])]),
+            ];
+        }
+
+        return $options;
     }
 }

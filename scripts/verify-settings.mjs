@@ -21,7 +21,23 @@ const php = process.env.WIRECHAT_PHP ?? 'php';
 const router = join(root, 'scripts/settings-fixture.php');
 const publicDir = join(dir, 'public');
 const issues = [];
+const photoResponses = new WeakMap();
 let server, browser, base;
+
+async function buildFixtureAssets(options) {
+    // Vite locks the project even though each browser builds into its own directory.
+    const args = ['node_modules/vite/bin/vite.js', 'build', '--outDir', join(publicDir, 'build'), '--logLevel', 'error'];
+    const deadline = Date.now() + 60_000;
+    for (;;) {
+        try {
+            execFileSync(process.execPath, args, { ...options, stdio: 'pipe' });
+            return;
+        } catch (error) {
+            if (Date.now() >= deadline || !error.stderr?.includes('Found another Vite build process for this project')) throw error;
+            await delay(500);
+        }
+    }
+}
 
 async function startFixture() {
     const socket = createServer().listen(0, '127.0.0.1');
@@ -49,7 +65,7 @@ async function startFixture() {
     };
     writeFileSync(env.DB_DATABASE, '', { flag: 'wx' });
     const options = { env, cwd: root };
-    execFileSync(process.execPath, ['node_modules/vite/bin/vite.js', 'build', '--outDir', join(publicDir, 'build'), '--logLevel', 'error'], options);
+    await buildFixtureAssets(options);
     const args = ['-d', 'auto_prepend_file='];
     execFileSync(php, [...args, router], options);
     server = spawn(php, [...args, '-S', address, '-t', publicDir, router], options);
@@ -65,9 +81,13 @@ async function startFixture() {
     throw new Error('The local fixture did not start');
 }
 
-async function signIn(width, height, colorScheme = 'light', email = 'alice@example.test') {
-    const context = await browser.newContext({ viewport: { width, height }, colorScheme, hasTouch: width < 600 });
+async function newTab(context) {
     const page = await context.newPage();
+    const images = new Map();
+    photoResponses.set(page, images);
+    page.on('framenavigated', frame => {
+        if (frame === page.mainFrame()) images.clear();
+    });
     page.setDefaultTimeout(30000);
     // Keep interception active across successive selections, including in Firefox.
     page.on('filechooser', chooser => {
@@ -77,7 +97,18 @@ async function signIn(width, height, colorScheme = 'light', email = 'alice@examp
         if (['error', 'warning'].includes(message.type())) issues.push(message.text());
     });
     page.on('pageerror', error => issues.push(error.message));
-    page.on('response', r => { if (r.status() >= 400) issues.push(r.status() + ' ' + r.url()); });
+    page.on('response', r => {
+        if (r.status() >= 400) issues.push(r.status() + ' ' + r.url());
+        if (r.request().resourceType() === 'image' && r.url().startsWith(base + '/profile-photos/')) {
+            images.set(r.url(), r);
+        }
+    });
+    return page;
+}
+
+async function signIn(width, height, colorScheme = 'light', email = 'alice@example.test') {
+    const context = await browser.newContext({ viewport: { width, height }, colorScheme, hasTouch: width < 600 });
+    const page = await newTab(context);
     await page.goto(base + '/login');
     await page.locator('input[name=email]').fill(email);
     await page.locator('input[name=password]').fill('password');
@@ -90,30 +121,35 @@ async function signIn(width, height, colorScheme = 'light', email = 'alice@examp
 
 const item = (page, name) => page.locator('[dusk="' + name + '"]:visible').first();
 const menu = page => page.locator('[dusk=header] button[aria-expanded]').first();
-const dialog = page => page.locator('#chats-drawer');
+const dialog = page => page.locator('[data-modal-type=ChatListDrawer]');
 const panel = page => dialog(page).locator('> div').first();
 async function focus(page, name) {
     try {
         await page.waitForFunction(key => document.activeElement?.getAttribute('dusk') === key, name);
     } catch (error) {
-        const active = await page.evaluate(() => document.activeElement?.getAttribute('dusk') ?? document.activeElement?.tagName);
-        throw new Error('Expected focus on ' + name + ', got ' + active, { cause: error });
+        const state = await page.evaluate(key => ({
+            active: document.activeElement?.getAttribute('dusk') ?? document.activeElement?.tagName,
+            visible: document.visibilityState,
+            heading: document.getElementById(document.querySelector('[data-modal-type=ChatListDrawer]')?.getAttribute('aria-labelledby'))?.getAttribute('dusk'),
+            available: [...document.querySelectorAll('[dusk="' + key + '"]')].some(el => !el.closest('[inert]') && el.getClientRects().length),
+        }), name);
+        throw new Error('Expected focus on ' + name + ', got ' + JSON.stringify(state), { cause: error });
     }
 }
 
 async function open(page) {
     await menu(page).click();
-    await page.locator('#open-settings-drawer-button').click();
+    await page.locator('[dusk=open-settings-drawer-button]').click();
     await focus(page, 'settings-close');
-    await page.waitForFunction(() => document.getElementById('chats-drawer').getAttribute('aria-labelledby')
+    await page.waitForFunction(() => document.querySelector('[data-modal-type=ChatListDrawer]').getAttribute('aria-labelledby')
         === document.querySelector('[dusk=settings-heading]').id);
     await assertLayout(page);
 }
 
 async function assertLayout(page) {
-    await page.waitForFunction(() => !document.querySelector('#chats-drawer').getAnimations({ subtree: true })
+    await page.waitForFunction(() => !document.querySelector('[data-modal-type=ChatListDrawer]').getAnimations({ subtree: true })
         .some(a => a.playState === 'running' && a.effect.getTiming().iterations !== Infinity));
-    const pageBody = page.locator('#chats-drawer [x-ref]:not([inert]) > .wc-settings-page:visible').first();
+    const pageBody = page.locator('[data-modal-type=ChatListDrawer] [x-ref]:not([inert]) > .wc-settings-page:visible').first();
     await pageBody.waitFor();
     assert.ok(await pageBody.evaluate(view => view.offsetHeight > 160 && view.offsetWidth > 200 && view.innerText.trim().length > 10));
     assert.deepEqual(await pageBody.evaluate(view => [...view.querySelectorAll('.wc-settings-body,.wc-settings-row,h2,h3,small')]
@@ -135,6 +171,23 @@ async function capture(page, name, clip) {
     if (!screenshots) return;
     mkdirSync(screenshots, { recursive: true });
     await page.screenshot({ path: join(screenshots, name + '.png'), clip, animations: 'disabled' });
+}
+
+// Model a slow layout frame. Firefox can still have display:none on the
+// incoming section when the drawer first tries to focus a child.
+async function delayedSection(page, heading, navigate) {
+    const rule = await page.addStyleTag({
+        content: '#chatsdrawer-container > div:has([dusk="' + heading + '"]) { display: none !important }',
+    });
+    try {
+        await navigate();
+        const title = dialog(page).locator('#chatsdrawer-container > div:not([inert]) [dusk="' + heading + '"]');
+        await title.waitFor({ state: 'attached' });
+        assert.ok(!await title.isVisible());
+        await delay(180);
+    } finally {
+        await rule.evaluate(node => node.remove());
+    }
 }
 
 // An asymmetric, non-square test image makes incorrect centering and lost crops visible.
@@ -183,6 +236,24 @@ async function pixels(locator) {
         ctx.drawImage(element, 0, 0, 32, 32);
         return [...ctx.getImageData(0, 0, 32, 32).data];
     });
+}
+
+// Compare the actual image responses across sessions. A second request could
+// miss a stale image, and resizing to a canvas is useful only for the preview.
+async function photoBytes(locator) {
+    const url = await locator.evaluate(async image => {
+        await image.decode();
+        if (image.currentSrc !== image.src || image.naturalWidth !== 512 || image.naturalHeight !== 512) {
+            throw new Error('The rendered photo does not match the current profile');
+        }
+        return image.currentSrc;
+    });
+    const response = photoResponses.get(locator.page()).get(url);
+    assert.ok(response, 'Expected a photo request in the current document');
+    assert.equal(response.status(), 200);
+    assert.equal(response.headers()['content-type'], 'image/jpeg');
+    assert.match(response.headers()['cache-control'], /no-store/);
+    return response.body();
 }
 
 async function photos() {
@@ -242,8 +313,10 @@ async function photos() {
     const moved = await pixels(crop);
     assert.notDeepEqual(moved, start);
     const zoom = get('settings-photo-zoom');
+    assert.equal(await zoom.getAttribute('aria-valuetext'), '100%');
     await zoom.press('PageUp');
     assert.ok(Number(await zoom.inputValue()) > 1);
+    assert.equal(await zoom.getAttribute('aria-valuetext'), Math.round(Number(await zoom.inputValue()) * 100) + '%');
     const closer = await pixels(crop);
     assert.notDeepEqual(closer, moved);
     const box = await crop.boundingBox();
@@ -262,6 +335,7 @@ async function photos() {
     await get('settings-profile-name').fill('Alice Adams');
     await save();
     const saved = await pixels(avatar);
+    const original = await photoBytes(avatar);
     for (const offset of [0, 31, 31 * 32, 32 * 32 - 1]) {
         assert.ok(saved.slice(offset * 4, offset * 4 + 3).every(value => value >= 250), 'hidden corners must be blank');
     }
@@ -276,9 +350,21 @@ async function photos() {
     const peerPhoto = peer.locator('img[src="' + first + '"]');
     await peerPhoto.waitFor({ state: 'attached' });
     await peerPhoto.waitFor();
-    assert.deepEqual(await pixels(peerPhoto), saved);
+    assert.ok((await photoBytes(peerPhoto)).equals(original), 'The peer received a different first photo');
     await other.reload();
-    assert.deepEqual(await pixels(peerPhoto), saved);
+    assert.ok((await photoBytes(peerPhoto)).equals(original), 'The peer lost the saved photo on reload');
+
+    // Leave another copy of Alice's editor open on the old version.
+    const stale = await newTab(page.context());
+    await stale.goto(base + '/test');
+    await open(stale);
+    await item(stale, 'settings-edit-profile').click();
+    await focus(stale, 'settings-profile-name');
+    assert.equal(await item(stale, 'settings-photo-current').getAttribute('src'), first);
+    await item(stale, 'settings-profile-name').fill('Obsolete change');
+    await item(stale, 'settings-photo-remove').click();
+    await focus(stale, 'settings-photo-undo');
+    await page.bringToFront();
     await edit();
     await get('settings-photo-remove').click();
     await focus(page, 'settings-photo-undo');
@@ -293,10 +379,44 @@ async function photos() {
     }, first);
     const second = await avatar.getAttribute('src');
     assert.equal((await page.request.get(base + first)).status(), 404);
-    await search.fill('Alice');
     const replacement = peer.locator('img[src="' + second + '"]');
+    const placeholder = peer.locator('svg.rounded-full').first();
+    const download = Promise.withResolvers();
+    await other.route(base + second, async route => {
+        await download.promise;
+        await route.continue();
+    }, { times: 1 });
+    try {
+        await Promise.all([other.waitForRequest(base + second), search.fill('Alice')]);
+        await replacement.waitFor({ state: 'attached' });
+        await placeholder.waitFor({ timeout: 5000 });
+        assert.ok(!await replacement.isVisible(), 'The peer must not see the old photo under the replacement URL');
+    } finally {
+        download.resolve();
+    }
     await replacement.waitFor();
-    assert.deepEqual(await pixels(replacement), await pixels(avatar));
+    await placeholder.waitFor({ state: 'hidden' });
+    const updated = await photoBytes(avatar);
+    assert.ok(!updated.equals(original), 'The new image must differ from the original');
+    assert.ok((await photoBytes(replacement)).equals(updated), 'The peer missed the replacement');
+    console.log('Delayed avatar replacement and fallback passed');
+
+    await stale.bringToFront();
+    await item(stale, 'settings-profile-save').click();
+    await dialog(stale).getByRole('alert').filter({ hasText: 'Your profile has changed' }).waitFor();
+    await focus(stale, 'settings-profile-name');
+    await item(stale, 'settings-back').click();
+    await focus(stale, 'settings-edit-profile');
+    await item(stale, 'settings-edit-profile').click();
+    await focus(stale, 'settings-profile-name');
+    assert.equal(await item(stale, 'settings-profile-name').inputValue(), 'Alice Adams');
+    assert.equal(await item(stale, 'settings-photo-current').getAttribute('src'), second);
+    assert.ok((await photoBytes(item(stale, 'settings-photo-current'))).equals(updated), 'The reopened editor is stale');
+    console.log('Matching JPEG responses across accounts and a distinct replacement passed');
+    await stale.close();
+    await page.bringToFront();
+    console.log('Stale removal rejected and reopened profile preserved');
+
     await edit();
     await get('settings-photo-remove').click();
     await save();
@@ -304,11 +424,17 @@ async function photos() {
     assert.equal((await page.request.get(base + second)).status(), 404);
     await search.clear();
     await replacement.waitFor({ state: 'detached' });
-    await peer.locator('svg.rounded-full:visible').first().waitFor();
+    await placeholder.waitFor();
     await other.context().close();
     await page.reload();
     await open(page);
     assert.equal(await avatar.count(), 0);
+    await get('settings-search').fill('photo');
+    await delayedSection(page, 'settings-profile-heading', () => get('settings-result-profile').click());
+    await focus(page, 'settings-profile-name');
+    await delayedSection(page, 'settings-heading', () => page.keyboard.press('Escape'));
+    await focus(page, 'settings-result-profile');
+    console.log('Delayed settings page focus and Escape passed');
     assert.deepEqual(issues, []);
     await page.context().close();
     console.log('Private profile photos, local preview, cancellation, keyboard and drag crop, validation, peer visibility, replacement and removal passed');
@@ -360,6 +486,11 @@ async function desktop() {
     await press('Escape');
     await focus(page, 'settings-search');
     assert.equal(await search.inputValue(), '  SoUnd ');
+    await press('Enter');
+    await page.waitForFunction(() => document.activeElement?.dataset.wcSetting === 'sound');
+    assert.ok(await get('settings-notifications-sound-toggle').isDisabled());
+    await press('Escape');
+    await focus(page, 'settings-search');
     await press('Escape');
     assert.equal(await search.inputValue(), '');
     await get('settings-option-notifications').click();
@@ -422,7 +553,7 @@ async function desktop() {
     await choose('dark');
     assert.ok(await dark());
     await capture(page, 'dark');
-    const otherTab = await page.context().newPage();
+    const otherTab = await newTab(page.context());
     await otherTab.goto(base + '/test');
     assert.ok(await otherTab.locator('html').evaluate(el => el.classList.contains('dark')));
     await page.reload();
@@ -494,6 +625,25 @@ async function phone() {
     await capture(page, 'phone-crop-ru');
     await page.setViewportSize({ width: 320, height: 480 });
     await capture(page, 'small-crop-ru');
+    const framed = await pixels(crop);
+    await page.setViewportSize({ width: 320, height: 280 });
+    const name = item(page, 'settings-profile-name');
+    await name.fill('  ');
+    await item(page, 'settings-profile-save').click();
+    const alert = dialog(page).getByRole('alert');
+    await alert.waitFor();
+    await focus(page, 'settings-profile-name');
+    await capture(page, 'short-error-ru');
+    for (const control of [name, alert]) {
+        assert.ok(await control.evaluate(el => {
+            const rect = el.getBoundingClientRect();
+            const body = el.closest('.wc-settings-body').getBoundingClientRect();
+            return rect.top >= body.top - 1 && rect.bottom <= body.bottom + 1;
+        }), 'The name and its validation error must be visible together');
+    }
+    await name.fill('Alice Adams');
+    assert.deepEqual(await pixels(crop), framed);
+    console.log('Short viewport validation and retained crop passed');
     await page.setViewportSize({ width: 390, height: 844 });
     await item(page, 'settings-back').click();
     await focus(page, 'settings-result-profile');

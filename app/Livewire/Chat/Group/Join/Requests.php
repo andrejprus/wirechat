@@ -87,7 +87,11 @@ class Requests extends ModalComponent
 
         $this->syncLoadedRequests();
         $this->refreshSurfaces();
-        $this->dispatch('wirechat-toast', type: ToastType::Success->value, message: __('wirechat::chat.group.join.requests.messages.approved_success'));
+        if ($request->requester instanceof Model) {
+            $this->dispatch('wirechat-toast', type: ToastType::Success->value, message: __('wirechat::chat.group.join.requests.messages.approved_success'));
+        } else {
+            $this->dispatch('wirechat-toast', type: ToastType::Warning->value, message: __('wirechat::chat.group.join.requests.messages.dismissed_success'));
+        }
     }
 
     public function dismiss(int $requestId): void
@@ -114,17 +118,22 @@ class Requests extends ModalComponent
     {
         $reviewedBy = $this->authorizeAdmin();
         $approvedCount = 0;
+        $dismissedCount = 0;
         $refusedCount = 0;
 
         $this->group->pendingJoinRequests()
             ->with(['requester', 'invite'])
             ->orderBy('id')
-            ->chunkById($this->bulkActionChunkSize, function ($requests) use (&$approvedCount, &$refusedCount, $reviewedBy) {
+            ->chunkById($this->bulkActionChunkSize, function ($requests) use (&$approvedCount, &$dismissedCount, &$refusedCount, $reviewedBy) {
                 foreach ($requests as $request) {
                     // A full group or a dead link leaves that request pending.
                     try {
                         $this->reviewRequest($request, $reviewedBy);
-                        $approvedCount++;
+                        if ($request->requester instanceof Model) {
+                            $approvedCount++;
+                        } else {
+                            $dismissedCount++;
+                        }
                     } catch (HttpException) {
                         $refusedCount++;
                     } catch (PDOException $exception) {
@@ -145,6 +154,10 @@ class Requests extends ModalComponent
             $messages[] = trans_choice('wirechat::chat.group.join.requests.messages.approved_all_success', $approvedCount, ['count' => $approvedCount]);
         }
 
+        if ($dismissedCount > 0) {
+            $messages[] = trans_choice('wirechat::chat.group.join.requests.messages.dismissed_all_success', $dismissedCount, ['count' => $dismissedCount]);
+        }
+
         if ($refusedCount > 0) {
             $messages[] = __('wirechat::chat.group.join.requests.messages.not_approved', ['count' => $refusedCount]);
         }
@@ -152,7 +165,7 @@ class Requests extends ModalComponent
         if ($messages !== []) {
             $this->dispatch(
                 'wirechat-toast',
-                type: ($refusedCount > 0 ? ToastType::Warning : ToastType::Success)->value,
+                type: ($refusedCount > 0 || $dismissedCount > 0 ? ToastType::Warning : ToastType::Success)->value,
                 message: implode(' ', $messages),
             );
         }
@@ -255,7 +268,7 @@ class Requests extends ModalComponent
 
             // A request made through a link dies with the link.
             if ($pending->invite_id !== null) {
-                $invite = Wirechat::inviteModelClass()::query()->whereKey($pending->invite_id)->lockForUpdate()->first();
+                $invite = $this->group->inviteLinks()->whereKey($pending->invite_id)->lockForUpdate()->first();
 
                 abort_unless((bool) $invite?->isActive(), 410, __('wirechat::chat.group.join.requests.messages.invite_inactive'));
             }
@@ -286,6 +299,8 @@ class Requests extends ModalComponent
             count: $pendingCount,
             summary: trans_choice('wirechat::chat.group.join.requests.labels.summary', $pendingCount, ['count' => $pendingCount]),
             latestRequestId: $latestRequestId,
+            panel: $this->panel,
+            viewer: $this->wirechatViewer,
         );
     }
 
@@ -319,6 +334,7 @@ class Requests extends ModalComponent
     {
         abort_unless($this->panel()->hasGroupInvitations(), 404);
         abort_unless(Access::group(auth()->user(), 'manageJoinRequests', $this->conversation->group), 403, __('wirechat::errors.admins_manage_requests'));
+        abort_unless($this->group?->is($this->conversation->group), 404);
     }
 
     protected function liveScopes(): array

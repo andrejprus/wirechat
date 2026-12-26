@@ -111,9 +111,12 @@ test('each message id is encrypted once and shared by its actions', function () 
     $html = Livewire::actingAs($this->auth)->test(Chat::class, ['conversation' => $this->conversation->id])->html();
 
     // Reply, edit, delete and the reaction buttons of the one message.
-    preg_match_all('/(?:setReply|reactToMessage|startEditingMessage|deleteForEveryone|deleteForMe)\((?:\'|JSON\.parse\(\'\\\\u0022)?([A-Za-z0-9=+\/]+)/', $html, $calls);
+    preg_match_all('/data-message-token="([^"]+)"/', $html, $tokens);
+    preg_match_all('/wire:click="(?:setReply|reactToMessage|startEditingMessage|deleteForEveryone|deleteForMe)\(([^,"]+?\))[,)]/', $html, $calls);
 
-    expect(count($calls[1]))->toBeGreaterThan(3)
-        ->and(array_unique($calls[1]))->toHaveCount(1)
-        ->and(decrypt($calls[1][0]))->toBe($this->own->id);
+    expect($tokens[1])->toHaveCount(1)
+        ->and(decrypt($tokens[1][0]))->toBe($this->own->id)
+        ->and(substr_count($html, $tokens[1][0]))->toBe(1)
+        ->and(count($calls[1]))->toBeGreaterThan(3)
+        ->and(array_unique($calls[1]))->toBe(['messageToken($event)']);
 });

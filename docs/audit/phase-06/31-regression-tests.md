@@ -5,6 +5,7 @@ The default Pest configuration includes Unit, Feature and Application. These add
 | New test | Regression protected |
 | --- | --- |
 | [EloquentStrictModeTest](../../../tests/Feature/Database/EloquentStrictModeTest.php) | All strictness flags, partial columns, override, initial and restored render. |
+| [GroupMembershipTest](../../../tests/Feature/Database/GroupMembershipTest.php) | Policy inverse and projection, active ID hydration and a second model type with an overlapping account ID. |
 | [GroupSelectionTest](../../../tests/Feature/Database/GroupSelectionTest.php) | Batched privacy and membership preflight, capacity and former-member rejoin. |
 | [HistoryWindowTest](../../../tests/Feature/Database/HistoryWindowTest.php) | Ties, directional flags, jumps, empty history, overlapping reply graphs, send and reaction authors. |
 | [InvitationQueryTest](../../../tests/Feature/Database/InvitationQueryTest.php) | Distinct, absent, modified and alternate-class targets with panel isolation. |

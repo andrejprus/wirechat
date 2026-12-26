@@ -75,10 +75,13 @@ class Show extends ModalComponent
 
     public function render()
     {
+        $user = auth()->user();
+
         return view('wirechat::livewire.chat.group.links.show', [
             'inviteUrl' => $this->invite->isActive() ? $this->panel()->inviteRouteIfRegistered($this->invite->token) : null,
             'createdAtLabel' => $this->invite->created_at?->translatedFormat(__('wirechat::chat.date_formats.date_time')),
-            'canRevokeLink' => ! $this->invite->is_primary && ! $this->invite->revoked_at && Access::group(auth()->user(), 'manageInvites', $this->conversation->group),
+            'canRevokeLink' => ! $this->invite->is_primary && ! $this->invite->revoked_at,
+            'canSendLink' => Access::createChats($user) && Access::group($user, 'inviteViaLink', $this->group, $this->authParticipant),
         ]);
     }
 
@@ -86,7 +89,9 @@ class Show extends ModalComponent
     protected function authorizeDialog(): void
     {
         abort_unless($this->panel()->hasGroupInvitations(), 404);
-        abort_unless(Access::group(auth()->user(), 'manageInvites', $this->conversation->group), 403, __('wirechat::errors.cannot_access_links'));
+        $this->group = $this->conversation->group;
+        $this->authParticipant = $this->conversation->participant(auth()->user());
+        abort_unless(Access::group(auth()->user(), 'manageInvites', $this->group, $this->authParticipant), 403, __('wirechat::errors.cannot_access_links'));
         $this->checkInviteContext($this->invite);
     }
 }

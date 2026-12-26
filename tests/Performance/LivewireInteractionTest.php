@@ -1,10 +1,11 @@
 <?php
 
 use App\Models\User;
-use Illuminate\Database\Events\QueryExecuted;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
+use Livewire\Features\SupportFileUploads\FileUploadConfiguration;
+use Livewire\Features\SupportFileUploads\FileUploadController;
 use Livewire\Features\SupportTesting\Testable;
 use Livewire\Livewire;
 use Wirechat\Wirechat\Facades\Wirechat;
@@ -14,11 +15,9 @@ use Wirechat\Wirechat\Livewire\Chat\Group\Members\Members;
 use Wirechat\Wirechat\Livewire\Chats\Chats;
 use Wirechat\Wirechat\Livewire\Chats\Settings\Index;
 use Wirechat\Wirechat\Livewire\Widgets\Wirechat as Widget;
+use Wirechat\Wirechat\Tests\Support\LivewireProbe;
 use Wirechat\Wirechat\Tests\Support\PerformanceFixtures;
-use Wirechat\Wirechat\Tests\Support\QueryProbe;
 use Wirechat\Wirechat\Tests\TestCase;
-
-use function Livewire\on;
 
 uses(TestCase::class);
 
@@ -41,53 +40,12 @@ it('measures a sequence of livewire interactions', function (int $dialogs, int $
     PerformanceFixtures::members($group, $members);
     $author = $group->participants()->where('participantable_id', '!=', $me->getKey())->firstOrFail();
     $peer = $author->participantable;
-    $probe = app(QueryProbe::class);
-    $results = $seen = [];
-    $measuring = false;
-    DB::listen(static function (QueryExecuted $query) use (&$measuring, &$seen) {
-        if ($measuring) {
-            $seen[serialize([$query->connectionName, $query->sql, $query->connection->prepareBindings($query->bindings)])] = true;
-        }
-    });
-    $sample = function (string $name, Closure $request) use (&$results, &$seen, &$measuring, $probe): Testable {
-        $mounts = $renders = 0;
-        $offMount = on('mount', static function () use (&$mounts) {
-            $mounts++;
-        });
-        $offRender = on('render', static function () use (&$renders) {
-            $renders++;
-        });
-        $seen = [];
-        $measuring = true;
-        try {
-            [$result, $metrics] = $probe->measure($request);
-        } finally {
-            $measuring = false;
-            $offMount();
-            $offRender();
-        }
+    $probe = app(LivewireProbe::class);
+    $results = [];
+    $sample = function (string $name, Closure $request) use (&$results, $probe): Testable {
+        [$result, $results[$name]] = $probe->measure($request);
 
-        $result->assertStatus(200)->assertHasNoErrors();
-        $state = (fn () => $this->lastState)->call($result);
-        $response = $state->getResponse();
-        $update = str_contains((string) $response->headers->get('content-type'), 'json');
-        $effects = $state->getEffects();
-        $snapshot = $state->getSnapshot();
-        $sizes = array_map(fn ($value) => strlen(json_encode($value, JSON_THROW_ON_ERROR)), $snapshot['data']);
-        arsort($sizes);
-        $results[$name] = $metrics + [
-            'duplicate_queries' => $metrics['queries'] - count($seen),
-            'mounts' => $mounts,
-            'renders' => $renders,
-            'dispatches' => count($effects['dispatches'] ?? []),
-            'html' => strlen($update ? ($effects['html'] ?? '') : $result->html(false)),
-            'response' => strlen($update ? $response->getContent() : $result->html(false)),
-            'snapshot' => strlen(json_encode($snapshot, JSON_THROW_ON_ERROR)),
-            'public_state' => strlen(json_encode($snapshot['data'], JSON_THROW_ON_ERROR)),
-            'largest_fields' => array_slice($sizes, 0, 3, true),
-        ];
-
-        return $result;
+        return $result->assertStatus(200)->assertHasNoErrors();
     };
 
     $mount = fn () => Livewire::test(Chat::class, ['conversation' => $group->getKey()]);
@@ -107,6 +65,8 @@ it('measures a sequence of livewire interactions', function (int $dialogs, int $
     $sample('send', fn () => $chat->update([['method' => 'sendMessage', 'params' => []]], ['body' => 'Synthetic send']));
     $message = $group->messages()->where('body', 'Synthetic send')->firstOrFail();
     $id = encrypt($message->getKey());
+    $sample('start editing', fn () => $chat->call('startEditingMessage', $id));
+    $sample('cancel editing', fn () => $chat->call('cancelEditingMessage'));
     $chat->call('startEditingMessage', $id);
     $sample('edit', fn () => $chat->update([['method' => 'updateMessage', 'params' => []]], ['editBody' => 'Edited']));
     expect($message->fresh()->body)->toBe('Edited');
@@ -135,6 +95,33 @@ it('measures a sequence of livewire interactions', function (int $dialogs, int $
         ->and($results['open']['mounts'])->toBeGreaterThan(0)
         ->and($results['open']['renders'])->toBeGreaterThan(0)
         ->and($results['unchanged']['renders'])->toBe(0);
+
+    // Keep the historical dataset unchanged. Opt into attachments only for these calls.
+    testPanelProvider()->attachments();
+    $chat = $mount();
+    $ids = $group->messages()->latest('id')->limit(2)->pluck('id');
+    $sample('refresh', fn () => $chat->call('$refresh'));
+    $sample('reply', fn () => $chat->call('setReply', encrypt($ids[0])));
+    $sample('replace reply', fn () => $chat->call('setReply', encrypt($ids[1])));
+    $sample('cancel reply', fn () => $chat->call('removeReply'));
+    $sample('jump loaded', fn () => $chat->call('jumpToMessage', $ids[0]));
+    $sample('reset attachment errors', fn () => $chat->call('resetAttachmentErrors'));
+    $sample('start upload', fn () => $chat->call('_startUpload', 'files', [
+        ['name' => 'example.pdf', 'size' => 1024, 'type' => 'application/pdf'],
+    ], false));
+    FileUploadConfiguration::storage();
+    $upload = function () use ($chat, $sample) {
+        $file = UploadedFile::fake()->create('example.pdf', 1, 'application/pdf');
+        $paths = (new FileUploadController)->validateAndStore([$file], FileUploadConfiguration::disk());
+        $sample($chat->get('files') ? 'add upload' : 'finish upload', fn () => $chat->call('_finishUpload', 'files', $paths, false));
+    };
+    $upload();
+    $upload();
+    $name = $chat->get('files')[0]->getFilename();
+    $sample('remove upload', fn () => $chat->call('_removeUpload', 'files', $name));
+    expect($chat->get('files'))->toHaveCount(1);
+    $sample('send upload', fn () => $chat->call('sendMessage'))->assertSet('files', []);
+    $sample('refresh event', fn () => $chat->dispatch('refresh'));
 
     if ($out = getenv('WIRECHAT_INTERACTIONS_OUT')) {
         $row = ['dialogs' => $dialogs, 'history' => $history, 'members' => $members, 'results' => $results];

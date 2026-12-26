@@ -5,11 +5,11 @@ namespace Wirechat\Wirechat\Livewire\Modals;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\On;
 use Livewire\Component;
-use Wirechat\Wirechat\Livewire\Concerns\ChecksPanelArgument;
+use Wirechat\Wirechat\Livewire\Modals\Concerns\ManagesDialogStack;
 
 class Modal extends Component
 {
-    use ChecksPanelArgument;
+    use ManagesDialogStack;
 
     #[Locked]
     public ?string $activeComponent = null;
@@ -33,6 +33,7 @@ class Modal extends Component
         }
 
         [$id, $entry] = $dialog;
+
         // Bring a reused child to the top without changing its Livewire key.
         unset($this->components[$id]);
         $this->components[$id] = $entry;

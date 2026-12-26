@@ -127,3 +127,14 @@ it('opens a chat list with settings and only subscribes when broadcasting is ena
     expect($listeners)->toContain('refresh');
     expect(preg_grep('/^echo-private:/', $listeners) !== [])->toBe($enabled);
 })->with([true, false]);
+
+it('protects the existing child of an application settings page on account switch', function () {
+    [$viewer, $next] = User::factory()->count(2)->create();
+    $this->actingAs($viewer);
+    testPanelProvider()->settings();
+    Livewire::component('host.settings.index', HostSettingsIndex::class);
+    $host = Livewire::test(ChatsDrawer::class)
+        ->call('openChatListDrawer', 'host.settings.index')->assertOk();
+    $this->actingAs($next);
+    $host->call('openChatListDrawer', 'host.settings.index')->assertForbidden();
+});

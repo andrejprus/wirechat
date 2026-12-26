@@ -5,6 +5,9 @@ namespace Wirechat\Wirechat\Queries;
 use DateTimeInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\MySqlConnection;
+use PDO;
+use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Message;
 use Wirechat\Wirechat\Models\Participant;
@@ -26,6 +29,58 @@ final readonly class MessageHistory
     public function after(DateTimeInterface|string $at, int $id, bool $inclusive = false): Builder
     {
         return $this->boundary($at, $id, '>', $inclusive);
+    }
+
+    /** @return Collection<int, Message> */
+    public function olderPage(DateTimeInterface|string $at, int $id, int $limit): Collection
+    {
+        return $this->page($this->before($at, $id)->orderByDesc('created_at')->orderByDesc('id')->limit($limit));
+    }
+
+    /** @return Collection<int, Message> */
+    public function newerPage(DateTimeInterface|string $at, int $id, int $limit, bool $inclusive = false): Collection
+    {
+        return $this->page($this->after($at, $id, $inclusive)->orderBy('created_at')->orderBy('id')->limit($limit));
+    }
+
+    /**
+     * MySQL may scan from the very end of a conversation for a middle page.
+     * A missing advisory index name is ignored, including on installations
+     * where a host key already covered the lookup. FORCE INDEX would fail.
+     *
+     * @param  Builder<Message>  $window
+     * @return Collection<int, Message>
+     */
+    private function page(Builder $window): Collection
+    {
+        $hint = $this->conversation::class === Conversation::class ? self::mysqlIndexHint($window) : '';
+
+        return $hint === '' ? $window->get() : $window->get([$window->getConnection()->raw($hint.'*')]);
+    }
+
+    /**
+     * The hint only names the default access path. Both identifiers must be
+     * simple unqualified names since MySQL parses optimizer comments itself.
+     *
+     * @param  Builder<Message>  $query
+     */
+    public static function mysqlIndexHint(Builder $query): string
+    {
+        $db = $query->getConnection();
+        if (! $db instanceof MySqlConnection || $db->getDriverName() !== 'mysql'
+            || $query->getModel()::class !== Message::class || $query->getQuery()->indexHint !== null) {
+            return '';
+        }
+
+        $version = $db->getReadPdo()->getAttribute(PDO::ATTR_SERVER_VERSION);
+        $table = $db->getTablePrefix().$query->getModel()->getTable();
+        $index = $db->getTablePrefix().Wirechat::formatTableName('messages_conv_date_idx');
+        if (str_contains($version, 'MariaDB') || version_compare($version, '8.0.20', '<')
+            || ! preg_match('/^[a-zA-Z0-9_]{1,64}$/D', $table) || ! preg_match('/^[a-zA-Z0-9_]{1,63}$/D', $index)) {
+            return '';
+        }
+
+        return "/*+ INDEX({$table} {$index}) */ ";
     }
 
     /** @return Builder<Message> */

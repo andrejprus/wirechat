@@ -36,6 +36,8 @@ The parent query keeps the existing trashed and viewer-scope exception. An ordin
 | loaded messages open · 320 | 15 / 327 | 13 / 328 |
 | loaded messages open · 500 | 15 / 507 | 13 / 507 |
 
+After the recorded measurements, separate work in the shared checkout added `olderPage` and `newerPage`. We restricted the MySQL-specific path to MySqlConnection instances and verified the paged reads on [all four drivers](30-database-compatibility.md). The table shows the original comparison.
+
 The extra row is visible in the simple one-day fixture. In the mixed benchmark, avoiding duplicate graphs more than offsets this. HistoryWindowTest checks ties, visible anchors, arrival and deletion between navigation calls, replies, shared parents and optional features. [Livewire restoration](23-livewire-database-access.md) is measured independently.
 
 [Phase 06 contents](README.md)

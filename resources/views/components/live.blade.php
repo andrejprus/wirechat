@@ -57,9 +57,10 @@
             },
 
             changed(payload) {
-                if (config.conversation !== null && String(payload?.conversation_id) !== config.conversation) return;
+                if (!Array.isArray(payload?.changed)) return;
+                if (config.conversation !== null && String(payload.conversation_id) !== config.conversation) return;
 
-                (payload?.changed ?? [])
+                payload.changed
                     .filter((scope) => config.scopes.includes(scope))
                     .forEach((scope) => this.pending.add(scope));
 

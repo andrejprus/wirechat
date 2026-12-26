@@ -10,9 +10,10 @@
         $story ? 'bg-linear-to-r p-[2px] ring-2 ring-white from-purple-400 via-pink-500 to-red-500 rounded-full' : ' ',
     ) }}
 >
-    {{-- Image --}}
+    {{-- Recreate only the image when its URL changes, so the old photo cannot stay visible during the download. --}}
     @if ($src)
         <img
+            wire:key="wc-avatar-{{ md5((string) $src) }}"
             x-cloak
             x-init="loaded = $el.complete && $el.naturalWidth > 0"
             x-on:load="loaded = true"

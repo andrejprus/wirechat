@@ -1,6 +1,7 @@
-<main
-    x-ref="main-chat-body"
-    x-data="{
+{{-- The scroll controller belongs to this chat. A root morph only needs the binding. --}}
+@script
+<script>
+    $wire.$js('wirechatHistory', () => ({
         el: null,
 
         // paging guards
@@ -8,16 +9,25 @@
         loadingNewer: false,
         pendingPrependRestore: false,
 
-        // prepend anchor
+        // First visible row, shared by both paging directions.
         anchorId: null,
         anchorOffset: 0,
 
-        // jump target (only valid for a short time)
-        jumpTargetId: null,
-        jumpLockUntil: 0,
-
-        // cancels old retries
         jumpSeq: 0,
+        disposed: false,
+        frames: new Set(),
+        highlights: new Map(),
+        scrollTimer: null,
+        revealTimer: null,
+
+        queueFrame(callback) {
+            if (this.disposed) return;
+            const frame = requestAnimationFrame(() => {
+                this.frames.delete(frame);
+                if (!this.disposed && this.el.isConnected) callback();
+            });
+            this.frames.add(frame);
+        },
 
         // short-lived resize stabilization after prepending older messages
         prependResizeObserver: null,
@@ -57,7 +67,7 @@
             if (!container || !this.anchorId) return;
 
             const containerTop = container.getBoundingClientRect().top;
-            const node = container.querySelector(`[data-message-id='${this.anchorId}']`);
+            const node = container.querySelector(`[data-message-id='${CSS.escape(this.anchorId)}']`);
             if (!node) return;
 
             const rect = node.getBoundingClientRect();
@@ -72,7 +82,7 @@
             if (this.prependRestoreQueued) return;
             this.prependRestoreQueued = true;
 
-            requestAnimationFrame(() => {
+            this.queueFrame(() => {
                 this.prependRestoreQueued = false;
 
                 if (Date.now() > this.prependStabilizeUntil) return;
@@ -110,7 +120,7 @@
                 return;
             }
 
-            const anchor = container.querySelector(`[data-message-id='${this.anchorId}']`);
+            const anchor = container.querySelector(`[data-message-id='${CSS.escape(this.anchorId)}']`);
             if (!anchor) return;
 
             this.stopPrependResizeObserver(false);
@@ -141,10 +151,10 @@
             this.pendingPrependRestore = false;
             this.loadingOlder = false;
 
-            requestAnimationFrame(() => {
+            this.queueFrame(() => {
                 this.restoreToAnchor();
 
-                requestAnimationFrame(() => {
+                this.queueFrame(() => {
                     this.restoreToAnchor();
                     this.observePrependedMessageResizes();
                 });
@@ -162,11 +172,11 @@
         },
 
         async loadOlderWithStableScroll() {
-            if (this.loadingOlder || this.pendingPrependRestore) return;
+            if (this.loadingOlder || this.loadingNewer || this.pendingPrependRestore) return;
             if (!$wire.canLoadOlder) return;
 
-            this.jumpTargetId = null;
-            this.jumpLockUntil = 0;
+            this.stopPrependResizeObserver();
+            this.jumpSeq++;
             this.loadingOlder = true;
             this.captureAnchor();
             this.pendingPrependRestore = true;
@@ -174,9 +184,8 @@
             try {
                 await $wire.loadOlder();
 
-                if (!this.pendingPrependRestore) {
-                    this.loadingOlder = false;
-                }
+                // Hydration may have removed the older cursor before the call.
+                this.restoreAfterOlderLoaded();
             } catch (error) {
                 this.pendingPrependRestore = false;
                 this.loadingOlder = false;
@@ -185,13 +194,20 @@
         },
 
         loadNewerIfNeeded() {
-            if (this.loadingNewer) return;
+            if (this.loadingOlder || this.loadingNewer || this.pendingPrependRestore) return;
             if (!$wire.canLoadNewer) return;
 
+            // Appending can now remove rows above the viewport.
+            this.stopPrependResizeObserver();
+            this.captureAnchor();
             this.loadingNewer = true;
 
             $wire.loadNewer().finally(() => {
-                this.loadingNewer = false;
+                this.queueFrame(() => {
+                    if (this.el.isConnected) this.restoreToAnchor();
+                    this.loadingNewer = false;
+                    this.anchorId = null;
+                });
             });
         },
 
@@ -199,7 +215,7 @@
             const container = this.el;
             if (!container) return false;
 
-            const node = container.querySelector(`[data-message-id='${id}']`);
+            const node = container.querySelector(`[data-message-id='${CSS.escape(String(id))}']`);
             if (!node) return false;
 
             const nodeTop = node.offsetTop;
@@ -210,7 +226,11 @@
             container.scrollTop = target;
 
             node.classList.add('ring-2', 'ring-offset-2', 'ring-primary-500');
-            setTimeout(() => node.classList.remove('ring-2', 'ring-offset-2', 'ring-primary-500'), 1200);
+            clearTimeout(this.highlights.get(node));
+            this.highlights.set(node, setTimeout(() => {
+                this.highlights.delete(node);
+                node.classList.remove('ring-2', 'ring-offset-2', 'ring-primary-500');
+            }, 1200));
 
             return true;
         },
@@ -219,9 +239,6 @@
             this.jumpSeq++;
             const seq = this.jumpSeq;
 
-            this.jumpTargetId = id;
-            this.jumpLockUntil = Date.now() + 1200;
-
             const tick = () => {
                 if (seq !== this.jumpSeq) return;
 
@@ -229,10 +246,10 @@
                 if (tries <= 0) return;
 
                 tries--;
-                requestAnimationFrame(tick);
+                this.queueFrame(tick);
             };
 
-            requestAnimationFrame(tick);
+            this.queueFrame(tick);
         },
 
         scrollToBottom() {
@@ -248,7 +265,7 @@
             if (this.localTimeUpdateScheduled) return;
 
             this.localTimeUpdateScheduled = true;
-            requestAnimationFrame(() => {
+            this.queueFrame(() => {
                 this.localTimeUpdateScheduled = false;
                 this.localizeChatTimes();
             });
@@ -259,7 +276,15 @@
         },
 
         destroy() {
+            this.disposed = true;
+            clearTimeout(this.scrollTimer);
+            clearTimeout(this.revealTimer);
+            this.frames.forEach(frame => cancelAnimationFrame(frame));
+            this.frames.clear();
+            this.highlights.forEach(timer => clearTimeout(timer));
+            this.highlights.clear();
             this.localTimeObserver?.disconnect();
+            this.stopPrependResizeObserver();
         },
 
         onScroll() {
@@ -269,9 +294,8 @@
             const currentTop = c.scrollTop;
             const delta = Math.abs(currentTop - this.lastScrollTop);
 
-            if (delta > 8 && Date.now() > this.ignoreScrollUntil && !this.pendingPrependRestore && !this.loadingOlder) {
-                this.jumpTargetId = null;
-                this.jumpLockUntil = 0;
+            if (delta > 8 && Date.now() > this.ignoreScrollUntil && !this.pendingPrependRestore && !this.loadingOlder && !this.loadingNewer) {
+                this.jumpSeq++;
                 this.stopPrependResizeObserver();
             }
 
@@ -280,8 +304,18 @@
             if (this.isNearTop()) this.loadOlderWithStableScroll();
             if (this.isNearBottom()) this.loadNewerIfNeeded();
         },
-    }"
-        x-init="
+
+        messageToken(event) {
+            return event.target.closest('[data-message-id]').dataset.messageToken;
+        },
+    }));
+</script>
+@endscript
+
+<main
+    x-ref="main-chat-body"
+    x-data="$wire.$js.wirechatHistory()"
+    x-init="
         el = $el;
         lastScrollTop = el.scrollTop;
         localizeChatTimes();
@@ -291,28 +325,25 @@
             localTimeObserver.observe(el, { childList: true, characterData: true, subtree: true });
         }
 
-        setTimeout(() => {
-            requestAnimationFrame(() => {
-                scrollToBottom();
-            });
-        }, 100);
+        scrollTimer = setTimeout(() => queueFrame(() => scrollToBottom()), 100);
 
-        setTimeout(() => {
+        revealTimer = setTimeout(() => {
             initializing = false;
         }, 220);
         "
     @scroll="onScroll()"
 
         @scroll-bottom.window="
-        requestAnimationFrame(() => {
+        if ($event.target === window || $event.target === $wire.$el || $event.target === $wire.$el.closest('[data-wc-widget]')) queueFrame(() => {
+            if (!el.isConnected) return;
             el.style.overflowY = 'hidden';
             scrollToBottom();
             el.style.overflowY = 'auto';
         });
     "
 
-        @scroll-to-message.window="$data.scrollToMessageCenterWithRetry($event.detail.id)"
-        @older-loaded.window="$data.restoreAfterOlderLoaded()"
+        @scroll-to-message.window="if ($event.target === $wire.$el || $event.target === window) $data.scrollToMessageCenterWithRetry($event.detail.id)"
+        @older-loaded.window="if ($event.target === $wire.$el || $event.target === window) $data.restoreAfterOlderLoaded()"
 
     x-cloak
     x-bind:class="{'opacity-0 pointer-events-none': initializing}"
@@ -330,7 +361,6 @@
 
     <!--Message-->
     @if ($loadedMessages)
-        {{-- @dd($loadedMessages) --}}
         @foreach ($loadedMessages as $date => $messageGroup)
 
             @foreach ($messageRows[$date] as [
@@ -377,7 +407,8 @@
                 <div
                     @class(['flex gap-2', 'mt-2.5' => $startsRun])
                     data-message-id="{{ $message->id }}"
-                    id="message-{{ $message->id }}"
+                    @if ($hasMessageActions) data-message-token="{{ $encryptedId }}" @endif
+                    id="{{ $this->wirechatElementId('message-'.$message->id) }}"
                     wire:key="msg-{{ $message->id }}"
                 >
 
@@ -453,7 +484,7 @@
                                 <div dusk="message_actions" @class([ 'my-auto flex  w-auto  items-center gap-2', 'order-1' => !$belongsToAuth, ])>
                                     {{-- reply button --}}
                                     @if ($canReplyToMessage)
-                                    <button type="button" dusk="reply_to_message_icon" wire:click="setReply(@js($encryptedId))"
+                                    <button type="button" dusk="reply_to_message_icon" wire:click="setReply(messageToken($event))"
                                         aria-label="{{ __('wirechat::chat.actions.reply.label') }}"
                                         class="opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 [@media(hover:none)]:opacity-100 hover:scale-110 transition">
 
@@ -488,7 +519,7 @@
                                             @if ($canReactToMessage)
                                                 <div dusk="message_reaction_picker" class="grid grid-cols-6 border-b border-zinc-200 pb-1 dark:border-zinc-700">
                                                     @foreach ($reactionEmojis as $emoji)
-                                                        <button type="button" wire:click="reactToMessage(@js($encryptedId), @js($emoji))" wire:loading.attr="disabled" wire:target="reactToMessage"
+                                                        <button type="button" wire:click="reactToMessage(messageToken($event), @js($emoji))" wire:loading.attr="disabled" wire:target="reactToMessage"
                                                             aria-label="{{ __('wirechat::chat.actions.react.label', ['emoji' => $emoji]) }}"
                                                             class="rounded-md p-1 text-lg leading-none hover:bg-zinc-100 dark:hover:bg-zinc-800">{{ $emoji }}</button>
                                                     @endforeach
@@ -508,19 +539,19 @@
                                             @endif
 
                                             @if ($canDownloadAttachment)
-                                                <x-wirechat::dropdown-item dusk="download_attachment_button" wire:click="downloadMessageAttachment('{{ $encryptedId }}')">
+                                                <x-wirechat::dropdown-item dusk="download_attachment_button" wire:click="downloadMessageAttachment(messageToken($event))">
                                                     @lang('wirechat::chat.actions.download_attachment.label')
                                                 </x-wirechat::dropdown-item>
                                             @endif
 
                                             @if ($canEditMessage)
-                                                <x-wirechat::dropdown-item dusk="edit_message_button" wire:click="startEditingMessage('{{ $encryptedId }}')">
+                                                <x-wirechat::dropdown-item dusk="edit_message_button" wire:click="startEditingMessage(messageToken($event))">
                                                     @lang('wirechat::chat.actions.edit_message.label')
                                                 </x-wirechat::dropdown-item>
                                             @endif
 
                                             @if ($canDeleteMessageForEveryone)
-                                                <x-wirechat::dropdown-item dusk="delete_message_for_everyone" wire:click="deleteForEveryone('{{ $encryptedId }}')" wire:confirm="{{ __('wirechat::chat.actions.delete_for_everyone.confirmation_message') }}">
+                                                <x-wirechat::dropdown-item dusk="delete_message_for_everyone" wire:click="deleteForEveryone(messageToken($event))" wire:confirm="{{ __('wirechat::chat.actions.delete_for_everyone.confirmation_message') }}">
                                                     @lang('wirechat::chat.actions.delete_for_everyone.label')
                                                 </x-wirechat::dropdown-item>
                                             @endif
@@ -528,14 +559,14 @@
 
                                             {{-- Dont show delete for me if is group --}}
                                             @if ($canDeleteMessageForMe)
-                                            <x-wirechat::dropdown-item dusk="delete_message_for_me" wire:click="deleteForMe('{{ $encryptedId }}')" wire:confirm="{{ __('wirechat::chat.actions.delete_for_me.confirmation_message') }}">
+                                            <x-wirechat::dropdown-item dusk="delete_message_for_me" wire:click="deleteForMe(messageToken($event))" wire:confirm="{{ __('wirechat::chat.actions.delete_for_me.confirmation_message') }}">
                                                 @lang('wirechat::chat.actions.delete_for_me.label')
                                             </x-wirechat::dropdown-item>
                                             @endif
 
 
                                             @if ($canReplyToMessage)
-                                            <x-wirechat::dropdown-item dusk="reply_to_message_button" wire:click="setReply('{{ $encryptedId }}')">
+                                            <x-wirechat::dropdown-item dusk="reply_to_message_button" wire:click="setReply(messageToken($event))">
                                                 @lang('wirechat::chat.actions.reply.label')
                                             </x-wirechat::dropdown-item>
                                             @endif
@@ -604,12 +635,13 @@
                                             class="flex w-64 max-w-full flex-col gap-2 rounded-xl border border-zinc-200 bg-zinc-50 p-2 sm:w-96 dark:border-zinc-700 dark:bg-zinc-800">
                                             <textarea wire:model="editBody" rows="3" maxlength="{{ $this->panel()->getMaxMessageLength() }}"
                                                 aria-label="{{ __('wirechat::chat.actions.edit_message.heading') }}"
+                                                @if ($errors->has('editBody')) aria-invalid="true" aria-describedby="wc-edit-error-{{ $this->getId() }}" @endif
                                                 x-init="$nextTick(() => { $el.focus(); $el.setSelectionRange($el.value.length, $el.value.length) })"
                                                 x-on:keydown.enter="if (! $event.shiftKey && ! $event.isComposing) { $event.preventDefault(); $wire.updateMessage() }"
                                                 x-on:keydown.escape.stop.prevent="$wire.cancelEditingMessage()"
                                                 class="w-full resize-none rounded-lg border border-zinc-200 bg-white text-base text-zinc-900 focus:border-primary-500 focus:ring-primary-500 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100"></textarea>
                                             @error('editBody')
-                                                <p class="text-xs text-red-600 dark:text-red-400">{{ $message }}</p>
+                                                <p id="wc-edit-error-{{ $this->getId() }}" role="alert" class="text-xs text-red-600 dark:text-red-400">{{ $message }}</p>
                                             @enderror
                                             <div class="flex justify-end gap-2 text-sm">
                                                 <button type="button" wire:click="cancelEditingMessage" class="rounded-md px-3 py-1 text-zinc-600 hover:bg-zinc-200 dark:text-zinc-300 dark:hover:bg-zinc-700">
@@ -646,7 +678,7 @@
                                             @foreach ($reactionGroups as ['emoji' => $emoji, 'reactions' => $reactions, 'reactedByAuth' => $reactedByAuth, 'reactorNames' => $reactorNames])
                                                 <button type="button" wire:key="reaction-{{ $message->id }}-{{ $emoji }}"
                                                     @if ($canReactToMessage && in_array($emoji, $reactionEmojis, true))
-                                                        wire:click="reactToMessage(@js($encryptedId), @js($emoji))" wire:loading.attr="disabled" wire:target="reactToMessage"
+                                                        wire:click="reactToMessage(messageToken($event), @js($emoji))" wire:loading.attr="disabled" wire:target="reactToMessage"
                                                     @else
                                                         disabled
                                                     @endif

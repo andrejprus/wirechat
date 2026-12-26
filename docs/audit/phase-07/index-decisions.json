@@ -1,0 +1,779 @@
+{
+  "method": "See index-candidates.json for every query, distribution, write, and the plan without refreshing statistics after the build. Index build/drop excludes data generation. S1 uses a cascade and reports its nested message DELETE plan. Its read_ms refers to the separate child lookup.",
+  "decisions": {
+    "P1": {
+      "table": "wirechat_participants",
+      "candidate": "experiment_p1",
+      "columns": [
+        "conversation_id",
+        "exited_at",
+        "id"
+      ],
+      "overlaps": [
+        "conv_part_id_type_unique"
+      ],
+      "index_type": "btree",
+      "id": "P1",
+      "engine": "SQLite 3.45.2 in memory",
+      "sample": "candidates-10000",
+      "rows": 40000,
+      "target_queries": [
+        "list_sparse",
+        "roster_active",
+        "count_active",
+        "delete_exists_active",
+        "roster_churn",
+        "count_churn"
+      ],
+      "primary_workload": "roster_active",
+      "write_workload": "insert",
+      "build_ms": 17.66879,
+      "rollback_ms": 1.70996,
+      "decision": "IMPLEMENT",
+      "reason": "Avoid sorting a large roster for six ordered visible rows. Active and churn-heavy groups improve before and after statistics. A membership change pays for one more tree.",
+      "compatibility": "Native B-tree tested on SQLite, MySQL, MariaDB and PostgreSQL for the chosen group lookup.",
+      "before": {
+        "plan": [
+          "SEARCH wirechat_participants USING INDEX conv_part_id_type_unique (conversation_id=?)",
+          "CORRELATED SCALAR SUBQUERY 1",
+          "SEARCH wirechat_actions USING INDEX wirechat_actions_target_type_idx (actionable_id=? AND actionable_type=? AND type=?)",
+          "USE TEMP B-TREE FOR ORDER BY"
+        ],
+        "read_ms": 6.43563,
+        "primary_ms": 6.43563,
+        "insert_500_ms": 2.49104,
+        "database_bytes": 22413312
+      },
+      "after": {
+        "plan": [
+          "SEARCH wirechat_participants USING INDEX experiment_p1 (conversation_id=? AND exited_at=?)",
+          "CORRELATED SCALAR SUBQUERY 1",
+          "SEARCH wirechat_actions USING INDEX wirechat_actions_target_type_idx (actionable_id=? AND actionable_type=? AND type=?)"
+        ],
+        "read_ms": 0.05908,
+        "primary_ms": 0.05908,
+        "insert_500_ms": 3.77767,
+        "database_bytes": 23142400
+      },
+      "incremental_bytes": 729088,
+      "production_name": "wirechat_participants_active_idx"
+    },
+    "P2": {
+      "table": "wirechat_participants",
+      "candidate": "experiment_p2",
+      "columns": [
+        "participantable_id",
+        "participantable_type",
+        "exited_at",
+        "conversation_id"
+      ],
+      "overlaps": [
+        "wirechat_participants_morph_idx"
+      ],
+      "index_type": "btree",
+      "id": "P2",
+      "engine": "SQLite 3.45.2 in memory",
+      "sample": "candidates-10000",
+      "rows": 40000,
+      "target_queries": [
+        "list_dense",
+        "membership",
+        "list_sparse"
+      ],
+      "primary_workload": "membership",
+      "write_workload": "insert",
+      "build_ms": 29.61125,
+      "rollback_ms": 0.89488,
+      "decision": "REJECT",
+      "reason": "A full list of ten thousand memberships gets modest CPU savings. The sparse case does not improve. More than a megabyte plus exit maintenance duplicates the existing identity lookup.",
+      "compatibility": "Experiment on SQLite only. No package schema change.",
+      "before": {
+        "plan": [
+          "SEARCH wirechat_participants USING INDEX wirechat_participants_morph_idx (participantable_id=? AND participantable_type=?)",
+          "CORRELATED SCALAR SUBQUERY 1",
+          "SEARCH wirechat_actions USING INDEX wirechat_actions_target_type_idx (actionable_id=? AND actionable_type=? AND type=?)",
+          "USE TEMP B-TREE FOR ORDER BY"
+        ],
+        "read_ms": 13.32517,
+        "primary_ms": 13.32517,
+        "insert_500_ms": 2.45267,
+        "database_bytes": 22413312
+      },
+      "after": {
+        "plan": [
+          "SEARCH wirechat_participants USING COVERING INDEX experiment_p2 (participantable_id=? AND participantable_type=? AND exited_at=?)",
+          "CORRELATED SCALAR SUBQUERY 1",
+          "SEARCH wirechat_actions USING INDEX wirechat_actions_target_type_idx (actionable_id=? AND actionable_type=? AND type=?)"
+        ],
+        "read_ms": 8.90417,
+        "primary_ms": 8.90417,
+        "insert_500_ms": 3.60738,
+        "database_bytes": 23756800
+      },
+      "incremental_bytes": 1343488
+    },
+    "P3": {
+      "table": "wirechat_participants",
+      "candidate": "experiment_p3",
+      "columns": [
+        "conversation_id",
+        "updated_at desc",
+        "id asc"
+      ],
+      "overlaps": [
+        "conv_part_id_type_unique"
+      ],
+      "index_type": "btree",
+      "id": "P3",
+      "engine": "SQLite 3.45.2 in memory",
+      "sample": "candidates-10000",
+      "rows": 40000,
+      "target_queries": [
+        "roster_active",
+        "past_active",
+        "past_churn"
+      ],
+      "primary_workload": "past_active",
+      "write_workload": "insert",
+      "build_ms": 31.90217,
+      "rollback_ms": 1.70142,
+      "decision": "DEFER",
+      "reason": "Faster first page of former members but also indexes updated_at. The read-marker batch and the active preview both cost more. Revisit only with high historical roster traffic.",
+      "compatibility": "Experiment on SQLite only. No package schema change.",
+      "before": {
+        "plan": [
+          "SEARCH wirechat_participants USING INDEX conv_part_id_type_unique (conversation_id=?)",
+          "CORRELATED SCALAR SUBQUERY 1",
+          "SEARCH wirechat_actions USING INDEX wirechat_actions_target_type_idx (actionable_id=? AND actionable_type=? AND type=?)",
+          "USE TEMP B-TREE FOR ORDER BY"
+        ],
+        "read_ms": 22.68163,
+        "primary_ms": 22.68163,
+        "insert_500_ms": 2.5305,
+        "database_bytes": 22413312
+      },
+      "after": {
+        "plan": [
+          "SEARCH wirechat_participants USING INDEX experiment_p3 (conversation_id=?)",
+          "CORRELATED SCALAR SUBQUERY 1",
+          "SEARCH wirechat_actions USING INDEX wirechat_actions_target_type_idx (actionable_id=? AND actionable_type=? AND type=?)"
+        ],
+        "read_ms": 0.06633,
+        "primary_ms": 0.06633,
+        "insert_500_ms": 3.61892,
+        "database_bytes": 23736320
+      },
+      "incremental_bytes": 1323008
+    },
+    "P4": {
+      "table": "wirechat_participants",
+      "candidate": "experiment_p4",
+      "columns": [
+        "conversation_id",
+        "role"
+      ],
+      "overlaps": [
+        "conv_part_id_type_unique"
+      ],
+      "index_type": "btree",
+      "id": "P4",
+      "engine": "SQLite 3.45.2 in memory",
+      "sample": "candidates-10000",
+      "rows": 40000,
+      "target_queries": [
+        "count_active",
+        "delete_exists_active"
+      ],
+      "primary_workload": "count_active",
+      "write_workload": "insert",
+      "build_ms": 12.53708,
+      "rollback_ms": 0.881,
+      "decision": "REJECT",
+      "reason": "Counting active members does not constrain role, and the deletion guard excludes owners. No consistent gain.",
+      "compatibility": "Experiment on SQLite only. No package schema change.",
+      "before": {
+        "plan": [
+          "SEARCH wirechat_participants USING INDEX conv_part_id_type_unique (conversation_id=?)",
+          "CORRELATED SCALAR SUBQUERY 1",
+          "SEARCH wirechat_actions USING INDEX wirechat_actions_target_type_idx (actionable_id=? AND actionable_type=? AND type=?)"
+        ],
+        "read_ms": 5.68804,
+        "primary_ms": 5.68804,
+        "insert_500_ms": 2.434,
+        "database_bytes": 22413312
+      },
+      "after": {
+        "plan": [
+          "SEARCH wirechat_participants USING INDEX experiment_p4 (conversation_id=?)",
+          "CORRELATED SCALAR SUBQUERY 1",
+          "SEARCH wirechat_actions USING INDEX wirechat_actions_target_type_idx (actionable_id=? AND actionable_type=? AND type=?)"
+        ],
+        "read_ms": 4.72754,
+        "primary_ms": 4.72754,
+        "insert_500_ms": 3.94617,
+        "database_bytes": 23224320
+      },
+      "incremental_bytes": 811008
+    },
+    "C1": {
+      "table": "wirechat_conversations",
+      "candidate": "experiment_c1",
+      "columns": [
+        "updated_at",
+        "created_at",
+        "id"
+      ],
+      "overlaps": [],
+      "index_type": "btree",
+      "id": "C1",
+      "engine": "SQLite 3.45.2 in memory",
+      "sample": "candidates-10000",
+      "rows": 10000,
+      "target_queries": [
+        "list_dense",
+        "list_sparse"
+      ],
+      "primary_workload": "list_dense",
+      "write_workload": "insert",
+      "build_ms": 4.58996,
+      "rollback_ms": 0.48658,
+      "decision": "REJECT",
+      "reason": "Membership and type precede final activity sorting. No improvement on either distribution. Maintaining activity order taxes every conversation touch.",
+      "compatibility": "Experiment on SQLite only. No package schema change.",
+      "before": {
+        "plan": [
+          "SEARCH wirechat_conversations USING INTEGER PRIMARY KEY (rowid=?)",
+          "LIST SUBQUERY 2",
+          "SEARCH wirechat_participants USING INDEX wirechat_participants_morph_idx (participantable_id=? AND participantable_type=?)",
+          "CORRELATED SCALAR SUBQUERY 1",
+          "SEARCH wirechat_actions USING INDEX wirechat_actions_target_type_idx (actionable_id=? AND actionable_type=? AND type=?)",
+          "CORRELATED SCALAR SUBQUERY 4",
+          "SEARCH wirechat_participants USING INDEX conv_part_id_type_unique (conversation_id=?)",
+          "CORRELATED SCALAR SUBQUERY 3",
+          "SEARCH wirechat_actions USING INDEX wirechat_actions_target_type_idx (actionable_id=? AND actionable_type=? AND type=?)",
+          "CORRELATED SCALAR SUBQUERY 6",
+          "SEARCH wirechat_participants USING INDEX conv_part_id_type_unique (conversation_id=? AND participantable_id=? AND participantable_type=?)",
+          "CORRELATED SCALAR SUBQUERY 5",
+          "SEARCH wirechat_actions USING INDEX wirechat_actions_target_type_idx (actionable_id=? AND actionable_type=? AND type=?)",
+          "CORRELATED SCALAR SUBQUERY 9",
+          "SEARCH wirechat_messages USING INDEX wirechat_messages_conv_date_idx (conversation_id=?)",
+          "CORRELATED SCALAR SUBQUERY 8",
+          "SEARCH wirechat_actions USING INDEX wirechat_actions_target_type_idx (actionable_id=? AND actionable_type=? AND type=?)",
+          "CORRELATED SCALAR SUBQUERY 7",
+          "SEARCH wirechat_participants USING INTEGER PRIMARY KEY (rowid=?)",
+          "USE TEMP B-TREE FOR ORDER BY"
+        ],
+        "read_ms": 65.17538,
+        "primary_ms": 65.17538,
+        "insert_500_ms": 0.41479,
+        "database_bytes": 22413312
+      },
+      "after": {
+        "plan": [
+          "SEARCH wirechat_conversations USING INTEGER PRIMARY KEY (rowid=?)",
+          "LIST SUBQUERY 2",
+          "SEARCH wirechat_participants USING INDEX wirechat_participants_morph_idx (participantable_id=? AND participantable_type=?)",
+          "CORRELATED SCALAR SUBQUERY 1",
+          "SEARCH wirechat_actions USING INDEX wirechat_actions_target_type_idx (actionable_id=? AND actionable_type=? AND type=?)",
+          "CORRELATED SCALAR SUBQUERY 4",
+          "SEARCH wirechat_participants USING INDEX conv_part_id_type_unique (conversation_id=?)",
+          "CORRELATED SCALAR SUBQUERY 3",
+          "SEARCH wirechat_actions USING INDEX wirechat_actions_target_type_idx (actionable_id=? AND actionable_type=? AND type=?)",
+          "CORRELATED SCALAR SUBQUERY 6",
+          "SEARCH wirechat_participants USING INDEX conv_part_id_type_unique (conversation_id=? AND participantable_id=? AND participantable_type=?)",
+          "CORRELATED SCALAR SUBQUERY 5",
+          "SEARCH wirechat_actions USING INDEX wirechat_actions_target_type_idx (actionable_id=? AND actionable_type=? AND type=?)",
+          "CORRELATED SCALAR SUBQUERY 9",
+          "SEARCH wirechat_messages USING INDEX wirechat_messages_conv_date_idx (conversation_id=?)",
+          "CORRELATED SCALAR SUBQUERY 8",
+          "SEARCH wirechat_actions USING INDEX wirechat_actions_target_type_idx (actionable_id=? AND actionable_type=? AND type=?)",
+          "CORRELATED SCALAR SUBQUERY 7",
+          "SEARCH wirechat_participants USING INTEGER PRIMARY KEY (rowid=?)",
+          "USE TEMP B-TREE FOR ORDER BY"
+        ],
+        "read_ms": 67.55029,
+        "primary_ms": 67.55029,
+        "insert_500_ms": 1.68108,
+        "database_bytes": 22925312
+      },
+      "incremental_bytes": 512000
+    },
+    "J1": {
+      "table": "wirechat_join_requests",
+      "candidate": "experiment_j1",
+      "columns": [
+        "joinable_id",
+        "joinable_type",
+        "status",
+        "created_at",
+        "id"
+      ],
+      "overlaps": [
+        "wirechat_join_requests_joinable_id_joinable_type_index",
+        "wirechat_join_requests_joinable_id_joinable_type_status_index"
+      ],
+      "index_type": "btree",
+      "id": "J1",
+      "engine": "SQLite 3.45.2 in memory",
+      "sample": "candidates-10000",
+      "rows": 20000,
+      "target_queries": [
+        "pending_page",
+        "pending_one",
+        "pending_count"
+      ],
+      "primary_workload": "pending_page",
+      "write_workload": "insert",
+      "build_ms": 16.12929,
+      "rollback_ms": 1.1435,
+      "decision": "IMPLEMENT",
+      "reason": "Find six pending IDs in reverse date and key order with no sort. Pay the additional cost on submission and review.",
+      "compatibility": "Native B-tree tested on SQLite, MySQL, MariaDB and PostgreSQL for the chosen group lookup.",
+      "before": {
+        "plan": [
+          "SEARCH wirechat_join_requests USING INDEX wirechat_join_requests_joinable_id_joinable_type_status_index (joinable_id=? AND joinable_type=? AND status=?)",
+          "USE TEMP B-TREE FOR ORDER BY"
+        ],
+        "read_ms": 4.59613,
+        "primary_ms": 4.59613,
+        "insert_500_ms": 2.13646,
+        "database_bytes": 22413312
+      },
+      "after": {
+        "plan": [
+          "SEARCH wirechat_join_requests USING COVERING INDEX experiment_j1 (joinable_id=? AND joinable_type=? AND status=?)"
+        ],
+        "read_ms": 0.01888,
+        "primary_ms": 0.01888,
+        "insert_500_ms": 6.8015,
+        "database_bytes": 23867392
+      },
+      "incremental_bytes": 1454080,
+      "production_name": "wirechat_join_requests_page_idx"
+    },
+    "J2": {
+      "table": "wirechat_join_requests",
+      "candidate": "experiment_j2",
+      "columns": [
+        "requester_id",
+        "requester_type",
+        "status",
+        "joinable_id"
+      ],
+      "overlaps": [
+        "wirechat_join_requests_requester_id_requester_type_index"
+      ],
+      "index_type": "btree",
+      "id": "J2",
+      "engine": "SQLite 3.45.2 in memory",
+      "sample": "candidates-10000",
+      "rows": 20000,
+      "target_queries": [
+        "pending_one"
+      ],
+      "primary_workload": "pending_one",
+      "write_workload": "insert",
+      "build_ms": 7.92392,
+      "rollback_ms": 0.82563,
+      "decision": "REJECT",
+      "reason": "The existing requester key is selective. The unrefreshed plan regresses and the wider key adds status writes.",
+      "compatibility": "Experiment on SQLite only. No package schema change.",
+      "before": {
+        "plan": [
+          "SEARCH wirechat_join_requests USING INDEX wirechat_join_requests_requester_id_requester_type_index (requester_id=? AND requester_type=?)"
+        ],
+        "read_ms": 0.0365,
+        "primary_ms": 0.0365,
+        "insert_500_ms": 2.44608,
+        "database_bytes": 22413312
+      },
+      "after": {
+        "plan": [
+          "SEARCH wirechat_join_requests USING INDEX experiment_j2 (requester_id=? AND requester_type=? AND status=? AND joinable_id=?)"
+        ],
+        "read_ms": 0.0305,
+        "primary_ms": 0.0305,
+        "insert_500_ms": 2.52996,
+        "database_bytes": 23171072
+      },
+      "incremental_bytes": 757760
+    },
+    "I1": {
+      "table": "wirechat_invites",
+      "candidate": "experiment_i1",
+      "columns": [
+        "panel_id",
+        "token"
+      ],
+      "overlaps": [
+        "wirechat_invites_panel_id_index"
+      ],
+      "index_type": "btree",
+      "id": "I1",
+      "engine": "SQLite 3.45.2 in memory",
+      "sample": "candidates-10000",
+      "rows": 10000,
+      "target_queries": [
+        "invite_tokens",
+        "invite_list"
+      ],
+      "primary_workload": "invite_tokens",
+      "write_workload": "insert",
+      "build_ms": 5.29613,
+      "rollback_ms": 0.58121,
+      "decision": "ALREADY_COVERED",
+      "reason": "The unique token is already selective. A panel prefix does not pay back its write cost.",
+      "compatibility": "Experiment on SQLite only. No package schema change.",
+      "before": {
+        "plan": [
+          "SEARCH wirechat_invites USING INDEX wirechat_invites_token_unique (token=?)",
+          "USE TEMP B-TREE FOR ORDER BY"
+        ],
+        "read_ms": 0.44171,
+        "primary_ms": 0.44171,
+        "insert_500_ms": 2.467,
+        "database_bytes": 22413312
+      },
+      "after": {
+        "plan": [
+          "SEARCH wirechat_invites USING INDEX experiment_i1 (panel_id=? AND token=?)",
+          "USE TEMP B-TREE FOR ORDER BY"
+        ],
+        "read_ms": 0.54383,
+        "primary_ms": 0.54383,
+        "insert_500_ms": 3.30846,
+        "database_bytes": 22646784
+      },
+      "incremental_bytes": 233472
+    },
+    "I2": {
+      "table": "wirechat_invites",
+      "candidate": "experiment_i2",
+      "columns": [
+        "inviteable_id",
+        "inviteable_type",
+        "panel_id",
+        "is_primary",
+        "id"
+      ],
+      "overlaps": [
+        "wirechat_invites_inviteable_id_inviteable_type_index"
+      ],
+      "index_type": "btree",
+      "id": "I2",
+      "engine": "SQLite 3.45.2 in memory",
+      "sample": "candidates-10000",
+      "rows": 10000,
+      "target_queries": [
+        "invite_list"
+      ],
+      "primary_workload": "invite_list",
+      "write_workload": "insert",
+      "build_ms": 7.60617,
+      "rollback_ms": 0.82867,
+      "decision": "REJECT",
+      "reason": "The active and additional filters do not improve materially on either ten links or 9,001 links.",
+      "compatibility": "Experiment on SQLite only. No package schema change.",
+      "before": {
+        "plan": [
+          "SEARCH wirechat_invites USING INDEX wirechat_invites_inviteable_id_inviteable_type_index (inviteable_id=? AND inviteable_type=?)"
+        ],
+        "read_ms": 0.07254,
+        "primary_ms": 0.07254,
+        "insert_500_ms": 4.14771,
+        "database_bytes": 22413312
+      },
+      "after": {
+        "plan": [
+          "SEARCH wirechat_invites USING INDEX experiment_i2 (inviteable_id=? AND inviteable_type=? AND panel_id=? AND is_primary=?)"
+        ],
+        "read_ms": 0.07225,
+        "primary_ms": 0.07225,
+        "insert_500_ms": 2.84746,
+        "database_bytes": 22925312
+      },
+      "incremental_bytes": 512000
+    },
+    "A1": {
+      "table": "wirechat_actions",
+      "candidate": "experiment_a1",
+      "columns": [
+        "actionable_id",
+        "actionable_type",
+        "type",
+        "actor_id",
+        "actor_type"
+      ],
+      "overlaps": [
+        "wirechat_actions_actionable_id_actionable_type_index",
+        "wirechat_actions_target_type_idx"
+      ],
+      "index_type": "btree",
+      "id": "A1",
+      "engine": "SQLite 3.45.2 in memory",
+      "sample": "candidates-10000",
+      "rows": 10000,
+      "target_queries": [
+        "list_sparse",
+        "last_visible",
+        "action"
+      ],
+      "primary_workload": "action",
+      "write_workload": "insert",
+      "build_ms": 4.50908,
+      "rollback_ms": 1.04979,
+      "decision": "REJECT",
+      "reason": "Existing target and kind lookup supports both actor forms. With 10,000 hides on one post the anti-join still uses that tree, and the wider key adds write work.",
+      "compatibility": "Experiment on SQLite only. No package schema change.",
+      "before": {
+        "plan": [
+          "SEARCH wirechat_actions USING INDEX wirechat_actions_target_type_idx (actionable_id=? AND actionable_type=? AND type=?)"
+        ],
+        "read_ms": 0.02108,
+        "primary_ms": 0.02108,
+        "insert_500_ms": 2.07642,
+        "database_bytes": 22413312
+      },
+      "after": {
+        "plan": [
+          "SEARCH wirechat_actions USING INDEX experiment_a1 (actionable_id=? AND actionable_type=? AND type=? AND actor_id=? AND actor_type=?)"
+        ],
+        "read_ms": 0.01854,
+        "primary_ms": 0.01854,
+        "insert_500_ms": 2.94567,
+        "database_bytes": 23330816
+      },
+      "incremental_bytes": 917504
+    },
+    "R1": {
+      "table": "wirechat_message_reactions",
+      "candidate": "experiment_r1",
+      "columns": [
+        "message_id",
+        "emoji"
+      ],
+      "overlaps": [
+        "wirechat_reaction_msg_part_unique"
+      ],
+      "index_type": "btree",
+      "id": "R1",
+      "engine": "SQLite 3.45.2 in memory",
+      "sample": "candidates-10000",
+      "rows": 10000,
+      "target_queries": [
+        "reaction"
+      ],
+      "primary_workload": "reaction",
+      "write_workload": "insert",
+      "build_ms": 2.62021,
+      "rollback_ms": 0.77608,
+      "decision": "REJECT",
+      "reason": "On a single or highly concentrated message the extra tree adds replacement work. The separate emoji histogram improves, but the live relationship loads rows, not just a histogram.",
+      "compatibility": "Experiment on SQLite only. No package schema change.",
+      "before": {
+        "plan": [
+          "SEARCH wirechat_message_reactions USING INDEX wirechat_reaction_msg_part_unique (message_id=?)",
+          "USE TEMP B-TREE FOR ORDER BY"
+        ],
+        "read_ms": 0.01679,
+        "primary_ms": 0.01679,
+        "insert_500_ms": 0.78992,
+        "database_bytes": 22413312
+      },
+      "after": {
+        "plan": [
+          "SEARCH wirechat_message_reactions USING INDEX experiment_r1 (message_id=?)",
+          "USE TEMP B-TREE FOR ORDER BY"
+        ],
+        "read_ms": 0.01642,
+        "primary_ms": 0.01642,
+        "insert_500_ms": 2.67729,
+        "database_bytes": 22589440
+      },
+      "incremental_bytes": 176128
+    },
+    "M1": {
+      "table": "wirechat_message_requests",
+      "candidate": "experiment_m1",
+      "columns": [
+        "sender_id",
+        "sender_type",
+        "status",
+        "created_at",
+        "id"
+      ],
+      "overlaps": [
+        "wirechat_message_requests_pair_index",
+        "wmr_sender_status_idx"
+      ],
+      "index_type": "btree",
+      "id": "M1",
+      "engine": "SQLite 3.45.2 in memory",
+      "sample": "requests",
+      "rows": 4000,
+      "target_queries": [
+        "request_recipient",
+        "request_sender",
+        "request_pair",
+        "request_last",
+        "request_total"
+      ],
+      "primary_workload": "request_sender",
+      "write_workload": "insert",
+      "build_ms": 2.2825,
+      "rollback_ms": 0.60517,
+      "decision": "DEFER",
+      "reason": "The sender queue can save a sort, but the bidirectional total barely changes. The pair still uses its existing path. Each review updates the wider key.",
+      "compatibility": "Experiment on SQLite only. No package schema change.",
+      "before": {
+        "plan": [
+          "SEARCH wirechat_message_requests USING INDEX wmr_sender_status_idx (sender_id=? AND sender_type=? AND status=?)",
+          "CORRELATED SCALAR SUBQUERY 1",
+          "SEARCH wirechat_conversations USING INTEGER PRIMARY KEY (rowid=?)",
+          "USE TEMP B-TREE FOR ORDER BY"
+        ],
+        "read_ms": 0.292,
+        "primary_ms": 0.292,
+        "insert_500_ms": 2.59583,
+        "database_bytes": 55697408
+      },
+      "after": {
+        "plan": [
+          "SEARCH wirechat_message_requests USING INDEX experiment_m1 (sender_id=? AND sender_type=? AND status=?)",
+          "CORRELATED SCALAR SUBQUERY 1",
+          "SEARCH wirechat_conversations USING INTEGER PRIMARY KEY (rowid=?)"
+        ],
+        "read_ms": 0.20688,
+        "primary_ms": 0.20688,
+        "insert_500_ms": 4.52579,
+        "database_bytes": 55930880
+      },
+      "incremental_bytes": 233472
+    },
+    "M2": {
+      "table": "wirechat_message_requests",
+      "candidate": "experiment_m2",
+      "columns": [
+        "recipient_id",
+        "recipient_type",
+        "status",
+        "created_at",
+        "id"
+      ],
+      "overlaps": [
+        "wmr_recipient_status_idx"
+      ],
+      "index_type": "btree",
+      "id": "M2",
+      "engine": "SQLite 3.45.2 in memory",
+      "sample": "requests",
+      "rows": 4000,
+      "target_queries": [
+        "request_recipient",
+        "request_sender",
+        "request_pair",
+        "request_last",
+        "request_total"
+      ],
+      "primary_workload": "request_recipient",
+      "write_workload": "insert",
+      "build_ms": 1.81404,
+      "rollback_ms": 0.48942,
+      "decision": "DEFER",
+      "reason": "The recipient list gains a fraction of a millisecond on the XL inbox. The mixed predicate benefits little. Measure concentrated queues and paging before imposing this cost.",
+      "compatibility": "Experiment on SQLite only. No package schema change.",
+      "before": {
+        "plan": [
+          "SEARCH wirechat_message_requests USING INDEX wmr_recipient_status_idx (recipient_id=? AND recipient_type=? AND status=?)",
+          "CORRELATED SCALAR SUBQUERY 1",
+          "SEARCH wirechat_conversations USING INTEGER PRIMARY KEY (rowid=?)",
+          "USE TEMP B-TREE FOR ORDER BY"
+        ],
+        "read_ms": 0.34008,
+        "primary_ms": 0.34008,
+        "insert_500_ms": 2.51867,
+        "database_bytes": 55697408
+      },
+      "after": {
+        "plan": [
+          "SEARCH wirechat_message_requests USING INDEX experiment_m2 (recipient_id=? AND recipient_type=? AND status=?)",
+          "CORRELATED SCALAR SUBQUERY 1",
+          "SEARCH wirechat_conversations USING INTEGER PRIMARY KEY (rowid=?)"
+        ],
+        "read_ms": 0.19238,
+        "primary_ms": 0.19238,
+        "insert_500_ms": 4.47875,
+        "database_bytes": 55930880
+      },
+      "incremental_bytes": 233472
+    },
+    "S1": {
+      "table": "wirechat_messages",
+      "candidate": "experiment_s1",
+      "columns": [
+        "reply_id"
+      ],
+      "overlaps": [
+        "wirechat_messages_reply_idx"
+      ],
+      "index_type": "btree where reply_id is not null",
+      "id": "S1",
+      "engine": "SQLite 3.45.2 in memory",
+      "sample": "0",
+      "rows": 50000,
+      "target_queries": [
+        "reply_lookup",
+        "cascade"
+      ],
+      "primary_workload": "cascade",
+      "write_workload": "plain_500",
+      "build_ms": 2.91121,
+      "rollback_ms": 0.49267,
+      "decision": "DEFER",
+      "reason": "An analyzed all-null key can scan during cascades. One distinct reply restored a search here. Avoid a second persistent reply tree in ordinary deployments. The destructive SQLite teardown uses a temporary partial path only.",
+      "compatibility": "Partial path applies to SQLite only in the fixture. The dense key is retained.",
+      "before": {
+        "plan": [
+          "SEARCH wirechat_messages USING INTEGER PRIMARY KEY (rowid=?)",
+          "SEARCH wirechat_message_reactions USING COVERING INDEX wirechat_reaction_msg_part_unique (message_id=?)",
+          "SCAN wirechat_messages USING COVERING INDEX wirechat_messages_reply_idx"
+        ],
+        "read_ms": 2.83763,
+        "primary_ms": 127.35271,
+        "insert_500_ms": 2.26771,
+        "database_bytes": 3792896
+      },
+      "after": {
+        "plan": [
+          "SEARCH wirechat_messages USING INTEGER PRIMARY KEY (rowid=?)",
+          "SEARCH wirechat_message_reactions USING COVERING INDEX wirechat_reaction_msg_part_unique (message_id=?)",
+          "SEARCH wirechat_messages USING COVERING INDEX experiment_s1 (reply_id=?)"
+        ],
+        "read_ms": 0.01238,
+        "primary_ms": 0.49421,
+        "insert_500_ms": 1.907,
+        "database_bytes": 3796992
+      },
+      "incremental_bytes": 4096
+    }
+  },
+  "retained": [
+    "wirechat_messages_conv_date_idx",
+    "wirechat_messages_reply_idx",
+    "wirechat_actions_target_type_idx",
+    "wirechat_messages_participant_idx",
+    "wirechat_reactions_participant_idx",
+    "wirechat_participants_morph_idx",
+    "wirechat_groups_conv_idx"
+  ],
+  "preserved_secondary_count": 41,
+  "removed": [],
+  "deferred_schema": [
+    "unique group parent and FK",
+    "morph ID conversions",
+    "timestamp precision",
+    "drop settings owner index",
+    "global participant marker index",
+    "unread counters and last-message projections"
+  ]
+}

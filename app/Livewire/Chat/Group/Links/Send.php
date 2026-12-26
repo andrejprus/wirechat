@@ -100,9 +100,9 @@ class Send extends ModalComponent
     {
         $this->authorizeSendAccess();
 
-        if ($this->selectedMembers->contains(fn ($member) => (string) $member->getKey() === (string) $id && $member->getMorphClass() === $class)) {
+        if ($this->selectedMembers->contains(fn ($member) => $this->matchesPanelSearchResult($member, $id, $class))) {
             $this->selectedMembers = $this->selectedMembers
-                ->reject(fn ($member) => (string) $member->getKey() === (string) $id && $member->getMorphClass() === $class)
+                ->reject(fn ($member) => $this->matchesPanelSearchResult($member, $id, $class))
                 ->values();
 
             return;
@@ -293,6 +293,7 @@ class Send extends ModalComponent
     protected function authorizeSendAccess(): void
     {
         abort_unless($this->panel()->hasGroupInvitations(), 404);
+        abort_unless(Access::createChats(auth()->user()), 403, __('wirechat::errors.cannot_create_chats'));
         $this->authParticipant = $this->conversation->participant(auth()->user());
 
         // Checks membership as well: a removed member keeps the dialog open.

@@ -11,7 +11,6 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\MorphOne;
 use Illuminate\Database\Eloquent\Relations\MorphToMany;
 use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\Storage;
 use Throwable;
 use Wirechat\Wirechat\Enums\ConversationType;
 use Wirechat\Wirechat\Enums\MessageRequestStatus;
@@ -445,45 +444,29 @@ trait InteractsWithWirechat
         // abort if is not allowed to create new groups
         abort_unless(Access::createGroups($this), 403, __('wirechat::errors.cannot_create_groups'));
 
-        // Otherwise, create a new conversation
         $conversation = Wirechat::conversationModel();
-        $conversation->type = ConversationType::GROUP;
-        $conversation->save();
 
-        // create room
-        $group = $conversation->group()->create([
-            'name' => $name,
-            'description' => $description,
-        ]);
-
-        // create and save photo is present
-        if ($photo) {
-            // save photo to disk
-            $path = $photo->store(Wirechat::storage()->attachmentsDirectory(), Wirechat::storage()->disk());
-
-            // create attachment
-            $group->cover()->create([
-                'file_path' => $path,
-                'file_name' => basename($path),
-                'original_name' => $photo->getClientOriginalName(),
-                'mime_type' => Wirechat::attachmentModelClass()::resolveMimeType(
-                    $photo,
-                    $path,
-                    Wirechat::storage()->disk()
-                ),
-                'url' => Storage::disk(Wirechat::storage()->disk())->url($path),
+        return $conversation->getConnection()->transaction(function () use ($conversation, $name, $description, $photo) {
+            $conversation->type = ConversationType::GROUP;
+            $conversation->save();
+            $group = $conversation->group()->create([
+                'name' => $name,
+                'description' => $description,
             ]);
-        }
 
-        // create participant as owner
-        Wirechat::participantModelClass()::create([
-            'conversation_id' => $conversation->id,
-            'participantable_id' => $this->id,
-            'participantable_type' => $this->getMorphClass(),
-            'role' => ParticipantRole::OWNER,
-        ]);
+            if ($photo) {
+                $group->storeCoverPhoto($photo);
+            }
 
-        return $conversation;
+            Wirechat::participantModelClass()::create([
+                'conversation_id' => $conversation->getKey(),
+                'participantable_id' => $this->getKey(),
+                'participantable_type' => $this->getMorphClass(),
+                'role' => ParticipantRole::OWNER,
+            ]);
+
+            return $conversation;
+        });
     }
 
     /**

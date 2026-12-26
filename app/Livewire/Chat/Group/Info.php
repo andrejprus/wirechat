@@ -2,15 +2,11 @@
 
 namespace Wirechat\Wirechat\Livewire\Chat\Group;
 
-use Illuminate\Support\Facades\Storage;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\On;
 use Livewire\WithFileUploads;
 use PDOException;
-use RuntimeException;
-use Throwable;
 use Wirechat\Wirechat\Enums\ParticipantRole;
-use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Jobs\DeleteConversationJob;
 use Wirechat\Wirechat\Livewire\Chat\Chat;
 use Wirechat\Wirechat\Livewire\Chats\Chats;
@@ -209,11 +205,10 @@ class Info extends ModalComponent
 
         abort_unless($this->conversation->isGroup(), 405);
         $this->authorizeEditGroupInfo();
-        // delete photo from group
-
-        $this->group?->cover()->first()?->delete();
+        $this->conversation->group?->cover()->first()?->delete();
 
         $this->reset('photo');
+        $this->resetValidation('photo');
         $this->cover_url = null;
 
         $this->refreshViewsOfTheGroup();
@@ -233,49 +228,21 @@ class Info extends ModalComponent
             'photo' => 'image|max:12024|nullable|mimes:png,jpg,jpeg,webp',
         ]);
 
-        // create and save photo is present
-        if ($photo) {
-
-            // The current photo goes only once the new one is stored and saved.
-            $previous = $this->conversation->group?->cover()->get();
-            $disk = Storage::disk(Wirechat::storage()->disk());
-            // save photo to disk
-            $path = $photo->store(Wirechat::storage()->attachmentsDirectory(), Wirechat::storage()->disk());
-
-            // Livewire returns the path whether or not the disk wrote the file.
-            if ($path === false || ! $disk->exists($path)) {
-                throw new RuntimeException('Unable to store a group photo.');
-            }
-
-            try {
-                $url = $disk->url($path);
-                // create attachment
-                $cover = $this->conversation->group?->cover()?->create([
-                    'file_path' => $path,
-                    'file_name' => basename($path),
-                    'original_name' => $photo->getClientOriginalName(),
-                    'mime_type' => Wirechat::attachmentModelClass()::resolveMimeType(
-                        $photo,
-                        $path,
-                        Wirechat::storage()->disk()
-                    ),
-                    'url' => $url,
-                ]);
-            } catch (Throwable $exception) {
-                $disk->delete($path);
-
-                throw $exception;
-            }
-
-            $previous?->each->delete();
-            $this->conversation->group?->unsetRelation('cover');
-
-            $this->cover_url = $cover?->thumbnailUrl('large', $this->panel()) ?? $url;
-            $this->reset('photo');
-
-            $this->refreshViewsOfTheGroup();
+        if (! $photo) {
+            return;
         }
 
+        // Keep the existing cover until both the upload and its attachment are saved.
+        $group = $this->conversation->group;
+        $previous = $group->cover()->get();
+        $cover = $group->storeCoverPhoto($photo);
+        $previous->each->delete();
+        $group->unsetRelation('cover');
+
+        $this->cover_url = $cover->thumbnailUrl('large', $this->panel()) ?? $cover->url;
+        $this->reset('photo');
+
+        $this->refreshViewsOfTheGroup();
     }
 
     /** The chat and the chat list show the name and photo; this dialog renders anyway. */

@@ -17,6 +17,7 @@ use Wirechat\Wirechat\Enums\Actions;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Livewire\Chat\Chat;
 use Wirechat\Wirechat\Livewire\Chat\Group\Join\Requests;
+use Wirechat\Wirechat\Livewire\Chat\Group\Members\Members;
 use Wirechat\Wirechat\Livewire\Chat\Group\Members\PastMembers;
 use Wirechat\Wirechat\Livewire\Chats\Chats;
 use Wirechat\Wirechat\Models\Conversation;
@@ -147,10 +148,18 @@ class EngineReadTest extends TestCase
         $this->assertTrue($item->lastMessage->sendable->is($writer));
         $this->assertSame(21, (int) $item->unread_messages_count);
         $this->assertSame(1, (int) $item->has_unread_messages);
+        $this->exerciseReadMarkers($group, $me, $reader);
         $status = $item->lastMessage->setRelation('conversation', $group->fresh(['participants']));
         $this->assertFalse($status->readBy($me));
-        $history = (new MessageHistory($group))->before(now()->subSeconds(12), $ids[11])->latest()->latest('id')->limit(10);
+        $pages = new MessageHistory($group);
+        $cutoff = now()->subSeconds(12);
+        $history = $pages->before($cutoff, $ids[11])->latest()->latest('id')->limit(10);
         $this->assertSame(range(10, 1), $history->get()->modelKeys());
+        // Post 24 was imported with an earlier timestamp. Posts 22 and 23
+        // are invisible to this reader and must stay out of both newer pages.
+        $this->assertSame([...range(10, 1), $ids[24]], $pages->olderPage($cutoff, $ids[11], 12)->modelKeys());
+        $this->assertSame(range(12, 21), $pages->newerPage($cutoff, $ids[11], 12)->modelKeys());
+        $this->assertSame(range(11, 21), $pages->newerPage($cutoff, $ids[11], 12, inclusive: true)->modelKeys());
 
         $plans = [];
         foreach (['list' => $list, 'history' => $history] as $operation => $query) {
@@ -210,6 +219,38 @@ class EngineReadTest extends TestCase
         }
     }
 
+    private function exerciseReadMarkers(Conversation $conversation, User $viewer, Participant $reader): void
+    {
+        $original = $reader->conversation_read_at;
+        $check = function (User $account, int $expected) use ($conversation): void {
+            $row = Conversation::query()->select('id')->whereKey($conversation->getKey())
+                ->withUnreadCountFor($account, 'pending_count')
+                ->withUnreadExistsFor($account, 'has_pending')->sole();
+
+            $this->assertSame($expected, $row->getUnreadCountFor($account));
+            $this->assertSame($expected, (int) $row->pending_count);
+            $this->assertSame($expected > 0 ? 1 : null, $row->has_pending === null ? null : (int) $row->has_pending);
+        };
+
+        try {
+            // A null marker includes the old import. Post 20 is exactly at
+            // the next marker and only post 21 remains visible after it.
+            $reader->update(['conversation_read_at' => null]);
+            $check($viewer, 22);
+            $reader->update(['conversation_read_at' => now()->subSeconds(3)]);
+            $check($viewer, 1);
+            $reader->update(['conversation_read_at' => now()]);
+            $check($viewer, 0);
+
+            $outsider = User::factory()->create();
+            $this->actingAs($outsider);
+            $check($outsider, 0);
+        } finally {
+            $this->actingAs($viewer);
+            $reader->update(['conversation_read_at' => $original]);
+        }
+    }
+
     private function exerciseGroupQueries(Conversation $conversation, User $me): void
     {
         $panel = testPanelProvider()->groupInvitations()->registerRoutes(true);
@@ -232,6 +273,15 @@ class EngineReadTest extends TestCase
         $returning->update(['exited_at' => null]);
         $past->call('loadMore')->assertCount('pastMembers', 11)->assertSet('canLoadMore', false);
         $this->assertNotContains($returning->id, $past->get('pastMembers')->modelKeys());
+
+        $members = Livewire::test(Members::class, ['conversation' => $conversation->fresh()]);
+        $visible = $members->get('participants')->modelKeys();
+        $this->assertContains($returning->id, $visible);
+        $members->call('$refresh')->assertOk();
+        $this->assertSame($visible, $members->get('participants')->modelKeys());
+        $returning->update(['exited_at' => now()]);
+        $members->call('$refresh')->assertCount('participants', count($visible) - 1);
+        $this->assertNotContains($returning->id, $members->get('participants')->modelKeys());
 
         $link = $group->inviteLinks()->create([
             'panel_id' => $panel->getId(), 'token' => 'Aa'.Str::random(30),

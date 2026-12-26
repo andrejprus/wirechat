@@ -126,6 +126,10 @@
                 } finally {
                     this.saving = false;
                 }
+
+                // Firefox can leave focus on the submit button when it is disabled.
+                // Wait for Livewire to render the error before focusing the field.
+                this.$nextTick(() => this.$root.querySelector('[aria-invalid="true"]')?.focus());
             },
         };
     };

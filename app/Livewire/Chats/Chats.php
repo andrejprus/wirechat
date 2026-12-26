@@ -22,8 +22,10 @@ use Wirechat\Wirechat\Livewire\Concerns\Widget;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Panel;
 use Wirechat\Wirechat\Queries\ParticipantSearch;
+use Wirechat\Wirechat\Support\Access;
 use Wirechat\Wirechat\Support\Enums\UnreadIndicatorType;
 use Wirechat\Wirechat\Support\Like;
+use Wirechat\Wirechat\View\Composers\ChatsHeader;
 
 /**
  * @property-read Authenticatable|null $auth
@@ -95,6 +97,12 @@ class Chats extends Component
 
     /** How many chats the next reload from the top fetches, so a refresh keeps those loaded. */
     protected int $reloadDepth = 0;
+
+    #[Locked]
+    public ?string $headerSignature = null;
+
+    /** Preserve a host render()'s own collection on root renders only. */
+    private ?iterable $rootConversations = null;
 
     public function mount(): void
     {
@@ -405,6 +413,7 @@ class Chats extends Component
 
         $this->loadConversationIds();
         unset($this->conversations);
+        $this->refreshResults('loadMore');
     }
 
     public function updatedSearch($value): void
@@ -413,6 +422,45 @@ class Chats extends Component
 
         // Other results: start again from the first page.
         $this->hardRefresh();
+        $this->refreshResults('$commit');
+    }
+
+    /** Search commits and paging share the same request queue as incoming events. */
+    private function refreshResults(string $method): void
+    {
+        $updates = $method === '$commit' ? ['search', 'selectedConversationId'] : ['selectedConversationId'];
+        if (static::class !== self::class || $this->headerSignature === null
+            || ! $this->requestCanRenderIsland([$method], $updates)) {
+            return;
+        }
+
+        $this->initialize();
+        if ($this->headerSignature !== ChatsHeader::signature($this)
+            || $this->conversations->count() !== count($this->conversationIds)) {
+            return;
+        }
+
+        $this->renderIsland('conversation-results', with: ['onlyResults' => true]);
+    }
+
+    protected function wirechatViewData(array $data): array
+    {
+        // A missing compiled island can make Livewire call render() just to
+        // resolve the parent path. Only an actual root replaces the header.
+        $this->headerSignature = null;
+        $this->rootConversations = $data['conversations'] ?? null;
+
+        return [];
+    }
+
+    /** Published roots without this include retain their ordinary render. */
+    protected function conversationResults(bool $onlyResults): array
+    {
+        if ($onlyResults) {
+            $this->skipRender();
+        }
+
+        return ['conversations' => $this->rootConversations ?? $this->conversations];
     }
 
     private function normalizeSearch(): void
@@ -490,7 +538,8 @@ class Chats extends Component
             $this->heading = $this->panel()?->getHeading();
         }
 
-        $this->createChatAction ??= $this->panel()?->hasCreateChatAction();
+        $this->createChatAction = ($this->createChatAction ?? $this->panel()?->hasCreateChatAction())
+            && Access::createChats($this->auth);
 
         $this->chatsSearch ??= $this->panel()?->hasChatsSearch();
 

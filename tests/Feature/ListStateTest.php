@@ -5,8 +5,11 @@ use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Livewire\Features\SupportLockedProperties\CannotUpdateLockedPropertyException;
 use Livewire\Livewire;
+use Symfony\Component\Process\ExecutableFinder;
+use Symfony\Component\Process\Process;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Livewire\Chats\Chats;
 use Wirechat\Wirechat\Livewire\Chats\Requests;
@@ -95,6 +98,21 @@ it('refreshes enabled list actions without overwriting explicit host choices', f
     testPanelProvider()->createChatAction(false)->redirectToHomeAction(false);
     $list->call('$refresh')->assertDontSeeHtml('id="open-new-chat-modal-button"')->assertDontSeeHtml('id="redirect-button"');
     $custom->call('$refresh')->assertSeeHtml('id="open-new-chat-modal-button"')->assertDontSeeHtml('id="redirect-button"');
+});
+
+it('honors policy changes on both creation buttons', function () {
+    testPanelProvider()->createChatAction()->createGroupAction();
+    $allow = true;
+    Gate::before(function ($user, string $ability) use (&$allow) {
+        return ! $allow && in_array($ability, ['createChats', 'createGroups'], true) ? false : null;
+    });
+
+    $list = Livewire::actingAs(User::factory()->create())->test(Chats::class)
+        ->assertSeeHtml('id="open-new-chat-modal-button"')->assertSeeHtml('id="open-new-group-modal-button"');
+    $allow = false;
+    $list->call('$refresh')->assertDontSeeHtml('id="open-new-chat-modal-button"')->assertDontSeeHtml('id="open-new-group-modal-button"');
+    $allow = true;
+    $list->call('$refresh')->assertSeeHtml('id="open-new-chat-modal-button"')->assertSeeHtml('id="open-new-group-modal-button"');
 });
 
 it('leaves pending handoffs to their intended panel and consumes them only once', function () {
@@ -265,4 +283,38 @@ it('uses one pair of selection listeners per list and stable keys across a previ
     $list->dispatch('refresh')->assertSee('Latest preview');
     preg_match_all('/wire:key="(conversation-em-[^"]+)"/', $list->html(), $updated);
     expect($updated[1])->toBe($keys[1]);
+});
+
+it('keeps selection local to the widget that opened the dialog', function () {
+    $node = (new ExecutableFinder)->find('node');
+    if ($node === null) {
+        $this->markTestSkipped('Node is needed to exercise the rendered list controller.');
+    }
+
+    $list = Livewire::actingAs(User::factory()->create())->test(Chats::class, ['widget' => true]);
+    preg_match('/x-data="([^"]+)"/', $list->html(), $controller);
+    $script = 'const list = '.html_entity_decode($controller[1]).";\n".<<<'JS'
+        const assert = require('node:assert/strict');
+        const ownWidget = { getAttribute: name => name === 'wire:id' ? 'first' : null };
+        list.$root = { closest: () => ownWidget };
+        list.$wire = { panel: 'test' };
+        function select(id, args = {}, source = null, conversation = id) {
+            list.selectConversation({ target: { closest: () => source }, detail: { conversation, arguments: args } }, id);
+        }
+        select(1, {}, ownWidget);
+        select(2, {}, {});
+        select(3, { panel: 'other' });
+        select(4, { widgetId: 'second' });
+        assert.equal(list.$wire.selectedConversationId, 1);
+        select('a-uuid', { widgetId: 'first' });
+        select(null, {}, ownWidget, 1);
+        assert.equal(list.selectedConversationId, 'a-uuid');
+        select(null, {}, ownWidget, 'a-uuid');
+        assert.equal(list.$wire.selectedConversationId, null);
+        select(5);
+        assert.equal(list.selectedConversationId, 5);
+        JS;
+
+    (new Process([$node, '--eval', $script]))->mustRun();
+    $list->assertSeeHtml("widgetId: \$el.closest('[data-wc-widget]')");
 });

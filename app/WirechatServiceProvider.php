@@ -4,6 +4,7 @@ namespace Wirechat\Wirechat;
 
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Contracts\Auth\Access\Gate;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Router;
 use Illuminate\Support\Facades\Blade;
@@ -59,6 +60,7 @@ use Wirechat\Wirechat\Services\ColorService;
 use Wirechat\Wirechat\Services\WirechatEncryption;
 use Wirechat\Wirechat\Services\WirechatService;
 use Wirechat\Wirechat\Services\WirechatSettingsManager;
+use Wirechat\Wirechat\Support\Access;
 use Wirechat\Wirechat\Support\Color;
 use Wirechat\Wirechat\Support\InviteLookups;
 use Wirechat\Wirechat\Support\LiveUpdates;
@@ -343,6 +345,7 @@ class WirechatServiceProvider extends ServiceProvider
             'chat.group.links.create',
             'chat.group.members.add',
             'chat.group.members.list',
+            'chats.chats',
             'chats.requests',
             'chats.settings.index',
             'chats.settings.security-privacy',
@@ -411,137 +414,22 @@ class WirechatServiceProvider extends ServiceProvider
      */
     public static function renderAssets(Panel|string|null $panel = null): string
     {
-        if (! auth()->check()) {
+        $currentPanel = self::directivePanel($panel);
+        $viewer = $currentPanel ? $currentPanel->auth() : auth()->user();
+
+        if (! $viewer || ($currentPanel && ! Access::panel($viewer, $currentPanel))) {
             return '';
         }
 
-        $currentPanel = self::directivePanel($panel);
-
         $script = '';
-
-        if ($currentPanel?->hasWebPushNotifications()) {
+        if ($viewer instanceof Model && $currentPanel?->hasWebPushNotifications() && $currentPanel->hasBroadcasting()) {
             $panelId = $currentPanel->getId();
-            $userId = auth()->id();
-            $encodedType = MorphClassResolver::encode(auth()->user()?->getMorphClass());
-            $privatePreviewDisabledTitle = json_encode(__('wirechat::chats.settings.notifications.preview_disabled.private_title'), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
-            $privatePreviewDisabledBody = json_encode(__('wirechat::chats.settings.notifications.preview_disabled.private_body'), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
-            $groupPreviewDisabledBody = json_encode(__('wirechat::chats.settings.notifications.preview_disabled.group_body'), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
-            $groupNotificationFallbackTitle = json_encode(__('wirechat::chat.group.invite_link.page.labels.group_fallback'), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
-
-            $fallbackSenderName = json_encode(__('wirechat::chat.labels.user'), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
-
-            $script = <<<HTML
-                         <script>
-                            (function () {
-                              // Runs again on wire:navigate, when DOMContentLoaded and load are long over.
-                              const start = function() {
-                                const listenerKey = "{$panelId}.{$encodedType}.{$userId}";
-                                window.wirechatNotificationListeners ??= {};
-                                if (window.wirechatNotificationListeners[listenerKey]) return;
-
-                                if ('serviceWorker' in navigator) {
-                                    const register = async () => {
-                                        try {
-                                            const registrations = await navigator.serviceWorker.getRegistrations();
-
-                                            // Remove any old Wirechat SW
-                                            const oldSw = registrations.find(reg =>
-                                                reg.active?.scriptURL.includes("{$currentPanel->getServiceWorkerPath()}")
-                                            );
-                                            if (oldSw) await oldSw.unregister();
-
-                                            // Register the current SW
-                                            await navigator.serviceWorker.register("{$currentPanel->getServiceWorkerPath()}");
-                                            console.log('Wirechat Service Worker registered/updated');
-                                        } catch (err) {
-                                            console.error('Wirechat Service Worker registration failed:', err);
-                                        }
-                                    };
-
-                                    document.readyState === 'complete' ? register() : window.addEventListener('load', register, { once: true });
-                                }
-
-                                Echo.private(`{$panelId}.participant.{$encodedType}.{$userId}`)
-                                    .listen('.Wirechat\\\\Wirechat\\\\Events\\\\NotifyParticipant', (e) => {
-                                        if (window.Livewire) {
-                                            if (e.is_request) {
-                                                window.Livewire.dispatch('refresh-requests');
-                                            } else {
-                                                window.Livewire.dispatch('refresh-chats');
-                                            }
-                                        }
-
-                                        if (e.redirect_url && !e.is_request && e.redirect_url !== window.location.href && e.notification?.enabled !== false) {
-                                            if (Notification.permission === 'granted') {
-                                                showNotification(e);
-                                            } else if (Notification.permission !== 'denied') {
-                                                Notification.requestPermission().then(permission => {
-                                                    if (permission === 'granted') {
-                                                        showNotification(e);
-                                                    }
-                                                });
-                                            }
-                                        }
-                                });
-
-                                window.wirechatNotificationListeners[listenerKey] = true;
-
-                                function showNotification(e) {
-                                    const senderName = e.message.sendable?.wirechat_name || {$fallbackSenderName};
-                                    const showPreview = e.notification?.show_preview !== false;
-                                    const privatePreviewDisabledTitle = {$privatePreviewDisabledTitle};
-                                    const privatePreviewDisabledBody = {$privatePreviewDisabledBody};
-                                    const groupPreviewDisabledBody = {$groupPreviewDisabledBody};
-                                    const groupNotificationFallbackTitle = {$groupNotificationFallbackTitle};
-
-                                    let title = senderName;
-                                    let body  = showPreview ? (e.message.body || '') : privatePreviewDisabledBody.replace(':sender', senderName);
-                                    let icon  = e.message.sendable?.wirechat_avatar_url;
-
-                                    if (e.message.conversation.type === 'group') {
-                                        title = e.notification?.conversation_name || e.message.conversation?.group?.name || groupNotificationFallbackTitle;
-                                        body  = showPreview ? senderName + ': ' + (e.message.body || '') : groupPreviewDisabledBody.replace(':sender', senderName);
-                                        icon  = e.notification?.conversation_avatar_url || e.message.conversation?.group?.cover_url;
-                                    } else if (!showPreview) {
-                                        title = privatePreviewDisabledTitle;
-                                    }
-
-                                    const options = {
-                                        body: body,
-                                        icon: icon,
-                                        tag: 'wirechat-notification-' + e.message.conversation_id,
-                                        renotify: true,
-                                        data: {
-                                            url: e.redirect_url,
-                                            type: 'SHOW_NOTIFICATION',
-                                            tab:`{$panelId}-wirechat-tab`,
-                                            tag: 'wirechat-notification-' + e.message.conversation_id
-                                        }
-                                    };
-
-                                    // Browsers throw a TypeError when `silent` is combined with `vibrate`.
-                                    if (e.notification?.sound === false) {
-                                        options.silent = true;
-                                    } else {
-                                        options.vibrate = [200, 100, 200];
-                                    }
-
-                                    if ('serviceWorker' in navigator && navigator.serviceWorker.controller) {
-                                        navigator.serviceWorker.controller.postMessage({
-                                            type: 'SHOW_NOTIFICATION',
-                                            title: title,
-                                            options: options
-                                        });
-                                    } else {
-                                        new Notification(title, options);
-                                    }
-                                }
-                              };
-
-                              document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', start) : start();
-                            })();
-                         </script>
-                      HTML;
+            $encodedType = MorphClassResolver::encode($viewer->getMorphClass());
+            $script = view('wirechat::components.notifications', [
+                'channel' => "{$panelId}.participant.{$encodedType}.{$viewer->getKey()}",
+                'panelId' => $panelId,
+                'serviceWorkerPath' => $currentPanel->getServiceWorkerPath(),
+            ])->render();
         }
 
         return Blade::render('@livewire("wirechat.modal")')."\n"

@@ -10,6 +10,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Theming variables
+- Form controls, the range input, scrollbars and the settings window read optional `--wc-*` CSS variables, so a host can restyle them without rebuilding. The panel colours are also available as utilities, such as `bg-wc-light-primary`. The default look is unchanged. See [the list](docs/DESIGN_SYSTEM.md#variables). Rebuild styles after updating.
+
 ### Sending a like
 - The like and the conversation's new position are saved in one transaction: if the second fails, no message is left behind. It is broadcast after the commit, also inside a caller's transaction.
 
@@ -19,8 +22,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Settings
 
 - The [settings window](docs/SETTINGS.md) now supports localized search, direct links to controls and keyboard navigation. It centers on desktop, fills a small screen and stays inside embedded chat.
-- The accompanying application adds name and photo editing, local cropping, undo and a device appearance choice. Language selection and logout remain application features. The package continues to use the host's profile accessors.
-- Chat avatars track the rendered image, including a return to the fallback icon after a photo is removed on a Livewire update.
+- The accompanying application adds name and photo editing, local cropping, undo and a device appearance choice. An outdated tab cannot replace a more recent name or photo. Language selection and logout remain application features. The package continues to use the host's profile accessors.
+- Chat avatars show the fallback icon while a new photo loads and after a photo is removed on a Livewire update.
+- Back and Escape return focus to the selected result even when a section takes longer to appear. Opening a result with Enter preserves focus in the search field on return.
 - Settings pages recheck panel availability on every update. Call `parent::hydrate()` in overrides of `SettingsPage::hydrate()`. Panels with broadcasting disabled skip Echo subscriptions for the list, conversation and message requests.
 - Merge published settings and avatar views and translations and rebuild styles. The package settings require no database migration. The local application uses PHP GD for photo uploads and adds a [guarded repair for older users tables](docs/SETTINGS.md#profile-photos).
 
@@ -34,6 +38,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Single-conversation counts now recheck the active participant and read marker, including after a second session reads the chat or the participant leaves. This can add a scalar lookup when the caller supplied a loaded participant. List badges use the projected count or existence field. Message read status stops at the first unread row.
 - Conversation discovery starts from active memberships. History and replies share author and attachment batches. Group invitation previews, notification recipients and group selection reads are batched. Former-member pages keep their place when a member rejoins.
 - Dismissing a UUID conversation now avoids comparing its key with an integer action target on MySQL, MariaDB and PostgreSQL. This prevents a failed delete or removal of another target's action. SQLite continues to clean up exact UUID matches.
+- The group member list checks the restored page against active memberships and reuses the visible actor for rendering. Searching without that actor still checks their actual membership and group permissions.
 - [Phase 06](docs/audit/phase-06/README.md) records the SQL and hydration budgets and the separate MariaDB repeatable-read limitation.
 - The preview of a chat and of a message request is the newest message of its history, by `created_at` and then by key. It was the message with the highest key, so imported older messages could take its place. `Conversation::lastMessage()` follows the same order; reading it lazily on a very long chat costs about twice as much as before.
 - The chat list and message requests find that message by looking backwards from the newest one instead of reading the whole history. New: `Conversation::scopeWithLastMessageId()` and `Conversation::loadLastMessages()`. An application model that overrides `lastMessage()` has its relation loaded as before.

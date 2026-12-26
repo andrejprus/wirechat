@@ -1,0 +1,112 @@
+{"size":100000,"analyzed":false,"action":"before","plan":"SEARCH wirechat_messages USING INDEX wirechat_messages_conv_date_idx (conversation_id=? AND created_at<?)","run":1,"ms":1.714}
+{"size":100000,"analyzed":false,"action":"before","plan":"SEARCH wirechat_messages USING INDEX wirechat_messages_conv_date_idx (conversation_id=? AND created_at<?)","run":2,"ms":1.644}
+{"size":100000,"analyzed":false,"action":"before","plan":"SEARCH wirechat_messages USING INDEX wirechat_messages_conv_date_idx (conversation_id=? AND created_at<?)","run":3,"ms":1.31}
+{"size":100000,"analyzed":false,"action":"before","plan":"SEARCH wirechat_messages USING INDEX wirechat_messages_conv_date_idx (conversation_id=? AND created_at<?)","run":4,"ms":1.162}
+{"size":100000,"analyzed":false,"action":"before","plan":"SEARCH wirechat_messages USING INDEX wirechat_messages_conv_date_idx (conversation_id=? AND created_at<?)","run":5,"ms":1.477}
+{"size":100000,"analyzed":false,"action":"before","plan":"SEARCH wirechat_messages USING INDEX wirechat_messages_conv_date_idx (conversation_id=? AND created_at<?)","run":6,"ms":1.534}
+{"size":100000,"analyzed":false,"action":"before","plan":"SEARCH wirechat_messages USING INDEX wirechat_messages_conv_date_idx (conversation_id=? AND created_at<?)","run":7,"ms":1.808}
+{"size":100000,"analyzed":false,"action":"after","plan":"SEARCH wirechat_messages USING INDEX wirechat_messages_conv_date_idx (conversation_id=? AND created_at>?)","run":1,"ms":1.389}
+{"size":100000,"analyzed":false,"action":"after","plan":"SEARCH wirechat_messages USING INDEX wirechat_messages_conv_date_idx (conversation_id=? AND created_at>?)","run":2,"ms":1.76}
+{"size":100000,"analyzed":false,"action":"after","plan":"SEARCH wirechat_messages USING INDEX wirechat_messages_conv_date_idx (conversation_id=? AND created_at>?)","run":3,"ms":2.131}
+{"size":100000,"analyzed":false,"action":"after","plan":"SEARCH wirechat_messages USING INDEX wirechat_messages_conv_date_idx (conversation_id=? AND created_at>?)","run":4,"ms":1.496}
+{"size":100000,"analyzed":false,"action":"after","plan":"SEARCH wirechat_messages USING INDEX wirechat_messages_conv_date_idx (conversation_id=? AND created_at>?)","run":5,"ms":2.235}
+{"size":100000,"analyzed":false,"action":"after","plan":"SEARCH wirechat_messages USING INDEX wirechat_messages_conv_date_idx (conversation_id=? AND created_at>?)","run":6,"ms":4.519}
+{"size":100000,"analyzed":false,"action":"after","plan":"SEARCH wirechat_messages USING INDEX wirechat_messages_conv_date_idx (conversation_id=? AND created_at>?)","run":7,"ms":3.441}
+{"size":100000,"analyzed":false,"action":"hydrate","plan":"SEARCH wirechat_messages USING INDEX wirechat_messages_conv_date_idx (conversation_id=?)","run":1,"ms":13.254}
+{"size":100000,"analyzed":false,"action":"hydrate","plan":"SEARCH wirechat_messages USING INDEX wirechat_messages_conv_date_idx (conversation_id=?)","run":2,"ms":16.318}
+{"size":100000,"analyzed":false,"action":"hydrate","plan":"SEARCH wirechat_messages USING INDEX wirechat_messages_conv_date_idx (conversation_id=?)","run":3,"ms":11.426}
+{"size":100000,"analyzed":false,"action":"hydrate","plan":"SEARCH wirechat_messages USING INDEX wirechat_messages_conv_date_idx (conversation_id=?)","run":4,"ms":12.023}
+{"size":100000,"analyzed":false,"action":"hydrate","plan":"SEARCH wirechat_messages USING INDEX wirechat_messages_conv_date_idx (conversation_id=?)","run":5,"ms":11.488}
+{"size":100000,"analyzed":false,"action":"hydrate","plan":"SEARCH wirechat_messages USING INDEX wirechat_messages_conv_date_idx (conversation_id=?)","run":6,"ms":11.141}
+{"size":100000,"analyzed":false,"action":"hydrate","plan":"SEARCH wirechat_messages USING INDEX wirechat_messages_conv_date_idx (conversation_id=?)","run":7,"ms":11.456}
+{"size":100000,"analyzed":false,"action":"by-key","plan":"SEARCH wirechat_messages USING INDEX wirechat_messages_conversation_id_index (conversation_id=? AND rowid=?)","run":1,"ms":2.078}
+{"size":100000,"analyzed":false,"action":"by-key","plan":"SEARCH wirechat_messages USING INDEX wirechat_messages_conversation_id_index (conversation_id=? AND rowid=?)","run":2,"ms":2.643}
+{"size":100000,"analyzed":false,"action":"by-key","plan":"SEARCH wirechat_messages USING INDEX wirechat_messages_conversation_id_index (conversation_id=? AND rowid=?)","run":3,"ms":15.636}
+{"size":100000,"analyzed":false,"action":"by-key","plan":"SEARCH wirechat_messages USING INDEX wirechat_messages_conversation_id_index (conversation_id=? AND rowid=?)","run":4,"ms":25.527}
+{"size":100000,"analyzed":false,"action":"by-key","plan":"SEARCH wirechat_messages USING INDEX wirechat_messages_conversation_id_index (conversation_id=? AND rowid=?)","run":5,"ms":3.655}
+{"size":100000,"analyzed":false,"action":"by-key","plan":"SEARCH wirechat_messages USING INDEX wirechat_messages_conversation_id_index (conversation_id=? AND rowid=?)","run":6,"ms":2.08}
+{"size":100000,"analyzed":false,"action":"by-key","plan":"SEARCH wirechat_messages USING INDEX wirechat_messages_conversation_id_index (conversation_id=? AND rowid=?)","run":7,"ms":2.97}
+{"size":100000,"analyzed":true,"action":"before","plan":"SEARCH wirechat_messages USING INDEX wirechat_messages_conv_date_idx (conversation_id=? AND created_at<?)","run":1,"ms":1.277}
+{"size":100000,"analyzed":true,"action":"before","plan":"SEARCH wirechat_messages USING INDEX wirechat_messages_conv_date_idx (conversation_id=? AND created_at<?)","run":2,"ms":1.494}
+{"size":100000,"analyzed":true,"action":"before","plan":"SEARCH wirechat_messages USING INDEX wirechat_messages_conv_date_idx (conversation_id=? AND created_at<?)","run":3,"ms":7.669}
+{"size":100000,"analyzed":true,"action":"before","plan":"SEARCH wirechat_messages USING INDEX wirechat_messages_conv_date_idx (conversation_id=? AND created_at<?)","run":4,"ms":2.529}
+{"size":100000,"analyzed":true,"action":"before","plan":"SEARCH wirechat_messages USING INDEX wirechat_messages_conv_date_idx (conversation_id=? AND created_at<?)","run":5,"ms":1.266}
+{"size":100000,"analyzed":true,"action":"before","plan":"SEARCH wirechat_messages USING INDEX wirechat_messages_conv_date_idx (conversation_id=? AND created_at<?)","run":6,"ms":1.43}
+{"size":100000,"analyzed":true,"action":"before","plan":"SEARCH wirechat_messages USING INDEX wirechat_messages_conv_date_idx (conversation_id=? AND created_at<?)","run":7,"ms":1.28}
+{"size":100000,"analyzed":true,"action":"after","plan":"SEARCH wirechat_messages USING INDEX wirechat_messages_conv_date_idx (conversation_id=? AND created_at>?)","run":1,"ms":2.145}
+{"size":100000,"analyzed":true,"action":"after","plan":"SEARCH wirechat_messages USING INDEX wirechat_messages_conv_date_idx (conversation_id=? AND created_at>?)","run":2,"ms":2.052}
+{"size":100000,"analyzed":true,"action":"after","plan":"SEARCH wirechat_messages USING INDEX wirechat_messages_conv_date_idx (conversation_id=? AND created_at>?)","run":3,"ms":1.477}
+{"size":100000,"analyzed":true,"action":"after","plan":"SEARCH wirechat_messages USING INDEX wirechat_messages_conv_date_idx (conversation_id=? AND created_at>?)","run":4,"ms":1.248}
+{"size":100000,"analyzed":true,"action":"after","plan":"SEARCH wirechat_messages USING INDEX wirechat_messages_conv_date_idx (conversation_id=? AND created_at>?)","run":5,"ms":1.133}
+{"size":100000,"analyzed":true,"action":"after","plan":"SEARCH wirechat_messages USING INDEX wirechat_messages_conv_date_idx (conversation_id=? AND created_at>?)","run":6,"ms":1.113}
+{"size":100000,"analyzed":true,"action":"after","plan":"SEARCH wirechat_messages USING INDEX wirechat_messages_conv_date_idx (conversation_id=? AND created_at>?)","run":7,"ms":1.521}
+{"size":100000,"analyzed":true,"action":"hydrate","plan":"SEARCH wirechat_messages USING INTEGER PRIMARY KEY (rowid=?)","run":1,"ms":5.51}
+{"size":100000,"analyzed":true,"action":"hydrate","plan":"SEARCH wirechat_messages USING INTEGER PRIMARY KEY (rowid=?)","run":2,"ms":2.379}
+{"size":100000,"analyzed":true,"action":"hydrate","plan":"SEARCH wirechat_messages USING INTEGER PRIMARY KEY (rowid=?)","run":3,"ms":1.993}
+{"size":100000,"analyzed":true,"action":"hydrate","plan":"SEARCH wirechat_messages USING INTEGER PRIMARY KEY (rowid=?)","run":4,"ms":3.387}
+{"size":100000,"analyzed":true,"action":"hydrate","plan":"SEARCH wirechat_messages USING INTEGER PRIMARY KEY (rowid=?)","run":5,"ms":2.153}
+{"size":100000,"analyzed":true,"action":"hydrate","plan":"SEARCH wirechat_messages USING INTEGER PRIMARY KEY (rowid=?)","run":6,"ms":2.786}
+{"size":100000,"analyzed":true,"action":"hydrate","plan":"SEARCH wirechat_messages USING INTEGER PRIMARY KEY (rowid=?)","run":7,"ms":2.473}
+{"size":100000,"analyzed":true,"action":"by-key","plan":"SEARCH wirechat_messages USING INTEGER PRIMARY KEY (rowid=?)","run":1,"ms":2.491}
+{"size":100000,"analyzed":true,"action":"by-key","plan":"SEARCH wirechat_messages USING INTEGER PRIMARY KEY (rowid=?)","run":2,"ms":2.04}
+{"size":100000,"analyzed":true,"action":"by-key","plan":"SEARCH wirechat_messages USING INTEGER PRIMARY KEY (rowid=?)","run":3,"ms":2.391}
+{"size":100000,"analyzed":true,"action":"by-key","plan":"SEARCH wirechat_messages USING INTEGER PRIMARY KEY (rowid=?)","run":4,"ms":2.241}
+{"size":100000,"analyzed":true,"action":"by-key","plan":"SEARCH wirechat_messages USING INTEGER PRIMARY KEY (rowid=?)","run":5,"ms":8.768}
+{"size":100000,"analyzed":true,"action":"by-key","plan":"SEARCH wirechat_messages USING INTEGER PRIMARY KEY (rowid=?)","run":6,"ms":4.673}
+{"size":100000,"analyzed":true,"action":"by-key","plan":"SEARCH wirechat_messages USING INTEGER PRIMARY KEY (rowid=?)","run":7,"ms":2.9}
+{"size":1000000,"analyzed":false,"action":"before","plan":"SEARCH wirechat_messages USING INDEX wirechat_messages_conv_date_idx (conversation_id=? AND created_at<?)","run":1,"ms":1.117}
+{"size":1000000,"analyzed":false,"action":"before","plan":"SEARCH wirechat_messages USING INDEX wirechat_messages_conv_date_idx (conversation_id=? AND created_at<?)","run":2,"ms":1.348}
+{"size":1000000,"analyzed":false,"action":"before","plan":"SEARCH wirechat_messages USING INDEX wirechat_messages_conv_date_idx (conversation_id=? AND created_at<?)","run":3,"ms":1.368}
+{"size":1000000,"analyzed":false,"action":"before","plan":"SEARCH wirechat_messages USING INDEX wirechat_messages_conv_date_idx (conversation_id=? AND created_at<?)","run":4,"ms":6.232}
+{"size":1000000,"analyzed":false,"action":"before","plan":"SEARCH wirechat_messages USING INDEX wirechat_messages_conv_date_idx (conversation_id=? AND created_at<?)","run":5,"ms":2.07}
+{"size":1000000,"analyzed":false,"action":"before","plan":"SEARCH wirechat_messages USING INDEX wirechat_messages_conv_date_idx (conversation_id=? AND created_at<?)","run":6,"ms":1.475}
+{"size":1000000,"analyzed":false,"action":"before","plan":"SEARCH wirechat_messages USING INDEX wirechat_messages_conv_date_idx (conversation_id=? AND created_at<?)","run":7,"ms":1.95}
+{"size":1000000,"analyzed":false,"action":"after","plan":"SEARCH wirechat_messages USING INDEX wirechat_messages_conv_date_idx (conversation_id=? AND created_at>?)","run":1,"ms":1.349}
+{"size":1000000,"analyzed":false,"action":"after","plan":"SEARCH wirechat_messages USING INDEX wirechat_messages_conv_date_idx (conversation_id=? AND created_at>?)","run":2,"ms":2.292}
+{"size":1000000,"analyzed":false,"action":"after","plan":"SEARCH wirechat_messages USING INDEX wirechat_messages_conv_date_idx (conversation_id=? AND created_at>?)","run":3,"ms":1.489}
+{"size":1000000,"analyzed":false,"action":"after","plan":"SEARCH wirechat_messages USING INDEX wirechat_messages_conv_date_idx (conversation_id=? AND created_at>?)","run":4,"ms":1.268}
+{"size":1000000,"analyzed":false,"action":"after","plan":"SEARCH wirechat_messages USING INDEX wirechat_messages_conv_date_idx (conversation_id=? AND created_at>?)","run":5,"ms":3.997}
+{"size":1000000,"analyzed":false,"action":"after","plan":"SEARCH wirechat_messages USING INDEX wirechat_messages_conv_date_idx (conversation_id=? AND created_at>?)","run":6,"ms":1.891}
+{"size":1000000,"analyzed":false,"action":"after","plan":"SEARCH wirechat_messages USING INDEX wirechat_messages_conv_date_idx (conversation_id=? AND created_at>?)","run":7,"ms":1.552}
+{"size":1000000,"analyzed":false,"action":"hydrate","plan":"SEARCH wirechat_messages USING INDEX wirechat_messages_conv_date_idx (conversation_id=?)","run":1,"ms":93.193}
+{"size":1000000,"analyzed":false,"action":"hydrate","plan":"SEARCH wirechat_messages USING INDEX wirechat_messages_conv_date_idx (conversation_id=?)","run":2,"ms":170.991}
+{"size":1000000,"analyzed":false,"action":"hydrate","plan":"SEARCH wirechat_messages USING INDEX wirechat_messages_conv_date_idx (conversation_id=?)","run":3,"ms":85.133}
+{"size":1000000,"analyzed":false,"action":"hydrate","plan":"SEARCH wirechat_messages USING INDEX wirechat_messages_conv_date_idx (conversation_id=?)","run":4,"ms":103.349}
+{"size":1000000,"analyzed":false,"action":"hydrate","plan":"SEARCH wirechat_messages USING INDEX wirechat_messages_conv_date_idx (conversation_id=?)","run":5,"ms":94.716}
+{"size":1000000,"analyzed":false,"action":"hydrate","plan":"SEARCH wirechat_messages USING INDEX wirechat_messages_conv_date_idx (conversation_id=?)","run":6,"ms":84.21}
+{"size":1000000,"analyzed":false,"action":"hydrate","plan":"SEARCH wirechat_messages USING INDEX wirechat_messages_conv_date_idx (conversation_id=?)","run":7,"ms":94.299}
+{"size":1000000,"analyzed":false,"action":"by-key","plan":"SEARCH wirechat_messages USING INDEX wirechat_messages_conversation_id_index (conversation_id=? AND rowid=?)","run":1,"ms":2.611}
+{"size":1000000,"analyzed":false,"action":"by-key","plan":"SEARCH wirechat_messages USING INDEX wirechat_messages_conversation_id_index (conversation_id=? AND rowid=?)","run":2,"ms":1.883}
+{"size":1000000,"analyzed":false,"action":"by-key","plan":"SEARCH wirechat_messages USING INDEX wirechat_messages_conversation_id_index (conversation_id=? AND rowid=?)","run":3,"ms":2.155}
+{"size":1000000,"analyzed":false,"action":"by-key","plan":"SEARCH wirechat_messages USING INDEX wirechat_messages_conversation_id_index (conversation_id=? AND rowid=?)","run":4,"ms":3.085}
+{"size":1000000,"analyzed":false,"action":"by-key","plan":"SEARCH wirechat_messages USING INDEX wirechat_messages_conversation_id_index (conversation_id=? AND rowid=?)","run":5,"ms":2.466}
+{"size":1000000,"analyzed":false,"action":"by-key","plan":"SEARCH wirechat_messages USING INDEX wirechat_messages_conversation_id_index (conversation_id=? AND rowid=?)","run":6,"ms":2.35}
+{"size":1000000,"analyzed":false,"action":"by-key","plan":"SEARCH wirechat_messages USING INDEX wirechat_messages_conversation_id_index (conversation_id=? AND rowid=?)","run":7,"ms":2.38}
+{"size":1000000,"analyzed":true,"action":"before","plan":"SEARCH wirechat_messages USING INDEX wirechat_messages_conv_date_idx (conversation_id=? AND created_at<?)","run":1,"ms":1.078}
+{"size":1000000,"analyzed":true,"action":"before","plan":"SEARCH wirechat_messages USING INDEX wirechat_messages_conv_date_idx (conversation_id=? AND created_at<?)","run":2,"ms":1.28}
+{"size":1000000,"analyzed":true,"action":"before","plan":"SEARCH wirechat_messages USING INDEX wirechat_messages_conv_date_idx (conversation_id=? AND created_at<?)","run":3,"ms":1.646}
+{"size":1000000,"analyzed":true,"action":"before","plan":"SEARCH wirechat_messages USING INDEX wirechat_messages_conv_date_idx (conversation_id=? AND created_at<?)","run":4,"ms":1.335}
+{"size":1000000,"analyzed":true,"action":"before","plan":"SEARCH wirechat_messages USING INDEX wirechat_messages_conv_date_idx (conversation_id=? AND created_at<?)","run":5,"ms":1.467}
+{"size":1000000,"analyzed":true,"action":"before","plan":"SEARCH wirechat_messages USING INDEX wirechat_messages_conv_date_idx (conversation_id=? AND created_at<?)","run":6,"ms":1.183}
+{"size":1000000,"analyzed":true,"action":"before","plan":"SEARCH wirechat_messages USING INDEX wirechat_messages_conv_date_idx (conversation_id=? AND created_at<?)","run":7,"ms":1.348}
+{"size":1000000,"analyzed":true,"action":"after","plan":"SEARCH wirechat_messages USING INDEX wirechat_messages_conv_date_idx (conversation_id=? AND created_at>?)","run":1,"ms":1.434}
+{"size":1000000,"analyzed":true,"action":"after","plan":"SEARCH wirechat_messages USING INDEX wirechat_messages_conv_date_idx (conversation_id=? AND created_at>?)","run":2,"ms":1.167}
+{"size":1000000,"analyzed":true,"action":"after","plan":"SEARCH wirechat_messages USING INDEX wirechat_messages_conv_date_idx (conversation_id=? AND created_at>?)","run":3,"ms":1.494}
+{"size":1000000,"analyzed":true,"action":"after","plan":"SEARCH wirechat_messages USING INDEX wirechat_messages_conv_date_idx (conversation_id=? AND created_at>?)","run":4,"ms":1.254}
+{"size":1000000,"analyzed":true,"action":"after","plan":"SEARCH wirechat_messages USING INDEX wirechat_messages_conv_date_idx (conversation_id=? AND created_at>?)","run":5,"ms":1.17}
+{"size":1000000,"analyzed":true,"action":"after","plan":"SEARCH wirechat_messages USING INDEX wirechat_messages_conv_date_idx (conversation_id=? AND created_at>?)","run":6,"ms":1.205}
+{"size":1000000,"analyzed":true,"action":"after","plan":"SEARCH wirechat_messages USING INDEX wirechat_messages_conv_date_idx (conversation_id=? AND created_at>?)","run":7,"ms":1.545}
+{"size":1000000,"analyzed":true,"action":"hydrate","plan":"SEARCH wirechat_messages USING INTEGER PRIMARY KEY (rowid=?)","run":1,"ms":7.044}
+{"size":1000000,"analyzed":true,"action":"hydrate","plan":"SEARCH wirechat_messages USING INTEGER PRIMARY KEY (rowid=?)","run":2,"ms":2.009}
+{"size":1000000,"analyzed":true,"action":"hydrate","plan":"SEARCH wirechat_messages USING INTEGER PRIMARY KEY (rowid=?)","run":3,"ms":2.477}
+{"size":1000000,"analyzed":true,"action":"hydrate","plan":"SEARCH wirechat_messages USING INTEGER PRIMARY KEY (rowid=?)","run":4,"ms":2.63}
+{"size":1000000,"analyzed":true,"action":"hydrate","plan":"SEARCH wirechat_messages USING INTEGER PRIMARY KEY (rowid=?)","run":5,"ms":3.93}
+{"size":1000000,"analyzed":true,"action":"hydrate","plan":"SEARCH wirechat_messages USING INTEGER PRIMARY KEY (rowid=?)","run":6,"ms":2.585}
+{"size":1000000,"analyzed":true,"action":"hydrate","plan":"SEARCH wirechat_messages USING INTEGER PRIMARY KEY (rowid=?)","run":7,"ms":2.522}
+{"size":1000000,"analyzed":true,"action":"by-key","plan":"SEARCH wirechat_messages USING INTEGER PRIMARY KEY (rowid=?)","run":1,"ms":3.185}
+{"size":1000000,"analyzed":true,"action":"by-key","plan":"SEARCH wirechat_messages USING INTEGER PRIMARY KEY (rowid=?)","run":2,"ms":3.091}
+{"size":1000000,"analyzed":true,"action":"by-key","plan":"SEARCH wirechat_messages USING INTEGER PRIMARY KEY (rowid=?)","run":3,"ms":2.475}
+{"size":1000000,"analyzed":true,"action":"by-key","plan":"SEARCH wirechat_messages USING INTEGER PRIMARY KEY (rowid=?)","run":4,"ms":2.263}
+{"size":1000000,"analyzed":true,"action":"by-key","plan":"SEARCH wirechat_messages USING INTEGER PRIMARY KEY (rowid=?)","run":5,"ms":2.21}
+{"size":1000000,"analyzed":true,"action":"by-key","plan":"SEARCH wirechat_messages USING INTEGER PRIMARY KEY (rowid=?)","run":6,"ms":2.379}
+{"size":1000000,"analyzed":true,"action":"by-key","plan":"SEARCH wirechat_messages USING INTEGER PRIMARY KEY (rowid=?)","run":7,"ms":3.179}

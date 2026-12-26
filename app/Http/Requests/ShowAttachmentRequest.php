@@ -31,11 +31,7 @@ class ShowAttachmentRequest extends FormRequest
         $this->panel = $panel;
         $registry->setCurrent($panel->getId());
 
-        $guard = array_find($panel->getGuards(), fn ($guard): bool => Auth::guard($guard)->check());
-
-        if ($guard !== null) {
-            Auth::shouldUse($guard);
-        }
+        Auth::shouldUse($panel->authenticatedGuard() ?? abort(401));
 
         // The model helpers read input, and the route's id wins over a query value.
         $this->merge(['attachment' => $this->route('attachment')]);

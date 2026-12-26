@@ -172,6 +172,26 @@ it('prevents a stale tab from overwriting changes to the profile', function () {
     expect($user->refresh()->name)->toBe('Newer');
 });
 
+it('preserves the current photo when an older editor attempts to remove it', function () {
+    $user = User::factory()->create(['name' => 'Original']);
+    $first = 'profile-photos/'.$user->getKey().'/'.str_repeat('a', 40).'.jpg';
+    $second = 'profile-photos/'.$user->getKey().'/'.str_repeat('b', 40).'.jpg';
+    $user->forceFill(['avatar_url' => $first])->save();
+    $editor = Livewire::actingAs($user)->test(Profile::class)->set('name', 'Obsolete change');
+
+    Storage::disk('local')->put($second, 'replacement');
+    $user->newQuery()->whereKey($user)->update(['avatar_url' => $second]);
+    $editor->call('save', 'remove')->assertHasErrors('name')
+        ->assertSee(__('app::auth.photo.stale'))
+        ->assertNotDispatched('wc-profile-updated')->assertNotDispatched('closeChatListDrawer');
+
+    expect($user->refresh()->name)->toBe('Original')
+        ->and($user->avatar_url)->toBe($second);
+    Storage::disk('local')->assertExists($second);
+    Livewire::test(Profile::class)->assertSet('name', 'Original')
+        ->assertSeeHtml('src="'.$user->wirechat_avatar_url.'"');
+});
+
 it('rejects arbitrary payloads before writing any changes', function (mixed $payload) {
     $user = User::factory()->create(['name' => 'Original']);
     Livewire::actingAs($user)->test(Profile::class)

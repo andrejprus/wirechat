@@ -1,0 +1,229 @@
+<?php
+
+namespace Wirechat\Wirechat\Livewire\Modals\Concerns;
+
+use Livewire\Attributes\Locked;
+use ReflectionClass;
+use ReflectionNamedType;
+use ReflectionProperty;
+use Wirechat\Wirechat\Livewire\Chat\Group\Join\Lobby;
+use Wirechat\Wirechat\Livewire\Chat\Group\Links\Send;
+use Wirechat\Wirechat\Livewire\Chat\Group\Links\Show;
+use Wirechat\Wirechat\Livewire\Chats\Settings\SettingsPage;
+use Wirechat\Wirechat\Livewire\Concerns\ChecksPanelArgument;
+use Wirechat\Wirechat\Livewire\Concerns\ModalComponent;
+use Wirechat\Wirechat\Livewire\Concerns\ResolvesComponentArguments;
+use Wirechat\Wirechat\Models\Conversation;
+use Wirechat\Wirechat\PanelRegistry;
+use Wirechat\Wirechat\Support\Access;
+
+trait ManagesDialogStack
+{
+    use ChecksPanelArgument;
+    use ResolvesComponentArguments;
+
+    private array $mountedDialogs = [];
+
+    /** A reset and reopen can be bundled before Livewire renders the parent. */
+    public function hydrateManagesDialogStack(): void
+    {
+        $state = $this->all();
+        $this->mountedDialogs = $state['drawerComponents'] ?? $state['components'] ?? [];
+    }
+
+    protected function resolveComponentClass(string $component): string
+    {
+        $class = app('livewire.finder')->resolveClassComponentClassName($component);
+        abort_unless(is_subclass_of($class, ModalComponent::class) && (new ReflectionClass($class))->isInstantiable(), 403);
+
+        return $class;
+    }
+
+    protected function getComponentName(string $class): string
+    {
+        return app('livewire.finder')->normalizeName($class);
+    }
+
+    /**
+     * A bound drawer ignores another panel's broadcast. Standalone hosts
+     * continue to accept any registered panel, including provider names.
+     *
+     * @return array{string, array}|null
+     */
+    protected function dialogEntry($component, $arguments, $modalAttributes, ?string $panel = null): ?array
+    {
+        abort_unless(is_string($component) && is_array($arguments) && is_array($modalAttributes), 422, __('wirechat::errors.action_incomplete'));
+
+        $arguments = $this->panelArguments($arguments, $panel);
+        if ($arguments === null) {
+            return null;
+        }
+
+        $class = $this->resolveComponentClass($component);
+        $builtIn = str_starts_with($class, 'Wirechat\\Wirechat\\Livewire\\');
+        if ($builtIn) {
+            $arguments = $this->dialogArguments($class, $arguments);
+        }
+
+        $owner = $modalAttributes['widgetId'] ?? null;
+        abort_if($owner !== null && (! is_string($owner) || blank($owner)), 422, __('wirechat::errors.action_incomplete'));
+
+        // A destroy event names an entry across all hosts. A shared page
+        // modal also needs the owner to keep two widgets' drafts separate.
+        $id = md5(serialize([$this->getId(), $component, $arguments, $owner]));
+        $entry = [
+            'name' => $this->getComponentName($class),
+            'modalAttributes' => array_merge($class::modalAttributes(), $modalAttributes),
+        ];
+
+        if ($builtIn || is_subclass_of($class, SettingsPage::class)) {
+            $entry['viewer'] = $this->dialogViewer($arguments, $this->mountedDialogs[$id] ?? null);
+        }
+
+        $entry['arguments'] = array_replace($arguments, $this->resolveComponentProps($arguments, new $class)->all());
+
+        return [$id, $entry];
+    }
+
+    /**
+     * Check panel access before binding any supplied model id. Livewire stubs an
+     * existing child by key, without running its mount or hydrate guards.
+     */
+    private function dialogViewer(array $arguments, ?array $mounted): string
+    {
+        $registry = app(PanelRegistry::class);
+        abort_if(isset($arguments['panel']) && ! isset($this->withoutUnregisteredPanel($arguments)['panel']), 403);
+        $panel = isset($arguments['panel']) ? $registry->get($arguments['panel']) : $registry->getDefault();
+        $guard = $panel?->authenticatedGuard() ?? abort(401);
+        $viewer = $panel->authenticatedViewerKey($guard) ?? abort(401);
+        $user = auth($guard)->user() ?? abort(401);
+        abort_unless(Access::panel($user, $panel), 403);
+
+        if ($mounted !== null) {
+            abort_unless(($mounted['viewer'] ?? null) === $viewer, 403);
+            $class = $this->resolveComponentClass($mounted['name']);
+            if (is_subclass_of($class, SettingsPage::class)) {
+                abort_unless($panel->hasSettings(), 404);
+            }
+            $conversation = $mounted['arguments']['conversation'] ?? null;
+            if ($conversation instanceof Conversation) {
+                abort_unless(Access::conversation($user, 'viewChat', $conversation), 403, __('wirechat::errors.resource_forbidden'));
+            }
+        }
+
+        return $viewer;
+    }
+
+    /**
+     * Livewire assigns matching parameters before mount, including #[Locked]
+     * properties. Only the package's public dialog inputs may seed that state.
+     * Host dialogs keep their own mount parameters and validation.
+     */
+    private function dialogArguments(string $class, array $arguments): array
+    {
+        $allowed = ['panel', 'widget'];
+        if ($class === Lobby::class) {
+            $allowed[] = 'token';
+            abort_unless(is_string($arguments['token'] ?? null) && filled($arguments['token']), 422, __('wirechat::errors.action_incomplete'));
+        } elseif (property_exists($class, 'conversation')) {
+            $allowed[] = 'conversation';
+            abort_unless(filled($arguments['conversation'] ?? null), 422, __('wirechat::errors.action_incomplete'));
+        }
+        if (in_array($class, [Show::class, Send::class], true)) {
+            $allowed[] = 'invite';
+            abort_unless(filled($arguments['invite'] ?? null), 422, __('wirechat::errors.action_incomplete'));
+        }
+
+        foreach ($arguments as $name => $value) {
+            if (! is_string($name) || ! property_exists($class, $name)) {
+                continue;
+            }
+
+            $property = new ReflectionProperty($class, $name);
+            if (! in_array($name, $allowed, true) && $property->getAttributes(Locked::class)) {
+                unset($arguments[$name]);
+
+                continue;
+            }
+
+            // Scalar form fields are assigned before their own validation runs.
+            $type = $property->getType();
+            if ($type instanceof ReflectionNamedType && $type->isBuiltin() && ! ($value === null && $type->allowsNull())) {
+                $valid = match ($type->getName()) {
+                    'bool', 'string' => is_scalar($value),
+                    'int', 'float' => is_numeric($value),
+                    'array' => is_array($value),
+                    default => true,
+                };
+                abort_unless($valid, 422, __('wirechat::errors.action_incomplete'));
+            }
+        }
+
+        return $arguments;
+    }
+
+    /**
+     * The browser may only return from the current entry to an existing one.
+     * Keep closed children mounted when destroyOnClose is disabled, without
+     * offering them as back targets until explicitly opened again.
+     */
+    protected function restoreDialog(array &$entries, ?string &$active, $id, $previous, $destroySkipped): void
+    {
+        if ($active !== $id || ! is_string($id) || ! isset($entries[$id])) {
+            return;
+        }
+
+        if ($previous === null) {
+            $this->resetState();
+
+            return;
+        }
+
+        if (! is_string($previous) || $previous === $id || ! isset($entries[$previous]) || isset($entries[$previous]['retained'])) {
+            return;
+        }
+
+        if (isset($entries[$previous]['viewer'])) {
+            $this->dialogViewer($entries[$previous]['arguments'], $entries[$previous]);
+        }
+
+        foreach (array_reverse($entries, true) as $key => $entry) {
+            if ($key === $previous) {
+                break;
+            }
+            if (isset($entry['retained'])) {
+                continue;
+            }
+
+            $destroy = $key === $id ? ($entry['modalAttributes']['destroyOnClose'] ?? true) : $destroySkipped;
+            if ($destroy === true) {
+                unset($entries[$key]);
+            } else {
+                $entries[$key]['retained'] = true;
+            }
+        }
+
+        $active = $previous;
+    }
+
+    protected function forgetDialog(array &$entries, ?string &$active, $id): void
+    {
+        if (! is_string($id) || ! isset($entries[$id])) {
+            return;
+        }
+
+        unset($entries[$id]);
+        if ($active === $id) {
+            $previous = array_key_last(array_filter($entries, fn ($entry) => ! isset($entry['retained'])));
+            if (! is_string($previous)) {
+                $this->resetState();
+
+                return;
+            }
+            if (isset($entries[$previous]['viewer'])) {
+                $this->dialogViewer($entries[$previous]['arguments'], $entries[$previous]);
+            }
+            $active = $previous;
+        }
+    }
+}

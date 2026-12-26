@@ -70,7 +70,9 @@ it('closes dialogs in the browser without a request', function (string $componen
 it('closes the notification settings without a request', function () {
     Livewire::actingAs(User::factory()->create())
         ->test(Notifications::class, ['panel' => testPanelProvider()->getId()])
-        ->assertSeeHtml('Livewire.dispatch(\'closeChatListDrawer\')')
+        ->assertSeeHtml('$wire.dispatch(\'closeChatListDrawer\')')
+        ->assertSeeHtml('$wire.dispatch(\'closeChatListDrawer\', { force: true })')
+        ->assertDontSeeHtml('Livewire.dispatch(\'closeChatListDrawer\'')
         ->assertDontSeeHtml('wire:click="closeChatListDrawer"');
 });
 
@@ -95,17 +97,23 @@ it('starts a new run of messages at a new date group', function () {
 });
 
 it('sends on keydown, leaves input method composition alone and counts files', function () {
+    testPanelProvider()->emojiPicker();
     $auth = User::factory()->create();
     $conversation = $auth->createConversationWith(User::factory()->create());
 
-    Livewire::actingAs($auth)
+    $chat = Livewire::actingAs($auth)
         ->test(Chat::class, ['conversation' => $conversation->id])
         ->assertSeeHtml('@keydown.enter="sendOnEnter($event)"')
-        ->assertSeeHtml('event.isComposing || event.keyCode === 229')
-        ->assertSeeHtml('this.$wire.files.length > 0')
+        ->assertSeeHtml('$wire.$js.wirechatDraft')
+        ->assertSeeHtml('@emoji-click="insertEmoji($event.detail.unicode)"')
         ->assertDontSeeHtml('@keyup.enter');
 
-    expect(substr_count(file_get_contents(__DIR__.'/../../resources/views/livewire/chat/partials/footer.blade.php'), "addEventListener('emoji-click'"))->toBe(1);
+    expect(implode("\n", $chat->effects['scripts']))->toContain(
+        'event.isComposing || event.keyCode === 229',
+        'this.$wire.files.length > 0',
+    )->and(substr_count($chat->html(), '@emoji-click='))->toBe(1)
+        ->and(file_get_contents(__DIR__.'/../../resources/views/livewire/chat/partials/footer.blade.php'))
+        ->not->toContain("addEventListener('emoji-click'");
 });
 
 it('subscribes to notifications once, also when the page was already loaded', function () {

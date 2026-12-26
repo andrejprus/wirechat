@@ -18,6 +18,7 @@ use Wirechat\Wirechat\Livewire\Concerns\ReceivesLiveUpdates;
 use Wirechat\Wirechat\Livewire\Concerns\Widget;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Participant;
+use Wirechat\Wirechat\Queries\GroupMembership;
 use Wirechat\Wirechat\Queries\ParticipantSearch;
 use Wirechat\Wirechat\Support\Access;
 use Wirechat\Wirechat\Support\Enums\ToastType;
@@ -61,6 +62,11 @@ class Members extends ModalComponent
     /** A search or live reload already read every row with the active member scopes. */
     private bool $loadedFreshList = false;
 
+    /** Evaluate the host policies once per list, preserving the role arguments of memberRows(). */
+    private ?bool $mayManageMembers = null;
+
+    private ?bool $mayManageAdmins = null;
+
     #[Locked]
     public int $perPage = 10;
 
@@ -97,7 +103,7 @@ class Members extends ModalComponent
         $participant = $this->resolveParticipant($participantId);
         $this->authorizeConversationParticipant($participant);
 
-        abort_unless($this->canMessageParticipant($participant), 403, __('wirechat::errors.cannot_message_user'));
+        abort_unless(Access::createChats(auth()->user()) && $this->canMessageParticipant($participant), 403, __('wirechat::errors.cannot_message_user'));
 
         if (! $this->withinRateLimit('chats')) {
             return;
@@ -339,24 +345,23 @@ class Members extends ModalComponent
     public function render()
     {
         // Load the users in one query. A dialog opened before an update may still send a plain collection.
-        $this->participants = new EloquentCollection(collect($this->participants)->all());
+        /** @var EloquentCollection<int, Participant> $page */
+        $page = new EloquentCollection(collect($this->participants)->all());
 
         // Model restoration bypasses global scopes. Someone may have left or
         // been removed since the loaded page was sent to the browser.
-        if (! $this->loadedFreshList && $this->participants->isNotEmpty()) {
-            $activeIds = $this->conversation->participants()
-                ->whereKey($this->participants->modelKeys())
-                ->pluck($this->participants->first()->getKeyName());
-            if ($activeIds->count() !== $this->participants->count()) {
-                $this->participants = $this->participants->only($activeIds->all())->values();
+        if (! $this->loadedFreshList && $page->isNotEmpty()) {
+            $before = $page->count();
+            $page = GroupMembership::activePage($this->conversation, $page);
+            if ($page->count() !== $before) {
                 $this->totalMembersCount = $this->conversation->participants()->count();
             }
         }
 
-        $this->participants->loadMissing('participantable');
+        $this->participants = $page->loadMissing('participantable');
 
         return view('wirechat::livewire.chat.group.members.list', [
-            'participant' => $this->conversation->participant(auth()->user()),
+            'participant' => GroupMembership::actor($this->conversation, $page, auth()->user()),
         ]);
     }
 
@@ -364,18 +369,18 @@ class Members extends ModalComponent
     protected function wirechatViewData(array $data): array
     {
         $participant = $data['participant'] ?? $this->conversation->participant(auth()->user());
-        $authIsAdminInGroup = $participant?->isAdmin();
-        $authIsOwner = $participant?->isOwner();
-        $group = $this->conversation->group;
-        $canManageMembers = Access::group(auth()->user(), 'manageMembers', $group, $participant);
-        $canManageAdmins = Access::group(auth()->user(), 'manageAdmins', $group, $participant);
+        $authIsAdminInGroup = $participant?->isAdmin() ?? false;
+        $authIsOwner = $participant?->isOwner() ?? false;
+        $group = GroupMembership::forPolicy($this->conversation);
+        $this->mayManageMembers = Access::group(auth()->user(), 'manageMembers', $group, $participant);
+        $this->mayManageAdmins = Access::group(auth()->user(), 'manageAdmins', $group, $participant);
 
         return [
             'authIsAdminInGroup' => $authIsAdminInGroup,
             'authIsOwner' => $authIsOwner,
-            'canManageMembers' => $canManageMembers,
+            'canManageMembers' => $this->mayManageMembers,
             'isGroup' => $this->conversation->isGroup(),
-            'memberRows' => $this->memberRows($canManageMembers, $canManageAdmins),
+            'memberRows' => $this->memberRows($authIsAdminInGroup, $authIsOwner),
         ];
     }
 
@@ -384,12 +389,15 @@ class Members extends ModalComponent
      */
     protected function memberRows(bool $authIsAdmin, bool $authIsOwner): array
     {
-        return $this->participants->map(function (Participant $participant, int $key) use ($authIsAdmin, $authIsOwner): array {
+        $canMessageMembers = Access::createChats(auth()->user());
+        $canManageMembers = $this->mayManageMembers ?? $authIsAdmin;
+        $canManageAdmins = $this->mayManageAdmins ?? $authIsOwner;
+
+        return $this->participants->map(function (Participant $participant, int $key) use ($canMessageMembers, $canManageMembers, $canManageAdmins): array {
             $isAuth = $participant->isParticipantable(auth()->user());
-            $canMessage = $this->canMessageParticipant($participant);
-            $canManage = $authIsAdmin || $authIsOwner;
-            $canToggleAdmin = $authIsOwner && ! $participant->isOwner() && ! $isAuth;
-            $canRemoveOrBan = $authIsAdmin && ! $participant->isOwner() && ! $isAuth && ! $participant->isAdmin();
+            $canMessage = $canMessageMembers && $this->canMessageParticipant($participant);
+            $canToggleAdmin = $canManageAdmins && ! $participant->isOwner() && ! $isAuth;
+            $canRemoveOrBan = $canManageMembers && ! $participant->isOwner() && ! $isAuth && ! $participant->isAdmin();
 
             return [
                 'key' => $key,
@@ -397,8 +405,8 @@ class Members extends ModalComponent
                 'memberName' => data_get($participant, 'participantable.wirechat_name') ?? __('wirechat::chat.labels.user'),
                 'loopParticipantIsAuth' => $isAuth,
                 'canMessageParticipant' => $canMessage,
-                'participantActionId' => (string) $participant->id,
-                'canManageMember' => $canManage,
+                'participantActionId' => (string) $participant->getKey(),
+                'canManageMember' => $canManageMembers || $canManageAdmins,
                 'canToggleMemberAdmin' => $canToggleAdmin,
                 'canRemoveOrBanMember' => $canRemoveOrBan,
                 'hasMemberActions' => $canMessage || $canToggleAdmin || $canRemoveOrBan,

@@ -21,23 +21,20 @@ trait HandlesWirechatActionErrors
         $this->wirechatActionMethod = $this->isWirechatGroupComponent() || $this->toastsWhenBusy($methodName) ? $methodName : null;
     }
 
+    protected function handlesWirechatActionError(Throwable $e): bool
+    {
+        return $this->wirechatActionMethod !== null
+            && ($this->causedByConcurrencyError($e)
+                || ($this->isWirechatGroupComponent() && ($e instanceof HttpExceptionInterface || $e instanceof ModelNotFoundException)));
+    }
+
     public function exceptionHandlesWirechatActionErrors(Throwable $e, callable $stopPropagation): void
     {
-        if ($this->wirechatActionMethod === null) {
+        if (! $this->handlesWirechatActionError($e)) {
             return;
         }
 
-        // Still locked after the retries: nothing was changed, so the user can try again.
         $busy = $this->causedByConcurrencyError($e);
-
-        if (! $busy && ! $this->isWirechatGroupComponent()) {
-            return;
-        }
-
-        if (! $busy && ! $e instanceof HttpExceptionInterface && ! $e instanceof ModelNotFoundException) {
-            return;
-        }
-
         if ($busy) {
             report($e);
         }

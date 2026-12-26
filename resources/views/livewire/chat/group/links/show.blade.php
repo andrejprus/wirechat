@@ -66,21 +66,23 @@
                     </x-wirechat::button>
                 </x-wirechat::actions.copy>
 
-                <x-wirechat::actions.open-modal
-                    component="wirechat.chat.group.links.send"
-                    :conversation="$conversation->id"
-                    :panel="$this->panel"
-                    :arguments="['invite' => $invite->id]"
-                    class="w-full"
-                >
-                    <x-wirechat::button
-                        type="button"
-                        variant="outline"
-                        full-width
+                @if ($canSendLink)
+                    <x-wirechat::actions.open-modal
+                        component="wirechat.chat.group.links.send"
+                        :conversation="$conversation->id"
+                        :panel="$this->panel"
+                        :arguments="['invite' => $invite->id]"
+                        class="w-full"
                     >
-                        {{ __('wirechat::chat.group.invite_link.show.actions.share_link.label') }}
-                    </x-wirechat::button>
-                </x-wirechat::actions.open-modal>
+                        <x-wirechat::button
+                            type="button"
+                            variant="outline"
+                            full-width
+                        >
+                            {{ __('wirechat::chat.group.invite_link.show.actions.share_link.label') }}
+                        </x-wirechat::button>
+                    </x-wirechat::actions.open-modal>
+                @endif
             </div>
         @endif
 

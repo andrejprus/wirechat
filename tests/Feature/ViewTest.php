@@ -100,14 +100,13 @@ test('it marks messages as read when conversation is open ', function () {
     $receiver->sendMessageTo($auth, message: 'how is it going');
     $receiver->sendMessageTo($auth, message: 'i am good thanks');
 
-    // confirm unread cound is 2 before user opens the chat
-    expect($auth->getUnReadCount())->toBe(2);
+    expect($auth->getUnReadCount())->toBe(2)
+        ->and($conversation->getUnreadCountFor($auth))->toBe(2);
 
-    // visit page
-    $this->actingAs($auth)->get(testPanelProvider()->chatRoute($conversation->id));
+    $this->actingAs($auth)->get(testPanelProvider()->chatRoute($conversation->id))->assertOk();
 
-    // noq assert that unread cound is now 0
-    expect($auth->getUnReadCount())->toBe(0);
+    expect($auth->getUnReadCount())->toBe(0)
+        ->and($conversation->getUnreadCountFor($auth))->toBe(0);
 
 });
 

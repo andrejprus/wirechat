@@ -2,9 +2,11 @@
 @use('Wirechat\Wirechat\Facades\Wirechat')
 
 <div x-data="{
+    accessDenied: false,
     initializing: true,
+    initialTimer: null,
+    initialFrame: null,
     conversationId:@js($conversation->id),
-    conversationElement: document.getElementById('conversation'),
     loadEmojiPicker() {
         // An application may bundle emoji-picker-element itself; then nothing is loaded here.
         if (!window.customElements.get('emoji-picker') && !document.head.querySelector('script[data-wirechat-emoji-picker]')) {
@@ -18,15 +20,18 @@
     },
     stopRealtimeSync: null,
     startRealtimeSync() {
+        this.stopRealtimeSync?.();
         const connector = window.Echo?.connector;
         const connection = connector?.pusher?.connection;
         let timer;
 
         const schedule = () => {
+            clearTimeout(timer);
             if (document.visibilityState !== 'visible') return;
 
-            clearTimeout(timer);
-            timer = setTimeout(() => this.$wire.resyncConversation(), 250);
+            timer = setTimeout(() => {
+                if (document.visibilityState === 'visible' && this.$el.isConnected) this.$wire.resyncConversation();
+            }, 250);
         };
 
         let stopConnectionListener;
@@ -51,7 +56,10 @@
         };
     },
     destroy() {
+        clearTimeout(this.initialTimer);
+        cancelAnimationFrame(this.initialFrame);
         this.stopRealtimeSync?.();
+        this.stopRealtimeSync = null;
     },
     get isWidget() {
 
@@ -64,9 +72,9 @@
         startRealtimeSync();
     @endif
 
-    setTimeout(() => {
-
-        requestAnimationFrame(() => {
+    initialTimer = setTimeout(() => {
+        initialFrame = requestAnimationFrame(() => {
+            if (!$el.isConnected) return;
             initializing = false;
             $wire.dispatch('focus-input-field');
             @if($hasEmojiPicker)
@@ -83,10 +91,13 @@
 
 
 "
-    class="{{ trim('w-full transition wc-scrollbar-theme bg-[var(--wc-light-primary)] dark:bg-[var(--wc-dark-primary)] overflow-hidden h-full relative '.$this->getUiClass()) }}"
+    @wc-panel-denied.window="if ($event.detail?.panel === $wire.panel && $event.detail?.viewer === $wire.wirechatViewer) accessDenied = true"
+    x-show.important="!accessDenied" class="{{ trim('w-full transition wc-scrollbar-theme bg-[var(--wc-light-primary)] dark:bg-[var(--wc-dark-primary)] overflow-hidden h-full relative '.$this->getUiClass()) }}"
     style="{{ trim(implode(' ', array_filter(['contain:content;', $this->getUiStyles()]))) }}">
 
     {{-- Inside the root element: anything before it confuses Livewire when the chat is a child. --}}
+    @include('wirechat::livewire.recheck-access')
+
 @if($hasEmojiPicker)
 @assets
     <style>

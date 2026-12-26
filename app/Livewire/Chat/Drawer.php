@@ -5,14 +5,17 @@ namespace Wirechat\Wirechat\Livewire\Chat;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\On;
 use Livewire\Component;
-use Wirechat\Wirechat\Livewire\Concerns\ChecksPanelArgument;
+use Wirechat\Wirechat\Livewire\Modals\Concerns\ManagesDialogStack;
 
 class Drawer extends Component
 {
-    use ChecksPanelArgument;
+    use ManagesDialogStack;
 
     #[Locked]
     public ?string $panel = null;
+
+    #[Locked]
+    public bool $embedded = false;
 
     #[Locked]
     public ?string $activeDrawerComponent = null;
@@ -47,6 +50,7 @@ class Drawer extends Component
 
         [$id, $entry] = $dialog;
         $entry['attributes'] = $entry['arguments']; // Published drawers may still read this key.
+
         // Bring a reused child to the top without changing its Livewire key.
         unset($this->drawerComponents[$id]);
         $this->drawerComponents[$id] = $entry;

@@ -1,6 +1,18 @@
 # Performance report (2026-12-25)
 
-> **26 December 2026 update.** [Phase 06](audit/phase-06/README.md) contains the [per-operation results](audit/phase-06/29-performance-comparison.md) and [measured regression limits](audit/phase-06/28-query-budgets.md). Its isolated Testbench runs used a warm-up, a separate diagnostic pass and five timed iterations. The 44-scenario totals changed from 562 to 452 SQL statements and 1,452 to 1,190 retrieved models. The figures below describe the earlier run and its original measurement method.
+> **26 December 2026 · Large conversations.** The [two-window study](history-scroll/study/README.md)
+> compares indexed cursor queries, hydration, full and incremental Blade rendering
+> and browser costs on histories up to one million messages. It includes a test-only
+> Alpine viewport and measurements from long walks in both directions.
+
+> **26 December 2026 · Long chat history.** The [scrolling benchmark](history-scroll/README.md)
+> measures PHP memory, Blade rendering, server request duration and response size
+> at seven depths up to 10,010 stored messages. It compares the growing history
+> with a bounded window at the same cursor positions.
+
+> **26 December 2026 update.** [Phase 06](audit/phase-06/README.md) contains the [per-operation results](audit/phase-06/29-performance-comparison.md) and [measured regression limits](audit/phase-06/28-query-budgets.md). Its isolated Testbench runs used a warm-up, a separate diagnostic pass and five timed iterations. The 44-scenario totals changed from 562 to 452 SQL statements and 1,452 to 1,190 retrieved models.
+>
+> The [membership retest](audit/phase-06/16-participants.md) covers subsequent group policy changes. A [later run with MessageWindow](audit/phase-06/23-livewire-database-access.md) measured 414 SQL statements and 1,190 models. Refreshing 100 messages needed 10 statements whether they spanned 1, 10, 30 or 90 days. Two [combined runs](audit/phase-06/integrated-checkout.json) that included later policy, list and rendering changes each used 410 statements, 1,190 models and 1,337 returned rows. The [final verification](audit/phase-06/34-final-verification.md) includes the four-driver cursor checks and the separate MariaDB outer-transaction limitation. The [Russian report](audit/phase-06/REPORT.ru.md) presents the SQL, model, timing and memory tables. The figures below describe the earlier run and its original measurement method.
 
 Server-side measurements of the package's requests, before and after the changes of this pass.
 

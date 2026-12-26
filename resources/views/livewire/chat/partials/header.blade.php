@@ -14,7 +14,7 @@
                 @click="$dispatch('close-chat', { conversation: @js($conversation->id) })"
                 dusk="return_to_home_button_dispatch"
                 class="shrink-0 cursor-pointer rounded-full p-1 transition-colors hover:bg-zinc-100 dark:text-white dark:hover:bg-zinc-800 outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500"
-                id="chatReturn">
+                id="{{ $this->wirechatElementId('chatReturn') }}">
                 <x-wirechat::icons.chevron-left />
             </button>
         @else
@@ -23,7 +23,7 @@
                 aria-label="{{ __('wirechat::chat.actions.close_chat.label') }}"
                 dusk="return_to_home_button_link"
                 class="shrink-0 cursor-pointer rounded-full p-1 transition-colors hover:bg-zinc-100 dark:text-white dark:hover:bg-zinc-800 outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500 lg:hidden"
-                id="chatReturn">
+                id="{{ $this->wirechatElementId('chatReturn') }}">
                 <x-wirechat::icons.chevron-left />
             </a>
         @endif
@@ -167,7 +167,7 @@
     @if ($canReviewJoinRequests)
         <div
             x-data="{
-                key: @js('wirechat.join-requests-banner.' . $this->panel()->getId() . '.' . $conversation->id),
+                key: @js('wirechat.join-requests-banner.' . $this->panel()->getId() . '.' . $this->wirechatViewer . '.' . $conversation->getKey()),
                 conversationId: @js($conversation->id),
                 pendingCount: @js($pendingJoinRequestsCount),
                 summary: @js(trans_choice('wirechat::chat.group.join.requests.labels.summary', $pendingJoinRequestsCount, ['count' => $pendingJoinRequestsCount])),
@@ -220,7 +220,10 @@
                     this.joinRequestsBannerDismissed = Alpine.store('wirechatJoinRequestsBanner').isDismissed(this.dismissKey());
                 },
                 handleBannerUpdate(detail = {}) {
-                    if (Number(detail.conversationId) !== Number(this.conversationId)) {
+                    if (!['string', 'number'].includes(typeof detail?.conversationId)
+                        || String(detail.conversationId) !== String(this.conversationId)
+                        || (detail.panel != null && detail.panel !== this.$wire.panel)
+                        || (detail.viewer != null && detail.viewer !== this.$wire.wirechatViewer)) {
                         return;
                     }
 

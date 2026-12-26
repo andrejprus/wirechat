@@ -55,17 +55,19 @@
                         </x-wirechat::button>
                     </x-wirechat::actions.copy>
 
-                    <x-wirechat::actions.open-modal
-                        component="wirechat.chat.group.links.send"
-                        :conversation="$conversation->id"
-                        :panel="$this->panel"
-                        :arguments="['invite' => $primaryInvite->id]"
-                        class="w-full"
-                    >
-                        <x-wirechat::button variant="outline" full-width>
-                            {{ __('wirechat::chat.group.invite_link.actions.send_via_chat.label') }}
-                        </x-wirechat::button>
-                    </x-wirechat::actions.open-modal>
+                    @if ($canSendLink)
+                        <x-wirechat::actions.open-modal
+                            component="wirechat.chat.group.links.send"
+                            :conversation="$conversation->id"
+                            :panel="$this->panel"
+                            :arguments="['invite' => $primaryInvite->id]"
+                            class="w-full"
+                        >
+                            <x-wirechat::button variant="outline" full-width>
+                                {{ __('wirechat::chat.group.invite_link.actions.send_via_chat.label') }}
+                            </x-wirechat::button>
+                        </x-wirechat::actions.open-modal>
+                    @endif
                 </div>
 
                 <div class="mt-4 flex flex-wrap items-center gap-3 text-sm text-gray-500 dark:text-gray-400">

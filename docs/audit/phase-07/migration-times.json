@@ -1,0 +1,2679 @@
+{
+  "scope": "Additive package migration 14. Duration includes the Laravel migrator and the ledger. Up/down DDL records use QueryExecuted statement milliseconds and transaction depth. SQLite series report separate component medians. Native times are individual observations on the same hosts as their plans. Temporary bytes and lock waits during the build were not measured. Online trials use a separate groups.type index.",
+  "sqlite_series": {
+    "XS": {
+      "migration": "2026_12_26_000002_add_wirechat_group_lookup_indexes",
+      "records": {
+        "wirechat_actions": {
+          "rows": 10,
+          "sha256": "a1c3c31c596058f9c95b4376e172330577e4721e203cf052ebacc3539d5da038"
+        },
+        "wirechat_attachments": {
+          "rows": 10,
+          "sha256": "be81964178362f87b40b122d0956740dd3c510317f87a16b2f12e8a65639ffd2"
+        },
+        "wirechat_conversations": {
+          "rows": 10,
+          "sha256": "db84123defcd18a3dfb9dd3107aabd01dc4f21afea5ea4a9666d87b66a18e437"
+        },
+        "wirechat_groups": {
+          "rows": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "wirechat_invites": {
+          "rows": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "wirechat_join_requests": {
+          "rows": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "wirechat_message_reactions": {
+          "rows": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "wirechat_message_requests": {
+          "rows": 2,
+          "sha256": "3057a8917bda1acdc00dc4d31c62819caca6b692a65375beb51ee05db59017d4"
+        },
+        "wirechat_messages": {
+          "rows": 100,
+          "sha256": "d266561da77f9688b55b7caabb48e37ec1b63768e619d90f9893e5e98ffc7607"
+        },
+        "wirechat_participants": {
+          "rows": 20,
+          "sha256": "ffaf2238f69bc3fb27abbbe305b7bc31c04ccfba7d260fdca5c830217d568525"
+        },
+        "wirechat_settings": {
+          "rows": 10,
+          "sha256": "7b873eb4b72d3990bfc9cc63c9f1cf4168d95e08eb08e674aa2a624c2de73ae5"
+        }
+      },
+      "verified_at": [
+        "upgrade",
+        "rollback",
+        "reapply"
+      ],
+      "index_count_before": 41,
+      "index_count_after": 43,
+      "added": [
+        "wirechat_join_requests.wirechat_join_requests_page_idx",
+        "wirechat_participants.wirechat_participants_active_idx"
+      ],
+      "bytes_before": 258048,
+      "bytes_after": 266240,
+      "temporary_bytes": null,
+      "duration_ms": 6.53713,
+      "duration_ms_samples": [
+        4.19788,
+        13.90321,
+        6.53713
+      ],
+      "rollback_ms": 2.10617,
+      "rollback_ms_samples": [
+        1.21704,
+        2.10617,
+        2.63458
+      ],
+      "reapply_ms": 1.39708,
+      "reapply_ms_samples": [
+        1.39708,
+        1.32429,
+        1.58913
+      ],
+      "up": [
+        {
+          "sql": "create index \"wirechat_participants_active_idx\" on \"wirechat_participants\" (\"conversation_id\", \"exited_at\", \"id\") /* wirechat:v1:afe67c7307013f11ab4a6bcafc12d8e7 */",
+          "ms": 0.14,
+          "transaction_level": 0
+        },
+        {
+          "sql": "create index \"wirechat_join_requests_page_idx\" on \"wirechat_join_requests\" (\"joinable_id\", \"joinable_type\", \"status\", \"created_at\", \"id\") /* wirechat:v1:f33f2f53f34e41356a7a658243a1c3a2 */",
+          "ms": 0.05,
+          "transaction_level": 0
+        }
+      ],
+      "down": [
+        {
+          "sql": "drop index \"wirechat_participants_active_idx\"",
+          "ms": 0.05,
+          "transaction_level": 0
+        },
+        {
+          "sql": "drop index \"wirechat_join_requests_page_idx\"",
+          "ms": 0.04,
+          "transaction_level": 0
+        }
+      ],
+      "peak_php_bytes": 16777216,
+      "table_rebuilt": false
+    },
+    "SMALL": {
+      "migration": "2026_12_26_000002_add_wirechat_group_lookup_indexes",
+      "records": {
+        "wirechat_actions": {
+          "rows": 100,
+          "sha256": "654b046b06d07286295f08fb9e3392cb1609cc042f58b737090c2b9d6a322e1d"
+        },
+        "wirechat_attachments": {
+          "rows": 50,
+          "sha256": "c16624975841d072a63c5022280be9327ef86713ac091978fbaeee36116ce809"
+        },
+        "wirechat_conversations": {
+          "rows": 100,
+          "sha256": "c07c8429fc168235431495e98404e3a6215b4a2a60316a4c1dbabe84028e9465"
+        },
+        "wirechat_groups": {
+          "rows": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "wirechat_invites": {
+          "rows": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "wirechat_join_requests": {
+          "rows": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "wirechat_message_reactions": {
+          "rows": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "wirechat_message_requests": {
+          "rows": 20,
+          "sha256": "40ae5519dae1d5c2d3615435e358aa21fc7ec07ffcc895318a67953942b65e46"
+        },
+        "wirechat_messages": {
+          "rows": 1000,
+          "sha256": "57ed362c824be96c6d311dff1a68ad44aef522f8fac6e093195749121db4babe"
+        },
+        "wirechat_participants": {
+          "rows": 200,
+          "sha256": "2fbb315ea0ea20a4826f364b681fa8fd9252ac50a16ba4283749e2a56e90b5f3"
+        },
+        "wirechat_settings": {
+          "rows": 100,
+          "sha256": "fc966a2fa5f94693b45688e91ee5d7301c0eac56518ed6c33c3514f26ed0b549"
+        }
+      },
+      "verified_at": [
+        "upgrade",
+        "rollback",
+        "reapply"
+      ],
+      "index_count_before": 41,
+      "index_count_after": 43,
+      "added": [
+        "wirechat_join_requests.wirechat_join_requests_page_idx",
+        "wirechat_participants.wirechat_participants_active_idx"
+      ],
+      "bytes_before": 495616,
+      "bytes_after": 503808,
+      "temporary_bytes": null,
+      "duration_ms": 7.03633,
+      "duration_ms_samples": [
+        1.864,
+        7.03633,
+        24.70963
+      ],
+      "rollback_ms": 9.51479,
+      "rollback_ms_samples": [
+        1.40525,
+        22.84417,
+        9.51479
+      ],
+      "reapply_ms": 2.50358,
+      "reapply_ms_samples": [
+        3.02438,
+        2.50358,
+        1.37971
+      ],
+      "up": [
+        {
+          "sql": "create index \"wirechat_participants_active_idx\" on \"wirechat_participants\" (\"conversation_id\", \"exited_at\", \"id\") /* wirechat:v1:afe67c7307013f11ab4a6bcafc12d8e7 */",
+          "ms": 0.11,
+          "transaction_level": 0
+        },
+        {
+          "sql": "create index \"wirechat_join_requests_page_idx\" on \"wirechat_join_requests\" (\"joinable_id\", \"joinable_type\", \"status\", \"created_at\", \"id\") /* wirechat:v1:f33f2f53f34e41356a7a658243a1c3a2 */",
+          "ms": 0.05,
+          "transaction_level": 0
+        }
+      ],
+      "down": [
+        {
+          "sql": "drop index \"wirechat_participants_active_idx\"",
+          "ms": 0.06,
+          "transaction_level": 0
+        },
+        {
+          "sql": "drop index \"wirechat_join_requests_page_idx\"",
+          "ms": 0.04,
+          "transaction_level": 0
+        }
+      ],
+      "peak_php_bytes": 16777216,
+      "table_rebuilt": false
+    },
+    "MEDIUM": {
+      "migration": "2026_12_26_000002_add_wirechat_group_lookup_indexes",
+      "records": {
+        "wirechat_actions": {
+          "rows": 1000,
+          "sha256": "98a45190245a211172562fc73cf6b4bfbc3eb3fbe1606ae49fe9c930abb35bf7"
+        },
+        "wirechat_attachments": {
+          "rows": 500,
+          "sha256": "728006c89208a5f1b567a2a0cbf50db89a2b976151ea2f57222d4adeb3811bae"
+        },
+        "wirechat_conversations": {
+          "rows": 1000,
+          "sha256": "3779f526bb451d42f8951d20a256861726abb44013ac02c0b80f3defd991f9ee"
+        },
+        "wirechat_groups": {
+          "rows": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "wirechat_invites": {
+          "rows": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "wirechat_join_requests": {
+          "rows": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "wirechat_message_reactions": {
+          "rows": 500,
+          "sha256": "ba937a6fee6358bc0e34cee0a3c21b7275152c5766f326e94898819335fa8c91"
+        },
+        "wirechat_message_requests": {
+          "rows": 200,
+          "sha256": "1a55cfbf43404e5aa3bdb85609cad0887b71df547b974899a08b358e11549cc7"
+        },
+        "wirechat_messages": {
+          "rows": 10000,
+          "sha256": "1b4e784139434d3dd7f99fa8c843f908e8bb1f04e5ef0d879bd94c4f31e99db1"
+        },
+        "wirechat_participants": {
+          "rows": 2000,
+          "sha256": "eda05a05765951ede27b1bfb478670d3102e2dfb40d8185c46e7ae4c4ded6cd3"
+        },
+        "wirechat_settings": {
+          "rows": 1000,
+          "sha256": "74034415951ac1b8c1e5ead9dc8bd28849f3194e6e46a398f87b50838afabf2c"
+        }
+      },
+      "verified_at": [
+        "upgrade",
+        "rollback",
+        "reapply"
+      ],
+      "index_count_before": 41,
+      "index_count_after": 43,
+      "added": [
+        "wirechat_join_requests.wirechat_join_requests_page_idx",
+        "wirechat_participants.wirechat_participants_active_idx"
+      ],
+      "bytes_before": 2818048,
+      "bytes_after": 2854912,
+      "temporary_bytes": null,
+      "duration_ms": 3.01788,
+      "duration_ms_samples": [
+        3.01788,
+        3.55875,
+        2.82308
+      ],
+      "rollback_ms": 1.84508,
+      "rollback_ms_samples": [
+        1.84508,
+        12.97808,
+        1.68633
+      ],
+      "reapply_ms": 4.21313,
+      "reapply_ms_samples": [
+        4.21313,
+        5.58946,
+        2.10321
+      ],
+      "up": [
+        {
+          "sql": "create index \"wirechat_participants_active_idx\" on \"wirechat_participants\" (\"conversation_id\", \"exited_at\", \"id\") /* wirechat:v1:afe67c7307013f11ab4a6bcafc12d8e7 */",
+          "ms": 0.53,
+          "transaction_level": 0
+        },
+        {
+          "sql": "create index \"wirechat_join_requests_page_idx\" on \"wirechat_join_requests\" (\"joinable_id\", \"joinable_type\", \"status\", \"created_at\", \"id\") /* wirechat:v1:f33f2f53f34e41356a7a658243a1c3a2 */",
+          "ms": 0.06,
+          "transaction_level": 0
+        }
+      ],
+      "down": [
+        {
+          "sql": "drop index \"wirechat_participants_active_idx\"",
+          "ms": 0.07,
+          "transaction_level": 0
+        },
+        {
+          "sql": "drop index \"wirechat_join_requests_page_idx\"",
+          "ms": 0.05,
+          "transaction_level": 0
+        }
+      ],
+      "peak_php_bytes": 18874368,
+      "table_rebuilt": false
+    },
+    "LARGE": {
+      "migration": "2026_12_26_000002_add_wirechat_group_lookup_indexes",
+      "records": {
+        "wirechat_actions": {
+          "rows": 10000,
+          "sha256": "b3e8b02094d6899dcb4c148a4bfb57e1f3a463040b928413f029ac061f8bef28"
+        },
+        "wirechat_attachments": {
+          "rows": 5000,
+          "sha256": "c46e5b11b6797497a90bf5022fb51ca1816961709aeb14281636887cc80c0b01"
+        },
+        "wirechat_conversations": {
+          "rows": 10000,
+          "sha256": "605b8fb1409d5fa55b5a3fb3911834e39350e9d816ce75337b620a2f2fd88181"
+        },
+        "wirechat_groups": {
+          "rows": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "wirechat_invites": {
+          "rows": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "wirechat_join_requests": {
+          "rows": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "wirechat_message_reactions": {
+          "rows": 10000,
+          "sha256": "ddd2fc7cf23d4ee943c49f0b72d2ebb91d565e03663b455501c298286a670dd6"
+        },
+        "wirechat_message_requests": {
+          "rows": 2000,
+          "sha256": "6bb79cf1a0f69ff178f4151884fdba3f2b009c1e8553bd6547e6fe8d9c119578"
+        },
+        "wirechat_messages": {
+          "rows": 100000,
+          "sha256": "f75711ab9475faaeaaff077c702ca438be1644d6755f60d9b3d5a7f7a5c37e84"
+        },
+        "wirechat_participants": {
+          "rows": 20000,
+          "sha256": "c03ddfa84bb4d6ede265c7abcd7c7396edb449684e93e5701b746f77f28df120"
+        },
+        "wirechat_settings": {
+          "rows": 10000,
+          "sha256": "82308c90eef5a28efe36bbce468a892abb557c48ebc4256a43492fa032c5c641"
+        }
+      },
+      "verified_at": [
+        "upgrade",
+        "rollback",
+        "reapply"
+      ],
+      "index_count_before": 41,
+      "index_count_after": 43,
+      "added": [
+        "wirechat_join_requests.wirechat_join_requests_page_idx",
+        "wirechat_participants.wirechat_participants_active_idx"
+      ],
+      "bytes_before": 26914816,
+      "bytes_after": 27205632,
+      "temporary_bytes": null,
+      "duration_ms": 11.47346,
+      "duration_ms_samples": [
+        22.13463,
+        11.47346,
+        6.42271
+      ],
+      "rollback_ms": 2.11767,
+      "rollback_ms_samples": [
+        13.58142,
+        2.11767,
+        1.99875
+      ],
+      "reapply_ms": 8.95563,
+      "reapply_ms_samples": [
+        22.77483,
+        8.95563,
+        5.66992
+      ],
+      "up": [
+        {
+          "sql": "create index \"wirechat_participants_active_idx\" on \"wirechat_participants\" (\"conversation_id\", \"exited_at\", \"id\") /* wirechat:v1:afe67c7307013f11ab4a6bcafc12d8e7 */",
+          "ms": 6.17,
+          "transaction_level": 0
+        },
+        {
+          "sql": "create index \"wirechat_join_requests_page_idx\" on \"wirechat_join_requests\" (\"joinable_id\", \"joinable_type\", \"status\", \"created_at\", \"id\") /* wirechat:v1:f33f2f53f34e41356a7a658243a1c3a2 */",
+          "ms": 0.06,
+          "transaction_level": 0
+        }
+      ],
+      "down": [
+        {
+          "sql": "drop index \"wirechat_participants_active_idx\"",
+          "ms": 0.25,
+          "transaction_level": 0
+        },
+        {
+          "sql": "drop index \"wirechat_join_requests_page_idx\"",
+          "ms": 0.04,
+          "transaction_level": 0
+        }
+      ],
+      "peak_php_bytes": 18874368,
+      "table_rebuilt": false
+    },
+    "XL": {
+      "migration": "2026_12_26_000002_add_wirechat_group_lookup_indexes",
+      "records": {
+        "wirechat_actions": {
+          "rows": 20000,
+          "sha256": "b245f755628863fd2373db3f99ab7c5114b1f3dd6ba557834c73f199f8dcf860"
+        },
+        "wirechat_attachments": {
+          "rows": 10000,
+          "sha256": "3c68a73556794da19ecbcc750198213c8be411b14457ac228e0dee0086eafb5d"
+        },
+        "wirechat_conversations": {
+          "rows": 20000,
+          "sha256": "c2eb38fb8f3ecdef5afef0116a2d996d104d27af5473a53c199c944505d55445"
+        },
+        "wirechat_groups": {
+          "rows": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "wirechat_invites": {
+          "rows": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "wirechat_join_requests": {
+          "rows": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "wirechat_message_reactions": {
+          "rows": 50000,
+          "sha256": "673f5749e30286f45c841772fa829b16ea188cd9f1c488955ed01e2cd1141bc7"
+        },
+        "wirechat_message_requests": {
+          "rows": 4000,
+          "sha256": "05f6415a763fb8b9762ff887f220675f26e81b096b71a73efd86c850d1c45f8e"
+        },
+        "wirechat_messages": {
+          "rows": 200000,
+          "sha256": "c4da166e71ed889eefa1054e57a749e1f16801a110f1403314247e2663af5045"
+        },
+        "wirechat_participants": {
+          "rows": 40000,
+          "sha256": "8854226e932ba5185ed4773ec75a88c85cbb2ac3acfb080dbd9c51d96b8527d5"
+        },
+        "wirechat_settings": {
+          "rows": 20000,
+          "sha256": "38f32e8d47154fb4a0663c6f4ea13e7d71c0850d679f2f6f9e9dc27a38a64079"
+        }
+      },
+      "verified_at": [
+        "upgrade",
+        "rollback",
+        "reapply"
+      ],
+      "index_count_before": 41,
+      "index_count_after": 43,
+      "added": [
+        "wirechat_join_requests.wirechat_join_requests_page_idx",
+        "wirechat_participants.wirechat_participants_active_idx"
+      ],
+      "bytes_before": 55697408,
+      "bytes_after": 56279040,
+      "temporary_bytes": null,
+      "duration_ms": 88.30021,
+      "duration_ms_samples": [
+        88.30021,
+        91.43683,
+        17.96929
+      ],
+      "rollback_ms": 4.93292,
+      "rollback_ms_samples": [
+        11.19404,
+        4.93292,
+        2.92346
+      ],
+      "reapply_ms": 28.46863,
+      "reapply_ms_samples": [
+        36.13246,
+        28.46863,
+        11.04467
+      ],
+      "up": [
+        {
+          "sql": "create index \"wirechat_participants_active_idx\" on \"wirechat_participants\" (\"conversation_id\", \"exited_at\", \"id\") /* wirechat:v1:afe67c7307013f11ab4a6bcafc12d8e7 */",
+          "ms": 15.24,
+          "transaction_level": 0
+        },
+        {
+          "sql": "create index \"wirechat_join_requests_page_idx\" on \"wirechat_join_requests\" (\"joinable_id\", \"joinable_type\", \"status\", \"created_at\", \"id\") /* wirechat:v1:f33f2f53f34e41356a7a658243a1c3a2 */",
+          "ms": 0.08,
+          "transaction_level": 0
+        }
+      ],
+      "down": [
+        {
+          "sql": "drop index \"wirechat_participants_active_idx\"",
+          "ms": 0.62,
+          "transaction_level": 0
+        },
+        {
+          "sql": "drop index \"wirechat_join_requests_page_idx\"",
+          "ms": 0.04,
+          "transaction_level": 0
+        }
+      ],
+      "peak_php_bytes": 18874368,
+      "table_rebuilt": false
+    },
+    "XXL": {
+      "migration": "2026_12_26_000002_add_wirechat_group_lookup_indexes",
+      "records": {
+        "wirechat_actions": {
+          "rows": 100000,
+          "sha256": "c1c9ceff51536f2132620114535fb0e9056a31f61bc262a2df69bf4031c0b6ec"
+        },
+        "wirechat_attachments": {
+          "rows": 50000,
+          "sha256": "8b67f518d60b12d476bb861f618ed610341061d4377172dd89dd4e675f9129f6"
+        },
+        "wirechat_conversations": {
+          "rows": 100000,
+          "sha256": "b60bdd3816d06c0882bcc8e1fd9fd79d520f697f82fc14cfcd6d9c24a2a310e6"
+        },
+        "wirechat_groups": {
+          "rows": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "wirechat_invites": {
+          "rows": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "wirechat_join_requests": {
+          "rows": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "wirechat_message_reactions": {
+          "rows": 500000,
+          "sha256": "e1c922ac6b5e6e4f1e10c3620117f47dfe8bf771efe2a08d4ffd7ad7e1910399"
+        },
+        "wirechat_message_requests": {
+          "rows": 20000,
+          "sha256": "97dc0a2d6c96b3a5b4bc8be442d6f9d9607dd794853ad454f981d819ae33e777"
+        },
+        "wirechat_messages": {
+          "rows": 1000000,
+          "sha256": "1db67cb545da5eec0c29c930eb4640fc1237f9128bad544a29eea09068fa0c3b"
+        },
+        "wirechat_participants": {
+          "rows": 200000,
+          "sha256": "fa812e33814fd620c5daebcdd2f578b532263c083abb54012d270153c43b37e1"
+        },
+        "wirechat_settings": {
+          "rows": 100000,
+          "sha256": "a76beaf6b1c0d5dc5f4dd26f36e5ccb82d8a0b5d812244d9e86bd9c5e7624322"
+        }
+      },
+      "verified_at": [
+        "upgrade",
+        "rollback",
+        "reapply"
+      ],
+      "index_count_before": 41,
+      "index_count_after": 43,
+      "added": [
+        "wirechat_join_requests.wirechat_join_requests_page_idx",
+        "wirechat_participants.wirechat_participants_active_idx"
+      ],
+      "bytes_before": 301174784,
+      "bytes_after": 304467968,
+      "temporary_bytes": null,
+      "duration_ms": 212.40246,
+      "duration_ms_samples": [
+        239.51346,
+        212.40246,
+        137.38304
+      ],
+      "rollback_ms": 7.89725,
+      "rollback_ms_samples": [
+        5.77275,
+        9.57592,
+        7.89725
+      ],
+      "reapply_ms": 171.50921,
+      "reapply_ms_samples": [
+        161.87025,
+        171.50921,
+        327.51688
+      ],
+      "up": [
+        {
+          "sql": "create index \"wirechat_participants_active_idx\" on \"wirechat_participants\" (\"conversation_id\", \"exited_at\", \"id\") /* wirechat:v1:afe67c7307013f11ab4a6bcafc12d8e7 */",
+          "ms": 205.15,
+          "transaction_level": 0
+        },
+        {
+          "sql": "create index \"wirechat_join_requests_page_idx\" on \"wirechat_join_requests\" (\"joinable_id\", \"joinable_type\", \"status\", \"created_at\", \"id\") /* wirechat:v1:f33f2f53f34e41356a7a658243a1c3a2 */",
+          "ms": 0.11,
+          "transaction_level": 0
+        }
+      ],
+      "down": [
+        {
+          "sql": "drop index \"wirechat_participants_active_idx\"",
+          "ms": 3.5,
+          "transaction_level": 0
+        },
+        {
+          "sql": "drop index \"wirechat_join_requests_page_idx\"",
+          "ms": 0.05,
+          "transaction_level": 0
+        }
+      ],
+      "peak_php_bytes": 18874368,
+      "table_rebuilt": false
+    },
+    "100": {
+      "migration": "2026_12_26_000002_add_wirechat_group_lookup_indexes",
+      "records": {
+        "wirechat_actions": {
+          "rows": 10,
+          "sha256": "e5c182f6db91e345ee6d10b6ed9b075dcb6b135c967f9e59cfb680ec58dd77fa"
+        },
+        "wirechat_attachments": {
+          "rows": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "wirechat_conversations": {
+          "rows": 1,
+          "sha256": "4cd7dc7b62b5cd47a6e8945ef5f9d7cc39e419932c8ed1d3ce97bc99459b40fd"
+        },
+        "wirechat_groups": {
+          "rows": 1,
+          "sha256": "1d78292c7609844fab476f57a2d984e3c645cbb5b10df681f2b24a206c914bc6"
+        },
+        "wirechat_invites": {
+          "rows": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "wirechat_join_requests": {
+          "rows": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "wirechat_message_reactions": {
+          "rows": 20,
+          "sha256": "405545eb1a57e63f519d3ee55daa159d02f8ec11f767d357ecc39983ffcbf58b"
+        },
+        "wirechat_message_requests": {
+          "rows": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "wirechat_messages": {
+          "rows": 100,
+          "sha256": "660099c96fb26420347cc517c0cdd40dc942f0ef6bf3530d43417f55f8b10ad4"
+        },
+        "wirechat_participants": {
+          "rows": 5,
+          "sha256": "b1e05928a421ee87e76e7ffd134eacb483c99b0f4ce845c6c8c1fe0511138e30"
+        },
+        "wirechat_settings": {
+          "rows": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "verified_at": [
+        "upgrade",
+        "rollback",
+        "reapply"
+      ],
+      "index_count_before": 41,
+      "index_count_after": 43,
+      "added": [
+        "wirechat_join_requests.wirechat_join_requests_page_idx",
+        "wirechat_participants.wirechat_participants_active_idx"
+      ],
+      "bytes_before": 258048,
+      "bytes_after": 266240,
+      "temporary_bytes": null,
+      "duration_ms": 2.76238,
+      "duration_ms_samples": [
+        8.20238,
+        2.76238,
+        2.43788
+      ],
+      "rollback_ms": 1.50925,
+      "rollback_ms_samples": [
+        6.31613,
+        1.50925,
+        1.30346
+      ],
+      "reapply_ms": 1.4615,
+      "reapply_ms_samples": [
+        1.36467,
+        1.4615,
+        2.01567
+      ],
+      "up": [
+        {
+          "sql": "create index \"wirechat_participants_active_idx\" on \"wirechat_participants\" (\"conversation_id\", \"exited_at\", \"id\") /* wirechat:v1:afe67c7307013f11ab4a6bcafc12d8e7 */",
+          "ms": 0.09,
+          "transaction_level": 0
+        },
+        {
+          "sql": "create index \"wirechat_join_requests_page_idx\" on \"wirechat_join_requests\" (\"joinable_id\", \"joinable_type\", \"status\", \"created_at\", \"id\") /* wirechat:v1:f33f2f53f34e41356a7a658243a1c3a2 */",
+          "ms": 0.06,
+          "transaction_level": 0
+        }
+      ],
+      "down": [
+        {
+          "sql": "drop index \"wirechat_participants_active_idx\"",
+          "ms": 0.04,
+          "transaction_level": 0
+        },
+        {
+          "sql": "drop index \"wirechat_join_requests_page_idx\"",
+          "ms": 0.04,
+          "transaction_level": 0
+        }
+      ],
+      "peak_php_bytes": 16777216,
+      "table_rebuilt": false
+    },
+    "10000": {
+      "migration": "2026_12_26_000002_add_wirechat_group_lookup_indexes",
+      "records": {
+        "wirechat_actions": {
+          "rows": 1000,
+          "sha256": "b345f7273e21715c71b3f1d96d2d790aecc8527c4d630f7fa3bb479a8da2e701"
+        },
+        "wirechat_attachments": {
+          "rows": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "wirechat_conversations": {
+          "rows": 1,
+          "sha256": "4cd7dc7b62b5cd47a6e8945ef5f9d7cc39e419932c8ed1d3ce97bc99459b40fd"
+        },
+        "wirechat_groups": {
+          "rows": 1,
+          "sha256": "1d78292c7609844fab476f57a2d984e3c645cbb5b10df681f2b24a206c914bc6"
+        },
+        "wirechat_invites": {
+          "rows": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "wirechat_join_requests": {
+          "rows": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "wirechat_message_reactions": {
+          "rows": 2000,
+          "sha256": "911b447252f89b6a84119759decf99e29ea7757ebe2a9147f441bbd973846da9"
+        },
+        "wirechat_message_requests": {
+          "rows": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "wirechat_messages": {
+          "rows": 10000,
+          "sha256": "b4e0de2793233d11d953b25c5eb3b595a6e0d0345bfc9d1f5031e0e657ccc369"
+        },
+        "wirechat_participants": {
+          "rows": 5,
+          "sha256": "b1e05928a421ee87e76e7ffd134eacb483c99b0f4ce845c6c8c1fe0511138e30"
+        },
+        "wirechat_settings": {
+          "rows": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "verified_at": [
+        "upgrade",
+        "rollback",
+        "reapply"
+      ],
+      "index_count_before": 41,
+      "index_count_after": 43,
+      "added": [
+        "wirechat_join_requests.wirechat_join_requests_page_idx",
+        "wirechat_participants.wirechat_participants_active_idx"
+      ],
+      "bytes_before": 2031616,
+      "bytes_after": 2039808,
+      "temporary_bytes": null,
+      "duration_ms": 2.91938,
+      "duration_ms_samples": [
+        1.82438,
+        5.28813,
+        2.91938
+      ],
+      "rollback_ms": 2.77838,
+      "rollback_ms_samples": [
+        2.77838,
+        1.59163,
+        3.03138
+      ],
+      "reapply_ms": 1.55671,
+      "reapply_ms_samples": [
+        1.39608,
+        5.2255,
+        1.55671
+      ],
+      "up": [
+        {
+          "sql": "create index \"wirechat_participants_active_idx\" on \"wirechat_participants\" (\"conversation_id\", \"exited_at\", \"id\") /* wirechat:v1:afe67c7307013f11ab4a6bcafc12d8e7 */",
+          "ms": 0.06,
+          "transaction_level": 0
+        },
+        {
+          "sql": "create index \"wirechat_join_requests_page_idx\" on \"wirechat_join_requests\" (\"joinable_id\", \"joinable_type\", \"status\", \"created_at\", \"id\") /* wirechat:v1:f33f2f53f34e41356a7a658243a1c3a2 */",
+          "ms": 0.04,
+          "transaction_level": 0
+        }
+      ],
+      "down": [
+        {
+          "sql": "drop index \"wirechat_participants_active_idx\"",
+          "ms": 0.05,
+          "transaction_level": 0
+        },
+        {
+          "sql": "drop index \"wirechat_join_requests_page_idx\"",
+          "ms": 0.04,
+          "transaction_level": 0
+        }
+      ],
+      "peak_php_bytes": 16777216,
+      "table_rebuilt": false
+    },
+    "200000": {
+      "migration": "2026_12_26_000002_add_wirechat_group_lookup_indexes",
+      "records": {
+        "wirechat_actions": {
+          "rows": 20000,
+          "sha256": "7fcb09b081fccb1c4492b144a717c9e51ff283f0c19df2bba7b96f07a02ff7ba"
+        },
+        "wirechat_attachments": {
+          "rows": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "wirechat_conversations": {
+          "rows": 1,
+          "sha256": "4cd7dc7b62b5cd47a6e8945ef5f9d7cc39e419932c8ed1d3ce97bc99459b40fd"
+        },
+        "wirechat_groups": {
+          "rows": 1,
+          "sha256": "1d78292c7609844fab476f57a2d984e3c645cbb5b10df681f2b24a206c914bc6"
+        },
+        "wirechat_invites": {
+          "rows": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "wirechat_join_requests": {
+          "rows": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "wirechat_message_reactions": {
+          "rows": 40000,
+          "sha256": "78ff07d98aab9b16ee6b03dfed921033ef6e02f8ae52dbea6e7c3475a0ec5d38"
+        },
+        "wirechat_message_requests": {
+          "rows": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "wirechat_messages": {
+          "rows": 200000,
+          "sha256": "281267cf85013273295b61ee14773736e3e85d4a927277c1e5a2fbbe02e3dbbe"
+        },
+        "wirechat_participants": {
+          "rows": 5,
+          "sha256": "b1e05928a421ee87e76e7ffd134eacb483c99b0f4ce845c6c8c1fe0511138e30"
+        },
+        "wirechat_settings": {
+          "rows": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "verified_at": [
+        "upgrade",
+        "rollback",
+        "reapply"
+      ],
+      "index_count_before": 41,
+      "index_count_after": 43,
+      "added": [
+        "wirechat_join_requests.wirechat_join_requests_page_idx",
+        "wirechat_participants.wirechat_participants_active_idx"
+      ],
+      "bytes_before": 37736448,
+      "bytes_after": 37744640,
+      "temporary_bytes": null,
+      "duration_ms": 2.00242,
+      "duration_ms_samples": [
+        1.94542,
+        3.36821,
+        2.00242
+      ],
+      "rollback_ms": 5.14725,
+      "rollback_ms_samples": [
+        1.65592,
+        23.78333,
+        5.14725
+      ],
+      "reapply_ms": 2.03425,
+      "reapply_ms_samples": [
+        2.19329,
+        2.03425,
+        1.63988
+      ],
+      "up": [
+        {
+          "sql": "create index \"wirechat_participants_active_idx\" on \"wirechat_participants\" (\"conversation_id\", \"exited_at\", \"id\") /* wirechat:v1:afe67c7307013f11ab4a6bcafc12d8e7 */",
+          "ms": 0.07,
+          "transaction_level": 0
+        },
+        {
+          "sql": "create index \"wirechat_join_requests_page_idx\" on \"wirechat_join_requests\" (\"joinable_id\", \"joinable_type\", \"status\", \"created_at\", \"id\") /* wirechat:v1:f33f2f53f34e41356a7a658243a1c3a2 */",
+          "ms": 0.04,
+          "transaction_level": 0
+        }
+      ],
+      "down": [
+        {
+          "sql": "drop index \"wirechat_participants_active_idx\"",
+          "ms": 0.08,
+          "transaction_level": 0
+        },
+        {
+          "sql": "drop index \"wirechat_join_requests_page_idx\"",
+          "ms": 0.06,
+          "transaction_level": 0
+        }
+      ],
+      "peak_php_bytes": 16777216,
+      "table_rebuilt": false
+    },
+    "groups-100": {
+      "migration": "2026_12_26_000002_add_wirechat_group_lookup_indexes",
+      "records": {
+        "wirechat_actions": {
+          "rows": 100,
+          "sha256": "4e753d228f248f24e1fcc77df3a5677bb1716139728d2078eb4bd64d1e05e1eb"
+        },
+        "wirechat_attachments": {
+          "rows": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "wirechat_conversations": {
+          "rows": 100,
+          "sha256": "467c3c3aa4a8a0a634a290378b95303b8fdb4d0e259952fca7a14a3a04c538c7"
+        },
+        "wirechat_groups": {
+          "rows": 100,
+          "sha256": "b0bbc034dae7fdc6c08ac64c25b1a76ecf546cbcf3f8b481436c4f446007cc61"
+        },
+        "wirechat_invites": {
+          "rows": 100,
+          "sha256": "910ded0b0a70fdfecea260acbf498398e328ad066111897cd065289c1254e9d9"
+        },
+        "wirechat_join_requests": {
+          "rows": 200,
+          "sha256": "b512416e463b109dc74a60631b116f4b8501325ec9546ddf9701ac1b80ad9620"
+        },
+        "wirechat_message_reactions": {
+          "rows": 100,
+          "sha256": "bc3fc618675874abd94285b1af868878179cef9624a6073230c8a756bdffa302"
+        },
+        "wirechat_message_requests": {
+          "rows": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "wirechat_messages": {
+          "rows": 100,
+          "sha256": "0027082aa138794b30cc9013a1fcb6bdeeb86b76105f3da136dfb7433c14e8fb"
+        },
+        "wirechat_participants": {
+          "rows": 400,
+          "sha256": "93d44f0917459cb247e7a2dc232f72803aa0a0802a4aed04e0b766fb021eaeda"
+        },
+        "wirechat_settings": {
+          "rows": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "verified_at": [
+        "upgrade",
+        "rollback",
+        "reapply"
+      ],
+      "index_count_before": 41,
+      "index_count_after": 43,
+      "added": [
+        "wirechat_join_requests.wirechat_join_requests_page_idx",
+        "wirechat_participants.wirechat_participants_active_idx"
+      ],
+      "bytes_before": 438272,
+      "bytes_after": 471040,
+      "temporary_bytes": null,
+      "duration_ms": 8.1145,
+      "duration_ms_samples": [
+        8.1145,
+        4.118,
+        38.36829
+      ],
+      "rollback_ms": 2.56246,
+      "rollback_ms_samples": [
+        2.56246,
+        5.62821,
+        1.68167
+      ],
+      "reapply_ms": 3.61579,
+      "reapply_ms_samples": [
+        4.21129,
+        3.56788,
+        3.61579
+      ],
+      "up": [
+        {
+          "sql": "create index \"wirechat_participants_active_idx\" on \"wirechat_participants\" (\"conversation_id\", \"exited_at\", \"id\") /* wirechat:v1:afe67c7307013f11ab4a6bcafc12d8e7 */",
+          "ms": 0.19,
+          "transaction_level": 0
+        },
+        {
+          "sql": "create index \"wirechat_join_requests_page_idx\" on \"wirechat_join_requests\" (\"joinable_id\", \"joinable_type\", \"status\", \"created_at\", \"id\") /* wirechat:v1:f33f2f53f34e41356a7a658243a1c3a2 */",
+          "ms": 0.14,
+          "transaction_level": 0
+        }
+      ],
+      "down": [
+        {
+          "sql": "drop index \"wirechat_participants_active_idx\"",
+          "ms": 0.05,
+          "transaction_level": 0
+        },
+        {
+          "sql": "drop index \"wirechat_join_requests_page_idx\"",
+          "ms": 0.04,
+          "transaction_level": 0
+        }
+      ],
+      "peak_php_bytes": 23068672,
+      "table_rebuilt": false
+    },
+    "groups-1000": {
+      "migration": "2026_12_26_000002_add_wirechat_group_lookup_indexes",
+      "records": {
+        "wirechat_actions": {
+          "rows": 1000,
+          "sha256": "0fc65b1bdae3a320ef0f119fc25ccedd3abf7ab81605379668c6abc7c71e34dd"
+        },
+        "wirechat_attachments": {
+          "rows": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "wirechat_conversations": {
+          "rows": 1000,
+          "sha256": "75df75f3cb8e709bc801f8af19410b782a98284b621b244c4528acfb7a9b1e58"
+        },
+        "wirechat_groups": {
+          "rows": 1000,
+          "sha256": "cc93658d106a684e3d78c87f8b96a502f74d31a36574f9cc0ea7af12901d5f45"
+        },
+        "wirechat_invites": {
+          "rows": 1000,
+          "sha256": "9d36031152279bcfae6dff34a76782c902e7c49dd865a9e9958d2899469afb84"
+        },
+        "wirechat_join_requests": {
+          "rows": 2000,
+          "sha256": "76b73ae36b259b772f4fa95ec4675996224f68233656c78dbbb1250435804e59"
+        },
+        "wirechat_message_reactions": {
+          "rows": 1000,
+          "sha256": "bd29d10afa48d226045a8f75d8aba17d8a7f92bc16cc3c9f3ec603fa8fde2f88"
+        },
+        "wirechat_message_requests": {
+          "rows": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "wirechat_messages": {
+          "rows": 1000,
+          "sha256": "f861954b76f993c2907e52a2c4ca0e9e208c1a1980a273bc8076e9236c7bae6c"
+        },
+        "wirechat_participants": {
+          "rows": 4000,
+          "sha256": "f768d306efaab6de929a11f50da65f20ba7cd7569db0bd291bf07498c09184fb"
+        },
+        "wirechat_settings": {
+          "rows": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "verified_at": [
+        "upgrade",
+        "rollback",
+        "reapply"
+      ],
+      "index_count_before": 41,
+      "index_count_after": 43,
+      "added": [
+        "wirechat_join_requests.wirechat_join_requests_page_idx",
+        "wirechat_participants.wirechat_participants_active_idx"
+      ],
+      "bytes_before": 2453504,
+      "bytes_after": 2678784,
+      "temporary_bytes": null,
+      "duration_ms": 6.38017,
+      "duration_ms_samples": [
+        6.38017,
+        4.53783,
+        17.64108
+      ],
+      "rollback_ms": 2.07233,
+      "rollback_ms_samples": [
+        4.50092,
+        1.95538,
+        2.07233
+      ],
+      "reapply_ms": 4.95346,
+      "reapply_ms_samples": [
+        4.95346,
+        3.45567,
+        17.68808
+      ],
+      "up": [
+        {
+          "sql": "create index \"wirechat_participants_active_idx\" on \"wirechat_participants\" (\"conversation_id\", \"exited_at\", \"id\") /* wirechat:v1:afe67c7307013f11ab4a6bcafc12d8e7 */",
+          "ms": 1.57,
+          "transaction_level": 0
+        },
+        {
+          "sql": "create index \"wirechat_join_requests_page_idx\" on \"wirechat_join_requests\" (\"joinable_id\", \"joinable_type\", \"status\", \"created_at\", \"id\") /* wirechat:v1:f33f2f53f34e41356a7a658243a1c3a2 */",
+          "ms": 1.13,
+          "transaction_level": 0
+        }
+      ],
+      "down": [
+        {
+          "sql": "drop index \"wirechat_participants_active_idx\"",
+          "ms": 0.11,
+          "transaction_level": 0
+        },
+        {
+          "sql": "drop index \"wirechat_join_requests_page_idx\"",
+          "ms": 0.12,
+          "transaction_level": 0
+        }
+      ],
+      "peak_php_bytes": 25165824,
+      "table_rebuilt": false
+    },
+    "groups-10000": {
+      "migration": "2026_12_26_000002_add_wirechat_group_lookup_indexes",
+      "records": {
+        "wirechat_actions": {
+          "rows": 10000,
+          "sha256": "fd3944461190600f53e9ae368f8ee59366762b008f0b89d0bdc06db93bd6fdec"
+        },
+        "wirechat_attachments": {
+          "rows": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "wirechat_conversations": {
+          "rows": 10000,
+          "sha256": "b41336afdb86aa8098b2d4e1170e7e376546a394dd5613c754bf3cfa6ccc9167"
+        },
+        "wirechat_groups": {
+          "rows": 10000,
+          "sha256": "b834a99897c97f193626ffacd1acb6b061197cb4e0d1b31b9b9df049740a6c19"
+        },
+        "wirechat_invites": {
+          "rows": 10000,
+          "sha256": "76fe640a038298a03a4796216bcd3be49ede3622ecea035a7d269b4eba6ba491"
+        },
+        "wirechat_join_requests": {
+          "rows": 20000,
+          "sha256": "f738b33f870c253f283e23f3f9fadeb13b03962df1c0c822354ed1a1320b342f"
+        },
+        "wirechat_message_reactions": {
+          "rows": 10000,
+          "sha256": "20756c9e059f649b8f3539d5fc888e9abccd0dd5e02a6c28169857147af847d0"
+        },
+        "wirechat_message_requests": {
+          "rows": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "wirechat_messages": {
+          "rows": 10000,
+          "sha256": "0fc343178c124f74bf3362d3cd78498f99dd1e9395b0e3754dce752bdb893bb8"
+        },
+        "wirechat_participants": {
+          "rows": 40000,
+          "sha256": "d69cbbd5be476bd2747d525885bc268d8c44073c9db4c1cfae47b1a333ab96d4"
+        },
+        "wirechat_settings": {
+          "rows": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "verified_at": [
+        "upgrade",
+        "rollback",
+        "reapply"
+      ],
+      "index_count_before": 41,
+      "index_count_after": 43,
+      "added": [
+        "wirechat_join_requests.wirechat_join_requests_page_idx",
+        "wirechat_participants.wirechat_participants_active_idx"
+      ],
+      "bytes_before": 22413312,
+      "bytes_after": 24596480,
+      "temporary_bytes": null,
+      "duration_ms": 26.65917,
+      "duration_ms_samples": [
+        38.90313,
+        24.54396,
+        26.65917
+      ],
+      "rollback_ms": 2.95258,
+      "rollback_ms_samples": [
+        5.039,
+        2.76329,
+        2.95258
+      ],
+      "reapply_ms": 30.32467,
+      "reapply_ms_samples": [
+        192.27858,
+        30.32467,
+        27.37408
+      ],
+      "up": [
+        {
+          "sql": "create index \"wirechat_participants_active_idx\" on \"wirechat_participants\" (\"conversation_id\", \"exited_at\", \"id\") /* wirechat:v1:afe67c7307013f11ab4a6bcafc12d8e7 */",
+          "ms": 13.57,
+          "transaction_level": 0
+        },
+        {
+          "sql": "create index \"wirechat_join_requests_page_idx\" on \"wirechat_join_requests\" (\"joinable_id\", \"joinable_type\", \"status\", \"created_at\", \"id\") /* wirechat:v1:f33f2f53f34e41356a7a658243a1c3a2 */",
+          "ms": 10.94,
+          "transaction_level": 0
+        }
+      ],
+      "down": [
+        {
+          "sql": "drop index \"wirechat_participants_active_idx\"",
+          "ms": 0.54,
+          "transaction_level": 0
+        },
+        {
+          "sql": "drop index \"wirechat_join_requests_page_idx\"",
+          "ms": 0.81,
+          "transaction_level": 0
+        }
+      ],
+      "peak_php_bytes": 35651584,
+      "table_rebuilt": false
+    }
+  },
+  "engines": {
+    "sqlite": {
+      "version": "3.45.2",
+      "populated_1000_groups": {
+        "migration": "2026_12_26_000002_add_wirechat_group_lookup_indexes",
+        "records": {
+          "wirechat_actions": {
+            "rows": 1000,
+            "sha256": "0fc65b1bdae3a320ef0f119fc25ccedd3abf7ab81605379668c6abc7c71e34dd"
+          },
+          "wirechat_attachments": {
+            "rows": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "wirechat_conversations": {
+            "rows": 1000,
+            "sha256": "75df75f3cb8e709bc801f8af19410b782a98284b621b244c4528acfb7a9b1e58"
+          },
+          "wirechat_groups": {
+            "rows": 1000,
+            "sha256": "cc93658d106a684e3d78c87f8b96a502f74d31a36574f9cc0ea7af12901d5f45"
+          },
+          "wirechat_invites": {
+            "rows": 1000,
+            "sha256": "9d36031152279bcfae6dff34a76782c902e7c49dd865a9e9958d2899469afb84"
+          },
+          "wirechat_join_requests": {
+            "rows": 2000,
+            "sha256": "76b73ae36b259b772f4fa95ec4675996224f68233656c78dbbb1250435804e59"
+          },
+          "wirechat_message_reactions": {
+            "rows": 1000,
+            "sha256": "bd29d10afa48d226045a8f75d8aba17d8a7f92bc16cc3c9f3ec603fa8fde2f88"
+          },
+          "wirechat_message_requests": {
+            "rows": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "wirechat_messages": {
+            "rows": 1000,
+            "sha256": "f861954b76f993c2907e52a2c4ca0e9e208c1a1980a273bc8076e9236c7bae6c"
+          },
+          "wirechat_participants": {
+            "rows": 4000,
+            "sha256": "f768d306efaab6de929a11f50da65f20ba7cd7569db0bd291bf07498c09184fb"
+          },
+          "wirechat_settings": {
+            "rows": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        },
+        "verified_at": [
+          "upgrade",
+          "rollback",
+          "reapply"
+        ],
+        "index_count_before": 41,
+        "index_count_after": 43,
+        "added": [
+          "wirechat_join_requests.wirechat_join_requests_page_idx",
+          "wirechat_participants.wirechat_participants_active_idx"
+        ],
+        "bytes_before": 2453504,
+        "bytes_after": 2678784,
+        "temporary_bytes": null,
+        "duration_ms": 3.92758,
+        "rollback_ms": 2.37367,
+        "reapply_ms": 11.72596,
+        "up": {
+          "ddl": [
+            {
+              "sql": "create index \"wirechat_participants_active_idx\" on \"wirechat_participants\" (\"conversation_id\", \"exited_at\", \"id\") /* wirechat:v1:afe67c7307013f11ab4a6bcafc12d8e7 */",
+              "ms": 1.03,
+              "transaction_level": 0
+            },
+            {
+              "sql": "create index \"wirechat_join_requests_page_idx\" on \"wirechat_join_requests\" (\"joinable_id\", \"joinable_type\", \"status\", \"created_at\", \"id\") /* wirechat:v1:f33f2f53f34e41356a7a658243a1c3a2 */",
+              "ms": 0.81,
+              "transaction_level": 0
+            }
+          ],
+          "transaction_level": 0,
+          "duration_ms": 2.79
+        },
+        "down": {
+          "ddl": [
+            {
+              "sql": "drop index \"wirechat_participants_active_idx\"",
+              "ms": 0.07,
+              "transaction_level": 0
+            },
+            {
+              "sql": "drop index \"wirechat_join_requests_page_idx\"",
+              "ms": 0.09,
+              "transaction_level": 0
+            }
+          ],
+          "transaction_level": 0,
+          "duration_ms": 1.28
+        },
+        "peak_php_bytes": 23068672,
+        "table_rebuilt": false,
+        "secondary_before": 1425408,
+        "secondary_after": 1650688,
+        "index_bytes": {
+          "wirechat_join_requests_page_idx": 147456,
+          "wirechat_participants_active_idx": 77824
+        }
+      },
+      "empty_uuid": {
+        "migration": "2026_12_26_000002_add_wirechat_group_lookup_indexes",
+        "records": {
+          "probe_actions": {
+            "rows": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "probe_attachments": {
+            "rows": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "probe_conversations": {
+            "rows": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "probe_groups": {
+            "rows": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "probe_invites": {
+            "rows": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "probe_join_requests": {
+            "rows": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "probe_message_reactions": {
+            "rows": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "probe_message_requests": {
+            "rows": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "probe_messages": {
+            "rows": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "probe_participants": {
+            "rows": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "probe_settings": {
+            "rows": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        },
+        "verified_at": [
+          "upgrade",
+          "rollback",
+          "reapply"
+        ],
+        "index_count_before": 41,
+        "index_count_after": 43,
+        "added": [
+          "probe_join_requests.probe_join_requests_page_idx",
+          "probe_participants.probe_participants_active_idx"
+        ],
+        "bytes_before": 245760,
+        "bytes_after": 253952,
+        "temporary_bytes": null,
+        "duration_ms": 7.753,
+        "rollback_ms": 4.99233,
+        "reapply_ms": 1.23029,
+        "up": {
+          "ddl": [
+            {
+              "sql": "create index \"probe_participants_active_idx\" on \"probe_participants\" (\"conversation_id\", \"exited_at\", \"id\") /* wirechat:v1:3222105813c872344b37ad59192e3f10 */",
+              "ms": 0.05,
+              "transaction_level": 0
+            },
+            {
+              "sql": "create index \"probe_join_requests_page_idx\" on \"probe_join_requests\" (\"joinable_id\", \"joinable_type\", \"status\", \"created_at\", \"id\") /* wirechat:v1:b83f8772231bb9b2729200224a656f72 */",
+              "ms": 0.04,
+              "transaction_level": 0
+            }
+          ],
+          "transaction_level": 0,
+          "duration_ms": 0.86
+        },
+        "down": {
+          "ddl": [
+            {
+              "sql": "drop index \"probe_participants_active_idx\"",
+              "ms": 0.03,
+              "transaction_level": 0
+            },
+            {
+              "sql": "drop index \"probe_join_requests_page_idx\"",
+              "ms": 0.02,
+              "transaction_level": 0
+            }
+          ],
+          "transaction_level": 0,
+          "duration_ms": 4.64
+        },
+        "peak_php_bytes": 12582912,
+        "table_rebuilt": false
+      },
+      "populated_10000_groups": {
+        "migration": "2026_12_26_000002_add_wirechat_group_lookup_indexes",
+        "records": {
+          "wirechat_actions": {
+            "rows": 10500,
+            "sha256": "76dc566c12a82f3c7cf26b0db19363db5f2b635f078c8cae3d916543b8815fd4"
+          },
+          "wirechat_attachments": {
+            "rows": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "wirechat_conversations": {
+            "rows": 10000,
+            "sha256": "b41336afdb86aa8098b2d4e1170e7e376546a394dd5613c754bf3cfa6ccc9167"
+          },
+          "wirechat_groups": {
+            "rows": 10000,
+            "sha256": "b834a99897c97f193626ffacd1acb6b061197cb4e0d1b31b9b9df049740a6c19"
+          },
+          "wirechat_invites": {
+            "rows": 10000,
+            "sha256": "76fe640a038298a03a4796216bcd3be49ede3622ecea035a7d269b4eba6ba491"
+          },
+          "wirechat_join_requests": {
+            "rows": 20000,
+            "sha256": "f738b33f870c253f283e23f3f9fadeb13b03962df1c0c822354ed1a1320b342f"
+          },
+          "wirechat_message_reactions": {
+            "rows": 60000,
+            "sha256": "98f761623e9f7f97c953ee4609797d3735b2ed29ff7ee41b348ffc17d8c662a1"
+          },
+          "wirechat_message_requests": {
+            "rows": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "wirechat_messages": {
+            "rows": 210000,
+            "sha256": "5975783c0c1bb5c4ab7b81dc9d4c97de53bbc6831c5fd1f13869626db2e80e11"
+          },
+          "wirechat_participants": {
+            "rows": 40000,
+            "sha256": "96cf8fa535bfed32a5e68554bdc33e545baaa44470cb43a18e3a3410e6d131ae"
+          },
+          "wirechat_settings": {
+            "rows": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        },
+        "verified_at": [
+          "upgrade",
+          "rollback",
+          "reapply"
+        ],
+        "index_count_before": 41,
+        "index_count_after": 43,
+        "added": [
+          "wirechat_join_requests.wirechat_join_requests_page_idx",
+          "wirechat_participants.wirechat_participants_active_idx"
+        ],
+        "bytes_before": 54104064,
+        "bytes_after": 56287232,
+        "temporary_bytes": null,
+        "duration_ms": 21.68758,
+        "rollback_ms": 2.59354,
+        "reapply_ms": 25.60271,
+        "up": {
+          "ddl": [
+            {
+              "sql": "create index \"wirechat_participants_active_idx\" on \"wirechat_participants\" (\"conversation_id\", \"exited_at\", \"id\") /* wirechat:v1:afe67c7307013f11ab4a6bcafc12d8e7 */",
+              "ms": 10.55,
+              "transaction_level": 0
+            },
+            {
+              "sql": "create index \"wirechat_join_requests_page_idx\" on \"wirechat_join_requests\" (\"joinable_id\", \"joinable_type\", \"status\", \"created_at\", \"id\") /* wirechat:v1:f33f2f53f34e41356a7a658243a1c3a2 */",
+              "ms": 9.07,
+              "transaction_level": 0
+            }
+          ],
+          "transaction_level": 0,
+          "duration_ms": 20.65
+        },
+        "down": {
+          "ddl": [
+            {
+              "sql": "drop index \"wirechat_participants_active_idx\"",
+              "ms": 0.53,
+              "transaction_level": 0
+            },
+            {
+              "sql": "drop index \"wirechat_join_requests_page_idx\"",
+              "ms": 0.73,
+              "transaction_level": 0
+            }
+          ],
+          "transaction_level": 0,
+          "duration_ms": 2.04
+        },
+        "peak_php_bytes": 35651584,
+        "table_rebuilt": false,
+        "secondary_before": 28467200,
+        "secondary_after": 30650368,
+        "index_bytes": {
+          "wirechat_join_requests_page_idx": 1454080,
+          "wirechat_participants_active_idx": 729088
+        }
+      },
+      "migration_ddl_ms": {
+        "up:2024_11_01_000001_create_wirechat_conversations_table": 5.05,
+        "up:2024_11_01_000002_create_wirechat_attachments_table": 1.1,
+        "up:2024_11_01_000003_create_wirechat_participants_table": 1.5,
+        "up:2024_11_01_000004_create_wirechat_messages_table": 1.81,
+        "up:2024_11_01_000006_create_wirechat_actions_table": 0.76,
+        "up:2024_11_01_000007_create_wirechat_groups_table": 0.81,
+        "up:2024_11_01_000008_create_wirechat_invites_table": 1.43,
+        "up:2024_11_01_000009_create_wirechat_join_requests_table": 0.92,
+        "up:2026_04_07_000001_create_wirechat_message_requests_table": 0.97,
+        "up:2026_05_13_000001_create_wirechat_settings_table": 2.22,
+        "up:2026_12_25_000001_create_wirechat_message_reactions_table": 0.77,
+        "up:2026_12_25_000002_add_wirechat_performance_indexes": 2.86,
+        "up:2026_12_25_000003_add_wirechat_lookup_indexes": 0.87,
+        "up:2026_12_26_000002_add_wirechat_group_lookup_indexes": 11.27
+      },
+      "online_control": {
+        "tried": null,
+        "held_write": null
+      }
+    },
+    "mysql": {
+      "version": "8.4.13",
+      "populated_1000_groups": {
+        "migration": "2026_12_26_000002_add_wirechat_group_lookup_indexes",
+        "records": {
+          "wirechat_actions": {
+            "rows": 1000,
+            "sha256": "0fc65b1bdae3a320ef0f119fc25ccedd3abf7ab81605379668c6abc7c71e34dd"
+          },
+          "wirechat_attachments": {
+            "rows": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "wirechat_conversations": {
+            "rows": 1000,
+            "sha256": "75df75f3cb8e709bc801f8af19410b782a98284b621b244c4528acfb7a9b1e58"
+          },
+          "wirechat_groups": {
+            "rows": 1000,
+            "sha256": "cc93658d106a684e3d78c87f8b96a502f74d31a36574f9cc0ea7af12901d5f45"
+          },
+          "wirechat_invites": {
+            "rows": 1000,
+            "sha256": "9d36031152279bcfae6dff34a76782c902e7c49dd865a9e9958d2899469afb84"
+          },
+          "wirechat_join_requests": {
+            "rows": 2000,
+            "sha256": "76b73ae36b259b772f4fa95ec4675996224f68233656c78dbbb1250435804e59"
+          },
+          "wirechat_message_reactions": {
+            "rows": 1000,
+            "sha256": "bd29d10afa48d226045a8f75d8aba17d8a7f92bc16cc3c9f3ec603fa8fde2f88"
+          },
+          "wirechat_message_requests": {
+            "rows": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "wirechat_messages": {
+            "rows": 1000,
+            "sha256": "f861954b76f993c2907e52a2c4ca0e9e208c1a1980a273bc8076e9236c7bae6c"
+          },
+          "wirechat_participants": {
+            "rows": 4000,
+            "sha256": "f768d306efaab6de929a11f50da65f20ba7cd7569db0bd291bf07498c09184fb"
+          },
+          "wirechat_settings": {
+            "rows": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        },
+        "verified_at": [
+          "upgrade",
+          "rollback",
+          "reapply"
+        ],
+        "index_count_before": 41,
+        "index_count_after": 43,
+        "added": [
+          "wirechat_join_requests.wirechat_join_requests_page_idx",
+          "wirechat_participants.wirechat_participants_active_idx"
+        ],
+        "bytes_before": 4194304,
+        "bytes_after": 4472832,
+        "temporary_bytes": null,
+        "duration_ms": 125.00633,
+        "rollback_ms": 115.47725,
+        "reapply_ms": 228.03708,
+        "up": {
+          "ddl": [
+            {
+              "sql": "alter table `wirechat_participants` add index `wirechat_participants_active_idx`(`conversation_id`, `exited_at`, `id`) comment 'wirechat:v1:afe67c7307013f11ab4a6bcafc12d8e7'",
+              "ms": 32.38,
+              "transaction_level": 0
+            },
+            {
+              "sql": "alter table `wirechat_join_requests` add index `wirechat_join_requests_page_idx`(`joinable_id`, `joinable_type`, `status`, `created_at`, `id`) comment 'wirechat:v1:f33f2f53f34e41356a7a658243a1c3a2'",
+              "ms": 26.93,
+              "transaction_level": 0
+            }
+          ],
+          "transaction_level": 0,
+          "duration_ms": 119.07
+        },
+        "down": {
+          "ddl": [
+            {
+              "sql": "alter table `wirechat_participants` drop index `wirechat_participants_active_idx`",
+              "ms": 25.04,
+              "transaction_level": 0
+            },
+            {
+              "sql": "alter table `wirechat_join_requests` drop index `wirechat_join_requests_page_idx`",
+              "ms": 37.06,
+              "transaction_level": 0
+            }
+          ],
+          "transaction_level": 0,
+          "duration_ms": 103.49
+        },
+        "peak_php_bytes": 25165824,
+        "table_rebuilt": false,
+        "secondary_before": 2834432,
+        "secondary_after": 3112960,
+        "index_bytes": {
+          "wirechat_join_requests_page_idx": 163840,
+          "wirechat_participants_active_idx": 114688
+        }
+      },
+      "empty_uuid": {
+        "migration": "2026_12_26_000002_add_wirechat_group_lookup_indexes",
+        "records": {
+          "probe_actions": {
+            "rows": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "probe_attachments": {
+            "rows": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "probe_conversations": {
+            "rows": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "probe_groups": {
+            "rows": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "probe_invites": {
+            "rows": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "probe_join_requests": {
+            "rows": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "probe_message_reactions": {
+            "rows": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "probe_message_requests": {
+            "rows": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "probe_messages": {
+            "rows": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "probe_participants": {
+            "rows": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "probe_settings": {
+            "rows": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        },
+        "verified_at": [
+          "upgrade",
+          "rollback",
+          "reapply"
+        ],
+        "index_count_before": 41,
+        "index_count_after": 43,
+        "added": [
+          "probe_join_requests.probe_join_requests_page_idx",
+          "probe_participants.probe_participants_active_idx"
+        ],
+        "bytes_before": null,
+        "bytes_after": null,
+        "temporary_bytes": null,
+        "duration_ms": 102.86417,
+        "rollback_ms": 41.11033,
+        "reapply_ms": 60.19904,
+        "up": {
+          "ddl": [
+            {
+              "sql": "alter table `probe_participants` add index `probe_participants_active_idx`(`conversation_id`, `exited_at`, `id`) comment 'wirechat:v1:3222105813c872344b37ad59192e3f10'",
+              "ms": 57.65,
+              "transaction_level": 0
+            },
+            {
+              "sql": "alter table `probe_join_requests` add index `probe_join_requests_page_idx`(`joinable_id`, `joinable_type`, `status`, `created_at`, `id`) comment 'wirechat:v1:b83f8772231bb9b2729200224a656f72'",
+              "ms": 34.17,
+              "transaction_level": 0
+            }
+          ],
+          "transaction_level": 0,
+          "duration_ms": 99.33
+        },
+        "down": {
+          "ddl": [
+            {
+              "sql": "alter table `probe_participants` drop index `probe_participants_active_idx`",
+              "ms": 12.14,
+              "transaction_level": 0
+            },
+            {
+              "sql": "alter table `probe_join_requests` drop index `probe_join_requests_page_idx`",
+              "ms": 13.92,
+              "transaction_level": 0
+            }
+          ],
+          "transaction_level": 0,
+          "duration_ms": 31.71
+        },
+        "peak_php_bytes": 12582912,
+        "table_rebuilt": false
+      },
+      "populated_10000_groups": {
+        "migration": "2026_12_26_000002_add_wirechat_group_lookup_indexes",
+        "records": {
+          "wirechat_actions": {
+            "rows": 10500,
+            "sha256": "76dc566c12a82f3c7cf26b0db19363db5f2b635f078c8cae3d916543b8815fd4"
+          },
+          "wirechat_attachments": {
+            "rows": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "wirechat_conversations": {
+            "rows": 10000,
+            "sha256": "b41336afdb86aa8098b2d4e1170e7e376546a394dd5613c754bf3cfa6ccc9167"
+          },
+          "wirechat_groups": {
+            "rows": 10000,
+            "sha256": "b834a99897c97f193626ffacd1acb6b061197cb4e0d1b31b9b9df049740a6c19"
+          },
+          "wirechat_invites": {
+            "rows": 10000,
+            "sha256": "76fe640a038298a03a4796216bcd3be49ede3622ecea035a7d269b4eba6ba491"
+          },
+          "wirechat_join_requests": {
+            "rows": 20000,
+            "sha256": "f738b33f870c253f283e23f3f9fadeb13b03962df1c0c822354ed1a1320b342f"
+          },
+          "wirechat_message_reactions": {
+            "rows": 60000,
+            "sha256": "98f761623e9f7f97c953ee4609797d3735b2ed29ff7ee41b348ffc17d8c662a1"
+          },
+          "wirechat_message_requests": {
+            "rows": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "wirechat_messages": {
+            "rows": 210000,
+            "sha256": "5975783c0c1bb5c4ab7b81dc9d4c97de53bbc6831c5fd1f13869626db2e80e11"
+          },
+          "wirechat_participants": {
+            "rows": 40000,
+            "sha256": "96cf8fa535bfed32a5e68554bdc33e545baaa44470cb43a18e3a3410e6d131ae"
+          },
+          "wirechat_settings": {
+            "rows": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        },
+        "verified_at": [
+          "upgrade",
+          "rollback",
+          "reapply"
+        ],
+        "index_count_before": 41,
+        "index_count_after": 43,
+        "added": [
+          "wirechat_join_requests.wirechat_join_requests_page_idx",
+          "wirechat_participants.wirechat_participants_active_idx"
+        ],
+        "bytes_before": 84869120,
+        "bytes_after": 88047616,
+        "temporary_bytes": null,
+        "duration_ms": 119.49792,
+        "rollback_ms": 94.23883,
+        "reapply_ms": 536.07329,
+        "up": {
+          "ddl": [
+            {
+              "sql": "alter table `wirechat_participants` add index `wirechat_participants_active_idx`(`conversation_id`, `exited_at`, `id`) comment 'wirechat:v1:afe67c7307013f11ab4a6bcafc12d8e7'",
+              "ms": 55.59,
+              "transaction_level": 0
+            },
+            {
+              "sql": "alter table `wirechat_join_requests` add index `wirechat_join_requests_page_idx`(`joinable_id`, `joinable_type`, `status`, `created_at`, `id`) comment 'wirechat:v1:f33f2f53f34e41356a7a658243a1c3a2'",
+              "ms": 55.36,
+              "transaction_level": 0
+            }
+          ],
+          "transaction_level": 0,
+          "duration_ms": 117.3
+        },
+        "down": {
+          "ddl": [
+            {
+              "sql": "alter table `wirechat_participants` drop index `wirechat_participants_active_idx`",
+              "ms": 36.09,
+              "transaction_level": 0
+            },
+            {
+              "sql": "alter table `wirechat_join_requests` drop index `wirechat_join_requests_page_idx`",
+              "ms": 35.41,
+              "transaction_level": 0
+            }
+          ],
+          "transaction_level": 0,
+          "duration_ms": 83.95
+        },
+        "peak_php_bytes": 53706752,
+        "table_rebuilt": false,
+        "secondary_before": 53264384,
+        "secondary_after": 56442880,
+        "index_bytes": {
+          "wirechat_join_requests_page_idx": 1589248,
+          "wirechat_participants_active_idx": 1589248
+        }
+      },
+      "migration_ddl_ms": {
+        "up:2024_11_01_000001_create_wirechat_conversations_table": 13.42,
+        "up:2024_11_01_000002_create_wirechat_attachments_table": 34.6,
+        "up:2024_11_01_000003_create_wirechat_participants_table": 276.11,
+        "up:2024_11_01_000004_create_wirechat_messages_table": 531.2,
+        "up:2024_11_01_000006_create_wirechat_actions_table": 138.92,
+        "up:2024_11_01_000007_create_wirechat_groups_table": 17.2,
+        "up:2024_11_01_000008_create_wirechat_invites_table": 451.42,
+        "up:2024_11_01_000009_create_wirechat_join_requests_table": 239.34,
+        "up:2026_04_07_000001_create_wirechat_message_requests_table": 361.79,
+        "up:2026_05_13_000001_create_wirechat_settings_table": 936.48,
+        "up:2026_12_25_000001_create_wirechat_message_reactions_table": 299.56,
+        "up:2026_12_25_000002_add_wirechat_performance_indexes": 144.19,
+        "up:2026_12_25_000003_add_wirechat_lookup_indexes": 27.68,
+        "up:2026_12_26_000002_add_wirechat_group_lookup_indexes": 197.62
+      },
+      "online_control": {
+        "tried": "alter table `wirechat_groups` add index `probe_online`(`type`), algorithm=inplace, lock=none",
+        "held_write": {
+          "outcome": "lock timeout",
+          "sqlstate": "HY000",
+          "driver_code": 1205,
+          "elapsed_ms": 1012.07,
+          "index_state": "absent"
+        }
+      }
+    },
+    "mariadb": {
+      "version": "11.8.9",
+      "populated_1000_groups": {
+        "migration": "2026_12_26_000002_add_wirechat_group_lookup_indexes",
+        "records": {
+          "wirechat_actions": {
+            "rows": 1000,
+            "sha256": "0fc65b1bdae3a320ef0f119fc25ccedd3abf7ab81605379668c6abc7c71e34dd"
+          },
+          "wirechat_attachments": {
+            "rows": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "wirechat_conversations": {
+            "rows": 1000,
+            "sha256": "75df75f3cb8e709bc801f8af19410b782a98284b621b244c4528acfb7a9b1e58"
+          },
+          "wirechat_groups": {
+            "rows": 1000,
+            "sha256": "cc93658d106a684e3d78c87f8b96a502f74d31a36574f9cc0ea7af12901d5f45"
+          },
+          "wirechat_invites": {
+            "rows": 1000,
+            "sha256": "9d36031152279bcfae6dff34a76782c902e7c49dd865a9e9958d2899469afb84"
+          },
+          "wirechat_join_requests": {
+            "rows": 2000,
+            "sha256": "76b73ae36b259b772f4fa95ec4675996224f68233656c78dbbb1250435804e59"
+          },
+          "wirechat_message_reactions": {
+            "rows": 1000,
+            "sha256": "bd29d10afa48d226045a8f75d8aba17d8a7f92bc16cc3c9f3ec603fa8fde2f88"
+          },
+          "wirechat_message_requests": {
+            "rows": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "wirechat_messages": {
+            "rows": 1000,
+            "sha256": "f861954b76f993c2907e52a2c4ca0e9e208c1a1980a273bc8076e9236c7bae6c"
+          },
+          "wirechat_participants": {
+            "rows": 4000,
+            "sha256": "f768d306efaab6de929a11f50da65f20ba7cd7569db0bd291bf07498c09184fb"
+          },
+          "wirechat_settings": {
+            "rows": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        },
+        "verified_at": [
+          "upgrade",
+          "rollback",
+          "reapply"
+        ],
+        "index_count_before": 41,
+        "index_count_after": 43,
+        "added": [
+          "wirechat_join_requests.wirechat_join_requests_page_idx",
+          "wirechat_participants.wirechat_participants_active_idx"
+        ],
+        "bytes_before": 4194304,
+        "bytes_after": 4472832,
+        "temporary_bytes": null,
+        "duration_ms": 274.70746,
+        "rollback_ms": 234.44658,
+        "reapply_ms": 130.842,
+        "up": {
+          "ddl": [
+            {
+              "sql": "alter table `wirechat_participants` add index `wirechat_participants_active_idx`(`conversation_id`, `exited_at`, `id`) comment 'wirechat:v1:afe67c7307013f11ab4a6bcafc12d8e7'",
+              "ms": 140.93,
+              "transaction_level": 0
+            },
+            {
+              "sql": "alter table `wirechat_join_requests` add index `wirechat_join_requests_page_idx`(`joinable_id`, `joinable_type`, `status`, `created_at`, `id`) comment 'wirechat:v1:f33f2f53f34e41356a7a658243a1c3a2'",
+              "ms": 72.39,
+              "transaction_level": 0
+            }
+          ],
+          "transaction_level": 0,
+          "duration_ms": 260
+        },
+        "down": {
+          "ddl": [
+            {
+              "sql": "alter table `wirechat_participants` drop index `wirechat_participants_active_idx`",
+              "ms": 83.04,
+              "transaction_level": 0
+            },
+            {
+              "sql": "alter table `wirechat_join_requests` drop index `wirechat_join_requests_page_idx`",
+              "ms": 62.87,
+              "transaction_level": 0
+            }
+          ],
+          "transaction_level": 0,
+          "duration_ms": 225.87
+        },
+        "peak_php_bytes": 25165824,
+        "table_rebuilt": false,
+        "secondary_before": 2834432,
+        "secondary_after": 3112960,
+        "index_bytes": {
+          "wirechat_join_requests_page_idx": 163840,
+          "wirechat_participants_active_idx": 114688
+        }
+      },
+      "empty_uuid": {
+        "migration": "2026_12_26_000002_add_wirechat_group_lookup_indexes",
+        "records": {
+          "probe_actions": {
+            "rows": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "probe_attachments": {
+            "rows": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "probe_conversations": {
+            "rows": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "probe_groups": {
+            "rows": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "probe_invites": {
+            "rows": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "probe_join_requests": {
+            "rows": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "probe_message_reactions": {
+            "rows": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "probe_message_requests": {
+            "rows": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "probe_messages": {
+            "rows": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "probe_participants": {
+            "rows": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "probe_settings": {
+            "rows": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        },
+        "verified_at": [
+          "upgrade",
+          "rollback",
+          "reapply"
+        ],
+        "index_count_before": 41,
+        "index_count_after": 43,
+        "added": [
+          "probe_join_requests.probe_join_requests_page_idx",
+          "probe_participants.probe_participants_active_idx"
+        ],
+        "bytes_before": null,
+        "bytes_after": null,
+        "temporary_bytes": null,
+        "duration_ms": 211.27217,
+        "rollback_ms": 315.87596,
+        "reapply_ms": 252.02896,
+        "up": {
+          "ddl": [
+            {
+              "sql": "alter table `probe_participants` add index `probe_participants_active_idx`(`conversation_id`, `exited_at`, `id`) comment 'wirechat:v1:3222105813c872344b37ad59192e3f10'",
+              "ms": 54.56,
+              "transaction_level": 0
+            },
+            {
+              "sql": "alter table `probe_join_requests` add index `probe_join_requests_page_idx`(`joinable_id`, `joinable_type`, `status`, `created_at`, `id`) comment 'wirechat:v1:b83f8772231bb9b2729200224a656f72'",
+              "ms": 68.4,
+              "transaction_level": 0
+            }
+          ],
+          "transaction_level": 0,
+          "duration_ms": 165.02
+        },
+        "down": {
+          "ddl": [
+            {
+              "sql": "alter table `probe_participants` drop index `probe_participants_active_idx`",
+              "ms": 69.11,
+              "transaction_level": 0
+            },
+            {
+              "sql": "alter table `probe_join_requests` drop index `probe_join_requests_page_idx`",
+              "ms": 65.87,
+              "transaction_level": 0
+            }
+          ],
+          "transaction_level": 0,
+          "duration_ms": 314.3
+        },
+        "peak_php_bytes": 14680064,
+        "table_rebuilt": false
+      },
+      "populated_10000_groups": {
+        "migration": "2026_12_26_000002_add_wirechat_group_lookup_indexes",
+        "records": {
+          "wirechat_actions": {
+            "rows": 10500,
+            "sha256": "76dc566c12a82f3c7cf26b0db19363db5f2b635f078c8cae3d916543b8815fd4"
+          },
+          "wirechat_attachments": {
+            "rows": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "wirechat_conversations": {
+            "rows": 10000,
+            "sha256": "b41336afdb86aa8098b2d4e1170e7e376546a394dd5613c754bf3cfa6ccc9167"
+          },
+          "wirechat_groups": {
+            "rows": 10000,
+            "sha256": "b834a99897c97f193626ffacd1acb6b061197cb4e0d1b31b9b9df049740a6c19"
+          },
+          "wirechat_invites": {
+            "rows": 10000,
+            "sha256": "76fe640a038298a03a4796216bcd3be49ede3622ecea035a7d269b4eba6ba491"
+          },
+          "wirechat_join_requests": {
+            "rows": 20000,
+            "sha256": "f738b33f870c253f283e23f3f9fadeb13b03962df1c0c822354ed1a1320b342f"
+          },
+          "wirechat_message_reactions": {
+            "rows": 60000,
+            "sha256": "98f761623e9f7f97c953ee4609797d3735b2ed29ff7ee41b348ffc17d8c662a1"
+          },
+          "wirechat_message_requests": {
+            "rows": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "wirechat_messages": {
+            "rows": 210000,
+            "sha256": "5975783c0c1bb5c4ab7b81dc9d4c97de53bbc6831c5fd1f13869626db2e80e11"
+          },
+          "wirechat_participants": {
+            "rows": 40000,
+            "sha256": "96cf8fa535bfed32a5e68554bdc33e545baaa44470cb43a18e3a3410e6d131ae"
+          },
+          "wirechat_settings": {
+            "rows": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        },
+        "verified_at": [
+          "upgrade",
+          "rollback",
+          "reapply"
+        ],
+        "index_count_before": 41,
+        "index_count_after": 43,
+        "added": [
+          "wirechat_join_requests.wirechat_join_requests_page_idx",
+          "wirechat_participants.wirechat_participants_active_idx"
+        ],
+        "bytes_before": 83820544,
+        "bytes_after": 86999040,
+        "temporary_bytes": null,
+        "duration_ms": 250.22163,
+        "rollback_ms": 206.58742,
+        "reapply_ms": 247.52429,
+        "up": {
+          "ddl": [
+            {
+              "sql": "alter table `wirechat_participants` add index `wirechat_participants_active_idx`(`conversation_id`, `exited_at`, `id`) comment 'wirechat:v1:afe67c7307013f11ab4a6bcafc12d8e7'",
+              "ms": 96.08,
+              "transaction_level": 0
+            },
+            {
+              "sql": "alter table `wirechat_join_requests` add index `wirechat_join_requests_page_idx`(`joinable_id`, `joinable_type`, `status`, `created_at`, `id`) comment 'wirechat:v1:f33f2f53f34e41356a7a658243a1c3a2'",
+              "ms": 109.02,
+              "transaction_level": 0
+            }
+          ],
+          "transaction_level": 0,
+          "duration_ms": 242.53
+        },
+        "down": {
+          "ddl": [
+            {
+              "sql": "alter table `wirechat_participants` drop index `wirechat_participants_active_idx`",
+              "ms": 77.02,
+              "transaction_level": 0
+            },
+            {
+              "sql": "alter table `wirechat_join_requests` drop index `wirechat_join_requests_page_idx`",
+              "ms": 64.11,
+              "transaction_level": 0
+            }
+          ],
+          "transaction_level": 0,
+          "duration_ms": 197.77
+        },
+        "peak_php_bytes": 53706752,
+        "table_rebuilt": false,
+        "secondary_before": 52215808,
+        "secondary_after": 55394304,
+        "index_bytes": {
+          "wirechat_join_requests_page_idx": 1589248,
+          "wirechat_participants_active_idx": 1589248
+        }
+      },
+      "migration_ddl_ms": {
+        "up:2024_11_01_000001_create_wirechat_conversations_table": 100.13,
+        "up:2024_11_01_000002_create_wirechat_attachments_table": 164.58,
+        "up:2024_11_01_000003_create_wirechat_participants_table": 451.95,
+        "up:2024_11_01_000004_create_wirechat_messages_table": 274.94,
+        "up:2024_11_01_000006_create_wirechat_actions_table": 232.73,
+        "up:2024_11_01_000007_create_wirechat_groups_table": 19.25,
+        "up:2024_11_01_000008_create_wirechat_invites_table": 441.11,
+        "up:2024_11_01_000009_create_wirechat_join_requests_table": 357.34,
+        "up:2026_04_07_000001_create_wirechat_message_requests_table": 533.1,
+        "up:2026_05_13_000001_create_wirechat_settings_table": 507.17,
+        "up:2026_12_25_000001_create_wirechat_message_reactions_table": 167.48,
+        "up:2026_12_25_000002_add_wirechat_performance_indexes": 306.15,
+        "up:2026_12_25_000003_add_wirechat_lookup_indexes": 149.81,
+        "up:2026_12_26_000002_add_wirechat_group_lookup_indexes": 129.08
+      },
+      "online_control": {
+        "tried": "alter table `wirechat_groups` add index `probe_online`(`type`), algorithm=inplace, lock=none",
+        "held_write": {
+          "outcome": "lock timeout",
+          "sqlstate": "HY000",
+          "driver_code": 1205,
+          "elapsed_ms": 1047.28,
+          "index_state": "absent"
+        }
+      }
+    },
+    "pgsql": {
+      "version": "17.2",
+      "populated_1000_groups": {
+        "migration": "2026_12_26_000002_add_wirechat_group_lookup_indexes",
+        "records": {
+          "wirechat_actions": {
+            "rows": 1000,
+            "sha256": "0fc65b1bdae3a320ef0f119fc25ccedd3abf7ab81605379668c6abc7c71e34dd"
+          },
+          "wirechat_attachments": {
+            "rows": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "wirechat_conversations": {
+            "rows": 1000,
+            "sha256": "75df75f3cb8e709bc801f8af19410b782a98284b621b244c4528acfb7a9b1e58"
+          },
+          "wirechat_groups": {
+            "rows": 1000,
+            "sha256": "64f06cd783b55e40032ca2cf8e0bd96eb05cd7edfe2fc042aa0b7270be824f23"
+          },
+          "wirechat_invites": {
+            "rows": 1000,
+            "sha256": "3f67d4a4b7fbb7b6c09bf2fa95579357e06506b31495a2f87d8520764ced887e"
+          },
+          "wirechat_join_requests": {
+            "rows": 2000,
+            "sha256": "76b73ae36b259b772f4fa95ec4675996224f68233656c78dbbb1250435804e59"
+          },
+          "wirechat_message_reactions": {
+            "rows": 1000,
+            "sha256": "bd29d10afa48d226045a8f75d8aba17d8a7f92bc16cc3c9f3ec603fa8fde2f88"
+          },
+          "wirechat_message_requests": {
+            "rows": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "wirechat_messages": {
+            "rows": 1000,
+            "sha256": "f861954b76f993c2907e52a2c4ca0e9e208c1a1980a273bc8076e9236c7bae6c"
+          },
+          "wirechat_participants": {
+            "rows": 4000,
+            "sha256": "f768d306efaab6de929a11f50da65f20ba7cd7569db0bd291bf07498c09184fb"
+          },
+          "wirechat_settings": {
+            "rows": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        },
+        "verified_at": [
+          "upgrade",
+          "rollback",
+          "reapply"
+        ],
+        "index_count_before": 41,
+        "index_count_after": 43,
+        "added": [
+          "wirechat_join_requests.wirechat_join_requests_page_idx",
+          "wirechat_participants.wirechat_participants_active_idx"
+        ],
+        "bytes_before": 4079616,
+        "bytes_after": 4456448,
+        "temporary_bytes": null,
+        "duration_ms": 197.82413,
+        "rollback_ms": 88.25738,
+        "reapply_ms": 69.34354,
+        "up": {
+          "ddl": [
+            {
+              "sql": "create index \"wirechat_participants_active_idx\" on \"wirechat_participants\" (\"conversation_id\", \"exited_at\", \"id\")",
+              "ms": 25.44,
+              "transaction_level": 1
+            },
+            {
+              "sql": "comment on index \"public\".\"wirechat_participants_active_idx\" is 'wirechat:v1:afe67c7307013f11ab4a6bcafc12d8e7'",
+              "ms": 17.02,
+              "transaction_level": 1
+            },
+            {
+              "sql": "create index \"wirechat_join_requests_page_idx\" on \"wirechat_join_requests\" (\"joinable_id\", \"joinable_type\", \"status\", \"created_at\", \"id\")",
+              "ms": 50.18,
+              "transaction_level": 1
+            },
+            {
+              "sql": "comment on index \"public\".\"wirechat_join_requests_page_idx\" is 'wirechat:v1:f33f2f53f34e41356a7a658243a1c3a2'",
+              "ms": 0.14,
+              "transaction_level": 1
+            }
+          ],
+          "transaction_level": 1,
+          "duration_ms": 156.56
+        },
+        "down": {
+          "ddl": [
+            {
+              "sql": "drop index \"wirechat_participants_active_idx\"",
+              "ms": 8.94,
+              "transaction_level": 1
+            },
+            {
+              "sql": "drop index \"wirechat_join_requests_page_idx\"",
+              "ms": 0.28,
+              "transaction_level": 1
+            }
+          ],
+          "transaction_level": 1,
+          "duration_ms": 56.79
+        },
+        "peak_php_bytes": 25165824,
+        "table_rebuilt": false,
+        "secondary_before": 2015232,
+        "secondary_after": 2392064,
+        "index_bytes": {
+          "wirechat_join_requests_page_idx": 196608,
+          "wirechat_participants_active_idx": 180224
+        }
+      },
+      "empty_uuid": {
+        "migration": "2026_12_26_000002_add_wirechat_group_lookup_indexes",
+        "records": {
+          "probe_actions": {
+            "rows": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "probe_attachments": {
+            "rows": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "probe_conversations": {
+            "rows": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "probe_groups": {
+            "rows": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "probe_invites": {
+            "rows": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "probe_join_requests": {
+            "rows": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "probe_message_reactions": {
+            "rows": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "probe_message_requests": {
+            "rows": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "probe_messages": {
+            "rows": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "probe_participants": {
+            "rows": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "probe_settings": {
+            "rows": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        },
+        "verified_at": [
+          "upgrade",
+          "rollback",
+          "reapply"
+        ],
+        "index_count_before": 41,
+        "index_count_after": 43,
+        "added": [
+          "probe_join_requests.probe_join_requests_page_idx",
+          "probe_participants.probe_participants_active_idx"
+        ],
+        "bytes_before": null,
+        "bytes_after": null,
+        "temporary_bytes": null,
+        "duration_ms": 178.34263,
+        "rollback_ms": 15.66592,
+        "reapply_ms": 109.13446,
+        "up": {
+          "ddl": [
+            {
+              "sql": "create index \"probe_participants_active_idx\" on \"probe_participants\" (\"conversation_id\", \"exited_at\", \"id\")",
+              "ms": 10.82,
+              "transaction_level": 1
+            },
+            {
+              "sql": "comment on index \"public\".\"probe_participants_active_idx\" is 'wirechat:v1:3222105813c872344b37ad59192e3f10'",
+              "ms": 17.57,
+              "transaction_level": 1
+            },
+            {
+              "sql": "create index \"probe_join_requests_page_idx\" on \"probe_join_requests\" (\"joinable_id\", \"joinable_type\", \"status\", \"created_at\", \"id\")",
+              "ms": 54.79,
+              "transaction_level": 1
+            },
+            {
+              "sql": "comment on index \"public\".\"probe_join_requests_page_idx\" is 'wirechat:v1:b83f8772231bb9b2729200224a656f72'",
+              "ms": 0.36,
+              "transaction_level": 1
+            }
+          ],
+          "transaction_level": 1,
+          "duration_ms": 175.59
+        },
+        "down": {
+          "ddl": [
+            {
+              "sql": "drop index \"probe_participants_active_idx\"",
+              "ms": 0.51,
+              "transaction_level": 1
+            },
+            {
+              "sql": "drop index \"probe_join_requests_page_idx\"",
+              "ms": 0.89,
+              "transaction_level": 1
+            }
+          ],
+          "transaction_level": 1,
+          "duration_ms": 12.88
+        },
+        "peak_php_bytes": 12582912,
+        "table_rebuilt": false
+      },
+      "populated_10000_groups": {
+        "migration": "2026_12_26_000002_add_wirechat_group_lookup_indexes",
+        "records": {
+          "wirechat_actions": {
+            "rows": 10500,
+            "sha256": "76dc566c12a82f3c7cf26b0db19363db5f2b635f078c8cae3d916543b8815fd4"
+          },
+          "wirechat_attachments": {
+            "rows": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "wirechat_conversations": {
+            "rows": 10000,
+            "sha256": "b41336afdb86aa8098b2d4e1170e7e376546a394dd5613c754bf3cfa6ccc9167"
+          },
+          "wirechat_groups": {
+            "rows": 10000,
+            "sha256": "9d1d6873ead84ef452739f39bafa43d10830f7810a338a58d37818d66c73fbe5"
+          },
+          "wirechat_invites": {
+            "rows": 10000,
+            "sha256": "5c07232f3a957418be6082dfd647c67e2ff856311f4ffb785b0b24dd67c852a2"
+          },
+          "wirechat_join_requests": {
+            "rows": 20000,
+            "sha256": "f738b33f870c253f283e23f3f9fadeb13b03962df1c0c822354ed1a1320b342f"
+          },
+          "wirechat_message_reactions": {
+            "rows": 60000,
+            "sha256": "98f761623e9f7f97c953ee4609797d3735b2ed29ff7ee41b348ffc17d8c662a1"
+          },
+          "wirechat_message_requests": {
+            "rows": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "wirechat_messages": {
+            "rows": 210000,
+            "sha256": "5975783c0c1bb5c4ab7b81dc9d4c97de53bbc6831c5fd1f13869626db2e80e11"
+          },
+          "wirechat_participants": {
+            "rows": 40000,
+            "sha256": "96cf8fa535bfed32a5e68554bdc33e545baaa44470cb43a18e3a3410e6d131ae"
+          },
+          "wirechat_settings": {
+            "rows": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        },
+        "verified_at": [
+          "upgrade",
+          "rollback",
+          "reapply"
+        ],
+        "index_count_before": 41,
+        "index_count_after": 43,
+        "added": [
+          "wirechat_join_requests.wirechat_join_requests_page_idx",
+          "wirechat_participants.wirechat_participants_active_idx"
+        ],
+        "bytes_before": 80461824,
+        "bytes_after": 83894272,
+        "temporary_bytes": null,
+        "duration_ms": 105.11667,
+        "rollback_ms": 12.359,
+        "reapply_ms": 66.53263,
+        "up": {
+          "ddl": [
+            {
+              "sql": "create index \"wirechat_participants_active_idx\" on \"wirechat_participants\" (\"conversation_id\", \"exited_at\", \"id\")",
+              "ms": 29.21,
+              "transaction_level": 1
+            },
+            {
+              "sql": "comment on index \"public\".\"wirechat_participants_active_idx\" is 'wirechat:v1:afe67c7307013f11ab4a6bcafc12d8e7'",
+              "ms": 0.12,
+              "transaction_level": 1
+            },
+            {
+              "sql": "create index \"wirechat_join_requests_page_idx\" on \"wirechat_join_requests\" (\"joinable_id\", \"joinable_type\", \"status\", \"created_at\", \"id\")",
+              "ms": 59.39,
+              "transaction_level": 1
+            },
+            {
+              "sql": "comment on index \"public\".\"wirechat_join_requests_page_idx\" is 'wirechat:v1:f33f2f53f34e41356a7a658243a1c3a2'",
+              "ms": 0.27,
+              "transaction_level": 1
+            }
+          ],
+          "transaction_level": 1,
+          "duration_ms": 100.58
+        },
+        "down": {
+          "ddl": [
+            {
+              "sql": "drop index \"wirechat_participants_active_idx\"",
+              "ms": 0.35,
+              "transaction_level": 1
+            },
+            {
+              "sql": "drop index \"wirechat_join_requests_page_idx\"",
+              "ms": 0.26,
+              "transaction_level": 1
+            }
+          ],
+          "transaction_level": 1,
+          "duration_ms": 8.49
+        },
+        "peak_php_bytes": 35651584,
+        "table_rebuilt": false,
+        "secondary_before": 35291136,
+        "secondary_after": 38723584,
+        "index_bytes": {
+          "wirechat_join_requests_page_idx": 1777664,
+          "wirechat_participants_active_idx": 1654784
+        }
+      },
+      "migration_ddl_ms": {
+        "up:2024_11_01_000001_create_wirechat_conversations_table": 204.98,
+        "up:2024_11_01_000002_create_wirechat_attachments_table": 10.38,
+        "up:2024_11_01_000003_create_wirechat_participants_table": 29.69,
+        "up:2024_11_01_000004_create_wirechat_messages_table": 55.32,
+        "up:2024_11_01_000006_create_wirechat_actions_table": 61.77,
+        "up:2024_11_01_000007_create_wirechat_groups_table": 32.82,
+        "up:2024_11_01_000008_create_wirechat_invites_table": 89.18,
+        "up:2024_11_01_000009_create_wirechat_join_requests_table": 10.73,
+        "up:2026_04_07_000001_create_wirechat_message_requests_table": 18.28,
+        "up:2026_05_13_000001_create_wirechat_settings_table": 11.96,
+        "up:2026_12_25_000001_create_wirechat_message_reactions_table": 8.66,
+        "up:2026_12_25_000002_add_wirechat_performance_indexes": 172.53,
+        "up:2026_12_25_000003_add_wirechat_lookup_indexes": 151.11,
+        "up:2026_12_26_000002_add_wirechat_group_lookup_indexes": 56.21
+      },
+      "online_control": {
+        "tried": "create index concurrently \"probe_online\" on \"wirechat_groups\" (\"type\")",
+        "held_write": {
+          "outcome": "lock timeout",
+          "sqlstate": "55P03",
+          "driver_code": 7,
+          "elapsed_ms": 509.08,
+          "index_state": "invalid"
+        }
+      }
+    }
+  }
+}

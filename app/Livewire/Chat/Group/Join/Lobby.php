@@ -2,6 +2,7 @@
 
 namespace Wirechat\Wirechat\Livewire\Chat\Group\Join;
 
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Livewire\Attributes\Locked;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Livewire\Chat\Group\ChecksInviteContext;
@@ -14,6 +15,7 @@ use Wirechat\Wirechat\Livewire\Concerns\Widget;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Group;
 use Wirechat\Wirechat\Models\Invite;
+use Wirechat\Wirechat\Queries\GroupMembership;
 use Wirechat\Wirechat\Support\Enums\ToastType;
 use Wirechat\Wirechat\Support\WriteTransaction;
 
@@ -74,8 +76,14 @@ class Lobby extends ModalComponent
 
     public function hydrate(): void
     {
-        // The group may have been deleted while the lobby was open.
-        abort_if($this->conversation !== null && ! Wirechat::conversationModelClass()::query()->whereKey($this->conversation->getKey())->exists(), 404);
+        // Let ReauthorizesDialog distinguish a passive close from a failed join.
+        try {
+            if ($this->conversation && ! Wirechat::conversationModelClass()::query()->whereKey($this->conversation->getKey())->exists()) {
+                $this->conversation = null;
+            }
+        } catch (ModelNotFoundException) {
+            $this->conversation = null;
+        }
     }
 
     #[\Override]
@@ -228,7 +236,7 @@ class Lobby extends ModalComponent
             $this->conversation->loadCount('participants');
         }
 
-        $membersPreview = $this->conversation->participants()->with('participantable')->orderBy('id')->limit(6)->get();
+        $membersPreview = GroupMembership::preview($this->conversation)->with('participantable')->get();
         $remainingMembersCount = max($this->conversation->participants_count - $membersPreview->count(), 0);
 
         return view('wirechat::livewire.chat.group.join.lobby', [

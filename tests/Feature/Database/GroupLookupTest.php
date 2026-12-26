@@ -6,6 +6,7 @@ use Livewire\Livewire;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Livewire\Chat\Group\Info;
 use Wirechat\Wirechat\Livewire\Chat\Group\Join\Requests;
+use Wirechat\Wirechat\Queries\GroupMembership;
 
 it('stops at the first other active group member when denying deletion', function () {
     testPanelProvider()->deleteChatAction();
@@ -53,7 +54,7 @@ it('can read ordered member previews and review pages without sorting every matc
     $owner = User::factory()->create();
     $conversation = $owner->createGroup('Group');
     $reads = [
-        $conversation->participants()->orderBy('id')->limit(6),
+        GroupMembership::preview($conversation),
         $conversation->group->pendingJoinRequests()->latest()->orderByDesc('id')->limit(6)->select('id'),
     ];
     foreach ($reads as $query) {

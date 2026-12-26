@@ -18,9 +18,9 @@
         'useInternalChatNavigation' => $useInternalChatNavigation,
     ])
 
-    <li x-data="{ conversationID: @js($conversation->id) }"
-        data-show-unread-status="{{ $showUnreadStatus ? '1' : '0' }}"
-        id="conversation-{{ $conversation->id }}"
+    <li data-show-unread-status="{{ $showUnreadStatus ? '1' : '0' }}"
+        id="{{ $this->wirechatElementId('conversation-'.$conversation->id) }}"
+        @if ($this->isWidget()) data-wc-row="conversation-{{ $conversation->id }}" @endif
         wire:key="conversation-em-{{ $conversation->id }}">
         <a @if ($useInternalChatNavigation) tabindex="0"
         role="button"
@@ -33,7 +33,7 @@
         wire:navigate
          href="{{ $chatRoute }}" @endif
             class="flex items-center gap-3 px-2 py-2.5 dark:hover:bg-[var(--wc-dark-secondary)]/60 hover:bg-[var(--wc-light-secondary)]/60 rounded-2xl transition-colors duration-150 relative w-full cursor-pointer outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500"
-            :class="$wire.selectedConversationId == conversationID &&
+            :class="String($wire.selectedConversationId) === String(@js($conversation->getKey())) &&
                 'dark:bg-[var(--wc-dark-secondary)] bg-[var(--wc-light-secondary)]'">
 
             <div class="shrink-0">
@@ -69,7 +69,7 @@
                 <div @class(['flex shrink-0 justify-end', 'min-w-2.5' => $this->panel()->hasUnreadIndicator()])>
                 @if ($showUnreadStatus)
                     @if ($unreadIndicatorType === UnreadIndicatorType::Count)
-                        <div x-show="selectedConversationId != conversationID" dusk="unreadMessagesCount" class="flex shrink-0 flex-col items-end text-center">
+                        <div x-show="String($wire.selectedConversationId) !== String(@js($conversation->getKey()))" dusk="unreadMessagesCount" class="flex shrink-0 flex-col items-end text-center">
                             <span class="sr-only">{{ __('wirechat::chat.accessibility.unread_count') }}</span>
                             <span
                                 class="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-(--wc-primary-600) px-1.5 text-[11px] font-semibold leading-none tabular-nums text-white"
@@ -78,7 +78,7 @@
                             </span>
                         </div>
                     @else
-                        <div x-show="selectedConversationId != conversationID" dusk="unreadMessagesDot" class="flex shrink-0 items-center">
+                        <div x-show="String($wire.selectedConversationId) !== String(@js($conversation->getKey()))" dusk="unreadMessagesDot" class="flex shrink-0 items-center">
                             {{-- Dots icon --}}
                             <span dusk="unreadDotItem" class="sr-only">{{ __('wirechat::chat.accessibility.unread_dot') }}</span>
                             <svg @style(['color:var(--wc-brand-primary)']) xmlns="http://www.w3.org/2000/svg" width="10" height="10"

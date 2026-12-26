@@ -9,7 +9,13 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\Relations\MorphOne;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
+use League\Flysystem\FilesystemException;
+use RuntimeException;
 use Wirechat\Wirechat\Database\Factories\GroupFactory;
 use Wirechat\Wirechat\Enums\GroupType;
 use Wirechat\Wirechat\Enums\ParticipantRole;
@@ -181,6 +187,46 @@ class Group extends Model
     public function cover(): MorphOne
     {
         return $this->morphOne(Wirechat::attachmentModelClass(), 'attachable');
+    }
+
+    /** Store a new cover before the caller removes any previous one. */
+    public function storeCoverPhoto(UploadedFile $photo): Attachment
+    {
+        $diskName = Wirechat::storage()->disk();
+        $disk = Storage::disk($diskName);
+        $directory = Wirechat::storage()->attachmentsDirectory();
+        $name = Str::random(40).'.'.($photo->guessExtension() ?: 'bin');
+        $path = trim($directory.'/'.$name, '/');
+        $connection = $this->getConnection();
+
+        return $connection->transaction(function () use ($photo, $connection, $disk, $diskName, $directory, $name, $path) {
+            $connection->afterRollBack(static fn () => $disk->delete($path));
+            try {
+                // Livewire can return a path even when a non-throwing disk rejected the write.
+                $stored = $photo->storeAs($directory, $name, $diskName) && $disk->exists($path);
+            } catch (FilesystemException $e) {
+                report($e);
+                $stored = false;
+            }
+
+            if (! $stored) {
+                throw ValidationException::withMessages(['photo' => __('wirechat::chat.labels.upload_failed')]);
+            }
+
+            $cover = $this->cover()->create([
+                'file_path' => $path,
+                'file_name' => $name,
+                'original_name' => $photo->getClientOriginalName(),
+                'mime_type' => Wirechat::attachmentModelClass()::resolveMimeType($photo, $path, $diskName),
+                'url' => $disk->url($path),
+            ]);
+
+            if (! $cover->exists) {
+                throw new RuntimeException('Unable to persist the group cover.');
+            }
+
+            return $cover;
+        });
     }
 
     /**

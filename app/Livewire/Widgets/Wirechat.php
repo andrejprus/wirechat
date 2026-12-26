@@ -7,6 +7,7 @@ use Livewire\Attributes\On;
 use Livewire\Component;
 use Wirechat\Wirechat\Facades\Wirechat as WirechatFacade;
 use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
+use Wirechat\Wirechat\Livewire\Concerns\InspectsRequest;
 use Wirechat\Wirechat\Livewire\Concerns\InteractsWithUI;
 use Wirechat\Wirechat\Livewire\Concerns\ResolvesComponentArguments;
 use Wirechat\Wirechat\Models\Conversation;
@@ -15,11 +16,14 @@ use Wirechat\Wirechat\Support\Access;
 class Wirechat extends Component
 {
     use HasPanel;
+    use InspectsRequest;
     use InteractsWithUI;
     use ResolvesComponentArguments;
 
     #[Locked]
     public ?string $activeWirechatWidgetComponent = null;
+
+    private ?string $mountedChatKey = null;
 
     public $selectedConversationId = null;
 
@@ -72,6 +76,12 @@ class Wirechat extends Component
         $this->selectedConversationId = null;
     }
 
+    /** A close and reopen in the same request may still reuse the previous child. */
+    public function hydrateActiveWirechatWidgetComponent(?string $value): void
+    {
+        $this->mountedChatKey = $value;
+    }
+
     public static function modalAttributes(): array
     {
         return [
@@ -90,10 +100,7 @@ class Wirechat extends Component
 
         // Global events are part of the public API. A list inside a widget
         // supplies its host id so sibling widgets ignore that particular open.
-        $widgetId = $arguments['widgetId'] ?? null;
-        $panel = $arguments['panel'] ?? null;
-        if (($widgetId !== null && $widgetId !== $this->getId())
-            || ($panel !== null && $panel !== $this->panel && $panel !== $this->panel()?->getId())) {
+        if ($this->ignoreOtherWidget($arguments)) {
             return;
         }
         unset($arguments['widgetId'], $arguments['panel']);
@@ -110,11 +117,11 @@ class Wirechat extends Component
         abort_unless(is_int($conversation) || (is_string($conversation) && filled($conversation)), 422, __('wirechat::chat.messages.invalid_conversation_input'));
 
         $component = 'wirechat.chat';
-        $id = md5($component.(string) $conversation.serialize($arguments));
+        $id = md5(serialize([$this->getId(), $component, (string) $conversation, $arguments]));
 
         // New children authorize in Chat::mount(). Livewire reuses an existing
         // child by key, so a repeated open would otherwise skip that check.
-        if (isset($this->widgetComponents[$id])) {
+        if ($this->mountedChatKey === $id) {
             $model = WirechatFacade::conversationModelClass()::query()->findOrFail($conversation);
             abort_unless(Access::viewChat(auth()->user(), $model), 403);
         }
@@ -143,20 +150,40 @@ class Wirechat extends Component
     {
         if ($id === $this->activeWirechatWidgetComponent) {
             $this->resetState();
+        } elseif ($this->requestIsSingleCall()) {
+            $this->skipRender();
         }
     }
 
     #[On('closeChatWidget')]
     public function closeChatWidget($data = []): void
     {
+        if (is_array($data) && $this->ignoreOtherWidget($data)) {
+            return;
+        }
+
         $this->resetState();
+    }
+
+    private function ignoreOtherWidget(array $scope): bool
+    {
+        $widgetId = $scope['widgetId'] ?? null;
+        $panel = $scope['panel'] ?? null;
+        if (($widgetId === null || $widgetId === $this->getId())
+            && ($panel === null || $panel === $this->panel)) {
+            return false;
+        }
+
+        if ($this->requestIsSingleCall()) {
+            $this->skipRender();
+        }
+
+        return true;
     }
 
     public function mount(): void
     {
-
         abort_unless(auth()->check(), 401);
-
     }
 
     /**
@@ -172,7 +199,6 @@ class Wirechat extends Component
 
     public function render()
     {
-
         if (! $this->hasPanelAccess()) {
             return '<div></div>';
         }

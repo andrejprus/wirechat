@@ -4,8 +4,8 @@
     'iconClass' => null,
 ])
 
-<button type="button" wire:loading.attr="disabled"
-    {{ $attributes->class('disabled:cursor-progress absolute -top-2 -right-2 z-10') }}
+<button type="button" wire:loading.attr="disabled" wire:target="_removeUpload,sendMessage"
+    {{ $attributes->class('disabled:cursor-progress absolute -top-2 -end-2 z-10 rounded-full p-1 focus-visible:ring-2 focus-visible:ring-primary-500') }}
     aria-label="{{ __('wirechat::chat.accessibility.remove_upload', ['file' => $upload->getClientOriginalName()]) }}"
     @click="removeUpload(@js($upload->getFilename()))">
     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" @class(['bi bi-x-circle', $iconClass]) viewBox="0 0 16 16">

@@ -32,6 +32,25 @@ for batch in data["changes"]["batches"]:
     for name in batch["evidence"]:
         assert (HERE / name).is_file(), name
 assert data["changes"]["initial_commit"] == data["progress"]["base"]
+languages = data["languages"]
+catalogs = languages["catalogs"]
+assert len(catalogs) == 26 and sum(not row["existing"] for row in catalogs.values()) == 20
+assert set(languages["browsers"]) == {"chromium", "firefox", "webkit"}
+for code, row in catalogs.items():
+    assert re.fullmatch(r"[a-z]{2}", code) and re.match(r"[🇦-🇿]{2} \S", row["name"])
+    assert (PROJECT / "lang" / code / "auth.php").is_file() and row["ui"] == catalogs["en"]["ui"]
+    assert row["mail"] == (0 if code == "en" else 2)
+    if not row["existing"]:
+        assert row["name"] in sections[2]
+for browser in languages["browsers"].values():
+    width = browser["label_width_at_320"]
+    assert width["options"] == 26 and width["widest"] <= width["available"]
+    assert len(browser["cases"]) == 7 and sum(test["javascript"] for test in browser["cases"]) == 6
+    for test in browser["cases"]:
+        assert test["height"] >= 44 and test["overflow"] <= 0 and test["label"]
+        assert test["initial"] in catalogs and test["selected"] in catalogs
+assert languages["extra_checks"]["rendered_chat_footer"]["locales_passed"] == len(catalogs)
+assert languages["extra_checks"]["keyboard"]["arrow_probes_inconclusive"] == 9
 assert len(data["models"]) == 13 and len(data["relationships"]) == 47
 tables = {}
 for name, meta in data["models"].items():
@@ -164,10 +183,33 @@ assert len(bounds) == len(data["budget-observations"]["workflows"]) == 48
 for name, sql, models in bounds:
     pair = [int(sql), int(models)]
     assert data["query-budgets"][name] == dict(max_queries=pair[0], max_models=pair[1])
-    assert data["budget-observations"]["workflows"][name] == [pair, pair]
+    samples = data["budget-observations"]["workflows"][name]
+    assert len(samples) == 3 and samples[0] == samples[1] == samples[2]
+    assert pair == [max(column) for column in zip(*samples)]
+previous = data["budget-observations"]["previous_restoration"]
+assert len(previous) == 12
+for key, (sql, models) in previous.items():
+    latest = data["budget-observations"]["workflows"][key][0]
+    assert latest == [sql - (9 if "40 messages" in key else 2), models]
+    fixture, scenario = key.split("/", 1)
+    if fixture == "small":
+        row = data["integrated-checkout"]["benchmarks"][fixture]["results"][scenario]
+        assert latest == [row["queries"], row["models"]]
+for fixture in ("small", "page"):
+    # The policy needs the group on search. Opening now shares the current actor.
+    for action, change in [("open", -1), ("search", 1)]:
+        key = f"{fixture}/members: {action}"
+        old = data["budget-observations"]["original_changed_pairs"][key]
+        assert old[0] == old[1]
+        assert data["budget-observations"]["workflows"][key] == [[n + change for n in old[0]]] * 3
 assert "expectsDatabaseQueryCount(1)" in test and "toBe(50)" in test
 for mode in ["count", "exists"]:
     assert data["query-budgets"]["unread " + mode] == dict(exact_queries=1, exact_models=50)
+transitions = data["compatibility-matrix"]["marker_transitions"]
+pages = data["compatibility-matrix"]["history_pages"]
+assert plans["integrated_marker_lists"].keys() == plans["engines"].keys()
+marker_checks = 0
+page_checks = 0
 for section in ["read_write_workflows", "package_prefix_only"]:
     matrix = data["compatibility-matrix"][section]
     assert len(matrix) == 8
@@ -176,6 +218,67 @@ for section in ["read_write_workflows", "package_prefix_only"]:
         assert matrix[name]["connection_prefix"] == ("host_" if section == "read_write_workflows" else "")
         assert matrix[name]["package_prefix"] == "chat_"
         assert plans["engines"][name]
+        rerun = data["compatibility-matrix"]["active_member_refresh"][section][name]
+        assert rerun == {"result": "passed", "assertions": matrix[name]["assertions"] + 5}
+        markers = transitions[section][name]
+        assert markers == {"result": "passed", "assertions": rerun["assertions"] + 12}
+        assert plans["integrated_marker_lists"][name]
+        marker_checks += markers["assertions"]
+        history = pages[section][name]
+        assert history == {"result": "passed", "assertions": markers["assertions"] + 3}
+        page_checks += history["assertions"]
+assert marker_checks == 1066
+assert page_checks == 1114
+for stage, batch in data["membership-integration"]["stages"].items():
+    totals = Counter()
+    for size, name in cases:
+        row = batch[size].get(name)
+        if row:
+            validate_sample(row, row["iterations"], row["ranges"])
+            assert len(row["profile"]) == row["queries"]
+            assert sum(stmt["rows"] or 0 for stmt in row["profile"]) == row["rows"]
+            assert sum(h["count"] for h in row["hydration"].values()) == row["models"]
+        else:
+            row = data["benchmarks-after"][size]["results"][name]
+        totals.update({k: row[k] for k in ("queries", "models", "rows")})
+    assert totals == batch["totals"]
+    if stage == "batched":
+        assert batch["active_plan"]
+        assert all(totals[k] == sum(row["metrics"][k]["after"] for row in cases.values()) for k in totals)
+integration = data["integrated-checkout"]
+assert integration["head_at_start"].startswith("73e2e30")
+assert all(re.fullmatch(r"[a-f0-9]{40}", blob) for blob in integration["working_file_blob_ids_at_start"].values())
+current = Counter()
+for size, samples in integration["benchmarks"].items():
+    original = data["benchmarks-after"][size]
+    assert samples["size"] == original["size"] and samples["results"].keys() == original["results"].keys()
+    for label, sample in samples["results"].items():
+        validate_sample(sample, sample["iterations"], sample["ranges"])
+        assert len(sample["profile"]) == sample["queries"]
+        assert sum(stmt["rows"] or 0 for stmt in sample["profile"]) == sample["rows"]
+        current.update({k: sample[k] for k in ("queries", "models", "rows")})
+        if label == "group chat, 40 messages: refresh":
+            assert (sample["queries"], sample["models"]) == (11, 70)
+            assert [s["rows"] for s in sample["profile"] if s["rows"] == 40] == [40]
+assert current == integration["totals"] == {"queries": 414, "models": 1190, "rows": 1341}
+follow_up = integration["follow_up"]
+assert follow_up["confirmed_start"] == follow_up["confirmed_end"]
+assert len(follow_up["confirmed_start"]) == 10  # HEAD and nine working files
+combined = Counter()
+for size, label in cases:
+    first = follow_up["first_pass"][size]["results"][label]
+    verified = follow_up["confirmed"][size]["results"][label]
+    for sample in (first, verified):
+        validate_sample(sample, sample["iterations"], sample["ranges"])
+    for metric in ("queries", "models", "rows", "snapshot", "bytes"):
+        assert first[metric] == verified[metric], (size, label, metric)
+    assert len(verified["profile"]) == verified["queries"]
+    assert sum(s["rows"] or 0 for s in verified["profile"]) == verified["rows"]
+    combined.update({k: verified[k] for k in ("queries", "models", "rows")})
+assert combined == follow_up["totals"] == {"queries": 410, "models": 1190, "rows": 1337}
+by_day = integration["scaling"]["days"]
+assert set(by_day) == {"1", "10", "30", "90"}
+assert all((row["queries"], row["models"]) == (10, 106) for row in by_day.values())
 for series, group in data["scaling"]["before"].items():
     assert set(group) <= set(data["scaling"]["after"][series]), series
 assert "100000" in data["scaling"]["after"]["messages"]

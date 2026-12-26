@@ -1,9 +1,16 @@
 <?php
 
+use App\Models\Admin;
 use App\Models\User;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Storage;
+use League\Flysystem\UnableToWriteFile;
+use Livewire\Features\SupportFileUploads\FileUploadConfiguration;
 use Livewire\Livewire;
+use Wirechat\Wirechat\Enums\JoinRequestStatus;
 use Wirechat\Wirechat\Enums\ParticipantRole;
+use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Livewire\Chat\Group\Info;
 use Wirechat\Wirechat\Livewire\Chat\Group\Join\Lobby;
 use Wirechat\Wirechat\Livewire\Chat\Group\Join\Requests;
@@ -19,7 +26,6 @@ use Wirechat\Wirechat\Livewire\Chat\Group\Members\PastMembers;
 use Wirechat\Wirechat\Livewire\Chat\Group\Permissions;
 use Wirechat\Wirechat\Livewire\New\Chat as NewChat;
 use Wirechat\Wirechat\Livewire\New\Group as NewGroup;
-use Wirechat\Wirechat\Models\Invite;
 use Wirechat\Wirechat\Models\Message;
 
 beforeEach(function () {
@@ -118,6 +124,46 @@ it('stops exposing live group details through a revoked lobby', function () {
     $dialog->call('$refresh')->assertStatus(410);
 });
 
+it('keeps a request pending when the associated link has been reassigned to another group', function () {
+    $invite = primaryInviteFor($this->owner);
+    $group = $invite->inviteable;
+    $peer = User::factory()->create();
+    $request = $group->requestToJoin($peer, $invite);
+    $dialog = Livewire::test(Requests::class, ['conversation' => $group->conversation]);
+    $invite->update(['inviteable_id' => $this->owner->createGroup('Other')->group->getKey()]);
+
+    expect($request->fresh()->invite->isActive())->toBeTrue();
+    $dialog->call('approve', $request->getKey())
+        ->assertDispatched('wirechat-toast', type: 'error', message: __('wirechat::chat.group.join.requests.messages.invite_inactive'));
+
+    expect($request->fresh()->status)->toBe(JoinRequestStatus::PENDING)
+        ->and($peer->belongsToConversation($group->conversation))->toBeFalse()
+        ->and($invite->fresh()->usages)->toBe(0);
+});
+
+it('reports a dismissed request when the requester was deleted before approval', function (bool $bulk) {
+    $invite = primaryInviteFor($this->owner);
+    $group = $invite->inviteable;
+    $peer = User::factory()->create();
+    $request = $group->requestToJoin($peer, $invite);
+    $dialog = Livewire::test(Requests::class, ['conversation' => $group->conversation]);
+    $peer->delete();
+
+    if ($bulk) {
+        $group->requestToJoin(User::factory()->create(), $invite);
+        $message = trans_choice('wirechat::chat.group.join.requests.messages.approved_all_success', 1, ['count' => 1]).' '
+            .trans_choice('wirechat::chat.group.join.requests.messages.dismissed_all_success', 1, ['count' => 1]);
+        $dialog->call('approveAll');
+    } else {
+        $message = __('wirechat::chat.group.join.requests.messages.dismissed_success');
+        $dialog->call('approve', $request->getKey());
+    }
+
+    expect($request->fresh()->status)->toBe(JoinRequestStatus::DISMISSED)
+        ->and($group->conversation->participants()->count())->toBe($bulk ? 2 : 1);
+    $dialog->assertDispatched('wirechat-toast', type: 'warning', message: $message);
+})->with([false, true]);
+
 it('updates the copy link on the next render without creating links during refresh', function () {
     $invite = primaryInviteFor($this->owner);
     $args = ['conversation' => $invite->inviteable->conversation];
@@ -131,6 +177,9 @@ it('updates the copy link on the next render without creating links during refre
 
     $new->revoke();
     $add->call('$refresh')->assertSet('primaryInviteUrl', null);
+    $links->call('$refresh')->assertDontSee($new->token)
+        ->assertViewHas('primaryInvite', fn ($model) => $model?->is($new))
+        ->assertViewHas('primaryInviteUrl', fn ($url) => $url === null);
     expect($invite->inviteable->inviteLinks()->count())->toBe(2);
 });
 
@@ -255,12 +304,165 @@ it('prevents malformed search data from reaching panel and participant queries',
     NewChat::class, NewGroup::class, Send::class, AddMembers::class, Banned::class, Members::class, PastMembers::class,
 ]);
 
+it('ignores malformed selection IDs even after a valid selection', function (string $class, string $method) {
+    $invite = primaryInviteFor($this->owner);
+    $peer = User::factory()->create(['name' => 'Candidate']);
+    $arguments = match ($class) {
+        NewGroup::class => [],
+        Send::class => ['conversation' => $invite->inviteable->conversation, 'invite' => $invite],
+        default => ['conversation' => $invite->inviteable->conversation],
+    };
+
+    Livewire::test($class, $arguments)->set('search', 'Candidate')
+        ->call('toggleMember', $peer->getKey(), $peer->getMorphClass())
+        ->call($method, [$peer->getKey()], $peer->getMorphClass())
+        ->assertOk()->assertCount('selectedMembers', 1);
+})->with([
+    [NewGroup::class, 'toggleMember'],
+    [NewGroup::class, 'removeMember'],
+    [AddMembers::class, 'toggleMember'],
+    [Send::class, 'toggleMember'],
+]);
+
+it('keeps identities with the same key distinct in search, selected chips and the final group', function () {
+    $peer = User::factory()->create();
+    $admin = Admin::factory()->create(['id' => $peer->getKey()]);
+    testPanelProvider()->searchUsersUsing(fn () => collect([$peer, $admin]));
+    $dialog = Livewire::test(NewGroup::class)->set('name', 'People')->call('validateDetails')
+        ->set('search', 'anything');
+
+    foreach ([$peer, $admin] as $user) {
+        $key = md5($user->getMorphClass()).'-'.$user->getKey();
+        $dialog->assertSeeHtml('wire:key="new-group-users-'.$key.'"')
+            ->call('toggleMember', $user->getKey(), $user->getMorphClass())
+            ->assertSeeHtml('wire:key="selected-member-'.$key.'"');
+    }
+
+    $dialog->assertCount('selectedMembers', 2)->set('search', '')
+        ->call('toggleMember', $peer->getKey(), $peer->getMorphClass())->call('create');
+    $chat = $this->owner->conversations()->sole();
+    expect($peer->belongsToConversation($chat))->toBeFalse()
+        ->and($admin->belongsToConversation($chat))->toBeTrue();
+});
+
+it('blocks direct message searches after the host denies chat creation', function (string $class) {
+    $invite = primaryInviteFor($this->owner);
+    $arguments = $class === NewChat::class ? [] : ['conversation' => $invite->inviteable->conversation, 'invite' => $invite];
+    $dialog = Livewire::test($class, $arguments)->assertOk();
+    Gate::before(fn ($user, $ability) => $ability === 'createChats' ? false : null);
+
+    $dialog->set('search', 'Owner')->assertForbidden();
+    Livewire::test($class, $arguments)->assertForbidden();
+})->with([NewChat::class, Send::class]);
+
+it('keeps copying available while hiding chat actions when the host denies chat creation', function () {
+    $invite = primaryInviteFor($this->owner);
+    $chat = $invite->inviteable->conversation;
+    $chat->addParticipant(User::factory()->create());
+    Gate::before(fn ($user, $ability) => $ability === 'createChats' ? false : null);
+
+    Livewire::test(Links::class, ['conversation' => $chat])->assertSee($invite->token)
+        ->assertDontSeeHtml('wirechat.chat.group.links.send');
+    Livewire::test(Show::class, ['conversation' => $chat, 'invite' => $invite])->assertSee($invite->token)
+        ->assertDontSeeHtml('wirechat.chat.group.links.send');
+    Livewire::test(Members::class, ['conversation' => $chat])
+        ->assertDontSeeHtml('wire:click="sendMessage(')
+        ->assertSeeHtml('wire:click="makeAdmin(');
+});
+
 it('recovers from invalid group photo data without attempting a preview', function () {
     Livewire::test(NewGroup::class)->set('name', 'Next group')
         ->set('photo', 'invalid image')->assertHasErrors(['photo' => 'image'])
         ->call('deletePhoto')->assertHasNoErrors('photo')
         ->call('validateDetails')->assertSet('showAddMembers', true);
 });
+
+it('returns to group details if the temporary image expired during member selection', function () {
+    $files = Storage::fake(Wirechat::storage()->disk());
+    $dialog = Livewire::test(NewGroup::class)->set('name', 'Next group')
+        ->set('photo', UploadedFile::fake()->image('photo.png'))
+        ->call('validateDetails')->assertSet('showAddMembers', true);
+
+    // The test uploader touches the temporary file again on hydration.
+    // Simulate an expired object on the temporary disk while keeping its metadata.
+    $diskName = FileUploadConfiguration::disk();
+    $disk = Storage::disk($diskName);
+    $expired = Mockery::mock($disk)->makePartial();
+    $path = FileUploadConfiguration::path($dialog->get('photo')->getFilename(), false);
+    $expired->shouldReceive('exists')->with($path)->andReturnFalse();
+    $expired->shouldReceive('readStream')->with($path)->andReturnFalse();
+    Storage::set($diskName, $expired);
+    try {
+        $dialog->call('create');
+    } finally {
+        Storage::set($diskName, $disk);
+    }
+
+    expect($this->owner->conversations()->count())->toBe(0)
+        ->and($files->allFiles(Wirechat::storage()->attachmentsDirectory()))->toBeEmpty();
+    $dialog->assertHasErrors('photo')->assertSet('showAddMembers', false)
+        ->assertSet('photo', null)->assertSee(__('wirechat::chat.labels.upload_failed'))
+        ->set('photo', UploadedFile::fake()->image('retry.png'))
+        ->call('validateDetails')->call('create')->assertHasNoErrors();
+    expect($this->owner->conversations()->sole()->group->cover->original_name)->toBe('retry.png');
+});
+
+it('allows retrying a failed group photo write without losing the previous state', function (bool $creating, bool $throws) {
+    $diskName = Wirechat::storage()->disk();
+    $disk = Storage::fake($diskName);
+    if ($creating) {
+        $dialog = Livewire::test(NewGroup::class)
+            ->set('name', 'Next group')
+            ->set('photo', UploadedFile::fake()->image('new.png'))
+            ->call('validateDetails')->assertSet('showAddMembers', true);
+    } else {
+        $chat = $this->owner->createGroup('Group', photo: UploadedFile::fake()->image('old.png'));
+        $previous = $chat->group->cover;
+        $dialog = Livewire::test(Info::class, ['conversation' => $chat]);
+    }
+
+    $broken = Mockery::mock($disk)->makePartial();
+    $write = $broken->shouldReceive('put')->once();
+    if ($throws) {
+        $write->andThrow(UnableToWriteFile::atLocation('new.png'));
+    } else {
+        $write->andReturnFalse();
+    }
+
+    Storage::set($diskName, $broken);
+    try {
+        if ($creating) {
+            $dialog->call('create');
+        } else {
+            $dialog->set('photo', UploadedFile::fake()->image('new.png'));
+        }
+        $dialog->assertOk()->assertHasErrors('photo')->assertSee(__('wirechat::chat.labels.upload_failed'));
+    } finally {
+        Storage::set($diskName, $disk);
+    }
+
+    if ($creating) {
+        expect($this->owner->conversations()->count())->toBe(0)
+            ->and($disk->allFiles(Wirechat::storage()->attachmentsDirectory()))->toBeEmpty();
+        $dialog->assertSet('name', 'Next group')->assertSet('showAddMembers', false)
+            ->call('validateDetails')->call('create')->assertHasNoErrors();
+        $chat = $this->owner->conversations()->sole();
+    } else {
+        expect($chat->group->cover()->sole()->is($previous))->toBeTrue();
+        $disk->assertExists($previous->file_path);
+        $dialog->set('photo', UploadedFile::fake()->image('new.png'))->assertHasNoErrors();
+        $disk->assertMissing($previous->file_path);
+    }
+
+    $cover = $chat->group->cover()->sole();
+    expect($cover->original_name)->toBe('new.png');
+    $disk->assertExists($cover->file_path);
+})->with([
+    'creation on a silent disk' => [true, false],
+    'creation on a throwing disk' => [true, true],
+    'replacement on a silent disk' => [false, false],
+    'replacement on a throwing disk' => [false, true],
+]);
 
 it('counts the creator once when also selected from search', function () {
     testPanelProvider()->maxGroupMembers(2);
@@ -272,4 +474,24 @@ it('counts the creator once when also selected from search', function () {
         ->assertSee('2 / 2')->call('create');
 
     expect($this->owner->conversations()->sole()->participants()->count())->toBe(2);
+});
+
+it('closes a passively updated join lobby after a group deletion and refuses a direct admission', function (bool $passive) {
+    $invite = primaryInviteFor($this->owner);
+    $dialog = Livewire::actingAs(User::factory()->create())->test(Lobby::class, ['token' => $invite->token]);
+    $invite->inviteable->conversation->delete();
+
+    if ($passive) {
+        $dialog->call('syncLiveState', ['membership'])->assertOk()->assertDispatched('closeWirechatModal');
+        expect($dialog->effects)->not->toHaveKey('html');
+    } else {
+        $dialog->call('proceed')->assertNotFound();
+    }
+})->with([true, false]);
+
+it('does not present a failed panel service as revoked group access', function () {
+    $invite = primaryInviteFor($this->owner);
+    $dialog = Livewire::test(Links::class, ['conversation' => $invite->inviteable->conversation]);
+    testPanelProvider()->groupInvitations(static fn () => abort(503));
+    $dialog->call('syncLiveState', ['invites'])->assertStatus(503);
 });

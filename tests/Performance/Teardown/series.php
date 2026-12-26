@@ -28,9 +28,53 @@ function cpuMs(): float
         + ($usage['ru_utime.tv_usec'] + $usage['ru_stime.tv_usec']) / 1000;
 }
 
+/** Compare two transient indexes at the same point in a fresh SQLite teardown. */
+function replyCost(Fixture $fixture, array $files, array $result): array
+{
+    $db = $fixture->db;
+    $names = array_reverse($fixture->migrator->getRepository()->getRan());
+    $steps = array_search('2024_11_01_000004_create_wirechat_messages_table', $names, true);
+    Fixture::check(is_int($steps) && $steps > 0, 'Unknown rollback boundary');
+    Fixture::check(count($fixture->migrator->rollback($files, ['step' => $steps])) === $steps, 'Wrong rollback boundary');
+    $messages = Wirechat::messageModelTable();
+    $table = $db->getQueryGrammar()->wrapTable($messages);
+    $drop = 'drop table if exists '.$table;
+    $pages = fn () => $db->scalar('pragma page_count') - $db->scalar('pragma freelist_count');
+    $result['page_size'] = $db->scalar('pragma page_size');
+    $result['live_pages'] = $pages();
+    $result['unindexed_plan'] = array_column($db->select('explain query plan '.$drop), 'detail');
+    // Alternate order. Roll back each DDL pair to restore the same rows and free space.
+    foreach ([false, true, true, false, false, true] as $partial) {
+        $sql = "create index trial_reply on {$table} (reply_id)".($partial ? ' where reply_id is not null' : '');
+        $db->beginTransaction();
+        $start = hrtime(true);
+        $db->statement($sql);
+        $trial = ['sql' => $sql, 'build_ms' => milliseconds($start), 'added_pages' => $pages() - $result['live_pages']];
+        $trial['plan'] = array_column($db->select('explain query plan '.$drop), 'detail');
+        Fixture::check(array_any($trial['plan'], fn ($node) => str_contains($node, 'SEARCH') && str_contains($node, 'reply_id=')),
+            'Refusing a potentially quadratic DROP in the index comparison');
+        $start = hrtime(true);
+        $db->statement($drop);
+        $trial['drop_ms'] = milliseconds($start);
+        $start = hrtime(true);
+        $db->rollBack();
+        $trial['undo_ms'] = milliseconds($start);
+        Fixture::check($db->transactionLevel() === 0 && $pages() === $result['live_pages']
+            && ! $db->getSchemaBuilder()->hasIndex($messages, 'trial_reply')
+            && $db->table($messages)->count() === $result['messages']
+            && $db->table($messages)->whereNotNull('reply_id')->count() === $result['reply_count'], 'DDL rollback failed');
+        $result['trials'][] = $trial;
+    }
+    $result['integrity'] = $db->scalar('pragma integrity_check');
+    Fixture::check($db->scalar('pragma foreign_keys') === 1 && $db->select('pragma foreign_key_check') === []
+        && $result['integrity'] === 'ok', 'Integrity failure after index comparisons');
+
+    return $result;
+}
+
 function seriesRun(array $files, int $rows, string $mode): array
 {
-    $mixed = $mode === 'mixed';
+    $mixed = in_array($mode, ['mixed', 'compare-mixed'], true);
     $fixture = new Fixture;
     $db = $fixture->db;
     Fixture::check(config('app.env') === 'testing' && $db->getName() === 'fixture' && $db->getDriverName() === 'sqlite'
@@ -48,8 +92,10 @@ function seriesRun(array $files, int $rows, string $mode): array
     $messages = Wirechat::messageModelTable();
     if ($mixed) {
         $db->table($messages)->whereRaw('id % 10 = 0')->update(['reply_id' => $db->raw('id - 1')]);
+    } elseif ($mode === 'compare-dense') {
+        $db->table($messages)->where('id', '>', 1)->update(['reply_id' => $db->raw('id - 1')]);
     }
-    $analyze = $mixed || $mode === 'analyzed';
+    $analyze = $mixed || $mode === 'analyzed' || str_starts_with($mode, 'compare');
     if ($analyze) {
         $db->statement('analyze');
     }
@@ -57,6 +103,10 @@ function seriesRun(array $files, int $rows, string $mode): array
     $result = ['messages' => $rows, 'sqlite' => $db->scalar('select sqlite_version()'), 'fk' => $db->scalar('pragma foreign_keys'),
         'reply_count' => $db->table($messages)->whereNotNull('reply_id')->count(), 'analyze' => $analyze,
         'php' => PHP_VERSION, 'laravel' => Application::VERSION];
+
+    if (str_starts_with($mode, 'compare')) {
+        return replyCost($fixture, $files, $result);
+    }
 
     if ($mode === 'transaction') {
         $start = hrtime(true);
@@ -148,7 +198,8 @@ Fixture::check($arguments !== [], 'Provide at least one benchmark size');
 foreach ($arguments as $argument) {
     [$rows, $mode] = array_pad(explode(':', $argument, 2), 2, 'default');
     Fixture::check(in_array($rows, ['100', '1000', '10000', '50000', '100000', '200000'], true)
-        && in_array($mode, ['default', 'mixed', 'analyzed', 'release', 'transaction'], true), 'Expected a size with optional :mixed, :analyzed, :release or :transaction');
+        && in_array($mode, ['default', 'mixed', 'analyzed', 'release', 'transaction', 'compare', 'compare-mixed', 'compare-dense'], true),
+        'Expected a size with optional :mixed, :analyzed, :release, :transaction, :compare, :compare-mixed or :compare-dense');
     $result = seriesRun($files, (int) $rows, $mode);
     $start = hrtime(true);
     gc_collect_cycles();

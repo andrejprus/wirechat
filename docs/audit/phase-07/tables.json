@@ -1,0 +1,556 @@
+{
+  "migrations": {
+    "1": "database/migrations/2024_11_01_000001_create_wirechat_conversations_table.php",
+    "2": "database/migrations/2024_11_01_000002_create_wirechat_attachments_table.php",
+    "3": "database/migrations/2024_11_01_000003_create_wirechat_participants_table.php",
+    "4": "database/migrations/2024_11_01_000004_create_wirechat_messages_table.php",
+    "5": "database/migrations/2024_11_01_000006_create_wirechat_actions_table.php",
+    "6": "database/migrations/2024_11_01_000007_create_wirechat_groups_table.php",
+    "7": "database/migrations/2024_11_01_000008_create_wirechat_invites_table.php",
+    "8": "database/migrations/2024_11_01_000009_create_wirechat_join_requests_table.php",
+    "9": "database/migrations/2026_04_07_000001_create_wirechat_message_requests_table.php",
+    "10": "database/migrations/2026_05_13_000001_create_wirechat_settings_table.php",
+    "11": "database/migrations/2026_12_25_000001_create_wirechat_message_reactions_table.php",
+    "12": "database/migrations/2026_12_25_000002_add_wirechat_performance_indexes.php",
+    "13": "database/migrations/2026_12_25_000003_add_wirechat_lookup_indexes.php",
+    "14": "database/migrations/2026_12_26_000002_add_wirechat_group_lookup_indexes.php"
+  },
+  "tables": {
+    "wirechat_actions": {
+      "model": "Wirechat\\Wirechat\\Models\\Action",
+      "source": "app/Models/Action.php",
+      "workload": "mixed",
+      "growth": "Per-target and per-actor history",
+      "reads_and_writes": "Target, class and kind, then current or legacy actor. Appends on per-user deletion and moderation.",
+      "deletion_and_retention": "Application handles polymorphic cleanup. Can outlive a physical parent.",
+      "test": "tests/Feature/MessageVisibilityTest.php",
+      "create": 5,
+      "subsequent": [
+        13
+      ],
+      "primary": [
+        "id"
+      ],
+      "secondary": {
+        "sqlite": [
+          "wirechat_actions_actionable_id_actionable_type_index",
+          "wirechat_actions_actor_id_actor_type_index",
+          "wirechat_actions_target_type_idx",
+          "wirechat_actions_type_index"
+        ],
+        "mysql": [
+          "wirechat_actions_actionable_id_actionable_type_index",
+          "wirechat_actions_actor_id_actor_type_index",
+          "wirechat_actions_target_type_idx",
+          "wirechat_actions_type_index"
+        ],
+        "mariadb": [
+          "wirechat_actions_actionable_id_actionable_type_index",
+          "wirechat_actions_actor_id_actor_type_index",
+          "wirechat_actions_target_type_idx",
+          "wirechat_actions_type_index"
+        ],
+        "pgsql": [
+          "wirechat_actions_actionable_id_actionable_type_index",
+          "wirechat_actions_actor_id_actor_type_index",
+          "wirechat_actions_target_type_idx",
+          "wirechat_actions_type_index"
+        ]
+      },
+      "foreign_keys": [],
+      "experimental": [
+        "A1"
+      ],
+      "columns": 9,
+      "rows_in_group_fixture": 1000
+    },
+    "wirechat_attachments": {
+      "model": "Wirechat\\Wirechat\\Models\\Attachment",
+      "source": "app/Models/Attachment.php",
+      "workload": "historical",
+      "growth": "Files per message and group cover",
+      "reads_and_writes": "Polymorphic target batches, reply previews. Write once with file metadata.",
+      "deletion_and_retention": "Model events handle files. A database cascade alone can leave a file or row.",
+      "test": "tests/Feature/Database/SchemaIntegrityTest.php",
+      "create": 2,
+      "subsequent": [
+        10
+      ],
+      "primary": [
+        "id"
+      ],
+      "secondary": {
+        "sqlite": [
+          "wirechat_attachments_attachable_id_attachable_type_index"
+        ],
+        "mysql": [
+          "wirechat_attachments_attachable_id_attachable_type_index"
+        ],
+        "mariadb": [
+          "wirechat_attachments_attachable_id_attachable_type_index"
+        ],
+        "pgsql": [
+          "wirechat_attachments_attachable_id_attachable_type_index"
+        ]
+      },
+      "foreign_keys": [],
+      "experimental": [],
+      "columns": 11,
+      "rows_in_group_fixture": 0
+    },
+    "wirechat_conversations": {
+      "model": "Wirechat\\Wirechat\\Models\\Conversation",
+      "source": "app/Models/Conversation.php",
+      "workload": "mixed",
+      "growth": "Private, self and group threads",
+      "reads_and_writes": "Membership-filtered activity order. Activity timestamp updated for sends.",
+      "deletion_and_retention": "Per-user markers first. Physical removal cascades participants and messages.",
+      "test": "tests/Feature/LastMessageTest.php",
+      "create": 1,
+      "subsequent": [
+        10
+      ],
+      "primary": [
+        "id"
+      ],
+      "secondary": {
+        "sqlite": [
+          "wirechat_conversations_type_index"
+        ],
+        "mysql": [
+          "wirechat_conversations_type_index"
+        ],
+        "mariadb": [
+          "wirechat_conversations_type_index"
+        ],
+        "pgsql": [
+          "wirechat_conversations_type_index"
+        ]
+      },
+      "foreign_keys": [],
+      "experimental": [
+        "C1"
+      ],
+      "columns": 7,
+      "rows_in_group_fixture": 1000
+    },
+    "wirechat_groups": {
+      "model": "Wirechat\\Wirechat\\Models\\Group",
+      "source": "app/Models/Group.php",
+      "workload": "lookup",
+      "growth": "One expected per group conversation",
+      "reads_and_writes": "Resolve conversation_id and edit permissions or cover.",
+      "deletion_and_retention": "Application-managed parent and cover. No FK or unique parent definition.",
+      "test": "tests/Feature/Database/SchemaIntegrityTest.php",
+      "create": 6,
+      "subsequent": [
+        10,
+        12
+      ],
+      "primary": [
+        "id"
+      ],
+      "secondary": {
+        "sqlite": [
+          "wirechat_groups_conv_idx"
+        ],
+        "mysql": [
+          "wirechat_groups_conv_idx"
+        ],
+        "mariadb": [
+          "wirechat_groups_conv_idx"
+        ],
+        "pgsql": [
+          "wirechat_groups_conv_idx"
+        ]
+      },
+      "foreign_keys": [],
+      "experimental": [],
+      "columns": 15,
+      "rows_in_group_fixture": 1000
+    },
+    "wirechat_invites": {
+      "model": "Wirechat\\Wirechat\\Models\\Invite",
+      "source": "app/Models/Invite.php",
+      "workload": "operational",
+      "growth": "Tokens and revocation history per group",
+      "reads_and_writes": "Token and panel resolution, active list and use counters.",
+      "deletion_and_retention": "Expiration, usage limit and revocation need independent checks.",
+      "test": "tests/Feature/Database/InvitationQueryTest.php",
+      "create": 7,
+      "subsequent": [
+        10
+      ],
+      "primary": [
+        "id"
+      ],
+      "secondary": {
+        "sqlite": [
+          "wirechat_invites_created_by_id_created_by_type_index",
+          "wirechat_invites_expires_at_index",
+          "wirechat_invites_inviteable_id_inviteable_type_index",
+          "wirechat_invites_is_primary_index",
+          "wirechat_invites_panel_id_index",
+          "wirechat_invites_revoked_at_index",
+          "wirechat_invites_token_unique"
+        ],
+        "mysql": [
+          "wirechat_invites_created_by_id_created_by_type_index",
+          "wirechat_invites_expires_at_index",
+          "wirechat_invites_inviteable_id_inviteable_type_index",
+          "wirechat_invites_is_primary_index",
+          "wirechat_invites_panel_id_index",
+          "wirechat_invites_revoked_at_index",
+          "wirechat_invites_token_unique"
+        ],
+        "mariadb": [
+          "wirechat_invites_created_by_id_created_by_type_index",
+          "wirechat_invites_expires_at_index",
+          "wirechat_invites_inviteable_id_inviteable_type_index",
+          "wirechat_invites_is_primary_index",
+          "wirechat_invites_panel_id_index",
+          "wirechat_invites_revoked_at_index",
+          "wirechat_invites_token_unique"
+        ],
+        "pgsql": [
+          "wirechat_invites_created_by_id_created_by_type_index",
+          "wirechat_invites_expires_at_index",
+          "wirechat_invites_inviteable_id_inviteable_type_index",
+          "wirechat_invites_is_primary_index",
+          "wirechat_invites_panel_id_index",
+          "wirechat_invites_revoked_at_index",
+          "wirechat_invites_token_unique"
+        ]
+      },
+      "foreign_keys": [],
+      "experimental": [
+        "I1",
+        "I2"
+      ],
+      "columns": 17,
+      "rows_in_group_fixture": 1000
+    },
+    "wirechat_join_requests": {
+      "model": "Wirechat\\Wirechat\\Models\\JoinRequest",
+      "source": "app/Models/JoinRequest.php",
+      "workload": "operational",
+      "growth": "Group application and review history",
+      "reads_and_writes": "Target, status, requester, ordered review page and counts. Submit or review.",
+      "deletion_and_retention": "Polymorphic target. History may contain repeated applicants.",
+      "test": "tests/Feature/Database/GroupLookupTest.php",
+      "create": 8,
+      "subsequent": [
+        14
+      ],
+      "primary": [
+        "id"
+      ],
+      "secondary": {
+        "sqlite": [
+          "wirechat_join_requests_invite_id_index",
+          "wirechat_join_requests_joinable_id_joinable_type_index",
+          "wirechat_join_requests_joinable_id_joinable_type_status_index",
+          "wirechat_join_requests_page_idx",
+          "wirechat_join_requests_requester_id_requester_type_index",
+          "wirechat_join_requests_reviewed_by_id_reviewed_by_type_index",
+          "wirechat_join_requests_status_index"
+        ],
+        "mysql": [
+          "wirechat_join_requests_invite_id_index",
+          "wirechat_join_requests_joinable_id_joinable_type_index",
+          "wirechat_join_requests_joinable_id_joinable_type_status_index",
+          "wirechat_join_requests_page_idx",
+          "wirechat_join_requests_requester_id_requester_type_index",
+          "wirechat_join_requests_reviewed_by_id_reviewed_by_type_index",
+          "wirechat_join_requests_status_index"
+        ],
+        "mariadb": [
+          "wirechat_join_requests_invite_id_index",
+          "wirechat_join_requests_joinable_id_joinable_type_index",
+          "wirechat_join_requests_joinable_id_joinable_type_status_index",
+          "wirechat_join_requests_page_idx",
+          "wirechat_join_requests_requester_id_requester_type_index",
+          "wirechat_join_requests_reviewed_by_id_reviewed_by_type_index",
+          "wirechat_join_requests_status_index"
+        ],
+        "pgsql": [
+          "wirechat_join_requests_invite_id_index",
+          "wirechat_join_requests_joinable_id_joinable_type_index",
+          "wirechat_join_requests_joinable_id_joinable_type_status_index",
+          "wirechat_join_requests_page_idx",
+          "wirechat_join_requests_requester_id_requester_type_index",
+          "wirechat_join_requests_reviewed_by_id_reviewed_by_type_index",
+          "wirechat_join_requests_status_index"
+        ]
+      },
+      "foreign_keys": [],
+      "experimental": [
+        "J1",
+        "J2"
+      ],
+      "columns": 13,
+      "rows_in_group_fixture": 2000
+    },
+    "wirechat_message_reactions": {
+      "model": "Wirechat\\Wirechat\\Models\\MessageReaction",
+      "source": "app/Models/MessageReaction.php",
+      "workload": "mixed",
+      "growth": "At most one per message and participant",
+      "reads_and_writes": "Message or member lookup. Insert, replace emoji or remove.",
+      "deletion_and_retention": "Hard message or member removal cascades. Optional table on old hosts.",
+      "test": "tests/Feature/LookupIndexTest.php",
+      "create": 11,
+      "subsequent": [
+        13
+      ],
+      "primary": [
+        "id"
+      ],
+      "secondary": {
+        "sqlite": [
+          "wirechat_reaction_msg_part_unique",
+          "wirechat_reactions_participant_idx"
+        ],
+        "mysql": [
+          "wirechat_message_reactions_participant_id_foreign",
+          "wirechat_reaction_msg_part_unique"
+        ],
+        "mariadb": [
+          "wirechat_message_reactions_participant_id_foreign",
+          "wirechat_reaction_msg_part_unique"
+        ],
+        "pgsql": [
+          "wirechat_reaction_msg_part_unique",
+          "wirechat_reactions_participant_idx"
+        ]
+      },
+      "foreign_keys": [
+        "participant_id",
+        "message_id"
+      ],
+      "experimental": [
+        "R1"
+      ],
+      "columns": 6,
+      "rows_in_group_fixture": 1000
+    },
+    "wirechat_message_requests": {
+      "model": "Wirechat\\Wirechat\\Models\\MessageRequest",
+      "source": "app/Models/MessageRequest.php",
+      "workload": "operational",
+      "growth": "First-contact and reviewed requests",
+      "reads_and_writes": "Bidirectional pair, sender and recipient status queues, conversation and status.",
+      "deletion_and_retention": "Conversation FK sets NULL. Dismissal can retain a detached record.",
+      "test": "tests/Feature/MessageVisibilityTest.php",
+      "create": 9,
+      "subsequent": [],
+      "primary": [
+        "id"
+      ],
+      "secondary": {
+        "sqlite": [
+          "wirechat_message_requests_pair_index",
+          "wirechat_message_requests_status_index",
+          "wmr_conversation_status_idx",
+          "wmr_recipient_status_idx",
+          "wmr_reviewed_by_idx",
+          "wmr_sender_status_idx"
+        ],
+        "mysql": [
+          "wirechat_message_requests_pair_index",
+          "wirechat_message_requests_status_index",
+          "wmr_conversation_status_idx",
+          "wmr_recipient_status_idx",
+          "wmr_reviewed_by_idx",
+          "wmr_sender_status_idx"
+        ],
+        "mariadb": [
+          "wirechat_message_requests_pair_index",
+          "wirechat_message_requests_status_index",
+          "wmr_conversation_status_idx",
+          "wmr_recipient_status_idx",
+          "wmr_reviewed_by_idx",
+          "wmr_sender_status_idx"
+        ],
+        "pgsql": [
+          "wirechat_message_requests_pair_index",
+          "wirechat_message_requests_status_index",
+          "wmr_conversation_status_idx",
+          "wmr_recipient_status_idx",
+          "wmr_reviewed_by_idx",
+          "wmr_sender_status_idx"
+        ]
+      },
+      "foreign_keys": [
+        "conversation_id"
+      ],
+      "experimental": [
+        "M1",
+        "M2"
+      ],
+      "columns": 13,
+      "rows_in_group_fixture": 0
+    },
+    "wirechat_messages": {
+      "model": "Wirechat\\Wirechat\\Models\\Message",
+      "source": "app/Models/Message.php",
+      "workload": "write-heavy",
+      "growth": "Growing time series per conversation",
+      "reads_and_writes": "Time/id ranges, author, reply, visibility anti-joins, unread and newest.",
+      "deletion_and_retention": "Soft deletion and per-user hiding differ from cascades. Hard reply-parent deletion detaches children.",
+      "test": "tests/Feature/Database/HistoryWindowTest.php",
+      "create": 4,
+      "subsequent": [
+        10,
+        12,
+        13
+      ],
+      "primary": [
+        "id"
+      ],
+      "secondary": {
+        "sqlite": [
+          "wirechat_messages_conv_date_idx",
+          "wirechat_messages_conversation_id_index",
+          "wirechat_messages_participant_idx",
+          "wirechat_messages_reply_idx"
+        ],
+        "mysql": [
+          "wirechat_messages_conv_date_idx",
+          "wirechat_messages_conversation_id_index",
+          "wirechat_messages_participant_id_foreign",
+          "wirechat_messages_reply_id_foreign"
+        ],
+        "mariadb": [
+          "wirechat_messages_conversation_id_index",
+          "wirechat_messages_conv_date_idx",
+          "wirechat_messages_participant_id_foreign",
+          "wirechat_messages_reply_id_foreign"
+        ],
+        "pgsql": [
+          "wirechat_messages_conv_date_idx",
+          "wirechat_messages_conversation_id_index",
+          "wirechat_messages_participant_idx",
+          "wirechat_messages_reply_idx"
+        ]
+      },
+      "foreign_keys": [
+        "reply_id",
+        "participant_id",
+        "conversation_id"
+      ],
+      "experimental": [
+        "S1"
+      ],
+      "columns": 11,
+      "rows_in_group_fixture": 1000
+    },
+    "wirechat_participants": {
+      "model": "Wirechat\\Wirechat\\Models\\Participant",
+      "source": "app/Models/Participant.php",
+      "workload": "mixed",
+      "growth": "Memberships including historical exits",
+      "reads_and_writes": "Identity and both lookup directions, ordered active roster, read and clearance markers, role changes.",
+      "deletion_and_retention": "Exits and removals preserve identity. Physical deletion cascades authored messages and reactions.",
+      "test": "tests/Feature/UnreadAgreementTest.php",
+      "create": 3,
+      "subsequent": [
+        10,
+        12,
+        14
+      ],
+      "primary": [
+        "id"
+      ],
+      "secondary": {
+        "sqlite": [
+          "conv_part_id_type_unique",
+          "wirechat_participants_active_idx",
+          "wirechat_participants_conversation_cleared_at_index",
+          "wirechat_participants_conversation_deleted_at_index",
+          "wirechat_participants_conversation_read_at_index",
+          "wirechat_participants_exited_at_index",
+          "wirechat_participants_morph_idx",
+          "wirechat_participants_role_index"
+        ],
+        "mysql": [
+          "conv_part_id_type_unique",
+          "wirechat_participants_active_idx",
+          "wirechat_participants_conversation_cleared_at_index",
+          "wirechat_participants_conversation_deleted_at_index",
+          "wirechat_participants_conversation_read_at_index",
+          "wirechat_participants_exited_at_index",
+          "wirechat_participants_morph_idx",
+          "wirechat_participants_role_index"
+        ],
+        "mariadb": [
+          "conv_part_id_type_unique",
+          "wirechat_participants_active_idx",
+          "wirechat_participants_conversation_cleared_at_index",
+          "wirechat_participants_conversation_deleted_at_index",
+          "wirechat_participants_conversation_read_at_index",
+          "wirechat_participants_exited_at_index",
+          "wirechat_participants_morph_idx",
+          "wirechat_participants_role_index"
+        ],
+        "pgsql": [
+          "conv_part_id_type_unique",
+          "wirechat_participants_active_idx",
+          "wirechat_participants_conversation_cleared_at_index",
+          "wirechat_participants_conversation_deleted_at_index",
+          "wirechat_participants_conversation_read_at_index",
+          "wirechat_participants_exited_at_index",
+          "wirechat_participants_morph_idx",
+          "wirechat_participants_role_index"
+        ]
+      },
+      "foreign_keys": [
+        "conversation_id"
+      ],
+      "experimental": [
+        "P1",
+        "P2",
+        "P3",
+        "P4"
+      ],
+      "columns": 14,
+      "rows_in_group_fixture": 4000
+    },
+    "wirechat_settings": {
+      "model": "Wirechat\\Wirechat\\Models\\Setting",
+      "source": "app/Models/Setting.php",
+      "workload": "configuration",
+      "growth": "One record per polymorphic owner",
+      "reads_and_writes": "Lookup and upsert the owner pair, optional preferences.",
+      "deletion_and_retention": "Managed by the application, no cross-model FK.",
+      "test": "tests/Feature/Database/SchemaIntegrityTest.php",
+      "create": 10,
+      "subsequent": [],
+      "primary": [
+        "id"
+      ],
+      "secondary": {
+        "sqlite": [
+          "wirechat_settings_owner_type_owner_id_index",
+          "wirechat_settings_owner_type_owner_id_unique"
+        ],
+        "mysql": [
+          "wirechat_settings_owner_type_owner_id_index",
+          "wirechat_settings_owner_type_owner_id_unique"
+        ],
+        "mariadb": [
+          "wirechat_settings_owner_type_owner_id_index",
+          "wirechat_settings_owner_type_owner_id_unique"
+        ],
+        "pgsql": [
+          "wirechat_settings_owner_type_owner_id_index",
+          "wirechat_settings_owner_type_owner_id_unique"
+        ]
+      },
+      "foreign_keys": [],
+      "experimental": [],
+      "columns": 6,
+      "rows_in_group_fixture": 0
+    }
+  }
+}

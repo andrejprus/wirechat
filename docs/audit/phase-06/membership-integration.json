@@ -1,0 +1,5424 @@
+{
+  "base": "73e2e30",
+  "context": "The integrated tree added group policy checks and restoration guards after the primary comparison. The other 17 workflows retained their previous query, model and row totals in all three runs. Later schema and UI work was present here. Compare structural counters separately from wall and HTML changes.",
+  "stages": {
+    "integrated": {
+      "totals": {
+        "queries": 472,
+        "models": 1256,
+        "rows": 1407
+      },
+      "small": {
+        "members: open": {
+          "rows": 25,
+          "queries": 7,
+          "models": 24,
+          "sql_ms": 0.29,
+          "ms": 12.806,
+          "peak_kb": 600,
+          "bytes": 76386,
+          "snapshot": 1080,
+          "ranges": {
+            "queries": {
+              "min": 7,
+              "max": 7
+            },
+            "models": {
+              "min": 24,
+              "max": 24
+            },
+            "sql_ms": {
+              "min": 0.24,
+              "max": 0.36
+            },
+            "ms": {
+              "min": 10.715,
+              "max": 15.354
+            },
+            "peak_kb": {
+              "min": 600,
+              "max": 600
+            },
+            "bytes": {
+              "min": 76386,
+              "max": 76386
+            },
+            "snapshot": {
+              "min": 1080,
+              "max": 1080
+            }
+          },
+          "iterations": [
+            {
+              "queries": 7,
+              "models": 24,
+              "sql_ms": 0.36,
+              "ms": 13.036,
+              "peak_kb": 600,
+              "bytes": 76386,
+              "snapshot": 1080
+            },
+            {
+              "queries": 7,
+              "models": 24,
+              "sql_ms": 0.29,
+              "ms": 15.354,
+              "peak_kb": 600,
+              "bytes": 76386,
+              "snapshot": 1080
+            },
+            {
+              "queries": 7,
+              "models": 24,
+              "sql_ms": 0.31,
+              "ms": 12.806,
+              "peak_kb": 600,
+              "bytes": 76386,
+              "snapshot": 1080
+            },
+            {
+              "queries": 7,
+              "models": 24,
+              "sql_ms": 0.24,
+              "ms": 10.875,
+              "peak_kb": 600,
+              "bytes": 76386,
+              "snapshot": 1080
+            },
+            {
+              "queries": 7,
+              "models": 24,
+              "sql_ms": 0.24,
+              "ms": 10.715,
+              "peak_kb": 600,
+              "bytes": 76386,
+              "snapshot": 1080
+            }
+          ],
+          "hydration": {
+            "Wirechat\\Wirechat\\Models\\Group": {
+              "count": 1,
+              "repeated": 0,
+              "by_query": {
+                "1": 1
+              }
+            },
+            "Wirechat\\Wirechat\\Models\\Conversation": {
+              "count": 2,
+              "repeated": 1,
+              "by_query": {
+                "2": 1,
+                "7": 1
+              }
+            },
+            "Wirechat\\Wirechat\\Models\\Participant": {
+              "count": 11,
+              "repeated": 1,
+              "by_query": {
+                "4": 10,
+                "6": 1
+              }
+            },
+            "App\\Models\\User": {
+              "count": 10,
+              "repeated": 0,
+              "by_query": {
+                "5": 10
+              }
+            }
+          },
+          "profile": [
+            {
+              "sql": "select * from \"wirechat_groups\" where \"wirechat_groups\".\"conversation_id\" in (?)",
+              "bindings": 0,
+              "repeat_of": null,
+              "ms": 0.06,
+              "rows": 1
+            },
+            {
+              "sql": "select \"id\", (select count(*) from \"wirechat_participants\" where \"wirechat_conversations\".\"id\" = \"wirechat_participants\".\"conversation_id\" and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?)) as \"participants_count\" from \"wirechat_conversations\" where \"wirechat_conversations\".\"id\" in (?)",
+              "bindings": 2,
+              "repeat_of": null,
+              "ms": 0.07,
+              "rows": 1
+            },
+            {
+              "sql": "select exists(select * from \"wirechat_participants\" where \"wirechat_participants\".\"conversation_id\" = ? and \"wirechat_participants\".\"conversation_id\" is not null and \"participantable_id\" = ? and \"participantable_type\" = ? and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?)) as \"exists\"",
+              "bindings": 5,
+              "repeat_of": null,
+              "ms": 0.07,
+              "rows": 1
+            },
+            {
+              "sql": "select * from \"wirechat_participants\" where \"wirechat_participants\".\"conversation_id\" = ? and \"wirechat_participants\".\"conversation_id\" is not null and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?) order by CASE role WHEN ? THEN ? WHEN ? THEN ? WHEN ? THEN ? ELSE ? END, \"updated_at\" desc, \"id\" asc limit ?",
+              "bindings": 6,
+              "repeat_of": null,
+              "ms": 0.09,
+              "rows": 10
+            },
+            {
+              "sql": "select * from \"users\" where \"users\".\"id\" in (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+              "bindings": 0,
+              "repeat_of": null,
+              "ms": 0.06,
+              "rows": 10
+            },
+            {
+              "sql": "select * from \"wirechat_participants\" where \"wirechat_participants\".\"conversation_id\" = ? and \"wirechat_participants\".\"conversation_id\" is not null and \"participantable_id\" = ? and \"participantable_type\" = ? and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?) limit ?",
+              "bindings": 5,
+              "repeat_of": null,
+              "ms": 0.06,
+              "rows": 1
+            },
+            {
+              "sql": "select * from \"wirechat_conversations\" where \"wirechat_conversations\".\"id\" = ? limit ?",
+              "bindings": 1,
+              "repeat_of": null,
+              "ms": 0.02,
+              "rows": 1
+            }
+          ]
+        },
+        "members: refresh": {
+          "rows": 35,
+          "queries": 8,
+          "models": 34,
+          "sql_ms": 0.31,
+          "ms": 11.663,
+          "peak_kb": 607,
+          "bytes": 77968,
+          "snapshot": 1080,
+          "ranges": {
+            "queries": {
+              "min": 8,
+              "max": 8
+            },
+            "models": {
+              "min": 34,
+              "max": 34
+            },
+            "sql_ms": {
+              "min": 0.23,
+              "max": 0.47
+            },
+            "ms": {
+              "min": 10.836,
+              "max": 16.171
+            },
+            "peak_kb": {
+              "min": 607,
+              "max": 607
+            },
+            "bytes": {
+              "min": 77968,
+              "max": 77968
+            },
+            "snapshot": {
+              "min": 1080,
+              "max": 1080
+            }
+          },
+          "iterations": [
+            {
+              "queries": 8,
+              "models": 34,
+              "sql_ms": 0.29,
+              "ms": 16.171,
+              "peak_kb": 607,
+              "bytes": 77968,
+              "snapshot": 1080
+            },
+            {
+              "queries": 8,
+              "models": 34,
+              "sql_ms": 0.31,
+              "ms": 11.663,
+              "peak_kb": 607,
+              "bytes": 77968,
+              "snapshot": 1080
+            },
+            {
+              "queries": 8,
+              "models": 34,
+              "sql_ms": 0.33,
+              "ms": 11.594,
+              "peak_kb": 607,
+              "bytes": 77968,
+              "snapshot": 1080
+            },
+            {
+              "queries": 8,
+              "models": 34,
+              "sql_ms": 0.23,
+              "ms": 10.836,
+              "peak_kb": 607,
+              "bytes": 77968,
+              "snapshot": 1080
+            },
+            {
+              "queries": 8,
+              "models": 34,
+              "sql_ms": 0.47,
+              "ms": 11.998,
+              "peak_kb": 607,
+              "bytes": 77968,
+              "snapshot": 1080
+            }
+          ],
+          "hydration": {
+            "Wirechat\\Wirechat\\Models\\Conversation": {
+              "count": 2,
+              "repeated": 1,
+              "by_query": {
+                "1": 1,
+                "8": 1
+              }
+            },
+            "Wirechat\\Wirechat\\Models\\Participant": {
+              "count": 21,
+              "repeated": 11,
+              "by_query": {
+                "3": 10,
+                "4": 10,
+                "6": 1
+              }
+            },
+            "App\\Models\\User": {
+              "count": 10,
+              "repeated": 0,
+              "by_query": {
+                "5": 10
+              }
+            },
+            "Wirechat\\Wirechat\\Models\\Group": {
+              "count": 1,
+              "repeated": 0,
+              "by_query": {
+                "7": 1
+              }
+            }
+          },
+          "profile": [
+            {
+              "sql": "select * from \"wirechat_conversations\" where \"wirechat_conversations\".\"id\" = ? limit ?",
+              "bindings": 1,
+              "repeat_of": null,
+              "ms": 0.03,
+              "rows": 1
+            },
+            {
+              "sql": "select exists(select * from \"wirechat_participants\" where \"wirechat_participants\".\"conversation_id\" = ? and \"wirechat_participants\".\"conversation_id\" is not null and \"participantable_id\" = ? and \"participantable_type\" = ? and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?)) as \"exists\"",
+              "bindings": 5,
+              "repeat_of": null,
+              "ms": 0.05,
+              "rows": 1
+            },
+            {
+              "sql": "select * from \"wirechat_participants\" where \"wirechat_participants\".\"id\" in (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+              "bindings": 0,
+              "repeat_of": null,
+              "ms": 0.05,
+              "rows": 10
+            },
+            {
+              "sql": "select \"id\" from \"wirechat_participants\" where \"wirechat_participants\".\"conversation_id\" = ? and \"wirechat_participants\".\"conversation_id\" is not null and \"wirechat_participants\".\"id\" in (?, ?, ?, ?, ?, ?, ?, ?, ?, ?) and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?)",
+              "bindings": 3,
+              "repeat_of": null,
+              "ms": 0.04,
+              "rows": 10
+            },
+            {
+              "sql": "select * from \"users\" where \"users\".\"id\" in (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+              "bindings": 0,
+              "repeat_of": null,
+              "ms": 0.03,
+              "rows": 10
+            },
+            {
+              "sql": "select * from \"wirechat_participants\" where \"wirechat_participants\".\"conversation_id\" = ? and \"wirechat_participants\".\"conversation_id\" is not null and \"participantable_id\" = ? and \"participantable_type\" = ? and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?) limit ?",
+              "bindings": 5,
+              "repeat_of": null,
+              "ms": 0.04,
+              "rows": 1
+            },
+            {
+              "sql": "select * from \"wirechat_groups\" where \"wirechat_groups\".\"conversation_id\" = ? and \"wirechat_groups\".\"conversation_id\" is not null limit ?",
+              "bindings": 1,
+              "repeat_of": null,
+              "ms": 0.03,
+              "rows": 1
+            },
+            {
+              "sql": "select * from \"wirechat_conversations\" where \"wirechat_conversations\".\"id\" = ? limit ?",
+              "bindings": 1,
+              "repeat_of": 1,
+              "ms": 0.01,
+              "rows": 1
+            }
+          ]
+        },
+        "members: search": {
+          "rows": 18,
+          "queries": 10,
+          "models": 6,
+          "sql_ms": 0.42,
+          "ms": 6.357,
+          "peak_kb": 550,
+          "bytes": 14974,
+          "snapshot": 1059,
+          "ranges": {
+            "queries": {
+              "min": 10,
+              "max": 10
+            },
+            "models": {
+              "min": 6,
+              "max": 6
+            },
+            "sql_ms": {
+              "min": 0.32,
+              "max": 0.46
+            },
+            "ms": {
+              "min": 5.194,
+              "max": 7.355
+            },
+            "peak_kb": {
+              "min": 550,
+              "max": 550
+            },
+            "bytes": {
+              "min": 14974,
+              "max": 14974
+            },
+            "snapshot": {
+              "min": 1059,
+              "max": 1059
+            }
+          },
+          "iterations": [
+            {
+              "queries": 10,
+              "models": 6,
+              "sql_ms": 0.32,
+              "ms": 5.194,
+              "peak_kb": 550,
+              "bytes": 14974,
+              "snapshot": 1059
+            },
+            {
+              "queries": 10,
+              "models": 6,
+              "sql_ms": 0.46,
+              "ms": 6.357,
+              "peak_kb": 550,
+              "bytes": 14974,
+              "snapshot": 1059
+            },
+            {
+              "queries": 10,
+              "models": 6,
+              "sql_ms": 0.33,
+              "ms": 5.652,
+              "peak_kb": 550,
+              "bytes": 14974,
+              "snapshot": 1059
+            },
+            {
+              "queries": 10,
+              "models": 6,
+              "sql_ms": 0.42,
+              "ms": 6.804,
+              "peak_kb": 550,
+              "bytes": 14974,
+              "snapshot": 1059
+            },
+            {
+              "queries": 10,
+              "models": 6,
+              "sql_ms": 0.45,
+              "ms": 7.355,
+              "peak_kb": 550,
+              "bytes": 14974,
+              "snapshot": 1059
+            }
+          ],
+          "hydration": {
+            "Wirechat\\Wirechat\\Models\\Conversation": {
+              "count": 2,
+              "repeated": 1,
+              "by_query": {
+                "1": 1,
+                "10": 1
+              }
+            },
+            "Wirechat\\Wirechat\\Models\\Participant": {
+              "count": 2,
+              "repeated": 0,
+              "by_query": {
+                "6": 1,
+                "8": 1
+              }
+            },
+            "App\\Models\\User": {
+              "count": 1,
+              "repeated": 0,
+              "by_query": {
+                "7": 1
+              }
+            },
+            "Wirechat\\Wirechat\\Models\\Group": {
+              "count": 1,
+              "repeated": 0,
+              "by_query": {
+                "9": 1
+              }
+            }
+          },
+          "profile": [
+            {
+              "sql": "select * from \"wirechat_conversations\" where \"wirechat_conversations\".\"id\" = ? limit ?",
+              "bindings": 1,
+              "repeat_of": null,
+              "ms": 0.02,
+              "rows": 1
+            },
+            {
+              "sql": "select exists(select * from \"wirechat_participants\" where \"wirechat_participants\".\"conversation_id\" = ? and \"wirechat_participants\".\"conversation_id\" is not null and \"participantable_id\" = ? and \"participantable_type\" = ? and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?)) as \"exists\"",
+              "bindings": 5,
+              "repeat_of": null,
+              "ms": 0.04,
+              "rows": 1
+            },
+            {
+              "sql": "select distinct \"participantable_type\" from \"wirechat_participants\"",
+              "bindings": 0,
+              "repeat_of": null,
+              "ms": 0.03,
+              "rows": 1
+            },
+            {
+              "sql": "select name, type, not \"notnull\" as \"nullable\", dflt_value as \"default\", pk as \"primary\", hidden as \"extra\" from pragma_table_xinfo(?, ?) order by cid asc",
+              "bindings": 0,
+              "repeat_of": null,
+              "ms": 0.04,
+              "rows": 9
+            },
+            {
+              "sql": "select \"sql\" from \"main\".sqlite_master where type = ? and name = ?",
+              "bindings": 0,
+              "repeat_of": null,
+              "ms": 0.05,
+              "rows": 1
+            },
+            {
+              "sql": "select * from \"wirechat_participants\" where \"wirechat_participants\".\"conversation_id\" = ? and \"wirechat_participants\".\"conversation_id\" is not null and ((\"wirechat_participants\".\"participantable_type\" = ? and exists (select * from \"users\" where \"wirechat_participants\".\"participantable_id\" = \"users\".\"id\" and (wirechat_fold(\"name\") like ? escape ?)))) and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?) order by CASE role WHEN ? THEN ? WHEN ? THEN ? WHEN ? THEN ? ELSE ? END, \"updated_at\" desc, \"id\" asc limit ?",
+              "bindings": 8,
+              "repeat_of": null,
+              "ms": 0.13,
+              "rows": 1
+            },
+            {
+              "sql": "select * from \"users\" where \"users\".\"id\" in (?)",
+              "bindings": 0,
+              "repeat_of": null,
+              "ms": 0.02,
+              "rows": 1
+            },
+            {
+              "sql": "select * from \"wirechat_participants\" where \"wirechat_participants\".\"conversation_id\" = ? and \"wirechat_participants\".\"conversation_id\" is not null and \"participantable_id\" = ? and \"participantable_type\" = ? and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?) limit ?",
+              "bindings": 5,
+              "repeat_of": null,
+              "ms": 0.07,
+              "rows": 1
+            },
+            {
+              "sql": "select * from \"wirechat_groups\" where \"wirechat_groups\".\"conversation_id\" = ? and \"wirechat_groups\".\"conversation_id\" is not null limit ?",
+              "bindings": 1,
+              "repeat_of": null,
+              "ms": 0.05,
+              "rows": 1
+            },
+            {
+              "sql": "select * from \"wirechat_conversations\" where \"wirechat_conversations\".\"id\" = ? limit ?",
+              "bindings": 1,
+              "repeat_of": 1,
+              "ms": 0.02,
+              "rows": 1
+            }
+          ]
+        },
+        "members: load more": {
+          "rows": 35,
+          "queries": 8,
+          "models": 34,
+          "sql_ms": 0.39,
+          "ms": 16.339,
+          "peak_kb": 613,
+          "bytes": 77972,
+          "snapshot": 1080,
+          "ranges": {
+            "queries": {
+              "min": 8,
+              "max": 8
+            },
+            "models": {
+              "min": 34,
+              "max": 34
+            },
+            "sql_ms": {
+              "min": 0.28,
+              "max": 0.43
+            },
+            "ms": {
+              "min": 11.972,
+              "max": 24.109
+            },
+            "peak_kb": {
+              "min": 613,
+              "max": 613
+            },
+            "bytes": {
+              "min": 77972,
+              "max": 77972
+            },
+            "snapshot": {
+              "min": 1080,
+              "max": 1080
+            }
+          },
+          "iterations": [
+            {
+              "queries": 8,
+              "models": 34,
+              "sql_ms": 0.28,
+              "ms": 11.972,
+              "peak_kb": 613,
+              "bytes": 77972,
+              "snapshot": 1080
+            },
+            {
+              "queries": 8,
+              "models": 34,
+              "sql_ms": 0.43,
+              "ms": 16.437,
+              "peak_kb": 613,
+              "bytes": 77972,
+              "snapshot": 1080
+            },
+            {
+              "queries": 8,
+              "models": 34,
+              "sql_ms": 0.39,
+              "ms": 16.339,
+              "peak_kb": 613,
+              "bytes": 77972,
+              "snapshot": 1080
+            },
+            {
+              "queries": 8,
+              "models": 34,
+              "sql_ms": 0.35,
+              "ms": 15.741,
+              "peak_kb": 613,
+              "bytes": 77972,
+              "snapshot": 1080
+            },
+            {
+              "queries": 8,
+              "models": 34,
+              "sql_ms": 0.41,
+              "ms": 24.109,
+              "peak_kb": 613,
+              "bytes": 77972,
+              "snapshot": 1080
+            }
+          ],
+          "hydration": {
+            "Wirechat\\Wirechat\\Models\\Conversation": {
+              "count": 2,
+              "repeated": 1,
+              "by_query": {
+                "1": 1,
+                "8": 1
+              }
+            },
+            "Wirechat\\Wirechat\\Models\\Participant": {
+              "count": 21,
+              "repeated": 11,
+              "by_query": {
+                "3": 10,
+                "4": 10,
+                "6": 1
+              }
+            },
+            "App\\Models\\User": {
+              "count": 10,
+              "repeated": 0,
+              "by_query": {
+                "5": 10
+              }
+            },
+            "Wirechat\\Wirechat\\Models\\Group": {
+              "count": 1,
+              "repeated": 0,
+              "by_query": {
+                "7": 1
+              }
+            }
+          },
+          "profile": [
+            {
+              "sql": "select * from \"wirechat_conversations\" where \"wirechat_conversations\".\"id\" = ? limit ?",
+              "bindings": 1,
+              "repeat_of": null,
+              "ms": 0.02,
+              "rows": 1
+            },
+            {
+              "sql": "select exists(select * from \"wirechat_participants\" where \"wirechat_participants\".\"conversation_id\" = ? and \"wirechat_participants\".\"conversation_id\" is not null and \"participantable_id\" = ? and \"participantable_type\" = ? and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?)) as \"exists\"",
+              "bindings": 5,
+              "repeat_of": null,
+              "ms": 0.04,
+              "rows": 1
+            },
+            {
+              "sql": "select * from \"wirechat_participants\" where \"wirechat_participants\".\"id\" in (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+              "bindings": 0,
+              "repeat_of": null,
+              "ms": 0.08,
+              "rows": 10
+            },
+            {
+              "sql": "select \"id\" from \"wirechat_participants\" where \"wirechat_participants\".\"conversation_id\" = ? and \"wirechat_participants\".\"conversation_id\" is not null and \"wirechat_participants\".\"id\" in (?, ?, ?, ?, ?, ?, ?, ?, ?, ?) and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?)",
+              "bindings": 3,
+              "repeat_of": null,
+              "ms": 0.05,
+              "rows": 10
+            },
+            {
+              "sql": "select * from \"users\" where \"users\".\"id\" in (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+              "bindings": 0,
+              "repeat_of": null,
+              "ms": 0.03,
+              "rows": 10
+            },
+            {
+              "sql": "select * from \"wirechat_participants\" where \"wirechat_participants\".\"conversation_id\" = ? and \"wirechat_participants\".\"conversation_id\" is not null and \"participantable_id\" = ? and \"participantable_type\" = ? and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?) limit ?",
+              "bindings": 5,
+              "repeat_of": null,
+              "ms": 0.08,
+              "rows": 1
+            },
+            {
+              "sql": "select * from \"wirechat_groups\" where \"wirechat_groups\".\"conversation_id\" = ? and \"wirechat_groups\".\"conversation_id\" is not null limit ?",
+              "bindings": 1,
+              "repeat_of": null,
+              "ms": 0.03,
+              "rows": 1
+            },
+            {
+              "sql": "select * from \"wirechat_conversations\" where \"wirechat_conversations\".\"id\" = ? limit ?",
+              "bindings": 1,
+              "repeat_of": 1,
+              "ms": 0.04,
+              "rows": 1
+            }
+          ]
+        },
+        "add members, 5 selected: refresh": {
+          "rows": 12,
+          "queries": 12,
+          "models": 11,
+          "sql_ms": 0.49,
+          "ms": 12.193,
+          "peak_kb": 494,
+          "bytes": 30035,
+          "snapshot": 2365,
+          "ranges": {
+            "queries": {
+              "min": 12,
+              "max": 12
+            },
+            "models": {
+              "min": 11,
+              "max": 11
+            },
+            "sql_ms": {
+              "min": 0.38,
+              "max": 0.97
+            },
+            "ms": {
+              "min": 10.091,
+              "max": 14.173
+            },
+            "peak_kb": {
+              "min": 494,
+              "max": 494
+            },
+            "bytes": {
+              "min": 30035,
+              "max": 30035
+            },
+            "snapshot": {
+              "min": 2365,
+              "max": 2365
+            }
+          },
+          "iterations": [
+            {
+              "queries": 12,
+              "models": 11,
+              "sql_ms": 0.49,
+              "ms": 10.091,
+              "peak_kb": 494,
+              "bytes": 30035,
+              "snapshot": 2365
+            },
+            {
+              "queries": 12,
+              "models": 11,
+              "sql_ms": 0.38,
+              "ms": 10.24,
+              "peak_kb": 494,
+              "bytes": 30035,
+              "snapshot": 2365
+            },
+            {
+              "queries": 12,
+              "models": 11,
+              "sql_ms": 0.97,
+              "ms": 14.173,
+              "peak_kb": 494,
+              "bytes": 30035,
+              "snapshot": 2365
+            },
+            {
+              "queries": 12,
+              "models": 11,
+              "sql_ms": 0.54,
+              "ms": 13.129,
+              "peak_kb": 494,
+              "bytes": 30035,
+              "snapshot": 2365
+            },
+            {
+              "queries": 12,
+              "models": 11,
+              "sql_ms": 0.45,
+              "ms": 12.193,
+              "peak_kb": 494,
+              "bytes": 30035,
+              "snapshot": 2365
+            }
+          ],
+          "hydration": {
+            "Wirechat\\Wirechat\\Models\\Conversation": {
+              "count": 2,
+              "repeated": 1,
+              "by_query": {
+                "1": 1,
+                "4": 1
+              }
+            },
+            "Wirechat\\Wirechat\\Models\\Participant": {
+              "count": 2,
+              "repeated": 1,
+              "by_query": {
+                "2": 1,
+                "6": 1
+              }
+            },
+            "Wirechat\\Wirechat\\Models\\Group": {
+              "count": 1,
+              "repeated": 0,
+              "by_query": {
+                "3": 1
+              }
+            },
+            "Wirechat\\Wirechat\\Models\\Invite": {
+              "count": 1,
+              "repeated": 0,
+              "by_query": {
+                "7": 1
+              }
+            },
+            "App\\Models\\User": {
+              "count": 5,
+              "repeated": 0,
+              "by_query": {
+                "8": 1,
+                "9": 1,
+                "10": 1,
+                "11": 1,
+                "12": 1
+              }
+            }
+          },
+          "profile": [
+            {
+              "sql": "select * from \"wirechat_conversations\" where \"wirechat_conversations\".\"id\" = ? limit ?",
+              "bindings": 1,
+              "repeat_of": null,
+              "ms": 0.03,
+              "rows": 1
+            },
+            {
+              "sql": "select * from \"wirechat_participants\" where \"wirechat_participants\".\"conversation_id\" = ? and \"wirechat_participants\".\"conversation_id\" is not null and \"participantable_id\" = ? and \"participantable_type\" = ? and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?) limit ?",
+              "bindings": 5,
+              "repeat_of": null,
+              "ms": 0.06,
+              "rows": 1
+            },
+            {
+              "sql": "select * from \"wirechat_groups\" where \"wirechat_groups\".\"conversation_id\" = ? and \"wirechat_groups\".\"conversation_id\" is not null limit ?",
+              "bindings": 1,
+              "repeat_of": null,
+              "ms": 0.03,
+              "rows": 1
+            },
+            {
+              "sql": "select * from \"wirechat_conversations\" where \"wirechat_conversations\".\"id\" = ? limit ?",
+              "bindings": 1,
+              "repeat_of": 1,
+              "ms": 0.02,
+              "rows": 1
+            },
+            {
+              "sql": "select exists(select * from \"wirechat_participants\" where \"wirechat_participants\".\"conversation_id\" = ? and \"wirechat_participants\".\"conversation_id\" is not null and \"participantable_id\" = ? and \"participantable_type\" = ? and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?)) as \"exists\"",
+              "bindings": 5,
+              "repeat_of": null,
+              "ms": 0.03,
+              "rows": 1
+            },
+            {
+              "sql": "select * from \"wirechat_participants\" where \"wirechat_participants\".\"conversation_id\" = ? and \"wirechat_participants\".\"conversation_id\" is not null and \"participantable_id\" = ? and \"participantable_type\" = ? and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?) limit ?",
+              "bindings": 5,
+              "repeat_of": 2,
+              "ms": 0.04,
+              "rows": 1
+            },
+            {
+              "sql": "select * from \"wirechat_invites\" where \"wirechat_invites\".\"inviteable_type\" = ? and \"wirechat_invites\".\"inviteable_id\" = ? and \"wirechat_invites\".\"inviteable_id\" is not null and \"revoked_at\" is null and (\"expires_at\" is null or \"expires_at\" > ?) and (\"limit\" is null or \"usages\" < \"limit\") and \"panel_id\" = ? and \"is_primary\" = ? order by \"id\" desc limit ?",
+              "bindings": 5,
+              "repeat_of": null,
+              "ms": 0.16,
+              "rows": 1
+            },
+            {
+              "sql": "select * from \"users\" where \"users\".\"id\" = ? limit ?",
+              "bindings": 1,
+              "repeat_of": null,
+              "ms": 0.03,
+              "rows": 1
+            },
+            {
+              "sql": "select * from \"users\" where \"users\".\"id\" = ? limit ?",
+              "bindings": 1,
+              "repeat_of": null,
+              "ms": 0.03,
+              "rows": 1
+            },
+            {
+              "sql": "select * from \"users\" where \"users\".\"id\" = ? limit ?",
+              "bindings": 1,
+              "repeat_of": null,
+              "ms": 0.02,
+              "rows": 1
+            },
+            {
+              "sql": "select * from \"users\" where \"users\".\"id\" = ? limit ?",
+              "bindings": 1,
+              "repeat_of": null,
+              "ms": 0.04,
+              "rows": 1
+            },
+            {
+              "sql": "select * from \"users\" where \"users\".\"id\" = ? limit ?",
+              "bindings": 1,
+              "repeat_of": null,
+              "ms": 0.02,
+              "rows": 1
+            }
+          ]
+        }
+      },
+      "large": {
+        "members: open": {
+          "rows": 26,
+          "queries": 7,
+          "models": 25,
+          "sql_ms": 1.57,
+          "ms": 48.791,
+          "peak_kb": 600,
+          "bytes": 76901,
+          "snapshot": 1091,
+          "ranges": {
+            "queries": {
+              "min": 7,
+              "max": 7
+            },
+            "models": {
+              "min": 25,
+              "max": 25
+            },
+            "sql_ms": {
+              "min": 0.93,
+              "max": 2.69
+            },
+            "ms": {
+              "min": 44.898,
+              "max": 56.754
+            },
+            "peak_kb": {
+              "min": 600,
+              "max": 600
+            },
+            "bytes": {
+              "min": 76901,
+              "max": 76901
+            },
+            "snapshot": {
+              "min": 1091,
+              "max": 1091
+            }
+          },
+          "iterations": [
+            {
+              "queries": 7,
+              "models": 25,
+              "sql_ms": 0.93,
+              "ms": 46.401,
+              "peak_kb": 600,
+              "bytes": 76901,
+              "snapshot": 1091
+            },
+            {
+              "queries": 7,
+              "models": 25,
+              "sql_ms": 1.03,
+              "ms": 44.898,
+              "peak_kb": 600,
+              "bytes": 76901,
+              "snapshot": 1091
+            },
+            {
+              "queries": 7,
+              "models": 25,
+              "sql_ms": 2.56,
+              "ms": 55.137,
+              "peak_kb": 600,
+              "bytes": 76901,
+              "snapshot": 1091
+            },
+            {
+              "queries": 7,
+              "models": 25,
+              "sql_ms": 2.69,
+              "ms": 48.791,
+              "peak_kb": 600,
+              "bytes": 76901,
+              "snapshot": 1091
+            },
+            {
+              "queries": 7,
+              "models": 25,
+              "sql_ms": 1.57,
+              "ms": 56.754,
+              "peak_kb": 600,
+              "bytes": 76901,
+              "snapshot": 1091
+            }
+          ],
+          "hydration": {
+            "Wirechat\\Wirechat\\Models\\Group": {
+              "count": 1,
+              "repeated": 0,
+              "by_query": {
+                "1": 1
+              }
+            },
+            "Wirechat\\Wirechat\\Models\\Conversation": {
+              "count": 2,
+              "repeated": 1,
+              "by_query": {
+                "2": 1,
+                "7": 1
+              }
+            },
+            "Wirechat\\Wirechat\\Models\\Participant": {
+              "count": 12,
+              "repeated": 1,
+              "by_query": {
+                "4": 11,
+                "6": 1
+              }
+            },
+            "App\\Models\\User": {
+              "count": 10,
+              "repeated": 0,
+              "by_query": {
+                "5": 10
+              }
+            }
+          },
+          "profile": [
+            {
+              "sql": "select * from \"wirechat_groups\" where \"wirechat_groups\".\"conversation_id\" in (?)",
+              "bindings": 0,
+              "repeat_of": null,
+              "ms": 0.06,
+              "rows": 1
+            },
+            {
+              "sql": "select \"id\", (select count(*) from \"wirechat_participants\" where \"wirechat_conversations\".\"id\" = \"wirechat_participants\".\"conversation_id\" and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?)) as \"participants_count\" from \"wirechat_conversations\" where \"wirechat_conversations\".\"id\" in (?)",
+              "bindings": 2,
+              "repeat_of": null,
+              "ms": 0.07,
+              "rows": 1
+            },
+            {
+              "sql": "select exists(select * from \"wirechat_participants\" where \"wirechat_participants\".\"conversation_id\" = ? and \"wirechat_participants\".\"conversation_id\" is not null and \"participantable_id\" = ? and \"participantable_type\" = ? and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?)) as \"exists\"",
+              "bindings": 5,
+              "repeat_of": null,
+              "ms": 0.06,
+              "rows": 1
+            },
+            {
+              "sql": "select * from \"wirechat_participants\" where \"wirechat_participants\".\"conversation_id\" = ? and \"wirechat_participants\".\"conversation_id\" is not null and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?) order by CASE role WHEN ? THEN ? WHEN ? THEN ? WHEN ? THEN ? ELSE ? END, \"updated_at\" desc, \"id\" asc limit ?",
+              "bindings": 6,
+              "repeat_of": null,
+              "ms": 0.17,
+              "rows": 11
+            },
+            {
+              "sql": "select * from \"users\" where \"users\".\"id\" in (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+              "bindings": 0,
+              "repeat_of": null,
+              "ms": 0.05,
+              "rows": 10
+            },
+            {
+              "sql": "select * from \"wirechat_participants\" where \"wirechat_participants\".\"conversation_id\" = ? and \"wirechat_participants\".\"conversation_id\" is not null and \"participantable_id\" = ? and \"participantable_type\" = ? and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?) limit ?",
+              "bindings": 5,
+              "repeat_of": null,
+              "ms": 0.06,
+              "rows": 1
+            },
+            {
+              "sql": "select * from \"wirechat_conversations\" where \"wirechat_conversations\".\"id\" = ? limit ?",
+              "bindings": 1,
+              "repeat_of": null,
+              "ms": 0.02,
+              "rows": 1
+            }
+          ]
+        },
+        "members: refresh": {
+          "rows": 35,
+          "queries": 8,
+          "models": 34,
+          "sql_ms": 0.33,
+          "ms": 13.72,
+          "peak_kb": 607,
+          "bytes": 78505,
+          "snapshot": 1091,
+          "ranges": {
+            "queries": {
+              "min": 8,
+              "max": 8
+            },
+            "models": {
+              "min": 34,
+              "max": 34
+            },
+            "sql_ms": {
+              "min": 0.28,
+              "max": 0.5
+            },
+            "ms": {
+              "min": 11.423,
+              "max": 15.25
+            },
+            "peak_kb": {
+              "min": 607,
+              "max": 607
+            },
+            "bytes": {
+              "min": 78505,
+              "max": 78505
+            },
+            "snapshot": {
+              "min": 1091,
+              "max": 1091
+            }
+          },
+          "iterations": [
+            {
+              "queries": 8,
+              "models": 34,
+              "sql_ms": 0.5,
+              "ms": 14.816,
+              "peak_kb": 607,
+              "bytes": 78505,
+              "snapshot": 1091
+            },
+            {
+              "queries": 8,
+              "models": 34,
+              "sql_ms": 0.47,
+              "ms": 13.72,
+              "peak_kb": 607,
+              "bytes": 78505,
+              "snapshot": 1091
+            },
+            {
+              "queries": 8,
+              "models": 34,
+              "sql_ms": 0.29,
+              "ms": 15.25,
+              "peak_kb": 607,
+              "bytes": 78505,
+              "snapshot": 1091
+            },
+            {
+              "queries": 8,
+              "models": 34,
+              "sql_ms": 0.28,
+              "ms": 11.423,
+              "peak_kb": 607,
+              "bytes": 78505,
+              "snapshot": 1091
+            },
+            {
+              "queries": 8,
+              "models": 34,
+              "sql_ms": 0.33,
+              "ms": 11.765,
+              "peak_kb": 607,
+              "bytes": 78505,
+              "snapshot": 1091
+            }
+          ],
+          "hydration": {
+            "Wirechat\\Wirechat\\Models\\Conversation": {
+              "count": 2,
+              "repeated": 1,
+              "by_query": {
+                "1": 1,
+                "8": 1
+              }
+            },
+            "Wirechat\\Wirechat\\Models\\Participant": {
+              "count": 21,
+              "repeated": 11,
+              "by_query": {
+                "3": 10,
+                "4": 10,
+                "6": 1
+              }
+            },
+            "App\\Models\\User": {
+              "count": 10,
+              "repeated": 0,
+              "by_query": {
+                "5": 10
+              }
+            },
+            "Wirechat\\Wirechat\\Models\\Group": {
+              "count": 1,
+              "repeated": 0,
+              "by_query": {
+                "7": 1
+              }
+            }
+          },
+          "profile": [
+            {
+              "sql": "select * from \"wirechat_conversations\" where \"wirechat_conversations\".\"id\" = ? limit ?",
+              "bindings": 1,
+              "repeat_of": null,
+              "ms": 0.05,
+              "rows": 1
+            },
+            {
+              "sql": "select exists(select * from \"wirechat_participants\" where \"wirechat_participants\".\"conversation_id\" = ? and \"wirechat_participants\".\"conversation_id\" is not null and \"participantable_id\" = ? and \"participantable_type\" = ? and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?)) as \"exists\"",
+              "bindings": 5,
+              "repeat_of": null,
+              "ms": 0.1,
+              "rows": 1
+            },
+            {
+              "sql": "select * from \"wirechat_participants\" where \"wirechat_participants\".\"id\" in (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+              "bindings": 0,
+              "repeat_of": null,
+              "ms": 0.06,
+              "rows": 10
+            },
+            {
+              "sql": "select \"id\" from \"wirechat_participants\" where \"wirechat_participants\".\"conversation_id\" = ? and \"wirechat_participants\".\"conversation_id\" is not null and \"wirechat_participants\".\"id\" in (?, ?, ?, ?, ?, ?, ?, ?, ?, ?) and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?)",
+              "bindings": 3,
+              "repeat_of": null,
+              "ms": 0.1,
+              "rows": 10
+            },
+            {
+              "sql": "select * from \"users\" where \"users\".\"id\" in (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+              "bindings": 0,
+              "repeat_of": null,
+              "ms": 0.05,
+              "rows": 10
+            },
+            {
+              "sql": "select * from \"wirechat_participants\" where \"wirechat_participants\".\"conversation_id\" = ? and \"wirechat_participants\".\"conversation_id\" is not null and \"participantable_id\" = ? and \"participantable_type\" = ? and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?) limit ?",
+              "bindings": 5,
+              "repeat_of": null,
+              "ms": 0.07,
+              "rows": 1
+            },
+            {
+              "sql": "select * from \"wirechat_groups\" where \"wirechat_groups\".\"conversation_id\" = ? and \"wirechat_groups\".\"conversation_id\" is not null limit ?",
+              "bindings": 1,
+              "repeat_of": null,
+              "ms": 0.08,
+              "rows": 1
+            },
+            {
+              "sql": "select * from \"wirechat_conversations\" where \"wirechat_conversations\".\"id\" = ? limit ?",
+              "bindings": 1,
+              "repeat_of": 1,
+              "ms": 0.03,
+              "rows": 1
+            }
+          ]
+        },
+        "members: search": {
+          "rows": 37,
+          "queries": 10,
+          "models": 25,
+          "sql_ms": 0.6,
+          "ms": 13.491,
+          "peak_kb": 613,
+          "bytes": 80359,
+          "snapshot": 1097,
+          "ranges": {
+            "queries": {
+              "min": 10,
+              "max": 10
+            },
+            "models": {
+              "min": 25,
+              "max": 25
+            },
+            "sql_ms": {
+              "min": 0.54,
+              "max": 0.96
+            },
+            "ms": {
+              "min": 10.71,
+              "max": 14.718
+            },
+            "peak_kb": {
+              "min": 613,
+              "max": 613
+            },
+            "bytes": {
+              "min": 80359,
+              "max": 80359
+            },
+            "snapshot": {
+              "min": 1097,
+              "max": 1097
+            }
+          },
+          "iterations": [
+            {
+              "queries": 10,
+              "models": 25,
+              "sql_ms": 0.61,
+              "ms": 10.71,
+              "peak_kb": 613,
+              "bytes": 80359,
+              "snapshot": 1097
+            },
+            {
+              "queries": 10,
+              "models": 25,
+              "sql_ms": 0.6,
+              "ms": 13.491,
+              "peak_kb": 613,
+              "bytes": 80359,
+              "snapshot": 1097
+            },
+            {
+              "queries": 10,
+              "models": 25,
+              "sql_ms": 0.54,
+              "ms": 14.718,
+              "peak_kb": 613,
+              "bytes": 80359,
+              "snapshot": 1097
+            },
+            {
+              "queries": 10,
+              "models": 25,
+              "sql_ms": 0.96,
+              "ms": 13.773,
+              "peak_kb": 613,
+              "bytes": 80359,
+              "snapshot": 1097
+            },
+            {
+              "queries": 10,
+              "models": 25,
+              "sql_ms": 0.59,
+              "ms": 12.998,
+              "peak_kb": 613,
+              "bytes": 80359,
+              "snapshot": 1097
+            }
+          ],
+          "hydration": {
+            "Wirechat\\Wirechat\\Models\\Conversation": {
+              "count": 2,
+              "repeated": 1,
+              "by_query": {
+                "1": 1,
+                "10": 1
+              }
+            },
+            "Wirechat\\Wirechat\\Models\\Participant": {
+              "count": 12,
+              "repeated": 0,
+              "by_query": {
+                "6": 11,
+                "8": 1
+              }
+            },
+            "App\\Models\\User": {
+              "count": 10,
+              "repeated": 0,
+              "by_query": {
+                "7": 10
+              }
+            },
+            "Wirechat\\Wirechat\\Models\\Group": {
+              "count": 1,
+              "repeated": 0,
+              "by_query": {
+                "9": 1
+              }
+            }
+          },
+          "profile": [
+            {
+              "sql": "select * from \"wirechat_conversations\" where \"wirechat_conversations\".\"id\" = ? limit ?",
+              "bindings": 1,
+              "repeat_of": null,
+              "ms": 0.03,
+              "rows": 1
+            },
+            {
+              "sql": "select exists(select * from \"wirechat_participants\" where \"wirechat_participants\".\"conversation_id\" = ? and \"wirechat_participants\".\"conversation_id\" is not null and \"participantable_id\" = ? and \"participantable_type\" = ? and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?)) as \"exists\"",
+              "bindings": 5,
+              "repeat_of": null,
+              "ms": 0.05,
+              "rows": 1
+            },
+            {
+              "sql": "select distinct \"participantable_type\" from \"wirechat_participants\"",
+              "bindings": 0,
+              "repeat_of": null,
+              "ms": 0.09,
+              "rows": 1
+            },
+            {
+              "sql": "select name, type, not \"notnull\" as \"nullable\", dflt_value as \"default\", pk as \"primary\", hidden as \"extra\" from pragma_table_xinfo(?, ?) order by cid asc",
+              "bindings": 0,
+              "repeat_of": null,
+              "ms": 0.07,
+              "rows": 9
+            },
+            {
+              "sql": "select \"sql\" from \"main\".sqlite_master where type = ? and name = ?",
+              "bindings": 0,
+              "repeat_of": null,
+              "ms": 0.03,
+              "rows": 1
+            },
+            {
+              "sql": "select * from \"wirechat_participants\" where \"wirechat_participants\".\"conversation_id\" = ? and \"wirechat_participants\".\"conversation_id\" is not null and ((\"wirechat_participants\".\"participantable_type\" = ? and exists (select * from \"users\" where \"wirechat_participants\".\"participantable_id\" = \"users\".\"id\" and (wirechat_fold(\"name\") like ? escape ?)))) and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?) order by CASE role WHEN ? THEN ? WHEN ? THEN ? WHEN ? THEN ? ELSE ? END, \"updated_at\" desc, \"id\" asc limit ?",
+              "bindings": 8,
+              "repeat_of": null,
+              "ms": 0.43,
+              "rows": 11
+            },
+            {
+              "sql": "select * from \"users\" where \"users\".\"id\" in (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+              "bindings": 0,
+              "repeat_of": null,
+              "ms": 0.07,
+              "rows": 10
+            },
+            {
+              "sql": "select * from \"wirechat_participants\" where \"wirechat_participants\".\"conversation_id\" = ? and \"wirechat_participants\".\"conversation_id\" is not null and \"participantable_id\" = ? and \"participantable_type\" = ? and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?) limit ?",
+              "bindings": 5,
+              "repeat_of": null,
+              "ms": 0.09,
+              "rows": 1
+            },
+            {
+              "sql": "select * from \"wirechat_groups\" where \"wirechat_groups\".\"conversation_id\" = ? and \"wirechat_groups\".\"conversation_id\" is not null limit ?",
+              "bindings": 1,
+              "repeat_of": null,
+              "ms": 0.07,
+              "rows": 1
+            },
+            {
+              "sql": "select * from \"wirechat_conversations\" where \"wirechat_conversations\".\"id\" = ? limit ?",
+              "bindings": 1,
+              "repeat_of": 1,
+              "ms": 0.02,
+              "rows": 1
+            }
+          ]
+        },
+        "members: load more": {
+          "rows": 66,
+          "queries": 9,
+          "models": 65,
+          "sql_ms": 0.48,
+          "ms": 19.798,
+          "peak_kb": 685,
+          "bytes": 150629,
+          "snapshot": 1131,
+          "ranges": {
+            "queries": {
+              "min": 9,
+              "max": 9
+            },
+            "models": {
+              "min": 65,
+              "max": 65
+            },
+            "sql_ms": {
+              "min": 0.42,
+              "max": 0.56
+            },
+            "ms": {
+              "min": 17.264,
+              "max": 22.411
+            },
+            "peak_kb": {
+              "min": 685,
+              "max": 685
+            },
+            "bytes": {
+              "min": 150629,
+              "max": 150629
+            },
+            "snapshot": {
+              "min": 1131,
+              "max": 1131
+            }
+          },
+          "iterations": [
+            {
+              "queries": 9,
+              "models": 65,
+              "sql_ms": 0.56,
+              "ms": 22.082,
+              "peak_kb": 685,
+              "bytes": 150629,
+              "snapshot": 1131
+            },
+            {
+              "queries": 9,
+              "models": 65,
+              "sql_ms": 0.42,
+              "ms": 22.411,
+              "peak_kb": 685,
+              "bytes": 150629,
+              "snapshot": 1131
+            },
+            {
+              "queries": 9,
+              "models": 65,
+              "sql_ms": 0.48,
+              "ms": 17.264,
+              "peak_kb": 685,
+              "bytes": 150629,
+              "snapshot": 1131
+            },
+            {
+              "queries": 9,
+              "models": 65,
+              "sql_ms": 0.48,
+              "ms": 19.798,
+              "peak_kb": 685,
+              "bytes": 150629,
+              "snapshot": 1131
+            },
+            {
+              "queries": 9,
+              "models": 65,
+              "sql_ms": 0.45,
+              "ms": 18.882,
+              "peak_kb": 685,
+              "bytes": 150629,
+              "snapshot": 1131
+            }
+          ],
+          "hydration": {
+            "Wirechat\\Wirechat\\Models\\Conversation": {
+              "count": 2,
+              "repeated": 1,
+              "by_query": {
+                "1": 1,
+                "9": 1
+              }
+            },
+            "Wirechat\\Wirechat\\Models\\Participant": {
+              "count": 42,
+              "repeated": 21,
+              "by_query": {
+                "3": 10,
+                "4": 11,
+                "5": 20,
+                "7": 1
+              }
+            },
+            "App\\Models\\User": {
+              "count": 20,
+              "repeated": 0,
+              "by_query": {
+                "6": 20
+              }
+            },
+            "Wirechat\\Wirechat\\Models\\Group": {
+              "count": 1,
+              "repeated": 0,
+              "by_query": {
+                "8": 1
+              }
+            }
+          },
+          "profile": [
+            {
+              "sql": "select * from \"wirechat_conversations\" where \"wirechat_conversations\".\"id\" = ? limit ?",
+              "bindings": 1,
+              "repeat_of": null,
+              "ms": 0.02,
+              "rows": 1
+            },
+            {
+              "sql": "select exists(select * from \"wirechat_participants\" where \"wirechat_participants\".\"conversation_id\" = ? and \"wirechat_participants\".\"conversation_id\" is not null and \"participantable_id\" = ? and \"participantable_type\" = ? and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?)) as \"exists\"",
+              "bindings": 5,
+              "repeat_of": null,
+              "ms": 0.04,
+              "rows": 1
+            },
+            {
+              "sql": "select * from \"wirechat_participants\" where \"wirechat_participants\".\"id\" in (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+              "bindings": 0,
+              "repeat_of": null,
+              "ms": 0.04,
+              "rows": 10
+            },
+            {
+              "sql": "select * from \"wirechat_participants\" where \"wirechat_participants\".\"conversation_id\" = ? and \"wirechat_participants\".\"conversation_id\" is not null and \"wirechat_participants\".\"id\" not in (?, ?, ?, ?, ?, ?, ?, ?, ?, ?) and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?) order by CASE role WHEN ? THEN ? WHEN ? THEN ? WHEN ? THEN ? ELSE ? END, \"updated_at\" desc, \"id\" asc limit ?",
+              "bindings": 6,
+              "repeat_of": null,
+              "ms": 0.17,
+              "rows": 11
+            },
+            {
+              "sql": "select \"id\" from \"wirechat_participants\" where \"wirechat_participants\".\"conversation_id\" = ? and \"wirechat_participants\".\"conversation_id\" is not null and \"wirechat_participants\".\"id\" in (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?)",
+              "bindings": 3,
+              "repeat_of": null,
+              "ms": 0.05,
+              "rows": 20
+            },
+            {
+              "sql": "select * from \"users\" where \"users\".\"id\" in (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+              "bindings": 0,
+              "repeat_of": null,
+              "ms": 0.04,
+              "rows": 20
+            },
+            {
+              "sql": "select * from \"wirechat_participants\" where \"wirechat_participants\".\"conversation_id\" = ? and \"wirechat_participants\".\"conversation_id\" is not null and \"participantable_id\" = ? and \"participantable_type\" = ? and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?) limit ?",
+              "bindings": 5,
+              "repeat_of": null,
+              "ms": 0.03,
+              "rows": 1
+            },
+            {
+              "sql": "select * from \"wirechat_groups\" where \"wirechat_groups\".\"conversation_id\" = ? and \"wirechat_groups\".\"conversation_id\" is not null limit ?",
+              "bindings": 1,
+              "repeat_of": null,
+              "ms": 0.03,
+              "rows": 1
+            },
+            {
+              "sql": "select * from \"wirechat_conversations\" where \"wirechat_conversations\".\"id\" = ? limit ?",
+              "bindings": 1,
+              "repeat_of": 1,
+              "ms": 0.01,
+              "rows": 1
+            }
+          ]
+        },
+        "add members, 5 selected: refresh": {
+          "rows": 12,
+          "queries": 12,
+          "models": 11,
+          "sql_ms": 0.54,
+          "ms": 9.849,
+          "peak_kb": 494,
+          "bytes": 30070,
+          "snapshot": 2379,
+          "ranges": {
+            "queries": {
+              "min": 12,
+              "max": 12
+            },
+            "models": {
+              "min": 11,
+              "max": 11
+            },
+            "sql_ms": {
+              "min": 0.45,
+              "max": 0.62
+            },
+            "ms": {
+              "min": 8.401,
+              "max": 11.847
+            },
+            "peak_kb": {
+              "min": 494,
+              "max": 494
+            },
+            "bytes": {
+              "min": 30070,
+              "max": 30070
+            },
+            "snapshot": {
+              "min": 2379,
+              "max": 2379
+            }
+          },
+          "iterations": [
+            {
+              "queries": 12,
+              "models": 11,
+              "sql_ms": 0.52,
+              "ms": 9.285,
+              "peak_kb": 494,
+              "bytes": 30070,
+              "snapshot": 2379
+            },
+            {
+              "queries": 12,
+              "models": 11,
+              "sql_ms": 0.54,
+              "ms": 11.04,
+              "peak_kb": 494,
+              "bytes": 30070,
+              "snapshot": 2379
+            },
+            {
+              "queries": 12,
+              "models": 11,
+              "sql_ms": 0.45,
+              "ms": 8.401,
+              "peak_kb": 494,
+              "bytes": 30070,
+              "snapshot": 2379
+            },
+            {
+              "queries": 12,
+              "models": 11,
+              "sql_ms": 0.62,
+              "ms": 9.849,
+              "peak_kb": 494,
+              "bytes": 30070,
+              "snapshot": 2379
+            },
+            {
+              "queries": 12,
+              "models": 11,
+              "sql_ms": 0.57,
+              "ms": 11.847,
+              "peak_kb": 494,
+              "bytes": 30070,
+              "snapshot": 2379
+            }
+          ],
+          "hydration": {
+            "Wirechat\\Wirechat\\Models\\Conversation": {
+              "count": 2,
+              "repeated": 1,
+              "by_query": {
+                "1": 1,
+                "4": 1
+              }
+            },
+            "Wirechat\\Wirechat\\Models\\Participant": {
+              "count": 2,
+              "repeated": 1,
+              "by_query": {
+                "2": 1,
+                "6": 1
+              }
+            },
+            "Wirechat\\Wirechat\\Models\\Group": {
+              "count": 1,
+              "repeated": 0,
+              "by_query": {
+                "3": 1
+              }
+            },
+            "Wirechat\\Wirechat\\Models\\Invite": {
+              "count": 1,
+              "repeated": 0,
+              "by_query": {
+                "7": 1
+              }
+            },
+            "App\\Models\\User": {
+              "count": 5,
+              "repeated": 0,
+              "by_query": {
+                "8": 1,
+                "9": 1,
+                "10": 1,
+                "11": 1,
+                "12": 1
+              }
+            }
+          },
+          "profile": [
+            {
+              "sql": "select * from \"wirechat_conversations\" where \"wirechat_conversations\".\"id\" = ? limit ?",
+              "bindings": 1,
+              "repeat_of": null,
+              "ms": 0.04,
+              "rows": 1
+            },
+            {
+              "sql": "select * from \"wirechat_participants\" where \"wirechat_participants\".\"conversation_id\" = ? and \"wirechat_participants\".\"conversation_id\" is not null and \"participantable_id\" = ? and \"participantable_type\" = ? and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?) limit ?",
+              "bindings": 5,
+              "repeat_of": null,
+              "ms": 0.06,
+              "rows": 1
+            },
+            {
+              "sql": "select * from \"wirechat_groups\" where \"wirechat_groups\".\"conversation_id\" = ? and \"wirechat_groups\".\"conversation_id\" is not null limit ?",
+              "bindings": 1,
+              "repeat_of": null,
+              "ms": 0.03,
+              "rows": 1
+            },
+            {
+              "sql": "select * from \"wirechat_conversations\" where \"wirechat_conversations\".\"id\" = ? limit ?",
+              "bindings": 1,
+              "repeat_of": 1,
+              "ms": 0.01,
+              "rows": 1
+            },
+            {
+              "sql": "select exists(select * from \"wirechat_participants\" where \"wirechat_participants\".\"conversation_id\" = ? and \"wirechat_participants\".\"conversation_id\" is not null and \"participantable_id\" = ? and \"participantable_type\" = ? and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?)) as \"exists\"",
+              "bindings": 5,
+              "repeat_of": null,
+              "ms": 0.03,
+              "rows": 1
+            },
+            {
+              "sql": "select * from \"wirechat_participants\" where \"wirechat_participants\".\"conversation_id\" = ? and \"wirechat_participants\".\"conversation_id\" is not null and \"participantable_id\" = ? and \"participantable_type\" = ? and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?) limit ?",
+              "bindings": 5,
+              "repeat_of": 2,
+              "ms": 0.04,
+              "rows": 1
+            },
+            {
+              "sql": "select * from \"wirechat_invites\" where \"wirechat_invites\".\"inviteable_type\" = ? and \"wirechat_invites\".\"inviteable_id\" = ? and \"wirechat_invites\".\"inviteable_id\" is not null and \"revoked_at\" is null and (\"expires_at\" is null or \"expires_at\" > ?) and (\"limit\" is null or \"usages\" < \"limit\") and \"panel_id\" = ? and \"is_primary\" = ? order by \"id\" desc limit ?",
+              "bindings": 5,
+              "repeat_of": null,
+              "ms": 0.11,
+              "rows": 1
+            },
+            {
+              "sql": "select * from \"users\" where \"users\".\"id\" = ? limit ?",
+              "bindings": 1,
+              "repeat_of": null,
+              "ms": 0.03,
+              "rows": 1
+            },
+            {
+              "sql": "select * from \"users\" where \"users\".\"id\" = ? limit ?",
+              "bindings": 1,
+              "repeat_of": null,
+              "ms": 0.02,
+              "rows": 1
+            },
+            {
+              "sql": "select * from \"users\" where \"users\".\"id\" = ? limit ?",
+              "bindings": 1,
+              "repeat_of": null,
+              "ms": 0.01,
+              "rows": 1
+            },
+            {
+              "sql": "select * from \"users\" where \"users\".\"id\" = ? limit ?",
+              "bindings": 1,
+              "repeat_of": null,
+              "ms": 0.01,
+              "rows": 1
+            },
+            {
+              "sql": "select * from \"users\" where \"users\".\"id\" = ? limit ?",
+              "bindings": 1,
+              "repeat_of": null,
+              "ms": 0.01,
+              "rows": 1
+            }
+          ]
+        }
+      }
+    },
+    "scalar_and_inverse": {
+      "totals": {
+        "queries": 462,
+        "models": 1196,
+        "rows": 1397
+      },
+      "small": {
+        "members: open": {
+          "rows": 24,
+          "queries": 6,
+          "models": 23,
+          "sql_ms": 0.4,
+          "ms": 17.135,
+          "peak_kb": 600,
+          "bytes": 76780,
+          "snapshot": 1080,
+          "ranges": {
+            "queries": {
+              "min": 6,
+              "max": 6
+            },
+            "models": {
+              "min": 23,
+              "max": 23
+            },
+            "sql_ms": {
+              "min": 0.36,
+              "max": 0.48
+            },
+            "ms": {
+              "min": 12.612,
+              "max": 100.652
+            },
+            "peak_kb": {
+              "min": 600,
+              "max": 600
+            },
+            "bytes": {
+              "min": 76780,
+              "max": 76780
+            },
+            "snapshot": {
+              "min": 1080,
+              "max": 1080
+            }
+          },
+          "iterations": [
+            {
+              "queries": 6,
+              "models": 23,
+              "sql_ms": 0.36,
+              "ms": 15.388,
+              "peak_kb": 600,
+              "bytes": 76780,
+              "snapshot": 1080
+            },
+            {
+              "queries": 6,
+              "models": 23,
+              "sql_ms": 0.4,
+              "ms": 12.612,
+              "peak_kb": 600,
+              "bytes": 76780,
+              "snapshot": 1080
+            },
+            {
+              "queries": 6,
+              "models": 23,
+              "sql_ms": 0.48,
+              "ms": 17.135,
+              "peak_kb": 600,
+              "bytes": 76780,
+              "snapshot": 1080
+            },
+            {
+              "queries": 6,
+              "models": 23,
+              "sql_ms": 0.4,
+              "ms": 100.652,
+              "peak_kb": 600,
+              "bytes": 76780,
+              "snapshot": 1080
+            },
+            {
+              "queries": 6,
+              "models": 23,
+              "sql_ms": 0.47,
+              "ms": 19.211,
+              "peak_kb": 600,
+              "bytes": 76780,
+              "snapshot": 1080
+            }
+          ],
+          "hydration": {
+            "Wirechat\\Wirechat\\Models\\Group": {
+              "count": 1,
+              "repeated": 0,
+              "by_query": {
+                "1": 1
+              }
+            },
+            "Wirechat\\Wirechat\\Models\\Conversation": {
+              "count": 1,
+              "repeated": 0,
+              "by_query": {
+                "2": 1
+              }
+            },
+            "Wirechat\\Wirechat\\Models\\Participant": {
+              "count": 11,
+              "repeated": 1,
+              "by_query": {
+                "4": 10,
+                "6": 1
+              }
+            },
+            "App\\Models\\User": {
+              "count": 10,
+              "repeated": 0,
+              "by_query": {
+                "5": 10
+              }
+            }
+          },
+          "profile": [
+            {
+              "sql": "select * from \"wirechat_groups\" where \"wirechat_groups\".\"conversation_id\" in (?)",
+              "bindings": 0,
+              "repeat_of": null,
+              "ms": 0.06,
+              "rows": 1
+            },
+            {
+              "sql": "select \"id\", (select count(*) from \"wirechat_participants\" where \"wirechat_conversations\".\"id\" = \"wirechat_participants\".\"conversation_id\" and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?)) as \"participants_count\" from \"wirechat_conversations\" where \"wirechat_conversations\".\"id\" in (?)",
+              "bindings": 2,
+              "repeat_of": null,
+              "ms": 0.05,
+              "rows": 1
+            },
+            {
+              "sql": "select exists(select * from \"wirechat_participants\" where \"wirechat_participants\".\"conversation_id\" = ? and \"wirechat_participants\".\"conversation_id\" is not null and \"participantable_id\" = ? and \"participantable_type\" = ? and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?)) as \"exists\"",
+              "bindings": 5,
+              "repeat_of": null,
+              "ms": 0.07,
+              "rows": 1
+            },
+            {
+              "sql": "select * from \"wirechat_participants\" where \"wirechat_participants\".\"conversation_id\" = ? and \"wirechat_participants\".\"conversation_id\" is not null and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?) order by CASE role WHEN ? THEN ? WHEN ? THEN ? WHEN ? THEN ? ELSE ? END, \"updated_at\" desc, \"id\" asc limit ?",
+              "bindings": 6,
+              "repeat_of": null,
+              "ms": 0.14,
+              "rows": 10
+            },
+            {
+              "sql": "select * from \"users\" where \"users\".\"id\" in (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+              "bindings": 0,
+              "repeat_of": null,
+              "ms": 0.05,
+              "rows": 10
+            },
+            {
+              "sql": "select * from \"wirechat_participants\" where \"wirechat_participants\".\"conversation_id\" = ? and \"wirechat_participants\".\"conversation_id\" is not null and \"participantable_id\" = ? and \"participantable_type\" = ? and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?) limit ?",
+              "bindings": 5,
+              "repeat_of": null,
+              "ms": 0.05,
+              "rows": 1
+            }
+          ]
+        },
+        "members: refresh": {
+          "rows": 34,
+          "queries": 7,
+          "models": 23,
+          "sql_ms": 0.41,
+          "ms": 19.03,
+          "peak_kb": 606,
+          "bytes": 78370,
+          "snapshot": 1080,
+          "ranges": {
+            "queries": {
+              "min": 7,
+              "max": 7
+            },
+            "models": {
+              "min": 23,
+              "max": 23
+            },
+            "sql_ms": {
+              "min": 0.36,
+              "max": 0.64
+            },
+            "ms": {
+              "min": 14.159,
+              "max": 23.862
+            },
+            "peak_kb": {
+              "min": 606,
+              "max": 606
+            },
+            "bytes": {
+              "min": 78370,
+              "max": 78370
+            },
+            "snapshot": {
+              "min": 1080,
+              "max": 1080
+            }
+          },
+          "iterations": [
+            {
+              "queries": 7,
+              "models": 23,
+              "sql_ms": 0.36,
+              "ms": 14.159,
+              "peak_kb": 606,
+              "bytes": 78370,
+              "snapshot": 1080
+            },
+            {
+              "queries": 7,
+              "models": 23,
+              "sql_ms": 0.41,
+              "ms": 23.862,
+              "peak_kb": 606,
+              "bytes": 78370,
+              "snapshot": 1080
+            },
+            {
+              "queries": 7,
+              "models": 23,
+              "sql_ms": 0.44,
+              "ms": 19.03,
+              "peak_kb": 606,
+              "bytes": 78370,
+              "snapshot": 1080
+            },
+            {
+              "queries": 7,
+              "models": 23,
+              "sql_ms": 0.64,
+              "ms": 18.37,
+              "peak_kb": 606,
+              "bytes": 78370,
+              "snapshot": 1080
+            },
+            {
+              "queries": 7,
+              "models": 23,
+              "sql_ms": 0.4,
+              "ms": 20.479,
+              "peak_kb": 606,
+              "bytes": 78370,
+              "snapshot": 1080
+            }
+          ],
+          "hydration": {
+            "Wirechat\\Wirechat\\Models\\Conversation": {
+              "count": 1,
+              "repeated": 0,
+              "by_query": {
+                "1": 1
+              }
+            },
+            "Wirechat\\Wirechat\\Models\\Participant": {
+              "count": 11,
+              "repeated": 1,
+              "by_query": {
+                "3": 10,
+                "6": 1
+              }
+            },
+            "App\\Models\\User": {
+              "count": 10,
+              "repeated": 0,
+              "by_query": {
+                "5": 10
+              }
+            },
+            "Wirechat\\Wirechat\\Models\\Group": {
+              "count": 1,
+              "repeated": 0,
+              "by_query": {
+                "7": 1
+              }
+            }
+          },
+          "profile": [
+            {
+              "sql": "select * from \"wirechat_conversations\" where \"wirechat_conversations\".\"id\" = ? limit ?",
+              "bindings": 1,
+              "repeat_of": null,
+              "ms": 0.03,
+              "rows": 1
+            },
+            {
+              "sql": "select exists(select * from \"wirechat_participants\" where \"wirechat_participants\".\"conversation_id\" = ? and \"wirechat_participants\".\"conversation_id\" is not null and \"participantable_id\" = ? and \"participantable_type\" = ? and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?)) as \"exists\"",
+              "bindings": 5,
+              "repeat_of": null,
+              "ms": 0.06,
+              "rows": 1
+            },
+            {
+              "sql": "select * from \"wirechat_participants\" where \"wirechat_participants\".\"id\" in (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+              "bindings": 0,
+              "repeat_of": null,
+              "ms": 0.06,
+              "rows": 10
+            },
+            {
+              "sql": "select \"wirechat_participants\".\"id\" from \"wirechat_participants\" where \"wirechat_participants\".\"conversation_id\" = ? and \"wirechat_participants\".\"conversation_id\" is not null and \"wirechat_participants\".\"id\" in (?, ?, ?, ?, ?, ?, ?, ?, ?, ?) and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?)",
+              "bindings": 3,
+              "repeat_of": null,
+              "ms": 0.06,
+              "rows": 10
+            },
+            {
+              "sql": "select * from \"users\" where \"users\".\"id\" in (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+              "bindings": 0,
+              "repeat_of": null,
+              "ms": 0.05,
+              "rows": 10
+            },
+            {
+              "sql": "select * from \"wirechat_participants\" where \"wirechat_participants\".\"conversation_id\" = ? and \"wirechat_participants\".\"conversation_id\" is not null and \"participantable_id\" = ? and \"participantable_type\" = ? and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?) limit ?",
+              "bindings": 5,
+              "repeat_of": null,
+              "ms": 0.06,
+              "rows": 1
+            },
+            {
+              "sql": "select * from \"wirechat_groups\" where \"wirechat_groups\".\"conversation_id\" in (?)",
+              "bindings": 0,
+              "repeat_of": null,
+              "ms": 0.04,
+              "rows": 1
+            }
+          ]
+        },
+        "members: search": {
+          "rows": 17,
+          "queries": 9,
+          "models": 5,
+          "sql_ms": 0.67,
+          "ms": 11.829,
+          "peak_kb": 549,
+          "bytes": 15376,
+          "snapshot": 1059,
+          "ranges": {
+            "queries": {
+              "min": 9,
+              "max": 9
+            },
+            "models": {
+              "min": 5,
+              "max": 5
+            },
+            "sql_ms": {
+              "min": 0.48,
+              "max": 1.28
+            },
+            "ms": {
+              "min": 8.238,
+              "max": 25.616
+            },
+            "peak_kb": {
+              "min": 549,
+              "max": 549
+            },
+            "bytes": {
+              "min": 15376,
+              "max": 15376
+            },
+            "snapshot": {
+              "min": 1059,
+              "max": 1059
+            }
+          },
+          "iterations": [
+            {
+              "queries": 9,
+              "models": 5,
+              "sql_ms": 0.86,
+              "ms": 8.238,
+              "peak_kb": 549,
+              "bytes": 15376,
+              "snapshot": 1059
+            },
+            {
+              "queries": 9,
+              "models": 5,
+              "sql_ms": 0.52,
+              "ms": 11.829,
+              "peak_kb": 549,
+              "bytes": 15376,
+              "snapshot": 1059
+            },
+            {
+              "queries": 9,
+              "models": 5,
+              "sql_ms": 1.28,
+              "ms": 21.383,
+              "peak_kb": 549,
+              "bytes": 15376,
+              "snapshot": 1059
+            },
+            {
+              "queries": 9,
+              "models": 5,
+              "sql_ms": 0.48,
+              "ms": 10.245,
+              "peak_kb": 549,
+              "bytes": 15376,
+              "snapshot": 1059
+            },
+            {
+              "queries": 9,
+              "models": 5,
+              "sql_ms": 0.67,
+              "ms": 25.616,
+              "peak_kb": 549,
+              "bytes": 15376,
+              "snapshot": 1059
+            }
+          ],
+          "hydration": {
+            "Wirechat\\Wirechat\\Models\\Conversation": {
+              "count": 1,
+              "repeated": 0,
+              "by_query": {
+                "1": 1
+              }
+            },
+            "Wirechat\\Wirechat\\Models\\Participant": {
+              "count": 2,
+              "repeated": 0,
+              "by_query": {
+                "6": 1,
+                "8": 1
+              }
+            },
+            "App\\Models\\User": {
+              "count": 1,
+              "repeated": 0,
+              "by_query": {
+                "7": 1
+              }
+            },
+            "Wirechat\\Wirechat\\Models\\Group": {
+              "count": 1,
+              "repeated": 0,
+              "by_query": {
+                "9": 1
+              }
+            }
+          },
+          "profile": [
+            {
+              "sql": "select * from \"wirechat_conversations\" where \"wirechat_conversations\".\"id\" = ? limit ?",
+              "bindings": 1,
+              "repeat_of": null,
+              "ms": 0.04,
+              "rows": 1
+            },
+            {
+              "sql": "select exists(select * from \"wirechat_participants\" where \"wirechat_participants\".\"conversation_id\" = ? and \"wirechat_participants\".\"conversation_id\" is not null and \"participantable_id\" = ? and \"participantable_type\" = ? and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?)) as \"exists\"",
+              "bindings": 5,
+              "repeat_of": null,
+              "ms": 0.06,
+              "rows": 1
+            },
+            {
+              "sql": "select distinct \"participantable_type\" from \"wirechat_participants\"",
+              "bindings": 0,
+              "repeat_of": null,
+              "ms": 0.03,
+              "rows": 1
+            },
+            {
+              "sql": "select name, type, not \"notnull\" as \"nullable\", dflt_value as \"default\", pk as \"primary\", hidden as \"extra\" from pragma_table_xinfo(?, ?) order by cid asc",
+              "bindings": 0,
+              "repeat_of": null,
+              "ms": 0.07,
+              "rows": 9
+            },
+            {
+              "sql": "select \"sql\" from \"main\".sqlite_master where type = ? and name = ?",
+              "bindings": 0,
+              "repeat_of": null,
+              "ms": 0.09,
+              "rows": 1
+            },
+            {
+              "sql": "select * from \"wirechat_participants\" where \"wirechat_participants\".\"conversation_id\" = ? and \"wirechat_participants\".\"conversation_id\" is not null and ((\"wirechat_participants\".\"participantable_type\" = ? and exists (select * from \"users\" where \"wirechat_participants\".\"participantable_id\" = \"users\".\"id\" and (wirechat_fold(\"name\") like ? escape ?)))) and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?) order by CASE role WHEN ? THEN ? WHEN ? THEN ? WHEN ? THEN ? ELSE ? END, \"updated_at\" desc, \"id\" asc limit ?",
+              "bindings": 8,
+              "repeat_of": null,
+              "ms": 0.25,
+              "rows": 1
+            },
+            {
+              "sql": "select * from \"users\" where \"users\".\"id\" in (?)",
+              "bindings": 0,
+              "repeat_of": null,
+              "ms": 0.02,
+              "rows": 1
+            },
+            {
+              "sql": "select * from \"wirechat_participants\" where \"wirechat_participants\".\"conversation_id\" = ? and \"wirechat_participants\".\"conversation_id\" is not null and \"participantable_id\" = ? and \"participantable_type\" = ? and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?) limit ?",
+              "bindings": 5,
+              "repeat_of": null,
+              "ms": 0.11,
+              "rows": 1
+            },
+            {
+              "sql": "select * from \"wirechat_groups\" where \"wirechat_groups\".\"conversation_id\" in (?)",
+              "bindings": 0,
+              "repeat_of": null,
+              "ms": 0.04,
+              "rows": 1
+            }
+          ]
+        },
+        "members: load more": {
+          "rows": 34,
+          "queries": 7,
+          "models": 23,
+          "sql_ms": 0.41,
+          "ms": 17.481,
+          "peak_kb": 612,
+          "bytes": 78374,
+          "snapshot": 1080,
+          "ranges": {
+            "queries": {
+              "min": 7,
+              "max": 7
+            },
+            "models": {
+              "min": 23,
+              "max": 23
+            },
+            "sql_ms": {
+              "min": 0.32,
+              "max": 0.54
+            },
+            "ms": {
+              "min": 14.039,
+              "max": 22.187
+            },
+            "peak_kb": {
+              "min": 612,
+              "max": 612
+            },
+            "bytes": {
+              "min": 78374,
+              "max": 78374
+            },
+            "snapshot": {
+              "min": 1080,
+              "max": 1080
+            }
+          },
+          "iterations": [
+            {
+              "queries": 7,
+              "models": 23,
+              "sql_ms": 0.41,
+              "ms": 22.187,
+              "peak_kb": 612,
+              "bytes": 78374,
+              "snapshot": 1080
+            },
+            {
+              "queries": 7,
+              "models": 23,
+              "sql_ms": 0.4,
+              "ms": 17.481,
+              "peak_kb": 612,
+              "bytes": 78374,
+              "snapshot": 1080
+            },
+            {
+              "queries": 7,
+              "models": 23,
+              "sql_ms": 0.32,
+              "ms": 14.039,
+              "peak_kb": 612,
+              "bytes": 78374,
+              "snapshot": 1080
+            },
+            {
+              "queries": 7,
+              "models": 23,
+              "sql_ms": 0.42,
+              "ms": 14.699,
+              "peak_kb": 612,
+              "bytes": 78374,
+              "snapshot": 1080
+            },
+            {
+              "queries": 7,
+              "models": 23,
+              "sql_ms": 0.54,
+              "ms": 19.913,
+              "peak_kb": 612,
+              "bytes": 78374,
+              "snapshot": 1080
+            }
+          ],
+          "hydration": {
+            "Wirechat\\Wirechat\\Models\\Conversation": {
+              "count": 1,
+              "repeated": 0,
+              "by_query": {
+                "1": 1
+              }
+            },
+            "Wirechat\\Wirechat\\Models\\Participant": {
+              "count": 11,
+              "repeated": 1,
+              "by_query": {
+                "3": 10,
+                "6": 1
+              }
+            },
+            "App\\Models\\User": {
+              "count": 10,
+              "repeated": 0,
+              "by_query": {
+                "5": 10
+              }
+            },
+            "Wirechat\\Wirechat\\Models\\Group": {
+              "count": 1,
+              "repeated": 0,
+              "by_query": {
+                "7": 1
+              }
+            }
+          },
+          "profile": [
+            {
+              "sql": "select * from \"wirechat_conversations\" where \"wirechat_conversations\".\"id\" = ? limit ?",
+              "bindings": 1,
+              "repeat_of": null,
+              "ms": 0.04,
+              "rows": 1
+            },
+            {
+              "sql": "select exists(select * from \"wirechat_participants\" where \"wirechat_participants\".\"conversation_id\" = ? and \"wirechat_participants\".\"conversation_id\" is not null and \"participantable_id\" = ? and \"participantable_type\" = ? and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?)) as \"exists\"",
+              "bindings": 5,
+              "repeat_of": null,
+              "ms": 0.05,
+              "rows": 1
+            },
+            {
+              "sql": "select * from \"wirechat_participants\" where \"wirechat_participants\".\"id\" in (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+              "bindings": 0,
+              "repeat_of": null,
+              "ms": 0.05,
+              "rows": 10
+            },
+            {
+              "sql": "select \"wirechat_participants\".\"id\" from \"wirechat_participants\" where \"wirechat_participants\".\"conversation_id\" = ? and \"wirechat_participants\".\"conversation_id\" is not null and \"wirechat_participants\".\"id\" in (?, ?, ?, ?, ?, ?, ?, ?, ?, ?) and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?)",
+              "bindings": 3,
+              "repeat_of": null,
+              "ms": 0.05,
+              "rows": 10
+            },
+            {
+              "sql": "select * from \"users\" where \"users\".\"id\" in (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+              "bindings": 0,
+              "repeat_of": null,
+              "ms": 0.04,
+              "rows": 10
+            },
+            {
+              "sql": "select * from \"wirechat_participants\" where \"wirechat_participants\".\"conversation_id\" = ? and \"wirechat_participants\".\"conversation_id\" is not null and \"participantable_id\" = ? and \"participantable_type\" = ? and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?) limit ?",
+              "bindings": 5,
+              "repeat_of": null,
+              "ms": 0.27,
+              "rows": 1
+            },
+            {
+              "sql": "select * from \"wirechat_groups\" where \"wirechat_groups\".\"conversation_id\" in (?)",
+              "bindings": 0,
+              "repeat_of": null,
+              "ms": 0.04,
+              "rows": 1
+            }
+          ]
+        },
+        "add members, 5 selected: refresh": {
+          "rows": 11,
+          "queries": 11,
+          "models": 10,
+          "sql_ms": 0.48,
+          "ms": 12.362,
+          "peak_kb": 493,
+          "bytes": 30035,
+          "snapshot": 2365,
+          "ranges": {
+            "queries": {
+              "min": 11,
+              "max": 11
+            },
+            "models": {
+              "min": 10,
+              "max": 10
+            },
+            "sql_ms": {
+              "min": 0.43,
+              "max": 0.67
+            },
+            "ms": {
+              "min": 9.779,
+              "max": 14.209
+            },
+            "peak_kb": {
+              "min": 493,
+              "max": 493
+            },
+            "bytes": {
+              "min": 30035,
+              "max": 30035
+            },
+            "snapshot": {
+              "min": 2365,
+              "max": 2365
+            }
+          },
+          "iterations": [
+            {
+              "queries": 11,
+              "models": 10,
+              "sql_ms": 0.43,
+              "ms": 11.043,
+              "peak_kb": 493,
+              "bytes": 30035,
+              "snapshot": 2365
+            },
+            {
+              "queries": 11,
+              "models": 10,
+              "sql_ms": 0.47,
+              "ms": 9.779,
+              "peak_kb": 493,
+              "bytes": 30035,
+              "snapshot": 2365
+            },
+            {
+              "queries": 11,
+              "models": 10,
+              "sql_ms": 0.48,
+              "ms": 12.362,
+              "peak_kb": 493,
+              "bytes": 30035,
+              "snapshot": 2365
+            },
+            {
+              "queries": 11,
+              "models": 10,
+              "sql_ms": 0.67,
+              "ms": 12.737,
+              "peak_kb": 493,
+              "bytes": 30035,
+              "snapshot": 2365
+            },
+            {
+              "queries": 11,
+              "models": 10,
+              "sql_ms": 0.48,
+              "ms": 14.209,
+              "peak_kb": 493,
+              "bytes": 30035,
+              "snapshot": 2365
+            }
+          ],
+          "hydration": {
+            "Wirechat\\Wirechat\\Models\\Conversation": {
+              "count": 1,
+              "repeated": 0,
+              "by_query": {
+                "1": 1
+              }
+            },
+            "Wirechat\\Wirechat\\Models\\Participant": {
+              "count": 2,
+              "repeated": 1,
+              "by_query": {
+                "2": 1,
+                "5": 1
+              }
+            },
+            "Wirechat\\Wirechat\\Models\\Group": {
+              "count": 1,
+              "repeated": 0,
+              "by_query": {
+                "3": 1
+              }
+            },
+            "Wirechat\\Wirechat\\Models\\Invite": {
+              "count": 1,
+              "repeated": 0,
+              "by_query": {
+                "6": 1
+              }
+            },
+            "App\\Models\\User": {
+              "count": 5,
+              "repeated": 0,
+              "by_query": {
+                "7": 1,
+                "8": 1,
+                "9": 1,
+                "10": 1,
+                "11": 1
+              }
+            }
+          },
+          "profile": [
+            {
+              "sql": "select * from \"wirechat_conversations\" where \"wirechat_conversations\".\"id\" = ? limit ?",
+              "bindings": 1,
+              "repeat_of": null,
+              "ms": 0.03,
+              "rows": 1
+            },
+            {
+              "sql": "select * from \"wirechat_participants\" where \"wirechat_participants\".\"conversation_id\" = ? and \"wirechat_participants\".\"conversation_id\" is not null and \"participantable_id\" = ? and \"participantable_type\" = ? and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?) limit ?",
+              "bindings": 5,
+              "repeat_of": null,
+              "ms": 0.07,
+              "rows": 1
+            },
+            {
+              "sql": "select * from \"wirechat_groups\" where \"wirechat_groups\".\"conversation_id\" in (?)",
+              "bindings": 0,
+              "repeat_of": null,
+              "ms": 0.04,
+              "rows": 1
+            },
+            {
+              "sql": "select exists(select * from \"wirechat_participants\" where \"wirechat_participants\".\"conversation_id\" = ? and \"wirechat_participants\".\"conversation_id\" is not null and \"participantable_id\" = ? and \"participantable_type\" = ? and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?)) as \"exists\"",
+              "bindings": 5,
+              "repeat_of": null,
+              "ms": 0.04,
+              "rows": 1
+            },
+            {
+              "sql": "select * from \"wirechat_participants\" where \"wirechat_participants\".\"conversation_id\" = ? and \"wirechat_participants\".\"conversation_id\" is not null and \"participantable_id\" = ? and \"participantable_type\" = ? and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?) limit ?",
+              "bindings": 5,
+              "repeat_of": 2,
+              "ms": 0.04,
+              "rows": 1
+            },
+            {
+              "sql": "select * from \"wirechat_invites\" where \"wirechat_invites\".\"inviteable_type\" = ? and \"wirechat_invites\".\"inviteable_id\" = ? and \"wirechat_invites\".\"inviteable_id\" is not null and \"revoked_at\" is null and (\"expires_at\" is null or \"expires_at\" > ?) and (\"limit\" is null or \"usages\" < \"limit\") and \"panel_id\" = ? and \"is_primary\" = ? order by \"id\" desc limit ?",
+              "bindings": 5,
+              "repeat_of": null,
+              "ms": 0.11,
+              "rows": 1
+            },
+            {
+              "sql": "select * from \"users\" where \"users\".\"id\" = ? limit ?",
+              "bindings": 1,
+              "repeat_of": null,
+              "ms": 0.03,
+              "rows": 1
+            },
+            {
+              "sql": "select * from \"users\" where \"users\".\"id\" = ? limit ?",
+              "bindings": 1,
+              "repeat_of": null,
+              "ms": 0.02,
+              "rows": 1
+            },
+            {
+              "sql": "select * from \"users\" where \"users\".\"id\" = ? limit ?",
+              "bindings": 1,
+              "repeat_of": null,
+              "ms": 0.02,
+              "rows": 1
+            },
+            {
+              "sql": "select * from \"users\" where \"users\".\"id\" = ? limit ?",
+              "bindings": 1,
+              "repeat_of": null,
+              "ms": 0.03,
+              "rows": 1
+            },
+            {
+              "sql": "select * from \"users\" where \"users\".\"id\" = ? limit ?",
+              "bindings": 1,
+              "repeat_of": null,
+              "ms": 0.02,
+              "rows": 1
+            }
+          ]
+        }
+      },
+      "large": {
+        "members: open": {
+          "rows": 25,
+          "queries": 6,
+          "models": 24,
+          "sql_ms": 0.54,
+          "ms": 51.501,
+          "peak_kb": 600,
+          "bytes": 77295,
+          "snapshot": 1091,
+          "ranges": {
+            "queries": {
+              "min": 6,
+              "max": 6
+            },
+            "models": {
+              "min": 24,
+              "max": 24
+            },
+            "sql_ms": {
+              "min": 0.42,
+              "max": 2.9
+            },
+            "ms": {
+              "min": 17.516,
+              "max": 73.406
+            },
+            "peak_kb": {
+              "min": 600,
+              "max": 600
+            },
+            "bytes": {
+              "min": 77295,
+              "max": 77295
+            },
+            "snapshot": {
+              "min": 1091,
+              "max": 1091
+            }
+          },
+          "iterations": [
+            {
+              "queries": 6,
+              "models": 24,
+              "sql_ms": 0.42,
+              "ms": 17.529,
+              "peak_kb": 600,
+              "bytes": 77295,
+              "snapshot": 1091
+            },
+            {
+              "queries": 6,
+              "models": 24,
+              "sql_ms": 0.68,
+              "ms": 73.406,
+              "peak_kb": 600,
+              "bytes": 77295,
+              "snapshot": 1091
+            },
+            {
+              "queries": 6,
+              "models": 24,
+              "sql_ms": 2.9,
+              "ms": 51.501,
+              "peak_kb": 600,
+              "bytes": 77295,
+              "snapshot": 1091
+            },
+            {
+              "queries": 6,
+              "models": 24,
+              "sql_ms": 0.49,
+              "ms": 17.516,
+              "peak_kb": 600,
+              "bytes": 77295,
+              "snapshot": 1091
+            },
+            {
+              "queries": 6,
+              "models": 24,
+              "sql_ms": 0.54,
+              "ms": 69.874,
+              "peak_kb": 600,
+              "bytes": 77295,
+              "snapshot": 1091
+            }
+          ],
+          "hydration": {
+            "Wirechat\\Wirechat\\Models\\Group": {
+              "count": 1,
+              "repeated": 0,
+              "by_query": {
+                "1": 1
+              }
+            },
+            "Wirechat\\Wirechat\\Models\\Conversation": {
+              "count": 1,
+              "repeated": 0,
+              "by_query": {
+                "2": 1
+              }
+            },
+            "Wirechat\\Wirechat\\Models\\Participant": {
+              "count": 12,
+              "repeated": 1,
+              "by_query": {
+                "4": 11,
+                "6": 1
+              }
+            },
+            "App\\Models\\User": {
+              "count": 10,
+              "repeated": 0,
+              "by_query": {
+                "5": 10
+              }
+            }
+          },
+          "profile": [
+            {
+              "sql": "select * from \"wirechat_groups\" where \"wirechat_groups\".\"conversation_id\" in (?)",
+              "bindings": 0,
+              "repeat_of": null,
+              "ms": 0.06,
+              "rows": 1
+            },
+            {
+              "sql": "select \"id\", (select count(*) from \"wirechat_participants\" where \"wirechat_conversations\".\"id\" = \"wirechat_participants\".\"conversation_id\" and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?)) as \"participants_count\" from \"wirechat_conversations\" where \"wirechat_conversations\".\"id\" in (?)",
+              "bindings": 2,
+              "repeat_of": null,
+              "ms": 3.58,
+              "rows": 1
+            },
+            {
+              "sql": "select exists(select * from \"wirechat_participants\" where \"wirechat_participants\".\"conversation_id\" = ? and \"wirechat_participants\".\"conversation_id\" is not null and \"participantable_id\" = ? and \"participantable_type\" = ? and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?)) as \"exists\"",
+              "bindings": 5,
+              "repeat_of": null,
+              "ms": 0.08,
+              "rows": 1
+            },
+            {
+              "sql": "select * from \"wirechat_participants\" where \"wirechat_participants\".\"conversation_id\" = ? and \"wirechat_participants\".\"conversation_id\" is not null and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?) order by CASE role WHEN ? THEN ? WHEN ? THEN ? WHEN ? THEN ? ELSE ? END, \"updated_at\" desc, \"id\" asc limit ?",
+              "bindings": 6,
+              "repeat_of": null,
+              "ms": 0.24,
+              "rows": 11
+            },
+            {
+              "sql": "select * from \"users\" where \"users\".\"id\" in (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+              "bindings": 0,
+              "repeat_of": null,
+              "ms": 0.07,
+              "rows": 10
+            },
+            {
+              "sql": "select * from \"wirechat_participants\" where \"wirechat_participants\".\"conversation_id\" = ? and \"wirechat_participants\".\"conversation_id\" is not null and \"participantable_id\" = ? and \"participantable_type\" = ? and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?) limit ?",
+              "bindings": 5,
+              "repeat_of": null,
+              "ms": 0.09,
+              "rows": 1
+            }
+          ]
+        },
+        "members: refresh": {
+          "rows": 34,
+          "queries": 7,
+          "models": 23,
+          "sql_ms": 0.42,
+          "ms": 41.242,
+          "peak_kb": 606,
+          "bytes": 78907,
+          "snapshot": 1091,
+          "ranges": {
+            "queries": {
+              "min": 7,
+              "max": 7
+            },
+            "models": {
+              "min": 23,
+              "max": 23
+            },
+            "sql_ms": {
+              "min": 0.33,
+              "max": 1.52
+            },
+            "ms": {
+              "min": 18.051,
+              "max": 124.62
+            },
+            "peak_kb": {
+              "min": 606,
+              "max": 606
+            },
+            "bytes": {
+              "min": 78907,
+              "max": 78907
+            },
+            "snapshot": {
+              "min": 1091,
+              "max": 1091
+            }
+          },
+          "iterations": [
+            {
+              "queries": 7,
+              "models": 23,
+              "sql_ms": 0.33,
+              "ms": 124.62,
+              "peak_kb": 606,
+              "bytes": 78907,
+              "snapshot": 1091
+            },
+            {
+              "queries": 7,
+              "models": 23,
+              "sql_ms": 0.4,
+              "ms": 58.981,
+              "peak_kb": 606,
+              "bytes": 78907,
+              "snapshot": 1091
+            },
+            {
+              "queries": 7,
+              "models": 23,
+              "sql_ms": 1.52,
+              "ms": 41.242,
+              "peak_kb": 606,
+              "bytes": 78907,
+              "snapshot": 1091
+            },
+            {
+              "queries": 7,
+              "models": 23,
+              "sql_ms": 0.42,
+              "ms": 18.051,
+              "peak_kb": 606,
+              "bytes": 78907,
+              "snapshot": 1091
+            },
+            {
+              "queries": 7,
+              "models": 23,
+              "sql_ms": 0.42,
+              "ms": 34.529,
+              "peak_kb": 606,
+              "bytes": 78907,
+              "snapshot": 1091
+            }
+          ],
+          "hydration": {
+            "Wirechat\\Wirechat\\Models\\Conversation": {
+              "count": 1,
+              "repeated": 0,
+              "by_query": {
+                "1": 1
+              }
+            },
+            "Wirechat\\Wirechat\\Models\\Participant": {
+              "count": 11,
+              "repeated": 1,
+              "by_query": {
+                "3": 10,
+                "6": 1
+              }
+            },
+            "App\\Models\\User": {
+              "count": 10,
+              "repeated": 0,
+              "by_query": {
+                "5": 10
+              }
+            },
+            "Wirechat\\Wirechat\\Models\\Group": {
+              "count": 1,
+              "repeated": 0,
+              "by_query": {
+                "7": 1
+              }
+            }
+          },
+          "profile": [
+            {
+              "sql": "select * from \"wirechat_conversations\" where \"wirechat_conversations\".\"id\" = ? limit ?",
+              "bindings": 1,
+              "repeat_of": null,
+              "ms": 0.04,
+              "rows": 1
+            },
+            {
+              "sql": "select exists(select * from \"wirechat_participants\" where \"wirechat_participants\".\"conversation_id\" = ? and \"wirechat_participants\".\"conversation_id\" is not null and \"participantable_id\" = ? and \"participantable_type\" = ? and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?)) as \"exists\"",
+              "bindings": 5,
+              "repeat_of": null,
+              "ms": 0.06,
+              "rows": 1
+            },
+            {
+              "sql": "select * from \"wirechat_participants\" where \"wirechat_participants\".\"id\" in (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+              "bindings": 0,
+              "repeat_of": null,
+              "ms": 0.07,
+              "rows": 10
+            },
+            {
+              "sql": "select \"wirechat_participants\".\"id\" from \"wirechat_participants\" where \"wirechat_participants\".\"conversation_id\" = ? and \"wirechat_participants\".\"conversation_id\" is not null and \"wirechat_participants\".\"id\" in (?, ?, ?, ?, ?, ?, ?, ?, ?, ?) and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?)",
+              "bindings": 3,
+              "repeat_of": null,
+              "ms": 0.09,
+              "rows": 10
+            },
+            {
+              "sql": "select * from \"users\" where \"users\".\"id\" in (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+              "bindings": 0,
+              "repeat_of": null,
+              "ms": 0.05,
+              "rows": 10
+            },
+            {
+              "sql": "select * from \"wirechat_participants\" where \"wirechat_participants\".\"conversation_id\" = ? and \"wirechat_participants\".\"conversation_id\" is not null and \"participantable_id\" = ? and \"participantable_type\" = ? and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?) limit ?",
+              "bindings": 5,
+              "repeat_of": null,
+              "ms": 0.06,
+              "rows": 1
+            },
+            {
+              "sql": "select * from \"wirechat_groups\" where \"wirechat_groups\".\"conversation_id\" in (?)",
+              "bindings": 0,
+              "repeat_of": null,
+              "ms": 0.1,
+              "rows": 1
+            }
+          ]
+        },
+        "members: search": {
+          "rows": 36,
+          "queries": 9,
+          "models": 24,
+          "sql_ms": 0.88,
+          "ms": 32.441,
+          "peak_kb": 612,
+          "bytes": 80761,
+          "snapshot": 1097,
+          "ranges": {
+            "queries": {
+              "min": 9,
+              "max": 9
+            },
+            "models": {
+              "min": 24,
+              "max": 24
+            },
+            "sql_ms": {
+              "min": 0.77,
+              "max": 0.9
+            },
+            "ms": {
+              "min": 16.131,
+              "max": 64.708
+            },
+            "peak_kb": {
+              "min": 612,
+              "max": 612
+            },
+            "bytes": {
+              "min": 80761,
+              "max": 80761
+            },
+            "snapshot": {
+              "min": 1097,
+              "max": 1097
+            }
+          },
+          "iterations": [
+            {
+              "queries": 9,
+              "models": 24,
+              "sql_ms": 0.89,
+              "ms": 64.708,
+              "peak_kb": 612,
+              "bytes": 80761,
+              "snapshot": 1097
+            },
+            {
+              "queries": 9,
+              "models": 24,
+              "sql_ms": 0.77,
+              "ms": 16.131,
+              "peak_kb": 612,
+              "bytes": 80761,
+              "snapshot": 1097
+            },
+            {
+              "queries": 9,
+              "models": 24,
+              "sql_ms": 0.88,
+              "ms": 30.696,
+              "peak_kb": 612,
+              "bytes": 80761,
+              "snapshot": 1097
+            },
+            {
+              "queries": 9,
+              "models": 24,
+              "sql_ms": 0.87,
+              "ms": 35.01,
+              "peak_kb": 612,
+              "bytes": 80761,
+              "snapshot": 1097
+            },
+            {
+              "queries": 9,
+              "models": 24,
+              "sql_ms": 0.9,
+              "ms": 32.441,
+              "peak_kb": 612,
+              "bytes": 80761,
+              "snapshot": 1097
+            }
+          ],
+          "hydration": {
+            "Wirechat\\Wirechat\\Models\\Conversation": {
+              "count": 1,
+              "repeated": 0,
+              "by_query": {
+                "1": 1
+              }
+            },
+            "Wirechat\\Wirechat\\Models\\Participant": {
+              "count": 12,
+              "repeated": 0,
+              "by_query": {
+                "6": 11,
+                "8": 1
+              }
+            },
+            "App\\Models\\User": {
+              "count": 10,
+              "repeated": 0,
+              "by_query": {
+                "7": 10
+              }
+            },
+            "Wirechat\\Wirechat\\Models\\Group": {
+              "count": 1,
+              "repeated": 0,
+              "by_query": {
+                "9": 1
+              }
+            }
+          },
+          "profile": [
+            {
+              "sql": "select * from \"wirechat_conversations\" where \"wirechat_conversations\".\"id\" = ? limit ?",
+              "bindings": 1,
+              "repeat_of": null,
+              "ms": 0.03,
+              "rows": 1
+            },
+            {
+              "sql": "select exists(select * from \"wirechat_participants\" where \"wirechat_participants\".\"conversation_id\" = ? and \"wirechat_participants\".\"conversation_id\" is not null and \"participantable_id\" = ? and \"participantable_type\" = ? and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?)) as \"exists\"",
+              "bindings": 5,
+              "repeat_of": null,
+              "ms": 0.06,
+              "rows": 1
+            },
+            {
+              "sql": "select distinct \"participantable_type\" from \"wirechat_participants\"",
+              "bindings": 0,
+              "repeat_of": null,
+              "ms": 0.08,
+              "rows": 1
+            },
+            {
+              "sql": "select name, type, not \"notnull\" as \"nullable\", dflt_value as \"default\", pk as \"primary\", hidden as \"extra\" from pragma_table_xinfo(?, ?) order by cid asc",
+              "bindings": 0,
+              "repeat_of": null,
+              "ms": 0.05,
+              "rows": 9
+            },
+            {
+              "sql": "select \"sql\" from \"main\".sqlite_master where type = ? and name = ?",
+              "bindings": 0,
+              "repeat_of": null,
+              "ms": 0.03,
+              "rows": 1
+            },
+            {
+              "sql": "select * from \"wirechat_participants\" where \"wirechat_participants\".\"conversation_id\" = ? and \"wirechat_participants\".\"conversation_id\" is not null and ((\"wirechat_participants\".\"participantable_type\" = ? and exists (select * from \"users\" where \"wirechat_participants\".\"participantable_id\" = \"users\".\"id\" and (wirechat_fold(\"name\") like ? escape ?)))) and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?) order by CASE role WHEN ? THEN ? WHEN ? THEN ? WHEN ? THEN ? ELSE ? END, \"updated_at\" desc, \"id\" asc limit ?",
+              "bindings": 8,
+              "repeat_of": null,
+              "ms": 0.38,
+              "rows": 11
+            },
+            {
+              "sql": "select * from \"users\" where \"users\".\"id\" in (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+              "bindings": 0,
+              "repeat_of": null,
+              "ms": 0.06,
+              "rows": 10
+            },
+            {
+              "sql": "select * from \"wirechat_participants\" where \"wirechat_participants\".\"conversation_id\" = ? and \"wirechat_participants\".\"conversation_id\" is not null and \"participantable_id\" = ? and \"participantable_type\" = ? and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?) limit ?",
+              "bindings": 5,
+              "repeat_of": null,
+              "ms": 0.07,
+              "rows": 1
+            },
+            {
+              "sql": "select * from \"wirechat_groups\" where \"wirechat_groups\".\"conversation_id\" in (?)",
+              "bindings": 0,
+              "repeat_of": null,
+              "ms": 0.04,
+              "rows": 1
+            }
+          ]
+        },
+        "members: load more": {
+          "rows": 65,
+          "queries": 8,
+          "models": 44,
+          "sql_ms": 0.75,
+          "ms": 63.721,
+          "peak_kb": 683,
+          "bytes": 151031,
+          "snapshot": 1131,
+          "ranges": {
+            "queries": {
+              "min": 8,
+              "max": 8
+            },
+            "models": {
+              "min": 44,
+              "max": 44
+            },
+            "sql_ms": {
+              "min": 0.66,
+              "max": 0.77
+            },
+            "ms": {
+              "min": 42.708,
+              "max": 79.214
+            },
+            "peak_kb": {
+              "min": 683,
+              "max": 683
+            },
+            "bytes": {
+              "min": 151031,
+              "max": 151031
+            },
+            "snapshot": {
+              "min": 1131,
+              "max": 1131
+            }
+          },
+          "iterations": [
+            {
+              "queries": 8,
+              "models": 44,
+              "sql_ms": 0.66,
+              "ms": 63.721,
+              "peak_kb": 683,
+              "bytes": 151031,
+              "snapshot": 1131
+            },
+            {
+              "queries": 8,
+              "models": 44,
+              "sql_ms": 0.76,
+              "ms": 79.214,
+              "peak_kb": 683,
+              "bytes": 151031,
+              "snapshot": 1131
+            },
+            {
+              "queries": 8,
+              "models": 44,
+              "sql_ms": 0.77,
+              "ms": 70.026,
+              "peak_kb": 683,
+              "bytes": 151031,
+              "snapshot": 1131
+            },
+            {
+              "queries": 8,
+              "models": 44,
+              "sql_ms": 0.75,
+              "ms": 42.708,
+              "peak_kb": 683,
+              "bytes": 151031,
+              "snapshot": 1131
+            },
+            {
+              "queries": 8,
+              "models": 44,
+              "sql_ms": 0.67,
+              "ms": 53.319,
+              "peak_kb": 683,
+              "bytes": 151031,
+              "snapshot": 1131
+            }
+          ],
+          "hydration": {
+            "Wirechat\\Wirechat\\Models\\Conversation": {
+              "count": 1,
+              "repeated": 0,
+              "by_query": {
+                "1": 1
+              }
+            },
+            "Wirechat\\Wirechat\\Models\\Participant": {
+              "count": 22,
+              "repeated": 1,
+              "by_query": {
+                "3": 10,
+                "4": 11,
+                "7": 1
+              }
+            },
+            "App\\Models\\User": {
+              "count": 20,
+              "repeated": 0,
+              "by_query": {
+                "6": 20
+              }
+            },
+            "Wirechat\\Wirechat\\Models\\Group": {
+              "count": 1,
+              "repeated": 0,
+              "by_query": {
+                "8": 1
+              }
+            }
+          },
+          "profile": [
+            {
+              "sql": "select * from \"wirechat_conversations\" where \"wirechat_conversations\".\"id\" = ? limit ?",
+              "bindings": 1,
+              "repeat_of": null,
+              "ms": 0.03,
+              "rows": 1
+            },
+            {
+              "sql": "select exists(select * from \"wirechat_participants\" where \"wirechat_participants\".\"conversation_id\" = ? and \"wirechat_participants\".\"conversation_id\" is not null and \"participantable_id\" = ? and \"participantable_type\" = ? and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?)) as \"exists\"",
+              "bindings": 5,
+              "repeat_of": null,
+              "ms": 0.06,
+              "rows": 1
+            },
+            {
+              "sql": "select * from \"wirechat_participants\" where \"wirechat_participants\".\"id\" in (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+              "bindings": 0,
+              "repeat_of": null,
+              "ms": 0.08,
+              "rows": 10
+            },
+            {
+              "sql": "select * from \"wirechat_participants\" where \"wirechat_participants\".\"conversation_id\" = ? and \"wirechat_participants\".\"conversation_id\" is not null and \"wirechat_participants\".\"id\" not in (?, ?, ?, ?, ?, ?, ?, ?, ?, ?) and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?) order by CASE role WHEN ? THEN ? WHEN ? THEN ? WHEN ? THEN ? ELSE ? END, \"updated_at\" desc, \"id\" asc limit ?",
+              "bindings": 6,
+              "repeat_of": null,
+              "ms": 0.23,
+              "rows": 11
+            },
+            {
+              "sql": "select \"wirechat_participants\".\"id\" from \"wirechat_participants\" where \"wirechat_participants\".\"conversation_id\" = ? and \"wirechat_participants\".\"conversation_id\" is not null and \"wirechat_participants\".\"id\" in (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?)",
+              "bindings": 3,
+              "repeat_of": null,
+              "ms": 0.06,
+              "rows": 20
+            },
+            {
+              "sql": "select * from \"users\" where \"users\".\"id\" in (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+              "bindings": 0,
+              "repeat_of": null,
+              "ms": 0.09,
+              "rows": 20
+            },
+            {
+              "sql": "select * from \"wirechat_participants\" where \"wirechat_participants\".\"conversation_id\" = ? and \"wirechat_participants\".\"conversation_id\" is not null and \"participantable_id\" = ? and \"participantable_type\" = ? and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?) limit ?",
+              "bindings": 5,
+              "repeat_of": null,
+              "ms": 0.08,
+              "rows": 1
+            },
+            {
+              "sql": "select * from \"wirechat_groups\" where \"wirechat_groups\".\"conversation_id\" in (?)",
+              "bindings": 0,
+              "repeat_of": null,
+              "ms": 0.06,
+              "rows": 1
+            }
+          ]
+        },
+        "add members, 5 selected: refresh": {
+          "rows": 11,
+          "queries": 11,
+          "models": 10,
+          "sql_ms": 0.49,
+          "ms": 15.397,
+          "peak_kb": 493,
+          "bytes": 30070,
+          "snapshot": 2379,
+          "ranges": {
+            "queries": {
+              "min": 11,
+              "max": 11
+            },
+            "models": {
+              "min": 10,
+              "max": 10
+            },
+            "sql_ms": {
+              "min": 0.39,
+              "max": 0.63
+            },
+            "ms": {
+              "min": 8.569,
+              "max": 66.946
+            },
+            "peak_kb": {
+              "min": 493,
+              "max": 493
+            },
+            "bytes": {
+              "min": 30070,
+              "max": 30070
+            },
+            "snapshot": {
+              "min": 2379,
+              "max": 2379
+            }
+          },
+          "iterations": [
+            {
+              "queries": 11,
+              "models": 10,
+              "sql_ms": 0.63,
+              "ms": 9.645,
+              "peak_kb": 493,
+              "bytes": 30070,
+              "snapshot": 2379
+            },
+            {
+              "queries": 11,
+              "models": 10,
+              "sql_ms": 0.39,
+              "ms": 15.397,
+              "peak_kb": 493,
+              "bytes": 30070,
+              "snapshot": 2379
+            },
+            {
+              "queries": 11,
+              "models": 10,
+              "sql_ms": 0.49,
+              "ms": 40.273,
+              "peak_kb": 493,
+              "bytes": 30070,
+              "snapshot": 2379
+            },
+            {
+              "queries": 11,
+              "models": 10,
+              "sql_ms": 0.41,
+              "ms": 8.569,
+              "peak_kb": 493,
+              "bytes": 30070,
+              "snapshot": 2379
+            },
+            {
+              "queries": 11,
+              "models": 10,
+              "sql_ms": 0.5,
+              "ms": 66.946,
+              "peak_kb": 493,
+              "bytes": 30070,
+              "snapshot": 2379
+            }
+          ],
+          "hydration": {
+            "Wirechat\\Wirechat\\Models\\Conversation": {
+              "count": 1,
+              "repeated": 0,
+              "by_query": {
+                "1": 1
+              }
+            },
+            "Wirechat\\Wirechat\\Models\\Participant": {
+              "count": 2,
+              "repeated": 1,
+              "by_query": {
+                "2": 1,
+                "5": 1
+              }
+            },
+            "Wirechat\\Wirechat\\Models\\Group": {
+              "count": 1,
+              "repeated": 0,
+              "by_query": {
+                "3": 1
+              }
+            },
+            "Wirechat\\Wirechat\\Models\\Invite": {
+              "count": 1,
+              "repeated": 0,
+              "by_query": {
+                "6": 1
+              }
+            },
+            "App\\Models\\User": {
+              "count": 5,
+              "repeated": 0,
+              "by_query": {
+                "7": 1,
+                "8": 1,
+                "9": 1,
+                "10": 1,
+                "11": 1
+              }
+            }
+          },
+          "profile": [
+            {
+              "sql": "select * from \"wirechat_conversations\" where \"wirechat_conversations\".\"id\" = ? limit ?",
+              "bindings": 1,
+              "repeat_of": null,
+              "ms": 0.04,
+              "rows": 1
+            },
+            {
+              "sql": "select * from \"wirechat_participants\" where \"wirechat_participants\".\"conversation_id\" = ? and \"wirechat_participants\".\"conversation_id\" is not null and \"participantable_id\" = ? and \"participantable_type\" = ? and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?) limit ?",
+              "bindings": 5,
+              "repeat_of": null,
+              "ms": 0.09,
+              "rows": 1
+            },
+            {
+              "sql": "select * from \"wirechat_groups\" where \"wirechat_groups\".\"conversation_id\" in (?)",
+              "bindings": 0,
+              "repeat_of": null,
+              "ms": 0.03,
+              "rows": 1
+            },
+            {
+              "sql": "select exists(select * from \"wirechat_participants\" where \"wirechat_participants\".\"conversation_id\" = ? and \"wirechat_participants\".\"conversation_id\" is not null and \"participantable_id\" = ? and \"participantable_type\" = ? and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?)) as \"exists\"",
+              "bindings": 5,
+              "repeat_of": null,
+              "ms": 0.07,
+              "rows": 1
+            },
+            {
+              "sql": "select * from \"wirechat_participants\" where \"wirechat_participants\".\"conversation_id\" = ? and \"wirechat_participants\".\"conversation_id\" is not null and \"participantable_id\" = ? and \"participantable_type\" = ? and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?) limit ?",
+              "bindings": 5,
+              "repeat_of": 2,
+              "ms": 0.07,
+              "rows": 1
+            },
+            {
+              "sql": "select * from \"wirechat_invites\" where \"wirechat_invites\".\"inviteable_type\" = ? and \"wirechat_invites\".\"inviteable_id\" = ? and \"wirechat_invites\".\"inviteable_id\" is not null and \"revoked_at\" is null and (\"expires_at\" is null or \"expires_at\" > ?) and (\"limit\" is null or \"usages\" < \"limit\") and \"panel_id\" = ? and \"is_primary\" = ? order by \"id\" desc limit ?",
+              "bindings": 5,
+              "repeat_of": null,
+              "ms": 0.08,
+              "rows": 1
+            },
+            {
+              "sql": "select * from \"users\" where \"users\".\"id\" = ? limit ?",
+              "bindings": 1,
+              "repeat_of": null,
+              "ms": 0.04,
+              "rows": 1
+            },
+            {
+              "sql": "select * from \"users\" where \"users\".\"id\" = ? limit ?",
+              "bindings": 1,
+              "repeat_of": null,
+              "ms": 0.03,
+              "rows": 1
+            },
+            {
+              "sql": "select * from \"users\" where \"users\".\"id\" = ? limit ?",
+              "bindings": 1,
+              "repeat_of": null,
+              "ms": 0.02,
+              "rows": 1
+            },
+            {
+              "sql": "select * from \"users\" where \"users\".\"id\" = ? limit ?",
+              "bindings": 1,
+              "repeat_of": null,
+              "ms": 0.52,
+              "rows": 1
+            },
+            {
+              "sql": "select * from \"users\" where \"users\".\"id\" = ? limit ?",
+              "bindings": 1,
+              "repeat_of": null,
+              "ms": 0.03,
+              "rows": 1
+            }
+          ]
+        }
+      }
+    },
+    "batched": {
+      "totals": {
+        "queries": 452,
+        "models": 1190,
+        "rows": 1341
+      },
+      "small": {
+        "members: open": {
+          "rows": 23,
+          "queries": 5,
+          "models": 22,
+          "sql_ms": 0.35,
+          "ms": 27.271,
+          "peak_kb": 597,
+          "bytes": 76780,
+          "snapshot": 1080,
+          "ranges": {
+            "queries": {
+              "min": 5,
+              "max": 5
+            },
+            "models": {
+              "min": 22,
+              "max": 22
+            },
+            "sql_ms": {
+              "min": 0.31,
+              "max": 0.5
+            },
+            "ms": {
+              "min": 18.397,
+              "max": 31.107
+            },
+            "peak_kb": {
+              "min": 597,
+              "max": 597
+            },
+            "bytes": {
+              "min": 76780,
+              "max": 76780
+            },
+            "snapshot": {
+              "min": 1080,
+              "max": 1080
+            }
+          },
+          "iterations": [
+            {
+              "queries": 5,
+              "models": 22,
+              "sql_ms": 0.35,
+              "ms": 28.112,
+              "peak_kb": 597,
+              "bytes": 76780,
+              "snapshot": 1080
+            },
+            {
+              "queries": 5,
+              "models": 22,
+              "sql_ms": 0.31,
+              "ms": 18.632,
+              "peak_kb": 597,
+              "bytes": 76780,
+              "snapshot": 1080
+            },
+            {
+              "queries": 5,
+              "models": 22,
+              "sql_ms": 0.39,
+              "ms": 18.397,
+              "peak_kb": 597,
+              "bytes": 76780,
+              "snapshot": 1080
+            },
+            {
+              "queries": 5,
+              "models": 22,
+              "sql_ms": 0.32,
+              "ms": 27.271,
+              "peak_kb": 597,
+              "bytes": 76780,
+              "snapshot": 1080
+            },
+            {
+              "queries": 5,
+              "models": 22,
+              "sql_ms": 0.5,
+              "ms": 31.107,
+              "peak_kb": 597,
+              "bytes": 76780,
+              "snapshot": 1080
+            }
+          ],
+          "hydration": {
+            "Wirechat\\Wirechat\\Models\\Group": {
+              "count": 1,
+              "repeated": 0,
+              "by_query": {
+                "1": 1
+              }
+            },
+            "Wirechat\\Wirechat\\Models\\Conversation": {
+              "count": 1,
+              "repeated": 0,
+              "by_query": {
+                "2": 1
+              }
+            },
+            "Wirechat\\Wirechat\\Models\\Participant": {
+              "count": 10,
+              "repeated": 0,
+              "by_query": {
+                "4": 10
+              }
+            },
+            "App\\Models\\User": {
+              "count": 10,
+              "repeated": 0,
+              "by_query": {
+                "5": 10
+              }
+            }
+          },
+          "profile": [
+            {
+              "sql": "select * from \"wirechat_groups\" where \"wirechat_groups\".\"conversation_id\" in (?)",
+              "bindings": 0,
+              "repeat_of": null,
+              "ms": 0.06,
+              "rows": 1
+            },
+            {
+              "sql": "select \"id\", (select count(*) from \"wirechat_participants\" where \"wirechat_conversations\".\"id\" = \"wirechat_participants\".\"conversation_id\" and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?)) as \"participants_count\" from \"wirechat_conversations\" where \"wirechat_conversations\".\"id\" in (?)",
+              "bindings": 2,
+              "repeat_of": null,
+              "ms": 0.07,
+              "rows": 1
+            },
+            {
+              "sql": "select exists(select * from \"wirechat_participants\" where \"wirechat_participants\".\"conversation_id\" = ? and \"wirechat_participants\".\"conversation_id\" is not null and \"participantable_id\" = ? and \"participantable_type\" = ? and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?)) as \"exists\"",
+              "bindings": 5,
+              "repeat_of": null,
+              "ms": 0.07,
+              "rows": 1
+            },
+            {
+              "sql": "select * from \"wirechat_participants\" where \"wirechat_participants\".\"conversation_id\" = ? and \"wirechat_participants\".\"conversation_id\" is not null and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?) order by CASE role WHEN ? THEN ? WHEN ? THEN ? WHEN ? THEN ? ELSE ? END, \"updated_at\" desc, \"id\" asc limit ?",
+              "bindings": 6,
+              "repeat_of": null,
+              "ms": 0.11,
+              "rows": 10
+            },
+            {
+              "sql": "select * from \"users\" where \"users\".\"id\" in (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+              "bindings": 0,
+              "repeat_of": null,
+              "ms": 0.06,
+              "rows": 10
+            }
+          ]
+        },
+        "members: refresh": {
+          "rows": 23,
+          "queries": 5,
+          "models": 22,
+          "sql_ms": 0.34,
+          "ms": 15.923,
+          "peak_kb": 603,
+          "bytes": 78370,
+          "snapshot": 1080,
+          "ranges": {
+            "queries": {
+              "min": 5,
+              "max": 5
+            },
+            "models": {
+              "min": 22,
+              "max": 22
+            },
+            "sql_ms": {
+              "min": 0.32,
+              "max": 0.68
+            },
+            "ms": {
+              "min": 15.559,
+              "max": 21.617
+            },
+            "peak_kb": {
+              "min": 603,
+              "max": 603
+            },
+            "bytes": {
+              "min": 78370,
+              "max": 78370
+            },
+            "snapshot": {
+              "min": 1080,
+              "max": 1080
+            }
+          },
+          "iterations": [
+            {
+              "queries": 5,
+              "models": 22,
+              "sql_ms": 0.32,
+              "ms": 15.706,
+              "peak_kb": 603,
+              "bytes": 78370,
+              "snapshot": 1080
+            },
+            {
+              "queries": 5,
+              "models": 22,
+              "sql_ms": 0.68,
+              "ms": 21.617,
+              "peak_kb": 603,
+              "bytes": 78370,
+              "snapshot": 1080
+            },
+            {
+              "queries": 5,
+              "models": 22,
+              "sql_ms": 0.44,
+              "ms": 18.938,
+              "peak_kb": 603,
+              "bytes": 78370,
+              "snapshot": 1080
+            },
+            {
+              "queries": 5,
+              "models": 22,
+              "sql_ms": 0.34,
+              "ms": 15.559,
+              "peak_kb": 603,
+              "bytes": 78370,
+              "snapshot": 1080
+            },
+            {
+              "queries": 5,
+              "models": 22,
+              "sql_ms": 0.33,
+              "ms": 15.923,
+              "peak_kb": 603,
+              "bytes": 78370,
+              "snapshot": 1080
+            }
+          ],
+          "hydration": {
+            "Wirechat\\Wirechat\\Models\\Conversation": {
+              "count": 1,
+              "repeated": 0,
+              "by_query": {
+                "1": 1
+              }
+            },
+            "Wirechat\\Wirechat\\Models\\Participant": {
+              "count": 10,
+              "repeated": 0,
+              "by_query": {
+                "3": 10
+              }
+            },
+            "Wirechat\\Wirechat\\Models\\Group": {
+              "count": 1,
+              "repeated": 0,
+              "by_query": {
+                "4": 1
+              }
+            },
+            "App\\Models\\User": {
+              "count": 10,
+              "repeated": 0,
+              "by_query": {
+                "5": 10
+              }
+            }
+          },
+          "profile": [
+            {
+              "sql": "select * from \"wirechat_conversations\" where \"wirechat_conversations\".\"id\" = ? limit ?",
+              "bindings": 1,
+              "repeat_of": null,
+              "ms": 0.03,
+              "rows": 1
+            },
+            {
+              "sql": "select exists(select * from \"wirechat_participants\" where \"wirechat_participants\".\"conversation_id\" = ? and \"wirechat_participants\".\"conversation_id\" is not null and \"participantable_id\" = ? and \"participantable_type\" = ? and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?)) as \"exists\"",
+              "bindings": 5,
+              "repeat_of": null,
+              "ms": 0.06,
+              "rows": 1
+            },
+            {
+              "sql": "select * from \"wirechat_participants\" where \"wirechat_participants\".\"id\" in (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+              "bindings": 0,
+              "repeat_of": null,
+              "ms": 0.05,
+              "rows": 10
+            },
+            {
+              "sql": "select \"wirechat_groups\".*, (select count(*) from \"wirechat_participants\" where \"wirechat_participants\".\"conversation_id\" = ? and \"wirechat_participants\".\"conversation_id\" is not null and \"wirechat_participants\".\"id\" in (?, ?, ?, ?, ?, ?, ?, ?, ?, ?) and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?)) as \"wirechat_active_on_page\" from \"wirechat_groups\" where \"wirechat_groups\".\"conversation_id\" in (?)",
+              "bindings": 3,
+              "repeat_of": null,
+              "ms": 0.09,
+              "rows": 1
+            },
+            {
+              "sql": "select * from \"users\" where \"users\".\"id\" in (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+              "bindings": 0,
+              "repeat_of": null,
+              "ms": 0.04,
+              "rows": 10
+            }
+          ]
+        },
+        "members: search": {
+          "rows": 17,
+          "queries": 9,
+          "models": 5,
+          "sql_ms": 0.46,
+          "ms": 7.797,
+          "peak_kb": 549,
+          "bytes": 15376,
+          "snapshot": 1059,
+          "ranges": {
+            "queries": {
+              "min": 9,
+              "max": 9
+            },
+            "models": {
+              "min": 5,
+              "max": 5
+            },
+            "sql_ms": {
+              "min": 0.44,
+              "max": 0.56
+            },
+            "ms": {
+              "min": 7.164,
+              "max": 9.599
+            },
+            "peak_kb": {
+              "min": 549,
+              "max": 549
+            },
+            "bytes": {
+              "min": 15376,
+              "max": 15376
+            },
+            "snapshot": {
+              "min": 1059,
+              "max": 1059
+            }
+          },
+          "iterations": [
+            {
+              "queries": 9,
+              "models": 5,
+              "sql_ms": 0.46,
+              "ms": 7.797,
+              "peak_kb": 549,
+              "bytes": 15376,
+              "snapshot": 1059
+            },
+            {
+              "queries": 9,
+              "models": 5,
+              "sql_ms": 0.44,
+              "ms": 7.268,
+              "peak_kb": 549,
+              "bytes": 15376,
+              "snapshot": 1059
+            },
+            {
+              "queries": 9,
+              "models": 5,
+              "sql_ms": 0.44,
+              "ms": 7.164,
+              "peak_kb": 549,
+              "bytes": 15376,
+              "snapshot": 1059
+            },
+            {
+              "queries": 9,
+              "models": 5,
+              "sql_ms": 0.56,
+              "ms": 9.004,
+              "peak_kb": 549,
+              "bytes": 15376,
+              "snapshot": 1059
+            },
+            {
+              "queries": 9,
+              "models": 5,
+              "sql_ms": 0.53,
+              "ms": 9.599,
+              "peak_kb": 549,
+              "bytes": 15376,
+              "snapshot": 1059
+            }
+          ],
+          "hydration": {
+            "Wirechat\\Wirechat\\Models\\Conversation": {
+              "count": 1,
+              "repeated": 0,
+              "by_query": {
+                "1": 1
+              }
+            },
+            "Wirechat\\Wirechat\\Models\\Participant": {
+              "count": 2,
+              "repeated": 0,
+              "by_query": {
+                "6": 1,
+                "8": 1
+              }
+            },
+            "App\\Models\\User": {
+              "count": 1,
+              "repeated": 0,
+              "by_query": {
+                "7": 1
+              }
+            },
+            "Wirechat\\Wirechat\\Models\\Group": {
+              "count": 1,
+              "repeated": 0,
+              "by_query": {
+                "9": 1
+              }
+            }
+          },
+          "profile": [
+            {
+              "sql": "select * from \"wirechat_conversations\" where \"wirechat_conversations\".\"id\" = ? limit ?",
+              "bindings": 1,
+              "repeat_of": null,
+              "ms": 0.03,
+              "rows": 1
+            },
+            {
+              "sql": "select exists(select * from \"wirechat_participants\" where \"wirechat_participants\".\"conversation_id\" = ? and \"wirechat_participants\".\"conversation_id\" is not null and \"participantable_id\" = ? and \"participantable_type\" = ? and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?)) as \"exists\"",
+              "bindings": 5,
+              "repeat_of": null,
+              "ms": 0.05,
+              "rows": 1
+            },
+            {
+              "sql": "select distinct \"participantable_type\" from \"wirechat_participants\"",
+              "bindings": 0,
+              "repeat_of": null,
+              "ms": 0.03,
+              "rows": 1
+            },
+            {
+              "sql": "select name, type, not \"notnull\" as \"nullable\", dflt_value as \"default\", pk as \"primary\", hidden as \"extra\" from pragma_table_xinfo(?, ?) order by cid asc",
+              "bindings": 0,
+              "repeat_of": null,
+              "ms": 0.04,
+              "rows": 9
+            },
+            {
+              "sql": "select \"sql\" from \"main\".sqlite_master where type = ? and name = ?",
+              "bindings": 0,
+              "repeat_of": null,
+              "ms": 0.02,
+              "rows": 1
+            },
+            {
+              "sql": "select * from \"wirechat_participants\" where \"wirechat_participants\".\"conversation_id\" = ? and \"wirechat_participants\".\"conversation_id\" is not null and ((\"wirechat_participants\".\"participantable_type\" = ? and exists (select * from \"users\" where \"wirechat_participants\".\"participantable_id\" = \"users\".\"id\" and (wirechat_fold(\"name\") like ? escape ?)))) and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?) order by CASE role WHEN ? THEN ? WHEN ? THEN ? WHEN ? THEN ? ELSE ? END, \"updated_at\" desc, \"id\" asc limit ?",
+              "bindings": 8,
+              "repeat_of": null,
+              "ms": 0.32,
+              "rows": 1
+            },
+            {
+              "sql": "select * from \"users\" where \"users\".\"id\" in (?)",
+              "bindings": 0,
+              "repeat_of": null,
+              "ms": 0.02,
+              "rows": 1
+            },
+            {
+              "sql": "select * from \"wirechat_participants\" where \"wirechat_participants\".\"conversation_id\" = ? and \"wirechat_participants\".\"conversation_id\" is not null and \"participantable_id\" = ? and \"participantable_type\" = ? and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?) limit ?",
+              "bindings": 5,
+              "repeat_of": null,
+              "ms": 0.04,
+              "rows": 1
+            },
+            {
+              "sql": "select * from \"wirechat_groups\" where \"wirechat_groups\".\"conversation_id\" in (?)",
+              "bindings": 0,
+              "repeat_of": null,
+              "ms": 0.03,
+              "rows": 1
+            }
+          ]
+        },
+        "members: load more": {
+          "rows": 23,
+          "queries": 5,
+          "models": 22,
+          "sql_ms": 0.41,
+          "ms": 28.62,
+          "peak_kb": 609,
+          "bytes": 78374,
+          "snapshot": 1080,
+          "ranges": {
+            "queries": {
+              "min": 5,
+              "max": 5
+            },
+            "models": {
+              "min": 22,
+              "max": 22
+            },
+            "sql_ms": {
+              "min": 0.3,
+              "max": 0.65
+            },
+            "ms": {
+              "min": 19.857,
+              "max": 71.632
+            },
+            "peak_kb": {
+              "min": 609,
+              "max": 609
+            },
+            "bytes": {
+              "min": 78374,
+              "max": 78374
+            },
+            "snapshot": {
+              "min": 1080,
+              "max": 1080
+            }
+          },
+          "iterations": [
+            {
+              "queries": 5,
+              "models": 22,
+              "sql_ms": 0.41,
+              "ms": 33.234,
+              "peak_kb": 609,
+              "bytes": 78374,
+              "snapshot": 1080
+            },
+            {
+              "queries": 5,
+              "models": 22,
+              "sql_ms": 0.65,
+              "ms": 71.632,
+              "peak_kb": 609,
+              "bytes": 78374,
+              "snapshot": 1080
+            },
+            {
+              "queries": 5,
+              "models": 22,
+              "sql_ms": 0.44,
+              "ms": 28.62,
+              "peak_kb": 609,
+              "bytes": 78374,
+              "snapshot": 1080
+            },
+            {
+              "queries": 5,
+              "models": 22,
+              "sql_ms": 0.3,
+              "ms": 19.857,
+              "peak_kb": 609,
+              "bytes": 78374,
+              "snapshot": 1080
+            },
+            {
+              "queries": 5,
+              "models": 22,
+              "sql_ms": 0.32,
+              "ms": 26.547,
+              "peak_kb": 609,
+              "bytes": 78374,
+              "snapshot": 1080
+            }
+          ],
+          "hydration": {
+            "Wirechat\\Wirechat\\Models\\Conversation": {
+              "count": 1,
+              "repeated": 0,
+              "by_query": {
+                "1": 1
+              }
+            },
+            "Wirechat\\Wirechat\\Models\\Participant": {
+              "count": 10,
+              "repeated": 0,
+              "by_query": {
+                "3": 10
+              }
+            },
+            "Wirechat\\Wirechat\\Models\\Group": {
+              "count": 1,
+              "repeated": 0,
+              "by_query": {
+                "4": 1
+              }
+            },
+            "App\\Models\\User": {
+              "count": 10,
+              "repeated": 0,
+              "by_query": {
+                "5": 10
+              }
+            }
+          },
+          "profile": [
+            {
+              "sql": "select * from \"wirechat_conversations\" where \"wirechat_conversations\".\"id\" = ? limit ?",
+              "bindings": 1,
+              "repeat_of": null,
+              "ms": 0.03,
+              "rows": 1
+            },
+            {
+              "sql": "select exists(select * from \"wirechat_participants\" where \"wirechat_participants\".\"conversation_id\" = ? and \"wirechat_participants\".\"conversation_id\" is not null and \"participantable_id\" = ? and \"participantable_type\" = ? and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?)) as \"exists\"",
+              "bindings": 5,
+              "repeat_of": null,
+              "ms": 0.06,
+              "rows": 1
+            },
+            {
+              "sql": "select * from \"wirechat_participants\" where \"wirechat_participants\".\"id\" in (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+              "bindings": 0,
+              "repeat_of": null,
+              "ms": 0.06,
+              "rows": 10
+            },
+            {
+              "sql": "select \"wirechat_groups\".*, (select count(*) from \"wirechat_participants\" where \"wirechat_participants\".\"conversation_id\" = ? and \"wirechat_participants\".\"conversation_id\" is not null and \"wirechat_participants\".\"id\" in (?, ?, ?, ?, ?, ?, ?, ?, ?, ?) and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?)) as \"wirechat_active_on_page\" from \"wirechat_groups\" where \"wirechat_groups\".\"conversation_id\" in (?)",
+              "bindings": 3,
+              "repeat_of": null,
+              "ms": 0.1,
+              "rows": 1
+            },
+            {
+              "sql": "select * from \"users\" where \"users\".\"id\" in (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+              "bindings": 0,
+              "repeat_of": null,
+              "ms": 0.05,
+              "rows": 10
+            }
+          ]
+        },
+        "add members, 5 selected: refresh": {
+          "rows": 11,
+          "queries": 11,
+          "models": 10,
+          "sql_ms": 0.41,
+          "ms": 10.226,
+          "peak_kb": 493,
+          "bytes": 30035,
+          "snapshot": 2365,
+          "ranges": {
+            "queries": {
+              "min": 11,
+              "max": 11
+            },
+            "models": {
+              "min": 10,
+              "max": 10
+            },
+            "sql_ms": {
+              "min": 0.36,
+              "max": 0.99
+            },
+            "ms": {
+              "min": 8.27,
+              "max": 13.639
+            },
+            "peak_kb": {
+              "min": 493,
+              "max": 493
+            },
+            "bytes": {
+              "min": 30035,
+              "max": 30035
+            },
+            "snapshot": {
+              "min": 2365,
+              "max": 2365
+            }
+          },
+          "iterations": [
+            {
+              "queries": 11,
+              "models": 10,
+              "sql_ms": 0.47,
+              "ms": 10.226,
+              "peak_kb": 493,
+              "bytes": 30035,
+              "snapshot": 2365
+            },
+            {
+              "queries": 11,
+              "models": 10,
+              "sql_ms": 0.36,
+              "ms": 8.833,
+              "peak_kb": 493,
+              "bytes": 30035,
+              "snapshot": 2365
+            },
+            {
+              "queries": 11,
+              "models": 10,
+              "sql_ms": 0.99,
+              "ms": 13.639,
+              "peak_kb": 493,
+              "bytes": 30035,
+              "snapshot": 2365
+            },
+            {
+              "queries": 11,
+              "models": 10,
+              "sql_ms": 0.41,
+              "ms": 12.629,
+              "peak_kb": 493,
+              "bytes": 30035,
+              "snapshot": 2365
+            },
+            {
+              "queries": 11,
+              "models": 10,
+              "sql_ms": 0.38,
+              "ms": 8.27,
+              "peak_kb": 493,
+              "bytes": 30035,
+              "snapshot": 2365
+            }
+          ],
+          "hydration": {
+            "Wirechat\\Wirechat\\Models\\Conversation": {
+              "count": 1,
+              "repeated": 0,
+              "by_query": {
+                "1": 1
+              }
+            },
+            "Wirechat\\Wirechat\\Models\\Participant": {
+              "count": 2,
+              "repeated": 1,
+              "by_query": {
+                "2": 1,
+                "5": 1
+              }
+            },
+            "Wirechat\\Wirechat\\Models\\Group": {
+              "count": 1,
+              "repeated": 0,
+              "by_query": {
+                "3": 1
+              }
+            },
+            "Wirechat\\Wirechat\\Models\\Invite": {
+              "count": 1,
+              "repeated": 0,
+              "by_query": {
+                "6": 1
+              }
+            },
+            "App\\Models\\User": {
+              "count": 5,
+              "repeated": 0,
+              "by_query": {
+                "7": 1,
+                "8": 1,
+                "9": 1,
+                "10": 1,
+                "11": 1
+              }
+            }
+          },
+          "profile": [
+            {
+              "sql": "select * from \"wirechat_conversations\" where \"wirechat_conversations\".\"id\" = ? limit ?",
+              "bindings": 1,
+              "repeat_of": null,
+              "ms": 0.04,
+              "rows": 1
+            },
+            {
+              "sql": "select * from \"wirechat_participants\" where \"wirechat_participants\".\"conversation_id\" = ? and \"wirechat_participants\".\"conversation_id\" is not null and \"participantable_id\" = ? and \"participantable_type\" = ? and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?) limit ?",
+              "bindings": 5,
+              "repeat_of": null,
+              "ms": 0.08,
+              "rows": 1
+            },
+            {
+              "sql": "select * from \"wirechat_groups\" where \"wirechat_groups\".\"conversation_id\" in (?)",
+              "bindings": 0,
+              "repeat_of": null,
+              "ms": 0.04,
+              "rows": 1
+            },
+            {
+              "sql": "select exists(select * from \"wirechat_participants\" where \"wirechat_participants\".\"conversation_id\" = ? and \"wirechat_participants\".\"conversation_id\" is not null and \"participantable_id\" = ? and \"participantable_type\" = ? and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?)) as \"exists\"",
+              "bindings": 5,
+              "repeat_of": null,
+              "ms": 0.04,
+              "rows": 1
+            },
+            {
+              "sql": "select * from \"wirechat_participants\" where \"wirechat_participants\".\"conversation_id\" = ? and \"wirechat_participants\".\"conversation_id\" is not null and \"participantable_id\" = ? and \"participantable_type\" = ? and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?) limit ?",
+              "bindings": 5,
+              "repeat_of": 2,
+              "ms": 0.04,
+              "rows": 1
+            },
+            {
+              "sql": "select * from \"wirechat_invites\" where \"wirechat_invites\".\"inviteable_type\" = ? and \"wirechat_invites\".\"inviteable_id\" = ? and \"wirechat_invites\".\"inviteable_id\" is not null and \"revoked_at\" is null and (\"expires_at\" is null or \"expires_at\" > ?) and (\"limit\" is null or \"usages\" < \"limit\") and \"panel_id\" = ? and \"is_primary\" = ? order by \"id\" desc limit ?",
+              "bindings": 5,
+              "repeat_of": null,
+              "ms": 0.07,
+              "rows": 1
+            },
+            {
+              "sql": "select * from \"users\" where \"users\".\"id\" = ? limit ?",
+              "bindings": 1,
+              "repeat_of": null,
+              "ms": 0.07,
+              "rows": 1
+            },
+            {
+              "sql": "select * from \"users\" where \"users\".\"id\" = ? limit ?",
+              "bindings": 1,
+              "repeat_of": null,
+              "ms": 0.02,
+              "rows": 1
+            },
+            {
+              "sql": "select * from \"users\" where \"users\".\"id\" = ? limit ?",
+              "bindings": 1,
+              "repeat_of": null,
+              "ms": 0.02,
+              "rows": 1
+            },
+            {
+              "sql": "select * from \"users\" where \"users\".\"id\" = ? limit ?",
+              "bindings": 1,
+              "repeat_of": null,
+              "ms": 0.01,
+              "rows": 1
+            },
+            {
+              "sql": "select * from \"users\" where \"users\".\"id\" = ? limit ?",
+              "bindings": 1,
+              "repeat_of": null,
+              "ms": 0.02,
+              "rows": 1
+            }
+          ]
+        }
+      },
+      "large": {
+        "members: open": {
+          "rows": 24,
+          "queries": 5,
+          "models": 23,
+          "sql_ms": 0.52,
+          "ms": 57.446,
+          "peak_kb": 597,
+          "bytes": 77295,
+          "snapshot": 1091,
+          "ranges": {
+            "queries": {
+              "min": 5,
+              "max": 5
+            },
+            "models": {
+              "min": 23,
+              "max": 23
+            },
+            "sql_ms": {
+              "min": 0.49,
+              "max": 1.19
+            },
+            "ms": {
+              "min": 23.365,
+              "max": 81.997
+            },
+            "peak_kb": {
+              "min": 597,
+              "max": 597
+            },
+            "bytes": {
+              "min": 77295,
+              "max": 77295
+            },
+            "snapshot": {
+              "min": 1091,
+              "max": 1091
+            }
+          },
+          "iterations": [
+            {
+              "queries": 5,
+              "models": 23,
+              "sql_ms": 0.63,
+              "ms": 23.365,
+              "peak_kb": 597,
+              "bytes": 77295,
+              "snapshot": 1091
+            },
+            {
+              "queries": 5,
+              "models": 23,
+              "sql_ms": 1.19,
+              "ms": 64.18,
+              "peak_kb": 597,
+              "bytes": 77295,
+              "snapshot": 1091
+            },
+            {
+              "queries": 5,
+              "models": 23,
+              "sql_ms": 0.49,
+              "ms": 34.814,
+              "peak_kb": 597,
+              "bytes": 77295,
+              "snapshot": 1091
+            },
+            {
+              "queries": 5,
+              "models": 23,
+              "sql_ms": 0.52,
+              "ms": 57.446,
+              "peak_kb": 597,
+              "bytes": 77295,
+              "snapshot": 1091
+            },
+            {
+              "queries": 5,
+              "models": 23,
+              "sql_ms": 0.49,
+              "ms": 81.997,
+              "peak_kb": 597,
+              "bytes": 77295,
+              "snapshot": 1091
+            }
+          ],
+          "hydration": {
+            "Wirechat\\Wirechat\\Models\\Group": {
+              "count": 1,
+              "repeated": 0,
+              "by_query": {
+                "1": 1
+              }
+            },
+            "Wirechat\\Wirechat\\Models\\Conversation": {
+              "count": 1,
+              "repeated": 0,
+              "by_query": {
+                "2": 1
+              }
+            },
+            "Wirechat\\Wirechat\\Models\\Participant": {
+              "count": 11,
+              "repeated": 0,
+              "by_query": {
+                "4": 11
+              }
+            },
+            "App\\Models\\User": {
+              "count": 10,
+              "repeated": 0,
+              "by_query": {
+                "5": 10
+              }
+            }
+          },
+          "profile": [
+            {
+              "sql": "select * from \"wirechat_groups\" where \"wirechat_groups\".\"conversation_id\" in (?)",
+              "bindings": 0,
+              "repeat_of": null,
+              "ms": 0.06,
+              "rows": 1
+            },
+            {
+              "sql": "select \"id\", (select count(*) from \"wirechat_participants\" where \"wirechat_conversations\".\"id\" = \"wirechat_participants\".\"conversation_id\" and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?)) as \"participants_count\" from \"wirechat_conversations\" where \"wirechat_conversations\".\"id\" in (?)",
+              "bindings": 2,
+              "repeat_of": null,
+              "ms": 0.12,
+              "rows": 1
+            },
+            {
+              "sql": "select exists(select * from \"wirechat_participants\" where \"wirechat_participants\".\"conversation_id\" = ? and \"wirechat_participants\".\"conversation_id\" is not null and \"participantable_id\" = ? and \"participantable_type\" = ? and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?)) as \"exists\"",
+              "bindings": 5,
+              "repeat_of": null,
+              "ms": 0.05,
+              "rows": 1
+            },
+            {
+              "sql": "select * from \"wirechat_participants\" where \"wirechat_participants\".\"conversation_id\" = ? and \"wirechat_participants\".\"conversation_id\" is not null and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?) order by CASE role WHEN ? THEN ? WHEN ? THEN ? WHEN ? THEN ? ELSE ? END, \"updated_at\" desc, \"id\" asc limit ?",
+              "bindings": 6,
+              "repeat_of": null,
+              "ms": 0.19,
+              "rows": 11
+            },
+            {
+              "sql": "select * from \"users\" where \"users\".\"id\" in (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+              "bindings": 0,
+              "repeat_of": null,
+              "ms": 0.07,
+              "rows": 10
+            }
+          ]
+        },
+        "members: refresh": {
+          "rows": 23,
+          "queries": 5,
+          "models": 22,
+          "sql_ms": 0.31,
+          "ms": 55.146,
+          "peak_kb": 603,
+          "bytes": 78907,
+          "snapshot": 1091,
+          "ranges": {
+            "queries": {
+              "min": 5,
+              "max": 5
+            },
+            "models": {
+              "min": 22,
+              "max": 22
+            },
+            "sql_ms": {
+              "min": 0.29,
+              "max": 0.38
+            },
+            "ms": {
+              "min": 14.531,
+              "max": 84.469
+            },
+            "peak_kb": {
+              "min": 603,
+              "max": 603
+            },
+            "bytes": {
+              "min": 78907,
+              "max": 78907
+            },
+            "snapshot": {
+              "min": 1091,
+              "max": 1091
+            }
+          },
+          "iterations": [
+            {
+              "queries": 5,
+              "models": 22,
+              "sql_ms": 0.38,
+              "ms": 55.146,
+              "peak_kb": 603,
+              "bytes": 78907,
+              "snapshot": 1091
+            },
+            {
+              "queries": 5,
+              "models": 22,
+              "sql_ms": 0.34,
+              "ms": 43.471,
+              "peak_kb": 603,
+              "bytes": 78907,
+              "snapshot": 1091
+            },
+            {
+              "queries": 5,
+              "models": 22,
+              "sql_ms": 0.29,
+              "ms": 14.531,
+              "peak_kb": 603,
+              "bytes": 78907,
+              "snapshot": 1091
+            },
+            {
+              "queries": 5,
+              "models": 22,
+              "sql_ms": 0.31,
+              "ms": 76.045,
+              "peak_kb": 603,
+              "bytes": 78907,
+              "snapshot": 1091
+            },
+            {
+              "queries": 5,
+              "models": 22,
+              "sql_ms": 0.3,
+              "ms": 84.469,
+              "peak_kb": 603,
+              "bytes": 78907,
+              "snapshot": 1091
+            }
+          ],
+          "hydration": {
+            "Wirechat\\Wirechat\\Models\\Conversation": {
+              "count": 1,
+              "repeated": 0,
+              "by_query": {
+                "1": 1
+              }
+            },
+            "Wirechat\\Wirechat\\Models\\Participant": {
+              "count": 10,
+              "repeated": 0,
+              "by_query": {
+                "3": 10
+              }
+            },
+            "Wirechat\\Wirechat\\Models\\Group": {
+              "count": 1,
+              "repeated": 0,
+              "by_query": {
+                "4": 1
+              }
+            },
+            "App\\Models\\User": {
+              "count": 10,
+              "repeated": 0,
+              "by_query": {
+                "5": 10
+              }
+            }
+          },
+          "profile": [
+            {
+              "sql": "select * from \"wirechat_conversations\" where \"wirechat_conversations\".\"id\" = ? limit ?",
+              "bindings": 1,
+              "repeat_of": null,
+              "ms": 0.03,
+              "rows": 1
+            },
+            {
+              "sql": "select exists(select * from \"wirechat_participants\" where \"wirechat_participants\".\"conversation_id\" = ? and \"wirechat_participants\".\"conversation_id\" is not null and \"participantable_id\" = ? and \"participantable_type\" = ? and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?)) as \"exists\"",
+              "bindings": 5,
+              "repeat_of": null,
+              "ms": 0.06,
+              "rows": 1
+            },
+            {
+              "sql": "select * from \"wirechat_participants\" where \"wirechat_participants\".\"id\" in (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+              "bindings": 0,
+              "repeat_of": null,
+              "ms": 0.05,
+              "rows": 10
+            },
+            {
+              "sql": "select \"wirechat_groups\".*, (select count(*) from \"wirechat_participants\" where \"wirechat_participants\".\"conversation_id\" = ? and \"wirechat_participants\".\"conversation_id\" is not null and \"wirechat_participants\".\"id\" in (?, ?, ?, ?, ?, ?, ?, ?, ?, ?) and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?)) as \"wirechat_active_on_page\" from \"wirechat_groups\" where \"wirechat_groups\".\"conversation_id\" in (?)",
+              "bindings": 3,
+              "repeat_of": null,
+              "ms": 0.16,
+              "rows": 1
+            },
+            {
+              "sql": "select * from \"users\" where \"users\".\"id\" in (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+              "bindings": 0,
+              "repeat_of": null,
+              "ms": 0.05,
+              "rows": 10
+            }
+          ]
+        },
+        "members: search": {
+          "rows": 36,
+          "queries": 9,
+          "models": 24,
+          "sql_ms": 0.83,
+          "ms": 58.333,
+          "peak_kb": 612,
+          "bytes": 80761,
+          "snapshot": 1097,
+          "ranges": {
+            "queries": {
+              "min": 9,
+              "max": 9
+            },
+            "models": {
+              "min": 24,
+              "max": 24
+            },
+            "sql_ms": {
+              "min": 0.79,
+              "max": 15.36
+            },
+            "ms": {
+              "min": 19.057,
+              "max": 172.141
+            },
+            "peak_kb": {
+              "min": 612,
+              "max": 612
+            },
+            "bytes": {
+              "min": 80761,
+              "max": 80761
+            },
+            "snapshot": {
+              "min": 1097,
+              "max": 1097
+            }
+          },
+          "iterations": [
+            {
+              "queries": 9,
+              "models": 24,
+              "sql_ms": 0.83,
+              "ms": 19.057,
+              "peak_kb": 612,
+              "bytes": 80761,
+              "snapshot": 1097
+            },
+            {
+              "queries": 9,
+              "models": 24,
+              "sql_ms": 0.82,
+              "ms": 172.141,
+              "peak_kb": 612,
+              "bytes": 80761,
+              "snapshot": 1097
+            },
+            {
+              "queries": 9,
+              "models": 24,
+              "sql_ms": 15.36,
+              "ms": 58.333,
+              "peak_kb": 612,
+              "bytes": 80761,
+              "snapshot": 1097
+            },
+            {
+              "queries": 9,
+              "models": 24,
+              "sql_ms": 0.84,
+              "ms": 41.833,
+              "peak_kb": 612,
+              "bytes": 80761,
+              "snapshot": 1097
+            },
+            {
+              "queries": 9,
+              "models": 24,
+              "sql_ms": 0.79,
+              "ms": 76.891,
+              "peak_kb": 612,
+              "bytes": 80761,
+              "snapshot": 1097
+            }
+          ],
+          "hydration": {
+            "Wirechat\\Wirechat\\Models\\Conversation": {
+              "count": 1,
+              "repeated": 0,
+              "by_query": {
+                "1": 1
+              }
+            },
+            "Wirechat\\Wirechat\\Models\\Participant": {
+              "count": 12,
+              "repeated": 0,
+              "by_query": {
+                "6": 11,
+                "8": 1
+              }
+            },
+            "App\\Models\\User": {
+              "count": 10,
+              "repeated": 0,
+              "by_query": {
+                "7": 10
+              }
+            },
+            "Wirechat\\Wirechat\\Models\\Group": {
+              "count": 1,
+              "repeated": 0,
+              "by_query": {
+                "9": 1
+              }
+            }
+          },
+          "profile": [
+            {
+              "sql": "select * from \"wirechat_conversations\" where \"wirechat_conversations\".\"id\" = ? limit ?",
+              "bindings": 1,
+              "repeat_of": null,
+              "ms": 0.04,
+              "rows": 1
+            },
+            {
+              "sql": "select exists(select * from \"wirechat_participants\" where \"wirechat_participants\".\"conversation_id\" = ? and \"wirechat_participants\".\"conversation_id\" is not null and \"participantable_id\" = ? and \"participantable_type\" = ? and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?)) as \"exists\"",
+              "bindings": 5,
+              "repeat_of": null,
+              "ms": 0.06,
+              "rows": 1
+            },
+            {
+              "sql": "select distinct \"participantable_type\" from \"wirechat_participants\"",
+              "bindings": 0,
+              "repeat_of": null,
+              "ms": 0.6,
+              "rows": 1
+            },
+            {
+              "sql": "select name, type, not \"notnull\" as \"nullable\", dflt_value as \"default\", pk as \"primary\", hidden as \"extra\" from pragma_table_xinfo(?, ?) order by cid asc",
+              "bindings": 0,
+              "repeat_of": null,
+              "ms": 0.07,
+              "rows": 9
+            },
+            {
+              "sql": "select \"sql\" from \"main\".sqlite_master where type = ? and name = ?",
+              "bindings": 0,
+              "repeat_of": null,
+              "ms": 0.03,
+              "rows": 1
+            },
+            {
+              "sql": "select * from \"wirechat_participants\" where \"wirechat_participants\".\"conversation_id\" = ? and \"wirechat_participants\".\"conversation_id\" is not null and ((\"wirechat_participants\".\"participantable_type\" = ? and exists (select * from \"users\" where \"wirechat_participants\".\"participantable_id\" = \"users\".\"id\" and (wirechat_fold(\"name\") like ? escape ?)))) and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?) order by CASE role WHEN ? THEN ? WHEN ? THEN ? WHEN ? THEN ? ELSE ? END, \"updated_at\" desc, \"id\" asc limit ?",
+              "bindings": 8,
+              "repeat_of": null,
+              "ms": 0.37,
+              "rows": 11
+            },
+            {
+              "sql": "select * from \"users\" where \"users\".\"id\" in (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+              "bindings": 0,
+              "repeat_of": null,
+              "ms": 0.06,
+              "rows": 10
+            },
+            {
+              "sql": "select * from \"wirechat_participants\" where \"wirechat_participants\".\"conversation_id\" = ? and \"wirechat_participants\".\"conversation_id\" is not null and \"participantable_id\" = ? and \"participantable_type\" = ? and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?) limit ?",
+              "bindings": 5,
+              "repeat_of": null,
+              "ms": 10.65,
+              "rows": 1
+            },
+            {
+              "sql": "select * from \"wirechat_groups\" where \"wirechat_groups\".\"conversation_id\" in (?)",
+              "bindings": 0,
+              "repeat_of": null,
+              "ms": 0.07,
+              "rows": 1
+            }
+          ]
+        },
+        "members: load more": {
+          "rows": 44,
+          "queries": 6,
+          "models": 43,
+          "sql_ms": 0.67,
+          "ms": 54.398,
+          "peak_kb": 681,
+          "bytes": 151031,
+          "snapshot": 1131,
+          "ranges": {
+            "queries": {
+              "min": 6,
+              "max": 6
+            },
+            "models": {
+              "min": 43,
+              "max": 43
+            },
+            "sql_ms": {
+              "min": 0.57,
+              "max": 0.79
+            },
+            "ms": {
+              "min": 45.332,
+              "max": 167.153
+            },
+            "peak_kb": {
+              "min": 681,
+              "max": 681
+            },
+            "bytes": {
+              "min": 151031,
+              "max": 151031
+            },
+            "snapshot": {
+              "min": 1131,
+              "max": 1131
+            }
+          },
+          "iterations": [
+            {
+              "queries": 6,
+              "models": 43,
+              "sql_ms": 0.79,
+              "ms": 104.776,
+              "peak_kb": 681,
+              "bytes": 151031,
+              "snapshot": 1131
+            },
+            {
+              "queries": 6,
+              "models": 43,
+              "sql_ms": 0.65,
+              "ms": 49.948,
+              "peak_kb": 681,
+              "bytes": 151031,
+              "snapshot": 1131
+            },
+            {
+              "queries": 6,
+              "models": 43,
+              "sql_ms": 0.71,
+              "ms": 54.398,
+              "peak_kb": 681,
+              "bytes": 151031,
+              "snapshot": 1131
+            },
+            {
+              "queries": 6,
+              "models": 43,
+              "sql_ms": 0.67,
+              "ms": 167.153,
+              "peak_kb": 681,
+              "bytes": 151031,
+              "snapshot": 1131
+            },
+            {
+              "queries": 6,
+              "models": 43,
+              "sql_ms": 0.57,
+              "ms": 45.332,
+              "peak_kb": 681,
+              "bytes": 151031,
+              "snapshot": 1131
+            }
+          ],
+          "hydration": {
+            "Wirechat\\Wirechat\\Models\\Conversation": {
+              "count": 1,
+              "repeated": 0,
+              "by_query": {
+                "1": 1
+              }
+            },
+            "Wirechat\\Wirechat\\Models\\Participant": {
+              "count": 21,
+              "repeated": 0,
+              "by_query": {
+                "3": 10,
+                "4": 11
+              }
+            },
+            "Wirechat\\Wirechat\\Models\\Group": {
+              "count": 1,
+              "repeated": 0,
+              "by_query": {
+                "5": 1
+              }
+            },
+            "App\\Models\\User": {
+              "count": 20,
+              "repeated": 0,
+              "by_query": {
+                "6": 20
+              }
+            }
+          },
+          "profile": [
+            {
+              "sql": "select * from \"wirechat_conversations\" where \"wirechat_conversations\".\"id\" = ? limit ?",
+              "bindings": 1,
+              "repeat_of": null,
+              "ms": 0.05,
+              "rows": 1
+            },
+            {
+              "sql": "select exists(select * from \"wirechat_participants\" where \"wirechat_participants\".\"conversation_id\" = ? and \"wirechat_participants\".\"conversation_id\" is not null and \"participantable_id\" = ? and \"participantable_type\" = ? and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?)) as \"exists\"",
+              "bindings": 5,
+              "repeat_of": null,
+              "ms": 0.08,
+              "rows": 1
+            },
+            {
+              "sql": "select * from \"wirechat_participants\" where \"wirechat_participants\".\"id\" in (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+              "bindings": 0,
+              "repeat_of": null,
+              "ms": 0.06,
+              "rows": 10
+            },
+            {
+              "sql": "select * from \"wirechat_participants\" where \"wirechat_participants\".\"conversation_id\" = ? and \"wirechat_participants\".\"conversation_id\" is not null and \"wirechat_participants\".\"id\" not in (?, ?, ?, ?, ?, ?, ?, ?, ?, ?) and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?) order by CASE role WHEN ? THEN ? WHEN ? THEN ? WHEN ? THEN ? ELSE ? END, \"updated_at\" desc, \"id\" asc limit ?",
+              "bindings": 6,
+              "repeat_of": null,
+              "ms": 0.41,
+              "rows": 11
+            },
+            {
+              "sql": "select \"wirechat_groups\".*, (select count(*) from \"wirechat_participants\" where \"wirechat_participants\".\"conversation_id\" = ? and \"wirechat_participants\".\"conversation_id\" is not null and \"wirechat_participants\".\"id\" in (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?)) as \"wirechat_active_on_page\" from \"wirechat_groups\" where \"wirechat_groups\".\"conversation_id\" in (?)",
+              "bindings": 3,
+              "repeat_of": null,
+              "ms": 0.14,
+              "rows": 1
+            },
+            {
+              "sql": "select * from \"users\" where \"users\".\"id\" in (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+              "bindings": 0,
+              "repeat_of": null,
+              "ms": 0.08,
+              "rows": 20
+            }
+          ]
+        },
+        "add members, 5 selected: refresh": {
+          "rows": 11,
+          "queries": 11,
+          "models": 10,
+          "sql_ms": 0.45,
+          "ms": 18.686,
+          "peak_kb": 493,
+          "bytes": 30070,
+          "snapshot": 2379,
+          "ranges": {
+            "queries": {
+              "min": 11,
+              "max": 11
+            },
+            "models": {
+              "min": 10,
+              "max": 10
+            },
+            "sql_ms": {
+              "min": 0.41,
+              "max": 0.63
+            },
+            "ms": {
+              "min": 9.106,
+              "max": 33.316
+            },
+            "peak_kb": {
+              "min": 493,
+              "max": 493
+            },
+            "bytes": {
+              "min": 30070,
+              "max": 30070
+            },
+            "snapshot": {
+              "min": 2379,
+              "max": 2379
+            }
+          },
+          "iterations": [
+            {
+              "queries": 11,
+              "models": 10,
+              "sql_ms": 0.41,
+              "ms": 9.106,
+              "peak_kb": 493,
+              "bytes": 30070,
+              "snapshot": 2379
+            },
+            {
+              "queries": 11,
+              "models": 10,
+              "sql_ms": 0.63,
+              "ms": 33.316,
+              "peak_kb": 493,
+              "bytes": 30070,
+              "snapshot": 2379
+            },
+            {
+              "queries": 11,
+              "models": 10,
+              "sql_ms": 0.45,
+              "ms": 18.686,
+              "peak_kb": 493,
+              "bytes": 30070,
+              "snapshot": 2379
+            },
+            {
+              "queries": 11,
+              "models": 10,
+              "sql_ms": 0.48,
+              "ms": 24.721,
+              "peak_kb": 493,
+              "bytes": 30070,
+              "snapshot": 2379
+            },
+            {
+              "queries": 11,
+              "models": 10,
+              "sql_ms": 0.44,
+              "ms": 13.956,
+              "peak_kb": 493,
+              "bytes": 30070,
+              "snapshot": 2379
+            }
+          ],
+          "hydration": {
+            "Wirechat\\Wirechat\\Models\\Conversation": {
+              "count": 1,
+              "repeated": 0,
+              "by_query": {
+                "1": 1
+              }
+            },
+            "Wirechat\\Wirechat\\Models\\Participant": {
+              "count": 2,
+              "repeated": 1,
+              "by_query": {
+                "2": 1,
+                "5": 1
+              }
+            },
+            "Wirechat\\Wirechat\\Models\\Group": {
+              "count": 1,
+              "repeated": 0,
+              "by_query": {
+                "3": 1
+              }
+            },
+            "Wirechat\\Wirechat\\Models\\Invite": {
+              "count": 1,
+              "repeated": 0,
+              "by_query": {
+                "6": 1
+              }
+            },
+            "App\\Models\\User": {
+              "count": 5,
+              "repeated": 0,
+              "by_query": {
+                "7": 1,
+                "8": 1,
+                "9": 1,
+                "10": 1,
+                "11": 1
+              }
+            }
+          },
+          "profile": [
+            {
+              "sql": "select * from \"wirechat_conversations\" where \"wirechat_conversations\".\"id\" = ? limit ?",
+              "bindings": 1,
+              "repeat_of": null,
+              "ms": 0.03,
+              "rows": 1
+            },
+            {
+              "sql": "select * from \"wirechat_participants\" where \"wirechat_participants\".\"conversation_id\" = ? and \"wirechat_participants\".\"conversation_id\" is not null and \"participantable_id\" = ? and \"participantable_type\" = ? and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?) limit ?",
+              "bindings": 5,
+              "repeat_of": null,
+              "ms": 0.06,
+              "rows": 1
+            },
+            {
+              "sql": "select * from \"wirechat_groups\" where \"wirechat_groups\".\"conversation_id\" in (?)",
+              "bindings": 0,
+              "repeat_of": null,
+              "ms": 0.03,
+              "rows": 1
+            },
+            {
+              "sql": "select exists(select * from \"wirechat_participants\" where \"wirechat_participants\".\"conversation_id\" = ? and \"wirechat_participants\".\"conversation_id\" is not null and \"participantable_id\" = ? and \"participantable_type\" = ? and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?)) as \"exists\"",
+              "bindings": 5,
+              "repeat_of": null,
+              "ms": 0.04,
+              "rows": 1
+            },
+            {
+              "sql": "select * from \"wirechat_participants\" where \"wirechat_participants\".\"conversation_id\" = ? and \"wirechat_participants\".\"conversation_id\" is not null and \"participantable_id\" = ? and \"participantable_type\" = ? and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?) limit ?",
+              "bindings": 5,
+              "repeat_of": 2,
+              "ms": 0.04,
+              "rows": 1
+            },
+            {
+              "sql": "select * from \"wirechat_invites\" where \"wirechat_invites\".\"inviteable_type\" = ? and \"wirechat_invites\".\"inviteable_id\" = ? and \"wirechat_invites\".\"inviteable_id\" is not null and \"revoked_at\" is null and (\"expires_at\" is null or \"expires_at\" > ?) and (\"limit\" is null or \"usages\" < \"limit\") and \"panel_id\" = ? and \"is_primary\" = ? order by \"id\" desc limit ?",
+              "bindings": 5,
+              "repeat_of": null,
+              "ms": 0.11,
+              "rows": 1
+            },
+            {
+              "sql": "select * from \"users\" where \"users\".\"id\" = ? limit ?",
+              "bindings": 1,
+              "repeat_of": null,
+              "ms": 0.04,
+              "rows": 1
+            },
+            {
+              "sql": "select * from \"users\" where \"users\".\"id\" = ? limit ?",
+              "bindings": 1,
+              "repeat_of": null,
+              "ms": 0.02,
+              "rows": 1
+            },
+            {
+              "sql": "select * from \"users\" where \"users\".\"id\" = ? limit ?",
+              "bindings": 1,
+              "repeat_of": null,
+              "ms": 0.04,
+              "rows": 1
+            },
+            {
+              "sql": "select * from \"users\" where \"users\".\"id\" = ? limit ?",
+              "bindings": 1,
+              "repeat_of": null,
+              "ms": 0.02,
+              "rows": 1
+            },
+            {
+              "sql": "select * from \"users\" where \"users\".\"id\" = ? limit ?",
+              "bindings": 1,
+              "repeat_of": null,
+              "ms": 0.02,
+              "rows": 1
+            }
+          ]
+        }
+      },
+      "active_plan": [
+        "SEARCH wirechat_groups USING INDEX wirechat_groups_conv_idx (conversation_id=?)",
+        "SCALAR SUBQUERY 2",
+        "SEARCH wirechat_participants USING COVERING INDEX wirechat_participants_active_idx (conversation_id=? AND exited_at=? AND id=? AND rowid=?)",
+        "CORRELATED SCALAR SUBQUERY 1",
+        "SEARCH wirechat_actions USING INDEX wirechat_actions_target_type_idx (actionable_id=? AND actionable_type=? AND type=?)"
+      ]
+    }
+  }
+}

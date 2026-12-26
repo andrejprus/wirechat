@@ -92,8 +92,8 @@ final readonly class Profiles
             'reaction' => Wirechat::messageReactionModelClass()::query()->where('message_id', 2)->where('participant_id', 1),
             'reaction_group' => Wirechat::messageReactionModelClass()::query()->where('message_id', 2)->groupBy('emoji')->selectRaw('emoji, count(*) as aggregate'),
             'owner' => Wirechat::settingModelClass()::query()->where('owner_type', User::class)->where('owner_id', 1),
-            'request_recipient' => (clone $requests)->latest('created_at'),
-            'request_sender' => $request()->pending()->whereSender($reader)->whereHas('conversation')->latest('created_at'),
+            'request_recipient' => (clone $requests)->latest('created_at')->latest('id'),
+            'request_sender' => $request()->pending()->whereSender($reader)->whereHas('conversation')->latest('created_at')->latest('id'),
             'request_pair' => $request()->whereInvolvesPair($reader, $peer)->orderBy('id'),
             'request_last' => Conversation::query()->whereIn('id', (clone $requests)->select('conversation_id'))->withLastMessageId()->orderBy('id'),
             'request_total' => $request()->whereHas('conversation')->where(fn ($q) => $q
@@ -140,7 +140,7 @@ final readonly class Profiles
         Fixture::check((clone $reads['before'])->pluck('id')->all() === range($mid - 1, $mid - 20), 'Incorrect older window');
         Fixture::check((clone $reads['after'])->pluck('id')->all() === range($mid + 1, $mid + 20), 'Incorrect newer window');
         Fixture::check((clone $reads['after_inclusive'])->pluck('id')->all() === range($mid, $mid + 19), 'Incorrect inclusive window');
-        Fixture::check((clone $reads['last_visible'])->first()->wirechat_last_message_id === $n - intdiv($n, 10), 'Visibility mismatch');
+        Fixture::check((clone $reads['last_visible'])->firstOrFail()->getAttribute('wirechat_last_message_id') === $n - intdiv($n, 10), 'Visibility mismatch');
 
         return $reads;
     }

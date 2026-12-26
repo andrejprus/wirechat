@@ -1,0 +1,441 @@
+{
+  "catalogs": {
+    "id": {
+      "name": "🇮🇩 Bahasa Indonesia",
+      "existing": false,
+      "ui": 582,
+      "mail": 2
+    },
+    "cs": {
+      "name": "🇨🇿 Čeština",
+      "existing": false,
+      "ui": 582,
+      "mail": 2
+    },
+    "da": {
+      "name": "🇩🇰 Dansk",
+      "existing": false,
+      "ui": 582,
+      "mail": 2
+    },
+    "de": {
+      "name": "🇩🇪 Deutsch",
+      "existing": true,
+      "ui": 582,
+      "mail": 2
+    },
+    "en": {
+      "name": "🇬🇧 English",
+      "existing": true,
+      "ui": 582,
+      "mail": 0
+    },
+    "es": {
+      "name": "🇪🇸 Español",
+      "existing": false,
+      "ui": 582,
+      "mail": 2
+    },
+    "fr": {
+      "name": "🇫🇷 Français",
+      "existing": true,
+      "ui": 582,
+      "mail": 2
+    },
+    "it": {
+      "name": "🇮🇹 Italiano",
+      "existing": false,
+      "ui": 582,
+      "mail": 2
+    },
+    "lv": {
+      "name": "🇱🇻 Latviešu",
+      "existing": false,
+      "ui": 582,
+      "mail": 2
+    },
+    "lt": {
+      "name": "🇱🇹 Lietuvių",
+      "existing": true,
+      "ui": 582,
+      "mail": 2
+    },
+    "hu": {
+      "name": "🇭🇺 Magyar",
+      "existing": false,
+      "ui": 582,
+      "mail": 2
+    },
+    "nl": {
+      "name": "🇳🇱 Nederlands",
+      "existing": false,
+      "ui": 582,
+      "mail": 2
+    },
+    "pl": {
+      "name": "🇵🇱 Polski",
+      "existing": false,
+      "ui": 582,
+      "mail": 2
+    },
+    "pt": {
+      "name": "🇵🇹 Português",
+      "existing": false,
+      "ui": 582,
+      "mail": 2
+    },
+    "ro": {
+      "name": "🇷🇴 Română",
+      "existing": false,
+      "ui": 582,
+      "mail": 2
+    },
+    "sk": {
+      "name": "🇸🇰 Slovenčina",
+      "existing": false,
+      "ui": 582,
+      "mail": 2
+    },
+    "fi": {
+      "name": "🇫🇮 Suomi",
+      "existing": false,
+      "ui": 582,
+      "mail": 2
+    },
+    "sv": {
+      "name": "🇸🇪 Svenska",
+      "existing": false,
+      "ui": 582,
+      "mail": 2
+    },
+    "vi": {
+      "name": "🇻🇳 Tiếng Việt",
+      "existing": false,
+      "ui": 582,
+      "mail": 2
+    },
+    "tr": {
+      "name": "🇹🇷 Türkçe",
+      "existing": true,
+      "ui": 582,
+      "mail": 2
+    },
+    "ru": {
+      "name": "🇷🇺 Русский",
+      "existing": true,
+      "ui": 582,
+      "mail": 2
+    },
+    "uk": {
+      "name": "🇺🇦 Українська",
+      "existing": false,
+      "ui": 582,
+      "mail": 2
+    },
+    "hi": {
+      "name": "🇮🇳 हिन्दी",
+      "existing": false,
+      "ui": 582,
+      "mail": 2
+    },
+    "zh": {
+      "name": "🇨🇳 简体中文",
+      "existing": false,
+      "ui": 582,
+      "mail": 2
+    },
+    "ja": {
+      "name": "🇯🇵 日本語",
+      "existing": false,
+      "ui": 582,
+      "mail": 2
+    },
+    "ko": {
+      "name": "🇰🇷 한국어",
+      "existing": false,
+      "ui": 582,
+      "mail": 2
+    }
+  },
+  "method": "Synthetic Testbench HTML and local Vite application styles in headless Playwright. A local route checked one POST and the selected option on the next page. Real Testbench POST, session, cookie, labels and allowlist were tested separately. Focus and keyboard fallback checked in Chromium. Native OS menus and physical devices were outside the browser runs.",
+  "browsers": {
+    "chromium": {
+      "cases": [
+        {
+          "page": "login",
+          "screen_px": 320,
+          "width": 240.0,
+          "height": 44.0,
+          "overflow": 0,
+          "label": "Language",
+          "initial": "en",
+          "selected": "es",
+          "javascript": true
+        },
+        {
+          "page": "register",
+          "screen_px": 1280,
+          "width": 240.0,
+          "height": 44.0,
+          "overflow": 0,
+          "label": "Sprache",
+          "initial": "de",
+          "selected": "id",
+          "javascript": true
+        },
+        {
+          "page": "forgot-password",
+          "screen_px": 320,
+          "width": 240.0,
+          "height": 44.0,
+          "overflow": 0,
+          "label": "Język",
+          "initial": "pl",
+          "selected": "cs",
+          "javascript": true
+        },
+        {
+          "page": "reset-password",
+          "screen_px": 375,
+          "width": 240.0,
+          "height": 44.0,
+          "overflow": 0,
+          "label": "Kieli",
+          "initial": "fi",
+          "selected": "lv",
+          "javascript": true
+        },
+        {
+          "page": "email/verify",
+          "screen_px": 320,
+          "width": 240.0,
+          "height": 44.0,
+          "overflow": 0,
+          "label": "Мова",
+          "initial": "uk",
+          "selected": "zh",
+          "javascript": true
+        },
+        {
+          "page": "settings",
+          "screen_px": 375,
+          "width": 343.0,
+          "height": 56.0,
+          "overflow": 0,
+          "label": "언어",
+          "initial": "ko",
+          "selected": "ja",
+          "javascript": true
+        },
+        {
+          "page": "login",
+          "screen_px": 320,
+          "width": 238.0,
+          "height": 44.0,
+          "overflow": 0,
+          "label": "भाषा",
+          "initial": "hi",
+          "selected": "uk",
+          "javascript": false
+        }
+      ],
+      "label_width_at_320": {
+        "widest": 153.9140625,
+        "available": 182,
+        "options": 26
+      }
+    },
+    "webkit": {
+      "cases": [
+        {
+          "page": "login",
+          "screen_px": 320,
+          "width": 240.0,
+          "height": 44.0,
+          "overflow": 0,
+          "label": "Language",
+          "initial": "en",
+          "selected": "es",
+          "javascript": true
+        },
+        {
+          "page": "register",
+          "screen_px": 1280,
+          "width": 240.0,
+          "height": 44.0,
+          "overflow": 0,
+          "label": "Sprache",
+          "initial": "de",
+          "selected": "id",
+          "javascript": true
+        },
+        {
+          "page": "forgot-password",
+          "screen_px": 320,
+          "width": 240.0,
+          "height": 44.0,
+          "overflow": 0,
+          "label": "Język",
+          "initial": "pl",
+          "selected": "cs",
+          "javascript": true
+        },
+        {
+          "page": "reset-password",
+          "screen_px": 375,
+          "width": 240.0,
+          "height": 44.0,
+          "overflow": 0,
+          "label": "Kieli",
+          "initial": "fi",
+          "selected": "lv",
+          "javascript": true
+        },
+        {
+          "page": "email/verify",
+          "screen_px": 320,
+          "width": 240.0,
+          "height": 44.0,
+          "overflow": 0,
+          "label": "Мова",
+          "initial": "uk",
+          "selected": "zh",
+          "javascript": true
+        },
+        {
+          "page": "settings",
+          "screen_px": 375,
+          "width": 343.0,
+          "height": 56.0,
+          "overflow": 0,
+          "label": "언어",
+          "initial": "ko",
+          "selected": "ja",
+          "javascript": true
+        },
+        {
+          "page": "login",
+          "screen_px": 320,
+          "width": 238.0,
+          "height": 44.0,
+          "overflow": 0,
+          "label": "भाषा",
+          "initial": "hi",
+          "selected": "uk",
+          "javascript": false
+        }
+      ],
+      "label_width_at_320": {
+        "widest": 156.90921020507812,
+        "available": 182,
+        "options": 26
+      }
+    },
+    "firefox": {
+      "cases": [
+        {
+          "page": "login",
+          "screen_px": 320,
+          "width": 240.0,
+          "height": 44.0,
+          "overflow": 0,
+          "label": "Language",
+          "initial": "en",
+          "selected": "es",
+          "javascript": true
+        },
+        {
+          "page": "register",
+          "screen_px": 1280,
+          "width": 240.0,
+          "height": 44.0,
+          "overflow": 0,
+          "label": "Sprache",
+          "initial": "de",
+          "selected": "id",
+          "javascript": true
+        },
+        {
+          "page": "forgot-password",
+          "screen_px": 320,
+          "width": 240.0,
+          "height": 44.0,
+          "overflow": 0,
+          "label": "Język",
+          "initial": "pl",
+          "selected": "cs",
+          "javascript": true
+        },
+        {
+          "page": "reset-password",
+          "screen_px": 375,
+          "width": 240.0,
+          "height": 44.0,
+          "overflow": 0,
+          "label": "Kieli",
+          "initial": "fi",
+          "selected": "lv",
+          "javascript": true
+        },
+        {
+          "page": "email/verify",
+          "screen_px": 320,
+          "width": 240.0,
+          "height": 44.0,
+          "overflow": 0,
+          "label": "Мова",
+          "initial": "uk",
+          "selected": "zh",
+          "javascript": true
+        },
+        {
+          "page": "settings",
+          "screen_px": 375,
+          "width": 343.0,
+          "height": 56.0,
+          "overflow": 0,
+          "label": "언어",
+          "initial": "ko",
+          "selected": "ja",
+          "javascript": true
+        },
+        {
+          "page": "login",
+          "screen_px": 320,
+          "width": 238.0,
+          "height": 44.0,
+          "overflow": 0,
+          "label": "भाषा",
+          "initial": "hi",
+          "selected": "uk",
+          "javascript": false
+        }
+      ],
+      "label_width_at_320": {
+        "widest": 155.5,
+        "available": 182,
+        "options": 26
+      }
+    }
+  },
+  "extra_checks": {
+    "rendered_chat_footer": {
+      "locales_passed": 26,
+      "method": "Isolated Livewire chat with Testbench, using the rendered upload handler in Node. Verified a completed transfer, two missing-reason callbacks with translated messages from each individual catalog, one emoji insertion and one bubbling input event. No file sent to storage or over a network.",
+      "permanent_tests": [
+        "tests/Feature/UploadsAndFormsTest.php",
+        "tests/Feature/ViewBugFixesTest.php"
+      ]
+    },
+    "keyboard": {
+      "verified": "Chromium keyboard focus, Tab and Shift-Tab on both dropdowns and Enter on the no-script confirmation button. All three engines selected options through the Playwright selectOption API.",
+      "native_picker": "Inconclusive. In separate headless probes native menu key presses did not change the selected English entry. The OS picker was outside the page automation surface.",
+      "arrow_probes_inconclusive": 9,
+      "engines": [
+        "chromium",
+        "firefox",
+        "webkit"
+      ]
+    }
+  }
+}

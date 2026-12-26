@@ -75,4 +75,20 @@ python3 tests/Performance/Upgrade/run.py > "$result" &&
 
 The runner uses a private temporary directory, distinct databases, test-only environment paths, a fresh application key, array cache and sessions, synchronous queue, log broadcasting, local storage and private bootstrap caches. It checks the expected file identity, driver, runtime database path, connection and package prefixes, migration ledger and service settings before every command. No existing database path is accepted from the caller.
 
-These tests cover upgrades on the current framework stack. Older framework releases, pre-0.6 migrations, arbitrary published view customizations, browser behavior and server-engine upgrades from the historical distribution require separate evidence.
+These tests cover upgrades on the current framework stack. Older framework releases, pre-0.6 migrations, arbitrary published view customizations and browser behavior require separate evidence.
+
+## The same historical release on three servers
+
+[Six independent hosts](historical-servers.json) also installed the cached **3d85a450** distribution using Composer with network access disabled. Each exercised the real provider, publication, migration ledger, data and read comparisons, Phase 07 rollback and reapplication on a new socket-only instance. Only the integer variant additionally exercised the older code on the upgraded schema and the deliberately destructive reactions reversal. Results refer to the current framework, PHP and driver stack.
+
+| Driver | Existing → final secondary keys | Package markers after upgrade → after undoing 14 | UUID request dismissal in the *old* release |
+| --- | ---: | ---: | --- |
+| MySQL 8.4.13 | 35 → 43 | 6 → 4 | 22007 when a UUID was compared to a numeric action target |
+| MariaDB 11.8.9 | 35 → 43 | 6 → 4 | Completed on this fixture |
+| PostgreSQL 17.2 | 33 → 43 | 9 → 7 | 22P02 on the same legacy comparison |
+
+The first setup pass also caught a harness error. An empty-schema guard on MySQL and MariaDB looked across fixture databases. It now checks only the selected schema. An early rollback check read a stale Eloquent model whose `exists` flag had changed. The corrected check reads the request and its parent directly before continuing.
+
+The UUID fixture runs that historical action in its own transaction. After the two recorded failures, the database retained the undismissed request and its parent. Those fixtures accordingly started with eight conversations and 16 memberships, versus seven and 15 otherwise. All six had 38 messages and 24 unread. Before/after key, field, visibility and unread digests matched within each fixture. After migration, current code successfully dismissed both outstanding requests. This behavior comes from existing conversation cleanup in the current package. No migration converted the action column or discarded a pending request.
+
+Reproduce with `python3 tests/Performance/Schema/servers.py DRIVER BIN_DIRECTORY --historical` for each of `mysql`, `mariadb` and `pgsql`. The runner requires local binaries and the cached distribution. It creates private temporary servers and does not accept a DSN.

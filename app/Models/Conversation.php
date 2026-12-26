@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\SoftDeletingScope;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -20,6 +21,7 @@ use Wirechat\Wirechat\Enums\MessageRequestStatus;
 use Wirechat\Wirechat\Enums\ParticipantRole;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Models\Concerns\HasDynamicIds;
+use Wirechat\Wirechat\Models\Scopes\WithoutRemovedActionScope;
 use Wirechat\Wirechat\Models\Scopes\WithoutRemovedMessages;
 use Wirechat\Wirechat\Panel;
 use Wirechat\Wirechat\PanelRegistry;
@@ -432,9 +434,19 @@ class Conversation extends Model
 
         $message = Wirechat::messageModel();
 
-        $query->addSelect([self::LAST_MESSAGE_ID => $message->newQuery()
+        $latest = $message->newQuery()
             ->select($message->getQualifiedKeyName())
-            ->whereColumn($message->qualifyColumn('conversation_id'), $query->getModel()->getQualifiedKeyName())
+            ->whereColumn($message->qualifyColumn('conversation_id'), $query->getModel()->getQualifiedKeyName());
+
+        // MySQL can otherwise sort every visible row for a correlated lookup.
+        // The first key is constant within this conversation. Naming it lets
+        // the planner walk the history index backwards and stop at one row.
+        if (static::class === self::class && $message::class === Message::class
+            && $latest->getConnection()->getDriverName() === 'mysql') {
+            $latest->orderByDesc($message->qualifyColumn('conversation_id'));
+        }
+
+        $query->addSelect([self::LAST_MESSAGE_ID => $latest
             ->orderByDesc($message->qualifyColumn($message->getCreatedAtColumn()))
             ->orderByDesc($message->getQualifiedKeyName())
             ->limit(1)]);
@@ -1160,6 +1172,17 @@ class Conversation extends Model
             ->limit(1);
     }
 
+    /** A host may override the subqueries or use different membership rules. */
+    private static function usesStandardUnreadQueries(): bool
+    {
+        return static::class === self::class
+            && Wirechat::participantModelClass() === Participant::class
+            && Wirechat::messageModelClass() === Message::class
+            // A host join can multiply the marker or shadow a correlated column.
+            && array_keys((new Participant)->getGlobalScopes()) === ['withoutExited', WithoutRemovedActionScope::class]
+            && array_keys((new Message)->getGlobalScopes()) === [SoftDeletingScope::class, WithoutRemovedMessages::class];
+    }
+
     /**
      * Add a preloaded unread-count subquery to the conversation query.
      *
@@ -1171,7 +1194,13 @@ class Conversation extends Model
         Model|Authenticatable $user,
         string $column = 'unread_messages_count'
     ): Builder {
-        return $query->addSelect([$column => static::unreadCountSubqueryFor($user)]);
+        // MariaDB already ranges on a known marker. The joined count also
+        // filters senders earlier than a nested scalar on multi-chat pages.
+        $count = self::usesStandardUnreadQueries() && $query->getConnection()->getDriverName() !== 'mariadb'
+            ? (new UnreadMessages($user))->forList(indicator: false)
+            : static::unreadCountSubqueryFor($user);
+
+        return $query->addSelect([$column => $count]);
     }
 
     /**
@@ -1185,7 +1214,11 @@ class Conversation extends Model
         Model|Authenticatable $user,
         string $column = 'has_unread_messages'
     ): Builder {
-        return $query->addSelect([$column => static::unreadExistsSubqueryFor($user)]);
+        $indicator = self::usesStandardUnreadQueries()
+            ? (new UnreadMessages($user))->forList(indicator: true)
+            : static::unreadExistsSubqueryFor($user);
+
+        return $query->addSelect([$column => $indicator]);
     }
 
     /**

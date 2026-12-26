@@ -4,6 +4,7 @@ namespace Wirechat\Wirechat\Livewire\Concerns;
 
 use BackedEnum;
 use Illuminate\Contracts\Routing\UrlRoutable;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Collection;
 use Livewire\Component;
@@ -55,7 +56,7 @@ trait ResolvesComponentArguments
             return $case ?? abort(422, __('wirechat::errors.action_incomplete'));
         }
 
-        abort_unless(is_subclass_of($parameterClassName, UrlRoutable::class), 422, __('wirechat::errors.action_incomplete'));
+        abort_unless(is_a($parameterClassName, UrlRoutable::class, true), 422, __('wirechat::errors.action_incomplete'));
 
         $class = match ($parameterClassName) {
             Conversation::class => Wirechat::conversationModelClass(),
@@ -63,8 +64,17 @@ trait ResolvesComponentArguments
             default => $parameterClassName,
         };
 
-        return app()->make($class)->resolveRouteBinding($value)
-            ?? throw (new ModelNotFoundException)->setModel($class, [$value]);
+        $instance = app()->make($class);
+        $resolved = $instance->resolveRouteBinding($value);
+        if (! $resolved) {
+            if ($instance instanceof Model) {
+                throw (new ModelNotFoundException)->setModel($instance::class, [$value]);
+            }
+
+            abort(404);
+        }
+
+        return $resolved;
     }
 
     public function getPublicPropertyTypes($component): Collection

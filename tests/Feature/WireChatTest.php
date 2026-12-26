@@ -157,8 +157,8 @@ test('wirechat assets render the notification service worker and echo listener',
     expect($assets)
         ->toContain('navigator.serviceWorker.register("/sw.js")')
         ->toContain('Wirechat Service Worker registered/updated')
-        ->toContain('Echo.private(`test.participant.')
-        ->toContain(".listen('.Wirechat\\\\Wirechat\\\\Events\\\\NotifyParticipant'")
+        ->toContain('const listenerKey = "test.participant.', 'Echo.private(listenerKey)')
+        ->toContain('channel.listen(eventName, receive)', "const eventName = '.Wirechat\\\\Wirechat\\\\Events\\\\NotifyParticipant'")
         ->toContain('Notification.permission')
         ->toContain('showNotification(e)')
         ->not->toContain('@js(');
@@ -282,10 +282,10 @@ test('it forwards chatsClass and chatClass to the widget children', function () 
 test('it keeps the widget chat panel scoped to the widget shell without locking page scroll', function () {
     $auth = User::factory()->create();
 
-    $html = Livewire::actingAs($auth)->test(Wirechat::class)->html();
+    $widget = Livewire::actingAs($auth)->test(Wirechat::class);
 
-    expect($html)
-        ->toContain('class="absolute inset-0" id="chatwidget-container"')
+    expect($widget->html())
+        ->toContain('class="absolute inset-0" id="chatwidget-container-'.$widget->instance()->getId().'"')
         ->not->toContain("document.body.classList.add('overflow-y-hidden');")
         ->not->toContain("document.body.classList.remove('overflow-y-hidden');");
 });
@@ -347,7 +347,7 @@ it('resolves the directives on every render, not when the view is compiled', fun
     app()->setLocale('de');
     $german = $render();
 
-    $key = fn (User $user): string => 'test.participant.'.MorphClassResolver::encode($user->getMorphClass()).".{$user->id}`";
+    $key = fn (User $user): string => 'test.participant.'.MorphClassResolver::encode($user->getMorphClass()).".{$user->id}\"";
     $title = fn (string $locale): string => json_encode(__('wirechat::chats.settings.notifications.preview_disabled.private_title', [], $locale), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
 
     expect($english)->toContain($key($first))->toContain($title('en'))

@@ -78,3 +78,43 @@ it('rolls back the temporary lookup if a host constraint prevents the drop', fun
         ->and(DB::table('pins')->value('message_id'))->toBe(1)
         ->and(DB::select('pragma foreign_key_check'))->toBeEmpty();
 });
+
+it('restores SQLite after a deferred host constraint rejects the commit', function () {
+    $db = DB::connection();
+    $messages = $db->getQueryGrammar()->wrapTable($this->messages);
+    DB::statement("create table host_pins(message_id integer references {$messages}(id) deferrable initially deferred)");
+    DB::table('pins')->insert(['message_id' => 1]);
+    $indexes = Schema::getIndexes($this->messages);
+
+    expect(fn () => $this->migration->down())->toThrow(PDOException::class, 'FOREIGN KEY')
+        ->and($db->transactionLevel())->toBe(0)
+        ->and($db->getPdo()->inTransaction())->toBeFalse()
+        ->and(Schema::getIndexes($this->messages))->toBe($indexes)
+        ->and(DB::table($this->messages)->count())->toBe(250)
+        ->and(DB::table('pins')->value('message_id'))->toBe(1)
+        ->and(DB::select('pragma foreign_key_check'))->toBeEmpty();
+
+    $db->transaction(fn () => DB::table('pins')->insert(['message_id' => 2]));
+    expect(DB::table('pins')->count())->toBe(2);
+});
+
+it('keeps an outer host transaction active on a restrictive foreign key', function () {
+    Schema::create('pins', function (Blueprint $t) {
+        $t->foreignId('message_id')->constrained($this->messages)->restrictOnDelete();
+    });
+    $db = DB::connection();
+    $db->beginTransaction();
+    DB::table('pins')->insert(['message_id' => 2]);
+
+    try {
+        expect(fn () => $this->migration->down())->toThrow(QueryException::class, 'FOREIGN KEY')
+            ->and($db->transactionLevel())->toBe(1)
+            ->and($db->getPdo()->inTransaction())->toBeTrue()
+            ->and(DB::table('pins')->count())->toBe(1)
+            ->and(DB::table($this->messages)->count())->toBe(250)
+            ->and(DB::select('pragma foreign_key_check'))->toBeEmpty();
+    } finally {
+        $db->rollBack();
+    }
+    expect(DB::table('pins')->count())->toBe(0);
+});

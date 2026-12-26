@@ -18,6 +18,10 @@ trait ReauthorizesDialog
         try {
             $this->authorizeDialog();
         } catch (HttpExceptionInterface|ModelNotFoundException $exception) {
+            if ($exception instanceof HttpExceptionInterface && ! in_array($exception->getStatusCode(), [401, 403, 404, 410], true)) {
+                throw $exception;
+            }
+
             // A live update must not fail: it shares its request with other components,
             // and the user did nothing. The dialog closes instead of rendering.
             throw_unless(method_exists($this, 'noteAccessLostDuringLiveUpdate') && $this->noteAccessLostDuringLiveUpdate(), $exception);

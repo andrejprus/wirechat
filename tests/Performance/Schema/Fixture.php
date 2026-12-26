@@ -71,7 +71,7 @@ final class Fixture
     }
 
     /** Only the socket in the private directory initialized by servers.py. */
-    private static function socketConfig(string $engine, string $directory, string $database, string $username): array
+    public static function socketConfig(string $engine, string $directory, string $database, string $username): array
     {
         self::check(in_array($engine, ['mysql', 'mariadb', 'pgsql'], true), 'Unknown server');
         self::check(realpath($directory) === $directory && preg_match('~/wirechat-schema-[a-zA-Z0-9_-]+$~D', $directory)

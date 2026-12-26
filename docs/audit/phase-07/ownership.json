@@ -1,0 +1,964 @@
+{
+  "scope": "Nine conditions per index on SQLite. Native cases on isolated instances include a regular same-name index with integer keys and a unique one in UUID mode. Only standalone index objects were created for the collision tests.",
+  "before": {
+    "summary": {
+      "cases": 63,
+      "up": {
+        "created": 14,
+        "skipped": 35,
+        "index name already exists": 14
+      },
+      "down": {
+        "removed package indexes": 7,
+        "preserved": 14,
+        "lost host index": 28,
+        "not run": 14
+      }
+    },
+    "cases": {
+      "000002": {
+        "groups_conv_idx": {
+          "absent": {
+            "up": "created",
+            "down": "removed package indexes"
+          },
+          "other_name": {
+            "up": "skipped",
+            "down": "preserved"
+          },
+          "same_name": {
+            "up": "skipped",
+            "down": "lost host index"
+          },
+          "same_name_unique": {
+            "up": "skipped",
+            "down": "lost host index"
+          },
+          "same_name_other_columns": {
+            "up": "index name already exists",
+            "new_indexes_on_failure": 0,
+            "down": "not run"
+          },
+          "conflict_plus_equivalent": {
+            "up": "skipped",
+            "down": "lost host index"
+          },
+          "same_name_other_table": {
+            "up": "index name already exists",
+            "new_indexes_on_failure": 0,
+            "down": "not run"
+          },
+          "partial_other_name": {
+            "up": "skipped",
+            "down": "preserved"
+          },
+          "replacement_after_up": {
+            "up": "created",
+            "down": "lost host index"
+          }
+        },
+        "participants_morph_idx": {
+          "absent": {
+            "up": "created",
+            "down": "removed package indexes"
+          },
+          "other_name": {
+            "up": "skipped",
+            "down": "preserved"
+          },
+          "same_name": {
+            "up": "skipped",
+            "down": "lost host index"
+          },
+          "same_name_unique": {
+            "up": "skipped",
+            "down": "lost host index"
+          },
+          "same_name_other_columns": {
+            "up": "index name already exists",
+            "new_indexes_on_failure": 1,
+            "down": "not run"
+          },
+          "conflict_plus_equivalent": {
+            "up": "skipped",
+            "down": "lost host index"
+          },
+          "same_name_other_table": {
+            "up": "index name already exists",
+            "new_indexes_on_failure": 1,
+            "down": "not run"
+          },
+          "partial_other_name": {
+            "up": "skipped",
+            "down": "preserved"
+          },
+          "replacement_after_up": {
+            "up": "created",
+            "down": "lost host index"
+          }
+        },
+        "messages_conv_date_idx": {
+          "absent": {
+            "up": "created",
+            "down": "removed package indexes"
+          },
+          "other_name": {
+            "up": "skipped",
+            "down": "preserved"
+          },
+          "same_name": {
+            "up": "skipped",
+            "down": "lost host index"
+          },
+          "same_name_unique": {
+            "up": "skipped",
+            "down": "lost host index"
+          },
+          "same_name_other_columns": {
+            "up": "index name already exists",
+            "new_indexes_on_failure": 2,
+            "down": "not run"
+          },
+          "conflict_plus_equivalent": {
+            "up": "skipped",
+            "down": "lost host index"
+          },
+          "same_name_other_table": {
+            "up": "index name already exists",
+            "new_indexes_on_failure": 2,
+            "down": "not run"
+          },
+          "partial_other_name": {
+            "up": "skipped",
+            "down": "preserved"
+          },
+          "replacement_after_up": {
+            "up": "created",
+            "down": "lost host index"
+          }
+        },
+        "messages_reply_idx": {
+          "absent": {
+            "up": "created",
+            "down": "removed package indexes"
+          },
+          "other_name": {
+            "up": "skipped",
+            "down": "preserved"
+          },
+          "same_name": {
+            "up": "skipped",
+            "down": "lost host index"
+          },
+          "same_name_unique": {
+            "up": "skipped",
+            "down": "lost host index"
+          },
+          "same_name_other_columns": {
+            "up": "index name already exists",
+            "new_indexes_on_failure": 3,
+            "down": "not run"
+          },
+          "conflict_plus_equivalent": {
+            "up": "skipped",
+            "down": "lost host index"
+          },
+          "same_name_other_table": {
+            "up": "index name already exists",
+            "new_indexes_on_failure": 3,
+            "down": "not run"
+          },
+          "partial_other_name": {
+            "up": "skipped",
+            "down": "preserved"
+          },
+          "replacement_after_up": {
+            "up": "created",
+            "down": "lost host index"
+          }
+        }
+      },
+      "000003": {
+        "actions_target_type_idx": {
+          "absent": {
+            "up": "created",
+            "down": "removed package indexes"
+          },
+          "other_name": {
+            "up": "skipped",
+            "down": "preserved"
+          },
+          "same_name": {
+            "up": "skipped",
+            "down": "lost host index"
+          },
+          "same_name_unique": {
+            "up": "skipped",
+            "down": "lost host index"
+          },
+          "same_name_other_columns": {
+            "up": "index name already exists",
+            "new_indexes_on_failure": 0,
+            "down": "not run"
+          },
+          "conflict_plus_equivalent": {
+            "up": "skipped",
+            "down": "lost host index"
+          },
+          "same_name_other_table": {
+            "up": "index name already exists",
+            "new_indexes_on_failure": 0,
+            "down": "not run"
+          },
+          "partial_other_name": {
+            "up": "skipped",
+            "down": "preserved"
+          },
+          "replacement_after_up": {
+            "up": "created",
+            "down": "lost host index"
+          }
+        },
+        "messages_participant_idx": {
+          "absent": {
+            "up": "created",
+            "down": "removed package indexes"
+          },
+          "other_name": {
+            "up": "skipped",
+            "down": "preserved"
+          },
+          "same_name": {
+            "up": "skipped",
+            "down": "lost host index"
+          },
+          "same_name_unique": {
+            "up": "skipped",
+            "down": "lost host index"
+          },
+          "same_name_other_columns": {
+            "up": "index name already exists",
+            "new_indexes_on_failure": 1,
+            "down": "not run"
+          },
+          "conflict_plus_equivalent": {
+            "up": "skipped",
+            "down": "lost host index"
+          },
+          "same_name_other_table": {
+            "up": "index name already exists",
+            "new_indexes_on_failure": 1,
+            "down": "not run"
+          },
+          "partial_other_name": {
+            "up": "skipped",
+            "down": "preserved"
+          },
+          "replacement_after_up": {
+            "up": "created",
+            "down": "lost host index"
+          }
+        },
+        "reactions_participant_idx": {
+          "absent": {
+            "up": "created",
+            "down": "removed package indexes"
+          },
+          "other_name": {
+            "up": "skipped",
+            "down": "preserved"
+          },
+          "same_name": {
+            "up": "skipped",
+            "down": "lost host index"
+          },
+          "same_name_unique": {
+            "up": "skipped",
+            "down": "lost host index"
+          },
+          "same_name_other_columns": {
+            "up": "index name already exists",
+            "new_indexes_on_failure": 2,
+            "down": "not run"
+          },
+          "conflict_plus_equivalent": {
+            "up": "skipped",
+            "down": "lost host index"
+          },
+          "same_name_other_table": {
+            "up": "index name already exists",
+            "new_indexes_on_failure": 2,
+            "down": "not run"
+          },
+          "partial_other_name": {
+            "up": "skipped",
+            "down": "preserved"
+          },
+          "replacement_after_up": {
+            "up": "created",
+            "down": "lost host index"
+          }
+        }
+      }
+    }
+  },
+  "after": {
+    "summary": {
+      "cases": 81,
+      "up": {
+        "created": 27,
+        "skipped": 27,
+        "conflict detected before DDL": 27
+      },
+      "down": {
+        "removed package indexes": 9,
+        "preserved": 45,
+        "not run": 27
+      }
+    },
+    "cases": {
+      "2026_12_26_000002": {
+        "participants_active_idx": {
+          "absent": {
+            "up": "created",
+            "down": "removed package indexes"
+          },
+          "other_name": {
+            "up": "skipped",
+            "down": "preserved"
+          },
+          "same_name": {
+            "up": "skipped",
+            "down": "preserved"
+          },
+          "same_name_unique": {
+            "up": "skipped",
+            "down": "preserved"
+          },
+          "same_name_other_columns": {
+            "up": "conflict detected before DDL",
+            "new_indexes_on_failure": 0,
+            "down": "not run"
+          },
+          "conflict_plus_equivalent": {
+            "up": "conflict detected before DDL",
+            "new_indexes_on_failure": 0,
+            "down": "not run"
+          },
+          "same_name_other_table": {
+            "up": "conflict detected before DDL",
+            "new_indexes_on_failure": 0,
+            "down": "not run"
+          },
+          "partial_other_name": {
+            "up": "created",
+            "down": "preserved"
+          },
+          "replacement_after_up": {
+            "up": "created",
+            "down": "preserved"
+          }
+        },
+        "join_requests_page_idx": {
+          "absent": {
+            "up": "created",
+            "down": "removed package indexes"
+          },
+          "other_name": {
+            "up": "skipped",
+            "down": "preserved"
+          },
+          "same_name": {
+            "up": "skipped",
+            "down": "preserved"
+          },
+          "same_name_unique": {
+            "up": "skipped",
+            "down": "preserved"
+          },
+          "same_name_other_columns": {
+            "up": "conflict detected before DDL",
+            "new_indexes_on_failure": 0,
+            "down": "not run"
+          },
+          "conflict_plus_equivalent": {
+            "up": "conflict detected before DDL",
+            "new_indexes_on_failure": 0,
+            "down": "not run"
+          },
+          "same_name_other_table": {
+            "up": "conflict detected before DDL",
+            "new_indexes_on_failure": 0,
+            "down": "not run"
+          },
+          "partial_other_name": {
+            "up": "created",
+            "down": "preserved"
+          },
+          "replacement_after_up": {
+            "up": "created",
+            "down": "preserved"
+          }
+        }
+      },
+      "000002": {
+        "groups_conv_idx": {
+          "absent": {
+            "up": "created",
+            "down": "removed package indexes"
+          },
+          "other_name": {
+            "up": "skipped",
+            "down": "preserved"
+          },
+          "same_name": {
+            "up": "skipped",
+            "down": "preserved"
+          },
+          "same_name_unique": {
+            "up": "skipped",
+            "down": "preserved"
+          },
+          "same_name_other_columns": {
+            "up": "conflict detected before DDL",
+            "new_indexes_on_failure": 0,
+            "down": "not run"
+          },
+          "conflict_plus_equivalent": {
+            "up": "conflict detected before DDL",
+            "new_indexes_on_failure": 0,
+            "down": "not run"
+          },
+          "same_name_other_table": {
+            "up": "conflict detected before DDL",
+            "new_indexes_on_failure": 0,
+            "down": "not run"
+          },
+          "partial_other_name": {
+            "up": "created",
+            "down": "preserved"
+          },
+          "replacement_after_up": {
+            "up": "created",
+            "down": "preserved"
+          }
+        },
+        "participants_morph_idx": {
+          "absent": {
+            "up": "created",
+            "down": "removed package indexes"
+          },
+          "other_name": {
+            "up": "skipped",
+            "down": "preserved"
+          },
+          "same_name": {
+            "up": "skipped",
+            "down": "preserved"
+          },
+          "same_name_unique": {
+            "up": "skipped",
+            "down": "preserved"
+          },
+          "same_name_other_columns": {
+            "up": "conflict detected before DDL",
+            "new_indexes_on_failure": 0,
+            "down": "not run"
+          },
+          "conflict_plus_equivalent": {
+            "up": "conflict detected before DDL",
+            "new_indexes_on_failure": 0,
+            "down": "not run"
+          },
+          "same_name_other_table": {
+            "up": "conflict detected before DDL",
+            "new_indexes_on_failure": 0,
+            "down": "not run"
+          },
+          "partial_other_name": {
+            "up": "created",
+            "down": "preserved"
+          },
+          "replacement_after_up": {
+            "up": "created",
+            "down": "preserved"
+          }
+        },
+        "messages_conv_date_idx": {
+          "absent": {
+            "up": "created",
+            "down": "removed package indexes"
+          },
+          "other_name": {
+            "up": "skipped",
+            "down": "preserved"
+          },
+          "same_name": {
+            "up": "skipped",
+            "down": "preserved"
+          },
+          "same_name_unique": {
+            "up": "skipped",
+            "down": "preserved"
+          },
+          "same_name_other_columns": {
+            "up": "conflict detected before DDL",
+            "new_indexes_on_failure": 0,
+            "down": "not run"
+          },
+          "conflict_plus_equivalent": {
+            "up": "conflict detected before DDL",
+            "new_indexes_on_failure": 0,
+            "down": "not run"
+          },
+          "same_name_other_table": {
+            "up": "conflict detected before DDL",
+            "new_indexes_on_failure": 0,
+            "down": "not run"
+          },
+          "partial_other_name": {
+            "up": "created",
+            "down": "preserved"
+          },
+          "replacement_after_up": {
+            "up": "created",
+            "down": "preserved"
+          }
+        },
+        "messages_reply_idx": {
+          "absent": {
+            "up": "created",
+            "down": "removed package indexes"
+          },
+          "other_name": {
+            "up": "skipped",
+            "down": "preserved"
+          },
+          "same_name": {
+            "up": "skipped",
+            "down": "preserved"
+          },
+          "same_name_unique": {
+            "up": "skipped",
+            "down": "preserved"
+          },
+          "same_name_other_columns": {
+            "up": "conflict detected before DDL",
+            "new_indexes_on_failure": 0,
+            "down": "not run"
+          },
+          "conflict_plus_equivalent": {
+            "up": "conflict detected before DDL",
+            "new_indexes_on_failure": 0,
+            "down": "not run"
+          },
+          "same_name_other_table": {
+            "up": "conflict detected before DDL",
+            "new_indexes_on_failure": 0,
+            "down": "not run"
+          },
+          "partial_other_name": {
+            "up": "created",
+            "down": "preserved"
+          },
+          "replacement_after_up": {
+            "up": "created",
+            "down": "preserved"
+          }
+        }
+      },
+      "000003": {
+        "actions_target_type_idx": {
+          "absent": {
+            "up": "created",
+            "down": "removed package indexes"
+          },
+          "other_name": {
+            "up": "skipped",
+            "down": "preserved"
+          },
+          "same_name": {
+            "up": "skipped",
+            "down": "preserved"
+          },
+          "same_name_unique": {
+            "up": "skipped",
+            "down": "preserved"
+          },
+          "same_name_other_columns": {
+            "up": "conflict detected before DDL",
+            "new_indexes_on_failure": 0,
+            "down": "not run"
+          },
+          "conflict_plus_equivalent": {
+            "up": "conflict detected before DDL",
+            "new_indexes_on_failure": 0,
+            "down": "not run"
+          },
+          "same_name_other_table": {
+            "up": "conflict detected before DDL",
+            "new_indexes_on_failure": 0,
+            "down": "not run"
+          },
+          "partial_other_name": {
+            "up": "created",
+            "down": "preserved"
+          },
+          "replacement_after_up": {
+            "up": "created",
+            "down": "preserved"
+          }
+        },
+        "messages_participant_idx": {
+          "absent": {
+            "up": "created",
+            "down": "removed package indexes"
+          },
+          "other_name": {
+            "up": "skipped",
+            "down": "preserved"
+          },
+          "same_name": {
+            "up": "skipped",
+            "down": "preserved"
+          },
+          "same_name_unique": {
+            "up": "skipped",
+            "down": "preserved"
+          },
+          "same_name_other_columns": {
+            "up": "conflict detected before DDL",
+            "new_indexes_on_failure": 0,
+            "down": "not run"
+          },
+          "conflict_plus_equivalent": {
+            "up": "conflict detected before DDL",
+            "new_indexes_on_failure": 0,
+            "down": "not run"
+          },
+          "same_name_other_table": {
+            "up": "conflict detected before DDL",
+            "new_indexes_on_failure": 0,
+            "down": "not run"
+          },
+          "partial_other_name": {
+            "up": "created",
+            "down": "preserved"
+          },
+          "replacement_after_up": {
+            "up": "created",
+            "down": "preserved"
+          }
+        },
+        "reactions_participant_idx": {
+          "absent": {
+            "up": "created",
+            "down": "removed package indexes"
+          },
+          "other_name": {
+            "up": "skipped",
+            "down": "preserved"
+          },
+          "same_name": {
+            "up": "skipped",
+            "down": "preserved"
+          },
+          "same_name_unique": {
+            "up": "skipped",
+            "down": "preserved"
+          },
+          "same_name_other_columns": {
+            "up": "conflict detected before DDL",
+            "new_indexes_on_failure": 0,
+            "down": "not run"
+          },
+          "conflict_plus_equivalent": {
+            "up": "conflict detected before DDL",
+            "new_indexes_on_failure": 0,
+            "down": "not run"
+          },
+          "same_name_other_table": {
+            "up": "conflict detected before DDL",
+            "new_indexes_on_failure": 0,
+            "down": "not run"
+          },
+          "partial_other_name": {
+            "up": "created",
+            "down": "preserved"
+          },
+          "replacement_after_up": {
+            "up": "created",
+            "down": "preserved"
+          }
+        }
+      }
+    }
+  },
+  "native": {
+    "sqlite": {
+      "namespaces": {
+        "namespace": "host_checks",
+        "physical_lengths": [
+          61,
+          62
+        ],
+        "indexes": [
+          "wc_lookup_0e41dc06345c815e8a04837fce6628ec",
+          "wc_lookup_9c78a81f7766f5418bb28615f866905f"
+        ],
+        "rollback_and_repeat": true
+      },
+      "index_probes": {
+        "conflict": "stopped before DDL",
+        "partial": "host preserved, package path added and removed",
+        "expression": "host preserved, package path added and removed",
+        "partial_completion": "reapplied missing index"
+      },
+      "collisions": {
+        "integer": {
+          "before": {
+            "kind": "index",
+            "survived_down": {
+              "groups_conv_idx": false,
+              "actions_target_type_idx": false
+            }
+          },
+          "after": {
+            "kind": "index",
+            "survived_down": {
+              "participants_active_idx": true,
+              "join_requests_page_idx": true,
+              "groups_conv_idx": true,
+              "actions_target_type_idx": true
+            }
+          }
+        },
+        "uuid": {
+          "before": {
+            "kind": "unique index",
+            "survived_down": {
+              "groups_conv_idx": false,
+              "actions_target_type_idx": false
+            }
+          },
+          "after": {
+            "kind": "unique index",
+            "survived_down": {
+              "participants_active_idx": true,
+              "join_requests_page_idx": true,
+              "groups_conv_idx": true,
+              "actions_target_type_idx": true
+            }
+          }
+        }
+      }
+    },
+    "mysql": {
+      "namespaces": {
+        "namespace": "fixture",
+        "physical_lengths": [
+          61,
+          62
+        ],
+        "indexes": [
+          "wc_lookup_0e41dc06345c815e8a04837fce6628ec",
+          "wc_lookup_9c78a81f7766f5418bb28615f866905f"
+        ],
+        "rollback_and_repeat": true
+      },
+      "index_probes": {
+        "conflict": "stopped before DDL",
+        "invisible": "host preserved, package path added and removed",
+        "prefix": "host preserved, package path added and removed",
+        "implicit_primary": [
+          {
+            "id": 1,
+            "select_type": "SIMPLE",
+            "table": "wirechat_join_requests",
+            "partitions": null,
+            "type": "ref",
+            "possible_keys": "host_implicit",
+            "key": "host_implicit",
+            "key_len": "2052",
+            "ref": "const,const,const",
+            "rows": 1,
+            "filtered": 100,
+            "Extra": "Backward index scan; Using index"
+          }
+        ],
+        "partial_completion": "reapplied missing index"
+      },
+      "collisions": {
+        "integer": {
+          "before": {
+            "kind": "index",
+            "survived_down": {
+              "groups_conv_idx": false,
+              "actions_target_type_idx": false
+            }
+          },
+          "after": {
+            "kind": "index",
+            "survived_down": {
+              "participants_active_idx": true,
+              "join_requests_page_idx": true,
+              "groups_conv_idx": true,
+              "actions_target_type_idx": true
+            }
+          }
+        },
+        "uuid": {
+          "before": {
+            "kind": "unique index",
+            "survived_down": {
+              "groups_conv_idx": false,
+              "actions_target_type_idx": false
+            }
+          },
+          "after": {
+            "kind": "unique index",
+            "survived_down": {
+              "participants_active_idx": true,
+              "join_requests_page_idx": true,
+              "groups_conv_idx": true,
+              "actions_target_type_idx": true
+            }
+          }
+        }
+      }
+    },
+    "mariadb": {
+      "namespaces": {
+        "namespace": "fixture",
+        "physical_lengths": [
+          61,
+          62
+        ],
+        "indexes": [
+          "wc_lookup_0e41dc06345c815e8a04837fce6628ec",
+          "wc_lookup_9c78a81f7766f5418bb28615f866905f"
+        ],
+        "rollback_and_repeat": true
+      },
+      "index_probes": {
+        "conflict": "stopped before DDL",
+        "ignored": "host preserved, package path added and removed",
+        "prefix": "host preserved, package path added and removed",
+        "implicit_primary": [
+          {
+            "id": 1,
+            "select_type": "SIMPLE",
+            "table": "wirechat_join_requests",
+            "type": "ref",
+            "possible_keys": "host_implicit",
+            "key": "host_implicit",
+            "key_len": "2052",
+            "ref": "const,const,const",
+            "rows": "801",
+            "Extra": "Using where; Using index"
+          }
+        ],
+        "partial_completion": "reapplied missing index"
+      },
+      "collisions": {
+        "integer": {
+          "before": {
+            "kind": "index",
+            "survived_down": {
+              "groups_conv_idx": false,
+              "actions_target_type_idx": false
+            }
+          },
+          "after": {
+            "kind": "index",
+            "survived_down": {
+              "participants_active_idx": true,
+              "join_requests_page_idx": true,
+              "groups_conv_idx": true,
+              "actions_target_type_idx": true
+            }
+          }
+        },
+        "uuid": {
+          "before": {
+            "kind": "unique index",
+            "survived_down": {
+              "groups_conv_idx": false,
+              "actions_target_type_idx": false
+            }
+          },
+          "after": {
+            "kind": "unique index",
+            "survived_down": {
+              "participants_active_idx": true,
+              "join_requests_page_idx": true,
+              "groups_conv_idx": true,
+              "actions_target_type_idx": true
+            }
+          }
+        }
+      }
+    },
+    "pgsql": {
+      "namespaces": {
+        "namespace": "host_checks",
+        "physical_lengths": [
+          61,
+          62
+        ],
+        "indexes": [
+          "wc_lookup_0e41dc06345c815e8a04837fce6628ec",
+          "wc_lookup_9c78a81f7766f5418bb28615f866905f"
+        ],
+        "rollback_and_repeat": true
+      },
+      "index_probes": {
+        "conflict": "stopped before DDL",
+        "partial": "host preserved, package path added and removed",
+        "expression": "host preserved, package path added and removed",
+        "include": "host preserved, package path added and removed",
+        "null_order": "host preserved, package path added and removed",
+        "hash": "host preserved, package path added and removed",
+        "partial_completion": "reapplied missing index"
+      },
+      "collisions": {
+        "integer": {
+          "before": {
+            "kind": "index",
+            "survived_down": {
+              "groups_conv_idx": false,
+              "actions_target_type_idx": false
+            }
+          },
+          "after": {
+            "kind": "index",
+            "survived_down": {
+              "participants_active_idx": true,
+              "join_requests_page_idx": true,
+              "groups_conv_idx": true,
+              "actions_target_type_idx": true
+            }
+          }
+        },
+        "uuid": {
+          "before": {
+            "kind": "unique index",
+            "survived_down": {
+              "groups_conv_idx": false,
+              "actions_target_type_idx": false
+            }
+          },
+          "after": {
+            "kind": "unique index",
+            "survived_down": {
+              "participants_active_idx": true,
+              "join_requests_page_idx": true,
+              "groups_conv_idx": true,
+              "actions_target_type_idx": true
+            }
+          }
+        }
+      }
+    }
+  }
+}

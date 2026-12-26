@@ -120,6 +120,15 @@ it('accepts a user of another guard of the panel', function () {
     $this->actingAs($sender, 'web')->get($url)->assertOk();
 });
 
+it('requires a login on a configured guard even for a member with a web session', function () {
+    [$sender, , $url] = requestAttachment();
+    config(['auth.guards.staff' => ['driver' => 'session', 'provider' => 'users']]);
+    testPanelProvider()->guards(['staff']);
+
+    $this->actingAs($sender, 'web')->get($url)->assertUnauthorized();
+    $this->actingAs($sender, 'staff')->get($url)->assertOk();
+});
+
 it('looks the id up in the configured attachment model', function () {
     [$sender, , $url] = requestAttachment();
     config(['wirechat.models.attachment' => HiddenAttachment::class]);

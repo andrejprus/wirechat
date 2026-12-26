@@ -4,6 +4,7 @@ namespace Wirechat\Wirechat\Livewire\Concerns;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Livewire\Attributes\Renderless;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 use Wirechat\Wirechat\Facades\Wirechat;
@@ -33,11 +34,16 @@ trait InteractsWithAttachmentDownloads
         $this->authorizeAttachmentDownload($attachment);
 
         $path = $attachment->file_path ?? $attachment->file_name;
-        $downloadName = $attachment->original_name
-            ?? $attachment->file_name
-            ?? basename($path);
+        $disk = Storage::disk($this->storageDisk());
+        abort_unless(filled($path) && $disk->exists($path), 404);
 
-        return Storage::disk($this->storageDisk())->download($path, $downloadName);
+        $name = $attachment->original_name ?: ($attachment->file_name ?: $path);
+        $downloadName = preg_replace('/[\x00-\x1f\x7f]/', '', Str::afterLast(str_replace('\\', '/', $name), '/'));
+        if (blank($downloadName) || in_array($downloadName, ['.', '..'], true)) {
+            $downloadName = 'attachment';
+        }
+
+        return $disk->download($path, $downloadName);
     }
 
     /**

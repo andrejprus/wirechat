@@ -17,7 +17,8 @@
                         : active);
                 },
                 fallbackOpener() {
-                    return document.getElementById('chatReturn');
+                    const host = this.$el.closest('[data-wc-widget]') ?? document;
+                    return host.querySelector('[dusk="return_to_home_button_dispatch"], #chatReturn');
                 },
                 holdFocusWhileSaving(event) {
                     // Livewire temporarily disables the button, which drops keyboard focus to the body.
@@ -50,7 +51,7 @@
 
     <div
         data-modal-type="ChatListDrawer"
-        id="chats-drawer"
+        id="chats-drawer{{ $embedded ? '-'.$this->getId() : '' }}"
         x-data="ChatListDrawer()"
         x-on:active-chat-list-drawer-component-changed.camel.window="onOpen($event)"
         x-on:close-chat-list-drawer.camel.window="onClose($event)"
@@ -58,7 +59,7 @@
         x-on:keydown.escape.stop="closeOnEscapeKey()"
         x-show="show"
         x-bind:data-wc-settings-window="show && settingsWindow ? '' : null"
-        x-bind:aria-modal="settingsWindow ? 'true' : null"
+        x-bind:aria-modal="show && settingsWindow ? 'true' : null"
         x-trap.inert.noscroll.noautofocus.noreturn="show && settingsWindow"
         {{-- WebKit does not focus a clicked button. Keep Enter on a search result anchored to the search field. --}}
         x-on:click.capture="if ($event.detail > 0) $event.target.closest('.wc-settings-page button')?.focus({ preventScroll: true })"
@@ -81,7 +82,7 @@
                 x-transition:leave-start="opacity-100 translate-x-0"
                 x-transition:leave-end="opacity-0 translate-x-full"
                 class="relative h-full w-full overflow-x-hidden transition-all"
-                id="chatsdrawer-container"
+                id="chatsdrawer-container{{ $embedded ? '-'.$this->getId() : '' }}"
             >
                 @foreach($drawerComponents as $id => $component)
                     <div

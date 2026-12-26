@@ -89,9 +89,10 @@ class Banned extends ModalComponent
 
     public function render()
     {
-        // Load the relations in one query each: a restored list comes without them.
-        $this->bannedMembers = new EloquentCollection(collect($this->bannedMembers)->all());
-        $this->bannedMembers = $this->bannedMembers->loadMissing('actions')
+        // A restored list comes without its relations. Load them in one query each.
+        /** @var EloquentCollection<int, Participant> $members */
+        $members = new EloquentCollection(collect($this->bannedMembers)->all());
+        $this->bannedMembers = $members->loadMissing('actions')
             ->filter(fn (Participant $participant): bool => $participant->isBannedByAdmin())
             ->values()
             ->loadMissing(['participantable', 'actions.actor.participantable']);

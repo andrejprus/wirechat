@@ -61,7 +61,11 @@ return new class extends Migration
         // gone, so SET NULL would scan every remaining message for each parent.
         // Exclude nulls even if ANALYZE saw a history with no replies. The
         // lookup disappears with the table, or rolls back if a host FK blocks it.
-        $connection->transaction(function () use ($schema, $table, $connection) {
+        // A deferred constraint may fail only on COMMIT, leaving SQLite in a
+        // transaction. Keep the original depth so we can undo this step alone.
+        $level = $connection->transactionLevel();
+        $connection->beginTransaction();
+        try {
             [$namespace, $name] = $schema->parseSchemaAndTable($table);
             $grammar = $connection->getQueryGrammar();
             $target = $grammar->wrapTable($name);
@@ -73,6 +77,11 @@ return new class extends Migration
 
             $connection->statement("create index {$prefix}{$index} on {$target} (reply_id) where reply_id is not null");
             $schema->dropIfExists($table);
-        });
+            $connection->commit();
+        } catch (Throwable $failure) {
+            $connection->rollBack($level);
+
+            throw $failure;
+        }
     }
 };

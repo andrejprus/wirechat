@@ -49,7 +49,8 @@
                 <div class="wc-settings-picture relative grid size-20 place-items-center overflow-hidden rounded-full bg-linear-to-br from-sky-400 to-blue-600 text-[28px] font-semibold text-white" aria-hidden="true">
                     {{ $initials }}
                     @if (filled($profileAvatar))
-                        <img src="{{ $profileAvatar }}" alt="" class="absolute inset-0 size-full object-cover" x-on:error="$el.hidden = true">
+                        <img wire:key="wc-settings-avatar-{{ md5((string) $profileAvatar) }}" src="{{ $profileAvatar }}"
+                            alt="" class="absolute inset-0 size-full object-cover" x-on:error="$el.hidden = true">
                     @endif
                 </div>
                 @isset ($profileEditor)

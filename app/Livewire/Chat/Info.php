@@ -9,6 +9,7 @@ use Wirechat\Wirechat\Livewire\Concerns\ModalComponent;
 use Wirechat\Wirechat\Livewire\Concerns\ReauthorizesDialog;
 use Wirechat\Wirechat\Livewire\Concerns\Widget;
 use Wirechat\Wirechat\Models\Conversation;
+use Wirechat\Wirechat\Support\Access;
 
 class Info extends ModalComponent
 {
@@ -33,8 +34,7 @@ class Info extends ModalComponent
         abort_unless(auth()->check(), 401);
         abort_unless($this->panel()->hasDeleteChatAction(), 403);
 
-        abort_unless(auth()->user()->belongsToConversation($this->conversation), 403);
-        abort_unless($this->conversation->isSelf() || $this->conversation->isPrivate(), 403, __('wirechat::errors.not_for_groups'));
+        $this->authorizeDialog();
 
         // delete conversation
         $this->conversation->deleteFor(auth()->user());
@@ -69,9 +69,7 @@ class Info extends ModalComponent
         abort_if(empty($this->conversation), 404);
 
         abort_unless(auth()->check(), 401);
-        abort_unless(auth()->user()->belongsToConversation($this->conversation), 403);
-
-        abort_if($this->conversation->isGroup(), 403, __('wirechat::chat.info.messages.invalid_conversation_type_error'));
+        $this->authorizeDialog();
 
         // load participants
         $this->conversation->load('participants.participantable');
@@ -95,6 +93,7 @@ class Info extends ModalComponent
     #[\Override]
     protected function authorizeDialog(): void
     {
-        abort_unless(auth()->user()->belongsToConversation($this->conversation), 403, __('wirechat::errors.resource_forbidden'));
+        abort_unless(Access::conversation(auth()->user(), 'viewChat', $this->conversation), 403, __('wirechat::errors.resource_forbidden'));
+        abort_if($this->conversation->isGroup(), 403, __('wirechat::chat.info.messages.invalid_conversation_type_error'));
     }
 }

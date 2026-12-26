@@ -1,6 +1,6 @@
 # 00 · Results and decisions
 
-**INCOMPLETE** · 26 December 2026. The standard test environment is Testbench on in-memory SQLite. The table sums one observation per workflow on each of two fixtures. This is a fixed basket of 44 operations, with no weighting by traffic.
+**COMPLETE_WITH_LIMITATIONS** · 26 December 2026. The standard test environment is Testbench on in-memory SQLite. The table sums one observation per workflow on each of two fixtures. This is a fixed basket of 44 operations, with no weighting by traffic.
 
 | Measure | Before | After | Change | Change % |
 | --- | --- | --- | --- | --- |
@@ -9,6 +9,8 @@
 | Rows returned by SELECTs | 1574 | 1341 | -233 | -14.80% |
 | Statements repeating the same bindings | 36 | 18 | -18 | -50.00% |
 | Repeated model identities | 323 | 88 | -235 | -72.76% |
+
+The primary comparison predates additional group policies. The [membership follow-up](16-participants.md) shows one fewer query for opening the list and one more for search, after those policies were integrated.
 
 The largest reductions came from combining message, reply and reaction authors, postponing the read graph until the final render, and reusing complete direct participants. The number of queries stayed level or fell in every scenario. Opening a full page of former members uses one more participant as a sentinel. HTML size grew in some screens while separate work updated the local application. [All 44 results](29-performance-comparison.md) include these costs and the timing reversals.
 

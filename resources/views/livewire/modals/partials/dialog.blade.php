@@ -5,7 +5,7 @@ titleId: null,
 opener: null,
 returnFocus: {},
 focusable: 'a[href], button:not([disabled]), input:not([type=hidden]):not([disabled]), textarea:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])',
-focusTimeout: null,
+focusObserver: null,
 generation: 0,
 closeOnEscape: false,
 closeOnEscapeIsForceful: false,
@@ -27,7 +27,7 @@ init() {
         if (!this.show) return;
         if (!id) {
             this.hide();
-        } else if (!this.entries[this.activeId]) {
+        } else if (!this.entries[this.activeId] || this.entries[this.activeId].retained) {
             this.activate(id, true);
         }
     });
@@ -37,7 +37,8 @@ destroy() {
 },
 cancelPending() {
     this.generation++;
-    clearTimeout(this.focusTimeout);
+    this.focusObserver?.disconnect();
+    this.focusObserver = null;
     this.stopTransition?.();
     this.stopSaving?.();
 },
@@ -48,11 +49,15 @@ onOpen(event) {
 },
 onClose(event) {
     const data = event.detail ?? {};
+    if (!data.force && event.target !== window && this.$el.contains(event.target)
+        && !this.$refs[this.activeId]?.contains(event.target)) return;
+
     if (this.entriesProperty === 'drawerComponents') {
         const widget = this.$el.closest('[data-wc-widget]');
         const source = event.target.closest?.('[data-wc-widget]');
+        const owner = data.widgetId ?? event.target.closest?.('[data-wc-widget-owner]')?.dataset?.wcWidgetOwner;
         if (source && source !== widget) return;
-        if (data.widgetId && data.widgetId !== widget?.getAttribute('wire:id')) return;
+        if (owner && owner !== widget?.getAttribute('wire:id')) return;
         if (data.panel && this.$wire.panel && this.$wire.panel !== data.panel) return;
     }
     this.closeDialog(data.force, data.skipPreviousModals, data.destroySkipped);
@@ -62,7 +67,8 @@ closingModal(eventName) {
     if (!this.show || !entry) return false;
 
     const params = { id: this.activeId, closing: true };
-    Livewire.dispatchTo(entry.name, eventName, params);
+    const child = this.$refs[this.activeId]?.firstElementChild?.getAttribute('wire:id');
+    if (child) Livewire.find(child)?.$dispatchSelf(eventName, params);
     return params.closing;
 },
 closeOnEscapeKey() {
@@ -86,11 +92,8 @@ closeDialog(force = false, skipPreviousModals = 0, destroySkipped = false) {
 
     const skip = Number.isSafeInteger(skipPreviousModals) ? Math.max(0, skipPreviousModals) : 0;
     const previous = force ? null : this.componentHistory.at(-1 - skip) ?? null;
-    if (previous) {
-        this.activate(previous, true);
-    } else {
-        this.hide();
-    }
+    // Reveal a previous child only after the server has rechecked its viewer.
+    if (!previous) this.hide();
     // One id-checked operation replaces a destroy followed by a delayed reset.
     this.$wire.returnToDialog(id, previous, destroySkipped === true);
 },
@@ -109,6 +112,9 @@ activate(id, back = false) {
     this.show = true;
     this.activeId = id;
     this.titleId = null;
+    for (const key of Object.keys(this.returnFocus)) {
+        if (!this.entries[key] || this.entries[key].retained) delete this.returnFocus[key];
+    }
 
     const attributes = entry.modalAttributes;
     this.closeOnEscape = attributes.closeOnEscape ?? false;
@@ -119,27 +125,38 @@ activate(id, back = false) {
 },
 focusComponent(id, setting = null) {
     const generation = this.generation;
-    this.$nextTick(() => {
-        if (generation !== this.generation) return;
-        this.focusTimeout = setTimeout(() => {
-            const root = this.$refs[id];
-            if (generation !== this.generation || !root?.isConnected || this.activeId !== id) return;
+    const focus = () => {
+        if (generation !== this.generation || this.activeId !== id) return;
+        const root = this.$refs[id];
+        if (!root?.isConnected) return;
 
-            this.titleId = root.querySelector('[data-wc-dialog-title]')?.id ?? null;
-
-            const row = setting && [...root.querySelectorAll('[data-wc-setting]')]
-                .find(item => item.dataset.wcSetting === setting);
-            if (row) {
-                row.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-                (row.querySelector(this.focusable) ?? row).focus({ preventScroll: true });
-                return;
+        // x-show can keep the incoming page hidden for another frame.
+        // Wait for layout before deciding whether the previous control is visible.
+        if (root.offsetWidth === 0 && root.offsetHeight === 0) {
+            if (!this.focusObserver) {
+                this.focusObserver = new ResizeObserver(focus);
+                this.focusObserver.observe(root);
             }
+            return;
+        }
 
-            const previous = this.returnFocus[id];
-            const target = previous?.isConnected ? previous : (root.querySelector('[autofocus]') ?? root.querySelector(this.focusable));
-            target?.focus({ preventScroll: true });
-        }, 60);
-    });
+        this.focusObserver?.disconnect();
+        this.focusObserver = null;
+        this.titleId = root.querySelector('[data-wc-dialog-title]')?.id ?? null;
+
+        const row = setting && [...root.querySelectorAll('[data-wc-setting]')]
+            .find(item => item.dataset.wcSetting === setting);
+        if (row) {
+            row.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+            (row.querySelector(this.focusable) ?? row).focus({ preventScroll: true });
+            return;
+        }
+
+        const previous = this.returnFocus[id];
+        const target = previous?.getClientRects().length ? previous : (root.querySelector('[autofocus]') ?? root.querySelector(this.focusable));
+        (target ?? this.$el).focus({ preventScroll: true });
+    };
+    this.$nextTick(focus);
 },
 hide() {
     this.cancelPending();

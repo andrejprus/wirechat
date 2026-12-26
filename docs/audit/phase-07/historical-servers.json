@@ -1,0 +1,804 @@
+{
+  "mysql": {
+    "legacy_reference": "3d85a450ae0af010e343eac59ffe7d73badde26e",
+    "engine": "mysql",
+    "cases": {
+      "v060-populated": {
+        "seed": {
+          "people": 8,
+          "read": 2,
+          "cleared": 2,
+          "deleted": 1,
+          "soft_deleted": 1,
+          "requests": [
+            "dismissed",
+            "pending"
+          ]
+        },
+        "original_rows": {
+          "actions": 2,
+          "attachments": 1,
+          "conversations": 7,
+          "groups": 1,
+          "invites": 1,
+          "join_requests": 1,
+          "message_requests": 2,
+          "messages": 38,
+          "participants": 15,
+          "settings": 1
+        },
+        "logical_before": {
+          "users": 8,
+          "chat_memberships": 15,
+          "visible_ids_sha256": "9aafbad634f9c6f48cb6adb257edddd7ab3e405340cce3254f693b85e15a5044",
+          "unread_sha256": "b772b3ba48cbfabdea697bf9bf80890ce9f713f57f5777caba5aa9a49c48d4ce",
+          "total_unread": 24,
+          "decoded_bodies_sha256": "ff6714921e3750ce90bca48afaeb31b14deaf0583932f5002a2c903e6439a59b",
+          "attachment_accessible": true
+        },
+        "before": {
+          "ledger": 10,
+          "tables": 10,
+          "columns": 116,
+          "primary": 10,
+          "unique": 3,
+          "references": 5,
+          "indexes": 35,
+          "foreign_key_violations": 0,
+          "integrity": "ok",
+          "shape": "7a0913cf2c5915e8b77cf813f9c0cdb9c6da0bdf69d6962ce8961cce0bd5a77a"
+        },
+        "host_tables": [
+          "consumers",
+          "migrations"
+        ],
+        "preserved_files": {
+          "migrations": 10,
+          "config": 1,
+          "views": 0
+        },
+        "applied": [
+          "2026_12_25_000001_create_wirechat_message_reactions_table",
+          "2026_12_25_000002_add_wirechat_performance_indexes",
+          "2026_12_25_000003_add_wirechat_lookup_indexes",
+          "2026_12_26_000002_add_wirechat_group_lookup_indexes"
+        ],
+        "after": {
+          "ledger": 14,
+          "tables": 11,
+          "columns": 122,
+          "primary": 11,
+          "unique": 4,
+          "references": 7,
+          "indexes": 43,
+          "foreign_key_violations": 0,
+          "integrity": "ok",
+          "shape": "84e732bfd9d55ae733a3a3fc2b4062c24812150f3be6d442c0b438c3003d5c84"
+        },
+        "marked_before": 0,
+        "marked_after": 6,
+        "prefix": "wirechat_",
+        "conversation_key_type": "int",
+        "versions": {
+          "mysql": "8.4.13",
+          "php": "8.6.0",
+          "laravel": "13.49.0"
+        },
+        "preserved": {
+          "keys": "82a027a63eaf51ba32a5aa26464d38c03cf75b455e23a49ee369b00962d3ce2d",
+          "data": "8d9306920f174dd25d1baac7b0a09ece303eef66fc7157cba3a32e2cf046d27d",
+          "ddl": "742c7aa07f8086b2fedf0a4507806e7d0d8ac7d7628e694d6be588f0a067d210"
+        },
+        "logical_after": {
+          "users": 8,
+          "chat_memberships": 15,
+          "visible_ids_sha256": "9aafbad634f9c6f48cb6adb257edddd7ab3e405340cce3254f693b85e15a5044",
+          "unread_sha256": "b772b3ba48cbfabdea697bf9bf80890ce9f713f57f5777caba5aa9a49c48d4ce",
+          "total_unread": 24,
+          "decoded_bodies_sha256": "ff6714921e3750ce90bca48afaeb31b14deaf0583932f5002a2c903e6439a59b",
+          "attachment_accessible": true
+        },
+        "rollback": {
+          "ledger": 13,
+          "tables": 11,
+          "columns": 122,
+          "primary": 11,
+          "unique": 4,
+          "references": 7,
+          "indexes": 41,
+          "foreign_key_violations": 0,
+          "integrity": "ok",
+          "shape": "bd8d1d74ce33fa4a59787bae78e4fc674ebc5b7699e311c9fe99f9429fe30e76"
+        },
+        "marked_rollback": 4,
+        "old_code_on_upgraded_schema": true,
+        "feature_rollback": {
+          "reaction_rows_before": 1,
+          "reaction_rows_reinstalled": 0
+        },
+        "smoke": {
+          "new_group_visible": true,
+          "message_visible": true,
+          "unread": 1,
+          "panel": "test"
+        },
+        "post_write": {
+          "ledger": 14,
+          "tables": 11,
+          "columns": 122,
+          "primary": 11,
+          "unique": 4,
+          "references": 7,
+          "indexes": 43,
+          "foreign_key_violations": 0,
+          "integrity": "ok",
+          "shape": "84e732bfd9d55ae733a3a3fc2b4062c24812150f3be6d442c0b438c3003d5c84"
+        }
+      },
+      "v060-uuid": {
+        "seed": {
+          "people": 8,
+          "read": 2,
+          "cleared": 2,
+          "deleted": 1,
+          "soft_deleted": 1,
+          "requests": [
+            "pending",
+            "pending"
+          ],
+          "historical_dismissal_sqlstate": "22007"
+        },
+        "original_rows": {
+          "actions": 2,
+          "attachments": 1,
+          "conversations": 8,
+          "groups": 1,
+          "invites": 1,
+          "join_requests": 1,
+          "message_requests": 2,
+          "messages": 38,
+          "participants": 16,
+          "settings": 1
+        },
+        "logical_before": {
+          "users": 8,
+          "chat_memberships": 16,
+          "visible_ids_sha256": "e7f2d284c7c1c26e02c8b15562beadf26fa1df78891e14e537eb0bb46c3d98f0",
+          "unread_sha256": "01a8e957192bb4b627c417a1e1d81885a189b4fcb26122452b71abd7b3c32d3b",
+          "total_unread": 24,
+          "decoded_bodies_sha256": "ff6714921e3750ce90bca48afaeb31b14deaf0583932f5002a2c903e6439a59b",
+          "attachment_accessible": true
+        },
+        "before": {
+          "ledger": 10,
+          "tables": 10,
+          "columns": 116,
+          "primary": 10,
+          "unique": 3,
+          "references": 5,
+          "indexes": 35,
+          "foreign_key_violations": 0,
+          "integrity": "ok",
+          "shape": "8ebb80b4a06dce398d555f6b7f2fa306b1ef5de918c1bcf897a06eec7b455399"
+        },
+        "host_tables": [
+          "consumers",
+          "migrations"
+        ],
+        "preserved_files": {
+          "migrations": 10,
+          "config": 1,
+          "views": 0
+        },
+        "applied": [
+          "2026_12_25_000001_create_wirechat_message_reactions_table",
+          "2026_12_25_000002_add_wirechat_performance_indexes",
+          "2026_12_25_000003_add_wirechat_lookup_indexes",
+          "2026_12_26_000002_add_wirechat_group_lookup_indexes"
+        ],
+        "after": {
+          "ledger": 14,
+          "tables": 11,
+          "columns": 122,
+          "primary": 11,
+          "unique": 4,
+          "references": 7,
+          "indexes": 43,
+          "foreign_key_violations": 0,
+          "integrity": "ok",
+          "shape": "c9cc06b0ad5ce6c5b338c52846dfb91cbfd2726e32d188d5d444acddcee25f97"
+        },
+        "marked_before": 0,
+        "marked_after": 6,
+        "prefix": "wirechat_",
+        "conversation_key_type": "string",
+        "versions": {
+          "mysql": "8.4.13",
+          "php": "8.6.0",
+          "laravel": "13.49.0"
+        },
+        "preserved": {
+          "keys": "4f69e38fa450ab96fe4cba2040ee53c83efc95a7a390f4d85a596cf94c3fdf17",
+          "data": "813d214e1d9e06df23c759d1bcbf02b24b8bed09c2d73c4180560735fa3ce551",
+          "ddl": "b5ee9ab0cb3096626c03675c926790f98843c117f1b0b644881fda3575301b05"
+        },
+        "logical_after": {
+          "users": 8,
+          "chat_memberships": 16,
+          "visible_ids_sha256": "e7f2d284c7c1c26e02c8b15562beadf26fa1df78891e14e537eb0bb46c3d98f0",
+          "unread_sha256": "01a8e957192bb4b627c417a1e1d81885a189b4fcb26122452b71abd7b3c32d3b",
+          "total_unread": 24,
+          "decoded_bodies_sha256": "ff6714921e3750ce90bca48afaeb31b14deaf0583932f5002a2c903e6439a59b",
+          "attachment_accessible": true
+        },
+        "rollback": {
+          "ledger": 13,
+          "tables": 11,
+          "columns": 122,
+          "primary": 11,
+          "unique": 4,
+          "references": 7,
+          "indexes": 41,
+          "foreign_key_violations": 0,
+          "integrity": "ok",
+          "shape": "425626cdb730248b8d86ed01a875df8cd2fb8fba5f109747fee160b44fdc78ff"
+        },
+        "marked_rollback": 4,
+        "smoke": {
+          "new_group_visible": true,
+          "message_visible": true,
+          "unread": 1,
+          "panel": "test",
+          "retried_dismissal": true
+        },
+        "post_write": {
+          "ledger": 14,
+          "tables": 11,
+          "columns": 122,
+          "primary": 11,
+          "unique": 4,
+          "references": 7,
+          "indexes": 43,
+          "foreign_key_violations": 0,
+          "integrity": "ok",
+          "shape": "c9cc06b0ad5ce6c5b338c52846dfb91cbfd2726e32d188d5d444acddcee25f97"
+        }
+      }
+    },
+    "source_sha256": "a89f1a9a60d69b1379d25dc4dc0ccdca343c5beeb866958d8c6a8de5a88a47ea"
+  },
+  "mariadb": {
+    "legacy_reference": "3d85a450ae0af010e343eac59ffe7d73badde26e",
+    "engine": "mariadb",
+    "cases": {
+      "v060-populated": {
+        "seed": {
+          "people": 8,
+          "read": 2,
+          "cleared": 2,
+          "deleted": 1,
+          "soft_deleted": 1,
+          "requests": [
+            "dismissed",
+            "pending"
+          ]
+        },
+        "original_rows": {
+          "actions": 2,
+          "attachments": 1,
+          "conversations": 7,
+          "groups": 1,
+          "invites": 1,
+          "join_requests": 1,
+          "message_requests": 2,
+          "messages": 38,
+          "participants": 15,
+          "settings": 1
+        },
+        "logical_before": {
+          "users": 8,
+          "chat_memberships": 15,
+          "visible_ids_sha256": "9aafbad634f9c6f48cb6adb257edddd7ab3e405340cce3254f693b85e15a5044",
+          "unread_sha256": "b772b3ba48cbfabdea697bf9bf80890ce9f713f57f5777caba5aa9a49c48d4ce",
+          "total_unread": 24,
+          "decoded_bodies_sha256": "ff6714921e3750ce90bca48afaeb31b14deaf0583932f5002a2c903e6439a59b",
+          "attachment_accessible": true
+        },
+        "before": {
+          "ledger": 10,
+          "tables": 10,
+          "columns": 116,
+          "primary": 10,
+          "unique": 3,
+          "references": 5,
+          "indexes": 35,
+          "foreign_key_violations": 0,
+          "integrity": "ok",
+          "shape": "d103d8818b24b91293dce9d431b7fb482a5ad4d66a17c84f5ea29a9b181e0f33"
+        },
+        "host_tables": [
+          "consumers",
+          "migrations"
+        ],
+        "preserved_files": {
+          "migrations": 10,
+          "config": 1,
+          "views": 0
+        },
+        "applied": [
+          "2026_12_25_000001_create_wirechat_message_reactions_table",
+          "2026_12_25_000002_add_wirechat_performance_indexes",
+          "2026_12_25_000003_add_wirechat_lookup_indexes",
+          "2026_12_26_000002_add_wirechat_group_lookup_indexes"
+        ],
+        "after": {
+          "ledger": 14,
+          "tables": 11,
+          "columns": 122,
+          "primary": 11,
+          "unique": 4,
+          "references": 7,
+          "indexes": 43,
+          "foreign_key_violations": 0,
+          "integrity": "ok",
+          "shape": "82bae4c72dbcfd4477da6f21ac62525253dc8997a8953ed625dc564503129231"
+        },
+        "marked_before": 0,
+        "marked_after": 6,
+        "prefix": "wirechat_",
+        "conversation_key_type": "int",
+        "versions": {
+          "mariadb": "11.8.9",
+          "php": "8.6.0",
+          "laravel": "13.49.0"
+        },
+        "preserved": {
+          "keys": "82a027a63eaf51ba32a5aa26464d38c03cf75b455e23a49ee369b00962d3ce2d",
+          "data": "cdc69f71d101442df8bf234f528412b308eb2ef3048036f8c1d8ba1195f26dc4",
+          "ddl": "11c640ee8c119b506b65057ef5626cc85c31bd88fd0c7fd2103efbc151226a7f"
+        },
+        "logical_after": {
+          "users": 8,
+          "chat_memberships": 15,
+          "visible_ids_sha256": "9aafbad634f9c6f48cb6adb257edddd7ab3e405340cce3254f693b85e15a5044",
+          "unread_sha256": "b772b3ba48cbfabdea697bf9bf80890ce9f713f57f5777caba5aa9a49c48d4ce",
+          "total_unread": 24,
+          "decoded_bodies_sha256": "ff6714921e3750ce90bca48afaeb31b14deaf0583932f5002a2c903e6439a59b",
+          "attachment_accessible": true
+        },
+        "rollback": {
+          "ledger": 13,
+          "tables": 11,
+          "columns": 122,
+          "primary": 11,
+          "unique": 4,
+          "references": 7,
+          "indexes": 41,
+          "foreign_key_violations": 0,
+          "integrity": "ok",
+          "shape": "8ba01c7d78fa3b69462c43267ad25de085d0c073559f6832a4b37021df9b8298"
+        },
+        "marked_rollback": 4,
+        "old_code_on_upgraded_schema": true,
+        "feature_rollback": {
+          "reaction_rows_before": 1,
+          "reaction_rows_reinstalled": 0
+        },
+        "smoke": {
+          "new_group_visible": true,
+          "message_visible": true,
+          "unread": 1,
+          "panel": "test"
+        },
+        "post_write": {
+          "ledger": 14,
+          "tables": 11,
+          "columns": 122,
+          "primary": 11,
+          "unique": 4,
+          "references": 7,
+          "indexes": 43,
+          "foreign_key_violations": 0,
+          "integrity": "ok",
+          "shape": "82bae4c72dbcfd4477da6f21ac62525253dc8997a8953ed625dc564503129231"
+        }
+      },
+      "v060-uuid": {
+        "seed": {
+          "people": 8,
+          "read": 2,
+          "cleared": 2,
+          "deleted": 1,
+          "soft_deleted": 1,
+          "requests": [
+            "dismissed",
+            "pending"
+          ]
+        },
+        "original_rows": {
+          "actions": 2,
+          "attachments": 1,
+          "conversations": 7,
+          "groups": 1,
+          "invites": 1,
+          "join_requests": 1,
+          "message_requests": 2,
+          "messages": 38,
+          "participants": 15,
+          "settings": 1
+        },
+        "logical_before": {
+          "users": 8,
+          "chat_memberships": 15,
+          "visible_ids_sha256": "37587457299393b4d28c9fe1685e18e15b5ab79748b0598ba7cbb16f3af4c1cc",
+          "unread_sha256": "7e1d395879bb84b0aa07f5feb724ec3652f114abd7cfb1ffd1b2a175f5b5548d",
+          "total_unread": 24,
+          "decoded_bodies_sha256": "ff6714921e3750ce90bca48afaeb31b14deaf0583932f5002a2c903e6439a59b",
+          "attachment_accessible": true
+        },
+        "before": {
+          "ledger": 10,
+          "tables": 10,
+          "columns": 116,
+          "primary": 10,
+          "unique": 3,
+          "references": 5,
+          "indexes": 35,
+          "foreign_key_violations": 0,
+          "integrity": "ok",
+          "shape": "df79dc27a460c29d1418adabbdee262e8cf2e76e84bfe2c264daf1eb81e52a60"
+        },
+        "host_tables": [
+          "consumers",
+          "migrations"
+        ],
+        "preserved_files": {
+          "migrations": 10,
+          "config": 1,
+          "views": 0
+        },
+        "applied": [
+          "2026_12_25_000001_create_wirechat_message_reactions_table",
+          "2026_12_25_000002_add_wirechat_performance_indexes",
+          "2026_12_25_000003_add_wirechat_lookup_indexes",
+          "2026_12_26_000002_add_wirechat_group_lookup_indexes"
+        ],
+        "after": {
+          "ledger": 14,
+          "tables": 11,
+          "columns": 122,
+          "primary": 11,
+          "unique": 4,
+          "references": 7,
+          "indexes": 43,
+          "foreign_key_violations": 0,
+          "integrity": "ok",
+          "shape": "a4665f1edac2acc6b23cc59df4aa4b2e54a8a09185ca3ea1ca8fdb41ba49eec0"
+        },
+        "marked_before": 0,
+        "marked_after": 6,
+        "prefix": "wirechat_",
+        "conversation_key_type": "string",
+        "versions": {
+          "mariadb": "11.8.9",
+          "php": "8.6.0",
+          "laravel": "13.49.0"
+        },
+        "preserved": {
+          "keys": "3dbbe3badcab1e0256e0a284f36c0e816bb125c1b9890fd94b686ca767adbffa",
+          "data": "b31dd071541b39847f651b98ec7fb8185df89201fda4a892094ff8b7e24d60c5",
+          "ddl": "609467872f061128898c4cf0fc1e945aa529f420ef91a180f23ff02999c754ba"
+        },
+        "logical_after": {
+          "users": 8,
+          "chat_memberships": 15,
+          "visible_ids_sha256": "37587457299393b4d28c9fe1685e18e15b5ab79748b0598ba7cbb16f3af4c1cc",
+          "unread_sha256": "7e1d395879bb84b0aa07f5feb724ec3652f114abd7cfb1ffd1b2a175f5b5548d",
+          "total_unread": 24,
+          "decoded_bodies_sha256": "ff6714921e3750ce90bca48afaeb31b14deaf0583932f5002a2c903e6439a59b",
+          "attachment_accessible": true
+        },
+        "rollback": {
+          "ledger": 13,
+          "tables": 11,
+          "columns": 122,
+          "primary": 11,
+          "unique": 4,
+          "references": 7,
+          "indexes": 41,
+          "foreign_key_violations": 0,
+          "integrity": "ok",
+          "shape": "cbd3f49534ffdc0f1c7acb1bce058c3118d2f115914441328266af6ace528d89"
+        },
+        "marked_rollback": 4,
+        "smoke": {
+          "new_group_visible": true,
+          "message_visible": true,
+          "unread": 1,
+          "panel": "test"
+        },
+        "post_write": {
+          "ledger": 14,
+          "tables": 11,
+          "columns": 122,
+          "primary": 11,
+          "unique": 4,
+          "references": 7,
+          "indexes": 43,
+          "foreign_key_violations": 0,
+          "integrity": "ok",
+          "shape": "a4665f1edac2acc6b23cc59df4aa4b2e54a8a09185ca3ea1ca8fdb41ba49eec0"
+        }
+      }
+    },
+    "source_sha256": "a89f1a9a60d69b1379d25dc4dc0ccdca343c5beeb866958d8c6a8de5a88a47ea"
+  },
+  "pgsql": {
+    "legacy_reference": "3d85a450ae0af010e343eac59ffe7d73badde26e",
+    "engine": "pgsql",
+    "cases": {
+      "v060-populated": {
+        "seed": {
+          "people": 8,
+          "read": 2,
+          "cleared": 2,
+          "deleted": 1,
+          "soft_deleted": 1,
+          "requests": [
+            "dismissed",
+            "pending"
+          ]
+        },
+        "original_rows": {
+          "actions": 2,
+          "attachments": 1,
+          "conversations": 7,
+          "groups": 1,
+          "invites": 1,
+          "join_requests": 1,
+          "message_requests": 2,
+          "messages": 38,
+          "participants": 15,
+          "settings": 1
+        },
+        "logical_before": {
+          "users": 8,
+          "chat_memberships": 15,
+          "visible_ids_sha256": "9aafbad634f9c6f48cb6adb257edddd7ab3e405340cce3254f693b85e15a5044",
+          "unread_sha256": "b772b3ba48cbfabdea697bf9bf80890ce9f713f57f5777caba5aa9a49c48d4ce",
+          "total_unread": 24,
+          "decoded_bodies_sha256": "ff6714921e3750ce90bca48afaeb31b14deaf0583932f5002a2c903e6439a59b",
+          "attachment_accessible": true
+        },
+        "before": {
+          "ledger": 10,
+          "tables": 10,
+          "columns": 116,
+          "primary": 10,
+          "unique": 3,
+          "references": 5,
+          "indexes": 33,
+          "foreign_key_violations": 0,
+          "integrity": "ok",
+          "shape": "5009322991c25a278d74c21ae94ebc1ca57458c6cd016e92c48abc0cc897ed47"
+        },
+        "host_tables": [
+          "consumers",
+          "migrations"
+        ],
+        "preserved_files": {
+          "migrations": 10,
+          "config": 1,
+          "views": 0
+        },
+        "applied": [
+          "2026_12_25_000001_create_wirechat_message_reactions_table",
+          "2026_12_25_000002_add_wirechat_performance_indexes",
+          "2026_12_25_000003_add_wirechat_lookup_indexes",
+          "2026_12_26_000002_add_wirechat_group_lookup_indexes"
+        ],
+        "after": {
+          "ledger": 14,
+          "tables": 11,
+          "columns": 122,
+          "primary": 11,
+          "unique": 4,
+          "references": 7,
+          "indexes": 43,
+          "foreign_key_violations": 0,
+          "integrity": "ok",
+          "shape": "deb97bf2fe31b3c0e51c7916db342022e27202c80b959717a6e0984c04457ee8"
+        },
+        "marked_before": 0,
+        "marked_after": 9,
+        "prefix": "wirechat_",
+        "conversation_key_type": "int",
+        "versions": {
+          "pgsql": "17.2",
+          "php": "8.6.0",
+          "laravel": "13.49.0"
+        },
+        "preserved": {
+          "keys": "82a027a63eaf51ba32a5aa26464d38c03cf75b455e23a49ee369b00962d3ce2d",
+          "data": "627c426ba8ad6591523870e0f0e9186fb6cc2dbb7225c8ce89692a9cfba379fd",
+          "ddl": "68b45014c91706100ea2bfb47796e1334ebb1ef8774825c207dc747ad25112ce"
+        },
+        "logical_after": {
+          "users": 8,
+          "chat_memberships": 15,
+          "visible_ids_sha256": "9aafbad634f9c6f48cb6adb257edddd7ab3e405340cce3254f693b85e15a5044",
+          "unread_sha256": "b772b3ba48cbfabdea697bf9bf80890ce9f713f57f5777caba5aa9a49c48d4ce",
+          "total_unread": 24,
+          "decoded_bodies_sha256": "ff6714921e3750ce90bca48afaeb31b14deaf0583932f5002a2c903e6439a59b",
+          "attachment_accessible": true
+        },
+        "rollback": {
+          "ledger": 13,
+          "tables": 11,
+          "columns": 122,
+          "primary": 11,
+          "unique": 4,
+          "references": 7,
+          "indexes": 41,
+          "foreign_key_violations": 0,
+          "integrity": "ok",
+          "shape": "201145b9859da4d249efe9655c1985deb2476229f959936db0d7598526279af8"
+        },
+        "marked_rollback": 7,
+        "old_code_on_upgraded_schema": true,
+        "feature_rollback": {
+          "reaction_rows_before": 1,
+          "reaction_rows_reinstalled": 0
+        },
+        "smoke": {
+          "new_group_visible": true,
+          "message_visible": true,
+          "unread": 1,
+          "panel": "test"
+        },
+        "post_write": {
+          "ledger": 14,
+          "tables": 11,
+          "columns": 122,
+          "primary": 11,
+          "unique": 4,
+          "references": 7,
+          "indexes": 43,
+          "foreign_key_violations": 0,
+          "integrity": "ok",
+          "shape": "deb97bf2fe31b3c0e51c7916db342022e27202c80b959717a6e0984c04457ee8"
+        }
+      },
+      "v060-uuid": {
+        "seed": {
+          "people": 8,
+          "read": 2,
+          "cleared": 2,
+          "deleted": 1,
+          "soft_deleted": 1,
+          "requests": [
+            "pending",
+            "pending"
+          ],
+          "historical_dismissal_sqlstate": "22P02"
+        },
+        "original_rows": {
+          "actions": 2,
+          "attachments": 1,
+          "conversations": 8,
+          "groups": 1,
+          "invites": 1,
+          "join_requests": 1,
+          "message_requests": 2,
+          "messages": 38,
+          "participants": 16,
+          "settings": 1
+        },
+        "logical_before": {
+          "users": 8,
+          "chat_memberships": 16,
+          "visible_ids_sha256": "423589b6ea31f691437c2a07764029f29ed0ae425f8815eda4933ffb67a728be",
+          "unread_sha256": "2df9fd4827ccbb67790a5b27cbaebd33e5959535040abdcd72c5f329a5a67edf",
+          "total_unread": 24,
+          "decoded_bodies_sha256": "ff6714921e3750ce90bca48afaeb31b14deaf0583932f5002a2c903e6439a59b",
+          "attachment_accessible": true
+        },
+        "before": {
+          "ledger": 10,
+          "tables": 10,
+          "columns": 116,
+          "primary": 10,
+          "unique": 3,
+          "references": 5,
+          "indexes": 33,
+          "foreign_key_violations": 0,
+          "integrity": "ok",
+          "shape": "c64e832744ca595aece3b9e8569a506efae96fd4985cae7029b566e7ddc4dd0a"
+        },
+        "host_tables": [
+          "consumers",
+          "migrations"
+        ],
+        "preserved_files": {
+          "migrations": 10,
+          "config": 1,
+          "views": 0
+        },
+        "applied": [
+          "2026_12_25_000001_create_wirechat_message_reactions_table",
+          "2026_12_25_000002_add_wirechat_performance_indexes",
+          "2026_12_25_000003_add_wirechat_lookup_indexes",
+          "2026_12_26_000002_add_wirechat_group_lookup_indexes"
+        ],
+        "after": {
+          "ledger": 14,
+          "tables": 11,
+          "columns": 122,
+          "primary": 11,
+          "unique": 4,
+          "references": 7,
+          "indexes": 43,
+          "foreign_key_violations": 0,
+          "integrity": "ok",
+          "shape": "d3270dea0cf1f96f69c9386e74419ef2b6ac20e79a76757ccfd70dd99e5c7e6b"
+        },
+        "marked_before": 0,
+        "marked_after": 9,
+        "prefix": "wirechat_",
+        "conversation_key_type": "string",
+        "versions": {
+          "pgsql": "17.2",
+          "php": "8.6.0",
+          "laravel": "13.49.0"
+        },
+        "preserved": {
+          "keys": "bd69cdd8b4a4072d92e5d4a4e1801877d4d7fb7c02bd195827883d971c419ec2",
+          "data": "87fd390c487fbe5258a55677279e07783426d0b408f3c147a92f524b45091588",
+          "ddl": "1d72a382fc462090ca15c3008379e291f1a550aca24e53f016d250e28ce8d8de"
+        },
+        "logical_after": {
+          "users": 8,
+          "chat_memberships": 16,
+          "visible_ids_sha256": "423589b6ea31f691437c2a07764029f29ed0ae425f8815eda4933ffb67a728be",
+          "unread_sha256": "2df9fd4827ccbb67790a5b27cbaebd33e5959535040abdcd72c5f329a5a67edf",
+          "total_unread": 24,
+          "decoded_bodies_sha256": "ff6714921e3750ce90bca48afaeb31b14deaf0583932f5002a2c903e6439a59b",
+          "attachment_accessible": true
+        },
+        "rollback": {
+          "ledger": 13,
+          "tables": 11,
+          "columns": 122,
+          "primary": 11,
+          "unique": 4,
+          "references": 7,
+          "indexes": 41,
+          "foreign_key_violations": 0,
+          "integrity": "ok",
+          "shape": "2368e9884281a99b73d40ca482048305ddbb5b42f54bbc7f45667ce574f2bcbb"
+        },
+        "marked_rollback": 7,
+        "smoke": {
+          "new_group_visible": true,
+          "message_visible": true,
+          "unread": 1,
+          "panel": "test",
+          "retried_dismissal": true
+        },
+        "post_write": {
+          "ledger": 14,
+          "tables": 11,
+          "columns": 122,
+          "primary": 11,
+          "unique": 4,
+          "references": 7,
+          "indexes": 43,
+          "foreign_key_violations": 0,
+          "integrity": "ok",
+          "shape": "d3270dea0cf1f96f69c9386e74419ef2b6ac20e79a76757ccfd70dd99e5c7e6b"
+        }
+      }
+    },
+    "source_sha256": "a89f1a9a60d69b1379d25dc4dc0ccdca343c5beeb866958d8c6a8de5a88a47ea"
+  }
+}

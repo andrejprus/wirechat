@@ -6,6 +6,7 @@ use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Query\Builder as Query;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Message;
@@ -45,14 +46,57 @@ final readonly class UnreadMessages
         return $history;
     }
 
+    /** @return Builder<Participant> */
+    private function markers(): Builder
+    {
+        return Wirechat::participantModelClass()::query()
+            ->where('participantable_id', $this->reader->getKey())
+            ->where('participantable_type', $this->reader->getMorphClass());
+    }
+
+    /**
+     * The unique membership identifies at most one active marker per conversation.
+     * Branch there so a known timestamp bounds the history index before visibility
+     * checks. Never-read members can also see messages with a NULL created_at.
+     */
+    public function forList(bool $indicator): Query
+    {
+        $messages = Wirechat::messageModelTable();
+        $participants = Wirechat::participantModelTable();
+        $marker = $participants.'.conversation_read_at';
+        $history = Wirechat::messageModelClass()::query()
+            ->whereIsNotOwnedBy($this->reader)
+            ->whereColumn($messages.'.conversation_id', $participants.'.conversation_id');
+        if ($indicator) {
+            if ($history->getConnection()->getDriverName() === 'mysql') {
+                // This key is constant for each marker. Keep MySQL's backward scan.
+                $history->orderByDesc($messages.'.conversation_id');
+            }
+            $history->selectRaw('1')->orderByDesc($messages.'.created_at')->limit(1);
+        } else {
+            $history->selectRaw(MessageHistory::mysqlIndexHint($history).'count(*)');
+        }
+
+        // Freeze the same global scopes and their bindings for both branches.
+        $all = $history->toBase();
+        $tail = (clone $all)->whereColumn($messages.'.created_at', '>', $marker);
+        $column = $all->getGrammar()->wrap($marker);
+        $value = $this->markers()
+            ->whereColumn($participants.'.conversation_id', Wirechat::conversationModelTable().'.id')
+            ->selectRaw(
+                'case when '.$column.' is null then ('.$all->toSql().') else ('.$tail->toSql().') end',
+                [...$all->getBindings(), ...$tail->getBindings()]
+            )->toBase();
+
+        // A missing active membership returns NULL for the indicator and zero for the count.
+        return $indicator ? $value : $value->newQuery()->selectRaw('coalesce(('.$value->toSql().'), 0)', $value->getBindings());
+    }
+
     /** @return Builder<Message> Fresh query for a list subquery or the total across all conversations. */
     public function forAggregate(): Builder
     {
         $messagesTable = Wirechat::messageModelTable();
-        $markers = Wirechat::participantModelClass()::query()
-            ->select('conversation_id', 'conversation_read_at')
-            ->where('participantable_id', $this->reader->getKey())
-            ->where('participantable_type', $this->reader->getMorphClass());
+        $markers = $this->markers()->select('conversation_id', 'conversation_read_at');
 
         return Wirechat::messageModelClass()::query()
             ->joinSub($markers, 'auth_participant', function ($join) use ($messagesTable) {

@@ -3,7 +3,6 @@
 namespace Wirechat\Wirechat\Livewire\Concerns;
 
 use Livewire\Attributes\Locked;
-use Wirechat\Wirechat\Livewire\Chat\Chats;
 use Wirechat\Wirechat\Models\Conversation;
 
 /**
@@ -25,6 +24,12 @@ trait Widget
     public function isWidget(): bool
     {
         return $this->widget;
+    }
+
+    /** Keep full-page selectors and distinguish the same dialog in two widgets. */
+    protected function wirechatElementId(string $id): string
+    {
+        return $this->isWidget() ? $id.'-'.$this->getId() : $id;
     }
 
     /**
@@ -109,7 +114,7 @@ trait Widget
      */
     public function openChat(int|string $conversation): void
     {
-        $this->dispatch('open-chat', conversation: $conversation);
+        $this->dispatch('open-chat', conversation: $conversation, arguments: ['panel' => $this->panel]);
     }
 
     /**
@@ -117,7 +122,7 @@ trait Widget
      */
     public function closeChat(): void
     {
-        $this->dispatch('close-chat');
+        $this->dispatch('close-chat', panel: $this->panel);
     }
 
     /**
@@ -126,7 +131,7 @@ trait Widget
     protected function resolveConversationId(): int|string|null
     {
         if (isset($this->conversation)) {
-            return $this->conversation->id;
+            return $this->conversation->getKey();
         }
 
         /** @phpstan-ignore-next-line */

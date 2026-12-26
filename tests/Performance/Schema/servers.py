@@ -14,7 +14,13 @@ parser = argparse.ArgumentParser()
 parser.add_argument("engine", choices=["mysql", "mariadb", "pgsql"])
 parser.add_argument("bin", type=Path, help="directory of the database server binaries")
 mode = parser.add_mutually_exclusive_group()
+mode.add_argument("--historical", action="store_true", help="exercise the cached v0.6.0 consumer on a new socket-only server")
 mode.add_argument("--phase07", action="store_true", help="run the native catalog, migration and workload probes")
+mode.add_argument("--large", action="store_true", help="measure 10,000 groups and a long conversation alongside the native catalog")
+mode.add_argument("--unread", action="store_true", help="compare unread ranges on generated histories")
+mode.add_argument("--listing", action="store_true", help="compare membership-filtered list subqueries")
+mode.add_argument("--latest", action="store_true", help="compare visible last message subqueries")
+mode.add_argument("--seek", action="store_true", help="compare timeline cursor plans")
 mode.add_argument("--overlaps", action="store_true", help="compare lookup plans on generated data")
 args = parser.parse_args()
 bin_dir = args.bin.resolve(strict=True)
@@ -22,8 +28,16 @@ engine = args.engine
 script = Path(__file__).with_name('server-overlaps.php' if args.overlaps else 'schema.php').resolve()
 
 
-if args.phase07:
+if args.phase07 or args.large:
     script = Path(__file__).parent.parent.resolve()/'Phase07'/'native.php'
+elif args.listing:
+    script = Path(__file__).parent.parent.resolve()/'Phase07'/'listing.php'
+elif args.latest:
+    script = Path(__file__).parent.parent.resolve()/'Phase07'/'latest.php'
+elif args.seek:
+    script = Path(__file__).parent.parent.resolve()/'Phase07'/'seek.php'
+elif args.unread:
+    script = Path(__file__).parent.parent.resolve()/'Phase07'/'unread.php'
 
 
 def run(command, **options):
@@ -85,6 +99,27 @@ def probe(variant):
     return json.loads(result)
 
 
+def historical():
+    sys.dont_write_bytecode = True
+    sys.path.insert(0, str(Path(__file__).parent.parent.resolve() / "Upgrade"))
+    import run as consumer
+
+    with tempfile.TemporaryDirectory(prefix="wirechat-upgrade-", dir="/tmp") as directory:
+        base = Path(directory).resolve()
+        previous = consumer.install(base / "dependency-previous", True)
+        current = consumer.install(base / "dependency-current", False)
+        result = {"legacy_reference": consumer.LEGACY, "engine": engine, "cases": {}}
+        fingerprint = consumer.source_digest()
+        for mode in ("v060-populated", "v060-uuid"):
+            name = 'wirechat_probe_'+secrets.token_hex(8)
+            run(client+['CREATE DATABASE '+name])
+            result["cases"][mode] = consumer.exercise(
+                base, current, previous, mode, [engine, str(root), name, user])
+        consumer.check(consumer.source_digest() == fingerprint, "Source drift during upgrade")
+        result["source_sha256"] = fingerprint
+        return result
+
+
 with tempfile.TemporaryDirectory(prefix='wirechat-schema-', dir='/tmp') as tmp:
     root = Path(tmp).resolve()
     data = root/'data'
@@ -97,8 +132,12 @@ with tempfile.TemporaryDirectory(prefix='wirechat-schema-', dir='/tmp') as tmp:
         server = subprocess.Popen(command, cwd=root, env=env, stdout=log, stderr=log)
         try:
             check_instance()
-            modes = ('both', 'without_short') if args.overlaps else ('integer', 'uuid')
-            metrics = {variant: probe(variant) for variant in modes}
+            modes = ('integer', 'uuid')
+            if args.overlaps:
+                modes = ('both', 'without_short')
+            elif args.large or args.unread or args.seek or args.latest or args.listing:
+                modes = ('large',)
+            metrics = historical() if args.historical else {variant: probe(variant) for variant in modes}
         except Exception:
             if server.poll() is not None:
                 print((root/'server.log').read_text()[-1600:], file=sys.stderr)

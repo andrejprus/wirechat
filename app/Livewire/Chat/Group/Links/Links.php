@@ -4,6 +4,7 @@ namespace Wirechat\Wirechat\Livewire\Chat\Group\Links;
 
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\On;
+use Wirechat\Wirechat\Livewire\Chat\Group\ChecksInviteContext;
 use Wirechat\Wirechat\Livewire\Concerns\CreatesGroupInvites;
 use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
 use Wirechat\Wirechat\Livewire\Concerns\ModalComponent;
@@ -18,6 +19,7 @@ use Wirechat\Wirechat\Support\Enums\ToastType;
 #[On('refreshGroupInvites')]
 class Links extends ModalComponent
 {
+    use ChecksInviteContext;
     use CreatesGroupInvites;
     use HasPanel;
     use ReauthorizesDialog;
@@ -43,9 +45,6 @@ class Links extends ModalComponent
             'destroyOnClose' => true,
         ];
     }
-
-    /** The user's participant, as render() found it. */
-    protected ?Participant $viewer = null;
 
     public function mount(): void
     {
@@ -94,21 +93,25 @@ class Links extends ModalComponent
 
     public function render()
     {
-        $authParticipant = $this->viewer = $this->conversation->participant(auth()->user());
+        $authParticipant = $this->authParticipant;
         $canManageInvites = Access::group(auth()->user(), 'manageInvites', $this->group, $authParticipant);
         // A refresh may follow another user's reset, even without broadcasts.
         // Never create a link as a side effect of rendering.
-        $primaryInvite = $this->primaryInvites($this->group, $this->panel()->getId())->with('createdBy')->first();
-        if ($primaryInvite) {
-            $this->invite = $primaryInvite;
-        }
+        $primaryInvite = $this->wirechatPanelHydrated
+            ? $this->primaryInvites($this->group, $this->panel()->getId())->with('createdBy')->first()
+            : $this->invite->fresh(['createdBy']);
+        // Published views still receive the model when its URL has expired.
+        $this->invite = $primaryInvite ?? $this->invite;
+        $this->checkInviteContext($this->invite);
+        $this->invite->loadMissing('createdBy');
         $requiresApproval = $this->group->requiresInviteApproval();
         $canManageJoinRequests = $requiresApproval && Access::group(auth()->user(), 'manageJoinRequests', $this->group, $authParticipant);
 
         return view('wirechat::livewire.chat.group.links.links', [
-            'primaryInvite' => $primaryInvite,
-            'primaryInviteUrl' => $primaryInvite ? $this->panel()->inviteRouteIfRegistered($primaryInvite->token) : null,
+            'primaryInvite' => $this->invite,
+            'primaryInviteUrl' => $primaryInvite?->isActive() ? $this->panel()->inviteRouteIfRegistered($primaryInvite->token) : null,
             'canManageInvites' => $canManageInvites,
+            'canSendLink' => Access::createChats(auth()->user()),
             'canResetLink' => $canManageInvites,
             'canManageJoinRequests' => $canManageJoinRequests,
             'canEditGroupAccess' => Access::group(auth()->user(), 'managePermissions', $this->group, $authParticipant),
@@ -127,12 +130,13 @@ class Links extends ModalComponent
     {
         abort_unless($this->panel()->hasGroupInvitations(), 404);
         $this->group = $this->conversation->group;
-        abort_unless(Access::group(auth()->user(), 'inviteViaLink', $this->group), 403, __('wirechat::errors.cannot_use_links'));
+        $this->authParticipant = $this->conversation->participant(auth()->user());
+        abort_unless($this->canUseInviteLinks(), 403, __('wirechat::errors.cannot_use_links'));
     }
 
     protected function liveScopes(): array
     {
-        $requests = $this->reviewsJoinRequests($this->group, $this->viewer) ? ['join-requests'] : [];
+        $requests = $this->reviewsJoinRequests($this->group, $this->authParticipant) ? ['join-requests'] : [];
 
         return ['conversation' => ['invites', 'permissions', 'members', ...$requests]];
     }
@@ -145,7 +149,7 @@ class Links extends ModalComponent
     protected function applyLiveState(array $scopes): void
     {
         // The list of further links refuses a viewer who may no longer manage them.
-        if (in_array('invites', $scopes, true) && Access::group(auth()->user(), 'manageInvites', $this->group)) {
+        if (in_array('invites', $scopes, true) && Access::group(auth()->user(), 'manageInvites', $this->group, $this->authParticipant)) {
             $this->dispatch('refreshGroupInvites')->to(ListLinks::class);
         }
     }

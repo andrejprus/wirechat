@@ -21,7 +21,7 @@
 
                         @if ($photo instanceof \Livewire\Features\SupportFileUploads\TemporaryUploadedFile)
                             <div class="relative  w-28 h-28 overflow-clip rounded-full">
-                                <x-wirechat::avatar :src="$photo->isPreviewable() ? $photo->temporaryUrl() : null" class="w-28 h-28" />
+                                <x-wirechat::avatar :src="! $errors->has('photo') && $photo->isPreviewable() ? $photo->temporaryUrl() : null" class="w-28 h-28" />
                                 <button
                                     type="button"
                                     aria-label="{{ __('wirechat::chat.accessibility.delete_photo') }}"
@@ -137,18 +137,9 @@
 
                 </div>
 
-                {{-- Member limit error --}}
-                <div
-                  x-data="{ showError:false }"
-                  x-on:show-member-limit-error.window="
-                  showError=true;
-                  setTimeout(()=>{ showError=false; },1500);
-                  "
-                 class="text-red-600 dark:text-red-400 text-sm mx-auto ">
-                   <span x-transition x-show="showError">
-                    @lang('wirechat::new.group.messages.members_limit_error',['count'=>$maxGroupMembers])
-                   </span>
-                </div>
+                <x-wirechat::member-limit-error>
+                    @lang('wirechat::new.group.messages.members_limit_error', ['count' => $maxGroupMembers])
+                </x-wirechat::member-limit-error>
                 {{-- Search input --}}
                 <section class="flex flex-wrap items-center px-0 border-b border-[var(--wc-light-secondary)] dark:border-[var(--wc-dark-secondary)]">
                     <x-wirechat::search-input :label="__('wirechat::new.group.inputs.search.placeholder')" id="users-search-field"

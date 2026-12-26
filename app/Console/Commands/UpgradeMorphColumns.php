@@ -4,6 +4,7 @@ namespace Wirechat\Wirechat\Console\Commands;
 
 use Illuminate\Console\Command;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Database\Schema\Builder;
 use Illuminate\Support\Facades\Schema;
 use Wirechat\Wirechat\Facades\Wirechat;
 
@@ -78,6 +79,13 @@ class UpgradeMorphColumns extends Command
                     continue;
                 }
 
+                if ($driver === 'pgsql' && ($parent = $this->incompatibleParent($schema, $column)) !== null) {
+                    $this->warn("    PostgreSQL cannot safely join {$table}.{$column} as text to {$parent}.id. Migrate the related keys together.");
+                    $unchanged[] = "{$table}.{$column}";
+
+                    continue;
+                }
+
                 $changes[$table][$column] = [$length, $definition['nullable']];
             }
         }
@@ -113,5 +121,24 @@ class UpgradeMorphColumns extends Command
         $this->info('Done.');
 
         return self::SUCCESS;
+    }
+
+    // A one-sided conversion breaks correlated lookups on PostgreSQL (42883).
+    private function incompatibleParent(Builder $schema, string $column): ?string
+    {
+        $targets = match ($column) {
+            'actionable_id' => [Wirechat::messageModelTable(), Wirechat::participantModelTable(), Wirechat::conversationModelTable()],
+            'actor_id' => [Wirechat::participantModelTable()],
+            'attachable_id' => [Wirechat::messageModelTable(), Wirechat::groupModelTable()],
+            default => [],
+        };
+        foreach ($targets as $target) {
+            $id = array_find($schema->getColumns($target), fn ($part) => $part['name'] === 'id');
+            if ($id && ! in_array($id['type_name'], ['varchar', 'bpchar', 'text'], true)) {
+                return $target;
+            }
+        }
+
+        return null;
     }
 }

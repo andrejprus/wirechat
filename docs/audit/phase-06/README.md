@@ -1,8 +1,8 @@
 # Phase 06 · Eloquent ORM and database performance
 
-**INCOMPLETE** · 26 December 2026 · [Отчёт на русском](REPORT.ru.md) · [Summary](00-executive-summary.md) · [44 before/after observations](29-performance-comparison.md) · [Engine results](30-database-compatibility.md) · [Verification](34-final-verification.md)
+**COMPLETE_WITH_LIMITATIONS** · 26 December 2026 · [Отчёт на русском](REPORT.ru.md) · [Summary](00-executive-summary.md) · [44 before/after observations](29-performance-comparison.md) · [Engine results](30-database-compatibility.md) · [Verification](34-final-verification.md)
 
-The comparable Testbench basket went from 562 to 452 SQL statements, 1,452 to 1,190 models and 1,574 to 1,341 returned SELECT rows. These totals count each workload once. The auditable unit is an individual row in [comparison.json](comparison.json). Wall times are sensitive to load. No production migration is part of Phase 06. The MariaDB outer-transaction limitation is recorded separately.
+The comparable Testbench basket went from 562 to 452 SQL statements, 1,452 to 1,190 models and 1,574 to 1,341 returned SELECT rows. These totals count each workload once. The auditable unit is an individual row in [comparison.json](comparison.json). The [integration runs](integrated-checkout.json) with later Livewire, policy and schema changes measured 414 SQL statements and subsequently 410, with 1,190 models in both stages. The later figure was reproduced on a second pass. Wall times are sensitive to load. No production migration is part of Phase 06. The MariaDB outer-transaction limitation is recorded separately.
 
 ## Reproduce in a disposable test environment
 

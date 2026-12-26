@@ -2,9 +2,14 @@
 
 use App\Models\User;
 use App\Providers\Wirechat\TestPanelProvider;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Str;
 use Livewire\Attributes\Locked;
 use Livewire\Features\SupportLockedProperties\CannotUpdateLockedPropertyException;
 use Livewire\Livewire;
+use Symfony\Component\Process\ExecutableFinder;
+use Symfony\Component\Process\Process;
 use Wirechat\Wirechat\Livewire\Chat\Drawer;
 use Wirechat\Wirechat\Livewire\Chat\Group\Members\Members;
 use Wirechat\Wirechat\Livewire\Chats\ChatsDrawer;
@@ -17,6 +22,8 @@ use Wirechat\Wirechat\PanelRegistry;
 use Wirechat\Wirechat\Support\Enums\MessageRequestTab;
 
 class WirechatShellConversation extends Conversation {}
+
+abstract class AbstractShellDialog extends ModalComponent {}
 
 class WirechatShellDialog extends ModalComponent
 {
@@ -42,6 +49,16 @@ dataset('wirechat dialog hosts', [
     'conversation' => [Drawer::class, 'openChatDrawer', 'destroyChatDrawer', 'drawerComponents', 'activeDrawerComponent'],
     'list' => [ChatsDrawer::class, 'openChatListDrawer', 'destroyChatListDrawer', 'drawerComponents', 'activeDrawerComponent'],
 ]);
+
+it('keeps destruction scoped to the host even when two dialogs have the same arguments', function ($class, $open, $destroy, $entries, $active) {
+    $first = Livewire::test($class)->call($open, 'host.shell-dialog');
+    $second = Livewire::test($class)->call($open, 'host.shell-dialog');
+    $id = $first->get($active);
+    $other = $second->get($active);
+
+    $first->dispatch($destroy, id: $id)->assertSet($active, null);
+    $second->dispatch($destroy, id: $id)->assertSet($active, $other)->assertCount($entries, 1);
+})->with('wirechat dialog hosts');
 
 it('restores a surviving entry and clears active state when the last dialog is destroyed', function ($class, $open, $destroy, $entries, $active) {
     $host = Livewire::test($class)
@@ -112,6 +129,32 @@ it('keeps reflection helpers available to PHP without making them browser action
     Livewire::test(Drawer::class)->call('resolveComponentProps', [], 'invalid')->assertForbidden();
 });
 
+it('keeps drafts for two widget owners in separate modal children', function () {
+    $host = Livewire::test(Modal::class)
+        ->call('openWirechatModal', 'host.shell-dialog');
+    $standalone = $host->get('activeComponent');
+    $host->call('openWirechatModal', 'host.shell-dialog', [], ['widgetId' => 'widget-one'])
+        ->assertSeeHtml('data-wc-widget-owner="widget-one"');
+    $one = $host->get('activeComponent');
+    $host->call('openWirechatModal', 'host.shell-dialog', [], ['widgetId' => 'widget-two'])
+        ->assertCount('components', 3)
+        ->assertSeeHtml('data-wc-widget-owner="widget-two"');
+    $two = $host->get('activeComponent');
+
+    $host->call('returnToDialog', $two, $one)
+        ->assertSet('activeComponent', $one)
+        ->call('openWirechatModal', 'host.shell-dialog', [], ['closeOnEscape' => false])
+        ->assertSet('activeComponent', $standalone)
+        ->assertCount('components', 3);
+});
+
+it('rejects unknown and abstract modal targets before construction', function ($component) {
+    Livewire::component('host.abstract-dialog', AbstractShellDialog::class);
+    Livewire::test(Modal::class)
+        ->call('openWirechatModal', $component)
+        ->assertForbidden();
+})->with(['host.unknown-dialog', 'host.abstract-dialog']);
+
 it('rejects invalid dialog arguments before mounting the child', function ($component, $arguments, $attributes) {
     Livewire::test(Modal::class)
         ->call('openWirechatModal', $component, $arguments, $attributes)
@@ -124,6 +167,9 @@ it('rejects invalid dialog arguments before mounting the child', function ($comp
     'model' => ['host.shell-dialog', ['conversation' => [1]], []],
     'missing conversation' => ['wirechat.chat.group.members.list', [], []],
     'missing invite' => ['wirechat.chat.group.links.send', ['conversation' => 1], []],
+    'invalid widget owner' => ['host.shell-dialog', [], ['widgetId' => []]],
+    'invalid widget' => ['wirechat.new.chat', ['widget' => ['yes']], []],
+    'invalid form field' => ['wirechat.new.group', ['showAddMembers' => ['yes']], []],
     'invalid token' => ['wirechat.chat.group.join.lobby', ['token' => []], []],
 ]);
 
@@ -208,7 +254,26 @@ it('validates widget events before using their values', function ($conversation,
     'arguments' => [1, true, []],
 ]);
 
-it('rechecks access when reopening an already mounted widget child', function () {
+it('omits the widget render only when an unrelated open arrives alone', function (array $scope) {
+    $actor = User::factory()->create();
+    $conversation = $actor->createConversationWith(User::factory()->create());
+    $widget = Livewire::actingAs($actor)->test(Wirechat::class)
+        ->dispatch('open-chat', conversation: $conversation->id, arguments: $scope)
+        ->assertSet('widgetComponents', []);
+
+    expect($widget->effects)->not->toHaveKey('html');
+
+    $widget->update(calls: [
+        ['method' => 'openChatWidget', 'params' => [$conversation->id, $scope]],
+        ['method' => 'openChatWidget', 'params' => [$conversation->id]],
+    ])->assertSet('selectedConversationId', $conversation->id);
+    expect($widget->effects['html'] ?? '')->toContain('wirechat.chat');
+})->with([
+    'other host' => [['widgetId' => 'other']],
+    'other panel' => [['panel' => 'other']],
+]);
+
+it('rechecks access when reopening an already mounted widget child', function (bool $closeFirst) {
     $user = User::factory()->create();
     $group = User::factory()->create()->createGroup('Membership');
     $group->addParticipant($user);
@@ -216,5 +281,197 @@ it('rechecks access when reopening an already mounted widget child', function ()
         ->dispatch('open-chat', conversation: $group->id)->assertOk();
 
     $group->participant($user)->delete();
-    $host->dispatch('open-chat', conversation: $group->id)->assertForbidden();
+    if ($closeFirst) {
+        $host->update(calls: [
+            ['method' => 'closeChatWidget', 'params' => []],
+            ['method' => 'openChatWidget', 'params' => [$group->id]],
+        ])->assertForbidden();
+    } else {
+        $host->dispatch('open-chat', conversation: $group->id)->assertForbidden();
+    }
+})->with(['repeated open' => false, 'bundled close and reopen' => true]);
+
+it('checks the viewer and membership when reusing an existing group dialog', function ($reason, $back) {
+    $actor = User::factory()->create();
+    $owner = User::factory()->create();
+    $group = $owner->createGroup('Membership');
+    $group->addParticipant($actor);
+    $dialog = Livewire::actingAs($actor)->test(Drawer::class)
+        ->call('openChatDrawer', 'wirechat.chat.group.members', ['conversation' => $group->id])
+        ->assertOk();
+    $members = $dialog->get('activeDrawerComponent');
+    if ($back) {
+        $dialog->call('openChatDrawer', 'host.shell-dialog');
+    }
+
+    match ($reason) {
+        'logout' => Auth::logout(),
+        'different viewer' => Livewire::actingAs($owner),
+        'removed' => $group->participant($actor)->delete(),
+    };
+    if ($back) {
+        $dialog->call('returnToDialog', $dialog->get('activeDrawerComponent'), $members);
+    } else {
+        $dialog->call('openChatDrawer', 'wirechat.chat.group.members', ['conversation' => $group->id]);
+    }
+    $dialog->assertStatus($reason === 'logout' ? 401 : 403);
+})->with(['logout', 'different viewer', 'removed'])->with(['reopen' => false, 'back' => true]);
+
+it('accepts a legacy selection update bundled with a widget-scoped open', function () {
+    $actor = User::factory()->create();
+    $chat = $actor->createConversationWith(User::factory()->create());
+    $widget = Livewire::actingAs($actor)->test(Wirechat::class);
+    $widget->update(calls: [[
+        'method' => '__dispatch',
+        'params' => ['open-chat', [
+            'conversation' => $chat->id,
+            'arguments' => ['panel' => 'test', 'widgetId' => $widget->instance()->getId()],
+        ]],
+    ]], updates: ['selectedConversationId' => $chat->id])
+        ->assertOk()
+        ->assertSet('selectedConversationId', $chat->id)
+        ->assertCount('widgetComponents', 1);
+});
+
+it('scopes the public destroy event even for the same conversation in two widgets', function () {
+    $actor = User::factory()->create();
+    $chat = $actor->createConversationWith(User::factory()->create());
+    $first = Livewire::actingAs($actor)->test(Wirechat::class)->call('openChatWidget', $chat->id);
+    $second = Livewire::test(Wirechat::class)->call('openChatWidget', $chat->id);
+    $id = $first->get('activeWirechatWidgetComponent');
+
+    $first->dispatch('destroyChatWidget', id: $id)->assertSet('selectedConversationId', null);
+    $second->dispatch('destroyChatWidget', id: $id)->assertSet('selectedConversationId', $chat->id);
+});
+
+it('honours the owner and panel in a scoped widget close while retaining a global close', function (array $scope) {
+    $actor = User::factory()->create();
+    $chat = $actor->createConversationWith(User::factory()->create());
+    $host = Livewire::actingAs($actor)->test(Wirechat::class)->call('openChatWidget', $chat->id);
+    $host->dispatch('closeChatWidget', data: $scope)->assertSet('selectedConversationId', $chat->id);
+    $host->dispatch('closeChatWidget', data: ['widgetId' => $host->instance()->getId(), 'panel' => 'test'])
+        ->assertSet('selectedConversationId', null)
+        ->call('openChatWidget', $chat->id)
+        ->dispatch('closeChatWidget')
+        ->assertSet('selectedConversationId', null);
+})->with([
+    'other host' => [['widgetId' => 'other']],
+    'other panel' => [['panel' => 'other']],
+]);
+
+it('checks panel access before binding a dialog model', function () {
+    $user = User::factory()->unverified()->create();
+    Livewire::actingAs($user)->test(Drawer::class, ['panel' => 'test'])
+        ->call('openChatDrawer', 'wirechat.chat.info', ['conversation' => 99999])
+        ->assertForbidden();
+});
+
+it('uses the bound panel guard on every drawer navigation', function () {
+    config(['auth.guards.alternate' => config('auth.guards.web')]);
+    $panel = Panel::make()->id('staff')->path('staff')->guards(['alternate', 'web'])->settings();
+    app(PanelRegistry::class)->register($panel);
+    $actor = User::factory()->create(['name' => 'Alternate actor']);
+    Auth::guard('alternate')->setUser($actor);
+    $this->actingAs($actor, 'web');
+
+    $host = Livewire::test(ChatsDrawer::class, ['panel' => 'staff'])
+        ->call('openChatListDrawer', 'wirechat.chats.settings')
+        ->assertSee('Alternate actor');
+    Auth::guard('alternate')->logout();
+    $host->call('openChatListDrawer', 'wirechat.chats.settings')->assertForbidden();
+});
+
+it('cancels stale focus, scroll and reset work when a shell reopens', function () {
+    $node = (new ExecutableFinder)->find('node');
+    if ($node === null) {
+        $this->markTestSkipped('Node is needed to exercise the rendered shell controllers.');
+    }
+
+    Livewire::actingAs(User::factory()->create());
+    $scripts = [];
+    foreach ([Wirechat::class, Modal::class, Drawer::class, ChatsDrawer::class] as $class) {
+        $script = collect(Livewire::test($class)->effects['scripts'] ?? [])->first();
+        expect($script)->not->toBeNull();
+        $scripts[] = Str::between($script, '<script>', '</script>');
+    }
+
+    $checks = <<<'JS'
+        const assert = require('node:assert/strict');
+        const document = { activeElement: { closest() {}, getClientRects: () => [1], focus: () => assert.fail('stale opener') } };
+        const CustomEvent = class { constructor(type) { this.type = type; } };
+        const ticks = [], jobs = new Set();
+        const tick = () => { while (ticks.length) ticks.shift()(); };
+        const setTimeout = fn => { jobs.add(fn); return fn; };
+        const clearTimeout = fn => jobs.delete(fn);
+        const requestAnimationFrame = setTimeout, cancelAnimationFrame = clearTimeout;
+        const ResizeObserver = class {
+            constructor(callback) { this.callback = callback; }
+            observe(node) {
+                this.job = setTimeout(() => {
+                    node.offsetWidth = 320;
+                    this.callback();
+                });
+            }
+            disconnect() { clearTimeout(this.job); }
+        };
+        const flush = () => { for (const fn of jobs) { jobs.delete(fn); fn(); } };
+        for (const factory of [window.ChatWidget, window.WirechatModal, window.ChatDrawer, window.ChatListDrawer]) {
+            const state = factory(), events = [];
+            state.$el = { isConnected: true, contains: () => false, dispatchEvent: event => events.push(event.type) };
+            state.$nextTick = fn => ticks.push(fn);
+            state.$refs = {};
+            state.$wire = {
+                get(key) { return this[key]; }, dispatch() {},
+                returnToDialog: (id, previous) => events.push([id, previous]),
+                destroyChatWidget: id => events.push([id, null]),
+            };
+            const open = id => {
+                state.$refs[id] = { isConnected: true, offsetWidth: 0, offsetHeight: 0, contains: () => false, querySelector: () => ({ focus: () => events.push(id) }) };
+                state.$wire[state.entriesProperty ?? 'widgetComponents'] = { [id]: { conversation: id, modalAttributes: {} } };
+                state.$wire[state.activeProperty ?? 'activeWirechatWidgetComponent'] = id;
+                if (state.activeProperty) state.activate(id);
+                else state.setActiveWidgetComponent(id);
+            };
+            open('first');
+            tick();
+            assert.ok(jobs.size > 0, 'Focus waits for layout');
+            if (state.activeProperty) state.closeDialog(true);
+            else state.closeWidget();
+            open('second');
+            tick();
+            flush();
+            assert.deepEqual(events, [['first', null], 'second', ...(state.activeProperty ? [] : ['scroll-bottom'])]);
+            open('third');
+            tick();
+            state.destroy();
+            assert.equal(jobs.size, 0);
+        }
+        JS;
+
+    $process = new Process([$node, '-']);
+    $process->setInput("const window = {};\n".implode("\n", $scripts)."\n".$checks);
+    $process->mustRun();
+});
+
+it('does not reopen disabled settings through a keyed child', function (bool $back) {
+    $this->actingAs(User::factory()->create());
+    testPanelProvider()->settings();
+    $host = Livewire::test(ChatsDrawer::class)->call('openChatListDrawer', 'wirechat.chats.settings');
+    $index = $host->get('activeDrawerComponent');
+    $host->call('openChatListDrawer', 'wirechat.chats.settings.notifications');
+    $next = $host->get('activeDrawerComponent');
+    testPanelProvider()->settings(false);
+
+    ($back ? $host->call('returnToDialog', $next, $index)
+        : $host->call('openChatListDrawer', 'wirechat.chats.settings'))->assertNotFound();
+})->with([false, true]);
+
+it('checks the host view policy before reusing a conversation details child', function () {
+    $viewer = User::factory()->create();
+    $this->actingAs($viewer);
+    $conversation = $viewer->createConversationWith(User::factory()->create());
+    $arguments = ['conversation' => $conversation->getKey()];
+    $drawer = Livewire::test(Drawer::class)->call('openChatDrawer', 'wirechat.chat.info', $arguments);
+    Gate::before(static fn ($actor, $ability) => $ability === 'viewChat' ? false : null);
+    $drawer->call('openChatDrawer', 'wirechat.chat.info', $arguments)->assertForbidden();
 });

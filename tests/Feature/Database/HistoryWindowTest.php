@@ -130,6 +130,6 @@ it('does not resolve the sender again for each attachment in one send', function
     });
     $chat->call('sendMessage')->assertHasNoErrors()->assertSee('caption');
     expect($chat->get('loadedMessages')->collapse()->pluck('id')->all())->toBe(range(1, 6))
-        ->and($reads)->toBe(2); // Sender of queued deliveries, then the freshly reloaded window.
+        ->and($reads)->toBe(1); // The delivered batch and its rendered window share the sender.
     Queue::assertPushed(NotifyParticipants::class, 6);
 });

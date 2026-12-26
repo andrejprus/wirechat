@@ -1,0 +1,3856 @@
+{
+    "small": {
+        "size": {
+            "privateChats": 3,
+            "groups": 1,
+            "groupSize": 5,
+            "mainMembers": 10,
+            "messages": 60,
+            "pastMembers": 3
+        },
+        "php": "8.6.0",
+        "results": {
+            "chat list: open": {
+                "rows": 30,
+                "queries": 10,
+                "models": 24,
+                "sql_ms": 2.18,
+                "ms": 38.033,
+                "peak_kb": 859,
+                "bytes": 54788,
+                "snapshot": 1070,
+                "ranges": {
+                    "queries": {
+                        "min": 10,
+                        "max": 10
+                    },
+                    "models": {
+                        "min": 24,
+                        "max": 24
+                    },
+                    "sql_ms": {
+                        "min": 1.79,
+                        "max": 5.96
+                    },
+                    "ms": {
+                        "min": 32.917,
+                        "max": 75.552
+                    },
+                    "peak_kb": {
+                        "min": 859,
+                        "max": 860
+                    },
+                    "bytes": {
+                        "min": 54788,
+                        "max": 54788
+                    },
+                    "snapshot": {
+                        "min": 1070,
+                        "max": 1070
+                    }
+                },
+                "iterations": [
+                    {
+                        "queries": 10,
+                        "models": 24,
+                        "sql_ms": 3.02,
+                        "ms": 38.033,
+                        "peak_kb": 860,
+                        "bytes": 54788,
+                        "snapshot": 1070
+                    },
+                    {
+                        "queries": 10,
+                        "models": 24,
+                        "sql_ms": 2.18,
+                        "ms": 37.724,
+                        "peak_kb": 859,
+                        "bytes": 54788,
+                        "snapshot": 1070
+                    },
+                    {
+                        "queries": 10,
+                        "models": 24,
+                        "sql_ms": 1.79,
+                        "ms": 41.438,
+                        "peak_kb": 859,
+                        "bytes": 54788,
+                        "snapshot": 1070
+                    },
+                    {
+                        "queries": 10,
+                        "models": 24,
+                        "sql_ms": 5.96,
+                        "ms": 75.552,
+                        "peak_kb": 859,
+                        "bytes": 54788,
+                        "snapshot": 1070
+                    },
+                    {
+                        "queries": 10,
+                        "models": 24,
+                        "sql_ms": 1.92,
+                        "ms": 32.917,
+                        "peak_kb": 859,
+                        "bytes": 54788,
+                        "snapshot": 1070
+                    }
+                ]
+            },
+            "chat list: refresh": {
+                "rows": 25,
+                "queries": 9,
+                "models": 24,
+                "sql_ms": 1.65,
+                "ms": 45.586,
+                "peak_kb": 857,
+                "bytes": 40680,
+                "snapshot": 1070,
+                "ranges": {
+                    "queries": {
+                        "min": 9,
+                        "max": 9
+                    },
+                    "models": {
+                        "min": 24,
+                        "max": 24
+                    },
+                    "sql_ms": {
+                        "min": 1.35,
+                        "max": 7.26
+                    },
+                    "ms": {
+                        "min": 31.945,
+                        "max": 117.031
+                    },
+                    "peak_kb": {
+                        "min": 857,
+                        "max": 857
+                    },
+                    "bytes": {
+                        "min": 40680,
+                        "max": 40680
+                    },
+                    "snapshot": {
+                        "min": 1070,
+                        "max": 1070
+                    }
+                },
+                "iterations": [
+                    {
+                        "queries": 9,
+                        "models": 24,
+                        "sql_ms": 1.8,
+                        "ms": 45.586,
+                        "peak_kb": 857,
+                        "bytes": 40680,
+                        "snapshot": 1070
+                    },
+                    {
+                        "queries": 9,
+                        "models": 24,
+                        "sql_ms": 7.26,
+                        "ms": 117.031,
+                        "peak_kb": 857,
+                        "bytes": 40680,
+                        "snapshot": 1070
+                    },
+                    {
+                        "queries": 9,
+                        "models": 24,
+                        "sql_ms": 1.35,
+                        "ms": 37.989,
+                        "peak_kb": 857,
+                        "bytes": 40680,
+                        "snapshot": 1070
+                    },
+                    {
+                        "queries": 9,
+                        "models": 24,
+                        "sql_ms": 1.65,
+                        "ms": 54.85,
+                        "peak_kb": 857,
+                        "bytes": 40680,
+                        "snapshot": 1070
+                    },
+                    {
+                        "queries": 9,
+                        "models": 24,
+                        "sql_ms": 1.38,
+                        "ms": 31.945,
+                        "peak_kb": 857,
+                        "bytes": 40680,
+                        "snapshot": 1070
+                    }
+                ]
+            },
+            "chat list: search": {
+                "rows": 30,
+                "queries": 13,
+                "models": 15,
+                "sql_ms": 1.91,
+                "ms": 34.185,
+                "peak_kb": 832,
+                "bytes": 32290,
+                "snapshot": 1072,
+                "ranges": {
+                    "queries": {
+                        "min": 13,
+                        "max": 13
+                    },
+                    "models": {
+                        "min": 15,
+                        "max": 15
+                    },
+                    "sql_ms": {
+                        "min": 1.75,
+                        "max": 24.54
+                    },
+                    "ms": {
+                        "min": 26.182,
+                        "max": 59.933
+                    },
+                    "peak_kb": {
+                        "min": 832,
+                        "max": 832
+                    },
+                    "bytes": {
+                        "min": 32290,
+                        "max": 32290
+                    },
+                    "snapshot": {
+                        "min": 1072,
+                        "max": 1072
+                    }
+                },
+                "iterations": [
+                    {
+                        "queries": 13,
+                        "models": 15,
+                        "sql_ms": 2.12,
+                        "ms": 31.292,
+                        "peak_kb": 832,
+                        "bytes": 32290,
+                        "snapshot": 1072
+                    },
+                    {
+                        "queries": 13,
+                        "models": 15,
+                        "sql_ms": 1.91,
+                        "ms": 26.182,
+                        "peak_kb": 832,
+                        "bytes": 32290,
+                        "snapshot": 1072
+                    },
+                    {
+                        "queries": 13,
+                        "models": 15,
+                        "sql_ms": 1.8,
+                        "ms": 34.185,
+                        "peak_kb": 832,
+                        "bytes": 32290,
+                        "snapshot": 1072
+                    },
+                    {
+                        "queries": 13,
+                        "models": 15,
+                        "sql_ms": 1.75,
+                        "ms": 59.933,
+                        "peak_kb": 832,
+                        "bytes": 32290,
+                        "snapshot": 1072
+                    },
+                    {
+                        "queries": 13,
+                        "models": 15,
+                        "sql_ms": 24.54,
+                        "ms": 55.603,
+                        "peak_kb": 832,
+                        "bytes": 32290,
+                        "snapshot": 1072
+                    }
+                ]
+            },
+            "chat list: load more": {
+                "rows": 25,
+                "queries": 9,
+                "models": 24,
+                "sql_ms": 1.38,
+                "ms": 29.629,
+                "peak_kb": 861,
+                "bytes": 40684,
+                "snapshot": 1070,
+                "ranges": {
+                    "queries": {
+                        "min": 9,
+                        "max": 9
+                    },
+                    "models": {
+                        "min": 24,
+                        "max": 24
+                    },
+                    "sql_ms": {
+                        "min": 1.2,
+                        "max": 1.89
+                    },
+                    "ms": {
+                        "min": 27.448,
+                        "max": 36.574
+                    },
+                    "peak_kb": {
+                        "min": 861,
+                        "max": 861
+                    },
+                    "bytes": {
+                        "min": 40684,
+                        "max": 40684
+                    },
+                    "snapshot": {
+                        "min": 1070,
+                        "max": 1070
+                    }
+                },
+                "iterations": [
+                    {
+                        "queries": 9,
+                        "models": 24,
+                        "sql_ms": 1.38,
+                        "ms": 29.629,
+                        "peak_kb": 861,
+                        "bytes": 40684,
+                        "snapshot": 1070
+                    },
+                    {
+                        "queries": 9,
+                        "models": 24,
+                        "sql_ms": 1.65,
+                        "ms": 31.718,
+                        "peak_kb": 861,
+                        "bytes": 40684,
+                        "snapshot": 1070
+                    },
+                    {
+                        "queries": 9,
+                        "models": 24,
+                        "sql_ms": 1.89,
+                        "ms": 28.355,
+                        "peak_kb": 861,
+                        "bytes": 40684,
+                        "snapshot": 1070
+                    },
+                    {
+                        "queries": 9,
+                        "models": 24,
+                        "sql_ms": 1.3,
+                        "ms": 27.448,
+                        "peak_kb": 861,
+                        "bytes": 40684,
+                        "snapshot": 1070
+                    },
+                    {
+                        "queries": 9,
+                        "models": 24,
+                        "sql_ms": 1.2,
+                        "ms": 36.574,
+                        "peak_kb": 861,
+                        "bytes": 40684,
+                        "snapshot": 1070
+                    }
+                ]
+            },
+            "private chat: open": {
+                "rows": 19,
+                "queries": 9,
+                "models": 16,
+                "sql_ms": 1.28,
+                "ms": 45.664,
+                "peak_kb": 870,
+                "bytes": 172825,
+                "snapshot": 2069,
+                "ranges": {
+                    "queries": {
+                        "min": 9,
+                        "max": 9
+                    },
+                    "models": {
+                        "min": 16,
+                        "max": 16
+                    },
+                    "sql_ms": {
+                        "min": 0.8,
+                        "max": 5.53
+                    },
+                    "ms": {
+                        "min": 38.567,
+                        "max": 53.756
+                    },
+                    "peak_kb": {
+                        "min": 870,
+                        "max": 870
+                    },
+                    "bytes": {
+                        "min": 172825,
+                        "max": 172825
+                    },
+                    "snapshot": {
+                        "min": 2069,
+                        "max": 2069
+                    }
+                },
+                "iterations": [
+                    {
+                        "queries": 9,
+                        "models": 16,
+                        "sql_ms": 5.53,
+                        "ms": 50.816,
+                        "peak_kb": 870,
+                        "bytes": 172825,
+                        "snapshot": 2069
+                    },
+                    {
+                        "queries": 9,
+                        "models": 16,
+                        "sql_ms": 1.28,
+                        "ms": 53.756,
+                        "peak_kb": 870,
+                        "bytes": 172825,
+                        "snapshot": 2069
+                    },
+                    {
+                        "queries": 9,
+                        "models": 16,
+                        "sql_ms": 1.1,
+                        "ms": 45.664,
+                        "peak_kb": 870,
+                        "bytes": 172825,
+                        "snapshot": 2069
+                    },
+                    {
+                        "queries": 9,
+                        "models": 16,
+                        "sql_ms": 2.64,
+                        "ms": 39.355,
+                        "peak_kb": 870,
+                        "bytes": 172825,
+                        "snapshot": 2069
+                    },
+                    {
+                        "queries": 9,
+                        "models": 16,
+                        "sql_ms": 0.8,
+                        "ms": 38.567,
+                        "peak_kb": 870,
+                        "bytes": 172825,
+                        "snapshot": 2069
+                    }
+                ]
+            },
+            "private chat: refresh": {
+                "rows": 20,
+                "queries": 12,
+                "models": 17,
+                "sql_ms": 0.67,
+                "ms": 44.174,
+                "peak_kb": 809,
+                "bytes": 155752,
+                "snapshot": 2069,
+                "ranges": {
+                    "queries": {
+                        "min": 12,
+                        "max": 12
+                    },
+                    "models": {
+                        "min": 17,
+                        "max": 17
+                    },
+                    "sql_ms": {
+                        "min": 0.62,
+                        "max": 2.1
+                    },
+                    "ms": {
+                        "min": 42.923,
+                        "max": 78.31
+                    },
+                    "peak_kb": {
+                        "min": 809,
+                        "max": 809
+                    },
+                    "bytes": {
+                        "min": 155752,
+                        "max": 155752
+                    },
+                    "snapshot": {
+                        "min": 2069,
+                        "max": 2069
+                    }
+                },
+                "iterations": [
+                    {
+                        "queries": 12,
+                        "models": 17,
+                        "sql_ms": 0.67,
+                        "ms": 78.31,
+                        "peak_kb": 809,
+                        "bytes": 155752,
+                        "snapshot": 2069
+                    },
+                    {
+                        "queries": 12,
+                        "models": 17,
+                        "sql_ms": 2.1,
+                        "ms": 42.923,
+                        "peak_kb": 809,
+                        "bytes": 155752,
+                        "snapshot": 2069
+                    },
+                    {
+                        "queries": 12,
+                        "models": 17,
+                        "sql_ms": 0.62,
+                        "ms": 67.7,
+                        "peak_kb": 809,
+                        "bytes": 155752,
+                        "snapshot": 2069
+                    },
+                    {
+                        "queries": 12,
+                        "models": 17,
+                        "sql_ms": 0.62,
+                        "ms": 44.174,
+                        "peak_kb": 809,
+                        "bytes": 155752,
+                        "snapshot": 2069
+                    },
+                    {
+                        "queries": 12,
+                        "models": 17,
+                        "sql_ms": 1.74,
+                        "ms": 43.734,
+                        "peak_kb": 809,
+                        "bytes": 155752,
+                        "snapshot": 2069
+                    }
+                ]
+            },
+            "group chat: open": {
+                "rows": 36,
+                "queries": 14,
+                "models": 33,
+                "sql_ms": 1.79,
+                "ms": 121.904,
+                "peak_kb": 937,
+                "bytes": 193362,
+                "snapshot": 1984,
+                "ranges": {
+                    "queries": {
+                        "min": 14,
+                        "max": 14
+                    },
+                    "models": {
+                        "min": 33,
+                        "max": 33
+                    },
+                    "sql_ms": {
+                        "min": 1.39,
+                        "max": 5.29
+                    },
+                    "ms": {
+                        "min": 44.943,
+                        "max": 178.899
+                    },
+                    "peak_kb": {
+                        "min": 937,
+                        "max": 943
+                    },
+                    "bytes": {
+                        "min": 193362,
+                        "max": 193362
+                    },
+                    "snapshot": {
+                        "min": 1984,
+                        "max": 1984
+                    }
+                },
+                "iterations": [
+                    {
+                        "queries": 14,
+                        "models": 33,
+                        "sql_ms": 1.48,
+                        "ms": 44.943,
+                        "peak_kb": 937,
+                        "bytes": 193362,
+                        "snapshot": 1984
+                    },
+                    {
+                        "queries": 14,
+                        "models": 33,
+                        "sql_ms": 1.79,
+                        "ms": 55.442,
+                        "peak_kb": 937,
+                        "bytes": 193362,
+                        "snapshot": 1984
+                    },
+                    {
+                        "queries": 14,
+                        "models": 33,
+                        "sql_ms": 1.39,
+                        "ms": 121.904,
+                        "peak_kb": 937,
+                        "bytes": 193362,
+                        "snapshot": 1984
+                    },
+                    {
+                        "queries": 14,
+                        "models": 33,
+                        "sql_ms": 3.31,
+                        "ms": 124.213,
+                        "peak_kb": 943,
+                        "bytes": 193362,
+                        "snapshot": 1984
+                    },
+                    {
+                        "queries": 14,
+                        "models": 33,
+                        "sql_ms": 5.29,
+                        "ms": 178.899,
+                        "peak_kb": 937,
+                        "bytes": 193362,
+                        "snapshot": 1984
+                    }
+                ]
+            },
+            "group chat: refresh": {
+                "rows": 32,
+                "queries": 13,
+                "models": 31,
+                "sql_ms": 1.18,
+                "ms": 60.4,
+                "peak_kb": 865,
+                "bytes": 177227,
+                "snapshot": 1984,
+                "ranges": {
+                    "queries": {
+                        "min": 13,
+                        "max": 13
+                    },
+                    "models": {
+                        "min": 31,
+                        "max": 31
+                    },
+                    "sql_ms": {
+                        "min": 0.83,
+                        "max": 2.09
+                    },
+                    "ms": {
+                        "min": 44.147,
+                        "max": 117.684
+                    },
+                    "peak_kb": {
+                        "min": 865,
+                        "max": 865
+                    },
+                    "bytes": {
+                        "min": 177227,
+                        "max": 177227
+                    },
+                    "snapshot": {
+                        "min": 1984,
+                        "max": 1984
+                    }
+                },
+                "iterations": [
+                    {
+                        "queries": 13,
+                        "models": 31,
+                        "sql_ms": 1.08,
+                        "ms": 86.664,
+                        "peak_kb": 865,
+                        "bytes": 177227,
+                        "snapshot": 1984
+                    },
+                    {
+                        "queries": 13,
+                        "models": 31,
+                        "sql_ms": 1.18,
+                        "ms": 44.147,
+                        "peak_kb": 865,
+                        "bytes": 177227,
+                        "snapshot": 1984
+                    },
+                    {
+                        "queries": 13,
+                        "models": 31,
+                        "sql_ms": 2.09,
+                        "ms": 117.684,
+                        "peak_kb": 865,
+                        "bytes": 177227,
+                        "snapshot": 1984
+                    },
+                    {
+                        "queries": 13,
+                        "models": 31,
+                        "sql_ms": 1.2,
+                        "ms": 45.407,
+                        "peak_kb": 865,
+                        "bytes": 177227,
+                        "snapshot": 1984
+                    },
+                    {
+                        "queries": 13,
+                        "models": 31,
+                        "sql_ms": 0.83,
+                        "ms": 60.4,
+                        "peak_kb": 865,
+                        "bytes": 177227,
+                        "snapshot": 1984
+                    }
+                ]
+            },
+            "group chat: send message": {
+                "rows": 35,
+                "queries": 17,
+                "models": 32,
+                "sql_ms": 2.12,
+                "ms": 51.34,
+                "peak_kb": 977,
+                "bytes": 187954,
+                "snapshot": 2165,
+                "ranges": {
+                    "queries": {
+                        "min": 17,
+                        "max": 17
+                    },
+                    "models": {
+                        "min": 32,
+                        "max": 32
+                    },
+                    "sql_ms": {
+                        "min": 1.18,
+                        "max": 5.24
+                    },
+                    "ms": {
+                        "min": 45.005,
+                        "max": 132.124
+                    },
+                    "peak_kb": {
+                        "min": 977,
+                        "max": 978
+                    },
+                    "bytes": {
+                        "min": 187954,
+                        "max": 187954
+                    },
+                    "snapshot": {
+                        "min": 2165,
+                        "max": 2165
+                    }
+                },
+                "iterations": [
+                    {
+                        "queries": 17,
+                        "models": 32,
+                        "sql_ms": 1.26,
+                        "ms": 72.749,
+                        "peak_kb": 977,
+                        "bytes": 187954,
+                        "snapshot": 2165
+                    },
+                    {
+                        "queries": 17,
+                        "models": 32,
+                        "sql_ms": 2.12,
+                        "ms": 46.308,
+                        "peak_kb": 977,
+                        "bytes": 187954,
+                        "snapshot": 2165
+                    },
+                    {
+                        "queries": 17,
+                        "models": 32,
+                        "sql_ms": 5.24,
+                        "ms": 132.124,
+                        "peak_kb": 977,
+                        "bytes": 187954,
+                        "snapshot": 2165
+                    },
+                    {
+                        "queries": 17,
+                        "models": 32,
+                        "sql_ms": 3.02,
+                        "ms": 51.34,
+                        "peak_kb": 977,
+                        "bytes": 187954,
+                        "snapshot": 2165
+                    },
+                    {
+                        "queries": 17,
+                        "models": 32,
+                        "sql_ms": 1.18,
+                        "ms": 45.005,
+                        "peak_kb": 978,
+                        "bytes": 187954,
+                        "snapshot": 2165
+                    }
+                ]
+            },
+            "group chat: load older": {
+                "rows": 48,
+                "queries": 16,
+                "models": 45,
+                "sql_ms": 1.57,
+                "ms": 68.678,
+                "peak_kb": 1171,
+                "bytes": 297632,
+                "snapshot": 2305,
+                "ranges": {
+                    "queries": {
+                        "min": 16,
+                        "max": 16
+                    },
+                    "models": {
+                        "min": 45,
+                        "max": 45
+                    },
+                    "sql_ms": {
+                        "min": 1.18,
+                        "max": 4.56
+                    },
+                    "ms": {
+                        "min": 56.124,
+                        "max": 264.096
+                    },
+                    "peak_kb": {
+                        "min": 1171,
+                        "max": 1171
+                    },
+                    "bytes": {
+                        "min": 297632,
+                        "max": 297632
+                    },
+                    "snapshot": {
+                        "min": 2305,
+                        "max": 2305
+                    }
+                },
+                "iterations": [
+                    {
+                        "queries": 16,
+                        "models": 45,
+                        "sql_ms": 1.57,
+                        "ms": 68.678,
+                        "peak_kb": 1171,
+                        "bytes": 297632,
+                        "snapshot": 2305
+                    },
+                    {
+                        "queries": 16,
+                        "models": 45,
+                        "sql_ms": 4.56,
+                        "ms": 83.945,
+                        "peak_kb": 1171,
+                        "bytes": 297632,
+                        "snapshot": 2305
+                    },
+                    {
+                        "queries": 16,
+                        "models": 45,
+                        "sql_ms": 1.18,
+                        "ms": 56.124,
+                        "peak_kb": 1171,
+                        "bytes": 297632,
+                        "snapshot": 2305
+                    },
+                    {
+                        "queries": 16,
+                        "models": 45,
+                        "sql_ms": 1.25,
+                        "ms": 62.595,
+                        "peak_kb": 1171,
+                        "bytes": 297632,
+                        "snapshot": 2305
+                    },
+                    {
+                        "queries": 16,
+                        "models": 45,
+                        "sql_ms": 1.93,
+                        "ms": 264.096,
+                        "peak_kb": 1171,
+                        "bytes": 297632,
+                        "snapshot": 2305
+                    }
+                ]
+            },
+            "group chat, 40 messages: refresh": {
+                "rows": 71,
+                "queries": 20,
+                "models": 70,
+                "sql_ms": 1.13,
+                "ms": 94.397,
+                "peak_kb": 1903,
+                "bytes": 540056,
+                "snapshot": 3110,
+                "ranges": {
+                    "queries": {
+                        "min": 20,
+                        "max": 20
+                    },
+                    "models": {
+                        "min": 70,
+                        "max": 70
+                    },
+                    "sql_ms": {
+                        "min": 0.93,
+                        "max": 1.4
+                    },
+                    "ms": {
+                        "min": 76.183,
+                        "max": 163.944
+                    },
+                    "peak_kb": {
+                        "min": 1903,
+                        "max": 1903
+                    },
+                    "bytes": {
+                        "min": 540056,
+                        "max": 540056
+                    },
+                    "snapshot": {
+                        "min": 3110,
+                        "max": 3110
+                    }
+                },
+                "iterations": [
+                    {
+                        "queries": 20,
+                        "models": 70,
+                        "sql_ms": 1.4,
+                        "ms": 107.678,
+                        "peak_kb": 1903,
+                        "bytes": 540056,
+                        "snapshot": 3110
+                    },
+                    {
+                        "queries": 20,
+                        "models": 70,
+                        "sql_ms": 0.93,
+                        "ms": 81.585,
+                        "peak_kb": 1903,
+                        "bytes": 540056,
+                        "snapshot": 3110
+                    },
+                    {
+                        "queries": 20,
+                        "models": 70,
+                        "sql_ms": 1.13,
+                        "ms": 163.944,
+                        "peak_kb": 1903,
+                        "bytes": 540056,
+                        "snapshot": 3110
+                    },
+                    {
+                        "queries": 20,
+                        "models": 70,
+                        "sql_ms": 1.27,
+                        "ms": 94.397,
+                        "peak_kb": 1903,
+                        "bytes": 540056,
+                        "snapshot": 3110
+                    },
+                    {
+                        "queries": 20,
+                        "models": 70,
+                        "sql_ms": 0.97,
+                        "ms": 76.183,
+                        "peak_kb": 1903,
+                        "bytes": 540056,
+                        "snapshot": 3110
+                    }
+                ]
+            },
+            "group chat: download attachment": {
+                "rows": 16,
+                "queries": 9,
+                "models": 14,
+                "sql_ms": 0.72,
+                "ms": 13.694,
+                "peak_kb": 7447,
+                "bytes": 3796,
+                "snapshot": 1984,
+                "ranges": {
+                    "queries": {
+                        "min": 9,
+                        "max": 9
+                    },
+                    "models": {
+                        "min": 14,
+                        "max": 14
+                    },
+                    "sql_ms": {
+                        "min": 0.43,
+                        "max": 8.62
+                    },
+                    "ms": {
+                        "min": 7.857,
+                        "max": 163.276
+                    },
+                    "peak_kb": {
+                        "min": 7447,
+                        "max": 7447
+                    },
+                    "bytes": {
+                        "min": 3796,
+                        "max": 3796
+                    },
+                    "snapshot": {
+                        "min": 1984,
+                        "max": 1984
+                    }
+                },
+                "iterations": [
+                    {
+                        "queries": 9,
+                        "models": 14,
+                        "sql_ms": 0.85,
+                        "ms": 13.694,
+                        "peak_kb": 7447,
+                        "bytes": 3796,
+                        "snapshot": 1984
+                    },
+                    {
+                        "queries": 9,
+                        "models": 14,
+                        "sql_ms": 0.43,
+                        "ms": 7.87,
+                        "peak_kb": 7447,
+                        "bytes": 3796,
+                        "snapshot": 1984
+                    },
+                    {
+                        "queries": 9,
+                        "models": 14,
+                        "sql_ms": 0.7,
+                        "ms": 163.276,
+                        "peak_kb": 7447,
+                        "bytes": 3796,
+                        "snapshot": 1984
+                    },
+                    {
+                        "queries": 9,
+                        "models": 14,
+                        "sql_ms": 0.72,
+                        "ms": 7.857,
+                        "peak_kb": 7447,
+                        "bytes": 3796,
+                        "snapshot": 1984
+                    },
+                    {
+                        "queries": 9,
+                        "models": 14,
+                        "sql_ms": 8.62,
+                        "ms": 66.638,
+                        "peak_kb": 7447,
+                        "bytes": 3796,
+                        "snapshot": 1984
+                    }
+                ]
+            },
+            "group info: open": {
+                "rows": 5,
+                "queries": 6,
+                "models": 4,
+                "sql_ms": 0.29,
+                "ms": 9.778,
+                "peak_kb": 546,
+                "bytes": 22526,
+                "snapshot": 995,
+                "ranges": {
+                    "queries": {
+                        "min": 6,
+                        "max": 6
+                    },
+                    "models": {
+                        "min": 4,
+                        "max": 4
+                    },
+                    "sql_ms": {
+                        "min": 0.23,
+                        "max": 0.88
+                    },
+                    "ms": {
+                        "min": 7.242,
+                        "max": 35.937
+                    },
+                    "peak_kb": {
+                        "min": 546,
+                        "max": 546
+                    },
+                    "bytes": {
+                        "min": 22526,
+                        "max": 22526
+                    },
+                    "snapshot": {
+                        "min": 995,
+                        "max": 995
+                    }
+                },
+                "iterations": [
+                    {
+                        "queries": 6,
+                        "models": 4,
+                        "sql_ms": 0.29,
+                        "ms": 35.937,
+                        "peak_kb": 546,
+                        "bytes": 22526,
+                        "snapshot": 995
+                    },
+                    {
+                        "queries": 6,
+                        "models": 4,
+                        "sql_ms": 0.38,
+                        "ms": 8.722,
+                        "peak_kb": 546,
+                        "bytes": 22526,
+                        "snapshot": 995
+                    },
+                    {
+                        "queries": 6,
+                        "models": 4,
+                        "sql_ms": 0.28,
+                        "ms": 18.48,
+                        "peak_kb": 546,
+                        "bytes": 22526,
+                        "snapshot": 995
+                    },
+                    {
+                        "queries": 6,
+                        "models": 4,
+                        "sql_ms": 0.88,
+                        "ms": 9.778,
+                        "peak_kb": 546,
+                        "bytes": 22526,
+                        "snapshot": 995
+                    },
+                    {
+                        "queries": 6,
+                        "models": 4,
+                        "sql_ms": 0.23,
+                        "ms": 7.242,
+                        "peak_kb": 546,
+                        "bytes": 22526,
+                        "snapshot": 995
+                    }
+                ]
+            },
+            "members: open": {
+                "rows": 23,
+                "queries": 5,
+                "models": 22,
+                "sql_ms": 0.48,
+                "ms": 72.664,
+                "peak_kb": 597,
+                "bytes": 76780,
+                "snapshot": 1080,
+                "ranges": {
+                    "queries": {
+                        "min": 5,
+                        "max": 5
+                    },
+                    "models": {
+                        "min": 22,
+                        "max": 22
+                    },
+                    "sql_ms": {
+                        "min": 0.31,
+                        "max": 3.24
+                    },
+                    "ms": {
+                        "min": 36.803,
+                        "max": 241.976
+                    },
+                    "peak_kb": {
+                        "min": 597,
+                        "max": 597
+                    },
+                    "bytes": {
+                        "min": 76780,
+                        "max": 76780
+                    },
+                    "snapshot": {
+                        "min": 1080,
+                        "max": 1080
+                    }
+                },
+                "iterations": [
+                    {
+                        "queries": 5,
+                        "models": 22,
+                        "sql_ms": 0.31,
+                        "ms": 72.664,
+                        "peak_kb": 597,
+                        "bytes": 76780,
+                        "snapshot": 1080
+                    },
+                    {
+                        "queries": 5,
+                        "models": 22,
+                        "sql_ms": 0.65,
+                        "ms": 36.803,
+                        "peak_kb": 597,
+                        "bytes": 76780,
+                        "snapshot": 1080
+                    },
+                    {
+                        "queries": 5,
+                        "models": 22,
+                        "sql_ms": 3.24,
+                        "ms": 117.762,
+                        "peak_kb": 597,
+                        "bytes": 76780,
+                        "snapshot": 1080
+                    },
+                    {
+                        "queries": 5,
+                        "models": 22,
+                        "sql_ms": 0.48,
+                        "ms": 241.976,
+                        "peak_kb": 597,
+                        "bytes": 76780,
+                        "snapshot": 1080
+                    },
+                    {
+                        "queries": 5,
+                        "models": 22,
+                        "sql_ms": 0.39,
+                        "ms": 49.163,
+                        "peak_kb": 597,
+                        "bytes": 76780,
+                        "snapshot": 1080
+                    }
+                ]
+            },
+            "members: refresh": {
+                "rows": 23,
+                "queries": 5,
+                "models": 22,
+                "sql_ms": 0.39,
+                "ms": 69.704,
+                "peak_kb": 603,
+                "bytes": 78370,
+                "snapshot": 1080,
+                "ranges": {
+                    "queries": {
+                        "min": 5,
+                        "max": 5
+                    },
+                    "models": {
+                        "min": 22,
+                        "max": 22
+                    },
+                    "sql_ms": {
+                        "min": 0.33,
+                        "max": 0.41
+                    },
+                    "ms": {
+                        "min": 17.903,
+                        "max": 133.724
+                    },
+                    "peak_kb": {
+                        "min": 603,
+                        "max": 603
+                    },
+                    "bytes": {
+                        "min": 78370,
+                        "max": 78370
+                    },
+                    "snapshot": {
+                        "min": 1080,
+                        "max": 1080
+                    }
+                },
+                "iterations": [
+                    {
+                        "queries": 5,
+                        "models": 22,
+                        "sql_ms": 0.33,
+                        "ms": 133.724,
+                        "peak_kb": 603,
+                        "bytes": 78370,
+                        "snapshot": 1080
+                    },
+                    {
+                        "queries": 5,
+                        "models": 22,
+                        "sql_ms": 0.41,
+                        "ms": 98.935,
+                        "peak_kb": 603,
+                        "bytes": 78370,
+                        "snapshot": 1080
+                    },
+                    {
+                        "queries": 5,
+                        "models": 22,
+                        "sql_ms": 0.4,
+                        "ms": 37.239,
+                        "peak_kb": 603,
+                        "bytes": 78370,
+                        "snapshot": 1080
+                    },
+                    {
+                        "queries": 5,
+                        "models": 22,
+                        "sql_ms": 0.35,
+                        "ms": 17.903,
+                        "peak_kb": 603,
+                        "bytes": 78370,
+                        "snapshot": 1080
+                    },
+                    {
+                        "queries": 5,
+                        "models": 22,
+                        "sql_ms": 0.39,
+                        "ms": 69.704,
+                        "peak_kb": 603,
+                        "bytes": 78370,
+                        "snapshot": 1080
+                    }
+                ]
+            },
+            "members: search": {
+                "rows": 17,
+                "queries": 9,
+                "models": 5,
+                "sql_ms": 0.57,
+                "ms": 51.638,
+                "peak_kb": 548,
+                "bytes": 15376,
+                "snapshot": 1059,
+                "ranges": {
+                    "queries": {
+                        "min": 9,
+                        "max": 9
+                    },
+                    "models": {
+                        "min": 5,
+                        "max": 5
+                    },
+                    "sql_ms": {
+                        "min": 0.48,
+                        "max": 23.14
+                    },
+                    "ms": {
+                        "min": 10.857,
+                        "max": 197.682
+                    },
+                    "peak_kb": {
+                        "min": 548,
+                        "max": 548
+                    },
+                    "bytes": {
+                        "min": 15376,
+                        "max": 15376
+                    },
+                    "snapshot": {
+                        "min": 1059,
+                        "max": 1059
+                    }
+                },
+                "iterations": [
+                    {
+                        "queries": 9,
+                        "models": 5,
+                        "sql_ms": 0.65,
+                        "ms": 10.857,
+                        "peak_kb": 548,
+                        "bytes": 15376,
+                        "snapshot": 1059
+                    },
+                    {
+                        "queries": 9,
+                        "models": 5,
+                        "sql_ms": 23.14,
+                        "ms": 197.682,
+                        "peak_kb": 548,
+                        "bytes": 15376,
+                        "snapshot": 1059
+                    },
+                    {
+                        "queries": 9,
+                        "models": 5,
+                        "sql_ms": 0.57,
+                        "ms": 50.712,
+                        "peak_kb": 548,
+                        "bytes": 15376,
+                        "snapshot": 1059
+                    },
+                    {
+                        "queries": 9,
+                        "models": 5,
+                        "sql_ms": 0.48,
+                        "ms": 73.646,
+                        "peak_kb": 548,
+                        "bytes": 15376,
+                        "snapshot": 1059
+                    },
+                    {
+                        "queries": 9,
+                        "models": 5,
+                        "sql_ms": 0.51,
+                        "ms": 51.638,
+                        "peak_kb": 548,
+                        "bytes": 15376,
+                        "snapshot": 1059
+                    }
+                ]
+            },
+            "members: load more": {
+                "rows": 23,
+                "queries": 5,
+                "models": 22,
+                "sql_ms": 0.34,
+                "ms": 39.618,
+                "peak_kb": 609,
+                "bytes": 78374,
+                "snapshot": 1080,
+                "ranges": {
+                    "queries": {
+                        "min": 5,
+                        "max": 5
+                    },
+                    "models": {
+                        "min": 22,
+                        "max": 22
+                    },
+                    "sql_ms": {
+                        "min": 0.3,
+                        "max": 0.43
+                    },
+                    "ms": {
+                        "min": 15.523,
+                        "max": 93.693
+                    },
+                    "peak_kb": {
+                        "min": 609,
+                        "max": 609
+                    },
+                    "bytes": {
+                        "min": 78374,
+                        "max": 78374
+                    },
+                    "snapshot": {
+                        "min": 1080,
+                        "max": 1080
+                    }
+                },
+                "iterations": [
+                    {
+                        "queries": 5,
+                        "models": 22,
+                        "sql_ms": 0.31,
+                        "ms": 67.109,
+                        "peak_kb": 609,
+                        "bytes": 78374,
+                        "snapshot": 1080
+                    },
+                    {
+                        "queries": 5,
+                        "models": 22,
+                        "sql_ms": 0.3,
+                        "ms": 15.523,
+                        "peak_kb": 609,
+                        "bytes": 78374,
+                        "snapshot": 1080
+                    },
+                    {
+                        "queries": 5,
+                        "models": 22,
+                        "sql_ms": 0.43,
+                        "ms": 32.841,
+                        "peak_kb": 609,
+                        "bytes": 78374,
+                        "snapshot": 1080
+                    },
+                    {
+                        "queries": 5,
+                        "models": 22,
+                        "sql_ms": 0.34,
+                        "ms": 39.618,
+                        "peak_kb": 609,
+                        "bytes": 78374,
+                        "snapshot": 1080
+                    },
+                    {
+                        "queries": 5,
+                        "models": 22,
+                        "sql_ms": 0.35,
+                        "ms": 93.693,
+                        "peak_kb": 609,
+                        "bytes": 78374,
+                        "snapshot": 1080
+                    }
+                ]
+            },
+            "past members: open": {
+                "rows": 15,
+                "queries": 9,
+                "models": 14,
+                "sql_ms": 0.44,
+                "ms": 21.792,
+                "peak_kb": 327,
+                "bytes": 11392,
+                "snapshot": 1008,
+                "ranges": {
+                    "queries": {
+                        "min": 9,
+                        "max": 9
+                    },
+                    "models": {
+                        "min": 14,
+                        "max": 14
+                    },
+                    "sql_ms": {
+                        "min": 0.37,
+                        "max": 0.65
+                    },
+                    "ms": {
+                        "min": 9.304,
+                        "max": 100.03
+                    },
+                    "peak_kb": {
+                        "min": 327,
+                        "max": 327
+                    },
+                    "bytes": {
+                        "min": 11392,
+                        "max": 11392
+                    },
+                    "snapshot": {
+                        "min": 1008,
+                        "max": 1008
+                    }
+                },
+                "iterations": [
+                    {
+                        "queries": 9,
+                        "models": 14,
+                        "sql_ms": 0.65,
+                        "ms": 100.03,
+                        "peak_kb": 327,
+                        "bytes": 11392,
+                        "snapshot": 1008
+                    },
+                    {
+                        "queries": 9,
+                        "models": 14,
+                        "sql_ms": 0.44,
+                        "ms": 21.792,
+                        "peak_kb": 327,
+                        "bytes": 11392,
+                        "snapshot": 1008
+                    },
+                    {
+                        "queries": 9,
+                        "models": 14,
+                        "sql_ms": 0.43,
+                        "ms": 13.067,
+                        "peak_kb": 327,
+                        "bytes": 11392,
+                        "snapshot": 1008
+                    },
+                    {
+                        "queries": 9,
+                        "models": 14,
+                        "sql_ms": 0.45,
+                        "ms": 9.304,
+                        "peak_kb": 327,
+                        "bytes": 11392,
+                        "snapshot": 1008
+                    },
+                    {
+                        "queries": 9,
+                        "models": 14,
+                        "sql_ms": 0.37,
+                        "ms": 86.495,
+                        "peak_kb": 327,
+                        "bytes": 11392,
+                        "snapshot": 1008
+                    }
+                ]
+            },
+            "past members: refresh": {
+                "rows": 16,
+                "queries": 10,
+                "models": 15,
+                "sql_ms": 0.4,
+                "ms": 20.485,
+                "peak_kb": 327,
+                "bytes": 11395,
+                "snapshot": 1008,
+                "ranges": {
+                    "queries": {
+                        "min": 10,
+                        "max": 10
+                    },
+                    "models": {
+                        "min": 15,
+                        "max": 15
+                    },
+                    "sql_ms": {
+                        "min": 0.38,
+                        "max": 0.51
+                    },
+                    "ms": {
+                        "min": 9.641,
+                        "max": 31.863
+                    },
+                    "peak_kb": {
+                        "min": 327,
+                        "max": 327
+                    },
+                    "bytes": {
+                        "min": 11395,
+                        "max": 11395
+                    },
+                    "snapshot": {
+                        "min": 1008,
+                        "max": 1008
+                    }
+                },
+                "iterations": [
+                    {
+                        "queries": 10,
+                        "models": 15,
+                        "sql_ms": 0.51,
+                        "ms": 20.485,
+                        "peak_kb": 327,
+                        "bytes": 11395,
+                        "snapshot": 1008
+                    },
+                    {
+                        "queries": 10,
+                        "models": 15,
+                        "sql_ms": 0.4,
+                        "ms": 9.995,
+                        "peak_kb": 327,
+                        "bytes": 11395,
+                        "snapshot": 1008
+                    },
+                    {
+                        "queries": 10,
+                        "models": 15,
+                        "sql_ms": 0.38,
+                        "ms": 31.863,
+                        "peak_kb": 327,
+                        "bytes": 11395,
+                        "snapshot": 1008
+                    },
+                    {
+                        "queries": 10,
+                        "models": 15,
+                        "sql_ms": 0.46,
+                        "ms": 9.641,
+                        "peak_kb": 327,
+                        "bytes": 11395,
+                        "snapshot": 1008
+                    },
+                    {
+                        "queries": 10,
+                        "models": 15,
+                        "sql_ms": 0.39,
+                        "ms": 20.555,
+                        "peak_kb": 327,
+                        "bytes": 11395,
+                        "snapshot": 1008
+                    }
+                ]
+            },
+            "add members, 5 selected: refresh": {
+                "rows": 11,
+                "queries": 11,
+                "models": 10,
+                "sql_ms": 0.45,
+                "ms": 26.263,
+                "peak_kb": 492,
+                "bytes": 30035,
+                "snapshot": 2365,
+                "ranges": {
+                    "queries": {
+                        "min": 11,
+                        "max": 11
+                    },
+                    "models": {
+                        "min": 10,
+                        "max": 10
+                    },
+                    "sql_ms": {
+                        "min": 0.43,
+                        "max": 1.02
+                    },
+                    "ms": {
+                        "min": 9.081,
+                        "max": 63.321
+                    },
+                    "peak_kb": {
+                        "min": 492,
+                        "max": 492
+                    },
+                    "bytes": {
+                        "min": 30035,
+                        "max": 30035
+                    },
+                    "snapshot": {
+                        "min": 2365,
+                        "max": 2365
+                    }
+                },
+                "iterations": [
+                    {
+                        "queries": 11,
+                        "models": 10,
+                        "sql_ms": 1.02,
+                        "ms": 18.017,
+                        "peak_kb": 492,
+                        "bytes": 30035,
+                        "snapshot": 2365
+                    },
+                    {
+                        "queries": 11,
+                        "models": 10,
+                        "sql_ms": 0.45,
+                        "ms": 63.321,
+                        "peak_kb": 492,
+                        "bytes": 30035,
+                        "snapshot": 2365
+                    },
+                    {
+                        "queries": 11,
+                        "models": 10,
+                        "sql_ms": 0.47,
+                        "ms": 27.804,
+                        "peak_kb": 492,
+                        "bytes": 30035,
+                        "snapshot": 2365
+                    },
+                    {
+                        "queries": 11,
+                        "models": 10,
+                        "sql_ms": 0.44,
+                        "ms": 26.263,
+                        "peak_kb": 492,
+                        "bytes": 30035,
+                        "snapshot": 2365
+                    },
+                    {
+                        "queries": 11,
+                        "models": 10,
+                        "sql_ms": 0.43,
+                        "ms": 9.081,
+                        "peak_kb": 492,
+                        "bytes": 30035,
+                        "snapshot": 2365
+                    }
+                ]
+            },
+            "invite dialog (lobby): open": {
+                "rows": 16,
+                "queries": 8,
+                "models": 15,
+                "sql_ms": 0.68,
+                "ms": 24.579,
+                "peak_kb": 352,
+                "bytes": 15210,
+                "snapshot": 1010,
+                "ranges": {
+                    "queries": {
+                        "min": 8,
+                        "max": 8
+                    },
+                    "models": {
+                        "min": 15,
+                        "max": 15
+                    },
+                    "sql_ms": {
+                        "min": 0.36,
+                        "max": 1.9
+                    },
+                    "ms": {
+                        "min": 17.388,
+                        "max": 36.366
+                    },
+                    "peak_kb": {
+                        "min": 352,
+                        "max": 352
+                    },
+                    "bytes": {
+                        "min": 15210,
+                        "max": 15210
+                    },
+                    "snapshot": {
+                        "min": 1010,
+                        "max": 1010
+                    }
+                },
+                "iterations": [
+                    {
+                        "queries": 8,
+                        "models": 15,
+                        "sql_ms": 1.9,
+                        "ms": 26.956,
+                        "peak_kb": 352,
+                        "bytes": 15210,
+                        "snapshot": 1010
+                    },
+                    {
+                        "queries": 8,
+                        "models": 15,
+                        "sql_ms": 0.36,
+                        "ms": 36.366,
+                        "peak_kb": 352,
+                        "bytes": 15210,
+                        "snapshot": 1010
+                    },
+                    {
+                        "queries": 8,
+                        "models": 15,
+                        "sql_ms": 1.09,
+                        "ms": 24.579,
+                        "peak_kb": 352,
+                        "bytes": 15210,
+                        "snapshot": 1010
+                    },
+                    {
+                        "queries": 8,
+                        "models": 15,
+                        "sql_ms": 0.37,
+                        "ms": 17.388,
+                        "peak_kb": 352,
+                        "bytes": 15210,
+                        "snapshot": 1010
+                    },
+                    {
+                        "queries": 8,
+                        "models": 15,
+                        "sql_ms": 0.68,
+                        "ms": 23.692,
+                        "peak_kb": 352,
+                        "bytes": 15210,
+                        "snapshot": 1010
+                    }
+                ]
+            },
+            "invite page: GET": {
+                "rows": 15,
+                "queries": 9,
+                "models": 14,
+                "sql_ms": 0.4,
+                "ms": 10.238,
+                "peak_kb": 345,
+                "bytes": 28046,
+                "snapshot": null,
+                "ranges": {
+                    "queries": {
+                        "min": 9,
+                        "max": 9
+                    },
+                    "models": {
+                        "min": 14,
+                        "max": 14
+                    },
+                    "sql_ms": {
+                        "min": 0.36,
+                        "max": 0.52
+                    },
+                    "ms": {
+                        "min": 7.353,
+                        "max": 46.726
+                    },
+                    "peak_kb": {
+                        "min": 345,
+                        "max": 345
+                    },
+                    "bytes": {
+                        "min": 28046,
+                        "max": 28046
+                    },
+                    "snapshot": {
+                        "min": null,
+                        "max": null
+                    }
+                },
+                "iterations": [
+                    {
+                        "queries": 9,
+                        "models": 14,
+                        "sql_ms": 0.4,
+                        "ms": 42.868,
+                        "peak_kb": 345,
+                        "bytes": 28046,
+                        "snapshot": null
+                    },
+                    {
+                        "queries": 9,
+                        "models": 14,
+                        "sql_ms": 0.52,
+                        "ms": 46.726,
+                        "peak_kb": 345,
+                        "bytes": 28046,
+                        "snapshot": null
+                    },
+                    {
+                        "queries": 9,
+                        "models": 14,
+                        "sql_ms": 0.38,
+                        "ms": 7.353,
+                        "peak_kb": 345,
+                        "bytes": 28046,
+                        "snapshot": null
+                    },
+                    {
+                        "queries": 9,
+                        "models": 14,
+                        "sql_ms": 0.41,
+                        "ms": 10.238,
+                        "peak_kb": 345,
+                        "bytes": 28046,
+                        "snapshot": null
+                    },
+                    {
+                        "queries": 9,
+                        "models": 14,
+                        "sql_ms": 0.36,
+                        "ms": 7.643,
+                        "peak_kb": 345,
+                        "bytes": 28046,
+                        "snapshot": null
+                    }
+                ]
+            }
+        }
+    },
+    "large": {
+        "size": {
+            "privateChats": 30,
+            "groups": 10,
+            "groupSize": 40,
+            "mainMembers": 200,
+            "messages": 300,
+            "pastMembers": 30
+        },
+        "php": "8.6.0",
+        "results": {
+            "chat list: open": {
+                "rows": 54,
+                "queries": 8,
+                "models": 42,
+                "sql_ms": 2.06,
+                "ms": 101.268,
+                "peak_kb": 917,
+                "bytes": 74869,
+                "snapshot": 1090,
+                "ranges": {
+                    "queries": {
+                        "min": 8,
+                        "max": 8
+                    },
+                    "models": {
+                        "min": 42,
+                        "max": 42
+                    },
+                    "sql_ms": {
+                        "min": 1.52,
+                        "max": 15.02
+                    },
+                    "ms": {
+                        "min": 59.487,
+                        "max": 164.059
+                    },
+                    "peak_kb": {
+                        "min": 917,
+                        "max": 918
+                    },
+                    "bytes": {
+                        "min": 74869,
+                        "max": 74869
+                    },
+                    "snapshot": {
+                        "min": 1090,
+                        "max": 1090
+                    }
+                },
+                "iterations": [
+                    {
+                        "queries": 8,
+                        "models": 42,
+                        "sql_ms": 1.52,
+                        "ms": 59.487,
+                        "peak_kb": 918,
+                        "bytes": 74869,
+                        "snapshot": 1090
+                    },
+                    {
+                        "queries": 8,
+                        "models": 42,
+                        "sql_ms": 9.61,
+                        "ms": 101.268,
+                        "peak_kb": 917,
+                        "bytes": 74869,
+                        "snapshot": 1090
+                    },
+                    {
+                        "queries": 8,
+                        "models": 42,
+                        "sql_ms": 2.01,
+                        "ms": 123.459,
+                        "peak_kb": 917,
+                        "bytes": 74869,
+                        "snapshot": 1090
+                    },
+                    {
+                        "queries": 8,
+                        "models": 42,
+                        "sql_ms": 15.02,
+                        "ms": 164.059,
+                        "peak_kb": 917,
+                        "bytes": 74869,
+                        "snapshot": 1090
+                    },
+                    {
+                        "queries": 8,
+                        "models": 42,
+                        "sql_ms": 2.06,
+                        "ms": 72.691,
+                        "peak_kb": 917,
+                        "bytes": 74869,
+                        "snapshot": 1090
+                    }
+                ]
+            },
+            "chat list: refresh": {
+                "rows": 43,
+                "queries": 7,
+                "models": 42,
+                "sql_ms": 1.4,
+                "ms": 97.76,
+                "peak_kb": 915,
+                "bytes": 61606,
+                "snapshot": 1090,
+                "ranges": {
+                    "queries": {
+                        "min": 7,
+                        "max": 7
+                    },
+                    "models": {
+                        "min": 42,
+                        "max": 42
+                    },
+                    "sql_ms": {
+                        "min": 1.05,
+                        "max": 19.96
+                    },
+                    "ms": {
+                        "min": 80.294,
+                        "max": 146.23
+                    },
+                    "peak_kb": {
+                        "min": 915,
+                        "max": 915
+                    },
+                    "bytes": {
+                        "min": 61606,
+                        "max": 61606
+                    },
+                    "snapshot": {
+                        "min": 1090,
+                        "max": 1090
+                    }
+                },
+                "iterations": [
+                    {
+                        "queries": 7,
+                        "models": 42,
+                        "sql_ms": 3.94,
+                        "ms": 88.898,
+                        "peak_kb": 915,
+                        "bytes": 61606,
+                        "snapshot": 1090
+                    },
+                    {
+                        "queries": 7,
+                        "models": 42,
+                        "sql_ms": 1.05,
+                        "ms": 132.552,
+                        "peak_kb": 915,
+                        "bytes": 61606,
+                        "snapshot": 1090
+                    },
+                    {
+                        "queries": 7,
+                        "models": 42,
+                        "sql_ms": 19.96,
+                        "ms": 97.76,
+                        "peak_kb": 915,
+                        "bytes": 61606,
+                        "snapshot": 1090
+                    },
+                    {
+                        "queries": 7,
+                        "models": 42,
+                        "sql_ms": 1.4,
+                        "ms": 80.294,
+                        "peak_kb": 915,
+                        "bytes": 61606,
+                        "snapshot": 1090
+                    },
+                    {
+                        "queries": 7,
+                        "models": 42,
+                        "sql_ms": 1.36,
+                        "ms": 146.23,
+                        "peak_kb": 915,
+                        "bytes": 61606,
+                        "snapshot": 1090
+                    }
+                ]
+            },
+            "chat list: search": {
+                "rows": 65,
+                "queries": 11,
+                "models": 42,
+                "sql_ms": 17.11,
+                "ms": 131.452,
+                "peak_kb": 920,
+                "bytes": 61614,
+                "snapshot": 1096,
+                "ranges": {
+                    "queries": {
+                        "min": 11,
+                        "max": 11
+                    },
+                    "models": {
+                        "min": 42,
+                        "max": 42
+                    },
+                    "sql_ms": {
+                        "min": 4.14,
+                        "max": 72.28
+                    },
+                    "ms": {
+                        "min": 77.806,
+                        "max": 208.766
+                    },
+                    "peak_kb": {
+                        "min": 920,
+                        "max": 920
+                    },
+                    "bytes": {
+                        "min": 61614,
+                        "max": 61614
+                    },
+                    "snapshot": {
+                        "min": 1096,
+                        "max": 1096
+                    }
+                },
+                "iterations": [
+                    {
+                        "queries": 11,
+                        "models": 42,
+                        "sql_ms": 7.52,
+                        "ms": 77.806,
+                        "peak_kb": 920,
+                        "bytes": 61614,
+                        "snapshot": 1096
+                    },
+                    {
+                        "queries": 11,
+                        "models": 42,
+                        "sql_ms": 4.14,
+                        "ms": 166.719,
+                        "peak_kb": 920,
+                        "bytes": 61614,
+                        "snapshot": 1096
+                    },
+                    {
+                        "queries": 11,
+                        "models": 42,
+                        "sql_ms": 17.11,
+                        "ms": 109.647,
+                        "peak_kb": 920,
+                        "bytes": 61614,
+                        "snapshot": 1096
+                    },
+                    {
+                        "queries": 11,
+                        "models": 42,
+                        "sql_ms": 18.28,
+                        "ms": 131.452,
+                        "peak_kb": 920,
+                        "bytes": 61614,
+                        "snapshot": 1096
+                    },
+                    {
+                        "queries": 11,
+                        "models": 42,
+                        "sql_ms": 72.28,
+                        "ms": 208.766,
+                        "peak_kb": 920,
+                        "bytes": 61614,
+                        "snapshot": 1096
+                    }
+                ]
+            },
+            "chat list: load more": {
+                "rows": 103,
+                "queries": 10,
+                "models": 91,
+                "sql_ms": 10.94,
+                "ms": 236.465,
+                "peak_kb": 1081,
+                "bytes": 103417,
+                "snapshot": 1120,
+                "ranges": {
+                    "queries": {
+                        "min": 10,
+                        "max": 10
+                    },
+                    "models": {
+                        "min": 91,
+                        "max": 91
+                    },
+                    "sql_ms": {
+                        "min": 2.98,
+                        "max": 24.04
+                    },
+                    "ms": {
+                        "min": 170.298,
+                        "max": 303.5
+                    },
+                    "peak_kb": {
+                        "min": 1081,
+                        "max": 1081
+                    },
+                    "bytes": {
+                        "min": 103417,
+                        "max": 103417
+                    },
+                    "snapshot": {
+                        "min": 1120,
+                        "max": 1120
+                    }
+                },
+                "iterations": [
+                    {
+                        "queries": 10,
+                        "models": 91,
+                        "sql_ms": 2.98,
+                        "ms": 236.465,
+                        "peak_kb": 1081,
+                        "bytes": 103417,
+                        "snapshot": 1120
+                    },
+                    {
+                        "queries": 10,
+                        "models": 91,
+                        "sql_ms": 24.04,
+                        "ms": 303.5,
+                        "peak_kb": 1081,
+                        "bytes": 103417,
+                        "snapshot": 1120
+                    },
+                    {
+                        "queries": 10,
+                        "models": 91,
+                        "sql_ms": 10.94,
+                        "ms": 170.298,
+                        "peak_kb": 1081,
+                        "bytes": 103417,
+                        "snapshot": 1120
+                    },
+                    {
+                        "queries": 10,
+                        "models": 91,
+                        "sql_ms": 4.78,
+                        "ms": 184.933,
+                        "peak_kb": 1081,
+                        "bytes": 103417,
+                        "snapshot": 1120
+                    },
+                    {
+                        "queries": 10,
+                        "models": 91,
+                        "sql_ms": 12.48,
+                        "ms": 291.359,
+                        "peak_kb": 1081,
+                        "bytes": 103417,
+                        "snapshot": 1120
+                    }
+                ]
+            },
+            "private chat: open": {
+                "rows": 19,
+                "queries": 9,
+                "models": 16,
+                "sql_ms": 0.99,
+                "ms": 185.917,
+                "peak_kb": 870,
+                "bytes": 172825,
+                "snapshot": 2069,
+                "ranges": {
+                    "queries": {
+                        "min": 9,
+                        "max": 9
+                    },
+                    "models": {
+                        "min": 16,
+                        "max": 16
+                    },
+                    "sql_ms": {
+                        "min": 0.91,
+                        "max": 5.91
+                    },
+                    "ms": {
+                        "min": 119.722,
+                        "max": 272.52
+                    },
+                    "peak_kb": {
+                        "min": 870,
+                        "max": 870
+                    },
+                    "bytes": {
+                        "min": 172825,
+                        "max": 172825
+                    },
+                    "snapshot": {
+                        "min": 2069,
+                        "max": 2069
+                    }
+                },
+                "iterations": [
+                    {
+                        "queries": 9,
+                        "models": 16,
+                        "sql_ms": 0.97,
+                        "ms": 119.722,
+                        "peak_kb": 870,
+                        "bytes": 172825,
+                        "snapshot": 2069
+                    },
+                    {
+                        "queries": 9,
+                        "models": 16,
+                        "sql_ms": 0.91,
+                        "ms": 169.32,
+                        "peak_kb": 870,
+                        "bytes": 172825,
+                        "snapshot": 2069
+                    },
+                    {
+                        "queries": 9,
+                        "models": 16,
+                        "sql_ms": 0.99,
+                        "ms": 185.917,
+                        "peak_kb": 870,
+                        "bytes": 172825,
+                        "snapshot": 2069
+                    },
+                    {
+                        "queries": 9,
+                        "models": 16,
+                        "sql_ms": 3.61,
+                        "ms": 210.798,
+                        "peak_kb": 870,
+                        "bytes": 172825,
+                        "snapshot": 2069
+                    },
+                    {
+                        "queries": 9,
+                        "models": 16,
+                        "sql_ms": 5.91,
+                        "ms": 272.52,
+                        "peak_kb": 870,
+                        "bytes": 172825,
+                        "snapshot": 2069
+                    }
+                ]
+            },
+            "private chat: refresh": {
+                "rows": 20,
+                "queries": 12,
+                "models": 17,
+                "sql_ms": 0.8,
+                "ms": 129.739,
+                "peak_kb": 809,
+                "bytes": 155752,
+                "snapshot": 2069,
+                "ranges": {
+                    "queries": {
+                        "min": 12,
+                        "max": 12
+                    },
+                    "models": {
+                        "min": 17,
+                        "max": 17
+                    },
+                    "sql_ms": {
+                        "min": 0.5,
+                        "max": 7.28
+                    },
+                    "ms": {
+                        "min": 56.345,
+                        "max": 234.366
+                    },
+                    "peak_kb": {
+                        "min": 809,
+                        "max": 809
+                    },
+                    "bytes": {
+                        "min": 155752,
+                        "max": 155752
+                    },
+                    "snapshot": {
+                        "min": 2069,
+                        "max": 2069
+                    }
+                },
+                "iterations": [
+                    {
+                        "queries": 12,
+                        "models": 17,
+                        "sql_ms": 0.8,
+                        "ms": 234.366,
+                        "peak_kb": 809,
+                        "bytes": 155752,
+                        "snapshot": 2069
+                    },
+                    {
+                        "queries": 12,
+                        "models": 17,
+                        "sql_ms": 1.3,
+                        "ms": 56.345,
+                        "peak_kb": 809,
+                        "bytes": 155752,
+                        "snapshot": 2069
+                    },
+                    {
+                        "queries": 12,
+                        "models": 17,
+                        "sql_ms": 0.76,
+                        "ms": 176.749,
+                        "peak_kb": 809,
+                        "bytes": 155752,
+                        "snapshot": 2069
+                    },
+                    {
+                        "queries": 12,
+                        "models": 17,
+                        "sql_ms": 7.28,
+                        "ms": 102.844,
+                        "peak_kb": 809,
+                        "bytes": 155752,
+                        "snapshot": 2069
+                    },
+                    {
+                        "queries": 12,
+                        "models": 17,
+                        "sql_ms": 0.5,
+                        "ms": 129.739,
+                        "peak_kb": 809,
+                        "bytes": 155752,
+                        "snapshot": 2069
+                    }
+                ]
+            },
+            "group chat: open": {
+                "rows": 36,
+                "queries": 14,
+                "models": 33,
+                "sql_ms": 4.84,
+                "ms": 213.077,
+                "peak_kb": 937,
+                "bytes": 193426,
+                "snapshot": 2000,
+                "ranges": {
+                    "queries": {
+                        "min": 14,
+                        "max": 14
+                    },
+                    "models": {
+                        "min": 33,
+                        "max": 33
+                    },
+                    "sql_ms": {
+                        "min": 1.75,
+                        "max": 24.75
+                    },
+                    "ms": {
+                        "min": 202.483,
+                        "max": 342.635
+                    },
+                    "peak_kb": {
+                        "min": 937,
+                        "max": 943
+                    },
+                    "bytes": {
+                        "min": 193426,
+                        "max": 193426
+                    },
+                    "snapshot": {
+                        "min": 2000,
+                        "max": 2000
+                    }
+                },
+                "iterations": [
+                    {
+                        "queries": 14,
+                        "models": 33,
+                        "sql_ms": 24.75,
+                        "ms": 237.378,
+                        "peak_kb": 937,
+                        "bytes": 193426,
+                        "snapshot": 2000
+                    },
+                    {
+                        "queries": 14,
+                        "models": 33,
+                        "sql_ms": 1.75,
+                        "ms": 204.542,
+                        "peak_kb": 937,
+                        "bytes": 193426,
+                        "snapshot": 2000
+                    },
+                    {
+                        "queries": 14,
+                        "models": 33,
+                        "sql_ms": 10.39,
+                        "ms": 342.635,
+                        "peak_kb": 937,
+                        "bytes": 193426,
+                        "snapshot": 2000
+                    },
+                    {
+                        "queries": 14,
+                        "models": 33,
+                        "sql_ms": 2.28,
+                        "ms": 213.077,
+                        "peak_kb": 943,
+                        "bytes": 193426,
+                        "snapshot": 2000
+                    },
+                    {
+                        "queries": 14,
+                        "models": 33,
+                        "sql_ms": 4.84,
+                        "ms": 202.483,
+                        "peak_kb": 937,
+                        "bytes": 193426,
+                        "snapshot": 2000
+                    }
+                ]
+            },
+            "group chat: refresh": {
+                "rows": 32,
+                "queries": 13,
+                "models": 31,
+                "sql_ms": 0.86,
+                "ms": 132.836,
+                "peak_kb": 865,
+                "bytes": 177289,
+                "snapshot": 2000,
+                "ranges": {
+                    "queries": {
+                        "min": 13,
+                        "max": 13
+                    },
+                    "models": {
+                        "min": 31,
+                        "max": 31
+                    },
+                    "sql_ms": {
+                        "min": 0.63,
+                        "max": 48.31
+                    },
+                    "ms": {
+                        "min": 93.242,
+                        "max": 206.582
+                    },
+                    "peak_kb": {
+                        "min": 865,
+                        "max": 865
+                    },
+                    "bytes": {
+                        "min": 177289,
+                        "max": 177289
+                    },
+                    "snapshot": {
+                        "min": 2000,
+                        "max": 2000
+                    }
+                },
+                "iterations": [
+                    {
+                        "queries": 13,
+                        "models": 31,
+                        "sql_ms": 0.7,
+                        "ms": 93.242,
+                        "peak_kb": 865,
+                        "bytes": 177289,
+                        "snapshot": 2000
+                    },
+                    {
+                        "queries": 13,
+                        "models": 31,
+                        "sql_ms": 0.86,
+                        "ms": 132.954,
+                        "peak_kb": 865,
+                        "bytes": 177289,
+                        "snapshot": 2000
+                    },
+                    {
+                        "queries": 13,
+                        "models": 31,
+                        "sql_ms": 0.63,
+                        "ms": 108.34,
+                        "peak_kb": 865,
+                        "bytes": 177289,
+                        "snapshot": 2000
+                    },
+                    {
+                        "queries": 13,
+                        "models": 31,
+                        "sql_ms": 48.31,
+                        "ms": 206.582,
+                        "peak_kb": 865,
+                        "bytes": 177289,
+                        "snapshot": 2000
+                    },
+                    {
+                        "queries": 13,
+                        "models": 31,
+                        "sql_ms": 12.74,
+                        "ms": 132.836,
+                        "peak_kb": 865,
+                        "bytes": 177289,
+                        "snapshot": 2000
+                    }
+                ]
+            },
+            "group chat: send message": {
+                "rows": 35,
+                "queries": 17,
+                "models": 32,
+                "sql_ms": 4.16,
+                "ms": 191.039,
+                "peak_kb": 977,
+                "bytes": 188015,
+                "snapshot": 2180,
+                "ranges": {
+                    "queries": {
+                        "min": 17,
+                        "max": 17
+                    },
+                    "models": {
+                        "min": 32,
+                        "max": 32
+                    },
+                    "sql_ms": {
+                        "min": 1.62,
+                        "max": 21.44
+                    },
+                    "ms": {
+                        "min": 113.804,
+                        "max": 215.905
+                    },
+                    "peak_kb": {
+                        "min": 977,
+                        "max": 978
+                    },
+                    "bytes": {
+                        "min": 188015,
+                        "max": 188015
+                    },
+                    "snapshot": {
+                        "min": 2180,
+                        "max": 2180
+                    }
+                },
+                "iterations": [
+                    {
+                        "queries": 17,
+                        "models": 32,
+                        "sql_ms": 4.16,
+                        "ms": 113.804,
+                        "peak_kb": 977,
+                        "bytes": 188015,
+                        "snapshot": 2180
+                    },
+                    {
+                        "queries": 17,
+                        "models": 32,
+                        "sql_ms": 1.62,
+                        "ms": 215.905,
+                        "peak_kb": 977,
+                        "bytes": 188015,
+                        "snapshot": 2180
+                    },
+                    {
+                        "queries": 17,
+                        "models": 32,
+                        "sql_ms": 1.76,
+                        "ms": 115.402,
+                        "peak_kb": 977,
+                        "bytes": 188015,
+                        "snapshot": 2180
+                    },
+                    {
+                        "queries": 17,
+                        "models": 32,
+                        "sql_ms": 7.74,
+                        "ms": 214.153,
+                        "peak_kb": 977,
+                        "bytes": 188015,
+                        "snapshot": 2180
+                    },
+                    {
+                        "queries": 17,
+                        "models": 32,
+                        "sql_ms": 21.44,
+                        "ms": 191.039,
+                        "peak_kb": 978,
+                        "bytes": 188015,
+                        "snapshot": 2180
+                    }
+                ]
+            },
+            "group chat: load older": {
+                "rows": 48,
+                "queries": 16,
+                "models": 45,
+                "sql_ms": 1.46,
+                "ms": 157.989,
+                "peak_kb": 1171,
+                "bytes": 297748,
+                "snapshot": 2331,
+                "ranges": {
+                    "queries": {
+                        "min": 16,
+                        "max": 16
+                    },
+                    "models": {
+                        "min": 45,
+                        "max": 45
+                    },
+                    "sql_ms": {
+                        "min": 1.22,
+                        "max": 23.63
+                    },
+                    "ms": {
+                        "min": 98.679,
+                        "max": 304.48
+                    },
+                    "peak_kb": {
+                        "min": 1171,
+                        "max": 1235
+                    },
+                    "bytes": {
+                        "min": 297748,
+                        "max": 297748
+                    },
+                    "snapshot": {
+                        "min": 2331,
+                        "max": 2331
+                    }
+                },
+                "iterations": [
+                    {
+                        "queries": 16,
+                        "models": 45,
+                        "sql_ms": 23.63,
+                        "ms": 196.121,
+                        "peak_kb": 1171,
+                        "bytes": 297748,
+                        "snapshot": 2331
+                    },
+                    {
+                        "queries": 16,
+                        "models": 45,
+                        "sql_ms": 1.29,
+                        "ms": 157.989,
+                        "peak_kb": 1171,
+                        "bytes": 297748,
+                        "snapshot": 2331
+                    },
+                    {
+                        "queries": 16,
+                        "models": 45,
+                        "sql_ms": 1.22,
+                        "ms": 133.994,
+                        "peak_kb": 1171,
+                        "bytes": 297748,
+                        "snapshot": 2331
+                    },
+                    {
+                        "queries": 16,
+                        "models": 45,
+                        "sql_ms": 16.66,
+                        "ms": 304.48,
+                        "peak_kb": 1171,
+                        "bytes": 297748,
+                        "snapshot": 2331
+                    },
+                    {
+                        "queries": 16,
+                        "models": 45,
+                        "sql_ms": 1.46,
+                        "ms": 98.679,
+                        "peak_kb": 1235,
+                        "bytes": 297748,
+                        "snapshot": 2331
+                    }
+                ]
+            },
+            "group chat, 40 messages: refresh": {
+                "rows": 71,
+                "queries": 20,
+                "models": 70,
+                "sql_ms": 1.36,
+                "ms": 214.01,
+                "peak_kb": 1907,
+                "bytes": 541567,
+                "snapshot": 3156,
+                "ranges": {
+                    "queries": {
+                        "min": 20,
+                        "max": 20
+                    },
+                    "models": {
+                        "min": 70,
+                        "max": 70
+                    },
+                    "sql_ms": {
+                        "min": 0.92,
+                        "max": 2.47
+                    },
+                    "ms": {
+                        "min": 166.189,
+                        "max": 269.102
+                    },
+                    "peak_kb": {
+                        "min": 1907,
+                        "max": 1907
+                    },
+                    "bytes": {
+                        "min": 541567,
+                        "max": 541567
+                    },
+                    "snapshot": {
+                        "min": 3156,
+                        "max": 3156
+                    }
+                },
+                "iterations": [
+                    {
+                        "queries": 20,
+                        "models": 70,
+                        "sql_ms": 1.36,
+                        "ms": 186.766,
+                        "peak_kb": 1907,
+                        "bytes": 541567,
+                        "snapshot": 3156
+                    },
+                    {
+                        "queries": 20,
+                        "models": 70,
+                        "sql_ms": 1.11,
+                        "ms": 263.439,
+                        "peak_kb": 1907,
+                        "bytes": 541567,
+                        "snapshot": 3156
+                    },
+                    {
+                        "queries": 20,
+                        "models": 70,
+                        "sql_ms": 0.92,
+                        "ms": 166.189,
+                        "peak_kb": 1907,
+                        "bytes": 541567,
+                        "snapshot": 3156
+                    },
+                    {
+                        "queries": 20,
+                        "models": 70,
+                        "sql_ms": 2.47,
+                        "ms": 269.102,
+                        "peak_kb": 1907,
+                        "bytes": 541567,
+                        "snapshot": 3156
+                    },
+                    {
+                        "queries": 20,
+                        "models": 70,
+                        "sql_ms": 1.38,
+                        "ms": 214.01,
+                        "peak_kb": 1907,
+                        "bytes": 541567,
+                        "snapshot": 3156
+                    }
+                ]
+            },
+            "group chat: download attachment": {
+                "rows": 16,
+                "queries": 9,
+                "models": 14,
+                "sql_ms": 0.56,
+                "ms": 25.067,
+                "peak_kb": 7447,
+                "bytes": 3813,
+                "snapshot": 2000,
+                "ranges": {
+                    "queries": {
+                        "min": 9,
+                        "max": 9
+                    },
+                    "models": {
+                        "min": 14,
+                        "max": 14
+                    },
+                    "sql_ms": {
+                        "min": 0.47,
+                        "max": 0.59
+                    },
+                    "ms": {
+                        "min": 14.159,
+                        "max": 33.293
+                    },
+                    "peak_kb": {
+                        "min": 7447,
+                        "max": 7447
+                    },
+                    "bytes": {
+                        "min": 3813,
+                        "max": 3813
+                    },
+                    "snapshot": {
+                        "min": 2000,
+                        "max": 2000
+                    }
+                },
+                "iterations": [
+                    {
+                        "queries": 9,
+                        "models": 14,
+                        "sql_ms": 0.47,
+                        "ms": 29.253,
+                        "peak_kb": 7447,
+                        "bytes": 3813,
+                        "snapshot": 2000
+                    },
+                    {
+                        "queries": 9,
+                        "models": 14,
+                        "sql_ms": 0.59,
+                        "ms": 33.293,
+                        "peak_kb": 7447,
+                        "bytes": 3813,
+                        "snapshot": 2000
+                    },
+                    {
+                        "queries": 9,
+                        "models": 14,
+                        "sql_ms": 0.53,
+                        "ms": 25.067,
+                        "peak_kb": 7447,
+                        "bytes": 3813,
+                        "snapshot": 2000
+                    },
+                    {
+                        "queries": 9,
+                        "models": 14,
+                        "sql_ms": 0.58,
+                        "ms": 14.159,
+                        "peak_kb": 7447,
+                        "bytes": 3813,
+                        "snapshot": 2000
+                    },
+                    {
+                        "queries": 9,
+                        "models": 14,
+                        "sql_ms": 0.56,
+                        "ms": 15.318,
+                        "peak_kb": 7447,
+                        "bytes": 3813,
+                        "snapshot": 2000
+                    }
+                ]
+            },
+            "group info: open": {
+                "rows": 5,
+                "queries": 6,
+                "models": 4,
+                "sql_ms": 0.32,
+                "ms": 9.835,
+                "peak_kb": 546,
+                "bytes": 22538,
+                "snapshot": 998,
+                "ranges": {
+                    "queries": {
+                        "min": 6,
+                        "max": 6
+                    },
+                    "models": {
+                        "min": 4,
+                        "max": 4
+                    },
+                    "sql_ms": {
+                        "min": 0.29,
+                        "max": 0.46
+                    },
+                    "ms": {
+                        "min": 8.202,
+                        "max": 56.242
+                    },
+                    "peak_kb": {
+                        "min": 546,
+                        "max": 546
+                    },
+                    "bytes": {
+                        "min": 22538,
+                        "max": 22538
+                    },
+                    "snapshot": {
+                        "min": 998,
+                        "max": 998
+                    }
+                },
+                "iterations": [
+                    {
+                        "queries": 6,
+                        "models": 4,
+                        "sql_ms": 0.35,
+                        "ms": 8.202,
+                        "peak_kb": 546,
+                        "bytes": 22538,
+                        "snapshot": 998
+                    },
+                    {
+                        "queries": 6,
+                        "models": 4,
+                        "sql_ms": 0.32,
+                        "ms": 9.442,
+                        "peak_kb": 546,
+                        "bytes": 22538,
+                        "snapshot": 998
+                    },
+                    {
+                        "queries": 6,
+                        "models": 4,
+                        "sql_ms": 0.46,
+                        "ms": 9.835,
+                        "peak_kb": 546,
+                        "bytes": 22538,
+                        "snapshot": 998
+                    },
+                    {
+                        "queries": 6,
+                        "models": 4,
+                        "sql_ms": 0.3,
+                        "ms": 56.242,
+                        "peak_kb": 546,
+                        "bytes": 22538,
+                        "snapshot": 998
+                    },
+                    {
+                        "queries": 6,
+                        "models": 4,
+                        "sql_ms": 0.29,
+                        "ms": 22.66,
+                        "peak_kb": 546,
+                        "bytes": 22538,
+                        "snapshot": 998
+                    }
+                ]
+            },
+            "members: open": {
+                "rows": 24,
+                "queries": 5,
+                "models": 23,
+                "sql_ms": 0.47,
+                "ms": 41.833,
+                "peak_kb": 597,
+                "bytes": 77295,
+                "snapshot": 1091,
+                "ranges": {
+                    "queries": {
+                        "min": 5,
+                        "max": 5
+                    },
+                    "models": {
+                        "min": 23,
+                        "max": 23
+                    },
+                    "sql_ms": {
+                        "min": 0.44,
+                        "max": 0.5
+                    },
+                    "ms": {
+                        "min": 16.753,
+                        "max": 56.925
+                    },
+                    "peak_kb": {
+                        "min": 597,
+                        "max": 661
+                    },
+                    "bytes": {
+                        "min": 77295,
+                        "max": 77295
+                    },
+                    "snapshot": {
+                        "min": 1091,
+                        "max": 1091
+                    }
+                },
+                "iterations": [
+                    {
+                        "queries": 5,
+                        "models": 23,
+                        "sql_ms": 0.44,
+                        "ms": 35.125,
+                        "peak_kb": 597,
+                        "bytes": 77295,
+                        "snapshot": 1091
+                    },
+                    {
+                        "queries": 5,
+                        "models": 23,
+                        "sql_ms": 0.5,
+                        "ms": 42.569,
+                        "peak_kb": 597,
+                        "bytes": 77295,
+                        "snapshot": 1091
+                    },
+                    {
+                        "queries": 5,
+                        "models": 23,
+                        "sql_ms": 0.47,
+                        "ms": 41.833,
+                        "peak_kb": 597,
+                        "bytes": 77295,
+                        "snapshot": 1091
+                    },
+                    {
+                        "queries": 5,
+                        "models": 23,
+                        "sql_ms": 0.46,
+                        "ms": 16.753,
+                        "peak_kb": 661,
+                        "bytes": 77295,
+                        "snapshot": 1091
+                    },
+                    {
+                        "queries": 5,
+                        "models": 23,
+                        "sql_ms": 0.49,
+                        "ms": 56.925,
+                        "peak_kb": 597,
+                        "bytes": 77295,
+                        "snapshot": 1091
+                    }
+                ]
+            },
+            "members: refresh": {
+                "rows": 23,
+                "queries": 5,
+                "models": 22,
+                "sql_ms": 0.45,
+                "ms": 27.288,
+                "peak_kb": 603,
+                "bytes": 78907,
+                "snapshot": 1091,
+                "ranges": {
+                    "queries": {
+                        "min": 5,
+                        "max": 5
+                    },
+                    "models": {
+                        "min": 22,
+                        "max": 22
+                    },
+                    "sql_ms": {
+                        "min": 0.31,
+                        "max": 28.5
+                    },
+                    "ms": {
+                        "min": 15.564,
+                        "max": 129.81
+                    },
+                    "peak_kb": {
+                        "min": 603,
+                        "max": 603
+                    },
+                    "bytes": {
+                        "min": 78907,
+                        "max": 78907
+                    },
+                    "snapshot": {
+                        "min": 1091,
+                        "max": 1091
+                    }
+                },
+                "iterations": [
+                    {
+                        "queries": 5,
+                        "models": 22,
+                        "sql_ms": 0.45,
+                        "ms": 129.81,
+                        "peak_kb": 603,
+                        "bytes": 78907,
+                        "snapshot": 1091
+                    },
+                    {
+                        "queries": 5,
+                        "models": 22,
+                        "sql_ms": 28.5,
+                        "ms": 61.594,
+                        "peak_kb": 603,
+                        "bytes": 78907,
+                        "snapshot": 1091
+                    },
+                    {
+                        "queries": 5,
+                        "models": 22,
+                        "sql_ms": 0.36,
+                        "ms": 27.288,
+                        "peak_kb": 603,
+                        "bytes": 78907,
+                        "snapshot": 1091
+                    },
+                    {
+                        "queries": 5,
+                        "models": 22,
+                        "sql_ms": 0.31,
+                        "ms": 15.564,
+                        "peak_kb": 603,
+                        "bytes": 78907,
+                        "snapshot": 1091
+                    },
+                    {
+                        "queries": 5,
+                        "models": 22,
+                        "sql_ms": 0.68,
+                        "ms": 22.917,
+                        "peak_kb": 603,
+                        "bytes": 78907,
+                        "snapshot": 1091
+                    }
+                ]
+            },
+            "members: search": {
+                "rows": 36,
+                "queries": 9,
+                "models": 24,
+                "sql_ms": 0.9,
+                "ms": 70.642,
+                "peak_kb": 612,
+                "bytes": 80761,
+                "snapshot": 1097,
+                "ranges": {
+                    "queries": {
+                        "min": 9,
+                        "max": 9
+                    },
+                    "models": {
+                        "min": 24,
+                        "max": 24
+                    },
+                    "sql_ms": {
+                        "min": 0.87,
+                        "max": 9.77
+                    },
+                    "ms": {
+                        "min": 38.651,
+                        "max": 99.665
+                    },
+                    "peak_kb": {
+                        "min": 612,
+                        "max": 612
+                    },
+                    "bytes": {
+                        "min": 80761,
+                        "max": 80761
+                    },
+                    "snapshot": {
+                        "min": 1097,
+                        "max": 1097
+                    }
+                },
+                "iterations": [
+                    {
+                        "queries": 9,
+                        "models": 24,
+                        "sql_ms": 0.89,
+                        "ms": 99.665,
+                        "peak_kb": 612,
+                        "bytes": 80761,
+                        "snapshot": 1097
+                    },
+                    {
+                        "queries": 9,
+                        "models": 24,
+                        "sql_ms": 0.87,
+                        "ms": 70.642,
+                        "peak_kb": 612,
+                        "bytes": 80761,
+                        "snapshot": 1097
+                    },
+                    {
+                        "queries": 9,
+                        "models": 24,
+                        "sql_ms": 1.03,
+                        "ms": 70.735,
+                        "peak_kb": 612,
+                        "bytes": 80761,
+                        "snapshot": 1097
+                    },
+                    {
+                        "queries": 9,
+                        "models": 24,
+                        "sql_ms": 9.77,
+                        "ms": 63.798,
+                        "peak_kb": 612,
+                        "bytes": 80761,
+                        "snapshot": 1097
+                    },
+                    {
+                        "queries": 9,
+                        "models": 24,
+                        "sql_ms": 0.9,
+                        "ms": 38.651,
+                        "peak_kb": 612,
+                        "bytes": 80761,
+                        "snapshot": 1097
+                    }
+                ]
+            },
+            "members: load more": {
+                "rows": 44,
+                "queries": 6,
+                "models": 43,
+                "sql_ms": 3.44,
+                "ms": 97.468,
+                "peak_kb": 680,
+                "bytes": 151031,
+                "snapshot": 1131,
+                "ranges": {
+                    "queries": {
+                        "min": 6,
+                        "max": 6
+                    },
+                    "models": {
+                        "min": 43,
+                        "max": 43
+                    },
+                    "sql_ms": {
+                        "min": 0.59,
+                        "max": 13.43
+                    },
+                    "ms": {
+                        "min": 37.853,
+                        "max": 268.208
+                    },
+                    "peak_kb": {
+                        "min": 680,
+                        "max": 680
+                    },
+                    "bytes": {
+                        "min": 151031,
+                        "max": 151031
+                    },
+                    "snapshot": {
+                        "min": 1131,
+                        "max": 1131
+                    }
+                },
+                "iterations": [
+                    {
+                        "queries": 6,
+                        "models": 43,
+                        "sql_ms": 3.44,
+                        "ms": 37.853,
+                        "peak_kb": 680,
+                        "bytes": 151031,
+                        "snapshot": 1131
+                    },
+                    {
+                        "queries": 6,
+                        "models": 43,
+                        "sql_ms": 0.81,
+                        "ms": 97.468,
+                        "peak_kb": 680,
+                        "bytes": 151031,
+                        "snapshot": 1131
+                    },
+                    {
+                        "queries": 6,
+                        "models": 43,
+                        "sql_ms": 13.43,
+                        "ms": 268.208,
+                        "peak_kb": 680,
+                        "bytes": 151031,
+                        "snapshot": 1131
+                    },
+                    {
+                        "queries": 6,
+                        "models": 43,
+                        "sql_ms": 5.86,
+                        "ms": 116.775,
+                        "peak_kb": 680,
+                        "bytes": 151031,
+                        "snapshot": 1131
+                    },
+                    {
+                        "queries": 6,
+                        "models": 43,
+                        "sql_ms": 0.59,
+                        "ms": 81.217,
+                        "peak_kb": 680,
+                        "bytes": 151031,
+                        "snapshot": 1131
+                    }
+                ]
+            },
+            "past members: open": {
+                "rows": 37,
+                "queries": 9,
+                "models": 36,
+                "sql_ms": 0.83,
+                "ms": 91.327,
+                "peak_kb": 410,
+                "bytes": 24821,
+                "snapshot": 1040,
+                "ranges": {
+                    "queries": {
+                        "min": 9,
+                        "max": 9
+                    },
+                    "models": {
+                        "min": 36,
+                        "max": 36
+                    },
+                    "sql_ms": {
+                        "min": 0.6,
+                        "max": 24.66
+                    },
+                    "ms": {
+                        "min": 50.607,
+                        "max": 166.473
+                    },
+                    "peak_kb": {
+                        "min": 410,
+                        "max": 410
+                    },
+                    "bytes": {
+                        "min": 24821,
+                        "max": 24821
+                    },
+                    "snapshot": {
+                        "min": 1040,
+                        "max": 1040
+                    }
+                },
+                "iterations": [
+                    {
+                        "queries": 9,
+                        "models": 36,
+                        "sql_ms": 0.6,
+                        "ms": 166.473,
+                        "peak_kb": 410,
+                        "bytes": 24821,
+                        "snapshot": 1040
+                    },
+                    {
+                        "queries": 9,
+                        "models": 36,
+                        "sql_ms": 24.66,
+                        "ms": 71.362,
+                        "peak_kb": 410,
+                        "bytes": 24821,
+                        "snapshot": 1040
+                    },
+                    {
+                        "queries": 9,
+                        "models": 36,
+                        "sql_ms": 0.8,
+                        "ms": 96.257,
+                        "peak_kb": 410,
+                        "bytes": 24821,
+                        "snapshot": 1040
+                    },
+                    {
+                        "queries": 9,
+                        "models": 36,
+                        "sql_ms": 1.28,
+                        "ms": 91.327,
+                        "peak_kb": 410,
+                        "bytes": 24821,
+                        "snapshot": 1040
+                    },
+                    {
+                        "queries": 9,
+                        "models": 36,
+                        "sql_ms": 0.83,
+                        "ms": 50.607,
+                        "peak_kb": 410,
+                        "bytes": 24821,
+                        "snapshot": 1040
+                    }
+                ]
+            },
+            "past members: refresh": {
+                "rows": 37,
+                "queries": 10,
+                "models": 36,
+                "sql_ms": 0.74,
+                "ms": 65.347,
+                "peak_kb": 411,
+                "bytes": 25341,
+                "snapshot": 1040,
+                "ranges": {
+                    "queries": {
+                        "min": 10,
+                        "max": 10
+                    },
+                    "models": {
+                        "min": 36,
+                        "max": 36
+                    },
+                    "sql_ms": {
+                        "min": 0.55,
+                        "max": 1.09
+                    },
+                    "ms": {
+                        "min": 30.919,
+                        "max": 126.834
+                    },
+                    "peak_kb": {
+                        "min": 411,
+                        "max": 411
+                    },
+                    "bytes": {
+                        "min": 25341,
+                        "max": 25341
+                    },
+                    "snapshot": {
+                        "min": 1040,
+                        "max": 1040
+                    }
+                },
+                "iterations": [
+                    {
+                        "queries": 10,
+                        "models": 36,
+                        "sql_ms": 0.55,
+                        "ms": 30.919,
+                        "peak_kb": 411,
+                        "bytes": 25341,
+                        "snapshot": 1040
+                    },
+                    {
+                        "queries": 10,
+                        "models": 36,
+                        "sql_ms": 1.09,
+                        "ms": 68.391,
+                        "peak_kb": 411,
+                        "bytes": 25341,
+                        "snapshot": 1040
+                    },
+                    {
+                        "queries": 10,
+                        "models": 36,
+                        "sql_ms": 1.07,
+                        "ms": 126.834,
+                        "peak_kb": 411,
+                        "bytes": 25341,
+                        "snapshot": 1040
+                    },
+                    {
+                        "queries": 10,
+                        "models": 36,
+                        "sql_ms": 0.62,
+                        "ms": 65.347,
+                        "peak_kb": 411,
+                        "bytes": 25341,
+                        "snapshot": 1040
+                    },
+                    {
+                        "queries": 10,
+                        "models": 36,
+                        "sql_ms": 0.74,
+                        "ms": 49.836,
+                        "peak_kb": 411,
+                        "bytes": 25341,
+                        "snapshot": 1040
+                    }
+                ]
+            },
+            "add members, 5 selected: refresh": {
+                "rows": 11,
+                "queries": 11,
+                "models": 10,
+                "sql_ms": 0.52,
+                "ms": 22.066,
+                "peak_kb": 492,
+                "bytes": 30070,
+                "snapshot": 2379,
+                "ranges": {
+                    "queries": {
+                        "min": 11,
+                        "max": 11
+                    },
+                    "models": {
+                        "min": 10,
+                        "max": 10
+                    },
+                    "sql_ms": {
+                        "min": 0.43,
+                        "max": 0.62
+                    },
+                    "ms": {
+                        "min": 10.306,
+                        "max": 102.884
+                    },
+                    "peak_kb": {
+                        "min": 492,
+                        "max": 492
+                    },
+                    "bytes": {
+                        "min": 30070,
+                        "max": 30070
+                    },
+                    "snapshot": {
+                        "min": 2379,
+                        "max": 2379
+                    }
+                },
+                "iterations": [
+                    {
+                        "queries": 11,
+                        "models": 10,
+                        "sql_ms": 0.45,
+                        "ms": 102.884,
+                        "peak_kb": 492,
+                        "bytes": 30070,
+                        "snapshot": 2379
+                    },
+                    {
+                        "queries": 11,
+                        "models": 10,
+                        "sql_ms": 0.62,
+                        "ms": 10.306,
+                        "peak_kb": 492,
+                        "bytes": 30070,
+                        "snapshot": 2379
+                    },
+                    {
+                        "queries": 11,
+                        "models": 10,
+                        "sql_ms": 0.43,
+                        "ms": 45.992,
+                        "peak_kb": 492,
+                        "bytes": 30070,
+                        "snapshot": 2379
+                    },
+                    {
+                        "queries": 11,
+                        "models": 10,
+                        "sql_ms": 0.52,
+                        "ms": 17.688,
+                        "peak_kb": 492,
+                        "bytes": 30070,
+                        "snapshot": 2379
+                    },
+                    {
+                        "queries": 11,
+                        "models": 10,
+                        "sql_ms": 0.52,
+                        "ms": 22.066,
+                        "peak_kb": 492,
+                        "bytes": 30070,
+                        "snapshot": 2379
+                    }
+                ]
+            },
+            "invite dialog (lobby): open": {
+                "rows": 16,
+                "queries": 8,
+                "models": 15,
+                "sql_ms": 0.61,
+                "ms": 23.313,
+                "peak_kb": 352,
+                "bytes": 15226,
+                "snapshot": 1012,
+                "ranges": {
+                    "queries": {
+                        "min": 8,
+                        "max": 8
+                    },
+                    "models": {
+                        "min": 15,
+                        "max": 15
+                    },
+                    "sql_ms": {
+                        "min": 0.5,
+                        "max": 9.71
+                    },
+                    "ms": {
+                        "min": 9.212,
+                        "max": 28.482
+                    },
+                    "peak_kb": {
+                        "min": 352,
+                        "max": 352
+                    },
+                    "bytes": {
+                        "min": 15226,
+                        "max": 15226
+                    },
+                    "snapshot": {
+                        "min": 1012,
+                        "max": 1012
+                    }
+                },
+                "iterations": [
+                    {
+                        "queries": 8,
+                        "models": 15,
+                        "sql_ms": 0.68,
+                        "ms": 26.181,
+                        "peak_kb": 352,
+                        "bytes": 15226,
+                        "snapshot": 1012
+                    },
+                    {
+                        "queries": 8,
+                        "models": 15,
+                        "sql_ms": 0.59,
+                        "ms": 9.212,
+                        "peak_kb": 352,
+                        "bytes": 15226,
+                        "snapshot": 1012
+                    },
+                    {
+                        "queries": 8,
+                        "models": 15,
+                        "sql_ms": 0.61,
+                        "ms": 21.326,
+                        "peak_kb": 352,
+                        "bytes": 15226,
+                        "snapshot": 1012
+                    },
+                    {
+                        "queries": 8,
+                        "models": 15,
+                        "sql_ms": 0.5,
+                        "ms": 23.313,
+                        "peak_kb": 352,
+                        "bytes": 15226,
+                        "snapshot": 1012
+                    },
+                    {
+                        "queries": 8,
+                        "models": 15,
+                        "sql_ms": 9.71,
+                        "ms": 28.482,
+                        "peak_kb": 352,
+                        "bytes": 15226,
+                        "snapshot": 1012
+                    }
+                ]
+            },
+            "invite page: GET": {
+                "rows": 15,
+                "queries": 9,
+                "models": 14,
+                "sql_ms": 1.35,
+                "ms": 10.761,
+                "peak_kb": 345,
+                "bytes": 28048,
+                "snapshot": null,
+                "ranges": {
+                    "queries": {
+                        "min": 9,
+                        "max": 9
+                    },
+                    "models": {
+                        "min": 14,
+                        "max": 14
+                    },
+                    "sql_ms": {
+                        "min": 0.43,
+                        "max": 2.47
+                    },
+                    "ms": {
+                        "min": 9.165,
+                        "max": 60.856
+                    },
+                    "peak_kb": {
+                        "min": 345,
+                        "max": 345
+                    },
+                    "bytes": {
+                        "min": 28048,
+                        "max": 28048
+                    },
+                    "snapshot": {
+                        "min": null,
+                        "max": null
+                    }
+                },
+                "iterations": [
+                    {
+                        "queries": 9,
+                        "models": 14,
+                        "sql_ms": 2.47,
+                        "ms": 11.586,
+                        "peak_kb": 345,
+                        "bytes": 28048,
+                        "snapshot": null
+                    },
+                    {
+                        "queries": 9,
+                        "models": 14,
+                        "sql_ms": 1.64,
+                        "ms": 9.377,
+                        "peak_kb": 345,
+                        "bytes": 28048,
+                        "snapshot": null
+                    },
+                    {
+                        "queries": 9,
+                        "models": 14,
+                        "sql_ms": 0.56,
+                        "ms": 10.761,
+                        "peak_kb": 345,
+                        "bytes": 28048,
+                        "snapshot": null
+                    },
+                    {
+                        "queries": 9,
+                        "models": 14,
+                        "sql_ms": 1.35,
+                        "ms": 9.165,
+                        "peak_kb": 345,
+                        "bytes": 28048,
+                        "snapshot": null
+                    },
+                    {
+                        "queries": 9,
+                        "models": 14,
+                        "sql_ms": 0.43,
+                        "ms": 60.856,
+                        "peak_kb": 345,
+                        "bytes": 28048,
+                        "snapshot": null
+                    }
+                ]
+            }
+        }
+    }
+}

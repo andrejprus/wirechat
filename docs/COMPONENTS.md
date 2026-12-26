@@ -18,7 +18,7 @@ element unless noted.
 
 | Component | Props | Notes |
 |---|---|---|
-| `avatar` | `src`, `group`, `story`, `disappearing` | Tracks the rendered image's load and error events. A missing or removed source displays the person or group icon |
+| `avatar` | `src`, `group`, `story`, `disappearing` | A changed URL replaces only the image. A missing, loading or failed image displays the person or group icon |
 | `member-chip` | `member`, `removeHoverClass` | Calls `toggleMember()`; put `wire:key` on the tag |
 | `selection-mark` | `selected` | Icon only |
 
@@ -37,6 +37,18 @@ element unless noted.
 
 ## Media and messages
 
+`wirechat.chat` opens at the latest 10 messages by default. Both full-page
+and widget views keep a moving window of up to `max(50, 2 * chunk + 1)`
+rows. A custom page size still leaves room for a jump target and a page on
+each side. Use `canLoadOlder` and `canLoadNewer` for the two edges. Both can
+be true after scrolling. The day groups in `loadedMessages` represent only
+the current window. A reply can refer to a visible message outside it.
+
+If you published `livewire/chat/partials/body.blade.php`, merge the scroll
+handling changes for both directions. Keep `data-message-id` and the stable
+row keys so the first visible message stays in place when rows leave the
+opposite edge. See the [history measurements](history-scroll/README.md).
+
 | Component | Props |
 |---|---|
 | `attachment-bubble` | `message`, `previousMessage`, `nextMessage`, `belongsToAuth`, `hasSolidColorTone` |
@@ -51,7 +63,10 @@ group, or copies text: `open-modal`, `close-modal`, `open-chat-drawer`,
 `open-chats-drawer`, `show-chat-info`, `show-group-info`, `new-chat`, `new-group`, `copy`.
 
 The optional `focusSetting` prop on `actions.open-chats-drawer` selects a row by
-`data-wc-setting` after opening a nested page. The [settings guide](SETTINGS.md)
+`data-wc-setting` after opening a nested page. A disabled switch leaves focus
+on its row. The shared dialog waits for a hidden page to acquire a layout box
+before choosing a focus target. Changing the page, closing it or removing the
+component cancels the pending observer. The [settings guide](SETTINGS.md)
 describes search, embedding and the application override.
 
 ## Partials and their composers

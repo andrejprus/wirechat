@@ -60,15 +60,30 @@ The [settings guide](docs/SETTINGS.md) records the analysis of Telegram Desktop 
 - [x] Keep original files on the device. Provide a circular preview, keyboard and pointer positioning, zoom, cancellation, replacement and removal with undo before saving.
 - [x] Validate the submitted image and signed-in owner. Restrict photo reads, preserve existing data on failure, and support fresh and older application schemas without changing the shipped package schema.
 - [x] Check an existing conversation list in another session on its next Livewire update. Restore the fallback icon after removal and show the new photo after replacement.
-- [ ] Try to remove a newly replaced photo and change the name from a stale browser tab. Check that reopening the editor shows the saved profile.
-- [ ] Check the two-account photo flow in WebKit and Firefox in addition to Chromium. Restore focus after a pointer selection and preserve the search field for keyboard navigation.
-- [ ] Verify desktop, phone and widget behavior, all locales, regressions and package boundaries on generated fixtures. Update the integration guide and changelog.
+- [x] Try to remove a newly replaced photo and change the name from a stale browser tab. Check that reopening the editor shows the saved profile.
+- [x] Check that the name, validation error and Save remain reachable in a 320 × 280 viewport. Preserve the crop while the user corrects the name.
+- [x] Check the two-account photo flow in WebKit and Firefox in addition to Chromium. Restore focus after a pointer selection and preserve the search field for keyboard navigation.
+- [x] Restore focus when an incoming settings page is still hidden at the first focus attempt, including a return with Escape. Reproduce the delay on a generated browser fixture.
+- [x] Start independent Chromium and WebKit fixtures together. Respect the shared Vite project lock and surface unrelated build failures.
+- [x] Compare the actual JPEG responses for both users and the reopened editor. Verify that a different crop replaces the old bytes.
+- [x] Delay the replacement response. Keep the superseded avatar out of the updated row and show the new photo once it arrives.
+- [x] Resolve the PHPStan finding in conversation initialization. Verify that a missing conversation still returns 404 and a nonmember still receives 403.
+- [x] Verify desktop, phone and widget behavior, all locales, regressions and package boundaries on generated fixtures. Update the integration guide and changelog.
 
 ### Profile photo results (2026-12-26)
 
 - The [profile editor](docs/SETTINGS.md#profile-photos) accepts JPEG, PNG and WebP files. The browser blanks the corners and sends a 512 × 512 JPEG on Save. The email remains read-only. Files are private and available at the current versioned URL to verified application users.
 - Applied only the application repair `2026_12_26_000001_add_missing_avatar_url_to_users_table` to the local SQLite site. The eight users were present before and after the migration, all with the new field null. The photo chooser opened and cancelled on [wirechat.test](https://wirechat.test/test) without saving. All profile writes used generated accounts.
-- Browser checks include a second signed-in user, updates to an already open list, cancelled selections, image comparison against the crop, blank corners and rejection of obsolete links. The 320 × 480 and widget layouts keep Save outside the scrolling fields. With the two GD functions disabled, 30 profile and settings tests passed and five image-dependent cases skipped.
+- Browser checks include a second signed-in user, updates to an already open list, cancelled selections, image comparison against the crop, blank corners and rejection of obsolete links. The 320 × 480 and widget layouts keep Save outside the scrolling fields. With the two GD functions disabled, 31 profile and settings tests passed and five image-dependent cases skipped.
+- Firefox exposed a focus request while the incoming section still had `display: none`. WebKit could select Close while the original result was hidden. The shared dialog now waits for layout before choosing a control and cancels that wait on navigation, close or disposal. A 180 ms delay reproduced the original issue in Chromium. The delayed browser checks now pass in all three engines. Four JavaScript regressions cover focus and cancellation.
+- A second tab tried to remove a superseded photo and change the name. The editor rejected both changes, preserved the current photo and showed it on reopening. Validation at 320 × 280 kept the field, its message and Save in view while retaining the crop. These viewport checks use Playwright emulation.
+- The cross-account delete-for-everyone test now authenticates the receiver again before refreshing their chat. The sender's deletion and the receiver's refresh both succeed. No access checks changed for this test.
+- Chromium, WebKit and Firefox completed the two-account checks, settings navigation, phone and widget flows and all 26 languages. The concurrent Chromium and WebKit fixtures passed. Only a Vite build lock can trigger a retry, with a one-minute limit. A separate check confirmed immediate failure on an unrelated build error.
+- The 47 profile and settings tests passed with 483 assertions. The security limits suite passed 20 tests, shell lifecycle passed 48 and translation and package boundary checks passed 102. All 31 JavaScript tests, PHPStan, Pint, Composer validation and the Vite build passed.
+- Firefox exposed a delay between the source URL changing and the new image appearing. Holding the response reproduced the old image remaining in the row in Firefox and Chromium. Each avatar now keys its image by source URL. Chromium, Firefox and WebKit showed the placeholder until the replacement arrived. Both accounts and the reopened editor received identical JPEG bytes for the same version. The replacement bytes differed from the original, and the preview comparison still uses decoded pixels.
+- Conversation initialization explicitly checks for a null lookup result. Two focused tests verified the existing 404 for a missing conversation and 403 for a nonmember. PHPStan passed the shared code after this change.
+- A complete Pest run with `--parallel --processes=3 --max-batch-size=8` passed 2,397 tests with 26,755 assertions. The older UUID case in `tests/Unit/Models/ConversationTest.php` remains explicitly skipped. The database concurrency case ran on a dedicated MariaDB 11.8.9 instance using a temporary local socket. Long-running single-process attempts encountered incompatible loaded classes and newly edited views while other development was in progress.
+- All 26 acceptance checks passed, including six for the settings window, 18 for profile photos and two for conversation access and static analysis. Two of those checks were visual reviews. No checks remain open or abandoned.
 
 ## Database investigation acceptance
 
@@ -95,7 +110,7 @@ The [report and measurements](docs/audit/phase-07/README.md) cover the database 
 
 ### Language selection results (2026-12-26)
 
-The local account screens and chat settings use the same native select. All 26 options show a flag and an endonym. Added `cs`, `da`, `es`, `fi`, `hi`, `hu`, `id`, `it`, `ja`, `ko`, `lv`, `nl`, `pl`, `pt`, `ro`, `sk`, `sv`, `uk`, `vi` and `zh` with package, account and mail translations. The integration run passed 98 cases. Testbench HTML and local styles worked in Chromium, Firefox and WebKit at 320, 375 and 1,280 px, including the no-script fallback. Native OS menus and native-speaker review remain outside this check.
+The local account screens and chat settings use the same native select. All 26 options show a flag and an endonym. Added `cs`, `da`, `es`, `fi`, `hi`, `hu`, `id`, `it`, `ja`, `ko`, `lv`, `nl`, `pl`, `pt`, `ro`, `sk`, `sv`, `uk`, `vi` and `zh` with package, account and mail translations. The expanded integration run passed 103 cases with 16,918 assertions. The [language check](docs/audit/phase-06/languages.json) covered 582 interface strings per language and 21 browser scenarios. Rendered Testbench pages and local styles worked in Chromium, Firefox and WebKit at 320, 375 and 1,280 px, including password reset, email verification, chat settings and the no-script login form. The rendered upload error and single emoji insertion also passed for every locale. Arrow-key control inside the OS menu was inconclusive in headless mode. Native-speaker review remains outstanding.
 
 ## Phase 06 acceptance
 
@@ -103,11 +118,17 @@ The local account screens and chat settings use the same native select. All 26 o
 - [x] Inventory models, relationships, scopes, SQL, hydration and plans. Measure repeated requests and independently scaled workloads, with no private bindings.
 - [x] Implement and test justified improvements in listing, history, unread counts, participants, groups, search, requests, invitations, reactions and attachments. Preserve access checks, customization, event and transaction semantics.
 - [x] Verify strict mode, partial relations, latest visible messages, cursor ties, multiple model types and query budgets in the normal suite.
-- [ ] Compare all benchmark scenarios, run serial and parallel Pest, Larastan, Pint and supported isolated engine checks. Record limitations, future index candidates and evidence under `docs/audit/phase-06/`. No schema, historical migration, dependency or application data changes.
+- [x] Compare all benchmark scenarios, run serial and parallel Pest, Larastan, Pint and supported isolated engine checks. Record limitations, future index candidates and evidence under `docs/audit/phase-06/`. No schema, historical migration, dependency or application data changes.
 
 ### Phase 06 results (2026-12-26)
 
-The [44 measured operations](docs/audit/phase-06/29-performance-comparison.md) used 562 → 452 SQL statements, 1,452 → 1,190 models and 1,574 → 1,341 returned rows. The [evidence verifier](docs/audit/phase-06/verify.py) reconciles the measurements, plans, hydration, repeated runs and 50 query and model limits. The default database directory passed 56 tests and 730 assertions during integration. The [driver report](docs/audit/phase-06/30-database-compatibility.md) records 16 integer and UUID checks on SQLite, MySQL, MariaDB and PostgreSQL. A separate nested-transaction test still reproduces MariaDB error 1020 with snapshot isolation on. Phase 06 changed no schema or dependencies. Concurrent account and Phase 07 migration work is tracked separately.
+The [44 measured operations](docs/audit/phase-06/29-performance-comparison.md) used 562 → 452 SQL statements, 1,452 → 1,190 models and 1,574 → 1,341 returned rows. The [evidence verifier](docs/audit/phase-06/verify.py) reconciles the measurements, plans, hydration, repeated runs and 50 query and model limits. The expanded database directory passed 86 tests and 1,035 assertions. The [driver report](docs/audit/phase-06/30-database-compatibility.md) records 16 integer and UUID checks on SQLite, MySQL, MariaDB and PostgreSQL. A separate nested-transaction test still reproduces MariaDB error 1020 with snapshot isolation on. Phase 06 changed no schema or dependencies. Concurrent account, Phase 07 migration and Livewire work is tracked separately.
+
+The [membership retest](docs/audit/phase-06/16-participants.md) covers the added management policies in the shared checkout. On the large fixture, refresh fell from 8 to 5 statements and 34 to 22 hydrated models after these checks were integrated. The extended engine matrix passed 874 assertions over 16 cases. The new restoration regression checks all ten IDs in order and requires the same query count across one and five days.
+
+The [combined checkout](docs/audit/phase-06/integrated-checkout.json) first measured 414 statements after the new message restoration. Two subsequent verification runs each returned 1,337 rows with 410 SQL statements and 1,190 models, including later changes to policy checks, rendering and list-marker SQL. These results are separate from the primary comparison. The third 16-case matrix included null and tied markers, a fully read conversation and an absent membership. All 1,066 assertions passed. The full sequential run passed 2,383 tests with 26,673 assertions and two skips.
+
+The [final four-worker run](docs/audit/phase-06/34-final-verification.md) passed 2,400 tests with 26,762 assertions and two skips. Other work added tests between these runs. The ten checked files had matching versions before and after the last run. Fresh database and lookup checks passed 92 tests with 1,087 assertions. After a separate change to the history page methods, a concrete MySQL connection guard resolved four static-analysis findings. The extended ordering and visibility matrix passed all 16 cases and 1,114 assertions. PHPStan, Larastan, Pint, Composer validation and platform checks passed. See the [Russian report](docs/audit/phase-06/REPORT.ru.md) for all 36 sections. Phase 06 is complete with the separately reproduced MariaDB concurrency limitation.
 
 ## Acceptance criteria
 
@@ -365,3 +386,26 @@ The request covers the checkout at `80e83ec` including local changes. Keep work 
 - [ ] Reproduce and correct confirmed issues with authorization, panel and user isolation, message windows, drafts, forms, search, settings, dialogs, widgets, optional broadcasts and listener cleanup.
 - [ ] Measure comparable server requests and exercise desktop, mobile and embedded flows separately. Run focused and complete tests, static checks, formatting, package and build checks.
 - [ ] Review the final changes, update affected guides, publish evidence and limitations in the Phase 08 reports and separate follow-up work for phases 09–15.
+
+## Phase 10 — Livewire 4 Islands & Partial Rendering (2026-12-26)
+
+Use the actual shared checkout on main, starting at `73e2e30` with local changes. Preserve existing work, panel and actor isolation, package boundaries, published views, aliases, hooks, polymorphic models and full-page and widget behavior. No commits, branches, worktrees, source or database copies or shared data. [Checkpoint](docs/audit/phase-10/progress.json).
+
+- [ ] Verify installed Livewire, inventory components, templates, composers, actions, events and important rendering dependencies.
+- [ ] Establish an isolated baseline, count root and fragment effects separately, compare interaction costs and loaded-window growth with reproducible synthetic fixtures.
+- [ ] Prototype and implement measured partial rendering. Review history, composer, replies, files, list, search, counters, groups, settings, widgets and modals. Preserve authorization, ordering, drafts, shared state and realtime behavior.
+- [ ] Verify actual effects, compatibility, validation, concurrent actions, caching, DOM, scroll and browser workflows, complete quality checks and record limitations, decisions and follow-up work for phases 11–15.
+
+## Chat history growth (2026-12-26)
+
+- Request. “Проблема заключается в потенциально неограниченном накоплении уже загруженных сообщений. … Фактическое потребление памяти и время рендеринга необходимо измерить.”
+- [x] Checked merge, hydration and reconnect. [History measurements](docs/history-scroll/README.md) record three runs before and after at opening and 5, 10, 50, 100, 500 and 1,000 older pages of 10. The final request rendered 10,010 rows before and 50 after. Median extra PHP heap fell from 281.10 to 1.79 MiB and Blade rendering from 30,297 to 161 ms. The baseline prepared the preceding IDs in one fetch. The bounded run walked and checked each preceding cursor without intermediate renders.
+- [x] The window retains up to `max(50, 2 * chunk + 1)` messages. Older and newer queries trim the opposite edge. Checked jumps, replies, reconnect, unread state, delivery, sends, legacy hydration and equal timestamps. Chromium retained the visible row within 2 px on full-page and narrow widget scrolls. Hosts with a published body partial should merge the [scroll changes](docs/COMPONENTS.md#media-and-messages).
+- Verification covered 334 focused Pest cases with 1,604 assertions, the separate performance probe, Pint on the three PHP files and PHPStan on Chat. No remaining work in the requested measurement. Browser heap and production latency remain unmeasured.
+
+## Combined history virtualization study (2026-12-26)
+
+- Request. “Как должна выглядеть целевая архитектура … Предлагаю исследовать комбинированную виртуализацию на сервере и в браузере. … Это стартовые значения для экспериментов. Codex должен самостоятельно определить подходящие параметры на основании измерений.”
+- [x] Compared the shipping component with page sizes 10, 20 and 30 and windows of 60, 90 and 150 on generated histories of 100,000 and 1,000,000 messages. Measured scoped queries, render time, PHP heap and response bytes. At 20/90 on one million rows the incremental response rendered 24 messages and fell from 1,079.1 to 317.8 KiB. See the [combined study](docs/history-scroll/study/README.md).
+- [ ] Prototype a separate Alpine viewport with 30–80 mounted rows, adaptive buffer, top and bottom spacers, IntersectionObserver, ResizeObserver and a stable scroll anchor. Exercise variable heights, both directions, eviction and recovery on full page and widget. Measure browser costs.
+- [ ] Recommend a target architecture and parameters based on the results. Separate experimental code from shipping behavior, record limits, reproduce the checks and preserve compatibility.

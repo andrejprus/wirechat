@@ -5,6 +5,7 @@
         dusk="settings-profile-heading" />
 
     <form x-data="WirechatProfileEditor()" x-on:submit.prevent="saveProfile()" data-wc-settings-form tabindex="-1"
+        x-bind:aria-busy="busy || saving ? 'true' : 'false'"
         class="flex min-h-0 flex-1 flex-col" novalidate>
         <div class="wc-settings-body flex-[0_1_auto] space-y-3 pb-2">
             @if ($canChoosePhoto || $photoUrl)

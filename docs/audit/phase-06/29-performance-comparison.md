@@ -2,6 +2,10 @@
 
 The left and right numbers are the comparable before and after runs. Each uses the median of five iterations following warm-up and a separate diagnostic pass. Rows are counted only in that diagnostic pass. All counts matched the measured passes. [comparison.json](comparison.json) includes absolute and relative changes, functional checks and notes for every metric. Percentages are null for zero or absent denominators.
 
+A [later integration run](integrated-checkout.json) across the same workflows recorded 414 statements, 1,190 models and 1,341 returned rows. The difference of 38 statements comes from 19 fewer in each dataset. Five chat operations saved two each and the 40-message refresh saved nine. Member opening and search moved in opposite directions and offset each other. These figures include other work on the same checkout as explained in [Livewire restoration](23-livewire-database-access.md). File hashes identify the working versions at the start of the run. The shared checkout was mutable and the timing series should be interpreted separately.
+
+Two subsequent passes on the combined checkout agreed on **410 statements, 1,190 models and 1,337 rows**. Opening a group and loading an older page each used 13 statements at this stage, down by one per fixture since the 414-statement run. The first pass overlapped another edit to Chat.php. The repeat recorded the same hashes for nine relevant files at start and end. See `follow_up` in [integrated-checkout.json](integrated-checkout.json) for both sets of iterations. The comparison tables below keep the original pair on the matching schema.
+
 ## Queries, hydration and returned rows
 
 | Dataset | Scenario | SQL | Models | SELECT rows |

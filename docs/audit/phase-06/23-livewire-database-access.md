@@ -41,6 +41,12 @@ Livewire's model synthesizer restores identity. The component reuses the newly a
 | days · 30 | 40 / 107 | 39 / 106 |
 | days · 90 | 100 / 107 | 99 / 106 |
 
-In the one-day series the SQL count stays at ten. For 100 messages split into 1, 10, 30 and 90 groups, collection restoration still scales as one read per populated date group. Relationship loading is already batched across dates. Replacing the public collection with a flat list of IDs or a custom synthesizer would change the state contract. Revisit that in Phase 09. The original 44 snapshot byte measurements were unchanged for like-for-like requests.
+In the primary one-day series the SQL count stayed at ten. For 100 messages split into 1, 10, 30 and 90 groups, Livewire restored each populated date group separately. Relationship loading was already batched across dates. All 44 primary snapshot sizes were stable.
+
+## Check after concurrent changes
+
+The [subsequent measurement](integrated-checkout.json) recorded 10 statements and 106 models for every one of those four date distributions. A separate change to the shared checkout introduced MessageWindow, which sends IDs grouped by date and restores ordinary display collections after an authorized and scoped query. The 40-message mixed refresh issued 11 statements and retrieved 70 models on each dataset. One application query returned all 40 visible messages. The test in [QueryCountTest](../../../tests/Feature/QueryCountTest.php) compares one and five days and checks every message ID in order.
+
+The large 40-message snapshot now occupied 1,986 bytes compared with 3,072 at the end of the primary run. List snapshots grew by 120 bytes, and members and group info by 84. This run includes concurrent changes to guards, Livewire serialization and schema. Its counts and sizes are reported separately. The [subsequent combined checkout](29-performance-comparison.md) kept the 40-message request at 11 statements and 70 models. Its large snapshot was 2,035 bytes by then.
 
 [Phase 06 contents](README.md)

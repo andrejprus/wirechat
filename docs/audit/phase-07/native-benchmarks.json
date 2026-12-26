@@ -1,0 +1,3125 @@
+{
+  "scope": "Independent warm trials on integer conversations with 10,000 groups. The before/after comparison isolates index effects. For the SQL change compare unread_reference and unread within the same stage, with identical driver row digests. Both are list count plus indicator. Replies, actions and reactions are real fixture rows. Read median of five, write median of seven, rollback excluded. Process CPU excludes server CPU.",
+  "engines": {
+    "sqlite": {
+      "version": "3.45.2",
+      "records": {
+        "wirechat_actions": 10500,
+        "wirechat_attachments": 0,
+        "wirechat_conversations": 10000,
+        "wirechat_groups": 10000,
+        "wirechat_invites": 10000,
+        "wirechat_join_requests": 20000,
+        "wirechat_message_reactions": 60000,
+        "wirechat_message_requests": 0,
+        "wirechat_messages": 210000,
+        "wirechat_participants": 40000,
+        "wirechat_settings": 0
+      },
+      "storage": {
+        "before": {
+          "method": "live pages, database includes migration ledger and planner statistics",
+          "bytes": 54104064,
+          "tables": null,
+          "index_bytes": {
+            "conv_part_id_type_unique": 1265664,
+            "wirechat_actions_actionable_id_actionable_type_index": 532480,
+            "wirechat_actions_actor_id_actor_type_index": 577536,
+            "wirechat_actions_target_type_idx": 622592,
+            "wirechat_actions_type_index": 176128,
+            "wirechat_attachments_attachable_id_attachable_type_index": 4096,
+            "wirechat_conversations_type_index": 151552,
+            "wirechat_groups_conv_idx": 118784,
+            "wirechat_invites_created_by_id_created_by_type_index": 278528,
+            "wirechat_invites_expires_at_index": 94208,
+            "wirechat_invites_inviteable_id_inviteable_type_index": 475136,
+            "wirechat_invites_is_primary_index": 94208,
+            "wirechat_invites_panel_id_index": 139264,
+            "wirechat_invites_revoked_at_index": 114688,
+            "wirechat_invites_token_unique": 200704,
+            "wirechat_join_requests_invite_id_index": 188416,
+            "wirechat_join_requests_joinable_id_joinable_type_index": 925696,
+            "wirechat_join_requests_joinable_id_joinable_type_status_index": 1105920,
+            "wirechat_join_requests_requester_id_requester_type_index": 622592,
+            "wirechat_join_requests_reviewed_by_id_reviewed_by_type_index": 208896,
+            "wirechat_join_requests_status_index": 356352,
+            "wirechat_message_requests_pair_index": 4096,
+            "wirechat_message_requests_status_index": 4096,
+            "wirechat_messages_conv_date_idx": 7983104,
+            "wirechat_messages_conversation_id_index": 2187264,
+            "wirechat_messages_participant_idx": 2338816,
+            "wirechat_messages_reply_idx": 2224128,
+            "wirechat_participants_conversation_cleared_at_index": 376832,
+            "wirechat_participants_conversation_deleted_at_index": 376832,
+            "wirechat_participants_conversation_read_at_index": 376832,
+            "wirechat_participants_exited_at_index": 569344,
+            "wirechat_participants_morph_idx": 1171456,
+            "wirechat_participants_role_index": 815104,
+            "wirechat_reaction_msg_part_unique": 1015808,
+            "wirechat_reactions_participant_idx": 745472,
+            "wirechat_settings_owner_type_owner_id_index": 4096,
+            "wirechat_settings_owner_type_owner_id_unique": 4096,
+            "wmr_conversation_status_idx": 4096,
+            "wmr_recipient_status_idx": 4096,
+            "wmr_reviewed_by_idx": 4096,
+            "wmr_sender_status_idx": 4096
+          },
+          "index_total": 28467200
+        },
+        "after": {
+          "method": "live pages, database includes migration ledger and planner statistics",
+          "bytes": 56287232,
+          "tables": null,
+          "index_bytes": {
+            "conv_part_id_type_unique": 1265664,
+            "wirechat_actions_actionable_id_actionable_type_index": 532480,
+            "wirechat_actions_actor_id_actor_type_index": 577536,
+            "wirechat_actions_target_type_idx": 622592,
+            "wirechat_actions_type_index": 176128,
+            "wirechat_attachments_attachable_id_attachable_type_index": 4096,
+            "wirechat_conversations_type_index": 151552,
+            "wirechat_groups_conv_idx": 118784,
+            "wirechat_invites_created_by_id_created_by_type_index": 278528,
+            "wirechat_invites_expires_at_index": 94208,
+            "wirechat_invites_inviteable_id_inviteable_type_index": 475136,
+            "wirechat_invites_is_primary_index": 94208,
+            "wirechat_invites_panel_id_index": 139264,
+            "wirechat_invites_revoked_at_index": 114688,
+            "wirechat_invites_token_unique": 200704,
+            "wirechat_join_requests_invite_id_index": 188416,
+            "wirechat_join_requests_joinable_id_joinable_type_index": 925696,
+            "wirechat_join_requests_joinable_id_joinable_type_status_index": 1105920,
+            "wirechat_join_requests_page_idx": 1454080,
+            "wirechat_join_requests_requester_id_requester_type_index": 622592,
+            "wirechat_join_requests_reviewed_by_id_reviewed_by_type_index": 208896,
+            "wirechat_join_requests_status_index": 356352,
+            "wirechat_message_requests_pair_index": 4096,
+            "wirechat_message_requests_status_index": 4096,
+            "wirechat_messages_conv_date_idx": 7983104,
+            "wirechat_messages_conversation_id_index": 2187264,
+            "wirechat_messages_participant_idx": 2338816,
+            "wirechat_messages_reply_idx": 2224128,
+            "wirechat_participants_active_idx": 729088,
+            "wirechat_participants_conversation_cleared_at_index": 376832,
+            "wirechat_participants_conversation_deleted_at_index": 376832,
+            "wirechat_participants_conversation_read_at_index": 376832,
+            "wirechat_participants_exited_at_index": 569344,
+            "wirechat_participants_morph_idx": 1171456,
+            "wirechat_participants_role_index": 815104,
+            "wirechat_reaction_msg_part_unique": 1015808,
+            "wirechat_reactions_participant_idx": 745472,
+            "wirechat_settings_owner_type_owner_id_index": 4096,
+            "wirechat_settings_owner_type_owner_id_unique": 4096,
+            "wmr_conversation_status_idx": 4096,
+            "wmr_recipient_status_idx": 4096,
+            "wmr_reviewed_by_idx": 4096,
+            "wmr_sender_status_idx": 4096
+          },
+          "index_total": 30650368
+        }
+      },
+      "samples": {
+        "before": {
+          "reads": {
+            "list_dense": {
+              "rows": 11,
+              "value": null,
+              "result_digest": "ed0ce77ff29038fc65f565460fe4fb57ce6b65f6c5852fe6d3eb3daf8fe52f72",
+              "median_ms": 33.54246,
+              "cpu_ms": 31.982
+            },
+            "membership": {
+              "rows": 10000,
+              "value": null,
+              "result_digest": "bb8d9e22563f9dba5fd1dce9246431c5107e8f10a44e10d3d2a1cf2e6fe1d7e9",
+              "median_ms": 6.73183,
+              "cpu_ms": 6.66
+            },
+            "list_sparse": {
+              "rows": 3,
+              "value": null,
+              "result_digest": "11bd727b8c550e1206cdb26b8f9c675a28265a4352fc1b6349c77c51eef251d8",
+              "median_ms": 0.14042,
+              "cpu_ms": 0.141
+            },
+            "last_visible": {
+              "rows": 5,
+              "value": null,
+              "result_digest": "9484e0b125bbb02e352313b725707ff36d7c1185c210df6a3d3213002293f158",
+              "median_ms": 0.71117,
+              "cpu_ms": 0.713
+            },
+            "reaction": {
+              "rows": 1,
+              "value": null,
+              "result_digest": "27dc1319b66b6c7aaa26892ed6f08a667a85ac20d136b5e266cc04e6d65ade51",
+              "median_ms": 0.01563,
+              "cpu_ms": 0.018
+            },
+            "action": {
+              "rows": 1,
+              "value": null,
+              "result_digest": "07a925ccc5d901e05cb98512efa8b61a38cefd80ffda4570f73c8d3bcd98e5ff",
+              "median_ms": 0.01808,
+              "cpu_ms": 0.02
+            },
+            "invite_tokens": {
+              "rows": 100,
+              "value": null,
+              "result_digest": "802d1e0a0c697ae8a53d0d04f33b01e6aaf4def12acecbd1d88acfdb913bd738",
+              "median_ms": 0.34908,
+              "cpu_ms": 0.352
+            },
+            "invite_list": {
+              "rows": 4,
+              "value": null,
+              "result_digest": "8444b6c3d199b0b7f6613fa6436e845497fc342ec5cee539ebc6a98b9ba147f5",
+              "median_ms": 0.05158,
+              "cpu_ms": 0.052
+            },
+            "pending_page": {
+              "rows": 6,
+              "value": null,
+              "result_digest": "c03e8455c21d5064856b7a78f9770088e6fa8731577464feca46798d51c08637",
+              "median_ms": 2.70079,
+              "cpu_ms": 2.569
+            },
+            "pending_one": {
+              "rows": 1,
+              "value": null,
+              "result_digest": "2cdb1dc3b76686e2cde8ef5612cd50933bfa7dce40d831d50317ba46c95cae87",
+              "median_ms": 0.03004,
+              "cpu_ms": 0.031
+            },
+            "pending_count": {
+              "rows": 1,
+              "value": 8001,
+              "result_digest": "28e1cb701e6679e0b30900335d92eab287f2502f4bc7f077cff6c1c0b1bbd756",
+              "median_ms": 0.42204,
+              "cpu_ms": 0.408
+            },
+            "roster_active": {
+              "rows": 6,
+              "value": null,
+              "result_digest": "2085c83e8370fd7621702b41c7cd290ec8bcea2a81e493f5f9e827b7888550d8",
+              "median_ms": 3.76208,
+              "cpu_ms": 3.535
+            },
+            "count_active": {
+              "rows": 1,
+              "value": 9902,
+              "result_digest": "5592b3ff72b89481bcdae2d2f9b0435dc399d163ef132366cd8207f2df3022a2",
+              "median_ms": 2.78288,
+              "cpu_ms": 2.767
+            },
+            "past_active": {
+              "rows": 11,
+              "value": null,
+              "result_digest": "7bda55aa679a0b99ae64cee83615aa6d71ef32608b8cb47aa17f8a102f0b7138",
+              "median_ms": 4.58463,
+              "cpu_ms": 4.276
+            },
+            "delete_count_active": {
+              "rows": 1,
+              "value": 9901,
+              "result_digest": "ab4bfe84c9d0a86796ed964264a8085bec732b6f25a8dd7420ebcebc8d49ee70",
+              "median_ms": 3.32417,
+              "cpu_ms": 3.285
+            },
+            "delete_exists_active": {
+              "rows": 1,
+              "value": 1,
+              "result_digest": "5b3d7b0813e3551c587e50c6fb6b83ae00c61c4e25f99d6e3d6057a17e7e3054",
+              "median_ms": 0.02613,
+              "cpu_ms": 0.027
+            },
+            "roster_churn": {
+              "rows": 6,
+              "value": null,
+              "result_digest": "aa2e1097be59e5cf8189e4124db8c7d324371b111d47341da99810b649a6615d",
+              "median_ms": 1.18354,
+              "cpu_ms": 1.185
+            },
+            "count_churn": {
+              "rows": 1,
+              "value": 1002,
+              "result_digest": "35d132be078bd7a390bcca2efbce38ca044b75929a6fadaba5c0fd3fd9cc4847",
+              "median_ms": 1.07004,
+              "cpu_ms": 1.027
+            },
+            "past_churn": {
+              "rows": 11,
+              "value": null,
+              "result_digest": "8333abae2f732774d54fe38339bff53b85935e3dbac8a27dcaf4138d5e6996ed",
+              "median_ms": 5.343,
+              "cpu_ms": 5.056
+            },
+            "delete_count_churn": {
+              "rows": 1,
+              "value": 1001,
+              "result_digest": "1f3b326cb5b0c57e086345ba2fee77e8389d886a9eb6a2c747075177e1cf7057",
+              "median_ms": 1.75558,
+              "cpu_ms": 1.548
+            },
+            "delete_exists_churn": {
+              "rows": 1,
+              "value": 1,
+              "result_digest": "5b3d7b0813e3551c587e50c6fb6b83ae00c61c4e25f99d6e3d6057a17e7e3054",
+              "median_ms": 0.02692,
+              "cpu_ms": 0.028
+            },
+            "history": {
+              "rows": 50,
+              "value": null,
+              "result_digest": "c02ca46b2e6c0876908ccb67d3ca8dcec2de13c3c4afc1078eefb42f55b26a24",
+              "median_ms": 1.00333,
+              "cpu_ms": 0.889
+            },
+            "unread": {
+              "rows": 1,
+              "value": null,
+              "result_digest": "cdfab00d21c4c4d42852168c916f5d0d42f72693f1cce71ebfecd98208e76845",
+              "median_ms": 2.01475,
+              "cpu_ms": 1.98
+            },
+            "member": {
+              "rows": 1,
+              "value": null,
+              "result_digest": "cc4f95f5fb6bf02fa600b7de4f866ef62cd3abaf160ece011a4b0be99577020c",
+              "median_ms": 0.02725,
+              "cpu_ms": 0.029
+            },
+            "author": {
+              "rows": 1,
+              "value": null,
+              "result_digest": "efc78cc324c976431e65f70e11f82c39cbaa1b12c1afec7e9f43d4e592eee8e0",
+              "median_ms": 0.01242,
+              "cpu_ms": 0.015
+            },
+            "reaction_owner": {
+              "rows": 1,
+              "value": null,
+              "result_digest": "c0b78197d5ae9dc978cd425958b793d528681730a2af287f869799fe13c1e5fe",
+              "median_ms": 0.00967,
+              "cpu_ms": 0.011
+            },
+            "group": {
+              "rows": 1,
+              "value": null,
+              "result_digest": "758b46d681d4d8d557bc5269eccc175e1c8c12c1662c9d2c2bd5abd33ff55a2c",
+              "median_ms": 0.01667,
+              "cpu_ms": 0.018
+            },
+            "unread_reference": {
+              "rows": 1,
+              "value": null,
+              "result_digest": "cdfab00d21c4c4d42852168c916f5d0d42f72693f1cce71ebfecd98208e76845",
+              "median_ms": 38.43258,
+              "cpu_ms": 32.03
+            },
+            "before": {
+              "rows": 20,
+              "value": null,
+              "result_digest": "8e67175e80055e148319119d32cf758432aef75c8d524acc4c9ef5b4ab1dac4c",
+              "median_ms": 0.19588,
+              "cpu_ms": 0.197
+            },
+            "after": {
+              "rows": 20,
+              "value": null,
+              "result_digest": "6751015edb7b9f203360991e9f8afb1fafed87eedbc3b9c9fd53a0d9457a97f9",
+              "median_ms": 0.22258,
+              "cpu_ms": 0.218
+            }
+          },
+          "writes": {
+            "add_member": {
+              "affected": true,
+              "median_ms": 0.03867,
+              "cpu_ms": 0.04,
+              "rollback_ms": 0.02058,
+              "begin_through_rollback_ms": 0.06646
+            },
+            "exit_member": {
+              "affected": 1,
+              "median_ms": 0.02779,
+              "cpu_ms": 0.029,
+              "rollback_ms": 0.01208,
+              "begin_through_rollback_ms": 0.04567
+            },
+            "read_marker": {
+              "affected": 1,
+              "median_ms": 0.02654,
+              "cpu_ms": 0.027,
+              "rollback_ms": 0.00854,
+              "begin_through_rollback_ms": 0.04063
+            },
+            "message": {
+              "affected": true,
+              "median_ms": 0.07371,
+              "cpu_ms": 0.054,
+              "rollback_ms": 0.01804,
+              "begin_through_rollback_ms": 0.09717
+            },
+            "touch": {
+              "affected": 1,
+              "median_ms": 0.04633,
+              "cpu_ms": 0.048,
+              "rollback_ms": 0.011,
+              "begin_through_rollback_ms": 0.08758
+            },
+            "submit_join": {
+              "affected": true,
+              "median_ms": 0.02917,
+              "cpu_ms": 0.031,
+              "rollback_ms": 0.01363,
+              "begin_through_rollback_ms": 0.04983
+            },
+            "review_join": {
+              "affected": 1,
+              "median_ms": 0.03404,
+              "cpu_ms": 0.036,
+              "rollback_ms": 0.01167,
+              "begin_through_rollback_ms": 0.05279
+            },
+            "add_reaction": {
+              "affected": true,
+              "median_ms": 0.02904,
+              "cpu_ms": 0.031,
+              "rollback_ms": 0.01304,
+              "begin_through_rollback_ms": 0.049
+            },
+            "replace_reaction": {
+              "affected": 1,
+              "median_ms": 0.02667,
+              "cpu_ms": 0.029,
+              "rollback_ms": 0.00913,
+              "begin_through_rollback_ms": 0.04317
+            },
+            "remove_reaction": {
+              "affected": 1,
+              "median_ms": 0.02088,
+              "cpu_ms": 0.022,
+              "rollback_ms": 0.01008,
+              "begin_through_rollback_ms": 0.03763
+            },
+            "use_invite": {
+              "affected": 1,
+              "median_ms": 0.03121,
+              "cpu_ms": 0.033,
+              "rollback_ms": 0.00888,
+              "begin_through_rollback_ms": 0.04688
+            },
+            "message_request": {
+              "affected": true,
+              "median_ms": 0.02579,
+              "cpu_ms": 0.028,
+              "rollback_ms": 0.01279,
+              "begin_through_rollback_ms": 0.04538
+            },
+            "delete_empty_member": {
+              "affected": 1,
+              "median_ms": 0.04146,
+              "cpu_ms": 0.043,
+              "rollback_ms": 0.01279,
+              "begin_through_rollback_ms": 0.06121
+            },
+            "delete_author": {
+              "affected": 1,
+              "median_ms": 0.05592,
+              "cpu_ms": 0.058,
+              "rollback_ms": 0.01746,
+              "begin_through_rollback_ms": 0.08004
+            },
+            "delete_conversation": {
+              "affected": 1,
+              "median_ms": 0.08829,
+              "cpu_ms": 0.091,
+              "rollback_ms": 0.02313,
+              "begin_through_rollback_ms": 0.11796
+            }
+          }
+        },
+        "after": {
+          "reads": {
+            "list_dense": {
+              "rows": 11,
+              "value": null,
+              "result_digest": "ed0ce77ff29038fc65f565460fe4fb57ce6b65f6c5852fe6d3eb3daf8fe52f72",
+              "median_ms": 33.96283,
+              "cpu_ms": 33.138
+            },
+            "membership": {
+              "rows": 10000,
+              "value": null,
+              "result_digest": "bb8d9e22563f9dba5fd1dce9246431c5107e8f10a44e10d3d2a1cf2e6fe1d7e9",
+              "median_ms": 7.7055,
+              "cpu_ms": 7.42
+            },
+            "list_sparse": {
+              "rows": 3,
+              "value": null,
+              "result_digest": "11bd727b8c550e1206cdb26b8f9c675a28265a4352fc1b6349c77c51eef251d8",
+              "median_ms": 0.13967,
+              "cpu_ms": 0.141
+            },
+            "last_visible": {
+              "rows": 5,
+              "value": null,
+              "result_digest": "9484e0b125bbb02e352313b725707ff36d7c1185c210df6a3d3213002293f158",
+              "median_ms": 0.721,
+              "cpu_ms": 0.722
+            },
+            "reaction": {
+              "rows": 1,
+              "value": null,
+              "result_digest": "27dc1319b66b6c7aaa26892ed6f08a667a85ac20d136b5e266cc04e6d65ade51",
+              "median_ms": 0.01242,
+              "cpu_ms": 0.014
+            },
+            "action": {
+              "rows": 1,
+              "value": null,
+              "result_digest": "07a925ccc5d901e05cb98512efa8b61a38cefd80ffda4570f73c8d3bcd98e5ff",
+              "median_ms": 0.01742,
+              "cpu_ms": 0.018
+            },
+            "invite_tokens": {
+              "rows": 100,
+              "value": null,
+              "result_digest": "802d1e0a0c697ae8a53d0d04f33b01e6aaf4def12acecbd1d88acfdb913bd738",
+              "median_ms": 0.34892,
+              "cpu_ms": 0.352
+            },
+            "invite_list": {
+              "rows": 4,
+              "value": null,
+              "result_digest": "8444b6c3d199b0b7f6613fa6436e845497fc342ec5cee539ebc6a98b9ba147f5",
+              "median_ms": 0.05283,
+              "cpu_ms": 0.055
+            },
+            "pending_page": {
+              "rows": 6,
+              "value": null,
+              "result_digest": "c03e8455c21d5064856b7a78f9770088e6fa8731577464feca46798d51c08637",
+              "median_ms": 0.01775,
+              "cpu_ms": 0.02
+            },
+            "pending_one": {
+              "rows": 1,
+              "value": null,
+              "result_digest": "2cdb1dc3b76686e2cde8ef5612cd50933bfa7dce40d831d50317ba46c95cae87",
+              "median_ms": 0.03104,
+              "cpu_ms": 0.032
+            },
+            "pending_count": {
+              "rows": 1,
+              "value": 8001,
+              "result_digest": "28e1cb701e6679e0b30900335d92eab287f2502f4bc7f077cff6c1c0b1bbd756",
+              "median_ms": 0.43113,
+              "cpu_ms": 0.422
+            },
+            "roster_active": {
+              "rows": 6,
+              "value": null,
+              "result_digest": "2085c83e8370fd7621702b41c7cd290ec8bcea2a81e493f5f9e827b7888550d8",
+              "median_ms": 0.10679,
+              "cpu_ms": 0.096
+            },
+            "count_active": {
+              "rows": 1,
+              "value": 9902,
+              "result_digest": "5592b3ff72b89481bcdae2d2f9b0435dc399d163ef132366cd8207f2df3022a2",
+              "median_ms": 2.67833,
+              "cpu_ms": 2.628
+            },
+            "past_active": {
+              "rows": 11,
+              "value": null,
+              "result_digest": "7bda55aa679a0b99ae64cee83615aa6d71ef32608b8cb47aa17f8a102f0b7138",
+              "median_ms": 4.89871,
+              "cpu_ms": 4.902
+            },
+            "delete_count_active": {
+              "rows": 1,
+              "value": 9901,
+              "result_digest": "ab4bfe84c9d0a86796ed964264a8085bec732b6f25a8dd7420ebcebc8d49ee70",
+              "median_ms": 3.64838,
+              "cpu_ms": 3.555
+            },
+            "delete_exists_active": {
+              "rows": 1,
+              "value": 1,
+              "result_digest": "5b3d7b0813e3551c587e50c6fb6b83ae00c61c4e25f99d6e3d6057a17e7e3054",
+              "median_ms": 0.02817,
+              "cpu_ms": 0.03
+            },
+            "roster_churn": {
+              "rows": 6,
+              "value": null,
+              "result_digest": "aa2e1097be59e5cf8189e4124db8c7d324371b111d47341da99810b649a6615d",
+              "median_ms": 0.04371,
+              "cpu_ms": 0.045
+            },
+            "count_churn": {
+              "rows": 1,
+              "value": 1002,
+              "result_digest": "35d132be078bd7a390bcca2efbce38ca044b75929a6fadaba5c0fd3fd9cc4847",
+              "median_ms": 0.28033,
+              "cpu_ms": 0.288
+            },
+            "past_churn": {
+              "rows": 11,
+              "value": null,
+              "result_digest": "8333abae2f732774d54fe38339bff53b85935e3dbac8a27dcaf4138d5e6996ed",
+              "median_ms": 5.40104,
+              "cpu_ms": 5.202
+            },
+            "delete_count_churn": {
+              "rows": 1,
+              "value": 1001,
+              "result_digest": "1f3b326cb5b0c57e086345ba2fee77e8389d886a9eb6a2c747075177e1cf7057",
+              "median_ms": 0.58721,
+              "cpu_ms": 0.517
+            },
+            "delete_exists_churn": {
+              "rows": 1,
+              "value": 1,
+              "result_digest": "5b3d7b0813e3551c587e50c6fb6b83ae00c61c4e25f99d6e3d6057a17e7e3054",
+              "median_ms": 0.03288,
+              "cpu_ms": 0.035
+            },
+            "history": {
+              "rows": 50,
+              "value": null,
+              "result_digest": "c02ca46b2e6c0876908ccb67d3ca8dcec2de13c3c4afc1078eefb42f55b26a24",
+              "median_ms": 0.86788,
+              "cpu_ms": 0.868
+            },
+            "unread": {
+              "rows": 1,
+              "value": null,
+              "result_digest": "cdfab00d21c4c4d42852168c916f5d0d42f72693f1cce71ebfecd98208e76845",
+              "median_ms": 2.1085,
+              "cpu_ms": 2.06
+            },
+            "member": {
+              "rows": 1,
+              "value": null,
+              "result_digest": "cc4f95f5fb6bf02fa600b7de4f866ef62cd3abaf160ece011a4b0be99577020c",
+              "median_ms": 0.03454,
+              "cpu_ms": 0.037
+            },
+            "author": {
+              "rows": 1,
+              "value": null,
+              "result_digest": "efc78cc324c976431e65f70e11f82c39cbaa1b12c1afec7e9f43d4e592eee8e0",
+              "median_ms": 0.01879,
+              "cpu_ms": 0.02
+            },
+            "reaction_owner": {
+              "rows": 1,
+              "value": null,
+              "result_digest": "c0b78197d5ae9dc978cd425958b793d528681730a2af287f869799fe13c1e5fe",
+              "median_ms": 0.01458,
+              "cpu_ms": 0.016
+            },
+            "group": {
+              "rows": 1,
+              "value": null,
+              "result_digest": "758b46d681d4d8d557bc5269eccc175e1c8c12c1662c9d2c2bd5abd33ff55a2c",
+              "median_ms": 0.02433,
+              "cpu_ms": 0.026
+            },
+            "unread_reference": {
+              "rows": 1,
+              "value": null,
+              "result_digest": "cdfab00d21c4c4d42852168c916f5d0d42f72693f1cce71ebfecd98208e76845",
+              "median_ms": 42.80679,
+              "cpu_ms": 31.842
+            },
+            "before": {
+              "rows": 20,
+              "value": null,
+              "result_digest": "8e67175e80055e148319119d32cf758432aef75c8d524acc4c9ef5b4ab1dac4c",
+              "median_ms": 0.22775,
+              "cpu_ms": 0.23
+            },
+            "after": {
+              "rows": 20,
+              "value": null,
+              "result_digest": "6751015edb7b9f203360991e9f8afb1fafed87eedbc3b9c9fd53a0d9457a97f9",
+              "median_ms": 0.23642,
+              "cpu_ms": 0.238
+            }
+          },
+          "writes": {
+            "add_member": {
+              "affected": true,
+              "median_ms": 0.04408,
+              "cpu_ms": 0.046,
+              "rollback_ms": 0.02025,
+              "begin_through_rollback_ms": 0.07142
+            },
+            "exit_member": {
+              "affected": 1,
+              "median_ms": 0.05183,
+              "cpu_ms": 0.054,
+              "rollback_ms": 0.02338,
+              "begin_through_rollback_ms": 0.08279
+            },
+            "read_marker": {
+              "affected": 1,
+              "median_ms": 0.03367,
+              "cpu_ms": 0.036,
+              "rollback_ms": 0.01063,
+              "begin_through_rollback_ms": 0.05179
+            },
+            "message": {
+              "affected": true,
+              "median_ms": 0.02492,
+              "cpu_ms": 0.027,
+              "rollback_ms": 0.01138,
+              "begin_through_rollback_ms": 0.04342
+            },
+            "touch": {
+              "affected": 1,
+              "median_ms": 0.02488,
+              "cpu_ms": 0.027,
+              "rollback_ms": 0.00858,
+              "begin_through_rollback_ms": 0.04
+            },
+            "submit_join": {
+              "affected": true,
+              "median_ms": 0.03233,
+              "cpu_ms": 0.034,
+              "rollback_ms": 0.01833,
+              "begin_through_rollback_ms": 0.06508
+            },
+            "review_join": {
+              "affected": 1,
+              "median_ms": 0.0475,
+              "cpu_ms": 0.049,
+              "rollback_ms": 0.01783,
+              "begin_through_rollback_ms": 0.07292
+            },
+            "add_reaction": {
+              "affected": true,
+              "median_ms": 0.07283,
+              "cpu_ms": 0.076,
+              "rollback_ms": 0.03054,
+              "begin_through_rollback_ms": 0.27521
+            },
+            "replace_reaction": {
+              "affected": 1,
+              "median_ms": 0.03204,
+              "cpu_ms": 0.034,
+              "rollback_ms": 0.00942,
+              "begin_through_rollback_ms": 0.04858
+            },
+            "remove_reaction": {
+              "affected": 1,
+              "median_ms": 0.02213,
+              "cpu_ms": 0.024,
+              "rollback_ms": 0.01046,
+              "begin_through_rollback_ms": 0.04063
+            },
+            "use_invite": {
+              "affected": 1,
+              "median_ms": 0.02954,
+              "cpu_ms": 0.032,
+              "rollback_ms": 0.00796,
+              "begin_through_rollback_ms": 0.04742
+            },
+            "message_request": {
+              "affected": true,
+              "median_ms": 0.03067,
+              "cpu_ms": 0.032,
+              "rollback_ms": 0.01333,
+              "begin_through_rollback_ms": 0.05075
+            },
+            "delete_empty_member": {
+              "affected": 1,
+              "median_ms": 0.04492,
+              "cpu_ms": 0.046,
+              "rollback_ms": 0.01371,
+              "begin_through_rollback_ms": 0.06567
+            },
+            "delete_author": {
+              "affected": 1,
+              "median_ms": 0.11425,
+              "cpu_ms": 0.115,
+              "rollback_ms": 0.02608,
+              "begin_through_rollback_ms": 0.14842
+            },
+            "delete_conversation": {
+              "affected": 1,
+              "median_ms": 0.11425,
+              "cpu_ms": 0.115,
+              "rollback_ms": 0.026,
+              "begin_through_rollback_ms": 0.14838
+            }
+          }
+        }
+      }
+    },
+    "mysql": {
+      "version": "8.4.13",
+      "records": {
+        "wirechat_actions": 10500,
+        "wirechat_attachments": 0,
+        "wirechat_conversations": 10000,
+        "wirechat_groups": 10000,
+        "wirechat_invites": 10000,
+        "wirechat_join_requests": 20000,
+        "wirechat_message_reactions": 60000,
+        "wirechat_message_requests": 0,
+        "wirechat_messages": 210000,
+        "wirechat_participants": 40000,
+        "wirechat_settings": 0
+      },
+      "storage": {
+        "before": {
+          "method": "InnoDB size estimates in pages, including clustered PRIMARY",
+          "bytes": 84869120,
+          "tables": {
+            "wirechat_actions": 6619136,
+            "wirechat_attachments": 32768,
+            "wirechat_conversations": 704512,
+            "wirechat_groups": 1835008,
+            "wirechat_invites": 4833280,
+            "wirechat_join_requests": 8519680,
+            "wirechat_message_reactions": 7913472,
+            "wirechat_message_requests": 114688,
+            "wirechat_messages": 36290560,
+            "wirechat_participants": 17956864,
+            "wirechat_settings": 49152
+          },
+          "index_bytes": {
+            "conv_part_id_type_unique": 3686400,
+            "wirechat_actions_actionable_id_actionable_type_index": 1589248,
+            "wirechat_actions_actor_id_actor_type_index": 1589248,
+            "wirechat_actions_target_type_idx": 1589248,
+            "wirechat_actions_type_index": 262144,
+            "wirechat_attachments_attachable_id_attachable_type_index": 16384,
+            "wirechat_conversations_type_index": 229376,
+            "wirechat_groups_conv_idx": 245760,
+            "wirechat_invites_created_by_id_created_by_type_index": 425984,
+            "wirechat_invites_expires_at_index": 180224,
+            "wirechat_invites_inviteable_id_inviteable_type_index": 1589248,
+            "wirechat_invites_is_primary_index": 245760,
+            "wirechat_invites_panel_id_index": 212992,
+            "wirechat_invites_revoked_at_index": 196608,
+            "wirechat_invites_token_unique": 393216,
+            "wirechat_join_requests_invite_id_index": 327680,
+            "wirechat_join_requests_joinable_id_joinable_type_index": 1589248,
+            "wirechat_join_requests_joinable_id_joinable_type_status_index": 1572864,
+            "wirechat_join_requests_requester_id_requester_type_index": 1589248,
+            "wirechat_join_requests_reviewed_by_id_reviewed_by_type_index": 327680,
+            "wirechat_join_requests_status_index": 475136,
+            "wirechat_message_reactions_participant_id_foreign": 1589248,
+            "wirechat_message_requests_pair_index": 16384,
+            "wirechat_message_requests_status_index": 16384,
+            "wirechat_messages_conv_date_idx": 5783552,
+            "wirechat_messages_conversation_id_index": 4734976,
+            "wirechat_messages_participant_id_foreign": 5783552,
+            "wirechat_messages_reply_id_foreign": 3686400,
+            "wirechat_participants_conversation_cleared_at_index": 1589248,
+            "wirechat_participants_conversation_deleted_at_index": 1589248,
+            "wirechat_participants_conversation_read_at_index": 1589248,
+            "wirechat_participants_exited_at_index": 1589248,
+            "wirechat_participants_morph_idx": 2637824,
+            "wirechat_participants_role_index": 1589248,
+            "wirechat_reaction_msg_part_unique": 2637824,
+            "wirechat_settings_owner_type_owner_id_index": 16384,
+            "wirechat_settings_owner_type_owner_id_unique": 16384,
+            "wmr_conversation_status_idx": 16384,
+            "wmr_recipient_status_idx": 16384,
+            "wmr_reviewed_by_idx": 16384,
+            "wmr_sender_status_idx": 16384
+          },
+          "index_total": 53264384
+        },
+        "after": {
+          "method": "InnoDB size estimates in pages, including clustered PRIMARY",
+          "bytes": 88047616,
+          "tables": {
+            "wirechat_actions": 6619136,
+            "wirechat_attachments": 32768,
+            "wirechat_conversations": 704512,
+            "wirechat_groups": 1835008,
+            "wirechat_invites": 4833280,
+            "wirechat_join_requests": 10108928,
+            "wirechat_message_reactions": 7913472,
+            "wirechat_message_requests": 114688,
+            "wirechat_messages": 36290560,
+            "wirechat_participants": 19546112,
+            "wirechat_settings": 49152
+          },
+          "index_bytes": {
+            "conv_part_id_type_unique": 3686400,
+            "wirechat_actions_actionable_id_actionable_type_index": 1589248,
+            "wirechat_actions_actor_id_actor_type_index": 1589248,
+            "wirechat_actions_target_type_idx": 1589248,
+            "wirechat_actions_type_index": 262144,
+            "wirechat_attachments_attachable_id_attachable_type_index": 16384,
+            "wirechat_conversations_type_index": 229376,
+            "wirechat_groups_conv_idx": 245760,
+            "wirechat_invites_created_by_id_created_by_type_index": 425984,
+            "wirechat_invites_expires_at_index": 180224,
+            "wirechat_invites_inviteable_id_inviteable_type_index": 1589248,
+            "wirechat_invites_is_primary_index": 245760,
+            "wirechat_invites_panel_id_index": 212992,
+            "wirechat_invites_revoked_at_index": 196608,
+            "wirechat_invites_token_unique": 393216,
+            "wirechat_join_requests_invite_id_index": 327680,
+            "wirechat_join_requests_joinable_id_joinable_type_index": 1589248,
+            "wirechat_join_requests_joinable_id_joinable_type_status_index": 1572864,
+            "wirechat_join_requests_page_idx": 1589248,
+            "wirechat_join_requests_requester_id_requester_type_index": 1589248,
+            "wirechat_join_requests_reviewed_by_id_reviewed_by_type_index": 327680,
+            "wirechat_join_requests_status_index": 475136,
+            "wirechat_message_reactions_participant_id_foreign": 1589248,
+            "wirechat_message_requests_pair_index": 16384,
+            "wirechat_message_requests_status_index": 16384,
+            "wirechat_messages_conv_date_idx": 5783552,
+            "wirechat_messages_conversation_id_index": 4734976,
+            "wirechat_messages_participant_id_foreign": 5783552,
+            "wirechat_messages_reply_id_foreign": 3686400,
+            "wirechat_participants_active_idx": 1589248,
+            "wirechat_participants_conversation_cleared_at_index": 1589248,
+            "wirechat_participants_conversation_deleted_at_index": 1589248,
+            "wirechat_participants_conversation_read_at_index": 1589248,
+            "wirechat_participants_exited_at_index": 1589248,
+            "wirechat_participants_morph_idx": 2637824,
+            "wirechat_participants_role_index": 1589248,
+            "wirechat_reaction_msg_part_unique": 2637824,
+            "wirechat_settings_owner_type_owner_id_index": 16384,
+            "wirechat_settings_owner_type_owner_id_unique": 16384,
+            "wmr_conversation_status_idx": 16384,
+            "wmr_recipient_status_idx": 16384,
+            "wmr_reviewed_by_idx": 16384,
+            "wmr_sender_status_idx": 16384
+          },
+          "index_total": 56442880
+        }
+      },
+      "samples": {
+        "before": {
+          "reads": {
+            "list_dense": {
+              "rows": 11,
+              "value": null,
+              "result_digest": "ed0ce77ff29038fc65f565460fe4fb57ce6b65f6c5852fe6d3eb3daf8fe52f72",
+              "median_ms": 140.20092,
+              "cpu_ms": 0.137
+            },
+            "membership": {
+              "rows": 10000,
+              "value": null,
+              "result_digest": "bb8d9e22563f9dba5fd1dce9246431c5107e8f10a44e10d3d2a1cf2e6fe1d7e9",
+              "median_ms": 15.42729,
+              "cpu_ms": 2.167
+            },
+            "list_sparse": {
+              "rows": 3,
+              "value": null,
+              "result_digest": "11bd727b8c550e1206cdb26b8f9c675a28265a4352fc1b6349c77c51eef251d8",
+              "median_ms": 4.46963,
+              "cpu_ms": 0.112
+            },
+            "last_visible": {
+              "rows": 5,
+              "value": null,
+              "result_digest": "9484e0b125bbb02e352313b725707ff36d7c1185c210df6a3d3213002293f158",
+              "median_ms": 3083.61117,
+              "cpu_ms": 0.773
+            },
+            "reaction": {
+              "rows": 1,
+              "value": null,
+              "result_digest": "27dc1319b66b6c7aaa26892ed6f08a667a85ac20d136b5e266cc04e6d65ade51",
+              "median_ms": 0.19179,
+              "cpu_ms": 0.061
+            },
+            "action": {
+              "rows": 1,
+              "value": null,
+              "result_digest": "07a925ccc5d901e05cb98512efa8b61a38cefd80ffda4570f73c8d3bcd98e5ff",
+              "median_ms": 0.31671,
+              "cpu_ms": 0.078
+            },
+            "invite_tokens": {
+              "rows": 100,
+              "value": null,
+              "result_digest": "802d1e0a0c697ae8a53d0d04f33b01e6aaf4def12acecbd1d88acfdb913bd738",
+              "median_ms": 18.61013,
+              "cpu_ms": 0.303
+            },
+            "invite_list": {
+              "rows": 4,
+              "value": null,
+              "result_digest": "8444b6c3d199b0b7f6613fa6436e845497fc342ec5cee539ebc6a98b9ba147f5",
+              "median_ms": 0.39329,
+              "cpu_ms": 0.101
+            },
+            "pending_page": {
+              "rows": 6,
+              "value": null,
+              "result_digest": "c03e8455c21d5064856b7a78f9770088e6fa8731577464feca46798d51c08637",
+              "median_ms": 19.44488,
+              "cpu_ms": 0.104
+            },
+            "pending_one": {
+              "rows": 1,
+              "value": null,
+              "result_digest": "2cdb1dc3b76686e2cde8ef5612cd50933bfa7dce40d831d50317ba46c95cae87",
+              "median_ms": 0.34963,
+              "cpu_ms": 0.093
+            },
+            "pending_count": {
+              "rows": 1,
+              "value": 8001,
+              "result_digest": "28e1cb701e6679e0b30900335d92eab287f2502f4bc7f077cff6c1c0b1bbd756",
+              "median_ms": 20.30558,
+              "cpu_ms": 0.108
+            },
+            "roster_active": {
+              "rows": 6,
+              "value": null,
+              "result_digest": "2085c83e8370fd7621702b41c7cd290ec8bcea2a81e493f5f9e827b7888550d8",
+              "median_ms": 10.93767,
+              "cpu_ms": 0.124
+            },
+            "count_active": {
+              "rows": 1,
+              "value": 9902,
+              "result_digest": "5592b3ff72b89481bcdae2d2f9b0435dc399d163ef132366cd8207f2df3022a2",
+              "median_ms": 11.46879,
+              "cpu_ms": 0.099
+            },
+            "past_active": {
+              "rows": 11,
+              "value": null,
+              "result_digest": "7bda55aa679a0b99ae64cee83615aa6d71ef32608b8cb47aa17f8a102f0b7138",
+              "median_ms": 27.58633,
+              "cpu_ms": 0.138
+            },
+            "delete_count_active": {
+              "rows": 1,
+              "value": 9901,
+              "result_digest": "ab4bfe84c9d0a86796ed964264a8085bec732b6f25a8dd7420ebcebc8d49ee70",
+              "median_ms": 13.75808,
+              "cpu_ms": 0.107
+            },
+            "delete_exists_active": {
+              "rows": 1,
+              "value": 1,
+              "result_digest": "5b3d7b0813e3551c587e50c6fb6b83ae00c61c4e25f99d6e3d6057a17e7e3054",
+              "median_ms": 0.40058,
+              "cpu_ms": 0.072
+            },
+            "roster_churn": {
+              "rows": 6,
+              "value": null,
+              "result_digest": "aa2e1097be59e5cf8189e4124db8c7d324371b111d47341da99810b649a6615d",
+              "median_ms": 22.98983,
+              "cpu_ms": 0.144
+            },
+            "count_churn": {
+              "rows": 1,
+              "value": 1002,
+              "result_digest": "35d132be078bd7a390bcca2efbce38ca044b75929a6fadaba5c0fd3fd9cc4847",
+              "median_ms": 9.81158,
+              "cpu_ms": 0.103
+            },
+            "past_churn": {
+              "rows": 11,
+              "value": null,
+              "result_digest": "8333abae2f732774d54fe38339bff53b85935e3dbac8a27dcaf4138d5e6996ed",
+              "median_ms": 15.75342,
+              "cpu_ms": 0.154
+            },
+            "delete_count_churn": {
+              "rows": 1,
+              "value": 1001,
+              "result_digest": "1f3b326cb5b0c57e086345ba2fee77e8389d886a9eb6a2c747075177e1cf7057",
+              "median_ms": 13.85746,
+              "cpu_ms": 0.115
+            },
+            "delete_exists_churn": {
+              "rows": 1,
+              "value": 1,
+              "result_digest": "5b3d7b0813e3551c587e50c6fb6b83ae00c61c4e25f99d6e3d6057a17e7e3054",
+              "median_ms": 0.73346,
+              "cpu_ms": 0.082
+            },
+            "history": {
+              "rows": 50,
+              "value": null,
+              "result_digest": "c02ca46b2e6c0876908ccb67d3ca8dcec2de13c3c4afc1078eefb42f55b26a24",
+              "median_ms": 11.28646,
+              "cpu_ms": 0.207
+            },
+            "unread": {
+              "rows": 1,
+              "value": null,
+              "result_digest": "cdfab00d21c4c4d42852168c916f5d0d42f72693f1cce71ebfecd98208e76845",
+              "median_ms": 34.99463,
+              "cpu_ms": 0.208
+            },
+            "member": {
+              "rows": 1,
+              "value": null,
+              "result_digest": "cc4f95f5fb6bf02fa600b7de4f866ef62cd3abaf160ece011a4b0be99577020c",
+              "median_ms": 1.68467,
+              "cpu_ms": 0.102
+            },
+            "author": {
+              "rows": 1,
+              "value": null,
+              "result_digest": "efc78cc324c976431e65f70e11f82c39cbaa1b12c1afec7e9f43d4e592eee8e0",
+              "median_ms": 0.32646,
+              "cpu_ms": 0.049
+            },
+            "reaction_owner": {
+              "rows": 1,
+              "value": null,
+              "result_digest": "c0b78197d5ae9dc978cd425958b793d528681730a2af287f869799fe13c1e5fe",
+              "median_ms": 0.11279,
+              "cpu_ms": 0.035
+            },
+            "group": {
+              "rows": 1,
+              "value": null,
+              "result_digest": "758b46d681d4d8d557bc5269eccc175e1c8c12c1662c9d2c2bd5abd33ff55a2c",
+              "median_ms": 0.20133,
+              "cpu_ms": 0.058
+            },
+            "unread_reference": {
+              "rows": 1,
+              "value": null,
+              "result_digest": "cdfab00d21c4c4d42852168c916f5d0d42f72693f1cce71ebfecd98208e76845",
+              "median_ms": 751.76729,
+              "cpu_ms": 0.167
+            },
+            "before": {
+              "rows": 20,
+              "value": null,
+              "result_digest": "8e67175e80055e148319119d32cf758432aef75c8d524acc4c9ef5b4ab1dac4c",
+              "median_ms": 159.04371,
+              "cpu_ms": 0.172
+            },
+            "after": {
+              "rows": 20,
+              "value": null,
+              "result_digest": "6751015edb7b9f203360991e9f8afb1fafed87eedbc3b9c9fd53a0d9457a97f9",
+              "median_ms": 33.59717,
+              "cpu_ms": 0.166
+            }
+          },
+          "writes": {
+            "add_member": {
+              "affected": true,
+              "median_ms": 0.47204,
+              "cpu_ms": 0.103,
+              "rollback_ms": 5.47271,
+              "begin_through_rollback_ms": 6.02475
+            },
+            "exit_member": {
+              "affected": 1,
+              "median_ms": 0.66383,
+              "cpu_ms": 0.126,
+              "rollback_ms": 5.11258,
+              "begin_through_rollback_ms": 5.96504
+            },
+            "read_marker": {
+              "affected": 1,
+              "median_ms": 0.61788,
+              "cpu_ms": 0.136,
+              "rollback_ms": 5.27996,
+              "begin_through_rollback_ms": 5.99417
+            },
+            "message": {
+              "affected": true,
+              "median_ms": 0.42896,
+              "cpu_ms": 0.103,
+              "rollback_ms": 5.03063,
+              "begin_through_rollback_ms": 5.54292
+            },
+            "touch": {
+              "affected": 1,
+              "median_ms": 0.46617,
+              "cpu_ms": 0.119,
+              "rollback_ms": 2.27654,
+              "begin_through_rollback_ms": 2.84183
+            },
+            "submit_join": {
+              "affected": true,
+              "median_ms": 0.77746,
+              "cpu_ms": 0.104,
+              "rollback_ms": 5.46008,
+              "begin_through_rollback_ms": 5.91842
+            },
+            "review_join": {
+              "affected": 1,
+              "median_ms": 0.65392,
+              "cpu_ms": 0.136,
+              "rollback_ms": 4.98925,
+              "begin_through_rollback_ms": 5.86704
+            },
+            "add_reaction": {
+              "affected": true,
+              "median_ms": 0.4585,
+              "cpu_ms": 0.108,
+              "rollback_ms": 5.16179,
+              "begin_through_rollback_ms": 5.86896
+            },
+            "replace_reaction": {
+              "affected": 1,
+              "median_ms": 0.79258,
+              "cpu_ms": 0.14,
+              "rollback_ms": 5.00892,
+              "begin_through_rollback_ms": 5.61146
+            },
+            "remove_reaction": {
+              "affected": 1,
+              "median_ms": 0.39267,
+              "cpu_ms": 0.115,
+              "rollback_ms": 5.54292,
+              "begin_through_rollback_ms": 6.041
+            },
+            "use_invite": {
+              "affected": 1,
+              "median_ms": 0.46896,
+              "cpu_ms": 0.129,
+              "rollback_ms": 5.17113,
+              "begin_through_rollback_ms": 5.95358
+            },
+            "message_request": {
+              "affected": true,
+              "median_ms": 0.46383,
+              "cpu_ms": 0.104,
+              "rollback_ms": 4.94917,
+              "begin_through_rollback_ms": 5.66883
+            },
+            "delete_empty_member": {
+              "affected": 1,
+              "median_ms": 0.60563,
+              "cpu_ms": 0.11,
+              "rollback_ms": 4.62904,
+              "begin_through_rollback_ms": 5.70754
+            },
+            "delete_author": {
+              "affected": 1,
+              "median_ms": 0.61829,
+              "cpu_ms": 0.112,
+              "rollback_ms": 5.05867,
+              "begin_through_rollback_ms": 5.79071
+            },
+            "delete_conversation": {
+              "affected": 1,
+              "median_ms": 0.57725,
+              "cpu_ms": 0.088,
+              "rollback_ms": 4.72013,
+              "begin_through_rollback_ms": 5.38067
+            }
+          }
+        },
+        "after": {
+          "reads": {
+            "list_dense": {
+              "rows": 11,
+              "value": null,
+              "result_digest": "ed0ce77ff29038fc65f565460fe4fb57ce6b65f6c5852fe6d3eb3daf8fe52f72",
+              "median_ms": 190.90175,
+              "cpu_ms": 0.157
+            },
+            "membership": {
+              "rows": 10000,
+              "value": null,
+              "result_digest": "bb8d9e22563f9dba5fd1dce9246431c5107e8f10a44e10d3d2a1cf2e6fe1d7e9",
+              "median_ms": 58.86946,
+              "cpu_ms": 3.481
+            },
+            "list_sparse": {
+              "rows": 3,
+              "value": null,
+              "result_digest": "11bd727b8c550e1206cdb26b8f9c675a28265a4352fc1b6349c77c51eef251d8",
+              "median_ms": 5.45092,
+              "cpu_ms": 0.135
+            },
+            "last_visible": {
+              "rows": 5,
+              "value": null,
+              "result_digest": "9484e0b125bbb02e352313b725707ff36d7c1185c210df6a3d3213002293f158",
+              "median_ms": 2944.32654,
+              "cpu_ms": 0.546
+            },
+            "reaction": {
+              "rows": 1,
+              "value": null,
+              "result_digest": "27dc1319b66b6c7aaa26892ed6f08a667a85ac20d136b5e266cc04e6d65ade51",
+              "median_ms": 0.46821,
+              "cpu_ms": 0.089
+            },
+            "action": {
+              "rows": 1,
+              "value": null,
+              "result_digest": "07a925ccc5d901e05cb98512efa8b61a38cefd80ffda4570f73c8d3bcd98e5ff",
+              "median_ms": 0.3,
+              "cpu_ms": 0.076
+            },
+            "invite_tokens": {
+              "rows": 100,
+              "value": null,
+              "result_digest": "802d1e0a0c697ae8a53d0d04f33b01e6aaf4def12acecbd1d88acfdb913bd738",
+              "median_ms": 44.0845,
+              "cpu_ms": 0.318
+            },
+            "invite_list": {
+              "rows": 4,
+              "value": null,
+              "result_digest": "8444b6c3d199b0b7f6613fa6436e845497fc342ec5cee539ebc6a98b9ba147f5",
+              "median_ms": 5.25179,
+              "cpu_ms": 0.134
+            },
+            "pending_page": {
+              "rows": 6,
+              "value": null,
+              "result_digest": "c03e8455c21d5064856b7a78f9770088e6fa8731577464feca46798d51c08637",
+              "median_ms": 1.19996,
+              "cpu_ms": 0.094
+            },
+            "pending_one": {
+              "rows": 1,
+              "value": null,
+              "result_digest": "2cdb1dc3b76686e2cde8ef5612cd50933bfa7dce40d831d50317ba46c95cae87",
+              "median_ms": 3.13738,
+              "cpu_ms": 0.112
+            },
+            "pending_count": {
+              "rows": 1,
+              "value": 8001,
+              "result_digest": "28e1cb701e6679e0b30900335d92eab287f2502f4bc7f077cff6c1c0b1bbd756",
+              "median_ms": 21.17729,
+              "cpu_ms": 0.121
+            },
+            "roster_active": {
+              "rows": 6,
+              "value": null,
+              "result_digest": "2085c83e8370fd7621702b41c7cd290ec8bcea2a81e493f5f9e827b7888550d8",
+              "median_ms": 0.99113,
+              "cpu_ms": 0.116
+            },
+            "count_active": {
+              "rows": 1,
+              "value": 9902,
+              "result_digest": "5592b3ff72b89481bcdae2d2f9b0435dc399d163ef132366cd8207f2df3022a2",
+              "median_ms": 5.71725,
+              "cpu_ms": 0.107
+            },
+            "past_active": {
+              "rows": 11,
+              "value": null,
+              "result_digest": "7bda55aa679a0b99ae64cee83615aa6d71ef32608b8cb47aa17f8a102f0b7138",
+              "median_ms": 39.85013,
+              "cpu_ms": 0.156
+            },
+            "delete_count_active": {
+              "rows": 1,
+              "value": 9901,
+              "result_digest": "ab4bfe84c9d0a86796ed964264a8085bec732b6f25a8dd7420ebcebc8d49ee70",
+              "median_ms": 18.71104,
+              "cpu_ms": 0.107
+            },
+            "delete_exists_active": {
+              "rows": 1,
+              "value": 1,
+              "result_digest": "5b3d7b0813e3551c587e50c6fb6b83ae00c61c4e25f99d6e3d6057a17e7e3054",
+              "median_ms": 2.92383,
+              "cpu_ms": 0.124
+            },
+            "roster_churn": {
+              "rows": 6,
+              "value": null,
+              "result_digest": "aa2e1097be59e5cf8189e4124db8c7d324371b111d47341da99810b649a6615d",
+              "median_ms": 1.81029,
+              "cpu_ms": 0.131
+            },
+            "count_churn": {
+              "rows": 1,
+              "value": 1002,
+              "result_digest": "35d132be078bd7a390bcca2efbce38ca044b75929a6fadaba5c0fd3fd9cc4847",
+              "median_ms": 0.67454,
+              "cpu_ms": 0.065
+            },
+            "past_churn": {
+              "rows": 11,
+              "value": null,
+              "result_digest": "8333abae2f732774d54fe38339bff53b85935e3dbac8a27dcaf4138d5e6996ed",
+              "median_ms": 20.89754,
+              "cpu_ms": 0.151
+            },
+            "delete_count_churn": {
+              "rows": 1,
+              "value": 1001,
+              "result_digest": "1f3b326cb5b0c57e086345ba2fee77e8389d886a9eb6a2c747075177e1cf7057",
+              "median_ms": 8.67592,
+              "cpu_ms": 0.1
+            },
+            "delete_exists_churn": {
+              "rows": 1,
+              "value": 1,
+              "result_digest": "5b3d7b0813e3551c587e50c6fb6b83ae00c61c4e25f99d6e3d6057a17e7e3054",
+              "median_ms": 1.40371,
+              "cpu_ms": 0.081
+            },
+            "history": {
+              "rows": 50,
+              "value": null,
+              "result_digest": "c02ca46b2e6c0876908ccb67d3ca8dcec2de13c3c4afc1078eefb42f55b26a24",
+              "median_ms": 16.70908,
+              "cpu_ms": 0.223
+            },
+            "unread": {
+              "rows": 1,
+              "value": null,
+              "result_digest": "cdfab00d21c4c4d42852168c916f5d0d42f72693f1cce71ebfecd98208e76845",
+              "median_ms": 21.19346,
+              "cpu_ms": 0.18
+            },
+            "member": {
+              "rows": 1,
+              "value": null,
+              "result_digest": "cc4f95f5fb6bf02fa600b7de4f866ef62cd3abaf160ece011a4b0be99577020c",
+              "median_ms": 0.84663,
+              "cpu_ms": 0.085
+            },
+            "author": {
+              "rows": 1,
+              "value": null,
+              "result_digest": "efc78cc324c976431e65f70e11f82c39cbaa1b12c1afec7e9f43d4e592eee8e0",
+              "median_ms": 0.25717,
+              "cpu_ms": 0.056
+            },
+            "reaction_owner": {
+              "rows": 1,
+              "value": null,
+              "result_digest": "c0b78197d5ae9dc978cd425958b793d528681730a2af287f869799fe13c1e5fe",
+              "median_ms": 0.15221,
+              "cpu_ms": 0.059
+            },
+            "group": {
+              "rows": 1,
+              "value": null,
+              "result_digest": "758b46d681d4d8d557bc5269eccc175e1c8c12c1662c9d2c2bd5abd33ff55a2c",
+              "median_ms": 3.96608,
+              "cpu_ms": 0.114
+            },
+            "unread_reference": {
+              "rows": 1,
+              "value": null,
+              "result_digest": "cdfab00d21c4c4d42852168c916f5d0d42f72693f1cce71ebfecd98208e76845",
+              "median_ms": 1338.60546,
+              "cpu_ms": 0.314
+            },
+            "before": {
+              "rows": 20,
+              "value": null,
+              "result_digest": "8e67175e80055e148319119d32cf758432aef75c8d524acc4c9ef5b4ab1dac4c",
+              "median_ms": 233.17038,
+              "cpu_ms": 0.191
+            },
+            "after": {
+              "rows": 20,
+              "value": null,
+              "result_digest": "6751015edb7b9f203360991e9f8afb1fafed87eedbc3b9c9fd53a0d9457a97f9",
+              "median_ms": 43.16346,
+              "cpu_ms": 0.182
+            }
+          },
+          "writes": {
+            "add_member": {
+              "affected": true,
+              "median_ms": 3.62608,
+              "cpu_ms": 0.151,
+              "rollback_ms": 4.37271,
+              "begin_through_rollback_ms": 9.31004
+            },
+            "exit_member": {
+              "affected": 1,
+              "median_ms": 3.13688,
+              "cpu_ms": 0.165,
+              "rollback_ms": 4.08321,
+              "begin_through_rollback_ms": 7.75383
+            },
+            "read_marker": {
+              "affected": 1,
+              "median_ms": 2.75563,
+              "cpu_ms": 0.168,
+              "rollback_ms": 1.31446,
+              "begin_through_rollback_ms": 8.73775
+            },
+            "message": {
+              "affected": true,
+              "median_ms": 0.77821,
+              "cpu_ms": 0.119,
+              "rollback_ms": 0.59996,
+              "begin_through_rollback_ms": 1.73213
+            },
+            "touch": {
+              "affected": 1,
+              "median_ms": 0.97692,
+              "cpu_ms": 0.142,
+              "rollback_ms": 0.73321,
+              "begin_through_rollback_ms": 3.80658
+            },
+            "submit_join": {
+              "affected": true,
+              "median_ms": 0.68792,
+              "cpu_ms": 0.104,
+              "rollback_ms": 0.9955,
+              "begin_through_rollback_ms": 2.05467
+            },
+            "review_join": {
+              "affected": 1,
+              "median_ms": 0.76471,
+              "cpu_ms": 0.124,
+              "rollback_ms": 0.96246,
+              "begin_through_rollback_ms": 1.83233
+            },
+            "add_reaction": {
+              "affected": true,
+              "median_ms": 2.69,
+              "cpu_ms": 0.122,
+              "rollback_ms": 2.34783,
+              "begin_through_rollback_ms": 5.00713
+            },
+            "replace_reaction": {
+              "affected": 1,
+              "median_ms": 0.53725,
+              "cpu_ms": 0.099,
+              "rollback_ms": 0.3725,
+              "begin_through_rollback_ms": 1.01954
+            },
+            "remove_reaction": {
+              "affected": 1,
+              "median_ms": 0.49454,
+              "cpu_ms": 0.091,
+              "rollback_ms": 0.49804,
+              "begin_through_rollback_ms": 1.08258
+            },
+            "use_invite": {
+              "affected": 1,
+              "median_ms": 0.87233,
+              "cpu_ms": 0.15,
+              "rollback_ms": 0.89538,
+              "begin_through_rollback_ms": 1.96621
+            },
+            "message_request": {
+              "affected": true,
+              "median_ms": 0.63117,
+              "cpu_ms": 0.109,
+              "rollback_ms": 0.57263,
+              "begin_through_rollback_ms": 1.49279
+            },
+            "delete_empty_member": {
+              "affected": 1,
+              "median_ms": 0.75079,
+              "cpu_ms": 0.108,
+              "rollback_ms": 0.41075,
+              "begin_through_rollback_ms": 1.59925
+            },
+            "delete_author": {
+              "affected": 1,
+              "median_ms": 0.758,
+              "cpu_ms": 0.114,
+              "rollback_ms": 0.65846,
+              "begin_through_rollback_ms": 1.61246
+            },
+            "delete_conversation": {
+              "affected": 1,
+              "median_ms": 1.17433,
+              "cpu_ms": 0.116,
+              "rollback_ms": 0.3495,
+              "begin_through_rollback_ms": 1.49129
+            }
+          }
+        }
+      }
+    },
+    "mariadb": {
+      "version": "11.8.9",
+      "records": {
+        "wirechat_actions": 10500,
+        "wirechat_attachments": 0,
+        "wirechat_conversations": 10000,
+        "wirechat_groups": 10000,
+        "wirechat_invites": 10000,
+        "wirechat_join_requests": 20000,
+        "wirechat_message_reactions": 60000,
+        "wirechat_message_requests": 0,
+        "wirechat_messages": 210000,
+        "wirechat_participants": 40000,
+        "wirechat_settings": 0
+      },
+      "storage": {
+        "before": {
+          "method": "InnoDB size estimates in pages, including clustered PRIMARY",
+          "bytes": 83820544,
+          "tables": {
+            "wirechat_actions": 6619136,
+            "wirechat_attachments": 32768,
+            "wirechat_conversations": 704512,
+            "wirechat_groups": 1835008,
+            "wirechat_invites": 4833280,
+            "wirechat_join_requests": 8519680,
+            "wirechat_message_reactions": 7913472,
+            "wirechat_message_requests": 114688,
+            "wirechat_messages": 35241984,
+            "wirechat_participants": 17956864,
+            "wirechat_settings": 49152
+          },
+          "index_bytes": {
+            "conv_part_id_type_unique": 3686400,
+            "wirechat_actions_actionable_id_actionable_type_index": 1589248,
+            "wirechat_actions_actor_id_actor_type_index": 1589248,
+            "wirechat_actions_target_type_idx": 1589248,
+            "wirechat_actions_type_index": 262144,
+            "wirechat_attachments_attachable_id_attachable_type_index": 16384,
+            "wirechat_conversations_type_index": 229376,
+            "wirechat_groups_conv_idx": 245760,
+            "wirechat_invites_created_by_id_created_by_type_index": 425984,
+            "wirechat_invites_expires_at_index": 180224,
+            "wirechat_invites_inviteable_id_inviteable_type_index": 1589248,
+            "wirechat_invites_is_primary_index": 245760,
+            "wirechat_invites_panel_id_index": 212992,
+            "wirechat_invites_revoked_at_index": 196608,
+            "wirechat_invites_token_unique": 393216,
+            "wirechat_join_requests_invite_id_index": 327680,
+            "wirechat_join_requests_joinable_id_joinable_type_index": 1589248,
+            "wirechat_join_requests_joinable_id_joinable_type_status_index": 1572864,
+            "wirechat_join_requests_requester_id_requester_type_index": 1589248,
+            "wirechat_join_requests_reviewed_by_id_reviewed_by_type_index": 327680,
+            "wirechat_join_requests_status_index": 475136,
+            "wirechat_message_reactions_participant_id_foreign": 1589248,
+            "wirechat_message_requests_pair_index": 16384,
+            "wirechat_message_requests_status_index": 16384,
+            "wirechat_messages_conv_date_idx": 5783552,
+            "wirechat_messages_conversation_id_index": 4734976,
+            "wirechat_messages_participant_id_foreign": 4734976,
+            "wirechat_messages_reply_id_foreign": 3686400,
+            "wirechat_participants_conversation_cleared_at_index": 1589248,
+            "wirechat_participants_conversation_deleted_at_index": 1589248,
+            "wirechat_participants_conversation_read_at_index": 1589248,
+            "wirechat_participants_exited_at_index": 1589248,
+            "wirechat_participants_morph_idx": 2637824,
+            "wirechat_participants_role_index": 1589248,
+            "wirechat_reaction_msg_part_unique": 2637824,
+            "wirechat_settings_owner_type_owner_id_index": 16384,
+            "wirechat_settings_owner_type_owner_id_unique": 16384,
+            "wmr_conversation_status_idx": 16384,
+            "wmr_recipient_status_idx": 16384,
+            "wmr_reviewed_by_idx": 16384,
+            "wmr_sender_status_idx": 16384
+          },
+          "index_total": 52215808
+        },
+        "after": {
+          "method": "InnoDB size estimates in pages, including clustered PRIMARY",
+          "bytes": 86999040,
+          "tables": {
+            "wirechat_actions": 6619136,
+            "wirechat_attachments": 32768,
+            "wirechat_conversations": 704512,
+            "wirechat_groups": 1835008,
+            "wirechat_invites": 4833280,
+            "wirechat_join_requests": 10108928,
+            "wirechat_message_reactions": 7913472,
+            "wirechat_message_requests": 114688,
+            "wirechat_messages": 35241984,
+            "wirechat_participants": 19546112,
+            "wirechat_settings": 49152
+          },
+          "index_bytes": {
+            "conv_part_id_type_unique": 3686400,
+            "wirechat_actions_actionable_id_actionable_type_index": 1589248,
+            "wirechat_actions_actor_id_actor_type_index": 1589248,
+            "wirechat_actions_target_type_idx": 1589248,
+            "wirechat_actions_type_index": 262144,
+            "wirechat_attachments_attachable_id_attachable_type_index": 16384,
+            "wirechat_conversations_type_index": 229376,
+            "wirechat_groups_conv_idx": 245760,
+            "wirechat_invites_created_by_id_created_by_type_index": 425984,
+            "wirechat_invites_expires_at_index": 180224,
+            "wirechat_invites_inviteable_id_inviteable_type_index": 1589248,
+            "wirechat_invites_is_primary_index": 245760,
+            "wirechat_invites_panel_id_index": 212992,
+            "wirechat_invites_revoked_at_index": 196608,
+            "wirechat_invites_token_unique": 393216,
+            "wirechat_join_requests_invite_id_index": 327680,
+            "wirechat_join_requests_joinable_id_joinable_type_index": 1589248,
+            "wirechat_join_requests_joinable_id_joinable_type_status_index": 1572864,
+            "wirechat_join_requests_page_idx": 1589248,
+            "wirechat_join_requests_requester_id_requester_type_index": 1589248,
+            "wirechat_join_requests_reviewed_by_id_reviewed_by_type_index": 327680,
+            "wirechat_join_requests_status_index": 475136,
+            "wirechat_message_reactions_participant_id_foreign": 1589248,
+            "wirechat_message_requests_pair_index": 16384,
+            "wirechat_message_requests_status_index": 16384,
+            "wirechat_messages_conv_date_idx": 5783552,
+            "wirechat_messages_conversation_id_index": 4734976,
+            "wirechat_messages_participant_id_foreign": 4734976,
+            "wirechat_messages_reply_id_foreign": 3686400,
+            "wirechat_participants_active_idx": 1589248,
+            "wirechat_participants_conversation_cleared_at_index": 1589248,
+            "wirechat_participants_conversation_deleted_at_index": 1589248,
+            "wirechat_participants_conversation_read_at_index": 1589248,
+            "wirechat_participants_exited_at_index": 1589248,
+            "wirechat_participants_morph_idx": 2637824,
+            "wirechat_participants_role_index": 1589248,
+            "wirechat_reaction_msg_part_unique": 2637824,
+            "wirechat_settings_owner_type_owner_id_index": 16384,
+            "wirechat_settings_owner_type_owner_id_unique": 16384,
+            "wmr_conversation_status_idx": 16384,
+            "wmr_recipient_status_idx": 16384,
+            "wmr_reviewed_by_idx": 16384,
+            "wmr_sender_status_idx": 16384
+          },
+          "index_total": 55394304
+        }
+      },
+      "samples": {
+        "before": {
+          "reads": {
+            "list_dense": {
+              "rows": 11,
+              "value": null,
+              "result_digest": "ed0ce77ff29038fc65f565460fe4fb57ce6b65f6c5852fe6d3eb3daf8fe52f72",
+              "median_ms": 9.50788,
+              "cpu_ms": 0.138
+            },
+            "membership": {
+              "rows": 10000,
+              "value": null,
+              "result_digest": "bb8d9e22563f9dba5fd1dce9246431c5107e8f10a44e10d3d2a1cf2e6fe1d7e9",
+              "median_ms": 68.69925,
+              "cpu_ms": 3.184
+            },
+            "list_sparse": {
+              "rows": 3,
+              "value": null,
+              "result_digest": "11bd727b8c550e1206cdb26b8f9c675a28265a4352fc1b6349c77c51eef251d8",
+              "median_ms": 0.75913,
+              "cpu_ms": 0.082
+            },
+            "last_visible": {
+              "rows": 5,
+              "value": null,
+              "result_digest": "9484e0b125bbb02e352313b725707ff36d7c1185c210df6a3d3213002293f158",
+              "median_ms": 2.91738,
+              "cpu_ms": 0.118
+            },
+            "reaction": {
+              "rows": 1,
+              "value": null,
+              "result_digest": "27dc1319b66b6c7aaa26892ed6f08a667a85ac20d136b5e266cc04e6d65ade51",
+              "median_ms": 0.15333,
+              "cpu_ms": 0.049
+            },
+            "action": {
+              "rows": 1,
+              "value": null,
+              "result_digest": "07a925ccc5d901e05cb98512efa8b61a38cefd80ffda4570f73c8d3bcd98e5ff",
+              "median_ms": 0.10629,
+              "cpu_ms": 0.032
+            },
+            "invite_tokens": {
+              "rows": 100,
+              "value": null,
+              "result_digest": "802d1e0a0c697ae8a53d0d04f33b01e6aaf4def12acecbd1d88acfdb913bd738",
+              "median_ms": 1.28554,
+              "cpu_ms": 0.251
+            },
+            "invite_list": {
+              "rows": 4,
+              "value": null,
+              "result_digest": "8444b6c3d199b0b7f6613fa6436e845497fc342ec5cee539ebc6a98b9ba147f5",
+              "median_ms": 0.20642,
+              "cpu_ms": 0.067
+            },
+            "pending_page": {
+              "rows": 6,
+              "value": null,
+              "result_digest": "c03e8455c21d5064856b7a78f9770088e6fa8731577464feca46798d51c08637",
+              "median_ms": 11.01254,
+              "cpu_ms": 0.094
+            },
+            "pending_one": {
+              "rows": 1,
+              "value": null,
+              "result_digest": "2cdb1dc3b76686e2cde8ef5612cd50933bfa7dce40d831d50317ba46c95cae87",
+              "median_ms": 0.25267,
+              "cpu_ms": 0.058
+            },
+            "pending_count": {
+              "rows": 1,
+              "value": 8001,
+              "result_digest": "28e1cb701e6679e0b30900335d92eab287f2502f4bc7f077cff6c1c0b1bbd756",
+              "median_ms": 7.55954,
+              "cpu_ms": 0.121
+            },
+            "roster_active": {
+              "rows": 6,
+              "value": null,
+              "result_digest": "2085c83e8370fd7621702b41c7cd290ec8bcea2a81e493f5f9e827b7888550d8",
+              "median_ms": 7.2095,
+              "cpu_ms": 0.132
+            },
+            "count_active": {
+              "rows": 1,
+              "value": 9902,
+              "result_digest": "5592b3ff72b89481bcdae2d2f9b0435dc399d163ef132366cd8207f2df3022a2",
+              "median_ms": 10.12383,
+              "cpu_ms": 0.11
+            },
+            "past_active": {
+              "rows": 11,
+              "value": null,
+              "result_digest": "7bda55aa679a0b99ae64cee83615aa6d71ef32608b8cb47aa17f8a102f0b7138",
+              "median_ms": 10.65225,
+              "cpu_ms": 0.153
+            },
+            "delete_count_active": {
+              "rows": 1,
+              "value": 9901,
+              "result_digest": "ab4bfe84c9d0a86796ed964264a8085bec732b6f25a8dd7420ebcebc8d49ee70",
+              "median_ms": 20.39817,
+              "cpu_ms": 0.114
+            },
+            "delete_exists_active": {
+              "rows": 1,
+              "value": 1,
+              "result_digest": "5b3d7b0813e3551c587e50c6fb6b83ae00c61c4e25f99d6e3d6057a17e7e3054",
+              "median_ms": 0.36754,
+              "cpu_ms": 0.058
+            },
+            "roster_churn": {
+              "rows": 6,
+              "value": null,
+              "result_digest": "aa2e1097be59e5cf8189e4124db8c7d324371b111d47341da99810b649a6615d",
+              "median_ms": 11.63883,
+              "cpu_ms": 0.125
+            },
+            "count_churn": {
+              "rows": 1,
+              "value": 1002,
+              "result_digest": "35d132be078bd7a390bcca2efbce38ca044b75929a6fadaba5c0fd3fd9cc4847",
+              "median_ms": 12.05983,
+              "cpu_ms": 0.113
+            },
+            "past_churn": {
+              "rows": 11,
+              "value": null,
+              "result_digest": "8333abae2f732774d54fe38339bff53b85935e3dbac8a27dcaf4138d5e6996ed",
+              "median_ms": 11.0395,
+              "cpu_ms": 0.159
+            },
+            "delete_count_churn": {
+              "rows": 1,
+              "value": 1001,
+              "result_digest": "1f3b326cb5b0c57e086345ba2fee77e8389d886a9eb6a2c747075177e1cf7057",
+              "median_ms": 14.05517,
+              "cpu_ms": 0.118
+            },
+            "delete_exists_churn": {
+              "rows": 1,
+              "value": 1,
+              "result_digest": "5b3d7b0813e3551c587e50c6fb6b83ae00c61c4e25f99d6e3d6057a17e7e3054",
+              "median_ms": 0.99288,
+              "cpu_ms": 0.096
+            },
+            "history": {
+              "rows": 50,
+              "value": null,
+              "result_digest": "c02ca46b2e6c0876908ccb67d3ca8dcec2de13c3c4afc1078eefb42f55b26a24",
+              "median_ms": 8.82121,
+              "cpu_ms": 0.206
+            },
+            "unread": {
+              "rows": 1,
+              "value": null,
+              "result_digest": "cdfab00d21c4c4d42852168c916f5d0d42f72693f1cce71ebfecd98208e76845",
+              "median_ms": 6.87354,
+              "cpu_ms": 0.163
+            },
+            "member": {
+              "rows": 1,
+              "value": null,
+              "result_digest": "cc4f95f5fb6bf02fa600b7de4f866ef62cd3abaf160ece011a4b0be99577020c",
+              "median_ms": 0.2055,
+              "cpu_ms": 0.057
+            },
+            "author": {
+              "rows": 1,
+              "value": null,
+              "result_digest": "efc78cc324c976431e65f70e11f82c39cbaa1b12c1afec7e9f43d4e592eee8e0",
+              "median_ms": 0.16083,
+              "cpu_ms": 0.063
+            },
+            "reaction_owner": {
+              "rows": 1,
+              "value": null,
+              "result_digest": "c0b78197d5ae9dc978cd425958b793d528681730a2af287f869799fe13c1e5fe",
+              "median_ms": 0.06371,
+              "cpu_ms": 0.025
+            },
+            "group": {
+              "rows": 1,
+              "value": null,
+              "result_digest": "758b46d681d4d8d557bc5269eccc175e1c8c12c1662c9d2c2bd5abd33ff55a2c",
+              "median_ms": 0.13925,
+              "cpu_ms": 0.06
+            },
+            "unread_reference": {
+              "rows": 1,
+              "value": null,
+              "result_digest": "cdfab00d21c4c4d42852168c916f5d0d42f72693f1cce71ebfecd98208e76845",
+              "median_ms": 6.70983,
+              "cpu_ms": 0.141
+            },
+            "before": {
+              "rows": 20,
+              "value": null,
+              "result_digest": "8e67175e80055e148319119d32cf758432aef75c8d524acc4c9ef5b4ab1dac4c",
+              "median_ms": 1.32067,
+              "cpu_ms": 0.099
+            },
+            "after": {
+              "rows": 20,
+              "value": null,
+              "result_digest": "6751015edb7b9f203360991e9f8afb1fafed87eedbc3b9c9fd53a0d9457a97f9",
+              "median_ms": 1.09333,
+              "cpu_ms": 0.119
+            }
+          },
+          "writes": {
+            "add_member": {
+              "affected": true,
+              "median_ms": 0.51358,
+              "cpu_ms": 0.08,
+              "rollback_ms": 0.20092,
+              "begin_through_rollback_ms": 1.07946
+            },
+            "exit_member": {
+              "affected": 1,
+              "median_ms": 0.73104,
+              "cpu_ms": 0.113,
+              "rollback_ms": 0.25492,
+              "begin_through_rollback_ms": 1.1275
+            },
+            "read_marker": {
+              "affected": 1,
+              "median_ms": 0.25046,
+              "cpu_ms": 0.087,
+              "rollback_ms": 0.06333,
+              "begin_through_rollback_ms": 0.45396
+            },
+            "message": {
+              "affected": true,
+              "median_ms": 0.26429,
+              "cpu_ms": 0.079,
+              "rollback_ms": 0.1225,
+              "begin_through_rollback_ms": 0.58804
+            },
+            "touch": {
+              "affected": 1,
+              "median_ms": 0.75854,
+              "cpu_ms": 0.099,
+              "rollback_ms": 0.18154,
+              "begin_through_rollback_ms": 0.93604
+            },
+            "submit_join": {
+              "affected": true,
+              "median_ms": 0.20629,
+              "cpu_ms": 0.059,
+              "rollback_ms": 0.129,
+              "begin_through_rollback_ms": 0.41671
+            },
+            "review_join": {
+              "affected": 1,
+              "median_ms": 0.17371,
+              "cpu_ms": 0.073,
+              "rollback_ms": 0.05825,
+              "begin_through_rollback_ms": 0.27404
+            },
+            "add_reaction": {
+              "affected": true,
+              "median_ms": 0.28375,
+              "cpu_ms": 0.077,
+              "rollback_ms": 0.20233,
+              "begin_through_rollback_ms": 1.7775
+            },
+            "replace_reaction": {
+              "affected": 1,
+              "median_ms": 0.11438,
+              "cpu_ms": 0.047,
+              "rollback_ms": 0.03233,
+              "begin_through_rollback_ms": 0.17167
+            },
+            "remove_reaction": {
+              "affected": 1,
+              "median_ms": 0.80192,
+              "cpu_ms": 0.09,
+              "rollback_ms": 0.30113,
+              "begin_through_rollback_ms": 1.96321
+            },
+            "use_invite": {
+              "affected": 1,
+              "median_ms": 1.63221,
+              "cpu_ms": 0.147,
+              "rollback_ms": 0.39804,
+              "begin_through_rollback_ms": 3.36404
+            },
+            "message_request": {
+              "affected": true,
+              "median_ms": 2.9085,
+              "cpu_ms": 0.124,
+              "rollback_ms": 0.9645,
+              "begin_through_rollback_ms": 5.96721
+            },
+            "delete_empty_member": {
+              "affected": 1,
+              "median_ms": 0.44358,
+              "cpu_ms": 0.083,
+              "rollback_ms": 0.24129,
+              "begin_through_rollback_ms": 0.8535
+            },
+            "delete_author": {
+              "affected": 1,
+              "median_ms": 0.229,
+              "cpu_ms": 0.083,
+              "rollback_ms": 0.13029,
+              "begin_through_rollback_ms": 1.69696
+            },
+            "delete_conversation": {
+              "affected": 1,
+              "median_ms": 2.27821,
+              "cpu_ms": 0.137,
+              "rollback_ms": 0.33675,
+              "begin_through_rollback_ms": 4.241
+            }
+          }
+        },
+        "after": {
+          "reads": {
+            "list_dense": {
+              "rows": 11,
+              "value": null,
+              "result_digest": "ed0ce77ff29038fc65f565460fe4fb57ce6b65f6c5852fe6d3eb3daf8fe52f72",
+              "median_ms": 13.45479,
+              "cpu_ms": 0.15
+            },
+            "membership": {
+              "rows": 10000,
+              "value": null,
+              "result_digest": "bb8d9e22563f9dba5fd1dce9246431c5107e8f10a44e10d3d2a1cf2e6fe1d7e9",
+              "median_ms": 48.16296,
+              "cpu_ms": 3.023
+            },
+            "list_sparse": {
+              "rows": 3,
+              "value": null,
+              "result_digest": "11bd727b8c550e1206cdb26b8f9c675a28265a4352fc1b6349c77c51eef251d8",
+              "median_ms": 8.79425,
+              "cpu_ms": 0.139
+            },
+            "last_visible": {
+              "rows": 5,
+              "value": null,
+              "result_digest": "9484e0b125bbb02e352313b725707ff36d7c1185c210df6a3d3213002293f158",
+              "median_ms": 6.89825,
+              "cpu_ms": 0.137
+            },
+            "reaction": {
+              "rows": 1,
+              "value": null,
+              "result_digest": "27dc1319b66b6c7aaa26892ed6f08a667a85ac20d136b5e266cc04e6d65ade51",
+              "median_ms": 0.14604,
+              "cpu_ms": 0.063
+            },
+            "action": {
+              "rows": 1,
+              "value": null,
+              "result_digest": "07a925ccc5d901e05cb98512efa8b61a38cefd80ffda4570f73c8d3bcd98e5ff",
+              "median_ms": 2.96283,
+              "cpu_ms": 0.102
+            },
+            "invite_tokens": {
+              "rows": 100,
+              "value": null,
+              "result_digest": "802d1e0a0c697ae8a53d0d04f33b01e6aaf4def12acecbd1d88acfdb913bd738",
+              "median_ms": 6.80783,
+              "cpu_ms": 0.298
+            },
+            "invite_list": {
+              "rows": 4,
+              "value": null,
+              "result_digest": "8444b6c3d199b0b7f6613fa6436e845497fc342ec5cee539ebc6a98b9ba147f5",
+              "median_ms": 1.68708,
+              "cpu_ms": 0.099
+            },
+            "pending_page": {
+              "rows": 6,
+              "value": null,
+              "result_digest": "c03e8455c21d5064856b7a78f9770088e6fa8731577464feca46798d51c08637",
+              "median_ms": 4.93063,
+              "cpu_ms": 0.113
+            },
+            "pending_one": {
+              "rows": 1,
+              "value": null,
+              "result_digest": "2cdb1dc3b76686e2cde8ef5612cd50933bfa7dce40d831d50317ba46c95cae87",
+              "median_ms": 8.15804,
+              "cpu_ms": 0.133
+            },
+            "pending_count": {
+              "rows": 1,
+              "value": 8001,
+              "result_digest": "28e1cb701e6679e0b30900335d92eab287f2502f4bc7f077cff6c1c0b1bbd756",
+              "median_ms": 10.37046,
+              "cpu_ms": 0.103
+            },
+            "roster_active": {
+              "rows": 6,
+              "value": null,
+              "result_digest": "2085c83e8370fd7621702b41c7cd290ec8bcea2a81e493f5f9e827b7888550d8",
+              "median_ms": 5.63,
+              "cpu_ms": 0.123
+            },
+            "count_active": {
+              "rows": 1,
+              "value": 9902,
+              "result_digest": "5592b3ff72b89481bcdae2d2f9b0435dc399d163ef132366cd8207f2df3022a2",
+              "median_ms": 2.23138,
+              "cpu_ms": 0.089
+            },
+            "past_active": {
+              "rows": 11,
+              "value": null,
+              "result_digest": "7bda55aa679a0b99ae64cee83615aa6d71ef32608b8cb47aa17f8a102f0b7138",
+              "median_ms": 9.59046,
+              "cpu_ms": 0.132
+            },
+            "delete_count_active": {
+              "rows": 1,
+              "value": 9901,
+              "result_digest": "ab4bfe84c9d0a86796ed964264a8085bec732b6f25a8dd7420ebcebc8d49ee70",
+              "median_ms": 12.57492,
+              "cpu_ms": 0.113
+            },
+            "delete_exists_active": {
+              "rows": 1,
+              "value": 1,
+              "result_digest": "5b3d7b0813e3551c587e50c6fb6b83ae00c61c4e25f99d6e3d6057a17e7e3054",
+              "median_ms": 1.89417,
+              "cpu_ms": 0.085
+            },
+            "roster_churn": {
+              "rows": 6,
+              "value": null,
+              "result_digest": "aa2e1097be59e5cf8189e4124db8c7d324371b111d47341da99810b649a6615d",
+              "median_ms": 0.57567,
+              "cpu_ms": 0.052
+            },
+            "count_churn": {
+              "rows": 1,
+              "value": 1002,
+              "result_digest": "35d132be078bd7a390bcca2efbce38ca044b75929a6fadaba5c0fd3fd9cc4847",
+              "median_ms": 1.14246,
+              "cpu_ms": 0.074
+            },
+            "past_churn": {
+              "rows": 11,
+              "value": null,
+              "result_digest": "8333abae2f732774d54fe38339bff53b85935e3dbac8a27dcaf4138d5e6996ed",
+              "median_ms": 23.23788,
+              "cpu_ms": 0.159
+            },
+            "delete_count_churn": {
+              "rows": 1,
+              "value": 1001,
+              "result_digest": "1f3b326cb5b0c57e086345ba2fee77e8389d886a9eb6a2c747075177e1cf7057",
+              "median_ms": 16.89758,
+              "cpu_ms": 0.118
+            },
+            "delete_exists_churn": {
+              "rows": 1,
+              "value": 1,
+              "result_digest": "5b3d7b0813e3551c587e50c6fb6b83ae00c61c4e25f99d6e3d6057a17e7e3054",
+              "median_ms": 1.17092,
+              "cpu_ms": 0.096
+            },
+            "history": {
+              "rows": 50,
+              "value": null,
+              "result_digest": "c02ca46b2e6c0876908ccb67d3ca8dcec2de13c3c4afc1078eefb42f55b26a24",
+              "median_ms": 4.10188,
+              "cpu_ms": 0.183
+            },
+            "unread": {
+              "rows": 1,
+              "value": null,
+              "result_digest": "cdfab00d21c4c4d42852168c916f5d0d42f72693f1cce71ebfecd98208e76845",
+              "median_ms": 11.31288,
+              "cpu_ms": 0.187
+            },
+            "member": {
+              "rows": 1,
+              "value": null,
+              "result_digest": "cc4f95f5fb6bf02fa600b7de4f866ef62cd3abaf160ece011a4b0be99577020c",
+              "median_ms": 0.50371,
+              "cpu_ms": 0.082
+            },
+            "author": {
+              "rows": 1,
+              "value": null,
+              "result_digest": "efc78cc324c976431e65f70e11f82c39cbaa1b12c1afec7e9f43d4e592eee8e0",
+              "median_ms": 0.3165,
+              "cpu_ms": 0.062
+            },
+            "reaction_owner": {
+              "rows": 1,
+              "value": null,
+              "result_digest": "c0b78197d5ae9dc978cd425958b793d528681730a2af287f869799fe13c1e5fe",
+              "median_ms": 0.29592,
+              "cpu_ms": 0.052
+            },
+            "group": {
+              "rows": 1,
+              "value": null,
+              "result_digest": "758b46d681d4d8d557bc5269eccc175e1c8c12c1662c9d2c2bd5abd33ff55a2c",
+              "median_ms": 0.16871,
+              "cpu_ms": 0.051
+            },
+            "unread_reference": {
+              "rows": 1,
+              "value": null,
+              "result_digest": "cdfab00d21c4c4d42852168c916f5d0d42f72693f1cce71ebfecd98208e76845",
+              "median_ms": 12.06904,
+              "cpu_ms": 0.147
+            },
+            "before": {
+              "rows": 20,
+              "value": null,
+              "result_digest": "8e67175e80055e148319119d32cf758432aef75c8d524acc4c9ef5b4ab1dac4c",
+              "median_ms": 5.16329,
+              "cpu_ms": 0.144
+            },
+            "after": {
+              "rows": 20,
+              "value": null,
+              "result_digest": "6751015edb7b9f203360991e9f8afb1fafed87eedbc3b9c9fd53a0d9457a97f9",
+              "median_ms": 7.15396,
+              "cpu_ms": 0.158
+            }
+          },
+          "writes": {
+            "add_member": {
+              "affected": true,
+              "median_ms": 0.4115,
+              "cpu_ms": 0.082,
+              "rollback_ms": 0.18033,
+              "begin_through_rollback_ms": 0.77204
+            },
+            "exit_member": {
+              "affected": 1,
+              "median_ms": 0.32075,
+              "cpu_ms": 0.08,
+              "rollback_ms": 0.16117,
+              "begin_through_rollback_ms": 0.54271
+            },
+            "read_marker": {
+              "affected": 1,
+              "median_ms": 0.32679,
+              "cpu_ms": 0.092,
+              "rollback_ms": 0.07817,
+              "begin_through_rollback_ms": 0.45267
+            },
+            "message": {
+              "affected": true,
+              "median_ms": 0.20542,
+              "cpu_ms": 0.071,
+              "rollback_ms": 0.06629,
+              "begin_through_rollback_ms": 0.30883
+            },
+            "touch": {
+              "affected": 1,
+              "median_ms": 0.19192,
+              "cpu_ms": 0.069,
+              "rollback_ms": 0.05108,
+              "begin_through_rollback_ms": 0.3195
+            },
+            "submit_join": {
+              "affected": true,
+              "median_ms": 0.25558,
+              "cpu_ms": 0.067,
+              "rollback_ms": 0.18988,
+              "begin_through_rollback_ms": 0.48271
+            },
+            "review_join": {
+              "affected": 1,
+              "median_ms": 0.1965,
+              "cpu_ms": 0.063,
+              "rollback_ms": 0.06996,
+              "begin_through_rollback_ms": 0.29633
+            },
+            "add_reaction": {
+              "affected": true,
+              "median_ms": 0.22404,
+              "cpu_ms": 0.073,
+              "rollback_ms": 0.15533,
+              "begin_through_rollback_ms": 0.44017
+            },
+            "replace_reaction": {
+              "affected": 1,
+              "median_ms": 0.16871,
+              "cpu_ms": 0.073,
+              "rollback_ms": 0.06325,
+              "begin_through_rollback_ms": 0.25488
+            },
+            "remove_reaction": {
+              "affected": 1,
+              "median_ms": 0.24971,
+              "cpu_ms": 0.077,
+              "rollback_ms": 0.06525,
+              "begin_through_rollback_ms": 0.35458
+            },
+            "use_invite": {
+              "affected": 1,
+              "median_ms": 1.75858,
+              "cpu_ms": 0.116,
+              "rollback_ms": 0.49854,
+              "begin_through_rollback_ms": 2.63521
+            },
+            "message_request": {
+              "affected": true,
+              "median_ms": 5.96829,
+              "cpu_ms": 0.13,
+              "rollback_ms": 2.88921,
+              "begin_through_rollback_ms": 13.66121
+            },
+            "delete_empty_member": {
+              "affected": 1,
+              "median_ms": 4.1565,
+              "cpu_ms": 0.127,
+              "rollback_ms": 1.47508,
+              "begin_through_rollback_ms": 11.30092
+            },
+            "delete_author": {
+              "affected": 1,
+              "median_ms": 7.14408,
+              "cpu_ms": 0.136,
+              "rollback_ms": 5.30846,
+              "begin_through_rollback_ms": 13.73608
+            },
+            "delete_conversation": {
+              "affected": 1,
+              "median_ms": 5.53321,
+              "cpu_ms": 0.153,
+              "rollback_ms": 1.55842,
+              "begin_through_rollback_ms": 17.87279
+            }
+          }
+        }
+      }
+    },
+    "pgsql": {
+      "version": "17.2",
+      "records": {
+        "wirechat_actions": 10500,
+        "wirechat_attachments": 0,
+        "wirechat_conversations": 10000,
+        "wirechat_groups": 10000,
+        "wirechat_invites": 10000,
+        "wirechat_join_requests": 20000,
+        "wirechat_message_reactions": 60000,
+        "wirechat_message_requests": 0,
+        "wirechat_messages": 210000,
+        "wirechat_participants": 40000,
+        "wirechat_settings": 0
+      },
+      "storage": {
+        "before": {
+          "method": "total relations, secondary index main forks",
+          "bytes": 80461824,
+          "tables": {
+            "wirechat_actions": 4186112,
+            "wirechat_attachments": 24576,
+            "wirechat_conversations": 966656,
+            "wirechat_groups": 1294336,
+            "wirechat_invites": 2924544,
+            "wirechat_join_requests": 5758976,
+            "wirechat_message_reactions": 7479296,
+            "wirechat_message_requests": 131072,
+            "wirechat_messages": 46432256,
+            "wirechat_participants": 11231232,
+            "wirechat_settings": 32768
+          },
+          "index_bytes": {
+            "conv_part_id_type_unique": 3293184,
+            "wirechat_actions_actionable_id_actionable_type_index": 761856,
+            "wirechat_actions_actor_id_actor_type_index": 704512,
+            "wirechat_actions_target_type_idx": 778240,
+            "wirechat_actions_type_index": 90112,
+            "wirechat_attachments_attachable_id_attachable_type_index": 8192,
+            "wirechat_conversations_type_index": 81920,
+            "wirechat_groups_conv_idx": 245760,
+            "wirechat_invites_created_by_id_created_by_type_index": 81920,
+            "wirechat_invites_expires_at_index": 81920,
+            "wirechat_invites_inviteable_id_inviteable_type_index": 147456,
+            "wirechat_invites_is_primary_index": 90112,
+            "wirechat_invites_panel_id_index": 81920,
+            "wirechat_invites_revoked_at_index": 90112,
+            "wirechat_invites_token_unique": 548864,
+            "wirechat_join_requests_invite_id_index": 147456,
+            "wirechat_join_requests_joinable_id_joinable_type_index": 671744,
+            "wirechat_join_requests_joinable_id_joinable_type_status_index": 786432,
+            "wirechat_join_requests_requester_id_requester_type_index": 827392,
+            "wirechat_join_requests_reviewed_by_id_reviewed_by_type_index": 147456,
+            "wirechat_join_requests_status_index": 155648,
+            "wirechat_message_requests_pair_index": 16384,
+            "wirechat_message_requests_status_index": 16384,
+            "wirechat_messages_conv_date_idx": 15130624,
+            "wirechat_messages_conversation_id_index": 1540096,
+            "wirechat_messages_participant_idx": 1548288,
+            "wirechat_messages_reply_idx": 2039808,
+            "wirechat_participants_conversation_cleared_at_index": 278528,
+            "wirechat_participants_conversation_deleted_at_index": 278528,
+            "wirechat_participants_conversation_read_at_index": 278528,
+            "wirechat_participants_exited_at_index": 286720,
+            "wirechat_participants_morph_idx": 1220608,
+            "wirechat_participants_role_index": 278528,
+            "wirechat_reaction_msg_part_unique": 1900544,
+            "wirechat_reactions_participant_idx": 573440,
+            "wirechat_settings_owner_type_owner_id_index": 8192,
+            "wirechat_settings_owner_type_owner_id_unique": 8192,
+            "wmr_conversation_status_idx": 16384,
+            "wmr_recipient_status_idx": 16384,
+            "wmr_reviewed_by_idx": 16384,
+            "wmr_sender_status_idx": 16384
+          },
+          "index_total": 35291136
+        },
+        "after": {
+          "method": "total relations, secondary index main forks",
+          "bytes": 83894272,
+          "tables": {
+            "wirechat_actions": 4186112,
+            "wirechat_attachments": 24576,
+            "wirechat_conversations": 966656,
+            "wirechat_groups": 1294336,
+            "wirechat_invites": 2924544,
+            "wirechat_join_requests": 7536640,
+            "wirechat_message_reactions": 7479296,
+            "wirechat_message_requests": 131072,
+            "wirechat_messages": 46432256,
+            "wirechat_participants": 12886016,
+            "wirechat_settings": 32768
+          },
+          "index_bytes": {
+            "conv_part_id_type_unique": 3293184,
+            "wirechat_actions_actionable_id_actionable_type_index": 761856,
+            "wirechat_actions_actor_id_actor_type_index": 704512,
+            "wirechat_actions_target_type_idx": 778240,
+            "wirechat_actions_type_index": 90112,
+            "wirechat_attachments_attachable_id_attachable_type_index": 8192,
+            "wirechat_conversations_type_index": 81920,
+            "wirechat_groups_conv_idx": 245760,
+            "wirechat_invites_created_by_id_created_by_type_index": 81920,
+            "wirechat_invites_expires_at_index": 81920,
+            "wirechat_invites_inviteable_id_inviteable_type_index": 147456,
+            "wirechat_invites_is_primary_index": 90112,
+            "wirechat_invites_panel_id_index": 81920,
+            "wirechat_invites_revoked_at_index": 90112,
+            "wirechat_invites_token_unique": 548864,
+            "wirechat_join_requests_invite_id_index": 147456,
+            "wirechat_join_requests_joinable_id_joinable_type_index": 671744,
+            "wirechat_join_requests_joinable_id_joinable_type_status_index": 786432,
+            "wirechat_join_requests_page_idx": 1777664,
+            "wirechat_join_requests_requester_id_requester_type_index": 827392,
+            "wirechat_join_requests_reviewed_by_id_reviewed_by_type_index": 147456,
+            "wirechat_join_requests_status_index": 155648,
+            "wirechat_message_requests_pair_index": 16384,
+            "wirechat_message_requests_status_index": 16384,
+            "wirechat_messages_conv_date_idx": 15130624,
+            "wirechat_messages_conversation_id_index": 1540096,
+            "wirechat_messages_participant_idx": 1548288,
+            "wirechat_messages_reply_idx": 2039808,
+            "wirechat_participants_active_idx": 1654784,
+            "wirechat_participants_conversation_cleared_at_index": 278528,
+            "wirechat_participants_conversation_deleted_at_index": 278528,
+            "wirechat_participants_conversation_read_at_index": 278528,
+            "wirechat_participants_exited_at_index": 286720,
+            "wirechat_participants_morph_idx": 1220608,
+            "wirechat_participants_role_index": 278528,
+            "wirechat_reaction_msg_part_unique": 1900544,
+            "wirechat_reactions_participant_idx": 573440,
+            "wirechat_settings_owner_type_owner_id_index": 8192,
+            "wirechat_settings_owner_type_owner_id_unique": 8192,
+            "wmr_conversation_status_idx": 16384,
+            "wmr_recipient_status_idx": 16384,
+            "wmr_reviewed_by_idx": 16384,
+            "wmr_sender_status_idx": 16384
+          },
+          "index_total": 38723584
+        }
+      },
+      "samples": {
+        "before": {
+          "reads": {
+            "list_dense": {
+              "rows": 11,
+              "value": null,
+              "result_digest": "ed0ce77ff29038fc65f565460fe4fb57ce6b65f6c5852fe6d3eb3daf8fe52f72",
+              "median_ms": 464.68454,
+              "cpu_ms": 0.13
+            },
+            "membership": {
+              "rows": 10000,
+              "value": null,
+              "result_digest": "bb8d9e22563f9dba5fd1dce9246431c5107e8f10a44e10d3d2a1cf2e6fe1d7e9",
+              "median_ms": 6.11867,
+              "cpu_ms": 1.852
+            },
+            "list_sparse": {
+              "rows": 3,
+              "value": null,
+              "result_digest": "11bd727b8c550e1206cdb26b8f9c675a28265a4352fc1b6349c77c51eef251d8",
+              "median_ms": 2.27738,
+              "cpu_ms": 0.098
+            },
+            "last_visible": {
+              "rows": 5,
+              "value": null,
+              "result_digest": "9484e0b125bbb02e352313b725707ff36d7c1185c210df6a3d3213002293f158",
+              "median_ms": 5.74417,
+              "cpu_ms": 0.124
+            },
+            "reaction": {
+              "rows": 1,
+              "value": null,
+              "result_digest": "27dc1319b66b6c7aaa26892ed6f08a667a85ac20d136b5e266cc04e6d65ade51",
+              "median_ms": 0.18567,
+              "cpu_ms": 0.075
+            },
+            "action": {
+              "rows": 1,
+              "value": null,
+              "result_digest": "07a925ccc5d901e05cb98512efa8b61a38cefd80ffda4570f73c8d3bcd98e5ff",
+              "median_ms": 0.21683,
+              "cpu_ms": 0.051
+            },
+            "invite_tokens": {
+              "rows": 100,
+              "value": null,
+              "result_digest": "17b2a82f07cd69036d568d4e1835955bd98f68959a40dd3e30295258a69565cc",
+              "median_ms": 0.70558,
+              "cpu_ms": 0.251
+            },
+            "invite_list": {
+              "rows": 4,
+              "value": null,
+              "result_digest": "818bb465292d141e3a82c33f7708897a2d2ec4ff3b3c1541f9ed072e78868bee",
+              "median_ms": 0.25629,
+              "cpu_ms": 0.066
+            },
+            "pending_page": {
+              "rows": 6,
+              "value": null,
+              "result_digest": "c03e8455c21d5064856b7a78f9770088e6fa8731577464feca46798d51c08637",
+              "median_ms": 3.42921,
+              "cpu_ms": 0.092
+            },
+            "pending_one": {
+              "rows": 1,
+              "value": null,
+              "result_digest": "2cdb1dc3b76686e2cde8ef5612cd50933bfa7dce40d831d50317ba46c95cae87",
+              "median_ms": 0.39304,
+              "cpu_ms": 0.082
+            },
+            "pending_count": {
+              "rows": 1,
+              "value": 8001,
+              "result_digest": "28e1cb701e6679e0b30900335d92eab287f2502f4bc7f077cff6c1c0b1bbd756",
+              "median_ms": 6.74129,
+              "cpu_ms": 0.106
+            },
+            "roster_active": {
+              "rows": 6,
+              "value": null,
+              "result_digest": "2085c83e8370fd7621702b41c7cd290ec8bcea2a81e493f5f9e827b7888550d8",
+              "median_ms": 4.29708,
+              "cpu_ms": 0.121
+            },
+            "count_active": {
+              "rows": 1,
+              "value": 9902,
+              "result_digest": "5592b3ff72b89481bcdae2d2f9b0435dc399d163ef132366cd8207f2df3022a2",
+              "median_ms": 4.61592,
+              "cpu_ms": 0.1
+            },
+            "past_active": {
+              "rows": 11,
+              "value": null,
+              "result_digest": "7bda55aa679a0b99ae64cee83615aa6d71ef32608b8cb47aa17f8a102f0b7138",
+              "median_ms": 1.69913,
+              "cpu_ms": 0.117
+            },
+            "delete_count_active": {
+              "rows": 1,
+              "value": 9901,
+              "result_digest": "ab4bfe84c9d0a86796ed964264a8085bec732b6f25a8dd7420ebcebc8d49ee70",
+              "median_ms": 3.40363,
+              "cpu_ms": 0.104
+            },
+            "delete_exists_active": {
+              "rows": 1,
+              "value": true,
+              "result_digest": "7e5deae7f1f90df29209d3a953ecf9e61ecae3e4b5eb5915ae836fdc4dbe3edf",
+              "median_ms": 2.13413,
+              "cpu_ms": 0.098
+            },
+            "roster_churn": {
+              "rows": 6,
+              "value": null,
+              "result_digest": "aa2e1097be59e5cf8189e4124db8c7d324371b111d47341da99810b649a6615d",
+              "median_ms": 4.14488,
+              "cpu_ms": 0.113
+            },
+            "count_churn": {
+              "rows": 1,
+              "value": 1002,
+              "result_digest": "35d132be078bd7a390bcca2efbce38ca044b75929a6fadaba5c0fd3fd9cc4847",
+              "median_ms": 4.62879,
+              "cpu_ms": 0.103
+            },
+            "past_churn": {
+              "rows": 11,
+              "value": null,
+              "result_digest": "8333abae2f732774d54fe38339bff53b85935e3dbac8a27dcaf4138d5e6996ed",
+              "median_ms": 3.92038,
+              "cpu_ms": 0.127
+            },
+            "delete_count_churn": {
+              "rows": 1,
+              "value": 1001,
+              "result_digest": "1f3b326cb5b0c57e086345ba2fee77e8389d886a9eb6a2c747075177e1cf7057",
+              "median_ms": 1.60158,
+              "cpu_ms": 0.092
+            },
+            "delete_exists_churn": {
+              "rows": 1,
+              "value": true,
+              "result_digest": "7e5deae7f1f90df29209d3a953ecf9e61ecae3e4b5eb5915ae836fdc4dbe3edf",
+              "median_ms": 1.21579,
+              "cpu_ms": 0.091
+            },
+            "history": {
+              "rows": 50,
+              "value": null,
+              "result_digest": "c02ca46b2e6c0876908ccb67d3ca8dcec2de13c3c4afc1078eefb42f55b26a24",
+              "median_ms": 4.92842,
+              "cpu_ms": 0.169
+            },
+            "unread": {
+              "rows": 1,
+              "value": null,
+              "result_digest": "cdfab00d21c4c4d42852168c916f5d0d42f72693f1cce71ebfecd98208e76845",
+              "median_ms": 15.42667,
+              "cpu_ms": 0.184
+            },
+            "member": {
+              "rows": 1,
+              "value": null,
+              "result_digest": "cc4f95f5fb6bf02fa600b7de4f866ef62cd3abaf160ece011a4b0be99577020c",
+              "median_ms": 0.36071,
+              "cpu_ms": 0.091
+            },
+            "author": {
+              "rows": 1,
+              "value": null,
+              "result_digest": "efc78cc324c976431e65f70e11f82c39cbaa1b12c1afec7e9f43d4e592eee8e0",
+              "median_ms": 0.22717,
+              "cpu_ms": 0.078
+            },
+            "reaction_owner": {
+              "rows": 1,
+              "value": null,
+              "result_digest": "c0b78197d5ae9dc978cd425958b793d528681730a2af287f869799fe13c1e5fe",
+              "median_ms": 0.17688,
+              "cpu_ms": 0.063
+            },
+            "group": {
+              "rows": 1,
+              "value": null,
+              "result_digest": "4decc7f9f38e5bd9dd2d40dc5f519935b7110dee7cd61b1e4f25974e1507ccfc",
+              "median_ms": 0.14029,
+              "cpu_ms": 0.049
+            },
+            "unread_reference": {
+              "rows": 1,
+              "value": null,
+              "result_digest": "cdfab00d21c4c4d42852168c916f5d0d42f72693f1cce71ebfecd98208e76845",
+              "median_ms": 1072.81396,
+              "cpu_ms": 0.14
+            },
+            "before": {
+              "rows": 20,
+              "value": null,
+              "result_digest": "8e67175e80055e148319119d32cf758432aef75c8d524acc4c9ef5b4ab1dac4c",
+              "median_ms": 2.15846,
+              "cpu_ms": 0.137
+            },
+            "after": {
+              "rows": 20,
+              "value": null,
+              "result_digest": "6751015edb7b9f203360991e9f8afb1fafed87eedbc3b9c9fd53a0d9457a97f9",
+              "median_ms": 2.61063,
+              "cpu_ms": 0.151
+            }
+          },
+          "writes": {
+            "add_member": {
+              "affected": true,
+              "median_ms": 0.23192,
+              "cpu_ms": 0.085,
+              "rollback_ms": 0.04554,
+              "begin_through_rollback_ms": 0.3415
+            },
+            "exit_member": {
+              "affected": 1,
+              "median_ms": 0.22892,
+              "cpu_ms": 0.089,
+              "rollback_ms": 0.04467,
+              "begin_through_rollback_ms": 0.32496
+            },
+            "read_marker": {
+              "affected": 1,
+              "median_ms": 0.16538,
+              "cpu_ms": 0.075,
+              "rollback_ms": 0.04333,
+              "begin_through_rollback_ms": 0.23971
+            },
+            "message": {
+              "affected": true,
+              "median_ms": 0.29021,
+              "cpu_ms": 0.077,
+              "rollback_ms": 0.07921,
+              "begin_through_rollback_ms": 0.424
+            },
+            "touch": {
+              "affected": 1,
+              "median_ms": 0.30163,
+              "cpu_ms": 0.098,
+              "rollback_ms": 0.09583,
+              "begin_through_rollback_ms": 0.52183
+            },
+            "submit_join": {
+              "affected": true,
+              "median_ms": 0.21392,
+              "cpu_ms": 0.082,
+              "rollback_ms": 0.11442,
+              "begin_through_rollback_ms": 0.74596
+            },
+            "review_join": {
+              "affected": 1,
+              "median_ms": 3.01363,
+              "cpu_ms": 0.136,
+              "rollback_ms": 0.72467,
+              "begin_through_rollback_ms": 3.7835
+            },
+            "add_reaction": {
+              "affected": true,
+              "median_ms": 2.04008,
+              "cpu_ms": 0.103,
+              "rollback_ms": 0.16354,
+              "begin_through_rollback_ms": 2.23354
+            },
+            "replace_reaction": {
+              "affected": 1,
+              "median_ms": 0.35213,
+              "cpu_ms": 0.092,
+              "rollback_ms": 0.0425,
+              "begin_through_rollback_ms": 0.57238
+            },
+            "remove_reaction": {
+              "affected": 1,
+              "median_ms": 0.13133,
+              "cpu_ms": 0.058,
+              "rollback_ms": 0.04442,
+              "begin_through_rollback_ms": 0.20079
+            },
+            "use_invite": {
+              "affected": 1,
+              "median_ms": 12.34142,
+              "cpu_ms": 0.199,
+              "rollback_ms": 1.67108,
+              "begin_through_rollback_ms": 18.04263
+            },
+            "message_request": {
+              "affected": true,
+              "median_ms": 0.4085,
+              "cpu_ms": 0.102,
+              "rollback_ms": 0.11163,
+              "begin_through_rollback_ms": 0.5835
+            },
+            "delete_empty_member": {
+              "affected": 1,
+              "median_ms": 0.21025,
+              "cpu_ms": 0.075,
+              "rollback_ms": 0.04763,
+              "begin_through_rollback_ms": 0.30596
+            },
+            "delete_author": {
+              "affected": 1,
+              "median_ms": 0.19783,
+              "cpu_ms": 0.059,
+              "rollback_ms": 0.04183,
+              "begin_through_rollback_ms": 0.26596
+            },
+            "delete_conversation": {
+              "affected": 1,
+              "median_ms": 0.39317,
+              "cpu_ms": 0.087,
+              "rollback_ms": 0.06617,
+              "begin_through_rollback_ms": 0.79642
+            }
+          }
+        },
+        "after": {
+          "reads": {
+            "list_dense": {
+              "rows": 11,
+              "value": null,
+              "result_digest": "ed0ce77ff29038fc65f565460fe4fb57ce6b65f6c5852fe6d3eb3daf8fe52f72",
+              "median_ms": 188.60692,
+              "cpu_ms": 0.136
+            },
+            "membership": {
+              "rows": 10000,
+              "value": null,
+              "result_digest": "bb8d9e22563f9dba5fd1dce9246431c5107e8f10a44e10d3d2a1cf2e6fe1d7e9",
+              "median_ms": 8.47583,
+              "cpu_ms": 2.877
+            },
+            "list_sparse": {
+              "rows": 3,
+              "value": null,
+              "result_digest": "11bd727b8c550e1206cdb26b8f9c675a28265a4352fc1b6349c77c51eef251d8",
+              "median_ms": 2.90775,
+              "cpu_ms": 0.099
+            },
+            "last_visible": {
+              "rows": 5,
+              "value": null,
+              "result_digest": "9484e0b125bbb02e352313b725707ff36d7c1185c210df6a3d3213002293f158",
+              "median_ms": 10.21108,
+              "cpu_ms": 0.143
+            },
+            "reaction": {
+              "rows": 1,
+              "value": null,
+              "result_digest": "27dc1319b66b6c7aaa26892ed6f08a667a85ac20d136b5e266cc04e6d65ade51",
+              "median_ms": 0.97733,
+              "cpu_ms": 0.074
+            },
+            "action": {
+              "rows": 1,
+              "value": null,
+              "result_digest": "07a925ccc5d901e05cb98512efa8b61a38cefd80ffda4570f73c8d3bcd98e5ff",
+              "median_ms": 0.20742,
+              "cpu_ms": 0.051
+            },
+            "invite_tokens": {
+              "rows": 100,
+              "value": null,
+              "result_digest": "17b2a82f07cd69036d568d4e1835955bd98f68959a40dd3e30295258a69565cc",
+              "median_ms": 1.39621,
+              "cpu_ms": 0.231
+            },
+            "invite_list": {
+              "rows": 4,
+              "value": null,
+              "result_digest": "818bb465292d141e3a82c33f7708897a2d2ec4ff3b3c1541f9ed072e78868bee",
+              "median_ms": 0.29275,
+              "cpu_ms": 0.067
+            },
+            "pending_page": {
+              "rows": 6,
+              "value": null,
+              "result_digest": "c03e8455c21d5064856b7a78f9770088e6fa8731577464feca46798d51c08637",
+              "median_ms": 0.13958,
+              "cpu_ms": 0.04
+            },
+            "pending_one": {
+              "rows": 1,
+              "value": null,
+              "result_digest": "2cdb1dc3b76686e2cde8ef5612cd50933bfa7dce40d831d50317ba46c95cae87",
+              "median_ms": 0.1355,
+              "cpu_ms": 0.035
+            },
+            "pending_count": {
+              "rows": 1,
+              "value": 8001,
+              "result_digest": "28e1cb701e6679e0b30900335d92eab287f2502f4bc7f077cff6c1c0b1bbd756",
+              "median_ms": 3.17246,
+              "cpu_ms": 0.09
+            },
+            "roster_active": {
+              "rows": 6,
+              "value": null,
+              "result_digest": "2085c83e8370fd7621702b41c7cd290ec8bcea2a81e493f5f9e827b7888550d8",
+              "median_ms": 3.28933,
+              "cpu_ms": 0.095
+            },
+            "count_active": {
+              "rows": 1,
+              "value": 9902,
+              "result_digest": "5592b3ff72b89481bcdae2d2f9b0435dc399d163ef132366cd8207f2df3022a2",
+              "median_ms": 3.32146,
+              "cpu_ms": 0.096
+            },
+            "past_active": {
+              "rows": 11,
+              "value": null,
+              "result_digest": "7bda55aa679a0b99ae64cee83615aa6d71ef32608b8cb47aa17f8a102f0b7138",
+              "median_ms": 1.95329,
+              "cpu_ms": 0.096
+            },
+            "delete_count_active": {
+              "rows": 1,
+              "value": 9901,
+              "result_digest": "ab4bfe84c9d0a86796ed964264a8085bec732b6f25a8dd7420ebcebc8d49ee70",
+              "median_ms": 3.2115,
+              "cpu_ms": 0.093
+            },
+            "delete_exists_active": {
+              "rows": 1,
+              "value": true,
+              "result_digest": "7e5deae7f1f90df29209d3a953ecf9e61ecae3e4b5eb5915ae836fdc4dbe3edf",
+              "median_ms": 2.67267,
+              "cpu_ms": 0.081
+            },
+            "roster_churn": {
+              "rows": 6,
+              "value": null,
+              "result_digest": "aa2e1097be59e5cf8189e4124db8c7d324371b111d47341da99810b649a6615d",
+              "median_ms": 5.01321,
+              "cpu_ms": 0.112
+            },
+            "count_churn": {
+              "rows": 1,
+              "value": 1002,
+              "result_digest": "35d132be078bd7a390bcca2efbce38ca044b75929a6fadaba5c0fd3fd9cc4847",
+              "median_ms": 0.69083,
+              "cpu_ms": 0.082
+            },
+            "past_churn": {
+              "rows": 11,
+              "value": null,
+              "result_digest": "8333abae2f732774d54fe38339bff53b85935e3dbac8a27dcaf4138d5e6996ed",
+              "median_ms": 2.53896,
+              "cpu_ms": 0.114
+            },
+            "delete_count_churn": {
+              "rows": 1,
+              "value": 1001,
+              "result_digest": "1f3b326cb5b0c57e086345ba2fee77e8389d886a9eb6a2c747075177e1cf7057",
+              "median_ms": 0.79146,
+              "cpu_ms": 0.079
+            },
+            "delete_exists_churn": {
+              "rows": 1,
+              "value": true,
+              "result_digest": "7e5deae7f1f90df29209d3a953ecf9e61ecae3e4b5eb5915ae836fdc4dbe3edf",
+              "median_ms": 1.3535,
+              "cpu_ms": 0.075
+            },
+            "history": {
+              "rows": 50,
+              "value": null,
+              "result_digest": "c02ca46b2e6c0876908ccb67d3ca8dcec2de13c3c4afc1078eefb42f55b26a24",
+              "median_ms": 8.82363,
+              "cpu_ms": 0.169
+            },
+            "unread": {
+              "rows": 1,
+              "value": null,
+              "result_digest": "cdfab00d21c4c4d42852168c916f5d0d42f72693f1cce71ebfecd98208e76845",
+              "median_ms": 42.92075,
+              "cpu_ms": 0.195
+            },
+            "member": {
+              "rows": 1,
+              "value": null,
+              "result_digest": "cc4f95f5fb6bf02fa600b7de4f866ef62cd3abaf160ece011a4b0be99577020c",
+              "median_ms": 0.78342,
+              "cpu_ms": 0.076
+            },
+            "author": {
+              "rows": 1,
+              "value": null,
+              "result_digest": "efc78cc324c976431e65f70e11f82c39cbaa1b12c1afec7e9f43d4e592eee8e0",
+              "median_ms": 0.66625,
+              "cpu_ms": 0.07
+            },
+            "reaction_owner": {
+              "rows": 1,
+              "value": null,
+              "result_digest": "c0b78197d5ae9dc978cd425958b793d528681730a2af287f869799fe13c1e5fe",
+              "median_ms": 0.11458,
+              "cpu_ms": 0.036
+            },
+            "group": {
+              "rows": 1,
+              "value": null,
+              "result_digest": "4decc7f9f38e5bd9dd2d40dc5f519935b7110dee7cd61b1e4f25974e1507ccfc",
+              "median_ms": 0.84192,
+              "cpu_ms": 0.073
+            },
+            "unread_reference": {
+              "rows": 1,
+              "value": null,
+              "result_digest": "cdfab00d21c4c4d42852168c916f5d0d42f72693f1cce71ebfecd98208e76845",
+              "median_ms": 1932.15483,
+              "cpu_ms": 0.224
+            },
+            "before": {
+              "rows": 20,
+              "value": null,
+              "result_digest": "8e67175e80055e148319119d32cf758432aef75c8d524acc4c9ef5b4ab1dac4c",
+              "median_ms": 3.50992,
+              "cpu_ms": 0.147
+            },
+            "after": {
+              "rows": 20,
+              "value": null,
+              "result_digest": "6751015edb7b9f203360991e9f8afb1fafed87eedbc3b9c9fd53a0d9457a97f9",
+              "median_ms": 5.04479,
+              "cpu_ms": 0.148
+            }
+          },
+          "writes": {
+            "add_member": {
+              "affected": true,
+              "median_ms": 0.1625,
+              "cpu_ms": 0.061,
+              "rollback_ms": 0.03504,
+              "begin_through_rollback_ms": 0.22654
+            },
+            "exit_member": {
+              "affected": 1,
+              "median_ms": 0.21858,
+              "cpu_ms": 0.08,
+              "rollback_ms": 0.03333,
+              "begin_through_rollback_ms": 0.27871
+            },
+            "read_marker": {
+              "affected": 1,
+              "median_ms": 0.25013,
+              "cpu_ms": 0.075,
+              "rollback_ms": 0.03746,
+              "begin_through_rollback_ms": 0.33813
+            },
+            "message": {
+              "affected": true,
+              "median_ms": 0.20338,
+              "cpu_ms": 0.063,
+              "rollback_ms": 0.04263,
+              "begin_through_rollback_ms": 0.31542
+            },
+            "touch": {
+              "affected": 1,
+              "median_ms": 0.10475,
+              "cpu_ms": 0.047,
+              "rollback_ms": 0.02571,
+              "begin_through_rollback_ms": 0.16667
+            },
+            "submit_join": {
+              "affected": true,
+              "median_ms": 0.20804,
+              "cpu_ms": 0.051,
+              "rollback_ms": 0.03988,
+              "begin_through_rollback_ms": 0.25196
+            },
+            "review_join": {
+              "affected": 1,
+              "median_ms": 0.537,
+              "cpu_ms": 0.105,
+              "rollback_ms": 0.06746,
+              "begin_through_rollback_ms": 0.71192
+            },
+            "add_reaction": {
+              "affected": true,
+              "median_ms": 0.19175,
+              "cpu_ms": 0.067,
+              "rollback_ms": 0.03692,
+              "begin_through_rollback_ms": 0.50479
+            },
+            "replace_reaction": {
+              "affected": 1,
+              "median_ms": 0.15329,
+              "cpu_ms": 0.072,
+              "rollback_ms": 0.02475,
+              "begin_through_rollback_ms": 0.21842
+            },
+            "remove_reaction": {
+              "affected": 1,
+              "median_ms": 0.14746,
+              "cpu_ms": 0.068,
+              "rollback_ms": 0.02633,
+              "begin_through_rollback_ms": 0.2
+            },
+            "use_invite": {
+              "affected": 1,
+              "median_ms": 0.18171,
+              "cpu_ms": 0.063,
+              "rollback_ms": 0.03371,
+              "begin_through_rollback_ms": 0.26721
+            },
+            "message_request": {
+              "affected": true,
+              "median_ms": 0.33329,
+              "cpu_ms": 0.08,
+              "rollback_ms": 0.04542,
+              "begin_through_rollback_ms": 0.45571
+            },
+            "delete_empty_member": {
+              "affected": 1,
+              "median_ms": 0.23688,
+              "cpu_ms": 0.074,
+              "rollback_ms": 0.04913,
+              "begin_through_rollback_ms": 0.315
+            },
+            "delete_author": {
+              "affected": 1,
+              "median_ms": 0.20017,
+              "cpu_ms": 0.06,
+              "rollback_ms": 0.038,
+              "begin_through_rollback_ms": 0.26933
+            },
+            "delete_conversation": {
+              "affected": 1,
+              "median_ms": 0.40058,
+              "cpu_ms": 0.082,
+              "rollback_ms": 0.06146,
+              "begin_through_rollback_ms": 0.56104
+            }
+          }
+        }
+      }
+    }
+  }
+}

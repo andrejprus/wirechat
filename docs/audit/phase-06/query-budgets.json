@@ -20,7 +20,7 @@
     "max_models": 16
   },
   "small/private chat: refresh": {
-    "max_queries": 12,
+    "max_queries": 10,
     "max_models": 17
   },
   "small/group chat: open": {
@@ -28,23 +28,23 @@
     "max_models": 33
   },
   "small/group chat: refresh": {
-    "max_queries": 13,
+    "max_queries": 11,
     "max_models": 31
   },
   "small/group chat: send message": {
-    "max_queries": 17,
+    "max_queries": 15,
     "max_models": 32
   },
   "small/group chat: load older": {
-    "max_queries": 16,
+    "max_queries": 14,
     "max_models": 45
   },
   "small/group chat, 40 messages: refresh": {
-    "max_queries": 20,
+    "max_queries": 11,
     "max_models": 70
   },
   "small/group chat: download attachment": {
-    "max_queries": 9,
+    "max_queries": 7,
     "max_models": 14
   },
   "small/group info: open": {
@@ -52,16 +52,16 @@
     "max_models": 4
   },
   "small/members: open": {
-    "max_queries": 6,
-    "max_models": 23
+    "max_queries": 5,
+    "max_models": 22
   },
   "small/members: refresh": {
     "max_queries": 5,
     "max_models": 22
   },
   "small/members: search": {
-    "max_queries": 8,
-    "max_models": 4
+    "max_queries": 9,
+    "max_models": 5
   },
   "small/members: load more": {
     "max_queries": 5,
@@ -108,7 +108,7 @@
     "max_models": 16
   },
   "page/private chat: refresh": {
-    "max_queries": 12,
+    "max_queries": 10,
     "max_models": 17
   },
   "page/group chat: open": {
@@ -116,23 +116,23 @@
     "max_models": 33
   },
   "page/group chat: refresh": {
-    "max_queries": 13,
+    "max_queries": 11,
     "max_models": 31
   },
   "page/group chat: send message": {
-    "max_queries": 17,
+    "max_queries": 15,
     "max_models": 32
   },
   "page/group chat: load older": {
-    "max_queries": 16,
+    "max_queries": 14,
     "max_models": 45
   },
   "page/group chat, 40 messages: refresh": {
-    "max_queries": 20,
+    "max_queries": 11,
     "max_models": 70
   },
   "page/group chat: download attachment": {
-    "max_queries": 9,
+    "max_queries": 7,
     "max_models": 14
   },
   "page/group info: open": {
@@ -140,16 +140,16 @@
     "max_models": 4
   },
   "page/members: open": {
-    "max_queries": 6,
-    "max_models": 24
+    "max_queries": 5,
+    "max_models": 23
   },
   "page/members: refresh": {
     "max_queries": 5,
     "max_models": 22
   },
   "page/members: search": {
-    "max_queries": 8,
-    "max_models": 23
+    "max_queries": 9,
+    "max_models": 24
   },
   "page/members: load more": {
     "max_queries": 6,

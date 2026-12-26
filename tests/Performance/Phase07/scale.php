@@ -58,15 +58,21 @@ $unread = function () use ($run, $db, $participants, $n) {
     $last = $n - intdiv($n, 10);
     $stamp = fn ($id) => gmdate('Y-m-d H:i:s', 1700000000 + intdiv($id - 1, 4));
     $result = [];
-    foreach (['none' => $n, 'boundary' => $last, 'recent' => $last - 8, 'many' => intdiv($last, 2), 'all' => null] as $case => $after) {
+    foreach (['none' => $n, 'boundary' => $last, 'one' => $last - 4, 'recent' => $last - 8, 'many' => intdiv($last, 2), 'all' => null] as $case => $after) {
         $db->beginTransaction();
         try {
             $db->table($participants)->where('id', 1)->update(['conversation_read_at' => $after === null ? null : $stamp($after)]);
+            if ($case === 'one') {
+                // All but the last message inside this tied second are by the reader.
+                $table = Wirechat::messageModelTable();
+                $db->table($table)->whereBetween('id', [$after + 1, $last - 1])->update(['participant_id' => 1]);
+                $db->table($table)->where('id', $last)->update(['participant_id' => 2]);
+            }
             $window = (new UnreadMessages($viewer))->inConversation($chat)->toBase();
             $count = $run->read((clone $window)->selectRaw('count(*) as aggregate'), 3);
             $exists = $run->read((clone $window)->selectRaw('1')->limit(1), 3);
             $offset = $after === null ? 0 : min($last, intdiv($after + 3, 4) * 4);
-            $expected = $last - $offset - max(0, intdiv($last, 3) - max(intdiv($offset, 3), 1));
+            $expected = $case === 'one' ? 1 : $last - $offset - max(0, intdiv($last, 3) - max(intdiv($offset, 3), 1));
             Fixture::check($count['value'] === $expected && $exists['rows'] === (int) ($expected > 0), 'Unread drift: '.$case);
             $result[$case] = ['count' => $count, 'exists' => $exists, 'expected' => $expected];
         } finally {
@@ -87,6 +93,16 @@ foreach (['before', 'after'] as $stage) {
     $report[$stage]['writes'] = $write();
     if ($history) {
         $report[$stage]['unread'] = $unread();
+        $db->beginTransaction();
+        try {
+            $db->table(Wirechat::actionModelTable())->where('actor_id', 1)->update(['type' => 'archive']);
+            foreach (['latest_10', 'latest_50', 'last_visible'] as $name) {
+                $report[$stage]['visible_head'][$name] = $run->read($queries[$name], 7);
+            }
+            Fixture::check((clone $queries['last_visible'])->firstOrFail()->getAttribute('wirechat_last_message_id') === $n, 'Unexpected newest row');
+        } finally {
+            $db->rollBack();
+        }
     }
     $report[$stage]['allocated_bytes'] = $run->allocatedBytes();
     $report[$stage]['statistics'] = $db->select('select * from sqlite_stat1 order by tbl,idx');
@@ -103,18 +119,7 @@ foreach ($report['before']['reads'] as $key => $query) {
 
 // SQLite lacks dbstat in this PHP build. Isolate each drop under its own
 // transaction and check page recovery. No database or source copy is made.
-$indexes = $db->select("select name from sqlite_master where type='index' and sql is not null order by name");
-$initial = $run->allocatedBytes();
-foreach ($indexes as $index) {
-    $db->beginTransaction();
-    try {
-        $db->statement('drop index '.$db->getQueryGrammar()->wrap($index->name));
-        $report['index_bytes'][$index->name] = $initial - $run->allocatedBytes();
-    } finally {
-        $db->rollBack();
-    }
-    Fixture::check($initial === $run->allocatedBytes(), 'Index measurement leaked a change');
-}
+$report['index_bytes'] = $catalog->sizes()['index_bytes'];
 $report['checks'] = (new SchemaIntegrity($db))->counts();
 Fixture::check(! array_filter($report['checks']), 'Integrity findings on generated data');
 $run->checkSqlite();

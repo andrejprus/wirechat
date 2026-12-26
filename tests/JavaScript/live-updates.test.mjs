@@ -130,6 +130,14 @@ test('other scopes and other conversations are ignored', () => {
     assert.equal(page.calls.length, 0);
 });
 
+test('malformed live change notices do not break later deliveries', () => {
+    const page = start();
+    for (const invalid of ['info', 27, { info: true }]) page.send(invalid);
+    page.send(['members']);
+    page.advance(1000);
+    assert.deepEqual(page.calls.map(call => call.scopes), [['members']]);
+});
+
 test('a hidden tab waits and calls once when it is seen again', () => {
     const page = start();
     page.document.hidden = true;

@@ -9,7 +9,9 @@ use Illuminate\Database\Connection;
 use Illuminate\Database\Events\MigrationEnded;
 use Illuminate\Database\Events\MigrationStarted;
 use Illuminate\Database\Events\QueryExecuted;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Http\Request;
+use LogicException;
 use Wirechat\Wirechat\Tests\Performance\Schema\Fixture;
 
 /** Never boots the host. A Fixture owns the in-memory database or checks a new socket-only instance. */
@@ -86,9 +88,31 @@ final class Experiment
     /** Bindings stay in process. Read timings include driver fetches and exclude EXPLAIN and model hydration. */
     public function read(object $builder, int $samples = 9): array
     {
-        $query = $builder instanceof \Illuminate\Database\Query\Builder ? $builder : $builder->toBase();
-        $sql = $query->toSql();
-        $bindings = $query->getBindings();
+        $query = $builder instanceof Builder ? $builder : $builder->toBase();
+
+        return $this->select($query->toSql(), $query->getBindings(), $samples);
+    }
+
+    /** Capture the actual retrieval SQL, including columns supplied only at get(). */
+    public function window(Closure $load, array $expected): array
+    {
+        $this->db->flushQueryLog();
+        $this->db->enableQueryLog();
+        try {
+            $ids = $load()->modelKeys();
+            $log = $this->db->getQueryLog();
+        } finally {
+            $this->db->disableQueryLog();
+            $this->db->flushQueryLog();
+        }
+        Fixture::check($ids === $expected && count($log) === 1, 'Expected one ordered keyset window');
+
+        return $this->select($log[0]['query'], $log[0]['bindings'], 5);
+    }
+
+    private function select(string $sql, array $bindings, int $samples): array
+    {
+        Fixture::check(str_starts_with($sql, 'select '), 'Only SELECT may be replayed');
         $read = fn () => $this->db->select($sql, $bindings);
         $rows = $read();
         $times = $cpu = [];
@@ -112,6 +136,7 @@ final class Experiment
                 'explain' => $this->db->select('explain '.$sql, $bindings),
                 'actual' => json_decode($this->db->scalar('analyze format=json '.$sql, $bindings), true, flags: JSON_THROW_ON_ERROR),
             ],
+            default => throw new LogicException('Unsupported plan driver'),
         };
         sort($times);
         sort($cpu);
@@ -131,6 +156,7 @@ final class Experiment
     public function write(Closure $operation, int $samples = 9): array
     {
         $times = $rollbacks = $transactions = $cpu = [];
+        $affected = 0;
         for ($i = 0; $i <= $samples; $i++) {
             $begin = hrtime(true);
             $this->db->beginTransaction();

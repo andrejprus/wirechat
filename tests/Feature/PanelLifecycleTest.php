@@ -3,11 +3,13 @@
 use App\Models\Admin;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Gate;
 use Livewire\Features\SupportLockedProperties\CannotUpdateLockedPropertyException;
 use Livewire\Livewire;
 use Wirechat\Wirechat\Http\Resources\WirechatUserResource;
 use Wirechat\Wirechat\Livewire\Chat\Chat;
 use Wirechat\Wirechat\Livewire\Chat\Group\Info;
+use Wirechat\Wirechat\Livewire\Chat\Group\Members\Members;
 use Wirechat\Wirechat\Livewire\Chats\Settings\Index;
 use Wirechat\Wirechat\Livewire\Pages\Chat as ChatPage;
 use Wirechat\Wirechat\Livewire\Widgets\Wirechat as Widget;
@@ -133,3 +135,81 @@ it('uses the host model primary key in the panel search resource', function () {
     $user->setKeyName('account_number')->forceFill(['account_number' => 75]);
     expect(WirechatUserResource::make($user)->resolve()['id'])->toBe(75);
 });
+
+it('gives the localized missing member error without returning model details', function () {
+    $owner = User::factory()->create();
+    $room = $owner->createGroup('Membership');
+    $member = $room->addParticipant(User::factory()->create());
+    $dialog = Livewire::actingAs($owner)->test(Members::class, ['conversation' => $room]);
+    $member->forceDelete();
+    $dialog->call('makeAdmin', $member->getKey())->assertDispatched('wirechat-toast',
+        type: 'error', message: __('wirechat::errors.group_action_gone'));
+});
+
+it('honours the host view decision when opening or restoring direct chat details', function (bool $alreadyOpen) {
+    [$viewer, $peer] = User::factory()->count(2)->create();
+    $dialog = $viewer->createConversationWith($peer);
+    $this->actingAs($viewer);
+    $open = fn () => Livewire::test(Wirechat\Wirechat\Livewire\Chat\Info::class, ['conversation' => $dialog]);
+    $details = $alreadyOpen ? $open()->assertOk() : null;
+    Gate::before(static fn ($actor, $ability) => $ability === 'viewChat' ? false : null);
+    ($details ? $details->call('$refresh') : $open())->assertForbidden();
+})->with([false, true]);
+
+it('resolves settings callbacks in the mounted panel before class hydration', function () {
+    $actor = User::factory()->create();
+    $registry = app(PanelRegistry::class);
+    $panel = Panel::make()->id('staff')->path('staff')
+        ->settings(fn (): bool => $registry->getCurrent()?->getId() === 'staff');
+    $registry->register($panel);
+    $page = Livewire::actingAs($actor)->test(Index::class, ['panel' => 'staff'])->assertOk();
+    expect($registry->getCurrent()->getId())->toBe('test');
+    $page->call('$refresh')->assertOk();
+    expect($registry->getCurrent()->getId())->toBe('test');
+});
+
+it('authorizes the full page in the explicit panel before the nested components mount', function () {
+    $actor = User::factory()->create();
+    $room = $actor->createGroup('Member group');
+    $registry = app(PanelRegistry::class);
+    $registry->register(Panel::make()->id('staff')->path('staff'));
+    Gate::before(static fn ($actor, $ability) => $ability === 'viewChat' && $registry->getCurrent()?->getId() !== 'staff' ? false : null);
+    Livewire::actingAs($actor)->test(ChatPage::class, ['conversation' => $room->getKey(), 'panel' => 'staff'])->assertOk();
+    expect($registry->getCurrent()->getId())->toBe('test');
+});
+
+it('restores host guard and panel after a denied settings mount', function () {
+    $this->actingAs(User::factory()->create(), 'web');
+    Auth::guard('admin')->setUser(Admin::factory()->create());
+    $registry = app(PanelRegistry::class);
+    $registry->register(Panel::make()->id('staff')->path('staff')->guards(['admin'])->settings(false));
+    Livewire::test(Index::class, ['panel' => 'staff'])->assertNotFound();
+    expect(Auth::getDefaultDriver())->toBe('web')->and($registry->getCurrent()->getId())->toBe('test');
+});
+
+it('keeps the active guard for recoverable errors until the dialog has rendered', function (bool $validation) {
+    $host = User::factory()->create();
+    $actor = Admin::factory()->create();
+    $room = $actor->createGroup('Support');
+    $member = $room->addParticipant($host);
+    $this->actingAs($host, 'web');
+    Auth::guard('admin')->setUser($actor);
+    $registry = app(PanelRegistry::class);
+    $registry->register(Panel::make()->id('staff')->path('staff')->guards(['admin'])->settings()->groups());
+    $dialog = Livewire::test($validation ? Info::class : Members::class, ['panel' => 'staff', 'conversation' => $room]);
+    $view = $validation ? 'info' : 'members.list';
+    $observed = [];
+    view()->composer("wirechat::livewire.chat.group.$view", function () use (&$observed, $registry) {
+        $observed[] = [Auth::getDefaultDriver(), $registry->getCurrent()?->getId()];
+    });
+    if ($validation) {
+        $dialog->update([['method' => 'updateGroupName', 'params' => [], 'path' => '']], ['groupName' => ' '])
+            ->assertHasErrors('groupName');
+    } else {
+        $member->forceDelete();
+        $dialog->call('makeAdmin', $member->getKey())->assertDispatched('wirechat-toast');
+    }
+    expect($observed)->toBe([['admin', 'staff']])
+        ->and(Auth::getDefaultDriver())->toBe('web')
+        ->and($registry->getCurrent()->getId())->toBe('test');
+})->with([true, false]);

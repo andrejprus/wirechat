@@ -2,7 +2,7 @@
     "phase": "06",
     "base": "b69ff92324ebf7886551320222959bee5da95dd0",
     "reference": "b93676d8c2e49dd62c196b62d719ee052ca870e8",
-    "status": "INCOMPLETE",
+    "status": "COMPLETE_WITH_LIMITATIONS",
     "completed": [
         "Current worktree and initial changes identified",
         "Instructions and test configuration located",
@@ -31,7 +31,80 @@
         "Both prefix variants passed all 16 engine cases, including fresh read transitions. The separate MySQL concurrency case passed. The MariaDB control passed on an independent disposable server.",
         "A retained historical participant and an older read marker gave inconsistent unread counts in additional tests. Fresh scoped scalar lookup and an existence check now pass. All 43 related cases passed.",
         "Seven alternating count and existence checks per 100000-message distribution completed. The expanded scaling profile passed 42 tests and 399 assertions. A fourth confirmation run reproduced the same SQL, model and row counts.",
-        "Recorded 13 models, 47 relationships, 67 statement shapes, 41 distinct SQLite plans, 15 index hypotheses and 50 budgets. Reconciled all 44 workflow pairs and four repeat runs. All 56 database tests passed."
+        "Recorded 13 models, 47 relationships, 67 statement shapes, 41 distinct SQLite plans, 15 index hypotheses and 50 budgets. Reconciled all 44 workflow pairs and four repeat runs. All 56 database tests passed.",
+        "Expanded the language suite to 103 tests including password reset and email verification. Checked 582 interface strings per language and 21 headless browser cases.",
+        "The shared checkout changed during serial Pest. Fresh processes exposed new membership policy and restoration costs. Ran three membership profiles, retained scope and role checks, and combined active page revalidation with loading the group. Repeated the engine matrix with five additional checks each. All 16 workflows passed 874 assertions.",
+        "The updated 50 budget checks passed in three runs. With the new restoration implementation in the shared tree, one and five date buckets used the same number of queries. Tightened the test and verified messages and ordering. The 113 focused cases passed 715 assertions.",
+        "Rechecked the shared checkout with the same 44 operations plus independent date, membership and window-size series. The 414 statements, 1190 models and 1341 returned rows include separate Livewire and database work. The date series now measures 10 statements and 106 models for each distribution. The primary 562 to 452 comparison stays unchanged.",
+        "A shared footer change invalidated two source assumptions. An independent runtime probe exercised localized upload failures and one emoji insertion for all 26 languages. The updated footer and rendering tests passed 43 cases with 298 assertions. During the earlier parallel run all 268 failures involved a new template variable missing from already loaded composer code.",
+        "Three matching calibration passes with MessageWindow established 12 tighter SQL ceilings. All 5 tests at those new bounds passed 259 assertions, including 48 SQL and hydration pairs plus two exact unread queries.",
+        "Verified the rendered upload handler on all 26 languages after another footer change. Nine extra headless probes could not operate the native OS selection via arrow keys. Documented that limitation.",
+        "The focused integration run passed 354 tests with 1236 assertions. After strengthening the route-level unread comparison, 55 tests passed with 199 assertions. A subsequent calibration retained all 48 SQL and hydration pairs.",
+        "A time-separated run of package boundaries, notification directives, rendering and current unread plans passed all 82 tests with 599 assertions. PHPStan, Larastan, Pint, project scope and language gates passed.",
+        "Added a null marker, timestamp tie, fully read and no membership matrix to EngineReadTest. All 16 configurations passed 1066 assertions. This check also includes a separate list SQL change in the shared checkout. The five integration files formatted with Pint passed 124 tests and 719 assertions.",
+        "Both combined-checkout measurements had the same SQL, model, row and byte counts in every workflow. Each used 410 statements, 1190 models and 1337 returned rows. The confirmation recorded the same hashes at start and finish. The full serial suite passed 2383 tests and 26673 assertions with two skips. The database directory passed 86 tests and 1035 assertions.",
+        "The validation change overlapped one failed parallel run. Verified the case in isolation, all 54 related tests and then the whole parallel suite. Passed 2399 tests with 26754 assertions and two skips.",
+        "Reviewed separately added keyset page methods. Added a MySqlConnection guard after PHPStan identified four missing methods on the generic contract. PHPStan and Pint passed. Expanded EngineReadTest and ran all 16 cases again on the four drivers. All 1114 assertions passed on the same recorded history code. Window and budget checks passed 91 tests with 694 assertions.",
+        "A new host-scope case in the concurrent database work ran against an older class during a parallel run. The updated database and lookup set passed 92 tests with 1087 assertions.",
+        "Full four-worker suite passed 2400 tests and 26762 assertions with two skips. The ten checked file hashes matched before and after. Revalidated all 25 JSON artifacts, SQL profiles and limits. PHPStan, Larastan, Pint, Composer validation and platform requirements passed."
     ],
-    "next": "Monitor serial and parallel Pest, finish integrated static analysis and review the current checkout."
+    "next": "Use the recorded plans for Phase 07 index trials. Keep the MariaDB outer-transaction error 1020 visible for Phase 18. Native OS picker interaction and review by native speakers remain outside the automated language checks.",
+    "verification": {
+        "working_head": "73e2e303a0b4d99fced305f481faae11a4d133ef",
+        "context": "The checkout contained additional staged, unstaged and untracked work. The test count increased between the serial and parallel checks. The recorded ten files had the same blob IDs at the start and end of the last four-worker check.",
+        "results": {
+            "serial": {
+                "passed": 2383,
+                "skipped": 2,
+                "assertions": 26673,
+                "seconds": 339.36
+            },
+            "parallel_4": {
+                "passed": 2400,
+                "skipped": 2,
+                "assertions": 26762,
+                "seconds": 66.67
+            },
+            "database_and_lookup": {
+                "passed": 92,
+                "skipped": 0,
+                "assertions": 1087,
+                "seconds": 13.44
+            },
+            "history_and_budgets": {
+                "passed": 91,
+                "skipped": 0,
+                "assertions": 694,
+                "seconds": 10.38
+            },
+            "locale": {
+                "passed": 103,
+                "skipped": 0,
+                "assertions": 16918,
+                "seconds": 6.42
+            },
+            "scaling": {
+                "passed": 42,
+                "skipped": 0,
+                "assertions": 399,
+                "seconds": 87.75
+            }
+        },
+        "blobs_at_parallel_start_and_end": {
+            "app/Queries/GroupMembership.php": "064017527b1a716bd77fec543577182eb10098d7",
+            "app/Queries/MessageHistory.php": "7a68fe04c678295f91a976150be26b19467d3a3f",
+            "app/Queries/UnreadMessages.php": "a8461544db378b40d0b8419c62fad79b9faceb71",
+            "app/Queries/ParticipantSearch.php": "61b65700f470c6239c64c1ac6b0b58b619100208",
+            "app/Models/Conversation.php": "6bd7911670191fbfe69406bb5b4bf1438bf17c32",
+            "app/Models/Message.php": "30d4cb19562794c2004ab4f27624434fc27ff9ee",
+            "app/Livewire/Chat/Chat.php": "8f87dbeb2ce5885c536698bae030c29c32ce3081",
+            "app/Livewire/Chats/Chats.php": "122cd89917faa4748bf8ae6b346d8cf0daa0088f",
+            "tests/Performance/EngineReadTest.php": "ea6769a11a2f98d9ba9c02c38696008c3d718a82",
+            "tests/Feature/Database/UnreadIndexTest.php": "2b3faf53b12519728e07915a8889a03ccb08c880"
+        },
+        "phpstan_larastan": "passed",
+        "pint": "passed",
+        "composer_validate_strict": "passed",
+        "platform_requirements": "passed"
+    }
 }

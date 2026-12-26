@@ -5,19 +5,22 @@
   "reference": "58c9b821fa53819cdaafdab540a3dd78928c2c0b",
   "outcomes": {
     "environment": "verified",
-    "baseline": "running",
-    "catalog": "running",
-    "native_engines": "integer and UUID schema cycles passed on four drivers, populated native experiments running",
-    "upgrade": "running",
-    "sqlite_rollback": "running",
+    "baseline": "recorded, concurrent work changed the suite during initial execution",
+    "catalog": "reconstructed 11 tables and 122 columns in both conversation ID modes",
+    "native_engines": "Verified catalogs, in-place ownership and metadata, fresh and historical server installs. Repeating high-volume integrated SQL and ORM probes.",
+    "upgrade": "13 disposable SQLite installations plus 6 v0.6.0 server upgrades verified. Two original UUID fixtures rejected a pre-upgrade dismissal.",
+    "sqlite_rollback": "identified self-referencing reply scan, implemented transient partial lookup, tested immediate and deferred failure",
     "integrity": "verified first-party tests and all 26 negative controls",
-    "index_trials": "11 isolated candidates, 100 / 1000 / 10000 groups, 2 selected",
-    "implementation": "14th migration and query changes under verification",
-    "quality": "pending",
-    "documentation": "pending"
+    "index_trials": "14 individual candidates, 2 retained for implementation, concentrated reaction, action and invite controls complete.",
+    "implementation": "14 migrations including the new group lookup pair, guarded ownership, SQLite rollback fix, read-only morph preview, history and unread query improvements.",
+    "quality": "Serial 2410 passed and 2 skipped before the last MySQL edit. 127 focused database tests and 105 UI rechecks passed. Parallel rerun pending after changes in the shared tree.",
+    "documentation": "Catalog, rollback, integrity, upgrade, plans and small/large request evidence captured. Final reconciliation underway."
   },
   "observed_heads": [
     "80e83ec158a10ae5fd16bd390bebbd3e00c1fc3e",
-    "5461be79835675d6fab7aceb6c5e8e1a55f340b5"
+    "5461be79835675d6fab7aceb6c5e8e1a55f340b5",
+    "c07d1847afa3b64daca67b33ef6e7b3633a075cd",
+    "f378f1e69c53210af65fb592c7c4080b36b20559",
+    "73e2e303a0b4d99fced305f481faae11a4d133ef"
   ]
 }

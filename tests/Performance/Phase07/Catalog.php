@@ -39,6 +39,10 @@ final readonly class Catalog
                 SQL),
         };
 
+        if ($driver === 'mariadb') {
+            $extra['snapshot_isolation'] = $this->db->scalar('select @@innodb_snapshot_isolation');
+        }
+
         return [
             'driver' => $driver, 'version' => $this->db->getServerVersion(),
             'php' => PHP_VERSION, 'laravel' => app()->version(),
@@ -62,6 +66,76 @@ final readonly class Catalog
         $out['statistics'] = (bool) $this->db->scalar("select 1 from sqlite_master where name = 'sqlite_stat1'");
 
         return $out;
+    }
+
+    /** Refresh planner statistics exclusively inside the private experiment. */
+    public function analyze(): void
+    {
+        $db = $this->db;
+        if ($db->getDriverName() === 'sqlite') {
+            $db->statement('analyze');
+
+            return;
+        }
+        foreach ((new UpgradeCycle($this->run))->names() as $name) {
+            $table = $db->getQueryGrammar()->wrapTable($name);
+            if ($db->getDriverName() === 'pgsql') {
+                $db->statement('analyze '.$table);
+
+                continue;
+            }
+            $status = $db->select('analyze table '.$table);
+            Fixture::check(end($status)->Msg_text === 'OK', 'ANALYZE failed');
+        }
+    }
+
+    /** Bytes for the 11 tables and non-primary indexes. Keep each engine's accounting separate. */
+    public function sizes(): array
+    {
+        $db = $this->db;
+        $driver = $db->getDriverName();
+        $tables = $keys = [];
+        if ($driver === 'sqlite') {
+            $initial = $this->run->allocatedBytes();
+            $sql = "select name from sqlite_master where type='index' and sql is not null order by name";
+            foreach ($db->select($sql) as $index) {
+                $db->beginTransaction();
+                try {
+                    $db->statement('drop index '.$db->getQueryGrammar()->wrap($index->name));
+                    $keys[$index->name] = $initial - $this->run->allocatedBytes();
+                } finally {
+                    $db->rollBack();
+                }
+                Fixture::check($initial === $this->run->allocatedBytes(), 'Index measurement leaked a change');
+            }
+
+            return ['method' => 'live pages, database includes migration ledger and planner statistics',
+                'bytes' => $initial, 'tables' => null, 'index_bytes' => $keys, 'index_total' => array_sum($keys)];
+        }
+
+        foreach ((new UpgradeCycle($this->run))->names() as $table) {
+            if ($driver === 'pgsql') {
+                $tables[$table] = $db->scalar('select pg_total_relation_size(to_regclass(?))', [$table]);
+                $indexes = $db->select('select i.relname as name, pg_relation_size(i.oid) as bytes
+                    from pg_index x join pg_class i on i.oid = x.indexrelid where x.indrelid = to_regclass(?) and not x.indisprimary', [$table]);
+            } else {
+                $parts = $db->select("select index_name as name, stat_value * @@innodb_page_size as bytes
+                    from mysql.innodb_index_stats where database_name = database() and table_name = ? and stat_name = 'size'", [$table]);
+                $tables[$table] = array_sum(array_column($parts, 'bytes'));
+                $indexes = array_filter($parts, fn ($index) => $index->name !== 'PRIMARY');
+            }
+            foreach ($indexes as $key) {
+                Fixture::check(! isset($keys[$key->name]) && $key->bytes > 0, 'Ambiguous index allocation');
+                $keys[$key->name] = (int) $key->bytes;
+            }
+        }
+        ksort($keys);
+        Fixture::check(in_array(count($keys), [41, 43], true), 'Missing storage statistics');
+
+        return [
+            'method' => $driver === 'pgsql' ? 'total relations, secondary index main forks' : 'InnoDB size estimates in pages, including clustered PRIMARY',
+            'bytes' => array_sum($tables), 'tables' => $tables, 'index_bytes' => $keys, 'index_total' => array_sum($keys),
+        ];
     }
 
     public function read(): array

@@ -195,17 +195,12 @@ test('it dispatches older-loaded when a stale older cursor returns no messages',
         $auth->sendMessageTo($conversation, "Message {$index}");
     }
 
-    $oldestMessage = $conversation->messages()
-        ->orderBy('created_at', 'asc')
-        ->orderBy('id', 'asc')
-        ->firstOrFail();
+    $component = Livewire::actingAs($auth)->test(ChatBox::class, ['conversation' => $conversation->id])
+        ->assertSet('canLoadOlder', true);
 
-    $component = Livewire::actingAs($auth)->test(ChatBox::class, ['conversation' => $conversation->id]);
-
+    // Let another session remove the older page while the locked cursor is in flight.
+    $conversation->messages()->where('id', '<', $component->get('olderId'))->delete();
     $component
-        ->set('canLoadOlder', true)
-        ->set('olderCreatedAt', $oldestMessage->created_at->toDateTimeString())
-        ->set('olderId', $oldestMessage->id)
         ->call('loadOlder')
         ->assertDispatched('older-loaded');
 
@@ -4687,8 +4682,10 @@ describe('deleteMessage ForEveryone', function () {
             ->assertSee('message-2');
 
         Livewire::actingAs($auth)->test(ChatBox::class, ['conversation' => $conversation->id])
-            ->call('deleteForEveryone', encrypt($deletedMessage->id));
+            ->call('deleteForEveryone', encrypt($deletedMessage->id))
+            ->assertOk();
 
+        Livewire::actingAs($receiver);
         $receiverChat->call('$refresh')
             ->assertStatus(200)
             ->assertDontSee('message-2');

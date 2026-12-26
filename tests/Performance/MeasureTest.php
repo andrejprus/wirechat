@@ -16,11 +16,16 @@
  * later requests. Set WIRECHAT_PERF_SQL to print the statements of the
  * scenarios whose name contains it. WIRECHAT_PERF_TRACE writes the untimed
  * diagnostic pass (normalized SQL, origins, plans and hydration) separately.
+ * WIRECHAT_PERF_WITHOUT_GROUP_INDEXES=1 measures the same checkout without
+ * the two Phase 07 indexes, exclusively on the in-memory Testbench fixture.
  * The data is seeded into an in-memory SQLite database at a frozen time.
  */
 
 use App\Models\User;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Livewire\Features\SupportTesting\Testable;
+use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Tests\Support\ChatWorkloads;
 use Wirechat\Wirechat\Tests\TestCase;
 
@@ -85,6 +90,20 @@ function perfBytes(mixed $result): array
 }
 
 it('measures', function (string $name) {
+    if (getenv('WIRECHAT_PERF_WITHOUT_GROUP_INDEXES') === '1') {
+        expect(app()->environment())->toBe('testing')
+            ->and(DB::getDefaultConnection())->toBe('testbench')
+            ->and(DB::getDriverName())->toBe('sqlite')
+            ->and(DB::getDatabaseName())->toBe(':memory:')
+            ->and(DB::selectOne('pragma database_list')->file)->toBe('')
+            ->and(config('cache.default'))->toBe('array');
+        $count = fn () => count(Schema::getIndexes(Wirechat::participantModelTable()))
+            + count(Schema::getIndexes(Wirechat::joinRequestModelTable()));
+        $installed = $count();
+        (require __DIR__.'/../../database/migrations/2026_12_26_000002_add_wirechat_group_lookup_indexes.php')->down();
+        expect($count())->toBe($installed - 2);
+    }
+
     $data = ChatWorkloads::seed(ChatWorkloads::DATASETS[$name]);
     $results = $trace = [];
 

@@ -12,7 +12,7 @@
 
             <button
                 type="button"
-                x-on:click="Livewire.dispatch('closeChatListDrawer')"
+                x-on:click="$wire.dispatch('closeChatListDrawer')"
                 class="inline-flex size-9 shrink-0 items-center justify-center rounded-full text-zinc-500 transition hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
                 aria-label="{{ __('wirechat::chats.requests.actions.close.label') }}"
             >

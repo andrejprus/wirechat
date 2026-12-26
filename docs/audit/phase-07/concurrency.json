@@ -10,13 +10,7 @@
   "runs": [
     {
       "workers": 2,
-      "pragmas": {
-        "foreign_keys": 1,
-        "journal_mode": "delete",
-        "synchronous": 2,
-        "busy_timeout": 60000,
-        "page_size": 4096
-      },
+      "pragmas": {"foreign_keys": 1, "journal_mode": "delete", "synchronous": 2, "busy_timeout": 60000, "page_size": 4096},
       "integrity": {
         "messages": 50072,
         "tags": 72,
@@ -34,160 +28,24 @@
         "orphans": 0,
         "sqlite": "ok"
       },
-      "retry": {
-        "attempts": 2,
-        "ms": 31.39
-      },
-      "writes_overlapping_migrator": 2,
-      "writes_overlapping_index_ddl": 2,
-      "index_ddl_ms": {
-        "trial_participants_active_idx": 28.94,
-        "trial_join_requests_page_idx": 18.73
-      },
+      "retry": {"attempts": 2, "ms": 31.842},
+      "writes_overlapping_migrator": 12,
+      "writes_overlapping_index_ddl": 12,
+      "index_ddl_ms": {"trial_participants_active_idx": 67.36, "trial_join_requests_page_idx": 16.13},
       "stages": {
-        "migrate": {
-          "attempted": 1,
-          "completed": 1,
-          "refused": 0,
-          "busy": 0,
-          "retries": 0,
-          "completed_per_s": 20.3,
-          "wall_ms": {
-            "p50": 49.264,
-            "p95": 49.264,
-            "max": 49.264
-          },
-          "reservation_sql_ms": null
-        },
-        "capacity": {
-          "attempted": 2,
-          "completed": 1,
-          "refused": 1,
-          "busy": 0,
-          "retries": 0,
-          "completed_per_s": 88.27,
-          "wall_ms": {
-            "p50": 8.483,
-            "p95": 11.016,
-            "max": 11.016
-          },
-          "reservation_sql_ms": {
-            "p50": 4.46,
-            "p95": 8.89,
-            "max": 8.89
-          }
-        },
-        "send": {
-          "attempted": 24,
-          "completed": 24,
-          "refused": 0,
-          "busy": 0,
-          "retries": 0,
-          "completed_per_s": 233.39,
-          "wall_ms": {
-            "p50": 1.552,
-            "p95": 3.794,
-            "max": 55.975
-          },
-          "reservation_sql_ms": null
-        },
-        "media": {
-          "attempted": 24,
-          "completed": 24,
-          "refused": 0,
-          "busy": 0,
-          "retries": 0,
-          "completed_per_s": 235.62,
-          "wall_ms": {
-            "p50": 2.314,
-            "p95": 3.765,
-            "max": 4.612
-          },
-          "reservation_sql_ms": {
-            "p50": 0.03,
-            "p95": 0.05,
-            "max": 0.09
-          }
-        },
-        "remove": {
-          "attempted": 2,
-          "completed": 2,
-          "refused": 0,
-          "busy": 0,
-          "retries": 0,
-          "completed_per_s": 265.91,
-          "wall_ms": {
-            "p50": 5.166,
-            "p95": 7.251,
-            "max": 7.251
-          },
-          "reservation_sql_ms": {
-            "p50": 1.775,
-            "p95": 3.52,
-            "max": 3.52
-          }
-        },
-        "control": {
-          "attempted": 2,
-          "completed": 1,
-          "refused": 0,
-          "busy": 1,
-          "retries": 0,
-          "completed_per_s": 387.05,
-          "wall_ms": {
-            "p50": 1.739,
-            "p95": 2.387,
-            "max": 2.387
-          },
-          "reservation_sql_ms": null
-        },
-        "building": {
-          "attempted": 12,
-          "completed": 12,
-          "refused": 0,
-          "busy": 0,
-          "retries": 0,
-          "completed_per_s": 162.86,
-          "wall_ms": {
-            "p50": 1.672,
-            "p95": 36.67,
-            "max": 36.67
-          },
-          "reservation_sql_ms": {
-            "p50": 0.025,
-            "p95": 34.92,
-            "max": 34.92
-          }
-        },
-        "steady": {
-          "attempted": 12,
-          "completed": 12,
-          "refused": 0,
-          "busy": 0,
-          "retries": 0,
-          "completed_per_s": 594.55,
-          "wall_ms": {
-            "p50": 1.552,
-            "p95": 2.286,
-            "max": 2.286
-          },
-          "reservation_sql_ms": {
-            "p50": 0.025,
-            "p95": 0.05,
-            "max": 0.05
-          }
-        }
+        "migrate": {"attempted": 1, "completed": 1, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 11.51, "wall_ms": {"p50": 86.879, "p95": 86.879, "max": 86.879}, "reservation_sql_ms": null},
+        "capacity": {"attempted": 2, "completed": 1, "refused": 1, "busy": 0, "retries": 0, "completed_per_s": 146.72, "wall_ms": {"p50": 5.571, "p95": 6.546, "max": 6.546}, "reservation_sql_ms": {"p50": 1.75, "p95": 3.47, "max": 3.47}},
+        "send": {"attempted": 24, "completed": 24, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 217.94, "wall_ms": {"p50": 1.731, "p95": 3.062, "max": 59.998}, "reservation_sql_ms": null},
+        "media": {"attempted": 24, "completed": 24, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 216.31, "wall_ms": {"p50": 2.664, "p95": 3.88, "max": 4.376}, "reservation_sql_ms": {"p50": 0.03, "p95": 0.05, "max": 0.06}},
+        "remove": {"attempted": 2, "completed": 2, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 288.02, "wall_ms": {"p50": 5.352, "p95": 6.924, "max": 6.924}, "reservation_sql_ms": {"p50": 1.815, "p95": 3.6, "max": 3.6}},
+        "control": {"attempted": 2, "completed": 1, "refused": 0, "busy": 1, "retries": 0, "completed_per_s": 191.58, "wall_ms": {"p50": 4.164, "p95": 5.134, "max": 5.134}, "reservation_sql_ms": null},
+        "building": {"attempted": 12, "completed": 12, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 206.57, "wall_ms": {"p50": 2.091, "p95": 29.389, "max": 29.389}, "reservation_sql_ms": {"p50": 0.03, "p95": 0.41, "max": 0.41}},
+        "steady": {"attempted": 12, "completed": 12, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 536.58, "wall_ms": {"p50": 1.773, "p95": 2.456, "max": 2.456}, "reservation_sql_ms": {"p50": 0.03, "p95": 0.31, "max": 0.31}}
       }
     },
     {
       "workers": 2,
-      "pragmas": {
-        "foreign_keys": 1,
-        "journal_mode": "wal",
-        "synchronous": 2,
-        "busy_timeout": 60000,
-        "page_size": 4096
-      },
+      "pragmas": {"foreign_keys": 1, "journal_mode": "wal", "synchronous": 2, "busy_timeout": 60000, "page_size": 4096},
       "integrity": {
         "messages": 50072,
         "tags": 72,
@@ -205,331 +63,24 @@
         "orphans": 0,
         "sqlite": "ok"
       },
-      "retry": {
-        "attempts": 2,
-        "ms": 32.652
-      },
-      "writes_overlapping_migrator": 8,
-      "writes_overlapping_index_ddl": 2,
-      "index_ddl_ms": {
-        "trial_participants_active_idx": 88.99,
-        "trial_join_requests_page_idx": 17.24
-      },
-      "stages": {
-        "migrate": {
-          "attempted": 1,
-          "completed": 1,
-          "refused": 0,
-          "busy": 0,
-          "retries": 0,
-          "completed_per_s": 8.54,
-          "wall_ms": {
-            "p50": 117.116,
-            "p95": 117.116,
-            "max": 117.116
-          },
-          "reservation_sql_ms": null
-        },
-        "capacity": {
-          "attempted": 2,
-          "completed": 1,
-          "refused": 1,
-          "busy": 0,
-          "retries": 0,
-          "completed_per_s": 168.26,
-          "wall_ms": {
-            "p50": 5.07,
-            "p95": 5.676,
-            "max": 5.676
-          },
-          "reservation_sql_ms": {
-            "p50": 1.775,
-            "p95": 3.54,
-            "max": 3.54
-          }
-        },
-        "send": {
-          "attempted": 24,
-          "completed": 24,
-          "refused": 0,
-          "busy": 0,
-          "retries": 0,
-          "completed_per_s": 238.09,
-          "wall_ms": {
-            "p50": 1.078,
-            "p95": 6.989,
-            "max": 31.252
-          },
-          "reservation_sql_ms": null
-        },
-        "media": {
-          "attempted": 24,
-          "completed": 24,
-          "refused": 0,
-          "busy": 0,
-          "retries": 0,
-          "completed_per_s": 238.77,
-          "wall_ms": {
-            "p50": 2.037,
-            "p95": 18.326,
-            "max": 42.483
-          },
-          "reservation_sql_ms": {
-            "p50": 0.02,
-            "p95": 0.31,
-            "max": 41.04
-          }
-        },
-        "remove": {
-          "attempted": 2,
-          "completed": 2,
-          "refused": 0,
-          "busy": 0,
-          "retries": 0,
-          "completed_per_s": 259.54,
-          "wall_ms": {
-            "p50": 4.216,
-            "p95": 7.578,
-            "max": 7.578
-          },
-          "reservation_sql_ms": {
-            "p50": 0.585,
-            "p95": 1.16,
-            "max": 1.16
-          }
-        },
-        "control": {
-          "attempted": 2,
-          "completed": 1,
-          "refused": 0,
-          "busy": 1,
-          "retries": 0,
-          "completed_per_s": 294.39,
-          "wall_ms": {
-            "p50": 1.909,
-            "p95": 3.397,
-            "max": 3.397
-          },
-          "reservation_sql_ms": null
-        },
-        "building": {
-          "attempted": 12,
-          "completed": 12,
-          "refused": 0,
-          "busy": 0,
-          "retries": 0,
-          "completed_per_s": 97.48,
-          "wall_ms": {
-            "p50": 1.33,
-            "p95": 67.098,
-            "max": 67.098
-          },
-          "reservation_sql_ms": {
-            "p50": 0.02,
-            "p95": 40.9,
-            "max": 40.9
-          }
-        },
-        "steady": {
-          "attempted": 12,
-          "completed": 12,
-          "refused": 0,
-          "busy": 0,
-          "retries": 0,
-          "completed_per_s": 1006.23,
-          "wall_ms": {
-            "p50": 0.953,
-            "p95": 1.365,
-            "max": 1.365
-          },
-          "reservation_sql_ms": {
-            "p50": 0.01,
-            "p95": 0.02,
-            "max": 0.02
-          }
-        }
-      }
-    },
-    {
-      "workers": 4,
-      "pragmas": {
-        "foreign_keys": 1,
-        "journal_mode": "delete",
-        "synchronous": 2,
-        "busy_timeout": 60000,
-        "page_size": 4096
-      },
-      "integrity": {
-        "messages": 50168,
-        "tags": 168,
-        "attachments": 48,
-        "linked_files": 48,
-        "read_markers": 4,
-        "past_members": 20000,
-        "rejoin_requests": 20000,
-        "members": 5,
-        "remaining_participants": 1,
-        "remaining_messages": 0,
-        "remaining_reactions": 0,
-        "control_writes": 1,
-        "pending_migrations": [],
-        "orphans": 0,
-        "sqlite": "ok"
-      },
-      "retry": {
-        "attempts": 2,
-        "ms": 33.346
-      },
+      "retry": {"attempts": 2, "ms": 32.45},
       "writes_overlapping_migrator": 12,
       "writes_overlapping_index_ddl": 12,
-      "index_ddl_ms": {
-        "trial_participants_active_idx": 45.19,
-        "trial_join_requests_page_idx": 14.51
-      },
+      "index_ddl_ms": {"trial_participants_active_idx": 70.4, "trial_join_requests_page_idx": 22.72},
       "stages": {
-        "migrate": {
-          "attempted": 1,
-          "completed": 1,
-          "refused": 0,
-          "busy": 0,
-          "retries": 0,
-          "completed_per_s": 16.23,
-          "wall_ms": {
-            "p50": 61.609,
-            "p95": 61.609,
-            "max": 61.609
-          },
-          "reservation_sql_ms": null
-        },
-        "capacity": {
-          "attempted": 4,
-          "completed": 1,
-          "refused": 3,
-          "busy": 0,
-          "retries": 0,
-          "completed_per_s": 44.11,
-          "wall_ms": {
-            "p50": 7.83,
-            "p95": 22.512,
-            "max": 22.512
-          },
-          "reservation_sql_ms": {
-            "p50": 6.295,
-            "p95": 19.76,
-            "max": 19.76
-          }
-        },
-        "send": {
-          "attempted": 48,
-          "completed": 48,
-          "refused": 0,
-          "busy": 0,
-          "retries": 0,
-          "completed_per_s": 156.95,
-          "wall_ms": {
-            "p50": 1.702,
-            "p95": 145.797,
-            "max": 203.194
-          },
-          "reservation_sql_ms": null
-        },
-        "media": {
-          "attempted": 48,
-          "completed": 48,
-          "refused": 0,
-          "busy": 0,
-          "retries": 0,
-          "completed_per_s": 156.95,
-          "wall_ms": {
-            "p50": 2.519,
-            "p95": 12.396,
-            "max": 44.521
-          },
-          "reservation_sql_ms": {
-            "p50": 0.03,
-            "p95": 3.74,
-            "max": 39.26
-          }
-        },
-        "remove": {
-          "attempted": 4,
-          "completed": 4,
-          "refused": 0,
-          "busy": 0,
-          "retries": 0,
-          "completed_per_s": 185.24,
-          "wall_ms": {
-            "p50": 12.314,
-            "p95": 21.536,
-            "max": 21.536
-          },
-          "reservation_sql_ms": {
-            "p50": 6.61,
-            "p95": 19.51,
-            "max": 19.51
-          }
-        },
-        "control": {
-          "attempted": 4,
-          "completed": 1,
-          "refused": 0,
-          "busy": 3,
-          "retries": 0,
-          "completed_per_s": 355.13,
-          "wall_ms": {
-            "p50": 1.194,
-            "p95": 2.469,
-            "max": 2.469
-          },
-          "reservation_sql_ms": null
-        },
-        "building": {
-          "attempted": 36,
-          "completed": 36,
-          "refused": 0,
-          "busy": 0,
-          "retries": 0,
-          "completed_per_s": 196.92,
-          "wall_ms": {
-            "p50": 1.532,
-            "p95": 108.948,
-            "max": 162.024
-          },
-          "reservation_sql_ms": {
-            "p50": 0.03,
-            "p95": 87.84,
-            "max": 139.62
-          }
-        },
-        "steady": {
-          "attempted": 36,
-          "completed": 36,
-          "refused": 0,
-          "busy": 0,
-          "retries": 0,
-          "completed_per_s": 423.72,
-          "wall_ms": {
-            "p50": 1.498,
-            "p95": 41.514,
-            "max": 62.692
-          },
-          "reservation_sql_ms": {
-            "p50": 0.03,
-            "p95": 39.07,
-            "max": 60.62
-          }
-        }
+        "migrate": {"attempted": 1, "completed": 1, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 10.44, "wall_ms": {"p50": 95.776, "p95": 95.776, "max": 95.776}, "reservation_sql_ms": null},
+        "capacity": {"attempted": 2, "completed": 1, "refused": 1, "busy": 0, "retries": 0, "completed_per_s": 85.8, "wall_ms": {"p50": 8.393, "p95": 11.655, "max": 11.655}, "reservation_sql_ms": {"p50": 4.405, "p95": 8.78, "max": 8.78}},
+        "send": {"attempted": 24, "completed": 24, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 231.01, "wall_ms": {"p50": 1.05, "p95": 4.609, "max": 60.642}, "reservation_sql_ms": null},
+        "media": {"attempted": 24, "completed": 24, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 230.19, "wall_ms": {"p50": 1.753, "p95": 5.665, "max": 12.596}, "reservation_sql_ms": {"p50": 0.02, "p95": 0.05, "max": 0.11}},
+        "remove": {"attempted": 2, "completed": 2, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 788.93, "wall_ms": {"p50": 2.052, "p95": 2.364, "max": 2.364}, "reservation_sql_ms": {"p50": 0.615, "p95": 1.2, "max": 1.2}},
+        "control": {"attempted": 2, "completed": 1, "refused": 0, "busy": 1, "retries": 0, "completed_per_s": 1423.32, "wall_ms": {"p50": 0.556, "p95": 0.654, "max": 0.654}, "reservation_sql_ms": null},
+        "building": {"attempted": 12, "completed": 12, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 292.9, "wall_ms": {"p50": 1.392, "p95": 24.719, "max": 24.719}, "reservation_sql_ms": {"p50": 0.02, "p95": 0.03, "max": 0.03}},
+        "steady": {"attempted": 12, "completed": 12, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 654.4, "wall_ms": {"p50": 1.565, "p95": 1.911, "max": 1.911}, "reservation_sql_ms": {"p50": 0.03, "p95": 0.29, "max": 0.29}}
       }
     },
     {
       "workers": 4,
-      "pragmas": {
-        "foreign_keys": 1,
-        "journal_mode": "wal",
-        "synchronous": 2,
-        "busy_timeout": 60000,
-        "page_size": 4096
-      },
+      "pragmas": {"foreign_keys": 1, "journal_mode": "delete", "synchronous": 2, "busy_timeout": 60000, "page_size": 4096},
       "integrity": {
         "messages": 50168,
         "tags": 168,
@@ -547,160 +98,59 @@
         "orphans": 0,
         "sqlite": "ok"
       },
-      "retry": {
-        "attempts": 2,
-        "ms": 33.532
-      },
+      "retry": {"attempts": 2, "ms": 32.951},
       "writes_overlapping_migrator": 36,
       "writes_overlapping_index_ddl": 36,
-      "index_ddl_ms": {
-        "trial_participants_active_idx": 138.95,
-        "trial_join_requests_page_idx": 28.77
-      },
+      "index_ddl_ms": {"trial_participants_active_idx": 194.51, "trial_join_requests_page_idx": 19.18},
       "stages": {
-        "migrate": {
-          "attempted": 1,
-          "completed": 1,
-          "refused": 0,
-          "busy": 0,
-          "retries": 0,
-          "completed_per_s": 5.88,
-          "wall_ms": {
-            "p50": 169.958,
-            "p95": 169.958,
-            "max": 169.958
-          },
-          "reservation_sql_ms": null
-        },
-        "capacity": {
-          "attempted": 4,
-          "completed": 1,
-          "refused": 3,
-          "busy": 0,
-          "retries": 0,
-          "completed_per_s": 23.52,
-          "wall_ms": {
-            "p50": 19.296,
-            "p95": 40.983,
-            "max": 40.983
-          },
-          "reservation_sql_ms": {
-            "p50": 14.915,
-            "p95": 36.35,
-            "max": 36.35
-          }
-        },
-        "send": {
-          "attempted": 48,
-          "completed": 48,
-          "refused": 0,
-          "busy": 0,
-          "retries": 0,
-          "completed_per_s": 96.86,
-          "wall_ms": {
-            "p50": 2.593,
-            "p95": 95.965,
-            "max": 408.135
-          },
-          "reservation_sql_ms": null
-        },
-        "media": {
-          "attempted": 48,
-          "completed": 48,
-          "refused": 0,
-          "busy": 0,
-          "retries": 0,
-          "completed_per_s": 96.29,
-          "wall_ms": {
-            "p50": 4.642,
-            "p95": 72.528,
-            "max": 131.698
-          },
-          "reservation_sql_ms": {
-            "p50": 0.03,
-            "p95": 6.52,
-            "max": 128.21
-          }
-        },
-        "remove": {
-          "attempted": 4,
-          "completed": 4,
-          "refused": 0,
-          "busy": 0,
-          "retries": 0,
-          "completed_per_s": 479.5,
-          "wall_ms": {
-            "p50": 1.94,
-            "p95": 8.045,
-            "max": 8.045
-          },
-          "reservation_sql_ms": {
-            "p50": 0.645,
-            "p95": 4.06,
-            "max": 4.06
-          }
-        },
-        "control": {
-          "attempted": 4,
-          "completed": 1,
-          "refused": 0,
-          "busy": 3,
-          "retries": 0,
-          "completed_per_s": 433.45,
-          "wall_ms": {
-            "p50": 1.135,
-            "p95": 2.307,
-            "max": 2.307
-          },
-          "reservation_sql_ms": null
-        },
-        "building": {
-          "attempted": 36,
-          "completed": 36,
-          "refused": 0,
-          "busy": 0,
-          "retries": 0,
-          "completed_per_s": 287.51,
-          "wall_ms": {
-            "p50": 1.366,
-            "p95": 65.188,
-            "max": 108.379
-          },
-          "reservation_sql_ms": {
-            "p50": 0.02,
-            "p95": 44.12,
-            "max": 85.44
-          }
-        },
-        "steady": {
-          "attempted": 36,
-          "completed": 36,
-          "refused": 0,
-          "busy": 0,
-          "retries": 0,
-          "completed_per_s": 447.75,
-          "wall_ms": {
-            "p50": 1.405,
-            "p95": 38.407,
-            "max": 58.49
-          },
-          "reservation_sql_ms": {
-            "p50": 0.02,
-            "p95": 37.04,
-            "max": 56.85
-          }
-        }
+        "migrate": {"attempted": 1, "completed": 1, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 4.62, "wall_ms": {"p50": 216.416, "p95": 216.416, "max": 216.416}, "reservation_sql_ms": null},
+        "capacity": {"attempted": 4, "completed": 1, "refused": 3, "busy": 0, "retries": 0, "completed_per_s": 26.56, "wall_ms": {"p50": 16.855, "p95": 37.638, "max": 37.638}, "reservation_sql_ms": {"p50": 14.74, "p95": 35.43, "max": 35.43}},
+        "send": {"attempted": 48, "completed": 48, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 201.51, "wall_ms": {"p50": 1.638, "p95": 66.278, "max": 187.397}, "reservation_sql_ms": null},
+        "media": {"attempted": 48, "completed": 48, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 201.09, "wall_ms": {"p50": 2.432, "p95": 4.338, "max": 5.161}, "reservation_sql_ms": {"p50": 0.03, "p95": 0.05, "max": 0.06}},
+        "remove": {"attempted": 4, "completed": 4, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 176.43, "wall_ms": {"p50": 8.975, "p95": 21.907, "max": 21.907}, "reservation_sql_ms": {"p50": 6.355, "p95": 19.75, "max": 19.75}},
+        "control": {"attempted": 4, "completed": 1, "refused": 0, "busy": 3, "retries": 0, "completed_per_s": 441.73, "wall_ms": {"p50": 1.263, "p95": 2.148, "max": 2.148}, "reservation_sql_ms": null},
+        "building": {"attempted": 36, "completed": 36, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 240.49, "wall_ms": {"p50": 1.695, "p95": 77.465, "max": 131.133}, "reservation_sql_ms": {"p50": 0.03, "p95": 57.16, "max": 109.36}},
+        "steady": {"attempted": 36, "completed": 36, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 335.89, "wall_ms": {"p50": 2.202, "p95": 40.258, "max": 85.493}, "reservation_sql_ms": {"p50": 0.04, "p95": 37.28, "max": 82.76}}
+      }
+    },
+    {
+      "workers": 4,
+      "pragmas": {"foreign_keys": 1, "journal_mode": "wal", "synchronous": 2, "busy_timeout": 60000, "page_size": 4096},
+      "integrity": {
+        "messages": 50168,
+        "tags": 168,
+        "attachments": 48,
+        "linked_files": 48,
+        "read_markers": 4,
+        "past_members": 20000,
+        "rejoin_requests": 20000,
+        "members": 5,
+        "remaining_participants": 1,
+        "remaining_messages": 0,
+        "remaining_reactions": 0,
+        "control_writes": 1,
+        "pending_migrations": [],
+        "orphans": 0,
+        "sqlite": "ok"
+      },
+      "retry": {"attempts": 2, "ms": 33.098},
+      "writes_overlapping_migrator": 36,
+      "writes_overlapping_index_ddl": 36,
+      "index_ddl_ms": {"trial_participants_active_idx": 197.08, "trial_join_requests_page_idx": 21.19},
+      "stages": {
+        "migrate": {"attempted": 1, "completed": 1, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 4.53, "wall_ms": {"p50": 220.898, "p95": 220.898, "max": 220.898}, "reservation_sql_ms": null},
+        "capacity": {"attempted": 4, "completed": 1, "refused": 3, "busy": 0, "retries": 0, "completed_per_s": 45.69, "wall_ms": {"p50": 7.99, "p95": 21.696, "max": 21.696}, "reservation_sql_ms": {"p50": 6.015, "p95": 19.77, "max": 19.77}},
+        "send": {"attempted": 48, "completed": 48, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 328.23, "wall_ms": {"p50": 0.896, "p95": 36.302, "max": 57.862}, "reservation_sql_ms": null},
+        "media": {"attempted": 48, "completed": 48, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 327.31, "wall_ms": {"p50": 1.628, "p95": 11.452, "max": 84.196}, "reservation_sql_ms": {"p50": 0.02, "p95": 0.03, "max": 82.41}},
+        "remove": {"attempted": 4, "completed": 4, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 184.17, "wall_ms": {"p50": 7.846, "p95": 21.564, "max": 21.564}, "reservation_sql_ms": {"p50": 6.305, "p95": 19.33, "max": 19.33}},
+        "control": {"attempted": 4, "completed": 1, "refused": 0, "busy": 3, "retries": 0, "completed_per_s": 549.54, "wall_ms": {"p50": 1.24, "p95": 1.59, "max": 1.59}, "reservation_sql_ms": null},
+        "building": {"attempted": 36, "completed": 36, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 247.42, "wall_ms": {"p50": 1.396, "p95": 80.804, "max": 131.341}, "reservation_sql_ms": {"p50": 0.02, "p95": 55.78, "max": 109.56}},
+        "steady": {"attempted": 36, "completed": 36, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 694.65, "wall_ms": {"p50": 1.24, "p95": 22.733, "max": 37.931}, "reservation_sql_ms": {"p50": 0.02, "p95": 20.38, "max": 36.5}}
       }
     },
     {
       "workers": 8,
-      "pragmas": {
-        "foreign_keys": 1,
-        "journal_mode": "delete",
-        "synchronous": 2,
-        "busy_timeout": 60000,
-        "page_size": 4096
-      },
+      "pragmas": {"foreign_keys": 1, "journal_mode": "delete", "synchronous": 2, "busy_timeout": 60000, "page_size": 4096},
       "integrity": {
         "messages": 50360,
         "tags": 360,
@@ -718,160 +168,24 @@
         "orphans": 0,
         "sqlite": "ok"
       },
-      "retry": {
-        "attempts": 2,
-        "ms": 34.242
-      },
-      "writes_overlapping_migrator": 37,
-      "writes_overlapping_index_ddl": 37,
-      "index_ddl_ms": {
-        "trial_participants_active_idx": 116.02,
-        "trial_join_requests_page_idx": 12.46
-      },
+      "retry": {"attempts": 2, "ms": 33.392},
+      "writes_overlapping_migrator": 80,
+      "writes_overlapping_index_ddl": 80,
+      "index_ddl_ms": {"trial_participants_active_idx": 462.74, "trial_join_requests_page_idx": 33.41},
       "stages": {
-        "migrate": {
-          "attempted": 1,
-          "completed": 1,
-          "refused": 0,
-          "busy": 0,
-          "retries": 0,
-          "completed_per_s": 7.66,
-          "wall_ms": {
-            "p50": 130.536,
-            "p95": 130.536,
-            "max": 130.536
-          },
-          "reservation_sql_ms": null
-        },
-        "capacity": {
-          "attempted": 8,
-          "completed": 1,
-          "refused": 7,
-          "busy": 0,
-          "retries": 0,
-          "completed_per_s": 8.95,
-          "wall_ms": {
-            "p50": 29.11,
-            "p95": 111.424,
-            "max": 111.424
-          },
-          "reservation_sql_ms": {
-            "p50": 27.415,
-            "p95": 109.51,
-            "max": 109.51
-          }
-        },
-        "send": {
-          "attempted": 96,
-          "completed": 96,
-          "refused": 0,
-          "busy": 0,
-          "retries": 0,
-          "completed_per_s": 136.73,
-          "wall_ms": {
-            "p50": 1.727,
-            "p95": 248.329,
-            "max": 656.66
-          },
-          "reservation_sql_ms": null
-        },
-        "media": {
-          "attempted": 96,
-          "completed": 96,
-          "refused": 0,
-          "busy": 0,
-          "retries": 0,
-          "completed_per_s": 137.0,
-          "wall_ms": {
-            "p50": 2.481,
-            "p95": 5.388,
-            "max": 8.277
-          },
-          "reservation_sql_ms": {
-            "p50": 0.03,
-            "p95": 0.05,
-            "max": 0.13
-          }
-        },
-        "remove": {
-          "attempted": 8,
-          "completed": 8,
-          "refused": 0,
-          "busy": 0,
-          "retries": 0,
-          "completed_per_s": 51.43,
-          "wall_ms": {
-            "p50": 31.089,
-            "p95": 155.219,
-            "max": 155.219
-          },
-          "reservation_sql_ms": {
-            "p50": 27.7,
-            "p95": 119.46,
-            "max": 119.46
-          }
-        },
-        "control": {
-          "attempted": 8,
-          "completed": 1,
-          "refused": 0,
-          "busy": 7,
-          "retries": 0,
-          "completed_per_s": 40.71,
-          "wall_ms": {
-            "p50": 8.68,
-            "p95": 18.644,
-            "max": 18.644
-          },
-          "reservation_sql_ms": null
-        },
-        "building": {
-          "attempted": 84,
-          "completed": 84,
-          "refused": 0,
-          "busy": 0,
-          "retries": 0,
-          "completed_per_s": 123.29,
-          "wall_ms": {
-            "p50": 1.736,
-            "p95": 121.463,
-            "max": 664.507
-          },
-          "reservation_sql_ms": {
-            "p50": 0.03,
-            "p95": 115.99,
-            "max": 643.91
-          }
-        },
-        "steady": {
-          "attempted": 84,
-          "completed": 84,
-          "refused": 0,
-          "busy": 0,
-          "retries": 0,
-          "completed_per_s": 393.93,
-          "wall_ms": {
-            "p50": 1.428,
-            "p95": 38.37,
-            "max": 190.894
-          },
-          "reservation_sql_ms": {
-            "p50": 0.02,
-            "p95": 36.23,
-            "max": 188.78
-          }
-        }
+        "migrate": {"attempted": 1, "completed": 1, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 2.0, "wall_ms": {"p50": 499.467, "p95": 499.467, "max": 499.467}, "reservation_sql_ms": null},
+        "capacity": {"attempted": 8, "completed": 1, "refused": 7, "busy": 0, "retries": 0, "completed_per_s": 7.33, "wall_ms": {"p50": 47.555, "p95": 136.205, "max": 136.205}, "reservation_sql_ms": {"p50": 45.625, "p95": 134.31, "max": 134.31}},
+        "send": {"attempted": 96, "completed": 96, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 191.99, "wall_ms": {"p50": 1.832, "p95": 138.285, "max": 443.38}, "reservation_sql_ms": null},
+        "media": {"attempted": 96, "completed": 96, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 192.58, "wall_ms": {"p50": 2.72, "p95": 5.911, "max": 185.241}, "reservation_sql_ms": {"p50": 0.03, "p95": 3.47, "max": 182.32}},
+        "remove": {"attempted": 8, "completed": 8, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 72.01, "wall_ms": {"p50": 30.388, "p95": 111.067, "max": 111.067}, "reservation_sql_ms": {"p50": 27.56, "p95": 107.81, "max": 107.81}},
+        "control": {"attempted": 8, "completed": 1, "refused": 0, "busy": 7, "retries": 0, "completed_per_s": 256.83, "wall_ms": {"p50": 1.856, "p95": 3.424, "max": 3.424}, "reservation_sql_ms": null},
+        "building": {"attempted": 84, "completed": 84, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 143.36, "wall_ms": {"p50": 1.817, "p95": 158.096, "max": 542.438}, "reservation_sql_ms": {"p50": 0.03, "p95": 133.6, "max": 539.87}},
+        "steady": {"attempted": 84, "completed": 84, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 321.59, "wall_ms": {"p50": 1.917, "p95": 84.24, "max": 238.684}, "reservation_sql_ms": {"p50": 0.03, "p95": 81.98, "max": 236.28}}
       }
     },
     {
       "workers": 8,
-      "pragmas": {
-        "foreign_keys": 1,
-        "journal_mode": "wal",
-        "synchronous": 2,
-        "busy_timeout": 60000,
-        "page_size": 4096
-      },
+      "pragmas": {"foreign_keys": 1, "journal_mode": "wal", "synchronous": 2, "busy_timeout": 60000, "page_size": 4096},
       "integrity": {
         "messages": 50360,
         "tags": 360,
@@ -889,160 +203,24 @@
         "orphans": 0,
         "sqlite": "ok"
       },
-      "retry": {
-        "attempts": 2,
-        "ms": 30.777
-      },
+      "retry": {"attempts": 2, "ms": 32.31},
       "writes_overlapping_migrator": 84,
       "writes_overlapping_index_ddl": 84,
-      "index_ddl_ms": {
-        "trial_participants_active_idx": 458.36,
-        "trial_join_requests_page_idx": 43.95
-      },
+      "index_ddl_ms": {"trial_participants_active_idx": 466.79, "trial_join_requests_page_idx": 41.52},
       "stages": {
-        "migrate": {
-          "attempted": 1,
-          "completed": 1,
-          "refused": 0,
-          "busy": 0,
-          "retries": 0,
-          "completed_per_s": 1.98,
-          "wall_ms": {
-            "p50": 505.419,
-            "p95": 505.419,
-            "max": 505.419
-          },
-          "reservation_sql_ms": null
-        },
-        "capacity": {
-          "attempted": 8,
-          "completed": 1,
-          "refused": 7,
-          "busy": 0,
-          "retries": 0,
-          "completed_per_s": 15.63,
-          "wall_ms": {
-            "p50": 20.309,
-            "p95": 63.136,
-            "max": 63.136
-          },
-          "reservation_sql_ms": {
-            "p50": 18.68,
-            "p95": 61.48,
-            "max": 61.48
-          }
-        },
-        "send": {
-          "attempted": 96,
-          "completed": 96,
-          "refused": 0,
-          "busy": 0,
-          "retries": 0,
-          "completed_per_s": 269.52,
-          "wall_ms": {
-            "p50": 0.975,
-            "p95": 88.43,
-            "max": 252.487
-          },
-          "reservation_sql_ms": null
-        },
-        "media": {
-          "attempted": 96,
-          "completed": 96,
-          "refused": 0,
-          "busy": 0,
-          "retries": 0,
-          "completed_per_s": 269.11,
-          "wall_ms": {
-            "p50": 1.517,
-            "p95": 14.128,
-            "max": 240.876
-          },
-          "reservation_sql_ms": {
-            "p50": 0.02,
-            "p95": 8.49,
-            "max": 238.29
-          }
-        },
-        "remove": {
-          "attempted": 8,
-          "completed": 8,
-          "refused": 0,
-          "busy": 0,
-          "retries": 0,
-          "completed_per_s": 140.56,
-          "wall_ms": {
-            "p50": 9.97,
-            "p95": 56.744,
-            "max": 56.744
-          },
-          "reservation_sql_ms": {
-            "p50": 8.765,
-            "p95": 55.46,
-            "max": 55.46
-          }
-        },
-        "control": {
-          "attempted": 8,
-          "completed": 1,
-          "refused": 0,
-          "busy": 7,
-          "retries": 0,
-          "completed_per_s": 576.06,
-          "wall_ms": {
-            "p50": 1.109,
-            "p95": 1.546,
-            "max": 1.546
-          },
-          "reservation_sql_ms": null
-        },
-        "building": {
-          "attempted": 84,
-          "completed": 84,
-          "refused": 0,
-          "busy": 0,
-          "retries": 0,
-          "completed_per_s": 219.1,
-          "wall_ms": {
-            "p50": 1.118,
-            "p95": 104.59,
-            "max": 367.601
-          },
-          "reservation_sql_ms": {
-            "p50": 0.02,
-            "p95": 83.69,
-            "max": 342.99
-          }
-        },
-        "steady": {
-          "attempted": 84,
-          "completed": 84,
-          "refused": 0,
-          "busy": 0,
-          "retries": 0,
-          "completed_per_s": 533.53,
-          "wall_ms": {
-            "p50": 0.993,
-            "p95": 43.619,
-            "max": 144.04
-          },
-          "reservation_sql_ms": {
-            "p50": 0.02,
-            "p95": 41.08,
-            "max": 142.73
-          }
-        }
+        "migrate": {"attempted": 1, "completed": 1, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 1.96, "wall_ms": {"p50": 510.636, "p95": 510.636, "max": 510.636}, "reservation_sql_ms": null},
+        "capacity": {"attempted": 8, "completed": 1, "refused": 7, "busy": 0, "retries": 0, "completed_per_s": 9.14, "wall_ms": {"p50": 29.202, "p95": 108.767, "max": 108.767}, "reservation_sql_ms": {"p50": 27.38, "p95": 106.9, "max": 106.9}},
+        "send": {"attempted": 96, "completed": 96, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 243.32, "wall_ms": {"p50": 1.058, "p95": 37.318, "max": 337.112}, "reservation_sql_ms": null},
+        "media": {"attempted": 96, "completed": 96, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 242.89, "wall_ms": {"p50": 1.765, "p95": 23.039, "max": 137.69}, "reservation_sql_ms": {"p50": 0.02, "p95": 19.95, "max": 134.31}},
+        "remove": {"attempted": 8, "completed": 8, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 94.04, "wall_ms": {"p50": 15.392, "p95": 84.783, "max": 84.783}, "reservation_sql_ms": {"p50": 14.08, "p95": 82.68, "max": 82.68}},
+        "control": {"attempted": 8, "completed": 1, "refused": 0, "busy": 7, "retries": 0, "completed_per_s": 232.55, "wall_ms": {"p50": 1.965, "p95": 4.2, "max": 4.2}, "reservation_sql_ms": null},
+        "building": {"attempted": 84, "completed": 84, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 192.45, "wall_ms": {"p50": 1.523, "p95": 137.304, "max": 400.999}, "reservation_sql_ms": {"p50": 0.03, "p95": 134.13, "max": 350.46}},
+        "steady": {"attempted": 84, "completed": 84, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 563.54, "wall_ms": {"p50": 1.13, "p95": 36.838, "max": 136.213}, "reservation_sql_ms": {"p50": 0.02, "p95": 35.15, "max": 134.33}}
       }
     },
     {
       "workers": 2,
-      "pragmas": {
-        "foreign_keys": 1,
-        "journal_mode": "wal",
-        "synchronous": 2,
-        "busy_timeout": 60000,
-        "page_size": 4096
-      },
+      "pragmas": {"foreign_keys": 1, "journal_mode": "wal", "synchronous": 2, "busy_timeout": 60000, "page_size": 4096},
       "integrity": {
         "messages": 50072,
         "tags": 72,
@@ -1060,160 +238,24 @@
         "orphans": 0,
         "sqlite": "ok"
       },
-      "retry": {
-        "attempts": 2,
-        "ms": 49.658
-      },
+      "retry": {"attempts": 2, "ms": 30.953},
       "writes_overlapping_migrator": 12,
       "writes_overlapping_index_ddl": 12,
-      "index_ddl_ms": {
-        "trial_participants_active_idx": 47.85,
-        "trial_join_requests_page_idx": 20.68
-      },
+      "index_ddl_ms": {"trial_participants_active_idx": 45.23, "trial_join_requests_page_idx": 17.1},
       "stages": {
-        "migrate": {
-          "attempted": 1,
-          "completed": 1,
-          "refused": 0,
-          "busy": 0,
-          "retries": 0,
-          "completed_per_s": 14.2,
-          "wall_ms": {
-            "p50": 70.442,
-            "p95": 70.442,
-            "max": 70.442
-          },
-          "reservation_sql_ms": null
-        },
-        "capacity": {
-          "attempted": 2,
-          "completed": 1,
-          "refused": 1,
-          "busy": 0,
-          "retries": 0,
-          "completed_per_s": 171.98,
-          "wall_ms": {
-            "p50": 4.838,
-            "p95": 5.815,
-            "max": 5.815
-          },
-          "reservation_sql_ms": {
-            "p50": 1.765,
-            "p95": 3.5,
-            "max": 3.5
-          }
-        },
-        "send": {
-          "attempted": 24,
-          "completed": 24,
-          "refused": 0,
-          "busy": 0,
-          "retries": 0,
-          "completed_per_s": 351.67,
-          "wall_ms": {
-            "p50": 0.852,
-            "p95": 1.421,
-            "max": 27.946
-          },
-          "reservation_sql_ms": null
-        },
-        "media": {
-          "attempted": 24,
-          "completed": 24,
-          "refused": 0,
-          "busy": 0,
-          "retries": 0,
-          "completed_per_s": 351.54,
-          "wall_ms": {
-            "p50": 1.298,
-            "p95": 5.723,
-            "max": 10.031
-          },
-          "reservation_sql_ms": {
-            "p50": 0.02,
-            "p95": 0.03,
-            "max": 0.03
-          }
-        },
-        "remove": {
-          "attempted": 2,
-          "completed": 2,
-          "refused": 0,
-          "busy": 0,
-          "retries": 0,
-          "completed_per_s": 839.82,
-          "wall_ms": {
-            "p50": 1.72,
-            "p95": 2.2,
-            "max": 2.2
-          },
-          "reservation_sql_ms": {
-            "p50": 0.625,
-            "p95": 1.24,
-            "max": 1.24
-          }
-        },
-        "control": {
-          "attempted": 2,
-          "completed": 1,
-          "refused": 0,
-          "busy": 1,
-          "retries": 0,
-          "completed_per_s": 773.99,
-          "wall_ms": {
-            "p50": 0.817,
-            "p95": 1.292,
-            "max": 1.292
-          },
-          "reservation_sql_ms": null
-        },
-        "building": {
-          "attempted": 12,
-          "completed": 12,
-          "refused": 0,
-          "busy": 0,
-          "retries": 0,
-          "completed_per_s": 311.82,
-          "wall_ms": {
-            "p50": 1.068,
-            "p95": 24.08,
-            "max": 24.08
-          },
-          "reservation_sql_ms": {
-            "p50": 0.015,
-            "p95": 0.13,
-            "max": 0.13
-          }
-        },
-        "steady": {
-          "attempted": 12,
-          "completed": 12,
-          "refused": 0,
-          "busy": 0,
-          "retries": 0,
-          "completed_per_s": 942.01,
-          "wall_ms": {
-            "p50": 0.904,
-            "p95": 1.847,
-            "max": 1.847
-          },
-          "reservation_sql_ms": {
-            "p50": 0.015,
-            "p95": 0.24,
-            "max": 0.24
-          }
-        }
+        "migrate": {"attempted": 1, "completed": 1, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 15.56, "wall_ms": {"p50": 64.25, "p95": 64.25, "max": 64.25}, "reservation_sql_ms": null},
+        "capacity": {"attempted": 2, "completed": 1, "refused": 1, "busy": 0, "retries": 0, "completed_per_s": 160.18, "wall_ms": {"p50": 4.982, "p95": 6.104, "max": 6.104}, "reservation_sql_ms": {"p50": 1.79, "p95": 3.55, "max": 3.55}},
+        "send": {"attempted": 24, "completed": 24, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 272.83, "wall_ms": {"p50": 0.98, "p95": 1.75, "max": 41.534}, "reservation_sql_ms": null},
+        "media": {"attempted": 24, "completed": 24, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 272.77, "wall_ms": {"p50": 1.648, "p95": 3.788, "max": 14.084}, "reservation_sql_ms": {"p50": 0.02, "p95": 0.03, "max": 0.04}},
+        "remove": {"attempted": 2, "completed": 2, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 822.76, "wall_ms": {"p50": 1.647, "p95": 2.159, "max": 2.159}, "reservation_sql_ms": {"p50": 0.605, "p95": 1.2, "max": 1.2}},
+        "control": {"attempted": 2, "completed": 1, "refused": 0, "busy": 1, "retries": 0, "completed_per_s": 811.39, "wall_ms": {"p50": 0.825, "p95": 1.232, "max": 1.232}, "reservation_sql_ms": null},
+        "building": {"attempted": 12, "completed": 12, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 320.33, "wall_ms": {"p50": 1.372, "p95": 22.809, "max": 22.809}, "reservation_sql_ms": {"p50": 0.02, "p95": 0.06, "max": 0.06}},
+        "steady": {"attempted": 12, "completed": 12, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 808.08, "wall_ms": {"p50": 1.219, "p95": 1.806, "max": 1.806}, "reservation_sql_ms": {"p50": 0.02, "p95": 0.27, "max": 0.27}}
       }
     },
     {
       "workers": 2,
-      "pragmas": {
-        "foreign_keys": 1,
-        "journal_mode": "delete",
-        "synchronous": 2,
-        "busy_timeout": 60000,
-        "page_size": 4096
-      },
+      "pragmas": {"foreign_keys": 1, "journal_mode": "delete", "synchronous": 2, "busy_timeout": 60000, "page_size": 4096},
       "integrity": {
         "messages": 50072,
         "tags": 72,
@@ -1231,160 +273,24 @@
         "orphans": 0,
         "sqlite": "ok"
       },
-      "retry": {
-        "attempts": 2,
-        "ms": 34.57
-      },
-      "writes_overlapping_migrator": 1,
-      "writes_overlapping_index_ddl": 1,
-      "index_ddl_ms": {
-        "trial_participants_active_idx": 28.77,
-        "trial_join_requests_page_idx": 31.59
-      },
+      "retry": {"attempts": 2, "ms": 33.233},
+      "writes_overlapping_migrator": 2,
+      "writes_overlapping_index_ddl": 2,
+      "index_ddl_ms": {"trial_participants_active_idx": 30.24, "trial_join_requests_page_idx": 17.54},
       "stages": {
-        "migrate": {
-          "attempted": 1,
-          "completed": 1,
-          "refused": 0,
-          "busy": 0,
-          "retries": 0,
-          "completed_per_s": 15.86,
-          "wall_ms": {
-            "p50": 63.041,
-            "p95": 63.041,
-            "max": 63.041
-          },
-          "reservation_sql_ms": null
-        },
-        "capacity": {
-          "attempted": 2,
-          "completed": 1,
-          "refused": 1,
-          "busy": 0,
-          "retries": 0,
-          "completed_per_s": 183.8,
-          "wall_ms": {
-            "p50": 4.94,
-            "p95": 5.236,
-            "max": 5.236
-          },
-          "reservation_sql_ms": {
-            "p50": 1.825,
-            "p95": 3.62,
-            "max": 3.62
-          }
-        },
-        "send": {
-          "attempted": 24,
-          "completed": 24,
-          "refused": 0,
-          "busy": 0,
-          "retries": 0,
-          "completed_per_s": 169.39,
-          "wall_ms": {
-            "p50": 1.896,
-            "p95": 7.535,
-            "max": 80.186
-          },
-          "reservation_sql_ms": null
-        },
-        "media": {
-          "attempted": 24,
-          "completed": 24,
-          "refused": 0,
-          "busy": 0,
-          "retries": 0,
-          "completed_per_s": 168.39,
-          "wall_ms": {
-            "p50": 2.705,
-            "p95": 7.135,
-            "max": 7.234
-          },
-          "reservation_sql_ms": {
-            "p50": 0.03,
-            "p95": 0.05,
-            "max": 0.05
-          }
-        },
-        "remove": {
-          "attempted": 2,
-          "completed": 2,
-          "refused": 0,
-          "busy": 0,
-          "retries": 0,
-          "completed_per_s": 385.97,
-          "wall_ms": {
-            "p50": 3.161,
-            "p95": 4.2,
-            "max": 4.2
-          },
-          "reservation_sql_ms": {
-            "p50": 1.2,
-            "p95": 2.38,
-            "max": 2.38
-          }
-        },
-        "control": {
-          "attempted": 2,
-          "completed": 1,
-          "refused": 0,
-          "busy": 1,
-          "retries": 0,
-          "completed_per_s": 221.72,
-          "wall_ms": {
-            "p50": 2.765,
-            "p95": 3.399,
-            "max": 3.399
-          },
-          "reservation_sql_ms": null
-        },
-        "building": {
-          "attempted": 12,
-          "completed": 12,
-          "refused": 0,
-          "busy": 0,
-          "retries": 0,
-          "completed_per_s": 95.99,
-          "wall_ms": {
-            "p50": 1.855,
-            "p95": 104.444,
-            "max": 104.444
-          },
-          "reservation_sql_ms": {
-            "p50": 0.03,
-            "p95": 70.9,
-            "max": 70.9
-          }
-        },
-        "steady": {
-          "attempted": 12,
-          "completed": 12,
-          "refused": 0,
-          "busy": 0,
-          "retries": 0,
-          "completed_per_s": 514.82,
-          "wall_ms": {
-            "p50": 1.659,
-            "p95": 3.466,
-            "max": 3.466
-          },
-          "reservation_sql_ms": {
-            "p50": 0.03,
-            "p95": 0.04,
-            "max": 0.04
-          }
-        }
+        "migrate": {"attempted": 1, "completed": 1, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 19.74, "wall_ms": {"p50": 50.654, "p95": 50.654, "max": 50.654}, "reservation_sql_ms": null},
+        "capacity": {"attempted": 2, "completed": 1, "refused": 1, "busy": 0, "retries": 0, "completed_per_s": 86.35, "wall_ms": {"p50": 8.841, "p95": 11.549, "max": 11.549}, "reservation_sql_ms": {"p50": 4.65, "p95": 9.27, "max": 9.27}},
+        "send": {"attempted": 24, "completed": 24, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 228.37, "wall_ms": {"p50": 1.528, "p95": 3.486, "max": 57.564}, "reservation_sql_ms": null},
+        "media": {"attempted": 24, "completed": 24, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 229.34, "wall_ms": {"p50": 2.462, "p95": 3.672, "max": 6.156}, "reservation_sql_ms": {"p50": 0.03, "p95": 0.04, "max": 0.05}},
+        "remove": {"attempted": 2, "completed": 2, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 341.34, "wall_ms": {"p50": 4.016, "p95": 5.692, "max": 5.692}, "reservation_sql_ms": {"p50": 1.74, "p95": 3.46, "max": 3.46}},
+        "control": {"attempted": 2, "completed": 1, "refused": 0, "busy": 1, "retries": 0, "completed_per_s": 463.14, "wall_ms": {"p50": 1.458, "p95": 2.159, "max": 2.159}, "reservation_sql_ms": null},
+        "building": {"attempted": 12, "completed": 12, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 152.05, "wall_ms": {"p50": 1.728, "p95": 39.185, "max": 39.185}, "reservation_sql_ms": {"p50": 0.03, "p95": 36.67, "max": 36.67}},
+        "steady": {"attempted": 12, "completed": 12, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 621.89, "wall_ms": {"p50": 1.543, "p95": 2.015, "max": 2.015}, "reservation_sql_ms": {"p50": 0.03, "p95": 0.05, "max": 0.05}}
       }
     },
     {
       "workers": 4,
-      "pragmas": {
-        "foreign_keys": 1,
-        "journal_mode": "wal",
-        "synchronous": 2,
-        "busy_timeout": 60000,
-        "page_size": 4096
-      },
+      "pragmas": {"foreign_keys": 1, "journal_mode": "wal", "synchronous": 2, "busy_timeout": 60000, "page_size": 4096},
       "integrity": {
         "messages": 50168,
         "tags": 168,
@@ -1402,160 +308,24 @@
         "orphans": 0,
         "sqlite": "ok"
       },
-      "retry": {
-        "attempts": 2,
-        "ms": 33.249
-      },
-      "writes_overlapping_migrator": 28,
-      "writes_overlapping_index_ddl": 28,
-      "index_ddl_ms": {
-        "trial_participants_active_idx": 130,
-        "trial_join_requests_page_idx": 22.39
-      },
+      "retry": {"attempts": 2, "ms": 33.629},
+      "writes_overlapping_migrator": 36,
+      "writes_overlapping_index_ddl": 36,
+      "index_ddl_ms": {"trial_participants_active_idx": 201.19, "trial_join_requests_page_idx": 17.04},
       "stages": {
-        "migrate": {
-          "attempted": 1,
-          "completed": 1,
-          "refused": 0,
-          "busy": 0,
-          "retries": 0,
-          "completed_per_s": 6.5,
-          "wall_ms": {
-            "p50": 153.746,
-            "p95": 153.746,
-            "max": 153.746
-          },
-          "reservation_sql_ms": null
-        },
-        "capacity": {
-          "attempted": 4,
-          "completed": 1,
-          "refused": 3,
-          "busy": 0,
-          "retries": 0,
-          "completed_per_s": 45.0,
-          "wall_ms": {
-            "p50": 8.243,
-            "p95": 22.029,
-            "max": 22.029
-          },
-          "reservation_sql_ms": {
-            "p50": 6.33,
-            "p95": 20.13,
-            "max": 20.13
-          }
-        },
-        "send": {
-          "attempted": 48,
-          "completed": 48,
-          "refused": 0,
-          "busy": 0,
-          "retries": 0,
-          "completed_per_s": 385.6,
-          "wall_ms": {
-            "p50": 0.738,
-            "p95": 34.419,
-            "max": 83.387
-          },
-          "reservation_sql_ms": null
-        },
-        "media": {
-          "attempted": 48,
-          "completed": 48,
-          "refused": 0,
-          "busy": 0,
-          "retries": 0,
-          "completed_per_s": 387.36,
-          "wall_ms": {
-            "p50": 1.218,
-            "p95": 4.057,
-            "max": 59.258
-          },
-          "reservation_sql_ms": {
-            "p50": 0.01,
-            "p95": 1.16,
-            "max": 57.43
-          }
-        },
-        "remove": {
-          "attempted": 4,
-          "completed": 4,
-          "refused": 0,
-          "busy": 0,
-          "retries": 0,
-          "completed_per_s": 384.1,
-          "wall_ms": {
-            "p50": 4.241,
-            "p95": 10.414,
-            "max": 10.414
-          },
-          "reservation_sql_ms": {
-            "p50": 2.35,
-            "p95": 9.15,
-            "max": 9.15
-          }
-        },
-        "control": {
-          "attempted": 4,
-          "completed": 1,
-          "refused": 0,
-          "busy": 3,
-          "retries": 0,
-          "completed_per_s": 855.22,
-          "wall_ms": {
-            "p50": 0.792,
-            "p95": 1.169,
-            "max": 1.169
-          },
-          "reservation_sql_ms": null
-        },
-        "building": {
-          "attempted": 36,
-          "completed": 36,
-          "refused": 0,
-          "busy": 0,
-          "retries": 0,
-          "completed_per_s": 196.34,
-          "wall_ms": {
-            "p50": 1.067,
-            "p95": 87.217,
-            "max": 115.087
-          },
-          "reservation_sql_ms": {
-            "p50": 0.02,
-            "p95": 60.04,
-            "max": 111.38
-          }
-        },
-        "steady": {
-          "attempted": 36,
-          "completed": 36,
-          "refused": 0,
-          "busy": 0,
-          "retries": 0,
-          "completed_per_s": 679.91,
-          "wall_ms": {
-            "p50": 1.002,
-            "p95": 21.033,
-            "max": 36.158
-          },
-          "reservation_sql_ms": {
-            "p50": 0.02,
-            "p95": 19.57,
-            "max": 35.1
-          }
-        }
+        "migrate": {"attempted": 1, "completed": 1, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 4.52, "wall_ms": {"p50": 221.171, "p95": 221.171, "max": 221.171}, "reservation_sql_ms": null},
+        "capacity": {"attempted": 4, "completed": 1, "refused": 3, "busy": 0, "retries": 0, "completed_per_s": 44.41, "wall_ms": {"p50": 7.488, "p95": 22.174, "max": 22.174}, "reservation_sql_ms": {"p50": 5.985, "p95": 20.18, "max": 20.18}},
+        "send": {"attempted": 48, "completed": 48, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 386.73, "wall_ms": {"p50": 0.9, "p95": 36.997, "max": 58.254}, "reservation_sql_ms": null},
+        "media": {"attempted": 48, "completed": 48, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 350.05, "wall_ms": {"p50": 1.553, "p95": 12.613, "max": 38.297}, "reservation_sql_ms": {"p50": 0.02, "p95": 0.04, "max": 36.26}},
+        "remove": {"attempted": 4, "completed": 4, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 334.13, "wall_ms": {"p50": 4.421, "p95": 11.881, "max": 11.881}, "reservation_sql_ms": {"p50": 2.445, "p95": 9.99, "max": 9.99}},
+        "control": {"attempted": 4, "completed": 1, "refused": 0, "busy": 3, "retries": 0, "completed_per_s": 846.89, "wall_ms": {"p50": 0.807, "p95": 1.097, "max": 1.097}, "reservation_sql_ms": null},
+        "building": {"attempted": 36, "completed": 36, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 243.12, "wall_ms": {"p50": 1.215, "p95": 83.118, "max": 136.227}, "reservation_sql_ms": {"p50": 0.02, "p95": 63.66, "max": 116.46}},
+        "steady": {"attempted": 36, "completed": 36, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 724.33, "wall_ms": {"p50": 1.104, "p95": 21.624, "max": 38.257}, "reservation_sql_ms": {"p50": 0.02, "p95": 19.62, "max": 36.41}}
       }
     },
     {
       "workers": 4,
-      "pragmas": {
-        "foreign_keys": 1,
-        "journal_mode": "delete",
-        "synchronous": 2,
-        "busy_timeout": 60000,
-        "page_size": 4096
-      },
+      "pragmas": {"foreign_keys": 1, "journal_mode": "delete", "synchronous": 2, "busy_timeout": 60000, "page_size": 4096},
       "integrity": {
         "messages": 50168,
         "tags": 168,
@@ -1573,160 +343,24 @@
         "orphans": 0,
         "sqlite": "ok"
       },
-      "retry": {
-        "attempts": 2,
-        "ms": 33.427
-      },
-      "writes_overlapping_migrator": 25,
-      "writes_overlapping_index_ddl": 16,
-      "index_ddl_ms": {
-        "trial_participants_active_idx": 90.75,
-        "trial_join_requests_page_idx": 15.27
-      },
+      "retry": {"attempts": 2, "ms": 31.598},
+      "writes_overlapping_migrator": 36,
+      "writes_overlapping_index_ddl": 36,
+      "index_ddl_ms": {"trial_participants_active_idx": 195.56, "trial_join_requests_page_idx": 17.59},
       "stages": {
-        "migrate": {
-          "attempted": 1,
-          "completed": 1,
-          "refused": 0,
-          "busy": 0,
-          "retries": 0,
-          "completed_per_s": 7.41,
-          "wall_ms": {
-            "p50": 134.91,
-            "p95": 134.91,
-            "max": 134.91
-          },
-          "reservation_sql_ms": null
-        },
-        "capacity": {
-          "attempted": 4,
-          "completed": 1,
-          "refused": 3,
-          "busy": 0,
-          "retries": 0,
-          "completed_per_s": 25.39,
-          "wall_ms": {
-            "p50": 15.997,
-            "p95": 39.205,
-            "max": 39.205
-          },
-          "reservation_sql_ms": {
-            "p50": 14.095,
-            "p95": 36.79,
-            "max": 36.79
-          }
-        },
-        "send": {
-          "attempted": 48,
-          "completed": 48,
-          "refused": 0,
-          "busy": 0,
-          "retries": 0,
-          "completed_per_s": 168.49,
-          "wall_ms": {
-            "p50": 1.753,
-            "p95": 74.513,
-            "max": 243.611
-          },
-          "reservation_sql_ms": null
-        },
-        "media": {
-          "attempted": 48,
-          "completed": 48,
-          "refused": 0,
-          "busy": 0,
-          "retries": 0,
-          "completed_per_s": 168.83,
-          "wall_ms": {
-            "p50": 2.539,
-            "p95": 8.438,
-            "max": 30.595
-          },
-          "reservation_sql_ms": {
-            "p50": 0.03,
-            "p95": 0.69,
-            "max": 26.65
-          }
-        },
-        "remove": {
-          "attempted": 4,
-          "completed": 4,
-          "refused": 0,
-          "busy": 0,
-          "retries": 0,
-          "completed_per_s": 176.73,
-          "wall_ms": {
-            "p50": 8.748,
-            "p95": 22.591,
-            "max": 22.591
-          },
-          "reservation_sql_ms": {
-            "p50": 6.26,
-            "p95": 20.21,
-            "max": 20.21
-          }
-        },
-        "control": {
-          "attempted": 4,
-          "completed": 1,
-          "refused": 0,
-          "busy": 3,
-          "retries": 0,
-          "completed_per_s": 479.2,
-          "wall_ms": {
-            "p50": 0.77,
-            "p95": 2.039,
-            "max": 2.039
-          },
-          "reservation_sql_ms": null
-        },
-        "building": {
-          "attempted": 36,
-          "completed": 36,
-          "refused": 0,
-          "busy": 0,
-          "retries": 0,
-          "completed_per_s": 203.96,
-          "wall_ms": {
-            "p50": 1.633,
-            "p95": 81.273,
-            "max": 160.41
-          },
-          "reservation_sql_ms": {
-            "p50": 0.03,
-            "p95": 56.13,
-            "max": 136.55
-          }
-        },
-        "steady": {
-          "attempted": 36,
-          "completed": 36,
-          "refused": 0,
-          "busy": 0,
-          "retries": 0,
-          "completed_per_s": 199.88,
-          "wall_ms": {
-            "p50": 2.236,
-            "p95": 43.86,
-            "max": 138.481
-          },
-          "reservation_sql_ms": {
-            "p50": 0.03,
-            "p95": 42.13,
-            "max": 103.63
-          }
-        }
+        "migrate": {"attempted": 1, "completed": 1, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 4.63, "wall_ms": {"p50": 216.154, "p95": 216.154, "max": 216.154}, "reservation_sql_ms": null},
+        "capacity": {"attempted": 4, "completed": 1, "refused": 3, "busy": 0, "retries": 0, "completed_per_s": 25.86, "wall_ms": {"p50": 17.323, "p95": 38.357, "max": 38.357}, "reservation_sql_ms": {"p50": 14.635, "p95": 36.22, "max": 36.22}},
+        "send": {"attempted": 48, "completed": 48, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 165.22, "wall_ms": {"p50": 2.505, "p95": 26.278, "max": 187.631}, "reservation_sql_ms": null},
+        "media": {"attempted": 48, "completed": 48, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 165.08, "wall_ms": {"p50": 3.489, "p95": 60.655, "max": 112.7}, "reservation_sql_ms": {"p50": 0.05, "p95": 56.15, "max": 109.04}},
+        "remove": {"attempted": 4, "completed": 4, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 155.39, "wall_ms": {"p50": 11.273, "p95": 25.41, "max": 25.41}, "reservation_sql_ms": {"p50": 6.82, "p95": 21.78, "max": 21.78}},
+        "control": {"attempted": 4, "completed": 1, "refused": 0, "busy": 3, "retries": 0, "completed_per_s": 316.07, "wall_ms": {"p50": 1.349, "p95": 2.732, "max": 2.732}, "reservation_sql_ms": null},
+        "building": {"attempted": 36, "completed": 36, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 242.77, "wall_ms": {"p50": 1.676, "p95": 76.159, "max": 129.783}, "reservation_sql_ms": {"p50": 0.03, "p95": 56.32, "max": 108.94}},
+        "steady": {"attempted": 36, "completed": 36, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 307.18, "wall_ms": {"p50": 2.46, "p95": 37.381, "max": 85.951}, "reservation_sql_ms": {"p50": 0.04, "p95": 34.94, "max": 82.43}}
       }
     },
     {
       "workers": 8,
-      "pragmas": {
-        "foreign_keys": 1,
-        "journal_mode": "wal",
-        "synchronous": 2,
-        "busy_timeout": 60000,
-        "page_size": 4096
-      },
+      "pragmas": {"foreign_keys": 1, "journal_mode": "wal", "synchronous": 2, "busy_timeout": 60000, "page_size": 4096},
       "integrity": {
         "messages": 50360,
         "tags": 360,
@@ -1744,1186 +378,24 @@
         "orphans": 0,
         "sqlite": "ok"
       },
-      "retry": {
-        "attempts": 2,
-        "ms": 30.939
-      },
-      "writes_overlapping_migrator": 62,
-      "writes_overlapping_index_ddl": 62,
-      "index_ddl_ms": {
-        "trial_participants_active_idx": 247.97,
-        "trial_join_requests_page_idx": 19.69
-      },
-      "stages": {
-        "migrate": {
-          "attempted": 1,
-          "completed": 1,
-          "refused": 0,
-          "busy": 0,
-          "retries": 0,
-          "completed_per_s": 3.71,
-          "wall_ms": {
-            "p50": 269.379,
-            "p95": 269.379,
-            "max": 269.379
-          },
-          "reservation_sql_ms": null
-        },
-        "capacity": {
-          "attempted": 8,
-          "completed": 1,
-          "refused": 7,
-          "busy": 0,
-          "retries": 0,
-          "completed_per_s": 8.88,
-          "wall_ms": {
-            "p50": 29.803,
-            "p95": 111.355,
-            "max": 111.355
-          },
-          "reservation_sql_ms": {
-            "p50": 27.335,
-            "p95": 109.22,
-            "max": 109.22
-          }
-        },
-        "send": {
-          "attempted": 96,
-          "completed": 96,
-          "refused": 0,
-          "busy": 0,
-          "retries": 0,
-          "completed_per_s": 390.6,
-          "wall_ms": {
-            "p50": 0.892,
-            "p95": 82.198,
-            "max": 162.064
-          },
-          "reservation_sql_ms": null
-        },
-        "media": {
-          "attempted": 96,
-          "completed": 96,
-          "refused": 0,
-          "busy": 0,
-          "retries": 0,
-          "completed_per_s": 396.36,
-          "wall_ms": {
-            "p50": 1.47,
-            "p95": 12.418,
-            "max": 85.123
-          },
-          "reservation_sql_ms": {
-            "p50": 0.02,
-            "p95": 9.26,
-            "max": 82.77
-          }
-        },
-        "remove": {
-          "attempted": 8,
-          "completed": 8,
-          "refused": 0,
-          "busy": 0,
-          "retries": 0,
-          "completed_per_s": 94.42,
-          "wall_ms": {
-            "p50": 16.419,
-            "p95": 84.152,
-            "max": 84.152
-          },
-          "reservation_sql_ms": {
-            "p50": 14.74,
-            "p95": 83.09,
-            "max": 83.09
-          }
-        },
-        "control": {
-          "attempted": 8,
-          "completed": 1,
-          "refused": 0,
-          "busy": 7,
-          "retries": 0,
-          "completed_per_s": 131.03,
-          "wall_ms": {
-            "p50": 3.176,
-            "p95": 6.31,
-            "max": 6.31
-          },
-          "reservation_sql_ms": null
-        },
-        "building": {
-          "attempted": 84,
-          "completed": 84,
-          "refused": 0,
-          "busy": 0,
-          "retries": 0,
-          "completed_per_s": 155.57,
-          "wall_ms": {
-            "p50": 1.029,
-            "p95": 102.928,
-            "max": 482.13
-          },
-          "reservation_sql_ms": {
-            "p50": 0.02,
-            "p95": 82.2,
-            "max": 440.76
-          }
-        },
-        "steady": {
-          "attempted": 84,
-          "completed": 84,
-          "refused": 0,
-          "busy": 0,
-          "retries": 0,
-          "completed_per_s": 564.57,
-          "wall_ms": {
-            "p50": 1.021,
-            "p95": 37.395,
-            "max": 114.122
-          },
-          "reservation_sql_ms": {
-            "p50": 0.01,
-            "p95": 35.92,
-            "max": 112.15
-          }
-        }
-      }
-    },
-    {
-      "workers": 8,
-      "pragmas": {
-        "foreign_keys": 1,
-        "journal_mode": "delete",
-        "synchronous": 2,
-        "busy_timeout": 60000,
-        "page_size": 4096
-      },
-      "integrity": {
-        "messages": 50360,
-        "tags": 360,
-        "attachments": 96,
-        "linked_files": 96,
-        "read_markers": 8,
-        "past_members": 20000,
-        "rejoin_requests": 20000,
-        "members": 9,
-        "remaining_participants": 1,
-        "remaining_messages": 0,
-        "remaining_reactions": 0,
-        "control_writes": 1,
-        "pending_migrations": [],
-        "orphans": 0,
-        "sqlite": "ok"
-      },
-      "retry": {
-        "attempts": 2,
-        "ms": 38.384
-      },
-      "writes_overlapping_migrator": 18,
-      "writes_overlapping_index_ddl": 18,
-      "index_ddl_ms": {
-        "trial_participants_active_idx": 48.81,
-        "trial_join_requests_page_idx": 15.02
-      },
-      "stages": {
-        "migrate": {
-          "attempted": 1,
-          "completed": 1,
-          "refused": 0,
-          "busy": 0,
-          "retries": 0,
-          "completed_per_s": 15.14,
-          "wall_ms": {
-            "p50": 66.034,
-            "p95": 66.034,
-            "max": 66.034
-          },
-          "reservation_sql_ms": null
-        },
-        "capacity": {
-          "attempted": 8,
-          "completed": 1,
-          "refused": 7,
-          "busy": 0,
-          "retries": 0,
-          "completed_per_s": 5.71,
-          "wall_ms": {
-            "p50": 57.947,
-            "p95": 174.885,
-            "max": 174.885
-          },
-          "reservation_sql_ms": {
-            "p50": 49.32,
-            "p95": 149.12,
-            "max": 149.12
-          }
-        },
-        "send": {
-          "attempted": 96,
-          "completed": 96,
-          "refused": 0,
-          "busy": 0,
-          "retries": 0,
-          "completed_per_s": 74.4,
-          "wall_ms": {
-            "p50": 2.824,
-            "p95": 302.981,
-            "max": 991.362
-          },
-          "reservation_sql_ms": null
-        },
-        "media": {
-          "attempted": 96,
-          "completed": 96,
-          "refused": 0,
-          "busy": 0,
-          "retries": 0,
-          "completed_per_s": 75.13,
-          "wall_ms": {
-            "p50": 4.105,
-            "p95": 60.108,
-            "max": 824.235
-          },
-          "reservation_sql_ms": {
-            "p50": 0.04,
-            "p95": 57.16,
-            "max": 799.24
-          }
-        },
-        "remove": {
-          "attempted": 8,
-          "completed": 8,
-          "refused": 0,
-          "busy": 0,
-          "retries": 0,
-          "completed_per_s": 68.53,
-          "wall_ms": {
-            "p50": 32.515,
-            "p95": 116.162,
-            "max": 116.162
-          },
-          "reservation_sql_ms": {
-            "p50": 29.64,
-            "p95": 112.68,
-            "max": 112.68
-          }
-        },
-        "control": {
-          "attempted": 8,
-          "completed": 1,
-          "refused": 0,
-          "busy": 7,
-          "retries": 0,
-          "completed_per_s": 49.71,
-          "wall_ms": {
-            "p50": 9.636,
-            "p95": 18.074,
-            "max": 18.074
-          },
-          "reservation_sql_ms": null
-        },
-        "building": {
-          "attempted": 84,
-          "completed": 84,
-          "refused": 0,
-          "busy": 0,
-          "retries": 0,
-          "completed_per_s": 116.12,
-          "wall_ms": {
-            "p50": 2.132,
-            "p95": 198.904,
-            "max": 697.37
-          },
-          "reservation_sql_ms": {
-            "p50": 0.03,
-            "p95": 153.45,
-            "max": 668.63
-          }
-        },
-        "steady": {
-          "attempted": 84,
-          "completed": 84,
-          "refused": 0,
-          "busy": 0,
-          "retries": 0,
-          "completed_per_s": 272.23,
-          "wall_ms": {
-            "p50": 2.293,
-            "p95": 83.975,
-            "max": 247.98
-          },
-          "reservation_sql_ms": {
-            "p50": 0.03,
-            "p95": 82.11,
-            "max": 240.34
-          }
-        }
-      }
-    },
-    {
-      "workers": 2,
-      "pragmas": {
-        "foreign_keys": 1,
-        "journal_mode": "delete",
-        "synchronous": 2,
-        "busy_timeout": 60000,
-        "page_size": 4096
-      },
-      "integrity": {
-        "messages": 50072,
-        "tags": 72,
-        "attachments": 24,
-        "linked_files": 24,
-        "read_markers": 2,
-        "past_members": 20000,
-        "rejoin_requests": 20000,
-        "members": 3,
-        "remaining_participants": 1,
-        "remaining_messages": 0,
-        "remaining_reactions": 0,
-        "control_writes": 1,
-        "pending_migrations": [],
-        "orphans": 0,
-        "sqlite": "ok"
-      },
-      "retry": {
-        "attempts": 2,
-        "ms": 33.683
-      },
-      "writes_overlapping_migrator": 12,
-      "writes_overlapping_index_ddl": 12,
-      "index_ddl_ms": {
-        "trial_participants_active_idx": 67.55,
-        "trial_join_requests_page_idx": 13.71
-      },
-      "stages": {
-        "migrate": {
-          "attempted": 1,
-          "completed": 1,
-          "refused": 0,
-          "busy": 0,
-          "retries": 0,
-          "completed_per_s": 11.95,
-          "wall_ms": {
-            "p50": 83.702,
-            "p95": 83.702,
-            "max": 83.702
-          },
-          "reservation_sql_ms": null
-        },
-        "capacity": {
-          "attempted": 2,
-          "completed": 1,
-          "refused": 1,
-          "busy": 0,
-          "retries": 0,
-          "completed_per_s": 161.39,
-          "wall_ms": {
-            "p50": 5.186,
-            "p95": 5.904,
-            "max": 5.904
-          },
-          "reservation_sql_ms": {
-            "p50": 1.865,
-            "p95": 3.68,
-            "max": 3.68
-          }
-        },
-        "send": {
-          "attempted": 24,
-          "completed": 24,
-          "refused": 0,
-          "busy": 0,
-          "retries": 0,
-          "completed_per_s": 168.18,
-          "wall_ms": {
-            "p50": 1.412,
-            "p95": 34.836,
-            "max": 103.109
-          },
-          "reservation_sql_ms": null
-        },
-        "media": {
-          "attempted": 24,
-          "completed": 24,
-          "refused": 0,
-          "busy": 0,
-          "retries": 0,
-          "completed_per_s": 166.44,
-          "wall_ms": {
-            "p50": 2.016,
-            "p95": 4.269,
-            "max": 11.647
-          },
-          "reservation_sql_ms": {
-            "p50": 0.03,
-            "p95": 0.14,
-            "max": 1.79
-          }
-        },
-        "remove": {
-          "attempted": 2,
-          "completed": 2,
-          "refused": 0,
-          "busy": 0,
-          "retries": 0,
-          "completed_per_s": 403.45,
-          "wall_ms": {
-            "p50": 2.179,
-            "p95": 2.203,
-            "max": 2.203
-          },
-          "reservation_sql_ms": {
-            "p50": 0.035,
-            "p95": 0.04,
-            "max": 0.04
-          }
-        },
-        "control": {
-          "attempted": 2,
-          "completed": 1,
-          "refused": 0,
-          "busy": 1,
-          "retries": 0,
-          "completed_per_s": 176.67,
-          "wall_ms": {
-            "p50": 4.086,
-            "p95": 5.107,
-            "max": 5.107
-          },
-          "reservation_sql_ms": null
-        },
-        "building": {
-          "attempted": 12,
-          "completed": 12,
-          "refused": 0,
-          "busy": 0,
-          "retries": 0,
-          "completed_per_s": 285.02,
-          "wall_ms": {
-            "p50": 1.312,
-            "p95": 27.374,
-            "max": 27.374
-          },
-          "reservation_sql_ms": {
-            "p50": 0.025,
-            "p95": 0.04,
-            "max": 0.04
-          }
-        },
-        "steady": {
-          "attempted": 12,
-          "completed": 12,
-          "refused": 0,
-          "busy": 0,
-          "retries": 0,
-          "completed_per_s": 608.06,
-          "wall_ms": {
-            "p50": 1.562,
-            "p95": 2.439,
-            "max": 2.439
-          },
-          "reservation_sql_ms": {
-            "p50": 0.025,
-            "p95": 0.29,
-            "max": 0.29
-          }
-        }
-      }
-    },
-    {
-      "workers": 2,
-      "pragmas": {
-        "foreign_keys": 1,
-        "journal_mode": "wal",
-        "synchronous": 2,
-        "busy_timeout": 60000,
-        "page_size": 4096
-      },
-      "integrity": {
-        "messages": 50072,
-        "tags": 72,
-        "attachments": 24,
-        "linked_files": 24,
-        "read_markers": 2,
-        "past_members": 20000,
-        "rejoin_requests": 20000,
-        "members": 3,
-        "remaining_participants": 1,
-        "remaining_messages": 0,
-        "remaining_reactions": 0,
-        "control_writes": 1,
-        "pending_migrations": [],
-        "orphans": 0,
-        "sqlite": "ok"
-      },
-      "retry": {
-        "attempts": 2,
-        "ms": 32.034
-      },
-      "writes_overlapping_migrator": 12,
-      "writes_overlapping_index_ddl": 12,
-      "index_ddl_ms": {
-        "trial_participants_active_idx": 69.67,
-        "trial_join_requests_page_idx": 26.67
-      },
-      "stages": {
-        "migrate": {
-          "attempted": 1,
-          "completed": 1,
-          "refused": 0,
-          "busy": 0,
-          "retries": 0,
-          "completed_per_s": 8.47,
-          "wall_ms": {
-            "p50": 118.032,
-            "p95": 118.032,
-            "max": 118.032
-          },
-          "reservation_sql_ms": null
-        },
-        "capacity": {
-          "attempted": 2,
-          "completed": 1,
-          "refused": 1,
-          "busy": 0,
-          "retries": 0,
-          "completed_per_s": 133.59,
-          "wall_ms": {
-            "p50": 6.588,
-            "p95": 7.399,
-            "max": 7.399
-          },
-          "reservation_sql_ms": {
-            "p50": 2.475,
-            "p95": 4.87,
-            "max": 4.87
-          }
-        },
-        "send": {
-          "attempted": 24,
-          "completed": 24,
-          "refused": 0,
-          "busy": 0,
-          "retries": 0,
-          "completed_per_s": 199.19,
-          "wall_ms": {
-            "p50": 1.315,
-            "p95": 3.823,
-            "max": 77.274
-          },
-          "reservation_sql_ms": null
-        },
-        "media": {
-          "attempted": 24,
-          "completed": 24,
-          "refused": 0,
-          "busy": 0,
-          "retries": 0,
-          "completed_per_s": 198.4,
-          "wall_ms": {
-            "p50": 2.284,
-            "p95": 4.126,
-            "max": 12.026
-          },
-          "reservation_sql_ms": {
-            "p50": 0.02,
-            "p95": 0.03,
-            "max": 0.03
-          }
-        },
-        "remove": {
-          "attempted": 2,
-          "completed": 2,
-          "refused": 0,
-          "busy": 0,
-          "retries": 0,
-          "completed_per_s": 905.03,
-          "wall_ms": {
-            "p50": 1.76,
-            "p95": 2.178,
-            "max": 2.178
-          },
-          "reservation_sql_ms": {
-            "p50": 0.72,
-            "p95": 1.42,
-            "max": 1.42
-          }
-        },
-        "control": {
-          "attempted": 2,
-          "completed": 1,
-          "refused": 0,
-          "busy": 1,
-          "retries": 0,
-          "completed_per_s": 894.75,
-          "wall_ms": {
-            "p50": 0.781,
-            "p95": 0.824,
-            "max": 0.824
-          },
-          "reservation_sql_ms": null
-        },
-        "building": {
-          "attempted": 12,
-          "completed": 12,
-          "refused": 0,
-          "busy": 0,
-          "retries": 0,
-          "completed_per_s": 237.7,
-          "wall_ms": {
-            "p50": 2.112,
-            "p95": 27.197,
-            "max": 27.197
-          },
-          "reservation_sql_ms": {
-            "p50": 0.02,
-            "p95": 0.03,
-            "max": 0.03
-          }
-        },
-        "steady": {
-          "attempted": 12,
-          "completed": 12,
-          "refused": 0,
-          "busy": 0,
-          "retries": 0,
-          "completed_per_s": 230.39,
-          "wall_ms": {
-            "p50": 1.826,
-            "p95": 21.25,
-            "max": 21.25
-          },
-          "reservation_sql_ms": {
-            "p50": 0.025,
-            "p95": 1.13,
-            "max": 1.13
-          }
-        }
-      }
-    },
-    {
-      "workers": 4,
-      "pragmas": {
-        "foreign_keys": 1,
-        "journal_mode": "delete",
-        "synchronous": 2,
-        "busy_timeout": 60000,
-        "page_size": 4096
-      },
-      "integrity": {
-        "messages": 50168,
-        "tags": 168,
-        "attachments": 48,
-        "linked_files": 48,
-        "read_markers": 4,
-        "past_members": 20000,
-        "rejoin_requests": 20000,
-        "members": 5,
-        "remaining_participants": 1,
-        "remaining_messages": 0,
-        "remaining_reactions": 0,
-        "control_writes": 1,
-        "pending_migrations": [],
-        "orphans": 0,
-        "sqlite": "ok"
-      },
-      "retry": {
-        "attempts": 2,
-        "ms": 32.605
-      },
-      "writes_overlapping_migrator": 25,
-      "writes_overlapping_index_ddl": 25,
-      "index_ddl_ms": {
-        "trial_participants_active_idx": 116.88,
-        "trial_join_requests_page_idx": 16.96
-      },
-      "stages": {
-        "migrate": {
-          "attempted": 1,
-          "completed": 1,
-          "refused": 0,
-          "busy": 0,
-          "retries": 0,
-          "completed_per_s": 7.35,
-          "wall_ms": {
-            "p50": 135.976,
-            "p95": 135.976,
-            "max": 135.976
-          },
-          "reservation_sql_ms": null
-        },
-        "capacity": {
-          "attempted": 4,
-          "completed": 1,
-          "refused": 3,
-          "busy": 0,
-          "retries": 0,
-          "completed_per_s": 33.2,
-          "wall_ms": {
-            "p50": 13.774,
-            "p95": 30.034,
-            "max": 30.034
-          },
-          "reservation_sql_ms": {
-            "p50": 10.965,
-            "p95": 27.74,
-            "max": 27.74
-          }
-        },
-        "send": {
-          "attempted": 48,
-          "completed": 48,
-          "refused": 0,
-          "busy": 0,
-          "retries": 0,
-          "completed_per_s": 109.21,
-          "wall_ms": {
-            "p50": 2.644,
-            "p95": 84.08,
-            "max": 368.419
-          },
-          "reservation_sql_ms": null
-        },
-        "media": {
-          "attempted": 48,
-          "completed": 48,
-          "refused": 0,
-          "busy": 0,
-          "retries": 0,
-          "completed_per_s": 110.91,
-          "wall_ms": {
-            "p50": 3.74,
-            "p95": 15.105,
-            "max": 151.169
-          },
-          "reservation_sql_ms": {
-            "p50": 0.03,
-            "p95": 9.53,
-            "max": 138.7
-          }
-        },
-        "remove": {
-          "attempted": 4,
-          "completed": 4,
-          "refused": 0,
-          "busy": 0,
-          "retries": 0,
-          "completed_per_s": 94.11,
-          "wall_ms": {
-            "p50": 17.168,
-            "p95": 42.006,
-            "max": 42.006
-          },
-          "reservation_sql_ms": {
-            "p50": 11.825,
-            "p95": 38.33,
-            "max": 38.33
-          }
-        },
-        "control": {
-          "attempted": 4,
-          "completed": 1,
-          "refused": 0,
-          "busy": 3,
-          "retries": 0,
-          "completed_per_s": 236.79,
-          "wall_ms": {
-            "p50": 2.131,
-            "p95": 4.223,
-            "max": 4.223
-          },
-          "reservation_sql_ms": null
-        },
-        "building": {
-          "attempted": 36,
-          "completed": 36,
-          "refused": 0,
-          "busy": 0,
-          "retries": 0,
-          "completed_per_s": 154.82,
-          "wall_ms": {
-            "p50": 2.125,
-            "p95": 79.21,
-            "max": 210.105
-          },
-          "reservation_sql_ms": {
-            "p50": 0.03,
-            "p95": 56.14,
-            "max": 186.22
-          }
-        },
-        "steady": {
-          "attempted": 36,
-          "completed": 36,
-          "refused": 0,
-          "busy": 0,
-          "retries": 0,
-          "completed_per_s": 417.8,
-          "wall_ms": {
-            "p50": 1.917,
-            "p95": 26.193,
-            "max": 62.347
-          },
-          "reservation_sql_ms": {
-            "p50": 0.03,
-            "p95": 23.6,
-            "max": 59.07
-          }
-        }
-      }
-    },
-    {
-      "workers": 4,
-      "pragmas": {
-        "foreign_keys": 1,
-        "journal_mode": "wal",
-        "synchronous": 2,
-        "busy_timeout": 60000,
-        "page_size": 4096
-      },
-      "integrity": {
-        "messages": 50168,
-        "tags": 168,
-        "attachments": 48,
-        "linked_files": 48,
-        "read_markers": 4,
-        "past_members": 20000,
-        "rejoin_requests": 20000,
-        "members": 5,
-        "remaining_participants": 1,
-        "remaining_messages": 0,
-        "remaining_reactions": 0,
-        "control_writes": 1,
-        "pending_migrations": [],
-        "orphans": 0,
-        "sqlite": "ok"
-      },
-      "retry": {
-        "attempts": 2,
-        "ms": 42.226
-      },
-      "writes_overlapping_migrator": 25,
-      "writes_overlapping_index_ddl": 25,
-      "index_ddl_ms": {
-        "trial_participants_active_idx": 103.95,
-        "trial_join_requests_page_idx": 83.26
-      },
-      "stages": {
-        "migrate": {
-          "attempted": 1,
-          "completed": 1,
-          "refused": 0,
-          "busy": 0,
-          "retries": 0,
-          "completed_per_s": 5.03,
-          "wall_ms": {
-            "p50": 198.941,
-            "p95": 198.941,
-            "max": 198.941
-          },
-          "reservation_sql_ms": null
-        },
-        "capacity": {
-          "attempted": 4,
-          "completed": 1,
-          "refused": 3,
-          "busy": 0,
-          "retries": 0,
-          "completed_per_s": 61.72,
-          "wall_ms": {
-            "p50": 7.332,
-            "p95": 15.168,
-            "max": 15.168
-          },
-          "reservation_sql_ms": {
-            "p50": 5.22,
-            "p95": 11.98,
-            "max": 11.98
-          }
-        },
-        "send": {
-          "attempted": 48,
-          "completed": 48,
-          "refused": 0,
-          "busy": 0,
-          "retries": 0,
-          "completed_per_s": 311.64,
-          "wall_ms": {
-            "p50": 1.443,
-            "p95": 28.492,
-            "max": 89.207
-          },
-          "reservation_sql_ms": null
-        },
-        "media": {
-          "attempted": 48,
-          "completed": 48,
-          "refused": 0,
-          "busy": 0,
-          "retries": 0,
-          "completed_per_s": 303.41,
-          "wall_ms": {
-            "p50": 1.792,
-            "p95": 21.531,
-            "max": 43.716
-          },
-          "reservation_sql_ms": {
-            "p50": 0.02,
-            "p95": 19.73,
-            "max": 40.69
-          }
-        },
-        "remove": {
-          "attempted": 4,
-          "completed": 4,
-          "refused": 0,
-          "busy": 0,
-          "retries": 0,
-          "completed_per_s": 394.28,
-          "wall_ms": {
-            "p50": 3.761,
-            "p95": 9.556,
-            "max": 9.556
-          },
-          "reservation_sql_ms": {
-            "p50": 0.68,
-            "p95": 5.65,
-            "max": 5.65
-          }
-        },
-        "control": {
-          "attempted": 4,
-          "completed": 1,
-          "refused": 0,
-          "busy": 3,
-          "retries": 0,
-          "completed_per_s": 145.55,
-          "wall_ms": {
-            "p50": 4.889,
-            "p95": 5.334,
-            "max": 5.334
-          },
-          "reservation_sql_ms": null
-        },
-        "building": {
-          "attempted": 36,
-          "completed": 36,
-          "refused": 0,
-          "busy": 0,
-          "retries": 0,
-          "completed_per_s": 149.31,
-          "wall_ms": {
-            "p50": 1.299,
-            "p95": 73.309,
-            "max": 229.969
-          },
-          "reservation_sql_ms": {
-            "p50": 0.02,
-            "p95": 42.5,
-            "max": 201.01
-          }
-        },
-        "steady": {
-          "attempted": 36,
-          "completed": 36,
-          "refused": 0,
-          "busy": 0,
-          "retries": 0,
-          "completed_per_s": 663.42,
-          "wall_ms": {
-            "p50": 1.242,
-            "p95": 21.427,
-            "max": 38.24
-          },
-          "reservation_sql_ms": {
-            "p50": 0.02,
-            "p95": 19.63,
-            "max": 36.29
-          }
-        }
-      }
-    },
-    {
-      "workers": 8,
-      "pragmas": {
-        "foreign_keys": 1,
-        "journal_mode": "delete",
-        "synchronous": 2,
-        "busy_timeout": 60000,
-        "page_size": 4096
-      },
-      "integrity": {
-        "messages": 50360,
-        "tags": 360,
-        "attachments": 96,
-        "linked_files": 96,
-        "read_markers": 8,
-        "past_members": 20000,
-        "rejoin_requests": 20000,
-        "members": 9,
-        "remaining_participants": 1,
-        "remaining_messages": 0,
-        "remaining_reactions": 0,
-        "control_writes": 1,
-        "pending_migrations": [],
-        "orphans": 0,
-        "sqlite": "ok"
-      },
-      "retry": {
-        "attempts": 2,
-        "ms": 38.675
-      },
+      "retry": {"attempts": 2, "ms": 32.822},
       "writes_overlapping_migrator": 84,
       "writes_overlapping_index_ddl": 84,
-      "index_ddl_ms": {
-        "trial_participants_active_idx": 555.78,
-        "trial_join_requests_page_idx": 13.68
-      },
+      "index_ddl_ms": {"trial_participants_active_idx": 558.29, "trial_join_requests_page_idx": 37.75},
       "stages": {
-        "migrate": {
-          "attempted": 1,
-          "completed": 1,
-          "refused": 0,
-          "busy": 0,
-          "retries": 0,
-          "completed_per_s": 1.75,
-          "wall_ms": {
-            "p50": 571.453,
-            "p95": 571.453,
-            "max": 571.453
-          },
-          "reservation_sql_ms": null
-        },
-        "capacity": {
-          "attempted": 8,
-          "completed": 1,
-          "refused": 7,
-          "busy": 0,
-          "retries": 0,
-          "completed_per_s": 21.98,
-          "wall_ms": {
-            "p50": 20.449,
-            "p95": 44.059,
-            "max": 44.059
-          },
-          "reservation_sql_ms": {
-            "p50": 16.04,
-            "p95": 41.81,
-            "max": 41.81
-          }
-        },
-        "send": {
-          "attempted": 96,
-          "completed": 96,
-          "refused": 0,
-          "busy": 0,
-          "retries": 0,
-          "completed_per_s": 46.68,
-          "wall_ms": {
-            "p50": 6.44,
-            "p95": 257.746,
-            "max": 1710.513
-          },
-          "reservation_sql_ms": null
-        },
-        "media": {
-          "attempted": 96,
-          "completed": 96,
-          "refused": 0,
-          "busy": 0,
-          "retries": 0,
-          "completed_per_s": 46.42,
-          "wall_ms": {
-            "p50": 10.815,
-            "p95": 85.979,
-            "max": 934.703
-          },
-          "reservation_sql_ms": {
-            "p50": 0.04,
-            "p95": 54.89,
-            "max": 903.23
-          }
-        },
-        "remove": {
-          "attempted": 8,
-          "completed": 8,
-          "refused": 0,
-          "busy": 0,
-          "retries": 0,
-          "completed_per_s": 36.48,
-          "wall_ms": {
-            "p50": 96.602,
-            "p95": 218.774,
-            "max": 218.774
-          },
-          "reservation_sql_ms": {
-            "p50": 77.985,
-            "p95": 198.49,
-            "max": 198.49
-          }
-        },
-        "control": {
-          "attempted": 8,
-          "completed": 1,
-          "refused": 0,
-          "busy": 7,
-          "retries": 0,
-          "completed_per_s": 68.77,
-          "wall_ms": {
-            "p50": 6.802,
-            "p95": 14.515,
-            "max": 14.515
-          },
-          "reservation_sql_ms": null
-        },
-        "building": {
-          "attempted": 84,
-          "completed": 84,
-          "refused": 0,
-          "busy": 0,
-          "retries": 0,
-          "completed_per_s": 166.55,
-          "wall_ms": {
-            "p50": 1.865,
-            "p95": 144.779,
-            "max": 483.643
-          },
-          "reservation_sql_ms": {
-            "p50": 0.03,
-            "p95": 135.01,
-            "max": 445.8
-          }
-        },
-        "steady": {
-          "attempted": 84,
-          "completed": 84,
-          "refused": 0,
-          "busy": 0,
-          "retries": 0,
-          "completed_per_s": 217.74,
-          "wall_ms": {
-            "p50": 1.76,
-            "p95": 90.648,
-            "max": 349.974
-          },
-          "reservation_sql_ms": {
-            "p50": 0.03,
-            "p95": 86.83,
-            "max": 347.04
-          }
-        }
+        "migrate": {"attempted": 1, "completed": 1, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 1.67, "wall_ms": {"p50": 599.46, "p95": 599.46, "max": 599.46}, "reservation_sql_ms": null},
+        "capacity": {"attempted": 8, "completed": 1, "refused": 7, "busy": 0, "retries": 0, "completed_per_s": 11.77, "wall_ms": {"p50": 22.075, "p95": 83.925, "max": 83.925}, "reservation_sql_ms": {"p50": 19.25, "p95": 81.81, "max": 81.81}},
+        "send": {"attempted": 96, "completed": 96, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 229.14, "wall_ms": {"p50": 1.841, "p95": 86.964, "max": 136.543}, "reservation_sql_ms": null},
+        "media": {"attempted": 96, "completed": 96, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 220.46, "wall_ms": {"p50": 3.082, "p95": 113.12, "max": 250.31}, "reservation_sql_ms": {"p50": 0.03, "p95": 109.46, "max": 241.65}},
+        "remove": {"attempted": 8, "completed": 8, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 127.82, "wall_ms": {"p50": 20.286, "p95": 61.858, "max": 61.858}, "reservation_sql_ms": {"p50": 16.2, "p95": 58.55, "max": 58.55}},
+        "control": {"attempted": 8, "completed": 1, "refused": 0, "busy": 7, "retries": 0, "completed_per_s": 72.03, "wall_ms": {"p50": 5.439, "p95": 12.754, "max": 12.754}, "reservation_sql_ms": null},
+        "building": {"attempted": 84, "completed": 84, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 168.81, "wall_ms": {"p50": 1.999, "p95": 172.566, "max": 472.022}, "reservation_sql_ms": {"p50": 0.03, "p95": 136.22, "max": 442.89}},
+        "steady": {"attempted": 84, "completed": 84, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 319.03, "wall_ms": {"p50": 1.546, "p95": 39.992, "max": 199.927}, "reservation_sql_ms": {"p50": 0.02, "p95": 37.41, "max": 186.33}}
       }
     },
     {
       "workers": 8,
-      "pragmas": {
-        "foreign_keys": 1,
-        "journal_mode": "wal",
-        "synchronous": 2,
-        "busy_timeout": 60000,
-        "page_size": 4096
-      },
+      "pragmas": {"foreign_keys": 1, "journal_mode": "delete", "synchronous": 2, "busy_timeout": 60000, "page_size": 4096},
       "integrity": {
         "messages": 50360,
         "tags": 360,
@@ -2941,149 +413,229 @@
         "orphans": 0,
         "sqlite": "ok"
       },
-      "retry": {
-        "attempts": 2,
-        "ms": 31.637
+      "retry": {"attempts": 2, "ms": 31.175},
+      "writes_overlapping_migrator": 84,
+      "writes_overlapping_index_ddl": 84,
+      "index_ddl_ms": {"trial_participants_active_idx": 448.07, "trial_join_requests_page_idx": 19.98},
+      "stages": {
+        "migrate": {"attempted": 1, "completed": 1, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 2.12, "wall_ms": {"p50": 471.285, "p95": 471.285, "max": 471.285}, "reservation_sql_ms": null},
+        "capacity": {"attempted": 8, "completed": 1, "refused": 7, "busy": 0, "retries": 0, "completed_per_s": 7.32, "wall_ms": {"p50": 47.662, "p95": 136.486, "max": 136.486}, "reservation_sql_ms": {"p50": 45.655, "p95": 134.34, "max": 134.34}},
+        "send": {"attempted": 96, "completed": 96, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 215.81, "wall_ms": {"p50": 1.976, "p95": 136.087, "max": 235.486}, "reservation_sql_ms": null},
+        "media": {"attempted": 96, "completed": 96, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 215.39, "wall_ms": {"p50": 2.722, "p95": 39.114, "max": 136.601}, "reservation_sql_ms": {"p50": 0.03, "p95": 36.37, "max": 133.74}},
+        "remove": {"attempted": 8, "completed": 8, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 71.66, "wall_ms": {"p50": 30.018, "p95": 111.335, "max": 111.335}, "reservation_sql_ms": {"p50": 27.23, "p95": 108.1, "max": 108.1}},
+        "control": {"attempted": 8, "completed": 1, "refused": 0, "busy": 7, "retries": 0, "completed_per_s": 293.24, "wall_ms": {"p50": 1.659, "p95": 3.385, "max": 3.385}, "reservation_sql_ms": null},
+        "building": {"attempted": 84, "completed": 84, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 217.96, "wall_ms": {"p50": 2.021, "p95": 158.712, "max": 363.803}, "reservation_sql_ms": {"p50": 0.04, "p95": 133.32, "max": 338.26}},
+        "steady": {"attempted": 84, "completed": 84, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 173.83, "wall_ms": {"p50": 2.612, "p95": 86.318, "max": 457.661}, "reservation_sql_ms": {"p50": 0.05, "p95": 82.82, "max": 454.31}}
+      }
+    },
+    {
+      "workers": 2,
+      "pragmas": {"foreign_keys": 1, "journal_mode": "delete", "synchronous": 2, "busy_timeout": 60000, "page_size": 4096},
+      "integrity": {
+        "messages": 50072,
+        "tags": 72,
+        "attachments": 24,
+        "linked_files": 24,
+        "read_markers": 2,
+        "past_members": 20000,
+        "rejoin_requests": 20000,
+        "members": 3,
+        "remaining_participants": 1,
+        "remaining_messages": 0,
+        "remaining_reactions": 0,
+        "control_writes": 1,
+        "pending_migrations": [],
+        "orphans": 0,
+        "sqlite": "ok"
       },
+      "retry": {"attempts": 2, "ms": 33.058},
+      "writes_overlapping_migrator": 12,
+      "writes_overlapping_index_ddl": 12,
+      "index_ddl_ms": {"trial_participants_active_idx": 42.98, "trial_join_requests_page_idx": 13.69},
+      "stages": {
+        "migrate": {"attempted": 1, "completed": 1, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 16.9, "wall_ms": {"p50": 59.164, "p95": 59.164, "max": 59.164}, "reservation_sql_ms": null},
+        "capacity": {"attempted": 2, "completed": 1, "refused": 1, "busy": 0, "retries": 0, "completed_per_s": 183.05, "wall_ms": {"p50": 4.679, "p95": 5.328, "max": 5.328}, "reservation_sql_ms": {"p50": 1.78, "p95": 3.54, "max": 3.54}},
+        "send": {"attempted": 24, "completed": 24, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 249.19, "wall_ms": {"p50": 1.323, "p95": 1.909, "max": 56.111}, "reservation_sql_ms": null},
+        "media": {"attempted": 24, "completed": 24, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 248.77, "wall_ms": {"p50": 2.033, "p95": 3.429, "max": 3.989}, "reservation_sql_ms": {"p50": 0.02, "p95": 0.03, "max": 1.25}},
+        "remove": {"attempted": 2, "completed": 2, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 360.12, "wall_ms": {"p50": 3.668, "p95": 5.266, "max": 5.266}, "reservation_sql_ms": {"p50": 1.75, "p95": 3.48, "max": 3.48}},
+        "control": {"attempted": 2, "completed": 1, "refused": 0, "busy": 1, "retries": 0, "completed_per_s": 478.72, "wall_ms": {"p50": 1.625, "p95": 2.034, "max": 2.034}, "reservation_sql_ms": null},
+        "building": {"attempted": 12, "completed": 12, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 160.16, "wall_ms": {"p50": 1.636, "p95": 38.569, "max": 38.569}, "reservation_sql_ms": {"p50": 0.03, "p95": 36.18, "max": 36.18}},
+        "steady": {"attempted": 12, "completed": 12, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 645.19, "wall_ms": {"p50": 1.488, "p95": 2.074, "max": 2.074}, "reservation_sql_ms": {"p50": 0.03, "p95": 0.07, "max": 0.07}}
+      }
+    },
+    {
+      "workers": 2,
+      "pragmas": {"foreign_keys": 1, "journal_mode": "wal", "synchronous": 2, "busy_timeout": 60000, "page_size": 4096},
+      "integrity": {
+        "messages": 50072,
+        "tags": 72,
+        "attachments": 24,
+        "linked_files": 24,
+        "read_markers": 2,
+        "past_members": 20000,
+        "rejoin_requests": 20000,
+        "members": 3,
+        "remaining_participants": 1,
+        "remaining_messages": 0,
+        "remaining_reactions": 0,
+        "control_writes": 1,
+        "pending_migrations": [],
+        "orphans": 0,
+        "sqlite": "ok"
+      },
+      "retry": {"attempts": 2, "ms": 31.462},
+      "writes_overlapping_migrator": 12,
+      "writes_overlapping_index_ddl": 12,
+      "index_ddl_ms": {"trial_participants_active_idx": 46.71, "trial_join_requests_page_idx": 18.93},
+      "stages": {
+        "migrate": {"attempted": 1, "completed": 1, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 14.72, "wall_ms": {"p50": 67.928, "p95": 67.928, "max": 67.928}, "reservation_sql_ms": null},
+        "capacity": {"attempted": 2, "completed": 1, "refused": 1, "busy": 0, "retries": 0, "completed_per_s": 168.96, "wall_ms": {"p50": 4.991, "p95": 5.908, "max": 5.908}, "reservation_sql_ms": {"p50": 1.775, "p95": 3.53, "max": 3.53}},
+        "send": {"attempted": 24, "completed": 24, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 286.76, "wall_ms": {"p50": 0.968, "p95": 1.904, "max": 38.944}, "reservation_sql_ms": null},
+        "media": {"attempted": 24, "completed": 24, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 285.96, "wall_ms": {"p50": 1.777, "p95": 3.591, "max": 11.427}, "reservation_sql_ms": {"p50": 0.02, "p95": 0.03, "max": 0.03}},
+        "remove": {"attempted": 2, "completed": 2, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 826.4, "wall_ms": {"p50": 1.642, "p95": 2.176, "max": 2.176}, "reservation_sql_ms": {"p50": 0.61, "p95": 1.2, "max": 1.2}},
+        "control": {"attempted": 2, "completed": 1, "refused": 0, "busy": 1, "retries": 0, "completed_per_s": 807.24, "wall_ms": {"p50": 0.859, "p95": 1.239, "max": 1.239}, "reservation_sql_ms": null},
+        "building": {"attempted": 12, "completed": 12, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 321.94, "wall_ms": {"p50": 1.164, "p95": 24.72, "max": 24.72}, "reservation_sql_ms": {"p50": 0.02, "p95": 0.07, "max": 0.07}},
+        "steady": {"attempted": 12, "completed": 12, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 786.81, "wall_ms": {"p50": 1.267, "p95": 1.78, "max": 1.78}, "reservation_sql_ms": {"p50": 0.02, "p95": 0.29, "max": 0.29}}
+      }
+    },
+    {
+      "workers": 4,
+      "pragmas": {"foreign_keys": 1, "journal_mode": "delete", "synchronous": 2, "busy_timeout": 60000, "page_size": 4096},
+      "integrity": {
+        "messages": 50168,
+        "tags": 168,
+        "attachments": 48,
+        "linked_files": 48,
+        "read_markers": 4,
+        "past_members": 20000,
+        "rejoin_requests": 20000,
+        "members": 5,
+        "remaining_participants": 1,
+        "remaining_messages": 0,
+        "remaining_reactions": 0,
+        "control_writes": 1,
+        "pending_migrations": [],
+        "orphans": 0,
+        "sqlite": "ok"
+      },
+      "retry": {"attempts": 2, "ms": 31.443},
+      "writes_overlapping_migrator": 36,
+      "writes_overlapping_index_ddl": 36,
+      "index_ddl_ms": {"trial_participants_active_idx": 209.99, "trial_join_requests_page_idx": 21.96},
+      "stages": {
+        "migrate": {"attempted": 1, "completed": 1, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 4.26, "wall_ms": {"p50": 234.896, "p95": 234.896, "max": 234.896}, "reservation_sql_ms": null},
+        "capacity": {"attempted": 4, "completed": 1, "refused": 3, "busy": 0, "retries": 0, "completed_per_s": 26.09, "wall_ms": {"p50": 15.912, "p95": 38.087, "max": 38.087}, "reservation_sql_ms": {"p50": 14.205, "p95": 35.64, "max": 35.64}},
+        "send": {"attempted": 48, "completed": 48, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 254.84, "wall_ms": {"p50": 1.411, "p95": 58.222, "max": 149.583}, "reservation_sql_ms": null},
+        "media": {"attempted": 48, "completed": 48, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 254.88, "wall_ms": {"p50": 2.065, "p95": 3.378, "max": 3.721}, "reservation_sql_ms": {"p50": 0.03, "p95": 0.05, "max": 0.06}},
+        "remove": {"attempted": 4, "completed": 4, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 178.27, "wall_ms": {"p50": 8.656, "p95": 22.139, "max": 22.139}, "reservation_sql_ms": {"p50": 6.275, "p95": 19.58, "max": 19.58}},
+        "control": {"attempted": 4, "completed": 1, "refused": 0, "busy": 3, "retries": 0, "completed_per_s": 452.71, "wall_ms": {"p50": 1.0, "p95": 2.013, "max": 2.013}, "reservation_sql_ms": null},
+        "building": {"attempted": 36, "completed": 36, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 246.81, "wall_ms": {"p50": 1.579, "p95": 78.275, "max": 129.215}, "reservation_sql_ms": {"p50": 0.03, "p95": 56.9, "max": 108.36}},
+        "steady": {"attempted": 36, "completed": 36, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 467.26, "wall_ms": {"p50": 1.53, "p95": 21.298, "max": 58.953}, "reservation_sql_ms": {"p50": 0.03, "p95": 19.36, "max": 56.47}}
+      }
+    },
+    {
+      "workers": 4,
+      "pragmas": {"foreign_keys": 1, "journal_mode": "wal", "synchronous": 2, "busy_timeout": 60000, "page_size": 4096},
+      "integrity": {
+        "messages": 50168,
+        "tags": 168,
+        "attachments": 48,
+        "linked_files": 48,
+        "read_markers": 4,
+        "past_members": 20000,
+        "rejoin_requests": 20000,
+        "members": 5,
+        "remaining_participants": 1,
+        "remaining_messages": 0,
+        "remaining_reactions": 0,
+        "control_writes": 1,
+        "pending_migrations": [],
+        "orphans": 0,
+        "sqlite": "ok"
+      },
+      "retry": {"attempts": 2, "ms": 32.472},
+      "writes_overlapping_migrator": 36,
+      "writes_overlapping_index_ddl": 36,
+      "index_ddl_ms": {"trial_participants_active_idx": 144.12, "trial_join_requests_page_idx": 18.78},
+      "stages": {
+        "migrate": {"attempted": 1, "completed": 1, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 6.06, "wall_ms": {"p50": 164.98, "p95": 164.98, "max": 164.98}, "reservation_sql_ms": null},
+        "capacity": {"attempted": 4, "completed": 1, "refused": 3, "busy": 0, "retries": 0, "completed_per_s": 45.61, "wall_ms": {"p50": 8.986, "p95": 21.925, "max": 21.925}, "reservation_sql_ms": {"p50": 6.375, "p95": 19.81, "max": 19.81}},
+        "send": {"attempted": 48, "completed": 48, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 281.3, "wall_ms": {"p50": 1.336, "p95": 22.181, "max": 108.171}, "reservation_sql_ms": null},
+        "media": {"attempted": 48, "completed": 48, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 280.7, "wall_ms": {"p50": 2.246, "p95": 21.29, "max": 37.469}, "reservation_sql_ms": {"p50": 0.02, "p95": 19.32, "max": 35.33}},
+        "remove": {"attempted": 4, "completed": 4, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 368.65, "wall_ms": {"p50": 3.566, "p95": 10.684, "max": 10.684}, "reservation_sql_ms": {"p50": 2.305, "p95": 9.1, "max": 9.1}},
+        "control": {"attempted": 4, "completed": 1, "refused": 0, "busy": 3, "retries": 0, "completed_per_s": 738.89, "wall_ms": {"p50": 1.01, "p95": 1.201, "max": 1.201}, "reservation_sql_ms": null},
+        "building": {"attempted": 36, "completed": 36, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 296.39, "wall_ms": {"p50": 1.448, "p95": 84.77, "max": 105.555}, "reservation_sql_ms": {"p50": 0.02, "p95": 82.48, "max": 83.15}},
+        "steady": {"attempted": 36, "completed": 36, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 291.65, "wall_ms": {"p50": 1.565, "p95": 22.234, "max": 105.949}, "reservation_sql_ms": {"p50": 0.02, "p95": 20.5, "max": 104.15}}
+      }
+    },
+    {
+      "workers": 8,
+      "pragmas": {"foreign_keys": 1, "journal_mode": "delete", "synchronous": 2, "busy_timeout": 60000, "page_size": 4096},
+      "integrity": {
+        "messages": 50360,
+        "tags": 360,
+        "attachments": 96,
+        "linked_files": 96,
+        "read_markers": 8,
+        "past_members": 20000,
+        "rejoin_requests": 20000,
+        "members": 9,
+        "remaining_participants": 1,
+        "remaining_messages": 0,
+        "remaining_reactions": 0,
+        "control_writes": 1,
+        "pending_migrations": [],
+        "orphans": 0,
+        "sqlite": "ok"
+      },
+      "retry": {"attempts": 2, "ms": 32.171},
       "writes_overlapping_migrator": 62,
       "writes_overlapping_index_ddl": 62,
-      "index_ddl_ms": {
-        "trial_participants_active_idx": 587.57,
-        "trial_join_requests_page_idx": 21.56
-      },
+      "index_ddl_ms": {"trial_participants_active_idx": 346.96, "trial_join_requests_page_idx": 14.9},
       "stages": {
-        "migrate": {
-          "attempted": 1,
-          "completed": 1,
-          "refused": 0,
-          "busy": 0,
-          "retries": 0,
-          "completed_per_s": 1.64,
-          "wall_ms": {
-            "p50": 610.875,
-            "p95": 610.875,
-            "max": 610.875
-          },
-          "reservation_sql_ms": null
-        },
-        "capacity": {
-          "attempted": 8,
-          "completed": 1,
-          "refused": 7,
-          "busy": 0,
-          "retries": 0,
-          "completed_per_s": 11.43,
-          "wall_ms": {
-            "p50": 10.331,
-            "p95": 79.403,
-            "max": 79.403
-          },
-          "reservation_sql_ms": {
-            "p50": 7.125,
-            "p95": 45.5,
-            "max": 45.5
-          }
-        },
-        "send": {
-          "attempted": 96,
-          "completed": 96,
-          "refused": 0,
-          "busy": 0,
-          "retries": 0,
-          "completed_per_s": 221.52,
-          "wall_ms": {
-            "p50": 1.323,
-            "p95": 138.32,
-            "max": 358.04
-          },
-          "reservation_sql_ms": null
-        },
-        "media": {
-          "attempted": 96,
-          "completed": 96,
-          "refused": 0,
-          "busy": 0,
-          "retries": 0,
-          "completed_per_s": 222.05,
-          "wall_ms": {
-            "p50": 2.359,
-            "p95": 13.671,
-            "max": 206.256
-          },
-          "reservation_sql_ms": {
-            "p50": 0.02,
-            "p95": 9.25,
-            "max": 199.83
-          }
-        },
-        "remove": {
-          "attempted": 8,
-          "completed": 8,
-          "refused": 0,
-          "busy": 0,
-          "retries": 0,
-          "completed_per_s": 67.17,
-          "wall_ms": {
-            "p50": 19.067,
-            "p95": 118.698,
-            "max": 118.698
-          },
-          "reservation_sql_ms": {
-            "p50": 14.925,
-            "p95": 88.7,
-            "max": 88.7
-          }
-        },
-        "control": {
-          "attempted": 8,
-          "completed": 1,
-          "refused": 0,
-          "busy": 7,
-          "retries": 0,
-          "completed_per_s": 37.75,
-          "wall_ms": {
-            "p50": 13.106,
-            "p95": 25.465,
-            "max": 25.465
-          },
-          "reservation_sql_ms": null
-        },
-        "building": {
-          "attempted": 84,
-          "completed": 84,
-          "refused": 0,
-          "busy": 0,
-          "retries": 0,
-          "completed_per_s": 101.29,
-          "wall_ms": {
-            "p50": 3.871,
-            "p95": 222.298,
-            "max": 784.09
-          },
-          "reservation_sql_ms": {
-            "p50": 0.02,
-            "p95": 190.06,
-            "max": 752.06
-          }
-        },
-        "steady": {
-          "attempted": 84,
-          "completed": 84,
-          "refused": 0,
-          "busy": 0,
-          "retries": 0,
-          "completed_per_s": 273.39,
-          "wall_ms": {
-            "p50": 1.567,
-            "p95": 93.976,
-            "max": 222.536
-          },
-          "reservation_sql_ms": {
-            "p50": 0.02,
-            "p95": 92.25,
-            "max": 192.79
-          }
-        }
+        "migrate": {"attempted": 1, "completed": 1, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 2.74, "wall_ms": {"p50": 364.629, "p95": 364.629, "max": 364.629}, "reservation_sql_ms": null},
+        "capacity": {"attempted": 8, "completed": 1, "refused": 7, "busy": 0, "retries": 0, "completed_per_s": 7.39, "wall_ms": {"p50": 46.894, "p95": 135.142, "max": 135.142}, "reservation_sql_ms": {"p50": 45.455, "p95": 133.18, "max": 133.18}},
+        "send": {"attempted": 96, "completed": 96, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 140.57, "wall_ms": {"p50": 1.797, "p95": 110.585, "max": 543.227}, "reservation_sql_ms": null},
+        "media": {"attempted": 96, "completed": 96, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 140.44, "wall_ms": {"p50": 2.642, "p95": 21.99, "max": 85.256}, "reservation_sql_ms": {"p50": 0.03, "p95": 9.29, "max": 82.26}},
+        "remove": {"attempted": 8, "completed": 8, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 68.9, "wall_ms": {"p50": 29.745, "p95": 115.79, "max": 115.79}, "reservation_sql_ms": {"p50": 26.97, "p95": 108.4, "max": 108.4}},
+        "control": {"attempted": 8, "completed": 1, "refused": 0, "busy": 7, "retries": 0, "completed_per_s": 115.13, "wall_ms": {"p50": 2.478, "p95": 7.707, "max": 7.707}, "reservation_sql_ms": null},
+        "building": {"attempted": 84, "completed": 84, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 145.08, "wall_ms": {"p50": 1.405, "p95": 123.912, "max": 561.573}, "reservation_sql_ms": {"p50": 0.025, "p95": 106.37, "max": 538.64}},
+        "steady": {"attempted": 84, "completed": 84, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 411.48, "wall_ms": {"p50": 1.42, "p95": 58.335, "max": 187.814}, "reservation_sql_ms": {"p50": 0.02, "p95": 56.48, "max": 185.49}}
+      }
+    },
+    {
+      "workers": 8,
+      "pragmas": {"foreign_keys": 1, "journal_mode": "wal", "synchronous": 2, "busy_timeout": 60000, "page_size": 4096},
+      "integrity": {
+        "messages": 50360,
+        "tags": 360,
+        "attachments": 96,
+        "linked_files": 96,
+        "read_markers": 8,
+        "past_members": 20000,
+        "rejoin_requests": 20000,
+        "members": 9,
+        "remaining_participants": 1,
+        "remaining_messages": 0,
+        "remaining_reactions": 0,
+        "control_writes": 1,
+        "pending_migrations": [],
+        "orphans": 0,
+        "sqlite": "ok"
+      },
+      "retry": {"attempts": 2, "ms": 31.836},
+      "writes_overlapping_migrator": 26,
+      "writes_overlapping_index_ddl": 26,
+      "index_ddl_ms": {"trial_participants_active_idx": 160.45, "trial_join_requests_page_idx": 17.88},
+      "stages": {
+        "migrate": {"attempted": 1, "completed": 1, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 5.53, "wall_ms": {"p50": 180.676, "p95": 180.676, "max": 180.676}, "reservation_sql_ms": null},
+        "capacity": {"attempted": 8, "completed": 1, "refused": 7, "busy": 0, "retries": 0, "completed_per_s": 9.04, "wall_ms": {"p50": 28.963, "p95": 109.948, "max": 109.948}, "reservation_sql_ms": {"p50": 27.255, "p95": 107.42, "max": 107.42}},
+        "send": {"attempted": 96, "completed": 96, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 315.77, "wall_ms": {"p50": 1.176, "p95": 37.093, "max": 84.108}, "reservation_sql_ms": null},
+        "media": {"attempted": 96, "completed": 96, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 314.81, "wall_ms": {"p50": 2.061, "p95": 83.504, "max": 239.835}, "reservation_sql_ms": {"p50": 0.02, "p95": 81.36, "max": 236.3}},
+        "remove": {"attempted": 8, "completed": 8, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 72.64, "wall_ms": {"p50": 16.826, "p95": 109.578, "max": 109.578}, "reservation_sql_ms": {"p50": 14.46, "p95": 83.64, "max": 83.64}},
+        "control": {"attempted": 8, "completed": 1, "refused": 0, "busy": 7, "retries": 0, "completed_per_s": 36.67, "wall_ms": {"p50": 16.844, "p95": 27.054, "max": 27.054}, "reservation_sql_ms": null},
+        "building": {"attempted": 84, "completed": 84, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 133.76, "wall_ms": {"p50": 1.496, "p95": 223.388, "max": 598.519}, "reservation_sql_ms": {"p50": 0.02, "p95": 199.33, "max": 572.07}},
+        "steady": {"attempted": 84, "completed": 84, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 578.03, "wall_ms": {"p50": 0.983, "p95": 37.458, "max": 135.525}, "reservation_sql_ms": {"p50": 0.02, "p95": 35.87, "max": 133.81}}
       }
     }
   ],
@@ -3108,5 +660,747 @@
     "2026_12_25_000002_add_wirechat_performance_indexes",
     "2026_12_25_000003_add_wirechat_lookup_indexes",
     "2026_12_26_000002_add_wirechat_group_lookup_indexes"
-  ]
+  ],
+  "lookup_indexes_sha256": "e9e3f9fb5634ff31326f3a666f6ebf4e89b8d3a95ccc67d5c64a603694d74cf6",
+  "earlier": {
+    "repetitions": 3,
+    "database": "Private new SQLite file per run, transaction mode DEFERRED, package prefix trial_, empty host prefix.",
+    "workload": "One migrator adds the Phase 07 indexes while N-1 writers send. All N processes then compete for one group place, send, attach, mark read and remove participants.",
+    "sampling": "Per-run wall ms. Median, nearest-rank p95 and maximum. Throughput divides successes by first start to last finish of that stage.",
+    "overlap": "Writer API intervals intersecting the entire migration call or at least one CREATE INDEX call. Neither measures exact lock ownership.",
+    "exact_lock_wait_ms": null,
+    "reservation_sql_ms": "Elapsed SQL time for the successful outer zero-row write, including lock acquisition. Excludes failed attempts.",
+    "retry": "Two connections after each run. A 25 ms timeout forces attempt one to fail. The competing reservation is released before attempt two.",
+    "runs": [
+      {
+        "workers": 2,
+        "pragmas": {"foreign_keys": 1, "journal_mode": "delete", "synchronous": 2, "busy_timeout": 60000, "page_size": 4096},
+        "integrity": {
+          "messages": 50072,
+          "tags": 72,
+          "attachments": 24,
+          "linked_files": 24,
+          "read_markers": 2,
+          "past_members": 20000,
+          "rejoin_requests": 20000,
+          "members": 3,
+          "remaining_participants": 1,
+          "remaining_messages": 0,
+          "remaining_reactions": 0,
+          "control_writes": 1,
+          "pending_migrations": [],
+          "orphans": 0,
+          "sqlite": "ok"
+        },
+        "retry": {"attempts": 2, "ms": 31.39},
+        "writes_overlapping_migrator": 2,
+        "writes_overlapping_index_ddl": 2,
+        "index_ddl_ms": {"trial_participants_active_idx": 28.94, "trial_join_requests_page_idx": 18.73},
+        "stages": {
+          "migrate": {"attempted": 1, "completed": 1, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 20.3, "wall_ms": {"p50": 49.264, "p95": 49.264, "max": 49.264}, "reservation_sql_ms": null},
+          "capacity": {"attempted": 2, "completed": 1, "refused": 1, "busy": 0, "retries": 0, "completed_per_s": 88.27, "wall_ms": {"p50": 8.483, "p95": 11.016, "max": 11.016}, "reservation_sql_ms": {"p50": 4.46, "p95": 8.89, "max": 8.89}},
+          "send": {"attempted": 24, "completed": 24, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 233.39, "wall_ms": {"p50": 1.552, "p95": 3.794, "max": 55.975}, "reservation_sql_ms": null},
+          "media": {"attempted": 24, "completed": 24, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 235.62, "wall_ms": {"p50": 2.314, "p95": 3.765, "max": 4.612}, "reservation_sql_ms": {"p50": 0.03, "p95": 0.05, "max": 0.09}},
+          "remove": {"attempted": 2, "completed": 2, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 265.91, "wall_ms": {"p50": 5.166, "p95": 7.251, "max": 7.251}, "reservation_sql_ms": {"p50": 1.775, "p95": 3.52, "max": 3.52}},
+          "control": {"attempted": 2, "completed": 1, "refused": 0, "busy": 1, "retries": 0, "completed_per_s": 387.05, "wall_ms": {"p50": 1.739, "p95": 2.387, "max": 2.387}, "reservation_sql_ms": null},
+          "building": {"attempted": 12, "completed": 12, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 162.86, "wall_ms": {"p50": 1.672, "p95": 36.67, "max": 36.67}, "reservation_sql_ms": {"p50": 0.025, "p95": 34.92, "max": 34.92}},
+          "steady": {"attempted": 12, "completed": 12, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 594.55, "wall_ms": {"p50": 1.552, "p95": 2.286, "max": 2.286}, "reservation_sql_ms": {"p50": 0.025, "p95": 0.05, "max": 0.05}}
+        }
+      },
+      {
+        "workers": 2,
+        "pragmas": {"foreign_keys": 1, "journal_mode": "wal", "synchronous": 2, "busy_timeout": 60000, "page_size": 4096},
+        "integrity": {
+          "messages": 50072,
+          "tags": 72,
+          "attachments": 24,
+          "linked_files": 24,
+          "read_markers": 2,
+          "past_members": 20000,
+          "rejoin_requests": 20000,
+          "members": 3,
+          "remaining_participants": 1,
+          "remaining_messages": 0,
+          "remaining_reactions": 0,
+          "control_writes": 1,
+          "pending_migrations": [],
+          "orphans": 0,
+          "sqlite": "ok"
+        },
+        "retry": {"attempts": 2, "ms": 32.652},
+        "writes_overlapping_migrator": 8,
+        "writes_overlapping_index_ddl": 2,
+        "index_ddl_ms": {"trial_participants_active_idx": 88.99, "trial_join_requests_page_idx": 17.24},
+        "stages": {
+          "migrate": {"attempted": 1, "completed": 1, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 8.54, "wall_ms": {"p50": 117.116, "p95": 117.116, "max": 117.116}, "reservation_sql_ms": null},
+          "capacity": {"attempted": 2, "completed": 1, "refused": 1, "busy": 0, "retries": 0, "completed_per_s": 168.26, "wall_ms": {"p50": 5.07, "p95": 5.676, "max": 5.676}, "reservation_sql_ms": {"p50": 1.775, "p95": 3.54, "max": 3.54}},
+          "send": {"attempted": 24, "completed": 24, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 238.09, "wall_ms": {"p50": 1.078, "p95": 6.989, "max": 31.252}, "reservation_sql_ms": null},
+          "media": {"attempted": 24, "completed": 24, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 238.77, "wall_ms": {"p50": 2.037, "p95": 18.326, "max": 42.483}, "reservation_sql_ms": {"p50": 0.02, "p95": 0.31, "max": 41.04}},
+          "remove": {"attempted": 2, "completed": 2, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 259.54, "wall_ms": {"p50": 4.216, "p95": 7.578, "max": 7.578}, "reservation_sql_ms": {"p50": 0.585, "p95": 1.16, "max": 1.16}},
+          "control": {"attempted": 2, "completed": 1, "refused": 0, "busy": 1, "retries": 0, "completed_per_s": 294.39, "wall_ms": {"p50": 1.909, "p95": 3.397, "max": 3.397}, "reservation_sql_ms": null},
+          "building": {"attempted": 12, "completed": 12, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 97.48, "wall_ms": {"p50": 1.33, "p95": 67.098, "max": 67.098}, "reservation_sql_ms": {"p50": 0.02, "p95": 40.9, "max": 40.9}},
+          "steady": {"attempted": 12, "completed": 12, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 1006.23, "wall_ms": {"p50": 0.953, "p95": 1.365, "max": 1.365}, "reservation_sql_ms": {"p50": 0.01, "p95": 0.02, "max": 0.02}}
+        }
+      },
+      {
+        "workers": 4,
+        "pragmas": {"foreign_keys": 1, "journal_mode": "delete", "synchronous": 2, "busy_timeout": 60000, "page_size": 4096},
+        "integrity": {
+          "messages": 50168,
+          "tags": 168,
+          "attachments": 48,
+          "linked_files": 48,
+          "read_markers": 4,
+          "past_members": 20000,
+          "rejoin_requests": 20000,
+          "members": 5,
+          "remaining_participants": 1,
+          "remaining_messages": 0,
+          "remaining_reactions": 0,
+          "control_writes": 1,
+          "pending_migrations": [],
+          "orphans": 0,
+          "sqlite": "ok"
+        },
+        "retry": {"attempts": 2, "ms": 33.346},
+        "writes_overlapping_migrator": 12,
+        "writes_overlapping_index_ddl": 12,
+        "index_ddl_ms": {"trial_participants_active_idx": 45.19, "trial_join_requests_page_idx": 14.51},
+        "stages": {
+          "migrate": {"attempted": 1, "completed": 1, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 16.23, "wall_ms": {"p50": 61.609, "p95": 61.609, "max": 61.609}, "reservation_sql_ms": null},
+          "capacity": {"attempted": 4, "completed": 1, "refused": 3, "busy": 0, "retries": 0, "completed_per_s": 44.11, "wall_ms": {"p50": 7.83, "p95": 22.512, "max": 22.512}, "reservation_sql_ms": {"p50": 6.295, "p95": 19.76, "max": 19.76}},
+          "send": {"attempted": 48, "completed": 48, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 156.95, "wall_ms": {"p50": 1.702, "p95": 145.797, "max": 203.194}, "reservation_sql_ms": null},
+          "media": {"attempted": 48, "completed": 48, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 156.95, "wall_ms": {"p50": 2.519, "p95": 12.396, "max": 44.521}, "reservation_sql_ms": {"p50": 0.03, "p95": 3.74, "max": 39.26}},
+          "remove": {"attempted": 4, "completed": 4, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 185.24, "wall_ms": {"p50": 12.314, "p95": 21.536, "max": 21.536}, "reservation_sql_ms": {"p50": 6.61, "p95": 19.51, "max": 19.51}},
+          "control": {"attempted": 4, "completed": 1, "refused": 0, "busy": 3, "retries": 0, "completed_per_s": 355.13, "wall_ms": {"p50": 1.194, "p95": 2.469, "max": 2.469}, "reservation_sql_ms": null},
+          "building": {"attempted": 36, "completed": 36, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 196.92, "wall_ms": {"p50": 1.532, "p95": 108.948, "max": 162.024}, "reservation_sql_ms": {"p50": 0.03, "p95": 87.84, "max": 139.62}},
+          "steady": {"attempted": 36, "completed": 36, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 423.72, "wall_ms": {"p50": 1.498, "p95": 41.514, "max": 62.692}, "reservation_sql_ms": {"p50": 0.03, "p95": 39.07, "max": 60.62}}
+        }
+      },
+      {
+        "workers": 4,
+        "pragmas": {"foreign_keys": 1, "journal_mode": "wal", "synchronous": 2, "busy_timeout": 60000, "page_size": 4096},
+        "integrity": {
+          "messages": 50168,
+          "tags": 168,
+          "attachments": 48,
+          "linked_files": 48,
+          "read_markers": 4,
+          "past_members": 20000,
+          "rejoin_requests": 20000,
+          "members": 5,
+          "remaining_participants": 1,
+          "remaining_messages": 0,
+          "remaining_reactions": 0,
+          "control_writes": 1,
+          "pending_migrations": [],
+          "orphans": 0,
+          "sqlite": "ok"
+        },
+        "retry": {"attempts": 2, "ms": 33.532},
+        "writes_overlapping_migrator": 36,
+        "writes_overlapping_index_ddl": 36,
+        "index_ddl_ms": {"trial_participants_active_idx": 138.95, "trial_join_requests_page_idx": 28.77},
+        "stages": {
+          "migrate": {"attempted": 1, "completed": 1, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 5.88, "wall_ms": {"p50": 169.958, "p95": 169.958, "max": 169.958}, "reservation_sql_ms": null},
+          "capacity": {"attempted": 4, "completed": 1, "refused": 3, "busy": 0, "retries": 0, "completed_per_s": 23.52, "wall_ms": {"p50": 19.296, "p95": 40.983, "max": 40.983}, "reservation_sql_ms": {"p50": 14.915, "p95": 36.35, "max": 36.35}},
+          "send": {"attempted": 48, "completed": 48, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 96.86, "wall_ms": {"p50": 2.593, "p95": 95.965, "max": 408.135}, "reservation_sql_ms": null},
+          "media": {"attempted": 48, "completed": 48, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 96.29, "wall_ms": {"p50": 4.642, "p95": 72.528, "max": 131.698}, "reservation_sql_ms": {"p50": 0.03, "p95": 6.52, "max": 128.21}},
+          "remove": {"attempted": 4, "completed": 4, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 479.5, "wall_ms": {"p50": 1.94, "p95": 8.045, "max": 8.045}, "reservation_sql_ms": {"p50": 0.645, "p95": 4.06, "max": 4.06}},
+          "control": {"attempted": 4, "completed": 1, "refused": 0, "busy": 3, "retries": 0, "completed_per_s": 433.45, "wall_ms": {"p50": 1.135, "p95": 2.307, "max": 2.307}, "reservation_sql_ms": null},
+          "building": {"attempted": 36, "completed": 36, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 287.51, "wall_ms": {"p50": 1.366, "p95": 65.188, "max": 108.379}, "reservation_sql_ms": {"p50": 0.02, "p95": 44.12, "max": 85.44}},
+          "steady": {"attempted": 36, "completed": 36, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 447.75, "wall_ms": {"p50": 1.405, "p95": 38.407, "max": 58.49}, "reservation_sql_ms": {"p50": 0.02, "p95": 37.04, "max": 56.85}}
+        }
+      },
+      {
+        "workers": 8,
+        "pragmas": {"foreign_keys": 1, "journal_mode": "delete", "synchronous": 2, "busy_timeout": 60000, "page_size": 4096},
+        "integrity": {
+          "messages": 50360,
+          "tags": 360,
+          "attachments": 96,
+          "linked_files": 96,
+          "read_markers": 8,
+          "past_members": 20000,
+          "rejoin_requests": 20000,
+          "members": 9,
+          "remaining_participants": 1,
+          "remaining_messages": 0,
+          "remaining_reactions": 0,
+          "control_writes": 1,
+          "pending_migrations": [],
+          "orphans": 0,
+          "sqlite": "ok"
+        },
+        "retry": {"attempts": 2, "ms": 34.242},
+        "writes_overlapping_migrator": 37,
+        "writes_overlapping_index_ddl": 37,
+        "index_ddl_ms": {"trial_participants_active_idx": 116.02, "trial_join_requests_page_idx": 12.46},
+        "stages": {
+          "migrate": {"attempted": 1, "completed": 1, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 7.66, "wall_ms": {"p50": 130.536, "p95": 130.536, "max": 130.536}, "reservation_sql_ms": null},
+          "capacity": {"attempted": 8, "completed": 1, "refused": 7, "busy": 0, "retries": 0, "completed_per_s": 8.95, "wall_ms": {"p50": 29.11, "p95": 111.424, "max": 111.424}, "reservation_sql_ms": {"p50": 27.415, "p95": 109.51, "max": 109.51}},
+          "send": {"attempted": 96, "completed": 96, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 136.73, "wall_ms": {"p50": 1.727, "p95": 248.329, "max": 656.66}, "reservation_sql_ms": null},
+          "media": {"attempted": 96, "completed": 96, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 137.0, "wall_ms": {"p50": 2.481, "p95": 5.388, "max": 8.277}, "reservation_sql_ms": {"p50": 0.03, "p95": 0.05, "max": 0.13}},
+          "remove": {"attempted": 8, "completed": 8, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 51.43, "wall_ms": {"p50": 31.089, "p95": 155.219, "max": 155.219}, "reservation_sql_ms": {"p50": 27.7, "p95": 119.46, "max": 119.46}},
+          "control": {"attempted": 8, "completed": 1, "refused": 0, "busy": 7, "retries": 0, "completed_per_s": 40.71, "wall_ms": {"p50": 8.68, "p95": 18.644, "max": 18.644}, "reservation_sql_ms": null},
+          "building": {"attempted": 84, "completed": 84, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 123.29, "wall_ms": {"p50": 1.736, "p95": 121.463, "max": 664.507}, "reservation_sql_ms": {"p50": 0.03, "p95": 115.99, "max": 643.91}},
+          "steady": {"attempted": 84, "completed": 84, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 393.93, "wall_ms": {"p50": 1.428, "p95": 38.37, "max": 190.894}, "reservation_sql_ms": {"p50": 0.02, "p95": 36.23, "max": 188.78}}
+        }
+      },
+      {
+        "workers": 8,
+        "pragmas": {"foreign_keys": 1, "journal_mode": "wal", "synchronous": 2, "busy_timeout": 60000, "page_size": 4096},
+        "integrity": {
+          "messages": 50360,
+          "tags": 360,
+          "attachments": 96,
+          "linked_files": 96,
+          "read_markers": 8,
+          "past_members": 20000,
+          "rejoin_requests": 20000,
+          "members": 9,
+          "remaining_participants": 1,
+          "remaining_messages": 0,
+          "remaining_reactions": 0,
+          "control_writes": 1,
+          "pending_migrations": [],
+          "orphans": 0,
+          "sqlite": "ok"
+        },
+        "retry": {"attempts": 2, "ms": 30.777},
+        "writes_overlapping_migrator": 84,
+        "writes_overlapping_index_ddl": 84,
+        "index_ddl_ms": {"trial_participants_active_idx": 458.36, "trial_join_requests_page_idx": 43.95},
+        "stages": {
+          "migrate": {"attempted": 1, "completed": 1, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 1.98, "wall_ms": {"p50": 505.419, "p95": 505.419, "max": 505.419}, "reservation_sql_ms": null},
+          "capacity": {"attempted": 8, "completed": 1, "refused": 7, "busy": 0, "retries": 0, "completed_per_s": 15.63, "wall_ms": {"p50": 20.309, "p95": 63.136, "max": 63.136}, "reservation_sql_ms": {"p50": 18.68, "p95": 61.48, "max": 61.48}},
+          "send": {"attempted": 96, "completed": 96, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 269.52, "wall_ms": {"p50": 0.975, "p95": 88.43, "max": 252.487}, "reservation_sql_ms": null},
+          "media": {"attempted": 96, "completed": 96, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 269.11, "wall_ms": {"p50": 1.517, "p95": 14.128, "max": 240.876}, "reservation_sql_ms": {"p50": 0.02, "p95": 8.49, "max": 238.29}},
+          "remove": {"attempted": 8, "completed": 8, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 140.56, "wall_ms": {"p50": 9.97, "p95": 56.744, "max": 56.744}, "reservation_sql_ms": {"p50": 8.765, "p95": 55.46, "max": 55.46}},
+          "control": {"attempted": 8, "completed": 1, "refused": 0, "busy": 7, "retries": 0, "completed_per_s": 576.06, "wall_ms": {"p50": 1.109, "p95": 1.546, "max": 1.546}, "reservation_sql_ms": null},
+          "building": {"attempted": 84, "completed": 84, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 219.1, "wall_ms": {"p50": 1.118, "p95": 104.59, "max": 367.601}, "reservation_sql_ms": {"p50": 0.02, "p95": 83.69, "max": 342.99}},
+          "steady": {"attempted": 84, "completed": 84, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 533.53, "wall_ms": {"p50": 0.993, "p95": 43.619, "max": 144.04}, "reservation_sql_ms": {"p50": 0.02, "p95": 41.08, "max": 142.73}}
+        }
+      },
+      {
+        "workers": 2,
+        "pragmas": {"foreign_keys": 1, "journal_mode": "wal", "synchronous": 2, "busy_timeout": 60000, "page_size": 4096},
+        "integrity": {
+          "messages": 50072,
+          "tags": 72,
+          "attachments": 24,
+          "linked_files": 24,
+          "read_markers": 2,
+          "past_members": 20000,
+          "rejoin_requests": 20000,
+          "members": 3,
+          "remaining_participants": 1,
+          "remaining_messages": 0,
+          "remaining_reactions": 0,
+          "control_writes": 1,
+          "pending_migrations": [],
+          "orphans": 0,
+          "sqlite": "ok"
+        },
+        "retry": {"attempts": 2, "ms": 49.658},
+        "writes_overlapping_migrator": 12,
+        "writes_overlapping_index_ddl": 12,
+        "index_ddl_ms": {"trial_participants_active_idx": 47.85, "trial_join_requests_page_idx": 20.68},
+        "stages": {
+          "migrate": {"attempted": 1, "completed": 1, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 14.2, "wall_ms": {"p50": 70.442, "p95": 70.442, "max": 70.442}, "reservation_sql_ms": null},
+          "capacity": {"attempted": 2, "completed": 1, "refused": 1, "busy": 0, "retries": 0, "completed_per_s": 171.98, "wall_ms": {"p50": 4.838, "p95": 5.815, "max": 5.815}, "reservation_sql_ms": {"p50": 1.765, "p95": 3.5, "max": 3.5}},
+          "send": {"attempted": 24, "completed": 24, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 351.67, "wall_ms": {"p50": 0.852, "p95": 1.421, "max": 27.946}, "reservation_sql_ms": null},
+          "media": {"attempted": 24, "completed": 24, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 351.54, "wall_ms": {"p50": 1.298, "p95": 5.723, "max": 10.031}, "reservation_sql_ms": {"p50": 0.02, "p95": 0.03, "max": 0.03}},
+          "remove": {"attempted": 2, "completed": 2, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 839.82, "wall_ms": {"p50": 1.72, "p95": 2.2, "max": 2.2}, "reservation_sql_ms": {"p50": 0.625, "p95": 1.24, "max": 1.24}},
+          "control": {"attempted": 2, "completed": 1, "refused": 0, "busy": 1, "retries": 0, "completed_per_s": 773.99, "wall_ms": {"p50": 0.817, "p95": 1.292, "max": 1.292}, "reservation_sql_ms": null},
+          "building": {"attempted": 12, "completed": 12, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 311.82, "wall_ms": {"p50": 1.068, "p95": 24.08, "max": 24.08}, "reservation_sql_ms": {"p50": 0.015, "p95": 0.13, "max": 0.13}},
+          "steady": {"attempted": 12, "completed": 12, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 942.01, "wall_ms": {"p50": 0.904, "p95": 1.847, "max": 1.847}, "reservation_sql_ms": {"p50": 0.015, "p95": 0.24, "max": 0.24}}
+        }
+      },
+      {
+        "workers": 2,
+        "pragmas": {"foreign_keys": 1, "journal_mode": "delete", "synchronous": 2, "busy_timeout": 60000, "page_size": 4096},
+        "integrity": {
+          "messages": 50072,
+          "tags": 72,
+          "attachments": 24,
+          "linked_files": 24,
+          "read_markers": 2,
+          "past_members": 20000,
+          "rejoin_requests": 20000,
+          "members": 3,
+          "remaining_participants": 1,
+          "remaining_messages": 0,
+          "remaining_reactions": 0,
+          "control_writes": 1,
+          "pending_migrations": [],
+          "orphans": 0,
+          "sqlite": "ok"
+        },
+        "retry": {"attempts": 2, "ms": 34.57},
+        "writes_overlapping_migrator": 1,
+        "writes_overlapping_index_ddl": 1,
+        "index_ddl_ms": {"trial_participants_active_idx": 28.77, "trial_join_requests_page_idx": 31.59},
+        "stages": {
+          "migrate": {"attempted": 1, "completed": 1, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 15.86, "wall_ms": {"p50": 63.041, "p95": 63.041, "max": 63.041}, "reservation_sql_ms": null},
+          "capacity": {"attempted": 2, "completed": 1, "refused": 1, "busy": 0, "retries": 0, "completed_per_s": 183.8, "wall_ms": {"p50": 4.94, "p95": 5.236, "max": 5.236}, "reservation_sql_ms": {"p50": 1.825, "p95": 3.62, "max": 3.62}},
+          "send": {"attempted": 24, "completed": 24, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 169.39, "wall_ms": {"p50": 1.896, "p95": 7.535, "max": 80.186}, "reservation_sql_ms": null},
+          "media": {"attempted": 24, "completed": 24, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 168.39, "wall_ms": {"p50": 2.705, "p95": 7.135, "max": 7.234}, "reservation_sql_ms": {"p50": 0.03, "p95": 0.05, "max": 0.05}},
+          "remove": {"attempted": 2, "completed": 2, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 385.97, "wall_ms": {"p50": 3.161, "p95": 4.2, "max": 4.2}, "reservation_sql_ms": {"p50": 1.2, "p95": 2.38, "max": 2.38}},
+          "control": {"attempted": 2, "completed": 1, "refused": 0, "busy": 1, "retries": 0, "completed_per_s": 221.72, "wall_ms": {"p50": 2.765, "p95": 3.399, "max": 3.399}, "reservation_sql_ms": null},
+          "building": {"attempted": 12, "completed": 12, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 95.99, "wall_ms": {"p50": 1.855, "p95": 104.444, "max": 104.444}, "reservation_sql_ms": {"p50": 0.03, "p95": 70.9, "max": 70.9}},
+          "steady": {"attempted": 12, "completed": 12, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 514.82, "wall_ms": {"p50": 1.659, "p95": 3.466, "max": 3.466}, "reservation_sql_ms": {"p50": 0.03, "p95": 0.04, "max": 0.04}}
+        }
+      },
+      {
+        "workers": 4,
+        "pragmas": {"foreign_keys": 1, "journal_mode": "wal", "synchronous": 2, "busy_timeout": 60000, "page_size": 4096},
+        "integrity": {
+          "messages": 50168,
+          "tags": 168,
+          "attachments": 48,
+          "linked_files": 48,
+          "read_markers": 4,
+          "past_members": 20000,
+          "rejoin_requests": 20000,
+          "members": 5,
+          "remaining_participants": 1,
+          "remaining_messages": 0,
+          "remaining_reactions": 0,
+          "control_writes": 1,
+          "pending_migrations": [],
+          "orphans": 0,
+          "sqlite": "ok"
+        },
+        "retry": {"attempts": 2, "ms": 33.249},
+        "writes_overlapping_migrator": 28,
+        "writes_overlapping_index_ddl": 28,
+        "index_ddl_ms": {"trial_participants_active_idx": 130, "trial_join_requests_page_idx": 22.39},
+        "stages": {
+          "migrate": {"attempted": 1, "completed": 1, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 6.5, "wall_ms": {"p50": 153.746, "p95": 153.746, "max": 153.746}, "reservation_sql_ms": null},
+          "capacity": {"attempted": 4, "completed": 1, "refused": 3, "busy": 0, "retries": 0, "completed_per_s": 45.0, "wall_ms": {"p50": 8.243, "p95": 22.029, "max": 22.029}, "reservation_sql_ms": {"p50": 6.33, "p95": 20.13, "max": 20.13}},
+          "send": {"attempted": 48, "completed": 48, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 385.6, "wall_ms": {"p50": 0.738, "p95": 34.419, "max": 83.387}, "reservation_sql_ms": null},
+          "media": {"attempted": 48, "completed": 48, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 387.36, "wall_ms": {"p50": 1.218, "p95": 4.057, "max": 59.258}, "reservation_sql_ms": {"p50": 0.01, "p95": 1.16, "max": 57.43}},
+          "remove": {"attempted": 4, "completed": 4, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 384.1, "wall_ms": {"p50": 4.241, "p95": 10.414, "max": 10.414}, "reservation_sql_ms": {"p50": 2.35, "p95": 9.15, "max": 9.15}},
+          "control": {"attempted": 4, "completed": 1, "refused": 0, "busy": 3, "retries": 0, "completed_per_s": 855.22, "wall_ms": {"p50": 0.792, "p95": 1.169, "max": 1.169}, "reservation_sql_ms": null},
+          "building": {"attempted": 36, "completed": 36, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 196.34, "wall_ms": {"p50": 1.067, "p95": 87.217, "max": 115.087}, "reservation_sql_ms": {"p50": 0.02, "p95": 60.04, "max": 111.38}},
+          "steady": {"attempted": 36, "completed": 36, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 679.91, "wall_ms": {"p50": 1.002, "p95": 21.033, "max": 36.158}, "reservation_sql_ms": {"p50": 0.02, "p95": 19.57, "max": 35.1}}
+        }
+      },
+      {
+        "workers": 4,
+        "pragmas": {"foreign_keys": 1, "journal_mode": "delete", "synchronous": 2, "busy_timeout": 60000, "page_size": 4096},
+        "integrity": {
+          "messages": 50168,
+          "tags": 168,
+          "attachments": 48,
+          "linked_files": 48,
+          "read_markers": 4,
+          "past_members": 20000,
+          "rejoin_requests": 20000,
+          "members": 5,
+          "remaining_participants": 1,
+          "remaining_messages": 0,
+          "remaining_reactions": 0,
+          "control_writes": 1,
+          "pending_migrations": [],
+          "orphans": 0,
+          "sqlite": "ok"
+        },
+        "retry": {"attempts": 2, "ms": 33.427},
+        "writes_overlapping_migrator": 25,
+        "writes_overlapping_index_ddl": 16,
+        "index_ddl_ms": {"trial_participants_active_idx": 90.75, "trial_join_requests_page_idx": 15.27},
+        "stages": {
+          "migrate": {"attempted": 1, "completed": 1, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 7.41, "wall_ms": {"p50": 134.91, "p95": 134.91, "max": 134.91}, "reservation_sql_ms": null},
+          "capacity": {"attempted": 4, "completed": 1, "refused": 3, "busy": 0, "retries": 0, "completed_per_s": 25.39, "wall_ms": {"p50": 15.997, "p95": 39.205, "max": 39.205}, "reservation_sql_ms": {"p50": 14.095, "p95": 36.79, "max": 36.79}},
+          "send": {"attempted": 48, "completed": 48, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 168.49, "wall_ms": {"p50": 1.753, "p95": 74.513, "max": 243.611}, "reservation_sql_ms": null},
+          "media": {"attempted": 48, "completed": 48, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 168.83, "wall_ms": {"p50": 2.539, "p95": 8.438, "max": 30.595}, "reservation_sql_ms": {"p50": 0.03, "p95": 0.69, "max": 26.65}},
+          "remove": {"attempted": 4, "completed": 4, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 176.73, "wall_ms": {"p50": 8.748, "p95": 22.591, "max": 22.591}, "reservation_sql_ms": {"p50": 6.26, "p95": 20.21, "max": 20.21}},
+          "control": {"attempted": 4, "completed": 1, "refused": 0, "busy": 3, "retries": 0, "completed_per_s": 479.2, "wall_ms": {"p50": 0.77, "p95": 2.039, "max": 2.039}, "reservation_sql_ms": null},
+          "building": {"attempted": 36, "completed": 36, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 203.96, "wall_ms": {"p50": 1.633, "p95": 81.273, "max": 160.41}, "reservation_sql_ms": {"p50": 0.03, "p95": 56.13, "max": 136.55}},
+          "steady": {"attempted": 36, "completed": 36, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 199.88, "wall_ms": {"p50": 2.236, "p95": 43.86, "max": 138.481}, "reservation_sql_ms": {"p50": 0.03, "p95": 42.13, "max": 103.63}}
+        }
+      },
+      {
+        "workers": 8,
+        "pragmas": {"foreign_keys": 1, "journal_mode": "wal", "synchronous": 2, "busy_timeout": 60000, "page_size": 4096},
+        "integrity": {
+          "messages": 50360,
+          "tags": 360,
+          "attachments": 96,
+          "linked_files": 96,
+          "read_markers": 8,
+          "past_members": 20000,
+          "rejoin_requests": 20000,
+          "members": 9,
+          "remaining_participants": 1,
+          "remaining_messages": 0,
+          "remaining_reactions": 0,
+          "control_writes": 1,
+          "pending_migrations": [],
+          "orphans": 0,
+          "sqlite": "ok"
+        },
+        "retry": {"attempts": 2, "ms": 30.939},
+        "writes_overlapping_migrator": 62,
+        "writes_overlapping_index_ddl": 62,
+        "index_ddl_ms": {"trial_participants_active_idx": 247.97, "trial_join_requests_page_idx": 19.69},
+        "stages": {
+          "migrate": {"attempted": 1, "completed": 1, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 3.71, "wall_ms": {"p50": 269.379, "p95": 269.379, "max": 269.379}, "reservation_sql_ms": null},
+          "capacity": {"attempted": 8, "completed": 1, "refused": 7, "busy": 0, "retries": 0, "completed_per_s": 8.88, "wall_ms": {"p50": 29.803, "p95": 111.355, "max": 111.355}, "reservation_sql_ms": {"p50": 27.335, "p95": 109.22, "max": 109.22}},
+          "send": {"attempted": 96, "completed": 96, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 390.6, "wall_ms": {"p50": 0.892, "p95": 82.198, "max": 162.064}, "reservation_sql_ms": null},
+          "media": {"attempted": 96, "completed": 96, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 396.36, "wall_ms": {"p50": 1.47, "p95": 12.418, "max": 85.123}, "reservation_sql_ms": {"p50": 0.02, "p95": 9.26, "max": 82.77}},
+          "remove": {"attempted": 8, "completed": 8, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 94.42, "wall_ms": {"p50": 16.419, "p95": 84.152, "max": 84.152}, "reservation_sql_ms": {"p50": 14.74, "p95": 83.09, "max": 83.09}},
+          "control": {"attempted": 8, "completed": 1, "refused": 0, "busy": 7, "retries": 0, "completed_per_s": 131.03, "wall_ms": {"p50": 3.176, "p95": 6.31, "max": 6.31}, "reservation_sql_ms": null},
+          "building": {"attempted": 84, "completed": 84, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 155.57, "wall_ms": {"p50": 1.029, "p95": 102.928, "max": 482.13}, "reservation_sql_ms": {"p50": 0.02, "p95": 82.2, "max": 440.76}},
+          "steady": {"attempted": 84, "completed": 84, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 564.57, "wall_ms": {"p50": 1.021, "p95": 37.395, "max": 114.122}, "reservation_sql_ms": {"p50": 0.01, "p95": 35.92, "max": 112.15}}
+        }
+      },
+      {
+        "workers": 8,
+        "pragmas": {"foreign_keys": 1, "journal_mode": "delete", "synchronous": 2, "busy_timeout": 60000, "page_size": 4096},
+        "integrity": {
+          "messages": 50360,
+          "tags": 360,
+          "attachments": 96,
+          "linked_files": 96,
+          "read_markers": 8,
+          "past_members": 20000,
+          "rejoin_requests": 20000,
+          "members": 9,
+          "remaining_participants": 1,
+          "remaining_messages": 0,
+          "remaining_reactions": 0,
+          "control_writes": 1,
+          "pending_migrations": [],
+          "orphans": 0,
+          "sqlite": "ok"
+        },
+        "retry": {"attempts": 2, "ms": 38.384},
+        "writes_overlapping_migrator": 18,
+        "writes_overlapping_index_ddl": 18,
+        "index_ddl_ms": {"trial_participants_active_idx": 48.81, "trial_join_requests_page_idx": 15.02},
+        "stages": {
+          "migrate": {"attempted": 1, "completed": 1, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 15.14, "wall_ms": {"p50": 66.034, "p95": 66.034, "max": 66.034}, "reservation_sql_ms": null},
+          "capacity": {"attempted": 8, "completed": 1, "refused": 7, "busy": 0, "retries": 0, "completed_per_s": 5.71, "wall_ms": {"p50": 57.947, "p95": 174.885, "max": 174.885}, "reservation_sql_ms": {"p50": 49.32, "p95": 149.12, "max": 149.12}},
+          "send": {"attempted": 96, "completed": 96, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 74.4, "wall_ms": {"p50": 2.824, "p95": 302.981, "max": 991.362}, "reservation_sql_ms": null},
+          "media": {"attempted": 96, "completed": 96, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 75.13, "wall_ms": {"p50": 4.105, "p95": 60.108, "max": 824.235}, "reservation_sql_ms": {"p50": 0.04, "p95": 57.16, "max": 799.24}},
+          "remove": {"attempted": 8, "completed": 8, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 68.53, "wall_ms": {"p50": 32.515, "p95": 116.162, "max": 116.162}, "reservation_sql_ms": {"p50": 29.64, "p95": 112.68, "max": 112.68}},
+          "control": {"attempted": 8, "completed": 1, "refused": 0, "busy": 7, "retries": 0, "completed_per_s": 49.71, "wall_ms": {"p50": 9.636, "p95": 18.074, "max": 18.074}, "reservation_sql_ms": null},
+          "building": {"attempted": 84, "completed": 84, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 116.12, "wall_ms": {"p50": 2.132, "p95": 198.904, "max": 697.37}, "reservation_sql_ms": {"p50": 0.03, "p95": 153.45, "max": 668.63}},
+          "steady": {"attempted": 84, "completed": 84, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 272.23, "wall_ms": {"p50": 2.293, "p95": 83.975, "max": 247.98}, "reservation_sql_ms": {"p50": 0.03, "p95": 82.11, "max": 240.34}}
+        }
+      },
+      {
+        "workers": 2,
+        "pragmas": {"foreign_keys": 1, "journal_mode": "delete", "synchronous": 2, "busy_timeout": 60000, "page_size": 4096},
+        "integrity": {
+          "messages": 50072,
+          "tags": 72,
+          "attachments": 24,
+          "linked_files": 24,
+          "read_markers": 2,
+          "past_members": 20000,
+          "rejoin_requests": 20000,
+          "members": 3,
+          "remaining_participants": 1,
+          "remaining_messages": 0,
+          "remaining_reactions": 0,
+          "control_writes": 1,
+          "pending_migrations": [],
+          "orphans": 0,
+          "sqlite": "ok"
+        },
+        "retry": {"attempts": 2, "ms": 33.683},
+        "writes_overlapping_migrator": 12,
+        "writes_overlapping_index_ddl": 12,
+        "index_ddl_ms": {"trial_participants_active_idx": 67.55, "trial_join_requests_page_idx": 13.71},
+        "stages": {
+          "migrate": {"attempted": 1, "completed": 1, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 11.95, "wall_ms": {"p50": 83.702, "p95": 83.702, "max": 83.702}, "reservation_sql_ms": null},
+          "capacity": {"attempted": 2, "completed": 1, "refused": 1, "busy": 0, "retries": 0, "completed_per_s": 161.39, "wall_ms": {"p50": 5.186, "p95": 5.904, "max": 5.904}, "reservation_sql_ms": {"p50": 1.865, "p95": 3.68, "max": 3.68}},
+          "send": {"attempted": 24, "completed": 24, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 168.18, "wall_ms": {"p50": 1.412, "p95": 34.836, "max": 103.109}, "reservation_sql_ms": null},
+          "media": {"attempted": 24, "completed": 24, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 166.44, "wall_ms": {"p50": 2.016, "p95": 4.269, "max": 11.647}, "reservation_sql_ms": {"p50": 0.03, "p95": 0.14, "max": 1.79}},
+          "remove": {"attempted": 2, "completed": 2, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 403.45, "wall_ms": {"p50": 2.179, "p95": 2.203, "max": 2.203}, "reservation_sql_ms": {"p50": 0.035, "p95": 0.04, "max": 0.04}},
+          "control": {"attempted": 2, "completed": 1, "refused": 0, "busy": 1, "retries": 0, "completed_per_s": 176.67, "wall_ms": {"p50": 4.086, "p95": 5.107, "max": 5.107}, "reservation_sql_ms": null},
+          "building": {"attempted": 12, "completed": 12, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 285.02, "wall_ms": {"p50": 1.312, "p95": 27.374, "max": 27.374}, "reservation_sql_ms": {"p50": 0.025, "p95": 0.04, "max": 0.04}},
+          "steady": {"attempted": 12, "completed": 12, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 608.06, "wall_ms": {"p50": 1.562, "p95": 2.439, "max": 2.439}, "reservation_sql_ms": {"p50": 0.025, "p95": 0.29, "max": 0.29}}
+        }
+      },
+      {
+        "workers": 2,
+        "pragmas": {"foreign_keys": 1, "journal_mode": "wal", "synchronous": 2, "busy_timeout": 60000, "page_size": 4096},
+        "integrity": {
+          "messages": 50072,
+          "tags": 72,
+          "attachments": 24,
+          "linked_files": 24,
+          "read_markers": 2,
+          "past_members": 20000,
+          "rejoin_requests": 20000,
+          "members": 3,
+          "remaining_participants": 1,
+          "remaining_messages": 0,
+          "remaining_reactions": 0,
+          "control_writes": 1,
+          "pending_migrations": [],
+          "orphans": 0,
+          "sqlite": "ok"
+        },
+        "retry": {"attempts": 2, "ms": 32.034},
+        "writes_overlapping_migrator": 12,
+        "writes_overlapping_index_ddl": 12,
+        "index_ddl_ms": {"trial_participants_active_idx": 69.67, "trial_join_requests_page_idx": 26.67},
+        "stages": {
+          "migrate": {"attempted": 1, "completed": 1, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 8.47, "wall_ms": {"p50": 118.032, "p95": 118.032, "max": 118.032}, "reservation_sql_ms": null},
+          "capacity": {"attempted": 2, "completed": 1, "refused": 1, "busy": 0, "retries": 0, "completed_per_s": 133.59, "wall_ms": {"p50": 6.588, "p95": 7.399, "max": 7.399}, "reservation_sql_ms": {"p50": 2.475, "p95": 4.87, "max": 4.87}},
+          "send": {"attempted": 24, "completed": 24, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 199.19, "wall_ms": {"p50": 1.315, "p95": 3.823, "max": 77.274}, "reservation_sql_ms": null},
+          "media": {"attempted": 24, "completed": 24, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 198.4, "wall_ms": {"p50": 2.284, "p95": 4.126, "max": 12.026}, "reservation_sql_ms": {"p50": 0.02, "p95": 0.03, "max": 0.03}},
+          "remove": {"attempted": 2, "completed": 2, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 905.03, "wall_ms": {"p50": 1.76, "p95": 2.178, "max": 2.178}, "reservation_sql_ms": {"p50": 0.72, "p95": 1.42, "max": 1.42}},
+          "control": {"attempted": 2, "completed": 1, "refused": 0, "busy": 1, "retries": 0, "completed_per_s": 894.75, "wall_ms": {"p50": 0.781, "p95": 0.824, "max": 0.824}, "reservation_sql_ms": null},
+          "building": {"attempted": 12, "completed": 12, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 237.7, "wall_ms": {"p50": 2.112, "p95": 27.197, "max": 27.197}, "reservation_sql_ms": {"p50": 0.02, "p95": 0.03, "max": 0.03}},
+          "steady": {"attempted": 12, "completed": 12, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 230.39, "wall_ms": {"p50": 1.826, "p95": 21.25, "max": 21.25}, "reservation_sql_ms": {"p50": 0.025, "p95": 1.13, "max": 1.13}}
+        }
+      },
+      {
+        "workers": 4,
+        "pragmas": {"foreign_keys": 1, "journal_mode": "delete", "synchronous": 2, "busy_timeout": 60000, "page_size": 4096},
+        "integrity": {
+          "messages": 50168,
+          "tags": 168,
+          "attachments": 48,
+          "linked_files": 48,
+          "read_markers": 4,
+          "past_members": 20000,
+          "rejoin_requests": 20000,
+          "members": 5,
+          "remaining_participants": 1,
+          "remaining_messages": 0,
+          "remaining_reactions": 0,
+          "control_writes": 1,
+          "pending_migrations": [],
+          "orphans": 0,
+          "sqlite": "ok"
+        },
+        "retry": {"attempts": 2, "ms": 32.605},
+        "writes_overlapping_migrator": 25,
+        "writes_overlapping_index_ddl": 25,
+        "index_ddl_ms": {"trial_participants_active_idx": 116.88, "trial_join_requests_page_idx": 16.96},
+        "stages": {
+          "migrate": {"attempted": 1, "completed": 1, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 7.35, "wall_ms": {"p50": 135.976, "p95": 135.976, "max": 135.976}, "reservation_sql_ms": null},
+          "capacity": {"attempted": 4, "completed": 1, "refused": 3, "busy": 0, "retries": 0, "completed_per_s": 33.2, "wall_ms": {"p50": 13.774, "p95": 30.034, "max": 30.034}, "reservation_sql_ms": {"p50": 10.965, "p95": 27.74, "max": 27.74}},
+          "send": {"attempted": 48, "completed": 48, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 109.21, "wall_ms": {"p50": 2.644, "p95": 84.08, "max": 368.419}, "reservation_sql_ms": null},
+          "media": {"attempted": 48, "completed": 48, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 110.91, "wall_ms": {"p50": 3.74, "p95": 15.105, "max": 151.169}, "reservation_sql_ms": {"p50": 0.03, "p95": 9.53, "max": 138.7}},
+          "remove": {"attempted": 4, "completed": 4, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 94.11, "wall_ms": {"p50": 17.168, "p95": 42.006, "max": 42.006}, "reservation_sql_ms": {"p50": 11.825, "p95": 38.33, "max": 38.33}},
+          "control": {"attempted": 4, "completed": 1, "refused": 0, "busy": 3, "retries": 0, "completed_per_s": 236.79, "wall_ms": {"p50": 2.131, "p95": 4.223, "max": 4.223}, "reservation_sql_ms": null},
+          "building": {"attempted": 36, "completed": 36, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 154.82, "wall_ms": {"p50": 2.125, "p95": 79.21, "max": 210.105}, "reservation_sql_ms": {"p50": 0.03, "p95": 56.14, "max": 186.22}},
+          "steady": {"attempted": 36, "completed": 36, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 417.8, "wall_ms": {"p50": 1.917, "p95": 26.193, "max": 62.347}, "reservation_sql_ms": {"p50": 0.03, "p95": 23.6, "max": 59.07}}
+        }
+      },
+      {
+        "workers": 4,
+        "pragmas": {"foreign_keys": 1, "journal_mode": "wal", "synchronous": 2, "busy_timeout": 60000, "page_size": 4096},
+        "integrity": {
+          "messages": 50168,
+          "tags": 168,
+          "attachments": 48,
+          "linked_files": 48,
+          "read_markers": 4,
+          "past_members": 20000,
+          "rejoin_requests": 20000,
+          "members": 5,
+          "remaining_participants": 1,
+          "remaining_messages": 0,
+          "remaining_reactions": 0,
+          "control_writes": 1,
+          "pending_migrations": [],
+          "orphans": 0,
+          "sqlite": "ok"
+        },
+        "retry": {"attempts": 2, "ms": 42.226},
+        "writes_overlapping_migrator": 25,
+        "writes_overlapping_index_ddl": 25,
+        "index_ddl_ms": {"trial_participants_active_idx": 103.95, "trial_join_requests_page_idx": 83.26},
+        "stages": {
+          "migrate": {"attempted": 1, "completed": 1, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 5.03, "wall_ms": {"p50": 198.941, "p95": 198.941, "max": 198.941}, "reservation_sql_ms": null},
+          "capacity": {"attempted": 4, "completed": 1, "refused": 3, "busy": 0, "retries": 0, "completed_per_s": 61.72, "wall_ms": {"p50": 7.332, "p95": 15.168, "max": 15.168}, "reservation_sql_ms": {"p50": 5.22, "p95": 11.98, "max": 11.98}},
+          "send": {"attempted": 48, "completed": 48, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 311.64, "wall_ms": {"p50": 1.443, "p95": 28.492, "max": 89.207}, "reservation_sql_ms": null},
+          "media": {"attempted": 48, "completed": 48, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 303.41, "wall_ms": {"p50": 1.792, "p95": 21.531, "max": 43.716}, "reservation_sql_ms": {"p50": 0.02, "p95": 19.73, "max": 40.69}},
+          "remove": {"attempted": 4, "completed": 4, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 394.28, "wall_ms": {"p50": 3.761, "p95": 9.556, "max": 9.556}, "reservation_sql_ms": {"p50": 0.68, "p95": 5.65, "max": 5.65}},
+          "control": {"attempted": 4, "completed": 1, "refused": 0, "busy": 3, "retries": 0, "completed_per_s": 145.55, "wall_ms": {"p50": 4.889, "p95": 5.334, "max": 5.334}, "reservation_sql_ms": null},
+          "building": {"attempted": 36, "completed": 36, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 149.31, "wall_ms": {"p50": 1.299, "p95": 73.309, "max": 229.969}, "reservation_sql_ms": {"p50": 0.02, "p95": 42.5, "max": 201.01}},
+          "steady": {"attempted": 36, "completed": 36, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 663.42, "wall_ms": {"p50": 1.242, "p95": 21.427, "max": 38.24}, "reservation_sql_ms": {"p50": 0.02, "p95": 19.63, "max": 36.29}}
+        }
+      },
+      {
+        "workers": 8,
+        "pragmas": {"foreign_keys": 1, "journal_mode": "delete", "synchronous": 2, "busy_timeout": 60000, "page_size": 4096},
+        "integrity": {
+          "messages": 50360,
+          "tags": 360,
+          "attachments": 96,
+          "linked_files": 96,
+          "read_markers": 8,
+          "past_members": 20000,
+          "rejoin_requests": 20000,
+          "members": 9,
+          "remaining_participants": 1,
+          "remaining_messages": 0,
+          "remaining_reactions": 0,
+          "control_writes": 1,
+          "pending_migrations": [],
+          "orphans": 0,
+          "sqlite": "ok"
+        },
+        "retry": {"attempts": 2, "ms": 38.675},
+        "writes_overlapping_migrator": 84,
+        "writes_overlapping_index_ddl": 84,
+        "index_ddl_ms": {"trial_participants_active_idx": 555.78, "trial_join_requests_page_idx": 13.68},
+        "stages": {
+          "migrate": {"attempted": 1, "completed": 1, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 1.75, "wall_ms": {"p50": 571.453, "p95": 571.453, "max": 571.453}, "reservation_sql_ms": null},
+          "capacity": {"attempted": 8, "completed": 1, "refused": 7, "busy": 0, "retries": 0, "completed_per_s": 21.98, "wall_ms": {"p50": 20.449, "p95": 44.059, "max": 44.059}, "reservation_sql_ms": {"p50": 16.04, "p95": 41.81, "max": 41.81}},
+          "send": {"attempted": 96, "completed": 96, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 46.68, "wall_ms": {"p50": 6.44, "p95": 257.746, "max": 1710.513}, "reservation_sql_ms": null},
+          "media": {"attempted": 96, "completed": 96, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 46.42, "wall_ms": {"p50": 10.815, "p95": 85.979, "max": 934.703}, "reservation_sql_ms": {"p50": 0.04, "p95": 54.89, "max": 903.23}},
+          "remove": {"attempted": 8, "completed": 8, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 36.48, "wall_ms": {"p50": 96.602, "p95": 218.774, "max": 218.774}, "reservation_sql_ms": {"p50": 77.985, "p95": 198.49, "max": 198.49}},
+          "control": {"attempted": 8, "completed": 1, "refused": 0, "busy": 7, "retries": 0, "completed_per_s": 68.77, "wall_ms": {"p50": 6.802, "p95": 14.515, "max": 14.515}, "reservation_sql_ms": null},
+          "building": {"attempted": 84, "completed": 84, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 166.55, "wall_ms": {"p50": 1.865, "p95": 144.779, "max": 483.643}, "reservation_sql_ms": {"p50": 0.03, "p95": 135.01, "max": 445.8}},
+          "steady": {"attempted": 84, "completed": 84, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 217.74, "wall_ms": {"p50": 1.76, "p95": 90.648, "max": 349.974}, "reservation_sql_ms": {"p50": 0.03, "p95": 86.83, "max": 347.04}}
+        }
+      },
+      {
+        "workers": 8,
+        "pragmas": {"foreign_keys": 1, "journal_mode": "wal", "synchronous": 2, "busy_timeout": 60000, "page_size": 4096},
+        "integrity": {
+          "messages": 50360,
+          "tags": 360,
+          "attachments": 96,
+          "linked_files": 96,
+          "read_markers": 8,
+          "past_members": 20000,
+          "rejoin_requests": 20000,
+          "members": 9,
+          "remaining_participants": 1,
+          "remaining_messages": 0,
+          "remaining_reactions": 0,
+          "control_writes": 1,
+          "pending_migrations": [],
+          "orphans": 0,
+          "sqlite": "ok"
+        },
+        "retry": {"attempts": 2, "ms": 31.637},
+        "writes_overlapping_migrator": 62,
+        "writes_overlapping_index_ddl": 62,
+        "index_ddl_ms": {"trial_participants_active_idx": 587.57, "trial_join_requests_page_idx": 21.56},
+        "stages": {
+          "migrate": {"attempted": 1, "completed": 1, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 1.64, "wall_ms": {"p50": 610.875, "p95": 610.875, "max": 610.875}, "reservation_sql_ms": null},
+          "capacity": {"attempted": 8, "completed": 1, "refused": 7, "busy": 0, "retries": 0, "completed_per_s": 11.43, "wall_ms": {"p50": 10.331, "p95": 79.403, "max": 79.403}, "reservation_sql_ms": {"p50": 7.125, "p95": 45.5, "max": 45.5}},
+          "send": {"attempted": 96, "completed": 96, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 221.52, "wall_ms": {"p50": 1.323, "p95": 138.32, "max": 358.04}, "reservation_sql_ms": null},
+          "media": {"attempted": 96, "completed": 96, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 222.05, "wall_ms": {"p50": 2.359, "p95": 13.671, "max": 206.256}, "reservation_sql_ms": {"p50": 0.02, "p95": 9.25, "max": 199.83}},
+          "remove": {"attempted": 8, "completed": 8, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 67.17, "wall_ms": {"p50": 19.067, "p95": 118.698, "max": 118.698}, "reservation_sql_ms": {"p50": 14.925, "p95": 88.7, "max": 88.7}},
+          "control": {"attempted": 8, "completed": 1, "refused": 0, "busy": 7, "retries": 0, "completed_per_s": 37.75, "wall_ms": {"p50": 13.106, "p95": 25.465, "max": 25.465}, "reservation_sql_ms": null},
+          "building": {"attempted": 84, "completed": 84, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 101.29, "wall_ms": {"p50": 3.871, "p95": 222.298, "max": 784.09}, "reservation_sql_ms": {"p50": 0.02, "p95": 190.06, "max": 752.06}},
+          "steady": {"attempted": 84, "completed": 84, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 273.39, "wall_ms": {"p50": 1.567, "p95": 93.976, "max": 222.536}, "reservation_sql_ms": {"p50": 0.02, "p95": 92.25, "max": 192.79}}
+        }
+      }
+    ],
+    "sqlite": "3.45.2",
+    "php": "8.6.0",
+    "laravel": "13.49.0",
+    "history": 50000,
+    "past_members": 20000,
+    "sends": 12,
+    "migrations": [
+      "2024_11_01_000001_create_wirechat_conversations_table",
+      "2024_11_01_000002_create_wirechat_attachments_table",
+      "2024_11_01_000003_create_wirechat_participants_table",
+      "2024_11_01_000004_create_wirechat_messages_table",
+      "2024_11_01_000006_create_wirechat_actions_table",
+      "2024_11_01_000007_create_wirechat_groups_table",
+      "2024_11_01_000008_create_wirechat_invites_table",
+      "2024_11_01_000009_create_wirechat_join_requests_table",
+      "2026_04_07_000001_create_wirechat_message_requests_table",
+      "2026_05_13_000001_create_wirechat_settings_table",
+      "2026_12_25_000001_create_wirechat_message_reactions_table",
+      "2026_12_25_000002_add_wirechat_performance_indexes",
+      "2026_12_25_000003_add_wirechat_lookup_indexes",
+      "2026_12_26_000002_add_wirechat_group_lookup_indexes"
+    ],
+    "lookup_indexes_sha256": "c6ae9f86fa2926757399c00d19f7ea489fba2eeb00e99ce56f717b7b5f73e31f"
+  },
+  "spot_checks": {
+    "lookup_indexes_sha256": "6744fc90e16930a3a0226ea65a98dbcc0d25e6bebc0c45573f2251136d665567",
+    "reason": "Smoke checks following host index collision and deferred COMMIT handling changes. Separate from both 18-run series.",
+    "runs": [
+      {
+        "workers": 2,
+        "pragmas": {"foreign_keys": 1, "journal_mode": "delete", "synchronous": 2, "busy_timeout": 60000, "page_size": 4096},
+        "integrity": {
+          "messages": 50072,
+          "tags": 72,
+          "attachments": 24,
+          "linked_files": 24,
+          "read_markers": 2,
+          "past_members": 20000,
+          "rejoin_requests": 20000,
+          "members": 3,
+          "remaining_participants": 1,
+          "remaining_messages": 0,
+          "remaining_reactions": 0,
+          "control_writes": 1,
+          "pending_migrations": [],
+          "orphans": 0,
+          "sqlite": "ok"
+        },
+        "retry": {"attempts": 2, "ms": 33.991},
+        "writes_overlapping_migrator": 12,
+        "writes_overlapping_index_ddl": 12,
+        "index_ddl_ms": {"trial_participants_active_idx": 71.57, "trial_join_requests_page_idx": 23.3},
+        "stages": {
+          "migrate": {"attempted": 1, "completed": 1, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 10.14, "wall_ms": {"p50": 98.571, "p95": 98.571, "max": 98.571}, "reservation_sql_ms": null},
+          "capacity": {"attempted": 2, "completed": 1, "refused": 1, "busy": 0, "retries": 0, "completed_per_s": 77.51, "wall_ms": {"p50": 10.162, "p95": 12.898, "max": 12.898}, "reservation_sql_ms": {"p50": 4.7, "p95": 9.35, "max": 9.35}},
+          "send": {"attempted": 24, "completed": 24, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 117.1, "wall_ms": {"p50": 2.877, "p95": 18.689, "max": 121.847}, "reservation_sql_ms": null},
+          "media": {"attempted": 24, "completed": 24, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 126.59, "wall_ms": {"p50": 4.08, "p95": 8.686, "max": 13.138}, "reservation_sql_ms": {"p50": 0.05, "p95": 0.07, "max": 0.07}},
+          "remove": {"attempted": 2, "completed": 2, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 274.47, "wall_ms": {"p50": 5.463, "p95": 7.058, "max": 7.058}, "reservation_sql_ms": {"p50": 1.8, "p95": 3.56, "max": 3.56}},
+          "control": {"attempted": 2, "completed": 1, "refused": 0, "busy": 1, "retries": 0, "completed_per_s": 337.17, "wall_ms": {"p50": 2.159, "p95": 2.966, "max": 2.966}, "reservation_sql_ms": null},
+          "building": {"attempted": 12, "completed": 12, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 203.59, "wall_ms": {"p50": 2.713, "p95": 29.361, "max": 29.361}, "reservation_sql_ms": {"p50": 0.04, "p95": 0.05, "max": 0.05}},
+          "steady": {"attempted": 12, "completed": 12, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 380.87, "wall_ms": {"p50": 2.629, "p95": 3.422, "max": 3.422}, "reservation_sql_ms": {"p50": 0.04, "p95": 0.35, "max": 0.35}}
+        }
+      },
+      {
+        "workers": 8,
+        "pragmas": {"foreign_keys": 1, "journal_mode": "wal", "synchronous": 2, "busy_timeout": 60000, "page_size": 4096},
+        "integrity": {
+          "messages": 50360,
+          "tags": 360,
+          "attachments": 96,
+          "linked_files": 96,
+          "read_markers": 8,
+          "past_members": 20000,
+          "rejoin_requests": 20000,
+          "members": 9,
+          "remaining_participants": 1,
+          "remaining_messages": 0,
+          "remaining_reactions": 0,
+          "control_writes": 1,
+          "pending_migrations": [],
+          "orphans": 0,
+          "sqlite": "ok"
+        },
+        "retry": {"attempts": 2, "ms": 33.928},
+        "writes_overlapping_migrator": 17,
+        "writes_overlapping_index_ddl": 17,
+        "index_ddl_ms": {"trial_participants_active_idx": 49.32, "trial_join_requests_page_idx": 23.4},
+        "stages": {
+          "migrate": {"attempted": 1, "completed": 1, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 13.19, "wall_ms": {"p50": 75.824, "p95": 75.824, "max": 75.824}, "reservation_sql_ms": null},
+          "capacity": {"attempted": 8, "completed": 1, "refused": 7, "busy": 0, "retries": 0, "completed_per_s": 9.02, "wall_ms": {"p50": 29.907, "p95": 109.767, "max": 109.767}, "reservation_sql_ms": {"p50": 27.87, "p95": 107.72, "max": 107.72}},
+          "send": {"attempted": 96, "completed": 96, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 273.99, "wall_ms": {"p50": 1.3, "p95": 83.484, "max": 134.907}, "reservation_sql_ms": null},
+          "media": {"attempted": 96, "completed": 96, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 272.78, "wall_ms": {"p50": 2.323, "p95": 59.149, "max": 189.15}, "reservation_sql_ms": {"p50": 0.025, "p95": 56.89, "max": 185.78}},
+          "remove": {"attempted": 8, "completed": 8, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 93.78, "wall_ms": {"p50": 16.41, "p95": 84.414, "max": 84.414}, "reservation_sql_ms": {"p50": 14.02, "p95": 83.07, "max": 83.07}},
+          "control": {"attempted": 8, "completed": 1, "refused": 0, "busy": 7, "retries": 0, "completed_per_s": 92.73, "wall_ms": {"p50": 6.944, "p95": 10.784, "max": 10.784}, "reservation_sql_ms": null},
+          "building": {"attempted": 84, "completed": 84, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 165.11, "wall_ms": {"p50": 1.578, "p95": 165.577, "max": 475.907}, "reservation_sql_ms": {"p50": 0.02, "p95": 138.32, "max": 446.89}},
+          "steady": {"attempted": 84, "completed": 84, "refused": 0, "busy": 0, "retries": 0, "completed_per_s": 559.45, "wall_ms": {"p50": 1.23, "p95": 36.731, "max": 136.385}, "reservation_sql_ms": {"p50": 0.02, "p95": 35.14, "max": 134.68}}
+        }
+      }
+    ]
+  }
 }

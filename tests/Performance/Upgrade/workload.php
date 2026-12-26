@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\User;
+use Illuminate\Database\QueryException;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
@@ -118,7 +119,26 @@ function seedHost(string $model): array
     Auth::setUser($u[8]);
     $dismissed = $u[8]->sendMessageRequestTo($u[2]);
     Auth::setUser($u[2]);
-    $dismissed->dismissMessageRequestFor($u[2], $u[2]);
+    $failure = null;
+    try {
+        DB::transaction(fn () => $dismissed->dismissMessageRequestFor($u[2], $u[2]));
+    } catch (QueryException $error) {
+        // v0.6.0 can issue a UUID comparison against a numeric action column.
+        // Keep the entire request pending and try the same action on current code.
+        if (getenv('FIXTURE_MODE') !== 'v060-uuid'
+            || ! in_array((string) $error->getCode(), ['22P02', '22007'], true)
+            || ! str_contains($error->getSql(), 'actionable_id')
+            || ! str_starts_with($error->getSql(), 'delete ')) {
+            throw $error;
+        }
+        $failure = (string) $error->getCode();
+        // The v0.6.0 deleting callback may already have set exists=false.
+        // Verify the database independently from that stale instance.
+        ensureFixture(DB::table(Wirechat::messageRequestModelTable())->where('sender_id', $u[8]->getKey())
+            ->where('conversation_id', $dismissed->getKey())->where('status', 'pending')->exists()
+            && DB::table(Wirechat::conversationModelTable())->where('id', $dismissed->getKey())->exists(),
+            'Failed request rollback');
+    }
     DB::table(Wirechat::settingModelTable())->insert([
         'owner_type' => $u[1]->getMorphClass(), 'owner_id' => $u[1]->getKey(), 'data' => '{"notifications":false}',
     ]);
@@ -139,6 +159,9 @@ function seedHost(string $model): array
         'soft_deleted' => DB::table(Wirechat::messageModelTable())->whereNotNull('deleted_at')->count(),
         'requests' => DB::table(Wirechat::messageRequestModelTable())->orderBy('status')->pluck('status')->all(),
     ];
+    if ($failure !== null) {
+        $seed['historical_dismissal_sqlstate'] = $failure;
+    }
 
     return ['seed' => $seed, 'logical' => logicalResults($model), 'catalog' => catalog()];
 }
@@ -196,6 +219,17 @@ function smoke(string $model): array
         'unread' => $chat->unreadMessages($u[2])->count(),
         'panel' => Wirechat::getDefaultPanel()->getId(),
     ];
+    if (getenv('FIXTURE_MODE') === 'v060-uuid' && DB::getDriverName() !== 'sqlite') {
+        $pending = Wirechat::messageRequestModelClass()::query()->where('sender_id', $u[8]->getKey())->where('status', 'pending')->first();
+        if ($pending !== null) {
+            $conversation = Wirechat::conversationModelClass()::findOrFail($pending->conversation_id);
+            $conversation->dismissMessageRequestFor($u[2], $u[2]);
+            ensureFixture(! DB::table(Wirechat::conversationModelTable())->where('id', $conversation->getKey())->exists()
+                && DB::table(Wirechat::messageRequestModelTable())->where('id', $pending->getKey())->whereNull('conversation_id')
+                    ->where('status', 'dismissed')->exists(), 'Current code failed to dismiss the old pending request');
+            $result['retried_dismissal'] = true;
+        }
+    }
     if (is_dir(resource_path('views/vendor/wirechat'))) {
         $view = app('view')->getFinder()->find('wirechat::livewire.chat.chat');
         $result['published_chat_view'] = str_starts_with($view, resource_path('views/vendor/wirechat/'));
@@ -244,7 +278,10 @@ function catalog(): array
 {
     $prefix = config('wirechat.table_prefix');
     $tables = $host = [];
-    foreach (Schema::getTableListing('main', false) as $table) {
+    $engine = DB::getDriverName();
+    $sqlite = $engine === 'sqlite';
+    $missing = 0;
+    foreach (Schema::getTableListing(Schema::getCurrentSchemaName(), false) as $table) {
         if (! str_starts_with($table, $prefix)) {
             $host[] = $table;
 
@@ -259,10 +296,22 @@ function catalog(): array
             $rows++;
         }
         $indexes = Schema::getIndexes($table);
+        $columns = Schema::getColumns($table);
+        $references = Schema::getForeignKeys($table);
+        if (! $sqlite) {
+            foreach ($references as $fk) {
+                ensureFixture(count($fk['columns']) === 1, 'Review new compound foreign key');
+                $missing += DB::table($table, 'child')
+                    ->leftJoin($fk['foreign_table'].' as parent', 'parent.'.$fk['foreign_columns'][0], '=', 'child.'.$fk['columns'][0])
+                    ->whereNotNull('child.'.$fk['columns'][0])->whereNull('parent.'.$fk['foreign_columns'][0])->count();
+            }
+        }
         $tables[substr($table, strlen($prefix))] = [
             'rows' => $rows, 'data' => hash_final($data), 'keys' => hash_final($keys),
-            'ddl' => hash('sha256', DB::scalar("select sql from sqlite_schema where name = ? and type = 'table'", [$table])),
-            'columns' => count(Schema::getColumns($table)), 'references' => count(Schema::getForeignKeys($table)),
+            'ddl' => hash('sha256', $sqlite
+                ? DB::scalar("select sql from sqlite_schema where name = ? and type = 'table'", [$table])
+                : json_encode([$columns, $references], JSON_THROW_ON_ERROR)),
+            'columns' => count($columns), 'references' => count($references),
             'primary' => count(array_filter($indexes, fn ($index) => $index['primary'])),
             'unique' => count(array_filter($indexes, fn ($index) => $index['unique'] && ! $index['primary'])),
             'indexes' => (object) array_column(array_filter($indexes, fn ($index) => ! $index['primary']), 'columns', 'name'),
@@ -272,11 +321,17 @@ function catalog(): array
     ksort($tables);
 
     return [
-        'sqlite' => DB::scalar('select sqlite_version()'), 'php' => PHP_VERSION, 'laravel' => app()->version(),
-        'foreign_keys' => DB::scalar('pragma foreign_keys'), 'foreign_key_violations' => count(DB::select('pragma foreign_key_check')),
-        'integrity' => DB::scalar('pragma integrity_check'), 'prefix' => $prefix,
+        $engine => DB::connection()->getServerVersion(), 'php' => PHP_VERSION, 'laravel' => app()->version(),
+        'foreign_keys' => $sqlite ? DB::scalar('pragma foreign_keys') : 1, // Checked in artisan.php before booting the command.
+        'foreign_key_violations' => $sqlite ? count(DB::select('pragma foreign_key_check')) : $missing,
+        'integrity' => $sqlite ? DB::scalar('pragma integrity_check') : ($missing === 0 ? 'ok' : 'orphans'),
+        'prefix' => $prefix,
         'tables' => $tables, 'host_tables' => $host, 'ledger' => DB::table('migrations')->orderBy('id')->get()->all(),
         'conversation_key_type' => Wirechat::conversationModel()->getKeyType(),
-        'marked' => DB::scalar("select count(*) from sqlite_schema where type='index' and sql like '%wirechat:v1:%'"),
+        'marked' => match ($engine) {
+            'sqlite' => DB::scalar("select count(*) from sqlite_schema where type='index' and sql like '%wirechat:v1:%'"),
+            'pgsql' => DB::scalar("select count(*) from pg_class where relkind='i' and obj_description(oid, 'pg_class') like 'wirechat:v1:%'"),
+            default => DB::scalar("select count(distinct table_name, index_name) from information_schema.statistics where table_schema=database() and index_comment like 'wirechat:v1:%'"),
+        },
     ];
 }

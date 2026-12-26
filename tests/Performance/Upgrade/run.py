@@ -76,7 +76,8 @@ def install(directory, legacy):
 
 
 class Host:
-    def __init__(self, path, vendor, mode):
+    def __init__(self, path, vendor, mode, server=None):
+        self.server = server
         self.path = path
         self.mode = "root" if mode.startswith("root") else mode
         self.ledger = []
@@ -110,6 +111,7 @@ class Host:
             "DB_CONNECTION": "sqlite", "DB_DATABASE": str(self.db), "DB_FOREIGN_KEYS": "true",
             "CACHE_STORE": "array", "QUEUE_CONNECTION": "sync", "SESSION_DRIVER": "array",
             "FILESYSTEM_DISK": "local", "BROADCAST_CONNECTION": "log", "LOG_CHANNEL": "stderr",
+            "FIXTURE_SERVER": json.dumps(self.server),
             "FIXTURE_MODE": self.mode, "FIXTURE_PREFIX": self.prefix,
             "FIXTURE_INODE": str(self.inode), "FIXTURE_LEDGER": json.dumps(self.ledger),
             **{f"APP_{name}_CACHE": str(cache / (name.lower() + ".php"))
@@ -117,7 +119,7 @@ class Host:
         }
         result = subprocess.run(["php", "artisan", action, *options], cwd=self.path, env=env,
                                 text=True, capture_output=True, timeout=120)
-        if result.returncode:
+        if result.returncode or re.search(r"^In .+ line [0-9]+:", result.stdout, re.M):
             raise RuntimeError(f"{self.path.name} {action} failed\n{result.stdout[:950]}\n{result.stderr[:1200]}")
         if action.startswith("probe:") or action in ("migrate", "migrate:rollback"):
             try:
@@ -127,7 +129,9 @@ class Host:
         return result.stdout
 
     def publish(self, target="migrations"):
-        self.artisan("vendor:publish", f"--tag=wirechat-{target}")
+        details = self.artisan("vendor:publish", f"--tag=wirechat-{target}")
+        if target == "config":
+            check((self.path / "config/wirechat.php").is_file(), f"Missing config after publication: {details[:500]}")
 
     def migrate(self, names, partial=False):
         paths = []
@@ -140,7 +144,7 @@ class Host:
         check([r["migration"] for r in summary["ledger"]] == self.ledger, "Unexpected migration sequence")
         self.prefix = summary["prefix"]
         check(summary["foreign_keys"] == 1 and not summary["foreign_key_violations"]
-              and summary["integrity"] == "ok", "SQLite integrity failure")
+              and summary["integrity"] == "ok", "Fixture integrity failure")
         return summary
 
     def rollback(self, count):
@@ -176,11 +180,11 @@ def summarize(catalog):
     }
 
 
-def exercise(base, current, previous, mode):
+def exercise(base, current, previous, mode, server=None):
     print(mode, file=sys.stderr)
     legacy = mode.startswith("v060")
     root = mode.startswith("root")
-    host = Host(base / mode, ROOT / "vendor" if root else previous if legacy else current, mode)
+    host = Host(base / mode, ROOT / "vendor" if root else previous if legacy else current, mode, server)
     result = {}
     if mode == "installer":
         host.artisan("wirechat:install")
@@ -256,7 +260,8 @@ def exercise(base, current, previous, mode):
     result["marked_after"] = final["marked"]
     result["prefix"] = final["prefix"]
     result["conversation_key_type"] = final["conversation_key_type"]
-    result["versions"] = {k: final[k] for k in ("sqlite", "php", "laravel")}
+    engine = server[0] if server else "sqlite"
+    result["versions"] = {k: final[k] for k in (engine, "php", "laravel")}
     result["preserved"] = compare(start, final)
     check(final == (host.migrate(PACKAGE + app) if result["applied"] else start),
           "Repeat migrate changed the schema, rows or ledger")

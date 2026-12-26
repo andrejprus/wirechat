@@ -3,8 +3,11 @@
 namespace Wirechat\Wirechat\Livewire\New;
 
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
+use League\Flysystem\FilesystemException;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\Validate;
+use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 use Livewire\WithFileUploads;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Http\Resources\WirechatUserResource;
@@ -110,60 +113,42 @@ class Group extends ModalComponent
         }
     }
 
-    // Add members to selectedMembers list
     public function addMember($id, string $class)
     {
-        try {
-            $model = $this->resolveGroupAddableSearchResult($id, $class);
-
-            if ($model) {
-                if (! $this->selectedMembers->contains(fn ($member) => (string) $member->getKey() === (string) $model->getKey() && $member->getMorphClass() === $model->getMorphClass())) {
-                    if (! $model->is(auth()->user()) && $this->memberCountWithOwner() >= $this->panel()->getMaxGroupMembers()) {
-                        $this->dispatch('show-member-limit-error');
-
-                        return;
-                    }
-
-                    $this->selectedMembers->push($model);
-                }
-            }
-        } catch (\Throwable $th) {
-
-            throw $th;
+        if (! $this->selectedMembers->contains(fn ($member) => $this->matchesPanelSearchResult($member, $id, $class))) {
+            $this->selectMember($id, $class);
         }
     }
 
-    // Remove Member from   selectedMembers list
     public function removeMember($id, string $class)
     {
-        // Filter out the member with the specified ID and class
         $this->selectedMembers = $this->selectedMembers
-            ->reject(fn ($member) => (string) $member->getKey() === (string) $id && $member->getMorphClass() === $class)
+            ->reject(fn ($member) => $this->matchesPanelSearchResult($member, $id, $class))
             ->values();
     }
 
     public function toggleMember($id, string $class)
     {
 
-        if ($this->selectedMembers->contains(fn ($member) => (string) $member->getKey() === (string) $id && $member->getMorphClass() === $class)) {
-            $this->selectedMembers = $this->selectedMembers
-                ->reject(fn ($member) => (string) $member->getKey() === (string) $id && $member->getMorphClass() === $class)
-                ->values();
+        if ($this->selectedMembers->contains(fn ($member) => $this->matchesPanelSearchResult($member, $id, $class))) {
+            $this->removeMember($id, $class);
 
             return;
         }
 
+        return $this->selectMember($id, $class);
+    }
+
+    private function selectMember($id, string $class)
+    {
         $model = $this->resolveGroupAddableSearchResult($id, $class);
 
         if ($model) {
-            // validte members count
             if (! $model->is(auth()->user()) && $this->memberCountWithOwner() >= $this->panel()->getMaxGroupMembers()) {
                 return $this->dispatch('show-member-limit-error');
             }
 
-            // Add member if they are not selected
             $this->selectedMembers->push($model);
-
         }
     }
 
@@ -175,18 +160,35 @@ class Group extends ModalComponent
 
     public function validateDetails()
     {
+        $this->validateGroupDetails();
+        $this->showAddMembers = true;
+    }
+
+    private function validateGroupDetails(): void
+    {
+        // Livewire restores a temporary file object even after the upload expires.
+        if ($this->photo instanceof TemporaryUploadedFile) {
+            try {
+                $available = $this->photo->exists();
+            } catch (FilesystemException $exception) {
+                report($exception);
+                $available = false;
+            }
+
+            if (! $available) {
+                $this->reset('photo');
+                throw ValidationException::withMessages(['photo' => __('wirechat::chat.labels.upload_failed')]);
+            }
+        }
 
         $this->validate();
-
-        // if validation passed then show members to true
-        $this->showAddMembers = true;
     }
 
     /** * Create group */
     public function create()
     {
 
-        $this->validate();
+        $this->validateGroupDetails();
 
         $this->loadSelectionPrivacy();
         foreach ($this->selectedMembers as $participant) {
@@ -259,6 +261,10 @@ class Group extends ModalComponent
 
     public function render()
     {
+        // A failed final upload must show its error on the details step.
+        if ($this->getErrorBag()->hasAny(['name', 'description', 'photo'])) {
+            $this->showAddMembers = false;
+        }
 
         return view('wirechat::livewire.new.group', [
             'maxGroupMembers' => $this->panel()->getMaxGroupMembers(),

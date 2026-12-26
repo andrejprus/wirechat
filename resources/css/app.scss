@@ -2,6 +2,11 @@
 @source '../views/**/*.blade.php';
 @source '../../app/Livewire/**/*.php';
 
+/*
+ * Theming: every `--wc-*` variable read as `var(--wc-name, default)` below is optional. The
+ * file never declares it, so a value set on `:root`, on a wrapper or on the element wins.
+ * `--_wc-*` variables are internal. See docs/DESIGN_SYSTEM.md for the list.
+ */
 @theme inline {
     --color-primary-50: var(--wc-primary-50);
     --color-primary-100: var(--wc-primary-100);
@@ -14,6 +19,17 @@
     --color-primary-800: var(--wc-primary-800);
     --color-primary-900: var(--wc-primary-900);
     --color-primary-950: var(--wc-primary-950);
+
+    /* The panel colours of @wirechatStyles as utilities: bg-wc-light-primary and so on. */
+    --color-wc-brand: var(--wc-brand-primary);
+    --color-wc-light-primary: var(--wc-light-primary);
+    --color-wc-light-secondary: var(--wc-light-secondary);
+    --color-wc-light-accent: var(--wc-light-accent);
+    --color-wc-light-border: var(--wc-light-border);
+    --color-wc-dark-primary: var(--wc-dark-primary);
+    --color-wc-dark-secondary: var(--wc-dark-secondary);
+    --color-wc-dark-accent: var(--wc-dark-accent);
+    --color-wc-dark-border: var(--wc-dark-border);
 }
 
 @layer base {
@@ -33,15 +49,40 @@
 }
 
 @layer components {
+    /* Values shared by the form controls. The dark rule below swaps only these. */
+    .wc-input,
+    .wc-textarea,
+    .wc-select,
+    .wc-multiselect,
+    .wc-checkbox,
+    .wc-radio {
+        --_wc-control-bg: var(--wc-control-bg, var(--color-white));
+        --_wc-control-border: var(--wc-control-border, var(--color-gray-500));
+        --_wc-control-accent: var(--wc-control-accent, var(--color-blue-600));
+        --_wc-control-placeholder: var(--wc-control-placeholder, var(--color-gray-600));
+    }
+
+    .dark .wc-input,
+    .dark .wc-textarea,
+    .dark .wc-select,
+    .dark .wc-multiselect,
+    .dark .wc-checkbox,
+    .dark .wc-radio {
+        --_wc-control-bg: var(--wc-control-dark-bg, var(--color-zinc-900));
+        --_wc-control-border: var(--wc-control-dark-border, var(--color-gray-500));
+        --_wc-control-accent: var(--wc-control-dark-accent, var(--color-blue-600));
+        --_wc-control-placeholder: var(--wc-control-dark-placeholder, var(--color-gray-400));
+    }
+
     /* Base styles for inputs, textareas, selects */
     .wc-input,
     .wc-textarea,
     .wc-select,
     .wc-multiselect {
         appearance: none;
-        background-color: var(--color-white);
-        border: 1px solid var(--color-gray-500);
-        border-radius: 0;
+        background-color: var(--_wc-control-bg);
+        border: 1px solid var(--_wc-control-border);
+        border-radius: var(--wc-control-radius, 0);
         padding: 0;
         font-size: inherit;
         line-height: inherit;
@@ -49,37 +90,37 @@
         &:focus {
             outline: 2px solid transparent;
             outline-offset: 2px;
-            box-shadow: 0 0 0 1px var(--color-blue-600);
-            border-color: var(--color-blue-600);
+            box-shadow: 0 0 0 1px var(--_wc-control-accent);
+            border-color: var(--_wc-control-accent);
         }
-    }
-
-    /* Dark mode styles for inputs, textareas, selects */
-    .dark .wc-input,
-    .dark .wc-textarea,
-    .dark .wc-select,
-    .dark .wc-multiselect {
-        background-color: var(--color-zinc-900);
     }
 
     /* Placeholder styles */
     .wc-input::placeholder,
     .wc-textarea::placeholder {
-        color: var(--color-gray-600);
+        color: var(--_wc-control-placeholder);
         opacity: 1;
     }
 
-    .dark .wc-input::placeholder,
-    .dark .wc-textarea::placeholder {
-        color: var(--color-gray-400);
-    }
-
     .wc-range-zinc {
+        --_wc-range-track: var(--wc-range-track, var(--color-zinc-300));
+        --_wc-range-track-height: var(--wc-range-track-height, 0.35rem);
+        --_wc-range-thumb: var(--wc-range-thumb, var(--color-zinc-600));
+        --_wc-range-thumb-border: var(--wc-range-thumb-border, var(--color-white));
+        --_wc-range-thumb-size: var(--wc-range-thumb-size, 1rem);
+        --_wc-range-thumb-shadow: var(--wc-range-thumb-shadow, 0 1px 3px rgb(0 0 0 / 0.15));
+        --_wc-range-radius: var(--wc-range-radius, 9999px);
         appearance: none;
         width: 100%;
         background: transparent;
-        accent-color: var(--color-zinc-500);
+        accent-color: var(--wc-range-accent, var(--color-zinc-500));
         cursor: pointer;
+    }
+
+    .dark .wc-range-zinc {
+        --_wc-range-track: var(--wc-range-dark-track, var(--color-zinc-700));
+        --_wc-range-thumb: var(--wc-range-dark-thumb, var(--color-zinc-300));
+        --_wc-range-thumb-border: var(--wc-range-dark-thumb-border, var(--color-zinc-900));
     }
 
     .wc-range-zinc:focus {
@@ -87,54 +128,36 @@
     }
 
     .wc-range-zinc::-webkit-slider-runnable-track {
-        height: 0.35rem;
-        border-radius: 9999px;
-        background-color: var(--color-zinc-300);
-    }
-
-    .dark .wc-range-zinc::-webkit-slider-runnable-track {
-        background-color: var(--color-zinc-700);
+        height: var(--_wc-range-track-height);
+        border-radius: var(--_wc-range-radius);
+        background-color: var(--_wc-range-track);
     }
 
     .wc-range-zinc::-webkit-slider-thumb {
         appearance: none;
-        margin-top: -0.35rem;
-        height: 1rem;
-        width: 1rem;
-        border-radius: 9999px;
-        border: 1px solid var(--color-white);
-        background-color: var(--color-zinc-600);
-        box-shadow: 0 1px 3px rgb(0 0 0 / 0.15);
-    }
-
-    .dark .wc-range-zinc::-webkit-slider-thumb {
-        border-color: var(--color-zinc-900);
-        background-color: var(--color-zinc-300);
+        margin-top: var(--wc-range-thumb-offset, calc((var(--_wc-range-track-height) - var(--_wc-range-thumb-size)) / 2 - 0.025rem));
+        height: var(--_wc-range-thumb-size);
+        width: var(--_wc-range-thumb-size);
+        border-radius: var(--_wc-range-radius);
+        border: 1px solid var(--_wc-range-thumb-border);
+        background-color: var(--_wc-range-thumb);
+        box-shadow: var(--_wc-range-thumb-shadow);
     }
 
     .wc-range-zinc::-moz-range-track {
-        height: 0.35rem;
+        height: var(--_wc-range-track-height);
         border: 0;
-        border-radius: 9999px;
-        background-color: var(--color-zinc-300);
-    }
-
-    .dark .wc-range-zinc::-moz-range-track {
-        background-color: var(--color-zinc-700);
+        border-radius: var(--_wc-range-radius);
+        background-color: var(--_wc-range-track);
     }
 
     .wc-range-zinc::-moz-range-thumb {
-        height: 1rem;
-        width: 1rem;
-        border: 1px solid var(--color-white);
-        border-radius: 9999px;
-        background-color: var(--color-zinc-600);
-        box-shadow: 0 1px 3px rgb(0 0 0 / 0.15);
-    }
-
-    .dark .wc-range-zinc::-moz-range-thumb {
-        border-color: var(--color-zinc-900);
-        background-color: var(--color-zinc-300);
+        height: var(--_wc-range-thumb-size);
+        width: var(--_wc-range-thumb-size);
+        border: 1px solid var(--_wc-range-thumb-border);
+        border-radius: var(--_wc-range-radius);
+        background-color: var(--_wc-range-thumb);
+        box-shadow: var(--_wc-range-thumb-shadow);
     }
 
     /* WebKit date/time input fixes */
@@ -163,9 +186,9 @@
 
     /* Select styles */
     .wc-select {
-        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3E%3Cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3E%3C/svg%3E");
+        background-image: var(--wc-select-icon, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3E%3Cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3E%3C/svg%3E"));
         background-repeat: no-repeat;
-        background-size: 1.5em 1.5em;
+        background-size: var(--wc-select-icon-size, 1.5em) var(--wc-select-icon-size, 1.5em);
         print-color-adjust: exact;
     }
 
@@ -189,31 +212,25 @@
         background-origin: border-box;
         user-select: none;
         flex-shrink: 0;
-        color: var(--color-blue-600);
-        background-color: var(--color-white);
-        border: 1px solid var(--color-gray-500);
+        color: var(--_wc-control-accent);
+        background-color: var(--_wc-control-bg);
+        border: 1px solid var(--_wc-control-border);
         box-shadow: none;
     }
 
-    /* Dark mode styles for checkboxes and radios */
-    .dark .wc-checkbox,
-    .dark .wc-radio {
-        background-color: var(--color-zinc-900);
-    }
-
     .wc-checkbox {
-        border-radius: 0;
+        border-radius: var(--wc-checkbox-radius, 0);
     }
 
     .wc-radio {
-        border-radius: 100%;
+        border-radius: var(--wc-radio-radius, 100%);
     }
 
     .wc-checkbox:focus,
     .wc-radio:focus {
         outline: 2px solid transparent;
         outline-offset: 2px;
-        box-shadow: 0 0 0 2px var(--color-white), 0 0 0 4px var(--color-blue-600);
+        box-shadow: 0 0 0 2px var(--wc-control-ring-offset, var(--color-white)), 0 0 0 4px var(--_wc-control-accent);
     }
 
     .wc-checkbox:checked,
@@ -226,11 +243,11 @@
     }
 
     .wc-checkbox:checked {
-        background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 16 16' fill='white' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M12.207 4.793a1 1 0 010 1.414l-5 5a1 1 0 01-1.414 0l-2-2a1 1 0 011.414-1.414L6.5 9.086l4.293-4.293a1 1 0 011.414 0z'/%3E%3C/svg%3E");
+        background-image: var(--wc-checkbox-icon, url("data:image/svg+xml,%3Csvg viewBox='0 0 16 16' fill='white' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M12.207 4.793a1 1 0 010 1.414l-5 5a1 1 0 01-1.414 0l-2-2a1 1 0 011.414-1.414L6.5 9.086l4.293-4.293a1 1 0 011.414 0z'/%3E%3C/svg%3E"));
     }
 
     .wc-radio:checked {
-        background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 16 16' fill='white' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='8' cy='8' r='3'/%3E%3C/svg%3E");
+        background-image: var(--wc-radio-icon, url("data:image/svg+xml,%3Csvg viewBox='0 0 16 16' fill='white' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='8' cy='8' r='3'/%3E%3C/svg%3E"));
     }
 
     .wc-checkbox:checked:hover,
@@ -244,7 +261,7 @@
     }
 
     .wc-checkbox:indeterminate {
-        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 16 16'%3E%3Cpath stroke='white' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M4 8h8'/%3E%3C/svg%3E");
+        background-image: var(--wc-checkbox-indeterminate-icon, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 16 16'%3E%3Cpath stroke='white' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M4 8h8'/%3E%3C/svg%3E"));
         border-color: transparent;
         background-color: currentColor;
         background-size: 100% 100%;
@@ -291,10 +308,10 @@
     /* =========================
      * BACKGROUND
      * ========================= */
-    .wc-bg-primary       { @apply bg-[var(--wc-light-primary)]   dark:bg-[var(--wc-dark-primary)]; }
-    .wc-bg-secondary     { @apply bg-[var(--wc-light-secondary)] dark:bg-[var(--wc-dark-secondary)]; }
-    .wc-bg-accent        { @apply bg-[var(--wc-light-accent)]    dark:bg-[var(--wc-dark-accent)]; }
-    .wc-bg-brand         { @apply bg-[var(--wc-brand-primary)]; }
+    .wc-bg-primary       { @apply bg-wc-light-primary   dark:bg-wc-dark-primary; }
+    .wc-bg-secondary     { @apply bg-wc-light-secondary dark:bg-wc-dark-secondary; }
+    .wc-bg-accent        { @apply bg-wc-light-accent    dark:bg-wc-dark-accent; }
+    .wc-bg-brand         { @apply bg-wc-brand; }
     .wc-primary-tone-bg {
         background-color: var(--wc-primary-tone-bg, var(--wc-brand-primary));
         color: var(--wc-primary-tone-text, #fff);
@@ -304,20 +321,20 @@
         color: var(--wc-primary-tone-dark-text, #fff);
     }
     .wc-tint-primary-bg  { background-color: var(--wc-tint-primary-300); }
-    .dark .wc-tint-primary-bg { background-color: color-mix(in srgb, var(--wc-primary-300) 40%, transparent); }
+    .dark .wc-tint-primary-bg { background-color: color-mix(in srgb, var(--wc-primary-300) var(--wc-tint-dark-strength, 40%), transparent); }
 
     /* Hover states */
-    .wc-bg-primary-hover:hover   { @apply bg-[var(--wc-light-primary)]   dark:bg-[var(--wc-dark-primary)]; }
-    .wc-bg-secondary-hover:hover { @apply bg-[var(--wc-light-secondary)] dark:bg-[var(--wc-dark-secondary)]; }
-    .wc-bg-accent-hover:hover    { @apply bg-[var(--wc-light-accent)]    dark:bg-[var(--wc-dark-accent)]; }
-    .wc-bg-brand-hover:hover     { @apply bg-[var(--wc-brand-primary)]; }
+    .wc-bg-primary-hover:hover   { @apply bg-wc-light-primary   dark:bg-wc-dark-primary; }
+    .wc-bg-secondary-hover:hover { @apply bg-wc-light-secondary dark:bg-wc-dark-secondary; }
+    .wc-bg-accent-hover:hover    { @apply bg-wc-light-accent    dark:bg-wc-dark-accent; }
+    .wc-bg-brand-hover:hover     { @apply bg-wc-brand; }
 
 
     /* Hover states */
-    .wc-text-primary-hover:hover   { @apply text-[var(--wc-light-primary)]   dark:text-[var(--wc-dark-primary)]; }
-    .wc-text-secondary-hover:hover { @apply text-[var(--wc-light-secondary)] dark:text-[var(--wc-dark-secondary)]; }
-    .wc-text-accent-hover:hover    { @apply text-[var(--wc-light-accent)]    dark:text-[var(--wc-dark-accent)]; }
-    .wc-text-brand-hover:hover     { @apply text-[var(--wc-brand-primary)]; }
+    .wc-text-primary-hover:hover   { @apply text-wc-light-primary   dark:text-wc-dark-primary; }
+    .wc-text-secondary-hover:hover { @apply text-wc-light-secondary dark:text-wc-dark-secondary; }
+    .wc-text-accent-hover:hover    { @apply text-wc-light-accent    dark:text-wc-dark-accent; }
+    .wc-text-brand-hover:hover     { @apply text-wc-brand; }
 
     /* =========================
      * BORDER (color only)
@@ -325,17 +342,17 @@
 
     /* BORDER (only one token available) */
     .wc-border-color {
-        @apply border-[var(--wc-light-border)] dark:border-[var(--wc-dark-border)];
+        @apply border-wc-light-border dark:border-wc-dark-border;
     }
 
-    .wc-border-primary   { @apply border-[var(--wc-light-primary)]   dark:border-[var(--wc-light-primary)]; }
-    .wc-border-secondary { @apply border-[var(--wc-light-secondary)] dark:border-[var(--wc-dark-secondary)]; }
-    .wc-border-accent    { @apply border-[var(--wc-light-accent)]    dark:border-[var(--wc-dark-accent)]; }
+    .wc-border-primary   { @apply border-wc-light-primary   dark:border-wc-light-primary; }
+    .wc-border-secondary { @apply border-wc-light-secondary dark:border-wc-dark-secondary; }
+    .wc-border-accent    { @apply border-wc-light-accent    dark:border-wc-dark-accent; }
 
     /* Hover states */
-    .wc-border-primary-hover:hover   { @apply border-[var(--wc-light-primary)]   dark:border-[var(--wc-light-primary)]; }
-    .wc-border-secondary-hover:hover { @apply border-[var(--wc-light-secondary)] dark:border-[var(--wc-dark-secondary)]; }
-    .wc-border-accent-hover:hover    { @apply border-[var(--wc-light-accent)]    dark:border-[var(--wc-dark-accent)]; }
+    .wc-border-primary-hover:hover   { @apply border-wc-light-primary   dark:border-wc-light-primary; }
+    .wc-border-secondary-hover:hover { @apply border-wc-light-secondary dark:border-wc-dark-secondary; }
+    .wc-border-accent-hover:hover    { @apply border-wc-light-accent    dark:border-wc-dark-accent; }
 
 
 
@@ -345,27 +362,28 @@
   * THEMED SCROLLBAR
   * ========================= */
     .wc-scrollbar-theme {
+        --_wc-scrollbar-color: var(--wc-scrollbar-color, var(--color-zinc-200));
+        --_wc-scrollbar-thumb: var(--wc-scrollbar-thumb, var(--color-zinc-500));
+        --_wc-scrollbar-track: var(--wc-scrollbar-track, transparent);
         scrollbar-width: thin; /* Firefox */
-        scrollbar-color: var(--color-zinc-200) transparent;
-
+        scrollbar-color: var(--_wc-scrollbar-color) var(--_wc-scrollbar-track);
     }
     .dark .wc-scrollbar-theme {
-        scrollbar-color: var(--color-zinc-700) transparent;
+        --_wc-scrollbar-color: var(--wc-scrollbar-dark-color, var(--color-zinc-700));
+        --_wc-scrollbar-thumb: var(--wc-scrollbar-dark-thumb, var(--color-zinc-500));
+        --_wc-scrollbar-track: var(--wc-scrollbar-dark-track, transparent);
     }
 
     .wc-scrollbar-theme::-webkit-scrollbar {
-        width: 3px;
-        height: 8px;
+        width: var(--wc-scrollbar-width, 3px);
+        height: var(--wc-scrollbar-height, 8px);
     }
 
     /* =========================
      * TRACK
      * ========================= */
     .wc-scrollbar-theme::-webkit-scrollbar-track {
-        background-color: transparent;
-    }
-    .dark .wc-scrollbar-theme::-webkit-scrollbar-track {
-        background-color: transparent;
+        background-color: var(--_wc-scrollbar-track);
     }
 
     /* =========================
@@ -379,12 +397,8 @@
      * THUMB
      * ========================= */
     .wc-scrollbar-theme::-webkit-scrollbar-thumb {
-        background-color: var(--color-zinc-500);
-        border-radius: 6px;
-    }
-    .dark .wc-scrollbar-theme::-webkit-scrollbar-thumb {
-        background-color: var(--color-zinc-500);
-
+        background-color: var(--_wc-scrollbar-thumb);
+        border-radius: var(--wc-scrollbar-radius, 6px);
     }
 
     /* =========================
@@ -396,12 +410,6 @@
     .wc-scrollbar-hide::-webkit-scrollbar {
         display: none; /* WebKit */
     }
-
-
-
-
-
-
 }
 
 /* Only the full-page settings stack covers the viewport. Other drawers stay in the list. */
@@ -409,27 +417,27 @@
     position: fixed;
     visibility: visible;
     inset: 0;
-    z-index: 80;
+    z-index: var(--wc-settings-z, 80);
     display: grid;
     place-items: center;
     height: 100dvh;
     overflow: hidden;
     pointer-events: auto;
-    background: rgb(16 24 40 / 38%);
-    backdrop-filter: blur(3px);
+    background: var(--wc-settings-backdrop, rgb(16 24 40 / 38%));
+    backdrop-filter: blur(var(--wc-settings-blur, 3px));
 }
 
 #chats-drawer[data-wc-settings-window] > div {
-    width: min(28rem, 100% - 2rem);
-    height: min(41rem, 100dvh - 3rem);
-    border-radius: 1.375rem;
-    box-shadow: 0 24px 80px rgb(0 0 0 / 20%), 0 2px 6px rgb(0 0 0 / 8%);
+    width: min(var(--wc-settings-width, 28rem), 100% - var(--wc-settings-margin-inline, 2rem));
+    height: min(var(--wc-settings-height, 41rem), 100dvh - var(--wc-settings-margin-block, 3rem));
+    border-radius: var(--wc-settings-radius, 1.375rem);
+    box-shadow: var(--wc-settings-shadow, 0 24px 80px rgb(0 0 0 / 20%), 0 2px 6px rgb(0 0 0 / 8%));
     overflow: hidden;
 }
 
 [data-wc-settings-window] #chatsdrawer-container {
     translate: none;
-    transition: opacity 150ms ease-out;
+    transition: opacity var(--wc-settings-duration, 150ms) ease-out;
 }
 
 /* During a resize the chat list disappears, but its open dialog must stay accessible. */
@@ -438,7 +446,7 @@
         display: block;
         position: fixed;
         inset: 0;
-        z-index: 80;
+        z-index: var(--wc-settings-z, 80);
         visibility: hidden;
     }
 }
@@ -453,8 +461,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-    #chatsdrawer-container,
-    #chatsdrawer-container > div {
+    [id^="chatsdrawer-container"],
+    [id^="chatsdrawer-container"] > div {
         transition: none;
     }
 }
@@ -478,20 +486,21 @@
     .wc-settings-list > :not(:last-child) > .wc-settings-row::after {
         content: '';
         @apply absolute end-0 bottom-0 h-px;
-        background-color: color-mix(in srgb, currentColor 8%, transparent);
-        inset-inline-start: 3.625rem;
+        background-color: var(--wc-settings-separator, color-mix(in srgb, currentColor 8%, transparent));
+        /* Row padding + gap + symbol, so the line starts where the text does. */
+        inset-inline-start: var(--wc-settings-separator-inset, calc(--spacing(6.5) + var(--wc-settings-symbol-size, --spacing(8))));
     }
 
     .wc-settings-label {
-        @apply mb-1.5 px-3 text-[13px] font-semibold text-zinc-600 dark:text-zinc-400;
+        @apply mb-1.5 px-3 text-[length:var(--wc-settings-label-size,13px)] font-semibold text-zinc-600 dark:text-zinc-400;
     }
 
     .wc-settings-row {
-        @apply relative flex min-h-14 w-full items-center gap-3 px-3.5 py-3 text-start text-[15px] leading-5 font-semibold;
+        @apply relative flex min-h-[var(--wc-settings-row-min-height,--spacing(14))] w-full items-center gap-3 px-3.5 py-3 text-start text-[length:var(--wc-settings-row-size,15px)] leading-5 font-semibold;
     }
 
     .wc-settings-row small {
-        @apply mt-0.5 block text-[13px] leading-[1.125rem] font-normal text-zinc-600 dark:text-zinc-400;
+        @apply mt-0.5 block text-[length:var(--wc-settings-hint-size,13px)] leading-[1.125rem] font-normal text-zinc-600 dark:text-zinc-400;
     }
 
     .wc-settings-row:is(button, label):hover {
@@ -501,9 +510,9 @@
     .wc-settings-row:focus-visible,
     .wc-settings-row:has(:focus-visible),
     .wc-settings-row[data-wc-setting]:focus {
-        outline: 2px solid var(--wc-brand-primary);
+        outline: 2px solid var(--wc-settings-focus, var(--wc-brand-primary));
         outline-offset: -2px;
-        border-radius: 0.75rem;
+        border-radius: var(--wc-settings-focus-radius, var(--radius-xl));
     }
 
     .wc-settings-row[data-wc-setting]:focus-within {
@@ -511,7 +520,7 @@
     }
 
     .wc-settings-symbol {
-        @apply inline-flex size-8 shrink-0 items-center justify-center rounded-[0.625rem] text-white;
+        @apply inline-flex size-[var(--wc-settings-symbol-size,--spacing(8))] shrink-0 items-center justify-center rounded-[var(--wc-settings-symbol-radius,0.625rem)] text-white;
     }
 }
 
@@ -519,25 +528,25 @@
 @container wc-settings (max-height: 36rem) {
     .wc-settings-profile {
         flex-direction: row;
-        gap: 1rem;
-        padding: 0.5rem 0.5rem 1rem;
+        gap: --spacing(4);
+        padding: --spacing(2) --spacing(2) --spacing(4);
         text-align: start;
     }
 
     .wc-settings-picture {
-        width: 3.5rem;
-        height: 3.5rem;
-        font-size: 1.25rem;
+        width: var(--wc-settings-compact-picture-size, --spacing(14));
+        height: var(--wc-settings-compact-picture-size, --spacing(14));
+        font-size: var(--text-xl);
     }
 
     .wc-settings-edit {
-        width: 1.875rem;
-        height: 1.875rem;
-        translate: 0.125rem 0.125rem;
+        width: var(--wc-settings-compact-edit-size, --spacing(7.5));
+        height: var(--wc-settings-compact-edit-size, --spacing(7.5));
+        translate: --spacing(0.5) --spacing(0.5);
     }
 
     .wc-settings-row {
-        min-height: 3.25rem;
-        padding-block: 0.625rem;
+        min-height: var(--wc-settings-row-compact-min-height, --spacing(13));
+        padding-block: --spacing(2.5);
     }
 }

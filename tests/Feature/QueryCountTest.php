@@ -131,18 +131,22 @@ it('keeps member actions working on the restored list', function () {
         ->assertCount('participants', 0);
 });
 
-it('adds only one query for each further day of loaded messages', function () {
+it('refreshes the same message window without extra queries for additional days', function () {
     $counts = [];
 
     foreach ([1, 5] as $days) {
         $conversation = chatOverDays($this->owner, $days);
         test()->actingAs($this->owner);
         $chat = Livewire::test(Chat::class, ['conversation' => $conversation->id]);
-        $counts[$days] = costOf($this->owner, fn () => $chat->call('$refresh'))['queries'];
+        $ids = $conversation->messages()->orderBy('created_at')->orderBy('id')->pluck('id')->all();
+        $counts[$days] = costOf($this->owner, fn () => $chat->call('$refresh')->assertOk())['queries'];
+        $chat->assertCount('loadedMessages', $days);
+        expect($ids)->toHaveCount(10)
+            ->and($chat->get('loadedMessages')->collapse()->pluck('id')->all())->toBe($ids);
     }
 
-    // Livewire restores each day group itself; the relations are loaded once.
-    expect($counts[5] - $counts[1])->toBe(4);
+    // Both the scoped window and its related records are loaded across all days.
+    expect($counts[5])->toBe($counts[1]);
 });
 
 it('does not load the members of listed groups', function () {

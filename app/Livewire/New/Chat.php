@@ -11,6 +11,7 @@ use Wirechat\Wirechat\Livewire\Concerns\RateLimitsActions;
 use Wirechat\Wirechat\Livewire\Concerns\ReauthorizesDialog;
 use Wirechat\Wirechat\Livewire\Concerns\ResolvesPanelSearchResults;
 use Wirechat\Wirechat\Livewire\Concerns\Widget;
+use Wirechat\Wirechat\Support\Access;
 use Wirechat\Wirechat\Support\Enums\ToastType;
 
 class Chat extends ModalComponent
@@ -117,12 +118,14 @@ class Chat extends ModalComponent
     #[\Override]
     protected function authorizeDialog(): void
     {
-        abort_unless($this->panel()->hasCreateChatAction(), 403, __('wirechat::errors.cannot_create_chats'));
+        abort_unless($this->panel()->hasCreateChatAction() && Access::createChats(auth()->user()), 403, __('wirechat::errors.cannot_create_chats'));
     }
 
     public function render()
     {
-
-        return view('wirechat::livewire.new.chat');
+        return view('wirechat::livewire.new.chat', [
+            'canCreateGroup' => $this->panel()->hasGroups() && $this->panel()->hasCreateGroupAction()
+                && Access::createGroups(auth()->user()),
+        ]);
     }
 }

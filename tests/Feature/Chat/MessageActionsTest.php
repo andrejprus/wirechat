@@ -421,6 +421,31 @@ describe('downloading', function () {
             ->assertFileDownloaded('report.pdf');
     });
 
+    test('a missing stored file returns the same 404 for either download action', function (string $action) {
+        [, $peer, $conversation, $message] = chatWithAttachment();
+        $attachment = $message->attachment;
+        Storage::disk('public')->delete($attachment->file_path);
+        $id = $action === 'download' ? $attachment->getKey() : $message->getKey();
+
+        chatAs($peer, $conversation)->call($action, encrypt($id))->assertStatus(404);
+    })->with(['download', 'downloadMessageAttachment']);
+
+    test('download responses use a plain file name for imported attachments', function (string $name, string $expected) {
+        [, $peer, $conversation, $message] = chatWithAttachment();
+        $message->attachment->update(['original_name' => $name]);
+
+        chatAs($peer, $conversation)
+            ->call('downloadMessageAttachment', encrypt($message->id))
+            ->assertFileDownloaded($expected);
+    })->with([
+        ['exports/Report 1.pdf', 'Report 1.pdf'],
+        ['exports\\report.pdf', 'report.pdf'],
+        ["Q4\r\nreport.pdf", 'Q4report.pdf'],
+        ['Ataskaita ą.pdf', 'Ataskaita ą.pdf'],
+        ['Отчёт.pdf', 'Отчёт.pdf'],
+        ['documents/', 'attachment'],
+    ]);
+
     test('an image, which has no download button of its own, downloads from the menu', function () {
         $auth = User::factory()->create();
         $conversation = $auth->createConversationWith(User::factory()->create());

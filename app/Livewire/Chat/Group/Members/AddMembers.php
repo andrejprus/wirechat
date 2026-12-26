@@ -14,6 +14,7 @@ use Wirechat\Wirechat\Livewire\Concerns\ReauthorizesDialog;
 use Wirechat\Wirechat\Livewire\Concerns\ResolvesPanelSearchResults;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Participant;
+use Wirechat\Wirechat\Queries\GroupMembership;
 use Wirechat\Wirechat\Support\Access;
 use Wirechat\Wirechat\Support\Enums\ToastType;
 use Wirechat\Wirechat\Support\WriteTransaction;
@@ -129,9 +130,9 @@ class AddMembers extends ModalComponent
         $this->authorizeAddMembersAccess();
         $this->refreshMemberCounts();
 
-        if ($this->selectedMembers->contains(fn ($member) => (string) $member->getKey() === (string) $id && $member->getMorphClass() === $class)) {
+        if ($this->selectedMembers->contains(fn ($member) => $this->matchesPanelSearchResult($member, $id, $class))) {
             $this->selectedMembers = $this->selectedMembers
-                ->reject(fn ($member) => (string) $member->getKey() === (string) $id && $member->getMorphClass() === $class)
+                ->reject(fn ($member) => $this->matchesPanelSearchResult($member, $id, $class))
                 ->values();
             $this->newTotalCount = count($this->selectedMembers) + $this->exitingMembersCount;
 
@@ -228,7 +229,6 @@ class AddMembers extends ModalComponent
 
         $this->conversation = $this->conversation->load('group')->loadCount('participants');
         $this->group = $this->conversation->group;
-        $this->authParticipant = $this->conversation->participant(auth()->user());
 
         $this->authorizeAddMembersAccess();
 
@@ -265,7 +265,7 @@ class AddMembers extends ModalComponent
 
         // Checks membership as well: a removed member keeps the dialog open.
         abort_unless(
-            Access::group(auth()->user(), 'addMembers', $this->conversation->group),
+            Access::group(auth()->user(), 'addMembers', GroupMembership::forPolicy($this->conversation)),
             403,
             __('wirechat::errors.cannot_add_members')
         );

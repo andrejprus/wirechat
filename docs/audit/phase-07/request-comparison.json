@@ -1,0 +1,90 @@
+{
+  "source_sha256": "a1934fd067b46079b99cd304fdc414a7085335eb5b2dd379d6d1c36764ee2538",
+  "method": "Identical final application files across both control and after runs. Testbench in-memory. Control removed only the two new keys. Independent diagnostic and five timed iterations after warm-up. Totals sum scenario medians, rows count the separate diagnostic run, peak_kb is the largest scenario median. Snapshot excludes ordinary GET. Comparisons to before include unrelated application changes.",
+  "profiles": {
+    "small": {
+      "before": {
+        "queries": 228,
+        "rows": 551,
+        "models": 488,
+        "sql_ms": 32.06,
+        "ms": 1203.103,
+        "peak_kb": 7446,
+        "bytes": 2308368,
+        "snapshot": 30729,
+        "distinct_shapes": 51
+      },
+      "control": {
+        "queries": 207,
+        "rows": 549,
+        "models": 488,
+        "sql_ms": 16.87,
+        "ms": 479.178,
+        "peak_kb": 7487,
+        "bytes": 2163172,
+        "snapshot": 29849,
+        "distinct_shapes": 54
+      },
+      "after": {
+        "queries": 207,
+        "rows": 549,
+        "models": 488,
+        "sql_ms": 16.9,
+        "ms": 490.339,
+        "peak_kb": 7487,
+        "bytes": 2163172,
+        "snapshot": 29849,
+        "distinct_shapes": 54
+      },
+      "changes": {
+        "queries": [],
+        "rows": [],
+        "models": [],
+        "bytes": [],
+        "snapshot": []
+      }
+    },
+    "large": {
+      "before": {
+        "queries": 224,
+        "rows": 790,
+        "models": 702,
+        "sql_ms": 40.61,
+        "ms": 1342.962,
+        "peak_kb": 7446,
+        "bytes": 2645057,
+        "snapshot": 31172,
+        "distinct_shapes": 53
+      },
+      "control": {
+        "queries": 203,
+        "rows": 788,
+        "models": 702,
+        "sql_ms": 19.77,
+        "ms": 532.518,
+        "peak_kb": 7487,
+        "bytes": 2445282,
+        "snapshot": 30292,
+        "distinct_shapes": 56
+      },
+      "after": {
+        "queries": 203,
+        "rows": 788,
+        "models": 702,
+        "sql_ms": 27.93,
+        "ms": 1115.605,
+        "peak_kb": 7487,
+        "bytes": 2445282,
+        "snapshot": 30292,
+        "distinct_shapes": 56
+      },
+      "changes": {
+        "queries": [],
+        "rows": [],
+        "models": [],
+        "bytes": [],
+        "snapshot": []
+      }
+    }
+  }
+}

@@ -73,6 +73,27 @@ final class Workload
         ]);
     }
 
+    /** A single busy group among 10,000, with four messages per second. */
+    public static function appendHistory(Experiment $run, int $groups, int $rows = 200000): void
+    {
+        $author = $groups + 1;
+        $stamp = fn ($i) => gmdate('Y-m-d H:i:s', 1769904000 + intdiv($i - 1, 4));
+        $run->insert(Wirechat::messageModelTable(), $rows, fn ($i) => [
+            'id' => 1000000 + $i, 'conversation_id' => 1, 'participant_id' => $i % 3 === 0 ? $author : 1,
+            'reply_id' => $i % 10 === 0 ? 1000000 + $i - 1 : null, 'body' => 'sample '.$i,
+            'created_at' => $stamp($i), 'updated_at' => $stamp($i),
+        ]);
+        $run->insert(Wirechat::messageReactionModelTable(), intdiv($rows, 4), fn ($i) => [
+            'id' => 1000000 + $i, 'message_id' => 1000000 + 4 * $i, 'participant_id' => $author, 'emoji' => '❤️',
+        ]);
+        $run->insert(Wirechat::actionModelTable(), 500, fn ($i) => [
+            'id' => 1000000 + $i, 'actionable_id' => 1000001 + $rows - $i, 'actionable_type' => Message::class,
+            'type' => 'delete', 'actor_id' => $author, 'actor_type' => Participant::class,
+        ]);
+        $run->db->table(Wirechat::participantModelTable())->where('id', $author)
+            ->update(['conversation_read_at' => $stamp($rows - 600)]);
+    }
+
     /** Mirrors Chats::loadConversationIds with no search, cursor, or host modifier. */
     public static function dialogs(User $viewer): object
     {

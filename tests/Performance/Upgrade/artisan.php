@@ -12,6 +12,7 @@ use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Symfony\Component\Console\Input\ArgvInput;
+use Wirechat\Wirechat\Tests\Performance\Schema\Fixture;
 use Wirechat\Wirechat\WirechatServiceProvider;
 
 function ensureFixture(bool $condition, string $reason): void
@@ -85,10 +86,26 @@ ensureFixture(
     && ($isRoot || (! class_exists(User::class) && ! class_exists(AppServiceProvider::class))),
     'Incorrect connection, foreign keys or package boundary'
 );
+// Only servers.py can supply a private socket and a new random database.
+$server = json_decode(getenv('FIXTURE_SERVER') ?: 'null', true, flags: JSON_THROW_ON_ERROR);
+if ($server !== null) {
+    ensureFixture(! $isRoot && is_array($server) && count($server) === 4, 'Invalid server probe');
+    require_once dirname(__DIR__).'/Schema/Fixture.php';
+    [$engine, $directory, $database] = $server;
+    config(['database.connections.historical' => Fixture::socketConfig(...$server)]);
+    DB::setDefaultConnection('historical');
+    $instance = DB::selectOne($engine === 'pgsql'
+        ? "select current_setting('data_directory') as dir, current_database() as db, current_setting('listen_addresses') = '' as isolated, current_setting('session_replication_role') = 'origin' as enforced"
+        : 'select @@datadir as dir, database() as db, @@skip_networking as isolated, @@foreign_key_checks as enforced');
+    ensureFixture($instance->db === $database && $instance->isolated && $instance->enforced
+        && realpath($instance->dir) === $directory.'/data'
+        && DB::getDriverName() === $engine && DB::connection()->getTablePrefix() === '', 'Invalid disposable server');
+}
+
 $ledger = Schema::hasTable('migrations') ? DB::table('migrations')->orderBy('id')->pluck('migration')->all() : [];
 ensureFixture(
     $ledger === json_decode(getenv('FIXTURE_LEDGER'), true, flags: JSON_THROW_ON_ERROR)
-    && ($ledger || Schema::getTables() === []),
+    && ($ledger || Schema::getTables(Schema::getCurrentSchemaName()) === []),
     'Existing or unexpected tables or migration history'
 );
 

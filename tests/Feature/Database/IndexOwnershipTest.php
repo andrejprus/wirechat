@@ -45,6 +45,7 @@ it('leaves equivalent same-name and replacement indexes with their owner', funct
 ]);
 
 it('preflights all names before creating the first index', function (string $ddl) {
+    $this->withoutDeprecationHandling();
     $migration = phaseSevenMigration();
     $migration->down();
     DB::statement($ddl);
@@ -75,6 +76,18 @@ it('covers full indexes only and skips a longer equivalent host path', function 
     expect(phaseSevenHostIndexes())->toBe($before);
 });
 
+it('treats a differently named expression as a distinct access path without PHP notices', function () {
+    $this->withoutDeprecationHandling();
+    $migration = phaseSevenMigration();
+    $migration->down();
+    DB::statement('create index host_function on wirechat_join_requests (joinable_id, lower(joinable_type), status, created_at, id)');
+    $before = phaseSevenHostIndexes();
+    $migration->up();
+    expect(phaseSevenHostIndexes())->toHaveKeys(['host_function', 'wirechat_join_requests_page_idx']);
+    $migration->down();
+    expect(phaseSevenHostIndexes())->toBe($before);
+});
+
 it('can retry a partially completed build and leave host columns, uniqueness and triggers intact', function () {
     $migration = phaseSevenMigration();
     $migration->down();
@@ -100,4 +113,21 @@ it('can retry a partially completed build and leave host columns, uniqueness and
     expect($state())->toBe($before);
     $migration->up();
     expect($state())->toBe($after);
+});
+
+it('uses SQLite integer rowid suffixes and ignores direction on equality parts', function () {
+    $migration = phaseSevenMigration();
+    $migration->down();
+    DB::statement('create index host_roster on wirechat_participants (conversation_id desc,exited_at)');
+    DB::statement('create index host_page on wirechat_join_requests (joinable_id,joinable_type desc,status,created_at)');
+    $original = phaseSevenHostIndexes();
+
+    $migration->up();
+    expect(phaseSevenHostIndexes())->toBe($original);
+    $migration->down();
+    expect(phaseSevenHostIndexes())->toBe($original);
+
+    $plan = DB::select('explain query plan select id from wirechat_join_requests
+        where joinable_id = ? and joinable_type = ? and status = ? order by created_at desc, id desc limit 6', [1, 'group', 'pending']);
+    expect(implode("\n", array_column($plan, 'detail')))->toContain('host_page')->not->toContain('TEMP B-TREE');
 });

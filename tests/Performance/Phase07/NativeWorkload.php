@@ -6,11 +6,14 @@ use App\Models\User;
 use Illuminate\Database\QueryException;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Carbon;
+use Symfony\Component\Console\Tester\CommandTester;
+use Wirechat\Wirechat\Console\Commands\UpgradeMorphColumns;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Group;
 use Wirechat\Wirechat\Models\Message;
 use Wirechat\Wirechat\Models\Participant;
+use Wirechat\Wirechat\Queries\MessageHistory;
 use Wirechat\Wirechat\Tests\Performance\Schema\Fixture;
 
 /** Native SELECT plans and transactional writes. All results kept in memory contain generated fixture values only. */
@@ -18,7 +21,7 @@ final readonly class NativeWorkload
 {
     public function __construct(private Experiment $run) {}
 
-    public function sample(int $n): array
+    public function sample(int $n, bool $large = false): array
     {
         $db = $this->run->db;
         $reads = Workload::reads($this->run, $n);
@@ -29,7 +32,25 @@ final readonly class NativeWorkload
         $reads['author'] = $db->table(Wirechat::messageModelTable())->where('participant_id', $n + 1)->limit(1);
         $reads['reaction_owner'] = $db->table(Wirechat::messageReactionModelTable())->where('participant_id', 1)->limit(1);
         $reads['group'] = Group::query()->where('conversation_id', 1)->limit(1);
+        if ($large) {
+            $reads['unread_reference'] = Conversation::query()->addSelect([
+                'unread_messages_count' => Conversation::unreadCountSubqueryFor($viewer),
+                'has_unread_messages' => Conversation::unreadExistsSubqueryFor($viewer),
+            ])->whereKey(1);
+            $history = new MessageHistory(Conversation::findOrFail(1));
+            $mid = 1100002;
+            $cursor = gmdate('Y-m-d H:i:s', 1769904000 + 25000);
+            $reads['before'] = $history->before($cursor, $mid)->latest()->orderByDesc('id')->limit(20);
+            $reads['after'] = $history->after($cursor, $mid)->oldest()->orderBy('id')->limit(20);
+            Fixture::check((clone $reads['before'])->pluck('id')->all() === range($mid - 1, $mid - 20)
+                && (clone $reads['after'])->pluck('id')->all() === range($mid + 1, $mid + 20), 'Tied cursor drift');
+            Fixture::check((clone $reads['history'])->pluck('id')->all() === range(1199500, 1199451)
+                && (clone $reads['last_visible'])->firstOrFail()->getAttribute('wirechat_last_message_id') === 1199500, 'Hidden head drift');
+        }
         $result = ['reads' => array_map(fn ($builder) => $this->run->read($builder, 5), $reads)];
+        if ($large) {
+            Fixture::check($result['reads']['unread']['result_digest'] === $result['reads']['unread_reference']['result_digest'], 'List unread drift');
+        }
         $participants = fn () => $db->table(Wirechat::participantModelTable());
         $messages = fn () => $db->table(Wirechat::messageModelTable());
         $reactions = fn () => $db->table(Wirechat::messageReactionModelTable());
@@ -62,7 +83,7 @@ final readonly class NativeWorkload
     }
 
     /** Exercise text, timestamps and actual constraint failures in disposable transactions. */
-    public function dataTypes(): array
+    public function dataTypes(int $n): array
     {
         $db = $this->run->db;
         $message = Wirechat::messageModelTable();
@@ -73,13 +94,13 @@ final readonly class NativeWorkload
         $db->beginTransaction();
         try {
             $db->table($message)->where('id', 1)->update(['body' => $text, 'meta' => json_encode(['value' => $text], JSON_THROW_ON_ERROR)]);
-            $row = $db->table($message)->find(1);
+            $row = $db->table($message)->where('id', 1)->firstOrFail();
             Fixture::check($row->body === $text && json_decode($row->meta, true)['value'] === $text, 'Unicode round trip');
             $m = Message::query()->withoutGlobalScopes()->findOrFail(1);
             $m->created_at = Carbon::parse('2026-03-01 12:00:00.654321');
             $modelTimestamp = $m->getAttributes()['created_at'];
             $db->table($message)->where('id', 1)->update(['created_at' => $m->created_at]);
-            $db->table($members)->where('id', 1)->update(['participantable_id' => '0001234']);
+            $db->table($members)->where('id', 1)->update(['participantable_id' => '00091234']);
             $answers = [
                 'unicode_body_and_json' => true, 'model_timestamp' => $modelTimestamp,
                 'persisted_timestamp' => $db->table($message)->where('id', 1)->value('created_at'),
@@ -96,7 +117,7 @@ final readonly class NativeWorkload
         foreach ([
             'invalid_parent' => fn () => $db->table($message)->where('id', 1)->update(['participant_id' => 999999]),
             'duplicate_token' => fn () => $db->table($invites)->where('id', 2)->update(['token' => 'token-1']),
-            'duplicate_participant' => fn () => $db->table($members)->where('id', 1001)->update(['participantable_id' => 1]),
+            'duplicate_participant' => fn () => $db->table($members)->where('id', $n + 1)->update(['participantable_id' => 1]),
             'duplicate_reaction' => fn () => $db->table($reactions)->where('id', 2)->update(['message_id' => 1, 'participant_id' => 1]),
         ] as $check => $operation) {
             $db->beginTransaction();
@@ -112,6 +133,90 @@ final readonly class NativeWorkload
         }
 
         return $answers;
+    }
+
+    /** Separate opt-in CLI probe, deliberately last, outside the upgrade workflow. */
+    public function morph(): array
+    {
+        $db = $this->run->db;
+        $actions = Wirechat::actionModelTable();
+        $attachments = Wirechat::attachmentModelTable();
+        $db->table($attachments)->insert([
+            'attachable_id' => 1, 'attachable_type' => Message::class,
+            'file_path' => 'example', 'file_name' => 'note', 'original_name' => 'note',
+            'url' => '/test', 'mime_type' => 'text/plain',
+        ]);
+        $capture = function () use ($db, $actions, $attachments) {
+            $schema = $db->getSchemaBuilder();
+            $state = [];
+            foreach ([$actions => ['actionable_id', 'actor_id'], $attachments => ['attachable_id']] as $table => $ids) {
+                $rows = hash_init('sha256');
+                foreach ($db->table($table)->orderBy('id')->cursor() as $row) {
+                    foreach ($ids as $key) {
+                        $row->{$key} = (string) $row->{$key};
+                    }
+                    hash_update($rows, json_encode($row, JSON_THROW_ON_ERROR)."\n");
+                }
+                $state['rows'][$table] = $db->table($table)->count();
+                $state['digests'][$table] = hash_final($rows);
+                $state['indexes'][$table] = $schema->getIndexes($table);
+                foreach ($schema->getColumns($table) as $column) {
+                    if (in_array($column['name'], $ids, true)) {
+                        $state['types'][$table.'.'.$column['name']] = $column['type'];
+                    }
+                    $state['nullable'][$table.'.'.$column['name']] = $column['nullable'];
+                }
+            }
+
+            return $state;
+        };
+        $command = function (bool $dry) {
+            $migration = new UpgradeMorphColumns;
+            $migration->setLaravel(app());
+
+            return (new CommandTester($migration))->execute($dry ? ['--dry-run' => true] : []);
+        };
+        $relations = function () {
+            $reads = [
+                'active' => fn () => Participant::query()->whereKey([1, 2])->count(),
+                'history' => fn () => Message::query()->whereKey([1, 2])->count(),
+                'attachment' => fn () => Message::query()->withoutGlobalScopes()->whereHas('attachment')->whereKey([1, 2])->count(),
+                'last_message' => fn () => Conversation::query()->whereKey(1)->withLastMessageId()->firstOrFail()->getAttribute('wirechat_last_message_id'),
+            ];
+            $values = [];
+            foreach ($reads as $name => $query) {
+                try {
+                    $values[$name] = $query();
+                } catch (QueryException $error) {
+                    $values[$name] = ['sqlstate' => $error->errorInfo[0]];
+                }
+            }
+
+            return $values;
+        };
+        $before = $capture();
+        $baseline = $relations();
+        Fixture::check(! array_filter($baseline, 'is_array'), 'Morph baseline failed');
+        Fixture::check($command(true) === 0 && $capture() === $before, 'Preview modified schema');
+        $start = hrtime(true);
+        $code = $command(false);
+        $elapsed = Experiment::ms($start);
+        $after = $capture();
+        $final = $relations();
+        Fixture::check($baseline === $final, 'Optional conversion broke relationship lookups');
+        $unsupported = in_array($db->getDriverName(), ['sqlite', 'pgsql'], true);
+        Fixture::check($code === ($unsupported ? 1 : 0)
+            && ($unsupported ? $before === $after : count(array_diff_assoc($before['types'], $after['types'])) === 3)
+            && array_diff_key($before, ['types' => true]) === array_diff_key($after, ['types' => true]),
+            'Unexpected changes from optional morph conversion');
+        Fixture::check($command(false) === $code && $capture() === $after, 'Repeat conversion changed schema');
+
+        return [
+            'preview_unchanged' => true, 'apply_status' => $code, 'apply_ms' => $elapsed, 'repeat_unchanged' => true,
+            'before' => $before['types'], 'after' => $after['types'], 'rows' => $before['rows'],
+            'logical_values_sha256' => $before['digests'], 'indexes_and_nullability_preserved' => true,
+            'relation_probes' => ['before' => $baseline, 'after' => $final],
+        ];
     }
 
     /** Full/filtered, prefix-only, expression and invisible keys must remain consumer owned. */
@@ -150,12 +255,14 @@ final readonly class NativeWorkload
                 'partial' => $keys.' where id < 8',
                 'expression' => '(joinable_id,lower(joinable_type),status,created_at,id)',
                 'include' => '(joinable_id,joinable_type,status) include (created_at,id)',
+                'null_order' => '(joinable_id,joinable_type,status,created_at nulls first,id)',
                 'hash' => 'using hash (joinable_id)',
             ],
             'sqlite' => [
                 'partial' => $keys.' where id < 8',
                 'expression' => '(joinable_id,lower(joinable_type),status,created_at,id)',
             ],
+            default => throw new \LogicException('Unrecognized fixture driver'),
         };
         $results = ['conflict' => 'stopped before DDL'];
         foreach ($cases as $case => $definition) {
@@ -167,6 +274,19 @@ final readonly class NativeWorkload
             $schema->table($joins, fn (Blueprint $t) => $t->dropIndex('host_probe'));
             $results[$case] = 'host preserved, package path added and removed';
         }
+        if (in_array($db->getDriverName(), ['mysql', 'mariadb'], true)) {
+            $schema->table($joins, fn (Blueprint $t) => $t->index(['joinable_id', 'joinable_type', 'status', 'created_at'], 'host_implicit'));
+            $sql = "select id from {$quoted} force index (host_implicit)
+                where joinable_id = ? and joinable_type = ? and status = ? order by created_at desc, id desc limit 6";
+            $plan = $db->select('explain '.$sql, [1, Group::class, 'pending']);
+            Fixture::check(! str_contains($plan[0]->Extra, 'filesort'), 'Implicit PK is not ordered');
+            $migration->up();
+            Fixture::check(! $schema->hasIndex($joins, $other), 'Duplicated InnoDB implicit PK suffix');
+            $migration->down();
+            Fixture::check($schema->hasIndex($joins, 'host_implicit'), 'Lost host lookup');
+            $schema->table($joins, fn (Blueprint $t) => $t->dropIndex('host_implicit'));
+            $results['implicit_primary'] = $plan;
+        }
         $migration->up();
         $schema->table($joins, fn (Blueprint $t) => $t->dropIndex($other));
         $migration->up();
@@ -174,5 +294,58 @@ final readonly class NativeWorkload
         $results['partial_completion'] = 'reapplied missing index';
 
         return $results;
+    }
+
+    /** A second, partial installation with both prefixes and a qualified table name. */
+    public function namespaceCycle(): array
+    {
+        $db = $this->run->db;
+        $schema = $db->getSchemaBuilder();
+        $driver = $db->getDriverName();
+        $prefix = Wirechat::tablePrefix();
+        $original = $db->getTablePrefix();
+        if ($driver === 'pgsql') {
+            $db->statement('create schema host_checks');
+        } elseif ($driver === 'sqlite') {
+            $db->statement("attach database ':memory:' as host_checks");
+        }
+        $namespace = in_array($driver, ['mysql', 'mariadb'], true) ? $schema->getCurrentSchemaName() : 'host_checks';
+
+        try {
+            $db->setTablePrefix('host_');
+            config(['wirechat.table_prefix' => $namespace.'.tenant_'.str_repeat('p', 36).'_']);
+            Wirechat::resetTableNameCache();
+            $members = Wirechat::participantModelTable();
+            $reviews = Wirechat::joinRequestModelTable();
+            $schema->create($members, function (Blueprint $t) {
+                $t->id();
+                $t->uuid('conversation_id');
+                $t->timestamp('exited_at')->nullable();
+            });
+            $schema->create($reviews, function (Blueprint $t) {
+                $t->id();
+                $t->unsignedBigInteger('joinable_id');
+                $t->string('joinable_type');
+                $t->string('status');
+                $t->timestamps();
+            });
+            $migration = require array_values($this->run->additional)[0];
+            $names = fn () => array_merge($schema->getIndexListing($members), $schema->getIndexListing($reviews));
+            $old = $names();
+            $migration->up();
+            $added = array_values(array_diff($names(), $old));
+            Fixture::check(count(array_unique($added)) === 2 && max(array_map(strlen(...), $added)) <= 63, 'Identifier collision');
+            $migration->down();
+            Fixture::check($names() === $old, 'Incorrect schema on reversal');
+            $migration->up();
+            Fixture::check($added === array_values(array_diff($names(), $old)), 'Unstable names');
+
+            return ['namespace' => $namespace, 'physical_lengths' => [strlen(explode('.', $members)[1]) + 5, strlen(explode('.', $reviews)[1]) + 5],
+                'indexes' => $added, 'rollback_and_repeat' => true];
+        } finally {
+            config(['wirechat.table_prefix' => $prefix]);
+            Wirechat::resetTableNameCache();
+            $db->setTablePrefix($original);
+        }
     }
 }

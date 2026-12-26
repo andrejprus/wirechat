@@ -32,7 +32,8 @@
         "comparison.json",
         "scaling.json",
         "execution-plans.json",
-        "compatibility-matrix.json"
+        "compatibility-matrix.json",
+        "integrated-checkout.json"
       ]
     },
     {
@@ -97,11 +98,13 @@
         "app/Livewire/Chat/Group/Join/Requests.php",
         "app/Livewire/Chat/Group/Join/Lobby.php",
         "app/Livewire/New/Group.php",
-        "app/Livewire/Concerns/ProtectsGroupAddPrivacy.php"
+        "app/Livewire/Concerns/ProtectsGroupAddPrivacy.php",
+        "app/Queries/GroupMembership.php"
       ],
       "evidence": [
         "16-participants.md",
-        "17-groups.md"
+        "17-groups.md",
+        "membership-integration.json"
       ]
     },
     {
@@ -129,7 +132,12 @@
         "tests/Feature/Database/NotificationQueryTest.php",
         "tests/Feature/Database/QueryBudgetTest.php",
         "tests/Feature/Database/QueryProbeTest.php",
-        "tests/Feature/Database/UnreadWindowTest.php"
+        "tests/Feature/Database/UnreadWindowTest.php",
+        "tests/Feature/Database/GroupMembershipTest.php",
+        "tests/Feature/QueryCountTest.php",
+        "tests/Feature/UploadsAndFormsTest.php",
+        "tests/Feature/ViewBugFixesTest.php",
+        "tests/Feature/ViewTest.php"
       ],
       "evidence": [
         "query-budgets.json",
@@ -327,7 +335,8 @@
         "lang/zh/widgets.php"
       ],
       "evidence": [
-        "34-final-verification.md"
+        "34-final-verification.md",
+        "languages.json"
       ]
     },
     {
@@ -340,6 +349,19 @@
       ],
       "evidence": [
         "README.md"
+      ]
+    },
+    {
+      "area": "Formatting of integrated Livewire tests only. Sorted imports, class references and whitespace via Pint. The behavior of these tests came from separate work.",
+      "files": [
+        "tests/Feature/Chat/WindowStateTest.php",
+        "tests/Feature/PanelLifecycleTest.php",
+        "tests/Feature/SettingsWindowTest.php",
+        "tests/Feature/ShellLifecycleTest.php",
+        "tests/Performance/LivewireInteractionTest.php"
+      ],
+      "evidence": [
+        "34-final-verification.md"
       ]
     }
   ],
@@ -362,5 +384,6 @@
       "Phase 07 group indexes for active participants and join requests and related changes in Info and Requests"
     ],
     "recorded_schema": "13 tables including 2 host models, 41 secondary indexes on the 11 package tables at the time of profiling. Do not mix with later schema experiments."
-  }
+  },
+  "integration": "Other sessions committed c07d184, f378f1e and 73e2e30 during verification. The last combined work from multiple tasks, including additional group management checks, Livewire and database index changes. Measured those checks separately, then kept both the policies and active page revalidation. See membership-integration.json. The integrated-checkout.json measurements include the later MessageWindow work. Three runs agreed on the lower bounds for 12 chat operations. Updated tests for the rendered upload handler, partial and full upload previews and a single emoji handler when the shared footer changed during verification. The route-level unread test now checks the successful HTTP response as well as both aggregate values before and after viewing a conversation. Later changes from the parallel Phase 07 task also touched the two list unread scopes and UnreadMessages. The third 16-case matrix uses the versions identified in compatibility-matrix.json. Its list plans are kept apart from the primary comparison. Separate work introduced olderPage and newerPage on MessageHistory after the comparison. The Phase 06 follow-up added a MySqlConnection guard for the optimizer-specific calls and verified both page directions and inclusion on the four drivers. See history_pages in compatibility-matrix.json."
 }

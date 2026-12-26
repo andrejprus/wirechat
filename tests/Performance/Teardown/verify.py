@@ -27,6 +27,49 @@ def verify_drop(run, treated):
         assert sum('SCAN' in node for node in plan) >= 2
 
 
+def verify_trace(run, sql, treated, names, drops):
+    verify_drop(run, treated)
+    assert list(run['down_ms']) == names
+    trace = {sql[k]: elapsed for k, elapsed in run['ddl'].items()}
+    assert run['drop_ms'] == trace['drop table if exists "wirechat_messages"']
+    assert all(elapsed >= 0 for elapsed in trace.values())
+    assert sum(stmt.startswith('drop index') for stmt in trace) == drops
+    assert not any('foreign_keys =' in stmt for stmt in trace)
+    builds = [t for stmt, t in trace.items() if stmt.startswith('create index') and 'where reply_id is not null' in stmt]
+    assert builds == ([run['build_ms']] if treated else [])
+
+
+def verify_comparison(run):
+    assert run['integrity'] == 'ok' and run['fk'] == 1 and run['analyze']
+    assert run['page_size'] > 0 and run['live_pages'] > 0
+    assert sum('SCAN' in node for node in run['unindexed_plan']) >= 2
+    assert Counter('where reply_id is not null' in t['sql'] for t in run['trials']) == {True: 3, False: 3}
+    for trial in run['trials']:
+        assert any('SEARCH' in node and 'reply_id=' in node for node in trial['plan'])
+        assert trial['added_pages'] > 0 and min(trial[k] for k in ('build_ms', 'drop_ms', 'undo_ms')) >= 0
+
+
+def verify_failed_commits(report):
+    for version, probes in report['host_constraints'].items():
+        assert [p['mode'] for p in probes] == ['immediate', 'deferred', 'outer']
+        for probe in probes:
+            outer = probe['mode'] == 'outer'
+            failed_cleanup = version == 'before' and probe['mode'] == 'deferred'
+            assert probe['error'].endswith('23000')
+            assert probe['laravel_level'] == int(outer) and probe['pins'] == 1 + int(outer)
+            assert probe['pdo_open'] == (outer or failed_cleanup)
+            assert probe['messages_present'] != failed_cleanup and probe['violations'] == int(failed_cleanup)
+            assert probe['after_cleanup'] == {'messages': 25, 'pins': 1, 'fk': 1, 'integrity': 'ok'}
+    assert [r['journal'] for r in report['file_reader']] == ['delete', 'wal']
+    for run in report['file_reader']:
+        blocked = run['journal'] == 'delete'
+        assert run['writer_events'] == ['drop', 'commit'] and run['reader_rows'] == 25
+        assert run['error'] == (5 if blocked else None)
+        assert run['retried'] == run['writer_table_present'] == blocked
+        assert run['writer_level'] == 0 and not run['writer_open'] and not run['table_present_after_release']
+        assert run['fk'] == 1 and run['violations'] == 0 and run['integrity'] == 'ok'
+
+
 def verify_rollback(report):
     sql = report['ddl_sql']
     before = report['before']
@@ -35,40 +78,56 @@ def verify_rollback(report):
     assert Counter((r['messages'], r['reply_count']) for r in after) == Counter(
         [(size, 0) for size in SIZES] * 3 + [(200000, 20000)] * 3
     )
+    names = list(before[0]['down_ms'])
+    assert len(names) == 13
     for runs, treated in [(before, False), (after, True)]:
         for run in runs:
-            verify_drop(run, treated)
+            verify_trace(run, sql, treated, names, 7)
             assert run['analyze'] == (run['reply_count'] > 0)
-            assert len(run['down_ms']) == 13 and list(run['down_ms']) == list(before[0]['down_ms'])
-            trace = {sql[k]: elapsed for k, elapsed in run['ddl'].items()}
-            assert run['drop_ms'] == trace['drop table if exists "wirechat_messages"']
-            assert all(elapsed >= 0 for elapsed in trace.values())
-            assert sum(stmt.startswith('drop index') for stmt in trace) == 7
-            assert not any('foreign_keys =' in stmt for stmt in trace)
-            builds = [t for stmt, t in trace.items() if stmt.startswith('create index') and 'where reply_id is not null' in stmt]
-            assert builds == ([run['build_ms']] if treated else [])
-    for summary in report['after_medians']:
-        rows = [r for r in after if r['messages'] == summary['messages'] and r['reply_count'] == summary['replies']]
-        for key in ('total_ms', 'drop_ms', 'build_ms', 'cpu_ms'):
-            assert summary[key] == statistics.median(r[key] for r in rows)
-    assert len(report['after_medians']) == 7
+    for version, count in [('after', 7), ('final', 8)]:
+        assert len(report[version + '_medians']) == count
+        for summary in report[version + '_medians']:
+            rows = [r for r in report[version] if r['messages'] == summary['messages']
+                    and r['reply_count'] == summary['replies'] and r['analyze'] == summary.get('analyze', bool(summary['replies']))]
+            assert len(rows) == 3
+            for key in ('total_ms', 'drop_ms', 'build_ms', 'cpu_ms'):
+                assert summary[key] == statistics.median(r[key] for r in rows)
     large = before[-1]
     assert large['drop_ms'] > 0.95 * large['total_ms']
     assert large['cpu_ms'] > max(r['cpu_ms'] for r in after if r['messages'] == 200000)
 
-    assert [r['messages'] for r in report['current_analyzed']] == [1000, 200000]
+    current = ['2026_12_26_000002_add_wirechat_group_lookup_indexes', *names]
+    distributions = [(n, False, 0) for n in SIZES] + [(200000, True, 0), (200000, True, 20000)]
+    assert [(r['messages'], r['analyze'], r['reply_count']) for r in report['final']] == distributions * 3
+    for run in report['final']:
+        verify_trace(run, sql, True, current, 9)
+    verify_failed_commits(report)
+    assert [r['messages'] for r in report['current_analyzed']] == [1000, 200000] * 3
     for run in report['current_analyzed']:
-        verify_drop(run, True)
+        verify_trace(run, sql, True, current, 9)
         assert run['analyze'] and run['reply_count'] == 0
-        assert len(run['down_ms']) == 14 and list(run['down_ms'])[1:] == list(before[0]['down_ms'])
-        trace = {sql[k]: elapsed for k, elapsed in run['ddl'].items()}
-        assert sum(stmt.startswith('drop index') for stmt in trace) == 9
-        assert run['drop_ms'] == trace['drop table if exists "wirechat_messages"']
-        assert [t for stmt, t in trace.items() if 'where reply_id is not null' in stmt] == [run['build_ms']]
-        assert not any('foreign_keys =' in stmt for stmt in trace)
+    assert [(r['analyze'], r['reply_count']) for r in report['preflight_recheck']] == [(False, 0), (True, 0), (True, 20000)]
+    for run in report['preflight_recheck']:
+        verify_trace(run, sql, True, current, 9)
+        assert run['messages'] == 200000
+    assert len(report['current_steps']) == 4
+    for steps, run in enumerate(report['current_steps'], 1):
+        assert list(run['down_ms']) == current[:steps]
+        assert run['messages'] == 200000 and run['fk'] == 1 and run['integrity'] == 'ok'
+        assert run['reapplied'] == steps and run['reactions_before'] == 1
+        assert run['remaining_reactions'] == (1 if steps < 4 else None)
+        assert run['reactions_after_reinstall'] == (1 if steps < 4 else 0)
+
+    assert [r['reply_count'] for r in report['transient_comparison']] == [0, 20000, 199999]
+    for run in report['transient_comparison']:
+        verify_comparison(run)
+        assert run['messages'] == 200000
+        if run['reply_count'] <= 20000:
+            pages = {('where' in t['sql']): t['added_pages'] for t in run['trials']}
+            assert pages[True] < pages[False]
 
     controls = {(r['scenario'], r['messages']): r for r in report['controls']}
-    assert all(r['integrity'] == 'ok' and r['fk'] == 1 for r in controls.values())
+    assert len(controls) == 12 and all(r['integrity'] == 'ok' and r['fk'] == 1 for r in controls.values())
     for name in ('full', 'participant-index', 'reply-analyzed'):
         assert sum('SCAN' in node for node in controls[name, 10000]['drop_plan']) >= 2
     for name in ('partial-mixed', 'partial-analyzed', 'reply-index', 'reply-mixed'):
@@ -78,7 +137,7 @@ def verify_rollback(report):
         assert case['reapplied'] == steps and case['reactions_before'] == 1
         assert case['reactions_after_reinstall'] == (1 if steps == 2 else 0)
 
-    assert {r['rows'] for r in report['framework']} == {1000, 200000}
+    assert [(r['rows'], len(r['down_ms'])) for r in report['framework']] == [(1000, 17), (200000, 17), (200000, 18), (200000, 18)]
     for run in report['framework']:
         assert run['teardown_ms'] >= run['callbacks_ms'] >= run['migrators_ms'] >= run['drop_ms']
         assert run['integrity'] == 'ok' and run['violations'] == run['migrations_left'] == 0
@@ -134,15 +193,16 @@ def verify_writers(report):
 
 def smoke():
     output = subprocess.run(
-        ['php', str(HERE / 'series.php'), '100', '100:analyzed', '100:mixed', '100:transaction', '100:release'],
+        ['php', str(HERE / 'series.php'), '100', '100:analyzed', '100:mixed', '100:transaction', '100:release', '1000:compare-mixed'],
         check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=30,
         env={'APP_ENV': 'testing', 'PATH': os.environ['PATH']},
     )
-    empty, analyzed, mixed, rolled, released = map(json.loads, output.stdout.splitlines())
+    empty, analyzed, mixed, rolled, released, compared = map(json.loads, output.stdout.splitlines())
     verify_drop(empty, True)
     verify_drop(analyzed, True)
     assert analyzed['analyze'] and analyzed['reply_count'] == 0
     verify_drop(mixed, True)
+    verify_comparison(compared)
     assert rolled['remaining_messages'] == 0 and rolled['integrity'] == 'ok'
     assert mixed['reply_count'] == 10 and all(released['collected'])
     live = trial('delete', 2)
@@ -152,7 +212,21 @@ def smoke():
 if __name__ == '__main__':
     if not __debug__:
         raise RuntimeError('Assertions required')
-    verify_rollback(json.loads((AUDIT / 'rollback-times.json').read_text()))
-    verify_writers(json.loads((AUDIT / 'concurrency.json').read_text()))
+    if len(sys.argv) > 2:
+        raise SystemExit('Usage: python3 verify.py [new-writer-results.json]')
+    rollback = json.loads((AUDIT / 'rollback-times.json').read_text())
+    writers = json.loads((AUDIT / 'concurrency.json').read_text())
+    verify_rollback(rollback)
+    verify_writers(writers)
+    verify_writers(writers['earlier'])
+    assert list(reversed(writers['migrations'])) == list(rollback['final'][0]['down_ms'])
+    assert writers['lookup_indexes_sha256'] == rollback['fixture']['lookup_indexes_preflight_sha256']
+    checks = writers['spot_checks']
+    assert checks['lookup_indexes_sha256'] == rollback['fixture']['lookup_indexes_final_sha256']
+    assert [(r['workers'], r['pragmas']['journal_mode']) for r in checks['runs']] == [(2, 'delete'), (8, 'wal')]
+    for row in checks['runs']:
+        verify_trial(row, writers['history'], writers['past_members'], writers['sends'])
+    if len(sys.argv) == 2:
+        verify_writers(json.loads(Path(sys.argv[1]).read_text()))
     smoke()
     print('teardown and writer evidence verified')

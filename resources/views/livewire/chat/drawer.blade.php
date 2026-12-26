@@ -11,7 +11,7 @@
 
     <div
         data-modal-type="ChatDrawer"
-        id="chat-drawer"
+        id="chat-drawer{{ $embedded ? '-'.$this->getId() : '' }}"
         x-data="ChatDrawer()"
         x-on:active-chat-drawer-component-changed.camel.window="onOpen($event)"
         x-on:close-chat-drawer.camel.window="onClose($event)"
@@ -30,15 +30,19 @@
                 x-transition:enter-start="opacity-0 translate-x-full" x-transition:enter-end="opacity-100 translate-x-0"
                 x-transition:leave="ease-in duration-200" x-transition:leave-start="opacity-100 translate-x-0"
                 x-transition:leave-end="opacity-0 translate-x-full"
-                class="relative h-full w-full overflow-x-hidden overscroll-contain transition-all" id="chatmodal-container">
-                @forelse($drawerComponents as $id => $component)
-                    <div class="absolute inset-0 h-full w-full overscroll-contain transition-all duration-300 ease-out" x-show="shouldShowDrawerComponent(@js($id))" x-bind:inert="activeDrawerComponent !== @js($id)"
-                        x-bind:class="drawerComponentTransitionClasses(@js($id))" x-ref="{{ $id }}"
-                        wire:key="chat-drawer-{{ $id }}">
+                class="relative h-full w-full overflow-x-hidden overscroll-contain transition-all" id="chatmodal-container{{ $embedded ? '-'.$this->getId() : '' }}">
+                @foreach($drawerComponents as $id => $component)
+                    <div
+                        x-show="shouldShowDrawerComponent(@js($id))"
+                        x-bind:inert="activeDrawerComponent !== @js($id)"
+                        x-bind:class="drawerComponentTransitionClasses(@js($id))"
+                        class="absolute inset-0 h-full w-full overscroll-contain transition-all duration-300 ease-out"
+                        x-ref="{{ $id }}"
+                        wire:key="chat-drawer-{{ $id }}"
+                    >
                         @livewire($component['name'], $component['arguments'], key($id))
                     </div>
-                @empty
-                @endforelse
+                @endforeach
             </div>
         </div>
     </div>

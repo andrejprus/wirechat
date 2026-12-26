@@ -26,6 +26,6 @@
 * Notification fan-out used to resolve each account separately. For 99 eligible recipients the job issues two account batches and preserves 99 fresh notification checks. Total SQL still grows with authorization and delivery. A consumer's notification hooks can add more.
 * Selection preflights now query settings, contacts and past membership by type and chunk. The writes, final checks under lock and model events still scale with the number submitted. Attachments also require one message per file.
 
-Large member and one-day message windows have constant statement counts for the same graph. Day groups do grow separately during [Livewire restoration](23-livewire-database-access.md). Distinct class batches, pagination and lock-bound checks are tracked separately from avoidable per-item reads. The scale profiles are individual observations on synthetic rows, with methods and sizes in [ScaleTest](../../../tests/Performance/ScaleTest.php).
+Large member and one-day message windows have constant statement counts for the same graph. The primary run showed an additional restore query per day. A [follow-up](23-livewire-database-access.md) in the shared checkout found that separate work on MessageWindow removed this growth. Distinct class batches, pagination and lock-bound checks are tracked separately from avoidable per-item reads. The scale profiles are individual observations on synthetic rows, with methods and sizes in [ScaleTest](../../../tests/Performance/ScaleTest.php).
 
 [Phase 06 contents](README.md)

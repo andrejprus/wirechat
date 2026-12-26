@@ -12,8 +12,6 @@ use LogicException;
  * Used by published migrations. Keep the marker and public signatures stable.
  * The migration ledger alone cannot tell which individual indexes up() skipped.
  *
- * @internal
- *
  * @phpstan-type Lookup array{string, list<string>, string}
  */
 final readonly class LookupIndexes
@@ -36,8 +34,15 @@ final readonly class LookupIndexes
             }
 
             $name = $this->name($requested);
-            $indexes = $this->indexes($table);
+            $definitions = $this->schema->getColumns($table);
+            if ($missingColumns = array_diff($columns, array_column($definitions, 'name'))) {
+                throw new LogicException("Missing columns for {$name} on {$table}: ".implode(', ', $missingColumns));
+            }
+            $indexes = $this->indexes($table, $definitions);
             $named = $indexes[$name] ?? null;
+            if ($named === null && in_array($this->db->getDriverName(), ['mysql', 'mariadb', 'sqlite'], true)) {
+                $named = array_find($indexes, fn ($index, $key) => strcasecmp((string) $key, $name) === 0);
+            }
             if ($named !== null ? ! $this->covers($named, $columns) : $this->nameTaken($table, $name)) {
                 throw new LogicException("Index name {$name} is already in use. Review it before migrating {$table}.");
             }
@@ -61,7 +66,7 @@ final readonly class LookupIndexes
             }
 
             $name = $this->name($requested);
-            $index = $this->indexes($table)[$name] ?? null;
+            $index = $this->indexes($table, $this->schema->getColumns($table))[$name] ?? null;
             if ($index && ! $index['unique'] && $index['columns'] === $columns && $this->covers($index, $columns)
                 && $index['marker'] === $this->marker($table, $columns, $name)) {
                 $this->schema->table($table, fn (Blueprint $t) => $t->dropIndex($name));
@@ -134,23 +139,36 @@ final readonly class LookupIndexes
     {
         $count = count($columns);
 
-        return array_slice($index['columns'], 0, $count) === $columns
-            && count(array_unique(array_slice($index['directions'], 0, $count))) === 1;
+        $parts = $index['columns'];
+        $directions = $index['directions'];
+        if ($index['implicit_id'] && count($parts) === $count - 1) {
+            // SQLite rowid and InnoDB extended keys may already supply the id tie-breaker.
+            $parts[] = 'id';
+            $directions[] = 0;
+        }
+        if (array_slice($parts, 0, $count) !== $columns) {
+            return false;
+        }
+
+        // Equality columns can be scanned either way. Only the two date/id
+        // sort keys have to run in the same direction for a single ordered scan.
+        return array_slice($columns, -2) !== ['created_at', 'id']
+            || $directions[$count - 2] === $directions[$count - 1];
     }
 
     /**
      * Schema::hasIndex() omits filters, key prefix lengths, visibility and
      * expression slots. An unusable part breaks the left prefix at that point.
      *
-     * @return array<string,array{columns:list<?string>,directions:list<int>,unique:bool,marker:?string}>
+     * @return array<string,array{columns:list<?string>,directions:list<int>,unique:bool,marker:?string,implicit_id:bool}>
      */
-    private function indexes(string $table): array
+    private function indexes(string $table, array $definitions): array
     {
         [$schema, $local] = $this->schema->parseSchemaAndTable($table, true);
         $physical = $this->db->getTablePrefix().$local;
         $indexes = [];
         $parts = match ($this->db->getDriverName()) {
-            'sqlite' => $this->sqliteParts($schema, $physical),
+            'sqlite' => $this->sqliteParts($schema, $physical, $definitions),
             'pgsql' => $this->postgresParts($schema, $physical),
             'mysql', 'mariadb' => $this->mysqlParts($schema, $physical),
             default => null,
@@ -158,7 +176,7 @@ final readonly class LookupIndexes
         if ($parts === null) {
             foreach ($this->schema->getIndexes($table) as $index) {
                 $indexes[$index['name']] = [
-                    'columns' => $index['columns'], 'directions' => [0], 'unique' => $index['unique'], 'marker' => null,
+                    'columns' => $index['columns'], 'directions' => array_fill(0, count($index['columns']), 0), 'unique' => $index['unique'], 'marker' => null, 'implicit_id' => false,
                 ];
             }
 
@@ -170,23 +188,36 @@ final readonly class LookupIndexes
             $indexes[$part->idx]['directions'][] = (int) $part->descending;
             $indexes[$part->idx]['unique'] = (bool) $part->is_unique;
             $indexes[$part->idx]['marker'] = $part->marker;
+            $indexes[$part->idx]['implicit_id'] = (bool) ($part->implicit_id ?? false);
+        }
+        if (($indexes['PRIMARY']['columns'] ?? null) === ['id'] && $indexes['PRIMARY']['directions'] === [0]
+            && ($parts[0]->extended_keys ?? false)) {
+            foreach ($indexes as $key => $index) {
+                $indexes[$key]['implicit_id'] = ! in_array('id', $index['columns'], true);
+            }
         }
 
         return $indexes;
     }
 
-    private function sqliteParts(string $schema, string $table): array
+    private function sqliteParts(string $schema, string $table, array $definitions): array
     {
         $namespace = $this->db->getQueryGrammar()->wrap($schema);
         $parts = $this->db->select(<<<SQL
             select l.name as idx, x.name as col, l."unique" as is_unique, x."desc" as descending,
-                   (not l.partial and x.coll = 'BINARY') as usable, m.sql as marker
+                   not l.partial as usable, x.coll, m.sql as marker
               from pragma_index_list(?, ?) l
               join pragma_index_xinfo(l.name, ?) x on x."key" = 1
               left join {$namespace}.sqlite_master m on m.name = l.name and m.type = 'index'
              order by l.name, x.seqno
             SQL, [$table, $schema, $schema], false);
+        $columns = array_column($definitions, null, 'name');
+        $rowid = ($columns['id']['auto_increment'] ?? false)
+            && ! $this->db->scalar("select 1 from pragma_index_list(?, ?) where origin = 'pk'", [$table, $schema], false);
         foreach ($parts as $part) {
+            $part->implicit_id = $rowid;
+            $part->usable = $part->usable && $part->col !== null
+                && strcasecmp($part->coll ?? '', $columns[$part->col]['collation'] ?? 'binary') === 0;
             $part->marker = preg_match('~/\* (wirechat:v1:[0-9a-f]{32}) \*/$~D', $part->marker ?? '', $match) ? $match[1] : null;
         }
 
@@ -199,7 +230,8 @@ final readonly class LookupIndexes
             select i.relname as idx, a.attname as col, k.indisunique as is_unique,
                    (k.indoption[p.n - 1] & 1) as descending, obj_description(i.oid, 'pg_class') as marker,
                    (k.indisvalid and k.indisready and k.indpred is null and am.amname = 'btree'
-                       and c.opcdefault and k.indcollation[p.n - 1] = a.attcollation) as usable
+                       and c.opcdefault and k.indcollation[p.n - 1] = a.attcollation
+                       and (a.attname <> 'created_at' or a.attnotnull or (k.indoption[p.n - 1] & 3) in (0, 3))) as usable
               from pg_index k join pg_class t on t.oid = k.indrelid
               join pg_namespace s on s.oid = t.relnamespace
               join pg_class i on i.oid = k.indexrelid join pg_am am on am.oid = i.relam
@@ -220,12 +252,16 @@ final readonly class LookupIndexes
             default => '1 = 1',
         };
 
+        $switch = $maria ? 'extended_keys=on' : 'use_index_extensions=on';
+
         return $this->db->select(<<<SQL
             select index_name as idx, column_name as col, non_unique = 0 as is_unique,
-                   collation = 'D' as descending, index_comment as marker,
-                   (index_type = 'BTREE' and sub_part is null and {$visible}) as usable
-              from information_schema.statistics
-             where table_schema = ? and table_name = ?
+                   s.collation = 'D' as descending, index_comment as marker,
+                   (index_type = 'BTREE' and sub_part is null and {$visible}) as usable,
+                   (t.engine = 'InnoDB' and find_in_set('{$switch}', @@optimizer_switch) > 0) as extended_keys
+              from information_schema.statistics s join information_schema.tables t
+                on t.table_schema = s.table_schema and t.table_name = s.table_name
+             where s.table_schema = ? and s.table_name = ?
              order by index_name, seq_in_index
             SQL, [$schema, $table], false);
     }

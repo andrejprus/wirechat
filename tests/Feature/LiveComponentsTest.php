@@ -157,8 +157,30 @@ test('a join request updates the banner without rendering the chat', function ()
 
     $this->group->group->requestToJoin(User::factory()->create());
 
-    sync($chat, ['join-requests'])->assertDispatched('wirechat-join-requests-banner-updated', count: 1);
+    sync($chat, ['join-requests'])->assertDispatched(
+        'wirechat-join-requests-banner-updated',
+        count: 1,
+        panel: $chat->get('panel'),
+        viewer: $chat->get('wirechatViewer'),
+    );
     expect(rendered($chat))->toBeFalse();
+});
+
+test('a banner dismissal key belongs to a single reviewer and panel', function () {
+    testPanelProvider()->groupInvitations();
+    $this->group->group->forceFill(['admins_must_approve_new_members' => true])->save();
+    $this->membership->update(['role' => ParticipantRole::ADMIN]);
+    $this->group->group->requestToJoin(User::factory()->create());
+
+    $keys = [];
+    foreach ([$this->owner, $this->member] as $reviewer) {
+        $chat = Livewire::actingAs($reviewer)->test(Chat::class, ['conversation' => $this->group->id]);
+        $key = 'wirechat.join-requests-banner.test.'.$chat->get('wirechatViewer').'.'.$this->group->id;
+        $chat->assertSeeHtml($key);
+        $keys[] = $key;
+    }
+
+    expect($keys[0])->not->toBe($keys[1]);
 });
 
 test('the member list shows a new member and keeps the search', function () {

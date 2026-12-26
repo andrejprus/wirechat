@@ -36,6 +36,7 @@
             <label class="flex w-full max-w-72 items-center justify-center gap-3 px-2 text-sm font-medium">
                 <span>{{ __('app::auth.photo.zoom') }}</span>
                 <input type="range" min="1" max="4" step="0.05" x-bind:value="zoom" x-on:input="magnify($el.valueAsNumber)"
+                    x-bind:aria-valuetext="Math.round(zoom * 100) + '%'"
                     x-bind:disabled="saving" dusk="settings-photo-zoom" class="h-8 min-w-0 flex-1 cursor-pointer accent-primary-600">
                 <span class="w-11 text-end text-[13px] tabular-nums text-zinc-600 dark:text-zinc-400" aria-hidden="true" x-text="Math.round(zoom * 100) + '%'"></span>
             </label>

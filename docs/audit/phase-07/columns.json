@@ -1,0 +1,5462 @@
+{
+  "scope": "Unchanged in this phase. SQL types and defaults as seen by Laravel, plus native length, precision and encoding where reported. For conversation UUID changes see schema-after.json.",
+  "columns": [
+    {
+      "table": "wirechat_actions",
+      "column": "id",
+      "migration": 5,
+      "engines": {
+        "sqlite": {
+          "type": "integer",
+          "default": null,
+          "auto_increment": true,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "hidden": 0
+        },
+        "mysql": {
+          "type": "bigint unsigned",
+          "default": null,
+          "auto_increment": true,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "extra": "auto_increment"
+        },
+        "mariadb": {
+          "type": "bigint(20) unsigned",
+          "default": null,
+          "auto_increment": true,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "extra": "auto_increment"
+        },
+        "pgsql": {
+          "type": "bigint",
+          "default": "nextval('wirechat_actions_id_seq'::regclass)",
+          "auto_increment": true,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "numeric_precision": 64
+        }
+      }
+    },
+    {
+      "table": "wirechat_actions",
+      "column": "actionable_id",
+      "migration": 5,
+      "engines": {
+        "sqlite": {
+          "type": "integer",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "hidden": 0
+        },
+        "mysql": {
+          "type": "bigint unsigned",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "extra": ""
+        },
+        "mariadb": {
+          "type": "bigint(20) unsigned",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "extra": ""
+        },
+        "pgsql": {
+          "type": "bigint",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "numeric_precision": 64
+        }
+      }
+    },
+    {
+      "table": "wirechat_actions",
+      "column": "actionable_type",
+      "migration": 5,
+      "engines": {
+        "sqlite": {
+          "type": "varchar",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "hidden": 0
+        },
+        "mysql": {
+          "type": "varchar(255)",
+          "default": null,
+          "auto_increment": false,
+          "collation": "utf8mb4_unicode_ci",
+          "generation": null,
+          "nullable": false,
+          "character_maximum_length": 255,
+          "character_set_name": "utf8mb4",
+          "extra": ""
+        },
+        "mariadb": {
+          "type": "varchar(255)",
+          "default": null,
+          "auto_increment": false,
+          "collation": "utf8mb4_unicode_ci",
+          "generation": null,
+          "nullable": false,
+          "character_maximum_length": 255,
+          "character_set_name": "utf8mb4",
+          "extra": ""
+        },
+        "pgsql": {
+          "type": "character varying(255)",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "character_maximum_length": 255
+        }
+      }
+    },
+    {
+      "table": "wirechat_actions",
+      "column": "actor_id",
+      "migration": 5,
+      "engines": {
+        "sqlite": {
+          "type": "integer",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "hidden": 0
+        },
+        "mysql": {
+          "type": "bigint unsigned",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "extra": ""
+        },
+        "mariadb": {
+          "type": "bigint(20) unsigned",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "extra": ""
+        },
+        "pgsql": {
+          "type": "bigint",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "numeric_precision": 64
+        }
+      }
+    },
+    {
+      "table": "wirechat_actions",
+      "column": "actor_type",
+      "migration": 5,
+      "engines": {
+        "sqlite": {
+          "type": "varchar",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "hidden": 0
+        },
+        "mysql": {
+          "type": "varchar(255)",
+          "default": null,
+          "auto_increment": false,
+          "collation": "utf8mb4_unicode_ci",
+          "generation": null,
+          "nullable": false,
+          "character_maximum_length": 255,
+          "character_set_name": "utf8mb4",
+          "extra": ""
+        },
+        "mariadb": {
+          "type": "varchar(255)",
+          "default": null,
+          "auto_increment": false,
+          "collation": "utf8mb4_unicode_ci",
+          "generation": null,
+          "nullable": false,
+          "character_maximum_length": 255,
+          "character_set_name": "utf8mb4",
+          "extra": ""
+        },
+        "pgsql": {
+          "type": "character varying(255)",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "character_maximum_length": 255
+        }
+      }
+    },
+    {
+      "table": "wirechat_actions",
+      "column": "type",
+      "migration": 5,
+      "engines": {
+        "sqlite": {
+          "type": "varchar",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "hidden": 0
+        },
+        "mysql": {
+          "type": "varchar(255)",
+          "default": null,
+          "auto_increment": false,
+          "collation": "utf8mb4_unicode_ci",
+          "generation": null,
+          "nullable": false,
+          "character_maximum_length": 255,
+          "character_set_name": "utf8mb4",
+          "extra": ""
+        },
+        "mariadb": {
+          "type": "varchar(255)",
+          "default": null,
+          "auto_increment": false,
+          "collation": "utf8mb4_unicode_ci",
+          "generation": null,
+          "nullable": false,
+          "character_maximum_length": 255,
+          "character_set_name": "utf8mb4",
+          "extra": ""
+        },
+        "pgsql": {
+          "type": "character varying(255)",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "character_maximum_length": 255
+        }
+      }
+    },
+    {
+      "table": "wirechat_actions",
+      "column": "data",
+      "migration": 5,
+      "engines": {
+        "sqlite": {
+          "type": "varchar",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "hidden": 0
+        },
+        "mysql": {
+          "type": "varchar(255)",
+          "default": null,
+          "auto_increment": false,
+          "collation": "utf8mb4_unicode_ci",
+          "generation": null,
+          "nullable": true,
+          "character_maximum_length": 255,
+          "character_set_name": "utf8mb4",
+          "extra": ""
+        },
+        "mariadb": {
+          "type": "varchar(255)",
+          "default": "NULL",
+          "auto_increment": false,
+          "collation": "utf8mb4_unicode_ci",
+          "generation": null,
+          "nullable": true,
+          "character_maximum_length": 255,
+          "character_set_name": "utf8mb4",
+          "extra": ""
+        },
+        "pgsql": {
+          "type": "character varying(255)",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "character_maximum_length": 255
+        }
+      }
+    },
+    {
+      "table": "wirechat_actions",
+      "column": "created_at",
+      "migration": 5,
+      "engines": {
+        "sqlite": {
+          "type": "datetime",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "hidden": 0
+        },
+        "mysql": {
+          "type": "timestamp",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "datetime_precision": 0,
+          "extra": ""
+        },
+        "mariadb": {
+          "type": "timestamp",
+          "default": "NULL",
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "datetime_precision": 0,
+          "extra": ""
+        },
+        "pgsql": {
+          "type": "timestamp(0) without time zone",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "datetime_precision": 0
+        }
+      }
+    },
+    {
+      "table": "wirechat_actions",
+      "column": "updated_at",
+      "migration": 5,
+      "engines": {
+        "sqlite": {
+          "type": "datetime",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "hidden": 0
+        },
+        "mysql": {
+          "type": "timestamp",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "datetime_precision": 0,
+          "extra": ""
+        },
+        "mariadb": {
+          "type": "timestamp",
+          "default": "NULL",
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "datetime_precision": 0,
+          "extra": ""
+        },
+        "pgsql": {
+          "type": "timestamp(0) without time zone",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "datetime_precision": 0
+        }
+      }
+    },
+    {
+      "table": "wirechat_attachments",
+      "column": "id",
+      "migration": 2,
+      "engines": {
+        "sqlite": {
+          "type": "integer",
+          "default": null,
+          "auto_increment": true,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "hidden": 0
+        },
+        "mysql": {
+          "type": "bigint unsigned",
+          "default": null,
+          "auto_increment": true,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "extra": "auto_increment"
+        },
+        "mariadb": {
+          "type": "bigint(20) unsigned",
+          "default": null,
+          "auto_increment": true,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "extra": "auto_increment"
+        },
+        "pgsql": {
+          "type": "bigint",
+          "default": "nextval('wirechat_attachments_id_seq'::regclass)",
+          "auto_increment": true,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "numeric_precision": 64
+        }
+      }
+    },
+    {
+      "table": "wirechat_attachments",
+      "column": "attachable_id",
+      "migration": 2,
+      "engines": {
+        "sqlite": {
+          "type": "integer",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "hidden": 0
+        },
+        "mysql": {
+          "type": "bigint unsigned",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "extra": ""
+        },
+        "mariadb": {
+          "type": "bigint(20) unsigned",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "extra": ""
+        },
+        "pgsql": {
+          "type": "bigint",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "numeric_precision": 64
+        }
+      }
+    },
+    {
+      "table": "wirechat_attachments",
+      "column": "attachable_type",
+      "migration": 2,
+      "engines": {
+        "sqlite": {
+          "type": "varchar",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "hidden": 0
+        },
+        "mysql": {
+          "type": "varchar(255)",
+          "default": null,
+          "auto_increment": false,
+          "collation": "utf8mb4_unicode_ci",
+          "generation": null,
+          "nullable": false,
+          "character_maximum_length": 255,
+          "character_set_name": "utf8mb4",
+          "extra": ""
+        },
+        "mariadb": {
+          "type": "varchar(255)",
+          "default": null,
+          "auto_increment": false,
+          "collation": "utf8mb4_unicode_ci",
+          "generation": null,
+          "nullable": false,
+          "character_maximum_length": 255,
+          "character_set_name": "utf8mb4",
+          "extra": ""
+        },
+        "pgsql": {
+          "type": "character varying(255)",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "character_maximum_length": 255
+        }
+      }
+    },
+    {
+      "table": "wirechat_attachments",
+      "column": "file_path",
+      "migration": 2,
+      "engines": {
+        "sqlite": {
+          "type": "varchar",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "hidden": 0
+        },
+        "mysql": {
+          "type": "varchar(255)",
+          "default": null,
+          "auto_increment": false,
+          "collation": "utf8mb4_unicode_ci",
+          "generation": null,
+          "nullable": false,
+          "character_maximum_length": 255,
+          "character_set_name": "utf8mb4",
+          "extra": ""
+        },
+        "mariadb": {
+          "type": "varchar(255)",
+          "default": null,
+          "auto_increment": false,
+          "collation": "utf8mb4_unicode_ci",
+          "generation": null,
+          "nullable": false,
+          "character_maximum_length": 255,
+          "character_set_name": "utf8mb4",
+          "extra": ""
+        },
+        "pgsql": {
+          "type": "character varying(255)",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "character_maximum_length": 255
+        }
+      }
+    },
+    {
+      "table": "wirechat_attachments",
+      "column": "file_name",
+      "migration": 2,
+      "engines": {
+        "sqlite": {
+          "type": "varchar",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "hidden": 0
+        },
+        "mysql": {
+          "type": "varchar(255)",
+          "default": null,
+          "auto_increment": false,
+          "collation": "utf8mb4_unicode_ci",
+          "generation": null,
+          "nullable": false,
+          "character_maximum_length": 255,
+          "character_set_name": "utf8mb4",
+          "extra": ""
+        },
+        "mariadb": {
+          "type": "varchar(255)",
+          "default": null,
+          "auto_increment": false,
+          "collation": "utf8mb4_unicode_ci",
+          "generation": null,
+          "nullable": false,
+          "character_maximum_length": 255,
+          "character_set_name": "utf8mb4",
+          "extra": ""
+        },
+        "pgsql": {
+          "type": "character varying(255)",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "character_maximum_length": 255
+        }
+      }
+    },
+    {
+      "table": "wirechat_attachments",
+      "column": "original_name",
+      "migration": 2,
+      "engines": {
+        "sqlite": {
+          "type": "varchar",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "hidden": 0
+        },
+        "mysql": {
+          "type": "varchar(255)",
+          "default": null,
+          "auto_increment": false,
+          "collation": "utf8mb4_unicode_ci",
+          "generation": null,
+          "nullable": false,
+          "character_maximum_length": 255,
+          "character_set_name": "utf8mb4",
+          "extra": ""
+        },
+        "mariadb": {
+          "type": "varchar(255)",
+          "default": null,
+          "auto_increment": false,
+          "collation": "utf8mb4_unicode_ci",
+          "generation": null,
+          "nullable": false,
+          "character_maximum_length": 255,
+          "character_set_name": "utf8mb4",
+          "extra": ""
+        },
+        "pgsql": {
+          "type": "character varying(255)",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "character_maximum_length": 255
+        }
+      }
+    },
+    {
+      "table": "wirechat_attachments",
+      "column": "url",
+      "migration": 2,
+      "engines": {
+        "sqlite": {
+          "type": "varchar",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "hidden": 0
+        },
+        "mysql": {
+          "type": "varchar(255)",
+          "default": null,
+          "auto_increment": false,
+          "collation": "utf8mb4_unicode_ci",
+          "generation": null,
+          "nullable": false,
+          "character_maximum_length": 255,
+          "character_set_name": "utf8mb4",
+          "extra": ""
+        },
+        "mariadb": {
+          "type": "varchar(255)",
+          "default": null,
+          "auto_increment": false,
+          "collation": "utf8mb4_unicode_ci",
+          "generation": null,
+          "nullable": false,
+          "character_maximum_length": 255,
+          "character_set_name": "utf8mb4",
+          "extra": ""
+        },
+        "pgsql": {
+          "type": "character varying(255)",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "character_maximum_length": 255
+        }
+      }
+    },
+    {
+      "table": "wirechat_attachments",
+      "column": "mime_type",
+      "migration": 2,
+      "engines": {
+        "sqlite": {
+          "type": "varchar",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "hidden": 0
+        },
+        "mysql": {
+          "type": "varchar(255)",
+          "default": null,
+          "auto_increment": false,
+          "collation": "utf8mb4_unicode_ci",
+          "generation": null,
+          "nullable": false,
+          "character_maximum_length": 255,
+          "character_set_name": "utf8mb4",
+          "extra": ""
+        },
+        "mariadb": {
+          "type": "varchar(255)",
+          "default": null,
+          "auto_increment": false,
+          "collation": "utf8mb4_unicode_ci",
+          "generation": null,
+          "nullable": false,
+          "character_maximum_length": 255,
+          "character_set_name": "utf8mb4",
+          "extra": ""
+        },
+        "pgsql": {
+          "type": "character varying(255)",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "character_maximum_length": 255
+        }
+      }
+    },
+    {
+      "table": "wirechat_attachments",
+      "column": "created_at",
+      "migration": 2,
+      "engines": {
+        "sqlite": {
+          "type": "datetime",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "hidden": 0
+        },
+        "mysql": {
+          "type": "timestamp",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "datetime_precision": 0,
+          "extra": ""
+        },
+        "mariadb": {
+          "type": "timestamp",
+          "default": "NULL",
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "datetime_precision": 0,
+          "extra": ""
+        },
+        "pgsql": {
+          "type": "timestamp(0) without time zone",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "datetime_precision": 0
+        }
+      }
+    },
+    {
+      "table": "wirechat_attachments",
+      "column": "updated_at",
+      "migration": 2,
+      "engines": {
+        "sqlite": {
+          "type": "datetime",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "hidden": 0
+        },
+        "mysql": {
+          "type": "timestamp",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "datetime_precision": 0,
+          "extra": ""
+        },
+        "mariadb": {
+          "type": "timestamp",
+          "default": "NULL",
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "datetime_precision": 0,
+          "extra": ""
+        },
+        "pgsql": {
+          "type": "timestamp(0) without time zone",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "datetime_precision": 0
+        }
+      }
+    },
+    {
+      "table": "wirechat_attachments",
+      "column": "meta",
+      "migration": 10,
+      "engines": {
+        "sqlite": {
+          "type": "text",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "hidden": 0
+        },
+        "mysql": {
+          "type": "json",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "extra": ""
+        },
+        "mariadb": {
+          "type": "json",
+          "default": "NULL",
+          "auto_increment": false,
+          "collation": "utf8mb4_bin",
+          "generation": null,
+          "nullable": true,
+          "character_maximum_length": 4294967295,
+          "character_set_name": "utf8mb4",
+          "extra": ""
+        },
+        "pgsql": {
+          "type": "json",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true
+        }
+      }
+    },
+    {
+      "table": "wirechat_conversations",
+      "column": "id",
+      "migration": 1,
+      "engines": {
+        "sqlite": {
+          "type": "integer",
+          "default": null,
+          "auto_increment": true,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "hidden": 0
+        },
+        "mysql": {
+          "type": "bigint unsigned",
+          "default": null,
+          "auto_increment": true,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "extra": "auto_increment"
+        },
+        "mariadb": {
+          "type": "bigint(20) unsigned",
+          "default": null,
+          "auto_increment": true,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "extra": "auto_increment"
+        },
+        "pgsql": {
+          "type": "bigint",
+          "default": "nextval('wirechat_conversations_id_seq'::regclass)",
+          "auto_increment": true,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "numeric_precision": 64
+        }
+      }
+    },
+    {
+      "table": "wirechat_conversations",
+      "column": "type",
+      "migration": 1,
+      "engines": {
+        "sqlite": {
+          "type": "varchar",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "hidden": 0
+        },
+        "mysql": {
+          "type": "varchar(255)",
+          "default": null,
+          "auto_increment": false,
+          "collation": "utf8mb4_unicode_ci",
+          "generation": null,
+          "nullable": false,
+          "character_maximum_length": 255,
+          "character_set_name": "utf8mb4",
+          "extra": ""
+        },
+        "mariadb": {
+          "type": "varchar(255)",
+          "default": null,
+          "auto_increment": false,
+          "collation": "utf8mb4_unicode_ci",
+          "generation": null,
+          "nullable": false,
+          "character_maximum_length": 255,
+          "character_set_name": "utf8mb4",
+          "extra": ""
+        },
+        "pgsql": {
+          "type": "character varying(255)",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "character_maximum_length": 255
+        }
+      }
+    },
+    {
+      "table": "wirechat_conversations",
+      "column": "disappearing_started_at",
+      "migration": 1,
+      "engines": {
+        "sqlite": {
+          "type": "datetime",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "hidden": 0
+        },
+        "mysql": {
+          "type": "timestamp",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "datetime_precision": 0,
+          "extra": ""
+        },
+        "mariadb": {
+          "type": "timestamp",
+          "default": "NULL",
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "datetime_precision": 0,
+          "extra": ""
+        },
+        "pgsql": {
+          "type": "timestamp(0) without time zone",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "datetime_precision": 0
+        }
+      }
+    },
+    {
+      "table": "wirechat_conversations",
+      "column": "disappearing_duration",
+      "migration": 1,
+      "engines": {
+        "sqlite": {
+          "type": "integer",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "hidden": 0
+        },
+        "mysql": {
+          "type": "int",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "extra": ""
+        },
+        "mariadb": {
+          "type": "int(11)",
+          "default": "NULL",
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "extra": ""
+        },
+        "pgsql": {
+          "type": "integer",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "numeric_precision": 32
+        }
+      }
+    },
+    {
+      "table": "wirechat_conversations",
+      "column": "created_at",
+      "migration": 1,
+      "engines": {
+        "sqlite": {
+          "type": "datetime",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "hidden": 0
+        },
+        "mysql": {
+          "type": "timestamp",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "datetime_precision": 0,
+          "extra": ""
+        },
+        "mariadb": {
+          "type": "timestamp",
+          "default": "NULL",
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "datetime_precision": 0,
+          "extra": ""
+        },
+        "pgsql": {
+          "type": "timestamp(0) without time zone",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "datetime_precision": 0
+        }
+      }
+    },
+    {
+      "table": "wirechat_conversations",
+      "column": "updated_at",
+      "migration": 1,
+      "engines": {
+        "sqlite": {
+          "type": "datetime",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "hidden": 0
+        },
+        "mysql": {
+          "type": "timestamp",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "datetime_precision": 0,
+          "extra": ""
+        },
+        "mariadb": {
+          "type": "timestamp",
+          "default": "NULL",
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "datetime_precision": 0,
+          "extra": ""
+        },
+        "pgsql": {
+          "type": "timestamp(0) without time zone",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "datetime_precision": 0
+        }
+      }
+    },
+    {
+      "table": "wirechat_conversations",
+      "column": "meta",
+      "migration": 10,
+      "engines": {
+        "sqlite": {
+          "type": "text",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "hidden": 0
+        },
+        "mysql": {
+          "type": "json",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "extra": ""
+        },
+        "mariadb": {
+          "type": "json",
+          "default": "NULL",
+          "auto_increment": false,
+          "collation": "utf8mb4_bin",
+          "generation": null,
+          "nullable": true,
+          "character_maximum_length": 4294967295,
+          "character_set_name": "utf8mb4",
+          "extra": ""
+        },
+        "pgsql": {
+          "type": "json",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true
+        }
+      }
+    },
+    {
+      "table": "wirechat_groups",
+      "column": "id",
+      "migration": 6,
+      "engines": {
+        "sqlite": {
+          "type": "integer",
+          "default": null,
+          "auto_increment": true,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "hidden": 0
+        },
+        "mysql": {
+          "type": "bigint unsigned",
+          "default": null,
+          "auto_increment": true,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "extra": "auto_increment"
+        },
+        "mariadb": {
+          "type": "bigint(20) unsigned",
+          "default": null,
+          "auto_increment": true,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "extra": "auto_increment"
+        },
+        "pgsql": {
+          "type": "bigint",
+          "default": "nextval('wirechat_groups_id_seq'::regclass)",
+          "auto_increment": true,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "numeric_precision": 64
+        }
+      }
+    },
+    {
+      "table": "wirechat_groups",
+      "column": "conversation_id",
+      "migration": 6,
+      "engines": {
+        "sqlite": {
+          "type": "integer",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "hidden": 0
+        },
+        "mysql": {
+          "type": "bigint unsigned",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "extra": ""
+        },
+        "mariadb": {
+          "type": "bigint(20) unsigned",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "extra": ""
+        },
+        "pgsql": {
+          "type": "bigint",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "numeric_precision": 64
+        }
+      }
+    },
+    {
+      "table": "wirechat_groups",
+      "column": "name",
+      "migration": 6,
+      "engines": {
+        "sqlite": {
+          "type": "varchar",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "hidden": 0
+        },
+        "mysql": {
+          "type": "varchar(255)",
+          "default": null,
+          "auto_increment": false,
+          "collation": "utf8mb4_unicode_ci",
+          "generation": null,
+          "nullable": true,
+          "character_maximum_length": 255,
+          "character_set_name": "utf8mb4",
+          "extra": ""
+        },
+        "mariadb": {
+          "type": "varchar(255)",
+          "default": "NULL",
+          "auto_increment": false,
+          "collation": "utf8mb4_unicode_ci",
+          "generation": null,
+          "nullable": true,
+          "character_maximum_length": 255,
+          "character_set_name": "utf8mb4",
+          "extra": ""
+        },
+        "pgsql": {
+          "type": "character varying(255)",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "character_maximum_length": 255
+        }
+      }
+    },
+    {
+      "table": "wirechat_groups",
+      "column": "description",
+      "migration": 6,
+      "engines": {
+        "sqlite": {
+          "type": "text",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "hidden": 0
+        },
+        "mysql": {
+          "type": "text",
+          "default": null,
+          "auto_increment": false,
+          "collation": "utf8mb4_unicode_ci",
+          "generation": null,
+          "nullable": true,
+          "character_maximum_length": 65535,
+          "character_set_name": "utf8mb4",
+          "extra": ""
+        },
+        "mariadb": {
+          "type": "text",
+          "default": "NULL",
+          "auto_increment": false,
+          "collation": "utf8mb4_unicode_ci",
+          "generation": null,
+          "nullable": true,
+          "character_maximum_length": 65535,
+          "character_set_name": "utf8mb4",
+          "extra": ""
+        },
+        "pgsql": {
+          "type": "text",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true
+        }
+      }
+    },
+    {
+      "table": "wirechat_groups",
+      "column": "avatar_url",
+      "migration": 6,
+      "engines": {
+        "sqlite": {
+          "type": "varchar",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "hidden": 0
+        },
+        "mysql": {
+          "type": "varchar(255)",
+          "default": null,
+          "auto_increment": false,
+          "collation": "utf8mb4_unicode_ci",
+          "generation": null,
+          "nullable": true,
+          "character_maximum_length": 255,
+          "character_set_name": "utf8mb4",
+          "extra": ""
+        },
+        "mariadb": {
+          "type": "varchar(255)",
+          "default": "NULL",
+          "auto_increment": false,
+          "collation": "utf8mb4_unicode_ci",
+          "generation": null,
+          "nullable": true,
+          "character_maximum_length": 255,
+          "character_set_name": "utf8mb4",
+          "extra": ""
+        },
+        "pgsql": {
+          "type": "character varying(255)",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "character_maximum_length": 255
+        }
+      }
+    },
+    {
+      "table": "wirechat_groups",
+      "column": "type",
+      "migration": 6,
+      "engines": {
+        "sqlite": {
+          "type": "varchar",
+          "default": "'private'",
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "hidden": 0
+        },
+        "mysql": {
+          "type": "varchar(255)",
+          "default": "private",
+          "auto_increment": false,
+          "collation": "utf8mb4_unicode_ci",
+          "generation": null,
+          "nullable": false,
+          "character_maximum_length": 255,
+          "character_set_name": "utf8mb4",
+          "extra": ""
+        },
+        "mariadb": {
+          "type": "varchar(255)",
+          "default": "'private'",
+          "auto_increment": false,
+          "collation": "utf8mb4_unicode_ci",
+          "generation": null,
+          "nullable": false,
+          "character_maximum_length": 255,
+          "character_set_name": "utf8mb4",
+          "extra": ""
+        },
+        "pgsql": {
+          "type": "character varying(255)",
+          "default": "'private'::character varying",
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "character_maximum_length": 255
+        }
+      }
+    },
+    {
+      "table": "wirechat_groups",
+      "column": "allow_members_to_send_messages",
+      "migration": 6,
+      "engines": {
+        "sqlite": {
+          "type": "tinyint(1)",
+          "default": "'1'",
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "hidden": 0
+        },
+        "mysql": {
+          "type": "tinyint(1)",
+          "default": "1",
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "extra": ""
+        },
+        "mariadb": {
+          "type": "tinyint(1)",
+          "default": "1",
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "extra": ""
+        },
+        "pgsql": {
+          "type": "boolean",
+          "default": "true",
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": false
+        }
+      }
+    },
+    {
+      "table": "wirechat_groups",
+      "column": "allow_members_to_add_others",
+      "migration": 6,
+      "engines": {
+        "sqlite": {
+          "type": "tinyint(1)",
+          "default": "'1'",
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "hidden": 0
+        },
+        "mysql": {
+          "type": "tinyint(1)",
+          "default": "1",
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "extra": ""
+        },
+        "mariadb": {
+          "type": "tinyint(1)",
+          "default": "1",
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "extra": ""
+        },
+        "pgsql": {
+          "type": "boolean",
+          "default": "true",
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": false
+        }
+      }
+    },
+    {
+      "table": "wirechat_groups",
+      "column": "allow_members_to_edit_group_info",
+      "migration": 6,
+      "engines": {
+        "sqlite": {
+          "type": "tinyint(1)",
+          "default": "'0'",
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "hidden": 0
+        },
+        "mysql": {
+          "type": "tinyint(1)",
+          "default": "0",
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "extra": ""
+        },
+        "mariadb": {
+          "type": "tinyint(1)",
+          "default": "0",
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "extra": ""
+        },
+        "pgsql": {
+          "type": "boolean",
+          "default": "false",
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": false
+        }
+      }
+    },
+    {
+      "table": "wirechat_groups",
+      "column": "admins_must_approve_new_members",
+      "migration": 6,
+      "engines": {
+        "sqlite": {
+          "type": "tinyint(1)",
+          "default": "'0'",
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "hidden": 0
+        },
+        "mysql": {
+          "type": "tinyint(1)",
+          "default": "0",
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "extra": ""
+        },
+        "mariadb": {
+          "type": "tinyint(1)",
+          "default": "0",
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "extra": ""
+        },
+        "pgsql": {
+          "type": "boolean",
+          "default": "false",
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": false
+        }
+      }
+    },
+    {
+      "table": "wirechat_groups",
+      "column": "deleted_at",
+      "migration": 6,
+      "engines": {
+        "sqlite": {
+          "type": "datetime",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "hidden": 0
+        },
+        "mysql": {
+          "type": "timestamp",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "datetime_precision": 0,
+          "extra": ""
+        },
+        "mariadb": {
+          "type": "timestamp",
+          "default": "NULL",
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "datetime_precision": 0,
+          "extra": ""
+        },
+        "pgsql": {
+          "type": "timestamp(0) without time zone",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "datetime_precision": 0
+        }
+      }
+    },
+    {
+      "table": "wirechat_groups",
+      "column": "created_at",
+      "migration": 6,
+      "engines": {
+        "sqlite": {
+          "type": "datetime",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "hidden": 0
+        },
+        "mysql": {
+          "type": "timestamp",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "datetime_precision": 0,
+          "extra": ""
+        },
+        "mariadb": {
+          "type": "timestamp",
+          "default": "NULL",
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "datetime_precision": 0,
+          "extra": ""
+        },
+        "pgsql": {
+          "type": "timestamp(0) without time zone",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "datetime_precision": 0
+        }
+      }
+    },
+    {
+      "table": "wirechat_groups",
+      "column": "updated_at",
+      "migration": 6,
+      "engines": {
+        "sqlite": {
+          "type": "datetime",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "hidden": 0
+        },
+        "mysql": {
+          "type": "timestamp",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "datetime_precision": 0,
+          "extra": ""
+        },
+        "mariadb": {
+          "type": "timestamp",
+          "default": "NULL",
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "datetime_precision": 0,
+          "extra": ""
+        },
+        "pgsql": {
+          "type": "timestamp(0) without time zone",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "datetime_precision": 0
+        }
+      }
+    },
+    {
+      "table": "wirechat_groups",
+      "column": "meta",
+      "migration": 10,
+      "engines": {
+        "sqlite": {
+          "type": "text",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "hidden": 0
+        },
+        "mysql": {
+          "type": "json",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "extra": ""
+        },
+        "mariadb": {
+          "type": "json",
+          "default": "NULL",
+          "auto_increment": false,
+          "collation": "utf8mb4_bin",
+          "generation": null,
+          "nullable": true,
+          "character_maximum_length": 4294967295,
+          "character_set_name": "utf8mb4",
+          "extra": ""
+        },
+        "pgsql": {
+          "type": "json",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true
+        }
+      }
+    },
+    {
+      "table": "wirechat_groups",
+      "column": "allow_members_to_invite_others_via_link",
+      "migration": 10,
+      "engines": {
+        "sqlite": {
+          "type": "tinyint(1)",
+          "default": "'0'",
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "hidden": 0
+        },
+        "mysql": {
+          "type": "tinyint(1)",
+          "default": "0",
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "extra": ""
+        },
+        "mariadb": {
+          "type": "tinyint(1)",
+          "default": "0",
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "extra": ""
+        },
+        "pgsql": {
+          "type": "boolean",
+          "default": "false",
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": false
+        }
+      }
+    },
+    {
+      "table": "wirechat_invites",
+      "column": "id",
+      "migration": 7,
+      "engines": {
+        "sqlite": {
+          "type": "integer",
+          "default": null,
+          "auto_increment": true,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "hidden": 0
+        },
+        "mysql": {
+          "type": "bigint unsigned",
+          "default": null,
+          "auto_increment": true,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "extra": "auto_increment"
+        },
+        "mariadb": {
+          "type": "bigint(20) unsigned",
+          "default": null,
+          "auto_increment": true,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "extra": "auto_increment"
+        },
+        "pgsql": {
+          "type": "bigint",
+          "default": "nextval('wirechat_invites_id_seq'::regclass)",
+          "auto_increment": true,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "numeric_precision": 64
+        }
+      }
+    },
+    {
+      "table": "wirechat_invites",
+      "column": "panel_id",
+      "migration": 7,
+      "engines": {
+        "sqlite": {
+          "type": "varchar",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "hidden": 0
+        },
+        "mysql": {
+          "type": "varchar(255)",
+          "default": null,
+          "auto_increment": false,
+          "collation": "utf8mb4_unicode_ci",
+          "generation": null,
+          "nullable": false,
+          "character_maximum_length": 255,
+          "character_set_name": "utf8mb4",
+          "extra": ""
+        },
+        "mariadb": {
+          "type": "varchar(255)",
+          "default": null,
+          "auto_increment": false,
+          "collation": "utf8mb4_unicode_ci",
+          "generation": null,
+          "nullable": false,
+          "character_maximum_length": 255,
+          "character_set_name": "utf8mb4",
+          "extra": ""
+        },
+        "pgsql": {
+          "type": "character varying(255)",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "character_maximum_length": 255
+        }
+      }
+    },
+    {
+      "table": "wirechat_invites",
+      "column": "inviteable_id",
+      "migration": 7,
+      "engines": {
+        "sqlite": {
+          "type": "integer",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "hidden": 0
+        },
+        "mysql": {
+          "type": "bigint unsigned",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "extra": ""
+        },
+        "mariadb": {
+          "type": "bigint(20) unsigned",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "extra": ""
+        },
+        "pgsql": {
+          "type": "bigint",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "numeric_precision": 64
+        }
+      }
+    },
+    {
+      "table": "wirechat_invites",
+      "column": "inviteable_type",
+      "migration": 7,
+      "engines": {
+        "sqlite": {
+          "type": "varchar",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "hidden": 0
+        },
+        "mysql": {
+          "type": "varchar(255)",
+          "default": null,
+          "auto_increment": false,
+          "collation": "utf8mb4_unicode_ci",
+          "generation": null,
+          "nullable": false,
+          "character_maximum_length": 255,
+          "character_set_name": "utf8mb4",
+          "extra": ""
+        },
+        "mariadb": {
+          "type": "varchar(255)",
+          "default": null,
+          "auto_increment": false,
+          "collation": "utf8mb4_unicode_ci",
+          "generation": null,
+          "nullable": false,
+          "character_maximum_length": 255,
+          "character_set_name": "utf8mb4",
+          "extra": ""
+        },
+        "pgsql": {
+          "type": "character varying(255)",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "character_maximum_length": 255
+        }
+      }
+    },
+    {
+      "table": "wirechat_invites",
+      "column": "created_by_id",
+      "migration": 7,
+      "engines": {
+        "sqlite": {
+          "type": "integer",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "hidden": 0
+        },
+        "mysql": {
+          "type": "bigint unsigned",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "extra": ""
+        },
+        "mariadb": {
+          "type": "bigint(20) unsigned",
+          "default": "NULL",
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "extra": ""
+        },
+        "pgsql": {
+          "type": "bigint",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "numeric_precision": 64
+        }
+      }
+    },
+    {
+      "table": "wirechat_invites",
+      "column": "created_by_type",
+      "migration": 7,
+      "engines": {
+        "sqlite": {
+          "type": "varchar",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "hidden": 0
+        },
+        "mysql": {
+          "type": "varchar(255)",
+          "default": null,
+          "auto_increment": false,
+          "collation": "utf8mb4_unicode_ci",
+          "generation": null,
+          "nullable": true,
+          "character_maximum_length": 255,
+          "character_set_name": "utf8mb4",
+          "extra": ""
+        },
+        "mariadb": {
+          "type": "varchar(255)",
+          "default": "NULL",
+          "auto_increment": false,
+          "collation": "utf8mb4_unicode_ci",
+          "generation": null,
+          "nullable": true,
+          "character_maximum_length": 255,
+          "character_set_name": "utf8mb4",
+          "extra": ""
+        },
+        "pgsql": {
+          "type": "character varying(255)",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "character_maximum_length": 255
+        }
+      }
+    },
+    {
+      "table": "wirechat_invites",
+      "column": "token",
+      "migration": 7,
+      "engines": {
+        "sqlite": {
+          "type": "varchar",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "hidden": 0
+        },
+        "mysql": {
+          "type": "varchar(255)",
+          "default": null,
+          "auto_increment": false,
+          "collation": "utf8mb4_unicode_ci",
+          "generation": null,
+          "nullable": false,
+          "character_maximum_length": 255,
+          "character_set_name": "utf8mb4",
+          "extra": ""
+        },
+        "mariadb": {
+          "type": "varchar(255)",
+          "default": null,
+          "auto_increment": false,
+          "collation": "utf8mb4_unicode_ci",
+          "generation": null,
+          "nullable": false,
+          "character_maximum_length": 255,
+          "character_set_name": "utf8mb4",
+          "extra": ""
+        },
+        "pgsql": {
+          "type": "character varying(255)",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "character_maximum_length": 255
+        }
+      }
+    },
+    {
+      "table": "wirechat_invites",
+      "column": "name",
+      "migration": 7,
+      "engines": {
+        "sqlite": {
+          "type": "varchar",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "hidden": 0
+        },
+        "mysql": {
+          "type": "varchar(255)",
+          "default": null,
+          "auto_increment": false,
+          "collation": "utf8mb4_unicode_ci",
+          "generation": null,
+          "nullable": true,
+          "character_maximum_length": 255,
+          "character_set_name": "utf8mb4",
+          "extra": ""
+        },
+        "mariadb": {
+          "type": "varchar(255)",
+          "default": "NULL",
+          "auto_increment": false,
+          "collation": "utf8mb4_unicode_ci",
+          "generation": null,
+          "nullable": true,
+          "character_maximum_length": 255,
+          "character_set_name": "utf8mb4",
+          "extra": ""
+        },
+        "pgsql": {
+          "type": "character varying(255)",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "character_maximum_length": 255
+        }
+      }
+    },
+    {
+      "table": "wirechat_invites",
+      "column": "limit",
+      "migration": 7,
+      "engines": {
+        "sqlite": {
+          "type": "integer",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "hidden": 0
+        },
+        "mysql": {
+          "type": "int unsigned",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "extra": ""
+        },
+        "mariadb": {
+          "type": "int(10) unsigned",
+          "default": "NULL",
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "extra": ""
+        },
+        "pgsql": {
+          "type": "integer",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "numeric_precision": 32
+        }
+      }
+    },
+    {
+      "table": "wirechat_invites",
+      "column": "usages",
+      "migration": 7,
+      "engines": {
+        "sqlite": {
+          "type": "integer",
+          "default": "'0'",
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "hidden": 0
+        },
+        "mysql": {
+          "type": "int unsigned",
+          "default": "0",
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "extra": ""
+        },
+        "mariadb": {
+          "type": "int(10) unsigned",
+          "default": "0",
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "extra": ""
+        },
+        "pgsql": {
+          "type": "integer",
+          "default": "0",
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "numeric_precision": 32
+        }
+      }
+    },
+    {
+      "table": "wirechat_invites",
+      "column": "is_primary",
+      "migration": 7,
+      "engines": {
+        "sqlite": {
+          "type": "tinyint(1)",
+          "default": "'0'",
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "hidden": 0
+        },
+        "mysql": {
+          "type": "tinyint(1)",
+          "default": "0",
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "extra": ""
+        },
+        "mariadb": {
+          "type": "tinyint(1)",
+          "default": "0",
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "extra": ""
+        },
+        "pgsql": {
+          "type": "boolean",
+          "default": "false",
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": false
+        }
+      }
+    },
+    {
+      "table": "wirechat_invites",
+      "column": "expires_at",
+      "migration": 7,
+      "engines": {
+        "sqlite": {
+          "type": "datetime",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "hidden": 0
+        },
+        "mysql": {
+          "type": "timestamp",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "datetime_precision": 0,
+          "extra": ""
+        },
+        "mariadb": {
+          "type": "timestamp",
+          "default": "NULL",
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "datetime_precision": 0,
+          "extra": ""
+        },
+        "pgsql": {
+          "type": "timestamp(0) without time zone",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "datetime_precision": 0
+        }
+      }
+    },
+    {
+      "table": "wirechat_invites",
+      "column": "last_used_at",
+      "migration": 7,
+      "engines": {
+        "sqlite": {
+          "type": "datetime",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "hidden": 0
+        },
+        "mysql": {
+          "type": "timestamp",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "datetime_precision": 0,
+          "extra": ""
+        },
+        "mariadb": {
+          "type": "timestamp",
+          "default": "NULL",
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "datetime_precision": 0,
+          "extra": ""
+        },
+        "pgsql": {
+          "type": "timestamp(0) without time zone",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "datetime_precision": 0
+        }
+      }
+    },
+    {
+      "table": "wirechat_invites",
+      "column": "revoked_at",
+      "migration": 7,
+      "engines": {
+        "sqlite": {
+          "type": "datetime",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "hidden": 0
+        },
+        "mysql": {
+          "type": "timestamp",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "datetime_precision": 0,
+          "extra": ""
+        },
+        "mariadb": {
+          "type": "timestamp",
+          "default": "NULL",
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "datetime_precision": 0,
+          "extra": ""
+        },
+        "pgsql": {
+          "type": "timestamp(0) without time zone",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "datetime_precision": 0
+        }
+      }
+    },
+    {
+      "table": "wirechat_invites",
+      "column": "created_at",
+      "migration": 7,
+      "engines": {
+        "sqlite": {
+          "type": "datetime",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "hidden": 0
+        },
+        "mysql": {
+          "type": "timestamp",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "datetime_precision": 0,
+          "extra": ""
+        },
+        "mariadb": {
+          "type": "timestamp",
+          "default": "NULL",
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "datetime_precision": 0,
+          "extra": ""
+        },
+        "pgsql": {
+          "type": "timestamp(0) without time zone",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "datetime_precision": 0
+        }
+      }
+    },
+    {
+      "table": "wirechat_invites",
+      "column": "updated_at",
+      "migration": 7,
+      "engines": {
+        "sqlite": {
+          "type": "datetime",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "hidden": 0
+        },
+        "mysql": {
+          "type": "timestamp",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "datetime_precision": 0,
+          "extra": ""
+        },
+        "mariadb": {
+          "type": "timestamp",
+          "default": "NULL",
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "datetime_precision": 0,
+          "extra": ""
+        },
+        "pgsql": {
+          "type": "timestamp(0) without time zone",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "datetime_precision": 0
+        }
+      }
+    },
+    {
+      "table": "wirechat_invites",
+      "column": "meta",
+      "migration": 10,
+      "engines": {
+        "sqlite": {
+          "type": "text",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "hidden": 0
+        },
+        "mysql": {
+          "type": "json",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "extra": ""
+        },
+        "mariadb": {
+          "type": "json",
+          "default": "NULL",
+          "auto_increment": false,
+          "collation": "utf8mb4_bin",
+          "generation": null,
+          "nullable": true,
+          "character_maximum_length": 4294967295,
+          "character_set_name": "utf8mb4",
+          "extra": ""
+        },
+        "pgsql": {
+          "type": "json",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true
+        }
+      }
+    },
+    {
+      "table": "wirechat_join_requests",
+      "column": "id",
+      "migration": 8,
+      "engines": {
+        "sqlite": {
+          "type": "integer",
+          "default": null,
+          "auto_increment": true,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "hidden": 0
+        },
+        "mysql": {
+          "type": "bigint unsigned",
+          "default": null,
+          "auto_increment": true,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "extra": "auto_increment"
+        },
+        "mariadb": {
+          "type": "bigint(20) unsigned",
+          "default": null,
+          "auto_increment": true,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "extra": "auto_increment"
+        },
+        "pgsql": {
+          "type": "bigint",
+          "default": "nextval('wirechat_join_requests_id_seq'::regclass)",
+          "auto_increment": true,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "numeric_precision": 64
+        }
+      }
+    },
+    {
+      "table": "wirechat_join_requests",
+      "column": "joinable_id",
+      "migration": 8,
+      "engines": {
+        "sqlite": {
+          "type": "integer",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "hidden": 0
+        },
+        "mysql": {
+          "type": "bigint unsigned",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "extra": ""
+        },
+        "mariadb": {
+          "type": "bigint(20) unsigned",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "extra": ""
+        },
+        "pgsql": {
+          "type": "bigint",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "numeric_precision": 64
+        }
+      }
+    },
+    {
+      "table": "wirechat_join_requests",
+      "column": "joinable_type",
+      "migration": 8,
+      "engines": {
+        "sqlite": {
+          "type": "varchar",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "hidden": 0
+        },
+        "mysql": {
+          "type": "varchar(255)",
+          "default": null,
+          "auto_increment": false,
+          "collation": "utf8mb4_unicode_ci",
+          "generation": null,
+          "nullable": false,
+          "character_maximum_length": 255,
+          "character_set_name": "utf8mb4",
+          "extra": ""
+        },
+        "mariadb": {
+          "type": "varchar(255)",
+          "default": null,
+          "auto_increment": false,
+          "collation": "utf8mb4_unicode_ci",
+          "generation": null,
+          "nullable": false,
+          "character_maximum_length": 255,
+          "character_set_name": "utf8mb4",
+          "extra": ""
+        },
+        "pgsql": {
+          "type": "character varying(255)",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "character_maximum_length": 255
+        }
+      }
+    },
+    {
+      "table": "wirechat_join_requests",
+      "column": "requester_id",
+      "migration": 8,
+      "engines": {
+        "sqlite": {
+          "type": "integer",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "hidden": 0
+        },
+        "mysql": {
+          "type": "bigint unsigned",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "extra": ""
+        },
+        "mariadb": {
+          "type": "bigint(20) unsigned",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "extra": ""
+        },
+        "pgsql": {
+          "type": "bigint",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "numeric_precision": 64
+        }
+      }
+    },
+    {
+      "table": "wirechat_join_requests",
+      "column": "requester_type",
+      "migration": 8,
+      "engines": {
+        "sqlite": {
+          "type": "varchar",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "hidden": 0
+        },
+        "mysql": {
+          "type": "varchar(255)",
+          "default": null,
+          "auto_increment": false,
+          "collation": "utf8mb4_unicode_ci",
+          "generation": null,
+          "nullable": false,
+          "character_maximum_length": 255,
+          "character_set_name": "utf8mb4",
+          "extra": ""
+        },
+        "mariadb": {
+          "type": "varchar(255)",
+          "default": null,
+          "auto_increment": false,
+          "collation": "utf8mb4_unicode_ci",
+          "generation": null,
+          "nullable": false,
+          "character_maximum_length": 255,
+          "character_set_name": "utf8mb4",
+          "extra": ""
+        },
+        "pgsql": {
+          "type": "character varying(255)",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "character_maximum_length": 255
+        }
+      }
+    },
+    {
+      "table": "wirechat_join_requests",
+      "column": "invite_id",
+      "migration": 8,
+      "engines": {
+        "sqlite": {
+          "type": "integer",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "hidden": 0
+        },
+        "mysql": {
+          "type": "bigint unsigned",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "extra": ""
+        },
+        "mariadb": {
+          "type": "bigint(20) unsigned",
+          "default": "NULL",
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "extra": ""
+        },
+        "pgsql": {
+          "type": "bigint",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "numeric_precision": 64
+        }
+      }
+    },
+    {
+      "table": "wirechat_join_requests",
+      "column": "status",
+      "migration": 8,
+      "engines": {
+        "sqlite": {
+          "type": "varchar",
+          "default": "'pending'",
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "hidden": 0
+        },
+        "mysql": {
+          "type": "varchar(255)",
+          "default": "pending",
+          "auto_increment": false,
+          "collation": "utf8mb4_unicode_ci",
+          "generation": null,
+          "nullable": false,
+          "character_maximum_length": 255,
+          "character_set_name": "utf8mb4",
+          "extra": ""
+        },
+        "mariadb": {
+          "type": "varchar(255)",
+          "default": "'pending'",
+          "auto_increment": false,
+          "collation": "utf8mb4_unicode_ci",
+          "generation": null,
+          "nullable": false,
+          "character_maximum_length": 255,
+          "character_set_name": "utf8mb4",
+          "extra": ""
+        },
+        "pgsql": {
+          "type": "character varying(255)",
+          "default": "'pending'::character varying",
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "character_maximum_length": 255
+        }
+      }
+    },
+    {
+      "table": "wirechat_join_requests",
+      "column": "reviewed_by_id",
+      "migration": 8,
+      "engines": {
+        "sqlite": {
+          "type": "integer",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "hidden": 0
+        },
+        "mysql": {
+          "type": "bigint unsigned",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "extra": ""
+        },
+        "mariadb": {
+          "type": "bigint(20) unsigned",
+          "default": "NULL",
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "extra": ""
+        },
+        "pgsql": {
+          "type": "bigint",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "numeric_precision": 64
+        }
+      }
+    },
+    {
+      "table": "wirechat_join_requests",
+      "column": "reviewed_by_type",
+      "migration": 8,
+      "engines": {
+        "sqlite": {
+          "type": "varchar",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "hidden": 0
+        },
+        "mysql": {
+          "type": "varchar(255)",
+          "default": null,
+          "auto_increment": false,
+          "collation": "utf8mb4_unicode_ci",
+          "generation": null,
+          "nullable": true,
+          "character_maximum_length": 255,
+          "character_set_name": "utf8mb4",
+          "extra": ""
+        },
+        "mariadb": {
+          "type": "varchar(255)",
+          "default": "NULL",
+          "auto_increment": false,
+          "collation": "utf8mb4_unicode_ci",
+          "generation": null,
+          "nullable": true,
+          "character_maximum_length": 255,
+          "character_set_name": "utf8mb4",
+          "extra": ""
+        },
+        "pgsql": {
+          "type": "character varying(255)",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "character_maximum_length": 255
+        }
+      }
+    },
+    {
+      "table": "wirechat_join_requests",
+      "column": "reviewed_at",
+      "migration": 8,
+      "engines": {
+        "sqlite": {
+          "type": "datetime",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "hidden": 0
+        },
+        "mysql": {
+          "type": "timestamp",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "datetime_precision": 0,
+          "extra": ""
+        },
+        "mariadb": {
+          "type": "timestamp",
+          "default": "NULL",
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "datetime_precision": 0,
+          "extra": ""
+        },
+        "pgsql": {
+          "type": "timestamp(0) without time zone",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "datetime_precision": 0
+        }
+      }
+    },
+    {
+      "table": "wirechat_join_requests",
+      "column": "data",
+      "migration": 8,
+      "engines": {
+        "sqlite": {
+          "type": "text",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "hidden": 0
+        },
+        "mysql": {
+          "type": "json",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "extra": ""
+        },
+        "mariadb": {
+          "type": "json",
+          "default": "NULL",
+          "auto_increment": false,
+          "collation": "utf8mb4_bin",
+          "generation": null,
+          "nullable": true,
+          "character_maximum_length": 4294967295,
+          "character_set_name": "utf8mb4",
+          "extra": ""
+        },
+        "pgsql": {
+          "type": "json",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true
+        }
+      }
+    },
+    {
+      "table": "wirechat_join_requests",
+      "column": "created_at",
+      "migration": 8,
+      "engines": {
+        "sqlite": {
+          "type": "datetime",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "hidden": 0
+        },
+        "mysql": {
+          "type": "timestamp",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "datetime_precision": 0,
+          "extra": ""
+        },
+        "mariadb": {
+          "type": "timestamp",
+          "default": "NULL",
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "datetime_precision": 0,
+          "extra": ""
+        },
+        "pgsql": {
+          "type": "timestamp(0) without time zone",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "datetime_precision": 0
+        }
+      }
+    },
+    {
+      "table": "wirechat_join_requests",
+      "column": "updated_at",
+      "migration": 8,
+      "engines": {
+        "sqlite": {
+          "type": "datetime",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "hidden": 0
+        },
+        "mysql": {
+          "type": "timestamp",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "datetime_precision": 0,
+          "extra": ""
+        },
+        "mariadb": {
+          "type": "timestamp",
+          "default": "NULL",
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "datetime_precision": 0,
+          "extra": ""
+        },
+        "pgsql": {
+          "type": "timestamp(0) without time zone",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "datetime_precision": 0
+        }
+      }
+    },
+    {
+      "table": "wirechat_message_reactions",
+      "column": "id",
+      "migration": 11,
+      "engines": {
+        "sqlite": {
+          "type": "integer",
+          "default": null,
+          "auto_increment": true,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "hidden": 0
+        },
+        "mysql": {
+          "type": "bigint unsigned",
+          "default": null,
+          "auto_increment": true,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "extra": "auto_increment"
+        },
+        "mariadb": {
+          "type": "bigint(20) unsigned",
+          "default": null,
+          "auto_increment": true,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "extra": "auto_increment"
+        },
+        "pgsql": {
+          "type": "bigint",
+          "default": "nextval('wirechat_message_reactions_id_seq'::regclass)",
+          "auto_increment": true,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "numeric_precision": 64
+        }
+      }
+    },
+    {
+      "table": "wirechat_message_reactions",
+      "column": "message_id",
+      "migration": 11,
+      "engines": {
+        "sqlite": {
+          "type": "integer",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "hidden": 0
+        },
+        "mysql": {
+          "type": "bigint unsigned",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "extra": ""
+        },
+        "mariadb": {
+          "type": "bigint(20) unsigned",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "extra": ""
+        },
+        "pgsql": {
+          "type": "bigint",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "numeric_precision": 64
+        }
+      }
+    },
+    {
+      "table": "wirechat_message_reactions",
+      "column": "participant_id",
+      "migration": 11,
+      "engines": {
+        "sqlite": {
+          "type": "integer",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "hidden": 0
+        },
+        "mysql": {
+          "type": "bigint unsigned",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "extra": ""
+        },
+        "mariadb": {
+          "type": "bigint(20) unsigned",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "extra": ""
+        },
+        "pgsql": {
+          "type": "bigint",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "numeric_precision": 64
+        }
+      }
+    },
+    {
+      "table": "wirechat_message_reactions",
+      "column": "emoji",
+      "migration": 11,
+      "engines": {
+        "sqlite": {
+          "type": "varchar",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "hidden": 0
+        },
+        "mysql": {
+          "type": "varchar(32)",
+          "default": null,
+          "auto_increment": false,
+          "collation": "utf8mb4_unicode_ci",
+          "generation": null,
+          "nullable": false,
+          "character_maximum_length": 32,
+          "character_set_name": "utf8mb4",
+          "extra": ""
+        },
+        "mariadb": {
+          "type": "varchar(32)",
+          "default": null,
+          "auto_increment": false,
+          "collation": "utf8mb4_unicode_ci",
+          "generation": null,
+          "nullable": false,
+          "character_maximum_length": 32,
+          "character_set_name": "utf8mb4",
+          "extra": ""
+        },
+        "pgsql": {
+          "type": "character varying(32)",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "character_maximum_length": 32
+        }
+      }
+    },
+    {
+      "table": "wirechat_message_reactions",
+      "column": "created_at",
+      "migration": 11,
+      "engines": {
+        "sqlite": {
+          "type": "datetime",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "hidden": 0
+        },
+        "mysql": {
+          "type": "timestamp",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "datetime_precision": 0,
+          "extra": ""
+        },
+        "mariadb": {
+          "type": "timestamp",
+          "default": "NULL",
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "datetime_precision": 0,
+          "extra": ""
+        },
+        "pgsql": {
+          "type": "timestamp(0) without time zone",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "datetime_precision": 0
+        }
+      }
+    },
+    {
+      "table": "wirechat_message_reactions",
+      "column": "updated_at",
+      "migration": 11,
+      "engines": {
+        "sqlite": {
+          "type": "datetime",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "hidden": 0
+        },
+        "mysql": {
+          "type": "timestamp",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "datetime_precision": 0,
+          "extra": ""
+        },
+        "mariadb": {
+          "type": "timestamp",
+          "default": "NULL",
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "datetime_precision": 0,
+          "extra": ""
+        },
+        "pgsql": {
+          "type": "timestamp(0) without time zone",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "datetime_precision": 0
+        }
+      }
+    },
+    {
+      "table": "wirechat_message_requests",
+      "column": "id",
+      "migration": 9,
+      "engines": {
+        "sqlite": {
+          "type": "integer",
+          "default": null,
+          "auto_increment": true,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "hidden": 0
+        },
+        "mysql": {
+          "type": "bigint unsigned",
+          "default": null,
+          "auto_increment": true,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "extra": "auto_increment"
+        },
+        "mariadb": {
+          "type": "bigint(20) unsigned",
+          "default": null,
+          "auto_increment": true,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "extra": "auto_increment"
+        },
+        "pgsql": {
+          "type": "bigint",
+          "default": "nextval('wirechat_message_requests_id_seq'::regclass)",
+          "auto_increment": true,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "numeric_precision": 64
+        }
+      }
+    },
+    {
+      "table": "wirechat_message_requests",
+      "column": "conversation_id",
+      "migration": 9,
+      "engines": {
+        "sqlite": {
+          "type": "integer",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "hidden": 0
+        },
+        "mysql": {
+          "type": "bigint unsigned",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "extra": ""
+        },
+        "mariadb": {
+          "type": "bigint(20) unsigned",
+          "default": "NULL",
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "extra": ""
+        },
+        "pgsql": {
+          "type": "bigint",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "numeric_precision": 64
+        }
+      }
+    },
+    {
+      "table": "wirechat_message_requests",
+      "column": "sender_id",
+      "migration": 9,
+      "engines": {
+        "sqlite": {
+          "type": "integer",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "hidden": 0
+        },
+        "mysql": {
+          "type": "bigint unsigned",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "extra": ""
+        },
+        "mariadb": {
+          "type": "bigint(20) unsigned",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "extra": ""
+        },
+        "pgsql": {
+          "type": "bigint",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "numeric_precision": 64
+        }
+      }
+    },
+    {
+      "table": "wirechat_message_requests",
+      "column": "sender_type",
+      "migration": 9,
+      "engines": {
+        "sqlite": {
+          "type": "varchar",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "hidden": 0
+        },
+        "mysql": {
+          "type": "varchar(255)",
+          "default": null,
+          "auto_increment": false,
+          "collation": "utf8mb4_unicode_ci",
+          "generation": null,
+          "nullable": false,
+          "character_maximum_length": 255,
+          "character_set_name": "utf8mb4",
+          "extra": ""
+        },
+        "mariadb": {
+          "type": "varchar(255)",
+          "default": null,
+          "auto_increment": false,
+          "collation": "utf8mb4_unicode_ci",
+          "generation": null,
+          "nullable": false,
+          "character_maximum_length": 255,
+          "character_set_name": "utf8mb4",
+          "extra": ""
+        },
+        "pgsql": {
+          "type": "character varying(255)",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "character_maximum_length": 255
+        }
+      }
+    },
+    {
+      "table": "wirechat_message_requests",
+      "column": "recipient_id",
+      "migration": 9,
+      "engines": {
+        "sqlite": {
+          "type": "integer",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "hidden": 0
+        },
+        "mysql": {
+          "type": "bigint unsigned",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "extra": ""
+        },
+        "mariadb": {
+          "type": "bigint(20) unsigned",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "extra": ""
+        },
+        "pgsql": {
+          "type": "bigint",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "numeric_precision": 64
+        }
+      }
+    },
+    {
+      "table": "wirechat_message_requests",
+      "column": "recipient_type",
+      "migration": 9,
+      "engines": {
+        "sqlite": {
+          "type": "varchar",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "hidden": 0
+        },
+        "mysql": {
+          "type": "varchar(255)",
+          "default": null,
+          "auto_increment": false,
+          "collation": "utf8mb4_unicode_ci",
+          "generation": null,
+          "nullable": false,
+          "character_maximum_length": 255,
+          "character_set_name": "utf8mb4",
+          "extra": ""
+        },
+        "mariadb": {
+          "type": "varchar(255)",
+          "default": null,
+          "auto_increment": false,
+          "collation": "utf8mb4_unicode_ci",
+          "generation": null,
+          "nullable": false,
+          "character_maximum_length": 255,
+          "character_set_name": "utf8mb4",
+          "extra": ""
+        },
+        "pgsql": {
+          "type": "character varying(255)",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "character_maximum_length": 255
+        }
+      }
+    },
+    {
+      "table": "wirechat_message_requests",
+      "column": "status",
+      "migration": 9,
+      "engines": {
+        "sqlite": {
+          "type": "varchar",
+          "default": "'pending'",
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "hidden": 0
+        },
+        "mysql": {
+          "type": "varchar(255)",
+          "default": "pending",
+          "auto_increment": false,
+          "collation": "utf8mb4_unicode_ci",
+          "generation": null,
+          "nullable": false,
+          "character_maximum_length": 255,
+          "character_set_name": "utf8mb4",
+          "extra": ""
+        },
+        "mariadb": {
+          "type": "varchar(255)",
+          "default": "'pending'",
+          "auto_increment": false,
+          "collation": "utf8mb4_unicode_ci",
+          "generation": null,
+          "nullable": false,
+          "character_maximum_length": 255,
+          "character_set_name": "utf8mb4",
+          "extra": ""
+        },
+        "pgsql": {
+          "type": "character varying(255)",
+          "default": "'pending'::character varying",
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "character_maximum_length": 255
+        }
+      }
+    },
+    {
+      "table": "wirechat_message_requests",
+      "column": "reviewed_by_id",
+      "migration": 9,
+      "engines": {
+        "sqlite": {
+          "type": "integer",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "hidden": 0
+        },
+        "mysql": {
+          "type": "bigint unsigned",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "extra": ""
+        },
+        "mariadb": {
+          "type": "bigint(20) unsigned",
+          "default": "NULL",
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "extra": ""
+        },
+        "pgsql": {
+          "type": "bigint",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "numeric_precision": 64
+        }
+      }
+    },
+    {
+      "table": "wirechat_message_requests",
+      "column": "reviewed_by_type",
+      "migration": 9,
+      "engines": {
+        "sqlite": {
+          "type": "varchar",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "hidden": 0
+        },
+        "mysql": {
+          "type": "varchar(255)",
+          "default": null,
+          "auto_increment": false,
+          "collation": "utf8mb4_unicode_ci",
+          "generation": null,
+          "nullable": true,
+          "character_maximum_length": 255,
+          "character_set_name": "utf8mb4",
+          "extra": ""
+        },
+        "mariadb": {
+          "type": "varchar(255)",
+          "default": "NULL",
+          "auto_increment": false,
+          "collation": "utf8mb4_unicode_ci",
+          "generation": null,
+          "nullable": true,
+          "character_maximum_length": 255,
+          "character_set_name": "utf8mb4",
+          "extra": ""
+        },
+        "pgsql": {
+          "type": "character varying(255)",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "character_maximum_length": 255
+        }
+      }
+    },
+    {
+      "table": "wirechat_message_requests",
+      "column": "reviewed_at",
+      "migration": 9,
+      "engines": {
+        "sqlite": {
+          "type": "datetime",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "hidden": 0
+        },
+        "mysql": {
+          "type": "timestamp",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "datetime_precision": 0,
+          "extra": ""
+        },
+        "mariadb": {
+          "type": "timestamp",
+          "default": "NULL",
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "datetime_precision": 0,
+          "extra": ""
+        },
+        "pgsql": {
+          "type": "timestamp(0) without time zone",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "datetime_precision": 0
+        }
+      }
+    },
+    {
+      "table": "wirechat_message_requests",
+      "column": "data",
+      "migration": 9,
+      "engines": {
+        "sqlite": {
+          "type": "text",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "hidden": 0
+        },
+        "mysql": {
+          "type": "json",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "extra": ""
+        },
+        "mariadb": {
+          "type": "json",
+          "default": "NULL",
+          "auto_increment": false,
+          "collation": "utf8mb4_bin",
+          "generation": null,
+          "nullable": true,
+          "character_maximum_length": 4294967295,
+          "character_set_name": "utf8mb4",
+          "extra": ""
+        },
+        "pgsql": {
+          "type": "json",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true
+        }
+      }
+    },
+    {
+      "table": "wirechat_message_requests",
+      "column": "created_at",
+      "migration": 9,
+      "engines": {
+        "sqlite": {
+          "type": "datetime",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "hidden": 0
+        },
+        "mysql": {
+          "type": "timestamp",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "datetime_precision": 0,
+          "extra": ""
+        },
+        "mariadb": {
+          "type": "timestamp",
+          "default": "NULL",
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "datetime_precision": 0,
+          "extra": ""
+        },
+        "pgsql": {
+          "type": "timestamp(0) without time zone",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "datetime_precision": 0
+        }
+      }
+    },
+    {
+      "table": "wirechat_message_requests",
+      "column": "updated_at",
+      "migration": 9,
+      "engines": {
+        "sqlite": {
+          "type": "datetime",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "hidden": 0
+        },
+        "mysql": {
+          "type": "timestamp",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "datetime_precision": 0,
+          "extra": ""
+        },
+        "mariadb": {
+          "type": "timestamp",
+          "default": "NULL",
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "datetime_precision": 0,
+          "extra": ""
+        },
+        "pgsql": {
+          "type": "timestamp(0) without time zone",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "datetime_precision": 0
+        }
+      }
+    },
+    {
+      "table": "wirechat_messages",
+      "column": "id",
+      "migration": 4,
+      "engines": {
+        "sqlite": {
+          "type": "integer",
+          "default": null,
+          "auto_increment": true,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "hidden": 0
+        },
+        "mysql": {
+          "type": "bigint unsigned",
+          "default": null,
+          "auto_increment": true,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "extra": "auto_increment"
+        },
+        "mariadb": {
+          "type": "bigint(20) unsigned",
+          "default": null,
+          "auto_increment": true,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "extra": "auto_increment"
+        },
+        "pgsql": {
+          "type": "bigint",
+          "default": "nextval('wirechat_messages_id_seq'::regclass)",
+          "auto_increment": true,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "numeric_precision": 64
+        }
+      }
+    },
+    {
+      "table": "wirechat_messages",
+      "column": "conversation_id",
+      "migration": 4,
+      "engines": {
+        "sqlite": {
+          "type": "integer",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "hidden": 0
+        },
+        "mysql": {
+          "type": "bigint unsigned",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "extra": ""
+        },
+        "mariadb": {
+          "type": "bigint(20) unsigned",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "extra": ""
+        },
+        "pgsql": {
+          "type": "bigint",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "numeric_precision": 64
+        }
+      }
+    },
+    {
+      "table": "wirechat_messages",
+      "column": "participant_id",
+      "migration": 4,
+      "engines": {
+        "sqlite": {
+          "type": "integer",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "hidden": 0
+        },
+        "mysql": {
+          "type": "bigint unsigned",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "extra": ""
+        },
+        "mariadb": {
+          "type": "bigint(20) unsigned",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "extra": ""
+        },
+        "pgsql": {
+          "type": "bigint",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "numeric_precision": 64
+        }
+      }
+    },
+    {
+      "table": "wirechat_messages",
+      "column": "reply_id",
+      "migration": 4,
+      "engines": {
+        "sqlite": {
+          "type": "integer",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "hidden": 0
+        },
+        "mysql": {
+          "type": "bigint unsigned",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "extra": ""
+        },
+        "mariadb": {
+          "type": "bigint(20) unsigned",
+          "default": "NULL",
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "extra": ""
+        },
+        "pgsql": {
+          "type": "bigint",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "numeric_precision": 64
+        }
+      }
+    },
+    {
+      "table": "wirechat_messages",
+      "column": "body",
+      "migration": 4,
+      "engines": {
+        "sqlite": {
+          "type": "text",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "hidden": 0
+        },
+        "mysql": {
+          "type": "text",
+          "default": null,
+          "auto_increment": false,
+          "collation": "utf8mb4_unicode_ci",
+          "generation": null,
+          "nullable": true,
+          "character_maximum_length": 65535,
+          "character_set_name": "utf8mb4",
+          "extra": ""
+        },
+        "mariadb": {
+          "type": "text",
+          "default": "NULL",
+          "auto_increment": false,
+          "collation": "utf8mb4_unicode_ci",
+          "generation": null,
+          "nullable": true,
+          "character_maximum_length": 65535,
+          "character_set_name": "utf8mb4",
+          "extra": ""
+        },
+        "pgsql": {
+          "type": "text",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true
+        }
+      }
+    },
+    {
+      "table": "wirechat_messages",
+      "column": "type",
+      "migration": 4,
+      "engines": {
+        "sqlite": {
+          "type": "varchar",
+          "default": "'text'",
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "hidden": 0
+        },
+        "mysql": {
+          "type": "varchar(255)",
+          "default": "text",
+          "auto_increment": false,
+          "collation": "utf8mb4_unicode_ci",
+          "generation": null,
+          "nullable": false,
+          "character_maximum_length": 255,
+          "character_set_name": "utf8mb4",
+          "extra": ""
+        },
+        "mariadb": {
+          "type": "varchar(255)",
+          "default": "'text'",
+          "auto_increment": false,
+          "collation": "utf8mb4_unicode_ci",
+          "generation": null,
+          "nullable": false,
+          "character_maximum_length": 255,
+          "character_set_name": "utf8mb4",
+          "extra": ""
+        },
+        "pgsql": {
+          "type": "character varying(255)",
+          "default": "'text'::character varying",
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "character_maximum_length": 255
+        }
+      }
+    },
+    {
+      "table": "wirechat_messages",
+      "column": "kept_at",
+      "migration": 4,
+      "engines": {
+        "sqlite": {
+          "type": "datetime",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "hidden": 0
+        },
+        "mysql": {
+          "type": "timestamp",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "datetime_precision": 0,
+          "extra": ""
+        },
+        "mariadb": {
+          "type": "timestamp",
+          "default": "NULL",
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "datetime_precision": 0,
+          "extra": ""
+        },
+        "pgsql": {
+          "type": "timestamp(0) without time zone",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "datetime_precision": 0
+        }
+      }
+    },
+    {
+      "table": "wirechat_messages",
+      "column": "deleted_at",
+      "migration": 4,
+      "engines": {
+        "sqlite": {
+          "type": "datetime",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "hidden": 0
+        },
+        "mysql": {
+          "type": "timestamp",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "datetime_precision": 0,
+          "extra": ""
+        },
+        "mariadb": {
+          "type": "timestamp",
+          "default": "NULL",
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "datetime_precision": 0,
+          "extra": ""
+        },
+        "pgsql": {
+          "type": "timestamp(0) without time zone",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "datetime_precision": 0
+        }
+      }
+    },
+    {
+      "table": "wirechat_messages",
+      "column": "created_at",
+      "migration": 4,
+      "engines": {
+        "sqlite": {
+          "type": "datetime",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "hidden": 0
+        },
+        "mysql": {
+          "type": "timestamp",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "datetime_precision": 0,
+          "extra": ""
+        },
+        "mariadb": {
+          "type": "timestamp",
+          "default": "NULL",
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "datetime_precision": 0,
+          "extra": ""
+        },
+        "pgsql": {
+          "type": "timestamp(0) without time zone",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "datetime_precision": 0
+        }
+      }
+    },
+    {
+      "table": "wirechat_messages",
+      "column": "updated_at",
+      "migration": 4,
+      "engines": {
+        "sqlite": {
+          "type": "datetime",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "hidden": 0
+        },
+        "mysql": {
+          "type": "timestamp",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "datetime_precision": 0,
+          "extra": ""
+        },
+        "mariadb": {
+          "type": "timestamp",
+          "default": "NULL",
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "datetime_precision": 0,
+          "extra": ""
+        },
+        "pgsql": {
+          "type": "timestamp(0) without time zone",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "datetime_precision": 0
+        }
+      }
+    },
+    {
+      "table": "wirechat_messages",
+      "column": "meta",
+      "migration": 10,
+      "engines": {
+        "sqlite": {
+          "type": "text",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "hidden": 0
+        },
+        "mysql": {
+          "type": "json",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "extra": ""
+        },
+        "mariadb": {
+          "type": "json",
+          "default": "NULL",
+          "auto_increment": false,
+          "collation": "utf8mb4_bin",
+          "generation": null,
+          "nullable": true,
+          "character_maximum_length": 4294967295,
+          "character_set_name": "utf8mb4",
+          "extra": ""
+        },
+        "pgsql": {
+          "type": "json",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true
+        }
+      }
+    },
+    {
+      "table": "wirechat_participants",
+      "column": "id",
+      "migration": 3,
+      "engines": {
+        "sqlite": {
+          "type": "integer",
+          "default": null,
+          "auto_increment": true,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "hidden": 0
+        },
+        "mysql": {
+          "type": "bigint unsigned",
+          "default": null,
+          "auto_increment": true,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "extra": "auto_increment"
+        },
+        "mariadb": {
+          "type": "bigint(20) unsigned",
+          "default": null,
+          "auto_increment": true,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "extra": "auto_increment"
+        },
+        "pgsql": {
+          "type": "bigint",
+          "default": "nextval('wirechat_participants_id_seq'::regclass)",
+          "auto_increment": true,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "numeric_precision": 64
+        }
+      }
+    },
+    {
+      "table": "wirechat_participants",
+      "column": "conversation_id",
+      "migration": 3,
+      "engines": {
+        "sqlite": {
+          "type": "integer",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "hidden": 0
+        },
+        "mysql": {
+          "type": "bigint unsigned",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "extra": ""
+        },
+        "mariadb": {
+          "type": "bigint(20) unsigned",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "extra": ""
+        },
+        "pgsql": {
+          "type": "bigint",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "numeric_precision": 64
+        }
+      }
+    },
+    {
+      "table": "wirechat_participants",
+      "column": "role",
+      "migration": 3,
+      "engines": {
+        "sqlite": {
+          "type": "varchar",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "hidden": 0
+        },
+        "mysql": {
+          "type": "varchar(255)",
+          "default": null,
+          "auto_increment": false,
+          "collation": "utf8mb4_unicode_ci",
+          "generation": null,
+          "nullable": false,
+          "character_maximum_length": 255,
+          "character_set_name": "utf8mb4",
+          "extra": ""
+        },
+        "mariadb": {
+          "type": "varchar(255)",
+          "default": null,
+          "auto_increment": false,
+          "collation": "utf8mb4_unicode_ci",
+          "generation": null,
+          "nullable": false,
+          "character_maximum_length": 255,
+          "character_set_name": "utf8mb4",
+          "extra": ""
+        },
+        "pgsql": {
+          "type": "character varying(255)",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "character_maximum_length": 255
+        }
+      }
+    },
+    {
+      "table": "wirechat_participants",
+      "column": "participantable_id",
+      "migration": 3,
+      "engines": {
+        "sqlite": {
+          "type": "integer",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "hidden": 0
+        },
+        "mysql": {
+          "type": "bigint unsigned",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "extra": ""
+        },
+        "mariadb": {
+          "type": "bigint(20) unsigned",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "extra": ""
+        },
+        "pgsql": {
+          "type": "bigint",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "numeric_precision": 64
+        }
+      }
+    },
+    {
+      "table": "wirechat_participants",
+      "column": "participantable_type",
+      "migration": 3,
+      "engines": {
+        "sqlite": {
+          "type": "varchar",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "hidden": 0
+        },
+        "mysql": {
+          "type": "varchar(255)",
+          "default": null,
+          "auto_increment": false,
+          "collation": "utf8mb4_unicode_ci",
+          "generation": null,
+          "nullable": false,
+          "character_maximum_length": 255,
+          "character_set_name": "utf8mb4",
+          "extra": ""
+        },
+        "mariadb": {
+          "type": "varchar(255)",
+          "default": null,
+          "auto_increment": false,
+          "collation": "utf8mb4_unicode_ci",
+          "generation": null,
+          "nullable": false,
+          "character_maximum_length": 255,
+          "character_set_name": "utf8mb4",
+          "extra": ""
+        },
+        "pgsql": {
+          "type": "character varying(255)",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "character_maximum_length": 255
+        }
+      }
+    },
+    {
+      "table": "wirechat_participants",
+      "column": "exited_at",
+      "migration": 3,
+      "engines": {
+        "sqlite": {
+          "type": "datetime",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "hidden": 0
+        },
+        "mysql": {
+          "type": "timestamp",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "datetime_precision": 0,
+          "extra": ""
+        },
+        "mariadb": {
+          "type": "timestamp",
+          "default": "NULL",
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "datetime_precision": 0,
+          "extra": ""
+        },
+        "pgsql": {
+          "type": "timestamp(0) without time zone",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "datetime_precision": 0
+        }
+      }
+    },
+    {
+      "table": "wirechat_participants",
+      "column": "last_active_at",
+      "migration": 3,
+      "engines": {
+        "sqlite": {
+          "type": "datetime",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "hidden": 0
+        },
+        "mysql": {
+          "type": "timestamp",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "datetime_precision": 0,
+          "extra": ""
+        },
+        "mariadb": {
+          "type": "timestamp",
+          "default": "NULL",
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "datetime_precision": 0,
+          "extra": ""
+        },
+        "pgsql": {
+          "type": "timestamp(0) without time zone",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "datetime_precision": 0
+        }
+      }
+    },
+    {
+      "table": "wirechat_participants",
+      "column": "conversation_cleared_at",
+      "migration": 3,
+      "engines": {
+        "sqlite": {
+          "type": "datetime",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "hidden": 0
+        },
+        "mysql": {
+          "type": "timestamp",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "datetime_precision": 0,
+          "extra": ""
+        },
+        "mariadb": {
+          "type": "timestamp",
+          "default": "NULL",
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "datetime_precision": 0,
+          "extra": ""
+        },
+        "pgsql": {
+          "type": "timestamp(0) without time zone",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "datetime_precision": 0
+        }
+      }
+    },
+    {
+      "table": "wirechat_participants",
+      "column": "conversation_deleted_at",
+      "migration": 3,
+      "engines": {
+        "sqlite": {
+          "type": "datetime",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "hidden": 0
+        },
+        "mysql": {
+          "type": "timestamp",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "datetime_precision": 0,
+          "extra": ""
+        },
+        "mariadb": {
+          "type": "timestamp",
+          "default": "NULL",
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "datetime_precision": 0,
+          "extra": ""
+        },
+        "pgsql": {
+          "type": "timestamp(0) without time zone",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "datetime_precision": 0
+        }
+      }
+    },
+    {
+      "table": "wirechat_participants",
+      "column": "conversation_read_at",
+      "migration": 3,
+      "engines": {
+        "sqlite": {
+          "type": "datetime",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "hidden": 0
+        },
+        "mysql": {
+          "type": "timestamp",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "datetime_precision": 0,
+          "extra": ""
+        },
+        "mariadb": {
+          "type": "timestamp",
+          "default": "NULL",
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "datetime_precision": 0,
+          "extra": ""
+        },
+        "pgsql": {
+          "type": "timestamp(0) without time zone",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "datetime_precision": 0
+        }
+      }
+    },
+    {
+      "table": "wirechat_participants",
+      "column": "deleted_at",
+      "migration": 3,
+      "engines": {
+        "sqlite": {
+          "type": "datetime",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "hidden": 0
+        },
+        "mysql": {
+          "type": "timestamp",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "datetime_precision": 0,
+          "extra": ""
+        },
+        "mariadb": {
+          "type": "timestamp",
+          "default": "NULL",
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "datetime_precision": 0,
+          "extra": ""
+        },
+        "pgsql": {
+          "type": "timestamp(0) without time zone",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "datetime_precision": 0
+        }
+      }
+    },
+    {
+      "table": "wirechat_participants",
+      "column": "created_at",
+      "migration": 3,
+      "engines": {
+        "sqlite": {
+          "type": "datetime",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "hidden": 0
+        },
+        "mysql": {
+          "type": "timestamp",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "datetime_precision": 0,
+          "extra": ""
+        },
+        "mariadb": {
+          "type": "timestamp",
+          "default": "NULL",
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "datetime_precision": 0,
+          "extra": ""
+        },
+        "pgsql": {
+          "type": "timestamp(0) without time zone",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "datetime_precision": 0
+        }
+      }
+    },
+    {
+      "table": "wirechat_participants",
+      "column": "updated_at",
+      "migration": 3,
+      "engines": {
+        "sqlite": {
+          "type": "datetime",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "hidden": 0
+        },
+        "mysql": {
+          "type": "timestamp",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "datetime_precision": 0,
+          "extra": ""
+        },
+        "mariadb": {
+          "type": "timestamp",
+          "default": "NULL",
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "datetime_precision": 0,
+          "extra": ""
+        },
+        "pgsql": {
+          "type": "timestamp(0) without time zone",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "datetime_precision": 0
+        }
+      }
+    },
+    {
+      "table": "wirechat_participants",
+      "column": "meta",
+      "migration": 10,
+      "engines": {
+        "sqlite": {
+          "type": "text",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "hidden": 0
+        },
+        "mysql": {
+          "type": "json",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "extra": ""
+        },
+        "mariadb": {
+          "type": "json",
+          "default": "NULL",
+          "auto_increment": false,
+          "collation": "utf8mb4_bin",
+          "generation": null,
+          "nullable": true,
+          "character_maximum_length": 4294967295,
+          "character_set_name": "utf8mb4",
+          "extra": ""
+        },
+        "pgsql": {
+          "type": "json",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true
+        }
+      }
+    },
+    {
+      "table": "wirechat_settings",
+      "column": "id",
+      "migration": 10,
+      "engines": {
+        "sqlite": {
+          "type": "integer",
+          "default": null,
+          "auto_increment": true,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "hidden": 0
+        },
+        "mysql": {
+          "type": "bigint unsigned",
+          "default": null,
+          "auto_increment": true,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "extra": "auto_increment"
+        },
+        "mariadb": {
+          "type": "bigint(20) unsigned",
+          "default": null,
+          "auto_increment": true,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "extra": "auto_increment"
+        },
+        "pgsql": {
+          "type": "bigint",
+          "default": "nextval('wirechat_settings_id_seq'::regclass)",
+          "auto_increment": true,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "numeric_precision": 64
+        }
+      }
+    },
+    {
+      "table": "wirechat_settings",
+      "column": "owner_type",
+      "migration": 10,
+      "engines": {
+        "sqlite": {
+          "type": "varchar",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "hidden": 0
+        },
+        "mysql": {
+          "type": "varchar(255)",
+          "default": null,
+          "auto_increment": false,
+          "collation": "utf8mb4_unicode_ci",
+          "generation": null,
+          "nullable": false,
+          "character_maximum_length": 255,
+          "character_set_name": "utf8mb4",
+          "extra": ""
+        },
+        "mariadb": {
+          "type": "varchar(255)",
+          "default": null,
+          "auto_increment": false,
+          "collation": "utf8mb4_unicode_ci",
+          "generation": null,
+          "nullable": false,
+          "character_maximum_length": 255,
+          "character_set_name": "utf8mb4",
+          "extra": ""
+        },
+        "pgsql": {
+          "type": "character varying(255)",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "character_maximum_length": 255
+        }
+      }
+    },
+    {
+      "table": "wirechat_settings",
+      "column": "owner_id",
+      "migration": 10,
+      "engines": {
+        "sqlite": {
+          "type": "integer",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "hidden": 0
+        },
+        "mysql": {
+          "type": "bigint unsigned",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "extra": ""
+        },
+        "mariadb": {
+          "type": "bigint(20) unsigned",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "extra": ""
+        },
+        "pgsql": {
+          "type": "bigint",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": false,
+          "numeric_precision": 64
+        }
+      }
+    },
+    {
+      "table": "wirechat_settings",
+      "column": "data",
+      "migration": 10,
+      "engines": {
+        "sqlite": {
+          "type": "text",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "hidden": 0
+        },
+        "mysql": {
+          "type": "json",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "extra": ""
+        },
+        "mariadb": {
+          "type": "json",
+          "default": "NULL",
+          "auto_increment": false,
+          "collation": "utf8mb4_bin",
+          "generation": null,
+          "nullable": true,
+          "character_maximum_length": 4294967295,
+          "character_set_name": "utf8mb4",
+          "extra": ""
+        },
+        "pgsql": {
+          "type": "json",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true
+        }
+      }
+    },
+    {
+      "table": "wirechat_settings",
+      "column": "created_at",
+      "migration": 10,
+      "engines": {
+        "sqlite": {
+          "type": "datetime",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "hidden": 0
+        },
+        "mysql": {
+          "type": "timestamp",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "datetime_precision": 0,
+          "extra": ""
+        },
+        "mariadb": {
+          "type": "timestamp",
+          "default": "NULL",
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "datetime_precision": 0,
+          "extra": ""
+        },
+        "pgsql": {
+          "type": "timestamp(0) without time zone",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "datetime_precision": 0
+        }
+      }
+    },
+    {
+      "table": "wirechat_settings",
+      "column": "updated_at",
+      "migration": 10,
+      "engines": {
+        "sqlite": {
+          "type": "datetime",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "hidden": 0
+        },
+        "mysql": {
+          "type": "timestamp",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "datetime_precision": 0,
+          "extra": ""
+        },
+        "mariadb": {
+          "type": "timestamp",
+          "default": "NULL",
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "datetime_precision": 0,
+          "extra": ""
+        },
+        "pgsql": {
+          "type": "timestamp(0) without time zone",
+          "default": null,
+          "auto_increment": false,
+          "collation": null,
+          "generation": null,
+          "nullable": true,
+          "datetime_precision": 0
+        }
+      }
+    }
+  ]
+}

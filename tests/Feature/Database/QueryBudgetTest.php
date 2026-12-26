@@ -8,6 +8,8 @@ use Livewire\Livewire;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Livewire\Chat\Chat;
 use Wirechat\Wirechat\Models\Conversation;
+use Wirechat\Wirechat\Models\Group;
+use Wirechat\Wirechat\Models\Participant;
 use Wirechat\Wirechat\Tests\Support\ChatWorkloads;
 use Wirechat\Wirechat\Tests\Support\PerformanceFixtures;
 use Wirechat\Wirechat\Tests\Support\QueryProbe;
@@ -25,17 +27,17 @@ const WIRECHAT_REQUEST_BUDGETS = [
     'small/chat list: search' => [13, 15],
     'small/chat list: load more' => [9, 24],
     'small/private chat: open' => [11, 16],
-    'small/private chat: refresh' => [12, 17],
+    'small/private chat: refresh' => [10, 17],
     'small/group chat: open' => [16, 33],
-    'small/group chat: refresh' => [13, 31],
-    'small/group chat: send message' => [17, 32],
-    'small/group chat: load older' => [16, 45],
-    'small/group chat, 40 messages: refresh' => [20, 70],
-    'small/group chat: download attachment' => [9, 14],
+    'small/group chat: refresh' => [11, 31],
+    'small/group chat: send message' => [15, 32],
+    'small/group chat: load older' => [14, 45],
+    'small/group chat, 40 messages: refresh' => [11, 70],
+    'small/group chat: download attachment' => [7, 14],
     'small/group info: open' => [6, 4],
-    'small/members: open' => [6, 23],
+    'small/members: open' => [5, 22],
     'small/members: refresh' => [5, 22],
-    'small/members: search' => [8, 4],
+    'small/members: search' => [9, 5],
     'small/members: load more' => [5, 22],
     'small/past members: open' => [9, 14],
     'small/past members: refresh' => [10, 15],
@@ -47,17 +49,17 @@ const WIRECHAT_REQUEST_BUDGETS = [
     'page/chat list: search' => [13, 34],
     'page/chat list: load more' => [10, 73],
     'page/private chat: open' => [11, 16],
-    'page/private chat: refresh' => [12, 17],
+    'page/private chat: refresh' => [10, 17],
     'page/group chat: open' => [16, 33],
-    'page/group chat: refresh' => [13, 31],
-    'page/group chat: send message' => [17, 32],
-    'page/group chat: load older' => [16, 45],
-    'page/group chat, 40 messages: refresh' => [20, 70],
-    'page/group chat: download attachment' => [9, 14],
+    'page/group chat: refresh' => [11, 31],
+    'page/group chat: send message' => [15, 32],
+    'page/group chat: load older' => [14, 45],
+    'page/group chat, 40 messages: refresh' => [11, 70],
+    'page/group chat: download attachment' => [7, 14],
     'page/group info: open' => [6, 4],
-    'page/members: open' => [6, 24],
+    'page/members: open' => [5, 23],
     'page/members: refresh' => [5, 22],
-    'page/members: search' => [8, 23],
+    'page/members: search' => [9, 24],
     'page/members: load more' => [6, 43],
     'page/past members: open' => [9, 36],
     'page/past members: refresh' => [10, 36],
@@ -90,8 +92,16 @@ it('bounds queries and model hydration for the main requests', function (string 
     $data = ChatWorkloads::seed($size);
     foreach (ChatWorkloads::scenarios($data) as $name => $steps) {
         cache()->flush();
-        [$result, $metrics] = ChatWorkloads::once(...array_slice($steps, 0, 3));
+        $memberSearch = $name === 'members: search';
+        [$result, $metrics] = ChatWorkloads::once($steps[0], $steps[1], $steps[2], profile: $memberSearch);
         $result->assertOk();
+        if ($memberSearch) {
+            // The search excludes the viewer. Rechecking the two management
+            // policies now requires one group, shared by both checks.
+            expect($metrics['hydration'][Group::class]['count'])->toBe(1)
+                ->and($metrics['hydration'][Conversation::class]['count'])->toBe(1)
+                ->and($metrics['hydration'][Participant::class]['repeated'])->toBe(0);
+        }
         if (isset($steps[3])) {
             $steps[3]();
         }

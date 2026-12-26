@@ -9,40 +9,13 @@
     popoverOpen: false,
     popoverArrow: false,
     popoverPosition: 'top',
-    popoverHeight: 0,
-    popoverOffset: 40,
-    popoverHeightCalculate() {
-        this.$refs.popover.classList.add('invisible'); 
-        this.popoverOpen=true; 
-        let that=this;
-        $nextTick(function(){ 
-            that.popoverHeight = that.$refs.popover.offsetHeight;
-            that.popoverOpen=false; 
-            that.$refs.popover.classList.remove('invisible');
-            that.$refs.popoverInner.setAttribute('x-transition', '');
-            that.popoverPositionCalculate();
-        });
-    },
-    popoverPositionCalculate(){
-        if(window.innerHeight < (this.$refs.popoverButton.getBoundingClientRect().top + this.$refs.popoverButton.offsetHeight + this.popoverOffset + this.popoverHeight)){
-            this.popoverPosition = 'top';
-        } else {
-            this.popoverPosition = 'bottom';
-        }
+    popoverPositionCalculate() {
+        const button = this.$refs.popoverButton.getBoundingClientRect();
+        this.popoverPosition = button.bottom + 40 + this.$refs.popover.offsetHeight > window.innerHeight ? 'top' : 'bottom';
     }
 }"
-x-on:resize.window="popoverPositionCalculate()"
-x-init="
-    $watch('popoverOpen', function(value){
-        if(value){
-            popoverPositionCalculate();
-            let el = document.getElementById('width');
-            if(el){
-                el.focus();
-            }
-        }
-    });
-"
+x-on:resize.window="if (popoverOpen) popoverPositionCalculate()"
+x-init="$watch('popoverOpen', open => { if (open) $nextTick(() => popoverPositionCalculate()) })"
 class="relative overflow-visible">
 
 <button {{$trigger->attributes->class(["flex items-center cursor-pointer hover:scale-105 transition-transform justify-center disabled:cursor-progress"] )}} type="button" x-ref="popoverButton" @click="popoverOpen=!popoverOpen" aria-expanded="false" x-bind:aria-expanded="popoverOpen.toString()">
@@ -53,7 +26,6 @@ class="relative overflow-visible">
     x-anchor.offset.17="$refs.popoverButton"  
     x-show="popoverOpen"
 
-    x-init="setTimeout(function(){ popoverHeightCalculate(); }, 100);"
     @click.away="popoverOpen=false;"
     @keydown.escape.window="if (popoverOpen && $root.contains(document.activeElement)) $refs.popoverButton.focus(); popoverOpen=false"
     class=" min-w-[13rem]  max-w-fit " 

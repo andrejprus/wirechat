@@ -41,13 +41,24 @@
 
                 class="relative z-10 inline-block align-bottom wc-scrollbar-theme rounded-2xl text-left overflow-hidden shadow-2xl transform transition-all sm:my-8 sm:align-middle w-full sm:max-w-lg"
                 id="chat-dialog-container" x-trap.noscroll.noreturn.noautofocus="show" role="dialog" aria-modal="true" x-bind:aria-labelledby="titleId">
-                @forelse($components as $id => $component)
-                    <div  x-show="activeModalComponent === @js($id)" x-bind:inert="activeModalComponent !== @js($id)" x-ref="{{ $id }}"
-                        wire:key="modal-{{ $id }}">
+                @foreach($components as $id => $component)
+                    <div
+                        x-show="activeModalComponent === @js($id)"
+                        x-bind:inert="activeModalComponent !== @js($id)"
+                        x-ref="{{ $id }}"
+                        wire:key="modal-{{ $id }}"
+                        @isset($component['modalAttributes']['widgetId'])
+                            data-wc-widget-owner="{{ $component['modalAttributes']['widgetId'] }}"
+                            x-on:open-chat="
+                                if ($event.detail?.conversation != null) {
+                                    $event.detail.arguments = { ...$event.detail.arguments, widgetId: $el.dataset.wcWidgetOwner };
+                                }
+                            "
+                        @endisset
+                    >
                         @livewire($component['name'], $component['arguments'], key($id))
                     </div>
-                @empty
-                @endforelse
+                @endforeach
             </div>
         </div>
     </div>

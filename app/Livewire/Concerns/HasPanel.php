@@ -2,9 +2,10 @@
 
 namespace Wirechat\Wirechat\Livewire\Concerns;
 
-use Illuminate\Database\Eloquent\Model;
+use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Locked;
+use Throwable;
 use Wirechat\Wirechat\Exceptions\NoPanelProvidedException;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Panel;
@@ -29,41 +30,63 @@ trait HasPanel
     /** Session attributes run before mount, and need the same guard as the actions. */
     protected function wirechatGuard(): ?string
     {
-        $panel = $this->panel instanceof Panel ? $this->panel : $this->panel();
-
-        return ($panel ?? Wirechat::getDefaultPanel())?->authenticatedGuard();
+        return ($this->panel() ?? Wirechat::getDefaultPanel())?->authenticatedGuard();
     }
 
     /** Runs before the component's mount or hydrate, including in an embedded widget. */
     public function bootHasPanel(): void
     {
-        $guard = $this->wirechatGuard();
-        abort_if($guard === null, 401);
+        $registry = app(PanelRegistry::class);
+        if ($this->wirechatViewer !== null) {
+            abort_unless(is_string($this->panel) && isset($registry->all()[$this->panel]), 403);
+        }
 
-        $user = auth($guard)->user();
-        $type = $user instanceof Model ? $user->getMorphClass() : $user::class;
-        $viewer = hash('sha256', serialize([$guard, $type, (string) $user->getAuthIdentifier()]));
+        $panel = $this->panel() ?? Wirechat::getDefaultPanel();
+        $this->previousWirechatPanel = $registry->getCurrent()?->getId();
+        if ($panel && $this->previousWirechatPanel !== $panel->getId()) {
+            $registry->setCurrent($panel->getId());
+        }
+
+        $guard = $panel?->authenticatedGuard();
+        $viewer = $panel?->authenticatedViewerKey($guard);
+        abort_if($guard === null || $viewer === null, 401);
         abort_if($this->wirechatViewer !== null && $this->wirechatViewer !== $viewer, 403);
         $this->wirechatViewer = $viewer;
 
-        $this->previousWirechatPanel = app(PanelRegistry::class)->getCurrent()?->getId();
         if ($guard !== auth()->getDefaultDriver()) {
             $this->previousWirechatGuard = auth()->getDefaultDriver();
             auth()->shouldUse($guard);
         }
     }
 
+    /** Aborted requests skip dehydrate. Recoverable errors still render in this panel. */
+    public function exceptionHasPanel(Throwable $e): void
+    {
+        if ($e instanceof ValidationException || (method_exists($this, 'handlesWirechatActionError') && $this->handlesWirechatActionError($e))) {
+            return;
+        }
+
+        $this->restoreWirechatContext();
+    }
+
     /** A nested component or another component in the bundle can use a different guard. */
     public function dehydrateHasPanel(): void
     {
+        $this->restoreWirechatContext();
+    }
+
+    private function restoreWirechatContext(): void
+    {
         if ($this->previousWirechatGuard !== null) {
             auth()->shouldUse($this->previousWirechatGuard);
+            $this->previousWirechatGuard = null;
         }
 
         $registry = app(PanelRegistry::class);
         if ($this->previousWirechatPanel !== null && $this->previousWirechatPanel !== $registry->getCurrent()?->getId()) {
             $registry->setCurrent($this->previousWirechatPanel);
         }
+        $this->previousWirechatPanel = null;
     }
 
     /**
@@ -136,6 +159,10 @@ trait HasPanel
     #[Computed(cache: false)]
     public function panel(): ?Panel
     {
+        if ($this->panel instanceof Panel) {
+            return $this->panel;
+        }
+
         return $this->panel ? Wirechat::getPanel($this->panel) : null;
     }
 }
