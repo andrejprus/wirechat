@@ -2,6 +2,7 @@
 
 namespace Wirechat\Wirechat\Livewire\Concerns;
 
+use Illuminate\Support\Str;
 use Wirechat\Wirechat\PanelProvider;
 use Wirechat\Wirechat\PanelRegistry;
 
@@ -16,6 +17,13 @@ trait ChecksPanelArgument
      */
     protected function withoutUnregisteredPanel(array $arguments): array
     {
+        // Livewire assigns `-panel` to $panel too, past the check of `panel`.
+        foreach (array_keys($arguments) as $key) {
+            if ($key !== 'panel' && Str::camel((string) $key) === 'panel') {
+                unset($arguments[$key]);
+            }
+        }
+
         $panel = $arguments['panel'] ?? null;
 
         if ($panel !== null && ! (is_string($panel)

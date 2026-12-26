@@ -2,6 +2,7 @@
 
 namespace Wirechat\Wirechat\Livewire\Modals\Concerns;
 
+use Illuminate\Support\Str;
 use Livewire\Attributes\Locked;
 use ReflectionClass;
 use ReflectionNamedType;
@@ -150,14 +151,24 @@ trait ManagesDialogStack
             abort_unless(filled($arguments['invite'] ?? null), 422, __('wirechat::errors.action_incomplete'));
         }
 
-        foreach ($arguments as $name => $value) {
+        foreach ($arguments as $key => $value) {
+            // Livewire assigns `per-page` to $perPage, so the lock must cover both names.
+            $name = is_string($key) && str_contains($key, '-') ? Str::camel($key) : $key;
+
             if (! is_string($name) || ! property_exists($class, $name)) {
+                continue;
+            }
+
+            // The checked arguments are taken under their own spelling only.
+            if ($name !== $key && in_array($name, $allowed, true)) {
+                unset($arguments[$key]);
+
                 continue;
             }
 
             $property = new ReflectionProperty($class, $name);
             if (! in_array($name, $allowed, true) && $property->getAttributes(Locked::class)) {
-                unset($arguments[$name]);
+                unset($arguments[$key]);
 
                 continue;
             }
