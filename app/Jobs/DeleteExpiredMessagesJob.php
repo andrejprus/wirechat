@@ -47,8 +47,9 @@ class DeleteExpiredMessagesJob implements ShouldQueue
 
     public function handle()
     {
-        // Get all conversations with disappearing messages enabled
-        $conversations = Wirechat::conversationModelClass()::whereNotNull('disappearing_duration')->get();
+        $conversations = Wirechat::conversationModelClass()::whereNotNull('disappearing_duration')
+            ->whereNotNull('disappearing_started_at')
+            ->lazyById(100);
 
         foreach ($conversations as $conversation) {
 
@@ -68,8 +69,11 @@ class DeleteExpiredMessagesJob implements ShouldQueue
                                 });
                         });
                 })
-                ->where('created_at', '>', $conversation->disappearing_started_at) // After disappearing_started_at
-                ->get();
+                ->where('created_at', '>', $conversation->disappearing_started_at)
+                // Include the boundary second. The age check below has subsecond precision.
+                ->where('created_at', '<=', now()->subSeconds($conversation->disappearing_duration))
+                ->with('attachment')
+                ->lazyById(100);
 
             foreach ($messages as $message) {
 

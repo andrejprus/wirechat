@@ -7,33 +7,7 @@
 
     <title>{{ \Wirechat\Wirechat\Facades\Wirechat::currentPanel()->getHeading() ?? config('app.name', 'Laravel') }}</title>
 
-      <!--THEME:--ADD TO TOP OT PREVENT FLICKERING -->
-      <script>
-
-         /* Function to apply or remove the dark theme */
-        function updateTheme(isDark) {
-            if (isDark) {
-                document.documentElement.classList.add('dark');
-            } else {
-                document.documentElement.classList.remove('dark');
-            }
-        }
-
-        /* Check the initial theme preference */
-        const darkModeMediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
-        updateTheme(darkModeMediaQuery.matches);
-
-        /* listen to changed in (prefers-color-scheme: dark) */
-        darkModeMediaQuery.addEventListener('change', (event) => {
-            updateTheme(event.matches);
-        });
-
-        /* Add This to update theme when page is wire navigated */
-        document.addEventListener('livewire:navigated', () => {
-          const darkModeMediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
-          updateTheme(darkModeMediaQuery.matches);  // Re-apply the theme based on system preference
-         });
-      </script>
+    <x-wirechat::appearance-script />
 
     {{--Set up Favicon--}}
     @if(\Wirechat\Wirechat\Facades\Wirechat::currentPanel()->hasFavicon())

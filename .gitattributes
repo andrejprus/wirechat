@@ -12,6 +12,7 @@
 /app/Http/Controllers/Auth export-ignore
 /app/Http/Middleware export-ignore
 /app/Http/Requests/Auth export-ignore
+/app/Livewire/Account export-ignore
 /app/Models/Admin.php export-ignore
 /app/Models/User.php export-ignore
 /app/Providers export-ignore

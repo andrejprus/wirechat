@@ -1,0 +1,277 @@
+{
+  "sqlite": "3.45.2",
+  "messages": 200000,
+  "reactions": 0,
+  "before": {
+    "authored_0": {
+      "plan": [
+        "SEARCH wirechat_participants USING INTEGER PRIMARY KEY (rowid=?)",
+        "SCAN wirechat_message_reactions USING COVERING INDEX wirechat_reaction_msg_part_unique",
+        "SCAN wirechat_messages"
+      ],
+      "message_delete_plan": [
+        "SEARCH wirechat_messages USING INTEGER PRIMARY KEY (rowid=?)",
+        "SEARCH wirechat_message_reactions USING COVERING INDEX wirechat_reaction_msg_part_unique (message_id=?)",
+        "SEARCH wirechat_messages USING COVERING INDEX wirechat_messages_reply_idx (reply_id=?)"
+      ],
+      "samples_ms": [
+        6.8003,
+        6.4235,
+        5.9991,
+        5.9989,
+        5.9394,
+        6.09,
+        6.5424,
+        6.842,
+        6.4912,
+        6.2834,
+        6.1492
+      ],
+      "median_ms": 6.2834
+    },
+    "authored_1000": {
+      "plan": [
+        "SEARCH wirechat_participants USING INTEGER PRIMARY KEY (rowid=?)",
+        "SCAN wirechat_message_reactions USING COVERING INDEX wirechat_reaction_msg_part_unique",
+        "SCAN wirechat_messages"
+      ],
+      "message_delete_plan": [
+        "SEARCH wirechat_messages USING INTEGER PRIMARY KEY (rowid=?)",
+        "SEARCH wirechat_message_reactions USING COVERING INDEX wirechat_reaction_msg_part_unique (message_id=?)",
+        "SEARCH wirechat_messages USING COVERING INDEX wirechat_messages_reply_idx (reply_id=?)"
+      ],
+      "samples_ms": [
+        8.1827,
+        8.0046,
+        10.7722,
+        9.1166,
+        8.8768,
+        9.6684,
+        8.4325,
+        10.6194,
+        13.5,
+        14.2562,
+        13.0274
+      ],
+      "median_ms": 9.6684
+    }
+  },
+  "migration_ms": 22.828,
+  "after": {
+    "authored_0": {
+      "plan": [
+        "SEARCH wirechat_participants USING INTEGER PRIMARY KEY (rowid=?)",
+        "SEARCH wirechat_message_reactions USING COVERING INDEX wirechat_reactions_participant_idx (participant_id=?)",
+        "SEARCH wirechat_messages USING COVERING INDEX wirechat_messages_participant_idx (participant_id=?)"
+      ],
+      "message_delete_plan": [
+        "SEARCH wirechat_messages USING INTEGER PRIMARY KEY (rowid=?)",
+        "SEARCH wirechat_message_reactions USING COVERING INDEX wirechat_reaction_msg_part_unique (message_id=?)",
+        "SEARCH wirechat_messages USING COVERING INDEX wirechat_messages_reply_idx (reply_id=?)"
+      ],
+      "samples_ms": [
+        0.0203,
+        0.0175,
+        0.0163,
+        0.016,
+        0.0154,
+        0.0188,
+        0.0152,
+        0.0157,
+        0.0157,
+        0.0151,
+        0.0155
+      ],
+      "median_ms": 0.0157
+    },
+    "authored_1000": {
+      "plan": [
+        "SEARCH wirechat_participants USING INTEGER PRIMARY KEY (rowid=?)",
+        "SEARCH wirechat_message_reactions USING COVERING INDEX wirechat_reactions_participant_idx (participant_id=?)",
+        "SEARCH wirechat_messages USING COVERING INDEX wirechat_messages_participant_idx (participant_id=?)"
+      ],
+      "message_delete_plan": [
+        "SEARCH wirechat_messages USING INTEGER PRIMARY KEY (rowid=?)",
+        "SEARCH wirechat_message_reactions USING COVERING INDEX wirechat_reaction_msg_part_unique (message_id=?)",
+        "SEARCH wirechat_messages USING COVERING INDEX wirechat_messages_reply_idx (reply_id=?)"
+      ],
+      "samples_ms": [
+        2.6073,
+        2.4293,
+        2.4351,
+        2.4316,
+        2.5326,
+        2.537,
+        2.479,
+        2.4778,
+        2.4522,
+        2.4864,
+        2.4853
+      ],
+      "median_ms": 2.479
+    }
+  },
+  "analyzed": {
+    "authored_0": {
+      "plan": [
+        "SEARCH wirechat_participants USING INTEGER PRIMARY KEY (rowid=?)",
+        "SEARCH wirechat_message_reactions USING COVERING INDEX wirechat_reactions_participant_idx (participant_id=?)",
+        "SCAN wirechat_messages USING COVERING INDEX wirechat_messages_participant_idx"
+      ],
+      "message_delete_plan": [
+        "SEARCH wirechat_messages USING INTEGER PRIMARY KEY (rowid=?)",
+        "SEARCH wirechat_message_reactions USING COVERING INDEX wirechat_reaction_msg_part_unique (message_id=?)",
+        "SCAN wirechat_messages USING COVERING INDEX wirechat_messages_reply_idx"
+      ],
+      "samples_ms": [
+        5.8593,
+        5.9336,
+        5.8835,
+        5.9381,
+        6.0089,
+        5.963,
+        6.0313,
+        5.8432,
+        5.9533,
+        5.9019,
+        5.7481
+      ],
+      "median_ms": 5.9336
+    },
+    "authored_1000": {
+      "plan": [
+        "SEARCH wirechat_participants USING INTEGER PRIMARY KEY (rowid=?)",
+        "SEARCH wirechat_message_reactions USING COVERING INDEX wirechat_reactions_participant_idx (participant_id=?)",
+        "SCAN wirechat_messages USING COVERING INDEX wirechat_messages_participant_idx"
+      ],
+      "message_delete_plan": [
+        "SEARCH wirechat_messages USING INTEGER PRIMARY KEY (rowid=?)",
+        "SEARCH wirechat_message_reactions USING COVERING INDEX wirechat_reaction_msg_part_unique (message_id=?)",
+        "SCAN wirechat_messages USING COVERING INDEX wirechat_messages_reply_idx"
+      ],
+      "samples_ms": [
+        6302.5145,
+        7027.877,
+        7842.3296,
+        6263.5888,
+        6033.549,
+        6167.3162,
+        5916.775,
+        5623.3795,
+        5705.7933,
+        5611.1718,
+        5650.6855
+      ],
+      "median_ms": 6033.549
+    }
+  },
+  "partial": {
+    "authored_0": {
+      "plan": [
+        "SEARCH wirechat_participants USING INTEGER PRIMARY KEY (rowid=?)",
+        "SEARCH wirechat_message_reactions USING COVERING INDEX wirechat_reactions_participant_idx (participant_id=?)",
+        "SCAN wirechat_messages USING COVERING INDEX wirechat_messages_participant_idx"
+      ],
+      "message_delete_plan": [
+        "SEARCH wirechat_messages USING INTEGER PRIMARY KEY (rowid=?)",
+        "SEARCH wirechat_message_reactions USING COVERING INDEX wirechat_reaction_msg_part_unique (message_id=?)",
+        "SEARCH wirechat_messages USING COVERING INDEX probe_known_replies (reply_id=?)"
+      ],
+      "samples_ms": [
+        5.3727,
+        5.2935,
+        5.343,
+        5.338,
+        5.3574,
+        5.3527,
+        5.5734,
+        5.2673,
+        5.3577,
+        5.3429,
+        5.2903
+      ],
+      "median_ms": 5.343
+    },
+    "authored_1000": {
+      "plan": [
+        "SEARCH wirechat_participants USING INTEGER PRIMARY KEY (rowid=?)",
+        "SEARCH wirechat_message_reactions USING COVERING INDEX wirechat_reactions_participant_idx (participant_id=?)",
+        "SCAN wirechat_messages USING COVERING INDEX wirechat_messages_participant_idx"
+      ],
+      "message_delete_plan": [
+        "SEARCH wirechat_messages USING INTEGER PRIMARY KEY (rowid=?)",
+        "SEARCH wirechat_message_reactions USING COVERING INDEX wirechat_reaction_msg_part_unique (message_id=?)",
+        "SEARCH wirechat_messages USING COVERING INDEX probe_known_replies (reply_id=?)"
+      ],
+      "samples_ms": [
+        7.0143,
+        7.0201,
+        7.2271,
+        7.1005,
+        7.2246,
+        7.0719,
+        7.1178,
+        7.1327,
+        7.1105,
+        7.0793,
+        7.149
+      ],
+      "median_ms": 7.1105
+    }
+  },
+  "mixed": {
+    "authored_0": {
+      "plan": [
+        "SEARCH wirechat_participants USING INTEGER PRIMARY KEY (rowid=?)",
+        "SEARCH wirechat_message_reactions USING COVERING INDEX wirechat_reactions_participant_idx (participant_id=?)",
+        "SEARCH wirechat_messages USING COVERING INDEX wirechat_messages_participant_idx (participant_id=?)"
+      ],
+      "message_delete_plan": [
+        "SEARCH wirechat_messages USING INTEGER PRIMARY KEY (rowid=?)",
+        "SEARCH wirechat_message_reactions USING COVERING INDEX wirechat_reaction_msg_part_unique (message_id=?)",
+        "SEARCH wirechat_messages USING COVERING INDEX wirechat_messages_reply_idx (reply_id=?)"
+      ],
+      "samples_ms": [
+        0.0186,
+        0.016,
+        0.0149,
+        0.015,
+        0.0144,
+        0.0144,
+        0.0142,
+        0.0167,
+        0.0185,
+        0.0143,
+        0.0155
+      ],
+      "median_ms": 0.015
+    },
+    "authored_1000": {
+      "plan": [
+        "SEARCH wirechat_participants USING INTEGER PRIMARY KEY (rowid=?)",
+        "SEARCH wirechat_message_reactions USING COVERING INDEX wirechat_reactions_participant_idx (participant_id=?)",
+        "SEARCH wirechat_messages USING COVERING INDEX wirechat_messages_participant_idx (participant_id=?)"
+      ],
+      "message_delete_plan": [
+        "SEARCH wirechat_messages USING INTEGER PRIMARY KEY (rowid=?)",
+        "SEARCH wirechat_message_reactions USING COVERING INDEX wirechat_reaction_msg_part_unique (message_id=?)",
+        "SEARCH wirechat_messages USING COVERING INDEX wirechat_messages_reply_idx (reply_id=?)"
+      ],
+      "samples_ms": [
+        2.4003,
+        2.4694,
+        2.7095,
+        2.4814,
+        2.517,
+        2.9251,
+        2.4953,
+        2.5415,
+        2.4662,
+        2.4613,
+        2.4668
+      ],
+      "median_ms": 2.4814
+    }
+  },
+  "integrity": "ok"
+}

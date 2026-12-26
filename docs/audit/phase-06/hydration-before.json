@@ -1,0 +1,1927 @@
+{
+  "small": {
+    "chat list: open": {
+      "models": 36,
+      "repeated": 12,
+      "by_class": {
+        "Wirechat\\Wirechat\\Models\\Conversation": {
+          "count": 10,
+          "repeated": 5,
+          "by_query": {
+            "1": 5,
+            "2": 5
+          }
+        },
+        "Wirechat\\Wirechat\\Models\\Group": {
+          "count": 2,
+          "repeated": 0,
+          "by_query": {
+            "3": 2
+          }
+        },
+        "Wirechat\\Wirechat\\Models\\Message": {
+          "count": 5,
+          "repeated": 0,
+          "by_query": {
+            "5": 5
+          }
+        },
+        "Wirechat\\Wirechat\\Models\\Participant": {
+          "count": 11,
+          "repeated": 3,
+          "by_query": {
+            "6": 5,
+            "8": 6
+          }
+        },
+        "App\\Models\\User": {
+          "count": 8,
+          "repeated": 4,
+          "by_query": {
+            "7": 4,
+            "9": 4
+          }
+        }
+      }
+    },
+    "chat list: refresh": {
+      "models": 31,
+      "repeated": 7,
+      "by_class": {
+        "Wirechat\\Wirechat\\Models\\Conversation": {
+          "count": 5,
+          "repeated": 0,
+          "by_query": {
+            "1": 5
+          }
+        },
+        "Wirechat\\Wirechat\\Models\\Group": {
+          "count": 2,
+          "repeated": 0,
+          "by_query": {
+            "2": 2
+          }
+        },
+        "Wirechat\\Wirechat\\Models\\Message": {
+          "count": 5,
+          "repeated": 0,
+          "by_query": {
+            "4": 5
+          }
+        },
+        "Wirechat\\Wirechat\\Models\\Participant": {
+          "count": 11,
+          "repeated": 3,
+          "by_query": {
+            "5": 5,
+            "7": 6
+          }
+        },
+        "App\\Models\\User": {
+          "count": 8,
+          "repeated": 4,
+          "by_query": {
+            "6": 4,
+            "8": 4
+          }
+        }
+      }
+    },
+    "chat list: search": {
+      "models": 21,
+      "repeated": 6,
+      "by_class": {
+        "Wirechat\\Wirechat\\Models\\Conversation": {
+          "count": 6,
+          "repeated": 3,
+          "by_query": {
+            "5": 3,
+            "6": 3
+          }
+        },
+        "Wirechat\\Wirechat\\Models\\Group": {
+          "count": 2,
+          "repeated": 0,
+          "by_query": {
+            "7": 2
+          }
+        },
+        "Wirechat\\Wirechat\\Models\\Message": {
+          "count": 3,
+          "repeated": 0,
+          "by_query": {
+            "9": 3
+          }
+        },
+        "Wirechat\\Wirechat\\Models\\Participant": {
+          "count": 5,
+          "repeated": 1,
+          "by_query": {
+            "10": 3,
+            "12": 2
+          }
+        },
+        "App\\Models\\User": {
+          "count": 5,
+          "repeated": 2,
+          "by_query": {
+            "11": 3,
+            "13": 2
+          }
+        }
+      }
+    },
+    "chat list: load more": {
+      "models": 31,
+      "repeated": 7,
+      "by_class": {
+        "Wirechat\\Wirechat\\Models\\Conversation": {
+          "count": 5,
+          "repeated": 0,
+          "by_query": {
+            "1": 5
+          }
+        },
+        "Wirechat\\Wirechat\\Models\\Group": {
+          "count": 2,
+          "repeated": 0,
+          "by_query": {
+            "2": 2
+          }
+        },
+        "Wirechat\\Wirechat\\Models\\Message": {
+          "count": 5,
+          "repeated": 0,
+          "by_query": {
+            "4": 5
+          }
+        },
+        "Wirechat\\Wirechat\\Models\\Participant": {
+          "count": 11,
+          "repeated": 3,
+          "by_query": {
+            "5": 5,
+            "7": 6
+          }
+        },
+        "App\\Models\\User": {
+          "count": 8,
+          "repeated": 4,
+          "by_query": {
+            "6": 4,
+            "8": 4
+          }
+        }
+      }
+    },
+    "private chat: open": {
+      "models": 20,
+      "repeated": 5,
+      "by_class": {
+        "Wirechat\\Wirechat\\Models\\Conversation": {
+          "count": 1,
+          "repeated": 0,
+          "by_query": {
+            "1": 1
+          }
+        },
+        "Wirechat\\Wirechat\\Models\\Participant": {
+          "count": 5,
+          "repeated": 3,
+          "by_query": {
+            "4": 2,
+            "7": 1,
+            "9": 2
+          }
+        },
+        "App\\Models\\User": {
+          "count": 4,
+          "repeated": 2,
+          "by_query": {
+            "5": 2,
+            "10": 2
+          }
+        },
+        "Wirechat\\Wirechat\\Models\\Message": {
+          "count": 10,
+          "repeated": 0,
+          "by_query": {
+            "8": 10
+          }
+        }
+      }
+    },
+    "private chat: refresh": {
+      "models": 18,
+      "repeated": 3,
+      "by_class": {
+        "Wirechat\\Wirechat\\Models\\Conversation": {
+          "count": 2,
+          "repeated": 1,
+          "by_query": {
+            "1": 1,
+            "9": 1
+          }
+        },
+        "Wirechat\\Wirechat\\Models\\Message": {
+          "count": 10,
+          "repeated": 0,
+          "by_query": {
+            "3": 4,
+            "4": 4,
+            "5": 2
+          }
+        },
+        "Wirechat\\Wirechat\\Models\\Participant": {
+          "count": 3,
+          "repeated": 1,
+          "by_query": {
+            "6": 2,
+            "13": 1
+          }
+        },
+        "App\\Models\\User": {
+          "count": 3,
+          "repeated": 1,
+          "by_query": {
+            "7": 2,
+            "12": 1
+          }
+        }
+      }
+    },
+    "group chat: open": {
+      "models": 37,
+      "repeated": 10,
+      "by_class": {
+        "Wirechat\\Wirechat\\Models\\Conversation": {
+          "count": 1,
+          "repeated": 0,
+          "by_query": {
+            "1": 1
+          }
+        },
+        "Wirechat\\Wirechat\\Models\\Participant": {
+          "count": 12,
+          "repeated": 5,
+          "by_query": {
+            "4": 1,
+            "5": 1,
+            "8": 7,
+            "11": 2,
+            "19": 1
+          }
+        },
+        "Wirechat\\Wirechat\\Models\\Message": {
+          "count": 12,
+          "repeated": 2,
+          "by_query": {
+            "7": 10,
+            "10": 2
+          }
+        },
+        "App\\Models\\User": {
+          "count": 9,
+          "repeated": 2,
+          "by_query": {
+            "9": 7,
+            "12": 2
+          }
+        },
+        "Wirechat\\Wirechat\\Models\\Attachment": {
+          "count": 2,
+          "repeated": 1,
+          "by_query": {
+            "13": 1,
+            "14": 1
+          }
+        },
+        "Wirechat\\Wirechat\\Models\\Group": {
+          "count": 1,
+          "repeated": 0,
+          "by_query": {
+            "17": 1
+          }
+        }
+      }
+    },
+    "group chat: refresh": {
+      "models": 37,
+      "repeated": 10,
+      "by_class": {
+        "Wirechat\\Wirechat\\Models\\Conversation": {
+          "count": 2,
+          "repeated": 1,
+          "by_query": {
+            "1": 1,
+            "13": 1
+          }
+        },
+        "Wirechat\\Wirechat\\Models\\Message": {
+          "count": 12,
+          "repeated": 2,
+          "by_query": {
+            "3": 2,
+            "4": 4,
+            "5": 4,
+            "8": 2
+          }
+        },
+        "Wirechat\\Wirechat\\Models\\Participant": {
+          "count": 11,
+          "repeated": 4,
+          "by_query": {
+            "6": 7,
+            "9": 2,
+            "16": 1,
+            "17": 1
+          }
+        },
+        "App\\Models\\User": {
+          "count": 9,
+          "repeated": 2,
+          "by_query": {
+            "7": 7,
+            "10": 2
+          }
+        },
+        "Wirechat\\Wirechat\\Models\\Attachment": {
+          "count": 2,
+          "repeated": 1,
+          "by_query": {
+            "11": 1,
+            "12": 1
+          }
+        },
+        "Wirechat\\Wirechat\\Models\\Group": {
+          "count": 1,
+          "repeated": 0,
+          "by_query": {
+            "14": 1
+          }
+        }
+      }
+    },
+    "group chat: send message": {
+      "models": 39,
+      "repeated": 12,
+      "by_class": {
+        "Wirechat\\Wirechat\\Models\\Conversation": {
+          "count": 2,
+          "repeated": 1,
+          "by_query": {
+            "1": 1,
+            "13": 1
+          }
+        },
+        "Wirechat\\Wirechat\\Models\\Message": {
+          "count": 12,
+          "repeated": 2,
+          "by_query": {
+            "3": 2,
+            "4": 4,
+            "5": 4,
+            "8": 2
+          }
+        },
+        "Wirechat\\Wirechat\\Models\\Participant": {
+          "count": 12,
+          "repeated": 5,
+          "by_query": {
+            "6": 7,
+            "9": 2,
+            "14": 1,
+            "19": 1,
+            "22": 1
+          }
+        },
+        "App\\Models\\User": {
+          "count": 10,
+          "repeated": 3,
+          "by_query": {
+            "7": 7,
+            "10": 2,
+            "20": 1
+          }
+        },
+        "Wirechat\\Wirechat\\Models\\Attachment": {
+          "count": 2,
+          "repeated": 1,
+          "by_query": {
+            "11": 1,
+            "12": 1
+          }
+        },
+        "Wirechat\\Wirechat\\Models\\Group": {
+          "count": 1,
+          "repeated": 0,
+          "by_query": {
+            "15": 1
+          }
+        }
+      }
+    },
+    "group chat: load older": {
+      "models": 69,
+      "repeated": 31,
+      "by_class": {
+        "Wirechat\\Wirechat\\Models\\Conversation": {
+          "count": 2,
+          "repeated": 1,
+          "by_query": {
+            "1": 1,
+            "13": 1
+          }
+        },
+        "Wirechat\\Wirechat\\Models\\Message": {
+          "count": 24,
+          "repeated": 4,
+          "by_query": {
+            "3": 2,
+            "4": 4,
+            "5": 4,
+            "8": 2,
+            "15": 10,
+            "18": 2
+          }
+        },
+        "Wirechat\\Wirechat\\Models\\Participant": {
+          "count": 20,
+          "repeated": 13,
+          "by_query": {
+            "6": 7,
+            "9": 2,
+            "16": 7,
+            "19": 2,
+            "27": 1,
+            "28": 1
+          }
+        },
+        "App\\Models\\User": {
+          "count": 18,
+          "repeated": 11,
+          "by_query": {
+            "7": 7,
+            "10": 2,
+            "17": 7,
+            "20": 2
+          }
+        },
+        "Wirechat\\Wirechat\\Models\\Attachment": {
+          "count": 4,
+          "repeated": 2,
+          "by_query": {
+            "11": 1,
+            "12": 1,
+            "21": 1,
+            "22": 1
+          }
+        },
+        "Wirechat\\Wirechat\\Models\\Group": {
+          "count": 1,
+          "repeated": 0,
+          "by_query": {
+            "25": 1
+          }
+        }
+      }
+    },
+    "group chat, 40 messages: refresh": {
+      "models": 87,
+      "repeated": 27,
+      "by_class": {
+        "Wirechat\\Wirechat\\Models\\Conversation": {
+          "count": 2,
+          "repeated": 1,
+          "by_query": {
+            "1": 1,
+            "20": 1
+          }
+        },
+        "Wirechat\\Wirechat\\Models\\Message": {
+          "count": 48,
+          "repeated": 8,
+          "by_query": {
+            "3": 4,
+            "4": 4,
+            "5": 4,
+            "6": 4,
+            "7": 4,
+            "8": 4,
+            "9": 4,
+            "10": 4,
+            "11": 4,
+            "12": 4,
+            "15": 8
+          }
+        },
+        "Wirechat\\Wirechat\\Models\\Participant": {
+          "count": 15,
+          "repeated": 8,
+          "by_query": {
+            "13": 7,
+            "16": 6,
+            "23": 1,
+            "24": 1
+          }
+        },
+        "App\\Models\\User": {
+          "count": 13,
+          "repeated": 6,
+          "by_query": {
+            "14": 7,
+            "17": 6
+          }
+        },
+        "Wirechat\\Wirechat\\Models\\Attachment": {
+          "count": 8,
+          "repeated": 4,
+          "by_query": {
+            "18": 4,
+            "19": 4
+          }
+        },
+        "Wirechat\\Wirechat\\Models\\Group": {
+          "count": 1,
+          "repeated": 0,
+          "by_query": {
+            "21": 1
+          }
+        }
+      }
+    },
+    "group chat: download attachment": {
+      "models": 36,
+      "repeated": 10,
+      "by_class": {
+        "Wirechat\\Wirechat\\Models\\Conversation": {
+          "count": 2,
+          "repeated": 1,
+          "by_query": {
+            "1": 1,
+            "15": 1
+          }
+        },
+        "Wirechat\\Wirechat\\Models\\Message": {
+          "count": 13,
+          "repeated": 3,
+          "by_query": {
+            "3": 2,
+            "4": 4,
+            "5": 4,
+            "8": 2,
+            "14": 1
+          }
+        },
+        "Wirechat\\Wirechat\\Models\\Participant": {
+          "count": 9,
+          "repeated": 2,
+          "by_query": {
+            "6": 7,
+            "9": 2
+          }
+        },
+        "App\\Models\\User": {
+          "count": 9,
+          "repeated": 2,
+          "by_query": {
+            "7": 7,
+            "10": 2
+          }
+        },
+        "Wirechat\\Wirechat\\Models\\Attachment": {
+          "count": 3,
+          "repeated": 2,
+          "by_query": {
+            "11": 1,
+            "12": 1,
+            "13": 1
+          }
+        }
+      }
+    },
+    "group info: open": {
+      "models": 4,
+      "repeated": 1,
+      "by_class": {
+        "Wirechat\\Wirechat\\Models\\Group": {
+          "count": 1,
+          "repeated": 0,
+          "by_query": {
+            "2": 1
+          }
+        },
+        "Wirechat\\Wirechat\\Models\\Conversation": {
+          "count": 2,
+          "repeated": 1,
+          "by_query": {
+            "3": 1,
+            "5": 1
+          }
+        },
+        "Wirechat\\Wirechat\\Models\\Participant": {
+          "count": 1,
+          "repeated": 0,
+          "by_query": {
+            "6": 1
+          }
+        }
+      }
+    },
+    "members: open": {
+      "models": 23,
+      "repeated": 1,
+      "by_class": {
+        "Wirechat\\Wirechat\\Models\\Group": {
+          "count": 1,
+          "repeated": 0,
+          "by_query": {
+            "1": 1
+          }
+        },
+        "Wirechat\\Wirechat\\Models\\Conversation": {
+          "count": 1,
+          "repeated": 0,
+          "by_query": {
+            "2": 1
+          }
+        },
+        "Wirechat\\Wirechat\\Models\\Participant": {
+          "count": 11,
+          "repeated": 1,
+          "by_query": {
+            "4": 10,
+            "6": 1
+          }
+        },
+        "App\\Models\\User": {
+          "count": 10,
+          "repeated": 0,
+          "by_query": {
+            "5": 10
+          }
+        }
+      }
+    },
+    "members: refresh": {
+      "models": 22,
+      "repeated": 1,
+      "by_class": {
+        "Wirechat\\Wirechat\\Models\\Conversation": {
+          "count": 1,
+          "repeated": 0,
+          "by_query": {
+            "1": 1
+          }
+        },
+        "Wirechat\\Wirechat\\Models\\Participant": {
+          "count": 11,
+          "repeated": 1,
+          "by_query": {
+            "3": 10,
+            "5": 1
+          }
+        },
+        "App\\Models\\User": {
+          "count": 10,
+          "repeated": 0,
+          "by_query": {
+            "4": 10
+          }
+        }
+      }
+    },
+    "members: search": {
+      "models": 4,
+      "repeated": 0,
+      "by_class": {
+        "Wirechat\\Wirechat\\Models\\Conversation": {
+          "count": 1,
+          "repeated": 0,
+          "by_query": {
+            "1": 1
+          }
+        },
+        "Wirechat\\Wirechat\\Models\\Participant": {
+          "count": 2,
+          "repeated": 0,
+          "by_query": {
+            "6": 1,
+            "8": 1
+          }
+        },
+        "App\\Models\\User": {
+          "count": 1,
+          "repeated": 0,
+          "by_query": {
+            "7": 1
+          }
+        }
+      }
+    },
+    "members: load more": {
+      "models": 22,
+      "repeated": 1,
+      "by_class": {
+        "Wirechat\\Wirechat\\Models\\Conversation": {
+          "count": 1,
+          "repeated": 0,
+          "by_query": {
+            "1": 1
+          }
+        },
+        "Wirechat\\Wirechat\\Models\\Participant": {
+          "count": 11,
+          "repeated": 1,
+          "by_query": {
+            "3": 10,
+            "5": 1
+          }
+        },
+        "App\\Models\\User": {
+          "count": 10,
+          "repeated": 0,
+          "by_query": {
+            "4": 10
+          }
+        }
+      }
+    },
+    "past members: open": {
+      "models": 14,
+      "repeated": 1,
+      "by_class": {
+        "Wirechat\\Wirechat\\Models\\Group": {
+          "count": 1,
+          "repeated": 0,
+          "by_query": {
+            "2": 1
+          }
+        },
+        "Wirechat\\Wirechat\\Models\\Participant": {
+          "count": 5,
+          "repeated": 1,
+          "by_query": {
+            "3": 1,
+            "6": 3,
+            "9": 1
+          }
+        },
+        "Wirechat\\Wirechat\\Models\\Conversation": {
+          "count": 1,
+          "repeated": 0,
+          "by_query": {
+            "4": 1
+          }
+        },
+        "App\\Models\\User": {
+          "count": 4,
+          "repeated": 0,
+          "by_query": {
+            "7": 3,
+            "10": 1
+          }
+        },
+        "Wirechat\\Wirechat\\Models\\Action": {
+          "count": 3,
+          "repeated": 0,
+          "by_query": {
+            "8": 3
+          }
+        }
+      }
+    },
+    "past members: refresh": {
+      "models": 15,
+      "repeated": 2,
+      "by_class": {
+        "Wirechat\\Wirechat\\Models\\Conversation": {
+          "count": 2,
+          "repeated": 1,
+          "by_query": {
+            "1": 1,
+            "3": 1
+          }
+        },
+        "Wirechat\\Wirechat\\Models\\Group": {
+          "count": 1,
+          "repeated": 0,
+          "by_query": {
+            "2": 1
+          }
+        },
+        "Wirechat\\Wirechat\\Models\\Participant": {
+          "count": 5,
+          "repeated": 1,
+          "by_query": {
+            "5": 1,
+            "6": 3,
+            "9": 1
+          }
+        },
+        "App\\Models\\User": {
+          "count": 4,
+          "repeated": 0,
+          "by_query": {
+            "7": 3,
+            "10": 1
+          }
+        },
+        "Wirechat\\Wirechat\\Models\\Action": {
+          "count": 3,
+          "repeated": 0,
+          "by_query": {
+            "8": 3
+          }
+        }
+      }
+    },
+    "add members, 5 selected: refresh": {
+      "models": 10,
+      "repeated": 2,
+      "by_class": {
+        "Wirechat\\Wirechat\\Models\\Conversation": {
+          "count": 2,
+          "repeated": 1,
+          "by_query": {
+            "1": 1,
+            "4": 1
+          }
+        },
+        "Wirechat\\Wirechat\\Models\\Participant": {
+          "count": 2,
+          "repeated": 1,
+          "by_query": {
+            "2": 1,
+            "6": 1
+          }
+        },
+        "Wirechat\\Wirechat\\Models\\Group": {
+          "count": 1,
+          "repeated": 0,
+          "by_query": {
+            "3": 1
+          }
+        },
+        "App\\Models\\User": {
+          "count": 5,
+          "repeated": 0,
+          "by_query": {
+            "7": 1,
+            "8": 1,
+            "9": 1,
+            "10": 1,
+            "11": 1
+          }
+        }
+      }
+    },
+    "invite dialog (lobby): open": {
+      "models": 18,
+      "repeated": 3,
+      "by_class": {
+        "Wirechat\\Wirechat\\Models\\Invite": {
+          "count": 1,
+          "repeated": 0,
+          "by_query": {
+            "1": 1
+          }
+        },
+        "Wirechat\\Wirechat\\Models\\Group": {
+          "count": 2,
+          "repeated": 1,
+          "by_query": {
+            "2": 1,
+            "6": 1
+          }
+        },
+        "App\\Models\\User": {
+          "count": 7,
+          "repeated": 1,
+          "by_query": {
+            "4": 1,
+            "12": 6
+          }
+        },
+        "Wirechat\\Wirechat\\Models\\Conversation": {
+          "count": 2,
+          "repeated": 1,
+          "by_query": {
+            "5": 1,
+            "9": 1
+          }
+        },
+        "Wirechat\\Wirechat\\Models\\Participant": {
+          "count": 6,
+          "repeated": 0,
+          "by_query": {
+            "11": 6
+          }
+        }
+      }
+    },
+    "invite page: GET": {
+      "models": 14,
+      "repeated": 1,
+      "by_class": {
+        "Wirechat\\Wirechat\\Models\\Invite": {
+          "count": 1,
+          "repeated": 0,
+          "by_query": {
+            "1": 1
+          }
+        },
+        "Wirechat\\Wirechat\\Models\\Group": {
+          "count": 1,
+          "repeated": 0,
+          "by_query": {
+            "2": 1
+          }
+        },
+        "Wirechat\\Wirechat\\Models\\Conversation": {
+          "count": 2,
+          "repeated": 1,
+          "by_query": {
+            "3": 1,
+            "5": 1
+          }
+        },
+        "Wirechat\\Wirechat\\Models\\Participant": {
+          "count": 5,
+          "repeated": 0,
+          "by_query": {
+            "7": 5
+          }
+        },
+        "App\\Models\\User": {
+          "count": 5,
+          "repeated": 0,
+          "by_query": {
+            "8": 5
+          }
+        }
+      }
+    }
+  },
+  "large": {
+    "chat list: open": {
+      "models": 53,
+      "repeated": 10,
+      "by_class": {
+        "Wirechat\\Wirechat\\Models\\Conversation": {
+          "count": 21,
+          "repeated": 10,
+          "by_query": {
+            "1": 11,
+            "2": 10
+          }
+        },
+        "Wirechat\\Wirechat\\Models\\Group": {
+          "count": 10,
+          "repeated": 0,
+          "by_query": {
+            "3": 10
+          }
+        },
+        "Wirechat\\Wirechat\\Models\\Message": {
+          "count": 10,
+          "repeated": 0,
+          "by_query": {
+            "5": 10
+          }
+        },
+        "Wirechat\\Wirechat\\Models\\Participant": {
+          "count": 10,
+          "repeated": 0,
+          "by_query": {
+            "6": 10
+          }
+        },
+        "App\\Models\\User": {
+          "count": 2,
+          "repeated": 0,
+          "by_query": {
+            "7": 2
+          }
+        }
+      }
+    },
+    "chat list: refresh": {
+      "models": 42,
+      "repeated": 0,
+      "by_class": {
+        "Wirechat\\Wirechat\\Models\\Conversation": {
+          "count": 10,
+          "repeated": 0,
+          "by_query": {
+            "1": 10
+          }
+        },
+        "Wirechat\\Wirechat\\Models\\Group": {
+          "count": 10,
+          "repeated": 0,
+          "by_query": {
+            "2": 10
+          }
+        },
+        "Wirechat\\Wirechat\\Models\\Message": {
+          "count": 10,
+          "repeated": 0,
+          "by_query": {
+            "4": 10
+          }
+        },
+        "Wirechat\\Wirechat\\Models\\Participant": {
+          "count": 10,
+          "repeated": 0,
+          "by_query": {
+            "5": 10
+          }
+        },
+        "App\\Models\\User": {
+          "count": 2,
+          "repeated": 0,
+          "by_query": {
+            "6": 2
+          }
+        }
+      }
+    },
+    "chat list: search": {
+      "models": 53,
+      "repeated": 10,
+      "by_class": {
+        "Wirechat\\Wirechat\\Models\\Conversation": {
+          "count": 21,
+          "repeated": 10,
+          "by_query": {
+            "5": 11,
+            "6": 10
+          }
+        },
+        "Wirechat\\Wirechat\\Models\\Group": {
+          "count": 10,
+          "repeated": 0,
+          "by_query": {
+            "7": 10
+          }
+        },
+        "Wirechat\\Wirechat\\Models\\Message": {
+          "count": 10,
+          "repeated": 0,
+          "by_query": {
+            "9": 10
+          }
+        },
+        "Wirechat\\Wirechat\\Models\\Participant": {
+          "count": 10,
+          "repeated": 0,
+          "by_query": {
+            "10": 10
+          }
+        },
+        "App\\Models\\User": {
+          "count": 2,
+          "repeated": 0,
+          "by_query": {
+            "11": 2
+          }
+        }
+      }
+    },
+    "chat list: load more": {
+      "models": 121,
+      "repeated": 29,
+      "by_class": {
+        "Wirechat\\Wirechat\\Models\\Conversation": {
+          "count": 31,
+          "repeated": 10,
+          "by_query": {
+            "1": 11,
+            "2": 20
+          }
+        },
+        "Wirechat\\Wirechat\\Models\\Group": {
+          "count": 11,
+          "repeated": 0,
+          "by_query": {
+            "3": 11
+          }
+        },
+        "Wirechat\\Wirechat\\Models\\Message": {
+          "count": 20,
+          "repeated": 0,
+          "by_query": {
+            "5": 20
+          }
+        },
+        "Wirechat\\Wirechat\\Models\\Participant": {
+          "count": 38,
+          "repeated": 9,
+          "by_query": {
+            "6": 20,
+            "8": 18
+          }
+        },
+        "App\\Models\\User": {
+          "count": 21,
+          "repeated": 10,
+          "by_query": {
+            "7": 11,
+            "9": 10
+          }
+        }
+      }
+    },
+    "private chat: open": {
+      "models": 20,
+      "repeated": 5,
+      "by_class": {
+        "Wirechat\\Wirechat\\Models\\Conversation": {
+          "count": 1,
+          "repeated": 0,
+          "by_query": {
+            "1": 1
+          }
+        },
+        "Wirechat\\Wirechat\\Models\\Participant": {
+          "count": 5,
+          "repeated": 3,
+          "by_query": {
+            "4": 2,
+            "7": 1,
+            "9": 2
+          }
+        },
+        "App\\Models\\User": {
+          "count": 4,
+          "repeated": 2,
+          "by_query": {
+            "5": 2,
+            "10": 2
+          }
+        },
+        "Wirechat\\Wirechat\\Models\\Message": {
+          "count": 10,
+          "repeated": 0,
+          "by_query": {
+            "8": 10
+          }
+        }
+      }
+    },
+    "private chat: refresh": {
+      "models": 18,
+      "repeated": 3,
+      "by_class": {
+        "Wirechat\\Wirechat\\Models\\Conversation": {
+          "count": 2,
+          "repeated": 1,
+          "by_query": {
+            "1": 1,
+            "9": 1
+          }
+        },
+        "Wirechat\\Wirechat\\Models\\Message": {
+          "count": 10,
+          "repeated": 0,
+          "by_query": {
+            "3": 4,
+            "4": 4,
+            "5": 2
+          }
+        },
+        "Wirechat\\Wirechat\\Models\\Participant": {
+          "count": 3,
+          "repeated": 1,
+          "by_query": {
+            "6": 2,
+            "13": 1
+          }
+        },
+        "App\\Models\\User": {
+          "count": 3,
+          "repeated": 1,
+          "by_query": {
+            "7": 2,
+            "12": 1
+          }
+        }
+      }
+    },
+    "group chat: open": {
+      "models": 37,
+      "repeated": 10,
+      "by_class": {
+        "Wirechat\\Wirechat\\Models\\Conversation": {
+          "count": 1,
+          "repeated": 0,
+          "by_query": {
+            "1": 1
+          }
+        },
+        "Wirechat\\Wirechat\\Models\\Participant": {
+          "count": 12,
+          "repeated": 5,
+          "by_query": {
+            "4": 1,
+            "5": 1,
+            "8": 7,
+            "11": 2,
+            "19": 1
+          }
+        },
+        "Wirechat\\Wirechat\\Models\\Message": {
+          "count": 12,
+          "repeated": 2,
+          "by_query": {
+            "7": 10,
+            "10": 2
+          }
+        },
+        "App\\Models\\User": {
+          "count": 9,
+          "repeated": 2,
+          "by_query": {
+            "9": 7,
+            "12": 2
+          }
+        },
+        "Wirechat\\Wirechat\\Models\\Attachment": {
+          "count": 2,
+          "repeated": 1,
+          "by_query": {
+            "13": 1,
+            "14": 1
+          }
+        },
+        "Wirechat\\Wirechat\\Models\\Group": {
+          "count": 1,
+          "repeated": 0,
+          "by_query": {
+            "17": 1
+          }
+        }
+      }
+    },
+    "group chat: refresh": {
+      "models": 37,
+      "repeated": 10,
+      "by_class": {
+        "Wirechat\\Wirechat\\Models\\Conversation": {
+          "count": 2,
+          "repeated": 1,
+          "by_query": {
+            "1": 1,
+            "13": 1
+          }
+        },
+        "Wirechat\\Wirechat\\Models\\Message": {
+          "count": 12,
+          "repeated": 2,
+          "by_query": {
+            "3": 2,
+            "4": 4,
+            "5": 4,
+            "8": 2
+          }
+        },
+        "Wirechat\\Wirechat\\Models\\Participant": {
+          "count": 11,
+          "repeated": 4,
+          "by_query": {
+            "6": 7,
+            "9": 2,
+            "16": 1,
+            "17": 1
+          }
+        },
+        "App\\Models\\User": {
+          "count": 9,
+          "repeated": 2,
+          "by_query": {
+            "7": 7,
+            "10": 2
+          }
+        },
+        "Wirechat\\Wirechat\\Models\\Attachment": {
+          "count": 2,
+          "repeated": 1,
+          "by_query": {
+            "11": 1,
+            "12": 1
+          }
+        },
+        "Wirechat\\Wirechat\\Models\\Group": {
+          "count": 1,
+          "repeated": 0,
+          "by_query": {
+            "14": 1
+          }
+        }
+      }
+    },
+    "group chat: send message": {
+      "models": 39,
+      "repeated": 12,
+      "by_class": {
+        "Wirechat\\Wirechat\\Models\\Conversation": {
+          "count": 2,
+          "repeated": 1,
+          "by_query": {
+            "1": 1,
+            "13": 1
+          }
+        },
+        "Wirechat\\Wirechat\\Models\\Message": {
+          "count": 12,
+          "repeated": 2,
+          "by_query": {
+            "3": 2,
+            "4": 4,
+            "5": 4,
+            "8": 2
+          }
+        },
+        "Wirechat\\Wirechat\\Models\\Participant": {
+          "count": 12,
+          "repeated": 5,
+          "by_query": {
+            "6": 7,
+            "9": 2,
+            "14": 1,
+            "19": 1,
+            "22": 1
+          }
+        },
+        "App\\Models\\User": {
+          "count": 10,
+          "repeated": 3,
+          "by_query": {
+            "7": 7,
+            "10": 2,
+            "20": 1
+          }
+        },
+        "Wirechat\\Wirechat\\Models\\Attachment": {
+          "count": 2,
+          "repeated": 1,
+          "by_query": {
+            "11": 1,
+            "12": 1
+          }
+        },
+        "Wirechat\\Wirechat\\Models\\Group": {
+          "count": 1,
+          "repeated": 0,
+          "by_query": {
+            "15": 1
+          }
+        }
+      }
+    },
+    "group chat: load older": {
+      "models": 69,
+      "repeated": 31,
+      "by_class": {
+        "Wirechat\\Wirechat\\Models\\Conversation": {
+          "count": 2,
+          "repeated": 1,
+          "by_query": {
+            "1": 1,
+            "13": 1
+          }
+        },
+        "Wirechat\\Wirechat\\Models\\Message": {
+          "count": 24,
+          "repeated": 4,
+          "by_query": {
+            "3": 2,
+            "4": 4,
+            "5": 4,
+            "8": 2,
+            "15": 10,
+            "18": 2
+          }
+        },
+        "Wirechat\\Wirechat\\Models\\Participant": {
+          "count": 20,
+          "repeated": 13,
+          "by_query": {
+            "6": 7,
+            "9": 2,
+            "16": 7,
+            "19": 2,
+            "27": 1,
+            "28": 1
+          }
+        },
+        "App\\Models\\User": {
+          "count": 18,
+          "repeated": 11,
+          "by_query": {
+            "7": 7,
+            "10": 2,
+            "17": 7,
+            "20": 2
+          }
+        },
+        "Wirechat\\Wirechat\\Models\\Attachment": {
+          "count": 4,
+          "repeated": 2,
+          "by_query": {
+            "11": 1,
+            "12": 1,
+            "21": 1,
+            "22": 1
+          }
+        },
+        "Wirechat\\Wirechat\\Models\\Group": {
+          "count": 1,
+          "repeated": 0,
+          "by_query": {
+            "25": 1
+          }
+        }
+      }
+    },
+    "group chat, 40 messages: refresh": {
+      "models": 87,
+      "repeated": 27,
+      "by_class": {
+        "Wirechat\\Wirechat\\Models\\Conversation": {
+          "count": 2,
+          "repeated": 1,
+          "by_query": {
+            "1": 1,
+            "20": 1
+          }
+        },
+        "Wirechat\\Wirechat\\Models\\Message": {
+          "count": 48,
+          "repeated": 8,
+          "by_query": {
+            "3": 4,
+            "4": 4,
+            "5": 4,
+            "6": 4,
+            "7": 4,
+            "8": 4,
+            "9": 4,
+            "10": 4,
+            "11": 4,
+            "12": 4,
+            "15": 8
+          }
+        },
+        "Wirechat\\Wirechat\\Models\\Participant": {
+          "count": 15,
+          "repeated": 8,
+          "by_query": {
+            "13": 7,
+            "16": 6,
+            "23": 1,
+            "24": 1
+          }
+        },
+        "App\\Models\\User": {
+          "count": 13,
+          "repeated": 6,
+          "by_query": {
+            "14": 7,
+            "17": 6
+          }
+        },
+        "Wirechat\\Wirechat\\Models\\Attachment": {
+          "count": 8,
+          "repeated": 4,
+          "by_query": {
+            "18": 4,
+            "19": 4
+          }
+        },
+        "Wirechat\\Wirechat\\Models\\Group": {
+          "count": 1,
+          "repeated": 0,
+          "by_query": {
+            "21": 1
+          }
+        }
+      }
+    },
+    "group chat: download attachment": {
+      "models": 36,
+      "repeated": 10,
+      "by_class": {
+        "Wirechat\\Wirechat\\Models\\Conversation": {
+          "count": 2,
+          "repeated": 1,
+          "by_query": {
+            "1": 1,
+            "15": 1
+          }
+        },
+        "Wirechat\\Wirechat\\Models\\Message": {
+          "count": 13,
+          "repeated": 3,
+          "by_query": {
+            "3": 2,
+            "4": 4,
+            "5": 4,
+            "8": 2,
+            "14": 1
+          }
+        },
+        "Wirechat\\Wirechat\\Models\\Participant": {
+          "count": 9,
+          "repeated": 2,
+          "by_query": {
+            "6": 7,
+            "9": 2
+          }
+        },
+        "App\\Models\\User": {
+          "count": 9,
+          "repeated": 2,
+          "by_query": {
+            "7": 7,
+            "10": 2
+          }
+        },
+        "Wirechat\\Wirechat\\Models\\Attachment": {
+          "count": 3,
+          "repeated": 2,
+          "by_query": {
+            "11": 1,
+            "12": 1,
+            "13": 1
+          }
+        }
+      }
+    },
+    "group info: open": {
+      "models": 4,
+      "repeated": 1,
+      "by_class": {
+        "Wirechat\\Wirechat\\Models\\Group": {
+          "count": 1,
+          "repeated": 0,
+          "by_query": {
+            "2": 1
+          }
+        },
+        "Wirechat\\Wirechat\\Models\\Conversation": {
+          "count": 2,
+          "repeated": 1,
+          "by_query": {
+            "3": 1,
+            "5": 1
+          }
+        },
+        "Wirechat\\Wirechat\\Models\\Participant": {
+          "count": 1,
+          "repeated": 0,
+          "by_query": {
+            "6": 1
+          }
+        }
+      }
+    },
+    "members: open": {
+      "models": 25,
+      "repeated": 1,
+      "by_class": {
+        "Wirechat\\Wirechat\\Models\\Group": {
+          "count": 1,
+          "repeated": 0,
+          "by_query": {
+            "1": 1
+          }
+        },
+        "Wirechat\\Wirechat\\Models\\Conversation": {
+          "count": 1,
+          "repeated": 0,
+          "by_query": {
+            "2": 1
+          }
+        },
+        "Wirechat\\Wirechat\\Models\\Participant": {
+          "count": 12,
+          "repeated": 1,
+          "by_query": {
+            "4": 11,
+            "6": 1
+          }
+        },
+        "App\\Models\\User": {
+          "count": 11,
+          "repeated": 0,
+          "by_query": {
+            "5": 11
+          }
+        }
+      }
+    },
+    "members: refresh": {
+      "models": 22,
+      "repeated": 1,
+      "by_class": {
+        "Wirechat\\Wirechat\\Models\\Conversation": {
+          "count": 1,
+          "repeated": 0,
+          "by_query": {
+            "1": 1
+          }
+        },
+        "Wirechat\\Wirechat\\Models\\Participant": {
+          "count": 11,
+          "repeated": 1,
+          "by_query": {
+            "3": 10,
+            "5": 1
+          }
+        },
+        "App\\Models\\User": {
+          "count": 10,
+          "repeated": 0,
+          "by_query": {
+            "4": 10
+          }
+        }
+      }
+    },
+    "members: search": {
+      "models": 24,
+      "repeated": 0,
+      "by_class": {
+        "Wirechat\\Wirechat\\Models\\Conversation": {
+          "count": 1,
+          "repeated": 0,
+          "by_query": {
+            "1": 1
+          }
+        },
+        "Wirechat\\Wirechat\\Models\\Participant": {
+          "count": 12,
+          "repeated": 0,
+          "by_query": {
+            "6": 11,
+            "8": 1
+          }
+        },
+        "App\\Models\\User": {
+          "count": 11,
+          "repeated": 0,
+          "by_query": {
+            "7": 11
+          }
+        }
+      }
+    },
+    "members: load more": {
+      "models": 44,
+      "repeated": 1,
+      "by_class": {
+        "Wirechat\\Wirechat\\Models\\Conversation": {
+          "count": 1,
+          "repeated": 0,
+          "by_query": {
+            "1": 1
+          }
+        },
+        "Wirechat\\Wirechat\\Models\\Participant": {
+          "count": 22,
+          "repeated": 1,
+          "by_query": {
+            "3": 10,
+            "4": 11,
+            "7": 1
+          }
+        },
+        "App\\Models\\User": {
+          "count": 21,
+          "repeated": 0,
+          "by_query": {
+            "5": 11,
+            "6": 10
+          }
+        }
+      }
+    },
+    "past members: open": {
+      "models": 35,
+      "repeated": 1,
+      "by_class": {
+        "Wirechat\\Wirechat\\Models\\Group": {
+          "count": 1,
+          "repeated": 0,
+          "by_query": {
+            "2": 1
+          }
+        },
+        "Wirechat\\Wirechat\\Models\\Participant": {
+          "count": 12,
+          "repeated": 1,
+          "by_query": {
+            "3": 1,
+            "6": 10,
+            "9": 1
+          }
+        },
+        "Wirechat\\Wirechat\\Models\\Conversation": {
+          "count": 1,
+          "repeated": 0,
+          "by_query": {
+            "4": 1
+          }
+        },
+        "App\\Models\\User": {
+          "count": 11,
+          "repeated": 0,
+          "by_query": {
+            "7": 10,
+            "10": 1
+          }
+        },
+        "Wirechat\\Wirechat\\Models\\Action": {
+          "count": 10,
+          "repeated": 0,
+          "by_query": {
+            "8": 10
+          }
+        }
+      }
+    },
+    "past members: refresh": {
+      "models": 36,
+      "repeated": 2,
+      "by_class": {
+        "Wirechat\\Wirechat\\Models\\Conversation": {
+          "count": 2,
+          "repeated": 1,
+          "by_query": {
+            "1": 1,
+            "3": 1
+          }
+        },
+        "Wirechat\\Wirechat\\Models\\Group": {
+          "count": 1,
+          "repeated": 0,
+          "by_query": {
+            "2": 1
+          }
+        },
+        "Wirechat\\Wirechat\\Models\\Participant": {
+          "count": 12,
+          "repeated": 1,
+          "by_query": {
+            "5": 1,
+            "6": 10,
+            "9": 1
+          }
+        },
+        "App\\Models\\User": {
+          "count": 11,
+          "repeated": 0,
+          "by_query": {
+            "7": 10,
+            "10": 1
+          }
+        },
+        "Wirechat\\Wirechat\\Models\\Action": {
+          "count": 10,
+          "repeated": 0,
+          "by_query": {
+            "8": 10
+          }
+        }
+      }
+    },
+    "add members, 5 selected: refresh": {
+      "models": 10,
+      "repeated": 2,
+      "by_class": {
+        "Wirechat\\Wirechat\\Models\\Conversation": {
+          "count": 2,
+          "repeated": 1,
+          "by_query": {
+            "1": 1,
+            "4": 1
+          }
+        },
+        "Wirechat\\Wirechat\\Models\\Participant": {
+          "count": 2,
+          "repeated": 1,
+          "by_query": {
+            "2": 1,
+            "6": 1
+          }
+        },
+        "Wirechat\\Wirechat\\Models\\Group": {
+          "count": 1,
+          "repeated": 0,
+          "by_query": {
+            "3": 1
+          }
+        },
+        "App\\Models\\User": {
+          "count": 5,
+          "repeated": 0,
+          "by_query": {
+            "7": 1,
+            "8": 1,
+            "9": 1,
+            "10": 1,
+            "11": 1
+          }
+        }
+      }
+    },
+    "invite dialog (lobby): open": {
+      "models": 18,
+      "repeated": 3,
+      "by_class": {
+        "Wirechat\\Wirechat\\Models\\Invite": {
+          "count": 1,
+          "repeated": 0,
+          "by_query": {
+            "1": 1
+          }
+        },
+        "Wirechat\\Wirechat\\Models\\Group": {
+          "count": 2,
+          "repeated": 1,
+          "by_query": {
+            "2": 1,
+            "6": 1
+          }
+        },
+        "App\\Models\\User": {
+          "count": 7,
+          "repeated": 1,
+          "by_query": {
+            "4": 1,
+            "12": 6
+          }
+        },
+        "Wirechat\\Wirechat\\Models\\Conversation": {
+          "count": 2,
+          "repeated": 1,
+          "by_query": {
+            "5": 1,
+            "9": 1
+          }
+        },
+        "Wirechat\\Wirechat\\Models\\Participant": {
+          "count": 6,
+          "repeated": 0,
+          "by_query": {
+            "11": 6
+          }
+        }
+      }
+    },
+    "invite page: GET": {
+      "models": 14,
+      "repeated": 1,
+      "by_class": {
+        "Wirechat\\Wirechat\\Models\\Invite": {
+          "count": 1,
+          "repeated": 0,
+          "by_query": {
+            "1": 1
+          }
+        },
+        "Wirechat\\Wirechat\\Models\\Group": {
+          "count": 1,
+          "repeated": 0,
+          "by_query": {
+            "2": 1
+          }
+        },
+        "Wirechat\\Wirechat\\Models\\Conversation": {
+          "count": 2,
+          "repeated": 1,
+          "by_query": {
+            "3": 1,
+            "5": 1
+          }
+        },
+        "Wirechat\\Wirechat\\Models\\Participant": {
+          "count": 5,
+          "repeated": 0,
+          "by_query": {
+            "7": 5
+          }
+        },
+        "App\\Models\\User": {
+          "count": 5,
+          "repeated": 0,
+          "by_query": {
+            "8": 5
+          }
+        }
+      }
+    }
+  }
+}

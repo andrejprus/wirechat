@@ -191,6 +191,7 @@ class Group extends ModalComponent
 
         $this->validate();
 
+        $this->loadSelectionPrivacy();
         foreach ($this->selectedMembers as $participant) {
             if ($this->needsContactBeforeGroupAdd($participant)) {
                 $this->dispatch('wirechat-toast', type: ToastType::Error->value, message: $this->groupContactsOnlyMessage($participant));

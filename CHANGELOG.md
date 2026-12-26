@@ -10,6 +10,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Settings
+
+- The [settings window](docs/SETTINGS.md) now supports localized search, direct links to controls and keyboard navigation. It centers on desktop, fills a small screen and stays inside embedded chat.
+- The accompanying application adds name editing and a device appearance choice. Language selection and logout remain application features. The package continues to use the host's profile accessors.
+- Settings pages recheck panel availability on every update. Call `parent::hydrate()` in overrides of `SettingsPage::hydrate()`. Panels with broadcasting disabled skip Echo subscriptions for the list, conversation and message requests.
+- Merge published settings views and translations and rebuild styles. This change requires no database migration.
+
 ### Source and resource paths
 
 - Package PHP files moved from `src/` directly to `app/`. The namespace is still `Wirechat\Wirechat\`. Local application templates moved to `app/views/` and their translations joined `lang/`.
@@ -231,14 +238,22 @@ Numbers and the measurement script: `docs/PERFORMANCE_REPORT.md`.
 
 **Upgrade step (optional, recommended): new indexes**
 
+Check existing index names and definitions before publishing. Both index migrations skip matching column lists on the way up and drop by name on the way down. A host index using a package name can be removed on rollback, even if it is unique. Resolve any conflicts before migrating. If the migrations have already run and ownership is uncertain, review the installation history before rolling back.
+
 ```bash
 php artisan vendor:publish --tag=wirechat-migrations
 php artisan migrate
 ```
 
-`2026_12_25_000002_add_wirechat_performance_indexes` adds indexes on `groups.conversation_id`, participants `(participantable_id, participantable_type)`, messages `(conversation_id, created_at, id)` and `messages.reply_id`, skipping any columns already indexed. It changes no data; back up first, and on large MySQL or PostgreSQL tables run it at a quiet time, since building an index takes time. The package works without it. It was tested on SQLite only.
+`2026_12_25_000002_add_wirechat_performance_indexes` adds indexes on `groups.conversation_id`, participants `(participantable_id, participantable_type)`, messages `(conversation_id, created_at, id)` and `messages.reply_id`. It changes no rows. Allow time for index builds and locks on large tables. The package works without it.
 
 `2026_12_25_000003_add_wirechat_lookup_indexes` adds indexes on actions `(actionable_id, actionable_type, type)`, `messages.participant_id` and `message_reactions.participant_id`, the same way. On SQLite without `ANALYZE`, with 10,000 "delete for me" rows from other conversations and 1,000 messages of history, opening the chat list took 4.2 s of SQL without the first one and 12 ms with it.
+
+On SQLite, a full teardown can take much longer than reverting these two index migrations. The self-reference on `messages.reply_id` remains active after the lookup index is gone. Check the actual migration order and see the [schema and rollback investigation](docs/audit/phase-07/README.md) for timings, host index checks and the distinction between conversation UUIDs and user identifiers.
+
+When scheduling an online index build separately, check for active writers and inspect the catalog after a timeout. A failed PostgreSQL concurrent build can leave an invalid index with the requested name.
+
+Keep `wirechat:upgrade-morph-columns` out of this upgrade. Even its `--dry-run` option can create indexes. The command targets actions and attachments only. It leaves `participants.participantable_id` unchanged. Inspect the database catalog directly when assessing UUID compatibility.
 
 **Check after updating:**
 - Published or custom views that read `$conversation->participants` of a group in the chat list, the join dialog or the invite page now load it on first use (an error with `Model::preventLazyLoading()`).

@@ -34,7 +34,7 @@ return [
             'subject' => 'Bekräfta din e-postadress',
             'intro' => 'Klicka på knappen för att bekräfta din e-postadress och börja chatta.',
             'action' => 'Bekräfta e-postadress',
-            'expires' => 'Länken upphör att gälla om :count minuter.',
+            'expires' => 'Länken går ut om :count min.',
             'ignore' => 'Om du inte har skapat ett konto kan du bortse från det här mejlet.',
         ],
     ],
@@ -51,7 +51,7 @@ return [
     ],
     'errors' => [
         'failed' => 'Fel e-postadress eller lösenord.',
-        'throttle' => 'För många försök. Försök igen om :seconds sekunder.',
+        'throttle' => 'För många försök. Försök igen om :seconds s.',
         'reset' => 'Återställningslänken är ogiltig eller har gått ut.',
     ],
     'validation' => [
@@ -65,7 +65,7 @@ return [
             'string' => 'Fältet ”:attribute” måste innehålla minst :min tecken.',
         ],
         'confirmed' => 'Lösenorden stämmer inte överens.',
-        'unique' => 'Värdet i fältet ”:attribute” är redan registrerat.',
+        'unique' => 'Denna :attribute är redan registrerad.',
     ],
     'attributes' => [
         'name' => 'namn',
@@ -78,7 +78,7 @@ return [
         'greeting' => 'Hej :name!',
         'intro' => 'Du får det här mejlet eftersom någon har begärt att lösenordet för ditt konto ska återställas.',
         'action' => 'Återställ lösenord',
-        'expires' => 'Länken upphör att gälla om :count minuter och kan bara användas en gång.',
+        'expires' => 'Länken kan bara användas en gång och går ut om :count min.',
         'ignore' => 'Om du inte har begärt en återställning kan du bortse från det här mejlet.',
     ],
 ];

@@ -46,6 +46,18 @@ return [
     ],
 
     'settings' => [
+        'search' => [
+            'placeholder' => 'Ayarlarda ara',
+            'empty' => 'Ayar bulunamadı',
+            'clear' => 'Aramayı temizle',
+        ],
+        'edit_profile' => 'Profili düzenle',
+        'appearance' => [
+            'heading' => 'Görünüm',
+            'system' => 'Sistem',
+            'light' => 'Açık',
+            'dark' => 'Koyu',
+        ],
         'heading' => 'Ayarlar',
         'actions' => [
             'open' => [

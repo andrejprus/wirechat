@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\SetLocale;
 use Illuminate\Support\Arr;
 use Symfony\Component\Finder\Finder;
 
@@ -8,7 +9,7 @@ $root = dirname(__DIR__, 2);
 it('has the same keys and placeholders in every language', function (string $file) use ($root) {
     $english = Arr::dot(require "$root/lang/en/$file");
 
-    foreach (['de', 'fr', 'lt', 'ru', 'tr'] as $locale) {
+    foreach (array_diff(array_keys(SetLocale::LOCALES), ['en']) as $locale) {
         $lines = Arr::dot(require "$root/lang/$locale/$file");
 
         expect(array_keys(array_diff_key($english, $lines)))->toBe([], "missing in $locale/$file");
@@ -16,8 +17,8 @@ it('has the same keys and placeholders in every language', function (string $fil
         // Laravel also replaces :Name and :NAME, which some languages use.
         foreach (array_intersect_key($english, $lines) as $key => $line) {
             $placeholders = function ($text): array {
-                preg_match_all('/:([a-z_]+)/i', is_string($text) ? $text : '', $matches);
-                $names = array_unique(array_map('strtolower', $matches[1]));
+                preg_match_all('/:[a-z_]+|\{[a-z_]+\}/i', is_string($text) ? $text : '', $matches);
+                $names = array_unique(array_map('strtolower', $matches[0]));
                 sort($names);
 
                 return $names;
@@ -75,6 +76,12 @@ it('picks the right plural form', function (string $locale, array $expected) use
     }
 })->with([
     'Russian' => ['ru', [1 => 0, 2 => 1, 5 => 2, 11 => 2, 21 => 0, 22 => 1]],
+    'Ukrainian' => ['uk', [1 => 0, 2 => 1, 5 => 2, 11 => 2, 21 => 0, 22 => 1]],
+    'Polish' => ['pl', [1 => 0, 2 => 1, 5 => 2, 12 => 2, 21 => 2, 22 => 1]],
+    'Czech' => ['cs', [1 => 0, 2 => 1, 4 => 1, 5 => 2, 22 => 2]],
+    'Slovak' => ['sk', [1 => 0, 2 => 1, 4 => 1, 5 => 2, 22 => 2]],
+    'Latvian' => ['lv', [0 => 0, 1 => 1, 2 => 2, 11 => 2, 21 => 1]],
+    'Romanian' => ['ro', [1 => 0, 2 => 1, 19 => 1, 20 => 2, 101 => 1]],
     'Lithuanian' => ['lt', [1 => 0, 2 => 1, 10 => 2, 11 => 2, 21 => 0, 22 => 1]],
 ]);
 

@@ -17,7 +17,7 @@ return [
         'title' => 'Nie pamiętasz hasła?',
         'intro' => 'Podaj adres e-mail, a wyślemy Ci link do ustawienia nowego hasła.',
         'submit' => 'Wyślij link do zmiany hasła',
-        'sent' => 'Jeśli z tym adresem jest powiązane konto, wysłaliśmy na niego link do zmiany hasła.',
+        'sent' => 'Jeśli istnieje konto powiązane z tym adresem, wysłaliśmy na niego link do zmiany hasła.',
     ],
     'reset' => [
         'title' => 'Ustaw nowe hasło',

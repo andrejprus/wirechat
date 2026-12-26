@@ -1,0 +1,5222 @@
+{
+  "pgsql": {
+    "integer": {
+      "engine": "pgsql",
+      "version": "17.2",
+      "laravel": "13.49.0",
+      "php": "8.6.0",
+      "prefix": "wirechat_",
+      "uuid": false,
+      "unindexed_by_stage": {
+        "000001": [
+          "wirechat_message_reactions.participant_id",
+          "wirechat_messages.participant_id",
+          "wirechat_messages.reply_id"
+        ],
+        "000002": [
+          "wirechat_message_reactions.participant_id",
+          "wirechat_messages.participant_id"
+        ],
+        "000003": []
+      },
+      "tables": {
+        "wirechat_actions": {
+          "columns": {
+            "id": "bigint",
+            "actionable_id": "bigint",
+            "actionable_type": "character varying(255)",
+            "actor_id": "bigint",
+            "actor_type": "character varying(255)",
+            "type": "character varying(255)",
+            "data": "character varying(255)?",
+            "created_at": "timestamp(0) without time zone?",
+            "updated_at": "timestamp(0) without time zone?"
+          },
+          "primary": [
+            "id"
+          ],
+          "indexes": {
+            "wirechat_actions_actionable_id_actionable_type_index": [
+              "actionable_id",
+              "actionable_type"
+            ],
+            "wirechat_actions_actor_id_actor_type_index": [
+              "actor_id",
+              "actor_type"
+            ],
+            "wirechat_actions_target_type_idx": [
+              "actionable_id",
+              "actionable_type",
+              "type"
+            ],
+            "wirechat_actions_type_index": [
+              "type"
+            ]
+          },
+          "unique": []
+        },
+        "wirechat_attachments": {
+          "columns": {
+            "id": "bigint",
+            "attachable_id": "bigint",
+            "attachable_type": "character varying(255)",
+            "file_path": "character varying(255)",
+            "file_name": "character varying(255)",
+            "original_name": "character varying(255)",
+            "url": "character varying(255)",
+            "mime_type": "character varying(255)",
+            "created_at": "timestamp(0) without time zone?",
+            "updated_at": "timestamp(0) without time zone?",
+            "meta": "json?"
+          },
+          "primary": [
+            "id"
+          ],
+          "indexes": {
+            "wirechat_attachments_attachable_id_attachable_type_index": [
+              "attachable_id",
+              "attachable_type"
+            ]
+          },
+          "unique": []
+        },
+        "wirechat_conversations": {
+          "columns": {
+            "id": "bigint",
+            "type": "character varying(255)",
+            "disappearing_started_at": "timestamp(0) without time zone?",
+            "disappearing_duration": "integer?",
+            "created_at": "timestamp(0) without time zone?",
+            "updated_at": "timestamp(0) without time zone?",
+            "meta": "json?"
+          },
+          "primary": [
+            "id"
+          ],
+          "indexes": {
+            "wirechat_conversations_type_index": [
+              "type"
+            ]
+          },
+          "unique": []
+        },
+        "wirechat_groups": {
+          "columns": {
+            "id": "bigint",
+            "conversation_id": "bigint",
+            "name": "character varying(255)?",
+            "description": "text?",
+            "avatar_url": "character varying(255)?",
+            "type": "character varying(255)",
+            "allow_members_to_send_messages": "boolean",
+            "allow_members_to_add_others": "boolean",
+            "allow_members_to_edit_group_info": "boolean",
+            "admins_must_approve_new_members": "boolean",
+            "deleted_at": "timestamp(0) without time zone?",
+            "created_at": "timestamp(0) without time zone?",
+            "updated_at": "timestamp(0) without time zone?",
+            "meta": "json?",
+            "allow_members_to_invite_others_via_link": "boolean"
+          },
+          "primary": [
+            "id"
+          ],
+          "indexes": {
+            "wirechat_groups_conv_idx": [
+              "conversation_id"
+            ]
+          },
+          "unique": []
+        },
+        "wirechat_invites": {
+          "columns": {
+            "id": "bigint",
+            "panel_id": "character varying(255)",
+            "inviteable_id": "bigint",
+            "inviteable_type": "character varying(255)",
+            "created_by_id": "bigint?",
+            "created_by_type": "character varying(255)?",
+            "token": "character varying(255)",
+            "name": "character varying(255)?",
+            "limit": "integer?",
+            "usages": "integer",
+            "is_primary": "boolean",
+            "expires_at": "timestamp(0) without time zone?",
+            "last_used_at": "timestamp(0) without time zone?",
+            "revoked_at": "timestamp(0) without time zone?",
+            "created_at": "timestamp(0) without time zone?",
+            "updated_at": "timestamp(0) without time zone?",
+            "meta": "json?"
+          },
+          "primary": [
+            "id"
+          ],
+          "indexes": {
+            "wirechat_invites_created_by_id_created_by_type_index": [
+              "created_by_id",
+              "created_by_type"
+            ],
+            "wirechat_invites_expires_at_index": [
+              "expires_at"
+            ],
+            "wirechat_invites_inviteable_id_inviteable_type_index": [
+              "inviteable_id",
+              "inviteable_type"
+            ],
+            "wirechat_invites_is_primary_index": [
+              "is_primary"
+            ],
+            "wirechat_invites_panel_id_index": [
+              "panel_id"
+            ],
+            "wirechat_invites_revoked_at_index": [
+              "revoked_at"
+            ],
+            "wirechat_invites_token_unique": [
+              "token"
+            ]
+          },
+          "unique": [
+            "wirechat_invites_token_unique"
+          ]
+        },
+        "wirechat_join_requests": {
+          "columns": {
+            "id": "bigint",
+            "joinable_id": "bigint",
+            "joinable_type": "character varying(255)",
+            "requester_id": "bigint",
+            "requester_type": "character varying(255)",
+            "invite_id": "bigint?",
+            "status": "character varying(255)",
+            "reviewed_by_id": "bigint?",
+            "reviewed_by_type": "character varying(255)?",
+            "reviewed_at": "timestamp(0) without time zone?",
+            "data": "json?",
+            "created_at": "timestamp(0) without time zone?",
+            "updated_at": "timestamp(0) without time zone?"
+          },
+          "primary": [
+            "id"
+          ],
+          "indexes": {
+            "wirechat_join_requests_invite_id_index": [
+              "invite_id"
+            ],
+            "wirechat_join_requests_joinable_id_joinable_type_index": [
+              "joinable_id",
+              "joinable_type"
+            ],
+            "wirechat_join_requests_joinable_id_joinable_type_status_index": [
+              "joinable_id",
+              "joinable_type",
+              "status"
+            ],
+            "wirechat_join_requests_requester_id_requester_type_index": [
+              "requester_id",
+              "requester_type"
+            ],
+            "wirechat_join_requests_reviewed_by_id_reviewed_by_type_index": [
+              "reviewed_by_id",
+              "reviewed_by_type"
+            ],
+            "wirechat_join_requests_status_index": [
+              "status"
+            ]
+          },
+          "unique": []
+        },
+        "wirechat_message_reactions": {
+          "columns": {
+            "id": "bigint",
+            "message_id": "bigint",
+            "participant_id": "bigint",
+            "emoji": "character varying(32)",
+            "created_at": "timestamp(0) without time zone?",
+            "updated_at": "timestamp(0) without time zone?"
+          },
+          "primary": [
+            "id"
+          ],
+          "indexes": {
+            "wirechat_reaction_msg_part_unique": [
+              "message_id",
+              "participant_id"
+            ],
+            "wirechat_reactions_participant_idx": [
+              "participant_id"
+            ]
+          },
+          "unique": [
+            "wirechat_reaction_msg_part_unique"
+          ]
+        },
+        "wirechat_message_requests": {
+          "columns": {
+            "id": "bigint",
+            "conversation_id": "bigint?",
+            "sender_id": "bigint",
+            "sender_type": "character varying(255)",
+            "recipient_id": "bigint",
+            "recipient_type": "character varying(255)",
+            "status": "character varying(255)",
+            "reviewed_by_id": "bigint?",
+            "reviewed_by_type": "character varying(255)?",
+            "reviewed_at": "timestamp(0) without time zone?",
+            "data": "json?",
+            "created_at": "timestamp(0) without time zone?",
+            "updated_at": "timestamp(0) without time zone?"
+          },
+          "primary": [
+            "id"
+          ],
+          "indexes": {
+            "wirechat_message_requests_pair_index": [
+              "sender_id",
+              "sender_type",
+              "recipient_id",
+              "recipient_type"
+            ],
+            "wirechat_message_requests_status_index": [
+              "status"
+            ],
+            "wmr_conversation_status_idx": [
+              "conversation_id",
+              "status"
+            ],
+            "wmr_recipient_status_idx": [
+              "recipient_id",
+              "recipient_type",
+              "status"
+            ],
+            "wmr_reviewed_by_idx": [
+              "reviewed_by_id",
+              "reviewed_by_type"
+            ],
+            "wmr_sender_status_idx": [
+              "sender_id",
+              "sender_type",
+              "status"
+            ]
+          },
+          "unique": []
+        },
+        "wirechat_messages": {
+          "columns": {
+            "id": "bigint",
+            "conversation_id": "bigint",
+            "participant_id": "bigint",
+            "reply_id": "bigint?",
+            "body": "text?",
+            "type": "character varying(255)",
+            "kept_at": "timestamp(0) without time zone?",
+            "deleted_at": "timestamp(0) without time zone?",
+            "created_at": "timestamp(0) without time zone?",
+            "updated_at": "timestamp(0) without time zone?",
+            "meta": "json?"
+          },
+          "primary": [
+            "id"
+          ],
+          "indexes": {
+            "wirechat_messages_conv_date_idx": [
+              "conversation_id",
+              "created_at",
+              "id"
+            ],
+            "wirechat_messages_conversation_id_index": [
+              "conversation_id"
+            ],
+            "wirechat_messages_participant_idx": [
+              "participant_id"
+            ],
+            "wirechat_messages_reply_idx": [
+              "reply_id"
+            ]
+          },
+          "unique": []
+        },
+        "wirechat_participants": {
+          "columns": {
+            "id": "bigint",
+            "conversation_id": "bigint",
+            "role": "character varying(255)",
+            "participantable_id": "bigint",
+            "participantable_type": "character varying(255)",
+            "exited_at": "timestamp(0) without time zone?",
+            "last_active_at": "timestamp(0) without time zone?",
+            "conversation_cleared_at": "timestamp(0) without time zone?",
+            "conversation_deleted_at": "timestamp(0) without time zone?",
+            "conversation_read_at": "timestamp(0) without time zone?",
+            "deleted_at": "timestamp(0) without time zone?",
+            "created_at": "timestamp(0) without time zone?",
+            "updated_at": "timestamp(0) without time zone?",
+            "meta": "json?"
+          },
+          "primary": [
+            "id"
+          ],
+          "indexes": {
+            "conv_part_id_type_unique": [
+              "conversation_id",
+              "participantable_id",
+              "participantable_type"
+            ],
+            "wirechat_participants_conversation_cleared_at_index": [
+              "conversation_cleared_at"
+            ],
+            "wirechat_participants_conversation_deleted_at_index": [
+              "conversation_deleted_at"
+            ],
+            "wirechat_participants_conversation_read_at_index": [
+              "conversation_read_at"
+            ],
+            "wirechat_participants_exited_at_index": [
+              "exited_at"
+            ],
+            "wirechat_participants_morph_idx": [
+              "participantable_id",
+              "participantable_type"
+            ],
+            "wirechat_participants_role_index": [
+              "role"
+            ]
+          },
+          "unique": [
+            "conv_part_id_type_unique"
+          ]
+        },
+        "wirechat_settings": {
+          "columns": {
+            "id": "bigint",
+            "owner_type": "character varying(255)",
+            "owner_id": "bigint",
+            "data": "json?",
+            "created_at": "timestamp(0) without time zone?",
+            "updated_at": "timestamp(0) without time zone?"
+          },
+          "primary": [
+            "id"
+          ],
+          "indexes": {
+            "wirechat_settings_owner_type_owner_id_index": [
+              "owner_type",
+              "owner_id"
+            ],
+            "wirechat_settings_owner_type_owner_id_unique": [
+              "owner_type",
+              "owner_id"
+            ]
+          },
+          "unique": [
+            "wirechat_settings_owner_type_owner_id_unique"
+          ]
+        }
+      },
+      "foreign_keys": {
+        "wirechat_message_reactions.message_id": {
+          "parent": "wirechat_messages.id",
+          "delete": "cascade",
+          "update": "no action",
+          "leading_indexes": [
+            "wirechat_reaction_msg_part_unique"
+          ]
+        },
+        "wirechat_message_reactions.participant_id": {
+          "parent": "wirechat_participants.id",
+          "delete": "cascade",
+          "update": "no action",
+          "leading_indexes": [
+            "wirechat_reactions_participant_idx"
+          ]
+        },
+        "wirechat_message_requests.conversation_id": {
+          "parent": "wirechat_conversations.id",
+          "delete": "set null",
+          "update": "no action",
+          "leading_indexes": [
+            "wmr_conversation_status_idx"
+          ]
+        },
+        "wirechat_messages.conversation_id": {
+          "parent": "wirechat_conversations.id",
+          "delete": "cascade",
+          "update": "no action",
+          "leading_indexes": [
+            "wirechat_messages_conv_date_idx",
+            "wirechat_messages_conversation_id_index"
+          ]
+        },
+        "wirechat_messages.participant_id": {
+          "parent": "wirechat_participants.id",
+          "delete": "cascade",
+          "update": "no action",
+          "leading_indexes": [
+            "wirechat_messages_participant_idx"
+          ]
+        },
+        "wirechat_messages.reply_id": {
+          "parent": "wirechat_messages.id",
+          "delete": "set null",
+          "update": "no action",
+          "leading_indexes": [
+            "wirechat_messages_reply_idx"
+          ]
+        },
+        "wirechat_participants.conversation_id": {
+          "parent": "wirechat_conversations.id",
+          "delete": "cascade",
+          "update": "no action",
+          "leading_indexes": [
+            "conv_part_id_type_unique"
+          ]
+        }
+      },
+      "identity": {
+        "conversation_round_trip": true,
+        "fk_actions_checked": true,
+        "group_after_parent_delete": true,
+        "morphs": {
+          "participants.participantable_id": {
+            "result": "rejected",
+            "sqlstate": "22P02",
+            "driver_code": 7
+          },
+          "settings.owner_id": {
+            "result": "rejected",
+            "sqlstate": "22P02",
+            "driver_code": 7
+          },
+          "message_requests.sender_id": {
+            "result": "rejected",
+            "sqlstate": "22P02",
+            "driver_code": 7
+          },
+          "message_requests.recipient_id": {
+            "result": "rejected",
+            "sqlstate": "22P02",
+            "driver_code": 7
+          },
+          "message_requests.reviewed_by_id": {
+            "result": "rejected",
+            "sqlstate": "22P02",
+            "driver_code": 7
+          },
+          "actions.actionable_id": {
+            "result": "rejected",
+            "sqlstate": "22P02",
+            "driver_code": 7
+          },
+          "actions.actor_id": {
+            "result": "rejected",
+            "sqlstate": "22P02",
+            "driver_code": 7
+          },
+          "attachments.attachable_id": {
+            "result": "rejected",
+            "sqlstate": "22P02",
+            "driver_code": 7
+          },
+          "invites.inviteable_id": {
+            "result": "rejected",
+            "sqlstate": "22P02",
+            "driver_code": 7
+          },
+          "invites.created_by_id": {
+            "result": "rejected",
+            "sqlstate": "22P02",
+            "driver_code": 7
+          },
+          "join_requests.joinable_id": {
+            "result": "rejected",
+            "sqlstate": "22P02",
+            "driver_code": 7
+          },
+          "join_requests.requester_id": {
+            "result": "rejected",
+            "sqlstate": "22P02",
+            "driver_code": 7
+          },
+          "join_requests.reviewed_by_id": {
+            "result": "rejected",
+            "sqlstate": "22P02",
+            "driver_code": 7
+          }
+        }
+      },
+      "ddl_probe": "create index concurrently \"probe_online\" on \"wirechat_groups\" (\"type\")",
+      "rolled_back": 13,
+      "reinstalled": true,
+      "host_indexes": {
+        "kind": "index",
+        "survived_down": {
+          "groups_conv_idx": false,
+          "actions_target_type_idx": false
+        }
+      },
+      "morph_command": {
+        "preview": {
+          "exit": 0,
+          "schema_unchanged": false,
+          "added_indexes_and_existing_equivalents": {
+            "actions_actionable_idx": "wirechat_actions_actionable_id_actionable_type_index",
+            "actions_actor_idx": "wirechat_actions_actor_id_actor_type_index",
+            "actions_type_idx": "wirechat_actions_type_index",
+            "attachments_attachable_idx": "wirechat_attachments_attachable_id_attachable_type_index"
+          },
+          "column_changes": [],
+          "uuid_round_trips": []
+        },
+        "apply": {
+          "exit": 0,
+          "schema_unchanged": false,
+          "added_indexes_and_existing_equivalents": {
+            "actions_actionable_idx": "wirechat_actions_actionable_id_actionable_type_index",
+            "actions_actor_idx": "wirechat_actions_actor_id_actor_type_index",
+            "actions_type_idx": "wirechat_actions_type_index",
+            "attachments_attachable_idx": "wirechat_attachments_attachable_id_attachable_type_index"
+          },
+          "column_changes": {
+            "wirechat_actions.actionable_id": "character varying(64)",
+            "wirechat_actions.actor_id": "character varying(64)",
+            "wirechat_attachments.attachable_id": "character varying(64)"
+          },
+          "uuid_round_trips": [
+            "actions.actionable_id",
+            "actions.actor_id",
+            "attachments.attachable_id"
+          ]
+        }
+      },
+      "conversation": {
+        "tie": {
+          "latest": {
+            "history": 2,
+            "list": 2,
+            "lazy": 2,
+            "eager": 2
+          },
+          "unread": {
+            "list": 3,
+            "count": 3,
+            "unread_messages": 3,
+            "total": 3
+          },
+          "exists": true
+        },
+        "hidden": {
+          "latest": {
+            "history": 1,
+            "list": 1,
+            "lazy": 1,
+            "eager": 1
+          },
+          "unread": {
+            "list": 2,
+            "count": 2,
+            "unread_messages": 2,
+            "total": 2
+          },
+          "exists": true
+        },
+        "read": {
+          "latest": {
+            "history": 1,
+            "list": 1,
+            "lazy": 1,
+            "eager": 1
+          },
+          "unread": {
+            "list": 1,
+            "count": 1,
+            "unread_messages": 1,
+            "total": 1
+          },
+          "exists": true
+        },
+        "cleared": {
+          "latest": {
+            "history": null,
+            "list": null,
+            "lazy": null,
+            "eager": null
+          },
+          "unread": {
+            "list": 0,
+            "count": 0,
+            "unread_messages": 0,
+            "total": 0
+          },
+          "exists": false
+        }
+      },
+      "held_write": {
+        "outcome": "lock timeout",
+        "sqlstate": "55P03",
+        "driver_code": 7,
+        "elapsed_ms": 506.05,
+        "index_state": "invalid"
+      }
+    },
+    "uuid": {
+      "engine": "pgsql",
+      "version": "17.2",
+      "laravel": "13.49.0",
+      "php": "8.6.0",
+      "prefix": "probe_",
+      "uuid": true,
+      "unindexed_by_stage": {
+        "000001": [
+          "probe_message_reactions.participant_id",
+          "probe_messages.participant_id",
+          "probe_messages.reply_id"
+        ],
+        "000002": [
+          "probe_message_reactions.participant_id",
+          "probe_messages.participant_id"
+        ],
+        "000003": []
+      },
+      "tables": {
+        "probe_actions": {
+          "columns": {
+            "id": "bigint",
+            "actionable_id": "bigint",
+            "actionable_type": "character varying(255)",
+            "actor_id": "bigint",
+            "actor_type": "character varying(255)",
+            "type": "character varying(255)",
+            "data": "character varying(255)?",
+            "created_at": "timestamp(0) without time zone?",
+            "updated_at": "timestamp(0) without time zone?"
+          },
+          "primary": [
+            "id"
+          ],
+          "indexes": {
+            "probe_actions_actionable_id_actionable_type_index": [
+              "actionable_id",
+              "actionable_type"
+            ],
+            "probe_actions_actor_id_actor_type_index": [
+              "actor_id",
+              "actor_type"
+            ],
+            "probe_actions_target_type_idx": [
+              "actionable_id",
+              "actionable_type",
+              "type"
+            ],
+            "probe_actions_type_index": [
+              "type"
+            ]
+          },
+          "unique": []
+        },
+        "probe_attachments": {
+          "columns": {
+            "id": "bigint",
+            "attachable_id": "bigint",
+            "attachable_type": "character varying(255)",
+            "file_path": "character varying(255)",
+            "file_name": "character varying(255)",
+            "original_name": "character varying(255)",
+            "url": "character varying(255)",
+            "mime_type": "character varying(255)",
+            "created_at": "timestamp(0) without time zone?",
+            "updated_at": "timestamp(0) without time zone?",
+            "meta": "json?"
+          },
+          "primary": [
+            "id"
+          ],
+          "indexes": {
+            "probe_attachments_attachable_id_attachable_type_index": [
+              "attachable_id",
+              "attachable_type"
+            ]
+          },
+          "unique": []
+        },
+        "probe_conversations": {
+          "columns": {
+            "id": "uuid",
+            "type": "character varying(255)",
+            "disappearing_started_at": "timestamp(0) without time zone?",
+            "disappearing_duration": "integer?",
+            "created_at": "timestamp(0) without time zone?",
+            "updated_at": "timestamp(0) without time zone?",
+            "meta": "json?"
+          },
+          "primary": [
+            "id"
+          ],
+          "indexes": {
+            "probe_conversations_type_index": [
+              "type"
+            ]
+          },
+          "unique": []
+        },
+        "probe_groups": {
+          "columns": {
+            "id": "bigint",
+            "conversation_id": "uuid",
+            "name": "character varying(255)?",
+            "description": "text?",
+            "avatar_url": "character varying(255)?",
+            "type": "character varying(255)",
+            "allow_members_to_send_messages": "boolean",
+            "allow_members_to_add_others": "boolean",
+            "allow_members_to_edit_group_info": "boolean",
+            "admins_must_approve_new_members": "boolean",
+            "deleted_at": "timestamp(0) without time zone?",
+            "created_at": "timestamp(0) without time zone?",
+            "updated_at": "timestamp(0) without time zone?",
+            "meta": "json?",
+            "allow_members_to_invite_others_via_link": "boolean"
+          },
+          "primary": [
+            "id"
+          ],
+          "indexes": {
+            "probe_groups_conv_idx": [
+              "conversation_id"
+            ]
+          },
+          "unique": []
+        },
+        "probe_invites": {
+          "columns": {
+            "id": "bigint",
+            "panel_id": "character varying(255)",
+            "inviteable_id": "bigint",
+            "inviteable_type": "character varying(255)",
+            "created_by_id": "bigint?",
+            "created_by_type": "character varying(255)?",
+            "token": "character varying(255)",
+            "name": "character varying(255)?",
+            "limit": "integer?",
+            "usages": "integer",
+            "is_primary": "boolean",
+            "expires_at": "timestamp(0) without time zone?",
+            "last_used_at": "timestamp(0) without time zone?",
+            "revoked_at": "timestamp(0) without time zone?",
+            "created_at": "timestamp(0) without time zone?",
+            "updated_at": "timestamp(0) without time zone?",
+            "meta": "json?"
+          },
+          "primary": [
+            "id"
+          ],
+          "indexes": {
+            "probe_invites_created_by_id_created_by_type_index": [
+              "created_by_id",
+              "created_by_type"
+            ],
+            "probe_invites_expires_at_index": [
+              "expires_at"
+            ],
+            "probe_invites_inviteable_id_inviteable_type_index": [
+              "inviteable_id",
+              "inviteable_type"
+            ],
+            "probe_invites_is_primary_index": [
+              "is_primary"
+            ],
+            "probe_invites_panel_id_index": [
+              "panel_id"
+            ],
+            "probe_invites_revoked_at_index": [
+              "revoked_at"
+            ],
+            "probe_invites_token_unique": [
+              "token"
+            ]
+          },
+          "unique": [
+            "probe_invites_token_unique"
+          ]
+        },
+        "probe_join_requests": {
+          "columns": {
+            "id": "bigint",
+            "joinable_id": "bigint",
+            "joinable_type": "character varying(255)",
+            "requester_id": "bigint",
+            "requester_type": "character varying(255)",
+            "invite_id": "bigint?",
+            "status": "character varying(255)",
+            "reviewed_by_id": "bigint?",
+            "reviewed_by_type": "character varying(255)?",
+            "reviewed_at": "timestamp(0) without time zone?",
+            "data": "json?",
+            "created_at": "timestamp(0) without time zone?",
+            "updated_at": "timestamp(0) without time zone?"
+          },
+          "primary": [
+            "id"
+          ],
+          "indexes": {
+            "probe_join_requests_invite_id_index": [
+              "invite_id"
+            ],
+            "probe_join_requests_joinable_id_joinable_type_index": [
+              "joinable_id",
+              "joinable_type"
+            ],
+            "probe_join_requests_joinable_id_joinable_type_status_index": [
+              "joinable_id",
+              "joinable_type",
+              "status"
+            ],
+            "probe_join_requests_requester_id_requester_type_index": [
+              "requester_id",
+              "requester_type"
+            ],
+            "probe_join_requests_reviewed_by_id_reviewed_by_type_index": [
+              "reviewed_by_id",
+              "reviewed_by_type"
+            ],
+            "probe_join_requests_status_index": [
+              "status"
+            ]
+          },
+          "unique": []
+        },
+        "probe_message_reactions": {
+          "columns": {
+            "id": "bigint",
+            "message_id": "bigint",
+            "participant_id": "bigint",
+            "emoji": "character varying(32)",
+            "created_at": "timestamp(0) without time zone?",
+            "updated_at": "timestamp(0) without time zone?"
+          },
+          "primary": [
+            "id"
+          ],
+          "indexes": {
+            "probe_reaction_msg_part_unique": [
+              "message_id",
+              "participant_id"
+            ],
+            "probe_reactions_participant_idx": [
+              "participant_id"
+            ]
+          },
+          "unique": [
+            "probe_reaction_msg_part_unique"
+          ]
+        },
+        "probe_message_requests": {
+          "columns": {
+            "id": "bigint",
+            "conversation_id": "uuid?",
+            "sender_id": "bigint",
+            "sender_type": "character varying(255)",
+            "recipient_id": "bigint",
+            "recipient_type": "character varying(255)",
+            "status": "character varying(255)",
+            "reviewed_by_id": "bigint?",
+            "reviewed_by_type": "character varying(255)?",
+            "reviewed_at": "timestamp(0) without time zone?",
+            "data": "json?",
+            "created_at": "timestamp(0) without time zone?",
+            "updated_at": "timestamp(0) without time zone?"
+          },
+          "primary": [
+            "id"
+          ],
+          "indexes": {
+            "probe_message_requests_status_index": [
+              "status"
+            ],
+            "wirechat_message_requests_pair_index": [
+              "sender_id",
+              "sender_type",
+              "recipient_id",
+              "recipient_type"
+            ],
+            "wmr_conversation_status_idx": [
+              "conversation_id",
+              "status"
+            ],
+            "wmr_recipient_status_idx": [
+              "recipient_id",
+              "recipient_type",
+              "status"
+            ],
+            "wmr_reviewed_by_idx": [
+              "reviewed_by_id",
+              "reviewed_by_type"
+            ],
+            "wmr_sender_status_idx": [
+              "sender_id",
+              "sender_type",
+              "status"
+            ]
+          },
+          "unique": []
+        },
+        "probe_messages": {
+          "columns": {
+            "id": "bigint",
+            "conversation_id": "uuid",
+            "participant_id": "bigint",
+            "reply_id": "bigint?",
+            "body": "text?",
+            "type": "character varying(255)",
+            "kept_at": "timestamp(0) without time zone?",
+            "deleted_at": "timestamp(0) without time zone?",
+            "created_at": "timestamp(0) without time zone?",
+            "updated_at": "timestamp(0) without time zone?",
+            "meta": "json?"
+          },
+          "primary": [
+            "id"
+          ],
+          "indexes": {
+            "probe_messages_conv_date_idx": [
+              "conversation_id",
+              "created_at",
+              "id"
+            ],
+            "probe_messages_conversation_id_index": [
+              "conversation_id"
+            ],
+            "probe_messages_participant_idx": [
+              "participant_id"
+            ],
+            "probe_messages_reply_idx": [
+              "reply_id"
+            ]
+          },
+          "unique": []
+        },
+        "probe_participants": {
+          "columns": {
+            "id": "bigint",
+            "conversation_id": "uuid",
+            "role": "character varying(255)",
+            "participantable_id": "bigint",
+            "participantable_type": "character varying(255)",
+            "exited_at": "timestamp(0) without time zone?",
+            "last_active_at": "timestamp(0) without time zone?",
+            "conversation_cleared_at": "timestamp(0) without time zone?",
+            "conversation_deleted_at": "timestamp(0) without time zone?",
+            "conversation_read_at": "timestamp(0) without time zone?",
+            "deleted_at": "timestamp(0) without time zone?",
+            "created_at": "timestamp(0) without time zone?",
+            "updated_at": "timestamp(0) without time zone?",
+            "meta": "json?"
+          },
+          "primary": [
+            "id"
+          ],
+          "indexes": {
+            "conv_part_id_type_unique": [
+              "conversation_id",
+              "participantable_id",
+              "participantable_type"
+            ],
+            "probe_participants_conversation_cleared_at_index": [
+              "conversation_cleared_at"
+            ],
+            "probe_participants_conversation_deleted_at_index": [
+              "conversation_deleted_at"
+            ],
+            "probe_participants_conversation_read_at_index": [
+              "conversation_read_at"
+            ],
+            "probe_participants_exited_at_index": [
+              "exited_at"
+            ],
+            "probe_participants_morph_idx": [
+              "participantable_id",
+              "participantable_type"
+            ],
+            "probe_participants_role_index": [
+              "role"
+            ]
+          },
+          "unique": [
+            "conv_part_id_type_unique"
+          ]
+        },
+        "probe_settings": {
+          "columns": {
+            "id": "bigint",
+            "owner_type": "character varying(255)",
+            "owner_id": "bigint",
+            "data": "json?",
+            "created_at": "timestamp(0) without time zone?",
+            "updated_at": "timestamp(0) without time zone?"
+          },
+          "primary": [
+            "id"
+          ],
+          "indexes": {
+            "probe_settings_owner_type_owner_id_index": [
+              "owner_type",
+              "owner_id"
+            ],
+            "probe_settings_owner_type_owner_id_unique": [
+              "owner_type",
+              "owner_id"
+            ]
+          },
+          "unique": [
+            "probe_settings_owner_type_owner_id_unique"
+          ]
+        }
+      },
+      "foreign_keys": {
+        "probe_message_reactions.message_id": {
+          "parent": "probe_messages.id",
+          "delete": "cascade",
+          "update": "no action",
+          "leading_indexes": [
+            "probe_reaction_msg_part_unique"
+          ]
+        },
+        "probe_message_reactions.participant_id": {
+          "parent": "probe_participants.id",
+          "delete": "cascade",
+          "update": "no action",
+          "leading_indexes": [
+            "probe_reactions_participant_idx"
+          ]
+        },
+        "probe_message_requests.conversation_id": {
+          "parent": "probe_conversations.id",
+          "delete": "set null",
+          "update": "no action",
+          "leading_indexes": [
+            "wmr_conversation_status_idx"
+          ]
+        },
+        "probe_messages.conversation_id": {
+          "parent": "probe_conversations.id",
+          "delete": "cascade",
+          "update": "no action",
+          "leading_indexes": [
+            "probe_messages_conv_date_idx",
+            "probe_messages_conversation_id_index"
+          ]
+        },
+        "probe_messages.participant_id": {
+          "parent": "probe_participants.id",
+          "delete": "cascade",
+          "update": "no action",
+          "leading_indexes": [
+            "probe_messages_participant_idx"
+          ]
+        },
+        "probe_messages.reply_id": {
+          "parent": "probe_messages.id",
+          "delete": "set null",
+          "update": "no action",
+          "leading_indexes": [
+            "probe_messages_reply_idx"
+          ]
+        },
+        "probe_participants.conversation_id": {
+          "parent": "probe_conversations.id",
+          "delete": "cascade",
+          "update": "no action",
+          "leading_indexes": [
+            "conv_part_id_type_unique"
+          ]
+        }
+      },
+      "identity": {
+        "conversation_round_trip": true,
+        "fk_actions_checked": true,
+        "group_after_parent_delete": true,
+        "morphs": {
+          "participants.participantable_id": {
+            "result": "rejected",
+            "sqlstate": "22P02",
+            "driver_code": 7
+          },
+          "settings.owner_id": {
+            "result": "rejected",
+            "sqlstate": "22P02",
+            "driver_code": 7
+          },
+          "message_requests.sender_id": {
+            "result": "rejected",
+            "sqlstate": "22P02",
+            "driver_code": 7
+          },
+          "message_requests.recipient_id": {
+            "result": "rejected",
+            "sqlstate": "22P02",
+            "driver_code": 7
+          },
+          "message_requests.reviewed_by_id": {
+            "result": "rejected",
+            "sqlstate": "22P02",
+            "driver_code": 7
+          },
+          "actions.actionable_id": {
+            "result": "rejected",
+            "sqlstate": "22P02",
+            "driver_code": 7
+          },
+          "actions.actor_id": {
+            "result": "rejected",
+            "sqlstate": "22P02",
+            "driver_code": 7
+          },
+          "attachments.attachable_id": {
+            "result": "rejected",
+            "sqlstate": "22P02",
+            "driver_code": 7
+          },
+          "invites.inviteable_id": {
+            "result": "rejected",
+            "sqlstate": "22P02",
+            "driver_code": 7
+          },
+          "invites.created_by_id": {
+            "result": "rejected",
+            "sqlstate": "22P02",
+            "driver_code": 7
+          },
+          "join_requests.joinable_id": {
+            "result": "rejected",
+            "sqlstate": "22P02",
+            "driver_code": 7
+          },
+          "join_requests.requester_id": {
+            "result": "rejected",
+            "sqlstate": "22P02",
+            "driver_code": 7
+          },
+          "join_requests.reviewed_by_id": {
+            "result": "rejected",
+            "sqlstate": "22P02",
+            "driver_code": 7
+          }
+        }
+      },
+      "ddl_probe": "create index concurrently \"probe_online\" on \"probe_groups\" (\"type\")",
+      "rolled_back": 13,
+      "reinstalled": true,
+      "host_indexes": {
+        "kind": "unique index",
+        "survived_down": {
+          "groups_conv_idx": false,
+          "actions_target_type_idx": false
+        }
+      },
+      "morph_command": {
+        "preview": {
+          "exit": 0,
+          "schema_unchanged": false,
+          "added_indexes_and_existing_equivalents": {
+            "actions_actionable_idx": "probe_actions_actionable_id_actionable_type_index",
+            "actions_actor_idx": "probe_actions_actor_id_actor_type_index",
+            "actions_type_idx": "probe_actions_type_index",
+            "attachments_attachable_idx": "probe_attachments_attachable_id_attachable_type_index"
+          },
+          "column_changes": [],
+          "uuid_round_trips": []
+        },
+        "apply": {
+          "exit": 0,
+          "schema_unchanged": false,
+          "added_indexes_and_existing_equivalents": {
+            "actions_actionable_idx": "probe_actions_actionable_id_actionable_type_index",
+            "actions_actor_idx": "probe_actions_actor_id_actor_type_index",
+            "actions_type_idx": "probe_actions_type_index",
+            "attachments_attachable_idx": "probe_attachments_attachable_id_attachable_type_index"
+          },
+          "column_changes": {
+            "probe_actions.actionable_id": "character varying(64)",
+            "probe_actions.actor_id": "character varying(64)",
+            "probe_attachments.attachable_id": "character varying(64)"
+          },
+          "uuid_round_trips": [
+            "actions.actionable_id",
+            "actions.actor_id",
+            "attachments.attachable_id"
+          ]
+        }
+      },
+      "conversation": {
+        "tie": {
+          "latest": {
+            "history": 2,
+            "list": 2,
+            "lazy": 2,
+            "eager": 2
+          },
+          "unread": {
+            "list": 3,
+            "count": 3,
+            "unread_messages": 3,
+            "total": 3
+          },
+          "exists": true
+        },
+        "hidden": {
+          "latest": {
+            "history": 1,
+            "list": 1,
+            "lazy": 1,
+            "eager": 1
+          },
+          "unread": {
+            "list": 2,
+            "count": 2,
+            "unread_messages": 2,
+            "total": 2
+          },
+          "exists": true
+        },
+        "read": {
+          "latest": {
+            "history": 1,
+            "list": 1,
+            "lazy": 1,
+            "eager": 1
+          },
+          "unread": {
+            "list": 1,
+            "count": 1,
+            "unread_messages": 1,
+            "total": 1
+          },
+          "exists": true
+        },
+        "cleared": {
+          "latest": {
+            "history": null,
+            "list": null,
+            "lazy": null,
+            "eager": null
+          },
+          "unread": {
+            "list": 0,
+            "count": 0,
+            "unread_messages": 0,
+            "total": 0
+          },
+          "exists": false
+        }
+      },
+      "held_write": {
+        "outcome": "lock timeout",
+        "sqlstate": "55P03",
+        "driver_code": 7,
+        "elapsed_ms": 501.61,
+        "index_state": "invalid"
+      }
+    }
+  },
+  "mariadb": {
+    "integer": {
+      "engine": "mariadb",
+      "version": "11.8.9-MariaDB",
+      "laravel": "13.49.0",
+      "php": "8.6.0",
+      "prefix": "wirechat_",
+      "uuid": false,
+      "unindexed_by_stage": {
+        "000001": [],
+        "000002": [],
+        "000003": []
+      },
+      "tables": {
+        "wirechat_actions": {
+          "columns": {
+            "id": "bigint(20) unsigned",
+            "actionable_id": "bigint(20) unsigned",
+            "actionable_type": "varchar(255)",
+            "actor_id": "bigint(20) unsigned",
+            "actor_type": "varchar(255)",
+            "type": "varchar(255)",
+            "data": "varchar(255)?",
+            "created_at": "timestamp?",
+            "updated_at": "timestamp?"
+          },
+          "primary": [
+            "id"
+          ],
+          "indexes": {
+            "wirechat_actions_actionable_id_actionable_type_index": [
+              "actionable_id",
+              "actionable_type"
+            ],
+            "wirechat_actions_actor_id_actor_type_index": [
+              "actor_id",
+              "actor_type"
+            ],
+            "wirechat_actions_target_type_idx": [
+              "actionable_id",
+              "actionable_type",
+              "type"
+            ],
+            "wirechat_actions_type_index": [
+              "type"
+            ]
+          },
+          "unique": []
+        },
+        "wirechat_attachments": {
+          "columns": {
+            "id": "bigint(20) unsigned",
+            "attachable_id": "bigint(20) unsigned",
+            "attachable_type": "varchar(255)",
+            "file_path": "varchar(255)",
+            "file_name": "varchar(255)",
+            "original_name": "varchar(255)",
+            "url": "varchar(255)",
+            "mime_type": "varchar(255)",
+            "created_at": "timestamp?",
+            "updated_at": "timestamp?",
+            "meta": "json?"
+          },
+          "primary": [
+            "id"
+          ],
+          "indexes": {
+            "wirechat_attachments_attachable_id_attachable_type_index": [
+              "attachable_id",
+              "attachable_type"
+            ]
+          },
+          "unique": []
+        },
+        "wirechat_conversations": {
+          "columns": {
+            "id": "bigint(20) unsigned",
+            "type": "varchar(255)",
+            "disappearing_started_at": "timestamp?",
+            "disappearing_duration": "int(11)?",
+            "created_at": "timestamp?",
+            "updated_at": "timestamp?",
+            "meta": "json?"
+          },
+          "primary": [
+            "id"
+          ],
+          "indexes": {
+            "wirechat_conversations_type_index": [
+              "type"
+            ]
+          },
+          "unique": []
+        },
+        "wirechat_groups": {
+          "columns": {
+            "id": "bigint(20) unsigned",
+            "conversation_id": "bigint(20) unsigned",
+            "name": "varchar(255)?",
+            "description": "text?",
+            "avatar_url": "varchar(255)?",
+            "type": "varchar(255)",
+            "allow_members_to_send_messages": "tinyint(1)",
+            "allow_members_to_add_others": "tinyint(1)",
+            "allow_members_to_edit_group_info": "tinyint(1)",
+            "admins_must_approve_new_members": "tinyint(1)",
+            "deleted_at": "timestamp?",
+            "created_at": "timestamp?",
+            "updated_at": "timestamp?",
+            "meta": "json?",
+            "allow_members_to_invite_others_via_link": "tinyint(1)"
+          },
+          "primary": [
+            "id"
+          ],
+          "indexes": {
+            "wirechat_groups_conv_idx": [
+              "conversation_id"
+            ]
+          },
+          "unique": []
+        },
+        "wirechat_invites": {
+          "columns": {
+            "id": "bigint(20) unsigned",
+            "panel_id": "varchar(255)",
+            "inviteable_id": "bigint(20) unsigned",
+            "inviteable_type": "varchar(255)",
+            "created_by_id": "bigint(20) unsigned?",
+            "created_by_type": "varchar(255)?",
+            "token": "varchar(255)",
+            "name": "varchar(255)?",
+            "limit": "int(10) unsigned?",
+            "usages": "int(10) unsigned",
+            "is_primary": "tinyint(1)",
+            "expires_at": "timestamp?",
+            "last_used_at": "timestamp?",
+            "revoked_at": "timestamp?",
+            "created_at": "timestamp?",
+            "updated_at": "timestamp?",
+            "meta": "json?"
+          },
+          "primary": [
+            "id"
+          ],
+          "indexes": {
+            "wirechat_invites_created_by_id_created_by_type_index": [
+              "created_by_id",
+              "created_by_type"
+            ],
+            "wirechat_invites_expires_at_index": [
+              "expires_at"
+            ],
+            "wirechat_invites_inviteable_id_inviteable_type_index": [
+              "inviteable_id",
+              "inviteable_type"
+            ],
+            "wirechat_invites_is_primary_index": [
+              "is_primary"
+            ],
+            "wirechat_invites_panel_id_index": [
+              "panel_id"
+            ],
+            "wirechat_invites_revoked_at_index": [
+              "revoked_at"
+            ],
+            "wirechat_invites_token_unique": [
+              "token"
+            ]
+          },
+          "unique": [
+            "wirechat_invites_token_unique"
+          ]
+        },
+        "wirechat_join_requests": {
+          "columns": {
+            "id": "bigint(20) unsigned",
+            "joinable_id": "bigint(20) unsigned",
+            "joinable_type": "varchar(255)",
+            "requester_id": "bigint(20) unsigned",
+            "requester_type": "varchar(255)",
+            "invite_id": "bigint(20) unsigned?",
+            "status": "varchar(255)",
+            "reviewed_by_id": "bigint(20) unsigned?",
+            "reviewed_by_type": "varchar(255)?",
+            "reviewed_at": "timestamp?",
+            "data": "json?",
+            "created_at": "timestamp?",
+            "updated_at": "timestamp?"
+          },
+          "primary": [
+            "id"
+          ],
+          "indexes": {
+            "wirechat_join_requests_invite_id_index": [
+              "invite_id"
+            ],
+            "wirechat_join_requests_joinable_id_joinable_type_index": [
+              "joinable_id",
+              "joinable_type"
+            ],
+            "wirechat_join_requests_joinable_id_joinable_type_status_index": [
+              "joinable_id",
+              "joinable_type",
+              "status"
+            ],
+            "wirechat_join_requests_requester_id_requester_type_index": [
+              "requester_id",
+              "requester_type"
+            ],
+            "wirechat_join_requests_reviewed_by_id_reviewed_by_type_index": [
+              "reviewed_by_id",
+              "reviewed_by_type"
+            ],
+            "wirechat_join_requests_status_index": [
+              "status"
+            ]
+          },
+          "unique": []
+        },
+        "wirechat_messages": {
+          "columns": {
+            "id": "bigint(20) unsigned",
+            "conversation_id": "bigint(20) unsigned",
+            "participant_id": "bigint(20) unsigned",
+            "reply_id": "bigint(20) unsigned?",
+            "body": "text?",
+            "type": "varchar(255)",
+            "kept_at": "timestamp?",
+            "deleted_at": "timestamp?",
+            "created_at": "timestamp?",
+            "updated_at": "timestamp?",
+            "meta": "json?"
+          },
+          "primary": [
+            "id"
+          ],
+          "indexes": {
+            "wirechat_messages_conversation_id_index": [
+              "conversation_id"
+            ],
+            "wirechat_messages_conv_date_idx": [
+              "conversation_id",
+              "created_at",
+              "id"
+            ],
+            "wirechat_messages_participant_id_foreign": [
+              "participant_id"
+            ],
+            "wirechat_messages_reply_id_foreign": [
+              "reply_id"
+            ]
+          },
+          "unique": []
+        },
+        "wirechat_message_reactions": {
+          "columns": {
+            "id": "bigint(20) unsigned",
+            "message_id": "bigint(20) unsigned",
+            "participant_id": "bigint(20) unsigned",
+            "emoji": "varchar(32)",
+            "created_at": "timestamp?",
+            "updated_at": "timestamp?"
+          },
+          "primary": [
+            "id"
+          ],
+          "indexes": {
+            "wirechat_message_reactions_participant_id_foreign": [
+              "participant_id"
+            ],
+            "wirechat_reaction_msg_part_unique": [
+              "message_id",
+              "participant_id"
+            ]
+          },
+          "unique": [
+            "wirechat_reaction_msg_part_unique"
+          ]
+        },
+        "wirechat_message_requests": {
+          "columns": {
+            "id": "bigint(20) unsigned",
+            "conversation_id": "bigint(20) unsigned?",
+            "sender_id": "bigint(20) unsigned",
+            "sender_type": "varchar(255)",
+            "recipient_id": "bigint(20) unsigned",
+            "recipient_type": "varchar(255)",
+            "status": "varchar(255)",
+            "reviewed_by_id": "bigint(20) unsigned?",
+            "reviewed_by_type": "varchar(255)?",
+            "reviewed_at": "timestamp?",
+            "data": "json?",
+            "created_at": "timestamp?",
+            "updated_at": "timestamp?"
+          },
+          "primary": [
+            "id"
+          ],
+          "indexes": {
+            "wirechat_message_requests_pair_index": [
+              "sender_id",
+              "sender_type",
+              "recipient_id",
+              "recipient_type"
+            ],
+            "wirechat_message_requests_status_index": [
+              "status"
+            ],
+            "wmr_conversation_status_idx": [
+              "conversation_id",
+              "status"
+            ],
+            "wmr_recipient_status_idx": [
+              "recipient_id",
+              "recipient_type",
+              "status"
+            ],
+            "wmr_reviewed_by_idx": [
+              "reviewed_by_id",
+              "reviewed_by_type"
+            ],
+            "wmr_sender_status_idx": [
+              "sender_id",
+              "sender_type",
+              "status"
+            ]
+          },
+          "unique": []
+        },
+        "wirechat_participants": {
+          "columns": {
+            "id": "bigint(20) unsigned",
+            "conversation_id": "bigint(20) unsigned",
+            "role": "varchar(255)",
+            "participantable_id": "bigint(20) unsigned",
+            "participantable_type": "varchar(255)",
+            "exited_at": "timestamp?",
+            "last_active_at": "timestamp?",
+            "conversation_cleared_at": "timestamp?",
+            "conversation_deleted_at": "timestamp?",
+            "conversation_read_at": "timestamp?",
+            "deleted_at": "timestamp?",
+            "created_at": "timestamp?",
+            "updated_at": "timestamp?",
+            "meta": "json?"
+          },
+          "primary": [
+            "id"
+          ],
+          "indexes": {
+            "conv_part_id_type_unique": [
+              "conversation_id",
+              "participantable_id",
+              "participantable_type"
+            ],
+            "wirechat_participants_conversation_cleared_at_index": [
+              "conversation_cleared_at"
+            ],
+            "wirechat_participants_conversation_deleted_at_index": [
+              "conversation_deleted_at"
+            ],
+            "wirechat_participants_conversation_read_at_index": [
+              "conversation_read_at"
+            ],
+            "wirechat_participants_exited_at_index": [
+              "exited_at"
+            ],
+            "wirechat_participants_morph_idx": [
+              "participantable_id",
+              "participantable_type"
+            ],
+            "wirechat_participants_role_index": [
+              "role"
+            ]
+          },
+          "unique": [
+            "conv_part_id_type_unique"
+          ]
+        },
+        "wirechat_settings": {
+          "columns": {
+            "id": "bigint(20) unsigned",
+            "owner_type": "varchar(255)",
+            "owner_id": "bigint(20) unsigned",
+            "data": "json?",
+            "created_at": "timestamp?",
+            "updated_at": "timestamp?"
+          },
+          "primary": [
+            "id"
+          ],
+          "indexes": {
+            "wirechat_settings_owner_type_owner_id_index": [
+              "owner_type",
+              "owner_id"
+            ],
+            "wirechat_settings_owner_type_owner_id_unique": [
+              "owner_type",
+              "owner_id"
+            ]
+          },
+          "unique": [
+            "wirechat_settings_owner_type_owner_id_unique"
+          ]
+        }
+      },
+      "foreign_keys": {
+        "wirechat_message_reactions.message_id": {
+          "parent": "wirechat_messages.id",
+          "delete": "cascade",
+          "update": "restrict",
+          "leading_indexes": [
+            "wirechat_reaction_msg_part_unique"
+          ]
+        },
+        "wirechat_message_reactions.participant_id": {
+          "parent": "wirechat_participants.id",
+          "delete": "cascade",
+          "update": "restrict",
+          "leading_indexes": [
+            "wirechat_message_reactions_participant_id_foreign"
+          ]
+        },
+        "wirechat_message_requests.conversation_id": {
+          "parent": "wirechat_conversations.id",
+          "delete": "set null",
+          "update": "restrict",
+          "leading_indexes": [
+            "wmr_conversation_status_idx"
+          ]
+        },
+        "wirechat_messages.conversation_id": {
+          "parent": "wirechat_conversations.id",
+          "delete": "cascade",
+          "update": "restrict",
+          "leading_indexes": [
+            "wirechat_messages_conversation_id_index",
+            "wirechat_messages_conv_date_idx"
+          ]
+        },
+        "wirechat_messages.participant_id": {
+          "parent": "wirechat_participants.id",
+          "delete": "cascade",
+          "update": "restrict",
+          "leading_indexes": [
+            "wirechat_messages_participant_id_foreign"
+          ]
+        },
+        "wirechat_messages.reply_id": {
+          "parent": "wirechat_messages.id",
+          "delete": "set null",
+          "update": "restrict",
+          "leading_indexes": [
+            "wirechat_messages_reply_id_foreign"
+          ]
+        },
+        "wirechat_participants.conversation_id": {
+          "parent": "wirechat_conversations.id",
+          "delete": "cascade",
+          "update": "restrict",
+          "leading_indexes": [
+            "conv_part_id_type_unique"
+          ]
+        }
+      },
+      "identity": {
+        "conversation_round_trip": true,
+        "fk_actions_checked": true,
+        "group_after_parent_delete": true,
+        "morphs": {
+          "participants.participantable_id": {
+            "result": "rejected",
+            "sqlstate": "22007",
+            "driver_code": 1366
+          },
+          "settings.owner_id": {
+            "result": "rejected",
+            "sqlstate": "22007",
+            "driver_code": 1366
+          },
+          "message_requests.sender_id": {
+            "result": "rejected",
+            "sqlstate": "22007",
+            "driver_code": 1366
+          },
+          "message_requests.recipient_id": {
+            "result": "rejected",
+            "sqlstate": "22007",
+            "driver_code": 1366
+          },
+          "message_requests.reviewed_by_id": {
+            "result": "rejected",
+            "sqlstate": "22007",
+            "driver_code": 1366
+          },
+          "actions.actionable_id": {
+            "result": "rejected",
+            "sqlstate": "22007",
+            "driver_code": 1366
+          },
+          "actions.actor_id": {
+            "result": "rejected",
+            "sqlstate": "22007",
+            "driver_code": 1366
+          },
+          "attachments.attachable_id": {
+            "result": "rejected",
+            "sqlstate": "22007",
+            "driver_code": 1366
+          },
+          "invites.inviteable_id": {
+            "result": "rejected",
+            "sqlstate": "22007",
+            "driver_code": 1366
+          },
+          "invites.created_by_id": {
+            "result": "rejected",
+            "sqlstate": "22007",
+            "driver_code": 1366
+          },
+          "join_requests.joinable_id": {
+            "result": "rejected",
+            "sqlstate": "22007",
+            "driver_code": 1366
+          },
+          "join_requests.requester_id": {
+            "result": "rejected",
+            "sqlstate": "22007",
+            "driver_code": 1366
+          },
+          "join_requests.reviewed_by_id": {
+            "result": "rejected",
+            "sqlstate": "22007",
+            "driver_code": 1366
+          }
+        }
+      },
+      "ddl_probe": "alter table `wirechat_groups` add index `probe_online`(`type`), algorithm=inplace, lock=none",
+      "rolled_back": 13,
+      "reinstalled": true,
+      "host_indexes": {
+        "kind": "index",
+        "survived_down": {
+          "groups_conv_idx": false,
+          "actions_target_type_idx": false
+        }
+      },
+      "morph_command": {
+        "preview": {
+          "exit": 0,
+          "schema_unchanged": false,
+          "added_indexes_and_existing_equivalents": {
+            "actions_actionable_idx": "wirechat_actions_actionable_id_actionable_type_index",
+            "actions_actor_idx": "wirechat_actions_actor_id_actor_type_index",
+            "actions_type_idx": "wirechat_actions_type_index",
+            "attachments_attachable_idx": "wirechat_attachments_attachable_id_attachable_type_index"
+          },
+          "column_changes": [],
+          "uuid_round_trips": []
+        },
+        "apply": {
+          "exit": 0,
+          "schema_unchanged": false,
+          "added_indexes_and_existing_equivalents": {
+            "actions_actionable_idx": "wirechat_actions_actionable_id_actionable_type_index",
+            "actions_actor_idx": "wirechat_actions_actor_id_actor_type_index",
+            "actions_type_idx": "wirechat_actions_type_index",
+            "attachments_attachable_idx": "wirechat_attachments_attachable_id_attachable_type_index"
+          },
+          "column_changes": {
+            "wirechat_actions.actionable_id": "varchar(64)?",
+            "wirechat_actions.actor_id": "varchar(64)?",
+            "wirechat_attachments.attachable_id": "varchar(64)?"
+          },
+          "uuid_round_trips": [
+            "actions.actionable_id",
+            "actions.actor_id",
+            "attachments.attachable_id"
+          ]
+        }
+      },
+      "conversation": {
+        "tie": {
+          "latest": {
+            "history": 2,
+            "list": 2,
+            "lazy": 2,
+            "eager": 2
+          },
+          "unread": {
+            "list": 3,
+            "count": 3,
+            "unread_messages": 3,
+            "total": 3
+          },
+          "exists": true
+        },
+        "hidden": {
+          "latest": {
+            "history": 1,
+            "list": 1,
+            "lazy": 1,
+            "eager": 1
+          },
+          "unread": {
+            "list": 2,
+            "count": 2,
+            "unread_messages": 2,
+            "total": 2
+          },
+          "exists": true
+        },
+        "read": {
+          "latest": {
+            "history": 1,
+            "list": 1,
+            "lazy": 1,
+            "eager": 1
+          },
+          "unread": {
+            "list": 1,
+            "count": 1,
+            "unread_messages": 1,
+            "total": 1
+          },
+          "exists": true
+        },
+        "cleared": {
+          "latest": {
+            "history": null,
+            "list": null,
+            "lazy": null,
+            "eager": null
+          },
+          "unread": {
+            "list": 0,
+            "count": 0,
+            "unread_messages": 0,
+            "total": 0
+          },
+          "exists": false
+        }
+      },
+      "held_write": {
+        "outcome": "lock timeout",
+        "sqlstate": "HY000",
+        "driver_code": 1205,
+        "elapsed_ms": 1025.4,
+        "index_state": "absent"
+      }
+    },
+    "uuid": {
+      "engine": "mariadb",
+      "version": "11.8.9-MariaDB",
+      "laravel": "13.49.0",
+      "php": "8.6.0",
+      "prefix": "probe_",
+      "uuid": true,
+      "unindexed_by_stage": {
+        "000001": [],
+        "000002": [],
+        "000003": []
+      },
+      "tables": {
+        "probe_actions": {
+          "columns": {
+            "id": "bigint(20) unsigned",
+            "actionable_id": "bigint(20) unsigned",
+            "actionable_type": "varchar(255)",
+            "actor_id": "bigint(20) unsigned",
+            "actor_type": "varchar(255)",
+            "type": "varchar(255)",
+            "data": "varchar(255)?",
+            "created_at": "timestamp?",
+            "updated_at": "timestamp?"
+          },
+          "primary": [
+            "id"
+          ],
+          "indexes": {
+            "probe_actions_actionable_id_actionable_type_index": [
+              "actionable_id",
+              "actionable_type"
+            ],
+            "probe_actions_actor_id_actor_type_index": [
+              "actor_id",
+              "actor_type"
+            ],
+            "probe_actions_target_type_idx": [
+              "actionable_id",
+              "actionable_type",
+              "type"
+            ],
+            "probe_actions_type_index": [
+              "type"
+            ]
+          },
+          "unique": []
+        },
+        "probe_attachments": {
+          "columns": {
+            "id": "bigint(20) unsigned",
+            "attachable_id": "bigint(20) unsigned",
+            "attachable_type": "varchar(255)",
+            "file_path": "varchar(255)",
+            "file_name": "varchar(255)",
+            "original_name": "varchar(255)",
+            "url": "varchar(255)",
+            "mime_type": "varchar(255)",
+            "created_at": "timestamp?",
+            "updated_at": "timestamp?",
+            "meta": "json?"
+          },
+          "primary": [
+            "id"
+          ],
+          "indexes": {
+            "probe_attachments_attachable_id_attachable_type_index": [
+              "attachable_id",
+              "attachable_type"
+            ]
+          },
+          "unique": []
+        },
+        "probe_conversations": {
+          "columns": {
+            "id": "uuid",
+            "type": "varchar(255)",
+            "disappearing_started_at": "timestamp?",
+            "disappearing_duration": "int(11)?",
+            "created_at": "timestamp?",
+            "updated_at": "timestamp?",
+            "meta": "json?"
+          },
+          "primary": [
+            "id"
+          ],
+          "indexes": {
+            "probe_conversations_type_index": [
+              "type"
+            ]
+          },
+          "unique": []
+        },
+        "probe_groups": {
+          "columns": {
+            "id": "bigint(20) unsigned",
+            "conversation_id": "uuid",
+            "name": "varchar(255)?",
+            "description": "text?",
+            "avatar_url": "varchar(255)?",
+            "type": "varchar(255)",
+            "allow_members_to_send_messages": "tinyint(1)",
+            "allow_members_to_add_others": "tinyint(1)",
+            "allow_members_to_edit_group_info": "tinyint(1)",
+            "admins_must_approve_new_members": "tinyint(1)",
+            "deleted_at": "timestamp?",
+            "created_at": "timestamp?",
+            "updated_at": "timestamp?",
+            "meta": "json?",
+            "allow_members_to_invite_others_via_link": "tinyint(1)"
+          },
+          "primary": [
+            "id"
+          ],
+          "indexes": {
+            "probe_groups_conv_idx": [
+              "conversation_id"
+            ]
+          },
+          "unique": []
+        },
+        "probe_invites": {
+          "columns": {
+            "id": "bigint(20) unsigned",
+            "panel_id": "varchar(255)",
+            "inviteable_id": "bigint(20) unsigned",
+            "inviteable_type": "varchar(255)",
+            "created_by_id": "bigint(20) unsigned?",
+            "created_by_type": "varchar(255)?",
+            "token": "varchar(255)",
+            "name": "varchar(255)?",
+            "limit": "int(10) unsigned?",
+            "usages": "int(10) unsigned",
+            "is_primary": "tinyint(1)",
+            "expires_at": "timestamp?",
+            "last_used_at": "timestamp?",
+            "revoked_at": "timestamp?",
+            "created_at": "timestamp?",
+            "updated_at": "timestamp?",
+            "meta": "json?"
+          },
+          "primary": [
+            "id"
+          ],
+          "indexes": {
+            "probe_invites_created_by_id_created_by_type_index": [
+              "created_by_id",
+              "created_by_type"
+            ],
+            "probe_invites_expires_at_index": [
+              "expires_at"
+            ],
+            "probe_invites_inviteable_id_inviteable_type_index": [
+              "inviteable_id",
+              "inviteable_type"
+            ],
+            "probe_invites_is_primary_index": [
+              "is_primary"
+            ],
+            "probe_invites_panel_id_index": [
+              "panel_id"
+            ],
+            "probe_invites_revoked_at_index": [
+              "revoked_at"
+            ],
+            "probe_invites_token_unique": [
+              "token"
+            ]
+          },
+          "unique": [
+            "probe_invites_token_unique"
+          ]
+        },
+        "probe_join_requests": {
+          "columns": {
+            "id": "bigint(20) unsigned",
+            "joinable_id": "bigint(20) unsigned",
+            "joinable_type": "varchar(255)",
+            "requester_id": "bigint(20) unsigned",
+            "requester_type": "varchar(255)",
+            "invite_id": "bigint(20) unsigned?",
+            "status": "varchar(255)",
+            "reviewed_by_id": "bigint(20) unsigned?",
+            "reviewed_by_type": "varchar(255)?",
+            "reviewed_at": "timestamp?",
+            "data": "json?",
+            "created_at": "timestamp?",
+            "updated_at": "timestamp?"
+          },
+          "primary": [
+            "id"
+          ],
+          "indexes": {
+            "probe_join_requests_invite_id_index": [
+              "invite_id"
+            ],
+            "probe_join_requests_joinable_id_joinable_type_index": [
+              "joinable_id",
+              "joinable_type"
+            ],
+            "probe_join_requests_joinable_id_joinable_type_status_index": [
+              "joinable_id",
+              "joinable_type",
+              "status"
+            ],
+            "probe_join_requests_requester_id_requester_type_index": [
+              "requester_id",
+              "requester_type"
+            ],
+            "probe_join_requests_reviewed_by_id_reviewed_by_type_index": [
+              "reviewed_by_id",
+              "reviewed_by_type"
+            ],
+            "probe_join_requests_status_index": [
+              "status"
+            ]
+          },
+          "unique": []
+        },
+        "probe_messages": {
+          "columns": {
+            "id": "bigint(20) unsigned",
+            "conversation_id": "uuid",
+            "participant_id": "bigint(20) unsigned",
+            "reply_id": "bigint(20) unsigned?",
+            "body": "text?",
+            "type": "varchar(255)",
+            "kept_at": "timestamp?",
+            "deleted_at": "timestamp?",
+            "created_at": "timestamp?",
+            "updated_at": "timestamp?",
+            "meta": "json?"
+          },
+          "primary": [
+            "id"
+          ],
+          "indexes": {
+            "probe_messages_conversation_id_index": [
+              "conversation_id"
+            ],
+            "probe_messages_conv_date_idx": [
+              "conversation_id",
+              "created_at",
+              "id"
+            ],
+            "probe_messages_participant_id_foreign": [
+              "participant_id"
+            ],
+            "probe_messages_reply_id_foreign": [
+              "reply_id"
+            ]
+          },
+          "unique": []
+        },
+        "probe_message_reactions": {
+          "columns": {
+            "id": "bigint(20) unsigned",
+            "message_id": "bigint(20) unsigned",
+            "participant_id": "bigint(20) unsigned",
+            "emoji": "varchar(32)",
+            "created_at": "timestamp?",
+            "updated_at": "timestamp?"
+          },
+          "primary": [
+            "id"
+          ],
+          "indexes": {
+            "probe_message_reactions_participant_id_foreign": [
+              "participant_id"
+            ],
+            "probe_reaction_msg_part_unique": [
+              "message_id",
+              "participant_id"
+            ]
+          },
+          "unique": [
+            "probe_reaction_msg_part_unique"
+          ]
+        },
+        "probe_message_requests": {
+          "columns": {
+            "id": "bigint(20) unsigned",
+            "conversation_id": "uuid?",
+            "sender_id": "bigint(20) unsigned",
+            "sender_type": "varchar(255)",
+            "recipient_id": "bigint(20) unsigned",
+            "recipient_type": "varchar(255)",
+            "status": "varchar(255)",
+            "reviewed_by_id": "bigint(20) unsigned?",
+            "reviewed_by_type": "varchar(255)?",
+            "reviewed_at": "timestamp?",
+            "data": "json?",
+            "created_at": "timestamp?",
+            "updated_at": "timestamp?"
+          },
+          "primary": [
+            "id"
+          ],
+          "indexes": {
+            "probe_message_requests_status_index": [
+              "status"
+            ],
+            "wirechat_message_requests_pair_index": [
+              "sender_id",
+              "sender_type",
+              "recipient_id",
+              "recipient_type"
+            ],
+            "wmr_conversation_status_idx": [
+              "conversation_id",
+              "status"
+            ],
+            "wmr_recipient_status_idx": [
+              "recipient_id",
+              "recipient_type",
+              "status"
+            ],
+            "wmr_reviewed_by_idx": [
+              "reviewed_by_id",
+              "reviewed_by_type"
+            ],
+            "wmr_sender_status_idx": [
+              "sender_id",
+              "sender_type",
+              "status"
+            ]
+          },
+          "unique": []
+        },
+        "probe_participants": {
+          "columns": {
+            "id": "bigint(20) unsigned",
+            "conversation_id": "uuid",
+            "role": "varchar(255)",
+            "participantable_id": "bigint(20) unsigned",
+            "participantable_type": "varchar(255)",
+            "exited_at": "timestamp?",
+            "last_active_at": "timestamp?",
+            "conversation_cleared_at": "timestamp?",
+            "conversation_deleted_at": "timestamp?",
+            "conversation_read_at": "timestamp?",
+            "deleted_at": "timestamp?",
+            "created_at": "timestamp?",
+            "updated_at": "timestamp?",
+            "meta": "json?"
+          },
+          "primary": [
+            "id"
+          ],
+          "indexes": {
+            "conv_part_id_type_unique": [
+              "conversation_id",
+              "participantable_id",
+              "participantable_type"
+            ],
+            "probe_participants_conversation_cleared_at_index": [
+              "conversation_cleared_at"
+            ],
+            "probe_participants_conversation_deleted_at_index": [
+              "conversation_deleted_at"
+            ],
+            "probe_participants_conversation_read_at_index": [
+              "conversation_read_at"
+            ],
+            "probe_participants_exited_at_index": [
+              "exited_at"
+            ],
+            "probe_participants_morph_idx": [
+              "participantable_id",
+              "participantable_type"
+            ],
+            "probe_participants_role_index": [
+              "role"
+            ]
+          },
+          "unique": [
+            "conv_part_id_type_unique"
+          ]
+        },
+        "probe_settings": {
+          "columns": {
+            "id": "bigint(20) unsigned",
+            "owner_type": "varchar(255)",
+            "owner_id": "bigint(20) unsigned",
+            "data": "json?",
+            "created_at": "timestamp?",
+            "updated_at": "timestamp?"
+          },
+          "primary": [
+            "id"
+          ],
+          "indexes": {
+            "probe_settings_owner_type_owner_id_index": [
+              "owner_type",
+              "owner_id"
+            ],
+            "probe_settings_owner_type_owner_id_unique": [
+              "owner_type",
+              "owner_id"
+            ]
+          },
+          "unique": [
+            "probe_settings_owner_type_owner_id_unique"
+          ]
+        }
+      },
+      "foreign_keys": {
+        "probe_message_reactions.message_id": {
+          "parent": "probe_messages.id",
+          "delete": "cascade",
+          "update": "restrict",
+          "leading_indexes": [
+            "probe_reaction_msg_part_unique"
+          ]
+        },
+        "probe_message_reactions.participant_id": {
+          "parent": "probe_participants.id",
+          "delete": "cascade",
+          "update": "restrict",
+          "leading_indexes": [
+            "probe_message_reactions_participant_id_foreign"
+          ]
+        },
+        "probe_message_requests.conversation_id": {
+          "parent": "probe_conversations.id",
+          "delete": "set null",
+          "update": "restrict",
+          "leading_indexes": [
+            "wmr_conversation_status_idx"
+          ]
+        },
+        "probe_messages.conversation_id": {
+          "parent": "probe_conversations.id",
+          "delete": "cascade",
+          "update": "restrict",
+          "leading_indexes": [
+            "probe_messages_conversation_id_index",
+            "probe_messages_conv_date_idx"
+          ]
+        },
+        "probe_messages.participant_id": {
+          "parent": "probe_participants.id",
+          "delete": "cascade",
+          "update": "restrict",
+          "leading_indexes": [
+            "probe_messages_participant_id_foreign"
+          ]
+        },
+        "probe_messages.reply_id": {
+          "parent": "probe_messages.id",
+          "delete": "set null",
+          "update": "restrict",
+          "leading_indexes": [
+            "probe_messages_reply_id_foreign"
+          ]
+        },
+        "probe_participants.conversation_id": {
+          "parent": "probe_conversations.id",
+          "delete": "cascade",
+          "update": "restrict",
+          "leading_indexes": [
+            "conv_part_id_type_unique"
+          ]
+        }
+      },
+      "identity": {
+        "conversation_round_trip": true,
+        "fk_actions_checked": true,
+        "group_after_parent_delete": true,
+        "morphs": {
+          "participants.participantable_id": {
+            "result": "rejected",
+            "sqlstate": "22007",
+            "driver_code": 1366
+          },
+          "settings.owner_id": {
+            "result": "rejected",
+            "sqlstate": "22007",
+            "driver_code": 1366
+          },
+          "message_requests.sender_id": {
+            "result": "rejected",
+            "sqlstate": "22007",
+            "driver_code": 1366
+          },
+          "message_requests.recipient_id": {
+            "result": "rejected",
+            "sqlstate": "22007",
+            "driver_code": 1366
+          },
+          "message_requests.reviewed_by_id": {
+            "result": "rejected",
+            "sqlstate": "22007",
+            "driver_code": 1366
+          },
+          "actions.actionable_id": {
+            "result": "rejected",
+            "sqlstate": "22007",
+            "driver_code": 1366
+          },
+          "actions.actor_id": {
+            "result": "rejected",
+            "sqlstate": "22007",
+            "driver_code": 1366
+          },
+          "attachments.attachable_id": {
+            "result": "rejected",
+            "sqlstate": "22007",
+            "driver_code": 1366
+          },
+          "invites.inviteable_id": {
+            "result": "rejected",
+            "sqlstate": "22007",
+            "driver_code": 1366
+          },
+          "invites.created_by_id": {
+            "result": "rejected",
+            "sqlstate": "22007",
+            "driver_code": 1366
+          },
+          "join_requests.joinable_id": {
+            "result": "rejected",
+            "sqlstate": "22007",
+            "driver_code": 1366
+          },
+          "join_requests.requester_id": {
+            "result": "rejected",
+            "sqlstate": "22007",
+            "driver_code": 1366
+          },
+          "join_requests.reviewed_by_id": {
+            "result": "rejected",
+            "sqlstate": "22007",
+            "driver_code": 1366
+          }
+        }
+      },
+      "ddl_probe": "alter table `probe_groups` add index `probe_online`(`type`), algorithm=inplace, lock=none",
+      "rolled_back": 13,
+      "reinstalled": true,
+      "host_indexes": {
+        "kind": "unique index",
+        "survived_down": {
+          "groups_conv_idx": false,
+          "actions_target_type_idx": false
+        }
+      },
+      "morph_command": {
+        "preview": {
+          "exit": 0,
+          "schema_unchanged": false,
+          "added_indexes_and_existing_equivalents": {
+            "actions_actionable_idx": "probe_actions_actionable_id_actionable_type_index",
+            "actions_actor_idx": "probe_actions_actor_id_actor_type_index",
+            "actions_type_idx": "probe_actions_type_index",
+            "attachments_attachable_idx": "probe_attachments_attachable_id_attachable_type_index"
+          },
+          "column_changes": [],
+          "uuid_round_trips": []
+        },
+        "apply": {
+          "exit": 0,
+          "schema_unchanged": false,
+          "added_indexes_and_existing_equivalents": {
+            "actions_actionable_idx": "probe_actions_actionable_id_actionable_type_index",
+            "actions_actor_idx": "probe_actions_actor_id_actor_type_index",
+            "actions_type_idx": "probe_actions_type_index",
+            "attachments_attachable_idx": "probe_attachments_attachable_id_attachable_type_index"
+          },
+          "column_changes": {
+            "probe_actions.actionable_id": "varchar(64)?",
+            "probe_actions.actor_id": "varchar(64)?",
+            "probe_attachments.attachable_id": "varchar(64)?"
+          },
+          "uuid_round_trips": [
+            "actions.actionable_id",
+            "actions.actor_id",
+            "attachments.attachable_id"
+          ]
+        }
+      },
+      "conversation": {
+        "tie": {
+          "latest": {
+            "history": 2,
+            "list": 2,
+            "lazy": 2,
+            "eager": 2
+          },
+          "unread": {
+            "list": 3,
+            "count": 3,
+            "unread_messages": 3,
+            "total": 3
+          },
+          "exists": true
+        },
+        "hidden": {
+          "latest": {
+            "history": 1,
+            "list": 1,
+            "lazy": 1,
+            "eager": 1
+          },
+          "unread": {
+            "list": 2,
+            "count": 2,
+            "unread_messages": 2,
+            "total": 2
+          },
+          "exists": true
+        },
+        "read": {
+          "latest": {
+            "history": 1,
+            "list": 1,
+            "lazy": 1,
+            "eager": 1
+          },
+          "unread": {
+            "list": 1,
+            "count": 1,
+            "unread_messages": 1,
+            "total": 1
+          },
+          "exists": true
+        },
+        "cleared": {
+          "latest": {
+            "history": null,
+            "list": null,
+            "lazy": null,
+            "eager": null
+          },
+          "unread": {
+            "list": 0,
+            "count": 0,
+            "unread_messages": 0,
+            "total": 0
+          },
+          "exists": false
+        }
+      },
+      "held_write": {
+        "outcome": "lock timeout",
+        "sqlstate": "HY000",
+        "driver_code": 1205,
+        "elapsed_ms": 1048.7,
+        "index_state": "absent"
+      }
+    }
+  },
+  "mysql": {
+    "integer": {
+      "engine": "mysql",
+      "version": "8.4.13",
+      "laravel": "13.49.0",
+      "php": "8.6.0",
+      "prefix": "wirechat_",
+      "uuid": false,
+      "unindexed_by_stage": {
+        "000001": [],
+        "000002": [],
+        "000003": []
+      },
+      "tables": {
+        "wirechat_actions": {
+          "columns": {
+            "id": "bigint unsigned",
+            "actionable_id": "bigint unsigned",
+            "actionable_type": "varchar(255)",
+            "actor_id": "bigint unsigned",
+            "actor_type": "varchar(255)",
+            "type": "varchar(255)",
+            "data": "varchar(255)?",
+            "created_at": "timestamp?",
+            "updated_at": "timestamp?"
+          },
+          "primary": [
+            "id"
+          ],
+          "indexes": {
+            "wirechat_actions_actionable_id_actionable_type_index": [
+              "actionable_id",
+              "actionable_type"
+            ],
+            "wirechat_actions_actor_id_actor_type_index": [
+              "actor_id",
+              "actor_type"
+            ],
+            "wirechat_actions_target_type_idx": [
+              "actionable_id",
+              "actionable_type",
+              "type"
+            ],
+            "wirechat_actions_type_index": [
+              "type"
+            ]
+          },
+          "unique": []
+        },
+        "wirechat_attachments": {
+          "columns": {
+            "id": "bigint unsigned",
+            "attachable_id": "bigint unsigned",
+            "attachable_type": "varchar(255)",
+            "file_path": "varchar(255)",
+            "file_name": "varchar(255)",
+            "original_name": "varchar(255)",
+            "url": "varchar(255)",
+            "mime_type": "varchar(255)",
+            "created_at": "timestamp?",
+            "updated_at": "timestamp?",
+            "meta": "json?"
+          },
+          "primary": [
+            "id"
+          ],
+          "indexes": {
+            "wirechat_attachments_attachable_id_attachable_type_index": [
+              "attachable_id",
+              "attachable_type"
+            ]
+          },
+          "unique": []
+        },
+        "wirechat_conversations": {
+          "columns": {
+            "id": "bigint unsigned",
+            "type": "varchar(255)",
+            "disappearing_started_at": "timestamp?",
+            "disappearing_duration": "int?",
+            "created_at": "timestamp?",
+            "updated_at": "timestamp?",
+            "meta": "json?"
+          },
+          "primary": [
+            "id"
+          ],
+          "indexes": {
+            "wirechat_conversations_type_index": [
+              "type"
+            ]
+          },
+          "unique": []
+        },
+        "wirechat_groups": {
+          "columns": {
+            "id": "bigint unsigned",
+            "conversation_id": "bigint unsigned",
+            "name": "varchar(255)?",
+            "description": "text?",
+            "avatar_url": "varchar(255)?",
+            "type": "varchar(255)",
+            "allow_members_to_send_messages": "tinyint(1)",
+            "allow_members_to_add_others": "tinyint(1)",
+            "allow_members_to_edit_group_info": "tinyint(1)",
+            "admins_must_approve_new_members": "tinyint(1)",
+            "deleted_at": "timestamp?",
+            "created_at": "timestamp?",
+            "updated_at": "timestamp?",
+            "meta": "json?",
+            "allow_members_to_invite_others_via_link": "tinyint(1)"
+          },
+          "primary": [
+            "id"
+          ],
+          "indexes": {
+            "wirechat_groups_conv_idx": [
+              "conversation_id"
+            ]
+          },
+          "unique": []
+        },
+        "wirechat_invites": {
+          "columns": {
+            "id": "bigint unsigned",
+            "panel_id": "varchar(255)",
+            "inviteable_id": "bigint unsigned",
+            "inviteable_type": "varchar(255)",
+            "created_by_id": "bigint unsigned?",
+            "created_by_type": "varchar(255)?",
+            "token": "varchar(255)",
+            "name": "varchar(255)?",
+            "limit": "int unsigned?",
+            "usages": "int unsigned",
+            "is_primary": "tinyint(1)",
+            "expires_at": "timestamp?",
+            "last_used_at": "timestamp?",
+            "revoked_at": "timestamp?",
+            "created_at": "timestamp?",
+            "updated_at": "timestamp?",
+            "meta": "json?"
+          },
+          "primary": [
+            "id"
+          ],
+          "indexes": {
+            "wirechat_invites_created_by_id_created_by_type_index": [
+              "created_by_id",
+              "created_by_type"
+            ],
+            "wirechat_invites_expires_at_index": [
+              "expires_at"
+            ],
+            "wirechat_invites_inviteable_id_inviteable_type_index": [
+              "inviteable_id",
+              "inviteable_type"
+            ],
+            "wirechat_invites_is_primary_index": [
+              "is_primary"
+            ],
+            "wirechat_invites_panel_id_index": [
+              "panel_id"
+            ],
+            "wirechat_invites_revoked_at_index": [
+              "revoked_at"
+            ],
+            "wirechat_invites_token_unique": [
+              "token"
+            ]
+          },
+          "unique": [
+            "wirechat_invites_token_unique"
+          ]
+        },
+        "wirechat_join_requests": {
+          "columns": {
+            "id": "bigint unsigned",
+            "joinable_id": "bigint unsigned",
+            "joinable_type": "varchar(255)",
+            "requester_id": "bigint unsigned",
+            "requester_type": "varchar(255)",
+            "invite_id": "bigint unsigned?",
+            "status": "varchar(255)",
+            "reviewed_by_id": "bigint unsigned?",
+            "reviewed_by_type": "varchar(255)?",
+            "reviewed_at": "timestamp?",
+            "data": "json?",
+            "created_at": "timestamp?",
+            "updated_at": "timestamp?"
+          },
+          "primary": [
+            "id"
+          ],
+          "indexes": {
+            "wirechat_join_requests_invite_id_index": [
+              "invite_id"
+            ],
+            "wirechat_join_requests_joinable_id_joinable_type_index": [
+              "joinable_id",
+              "joinable_type"
+            ],
+            "wirechat_join_requests_joinable_id_joinable_type_status_index": [
+              "joinable_id",
+              "joinable_type",
+              "status"
+            ],
+            "wirechat_join_requests_requester_id_requester_type_index": [
+              "requester_id",
+              "requester_type"
+            ],
+            "wirechat_join_requests_reviewed_by_id_reviewed_by_type_index": [
+              "reviewed_by_id",
+              "reviewed_by_type"
+            ],
+            "wirechat_join_requests_status_index": [
+              "status"
+            ]
+          },
+          "unique": []
+        },
+        "wirechat_message_reactions": {
+          "columns": {
+            "id": "bigint unsigned",
+            "message_id": "bigint unsigned",
+            "participant_id": "bigint unsigned",
+            "emoji": "varchar(32)",
+            "created_at": "timestamp?",
+            "updated_at": "timestamp?"
+          },
+          "primary": [
+            "id"
+          ],
+          "indexes": {
+            "wirechat_message_reactions_participant_id_foreign": [
+              "participant_id"
+            ],
+            "wirechat_reaction_msg_part_unique": [
+              "message_id",
+              "participant_id"
+            ]
+          },
+          "unique": [
+            "wirechat_reaction_msg_part_unique"
+          ]
+        },
+        "wirechat_message_requests": {
+          "columns": {
+            "id": "bigint unsigned",
+            "conversation_id": "bigint unsigned?",
+            "sender_id": "bigint unsigned",
+            "sender_type": "varchar(255)",
+            "recipient_id": "bigint unsigned",
+            "recipient_type": "varchar(255)",
+            "status": "varchar(255)",
+            "reviewed_by_id": "bigint unsigned?",
+            "reviewed_by_type": "varchar(255)?",
+            "reviewed_at": "timestamp?",
+            "data": "json?",
+            "created_at": "timestamp?",
+            "updated_at": "timestamp?"
+          },
+          "primary": [
+            "id"
+          ],
+          "indexes": {
+            "wirechat_message_requests_pair_index": [
+              "sender_id",
+              "sender_type",
+              "recipient_id",
+              "recipient_type"
+            ],
+            "wirechat_message_requests_status_index": [
+              "status"
+            ],
+            "wmr_conversation_status_idx": [
+              "conversation_id",
+              "status"
+            ],
+            "wmr_recipient_status_idx": [
+              "recipient_id",
+              "recipient_type",
+              "status"
+            ],
+            "wmr_reviewed_by_idx": [
+              "reviewed_by_id",
+              "reviewed_by_type"
+            ],
+            "wmr_sender_status_idx": [
+              "sender_id",
+              "sender_type",
+              "status"
+            ]
+          },
+          "unique": []
+        },
+        "wirechat_messages": {
+          "columns": {
+            "id": "bigint unsigned",
+            "conversation_id": "bigint unsigned",
+            "participant_id": "bigint unsigned",
+            "reply_id": "bigint unsigned?",
+            "body": "text?",
+            "type": "varchar(255)",
+            "kept_at": "timestamp?",
+            "deleted_at": "timestamp?",
+            "created_at": "timestamp?",
+            "updated_at": "timestamp?",
+            "meta": "json?"
+          },
+          "primary": [
+            "id"
+          ],
+          "indexes": {
+            "wirechat_messages_conv_date_idx": [
+              "conversation_id",
+              "created_at",
+              "id"
+            ],
+            "wirechat_messages_conversation_id_index": [
+              "conversation_id"
+            ],
+            "wirechat_messages_participant_id_foreign": [
+              "participant_id"
+            ],
+            "wirechat_messages_reply_id_foreign": [
+              "reply_id"
+            ]
+          },
+          "unique": []
+        },
+        "wirechat_participants": {
+          "columns": {
+            "id": "bigint unsigned",
+            "conversation_id": "bigint unsigned",
+            "role": "varchar(255)",
+            "participantable_id": "bigint unsigned",
+            "participantable_type": "varchar(255)",
+            "exited_at": "timestamp?",
+            "last_active_at": "timestamp?",
+            "conversation_cleared_at": "timestamp?",
+            "conversation_deleted_at": "timestamp?",
+            "conversation_read_at": "timestamp?",
+            "deleted_at": "timestamp?",
+            "created_at": "timestamp?",
+            "updated_at": "timestamp?",
+            "meta": "json?"
+          },
+          "primary": [
+            "id"
+          ],
+          "indexes": {
+            "conv_part_id_type_unique": [
+              "conversation_id",
+              "participantable_id",
+              "participantable_type"
+            ],
+            "wirechat_participants_conversation_cleared_at_index": [
+              "conversation_cleared_at"
+            ],
+            "wirechat_participants_conversation_deleted_at_index": [
+              "conversation_deleted_at"
+            ],
+            "wirechat_participants_conversation_read_at_index": [
+              "conversation_read_at"
+            ],
+            "wirechat_participants_exited_at_index": [
+              "exited_at"
+            ],
+            "wirechat_participants_morph_idx": [
+              "participantable_id",
+              "participantable_type"
+            ],
+            "wirechat_participants_role_index": [
+              "role"
+            ]
+          },
+          "unique": [
+            "conv_part_id_type_unique"
+          ]
+        },
+        "wirechat_settings": {
+          "columns": {
+            "id": "bigint unsigned",
+            "owner_type": "varchar(255)",
+            "owner_id": "bigint unsigned",
+            "data": "json?",
+            "created_at": "timestamp?",
+            "updated_at": "timestamp?"
+          },
+          "primary": [
+            "id"
+          ],
+          "indexes": {
+            "wirechat_settings_owner_type_owner_id_index": [
+              "owner_type",
+              "owner_id"
+            ],
+            "wirechat_settings_owner_type_owner_id_unique": [
+              "owner_type",
+              "owner_id"
+            ]
+          },
+          "unique": [
+            "wirechat_settings_owner_type_owner_id_unique"
+          ]
+        }
+      },
+      "foreign_keys": {
+        "wirechat_message_reactions.message_id": {
+          "parent": "wirechat_messages.id",
+          "delete": "cascade",
+          "update": "no action",
+          "leading_indexes": [
+            "wirechat_reaction_msg_part_unique"
+          ]
+        },
+        "wirechat_message_reactions.participant_id": {
+          "parent": "wirechat_participants.id",
+          "delete": "cascade",
+          "update": "no action",
+          "leading_indexes": [
+            "wirechat_message_reactions_participant_id_foreign"
+          ]
+        },
+        "wirechat_message_requests.conversation_id": {
+          "parent": "wirechat_conversations.id",
+          "delete": "set null",
+          "update": "no action",
+          "leading_indexes": [
+            "wmr_conversation_status_idx"
+          ]
+        },
+        "wirechat_messages.conversation_id": {
+          "parent": "wirechat_conversations.id",
+          "delete": "cascade",
+          "update": "no action",
+          "leading_indexes": [
+            "wirechat_messages_conv_date_idx",
+            "wirechat_messages_conversation_id_index"
+          ]
+        },
+        "wirechat_messages.participant_id": {
+          "parent": "wirechat_participants.id",
+          "delete": "cascade",
+          "update": "no action",
+          "leading_indexes": [
+            "wirechat_messages_participant_id_foreign"
+          ]
+        },
+        "wirechat_messages.reply_id": {
+          "parent": "wirechat_messages.id",
+          "delete": "set null",
+          "update": "no action",
+          "leading_indexes": [
+            "wirechat_messages_reply_id_foreign"
+          ]
+        },
+        "wirechat_participants.conversation_id": {
+          "parent": "wirechat_conversations.id",
+          "delete": "cascade",
+          "update": "no action",
+          "leading_indexes": [
+            "conv_part_id_type_unique"
+          ]
+        }
+      },
+      "identity": {
+        "conversation_round_trip": true,
+        "fk_actions_checked": true,
+        "group_after_parent_delete": true,
+        "morphs": {
+          "participants.participantable_id": {
+            "result": "rejected",
+            "sqlstate": "HY000",
+            "driver_code": 1366
+          },
+          "settings.owner_id": {
+            "result": "rejected",
+            "sqlstate": "HY000",
+            "driver_code": 1366
+          },
+          "message_requests.sender_id": {
+            "result": "rejected",
+            "sqlstate": "HY000",
+            "driver_code": 1366
+          },
+          "message_requests.recipient_id": {
+            "result": "rejected",
+            "sqlstate": "HY000",
+            "driver_code": 1366
+          },
+          "message_requests.reviewed_by_id": {
+            "result": "rejected",
+            "sqlstate": "HY000",
+            "driver_code": 1366
+          },
+          "actions.actionable_id": {
+            "result": "rejected",
+            "sqlstate": "HY000",
+            "driver_code": 1366
+          },
+          "actions.actor_id": {
+            "result": "rejected",
+            "sqlstate": "HY000",
+            "driver_code": 1366
+          },
+          "attachments.attachable_id": {
+            "result": "rejected",
+            "sqlstate": "HY000",
+            "driver_code": 1366
+          },
+          "invites.inviteable_id": {
+            "result": "rejected",
+            "sqlstate": "HY000",
+            "driver_code": 1366
+          },
+          "invites.created_by_id": {
+            "result": "rejected",
+            "sqlstate": "HY000",
+            "driver_code": 1366
+          },
+          "join_requests.joinable_id": {
+            "result": "rejected",
+            "sqlstate": "HY000",
+            "driver_code": 1366
+          },
+          "join_requests.requester_id": {
+            "result": "rejected",
+            "sqlstate": "HY000",
+            "driver_code": 1366
+          },
+          "join_requests.reviewed_by_id": {
+            "result": "rejected",
+            "sqlstate": "HY000",
+            "driver_code": 1366
+          }
+        }
+      },
+      "ddl_probe": "alter table `wirechat_groups` add index `probe_online`(`type`), algorithm=inplace, lock=none",
+      "rolled_back": 13,
+      "reinstalled": true,
+      "host_indexes": {
+        "kind": "index",
+        "survived_down": {
+          "groups_conv_idx": false,
+          "actions_target_type_idx": false
+        }
+      },
+      "morph_command": {
+        "preview": {
+          "exit": 0,
+          "schema_unchanged": false,
+          "added_indexes_and_existing_equivalents": {
+            "actions_actionable_idx": "wirechat_actions_actionable_id_actionable_type_index",
+            "actions_actor_idx": "wirechat_actions_actor_id_actor_type_index",
+            "actions_type_idx": "wirechat_actions_type_index",
+            "attachments_attachable_idx": "wirechat_attachments_attachable_id_attachable_type_index"
+          },
+          "column_changes": [],
+          "uuid_round_trips": []
+        },
+        "apply": {
+          "exit": 0,
+          "schema_unchanged": false,
+          "added_indexes_and_existing_equivalents": {
+            "actions_actionable_idx": "wirechat_actions_actionable_id_actionable_type_index",
+            "actions_actor_idx": "wirechat_actions_actor_id_actor_type_index",
+            "actions_type_idx": "wirechat_actions_type_index",
+            "attachments_attachable_idx": "wirechat_attachments_attachable_id_attachable_type_index"
+          },
+          "column_changes": {
+            "wirechat_actions.actionable_id": "varchar(64)?",
+            "wirechat_actions.actor_id": "varchar(64)?",
+            "wirechat_attachments.attachable_id": "varchar(64)?"
+          },
+          "uuid_round_trips": [
+            "actions.actionable_id",
+            "actions.actor_id",
+            "attachments.attachable_id"
+          ]
+        }
+      },
+      "conversation": {
+        "tie": {
+          "latest": {
+            "history": 2,
+            "list": 2,
+            "lazy": 2,
+            "eager": 2
+          },
+          "unread": {
+            "list": 3,
+            "count": 3,
+            "unread_messages": 3,
+            "total": 3
+          },
+          "exists": true
+        },
+        "hidden": {
+          "latest": {
+            "history": 1,
+            "list": 1,
+            "lazy": 1,
+            "eager": 1
+          },
+          "unread": {
+            "list": 2,
+            "count": 2,
+            "unread_messages": 2,
+            "total": 2
+          },
+          "exists": true
+        },
+        "read": {
+          "latest": {
+            "history": 1,
+            "list": 1,
+            "lazy": 1,
+            "eager": 1
+          },
+          "unread": {
+            "list": 1,
+            "count": 1,
+            "unread_messages": 1,
+            "total": 1
+          },
+          "exists": true
+        },
+        "cleared": {
+          "latest": {
+            "history": null,
+            "list": null,
+            "lazy": null,
+            "eager": null
+          },
+          "unread": {
+            "list": 0,
+            "count": 0,
+            "unread_messages": 0,
+            "total": 0
+          },
+          "exists": false
+        }
+      },
+      "held_write": {
+        "outcome": "lock timeout",
+        "sqlstate": "HY000",
+        "driver_code": 1205,
+        "elapsed_ms": 1005.46,
+        "index_state": "absent"
+      }
+    },
+    "uuid": {
+      "engine": "mysql",
+      "version": "8.4.13",
+      "laravel": "13.49.0",
+      "php": "8.6.0",
+      "prefix": "probe_",
+      "uuid": true,
+      "unindexed_by_stage": {
+        "000001": [],
+        "000002": [],
+        "000003": []
+      },
+      "tables": {
+        "probe_actions": {
+          "columns": {
+            "id": "bigint unsigned",
+            "actionable_id": "bigint unsigned",
+            "actionable_type": "varchar(255)",
+            "actor_id": "bigint unsigned",
+            "actor_type": "varchar(255)",
+            "type": "varchar(255)",
+            "data": "varchar(255)?",
+            "created_at": "timestamp?",
+            "updated_at": "timestamp?"
+          },
+          "primary": [
+            "id"
+          ],
+          "indexes": {
+            "probe_actions_actionable_id_actionable_type_index": [
+              "actionable_id",
+              "actionable_type"
+            ],
+            "probe_actions_actor_id_actor_type_index": [
+              "actor_id",
+              "actor_type"
+            ],
+            "probe_actions_target_type_idx": [
+              "actionable_id",
+              "actionable_type",
+              "type"
+            ],
+            "probe_actions_type_index": [
+              "type"
+            ]
+          },
+          "unique": []
+        },
+        "probe_attachments": {
+          "columns": {
+            "id": "bigint unsigned",
+            "attachable_id": "bigint unsigned",
+            "attachable_type": "varchar(255)",
+            "file_path": "varchar(255)",
+            "file_name": "varchar(255)",
+            "original_name": "varchar(255)",
+            "url": "varchar(255)",
+            "mime_type": "varchar(255)",
+            "created_at": "timestamp?",
+            "updated_at": "timestamp?",
+            "meta": "json?"
+          },
+          "primary": [
+            "id"
+          ],
+          "indexes": {
+            "probe_attachments_attachable_id_attachable_type_index": [
+              "attachable_id",
+              "attachable_type"
+            ]
+          },
+          "unique": []
+        },
+        "probe_conversations": {
+          "columns": {
+            "id": "char(36)",
+            "type": "varchar(255)",
+            "disappearing_started_at": "timestamp?",
+            "disappearing_duration": "int?",
+            "created_at": "timestamp?",
+            "updated_at": "timestamp?",
+            "meta": "json?"
+          },
+          "primary": [
+            "id"
+          ],
+          "indexes": {
+            "probe_conversations_type_index": [
+              "type"
+            ]
+          },
+          "unique": []
+        },
+        "probe_groups": {
+          "columns": {
+            "id": "bigint unsigned",
+            "conversation_id": "char(36)",
+            "name": "varchar(255)?",
+            "description": "text?",
+            "avatar_url": "varchar(255)?",
+            "type": "varchar(255)",
+            "allow_members_to_send_messages": "tinyint(1)",
+            "allow_members_to_add_others": "tinyint(1)",
+            "allow_members_to_edit_group_info": "tinyint(1)",
+            "admins_must_approve_new_members": "tinyint(1)",
+            "deleted_at": "timestamp?",
+            "created_at": "timestamp?",
+            "updated_at": "timestamp?",
+            "meta": "json?",
+            "allow_members_to_invite_others_via_link": "tinyint(1)"
+          },
+          "primary": [
+            "id"
+          ],
+          "indexes": {
+            "probe_groups_conv_idx": [
+              "conversation_id"
+            ]
+          },
+          "unique": []
+        },
+        "probe_invites": {
+          "columns": {
+            "id": "bigint unsigned",
+            "panel_id": "varchar(255)",
+            "inviteable_id": "bigint unsigned",
+            "inviteable_type": "varchar(255)",
+            "created_by_id": "bigint unsigned?",
+            "created_by_type": "varchar(255)?",
+            "token": "varchar(255)",
+            "name": "varchar(255)?",
+            "limit": "int unsigned?",
+            "usages": "int unsigned",
+            "is_primary": "tinyint(1)",
+            "expires_at": "timestamp?",
+            "last_used_at": "timestamp?",
+            "revoked_at": "timestamp?",
+            "created_at": "timestamp?",
+            "updated_at": "timestamp?",
+            "meta": "json?"
+          },
+          "primary": [
+            "id"
+          ],
+          "indexes": {
+            "probe_invites_created_by_id_created_by_type_index": [
+              "created_by_id",
+              "created_by_type"
+            ],
+            "probe_invites_expires_at_index": [
+              "expires_at"
+            ],
+            "probe_invites_inviteable_id_inviteable_type_index": [
+              "inviteable_id",
+              "inviteable_type"
+            ],
+            "probe_invites_is_primary_index": [
+              "is_primary"
+            ],
+            "probe_invites_panel_id_index": [
+              "panel_id"
+            ],
+            "probe_invites_revoked_at_index": [
+              "revoked_at"
+            ],
+            "probe_invites_token_unique": [
+              "token"
+            ]
+          },
+          "unique": [
+            "probe_invites_token_unique"
+          ]
+        },
+        "probe_join_requests": {
+          "columns": {
+            "id": "bigint unsigned",
+            "joinable_id": "bigint unsigned",
+            "joinable_type": "varchar(255)",
+            "requester_id": "bigint unsigned",
+            "requester_type": "varchar(255)",
+            "invite_id": "bigint unsigned?",
+            "status": "varchar(255)",
+            "reviewed_by_id": "bigint unsigned?",
+            "reviewed_by_type": "varchar(255)?",
+            "reviewed_at": "timestamp?",
+            "data": "json?",
+            "created_at": "timestamp?",
+            "updated_at": "timestamp?"
+          },
+          "primary": [
+            "id"
+          ],
+          "indexes": {
+            "probe_join_requests_invite_id_index": [
+              "invite_id"
+            ],
+            "probe_join_requests_joinable_id_joinable_type_index": [
+              "joinable_id",
+              "joinable_type"
+            ],
+            "probe_join_requests_joinable_id_joinable_type_status_index": [
+              "joinable_id",
+              "joinable_type",
+              "status"
+            ],
+            "probe_join_requests_requester_id_requester_type_index": [
+              "requester_id",
+              "requester_type"
+            ],
+            "probe_join_requests_reviewed_by_id_reviewed_by_type_index": [
+              "reviewed_by_id",
+              "reviewed_by_type"
+            ],
+            "probe_join_requests_status_index": [
+              "status"
+            ]
+          },
+          "unique": []
+        },
+        "probe_message_reactions": {
+          "columns": {
+            "id": "bigint unsigned",
+            "message_id": "bigint unsigned",
+            "participant_id": "bigint unsigned",
+            "emoji": "varchar(32)",
+            "created_at": "timestamp?",
+            "updated_at": "timestamp?"
+          },
+          "primary": [
+            "id"
+          ],
+          "indexes": {
+            "probe_message_reactions_participant_id_foreign": [
+              "participant_id"
+            ],
+            "probe_reaction_msg_part_unique": [
+              "message_id",
+              "participant_id"
+            ]
+          },
+          "unique": [
+            "probe_reaction_msg_part_unique"
+          ]
+        },
+        "probe_message_requests": {
+          "columns": {
+            "id": "bigint unsigned",
+            "conversation_id": "char(36)?",
+            "sender_id": "bigint unsigned",
+            "sender_type": "varchar(255)",
+            "recipient_id": "bigint unsigned",
+            "recipient_type": "varchar(255)",
+            "status": "varchar(255)",
+            "reviewed_by_id": "bigint unsigned?",
+            "reviewed_by_type": "varchar(255)?",
+            "reviewed_at": "timestamp?",
+            "data": "json?",
+            "created_at": "timestamp?",
+            "updated_at": "timestamp?"
+          },
+          "primary": [
+            "id"
+          ],
+          "indexes": {
+            "probe_message_requests_status_index": [
+              "status"
+            ],
+            "wirechat_message_requests_pair_index": [
+              "sender_id",
+              "sender_type",
+              "recipient_id",
+              "recipient_type"
+            ],
+            "wmr_conversation_status_idx": [
+              "conversation_id",
+              "status"
+            ],
+            "wmr_recipient_status_idx": [
+              "recipient_id",
+              "recipient_type",
+              "status"
+            ],
+            "wmr_reviewed_by_idx": [
+              "reviewed_by_id",
+              "reviewed_by_type"
+            ],
+            "wmr_sender_status_idx": [
+              "sender_id",
+              "sender_type",
+              "status"
+            ]
+          },
+          "unique": []
+        },
+        "probe_messages": {
+          "columns": {
+            "id": "bigint unsigned",
+            "conversation_id": "char(36)",
+            "participant_id": "bigint unsigned",
+            "reply_id": "bigint unsigned?",
+            "body": "text?",
+            "type": "varchar(255)",
+            "kept_at": "timestamp?",
+            "deleted_at": "timestamp?",
+            "created_at": "timestamp?",
+            "updated_at": "timestamp?",
+            "meta": "json?"
+          },
+          "primary": [
+            "id"
+          ],
+          "indexes": {
+            "probe_messages_conv_date_idx": [
+              "conversation_id",
+              "created_at",
+              "id"
+            ],
+            "probe_messages_conversation_id_index": [
+              "conversation_id"
+            ],
+            "probe_messages_participant_id_foreign": [
+              "participant_id"
+            ],
+            "probe_messages_reply_id_foreign": [
+              "reply_id"
+            ]
+          },
+          "unique": []
+        },
+        "probe_participants": {
+          "columns": {
+            "id": "bigint unsigned",
+            "conversation_id": "char(36)",
+            "role": "varchar(255)",
+            "participantable_id": "bigint unsigned",
+            "participantable_type": "varchar(255)",
+            "exited_at": "timestamp?",
+            "last_active_at": "timestamp?",
+            "conversation_cleared_at": "timestamp?",
+            "conversation_deleted_at": "timestamp?",
+            "conversation_read_at": "timestamp?",
+            "deleted_at": "timestamp?",
+            "created_at": "timestamp?",
+            "updated_at": "timestamp?",
+            "meta": "json?"
+          },
+          "primary": [
+            "id"
+          ],
+          "indexes": {
+            "conv_part_id_type_unique": [
+              "conversation_id",
+              "participantable_id",
+              "participantable_type"
+            ],
+            "probe_participants_conversation_cleared_at_index": [
+              "conversation_cleared_at"
+            ],
+            "probe_participants_conversation_deleted_at_index": [
+              "conversation_deleted_at"
+            ],
+            "probe_participants_conversation_read_at_index": [
+              "conversation_read_at"
+            ],
+            "probe_participants_exited_at_index": [
+              "exited_at"
+            ],
+            "probe_participants_morph_idx": [
+              "participantable_id",
+              "participantable_type"
+            ],
+            "probe_participants_role_index": [
+              "role"
+            ]
+          },
+          "unique": [
+            "conv_part_id_type_unique"
+          ]
+        },
+        "probe_settings": {
+          "columns": {
+            "id": "bigint unsigned",
+            "owner_type": "varchar(255)",
+            "owner_id": "bigint unsigned",
+            "data": "json?",
+            "created_at": "timestamp?",
+            "updated_at": "timestamp?"
+          },
+          "primary": [
+            "id"
+          ],
+          "indexes": {
+            "probe_settings_owner_type_owner_id_index": [
+              "owner_type",
+              "owner_id"
+            ],
+            "probe_settings_owner_type_owner_id_unique": [
+              "owner_type",
+              "owner_id"
+            ]
+          },
+          "unique": [
+            "probe_settings_owner_type_owner_id_unique"
+          ]
+        }
+      },
+      "foreign_keys": {
+        "probe_message_reactions.message_id": {
+          "parent": "probe_messages.id",
+          "delete": "cascade",
+          "update": "no action",
+          "leading_indexes": [
+            "probe_reaction_msg_part_unique"
+          ]
+        },
+        "probe_message_reactions.participant_id": {
+          "parent": "probe_participants.id",
+          "delete": "cascade",
+          "update": "no action",
+          "leading_indexes": [
+            "probe_message_reactions_participant_id_foreign"
+          ]
+        },
+        "probe_message_requests.conversation_id": {
+          "parent": "probe_conversations.id",
+          "delete": "set null",
+          "update": "no action",
+          "leading_indexes": [
+            "wmr_conversation_status_idx"
+          ]
+        },
+        "probe_messages.conversation_id": {
+          "parent": "probe_conversations.id",
+          "delete": "cascade",
+          "update": "no action",
+          "leading_indexes": [
+            "probe_messages_conv_date_idx",
+            "probe_messages_conversation_id_index"
+          ]
+        },
+        "probe_messages.participant_id": {
+          "parent": "probe_participants.id",
+          "delete": "cascade",
+          "update": "no action",
+          "leading_indexes": [
+            "probe_messages_participant_id_foreign"
+          ]
+        },
+        "probe_messages.reply_id": {
+          "parent": "probe_messages.id",
+          "delete": "set null",
+          "update": "no action",
+          "leading_indexes": [
+            "probe_messages_reply_id_foreign"
+          ]
+        },
+        "probe_participants.conversation_id": {
+          "parent": "probe_conversations.id",
+          "delete": "cascade",
+          "update": "no action",
+          "leading_indexes": [
+            "conv_part_id_type_unique"
+          ]
+        }
+      },
+      "identity": {
+        "conversation_round_trip": true,
+        "fk_actions_checked": true,
+        "group_after_parent_delete": true,
+        "morphs": {
+          "participants.participantable_id": {
+            "result": "rejected",
+            "sqlstate": "HY000",
+            "driver_code": 1366
+          },
+          "settings.owner_id": {
+            "result": "rejected",
+            "sqlstate": "HY000",
+            "driver_code": 1366
+          },
+          "message_requests.sender_id": {
+            "result": "rejected",
+            "sqlstate": "HY000",
+            "driver_code": 1366
+          },
+          "message_requests.recipient_id": {
+            "result": "rejected",
+            "sqlstate": "HY000",
+            "driver_code": 1366
+          },
+          "message_requests.reviewed_by_id": {
+            "result": "rejected",
+            "sqlstate": "HY000",
+            "driver_code": 1366
+          },
+          "actions.actionable_id": {
+            "result": "rejected",
+            "sqlstate": "HY000",
+            "driver_code": 1366
+          },
+          "actions.actor_id": {
+            "result": "rejected",
+            "sqlstate": "HY000",
+            "driver_code": 1366
+          },
+          "attachments.attachable_id": {
+            "result": "rejected",
+            "sqlstate": "HY000",
+            "driver_code": 1366
+          },
+          "invites.inviteable_id": {
+            "result": "rejected",
+            "sqlstate": "HY000",
+            "driver_code": 1366
+          },
+          "invites.created_by_id": {
+            "result": "rejected",
+            "sqlstate": "HY000",
+            "driver_code": 1366
+          },
+          "join_requests.joinable_id": {
+            "result": "rejected",
+            "sqlstate": "HY000",
+            "driver_code": 1366
+          },
+          "join_requests.requester_id": {
+            "result": "rejected",
+            "sqlstate": "HY000",
+            "driver_code": 1366
+          },
+          "join_requests.reviewed_by_id": {
+            "result": "rejected",
+            "sqlstate": "HY000",
+            "driver_code": 1366
+          }
+        }
+      },
+      "ddl_probe": "alter table `probe_groups` add index `probe_online`(`type`), algorithm=inplace, lock=none",
+      "rolled_back": 13,
+      "reinstalled": true,
+      "host_indexes": {
+        "kind": "unique index",
+        "survived_down": {
+          "groups_conv_idx": false,
+          "actions_target_type_idx": false
+        }
+      },
+      "morph_command": {
+        "preview": {
+          "exit": 0,
+          "schema_unchanged": false,
+          "added_indexes_and_existing_equivalents": {
+            "actions_actionable_idx": "probe_actions_actionable_id_actionable_type_index",
+            "actions_actor_idx": "probe_actions_actor_id_actor_type_index",
+            "actions_type_idx": "probe_actions_type_index",
+            "attachments_attachable_idx": "probe_attachments_attachable_id_attachable_type_index"
+          },
+          "column_changes": [],
+          "uuid_round_trips": []
+        },
+        "apply": {
+          "exit": 0,
+          "schema_unchanged": false,
+          "added_indexes_and_existing_equivalents": {
+            "actions_actionable_idx": "probe_actions_actionable_id_actionable_type_index",
+            "actions_actor_idx": "probe_actions_actor_id_actor_type_index",
+            "actions_type_idx": "probe_actions_type_index",
+            "attachments_attachable_idx": "probe_attachments_attachable_id_attachable_type_index"
+          },
+          "column_changes": {
+            "probe_actions.actionable_id": "varchar(64)?",
+            "probe_actions.actor_id": "varchar(64)?",
+            "probe_attachments.attachable_id": "varchar(64)?"
+          },
+          "uuid_round_trips": [
+            "actions.actionable_id",
+            "actions.actor_id",
+            "attachments.attachable_id"
+          ]
+        }
+      },
+      "conversation": {
+        "tie": {
+          "latest": {
+            "history": 2,
+            "list": 2,
+            "lazy": 2,
+            "eager": 2
+          },
+          "unread": {
+            "list": 3,
+            "count": 3,
+            "unread_messages": 3,
+            "total": 3
+          },
+          "exists": true
+        },
+        "hidden": {
+          "latest": {
+            "history": 1,
+            "list": 1,
+            "lazy": 1,
+            "eager": 1
+          },
+          "unread": {
+            "list": 2,
+            "count": 2,
+            "unread_messages": 2,
+            "total": 2
+          },
+          "exists": true
+        },
+        "read": {
+          "latest": {
+            "history": 1,
+            "list": 1,
+            "lazy": 1,
+            "eager": 1
+          },
+          "unread": {
+            "list": 1,
+            "count": 1,
+            "unread_messages": 1,
+            "total": 1
+          },
+          "exists": true
+        },
+        "cleared": {
+          "latest": {
+            "history": null,
+            "list": null,
+            "lazy": null,
+            "eager": null
+          },
+          "unread": {
+            "list": 0,
+            "count": 0,
+            "unread_messages": 0,
+            "total": 0
+          },
+          "exists": false
+        }
+      },
+      "held_write": {
+        "outcome": "lock timeout",
+        "sqlstate": "HY000",
+        "driver_code": 1205,
+        "elapsed_ms": 1005.5,
+        "index_state": "absent"
+      }
+    }
+  },
+  "sqlite": {
+    "integer": {
+      "engine": "sqlite",
+      "version": "3.45.2",
+      "laravel": "13.49.0",
+      "php": "8.6.0",
+      "prefix": "wirechat_",
+      "uuid": false,
+      "unindexed_by_stage": {
+        "000001": [
+          "wirechat_message_reactions.participant_id",
+          "wirechat_messages.participant_id",
+          "wirechat_messages.reply_id"
+        ],
+        "000002": [
+          "wirechat_message_reactions.participant_id",
+          "wirechat_messages.participant_id"
+        ],
+        "000003": []
+      },
+      "tables": {
+        "wirechat_actions": {
+          "columns": {
+            "id": "integer",
+            "actionable_id": "integer",
+            "actionable_type": "varchar",
+            "actor_id": "integer",
+            "actor_type": "varchar",
+            "type": "varchar",
+            "data": "varchar?",
+            "created_at": "datetime?",
+            "updated_at": "datetime?"
+          },
+          "primary": [
+            "id"
+          ],
+          "indexes": {
+            "wirechat_actions_actionable_id_actionable_type_index": [
+              "actionable_id",
+              "actionable_type"
+            ],
+            "wirechat_actions_actor_id_actor_type_index": [
+              "actor_id",
+              "actor_type"
+            ],
+            "wirechat_actions_target_type_idx": [
+              "actionable_id",
+              "actionable_type",
+              "type"
+            ],
+            "wirechat_actions_type_index": [
+              "type"
+            ]
+          },
+          "unique": []
+        },
+        "wirechat_attachments": {
+          "columns": {
+            "id": "integer",
+            "attachable_id": "integer",
+            "attachable_type": "varchar",
+            "file_path": "varchar",
+            "file_name": "varchar",
+            "original_name": "varchar",
+            "url": "varchar",
+            "mime_type": "varchar",
+            "created_at": "datetime?",
+            "updated_at": "datetime?",
+            "meta": "text?"
+          },
+          "primary": [
+            "id"
+          ],
+          "indexes": {
+            "wirechat_attachments_attachable_id_attachable_type_index": [
+              "attachable_id",
+              "attachable_type"
+            ]
+          },
+          "unique": []
+        },
+        "wirechat_conversations": {
+          "columns": {
+            "id": "integer",
+            "type": "varchar",
+            "disappearing_started_at": "datetime?",
+            "disappearing_duration": "integer?",
+            "created_at": "datetime?",
+            "updated_at": "datetime?",
+            "meta": "text?"
+          },
+          "primary": [
+            "id"
+          ],
+          "indexes": {
+            "wirechat_conversations_type_index": [
+              "type"
+            ]
+          },
+          "unique": []
+        },
+        "wirechat_groups": {
+          "columns": {
+            "id": "integer",
+            "conversation_id": "integer",
+            "name": "varchar?",
+            "description": "text?",
+            "avatar_url": "varchar?",
+            "type": "varchar",
+            "allow_members_to_send_messages": "tinyint(1)",
+            "allow_members_to_add_others": "tinyint(1)",
+            "allow_members_to_edit_group_info": "tinyint(1)",
+            "admins_must_approve_new_members": "tinyint(1)",
+            "deleted_at": "datetime?",
+            "created_at": "datetime?",
+            "updated_at": "datetime?",
+            "meta": "text?",
+            "allow_members_to_invite_others_via_link": "tinyint(1)"
+          },
+          "primary": [
+            "id"
+          ],
+          "indexes": {
+            "wirechat_groups_conv_idx": [
+              "conversation_id"
+            ]
+          },
+          "unique": []
+        },
+        "wirechat_invites": {
+          "columns": {
+            "id": "integer",
+            "panel_id": "varchar",
+            "inviteable_id": "integer",
+            "inviteable_type": "varchar",
+            "created_by_id": "integer?",
+            "created_by_type": "varchar?",
+            "token": "varchar",
+            "name": "varchar?",
+            "limit": "integer?",
+            "usages": "integer",
+            "is_primary": "tinyint(1)",
+            "expires_at": "datetime?",
+            "last_used_at": "datetime?",
+            "revoked_at": "datetime?",
+            "created_at": "datetime?",
+            "updated_at": "datetime?",
+            "meta": "text?"
+          },
+          "primary": [
+            "id"
+          ],
+          "indexes": {
+            "wirechat_invites_created_by_id_created_by_type_index": [
+              "created_by_id",
+              "created_by_type"
+            ],
+            "wirechat_invites_expires_at_index": [
+              "expires_at"
+            ],
+            "wirechat_invites_inviteable_id_inviteable_type_index": [
+              "inviteable_id",
+              "inviteable_type"
+            ],
+            "wirechat_invites_is_primary_index": [
+              "is_primary"
+            ],
+            "wirechat_invites_panel_id_index": [
+              "panel_id"
+            ],
+            "wirechat_invites_revoked_at_index": [
+              "revoked_at"
+            ],
+            "wirechat_invites_token_unique": [
+              "token"
+            ]
+          },
+          "unique": [
+            "wirechat_invites_token_unique"
+          ]
+        },
+        "wirechat_join_requests": {
+          "columns": {
+            "id": "integer",
+            "joinable_id": "integer",
+            "joinable_type": "varchar",
+            "requester_id": "integer",
+            "requester_type": "varchar",
+            "invite_id": "integer?",
+            "status": "varchar",
+            "reviewed_by_id": "integer?",
+            "reviewed_by_type": "varchar?",
+            "reviewed_at": "datetime?",
+            "data": "text?",
+            "created_at": "datetime?",
+            "updated_at": "datetime?"
+          },
+          "primary": [
+            "id"
+          ],
+          "indexes": {
+            "wirechat_join_requests_invite_id_index": [
+              "invite_id"
+            ],
+            "wirechat_join_requests_joinable_id_joinable_type_index": [
+              "joinable_id",
+              "joinable_type"
+            ],
+            "wirechat_join_requests_joinable_id_joinable_type_status_index": [
+              "joinable_id",
+              "joinable_type",
+              "status"
+            ],
+            "wirechat_join_requests_requester_id_requester_type_index": [
+              "requester_id",
+              "requester_type"
+            ],
+            "wirechat_join_requests_reviewed_by_id_reviewed_by_type_index": [
+              "reviewed_by_id",
+              "reviewed_by_type"
+            ],
+            "wirechat_join_requests_status_index": [
+              "status"
+            ]
+          },
+          "unique": []
+        },
+        "wirechat_message_reactions": {
+          "columns": {
+            "id": "integer",
+            "message_id": "integer",
+            "participant_id": "integer",
+            "emoji": "varchar",
+            "created_at": "datetime?",
+            "updated_at": "datetime?"
+          },
+          "primary": [
+            "id"
+          ],
+          "indexes": {
+            "wirechat_reaction_msg_part_unique": [
+              "message_id",
+              "participant_id"
+            ],
+            "wirechat_reactions_participant_idx": [
+              "participant_id"
+            ]
+          },
+          "unique": [
+            "wirechat_reaction_msg_part_unique"
+          ]
+        },
+        "wirechat_message_requests": {
+          "columns": {
+            "id": "integer",
+            "conversation_id": "integer?",
+            "sender_id": "integer",
+            "sender_type": "varchar",
+            "recipient_id": "integer",
+            "recipient_type": "varchar",
+            "status": "varchar",
+            "reviewed_by_id": "integer?",
+            "reviewed_by_type": "varchar?",
+            "reviewed_at": "datetime?",
+            "data": "text?",
+            "created_at": "datetime?",
+            "updated_at": "datetime?"
+          },
+          "primary": [
+            "id"
+          ],
+          "indexes": {
+            "wirechat_message_requests_pair_index": [
+              "sender_id",
+              "sender_type",
+              "recipient_id",
+              "recipient_type"
+            ],
+            "wirechat_message_requests_status_index": [
+              "status"
+            ],
+            "wmr_conversation_status_idx": [
+              "conversation_id",
+              "status"
+            ],
+            "wmr_recipient_status_idx": [
+              "recipient_id",
+              "recipient_type",
+              "status"
+            ],
+            "wmr_reviewed_by_idx": [
+              "reviewed_by_id",
+              "reviewed_by_type"
+            ],
+            "wmr_sender_status_idx": [
+              "sender_id",
+              "sender_type",
+              "status"
+            ]
+          },
+          "unique": []
+        },
+        "wirechat_messages": {
+          "columns": {
+            "id": "integer",
+            "conversation_id": "integer",
+            "participant_id": "integer",
+            "reply_id": "integer?",
+            "body": "text?",
+            "type": "varchar",
+            "kept_at": "datetime?",
+            "deleted_at": "datetime?",
+            "created_at": "datetime?",
+            "updated_at": "datetime?",
+            "meta": "text?"
+          },
+          "primary": [
+            "id"
+          ],
+          "indexes": {
+            "wirechat_messages_conv_date_idx": [
+              "conversation_id",
+              "created_at",
+              "id"
+            ],
+            "wirechat_messages_conversation_id_index": [
+              "conversation_id"
+            ],
+            "wirechat_messages_participant_idx": [
+              "participant_id"
+            ],
+            "wirechat_messages_reply_idx": [
+              "reply_id"
+            ]
+          },
+          "unique": []
+        },
+        "wirechat_participants": {
+          "columns": {
+            "id": "integer",
+            "conversation_id": "integer",
+            "role": "varchar",
+            "participantable_id": "integer",
+            "participantable_type": "varchar",
+            "exited_at": "datetime?",
+            "last_active_at": "datetime?",
+            "conversation_cleared_at": "datetime?",
+            "conversation_deleted_at": "datetime?",
+            "conversation_read_at": "datetime?",
+            "deleted_at": "datetime?",
+            "created_at": "datetime?",
+            "updated_at": "datetime?",
+            "meta": "text?"
+          },
+          "primary": [
+            "id"
+          ],
+          "indexes": {
+            "conv_part_id_type_unique": [
+              "conversation_id",
+              "participantable_id",
+              "participantable_type"
+            ],
+            "wirechat_participants_conversation_cleared_at_index": [
+              "conversation_cleared_at"
+            ],
+            "wirechat_participants_conversation_deleted_at_index": [
+              "conversation_deleted_at"
+            ],
+            "wirechat_participants_conversation_read_at_index": [
+              "conversation_read_at"
+            ],
+            "wirechat_participants_exited_at_index": [
+              "exited_at"
+            ],
+            "wirechat_participants_morph_idx": [
+              "participantable_id",
+              "participantable_type"
+            ],
+            "wirechat_participants_role_index": [
+              "role"
+            ]
+          },
+          "unique": [
+            "conv_part_id_type_unique"
+          ]
+        },
+        "wirechat_settings": {
+          "columns": {
+            "id": "integer",
+            "owner_type": "varchar",
+            "owner_id": "integer",
+            "data": "text?",
+            "created_at": "datetime?",
+            "updated_at": "datetime?"
+          },
+          "primary": [
+            "id"
+          ],
+          "indexes": {
+            "wirechat_settings_owner_type_owner_id_index": [
+              "owner_type",
+              "owner_id"
+            ],
+            "wirechat_settings_owner_type_owner_id_unique": [
+              "owner_type",
+              "owner_id"
+            ]
+          },
+          "unique": [
+            "wirechat_settings_owner_type_owner_id_unique"
+          ]
+        }
+      },
+      "foreign_keys": {
+        "wirechat_message_reactions.message_id": {
+          "parent": "wirechat_messages.id",
+          "delete": "cascade",
+          "update": "no action",
+          "leading_indexes": [
+            "wirechat_reaction_msg_part_unique"
+          ]
+        },
+        "wirechat_message_reactions.participant_id": {
+          "parent": "wirechat_participants.id",
+          "delete": "cascade",
+          "update": "no action",
+          "leading_indexes": [
+            "wirechat_reactions_participant_idx"
+          ]
+        },
+        "wirechat_message_requests.conversation_id": {
+          "parent": "wirechat_conversations.id",
+          "delete": "set null",
+          "update": "no action",
+          "leading_indexes": [
+            "wmr_conversation_status_idx"
+          ]
+        },
+        "wirechat_messages.conversation_id": {
+          "parent": "wirechat_conversations.id",
+          "delete": "cascade",
+          "update": "no action",
+          "leading_indexes": [
+            "wirechat_messages_conv_date_idx",
+            "wirechat_messages_conversation_id_index"
+          ]
+        },
+        "wirechat_messages.participant_id": {
+          "parent": "wirechat_participants.id",
+          "delete": "cascade",
+          "update": "no action",
+          "leading_indexes": [
+            "wirechat_messages_participant_idx"
+          ]
+        },
+        "wirechat_messages.reply_id": {
+          "parent": "wirechat_messages.id",
+          "delete": "set null",
+          "update": "no action",
+          "leading_indexes": [
+            "wirechat_messages_reply_idx"
+          ]
+        },
+        "wirechat_participants.conversation_id": {
+          "parent": "wirechat_conversations.id",
+          "delete": "cascade",
+          "update": "no action",
+          "leading_indexes": [
+            "conv_part_id_type_unique"
+          ]
+        }
+      },
+      "identity": {
+        "conversation_round_trip": true,
+        "fk_actions_checked": true,
+        "group_after_parent_delete": true,
+        "morphs": {
+          "participants.participantable_id": {
+            "result": "round_trip"
+          },
+          "settings.owner_id": {
+            "result": "round_trip"
+          },
+          "message_requests.sender_id": {
+            "result": "round_trip"
+          },
+          "message_requests.recipient_id": {
+            "result": "round_trip"
+          },
+          "message_requests.reviewed_by_id": {
+            "result": "round_trip"
+          },
+          "actions.actionable_id": {
+            "result": "round_trip"
+          },
+          "actions.actor_id": {
+            "result": "round_trip"
+          },
+          "attachments.attachable_id": {
+            "result": "round_trip"
+          },
+          "invites.inviteable_id": {
+            "result": "round_trip"
+          },
+          "invites.created_by_id": {
+            "result": "round_trip"
+          },
+          "join_requests.joinable_id": {
+            "result": "round_trip"
+          },
+          "join_requests.requester_id": {
+            "result": "round_trip"
+          },
+          "join_requests.reviewed_by_id": {
+            "result": "round_trip"
+          }
+        }
+      },
+      "ddl_probe": null,
+      "rolled_back": 13,
+      "reinstalled": true,
+      "host_indexes": {
+        "kind": "index",
+        "survived_down": {
+          "groups_conv_idx": false,
+          "actions_target_type_idx": false
+        }
+      },
+      "morph_command": {
+        "preview": {
+          "exit": 0,
+          "schema_unchanged": false,
+          "added_indexes_and_existing_equivalents": {
+            "actions_actionable_idx": "wirechat_actions_actionable_id_actionable_type_index",
+            "actions_actor_idx": "wirechat_actions_actor_id_actor_type_index",
+            "actions_type_idx": "wirechat_actions_type_index",
+            "attachments_attachable_idx": "wirechat_attachments_attachable_id_attachable_type_index"
+          },
+          "column_changes": [],
+          "uuid_round_trips": [
+            "participants.participantable_id",
+            "settings.owner_id",
+            "message_requests.sender_id",
+            "message_requests.recipient_id",
+            "message_requests.reviewed_by_id",
+            "actions.actionable_id",
+            "actions.actor_id",
+            "attachments.attachable_id",
+            "invites.inviteable_id",
+            "invites.created_by_id",
+            "join_requests.joinable_id",
+            "join_requests.requester_id",
+            "join_requests.reviewed_by_id"
+          ]
+        },
+        "apply": {
+          "exit": 1,
+          "schema_unchanged": false,
+          "added_indexes_and_existing_equivalents": {
+            "actions_actionable_idx": "wirechat_actions_actionable_id_actionable_type_index",
+            "actions_actor_idx": "wirechat_actions_actor_id_actor_type_index",
+            "actions_type_idx": "wirechat_actions_type_index",
+            "attachments_attachable_idx": "wirechat_attachments_attachable_id_attachable_type_index"
+          },
+          "column_changes": [],
+          "uuid_round_trips": [
+            "participants.participantable_id",
+            "settings.owner_id",
+            "message_requests.sender_id",
+            "message_requests.recipient_id",
+            "message_requests.reviewed_by_id",
+            "actions.actionable_id",
+            "actions.actor_id",
+            "attachments.attachable_id",
+            "invites.inviteable_id",
+            "invites.created_by_id",
+            "join_requests.joinable_id",
+            "join_requests.requester_id",
+            "join_requests.reviewed_by_id"
+          ]
+        }
+      },
+      "conversation": {
+        "tie": {
+          "latest": {
+            "history": 2,
+            "list": 2,
+            "lazy": 2,
+            "eager": 2
+          },
+          "unread": {
+            "list": 3,
+            "count": 3,
+            "unread_messages": 3,
+            "total": 3
+          },
+          "exists": true
+        },
+        "hidden": {
+          "latest": {
+            "history": 1,
+            "list": 1,
+            "lazy": 1,
+            "eager": 1
+          },
+          "unread": {
+            "list": 2,
+            "count": 2,
+            "unread_messages": 2,
+            "total": 2
+          },
+          "exists": true
+        },
+        "read": {
+          "latest": {
+            "history": 1,
+            "list": 1,
+            "lazy": 1,
+            "eager": 1
+          },
+          "unread": {
+            "list": 1,
+            "count": 1,
+            "unread_messages": 1,
+            "total": 1
+          },
+          "exists": true
+        },
+        "cleared": {
+          "latest": {
+            "history": null,
+            "list": null,
+            "lazy": null,
+            "eager": null
+          },
+          "unread": {
+            "list": 0,
+            "count": 0,
+            "unread_messages": 0,
+            "total": 0
+          },
+          "exists": false
+        }
+      },
+      "held_write": null
+    },
+    "uuid": {
+      "engine": "sqlite",
+      "version": "3.45.2",
+      "laravel": "13.49.0",
+      "php": "8.6.0",
+      "prefix": "probe_",
+      "uuid": true,
+      "unindexed_by_stage": {
+        "000001": [
+          "probe_message_reactions.participant_id",
+          "probe_messages.participant_id",
+          "probe_messages.reply_id"
+        ],
+        "000002": [
+          "probe_message_reactions.participant_id",
+          "probe_messages.participant_id"
+        ],
+        "000003": []
+      },
+      "tables": {
+        "probe_actions": {
+          "columns": {
+            "id": "integer",
+            "actionable_id": "integer",
+            "actionable_type": "varchar",
+            "actor_id": "integer",
+            "actor_type": "varchar",
+            "type": "varchar",
+            "data": "varchar?",
+            "created_at": "datetime?",
+            "updated_at": "datetime?"
+          },
+          "primary": [
+            "id"
+          ],
+          "indexes": {
+            "probe_actions_actionable_id_actionable_type_index": [
+              "actionable_id",
+              "actionable_type"
+            ],
+            "probe_actions_actor_id_actor_type_index": [
+              "actor_id",
+              "actor_type"
+            ],
+            "probe_actions_target_type_idx": [
+              "actionable_id",
+              "actionable_type",
+              "type"
+            ],
+            "probe_actions_type_index": [
+              "type"
+            ]
+          },
+          "unique": []
+        },
+        "probe_attachments": {
+          "columns": {
+            "id": "integer",
+            "attachable_id": "integer",
+            "attachable_type": "varchar",
+            "file_path": "varchar",
+            "file_name": "varchar",
+            "original_name": "varchar",
+            "url": "varchar",
+            "mime_type": "varchar",
+            "created_at": "datetime?",
+            "updated_at": "datetime?",
+            "meta": "text?"
+          },
+          "primary": [
+            "id"
+          ],
+          "indexes": {
+            "probe_attachments_attachable_id_attachable_type_index": [
+              "attachable_id",
+              "attachable_type"
+            ]
+          },
+          "unique": []
+        },
+        "probe_conversations": {
+          "columns": {
+            "id": "varchar",
+            "type": "varchar",
+            "disappearing_started_at": "datetime?",
+            "disappearing_duration": "integer?",
+            "created_at": "datetime?",
+            "updated_at": "datetime?",
+            "meta": "text?"
+          },
+          "primary": [
+            "id"
+          ],
+          "indexes": {
+            "probe_conversations_type_index": [
+              "type"
+            ]
+          },
+          "unique": []
+        },
+        "probe_groups": {
+          "columns": {
+            "id": "integer",
+            "conversation_id": "varchar",
+            "name": "varchar?",
+            "description": "text?",
+            "avatar_url": "varchar?",
+            "type": "varchar",
+            "allow_members_to_send_messages": "tinyint(1)",
+            "allow_members_to_add_others": "tinyint(1)",
+            "allow_members_to_edit_group_info": "tinyint(1)",
+            "admins_must_approve_new_members": "tinyint(1)",
+            "deleted_at": "datetime?",
+            "created_at": "datetime?",
+            "updated_at": "datetime?",
+            "meta": "text?",
+            "allow_members_to_invite_others_via_link": "tinyint(1)"
+          },
+          "primary": [
+            "id"
+          ],
+          "indexes": {
+            "probe_groups_conv_idx": [
+              "conversation_id"
+            ]
+          },
+          "unique": []
+        },
+        "probe_invites": {
+          "columns": {
+            "id": "integer",
+            "panel_id": "varchar",
+            "inviteable_id": "integer",
+            "inviteable_type": "varchar",
+            "created_by_id": "integer?",
+            "created_by_type": "varchar?",
+            "token": "varchar",
+            "name": "varchar?",
+            "limit": "integer?",
+            "usages": "integer",
+            "is_primary": "tinyint(1)",
+            "expires_at": "datetime?",
+            "last_used_at": "datetime?",
+            "revoked_at": "datetime?",
+            "created_at": "datetime?",
+            "updated_at": "datetime?",
+            "meta": "text?"
+          },
+          "primary": [
+            "id"
+          ],
+          "indexes": {
+            "probe_invites_created_by_id_created_by_type_index": [
+              "created_by_id",
+              "created_by_type"
+            ],
+            "probe_invites_expires_at_index": [
+              "expires_at"
+            ],
+            "probe_invites_inviteable_id_inviteable_type_index": [
+              "inviteable_id",
+              "inviteable_type"
+            ],
+            "probe_invites_is_primary_index": [
+              "is_primary"
+            ],
+            "probe_invites_panel_id_index": [
+              "panel_id"
+            ],
+            "probe_invites_revoked_at_index": [
+              "revoked_at"
+            ],
+            "probe_invites_token_unique": [
+              "token"
+            ]
+          },
+          "unique": [
+            "probe_invites_token_unique"
+          ]
+        },
+        "probe_join_requests": {
+          "columns": {
+            "id": "integer",
+            "joinable_id": "integer",
+            "joinable_type": "varchar",
+            "requester_id": "integer",
+            "requester_type": "varchar",
+            "invite_id": "integer?",
+            "status": "varchar",
+            "reviewed_by_id": "integer?",
+            "reviewed_by_type": "varchar?",
+            "reviewed_at": "datetime?",
+            "data": "text?",
+            "created_at": "datetime?",
+            "updated_at": "datetime?"
+          },
+          "primary": [
+            "id"
+          ],
+          "indexes": {
+            "probe_join_requests_invite_id_index": [
+              "invite_id"
+            ],
+            "probe_join_requests_joinable_id_joinable_type_index": [
+              "joinable_id",
+              "joinable_type"
+            ],
+            "probe_join_requests_joinable_id_joinable_type_status_index": [
+              "joinable_id",
+              "joinable_type",
+              "status"
+            ],
+            "probe_join_requests_requester_id_requester_type_index": [
+              "requester_id",
+              "requester_type"
+            ],
+            "probe_join_requests_reviewed_by_id_reviewed_by_type_index": [
+              "reviewed_by_id",
+              "reviewed_by_type"
+            ],
+            "probe_join_requests_status_index": [
+              "status"
+            ]
+          },
+          "unique": []
+        },
+        "probe_message_reactions": {
+          "columns": {
+            "id": "integer",
+            "message_id": "integer",
+            "participant_id": "integer",
+            "emoji": "varchar",
+            "created_at": "datetime?",
+            "updated_at": "datetime?"
+          },
+          "primary": [
+            "id"
+          ],
+          "indexes": {
+            "probe_reaction_msg_part_unique": [
+              "message_id",
+              "participant_id"
+            ],
+            "probe_reactions_participant_idx": [
+              "participant_id"
+            ]
+          },
+          "unique": [
+            "probe_reaction_msg_part_unique"
+          ]
+        },
+        "probe_message_requests": {
+          "columns": {
+            "id": "integer",
+            "conversation_id": "varchar?",
+            "sender_id": "integer",
+            "sender_type": "varchar",
+            "recipient_id": "integer",
+            "recipient_type": "varchar",
+            "status": "varchar",
+            "reviewed_by_id": "integer?",
+            "reviewed_by_type": "varchar?",
+            "reviewed_at": "datetime?",
+            "data": "text?",
+            "created_at": "datetime?",
+            "updated_at": "datetime?"
+          },
+          "primary": [
+            "id"
+          ],
+          "indexes": {
+            "probe_message_requests_status_index": [
+              "status"
+            ],
+            "wirechat_message_requests_pair_index": [
+              "sender_id",
+              "sender_type",
+              "recipient_id",
+              "recipient_type"
+            ],
+            "wmr_conversation_status_idx": [
+              "conversation_id",
+              "status"
+            ],
+            "wmr_recipient_status_idx": [
+              "recipient_id",
+              "recipient_type",
+              "status"
+            ],
+            "wmr_reviewed_by_idx": [
+              "reviewed_by_id",
+              "reviewed_by_type"
+            ],
+            "wmr_sender_status_idx": [
+              "sender_id",
+              "sender_type",
+              "status"
+            ]
+          },
+          "unique": []
+        },
+        "probe_messages": {
+          "columns": {
+            "id": "integer",
+            "conversation_id": "varchar",
+            "participant_id": "integer",
+            "reply_id": "integer?",
+            "body": "text?",
+            "type": "varchar",
+            "kept_at": "datetime?",
+            "deleted_at": "datetime?",
+            "created_at": "datetime?",
+            "updated_at": "datetime?",
+            "meta": "text?"
+          },
+          "primary": [
+            "id"
+          ],
+          "indexes": {
+            "probe_messages_conv_date_idx": [
+              "conversation_id",
+              "created_at",
+              "id"
+            ],
+            "probe_messages_conversation_id_index": [
+              "conversation_id"
+            ],
+            "probe_messages_participant_idx": [
+              "participant_id"
+            ],
+            "probe_messages_reply_idx": [
+              "reply_id"
+            ]
+          },
+          "unique": []
+        },
+        "probe_participants": {
+          "columns": {
+            "id": "integer",
+            "conversation_id": "varchar",
+            "role": "varchar",
+            "participantable_id": "integer",
+            "participantable_type": "varchar",
+            "exited_at": "datetime?",
+            "last_active_at": "datetime?",
+            "conversation_cleared_at": "datetime?",
+            "conversation_deleted_at": "datetime?",
+            "conversation_read_at": "datetime?",
+            "deleted_at": "datetime?",
+            "created_at": "datetime?",
+            "updated_at": "datetime?",
+            "meta": "text?"
+          },
+          "primary": [
+            "id"
+          ],
+          "indexes": {
+            "conv_part_id_type_unique": [
+              "conversation_id",
+              "participantable_id",
+              "participantable_type"
+            ],
+            "probe_participants_conversation_cleared_at_index": [
+              "conversation_cleared_at"
+            ],
+            "probe_participants_conversation_deleted_at_index": [
+              "conversation_deleted_at"
+            ],
+            "probe_participants_conversation_read_at_index": [
+              "conversation_read_at"
+            ],
+            "probe_participants_exited_at_index": [
+              "exited_at"
+            ],
+            "probe_participants_morph_idx": [
+              "participantable_id",
+              "participantable_type"
+            ],
+            "probe_participants_role_index": [
+              "role"
+            ]
+          },
+          "unique": [
+            "conv_part_id_type_unique"
+          ]
+        },
+        "probe_settings": {
+          "columns": {
+            "id": "integer",
+            "owner_type": "varchar",
+            "owner_id": "integer",
+            "data": "text?",
+            "created_at": "datetime?",
+            "updated_at": "datetime?"
+          },
+          "primary": [
+            "id"
+          ],
+          "indexes": {
+            "probe_settings_owner_type_owner_id_index": [
+              "owner_type",
+              "owner_id"
+            ],
+            "probe_settings_owner_type_owner_id_unique": [
+              "owner_type",
+              "owner_id"
+            ]
+          },
+          "unique": [
+            "probe_settings_owner_type_owner_id_unique"
+          ]
+        }
+      },
+      "foreign_keys": {
+        "probe_message_reactions.message_id": {
+          "parent": "probe_messages.id",
+          "delete": "cascade",
+          "update": "no action",
+          "leading_indexes": [
+            "probe_reaction_msg_part_unique"
+          ]
+        },
+        "probe_message_reactions.participant_id": {
+          "parent": "probe_participants.id",
+          "delete": "cascade",
+          "update": "no action",
+          "leading_indexes": [
+            "probe_reactions_participant_idx"
+          ]
+        },
+        "probe_message_requests.conversation_id": {
+          "parent": "probe_conversations.id",
+          "delete": "set null",
+          "update": "no action",
+          "leading_indexes": [
+            "wmr_conversation_status_idx"
+          ]
+        },
+        "probe_messages.conversation_id": {
+          "parent": "probe_conversations.id",
+          "delete": "cascade",
+          "update": "no action",
+          "leading_indexes": [
+            "probe_messages_conv_date_idx",
+            "probe_messages_conversation_id_index"
+          ]
+        },
+        "probe_messages.participant_id": {
+          "parent": "probe_participants.id",
+          "delete": "cascade",
+          "update": "no action",
+          "leading_indexes": [
+            "probe_messages_participant_idx"
+          ]
+        },
+        "probe_messages.reply_id": {
+          "parent": "probe_messages.id",
+          "delete": "set null",
+          "update": "no action",
+          "leading_indexes": [
+            "probe_messages_reply_idx"
+          ]
+        },
+        "probe_participants.conversation_id": {
+          "parent": "probe_conversations.id",
+          "delete": "cascade",
+          "update": "no action",
+          "leading_indexes": [
+            "conv_part_id_type_unique"
+          ]
+        }
+      },
+      "identity": {
+        "conversation_round_trip": true,
+        "fk_actions_checked": true,
+        "group_after_parent_delete": true,
+        "morphs": {
+          "participants.participantable_id": {
+            "result": "round_trip"
+          },
+          "settings.owner_id": {
+            "result": "round_trip"
+          },
+          "message_requests.sender_id": {
+            "result": "round_trip"
+          },
+          "message_requests.recipient_id": {
+            "result": "round_trip"
+          },
+          "message_requests.reviewed_by_id": {
+            "result": "round_trip"
+          },
+          "actions.actionable_id": {
+            "result": "round_trip"
+          },
+          "actions.actor_id": {
+            "result": "round_trip"
+          },
+          "attachments.attachable_id": {
+            "result": "round_trip"
+          },
+          "invites.inviteable_id": {
+            "result": "round_trip"
+          },
+          "invites.created_by_id": {
+            "result": "round_trip"
+          },
+          "join_requests.joinable_id": {
+            "result": "round_trip"
+          },
+          "join_requests.requester_id": {
+            "result": "round_trip"
+          },
+          "join_requests.reviewed_by_id": {
+            "result": "round_trip"
+          }
+        }
+      },
+      "ddl_probe": null,
+      "rolled_back": 13,
+      "reinstalled": true,
+      "host_indexes": {
+        "kind": "unique index",
+        "survived_down": {
+          "groups_conv_idx": false,
+          "actions_target_type_idx": false
+        }
+      },
+      "morph_command": {
+        "preview": {
+          "exit": 0,
+          "schema_unchanged": false,
+          "added_indexes_and_existing_equivalents": {
+            "actions_actionable_idx": "probe_actions_actionable_id_actionable_type_index",
+            "actions_actor_idx": "probe_actions_actor_id_actor_type_index",
+            "actions_type_idx": "probe_actions_type_index",
+            "attachments_attachable_idx": "probe_attachments_attachable_id_attachable_type_index"
+          },
+          "column_changes": [],
+          "uuid_round_trips": [
+            "participants.participantable_id",
+            "settings.owner_id",
+            "message_requests.sender_id",
+            "message_requests.recipient_id",
+            "message_requests.reviewed_by_id",
+            "actions.actionable_id",
+            "actions.actor_id",
+            "attachments.attachable_id",
+            "invites.inviteable_id",
+            "invites.created_by_id",
+            "join_requests.joinable_id",
+            "join_requests.requester_id",
+            "join_requests.reviewed_by_id"
+          ]
+        },
+        "apply": {
+          "exit": 1,
+          "schema_unchanged": false,
+          "added_indexes_and_existing_equivalents": {
+            "actions_actionable_idx": "probe_actions_actionable_id_actionable_type_index",
+            "actions_actor_idx": "probe_actions_actor_id_actor_type_index",
+            "actions_type_idx": "probe_actions_type_index",
+            "attachments_attachable_idx": "probe_attachments_attachable_id_attachable_type_index"
+          },
+          "column_changes": [],
+          "uuid_round_trips": [
+            "participants.participantable_id",
+            "settings.owner_id",
+            "message_requests.sender_id",
+            "message_requests.recipient_id",
+            "message_requests.reviewed_by_id",
+            "actions.actionable_id",
+            "actions.actor_id",
+            "attachments.attachable_id",
+            "invites.inviteable_id",
+            "invites.created_by_id",
+            "join_requests.joinable_id",
+            "join_requests.requester_id",
+            "join_requests.reviewed_by_id"
+          ]
+        }
+      },
+      "conversation": {
+        "tie": {
+          "latest": {
+            "history": 2,
+            "list": 2,
+            "lazy": 2,
+            "eager": 2
+          },
+          "unread": {
+            "list": 3,
+            "count": 3,
+            "unread_messages": 3,
+            "total": 3
+          },
+          "exists": true
+        },
+        "hidden": {
+          "latest": {
+            "history": 1,
+            "list": 1,
+            "lazy": 1,
+            "eager": 1
+          },
+          "unread": {
+            "list": 2,
+            "count": 2,
+            "unread_messages": 2,
+            "total": 2
+          },
+          "exists": true
+        },
+        "read": {
+          "latest": {
+            "history": 1,
+            "list": 1,
+            "lazy": 1,
+            "eager": 1
+          },
+          "unread": {
+            "list": 1,
+            "count": 1,
+            "unread_messages": 1,
+            "total": 1
+          },
+          "exists": true
+        },
+        "cleared": {
+          "latest": {
+            "history": null,
+            "list": null,
+            "lazy": null,
+            "eager": null
+          },
+          "unread": {
+            "list": 0,
+            "count": 0,
+            "unread_messages": 0,
+            "total": 0
+          },
+          "exists": false
+        }
+      },
+      "held_write": null
+    }
+  }
+}

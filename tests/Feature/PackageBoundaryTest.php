@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\SetLocale;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\ServiceProvider;
@@ -51,7 +52,7 @@ test('every publish tag yields package files only', function (string $tag, strin
     'views' => ['wirechat-views', '~^resources/views/(layouts/app|pages/(chat|chats|invite)|(livewire|components)/.+)\.blade\.php$~'],
     'assets' => ['wirechat-assets', '~^dist/~'],
     'laravel assets' => ['laravel-assets', '~^dist/~'],
-    'translations' => ['wirechat-translations', '~^lang/('.implode('|', array_keys(\App\Http\Middleware\SetLocale::LOCALES)).')/(chat|chats|errors|new|pages|validation|widgets)\.php$~'],
+    'translations' => ['wirechat-translations', '~^lang/('.implode('|', array_keys(SetLocale::LOCALES)).')/(chat|chats|errors|new|pages|validation|widgets)\.php$~'],
     'config' => ['wirechat-config', '~^config/wirechat\.php$~'],
     'migrations' => ['wirechat-migrations', '~^database/migrations/\d{4}_\d{2}_\d{2}_\d{6}_(create_wirechat_\w+_table|add_wirechat_\w+_indexes)\.php$~'],
     'morph upgrade' => ['wirechat-update-morphs-migration', '~^stubs/upgradeMorphColumns\.stub$~'],

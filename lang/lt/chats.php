@@ -46,6 +46,18 @@ return [
     ],
 
     'settings' => [
+        'search' => [
+            'placeholder' => 'Ieškoti nustatymuose',
+            'empty' => 'Nustatymų nerasta',
+            'clear' => 'Išvalyti paiešką',
+        ],
+        'edit_profile' => 'Redaguoti profilį',
+        'appearance' => [
+            'heading' => 'Išvaizda',
+            'system' => 'Sistemos',
+            'light' => 'Šviesi',
+            'dark' => 'Tamsi',
+        ],
         'heading' => 'Nustatymai',
         'actions' => [
             'open' => [

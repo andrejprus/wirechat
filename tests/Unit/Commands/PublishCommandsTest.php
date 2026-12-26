@@ -1,12 +1,14 @@
 <?php
 
+use App\Http\Middleware\SetLocale;
+
 test('wirechat translations are published without application messages', function () {
     wirechat_create_filesystem_sandbox();
 
     $this->artisan('vendor:publish', ['--tag' => 'wirechat-translations', '--force' => true])
         ->assertSuccessful();
 
-    foreach (['de', 'en', 'fr', 'lt', 'ru', 'tr'] as $locale) {
+    foreach (array_keys(SetLocale::LOCALES) as $locale) {
         foreach (['chat', 'chats', 'errors', 'new', 'pages', 'validation', 'widgets'] as $group) {
             $path = "{$locale}/{$group}.php";
             expect(require lang_path('vendor/wirechat/'.$path))->toBe(require __DIR__.'/../../../lang/'.$path);

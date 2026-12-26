@@ -16,7 +16,7 @@ return [
     'forgot' => [
         'title' => 'Esqueceste-te da palavra-passe?',
         'intro' => 'Introduz o teu endereço de email e enviamos-te uma ligação para definires uma nova palavra-passe.',
-        'submit' => 'Enviar ligação de reposição',
+        'submit' => 'Enviar ligação',
         'sent' => 'Se houver uma conta associada a este endereço, enviámos-te uma ligação para repores a palavra-passe.',
     ],
     'reset' => [
@@ -34,7 +34,7 @@ return [
             'subject' => 'Confirma o teu endereço de email',
             'intro' => 'Clica no botão para confirmares o teu endereço de email e começares a conversar.',
             'action' => 'Confirmar email',
-            'expires' => 'Esta ligação expira dentro de :count minutos.',
+            'expires' => 'Esta ligação expira dentro de :count min.',
             'ignore' => 'Se não criaste uma conta, podes ignorar este email.',
         ],
     ],
@@ -51,7 +51,7 @@ return [
     ],
     'errors' => [
         'failed' => 'O email ou a palavra-passe estão incorretos.',
-        'throttle' => 'Demasiadas tentativas. Volta a tentar dentro de :seconds segundos.',
+        'throttle' => 'Demasiadas tentativas. Volta a tentar dentro de :seconds s.',
         'reset' => 'A ligação para repor a palavra-passe é inválida ou já expirou.',
     ],
     'validation' => [
@@ -65,7 +65,7 @@ return [
             'string' => 'O campo «:attribute» tem de ter, pelo menos, :min caracteres.',
         ],
         'confirmed' => 'As palavras-passe não coincidem.',
-        'unique' => 'O valor do campo «:attribute» já está registado.',
+        'unique' => 'Este :attribute já está registado.',
     ],
     'attributes' => [
         'name' => 'nome',
@@ -78,7 +78,7 @@ return [
         'greeting' => 'Olá, :name!',
         'intro' => 'Recebeste este email porque foi pedida a reposição da palavra-passe da tua conta.',
         'action' => 'Repor palavra-passe',
-        'expires' => 'Esta ligação expira dentro de :count minutos e só pode ser usada uma vez.',
+        'expires' => 'Esta ligação só pode ser usada uma vez e expira dentro de :count min.',
         'ignore' => 'Se não pediste a reposição da palavra-passe, podes ignorar este email.',
     ],
 ];

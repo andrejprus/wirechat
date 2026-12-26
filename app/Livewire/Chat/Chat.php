@@ -6,7 +6,6 @@ use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Contracts\Cache\LockProvider;
 use Illuminate\Contracts\Cache\LockTimeoutException;
 use Illuminate\Contracts\Filesystem\Filesystem;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
@@ -53,6 +52,7 @@ use Wirechat\Wirechat\Models\Invite;
 use Wirechat\Wirechat\Models\Message;
 use Wirechat\Wirechat\Models\MessageRequest;
 use Wirechat\Wirechat\Models\Participant;
+use Wirechat\Wirechat\Queries\MessageHistory;
 use Wirechat\Wirechat\Support\Access;
 use Wirechat\Wirechat\Support\AttachmentMeta;
 use Wirechat\Wirechat\Support\Enums\ToastType;
@@ -137,6 +137,9 @@ class Chat extends Component
     #[Locked]
     public Participant|Model|null $receiverParticipant = null;
 
+    /** @var EloquentCollection<array-key, Participant>|null Fresh for this render only. */
+    private ?EloquentCollection $directParticipants = null;
+
     // Theme
     #[Locked]
     public $replyMessage = null;
@@ -171,6 +174,10 @@ class Chat extends Component
             return $listeners;
         }
 
+        if (! $panel->hasBroadcasting()) {
+            return $listeners;
+        }
+
         $panelId = $panel->getId();
         $user = $this->auth;
 
@@ -180,6 +187,8 @@ class Chat extends Component
         }
 
         $channelName = "{$panelId}.conversation.{$this->conversationId}";
+        $listeners["echo-private:{$channelName},.".MessageDeleted::class] = 'removeDeletedMessage';
+        $listeners["echo-private:{$channelName},.".MessageCreated::class] = 'appendNewMessage';
 
         if ($panel->hasEditMessageAction()) {
             $listeners["echo-private:{$channelName},.Wirechat\\Wirechat\\Events\\MessageUpdated"] = 'refreshChangedMessage';
@@ -195,7 +204,6 @@ class Chat extends Component
     /**
      * Method to remove message from group key
      */
-    #[On('echo-private:{panel}.conversation.{conversationId},.Wirechat\\Wirechat\\Events\\MessageDeleted')]
     public function removeDeletedMessage($event)
     {
         // before appending message make sure it belong to this conversation
@@ -233,7 +241,6 @@ class Chat extends Component
         }
     }
 
-    #[On('echo-private:{panel}.conversation.{conversationId},.Wirechat\\Wirechat\\Events\\MessageCreated')]
     public function appendNewMessage($event)
     {
         if (($event['message']['conversation_id'] ?? null) != $this->conversation->id) {
@@ -824,13 +831,7 @@ class Chat extends Component
         try {
             MessageDeleted::dispatch($message, $this->panel()->getId());
 
-            if ($this->conversation->isPrivate() && $this->conversation->hasActiveMessageRequest()) {
-                $messageRequest = $this->conversation->pendingMessageRequests()->first();
-                $recipient = $messageRequest?->recipient;
-                if ($recipient) {
-                    broadcast(new NotifyParticipant($recipient, $message, $this->panel()->getId()));
-                }
-            }
+            $this->notifyPendingRecipient($message);
         } catch (\Throwable $th) {
             Log::error($th->getMessage());
         }
@@ -1135,15 +1136,8 @@ class Chat extends Component
         }
 
         // Keep the loaded history and catch up one page at a time.
-        $messages = $this->conversation->messages()
-            ->with($this->messageRelations())
-            ->where(function (Builder $query) use ($oldest): void {
-                $query->where('created_at', '>', $oldest->created_at)
-                    ->orWhere(function (Builder $query) use ($oldest): void {
-                        $query->where('created_at', $oldest->created_at)
-                            ->where('id', '>=', $oldest->id);
-                    });
-            })
+        $messages = (new MessageHistory($this->conversation))
+            ->after($oldest->created_at, $oldest->id, inclusive: true)
             ->orderBy('created_at')
             ->orderBy('id')
             ->take($loaded->count() + $this->chunk)
@@ -1246,7 +1240,7 @@ class Chat extends Component
         $this->newerId = $newest->id;
     }
 
-    private function syncCanLoadFlags(): void
+    private function syncCanLoadFlags(?bool $older = null, ?bool $newer = null): void
     {
         $flat = $this->flattenLoadedMessages();
         $oldest = $flat->first();
@@ -1260,26 +1254,11 @@ class Chat extends Component
             return;
         }
 
-        $this->canLoadOlder = $this->conversation->messages()
-            ->where(function (Builder $query) use ($oldest): void {
-                $query->where('created_at', '<', $oldest->created_at)
-                    ->orWhere(function (Builder $query) use ($oldest): void {
-                        $query->where('created_at', '=', $oldest->created_at)
-                            ->where('id', '<', $oldest->id);
-                    });
-            })
-            ->exists();
-
-        $this->canLoadNewer = $this->conversation->messages()
-            ->where(function (Builder $query) use ($newest): void {
-                $query->where('created_at', '>', $newest->created_at)
-                    ->orWhere(function (Builder $query) use ($newest): void {
-                        $query->where('created_at', '=', $newest->created_at)
-                            ->where('id', '>', $newest->id);
-                    });
-            })
-            ->exists();
-
+        // Trust only a boundary read in this operation. The opposite end can
+        // change between requests because of new messages or deletions.
+        $history = new MessageHistory($this->conversation);
+        $this->canLoadOlder = $older ?? $history->before($oldest->created_at, $oldest->id)->exists();
+        $this->canLoadNewer = $newer ?? $history->after($newest->created_at, $newest->id)->exists();
         $this->canLoadMore = $this->canLoadOlder;
     }
 
@@ -1289,35 +1268,38 @@ class Chat extends Component
             return;
         }
 
-        $messages = $this->conversation->messages()
-            ->with($this->messageRelations())
-            ->orderBy('created_at', 'desc')
-            ->orderBy('id', 'desc')
-            ->take($this->chunk)
-            ->get()
-            ->reverse();
+        $page = $this->conversation->messages()
+            ->orderByDesc('created_at')
+            ->orderByDesc('id')
+            ->take($this->chunk + 1)
+            ->get();
 
+        $messages = $page->take($this->chunk)->reverse();
         $this->setLoadedMessagesFromFlat($messages);
         $this->syncCursorsFromFlat($messages);
-        $this->syncCanLoadFlags();
+        $this->syncCanLoadFlags(older: $page->count() > $this->chunk, newer: false);
     }
 
-    /**
-     * Hydrate conversations in Livewire.
-     *
-     * This method is triggered during Livewire hydration to ensure that
-     * loadedMessages relationships are eagerloaded during state change
-     *
-     * @return void
-     */
+    /** Restore all date buckets together. Only the final visible window needs its relations. */
     public function hydrateLoadedMessages()
     {
         $this->loadedMessages = collect($this->loadedMessages)
             ->map(fn ($group) => new EloquentCollection(collect($group)->filter()->values()->all()))
             ->filter(fn (EloquentCollection $group) => $group->isNotEmpty());
 
-        // One load for all days, not one per day. The groups hold the same instances.
-        (new EloquentCollection($this->flattenLoadedMessages()->all()))->loadMissing($this->messageRelations());
+        // Host actions may read relationships before the package view is composed.
+        if (static::class !== self::class) {
+            $this->loadWindowRelations();
+        }
+    }
+
+    private function loadWindowRelations(): void
+    {
+        MessageHistory::loadMissing(
+            new EloquentCollection($this->flattenLoadedMessages()->all()),
+            $this->messageRelations(),
+            $this->directParticipants,
+        );
     }
 
     /**
@@ -1328,13 +1310,7 @@ class Chat extends Component
      */
     protected function messageRelations(): array
     {
-        $relations = ['participant.participantable', 'parent.participant.participantable', 'parent.attachment', 'attachment'];
-
-        if ($this->panel()?->hasMessageReactions()) {
-            $relations[] = 'reactions.participant.participantable';
-        }
-
-        return $relations;
+        return MessageHistory::relations($this->panel()?->hasMessageReactions() ?? false);
     }
 
     // Method to remove method from collection
@@ -1362,47 +1338,55 @@ class Chat extends Component
         }
     }
 
-    // used to broadcast message sent to receiver
+    /** A pending recipient has no participant row for the notification job to find. */
+    private function notifyPendingRecipient(Message $message): bool
+    {
+        $conversation = $this->conversation;
+        if (! $conversation->isPrivate()) {
+            return false;
+        }
+
+        // Preserve host overrides and a previously loaded request collection.
+        $knownActive = $conversation::class !== Conversation::class || $conversation->relationLoaded('messageRequests')
+            ? $conversation->hasActiveMessageRequest()
+            : null;
+        if ($knownActive === false) {
+            return false;
+        }
+
+        $request = $conversation->pendingMessageRequests()->with('recipient')->first();
+        if ($recipient = $request?->recipient) {
+            broadcast(new NotifyParticipant($recipient, $message, $this->panel()->getId()));
+        }
+
+        return $knownActive ?? ($request !== null);
+    }
+
     protected function dispatchMessageCreatedEvent(Message $message): void
     {
-
-        // Dont dispatch if it is a selfConversation
-
         if ($this->conversation->isSelf()) {
-
             return;
         }
 
-        // send broadcast message only to others
-        // we add try catch to avoid runtime error when broadcasting services are not connected
-        // todo create a job to broadcast multiple messages
         try {
-            // event(new BroadcastMessageEvent($message,$this->conversation));
-
-            // !remove the receiver from the messageCreated and add it to the job instead
-            // !also do not forget to exlude auth user or message owner from particpants
-            // todo: maybe also broadcast for self conversation , incase user is using multiple devices
-            // sleep(3);
             broadcast(new MessageCreated($message, $this->panel()->getId()))->toOthers();
 
-            // notify participants if conversation is NOT self
-            $isSelf = $this->conversation->isSelf();
-            /** @var bool $isSelf */
-            if (! $isSelf) {
-                if ($this->conversation->isPrivate() && $this->conversation->hasActiveMessageRequest()) {
-                    // Recipient is not a participant yet, so NotifyParticipants job would find nobody.
-                    // Fetch the pending request and notify the recipient directly.
-                    $messageRequest = $this->conversation->pendingMessageRequests()->first();
-                    $recipient = $messageRequest?->recipient;
-                    if ($recipient) {
-                        broadcast(new NotifyParticipant($recipient, $message, $this->panel()->getId()));
-                    }
-                } else {
-                    NotifyParticipants::dispatch($this->conversation, $message, $this->panel);
-                }
+            if ($this->notifyPendingRecipient($message)) {
+                return;
             }
-        } catch (\Throwable $th) {
 
+            // Share the freshly authorized sender across a multi-file send.
+            // Keep any relationship provided by a host model or observer.
+            $sender = $this->authParticipant;
+            if ($message::class === Message::class && ! $message->relationLoaded('participant')
+                && $sender instanceof Participant && $sender::class === Participant::class
+                && $sender->getKey() === $message->participant_id
+                && $sender->conversation_id === $message->conversation_id) {
+                $message->setRelation('participant', $sender);
+            }
+
+            NotifyParticipants::dispatch($this->conversation, $message, $this->panel);
+        } catch (\Throwable $th) {
             Log::error($th->getMessage());
         }
     }
@@ -1475,47 +1459,18 @@ class Chat extends Component
         }
 
         /** @var Message $anchor */
-        $anchor = $this->conversation->messages()
-            ->with($this->messageRelations())
-            ->whereKey($messageId)
-            ->firstOrFail();
+        $anchor = $this->conversation->messages()->whereKey($messageId)->firstOrFail();
+        $history = new MessageHistory($this->conversation);
+        $before = $history->before($anchor->created_at, $anchor->id)
+            ->orderByDesc('created_at')->orderByDesc('id')->take($this->chunk + 1)->get();
+        $after = $history->after($anchor->created_at, $anchor->id)
+            ->orderBy('created_at')->orderBy('id')->take($this->chunk + 1)->get();
 
-        $before = $this->conversation->messages()
-            ->with($this->messageRelations())
-            ->where(function (Builder $query) use ($anchor): void {
-                $query->where('created_at', '<', $anchor->created_at)
-                    ->orWhere(function (Builder $query) use ($anchor): void {
-                        $query->where('created_at', '=', $anchor->created_at)
-                            ->where('id', '<', $anchor->id);
-                    });
-            })
-            ->orderBy('created_at', 'desc')
-            ->orderBy('id', 'desc')
-            ->take($this->chunk)
-            ->get()
-            ->reverse();
-
-        $after = $this->conversation->messages()
-            ->with($this->messageRelations())
-            ->where(function (Builder $query) use ($anchor): void {
-                $query->where('created_at', '>', $anchor->created_at)
-                    ->orWhere(function (Builder $query) use ($anchor): void {
-                        $query->where('created_at', '=', $anchor->created_at)
-                            ->where('id', '>', $anchor->id);
-                    });
-            })
-            ->orderBy('created_at', 'asc')
-            ->orderBy('id', 'asc')
-            ->take($this->chunk)
-            ->get();
-
-        $messages = $before->concat([$anchor])->concat($after);
-
+        $messages = $before->take($this->chunk)->reverse()->concat([$anchor])->concat($after->take($this->chunk));
         $this->anchorId = $anchor->id;
-
         $this->setLoadedMessagesFromFlat($messages);
         $this->syncCursorsFromFlat($messages);
-        $this->syncCanLoadFlags();
+        $this->syncCanLoadFlags(older: $before->count() > $this->chunk, newer: $after->count() > $this->chunk);
 
         $this->dispatch('scroll-to-message', id: $anchor->id);
     }
@@ -1530,34 +1485,14 @@ class Chat extends Component
             return;
         }
 
-        $older = $this->conversation->messages()
-            ->with($this->messageRelations())
-            ->where(function (Builder $query): void {
-                $query->where('created_at', '<', $this->olderCreatedAt)
-                    ->orWhere(function (Builder $query): void {
-                        $query->where('created_at', '=', $this->olderCreatedAt)
-                            ->where('id', '<', $this->olderId);
-                    });
-            })
-            ->orderBy('created_at', 'desc')
-            ->orderBy('id', 'desc')
-            ->take($this->chunk)
-            ->get()
-            ->reverse();
+        $page = (new MessageHistory($this->conversation))->before($this->olderCreatedAt, $this->olderId)
+            ->orderByDesc('created_at')->orderByDesc('id')->take($this->chunk + 1)->get();
 
-        if ($older->isEmpty()) {
-            $this->canLoadOlder = false;
-            $this->canLoadMore = false;
-            $this->dispatch('older-loaded');
-
-            return;
+        if ($page->isNotEmpty()) {
+            $this->prependLoadedMessages($page->take($this->chunk)->reverse());
+            $this->syncCursorsFromFlat($this->flattenLoadedMessages());
         }
-
-        $this->prependLoadedMessages($older);
-
-        $flat = $this->flattenLoadedMessages();
-        $this->syncCursorsFromFlat($flat);
-        $this->syncCanLoadFlags();
+        $this->syncCanLoadFlags(older: $page->count() > $this->chunk);
         $this->dispatch('older-loaded');
     }
 
@@ -1571,31 +1506,18 @@ class Chat extends Component
             return;
         }
 
-        $newer = $this->conversation->messages()
-            ->with($this->messageRelations())
-            ->where(function (Builder $query): void {
-                $query->where('created_at', '>', $this->newerCreatedAt)
-                    ->orWhere(function (Builder $query): void {
-                        $query->where('created_at', '=', $this->newerCreatedAt)
-                            ->where('id', '>', $this->newerId);
-                    });
-            })
-            ->orderBy('created_at', 'asc')
-            ->orderBy('id', 'asc')
-            ->take($this->chunk)
-            ->get();
+        $page = (new MessageHistory($this->conversation))->after($this->newerCreatedAt, $this->newerId)
+            ->orderBy('created_at')->orderBy('id')->take($this->chunk + 1)->get();
 
-        if ($newer->isEmpty()) {
-            $this->canLoadNewer = false;
+        if ($page->isEmpty()) {
+            $this->syncCanLoadFlags(newer: false);
 
             return;
         }
 
-        $this->appendLoadedMessages($newer);
-
-        $flat = $this->flattenLoadedMessages();
-        $this->syncCursorsFromFlat($flat);
-        $this->syncCanLoadFlags();
+        $this->appendLoadedMessages($page->take($this->chunk));
+        $this->syncCursorsFromFlat($this->flattenLoadedMessages());
+        $this->syncCanLoadFlags(newer: $page->count() > $this->chunk);
 
         // The newest message is on screen now.
         if (! $this->canLoadNewer) {
@@ -1685,9 +1607,11 @@ class Chat extends Component
             }
 
             $this->conversation->load($relations);
-            $participants = $this->conversation->participants();
-
-            $this->authParticipant = $participants->whereParticipantable($this->auth)->first();
+            if (static::class === self::class && $this->conversation::class === Conversation::class
+                && Wirechat::participantModelClass() === Participant::class && Wirechat::messageModelClass() === Message::class) {
+                $this->directParticipants = $this->conversation->getRelation('participants');
+            }
+            $this->authParticipant = $this->conversation->participant($this->auth);
 
             $this->receiverParticipant = $this->conversation->peerParticipant($this->auth);
 
@@ -2045,10 +1969,14 @@ class Chat extends Component
         // The user may have been removed since the last request. A deleted
         // conversation is left to the action: a dismissed request redirects itself.
         $this->initializePanel($this->panel);
-        $conversation = Wirechat::conversationModelClass()::find($this->conversationId);
+        $conversation = Wirechat::conversationModelClass()::query()->useWritePdo()->find($this->conversationId);
 
         if ($conversation && ! Access::viewChat($this->auth, $conversation)) {
             $this->restoreAccessibleConversation();
+        } elseif ($conversation && $this->conversation instanceof Conversation && $conversation::class === $this->conversation::class) {
+            // Reuse the freshly authorized instance instead of resolving the
+            // Livewire model proxy a second time during the same update.
+            $this->conversation = $conversation;
         }
     }
 
@@ -2064,6 +1992,10 @@ class Chat extends Component
     /** @see ComponentViewData */
     protected function wirechatViewData(array $data): array
     {
+        // Batch restored messages, replies and the new page once, across all
+        // days. Renderless downloads do not need the message graph.
+        $this->loadWindowRelations();
+
         return ['hasEmojiPicker' => $this->panel()->hasEmojiPicker()];
     }
 
@@ -2132,14 +2064,14 @@ class Chat extends Component
         }
 
         // The header's rule: nothing to review while approval is off.
-        $count = $group->requiresInviteApproval() ? $group->pendingJoinRequests()->count() : 0;
+        [$count, $latestId] = $group->requiresInviteApproval() ? $group->pendingJoinRequestSummary() : [0, 0];
 
         $this->dispatch(
             'wirechat-join-requests-banner-updated',
             conversationId: $this->conversation->id,
             count: $count,
             summary: trans_choice('wirechat::chat.group.join.requests.labels.summary', $count, ['count' => $count]),
-            latestRequestId: $count > 0 ? $group->pendingJoinRequests()->latest('id')->value('id') : 0,
+            latestRequestId: $latestId,
         );
     }
 }

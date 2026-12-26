@@ -276,10 +276,7 @@ class Requests extends ModalComponent
     protected function refreshSurfaces(): void
     {
         $this->dispatch('refreshGroupInfo')->to(Info::class);
-        $pendingCount = $this->group->pendingJoinRequests()->count();
-        $latestRequestId = $pendingCount > 0
-            ? $this->group->pendingJoinRequests()->latest('id')->value('id')
-            : 0;
+        [$pendingCount, $latestRequestId] = $this->group->pendingJoinRequestSummary();
 
         $this->dispatch(
             'wirechat-join-requests-banner-updated',
@@ -292,35 +289,27 @@ class Requests extends ModalComponent
 
     protected function syncLoadedRequests(): void
     {
-        $currentPendingIds = $this->group->pendingJoinRequests()
-            ->whereKey($this->loadedRequestIds)
-            ->pluck('id')
-            ->all();
-
-        $this->loadedRequestIds = array_values(array_map(intval(...), $currentPendingIds));
-
-        while (count($this->loadedRequestIds) < $this->visibleRequestCount) {
-            $missingCount = $this->visibleRequestCount - count($this->loadedRequestIds);
-
-            $nextRequestIds = $this->pendingRequestsQuery()
-                ->when($this->loadedRequestIds !== [], fn ($query) => $query->whereNotIn('id', $this->loadedRequestIds))
-                ->limit($missingCount)
+        // Eloquent pluck hydrates a model for each cast ID. A host model
+        // or query override may rely on that cast or an afterQuery hook.
+        $plainIds = static::class === self::class && Wirechat::joinRequestModelClass() === JoinRequest::class;
+        if ($this->loadedRequestIds !== []) {
+            $current = $this->group->pendingJoinRequests()->whereKey($this->loadedRequestIds);
+            $this->loadedRequestIds = ($plainIds ? $current->toBase() : $current)
                 ->pluck('id')
+                ->map(fn ($id) => (int) $id)
                 ->all();
-
-            if ($nextRequestIds === []) {
-                break;
-            }
-
-            $this->loadedRequestIds = array_values(array_unique([
-                ...$this->loadedRequestIds,
-                ...array_map(intval(...), $nextRequestIds),
-            ]));
         }
 
-        $this->hasMoreRequests = $this->pendingRequestsQuery()
+        // Refill gaps after a review. The extra id answers hasMoreRequests
+        // without hydrating a requester or issuing a separate existence check.
+        $missing = max(0, $this->visibleRequestCount - count($this->loadedRequestIds));
+        $next = $this->pendingRequestsQuery()
             ->when($this->loadedRequestIds !== [], fn ($query) => $query->whereNotIn('id', $this->loadedRequestIds))
-            ->exists();
+            ->limit($missing + 1);
+        $ids = ($plainIds ? $next->toBase() : $next)->pluck('id');
+
+        $this->hasMoreRequests = $ids->count() > $missing;
+        $this->loadedRequestIds = [...$this->loadedRequestIds, ...$ids->take($missing)->map(fn ($id) => (int) $id)->all()];
     }
 
     #[\Override]

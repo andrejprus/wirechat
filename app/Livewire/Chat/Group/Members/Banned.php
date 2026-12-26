@@ -3,7 +3,6 @@
 namespace Wirechat\Wirechat\Livewire\Chat\Group\Members;
 
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
-use Illuminate\Support\Facades\Schema;
 use Livewire\Attributes\Locked;
 use Wirechat\Wirechat\Enums\Actions;
 use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
@@ -12,9 +11,9 @@ use Wirechat\Wirechat\Livewire\Concerns\ReauthorizesDialog;
 use Wirechat\Wirechat\Livewire\Concerns\ReceivesLiveUpdates;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Participant;
+use Wirechat\Wirechat\Queries\ParticipantSearch;
 use Wirechat\Wirechat\Support\Access;
 use Wirechat\Wirechat\Support\Enums\ToastType;
-use Wirechat\Wirechat\Support\Like;
 
 class Banned extends ModalComponent
 {
@@ -105,8 +104,6 @@ class Banned extends ModalComponent
 
     protected function loadBannedMembers(): void
     {
-        $searchableFields = $this->panel()->getSearchableAttributes();
-        $columnCache = [];
 
         $this->bannedMembers = $this->conversation->participants()
             ->withoutGlobalScopes()
@@ -114,20 +111,9 @@ class Banned extends ModalComponent
             ->whereHas('actions', function ($query) {
                 $query->whereIn('type', Actions::bannedValues());
             })
-            ->when(filled($this->search), function ($query) use ($searchableFields, &$columnCache) {
-                $query->whereHas('participantable', function ($query2) use ($searchableFields, &$columnCache) {
-                    $query2->where(function ($query3) use ($searchableFields, &$columnCache) {
-                        $table = $query3->getModel()->getTable();
-
-                        foreach ($searchableFields as $field) {
-                            $columnCache[$table] ??= Schema::getColumnListing($table);
-
-                            if (in_array($field, $columnCache[$table])) {
-                                Like::orWhereContains($query3, $field, (string) $this->search);
-                            }
-                        }
-                    });
-                });
+            ->when(filled($this->search), function ($query) {
+                $search = new ParticipantSearch($this->panel()->getSearchableAttributes(), (string) $this->search);
+                $query->whereHas('participantable', $search->apply(...));
             })
             ->latest('updated_at')
             ->get()

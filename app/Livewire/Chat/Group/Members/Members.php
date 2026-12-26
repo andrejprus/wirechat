@@ -4,7 +4,6 @@ namespace Wirechat\Wirechat\Livewire\Chat\Group\Members;
 
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Facades\Schema;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\On;
 use Livewire\WithFileUploads;
@@ -19,9 +18,9 @@ use Wirechat\Wirechat\Livewire\Concerns\ReceivesLiveUpdates;
 use Wirechat\Wirechat\Livewire\Concerns\Widget;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Participant;
+use Wirechat\Wirechat\Queries\ParticipantSearch;
 use Wirechat\Wirechat\Support\Access;
 use Wirechat\Wirechat\Support\Enums\ToastType;
-use Wirechat\Wirechat\Support\Like;
 use Wirechat\Wirechat\View\Composers\ComponentViewData;
 
 #[On('refresh')]
@@ -178,8 +177,6 @@ class Members extends ModalComponent
     protected function loadParticipants(): int
     {
 
-        $searchableFields = $this->panel()->getSearchableAttributes();
-        $columnCache = []; // Initialize cache for column checks
         // An Eloquent collection, so Livewire restores it with one query.
         $this->participants ??= new EloquentCollection;
 
@@ -187,23 +184,12 @@ class Members extends ModalComponent
 
         // Leaving out the loaded members, not skipping by offset: members who left
         // or changed role since the last page would shift the offsets.
+        // render() resolves accounts for both the restored and the new rows.
         $additionalParticipants = $this->conversation->participants()
-            ->with('participantable')
             ->when($beforeCount > 0, fn ($query) => $query->whereKeyNot(collect($this->participants)->map->getKey()->all()))
-            ->when(filled($this->search), function ($query) use ($searchableFields, &$columnCache) {
-                $query->whereHas('participantable', function ($query2) use ($searchableFields, &$columnCache) {
-                    $query2->where(function ($query3) use ($searchableFields, &$columnCache) {
-                        $table = $query3->getModel()->getTable();
-
-                        foreach ($searchableFields as $field) {
-                            $columnCache[$table] ??= Schema::getColumnListing($table);
-
-                            if (in_array($field, $columnCache[$table])) {
-                                Like::orWhereContains($query3, $field, (string) $this->search);
-                            }
-                        }
-                    });
-                });
+            ->when(filled($this->search), function ($query) {
+                $search = new ParticipantSearch($this->panel()->getSearchableAttributes(), (string) $this->search);
+                $query->whereHas('participantable', $search->apply(...));
             })
             ->orderByRaw('
             CASE role

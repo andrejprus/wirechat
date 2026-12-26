@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
 use Wirechat\Wirechat\Enums\ConversationType;
 use Wirechat\Wirechat\Facades\Wirechat;
+use Wirechat\Wirechat\Models\Participant;
 use Wirechat\Wirechat\Support\Enums\ToastType;
 use Wirechat\Wirechat\Support\MorphPairs;
 
@@ -92,6 +93,16 @@ trait ProtectsGroupAddPrivacy
         }
     }
 
+    /** Recheck a locked selection on submission, after Livewire restores its models. */
+    private function loadSelectionPrivacy(): void
+    {
+        $members = collect($this->selectedMembers)->filter(fn ($member) => $member instanceof Model);
+        foreach ($members->chunk(250) as $batch) {
+            $this->loadGroupAddSettings($batch);
+            $this->loadGroupContacts($batch);
+        }
+    }
+
     /**
      * With message requests on, only people the user already shares a private
      * chat with can be added. Everyone else joins through an invite link.
@@ -154,7 +165,8 @@ trait ProtectsGroupAddPrivacy
         $contacts = $participants::withoutGlobalScopes()->whereIn('conversation_id', $shared);
         MorphPairs::constrain($contacts, $unknown, 'participantable');
 
-        $contacts->get(['participantable_type', 'participantable_id'])
+        $query = $participants === Participant::class ? $contacts->toBase() : $contacts;
+        $query->get(['participantable_type', 'participantable_id'])
             ->each(function ($participant): void {
                 $this->groupContacts[$this->groupContactKey($participant->participantable_type, $participant->participantable_id)] = true;
             });

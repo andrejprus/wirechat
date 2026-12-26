@@ -1,0 +1,153 @@
+<?php
+
+return [
+    'labels' => [
+        'heading' => 'Keskustelut',
+        'no_conversations_yet' => 'Sinulla ei vielä ole keskusteluja. Aloita uusi keskustelu, kun haluat.',
+        'no_conversations_found' => 'Keskusteluja ei löytynyt.',
+        'you' => 'Sinä',
+        'attachment' => 'Liite',
+        'now' => 'Nyt',
+        'load_more' => 'Lataa lisää',
+    ],
+
+    'inputs' => [
+        'search' => [
+            'label' => 'Hae keskusteluja',
+            'placeholder' => 'Hae',
+        ],
+    ],
+
+    'requests' => [
+        'heading' => 'Viestipyynnöt',
+        'actions' => [
+            'open' => [
+                'label' => 'Pyynnöt',
+            ],
+            'close' => [
+                'label' => 'Sulje pyynnöt',
+            ],
+        ],
+        'labels' => [
+            'description' => 'Tarkista saapuneet pyynnöt ja seuraa lähettämiesi pyyntöjen tilaa.',
+            'incoming' => 'Saapuneet',
+            'outgoing' => 'Lähetetyt',
+            'pending' => 'Odottaa vastausta',
+            'no_message' => 'Ei vielä viestejä',
+            'empty_state' => 'Sinulla ei ole aktiivisia viestipyyntöjä.',
+            'incoming_empty_state' => 'Sinulla ei ole saapuneita viestipyyntöjä.',
+            'outgoing_empty_state' => 'Yksikään lähettämistäsi viestipyynnöistä ei odota vastausta.',
+        ],
+    ],
+
+    'settings' => [
+        'search' => [
+            'placeholder' => 'Hae asetuksista',
+            'empty' => 'Asetuksia ei löytynyt',
+            'clear' => 'Tyhjennä haku',
+        ],
+        'edit_profile' => 'Muokkaa profiilia',
+        'appearance' => [
+            'heading' => 'Ulkoasu',
+            'system' => 'Järjestelmä',
+            'light' => 'Vaalea',
+            'dark' => 'Tumma',
+        ],
+        'heading' => 'Asetukset',
+        'actions' => [
+            'open' => [
+                'label' => 'Asetukset',
+            ],
+            'close' => [
+                'label' => 'Sulje asetukset',
+            ],
+            'back' => [
+                'label' => 'Takaisin',
+            ],
+        ],
+        'labels' => [
+            'profile' => 'Profiili',
+        ],
+        'general' => [
+            'heading' => 'Yleiset',
+            'profile' => [
+                'description' => 'Profiilisi sovelluksessa :app.',
+            ],
+        ],
+        'options' => [
+            'notifications' => [
+                'label' => 'Ilmoitukset',
+                'description' => 'Viestit, ryhmät, esikatselut ja ääni',
+            ],
+            'security_privacy' => [
+                'label' => 'Turvallisuus ja yksityisyys',
+                'description' => 'Ryhmät ja lukukuittaukset',
+            ],
+        ],
+        'notifications' => [
+            'heading' => 'Ilmoitukset',
+            'description' => 'Valitse, miten :app ilmoittaa sinulle uusista tapahtumista.',
+            'options' => [
+                'enabled' => [
+                    'label' => 'Salli ilmoitukset',
+                    'description' => 'Näytä ilmoitukset uusista viesteistä.',
+                ],
+                'messages' => [
+                    'label' => 'Viestit',
+                    'description' => 'Ilmoita uusista yksityisviesteistä.',
+                ],
+                'groups' => [
+                    'label' => 'Ryhmät',
+                    'description' => 'Ilmoita ryhmien uusista tapahtumista.',
+                ],
+                'previews' => [
+                    'label' => 'Näytä esikatselut',
+                    'description' => 'Näytä viestin alku ilmoituksessa.',
+                ],
+                'sound' => [
+                    'label' => 'Ääni',
+                    'description' => 'Käytä ääntä ja värinää uusissa ilmoituksissa.',
+                ],
+            ],
+            'preview_disabled' => [
+                'private_title' => 'Uusi viesti',
+                'private_body' => ':sender lähetti sinulle viestin',
+                'group_body' => ':sender lähetti viestin',
+            ],
+        ],
+        'security_privacy' => [
+            'heading' => 'Turvallisuus ja yksityisyys',
+            'description' => 'Määritä yksityisyysasetuksissa, miten muut käyttäjät voivat olla sinuun yhteydessä.',
+            'options' => [
+                'groups' => [
+                    'label' => 'Ryhmät',
+                    'description' => 'Valitse, kuka saa lisätä sinut ryhmiin.',
+                ],
+            ],
+            'groups' => [
+                'heading' => 'Ryhmät',
+                'options' => [
+                    'add_me' => [
+                        'label' => 'Salli muiden lisätä minut ryhmiin',
+                        'description' => 'Kun asetus on pois päältä, muut eivät löydä sinua etsiessään uusia ryhmän jäseniä eivätkä voi lisätä sinua ryhmiin sovelluksessa :app.',
+                    ],
+                ],
+            ],
+            'read_receipts' => [
+                'heading' => 'Lukukuittaukset',
+                'options' => [
+                    'share' => [
+                        'label' => 'Jaa, milloin viimeksi luin keskustelun',
+                        'description' => 'Kun asetus on pois päältä, :app ei välitä muille tietoa siitä, milloin viimeksi luit keskustelun. Asetus ei vaikuta omien lukemattomien viestiesi määrään.',
+                    ],
+                ],
+            ],
+        ],
+    ],
+
+    'actions' => [
+        'new_group' => [
+            'label' => 'Uusi ryhmä',
+        ],
+    ],
+];

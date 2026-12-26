@@ -1,80 +1,116 @@
-<div class="flex min-h-full flex-col bg-zinc-50 text-zinc-900 dark:bg-zinc-900 dark:text-zinc-100">
-    <header class="sticky top-0 z-10 border-b border-zinc-200 bg-zinc-50/95 px-4 py-3 backdrop-blur dark:border-zinc-800 dark:bg-zinc-900/95">
-        <div class="flex items-center justify-between gap-3">
-            <h2 data-wc-dialog-title id="wc-title-{{ $this->getId() }}" class="truncate text-left text-lg font-semibold" dusk="settings-heading">
-                {{ __('wirechat::chats.settings.heading') }}
-            </h2>
+<div class="wc-settings-page"
+    x-data="{
+        query: '',
+        normalize(value) {
+            return value.trim().toLocaleLowerCase(document.documentElement.lang.split(/[-_]/)[0] || undefined)
+                .normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+        },
+        get term() { return this.normalize(this.query) },
+        matches(item) { return this.normalize(item.dataset.wcSearch).includes(this.term) },
+        get firstMatch() {
+            return [...this.$root.querySelectorAll('[data-wc-search]')].find(item => this.matches(item));
+        },
+        openMatch() {
+            if (!this.term || !this.firstMatch) return;
+            if (this.firstMatch.tagName === 'BUTTON') this.firstMatch.click();
+            else this.firstMatch.querySelector('select')?.focus();
+        },
+        clearSearch() {
+            this.query = '';
+            this.$refs.search.focus();
+        }
+    }"
+    x-on:keydown.escape="if (query) { $event.stopPropagation(); clearSearch() }"
+    @isset ($profileEditor)
+        x-on:wc-profile-updated.window="$wire.$refresh()"
+    @endisset
+>
+    <x-wirechat::settings-header :home="true" :title="__('wirechat::chats.settings.heading')"
+        :title-id="'wc-title-'.$this->getId()" dusk="settings-heading" />
 
-            <button
-                type="button"
-                x-on:click="Livewire.dispatch('closeChatListDrawer')"
-                class="inline-flex size-9 items-center justify-center rounded-full border border-zinc-200 text-zinc-500 transition hover:bg-zinc-100 hover:text-zinc-900 dark:border-zinc-700 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
-                aria-label="{{ __('wirechat::chats.settings.actions.close.label') }}"
-            >
-                <x-wirechat::icons.x class="size-5" />
-            </button>
-        </div>
-    </header>
+    <div class="mx-4 mb-2 flex shrink-0 items-center gap-2 rounded-xl bg-white px-3 text-zinc-500 focus-within:ring-2 focus-within:ring-primary-500 dark:bg-zinc-900 dark:text-zinc-400" role="search">
+        <x-wirechat::settings-icon name="search" />
+        <input x-ref="search" x-model="query" type="text" role="searchbox" dusk="settings-search"
+            x-on:keydown.enter="if (!$event.isComposing) { $event.preventDefault(); openMatch() }"
+            autocomplete="off" spellcheck="false"
+            class="h-11 min-w-0 flex-1 border-0 bg-transparent p-0 text-base text-zinc-900 placeholder:text-zinc-500 focus:ring-0 focus:outline-none dark:text-zinc-100 dark:placeholder:text-zinc-400"
+            placeholder="{{ __('wirechat::chats.settings.search.placeholder') }}"
+            aria-label="{{ __('wirechat::chats.settings.search.placeholder') }}">
+        <button type="button" x-cloak x-show="query" x-on:click="clearSearch()" dusk="settings-search-clear"
+            class="-me-2 flex size-9 items-center justify-center rounded-full hover:bg-zinc-100 dark:hover:bg-zinc-800"
+            aria-label="{{ __('wirechat::chats.settings.search.clear') }}">
+            <x-wirechat::icons.x class="size-4" />
+        </button>
+    </div>
 
-    <main class="flex-1 overflow-y-auto px-4 py-5">
-        <section class="space-y-3" aria-labelledby="settings-general-heading">
-            <h2 id="settings-general-heading" dusk="settings-general-heading" class="text-xs font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
-                {{ __('wirechat::chats.settings.general.heading') }}
-            </h2>
-
-            <div class="flex items-center gap-3 text-left">
-                <x-wirechat::avatar :src="data_get(auth()->user(), 'wirechat_avatar_url')" class="size-14 shrink-0" />
-                <div class="min-w-0">
-                    <h3 class="truncate text-base font-semibold text-zinc-900 dark:text-zinc-100">
-                        {{ data_get(auth()->user(), 'wirechat_name') ?? data_get(auth()->user(), 'name') ?? __('wirechat::chats.settings.labels.profile') }}
-                    </h3>
-                    @if (filled(data_get(auth()->user(), 'wirechat_subtitle')))
-                        <p class="mt-1 truncate text-sm text-zinc-500 dark:text-zinc-400">
-                            {{ data_get(auth()->user(), 'wirechat_subtitle') }}
-                        </p>
+    <div class="wc-settings-body" x-init="$watch('query', () => $el.scrollTop = 0)">
+        <div x-show="!term" class="wc-settings-profile flex flex-col items-center gap-2 pt-3 pb-4 text-center">
+            <div class="relative shrink-0">
+                <div class="wc-settings-picture relative grid size-20 place-items-center overflow-hidden rounded-full bg-linear-to-br from-sky-400 to-blue-600 text-[28px] font-semibold text-white" aria-hidden="true">
+                    {{ $initials }}
+                    @if (filled($profileAvatar))
+                        <img src="{{ $profileAvatar }}" alt="" class="absolute inset-0 size-full object-cover" x-on:error="$el.hidden = true">
                     @endif
                 </div>
+                @isset ($profileEditor)
+                    <x-wirechat::actions.open-chats-drawer :component="$profileEditor" :widget="$this->isWidget()" :panel="$this->panel"
+                        class="absolute -end-1 -bottom-1">
+                        <button type="button" dusk="settings-edit-profile" class="wc-settings-edit grid size-9 place-items-center rounded-full border-[3px] border-zinc-100 bg-primary-600 text-white transition-colors hover:bg-primary-700 dark:border-zinc-950"
+                            aria-label="{{ __('wirechat::chats.settings.edit_profile') }}">
+                            <x-wirechat::settings-icon name="edit" class="size-4" />
+                        </button>
+                    </x-wirechat::actions.open-chats-drawer>
+                @endisset
             </div>
-        </section>
-
-        <section class="mt-7" aria-label="{{ __('wirechat::chats.settings.heading') }}">
-            <div class="divide-y divide-zinc-200 dark:divide-zinc-800">
-                <x-wirechat::actions.open-chats-drawer component="wirechat.chats.settings.notifications" widget="{{ $this->isWidget() }}" panel="{{ $this->panel }}" class="block">
-                    <button
-                        type="button"
-                        dusk="settings-option-notifications"
-                        class="flex w-full items-center justify-between gap-4 py-4 text-left"
-                    >
-                        <span class="min-w-0">
-                            <span class="block text-sm font-semibold text-zinc-900 dark:text-zinc-100">
-                                {{ __('wirechat::chats.settings.options.notifications.label') }}
-                            </span>
-                            <span class="mt-1 block text-sm text-zinc-500 dark:text-zinc-400">
-                                {{ __('wirechat::chats.settings.options.notifications.description') }}
-                            </span>
-                        </span>
-                        <x-wirechat::icons.chevron-right class="size-5 shrink-0 text-zinc-400 dark:text-zinc-500" />
-                    </button>
-                </x-wirechat::actions.open-chats-drawer>
-
-                <x-wirechat::actions.open-chats-drawer component="wirechat.chats.settings.security-privacy" widget="{{ $this->isWidget() }}" panel="{{ $this->panel }}" class="block">
-                    <button
-                        type="button"
-                        dusk="settings-option-security-privacy"
-                        class="flex w-full items-center justify-between gap-4 py-4 text-left"
-                    >
-                        <span class="min-w-0">
-                            <span class="block text-sm font-semibold text-zinc-900 dark:text-zinc-100">
-                                {{ __('wirechat::chats.settings.options.security_privacy.label') }}
-                            </span>
-                            <span class="mt-1 block text-sm text-zinc-500 dark:text-zinc-400">
-                                {{ __('wirechat::chats.settings.options.security_privacy.description') }}
-                            </span>
-                        </span>
-                        <x-wirechat::icons.chevron-right class="size-5 shrink-0 text-zinc-400 dark:text-zinc-500" />
-                    </button>
-                </x-wirechat::actions.open-chats-drawer>
+            <div class="min-w-0 max-w-full">
+                <h3 class="text-xl leading-6 font-semibold" dusk="settings-name" dir="auto">{{ $profileName }}</h3>
+                @if (filled($profileSubtitle))
+                    <p class="mt-0.5 text-sm text-zinc-600 dark:text-zinc-400" dir="auto">{{ $profileSubtitle }}</p>
+                @endif
             </div>
-        </section>
-    </main>
+        </div>
+
+        <h3 class="wc-settings-label" dusk="settings-general-heading" x-show="!term">
+            {{ __('wirechat::chats.settings.general.heading') }}
+        </h3>
+        <div class="wc-settings-group wc-settings-list">
+            @isset ($profileEditor)
+                <x-wirechat::actions.open-chats-drawer :component="$profileEditor" :widget="$this->isWidget()" :panel="$this->panel"
+                    x-cloak x-show="term && matches($el.firstElementChild)">
+                    <x-wirechat::settings-link icon="edit" dusk="settings-result-profile"
+                        :label="__('wirechat::chats.settings.edit_profile')" :keywords="$profileKeywords ?? ''" :description="$profileName" />
+                </x-wirechat::actions.open-chats-drawer>
+            @endisset
+            @foreach ($sections as $key => $section)
+                <x-wirechat::actions.open-chats-drawer :component="$section['component']" :widget="$this->isWidget()" :panel="$this->panel"
+                    x-show="!term || matches($el.firstElementChild)">
+                    <x-wirechat::settings-link :icon="$section['icon']" dusk="settings-option-{{ str_replace('_', '-', $key) }}"
+                        :label="__('wirechat::chats.settings.options.'.$key.'.label')"
+                        :description="__('wirechat::chats.settings.options.'.$key.'.description')" />
+                </x-wirechat::actions.open-chats-drawer>
+                @foreach ($section['items'] as $setting => $label)
+                    <x-wirechat::actions.open-chats-drawer :component="$section['component']" :widget="$this->isWidget()" :panel="$this->panel"
+                        :focus-setting="$setting" x-cloak x-show="term && matches($el.firstElementChild)">
+                        <x-wirechat::settings-link :icon="$section['icon']" dusk="settings-result-{{ $setting }}"
+                            :label="$label" :keywords="$section['keywords'][$setting] ?? ''"
+                            :description="__('wirechat::chats.settings.options.'.$key.'.label')" />
+                    </x-wirechat::actions.open-chats-drawer>
+                @endforeach
+            @endforeach
+
+            @isset ($preferencesView)
+                @include($preferencesView)
+            @endisset
+        </div>
+
+        <p x-cloak x-show="term && !firstMatch" role="status" dusk="settings-empty" class="px-4 py-12 text-center text-sm text-zinc-600 dark:text-zinc-400">
+            {{ __('wirechat::chats.settings.search.empty') }}
+        </p>
+
+        @isset ($footerView)
+            <div x-show="!term" class="wc-settings-group mt-4">
+                @include($footerView)
+            </div>
+        @endisset
+    </div>
 </div>

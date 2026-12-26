@@ -403,3 +403,141 @@
 
 
 }
+
+/* Only the full-page settings stack covers the viewport. Other drawers stay in the list. */
+#chats-drawer[data-wc-settings-window] {
+    position: fixed;
+    visibility: visible;
+    inset: 0;
+    z-index: 80;
+    display: grid;
+    place-items: center;
+    height: 100dvh;
+    overflow: hidden;
+    pointer-events: auto;
+    background: rgb(16 24 40 / 38%);
+    backdrop-filter: blur(3px);
+}
+
+#chats-drawer[data-wc-settings-window] > div {
+    width: min(28rem, 100% - 2rem);
+    height: min(41rem, 100dvh - 3rem);
+    border-radius: 1.375rem;
+    box-shadow: 0 24px 80px rgb(0 0 0 / 20%), 0 2px 6px rgb(0 0 0 / 8%);
+    overflow: hidden;
+}
+
+[data-wc-settings-window] #chatsdrawer-container {
+    translate: none;
+    transition: opacity 150ms ease-out;
+}
+
+/* During a resize the chat list disappears, but its open dialog must stay accessible. */
+@media (width < 48rem) {
+    [data-wc-chat-list-pane]:has([data-wc-settings-window]) {
+        display: block;
+        position: fixed;
+        inset: 0;
+        z-index: 80;
+        visibility: hidden;
+    }
+}
+
+@media (max-width: 37.5rem) {
+    #chats-drawer[data-wc-settings-window] > div {
+        width: 100%;
+        height: 100%;
+        border-radius: 0;
+        padding-block: env(safe-area-inset-top) env(safe-area-inset-bottom);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #chatsdrawer-container,
+    #chatsdrawer-container > div {
+        transition: none;
+    }
+}
+
+@layer components {
+    .wc-settings-page {
+        @apply flex h-full min-h-0 flex-col bg-zinc-100 text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100;
+        container: wc-settings / size;
+    }
+
+    .wc-settings-body {
+        @apply min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-5;
+        overflow-wrap: anywhere;
+        scrollbar-width: thin;
+    }
+
+    .wc-settings-group {
+        @apply overflow-hidden rounded-2xl bg-white dark:bg-zinc-900;
+    }
+
+    .wc-settings-list > :not(:last-child) > .wc-settings-row::after {
+        content: '';
+        @apply absolute end-0 bottom-0 h-px;
+        background-color: color-mix(in srgb, currentColor 8%, transparent);
+        inset-inline-start: 3.625rem;
+    }
+
+    .wc-settings-label {
+        @apply mb-1.5 px-3 text-[13px] font-semibold text-zinc-600 dark:text-zinc-400;
+    }
+
+    .wc-settings-row {
+        @apply relative flex min-h-14 w-full items-center gap-3 px-3.5 py-3 text-start text-[15px] leading-5 font-semibold;
+    }
+
+    .wc-settings-row small {
+        @apply mt-0.5 block text-[13px] leading-[1.125rem] font-normal text-zinc-600 dark:text-zinc-400;
+    }
+
+    .wc-settings-row:is(button, label):hover {
+        @apply bg-zinc-50 dark:bg-zinc-800;
+    }
+
+    .wc-settings-row:focus-visible,
+    .wc-settings-row:has(:focus-visible),
+    .wc-settings-row[data-wc-setting]:focus {
+        outline: 2px solid var(--wc-brand-primary);
+        outline-offset: -2px;
+        border-radius: 0.75rem;
+    }
+
+    .wc-settings-row[data-wc-setting]:focus-within {
+        @apply bg-primary-50 dark:bg-primary-950;
+    }
+
+    .wc-settings-symbol {
+        @apply inline-flex size-8 shrink-0 items-center justify-center rounded-[0.625rem] text-white;
+    }
+}
+
+/* Preserve space for controls in a short widget or a landscape phone. */
+@container wc-settings (max-height: 36rem) {
+    .wc-settings-profile {
+        flex-direction: row;
+        gap: 1rem;
+        padding: 0.5rem 0.5rem 1rem;
+        text-align: start;
+    }
+
+    .wc-settings-picture {
+        width: 3.5rem;
+        height: 3.5rem;
+        font-size: 1.25rem;
+    }
+
+    .wc-settings-edit {
+        width: 1.875rem;
+        height: 1.875rem;
+        translate: 0.125rem 0.125rem;
+    }
+
+    .wc-settings-row {
+        min-height: 3.25rem;
+        padding-block: 0.625rem;
+    }
+}

@@ -106,12 +106,12 @@ class NotifyParticipants implements ShouldQueue
             Wirechat::participantModelClass()::where('conversation_id', $this->conversation->id)
                 ->withoutParticipantable($this->auth)
                 ->latest('last_active_at') // Prioritize active participants
+                ->orderBy(Wirechat::participantModel()->getQualifiedKeyName())
                 ->chunk(50, function ($participants) use (&$delivered) {
-                    foreach ($participants as $participant) {
-                        if (isset($delivered[$participant->getKey()])) {
-                            continue;
-                        }
+                    $remaining = $participants->reject(fn ($participant) => isset($delivered[$participant->getKey()]));
+                    $remaining->loadMissing('participantable');
 
+                    foreach ($remaining as $participant) {
                         $event = new NotifyParticipant($participant, $this->message, $this->getPanel()->getId());
 
                         if ($event->canNotify()) {

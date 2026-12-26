@@ -23,18 +23,46 @@
 - 2026-12-26 — “WIRECHAT — PHASE 06 / ELOQUENT ORM & DATABASE PERFORMANCE”. Implement measured ORM improvements against the actual working tree, keep package compatibility and prepare evidence for Phase 07.
 - 2026-12-26 — “dobav esio 20 jazikov, i sdelaj vybor jazikov tolko cerex dropdown, gde budut v spiske dropdown flag strany i nativnoje nazvanije jazika”.
 
+- 2026-12-26 — Database follow-up to `58c9b821`. Rebuild the current schema, diagnose the 200,000-message SQLite rollback, check ownership of host indexes, measure overlaps and verify UUID, polymorphic and foreign-key behavior. Keep the v0.6.0 and Phase 01 results in their original context.
+
+- 2026-12-26 — “sdelaj analiz kak sdelano okno nastrojek u telegram, sdelaj plan i realiziruj”. Follow-ups “prodolzaj” twice and “prodolzaj $unlazy”.
+
+## Telegram-inspired settings acceptance
+
+- [ ] Compare the official Telegram Desktop and Web interfaces and record a Wirechat-specific design and implementation plan before editing the interface.
+- [ ] Implement a coherent profile, searchable settings and nested pages, preserving notification and privacy controls, panel access, language dropdown and logout.
+- [ ] Provide an application-only name editor and a persistent system, light or dark appearance choice on supported layouts. Keep account data and host theming isolated.
+- [ ] Verify desktop, phone and embedded widget layout, search, keyboard navigation and return focus, saving, localization, package boundaries and build. Update the guides with verified behavior and remaining limitations.
+
+## Database investigation acceptance
+
+- [x] Inspect the actual package migrations in the current worktree with integer and UUID conversations, including index definitions, child foreign keys and prefix handling.
+- [x] Time index rollbacks separately from a full SQLite teardown. Isolate the slow statement on generated data with 200,000 messages, control experiments and integrity checks.
+- [x] Exercise the two index migrations against pre-existing indexes with identical names or columns, including different definitions, and check what survives rollback.
+- [x] Compare overlapping indexes using plans, index sizes, integrity constraints and write measurements. Do not remove indexes in a host database or change historical migrations during this investigation.
+- [x] Exercise UUID conversations separately from UUID morph IDs on SQLite and available isolated server engines. Record reproducible evidence, limitations and recommendations.
+
+### Database investigation results (2026-12-26)
+
+The [report and measurements](docs/audit/phase-07/README.md) cover the database follow-up. Package migrations and config still match `58c9b821`. The current local SQLite catalog matched a clean integer installation in a read-only comparison. SQLite, PostgreSQL, MySQL and MariaDB each passed the integer and UUID schema round trips with 11 tables, 122 columns, 41 secondary indexes and seven covered child keys. All 32 Eloquent cases agreed on visibility, order and unread counts.
+
+- A full SQLite rollback of 200,000 generated messages finished in 892.93 s. Dropping messages after losing the self-referencing reply lookup took 892.82 s. The last two index migrations alone took 6.30 ms in a separate trial. The third step removed the reaction table.
+- The 63 SQLite ownership cases and targeted server probes confirmed that both down methods can drop same-named host indexes. Both variants of the four-index comparison were measured twice on each server. No application index or historical migration was changed.
+- The upgrade guide now warns about ownership, lock timeouts, SQLite teardown, UUID limitations and unexpected index writes during the morph command preview. Runtime behavior remains unchanged. Future fixes need to protect unowned indexes, make preview read-only and address conversion scope and nullability.
+- Verification passed all six investigation checks and 65 focused tests (402 assertions). A full Pest run with a disposable MySQL transaction test passed 2,002 tests (21,744 assertions). One legacy UUID test is explicitly skipped. Larastan passed for the app and audit PHP. Pint passed for the audit files. The full formatting check reported separate ORM and localization edits in progress.
+
 ## Language selection acceptance
 
-- [ ] Keep all six languages and add twenty complete locales, including account pages, mail and the package translations.
-- [ ] Use only a dropdown showing a country flag and native language name per option on auth screens and in chat settings. Retain the selected locale across requests and validate the allowlist.
-- [ ] Verify keyboard use, responsive layout, session and cookie persistence, translations, placeholders, plural forms and package publishing.
+- [x] Keep all six languages and add twenty complete locales, including account pages, mail and the package translations.
+- [x] Use only a dropdown showing a country flag and native language name per option on auth screens and in chat settings. Retain the selected locale across requests and validate the allowlist.
+- [x] Verify keyboard use, responsive layout, session and cookie persistence, translations, placeholders, plural forms and package publishing.
 
 ## Phase 06 acceptance
 
-- [ ] Verify Testbench isolation before database work. Record a fresh baseline, account for the differences from b93676d8 and keep historical measurements intact.
+- [x] Verify Testbench isolation before database work. Record a fresh baseline, account for the differences from b93676d8 and keep historical measurements intact.
 - [ ] Inventory models, relationships, scopes, SQL, hydration and plans. Measure repeated requests and independently scaled workloads, with no private bindings.
 - [ ] Implement and test justified improvements in listing, history, unread counts, participants, groups, search, requests, invitations, reactions and attachments. Preserve access checks, customization, event and transaction semantics.
-- [ ] Verify strict mode, partial relations, latest visible messages, cursor ties, multiple model types and query budgets in the normal suite.
+- [x] Verify strict mode, partial relations, latest visible messages, cursor ties, multiple model types and query budgets in the normal suite.
 - [ ] Compare all benchmark scenarios, run serial and parallel Pest, Larastan, Pint and supported isolated engine checks. Record limitations, future index candidates and evidence under `docs/audit/phase-06/`. No schema, historical migration, dependency or application data changes.
 
 ## Acceptance criteria

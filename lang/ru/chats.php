@@ -46,6 +46,18 @@ return [
     ],
 
     'settings' => [
+        'search' => [
+            'placeholder' => 'Поиск по настройкам',
+            'empty' => 'Настройки не найдены',
+            'clear' => 'Очистить поиск',
+        ],
+        'edit_profile' => 'Изменить профиль',
+        'appearance' => [
+            'heading' => 'Оформление',
+            'system' => 'Системная',
+            'light' => 'Светлая',
+            'dark' => 'Тёмная',
+        ],
         'heading' => 'Настройки',
         'actions' => [
             'open' => [

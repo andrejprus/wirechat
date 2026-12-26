@@ -98,21 +98,25 @@ class JoinRequest extends Model
         return ['typed_data' => AsTypedColumn::class.':'.JoinRequestData::class.',data'];
     }
 
+    /** @return MorphTo<Model, $this> */
     public function joinable(): MorphTo
     {
         return $this->morphTo();
     }
 
+    /** @return MorphTo<Model, $this> */
     public function requester(): MorphTo
     {
         return $this->morphTo();
     }
 
+    /** @return BelongsTo<Invite, $this> */
     public function invite(): BelongsTo
     {
         return $this->belongsTo(Wirechat::inviteModelClass());
     }
 
+    /** @return MorphTo<Model, $this> */
     public function reviewedBy(): MorphTo
     {
         return $this->morphTo('reviewedBy', 'reviewed_by_type', 'reviewed_by_id');

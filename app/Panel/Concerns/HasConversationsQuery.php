@@ -17,6 +17,11 @@ trait HasConversationsQuery
         return $this;
     }
 
+    public function hasConversationsQueryModifier(): bool
+    {
+        return $this->modifyConversationsQueryCallback !== null;
+    }
+
     public function applyConversationsQueryModifier(Builder $query, ?Model $auth = null): Builder
     {
         if ($this->modifyConversationsQueryCallback === null) {

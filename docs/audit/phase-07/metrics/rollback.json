@@ -1,0 +1,540 @@
+[
+  {
+    "scenario": "full",
+    "messages": 500,
+    "sqlite": "3.45.2",
+    "fk": 1,
+    "reply_count": 0,
+    "indexes_at_drop": [
+      "wirechat_messages_conversation_id_index"
+    ],
+    "drop_plan": [
+      "SCAN wirechat_messages",
+      "SCAN wirechat_messages"
+    ],
+    "total_ms": 31.301,
+    "integrity": "ok",
+    "drop_messages_ms": 16.17
+  },
+  {
+    "scenario": "full",
+    "messages": 1000,
+    "sqlite": "3.45.2",
+    "fk": 1,
+    "reply_count": 0,
+    "indexes_at_drop": [
+      "wirechat_messages_conversation_id_index"
+    ],
+    "drop_plan": [
+      "SCAN wirechat_messages",
+      "SCAN wirechat_messages"
+    ],
+    "total_ms": 75.373,
+    "integrity": "ok",
+    "drop_messages_ms": 61.29
+  },
+  {
+    "scenario": "full",
+    "messages": 2000,
+    "sqlite": "3.45.2",
+    "fk": 1,
+    "reply_count": 0,
+    "indexes_at_drop": [
+      "wirechat_messages_conversation_id_index"
+    ],
+    "drop_plan": [
+      "SCAN wirechat_messages",
+      "SCAN wirechat_messages"
+    ],
+    "total_ms": 568.673,
+    "integrity": "ok",
+    "drop_messages_ms": 549.06
+  },
+  {
+    "scenario": "full",
+    "messages": 4000,
+    "sqlite": "3.45.2",
+    "fk": 1,
+    "reply_count": 0,
+    "indexes_at_drop": [
+      "wirechat_messages_conversation_id_index"
+    ],
+    "drop_plan": [
+      "SCAN wirechat_messages",
+      "SCAN wirechat_messages"
+    ],
+    "total_ms": 1304.546,
+    "integrity": "ok",
+    "drop_messages_ms": 1284.8
+  },
+  {
+    "scenario": "partial-analyzed",
+    "messages": 4000,
+    "sqlite": "3.45.2",
+    "fk": 1,
+    "reply_count": 0,
+    "indexes_at_drop": [
+      "probe_known_replies",
+      "wirechat_messages_conversation_id_index"
+    ],
+    "drop_plan": [
+      "SCAN wirechat_messages",
+      "SEARCH wirechat_messages USING COVERING INDEX probe_known_replies (reply_id=?)"
+    ],
+    "total_ms": 21.593,
+    "integrity": "ok",
+    "drop_messages_ms": 9.08
+  },
+  {
+    "scenario": "partial-mixed",
+    "messages": 4000,
+    "sqlite": "3.45.2",
+    "fk": 1,
+    "reply_count": 400,
+    "indexes_at_drop": [
+      "probe_known_replies",
+      "wirechat_messages_conversation_id_index"
+    ],
+    "drop_plan": [
+      "SCAN wirechat_messages",
+      "SEARCH wirechat_messages USING COVERING INDEX probe_known_replies (reply_id=?)"
+    ],
+    "total_ms": 21.478,
+    "integrity": "ok",
+    "drop_messages_ms": 8.53
+  },
+  {
+    "scenario": "participant-index",
+    "messages": 4000,
+    "sqlite": "3.45.2",
+    "fk": 1,
+    "reply_count": 0,
+    "indexes_at_drop": [
+      "probe_keep_participant",
+      "wirechat_messages_conversation_id_index"
+    ],
+    "drop_plan": [
+      "SCAN wirechat_messages",
+      "SCAN wirechat_messages"
+    ],
+    "total_ms": 1160.164,
+    "integrity": "ok",
+    "drop_messages_ms": 1141.61
+  },
+  {
+    "scenario": "reply-analyzed",
+    "messages": 4000,
+    "sqlite": "3.45.2",
+    "fk": 1,
+    "reply_count": 0,
+    "indexes_at_drop": [
+      "probe_keep_reply",
+      "wirechat_messages_conversation_id_index"
+    ],
+    "drop_plan": [
+      "SCAN wirechat_messages",
+      "SCAN wirechat_messages USING COVERING INDEX probe_keep_reply"
+    ],
+    "total_ms": 711.31,
+    "integrity": "ok",
+    "drop_messages_ms": 698.87
+  },
+  {
+    "scenario": "reply-index",
+    "messages": 4000,
+    "sqlite": "3.45.2",
+    "fk": 1,
+    "reply_count": 0,
+    "indexes_at_drop": [
+      "probe_keep_reply",
+      "wirechat_messages_conversation_id_index"
+    ],
+    "drop_plan": [
+      "SCAN wirechat_messages",
+      "SEARCH wirechat_messages USING COVERING INDEX probe_keep_reply (reply_id=?)"
+    ],
+    "total_ms": 33.815,
+    "integrity": "ok",
+    "drop_messages_ms": 14.62
+  },
+  {
+    "scenario": "reply-mixed",
+    "messages": 4000,
+    "sqlite": "3.45.2",
+    "fk": 1,
+    "reply_count": 400,
+    "indexes_at_drop": [
+      "probe_keep_reply",
+      "wirechat_messages_conversation_id_index"
+    ],
+    "drop_plan": [
+      "SCAN wirechat_messages",
+      "SEARCH wirechat_messages USING COVERING INDEX probe_keep_reply (reply_id=?)"
+    ],
+    "total_ms": 28.813,
+    "integrity": "ok",
+    "drop_messages_ms": 15.99
+  },
+  {
+    "scenario": "full",
+    "messages": 8000,
+    "sqlite": "3.45.2",
+    "fk": 1,
+    "reply_count": 0,
+    "indexes_at_drop": [
+      "wirechat_messages_conversation_id_index"
+    ],
+    "drop_plan": [
+      "SCAN wirechat_messages",
+      "SCAN wirechat_messages"
+    ],
+    "total_ms": 4855.914,
+    "integrity": "ok",
+    "drop_messages_ms": 4832.27
+  },
+  {
+    "scenario": "full",
+    "messages": 200000,
+    "sqlite": "3.45.2",
+    "fk": 1,
+    "reply_count": 0,
+    "indexes_at_drop": [
+      "wirechat_messages_conversation_id_index"
+    ],
+    "drop_plan": [
+      "SCAN wirechat_messages",
+      "SCAN wirechat_messages"
+    ],
+    "total_ms": 892928.83,
+    "integrity": "ok",
+    "drop_messages_ms": 892822.77,
+    "down_ms": {
+      "2026_12_25_000003_add_wirechat_lookup_indexes": 2.37,
+      "2026_12_25_000002_add_wirechat_performance_indexes": 4.86,
+      "2026_12_25_000001_create_wirechat_message_reactions_table": 0.21,
+      "2026_05_13_000001_create_wirechat_settings_table": 93.13,
+      "2026_04_07_000001_create_wirechat_message_requests_table": 0.22,
+      "2024_11_01_000009_create_wirechat_join_requests_table": 0.24,
+      "2024_11_01_000008_create_wirechat_invites_table": 0.17,
+      "2024_11_01_000007_create_wirechat_groups_table": 0.07,
+      "2024_11_01_000006_create_wirechat_actions_table": 0.08,
+      "2024_11_01_000004_create_wirechat_messages_table": 892823.1,
+      "2024_11_01_000003_create_wirechat_participants_table": 0.28,
+      "2024_11_01_000002_create_wirechat_attachments_table": 0.04,
+      "2024_11_01_000001_create_wirechat_conversations_table": 0.03
+    },
+    "remaining_tables": [
+      "migrations"
+    ],
+    "ddl": [
+      {
+        "sql": "drop index \"wirechat_actions_target_type_idx\"",
+        "ms": 0.05
+      },
+      {
+        "sql": "drop index \"wirechat_messages_participant_idx\"",
+        "ms": 1.43
+      },
+      {
+        "sql": "drop index \"wirechat_reactions_participant_idx\"",
+        "ms": 0.03
+      },
+      {
+        "sql": "drop index \"wirechat_groups_conv_idx\"",
+        "ms": 0.03
+      },
+      {
+        "sql": "drop index \"wirechat_participants_morph_idx\"",
+        "ms": 0.03
+      },
+      {
+        "sql": "drop index \"wirechat_messages_conv_date_idx\"",
+        "ms": 2.35
+      },
+      {
+        "sql": "drop index \"wirechat_messages_reply_idx\"",
+        "ms": 1.56
+      },
+      {
+        "sql": "drop table if exists \"wirechat_message_reactions\"",
+        "ms": 0.11
+      },
+      {
+        "sql": "drop table if exists \"wirechat_settings\"",
+        "ms": 0.06
+      },
+      {
+        "sql": "alter table \"wirechat_messages\" drop column \"meta\"",
+        "ms": 83.7
+      },
+      {
+        "sql": "alter table \"wirechat_participants\" drop column \"meta\"",
+        "ms": 0.99
+      },
+      {
+        "sql": "alter table \"wirechat_attachments\" drop column \"meta\"",
+        "ms": 1.38
+      },
+      {
+        "sql": "alter table \"wirechat_invites\" drop column \"meta\"",
+        "ms": 0.9
+      },
+      {
+        "sql": "alter table \"wirechat_groups\" drop column \"meta\"",
+        "ms": 0.91
+      },
+      {
+        "sql": "alter table \"wirechat_groups\" drop column \"allow_members_to_invite_others_via_link\"",
+        "ms": 0.85
+      },
+      {
+        "sql": "alter table \"wirechat_conversations\" drop column \"meta\"",
+        "ms": 0.82
+      },
+      {
+        "sql": "drop table if exists \"wirechat_message_requests\"",
+        "ms": 0.16
+      },
+      {
+        "sql": "drop table if exists \"wirechat_join_requests\"",
+        "ms": 0.08
+      },
+      {
+        "sql": "drop table if exists \"wirechat_invites\"",
+        "ms": 0.09
+      },
+      {
+        "sql": "drop table if exists \"wirechat_groups\"",
+        "ms": 0.03
+      },
+      {
+        "sql": "drop table if exists \"wirechat_actions\"",
+        "ms": 0.04
+      },
+      {
+        "sql": "drop table if exists \"wirechat_messages\"",
+        "ms": 892822.77
+      },
+      {
+        "sql": "drop table if exists \"wirechat_participants\"",
+        "ms": 0.1
+      },
+      {
+        "sql": "drop table if exists \"wirechat_attachments\"",
+        "ms": 0.02
+      },
+      {
+        "sql": "drop table if exists \"wirechat_conversations\"",
+        "ms": 0.02
+      }
+    ]
+  },
+  {
+    "scenario": "partial-analyzed",
+    "messages": 200000,
+    "sqlite": "3.45.2",
+    "fk": 1,
+    "reply_count": 0,
+    "indexes_at_drop": [
+      "probe_known_replies",
+      "wirechat_messages_conversation_id_index"
+    ],
+    "drop_plan": [
+      "SCAN wirechat_messages",
+      "SEARCH wirechat_messages USING COVERING INDEX probe_known_replies (reply_id=?)"
+    ],
+    "total_ms": 573.489,
+    "integrity": "ok",
+    "drop_messages_ms": 489.65,
+    "down_ms": {
+      "2026_12_25_000003_add_wirechat_lookup_indexes": 1.72,
+      "2026_12_25_000002_add_wirechat_performance_indexes": 3.53,
+      "2026_12_25_000001_create_wirechat_message_reactions_table": 0.12,
+      "2026_05_13_000001_create_wirechat_settings_table": 75.93,
+      "2026_04_07_000001_create_wirechat_message_requests_table": 0.16,
+      "2024_11_01_000009_create_wirechat_join_requests_table": 0.18,
+      "2024_11_01_000008_create_wirechat_invites_table": 0.13,
+      "2024_11_01_000007_create_wirechat_groups_table": 0.05,
+      "2024_11_01_000006_create_wirechat_actions_table": 0.06,
+      "2024_11_01_000004_create_wirechat_messages_table": 489.71,
+      "2024_11_01_000003_create_wirechat_participants_table": 0.14,
+      "2024_11_01_000002_create_wirechat_attachments_table": 0.05,
+      "2024_11_01_000001_create_wirechat_conversations_table": 0.05
+    },
+    "remaining_tables": [
+      "migrations"
+    ]
+  },
+  {
+    "scenario": "partial-mixed",
+    "messages": 200000,
+    "sqlite": "3.45.2",
+    "fk": 1,
+    "reply_count": 20000,
+    "indexes_at_drop": [
+      "probe_known_replies",
+      "wirechat_messages_conversation_id_index"
+    ],
+    "drop_plan": [
+      "SCAN wirechat_messages",
+      "SEARCH wirechat_messages USING COVERING INDEX probe_known_replies (reply_id=?)"
+    ],
+    "total_ms": 715.067,
+    "integrity": "ok",
+    "drop_messages_ms": 626.65,
+    "down_ms": {
+      "2026_12_25_000003_add_wirechat_lookup_indexes": 1.85,
+      "2026_12_25_000002_add_wirechat_performance_indexes": 7.22,
+      "2026_12_25_000001_create_wirechat_message_reactions_table": 0.1,
+      "2026_05_13_000001_create_wirechat_settings_table": 76.79,
+      "2026_04_07_000001_create_wirechat_message_requests_table": 0.14,
+      "2024_11_01_000009_create_wirechat_join_requests_table": 0.15,
+      "2024_11_01_000008_create_wirechat_invites_table": 0.13,
+      "2024_11_01_000007_create_wirechat_groups_table": 0.05,
+      "2024_11_01_000006_create_wirechat_actions_table": 0.06,
+      "2024_11_01_000004_create_wirechat_messages_table": 626.76,
+      "2024_11_01_000003_create_wirechat_participants_table": 0.17,
+      "2024_11_01_000002_create_wirechat_attachments_table": 0.06,
+      "2024_11_01_000001_create_wirechat_conversations_table": 0.09
+    },
+    "remaining_tables": [
+      "migrations"
+    ]
+  },
+  {
+    "scenario": "reply-index",
+    "messages": 200000,
+    "sqlite": "3.45.2",
+    "fk": 1,
+    "reply_count": 0,
+    "indexes_at_drop": [
+      "probe_keep_reply",
+      "wirechat_messages_conversation_id_index"
+    ],
+    "drop_plan": [
+      "SCAN wirechat_messages",
+      "SEARCH wirechat_messages USING COVERING INDEX probe_keep_reply (reply_id=?)"
+    ],
+    "total_ms": 1349.384,
+    "integrity": "ok",
+    "drop_messages_ms": 1213.41,
+    "down_ms": {
+      "2026_12_25_000003_add_wirechat_lookup_indexes": 3.75,
+      "2026_12_25_000002_add_wirechat_performance_indexes": 6.17,
+      "2026_12_25_000001_create_wirechat_message_reactions_table": 0.65,
+      "2026_05_13_000001_create_wirechat_settings_table": 116.13,
+      "2026_04_07_000001_create_wirechat_message_requests_table": 0.28,
+      "2024_11_01_000009_create_wirechat_join_requests_table": 0.51,
+      "2024_11_01_000008_create_wirechat_invites_table": 0.21,
+      "2024_11_01_000007_create_wirechat_groups_table": 0.08,
+      "2024_11_01_000006_create_wirechat_actions_table": 0.28,
+      "2024_11_01_000004_create_wirechat_messages_table": 1213.5,
+      "2024_11_01_000003_create_wirechat_participants_table": 0.21,
+      "2024_11_01_000002_create_wirechat_attachments_table": 0.08,
+      "2024_11_01_000001_create_wirechat_conversations_table": 0.06
+    },
+    "remaining_tables": [
+      "migrations"
+    ]
+  },
+  {
+    "scenario": "reply-mixed",
+    "messages": 200000,
+    "sqlite": "3.45.2",
+    "fk": 1,
+    "reply_count": 20000,
+    "indexes_at_drop": [
+      "probe_keep_reply",
+      "wirechat_messages_conversation_id_index"
+    ],
+    "drop_plan": [
+      "SCAN wirechat_messages",
+      "SEARCH wirechat_messages USING COVERING INDEX probe_keep_reply (reply_id=?)"
+    ],
+    "total_ms": 792.983,
+    "integrity": "ok",
+    "drop_messages_ms": 700.61,
+    "down_ms": {
+      "2026_12_25_000003_add_wirechat_lookup_indexes": 4.61,
+      "2026_12_25_000002_add_wirechat_performance_indexes": 2.58,
+      "2026_12_25_000001_create_wirechat_message_reactions_table": 0.08,
+      "2026_05_13_000001_create_wirechat_settings_table": 82.74,
+      "2026_04_07_000001_create_wirechat_message_requests_table": 0.12,
+      "2024_11_01_000009_create_wirechat_join_requests_table": 0.19,
+      "2024_11_01_000008_create_wirechat_invites_table": 0.13,
+      "2024_11_01_000007_create_wirechat_groups_table": 0.05,
+      "2024_11_01_000006_create_wirechat_actions_table": 0.06,
+      "2024_11_01_000004_create_wirechat_messages_table": 700.66,
+      "2024_11_01_000003_create_wirechat_participants_table": 0.18,
+      "2024_11_01_000002_create_wirechat_attachments_table": 0.07,
+      "2024_11_01_000001_create_wirechat_conversations_table": 0.06
+    },
+    "remaining_tables": [
+      "migrations"
+    ]
+  },
+  {
+    "scenario": "step-2",
+    "messages": 200000,
+    "sqlite": "3.45.2",
+    "fk": 1,
+    "reply_count": 0,
+    "reactions_before": 1,
+    "total_ms": 6.296,
+    "remaining_reactions": 1,
+    "reapplied": 2,
+    "reactions_after_reinstall": 1,
+    "integrity": "ok",
+    "drop_messages_ms": null,
+    "down_ms": {
+      "2026_12_25_000003_add_wirechat_lookup_indexes": 1.96,
+      "2026_12_25_000002_add_wirechat_performance_indexes": 3.54
+    },
+    "remaining_tables": [
+      "migrations",
+      "wirechat_actions",
+      "wirechat_attachments",
+      "wirechat_conversations",
+      "wirechat_groups",
+      "wirechat_invites",
+      "wirechat_join_requests",
+      "wirechat_message_reactions",
+      "wirechat_message_requests",
+      "wirechat_messages",
+      "wirechat_participants",
+      "wirechat_settings"
+    ]
+  },
+  {
+    "scenario": "step-3",
+    "messages": 200000,
+    "sqlite": "3.45.2",
+    "fk": 1,
+    "reply_count": 0,
+    "reactions_before": 1,
+    "total_ms": 7.052,
+    "remaining_reactions": null,
+    "reapplied": 3,
+    "reactions_after_reinstall": 0,
+    "integrity": "ok",
+    "drop_messages_ms": null,
+    "down_ms": {
+      "2026_12_25_000003_add_wirechat_lookup_indexes": 2.92,
+      "2026_12_25_000002_add_wirechat_performance_indexes": 3.31,
+      "2026_12_25_000001_create_wirechat_message_reactions_table": 0.1
+    },
+    "remaining_tables": [
+      "migrations",
+      "wirechat_actions",
+      "wirechat_attachments",
+      "wirechat_conversations",
+      "wirechat_groups",
+      "wirechat_invites",
+      "wirechat_join_requests",
+      "wirechat_message_requests",
+      "wirechat_messages",
+      "wirechat_participants",
+      "wirechat_settings"
+    ]
+  }
+]

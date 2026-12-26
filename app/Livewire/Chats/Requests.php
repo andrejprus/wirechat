@@ -62,7 +62,7 @@ class Requests extends ModalComponent
     {
         $user = $this->auth;
 
-        if (! $user || ! $this->panel()->hasMessageRequests()) {
+        if (! $user || ! $this->panel()->hasMessageRequests() || ! $this->panel()->hasBroadcasting()) {
             return [];
         }
 

@@ -2,6 +2,8 @@
 
 namespace Wirechat\Wirechat\Traits;
 
+use Illuminate\Database\Eloquent\Relations\MorphMany;
+use Wirechat\Wirechat\Models\Action;
 use Wirechat\Wirechat\Facades\Wirechat;
 
 /**
@@ -14,6 +16,8 @@ trait Actor
      * ----------------------------------------
      * Actions - that were performed by this model
      * --------------------------------------------
+     *
+     * @return MorphMany<Action, $this>
      */
     public function performedActions()
     {

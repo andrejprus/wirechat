@@ -75,8 +75,8 @@ return [
     ],
     'mail' => [
         'subject' => 'Obnovení hesla',
-        'greeting' => 'Dobrý den, :name,',
-        'intro' => 'obdrželi jsme žádost o obnovení hesla k vašemu účtu.',
+        'greeting' => 'Dobrý den, :name!',
+        'intro' => 'Obdrželi jsme žádost o obnovení hesla k vašemu účtu.',
         'action' => 'Obnovit heslo',
         'expires' => 'Tento jednorázový odkaz vyprší za :count min.',
         'ignore' => 'Pokud jste o obnovení hesla nežádali, můžete tento e-mail ignorovat.',

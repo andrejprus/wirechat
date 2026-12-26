@@ -51,6 +51,7 @@ class Setting extends Model
         return ['typed_data' => AsTypedColumn::class.':'.UserSettings::class.',data'];
     }
 
+    /** @return MorphTo<Model, $this> */
     public function owner(): MorphTo
     {
         return $this->morphTo();

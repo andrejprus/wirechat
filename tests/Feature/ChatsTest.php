@@ -217,7 +217,9 @@ test('settings drawer shows nested settings sections', function () {
 
     Livewire::actingAs($auth)->test(SettingsDrawer::class)
         ->assertSee(__('wirechat::chats.settings.heading'))
-        ->assertSeeHtml('class="sticky top-0 z-10 border-b border-zinc-200 bg-zinc-50/95 px-4 py-3 backdrop-blur dark:border-zinc-800 dark:bg-zinc-900/95"')
+        ->assertSeeHtml('data-wc-dialog-title')
+        ->assertSeeHtml('dusk="settings-heading"')
+        ->assertSeeHtml('dusk="settings-search"')
         ->assertSee(__('wirechat::chats.settings.general.heading'))
         ->assertDontSee('Your profile in '.config('app.name').'.')
         ->assertSee(__('wirechat::chats.settings.options.notifications.label'))

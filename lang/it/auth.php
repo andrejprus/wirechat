@@ -4,7 +4,7 @@ return [
     'login' => [
         'title' => 'Accedi',
         'submit' => 'Accedi',
-        'remember' => 'Resta connesso',
+        'remember' => 'Ricordami',
         'forgot' => 'Hai dimenticato la password?',
         'no_account' => 'Non hai ancora un account?',
     ],
@@ -16,7 +16,7 @@ return [
     'forgot' => [
         'title' => 'Hai dimenticato la password?',
         'intro' => 'Inserisci il tuo indirizzo email e ti invieremo un link per impostare una nuova password.',
-        'submit' => 'Invia link di reimpostazione',
+        'submit' => 'Invia il link',
         'sent' => 'Se esiste un account associato a questo indirizzo, ti abbiamo inviato un link per reimpostare la password.',
     ],
     'reset' => [
@@ -34,7 +34,7 @@ return [
             'subject' => 'Verifica il tuo indirizzo email',
             'intro' => 'Fai clic sul pulsante per confermare il tuo indirizzo email e iniziare a chattare.',
             'action' => 'Verifica email',
-            'expires' => 'Questo link scade tra :count minuti.',
+            'expires' => 'Questo link scade tra :count min.',
             'ignore' => 'Se non hai creato un account, puoi ignorare questa email.',
         ],
     ],
@@ -51,7 +51,7 @@ return [
     ],
     'errors' => [
         'failed' => 'L’indirizzo email o la password non sono corretti.',
-        'throttle' => 'Troppi tentativi. Riprova tra :seconds secondi.',
+        'throttle' => 'Troppi tentativi. Riprova tra :seconds s.',
         'reset' => 'Questo link per reimpostare la password non è valido o è scaduto.',
     ],
     'validation' => [
@@ -65,7 +65,7 @@ return [
             'string' => 'Il campo «:attribute» deve contenere almeno :min caratteri.',
         ],
         'confirmed' => 'Le password non coincidono.',
-        'unique' => 'Il valore del campo «:attribute» è già registrato.',
+        'unique' => 'Questo :attribute è già registrato.',
     ],
     'attributes' => [
         'name' => 'nome',
@@ -78,7 +78,7 @@ return [
         'greeting' => 'Ciao :name,',
         'intro' => 'Ricevi questa email perché è stata richiesta la reimpostazione della password del tuo account.',
         'action' => 'Reimposta password',
-        'expires' => 'Il link scade tra :count minuti e può essere usato una sola volta.',
+        'expires' => 'Il link può essere usato una sola volta e scade tra :count min.',
         'ignore' => 'Se non hai chiesto di reimpostare la password, puoi ignorare questa email.',
     ],
 ];

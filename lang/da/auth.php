@@ -34,7 +34,7 @@ return [
             'subject' => 'Bekræft din mailadresse',
             'intro' => 'Klik på knappen for at bekræfte din mailadresse og begynde at chatte.',
             'action' => 'Bekræft mailadresse',
-            'expires' => 'Linket udløber om :count minutter.',
+            'expires' => 'Linket udløber om :count min.',
             'ignore' => 'Hvis du ikke har oprettet en konto, kan du se bort fra denne mail.',
         ],
     ],
@@ -51,7 +51,7 @@ return [
     ],
     'errors' => [
         'failed' => 'Mailadressen eller adgangskoden er forkert.',
-        'throttle' => 'For mange forsøg. Prøv igen om :seconds sekunder.',
+        'throttle' => 'For mange forsøg. Prøv igen om :seconds sek.',
         'reset' => 'Linket til nulstilling er ugyldigt eller udløbet.',
     ],
     'validation' => [
@@ -65,7 +65,7 @@ return [
             'string' => 'Feltet »:attribute« skal indeholde mindst :min tegn.',
         ],
         'confirmed' => 'Adgangskoderne er ikke ens.',
-        'unique' => 'Værdien i feltet »:attribute« er allerede registreret.',
+        'unique' => 'Denne :attribute er allerede registreret.',
     ],
     'attributes' => [
         'name' => 'navn',
@@ -78,7 +78,7 @@ return [
         'greeting' => 'Hej :name',
         'intro' => 'Du får denne mail, fordi nogen har bedt om at nulstille adgangskoden til din konto.',
         'action' => 'Nulstil adgangskode',
-        'expires' => 'Linket udløber om :count minutter og kan kun bruges én gang.',
+        'expires' => 'Linket kan kun bruges én gang og udløber om :count min.',
         'ignore' => 'Hvis du ikke har bedt om at nulstille din adgangskode, kan du se bort fra denne mail.',
     ],
 ];

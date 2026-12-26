@@ -32,7 +32,7 @@ return [
         'sent' => 'Lähetimme vahvistuslinkin sähköpostiisi.',
         'mail' => [
             'subject' => 'Vahvista sähköpostiosoitteesi',
-            'intro' => 'Vahvista sähköpostiosoitteesi ja aloita keskustelu painamalla painiketta.',
+            'intro' => 'Vahvista sähköpostiosoitteesi alla olevalla painikkeella, niin voit aloittaa keskustelun.',
             'action' => 'Vahvista sähköpostiosoite',
             'expires' => 'Linkki vanhenee :count minuutin kuluttua.',
             'ignore' => 'Jos et luonut tiliä, voit jättää tämän viestin huomiotta.',
@@ -65,7 +65,7 @@ return [
             'string' => 'Kentässä ”:attribute” on oltava vähintään :min merkkiä.',
         ],
         'confirmed' => 'Salasanat eivät täsmää.',
-        'unique' => 'Kentän ”:attribute” arvo on jo käytössä.',
+        'unique' => 'Antamasi :attribute on jo käytössä.',
     ],
     'attributes' => [
         'name' => 'nimi',

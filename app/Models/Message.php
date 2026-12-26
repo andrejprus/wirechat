@@ -105,9 +105,7 @@ class Message extends Model
         'kept_at' => 'datetime',
     ];
 
-    /**
-     * Whether `body` holds plain text assigned since the row was read or written.
-     */
+    /** Whether `body` holds plain text assigned since the row was read or written. */
     private bool $bodyAssigned = false;
 
     public function __construct(array $attributes = [])
@@ -123,8 +121,7 @@ class Message extends Model
         return ['typed_meta' => AsTypedColumn::class.':'.MessageMeta::class.',meta'];
     }
 
-    /* relationship */
-
+    /** @return BelongsTo<Conversation, $this> */
     public function conversation(): BelongsTo
     {
         return $this->belongsTo(Wirechat::conversationModelClass());
@@ -147,6 +144,8 @@ class Message extends Model
      *
      * Each message belongs to a participant. This allows you to access
      * the participant who sent the message via `$message->participant`.
+     *
+     * @return BelongsTo<Participant, $this>
      */
     public function participant(): BelongsTo
     {
@@ -202,12 +201,7 @@ class Message extends Model
         // listen to deleted
         static::deleted(function ($message) {
 
-            if ($message->attachment?->exists()) {
-
-                // delete attachment
-                $message->attachment->delete();
-
-            }
+            $message->attachment?->delete();
 
             // Use a DB transaction to ensure atomicity
             DB::transaction(function () use ($message) {
@@ -291,6 +285,8 @@ class Message extends Model
 
     /**
      * Emoji reactions. Only query these when the panel has message reactions enabled.
+     *
+     * @return HasMany<MessageReaction, $this>
      */
     public function reactions(): HasMany
     {
@@ -317,6 +313,7 @@ class Message extends Model
         return $this->save();
     }
 
+    /** @return MorphOne<Attachment, $this> */
     public function attachment(): MorphOne
     {
         return $this->morphOne(Wirechat::attachmentModelClass(), 'attachable');
@@ -378,13 +375,13 @@ class Message extends Model
             && $this->participant->participantable_id == $user->getKey();
     }
 
-    // Relationship for the parent message
+    /** @return BelongsTo<Message, $this> */
     public function parent(): BelongsTo
     {
         return $this->belongsTo(Wirechat::messageModelClass(), 'reply_id')->withoutGlobalScope(WithoutRemovedMessages::class)->withTrashed();
     }
 
-    // Relationship for the reply
+    /** @return HasOne<Message, $this> */
     public function reply(): HasOne
     {
         return $this->hasOne(Wirechat::messageModelClass(), 'reply_id');
@@ -519,37 +516,30 @@ class Message extends Model
             return null;
         }
 
-        $cacheKey = "{$resolvedPanel->getId()}:{$token}";
-
         $lookups = app(InviteLookups::class);
+        $lookups->loadPreviews($resolvedPanel, [$token]);
 
-        if (array_key_exists($cacheKey, $lookups->previews)) {
-            return $lookups->previews[$cacheKey];
+        return $lookups->previews["{$resolvedPanel->getId()}:{$token}"];
+    }
+
+    /** @param  iterable<Message>  $messages */
+    public static function preloadGroupInvitePreviews(iterable $messages, Panel $panel): void
+    {
+        $tokens = [];
+        foreach ($messages as $message) {
+            if ($message::class !== self::class
+                && (new \ReflectionMethod($message, 'groupInvitePreview'))->getDeclaringClass()->getName() !== self::class) {
+                continue;
+            }
+            $token = $message->extractGroupInviteToken($panel);
+            if ($token !== null) {
+                $tokens[] = $token;
+            }
         }
 
-        $invite = Wirechat::inviteModelClass()::query()
-            ->with('inviteable')
-            ->where('panel_id', $resolvedPanel->getId())
-            ->where('token', $token)
-            ->first();
-
-        if (! $invite || ! $invite->inviteable instanceof Group) {
-            return $lookups->previews[$cacheKey] = null;
+        if ($tokens !== []) {
+            app(InviteLookups::class)->loadPreviews($panel, $tokens);
         }
-
-        /** @var Group $group */
-        $group = $invite->inviteable;
-        $group->loadMissing('cover', 'conversation');
-        $group->conversation->loadCount('participants');
-
-        return $lookups->previews[$cacheKey] = [
-            'token' => $invite->token,
-            'url' => $resolvedPanel->inviteRouteIfRegistered($invite->token),
-            'name' => $group->name ?: __('wirechat::chat.group.join.lobby.labels.default_group_name'),
-            'description' => $group->description,
-            'cover_url' => $group->cover_url,
-            'members_count' => (int) ($group->conversation->participants_count ?? 0),
-        ];
     }
 
     public function isGroupInviteLink(string $link, Panel|string|null $panel = null): bool

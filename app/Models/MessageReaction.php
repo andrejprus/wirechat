@@ -31,11 +31,13 @@ class MessageReaction extends Model
         parent::__construct($attributes);
     }
 
+    /** @return BelongsTo<Message, $this> */
     public function message(): BelongsTo
     {
         return $this->belongsTo(Wirechat::messageModelClass(), 'message_id');
     }
 
+    /** @return BelongsTo<Participant, $this> */
     public function participant(): BelongsTo
     {
         return $this->belongsTo(Wirechat::participantModelClass(), 'participant_id');

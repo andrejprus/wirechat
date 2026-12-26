@@ -20,10 +20,17 @@ abstract class SettingsPage extends ModalComponent
         abort_unless($this->panel()?->hasSettings(), 404);
     }
 
+    public function hydrate(): void
+    {
+        abort_unless(auth()->check(), 401);
+        abort_unless($this->panel()?->hasSettings(), 404);
+    }
+
     #[\Override]
     public static function modalAttributes(): array
     {
         return [
+            'settingsWindow' => true,
             'closeOnEscape' => true,
             'closeOnEscapeIsForceful' => false,
             'destroyOnClose' => true,

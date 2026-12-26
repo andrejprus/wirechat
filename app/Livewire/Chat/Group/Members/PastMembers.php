@@ -4,7 +4,6 @@ namespace Wirechat\Wirechat\Livewire\Chat\Group\Members;
 
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\Schema;
 use Livewire\Attributes\Locked;
 use Wirechat\Wirechat\Enums\Actions;
 use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
@@ -13,8 +12,8 @@ use Wirechat\Wirechat\Livewire\Concerns\ReauthorizesDialog;
 use Wirechat\Wirechat\Livewire\Concerns\ReceivesLiveUpdates;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Participant;
+use Wirechat\Wirechat\Queries\ParticipantSearch;
 use Wirechat\Wirechat\Support\Access;
-use Wirechat\Wirechat\Support\Like;
 
 class PastMembers extends ModalComponent
 {
@@ -30,6 +29,7 @@ class PastMembers extends ModalComponent
 
     public $search;
 
+    /** @var Collection<int, Participant>|null */
     #[Locked]
     public $pastMembers;
 
@@ -41,6 +41,9 @@ class PastMembers extends ModalComponent
     public bool $canLoadMore = false;
 
     protected ?Participant $authParticipant = null;
+
+    /** @var list<int|string> Rows rejected by the model during this request's page scan. */
+    private array $skippedIds = [];
 
     #[\Override]
     public static function modalAttributes(): array
@@ -88,31 +91,40 @@ class PastMembers extends ModalComponent
         }
     }
 
+    /** @return EloquentCollection<int, Participant> */
+    private function restoredMembers(): EloquentCollection
+    {
+        // A dialog opened before an update may still send a plain collection.
+        return $this->pastMembers instanceof EloquentCollection
+            ? $this->pastMembers
+            : new EloquentCollection($this->pastMembers?->all() ?? []);
+    }
+
     public function render()
     {
-        // Load the relations in one query each. A dialog opened before an update may still send a plain collection.
-        $this->pastMembers = new EloquentCollection(collect($this->pastMembers)->all());
-        $this->pastMembers->loadMissing(['participantable', 'actions.actor.participantable']);
+        // Livewire restores existing rows even if they have since rejoined.
+        $this->pastMembers = $this->restoredMembers()->loadMissing('actions')
+            ->filter(fn (Participant $participant): bool => $participant->pastMembershipReason() !== null)
+            ->values()
+            ->loadMissing(['participantable', 'actions.actor.participantable']);
 
         return view('wirechat::livewire.chat.group.members.past');
     }
 
     protected function loadPastMembers(): int
     {
-        $searchableFields = $this->panel()->getSearchableAttributes();
-        $columnCache = [];
 
-        // An Eloquent collection, so Livewire restores it with one query.
-        $this->pastMembers ??= new EloquentCollection;
         if ($this->page === 1) {
             $this->pastMembers = new EloquentCollection;
+            $this->skippedIds = [];
         }
 
-        $beforeCount = $this->pastMembers->count();
-
+        // An offset skips a member if someone on a previous page returns.
+        $restored = $this->restoredMembers();
+        $seen = [...$restored->modelKeys(), ...$this->skippedIds];
         $participants = $this->conversation->participants()
             ->withoutGlobalScopes()
-            ->with(['participantable', 'actions.actor.participantable'])
+            ->when($seen !== [], fn ($query) => $query->whereKeyNot($seen))
             ->where(function ($query) {
                 $query->whereNotNull('exited_at')
                     ->orWhereHas('actions', function ($actionQuery) {
@@ -122,36 +134,24 @@ class PastMembers extends ModalComponent
                         ]);
                     });
             })
-            ->when(filled($this->search), function ($query) use ($searchableFields, &$columnCache) {
-                $query->whereHas('participantable', function ($query2) use ($searchableFields, &$columnCache) {
-                    $query2->where(function ($query3) use ($searchableFields, &$columnCache) {
-                        $table = $query3->getModel()->getTable();
-
-                        foreach ($searchableFields as $field) {
-                            $columnCache[$table] ??= Schema::getColumnListing($table);
-
-                            if (in_array($field, $columnCache[$table])) {
-                                Like::orWhereContains($query3, $field, (string) $this->search);
-                            }
-                        }
-                    });
-                });
+            ->when(filled($this->search), function ($query) {
+                $search = new ParticipantSearch($this->panel()->getSearchableAttributes(), (string) $this->search);
+                $query->whereHas('participantable', $search->apply(...));
             })
             ->latest('updated_at')
-            ->paginate($this->perPage, ['*'], 'page', $this->page);
+            ->orderBy('id')
+            ->limit($this->perPage + 1)
+            ->get();
 
-        /** @var Collection<int, Participant> $participantItems */
-        $participantItems = collect($participants->items());
+        $this->canLoadMore = $participants->count() > $this->perPage;
+        $items = $participants->take($this->perPage);
+        $restored->concat($items)->loadMissing('actions');
 
-        /** @var Collection<int, Participant> $filtered */
-        $filtered = $participantItems
-            ->filter(fn (Participant $participant): bool => $participant->pastMembershipReason() !== null)
-            ->values();
+        $filtered = $items->filter(fn (Participant $participant): bool => $participant->pastMembershipReason() !== null);
+        $this->skippedIds = [...$this->skippedIds, ...$items->diff($filtered)->modelKeys()];
+        $this->pastMembers = $restored->merge($filtered)->values();
 
-        $this->pastMembers = $this->pastMembers->merge($filtered)->unique('id')->values();
-        $this->canLoadMore = $participants->hasMorePages();
-
-        return $this->pastMembers->count() - $beforeCount;
+        return $filtered->count();
     }
 
     #[\Override]

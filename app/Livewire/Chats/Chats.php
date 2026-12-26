@@ -21,6 +21,7 @@ use Wirechat\Wirechat\Livewire\Concerns\ReceivesLiveUpdates;
 use Wirechat\Wirechat\Livewire\Concerns\Widget;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Panel;
+use Wirechat\Wirechat\Queries\ParticipantSearch;
 use Wirechat\Wirechat\Support\Enums\UnreadIndicatorType;
 use Wirechat\Wirechat\Support\Like;
 
@@ -146,6 +147,10 @@ class Chats extends Component
             return $listeners;
         }
 
+        if (! $this->panel()->hasBroadcasting()) {
+            return $listeners;
+        }
+
         $panelId = $this->panel()->getId();
         $channelName = "$panelId.participant.$encodedType.$userId";
         $listeners["echo-private:{$channelName},.Wirechat\\Wirechat\\Events\\NotifyParticipant"] = 'refreshComponent';
@@ -171,14 +176,15 @@ class Chats extends Component
             return 0;
         }
 
+        // Keep status beside each identity so the planner can use the
+        // recipient/status and sender/status indexes independently.
         return Wirechat::messageRequestModelClass()::query()
-            ->pending()
             ->whereHas('conversation')
             ->where(function ($query) use ($user) {
                 $query->where(function ($recipientQuery) use ($user) {
-                    $recipientQuery->whereRecipient($user);
+                    $recipientQuery->whereRecipient($user)->pending();
                 })->orWhere(function ($senderQuery) use ($user) {
-                    $senderQuery->whereSender($user);
+                    $senderQuery->whereSender($user)->pending();
                 });
             })
             ->count();
@@ -220,27 +226,15 @@ class Chats extends Component
 
         $conversations = $conversationQuery
             ->withLastMessageId()
-            ->with([
-                'group.cover' => fn ($q) => $q->select('id', 'url', 'attachable_type', 'attachable_id', 'file_path', 'mime_type'),
-            ])
             ->get()
             // Preserve the exact order of loaded ids (prevents swapping)
             ->sortBy(fn (Conversation $c) => $positions[$c->id] ?? PHP_INT_MAX)
             ->values();
 
-        Wirechat::conversationModelClass()::loadLastMessages($conversations);
-
-        // The list shows the peer of a private chat but no members of a group, so
-        // groups leave the relation unloaded instead of holding all their members.
-        $conversations->reject(fn (Conversation $conversation) => $conversation->isGroup())->load([
-            'participants' => fn ($q) => $q->select(
-                'id',
-                'participantable_id',
-                'participantable_type',
-                'conversation_id',
-                'conversation_read_at'
-            )->with(['participantable', 'actions']),
+        $conversations->filter(fn (Conversation $chat) => $chat->isGroup())->load([
+            'group.cover' => fn ($q) => $q->select('id', 'url', 'attachable_type', 'attachable_id', 'file_path', 'mime_type'),
         ]);
+        Wirechat::conversationModelClass()::loadListPreviews($conversations);
 
         // Set peer/auth participants without extra queries (participants already loaded)
         $conversations->each(function (Conversation $conversation) use ($user) {
@@ -268,14 +262,11 @@ class Chats extends Component
 
         $baseQuery = Wirechat::conversationModel()->newQuery();
         $baseQuery->whereHasParticipant($auth->getKey(), $auth->getMorphClass());
-        $baseQuery->where(function ($query) {
-            $query->where('type', ConversationType::GROUP)
-                ->orWhere('type', ConversationType::SELF)
-                ->orWhere(function ($privateQuery) {
-                    $privateQuery->where('type', ConversationType::PRIVATE)
-                        ->has('participants', '=', 2);
-                });
-        });
+        $baseQuery->whereIn($table.'.type', [ConversationType::GROUP, ConversationType::SELF, ConversationType::PRIVATE])
+            ->where(function ($query) use ($table) {
+                $query->where($table.'.type', '<>', ConversationType::PRIVATE)
+                    ->orHas('participants', '=', 2);
+            });
 
         if (trim($this->search ?? '') !== '') {
             $baseQuery = $this->applySearchConditions($baseQuery);
@@ -307,12 +298,15 @@ class Chats extends Component
             });
         }
 
-        // Select id + updated_at + created_at so we can advance the cursor without another query
-        /** @var \Illuminate\Database\Eloquent\Collection<int, Conversation> $rows */
-        $rows = $baseQuery
-            ->select([$table.'.id', $table.'.updated_at', $table.'.created_at'])
-            ->take($perPage + 1)
-            ->get();
+        // A cursor row is discarded immediately. Preserve host casts,
+        // eager loads and afterQuery callbacks when a panel customizes it.
+        $baseQuery->addSelect([$table.'.id', $table.'.updated_at', $table.'.created_at'])
+            ->take($perPage + 1);
+        $rows = $baseQuery->getModel()::class === Conversation::class
+            && ! $this->panel()->hasConversationsQueryModifier()
+            && $baseQuery->getEagerLoads() === []
+            ? $baseQuery->toBase()->get()
+            : $baseQuery->get();
 
         $this->canLoadMore = $rows->count() > $perPage;
 
@@ -327,7 +321,6 @@ class Chats extends Component
         ]));
 
         // Update cursor
-        /** @var Conversation|null $last */
         $last = $rows->last();
         if ($last) {
             $this->cursorUpdatedAt = (string) $last->updated_at;
@@ -428,52 +421,33 @@ class Chats extends Component
     protected function applySearchConditions($query): Builder
     {
         $auth = $this->auth;
-        $searchableFields = $this->panel()->getSearchableAttributes();
-        $groupSearchableFields = ['name', 'description'];
-        $columnCache = [];
+        $search = new ParticipantSearch($this->panel()->getSearchableAttributes(), (string) $this->search, $this->columnExists(...));
 
-        return $query->withDeleted()->where(function ($query) use ($auth, $searchableFields, $groupSearchableFields, &$columnCache) {
-            $query->whereHas('participants', function ($subquery) use ($auth, $searchableFields, &$columnCache) {
+        return $query->withDeleted()->where(function ($query) use ($auth, $search) {
+            $query->whereHas('participants', function ($participants) use ($auth, $search) {
                 if ($auth instanceof Model) {
-                    $subquery->withoutParticipantable($auth);
+                    $participants->withoutParticipantable($auth);
                 }
 
-                $subquery->whereHas('participantable', function ($query2) use ($searchableFields, &$columnCache) {
-                    $query2->where(function ($query3) use ($searchableFields, &$columnCache) {
-                        $table = $query3->getModel()->getTable();
-                        foreach ($searchableFields as $field) {
-                            if ($this->columnExists($table, $field, $columnCache)) {
-                                Like::orWhereContains($query3, $field, (string) $this->search);
-                            }
-                        }
-                    });
-                });
+                $participants->whereHas('participantable', $search->apply(...));
             });
 
             if ($auth instanceof Model) {
-                $query->orWhere(function ($selfQuery) use ($auth, $searchableFields, &$columnCache) {
-                    $selfQuery->where('type', ConversationType::SELF)
-                        ->whereHas('participants', function ($subquery) use ($auth, $searchableFields, &$columnCache) {
-                            $subquery->where('participantable_type', $auth->getMorphClass())
-                                ->where('participantable_id', $auth->getKey())
-                                ->whereHas('participantable', function ($query2) use ($searchableFields, &$columnCache) {
-                                    $query2->where(function ($query3) use ($searchableFields, &$columnCache) {
-                                        $table = $query3->getModel()->getTable();
-                                        foreach ($searchableFields as $field) {
-                                            if ($this->columnExists($table, $field, $columnCache)) {
-                                                Like::orWhereContains($query3, $field, (string) $this->search);
-                                            }
-                                        }
-                                    });
-                                });
+                $query->orWhere(function ($self) use ($auth, $search) {
+                    $self->where($self->qualifyColumn('type'), ConversationType::SELF)
+                        ->whereHas('participants', function ($participants) use ($auth, $search) {
+                            // The account type is known here. Only the peer branch
+                            // needs Laravel to discover the possible morph types.
+                            $participants->whereParticipantable($auth)
+                                ->whereHasMorph('participantable', [$auth::class], $search->apply(...));
                         });
                 });
             }
 
-            return $query->orWhereHas('group', function ($groupQuery) use ($groupSearchableFields) {
-                $groupQuery->where(function ($q) use ($groupSearchableFields) {
-                    foreach ($groupSearchableFields as $field) {
-                        Like::orWhereContains($q, $field, (string) $this->search);
+            $query->orWhereHas('group', function ($group) {
+                $group->where(function ($fields) {
+                    foreach (['name', 'description'] as $field) {
+                        Like::orWhereContains($fields, $field, (string) $this->search);
                     }
                 });
             });

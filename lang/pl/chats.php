@@ -30,14 +30,26 @@ return [
             'description' => 'Przejrzyj otrzymane prośby i sprawdź stan wysłanych.',
             'incoming' => 'Otrzymane',
             'outgoing' => 'Wysłane',
-            'pending' => 'Oczekujące',
+            'pending' => 'Oczekuje',
             'no_message' => 'Brak wiadomości',
             'empty_state' => 'Nie masz teraz aktywnych próśb o rozmowę.',
             'incoming_empty_state' => 'Nie masz teraz żadnych przychodzących próśb o rozmowę.',
-            'outgoing_empty_state' => 'Nie masz teraz żadnych aktywnych wysłanych próśb o rozmowę.',
+            'outgoing_empty_state' => 'Żadna z Twoich wysłanych próśb o rozmowę nie jest teraz aktywna.',
         ],
     ],
     'settings' => [
+        'search' => [
+            'placeholder' => 'Szukaj w ustawieniach',
+            'empty' => 'Nie znaleziono ustawień',
+            'clear' => 'Wyczyść wyszukiwanie',
+        ],
+        'edit_profile' => 'Edytuj profil',
+        'appearance' => [
+            'heading' => 'Wygląd',
+            'system' => 'Systemowy',
+            'light' => 'Jasny',
+            'dark' => 'Ciemny',
+        ],
         'heading' => 'Ustawienia',
         'actions' => [
             'open' => [
@@ -96,8 +108,8 @@ return [
             ],
             'preview_disabled' => [
                 'private_title' => 'Nowa wiadomość',
-                'private_body' => 'Nowa wiadomość do Ciebie od :sender',
-                'group_body' => 'Nowa wiadomość od :sender',
+                'private_body' => 'Masz wiadomość od użytkownika :sender',
+                'group_body' => 'Nowa wiadomość od użytkownika :sender',
             ],
         ],
         'security_privacy' => [

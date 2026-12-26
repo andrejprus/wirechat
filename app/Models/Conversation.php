@@ -5,6 +5,7 @@ namespace Wirechat\Wirechat\Models;
 use Carbon\Carbon;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -395,16 +396,20 @@ class Conversation extends Model
 
     /**
      * Define a relationship to fetch messages for this conversation.
+     *
+     * @return HasMany<Message, $this>
      */
     public function messages(): HasMany
     {
-        return $this->hasMany(Wirechat::messageModelClass());
+        return $this->hasMany(Wirechat::messageModelClass(), 'conversation_id');
     }
 
     /**
      * The newest message the viewer sees, in the order of the history: by
      * `created_at`, then by key. Imported messages can have a higher key than
      * newer ones.
+     *
+     * @return HasOne<Message, $this>
      */
     public function lastMessage(): HasOne
     {
@@ -443,6 +448,52 @@ class Conversation extends Model
      */
     public static function loadLastMessages(iterable $conversations): void
     {
+        self::attachLastMessages($conversations)->loadMissing('participant.participantable');
+    }
+
+    /**
+     * Resolve senders and direct-chat members together. Groups never need their
+     * membership roster for a preview.
+     *
+     * @param  EloquentCollection<int, Conversation>  $conversations
+     */
+    public static function loadListPreviews(EloquentCollection $conversations): void
+    {
+        $direct = $conversations->reject(fn (self $chat) => $chat->isGroup());
+
+        // Host relationships may have different constraints or select columns.
+        if (static::class !== self::class || Wirechat::messageModelClass() !== Message::class
+            || Wirechat::participantModelClass() !== Participant::class) {
+            static::loadLastMessages($conversations);
+            $direct->load(['participants.participantable', 'participants.actions']);
+
+            return;
+        }
+
+        $messages = self::attachLastMessages($conversations);
+        $direct->load('participants.actions');
+        $members = new EloquentCollection($direct->pluck('participants')->collapse()->all());
+        $byId = $members->keyBy('id');
+
+        // Message::participant and Conversation::participants both apply the
+        // active participant scopes. Only reuse a complete row from this chat.
+        foreach ($messages as $message) {
+            $member = $byId->get($message->participant_id);
+            if ($member instanceof Participant && $member->conversation_id === $message->conversation_id) {
+                $message->setRelation('participant', $member);
+            }
+        }
+
+        $messages->loadMissing('participant');
+        $members->concat($messages->pluck('participant')->filter())->loadMissing('participantable');
+    }
+
+    /**
+     * @param  iterable<Conversation>  $conversations
+     * @return EloquentCollection<array-key, Message>
+     */
+    private static function attachLastMessages(iterable $conversations): EloquentCollection
+    {
         // Two parents of one eager load share the instance: it is set once.
         [$found, $others] = collect($conversations)
             ->unique(fn (self $conversation) => spl_object_id($conversation))
@@ -453,7 +504,6 @@ class Conversation extends Model
         $ids = $found->map(fn (self $conversation) => $conversation->getAttribute(self::LAST_MESSAGE_ID))->filter()->values()->all();
 
         $messages = Wirechat::messageModelClass()::query()
-            ->with('participant.participantable')
             ->findMany($ids)
             ->keyBy(fn (Message $message) => $message->getKey());
 
@@ -463,6 +513,8 @@ class Conversation extends Model
             $conversation->setRelation('lastMessage', $id === null ? null : $messages->get($id));
             unset($conversation->{self::LAST_MESSAGE_ID});
         }
+
+        return $messages;
     }
 
     private function overridesLastMessage(): bool
@@ -556,16 +608,28 @@ class Conversation extends Model
 
     public function hasPendingMessageRequestFor(Model|Authenticatable $recipient): bool
     {
+        if (static::class === self::class && ! $this->relationLoaded('messageRequests')) {
+            return $this->pendingMessageRequests()->whereRecipient($recipient)->exists();
+        }
+
         return $this->pendingMessageRequestFor($recipient) !== null;
     }
 
     public function hasPendingMessageRequestFrom(Model|Authenticatable $sender): bool
     {
+        if (static::class === self::class && ! $this->relationLoaded('messageRequests')) {
+            return $this->pendingMessageRequests()->whereSender($sender)->exists();
+        }
+
         return $this->pendingMessageRequestFrom($sender) !== null;
     }
 
     public function hasActiveMessageRequest(): bool
     {
+        if (static::class === self::class && ! $this->relationLoaded('messageRequests')) {
+            return $this->pendingMessageRequests()->exists();
+        }
+
         return $this->latestPendingMessageRequest() !== null;
     }
 
@@ -770,6 +834,19 @@ class Conversation extends Model
      */
     public function scopeWhereHasParticipant(Builder $query, $userId, $userType): void
     {
+        // Start an unrestricted list with the viewer's scoped memberships.
+        // When rechecking a page of known IDs, probe only those conversations.
+        if ($query->getQuery()->wheres === [] && static::class === self::class
+            && Wirechat::participantModelClass() === Participant::class) {
+            $memberships = $this->participants()->getRelated()->newQuery()
+                ->select('conversation_id')
+                ->where('participantable_id', $userId)
+                ->where('participantable_type', $userType);
+            $query->whereIn($this->getQualifiedKeyName(), $memberships);
+
+            return;
+        }
+
         $query->whereHas('participants', function ($query) use ($userId, $userType) {
             $query->where('participantable_id', $userId)
                 ->where('participantable_type', $userType);
@@ -827,42 +904,28 @@ class Conversation extends Model
      */
     public function scopeWithoutCleared(Builder $builder): void
     {
-        $user = auth()->user(); // Get the authenticated user
-
-        // dd($model->id);
-        // Apply the scope only if the user is authenticated
-        if ($user) {
-
-            // Get the table name for conversations dynamically to avoid hardcoding.
-            $conversationsTableName = Wirechat::conversationModelTable();
-
-            // Apply the "without deleted conversations" scope
-            $builder->whereHas('participants', function ($query) use ($user, $conversationsTableName) {
-                $query->whereParticipantable($user)
-                    ->whereRaw(" (conversation_cleared_at IS NULL OR conversation_cleared_at < {$conversationsTableName}.updated_at) ");
-            });
-        }
+        $this->withoutMarkedConversations($builder, 'conversation_cleared_at');
     }
 
-    /**
-     * Exclude conversations that were marked as deleted by the auth participant
-     */
+    /** @param Builder<static> $builder */
     public function scopeWithoutDeleted(Builder $builder)
     {
+        $this->withoutMarkedConversations($builder, 'conversation_deleted_at');
+    }
 
-        // Dynamically get the parent model (i.e., the user)
+    /** @param Builder<static> $builder */
+    private function withoutMarkedConversations(Builder $builder, string $marker): void
+    {
         $user = auth()->user();
-
-        if ($user) {
-            // Get the table name for conversations dynamically to avoid hardcoding.
-            $conversationsTableName = Wirechat::conversationModelTable();
-
-            // Apply the "without deleted conversations" scope
-            $builder->whereHas('participants', function ($query) use ($user, $conversationsTableName) {
-                $query->whereParticipantable($user)
-                    ->whereRaw(" (conversation_deleted_at IS NULL OR conversation_deleted_at < {$conversationsTableName}.updated_at) ");
-            });
+        if (! $user) {
+            return;
         }
+
+        $updated = $builder->qualifyColumn('updated_at');
+        $builder->whereHas('participants', function ($participants) use ($user, $marker, $updated) {
+            $participants->whereParticipantable($user)
+                ->where(fn ($query) => $query->whereNull($marker)->orWhereColumn($marker, '<', $updated));
+        });
     }
 
     /**
@@ -959,12 +1022,14 @@ class Conversation extends Model
      * will return null for Self Conversation
      *
      * @deprecated
+     *
+     * @return HasOne<Participant, $this>
      */
     public function receiverParticipant(): HasOne
     {
         $user = auth()->user();
 
-        return $this->hasOne(Wirechat::participantModelClass())
+        return $this->hasOne(Wirechat::participantModelClass(), 'conversation_id')
             ->withoutParticipantable($user)
             ->where('role', ParticipantRole::OWNER)
             ->withWhereHas('conversation', function ($query) {
@@ -977,12 +1042,14 @@ class Conversation extends Model
      * will return Auth for Self Conversation
      *
      * @deprecated
+     *
+     * @return HasOne<Participant, $this>
      */
     public function authParticipant(): HasOne
     {
         $user = auth()->user();
 
-        return $this->hasOne(Wirechat::participantModelClass())
+        return $this->hasOne(Wirechat::participantModelClass(), 'conversation_id')
             ->whereParticipantable($user)
             ->where('role', ParticipantRole::OWNER);
     }
@@ -1060,28 +1127,43 @@ class Conversation extends Model
      */
     public function unreadMessages(Model|Authenticatable $user): \Illuminate\Database\Eloquent\Collection
     {
-        $participant = $this->participant($user);
+        return $this->unreadHistoryFor($user)?->get() ?? new EloquentCollection;
+    }
 
-        if (! $participant) {
-            // If the participant is not found, return an empty collection
-            return new \Illuminate\Database\Eloquent\Collection;
-
+    /**
+     * A window of messages cannot answer a whole-history question. A constrained
+     * participants relation may also omit the reader or their read timestamp.
+     *
+     * @return HasMany<Message, $this>|null
+     */
+    private function unreadHistoryFor(Model|Authenticatable $user): ?HasMany
+    {
+        $reader = $this->relationLoaded('participants') ? $this->participant($user) : null;
+        if ($reader && array_key_exists('conversation_read_at', $reader->getAttributes())) {
+            $marker = $reader->conversation_read_at;
+        } elseif (static::class === self::class && Wirechat::participantModelClass() === Participant::class) {
+            // Keep the date range indexable. A missing row differs from a null marker.
+            $row = $this->participants()->whereParticipantable($user)->toBase()->first(['conversation_read_at']);
+            if (! $row) {
+                return null;
+            }
+            $marker = $row->conversation_read_at;
+        } else {
+            // Preserve a host participant resolver and its casts.
+            $reader = $this->withoutRelation('participants')->participant($user);
+            if (! $reader) {
+                return null;
+            }
+            $marker = $reader->conversation_read_at;
         }
 
-        $lastReadAt = $participant->conversation_read_at;
+        $history = $this->messages();
+        $history->whereIsNotOwnedBy($user);
+        if ($marker !== null) {
+            $history->where('created_at', '>', $marker);
+        }
 
-        // A loaded `messages` relation is not used: it can hold only a part of the history.
-        // Query builder for unread messages
-        $query = $this->messages();
-
-        // WORKING
-        /** @var \Illuminate\Database\Eloquent\Collection<int, Message> $messages */
-        $messages = $query->whereIsNotOwnedBy($user)->when($lastReadAt, function ($query) use ($lastReadAt) {
-
-            $query->where('created_at', '>', $lastReadAt);
-        })->get();
-
-        return $messages;
+        return $history;
     }
 
     /**
@@ -1091,8 +1173,14 @@ class Conversation extends Model
      */
     protected static function unreadSubqueryFor(Model|Authenticatable $user): Builder
     {
+        return self::unreadQueryFor($user)
+            ->whereColumn(Wirechat::messageModelTable().'.conversation_id', Wirechat::conversationModelTable().'.id');
+    }
+
+    /** @return Builder<Message> */
+    private static function unreadQueryFor(Model|Authenticatable $user): Builder
+    {
         $messagesTable = Wirechat::messageModelTable();
-        $conversationsTable = Wirechat::conversationModelTable();
 
         $participantSubquery = Wirechat::participantModelClass()::query()
             ->select('conversation_id', 'conversation_read_at')
@@ -1103,7 +1191,6 @@ class Conversation extends Model
             ->joinSub($participantSubquery, 'auth_participant', function ($join) use ($messagesTable) {
                 $join->on('auth_participant.conversation_id', '=', $messagesTable.'.conversation_id');
             })
-            ->whereColumn($messagesTable.'.conversation_id', $conversationsTable.'.id')
             ->whereIsNotOwnedBy($user)
             ->where(function ($query) use ($messagesTable) {
                 $query->whereNull('auth_participant.conversation_read_at')
@@ -1134,6 +1221,7 @@ class Conversation extends Model
     {
         return static::unreadSubqueryFor($user)
             ->selectRaw('1')
+            ->orderByDesc(Wirechat::messageModelTable().'.created_at')
             ->limit(1);
     }
 
@@ -1170,22 +1258,7 @@ class Conversation extends Model
      */
     public static function getTotalUnreadCountFor(Model|Authenticatable $user): int
     {
-        $messagesTable = Wirechat::messageModelTable();
-        $participantSubquery = Wirechat::participantModelClass()::query()
-            ->select('conversation_id', 'conversation_read_at')
-            ->where('participantable_id', $user->getKey())
-            ->where('participantable_type', $user->getMorphClass());
-
-        return (int) Wirechat::messageModelClass()::query()
-            ->joinSub($participantSubquery, 'auth_participant', function ($join) use ($messagesTable) {
-                $join->on('auth_participant.conversation_id', '=', $messagesTable.'.conversation_id');
-            })
-            ->whereIsNotOwnedBy($user)
-            ->where(function ($query) use ($messagesTable) {
-                $query->whereNull('auth_participant.conversation_read_at')
-                    ->orWhereColumn($messagesTable.'.created_at', '>', 'auth_participant.conversation_read_at');
-            })
-            ->count();
+        return (int) self::unreadQueryFor($user)->count();
     }
 
     /**
@@ -1193,18 +1266,7 @@ class Conversation extends Model
      */
     public function getUnreadCountFor(Model $model): int
     {
-        $participant = $this->participant($model);
-
-        if (! $participant) {
-            return 0;
-        }
-
-        return (int) $this->messages()
-            ->whereIsNotOwnedBy($model)
-            ->when($participant->conversation_read_at, function ($query) use ($participant) {
-                $query->where('created_at', '>', $participant->conversation_read_at);
-            })
-            ->count();
+        return (int) $this->unreadHistoryFor($model)?->count();
     }
 
     /**

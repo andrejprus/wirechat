@@ -380,9 +380,6 @@ class Info extends ModalComponent
         $this->totalParticipants = $this->conversation->participants_count;
         $this->participantsCounted = true;
         $this->group = $this->conversation->group;
-        $this->pendingJoinRequestsCount = $this->group->requiresInviteApproval()
-            ? (int) $this->group->pendingJoinRequests()->count()
-            : 0;
         $this->setDefaultValues();
     }
 

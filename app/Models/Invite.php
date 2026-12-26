@@ -102,11 +102,13 @@ class Invite extends Model
         });
     }
 
+    /** @return MorphTo<Model, $this> */
     public function inviteable(): MorphTo
     {
         return $this->morphTo();
     }
 
+    /** @return MorphTo<Model, $this> */
     public function createdBy(): MorphTo
     {
         return $this->morphTo();

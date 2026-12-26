@@ -16,7 +16,7 @@ return [
     'forgot' => [
         'title' => '¿Has olvidado tu contraseña?',
         'intro' => 'Introduce tu correo electrónico y te enviaremos un enlace para crear una nueva contraseña.',
-        'submit' => 'Enviar enlace de restablecimiento',
+        'submit' => 'Enviar enlace',
         'sent' => 'Si hay una cuenta asociada a esta dirección, te hemos enviado un enlace para restablecer la contraseña.',
     ],
     'reset' => [
@@ -34,7 +34,7 @@ return [
             'subject' => 'Verifica tu dirección de correo electrónico',
             'intro' => 'Pulsa el botón para confirmar tu dirección de correo y empezar a chatear.',
             'action' => 'Verificar correo',
-            'expires' => 'Este enlace caduca en :count minutos.',
+            'expires' => 'Este enlace caduca en :count min.',
             'ignore' => 'Si no has creado ninguna cuenta, puedes ignorar este correo.',
         ],
     ],
@@ -51,7 +51,7 @@ return [
     ],
     'errors' => [
         'failed' => 'El correo electrónico o la contraseña son incorrectos.',
-        'throttle' => 'Demasiados intentos. Vuelve a intentarlo en :seconds segundos.',
+        'throttle' => 'Demasiados intentos. Vuelve a intentarlo en :seconds s.',
         'reset' => 'El enlace para restablecer la contraseña no es válido o ha caducado.',
     ],
     'validation' => [
@@ -65,7 +65,7 @@ return [
             'string' => 'El campo «:attribute» debe tener al menos :min caracteres.',
         ],
         'confirmed' => 'Las contraseñas no coinciden.',
-        'unique' => 'El valor del campo «:attribute» ya está registrado.',
+        'unique' => 'Este :attribute ya está registrado.',
     ],
     'attributes' => [
         'name' => 'nombre',
@@ -78,7 +78,7 @@ return [
         'greeting' => 'Hola, :name:',
         'intro' => 'Has recibido este correo porque se ha solicitado restablecer la contraseña de tu cuenta.',
         'action' => 'Restablecer contraseña',
-        'expires' => 'Este enlace caduca en :count minutos y solo se puede usar una vez.',
+        'expires' => 'Este enlace solo se puede usar una vez y caduca en :count min.',
         'ignore' => 'Si no has solicitado restablecer la contraseña, puedes ignorar este correo.',
     ],
 ];

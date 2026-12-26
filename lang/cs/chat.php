@@ -145,7 +145,7 @@ return [
         'labels' => [
             'attachment_hidden' => 'Příloha se zobrazí, až žádost přijmete.',
             'heading' => 'Žádost o chat',
-            'description' => 'Než budete moct odpovědět, otevřete chat a přijměte žádost.',
+            'description' => 'Chcete-li odpovědět, otevřete chat a přijměte žádost.',
             'outgoing_notice' => 'Žádost o chat stále čeká na přijetí. Příjemce si může zprávy přečíst, než se připojí.',
         ],
         'actions' => [
@@ -564,7 +564,7 @@ return [
                         'label' => 'Přidat do skupiny',
                     ],
                     'approve_all' => [
-                        'label' => 'Přijmout vše',
+                        'label' => 'Přijmout všechny',
                         'confirmation_message' => 'Opravdu chcete přijmout všechny čekající žádosti o připojení?',
                     ],
                     'dismiss' => [
@@ -574,7 +574,7 @@ return [
                         'label' => 'Skrýt panel žádostí o připojení',
                     ],
                     'dismiss_all' => [
-                        'label' => 'Odmítnout vše',
+                        'label' => 'Odmítnout všechny',
                         'confirmation_message' => 'Opravdu chcete odmítnout všechny čekající žádosti o připojení?',
                     ],
                     'load_more' => [

@@ -26,7 +26,10 @@ element unless noted.
 
 | Component | Props | Notes |
 |---|---|---|
-| `settings-header` | `title`, `titleId` | Back to the settings list; `dusk` goes to the heading |
+| `settings-header` | `title`, `titleId`, `home` | Close dismisses the window. Nested pages also offer Back. `dusk` goes to the heading |
+| `settings-link` | `label`, `description`, `icon`, `keywords` | Searchable section or individual setting with a trailing arrow |
+| `settings-icon` | `name` | A decorative icon for the settings controls |
+| `appearance-script` | none | Applies the device preference to a full-page layout before first paint |
 | `member-history-header` | `title`, `titleId`, `searchLabel` | Past and banned members |
 | `section` | `title`, `description`, `titleClass`, `descriptionClass` | |
 | `dropdown`, `dropdown-button`, `dropdown-item`, `dropdown-link` | `align`, `width` on `dropdown`; `icon` on `dropdown-item` | |
@@ -46,6 +49,10 @@ element unless noted.
 `actions.*` wrap an element so that it opens or closes a modal or drawer, starts a chat or
 group, or copies text: `open-modal`, `close-modal`, `open-chat-drawer`,
 `open-chats-drawer`, `show-chat-info`, `show-group-info`, `new-chat`, `new-group`, `copy`.
+
+The optional `focusSetting` prop on `actions.open-chats-drawer` selects a row by
+`data-wc-setting` after opening a nested page. The [settings guide](SETTINGS.md)
+describes search, embedding and the application override.
 
 ## Partials and their composers
 

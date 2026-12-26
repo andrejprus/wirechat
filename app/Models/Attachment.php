@@ -233,6 +233,8 @@ class Attachment extends Model
 
     /**
      * Get the attachable model instance.
+     *
+     * @return MorphTo<Model, $this>
      */
     public function attachable(): MorphTo
     {

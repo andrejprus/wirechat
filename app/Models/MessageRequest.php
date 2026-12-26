@@ -82,21 +82,25 @@ class MessageRequest extends Model
         return MessageRequestFactory::new();
     }
 
+    /** @return BelongsTo<Conversation, $this> */
     public function conversation(): BelongsTo
     {
         return $this->belongsTo(Wirechat::conversationModelClass());
     }
 
+    /** @return MorphTo<Model, $this> */
     public function sender(): MorphTo
     {
         return $this->morphTo();
     }
 
+    /** @return MorphTo<Model, $this> */
     public function recipient(): MorphTo
     {
         return $this->morphTo();
     }
 
+    /** @return MorphTo<Model, $this> */
     public function reviewedBy(): MorphTo
     {
         return $this->morphTo('reviewedBy', 'reviewed_by_type', 'reviewed_by_id');

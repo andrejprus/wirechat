@@ -1,0 +1,153 @@
+<?php
+
+return [
+    'labels' => [
+        'heading' => 'Chats',
+        'no_conversations_yet' => 'Aún no tienes conversaciones. Inicia un chat cuando quieras.',
+        'no_conversations_found' => 'No se han encontrado conversaciones.',
+        'you' => 'Tú',
+        'attachment' => 'Archivo adjunto',
+        'now' => 'Ahora',
+        'load_more' => 'Cargar más',
+    ],
+
+    'inputs' => [
+        'search' => [
+            'label' => 'Buscar conversaciones',
+            'placeholder' => 'Buscar',
+        ],
+    ],
+
+    'requests' => [
+        'heading' => 'Solicitudes de mensajes',
+        'actions' => [
+            'open' => [
+                'label' => 'Solicitudes',
+            ],
+            'close' => [
+                'label' => 'Cerrar solicitudes',
+            ],
+        ],
+        'labels' => [
+            'description' => 'Revisa las solicitudes recibidas y consulta el estado de las que has enviado.',
+            'incoming' => 'Recibidas',
+            'outgoing' => 'Enviadas',
+            'pending' => 'Pendiente',
+            'no_message' => 'Aún no hay mensajes',
+            'empty_state' => 'No tienes solicitudes de mensajes activas.',
+            'incoming_empty_state' => 'No tienes solicitudes de mensajes por responder.',
+            'outgoing_empty_state' => 'No tienes solicitudes enviadas pendientes de respuesta.',
+        ],
+    ],
+
+    'settings' => [
+        'search' => [
+            'placeholder' => 'Buscar en ajustes',
+            'empty' => 'No se encontraron ajustes',
+            'clear' => 'Borrar búsqueda',
+        ],
+        'edit_profile' => 'Editar perfil',
+        'appearance' => [
+            'heading' => 'Apariencia',
+            'system' => 'Sistema',
+            'light' => 'Claro',
+            'dark' => 'Oscuro',
+        ],
+        'heading' => 'Ajustes',
+        'actions' => [
+            'open' => [
+                'label' => 'Ajustes',
+            ],
+            'close' => [
+                'label' => 'Cerrar ajustes',
+            ],
+            'back' => [
+                'label' => 'Atrás',
+            ],
+        ],
+        'labels' => [
+            'profile' => 'Perfil',
+        ],
+        'general' => [
+            'heading' => 'General',
+            'profile' => [
+                'description' => 'Tu perfil en :app.',
+            ],
+        ],
+        'options' => [
+            'notifications' => [
+                'label' => 'Notificaciones',
+                'description' => 'Mensajes, grupos, vistas previas y sonido',
+            ],
+            'security_privacy' => [
+                'label' => 'Seguridad y privacidad',
+                'description' => 'Grupos y confirmaciones de lectura',
+            ],
+        ],
+        'notifications' => [
+            'heading' => 'Notificaciones',
+            'description' => 'Elige cómo quieres que :app te avise de las novedades.',
+            'options' => [
+                'enabled' => [
+                    'label' => 'Permitir notificaciones',
+                    'description' => 'Mostrar notificaciones de mensajes nuevos.',
+                ],
+                'messages' => [
+                    'label' => 'Mensajes',
+                    'description' => 'Avisar cuando lleguen mensajes directos.',
+                ],
+                'groups' => [
+                    'label' => 'Grupos',
+                    'description' => 'Avisar cuando haya actividad en los grupos.',
+                ],
+                'previews' => [
+                    'label' => 'Mostrar vistas previas',
+                    'description' => 'Mostrar una vista previa del mensaje en las notificaciones.',
+                ],
+                'sound' => [
+                    'label' => 'Sonido',
+                    'description' => 'Reproducir un sonido y vibrar al recibir notificaciones.',
+                ],
+            ],
+            'preview_disabled' => [
+                'private_title' => 'Nuevo mensaje',
+                'private_body' => ':sender te ha enviado un mensaje',
+                'group_body' => ':sender ha enviado un mensaje',
+            ],
+        ],
+        'security_privacy' => [
+            'heading' => 'Seguridad y privacidad',
+            'description' => 'Ajusta tu privacidad para decidir cómo pueden interactuar contigo otras personas.',
+            'options' => [
+                'groups' => [
+                    'label' => 'Grupos',
+                    'description' => 'Decide quién puede añadirte a grupos.',
+                ],
+            ],
+            'groups' => [
+                'heading' => 'Grupos',
+                'options' => [
+                    'add_me' => [
+                        'label' => 'Permitir que otras personas me añadan a grupos',
+                        'description' => 'Si desactivas esta opción, nadie podrá encontrarte al buscar miembros para un grupo ni añadirte a grupos en :app.',
+                    ],
+                ],
+            ],
+            'read_receipts' => [
+                'heading' => 'Confirmaciones de lectura',
+                'options' => [
+                    'share' => [
+                        'label' => 'Compartir la hora de mi última lectura',
+                        'description' => 'Si desactivas esta opción, :app no enviará a otras personas la hora a la que leíste un chat por última vez. Tu recuento de mensajes sin leer no cambiará.',
+                    ],
+                ],
+            ],
+        ],
+    ],
+
+    'actions' => [
+        'new_group' => [
+            'label' => 'Nuevo grupo',
+        ],
+    ],
+];

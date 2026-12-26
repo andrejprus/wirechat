@@ -46,6 +46,18 @@ return [
     ],
 
     'settings' => [
+        'search' => [
+            'placeholder' => 'Search settings',
+            'empty' => 'No settings found',
+            'clear' => 'Clear search',
+        ],
+        'edit_profile' => 'Edit profile',
+        'appearance' => [
+            'heading' => 'Appearance',
+            'system' => 'System',
+            'light' => 'Light',
+            'dark' => 'Dark',
+        ],
         'heading' => 'Settings',
         'actions' => [
             'open' => [

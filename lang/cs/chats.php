@@ -38,6 +38,18 @@ return [
         ],
     ],
     'settings' => [
+        'search' => [
+            'placeholder' => 'Hledat v nastavení',
+            'empty' => 'Žádná nastavení nenalezena',
+            'clear' => 'Vymazat hledání',
+        ],
+        'edit_profile' => 'Upravit profil',
+        'appearance' => [
+            'heading' => 'Vzhled',
+            'system' => 'Systém',
+            'light' => 'Světlý',
+            'dark' => 'Tmavý',
+        ],
         'heading' => 'Nastavení',
         'actions' => [
             'open' => [
@@ -114,7 +126,7 @@ return [
                 'options' => [
                     'add_me' => [
                         'label' => 'Povolit ostatním přidávat mě do skupin',
-                        'description' => 'Když tuto možnost vypnete, ostatní vás v aplikaci :app nenajdou při hledání nových členů a nebudou vás moct přidávat do skupin.',
+                        'description' => 'Když tuto možnost vypnete, ostatní vás v aplikaci :app nenajdou při hledání nových členů a nebudou vás moci přidávat do skupin.',
                     ],
                 ],
             ],

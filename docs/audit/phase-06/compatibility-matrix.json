@@ -1,0 +1,132 @@
+{
+  "read_write_workflows": {
+    "mariadb-int": {
+      "driver": "mariadb",
+      "version": "11.8.9",
+      "key": "int",
+      "package_prefix": "chat_",
+      "connection_prefix": "host_",
+      "settings": {
+        "sql_mode": "ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION",
+        "timezone": "+00:00",
+        "isolation_level": "REPEATABLE-READ",
+        "snapshot_isolation": 1
+      },
+      "result": "passed",
+      "assertions": 39
+    },
+    "mariadb-uuid": {
+      "driver": "mariadb",
+      "version": "11.8.9",
+      "key": "string",
+      "package_prefix": "chat_",
+      "connection_prefix": "host_",
+      "settings": {
+        "sql_mode": "ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION",
+        "timezone": "+00:00",
+        "isolation_level": "REPEATABLE-READ",
+        "snapshot_isolation": 1
+      },
+      "result": "passed",
+      "assertions": 39
+    },
+    "mysql-int": {
+      "driver": "mysql",
+      "version": "8.4.13",
+      "key": "int",
+      "package_prefix": "chat_",
+      "connection_prefix": "host_",
+      "settings": {
+        "sql_mode": "ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION",
+        "timezone": "+00:00",
+        "isolation": "REPEATABLE-READ"
+      },
+      "result": "passed",
+      "assertions": 41
+    },
+    "mysql-uuid": {
+      "driver": "mysql",
+      "version": "8.4.13",
+      "key": "string",
+      "package_prefix": "chat_",
+      "connection_prefix": "host_",
+      "settings": {
+        "sql_mode": "ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION",
+        "timezone": "+00:00",
+        "isolation": "REPEATABLE-READ"
+      },
+      "result": "passed",
+      "assertions": 41
+    },
+    "pgsql-int": {
+      "driver": "pgsql",
+      "version": "17.2",
+      "key": "int",
+      "package_prefix": "chat_",
+      "connection_prefix": "host_",
+      "settings": {
+        "timezone": "UTC",
+        "isolation": "read committed"
+      },
+      "result": "passed",
+      "assertions": 39
+    },
+    "pgsql-uuid": {
+      "driver": "pgsql",
+      "version": "17.2",
+      "key": "string",
+      "package_prefix": "chat_",
+      "connection_prefix": "host_",
+      "settings": {
+        "timezone": "UTC",
+        "isolation": "read committed"
+      },
+      "result": "passed",
+      "assertions": 39
+    },
+    "sqlite-int": {
+      "driver": "sqlite",
+      "version": "3.45.2",
+      "key": "int",
+      "package_prefix": "chat_",
+      "connection_prefix": "host_",
+      "settings": {
+        "timezone": "UTC"
+      },
+      "result": "passed",
+      "assertions": 37
+    },
+    "sqlite-uuid": {
+      "driver": "sqlite",
+      "version": "3.45.2",
+      "key": "string",
+      "package_prefix": "chat_",
+      "connection_prefix": "host_",
+      "settings": {
+        "timezone": "UTC"
+      },
+      "result": "passed",
+      "assertions": 37
+    }
+  },
+  "repeatable_read": {
+    "mysql": {
+      "result": "passed",
+      "assertions": 6
+    },
+    "mariadb": {
+      "result": "failed",
+      "assertions": 3,
+      "code": 1020,
+      "snapshot_isolation": 1,
+      "observed_in": "phase-01/27-testing-baseline.md"
+    },
+    "mariadb-control": {
+      "result": "passed",
+      "assertions": 6,
+      "snapshot_isolation": 0,
+      "scope": "separate disposable server",
+      "int_and_uuid_assertions": 78
+    }
+  }
+}

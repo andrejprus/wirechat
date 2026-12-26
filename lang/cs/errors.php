@@ -7,7 +7,7 @@ return [
     'action_unavailable' => 'Tato akce zde není dostupná.',
     'invite_no_longer_active' => 'Tato pozvánka už neplatí.',
     'action_incomplete' => 'Tuto akci nelze dokončit.',
-    'busy' => 'Chat je teď zaneprázdněný. Zkuste to znovu.',
+    'busy' => 'Chat je dočasně nedostupný. Zkuste to znovu za chvíli.',
     'unexpected' => 'Něco se pokazilo. Zkuste to znovu.',
     'invite_link_inactive' => 'Tento odkaz s pozvánkou už neplatí.',
     'not_for_groups' => 'Tato akce není pro skupiny dostupná.',

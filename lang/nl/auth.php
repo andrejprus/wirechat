@@ -34,7 +34,7 @@ return [
             'subject' => 'Bevestig je e-mailadres',
             'intro' => 'Klik op de knop om je e-mailadres te bevestigen en te beginnen met chatten.',
             'action' => 'E-mailadres bevestigen',
-            'expires' => 'Deze link verloopt over :count minuten.',
+            'expires' => 'Deze link verloopt over :count min.',
             'ignore' => 'Als je geen account hebt aangemaakt, kun je deze e-mail negeren.',
         ],
     ],
@@ -51,7 +51,7 @@ return [
     ],
     'errors' => [
         'failed' => 'Het e-mailadres of wachtwoord is onjuist.',
-        'throttle' => 'Te veel pogingen. Probeer het over :seconds seconden opnieuw.',
+        'throttle' => 'Te veel pogingen. Probeer het over :seconds s opnieuw.',
         'reset' => 'Deze herstellink is ongeldig of verlopen.',
     ],
     'validation' => [
@@ -65,7 +65,7 @@ return [
             'string' => 'Het veld ‘:attribute’ moet minstens :min tekens bevatten.',
         ],
         'confirmed' => 'De wachtwoorden komen niet overeen.',
-        'unique' => 'De ingevulde waarde voor ‘:attribute’ is al geregistreerd.',
+        'unique' => 'Dit :attribute is al geregistreerd.',
     ],
     'attributes' => [
         'name' => 'naam',
@@ -78,7 +78,7 @@ return [
         'greeting' => 'Hallo :name,',
         'intro' => 'Je ontvangt deze e-mail omdat er een verzoek is ingediend om het wachtwoord van je account opnieuw in te stellen.',
         'action' => 'Wachtwoord opnieuw instellen',
-        'expires' => 'Deze link verloopt over :count minuten en is maar één keer te gebruiken.',
+        'expires' => 'Je kunt deze link maar één keer gebruiken. De link verloopt over :count min.',
         'ignore' => 'Als je dit niet hebt aangevraagd, kun je deze e-mail negeren.',
     ],
 ];

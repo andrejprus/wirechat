@@ -37,6 +37,9 @@ class AddMembers extends ModalComponent
 
     protected ?Participant $authParticipant = null;
 
+    /** @var array<string, Participant>|null Only during preflight, never inside the write transaction. */
+    private ?array $selectionHistory = null;
+
     public $users;
 
     public $search;
@@ -178,9 +181,21 @@ class AddMembers extends ModalComponent
             return $this->dispatch('show-member-limit-error');
         }
 
-        foreach ($this->selectedMembers as $member) {
-            if (! $member instanceof Model || ! $this->canAddSelectedMember($member)) {
-                return;
+        $this->loadSelectionPrivacy();
+        foreach ($this->selectedMembers->chunk(250) as $batch) {
+            try {
+                if ($this->conversation::class === Conversation::class && $batch->count() > 1) {
+                    $this->selectionHistory = $this->participantsOf($batch->filter(fn ($m) => $m instanceof Model), withoutGlobalScopes: true)
+                        ->keyBy(fn (Participant $p) => $this->participantKey($p->participantable_type, $p->participantable_id))
+                        ->all();
+                }
+                foreach ($batch as $member) {
+                    if (! $member instanceof Model || ! $this->canAddSelectedMember($member)) {
+                        return;
+                    }
+                }
+            } finally {
+                $this->selectionHistory = null;
             }
         }
 
@@ -276,7 +291,9 @@ class AddMembers extends ModalComponent
             return false;
         }
 
-        $participant = $this->conversation->participant($member, withoutGlobalScopes: true);
+        $participant = $this->selectionHistory === null
+            ? $this->conversation->participant($member, withoutGlobalScopes: true)
+            : ($this->selectionHistory[$this->participantKey($member->getMorphClass(), $member->getKey())] ?? null);
 
         if ($participant?->isBannedByAdmin()) {
             $this->dispatch('wirechat-toast', type: ToastType::Error->value, message: __('wirechat::errors.add_banned', ['member' => $member->wirechat_name]));

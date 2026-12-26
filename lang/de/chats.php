@@ -46,6 +46,18 @@ return [
     ],
 
     'settings' => [
+        'search' => [
+            'placeholder' => 'Einstellungen durchsuchen',
+            'empty' => 'Keine Einstellungen gefunden',
+            'clear' => 'Suche löschen',
+        ],
+        'edit_profile' => 'Profil bearbeiten',
+        'appearance' => [
+            'heading' => 'Darstellung',
+            'system' => 'System',
+            'light' => 'Hell',
+            'dark' => 'Dunkel',
+        ],
         'heading' => 'Einstellungen',
         'actions' => [
             'open' => [

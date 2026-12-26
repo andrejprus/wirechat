@@ -1,0 +1,2984 @@
+{
+  "4d1b2461be78c60e": {
+    "operation": "select",
+    "kind": "cursor page",
+    "tables": [
+      "wirechat_actions",
+      "wirechat_conversations",
+      "wirechat_messages",
+      "wirechat_participants"
+    ],
+    "projection": "\"wirechat_conversations\".\"id\", \"wirechat_conversations\".\"updated_at\", \"wirechat_conversations\".\"created_at\"",
+    "sql": "select \"wirechat_conversations\".\"id\", \"wirechat_conversations\".\"updated_at\", \"wirechat_conversations\".\"created_at\" from \"wirechat_conversations\" where exists (select * from \"wirechat_participants\" where \"wirechat_conversations\".\"id\" = \"wirechat_participants\".\"conversation_id\" and \"participantable_id\" = ? and \"participantable_type\" = ? and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?)) and (\"type\" = ? or \"type\" = ? or (\"type\" = ? and (select count(*) from \"wirechat_participants\" where \"wirechat_conversations\".\"id\" = \"wirechat_participants\".\"conversation_id\" and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?)) = ?)) and exists (select * from \"wirechat_participants\" where \"wirechat_conversations\".\"id\" = \"wirechat_participants\".\"conversation_id\" and \"participantable_id\" = ? and \"participantable_type\" = ? and (conversation_deleted_at IS NULL OR conversation_deleted_at < wirechat_conversations.updated_at) and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?)) and exists (select * from \"wirechat_messages\" where \"wirechat_conversations\".\"id\" = \"wirechat_messages\".\"conversation_id\" and not exists (select * from \"wirechat_actions\" where \"wirechat_messages\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ? and (\"actor_type\" = ? or \"actor_type\" = ?) and exists (select ? from \"wirechat_participants\" where \"wirechat_participants\".\"id\" = \"actor_id\" and \"wirechat_participants\".\"conversation_id\" = \"wirechat_messages\".\"conversation_id\" and \"wirechat_participants\".\"participantable_id\" = ? and \"wirechat_participants\".\"participantable_type\" = ?)) and \"wirechat_messages\".\"deleted_at\" is null) order by \"wirechat_conversations\".\"updated_at\" desc, \"wirechat_conversations\".\"created_at\" desc, \"wirechat_conversations\".\"id\" desc limit ?",
+    "before": {
+      "executions": 2,
+      "same_bindings": 0,
+      "profile_ms": 1.07,
+      "plans": [
+        "p32660ef879"
+      ],
+      "workflows": {
+        "small/chat list: open": 1,
+        "large/chat list: open": 1
+      },
+      "sources": [
+        "Wirechat\\Wirechat\\Livewire\\Chats\\Chats::loadConversationIds"
+      ]
+    }
+  },
+  "73993494478a407f": {
+    "operation": "select",
+    "kind": "batch or filtered subquery",
+    "tables": [
+      "wirechat_actions",
+      "wirechat_conversations",
+      "wirechat_message_requests",
+      "wirechat_messages",
+      "wirechat_participants"
+    ],
+    "projection": "\"wirechat_conversations\".*, <subquery> as \"auth_participant\" on \"auth_participant\".\"conversation_id\" = \"wirechat_messages\".\"conversation_id\" where \"wirechat_messages\".\"conversation_id\" = \"wirechat_conversations\".\"id\" and not exists <subquery> as \"has_unread_messages\", <subquery> as \"wirechat_last_message_id\"",
+    "sql": "select \"wirechat_conversations\".*, (select ? from \"wirechat_messages\" inner join (select \"conversation_id\", \"conversation_read_at\" from \"wirechat_participants\" where \"participantable_id\" = ? and \"participantable_type\" = ? and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?)) as \"auth_participant\" on \"auth_participant\".\"conversation_id\" = \"wirechat_messages\".\"conversation_id\" where \"wirechat_messages\".\"conversation_id\" = \"wirechat_conversations\".\"id\" and not exists (select * from \"wirechat_participants\" where \"wirechat_messages\".\"participant_id\" = \"wirechat_participants\".\"id\" and \"participantable_type\" = ? and \"participantable_id\" = ? and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?)) and (\"auth_participant\".\"conversation_read_at\" is null or \"wirechat_messages\".\"created_at\" > \"auth_participant\".\"conversation_read_at\") and \"wirechat_messages\".\"deleted_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_messages\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ? and ((\"actor_type\" = ? and \"actor_id\" = ?) or ((\"actor_type\" = ? or \"actor_type\" = ?) and exists (select ? from \"wirechat_participants\" where \"wirechat_participants\".\"id\" = \"actor_id\" and \"wirechat_participants\".\"conversation_id\" = \"wirechat_messages\".\"conversation_id\" and \"wirechat_participants\".\"participantable_id\" = ? and \"wirechat_participants\".\"participantable_type\" = ?)))) and (exists (select * from \"wirechat_participants\" where \"wirechat_messages\".\"participant_id\" = \"wirechat_participants\".\"id\" and exists (select * from \"wirechat_conversations\" where \"wirechat_participants\".\"conversation_id\" = \"wirechat_conversations\".\"id\" and exists (select * from \"wirechat_participants\" where \"wirechat_conversations\".\"id\" = \"wirechat_participants\".\"conversation_id\" and \"participantable_id\" = ? and \"participantable_type\" = ? and ((\"conversation_cleared_at\" is null and \"conversation_deleted_at\" is null) or (\"wirechat_messages\".\"created_at\" > \"wirechat_participants\".\"conversation_cleared_at\" or \"wirechat_messages\".\"created_at\" > \"wirechat_participants\".\"conversation_deleted_at\")) and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?))) and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?)) or exists (select * from \"wirechat_conversations\" where \"wirechat_messages\".\"conversation_id\" = \"wirechat_conversations\".\"id\" and exists (select * from \"wirechat_message_requests\" where \"wirechat_conversations\".\"id\" = \"wirechat_message_requests\".\"conversation_id\" and \"status\" = ? and \"recipient_id\" = ? and \"recipient_type\" = ?))) limit ?) as \"has_unread_messages\", (select \"wirechat_messages\".\"id\" from \"wirechat_messages\" where \"wirechat_messages\".\"conversation_id\" = \"wirechat_conversations\".\"id\" and \"wirechat_messages\".\"deleted_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_messages\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ? and ((\"actor_type\" = ? and \"actor_id\" = ?) or ((\"actor_type\" = ? or \"actor_type\" = ?) and exists (select ? from \"wirechat_participants\" where \"wirechat_participants\".\"id\" = \"actor_id\" and \"wirechat_participants\".\"conversation_id\" = \"wirechat_messages\".\"conversation_id\" and \"wirechat_participants\".\"participantable_id\" = ? and \"wirechat_participants\".\"participantable_type\" = ?)))) and (exists (select * from \"wirechat_participants\" where \"wirechat_messages\".\"participant_id\" = \"wirechat_participants\".\"id\" and exists (select * from \"wirechat_conversations\" where \"wirechat_participants\".\"conversation_id\" = \"wirechat_conversations\".\"id\" and exists (select * from \"wirechat_participants\" where \"wirechat_conversations\".\"id\" = \"wirechat_participants\".\"conversation_id\" and \"participantable_id\" = ? and \"participantable_type\" = ? and ((\"conversation_cleared_at\" is null and \"conversation_deleted_at\" is null) or (\"wirechat_messages\".\"created_at\" > \"wirechat_participants\".\"conversation_cleared_at\" or \"wirechat_messages\".\"created_at\" > \"wirechat_participants\".\"conversation_deleted_at\")) and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?))) and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?)) or exists (select * from \"wirechat_conversations\" where \"wirechat_messages\".\"conversation_id\" = \"wirechat_conversations\".\"id\" and exists (select * from \"wirechat_message_requests\" where \"wirechat_conversations\".\"id\" = \"wirechat_message_requests\".\"conversation_id\" and \"status\" = ? and \"recipient_id\" = ? and \"recipient_type\" = ?))) order by \"wirechat_messages\".\"created_at\" desc, \"wirechat_messages\".\"id\" desc limit ?) as \"wirechat_last_message_id\" from \"wirechat_conversations\" where \"wirechat_conversations\".\"id\" in (?...) and exists (select * from \"wirechat_participants\" where \"wirechat_conversations\".\"id\" = \"wirechat_participants\".\"conversation_id\" and \"participantable_id\" = ? and \"participantable_type\" = ? and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?))",
+    "before": {
+      "executions": 8,
+      "same_bindings": 0,
+      "profile_ms": 9.41,
+      "plans": [
+        "pcfc2addfc5"
+      ],
+      "workflows": {
+        "small/chat list: open": 1,
+        "small/chat list: refresh": 1,
+        "small/chat list: search": 1,
+        "small/chat list: load more": 1,
+        "large/chat list: open": 1,
+        "large/chat list: refresh": 1,
+        "large/chat list: search": 1,
+        "large/chat list: load more": 1
+      },
+      "sources": [
+        "Wirechat\\Wirechat\\Livewire\\Chats\\Chats::conversations"
+      ]
+    }
+  },
+  "9fa59ed82e6dc4b6": {
+    "operation": "select",
+    "kind": "batch or filtered subquery",
+    "tables": [
+      "wirechat_groups"
+    ],
+    "projection": "*",
+    "sql": "select * from \"wirechat_groups\" where \"wirechat_groups\".\"conversation_id\" in (?...)",
+    "before": {
+      "executions": 8,
+      "same_bindings": 0,
+      "profile_ms": 0.75,
+      "plans": [
+        "pa5082ec918"
+      ],
+      "workflows": {
+        "small/chat list: open": 1,
+        "small/chat list: refresh": 1,
+        "small/chat list: search": 1,
+        "small/chat list: load more": 1,
+        "large/chat list: open": 1,
+        "large/chat list: refresh": 1,
+        "large/chat list: search": 1,
+        "large/chat list: load more": 1
+      },
+      "sources": [
+        "Wirechat\\Wirechat\\Livewire\\Chats\\Chats::conversations"
+      ]
+    },
+    "after": {
+      "executions": 8,
+      "same_bindings": 0,
+      "profile_ms": 0.16,
+      "plans": [
+        "pa5082ec918"
+      ],
+      "workflows": {
+        "small/chat list: open": 1,
+        "small/chat list: refresh": 1,
+        "small/chat list: search": 1,
+        "small/chat list: load more": 1,
+        "large/chat list: open": 1,
+        "large/chat list: refresh": 1,
+        "large/chat list: search": 1,
+        "large/chat list: load more": 1
+      },
+      "sources": [
+        "Wirechat\\Wirechat\\Livewire\\Chats\\Chats::conversations"
+      ]
+    }
+  },
+  "607d15908c035c5d": {
+    "operation": "select",
+    "kind": "batch or filtered subquery",
+    "tables": [
+      "wirechat_attachments"
+    ],
+    "projection": "\"id\", \"url\", \"attachable_type\", \"attachable_id\", \"file_path\", \"mime_type\"",
+    "sql": "select \"id\", \"url\", \"attachable_type\", \"attachable_id\", \"file_path\", \"mime_type\" from \"wirechat_attachments\" where \"wirechat_attachments\".\"attachable_id\" in (?...) and \"wirechat_attachments\".\"attachable_type\" = ?",
+    "before": {
+      "executions": 8,
+      "same_bindings": 0,
+      "profile_ms": 0.43,
+      "plans": [
+        "pfa7816244d"
+      ],
+      "workflows": {
+        "small/chat list: open": 1,
+        "small/chat list: refresh": 1,
+        "small/chat list: search": 1,
+        "small/chat list: load more": 1,
+        "large/chat list: open": 1,
+        "large/chat list: refresh": 1,
+        "large/chat list: search": 1,
+        "large/chat list: load more": 1
+      },
+      "sources": [
+        "Wirechat\\Wirechat\\Livewire\\Chats\\Chats::conversations"
+      ]
+    },
+    "after": {
+      "executions": 8,
+      "same_bindings": 0,
+      "profile_ms": 0.08,
+      "plans": [
+        "pfa7816244d"
+      ],
+      "workflows": {
+        "small/chat list: open": 1,
+        "small/chat list: refresh": 1,
+        "small/chat list: search": 1,
+        "small/chat list: load more": 1,
+        "large/chat list: open": 1,
+        "large/chat list: refresh": 1,
+        "large/chat list: search": 1,
+        "large/chat list: load more": 1
+      },
+      "sources": [
+        "Wirechat\\Wirechat\\Livewire\\Chats\\Chats::conversations"
+      ]
+    }
+  },
+  "1a8bac67fcfba354": {
+    "operation": "select",
+    "kind": "batch or filtered subquery",
+    "tables": [
+      "wirechat_actions",
+      "wirechat_conversations",
+      "wirechat_message_requests",
+      "wirechat_messages",
+      "wirechat_participants"
+    ],
+    "projection": "*",
+    "sql": "select * from \"wirechat_messages\" where \"wirechat_messages\".\"id\" in (?...) and \"wirechat_messages\".\"deleted_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_messages\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ? and ((\"actor_type\" = ? and \"actor_id\" = ?) or ((\"actor_type\" = ? or \"actor_type\" = ?) and exists (select ? from \"wirechat_participants\" where \"wirechat_participants\".\"id\" = \"actor_id\" and \"wirechat_participants\".\"conversation_id\" = \"wirechat_messages\".\"conversation_id\" and \"wirechat_participants\".\"participantable_id\" = ? and \"wirechat_participants\".\"participantable_type\" = ?)))) and (exists (select * from \"wirechat_participants\" where \"wirechat_messages\".\"participant_id\" = \"wirechat_participants\".\"id\" and exists (select * from \"wirechat_conversations\" where \"wirechat_participants\".\"conversation_id\" = \"wirechat_conversations\".\"id\" and exists (select * from \"wirechat_participants\" where \"wirechat_conversations\".\"id\" = \"wirechat_participants\".\"conversation_id\" and \"participantable_id\" = ? and \"participantable_type\" = ? and ((\"conversation_cleared_at\" is null and \"conversation_deleted_at\" is null) or (\"wirechat_messages\".\"created_at\" > \"wirechat_participants\".\"conversation_cleared_at\" or \"wirechat_messages\".\"created_at\" > \"wirechat_participants\".\"conversation_deleted_at\")) and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?))) and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?)) or exists (select * from \"wirechat_conversations\" where \"wirechat_messages\".\"conversation_id\" = \"wirechat_conversations\".\"id\" and exists (select * from \"wirechat_message_requests\" where \"wirechat_conversations\".\"id\" = \"wirechat_message_requests\".\"conversation_id\" and \"status\" = ? and \"recipient_id\" = ? and \"recipient_type\" = ?)))",
+    "before": {
+      "executions": 8,
+      "same_bindings": 0,
+      "profile_ms": 2.8,
+      "plans": [
+        "p0d6a0aad14"
+      ],
+      "workflows": {
+        "small/chat list: open": 1,
+        "small/chat list: refresh": 1,
+        "small/chat list: search": 1,
+        "small/chat list: load more": 1,
+        "large/chat list: open": 1,
+        "large/chat list: refresh": 1,
+        "large/chat list: search": 1,
+        "large/chat list: load more": 1
+      },
+      "sources": [
+        "Wirechat\\Wirechat\\Models\\Conversation::loadLastMessages"
+      ]
+    },
+    "after": {
+      "executions": 8,
+      "same_bindings": 0,
+      "profile_ms": 0.55,
+      "plans": [
+        "p0d6a0aad14"
+      ],
+      "workflows": {
+        "small/chat list: open": 1,
+        "small/chat list: refresh": 1,
+        "small/chat list: search": 1,
+        "small/chat list: load more": 1,
+        "large/chat list: open": 1,
+        "large/chat list: refresh": 1,
+        "large/chat list: search": 1,
+        "large/chat list: load more": 1
+      },
+      "sources": [
+        "Wirechat\\Wirechat\\Models\\Conversation::attachLastMessages"
+      ]
+    }
+  },
+  "6c809083090b40fd": {
+    "operation": "select",
+    "kind": "batch or filtered subquery",
+    "tables": [
+      "wirechat_actions",
+      "wirechat_participants"
+    ],
+    "projection": "*",
+    "sql": "select * from \"wirechat_participants\" where \"wirechat_participants\".\"id\" in (?...) and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?)",
+    "before": {
+      "executions": 40,
+      "same_bindings": 2,
+      "profile_ms": 2.88,
+      "plans": [
+        "p5d812cb4dd",
+        "pd67917a425"
+      ],
+      "workflows": {
+        "small/chat list: open": 1,
+        "small/chat list: refresh": 1,
+        "small/chat list: search": 1,
+        "small/chat list: load more": 1,
+        "small/private chat: open": 1,
+        "small/private chat: refresh": 1,
+        "small/group chat: open": 2,
+        "small/group chat: refresh": 2,
+        "small/group chat: send message": 2,
+        "small/group chat: load older": 4,
+        "small/group chat, 40 messages: refresh": 2,
+        "small/group chat: download attachment": 2,
+        "large/chat list: open": 1,
+        "large/chat list: refresh": 1,
+        "large/chat list: search": 1,
+        "large/chat list: load more": 1,
+        "large/private chat: open": 1,
+        "large/private chat: refresh": 1,
+        "large/group chat: open": 2,
+        "large/group chat: refresh": 2,
+        "large/group chat: send message": 2,
+        "large/group chat: load older": 4,
+        "large/group chat, 40 messages: refresh": 2,
+        "large/group chat: download attachment": 2
+      },
+      "sources": [
+        "Wirechat\\Wirechat\\Models\\Conversation::loadLastMessages",
+        "Wirechat\\Wirechat\\Livewire\\Chat\\Chat::loadLatestWindow",
+        "Wirechat\\Wirechat\\Livewire\\Chat\\Chat::hydrateLoadedMessages",
+        "Wirechat\\Wirechat\\Livewire\\Chat\\Chat::loadOlder"
+      ]
+    },
+    "after": {
+      "executions": 20,
+      "same_bindings": 0,
+      "profile_ms": 0.5,
+      "plans": [
+        "p5d812cb4dd",
+        "pd67917a425"
+      ],
+      "workflows": {
+        "small/chat list: open": 1,
+        "small/chat list: refresh": 1,
+        "small/chat list: search": 1,
+        "small/chat list: load more": 1,
+        "small/private chat: refresh": 1,
+        "small/group chat: open": 1,
+        "small/group chat: refresh": 1,
+        "small/group chat: send message": 1,
+        "small/group chat: load older": 1,
+        "small/group chat, 40 messages: refresh": 1,
+        "large/chat list: open": 1,
+        "large/chat list: refresh": 1,
+        "large/chat list: search": 1,
+        "large/chat list: load more": 1,
+        "large/private chat: refresh": 1,
+        "large/group chat: open": 1,
+        "large/group chat: refresh": 1,
+        "large/group chat: send message": 1,
+        "large/group chat: load older": 1,
+        "large/group chat, 40 messages: refresh": 1
+      },
+      "sources": [
+        "Wirechat\\Wirechat\\Models\\Conversation::loadListPreviews",
+        "Wirechat\\Wirechat\\Queries\\MessageHistory::loadMissing"
+      ]
+    }
+  },
+  "36c659251b051a18": {
+    "operation": "select",
+    "kind": "morph batch",
+    "tables": [
+      "users"
+    ],
+    "projection": "*",
+    "sql": "select * from \"users\" where \"users\".\"id\" in (?...)",
+    "before": {
+      "executions": 63,
+      "same_bindings": 2,
+      "profile_ms": 2.7,
+      "plans": [
+        "p75e8c70323"
+      ],
+      "workflows": {
+        "small/chat list: open": 2,
+        "small/chat list: refresh": 2,
+        "small/chat list: search": 2,
+        "small/chat list: load more": 2,
+        "small/private chat: open": 2,
+        "small/private chat: refresh": 1,
+        "small/group chat: open": 2,
+        "small/group chat: refresh": 2,
+        "small/group chat: send message": 2,
+        "small/group chat: load older": 4,
+        "small/group chat, 40 messages: refresh": 2,
+        "small/group chat: download attachment": 2,
+        "small/members: open": 1,
+        "small/members: refresh": 1,
+        "small/members: load more": 1,
+        "small/past members: open": 1,
+        "small/past members: refresh": 1,
+        "small/invite dialog (lobby): open": 1,
+        "small/invite page: GET": 1,
+        "large/chat list: open": 1,
+        "large/chat list: refresh": 1,
+        "large/chat list: search": 1,
+        "large/chat list: load more": 2,
+        "large/private chat: open": 2,
+        "large/private chat: refresh": 1,
+        "large/group chat: open": 2,
+        "large/group chat: refresh": 2,
+        "large/group chat: send message": 2,
+        "large/group chat: load older": 4,
+        "large/group chat, 40 messages: refresh": 2,
+        "large/group chat: download attachment": 2,
+        "large/members: open": 1,
+        "large/members: refresh": 1,
+        "large/members: search": 1,
+        "large/members: load more": 2,
+        "large/past members: open": 1,
+        "large/past members: refresh": 1,
+        "large/invite dialog (lobby): open": 1,
+        "large/invite page: GET": 1
+      },
+      "sources": [
+        "Wirechat\\Wirechat\\Models\\Conversation::loadLastMessages",
+        "Wirechat\\Wirechat\\Livewire\\Chats\\Chats::conversations",
+        "Wirechat\\Wirechat\\Livewire\\Chat\\Chat::initializeParticipants",
+        "Wirechat\\Wirechat\\Livewire\\Chat\\Chat::loadLatestWindow",
+        "Wirechat\\Wirechat\\Livewire\\Chat\\Chat::hydrateLoadedMessages",
+        "Wirechat\\Wirechat\\Livewire\\Chat\\Chat::loadOlder",
+        "Wirechat\\Wirechat\\Livewire\\Chat\\Group\\Members\\Members::loadParticipants",
+        "Wirechat\\Wirechat\\Livewire\\Chat\\Group\\Members\\Members::render",
+        "Wirechat\\Wirechat\\Livewire\\Chat\\Group\\Members\\PastMembers::loadPastMembers",
+        "Wirechat\\Wirechat\\Livewire\\Chat\\Group\\Members\\PastMembers::render",
+        "Wirechat\\Wirechat\\Livewire\\Chat\\Group\\Join\\Lobby::render",
+        "Wirechat\\Wirechat\\Http\\Controllers\\InviteController::show"
+      ]
+    },
+    "after": {
+      "executions": 37,
+      "same_bindings": 0,
+      "profile_ms": 0.46,
+      "plans": [
+        "p75e8c70323"
+      ],
+      "workflows": {
+        "small/chat list: open": 1,
+        "small/chat list: refresh": 1,
+        "small/chat list: search": 1,
+        "small/chat list: load more": 1,
+        "small/private chat: open": 1,
+        "small/private chat: refresh": 1,
+        "small/group chat: open": 1,
+        "small/group chat: refresh": 1,
+        "small/group chat: send message": 1,
+        "small/group chat: load older": 1,
+        "small/group chat, 40 messages: refresh": 1,
+        "small/members: open": 1,
+        "small/members: refresh": 1,
+        "small/members: load more": 1,
+        "small/past members: open": 1,
+        "small/past members: refresh": 1,
+        "small/invite dialog (lobby): open": 1,
+        "small/invite page: GET": 1,
+        "large/chat list: open": 1,
+        "large/chat list: refresh": 1,
+        "large/chat list: search": 1,
+        "large/chat list: load more": 1,
+        "large/private chat: open": 1,
+        "large/private chat: refresh": 1,
+        "large/group chat: open": 1,
+        "large/group chat: refresh": 1,
+        "large/group chat: send message": 1,
+        "large/group chat: load older": 1,
+        "large/group chat, 40 messages: refresh": 1,
+        "large/members: open": 1,
+        "large/members: refresh": 1,
+        "large/members: search": 1,
+        "large/members: load more": 1,
+        "large/past members: open": 1,
+        "large/past members: refresh": 1,
+        "large/invite dialog (lobby): open": 1,
+        "large/invite page: GET": 1
+      },
+      "sources": [
+        "Wirechat\\Wirechat\\Models\\Conversation::loadListPreviews",
+        "Wirechat\\Wirechat\\Livewire\\Chat\\Chat::initializeParticipants",
+        "Wirechat\\Wirechat\\Queries\\MessageHistory::loadMissing",
+        "Wirechat\\Wirechat\\Livewire\\Chat\\Group\\Members\\Members::render",
+        "Wirechat\\Wirechat\\Livewire\\Chat\\Group\\Members\\PastMembers::render",
+        "Wirechat\\Wirechat\\Livewire\\Chat\\Group\\Join\\Lobby::render",
+        "Wirechat\\Wirechat\\Http\\Controllers\\InviteController::show"
+      ]
+    }
+  },
+  "08af886d1aeb7976": {
+    "operation": "select",
+    "kind": "batch or filtered subquery",
+    "tables": [
+      "wirechat_actions",
+      "wirechat_participants"
+    ],
+    "projection": "\"id\", \"participantable_id\", \"participantable_type\", \"conversation_id\", \"conversation_read_at\"",
+    "sql": "select \"id\", \"participantable_id\", \"participantable_type\", \"conversation_id\", \"conversation_read_at\" from \"wirechat_participants\" where \"wirechat_participants\".\"conversation_id\" in (?...) and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?)",
+    "before": {
+      "executions": 4,
+      "same_bindings": 0,
+      "profile_ms": 0.56,
+      "plans": [
+        "pd96a44a0b1"
+      ],
+      "workflows": {
+        "small/chat list: open": 1,
+        "small/chat list: refresh": 1,
+        "small/chat list: load more": 1,
+        "large/chat list: load more": 1
+      },
+      "sources": [
+        "Wirechat\\Wirechat\\Livewire\\Chats\\Chats::conversations"
+      ]
+    }
+  },
+  "8d6cae1d1f8eb334": {
+    "operation": "select",
+    "kind": "batch or filtered subquery",
+    "tables": [
+      "wirechat_actions"
+    ],
+    "projection": "*",
+    "sql": "select * from \"wirechat_actions\" where \"wirechat_actions\".\"actionable_id\" in (?...) and \"wirechat_actions\".\"actionable_type\" = ?",
+    "before": {
+      "executions": 9,
+      "same_bindings": 0,
+      "profile_ms": 0.41,
+      "plans": [
+        "p7588567a62"
+      ],
+      "workflows": {
+        "small/chat list: open": 1,
+        "small/chat list: refresh": 1,
+        "small/chat list: search": 1,
+        "small/chat list: load more": 1,
+        "small/past members: open": 1,
+        "small/past members: refresh": 1,
+        "large/chat list: load more": 1,
+        "large/past members: open": 1,
+        "large/past members: refresh": 1
+      },
+      "sources": [
+        "Wirechat\\Wirechat\\Livewire\\Chats\\Chats::conversations",
+        "Wirechat\\Wirechat\\Livewire\\Chat\\Group\\Members\\PastMembers::loadPastMembers",
+        "Wirechat\\Wirechat\\Livewire\\Chat\\Group\\Members\\PastMembers::render"
+      ]
+    },
+    "after": {
+      "executions": 9,
+      "same_bindings": 0,
+      "profile_ms": 0.11,
+      "plans": [
+        "p7588567a62"
+      ],
+      "workflows": {
+        "small/chat list: open": 1,
+        "small/chat list: refresh": 1,
+        "small/chat list: search": 1,
+        "small/chat list: load more": 1,
+        "small/past members: open": 1,
+        "small/past members: refresh": 1,
+        "large/chat list: load more": 1,
+        "large/past members: open": 1,
+        "large/past members: refresh": 1
+      },
+      "sources": [
+        "Wirechat\\Wirechat\\Models\\Conversation::loadListPreviews",
+        "Wirechat\\Wirechat\\Livewire\\Chat\\Group\\Members\\PastMembers::loadPastMembers",
+        "Wirechat\\Wirechat\\Livewire\\Chat\\Group\\Members\\PastMembers::render"
+      ]
+    }
+  },
+  "5aa0b847f2984d6e": {
+    "operation": "select",
+    "kind": "aggregate",
+    "tables": [
+      "wirechat_conversations",
+      "wirechat_message_requests"
+    ],
+    "projection": "count(*) as \"aggregate\"",
+    "sql": "select count(*) as \"aggregate\" from \"wirechat_message_requests\" where \"status\" = ? and exists (select * from \"wirechat_conversations\" where \"wirechat_message_requests\".\"conversation_id\" = \"wirechat_conversations\".\"id\") and ((\"recipient_id\" = ? and \"recipient_type\" = ?) or (\"sender_id\" = ? and \"sender_type\" = ?))",
+    "before": {
+      "executions": 8,
+      "same_bindings": 0,
+      "profile_ms": 0.74,
+      "plans": [
+        "p97958cb32f"
+      ],
+      "workflows": {
+        "small/chat list: open": 1,
+        "small/chat list: refresh": 1,
+        "small/chat list: search": 1,
+        "small/chat list: load more": 1,
+        "large/chat list: open": 1,
+        "large/chat list: refresh": 1,
+        "large/chat list: search": 1,
+        "large/chat list: load more": 1
+      },
+      "sources": [
+        "Wirechat\\Wirechat\\Livewire\\Chats\\Chats::pendingMessageRequestsCount"
+      ]
+    },
+    "after": {
+      "executions": 8,
+      "same_bindings": 0,
+      "profile_ms": 0.1,
+      "plans": [
+        "p97958cb32f"
+      ],
+      "workflows": {
+        "small/chat list: open": 1,
+        "small/chat list: refresh": 1,
+        "small/chat list: search": 1,
+        "small/chat list: load more": 1,
+        "large/chat list: open": 1,
+        "large/chat list: refresh": 1,
+        "large/chat list: search": 1,
+        "large/chat list: load more": 1
+      },
+      "sources": [
+        "Wirechat\\Wirechat\\Livewire\\Chats\\Chats::pendingMessageRequestsCount"
+      ]
+    }
+  },
+  "0cee7eba70fc0b35": {
+    "operation": "select",
+    "kind": "morph discovery",
+    "tables": [
+      "wirechat_participants"
+    ],
+    "projection": "distinct \"participantable_type\"",
+    "sql": "select distinct \"participantable_type\" from \"wirechat_participants\"",
+    "before": {
+      "executions": 6,
+      "same_bindings": 2,
+      "profile_ms": 0.89,
+      "plans": [
+        "p2f65e2cac1"
+      ],
+      "workflows": {
+        "small/chat list: search": 2,
+        "small/members: search": 1,
+        "large/chat list: search": 2,
+        "large/members: search": 1
+      },
+      "sources": [
+        "Wirechat\\Wirechat\\Livewire\\Chats\\Chats::applySearchConditions",
+        "Wirechat\\Wirechat\\Livewire\\Chat\\Group\\Members\\Members::loadParticipants"
+      ]
+    },
+    "after": {
+      "executions": 4,
+      "same_bindings": 0,
+      "profile_ms": 0.08,
+      "plans": [
+        "p2f65e2cac1"
+      ],
+      "workflows": {
+        "small/chat list: search": 1,
+        "small/members: search": 1,
+        "large/chat list: search": 1,
+        "large/members: search": 1
+      },
+      "sources": [
+        "Wirechat\\Wirechat\\Livewire\\Chats\\Chats::applySearchConditions",
+        "Wirechat\\Wirechat\\Livewire\\Chat\\Group\\Members\\Members::loadParticipants"
+      ]
+    }
+  },
+  "b89a19bb806187f6": {
+    "operation": "select",
+    "kind": "schema",
+    "tables": [],
+    "projection": "name, type, not \"notnull\" as \"nullable\", dflt_value as \"default\", pk as \"primary\", hidden as \"extra\"",
+    "sql": "select name, type, not \"notnull\" as \"nullable\", dflt_value as \"default\", pk as \"primary\", hidden as \"extra\" from pragma_table_xinfo(?...) order by cid asc",
+    "before": {
+      "executions": 4,
+      "same_bindings": 0,
+      "profile_ms": 0.27,
+      "plans": [
+        "pcd85777d5b"
+      ],
+      "workflows": {
+        "small/chat list: search": 1,
+        "small/members: search": 1,
+        "large/chat list: search": 1,
+        "large/members: search": 1
+      },
+      "sources": [
+        "Wirechat\\Wirechat\\Livewire\\Chats\\Chats::columnExists",
+        "Wirechat\\Wirechat\\Livewire\\Chat\\Group\\Members\\Members::loadParticipants"
+      ]
+    },
+    "after": {
+      "executions": 4,
+      "same_bindings": 0,
+      "profile_ms": 0.08,
+      "plans": [
+        "pcd85777d5b"
+      ],
+      "workflows": {
+        "small/chat list: search": 1,
+        "small/members: search": 1,
+        "large/chat list: search": 1,
+        "large/members: search": 1
+      },
+      "sources": [
+        "Wirechat\\Wirechat\\Queries\\ParticipantSearch::apply"
+      ]
+    }
+  },
+  "1563bee83d1c0894": {
+    "operation": "select",
+    "kind": "row lookup",
+    "tables": [],
+    "projection": "\"sql\"",
+    "sql": "select \"sql\" from \"main\".sqlite_master where type = ? and name = ?",
+    "before": {
+      "executions": 4,
+      "same_bindings": 0,
+      "profile_ms": 0.13,
+      "plans": [
+        "p13ac351fdc"
+      ],
+      "workflows": {
+        "small/chat list: search": 1,
+        "small/members: search": 1,
+        "large/chat list: search": 1,
+        "large/members: search": 1
+      },
+      "sources": [
+        "Wirechat\\Wirechat\\Livewire\\Chats\\Chats::columnExists",
+        "Wirechat\\Wirechat\\Livewire\\Chat\\Group\\Members\\Members::loadParticipants"
+      ]
+    },
+    "after": {
+      "executions": 4,
+      "same_bindings": 0,
+      "profile_ms": 0.04,
+      "plans": [
+        "p13ac351fdc"
+      ],
+      "workflows": {
+        "small/chat list: search": 1,
+        "small/members: search": 1,
+        "large/chat list: search": 1,
+        "large/members: search": 1
+      },
+      "sources": [
+        "Wirechat\\Wirechat\\Queries\\ParticipantSearch::apply"
+      ]
+    }
+  },
+  "98dee8104617a0a4": {
+    "operation": "select",
+    "kind": "cursor page",
+    "tables": [
+      "users",
+      "wirechat_actions",
+      "wirechat_conversations",
+      "wirechat_groups",
+      "wirechat_participants"
+    ],
+    "projection": "\"wirechat_conversations\".\"id\", \"wirechat_conversations\".\"updated_at\", \"wirechat_conversations\".\"created_at\"",
+    "sql": "select \"wirechat_conversations\".\"id\", \"wirechat_conversations\".\"updated_at\", \"wirechat_conversations\".\"created_at\" from \"wirechat_conversations\" where exists (select * from \"wirechat_participants\" where \"wirechat_conversations\".\"id\" = \"wirechat_participants\".\"conversation_id\" and \"participantable_id\" = ? and \"participantable_type\" = ? and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?)) and (\"type\" = ? or \"type\" = ? or (\"type\" = ? and (select count(*) from \"wirechat_participants\" where \"wirechat_conversations\".\"id\" = \"wirechat_participants\".\"conversation_id\" and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?)) = ?)) and exists (select * from \"wirechat_participants\" where \"wirechat_conversations\".\"id\" = \"wirechat_participants\".\"conversation_id\" and (\"participantable_id\" = ? and \"participantable_type\" = ? or \"conversation_deleted_at\" is not null) and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?)) and (exists (select * from \"wirechat_participants\" where \"wirechat_conversations\".\"id\" = \"wirechat_participants\".\"conversation_id\" and (\"participantable_id\" <> ? or \"participantable_type\" <> ?) and ((\"wirechat_participants\".\"participantable_type\" = ? and exists (select * from \"users\" where \"wirechat_participants\".\"participantable_id\" = \"users\".\"id\" and (wirechat_fold(\"name\") like ? escape ?)))) and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?)) or (\"type\" = ? and exists (select * from \"wirechat_participants\" where \"wirechat_conversations\".\"id\" = \"wirechat_participants\".\"conversation_id\" and \"participantable_type\" = ? and \"participantable_id\" = ? and ((\"wirechat_participants\".\"participantable_type\" = ? and exists (select * from \"users\" where \"wirechat_participants\".\"participantable_id\" = \"users\".\"id\" and (wirechat_fold(\"name\") like ? escape ?)))) and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?))) or exists (select * from \"wirechat_groups\" where \"wirechat_conversations\".\"id\" = \"wirechat_groups\".\"conversation_id\" and (wirechat_fold(\"name\") like ? escape ? or wirechat_fold(\"description\") like ? escape ?))) order by \"wirechat_conversations\".\"updated_at\" desc, \"wirechat_conversations\".\"created_at\" desc, \"wirechat_conversations\".\"id\" desc limit ?",
+    "before": {
+      "executions": 2,
+      "same_bindings": 0,
+      "profile_ms": 4.43,
+      "plans": [
+        "p8ed47766bc"
+      ],
+      "workflows": {
+        "small/chat list: search": 1,
+        "large/chat list: search": 1
+      },
+      "sources": [
+        "Wirechat\\Wirechat\\Livewire\\Chats\\Chats::loadConversationIds"
+      ]
+    }
+  },
+  "2c412f4c5449c47b": {
+    "operation": "select",
+    "kind": "batch or filtered subquery",
+    "tables": [
+      "wirechat_actions",
+      "wirechat_participants"
+    ],
+    "projection": "\"id\", \"participantable_id\", \"participantable_type\", \"conversation_id\", \"conversation_read_at\"",
+    "sql": "select \"id\", \"participantable_id\", \"participantable_type\", \"conversation_id\", \"conversation_read_at\" from \"wirechat_participants\" where \"wirechat_participants\".\"conversation_id\" in (?) and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?)",
+    "before": {
+      "executions": 1,
+      "same_bindings": 0,
+      "profile_ms": 0.04,
+      "plans": [
+        "p4041b76d80"
+      ],
+      "workflows": {
+        "small/chat list: search": 1
+      },
+      "sources": [
+        "Wirechat\\Wirechat\\Livewire\\Chats\\Chats::conversations"
+      ]
+    }
+  },
+  "e3426084bb7e9959": {
+    "operation": "select",
+    "kind": "row lookup",
+    "tables": [
+      "wirechat_conversations"
+    ],
+    "projection": "*",
+    "sql": "select * from \"wirechat_conversations\" where \"wirechat_conversations\".\"id\" = ? limit ?",
+    "before": {
+      "executions": 48,
+      "same_bindings": 16,
+      "profile_ms": 1.4,
+      "plans": [
+        "pec1242b224"
+      ],
+      "workflows": {
+        "small/private chat: open": 1,
+        "small/private chat: refresh": 2,
+        "small/group chat: open": 1,
+        "small/group chat: refresh": 2,
+        "small/group chat: send message": 2,
+        "small/group chat: load older": 2,
+        "small/group chat, 40 messages: refresh": 2,
+        "small/group chat: download attachment": 2,
+        "small/members: refresh": 1,
+        "small/members: search": 1,
+        "small/members: load more": 1,
+        "small/past members: open": 1,
+        "small/past members: refresh": 2,
+        "small/add members, 5 selected: refresh": 2,
+        "small/invite dialog (lobby): open": 1,
+        "small/invite page: GET": 1,
+        "large/private chat: open": 1,
+        "large/private chat: refresh": 2,
+        "large/group chat: open": 1,
+        "large/group chat: refresh": 2,
+        "large/group chat: send message": 2,
+        "large/group chat: load older": 2,
+        "large/group chat, 40 messages: refresh": 2,
+        "large/group chat: download attachment": 2,
+        "large/members: refresh": 1,
+        "large/members: search": 1,
+        "large/members: load more": 1,
+        "large/past members: open": 1,
+        "large/past members: refresh": 2,
+        "large/add members, 5 selected: refresh": 2,
+        "large/invite dialog (lobby): open": 1,
+        "large/invite page: GET": 1
+      },
+      "sources": [
+        "Wirechat\\Wirechat\\Livewire\\Chat\\Chat::initializeConversation",
+        "Wirechat\\Wirechat\\Livewire\\Chat\\Chat::hydrate",
+        "Wirechat\\Wirechat\\Models\\Conversation::isGroup",
+        "Wirechat\\Wirechat\\Models\\Conversation::isPrivate",
+        "Wirechat\\Wirechat\\Traits\\InteractsWithWirechat::belongsToConversation",
+        "Wirechat\\Wirechat\\Livewire\\Concerns\\InteractsWithAttachmentDownloads::resolveAttachmentConversation",
+        "Wirechat\\Wirechat\\Support\\Access::group",
+        "Wirechat\\Wirechat\\Livewire\\Chat\\Group\\Members\\PastMembers::authorizeDialog",
+        "Wirechat\\Wirechat\\Models\\Conversation::participant",
+        "Wirechat\\Wirechat\\Models\\Group::inviteJoinBlockedFor"
+      ]
+    },
+    "after": {
+      "executions": 36,
+      "same_bindings": 6,
+      "profile_ms": 0.36,
+      "plans": [
+        "pec1242b224"
+      ],
+      "workflows": {
+        "small/private chat: open": 1,
+        "small/private chat: refresh": 1,
+        "small/group chat: open": 1,
+        "small/group chat: refresh": 1,
+        "small/group chat: send message": 1,
+        "small/group chat: load older": 1,
+        "small/group chat, 40 messages: refresh": 1,
+        "small/group chat: download attachment": 2,
+        "small/members: refresh": 1,
+        "small/members: search": 1,
+        "small/members: load more": 1,
+        "small/past members: open": 1,
+        "small/past members: refresh": 2,
+        "small/add members, 5 selected: refresh": 2,
+        "small/invite page: GET": 1,
+        "large/private chat: open": 1,
+        "large/private chat: refresh": 1,
+        "large/group chat: open": 1,
+        "large/group chat: refresh": 1,
+        "large/group chat: send message": 1,
+        "large/group chat: load older": 1,
+        "large/group chat, 40 messages: refresh": 1,
+        "large/group chat: download attachment": 2,
+        "large/members: refresh": 1,
+        "large/members: search": 1,
+        "large/members: load more": 1,
+        "large/past members: open": 1,
+        "large/past members: refresh": 2,
+        "large/add members, 5 selected: refresh": 2,
+        "large/invite page: GET": 1
+      },
+      "sources": [
+        "Wirechat\\Wirechat\\Livewire\\Chat\\Chat::initializeConversation",
+        "Wirechat\\Wirechat\\Livewire\\Chat\\Chat::hydrate",
+        "Wirechat\\Wirechat\\Livewire\\Concerns\\InteractsWithAttachmentDownloads::resolveAttachmentConversation",
+        "Wirechat\\Wirechat\\Traits\\InteractsWithWirechat::belongsToConversation",
+        "Wirechat\\Wirechat\\Support\\Access::group",
+        "Wirechat\\Wirechat\\Livewire\\Chat\\Group\\Members\\PastMembers::authorizeDialog",
+        "Wirechat\\Wirechat\\Models\\Conversation::participant",
+        "Wirechat\\Wirechat\\Models\\Group::inviteJoinBlockedFor"
+      ]
+    }
+  },
+  "51fa4866d6b7fef6": {
+    "operation": "select",
+    "kind": "aggregate",
+    "tables": [
+      "wirechat_actions",
+      "wirechat_conversations",
+      "wirechat_message_requests",
+      "wirechat_messages",
+      "wirechat_participants"
+    ],
+    "projection": "count(*) as \"aggregate\"",
+    "sql": "select count(*) as \"aggregate\" from \"wirechat_messages\" where \"conversation_id\" = ? and \"wirechat_messages\".\"deleted_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_messages\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ? and ((\"actor_type\" = ? and \"actor_id\" = ?) or ((\"actor_type\" = ? or \"actor_type\" = ?) and exists (select ? from \"wirechat_participants\" where \"wirechat_participants\".\"id\" = \"actor_id\" and \"wirechat_participants\".\"conversation_id\" = \"wirechat_messages\".\"conversation_id\" and \"wirechat_participants\".\"participantable_id\" = ? and \"wirechat_participants\".\"participantable_type\" = ?)))) and (exists (select * from \"wirechat_participants\" where \"wirechat_messages\".\"participant_id\" = \"wirechat_participants\".\"id\" and exists (select * from \"wirechat_conversations\" where \"wirechat_participants\".\"conversation_id\" = \"wirechat_conversations\".\"id\" and exists (select * from \"wirechat_participants\" where \"wirechat_conversations\".\"id\" = \"wirechat_participants\".\"conversation_id\" and \"participantable_id\" = ? and \"participantable_type\" = ? and ((\"conversation_cleared_at\" is null and \"conversation_deleted_at\" is null) or (\"wirechat_messages\".\"created_at\" > \"wirechat_participants\".\"conversation_cleared_at\" or \"wirechat_messages\".\"created_at\" > \"wirechat_participants\".\"conversation_deleted_at\")) and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?))) and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?)) or exists (select * from \"wirechat_conversations\" where \"wirechat_messages\".\"conversation_id\" = \"wirechat_conversations\".\"id\" and exists (select * from \"wirechat_message_requests\" where \"wirechat_conversations\".\"id\" = \"wirechat_message_requests\".\"conversation_id\" and \"status\" = ? and \"recipient_id\" = ? and \"recipient_type\" = ?)))",
+    "before": {
+      "executions": 4,
+      "same_bindings": 0,
+      "profile_ms": 1.27,
+      "plans": [
+        "p96d88ce7b7"
+      ],
+      "workflows": {
+        "small/private chat: open": 1,
+        "small/group chat: open": 1,
+        "large/private chat: open": 1,
+        "large/group chat: open": 1
+      },
+      "sources": [
+        "Wirechat\\Wirechat\\Livewire\\Chat\\Chat::initializeConversation"
+      ]
+    },
+    "after": {
+      "executions": 4,
+      "same_bindings": 0,
+      "profile_ms": 0.51,
+      "plans": [
+        "p96d88ce7b7"
+      ],
+      "workflows": {
+        "small/private chat: open": 1,
+        "small/group chat: open": 1,
+        "large/private chat: open": 1,
+        "large/group chat: open": 1
+      },
+      "sources": [
+        "Wirechat\\Wirechat\\Livewire\\Chat\\Chat::initializeConversation"
+      ]
+    }
+  },
+  "b875be1f24f81ee7": {
+    "operation": "select",
+    "kind": "existence",
+    "tables": [
+      "wirechat_actions",
+      "wirechat_participants"
+    ],
+    "projection": null,
+    "sql": "select exists(select * from \"wirechat_participants\" where \"wirechat_participants\".\"conversation_id\" = ? and \"wirechat_participants\".\"conversation_id\" is not null and \"participantable_id\" = ? and \"participantable_type\" = ? and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?)) as \"exists\"",
+    "before": {
+      "executions": 42,
+      "same_bindings": 6,
+      "profile_ms": 2.62,
+      "plans": [
+        "pda44ee26bd"
+      ],
+      "workflows": {
+        "small/private chat: open": 1,
+        "small/private chat: refresh": 1,
+        "small/group chat: open": 2,
+        "small/group chat: refresh": 1,
+        "small/group chat: send message": 1,
+        "small/group chat: load older": 2,
+        "small/group chat, 40 messages: refresh": 1,
+        "small/group chat: download attachment": 2,
+        "small/group info: open": 1,
+        "small/members: open": 1,
+        "small/members: refresh": 1,
+        "small/members: search": 1,
+        "small/members: load more": 1,
+        "small/past members: open": 1,
+        "small/past members: refresh": 1,
+        "small/add members, 5 selected: refresh": 1,
+        "small/invite dialog (lobby): open": 1,
+        "small/invite page: GET": 1,
+        "large/private chat: open": 1,
+        "large/private chat: refresh": 1,
+        "large/group chat: open": 2,
+        "large/group chat: refresh": 1,
+        "large/group chat: send message": 1,
+        "large/group chat: load older": 2,
+        "large/group chat, 40 messages: refresh": 1,
+        "large/group chat: download attachment": 2,
+        "large/group info: open": 1,
+        "large/members: open": 1,
+        "large/members: refresh": 1,
+        "large/members: search": 1,
+        "large/members: load more": 1,
+        "large/past members: open": 1,
+        "large/past members: refresh": 1,
+        "large/add members, 5 selected: refresh": 1,
+        "large/invite dialog (lobby): open": 1,
+        "large/invite page: GET": 1
+      },
+      "sources": [
+        "Wirechat\\Wirechat\\Traits\\InteractsWithWirechat::belongsToConversation"
+      ]
+    },
+    "after": {
+      "executions": 42,
+      "same_bindings": 6,
+      "profile_ms": 0.65,
+      "plans": [
+        "pda44ee26bd"
+      ],
+      "workflows": {
+        "small/private chat: open": 1,
+        "small/private chat: refresh": 1,
+        "small/group chat: open": 2,
+        "small/group chat: refresh": 1,
+        "small/group chat: send message": 1,
+        "small/group chat: load older": 2,
+        "small/group chat, 40 messages: refresh": 1,
+        "small/group chat: download attachment": 2,
+        "small/group info: open": 1,
+        "small/members: open": 1,
+        "small/members: refresh": 1,
+        "small/members: search": 1,
+        "small/members: load more": 1,
+        "small/past members: open": 1,
+        "small/past members: refresh": 1,
+        "small/add members, 5 selected: refresh": 1,
+        "small/invite dialog (lobby): open": 1,
+        "small/invite page: GET": 1,
+        "large/private chat: open": 1,
+        "large/private chat: refresh": 1,
+        "large/group chat: open": 2,
+        "large/group chat: refresh": 1,
+        "large/group chat: send message": 1,
+        "large/group chat: load older": 2,
+        "large/group chat, 40 messages: refresh": 1,
+        "large/group chat: download attachment": 2,
+        "large/group info: open": 1,
+        "large/members: open": 1,
+        "large/members: refresh": 1,
+        "large/members: search": 1,
+        "large/members: load more": 1,
+        "large/past members: open": 1,
+        "large/past members: refresh": 1,
+        "large/add members, 5 selected: refresh": 1,
+        "large/invite dialog (lobby): open": 1,
+        "large/invite page: GET": 1
+      },
+      "sources": [
+        "Wirechat\\Wirechat\\Traits\\InteractsWithWirechat::belongsToConversation"
+      ]
+    }
+  },
+  "a4f13273c7673270": {
+    "operation": "select",
+    "kind": "batch or filtered subquery",
+    "tables": [
+      "wirechat_actions",
+      "wirechat_participants"
+    ],
+    "projection": "*",
+    "sql": "select * from \"wirechat_participants\" where \"wirechat_participants\".\"conversation_id\" in (?) and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?)",
+    "before": {
+      "executions": 2,
+      "same_bindings": 0,
+      "profile_ms": 0.11,
+      "plans": [
+        "p4041b76d80"
+      ],
+      "workflows": {
+        "small/private chat: open": 1,
+        "large/private chat: open": 1
+      },
+      "sources": [
+        "Wirechat\\Wirechat\\Livewire\\Chat\\Chat::initializeParticipants"
+      ]
+    },
+    "after": {
+      "executions": 3,
+      "same_bindings": 0,
+      "profile_ms": 0.06,
+      "plans": [
+        "p4041b76d80"
+      ],
+      "workflows": {
+        "small/chat list: search": 1,
+        "small/private chat: open": 1,
+        "large/private chat: open": 1
+      },
+      "sources": [
+        "Wirechat\\Wirechat\\Models\\Conversation::loadListPreviews",
+        "Wirechat\\Wirechat\\Livewire\\Chat\\Chat::initializeParticipants"
+      ]
+    }
+  },
+  "004641f34b4e9cdd": {
+    "operation": "select",
+    "kind": "batch or filtered subquery",
+    "tables": [
+      "wirechat_message_requests"
+    ],
+    "projection": "*",
+    "sql": "select * from \"wirechat_message_requests\" where \"wirechat_message_requests\".\"conversation_id\" in (?)",
+    "before": {
+      "executions": 2,
+      "same_bindings": 0,
+      "profile_ms": 0.05,
+      "plans": [
+        "pa86b552566"
+      ],
+      "workflows": {
+        "small/private chat: open": 1,
+        "large/private chat: open": 1
+      },
+      "sources": [
+        "Wirechat\\Wirechat\\Livewire\\Chat\\Chat::initializeParticipants"
+      ]
+    },
+    "after": {
+      "executions": 2,
+      "same_bindings": 0,
+      "profile_ms": 0.02,
+      "plans": [
+        "pa86b552566"
+      ],
+      "workflows": {
+        "small/private chat: open": 1,
+        "large/private chat: open": 1
+      },
+      "sources": [
+        "Wirechat\\Wirechat\\Livewire\\Chat\\Chat::initializeParticipants"
+      ]
+    }
+  },
+  "4c6a8dc441021967": {
+    "operation": "select",
+    "kind": "row lookup",
+    "tables": [
+      "wirechat_actions",
+      "wirechat_participants"
+    ],
+    "projection": "*",
+    "sql": "select * from \"wirechat_participants\" where \"wirechat_participants\".\"conversation_id\" = ? and \"wirechat_participants\".\"conversation_id\" is not null and \"participantable_id\" = ? and \"participantable_type\" = ? and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?) limit ?",
+    "before": {
+      "executions": 34,
+      "same_bindings": 6,
+      "profile_ms": 1.83,
+      "plans": [
+        "pc71a3db320"
+      ],
+      "workflows": {
+        "small/private chat: open": 1,
+        "small/group chat: open": 2,
+        "small/group chat: refresh": 1,
+        "small/group chat: send message": 2,
+        "small/group chat: load older": 1,
+        "small/group chat, 40 messages: refresh": 1,
+        "small/group info: open": 1,
+        "small/members: open": 1,
+        "small/members: refresh": 1,
+        "small/members: search": 1,
+        "small/members: load more": 1,
+        "small/past members: open": 1,
+        "small/past members: refresh": 1,
+        "small/add members, 5 selected: refresh": 2,
+        "large/private chat: open": 1,
+        "large/group chat: open": 2,
+        "large/group chat: refresh": 1,
+        "large/group chat: send message": 2,
+        "large/group chat: load older": 1,
+        "large/group chat, 40 messages: refresh": 1,
+        "large/group info: open": 1,
+        "large/members: open": 1,
+        "large/members: refresh": 1,
+        "large/members: search": 1,
+        "large/members: load more": 1,
+        "large/past members: open": 1,
+        "large/past members: refresh": 1,
+        "large/add members, 5 selected: refresh": 2
+      },
+      "sources": [
+        "Wirechat\\Wirechat\\Livewire\\Chat\\Chat::initializeParticipants",
+        "Wirechat\\Wirechat\\Models\\Conversation::participant"
+      ]
+    },
+    "after": {
+      "executions": 32,
+      "same_bindings": 6,
+      "profile_ms": 0.6,
+      "plans": [
+        "pc71a3db320"
+      ],
+      "workflows": {
+        "small/group chat: open": 2,
+        "small/group chat: refresh": 1,
+        "small/group chat: send message": 2,
+        "small/group chat: load older": 1,
+        "small/group chat, 40 messages: refresh": 1,
+        "small/group info: open": 1,
+        "small/members: open": 1,
+        "small/members: refresh": 1,
+        "small/members: search": 1,
+        "small/members: load more": 1,
+        "small/past members: open": 1,
+        "small/past members: refresh": 1,
+        "small/add members, 5 selected: refresh": 2,
+        "large/group chat: open": 2,
+        "large/group chat: refresh": 1,
+        "large/group chat: send message": 2,
+        "large/group chat: load older": 1,
+        "large/group chat, 40 messages: refresh": 1,
+        "large/group info: open": 1,
+        "large/members: open": 1,
+        "large/members: refresh": 1,
+        "large/members: search": 1,
+        "large/members: load more": 1,
+        "large/past members: open": 1,
+        "large/past members: refresh": 1,
+        "large/add members, 5 selected: refresh": 2
+      },
+      "sources": [
+        "Wirechat\\Wirechat\\Models\\Conversation::participant"
+      ]
+    }
+  },
+  "ec1d737bbd61db78": {
+    "operation": "select",
+    "kind": "row lookup",
+    "tables": [
+      "wirechat_actions",
+      "wirechat_conversations",
+      "wirechat_message_requests",
+      "wirechat_messages",
+      "wirechat_participants"
+    ],
+    "projection": "*",
+    "sql": "select * from \"wirechat_messages\" where \"wirechat_messages\".\"conversation_id\" = ? and \"wirechat_messages\".\"conversation_id\" is not null and \"wirechat_messages\".\"deleted_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_messages\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ? and ((\"actor_type\" = ? and \"actor_id\" = ?) or ((\"actor_type\" = ? or \"actor_type\" = ?) and exists (select ? from \"wirechat_participants\" where \"wirechat_participants\".\"id\" = \"actor_id\" and \"wirechat_participants\".\"conversation_id\" = \"wirechat_messages\".\"conversation_id\" and \"wirechat_participants\".\"participantable_id\" = ? and \"wirechat_participants\".\"participantable_type\" = ?)))) and (exists (select * from \"wirechat_participants\" where \"wirechat_messages\".\"participant_id\" = \"wirechat_participants\".\"id\" and exists (select * from \"wirechat_conversations\" where \"wirechat_participants\".\"conversation_id\" = \"wirechat_conversations\".\"id\" and exists (select * from \"wirechat_participants\" where \"wirechat_conversations\".\"id\" = \"wirechat_participants\".\"conversation_id\" and \"participantable_id\" = ? and \"participantable_type\" = ? and ((\"conversation_cleared_at\" is null and \"conversation_deleted_at\" is null) or (\"wirechat_messages\".\"created_at\" > \"wirechat_participants\".\"conversation_cleared_at\" or \"wirechat_messages\".\"created_at\" > \"wirechat_participants\".\"conversation_deleted_at\")) and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?))) and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?)) or exists (select * from \"wirechat_conversations\" where \"wirechat_messages\".\"conversation_id\" = \"wirechat_conversations\".\"id\" and exists (select * from \"wirechat_message_requests\" where \"wirechat_conversations\".\"id\" = \"wirechat_message_requests\".\"conversation_id\" and \"status\" = ? and \"recipient_id\" = ? and \"recipient_type\" = ?))) order by \"created_at\" desc, \"id\" desc limit ?",
+    "before": {
+      "executions": 4,
+      "same_bindings": 0,
+      "profile_ms": 0.86,
+      "plans": [
+        "p96d88ce7b7"
+      ],
+      "workflows": {
+        "small/private chat: open": 1,
+        "small/group chat: open": 1,
+        "large/private chat: open": 1,
+        "large/group chat: open": 1
+      },
+      "sources": [
+        "Wirechat\\Wirechat\\Livewire\\Chat\\Chat::loadLatestWindow"
+      ]
+    },
+    "after": {
+      "executions": 4,
+      "same_bindings": 0,
+      "profile_ms": 0.28,
+      "plans": [
+        "p96d88ce7b7"
+      ],
+      "workflows": {
+        "small/private chat: open": 1,
+        "small/group chat: open": 1,
+        "large/private chat: open": 1,
+        "large/group chat: open": 1
+      },
+      "sources": [
+        "Wirechat\\Wirechat\\Livewire\\Chat\\Chat::loadLatestWindow"
+      ]
+    }
+  },
+  "e2871448de01098b": {
+    "operation": "select",
+    "kind": "batch or filtered subquery",
+    "tables": [
+      "wirechat_attachments"
+    ],
+    "projection": "*",
+    "sql": "select * from \"wirechat_attachments\" where \"wirechat_attachments\".\"attachable_id\" in (?...) and \"wirechat_attachments\".\"attachable_type\" = ?",
+    "before": {
+      "executions": 32,
+      "same_bindings": 0,
+      "profile_ms": 1.12,
+      "plans": [
+        "pfa7816244d"
+      ],
+      "workflows": {
+        "small/private chat: open": 1,
+        "small/private chat: refresh": 1,
+        "small/group chat: open": 2,
+        "small/group chat: refresh": 2,
+        "small/group chat: send message": 2,
+        "small/group chat: load older": 4,
+        "small/group chat, 40 messages: refresh": 2,
+        "small/group chat: download attachment": 2,
+        "large/private chat: open": 1,
+        "large/private chat: refresh": 1,
+        "large/group chat: open": 2,
+        "large/group chat: refresh": 2,
+        "large/group chat: send message": 2,
+        "large/group chat: load older": 4,
+        "large/group chat, 40 messages: refresh": 2,
+        "large/group chat: download attachment": 2
+      },
+      "sources": [
+        "Wirechat\\Wirechat\\Livewire\\Chat\\Chat::loadLatestWindow",
+        "Wirechat\\Wirechat\\Livewire\\Chat\\Chat::hydrateLoadedMessages",
+        "Wirechat\\Wirechat\\Livewire\\Chat\\Chat::loadOlder"
+      ]
+    },
+    "after": {
+      "executions": 14,
+      "same_bindings": 0,
+      "profile_ms": 0.19,
+      "plans": [
+        "pfa7816244d"
+      ],
+      "workflows": {
+        "small/private chat: open": 1,
+        "small/private chat: refresh": 1,
+        "small/group chat: open": 1,
+        "small/group chat: refresh": 1,
+        "small/group chat: send message": 1,
+        "small/group chat: load older": 1,
+        "small/group chat, 40 messages: refresh": 1,
+        "large/private chat: open": 1,
+        "large/private chat: refresh": 1,
+        "large/group chat: open": 1,
+        "large/group chat: refresh": 1,
+        "large/group chat: send message": 1,
+        "large/group chat: load older": 1,
+        "large/group chat, 40 messages: refresh": 1
+      },
+      "sources": [
+        "Wirechat\\Wirechat\\Queries\\MessageHistory::loadMissing"
+      ]
+    }
+  },
+  "93c83f5e0d03bed9": {
+    "operation": "select",
+    "kind": "existence",
+    "tables": [
+      "wirechat_actions",
+      "wirechat_conversations",
+      "wirechat_message_requests",
+      "wirechat_messages",
+      "wirechat_participants"
+    ],
+    "projection": null,
+    "sql": "select exists(select * from \"wirechat_messages\" where \"wirechat_messages\".\"conversation_id\" = ? and \"wirechat_messages\".\"conversation_id\" is not null and (\"created_at\" < ? or (\"created_at\" = ? and \"id\" < ?)) and \"wirechat_messages\".\"deleted_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_messages\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ? and ((\"actor_type\" = ? and \"actor_id\" = ?) or ((\"actor_type\" = ? or \"actor_type\" = ?) and exists (select ? from \"wirechat_participants\" where \"wirechat_participants\".\"id\" = \"actor_id\" and \"wirechat_participants\".\"conversation_id\" = \"wirechat_messages\".\"conversation_id\" and \"wirechat_participants\".\"participantable_id\" = ? and \"wirechat_participants\".\"participantable_type\" = ?)))) and (exists (select * from \"wirechat_participants\" where \"wirechat_messages\".\"participant_id\" = \"wirechat_participants\".\"id\" and exists (select * from \"wirechat_conversations\" where \"wirechat_participants\".\"conversation_id\" = \"wirechat_conversations\".\"id\" and exists (select * from \"wirechat_participants\" where \"wirechat_conversations\".\"id\" = \"wirechat_participants\".\"conversation_id\" and \"participantable_id\" = ? and \"participantable_type\" = ? and ((\"conversation_cleared_at\" is null and \"conversation_deleted_at\" is null) or (\"wirechat_messages\".\"created_at\" > \"wirechat_participants\".\"conversation_cleared_at\" or \"wirechat_messages\".\"created_at\" > \"wirechat_participants\".\"conversation_deleted_at\")) and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?))) and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?)) or exists (select * from \"wirechat_conversations\" where \"wirechat_messages\".\"conversation_id\" = \"wirechat_conversations\".\"id\" and exists (select * from \"wirechat_message_requests\" where \"wirechat_conversations\".\"id\" = \"wirechat_message_requests\".\"conversation_id\" and \"status\" = ? and \"recipient_id\" = ? and \"recipient_type\" = ?)))) as \"exists\"",
+    "before": {
+      "executions": 8,
+      "same_bindings": 0,
+      "profile_ms": 1.56,
+      "plans": [
+        "p6a80cbf425"
+      ],
+      "workflows": {
+        "small/private chat: open": 1,
+        "small/group chat: open": 1,
+        "small/group chat: send message": 1,
+        "small/group chat: load older": 1,
+        "large/private chat: open": 1,
+        "large/group chat: open": 1,
+        "large/group chat: send message": 1,
+        "large/group chat: load older": 1
+      },
+      "sources": [
+        "Wirechat\\Wirechat\\Livewire\\Chat\\Chat::syncCanLoadFlags"
+      ]
+    }
+  },
+  "685c43e72ffa006a": {
+    "operation": "select",
+    "kind": "existence",
+    "tables": [
+      "wirechat_actions",
+      "wirechat_conversations",
+      "wirechat_message_requests",
+      "wirechat_messages",
+      "wirechat_participants"
+    ],
+    "projection": null,
+    "sql": "select exists(select * from \"wirechat_messages\" where \"wirechat_messages\".\"conversation_id\" = ? and \"wirechat_messages\".\"conversation_id\" is not null and (\"created_at\" > ? or (\"created_at\" = ? and \"id\" > ?)) and \"wirechat_messages\".\"deleted_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_messages\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ? and ((\"actor_type\" = ? and \"actor_id\" = ?) or ((\"actor_type\" = ? or \"actor_type\" = ?) and exists (select ? from \"wirechat_participants\" where \"wirechat_participants\".\"id\" = \"actor_id\" and \"wirechat_participants\".\"conversation_id\" = \"wirechat_messages\".\"conversation_id\" and \"wirechat_participants\".\"participantable_id\" = ? and \"wirechat_participants\".\"participantable_type\" = ?)))) and (exists (select * from \"wirechat_participants\" where \"wirechat_messages\".\"participant_id\" = \"wirechat_participants\".\"id\" and exists (select * from \"wirechat_conversations\" where \"wirechat_participants\".\"conversation_id\" = \"wirechat_conversations\".\"id\" and exists (select * from \"wirechat_participants\" where \"wirechat_conversations\".\"id\" = \"wirechat_participants\".\"conversation_id\" and \"participantable_id\" = ? and \"participantable_type\" = ? and ((\"conversation_cleared_at\" is null and \"conversation_deleted_at\" is null) or (\"wirechat_messages\".\"created_at\" > \"wirechat_participants\".\"conversation_cleared_at\" or \"wirechat_messages\".\"created_at\" > \"wirechat_participants\".\"conversation_deleted_at\")) and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?))) and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?)) or exists (select * from \"wirechat_conversations\" where \"wirechat_messages\".\"conversation_id\" = \"wirechat_conversations\".\"id\" and exists (select * from \"wirechat_message_requests\" where \"wirechat_conversations\".\"id\" = \"wirechat_message_requests\".\"conversation_id\" and \"status\" = ? and \"recipient_id\" = ? and \"recipient_type\" = ?)))) as \"exists\"",
+    "before": {
+      "executions": 8,
+      "same_bindings": 0,
+      "profile_ms": 1.41,
+      "plans": [
+        "p982d7903ce"
+      ],
+      "workflows": {
+        "small/private chat: open": 1,
+        "small/group chat: open": 1,
+        "small/group chat: send message": 1,
+        "small/group chat: load older": 1,
+        "large/private chat: open": 1,
+        "large/group chat: open": 1,
+        "large/group chat: send message": 1,
+        "large/group chat: load older": 1
+      },
+      "sources": [
+        "Wirechat\\Wirechat\\Livewire\\Chat\\Chat::syncCanLoadFlags"
+      ]
+    }
+  },
+  "f7cc88b5b654377b": {
+    "operation": "select",
+    "kind": "row lookup",
+    "tables": [
+      "wirechat_groups"
+    ],
+    "projection": "*",
+    "sql": "select * from \"wirechat_groups\" where \"wirechat_groups\".\"conversation_id\" = ? and \"wirechat_groups\".\"conversation_id\" is not null limit ?",
+    "before": {
+      "executions": 18,
+      "same_bindings": 0,
+      "profile_ms": 0.82,
+      "plans": [
+        "pa5082ec918"
+      ],
+      "workflows": {
+        "small/private chat: open": 1,
+        "small/private chat: refresh": 1,
+        "small/group chat: open": 1,
+        "small/group chat: refresh": 1,
+        "small/group chat: send message": 1,
+        "small/group chat: load older": 1,
+        "small/group chat, 40 messages: refresh": 1,
+        "small/past members: refresh": 1,
+        "small/add members, 5 selected: refresh": 1,
+        "large/private chat: open": 1,
+        "large/private chat: refresh": 1,
+        "large/group chat: open": 1,
+        "large/group chat: refresh": 1,
+        "large/group chat: send message": 1,
+        "large/group chat: load older": 1,
+        "large/group chat, 40 messages: refresh": 1,
+        "large/past members: refresh": 1,
+        "large/add members, 5 selected: refresh": 1
+      },
+      "sources": [
+        "Wirechat\\Wirechat\\View\\Composers\\ChatHeader::data",
+        "Wirechat\\Wirechat\\Livewire\\Chat\\Chat::currentLiveSignature",
+        "Wirechat\\Wirechat\\Livewire\\Chat\\Chat::canPostMessages",
+        "Wirechat\\Wirechat\\Livewire\\Chat\\Group\\Members\\PastMembers::authorizeDialog",
+        "Wirechat\\Wirechat\\Livewire\\Chat\\Group\\Members\\AddMembers::authorizeAddMembersAccess"
+      ]
+    },
+    "after": {
+      "executions": 14,
+      "same_bindings": 0,
+      "profile_ms": 0.19,
+      "plans": [
+        "pa5082ec918"
+      ],
+      "workflows": {
+        "small/group chat: open": 1,
+        "small/group chat: refresh": 1,
+        "small/group chat: send message": 1,
+        "small/group chat: load older": 1,
+        "small/group chat, 40 messages: refresh": 1,
+        "small/past members: refresh": 1,
+        "small/add members, 5 selected: refresh": 1,
+        "large/group chat: open": 1,
+        "large/group chat: refresh": 1,
+        "large/group chat: send message": 1,
+        "large/group chat: load older": 1,
+        "large/group chat, 40 messages: refresh": 1,
+        "large/past members: refresh": 1,
+        "large/add members, 5 selected: refresh": 1
+      },
+      "sources": [
+        "Wirechat\\Wirechat\\Livewire\\Chat\\Chat::currentLiveSignature",
+        "Wirechat\\Wirechat\\Livewire\\Chat\\Chat::canPostMessages",
+        "Wirechat\\Wirechat\\Livewire\\Chat\\Group\\Members\\PastMembers::authorizeDialog",
+        "Wirechat\\Wirechat\\Livewire\\Chat\\Group\\Members\\AddMembers::authorizeAddMembersAccess"
+      ]
+    }
+  },
+  "1310edc41000f828": {
+    "operation": "select",
+    "kind": "existence",
+    "tables": [
+      "wirechat_message_requests"
+    ],
+    "projection": null,
+    "sql": "select exists(select * from \"wirechat_message_requests\" where \"wirechat_message_requests\".\"conversation_id\" = ? and \"wirechat_message_requests\".\"conversation_id\" is not null and \"status\" = ? and \"recipient_id\" = ? and \"recipient_type\" = ?) as \"exists\"",
+    "before": {
+      "executions": 4,
+      "same_bindings": 0,
+      "profile_ms": 0.18,
+      "plans": [
+        "p616246e36f"
+      ],
+      "workflows": {
+        "small/private chat: open": 1,
+        "small/private chat: refresh": 1,
+        "large/private chat: open": 1,
+        "large/private chat: refresh": 1
+      },
+      "sources": [
+        "Wirechat\\Wirechat\\Models\\Conversation::hidesAttachmentsFrom"
+      ]
+    },
+    "after": {
+      "executions": 4,
+      "same_bindings": 0,
+      "profile_ms": 0.05,
+      "plans": [
+        "p616246e36f"
+      ],
+      "workflows": {
+        "small/private chat: open": 1,
+        "small/private chat: refresh": 1,
+        "large/private chat: open": 1,
+        "large/private chat: refresh": 1
+      },
+      "sources": [
+        "Wirechat\\Wirechat\\Models\\Conversation::hidesAttachmentsFrom"
+      ]
+    }
+  },
+  "abef35a01e12c39f": {
+    "operation": "select",
+    "kind": "batch or filtered subquery",
+    "tables": [
+      "wirechat_messages"
+    ],
+    "projection": "*",
+    "sql": "select * from \"wirechat_messages\" where \"wirechat_messages\".\"id\" in (?...)",
+    "before": {
+      "executions": 64,
+      "same_bindings": 0,
+      "profile_ms": 1.88,
+      "plans": [
+        "pe0f1154fe7"
+      ],
+      "workflows": {
+        "small/private chat: refresh": 3,
+        "small/group chat: open": 1,
+        "small/group chat: refresh": 4,
+        "small/group chat: send message": 4,
+        "small/group chat: load older": 5,
+        "small/group chat, 40 messages: refresh": 11,
+        "small/group chat: download attachment": 4,
+        "large/private chat: refresh": 3,
+        "large/group chat: open": 1,
+        "large/group chat: refresh": 4,
+        "large/group chat: send message": 4,
+        "large/group chat: load older": 5,
+        "large/group chat, 40 messages: refresh": 11,
+        "large/group chat: download attachment": 4
+      },
+      "sources": [
+        "Wirechat\\Wirechat\\Livewire\\Chat\\Chat::hydrateLoadedMessages",
+        "Wirechat\\Wirechat\\Livewire\\Chat\\Chat::loadLatestWindow",
+        "Wirechat\\Wirechat\\Livewire\\Chat\\Chat::loadOlder"
+      ]
+    },
+    "after": {
+      "executions": 60,
+      "same_bindings": 0,
+      "profile_ms": 0.65,
+      "plans": [
+        "pe0f1154fe7"
+      ],
+      "workflows": {
+        "small/private chat: refresh": 3,
+        "small/group chat: open": 1,
+        "small/group chat: refresh": 4,
+        "small/group chat: send message": 4,
+        "small/group chat: load older": 4,
+        "small/group chat, 40 messages: refresh": 11,
+        "small/group chat: download attachment": 3,
+        "large/private chat: refresh": 3,
+        "large/group chat: open": 1,
+        "large/group chat: refresh": 4,
+        "large/group chat: send message": 4,
+        "large/group chat: load older": 4,
+        "large/group chat, 40 messages: refresh": 11,
+        "large/group chat: download attachment": 3
+      },
+      "sources": [
+        "Wirechat\\Wirechat\\Livewire\\Chat\\Chat::hydrateLoadedMessages",
+        "Wirechat\\Wirechat\\Queries\\MessageHistory::loadMissing"
+      ]
+    }
+  },
+  "570c5cdf39ea9e3e": {
+    "operation": "select",
+    "kind": "row lookup",
+    "tables": [
+      "wirechat_message_requests"
+    ],
+    "projection": "*",
+    "sql": "select * from \"wirechat_message_requests\" where \"wirechat_message_requests\".\"conversation_id\" = ? and \"wirechat_message_requests\".\"conversation_id\" is not null and \"status\" = ? order by \"id\" desc limit ?",
+    "before": {
+      "executions": 2,
+      "same_bindings": 0,
+      "profile_ms": 0.07,
+      "plans": [
+        "pa0a2cf5d8b"
+      ],
+      "workflows": {
+        "small/private chat: refresh": 1,
+        "large/private chat: refresh": 1
+      },
+      "sources": [
+        "Wirechat\\Wirechat\\Models\\Conversation::latestPendingMessageRequest"
+      ]
+    }
+  },
+  "f9fc27306f046417": {
+    "operation": "select",
+    "kind": "row lookup",
+    "tables": [
+      "users"
+    ],
+    "projection": "*",
+    "sql": "select * from \"users\" where \"users\".\"id\" = ? limit ?",
+    "before": {
+      "executions": 14,
+      "same_bindings": 0,
+      "profile_ms": 0.39,
+      "plans": [
+        "p75e8c70323"
+      ],
+      "workflows": {
+        "small/private chat: refresh": 1,
+        "small/group chat: send message": 1,
+        "small/add members, 5 selected: refresh": 5,
+        "large/private chat: refresh": 1,
+        "large/group chat: send message": 1,
+        "large/add members, 5 selected: refresh": 5
+      },
+      "sources": [
+        "Livewire model restoration",
+        "Wirechat\\Wirechat\\Models\\Message::getUserAttribute"
+      ]
+    },
+    "after": {
+      "executions": 14,
+      "same_bindings": 0,
+      "profile_ms": 0.14,
+      "plans": [
+        "p75e8c70323"
+      ],
+      "workflows": {
+        "small/private chat: refresh": 1,
+        "small/group chat: send message": 1,
+        "small/add members, 5 selected: refresh": 5,
+        "large/private chat: refresh": 1,
+        "large/group chat: send message": 1,
+        "large/add members, 5 selected: refresh": 5
+      },
+      "sources": [
+        "Livewire model restoration",
+        "Wirechat\\Wirechat\\Models\\Message::getUserAttribute"
+      ]
+    }
+  },
+  "97765b0dd6c62824": {
+    "operation": "select",
+    "kind": "row lookup",
+    "tables": [
+      "wirechat_participants"
+    ],
+    "projection": "*",
+    "sql": "select * from \"wirechat_participants\" where \"wirechat_participants\".\"id\" = ? limit ?",
+    "before": {
+      "executions": 8,
+      "same_bindings": 0,
+      "profile_ms": 0.2,
+      "plans": [
+        "p8be56df461"
+      ],
+      "workflows": {
+        "small/private chat: refresh": 1,
+        "small/group chat: refresh": 1,
+        "small/group chat: load older": 1,
+        "small/group chat, 40 messages: refresh": 1,
+        "large/private chat: refresh": 1,
+        "large/group chat: refresh": 1,
+        "large/group chat: load older": 1,
+        "large/group chat, 40 messages: refresh": 1
+      },
+      "sources": [
+        "Wirechat\\Wirechat\\Models\\Participant::isAdmin",
+        "Wirechat\\Wirechat\\Livewire\\Chat\\Chat::currentLiveSignature"
+      ]
+    },
+    "after": {
+      "executions": 8,
+      "same_bindings": 0,
+      "profile_ms": 0.08,
+      "plans": [
+        "p8be56df461"
+      ],
+      "workflows": {
+        "small/private chat: refresh": 1,
+        "small/group chat: refresh": 1,
+        "small/group chat: load older": 1,
+        "small/group chat, 40 messages: refresh": 1,
+        "large/private chat: refresh": 1,
+        "large/group chat: refresh": 1,
+        "large/group chat: load older": 1,
+        "large/group chat, 40 messages: refresh": 1
+      },
+      "sources": [
+        "Wirechat\\Wirechat\\Models\\Participant::isAdmin",
+        "Wirechat\\Wirechat\\Livewire\\Chat\\Chat::currentLiveSignature"
+      ]
+    }
+  },
+  "31c1695801a9bdce": {
+    "operation": "select",
+    "kind": "row lookup",
+    "tables": [
+      "wirechat_actions",
+      "wirechat_participants"
+    ],
+    "projection": "*",
+    "sql": "select * from \"wirechat_participants\" where \"conversation_id\" = ? and \"participantable_id\" = ? and \"participantable_type\" = ? and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?) limit ?",
+    "before": {
+      "executions": 2,
+      "same_bindings": 0,
+      "profile_ms": 0.08,
+      "plans": [
+        "pc71a3db320"
+      ],
+      "workflows": {
+        "small/group chat: open": 1,
+        "large/group chat: open": 1
+      },
+      "sources": [
+        "Wirechat\\Wirechat\\Livewire\\Chat\\Chat::initializeParticipants"
+      ]
+    },
+    "after": {
+      "executions": 2,
+      "same_bindings": 0,
+      "profile_ms": 0.04,
+      "plans": [
+        "pc71a3db320"
+      ],
+      "workflows": {
+        "small/group chat: open": 1,
+        "large/group chat: open": 1
+      },
+      "sources": [
+        "Wirechat\\Wirechat\\Livewire\\Chat\\Chat::initializeParticipants"
+      ]
+    }
+  },
+  "d843ccf4a6dad2e2": {
+    "operation": "select",
+    "kind": "row lookup",
+    "tables": [
+      "wirechat_attachments"
+    ],
+    "projection": "*",
+    "sql": "select * from \"wirechat_attachments\" where \"wirechat_attachments\".\"attachable_type\" = ? and \"wirechat_attachments\".\"attachable_id\" = ? and \"wirechat_attachments\".\"attachable_id\" is not null limit ?",
+    "before": {
+      "executions": 14,
+      "same_bindings": 0,
+      "profile_ms": 0.36,
+      "plans": [
+        "pfa7816244d"
+      ],
+      "workflows": {
+        "small/group chat: open": 1,
+        "small/group chat: refresh": 1,
+        "small/group chat: send message": 2,
+        "small/group chat: load older": 1,
+        "small/group chat, 40 messages: refresh": 1,
+        "small/invite page: GET": 1,
+        "large/group chat: open": 1,
+        "large/group chat: refresh": 1,
+        "large/group chat: send message": 2,
+        "large/group chat: load older": 1,
+        "large/group chat, 40 messages: refresh": 1,
+        "large/invite page: GET": 1
+      },
+      "sources": [
+        "Wirechat\\Wirechat\\Livewire\\Chat\\Chat::currentLiveSignature",
+        "Wirechat\\Wirechat\\View\\Composers\\MessageList::row",
+        "Wirechat\\Wirechat\\Models\\Group::getCoverUrlAttribute"
+      ]
+    },
+    "after": {
+      "executions": 12,
+      "same_bindings": 0,
+      "profile_ms": 0.12,
+      "plans": [
+        "pfa7816244d"
+      ],
+      "workflows": {
+        "small/group chat: open": 1,
+        "small/group chat: refresh": 1,
+        "small/group chat: send message": 1,
+        "small/group chat: load older": 1,
+        "small/group chat, 40 messages: refresh": 1,
+        "small/invite page: GET": 1,
+        "large/group chat: open": 1,
+        "large/group chat: refresh": 1,
+        "large/group chat: send message": 1,
+        "large/group chat: load older": 1,
+        "large/group chat, 40 messages: refresh": 1,
+        "large/invite page: GET": 1
+      },
+      "sources": [
+        "Wirechat\\Wirechat\\Livewire\\Chat\\Chat::currentLiveSignature",
+        "Wirechat\\Wirechat\\Models\\Group::getCoverUrlAttribute"
+      ]
+    }
+  },
+  "0b2e899e46933f0c": {
+    "operation": "insert",
+    "kind": "write",
+    "tables": [
+      "wirechat_messages"
+    ],
+    "projection": null,
+    "sql": "insert into \"wirechat_messages\" (\"conversation_id\", \"participant_id\", \"reply_id\", \"body\", \"type\", \"updated_at\", \"created_at\") values (?...)",
+    "before": {
+      "executions": 2,
+      "same_bindings": 0,
+      "profile_ms": 0.09,
+      "plans": [],
+      "workflows": {
+        "small/group chat: send message": 1,
+        "large/group chat: send message": 1
+      },
+      "sources": [
+        "Wirechat\\Wirechat\\Livewire\\Chat\\Chat::persistSend"
+      ]
+    },
+    "after": {
+      "executions": 2,
+      "same_bindings": 0,
+      "profile_ms": 0.03,
+      "plans": [],
+      "workflows": {
+        "small/group chat: send message": 1,
+        "large/group chat: send message": 1
+      },
+      "sources": [
+        "Wirechat\\Wirechat\\Livewire\\Chat\\Chat::persistSend"
+      ]
+    }
+  },
+  "e9fd193a2e83b88a": {
+    "operation": "select",
+    "kind": "row lookup",
+    "tables": [
+      "wirechat_actions",
+      "wirechat_participants"
+    ],
+    "projection": "*",
+    "sql": "select * from \"wirechat_participants\" where \"wirechat_participants\".\"id\" = ? and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?) limit ?",
+    "before": {
+      "executions": 2,
+      "same_bindings": 0,
+      "profile_ms": 0.12,
+      "plans": [
+        "p5d812cb4dd"
+      ],
+      "workflows": {
+        "small/group chat: send message": 1,
+        "large/group chat: send message": 1
+      },
+      "sources": [
+        "Wirechat\\Wirechat\\Models\\Message::getUserAttribute"
+      ]
+    }
+  },
+  "22fdaa31963643c5": {
+    "operation": "select",
+    "kind": "row lookup",
+    "tables": [
+      "wirechat_actions",
+      "wirechat_conversations",
+      "wirechat_message_requests",
+      "wirechat_messages",
+      "wirechat_participants"
+    ],
+    "projection": "*",
+    "sql": "select * from \"wirechat_messages\" where \"wirechat_messages\".\"conversation_id\" = ? and \"wirechat_messages\".\"conversation_id\" is not null and (\"created_at\" < ? or (\"created_at\" = ? and \"id\" < ?)) and \"wirechat_messages\".\"deleted_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_messages\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ? and ((\"actor_type\" = ? and \"actor_id\" = ?) or ((\"actor_type\" = ? or \"actor_type\" = ?) and exists (select ? from \"wirechat_participants\" where \"wirechat_participants\".\"id\" = \"actor_id\" and \"wirechat_participants\".\"conversation_id\" = \"wirechat_messages\".\"conversation_id\" and \"wirechat_participants\".\"participantable_id\" = ? and \"wirechat_participants\".\"participantable_type\" = ?)))) and (exists (select * from \"wirechat_participants\" where \"wirechat_messages\".\"participant_id\" = \"wirechat_participants\".\"id\" and exists (select * from \"wirechat_conversations\" where \"wirechat_participants\".\"conversation_id\" = \"wirechat_conversations\".\"id\" and exists (select * from \"wirechat_participants\" where \"wirechat_conversations\".\"id\" = \"wirechat_participants\".\"conversation_id\" and \"participantable_id\" = ? and \"participantable_type\" = ? and ((\"conversation_cleared_at\" is null and \"conversation_deleted_at\" is null) or (\"wirechat_messages\".\"created_at\" > \"wirechat_participants\".\"conversation_cleared_at\" or \"wirechat_messages\".\"created_at\" > \"wirechat_participants\".\"conversation_deleted_at\")) and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?))) and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?)) or exists (select * from \"wirechat_conversations\" where \"wirechat_messages\".\"conversation_id\" = \"wirechat_conversations\".\"id\" and exists (select * from \"wirechat_message_requests\" where \"wirechat_conversations\".\"id\" = \"wirechat_message_requests\".\"conversation_id\" and \"status\" = ? and \"recipient_id\" = ? and \"recipient_type\" = ?))) order by \"created_at\" desc, \"id\" desc limit ?",
+    "before": {
+      "executions": 2,
+      "same_bindings": 0,
+      "profile_ms": 0.41,
+      "plans": [
+        "p96d88ce7b7"
+      ],
+      "workflows": {
+        "small/group chat: load older": 1,
+        "large/group chat: load older": 1
+      },
+      "sources": [
+        "Wirechat\\Wirechat\\Livewire\\Chat\\Chat::loadOlder"
+      ]
+    }
+  },
+  "0eb74a58e841399f": {
+    "operation": "select",
+    "kind": "row lookup",
+    "tables": [
+      "wirechat_attachments"
+    ],
+    "projection": "*",
+    "sql": "select * from \"wirechat_attachments\" where \"wirechat_attachments\".\"id\" = ? limit ?",
+    "before": {
+      "executions": 2,
+      "same_bindings": 0,
+      "profile_ms": 0.1,
+      "plans": [
+        "p748007abb3"
+      ],
+      "workflows": {
+        "small/group chat: download attachment": 1,
+        "large/group chat: download attachment": 1
+      },
+      "sources": [
+        "Wirechat\\Wirechat\\Livewire\\Concerns\\InteractsWithAttachmentDownloads::completeDownload"
+      ]
+    },
+    "after": {
+      "executions": 2,
+      "same_bindings": 0,
+      "profile_ms": 0.02,
+      "plans": [
+        "p748007abb3"
+      ],
+      "workflows": {
+        "small/group chat: download attachment": 1,
+        "large/group chat: download attachment": 1
+      },
+      "sources": [
+        "Wirechat\\Wirechat\\Livewire\\Concerns\\InteractsWithAttachmentDownloads::completeDownload"
+      ]
+    }
+  },
+  "f914ba4484148ec7": {
+    "operation": "select",
+    "kind": "row lookup",
+    "tables": [
+      "wirechat_actions",
+      "wirechat_conversations",
+      "wirechat_message_requests",
+      "wirechat_messages",
+      "wirechat_participants"
+    ],
+    "projection": "*",
+    "sql": "select * from \"wirechat_messages\" where \"wirechat_messages\".\"id\" = ? and \"wirechat_messages\".\"deleted_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_messages\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ? and ((\"actor_type\" = ? and \"actor_id\" = ?) or ((\"actor_type\" = ? or \"actor_type\" = ?) and exists (select ? from \"wirechat_participants\" where \"wirechat_participants\".\"id\" = \"actor_id\" and \"wirechat_participants\".\"conversation_id\" = \"wirechat_messages\".\"conversation_id\" and \"wirechat_participants\".\"participantable_id\" = ? and \"wirechat_participants\".\"participantable_type\" = ?)))) and (exists (select * from \"wirechat_participants\" where \"wirechat_messages\".\"participant_id\" = \"wirechat_participants\".\"id\" and exists (select * from \"wirechat_conversations\" where \"wirechat_participants\".\"conversation_id\" = \"wirechat_conversations\".\"id\" and exists (select * from \"wirechat_participants\" where \"wirechat_conversations\".\"id\" = \"wirechat_participants\".\"conversation_id\" and \"participantable_id\" = ? and \"participantable_type\" = ? and ((\"conversation_cleared_at\" is null and \"conversation_deleted_at\" is null) or (\"wirechat_messages\".\"created_at\" > \"wirechat_participants\".\"conversation_cleared_at\" or \"wirechat_messages\".\"created_at\" > \"wirechat_participants\".\"conversation_deleted_at\")) and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?))) and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?)) or exists (select * from \"wirechat_conversations\" where \"wirechat_messages\".\"conversation_id\" = \"wirechat_conversations\".\"id\" and exists (select * from \"wirechat_message_requests\" where \"wirechat_conversations\".\"id\" = \"wirechat_message_requests\".\"conversation_id\" and \"status\" = ? and \"recipient_id\" = ? and \"recipient_type\" = ?))) limit ?",
+    "before": {
+      "executions": 2,
+      "same_bindings": 0,
+      "profile_ms": 0.53,
+      "plans": [
+        "p0d6a0aad14"
+      ],
+      "workflows": {
+        "small/group chat: download attachment": 1,
+        "large/group chat: download attachment": 1
+      },
+      "sources": [
+        "Wirechat\\Wirechat\\Livewire\\Concerns\\InteractsWithAttachmentDownloads::resolveAttachmentConversation"
+      ]
+    },
+    "after": {
+      "executions": 2,
+      "same_bindings": 0,
+      "profile_ms": 0.14,
+      "plans": [
+        "p0d6a0aad14"
+      ],
+      "workflows": {
+        "small/group chat: download attachment": 1,
+        "large/group chat: download attachment": 1
+      },
+      "sources": [
+        "Wirechat\\Wirechat\\Livewire\\Concerns\\InteractsWithAttachmentDownloads::resolveAttachmentConversation"
+      ]
+    }
+  },
+  "1253a06406ea3a84": {
+    "operation": "select",
+    "kind": "batch or filtered subquery",
+    "tables": [
+      "wirechat_groups"
+    ],
+    "projection": "*",
+    "sql": "select * from \"wirechat_groups\" where \"wirechat_groups\".\"conversation_id\" in (?)",
+    "before": {
+      "executions": 8,
+      "same_bindings": 0,
+      "profile_ms": 0.35,
+      "plans": [
+        "pa5082ec918"
+      ],
+      "workflows": {
+        "small/group info: open": 1,
+        "small/members: open": 1,
+        "small/past members: open": 1,
+        "small/invite dialog (lobby): open": 1,
+        "large/group info: open": 1,
+        "large/members: open": 1,
+        "large/past members: open": 1,
+        "large/invite dialog (lobby): open": 1
+      },
+      "sources": [
+        "Wirechat\\Wirechat\\Livewire\\Chat\\Group\\Info::mount",
+        "Wirechat\\Wirechat\\Livewire\\Chat\\Group\\Members\\Members::mount",
+        "Wirechat\\Wirechat\\Livewire\\Chat\\Group\\Members\\PastMembers::mount",
+        "Wirechat\\Wirechat\\Livewire\\Chat\\Group\\Join\\Lobby::resolveContext"
+      ]
+    },
+    "after": {
+      "executions": 6,
+      "same_bindings": 0,
+      "profile_ms": 0.06,
+      "plans": [
+        "pa5082ec918"
+      ],
+      "workflows": {
+        "small/group info: open": 1,
+        "small/members: open": 1,
+        "small/past members: open": 1,
+        "large/group info: open": 1,
+        "large/members: open": 1,
+        "large/past members: open": 1
+      },
+      "sources": [
+        "Wirechat\\Wirechat\\Livewire\\Chat\\Group\\Info::mount",
+        "Wirechat\\Wirechat\\Livewire\\Chat\\Group\\Members\\Members::mount",
+        "Wirechat\\Wirechat\\Livewire\\Chat\\Group\\Members\\PastMembers::mount"
+      ]
+    }
+  },
+  "ea6894c3aa34cc10": {
+    "operation": "select",
+    "kind": "batch or filtered subquery",
+    "tables": [
+      "wirechat_conversations"
+    ],
+    "projection": "*",
+    "sql": "select * from \"wirechat_conversations\" where \"wirechat_conversations\".\"id\" in (?)",
+    "before": {
+      "executions": 2,
+      "same_bindings": 0,
+      "profile_ms": 0.04,
+      "plans": [
+        "pec1242b224"
+      ],
+      "workflows": {
+        "small/group info: open": 1,
+        "large/group info: open": 1
+      },
+      "sources": [
+        "Wirechat\\Wirechat\\Livewire\\Chat\\Group\\Info::mount"
+      ]
+    },
+    "after": {
+      "executions": 2,
+      "same_bindings": 0,
+      "profile_ms": 0.02,
+      "plans": [
+        "pec1242b224"
+      ],
+      "workflows": {
+        "small/group info: open": 1,
+        "large/group info: open": 1
+      },
+      "sources": [
+        "Wirechat\\Wirechat\\Livewire\\Chat\\Group\\Info::mount"
+      ]
+    }
+  },
+  "68f0e1eebe3231f0": {
+    "operation": "select",
+    "kind": "batch or filtered subquery",
+    "tables": [
+      "wirechat_attachments"
+    ],
+    "projection": "*",
+    "sql": "select * from \"wirechat_attachments\" where \"wirechat_attachments\".\"attachable_id\" in (?) and \"wirechat_attachments\".\"attachable_type\" = ?",
+    "before": {
+      "executions": 6,
+      "same_bindings": 2,
+      "profile_ms": 0.15,
+      "plans": [
+        "pfa7816244d"
+      ],
+      "workflows": {
+        "small/group info: open": 1,
+        "small/invite dialog (lobby): open": 2,
+        "large/group info: open": 1,
+        "large/invite dialog (lobby): open": 2
+      },
+      "sources": [
+        "Wirechat\\Wirechat\\Livewire\\Chat\\Group\\Info::mount",
+        "Wirechat\\Wirechat\\Livewire\\Chat\\Group\\Join\\Lobby::resolveContext"
+      ]
+    },
+    "after": {
+      "executions": 4,
+      "same_bindings": 0,
+      "profile_ms": 0.04,
+      "plans": [
+        "pfa7816244d"
+      ],
+      "workflows": {
+        "small/group info: open": 1,
+        "small/invite dialog (lobby): open": 1,
+        "large/group info: open": 1,
+        "large/invite dialog (lobby): open": 1
+      },
+      "sources": [
+        "Wirechat\\Wirechat\\Livewire\\Chat\\Group\\Info::mount",
+        "Wirechat\\Wirechat\\Livewire\\Chat\\Group\\Join\\Lobby::resolveContext"
+      ]
+    }
+  },
+  "a8bde166b8924b85": {
+    "operation": "select",
+    "kind": "batch or filtered subquery",
+    "tables": [
+      "wirechat_actions",
+      "wirechat_conversations",
+      "wirechat_participants"
+    ],
+    "projection": "\"id\", <subquery> as \"participants_count\"",
+    "sql": "select \"id\", (select count(*) from \"wirechat_participants\" where \"wirechat_conversations\".\"id\" = \"wirechat_participants\".\"conversation_id\" and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?)) as \"participants_count\" from \"wirechat_conversations\" where \"wirechat_conversations\".\"id\" in (?)",
+    "before": {
+      "executions": 4,
+      "same_bindings": 0,
+      "profile_ms": 0.43,
+      "plans": [
+        "pb5ad5aec20"
+      ],
+      "workflows": {
+        "small/group info: open": 1,
+        "small/members: open": 1,
+        "large/group info: open": 1,
+        "large/members: open": 1
+      },
+      "sources": [
+        "Wirechat\\Wirechat\\Livewire\\Chat\\Group\\Info::mount",
+        "Wirechat\\Wirechat\\Livewire\\Chat\\Group\\Members\\Members::mount"
+      ]
+    },
+    "after": {
+      "executions": 4,
+      "same_bindings": 0,
+      "profile_ms": 0.12,
+      "plans": [
+        "pb5ad5aec20"
+      ],
+      "workflows": {
+        "small/group info: open": 1,
+        "small/members: open": 1,
+        "large/group info: open": 1,
+        "large/members: open": 1
+      },
+      "sources": [
+        "Wirechat\\Wirechat\\Livewire\\Chat\\Group\\Info::mount",
+        "Wirechat\\Wirechat\\Livewire\\Chat\\Group\\Members\\Members::mount"
+      ]
+    }
+  },
+  "b1a0c4f4e21cd9bf": {
+    "operation": "select",
+    "kind": "row lookup",
+    "tables": [
+      "wirechat_actions",
+      "wirechat_participants"
+    ],
+    "projection": "*",
+    "sql": "select * from \"wirechat_participants\" where \"wirechat_participants\".\"conversation_id\" = ? and \"wirechat_participants\".\"conversation_id\" is not null and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?) order by CASE role WHEN ? THEN ? WHEN ? THEN ? WHEN ? THEN ? ELSE ? END, \"updated_at\" desc limit ?",
+    "before": {
+      "executions": 2,
+      "same_bindings": 0,
+      "profile_ms": 0.26,
+      "plans": [
+        "p328ffa53b5"
+      ],
+      "workflows": {
+        "small/members: open": 1,
+        "large/members: open": 1
+      },
+      "sources": [
+        "Wirechat\\Wirechat\\Livewire\\Chat\\Group\\Members\\Members::loadParticipants"
+      ]
+    },
+    "after": {
+      "executions": 2,
+      "same_bindings": 0,
+      "profile_ms": 0.09,
+      "plans": [
+        "p328ffa53b5"
+      ],
+      "workflows": {
+        "small/members: open": 1,
+        "large/members: open": 1
+      },
+      "sources": [
+        "Wirechat\\Wirechat\\Livewire\\Chat\\Group\\Members\\Members::loadParticipants"
+      ]
+    }
+  },
+  "d5781072edfbd230": {
+    "operation": "select",
+    "kind": "batch or filtered subquery",
+    "tables": [
+      "wirechat_participants"
+    ],
+    "projection": "*",
+    "sql": "select * from \"wirechat_participants\" where \"wirechat_participants\".\"id\" in (?...)",
+    "before": {
+      "executions": 6,
+      "same_bindings": 0,
+      "profile_ms": 0.31,
+      "plans": [
+        "p8be56df461"
+      ],
+      "workflows": {
+        "small/members: refresh": 1,
+        "small/members: load more": 1,
+        "small/past members: refresh": 1,
+        "large/members: refresh": 1,
+        "large/members: load more": 1,
+        "large/past members: refresh": 1
+      },
+      "sources": [
+        "Wirechat\\Wirechat\\Livewire\\Chat\\Group\\Members\\Members::render",
+        "Wirechat\\Wirechat\\Livewire\\Chat\\Group\\Members\\PastMembers::render",
+        "Wirechat\\Wirechat\\Livewire\\Chat\\Group\\Members\\Members::loadParticipants"
+      ]
+    },
+    "after": {
+      "executions": 6,
+      "same_bindings": 0,
+      "profile_ms": 0.12,
+      "plans": [
+        "p8be56df461"
+      ],
+      "workflows": {
+        "small/members: refresh": 1,
+        "small/members: load more": 1,
+        "small/past members: refresh": 1,
+        "large/members: refresh": 1,
+        "large/members: load more": 1,
+        "large/past members: refresh": 1
+      },
+      "sources": [
+        "Wirechat\\Wirechat\\Livewire\\Chat\\Group\\Members\\Members::render",
+        "Wirechat\\Wirechat\\Livewire\\Chat\\Group\\Members\\PastMembers::render",
+        "Wirechat\\Wirechat\\Livewire\\Chat\\Group\\Members\\Members::loadParticipants"
+      ]
+    }
+  },
+  "43b630dca39bb9b3": {
+    "operation": "select",
+    "kind": "row lookup",
+    "tables": [
+      "users",
+      "wirechat_actions",
+      "wirechat_participants"
+    ],
+    "projection": "*",
+    "sql": "select * from \"wirechat_participants\" where \"wirechat_participants\".\"conversation_id\" = ? and \"wirechat_participants\".\"conversation_id\" is not null and ((\"wirechat_participants\".\"participantable_type\" = ? and exists (select * from \"users\" where \"wirechat_participants\".\"participantable_id\" = \"users\".\"id\" and (wirechat_fold(\"name\") like ? escape ?)))) and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?) order by CASE role WHEN ? THEN ? WHEN ? THEN ? WHEN ? THEN ? ELSE ? END, \"updated_at\" desc limit ?",
+    "before": {
+      "executions": 2,
+      "same_bindings": 0,
+      "profile_ms": 0.65,
+      "plans": [
+        "p40077d4e46"
+      ],
+      "workflows": {
+        "small/members: search": 1,
+        "large/members: search": 1
+      },
+      "sources": [
+        "Wirechat\\Wirechat\\Livewire\\Chat\\Group\\Members\\Members::loadParticipants"
+      ]
+    },
+    "after": {
+      "executions": 2,
+      "same_bindings": 0,
+      "profile_ms": 0.19,
+      "plans": [
+        "p40077d4e46"
+      ],
+      "workflows": {
+        "small/members: search": 1,
+        "large/members: search": 1
+      },
+      "sources": [
+        "Wirechat\\Wirechat\\Livewire\\Chat\\Group\\Members\\Members::loadParticipants"
+      ]
+    }
+  },
+  "117120114ece4a1f": {
+    "operation": "select",
+    "kind": "morph batch",
+    "tables": [
+      "users"
+    ],
+    "projection": "*",
+    "sql": "select * from \"users\" where \"users\".\"id\" in (?)",
+    "before": {
+      "executions": 7,
+      "same_bindings": 0,
+      "profile_ms": 0.18,
+      "plans": [
+        "p75e8c70323"
+      ],
+      "workflows": {
+        "small/members: search": 1,
+        "small/past members: open": 1,
+        "small/past members: refresh": 1,
+        "small/invite dialog (lobby): open": 1,
+        "large/past members: open": 1,
+        "large/past members: refresh": 1,
+        "large/invite dialog (lobby): open": 1
+      },
+      "sources": [
+        "Wirechat\\Wirechat\\Livewire\\Chat\\Group\\Members\\Members::loadParticipants",
+        "Wirechat\\Wirechat\\Livewire\\Chat\\Group\\Members\\PastMembers::loadPastMembers",
+        "Wirechat\\Wirechat\\Livewire\\Chat\\Group\\Members\\PastMembers::render",
+        "Wirechat\\Wirechat\\Livewire\\Chat\\Group\\Join\\Lobby::resolveContext"
+      ]
+    },
+    "after": {
+      "executions": 5,
+      "same_bindings": 0,
+      "profile_ms": 0.05,
+      "plans": [
+        "p75e8c70323"
+      ],
+      "workflows": {
+        "small/members: search": 1,
+        "small/past members: open": 1,
+        "small/past members: refresh": 1,
+        "large/past members: open": 1,
+        "large/past members: refresh": 1
+      },
+      "sources": [
+        "Wirechat\\Wirechat\\Livewire\\Chat\\Group\\Members\\Members::render",
+        "Wirechat\\Wirechat\\Livewire\\Chat\\Group\\Members\\PastMembers::render"
+      ]
+    }
+  },
+  "b9c47830e6233853": {
+    "operation": "select",
+    "kind": "aggregate",
+    "tables": [
+      "wirechat_actions",
+      "wirechat_participants"
+    ],
+    "projection": "count(*) as \"aggregate\"",
+    "sql": "select count(*) as \"aggregate\" from \"wirechat_participants\" where \"wirechat_participants\".\"conversation_id\" = ? and \"wirechat_participants\".\"conversation_id\" is not null and (\"exited_at\" is not null or exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" in (?...)))",
+    "before": {
+      "executions": 2,
+      "same_bindings": 0,
+      "profile_ms": 0.18,
+      "plans": [
+        "p4041b76d80"
+      ],
+      "workflows": {
+        "small/past members: open": 1,
+        "large/past members: open": 1
+      },
+      "sources": [
+        "Wirechat\\Wirechat\\Livewire\\Chat\\Group\\Members\\PastMembers::loadPastMembers"
+      ]
+    }
+  },
+  "9ae5fb5dbb0ac142": {
+    "operation": "select",
+    "kind": "batch or filtered subquery",
+    "tables": [
+      "wirechat_actions",
+      "wirechat_participants"
+    ],
+    "projection": "*",
+    "sql": "select * from \"wirechat_participants\" where \"wirechat_participants\".\"conversation_id\" = ? and \"wirechat_participants\".\"conversation_id\" is not null and (\"exited_at\" is not null or exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" in (?...))) order by \"updated_at\" desc limit ? offset ?",
+    "before": {
+      "executions": 2,
+      "same_bindings": 0,
+      "profile_ms": 0.2,
+      "plans": [
+        "p328ffa53b5"
+      ],
+      "workflows": {
+        "small/past members: open": 1,
+        "large/past members: open": 1
+      },
+      "sources": [
+        "Wirechat\\Wirechat\\Livewire\\Chat\\Group\\Members\\PastMembers::loadPastMembers"
+      ]
+    }
+  },
+  "b779eb695ec122c9": {
+    "operation": "select",
+    "kind": "batch or filtered subquery",
+    "tables": [
+      "wirechat_actions",
+      "wirechat_participants"
+    ],
+    "projection": "*",
+    "sql": "select * from \"wirechat_participants\" where \"wirechat_participants\".\"id\" in (?) and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?)",
+    "before": {
+      "executions": 4,
+      "same_bindings": 0,
+      "profile_ms": 0.23,
+      "plans": [
+        "p5d812cb4dd"
+      ],
+      "workflows": {
+        "small/past members: open": 1,
+        "small/past members: refresh": 1,
+        "large/past members: open": 1,
+        "large/past members: refresh": 1
+      },
+      "sources": [
+        "Wirechat\\Wirechat\\Livewire\\Chat\\Group\\Members\\PastMembers::loadPastMembers",
+        "Wirechat\\Wirechat\\Livewire\\Chat\\Group\\Members\\PastMembers::render"
+      ]
+    },
+    "after": {
+      "executions": 4,
+      "same_bindings": 0,
+      "profile_ms": 0.06,
+      "plans": [
+        "p5d812cb4dd"
+      ],
+      "workflows": {
+        "small/past members: open": 1,
+        "small/past members: refresh": 1,
+        "large/past members: open": 1,
+        "large/past members: refresh": 1
+      },
+      "sources": [
+        "Wirechat\\Wirechat\\Livewire\\Chat\\Group\\Members\\PastMembers::render"
+      ]
+    }
+  },
+  "c71a779fd5be674a": {
+    "operation": "select",
+    "kind": "row lookup",
+    "tables": [
+      "wirechat_invites"
+    ],
+    "projection": "*",
+    "sql": "select * from \"wirechat_invites\" where \"panel_id\" = ? and \"token\" = ? limit ?",
+    "before": {
+      "executions": 4,
+      "same_bindings": 0,
+      "profile_ms": 0.26,
+      "plans": [
+        "p639793723e"
+      ],
+      "workflows": {
+        "small/invite dialog (lobby): open": 1,
+        "small/invite page: GET": 1,
+        "large/invite dialog (lobby): open": 1,
+        "large/invite page: GET": 1
+      },
+      "sources": [
+        "Wirechat\\Wirechat\\Livewire\\Chat\\Group\\Join\\Lobby::resolveContext",
+        "Wirechat\\Wirechat\\Http\\Requests\\InviteRequest::authorize"
+      ]
+    },
+    "after": {
+      "executions": 4,
+      "same_bindings": 0,
+      "profile_ms": 0.04,
+      "plans": [
+        "p639793723e"
+      ],
+      "workflows": {
+        "small/invite dialog (lobby): open": 1,
+        "small/invite page: GET": 1,
+        "large/invite dialog (lobby): open": 1,
+        "large/invite page: GET": 1
+      },
+      "sources": [
+        "Wirechat\\Wirechat\\Livewire\\Chat\\Group\\Join\\Lobby::resolveContext",
+        "Wirechat\\Wirechat\\Http\\Requests\\InviteRequest::authorize"
+      ]
+    }
+  },
+  "6c4ebec4efc591f0": {
+    "operation": "select",
+    "kind": "batch or filtered subquery",
+    "tables": [
+      "wirechat_groups"
+    ],
+    "projection": "*",
+    "sql": "select * from \"wirechat_groups\" where \"wirechat_groups\".\"id\" in (?)",
+    "before": {
+      "executions": 4,
+      "same_bindings": 0,
+      "profile_ms": 0.15,
+      "plans": [
+        "p96359b07b8"
+      ],
+      "workflows": {
+        "small/invite dialog (lobby): open": 1,
+        "small/invite page: GET": 1,
+        "large/invite dialog (lobby): open": 1,
+        "large/invite page: GET": 1
+      },
+      "sources": [
+        "Wirechat\\Wirechat\\Livewire\\Chat\\Group\\Join\\Lobby::resolveContext",
+        "Wirechat\\Wirechat\\Http\\Requests\\InviteRequest::authorize"
+      ]
+    },
+    "after": {
+      "executions": 4,
+      "same_bindings": 0,
+      "profile_ms": 0.04,
+      "plans": [
+        "p96359b07b8"
+      ],
+      "workflows": {
+        "small/invite dialog (lobby): open": 1,
+        "small/invite page: GET": 1,
+        "large/invite dialog (lobby): open": 1,
+        "large/invite page: GET": 1
+      },
+      "sources": [
+        "Wirechat\\Wirechat\\Livewire\\Chat\\Group\\Join\\Lobby::resolveContext",
+        "Wirechat\\Wirechat\\Http\\Requests\\InviteRequest::authorize"
+      ]
+    }
+  },
+  "106ef7dfd233c552": {
+    "operation": "select",
+    "kind": "row lookup",
+    "tables": [
+      "wirechat_actions",
+      "wirechat_conversations",
+      "wirechat_participants"
+    ],
+    "projection": "\"wirechat_conversations\".*, <subquery> as \"participants_count\"",
+    "sql": "select \"wirechat_conversations\".*, (select count(*) from \"wirechat_participants\" where \"wirechat_conversations\".\"id\" = \"wirechat_participants\".\"conversation_id\" and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?)) as \"participants_count\" from \"wirechat_conversations\" where \"wirechat_conversations\".\"id\" = ? limit ?",
+    "before": {
+      "executions": 4,
+      "same_bindings": 0,
+      "profile_ms": 0.34,
+      "plans": [
+        "pb5ad5aec20"
+      ],
+      "workflows": {
+        "small/invite dialog (lobby): open": 1,
+        "small/invite page: GET": 1,
+        "large/invite dialog (lobby): open": 1,
+        "large/invite page: GET": 1
+      },
+      "sources": [
+        "Wirechat\\Wirechat\\Livewire\\Chat\\Group\\Join\\Lobby::resolveContext",
+        "Wirechat\\Wirechat\\Http\\Controllers\\InviteController::show"
+      ]
+    },
+    "after": {
+      "executions": 4,
+      "same_bindings": 0,
+      "profile_ms": 0.12,
+      "plans": [
+        "pb5ad5aec20"
+      ],
+      "workflows": {
+        "small/invite dialog (lobby): open": 1,
+        "small/invite page: GET": 1,
+        "large/invite dialog (lobby): open": 1,
+        "large/invite page: GET": 1
+      },
+      "sources": [
+        "Wirechat\\Wirechat\\Livewire\\Chat\\Group\\Join\\Lobby::resolveContext",
+        "Wirechat\\Wirechat\\Http\\Controllers\\InviteController::show"
+      ]
+    }
+  },
+  "419841ac1d87eccb": {
+    "operation": "select",
+    "kind": "row lookup",
+    "tables": [
+      "wirechat_participants"
+    ],
+    "projection": "*",
+    "sql": "select * from \"wirechat_participants\" where \"wirechat_participants\".\"conversation_id\" = ? and \"wirechat_participants\".\"conversation_id\" is not null and \"participantable_id\" = ? and \"participantable_type\" = ? limit ?",
+    "before": {
+      "executions": 4,
+      "same_bindings": 0,
+      "profile_ms": 0.1,
+      "plans": [
+        "p390b87075a"
+      ],
+      "workflows": {
+        "small/invite dialog (lobby): open": 1,
+        "small/invite page: GET": 1,
+        "large/invite dialog (lobby): open": 1,
+        "large/invite page: GET": 1
+      },
+      "sources": [
+        "Wirechat\\Wirechat\\Models\\Group::inviteJoinBlockedFor"
+      ]
+    },
+    "after": {
+      "executions": 4,
+      "same_bindings": 0,
+      "profile_ms": 0.04,
+      "plans": [
+        "p390b87075a"
+      ],
+      "workflows": {
+        "small/invite dialog (lobby): open": 1,
+        "small/invite page: GET": 1,
+        "large/invite dialog (lobby): open": 1,
+        "large/invite page: GET": 1
+      },
+      "sources": [
+        "Wirechat\\Wirechat\\Models\\Group::inviteJoinBlockedFor"
+      ]
+    }
+  },
+  "9f451d858d8af84e": {
+    "operation": "select",
+    "kind": "row lookup",
+    "tables": [
+      "wirechat_actions",
+      "wirechat_participants"
+    ],
+    "projection": "*",
+    "sql": "select * from \"wirechat_participants\" where \"wirechat_participants\".\"conversation_id\" = ? and \"wirechat_participants\".\"conversation_id\" is not null and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?) order by \"id\" asc limit ?",
+    "before": {
+      "executions": 4,
+      "same_bindings": 0,
+      "profile_ms": 0.29,
+      "plans": [
+        "pd96a44a0b1"
+      ],
+      "workflows": {
+        "small/invite dialog (lobby): open": 1,
+        "small/invite page: GET": 1,
+        "large/invite dialog (lobby): open": 1,
+        "large/invite page: GET": 1
+      },
+      "sources": [
+        "Wirechat\\Wirechat\\Livewire\\Chat\\Group\\Join\\Lobby::render",
+        "Wirechat\\Wirechat\\Http\\Controllers\\InviteController::show"
+      ]
+    },
+    "after": {
+      "executions": 4,
+      "same_bindings": 0,
+      "profile_ms": 0.11,
+      "plans": [
+        "pd96a44a0b1"
+      ],
+      "workflows": {
+        "small/invite dialog (lobby): open": 1,
+        "small/invite page: GET": 1,
+        "large/invite dialog (lobby): open": 1,
+        "large/invite page: GET": 1
+      },
+      "sources": [
+        "Wirechat\\Wirechat\\Livewire\\Chat\\Group\\Join\\Lobby::render",
+        "Wirechat\\Wirechat\\Http\\Controllers\\InviteController::show"
+      ]
+    }
+  },
+  "d0d37bd3ef82b85b": {
+    "operation": "select",
+    "kind": "cursor page",
+    "tables": [
+      "wirechat_actions",
+      "wirechat_conversations",
+      "wirechat_messages",
+      "wirechat_participants"
+    ],
+    "projection": "\"wirechat_conversations\".\"id\", \"wirechat_conversations\".\"updated_at\", \"wirechat_conversations\".\"created_at\"",
+    "sql": "select \"wirechat_conversations\".\"id\", \"wirechat_conversations\".\"updated_at\", \"wirechat_conversations\".\"created_at\" from \"wirechat_conversations\" where exists (select * from \"wirechat_participants\" where \"wirechat_conversations\".\"id\" = \"wirechat_participants\".\"conversation_id\" and \"participantable_id\" = ? and \"participantable_type\" = ? and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?)) and (\"type\" = ? or \"type\" = ? or (\"type\" = ? and (select count(*) from \"wirechat_participants\" where \"wirechat_conversations\".\"id\" = \"wirechat_participants\".\"conversation_id\" and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?)) = ?)) and exists (select * from \"wirechat_participants\" where \"wirechat_conversations\".\"id\" = \"wirechat_participants\".\"conversation_id\" and \"participantable_id\" = ? and \"participantable_type\" = ? and (conversation_deleted_at IS NULL OR conversation_deleted_at < wirechat_conversations.updated_at) and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?)) and exists (select * from \"wirechat_messages\" where \"wirechat_conversations\".\"id\" = \"wirechat_messages\".\"conversation_id\" and not exists (select * from \"wirechat_actions\" where \"wirechat_messages\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ? and (\"actor_type\" = ? or \"actor_type\" = ?) and exists (select ? from \"wirechat_participants\" where \"wirechat_participants\".\"id\" = \"actor_id\" and \"wirechat_participants\".\"conversation_id\" = \"wirechat_messages\".\"conversation_id\" and \"wirechat_participants\".\"participantable_id\" = ? and \"wirechat_participants\".\"participantable_type\" = ?)) and \"wirechat_messages\".\"deleted_at\" is null) and (\"wirechat_conversations\".\"updated_at\" < ? or (\"wirechat_conversations\".\"updated_at\" = ? and \"wirechat_conversations\".\"created_at\" < ?) or (\"wirechat_conversations\".\"updated_at\" = ? and \"wirechat_conversations\".\"created_at\" = ? and \"wirechat_conversations\".\"id\" < ?)) order by \"wirechat_conversations\".\"updated_at\" desc, \"wirechat_conversations\".\"created_at\" desc, \"wirechat_conversations\".\"id\" desc limit ?",
+    "before": {
+      "executions": 1,
+      "same_bindings": 0,
+      "profile_ms": 0.58,
+      "plans": [
+        "p32660ef879"
+      ],
+      "workflows": {
+        "large/chat list: load more": 1
+      },
+      "sources": [
+        "Wirechat\\Wirechat\\Livewire\\Chats\\Chats::loadConversationIds"
+      ]
+    }
+  },
+  "81d17706a245496c": {
+    "operation": "select",
+    "kind": "batch or filtered subquery",
+    "tables": [
+      "wirechat_actions",
+      "wirechat_participants"
+    ],
+    "projection": "*",
+    "sql": "select * from \"wirechat_participants\" where \"wirechat_participants\".\"conversation_id\" = ? and \"wirechat_participants\".\"conversation_id\" is not null and \"wirechat_participants\".\"id\" not in (?...) and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?) order by CASE role WHEN ? THEN ? WHEN ? THEN ? WHEN ? THEN ? ELSE ? END, \"updated_at\" desc limit ?",
+    "before": {
+      "executions": 1,
+      "same_bindings": 0,
+      "profile_ms": 0.18,
+      "plans": [
+        "p328ffa53b5"
+      ],
+      "workflows": {
+        "large/members: load more": 1
+      },
+      "sources": [
+        "Wirechat\\Wirechat\\Livewire\\Chat\\Group\\Members\\Members::loadParticipants"
+      ]
+    },
+    "after": {
+      "executions": 1,
+      "same_bindings": 0,
+      "profile_ms": 0.07,
+      "plans": [
+        "p328ffa53b5"
+      ],
+      "workflows": {
+        "large/members: load more": 1
+      },
+      "sources": [
+        "Wirechat\\Wirechat\\Livewire\\Chat\\Group\\Members\\Members::loadParticipants"
+      ]
+    }
+  },
+  "ed626a21a6242ea1": {
+    "operation": "select",
+    "kind": "cursor page",
+    "tables": [
+      "wirechat_actions",
+      "wirechat_conversations",
+      "wirechat_messages",
+      "wirechat_participants"
+    ],
+    "projection": "\"wirechat_conversations\".\"id\", \"wirechat_conversations\".\"updated_at\", \"wirechat_conversations\".\"created_at\"",
+    "sql": "select \"wirechat_conversations\".\"id\", \"wirechat_conversations\".\"updated_at\", \"wirechat_conversations\".\"created_at\" from \"wirechat_conversations\" where \"wirechat_conversations\".\"id\" in (select \"conversation_id\" from \"wirechat_participants\" where \"participantable_id\" = ? and \"participantable_type\" = ? and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?)) and \"wirechat_conversations\".\"type\" in (?...) and (\"wirechat_conversations\".\"type\" <> ? or (select count(*) from \"wirechat_participants\" where \"wirechat_conversations\".\"id\" = \"wirechat_participants\".\"conversation_id\" and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?)) = ?) and exists (select * from \"wirechat_participants\" where \"wirechat_conversations\".\"id\" = \"wirechat_participants\".\"conversation_id\" and \"participantable_id\" = ? and \"participantable_type\" = ? and (\"conversation_deleted_at\" is null or \"conversation_deleted_at\" < \"wirechat_conversations\".\"updated_at\") and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?)) and exists (select * from \"wirechat_messages\" where \"wirechat_conversations\".\"id\" = \"wirechat_messages\".\"conversation_id\" and not exists (select * from \"wirechat_actions\" where \"wirechat_messages\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ? and (\"actor_type\" = ? or \"actor_type\" = ?) and exists (select ? from \"wirechat_participants\" where \"wirechat_participants\".\"id\" = \"actor_id\" and \"wirechat_participants\".\"conversation_id\" = \"wirechat_messages\".\"conversation_id\" and \"wirechat_participants\".\"participantable_id\" = ? and \"wirechat_participants\".\"participantable_type\" = ?)) and \"wirechat_messages\".\"deleted_at\" is null) order by \"wirechat_conversations\".\"updated_at\" desc, \"wirechat_conversations\".\"created_at\" desc, \"wirechat_conversations\".\"id\" desc limit ?",
+    "after": {
+      "executions": 2,
+      "same_bindings": 0,
+      "profile_ms": 0.33,
+      "plans": [
+        "pd4a3e74484"
+      ],
+      "workflows": {
+        "small/chat list: open": 1,
+        "large/chat list: open": 1
+      },
+      "sources": [
+        "Wirechat\\Wirechat\\Livewire\\Chats\\Chats::loadConversationIds"
+      ]
+    }
+  },
+  "a4669247e6527b2e": {
+    "operation": "select",
+    "kind": "batch or filtered subquery",
+    "tables": [
+      "wirechat_actions",
+      "wirechat_conversations",
+      "wirechat_message_requests",
+      "wirechat_messages",
+      "wirechat_participants"
+    ],
+    "projection": "\"wirechat_conversations\".*, <subquery> as \"auth_participant\" on \"auth_participant\".\"conversation_id\" = \"wirechat_messages\".\"conversation_id\" where not exists <subquery> as \"has_unread_messages\", <subquery> as \"wirechat_last_message_id\"",
+    "sql": "select \"wirechat_conversations\".*, (select ? from \"wirechat_messages\" inner join (select \"conversation_id\", \"conversation_read_at\" from \"wirechat_participants\" where \"participantable_id\" = ? and \"participantable_type\" = ? and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?)) as \"auth_participant\" on \"auth_participant\".\"conversation_id\" = \"wirechat_messages\".\"conversation_id\" where not exists (select * from \"wirechat_participants\" where \"wirechat_messages\".\"participant_id\" = \"wirechat_participants\".\"id\" and \"participantable_type\" = ? and \"participantable_id\" = ? and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?)) and (\"auth_participant\".\"conversation_read_at\" is null or \"wirechat_messages\".\"created_at\" > \"auth_participant\".\"conversation_read_at\") and \"wirechat_messages\".\"conversation_id\" = \"wirechat_conversations\".\"id\" and \"wirechat_messages\".\"deleted_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_messages\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ? and ((\"actor_type\" = ? and \"actor_id\" = ?) or ((\"actor_type\" = ? or \"actor_type\" = ?) and exists (select ? from \"wirechat_participants\" where \"wirechat_participants\".\"id\" = \"actor_id\" and \"wirechat_participants\".\"conversation_id\" = \"wirechat_messages\".\"conversation_id\" and \"wirechat_participants\".\"participantable_id\" = ? and \"wirechat_participants\".\"participantable_type\" = ?)))) and (exists (select * from \"wirechat_participants\" where \"wirechat_messages\".\"participant_id\" = \"wirechat_participants\".\"id\" and exists (select * from \"wirechat_conversations\" where \"wirechat_participants\".\"conversation_id\" = \"wirechat_conversations\".\"id\" and exists (select * from \"wirechat_participants\" where \"wirechat_conversations\".\"id\" = \"wirechat_participants\".\"conversation_id\" and \"participantable_id\" = ? and \"participantable_type\" = ? and ((\"conversation_cleared_at\" is null and \"conversation_deleted_at\" is null) or (\"wirechat_messages\".\"created_at\" > \"wirechat_participants\".\"conversation_cleared_at\" or \"wirechat_messages\".\"created_at\" > \"wirechat_participants\".\"conversation_deleted_at\")) and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?))) and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?)) or exists (select * from \"wirechat_conversations\" where \"wirechat_messages\".\"conversation_id\" = \"wirechat_conversations\".\"id\" and exists (select * from \"wirechat_message_requests\" where \"wirechat_conversations\".\"id\" = \"wirechat_message_requests\".\"conversation_id\" and \"status\" = ? and \"recipient_id\" = ? and \"recipient_type\" = ?))) order by \"wirechat_messages\".\"created_at\" desc limit ?) as \"has_unread_messages\", (select \"wirechat_messages\".\"id\" from \"wirechat_messages\" where \"wirechat_messages\".\"conversation_id\" = \"wirechat_conversations\".\"id\" and \"wirechat_messages\".\"deleted_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_messages\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ? and ((\"actor_type\" = ? and \"actor_id\" = ?) or ((\"actor_type\" = ? or \"actor_type\" = ?) and exists (select ? from \"wirechat_participants\" where \"wirechat_participants\".\"id\" = \"actor_id\" and \"wirechat_participants\".\"conversation_id\" = \"wirechat_messages\".\"conversation_id\" and \"wirechat_participants\".\"participantable_id\" = ? and \"wirechat_participants\".\"participantable_type\" = ?)))) and (exists (select * from \"wirechat_participants\" where \"wirechat_messages\".\"participant_id\" = \"wirechat_participants\".\"id\" and exists (select * from \"wirechat_conversations\" where \"wirechat_participants\".\"conversation_id\" = \"wirechat_conversations\".\"id\" and exists (select * from \"wirechat_participants\" where \"wirechat_conversations\".\"id\" = \"wirechat_participants\".\"conversation_id\" and \"participantable_id\" = ? and \"participantable_type\" = ? and ((\"conversation_cleared_at\" is null and \"conversation_deleted_at\" is null) or (\"wirechat_messages\".\"created_at\" > \"wirechat_participants\".\"conversation_cleared_at\" or \"wirechat_messages\".\"created_at\" > \"wirechat_participants\".\"conversation_deleted_at\")) and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?))) and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?)) or exists (select * from \"wirechat_conversations\" where \"wirechat_messages\".\"conversation_id\" = \"wirechat_conversations\".\"id\" and exists (select * from \"wirechat_message_requests\" where \"wirechat_conversations\".\"id\" = \"wirechat_message_requests\".\"conversation_id\" and \"status\" = ? and \"recipient_id\" = ? and \"recipient_type\" = ?))) order by \"wirechat_messages\".\"created_at\" desc, \"wirechat_messages\".\"id\" desc limit ?) as \"wirechat_last_message_id\" from \"wirechat_conversations\" where \"wirechat_conversations\".\"id\" in (?...) and exists (select * from \"wirechat_participants\" where \"wirechat_conversations\".\"id\" = \"wirechat_participants\".\"conversation_id\" and \"participantable_id\" = ? and \"participantable_type\" = ? and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?))",
+    "after": {
+      "executions": 8,
+      "same_bindings": 0,
+      "profile_ms": 1.65,
+      "plans": [
+        "pcfc2addfc5"
+      ],
+      "workflows": {
+        "small/chat list: open": 1,
+        "small/chat list: refresh": 1,
+        "small/chat list: search": 1,
+        "small/chat list: load more": 1,
+        "large/chat list: open": 1,
+        "large/chat list: refresh": 1,
+        "large/chat list: search": 1,
+        "large/chat list: load more": 1
+      },
+      "sources": [
+        "Wirechat\\Wirechat\\Livewire\\Chats\\Chats::conversations"
+      ]
+    }
+  },
+  "e95cc693200a93e2": {
+    "operation": "select",
+    "kind": "batch or filtered subquery",
+    "tables": [
+      "wirechat_actions",
+      "wirechat_participants"
+    ],
+    "projection": "*",
+    "sql": "select * from \"wirechat_participants\" where \"wirechat_participants\".\"conversation_id\" in (?...) and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?)",
+    "after": {
+      "executions": 4,
+      "same_bindings": 0,
+      "profile_ms": 0.14,
+      "plans": [
+        "pd96a44a0b1"
+      ],
+      "workflows": {
+        "small/chat list: open": 1,
+        "small/chat list: refresh": 1,
+        "small/chat list: load more": 1,
+        "large/chat list: load more": 1
+      },
+      "sources": [
+        "Wirechat\\Wirechat\\Models\\Conversation::loadListPreviews"
+      ]
+    }
+  },
+  "84a1780acadbe8e7": {
+    "operation": "select",
+    "kind": "cursor page",
+    "tables": [
+      "users",
+      "wirechat_actions",
+      "wirechat_conversations",
+      "wirechat_groups",
+      "wirechat_participants"
+    ],
+    "projection": "\"wirechat_conversations\".\"id\", \"wirechat_conversations\".\"updated_at\", \"wirechat_conversations\".\"created_at\"",
+    "sql": "select \"wirechat_conversations\".\"id\", \"wirechat_conversations\".\"updated_at\", \"wirechat_conversations\".\"created_at\" from \"wirechat_conversations\" where \"wirechat_conversations\".\"id\" in (select \"conversation_id\" from \"wirechat_participants\" where \"participantable_id\" = ? and \"participantable_type\" = ? and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?)) and \"wirechat_conversations\".\"type\" in (?...) and (\"wirechat_conversations\".\"type\" <> ? or (select count(*) from \"wirechat_participants\" where \"wirechat_conversations\".\"id\" = \"wirechat_participants\".\"conversation_id\" and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?)) = ?) and exists (select * from \"wirechat_participants\" where \"wirechat_conversations\".\"id\" = \"wirechat_participants\".\"conversation_id\" and (\"participantable_id\" = ? and \"participantable_type\" = ? or \"conversation_deleted_at\" is not null) and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?)) and (exists (select * from \"wirechat_participants\" where \"wirechat_conversations\".\"id\" = \"wirechat_participants\".\"conversation_id\" and (\"participantable_id\" <> ? or \"participantable_type\" <> ?) and ((\"wirechat_participants\".\"participantable_type\" = ? and exists (select * from \"users\" where \"wirechat_participants\".\"participantable_id\" = \"users\".\"id\" and (wirechat_fold(\"name\") like ? escape ?)))) and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?)) or (\"wirechat_conversations\".\"type\" = ? and exists (select * from \"wirechat_participants\" where \"wirechat_conversations\".\"id\" = \"wirechat_participants\".\"conversation_id\" and \"participantable_id\" = ? and \"participantable_type\" = ? and ((\"wirechat_participants\".\"participantable_type\" = ? and exists (select * from \"users\" where \"wirechat_participants\".\"participantable_id\" = \"users\".\"id\" and (wirechat_fold(\"name\") like ? escape ?)))) and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?))) or exists (select * from \"wirechat_groups\" where \"wirechat_conversations\".\"id\" = \"wirechat_groups\".\"conversation_id\" and (wirechat_fold(\"name\") like ? escape ? or wirechat_fold(\"description\") like ? escape ?))) order by \"wirechat_conversations\".\"updated_at\" desc, \"wirechat_conversations\".\"created_at\" desc, \"wirechat_conversations\".\"id\" desc limit ?",
+    "after": {
+      "executions": 2,
+      "same_bindings": 0,
+      "profile_ms": 0.45,
+      "plans": [
+        "pdda0976327"
+      ],
+      "workflows": {
+        "small/chat list: search": 1,
+        "large/chat list: search": 1
+      },
+      "sources": [
+        "Wirechat\\Wirechat\\Livewire\\Chats\\Chats::loadConversationIds"
+      ]
+    }
+  },
+  "1ab2ca1cbcf2a957": {
+    "operation": "select",
+    "kind": "existence",
+    "tables": [
+      "wirechat_message_requests"
+    ],
+    "projection": null,
+    "sql": "select exists(select * from \"wirechat_message_requests\" where \"wirechat_message_requests\".\"conversation_id\" = ? and \"wirechat_message_requests\".\"conversation_id\" is not null and \"status\" = ?) as \"exists\"",
+    "after": {
+      "executions": 2,
+      "same_bindings": 0,
+      "profile_ms": 0.02,
+      "plans": [
+        "p98c92bb02f"
+      ],
+      "workflows": {
+        "small/private chat: refresh": 1,
+        "large/private chat: refresh": 1
+      },
+      "sources": [
+        "Wirechat\\Wirechat\\Models\\Conversation::hasActiveMessageRequest"
+      ]
+    }
+  },
+  "9d02e42f5b699d47": {
+    "operation": "select",
+    "kind": "existence",
+    "tables": [
+      "wirechat_actions",
+      "wirechat_conversations",
+      "wirechat_message_requests",
+      "wirechat_messages",
+      "wirechat_participants"
+    ],
+    "projection": null,
+    "sql": "select exists(select * from \"wirechat_messages\" where \"wirechat_messages\".\"conversation_id\" = ? and \"wirechat_messages\".\"conversation_id\" is not null and \"created_at\" <= ? and (\"created_at\" < ? or \"id\" < ?) and \"wirechat_messages\".\"deleted_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_messages\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ? and ((\"actor_type\" = ? and \"actor_id\" = ?) or ((\"actor_type\" = ? or \"actor_type\" = ?) and exists (select ? from \"wirechat_participants\" where \"wirechat_participants\".\"id\" = \"actor_id\" and \"wirechat_participants\".\"conversation_id\" = \"wirechat_messages\".\"conversation_id\" and \"wirechat_participants\".\"participantable_id\" = ? and \"wirechat_participants\".\"participantable_type\" = ?)))) and (exists (select * from \"wirechat_participants\" where \"wirechat_messages\".\"participant_id\" = \"wirechat_participants\".\"id\" and exists (select * from \"wirechat_conversations\" where \"wirechat_participants\".\"conversation_id\" = \"wirechat_conversations\".\"id\" and exists (select * from \"wirechat_participants\" where \"wirechat_conversations\".\"id\" = \"wirechat_participants\".\"conversation_id\" and \"participantable_id\" = ? and \"participantable_type\" = ? and ((\"conversation_cleared_at\" is null and \"conversation_deleted_at\" is null) or (\"wirechat_messages\".\"created_at\" > \"wirechat_participants\".\"conversation_cleared_at\" or \"wirechat_messages\".\"created_at\" > \"wirechat_participants\".\"conversation_deleted_at\")) and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?))) and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?)) or exists (select * from \"wirechat_conversations\" where \"wirechat_messages\".\"conversation_id\" = \"wirechat_conversations\".\"id\" and exists (select * from \"wirechat_message_requests\" where \"wirechat_conversations\".\"id\" = \"wirechat_message_requests\".\"conversation_id\" and \"status\" = ? and \"recipient_id\" = ? and \"recipient_type\" = ?)))) as \"exists\"",
+    "after": {
+      "executions": 2,
+      "same_bindings": 0,
+      "profile_ms": 0.15,
+      "plans": [
+        "p09c89499ca"
+      ],
+      "workflows": {
+        "small/group chat: send message": 1,
+        "large/group chat: send message": 1
+      },
+      "sources": [
+        "Wirechat\\Wirechat\\Livewire\\Chat\\Chat::syncCanLoadFlags"
+      ]
+    }
+  },
+  "c91eabe7612a5ed5": {
+    "operation": "select",
+    "kind": "existence",
+    "tables": [
+      "wirechat_actions",
+      "wirechat_conversations",
+      "wirechat_message_requests",
+      "wirechat_messages",
+      "wirechat_participants"
+    ],
+    "projection": null,
+    "sql": "select exists(select * from \"wirechat_messages\" where \"wirechat_messages\".\"conversation_id\" = ? and \"wirechat_messages\".\"conversation_id\" is not null and \"created_at\" >= ? and (\"created_at\" > ? or \"id\" > ?) and \"wirechat_messages\".\"deleted_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_messages\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ? and ((\"actor_type\" = ? and \"actor_id\" = ?) or ((\"actor_type\" = ? or \"actor_type\" = ?) and exists (select ? from \"wirechat_participants\" where \"wirechat_participants\".\"id\" = \"actor_id\" and \"wirechat_participants\".\"conversation_id\" = \"wirechat_messages\".\"conversation_id\" and \"wirechat_participants\".\"participantable_id\" = ? and \"wirechat_participants\".\"participantable_type\" = ?)))) and (exists (select * from \"wirechat_participants\" where \"wirechat_messages\".\"participant_id\" = \"wirechat_participants\".\"id\" and exists (select * from \"wirechat_conversations\" where \"wirechat_participants\".\"conversation_id\" = \"wirechat_conversations\".\"id\" and exists (select * from \"wirechat_participants\" where \"wirechat_conversations\".\"id\" = \"wirechat_participants\".\"conversation_id\" and \"participantable_id\" = ? and \"participantable_type\" = ? and ((\"conversation_cleared_at\" is null and \"conversation_deleted_at\" is null) or (\"wirechat_messages\".\"created_at\" > \"wirechat_participants\".\"conversation_cleared_at\" or \"wirechat_messages\".\"created_at\" > \"wirechat_participants\".\"conversation_deleted_at\")) and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?))) and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?)) or exists (select * from \"wirechat_conversations\" where \"wirechat_messages\".\"conversation_id\" = \"wirechat_conversations\".\"id\" and exists (select * from \"wirechat_message_requests\" where \"wirechat_conversations\".\"id\" = \"wirechat_message_requests\".\"conversation_id\" and \"status\" = ? and \"recipient_id\" = ? and \"recipient_type\" = ?)))) as \"exists\"",
+    "after": {
+      "executions": 4,
+      "same_bindings": 0,
+      "profile_ms": 0.25,
+      "plans": [
+        "p515f97520b"
+      ],
+      "workflows": {
+        "small/group chat: send message": 1,
+        "small/group chat: load older": 1,
+        "large/group chat: send message": 1,
+        "large/group chat: load older": 1
+      },
+      "sources": [
+        "Wirechat\\Wirechat\\Livewire\\Chat\\Chat::syncCanLoadFlags"
+      ]
+    }
+  },
+  "65b00dbcbd7ffd27": {
+    "operation": "select",
+    "kind": "row lookup",
+    "tables": [
+      "wirechat_actions",
+      "wirechat_conversations",
+      "wirechat_message_requests",
+      "wirechat_messages",
+      "wirechat_participants"
+    ],
+    "projection": "*",
+    "sql": "select * from \"wirechat_messages\" where \"wirechat_messages\".\"conversation_id\" = ? and \"wirechat_messages\".\"conversation_id\" is not null and \"created_at\" <= ? and (\"created_at\" < ? or \"id\" < ?) and \"wirechat_messages\".\"deleted_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_messages\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ? and ((\"actor_type\" = ? and \"actor_id\" = ?) or ((\"actor_type\" = ? or \"actor_type\" = ?) and exists (select ? from \"wirechat_participants\" where \"wirechat_participants\".\"id\" = \"actor_id\" and \"wirechat_participants\".\"conversation_id\" = \"wirechat_messages\".\"conversation_id\" and \"wirechat_participants\".\"participantable_id\" = ? and \"wirechat_participants\".\"participantable_type\" = ?)))) and (exists (select * from \"wirechat_participants\" where \"wirechat_messages\".\"participant_id\" = \"wirechat_participants\".\"id\" and exists (select * from \"wirechat_conversations\" where \"wirechat_participants\".\"conversation_id\" = \"wirechat_conversations\".\"id\" and exists (select * from \"wirechat_participants\" where \"wirechat_conversations\".\"id\" = \"wirechat_participants\".\"conversation_id\" and \"participantable_id\" = ? and \"participantable_type\" = ? and ((\"conversation_cleared_at\" is null and \"conversation_deleted_at\" is null) or (\"wirechat_messages\".\"created_at\" > \"wirechat_participants\".\"conversation_cleared_at\" or \"wirechat_messages\".\"created_at\" > \"wirechat_participants\".\"conversation_deleted_at\")) and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?))) and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?)) or exists (select * from \"wirechat_conversations\" where \"wirechat_messages\".\"conversation_id\" = \"wirechat_conversations\".\"id\" and exists (select * from \"wirechat_message_requests\" where \"wirechat_conversations\".\"id\" = \"wirechat_message_requests\".\"conversation_id\" and \"status\" = ? and \"recipient_id\" = ? and \"recipient_type\" = ?))) order by \"created_at\" desc, \"id\" desc limit ?",
+    "after": {
+      "executions": 2,
+      "same_bindings": 0,
+      "profile_ms": 0.19,
+      "plans": [
+        "p6b9d25c926"
+      ],
+      "workflows": {
+        "small/group chat: load older": 1,
+        "large/group chat: load older": 1
+      },
+      "sources": [
+        "Wirechat\\Wirechat\\Livewire\\Chat\\Chat::loadOlder"
+      ]
+    }
+  },
+  "68384dab201b8d56": {
+    "operation": "select",
+    "kind": "batch or filtered subquery",
+    "tables": [
+      "wirechat_actions",
+      "wirechat_participants"
+    ],
+    "projection": "*",
+    "sql": "select * from \"wirechat_participants\" where \"wirechat_participants\".\"conversation_id\" = ? and \"wirechat_participants\".\"conversation_id\" is not null and (\"exited_at\" is not null or exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" in (?...))) order by \"updated_at\" desc, \"id\" asc limit ?",
+    "after": {
+      "executions": 2,
+      "same_bindings": 0,
+      "profile_ms": 0.1,
+      "plans": [
+        "p328ffa53b5"
+      ],
+      "workflows": {
+        "small/past members: open": 1,
+        "large/past members: open": 1
+      },
+      "sources": [
+        "Wirechat\\Wirechat\\Livewire\\Chat\\Group\\Members\\PastMembers::loadPastMembers"
+      ]
+    }
+  },
+  "21523caeb60ff550": {
+    "operation": "select",
+    "kind": "cursor page",
+    "tables": [
+      "wirechat_actions",
+      "wirechat_conversations",
+      "wirechat_messages",
+      "wirechat_participants"
+    ],
+    "projection": "\"wirechat_conversations\".\"id\", \"wirechat_conversations\".\"updated_at\", \"wirechat_conversations\".\"created_at\"",
+    "sql": "select \"wirechat_conversations\".\"id\", \"wirechat_conversations\".\"updated_at\", \"wirechat_conversations\".\"created_at\" from \"wirechat_conversations\" where \"wirechat_conversations\".\"id\" in (select \"conversation_id\" from \"wirechat_participants\" where \"participantable_id\" = ? and \"participantable_type\" = ? and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?)) and \"wirechat_conversations\".\"type\" in (?...) and (\"wirechat_conversations\".\"type\" <> ? or (select count(*) from \"wirechat_participants\" where \"wirechat_conversations\".\"id\" = \"wirechat_participants\".\"conversation_id\" and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?)) = ?) and exists (select * from \"wirechat_participants\" where \"wirechat_conversations\".\"id\" = \"wirechat_participants\".\"conversation_id\" and \"participantable_id\" = ? and \"participantable_type\" = ? and (\"conversation_deleted_at\" is null or \"conversation_deleted_at\" < \"wirechat_conversations\".\"updated_at\") and \"exited_at\" is null and not exists (select * from \"wirechat_actions\" where \"wirechat_participants\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ?)) and exists (select * from \"wirechat_messages\" where \"wirechat_conversations\".\"id\" = \"wirechat_messages\".\"conversation_id\" and not exists (select * from \"wirechat_actions\" where \"wirechat_messages\".\"id\" = \"wirechat_actions\".\"actionable_id\" and \"wirechat_actions\".\"actionable_type\" = ? and \"type\" = ? and (\"actor_type\" = ? or \"actor_type\" = ?) and exists (select ? from \"wirechat_participants\" where \"wirechat_participants\".\"id\" = \"actor_id\" and \"wirechat_participants\".\"conversation_id\" = \"wirechat_messages\".\"conversation_id\" and \"wirechat_participants\".\"participantable_id\" = ? and \"wirechat_participants\".\"participantable_type\" = ?)) and \"wirechat_messages\".\"deleted_at\" is null) and (\"wirechat_conversations\".\"updated_at\" < ? or (\"wirechat_conversations\".\"updated_at\" = ? and \"wirechat_conversations\".\"created_at\" < ?) or (\"wirechat_conversations\".\"updated_at\" = ? and \"wirechat_conversations\".\"created_at\" = ? and \"wirechat_conversations\".\"id\" < ?)) order by \"wirechat_conversations\".\"updated_at\" desc, \"wirechat_conversations\".\"created_at\" desc, \"wirechat_conversations\".\"id\" desc limit ?",
+    "after": {
+      "executions": 1,
+      "same_bindings": 0,
+      "profile_ms": 0.18,
+      "plans": [
+        "pd4a3e74484"
+      ],
+      "workflows": {
+        "large/chat list: load more": 1
+      },
+      "sources": [
+        "Wirechat\\Wirechat\\Livewire\\Chats\\Chats::loadConversationIds"
+      ]
+    }
+  }
+}

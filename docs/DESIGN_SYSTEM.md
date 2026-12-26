@@ -59,6 +59,18 @@ Host applications may use these; do not rename or remove them.
   without their own outline.
 - Dark mode: a `dark` class on the document; every surface needs its dark value.
 
+## Settings
+
+The [settings window](SETTINGS.md) centers a single column up to 28rem wide and
+41rem high. Below 600px it fills the viewport. In a widget it uses the host's
+available space. At 36rem of available height or less the profile switches to a
+horizontal layout. The heading and search stay visible while the list scrolls.
+
+Use the panel accent for keyboard focus and the selected theme. Category icons
+have a text label alongside them. Values such as the active language wrap below
+the label when space runs out. The Back and Close controls stay reachable in
+every section. Reduced-motion mode skips the drawer slides.
+
 ## CSS rules
 
 - Use only variables that exist: Tailwind 4 has `--spacing` (a unit), not `--spacing-2`.

@@ -75,7 +75,7 @@ class Lobby extends ModalComponent
         $invite = Wirechat::inviteModelClass()::query()
             ->where('panel_id', $this->panel()->getId())
             ->where('token', $this->token)
-            ->with(['inviteable.cover', 'createdBy'])
+            ->with('inviteable.cover')
             ->firstOrFail();
 
         abort_unless($invite->isActive(), 410, __('wirechat::chat.group.join.lobby.messages.invite_inactive'));
@@ -85,10 +85,8 @@ class Lobby extends ModalComponent
         abort_unless($group instanceof Group, 404);
 
         /** @var Conversation $conversation */
-        $conversation = $group->conversation()
-            ->with('group.cover')
-            ->withCount('participants')
-            ->firstOrFail();
+        $conversation = $group->conversation()->withCount('participants')->firstOrFail();
+        $group->setRelation('conversation', $conversation);
 
         $this->invite = $invite;
         $this->group = $group;
@@ -199,7 +197,7 @@ class Lobby extends ModalComponent
         }
 
         // Livewire restores the model without the count on later requests.
-        if ($this->conversation->participants_count === null) {
+        if (! isset($this->conversation->participants_count)) {
             $this->conversation->loadCount('participants');
         }
 

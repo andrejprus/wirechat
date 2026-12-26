@@ -116,9 +116,7 @@ class Group extends Model
         });
 
         static::deleted(function ($group) {
-            if ($group->cover?->exists()) {
-                $group->cover->delete();
-            }
+            $group->cover?->delete();
 
             $group->joinRequests()->delete();
             $group->inviteLinks()->delete();
@@ -135,6 +133,7 @@ class Group extends Model
         return GroupFactory::new();
     }
 
+    /** @return BelongsTo<Conversation, $this> */
     public function conversation(): BelongsTo
     {
         return $this->belongsTo(Wirechat::conversationModelClass());
@@ -206,6 +205,25 @@ class Group extends Model
     public function pendingJoinRequests(): MorphMany
     {
         return $this->joinRequests()->pending();
+    }
+
+    /** @return array{int, int|string} Number of pending requests and the newest id for the banner. */
+    public function pendingJoinRequestSummary(): array
+    {
+        $requests = $this->pendingJoinRequests();
+        $model = $requests->getRelated();
+        if ($model->getKeyType() !== 'int') {
+            // Some engines cannot aggregate a UUID key.
+            $count = $requests->count();
+
+            return [$count, $count ? $requests->latest('id')->value('id') : 0];
+        }
+
+        $query = $requests->toBase()->reorder();
+        $id = $query->getGrammar()->wrap($model->qualifyColumn('id'));
+        $summary = $query->selectRaw("count(*) as pending_count, max({$id}) as latest_id")->first();
+
+        return [(int) $summary->pending_count, (int) $summary->latest_id];
     }
 
     /**

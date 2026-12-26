@@ -2,6 +2,7 @@
 
 namespace Wirechat\Wirechat\Traits;
 
+use Wirechat\Wirechat\Models\Action;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Wirechat\Wirechat\Facades\Wirechat;
 
@@ -12,6 +13,8 @@ trait Actionable
 {
     /**
      * Actions - that were performed on this model
+     *
+     * @return MorphMany<Action, $this>
      */
     public function actions(): MorphMany
     {

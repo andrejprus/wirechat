@@ -3,6 +3,29 @@
     "base": "b69ff92324ebf7886551320222959bee5da95dd0",
     "reference": "b93676d8c2e49dd62c196b62d719ee052ca870e8",
     "status": "INCOMPLETE",
-    "completed": ["Current worktree and initial changes identified", "Instructions and test configuration located"],
-    "next": "Check effective isolation and collect fresh baselines"
+    "completed": [
+        "Current worktree and initial changes identified",
+        "Instructions and test configuration located",
+        "Checked Testbench isolation on both suites before DB tests. SQLite :memory:, array mail/session/cache, null broadcaster, sync or fake queue.",
+        "Validated Composer, platform and focused baseline (144 tests), Pint and Larastan. Full run with 1G had one package-boundary failure during addition of translations.",
+        "Measured 22 scenarios on each of two fixtures. Added isolated medians, iterations, fingerprints, hydration, plans and SELECT row counts. Preserved historical measurements.",
+        "Native dropdown in auth and settings with 26 endonyms and flags. 36 targeted cases passed during catalog work. Concurrent worktree commit 3469633 included part of this phase.",
+        "20 new catalog sets independently rechecked with 565 PHP and two email strings per language. Translation, registration of locales and distribution suite 98 passing.",
+        "Ran isolated scaling with 1 to 1000 dialogs, up to 100000 messages, 90 date groups, two account models and 100 distinct invite links. 18 tests passed. Confirmed 515 queries with 100 links.",
+        "Fixed strict-mode display with disabled counts and wrong unread counts on filtered participants (0/100 instead of 60). 105 passed, one skipped. Newest-first unread existence passed on all 28 distributions at 7 sizes.",
+        "386 history and policy cases passed. History request batch thresholds verified with anchors and deletes. Jump SQL 42 to 16, load older 28 to 16, models 69 to 45. Avatar and reaction graphs remain scoped.",
+        "Chromium and WebKit checked login, registration and settings with flags. Normal and noscript forms passed. Verified six localization integration gates and 6 leaf gates.",
+        "Applied request, group and lobby changes. 373 cases passed. First Larastan pass identified a missing generic on Conversation::messages. Added it.",
+        "Qualified list projections and model-aware search. The list preview and pagination tests passed (205), with no repeated accounts for the tested mixed list.",
+        "Notification and expiration suites passed (34). 99 recipient loads became two with 99 fresh authorizations. 206 attachment reads for 204 expirations became three, including storage checks.",
+        "Added 9 further baseline measurements for submitted members and uploaded files. The new batch tests failed first for group privacy, replies, reaction accounts and senders. Focused run now 97 passing.",
+        "Fixed membership discovery on SQLite. 10 out of 10000 dialogs took 6.873 ms before vs 0.064 ms on the candidate. A temporary order index worked best for the dense historical case, not for the sparse user. 72 list and plan cases passed.",
+        "Typed public Eloquent relations, verified 13 models and 47 relations against the runtime schema. Removed a redundant cover existence read. 519 model and chat tests passed, one pre-existing skip.",
+        "Shared fixtures now drive 50 SQL and hydration budgets. The test passed 253 assertions. Both intermediate serial and four-worker Pest runs passed 2007 tests and 21994 assertions. Two skipped by default.",
+        "Socket-only PostgreSQL 17.2, MariaDB 11.8.9 and MySQL 8.4.13 probes and memory SQLite passed integer and UUID workflows with both prefixes. MySQL concurrency passed separately, MariaDB reproduces 1020 with snapshot isolation on.",
+        "Reran 44 comparable measurements, 36 scaling checks. Added strict marker projections, a probe lifetime check and fixed an observed past-member pagination gap on rejoin. All 116 related cases passed.",
+        "Profiled pending recipient notification. Send 32 to 31 and delete 30 to 29 queries, with no change to active private costs. 282 tests passed. Checked 3 disposable SQLite index candidates in 240 assertions.",
+        "Verified the integrated settings layout in Chromium and WebKit. All 26 flag and endonym labels fit the login control at 320px."
+    ],
+    "next": "Consolidate profiles, regression limits and per-engine evidence. Verify guards, plans, docs and full checks."
 }

@@ -1,0 +1,2767 @@
+[
+  {
+    "dataset": "small",
+    "scenario": "chat list: open",
+    "metrics": {
+      "queries": {
+        "before": 11,
+        "after": 10,
+        "delta": -1,
+        "percent": -9.09
+      },
+      "models": {
+        "before": 36,
+        "after": 24,
+        "delta": -12,
+        "percent": -33.33
+      },
+      "rows": {
+        "before": 37,
+        "after": 30,
+        "delta": -7,
+        "percent": -18.92
+      },
+      "sql_ms": {
+        "before": 2.32,
+        "after": 0.48,
+        "delta": -1.84,
+        "percent": -79.31
+      },
+      "ms": {
+        "before": 47.126,
+        "after": 8.827,
+        "delta": -38.299,
+        "percent": -81.27
+      },
+      "peak_kb": {
+        "before": 875,
+        "after": 857,
+        "delta": -18,
+        "percent": -2.06
+      },
+      "bytes": {
+        "before": 56345,
+        "after": 59599,
+        "delta": 3254,
+        "percent": 5.78
+      },
+      "snapshot": {
+        "before": 950,
+        "after": 950,
+        "delta": 0,
+        "percent": 0.0
+      }
+    },
+    "checks": [
+      "HTTP 200 on all iterations",
+      "QueryBudgetTest",
+      "ListQueryTest",
+      "ListPreviewsTest",
+      "ChatsSearchSessionTest"
+    ],
+    "notes": [
+      "Concurrent application layout changes. Prior optimized render measured 56345 bytes at the same SQL and model counts."
+    ]
+  },
+  {
+    "dataset": "small",
+    "scenario": "chat list: refresh",
+    "metrics": {
+      "queries": {
+        "before": 10,
+        "after": 9,
+        "delta": -1,
+        "percent": -10.0
+      },
+      "models": {
+        "before": 31,
+        "after": 24,
+        "delta": -7,
+        "percent": -22.58
+      },
+      "rows": {
+        "before": 32,
+        "after": 25,
+        "delta": -7,
+        "percent": -21.88
+      },
+      "sql_ms": {
+        "before": 1.88,
+        "after": 0.37,
+        "delta": -1.51,
+        "percent": -80.32
+      },
+      "ms": {
+        "before": 48.679,
+        "after": 7.436,
+        "delta": -41.243,
+        "percent": -84.72
+      },
+      "peak_kb": {
+        "before": 871,
+        "after": 853,
+        "delta": -18,
+        "percent": -2.07
+      },
+      "bytes": {
+        "before": 42427,
+        "after": 42443,
+        "delta": 16,
+        "percent": 0.04
+      },
+      "snapshot": {
+        "before": 950,
+        "after": 950,
+        "delta": 0,
+        "percent": 0.0
+      }
+    },
+    "checks": [
+      "HTTP 200 on all iterations",
+      "QueryBudgetTest",
+      "ListQueryTest",
+      "ListPreviewsTest",
+      "ChatsSearchSessionTest"
+    ],
+    "notes": [
+      "Concurrent application layout changes. Prior optimized render measured 42427 bytes at the same SQL and model counts."
+    ]
+  },
+  {
+    "dataset": "small",
+    "scenario": "chat list: search",
+    "metrics": {
+      "queries": {
+        "before": 15,
+        "after": 13,
+        "delta": -2,
+        "percent": -13.33
+      },
+      "models": {
+        "before": 21,
+        "after": 15,
+        "delta": -6,
+        "percent": -28.57
+      },
+      "rows": {
+        "before": 34,
+        "after": 30,
+        "delta": -4,
+        "percent": -11.76
+      },
+      "sql_ms": {
+        "before": 2.47,
+        "after": 0.57,
+        "delta": -1.9,
+        "percent": -76.92
+      },
+      "ms": {
+        "before": 27.339,
+        "after": 6.933,
+        "delta": -20.406,
+        "percent": -74.64
+      },
+      "peak_kb": {
+        "before": 836,
+        "after": 828,
+        "delta": -8,
+        "percent": -0.96
+      },
+      "bytes": {
+        "before": 32395,
+        "after": 32411,
+        "delta": 16,
+        "percent": 0.05
+      },
+      "snapshot": {
+        "before": 952,
+        "after": 952,
+        "delta": 0,
+        "percent": 0.0
+      }
+    },
+    "checks": [
+      "HTTP 200 on all iterations",
+      "QueryBudgetTest",
+      "ListQueryTest",
+      "ListPreviewsTest",
+      "ChatsSearchSessionTest"
+    ],
+    "notes": [
+      "Concurrent application layout changes. Prior optimized render measured 32395 bytes at the same SQL and model counts."
+    ]
+  },
+  {
+    "dataset": "small",
+    "scenario": "chat list: load more",
+    "metrics": {
+      "queries": {
+        "before": 10,
+        "after": 9,
+        "delta": -1,
+        "percent": -10.0
+      },
+      "models": {
+        "before": 31,
+        "after": 24,
+        "delta": -7,
+        "percent": -22.58
+      },
+      "rows": {
+        "before": 32,
+        "after": 25,
+        "delta": -7,
+        "percent": -21.88
+      },
+      "sql_ms": {
+        "before": 1.55,
+        "after": 0.4,
+        "delta": -1.15,
+        "percent": -74.19
+      },
+      "ms": {
+        "before": 34.399,
+        "after": 7.819,
+        "delta": -26.58,
+        "percent": -77.27
+      },
+      "peak_kb": {
+        "before": 875,
+        "after": 858,
+        "delta": -17,
+        "percent": -1.94
+      },
+      "bytes": {
+        "before": 42431,
+        "after": 42447,
+        "delta": 16,
+        "percent": 0.04
+      },
+      "snapshot": {
+        "before": 950,
+        "after": 950,
+        "delta": 0,
+        "percent": 0.0
+      }
+    },
+    "checks": [
+      "HTTP 200 on all iterations",
+      "QueryBudgetTest",
+      "ListQueryTest",
+      "ListPreviewsTest",
+      "ChatsSearchSessionTest"
+    ],
+    "notes": [
+      "No next page on the short fixture. The current list still renders.",
+      "Concurrent application layout changes. Prior optimized render measured 42431 bytes at the same SQL and model counts."
+    ]
+  },
+  {
+    "dataset": "small",
+    "scenario": "private chat: open",
+    "metrics": {
+      "queries": {
+        "before": 15,
+        "after": 9,
+        "delta": -6,
+        "percent": -40.0
+      },
+      "models": {
+        "before": 20,
+        "after": 16,
+        "delta": -4,
+        "percent": -20.0
+      },
+      "rows": {
+        "before": 25,
+        "after": 19,
+        "delta": -6,
+        "percent": -24.0
+      },
+      "sql_ms": {
+        "before": 1.79,
+        "after": 0.25,
+        "delta": -1.54,
+        "percent": -86.03
+      },
+      "ms": {
+        "before": 44.989,
+        "after": 10.31,
+        "delta": -34.679,
+        "percent": -77.08
+      },
+      "peak_kb": {
+        "before": 966,
+        "after": 870,
+        "delta": -96,
+        "percent": -9.94
+      },
+      "bytes": {
+        "before": 176396,
+        "after": 176396,
+        "delta": 0,
+        "percent": 0.0
+      },
+      "snapshot": {
+        "before": 1985,
+        "after": 1985,
+        "delta": 0,
+        "percent": 0.0
+      }
+    },
+    "checks": [
+      "HTTP 200 on all iterations",
+      "QueryBudgetTest",
+      "EloquentStrictModeTest",
+      "ChatTest",
+      "MessageRequestFirstContactTest"
+    ],
+    "notes": [
+      "Warmed opens. The first request can also update read and last-active markers."
+    ]
+  },
+  {
+    "dataset": "small",
+    "scenario": "private chat: refresh",
+    "metrics": {
+      "queries": {
+        "before": 14,
+        "after": 12,
+        "delta": -2,
+        "percent": -14.29
+      },
+      "models": {
+        "before": 18,
+        "after": 17,
+        "delta": -1,
+        "percent": -5.56
+      },
+      "rows": {
+        "before": 20,
+        "after": 20,
+        "delta": 0,
+        "percent": 0.0
+      },
+      "sql_ms": {
+        "before": 0.58,
+        "after": 0.17,
+        "delta": -0.41,
+        "percent": -70.69
+      },
+      "ms": {
+        "before": 26.315,
+        "after": 8.449,
+        "delta": -17.866,
+        "percent": -67.89
+      },
+      "peak_kb": {
+        "before": 810,
+        "after": 808,
+        "delta": -2,
+        "percent": -0.25
+      },
+      "bytes": {
+        "before": 155354,
+        "after": 155354,
+        "delta": 0,
+        "percent": 0.0
+      },
+      "snapshot": {
+        "before": 1985,
+        "after": 1985,
+        "delta": 0,
+        "percent": 0.0
+      }
+    },
+    "checks": [
+      "HTTP 200 on all iterations",
+      "QueryBudgetTest",
+      "EloquentStrictModeTest",
+      "ChatTest",
+      "MessageRequestFirstContactTest"
+    ],
+    "notes": []
+  },
+  {
+    "dataset": "small",
+    "scenario": "group chat: open",
+    "metrics": {
+      "queries": {
+        "before": 19,
+        "after": 14,
+        "delta": -5,
+        "percent": -26.32
+      },
+      "models": {
+        "before": 37,
+        "after": 33,
+        "delta": -4,
+        "percent": -10.81
+      },
+      "rows": {
+        "before": 42,
+        "after": 36,
+        "delta": -6,
+        "percent": -14.29
+      },
+      "sql_ms": {
+        "before": 1.52,
+        "after": 0.36,
+        "delta": -1.16,
+        "percent": -76.32
+      },
+      "ms": {
+        "before": 37.776,
+        "after": 11.926,
+        "delta": -25.85,
+        "percent": -68.43
+      },
+      "peak_kb": {
+        "before": 1038,
+        "after": 942,
+        "delta": -96,
+        "percent": -9.25
+      },
+      "bytes": {
+        "before": 198969,
+        "after": 198969,
+        "delta": 0,
+        "percent": 0.0
+      },
+      "snapshot": {
+        "before": 1900,
+        "after": 1900,
+        "delta": 0,
+        "percent": 0.0
+      }
+    },
+    "checks": [
+      "HTTP 200 on all iterations",
+      "QueryBudgetTest",
+      "HistoryWindowTest",
+      "ChatTest",
+      "UploadsAndFormsTest"
+    ],
+    "notes": [
+      "Warmed opens. The first request can also update read and last-active markers."
+    ]
+  },
+  {
+    "dataset": "small",
+    "scenario": "group chat: refresh",
+    "metrics": {
+      "queries": {
+        "before": 17,
+        "after": 13,
+        "delta": -4,
+        "percent": -23.53
+      },
+      "models": {
+        "before": 37,
+        "after": 31,
+        "delta": -6,
+        "percent": -16.22
+      },
+      "rows": {
+        "before": 38,
+        "after": 32,
+        "delta": -6,
+        "percent": -15.79
+      },
+      "sql_ms": {
+        "before": 0.52,
+        "after": 0.16,
+        "delta": -0.36,
+        "percent": -69.23
+      },
+      "ms": {
+        "before": 22.834,
+        "after": 9.076,
+        "delta": -13.758,
+        "percent": -60.25
+      },
+      "peak_kb": {
+        "before": 889,
+        "after": 869,
+        "delta": -20,
+        "percent": -2.25
+      },
+      "bytes": {
+        "before": 179003,
+        "after": 179003,
+        "delta": 0,
+        "percent": 0.0
+      },
+      "snapshot": {
+        "before": 1900,
+        "after": 1900,
+        "delta": 0,
+        "percent": 0.0
+      }
+    },
+    "checks": [
+      "HTTP 200 on all iterations",
+      "QueryBudgetTest",
+      "HistoryWindowTest",
+      "ChatTest",
+      "UploadsAndFormsTest"
+    ],
+    "notes": []
+  },
+  {
+    "dataset": "small",
+    "scenario": "group chat: send message",
+    "metrics": {
+      "queries": {
+        "before": 23,
+        "after": 17,
+        "delta": -6,
+        "percent": -26.09
+      },
+      "models": {
+        "before": 39,
+        "after": 32,
+        "delta": -7,
+        "percent": -17.95
+      },
+      "rows": {
+        "before": 42,
+        "after": 35,
+        "delta": -7,
+        "percent": -16.67
+      },
+      "sql_ms": {
+        "before": 1.43,
+        "after": 0.36,
+        "delta": -1.07,
+        "percent": -74.83
+      },
+      "ms": {
+        "before": 54.089,
+        "after": 12.25,
+        "delta": -41.839,
+        "percent": -77.35
+      },
+      "peak_kb": {
+        "before": 1008,
+        "after": 977,
+        "delta": -31,
+        "percent": -3.08
+      },
+      "bytes": {
+        "before": 189730,
+        "after": 189730,
+        "delta": 0,
+        "percent": 0.0
+      },
+      "snapshot": {
+        "before": 2081,
+        "after": 2081,
+        "delta": 0,
+        "percent": 0.0
+      }
+    },
+    "checks": [
+      "HTTP 200 on all iterations",
+      "QueryBudgetTest",
+      "HistoryWindowTest",
+      "ChatTest",
+      "UploadsAndFormsTest"
+    ],
+    "notes": []
+  },
+  {
+    "dataset": "small",
+    "scenario": "group chat: load older",
+    "metrics": {
+      "queries": {
+        "before": 28,
+        "after": 16,
+        "delta": -12,
+        "percent": -42.86
+      },
+      "models": {
+        "before": 69,
+        "after": 45,
+        "delta": -24,
+        "percent": -34.78
+      },
+      "rows": {
+        "before": 73,
+        "after": 48,
+        "delta": -25,
+        "percent": -34.25
+      },
+      "sql_ms": {
+        "before": 1.22,
+        "after": 0.34,
+        "delta": -0.88,
+        "percent": -72.13
+      },
+      "ms": {
+        "before": 40.283,
+        "after": 15.184,
+        "delta": -25.099,
+        "percent": -62.31
+      },
+      "peak_kb": {
+        "before": 1314,
+        "after": 1183,
+        "delta": -131,
+        "percent": -9.97
+      },
+      "bytes": {
+        "before": 301600,
+        "after": 301600,
+        "delta": 0,
+        "percent": 0.0
+      },
+      "snapshot": {
+        "before": 2221,
+        "after": 2221,
+        "delta": 0,
+        "percent": 0.0
+      }
+    },
+    "checks": [
+      "HTTP 200 on all iterations",
+      "QueryBudgetTest",
+      "HistoryWindowTest",
+      "ChatTest",
+      "UploadsAndFormsTest"
+    ],
+    "notes": []
+  },
+  {
+    "dataset": "small",
+    "scenario": "group chat, 40 messages: refresh",
+    "metrics": {
+      "queries": {
+        "before": 24,
+        "after": 20,
+        "delta": -4,
+        "percent": -16.67
+      },
+      "models": {
+        "before": 87,
+        "after": 70,
+        "delta": -17,
+        "percent": -19.54
+      },
+      "rows": {
+        "before": 88,
+        "after": 71,
+        "delta": -17,
+        "percent": -19.32
+      },
+      "sql_ms": {
+        "before": 0.99,
+        "after": 0.27,
+        "delta": -0.72,
+        "percent": -72.73
+      },
+      "ms": {
+        "before": 68.822,
+        "after": 23.642,
+        "delta": -45.18,
+        "percent": -65.65
+      },
+      "peak_kb": {
+        "before": 1983,
+        "after": 1924,
+        "delta": -59,
+        "percent": -2.98
+      },
+      "bytes": {
+        "before": 548682,
+        "after": 548682,
+        "delta": 0,
+        "percent": 0.0
+      },
+      "snapshot": {
+        "before": 3026,
+        "after": 3026,
+        "delta": 0,
+        "percent": 0.0
+      }
+    },
+    "checks": [
+      "HTTP 200 on all iterations",
+      "QueryBudgetTest",
+      "HistoryWindowTest",
+      "ChatTest",
+      "UploadsAndFormsTest"
+    ],
+    "notes": []
+  },
+  {
+    "dataset": "small",
+    "scenario": "group chat: download attachment",
+    "metrics": {
+      "queries": {
+        "before": 16,
+        "after": 9,
+        "delta": -7,
+        "percent": -43.75
+      },
+      "models": {
+        "before": 36,
+        "after": 14,
+        "delta": -22,
+        "percent": -61.11
+      },
+      "rows": {
+        "before": 38,
+        "after": 16,
+        "delta": -22,
+        "percent": -57.89
+      },
+      "sql_ms": {
+        "before": 0.82,
+        "after": 0.16,
+        "delta": -0.66,
+        "percent": -80.49
+      },
+      "ms": {
+        "before": 9.822,
+        "after": 2.232,
+        "delta": -7.59,
+        "percent": -77.28
+      },
+      "peak_kb": {
+        "before": 7518,
+        "after": 7447,
+        "delta": -71,
+        "percent": -0.94
+      },
+      "bytes": {
+        "before": 3708,
+        "after": 3708,
+        "delta": 0,
+        "percent": 0.0
+      },
+      "snapshot": {
+        "before": 1900,
+        "after": 1900,
+        "delta": 0,
+        "percent": 0.0
+      }
+    },
+    "checks": [
+      "HTTP 200 on all iterations",
+      "QueryBudgetTest",
+      "UploadsAndFormsTest",
+      "MessageRequestFirstContactTest",
+      "ChatTest"
+    ],
+    "notes": [
+      "Renderless update. Stream and file bytes are excluded."
+    ]
+  },
+  {
+    "dataset": "small",
+    "scenario": "group info: open",
+    "metrics": {
+      "queries": {
+        "before": 6,
+        "after": 6,
+        "delta": 0,
+        "percent": 0.0
+      },
+      "models": {
+        "before": 4,
+        "after": 4,
+        "delta": 0,
+        "percent": 0.0
+      },
+      "rows": {
+        "before": 5,
+        "after": 5,
+        "delta": 0,
+        "percent": 0.0
+      },
+      "sql_ms": {
+        "before": 0.18,
+        "after": 0.07,
+        "delta": -0.11,
+        "percent": -61.11
+      },
+      "ms": {
+        "before": 6.058,
+        "after": 2.283,
+        "delta": -3.775,
+        "percent": -62.31
+      },
+      "peak_kb": {
+        "before": 543,
+        "after": 543,
+        "delta": 0,
+        "percent": 0.0
+      },
+      "bytes": {
+        "before": 21625,
+        "after": 21625,
+        "delta": 0,
+        "percent": 0.0
+      },
+      "snapshot": {
+        "before": 911,
+        "after": 911,
+        "delta": 0,
+        "percent": 0.0
+      }
+    },
+    "checks": [
+      "HTTP 200 on all iterations",
+      "QueryBudgetTest",
+      "LiveComponentsTest",
+      "InviteFeatureTest"
+    ],
+    "notes": []
+  },
+  {
+    "dataset": "small",
+    "scenario": "members: open",
+    "metrics": {
+      "queries": {
+        "before": 6,
+        "after": 6,
+        "delta": 0,
+        "percent": 0.0
+      },
+      "models": {
+        "before": 23,
+        "after": 23,
+        "delta": 0,
+        "percent": 0.0
+      },
+      "rows": {
+        "before": 24,
+        "after": 24,
+        "delta": 0,
+        "percent": 0.0
+      },
+      "sql_ms": {
+        "before": 0.31,
+        "after": 0.11,
+        "delta": -0.2,
+        "percent": -64.52
+      },
+      "ms": {
+        "before": 12.143,
+        "after": 4.674,
+        "delta": -7.469,
+        "percent": -61.51
+      },
+      "peak_kb": {
+        "before": 599,
+        "after": 599,
+        "delta": 0,
+        "percent": 0.0
+      },
+      "bytes": {
+        "before": 78842,
+        "after": 78842,
+        "delta": 0,
+        "percent": 0.0
+      },
+      "snapshot": {
+        "before": 996,
+        "after": 996,
+        "delta": 0,
+        "percent": 0.0
+      }
+    },
+    "checks": [
+      "HTTP 200 on all iterations",
+      "QueryBudgetTest",
+      "GroupSelectionTest",
+      "MembersTest",
+      "QueryCountTest"
+    ],
+    "notes": []
+  },
+  {
+    "dataset": "small",
+    "scenario": "members: refresh",
+    "metrics": {
+      "queries": {
+        "before": 5,
+        "after": 5,
+        "delta": 0,
+        "percent": 0.0
+      },
+      "models": {
+        "before": 22,
+        "after": 22,
+        "delta": 0,
+        "percent": 0.0
+      },
+      "rows": {
+        "before": 23,
+        "after": 23,
+        "delta": 0,
+        "percent": 0.0
+      },
+      "sql_ms": {
+        "before": 0.32,
+        "after": 0.08,
+        "delta": -0.24,
+        "percent": -75.0
+      },
+      "ms": {
+        "before": 16.017,
+        "after": 8.994,
+        "delta": -7.023,
+        "percent": -43.85
+      },
+      "peak_kb": {
+        "before": 597,
+        "after": 597,
+        "delta": 0,
+        "percent": 0.0
+      },
+      "bytes": {
+        "before": 80600,
+        "after": 80600,
+        "delta": 0,
+        "percent": 0.0
+      },
+      "snapshot": {
+        "before": 996,
+        "after": 996,
+        "delta": 0,
+        "percent": 0.0
+      }
+    },
+    "checks": [
+      "HTTP 200 on all iterations",
+      "QueryBudgetTest",
+      "GroupSelectionTest",
+      "MembersTest",
+      "QueryCountTest"
+    ],
+    "notes": []
+  },
+  {
+    "dataset": "small",
+    "scenario": "members: search",
+    "metrics": {
+      "queries": {
+        "before": 8,
+        "after": 8,
+        "delta": 0,
+        "percent": 0.0
+      },
+      "models": {
+        "before": 4,
+        "after": 4,
+        "delta": 0,
+        "percent": 0.0
+      },
+      "rows": {
+        "before": 16,
+        "after": 16,
+        "delta": 0,
+        "percent": 0.0
+      },
+      "sql_ms": {
+        "before": 0.59,
+        "after": 0.16,
+        "delta": -0.43,
+        "percent": -72.88
+      },
+      "ms": {
+        "before": 9.058,
+        "after": 2.463,
+        "delta": -6.595,
+        "percent": -72.81
+      },
+      "peak_kb": {
+        "before": 539,
+        "after": 539,
+        "delta": 0,
+        "percent": 0.0
+      },
+      "bytes": {
+        "before": 15158,
+        "after": 15158,
+        "delta": 0,
+        "percent": 0.0
+      },
+      "snapshot": {
+        "before": 975,
+        "after": 975,
+        "delta": 0,
+        "percent": 0.0
+      }
+    },
+    "checks": [
+      "HTTP 200 on all iterations",
+      "QueryBudgetTest",
+      "GroupSelectionTest",
+      "MembersTest",
+      "QueryCountTest"
+    ],
+    "notes": []
+  },
+  {
+    "dataset": "small",
+    "scenario": "members: load more",
+    "metrics": {
+      "queries": {
+        "before": 5,
+        "after": 5,
+        "delta": 0,
+        "percent": 0.0
+      },
+      "models": {
+        "before": 22,
+        "after": 22,
+        "delta": 0,
+        "percent": 0.0
+      },
+      "rows": {
+        "before": 23,
+        "after": 23,
+        "delta": 0,
+        "percent": 0.0
+      },
+      "sql_ms": {
+        "before": 0.27,
+        "after": 0.09,
+        "delta": -0.18,
+        "percent": -66.67
+      },
+      "ms": {
+        "before": 13.377,
+        "after": 4.235,
+        "delta": -9.142,
+        "percent": -68.34
+      },
+      "peak_kb": {
+        "before": 602,
+        "after": 602,
+        "delta": 0,
+        "percent": 0.0
+      },
+      "bytes": {
+        "before": 80604,
+        "after": 80604,
+        "delta": 0,
+        "percent": 0.0
+      },
+      "snapshot": {
+        "before": 996,
+        "after": 996,
+        "delta": 0,
+        "percent": 0.0
+      }
+    },
+    "checks": [
+      "HTTP 200 on all iterations",
+      "QueryBudgetTest",
+      "GroupSelectionTest",
+      "MembersTest",
+      "QueryCountTest"
+    ],
+    "notes": []
+  },
+  {
+    "dataset": "small",
+    "scenario": "past members: open",
+    "metrics": {
+      "queries": {
+        "before": 10,
+        "after": 9,
+        "delta": -1,
+        "percent": -10.0
+      },
+      "models": {
+        "before": 14,
+        "after": 14,
+        "delta": 0,
+        "percent": 0.0
+      },
+      "rows": {
+        "before": 16,
+        "after": 15,
+        "delta": -1,
+        "percent": -6.25
+      },
+      "sql_ms": {
+        "before": 0.47,
+        "after": 0.13,
+        "delta": -0.34,
+        "percent": -72.34
+      },
+      "ms": {
+        "before": 9.514,
+        "after": 2.68,
+        "delta": -6.834,
+        "percent": -71.83
+      },
+      "peak_kb": {
+        "before": 325,
+        "after": 325,
+        "delta": 0,
+        "percent": 0.0
+      },
+      "bytes": {
+        "before": 12062,
+        "after": 12062,
+        "delta": 0,
+        "percent": 0.0
+      },
+      "snapshot": {
+        "before": 924,
+        "after": 924,
+        "delta": 0,
+        "percent": 0.0
+      }
+    },
+    "checks": [
+      "HTTP 200 on all iterations",
+      "QueryBudgetTest",
+      "GroupSelectionTest",
+      "MembersTest",
+      "QueryCountTest"
+    ],
+    "notes": []
+  },
+  {
+    "dataset": "small",
+    "scenario": "past members: refresh",
+    "metrics": {
+      "queries": {
+        "before": 10,
+        "after": 10,
+        "delta": 0,
+        "percent": 0.0
+      },
+      "models": {
+        "before": 15,
+        "after": 15,
+        "delta": 0,
+        "percent": 0.0
+      },
+      "rows": {
+        "before": 16,
+        "after": 16,
+        "delta": 0,
+        "percent": 0.0
+      },
+      "sql_ms": {
+        "before": 0.45,
+        "after": 0.12,
+        "delta": -0.33,
+        "percent": -73.33
+      },
+      "ms": {
+        "before": 9.612,
+        "after": 2.421,
+        "delta": -7.191,
+        "percent": -74.81
+      },
+      "peak_kb": {
+        "before": 324,
+        "after": 324,
+        "delta": 0,
+        "percent": 0.0
+      },
+      "bytes": {
+        "before": 12129,
+        "after": 12129,
+        "delta": 0,
+        "percent": 0.0
+      },
+      "snapshot": {
+        "before": 924,
+        "after": 924,
+        "delta": 0,
+        "percent": 0.0
+      }
+    },
+    "checks": [
+      "HTTP 200 on all iterations",
+      "QueryBudgetTest",
+      "GroupSelectionTest",
+      "MembersTest",
+      "QueryCountTest"
+    ],
+    "notes": []
+  },
+  {
+    "dataset": "small",
+    "scenario": "add members, 5 selected: refresh",
+    "metrics": {
+      "queries": {
+        "before": 11,
+        "after": 11,
+        "delta": 0,
+        "percent": 0.0
+      },
+      "models": {
+        "before": 10,
+        "after": 10,
+        "delta": 0,
+        "percent": 0.0
+      },
+      "rows": {
+        "before": 11,
+        "after": 11,
+        "delta": 0,
+        "percent": 0.0
+      },
+      "sql_ms": {
+        "before": 0.27,
+        "after": 0.12,
+        "delta": -0.15,
+        "percent": -55.56
+      },
+      "ms": {
+        "before": 6.509,
+        "after": 2.707,
+        "delta": -3.802,
+        "percent": -58.41
+      },
+      "peak_kb": {
+        "before": 493,
+        "after": 493,
+        "delta": 0,
+        "percent": 0.0
+      },
+      "bytes": {
+        "before": 31317,
+        "after": 31317,
+        "delta": 0,
+        "percent": 0.0
+      },
+      "snapshot": {
+        "before": 2281,
+        "after": 2281,
+        "delta": 0,
+        "percent": 0.0
+      }
+    },
+    "checks": [
+      "HTTP 200 on all iterations",
+      "QueryBudgetTest",
+      "GroupSelectionTest",
+      "MembersTest",
+      "QueryCountTest"
+    ],
+    "notes": []
+  },
+  {
+    "dataset": "small",
+    "scenario": "invite dialog (lobby): open",
+    "metrics": {
+      "queries": {
+        "before": 12,
+        "after": 8,
+        "delta": -4,
+        "percent": -33.33
+      },
+      "models": {
+        "before": 18,
+        "after": 15,
+        "delta": -3,
+        "percent": -16.67
+      },
+      "rows": {
+        "before": 19,
+        "after": 16,
+        "delta": -3,
+        "percent": -15.79
+      },
+      "sql_ms": {
+        "before": 0.57,
+        "after": 0.1,
+        "delta": -0.47,
+        "percent": -82.46
+      },
+      "ms": {
+        "before": 10.954,
+        "after": 2.18,
+        "delta": -8.774,
+        "percent": -80.1
+      },
+      "peak_kb": {
+        "before": 359,
+        "after": 349,
+        "delta": -10,
+        "percent": -2.79
+      },
+      "bytes": {
+        "before": 16925,
+        "after": 16925,
+        "delta": 0,
+        "percent": 0.0
+      },
+      "snapshot": {
+        "before": 926,
+        "after": 926,
+        "delta": 0,
+        "percent": 0.0
+      }
+    },
+    "checks": [
+      "HTTP 200 on all iterations",
+      "QueryBudgetTest",
+      "InviteFeatureTest",
+      "InvitePreviewCacheTest",
+      "InvitationQueryTest"
+    ],
+    "notes": []
+  },
+  {
+    "dataset": "small",
+    "scenario": "invite page: GET",
+    "metrics": {
+      "queries": {
+        "before": 9,
+        "after": 9,
+        "delta": 0,
+        "percent": 0.0
+      },
+      "models": {
+        "before": 14,
+        "after": 14,
+        "delta": 0,
+        "percent": 0.0
+      },
+      "rows": {
+        "before": 15,
+        "after": 15,
+        "delta": 0,
+        "percent": 0.0
+      },
+      "sql_ms": {
+        "before": 0.5,
+        "after": 0.11,
+        "delta": -0.39,
+        "percent": -78.0
+      },
+      "ms": {
+        "before": 8.492,
+        "after": 1.818,
+        "delta": -6.674,
+        "percent": -78.59
+      },
+      "peak_kb": {
+        "before": 319,
+        "after": 320,
+        "delta": 1,
+        "percent": 0.31
+      },
+      "bytes": {
+        "before": 28251,
+        "after": 28511,
+        "delta": 260,
+        "percent": 0.92
+      },
+      "snapshot": {
+        "before": null,
+        "after": null,
+        "delta": null,
+        "percent": null
+      }
+    },
+    "checks": [
+      "HTTP 200 on all iterations",
+      "QueryBudgetTest",
+      "InviteFeatureTest",
+      "InvitePreviewCacheTest",
+      "InvitationQueryTest"
+    ],
+    "notes": [
+      "Concurrent application layout changes. Prior optimized render measured 28251 bytes at the same SQL and model counts.",
+      "Full HTTP response. No component snapshot measured.",
+      "Increase in incremental PHP peak reported in the table."
+    ]
+  },
+  {
+    "dataset": "large",
+    "scenario": "chat list: open",
+    "metrics": {
+      "queries": {
+        "before": 8,
+        "after": 8,
+        "delta": 0,
+        "percent": 0.0
+      },
+      "models": {
+        "before": 53,
+        "after": 42,
+        "delta": -11,
+        "percent": -20.75
+      },
+      "rows": {
+        "before": 54,
+        "after": 54,
+        "delta": 0,
+        "percent": 0.0
+      },
+      "sql_ms": {
+        "before": 1.96,
+        "after": 0.52,
+        "delta": -1.44,
+        "percent": -73.47
+      },
+      "ms": {
+        "before": 40.218,
+        "after": 10.59,
+        "delta": -29.628,
+        "percent": -73.67
+      },
+      "peak_kb": {
+        "before": 915,
+        "after": 915,
+        "delta": 0,
+        "percent": 0.0
+      },
+      "bytes": {
+        "before": 80355,
+        "after": 83609,
+        "delta": 3254,
+        "percent": 4.05
+      },
+      "snapshot": {
+        "before": 970,
+        "after": 970,
+        "delta": 0,
+        "percent": 0.0
+      }
+    },
+    "checks": [
+      "HTTP 200 on all iterations",
+      "QueryBudgetTest",
+      "ListQueryTest",
+      "ListPreviewsTest",
+      "ChatsSearchSessionTest"
+    ],
+    "notes": [
+      "Concurrent application layout changes. Prior optimized render measured 80355 bytes at the same SQL and model counts."
+    ]
+  },
+  {
+    "dataset": "large",
+    "scenario": "chat list: refresh",
+    "metrics": {
+      "queries": {
+        "before": 7,
+        "after": 7,
+        "delta": 0,
+        "percent": 0.0
+      },
+      "models": {
+        "before": 42,
+        "after": 42,
+        "delta": 0,
+        "percent": 0.0
+      },
+      "rows": {
+        "before": 43,
+        "after": 43,
+        "delta": 0,
+        "percent": 0.0
+      },
+      "sql_ms": {
+        "before": 2.12,
+        "after": 0.35,
+        "delta": -1.77,
+        "percent": -83.49
+      },
+      "ms": {
+        "before": 49.217,
+        "after": 8.881,
+        "delta": -40.336,
+        "percent": -81.96
+      },
+      "peak_kb": {
+        "before": 911,
+        "after": 911,
+        "delta": 0,
+        "percent": 0.0
+      },
+      "bytes": {
+        "before": 67454,
+        "after": 67470,
+        "delta": 16,
+        "percent": 0.02
+      },
+      "snapshot": {
+        "before": 970,
+        "after": 970,
+        "delta": 0,
+        "percent": 0.0
+      }
+    },
+    "checks": [
+      "HTTP 200 on all iterations",
+      "QueryBudgetTest",
+      "ListQueryTest",
+      "ListPreviewsTest",
+      "ChatsSearchSessionTest"
+    ],
+    "notes": [
+      "Concurrent application layout changes. Prior optimized render measured 67454 bytes at the same SQL and model counts."
+    ]
+  },
+  {
+    "dataset": "large",
+    "scenario": "chat list: search",
+    "metrics": {
+      "queries": {
+        "before": 12,
+        "after": 11,
+        "delta": -1,
+        "percent": -8.33
+      },
+      "models": {
+        "before": 53,
+        "after": 42,
+        "delta": -11,
+        "percent": -20.75
+      },
+      "rows": {
+        "before": 66,
+        "after": 65,
+        "delta": -1,
+        "percent": -1.52
+      },
+      "sql_ms": {
+        "before": 3.08,
+        "after": 0.71,
+        "delta": -2.37,
+        "percent": -76.95
+      },
+      "ms": {
+        "before": 41.582,
+        "after": 10.827,
+        "delta": -30.755,
+        "percent": -73.96
+      },
+      "peak_kb": {
+        "before": 917,
+        "after": 916,
+        "delta": -1,
+        "percent": -0.11
+      },
+      "bytes": {
+        "before": 67462,
+        "after": 67478,
+        "delta": 16,
+        "percent": 0.02
+      },
+      "snapshot": {
+        "before": 976,
+        "after": 976,
+        "delta": 0,
+        "percent": 0.0
+      }
+    },
+    "checks": [
+      "HTTP 200 on all iterations",
+      "QueryBudgetTest",
+      "ListQueryTest",
+      "ListPreviewsTest",
+      "ChatsSearchSessionTest"
+    ],
+    "notes": [
+      "Concurrent application layout changes. Prior optimized render measured 67462 bytes at the same SQL and model counts."
+    ]
+  },
+  {
+    "dataset": "large",
+    "scenario": "chat list: load more",
+    "metrics": {
+      "queries": {
+        "before": 11,
+        "after": 10,
+        "delta": -1,
+        "percent": -9.09
+      },
+      "models": {
+        "before": 121,
+        "after": 91,
+        "delta": -30,
+        "percent": -24.79
+      },
+      "rows": {
+        "before": 122,
+        "after": 103,
+        "delta": -19,
+        "percent": -15.57
+      },
+      "sql_ms": {
+        "before": 2.17,
+        "after": 0.69,
+        "delta": -1.48,
+        "percent": -68.2
+      },
+      "ms": {
+        "before": 47.812,
+        "after": 15.799,
+        "delta": -32.013,
+        "percent": -66.96
+      },
+      "peak_kb": {
+        "before": 1125,
+        "after": 1077,
+        "delta": -48,
+        "percent": -4.27
+      },
+      "bytes": {
+        "before": 117485,
+        "after": 117501,
+        "delta": 16,
+        "percent": 0.01
+      },
+      "snapshot": {
+        "before": 1000,
+        "after": 1000,
+        "delta": 0,
+        "percent": 0.0
+      }
+    },
+    "checks": [
+      "HTTP 200 on all iterations",
+      "QueryBudgetTest",
+      "ListQueryTest",
+      "ListPreviewsTest",
+      "ChatsSearchSessionTest"
+    ],
+    "notes": [
+      "Concurrent application layout changes. Prior optimized render measured 117485 bytes at the same SQL and model counts."
+    ]
+  },
+  {
+    "dataset": "large",
+    "scenario": "private chat: open",
+    "metrics": {
+      "queries": {
+        "before": 15,
+        "after": 9,
+        "delta": -6,
+        "percent": -40.0
+      },
+      "models": {
+        "before": 20,
+        "after": 16,
+        "delta": -4,
+        "percent": -20.0
+      },
+      "rows": {
+        "before": 25,
+        "after": 19,
+        "delta": -6,
+        "percent": -24.0
+      },
+      "sql_ms": {
+        "before": 0.97,
+        "after": 0.26,
+        "delta": -0.71,
+        "percent": -73.2
+      },
+      "ms": {
+        "before": 23.966,
+        "after": 10.65,
+        "delta": -13.316,
+        "percent": -55.56
+      },
+      "peak_kb": {
+        "before": 966,
+        "after": 870,
+        "delta": -96,
+        "percent": -9.94
+      },
+      "bytes": {
+        "before": 176396,
+        "after": 176396,
+        "delta": 0,
+        "percent": 0.0
+      },
+      "snapshot": {
+        "before": 1985,
+        "after": 1985,
+        "delta": 0,
+        "percent": 0.0
+      }
+    },
+    "checks": [
+      "HTTP 200 on all iterations",
+      "QueryBudgetTest",
+      "EloquentStrictModeTest",
+      "ChatTest",
+      "MessageRequestFirstContactTest"
+    ],
+    "notes": [
+      "Warmed opens. The first request can also update read and last-active markers."
+    ]
+  },
+  {
+    "dataset": "large",
+    "scenario": "private chat: refresh",
+    "metrics": {
+      "queries": {
+        "before": 14,
+        "after": 12,
+        "delta": -2,
+        "percent": -14.29
+      },
+      "models": {
+        "before": 18,
+        "after": 17,
+        "delta": -1,
+        "percent": -5.56
+      },
+      "rows": {
+        "before": 20,
+        "after": 20,
+        "delta": 0,
+        "percent": 0.0
+      },
+      "sql_ms": {
+        "before": 0.59,
+        "after": 0.14,
+        "delta": -0.45,
+        "percent": -76.27
+      },
+      "ms": {
+        "before": 23.205,
+        "after": 8.059,
+        "delta": -15.146,
+        "percent": -65.27
+      },
+      "peak_kb": {
+        "before": 810,
+        "after": 808,
+        "delta": -2,
+        "percent": -0.25
+      },
+      "bytes": {
+        "before": 155354,
+        "after": 155354,
+        "delta": 0,
+        "percent": 0.0
+      },
+      "snapshot": {
+        "before": 1985,
+        "after": 1985,
+        "delta": 0,
+        "percent": 0.0
+      }
+    },
+    "checks": [
+      "HTTP 200 on all iterations",
+      "QueryBudgetTest",
+      "EloquentStrictModeTest",
+      "ChatTest",
+      "MessageRequestFirstContactTest"
+    ],
+    "notes": []
+  },
+  {
+    "dataset": "large",
+    "scenario": "group chat: open",
+    "metrics": {
+      "queries": {
+        "before": 19,
+        "after": 14,
+        "delta": -5,
+        "percent": -26.32
+      },
+      "models": {
+        "before": 37,
+        "after": 33,
+        "delta": -4,
+        "percent": -10.81
+      },
+      "rows": {
+        "before": 42,
+        "after": 36,
+        "delta": -6,
+        "percent": -14.29
+      },
+      "sql_ms": {
+        "before": 1.65,
+        "after": 0.5,
+        "delta": -1.15,
+        "percent": -69.7
+      },
+      "ms": {
+        "before": 40.729,
+        "after": 12.428,
+        "delta": -28.301,
+        "percent": -69.49
+      },
+      "peak_kb": {
+        "before": 1038,
+        "after": 942,
+        "delta": -96,
+        "percent": -9.25
+      },
+      "bytes": {
+        "before": 199033,
+        "after": 199033,
+        "delta": 0,
+        "percent": 0.0
+      },
+      "snapshot": {
+        "before": 1916,
+        "after": 1916,
+        "delta": 0,
+        "percent": 0.0
+      }
+    },
+    "checks": [
+      "HTTP 200 on all iterations",
+      "QueryBudgetTest",
+      "HistoryWindowTest",
+      "ChatTest",
+      "UploadsAndFormsTest"
+    ],
+    "notes": [
+      "Warmed opens. The first request can also update read and last-active markers."
+    ]
+  },
+  {
+    "dataset": "large",
+    "scenario": "group chat: refresh",
+    "metrics": {
+      "queries": {
+        "before": 17,
+        "after": 13,
+        "delta": -4,
+        "percent": -23.53
+      },
+      "models": {
+        "before": 37,
+        "after": 31,
+        "delta": -6,
+        "percent": -16.22
+      },
+      "rows": {
+        "before": 38,
+        "after": 32,
+        "delta": -6,
+        "percent": -15.79
+      },
+      "sql_ms": {
+        "before": 0.66,
+        "after": 0.18,
+        "delta": -0.48,
+        "percent": -72.73
+      },
+      "ms": {
+        "before": 24.83,
+        "after": 9.386,
+        "delta": -15.444,
+        "percent": -62.2
+      },
+      "peak_kb": {
+        "before": 889,
+        "after": 869,
+        "delta": -20,
+        "percent": -2.25
+      },
+      "bytes": {
+        "before": 179065,
+        "after": 179065,
+        "delta": 0,
+        "percent": 0.0
+      },
+      "snapshot": {
+        "before": 1916,
+        "after": 1916,
+        "delta": 0,
+        "percent": 0.0
+      }
+    },
+    "checks": [
+      "HTTP 200 on all iterations",
+      "QueryBudgetTest",
+      "HistoryWindowTest",
+      "ChatTest",
+      "UploadsAndFormsTest"
+    ],
+    "notes": []
+  },
+  {
+    "dataset": "large",
+    "scenario": "group chat: send message",
+    "metrics": {
+      "queries": {
+        "before": 23,
+        "after": 17,
+        "delta": -6,
+        "percent": -26.09
+      },
+      "models": {
+        "before": 39,
+        "after": 32,
+        "delta": -7,
+        "percent": -17.95
+      },
+      "rows": {
+        "before": 42,
+        "after": 35,
+        "delta": -7,
+        "percent": -16.67
+      },
+      "sql_ms": {
+        "before": 1.59,
+        "after": 0.35,
+        "delta": -1.24,
+        "percent": -77.99
+      },
+      "ms": {
+        "before": 51.156,
+        "after": 12.283,
+        "delta": -38.873,
+        "percent": -75.99
+      },
+      "peak_kb": {
+        "before": 1008,
+        "after": 977,
+        "delta": -31,
+        "percent": -3.08
+      },
+      "bytes": {
+        "before": 189791,
+        "after": 189791,
+        "delta": 0,
+        "percent": 0.0
+      },
+      "snapshot": {
+        "before": 2096,
+        "after": 2096,
+        "delta": 0,
+        "percent": 0.0
+      }
+    },
+    "checks": [
+      "HTTP 200 on all iterations",
+      "QueryBudgetTest",
+      "HistoryWindowTest",
+      "ChatTest",
+      "UploadsAndFormsTest"
+    ],
+    "notes": []
+  },
+  {
+    "dataset": "large",
+    "scenario": "group chat: load older",
+    "metrics": {
+      "queries": {
+        "before": 28,
+        "after": 16,
+        "delta": -12,
+        "percent": -42.86
+      },
+      "models": {
+        "before": 69,
+        "after": 45,
+        "delta": -24,
+        "percent": -34.78
+      },
+      "rows": {
+        "before": 73,
+        "after": 48,
+        "delta": -25,
+        "percent": -34.25
+      },
+      "sql_ms": {
+        "before": 1.25,
+        "after": 0.39,
+        "delta": -0.86,
+        "percent": -68.8
+      },
+      "ms": {
+        "before": 42.184,
+        "after": 15.913,
+        "delta": -26.271,
+        "percent": -62.28
+      },
+      "peak_kb": {
+        "before": 1314,
+        "after": 1183,
+        "delta": -131,
+        "percent": -9.97
+      },
+      "bytes": {
+        "before": 301716,
+        "after": 301716,
+        "delta": 0,
+        "percent": 0.0
+      },
+      "snapshot": {
+        "before": 2247,
+        "after": 2247,
+        "delta": 0,
+        "percent": 0.0
+      }
+    },
+    "checks": [
+      "HTTP 200 on all iterations",
+      "QueryBudgetTest",
+      "HistoryWindowTest",
+      "ChatTest",
+      "UploadsAndFormsTest"
+    ],
+    "notes": []
+  },
+  {
+    "dataset": "large",
+    "scenario": "group chat, 40 messages: refresh",
+    "metrics": {
+      "queries": {
+        "before": 24,
+        "after": 20,
+        "delta": -4,
+        "percent": -16.67
+      },
+      "models": {
+        "before": 87,
+        "after": 70,
+        "delta": -17,
+        "percent": -19.54
+      },
+      "rows": {
+        "before": 88,
+        "after": 71,
+        "delta": -17,
+        "percent": -19.32
+      },
+      "sql_ms": {
+        "before": 0.98,
+        "after": 0.25,
+        "delta": -0.73,
+        "percent": -74.49
+      },
+      "ms": {
+        "before": 84.757,
+        "after": 23.462,
+        "delta": -61.295,
+        "percent": -72.32
+      },
+      "peak_kb": {
+        "before": 1990,
+        "after": 1931,
+        "delta": -59,
+        "percent": -2.96
+      },
+      "bytes": {
+        "before": 550467,
+        "after": 550467,
+        "delta": 0,
+        "percent": 0.0
+      },
+      "snapshot": {
+        "before": 3072,
+        "after": 3072,
+        "delta": 0,
+        "percent": 0.0
+      }
+    },
+    "checks": [
+      "HTTP 200 on all iterations",
+      "QueryBudgetTest",
+      "HistoryWindowTest",
+      "ChatTest",
+      "UploadsAndFormsTest"
+    ],
+    "notes": []
+  },
+  {
+    "dataset": "large",
+    "scenario": "group chat: download attachment",
+    "metrics": {
+      "queries": {
+        "before": 16,
+        "after": 9,
+        "delta": -7,
+        "percent": -43.75
+      },
+      "models": {
+        "before": 36,
+        "after": 14,
+        "delta": -22,
+        "percent": -61.11
+      },
+      "rows": {
+        "before": 38,
+        "after": 16,
+        "delta": -22,
+        "percent": -57.89
+      },
+      "sql_ms": {
+        "before": 1.16,
+        "after": 0.16,
+        "delta": -1.0,
+        "percent": -86.21
+      },
+      "ms": {
+        "before": 13.214,
+        "after": 2.209,
+        "delta": -11.005,
+        "percent": -83.28
+      },
+      "peak_kb": {
+        "before": 7518,
+        "after": 7447,
+        "delta": -71,
+        "percent": -0.94
+      },
+      "bytes": {
+        "before": 3725,
+        "after": 3725,
+        "delta": 0,
+        "percent": 0.0
+      },
+      "snapshot": {
+        "before": 1916,
+        "after": 1916,
+        "delta": 0,
+        "percent": 0.0
+      }
+    },
+    "checks": [
+      "HTTP 200 on all iterations",
+      "QueryBudgetTest",
+      "UploadsAndFormsTest",
+      "MessageRequestFirstContactTest",
+      "ChatTest"
+    ],
+    "notes": [
+      "Renderless update. Stream and file bytes are excluded."
+    ]
+  },
+  {
+    "dataset": "large",
+    "scenario": "group info: open",
+    "metrics": {
+      "queries": {
+        "before": 6,
+        "after": 6,
+        "delta": 0,
+        "percent": 0.0
+      },
+      "models": {
+        "before": 4,
+        "after": 4,
+        "delta": 0,
+        "percent": 0.0
+      },
+      "rows": {
+        "before": 5,
+        "after": 5,
+        "delta": 0,
+        "percent": 0.0
+      },
+      "sql_ms": {
+        "before": 0.37,
+        "after": 0.1,
+        "delta": -0.27,
+        "percent": -72.97
+      },
+      "ms": {
+        "before": 9.011,
+        "after": 2.356,
+        "delta": -6.655,
+        "percent": -73.85
+      },
+      "peak_kb": {
+        "before": 543,
+        "after": 543,
+        "delta": 0,
+        "percent": 0.0
+      },
+      "bytes": {
+        "before": 21637,
+        "after": 21637,
+        "delta": 0,
+        "percent": 0.0
+      },
+      "snapshot": {
+        "before": 914,
+        "after": 914,
+        "delta": 0,
+        "percent": 0.0
+      }
+    },
+    "checks": [
+      "HTTP 200 on all iterations",
+      "QueryBudgetTest",
+      "LiveComponentsTest",
+      "InviteFeatureTest"
+    ],
+    "notes": []
+  },
+  {
+    "dataset": "large",
+    "scenario": "members: open",
+    "metrics": {
+      "queries": {
+        "before": 6,
+        "after": 6,
+        "delta": 0,
+        "percent": 0.0
+      },
+      "models": {
+        "before": 25,
+        "after": 24,
+        "delta": -1,
+        "percent": -4.0
+      },
+      "rows": {
+        "before": 26,
+        "after": 25,
+        "delta": -1,
+        "percent": -3.85
+      },
+      "sql_ms": {
+        "before": 0.42,
+        "after": 0.17,
+        "delta": -0.25,
+        "percent": -59.52
+      },
+      "ms": {
+        "before": 12.685,
+        "after": 4.774,
+        "delta": -7.911,
+        "percent": -62.36
+      },
+      "peak_kb": {
+        "before": 599,
+        "after": 599,
+        "delta": 0,
+        "percent": 0.0
+      },
+      "bytes": {
+        "before": 79357,
+        "after": 79357,
+        "delta": 0,
+        "percent": 0.0
+      },
+      "snapshot": {
+        "before": 1007,
+        "after": 1007,
+        "delta": 0,
+        "percent": 0.0
+      }
+    },
+    "checks": [
+      "HTTP 200 on all iterations",
+      "QueryBudgetTest",
+      "GroupSelectionTest",
+      "MembersTest",
+      "QueryCountTest"
+    ],
+    "notes": []
+  },
+  {
+    "dataset": "large",
+    "scenario": "members: refresh",
+    "metrics": {
+      "queries": {
+        "before": 5,
+        "after": 5,
+        "delta": 0,
+        "percent": 0.0
+      },
+      "models": {
+        "before": 22,
+        "after": 22,
+        "delta": 0,
+        "percent": 0.0
+      },
+      "rows": {
+        "before": 23,
+        "after": 23,
+        "delta": 0,
+        "percent": 0.0
+      },
+      "sql_ms": {
+        "before": 0.21,
+        "after": 0.08,
+        "delta": -0.13,
+        "percent": -61.9
+      },
+      "ms": {
+        "before": 12.273,
+        "after": 4.17,
+        "delta": -8.103,
+        "percent": -66.02
+      },
+      "peak_kb": {
+        "before": 597,
+        "after": 597,
+        "delta": 0,
+        "percent": 0.0
+      },
+      "bytes": {
+        "before": 81137,
+        "after": 81137,
+        "delta": 0,
+        "percent": 0.0
+      },
+      "snapshot": {
+        "before": 1007,
+        "after": 1007,
+        "delta": 0,
+        "percent": 0.0
+      }
+    },
+    "checks": [
+      "HTTP 200 on all iterations",
+      "QueryBudgetTest",
+      "GroupSelectionTest",
+      "MembersTest",
+      "QueryCountTest"
+    ],
+    "notes": []
+  },
+  {
+    "dataset": "large",
+    "scenario": "members: search",
+    "metrics": {
+      "queries": {
+        "before": 8,
+        "after": 8,
+        "delta": 0,
+        "percent": 0.0
+      },
+      "models": {
+        "before": 24,
+        "after": 23,
+        "delta": -1,
+        "percent": -4.17
+      },
+      "rows": {
+        "before": 36,
+        "after": 35,
+        "delta": -1,
+        "percent": -2.78
+      },
+      "sql_ms": {
+        "before": 0.55,
+        "after": 0.26,
+        "delta": -0.29,
+        "percent": -52.73
+      },
+      "ms": {
+        "before": 10.29,
+        "after": 4.814,
+        "delta": -5.476,
+        "percent": -53.22
+      },
+      "peak_kb": {
+        "before": 603,
+        "after": 603,
+        "delta": 0,
+        "percent": 0.0
+      },
+      "bytes": {
+        "before": 82991,
+        "after": 82991,
+        "delta": 0,
+        "percent": 0.0
+      },
+      "snapshot": {
+        "before": 1013,
+        "after": 1013,
+        "delta": 0,
+        "percent": 0.0
+      }
+    },
+    "checks": [
+      "HTTP 200 on all iterations",
+      "QueryBudgetTest",
+      "GroupSelectionTest",
+      "MembersTest",
+      "QueryCountTest"
+    ],
+    "notes": []
+  },
+  {
+    "dataset": "large",
+    "scenario": "members: load more",
+    "metrics": {
+      "queries": {
+        "before": 7,
+        "after": 6,
+        "delta": -1,
+        "percent": -14.29
+      },
+      "models": {
+        "before": 44,
+        "after": 43,
+        "delta": -1,
+        "percent": -2.27
+      },
+      "rows": {
+        "before": 45,
+        "after": 44,
+        "delta": -1,
+        "percent": -2.22
+      },
+      "sql_ms": {
+        "before": 0.52,
+        "after": 0.17,
+        "delta": -0.35,
+        "percent": -67.31
+      },
+      "ms": {
+        "before": 19.88,
+        "after": 7.013,
+        "delta": -12.867,
+        "percent": -64.72
+      },
+      "peak_kb": {
+        "before": 674,
+        "after": 674,
+        "delta": 0,
+        "percent": 0.0
+      },
+      "bytes": {
+        "before": 155981,
+        "after": 155981,
+        "delta": 0,
+        "percent": 0.0
+      },
+      "snapshot": {
+        "before": 1047,
+        "after": 1047,
+        "delta": 0,
+        "percent": 0.0
+      }
+    },
+    "checks": [
+      "HTTP 200 on all iterations",
+      "QueryBudgetTest",
+      "GroupSelectionTest",
+      "MembersTest",
+      "QueryCountTest"
+    ],
+    "notes": []
+  },
+  {
+    "dataset": "large",
+    "scenario": "past members: open",
+    "metrics": {
+      "queries": {
+        "before": 10,
+        "after": 9,
+        "delta": -1,
+        "percent": -10.0
+      },
+      "models": {
+        "before": 35,
+        "after": 36,
+        "delta": 1,
+        "percent": 2.86
+      },
+      "rows": {
+        "before": 37,
+        "after": 37,
+        "delta": 0,
+        "percent": 0.0
+      },
+      "sql_ms": {
+        "before": 0.7,
+        "after": 0.18,
+        "delta": -0.52,
+        "percent": -74.29
+      },
+      "ms": {
+        "before": 15.068,
+        "after": 4.502,
+        "delta": -10.566,
+        "percent": -70.12
+      },
+      "peak_kb": {
+        "before": 408,
+        "after": 408,
+        "delta": 0,
+        "percent": 0.0
+      },
+      "bytes": {
+        "before": 27297,
+        "after": 27297,
+        "delta": 0,
+        "percent": 0.0
+      },
+      "snapshot": {
+        "before": 956,
+        "after": 956,
+        "delta": 0,
+        "percent": 0.0
+      }
+    },
+    "checks": [
+      "HTTP 200 on all iterations",
+      "QueryBudgetTest",
+      "GroupSelectionTest",
+      "MembersTest",
+      "QueryCountTest"
+    ],
+    "notes": [
+      "One extra participant answers hasMore, without eager-loading its relations. Total count removed."
+    ]
+  },
+  {
+    "dataset": "large",
+    "scenario": "past members: refresh",
+    "metrics": {
+      "queries": {
+        "before": 10,
+        "after": 10,
+        "delta": 0,
+        "percent": 0.0
+      },
+      "models": {
+        "before": 36,
+        "after": 36,
+        "delta": 0,
+        "percent": 0.0
+      },
+      "rows": {
+        "before": 37,
+        "after": 37,
+        "delta": 0,
+        "percent": 0.0
+      },
+      "sql_ms": {
+        "before": 0.54,
+        "after": 0.14,
+        "delta": -0.4,
+        "percent": -74.07
+      },
+      "ms": {
+        "before": 16.631,
+        "after": 4.035,
+        "delta": -12.596,
+        "percent": -75.74
+      },
+      "peak_kb": {
+        "before": 408,
+        "after": 408,
+        "delta": 0,
+        "percent": 0.0
+      },
+      "bytes": {
+        "before": 27993,
+        "after": 27993,
+        "delta": 0,
+        "percent": 0.0
+      },
+      "snapshot": {
+        "before": 956,
+        "after": 956,
+        "delta": 0,
+        "percent": 0.0
+      }
+    },
+    "checks": [
+      "HTTP 200 on all iterations",
+      "QueryBudgetTest",
+      "GroupSelectionTest",
+      "MembersTest",
+      "QueryCountTest"
+    ],
+    "notes": []
+  },
+  {
+    "dataset": "large",
+    "scenario": "add members, 5 selected: refresh",
+    "metrics": {
+      "queries": {
+        "before": 11,
+        "after": 11,
+        "delta": 0,
+        "percent": 0.0
+      },
+      "models": {
+        "before": 10,
+        "after": 10,
+        "delta": 0,
+        "percent": 0.0
+      },
+      "rows": {
+        "before": 11,
+        "after": 11,
+        "delta": 0,
+        "percent": 0.0
+      },
+      "sql_ms": {
+        "before": 0.32,
+        "after": 0.12,
+        "delta": -0.2,
+        "percent": -62.5
+      },
+      "ms": {
+        "before": 7.406,
+        "after": 2.558,
+        "delta": -4.848,
+        "percent": -65.46
+      },
+      "peak_kb": {
+        "before": 493,
+        "after": 493,
+        "delta": 0,
+        "percent": 0.0
+      },
+      "bytes": {
+        "before": 31352,
+        "after": 31352,
+        "delta": 0,
+        "percent": 0.0
+      },
+      "snapshot": {
+        "before": 2295,
+        "after": 2295,
+        "delta": 0,
+        "percent": 0.0
+      }
+    },
+    "checks": [
+      "HTTP 200 on all iterations",
+      "QueryBudgetTest",
+      "GroupSelectionTest",
+      "MembersTest",
+      "QueryCountTest"
+    ],
+    "notes": []
+  },
+  {
+    "dataset": "large",
+    "scenario": "invite dialog (lobby): open",
+    "metrics": {
+      "queries": {
+        "before": 12,
+        "after": 8,
+        "delta": -4,
+        "percent": -33.33
+      },
+      "models": {
+        "before": 18,
+        "after": 15,
+        "delta": -3,
+        "percent": -16.67
+      },
+      "rows": {
+        "before": 19,
+        "after": 16,
+        "delta": -3,
+        "percent": -15.79
+      },
+      "sql_ms": {
+        "before": 0.34,
+        "after": 0.13,
+        "delta": -0.21,
+        "percent": -61.76
+      },
+      "ms": {
+        "before": 5.149,
+        "after": 2.214,
+        "delta": -2.935,
+        "percent": -57.0
+      },
+      "peak_kb": {
+        "before": 359,
+        "after": 349,
+        "delta": -10,
+        "percent": -2.79
+      },
+      "bytes": {
+        "before": 16941,
+        "after": 16941,
+        "delta": 0,
+        "percent": 0.0
+      },
+      "snapshot": {
+        "before": 928,
+        "after": 928,
+        "delta": 0,
+        "percent": 0.0
+      }
+    },
+    "checks": [
+      "HTTP 200 on all iterations",
+      "QueryBudgetTest",
+      "InviteFeatureTest",
+      "InvitePreviewCacheTest",
+      "InvitationQueryTest"
+    ],
+    "notes": []
+  },
+  {
+    "dataset": "large",
+    "scenario": "invite page: GET",
+    "metrics": {
+      "queries": {
+        "before": 9,
+        "after": 9,
+        "delta": 0,
+        "percent": 0.0
+      },
+      "models": {
+        "before": 14,
+        "after": 14,
+        "delta": 0,
+        "percent": 0.0
+      },
+      "rows": {
+        "before": 15,
+        "after": 15,
+        "delta": 0,
+        "percent": 0.0
+      },
+      "sql_ms": {
+        "before": 0.31,
+        "after": 0.14,
+        "delta": -0.17,
+        "percent": -54.84
+      },
+      "ms": {
+        "before": 3.938,
+        "after": 1.859,
+        "delta": -2.079,
+        "percent": -52.79
+      },
+      "peak_kb": {
+        "before": 319,
+        "after": 320,
+        "delta": 1,
+        "percent": 0.31
+      },
+      "bytes": {
+        "before": 28253,
+        "after": 28513,
+        "delta": 260,
+        "percent": 0.92
+      },
+      "snapshot": {
+        "before": null,
+        "after": null,
+        "delta": null,
+        "percent": null
+      }
+    },
+    "checks": [
+      "HTTP 200 on all iterations",
+      "QueryBudgetTest",
+      "InviteFeatureTest",
+      "InvitePreviewCacheTest",
+      "InvitationQueryTest"
+    ],
+    "notes": [
+      "Concurrent application layout changes. Prior optimized render measured 28253 bytes at the same SQL and model counts.",
+      "Full HTTP response. No component snapshot measured.",
+      "Increase in incremental PHP peak reported in the table."
+    ]
+  }
+]

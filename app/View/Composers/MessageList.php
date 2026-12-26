@@ -4,6 +4,7 @@ namespace Wirechat\Wirechat\View\Composers;
 
 use Livewire\Component;
 use Wirechat\Wirechat\Livewire\Chat\Chat;
+use Wirechat\Wirechat\Models\Message;
 use Wirechat\Wirechat\Support\MediaFrame;
 
 /**
@@ -43,6 +44,7 @@ class MessageList extends Composer
         ];
 
         $rows = [];
+        $links = [];
 
         foreach ($data['loadedMessages'] ?? [] as $date => $messageGroup) {
             $rows[$date] = [];
@@ -53,9 +55,17 @@ class MessageList extends Composer
                 $first = $run->keys()->first();
 
                 foreach ($run as $key => $message) {
-                    $rows[$date][] = $this->row($key, $message, $messageGroup, $context) + ['startsRun' => $key === $first];
+                    $row = $this->row($key, $message, $messageGroup, $context);
+                    $rows[$date][] = $row + ['startsRun' => $key === $first];
+                    if (! $row['isEditing'] && ! $row['isEmoji'] && str_contains((string) $message->body, '/')) {
+                        $links[] = $message;
+                    }
                 }
             }
+        }
+
+        if (count($links) > 1) {
+            Message::preloadGroupInvitePreviews($links, $panel);
         }
 
         return $list + ['messageRows' => $rows];

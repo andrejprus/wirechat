@@ -2,6 +2,7 @@
 
 namespace Wirechat\Wirechat\Models;
 
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
@@ -158,12 +159,17 @@ class Participant extends Model
         return $this->morphTo();
     }
 
+    /** @return HasMany<Message, $this> */
     public function messages(): HasMany
     {
         return $this->hasMany(Wirechat::messageModelClass(), 'participant_id');
     }
 
-    /** Newest message of this participant in the order of the history: by `created_at`, then by key. */
+    /**
+     * Newest message of this participant in the order of the history: by `created_at`, then by key.
+     *
+     * @return HasOne<Message, $this>
+     */
     public function latestMessage()
     {
         return $this->hasOne(Wirechat::messageModelClass(), 'participant_id')->ofMany(['created_at' => 'max', 'id' => 'max']);

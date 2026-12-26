@@ -44,6 +44,18 @@ return [
     ],
 
     'settings' => [
+        'search' => [
+            'placeholder' => 'Rechercher dans les paramètres',
+            'empty' => 'Aucun paramètre trouvé',
+            'clear' => 'Effacer la recherche',
+        ],
+        'edit_profile' => 'Modifier le profil',
+        'appearance' => [
+            'heading' => 'Apparence',
+            'system' => 'Système',
+            'light' => 'Clair',
+            'dark' => 'Sombre',
+        ],
         'heading' => 'Paramètres',
         'actions' => [
             'open' => [

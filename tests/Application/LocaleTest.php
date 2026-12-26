@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\SetLocale;
 use App\Models\User;
+use Dom\HTMLDocument;
 use Illuminate\Support\Arr;
 use Livewire\Livewire;
 use Wirechat\Wirechat\Livewire\Chats\Settings\Index as Settings;
@@ -29,7 +30,7 @@ function forgetLocale(): void
 
 it('offers one dropdown with a flag and native name for every locale', function (string $page) {
     $html = get($page)->assertOk()->assertSee('<html lang="en">', false)->getContent();
-    $document = Dom\HTMLDocument::createFromString($html, LIBXML_NOERROR, 'UTF-8');
+    $document = HTMLDocument::createFromString($html, LIBXML_NOERROR, 'UTF-8');
     $selects = $document->querySelectorAll('select[name="locale"]');
     expect($selects->length)->toBe(1)
         ->and($document->querySelectorAll('button[name="locale"]')->length)->toBe(0)
@@ -52,7 +53,7 @@ it('accepts and selects each registered language', function (string $locale) {
     forgetLocale();
     $html = get('/login')->assertOk()->assertSee('<html lang="'.$locale.'">', false)
         ->assertSee(__('app::auth.login.title', locale: $locale))->getContent();
-    $document = Dom\HTMLDocument::createFromString($html, LIBXML_NOERROR, 'UTF-8');
+    $document = HTMLDocument::createFromString($html, LIBXML_NOERROR, 'UTF-8');
     expect($document->querySelector('select[name="locale"] option[selected]')->getAttribute('value'))->toBe($locale);
 })->with(array_keys(SetLocale::LOCALES));
 
@@ -113,5 +114,19 @@ it('has the same application strings in every language', function () {
 
     foreach (array_keys(SetLocale::LOCALES) as $locale) {
         expect(array_diff($keys('en'), $keys($locale)))->toBe([], $locale);
+    }
+});
+
+it('includes localised mail footer strings and preserves their action placeholder', function () {
+    $root = __DIR__.'/../../lang';
+    $english = array_keys(json_decode(file_get_contents("$root/de.json"), true, flags: JSON_THROW_ON_ERROR));
+
+    foreach (array_diff(array_keys(SetLocale::LOCALES), ['en']) as $locale) {
+        $messages = json_decode(file_get_contents("$root/$locale.json"), true, flags: JSON_THROW_ON_ERROR);
+        expect(array_keys($messages))->toEqualCanonicalizing($english);
+        foreach ($english as $key) {
+            expect($messages[$key])->toBeString()->not->toBeEmpty()
+                ->and(substr_count($messages[$key], ':actionText'))->toBe(substr_count($key, ':actionText'));
+        }
     }
 });

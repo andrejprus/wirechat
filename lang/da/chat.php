@@ -1,0 +1,741 @@
+<?php
+
+return [
+    'labels' => [
+        'only_admins_can_send' => 'Kun administratorer kan sende beskeder',
+        'video_unsupported' => 'Din browser understøtter ikke HTML5-video.',
+        'validation_error' => 'Valideringsfejl: :error',
+        'upload_failed' => 'Filen kunne ikke uploades.',
+        'this_app' => 'denne app',
+        'edited' => 'redigeret',
+        'message_actions' => 'Muligheder for beskeden',
+        'you_replied_to_yourself' => 'Du svarede på din egen besked',
+        'participant_replied_to_you' => ':sender svarede dig',
+        'participant_replied_to_themself' => ':sender svarede på sin egen besked',
+        'participant_replied_other_participant' => ':sender svarede :receiver',
+        'you' => 'Du',
+        'user' => 'Bruger',
+        'replying_to' => 'Svar til :participant',
+        'replying_to_yourself' => 'Svar på din egen besked',
+        'attachment' => 'Vedhæftet fil',
+    ],
+
+    'inputs' => [
+        'message' => [
+            'label' => 'Besked',
+            'placeholder' => 'Skriv en besked',
+        ],
+        'media' => [
+            'label' => 'Medier',
+            'placeholder' => 'Medier',
+        ],
+        'files' => [
+            'label' => 'Filer',
+            'placeholder' => 'Filer',
+        ],
+    ],
+
+    'message_groups' => [
+        'today' => 'I dag',
+        'yesterday' => 'I går',
+    ],
+
+    'date_formats' => [
+        'date' => 'd.m.Y',
+        'date_time' => 'd.m.Y H:i',
+    ],
+
+    'emoji_picker' => [
+        'categoriesLabel' => 'Kategorier',
+        'emojiUnsupportedMessage' => 'Din browser understøtter ikke emojis i farver.',
+        'favoritesLabel' => 'Favoritter',
+        'loadingMessage' => 'Indlæser…',
+        'networkErrorMessage' => 'Emojis kunne ikke indlæses.',
+        'regionLabel' => 'Emojivælger',
+        'searchDescription' => 'Når søgeresultaterne vises, kan du gå op og ned med piletasterne og vælge med Enter.',
+        'searchLabel' => 'Søg',
+        'searchResultsLabel' => 'Søgeresultater',
+        'skinToneDescription' => 'Når menuen er åben, kan du gå op og ned med piletasterne og vælge med Enter.',
+        'skinToneLabel' => 'Vælg hudfarve (nuværende: {skinTone})',
+        'skinTonesLabel' => 'Hudfarver',
+        'skinTones' => [
+            'Standard',
+            'Lys',
+            'Mellemlys',
+            'Mellem',
+            'Mellemmørk',
+            'Mørk',
+        ],
+        'categories' => [
+            'custom' => 'Brugerdefinerede',
+            'smileys-emotion' => 'Smileyer og humørikoner',
+            'people-body' => 'Mennesker og krop',
+            'animals-nature' => 'Dyr og natur',
+            'food-drink' => 'Mad og drikke',
+            'travel-places' => 'Rejser og steder',
+            'activities' => 'Aktiviteter',
+            'objects' => 'Genstande',
+            'symbols' => 'Symboler',
+            'flags' => 'Flag',
+        ],
+    ],
+
+    'actions' => [
+        'copy_message' => [
+            'label' => 'Kopiér',
+            'success_message' => 'Besked kopieret',
+            'prompt' => 'Kopiér besked',
+        ],
+        'download_attachment' => [
+            'label' => 'Hent',
+        ],
+        'edit_message' => [
+            'label' => 'Rediger',
+            'heading' => 'Rediger besked',
+            'save' => 'Gem',
+            'cancel' => 'Annuller',
+        ],
+        'react' => [
+            'label' => 'Reager med :emoji',
+        ],
+        'open_group_info' => [
+            'label' => 'Gruppeinfo',
+        ],
+        'open_chat_info' => [
+            'label' => 'Chatinfo',
+        ],
+        'close_chat' => [
+            'label' => 'Luk chat',
+        ],
+        'clear_chat' => [
+            'label' => 'Ryd chathistorik',
+            'confirmation_message' => 'Vil du rydde chathistorikken? Den ryddes kun for dig. De andre deltagere kan stadig se beskederne.',
+        ],
+        'delete_chat' => [
+            'label' => 'Slet chat',
+            'confirmation_message' => 'Vil du slette denne chat? Den slettes kun for dig. De andre deltagere kan stadig se den.',
+        ],
+        'delete_for_everyone' => [
+            'label' => 'Slet for alle',
+            'confirmation_message' => 'Er du sikker?',
+        ],
+        'delete_for_me' => [
+            'label' => 'Slet for mig',
+            'confirmation_message' => 'Er du sikker?',
+        ],
+        'reply' => [
+            'label' => 'Svar',
+        ],
+        'exit_group' => [
+            'label' => 'Forlad gruppe',
+            'confirmation_message' => 'Vil du forlade denne gruppe?',
+        ],
+        'upload_file' => [
+            'label' => 'Fil',
+        ],
+        'upload_media' => [
+            'label' => 'Billeder og videoer',
+        ],
+    ],
+
+    'messages' => [
+        'cannot_exit_self_or_private_conversation' => 'Du kan ikke forlade en privat chat eller en chat med dig selv.',
+        'owner_cannot_exit_conversation' => 'Ejeren kan ikke forlade samtalen.',
+        'rate_limit' => 'For mange forsøg. Vent lidt, og prøv igen.',
+        'conversation_not_found' => 'Samtalen blev ikke fundet.',
+        'conversation_id_required' => 'Et samtale-id er påkrævet.',
+        'invalid_conversation_input' => 'Oplysningerne om samtalen er ugyldige.',
+        'replies_unavailable' => 'Du kan ikke sende beskeder i denne samtale.',
+    ],
+
+    'message_request' => [
+        'labels' => [
+            'attachment_hidden' => 'Den vedhæftede fil er skjult, indtil du accepterer anmodningen.',
+            'heading' => 'Beskedanmodning',
+            'description' => 'Åbn samtalen, og accepter anmodningen for at kunne svare.',
+            'outgoing_notice' => 'Denne beskedanmodning afventer stadig svar. Modtageren kan læse samtalen, før vedkommende deltager.',
+        ],
+        'actions' => [
+            'accept' => [
+                'label' => 'Accepter',
+            ],
+            'dismiss' => [
+                'label' => 'Afvis',
+            ],
+        ],
+        'messages' => [
+            'accepted' => 'Beskedanmodningen er accepteret.',
+            'dismissed' => 'Beskedanmodningen er afvist.',
+            'accept_required' => 'Accepter beskedanmodningen, før du sender beskeder.',
+            'unavailable' => 'Du kan ikke sende en beskedanmodning til denne person lige nu.',
+            'pending_limit' => 'Beskedgrænse, indtil anmodningen er accepteret: :limit. Beskeder tilbage: :remaining.',
+            'some_not_sent' => 'Antal modtagere, der ikke fik beskeden: :count. Det er ikke muligt at sende en beskedanmodning lige nu.',
+        ],
+    ],
+
+    'info' => [
+        'heading' => [
+            'label' => 'Chatinfo',
+        ],
+        'actions' => [
+            'delete_chat' => [
+                'label' => 'Slet chat',
+                'confirmation_message' => 'Vil du slette denne chat? Den slettes kun for dig. De andre deltagere kan stadig se den.',
+            ],
+        ],
+        'messages' => [
+            'invalid_conversation_type_error' => 'Kun private chats og chats med dig selv er tilladt.',
+        ],
+    ],
+
+    'group' => [
+        'invite_message' => [
+            'labels' => [
+                'type' => 'Invitation til gruppechat',
+            ],
+            'actions' => [
+                'view_group' => [
+                    'label' => 'Vis gruppe',
+                ],
+            ],
+        ],
+        'info' => [
+            'heading' => [
+                'label' => 'Gruppeinfo',
+            ],
+            'labels' => [
+                'members' => 'Medlemmer',
+                'add_description' => 'Tilføj en gruppebeskrivelse',
+            ],
+            'inputs' => [
+                'name' => [
+                    'label' => 'Gruppenavn',
+                    'placeholder' => 'Indtast et navn',
+                ],
+                'description' => [
+                    'label' => 'Beskrivelse',
+                    'placeholder' => 'Valgfrit',
+                ],
+                'photo' => [
+                    'label' => 'Billede',
+                ],
+            ],
+            'actions' => [
+                'delete_photo' => [
+                    'confirmation_message' => 'Vil du slette billedet?',
+                ],
+                'delete_group' => [
+                    'label' => 'Slet gruppe',
+                    'confirmation_message' => 'Vil du slette denne gruppe?',
+                    'helper_text' => 'Fjern alle medlemmer, før du sletter gruppen.',
+                ],
+                'add_members' => [
+                    'label' => 'Tilføj medlemmer',
+                ],
+                'group_permissions' => [
+                    'label' => 'Gruppetilladelser',
+                ],
+                'invite_via_link' => [
+                    'label' => 'Inviter via gruppelink',
+                ],
+                'exit_group' => [
+                    'label' => 'Forlad gruppe',
+                    'confirmation_message' => 'Vil du forlade denne gruppe?',
+                ],
+            ],
+            'messages' => [
+                'edit_not_allowed' => 'Du har ikke tilladelse til at redigere denne gruppe.',
+                'invalid_conversation_type_error' => 'Kun gruppechats er tilladt.',
+            ],
+        ],
+        'members' => [
+            'heading' => [
+                'label' => 'Medlemmer',
+            ],
+            'inputs' => [
+                'search' => [
+                    'label' => 'Søg',
+                    'placeholder' => 'Søg efter medlemmer',
+                ],
+            ],
+            'labels' => [
+                'members' => 'Medlemmer',
+                'owner' => 'Ejer',
+                'admin' => 'Administrator',
+                'no_members_found' => 'Ingen medlemmer fundet',
+            ],
+            'actions' => [
+                'send_message_to_yourself' => [
+                    'label' => 'Send en besked til dig selv',
+                ],
+                'send_message_to_member' => [
+                    'label' => 'Send en besked til :member',
+                ],
+                'dismiss_admin' => [
+                    'label' => 'Fjern som administrator',
+                    'confirmation_message' => 'Vil du fjerne :member som administrator?',
+                ],
+                'make_admin' => [
+                    'label' => 'Gør til administrator',
+                    'confirmation_message' => 'Vil du gøre :member til administrator?',
+                ],
+                'remove_from_group' => [
+                    'label' => 'Fjern',
+                    'confirmation_message' => 'Vil du fjerne :member fra denne gruppe?',
+                ],
+                'block_member' => [
+                    'label' => 'Udeluk medlem',
+                    'confirmation_message' => 'Vil du udelukke :member fra denne gruppe?',
+                ],
+                'ban_member' => [
+                    'label' => 'Udeluk medlem',
+                    'confirmation_message' => 'Vil du udelukke :member fra denne gruppe?',
+                ],
+                'past_members' => [
+                    'label' => 'Tidligere medlemmer',
+                ],
+                'blocked_members' => [
+                    'label' => 'Udelukkede medlemmer',
+                ],
+                'banned_members' => [
+                    'label' => 'Udelukkede medlemmer',
+                ],
+                'load_more' => [
+                    'label' => 'Indlæs flere',
+                ],
+            ],
+            'messages' => [
+                'invalid_conversation_type_error' => 'Kun gruppechats er tilladt.',
+            ],
+        ],
+        'add_members' => [
+            'heading' => [
+                'label' => 'Tilføj medlemmer',
+            ],
+            'inputs' => [
+                'search' => [
+                    'label' => 'Søg',
+                    'placeholder' => 'Søg',
+                ],
+            ],
+            'labels' => [],
+            'actions' => [
+                'save' => [
+                    'label' => 'Gem',
+                ],
+                'invite_via_link' => [
+                    'label' => 'Inviter til gruppen via link',
+                ],
+            ],
+            'messages' => [
+                'invalid_conversation_type_error' => 'Kun gruppechats er tilladt.',
+                'members_limit_error' => 'Maksimalt antal medlemmer: :count',
+                'member_already_exists' => 'Allerede medlem af gruppen',
+                'member_blocked' => 'Udelukket fra denne gruppe',
+                'group_add_privacy_denied' => ':member tillader ikke, at andre føjer vedkommende til grupper.',
+                'group_add_contacts_only' => 'Du kan ikke tilføje :member, da I endnu ikke har en chat sammen.',
+                'group_add_contacts_only_invite' => 'Du kan ikke tilføje :member, da I endnu ikke har en chat sammen. Send gruppens invitationslink i stedet.',
+                'contacts_only_hint' => 'Du kan kun tilføje personer, du allerede chatter med.',
+                'contacts_only_hint_invite' => 'Du kan kun tilføje personer, du allerede chatter med. Andre kan blive medlemmer via invitationslinket.',
+                'contacts_only_hint_after_create' => 'Du kan kun tilføje personer, du allerede chatter med. Opret gruppen, og del derefter invitationslinket med andre.',
+                'contacts_only_label' => 'Ikke i dine chats endnu',
+            ],
+        ],
+        'permissions' => [
+            'heading' => [
+                'label' => 'Tilladelser',
+            ],
+            'inputs' => [
+                'search' => [
+                    'label' => 'Søg',
+                    'placeholder' => 'Søg',
+                ],
+            ],
+            'labels' => [
+                'members_can' => 'Medlemmer kan',
+                'admins_can' => 'Administratorer kan',
+            ],
+            'actions' => [
+                'edit_group_information' => [
+                    'label' => 'Redigere gruppeinfo',
+                    'helper_text' => 'Det omfatter navn, ikon og beskrivelse.',
+                ],
+                'send_messages' => [
+                    'label' => 'Sende beskeder',
+                ],
+                'add_other_members' => [
+                    'label' => 'Tilføje andre medlemmer',
+                ],
+                'invite_others_via_link' => [
+                    'label' => 'Invitere andre via link',
+                    'helper_text' => 'Lad medlemmer kopiere og sende gruppens primære invitationslink.',
+                ],
+                'admin_approval' => [
+                    'label' => 'Godkende nye medlemmer',
+                    'helper_text' => 'Kræv, at en administrator godkender personer, der tilmelder sig via et invitationslink.',
+                ],
+            ],
+            'messages' => [],
+        ],
+        'invite_link' => [
+            'heading' => [
+                'label' => 'Invitationslinks',
+            ],
+            'labels' => [
+                'description' => 'Alle med en konto kan åbne et af disse links. Dine adgangsindstillinger afgør, hvordan de bliver medlem af gruppen.',
+                'primary_link' => 'Primært link',
+                'admin_approval_enabled' => 'Nye medlemmer af denne gruppe skal godkendes af en administrator.',
+                'admin_approval_disabled' => 'Nye medlemmer af denne gruppe behøver ikke godkendelse fra en administrator.',
+                'primary_link_usage_empty' => 'Ingen er blevet medlem endnu',
+                'primary_link_usage_limited' => 'Brugt: :usages / :limit',
+                'primary_link_usage_total' => 'Nye medlemmer indtil nu: :usages',
+                'group_access' => 'Adgang til gruppen',
+                'group_access_requires_approval' => 'Personer, der åbner disse links, skal godkendes af en administrator, før de kan blive medlemmer.',
+                'group_access_open' => 'Personer, der åbner disse links, kan blive medlemmer med det samme.',
+                'join_requests' => 'Medlemsanmodninger',
+                'join_requests_helper' => 'Se, hvem der har bedt om at blive medlem af gruppen.',
+                'additional_links' => 'Ekstra links',
+                'additional_links_helper' => 'Opret flere invitationslinks med hver sin udløbsdato og grænse for, hvor mange gange linket kan bruges.',
+                'additional_link_usage_limited' => 'Brugt: :usages / :limit',
+                'additional_link_usage_total' => 'Antal gange brugt: :usages',
+                'additional_link_expires' => 'Udløber :time',
+                'additional_link_never_expires' => 'Udløber aldrig',
+                'additional_links_empty' => 'Der er ingen ekstra links endnu. Opret et til en tidsbegrænset kampagne, en midlertidig invitation eller til at invitere nye medlemmer privat.',
+            ],
+            'actions' => [
+                'edit_permissions' => [
+                    'label' => 'Gruppetilladelser',
+                ],
+                'send_via_chat' => [
+                    'label' => 'Send link via chat',
+                ],
+                'copy_link' => [
+                    'label' => 'Kopiér link',
+                ],
+                'reset_link' => [
+                    'label' => 'Nulstil link',
+                ],
+                'create_new_link' => [
+                    'label' => 'Opret nyt link',
+                ],
+                'load_more' => [
+                    'label' => 'Indlæs flere',
+                ],
+            ],
+            'messages' => [
+                'copied_success' => 'Invitationslinket er kopieret.',
+                'copy_prompt' => 'Kopiér dette link',
+                'reset_success' => 'Gruppens invitationslink er nulstillet.',
+            ],
+            'create' => [
+                'heading' => [
+                    'label' => 'Nyt invitationslink',
+                ],
+                'inputs' => [
+                    'name' => [
+                        'placeholder' => 'Navn på link (valgfrit)',
+                        'helper_text' => 'Kun administratorer kan se dette navn.',
+                    ],
+                ],
+                'sections' => [
+                    'expiry' => [
+                        'label' => 'Linkets gyldighed',
+                    ],
+                    'usage' => [
+                        'label' => 'Maks. antal nye medlemmer',
+                    ],
+                ],
+                'options' => [
+                    'expiry' => [
+                        '1_hour' => '1 time',
+                        '1_day' => '1 dag',
+                        '1_week' => '1 uge',
+                        'never' => 'Aldrig',
+                    ],
+                    'usage' => [
+                        'unlimited' => 'Ubegrænset',
+                    ],
+                ],
+                'labels' => [
+                    'approval_notice' => 'Gruppens adgangsindstillinger gælder stadig. I offentlige grupper kan man blive medlem med det samme. I private grupper og grupper, der kræver godkendelse, sendes en medlemsanmodning.',
+                ],
+                'actions' => [
+                    'create' => [
+                        'label' => 'Opret link',
+                    ],
+                ],
+                'messages' => [
+                    'created_success' => 'Invitationslinket er oprettet.',
+                ],
+            ],
+            'show' => [
+                'heading' => [
+                    'label' => 'Invitationslink',
+                ],
+                'labels' => [
+                    'link' => 'Link',
+                    'created_by' => 'Link oprettet af',
+                    'unknown' => 'Ukendt',
+                    'uses' => 'Antal gange brugt',
+                    'limit' => 'Grænse',
+                    'unlimited' => 'Ubegrænset',
+                    'expires' => 'Udløber',
+                    'never' => 'Aldrig',
+                ],
+                'actions' => [
+                    'copy_link' => [
+                        'label' => 'Kopiér link',
+                    ],
+                    'share_link' => [
+                        'label' => 'Del link',
+                    ],
+                    'revoke' => [
+                        'label' => 'Tilbagekald link',
+                    ],
+                ],
+                'messages' => [
+                    'copied_success' => 'Invitationslinket er kopieret.',
+                    'copy_prompt' => 'Kopiér dette link',
+                    'revoke_confirmation' => 'Vil du tilbagekalde dette invitationslink?',
+                    'revoked_success' => 'Invitationslinket er tilbagekaldt.',
+                ],
+            ],
+            'send_via_chat' => [
+                'heading' => [
+                    'label' => 'Send invitationslink',
+                ],
+                'inputs' => [
+                    'search' => [
+                        'placeholder' => 'Søg efter brugere',
+                    ],
+                ],
+                'actions' => [
+                    'send' => [
+                        'label' => 'Send',
+                    ],
+                ],
+                'messages' => [
+                    'invite_message' => 'Bliv medlem af :group via dette invitationslink: :url',
+                    'unavailable_left' => ':member har forladt gruppen og skal selv åbne invitationslinket for at blive medlem igen.',
+                    'unavailable_removed' => ':member er fjernet fra gruppen og kan ikke modtage et invitationslink.',
+                    'unavailable_blocked' => ':member er udelukket fra gruppen og kan ikke modtage et invitationslink.',
+                    'sent_success' => 'Antal chats, der har fået invitationslinket: :count.',
+                ],
+            ],
+            'page' => [
+                'labels' => [
+                    'invited_to_group' => 'Du er inviteret til en gruppe',
+                    'group_fallback' => 'Gruppe',
+                    'invite_title' => 'Invitation til gruppechat',
+                    'members_count' => 'Medlemmer: :count',
+                ],
+                'actions' => [
+                    'cancel' => [
+                        'label' => 'Annuller',
+                    ],
+                    'continue' => [
+                        'label' => 'Fortsæt',
+                    ],
+                    'join_group' => [
+                        'label' => 'Bliv medlem',
+                    ],
+                    'request_to_join' => [
+                        'label' => 'Anmod om medlemskab',
+                    ],
+                ],
+                'messages' => [
+                    'invited_to_join_at' => 'Du er inviteret til at blive medlem af denne gruppe i :app.',
+                    'join_directly' => 'Med dette invitationslink kan du blive medlem af gruppen med det samme.',
+                    'request_required' => 'Administratorerne skal godkende nye medlemmer, før de kan blive en del af gruppen.',
+                    'request_pending' => 'Din medlemsanmodning afventer godkendelse fra en administrator.',
+                    'request_submitted' => 'Din medlemsanmodning er sendt til gruppens administratorer.',
+                    'join_blocked' => 'Du kan ikke blive medlem af gruppen via dette invitationslink lige nu.',
+                ],
+            ],
+        ],
+        'join' => [
+            'requests' => [
+                'heading' => [
+                    'label' => 'Medlemsanmodninger',
+                ],
+                'labels' => [
+                    'description' => 'Gennemgå og håndter medlemsanmodninger, der er kommet via et invitationslink.',
+                    'review' => 'Gennemgå',
+                    'summary' => 'medlemsanmodning|medlemsanmodninger',
+                    'unknown_user' => 'Ukendt bruger',
+                    'requested_at' => 'Anmodning sendt :time',
+                    'via_invite_link' => 'via invitationslink',
+                    'empty_state' => 'Der er ingen afventende medlemsanmodninger.',
+                    'count' => ':count medlemsanmodning|:count medlemsanmodninger',
+                ],
+                'actions' => [
+                    'approve' => [
+                        'label' => 'Føj til gruppen',
+                    ],
+                    'approve_all' => [
+                        'label' => 'Accepter alle',
+                        'confirmation_message' => 'Vil du acceptere alle afventende medlemsanmodninger?',
+                    ],
+                    'dismiss' => [
+                        'label' => 'Afvis',
+                    ],
+                    'dismiss_banner' => [
+                        'label' => 'Luk meddelelsen om medlemsanmodninger',
+                    ],
+                    'dismiss_all' => [
+                        'label' => 'Afvis alle',
+                        'confirmation_message' => 'Vil du afvise alle afventende medlemsanmodninger?',
+                    ],
+                    'load_more' => [
+                        'label' => 'Indlæs flere',
+                    ],
+                ],
+                'messages' => [
+                    'not_approved' => 'Ikke godkendt: :count. Gruppen er fuld, eller invitationslinket er ikke længere aktivt.',
+                    'invite_inactive' => 'Invitationslinket er ikke længere aktivt, så anmodningen kan ikke godkendes.',
+                    'approved_success' => 'Medlemsanmodningen er godkendt.',
+                    'approved_all_success' => ':count medlemsanmodning godkendt.|:count medlemsanmodninger godkendt.',
+                    'dismissed_success' => 'Medlemsanmodningen er afvist.',
+                    'dismissed_all_success' => ':count medlemsanmodning afvist.|:count medlemsanmodninger afvist.',
+                ],
+            ],
+            'lobby' => [
+                'heading' => [
+                    'label' => 'Bliv medlem',
+                ],
+                'labels' => [
+                    'default_group_name' => 'Gruppe',
+                    'members_count' => ':count medlem|:count medlemmer',
+                    'more_members' => 'Yderligere :count medlem|Yderligere :count medlemmer',
+                    'already_member' => 'Du er allerede medlem af denne gruppe.',
+                    'join_blocked' => 'Du kan ikke blive medlem af gruppen med denne invitation lige nu.',
+                    'pending_review' => 'Din medlemsanmodning venter allerede på at blive gennemgået af en administrator.',
+                    'requires_approval' => 'Nye medlemmer skal godkendes af en administrator, før de kan blive en del af gruppen.',
+                    'open_access' => 'Du kan blive medlem af gruppen med det samme.',
+                ],
+                'actions' => [
+                    'cancel' => [
+                        'label' => 'Annuller',
+                    ],
+                    'open_group' => [
+                        'label' => 'Åbn gruppe',
+                    ],
+                    'request_pending' => [
+                        'label' => 'Afventer svar',
+                    ],
+                    'request_to_join' => [
+                        'label' => 'Anmod om medlemskab',
+                    ],
+                    'join_group' => [
+                        'label' => 'Bliv medlem',
+                    ],
+                ],
+                'messages' => [
+                    'invite_inactive' => 'Dette invitationslink er ikke længere aktivt.',
+                    'join_blocked' => 'Du kan ikke blive medlem af gruppen med denne invitation lige nu.',
+                    'pending_request' => 'Din medlemsanmodning afventer allerede svar.',
+                    'request_sent' => 'Din medlemsanmodning er sendt til administratorerne.',
+                ],
+            ],
+        ],
+        'past_members' => [
+            'heading' => [
+                'label' => 'Tidligere medlemmer',
+            ],
+            'inputs' => [
+                'search' => [
+                    'placeholder' => 'Søg efter tidligere medlemmer',
+                ],
+            ],
+            'labels' => [
+                'no_results' => 'Ingen tidligere medlemmer fundet',
+                'reason_left' => 'Forlod gruppen',
+                'reason_removed' => 'Fjernet af en administrator',
+                'reason_blocked' => 'Udelukket af en administrator',
+                'at' => ':time',
+            ],
+        ],
+        'blocked_members' => [
+            'heading' => [
+                'label' => 'Udelukkede medlemmer',
+            ],
+            'inputs' => [
+                'search' => [
+                    'placeholder' => 'Søg efter udelukkede medlemmer',
+                ],
+            ],
+            'labels' => [
+                'no_results' => 'Ingen udelukkede medlemmer fundet',
+                'helper' => 'Udelukkede medlemmer kan først komme med i gruppen igen, når udelukkelsen ophæves.',
+            ],
+            'actions' => [
+                'lift_block' => [
+                    'label' => 'Ophæv udelukkelse',
+                    'confirmation_message' => 'Vil du ophæve udelukkelsen af :member?',
+                ],
+            ],
+            'messages' => [
+                'unblocked_success' => ':member kan igen blive medlem af gruppen via et invitationslink.',
+            ],
+        ],
+        'banned_members' => [
+            'heading' => [
+                'label' => 'Udelukkede medlemmer',
+            ],
+            'inputs' => [
+                'search' => [
+                    'placeholder' => 'Søg efter udelukkede medlemmer',
+                ],
+            ],
+            'labels' => [
+                'no_results' => 'Ingen udelukkede medlemmer fundet',
+                'helper' => 'Udelukkede medlemmer kan først komme med i gruppen igen, når udelukkelsen ophæves.',
+            ],
+            'actions' => [
+                'lift_ban' => [
+                    'label' => 'Ophæv udelukkelse',
+                    'confirmation_message' => 'Vil du ophæve udelukkelsen af :member?',
+                ],
+            ],
+            'messages' => [
+                'unbanned_success' => ':member kan igen blive medlem af gruppen via et invitationslink.',
+            ],
+        ],
+    ],
+
+    'accessibility' => [
+        'unread_count' => 'Antal ulæste beskeder',
+        'unread_dot' => 'Ulæste beskeder',
+        'disappearing' => 'Forsvindende beskeder',
+        'close' => 'Luk',
+        'back' => 'Tilbage',
+        'message' => 'Besked',
+        'chat_options' => 'Chatindstillinger',
+        'more_options' => 'Flere muligheder',
+        'new_chat' => 'Ny chat',
+        'home' => 'Startside',
+        'emoji' => 'Vælg emoji',
+        'attach' => 'Vedhæft',
+        'send' => 'Send',
+        'send_like' => 'Send et like',
+        'remove_upload' => 'Fjern :file',
+        'cancel_reply' => 'Annuller svar',
+        'play' => 'Afspil video',
+        'pause' => 'Sæt video på pause',
+        'mute' => 'Slå lyden fra på videoen',
+        'download' => 'Hent :file',
+        'add_media' => 'Tilføj billeder og videoer',
+        'add_files' => 'Tilføj filer',
+        'group_photo' => 'Gruppebillede',
+        'delete_photo' => 'Slet billede',
+        'edit_group_name' => 'Rediger gruppenavn',
+        'save_group_name' => 'Gem gruppenavn',
+        'edit_description' => 'Rediger beskrivelse',
+        'save_description' => 'Gem beskrivelse',
+        'link_options' => 'Linkindstillinger',
+        'link_name' => 'Navn på link',
+        'remove_member' => 'Fjern :member',
+        'member_actions' => 'Handlinger for :member',
+        'search_conversations' => 'Søg i samtaler',
+    ],
+];

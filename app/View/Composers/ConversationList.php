@@ -16,6 +16,7 @@ class ConversationList extends Composer
     {
         $component = $this->renderedBy($component, Chats::class);
         $panel = $component->panel();
+        $enabled = $panel->hasUnreadIndicator();
         $type = $panel->getUnreadIndicatorType();
         $rows = [];
 
@@ -23,8 +24,8 @@ class ConversationList extends Composer
             $isGroup = $conversation->isGroup();
             $lastMessage = $conversation->lastMessage;
 
-            $count = $type === UnreadIndicatorType::Count ? (int) $conversation->getAttribute('unread_messages_count') : null;
-            $hasUnread = $count !== null ? $count > 0 : (bool) $conversation->getAttribute('has_unread_messages');
+            $count = $enabled && $type === UnreadIndicatorType::Count ? (int) $conversation->getAttribute('unread_messages_count') : null;
+            $hasUnread = $count !== null ? $count > 0 : $enabled && (bool) $conversation->getAttribute('has_unread_messages');
             $chatRoute = $panel->chatRouteIfRegistered($conversation->id);
 
             $rows[] = [
@@ -41,7 +42,7 @@ class ConversationList extends Composer
                 'unreadIndicatorCount' => $count,
                 'hasUnreadMessages' => $hasUnread,
                 'unreadIndicatorKey' => $count ?? (int) $hasUnread,
-                'showUnreadStatus' => $panel->hasUnreadIndicator()
+                'showUnreadStatus' => $enabled
                     && $lastMessage != null
                     && $hasUnread
                     && ($data['selectedConversationId'] ?? null) != $conversation->id,

@@ -4,6 +4,8 @@
             window.ChatListDrawer = () => {
                 return {
                     show: false,
+                    settingsWindow: false,
+                    resetTimeout: null,
                     showActiveComponent: true,
                     activeDrawerComponent: false,
                     previousDrawerComponent: false,
@@ -17,12 +19,38 @@
                     opener: null,
                     returnFocus: {},
                     focusable: 'a[href], button:not([disabled]), input:not([type=hidden]):not([disabled]), textarea:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])',
-                    focusComponent(id) {
+                    holdFocusWhileSaving(event) {
+                        // Livewire temporarily disables the button, which drops keyboard focus to the body.
+                        const control = event.target;
+                        if (!control.disabled || event.relatedTarget) return;
+                        const row = control.closest('[data-wc-setting], [data-wc-settings-form]');
+                        if (!row) return;
+
+                        row.focus({ preventScroll: true });
+                        const ready = new MutationObserver(() => {
+                            if (control.disabled) return;
+                            ready.disconnect();
+                            if (document.activeElement === row) {
+                                (row.querySelector('[aria-invalid="true"]') ?? control).focus({ preventScroll: true });
+                            }
+                        });
+                        ready.observe(control, { attributes: true, attributeFilter: ['disabled'] });
+                        row.addEventListener('blur', () => ready.disconnect(), { once: true });
+                    },
+                    focusComponent(id, setting = null) {
                         this.$nextTick(() => setTimeout(() => {
                             const root = this.$refs[id];
                             if (!root || this.activeDrawerComponent !== id) return;
 
                             this.titleId = root.querySelector('[data-wc-dialog-title]')?.id ?? null;
+
+                            const row = setting && [...root.querySelectorAll('[data-wc-setting]')]
+                                .find(item => item.dataset.wcSetting === setting);
+                            if (row) {
+                                row.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+                                (row.querySelector(this.focusable) ?? row).focus({ preventScroll: true });
+                                return;
+                            }
 
                             const previous = this.returnFocus[id];
                             const target = previous?.isConnected ? previous : (root.querySelector('[autofocus]') ?? root.querySelector(this.focusable));
@@ -30,7 +58,8 @@
                         }, 60));
                     },
                     wrapTab(event) {
-                        const items = [...this.$el.querySelectorAll(this.focusable)].filter((item) => item.getClientRects().length > 0);
+                        if (this.settingsWindow) return; // The full-page dialog has an Alpine focus trap.
+                        const items = [...this.$el.querySelectorAll(this.focusable)].filter(item => !item.closest('[inert]') && item.getClientRects().length > 0);
                         if (!items.length) return;
 
                         const edge = event.shiftKey ? items[0] : items[items.length - 1];
@@ -165,19 +194,26 @@
                             }, 300);
                         }
 
-                        const attributes = this.$wire.get('drawerComponents')[id]?.modalAttributes || {};
+                        const entry = this.$wire.get('drawerComponents')[id];
+                        const attributes = entry?.modalAttributes || {};
+                        this.settingsWindow = attributes.settingsWindow === true && ![true, 1, '1'].includes(entry?.arguments?.widget);
                         this.closeOnEscape = attributes.closeOnEscape ?? false;
                         this.closeOnEscapeIsForceful = attributes.closeOnEscapeIsForceful ?? false;
                         this.dispatchCloseEvent = attributes.dispatchCloseEvent ?? false;
                         this.destroyOnClose = attributes.destroyOnClose ?? true;
                         this.closeOnClickAway = attributes.closeOnClickAway ?? false;
 
-                        this.focusComponent(id);
+                        this.focusComponent(id, skip ? null : attributes.focusSetting);
                     },
 
                     setShowPropertyTo(show) {
                         if (show && !this.show) {
-                            this.opener = document.activeElement;
+                            clearTimeout(this.resetTimeout);
+                            const active = document.activeElement;
+                            const trigger = active?.closest('[x-ref="button"]')?.querySelector('[aria-expanded]');
+                            this.opener = trigger ?? (active === document.body
+                                ? this.$wire.$el.parentElement?.querySelector('header button[aria-expanded]')
+                                : active);
                         }
 
                         const wasShown = this.show;
@@ -186,16 +222,21 @@
                         if (!show && wasShown) {
                             this.returnFocus = {};
                             const opener = this.opener;
-                            this.$nextTick(() => opener?.isConnected && opener.focus({ preventScroll: true }));
+                            this.$nextTick(() => {
+                                const target = opener?.getClientRects().length ? opener : document.getElementById('chatReturn');
+                                target?.focus({ preventScroll: true });
+                            });
                         }
 
                         if (!show) {
+                            this.componentHistory = [];
                             this.previousDrawerComponent = false;
                             this.transitioningDrawerComponent = false;
                             this.drawerComponentTransitionPhase = 'idle';
 
-                            setTimeout(() => {
-                                this.activeDrawerComponent = false;
+                            this.activeDrawerComponent = false;
+                            this.resetTimeout = setTimeout(() => {
+                                this.settingsWindow = false;
                                 this.$wire.resetState();
                             }, 300);
                         }
@@ -249,6 +290,8 @@
                     },
 
                     destroy() {
+                        clearTimeout(this.resetTimeout);
+                        clearTimeout(this.drawerComponentTransitionTimeout);
                         this.listeners.forEach((listener) => listener());
                     }
                 };
@@ -263,12 +306,17 @@
         x-on:close.stop="setShowPropertyTo(false)"
         x-on:keydown.escape.stop="closeChatListDrawerOnEscape({ modalType: 'ChatListDrawer', event: $event })"
         x-show="show"
+        x-bind:data-wc-settings-window="show && settingsWindow ? '' : null"
+        x-bind:aria-modal="settingsWindow ? 'true' : null"
+        x-trap.inert.noscroll.noautofocus.noreturn="show && settingsWindow"
+        x-on:click.self="if (settingsWindow) closeChatListDrawerOnClickAway()"
         class="pointer-events-none absolute inset-0 z-50 h-full overflow-y-auto"
         style="display: none;"
         tabindex="-1"
         role="dialog"
         x-bind:aria-labelledby="titleId"
         x-on:keydown.tab="wrapTab($event)"
+        x-on:focusout="holdFocusWhileSaving($event)"
     >
         <div class="pointer-events-auto relative h-full overflow-x-hidden bg-[var(--wc-light-primary)] text-left dark:bg-[var(--wc-dark-primary)]">
             <div
@@ -285,6 +333,7 @@
                 @foreach($drawerComponents as $id => $component)
                     <div
                         x-show="shouldShowDrawerComponent(@js($id))"
+                        x-bind:inert="activeDrawerComponent !== @js($id)"
                         x-bind:class="drawerComponentTransitionClasses(@js($id))"
                         class="absolute inset-0 h-full w-full transition-all duration-300 ease-out"
                         x-ref="{{ $id }}"

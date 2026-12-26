@@ -2,10 +2,57 @@
 
 namespace Wirechat\Wirechat\Livewire\Chats\Settings;
 
+use Illuminate\Support\Str;
+use Wirechat\Wirechat\Enums\NotificationSetting;
+use Wirechat\Wirechat\View\Composers\ComponentViewData;
+
 class Index extends SettingsPage
 {
     public function render()
     {
         return view('wirechat::livewire.chats.settings.index');
+    }
+
+    /** @see ComponentViewData */
+    protected function wirechatViewData(array $data): array
+    {
+        $user = auth()->user();
+        $name = data_get($user, 'wirechat_name') ?? data_get($user, 'name') ?? __('wirechat::chats.settings.labels.profile');
+        $words = Str::of($name)->squish()->explode(' ');
+        $initials = Str::substr($words->first() ?? '', 0, 1);
+        if ($words->count() > 1) {
+            $initials .= Str::substr($words->last(), 0, 1);
+        }
+
+        $notifications = [];
+        foreach (NotificationSetting::cases() as $option) {
+            $notifications[$option->value] = __('wirechat::chats.settings.notifications.options.'.$option->value.'.label');
+        }
+
+        return [
+            'profileName' => $name,
+            'profileAvatar' => data_get($user, 'wirechat_avatar_url'),
+            'profileSubtitle' => data_get($user, 'wirechat_subtitle'),
+            'initials' => Str::upper($initials),
+            'sections' => [
+                'notifications' => [
+                    'component' => 'wirechat.chats.settings.notifications',
+                    'icon' => 'bell',
+                    'items' => $notifications,
+                ],
+                'security_privacy' => [
+                    'component' => 'wirechat.chats.settings.security-privacy',
+                    'icon' => 'lock',
+                    'items' => [
+                        'add-me' => __('wirechat::chats.settings.security_privacy.groups.options.add_me.label'),
+                        'read-receipts' => __('wirechat::chats.settings.security_privacy.read_receipts.options.share.label'),
+                    ],
+                    'keywords' => [
+                        'add-me' => __('wirechat::chats.settings.security_privacy.groups.heading'),
+                        'read-receipts' => __('wirechat::chats.settings.security_privacy.read_receipts.heading'),
+                    ],
+                ],
+            ],
+        ];
     }
 }

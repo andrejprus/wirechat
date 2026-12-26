@@ -12,10 +12,10 @@ return [
         'you_replied_to_yourself' => 'Twoja odpowiedź na własną wiadomość',
         'participant_replied_to_you' => ':sender odpowiada na Twoją wiadomość',
         'participant_replied_to_themself' => ':sender odpowiada na własną wiadomość',
-        'participant_replied_other_participant' => ':sender odpowiada na wiadomość od :receiver',
+        'participant_replied_other_participant' => ':sender odpowiada na wiadomość użytkownika :receiver',
         'you' => 'Ty',
         'user' => 'Użytkownik',
-        'replying_to' => 'Odpowiadasz na wiadomość od :participant',
+        'replying_to' => 'Odpowiadasz na wiadomość użytkownika :participant',
         'replying_to_yourself' => 'Odpowiadasz na własną wiadomość',
         'attachment' => 'Załącznik',
     ],
@@ -145,7 +145,7 @@ return [
         'labels' => [
             'attachment_hidden' => 'Załącznik będzie widoczny po zaakceptowaniu prośby.',
             'heading' => 'Prośba o rozmowę',
-            'description' => 'Aby odpowiedzieć, otwórz czat i zaakceptuj prośbę.',
+            'description' => 'Otwórz czat i zaakceptuj prośbę, aby odpowiedzieć.',
             'outgoing_notice' => 'Prośba o rozmowę nadal czeka na akceptację. Odbiorca może przeczytać wiadomości, zanim dołączy do czatu.',
         ],
         'actions' => [
@@ -162,7 +162,7 @@ return [
             'accept_required' => 'Zaakceptuj prośbę o rozmowę, aby wysyłać wiadomości.',
             'unavailable' => 'Nie możesz teraz wysłać tej osobie prośby o rozmowę.',
             'pending_limit' => 'Limit wiadomości przed zaakceptowaniem prośby wynosi :limit. Pozostało do wysłania: :remaining.',
-            'some_not_sent' => 'Liczba odbiorców, do których nie wysłano wiadomości: :count. Nie można teraz wysłać prośby o rozmowę.',
+            'some_not_sent' => 'Nie można teraz wysłać prośby o rozmowę. Liczba pominiętych odbiorców: :count.',
         ],
     ],
     'info' => [
@@ -260,7 +260,7 @@ return [
                     'label' => 'Napisz do siebie',
                 ],
                 'send_message_to_member' => [
-                    'label' => 'Napisz do :member',
+                    'label' => 'Napisz do użytkownika :member',
                 ],
                 'dismiss_admin' => [
                     'label' => 'Odbierz uprawnienia administratora',
@@ -323,13 +323,13 @@ return [
                 'members_limit_error' => 'Maksymalna liczba członków to :count.',
                 'member_already_exists' => 'Ta osoba jest już w grupie.',
                 'member_blocked' => 'Ta osoba jest zablokowana w tej grupie.',
-                'group_add_privacy_denied' => ':member nie pozwala innym dodawać się do grup.',
-                'group_add_contacts_only' => 'Nie możesz dodać tej osoby, bo :member nie widnieje jeszcze na Twojej liście czatów.',
-                'group_add_contacts_only_invite' => 'Nie możesz dodać tej osoby, bo :member nie widnieje jeszcze na Twojej liście czatów. Wyślij jej link z zaproszeniem do grupy.',
+                'group_add_privacy_denied' => 'Ustawienia prywatności użytkownika :member nie pozwalają na dodawanie go do grup.',
+                'group_add_contacts_only' => 'Nie możesz dodać tej osoby, bo nie masz jeszcze czatu z użytkownikiem :member.',
+                'group_add_contacts_only_invite' => 'Nie możesz dodać tej osoby, bo nie masz jeszcze czatu z użytkownikiem :member. Wyślij jej link z zaproszeniem do grupy.',
                 'contacts_only_hint' => 'Możesz dodawać tylko osoby, z którymi już rozmawiasz.',
                 'contacts_only_hint_invite' => 'Możesz dodawać tylko osoby, z którymi już rozmawiasz. Pozostali mogą dołączyć przez link z zaproszeniem.',
                 'contacts_only_hint_after_create' => 'Możesz dodawać tylko osoby, z którymi już rozmawiasz. Utwórz grupę, a następnie udostępnij innym link z zaproszeniem.',
-                'contacts_only_label' => 'Nie ma tej osoby na Twojej liście czatów',
+                'contacts_only_label' => 'Brak wspólnego czatu',
             ],
         ],
         'permissions' => [
@@ -507,9 +507,9 @@ return [
                 ],
                 'messages' => [
                     'invite_message' => 'Dołącz do grupy „:group” przez ten link: :url',
-                    'unavailable_left' => ':member nie należy już do grupy po jej opuszczeniu. Aby wrócić, musi osobiście otworzyć link z zaproszeniem.',
-                    'unavailable_removed' => 'Nie można wysłać zaproszenia osobie :member, ponieważ usunięto ją z tej grupy.',
-                    'unavailable_blocked' => 'Nie można wysłać zaproszenia osobie :member, ponieważ jest zablokowana w tej grupie.',
+                    'unavailable_left' => 'Po opuszczeniu tej grupy użytkownik :member musi osobiście otworzyć link z zaproszeniem, aby wrócić.',
+                    'unavailable_removed' => 'Nie można wysłać linku z zaproszeniem osobie :member, ponieważ usunięto ją z tej grupy.',
+                    'unavailable_blocked' => 'Nie można wysłać linku z zaproszeniem osobie :member, ponieważ jest zablokowana w tej grupie.',
                     'sent_success' => 'Wysłano link z zaproszeniem. Liczba czatów: :count.',
                 ],
             ],
@@ -564,7 +564,7 @@ return [
                         'label' => 'Dodaj do grupy',
                     ],
                     'approve_all' => [
-                        'label' => 'Zaakceptuj wszystkie',
+                        'label' => 'Akceptuj wszystkie',
                         'confirmation_message' => 'Czy na pewno chcesz zaakceptować wszystkie oczekujące prośby o dołączenie?',
                     ],
                     'dismiss' => [
@@ -625,7 +625,7 @@ return [
                     'invite_inactive' => 'Ten link z zaproszeniem jest już nieaktywny.',
                     'join_blocked' => 'Nie możesz teraz dołączyć do tej grupy z tym zaproszeniem.',
                     'pending_request' => 'Twoja prośba o dołączenie już czeka na rozpatrzenie.',
-                    'request_sent' => 'Wysłano prośbę o dołączenie do administratorów.',
+                    'request_sent' => 'Wysłano administratorom Twoją prośbę o dołączenie.',
                 ],
             ],
         ],
