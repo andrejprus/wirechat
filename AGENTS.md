@@ -4,6 +4,8 @@ This file is the project playbook for AI coding agents working in `wirechat`.
 
 Read this before making changes. If the user gives direct instructions that conflict with this file, follow the user.
 
+Never create new Git branches or worktrees. Use the current branch and worktree for all changes, tests, reviews and delegated work. This also applies to tools and skills that create branches or worktrees automatically.
+
 ## What This Package Is
 
 `wirechat` is the base Laravel + Livewire chat package for:
@@ -72,7 +74,7 @@ Only PHP 8.6+, Laravel 13 and Livewire 4 are supported. Do not add branches or w
 - Blade components hold reusable markup, under `wirechat::`.
 - Tailwind is the design system; `app.scss` stays valid plain CSS.
 - Vite builds the assets; nothing loads from a CDN.
-- No `@php` in `resources/views`: prepare data in `render()`, a view composer (`src/View/Composers`, for partials) or a support class. A public property overrides view data of the same name.
+- No `@php` in `resources/views` or `app/views`: prepare data in `render()`, a view composer (`app/View/Composers`, for partials) or a support class. A public property overrides view data of the same name.
 - Blade directives must not resolve request data while compiling.
 - Events that `Livewire.on()` listens for must be sent with `Livewire.dispatch()` (or `$wire`), not Alpine's `$dispatch()`.
 
@@ -92,10 +94,10 @@ Panels are one of the most important concepts in Wirechat.
 
 Key files:
 
-- `src/Panel.php`
-- `src/PanelProvider.php`
-- `src/PanelRegistry.php`
-- `src/Services/WirechatService.php`
+- `app/Panel.php`
+- `app/PanelProvider.php`
+- `app/PanelRegistry.php`
+- `app/Services/WirechatService.php`
 - `app/Providers/Wirechat/TestPanelProvider.php`
 
 If a change affects routes, middleware, search, theming, auth, uploads, group behavior, or widget behavior, check whether it should be panel-aware.
@@ -163,10 +165,10 @@ Wirechat is built around polymorphic participants, not a single hard-coded user 
 
 Important public surfaces:
 
-- `src/Contracts/WirechatUser.php`
-- `src/Traits/InteractsWithWirechat.php`
-- `src/Models/Participant.php`
-- `src/Models/Conversation.php`
+- `app/Contracts/WirechatUser.php`
+- `app/Traits/InteractsWithWirechat.php`
+- `app/Models/Participant.php`
+- `app/Models/Conversation.php`
 
 The expected user-model integration is:
 
@@ -195,10 +197,10 @@ Groups are not a side feature. They include:
 
 Important files include:
 
-- `src/Models/Group.php`
-- `src/Models/Invite.php`
-- `src/Models/JoinRequest.php`
-- `src/Livewire/Chat/Group/*`
+- `app/Models/Group.php`
+- `app/Models/Invite.php`
+- `app/Models/JoinRequest.php`
+- `app/Livewire/Chat/Group/*`
 - `resources/views/livewire/chat/group/*`
 - `tests/Feature/Chat/Group/*`
 - `tests/Feature/Info/*`
@@ -224,8 +226,8 @@ Treat them as separate UX paths. A fix in one does not guarantee the other is co
 
 Important files:
 
-- `src/Livewire/Pages/*`
-- `src/Livewire/Widgets/Wirechat.php`
+- `app/Livewire/Pages/*`
+- `app/Livewire/Widgets/Wirechat.php`
 - `resources/views/livewire/widgets/*`
 - `resources/views/livewire/chat/*`
 
@@ -336,11 +338,11 @@ Wirechat includes:
 
 Important files:
 
-- `src/Panel/Concerns/HasBroadcasting.php`
-- `src/Panel/Concerns/HasWebPushNotifications.php`
-- `src/WirechatServiceProvider.php`
-- `src/Jobs/*`
-- `src/Events/*`
+- `app/Panel/Concerns/HasBroadcasting.php`
+- `app/Panel/Concerns/HasWebPushNotifications.php`
+- `app/WirechatServiceProvider.php`
+- `app/Jobs/*`
+- `app/Events/*`
 
 When changing broadcast or notification flows, remember that panels namespace channels and behavior.
 
@@ -373,9 +375,9 @@ composer test
 Testing environment notes:
 
 - tests use Orchestra Testbench
-- the repository root is also an application around the package (`app/`, `bootstrap/`, `routes/app.php`, `routes/auth.php`, `resources/app/`); tests run on Testbench and never boot it
-- `routes/web.php`, `routes/channels.php`, `resources/views`, `resources/css/app.scss`, `lang/`, `config/wirechat.php`, `database/migrations` and `dist/` are shipped by the package: keep application files out of them (`tests/Feature/PackageBoundaryTest.php`)
-- `App\` and the application's `Database\` namespaces stay in `autoload-dev`; add new application-only paths to `.gitattributes`
+- the repository root is also an application around the package (`app/`, `bootstrap/`, `routes/app.php`, `routes/auth.php`, `app/views/`); tests run on Testbench and never boot it
+- `routes/web.php`, `routes/channels.php`, `resources/views`, `resources/css/app.scss`, `config/wirechat.php`, `database/migrations` and `dist/` are shipped by the package: keep application files out of them (`tests/Feature/PackageBoundaryTest.php`)
+- `App\` and the application's `Database\` namespaces stay in `autoload-dev`; add new application paths to `.gitattributes` and exclude application PHP from the package class map in `composer.json`
 - package test setup is in `tests/TestCase.php`
 - Vite is disabled in tests with `$this->withoutVite()`
 - SQLite in-memory is the default test database
@@ -386,18 +388,20 @@ When changing behavior, prefer adding a focused regression test near the affecte
 
 High-value directories:
 
-- `src/Livewire` - components and UI state
-- `src/Livewire/Chat` - chat, drawers, group flows
-- `src/Livewire/Widgets` - widget shell
-- `src/Models` - data model behavior
-- `src/Traits` - public integration helpers for user models
-- `src/Panel` - panel options and public configuration surface
+- `app/Livewire` - components and UI state
+- `app/Livewire/Chat` - chat, drawers, group flows
+- `app/Livewire/Widgets` - widget shell
+- `app/Models` - data model behavior
+- `app/Traits` - public integration helpers for user models
+- `app/Panel` - panel options and public configuration surface
 - `resources/views/livewire` - Blade UI structure
 - `routes` - package routes and channels
 - `tests/Feature` - user-facing behavior
 - `tests/Unit` - model/service/trait behavior
-- `app/` - the application; `TestPanelProvider` is the panel of the tests, `ChatPanelProvider` extends it for the application
-- `resources/app/` - views and translations of the application
+- `app/` - package classes under `Wirechat\Wirechat\` and local application classes under `App\`
+- `app/Providers/Wirechat/` - `TestPanelProvider` configures the tests and `ChatPanelProvider` extends it for the application
+- `app/views/` - application auth templates and the chat settings override
+- `lang/` - shared locale directories. The application owns `*/auth.php` and the JSON catalogs. Only the package groups are published by `wirechat-translations`.
 - `database/app-migrations/`, `database/package-factories/` - the application's tables, the factories of the package models
 - `scripts/` - asset build and checks of the running application
 

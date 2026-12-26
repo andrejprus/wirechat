@@ -10,7 +10,7 @@ Scope: install the WireChat repository here, configure its local demo applicatio
   EVIDENCE: 2026-12-25, LINT OK
 
 - [x] G1: WireChat repository is installed in this worktree
-  CHECK: node -e "const fs=require('node:fs'),cp=require('node:child_process');const url=cp.execFileSync('git',['remote','get-url','origin'],{encoding:'utf8'}).trim();if(!url.includes('github.com/wirechat/wirechat')||!fs.existsSync('composer.json')||!fs.existsSync('src'))process.exit(1);console.log('WireChat source installed')"
+  CHECK: node -e 'const fs=require("node:fs"),config=require("./composer.json");const root=config.autoload["psr-4"]["Wirechat\\Wirechat\\"];if(config.name!=="wirechat/wirechat"||root!=="app/"||!fs.existsSync(root+"WirechatServiceProvider.php")||!fs.existsSync(root+"Support/helpers.php"))process.exit(1);console.log("WireChat source installed")'
   EXPECT: WireChat source installed
   EVIDENCE: 2026-12-25, WireChat source installed
 

@@ -31,7 +31,7 @@ it('has the same keys and placeholders in every language', function (string $fil
 it('uses only language keys that exist', function () use ($root) {
     $missing = [];
 
-    foreach (Finder::create()->files()->in(["$root/src", "$root/resources/views"])->name('*.php') as $file) {
+    foreach (Finder::create()->files()->in(["$root/app", "$root/resources/views"])->name('*.php') as $file) {
         preg_match_all('/wirechat::(errors|chat)\.([a-z0-9_.]+)(?=[\'"])/', $file->getContents(), $keys, PREG_SET_ORDER);
 
         foreach ($keys as [, $group, $key]) {
@@ -47,7 +47,7 @@ it('uses only language keys that exist', function () use ($root) {
 it('picks the right plural form', function (string $locale, array $expected) use ($root) {
     $used = [];
 
-    foreach (Finder::create()->files()->in(["$root/src", "$root/resources/views"])->name('*.php') as $file) {
+    foreach (Finder::create()->files()->in(["$root/app", "$root/resources/views"])->name('*.php') as $file) {
         preg_match_all('/trans_choice\(\s*[\'"]wirechat::([a-z0-9_]+)\.([a-z0-9_.]+)[\'"]/', $file->getContents(), $matches, PREG_SET_ORDER);
 
         foreach ($matches as [, $group, $key]) {
@@ -80,7 +80,7 @@ it('picks the right plural form', function (string $locale, array $expected) use
 
 it('keeps the messages of the banned list, the link list and the page titles translatable', function () use ($root) {
     foreach (['Chat/Group/Members/Banned', 'Chat/Group/Links/ListLinks', 'Pages/Chats', 'Pages/Chat'] as $component) {
-        $source = file_get_contents("$root/src/Livewire/$component.php");
+        $source = file_get_contents("$root/app/Livewire/$component.php");
 
         expect($source)->not->toContain('You do not have permission')->not->toContain("Title('Chats')");
     }

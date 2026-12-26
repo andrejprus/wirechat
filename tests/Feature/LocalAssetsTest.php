@@ -45,7 +45,7 @@ test('no shipped or application file names an external host', function () {
     $root = packageRoot();
 
     $folders = array_map(fn (string $folder) => "{$root}/{$folder}", [
-        'app', 'config', 'database', 'dist', 'lang', 'resources', 'routes', 'src', 'stubs', 'public/brand',
+        'app', 'config', 'database', 'dist', 'lang', 'resources', 'routes', 'stubs', 'public/brand',
     ]);
 
     $files = Finder::create()->files()->in($folders)

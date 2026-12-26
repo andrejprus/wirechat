@@ -19,7 +19,7 @@ class Admin extends Authenticatable implements WirechatUser
     /**
      * The attributes that are mass assignable.
      *
-     * @var array<int, string>
+     * @var list<string>
      */
     #[\Override]
     protected $fillable = [
@@ -31,7 +31,7 @@ class Admin extends Authenticatable implements WirechatUser
     /**
      * The attributes that should be hidden for serialization.
      *
-     * @var array<int, string>
+     * @var list<string>
      */
     #[\Override]
     protected $hidden = [

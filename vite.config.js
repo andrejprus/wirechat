@@ -9,7 +9,7 @@ export default defineConfig({
     css: {
         // Runs after Sass. The @tailwindcss/vite plugin only reads .css files.
         postcss: {
-            plugins: [tailwindcss({ base: fileURLToPath(new URL('./resources/app/', import.meta.url)) })],
+            plugins: [tailwindcss({ base: fileURLToPath(new URL('./app/views/', import.meta.url)) })],
         },
     },
     build: {

@@ -1,12 +1,18 @@
 <?php
 
-test('wirechat translations are published', function () {
-    // Define the expected path
-    $expectedPath = lang_path('vendor/wirechat/en/validation.php');
+test('wirechat translations are published without application messages', function () {
+    wirechat_create_filesystem_sandbox();
 
-    // Run the artisan command to publish translations
-    $this->artisan('vendor:publish', ['--tag' => 'wirechat-translations', '--force' => true]);
+    $this->artisan('vendor:publish', ['--tag' => 'wirechat-translations', '--force' => true])
+        ->assertSuccessful();
 
-    // Assert that the translation file exists after publishing
-    expect(file_exists($expectedPath))->toBeTrue();
+    foreach (['de', 'en', 'fr', 'lt', 'ru', 'tr'] as $locale) {
+        foreach (['chat', 'chats', 'errors', 'new', 'pages', 'validation', 'widgets'] as $group) {
+            $path = "{$locale}/{$group}.php";
+            expect(require lang_path('vendor/wirechat/'.$path))->toBe(require __DIR__.'/../../../lang/'.$path);
+        }
+
+        expect(lang_path("vendor/wirechat/{$locale}/auth.php"))->not->toBeFile()
+            ->and(lang_path("vendor/wirechat/{$locale}.json"))->not->toBeFile();
+    }
 });

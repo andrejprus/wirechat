@@ -1,6 +1,6 @@
 
 @source '../views/**/*.blade.php';
-@source '../../src/Livewire/**/*.php';
+@source '../../app/Livewire/**/*.php';
 
 @theme inline {
     --color-primary-50: var(--wc-primary-50);

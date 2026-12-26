@@ -86,7 +86,9 @@ Thank you for considering contributing to WireChat! You can find out more on how
 
 ### Local development
 
-Wirechat is a Laravel package, so contributors should work from a fork and keep each change on a focused branch:
+Never create new Git branches or worktrees. Keep development, reviews and verification in the current branch and worktree.
+
+For a first installation, run the following commands.
 
 ```bash
 git clone https://github.com/YOUR-USERNAME/wirechat.git
@@ -100,13 +102,17 @@ php artisan storage:link
 npm ci && npm run build
 ```
 
-The repository root is a Laravel application around the package (`src/`), used for local development; Orchestra Testbench runs the automated tests without it. The application is not part of the distributed package.
+The package (`Wirechat\Wirechat\`) and local Laravel application (`App\`) share `app/`. Composer distributes the package classes and helpers. Orchestra Testbench runs the automated tests with its own application and database.
+
+Package views live in `resources/views/`. The sign-in pages and local settings override live in `app/views/`. Both use `lang/`, where the application owns `<locale>/auth.php` and the JSON catalogs. The `wirechat-translations` tag publishes only the package groups.
+
+After updating an existing checkout to this layout, run `composer dump-autoload`, `php artisan view:clear` and `npm run build` from the repository root.
 
 Serve `public/` with a web server, or run `php artisan serve` after setting `APP_URL=http://127.0.0.1:8000` and `SESSION_SECURE_COOKIE=false` in `.env`. Realtime updates need `BROADCAST_CONNECTION=reverb` with your own `REVERB_APP_*` values in `.env` (before `npm run build`), `php artisan reverb:start` and a web server that proxies `/app/` to it (the Echo client in `resources/js/app.js` connects to port 443). Without that, messages appear after a reload.
 
 Let the web server compress `application/json` (nginx: `gzip_types application/json;`), or the Livewire responses travel uncompressed. See [`docs/livewire/HOSTING.md`](docs/livewire/HOSTING.md), also for the upload limits.
 
-Sign-in, registration and password reset are always on. Before exposing the application beyond your machine, set `APP_ENV=production` and `APP_DEBUG=false`, use your own Reverb secret and remove any seeded accounts. Registration is open and does not verify email addresses, and signed-in users can search all others and see their addresses.
+Sign-in, registration and password reset are always on. New users must verify their email before opening chat. Before exposing the application beyond your machine, set `APP_ENV=production` and `APP_DEBUG=false`, use your own Reverb secret and remove any seeded accounts.
 
 Before opening a pull request, run the checks that match your change:
 

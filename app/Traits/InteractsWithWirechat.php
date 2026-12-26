@@ -48,7 +48,7 @@ trait InteractsWithWirechat
     /**
      * Establishes a relationship between the user and conversations.
      *
-     * @return MorphToMany<Conversation, static>
+     * @return MorphToMany<Conversation, $this>
      */
     public function conversations()
     {
@@ -62,7 +62,7 @@ trait InteractsWithWirechat
     }
 
     /**
-     * @return MorphOne<Setting, static>
+     * @return MorphOne<Setting, $this>
      */
     public function wirechatSettings(): MorphOne
     {
@@ -72,7 +72,7 @@ trait InteractsWithWirechat
     /**
      * Creates a private conversation with another participant and adds participants.
      *
-     * @param  Model  $participant  The participant to create a conversation with
+     * @param  Model  $peer  The participant to create a conversation with
      * @param  string|null  $message  The initial message (optional)
      */
     public function createConversationWith(Model $peer, ?string $message = null): ?Conversation
@@ -384,9 +384,8 @@ trait InteractsWithWirechat
                                         ->where('participantable_id', $peerId);
                                 });
                         })
-                        ->orWhereHas('messageRequests', function ($requestQuery) use ($authType, $authId, $peerType, $peerId, $lock) {
+                        ->orWhereHas('pendingMessageRequests', function ($requestQuery) use ($authType, $authId, $peerType, $peerId, $lock) {
                             $lock($requestQuery)
-                                ->pending()
                                 ->where(function ($pairQuery) use ($authType, $authId, $peerType, $peerId) {
                                     $pairQuery
                                         ->where(function ($forward) use ($authType, $authId, $peerType, $peerId) {

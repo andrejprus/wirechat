@@ -13,6 +13,9 @@ use Wirechat\Wirechat\Contracts\WirechatUser;
 use Wirechat\Wirechat\Panel;
 use Wirechat\Wirechat\Traits\InteractsWithWirechat;
 
+/**
+ * @property string $email
+ */
 class User extends Authenticatable implements MustVerifyEmail, WirechatUser
 {
     use HasFactory, Notifiable;
@@ -26,7 +29,7 @@ class User extends Authenticatable implements MustVerifyEmail, WirechatUser
     /**
      * The attributes that are mass assignable.
      *
-     * @var array<int, string>
+     * @var list<string>
      */
     #[\Override]
     protected $fillable = [
@@ -39,7 +42,7 @@ class User extends Authenticatable implements MustVerifyEmail, WirechatUser
      * The attributes that should be hidden for serialization. The email address
      * is hidden too: other people must not receive it.
      *
-     * @var array<int, string>
+     * @var list<string>
      */
     #[\Override]
     protected $hidden = [

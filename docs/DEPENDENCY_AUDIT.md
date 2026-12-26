@@ -33,11 +33,11 @@ Upgrade Guide не понадобились: ни одна прямая зави
 
 ## Объявленные и используемые зависимости
 
-Проверены имена классов и вызовы функций в `src/`, `config/wirechat.php`, `database/migrations/`, `routes/web.php`, `routes/channels.php`, `resources/views/`, `lang/`, `stubs/`.
+Проверены имена классов и вызовы функций в `app/`, `config/wirechat.php`, `database/migrations/`, `routes/web.php`, `routes/channels.php`, `resources/views/`, `lang/`, `stubs/`.
 
 - Все `Illuminate\*` покрыты `laravel/framework`, `Livewire\*` - `livewire/livewire`, `Laravel\Prompts` - `laravel/prompts`.
 - Напрямую используются, но приходят через `require` самого `laravel/framework`: `nesbot/carbon`, `psr/container`, `laravel/serializable-closure`, `symfony/http-foundation`, `symfony/http-kernel`, `symfony/mime`, `symfony/process`, `symfony/var-dumper` (только закомментированные вызовы `dd()`). Отдельно они не объявлены: так принято в пакетах для Laravel, и лишние ограничения версий не нужны.
-- `Pusher\*` в `src/Jobs/Support/QueueFailure.php` используется только в `instanceof`. Без `pusher/pusher-php-server` код работает, поэтому пакет не объявлен обязательным.
+- `Pusher\*` в `app/Jobs/Support/QueueFailure.php` используется только в `instanceof`. Без `pusher/pusher-php-server` код работает, поэтому пакет не объявлен обязательным.
 - Расширения PHP: `ctype`, `filter`, `hash`, `mbstring`, `openssl` требует `laravel/framework`. `zlib` (сжатие при шифровании) необязателен: код проверяет наличие функций.
 - Недостающих обязательных зависимостей и неиспользуемых прямых зависимостей не найдено.
 - npm: все 9 пакетов из `package.json` используются сборкой или демо-приложением.

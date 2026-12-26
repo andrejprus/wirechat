@@ -128,5 +128,5 @@ it('translates the error for group info on a private chat', function () {
         ->assertStatus(403);
 
     expect(__('wirechat::chat.group.info.messages.invalid_conversation_type_error'))->toBe('Only group conversations allowed');
-    expect(file_get_contents(__DIR__.'/../../src/Livewire/Chat/Group/Info.php'))->not->toContain('chat.info.group.messages');
+    expect(file_get_contents(__DIR__.'/../../app/Livewire/Chat/Group/Info.php'))->not->toContain('chat.info.group.messages');
 });

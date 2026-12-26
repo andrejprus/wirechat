@@ -16,7 +16,11 @@ test('nothing the container calls relies on an object being built for a nullable
     $offenders = [];
 
     foreach (['Livewire', 'Jobs', 'Console', 'Http/Controllers', 'Middleware'] as $directory) {
-        foreach (File::allFiles(dirname(__DIR__, 3).'/src/'.$directory) as $file) {
+        foreach (File::allFiles(dirname(__DIR__, 3).'/app/'.$directory) as $file) {
+            if (! str_contains($file->getContents(), 'namespace Wirechat\\Wirechat\\')) {
+                continue;
+            }
+
             $class = 'Wirechat\\Wirechat\\'.str_replace(['/', '.php'], ['\\', ''], $directory.'/'.$file->getRelativePathname());
 
             if (! class_exists($class)) {
@@ -27,7 +31,7 @@ test('nothing the container calls relies on an object being built for a nullable
 
             foreach ((new ReflectionClass($class))->getMethods(ReflectionMethod::IS_PUBLIC) as $method) {
                 // Methods of the package only, not those of framework traits.
-                if (! str_starts_with((string) $method->getFileName(), dirname(__DIR__, 3).'/src/')) {
+                if (! str_starts_with((string) $method->getFileName(), dirname(__DIR__, 3).'/app/')) {
                     continue;
                 }
 

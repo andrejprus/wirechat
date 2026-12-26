@@ -10,6 +10,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Source and resource paths
+
+- Package PHP files moved from `src/` directly to `app/`. The namespace is still `Wirechat\Wirechat\`. Local application templates moved to `app/views/` and their translations joined `lang/`.
+- The existing `wirechat::` and `app::` keys still resolve. Package archives and the `wirechat-translations` tag exclude the local auth and mail catalogs.
+- In an existing checkout, run `composer dump-autoload`, `php artisan view:clear` and `npm run build` to refresh generated paths and styles.
+
 ### Last message and unread counts
 - The preview of a chat and of a message request is the newest message of its history, by `created_at` and then by key. It was the message with the highest key, so imported older messages could take its place. `Conversation::lastMessage()` follows the same order; reading it lazily on a very long chat costs about twice as much as before.
 - The chat list and message requests find that message by looking backwards from the newest one instead of reading the whole history. New: `Conversation::scopeWithLastMessageId()` and `Conversation::loadLastMessages()`. An application model that overrides `lastMessage()` has its relation loaded as before.
@@ -239,7 +245,7 @@ php artisan migrate
 - A subclass that overrides a download method needs its own `#[Renderless]`, and one that relied on a re-render after a download no longer gets it.
 
 ### Repository layout (contributors)
-- The `workbench/` folder is gone: the repository root is now a runnable Laravel application around the package, which stays in `src/`. The application is not part of the distribution archive and nothing of it is published.
+- The `workbench/` folder is gone. The repository root runs a Laravel application around the package. The application is excluded from distribution archives and publication.
 - Old to new: `workbench/app` to `app` (namespace `App\`; `WorkbenchServiceProvider` is now `DemoServiceProvider`), `workbench/routes/web.php` to `routes/app.php`, `workbench/resources/views` and `workbench/lang` to `resources/demo/`, `workbench/resources/css/app.scss` to `resources/css/demo.scss`, `workbench/database/migrations` to `database/demo-migrations`, `workbench/scripts` to `scripts`. `package.json` and `vite.config.js` are in the root.
 - `vendor/bin/testbench serve` and `composer build` are gone; use `php artisan`.
 - The demo reads `WIRECHAT_DEMO` through `config/demo.php` (not distributed), so `php artisan config:cache` no longer switches it off.

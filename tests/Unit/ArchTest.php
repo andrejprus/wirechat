@@ -80,7 +80,7 @@ it('keeps PHP blocks out of the blade views', function () {
 
     $root = dirname(__DIR__, 2);
 
-    foreach (Finder::create()->files()->in([$root.'/resources/views', $root.'/resources/app/views'])->name('*.blade.php') as $view) {
+    foreach (Finder::create()->files()->in([$root.'/resources/views', $root.'/app/views'])->name('*.blade.php') as $view) {
         if (preg_match('/@(?:end)?php\b|<\?(?:php|=)/', $view->getContents()) === 1) {
             $violations[] = str_replace($root.'/', '', $view->getPathname());
         }

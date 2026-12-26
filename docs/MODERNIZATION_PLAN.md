@@ -17,8 +17,8 @@ applications, so every change here had to keep them.
 
 ## Decisions
 
-**Package, not application.** No application layer (`App\Actions`, `App\View\Components`)
-was introduced into `src/`. The demo in the repository root is not part of the package.
+**Package boundary.** Package classes and local application classes share `app/`.
+Only the `Wirechat\Wirechat\` classes and helpers ship with the package.
 
 **`wirechat::` components, not `x-ui.`.** The package already registers its components
 under `wirechat::`. A second namespace would collide with components of host applications
@@ -39,7 +39,7 @@ view, which the composer always sets (it is also a public property and may be st
 
 **Anonymous components stay anonymous.** Their former `@php` blocks became `@class`,
 `match` and `Support\MediaFrame`. Class strings stay in Blade, because Tailwind does not
-scan `src/View` or `src/Support`.
+scan `app/View` or `app/Support`.
 
 **SCSS kept.** Moving to SCSS was an explicit earlier requirement. The package file stays
 valid plain CSS so that applications can import it from `app.css`.

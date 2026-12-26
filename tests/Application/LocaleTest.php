@@ -83,7 +83,7 @@ it('has the choice in the chat settings', function () {
 });
 
 it('has the same application strings in every language', function () {
-    $keys = fn (string $locale): array => array_keys(Arr::dot(require __DIR__."/../../resources/app/lang/$locale/auth.php"));
+    $keys = fn (string $locale): array => array_keys(Arr::dot(require __DIR__."/../../lang/$locale/auth.php"));
 
     foreach (['de', 'fr', 'tr', 'ru', 'lt'] as $locale) {
         expect(array_diff($keys('en'), $keys($locale)))->toBe([], $locale);

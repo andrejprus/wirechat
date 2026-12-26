@@ -45,19 +45,19 @@ Behaviour changes and deprecations:
 - No `setUpdateRoute`, `setScriptRoute`, `forceAssetInjection` or `addPersistentMiddleware` calls.
 
 Defaults that interact with the package:
-- `temporary_file_upload.rules` = null, meaning `required|file|max:12288`. Panel defaults are also 12288 (`src/Panel/Concerns/HasAttachments.php:19,23`), so they match. A host that raises `mediaMaxUploadSize()`/`fileMaxUploadSize()` above 12288 is still stopped by Livewire's rule unless it changes that config too. Worth documenting.
+- `temporary_file_upload.rules` = null, meaning `required|file|max:12288`. Panel defaults are also 12288 (`app/Panel/Concerns/HasAttachments.php:19,23`), so they match. A host that raises `mediaMaxUploadSize()`/`fileMaxUploadSize()` above 12288 is still stopped by Livewire's rule unless it changes that config too. Worth documenting.
 - `temporary_file_upload.middleware` = `throttle:60,1`; panel `maxUploads` is 10.
 - `payload.max_size` 1 MB, `max_calls` 50, `max_components` 200, `max_nesting_depth` 10. The chat snapshot grows with `loadedMessages`, so the size of a long chat's request should be measured (not measured here).
 - `inject_assets` true; the package layout also writes `@livewireStyles`/`@livewireScripts` (`resources/views/layouts/app.blade.php`).
 - `navigate.show_progress_bar` true, `#2299dd` (not the panel's primary colour; host setting).
 - `csp_safe` false, `release_token` 'a', `smart_wire_keys` true, `inject_morph_markers` true, `legacy_model_binding` false, `pagination_theme` tailwind (no `links()` call here).
-- `component_layout` `layouts::app`: not relied on; pages call `->layout($panel->getLayout())` (`src/Livewire/Pages/Chats.php:18`, `Chat.php:36`).
+- `component_layout` `layouts::app`: not relied on; pages call `->layout($panel->getLayout())` (`app/Livewire/Pages/Chats.php:18`, `Chat.php:36`).
 
 ## 3. Component formats
 
 - Class-based components
   - Supported: yes (`V/src/Component.php`, `V/src/Finder/Finder.php`).
-  - Used: all components in `src/Livewire`, registered by alias in `src/WirechatServiceProvider.php:228-278`.
+  - Used: all components in `app/Livewire`, registered by alias in `app/WirechatServiceProvider.php:228-278`.
   - Adopt: keep. Aliases and classes are public API and hosts extend them (`tests/Feature/HostOverrideTest.php`).
 - Single-file (SFC) and multi-file (MFC)
   - Supported: yes (`V/src/Compiler`, `V/src/Features/SupportSingleAndMultiFileComponents`).
@@ -81,7 +81,7 @@ All classes are in `V/src/Attributes`, implemented by `V/src/Features/*/Base*.ph
 
 - `#[Locked]`
   - Supported: yes (`SupportLockedProperties`).
-  - Used: 73 places across `src/Livewire` (Chat.php:76-144, Members, Requests, Send, Widgets/Wirechat and others).
+  - Used: 73 places across `app/Livewire` (Chat.php:76-144, Members, Requests, Send, Widgets/Wirechat and others).
   - Adopt: already in use. Unlocked state that looks server-owned: `Chat::$hasPendingOutgoingMessageRequest` (`Chat.php:142`; only read to show a notice at `footer.blade.php:46`, recomputed in `syncMessageRequestState()` `Chat.php:1799-1810`, so tampering affects only the sender's own notice); `Chat::$paginate_var`, `$canLoadMore/Older/Newer`, cursor properties (`Chat.php:99-115`), `Chats` cursors, `Permissions::$group` (guarded by the `updating` hook at `Permissions.php:65`). No exploit was tested.
 - `#[On]`
   - Supported: yes (`SupportEvents`), including `{property}` placeholders in names.

@@ -4,10 +4,23 @@
     "license": "MIT",
     "autoload": {
         "psr-4": {
-            "Wirechat\\Wirechat\\": "src/"
+            "Wirechat\\Wirechat\\": "app/"
         },
         "files": [
-            "src/Support/helpers.php"
+            "app/Support/helpers.php"
+        ],
+        "exclude-from-classmap": [
+            "/app/Application.php",
+            "/app/Broadcasting/",
+            "/app/Http/Controllers/Auth/",
+            "/app/Http/Middleware/",
+            "/app/Http/Requests/Auth/",
+            "/app/Models/Admin.php",
+            "/app/Models/User.php",
+            "/app/Providers/",
+            "/app/View/Composers/Auth*.php",
+            "/app/View/Composers/LocaleSelector.php",
+            "/app/views/"
         ]
     },
     "autoload-dev": {
@@ -17,7 +30,13 @@
             "App\\": "app/",
             "Database\\Factories\\": "database/factories/",
             "Database\\Seeders\\": "database/seeders/"
-        }
+        },
+        "files": [
+            "bootstrap/autoload.php"
+        ],
+        "exclude-from-classmap": [
+            "/tests/**/*Test.php"
+        ]
     },
     "authors": [
         {

@@ -6,7 +6,18 @@
 
 # The application around the package. Only the package is distributed.
 /.env.example export-ignore
-/app export-ignore
+/app/.DS_Store export-ignore
+/app/Application.php export-ignore
+/app/Broadcasting export-ignore
+/app/Http/Controllers/Auth export-ignore
+/app/Http/Middleware export-ignore
+/app/Http/Requests/Auth export-ignore
+/app/Models/Admin.php export-ignore
+/app/Models/User.php export-ignore
+/app/Providers export-ignore
+/app/View/Composers/Auth*.php export-ignore
+/app/View/Composers/LocaleSelector.php export-ignore
+/app/views export-ignore
 /artisan export-ignore
 /bootstrap export-ignore
 /config/admin.php export-ignore
@@ -16,10 +27,11 @@
 /database/factories/UserFactory.php export-ignore
 /database/package-factories export-ignore
 /database/seeders/DatabaseSeeder.php export-ignore
+/lang/*.json export-ignore
+/lang/*/auth.php export-ignore
 /package.json export-ignore
 /package-lock.json export-ignore
 /resources/css/application.scss export-ignore
-/resources/app export-ignore
 /resources/js export-ignore
 /routes/app.php export-ignore
 /routes/console.php export-ignore

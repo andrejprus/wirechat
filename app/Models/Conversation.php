@@ -59,7 +59,6 @@ use Wirechat\Wirechat\Traits\Actionable;
  * @method static Builder|Conversation withoutCleared()
  * @method static \Illuminate\Database\Eloquent\Builder<static> withoutDeleted()
  * @method static \Illuminate\Database\Eloquent\Builder<static> withoutBlanks()
- * @method \Illuminate\Database\Eloquent\Relations\HasOne group()
  */
 class Conversation extends Model
 {
@@ -1332,10 +1331,7 @@ class Conversation extends Model
     }
 
     /**
-     * ------------------------------------------
-     *  ROOM CONFIGURATION
-     *
-     * -------------------------------------------
+     * @return HasOne<Group, $this>
      */
     public function group()
     {

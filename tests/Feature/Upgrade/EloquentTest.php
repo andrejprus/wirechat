@@ -12,7 +12,11 @@ test('every package model boots without creating an instance of itself', functio
     Model::clearBootedModels();
     $models = [];
 
-    foreach (File::files(dirname(__DIR__, 3).'/src/Models') as $file) {
+    foreach (File::files(dirname(__DIR__, 3).'/app/Models') as $file) {
+        if (! str_contains($file->getContents(), 'namespace Wirechat\\Wirechat\\Models;')) {
+            continue;
+        }
+
         $class = 'Wirechat\\Wirechat\\Models\\'.$file->getFilenameWithoutExtension();
 
         if (is_subclass_of($class, Model::class)) {

@@ -35,7 +35,7 @@ The docs commit that last changed this file is not in the table.
 ## State of this pass (from `f4b9054`)
 
 - [x] Directives resolved per request
-- [x] No `@php` in `resources/views` or `resources/demo/views`
+- [x] No `@php` in `resources/views` or `app/views`
 - [x] Repeated markup extracted
 - [x] Dead CSS variables removed
 - [x] Documentation and re-measurement

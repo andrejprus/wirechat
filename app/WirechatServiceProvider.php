@@ -117,10 +117,14 @@ class WirechatServiceProvider extends ServiceProvider
                 __DIR__.'/../dist' => public_path('vendor/wirechat'),
             ], ['wirechat-assets', 'laravel-assets']);
 
-            // Publish language files
-            $this->publishes([
-                __DIR__.'/../lang' => lang_path('vendor/wirechat'),
-            ], 'wirechat-translations');
+            // The local application also keeps its auth strings and JSON files in lang/.
+            $translations = [];
+            foreach (glob(__DIR__.'/../lang/*/*.php') ?: [] as $file) {
+                if (basename($file) !== 'auth.php') {
+                    $translations[$file] = lang_path('vendor/wirechat/'.basename(dirname($file)).'/'.basename($file));
+                }
+            }
+            $this->publishes($translations, 'wirechat-translations');
 
             // publish config
             $this->publishes([

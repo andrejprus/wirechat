@@ -25,17 +25,17 @@ class AuthServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $root = dirname(__DIR__, 2);
-        $resources = $root.'/resources/app';
+        $views = $root.'/app/views';
 
-        $this->loadTranslationsFrom($resources.'/lang', 'app');
-        $this->loadJsonTranslationsFrom($resources.'/lang');
-        $this->loadViewsFrom($resources.'/views', 'app');
+        $this->loadTranslationsFrom($root.'/lang', 'app');
+        $this->loadJsonTranslationsFrom($root.'/lang');
+        $this->loadViewsFrom($views, 'app');
         View::composer('app::auth.field', AuthField::class);
         View::composer('app::auth.icon', AuthIcon::class);
         View::composer('app::auth.locale', LocaleSelector::class);
 
         // Adds "Log out" to the chat settings drawer without changing the package.
-        View::getFinder()->prependNamespace('wirechat', $resources.'/views/overrides');
+        View::getFinder()->prependNamespace('wirechat', $views.'/overrides');
         View::addNamespace('wirechat-package', $root.'/resources/views');
 
         $kernel = $this->app->make(Kernel::class);

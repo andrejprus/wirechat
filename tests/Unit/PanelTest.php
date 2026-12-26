@@ -162,7 +162,7 @@ test('wirechat notifications enabled follows panel web push setting', function (
 });
 
 test('primary utility theme is mapped to the provider palette tokens', function () {
-    $providerContents = file_get_contents(__DIR__.'/../../src/WirechatServiceProvider.php');
+    $providerContents = file_get_contents(__DIR__.'/../../app/WirechatServiceProvider.php');
     $cssContents = file_get_contents(__DIR__.'/../../resources/css/app.scss');
 
     expect($providerContents)

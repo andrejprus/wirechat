@@ -8,11 +8,16 @@
 use App\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Foundation\Console\Kernel;
 
 require_once __DIR__.'/autoload.php';
 
+// The provider registers the package commands. Scanning this shared folder
+// again would load them as App\Console\Commands.
+Kernel::alwaysUseDiscoveredCommands(static fn (): array => []);
+
 // routes/web.php and routes/channels.php belong to the package, which loads them itself.
-$app = Application::configure(basePath: dirname(__DIR__))
+return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
         web: __DIR__.'/../routes/app.php',
         commands: __DIR__.'/../routes/console.php',
@@ -23,8 +28,3 @@ $app = Application::configure(basePath: dirname(__DIR__))
     ->withExceptions(function (Exceptions $exceptions): void {
         //
     })->create();
-
-// lang/ holds the package's translations, not the application's.
-$app->useLangPath(dirname(__DIR__).'/resources/app/lang');
-
-return $app;

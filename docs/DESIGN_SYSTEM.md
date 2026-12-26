@@ -64,4 +64,4 @@ Host applications may use these; do not rename or remove them.
 - Use only variables that exist: Tailwind 4 has `--spacing` (a unit), not `--spacing-2`.
 - No Sass syntax in `app.scss`.
 - Run `npm run build` after view or CSS changes (Tailwind scans `resources/views` and
-  `src/Livewire`; class strings elsewhere are not generated).
+  `app/Livewire` for the package, plus `app/views` for the application).

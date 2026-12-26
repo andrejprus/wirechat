@@ -49,6 +49,6 @@ group, or copies text: `open-modal`, `close-modal`, `open-chat-drawer`,
 
 ## Partials and their composers
 
-The variables of these views are prepared in `src/View/Composers`:
+The variables of these views are prepared in `app/View/Composers`:
 `chat.partials.{body, message, image, file, group-invite, header, footer}` and
 `chats.partials.{header, list}`. A published copy keeps receiving them.

@@ -18,6 +18,8 @@
 - Follow-up: move everything out of `workbench/` into the repository root.
 - Follow-up: fail permanent errors in queued work at once and retry temporary ones (`FailOnException`, https://laravel-news.com/laravel-fail-queued-notifications).
 - Follow-up: use the Form Request model helpers (https://laravel-news.com/laravel-form-request-model-helpers).
+- 2026-12-26 — “objedini resources/app/lang v /lang”, “perenesi vsio iz /resources/app v /app”, “perenesi vsio iz /src v /app i udali /src” (repeated), “prodolzaj drugije vse raboty”.
+- 2026-12-26 — “sdelaj pravilo nikogda ne sozdavat novye branchs i worktreees”.
 
 ## Acceptance criteria
 
@@ -31,12 +33,16 @@
 - [x] Security audit findings fixed; the package fixes have tests in `tests/Feature/Security/`. Behaviour changes are listed in `CHANGELOG.md`.
 - [x] Stylesheets are SCSS (`resources/css/app.scss`, `resources/css/application.scss`); the built rules match the former CSS build. Breaking for apps that import the old `app.css` (see `CHANGELOG.md`).
 - [x] Logo in the application (`public/brand/`): chat list header, sign-in pages, favicon. The package's default look has no logo.
-- [x] Icons in the sign-in forms (`resources/app/views/auth/`).
+- [x] Icons in the sign-in forms (`app/views/auth/`).
 - [x] Alignment audit fixes, including widget container queries.
 - [x] Components and views reviewed against the Livewire 4 docs and upgrade guide: listeners use `#[On]`, description autosave on blur restored.
 - [x] Queued jobs fail permanent errors on the first attempt and retry temporary ones; tests run a real database queue worker (`tests/Feature/Queue/`). Queued broadcast events only retry: Laravel's `BroadcastEvent` cannot be failed by `FailOnException`.
-- [x] HTTP input goes through Form Requests (`src/Http/Requests`, `app/Http/Requests/Auth`); the attachment route uses `modelOrFail()`. Response codes are unchanged (`tests/Feature/Requests/`).
+- [x] HTTP input goes through Form Requests (`app/Http/Requests`, `app/Http/Requests/Auth`); the attachment route uses `modelOrFail()`. Response codes are unchanged (`tests/Feature/Requests/`).
 - [x] A signed-in non-member gets 404 for an existing attachment, the same answer as for a missing one, so ids do not show which exist (`tests/Feature/Requests/AttachmentRequestTest.php`).
+- [ ] Move package sources directly into `app/`, remove `src/` and retain the public PHP namespace, commands and package exports.
+- [ ] Merge the application's translations into `lang/` in every locale and keep the published translation set limited to the package.
+- [ ] Move the remaining application views into `app/views/`, remove `resources/app/` and verify authentication, the settings override and the asset build.
+- [ ] Record the rule against creating branches and Git worktrees in the Codex defaults and project guidance, including verification and delegated work.
 
 ## Stylesheets
 
@@ -50,7 +56,7 @@ Done. The application runs at https://wirechat.test on a SQLite file.
 ## How it is served
 
 - EnvKit site `wirechat` (type detected, web root `public/`, PHP 8.6.0 for this site only). The package needs PHP 8.6, Laravel 13 and Livewire 4.
-- `public/index.php` boots the Laravel application in the repository root (`bootstrap/app.php`); the package is in `src/`. No `artisan serve` process or port under EnvKit.
+- `public/index.php` boots the Laravel application in the repository root (`bootstrap/app.php`); the package and application share `app/`. No `artisan serve` process or port under EnvKit.
 - `.env` (git-ignored, template `.env.example`) holds the application settings and key. The tests do not load it.
 - Database: `database/database.sqlite` (git-ignored). Uploads: `storage/app/public`.
 - Sign-in: https://wirechat.test/login (guests are sent there). Seeded users (local only) `alice@`, `bob@`, `carol@`, `dave@`, `sam@example.test`, password `password`; a database seeded before 2026-12-25 keeps its earlier accounts. "Log out" is at the bottom of the chat settings drawer. Use separate browser profiles for two users at once.
@@ -247,6 +253,6 @@ In EnvKit: add the project folder as site `wirechat` and set its PHP version to 
 
 ## Custom casts (2026-12-25)
 
-- [x] `typed_data` / `typed_meta` value objects (`src/Casts/AsTypedColumn.php`) on Setting, Attachment, Message, MessageRequest, JoinRequest. Raw columns stay arrays. See `CHANGELOG.md`.
+- [x] `typed_data` / `typed_meta` value objects (`app/Casts/AsTypedColumn.php`) on Setting, Attachment, Message, MessageRequest, JoinRequest. Raw columns stay arrays. See `CHANGELOG.md`.
 - No cast: `meta` of Conversation, Group, Participant, Invite (nothing in the package reads or writes it: host data); `Action.data` (plain string column, never written by the package); MessageReaction (no JSON). The article's phone and address casts have no matching data here.
 - Seen, not changed (same at the previous commit): saving a message turns `meta` of `null`, `{}` or broken JSON into SQL NULL; a message whose `meta` is a JSON number or string throws a TypeError on save and on reading `body`.

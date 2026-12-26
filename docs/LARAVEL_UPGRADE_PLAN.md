@@ -93,7 +93,7 @@
 
 | № | Задача | Где |
 |---|---|---|
-| T1 | **Сделано.** Отсечка старше 60 секунд в `NotifyParticipants` работает; тесты по обе стороны границы - `tests/Feature/Upgrade/DatesTest.php`. Изменение поведения описано в `CHANGELOG.md`. | `src/Jobs/NotifyParticipants.php` |
+| T1 | **Сделано.** Отсечка старше 60 секунд в `NotifyParticipants` работает; тесты по обе стороны границы - `tests/Feature/Upgrade/DatesTest.php`. Изменение поведения описано в `CHANGELOG.md`. | `app/Jobs/NotifyParticipants.php` |
 | T2 | Написать инструкцию обновления для приложений (порядок ниже, в «Последовательности миграции»). | `README.md` или `UPGRADE.md` |
 | T3 | **Сделано.** 6 ошибок PHPStan исправлены уточнением типов, без `ignore` и baseline; два неиспользуемых `ignoreErrors` удалены из `phpstan.neon`. Pint проходит. | |
 | T4 | Прогнать тесты на MariaDB и PostgreSQL, запустить `MySqlConversationSnapshotTest`. | `tests/TestCase.php` жёстко задаёт SQLite |
@@ -140,7 +140,7 @@
 | Имена polymorphic pivot | нет | своих pivot-классов нет, таблица задана явно (`EloquentTest`) |
 | Сериализация коллекций с отношениями | нет | задания и события принимают отдельные модели |
 | HTTP Client `throw`/`throwIf` | нет | своих Response-классов нет |
-| Тема письма сброса пароля | да (демо), сделано | `resources/demo/lang`; пакет писем не шлёт |
+| Тема письма сброса пароля | да (демо), сделано | `lang/`; пакет писем не шлёт |
 | Очередные уведомления и удалённые модели | нет | уведомления пакета не реализуют `ShouldQueue` |
 | `JobAttempted`, `QueueBusy`, контракт `Queue` | нет | не используются |
 | Приоритет доменных маршрутов | нет | `Route::domain()` не используется |
@@ -269,11 +269,11 @@
 
 ### Были уже в `82bb6de`
 
-- PHPStan `property.notFound`: `src/Models/Conversation.php`, `participantable_id` и `participantable_type` (тогда строки 707-708, сейчас 799-800).
+- PHPStan `property.notFound`: `app/Models/Conversation.php`, `participantable_id` и `participantable_type` (тогда строки 707-708, сейчас 799-800).
 - T1: не срабатывает отсечка старых уведомлений в `NotifyParticipants` при Carbon 3. Отдельные уведомления о сообщениях старше минуты всё же отсекаются в `NotifyParticipant.php:85`.
 
 ### Появились после `82bb6de`
 
-- PHPStan `argument.type`: `src/Livewire/Chat/Chat.php:269` и `:743` (есть уже в `adee865`).
-- PHPStan `nullsafe.neverNull`: `src/Policies/GroupPolicy.php:87` и `:92` (есть уже в `adee865`).
+- PHPStan `argument.type`: `app/Livewire/Chat/Chat.php:269` и `:743` (есть уже в `adee865`).
+- PHPStan `nullsafe.neverNull`: `app/Policies/GroupPolicy.php:87` и `:92` (есть уже в `adee865`).
 - Pint: `workbench/routes/web.php` (`fully_qualified_strict_types`, `unary_operator_spaces`, `not_operator_with_successor_space`, `ordered_imports`). Файл изменён между прогонами 15:23 и 15:27 и в таком виде вошёл в `001f1b1`.

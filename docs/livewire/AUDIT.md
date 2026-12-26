@@ -1,6 +1,6 @@
 # Livewire component audit
 
-Audited at commit `20c4713`; items marked **Fixed** or "now" were updated after `59a3c52` (see PROGRESS.md). Other text describes the audited commit. Livewire 4.4.13. 28 concrete components and 2 abstract bases. Paths are under `src/Livewire` and `resources/views/livewire`; tests under `tests/`.
+Audited at commit `20c4713`; items marked **Fixed** or "now" were updated after `59a3c52` (see PROGRESS.md). Other text describes the audited commit. Livewire 4.4.13. 28 concrete components and 2 abstract bases. Paths are under `app/Livewire` and `resources/views/livewire`; tests under `tests/`.
 
 Numbers are in PERFORMANCE.md, events in DEPENDENCIES.md. "Lk" = `#[Locked]`. "Re-render" says whether an action needs one. "Snap" = measured snapshot bytes. Tests listed are files that import the class; this does not show which methods they cover.
 
@@ -8,7 +8,7 @@ Numbers are in PERFORMANCE.md, events in DEPENDENCIES.md. "Lk" = `#[Locked]`. "R
 
 Primary names are in each section. Legacy aliases (public, keep): `wirechat.chat.group.add-members` (AddMembers), `.group.members` (Members), `.group.past-members`, `.group.banned-members`, `.group.link.list`, `.group.invite-link` (Links\Links), `.group.link.create`, `.group.create-invite-link` (Links\Create), `.group.link.show`, `.group.invite-link-details` (Links\Show), `.group.link.send`, `.group.send-invite-link` (Links\Send).
 
-| Component | Name | Class (src/Livewire) | View (resources/views/livewire) |
+| Component | Name | Class (app/Livewire) | View (resources/views/livewire) |
 |---|---|---|---|
 | Past | wirechat.chat.group.members.past | Chat/Group/Members/PastMembers | chat/group/members/past |
 | Banned | wirechat.chat.group.members.banned | Chat/Group/Members/Banned | chat/group/members/banned |

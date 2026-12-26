@@ -230,7 +230,7 @@ it('translates the pages', function (string $locale) {
         get("/{$page}")->assertOk()->assertDontSee('app::auth');
     }
 
-    $keys = fn (string $of) => array_keys(Arr::dot(require __DIR__."/../../../resources/app/lang/{$of}/auth.php"));
+    $keys = fn (string $of) => array_keys(Arr::dot(require __DIR__."/../../../lang/{$of}/auth.php"));
 
     expect($keys($locale))->toBe($keys('en'));
 })->with(['de', 'fr', 'lt', 'ru', 'tr']);
