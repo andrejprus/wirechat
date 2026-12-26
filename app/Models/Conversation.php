@@ -652,7 +652,7 @@ class Conversation extends Model
             return $existingRequest;
         }
 
-        abort_if($this->hasActiveMessageRequest(), 409, 'A message request is already pending for this conversation.');
+        abort_if($this->hasActiveMessageRequest(), 409, __('wirechat::errors.request_pending'));
 
         /** @var MessageRequest $created */
         $created = $this->messageRequests()->create([
