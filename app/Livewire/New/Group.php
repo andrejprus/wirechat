@@ -11,6 +11,7 @@ use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 use Livewire\WithFileUploads;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Http\Resources\WirechatUserResource;
+use Wirechat\Wirechat\Livewire\Concerns\ChecksUploadedPhoto;
 use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
 use Wirechat\Wirechat\Livewire\Concerns\ModalComponent;
 use Wirechat\Wirechat\Livewire\Concerns\ProtectsGroupAddPrivacy;
@@ -26,6 +27,7 @@ use Wirechat\Wirechat\View\Composers\ComponentViewData;
 
 class Group extends ModalComponent
 {
+    use ChecksUploadedPhoto;
     use HasPanel;
     use ProtectsGroupAddPrivacy;
     use RateLimitsActions;
