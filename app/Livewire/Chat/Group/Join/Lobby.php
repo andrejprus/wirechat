@@ -11,6 +11,7 @@ use Wirechat\Wirechat\Livewire\Concerns\ModalComponent;
 use Wirechat\Wirechat\Livewire\Concerns\RateLimitsActions;
 use Wirechat\Wirechat\Livewire\Concerns\ReauthorizesDialog;
 use Wirechat\Wirechat\Livewire\Concerns\ReceivesLiveUpdates;
+use Wirechat\Wirechat\Livewire\Concerns\RechecksLobbyGroup;
 use Wirechat\Wirechat\Livewire\Concerns\Widget;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Group;
@@ -27,6 +28,7 @@ class Lobby extends ModalComponent
     use RateLimitsActions;
     use ReauthorizesDialog;
     use ReceivesLiveUpdates;
+    use RechecksLobbyGroup;
     use Widget;
 
     #[Locked]
@@ -63,6 +65,12 @@ class Lobby extends ModalComponent
         ];
     }
 
+    /**
+     * Empty, for subclasses that call parent::hydrate(). Untyped, so theirs may
+     * be typed or not. The re-check is a trait hook.
+     */
+    public function hydrate() {}
+
     public function mount(): void
     {
         $this->initializePanel($this->panel);
@@ -75,7 +83,7 @@ class Lobby extends ModalComponent
         $this->syncState();
     }
 
-    public function hydrate(): void
+    protected function recheckLobbyGroup(): void
     {
         // Let ReauthorizesDialog distinguish a passive close from a failed join.
         try {
