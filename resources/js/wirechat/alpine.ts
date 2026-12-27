@@ -27,6 +27,12 @@ declare global {
             find(id: string): LivewireChild | undefined;
             dispatch(name: string, detail?: object): void;
             navigate(url: URL | string): void;
+            interceptMessage(callback: (hooks: {
+                onSuccess(handler: (response: { payload: { effects: { redirectUsingNavigate?: boolean } } }) => void): void;
+            }) => void): Stop;
+            interceptRequest?(callback: (hooks: {
+                onRedirect(handler: (redirect: { url: string; preventDefault(): void }) => void): void;
+            }) => void): Stop;
         };
     }
 }

@@ -21,8 +21,9 @@ let depth = 0;
 let page = token();
 let travelling = false;
 let scheduled = false;
-/** A visit that waits until the added entries are gone. */
-let visit: URL | undefined;
+/** Leaving the page waits until the added entries are gone. */
+let next: (() => void) | undefined;
+let watching = false;
 
 function token() {
     return Math.random().toString(36).slice(2);
@@ -66,9 +67,9 @@ function popped(event: PopStateEvent) {
         event.stopImmediatePropagation();
         travelling = false;
         depth = mark?.depth ?? 0;
-        const url = visit;
-        visit = undefined;
-        if (url) window.Livewire.navigate(url);
+        const leave = next;
+        next = undefined;
+        if (leave) leave();
         else sync();
         return;
     }
@@ -88,22 +89,59 @@ function popped(event: PopStateEvent) {
     schedule();
 }
 
-/** Leaving the page from inside a layer: its entries go first, or Back would seem stuck. */
-function leaving(event: Event) {
-    const { url, history } = (event as CustomEvent<{ url: URL; history: boolean }>).detail;
-    if (history || (!depth && !travelling)) return;
+/*
+ * Leaving the page from inside a layer: its entries go first, or Back would
+ * seem stuck. Closing the layer on the way out must not travel by itself, as
+ * that would abort the page that is loading.
+ */
+function leaveFirst(leave: () => void, event: { preventDefault(): void }) {
+    if (!depth && !travelling) return;
 
     event.preventDefault();
-    visit = url;
+    next = leave;
     open.length = 0;
     if (!travelling) travel(-depth);
+}
+
+function navigating(event: Event) {
+    const { url, history } = (event as CustomEvent<{ url: URL; history: boolean }>).detail;
+    if (!history) leaveFirst(() => window.Livewire.navigate(url), event);
+}
+
+function followed(event: Event) {
+    const click = event as MouseEvent;
+    if (click.defaultPrevented || click.button || click.metaKey || click.ctrlKey || click.shiftKey || click.altKey) return;
+
+    const link = (click.target as Element | null)?.closest?.<HTMLAnchorElement>('a[href]');
+    if (!link || link.hasAttribute('download') || !['', '_self'].includes(link.target)
+        || [...link.attributes].some(attribute => attribute.name.startsWith('wire:navigate'))
+        || link.getAttribute('href')?.startsWith('#') || !link.protocol.startsWith('http')) return;
+
+    leaveFirst(() => window.location.assign(link.href), click);
+}
+
+/** A redirect of the server without wire:navigate loads a whole page. */
+function watchRedirects() {
+    if (watching || !window.Livewire?.interceptRequest) return;
+    watching = true;
+    let soft = false;
+    window.Livewire.interceptMessage(({ onSuccess }) => {
+        onSuccess(({ payload }) => { soft = Boolean(payload.effects.redirectUsingNavigate); });
+    });
+    window.Livewire.interceptRequest(({ onRedirect }) => {
+        onRedirect(redirect => {
+            // A soft redirect passes the navigation listener instead.
+            if (!soft) leaveFirst(() => window.location.assign(redirect.url), redirect);
+        });
+    });
 }
 
 if (typeof window !== 'undefined' && window.history && typeof window.addEventListener === 'function'
     && typeof document !== 'undefined') {
     // Capturing runs before Livewire's own handler, which would restore a snapshot.
     window.addEventListener('popstate', popped, true);
-    document.addEventListener('livewire:navigate', leaving);
+    window.addEventListener('click', followed);
+    document.addEventListener('livewire:navigate', navigating);
     document.addEventListener('livewire:navigating', () => { open.length = 0; });
     document.addEventListener('livewire:navigated', () => {
         page = token();
@@ -124,6 +162,7 @@ function handles(element: Element | null | undefined) {
 export function addLayer(element: Element | null | undefined, close: Close): Stop {
     if (!handles(element)) return () => {};
 
+    watchRedirects();
     const layer = { close };
     open.push(layer);
     schedule();
