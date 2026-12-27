@@ -21,6 +21,7 @@ use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Facades\WirechatEncryption;
 use Wirechat\Wirechat\Helpers\Helper;
 use Wirechat\Wirechat\Models\Concerns\HasTypedColumns;
+use Wirechat\Wirechat\Models\Scopes\WithoutRemovedActionScope;
 use Wirechat\Wirechat\Models\Scopes\WithoutRemovedMessages;
 use Wirechat\Wirechat\Panel;
 use Wirechat\Wirechat\Queries\UnreadMessages;
@@ -146,11 +147,16 @@ class Message extends Model
      * Each message belongs to a participant. This allows you to access
      * the participant who sent the message via `$message->participant`.
      *
+     * The author may have left the group or been removed since: what they wrote
+     * stays, under their name, for those who are still members. What the reader
+     * may see is decided by the reader's own membership (WithoutRemovedMessages).
+     *
      * @return BelongsTo<Participant, $this>
      */
     public function participant(): BelongsTo
     {
-        return $this->belongsTo(Wirechat::participantModelClass(), 'participant_id');
+        return $this->belongsTo(Wirechat::participantModelClass(), 'participant_id')
+            ->withoutGlobalScopes(['withoutExited', WithoutRemovedActionScope::class]);
     }
 
     /**
