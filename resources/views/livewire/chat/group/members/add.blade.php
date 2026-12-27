@@ -4,31 +4,27 @@
     <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-2 pb-2 [&>:first-child]:justify-self-start [&>:last-child]:justify-self-end">
 
         <x-wirechat::actions.close-modal>
-        <button type="button" aria-label="{{ __('wirechat::chat.accessibility.back') }}"
+        <x-wirechat::button variant="plain" aria-label="{{ __('wirechat::chat.accessibility.back') }}"
             class="p-2 ml-0 text-gray-600  hover:bg-[var(--wc-light-secondary)] dark:hover:bg-[var(--wc-dark-secondary)] dark:hover:text-white rounded-full hover:text-gray-800">
-            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
-                stroke="currentColor" class=" w-5 h-5">
-                <path stroke-linecap="round" stroke-linejoin="round"
-                    d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18" />
-            </svg>
-        </button>
+            <x-wirechat::icons.grp-arrow-left class="w-5 h-5" />
+        </x-wirechat::button>
         </x-wirechat::actions.close-modal>
 
         <h3 data-wc-dialog-title id="wc-title-{{ $this->getId() }}"  class="text-sm text-center font-semibold "  ><span>{{__('wirechat::chat.group.add_members.heading.label')}} </span> <span class="whitespace-nowrap">{{$newTotalCount}} / {{$maxGroupMembers}}</span></h3>
 
-        <button
+        <x-wirechat::button
+            variant="plain"
             wire:click="save"
             wire:loading.attr="disabled"
             wire:target='save'
-            @disabled(count($selectedMembers)==0)
+            :disabled="count($selectedMembers)==0"
             @class([
                 'p-2 disabled:cursor-not-allowed cursor-pointer disabled:hover:bg-inherit ml-0 text-gray-600 dark:text-gray-300  hover:bg-[var(--wc-light-secondary)] hover:dark:bg-[var(--wc-dark-secondary)] dark:hover:text-white rounded-full hover:text-gray-800',
                 'cursor-not-allowed hover:bg-none dark:hover:bg-inherit hover:bg-inherit  opacity-70'=>count($selectedMembers)==0
-            ])
-            class="">
+            ])>
             <x-wirechat::glyph name="user-plus" />
             {{__('wirechat::chat.group.add_members.actions.save.label')}}
-        </button>
+        </x-wirechat::button>
 
     </div>
 
@@ -106,14 +102,11 @@
                             'cursor-pointer' => ! $isBanned && ! $needsContact,
                         ])>
 
-                        <button type="button"
-                         @if (!$isAlreadyAParticipant && !$isBanned && !$needsContact)
-                         wire:click="toggleMember(@js((string) $user['id']), @js($user['type']))"
-                         aria-pressed="{{ $isSelected ? 'true' : 'false' }}"
-                         @else
-                         disabled aria-disabled="true"
-                         @endif
-
+                        <x-wirechat::button variant="plain"
+                            :wire:click="! $isAlreadyAParticipant && ! $isBanned && ! $needsContact ? 'toggleMember('.json_encode((string) $user['id']).', '.json_encode($user['type']).')' : null"
+                            :aria-pressed="! $isAlreadyAParticipant && ! $isBanned && ! $needsContact ? ($isSelected ? 'true' : 'false') : null"
+                            :disabled="$isAlreadyAParticipant || $isBanned || $needsContact"
+                            :aria-disabled="$isAlreadyAParticipant || $isBanned || $needsContact ? 'true' : null"
                             @class([
                                 'flex gap-2 items-center w-full min-w-0 text-start rounded-lg outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500',
                                 'cursor-not-allowed' => $isBanned || $needsContact,
@@ -147,7 +140,7 @@
                             <div class="ml-auto shrink-0">
                                 <x-wirechat::selection-mark :selected="$isSelected || $isAlreadyAParticipant" />
                             </div>
-                        </button>
+                        </x-wirechat::button>
 
                     </li>
                 @endforeach

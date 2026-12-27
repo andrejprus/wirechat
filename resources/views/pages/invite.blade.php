@@ -22,11 +22,11 @@
             <div class="flex flex-col gap-3 justify-center">
                 <form method="POST" action="{{ $joinUrl }}">
                     @csrf
-                    <button type="submit"
+                    <x-wirechat::button variant="plain" type="submit"
                         class="wc-gradient w-full w-full inline-flex justify-center items-center rounded-xl px-5 py-3 bg-[var(--primary-600)] text-white hover:bg-[var(--primary-700)] transition-all">
                         <x-wirechat::glyph name="next" :mirror="true" />
                         {{ __('wirechat::chat.group.invite_link.page.actions.continue.label') }}
-                    </button>
+                    </x-wirechat::button>
                 </form>
             </div>
         </div>

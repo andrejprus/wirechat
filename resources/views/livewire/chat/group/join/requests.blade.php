@@ -1,11 +1,8 @@
 <div class="min-h-screen w-full bg-[var(--wc-light-primary)] dark:bg-[var(--wc-dark-primary)] text-gray-900 dark:text-white">
     <section class="sticky top-0 z-10 flex items-center gap-3 border-b border-[var(--wc-light-border)] dark:border-[var(--wc-dark-border)] bg-[var(--wc-light-primary)] dark:bg-[var(--wc-dark-primary)] px-4 py-3">
-        <button type="button" aria-label="{{ __('wirechat::chat.accessibility.close') }}" wire:click="$dispatch('closeChatDrawer')" class="cursor-pointer rounded-full p-1.5 transition-colors hover:bg-zinc-100 dark:hover:bg-zinc-800 outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500">
-            <svg class="size-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-            </svg>
-        
-        </button>
+        <x-wirechat::button variant="plain" aria-label="{{ __('wirechat::chat.accessibility.close') }}" wire:click="$dispatch('closeChatDrawer')" class="cursor-pointer rounded-full p-1.5 transition-colors hover:bg-zinc-100 dark:hover:bg-zinc-800 outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500">
+            <x-wirechat::glyph name="x" bare class="size-5" stroke="1.8" />
+        </x-wirechat::button>
         <h3 data-wc-dialog-title id="wc-title-{{ $this->getId() }}" class="text-[15px] font-semibold">{{ __('wirechat::chat.group.join.requests.heading.label') }}</h3>
     </section>
 
@@ -24,25 +21,25 @@
                     </p>
 
                     <div class="flex flex-wrap items-center justify-end gap-2">
-                        <button
-                            type="button"
+                        <x-wirechat::button
+                            variant="plain"
                             wire:click="dismissAll"
                             wire:loading.attr="disabled"
                             wire:confirm="{{ __('wirechat::chat.group.join.requests.actions.dismiss_all.confirmation_message') }}"
                             class="inline-flex disabled:cursor-not-allowed disabled:opacity-80 transition-all text-red-700 dark:text-red-400 items-center justify-center rounded-md px-3 py-2 text-sm font-medium hover:bg-red-50 dark:hover:bg-red-500/10">
                             <x-wirechat::glyph name="x" />
                             {{ __('wirechat::chat.group.join.requests.actions.dismiss_all.label') }}
-                        </button>
+                        </x-wirechat::button>
 
-                        <button
-                            type="button"
+                        <x-wirechat::button
+                            variant="plain"
                             wire:click="approveAll"
                             wire:loading.attr="disabled"
                             wire:confirm="{{ __('wirechat::chat.group.join.requests.actions.approve_all.confirmation_message') }}"
                             class="inline-flex disabled:cursor-not-allowed disabled:opacity-80 transition-all items-center justify-center rounded-md px-3 py-2 text-sm font-medium text-[var(--primary-600)] dark:text-[var(--primary-400)] hover:bg-[var(--wc-light-secondary)] dark:hover:bg-[var(--wc-dark-secondary)]">
                             <x-wirechat::glyph name="check" />
                             {{ __('wirechat::chat.group.join.requests.actions.approve_all.label') }}
-                        </button>
+                        </x-wirechat::button>
                     </div>
 
                 </div>
@@ -74,26 +71,26 @@
 
                         <div class="ml-auto flex shrink-0 items-center gap-2 self-center">
                           
-                            <button
-                                 wire:loading.attr="disabled"
-                                type="button"
-                                wire:click="dismiss(@js($request->id))"
+                            <x-wirechat::button
+                                variant="plain"
+                                wire:loading.attr="disabled"
+                                wire:click="dismiss({{ json_encode($request->id) }})"
                                 class="inline-flex
                                  size-9 items-center disabled:cursor-not-allowed disabled:opacity-80 transition-all justify-center rounded-md text-red-600 hover:bg-red-50 dark:text-red-300 dark:hover:bg-red-500/10"
                                 aria-label="{{ __('wirechat::chat.group.join.requests.actions.dismiss.label') }}"
                                 title="{{ __('wirechat::chat.group.join.requests.actions.dismiss.label') }}">
                                 <x-wirechat::icons.x class="size-5 !text-current dark:!text-current" />
-                            </button>
+                            </x-wirechat::button>
 
-                            <button
-                                type="button"
-                                     wire:loading.attr="disabled"
-                                wire:click="approve(@js($request->id))"
+                            <x-wirechat::button
+                                variant="plain"
+                                wire:loading.attr="disabled"
+                                wire:click="approve({{ json_encode($request->id) }})"
                                 class="inline-flex disabled:cursor-not-allowed disabled:opacity-80 transition-all size-9 items-center justify-center rounded-md text-[var(--primary-700)] hover:bg-[var(--primary-50)] dark:text-[var(--primary-300)] dark:hover:bg-[color-mix(in_srgb,var(--primary-700)_20%,transparent)]"
                                 aria-label="{{ __('wirechat::chat.group.join.requests.actions.approve.label') }}"
                                 title="{{ __('wirechat::chat.group.join.requests.actions.approve.label') }}">
                                 <x-wirechat::icons.check class="size-5 !text-current" />
-                            </button>
+                            </x-wirechat::button>
                         </div>
                     </div>
                 </div>
@@ -106,14 +103,14 @@
 
             @if ($hasMoreRequests)
                 <div class="flex justify-center pt-2">
-                    <button
+                    <x-wirechat::button
+                        variant="plain"
                         wire:loading.attr="disabled"
-                        type="button"
                         wire:click="loadMore"
                         class="inline-flex disabled:cursor-not-allowed disabled:opacity-80 items-center justify-center rounded-md px-3 py-2 text-sm font-medium text-gray-700 transition hover:bg-[var(--wc-light-secondary)] dark:text-gray-200 dark:hover:bg-[var(--wc-dark-secondary)]">
                         <x-wirechat::glyph name="down" />
                         {{ __('wirechat::chat.group.join.requests.actions.load_more.label') }}
-                    </button>
+                    </x-wirechat::button>
                 </div>
             @endif
         </div>

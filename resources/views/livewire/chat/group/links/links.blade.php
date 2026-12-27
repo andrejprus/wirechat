@@ -1,10 +1,8 @@
 <div class="min-h-screen w-full bg-[var(--wc-light-primary)] dark:bg-[var(--wc-dark-primary)] text-gray-900 dark:text-white">
     <section class="sticky top-0 z-10 flex items-center gap-3 border-b border-zinc-200 dark:border-zinc-700 bg-[var(--wc-light-primary)] dark:bg-[var(--wc-dark-primary)] px-4 py-3">
-        <button type="button" aria-label="{{ __('wirechat::chat.accessibility.close') }}" wire:click="$dispatch('closeChatDrawer')" class="cursor-pointer rounded-full p-1.5 transition-colors hover:bg-zinc-100 dark:hover:bg-zinc-800 outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500">
-            <svg class="size-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-            </svg>
-        </button>
+        <x-wirechat::button variant="plain" aria-label="{{ __('wirechat::chat.accessibility.close') }}" wire:click="$dispatch('closeChatDrawer')" class="cursor-pointer rounded-full p-1.5 transition-colors hover:bg-zinc-100 dark:hover:bg-zinc-800 outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500">
+            <x-wirechat::glyph name="x" bare class="size-5" stroke="1.8" />
+        </x-wirechat::button>
         <h3 data-wc-dialog-title id="wc-title-{{ $this->getId() }}" class="text-[15px] font-semibold">{{ __('wirechat::chat.group.invite_link.heading.label') }}</h3>
     </section>
 
@@ -19,7 +17,7 @@
         @if ($primaryInviteUrl)
             <x-wirechat::section
                 :title="__('wirechat::chat.group.invite_link.labels.primary_link')"
-                class="dark:border-zinc-700 b p-5"
+                class="dark:border-zinc-700 p-5"
             >
             <div class="rounded-xl border border-dashed border-zinc-200 dark:border-zinc-700 bg-[var(--wc-light-primary)] dark:bg-[var(--wc-dark-primary)] p-3">
                 <div class="flex items-center gap-3">
@@ -32,12 +30,10 @@
                             :panel="$this->panel"
                             :arguments="['invite' => $primaryInvite->id]"
                         >
-                            <button type="button" aria-label="{{ __('wirechat::chat.accessibility.link_options') }}"
+                            <x-wirechat::button variant="plain" aria-label="{{ __('wirechat::chat.accessibility.link_options') }}"
                                 class="flex h-11 w-11 items-center justify-center rounded-full bg-[var(--wc-light-secondary)] text-gray-500 transition hover:text-[var(--wc-brand-primary)] dark:bg-[var(--wc-dark-secondary)] dark:text-gray-300">
-                                <svg xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 24 24" class="h-5 w-5">
-                                    <path d="M12 7a1.75 1.75 0 1 0 0-3.5A1.75 1.75 0 0 0 12 7Zm0 7a1.75 1.75 0 1 0 0-3.5A1.75 1.75 0 0 0 12 14Zm0 7a1.75 1.75 0 1 0 0-3.5A1.75 1.75 0 0 0 12 21Z" />
-                                </svg>
-                            </button>
+                                <x-wirechat::icons.grp-dots-vertical-solid class="h-5 w-5" />
+                            </x-wirechat::button>
                         </x-wirechat::actions.open-modal>
                     @endif
                 </div>
@@ -107,7 +103,7 @@
                         :conversation="$conversation->id"
                         :panel="$this->panel"
                     >
-                        <button type="button" class="flex w-full items-center justify-between gap-3 text-left">
+                        <x-wirechat::button variant="plain" class="flex w-full items-center justify-between gap-3 text-left">
                             <x-wirechat::glyph name="users" class="me-0!" />
                             <div>
                                 <p class="font-medium">{{ __('wirechat::chat.group.invite_link.labels.join_requests') }}</p>
@@ -117,7 +113,7 @@
                             <span class="wc-gradient inline-flex min-w-10 items-center justify-center rounded-full bg-[var(--primary-600)] px-3 py-1 text-sm font-semibold text-white">
                                 {{ $pendingJoinRequestsCount }}
                             </span>
-                        </button>
+                        </x-wirechat::button>
                     </x-wirechat::actions.open-chat-drawer>
                 </div>
             @endif

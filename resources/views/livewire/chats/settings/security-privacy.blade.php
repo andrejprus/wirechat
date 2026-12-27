@@ -24,7 +24,7 @@
                     </p>
                 </div>
                 <div class="wc-settings-group">
-                    <label data-wc-setting="add-me" tabindex="-1" class="wc-settings-row cursor-pointer">
+                    <x-wirechat::label data-wc-setting="add-me" tabindex="-1" class="wc-settings-row cursor-pointer">
                         <span class="wc-settings-symbol bg-emerald-600"><x-wirechat::settings-icon name="add-me" /></span>
                         <span class="min-w-0 flex-1">
                             {{ __('wirechat::chats.settings.security_privacy.groups.options.add_me.label') }}
@@ -39,7 +39,7 @@
                             aria-describedby="wc-{{ $this->getId() }}-add-me"
                             aria-label="{{ __('wirechat::chats.settings.security_privacy.groups.options.add_me.label') }}"
                         />
-                    </label>
+                    </x-wirechat::label>
                 </div>
             </section>
         @endif
@@ -71,7 +71,7 @@
                 {{ __('wirechat::chats.settings.security_privacy.read_receipts.heading') }}
             </h3>
             <div class="wc-settings-group">
-                <label data-wc-setting="read-receipts" tabindex="-1" class="wc-settings-row cursor-pointer">
+                <x-wirechat::label data-wc-setting="read-receipts" tabindex="-1" class="wc-settings-row cursor-pointer">
                     <span class="wc-settings-symbol bg-sky-600"><x-wirechat::settings-icon name="read-receipts" /></span>
                     <span class="min-w-0 flex-1">
                         {{ __('wirechat::chats.settings.security_privacy.read_receipts.options.share.label') }}
@@ -86,7 +86,7 @@
                         aria-describedby="wc-{{ $this->getId() }}-read-receipts"
                         aria-label="{{ __('wirechat::chats.settings.security_privacy.read_receipts.options.share.label') }}"
                     />
-                </label>
+                </x-wirechat::label>
             </div>
         </section>
     </div>

@@ -3,16 +3,18 @@
  id="{{ $this->wirechatElementId('conversation-'.$row['conversation']->id) }}"
  @if ($this->isWidget()) data-wc-row="conversation-{{ $row['conversation']->id }}" @endif
  wire:key="conversation-em-{{ $row['conversation']->id }}">
-<a data-wc-chat="{{ $row['conversation']->id }}" @if ($row['useInternalChatNavigation']) tabindex="0"
- role="button"
- dusk="openChatWidgetButton"
- data-internal-chat-action="true"
- @click="$dispatch('open-chat',{conversation:@js($row['conversation']->id)})"
- @keydown.enter="$dispatch('open-chat',{conversation:@js($row['conversation']->id)})"
- @keydown.space.prevent="$dispatch('open-chat',{conversation:@js($row['conversation']->id)})"
- @else wire:navigate href="{{ $row['chatRoute'] }}" @endif
+<x-wirechat::link data-wc-chat="{{ $row['conversation']->id }}"
+ :tabindex="$row['useInternalChatNavigation'] ? '0' : null"
+ :role="$row['useInternalChatNavigation'] ? 'button' : null"
+ :dusk="$row['useInternalChatNavigation'] ? 'openChatWidgetButton' : null"
+ :data-internal-chat-action="$row['useInternalChatNavigation'] ? 'true' : null"
+ :@click="$row['useInternalChatNavigation'] ? '$dispatch(\'open-chat\',{conversation:'.json_encode($row['conversation']->id).'})' : null"
+ :@keydown.enter="$row['useInternalChatNavigation'] ? '$dispatch(\'open-chat\',{conversation:'.json_encode($row['conversation']->id).'})' : null"
+ :@keydown.space.prevent="$row['useInternalChatNavigation'] ? '$dispatch(\'open-chat\',{conversation:'.json_encode($row['conversation']->id).'})' : null"
+ :wire:navigate="! $row['useInternalChatNavigation']"
+ :href="$row['useInternalChatNavigation'] ? null : $row['chatRoute']"
  class="flex items-center gap-3 px-2 py-2.5 dark:hover:bg-[var(--wc-dark-secondary)]/60 hover:bg-[var(--wc-light-secondary)]/60 rounded-2xl transition-colors duration-150 relative w-full cursor-pointer outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500"
- :class="String($wire.selectedConversationId) === String(@js($row['conversation']->getKey())) && 'wc-gradient-selected dark:bg-[var(--wc-dark-secondary)] bg-[var(--wc-light-secondary)]'">
+ ::class="String($wire.selectedConversationId) === $el.dataset.wcChat && 'wc-gradient-selected dark:bg-[var(--wc-dark-secondary)] bg-[var(--wc-light-secondary)]'">
 
  <div class="relative shrink-0">
   <x-wirechat::avatar wire:key="chatslist-key-{{ $row['conversation']->id }}" disappearing="{{ $row['conversation']->hasDisappearingTurnedOn() }}"
@@ -62,11 +64,11 @@
     <div x-show="String($wire.selectedConversationId) !== String(@js($row['conversation']->getKey()))" dusk="unreadMessagesDot" class="flex shrink-0 items-center">
      {{-- Dots icon --}}
      <span dusk="unreadDotItem" class="sr-only">{{ __('wirechat::chat.accessibility.unread_dot') }}</span>
-     <svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" fill="currentColor" class="bi bi-dot size-2.5 text-wc-brand" viewBox="6.5 6.5 3 3"><path d="M8 9.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z"/></svg>
+     <x-wirechat::icons.grp-unread-dot class="bi bi-dot size-2.5 text-wc-brand" />
     </div>
    @endif
   @endif
   </div>
  </div>
-</a>
+</x-wirechat::link>
 </li>

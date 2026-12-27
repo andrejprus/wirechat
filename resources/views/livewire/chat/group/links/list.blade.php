@@ -25,8 +25,8 @@
                 :arguments="['invite' => $invite->id]"
                 wire:key="additional-invite-{{ $invite->id }}"
             >
-                <button
-                    type="button"
+                <x-wirechat::button
+                    variant="plain"
                     class="flex w-full items-center gap-4 rounded-xl border border-zinc-200 dark:border-zinc-700 px-4 py-4 text-left transition hover:bg-[var(--wc-light-secondary)]/60 dark:hover:bg-[var(--wc-dark-secondary)]/60"
                 >
                     <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[var(--wc-light-secondary)] text-[var(--wc-brand-primary)] dark:bg-[var(--wc-dark-secondary)]">
@@ -50,11 +50,9 @@
                     </div>
 
                     <span class="text-gray-400">
-                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="h-5 w-5">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="m9 5 7 7-7 7" />
-                        </svg>
+                        <x-wirechat::icons.chevron-right class="h-5 w-5 stroke-[1.5]" />
                     </span>
-                </button>
+                </x-wirechat::button>
             </x-wirechat::actions.open-modal>
         @empty
             <div class="rounded-xl border border-dashed border-[var(--wc-light-border)] px-5 py-8 text-center text-sm text-gray-500 dark:border-[var(--wc-dark-border)] dark:text-gray-400">

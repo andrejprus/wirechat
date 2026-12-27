@@ -11,17 +11,17 @@
 
     <div class="wc-gradient-surface mx-4 mb-2 flex shrink-0 items-center gap-2 rounded-xl bg-white px-3 text-zinc-500 focus-within:ring-2 focus-within:ring-primary-500 dark:bg-zinc-900 dark:text-zinc-400" role="search">
         <x-wirechat::settings-icon name="search" />
-        <input x-ref="search" x-model="query" type="text" role="searchbox" dusk="settings-search"
+        <x-wirechat::input x-ref="search" x-model="query" type="text" role="searchbox" dusk="settings-search"
             x-on:keydown.enter="openMatch($event)"
             autocomplete="off" spellcheck="false"
             class="h-11 min-w-0 flex-1 border-0 bg-transparent p-0 text-base text-zinc-900 placeholder:text-zinc-500 focus:ring-0 focus:outline-none dark:text-zinc-100 dark:placeholder:text-zinc-400"
             placeholder="{{ __('wirechat::chats.settings.search.placeholder') }}"
-            aria-label="{{ __('wirechat::chats.settings.search.placeholder') }}">
-        <button type="button" x-cloak x-show="query" x-on:click="clearSearch()" dusk="settings-search-clear"
+            aria-label="{{ __('wirechat::chats.settings.search.placeholder') }}" />
+        <x-wirechat::button variant="plain" x-cloak x-show="query" x-on:click="clearSearch()" dusk="settings-search-clear"
             class="-me-2 flex size-9 items-center justify-center rounded-full hover:bg-zinc-100 dark:hover:bg-zinc-800"
             aria-label="{{ __('wirechat::chats.settings.search.clear') }}">
             <x-wirechat::icons.x class="size-4" />
-        </button>
+        </x-wirechat::button>
     </div>
 
     <div class="wc-settings-body" x-ref="settingsBody">
@@ -37,10 +37,10 @@
                 @isset ($profileEditor)
                     <x-wirechat::actions.open-chats-drawer :component="$profileEditor" :widget="$this->isWidget()" :panel="$this->panel"
                         class="absolute -end-1 -bottom-1">
-                        <button type="button" dusk="settings-edit-profile" class="wc-gradient wc-settings-edit grid size-9 place-items-center rounded-full border-[3px] border-zinc-100 bg-primary-600 text-white transition-colors hover:bg-primary-700 dark:border-zinc-950"
+                        <x-wirechat::button variant="plain" dusk="settings-edit-profile" class="wc-gradient wc-settings-edit grid size-9 place-items-center rounded-full border-[3px] border-zinc-100 bg-primary-600 text-white transition-colors hover:bg-primary-700 dark:border-zinc-950"
                             aria-label="{{ __('wirechat::chats.settings.edit_profile') }}">
                             <x-wirechat::settings-icon name="edit" class="size-4" />
-                        </button>
+                        </x-wirechat::button>
                     </x-wirechat::actions.open-chats-drawer>
                 @endisset
             </div>

@@ -1,10 +1,8 @@
 <div class="w-[92vw] max-w-lg rounded-xl border border-[var(--wc-light-border)] dark:border-[var(--wc-dark-border)] bg-[var(--wc-light-primary)] dark:bg-[var(--wc-dark-primary)] p-6 text-gray-900 shadow-xl dark:text-white">
     <div class="flex items-center justify-between gap-4">
-        <button type="button" aria-label="{{ __('wirechat::chat.accessibility.close') }}" x-on:click="Livewire.dispatch('closeWirechatModal')" class="rounded-full p-2 text-gray-500 transition hover:bg-[var(--wc-light-secondary)] dark:hover:bg-[var(--wc-dark-secondary)]">
-            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" class="h-6 w-6">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-            </svg>
-        </button>
+        <x-wirechat::button variant="plain" aria-label="{{ __('wirechat::chat.accessibility.close') }}" x-on:click="Livewire.dispatch('closeWirechatModal')" class="rounded-full p-2 text-gray-500 transition hover:bg-[var(--wc-light-secondary)] dark:hover:bg-[var(--wc-dark-secondary)]">
+            <x-wirechat::glyph name="x" bare class="h-6 w-6" stroke="1.8" />
+        </x-wirechat::button>
         <h3 data-wc-dialog-title id="wc-title-{{ $this->getId() }}" class="text-lg font-semibold">{{ __('wirechat::chat.group.invite_link.show.heading.label') }}</h3>
         <span class="w-10"></span>
     </div>
@@ -89,11 +87,11 @@
         @endif
 
         @if ($canRevokeLink)
-            <button type="button" wire:click="revokeLink" wire:loading.attr="disabled" wire:target="revokeLink" wire:confirm="{{ __('wirechat::chat.group.invite_link.show.messages.revoke_confirmation') }}"
+            <x-wirechat::button variant="plain" wire:click="revokeLink" wire:loading.attr="disabled" wire:target="revokeLink" wire:confirm="{{ __('wirechat::chat.group.invite_link.show.messages.revoke_confirmation') }}"
                 class="inline-flex w-full items-center justify-center rounded-xl border border-red-200 px-4 py-3 text-sm font-medium text-red-600 dark:text-red-400 dark:border-red-900/60">
                 <x-wirechat::glyph name="trash" />
                 {{ __('wirechat::chat.group.invite_link.show.actions.revoke.label') }}
-            </button>
+            </x-wirechat::button>
         @endif
     </div>
 </div>

@@ -11,14 +11,14 @@
                 </p>
             </div>
 
-            <button
-                type="button"
+            <x-wirechat::button
+                variant="plain"
                 x-on:click="$wire.dispatch('closeChatListDrawer')"
                 class="inline-flex size-9 shrink-0 items-center justify-center rounded-full text-zinc-500 transition hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
                 aria-label="{{ __('wirechat::chats.requests.actions.close.label') }}"
             >
                 <x-wirechat::icons.x class="size-5" />
-            </button>
+            </x-wirechat::button>
         </div>
     </header>
 
@@ -31,8 +31,8 @@
             aria-label="{{ __('wirechat::chats.requests.heading') }}"
             dusk="requests-tabs"
         >
-            <button
-                type="button"
+            <x-wirechat::button
+                variant="plain"
                 role="tab"
                 x-ref="incomingTab"
                 id="wc-requests-incoming-{{ $this->getId() }}"
@@ -56,10 +56,10 @@
                     'text-zinc-700 dark:text-zinc-300' => $isIncomingTab,
                     'text-zinc-500 dark:text-zinc-400' => ! $isIncomingTab,
                 ])>{{ $incomingRequests->count() }}</span>
-            </button>
+            </x-wirechat::button>
 
-            <button
-                type="button"
+            <x-wirechat::button
+                variant="plain"
                 role="tab"
                 x-ref="outgoingTab"
                 id="wc-requests-outgoing-{{ $this->getId() }}"
@@ -83,7 +83,7 @@
                     'text-zinc-700 dark:text-zinc-300' => ! $isIncomingTab,
                     'text-zinc-500 dark:text-zinc-400' => $isIncomingTab,
                 ])>{{ $outgoingRequests->count() }}</span>
-            </button>
+            </x-wirechat::button>
         </div>
     </div>
 
@@ -105,10 +105,10 @@
             <div class="divide-y divide-zinc-200 dark:divide-zinc-800">
                 @foreach ($requestRows as ['request' => $request, 'peer' => $peer, 'preview' => $preview])
 
-                    <button
-                        type="button"
+                    <x-wirechat::button
+                        variant="plain"
                         wire:key="request-{{ $request->id }}"
-                        wire:click="openConversation(@js($request->id))"
+                        wire:click="openConversation({{ json_encode($request->id) }})"
                         wire:loading.attr="disabled" wire:target="openConversation"
                         class="flex w-full items-start gap-3 py-3.5 text-left transition hover:bg-zinc-100/70 dark:hover:bg-zinc-800/60"
                     >
@@ -141,7 +141,7 @@
                                 {{ $preview }}
                             </p>
                         </div>
-                    </button>
+                    </x-wirechat::button>
                 @endforeach
             </div>
         @endif

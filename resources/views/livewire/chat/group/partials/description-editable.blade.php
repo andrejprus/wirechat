@@ -10,9 +10,10 @@
                 @endif
             </div>
 
-            <textarea x-ref="groupDescriptionInput" x-cloak maxlength="500" rows="3" x-bind:hidden="!editing" id="{{ $this->wirechatElementId('description') }}" aria-label="{{ __('wirechat::chat.group.info.inputs.description.label') }}" wire:model.live.blur='description'
-                @error('description') aria-invalid="true" aria-describedby="group-description-error-{{ $this->getId() }}" @enderror
-                class="w-full resize-none border-0 border-b border-zinc-300 bg-transparent p-0 text-[15px] outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500 dark:border-zinc-600 dark:text-white"></textarea>
+            <x-wirechat::textarea x-ref="groupDescriptionInput" x-cloak maxlength="500" rows="3" x-bind:hidden="!editing" id="{{ $this->wirechatElementId('description') }}" aria-label="{{ __('wirechat::chat.group.info.inputs.description.label') }}" wire:model.live.blur='description'
+                :aria-invalid="$errors->has('description') ? 'true' : null"
+                :aria-describedby="$errors->has('description') ? 'group-description-error-'.$this->getId() : null"
+                class="w-full resize-none border-0 border-b border-zinc-300 bg-transparent p-0 text-[15px] outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500 dark:border-zinc-600 dark:text-white"></x-wirechat::textarea>
 
             @error('description')
                 <x-wirechat::field-error id="group-description-error-{{ $this->getId() }}">{{ $message }}</x-wirechat::field-error>

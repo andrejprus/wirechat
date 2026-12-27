@@ -2,24 +2,22 @@
     <header class="sticky top-0 bg-[var(--wc-light-primary)] dark:bg-[var(--wc-dark-primary)] z-10 p-2">
         <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-2 pb-2 [&>:first-child]:justify-self-start [&>:last-child]:justify-self-end">
             <x-wirechat::actions.close-modal>
-                <button type="button" aria-label="{{ __('wirechat::chat.accessibility.back') }}" class="p-2 ml-0 text-gray-600 hover:bg-[var(--wc-light-secondary)] dark:hover:bg-[var(--wc-dark-secondary)] dark:hover:text-white rounded-full hover:text-gray-800">
-                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18" />
-                    </svg>
-                </button>
+                <x-wirechat::button variant="plain" aria-label="{{ __('wirechat::chat.accessibility.back') }}" class="p-2 ml-0 text-gray-600 hover:bg-[var(--wc-light-secondary)] dark:hover:bg-[var(--wc-dark-secondary)] dark:hover:text-white rounded-full hover:text-gray-800">
+                    <x-wirechat::icons.grp-arrow-left class="w-5 h-5" />
+                </x-wirechat::button>
             </x-wirechat::actions.close-modal>
 
             <h3 data-wc-dialog-title id="wc-title-{{ $this->getId() }}" class="text-sm text-center font-semibold">{{ __('wirechat::chat.group.invite_link.send_via_chat.heading.label') }}</h3>
 
-            <button wire:click="save" wire:loading.attr="disabled" wire:target="save"
-                @disabled(count($selectedMembers) == 0)
+            <x-wirechat::button variant="plain" wire:click="save" wire:loading.attr="disabled" wire:target="save"
+                :disabled="count($selectedMembers) == 0"
                 @class([
                     'p-2 disabled:cursor-not-allowed cursor-pointer disabled:hover:bg-inherit ml-0 text-gray-600 dark:text-gray-300 hover:bg-[var(--wc-light-secondary)] hover:dark:bg-[var(--wc-dark-secondary)] dark:hover:text-white rounded-full hover:text-gray-800',
                     'cursor-not-allowed hover:bg-none dark:hover:bg-inherit hover:bg-inherit opacity-70' => count($selectedMembers) == 0,
                 ])>
                 <x-wirechat::glyph name="send" :mirror="true" />
                 {{ __('wirechat::chat.group.invite_link.send_via_chat.actions.send.label') }}
-            </button>
+            </x-wirechat::button>
         </div>
 
         <section class="flex flex-wrap items-center px-0 border-b border-[var(--wc-light-secondary)] dark:border-[var(--wc-dark-secondary)]">
@@ -42,7 +40,7 @@
                 <ul class="overflow-auto flex flex-col">
                     @foreach ($users as $key => $user)
                         <li wire:key="invite-users-{{ md5((string) $user['type']) }}-{{ $user['id'] }}" class="flex cursor-pointer group gap-2 items-center p-2">
-                            <button type="button" wire:click="toggleMember(@js((string) $user['id']), @js($user['type']))"
+                            <x-wirechat::button variant="plain" wire:click="toggleMember({{ json_encode((string) $user['id']) }}, {{ json_encode($user['type']) }})"
                                 aria-pressed="{{ $selectedMembers->contains(fn($member) => (string) $member->getKey() === (string) $user['id'] && $member->getMorphClass() === $user['type']) ? 'true' : 'false' }}"
                                 class="flex cursor-pointer gap-2 items-center w-full min-w-0 text-start rounded-lg outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500">
                                 <x-wirechat::avatar src="{{ $user['wirechat_avatar_url'] }}" class="w-10 h-10 shrink-0" />
@@ -58,17 +56,12 @@
 
                                 <div class="ml-auto shrink-0">
                                     @if ($selectedMembers->contains(fn($member) => (string) $member->getKey() === (string) $user['id'] && $member->getMorphClass() === $user['type']))
-                                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-check2-square w-6 h-6 text-green-500" viewBox="0 0 16 16">
-                                            <path d="M14 1a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1zM2 0a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V2a2 2 0 0 0-2-2z" />
-                                            <path d="m10.97 4.97-3.992 4.99-1.75-1.75a.75.75 0 1 0-1.06 1.06l2.325 2.324a.75.75 0 0 0 1.08-.022l4.525-5.656a.75.75 0 1 0-1.128-.944" />
-                                        </svg>
+                                        <x-wirechat::icons.grp-check-square class="bi bi-check2-square w-6 h-6 text-green-500" />
                                     @else
-                                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-plus-square-dotted w-6 h-6" viewBox="0 0 16 16">
-                                            <path d="M2.5 0q-.25 0-.487.048l.194.98A1.5 1.5 0 0 1 2.5 1h.458V0zm2.292 0h-.917v1h.917zm1.833 0h-.917v1h.917zm1.833 0h-.916v1h.916zm1.834 0h-.917v1h.917zm1.833 0h-.917v1h.917zM13.5 0h-.458v1h.458q.151 0 .293.029l.194-.981A2.5 2.5 0 0 0 13.5 0m2.079 1.11a2.5 2.5 0 0 0-.69-.689l-.556.831q.248.167.415.415l.83-.556zM1.11.421a2.5 2.5 0 0 0-.689.69l.831.556c.11-.164.251-.305.415-.415zM16 2.5q0-.25-.048-.487l-.98.194q.027.141.028.293v.458h1zM.048 2.013A2.5 2.5 0 0 0 0 2.5v.458h1V2.5q0-.151.029-.293zM0 3.875v.917h1v-.917zm16 .917v-.917h-1v.917zM0 5.708v.917h1v-.917zm16 .917v-.917h-1v.917zM0 7.542v.916h1v-.916zm15 .916h1v-.916h-1zM0 9.375v.917h1v-.917zm16 .917v-.917h-1v.917zm-16 .916v.917h1v-.917zm16 .917v-.917h-1v.917zm-16 .917v.458q0 .25.048.487l.98-.194A1.5 1.5 0 0 1 1 13.5v-.458zm16 .458v-.458h-1v.458q0 .151-.029.293l.981.194Q16 13.75 16 13.5M.421 14.89c.183.272.417.506.69.689l.556-.831a1.5 1.5 0 0 1-.415-.415zm14.469.689c.272-.183.506-.417.689-.69l-.831-.556c-.11.164-.251.305-.415.415l.556.83zm-12.877.373Q2.25 16 2.5 16h.458v-1H2.5q-.151 0-.293-.029zM13.5 16q.25 0 .487-.048l-.194-.98A1.5 1.5 0 0 1 13.5 15h-.458v1zm-9.625 0h.917v-1h-.917zm1.833 0h.917v-1h-.917zm1.834-1v1h.916v-1zm1.833 1h.917v-1h-.917zm1.833 0h.917v-1h-.917zM8.5 4.5a.5.5 0 0 0-1 0v3h-3a.5.5 0 0 0 0 1h3v3a.5.5 0 0 0 1 0v-3h3a.5.5 0 0 0 0-1h-3z" />
-                                        </svg>
+                                        <x-wirechat::selection-mark />
                                     @endif
                                 </div>
-                            </button>
+                            </x-wirechat::button>
                         </li>
                     @endforeach
                 </ul>

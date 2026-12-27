@@ -10,14 +10,10 @@
         <div class="flex items-center justify-center pb-2">
 
             <x-wirechat::actions.close-modal>
-            <button type="button" aria-label="{{ __('wirechat::chat.accessibility.back') }}" dusk="close_modal_button"
+            <x-wirechat::button variant="plain" aria-label="{{ __('wirechat::chat.accessibility.back') }}" dusk="close_modal_button"
                 class="p-2 ml-0 text-gray-600 hover:bg-[var(--wc-light-secondary)] dark:hover:bg-[var(--wc-dark-secondary)] dark:hover:text-white rounded-full hover:text-gray-800 ">
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
-                    stroke="currentColor" class=" w-5 w-5">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18" />
-                </svg>
-
-            </button>
+                <x-wirechat::icons.grp-arrow-left class="w-5 h-5" />
+            </x-wirechat::button>
             </x-wirechat::actions.close-modal>
 
             <h3 data-wc-dialog-title id="wc-title-{{ $this->getId() }}" class=" mx-auto font-semibold ">{{__('wirechat::chat.group.members.heading.label')}} </h3><span class="size-9 shrink-0" aria-hidden="true"></span>
@@ -86,10 +82,10 @@
                             ])>
 
                             @if ($hasMemberActions && ! $hasSingleMemberAction)
-                                <button type="button" x-ref="toggle"
+                                <x-wirechat::button variant="plain" x-ref="toggle"
                                     aria-label="{{ __('wirechat::chat.accessibility.member_actions', ['member' => $memberName]) }}"
                                     aria-expanded="false" x-bind:aria-expanded="(openMemberMenu === memberMenuId).toString()"
-                                    class="absolute inset-0 cursor-pointer rounded-md outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-500"></button>
+                                    class="absolute inset-0 cursor-pointer rounded-md outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-500"></x-wirechat::button>
                             @endif
 
                             <div class="flex cursor-pointer gap-2 items-center w-full min-w-0">
@@ -195,11 +191,11 @@
             {{-- Load more button --}}
             @if ($canLoadMore)
                 <section class="w-full justify-center flex my-3">
-                    <button dusk="loadMoreButton" x-ref="loadMembers" type="button" wire:click="loadMore" wire:loading.attr="disabled" wire:target="loadMore"
-                        class=" text-sm dark:text-white hover:text-gray-700 transition-colors dark:hover:text-gray-400 dark:gray-200">
+                    <x-wirechat::button variant="plain" dusk="loadMoreButton" x-ref="loadMembers" wire:click="loadMore" wire:loading.attr="disabled" wire:target="loadMore"
+                        class=" text-sm dark:text-white hover:text-gray-700 transition-colors dark:hover:text-gray-400">
                         <x-wirechat::glyph name="down" />
                         {{__('wirechat::chat.group.members.actions.load_more.label')}}
-                    </button>
+                    </x-wirechat::button>
                 </section>
             @endif
 

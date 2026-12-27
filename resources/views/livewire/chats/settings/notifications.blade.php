@@ -6,7 +6,7 @@
         @foreach ([['enabled'], ['messages', 'groups'], ['previews', 'sound']] as $group)
             <div class="wc-settings-group divide-y divide-zinc-100 dark:divide-zinc-800">
                 @foreach ($group as $key)
-                    <label data-wc-setting="{{ $key }}" wire:key="notification-{{ $key }}" tabindex="-1"
+                    <x-wirechat::label data-wc-setting="{{ $key }}" wire:key="notification-{{ $key }}" tabindex="-1"
                         @class(['wc-settings-row', 'cursor-pointer' => $key === 'enabled' || $this->enabled, 'opacity-50' => $key !== 'enabled' && ! $this->enabled])>
                         <span class="min-w-0 flex-1">
                             {{ __('wirechat::chats.settings.notifications.options.'.$key.'.label') }}
@@ -22,7 +22,7 @@
                             aria-describedby="wc-{{ $this->getId() }}-{{ $key }}"
                             aria-label="{{ __('wirechat::chats.settings.notifications.options.'.$key.'.label') }}"
                         />
-                    </label>
+                    </x-wirechat::label>
                 @endforeach
             </div>
         @endforeach

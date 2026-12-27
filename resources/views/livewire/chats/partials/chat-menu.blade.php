@@ -10,36 +10,36 @@
                 @foreach (['open' => 'chat_menu.open', 'read' => 'chat_menu.read', 'search' => 'search.title', 'info' => 'chat_menu.info'] as $action => $label)
                     {{-- A panel without search says nothing about searching. --}}
                     @continue($action === 'search' && ! $this->panel()->hasMessageSearch())
-                    <button type="button" role="menuitem" dusk="chat-menu-{{ $action }}" x-show="has(@js($action))" x-on:click="run(@js($action))"
-                        class="wc-dropdown-item min-h-10 pointer-coarse:min-h-11"><x-wirechat::glyph :name="$action" class="me-0!" />{{ __('wirechat::chat.'.$label) }}</button>
+                    <x-wirechat::button variant="plain" role="menuitem" dusk="chat-menu-{{ $action }}" x-show="has('{{ $action }}')" x-on:click="run('{{ $action }}')"
+                        class="wc-dropdown-item min-h-10 pointer-coarse:min-h-11" :icon="$action" icon-class="me-0!">{{ __('wirechat::chat.'.$label) }}</x-wirechat::button>
                 @endforeach
-                <button type="button" role="menuitem" dusk="chat-menu-mute" x-show="has('mute')" x-on:click="ask('mute')"
-                    class="wc-dropdown-item min-h-10 pointer-coarse:min-h-11"><x-wirechat::glyph name="bell-off" class="me-0!" />{{ __('wirechat::chat.mute.mute') }}</button>
-                <button type="button" role="menuitem" dusk="chat-menu-unmute" x-show="has('unmute')" x-on:click="run('unmute')"
-                    class="wc-dropdown-item min-h-10 pointer-coarse:min-h-11"><x-wirechat::glyph name="bell" class="me-0!" />{{ __('wirechat::chat.mute.unmute') }}</button>
+                <x-wirechat::button variant="plain" role="menuitem" dusk="chat-menu-mute" x-show="has('mute')" x-on:click="ask('mute')"
+                    class="wc-dropdown-item min-h-10 pointer-coarse:min-h-11" icon="bell-off" icon-class="me-0!">{{ __('wirechat::chat.mute.mute') }}</x-wirechat::button>
+                <x-wirechat::button variant="plain" role="menuitem" dusk="chat-menu-unmute" x-show="has('unmute')" x-on:click="run('unmute')"
+                    class="wc-dropdown-item min-h-10 pointer-coarse:min-h-11" icon="bell" icon-class="me-0!">{{ __('wirechat::chat.mute.unmute') }}</x-wirechat::button>
                 @foreach (['clear' => 'actions.clear_chat.label', 'delete' => 'actions.delete_chat.label', 'leave' => 'actions.exit_group.label'] as $action => $label)
-                    <button type="button" role="menuitem" dusk="chat-menu-{{ $action }}" x-show="has(@js($action))" x-on:click="ask(@js($action))"
-                        class="wc-dropdown-item min-h-10 pointer-coarse:min-h-11 !text-red-700 dark:!text-red-400"><x-wirechat::glyph :name="$action" class="me-0!" />{{ __('wirechat::chat.'.$label) }}</button>
+                    <x-wirechat::button variant="plain" role="menuitem" dusk="chat-menu-{{ $action }}" x-show="has('{{ $action }}')" x-on:click="ask('{{ $action }}')"
+                        class="wc-dropdown-item min-h-10 pointer-coarse:min-h-11 !text-red-700 dark:!text-red-400" :icon="$action" icon-class="me-0!">{{ __('wirechat::chat.'.$label) }}</x-wirechat::button>
                 @endforeach
             </div>
 
             <div x-show="confirming === 'mute'" class="flex w-64 flex-col">
                 <p x-show="has('mentions')" class="px-2 py-2 text-sm text-zinc-700 dark:text-zinc-200">{{ __('wirechat::chat.mute.mentions') }}</p>
                 @foreach ($muteDurations as $duration)
-                    <button type="button" role="menuitem" dusk="chat-menu-mute-{{ $duration }}" x-on:click="run('mute', @js($duration))"
-                        class="wc-dropdown-item min-h-10 pointer-coarse:min-h-11"><x-wirechat::glyph name="bell-off" class="me-0!" />{{ __('wirechat::chat.mute.'.$duration) }}</button>
+                    <x-wirechat::button variant="plain" role="menuitem" dusk="chat-menu-mute-{{ $duration }}" x-on:click="run('mute', '{{ $duration }}')"
+                        class="wc-dropdown-item min-h-10 pointer-coarse:min-h-11" icon="bell-off" icon-class="me-0!">{{ __('wirechat::chat.mute.'.$duration) }}</x-wirechat::button>
                 @endforeach
-                <button type="button" role="menuitem" x-on:click="close()"
-                    class="wc-dropdown-item min-h-10 pointer-coarse:min-h-11"><x-wirechat::glyph name="x" class="me-0!" />{{ __('wirechat::chat.chat_menu.cancel') }}</button>
+                <x-wirechat::button variant="plain" role="menuitem" x-on:click="close()"
+                    class="wc-dropdown-item min-h-10 pointer-coarse:min-h-11" icon="x" icon-class="me-0!">{{ __('wirechat::chat.chat_menu.cancel') }}</x-wirechat::button>
             </div>
 
             @foreach (['clear' => ['actions.clear_chat.confirmation_message', 'actions.clear_chat.label'], 'delete' => ['actions.delete_chat.confirmation_message', 'actions.delete_chat.label'], 'leave' => ['actions.exit_group.confirmation_message', 'actions.exit_group.label']] as $action => [$question, $label])
-                <div x-show="confirming === @js($action)" class="flex w-64 flex-col">
+                <div x-show="confirming === '{{ $action }}'" class="flex w-64 flex-col">
                     <p class="px-2 py-2 text-sm text-zinc-700 dark:text-zinc-200">{{ __('wirechat::chat.'.$question) }}</p>
-                    <button type="button" role="menuitem" x-on:click="close()"
-                        class="wc-dropdown-item min-h-10 pointer-coarse:min-h-11"><x-wirechat::glyph name="x" class="me-0!" />{{ __('wirechat::chat.chat_menu.cancel') }}</button>
-                    <button type="button" role="menuitem" dusk="chat-menu-confirm-{{ $action }}" x-on:click="run(@js($action))"
-                        class="wc-dropdown-item min-h-10 pointer-coarse:min-h-11 !text-red-700 dark:!text-red-400"><x-wirechat::glyph :name="$action" class="me-0!" />{{ __('wirechat::chat.'.$label) }}</button>
+                    <x-wirechat::button variant="plain" role="menuitem" x-on:click="close()"
+                        class="wc-dropdown-item min-h-10 pointer-coarse:min-h-11" icon="x" icon-class="me-0!">{{ __('wirechat::chat.chat_menu.cancel') }}</x-wirechat::button>
+                    <x-wirechat::button variant="plain" role="menuitem" dusk="chat-menu-confirm-{{ $action }}" x-on:click="run('{{ $action }}')"
+                        class="wc-dropdown-item min-h-10 pointer-coarse:min-h-11 !text-red-700 dark:!text-red-400" :icon="$action" icon-class="me-0!">{{ __('wirechat::chat.'.$label) }}</x-wirechat::button>
                 </div>
             @endforeach
         </div>
