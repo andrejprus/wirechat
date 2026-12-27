@@ -214,7 +214,7 @@ class MessageReceipts
      * The caller makes sure the viewer wrote the message and may see it.
      *
      * @return list<array{member: Model, at: ?Carbon}> at is null when the message
-     *                                                  was read before times were kept.
+     *                                                 was read before times were kept.
      */
     public function readers(Model|Authenticatable $viewer, Model $message): array
     {
