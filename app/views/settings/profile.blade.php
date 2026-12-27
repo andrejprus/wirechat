@@ -58,6 +58,8 @@
                                     </select>
                                     <span wire:ignore class="app-locale-caption app-locale-value" aria-hidden="true" translate="no"></span>
                                 </div>
+                            @elseif (isset($pickers[$field]))
+                                @include('app::settings.picker', ['field' => $field, 'picker' => $pickers[$field]])
                             @else
                                 <input id="wc-{{ $field }}-{{ $this->getId() }}" type="text" dir="auto"
                                     wire:model="details.{{ $field }}" name="{{ $field }}"

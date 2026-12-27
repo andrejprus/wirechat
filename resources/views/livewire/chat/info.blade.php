@@ -32,6 +32,14 @@
                         @if (filled($receiver?->wirechat_subtitle))
                             <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">{{ $receiver?->wirechat_subtitle }}</p>
                         @endif
+                        {{-- Short words an application may give a person, such as interests. --}}
+                        @if (filled($receiver?->getAttributes()['wirechat_tags'] ?? null))
+                            <ul class="mt-2 flex flex-wrap justify-center gap-1.5">
+                                @foreach ($receiver->getAttributes()['wirechat_tags'] as $tag)
+                                    <li class="max-w-full truncate rounded-full bg-zinc-100 px-2.5 py-1 text-xs text-zinc-700 dark:bg-zinc-800 dark:text-zinc-200" dir="auto">{{ $tag }}</li>
+                                @endforeach
+                            </ul>
+                        @endif
                     </a>
                     <div class="-mt-4 px-8 pb-3 [&_span]:text-center [&_span>span]:mx-auto">
                         @include('wirechat::livewire.chat.partials.status')

@@ -10,6 +10,7 @@
 /app/.DS_Store export-ignore
 /app/Application.php export-ignore
 /app/Broadcasting export-ignore
+/app/data export-ignore
 /app/Http/Controllers/Auth export-ignore
 /app/Http/Middleware export-ignore
 /app/Http/Requests/Auth export-ignore

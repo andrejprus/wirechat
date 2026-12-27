@@ -52,7 +52,8 @@ class AuthServiceProvider extends ServiceProvider
             if ($receiver instanceof User && auth()->user() instanceof User && ProfileDetails::available()) {
                 $profile = $receiver->profile()->first();
                 if ($profile) {
-                    $view->with('receiver', (clone $receiver)->setAttribute('wirechat_subtitle', $profile->introduction()));
+                    $view->with('receiver', (clone $receiver)->setAttribute('wirechat_subtitle', $profile->introduction())
+                        ->setAttribute('wirechat_tags', $profile->interests ?? []));
                 }
             }
         });

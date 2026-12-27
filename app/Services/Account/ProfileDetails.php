@@ -12,6 +12,7 @@ use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 final class ProfileDetails
 {
@@ -78,9 +79,41 @@ final class ProfileDetails
         ], $labels)->validate()['details'] ?? [];
 
         if (isset($data['interests'])) {
-            $data['interests'] = array_values(array_unique(array_filter(array_map(trim(...), explode(',', $data['interests'])))));
+            $data['interests'] = self::interests($data['interests']);
         }
 
         return $data;
+    }
+
+    private const int INTERESTS = 20;
+
+    private const int INTEREST_LENGTH = 50;
+
+    /**
+     * One entry per word however it is written in upper or lower case.
+     *
+     * @return list<string>
+     */
+    private static function interests(string $value): array
+    {
+        $interests = [];
+        foreach (explode(',', $value) as $interest) {
+            $interest = trim((string) preg_replace('/\s+/u', ' ', $interest));
+            if ($interest === '') {
+                continue;
+            }
+            $interests[mb_strtolower($interest)] ??= $interest;
+        }
+
+        $problem = match (true) {
+            count($interests) > self::INTERESTS => __('account::profile.too_many', ['max' => self::INTERESTS]),
+            array_any($interests, fn (string $interest): bool => mb_strlen($interest) > self::INTEREST_LENGTH) => __('account::profile.too_long', ['max' => self::INTEREST_LENGTH]),
+            default => null,
+        };
+        if ($problem !== null) {
+            throw ValidationException::withMessages(['details.interests' => $problem]);
+        }
+
+        return array_values($interests);
     }
 }

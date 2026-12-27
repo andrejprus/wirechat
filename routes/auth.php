@@ -10,6 +10,8 @@ use App\Http\Controllers\Auth\ProfilePhotoController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\SessionController;
 use App\Http\Controllers\Auth\VerificationController;
+use App\Services\Account\ProfileOptions;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('guest')->group(function () {
@@ -26,6 +28,10 @@ Route::middleware('guest')->group(function () {
 });
 
 Route::middleware('auth')->group(function () {
+    // The choices of the profile form, fetched when a list is first opened.
+    Route::get('/account/options/{list}', fn (Request $request, string $list) => response()->json(
+        ProfileOptions::list($list, is_string($country = $request->query('country')) ? $country : ''),
+    ))->whereIn('list', ProfileOptions::LISTS)->name('account.options');
     Route::get('/profile-photos/{owner}/{version}.jpg', ProfilePhotoController::class)
         ->whereNumber('owner')->where('version', '[a-f0-9]{40}')
         ->middleware('verified')

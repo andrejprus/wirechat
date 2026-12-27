@@ -1,4 +1,5 @@
 import { showLanguage } from './language-picker';
+import { appPicker } from './picker';
 import { component, register } from './wirechat/alpine';
 import { escapeSelect } from './wirechat/settings';
 
@@ -161,4 +162,4 @@ function WirechatProfileEditor() {
     });
 }
 
-register({ WirechatProfileEditor });
+register({ WirechatProfileEditor, appPicker });

@@ -1,0 +1,2 @@
+City names: GeoNames (https://www.geonames.org), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).
+Cities above 15,000 people; Lithuania from 500 people and its municipal centres.

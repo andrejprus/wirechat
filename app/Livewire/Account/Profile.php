@@ -6,6 +6,7 @@ use App\Http\Middleware\SetLocale;
 use App\Models\User;
 use App\Models\UserProfile;
 use App\Services\Account\ProfileDetails;
+use App\Services\Account\ProfileOptions;
 use App\Services\Account\ProfilePhoto;
 use App\Services\Account\UpdateProfile;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
@@ -89,6 +90,28 @@ class Profile extends SettingsPage
         return $user;
     }
 
+    /**
+     * The fields that offer a list instead of a bare text input.
+     *
+     * @return array<string, array{list: string, free: bool, multi: bool, label: string}>
+     */
+    private static function pickers(array $details): array
+    {
+        $pickers = [];
+        foreach (['country_code' => 'countries', 'city' => 'cities', 'occupation' => 'occupations', 'timezone' => 'timezones', 'interests' => 'interests'] as $field => $list) {
+            $value = $details[$field] ?? null;
+            $pickers[$field] = [
+                'list' => $list,
+                'free' => in_array($field, ['city', 'occupation', 'interests'], true),
+                'multi' => $field === 'interests',
+                // Printed with the page, so that a stored value never shows as its code first.
+                'label' => is_string($value) ? ProfileOptions::label($field, $value) : '',
+            ];
+        }
+
+        return $pickers;
+    }
+
     public function render(): View
     {
         $account = $this->account();
@@ -100,6 +123,7 @@ class Profile extends SettingsPage
             'canChoosePhoto' => ProfilePhoto::canEdit($account) && ProfilePhoto::supported(),
             'photoSize' => ProfilePhoto::SIZE,
             'photoUrl' => $account->wirechat_avatar_url,
+            'pickers' => self::pickers($this->details),
             'profileFields' => ($this->hasProfileDetails ?? ProfileDetails::available()) ? UserProfile::FIELDS : [],
             'languages' => SetLocale::LOCALES,
         ]);
