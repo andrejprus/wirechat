@@ -9,8 +9,12 @@ use Illuminate\Auth\Events\Login;
 use Illuminate\Broadcasting\BroadcastManager;
 use Illuminate\Support\Facades\Broadcast;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Vite;
 use Illuminate\Support\ServiceProvider;
+use Livewire\Drawer\Utils;
+use Livewire\Livewire;
+use Livewire\Mechanisms\HandleRequests\EndpointResolver;
 use Pusher\Pusher;
 
 class AppServiceProvider extends ServiceProvider
@@ -32,12 +36,61 @@ class AppServiceProvider extends ServiceProvider
         // The private "local" disk is not served over HTTP.
         config(['filesystems.disks.local.serve' => false]);
 
+        $this->letSqliteReadWhileWriting();
+        $this->fallBackWithoutRedis();
+
         $this->disableRealtimeWithoutPusher();
 
-        // With a queue worker a failed publish has to fail its job, so it is retried.
-        if (config('broadcasting.default') === 'reverb' && config('queue.default') === 'sync') {
+        // With a queue worker a failed publish has to fail its job, so it is
+        // retried. A web request still must not fail with Reverb.
+        if (config('broadcasting.default') === 'reverb' && (config('queue.default') === 'sync' || ! $this->app->runningInConsole())) {
             $this->tolerateUnreachableReverb();
         }
+    }
+
+    /**
+     * What CACHE_STORE=failover and QUEUE_CONNECTION=failover mean here: Redis,
+     * and while it is down files for the cache and the request itself for jobs.
+     */
+    protected function fallBackWithoutRedis(): void
+    {
+        config([
+            'cache.stores.failover' => ['driver' => 'failover', 'stores' => ['redis', 'file']],
+            'queue.connections.failover' => ['driver' => 'failover', 'connections' => ['redis', 'sync']],
+            // A worker waits on Redis and takes a job at once, instead of sleeping.
+            'queue.connections.redis.block_for' => 2,
+        ]);
+    }
+
+    /**
+     * Every tab's heartbeat writes. With a write-ahead log those writes do not
+     * hold up readers. A transaction takes the write lock when it begins: under
+     * WAL, one that reads first and writes later fails as soon as another
+     * connection has written in between, whatever the busy timeout is.
+     */
+    protected function letSqliteReadWhileWriting(): void
+    {
+        config([
+            'database.connections.sqlite.journal_mode' => 'wal',
+            'database.connections.sqlite.transaction_mode' => 'IMMEDIATE',
+        ]);
+    }
+
+    /**
+     * Livewire serves its unminified script while debugging, over twice the
+     * bytes of the minified one on every full page load. The source map stays.
+     */
+    protected function serveMinifiedLivewire(): void
+    {
+        if (! config('app.debug')) {
+            return;
+        }
+
+        Livewire::setScriptRoute(static fn () => Route::get(
+            EndpointResolver::scriptPath(minified: false),
+            static fn () => Utils::pretendResponseIsFile(base_path('vendor/livewire/livewire/dist/livewire'
+                .(app('livewire')->isCspSafe() ? '.csp' : '').'.min.js')),
+        ));
     }
 
     /**
@@ -77,6 +130,8 @@ class AppServiceProvider extends ServiceProvider
     {
         // The application's own tables, kept out of database/migrations, which the package publishes.
         $this->loadMigrationsFrom(database_path('app-migrations'));
+
+        $this->serveMinifiedLivewire();
 
         // The application's Vite entry is SCSS.
         config(['wirechat.stylesheet' => 'resources/css/application.scss']);
