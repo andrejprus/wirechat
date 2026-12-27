@@ -29,7 +29,7 @@ return [
     'inputs' => [
         'message' => [
             'label' => 'Сообщение',
-            'placeholder' => 'Введите сообщение',
+            'placeholder' => 'Сообщение',
         ],
         'media' => [
             'label' => 'Медиа',

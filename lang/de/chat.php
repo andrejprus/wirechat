@@ -29,7 +29,7 @@ return [
     'inputs' => [
         'message' => [
             'label' => 'Nachricht',
-            'placeholder' => 'Nachricht eingeben',
+            'placeholder' => 'Nachricht',
         ],
         'media' => [
             'label' => 'Medien',

@@ -24,7 +24,7 @@ return [
     'inputs' => [
         'message' => [
             'label' => 'Meddelande',
-            'placeholder' => 'Skriv ett meddelande',
+            'placeholder' => 'Meddelande',
         ],
         'media' => [
             'label' => 'Medier',

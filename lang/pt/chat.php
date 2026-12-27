@@ -24,7 +24,7 @@ return [
     'inputs' => [
         'message' => [
             'label' => 'Mensagem',
-            'placeholder' => 'Escreve uma mensagem',
+            'placeholder' => 'Mensagem',
         ],
         'media' => [
             'label' => 'Multimédia',

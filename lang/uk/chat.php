@@ -23,7 +23,7 @@ return [
     'inputs' => [
         'message' => [
             'label' => 'Повідомлення',
-            'placeholder' => 'Напишіть повідомлення',
+            'placeholder' => 'Повідомлення',
         ],
         'media' => [
             'label' => 'Медіафайли',

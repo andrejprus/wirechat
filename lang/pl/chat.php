@@ -23,7 +23,7 @@ return [
     'inputs' => [
         'message' => [
             'label' => 'Wiadomość',
-            'placeholder' => 'Napisz wiadomość',
+            'placeholder' => 'Wiadomość',
         ],
         'media' => [
             'label' => 'Multimedia',
