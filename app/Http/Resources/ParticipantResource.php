@@ -14,6 +14,15 @@ use Wirechat\Wirechat\Settings\UserSettings;
  */
 class ParticipantResource extends JsonResource
 {
+    private ?Model $recipient = null;
+
+    public function for(?Model $recipient): self
+    {
+        $this->recipient = $recipient;
+
+        return $this;
+    }
+
     /**
      * Transform the resource into an array.
      *
@@ -37,7 +46,7 @@ class ParticipantResource extends JsonResource
             'conversation_read_at' => $sharesReadReceipts ? $this->conversation_read_at : null,
             'last_active_at' => $sharesReadReceipts ? $this->last_active_at : null,
             'conversation' => $this->whenLoaded('conversation', fn () => new ConversationResource($this->conversation)),
-            'participantable' => $this->whenLoaded('participantable', fn () => new WirechatUserResource($this->participantable)),
+            'participantable' => $this->whenLoaded('participantable', fn () => (new WirechatUserResource($this->participantable))->for($this->recipient)),
             'created_at' => $this->created_at,
             'updated_at' => $sharesReadReceipts ? $this->updated_at : null,
         ];

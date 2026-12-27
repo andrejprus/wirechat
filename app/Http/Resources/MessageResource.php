@@ -2,6 +2,7 @@
 
 namespace Wirechat\Wirechat\Http\Resources;
 
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Wirechat\Wirechat\Models\Message;
@@ -12,6 +13,15 @@ use Wirechat\Wirechat\Models\Message;
 class MessageResource extends JsonResource
 {
     private ?int $previewBudget = null;
+
+    private ?Model $recipient = null;
+
+    public function for(?Model $recipient): self
+    {
+        $this->recipient = $recipient;
+
+        return $this;
+    }
 
     public function asReverbPreview(int $requestBytes): self
     {
@@ -56,9 +66,9 @@ class MessageResource extends JsonResource
             'body' => $this->serializedBody(),
             'type' => $this->type,
             'conversation' => $this->when($this->conversation !== null, fn () => new ConversationResource($this->conversation)),
-            'user' => $this->when($this->user, fn () => new WirechatUserResource($this->user)),
-            'sendable' => $this->when($this->user, fn () => new WirechatUserResource($this->user)), // backwards compatibility
-            'participant' => $this->whenLoaded('participant', fn () => new ParticipantResource($this->participant)),
+            'user' => $this->when($this->user, fn () => (new WirechatUserResource($this->user))->for($this->recipient)),
+            'sendable' => $this->when($this->user, fn () => (new WirechatUserResource($this->user))->for($this->recipient)), // backwards compatibility
+            'participant' => $this->whenLoaded('participant', fn () => (new ParticipantResource($this->participant))->for($this->recipient)),
             'has_attachment' => $this->hasAttachment(),
             'attachment' => $this->whenLoaded('attachment', fn () => new AttachmentResource($this->attachment)),
             'created_at' => $this->created_at,
