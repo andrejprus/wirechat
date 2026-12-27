@@ -532,7 +532,8 @@
                                     @include('wirechat::livewire.chat.partials.message', [ 'previousMessage' => $previousMessage, 'message' => $message, 'nextMessage' => $nextMessage, 'belongsToAuth' => $belongsToAuth, 'isGroup' => $isGroup, 'attachment' => $attachment])
                                     @endif
 
-                                    @if ($message->isEdited())
+                                    {{-- A text bubble says it beside its time. --}}
+                                    @if ($message->isEdited() && ($isEmoji || ! $message->body))
                                         <span dusk="message_edited" @class(['text-[11px] text-zinc-500 dark:text-zinc-400', 'ml-auto' => $belongsToAuth])>
                                             {{ __('wirechat::chat.labels.edited') }}
                                         </span>
