@@ -2,6 +2,7 @@
 
 return [
     'labels' => [
+        'draft' => 'Melnraksts',
         'heading' => 'Sarunas',
         'no_conversations_yet' => 'Tev vēl nav sarunu. Sāc jaunu sarunu, kad vēlies.',
         'no_conversations_found' => 'Nav atrasta neviena saruna.',

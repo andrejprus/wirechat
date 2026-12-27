@@ -1,5 +1,6 @@
 <div
     data-wc-presence-scope="{{ $this->panel()->getId() }}:{{ $this->wirechatViewer }}"
+    data-wc-draft-label="{{ __('wirechat::chats.labels.draft') }}"
     x-data="wirechatChats(@js($pendingConversationId), @js($pendingInviteToken), @js($pendingInvitePanel ?? $this->panel), @js($this->widget))"
     @wc-panel-denied.window="onPanelDenied($event)"
     x-show.important="$data.accessDenied === false"

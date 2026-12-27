@@ -6,6 +6,7 @@ return [
      * Chats
      *------------------------*/
     'labels' => [
+        'draft' => 'Entwurf',
         'heading' => 'Chats',
         'no_conversations_yet' => 'Noch keine Konversationen',
         'no_conversations_found' => 'Keine Konversationen gefunden.',

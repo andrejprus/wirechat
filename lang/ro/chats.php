@@ -2,6 +2,7 @@
 
 return [
     'labels' => [
+        'draft' => 'Ciornă',
         'heading' => 'Conversații',
         'no_conversations_yet' => 'Nu ai încă nicio conversație. Începe una nouă când dorești.',
         'no_conversations_found' => 'Nu s-au găsit conversații.',

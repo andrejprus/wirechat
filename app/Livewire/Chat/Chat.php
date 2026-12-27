@@ -439,6 +439,26 @@ class Chat extends Component
         $this->refreshComposerPreviews();
     }
 
+    /**
+     * Whether a text left behind while it was being sent did arrive, so that the
+     * browser does not offer it again as a draft. Looks only at the viewer's own
+     * messages in this chat since the send began.
+     */
+    #[Renderless]
+    public function wasSent(mixed $text, mixed $seconds): bool
+    {
+        if (! is_string($text) || ! is_int($seconds) || $seconds < 0 || ! $this->authParticipant || ! $this->canStillRead()) {
+            return false;
+        }
+
+        // Bodies may be encrypted, so they are compared after reading.
+        return $this->conversation->messages()
+            ->where('participant_id', $this->authParticipant->getKey())
+            ->where('created_at', '>=', now()->subSeconds(min($seconds, 31_536_000) + 60))
+            ->latest('id')->limit(20)->get()
+            ->contains(fn (Message $message): bool => trim((string) $message->body) === trim($text));
+    }
+
     public function resetAttachmentErrors()
     {
         $this->resetErrorBag(['media', 'media.*', 'files', 'files.*']);

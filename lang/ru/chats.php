@@ -6,6 +6,7 @@ return [
      * Chats
      *------------------------*/
     'labels' => [
+        'draft' => 'Черновик',
         'heading' => 'Чаты',
         'no_conversations_yet' => 'Чатов пока нет. Начните новый чат, когда будете готовы.',
         'no_conversations_found' => 'Чаты не найдены.',

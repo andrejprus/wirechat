@@ -2,6 +2,7 @@
 
 return [
     'labels' => [
+        'draft' => 'Piszkozat',
         'heading' => 'Beszélgetések',
         'no_conversations_yet' => 'Még nincs beszélgetésed. Ha szeretnél, indíts egy újat.',
         'no_conversations_found' => 'Nem található beszélgetés.',

@@ -6,6 +6,7 @@ return [
      * Chats
      *------------------------*/
     'labels' => [
+        'draft' => 'Taslak',
         'heading' => 'Sohbetler',
         'no_conversations_yet' => 'Henüz sohbet yok',
         'no_conversations_found' => 'Sohbet bulunamadı.',

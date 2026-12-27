@@ -2,6 +2,7 @@
 
 return [
     'labels' => [
+        'draft' => 'Bản nháp',
         'heading' => 'Trò chuyện',
         'no_conversations_yet' => 'Chưa có cuộc trò chuyện nào. Hãy bắt đầu trò chuyện khi bạn sẵn sàng.',
         'no_conversations_found' => 'Không tìm thấy cuộc trò chuyện nào.',

@@ -40,6 +40,9 @@
     <span class="wc-typing block truncate text-[13px]" data-wc-typing="{{ $row['conversation']->id }}" data-wc-group="{{ $row['group'] ? 1 : 0 }}" wire:ignore hidden></span>
    @endif
 
+   {{-- Filled by the browser, which alone holds unsent text. --}}
+   <span class="wc-draft block truncate text-[13px] text-red-600 dark:text-red-400" data-wc-draft="{{ $row['conversation']->id }}" wire:ignore hidden></span>
+
    {{-- Message body --}}
    @if ($row['lastMessage'] != null)
     @include('wirechat::livewire.chats.partials.message-body', $row)

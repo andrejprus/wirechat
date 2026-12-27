@@ -2,6 +2,7 @@
 
 return [
     'labels' => [
+        'draft' => 'Koncept',
         'heading' => 'Chaty',
         'no_conversations_yet' => 'Zatím tu nejsou žádné chaty. Až budete chtít, začněte nový chat.',
         'no_conversations_found' => 'Nebyly nalezeny žádné chaty.',

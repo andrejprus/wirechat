@@ -2,6 +2,7 @@
 
 return [
     'labels' => [
+        'draft' => 'Borrador',
         'heading' => 'Chats',
         'no_conversations_yet' => 'Aún no tienes conversaciones. Inicia un chat cuando quieras.',
         'no_conversations_found' => 'No se han encontrado conversaciones.',

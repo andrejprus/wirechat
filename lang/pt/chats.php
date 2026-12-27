@@ -2,6 +2,7 @@
 
 return [
     'labels' => [
+        'draft' => 'Rascunho',
         'heading' => 'Conversas',
         'no_conversations_yet' => 'Ainda não tens conversas. Inicia uma nova conversa quando quiseres.',
         'no_conversations_found' => 'Não foram encontradas conversas.',

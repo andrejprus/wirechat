@@ -2,6 +2,7 @@
 
 return [
     'labels' => [
+        'draft' => '草稿',
         'heading' => '聊天',
         'no_conversations_yet' => '还没有聊天记录。随时可以开始新聊天。',
         'no_conversations_found' => '未找到聊天。',

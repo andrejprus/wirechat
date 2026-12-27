@@ -6,6 +6,7 @@ return [
      * Chats
      *------------------------*/
     'labels' => [
+        'draft' => 'Juodraštis',
         'heading' => 'Pokalbiai',
         'no_conversations_yet' => 'Pokalbių dar nėra. Kai būsite pasiruošę, pradėkite naują pokalbį.',
         'no_conversations_found' => 'Pokalbių nerasta.',

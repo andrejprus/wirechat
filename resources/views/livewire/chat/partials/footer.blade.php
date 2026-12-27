@@ -132,6 +132,7 @@
                 <progress x-cloak x-show="transfer.field" max="100" :value="transfer.progress"
                     aria-label="{{ __('wirechat::chat.accessibility.attach') }}" class="w-full"></progress>
                 <form x-data="wirechatDraft()"
+                    data-wc-draft-scope="{{ $this->panel()->getId() }}:{{ $this->wirechatViewer }}" data-wc-draft-chat="{{ $conversation->getKey() }}"
                     @submit.prevent="sendDraft()"
                     method="POST" autocapitalize="off" @class(['flex  items-center col-span-12 w-full  gap-2 gap-5'])>
                     @csrf

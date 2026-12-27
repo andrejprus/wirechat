@@ -1,5 +1,6 @@
 import type { Picker } from 'emoji-picker-element';
 import { component, type Stop } from './alpine';
+import { draftKey, keepDraft } from './draft';
 import { followLayer } from './layers';
 import { dragUpload, uploadNames } from './reorder';
 
@@ -39,6 +40,9 @@ interface Composer {
     files: unknown[];
     sendMessage(): Promise<void>;
     removeReply(): Promise<void>;
+    sendAttempt: string | null;
+    wasSent(text: string, seconds: number): Promise<boolean>;
+    $set(field: 'body', value: string, live: false): void;
     interceptMessage(name: 'sendMessage', callback: (hooks: {
         onSend(handler: Stop): void;
         onCancel(handler: Stop): void;
@@ -163,6 +167,7 @@ export function wirechatDraft(body?: string | null) {
     let stop: Stop | undefined;
     let sizes: ResizeObserver | undefined;
     let frame: number | undefined;
+    let kept: ReturnType<typeof keepDraft> | undefined;
     return component<Composer, ComposerState & { $refs: { body: HTMLTextAreaElement } }>()({
         // Older published forms pass an entangled body. New forms bind the wire
         // property directly, so a detached widget has no second draft to sync.
@@ -200,8 +205,14 @@ export function wirechatDraft(body?: string | null) {
                 sizes.observe(this.$refs.body);
             }
             resize();
+            const { wcDraftScope: scope, wcDraftChat: chat } = this.$el.dataset ?? {};
+            if (!scope || !chat || !this.$refs.body) return;
+            kept = keepDraft(draftKey(scope, chat), this.$refs.body, this.$wire);
+            // After a visit restored by Back has put its own text in place.
+            this.$nextTick(() => void kept?.restore(() => this.resizeDraft()));
         },
         destroy() {
+            kept?.stop();
             stopMorph?.();
             stop?.();
             sizes?.disconnect();
@@ -253,8 +264,12 @@ export function wirechatDraft(body?: string | null) {
                         });
                     });
                 });
+                const wire = this.$wire;
+                const attempt = wire.sendAttempt;
+                const draft = kept;
+                draft?.sending();
                 try {
-                    await this.$wire.sendMessage();
+                    await wire.sendMessage();
                 } catch (error) {
                     // Livewire already reported the transport error or cancellation.
                     // Preserve its dialog and access recheck. Surface unrelated failures.
@@ -262,6 +277,8 @@ export function wirechatDraft(body?: string | null) {
                 } finally {
                     stop();
                     this.sending = false;
+                    // Only the server changes the attempt, after accepting a message.
+                    draft?.settle(wire.sendAttempt !== attempt);
                 }
             }
         }

@@ -2,6 +2,7 @@
 
 return [
     'labels' => [
+        'draft' => 'Kladde',
         'heading' => 'Chats',
         'no_conversations_yet' => 'Du har ingen samtaler endnu. Start en ny chat, når du har lyst.',
         'no_conversations_found' => 'Ingen samtaler fundet.',

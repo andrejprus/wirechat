@@ -5,6 +5,7 @@ return [
      * Chats
      *------------------------*/
     'labels' => [
+        'draft' => 'Brouillon',
         'heading' => 'Discussions',
         'no_conversations_yet' => 'Aucune discussion pour le moment',
         'no_conversations_found' => 'Aucune discussion trouvée.',

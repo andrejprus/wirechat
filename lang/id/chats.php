@@ -2,6 +2,7 @@
 
 return [
     'labels' => [
+        'draft' => 'Draf',
         'heading' => 'Obrolan',
         'no_conversations_yet' => 'Belum ada obrolan. Mulai obrolan baru saat Anda siap.',
         'no_conversations_found' => 'Tidak ada obrolan yang ditemukan.',

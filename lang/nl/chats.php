@@ -2,6 +2,7 @@
 
 return [
     'labels' => [
+        'draft' => 'Concept',
         'heading' => 'Chats',
         'no_conversations_yet' => 'Je hebt nog geen gesprekken. Begin een nieuwe chat wanneer je wilt.',
         'no_conversations_found' => 'Geen gesprekken gevonden.',

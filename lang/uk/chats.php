@@ -2,6 +2,7 @@
 
 return [
     'labels' => [
+        'draft' => 'Чернетка',
         'heading' => 'Чати',
         'no_conversations_yet' => 'Чатів ще немає. Розпочніть новий чат, коли будете готові.',
         'no_conversations_found' => 'Чатів не знайдено.',

@@ -96,6 +96,11 @@
         @apply rounded-md p-1 text-lg leading-none hover:bg-zinc-100 dark:hover:bg-zinc-800;
     }
 
+    /* A draft takes the place of the last message in the chat list. */
+    .wc-draft:not([hidden]) ~ * {
+        display: none !important; /* over the utility that lays the preview out */
+    }
+
     /* The row of reactions grows into the whole set each time the picker opens. */
     @media (prefers-reduced-motion: no-preference) {
         dialog[open] .wc-reaction-grid {

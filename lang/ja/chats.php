@@ -2,6 +2,7 @@
 
 return [
     'labels' => [
+        'draft' => '下書き',
         'heading' => 'チャット',
         'no_conversations_yet' => 'まだチャットはありません。新しいチャットを始めましょう。',
         'no_conversations_found' => 'チャットが見つかりません。',

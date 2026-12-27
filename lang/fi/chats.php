@@ -2,6 +2,7 @@
 
 return [
     'labels' => [
+        'draft' => 'Luonnos',
         'heading' => 'Keskustelut',
         'no_conversations_yet' => 'Sinulla ei vielä ole keskusteluja. Aloita uusi keskustelu, kun haluat.',
         'no_conversations_found' => 'Keskusteluja ei löytynyt.',

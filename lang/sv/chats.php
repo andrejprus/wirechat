@@ -2,6 +2,7 @@
 
 return [
     'labels' => [
+        'draft' => 'Utkast',
         'heading' => 'Chattar',
         'no_conversations_yet' => 'Du har inga konversationer än. Starta en ny chatt när du vill.',
         'no_conversations_found' => 'Inga konversationer hittades.',

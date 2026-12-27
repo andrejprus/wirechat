@@ -2,6 +2,7 @@
 
 return [
     'labels' => [
+        'draft' => '임시 저장',
         'heading' => '채팅',
         'no_conversations_yet' => '아직 채팅이 없습니다. 준비되면 새 채팅을 시작하세요.',
         'no_conversations_found' => '채팅을 찾을 수 없습니다.',

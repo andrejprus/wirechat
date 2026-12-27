@@ -1,0 +1,131 @@
+// Unsent text, kept in this browser only. The key names the panel, the viewer
+// (a hash of guard, participant type and id) and the conversation.
+
+/** `sent` is set while a send is on its way: the text may already have arrived. */
+export interface Draft {
+    text: string;
+    sent?: number;
+}
+
+export const draftEvent = 'wirechat:draft';
+
+export const draftKey = (scope: string, conversation: string) => `wirechat-draft:${scope}:${conversation}`;
+
+export function readDraft(key: string): Draft | null {
+    try {
+        const draft = JSON.parse(window.localStorage.getItem(key) ?? 'null') as Draft | null;
+        return draft && typeof draft.text === 'string' ? draft : null;
+    } catch {
+        // Storage can be refused, and a value can be anything.
+        return null;
+    }
+}
+
+export function writeDraft(key: string, draft: Draft) {
+    try {
+        if (draft.text.trim()) window.localStorage.setItem(key, JSON.stringify(draft));
+        else window.localStorage.removeItem(key);
+    } catch {
+        return;
+    }
+    window.dispatchEvent(new CustomEvent(draftEvent, { detail: { key } }));
+}
+
+interface Wire {
+    body: string | null;
+    $set(field: 'body', value: string, live: false): void;
+    wasSent(text: string, seconds: number): Promise<boolean>;
+}
+
+/** The draft of one open composer. */
+export function keepDraft(key: string, input: HTMLTextAreaElement, wire: Wire) {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let pending: string | undefined;
+    let stopped = false;
+
+    const save = () => {
+        clearTimeout(timer);
+        timer = undefined;
+        // While a send is on its way, the stored text is the one being sent.
+        if (pending === undefined) writeDraft(key, { text: input.value });
+    };
+    // Only what was typed here is written: an untouched composer keeps the stored draft.
+    const flush = () => { if (timer !== undefined) save(); };
+    const typed = () => {
+        clearTimeout(timer);
+        timer = setTimeout(save, 250);
+    };
+    input.addEventListener('input', typed);
+    window.addEventListener('pagehide', flush);
+    document.addEventListener('livewire:navigating', flush);
+
+    return {
+        /** Puts a stored draft into an empty composer. */
+        async restore(restored: () => void) {
+            const draft = readDraft(key);
+            if (!draft) return;
+            if (draft.sent !== undefined) {
+                let arrived: boolean;
+                try {
+                    arrived = await wire.wasSent(draft.text, Math.max(0, Math.ceil((Date.now() - draft.sent) / 1000)));
+                } catch {
+                    // Unknown: better not to offer what may already be in the chat.
+                    return;
+                }
+                if (stopped) return;
+                writeDraft(key, { text: arrived ? '' : draft.text });
+                if (arrived) return;
+            }
+            if (input.value || wire.body) return;
+            input.value = draft.text;
+            wire.$set('body', draft.text, false);
+            restored();
+        },
+        sending() {
+            clearTimeout(timer);
+            timer = undefined;
+            pending = input.value;
+            writeDraft(key, { text: pending, sent: Date.now() });
+        },
+        /** After the response: an accepted text is forgotten, anything typed since stays. */
+        settle(accepted: boolean) {
+            const submitted = pending;
+            if (submitted === undefined) return;
+            pending = undefined;
+            if (!accepted) return writeDraft(key, { text: input.value || submitted });
+            const next = wire.body ?? '';
+            writeDraft(key, { text: next === submitted ? '' : next });
+        },
+        stop() {
+            flush();
+            stopped = true;
+            input.removeEventListener('input', typed);
+            window.removeEventListener('pagehide', flush);
+            document.removeEventListener('livewire:navigating', flush);
+        },
+    };
+}
+
+/** Shows "Draft" in the rows of the chat list in place of their preview. */
+export function paintDrafts(list: HTMLElement, scope: string, label: string) {
+    const paint = () => {
+        for (const slot of list.querySelectorAll<HTMLElement>('[data-wc-draft]')) {
+            const text = readDraft(draftKey(scope, slot.dataset.wcDraft!))?.text.replace(/\s+/g, ' ').trim().slice(0, 120) ?? '';
+            const value = text ? `${label}: ${text}` : '';
+            // Writing only a change: the observer below sees every write.
+            if (slot.textContent !== value) slot.textContent = value;
+            if (slot.hidden === Boolean(value)) slot.hidden = !value;
+        }
+    };
+    const observer = new MutationObserver(paint);
+    observer.observe(list, { childList: true, subtree: true });
+    window.addEventListener(draftEvent, paint);
+    window.addEventListener('storage', paint);
+    paint();
+
+    return () => {
+        observer.disconnect();
+        window.removeEventListener(draftEvent, paint);
+        window.removeEventListener('storage', paint);
+    };
+}

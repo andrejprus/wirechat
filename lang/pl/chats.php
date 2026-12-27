@@ -2,6 +2,7 @@
 
 return [
     'labels' => [
+        'draft' => 'Wersja robocza',
         'heading' => 'Czaty',
         'no_conversations_yet' => 'Nie masz jeszcze żadnych czatów. Rozpocznij nowy czat, kiedy zechcesz.',
         'no_conversations_found' => 'Nie znaleziono czatów.',

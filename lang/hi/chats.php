@@ -2,6 +2,7 @@
 
 return [
     'labels' => [
+        'draft' => 'ड्राफ़्ट',
         'heading' => 'चैट',
         'no_conversations_yet' => 'अभी कोई चैट नहीं है। जब चाहें, नई चैट शुरू करें।',
         'no_conversations_found' => 'कोई चैट नहीं मिली।',
