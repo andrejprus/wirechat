@@ -824,4 +824,12 @@ return [
         'off' => 'Kikapcsolva',
         'close' => 'Bezárás',
     ],
+
+    'read_info' => [
+        'today' => 'Elolvasva: ma :time',
+        'yesterday' => 'Elolvasva: tegnap :time',
+        'on' => 'Elolvasva: :date :time',
+        'read' => 'Elolvasva',
+        'seen_by' => 'Látta: :count',
+    ],
 ];

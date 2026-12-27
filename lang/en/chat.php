@@ -875,4 +875,12 @@ return [
         'off' => 'Off',
         'close' => 'Close',
     ],
+
+    'read_info' => [
+        'today' => 'Read: today at :time',
+        'yesterday' => 'Read: yesterday at :time',
+        'on' => 'Read: :date at :time',
+        'read' => 'Read',
+        'seen_by' => 'Seen by: :count',
+    ],
 ];

@@ -834,4 +834,12 @@ return [
         'off' => 'Fra',
         'close' => 'Luk',
     ],
+
+    'read_info' => [
+        'today' => 'Læst: i dag kl. :time',
+        'yesterday' => 'Læst: i går kl. :time',
+        'on' => 'Læst: :date kl. :time',
+        'read' => 'Læst',
+        'seen_by' => 'Set af: :count',
+    ],
 ];

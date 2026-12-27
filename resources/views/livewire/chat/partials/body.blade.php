@@ -91,6 +91,7 @@
                 'videoFrameOrientation' => $videoFrameOrientation,
                 'reactionGroups' => $reactionGroups,
                 'canSeeReactors' => $canSeeReactors,
+                'canShowReadInfo' => $canShowReadInfo,
                 'startsRun' => $startsRun,
                 'reuse' => $reuse,
                 'revision' => $revision,
@@ -402,6 +403,10 @@
                                             <x-wirechat::dropdown-item dusk="reply_to_message_button" wire:click="setReply(messageToken($event))">
                                                 @lang('wirechat::chat.actions.reply.label')
                                             </x-wirechat::dropdown-item>
+                                            @endif
+
+                                            @if ($canShowReadInfo)
+                                                @include('wirechat::livewire.chat.partials.read-info')
                                             @endif
 
 

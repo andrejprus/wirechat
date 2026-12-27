@@ -834,4 +834,12 @@ return [
         'off' => 'Uit',
         'close' => 'Sluiten',
     ],
+
+    'read_info' => [
+        'today' => 'Gelezen: vandaag om :time',
+        'yesterday' => 'Gelezen: gisteren om :time',
+        'on' => 'Gelezen: :date om :time',
+        'read' => 'Gelezen',
+        'seen_by' => 'Gezien door: :count',
+    ],
 ];

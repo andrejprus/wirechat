@@ -54,6 +54,7 @@ use Wirechat\Wirechat\Livewire\Concerns\PinsMessages;
 use Wirechat\Wirechat\Livewire\Concerns\RateLimitsActions;
 use Wirechat\Wirechat\Livewire\Concerns\ReceivesLiveUpdates;
 use Wirechat\Wirechat\Livewire\Concerns\RechecksOpenChat;
+use Wirechat\Wirechat\Livewire\Concerns\ShowsReadTimes;
 use Wirechat\Wirechat\Livewire\Concerns\Widget;
 use Wirechat\Wirechat\Models\Attachment;
 use Wirechat\Wirechat\Models\Conversation;
@@ -97,6 +98,7 @@ class Chat extends Component
     use RateLimitsActions;
     use ReceivesLiveUpdates;
     use RechecksOpenChat;
+    use ShowsReadTimes;
     use Widget;
     use WithFileUploads;
     use WithPagination;
@@ -1446,6 +1448,7 @@ class Chat extends Component
             'deleteEnabled' => $panel->hasDeleteMessageActions(),
             'deleteForBothEnabled' => $panel->hasDeleteAnyMessageInPrivateChats(),
             'hasReactions' => $reactions,
+            'readTimesEnabled' => $panel->hasMessageReadTimes(),
             'reactionEmojis' => $reactions ? $panel->getReactionEmojis() : [],
         ];
     }

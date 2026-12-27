@@ -834,4 +834,12 @@ return [
         'off' => 'Desactivada',
         'close' => 'Cerrar',
     ],
+
+    'read_info' => [
+        'today' => 'Leído: hoy a las :time',
+        'yesterday' => 'Leído: ayer a las :time',
+        'on' => 'Leído: :date a las :time',
+        'read' => 'Leído',
+        'seen_by' => 'Visto por: :count',
+    ],
 ];

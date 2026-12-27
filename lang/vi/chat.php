@@ -843,4 +843,12 @@ return [
         'off' => 'Tắt',
         'close' => 'Đóng',
     ],
+
+    'read_info' => [
+        'today' => 'Đã đọc: hôm nay lúc :time',
+        'yesterday' => 'Đã đọc: hôm qua lúc :time',
+        'on' => 'Đã đọc: :date lúc :time',
+        'read' => 'Đã đọc',
+        'seen_by' => 'Đã xem: :count',
+    ],
 ];

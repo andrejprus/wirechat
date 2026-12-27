@@ -824,4 +824,12 @@ return [
         'off' => 'Vypnuto',
         'close' => 'Zavřít',
     ],
+
+    'read_info' => [
+        'today' => 'Přečteno: dnes v :time',
+        'yesterday' => 'Přečteno: včera v :time',
+        'on' => 'Přečteno: :date v :time',
+        'read' => 'Přečteno',
+        'seen_by' => 'Zobrazilo: :count',
+    ],
 ];

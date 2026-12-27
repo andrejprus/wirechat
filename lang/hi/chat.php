@@ -843,4 +843,12 @@ return [
         'off' => 'बंद',
         'close' => 'बंद करें',
     ],
+
+    'read_info' => [
+        'today' => 'पढ़ा गया: आज :time',
+        'yesterday' => 'पढ़ा गया: कल :time',
+        'on' => 'पढ़ा गया: :date :time',
+        'read' => 'पढ़ा गया',
+        'seen_by' => 'देखने वाले: :count',
+    ],
 ];

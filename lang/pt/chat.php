@@ -834,4 +834,12 @@ return [
         'off' => 'Desativada',
         'close' => 'Fechar',
     ],
+
+    'read_info' => [
+        'today' => 'Lida: hoje às :time',
+        'yesterday' => 'Lida: ontem às :time',
+        'on' => 'Lida: :date às :time',
+        'read' => 'Lida',
+        'seen_by' => 'Vista por: :count',
+    ],
 ];

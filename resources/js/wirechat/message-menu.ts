@@ -126,6 +126,9 @@ export function positionMessageMenu(menu: HTMLElement, x: number, y: number, clo
     }
     position();
     menu.focus({ preventScroll: true });
+    // A read time can arrive after the menu opened and make it taller.
+    const grown = new ResizeObserver(() => position());
+    grown.observe(menu);
 
     const outside = (event: Event) => {
         if (event.target instanceof Node && !menu.contains(event.target)) close();
@@ -142,6 +145,7 @@ export function positionMessageMenu(menu: HTMLElement, x: number, y: number, clo
     viewport?.addEventListener('resize', position, options);
     return () => {
         controller.abort();
+        grown.disconnect();
         if (menu.popover) {
             if (menu.isConnected && menu.matches(':popover-open')) menu.hidePopover();
             menu.removeAttribute('popover');

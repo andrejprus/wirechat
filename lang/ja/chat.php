@@ -843,4 +843,12 @@ return [
         'off' => 'オフ',
         'close' => '閉じる',
     ],
+
+    'read_info' => [
+        'today' => '既読: 今日 :time',
+        'yesterday' => '既読: 昨日 :time',
+        'on' => '既読: :date :time',
+        'read' => '既読',
+        'seen_by' => '閲覧: :count',
+    ],
 ];

@@ -843,4 +843,12 @@ return [
         'off' => 'Nonaktif',
         'close' => 'Tutup',
     ],
+
+    'read_info' => [
+        'today' => 'Dibaca: hari ini pukul :time',
+        'yesterday' => 'Dibaca: kemarin pukul :time',
+        'on' => 'Dibaca: :date pukul :time',
+        'read' => 'Dibaca',
+        'seen_by' => 'Dilihat oleh: :count',
+    ],
 ];

@@ -64,6 +64,7 @@ class ChatPanelProvider extends TestPanelProvider
             ->messageQuoteAction()
             ->messageForwarding()
             ->messagePinning()
+            ->messageReadTimes()
             ->downloadAttachmentAction()
             ->editMessageAction()
             // Either person of a private chat may delete any message for both.

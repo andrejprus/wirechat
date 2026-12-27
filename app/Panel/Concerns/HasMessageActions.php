@@ -26,6 +26,8 @@ trait HasMessageActions
 
     protected bool|Closure $messageReactions = false;
 
+    protected bool|Closure $messageReadTimes = false;
+
     /** @var array<int, string>|Closure */
     protected array|Closure $reactionEmojis = ['👍', '❤️', '😂', '😮', '😢', '🙏'];
 
@@ -67,6 +69,22 @@ trait HasMessageActions
         $this->messageReactions = $condition;
 
         return $this;
+    }
+
+    /**
+     * Show when one's own message was read, and who has seen it in a small
+     * group. Both sides need read receipts turned on. Requires the reads migration.
+     */
+    public function messageReadTimes(bool|Closure $condition = true): static
+    {
+        $this->messageReadTimes = $condition;
+
+        return $this;
+    }
+
+    public function hasMessageReadTimes(): bool
+    {
+        return (bool) $this->evaluate($this->messageReadTimes);
     }
 
     /**

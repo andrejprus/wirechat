@@ -843,4 +843,12 @@ return [
         'off' => '끔',
         'close' => '닫기',
     ],
+
+    'read_info' => [
+        'today' => '읽음: 오늘 :time',
+        'yesterday' => '읽음: 어제 :time',
+        'on' => '읽음: :date :time',
+        'read' => '읽음',
+        'seen_by' => '확인한 사람: :count',
+    ],
 ];

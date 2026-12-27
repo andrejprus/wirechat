@@ -834,4 +834,12 @@ return [
         'off' => 'Pois',
         'close' => 'Sulje',
     ],
+
+    'read_info' => [
+        'today' => 'Luettu: tänään klo :time',
+        'yesterday' => 'Luettu: eilen klo :time',
+        'on' => 'Luettu: :date klo :time',
+        'read' => 'Luettu',
+        'seen_by' => 'Nähneet: :count',
+    ],
 ];

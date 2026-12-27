@@ -843,4 +843,12 @@ return [
         'off' => '关闭',
         'close' => '关闭',
     ],
+
+    'read_info' => [
+        'today' => '已读：今天 :time',
+        'yesterday' => '已读：昨天 :time',
+        'on' => '已读：:date :time',
+        'read' => '已读',
+        'seen_by' => '已查看：:count',
+    ],
 ];

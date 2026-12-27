@@ -824,4 +824,12 @@ return [
         'off' => 'Dezactivată',
         'close' => 'Închide',
     ],
+
+    'read_info' => [
+        'today' => 'Citit: azi la :time',
+        'yesterday' => 'Citit: ieri la :time',
+        'on' => 'Citit: :date la :time',
+        'read' => 'Citit',
+        'seen_by' => 'Văzut de: :count',
+    ],
 ];

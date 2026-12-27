@@ -834,4 +834,12 @@ return [
         'off' => 'Disattivata',
         'close' => 'Chiudi',
     ],
+
+    'read_info' => [
+        'today' => 'Letto: oggi alle :time',
+        'yesterday' => 'Letto: ieri alle :time',
+        'on' => 'Letto: :date alle :time',
+        'read' => 'Letto',
+        'seen_by' => 'Visto da: :count',
+    ],
 ];

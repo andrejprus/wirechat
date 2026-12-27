@@ -824,4 +824,12 @@ return [
         'off' => 'Izslēgta',
         'close' => 'Aizvērt',
     ],
+
+    'read_info' => [
+        'today' => 'Izlasīts: šodien plkst. :time',
+        'yesterday' => 'Izlasīts: vakar plkst. :time',
+        'on' => 'Izlasīts: :date plkst. :time',
+        'read' => 'Izlasīts',
+        'seen_by' => 'Redzējuši: :count',
+    ],
 ];

@@ -212,10 +212,14 @@ class MessageList extends Composer
             && ! $message->isAttachment() && filled($message->body);
         $canReact = $context['canPostMessages'] && $context['reactionEmojis'] !== [];
         $canSeeReactors = $context['hasReactions'] && $context['authParticipant'] && $message->reactions->isNotEmpty();
-        $hasDropdown = $canSeeReactors || $canDeleteForEveryone || $canDeleteForMe || $canReply
+        // The list of readers is asked for when the menu opens, not for each row.
+        $canShowReadInfo = $context['readTimesEnabled'] && $context['authParticipant'] && $belongsToAuth
+            && ! $context['conversation']->isSelfConversation()
+            && (bool) $message->created_at?->gte(now()->subDays(MessageReceipts::READ_TIME_DAYS));
+        $hasDropdown = $canShowReadInfo || $canSeeReactors || $canDeleteForEveryone || $canDeleteForMe || $canReply
             || $canCopy || $canDownload || $canEdit || $canReact || $canForward || $canPin || $canUnpin;
         if ($service !== null) {
-            [$canReply, $canForward, $canPin, $canUnpin, $canReact, $canSeeReactors, $canDeleteForEveryone, $canDeleteForMe, $hasDropdown] = array_fill(0, 9, false);
+            [$canReply, $canForward, $canPin, $canUnpin, $canReact, $canSeeReactors, $canShowReadInfo, $canDeleteForEveryone, $canDeleteForMe, $hasDropdown] = array_fill(0, 10, false);
         }
 
         $you = __('wirechat::chat.labels.you');
@@ -254,6 +258,7 @@ class MessageList extends Composer
             'canEditMessage' => $canEdit,
             'canReactToMessage' => $canReact,
             'canSeeReactors' => $canSeeReactors,
+            'canShowReadInfo' => $canShowReadInfo,
             'isEditing' => $canEdit && $context['editingMessageId'] === $message->id,
             'hasDropdownMessageActions' => $hasDropdown,
             'hasMessageActions' => $canReply || $hasDropdown,

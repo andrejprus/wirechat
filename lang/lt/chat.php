@@ -875,4 +875,12 @@ return [
         'off' => 'Išjungta',
         'close' => 'Užverti',
     ],
+
+    'read_info' => [
+        'today' => 'Perskaityta: šiandien :time',
+        'yesterday' => 'Perskaityta: vakar :time',
+        'on' => 'Perskaityta: :date :time',
+        'read' => 'Perskaityta',
+        'seen_by' => 'Matė: :count',
+    ],
 ];

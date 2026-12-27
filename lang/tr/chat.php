@@ -861,4 +861,12 @@ return [
         'off' => 'Kapalı',
         'close' => 'Kapat',
     ],
+
+    'read_info' => [
+        'today' => 'Okundu: bugün :time',
+        'yesterday' => 'Okundu: dün :time',
+        'on' => 'Okundu: :date :time',
+        'read' => 'Okundu',
+        'seen_by' => 'Gören: :count',
+    ],
 ];
