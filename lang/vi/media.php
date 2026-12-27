@@ -12,4 +12,6 @@ return [
     'position' => ':current / :total',
     'error' => 'Không thể tải tệp này.',
     'open' => 'Mở',
+    'speed' => 'Tốc độ phát',
+    'volume' => 'Âm lượng',
 ];

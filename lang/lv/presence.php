@@ -14,6 +14,12 @@ return [
         'within_month' => 'manīts šomēnes',
         'long_ago' => 'manīts sen',
     ],
+    'receipts' => [
+        'sending' => 'Sūta…',
+        'sent' => 'Nosūtīts',
+        'delivered' => 'Piegādāts',
+        'read' => 'Izlasīts',
+    ],
     'group' => [
         'members' => ':count dalībnieku|:count dalībnieks|:count dalībnieki',
         'online' => ':count tiešsaistē|:count tiešsaistē|:count tiešsaistē',

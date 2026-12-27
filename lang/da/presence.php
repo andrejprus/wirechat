@@ -14,6 +14,12 @@ return [
         'within_month' => 'sidst set inden for en måned',
         'long_ago' => 'sidst set for længe siden',
     ],
+    'receipts' => [
+        'sending' => 'Sender…',
+        'sent' => 'Sendt',
+        'delivered' => 'Leveret',
+        'read' => 'Læst',
+    ],
     'group' => [
         'members' => ':count medlem|:count medlemmer',
         'online' => ':count online|:count online',

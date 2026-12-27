@@ -12,4 +12,6 @@ return [
     'position' => ':current von :total',
     'error' => 'Diese Datei konnte nicht geladen werden.',
     'open' => 'Öffnen',
+    'speed' => 'Wiedergabegeschwindigkeit',
+    'volume' => 'Lautstärke',
 ];

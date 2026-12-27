@@ -82,6 +82,7 @@
                 'startsRun' => $startsRun,
                 'reuse' => $reuse,
                 'revision' => $revision,
+                'receipt' => $receipt,
             ])
                 @if ($reuse)
                     <template data-wc-history-reuse="{{ $message->id }}" data-wc-history-revision="{{ $revision }}"></template>
@@ -348,6 +349,9 @@
                                             :next-message="$nextMessage"
                                             :belongs-to-auth="$belongsToAuth"
                                             :has-solid-color-tone="$hasSolidColorTone"
+                                            :receipt="$receipt"
+                                            :bare="! $hidesAttachments && $attachment->isVideoMessage()"
+                                            :conversation-id="$conversation->getKey()"
                                         >
                                             @if ($hidesAttachments)
                                                 <p dusk="message-attachment-hidden" class="max-w-xs px-3 py-2 text-sm italic text-zinc-600 dark:text-zinc-400">
@@ -355,9 +359,11 @@
                                                 </p>
                                             {{-- Recorded in the chat. Asked first: recorded audio can look like a video file. --}}
                                             @elseif ($attachment->isVoiceMessage() || $attachment->isVideoMessage())
-                                                <x-wirechat::recording-player :attachment="$attachment"
+                                                <x-wirechat::recording-player :attachment="$attachment" :incoming="! $belongsToAuth" :solid="$belongsToAuth && $hasSolidColorTone"
                                                     :media-width="$videoWidth > 0 ? $videoWidth : null"
                                                     :media-height="$videoHeight > 0 ? $videoHeight : null" />
+                                            @elseif ($attachment->isAudio())
+                                                <x-wirechat::audio-player :src="$attachment->url" :name="$attachment->original_name" dusk="audio-attachment" />
                                             {{-- Attachment is video --}}
                                             @elseif ($attachment->isVideo())
                                                 <x-wirechat::video
@@ -451,6 +457,10 @@
 
                                 </div>
 
+                                {{-- A lone emoji has no bubble to hold its status. --}}
+                                @if ($receipt && $isEmoji && ! $attachment)
+                                    <x-wirechat::receipt :state="$receipt" :conversation="$conversation->getKey()" :sent="$message->created_at" class="order-2 self-end" />
+                                @endif
                             </div>
                         </div>
                     </div>

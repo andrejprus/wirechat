@@ -14,6 +14,12 @@ return [
         'within_month' => 'naposledy tento měsíc',
         'long_ago' => 'naposledy před dlouhou dobou',
     ],
+    'receipts' => [
+        'sending' => 'Odesílání…',
+        'sent' => 'Odesláno',
+        'delivered' => 'Doručeno',
+        'read' => 'Přečteno',
+    ],
     'group' => [
         'members' => ':count člen|:count členové|:count členů',
         'online' => ':count online|:count online|:count online',

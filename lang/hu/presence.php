@@ -14,6 +14,12 @@ return [
         'within_month' => 'egy hónapon belül járt itt',
         'long_ago' => 'régen járt itt',
     ],
+    'receipts' => [
+        'sending' => 'Küldés…',
+        'sent' => 'Elküldve',
+        'delivered' => 'Kézbesítve',
+        'read' => 'Elolvasva',
+    ],
     'group' => [
         'members' => ':count tag|:count tag',
         'online' => ':count online|:count online',

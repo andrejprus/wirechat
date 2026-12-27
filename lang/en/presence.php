@@ -14,6 +14,12 @@ return [
         'within_month' => 'last seen within a month',
         'long_ago' => 'last seen a long time ago',
     ],
+    'receipts' => [
+        'sending' => 'Sending…',
+        'sent' => 'Sent',
+        'delivered' => 'Delivered',
+        'read' => 'Read',
+    ],
     'group' => [
         'members' => ':count member|:count members',
         'online' => ':count online|:count online',

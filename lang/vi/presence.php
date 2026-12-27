@@ -14,6 +14,12 @@ return [
         'within_month' => 'truy cập trong tháng này',
         'long_ago' => 'truy cập đã lâu',
     ],
+    'receipts' => [
+        'sending' => 'Đang gửi…',
+        'sent' => 'Đã gửi',
+        'delivered' => 'Đã chuyển',
+        'read' => 'Đã đọc',
+    ],
     'group' => [
         'members' => ':count thành viên|:count thành viên',
         'online' => ':count đang hoạt động|:count đang hoạt động',

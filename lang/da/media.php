@@ -12,4 +12,6 @@ return [
     'position' => ':current af :total',
     'error' => 'Filen kunne ikke indlæses.',
     'open' => 'Åbn',
+    'speed' => 'Afspilningshastighed',
+    'volume' => 'Lydstyrke',
 ];

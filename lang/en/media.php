@@ -12,4 +12,6 @@ return [
     'position' => ':current of :total',
     'error' => 'This file could not be loaded.',
     'open' => 'Open',
+    'speed' => 'Playback speed',
+    'volume' => 'Volume',
 ];

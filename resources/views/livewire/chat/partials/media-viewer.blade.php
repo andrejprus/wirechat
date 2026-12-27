@@ -22,13 +22,40 @@
 
             <div class="wc-viewer-stage" x-on:pointerdown="swipeStart($event)" x-on:pointerup="swipeEnd($event)" x-on:click.self="close()">
                 <img x-show="showsPhoto()" x-bind:src="photo()" x-bind:alt="caption()" draggable="false" dusk="viewer-photo">
-                <video x-ref="video" x-show="showsVideo()" controls playsinline controlslist="nofullscreen noremoteplayback nodownload" disablepictureinpicture disableremoteplayback draggable="false" dusk="viewer-video"></video>
+                <video x-ref="video" x-show="showsVideo()" playsinline disablepictureinpicture disableremoteplayback draggable="false" dusk="viewer-video"></video>
+
+                {{-- The viewer's own controls, over the video. --}}
+                <div x-data="wirechatPlayer" data-wc-attach x-show="showsVideo()" class="wc-controls" x-bind:data-idle="idle" dusk="viewer-controls">
+                    <button type="button" class="wc-controls-surface" tabindex="-1" aria-hidden="true" x-on:click="tap()"></button>
+                    <button type="button" class="wc-controls-centre" x-show="!failed" x-on:click="togglePlayback()" tabindex="-1" aria-hidden="true" dusk="viewer-centre">
+                        <x-wirechat::player-icons />
+                    </button>
+                    <p x-cloak x-show="failed" role="alert" class="absolute inset-x-4 top-1/2 text-center text-sm">{{ __('wirechat::chat.labels.video_unsupported') }}</p>
+                    <div class="wc-controls-bar" x-show="!failed">
+                        <input type="range" class="wc-seek" min="0" step="0.1" x-bind:max="length || 1" x-bind:value="time" x-on:input="seek($event)"
+                            x-bind:style="progressStyle()" aria-label="{{ __('wirechat::chat.recording.seek') }}" x-bind:aria-valuetext="timeLabel()" dusk="viewer-seek">
+                        <button type="button" class="wc-viewer-button" x-on:click="togglePlayback()" dusk="viewer-play"
+                            aria-label="{{ __('wirechat::chat.accessibility.play') }}"
+                            x-bind:aria-label="playing ? @js(__('wirechat::chat.accessibility.pause')) : @js(__('wirechat::chat.accessibility.play'))">
+                            <x-wirechat::player-icons />
+                        </button>
+                        <span class="text-xs tabular-nums" x-text="timeLabel()" dusk="viewer-player-time"></span>
+                        <span class="flex-1"></span>
+                        <button type="button" class="wc-viewer-button" x-on:click="toggleMute()" aria-label="{{ __('wirechat::chat.accessibility.mute') }}"
+                            x-bind:aria-pressed="muted.toString()" dusk="viewer-mute">
+                            <svg x-show="!muted" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4zM15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" /></svg>
+                            <svg x-cloak x-show="muted" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4zM16 9l6 6M22 9l-6 6" /></svg>
+                        </button>
+                        <input type="range" class="wc-volume" min="0" max="1" step="0.05" x-bind:value="shownVolume()" x-on:input="setVolume($event)" aria-label="{{ __('wirechat::media.volume') }}">
+                        <button type="button" class="wc-viewer-button text-sm font-semibold" x-on:click="cycleRate()" aria-label="{{ __('wirechat::media.speed') }}" dusk="viewer-rate"><span x-text="rateLabel()">1x</span></button>
+                    </div>
+                </div>
                 <p x-cloak x-show="failed" role="alert" class="px-4 text-center text-sm">{{ __('wirechat::media.error') }}</p>
 
-                <button type="button" class="wc-viewer-button wc-viewer-previous" x-show="hasPrevious()" x-on:click="previous()" aria-label="{{ __('wirechat::media.previous') }}" dusk="viewer-previous">
+                <button type="button" class="wc-viewer-button wc-viewer-previous z-10" x-show="hasPrevious()" x-on:click="previous()" aria-label="{{ __('wirechat::media.previous') }}" dusk="viewer-previous">
                     <svg aria-hidden="true" class="size-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7" /></svg>
                 </button>
-                <button type="button" class="wc-viewer-button wc-viewer-next" x-show="hasNext()" x-on:click="next()" aria-label="{{ __('wirechat::media.next') }}" dusk="viewer-next">
+                <button type="button" class="wc-viewer-button wc-viewer-next z-10" x-show="hasNext()" x-on:click="next()" aria-label="{{ __('wirechat::media.next') }}" dusk="viewer-next">
                     <svg aria-hidden="true" class="size-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7" /></svg>
                 </button>
             </div>

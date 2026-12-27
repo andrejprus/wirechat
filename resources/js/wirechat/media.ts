@@ -7,6 +7,8 @@ export function clock(seconds: number) {
 /** Only one recording or video of the chat plays at a time, in every widget on the page. */
 export function pauseOthers(current: unknown) {
     for (const media of document.querySelectorAll<HTMLMediaElement>('[data-wc-media] video, [data-wc-media] audio')) {
-        if (media !== current) media.pause();
+        // The silent loop of a video message runs on beside anything else.
+        const loop = media.muted && media.dataset?.wcLoop !== undefined;
+        if (media !== current && !loop) media.pause();
     }
 }

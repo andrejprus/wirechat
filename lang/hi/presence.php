@@ -14,6 +14,12 @@ return [
         'within_month' => 'एक महीने के भीतर देखा गया',
         'long_ago' => 'बहुत पहले देखा गया',
     ],
+    'receipts' => [
+        'sending' => 'भेजा जा रहा है…',
+        'sent' => 'भेजा गया',
+        'delivered' => 'पहुँच गया',
+        'read' => 'पढ़ लिया गया',
+    ],
     'group' => [
         'members' => ':count सदस्य|:count सदस्य',
         'online' => ':count ऑनलाइन|:count ऑनलाइन',

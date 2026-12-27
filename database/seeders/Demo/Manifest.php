@@ -174,7 +174,7 @@ final class Manifest
         } elseif ($kind === 'participant') {
             unset($fields['conversation_read_at'], $fields['last_active_at']);
         } elseif ($kind === 'presence') {
-            unset($fields['last_seen_at'], $fields['online_until'], $fields['leases']);
+            unset($fields['last_seen_at'], $fields['online_until'], $fields['leases'], $fields['delivered_at']);
         }
         ksort($fields);
 

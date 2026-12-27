@@ -12,4 +12,6 @@ return [
     'position' => ':current / :total',
     'error' => 'A fájlt nem sikerült betölteni.',
     'open' => 'Megnyitás',
+    'speed' => 'Lejátszási sebesség',
+    'volume' => 'Hangerő',
 ];

@@ -65,14 +65,18 @@
 
 {{-- Display the created time based on different conditions --}}
 <span
-    data-wirechat-timestamp="{{ $message?->created_at?->toIso8601String() }}"
 @class([
     'ml-auto text-[11px]',
     'text-gray-700 dark:text-gray-300' => !$belongsToAuth,
     'text-white/90' => $belongsToAuth && $hasSolidColorTone,
     'text-zinc-700 dark:text-white/90' => $belongsToAuth && ! $hasSolidColorTone,
+    'flex items-center justify-end gap-1',
 ])>
-    {{ $message?->created_at?->format('H:i') }}</span>
+    <span data-wirechat-timestamp="{{ $message?->created_at?->toIso8601String() }}">{{ $message?->created_at?->format('H:i') }}</span>
+    @if ($receipt ?? null)
+        <x-wirechat::receipt :state="$receipt" :conversation="$conversation->getKey()" :sent="$message->created_at" @class(['wc-receipt-solid' => $hasSolidColorTone]) />
+    @endif
+</span>
 
 @if ($groupInvitePreview)
     <button

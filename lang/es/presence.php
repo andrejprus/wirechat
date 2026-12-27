@@ -14,6 +14,12 @@ return [
         'within_month' => 'últ. vez este mes',
         'long_ago' => 'últ. vez hace mucho tiempo',
     ],
+    'receipts' => [
+        'sending' => 'Enviando…',
+        'sent' => 'Enviado',
+        'delivered' => 'Entregado',
+        'read' => 'Leído',
+    ],
     'group' => [
         'members' => ':count miembro|:count miembros',
         'online' => ':count en línea|:count en línea',

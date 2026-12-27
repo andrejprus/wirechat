@@ -14,6 +14,12 @@ return [
         'within_month' => 'nähty kuukauden sisällä',
         'long_ago' => 'nähty kauan sitten',
     ],
+    'receipts' => [
+        'sending' => 'Lähetetään…',
+        'sent' => 'Lähetetty',
+        'delivered' => 'Toimitettu',
+        'read' => 'Luettu',
+    ],
     'group' => [
         'members' => ':count jäsen|:count jäsentä',
         'online' => ':count paikalla|:count paikalla',

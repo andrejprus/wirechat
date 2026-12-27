@@ -237,17 +237,17 @@ export function wirechatMediaViewer(config: ViewerConfig) {
         },
 
         key(event: KeyboardEvent) {
-            // Keys of the video controls stay with the video.
-            if (event.key === 'ArrowLeft' && !(event.target instanceof HTMLVideoElement)) this.previous();
-            else if (event.key === 'ArrowRight' && !(event.target instanceof HTMLVideoElement)) this.next();
+            // The arrows of a slider move the slider.
+            if (event.target instanceof HTMLInputElement) return;
+            if (event.key === 'ArrowLeft') this.previous();
+            else if (event.key === 'ArrowRight') this.next();
             else return;
             event.preventDefault();
         },
 
         swipeStart(event: PointerEvent) {
-            // The lower part of a video belongs to its seek bar.
-            const video = this.$refs.video;
-            const onControls = event.target === video && event.clientY > video.getBoundingClientRect().bottom - 64;
+            // A drag on the bar of the player belongs to its sliders.
+            const onControls = event.target instanceof Element && event.target.closest('.wc-controls-bar') !== null;
             swipe = event.pointerType === 'mouse' || onControls ? null : { x: event.clientX, y: event.clientY };
         },
 

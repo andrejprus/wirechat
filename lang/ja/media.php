@@ -12,4 +12,6 @@ return [
     'position' => ':current / :total',
     'error' => 'ファイルを読み込めませんでした。',
     'open' => '開く',
+    'speed' => '再生速度',
+    'volume' => '音量',
 ];

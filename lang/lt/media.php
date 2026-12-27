@@ -12,4 +12,6 @@ return [
     'position' => ':current iš :total',
     'error' => 'Nepavyko įkelti failo.',
     'open' => 'Atverti',
+    'speed' => 'Atkūrimo greitis',
+    'volume' => 'Garsumas',
 ];

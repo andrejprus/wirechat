@@ -14,6 +14,12 @@ return [
         'within_month' => '一个月内在线',
         'long_ago' => '很久未在线',
     ],
+    'receipts' => [
+        'sending' => '发送中…',
+        'sent' => '已发送',
+        'delivered' => '已送达',
+        'read' => '已读',
+    ],
     'group' => [
         'members' => ':count 位成员|:count 位成员',
         'online' => ':count 人在线|:count 人在线',

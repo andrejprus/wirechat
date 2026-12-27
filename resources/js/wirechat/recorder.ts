@@ -343,14 +343,22 @@ export function wirechatRecorder(options: RecorderOptions) {
         mountVideoPreview(host: HTMLElement) {
             if (this.kind !== 'video' || !this.previewUrl) return;
             const video = document.createElement('video');
-            video.controls = true;
+            // No browser controls: the picture itself plays and pauses.
+            video.tabIndex = 0;
+            video.setAttribute('role', 'button');
+            const toggle = () => { if (video.paused) void video.play().catch(() => {}); else video.pause(); };
+            video.addEventListener('click', toggle);
+            video.addEventListener('keydown', event => {
+                if (event.key !== 'Enter' && event.key !== ' ') return;
+                event.preventDefault();
+                toggle();
+            });
             video.setAttribute('playsinline', '');
             video.preload = 'metadata';
-            video.setAttribute('controlslist', 'nofullscreen noremoteplayback nodownload');
             video.setAttribute('disablepictureinpicture', '');
-            video.setAttribute('aria-label', host.dataset.previewLabel!);
+            video.setAttribute('aria-label', `${host.dataset.playLabel}: ${host.dataset.previewLabel}`);
             video.setAttribute('dusk', 'recorder-video-preview');
-            video.className = 'max-h-56 w-full rounded-xl bg-black';
+            video.className = 'mx-auto aspect-square w-56 cursor-pointer rounded-full bg-black object-cover';
             video.textContent = host.textContent;
             host.replaceChildren(video);
             video.src = this.previewUrl;

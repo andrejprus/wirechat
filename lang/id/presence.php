@@ -14,6 +14,12 @@ return [
         'within_month' => 'terakhir dilihat dalam sebulan',
         'long_ago' => 'terakhir dilihat sudah lama',
     ],
+    'receipts' => [
+        'sending' => 'Mengirim…',
+        'sent' => 'Terkirim',
+        'delivered' => 'Tersampaikan',
+        'read' => 'Dibaca',
+    ],
     'group' => [
         'members' => ':count anggota|:count anggota',
         'online' => ':count online|:count online',

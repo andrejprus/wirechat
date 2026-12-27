@@ -10,6 +10,7 @@ use Illuminate\Validation\Rule;
 use Wirechat\Wirechat\Enums\ChatAction;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Services\ChatActivity;
+use Wirechat\Wirechat\Services\MessageReceipts;
 use Wirechat\Wirechat\Services\Presence;
 
 /** The routes run the panel's guards and middleware before this. */
@@ -25,18 +26,27 @@ class PresenceController
 
         $input = $request->validate([
             'tab' => ['required', 'string', 'alpha_dash', 'max:64'],
-            'state' => ['required', Rule::in(['active', 'away'])],
+            'state' => ['required', Rule::in(['active', 'away', 'received'])],
             'watch' => ['sometimes', 'array', 'max:200'],
             'watch.*' => ['string', 'max:64', 'distinct'],
             'timezone' => ['sometimes', 'nullable', 'string', 'max:64'],
         ]);
 
         $user = $request->user();
-        $presence->beat($user, $input['tab'], $input['state'] === 'active');
+
+        if ($input['state'] === 'received') {
+            app(MessageReceipts::class)->nudgeSenders($user, $presence->received($user));
+
+            return response()->noContent();
+        }
+
+        $before = $presence->beat($user, $input['tab'], $input['state'] === 'active');
 
         if ($input['state'] !== 'active') {
             return response()->noContent();
         }
+
+        app(MessageReceipts::class)->nudgeSenders($user, $before);
 
         $timezone = $input['timezone'] ?? null;
         if ($timezone === null || ! in_array($timezone, DateTimeZone::listIdentifiers(DateTimeZone::ALL_WITH_BC), true)) {
@@ -47,7 +57,10 @@ class PresenceController
 
         $statuses = $presence->forConversations($user, array_values($input['watch'] ?? []), $timezone);
 
-        return response()->json(['statuses' => (object) $statuses])
+        // Only chats the status pass found to be the viewer's to see.
+        $receipts = app(MessageReceipts::class)->covered($user, array_keys($statuses));
+
+        return response()->json(['statuses' => (object) $statuses, 'receipts' => (object) $receipts])
             ->header('Cache-Control', 'no-store, private');
     }
 

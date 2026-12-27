@@ -12,4 +12,6 @@ return [
     'position' => ':current de :total',
     'error' => 'No se pudo cargar el archivo.',
     'open' => 'Abrir',
+    'speed' => 'Velocidad de reproducción',
+    'volume' => 'Volumen',
 ];

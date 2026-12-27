@@ -14,6 +14,12 @@ return [
         'within_month' => 'vu(e) ce mois-ci',
         'long_ago' => 'vu(e) il y a longtemps',
     ],
+    'receipts' => [
+        'sending' => 'Envoi…',
+        'sent' => 'Envoyé',
+        'delivered' => 'Distribué',
+        'read' => 'Lu',
+    ],
     'group' => [
         'members' => ':count membre|:count membres',
         'online' => ':count en ligne|:count en ligne',

@@ -12,4 +12,6 @@ return [
     'position' => ':current / :total',
     'error' => '파일을 불러올 수 없습니다.',
     'open' => '열기',
+    'speed' => '재생 속도',
+    'volume' => '음량',
 ];

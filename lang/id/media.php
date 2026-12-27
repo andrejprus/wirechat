@@ -12,4 +12,6 @@ return [
     'position' => ':current dari :total',
     'error' => 'Berkas ini tidak dapat dimuat.',
     'open' => 'Buka',
+    'speed' => 'Kecepatan pemutaran',
+    'volume' => 'Volume',
 ];

@@ -24,7 +24,9 @@ use Wirechat\Wirechat\Models\Scopes\WithoutRemovedMessages;
 use Wirechat\Wirechat\Panel;
 use Wirechat\Wirechat\PanelRegistry;
 use Wirechat\Wirechat\Queries\UnreadMessages;
+use Wirechat\Wirechat\Services\MessageReceipts;
 use Wirechat\Wirechat\Support\LiveUpdates;
+use Wirechat\Wirechat\Support\MessageDelivery;
 use Wirechat\Wirechat\Support\WriteTransaction;
 use Wirechat\Wirechat\Traits\Actionable;
 
@@ -1102,7 +1104,14 @@ class Conversation extends Model
             // code...
         }
 
-        $this->participant($user)?->update(['conversation_read_at' => now()]);
+        $participant = $this->participant($user);
+        $before = $participant?->conversation_read_at;
+
+        // Nothing new since the last read: no writer is waiting for a tick.
+        if ($participant?->update(['conversation_read_at' => now()])
+            && ($before === null || $this->updated_at === null || $this->updated_at->gte($before))) {
+            MessageDelivery::afterCommit($participant, fn () => app(MessageReceipts::class)->nudgeSenders($user, $before, $this->getKey()));
+        }
     }
 
     /**

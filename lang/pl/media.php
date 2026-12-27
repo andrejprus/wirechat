@@ -12,4 +12,6 @@ return [
     'position' => ':current z :total',
     'error' => 'Nie udało się wczytać pliku.',
     'open' => 'Otwórz',
+    'speed' => 'Szybkość odtwarzania',
+    'volume' => 'Głośność',
 ];

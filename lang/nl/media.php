@@ -12,4 +12,6 @@ return [
     'position' => ':current van :total',
     'error' => 'Dit bestand kan niet worden geladen.',
     'open' => 'Openen',
+    'speed' => 'Afspeelsnelheid',
+    'volume' => 'Volume',
 ];

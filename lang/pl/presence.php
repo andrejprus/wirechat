@@ -14,6 +14,12 @@ return [
         'within_month' => 'był(a) w tym miesiącu',
         'long_ago' => 'był(a) dawno temu',
     ],
+    'receipts' => [
+        'sending' => 'Wysyłanie…',
+        'sent' => 'Wysłano',
+        'delivered' => 'Dostarczono',
+        'read' => 'Przeczytano',
+    ],
     'group' => [
         'members' => ':count członek|:count członków|:count członków',
         'online' => ':count online|:count online|:count online',

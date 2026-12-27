@@ -14,6 +14,12 @@ return [
         'within_month' => 'matytas šį mėnesį',
         'long_ago' => 'matytas seniai',
     ],
+    'receipts' => [
+        'sending' => 'Siunčiama…',
+        'sent' => 'Išsiųsta',
+        'delivered' => 'Pristatyta',
+        'read' => 'Perskaityta',
+    ],
     'group' => [
         'members' => ':count narys|:count nariai|:count narių',
         'online' => ':count prisijungęs|:count prisijungę|:count prisijungusių',

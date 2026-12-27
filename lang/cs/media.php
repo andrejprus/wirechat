@@ -12,4 +12,6 @@ return [
     'position' => ':current z :total',
     'error' => 'Soubor se nepodařilo načíst.',
     'open' => 'Otevřít',
+    'speed' => 'Rychlost přehrávání',
+    'volume' => 'Hlasitost',
 ];

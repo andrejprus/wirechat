@@ -4,7 +4,9 @@ namespace Wirechat\Wirechat\View\Composers;
 
 use Illuminate\Support\Facades\Route;
 use Livewire\Component;
+use Wirechat\Wirechat\Events\NotifyParticipant;
 use Wirechat\Wirechat\Events\PresenceChanged;
+use Wirechat\Wirechat\Events\ReceiptsChanged;
 use Wirechat\Wirechat\Events\TypingChanged;
 use Wirechat\Wirechat\Services\Presence;
 
@@ -38,7 +40,8 @@ class PresenceConfig extends Composer
             'typing' => route("wirechat.presence.{$panel->getId()}.typing", [], false),
             'token' => csrf_token(),
             'channel' => $listening ? app(Presence::class)->channel($panel, $user) : null,
-            'events' => ['typing' => '.'.TypingChanged::class, 'presence' => '.'.PresenceChanged::class],
+            'events' => ['typing' => '.'.TypingChanged::class, 'presence' => '.'.PresenceChanged::class,
+                'receipts' => '.'.ReceiptsChanged::class, 'message' => '.'.NotifyParticipant::class],
             'actions' => $listening ? __('wirechat::presence.actions') : [],
             'named' => $listening ? __('wirechat::presence.named') : [],
             'many' => $many,

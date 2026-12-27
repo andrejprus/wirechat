@@ -12,4 +12,6 @@ return [
     'position' => ':current din :total',
     'error' => 'Fișierul nu a putut fi încărcat.',
     'open' => 'Deschide',
+    'speed' => 'Viteza de redare',
+    'volume' => 'Volum',
 ];

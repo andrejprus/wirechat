@@ -14,6 +14,12 @@ return [
         'within_month' => 'deze maand gezien',
         'long_ago' => 'lang geleden gezien',
     ],
+    'receipts' => [
+        'sending' => 'Verzenden…',
+        'sent' => 'Verzonden',
+        'delivered' => 'Afgeleverd',
+        'read' => 'Gelezen',
+    ],
     'group' => [
         'members' => ':count lid|:count leden',
         'online' => ':count online|:count online',

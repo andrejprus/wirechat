@@ -14,6 +14,12 @@ return [
         'within_month' => 'sågs inom en månad',
         'long_ago' => 'sågs för länge sedan',
     ],
+    'receipts' => [
+        'sending' => 'Skickar…',
+        'sent' => 'Skickat',
+        'delivered' => 'Levererat',
+        'read' => 'Läst',
+    ],
     'group' => [
         'members' => ':count medlem|:count medlemmar',
         'online' => ':count online|:count online',

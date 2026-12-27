@@ -6,6 +6,7 @@ use Livewire\Component;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Livewire\Chat\Chat;
 use Wirechat\Wirechat\Models\Message;
+use Wirechat\Wirechat\Services\MessageReceipts;
 use Wirechat\Wirechat\Support\MediaFrame;
 
 /**
@@ -51,6 +52,7 @@ class MessageList extends Composer
             && self::shippedViews(
                 'components.avatar', 'components.dropdown', 'components.dropdown-item', 'components.icon',
                 'components.actions.copy', 'components.attachment-bubble', 'components.video', 'components.recording-player',
+                'components.receipt', 'components.audio-player', 'components.player-icons',
             );
         if ($usesHistoryViewport) {
             $title = $context['isGroup'] ? $conversation->group?->name : $component->receiver?->wirechat_name;
@@ -64,6 +66,18 @@ class MessageList extends Composer
                 'private' => $data['isPrivate'] ?? $conversation->isPrivate(),
             ];
         }
+
+        // Read once, and only when the list shows a message of the viewer.
+        $mark = false;
+        $receipts = ! $conversation->isSelfConversation();
+        $peers = [$conversation->getKey() => $conversation === $component->conversation ? $component->receiver : null];
+        $receipt = function (Message $message) use (&$mark, $conversation, $auth, $peers): string {
+            $mark = $mark === false
+                ? app(MessageReceipts::class)->watermarks($auth, [$conversation->getKey()], $peers)[(string) $conversation->getKey()] ?? null
+                : $mark;
+
+            return MessageReceipts::state($mark, $message->created_at);
+        };
 
         foreach ($data['loadedMessages'] ?? [] as $date => $messageGroup) {
             $rows[$date] = [];
@@ -79,6 +93,7 @@ class MessageList extends Composer
                         $parents[$row['parent']->id] = $row['parent'];
                     }
                     $row['startsRun'] = $key === $first;
+                    $row['receipt'] = $receipts && $row['belongsToAuth'] ? $receipt($message) : null;
                     $revision = $scope === null ? null : $this->revision($scope, $date, $row);
                     $rows[$date][] = $row + [
                         'revision' => $revision,
@@ -131,7 +146,7 @@ class MessageList extends Composer
             $this->senderKey($message),
             ! $row['belongsToAuth'] && $scope['group'] ? $message->sendable?->wirechat_name : null,
             ! $row['belongsToAuth'] && ! $scope['private'] ? $message->sendable?->wirechat_avatar_url : null,
-            $same($row['previousMessage']), $same($row['nextMessage']),
+            $same($row['previousMessage']), $same($row['nextMessage']), $row['receipt'],
             // Includes sender runs, ownership and every current action permission.
             array_filter($row, is_bool(...)),
         ]));

@@ -14,6 +14,12 @@ return [
         'within_month' => '1か月以内にオンライン',
         'long_ago' => '長い間オンラインではありません',
     ],
+    'receipts' => [
+        'sending' => '送信中…',
+        'sent' => '送信済み',
+        'delivered' => '配信済み',
+        'read' => '既読',
+    ],
     'group' => [
         'members' => ':count人のメンバー|:count人のメンバー',
         'online' => ':count人がオンライン|:count人がオンライン',

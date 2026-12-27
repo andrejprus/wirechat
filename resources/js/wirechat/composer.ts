@@ -179,7 +179,8 @@ export function wirechatDraft(body?: string | null) {
                         resize();
                     }
                 });
-                sizes.observe(this.$el);
+                // The field itself: the send button narrows it while the form keeps its width.
+                sizes.observe(this.$refs.body);
             }
             resize();
         },

@@ -14,6 +14,12 @@ return [
         'within_month' => 'bir ay içinde görüldü',
         'long_ago' => 'uzun zaman önce görüldü',
     ],
+    'receipts' => [
+        'sending' => 'Gönderiliyor…',
+        'sent' => 'Gönderildi',
+        'delivered' => 'İletildi',
+        'read' => 'Okundu',
+    ],
     'group' => [
         'members' => ':count üye|:count üye',
         'online' => ':count çevrimiçi|:count çevrimiçi',

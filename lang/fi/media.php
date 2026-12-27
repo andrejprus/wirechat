@@ -12,4 +12,6 @@ return [
     'position' => ':current / :total',
     'error' => 'Tiedostoa ei voitu ladata.',
     'open' => 'Avaa',
+    'speed' => 'Toistonopeus',
+    'volume' => 'Äänenvoimakkuus',
 ];

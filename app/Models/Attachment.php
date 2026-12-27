@@ -342,6 +342,13 @@ class Attachment extends Model
         return $mimeType ?: 'application/octet-stream';
     }
 
+    /** A sound file that was attached; recordings have their own check. */
+    public function isAudio(): bool
+    {
+        return Str::startsWith((string) $this->mime_type, 'audio/')
+            || $this->hasExtension(['mp3', 'm4a', 'aac', 'wav', 'ogg', 'oga', 'opus', 'flac']);
+    }
+
     public function isImage(): bool
     {
         return Str::startsWith((string) $this->mime_type, 'image/')

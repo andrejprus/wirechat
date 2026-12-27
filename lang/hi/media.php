@@ -12,4 +12,6 @@ return [
     'position' => ':total में से :current',
     'error' => 'यह फ़ाइल लोड नहीं हो सकी।',
     'open' => 'खोलें',
+    'speed' => 'चलाने की गति',
+    'volume' => 'आवाज़',
 ];

@@ -12,4 +12,6 @@ return [
     'position' => ':current / :total',
     'error' => '无法加载此文件。',
     'open' => '打开',
+    'speed' => '播放速度',
+    'volume' => '音量',
 ];

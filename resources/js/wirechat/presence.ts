@@ -5,7 +5,7 @@ interface PresenceConfig {
     typing: string;
     token: string;
     channel: string | null;
-    events: { typing: string; presence: string };
+    events: { typing: string; presence: string; receipts: string; message: string };
     actions: Record<string, string>;
     named: Record<string, string>;
     many: Record<string, string>;
@@ -15,6 +15,14 @@ interface Status {
     online: boolean;
     text: string;
 }
+
+/** Unix times of the viewer's newest own message that got that far. */
+interface Receipt {
+    delivered: number | null;
+    read: number | null;
+}
+
+const TICKS = ['sent', 'delivered', 'read'];
 
 interface Actor {
     name: string;
@@ -37,7 +45,7 @@ const EXPIRE_MS = 6_000;
 const IDLE_MS = 5_000;
 // Bound the history of expired and cancelled hints used to reject late duplicates.
 const RECENT_HINTS = 1024;
-const TARGETS = '[data-wc-status], [data-wc-online], [data-wc-typing]';
+const TARGETS = '[data-wc-status], [data-wc-online], [data-wc-typing], [data-wc-tick]';
 
 const hubs = new Map<string, Hub>();
 
@@ -54,6 +62,7 @@ class Hub {
     #references = 0;
     readonly #tab = random();
     #statuses = new Map<string, Status>();
+    #receipts = new Map<string, Receipt>();
     #typing = new Map<string, Map<string, Actor>>();
     #seen = new Map<string, number>();
     #asked = new Set<string>();
@@ -140,12 +149,22 @@ class Hub {
         const { events } = this.#config;
         const typed = (payload: TypingPayload) => this.#typed(payload);
         const changed = () => this.#beatSoon();
+        // Getting the message is what "delivered" means, in the background too.
+        const received = () => {
+            if (!document.hidden) return this.#beatSoon();
+            this.#post(this.#config.beat, { tab: this.#tab, state: 'received' }).catch(() => {});
+        };
         channel.listen(events.typing, typed);
         channel.listen(events.presence, changed);
+        // A page rendered before an update names no receipt events.
+        if (events.receipts) channel.listen(events.receipts, changed);
+        if (events.message) channel.listen(events.message, received);
         // Other components share the channel. Remove our handlers only.
         this.#unsubscribe = () => {
             channel.stopListening(events.typing, typed);
             channel.stopListening(events.presence, changed);
+            if (events.receipts) channel.stopListening(events.receipts, changed);
+            if (events.message) channel.stopListening(events.message, received);
         };
     }
 
@@ -180,8 +199,8 @@ class Hub {
     }
 
     #watchedIds() {
-        const ids = this.#targets('[data-wc-status], [data-wc-online]')
-            .map(element => element.dataset.wcStatus || element.dataset.wcOnline || '').filter(Boolean);
+        const ids = this.#targets('[data-wc-status], [data-wc-online], [data-wc-tick]')
+            .map(element => element.dataset.wcStatus || element.dataset.wcOnline || element.dataset.wcTick || '').filter(Boolean);
         return [...new Set(ids)].slice(0, 200);
     }
 
@@ -234,7 +253,8 @@ class Hub {
                 watch,
                 timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
             });
-            const result = response.ok ? await response.json() as { statuses: Record<string, Status> } : null;
+            const result = response.ok
+                ? await response.json() as { statuses: Record<string, Status>; receipts?: Record<string, Receipt> } : null;
             if (request !== this.#heartbeat) return;
 
             this.#statuses.clear();
@@ -242,6 +262,8 @@ class Hub {
             for (const id of watch) {
                 const status = result?.statuses[id];
                 if (status) this.#statuses.set(id, status);
+                const receipt = result?.receipts?.[id];
+                if (receipt) this.#receipts.set(id, receipt);
             }
         } catch {
             if (request !== this.#heartbeat) return;
@@ -327,6 +349,15 @@ class Hub {
         });
         this.#targets('[data-wc-online]').forEach(element => {
             element.hidden = !this.#statuses.get(element.dataset.wcOnline ?? '')?.online;
+        });
+        // A tick only moves forward; the server renders the state it knows.
+        this.#targets('[data-wc-tick]').forEach(element => {
+            const receipt = this.#receipts.get(element.dataset.wcTick ?? '');
+            const sent = Number(element.dataset.wcSent);
+            if (!receipt || !sent) return;
+            const state = receipt.read !== null && sent <= receipt.read ? 'read'
+                : receipt.delivered !== null && sent <= receipt.delivered ? 'delivered' : 'sent';
+            if (TICKS.indexOf(state) > TICKS.indexOf(element.dataset.state ?? 'sent')) element.dataset.state = state;
         });
         this.#targets('[data-wc-typing]').forEach(element => {
             const text = this.#typingText(element.dataset.wcTyping ?? '', element.dataset.wcGroup === '1');

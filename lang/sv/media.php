@@ -12,4 +12,6 @@ return [
     'position' => ':current av :total',
     'error' => 'Filen kunde inte läsas in.',
     'open' => 'Öppna',
+    'speed' => 'Uppspelningshastighet',
+    'volume' => 'Volym',
 ];

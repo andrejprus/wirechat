@@ -17,13 +17,14 @@ use Wirechat\Wirechat\Facades\Wirechat;
  * @property Carbon|null $last_seen_at
  * @property array<string, int>|null $leases expiry timestamp by browser tab
  * @property Carbon|null $online_until
+ * @property Carbon|null $delivered_at
  *
  * @mixin \Eloquent
  */
 class Presence extends Model
 {
     #[\Override]
-    protected $fillable = ['owner_type', 'owner_id', 'visibility', 'last_seen_at', 'leases', 'online_until'];
+    protected $fillable = ['owner_type', 'owner_id', 'visibility', 'last_seen_at', 'leases', 'online_until', 'delivered_at'];
 
     #[\Override]
     protected $attributes = ['visibility' => 'everybody'];
@@ -34,6 +35,7 @@ class Presence extends Model
         'last_seen_at' => 'datetime',
         'leases' => 'array',
         'online_until' => 'datetime',
+        'delivered_at' => 'datetime',
     ];
 
     public function __construct(array $attributes = [])

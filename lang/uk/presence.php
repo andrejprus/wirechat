@@ -14,6 +14,12 @@ return [
         'within_month' => 'був(-ла) цього місяця',
         'long_ago' => 'був(-ла) давно',
     ],
+    'receipts' => [
+        'sending' => 'Надсилання…',
+        'sent' => 'Надіслано',
+        'delivered' => 'Доставлено',
+        'read' => 'Прочитано',
+    ],
     'group' => [
         'members' => ':count учасник|:count учасники|:count учасників',
         'online' => ':count у мережі|:count у мережі|:count у мережі',

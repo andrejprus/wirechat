@@ -14,6 +14,12 @@ return [
         'within_month' => 'văzut luna aceasta',
         'long_ago' => 'văzut demult',
     ],
+    'receipts' => [
+        'sending' => 'Se trimite…',
+        'sent' => 'Trimis',
+        'delivered' => 'Livrat',
+        'read' => 'Citit',
+    ],
     'group' => [
         'members' => ':count membru|:count membri|:count de membri',
         'online' => ':count online|:count online|:count online',

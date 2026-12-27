@@ -14,6 +14,12 @@ return [
         'within_month' => '한 달 이내에 접속',
         'long_ago' => '오래전에 접속',
     ],
+    'receipts' => [
+        'sending' => '보내는 중…',
+        'sent' => '보냄',
+        'delivered' => '전달됨',
+        'read' => '읽음',
+    ],
     'group' => [
         'members' => '멤버 :count명|멤버 :count명',
         'online' => ':count명 온라인|:count명 온라인',

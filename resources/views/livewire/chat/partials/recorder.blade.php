@@ -1,5 +1,6 @@
 {{-- The recording stays in the browser until Send. Livewire leaves this panel alone. --}}
-<div wire:ignore class="w-full">
+{{-- No box of its own: while idle it must not take a gap above the input. --}}
+<div wire:ignore class="contents">
     <input x-ref="capture" type="file" accept="video/*" capture="environment" x-on:change="captured($event)" class="hidden" dusk="video-capture-input" tabindex="-1" aria-hidden="true">
 
     <p x-cloak x-show="error" x-text="error" role="alert" class="w-full py-1 text-sm text-red-600 dark:text-red-400" dusk="recorder-error"></p>
@@ -42,10 +43,10 @@
 
         <div data-wc-media x-show="stage === 'preview' || stage === 'sending'">
             <template x-if="previewUrl && kind === 'voice'">
-                <audio controls preload="metadata" :src="previewUrl" x-on:play="onPreviewPlay($event)" class="w-full" aria-label="{{ __('wirechat::chat.recording.preview') }}" dusk="recorder-audio-preview"></audio>
+                <x-wirechat::audio-player preview :label="__('wirechat::chat.recording.preview')" x-on:play.capture="onPreviewPlay($event)" class="mx-auto" />
             </template>
             <template x-if="previewUrl && kind === 'video'">
-                <div class="contents" data-preview-label="{{ __('wirechat::chat.recording.preview') }}"
+                <div class="contents" data-preview-label="{{ __('wirechat::chat.recording.preview') }}" data-play-label="{{ __('wirechat::chat.accessibility.play') }}"
                     x-init="mountVideoPreview($el)" x-on:play.capture="onPreviewPlay($event)">{{ __('wirechat::chat.labels.video_unsupported') }}</div>
             </template>
         </div>

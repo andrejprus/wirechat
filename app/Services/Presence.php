@@ -42,10 +42,12 @@ class Presence
     /**
      * A visible tab says it is still there, or that it is going away.
      */
-    public function beat(Model|Authenticatable $user, string $tab, bool $active = true): void
+    public function beat(Model|Authenticatable $user, string $tab, bool $active = true): ?CarbonInterface
     {
-        $changed = WriteTransaction::run(new PresenceRow, function () use ($user, $tab, $active): bool {
+        $before = null;
+        $changed = WriteTransaction::run(new PresenceRow, function () use ($user, $tab, $active, &$before): bool {
             $row = $this->rowFor($user) ?? $this->newRowFor($user);
+            $before = $row->delivered_at ?? $row->last_seen_at;
             $now = now();
             $wasOnline = $row->isOnline();
             $leases = array_filter($row->leases ?? [], fn (int $until): bool => $until > $now->getTimestamp());
@@ -65,6 +67,7 @@ class Presence
 
             $row->forceFill([
                 'last_seen_at' => $now,
+                'delivered_at' => $now,
                 'leases' => $leases,
                 'online_until' => $leases === [] ? null : $now->copy()->setTimestamp(max($leases)),
             ])->save();
@@ -75,6 +78,25 @@ class Presence
         if ($changed) {
             $this->announce($user);
         }
+
+        // When a client of this person last confirmed receiving, before now.
+        return $before;
+    }
+
+    /**
+     * A tab in the background got a message: it is delivered, the person is not
+     * here because of it.
+     */
+    public function received(Model|Authenticatable $user): ?CarbonInterface
+    {
+        $before = null;
+        WriteTransaction::run(new PresenceRow, function () use ($user, &$before): void {
+            $row = $this->rowFor($user) ?? $this->newRowFor($user);
+            $before = $row->delivered_at;
+            $row->forceFill(['delivered_at' => now()])->save();
+        });
+
+        return $before;
     }
 
     public function visibility(Model|Authenticatable $owner): LastSeenVisibility

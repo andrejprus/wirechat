@@ -12,4 +12,6 @@ return [
     'position' => ':current / :total',
     'error' => 'Dosya yüklenemedi.',
     'open' => 'Aç',
+    'speed' => 'Oynatma hızı',
+    'volume' => 'Ses düzeyi',
 ];

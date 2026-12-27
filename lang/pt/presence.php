@@ -14,6 +14,12 @@ return [
         'within_month' => 'visto este mês',
         'long_ago' => 'visto há muito tempo',
     ],
+    'receipts' => [
+        'sending' => 'A enviar…',
+        'sent' => 'Enviada',
+        'delivered' => 'Entregue',
+        'read' => 'Lida',
+    ],
     'group' => [
         'members' => ':count membro|:count membros',
         'online' => ':count online|:count online',

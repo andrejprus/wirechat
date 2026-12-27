@@ -14,6 +14,12 @@ return [
         'within_month' => 'innerhalb eines Monats online',
         'long_ago' => 'lange nicht online',
     ],
+    'receipts' => [
+        'sending' => 'Wird gesendet…',
+        'sent' => 'Gesendet',
+        'delivered' => 'Zugestellt',
+        'read' => 'Gelesen',
+    ],
     'group' => [
         'members' => ':count Mitglied|:count Mitglieder',
         'online' => ':count online|:count online',

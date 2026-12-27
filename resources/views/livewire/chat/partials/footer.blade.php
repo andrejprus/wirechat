@@ -106,7 +106,7 @@
                 x-data="wirechatRecorder(@js($recorderOptions))"
                 x-on:keydown.escape="dismiss($event)"
             @endif
-            class="  sm:px-4 py-3   z-50     flex flex-col gap-3 items-center  w-full mx-auto">
+            class="  sm:px-4 py-2   z-50     flex flex-col gap-2 items-center  w-full mx-auto">
 
             {{-- Keep this boundary unconditional, including when posting is disabled. --}}
             @island(name: 'composer-previews', always: true)
@@ -243,15 +243,20 @@
                         </div>
                     @endif
 
-                    <div @class(['flex min-w-0 w-full items-center rounded-[1.5rem] px-1 bg-[var(--wc-light-secondary)] dark:bg-[var(--wc-dark-primary)] ring-primary-500/40 focus-within:ring-2'])>
+                    <div @class(['relative flex min-w-0 w-full items-center rounded-[1.5rem] px-1 bg-[var(--wc-light-secondary)] dark:bg-[var(--wc-dark-primary)] ring-primary-500/40 focus-within:ring-2'])>
                         <textarea @focus-input-field.window="focusDraft($event)" autocomplete="off" wire:model="body" x-ref="body"
                             @if ($errors->has('body')) aria-invalid="true" aria-describedby="wc-body-error-{{ $this->getId() }}" @endif
                             id="{{ $this->wirechatElementId('chat-input-field') }}" autofocus aria-label="{{ __('wirechat::chat.accessibility.message') }}"
                             type="text" name="message" placeholder="{{ __('wirechat::chat.inputs.message.placeholder') }}" maxlength="{{ $this->panel()->getMaxMessageLength() }}" rows="1"
                             @input="resizeDraft()"
                             @keydown.enter="sendOnEnter($event)"
-                            class="wc-textarea bg-inherit dark:bg-inherit w-full disabled:cursor-progress resize-none h-auto max-h-20  sm:max-h-72 flex grow border-0 outline-0 focus:border-0 focus:ring-0 focus:shadow-none hover:ring-0 rounded-[1.5rem] px-3 py-2.5 text-[15px] leading-5 dark:text-white bg-none dark:bg-inherit  focus:outline-hidden   "></textarea>
+                            class="wc-textarea bg-inherit dark:bg-inherit w-full disabled:cursor-progress resize-none h-auto max-h-20  sm:max-h-72 flex grow border-0 outline-0 focus:border-0 focus:ring-0 focus:shadow-none hover:ring-0 rounded-[1.5rem] px-3 pe-5 py-2.5 text-[15px] leading-5 dark:text-white bg-none dark:bg-inherit  focus:outline-hidden   "></textarea>
 
+                        {{-- The clock of a message on its way. It lies over the field, so nothing moves. --}}
+                        <p wire:loading.flex wire:target="sendMessage" class="pointer-events-none absolute end-2 bottom-1 text-zinc-500 dark:text-zinc-400" style="display: none" role="status" dusk="message_sending">
+                            <svg viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" aria-hidden="true"><circle cx="6" cy="6" r="4.8"/><path d="M6 3.4V6l1.8 1"/></svg>
+                            <span class="sr-only">{{ __('wirechat::presence.receipts.sending') }}</span>
+                        </p>
                     </div>
 
                     @if ($recorderOptions)

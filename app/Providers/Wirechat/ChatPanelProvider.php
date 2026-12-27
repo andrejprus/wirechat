@@ -48,6 +48,8 @@ class ChatPanelProvider extends TestPanelProvider
             // 50 MB. config/livewire.php raises the temporary upload rule to match.
             ->mediaMimes(['png', 'jpg', 'jpeg', 'gif', 'mov', 'mp4', 'webm'])
             ->mediaMaxUploadSize(51200)
+            // Sound files play in the chat, as recordings do.
+            ->fileMimes(['zip', 'rar', 'txt', 'pdf', 'mp3', 'm4a', 'ogg', 'wav'])
             ->fileMaxUploadSize(51200)
             ->voiceMessages()
             ->videoMessages()

@@ -12,4 +12,6 @@ return [
     'position' => ':current no :total',
     'error' => 'Failu neizdevās ielādēt.',
     'open' => 'Atvērt',
+    'speed' => 'Atskaņošanas ātrums',
+    'volume' => 'Skaļums',
 ];

@@ -8,6 +8,7 @@ use Livewire\Component;
 use Wirechat\Wirechat\Livewire\Chats\Chats;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Queries\RecordingPreviews;
+use Wirechat\Wirechat\Services\MessageReceipts;
 use Wirechat\Wirechat\Support\Enums\UnreadIndicatorType;
 
 /**
@@ -96,6 +97,15 @@ class ConversationList extends Composer
 
         $labels = $data['wirechatRecordingLabels'] ?? RecordingPreviews::labels($data['conversations'], $component->auth, $panel);
 
+        $own = $peers = [];
+        foreach ($data['conversations'] as $conversation) {
+            if ($conversation->lastMessage?->belongsToAuth() && ! $conversation->isSelfConversation()) {
+                $own[] = $conversation->getKey();
+                $peers[$conversation->getKey()] = $conversation->isPrivate() ? $conversation->peer_participant?->participantable : null;
+            }
+        }
+        $marks = app(MessageReceipts::class)->watermarks($component->auth, $own, $peers);
+
         foreach ($data['conversations'] as $key => $conversation) {
             $isGroup = $conversation->isGroup();
             $lastMessage = $conversation->lastMessage;
@@ -118,6 +128,9 @@ class ConversationList extends Composer
                 'showTyping' => $typing && ! $conversation->isSelfConversation(),
                 'attachmentLabel' => $labels[$conversation->getKey()] ?? null,
                 'belongsToAuth' => $lastMessage?->belongsToAuth(),
+                'receipt' => in_array($conversation->getKey(), $own, true)
+                    ? MessageReceipts::state($marks[(string) $conversation->getKey()] ?? null, $lastMessage->created_at)
+                    : null,
                 'unreadIndicatorType' => $type,
                 'unreadIndicatorCount' => $count,
                 'hasUnreadMessages' => $hasUnread,
