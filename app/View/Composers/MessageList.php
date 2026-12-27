@@ -98,7 +98,7 @@ class MessageList extends Composer
 
                 foreach ($run as $key => $message) {
                     $row = $this->row($key, $message, $messageGroup, $context);
-                    if ($row['parent'] && ! $list['hidesAttachments']) {
+                    if ($row['parent'] && ! $row['quotesDeleted'] && ! $list['hidesAttachments']) {
                         $parents[$row['parent']->id] = $row['parent'];
                     }
                     $row['startsRun'] = $key === $first;
@@ -289,7 +289,10 @@ class MessageList extends Composer
             ? (bool) $context['conversation']->group?->allowsMembersToSendMessages()
             : $context['authParticipant'] !== null);
         $canReply = $canUse && $context['replyEnabled'] && ! $context['readOnlyStorage'];
-        $quote = $parent && $context['quoteEnabled'] ? $message->quote() : null;
+        // History the viewer cleared (a deleted chat clears it too) stays gone in quotes.
+        $clearedAt = $context['authParticipant']?->conversation_cleared_at;
+        $cleared = $parent && $clearedAt && $parent->created_at?->lte($clearedAt);
+        $quote = $parent && ! $cleared && $context['quoteEnabled'] ? $message->quote() : null;
         $canDeleteForEveryone = $canUse && $context['deleteEnabled']
             && ($message->ownedBy($auth) || ($authIsAdmin && $isGroup) || $context['deletesPeer']);
         $canDeleteForMe = $canUse && $context['deleteEnabled'] && ! $isGroup;
@@ -344,7 +347,7 @@ class MessageList extends Composer
             'canDeleteMessageForMe' => $canDeleteForMe,
             'usesDeleteDialog' => $context['deletesBoth'],
             // The text of a message deleted for both must not live on in a quote.
-            'quotesDeleted' => ($context['deletesBoth'] || $quote !== null) && $parent?->trashed() === true,
+            'quotesDeleted' => $cleared || (($context['deletesBoth'] || $quote !== null) && $parent?->trashed() === true),
             'quote' => $quote,
             'canQuoteMessage' => $canReply && $context['quoteEnabled'] && filled($message->body) && ! $message->isEmoji(),
             'canCopyMessage' => $canCopy,
