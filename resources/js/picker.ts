@@ -86,10 +86,12 @@ export function appPicker() {
             if (found?.key === key) return found.options;
 
             const taken = this.multi ? new Set(this.tags.map(tag => tag.toLowerCase())) : null;
+            // The same entry chosen in another language has the same emoji.
+            const entries = this.multi ? this.entries() : null;
             const detect = this.$root.dataset.detect;
             const matches: { option: Option; rank: number }[] = [];
             for (const option of options ?? []) {
-                if (taken?.has(option.value.toLowerCase())) continue;
+                if (taken?.has(option.value.toLowerCase()) || (option.emoji && entries?.has(option.emoji))) continue;
                 const score = query ? rank(query, option.value, option.label, option.note ?? '') : 0;
                 // Time zones keep their order, so that each heading stays one. A
                 // search through the interests puts the best match first instead.
@@ -130,6 +132,11 @@ export function appPicker() {
             emojis ??= new Map(Object.entries<string>(JSON.parse(this.$root.dataset.emoji || '{}')));
             const listed = this.revision ? options?.find(option => option.value.toLowerCase() === name)?.emoji : undefined;
             return listed ?? emojis.get(name) ?? '🏷️';
+        },
+
+        /** The emoji of the chosen suggestions; an own word has none of its own. */
+        entries(): Set<string> {
+            return new Set(this.tags.map(tag => this.emoji(tag)).filter(emoji => emoji !== '🏷️'));
         },
 
         optionId(index: number): string {
@@ -240,7 +247,14 @@ export function appPicker() {
         },
 
         add(text: string) {
-            this.write(words(`${this.value},${text}`).join(', '));
+            const entries = this.entries();
+            const added = words(text).filter((word) => {
+                const emoji = this.emoji(word);
+                if (emoji !== '🏷️' && entries.has(emoji)) return false;
+                entries.add(emoji);
+                return true;
+            });
+            this.write(words(`${this.value},${added.join(',')}`).join(', '));
             this.$refs.input.value = this.query = '';
             this.active = -1;
         },

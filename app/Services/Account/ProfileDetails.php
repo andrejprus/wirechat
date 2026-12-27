@@ -90,19 +90,24 @@ final class ProfileDetails
     private const int INTEREST_LENGTH = 50;
 
     /**
-     * One entry per word however it is written in upper or lower case.
+     * One entry per word however it is written in upper or lower case, and one
+     * per suggested interest in whatever language it was chosen.
      *
      * @return list<string>
      */
     private static function interests(string $value): array
     {
-        $interests = [];
+        $words = [];
         foreach (explode(',', $value) as $interest) {
-            $interest = trim((string) preg_replace('/\s+/u', ' ', $interest));
-            if ($interest === '') {
-                continue;
-            }
-            $interests[mb_strtolower($interest)] ??= $interest;
+            $words[] = trim((string) preg_replace('/\s+/u', ' ', $interest));
+        }
+        $words = array_values(array_filter($words, fn (string $word): bool => $word !== ''));
+        $entries = InterestCatalogue::entriesFor($words);
+
+        $interests = [];
+        foreach ($words as $interest) {
+            $name = mb_strtolower($interest);
+            $interests[$entries[$name] ?? $name] ??= $interest;
         }
 
         $problem = match (true) {

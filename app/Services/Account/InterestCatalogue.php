@@ -41,6 +41,18 @@ final class InterestCatalogue
     }
 
     /**
+     * The catalogue entry behind each suggested name, the emoji standing for it:
+     * each entry has its own. Words of the user's own are left out.
+     *
+     * @param  list<string>  $values
+     * @return array<string, string> by the name in lower case
+     */
+    public static function entriesFor(array $values): array
+    {
+        return array_diff(self::emojisFor($values), [self::OWN]);
+    }
+
+    /**
      * The emoji of each given name, in whatever language it was chosen: the
      * reader's list is searched first, then English, then the others.
      *
@@ -59,7 +71,7 @@ final class InterestCatalogue
             $names = self::lines('names', $locale);
             foreach (self::emojis() as $category => $emojis) {
                 foreach ($emojis as $index => $emoji) {
-                    $name = mb_strtolower((string) $names[$category][$index]);
+                    $name = mb_strtolower((string) ($names[$category][$index] ?? ''));
                     if (isset($missing[$name])) {
                         $wanted[$name] = $emoji;
                         unset($missing[$name]);
