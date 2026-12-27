@@ -8,11 +8,11 @@
         data-icons="{{ $field['picker']['iconPrefix'] }}" data-value="{{ $field['picker']['value'] }}" data-icon="{{ $field['picker']['icon'] }}"
     @endif
     x-effect="read($wire.details[$el.dataset.field.slice(8)])" x-on:focusout="leave($event)" dusk="picker-{{ $field['name'] }}">
-    <div class="app-field flex min-h-11.5 flex-wrap items-center gap-1.5 px-2 py-1 pointer-coarse:py-0">
+    <div class="app-field flex min-h-11.5 flex-wrap items-center gap-1.5 px-2 py-1 {{ $field['picker']['multi'] ? '' : 'pointer-coarse:py-0' }}">
         @if ($field['picker']['multi'])
             <template x-for="tag in tags" x-bind:key="tag">
                 <span class="inline-flex max-w-full items-center gap-1 rounded-full bg-zinc-100 py-1 ps-3 pe-1 text-sm dark:bg-zinc-800">
-                    <span class="shrink-0" aria-hidden="true" translate="no" dusk="picker-chip-emoji" x-text="emoji(tag)"></span>
+                    <span class="app-emoji shrink-0" aria-hidden="true" translate="no" dusk="picker-chip-emoji" x-text="emoji(tag)"></span>
                     <span class="truncate" dir="auto" x-text="tag"></span>
                     <button type="button" x-on:click="remove(tag)" x-bind:aria-label="removeLabel(tag)" dusk="picker-remove"
                         class="grid size-7 shrink-0 cursor-pointer place-items-center rounded-full text-zinc-500 hover:bg-zinc-200 focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:outline-none pointer-coarse:size-9 dark:hover:bg-zinc-700">&times;</button>
@@ -55,7 +55,7 @@
                         <span class="app-flag shrink-0 text-lg leading-none" aria-hidden="true" translate="no" x-text="option.flag"></span>
                     </template>
                     <template x-if="option.emoji">
-                        <span class="w-6 shrink-0 text-center text-lg leading-none" aria-hidden="true" translate="no" x-text="option.emoji"></span>
+                        <span class="app-emoji w-6 shrink-0 text-center text-lg leading-none" aria-hidden="true" translate="no" x-text="option.emoji"></span>
                     </template>
                     <template x-if="option.icon">
                         <svg class="size-5 shrink-0 text-zinc-500 dark:text-zinc-400" aria-hidden="true">

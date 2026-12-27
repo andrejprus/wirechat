@@ -34,7 +34,7 @@ return [
         'nature' => ['Doğa', 'Evcil hayvanlar', 'Köpekler', 'Kediler', 'Atlar', 'Kuş gözlemi', 'Akvaryum', 'Yaban hayatı', 'Hayvan refahı', 'Arıcılık', 'Bahçecilik', 'Ev bitkileri', 'Çiçekler', 'Mantar toplama', 'Ormanlar', 'Ekoloji', 'Geri dönüşüm', 'Çiftçilik'],
         'science' => ['Bilim', 'Tarih', 'Astronomi', 'Uzay', 'Fizik', 'Kimya', 'Biyoloji', 'Matematik', 'Coğrafya', 'Jeoloji', 'Paleontoloji', 'Arkeoloji', 'Siyaset', 'Ekonomi', 'Sosyoloji', 'Hukuk', 'Eğitim', 'Meteoroloji'],
         'tech' => ['Teknoloji', 'Programlama', 'Yapay zekâ', 'Robotik', 'Web geliştirme', 'Mobil uygulamalar', 'Siber güvenlik', 'Açık kaynak', 'Elektronik', '3B baskı', 'Dronlar', 'Sanal gerçeklik', 'Bilgisayarlar', 'Veri bilimi', 'Oyun geliştirme', 'Teknolojik aletler', 'Kripto paralar', 'Amatör telsizcilik'],
-        'vehicles' => ['Arabalar', 'Klasik arabalar', 'Elektrikli arabalar', 'Motosikletler', 'Motor sporları', 'Bisikletler', 'Scooter', 'Havacılık', 'Trenler', 'Gemiler', 'Araba tamiri', 'Arazi sürüşü'],
+        'vehicles' => ['Arabalar', 'Klasik arabalar', 'Elektrikli arabalar', 'Motosikletler', 'Motor sporları', 'Scooter', 'Havacılık', 'Trenler', 'Gemiler', 'Araba tamiri', 'Arazi sürüşü'],
         'business' => ['İş dünyası', 'Girişimler', 'Yatırım', 'Kişisel finans', 'Pazarlama', 'Ağ kurma', 'Liderlik', 'Gayrimenkul', 'E-ticaret', 'Verimlilik', 'Topluluk önünde konuşma', 'Proje yönetimi'],
         'home' => ['Ev tadilatı', 'Kendin yap', 'Koleksiyonculuk', 'Madeni para koleksiyonu', 'Pul koleksiyonu', 'Antikalar', 'Gönüllülük', 'Hayırseverlik', 'Aile', 'Ebeveynlik', 'Din', 'Maneviyat', 'Astroloji', 'Sihirbazlık', 'LEGO', 'Maket yapımı', 'Parti planlama'],
     ],

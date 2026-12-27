@@ -34,7 +34,7 @@ return [
         'nature' => ['Alam', 'Hewan peliharaan', 'Anjing', 'Kucing', 'Kuda', 'Pengamatan burung', 'Akuarium', 'Satwa liar', 'Kesejahteraan hewan', 'Beternak lebah', 'Berkebun', 'Tanaman hias', 'Bunga', 'Berburu jamur', 'Hutan', 'Ekologi', 'Daur ulang', 'Pertanian'],
         'science' => ['Sains', 'Sejarah', 'Astronomi', 'Antariksa', 'Fisika', 'Kimia', 'Biologi', 'Matematika', 'Geografi', 'Geologi', 'Paleontologi', 'Arkeologi', 'Politik', 'Ekonomi', 'Sosiologi', 'Hukum', 'Pendidikan', 'Meteorologi'],
         'tech' => ['Teknologi', 'Pemrograman', 'Kecerdasan buatan', 'Robotika', 'Pengembangan web', 'Aplikasi seluler', 'Keamanan siber', 'Sumber terbuka', 'Elektronika', 'Cetak 3D', 'Drone', 'Realitas virtual', 'Komputer', 'Ilmu data', 'Pengembangan gim', 'Gawai', 'Mata uang kripto', 'Radio amatir'],
-        'vehicles' => ['Mobil', 'Mobil klasik', 'Mobil listrik', 'Sepeda motor', 'Olahraga bermotor', 'Sepeda', 'Skuter', 'Penerbangan', 'Kereta api', 'Kapal', 'Perbaikan mobil', 'Off-road'],
+        'vehicles' => ['Mobil', 'Mobil klasik', 'Mobil listrik', 'Sepeda motor', 'Olahraga bermotor', 'Skuter', 'Penerbangan', 'Kereta api', 'Kapal', 'Perbaikan mobil', 'Off-road'],
         'business' => ['Bisnis', 'Usaha rintisan', 'Investasi', 'Keuangan pribadi', 'Pemasaran', 'Membangun jaringan', 'Kepemimpinan', 'Properti', 'Perdagangan daring', 'Produktivitas', 'Berbicara di depan umum', 'Manajemen proyek'],
         'home' => ['Renovasi rumah', 'Kerajinan sendiri', 'Koleksi', 'Koleksi koin', 'Filateli', 'Barang antik', 'Kerelawanan', 'Amal', 'Keluarga', 'Pengasuhan anak', 'Agama', 'Spiritualitas', 'Astrologi', 'Trik sulap', 'LEGO', 'Miniatur', 'Merancang pesta'],
     ],

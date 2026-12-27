@@ -34,7 +34,7 @@ return [
         'nature' => ['Luonto', 'Lemmikit', 'Koirat', 'Kissat', 'Hevoset', 'Lintujen tarkkailu', 'Akvaariot', 'Luonnonvaraiset eläimet', 'Eläinten hyvinvointi', 'Mehiläishoito', 'Puutarhanhoito', 'Huonekasvit', 'Kukat', 'Sienestys', 'Metsät', 'Ekologia', 'Kierrätys', 'Maanviljely'],
         'science' => ['Tiede', 'Historia', 'Tähtitiede', 'Avaruus', 'Fysiikka', 'Kemia', 'Biologia', 'Matematiikka', 'Maantiede', 'Geologia', 'Paleontologia', 'Arkeologia', 'Politiikka', 'Taloustiede', 'Sosiologia', 'Oikeustiede', 'Koulutus', 'Säätiede'],
         'tech' => ['Teknologia', 'Ohjelmointi', 'Tekoäly', 'Robotiikka', 'Verkkokehitys', 'Mobiilisovellukset', 'Kyberturvallisuus', 'Avoin lähdekoodi', 'Elektroniikka', '3D-tulostus', 'Droonit', 'Virtuaalitodellisuus', 'Tietokoneet', 'Datatiede', 'Pelikehitys', 'Vempaimet', 'Kryptovaluutat', 'Radioamatööritoiminta'],
-        'vehicles' => ['Autot', 'Klassikkoautot', 'Sähköautot', 'Moottoripyörät', 'Moottoriurheilu', 'Polkupyörät', 'Potkulaudat', 'Ilmailu', 'Junat', 'Laivat', 'Auton korjaus', 'Maastoajo'],
+        'vehicles' => ['Autot', 'Klassikkoautot', 'Sähköautot', 'Moottoripyörät', 'Moottoriurheilu', 'Potkulaudat', 'Ilmailu', 'Junat', 'Laivat', 'Auton korjaus', 'Maastoajo'],
         'business' => ['Liiketoiminta', 'Startupit', 'Sijoittaminen', 'Oma talous', 'Markkinointi', 'Verkostoituminen', 'Johtajuus', 'Kiinteistöt', 'Verkkokauppa', 'Tuottavuus', 'Julkinen puhuminen', 'Projektinhallinta'],
         'home' => ['Kodin kunnostus', 'Tee se itse', 'Keräily', 'Kolikoiden keräily', 'Postimerkkeily', 'Antiikki', 'Vapaaehtoistyö', 'Hyväntekeväisyys', 'Perhe', 'Vanhemmuus', 'Uskonto', 'Henkisyys', 'Astrologia', 'Taikatemput', 'LEGO', 'Pienoismallit', 'Juhlien järjestäminen'],
     ],

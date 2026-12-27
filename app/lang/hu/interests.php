@@ -34,8 +34,8 @@ return [
         'nature' => ['Természet', 'Háziállatok', 'Kutyák', 'Macskák', 'Lovak', 'Madárles', 'Akváriumok', 'Vadvilág', 'Állatvédelem', 'Méhészet', 'Kertészkedés', 'Szobanövények', 'Virágok', 'Gombászás', 'Erdők', 'Ökológia', 'Újrahasznosítás', 'Gazdálkodás'],
         'science' => ['Tudomány', 'Történelem', 'Csillagászat', 'Világűr', 'Fizika', 'Kémia', 'Biológia', 'Matematika', 'Földrajz', 'Geológia', 'Őslénytan', 'Régészet', 'Politika', 'Közgazdaságtan', 'Szociológia', 'Jog', 'Oktatás', 'Meteorológia'],
         'tech' => ['Technológia', 'Programozás', 'Mesterséges intelligencia', 'Robotika', 'Webfejlesztés', 'Mobilalkalmazások', 'Kiberbiztonság', 'Nyílt forráskód', 'Elektronika', '3D-nyomtatás', 'Drónok', 'Virtuális valóság', 'Számítógépek', 'Adattudomány', 'Játékfejlesztés', 'Kütyük', 'Kriptovaluták', 'Rádióamatőrködés'],
-        'vehicles' => ['Autók', 'Veteránautók', 'Elektromos autók', 'Motorkerékpárok', 'Autósport', 'Kerékpárok', 'Rollerek', 'Repülés', 'Vonatok', 'Hajók', 'Autószerelés', 'Terepjárózás'],
+        'vehicles' => ['Autók', 'Veteránautók', 'Elektromos autók', 'Motorkerékpárok', 'Autósport', 'Rollerek', 'Repülés', 'Vonatok', 'Hajók', 'Autószerelés', 'Terepjárózás'],
         'business' => ['Üzlet', 'Startupok', 'Befektetés', 'Személyes pénzügyek', 'Marketing', 'Kapcsolatépítés', 'Vezetés', 'Ingatlan', 'E-kereskedelem', 'Hatékonyság', 'Nyilvános beszéd', 'Projektmenedzsment'],
-        'home' => ['Lakásfelújítás', 'Barkácsolás', 'Gyűjtögetés', 'Éremgyűjtés', 'Bélyeggyűjtés', 'Régiségek', 'Önkéntesség', 'Jótékonyság', 'Család', 'Gyereknevelés', 'Vallás', 'Spiritualitás', 'Asztrológia', 'Bűvésztrükkök', 'LEGO', 'Makettezés', 'Bulitervezés'],
+        'home' => ['Lakásfelújítás', 'Barkácsolás', 'Gyűjtés', 'Éremgyűjtés', 'Bélyeggyűjtés', 'Régiségek', 'Önkéntesség', 'Jótékonyság', 'Család', 'Gyereknevelés', 'Vallás', 'Spiritualitás', 'Asztrológia', 'Bűvésztrükkök', 'LEGO', 'Makettezés', 'Bulitervezés'],
     ],
 ];

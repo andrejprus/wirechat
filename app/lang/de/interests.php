@@ -34,7 +34,7 @@ return [
         'nature' => ['Natur', 'Haustiere', 'Hunde', 'Katzen', 'Pferde', 'Vogelbeobachtung', 'Aquaristik', 'Wildtiere', 'Tierschutz', 'Imkerei', 'Gärtnern', 'Zimmerpflanzen', 'Blumen', 'Pilze sammeln', 'Wälder', 'Ökologie', 'Recycling', 'Landwirtschaft'],
         'science' => ['Wissenschaft', 'Geschichte', 'Astronomie', 'Weltraum', 'Physik', 'Chemie', 'Biologie', 'Mathematik', 'Geografie', 'Geologie', 'Paläontologie', 'Archäologie', 'Politik', 'Volkswirtschaft', 'Soziologie', 'Recht', 'Bildung', 'Meteorologie'],
         'tech' => ['Technik', 'Programmieren', 'Künstliche Intelligenz', 'Robotik', 'Webentwicklung', 'Mobile Apps', 'Cybersicherheit', 'Open Source', 'Elektronik', '3D-Druck', 'Drohnen', 'Virtuelle Realität', 'Computer', 'Data Science', 'Spieleentwicklung', 'Gadgets', 'Kryptowährungen', 'Amateurfunk'],
-        'vehicles' => ['Autos', 'Oldtimer', 'Elektroautos', 'Motorräder', 'Motorsport', 'Fahrräder', 'Roller', 'Luftfahrt', 'Züge', 'Schiffe', 'Autoreparatur', 'Geländefahren'],
+        'vehicles' => ['Autos', 'Oldtimer', 'Elektroautos', 'Motorräder', 'Motorsport', 'Roller', 'Luftfahrt', 'Züge', 'Schiffe', 'Autoreparatur', 'Geländefahren'],
         'business' => ['Wirtschaft', 'Start-ups', 'Geldanlage', 'Private Finanzen', 'Marketing', 'Networking', 'Führung', 'Immobilien', 'Onlinehandel', 'Produktivität', 'Öffentliches Reden', 'Projektmanagement'],
         'home' => ['Heimwerken', 'Selbermachen', 'Sammeln', 'Münzen sammeln', 'Briefmarken sammeln', 'Antiquitäten', 'Ehrenamt', 'Wohltätigkeit', 'Familie', 'Kindererziehung', 'Religion', 'Spiritualität', 'Astrologie', 'Zaubertricks', 'LEGO', 'Modellbau', 'Partyplanung'],
     ],

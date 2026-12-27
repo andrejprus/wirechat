@@ -1743,3 +1743,8 @@ header[dusk="header"] {
         @apply border-red-600 dark:border-red-400;
     }
 }
+
+/* The accompanying application: a light edge keeps black emoji of the interests visible. */
+.dark .app-emoji {
+    filter: drop-shadow(0 0 1px rgb(255 255 255 / 80%)) drop-shadow(0 0 1px rgb(255 255 255 / 60%));
+}

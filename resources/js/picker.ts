@@ -42,7 +42,8 @@ export function words(value: string): string[] {
 export function rank(query: string, value: string, label: string, note: string): number | null {
     const [code, name, other] = [value.toLowerCase(), folded(label), folded(note)];
     if (code === query) return 0;
-    if (name.startsWith(query)) return 1;
+    // An English name given whole is as good as the start of the shown one.
+    if (name.startsWith(query) || `${other} `.startsWith(`${query} `)) return 1;
     if (other.startsWith(query) || ` ${name} ${other}`.includes(` ${query}`)) return 2;
     return `${name} ${other} ${code}`.includes(query) ? 3 : null;
 }
@@ -90,8 +91,9 @@ export function appPicker() {
             for (const option of options ?? []) {
                 if (taken?.has(option.value.toLowerCase())) continue;
                 const score = query ? rank(query, option.value, option.label, option.note ?? '') : 0;
-                // Grouped choices keep their order, so that each heading stays one.
-                if (score !== null) matches.push({ option, rank: option.group ? 0 : score });
+                // Time zones keep their order, so that each heading stays one. A
+                // search through the interests puts the best match first instead.
+                if (score !== null) matches.push({ option, rank: option.group && !this.multi ? 0 : score });
             }
             matches.sort((a, b) => a.rank - b.rank);
             let shown = matches.map(match => match.option);
@@ -135,6 +137,7 @@ export function appPicker() {
         },
 
         heading(index: number): boolean {
+            if (this.multi && this.query.trim()) return false;
             const group = this.shown[index]?.group;
             return !!group && group !== this.shown[index - 1]?.group;
         },

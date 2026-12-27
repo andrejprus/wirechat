@@ -34,7 +34,7 @@ return [
         'nature' => ['Nature', 'Pets', 'Dogs', 'Cats', 'Horses', 'Birdwatching', 'Aquariums', 'Wildlife', 'Animal welfare', 'Beekeeping', 'Gardening', 'Houseplants', 'Flowers', 'Mushroom picking', 'Forests', 'Ecology', 'Recycling', 'Farming'],
         'science' => ['Science', 'History', 'Astronomy', 'Space', 'Physics', 'Chemistry', 'Biology', 'Mathematics', 'Geography', 'Geology', 'Palaeontology', 'Archaeology', 'Politics', 'Economics', 'Sociology', 'Law', 'Education', 'Meteorology'],
         'tech' => ['Technology', 'Programming', 'Artificial intelligence', 'Robotics', 'Web development', 'Mobile apps', 'Cybersecurity', 'Open source', 'Electronics', '3D printing', 'Drones', 'Virtual reality', 'Computers', 'Data science', 'Game development', 'Gadgets', 'Cryptocurrency', 'Amateur radio'],
-        'vehicles' => ['Cars', 'Classic cars', 'Electric cars', 'Motorcycles', 'Motorsport', 'Bicycles', 'Scooters', 'Aviation', 'Trains', 'Ships', 'Car repair', 'Off-roading'],
+        'vehicles' => ['Cars', 'Classic cars', 'Electric cars', 'Motorcycles', 'Motorsport', 'Scooters', 'Aviation', 'Trains', 'Ships', 'Car repair', 'Off-roading'],
         'business' => ['Business', 'Startups', 'Investing', 'Personal finance', 'Marketing', 'Networking', 'Leadership', 'Real estate', 'E-commerce', 'Productivity', 'Public speaking', 'Project management'],
         'home' => ['Home improvement', 'DIY', 'Collecting', 'Coin collecting', 'Stamp collecting', 'Antiques', 'Volunteering', 'Charity', 'Family', 'Parenting', 'Religion', 'Spirituality', 'Astrology', 'Magic tricks', 'LEGO', 'Model building', 'Party planning'],
     ],

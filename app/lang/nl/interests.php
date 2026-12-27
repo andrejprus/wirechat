@@ -34,7 +34,7 @@ return [
         'nature' => ['Natuur', 'Huisdieren', 'Honden', 'Katten', 'Paarden', 'Vogels kijken', 'Aquaria', 'Wilde dieren', 'Dierenwelzijn', 'Imkeren', 'Tuinieren', 'Kamerplanten', 'Bloemen', 'Paddenstoelen plukken', 'Bossen', 'Ecologie', 'Recycling', 'Landbouw'],
         'science' => ['Wetenschap', 'Geschiedenis', 'Astronomie', 'Ruimtevaart', 'Natuurkunde', 'Scheikunde', 'Biologie', 'Wiskunde', 'Aardrijkskunde', 'Geologie', 'Paleontologie', 'Archeologie', 'Politiek', 'Economie', 'Sociologie', 'Rechten', 'Onderwijs', 'Meteorologie'],
         'tech' => ['Technologie', 'Programmeren', 'Kunstmatige intelligentie', 'Robotica', 'Webontwikkeling', 'Mobiele apps', 'Cyberveiligheid', 'Opensource', 'Elektronica', '3D-printen', 'Drones', 'Virtual reality', 'Computers', 'Datawetenschap', 'Game-ontwikkeling', 'Gadgets', 'Cryptovaluta', 'Zendamateurisme'],
-        'vehicles' => ['Auto\'s', 'Klassieke auto’s', 'Elektrische auto’s', 'Motorfietsen', 'Autosport', 'Rijwielen', 'Steps', 'Luchtvaart', 'Treinen', 'Schepen', 'Auto’s repareren', 'Terreinrijden'],
+        'vehicles' => ['Auto\'s', 'Klassieke auto’s', 'Elektrische auto’s', 'Motorfietsen', 'Autosport', 'Steps', 'Luchtvaart', 'Treinen', 'Schepen', 'Auto’s repareren', 'Terreinrijden'],
         'business' => ['Zakenleven', 'Start-ups', 'Beleggen', 'Persoonlijke financiën', 'Marketing', 'Netwerken', 'Leiderschap', 'Vastgoed', 'Webwinkels', 'Productiviteit', 'Spreken in het openbaar', 'Projectmanagement'],
         'home' => ['Klussen in huis', 'Doe-het-zelf', 'Verzamelen', 'Munten verzamelen', 'Postzegels verzamelen', 'Antiek', 'Vrijwilligerswerk', 'Goede doelen', 'Gezin', 'Opvoeding', 'Religie', 'Spiritualiteit', 'Astrologie', 'Goocheltrucs', 'LEGO', 'Modelbouw', 'Feesten organiseren'],
     ],

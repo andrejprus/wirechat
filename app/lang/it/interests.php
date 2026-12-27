@@ -34,7 +34,7 @@ return [
         'nature' => ['Natura', 'Animali', 'Cani', 'Gatti', 'Cavalli', 'Birdwatching', 'Acquari', 'Fauna selvatica', 'Benessere animale', 'Apicoltura', 'Giardinaggio', 'Piante d’appartamento', 'Fiori', 'Raccolta di funghi', 'Foreste', 'Ecologia', 'Riciclo', 'Agricoltura'],
         'science' => ['Scienza', 'Storia', 'Astronomia', 'Spazio', 'Fisica', 'Chimica', 'Biologia', 'Matematica', 'Geografia', 'Geologia', 'Paleontologia', 'Archeologia', 'Politica', 'Economia', 'Sociologia', 'Diritto', 'Istruzione', 'Meteorologia'],
         'tech' => ['Tecnologia', 'Programmazione', 'Intelligenza artificiale', 'Robotica', 'Sviluppo web', 'App per cellulari', 'Sicurezza informatica', 'Open source', 'Elettronica', 'Stampa 3D', 'Droni', 'Realtà virtuale', 'Computer', 'Scienza dei dati', 'Sviluppo di videogiochi', 'Gadget', 'Criptovalute', 'Radioamatori'],
-        'vehicles' => ['Auto', 'Auto d’epoca', 'Auto elettriche', 'Motociclette', 'Sport motoristici', 'Biciclette', 'Monopattini', 'Aviazione', 'Treni', 'Navi', 'Riparazione auto', 'Fuoristrada'],
+        'vehicles' => ['Auto', 'Auto d’epoca', 'Auto elettriche', 'Motociclette', 'Sport motoristici', 'Monopattini', 'Aviazione', 'Treni', 'Navi', 'Riparazione auto', 'Fuoristrada'],
         'business' => ['Affari', 'Start-up', 'Investimenti', 'Finanza personale', 'Marketing', 'Networking', 'Leadership', 'Immobiliare', 'Commercio elettronico', 'Produttività', 'Parlare in pubblico', 'Gestione dei progetti'],
         'home' => ['Ristrutturazioni', 'Fai da te', 'Collezionismo', 'Numismatica', 'Filatelia', 'Antiquariato', 'Volontariato', 'Beneficenza', 'Famiglia', 'Genitorialità', 'Religione', 'Spiritualità', 'Astrologia', 'Giochi di prestigio', 'LEGO', 'Modellismo', 'Organizzare feste'],
     ],

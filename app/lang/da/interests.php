@@ -34,7 +34,7 @@ return [
         'nature' => ['Natur', 'Kæledyr', 'Hunde', 'Katte', 'Heste', 'Fuglekiggeri', 'Akvarier', 'Vilde dyr', 'Dyrevelfærd', 'Biavl', 'Havearbejde', 'Stueplanter', 'Blomster', 'Svampejagt', 'Skove', 'Økologi', 'Genbrug', 'Landbrug'],
         'science' => ['Videnskab', 'Historie', 'Astronomi', 'Rumfart', 'Fysik', 'Kemi', 'Biologi', 'Matematik', 'Geografi', 'Geologi', 'Palæontologi', 'Arkæologi', 'Politik', 'Økonomi', 'Sociologi', 'Jura', 'Uddannelse', 'Meteorologi'],
         'tech' => ['Teknologi', 'Programmering', 'Kunstig intelligens', 'Robotteknologi', 'Webudvikling', 'Mobilapps', 'Cybersikkerhed', 'Open source', 'Elektronik', '3D-print', 'Droner', 'Virtual reality', 'Computere', 'Datavidenskab', 'Spiludvikling', 'Gadgets', 'Kryptovaluta', 'Amatørradio'],
-        'vehicles' => ['Biler', 'Veteranbiler', 'Elbiler', 'Motorcykler', 'Motorsport', 'Cykler', 'Løbehjul', 'Luftfart', 'Tog', 'Skibe', 'Bilreparation', 'Terrænkørsel'],
+        'vehicles' => ['Biler', 'Veteranbiler', 'Elbiler', 'Motorcykler', 'Motorsport', 'Løbehjul', 'Luftfart', 'Tog', 'Skibe', 'Bilreparation', 'Terrænkørsel'],
         'business' => ['Erhverv', 'Iværksætteri', 'Investering', 'Privatøkonomi', 'Markedsføring', 'Netværk', 'Ledelse', 'Fast ejendom', 'E-handel', 'Produktivitet', 'Taler og oplæg', 'Projektledelse'],
         'home' => ['Boligforbedring', 'Gør det selv', 'Samling', 'Møntsamling', 'Frimærkesamling', 'Antikviteter', 'Frivilligt arbejde', 'Velgørenhed', 'Familie', 'Børneopdragelse', 'Religion', 'Spiritualitet', 'Astrologi', 'Trylletricks', 'LEGO', 'Modelbyggeri', 'Festplanlægning'],
     ],

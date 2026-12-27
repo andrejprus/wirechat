@@ -34,7 +34,7 @@ return [
         'nature' => ['Natur', 'Husdjur', 'Hundar', 'Katter', 'Hästar', 'Fågelskådning', 'Akvarier', 'Vilda djur', 'Djurskydd', 'Biodling', 'Trädgård', 'Krukväxter', 'Blommor', 'Svampplockning', 'Skogar', 'Ekologi', 'Återvinning', 'Jordbruk'],
         'science' => ['Vetenskap', 'Historia', 'Astronomi', 'Rymden', 'Fysik', 'Kemi', 'Biologi', 'Matematik', 'Geografi', 'Geologi', 'Paleontologi', 'Arkeologi', 'Politik', 'Nationalekonomi', 'Sociologi', 'Juridik', 'Utbildning', 'Meteorologi'],
         'tech' => ['Teknik', 'Programmering', 'Artificiell intelligens', 'Robotik', 'Webbutveckling', 'Mobilappar', 'Cybersäkerhet', 'Öppen källkod', 'Elektronik', '3D-utskrift', 'Drönare', 'Virtuell verklighet', 'Datorer', 'Datavetenskap', 'Spelutveckling', 'Prylar', 'Kryptovalutor', 'Amatörradio'],
-        'vehicles' => ['Bilar', 'Veteranbilar', 'Elbilar', 'Motorcyklar', 'Motorsport', 'Cyklar', 'Sparkcyklar', 'Flyg', 'Tåg', 'Fartyg', 'Bilreparation', 'Terrängkörning'],
+        'vehicles' => ['Bilar', 'Veteranbilar', 'Elbilar', 'Motorcyklar', 'Motorsport', 'Sparkcyklar', 'Flyg', 'Tåg', 'Fartyg', 'Bilreparation', 'Terrängkörning'],
         'business' => ['Affärer', 'Startupföretag', 'Investeringar', 'Privatekonomi', 'Marknadsföring', 'Nätverkande', 'Ledarskap', 'Fastigheter', 'E-handel', 'Produktivitet', 'Retorik', 'Projektledning'],
         'home' => ['Heminredning och renovering', 'Gör det själv', 'Samlande', 'Myntsamling', 'Frimärkssamling', 'Antikviteter', 'Volontärarbete', 'Välgörenhet', 'Familj', 'Föräldraskap', 'Religion', 'Andlighet', 'Astrologi', 'Trolleritrick', 'LEGO', 'Modellbygge', 'Festplanering'],
     ],

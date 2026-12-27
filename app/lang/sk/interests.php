@@ -34,7 +34,7 @@ return [
         'nature' => ['Príroda', 'Domáce zvieratá', 'Psy', 'Mačky', 'Kone', 'Pozorovanie vtákov', 'Akvaristika', 'Divoká príroda', 'Ochrana zvierat', 'Včelárstvo', 'Záhradkárčenie', 'Izbové rastliny', 'Kvety', 'Hubárčenie', 'Lesy', 'Ekológia', 'Recyklácia', 'Poľnohospodárstvo'],
         'science' => ['Veda', 'Dejiny', 'Astronómia', 'Vesmír', 'Fyzika', 'Chémia', 'Biológia', 'Matematika', 'Zemepis', 'Geológia', 'Paleontológia', 'Archeológia', 'Politika', 'Ekonómia', 'Sociológia', 'Právo', 'Vzdelávanie', 'Meteorológia'],
         'tech' => ['Technológie', 'Programovanie', 'Umelá inteligencia', 'Robotika', 'Tvorba webov', 'Mobilné aplikácie', 'Kybernetická bezpečnosť', 'Otvorený softvér', 'Elektronika', '3D tlač', 'Drony', 'Virtuálna realita', 'Počítače', 'Dátová veda', 'Vývoj hier', 'Technické novinky', 'Kryptomeny', 'Rádioamatérstvo'],
-        'vehicles' => ['Autá', 'Veterány', 'Elektromobily', 'Motocykle', 'Motoršport', 'Bicykle', 'Kolobežky', 'Letectvo', 'Vlaky', 'Lode', 'Oprava áut', 'Off-road'],
+        'vehicles' => ['Autá', 'Veterány', 'Elektromobily', 'Motocykle', 'Motoršport', 'Kolobežky', 'Letectvo', 'Vlaky', 'Lode', 'Oprava áut', 'Off-road'],
         'business' => ['Podnikanie', 'Startupy', 'Investovanie', 'Osobné financie', 'Marketing', 'Networking', 'Vedenie ľudí', 'Nehnuteľnosti', 'Internetový obchod', 'Produktivita', 'Verejné vystupovanie', 'Riadenie projektov'],
         'home' => ['Zveľaďovanie domova', 'Domáci majstri', 'Zberateľstvo', 'Numizmatika', 'Filatelia', 'Starožitnosti', 'Dobrovoľníctvo', 'Charita', 'Rodina', 'Rodičovstvo', 'Náboženstvo', 'Spiritualita', 'Astrológia', 'Kúzelnícke triky', 'Lego', 'Modelárstvo', 'Organizovanie osláv'],
     ],

@@ -34,7 +34,7 @@ return [
         'nature' => ['Thiên nhiên', 'Thú cưng', 'Chó', 'Mèo', 'Ngựa', 'Ngắm chim', 'Cá cảnh', 'Động vật hoang dã', 'Phúc lợi động vật', 'Nuôi ong', 'Làm vườn', 'Cây trong nhà', 'Hoa', 'Hái nấm', 'Rừng', 'Sinh thái', 'Tái chế', 'Nông nghiệp'],
         'science' => ['Khoa học', 'Lịch sử', 'Thiên văn học', 'Vũ trụ', 'Vật lý', 'Hóa học', 'Sinh học', 'Toán học', 'Địa lý', 'Địa chất', 'Cổ sinh vật học', 'Khảo cổ học', 'Chính trị', 'Kinh tế học', 'Xã hội học', 'Luật', 'Giáo dục', 'Khí tượng học'],
         'tech' => ['Công nghệ', 'Lập trình', 'Trí tuệ nhân tạo', 'Robot', 'Phát triển web', 'Ứng dụng di động', 'An ninh mạng', 'Mã nguồn mở', 'Điện tử', 'In 3D', 'Máy bay không người lái', 'Thực tế ảo', 'Máy tính', 'Khoa học dữ liệu', 'Phát triển game', 'Đồ công nghệ', 'Tiền mã hóa', 'Vô tuyến nghiệp dư'],
-        'vehicles' => ['Ô tô', 'Xe cổ', 'Ô tô điện', 'Xe máy', 'Đua xe', 'Xe đạp', 'Xe trượt scooter', 'Hàng không', 'Tàu hỏa', 'Tàu thuyền', 'Sửa chữa ô tô', 'Lái xe địa hình'],
+        'vehicles' => ['Ô tô', 'Xe cổ', 'Ô tô điện', 'Xe máy', 'Đua xe', 'Xe trượt scooter', 'Hàng không', 'Tàu hỏa', 'Tàu thuyền', 'Sửa chữa ô tô', 'Lái xe địa hình'],
         'business' => ['Kinh doanh', 'Khởi nghiệp', 'Đầu tư', 'Tài chính cá nhân', 'Tiếp thị', 'Kết nối quan hệ', 'Lãnh đạo', 'Bất động sản', 'Thương mại điện tử', 'Năng suất', 'Nói trước công chúng', 'Quản lý dự án'],
         'home' => ['Cải tạo nhà', 'Tự làm đồ', 'Sưu tầm', 'Sưu tầm tiền xu', 'Sưu tầm tem', 'Đồ cổ', 'Tình nguyện', 'Từ thiện', 'Gia đình', 'Nuôi dạy con', 'Tôn giáo', 'Tâm linh', 'Chiêm tinh', 'Ảo thuật', 'LEGO', 'Làm mô hình', 'Tổ chức tiệc'],
     ],
