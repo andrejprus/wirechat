@@ -23,6 +23,7 @@ use Wirechat\Wirechat\Livewire\Concerns\InteractsWithUI;
 use Wirechat\Wirechat\Livewire\Concerns\ReceivesLiveUpdates;
 use Wirechat\Wirechat\Livewire\Concerns\Widget;
 use Wirechat\Wirechat\Models\Conversation;
+use Wirechat\Wirechat\Models\Scopes\WithoutRemovedMessages;
 use Wirechat\Wirechat\Panel;
 use Wirechat\Wirechat\Queries\ParticipantSearch;
 use Wirechat\Wirechat\Queries\RecordingPreviews;
@@ -522,7 +523,16 @@ class Chats extends Component
         if ($this->hasSearchTerm()) {
             $baseQuery = $this->applySearchConditions($baseQuery);
         } else {
-            $baseQuery->withoutDeleted()->withoutBlanks();
+            $baseQuery->withoutDeleted()->where(function (Builder $query) use ($auth, $table): void {
+                $query->withoutBlanks()
+                    // A group nobody has written in yet is still its members' group.
+                    // One the viewer cleared or deleted stays away until something new.
+                    ->orWhere(fn (Builder $empty) => $empty
+                        ->where($table.'.type', ConversationType::GROUP)
+                        ->whereDoesntHave('messages', fn (Builder $messages) => $messages->withoutGlobalScope(WithoutRemovedMessages::class))
+                        ->whereHas('participants', fn (Builder $participants) => $participants->whereParticipantable($auth)
+                            ->whereNull('conversation_cleared_at')->whereNull('conversation_deleted_at')));
+            });
         }
 
         return $this->panel()->applyConversationsQueryModifier($baseQuery, $auth);
