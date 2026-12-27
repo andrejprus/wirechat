@@ -136,6 +136,13 @@ return [
             'confirm' => 'Supprimer',
             'deleted_quote' => 'Message supprimé',
         ],
+        'quote' => [
+            'label' => 'Citer',
+            'heading' => 'Sélectionnez le passage à citer',
+            'confirm' => 'Citer la sélection',
+            'cancel' => 'Annuler',
+            'jump' => 'Voir le message cité',
+        ],
         'reply' => [
             'label' => 'Répondre',
         ],

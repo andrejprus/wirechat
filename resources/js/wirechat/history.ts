@@ -1,3 +1,4 @@
+import { markQuote, selectedQuote, type Selected } from './quote-selection';
 import { component, type Id, type Stop } from './alpine';
 import { historyViewport, type MorphWire } from './history-viewport';
 import { localizeChatTimes } from './local-time';
@@ -13,6 +14,8 @@ interface HistoryWire extends MorphWire {
     pendingReadId: Id | null;
     readingHistory: boolean;
     acknowledgeVisibleTail(id: Id): Promise<void>;
+    setReply(token: string, quote: string, offset: number): Promise<void>;
+    jumpToMessage(id: number): Promise<void>;
 }
 
 export function wirechatHistory(el: HTMLElement, $wire: HistoryWire) {
@@ -529,6 +532,12 @@ export function wirechatHistory(el: HTMLElement, $wire: HistoryWire) {
             this.lastScrollTop = container.scrollTop;
             this.captureAnchor();
 
+            if (this.quoteTarget?.id === String(id)) {
+                const clear = markQuote(node, this.quoteTarget);
+                this.quoteTarget = undefined;
+                if (clear) setTimeout(clear, 2000);
+            }
+
             node.classList.add('ring-2', 'ring-offset-2', 'ring-primary-500');
             clearTimeout(this.highlights.get(node));
             this.highlights.set(node, setTimeout(() => {
@@ -681,6 +690,41 @@ export function wirechatHistory(el: HTMLElement, $wire: HistoryWire) {
             return event.target instanceof Element
                 ? event.target.closest<HTMLElement>('[data-message-id]')?.dataset.messageToken
                 : undefined;
+        },
+
+        // A selection is gone by the time a menu item is pressed, so it is kept from the press before.
+        keepSelection(event: Event) {
+            const selected = selectedQuote(this.el);
+            if (selected) this.selected = selected;
+            else if (!(event.target instanceof Element && event.target.closest('[data-wc-message-menu]'))) this.selected = undefined;
+        },
+        selected: undefined as Selected | undefined,
+
+        // Quotes what is selected in this message, or asks for the part to quote.
+        quoteMessage(event: Event) {
+            const row = event.target instanceof Element ? event.target.closest<HTMLElement>('[data-message-id]') : null;
+            const text = row?.querySelector('[data-wc-text]')?.textContent;
+            const token = row?.dataset.messageToken;
+            if (!row || !text || !token) return;
+            const selected = selectedQuote(this.el) ?? this.selected;
+            this.selected = undefined;
+            if (selected && selected.id === row.dataset.messageId) {
+                window.getSelection()?.removeAllRanges();
+                void this.$wire.setReply(token, selected.text, selected.offset);
+                return;
+            }
+            this.$wire.$el.querySelector<HTMLElement>('[data-wc-quote-dialog]')?.dispatchEvent(new CustomEvent('wc-ask-quote', {
+                detail: { id: Number(row.dataset.messageId), token, text },
+            }));
+        },
+
+        quoteTarget: undefined as Selected | undefined,
+        jumpToQuote(event: Event) {
+            const quote = event.target instanceof Element ? event.target.closest<HTMLElement>('[data-wc-quote-id]') : null;
+            const id = quote?.dataset.wcQuoteId;
+            if (!quote || !id) return;
+            this.quoteTarget = { id, text: quote.dataset.wcQuoteText ?? '', offset: Number(quote.dataset.wcQuoteOffset) };
+            void this.$wire.jumpToMessage(Number(id));
         },
 
         // The dialog stands outside the rows, which come and go. It gets what it needs by value.

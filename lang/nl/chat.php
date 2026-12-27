@@ -131,6 +131,13 @@ return [
             'confirm' => 'Verwijderen',
             'deleted_quote' => 'Bericht verwijderd',
         ],
+        'quote' => [
+            'label' => 'Citeren',
+            'heading' => 'Selecteer het deel om te citeren',
+            'confirm' => 'Selectie citeren',
+            'cancel' => 'Annuleren',
+            'jump' => 'Geciteerd bericht tonen',
+        ],
         'reply' => [
             'label' => 'Beantwoorden',
         ],

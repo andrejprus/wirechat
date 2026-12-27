@@ -140,6 +140,13 @@ return [
             'confirm' => 'Löschen',
             'deleted_quote' => 'Nachricht gelöscht',
         ],
+        'quote' => [
+            'label' => 'Zitieren',
+            'heading' => 'Teil zum Zitieren markieren',
+            'confirm' => 'Auswahl zitieren',
+            'cancel' => 'Abbrechen',
+            'jump' => 'Zitierte Nachricht anzeigen',
+        ],
         'reply' => [
             'label' => 'Antworten',
         ],

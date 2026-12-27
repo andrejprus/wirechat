@@ -126,6 +126,13 @@ return [
             'confirm' => 'Usuń',
             'deleted_quote' => 'Wiadomość usunięta',
         ],
+        'quote' => [
+            'label' => 'Cytuj',
+            'heading' => 'Zaznacz fragment do zacytowania',
+            'confirm' => 'Cytuj zaznaczone',
+            'cancel' => 'Anuluj',
+            'jump' => 'Pokaż cytowaną wiadomość',
+        ],
         'reply' => [
             'label' => 'Odpowiedz',
         ],

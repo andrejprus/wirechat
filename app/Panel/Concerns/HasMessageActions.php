@@ -12,6 +12,8 @@ trait HasMessageActions
 
     protected bool|Closure $messageReplyAction = true;
 
+    protected bool|Closure $messageQuoteAction = false;
+
     protected bool|Closure $copyMessageAction = false;
 
     protected bool|Closure $downloadAttachmentAction = false;
@@ -124,6 +126,21 @@ trait HasMessageActions
         $this->messageReplyAction = $condition;
 
         return $this;
+    }
+
+    /**
+     * Let a reply quote a part of the message it answers. Needs messageReplyAction().
+     */
+    public function messageQuoteAction(bool|Closure $condition = true): static
+    {
+        $this->messageQuoteAction = $condition;
+
+        return $this;
+    }
+
+    public function hasMessageQuoteAction(): bool
+    {
+        return $this->hasMessageReplyAction() && (bool) $this->evaluate($this->messageQuoteAction);
     }
 
     public function hasDeleteMessageActions(): bool

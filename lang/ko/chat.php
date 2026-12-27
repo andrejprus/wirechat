@@ -131,6 +131,13 @@ return [
             'confirm' => '삭제',
             'deleted_quote' => '삭제된 메시지',
         ],
+        'quote' => [
+            'label' => '인용',
+            'heading' => '인용할 부분을 선택하세요',
+            'confirm' => '선택 부분 인용',
+            'cancel' => '취소',
+            'jump' => '인용한 메시지 보기',
+        ],
         'reply' => [
             'label' => '답장',
         ],

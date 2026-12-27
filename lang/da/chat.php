@@ -131,6 +131,13 @@ return [
             'confirm' => 'Slet',
             'deleted_quote' => 'Beskeden er slettet',
         ],
+        'quote' => [
+            'label' => 'Citer',
+            'heading' => 'Markér den del, du vil citere',
+            'confirm' => 'Citer det markerede',
+            'cancel' => 'Annuller',
+            'jump' => 'Vis den citerede besked',
+        ],
         'reply' => [
             'label' => 'Svar',
         ],

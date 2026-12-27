@@ -126,6 +126,13 @@ return [
             'confirm' => 'Șterge',
             'deleted_quote' => 'Mesaj șters',
         ],
+        'quote' => [
+            'label' => 'Citează',
+            'heading' => 'Selectați partea de citat',
+            'confirm' => 'Citează selecția',
+            'cancel' => 'Anulează',
+            'jump' => 'Arată mesajul citat',
+        ],
         'reply' => [
             'label' => 'Răspunde',
         ],

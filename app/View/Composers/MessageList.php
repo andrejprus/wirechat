@@ -186,6 +186,7 @@ class MessageList extends Composer
             ? (bool) $context['conversation']->group?->allowsMembersToSendMessages()
             : $context['authParticipant'] !== null);
         $canReply = $canUse && $context['replyEnabled'];
+        $quote = $parent && $context['quoteEnabled'] ? $message->quote() : null;
         $canDeleteForEveryone = $canUse && $context['deleteEnabled']
             && ($message->ownedBy($auth) || ($authIsAdmin && $isGroup) || $context['deletesPeer']);
         $canDeleteForMe = $canUse && $context['deleteEnabled'] && ! $isGroup;
@@ -220,7 +221,9 @@ class MessageList extends Composer
             'canDeleteMessageForMe' => $canDeleteForMe,
             'usesDeleteDialog' => $context['deletesBoth'],
             // The text of a message deleted for both must not live on in a quote.
-            'quotesDeleted' => $context['deletesBoth'] && $parent?->trashed() === true,
+            'quotesDeleted' => ($context['deletesBoth'] || $quote !== null) && $parent?->trashed() === true,
+            'quote' => $quote,
+            'canQuoteMessage' => $canReply && $context['quoteEnabled'] && filled($message->body) && ! $message->isEmoji(),
             'canCopyMessage' => $canCopy,
             'canDownloadAttachment' => $canDownload,
             'canEditMessage' => $canEdit,

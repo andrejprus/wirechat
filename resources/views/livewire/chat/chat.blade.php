@@ -14,6 +14,9 @@
     @if ($conversation->isPrivate() && $this->panel()->hasDeleteAnyMessageInPrivateChats())
         @include('wirechat::livewire.chat.partials.delete-dialog')
     @endif
+    @if ($this->panel()->hasMessageQuoteAction())
+        @include('wirechat::livewire.chat.partials.quote-dialog')
+    @endif
 
     <div data-wc-incoming role="status" aria-live="polite" aria-atomic="true" class="sr-only">
         @isset($incomingMessageId)

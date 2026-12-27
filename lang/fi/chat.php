@@ -131,6 +131,13 @@ return [
             'confirm' => 'Poista',
             'deleted_quote' => 'Viesti poistettu',
         ],
+        'quote' => [
+            'label' => 'Lainaa',
+            'heading' => 'Valitse lainattava kohta',
+            'confirm' => 'Lainaa valinta',
+            'cancel' => 'Peruuta',
+            'jump' => 'Näytä lainattu viesti',
+        ],
         'reply' => [
             'label' => 'Vastaa',
         ],

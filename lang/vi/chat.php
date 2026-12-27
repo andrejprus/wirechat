@@ -131,6 +131,13 @@ return [
             'confirm' => 'Xóa',
             'deleted_quote' => 'Tin nhắn đã bị xóa',
         ],
+        'quote' => [
+            'label' => 'Trích dẫn',
+            'heading' => 'Chọn phần cần trích dẫn',
+            'confirm' => 'Trích dẫn phần đã chọn',
+            'cancel' => 'Hủy',
+            'jump' => 'Xem tin nhắn được trích dẫn',
+        ],
         'reply' => [
             'label' => 'Trả lời',
         ],

@@ -60,6 +60,8 @@ class ChatPanelProvider extends TestPanelProvider
             ->groupInvitations()
             ->privacySettings()
             ->copyMessageAction()
+            // A reply may quote a selected part of a message.
+            ->messageQuoteAction()
             ->downloadAttachmentAction()
             ->editMessageAction()
             // Either person of a private chat may delete any message for both.

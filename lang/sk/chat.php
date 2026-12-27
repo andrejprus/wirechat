@@ -126,6 +126,13 @@ return [
             'confirm' => 'Odstrániť',
             'deleted_quote' => 'Správa bola odstránená',
         ],
+        'quote' => [
+            'label' => 'Citovať',
+            'heading' => 'Označte časť na citovanie',
+            'confirm' => 'Citovať vybrané',
+            'cancel' => 'Zrušiť',
+            'jump' => 'Zobraziť citovanú správu',
+        ],
         'reply' => [
             'label' => 'Odpovedať',
         ],

@@ -506,6 +506,66 @@ class Message extends Model
 
     }
 
+    /** As long as Telegram's quotes may be. */
+    public const int QUOTE_LIMIT = 1024;
+
+    /**
+     * The part of this message's current text that a reply may quote, or null
+     * when the text is not there. The offset, in characters, only picks between
+     * several occurrences.
+     *
+     * @return array{text: string, offset: int}|null
+     */
+    public function findQuote(string $text, int $offset = 0): ?array
+    {
+        $body = str_replace("\r\n", "\n", (string) $this->body);
+        $text = mb_substr(str_replace("\r\n", "\n", $text), 0, self::QUOTE_LIMIT);
+
+        if (trim($text) === '') {
+            return null;
+        }
+
+        $offset = max(0, min($offset, mb_strlen($body)));
+
+        if (mb_substr($body, $offset, mb_strlen($text)) !== $text) {
+            $offset = mb_strpos($body, $text);
+        }
+
+        return $offset === false ? null : ['text' => $text, 'offset' => $offset];
+    }
+
+    /**
+     * The `meta` entry of a quote, encrypted like a body when bodies are.
+     *
+     * @param  array{text: string, offset: int}  $quote
+     * @return array<string, mixed>
+     */
+    public static function quoteMeta(array $quote): array
+    {
+        $stored = WirechatEncryption::encryptStringForStorage($quote['text'], []);
+
+        return ['quote' => ['text' => $stored['body'], 'offset' => $quote['offset'], 'meta' => $stored['meta'] ?? []]];
+    }
+
+    /**
+     * What this reply quotes, as it was when it was sent: edits of the original
+     * do not change it.
+     *
+     * @return array{text: string, offset: int}|null
+     */
+    public function quote(): ?array
+    {
+        $quote = is_array($this->meta) ? ($this->meta['quote'] ?? null) : null;
+
+        if (! is_array($quote) || ! is_string($quote['text'] ?? null)) {
+            return null;
+        }
+
+        $text = WirechatEncryption::decryptStringFromStorage($quote['text'], (array) ($quote['meta'] ?? []));
+
+        return filled($text) ? ['text' => $text, 'offset' => (int) ($quote['offset'] ?? 0)] : null;
+    }
+
     /**
      * Check if the message body contains only emojis.
      */

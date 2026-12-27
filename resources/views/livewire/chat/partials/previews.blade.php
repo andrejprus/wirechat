@@ -132,7 +132,9 @@
                     ? __('wirechat::chat.labels.replying_to_yourself')
                     : __('wirechat::chat.labels.replying_to', ['participant' => $replyMessage->sendable?->wirechat_name]) }}
             </h6>
-            @if (filled($replyMessage->body) || ! ($replyPhoto || $replyVideo))
+            @if (($replyQuote['id'] ?? null) === $replyMessage->getKey())
+                <p dusk="reply-quote-preview" class="line-clamp-2 max-w-md border-s-2 border-primary-500 ps-2 text-sm whitespace-pre-wrap wrap-anywhere text-zinc-500 dark:text-zinc-300">{{ $replyQuote['text'] }}</p>
+            @elseif (filled($replyMessage->body) || ! ($replyPhoto || $replyVideo))
                 <p class="max-w-md truncate text-sm text-zinc-500 dark:text-zinc-300">
                     {{ filled($replyMessage->body) ? $replyMessage->body : $replyLabel }}
                 </p>

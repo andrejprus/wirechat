@@ -131,6 +131,13 @@ return [
             'confirm' => 'Radera',
             'deleted_quote' => 'Meddelandet har raderats',
         ],
+        'quote' => [
+            'label' => 'Citera',
+            'heading' => 'Markera delen du vill citera',
+            'confirm' => 'Citera markeringen',
+            'cancel' => 'Avbryt',
+            'jump' => 'Visa det citerade meddelandet',
+        ],
         'reply' => [
             'label' => 'Svara',
         ],

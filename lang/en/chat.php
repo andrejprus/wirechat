@@ -140,6 +140,13 @@ return [
             'confirm' => 'Delete',
             'deleted_quote' => 'Message deleted',
         ],
+        'quote' => [
+            'label' => 'Quote',
+            'heading' => 'Select the part to quote',
+            'confirm' => 'Quote selected',
+            'cancel' => 'Cancel',
+            'jump' => 'Show the quoted message',
+        ],
         'reply' => [
             'label' => 'Reply',
         ],

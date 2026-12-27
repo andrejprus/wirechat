@@ -7,6 +7,7 @@
     @endif
     @unless ($this->isWidget()) data-wc-chat-history @endunless
     x-data="wirechatHistory($el, $wire)"
+    @pointerdown.capture="keepSelection($event)"
     @pointerdown="pressMessage($event)"
     @contextmenu="messageMenu($event)"
     @click.capture="afterMessagePress($event)"
@@ -66,6 +67,8 @@
                 'canDeleteMessageForMe' => $canDeleteMessageForMe,
                 'usesDeleteDialog' => $usesDeleteDialog,
                 'quotesDeleted' => $quotesDeleted,
+                'quote' => $quote,
+                'canQuoteMessage' => $canQuoteMessage,
                 'canCopyMessage' => $canCopyMessage,
                 'canDownloadAttachment' => $canDownloadAttachment,
                 'canEditMessage' => $canEditMessage,
@@ -164,6 +167,13 @@
                                             <p dusk="deleted-quote" class="max-w-fit rounded-full bg-zinc-100 px-3 py-1 text-sm italic text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400">
                                                 {{ __('wirechat::chat.actions.delete_message.deleted_quote') }}
                                             </p>
+                                        @elseif ($quote)
+                                            <button type="button" dusk="reply-quote" x-on:click="jumpToQuote($event)"
+                                                data-wc-quote-id="{{ $parent->id }}" data-wc-quote-offset="{{ $quote['offset'] }}" data-wc-quote-text="{{ $quote['text'] }}"
+                                                title="{{ __('wirechat::chat.actions.quote.jump') }}"
+                                                class="block max-w-full cursor-pointer rounded-lg bg-zinc-100 px-3 py-1.5 text-start text-sm text-zinc-900 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-500 dark:bg-zinc-800 dark:text-white">
+                                                <span class="line-clamp-4 whitespace-pre-wrap wrap-anywhere"><span aria-hidden="true" class="me-1 font-serif text-base leading-none text-primary-600 dark:text-primary-400">&ldquo;</span>{{ $quote['text'] }}</span>
+                                            </button>
                                         @elseif (isset($replyPhotos[$parent->id]))
                                             <button type="button" data-wc-view="{{ $parent->attachment->getKey() }}" aria-label="{{ $parent->attachment->isVideo() ? __('wirechat::media.open_video') : __('wirechat::media.open_photo') }}"
                                                 class="relative block cursor-pointer overflow-hidden rounded-lg focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-500">
@@ -320,6 +330,12 @@
                                             </x-wirechat::dropdown-item>
                                             @endif
 
+
+                                            @if ($canQuoteMessage)
+                                                <x-wirechat::dropdown-item dusk="quote_message_button" x-on:click="quoteMessage($event)">
+                                                    @lang('wirechat::chat.actions.quote.label')
+                                                </x-wirechat::dropdown-item>
+                                            @endif
 
                                             @if ($canReplyToMessage)
                                             <x-wirechat::dropdown-item dusk="reply_to_message_button" wire:click="setReply(messageToken($event))">

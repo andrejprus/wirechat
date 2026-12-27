@@ -126,6 +126,13 @@ return [
             'confirm' => 'Smazat',
             'deleted_quote' => 'Zpráva byla smazána',
         ],
+        'quote' => [
+            'label' => 'Citovat',
+            'heading' => 'Označte část k citování',
+            'confirm' => 'Citovat vybrané',
+            'cancel' => 'Zrušit',
+            'jump' => 'Zobrazit citovanou zprávu',
+        ],
         'reply' => [
             'label' => 'Odpovědět',
         ],

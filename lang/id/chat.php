@@ -131,6 +131,13 @@ return [
             'confirm' => 'Hapus',
             'deleted_quote' => 'Pesan dihapus',
         ],
+        'quote' => [
+            'label' => 'Kutip',
+            'heading' => 'Pilih bagian yang akan dikutip',
+            'confirm' => 'Kutip pilihan',
+            'cancel' => 'Batal',
+            'jump' => 'Tampilkan pesan yang dikutip',
+        ],
         'reply' => [
             'label' => 'Balas',
         ],

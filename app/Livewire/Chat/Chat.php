@@ -219,6 +219,10 @@ class Chat extends Component
     #[Locked]
     public $replyMessage = null;
 
+    /** @var array{id: int, text: string, offset: int}|null The quoted part, for the reply to message `id` */
+    #[Locked]
+    public ?array $replyQuote = null;
+
     /** Visible rows, panel controls and group rights from the last root render. */
     #[Locked]
     public ?string $liveSignature = null;
@@ -367,7 +371,7 @@ class Chat extends Component
         $this->refreshConversationList();
     }
 
-    public function setReply(string $id): void
+    public function setReply(string $id, mixed $quote = null, mixed $offset = null): void
     {
         abort_unless($this->panel()->hasMessageReplyAction(), 403);
 
@@ -380,6 +384,17 @@ class Chat extends Component
         abort_unless(Access::message($this->auth, 'reply', $message, $this->conversation, $this->authParticipant), 403);
 
         $this->replyMessage = $message;
+        $this->replyQuote = null;
+
+        // The browser only says which part: the text is taken if the message has it.
+        if (is_string($quote)) {
+            abort_unless($this->panel()->hasMessageQuoteAction(), 403);
+
+            if ($found = $message->findQuote($quote, is_int($offset) ? $offset : 0)) {
+                $this->replyQuote = ['id' => (int) $message->getKey()] + $found;
+            }
+        }
+
         $this->dispatch('focus-input-field');
         $this->refreshComposerPreviews();
     }
@@ -387,6 +402,7 @@ class Chat extends Component
     public function removeReply()
     {
         $this->replyMessage = null;
+        $this->replyQuote = null;
         $this->refreshComposerPreviews();
     }
 
@@ -656,6 +672,34 @@ class Chat extends Component
             abort_unless($this->panel()->hasMessageReplyAction()
                 && Access::message($this->auth, 'reply', $this->replyMessage, $this->conversation, $this->authParticipant), 403);
         }
+    }
+
+    /** @return array{id: int, text: string, offset: int}|null */
+    private function activeQuote(): ?array
+    {
+        return $this->replyQuote !== null && $this->replyQuote['id'] === (int) $this->replyMessage?->getKey()
+            ? $this->replyQuote
+            : null;
+    }
+
+    /**
+     * The `meta` entry for the reply being sent. A quote that left the original
+     * since it was chosen is dropped, and the reply goes without it.
+     *
+     * @return array<string, mixed>
+     */
+    private function quoteForSend(): array
+    {
+        $quote = $this->activeQuote();
+        if ($quote === null || ! $this->panel()->hasMessageQuoteAction()) {
+            return [];
+        }
+
+        $query = Wirechat::messageModelClass()::query();
+        $found = $query->whereKey($quote['id'])->where('conversation_id', $this->conversation->id)
+            ->first()?->findQuote($quote['text'], $quote['offset']);
+
+        return $found ? Wirechat::messageModelClass()::quoteMeta($found) : [];
     }
 
     private function sendRecording(string $kind, mixed $duration, mixed $token): bool
@@ -965,6 +1009,7 @@ class Chat extends Component
             $this->conversation->getKey(),
             $this->authParticipant->getKey(),
             $this->replyMessage?->getKey(),
+            $this->activeQuote()['text'] ?? null,
             $this->body,
             $uploadNames,
         ]));
@@ -1034,6 +1079,9 @@ class Chat extends Component
                 });
 
                 $messages = [];
+                // Stored once: with the text if there is one, else with the first file.
+                $quote = $this->quoteForSend();
+                $hasText = $recorded === null && filled($this->body);
                 $attributes = [
                     'conversation_id' => $this->conversation->id,
                     'participant_id' => $this->authParticipant->getKey(),
@@ -1043,7 +1091,7 @@ class Chat extends Component
                     $message = $messageModel::create($attributes + [
                         'reply_id' => $index === 0 ? $this->replyMessage?->id : null,
                         'type' => MessageType::ATTACHMENT,
-                    ]);
+                    ] + ($index === 0 && ! $hasText && $quote !== [] ? ['meta' => $quote] : []));
 
                     if (! $message->exists || ! $message->attachment()->create($attachment)->exists) {
                         throw new MessageWriteCancelled;
@@ -1052,13 +1100,14 @@ class Chat extends Component
                     $messages[] = $message;
                 }
 
-                if ($recorded === null && filled($this->body)) {
+                if ($hasText) {
+                    $meta = $quote + ($messages === [] ? [] : ['caption_of' => array_map(fn ($file) => $file->getKey(), $messages)]);
                     $message = $messageModel::create($attributes + [
                         'reply_id' => $this->replyMessage?->id,
                         'body' => $this->body,
                         'type' => MessageType::TEXT,
                         // The media viewer shows this text under these files.
-                    ] + ($messages === [] ? [] : ['meta' => ['caption_of' => array_map(fn ($file) => $file->getKey(), $messages)]]));
+                    ] + ($meta === [] ? [] : ['meta' => $meta]));
 
                     if (! $message->exists) {
                         throw new MessageWriteCancelled;
@@ -1372,6 +1421,7 @@ class Chat extends Component
             'downloadEnabled' => $panel->hasDownloadAttachmentAction(),
             'editEnabled' => $panel->hasEditMessageAction(),
             'replyEnabled' => $panel->hasMessageReplyAction(),
+            'quoteEnabled' => $panel->hasMessageQuoteAction(),
             'deleteEnabled' => $panel->hasDeleteMessageActions(),
             'deleteForBothEnabled' => $panel->hasDeleteAnyMessageInPrivateChats(),
             'hasReactions' => $reactions,

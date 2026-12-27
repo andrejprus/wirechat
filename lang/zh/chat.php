@@ -131,6 +131,13 @@ return [
             'confirm' => '删除',
             'deleted_quote' => '消息已删除',
         ],
+        'quote' => [
+            'label' => '引用',
+            'heading' => '选择要引用的部分',
+            'confirm' => '引用所选内容',
+            'cancel' => '取消',
+            'jump' => '查看被引用的消息',
+        ],
         'reply' => [
             'label' => '回复',
         ],

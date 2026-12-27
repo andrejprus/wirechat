@@ -131,6 +131,13 @@ return [
             'confirm' => '削除',
             'deleted_quote' => '削除されたメッセージ',
         ],
+        'quote' => [
+            'label' => '引用',
+            'heading' => '引用する部分を選択',
+            'confirm' => '選択部分を引用',
+            'cancel' => 'キャンセル',
+            'jump' => '引用元のメッセージを表示',
+        ],
         'reply' => [
             'label' => '返信',
         ],

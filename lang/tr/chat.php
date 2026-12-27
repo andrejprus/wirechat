@@ -138,6 +138,13 @@ return [
             'confirm' => 'Sil',
             'deleted_quote' => 'Mesaj silindi',
         ],
+        'quote' => [
+            'label' => 'Alıntıla',
+            'heading' => 'Alıntılanacak bölümü seçin',
+            'confirm' => 'Seçileni alıntıla',
+            'cancel' => 'İptal',
+            'jump' => 'Alıntılanan mesajı göster',
+        ],
         'reply' => [
             'label' => 'Cevapla',
         ],

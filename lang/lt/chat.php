@@ -140,6 +140,13 @@ return [
             'confirm' => 'Ištrinti',
             'deleted_quote' => 'Žinutė ištrinta',
         ],
+        'quote' => [
+            'label' => 'Cituoti',
+            'heading' => 'Pažymėkite cituojamą dalį',
+            'confirm' => 'Cituoti pažymėtą',
+            'cancel' => 'Atšaukti',
+            'jump' => 'Rodyti cituojamą žinutę',
+        ],
         'reply' => [
             'label' => 'Atsakyti',
         ],

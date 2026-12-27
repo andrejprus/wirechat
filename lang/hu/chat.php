@@ -126,6 +126,13 @@ return [
             'confirm' => 'Törlés',
             'deleted_quote' => 'Az üzenet törölve',
         ],
+        'quote' => [
+            'label' => 'Idézés',
+            'heading' => 'Jelölje ki az idézendő részt',
+            'confirm' => 'Kijelölés idézése',
+            'cancel' => 'Mégse',
+            'jump' => 'Az idézett üzenet megjelenítése',
+        ],
         'reply' => [
             'label' => 'Válasz',
         ],

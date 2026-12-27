@@ -54,6 +54,12 @@
         -webkit-touch-callout: none;
     }
 
+    /* The quoted part, after a jump to its message. */
+    ::highlight(wc-quote) {
+        background-color: rgb(250 204 21 / 55%);
+        color: #18181b;
+    }
+
     @media (pointer: coarse) {
         [data-wc-message-content] {
             -webkit-user-select: none;

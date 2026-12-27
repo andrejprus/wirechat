@@ -126,6 +126,13 @@ return [
             'confirm' => 'Dzēst',
             'deleted_quote' => 'Ziņa izdzēsta',
         ],
+        'quote' => [
+            'label' => 'Citēt',
+            'heading' => 'Iezīmējiet citējamo daļu',
+            'confirm' => 'Citēt iezīmēto',
+            'cancel' => 'Atcelt',
+            'jump' => 'Rādīt citēto ziņu',
+        ],
         'reply' => [
             'label' => 'Atbildēt',
         ],
