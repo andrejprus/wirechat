@@ -67,6 +67,12 @@ class MessageForwarder
 
         $captions = [];
         foreach ((new ConversationMedia($conversation))->captions($files) as $file => $caption) {
+            // Only text that names its file goes along unasked: a guess by time
+            // could send a message nobody chose.
+            if (! in_array($file, (array) ($caption->meta['caption_of'] ?? []), false)) {
+                continue;
+            }
+
             $captions[$caption->getKey()][] = $file;
             if (! $messages->contains($caption)) {
                 $messages->push($caption->load(['attachment', 'participant.participantable']));
@@ -211,7 +217,15 @@ class MessageForwarder
         $paths = [];
 
         try {
-            $messages = $conversation->getConnection()->transaction(function () use ($user, $conversation, $sources, $captions, $hideName, $comment, $disk, &$paths): array {
+            // Copied before the transaction: a large file must not hold the database's write lock.
+            $files = [];
+            foreach ($sources as $source) {
+                if ($source->isAttachment()) {
+                    $files[$source->getKey()] = $this->copyFile($disk, $source->attachment, $paths);
+                }
+            }
+
+            $messages = $conversation->getConnection()->transaction(function () use ($user, $conversation, $sources, $captions, $hideName, $comment, $files): array {
                 $participant = $conversation->participant($user);
                 $attributes = ['conversation_id' => $conversation->getKey(), 'participant_id' => $participant->getKey()];
                 $class = Wirechat::messageModelClass();
@@ -225,7 +239,9 @@ class MessageForwarder
                 foreach ($sources as $source) {
                     $meta = $hideName ? [] : ['forwarded' => $this->origin($user, $source)];
 
-                    if ($covered = array_values(array_intersect_key($copies, array_flip($captions[$source->getKey()] ?? [])))) {
+                    $covered = array_values(array_intersect_key($copies, array_flip($captions[$source->getKey()] ?? [])));
+                    // Among files, a text that is no caption says so, or the gallery would guess it is one.
+                    if ($covered !== [] || ($files !== [] && ! $source->isAttachment())) {
                         $meta['caption_of'] = $covered;
                     }
 
@@ -233,7 +249,7 @@ class MessageForwarder
                         ? ['type' => MessageType::ATTACHMENT]
                         : ['type' => MessageType::TEXT, 'body' => $source->body]) + ($meta === [] ? [] : ['meta' => $meta]));
 
-                    if (! $copy->exists || ($source->isAttachment() && ! $copy->attachment()->create($this->copyFile($disk, $source->attachment, $paths))->exists)) {
+                    if (! $copy->exists || ($source->isAttachment() && ! $copy->attachment()->create($files[$source->getKey()])->exists)) {
                         throw new RuntimeException('The copy could not be stored.');
                     }
 

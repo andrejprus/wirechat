@@ -328,7 +328,7 @@ class Chat extends Component
         // A gallery can have fetched items outside the current Livewire window.
         $this->reportWithdrawals([$id]);
         $this->refreshConversationList();
-        if (! $this->windowChanged) {
+        if (! $this->windowChanged && ! in_array($id, $this->shownPins, true)) {
             $this->skipRenderForIgnoredEvent();
         }
     }
@@ -1392,7 +1392,7 @@ class Chat extends Component
         $affectsWindow = $this->flattenLoadedMessages()->contains(
             fn (Message $row) => $row->getKey() === $id || $row->reply_id === $id
         );
-        if (! $affectsWindow && $this->replyMessage?->getKey() !== $id) {
+        if (! $affectsWindow && $this->replyMessage?->getKey() !== $id && ! in_array($id, $this->shownPins, true)) {
             $this->skipRenderForIgnoredEvent();
         }
 

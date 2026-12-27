@@ -111,7 +111,7 @@
                 </div>
                 @if ($service)
                     <div class="my-1 flex justify-center" data-message-id="{{ $message->id }}" id="{{ $this->wirechatElementId('message-'.$message->id) }}" wire:key="msg-{{ $message->id }}">
-                        <button type="button" dusk="service-message" wire:click="jumpToMessage(@js((int) ($service['pinned'] ?? 0)))"
+                        <button type="button" dusk="service-message" wire:click="jumpToPinned(@js((int) ($service['pinned'] ?? 0)))"
                             class="max-w-[85%] cursor-pointer truncate rounded-full bg-zinc-100 px-3 py-1 text-xs text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">
                             {{ $belongsToAuth ? __('wirechat::chat.pins.you_pinned') : __('wirechat::chat.pins.pinned_by', ['name' => $message->sendable?->wirechat_name ?? __('wirechat::chat.labels.user')]) }}
                         </button>

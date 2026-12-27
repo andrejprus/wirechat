@@ -128,7 +128,8 @@ final readonly class ConversationMedia
                 return null;
             }
 
-            if ($next->participant_id !== $message->participant_id) {
+            // "X pinned a message" and its like are nobody's caption.
+            if ($next->participant_id !== $message->participant_id || isset($next->meta['service'])) {
                 return null;
             }
 

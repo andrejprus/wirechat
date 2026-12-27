@@ -180,7 +180,8 @@ class NotifyParticipant implements ShouldBroadcastNow
             : $settings->direct_message_notifications_enabled;
 
         return [
-            'enabled' => $settings->notifications_enabled && $conversationNotificationsEnabled,
+            // "X pinned a message" only updates the list: there is nothing to show.
+            'enabled' => $settings->notifications_enabled && $conversationNotificationsEnabled && ! isset($this->message->meta['service']),
             'show_preview' => $settings->notification_previews_enabled,
             'sound' => $settings->sound_enabled,
             'conversation_name' => $conversation?->isGroup()

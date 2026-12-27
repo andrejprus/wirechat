@@ -4,10 +4,12 @@ namespace Wirechat\Wirechat\Livewire\Concerns;
 
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Livewire\Attributes\Computed;
+use Livewire\Attributes\Locked;
 use Wirechat\Wirechat\Enums\MessageType;
 use Wirechat\Wirechat\Events\MessageCreated;
 use Wirechat\Wirechat\Events\PinsUpdated;
 use Wirechat\Wirechat\Facades\Wirechat;
+use Wirechat\Wirechat\Jobs\NotifyParticipants;
 use Wirechat\Wirechat\Models\Message;
 use Wirechat\Wirechat\Models\Participant;
 use Wirechat\Wirechat\Services\Pins;
@@ -22,7 +24,28 @@ use Wirechat\Wirechat\Support\MessageDelivery;
 trait PinsMessages
 {
     /** Which pin the bar shows: each press on it moves to an older one. */
+    #[Locked]
     public int $pinIndex = 0;
+
+    /**
+     * The pins the bar showed last: a change to one of them must redraw it.
+     *
+     * @var list<int>
+     */
+    #[Locked]
+    public array $shownPins = [];
+
+    public function jumpToPinned(int $messageId): void
+    {
+        // The line "pinned a message" outlives its original.
+        if (! $this->conversation->messages()->whereKey($messageId)->exists()) {
+            $this->skipRender();
+
+            return;
+        }
+
+        $this->jumpToMessage($messageId);
+    }
 
     public function showNextPin(): void
     {
@@ -58,7 +81,10 @@ trait PinsMessages
     {
         $state = $this->pinState;
 
-        return app(Pins::class)->messages($this->conversation, array_values(array_unique([...$state['all'], ...$state['mine']])));
+        $pins = app(Pins::class)->messages($this->conversation, array_values(array_unique([...$state['all'], ...$state['mine']])));
+        $this->shownPins = $pins->modelKeys();
+
+        return $pins;
     }
 
     public function pinMessage(string $id, bool $forAll = true): void
@@ -165,6 +191,8 @@ trait PinsMessages
             MessageDelivery::afterCommit($line, function () use ($line): void {
                 try {
                     broadcast(new MessageCreated($line, $this->panel()->getId()))->toOthers();
+                    // Updates the chat lists of people who have the chat closed.
+                    NotifyParticipants::dispatch($this->conversation, $line, $this->panel()->getId());
                 } catch (\Throwable $failure) {
                     MessageDelivery::reportFailure(MessageCreated::class, $failure);
                 }
