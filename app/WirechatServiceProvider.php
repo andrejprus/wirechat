@@ -77,6 +77,7 @@ use Wirechat\Wirechat\Support\SQLiteConnectionFactory;
 use Wirechat\Wirechat\Support\SQLiteDatabaseManager;
 use Wirechat\Wirechat\View\Composers\ChatFooter;
 use Wirechat\Wirechat\View\Composers\ChatHeader;
+use Wirechat\Wirechat\View\Composers\ChatMenu;
 use Wirechat\Wirechat\View\Composers\ChatsHeader;
 use Wirechat\Wirechat\View\Composers\ComponentViewData;
 use Wirechat\Wirechat\View\Composers\ConversationList;
@@ -365,6 +366,7 @@ class WirechatServiceProvider extends ServiceProvider
             'chat.partials.footer' => ChatFooter::class,
             'chat.partials.previews' => ReplyPreview::class,
             'chats.partials.header' => ChatsHeader::class,
+            'chats.partials.chat-menu' => ChatMenu::class,
             'chats.partials.list' => ConversationList::class,
             'chats.partials.rows' => ConversationList::class,
             'presence' => PresenceConfig::class,

@@ -106,6 +106,8 @@ trait ChatRowActions
             'info' => $chat->isGroup() || ! $chat->hasActiveMessageRequest(),
             'mute' => $member !== null && ! $muted,
             'unmute' => $muted,
+            // Only a group has mentions to say something about.
+            'mentions' => $chat->isGroup() && $member !== null && ! $muted,
             'clear' => $own && $panel->hasClearChatAction(),
             'delete' => $own && $panel->hasDeleteChatAction(),
             'leave' => $chat->isGroup() && ! $this->auth->isOwnerOf($chat),

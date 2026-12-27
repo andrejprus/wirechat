@@ -45,6 +45,7 @@ class ChatHeader extends Composer
             'hasActiveMessageRequest' => $hasActiveMessageRequest,
             'conversationActionId' => (string) $conversation->id,
             'chatsRoute' => $panel->chatsRouteIfRegistered(),
+            'muteDurations' => Mute::DURATIONS,
             'canMute' => $participant !== null && ! $conversation->isSelf() && ! $hasActiveMessageRequest,
             'muted' => $participant !== null && Mute::active($participant->muted_until),
         ];

@@ -24,8 +24,8 @@
             </div>
 
             <div x-show="confirming === 'mute'" class="flex w-64 flex-col">
-                <p class="px-2 py-2 text-sm text-zinc-700 dark:text-zinc-200">{{ __('wirechat::chat.mute.mentions') }}</p>
-                @foreach (\Wirechat\Wirechat\Support\Mute::DURATIONS as $duration)
+                <p x-show="has('mentions')" class="px-2 py-2 text-sm text-zinc-700 dark:text-zinc-200">{{ __('wirechat::chat.mute.mentions') }}</p>
+                @foreach ($muteDurations as $duration)
                     <button type="button" role="menuitem" dusk="chat-menu-mute-{{ $duration }}" x-on:click="run('mute', @js($duration))"
                         class="wc-dropdown-item min-h-10 pointer-coarse:min-h-11">{{ __('wirechat::chat.mute.'.$duration) }}</button>
                 @endforeach

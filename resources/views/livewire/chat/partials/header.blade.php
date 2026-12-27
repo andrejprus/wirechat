@@ -157,7 +157,7 @@
                             @if ($conversation->isGroup())
                                 <p class="px-2 text-xs text-zinc-500 dark:text-zinc-400">{{ __('wirechat::chat.mute.mentions') }}</p>
                             @endif
-                            @foreach (\Wirechat\Wirechat\Support\Mute::DURATIONS as $duration)
+                            @foreach ($muteDurations as $duration)
                                 <x-wirechat::dropdown-item dusk="mute-chat-{{ $duration }}" wire:click="muteConversation('{{ $duration }}')">
                                     {{ __('wirechat::chat.mute.'.$duration) }}
                                 </x-wirechat::dropdown-item>
