@@ -14,6 +14,7 @@
 @use 'sass:list';
 @use 'sass:map';
 @use 'sass:math';
+@use 'sass:selector';
 @use 'sass:string';
 
 // ---------------------------------------------------------------------------
@@ -25,30 +26,14 @@ $phone: 37.5rem;
 
 // Shade: lightness and chroma of the palette that a chat background derives from its hue.
 $primary-scale: (
-    50: (0.97, 0.015),
-    100: (0.935, 0.032),
-    200: (0.885, 0.06),
-    300: (0.81, 0.1),
-    400: (0.73, 0.135),
-    500: (0.6, 0.18),
-    600: (0.495, 0.17),
-    700: (0.445, 0.155),
-    800: (0.41, 0.13),
-    900: (0.36, 0.11),
-    950: (0.27, 0.08),
+    50: (0.97, 0.015), 100: (0.935, 0.032), 200: (0.885, 0.06), 300: (0.81, 0.1),
+    400: (0.73, 0.135), 500: (0.6, 0.18), 600: (0.495, 0.17), 700: (0.445, 0.155),
+    800: (0.41, 0.13), 900: (0.36, 0.11), 950: (0.27, 0.08),
 );
 $neutral-scale: (
-    50: (0.985, 0.004),
-    100: (0.967, 0.008),
-    200: (0.92, 0.014),
-    300: (0.871, 0.018),
-    400: (0.705, 0.022),
-    500: (0.542, 0.025),
-    600: (0.442, 0.025),
-    700: (0.37, 0.025),
-    800: (0.274, 0.024),
-    900: (0.21, 0.022),
-    950: (0.141, 0.018),
+    50: (0.985, 0.004), 100: (0.967, 0.008), 200: (0.92, 0.014), 300: (0.871, 0.018),
+    400: (0.705, 0.022), 500: (0.542, 0.025), 600: (0.442, 0.025), 700: (0.37, 0.025),
+    800: (0.274, 0.024), 900: (0.21, 0.022), 950: (0.141, 0.018),
 );
 // Tailwind's two neutral families take the same scale.
 $neutral-families: ('zinc', 'gray');
@@ -71,16 +56,24 @@ $panel-colors: ('brand': 'brand-primary');
 }
 
 $chips: (
+    'light': ('surface': 'var(--wc-light-primary)', 'text': 'var(--color-zinc-700)',
+        'edge': 'color-mix(in srgb, var(--color-zinc-500) 35%, transparent)', 'mark': 'var(--wc-primary-600)'),
+    'dark': ('surface': 'var(--wc-dark-secondary)', 'text': 'var(--color-zinc-100)', 'mark': 'var(--wc-primary-400)'),
+);
+
+// Theme: the suffix of --wc-shadow and its value.
+$shadows: (
     'light': (
-        'surface': 'var(--wc-light-primary)',
-        'text': 'var(--color-zinc-700)',
-        'edge': 'color-mix(in srgb, var(--color-zinc-500) 35%, transparent)',
-        'mark': 'var(--wc-primary-600)',
+        '': '0 1px 2px rgb(16 24 40 / 12%), 0 0 1px rgb(16 24 40 / 8%)',
+        '-raised': '0 6px 20px rgb(16 24 40 / 14%), 0 1px 3px rgb(16 24 40 / 10%)',
+        '-bar': '0 1px 3px rgb(16 24 40 / 8%)',
+        '-top': '0 -1px 3px rgb(16 24 40 / 8%)',
     ),
     'dark': (
-        'surface': 'var(--wc-dark-secondary)',
-        'text': 'var(--color-zinc-100)',
-        'mark': 'var(--wc-primary-400)',
+        '': '0 1px 2px rgb(0 0 0 / 30%)',
+        '-raised': '0 8px 24px rgb(0 0 0 / 45%)',
+        '-bar': '0 1px 3px rgb(0 0 0 / 30%)',
+        '-top': '0 -1px 3px rgb(0 0 0 / 30%)',
     ),
 );
 
@@ -97,6 +90,17 @@ $boxed-controls: list.join($text-fields, ('.wc-select', '.wc-multiselect'), comm
 $toggles: ('.wc-checkbox', '.wc-radio');
 $controls: list.join($boxed-controls, $toggles, comma);
 
+// Named media queries of on().
+$media: (
+    'coarse': '(pointer: coarse)',
+    'hover': '(hover: hover)',
+    'motion': '(prefers-reduced-motion: no-preference)',
+    'reduced-motion': '(prefers-reduced-motion: reduce)',
+    'tablet': '(width >= #{$tablet})',
+    'below-tablet': '(width < #{$tablet})',
+    'phone': '(max-width: #{$phone})',
+);
+
 // The package's own roots: the chat and its dialogs.
 $scope: ':is([data-wc-presence-scope], [data-wc-dialog])';
 
@@ -111,30 +115,9 @@ $wallpaper-surfaces: ':is(.app-chat-preview, [data-wc-wallpaper])';
 // 2. Functions
 // ---------------------------------------------------------------------------
 
-/// A selector list from a list of selectors, each with an optional suffix.
-@function selectors($list, $suffix: '') {
-    $result: ();
-    @each $selector in $list {
-        $result: list.append($result, string.unquote($selector + $suffix), comma);
-    }
-    @return $result;
-}
-
-/// Black, white and the slate of the shadows at an alpha.
-@function black($alpha) {
-    @return color.change(#000, $alpha: $alpha);
-}
-
-@function white($alpha) {
-    @return color.change(#fff, $alpha: $alpha);
-}
-
-@function slate($alpha) {
-    @return color.change(#101828, $alpha: $alpha);
-}
-
-@function zinc-500($alpha) {
-    @return color.change(#71717a, $alpha: $alpha);
+/// Black, or another colour, at an alpha.
+@function ink($alpha, $color: #000) {
+    @return color.change($color, $alpha: $alpha);
 }
 
 /// color-mix() with variables, which Sass cannot compute itself.
@@ -156,11 +139,11 @@ $wallpaper-surfaces: ':is(.app-chat-preview, [data-wc-wallpaper])';
 
 /// The safe area of one side, optionally never less than $min.
 @function safe($side, $min: null) {
-    $inset: 'env(safe-area-inset-#{$side})';
-    @if $min {
-        @return string.unquote('max(#{$min}, #{$inset})');
+    @if not list.index((top, right, bottom, left), $side) {
+        @error 'safe(): unknown side #{$side}.';
     }
-    @return string.unquote($inset);
+    $inset: 'env(safe-area-inset-#{$side})';
+    @return string.unquote(if(sass($min): 'max(#{$min}, #{$inset})'; else: $inset));
 }
 
 /// "bg-wc-light-primary dark:bg-wc-dark-primary" for @apply.
@@ -172,29 +155,25 @@ $wallpaper-surfaces: ':is(.app-chat-preview, [data-wc-wallpaper])';
     @return string.unquote($classes);
 }
 
-@function replace($string, $search, $replacement) {
-    $parts: string.split($string, $search);
-    $result: null;
-    @each $part in $parts {
-        @if $result == null {
-            $result: $part;
-        } @else {
-            $result: $result + $replacement + $part;
-        }
-    }
-    @return $result;
-}
-
 /// A CSS url() of SVG markup. Markup is written readably, with single quotes and plain "#".
 @function svg-url($markup) {
     @each $character, $code in ('#': '%23', '<': '%3C', '>': '%3E') {
-        $markup: replace($markup, $character, $code);
+        $parts: string.split($markup, $character);
+        $markup: list.nth($parts, 1);
+        @each $part in $parts {
+            @if list.index($parts, $part) != 1 {
+                $markup: $markup + $code + $part;
+            }
+        }
     }
     @return string.unquote('url("data:image/svg+xml,' + $markup + '")');
 }
 
 /// A repeating wallpaper tile. $drawing: 'round' strokes, 'sharp' strokes or 'solid' fill.
 @function tile($width, $height, $art, $drawing, $color: '#708599', $weight: 1.5) {
+    @if not list.index(('round', 'sharp', 'solid'), $drawing) {
+        @error 'tile(): unknown drawing #{$drawing}.';
+    }
     $paint: "fill='#{$color}' fill-opacity='.4'";
     @if $drawing != 'solid' {
         $paint: "fill='none' stroke='#{$color}' stroke-opacity='.4' stroke-width='#{$weight}'";
@@ -238,6 +217,23 @@ $wallpaper-surfaces: ':is(.app-chat-preview, [data-wc-wallpaper])';
     @return $result;
 }
 
+/// One chat background. A drawn one also takes the angle of its gradient and its tile:
+/// size in pixels, drawing (see tile()), whether the picker shrinks it, and the artwork.
+@function paper($hue, $chroma, $light, $dark, $angle: null, $size: null, $drawing: null, $swatch: true, $art: null) {
+    $paper: ('hue': $hue, 'chroma': $chroma, 'light': $light, 'dark': $dark);
+    @if $art {
+        $paper: map.merge($paper, (
+            'angle': $angle,
+            'width': list.nth($size, 1),
+            'height': list.nth($size, 2),
+            'drawing': $drawing,
+            'swatch': $swatch,
+            'art': $art,
+        ));
+    }
+    @return $paper;
+}
+
 // ---------------------------------------------------------------------------
 // 3. Mixins
 // ---------------------------------------------------------------------------
@@ -249,32 +245,12 @@ $wallpaper-surfaces: ':is(.app-chat-preview, [data-wc-wallpaper])';
     }
 }
 
-@mixin coarse-pointer {
-    @media (pointer: coarse) {
-        @content;
+/// One of the named queries of $media.
+@mixin on($name) {
+    @if not map.has-key($media, $name) {
+        @error 'on(): unknown media query "#{$name}".';
     }
-}
-
-@mixin can-hover {
-    @media (hover: hover) {
-        @content;
-    }
-}
-
-@mixin motion-allowed {
-    @media (prefers-reduced-motion: no-preference) {
-        @content;
-    }
-}
-
-@mixin motion-reduced {
-    @media (prefers-reduced-motion: reduce) {
-        @content;
-    }
-}
-
-@mixin from-tablet {
-    @media (width >= #{$tablet}) {
+    @media #{map.get($media, $name)} {
         @content;
     }
 }
@@ -283,6 +259,15 @@ $wallpaper-surfaces: ':is(.app-chat-preview, [data-wc-wallpaper])';
 @mixin settings-box($query) {
     @container wc-settings #{$query} {
         @content;
+    }
+}
+
+/// One property with its light and dark value. Last in its rule: the dark rule follows it.
+@mixin themed($property, $light, $dark) {
+    #{$property}: $light;
+
+    @include dark {
+        #{$property}: $dark;
     }
 }
 
@@ -303,36 +288,11 @@ $wallpaper-surfaces: ':is(.app-chat-preview, [data-wc-wallpaper])';
     block-size: $size;
 }
 
-@mixin flex-center($inline: false) {
-    @if $inline {
-        display: inline-flex;
-    } @else {
-        display: flex;
-    }
-    align-items: center;
-    justify-content: center;
-}
-
 @mixin column($align: null, $gap: null) {
     display: flex;
     flex-direction: column;
     align-items: $align;
     gap: $gap;
-}
-
-@mixin grid-center {
-    display: grid;
-    place-items: center;
-}
-
-/// The full height of a phone's screen, with a fallback for browsers without dvh.
-@mixin viewport-height {
-    height: 100vh;
-    height: 100dvh;
-}
-
-@mixin one-line {
-    @apply text-ellipsis whitespace-nowrap;
 }
 
 /// A gradient layer from the utilities.
@@ -342,10 +302,6 @@ $wallpaper-surfaces: ':is(.app-chat-preview, [data-wc-wallpaper])';
     } @else {
         @apply bg-linear-to-#{$direction} from-#{$from} to-#{$to};
     }
-}
-
-@mixin masked($icon) {
-    mask: $icon center / contain no-repeat;
 }
 
 /// An optional colour font for the flags, used only where the browser draws COLRv1.
@@ -363,12 +319,6 @@ $wallpaper-surfaces: ':is(.app-chat-preview, [data-wc-wallpaper])';
             font-family: $family, var(--font-sans);
         }
     }
-}
-
-// Content that may be taller than its box stays reachable from the top.
-@mixin scroll-centred {
-    overflow-y: auto;
-    justify-content: safe center;
 }
 
 // Token sets.
@@ -400,12 +350,11 @@ $wallpaper-surfaces: ':is(.app-chat-preview, [data-wc-wallpaper])';
     box-shadow: var(--wc-shadow), 0 0 0 1px var(--wc-chip-edge);
 }
 
-/// The tokens of a tinted shadow set, for :root and .dark.
-@mixin shadows($small, $raised, $bar, $top) {
-    --wc-shadow: #{$small};
-    --wc-shadow-raised: #{$raised};
-    --wc-shadow-bar: #{$bar};
-    --wc-shadow-top: #{$top};
+/// The shadow tokens of one theme, see $shadows.
+@mixin shadows($theme) {
+    @each $name, $shadow in map.get($shadows, $theme) {
+        --wc-shadow#{$name}: #{$shadow};
+    }
 }
 
 @mixin emoji-picker-dark {
@@ -447,226 +396,119 @@ $wallpaper-surfaces: ':is(.app-chat-preview, [data-wc-wallpaper])';
         background: $rest;
     }
 
+    $filled: '&::-moz-range-thumb';
     @if $paint-progress {
-        &::-moz-range-progress,
-        &::-moz-range-thumb {
-            background: $played;
-        }
-    } @else {
-        &::-moz-range-thumb {
-            background: $played;
-        }
+        $filled: '&::-moz-range-progress, #{$filled}';
+    }
+
+    #{$filled} {
+        background: $played;
     }
 }
 
 // ---------------------------------------------------------------------------
 // 4. Wallpapers
 //
-// hue, chroma  the palette that re-themes the page
-// light, dark  the stops of the gradient under the drawing
-// angle, size  of the gradient and of one tile in pixels
-// swatch       true where the picker draws the tile at three quarters of its size
-// drawing, art the tile itself, see tile()
+// paper(hue, chroma, light stops, dark stops,
+//     angle, tile size, drawing, shrunk to 3/4 in the picker, artwork)
 // mint, sky, dusk and peach have no drawing of their own: they share $doodles.
 // ---------------------------------------------------------------------------
 
 $wallpapers: (
-    'mint': (
-        'hue': 165, 'chroma': 1,
-        'light': ('#c2e9dd', '#e2f2c7', '#a6d9ce'), 'dark': ('#164444', '#274338', '#103638'),
-    ),
-    'sky': (
-        'hue': 240, 'chroma': 1,
-        'light': ('#bdd9fa', '#d5f1fc', '#a8d7f0'), 'dark': ('#1d3658', '#194b61', '#122e4b'),
-    ),
-    'dusk': (
-        'hue': 300, 'chroma': 1,
-        'light': ('#d4c7fc', '#f5ddee', '#b6bfee'), 'dark': ('#392d59', '#4b3152', '#252b49'),
-    ),
-    'peach': (
-        'hue': 45, 'chroma': 1,
-        'light': ('#ffd3cb', '#fff0cc', '#fac7ab'), 'dark': ('#542f34', '#573c2b', '#3e282d'),
-    ),
-    'aurora': (
-        'hue': 185, 'chroma': 1,
-        'light': ('#d3f4e4', '#cfe6fb', '#e5d8fa'), 'dark': ('#0f3330', '#16304a', '#2e2447'),
-        'angle': 160deg, 'width': 72, 'height': 72, 'swatch': true, 'drawing': 'round',
-        'art': "<path d='M4 52C14 34 8 22 20 8M16 58C26 40 20 28 32 14M28 64c10-18 4-30 16-44'/><path d='M54 12v8m-4-4h8M60 50v6m-3-3h6'/>",
-    ),
-    'sunrise': (
-        'hue': 30, 'chroma': 1,
-        'light': ('#fde2cf', '#fbe0e8', '#dfe6fb'), 'dark': ('#45291f', '#43263a', '#22304d'),
-        'angle': 180deg, 'width': 72, 'height': 48, 'swatch': true, 'drawing': 'round',
-        'art': "<path d='M16 34a12 12 0 0 1 24 0M10 34h36M28 16v-6M14 22l-4-4M42 22l4-4M16 40h24'/><path d='M54 14q4-5 8 0 4-5 8 0'/>",
-    ),
-    'lagoon': (
-        'hue': 212, 'chroma': 1,
-        'light': ('#c6eee9', '#c9e4f8'), 'dark': ('#0d3a3c', '#14314e'),
-        'angle': 135deg, 'width': 64, 'height': 48, 'swatch': true, 'drawing': 'round',
-        'art': "<path d='M8 14q10-10 22 0-12 10-22 0Zm22 0 8-6v12Z'/><circle cx='14' cy='13' r='1'/><path d='M56 36q-10-9-20 0 10 9 20 0Zm-20 0-7-5v10Z'/><circle cx='50' cy='35' r='1'/><circle cx='52' cy='10' r='2.5'/><circle cx='12' cy='38' r='1.8'/>",
-    ),
-    'orchid': (
-        'hue': 325, 'chroma': 1,
-        'light': ('#f4d7f0', '#e2dbfb'), 'dark': ('#43213f', '#2a2650'),
-        'angle': 135deg, 'width': 64, 'height': 64, 'swatch': true, 'drawing': 'round',
-        'art': "<path d='M20 18c-8-14 8-14 4 0 14-4 12 12 0 7 8 13-6 17-6 3-4 13-18 6-6-3-14-2-10-17 1-9Z'/><circle cx='18' cy='22' r='2.5'/><path d='M46 42c-4-9 7-9 3 0 9-3 8 9-1 5 5 9-6 11-4 1-3 9-12 3-4-2-9-2-5-11 2-6'/><circle cx='46' cy='47' r='1.5'/>",
-    ),
-    'meadow': (
-        'hue': 135, 'chroma': 1,
-        'light': ('#e3f3c9', '#cdeedb', '#f4f2cf'), 'dark': ('#27381a', '#123528', '#37341a'),
-        'angle': 150deg, 'width': 64, 'height': 56, 'swatch': true, 'drawing': 'round',
-        'art': "<path d='M8 46q2-12 8-16M16 46V24M24 46q-2-12-8-16'/><circle cx='44' cy='18' r='3'/><path d='M44 15c-3-9 9-6 2 1 9-3 9 9 1 4 5 9-7 11-4 1-6 8-13-2-2-3-9-5 0-13 4-4M44 24v22m0-8q8 0 9-7'/>",
-    ),
-    'ember': (
-        'hue': 35, 'chroma': 1,
-        'light': ('#fbd9cc', '#fdebc8'), 'dark': ('#492019', '#3f2c12'),
-        'angle': 135deg, 'width': 56, 'height': 64, 'swatch': true, 'drawing': 'round',
-        'art': "<path d='M16 34c-9-4-8-16 0-22 0 7 5 7 5 1 9 7 9 18-1 22-5-1-6-8-1-11 4 4 4 9-3 10Z'/><path d='M42 58c-6-3-5-11 0-15 0 5 4 5 4 1 6 5 6 12 0 15Z'/><circle cx='42' cy='16' r='1.8'/><circle cx='12' cy='52' r='1.5'/>",
-    ),
-    'glacier': (
-        'hue': 232, 'chroma': 0.85,
-        'light': ('#eef7fd', '#d3e6f7', '#e9eff9'), 'dark': ('#17222e', '#1d3449', '#1b2334'),
-        'angle': 170deg, 'width': 64, 'height': 64, 'swatch': true, 'drawing': 'round',
-        'art': "<path d='M18 6v24M8 12l20 12M28 12 8 24M15 8l3 3 3-3M15 28l3-3 3 3'/><path d='M46 36v18M38 40l16 10M54 40 38 50'/><circle cx='50' cy='16' r='2'/><circle cx='14' cy='50' r='1.5'/>",
-    ),
-    'sorbet': (
-        'hue': 5, 'chroma': 1,
-        'light': ('#ffdbe4', '#fff1cf', '#d5f2e4'), 'dark': ('#46222f', '#3f3519', '#15382c'),
-        'angle': 120deg, 'width': 64, 'height': 72, 'swatch': true, 'drawing': 'round',
-        'art': "<path d='m10 24 8 18 8-18M9 24h18a9 9 0 0 0-18 0ZM13 30l8 6M23 30l-8 6'/><circle cx='18' cy='12' r='2'/><path d='M40 48a8 8 0 0 1 16 0v14H40Zm8 14v7M48 46v10'/>",
-    ),
-    'horizon': (
-        'hue': 255, 'chroma': 1,
-        'light': ('#cfe0fb', '#eef2fb 55%', '#f9e5cf'), 'dark': ('#182a4a', '#232838 55%', '#43301d'),
-        'angle': 180deg, 'width': 80, 'height': 48, 'swatch': true, 'drawing': 'round',
-        'art': "<path d='m2 40 20-26 12 15 8-9 18 20M15 23l7 4 6-5'/><circle cx='66' cy='13' r='6'/><path d='M4 45h30m10 0h30'/>",
-    ),
-    'midnight': (
-        'hue': 275, 'chroma': 1,
-        'light': ('#d9def5', '#c9d3ee'), 'dark': ('#0d1330', '#1a1c3d'),
-        'angle': 160deg, 'width': 72, 'height': 72, 'swatch': true, 'drawing': 'round',
-        'art': "<path d='M28 10a14 14 0 1 0 12 22 12 12 0 0 1-12-22Z'/><path d='M54 14q1 5 6 6-5 1-6 6-1-5-6-6 5-1 6-6ZM52 48q.7 3.3 4 4-3.3.7-4 4-.7-3.3-4-4 3.3-.7 4-4Z'/><circle cx='14' cy='54' r='1.5'/><circle cx='32' cy='64' r='1'/>",
-    ),
-    'dots': (
-        'hue': 250, 'chroma': 0.7,
-        'light': ('#eef2f8', '#e4ebf5'), 'dark': ('#1a212c', '#151b25'),
-        'angle': 135deg, 'width': 20, 'height': 20, 'swatch': false, 'drawing': 'solid',
-        'art': "<circle cx='5' cy='5' r='1.8'/><circle cx='15' cy='15' r='1.8'/>",
-    ),
-    'grid': (
-        'hue': 225, 'chroma': 0.45,
-        'light': ('#f3f5f7', '#e9edf2'), 'dark': ('#1b1f24', '#171a1f'),
-        'angle': 135deg, 'width': 24, 'height': 24, 'swatch': false, 'drawing': 'sharp',
-        'art': "<path d='M24 .5H.5V24'/>",
-    ),
-    'waves': (
-        'hue': 220, 'chroma': 1,
-        'light': ('#e2f1fa', '#d8e9f8'), 'dark': ('#132c3d', '#142438'),
-        'angle': 135deg, 'width': 48, 'height': 20, 'swatch': false, 'drawing': 'sharp',
-        'art': "<path d='M0 10q12-9 24 0t24 0'/>",
-    ),
-    'hexagons': (
-        'hue': 75, 'chroma': 1,
-        'light': ('#fbf0d6', '#f7e8cd'), 'dark': ('#342a14', '#2b2313'),
-        'angle': 135deg, 'width': 28, 'height': 49, 'swatch': false, 'drawing': 'sharp',
-        'art': "<path d='M14 0v8M14 8 28 16v17L14 41 0 33V16ZM14 41v8'/>",
-    ),
-    'triangles': (
-        'hue': 292, 'chroma': 1,
-        'light': ('#ece6fa', '#e2e3f8'), 'dark': ('#27213f', '#1f2039'),
-        'angle': 135deg, 'width': 36, 'height': 32, 'swatch': false, 'drawing': 'sharp',
-        'art': "<path d='M0 32 18 0l18 32ZM0 0h36'/>",
-    ),
-    'chevrons': (
-        'hue': 172, 'chroma': 1,
-        'light': ('#e0f3ec', '#d6ede7'), 'dark': ('#12302a', '#112826'),
-        'angle': 135deg, 'width': 32, 'height': 20, 'swatch': false, 'drawing': 'sharp',
-        'art': "<path d='m0 6 16 10L32 6'/>",
-    ),
-    'rings': (
-        'hue': 350, 'chroma': 1,
-        'light': ('#fbe6ee', '#f4e1f0'), 'dark': ('#371f2b', '#2d1e31'),
-        'angle': 135deg, 'width': 36, 'height': 36, 'swatch': false, 'drawing': 'sharp',
-        'art': "<circle cx='18' cy='18' r='11'/><circle cx='18' cy='18' r='4'/>",
-    ),
-    'diamonds': (
-        'hue': 266, 'chroma': 1,
-        'light': ('#e7eefb', '#dde5f6'), 'dark': ('#1b2541', '#181f35'),
-        'angle': 135deg, 'width': 28, 'height': 28, 'swatch': false, 'drawing': 'sharp',
-        'art': "<path d='M14 2 26 14 14 26 2 14Z'/>",
-    ),
-    'stripes': (
-        'hue': 90, 'chroma': 0.6,
-        'light': ('#f4f1ea', '#ece8de'), 'dark': ('#25231d', '#1f1d18'),
-        'angle': 135deg, 'width': 16, 'height': 16, 'swatch': false, 'drawing': 'sharp',
-        'art': "<path d='M-4 4 4-4M0 16 16 0M12 20 20 12'/>",
-    ),
-    'scales': (
-        'hue': 198, 'chroma': 1,
-        'light': ('#ddf0f1', '#d3e8ee'), 'dark': ('#10303a', '#102833'),
-        'angle': 135deg, 'width': 40, 'height': 20, 'swatch': false, 'drawing': 'sharp',
-        'art': "<path d='M0 0a20 20 0 0 0 40 0M-20 20a20 20 0 0 1 40 0 20 20 0 0 1 40 0'/>",
-    ),
-    'bricks': (
-        'hue': 42, 'chroma': 0.9,
-        'light': ('#f9e7de', '#f4ded3'), 'dark': ('#38231b', '#2e1e19'),
-        'angle': 135deg, 'width': 40, 'height': 24, 'swatch': false, 'drawing': 'sharp',
-        'art': "<path d='M0 .5h40M0 12.5h40M10 0v12M30 12v12'/>",
-    ),
-    'crosses': (
-        'hue': 145, 'chroma': 0.8,
-        'light': ('#eaf2e4', '#e1ecdd'), 'dark': ('#202b1b', '#1b2419'),
-        'angle': 135deg, 'width': 28, 'height': 28, 'swatch': false, 'drawing': 'sharp',
-        'art': "<path d='M10 14h8M14 10v8'/>",
-    ),
-    'linen': (
-        'hue': 68, 'chroma': 0.6,
-        'light': ('#f3eee4', '#f3eee4'), 'dark': ('#24211b', '#24211b'),
-        'angle': 135deg, 'width': 24, 'height': 24, 'swatch': false, 'drawing': 'round',
-        'art': "<path d='M2 6h8M14 18h8M6 14v8M18 2v8'/>",
-    ),
-    'sage': (
-        'hue': 150, 'chroma': 0.55,
-        'light': ('#dfe8dc', '#dfe8dc'), 'dark': ('#1e2a20', '#1e2a20'),
-        'angle': 135deg, 'width': 56, 'height': 64, 'swatch': true, 'drawing': 'round',
-        'art': "<path d='M16 56Q18 34 30 10'/><path d='M22 38q-16 0-16-13 14 0 16 13Zm4-12q-2-15 13-17 1 15-13 17Zm-7 22q13-12 22-4-8 12-22 4Z'/>",
-    ),
-    'mist': (
-        'hue': 245, 'chroma': 0.45,
-        'light': ('#e4e9ee', '#e4e9ee'), 'dark': ('#1c2229', '#1c2229'),
-        'angle': 135deg, 'width': 80, 'height': 56, 'swatch': true, 'drawing': 'round',
-        'art': "<path d='M14 28h28a8 8 0 0 0-1-16 12 12 0 0 0-22-1 9 9 0 0 0-5 17Z'/><path d='M46 48h22a6 6 0 0 0-1-12 9 9 0 0 0-16-1 7 7 0 0 0-5 13ZM8 40h24M52 18h20'/>",
-    ),
-    'blush': (
-        'hue': 12, 'chroma': 0.85,
-        'light': ('#f6e3e4', '#f6e3e4'), 'dark': ('#2e1f22', '#2e1f22'),
-        'angle': 135deg, 'width': 56, 'height': 56, 'swatch': true, 'drawing': 'round',
-        'art': "<path d='M16 24C2 15 6 6 12 8q3 1 4 4 1-3 4-4c6-2 10 7-4 16Z'/><path d='M40 48c-9-6-7-12-3-11q2 0 3 3 1-3 3-3c4-1 6 5-3 11Z'/><circle cx='42' cy='14' r='2'/><circle cx='14' cy='44' r='1.5'/>",
-    ),
-    'stars': (
-        'hue': 286, 'chroma': 1,
-        'light': ('#e4e7fb', '#efe4f8'), 'dark': ('#171a38', '#25193a'),
-        'angle': 145deg, 'width': 44, 'height': 44, 'swatch': false, 'drawing': 'solid',
-        'art': "<path d='M11 4q1 6 7 7-6 1-7 7-1-6-7-7 6-1 7-7ZM33 28q.6 3.4 4 4-3.4.6-4 4-.6-3.4-4-4 3.4-.6 4-4Z'/>",
-    ),
-    'arches': (
-        'hue': 58, 'chroma': 0.9,
-        'light': ('#fbeadb', '#f8e3d3'), 'dark': ('#35251a', '#2c1f17'),
-        'angle': 145deg, 'width': 32, 'height': 32, 'swatch': false, 'drawing': 'sharp',
-        'art': "<path d='M4 32V18a12 12 0 0 1 24 0v14M10 32V19a6 6 0 0 1 12 0v13'/>",
-    ),
-    'confetti': (
-        'hue': 312, 'chroma': 0.9,
-        'light': ('#f1f0f8', '#e9eef8'), 'dark': ('#201f2b', '#1a1e2b'),
-        'angle': 145deg, 'width': 48, 'height': 48, 'swatch': false, 'drawing': 'sharp',
-        'art': "<path d='m6 8 7 3M30 5l-3 7M40 26l6-4M18 30l2 7M6 40l6-3M33 41l7 2'/><circle cx='22' cy='17' r='2'/><circle cx='37' cy='15' r='1.5'/><circle cx='9' cy='25' r='1.5'/><circle cx='28' cy='32' r='2'/>",
-    ),
-    'berry': (
-        'hue': 340, 'chroma': 1,
-        'light': ('#f7d9e6', '#e8d5f5', '#d9dcf7'), 'dark': ('#461d33', '#341f49', '#1f2449'),
-        'angle': 145deg, 'width': 64, 'height': 64, 'swatch': true, 'drawing': 'round',
-        'art': "<circle cx='15' cy='30' r='7'/><circle cx='31' cy='34' r='7'/><path d='M15 23q3-12 17-17 1 10-1 21M32 6q10-2 14 6-9 5-14-6'/><circle cx='46' cy='48' r='4'/><circle cx='54' cy='50' r='4'/><circle cx='49' cy='56' r='4'/>",
-    ),
+    'mint': paper(165, 1, ('#c2e9dd', '#e2f2c7', '#a6d9ce'), ('#164444', '#274338', '#103638')),
+    'sky': paper(240, 1, ('#bdd9fa', '#d5f1fc', '#a8d7f0'), ('#1d3658', '#194b61', '#122e4b')),
+    'dusk': paper(300, 1, ('#d4c7fc', '#f5ddee', '#b6bfee'), ('#392d59', '#4b3152', '#252b49')),
+    'peach': paper(45, 1, ('#ffd3cb', '#fff0cc', '#fac7ab'), ('#542f34', '#573c2b', '#3e282d')),
+    'aurora': paper(185, 1, ('#d3f4e4', '#cfe6fb', '#e5d8fa'), ('#0f3330', '#16304a', '#2e2447'),
+        160deg, 72 72, 'round', true,
+        "<path d='M4 52C14 34 8 22 20 8M16 58C26 40 20 28 32 14M28 64c10-18 4-30 16-44'/><path d='M54 12v8m-4-4h8M60 50v6m-3-3h6'/>"),
+    'sunrise': paper(30, 1, ('#fde2cf', '#fbe0e8', '#dfe6fb'), ('#45291f', '#43263a', '#22304d'),
+        180deg, 72 48, 'round', true,
+        "<path d='M16 34a12 12 0 0 1 24 0M10 34h36M28 16v-6M14 22l-4-4M42 22l4-4M16 40h24'/><path d='M54 14q4-5 8 0 4-5 8 0'/>"),
+    'lagoon': paper(212, 1, ('#c6eee9', '#c9e4f8'), ('#0d3a3c', '#14314e'),
+        135deg, 64 48, 'round', true,
+        "<path d='M8 14q10-10 22 0-12 10-22 0Zm22 0 8-6v12Z'/><circle cx='14' cy='13' r='1'/><path d='M56 36q-10-9-20 0 10 9 20 0Zm-20 0-7-5v10Z'/><circle cx='50' cy='35' r='1'/><circle cx='52' cy='10' r='2.5'/><circle cx='12' cy='38' r='1.8'/>"),
+    'orchid': paper(325, 1, ('#f4d7f0', '#e2dbfb'), ('#43213f', '#2a2650'),
+        135deg, 64 64, 'round', true,
+        "<path d='M20 18c-8-14 8-14 4 0 14-4 12 12 0 7 8 13-6 17-6 3-4 13-18 6-6-3-14-2-10-17 1-9Z'/><circle cx='18' cy='22' r='2.5'/><path d='M46 42c-4-9 7-9 3 0 9-3 8 9-1 5 5 9-6 11-4 1-3 9-12 3-4-2-9-2-5-11 2-6'/><circle cx='46' cy='47' r='1.5'/>"),
+    'meadow': paper(135, 1, ('#e3f3c9', '#cdeedb', '#f4f2cf'), ('#27381a', '#123528', '#37341a'),
+        150deg, 64 56, 'round', true,
+        "<path d='M8 46q2-12 8-16M16 46V24M24 46q-2-12-8-16'/><circle cx='44' cy='18' r='3'/><path d='M44 15c-3-9 9-6 2 1 9-3 9 9 1 4 5 9-7 11-4 1-6 8-13-2-2-3-9-5 0-13 4-4M44 24v22m0-8q8 0 9-7'/>"),
+    'ember': paper(35, 1, ('#fbd9cc', '#fdebc8'), ('#492019', '#3f2c12'),
+        135deg, 56 64, 'round', true,
+        "<path d='M16 34c-9-4-8-16 0-22 0 7 5 7 5 1 9 7 9 18-1 22-5-1-6-8-1-11 4 4 4 9-3 10Z'/><path d='M42 58c-6-3-5-11 0-15 0 5 4 5 4 1 6 5 6 12 0 15Z'/><circle cx='42' cy='16' r='1.8'/><circle cx='12' cy='52' r='1.5'/>"),
+    'glacier': paper(232, 0.85, ('#eef7fd', '#d3e6f7', '#e9eff9'), ('#17222e', '#1d3449', '#1b2334'),
+        170deg, 64 64, 'round', true,
+        "<path d='M18 6v24M8 12l20 12M28 12 8 24M15 8l3 3 3-3M15 28l3-3 3 3'/><path d='M46 36v18M38 40l16 10M54 40 38 50'/><circle cx='50' cy='16' r='2'/><circle cx='14' cy='50' r='1.5'/>"),
+    'sorbet': paper(5, 1, ('#ffdbe4', '#fff1cf', '#d5f2e4'), ('#46222f', '#3f3519', '#15382c'),
+        120deg, 64 72, 'round', true,
+        "<path d='m10 24 8 18 8-18M9 24h18a9 9 0 0 0-18 0ZM13 30l8 6M23 30l-8 6'/><circle cx='18' cy='12' r='2'/><path d='M40 48a8 8 0 0 1 16 0v14H40Zm8 14v7M48 46v10'/>"),
+    'horizon': paper(255, 1, ('#cfe0fb', '#eef2fb 55%', '#f9e5cf'), ('#182a4a', '#232838 55%', '#43301d'),
+        180deg, 80 48, 'round', true,
+        "<path d='m2 40 20-26 12 15 8-9 18 20M15 23l7 4 6-5'/><circle cx='66' cy='13' r='6'/><path d='M4 45h30m10 0h30'/>"),
+    'midnight': paper(275, 1, ('#d9def5', '#c9d3ee'), ('#0d1330', '#1a1c3d'),
+        160deg, 72 72, 'round', true,
+        "<path d='M28 10a14 14 0 1 0 12 22 12 12 0 0 1-12-22Z'/><path d='M54 14q1 5 6 6-5 1-6 6-1-5-6-6 5-1 6-6ZM52 48q.7 3.3 4 4-3.3.7-4 4-.7-3.3-4-4 3.3-.7 4-4Z'/><circle cx='14' cy='54' r='1.5'/><circle cx='32' cy='64' r='1'/>"),
+    'dots': paper(250, 0.7, ('#eef2f8', '#e4ebf5'), ('#1a212c', '#151b25'),
+        135deg, 20 20, 'solid', false,
+        "<circle cx='5' cy='5' r='1.8'/><circle cx='15' cy='15' r='1.8'/>"),
+    'grid': paper(225, 0.45, ('#f3f5f7', '#e9edf2'), ('#1b1f24', '#171a1f'),
+        135deg, 24 24, 'sharp', false,
+        "<path d='M24 .5H.5V24'/>"),
+    'waves': paper(220, 1, ('#e2f1fa', '#d8e9f8'), ('#132c3d', '#142438'),
+        135deg, 48 20, 'sharp', false,
+        "<path d='M0 10q12-9 24 0t24 0'/>"),
+    'hexagons': paper(75, 1, ('#fbf0d6', '#f7e8cd'), ('#342a14', '#2b2313'),
+        135deg, 28 49, 'sharp', false,
+        "<path d='M14 0v8M14 8 28 16v17L14 41 0 33V16ZM14 41v8'/>"),
+    'triangles': paper(292, 1, ('#ece6fa', '#e2e3f8'), ('#27213f', '#1f2039'),
+        135deg, 36 32, 'sharp', false,
+        "<path d='M0 32 18 0l18 32ZM0 0h36'/>"),
+    'chevrons': paper(172, 1, ('#e0f3ec', '#d6ede7'), ('#12302a', '#112826'),
+        135deg, 32 20, 'sharp', false,
+        "<path d='m0 6 16 10L32 6'/>"),
+    'rings': paper(350, 1, ('#fbe6ee', '#f4e1f0'), ('#371f2b', '#2d1e31'),
+        135deg, 36 36, 'sharp', false,
+        "<circle cx='18' cy='18' r='11'/><circle cx='18' cy='18' r='4'/>"),
+    'diamonds': paper(266, 1, ('#e7eefb', '#dde5f6'), ('#1b2541', '#181f35'),
+        135deg, 28 28, 'sharp', false,
+        "<path d='M14 2 26 14 14 26 2 14Z'/>"),
+    'stripes': paper(90, 0.6, ('#f4f1ea', '#ece8de'), ('#25231d', '#1f1d18'),
+        135deg, 16 16, 'sharp', false,
+        "<path d='M-4 4 4-4M0 16 16 0M12 20 20 12'/>"),
+    'scales': paper(198, 1, ('#ddf0f1', '#d3e8ee'), ('#10303a', '#102833'),
+        135deg, 40 20, 'sharp', false,
+        "<path d='M0 0a20 20 0 0 0 40 0M-20 20a20 20 0 0 1 40 0 20 20 0 0 1 40 0'/>"),
+    'bricks': paper(42, 0.9, ('#f9e7de', '#f4ded3'), ('#38231b', '#2e1e19'),
+        135deg, 40 24, 'sharp', false,
+        "<path d='M0 .5h40M0 12.5h40M10 0v12M30 12v12'/>"),
+    'crosses': paper(145, 0.8, ('#eaf2e4', '#e1ecdd'), ('#202b1b', '#1b2419'),
+        135deg, 28 28, 'sharp', false,
+        "<path d='M10 14h8M14 10v8'/>"),
+    'linen': paper(68, 0.6, ('#f3eee4', '#f3eee4'), ('#24211b', '#24211b'),
+        135deg, 24 24, 'round', false,
+        "<path d='M2 6h8M14 18h8M6 14v8M18 2v8'/>"),
+    'sage': paper(150, 0.55, ('#dfe8dc', '#dfe8dc'), ('#1e2a20', '#1e2a20'),
+        135deg, 56 64, 'round', true,
+        "<path d='M16 56Q18 34 30 10'/><path d='M22 38q-16 0-16-13 14 0 16 13Zm4-12q-2-15 13-17 1 15-13 17Zm-7 22q13-12 22-4-8 12-22 4Z'/>"),
+    'mist': paper(245, 0.45, ('#e4e9ee', '#e4e9ee'), ('#1c2229', '#1c2229'),
+        135deg, 80 56, 'round', true,
+        "<path d='M14 28h28a8 8 0 0 0-1-16 12 12 0 0 0-22-1 9 9 0 0 0-5 17Z'/><path d='M46 48h22a6 6 0 0 0-1-12 9 9 0 0 0-16-1 7 7 0 0 0-5 13ZM8 40h24M52 18h20'/>"),
+    'blush': paper(12, 0.85, ('#f6e3e4', '#f6e3e4'), ('#2e1f22', '#2e1f22'),
+        135deg, 56 56, 'round', true,
+        "<path d='M16 24C2 15 6 6 12 8q3 1 4 4 1-3 4-4c6-2 10 7-4 16Z'/><path d='M40 48c-9-6-7-12-3-11q2 0 3 3 1-3 3-3c4-1 6 5-3 11Z'/><circle cx='42' cy='14' r='2'/><circle cx='14' cy='44' r='1.5'/>"),
+    'stars': paper(286, 1, ('#e4e7fb', '#efe4f8'), ('#171a38', '#25193a'),
+        145deg, 44 44, 'solid', false,
+        "<path d='M11 4q1 6 7 7-6 1-7 7-1-6-7-7 6-1 7-7ZM33 28q.6 3.4 4 4-3.4.6-4 4-.6-3.4-4-4 3.4-.6 4-4Z'/>"),
+    'arches': paper(58, 0.9, ('#fbeadb', '#f8e3d3'), ('#35251a', '#2c1f17'),
+        145deg, 32 32, 'sharp', false,
+        "<path d='M4 32V18a12 12 0 0 1 24 0v14M10 32V19a6 6 0 0 1 12 0v13'/>"),
+    'confetti': paper(312, 0.9, ('#f1f0f8', '#e9eef8'), ('#201f2b', '#1a1e2b'),
+        145deg, 48 48, 'sharp', false,
+        "<path d='m6 8 7 3M30 5l-3 7M40 26l6-4M18 30l2 7M6 40l6-3M33 41l7 2'/><circle cx='22' cy='17' r='2'/><circle cx='37' cy='15' r='1.5'/><circle cx='9' cy='25' r='1.5'/><circle cx='28' cy='32' r='2'/>"),
+    'berry': paper(340, 1, ('#f7d9e6', '#e8d5f5', '#d9dcf7'), ('#461d33', '#341f49', '#1f2449'),
+        145deg, 64 64, 'round', true,
+        "<circle cx='15' cy='30' r='7'/><circle cx='31' cy='34' r='7'/><path d='M15 23q3-12 17-17 1 10-1 21M32 6q10-2 14 6-9 5-14-6'/><circle cx='46' cy='48' r='4'/><circle cx='54' cy='50' r='4'/><circle cx='49' cy='56' r='4'/>"),
 );
 
 // The drawing that mint, sky, dusk and peach share.
@@ -711,7 +553,7 @@ $doodles: "<g transform='translate(22 23) rotate(-17)'><rect x='-12' y='-8' widt
         color: #18181b;
     }
 
-    @include coarse-pointer {
+    @include on('coarse') {
         [data-wc-message-content] {
             -webkit-user-select: none;
             @apply select-none;
@@ -752,7 +594,7 @@ $doodles: "<g transform='translate(22 23) rotate(-17)'><rect x='-12' y='-8' widt
     }
 
     /* The row of reactions grows into the whole set each time the picker opens. */
-    @include motion-allowed {
+    @include on('motion') {
         dialog[open] .wc-reaction-grid {
             animation: wc-grow-grid 260ms ease-out;
         }
@@ -828,13 +670,13 @@ $doodles: "<g transform='translate(22 23) rotate(-17)'><rect x='-12' y='-8' widt
 
 @layer components {
     /* Values shared by the form controls. The dark rule below swaps only these. */
-    #{selectors($controls)} {
+    #{$controls} {
         @each $name, $colors in $control-colors {
             @include optional('wc-control-#{$name}', 'var(--color-#{list.nth($colors, 1)})');
         }
     }
 
-    #{selectors($controls)} {
+    #{$controls} {
         @include dark {
             @each $name, $colors in $control-colors {
                 @include optional('wc-control-#{$name}', 'var(--color-#{list.nth($colors, 2)})', 'wc-control-dark-#{$name}');
@@ -843,7 +685,7 @@ $doodles: "<g transform='translate(22 23) rotate(-17)'><rect x='-12' y='-8' widt
     }
 
     /* Base styles for inputs, textareas, selects */
-    #{selectors($boxed-controls)} {
+    #{$boxed-controls} {
         @apply appearance-none;
         background-color: var(--_wc-control-bg);
         border: 1px solid var(--_wc-control-border);
@@ -861,7 +703,7 @@ $doodles: "<g transform='translate(22 23) rotate(-17)'><rect x='-12' y='-8' widt
     }
 
     /* Placeholder styles */
-    #{selectors($text-fields, '::placeholder')} {
+    #{selector.append($text-fields, '::placeholder')} {
         color: var(--_wc-control-placeholder);
         @apply opacity-100;
     }
@@ -954,7 +796,7 @@ $doodles: "<g transform='translate(22 23) rotate(-17)'><rect x='-12' y='-8' widt
     }
 
     /* Checkbox and Radio styles */
-    #{selectors($toggles)} {
+    #{$toggles} {
         @apply appearance-none p-0;
         print-color-adjust: exact;
         @apply inline-block align-middle;
@@ -972,12 +814,12 @@ $doodles: "<g transform='translate(22 23) rotate(-17)'><rect x='-12' y='-8' widt
         }
     }
 
-    #{selectors($toggles, ':focus')} {
+    #{selector.append($toggles, ':focus')} {
         @include focus-ring(transparent, 2px);
         box-shadow: 0 0 0 2px var(--wc-control-ring-offset, var(--color-white)), 0 0 0 4px var(--_wc-control-accent);
     }
 
-    $filled: list.join(selectors($toggles, ':checked'), '.wc-checkbox:indeterminate', comma);
+    $filled: list.join(selector.append($toggles, ':checked'), '.wc-checkbox:indeterminate', comma);
 
     #{$filled} {
         border-color: transparent;
@@ -999,17 +841,13 @@ $doodles: "<g transform='translate(22 23) rotate(-17)'><rect x='-12' y='-8' widt
         }
     }
 
-    @include can-hover {
-        $held: ();
-        @each $selector in $filled {
-            @each $event in (':hover', ':focus') {
-                $held: list.append($held, string.unquote('#{$selector}#{$event}'), comma);
+    @include on('hover') {
+        #{$filled} {
+            &:hover,
+            &:focus {
+                border-color: transparent;
+                background-color: currentColor;
             }
-        }
-
-        #{$held} {
-            border-color: transparent;
-            background-color: currentColor;
         }
     }
 
@@ -1187,7 +1025,7 @@ $doodles: "<g transform='translate(22 23) rotate(-17)'><rect x='-12' y='-8' widt
     }
 
     /* Every other button gets the same layer while the pointer is on it. */
-    @include can-hover {
+    @include on('hover') {
         :is([data-wc-presence-scope], [data-wc-dialog], [data-app-auth], .wc-settings-page) :where(button:not(.wc-gradient, .wc-gradient-pressed, .wc-settings-symbol, [data-wc-header-info]), [role='menuitem']):hover:not(:disabled) {
             @include gradient(br, 'primary-500/5', 'primary-500/15');
         }
@@ -1251,7 +1089,7 @@ $list-width: var(--wc-settings-list-width, 20rem);
     @apply grid place-items-center;
     height: 100dvh;
     @apply overflow-hidden pointer-events-auto;
-    background: var(--wc-settings-backdrop, #{slate(0.38)});
+    background: var(--wc-settings-backdrop, #{ink(0.38, #101828)});
     backdrop-filter: blur(var(--wc-settings-blur, 3px));
 }
 
@@ -1269,7 +1107,7 @@ $list-width: var(--wc-settings-list-width, 20rem);
 }
 
 /* During a resize the chat list disappears, but its open dialog must stay accessible. */
-@media (width < #{$tablet}) {
+@include on('below-tablet') {
     [data-wc-chat-list-pane]:has([data-wc-settings-window]) {
         @apply block fixed inset-0;
         z-index: var(--wc-settings-z, 80);
@@ -1277,7 +1115,7 @@ $list-width: var(--wc-settings-list-width, 20rem);
     }
 }
 
-@media (max-width: $phone) {
+@include on('phone') {
     #{$window} > div {
         @apply w-full h-full;
         border-radius: 0;
@@ -1285,7 +1123,7 @@ $list-width: var(--wc-settings-list-width, 20rem);
     }
 }
 
-@include from-tablet {
+@include on('tablet') {
     $sections: '#{$stack}:has(> div:first-child [data-wc-settings-index])';
 
     /* Where there is room: the list of sections stays at the start, the chosen one fills the rest. */
@@ -1318,7 +1156,7 @@ $list-width: var(--wc-settings-list-width, 20rem);
     }
 }
 
-@include motion-reduced {
+@include on('reduced-motion') {
     #{$stack},
     [id^="chatsdrawer-container"],
     [id^="chatsdrawer-container"] > div {
@@ -1436,7 +1274,7 @@ $online: #22c55e;
 .wc-status,
 .wc-typing {
     @apply relative w-fit max-w-full overflow-hidden;
-    @include one-line;
+    @apply text-ellipsis whitespace-nowrap;
 }
 
 /* Only here: the rule that hides the status while somebody types has to win.
@@ -1483,7 +1321,7 @@ $online: #22c55e;
         content: "";
         @apply start-0 w-3 h-3;
         background: currentColor;
-        @include masked(mask-icon(16, 1.5, "<circle cx='8' cy='8' r='6.25'/><path d='M8 4.75V8l2.25 1.5'/>"));
+        mask: mask-icon(16, 1.5, "<circle cx='8' cy='8' r='6.25'/><path d='M8 4.75V8l2.25 1.5'/>") center / contain no-repeat;
     }
 }
 
@@ -1541,7 +1379,7 @@ $online: #22c55e;
     }
 }
 
-@include motion-reduced {
+@include on('reduced-motion') {
     .wc-status[data-online]::before,
     .wc-typing::before {
         animation: none;
@@ -1553,7 +1391,8 @@ $online: #22c55e;
 /* The photo and video viewer: bar, media and caption never overlap. */
 .wc-viewer {
     @apply fixed inset-0 w-full max-w-full;
-    @include viewport-height;
+    height: 100vh;
+    height: 100dvh;
     @apply max-h-full m-0 p-0;
     border: 0;
     background: #000;
@@ -1571,12 +1410,12 @@ $online: #22c55e;
 
 .wc-viewer-button {
     @apply inline-grid place-items-center w-11 h-11 flex-none rounded-full cursor-pointer;
-    background: black(0.45);
+    background: ink(0.45);
     @apply text-white touch-manipulation;
     -webkit-tap-highlight-color: transparent;
 
     &:hover {
-        background: white(0.18);
+        background: ink(0.18, #fff);
     }
 
     &:focus-visible {
@@ -1614,7 +1453,7 @@ $online: #22c55e;
 .wc-viewer-caption {
     max-height: 30dvh;
     @apply overflow-y-auto;
-    border-top: 1px solid white(0.15);
+    border-top: 1px solid ink(0.15, #fff);
     background: #18181b;
     padding: 0.75rem safe(right, 1rem) safe(bottom, 0.75rem) safe(left, 1rem);
     font-size: 0.9375rem;
@@ -1628,7 +1467,7 @@ $online: #22c55e;
 
 .wc-viewer-menu {
     @apply fixed z-10 flex min-w-44 flex-col;
-    border: 1px solid white(0.15);
+    border: 1px solid ink(0.15, #fff);
     @apply rounded-xl;
     background: #27272a;
     @apply p-1;
@@ -1639,7 +1478,7 @@ $online: #22c55e;
 
     > :hover,
     > :focus-visible {
-        background: white(0.12);
+        background: ink(0.12, #fff);
     }
 }
 
@@ -1652,7 +1491,7 @@ $online: #22c55e;
     -webkit-tap-highlight-color: transparent;
 }
 
-@include coarse-pointer {
+@include on('coarse') {
     #{$scope} :is(button, summary, select, textarea, [role='menuitem'], label:has(> input[type='file']), input:not([type='checkbox'], [type='radio'], [type='file'], [type='hidden'])) {
         @apply min-h-11;
     }
@@ -1762,27 +1601,17 @@ $unused: '.wc-receipt[data-state="sent"] .wc-receipt-two', '.wc-receipt:not([dat
     $unused: list.append($unused, '.wc-receipt:not([data-state="#{$state}"]) .wc-receipt-#{$drawing}', comma);
 }
 
-#{selectors($unused)} {
+#{$unused} {
     @apply hidden;
 }
 
 /* Soft shadows under the chat's blocks. Static box shadows: nothing to repaint while scrolling. */
 :root {
-    @include shadows(
-        $small: '0 1px 2px rgb(16 24 40 / 12%), 0 0 1px rgb(16 24 40 / 8%)',
-        $raised: '0 6px 20px rgb(16 24 40 / 14%), 0 1px 3px rgb(16 24 40 / 10%)',
-        $bar: '0 1px 3px rgb(16 24 40 / 8%)',
-        $top: '0 -1px 3px rgb(16 24 40 / 8%)'
-    );
+    @include shadows('light');
 }
 
 .dark {
-    @include shadows(
-        $small: '0 1px 2px rgb(0 0 0 / 30%)',
-        $raised: '0 8px 24px rgb(0 0 0 / 45%)',
-        $bar: '0 1px 3px rgb(0 0 0 / 30%)',
-        $top: '0 -1px 3px rgb(0 0 0 / 30%)'
-    );
+    @include shadows('dark');
 }
 
 .wc-shadow,
@@ -1845,14 +1674,14 @@ header[dusk="header"] {
     font-size: 0.8125rem;
     @apply font-medium;
     line-height: 1.0625rem;
-    @include one-line;
+    @apply text-ellipsis whitespace-nowrap;
 }
 
 .wc-player-error {
     @apply block overflow-hidden;
     font-size: 0.75rem;
     line-height: 1.75rem;
-    @include one-line;
+    @apply text-ellipsis whitespace-nowrap;
 }
 
 /* 32px in the layout for each control, 44px to the finger. */
@@ -1888,7 +1717,7 @@ header[dusk="header"] {
 }
 
 .dark .wc-wave-bars > span {
-    background: white(0.35);
+    background: ink(0.35, #fff);
 }
 
 .wc-wave-bars > span[data-played] {
@@ -1907,7 +1736,7 @@ header[dusk="header"] {
     }
 
     .wc-wave-bars > span {
-        background: white(0.45);
+        background: ink(0.45, #fff);
     }
 
     .wc-wave-bars > span[data-played],
@@ -1991,7 +1820,7 @@ header[dusk="header"] {
 
 .wc-player-rate > span,
 .wc-player-rate:hover > * {
-    background: zinc-500(0.18);
+    background: ink(0.18, #71717a);
 }
 
 .wc-note {
@@ -2025,7 +1854,7 @@ header[dusk="header"] {
     @apply absolute bottom-3 left-1/2 flex;
     transform: translateX(-50%);
     @apply items-center gap-1 rounded-full;
-    background: black(0.55);
+    background: ink(0.55);
     @apply py-0.5 px-2 text-white;
     font-size: 0.6875rem;
     @apply tabular-nums pointer-events-none;
@@ -2044,7 +1873,7 @@ header[dusk="header"] {
     @apply absolute top-1/2 left-1/2 grid w-18 h-18;
     transform: translate(-50%, -50%);
     @apply place-items-center rounded-full;
-    background: black(0.55);
+    background: ink(0.55);
     @apply cursor-pointer;
 }
 
@@ -2061,7 +1890,7 @@ header[dusk="header"] {
     inset-inline: 0;
     @apply bottom-0 flex flex-wrap items-center;
     gap: 0 0.25rem;
-    background: linear-gradient(transparent, black(0.8));
+    background: linear-gradient(transparent, ink(0.8));
     padding: 1.5rem safe(right, 0.75rem) safe(bottom, 0.25rem) safe(left, 0.75rem);
     direction: ltr;
 }
@@ -2090,8 +1919,8 @@ header[dusk="header"] {
     &::-webkit-slider-runnable-track {
         height: 4px;
         border-radius: 9999px;
-        background: linear-gradient(to right, var(--wc-brand-primary) var(--wc-progress), white(0.55) var(--wc-progress),
-            white(0.55) var(--wc-buffered), white(0.25) var(--wc-buffered));
+        background: linear-gradient(to right, var(--wc-brand-primary) var(--wc-progress), ink(0.55, #fff) var(--wc-progress),
+            ink(0.55, #fff) var(--wc-buffered), ink(0.25, #fff) var(--wc-buffered));
     }
 
     &::-webkit-slider-thumb {
@@ -2106,7 +1935,7 @@ header[dusk="header"] {
     &::-moz-range-track {
         height: 4px;
         border-radius: 9999px;
-        background: white(0.25);
+        background: ink(0.25, #fff);
     }
 
     &::-moz-range-progress {
@@ -2119,7 +1948,7 @@ header[dusk="header"] {
     @apply w-22;
     accent-color: #fff;
 
-    @include coarse-pointer {
+    @include on('coarse') {
         @apply hidden;
     }
 }
@@ -2153,21 +1982,21 @@ header[dusk="header"] {
         @apply absolute top-1/2 left-0 w-full h-6 m-0;
         transform: translateY(-50%);
 
-        @include coarse-pointer {
+        @include on('coarse') {
             @apply h-11;
         }
 
-        @include seek-colors(var(--wc-brand-primary), zinc-500(0.45));
+        @include seek-colors(var(--wc-brand-primary), ink(0.45, #71717a));
     }
 }
 
 .wc-audio-solid .wc-line > .wc-seek {
-    @include seek-colors(#fff, white(0.35), $paint-progress: true);
+    @include seek-colors(#fff, ink(0.35, #fff), $paint-progress: true);
 }
 
 /* A tick inside a bubble of a solid colour. */
 .wc-receipt.wc-receipt-solid {
-    color: white(0.65);
+    color: ink(0.65, #fff);
 
     &[data-state="read"] {
         @apply text-white;
@@ -2186,7 +2015,7 @@ header[dusk="header"] {
     --wc-fade-out: 150ms;
 }
 
-@include motion-allowed {
+@include on('motion') {
     .wc-fade-in,
     .wc-welcome,
     .wc-settings-page,
@@ -2215,7 +2044,7 @@ header[dusk="header"] {
     transition-timing-function: ease-in;
 }
 
-@include motion-reduced {
+@include on('reduced-motion') {
     .wc-enter,
     .wc-leave {
         transition: none;
@@ -2315,7 +2144,7 @@ $pair-offset: calc(var(--wc-tile) + var(--wc-album-gap));
 
     .wc-attachment > .wc-meta {
         @apply absolute end-1 bottom-1 m-0 py-0.5 px-1.5 rounded-full;
-        background-color: black(0.55);
+        background-color: ink(0.55);
         @apply pointer-events-none;
 
         * {
@@ -2350,7 +2179,7 @@ $pair-offset: calc(var(--wc-tile) + var(--wc-album-gap));
 
 /* The accompanying application: a light edge keeps black emoji of the interests visible. */
 .dark .app-emoji {
-    filter: drop-shadow(0 0 1px white(0.8)) drop-shadow(0 0 1px white(0.6));
+    filter: drop-shadow(0 0 1px ink(0.8, #fff)) drop-shadow(0 0 1px ink(0.6, #fff));
 }
 
 // ----- Chat backgrounds ------------------------------------------------------
@@ -2410,7 +2239,7 @@ $shared: ();
     }
 }
 
-:is(#{selectors($shared)}) {
+:is(#{$shared}) {
     --app-chat-pattern: #{tile(240, 192, $doodles, 'round', '#65899b', 1.55)};
     --app-chat-size: 15rem 12rem;
     --app-chat-swatch-size: 7.5rem 6rem;
@@ -2463,9 +2292,9 @@ html[data-wc-chat-background]#{$chosen},
 }
 
 /* Composite translucent panel tints on their usual surface so motifs never show through text. */
-@each $theme, $root, $surface, $bubble in (
-    ('light', $themed, 'light-primary', '--wc-primary-tone-bg'),
-    ('dark', $themed-dark, 'dark-primary', '--wc-primary-tone-dark-bg')
+@each $root, $surface, $bubble in (
+    ($themed, 'light-primary', '--wc-primary-tone-bg'),
+    ($themed-dark, 'dark-primary', '--wc-primary-tone-dark-bg')
 ) {
     #{$root} #{$wallpaper-surfaces} .wc-primary-tone-bg {
         background-color: var(--wc-#{$surface});
@@ -2564,9 +2393,9 @@ html[data-wc-chat-background]#{$chosen},
 $locale-text: ('.app-locale', '.app-locale option', '.app-locale-value');
 
 /* Limit the optional color font to country flags in the app's language picker. */
-@include flag-font('Wirechat Locale Flags', 'locale-flags', selectors($locale-text));
+@include flag-font('Wirechat Locale Flags', 'locale-flags', $locale-text);
 
-#{selectors($locale-text)} {
+#{$locale-text} {
     @apply whitespace-normal wrap-anywhere;
 }
 
@@ -2727,7 +2556,7 @@ $locale-text: ('.app-locale', '.app-locale option', '.app-locale-value');
 }
 
 /* The sign-in pages on a phone: 44px fields and links, and no zoom on focus. */
-@include coarse-pointer {
+@include on('coarse') {
     [data-app-auth] {
         :is(input:not([type='checkbox']), select, button) {
             @apply min-h-11;
@@ -2763,7 +2592,7 @@ footer[dusk='signed-in-account'] {
 [data-wirechat-local-date-separator][role="button"]::before {
     content: "";
     @apply me-1 size-3 shrink-0 bg-current;
-    @include masked(mask-icon(24, 2, "<path d='M7 3v3M17 3v3M4 9h16M6 5h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z'/>"));
+    mask: mask-icon(24, 2, "<path d='M7 3v3M17 3v3M4 9h16M6 5h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z'/>") center / contain no-repeat;
 }
 
 /* The only entry of a menu, shown as a button of its own instead of the menu.
@@ -2792,7 +2621,8 @@ footer[dusk='signed-in-account'] {
 }
 
 .wc-error-art {
-    @include grid-center;
+    display: grid;
+    place-items: center;
     flex-shrink: 0;
     @include square(4.5rem);
     border-radius: 9999px;
@@ -2850,7 +2680,9 @@ footer[dusk='signed-in-account'] {
 }
 
 .wc-error-action {
-    @include flex-center($inline: true);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     gap: 0.5rem;
     min-block-size: 2.75rem;
     inline-size: 100%;
@@ -2902,7 +2734,7 @@ footer[dusk='signed-in-account'] {
     border-radius: 1.5rem;
     border: 1px solid var(--wc-light-border);
     background-color: var(--wc-light-primary);
-    box-shadow: 0 16px 40px -20px slate(0.35);
+    box-shadow: 0 16px 40px -20px ink(0.35, #101828);
 
     @include dark {
         border-color: var(--wc-dark-border);
@@ -2914,7 +2746,8 @@ footer[dusk='signed-in-account'] {
 .wc-error-panel {
     block-size: 100%;
     inline-size: 100%;
-    @include scroll-centred;
+    overflow-y: auto;
+    justify-content: safe center;
     padding: 1.5rem 1rem;
 }
 
@@ -2939,11 +2772,7 @@ footer[dusk='signed-in-account'] {
     inset: 0;
     z-index: 60;
     @include column;
-    background-color: var(--wc-light-primary);
-
-    @include dark {
-        background-color: var(--wc-dark-primary);
-    }
+    @include themed(background-color, var(--wc-light-primary), var(--wc-dark-primary));
 }
 
 .wc-failure-page {
@@ -2956,7 +2785,9 @@ footer[dusk='signed-in-account'] {
     inset-block-end: safe(bottom, 0.75rem);
     inset-inline: 0.75rem;
     z-index: 96;
-    @include flex-center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     gap: 0.5rem;
     margin-inline: auto;
     max-inline-size: 26rem;
@@ -2965,7 +2796,7 @@ footer[dusk='signed-in-account'] {
     background-color: var(--color-zinc-900);
     color: #fff;
     font-size: 0.875rem;
-    box-shadow: 0 8px 24px -12px black(0.5);
+    box-shadow: 0 8px 24px -12px ink(0.5);
 
     @include dark {
         background-color: var(--color-zinc-100);
@@ -3000,7 +2831,8 @@ footer[dusk='signed-in-account'] {
 
 .wc-error.wc-error-on-media {
     background-color: var(--color-zinc-900);
-    @include scroll-centred;
+    overflow-y: auto;
+    justify-content: safe center;
 
     .wc-error-text {
         color: #fff;
@@ -3014,9 +2846,5 @@ footer[dusk='signed-in-account'] {
 /* What stands where a widget lost access. */
 .wc-error-widget {
     block-size: 100%;
-    background-color: var(--wc-light-primary);
-
-    @include dark {
-        background-color: var(--wc-dark-primary);
-    }
+    @include themed(background-color, var(--wc-light-primary), var(--wc-dark-primary));
 }
