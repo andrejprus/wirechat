@@ -937,6 +937,7 @@ return [
 
     'history' => [
         'unread' => 'Ungelesene Nachrichten',
+        'first_unread' => 'Erste ungelesene Nachricht',
         'latest' => 'Zu den neuesten Nachrichten',
         'latest_new' => 'Zu den neuesten Nachrichten (:count neu)',
     ],

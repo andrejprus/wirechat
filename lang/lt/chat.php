@@ -937,6 +937,7 @@ return [
 
     'history' => [
         'unread' => 'Neskaitytos žinutės',
+        'first_unread' => 'Pirmoji neskaityta žinutė',
         'latest' => 'Pereiti prie naujausių žinučių',
         'latest_new' => 'Pereiti prie naujausių žinučių (naujų: :count)',
     ],

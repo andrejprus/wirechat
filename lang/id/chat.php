@@ -905,6 +905,7 @@ return [
 
     'history' => [
         'unread' => 'Pesan belum dibaca',
+        'first_unread' => 'Pesan pertama yang belum dibaca',
         'latest' => 'Buka pesan terbaru',
         'latest_new' => 'Buka pesan terbaru (:count baru)',
     ],

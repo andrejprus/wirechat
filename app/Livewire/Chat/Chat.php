@@ -176,6 +176,14 @@ class Chat extends Component
     #[Locked]
     public ?array $unreadSpan = null;
 
+    /** The chat opened with what was unread starting before the loaded messages. */
+    #[Locked]
+    public bool $unreadAbove = false;
+
+    /** The first unread message, once it was looked up. */
+    #[Locked]
+    public ?int $firstUnreadId = null;
+
     /** Unread messages of others while the reader is away from the latest one. */
     #[Locked]
     public int $unreadBelow = 0;
@@ -2389,8 +2397,53 @@ class Chat extends Component
         $this->readAccessChecked = true;
         $this->loadLatestWindow();
         $this->readAccessChecked = false;
+        $this->unreadAbove = $this->mayHaveOlderUnread();
 
         $this->totalMessageCount ??= $history->visibleCount($this->recentAuthorIds());
+    }
+
+    /** Whether to offer the way up to the first unread message. Asks no query. */
+    public function offersFirstUnread(): bool
+    {
+        return $this->unreadAbove && $this->mayHaveOlderUnread();
+    }
+
+    private function mayHaveOlderUnread(): bool
+    {
+        if ($this->unreadSpan === null || ! $this->canLoadOlder) {
+            return false;
+        }
+
+        $oldest = $this->flattenLoadedMessages()->first();
+
+        // The oldest loaded one is itself newer than what was read last.
+        return $oldest instanceof Message && ($this->unreadSpan[0] === ''
+            || (string) $oldest->created_at?->format('Y-m-d H:i:s.u') > $this->unreadSpan[0]);
+    }
+
+    /** Goes to the first message that was unread when the chat was opened. The browser names no message. */
+    public function openFirstUnread(): void
+    {
+        if (! $this->canStillRead() || ! $this->offersFirstUnread()) {
+            return;
+        }
+
+        [$since, $until] = $this->unreadSpan;
+        $unread = $this->conversation->messages()
+            ->where('participant_id', '!=', $this->authParticipant?->getKey())
+            ->where('created_at', '<=', $until);
+        if ($since !== '') {
+            $unread->where('created_at', '>', $since);
+        }
+        $first = $unread->orderBy('created_at')->orderBy('id')->first(['id']);
+        $this->unreadAbove = false;
+
+        if ($first === null) {
+            return;
+        }
+
+        $this->firstUnreadId = (int) $first->getKey();
+        $this->jumpToMessage($this->firstUnreadId);
     }
 
     /** @return array{string, string}|null */

@@ -886,6 +886,7 @@ return [
 
     'history' => [
         'unread' => 'Mesaje necitite',
+        'first_unread' => 'Primul mesaj necitit',
         'latest' => 'Mergi la cele mai noi mesaje',
         'latest_new' => 'Mergi la cele mai noi mesaje (noi: :count)',
     ],

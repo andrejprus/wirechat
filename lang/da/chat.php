@@ -896,6 +896,7 @@ return [
 
     'history' => [
         'unread' => 'Ulæste beskeder',
+        'first_unread' => 'Første ulæste besked',
         'latest' => 'Gå til de nyeste beskeder',
         'latest_new' => 'Gå til de nyeste beskeder (:count nye)',
     ],

@@ -144,6 +144,11 @@ class MessageList extends Composer
             return null;
         }
 
+        // Looked up when the reader asked for it: no need to judge from the window.
+        if ($component->firstUnreadId !== null) {
+            return $component->firstUnreadId;
+        }
+
         [$since, $until] = $component->unreadSpan;
         $oldest = true;
 

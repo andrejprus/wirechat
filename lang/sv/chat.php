@@ -896,6 +896,7 @@ return [
 
     'history' => [
         'unread' => 'Olästa meddelanden',
+        'first_unread' => 'Första olästa meddelandet',
         'latest' => 'Gå till de senaste meddelandena',
         'latest_new' => 'Gå till de senaste meddelandena (:count nya)',
     ],

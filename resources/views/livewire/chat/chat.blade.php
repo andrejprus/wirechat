@@ -52,6 +52,9 @@
         @if ($this->panel()->hasMessageReactions())
             @include('wirechat::livewire.chat.partials.reactions-dialog', ['quickReaction' => $this->quickReaction, 'reactionEmojis' => $this->panel()->getReactionEmojis()])
         @endif
+        @if ($this->offersFirstUnread())
+            @include('wirechat::livewire.chat.partials.first-unread')
+        @endif
         @include('wirechat::livewire.chat.partials.body', [ 'conversation' => $conversation, 'authParticipant' => $authParticipant, 'loadedMessages' => $loadedMessages, 'isPrivate' => $conversation->isPrivate(), 'isGroup' => $conversation->isGroup(), 'receiver' => $receiver])
         @include('wirechat::livewire.chat.partials.scroll-latest')
         @include('wirechat::livewire.chat.partials.next-unread')

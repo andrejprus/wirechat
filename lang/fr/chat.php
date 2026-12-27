@@ -914,6 +914,7 @@ return [
 
     'history' => [
         'unread' => 'Messages non lus',
+        'first_unread' => 'Premier message non lu',
         'latest' => 'Aller aux derniers messages',
         'latest_new' => 'Aller aux derniers messages (nouveaux : :count)',
     ],

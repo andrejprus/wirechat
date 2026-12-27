@@ -923,6 +923,7 @@ return [
 
     'history' => [
         'unread' => 'Okunmamış mesajlar',
+        'first_unread' => 'İlk okunmamış mesaj',
         'latest' => 'En son mesajlara git',
         'latest_new' => 'En son mesajlara git (:count yeni)',
     ],
