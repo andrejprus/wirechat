@@ -49,6 +49,33 @@ function uuid() {
     return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
 }
 
+/** Loudness of a block of samples around 128, from 0 to 1. Speech is quiet, so it is raised. */
+function loudness(samples: Uint8Array) {
+    let sum = 0;
+    for (const sample of samples) sum += ((sample - 128) / 128) ** 2;
+    return Math.min(1, Math.sqrt(sum / samples.length) * 4);
+}
+
+/** The newest levels as bars, the latest at the right edge. */
+function paintLevels(canvas: HTMLCanvasElement, levels: number[]) {
+    const context = canvas.getContext('2d');
+    const width = canvas.clientWidth;
+    const height = canvas.clientHeight;
+    if (!context || !width || !height) return;
+    const scale = window.devicePixelRatio || 1;
+    if (canvas.width !== Math.round(width * scale)) canvas.width = Math.round(width * scale);
+    if (canvas.height !== Math.round(height * scale)) canvas.height = Math.round(height * scale);
+    context.setTransform(scale, 0, 0, scale, 0, 0);
+    context.clearRect(0, 0, width, height);
+    context.fillStyle = getComputedStyle(canvas).color;
+    const bars = Math.floor(width / 5);
+    levels.splice(0, Math.max(0, levels.length - bars));
+    levels.forEach((level, index) => {
+        const bar = Math.max(2, level * height);
+        context.fillRect(width - (levels.length - index) * 5, (height - bar) / 2, 3, bar);
+    });
+}
+
 /** The length of a chosen video, or 0 when this browser cannot read it. */
 function videoLength(file: Blob) {
     return new Promise<number>(resolve => {
@@ -86,6 +113,8 @@ export function wirechatRecorder(options: RecorderOptions) {
         since: 0,
         timer: 0,
         uploading: false,
+        audio: null as AudioContext | null,
+        frame: 0,
         leave: null as (() => void) | null,
     };
 
@@ -94,6 +123,7 @@ export function wirechatRecorder(options: RecorderOptions) {
         stage: 'idle' as Stage,
         error: '',
         confirming: false,
+        metering: false,
         seconds: 0,
         progress: 0,
         previewUrl: '',
@@ -130,7 +160,54 @@ export function wirechatRecorder(options: RecorderOptions) {
             this.discard();
             this.error = options.messages[message];
         },
+        /** A picture of the microphone level. Its failure must leave the recording alone. */
+        startMeter(stream: MediaStream) {
+            this.stopMeter();
+            try {
+                const context = new AudioContext();
+                runtime.audio = context;
+                const analyser = context.createAnalyser();
+                analyser.fftSize = 512;
+                // Not connected to the speakers, which would play the microphone back.
+                context.createMediaStreamSource(stream).connect(analyser);
+                void context.resume().catch(() => {});
+                const samples = new Uint8Array(analyser.fftSize);
+                const levels: number[] = [];
+                let drawn = -Infinity;
+                const draw = (now: number) => {
+                    if (runtime.audio !== context) return;
+                    runtime.frame = requestAnimationFrame(draw);
+                    if (this.stage !== 'recording' || now - drawn < 80) return;
+                    drawn = now;
+                    try {
+                        analyser.getByteTimeDomainData(samples);
+                        levels.push(loudness(samples));
+                        const canvas = this.host?.querySelector<HTMLCanvasElement>('[data-wc-wave]');
+                        if (canvas) paintLevels(canvas, levels);
+                    } catch {
+                        this.stopMeter();
+                    }
+                };
+                runtime.frame = requestAnimationFrame(draw);
+                this.metering = true;
+            } catch {
+                this.stopMeter();
+            }
+        },
+        stopMeter() {
+            const context = runtime.audio;
+            runtime.audio = null;
+            this.metering = false;
+            if (!context) return;
+            cancelAnimationFrame(runtime.frame);
+            try {
+                void context.close().catch(() => {});
+            } catch {
+                // Already closed.
+            }
+        },
         releaseStream() {
+            this.stopMeter();
             clearInterval(runtime.timer);
             runtime.stream?.getTracks().forEach(track => track.stop());
             runtime.stream = null;
@@ -299,6 +376,7 @@ export function wirechatRecorder(options: RecorderOptions) {
             runtime.since = performance.now();
             this.seconds = 0;
             this.stage = 'recording';
+            this.startMeter(runtime.stream);
         },
         pause() {
             if (this.stage !== 'recording') return;
@@ -318,6 +396,7 @@ export function wirechatRecorder(options: RecorderOptions) {
             const elapsed = (runtime.elapsed + (this.stage === 'recording' ? performance.now() - runtime.since : 0)) / 1000;
             runtime.duration = Math.min(options[this.kind]!.maxSeconds, elapsed);
             this.stage = 'stopping';
+            this.stopMeter();
             recorder.stop();
         },
         keep(blob: Blob, duration: number) {

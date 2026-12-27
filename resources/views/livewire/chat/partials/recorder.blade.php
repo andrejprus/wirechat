@@ -19,6 +19,9 @@
             <span x-text="timeLabel()" class="ml-auto tabular-nums" dusk="recorder-time"></span>
         </div>
 
+        <canvas data-wc-wave x-show="metering && (stage === 'recording' || stage === 'paused')" aria-hidden="true" dusk="recorder-wave"
+            class="h-9 w-full text-primary-600 dark:text-primary-400"></canvas>
+
         <video data-wc-live x-show="live()" muted autoplay playsinline aria-label="{{ __('wirechat::chat.recording.live_preview') }}"
             class="aspect-video max-h-56 w-full -scale-x-100 rounded-xl bg-black object-contain"></video>
 
