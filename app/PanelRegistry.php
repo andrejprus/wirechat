@@ -2,7 +2,6 @@
 
 namespace Wirechat\Wirechat;
 
-use Illuminate\Support\Facades\Log;
 use ReflectionClass;
 use Wirechat\Wirechat\Exceptions\NoPanelProvidedException;
 
@@ -14,10 +13,7 @@ class PanelRegistry
 
     protected ?Panel $currentPanel = null;
 
-    public function __construct()
-    {
-        //  Log::info('PanelRegistry instance created', ['instance_id' => spl_object_id($this)]);
-    }
+    public function __construct() {}
 
     /**
      * Registers a panel, skipping duplicates without throwing an error.
@@ -68,11 +64,6 @@ class PanelRegistry
 
     public function getCurrent(): ?Panel
     {
-        //        Log::debug('Getting current panel', [
-        //            'instance_id' => spl_object_id($this),
-        //            'current_panel_id' => $this->currentPanel?->getId(),
-        //        ]);
-
         return $this->currentPanel ?? $this->defaultPanel;
     }
 

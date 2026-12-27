@@ -160,6 +160,44 @@ function checkView(source, file, providers) {
     }
 }
 
+// Markup, echoes and directives. Prose names them in backticks: `<audio>`.
+const commentedCode = /<\/?[a-z][\w.:-]*(?=[\s/>])[^<>]*>|\{\{|\{!!|@(?:end[a-z]+|else)\b|@(?:if|elseif|unless|isset|empty|foreach|forelse|for|while|switch|include\w*|component|livewire|class|style|js|lang|choice|can|cannot|auth|guest|error|php)\s*\(/i;
+
+// Dead code belongs to the history, not to a template. Outlook's conditional
+// comments are markup that Outlook runs.
+function checkComments(source, file) {
+    for (const [, blade, html] of source.matchAll(/\{\{--([\s\S]*?)--\}\}|<!--([\s\S]*?)-->/g)) {
+        const comment = (blade ?? html).replace(/`[^`]*`/g, '');
+        if (/^\s*(?:\[if\b|<!\[endif\])/.test(comment)) continue;
+        assert.doesNotMatch(comment, commentedCode, file + ' contains commented-out markup. Delete it.');
+    }
+    // A switched off entry of a PHP list, such as in @class.
+    assert.doesNotMatch(source, /^\s*\/\/\s*['"$@<]/m, file + ' contains commented-out code. Delete it.');
+}
+
+test('rejects commented-out code in Blade views', () => {
+    for (const markup of [
+        '{{-- <svg viewBox="0 0 24 24">\n    <path d="m19.5 8.25-7.5 7.5" />\n</svg>   --}}',
+        '{{-- <h5 class="font-semibold">Recent Chats</h5> --}}',
+        '<!-- <div>old</div> -->',
+        '{{-- <x-wirechat::avatar /> --}}',
+        '{{-- {{ $name }} --}}',
+        '{{-- @if ($open) --}}',
+        "@class([\n    // 'ml-9' => ! $own,\n])",
+    ]) assert.throws(() => checkComments(markup, 'example'), /commented-out/, markup);
+    checkComments('<!--[if mso]><table role="presentation"><tr><td><![endif]-->\n<!--[if mso]></td></tr></table><![endif]-->', 'example');
+    checkComments('{{-- Filled while an @name is typed. The `<audio>` element is kept. --}}\n<!-- Fonts -->', 'example');
+
+    for (const root of ['resources/views', 'app/views']) {
+        const files = readdirSync(root, { recursive: true }).filter(file => file.endsWith('.blade.php'));
+        assert.ok(files.length);
+        for (const file of files) {
+            const path = join(root, file);
+            checkComments(readFileSync(path, 'utf8'), path);
+        }
+    }
+});
+
 test('rejects PHP class references, constants and static calls', () => {
     for (const markup of [
         "@use('Vendor\\Package\\Thing')",

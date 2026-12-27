@@ -17,7 +17,6 @@ class MessageDeleted implements ShouldBroadcastNow
     use InteractsWithPanel;
 
     public $message;
-    // public $receiver;
 
     public function __construct(Message $message, ?string $panel = null)
     {

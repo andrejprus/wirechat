@@ -57,16 +57,11 @@ class NotifyParticipants implements ShouldQueue
         ?string $panel = null
     ) {
         $this->resolvePanel($panel);
-        //
         $this->onQueue($this->getPanel()->getEventsQueue());
-        //  $this->delay(now()->addSeconds(3)); // Delay
         $this->auth = $message->sendable;
 
         // Get table
         $this->participantsTable = Wirechat::participantModelTable();
-
-        // dd($this);
-
     }
 
     /**
@@ -89,7 +84,6 @@ class NotifyParticipants implements ShouldQueue
         // delete the job if it is greater then 60 seconds
         if ($messageAgeInSeconds > QueueFailure::WINDOW) {
             // Delete the job and stop further processing
-            // $this->fail();
             $this->delete();
             Log::error('Participants not notified : Job older than '.(int) $messageAgeInSeconds.'seconds');
 

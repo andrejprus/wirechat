@@ -99,7 +99,6 @@ class Conversation extends Model
     #[\Override]
     protected static function booted(): void
     {
-        // static::addGlobalScope(new WithoutDeletedScope());
         // Attachments need model events to remove their files. This runs before
         // the delete because the database may cascade the messages away with it.
         static::deleting(function ($conversation) {
@@ -133,25 +132,6 @@ class Conversation extends Model
                 $conversation->group()->first()?->delete();
             });
         });
-
-        // static::created(function ($model) {
-        //     // Convert the id to base 36 and limit to 6 characters (to leave room for randomness)
-        //   //  dd(encrypt($model->id),$model->id);
-        //     $baseId = substr(base_convert($model->id, 10, 36), 0, 6); // 6 characters
-        //     dd($baseId);
-        //     // Generate a random alphanumeric string of 6 characters
-        //     $randomString = substr(str_shuffle('#abcdefghilkmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ'), 0, 6); // 6 characters
-        //     // Combine to ensure total length is 12 characters
-        //     $model->unique_id = $baseId . $randomString; // Combine them
-        //     $model->saveQuietly(); // Save without triggering model events
-        // });
-        // static::creating(function ($model) {
-        //     do {
-        //         $uniqueId = Str::random(12);
-        //     } while (self::where('unique_id', $uniqueId)->exists());
-
-        //     $model->unique_id = $uniqueId;
-        // });
     }
 
     /**

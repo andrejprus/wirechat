@@ -27,8 +27,6 @@ use Wirechat\Wirechat\Traits\InteractsWithWirechat;
 class User extends Authenticatable implements MustVerifyEmail, WirechatUser
 {
     use HasFactory, Notifiable;
-
-    // use Chatable;
     use InteractsWithWirechat;
 
     /** @var array<string, array<int, string>> */

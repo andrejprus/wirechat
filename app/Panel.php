@@ -101,8 +101,5 @@ class Panel
         return $this->evaluate($this->isDefault);
     }
 
-    public function register(): void
-    {
-        // WirechatColor::register($this->getColors());
-    }
+    public function register(): void {}
 }

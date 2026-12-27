@@ -122,9 +122,6 @@ class WirechatServiceProvider extends ServiceProvider
             ]);
         }
 
-        // Trigger auto-discovery
-        //        app(\Wirechat\Wirechat\PanelRegistry::class)->autoDiscover();
-
         $this->registerPolicies();
         $this->loadLivewireComponents();
         $this->configureRateLimiting();

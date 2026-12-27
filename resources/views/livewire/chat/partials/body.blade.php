@@ -190,7 +190,6 @@
                                 <div @if ($hasDropdownMessageActions && ! $isEditing) data-wc-message-content @endif @class([
                                     'max-w-fit   flex flex-col gap-y-2',
                                     'ml-auto' => $belongsToAuth,
-                                    // 'ml-9 sm:ml-10' => !$belongsToAuth,
                                 ])>
 
 

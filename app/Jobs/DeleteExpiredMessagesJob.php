@@ -36,14 +36,7 @@ class DeleteExpiredMessagesJob implements ShouldQueue
     /**
      * Create a new job instance.
      */
-    public function __construct()
-    {
-        //
-        // $this->onQueue(Wirechat::notificationsQueue());
-
-        //   Log::info($this->queue);
-
-    }
+    public function __construct() {}
 
     public function handle()
     {
