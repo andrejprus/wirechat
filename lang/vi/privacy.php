@@ -24,6 +24,10 @@ return [
         'heading' => 'Ảnh hồ sơ',
         'description' => 'Ai có thể xem ảnh hồ sơ của bạn. Những người khác thấy chữ cái đầu tên bạn.',
     ],
+    'forwarded_messages' => [
+        'heading' => 'Tin nhắn được chuyển tiếp',
+        'description' => 'Ai có thể liên kết đến tài khoản của bạn khi tin nhắn của bạn được chuyển tiếp. Người khác chỉ thấy tên bạn.',
+    ],
     'add_exception' => 'Thêm ngoại lệ',
     'always_allow' => 'Luôn cho phép',
     'never_allow' => 'Không bao giờ cho phép',

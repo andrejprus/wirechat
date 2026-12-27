@@ -1549,3 +1549,14 @@ header[dusk="header"] {
 .wc-receipt.wc-receipt-solid[data-state="read"] {
     color: #fff;
 }
+
+/* Picking messages to forward. */
+[data-wc-selecting] [data-message-token] {
+    cursor: pointer;
+    user-select: none;
+}
+
+[data-message-id][data-wc-picked] {
+    border-radius: 0.75rem;
+    background-color: color-mix(in srgb, var(--color-primary-500, #3b82f6) 18%, transparent);
+}

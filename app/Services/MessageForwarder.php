@@ -1,0 +1,318 @@
+<?php
+
+namespace Wirechat\Wirechat\Services;
+
+use Illuminate\Contracts\Filesystem\Filesystem;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use RuntimeException;
+use Wirechat\Wirechat\Enums\MessageType;
+use Wirechat\Wirechat\Enums\PrivacySetting;
+use Wirechat\Wirechat\Events\MessageCreated;
+use Wirechat\Wirechat\Events\NotifyParticipant;
+use Wirechat\Wirechat\Facades\Wirechat;
+use Wirechat\Wirechat\Jobs\NotifyParticipants;
+use Wirechat\Wirechat\Models\Attachment;
+use Wirechat\Wirechat\Models\Conversation;
+use Wirechat\Wirechat\Models\Message;
+use Wirechat\Wirechat\Panel;
+use Wirechat\Wirechat\Queries\ConversationMedia;
+use Wirechat\Wirechat\Support\Access;
+use Wirechat\Wirechat\Support\MessageDelivery;
+
+/**
+ * Sends copies of messages a person can see to chats that person may write to.
+ *
+ * A copy is built from the text and the file, never from the source's `meta`,
+ * and never names the source message.
+ */
+class MessageForwarder
+{
+    /** Messages of one forward. */
+    public const int LIMIT = 100;
+
+    /** Chats one forward goes to. */
+    public const int TARGETS = 20;
+
+    /** Sends per minute, shared with the composer. */
+    private const int PER_MINUTE = 60;
+
+    /** What is copied of a file's description. */
+    private const array FILE_META = ['size', 'image', 'video', 'recording', 'duration'];
+
+    /**
+     * The chosen messages with their captions, oldest first. Aborts unless the
+     * user can see every one of them, files included.
+     *
+     * @param  array<int|string>  $ids
+     * @return array{0: EloquentCollection<int, Message>, 1: array<int|string, list<int|string>>} the messages, and the files each caption stands under
+     */
+    public function sources(Model $user, Conversation $conversation, array $ids, bool $hideCaptions, Panel $panel): array
+    {
+        $ids = array_values(array_unique($ids));
+        abort_if($ids === [] || count($ids) > self::LIMIT, 422);
+        abort_unless(method_exists($user, 'belongsToConversation') && $user->belongsToConversation($conversation), 403);
+
+        /** @var EloquentCollection<int, Message> $messages */
+        $messages = $conversation->messages()->with(['attachment', 'participant.participantable'])->whereKey($ids)->get();
+        abort_unless($messages->count() === count($ids), 404);
+
+        $files = $messages->filter(fn (Message $message): bool => $message->isAttachment())->values()->all();
+        abort_if($files !== [] && $conversation->hidesAttachmentsFrom($user, $panel), 403);
+
+        $captions = [];
+        foreach ((new ConversationMedia($conversation))->captions($files) as $file => $caption) {
+            $captions[$caption->getKey()][] = $file;
+            if (! $messages->contains($caption)) {
+                $messages->push($caption->load(['attachment', 'participant.participantable']));
+            }
+        }
+
+        if ($hideCaptions) {
+            $messages = $messages->reject(fn (Message $message): bool => isset($captions[$message->getKey()]));
+            $captions = [];
+        }
+
+        return [new EloquentCollection($messages->sortBy([['created_at', 'asc'], ['id', 'asc']])->values()->all()), $captions];
+    }
+
+    /**
+     * Whether the user may put these messages into the chat now: the same rules
+     * as for writing and uploading there.
+     *
+     * @param  EloquentCollection<int, Message>  $sources
+     */
+    public function allows(Model $user, Conversation $conversation, Panel $panel, EloquentCollection $sources): bool
+    {
+        $participant = $conversation->participant($user);
+        if ($participant === null) {
+            return false;
+        }
+
+        $peer = null;
+        if ($conversation->isPrivate()) {
+            $peer = $conversation->peerParticipant($user)->participantable
+                ?? $conversation->pendingMessageRequests()->with('recipient')->first()?->recipient;
+            if (! $peer instanceof Model || (method_exists($user, 'canSendMessageTo') && ! $user->canSendMessageTo($peer))) {
+                return false;
+            }
+        }
+
+        return $conversation->acceptsPostsFrom($participant)
+            && Access::conversation($user, 'sendMessage', $conversation, $participant, $peer)
+            && $this->accepts($user, $peer, $panel, $sources);
+    }
+
+    /**
+     * The panel's upload rules, and whether the other person of a private chat
+     * takes recordings from this user.
+     *
+     * @param  EloquentCollection<int, Message>  $sources
+     */
+    public function accepts(Model $user, ?Model $peer, Panel $panel, EloquentCollection $sources): bool
+    {
+        foreach ($sources as $source) {
+            if (! $source->isAttachment()) {
+                continue;
+            }
+
+            $file = $source->attachment;
+            if (! $file) {
+                return false;
+            }
+
+            $recording = $file->typed_meta->recording();
+            $allowed = match (true) {
+                $recording === 'voice' => $panel->hasVoiceMessages(),
+                $recording === 'video_message' => $panel->hasVideoMessages(),
+                Str::startsWith((string) $file->mime_type, ['image/', 'video/']) => $panel->hasMediaAttachments() || $panel->hasFileAttachments(),
+                default => $panel->hasFileAttachments(),
+            };
+
+            if (! $allowed || ($recording !== null && $peer !== null && ! $peer->is($user)
+                && ! app(Privacy::class)->allows($peer, $user, PrivacySetting::VOICE_MESSAGES))) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /**
+     * Who a copy says it is from: the first author, kept through later forwards.
+     * The account is stored only while the author lets the forwarder link to it.
+     *
+     * @return array{name: ?string, type?: string, id?: int|string}
+     */
+    public function origin(Model $user, Message $source): array
+    {
+        $earlier = data_get($source->meta, 'forwarded');
+
+        if (is_array($earlier)) {
+            $name = is_string($earlier['name'] ?? null) ? $earlier['name'] : null;
+            $author = $this->author($earlier);
+        } else {
+            $author = $source->sendable;
+            $name = $author?->wirechat_name;
+        }
+
+        $link = $author instanceof Model
+            && ($author->is($user) || app(Privacy::class)->allows($author, $user, PrivacySetting::FORWARDS));
+
+        return ['name' => $name] + ($link ? ['type' => $author->getMorphClass(), 'id' => $author->getKey()] : []);
+    }
+
+    /** @param  array<array-key, mixed>  $origin */
+    public function author(array $origin): ?Model
+    {
+        $type = $origin['type'] ?? null;
+        $id = $origin['id'] ?? null;
+        if (! is_string($type) || (! is_int($id) && ! is_string($id))) {
+            return null;
+        }
+
+        $class = Model::getActualClassNameForMorph($type);
+
+        return is_a($class, Model::class, true) ? $class::query()->find($id) : null;
+    }
+
+    /**
+     * Put the comment and then the copies into one chat. Null when the chat
+     * takes no more from this user: its rules, the rate limit or a pending request.
+     *
+     * @param  EloquentCollection<int, Message>  $sources
+     * @param  array<int|string, list<int|string>>  $captions
+     * @return list<Message>|null
+     */
+    public function send(Model $user, Conversation $conversation, Panel $panel, EloquentCollection $sources, array $captions, bool $hideName, string $comment = ''): ?array
+    {
+        if (! $this->allows($user, $conversation, $panel, $sources)) {
+            return null;
+        }
+
+        $comment = trim($comment);
+        $count = $sources->count() + ($comment === '' ? 0 : 1);
+        $limiter = 'send-message:'.$user->getMorphClass().':'.$user->getKey();
+        if ($count === 0 || RateLimiter::attempts($limiter) + $count > self::PER_MINUTE) {
+            return null;
+        }
+
+        $request = $conversation->pendingRequestLimiting($user, $panel);
+        if ($request && ! $request->reservePendingMessages($count, $conversation->pendingMessageLimit($panel))) {
+            return null;
+        }
+
+        $disk = Storage::disk(Wirechat::storage()->disk());
+        $paths = [];
+
+        try {
+            $messages = $conversation->getConnection()->transaction(function () use ($user, $conversation, $sources, $captions, $hideName, $comment, $disk, &$paths): array {
+                $participant = $conversation->participant($user);
+                $attributes = ['conversation_id' => $conversation->getKey(), 'participant_id' => $participant->getKey()];
+                $class = Wirechat::messageModelClass();
+                $messages = [];
+                $copies = [];
+
+                if ($comment !== '') {
+                    $messages[] = $class::create($attributes + ['body' => $comment, 'type' => MessageType::TEXT]);
+                }
+
+                foreach ($sources as $source) {
+                    $meta = $hideName ? [] : ['forwarded' => $this->origin($user, $source)];
+
+                    if ($covered = array_values(array_intersect_key($copies, array_flip($captions[$source->getKey()] ?? [])))) {
+                        $meta['caption_of'] = $covered;
+                    }
+
+                    $copy = $class::create($attributes + ($source->isAttachment()
+                        ? ['type' => MessageType::ATTACHMENT]
+                        : ['type' => MessageType::TEXT, 'body' => $source->body]) + ($meta === [] ? [] : ['meta' => $meta]));
+
+                    if (! $copy->exists || ($source->isAttachment() && ! $copy->attachment()->create($this->copyFile($disk, $source->attachment, $paths))->exists)) {
+                        throw new RuntimeException('The copy could not be stored.');
+                    }
+
+                    $copies[$source->getKey()] = $copy->getKey();
+                    $messages[] = $copy;
+                }
+
+                $participant->update(['last_active_at' => now()]);
+                $conversation->touch();
+
+                return $messages;
+            });
+        } catch (\Throwable $failure) {
+            foreach ($paths as $path) {
+                if (! $disk->delete($path)) {
+                    Log::warning('Unable to clean up a failed Wirechat attachment.', ['path' => $path]);
+                }
+            }
+            $request?->releasePendingMessages($count);
+
+            throw $failure;
+        }
+
+        RateLimiter::increment($limiter, amount: $count);
+
+        foreach ($messages as $message) {
+            MessageDelivery::afterCommit($message, fn () => $this->announce($conversation, $message, $panel));
+        }
+
+        return $messages;
+    }
+
+    /**
+     * A file of the copy's own: deleting either message leaves the other whole.
+     *
+     * @param  list<string>  $paths
+     * @return array<string, mixed>
+     */
+    private function copyFile(Filesystem $disk, Attachment $source, array &$paths): array
+    {
+        $extension = pathinfo((string) $source->file_name, PATHINFO_EXTENSION);
+        $name = Str::random(40).($extension === '' ? '' : '.'.$extension);
+        $path = trim(Wirechat::storage()->attachmentsDirectory().'/'.$name, '/');
+        $paths[] = $path;
+
+        if (! $disk->copy($source->file_path, $path)) {
+            throw new RuntimeException('The storage disk could not copy the file.');
+        }
+
+        return [
+            'file_path' => $path,
+            'file_name' => $name,
+            'original_name' => $source->original_name,
+            'mime_type' => $source->mime_type,
+            'url' => $disk->url($path),
+            'meta' => array_intersect_key((array) $source->meta, array_flip(self::FILE_META)),
+        ];
+    }
+
+    private function announce(Conversation $conversation, Message $message, Panel $panel): void
+    {
+        if ($conversation->isSelf()) {
+            return;
+        }
+
+        try {
+            broadcast(new MessageCreated($message, $panel->getId()))->toOthers();
+
+            $request = $conversation->isPrivate()
+                ? $conversation->pendingMessageRequests()->with('recipient')->first()
+                : null;
+
+            // A pending recipient is not a participant yet, so the job would find nobody.
+            if ($request?->recipient) {
+                broadcast(new NotifyParticipant($request->recipient, $message, $panel->getId()));
+            } else {
+                NotifyParticipants::dispatch($conversation, $message, $panel->getId());
+            }
+        } catch (\Throwable $failure) {
+            MessageDelivery::reportFailure(MessageCreated::class, $failure);
+        }
+    }
+}

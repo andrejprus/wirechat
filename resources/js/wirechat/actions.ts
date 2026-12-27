@@ -25,7 +25,7 @@ export function scopeChat(event: ChatEvent, widgetId?: string) {
     }
 }
 
-function widgetOwner(trigger: HTMLElement) {
+export function widgetOwner(trigger: HTMLElement) {
     return trigger.closest('[data-wc-widget]')?.getAttribute('wire:id')
         ?? trigger.closest<HTMLElement>('[data-wc-widget-owner]')?.dataset.wcWidgetOwner;
 }

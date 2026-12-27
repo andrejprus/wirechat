@@ -9,4 +9,5 @@ enum PrivacySetting: string
     case VOICE_MESSAGES = 'voice_messages';
     case GROUPS = 'groups';
     case PROFILE_PHOTO = 'profile_photo';
+    case FORWARDS = 'forwarded_messages';
 }

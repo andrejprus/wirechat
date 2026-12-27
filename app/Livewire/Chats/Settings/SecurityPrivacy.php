@@ -244,6 +244,9 @@ class SecurityPrivacy extends SettingsPage
             if ($setting === PrivacySetting::VOICE_MESSAGES && ! $panel->hasVoiceMessages() && ! $panel->hasVideoMessages()) {
                 continue;
             }
+            if ($setting === PrivacySetting::FORWARDS && ! $panel->hasMessageForwarding()) {
+                continue;
+            }
 
             $list = $exceptions->get($setting->value, collect());
             $rules[$setting->value] = [
@@ -252,6 +255,7 @@ class SecurityPrivacy extends SettingsPage
                     PrivacySetting::VOICE_MESSAGES => 'voice-messages',
                     PrivacySetting::GROUPS => 'add-me',
                     PrivacySetting::PROFILE_PHOTO => 'profile-photo',
+                    PrivacySetting::FORWARDS => 'forwarded-messages',
                 },
                 'audience' => $privacy->audience($owner, $setting)->value,
                 // Telegram has no "nobody" for who may write first.

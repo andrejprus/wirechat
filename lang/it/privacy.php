@@ -24,6 +24,10 @@ return [
         'heading' => 'Foto del profilo',
         'description' => 'Chi può vedere la tua foto del profilo. Gli altri vedono le tue iniziali.',
     ],
+    'forwarded_messages' => [
+        'heading' => 'Messaggi inoltrati',
+        'description' => 'Chi può collegarsi al tuo account quando i tuoi messaggi vengono inoltrati. Gli altri vedono solo il tuo nome.',
+    ],
     'add_exception' => 'Aggiungi eccezione',
     'always_allow' => 'Consenti sempre',
     'never_allow' => 'Non consentire mai',

@@ -24,6 +24,10 @@ return [
         'heading' => 'Profilio nuotrauka',
         'description' => 'Kas gali matyti jūsų profilio nuotrauką. Kiti mato jūsų inicialus.',
     ],
+    'forwarded_messages' => [
+        'heading' => 'Persiųstos žinutės',
+        'description' => 'Kas gali pateikti nuorodą į jūsų paskyrą, kai jūsų žinutės persiunčiamos. Kiti matys tik jūsų vardą.',
+    ],
     'add_exception' => 'Pridėti išimtį',
     'always_allow' => 'Visada leisti',
     'never_allow' => 'Niekada neleisti',

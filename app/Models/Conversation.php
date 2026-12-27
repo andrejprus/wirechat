@@ -805,6 +805,12 @@ class Conversation extends Model
         return $request;
     }
 
+    /** Whether the rules of a group let this member write. Other chats are not limited here. */
+    public function acceptsPostsFrom(Participant $participant): bool
+    {
+        return ! $this->isGroup() || (bool) $this->group?->allowsMembersToSendMessages() || $participant->isAdmin();
+    }
+
     /**
      * Whether files in this thread must stay hidden from the viewer because
      * they have not accepted its message request yet.

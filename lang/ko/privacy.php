@@ -24,6 +24,10 @@ return [
         'heading' => '프로필 사진',
         'description' => '내 프로필 사진을 볼 수 있는 사람입니다. 그 외에는 이니셜이 표시됩니다.',
     ],
+    'forwarded_messages' => [
+        'heading' => '전달된 메시지',
+        'description' => '내 메시지가 전달될 때 내 계정으로 연결할 수 있는 사람입니다. 그 외에는 이름만 표시됩니다.',
+    ],
     'add_exception' => '예외 추가',
     'always_allow' => '항상 허용',
     'never_allow' => '허용 안 함',

@@ -24,6 +24,10 @@ return [
         'heading' => 'Profilová fotka',
         'description' => 'Kdo vidí vaši profilovou fotku. Ostatní vidí vaše iniciály.',
     ],
+    'forwarded_messages' => [
+        'heading' => 'Přeposlané zprávy',
+        'description' => 'Kdo může při přeposlání vašich zpráv odkazovat na váš účet. Ostatní uvidí jen vaše jméno.',
+    ],
     'add_exception' => 'Přidat výjimku',
     'always_allow' => 'Vždy povolit',
     'never_allow' => 'Nikdy nepovolit',

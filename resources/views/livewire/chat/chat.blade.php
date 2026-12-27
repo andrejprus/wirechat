@@ -18,6 +18,10 @@
         @include('wirechat::livewire.chat.partials.quote-dialog')
     @endif
 
+    @if ($this->panel()->hasMessageForwarding())
+        @include('wirechat::livewire.chat.partials.forward-selection')
+    @endif
+
     <div data-wc-incoming role="status" aria-live="polite" aria-atomic="true" class="sr-only">
         @isset($incomingMessageId)
             <span wire:key="incoming-{{ $incomingMessageId }}">{{ __('wirechat::chats.settings.notifications.preview_disabled.private_title') }}</span>

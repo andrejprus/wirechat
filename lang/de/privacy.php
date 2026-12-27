@@ -24,6 +24,10 @@ return [
         'heading' => 'Profilbild',
         'description' => 'Wer dein Profilbild sehen darf. Andere sehen deine Initialen.',
     ],
+    'forwarded_messages' => [
+        'heading' => 'Weitergeleitete Nachrichten',
+        'description' => 'Wer beim Weiterleiten deiner Nachrichten auf dein Konto verlinken darf. Andere sehen nur deinen Namen.',
+    ],
     'add_exception' => 'Ausnahme hinzufügen',
     'always_allow' => 'Immer erlauben',
     'never_allow' => 'Nie erlauben',

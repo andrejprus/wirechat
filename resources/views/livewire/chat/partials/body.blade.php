@@ -69,6 +69,8 @@
                 'quotesDeleted' => $quotesDeleted,
                 'quote' => $quote,
                 'canQuoteMessage' => $canQuoteMessage,
+                'canForwardMessage' => $canForwardMessage,
+                'forwardedFrom' => $forwardedFrom,
                 'canCopyMessage' => $canCopyMessage,
                 'canDownloadAttachment' => $canDownloadAttachment,
                 'canEditMessage' => $canEditMessage,
@@ -133,6 +135,18 @@
                             'ml-auto' => $belongsToAuth])>
 
 
+
+                            @if ($forwardedFrom)
+                                <p dusk="forwarded-from" @class(['max-w-full truncate px-2 text-xs text-zinc-500 dark:text-zinc-300', 'text-end' => $belongsToAuth])>
+                                    {{ __('wirechat::chat.actions.forward.from') }}
+                                    @if ($forwardedFrom['linked'] && $encryptedId)
+                                        <button type="button" dusk="forwarded-author" wire:click="openForwardAuthor(messageToken($event))"
+                                            class="cursor-pointer font-semibold text-primary-600 hover:underline dark:text-primary-400">{{ $forwardedFrom['name'] ?? __('wirechat::chat.labels.user') }}</button>
+                                    @else
+                                        <span class="font-semibold">{{ $forwardedFrom['name'] ?? __('wirechat::chat.labels.user') }}</span>
+                                    @endif
+                                </p>
+                            @endif
 
                             {{-- Show parent/reply message --}}
                             @if ($parent != null)
@@ -330,6 +344,16 @@
                                             </x-wirechat::dropdown-item>
                                             @endif
 
+
+                                            @if ($canForwardMessage)
+                                                <x-wirechat::dropdown-item dusk="forward_message_button" x-on:click="forwardMessage($event)">
+                                                    @lang('wirechat::chat.actions.forward.label')
+                                                </x-wirechat::dropdown-item>
+
+                                                <x-wirechat::dropdown-item dusk="select_message_button" x-on:click="selectMessage($event)">
+                                                    @lang('wirechat::chat.actions.forward.select')
+                                                </x-wirechat::dropdown-item>
+                                            @endif
 
                                             @if ($canQuoteMessage)
                                                 <x-wirechat::dropdown-item dusk="quote_message_button" x-on:click="quoteMessage($event)">

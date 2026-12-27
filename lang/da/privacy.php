@@ -24,6 +24,10 @@ return [
         'heading' => 'Profilbillede',
         'description' => 'Hvem der kan se dit profilbillede. Andre ser dine initialer.',
     ],
+    'forwarded_messages' => [
+        'heading' => 'Videresendte beskeder',
+        'description' => 'Hvem der kan linke til din konto, når dine beskeder videresendes. Andre ser kun dit navn.',
+    ],
     'add_exception' => 'Tilføj undtagelse',
     'always_allow' => 'Tillad altid',
     'never_allow' => 'Tillad aldrig',

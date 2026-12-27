@@ -24,6 +24,10 @@ return [
         'heading' => 'Profile photo',
         'description' => 'Who can see your profile photo. Others see your initials.',
     ],
+    'forwarded_messages' => [
+        'heading' => 'Forwarded messages',
+        'description' => 'Who can link to your account when your messages are forwarded. Others see only your name.',
+    ],
     'add_exception' => 'Add exception',
     'always_allow' => 'Always allow',
     'never_allow' => 'Never allow',

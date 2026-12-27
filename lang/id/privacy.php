@@ -24,6 +24,10 @@ return [
         'heading' => 'Foto profil',
         'description' => 'Siapa yang dapat melihat foto profil Anda. Orang lain melihat inisial Anda.',
     ],
+    'forwarded_messages' => [
+        'heading' => 'Pesan yang diteruskan',
+        'description' => 'Siapa yang dapat menautkan ke akun Anda saat pesan Anda diteruskan. Lainnya hanya melihat nama Anda.',
+    ],
     'add_exception' => 'Tambah pengecualian',
     'always_allow' => 'Selalu izinkan',
     'never_allow' => 'Jangan pernah izinkan',

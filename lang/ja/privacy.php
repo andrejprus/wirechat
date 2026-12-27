@@ -24,6 +24,10 @@ return [
         'heading' => 'プロフィール写真',
         'description' => 'プロフィール写真を見られる人。他の人にはイニシャルが表示されます。',
     ],
+    'forwarded_messages' => [
+        'heading' => '転送されたメッセージ',
+        'description' => 'あなたのメッセージが転送されたときに、アカウントへのリンクを付けられる人。それ以外の人には名前だけが表示されます。',
+    ],
     'add_exception' => '例外を追加',
     'always_allow' => '常に許可',
     'never_allow' => '常に拒否',

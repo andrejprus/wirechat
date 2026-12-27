@@ -29,6 +29,7 @@ use Wirechat\Wirechat\Facades\WirechatColor;
 use Wirechat\Wirechat\Helpers\MorphClassResolver;
 use Wirechat\Wirechat\Livewire\Chat\Chat;
 use Wirechat\Wirechat\Livewire\Chat\Drawer;
+use Wirechat\Wirechat\Livewire\Chat\Forward;
 use Wirechat\Wirechat\Livewire\Chat\Group\Info as GroupInfo;
 use Wirechat\Wirechat\Livewire\Chat\Group\Join\Lobby;
 use Wirechat\Wirechat\Livewire\Chat\Group\Join\Requests;
@@ -299,6 +300,7 @@ class WirechatServiceProvider extends ServiceProvider
         Livewire::component('wirechat.chat.group.links.show', Show::class);
         Livewire::component('wirechat.chat.group.join.lobby', Lobby::class);
         Livewire::component('wirechat.chat.group.join.requests', Requests::class);
+        Livewire::component('wirechat.chat.forward', Forward::class);
         Livewire::component('wirechat.chat.group.links.send', Send::class);
 
         // Backwards-compatible aliases for existing integrations.

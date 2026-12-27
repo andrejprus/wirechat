@@ -36,6 +36,7 @@ class Index extends SettingsPage
                 'messages' => __('wirechat::privacy.messages.heading'),
                 'voice-messages' => __('wirechat::privacy.voice_messages.heading'),
                 'profile-photo' => __('wirechat::privacy.profile_photo.heading'),
+                'forwarded-messages' => __('wirechat::privacy.forwarded_messages.heading'),
             ];
         }
 

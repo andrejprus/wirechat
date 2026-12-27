@@ -134,7 +134,7 @@ class MessageList extends Composer
     private function revision(array $scope, int|string $date, array $row): ?string
     {
         $message = $row['message'];
-        if ($message::class !== Message::class || $row['parent'] || $row['attachment'] || $row['isEditing']
+        if ($message::class !== Message::class || $row['parent'] || $row['attachment'] || $row['isEditing'] || $row['forwardedFrom']
             || $row['reactionGroups'] || $message->isAttachment()
             // A relative invitation route can resolve to a changing preview.
             || str_contains((string) $message->body, '/') || Wirechat::containsLink((string) $message->body)) {
@@ -190,6 +190,10 @@ class MessageList extends Composer
         $canDeleteForEveryone = $canUse && $context['deleteEnabled']
             && ($message->ownedBy($auth) || ($authIsAdmin && $isGroup) || $context['deletesPeer']);
         $canDeleteForMe = $canUse && $context['deleteEnabled'] && ! $isGroup;
+        $origin = $message->meta['forwarded'] ?? null;
+        // Forwarding only reads, but a file held back from the viewer cannot be passed on.
+        $canForward = $context['forwardEnabled'] && $context['authParticipant']
+            && ! ($context['hidesAttachments'] && $message->isAttachment());
         // Copying and downloading only read, so they do not need send permission.
         $canCopy = $context['copyEnabled'] && filled($message->body);
         $canDownload = $context['downloadEnabled'] && ! $context['hidesAttachments'] && $attachment && $context['authParticipant'];
@@ -197,7 +201,7 @@ class MessageList extends Composer
             && ! $message->isAttachment() && filled($message->body);
         $canReact = $context['canPostMessages'] && $context['reactionEmojis'] !== [];
         $hasDropdown = $canDeleteForEveryone || $canDeleteForMe || $canReply
-            || $canCopy || $canDownload || $canEdit || $canReact;
+            || $canCopy || $canDownload || $canEdit || $canReact || $canForward;
 
         $you = __('wirechat::chat.labels.you');
         $name = fn ($of): string => $of->sendable->wirechat_name ?? __('wirechat::chat.labels.user');
@@ -225,6 +229,9 @@ class MessageList extends Composer
             'quote' => $quote,
             'canQuoteMessage' => $canReply && $context['quoteEnabled'] && filled($message->body) && ! $message->isEmoji(),
             'canCopyMessage' => $canCopy,
+            'canForwardMessage' => $canForward,
+            // The name the copy was stored with, and whether it may link to the account.
+            'forwardedFrom' => is_array($origin) ? ['name' => $origin['name'] ?? null, 'linked' => isset($origin['id']) && $context['forwardEnabled']] : null,
             'canDownloadAttachment' => $canDownload,
             'canEditMessage' => $canEdit,
             'canReactToMessage' => $canReact,

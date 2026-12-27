@@ -16,6 +16,8 @@ trait HasMessageActions
 
     protected bool|Closure $copyMessageAction = false;
 
+    protected bool|Closure $messageForwarding = false;
+
     protected bool|Closure $downloadAttachmentAction = false;
 
     protected bool|Closure $editMessageAction = false;
@@ -141,6 +143,21 @@ trait HasMessageActions
     public function hasMessageQuoteAction(): bool
     {
         return $this->hasMessageReplyAction() && (bool) $this->evaluate($this->messageQuoteAction);
+    }
+
+    /**
+     * Let people forward messages to other chats and to saved messages.
+     */
+    public function messageForwarding(bool|Closure $condition = true): static
+    {
+        $this->messageForwarding = $condition;
+
+        return $this;
+    }
+
+    public function hasMessageForwarding(): bool
+    {
+        return (bool) $this->evaluate($this->messageForwarding);
     }
 
     public function hasDeleteMessageActions(): bool

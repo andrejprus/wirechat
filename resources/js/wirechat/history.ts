@@ -700,6 +700,21 @@ export function wirechatHistory(el: HTMLElement, $wire: HistoryWire) {
         },
         selected: undefined as Selected | undefined,
 
+        // The bar outside the rows opens the dialog and keeps what is selected.
+        forwardMessage(event: Event) {
+            this.tellSelection(event, 'wc-forward');
+        },
+        selectMessage(event: Event) {
+            this.tellSelection(event, 'wc-select');
+        },
+        tellSelection(event: Event, name: string) {
+            const row = event.target instanceof Element ? event.target.closest<HTMLElement>('[data-message-id]') : null;
+            if (!row?.dataset.messageToken) return;
+            this.$wire.$el.querySelector<HTMLElement>('[data-wc-forward]')?.dispatchEvent(new CustomEvent(name, {
+                detail: { id: row.dataset.messageId, token: row.dataset.messageToken },
+            }));
+        },
+
         // Quotes what is selected in this message, or asks for the part to quote.
         quoteMessage(event: Event) {
             const row = event.target instanceof Element ? event.target.closest<HTMLElement>('[data-message-id]') : null;

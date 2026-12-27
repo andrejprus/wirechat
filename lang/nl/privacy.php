@@ -24,6 +24,10 @@ return [
         'heading' => 'Profielfoto',
         'description' => 'Wie je profielfoto kan zien. Anderen zien je initialen.',
     ],
+    'forwarded_messages' => [
+        'heading' => 'Doorgestuurde berichten',
+        'description' => 'Wie naar je account mag linken als je berichten worden doorgestuurd. Anderen zien alleen je naam.',
+    ],
     'add_exception' => 'Uitzondering toevoegen',
     'always_allow' => 'Altijd toestaan',
     'never_allow' => 'Nooit toestaan',

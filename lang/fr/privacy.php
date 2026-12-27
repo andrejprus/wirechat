@@ -24,6 +24,10 @@ return [
         'heading' => 'Photo de profil',
         'description' => 'Qui peut voir votre photo de profil. Les autres voient vos initiales.',
     ],
+    'forwarded_messages' => [
+        'heading' => 'Messages transférés',
+        'description' => 'Qui peut créer un lien vers votre compte quand vos messages sont transférés. Les autres ne voient que votre nom.',
+    ],
     'add_exception' => 'Ajouter une exception',
     'always_allow' => 'Toujours autoriser',
     'never_allow' => 'Ne jamais autoriser',

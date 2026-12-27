@@ -24,6 +24,10 @@ return [
         'heading' => '头像',
         'description' => '谁可以查看您的头像。其他人看到您的姓名首字母。',
     ],
+    'forwarded_messages' => [
+        'heading' => '转发的消息',
+        'description' => '你的消息被转发时，谁可以链接到你的账号。其他人只能看到你的名字。',
+    ],
     'add_exception' => '添加例外',
     'always_allow' => '总是允许',
     'never_allow' => '永不允许',

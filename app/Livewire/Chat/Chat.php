@@ -49,6 +49,7 @@ use Wirechat\Wirechat\Livewire\Concerns\HandlesWirechatActionErrors;
 use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
 use Wirechat\Wirechat\Livewire\Concerns\InteractsWithAttachmentDownloads;
 use Wirechat\Wirechat\Livewire\Concerns\InteractsWithUI;
+use Wirechat\Wirechat\Livewire\Concerns\RateLimitsActions;
 use Wirechat\Wirechat\Livewire\Concerns\ReceivesLiveUpdates;
 use Wirechat\Wirechat\Livewire\Concerns\RechecksOpenChat;
 use Wirechat\Wirechat\Livewire\Concerns\Widget;
@@ -60,6 +61,7 @@ use Wirechat\Wirechat\Models\Message;
 use Wirechat\Wirechat\Models\MessageRequest;
 use Wirechat\Wirechat\Models\Participant;
 use Wirechat\Wirechat\Queries\MessageHistory;
+use Wirechat\Wirechat\Services\MessageForwarder;
 use Wirechat\Wirechat\Services\Privacy;
 use Wirechat\Wirechat\Support\Access;
 use Wirechat\Wirechat\Support\AttachmentMeta;
@@ -88,6 +90,7 @@ class Chat extends Component
     use HasPanel;
     use InteractsWithAttachmentDownloads;
     use InteractsWithUI;
+    use RateLimitsActions;
     use ReceivesLiveUpdates;
     use RechecksOpenChat;
     use Widget;
@@ -399,7 +402,7 @@ class Chat extends Component
         $this->setReply($id);
 
         if (is_string($quote) && ($found = $this->replyMessage->findQuote($quote, is_int($offset) ? $offset : 0))) {
-            $this->replyQuote = ['id' => (int) $this->replyMessage->getKey()] + $found;
+            $this->replyQuote = ['id' => (int) $this->replyMessage->getKey(), 'text' => $found['text'], 'offset' => $found['offset']];
             $this->refreshComposerPreviews();
         }
     }
@@ -1427,6 +1430,7 @@ class Chat extends Component
             'editEnabled' => $panel->hasEditMessageAction(),
             'replyEnabled' => $panel->hasMessageReplyAction(),
             'quoteEnabled' => $panel->hasMessageQuoteAction(),
+            'forwardEnabled' => $panel->hasMessageForwarding(),
             'deleteEnabled' => $panel->hasDeleteMessageActions(),
             'deleteForBothEnabled' => $panel->hasDeleteAnyMessageInPrivateChats(),
             'hasReactions' => $reactions,
@@ -1454,11 +1458,7 @@ class Chat extends Component
             return $this->canSendMessage();
         }
 
-        if ($this->conversation->isGroup()) {
-            return (bool) $this->conversation->group?->allowsMembersToSendMessages() || $participant->isAdmin();
-        }
-
-        return true;
+        return $this->conversation->acceptsPostsFrom($participant);
     }
 
     /**
@@ -2026,6 +2026,58 @@ class Chat extends Component
         $this->dispatch('scroll-bottom');
 
         MessageDelivery::afterCommit($message, fn () => $this->dispatchMessageCreatedEvent($message));
+    }
+
+    /**
+     * Copies forwarded into this chat from its own dialog.
+     */
+    #[On('wc-forwarded')]
+    public function showForwarded(mixed $messages = []): void
+    {
+        if (! is_array($messages) || $messages === [] || $this->conversationUnavailable) {
+            return;
+        }
+
+        $loaded = $this->flattenLoadedMessages();
+        $copies = $this->conversation->messages()->whereKey(array_slice(array_filter($messages, is_int(...)), 0, 101))->get()
+            ->reject(fn (Message $message): bool => $loaded->contains('id', $message->getKey()));
+
+        if ($copies->isNotEmpty()) {
+            $this->pushMessages($copies->values()->all());
+        }
+    }
+
+    /**
+     * The chat with the person a forwarded message came from, while they let it be linked.
+     */
+    public function openForwardAuthor(string $id): mixed
+    {
+        $origin = data_get($this->resolveActionableMessage($id)->meta, 'forwarded');
+        $author = is_array($origin) ? app(MessageForwarder::class)->author($origin) : null;
+
+        abort_unless($author !== null && $this->panel()->hasMessageForwarding(), 404);
+
+        if ($this->auth instanceof Model && $author->is($this->auth)) {
+            return null;
+        }
+
+        abort_unless(Access::createChats($this->auth) && $this->auth->canSendMessageTo($author), 403, __('wirechat::errors.cannot_message_user'));
+
+        if (! $this->withinRateLimit('chats')) {
+            return null;
+        }
+
+        $conversation = $this->panel()->hasMessageRequests()
+            ? $this->auth->sendMessageRequestTo($author)
+            : $this->auth->createConversationWith($author);
+
+        if (! $conversation) {
+            $this->dispatch('wirechat-toast', type: ToastType::Warning->value, message: __('wirechat::chat.message_request.messages.unavailable'));
+
+            return null;
+        }
+
+        return $this->navigateToChat($conversation->getKey());
     }
 
     #[On('open-attachment')]

@@ -24,6 +24,10 @@ return [
         'heading' => 'Zdjęcie profilowe',
         'description' => 'Kto może widzieć Twoje zdjęcie profilowe. Inni widzą Twoje inicjały.',
     ],
+    'forwarded_messages' => [
+        'heading' => 'Przekazane wiadomości',
+        'description' => 'Kto może odsyłać do twojego konta, gdy twoje wiadomości są przekazywane. Inni widzą tylko twoją nazwę.',
+    ],
     'add_exception' => 'Dodaj wyjątek',
     'always_allow' => 'Zawsze zezwalaj',
     'never_allow' => 'Nigdy nie zezwalaj',

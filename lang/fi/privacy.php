@@ -24,6 +24,10 @@ return [
         'heading' => 'Profiilikuva',
         'description' => 'Kuka näkee profiilikuvasi. Muut näkevät nimikirjaimesi.',
     ],
+    'forwarded_messages' => [
+        'heading' => 'Välitetyt viestit',
+        'description' => 'Kuka voi linkittää tiliisi, kun viestejäsi välitetään. Muut näkevät vain nimesi.',
+    ],
     'add_exception' => 'Lisää poikkeus',
     'always_allow' => 'Salli aina',
     'never_allow' => 'Älä salli koskaan',

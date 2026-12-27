@@ -24,6 +24,10 @@ return [
         'heading' => 'Profilbild',
         'description' => 'Vem som kan se din profilbild. Andra ser dina initialer.',
     ],
+    'forwarded_messages' => [
+        'heading' => 'Vidarebefordrade meddelanden',
+        'description' => 'Vem som kan länka till ditt konto när dina meddelanden vidarebefordras. Andra ser bara ditt namn.',
+    ],
     'add_exception' => 'Lägg till undantag',
     'always_allow' => 'Tillåt alltid',
     'never_allow' => 'Tillåt aldrig',

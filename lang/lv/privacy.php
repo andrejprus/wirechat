@@ -24,6 +24,10 @@ return [
         'heading' => 'Profila fotoattēls',
         'description' => 'Kas var redzēt jūsu profila fotoattēlu. Pārējie redz jūsu iniciāļus.',
     ],
+    'forwarded_messages' => [
+        'heading' => 'Pārsūtītās ziņas',
+        'description' => 'Kurš var veidot saiti uz jūsu kontu, kad jūsu ziņas tiek pārsūtītas. Pārējie redz tikai jūsu vārdu.',
+    ],
     'add_exception' => 'Pievienot izņēmumu',
     'always_allow' => 'Vienmēr atļaut',
     'never_allow' => 'Nekad neatļaut',

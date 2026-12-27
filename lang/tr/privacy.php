@@ -24,6 +24,10 @@ return [
         'heading' => 'Profil fotoğrafı',
         'description' => 'Profil fotoğrafınızı kimlerin görebileceği. Diğerleri adınızın baş harflerini görür.',
     ],
+    'forwarded_messages' => [
+        'heading' => 'İletilen mesajlar',
+        'description' => 'Mesajlarınız iletildiğinde hesabınıza kimler bağlantı verebilir. Diğerleri yalnızca adınızı görür.',
+    ],
     'add_exception' => 'İstisna ekle',
     'always_allow' => 'Her zaman izin ver',
     'never_allow' => 'Asla izin verme',

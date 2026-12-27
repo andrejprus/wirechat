@@ -24,6 +24,10 @@ return [
         'heading' => 'Foto do perfil',
         'description' => 'Quem pode ver sua foto do perfil. Os demais veem suas iniciais.',
     ],
+    'forwarded_messages' => [
+        'heading' => 'Mensagens encaminhadas',
+        'description' => 'Quem pode ligar à sua conta quando as suas mensagens são encaminhadas. Os outros veem apenas o seu nome.',
+    ],
     'add_exception' => 'Adicionar exceção',
     'always_allow' => 'Permitir sempre',
     'never_allow' => 'Nunca permitir',

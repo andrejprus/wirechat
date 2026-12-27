@@ -7,6 +7,7 @@ use Livewire\Attributes\Locked;
 use ReflectionClass;
 use ReflectionNamedType;
 use ReflectionProperty;
+use Wirechat\Wirechat\Livewire\Chat\Forward;
 use Wirechat\Wirechat\Livewire\Chat\Group\Join\Lobby;
 use Wirechat\Wirechat\Livewire\Chat\Group\Links\Send;
 use Wirechat\Wirechat\Livewire\Chat\Group\Links\Show;
@@ -153,6 +154,11 @@ trait ManagesDialogStack
         if (in_array($class, [Show::class, Send::class], true)) {
             $allowed[] = 'invite';
             abort_unless(filled($arguments['invite'] ?? null), 422, __('wirechat::errors.action_incomplete'));
+        }
+
+        if ($class === Forward::class) {
+            $allowed[] = 'messages';
+            abort_unless(is_array($arguments['messages'] ?? null) && $arguments['messages'] !== [], 422, __('wirechat::errors.action_incomplete'));
         }
 
         foreach ($arguments as $key => $value) {

@@ -24,6 +24,10 @@ return [
         'heading' => 'Profilkép',
         'description' => 'Ki láthatja a profilképedet. Mások a monogramodat látják.',
     ],
+    'forwarded_messages' => [
+        'heading' => 'Továbbított üzenetek',
+        'description' => 'Ki hivatkozhat a fiókodra, amikor az üzeneteidet továbbítják. A többiek csak a nevedet látják.',
+    ],
     'add_exception' => 'Kivétel hozzáadása',
     'always_allow' => 'Mindig engedélyezett',
     'never_allow' => 'Soha nem engedélyezett',

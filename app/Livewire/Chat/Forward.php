@@ -1,0 +1,224 @@
+<?php
+
+namespace Wirechat\Wirechat\Livewire\Chat;
+
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Collection;
+use Livewire\Attributes\Locked;
+use Symfony\Component\HttpKernel\Exception\HttpException;
+use Wirechat\Wirechat\Facades\Wirechat;
+use Wirechat\Wirechat\Livewire\Chats\Chats;
+use Wirechat\Wirechat\Livewire\Concerns\DecryptsClientValues;
+use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
+use Wirechat\Wirechat\Livewire\Concerns\ModalComponent;
+use Wirechat\Wirechat\Livewire\Concerns\ReauthorizesDialog;
+use Wirechat\Wirechat\Livewire\Concerns\ResolvesPanelSearchResults;
+use Wirechat\Wirechat\Models\Conversation;
+use Wirechat\Wirechat\Models\Message;
+use Wirechat\Wirechat\Services\MessageForwarder;
+use Wirechat\Wirechat\Support\Enums\ToastType;
+
+/** Chooses where to forward messages of one chat. */
+class Forward extends ModalComponent
+{
+    use DecryptsClientValues;
+    use HasPanel;
+    use ReauthorizesDialog;
+    use ResolvesPanelSearchResults;
+
+    /** Chats offered at once, and how far back a search looks. */
+    private const int OFFERED = 30;
+
+    private const int SEARCHED = 200;
+
+    #[Locked]
+    public Conversation $conversation;
+
+    /** @var array<mixed> Encrypted ids of the chosen messages, as the browser sent them. */
+    #[Locked]
+    public array $messages = [];
+
+    /** @var array<string, array{type: string, id: mixed, name: string}> */
+    #[Locked]
+    public array $selected = [];
+
+    public $search = '';
+
+    public $comment = '';
+
+    public bool $hideName = false;
+
+    public bool $hideCaptions = false;
+
+    #[\Override]
+    public static function modalAttributes(): array
+    {
+        return [
+            'closeOnEscape' => true,
+            'closeOnEscapeIsForceful' => false,
+            'destroyOnClose' => true,
+            'closeOnClickAway' => false,
+        ];
+    }
+
+    public function mount(): void
+    {
+        $this->initializePanel($this->panel);
+        $this->authorizeDialog();
+    }
+
+    protected function authorizeDialog(): void
+    {
+        abort_unless(auth()->check(), 401);
+        abort_unless($this->panel()->hasMessageForwarding(), 404);
+        $this->sources(false);
+    }
+
+    /** @return array{0: EloquentCollection<int, Message>, 1: array<int|string, list<int|string>>} */
+    private function sources(bool $hideCaptions): array
+    {
+        abort_if($this->messages === [] || count($this->messages) > MessageForwarder::LIMIT, 422);
+        $model = Wirechat::messageModel();
+        $ids = array_map(fn (mixed $token) => is_string($token) ? $this->decryptRecordKey($token, $model) : abort(404), $this->messages);
+
+        return app(MessageForwarder::class)->sources(auth()->user(), $this->conversation, $ids, $hideCaptions, $this->panel());
+    }
+
+    /**
+     * Saved messages, then recent chats, then people the search finds.
+     *
+     * @return Collection<string, array{type: string, id: mixed, name: string, avatar: mixed}>
+     */
+    protected function targets(): Collection
+    {
+        $user = auth()->user();
+        $needle = mb_strtolower(trim((string) $this->search));
+        $matches = fn (string $name): bool => $needle === '' || str_contains(mb_strtolower($name), $needle);
+        $saved = (string) __('wirechat::chat.actions.forward.saved');
+        $targets = $matches($saved) ? ['self' => ['type' => 'self', 'id' => 0, 'name' => $saved, 'avatar' => $user->wirechat_avatar_url]] : [];
+        $known = [$user->getMorphClass().':'.$user->getKey() => true];
+
+        $chats = $user->conversations()->with(['participants.participantable', 'group.cover'])
+            ->latest('updated_at')->limit($needle === '' ? self::OFFERED : self::SEARCHED)->get();
+
+        foreach ($chats as $chat) {
+            if ($chat->isSelf() || count($targets) >= self::OFFERED) {
+                continue;
+            }
+
+            $peer = $chat->isPrivate() ? $chat->peerParticipant($user)?->participantable : null;
+            $name = (string) ($chat->isGroup() ? $chat->group?->name : $peer?->wirechat_name);
+            if ($peer) {
+                $known[$peer->getMorphClass().':'.$peer->getKey()] = true;
+            }
+
+            if ($name !== '' && $matches($name)) {
+                $targets['chat:'.$chat->getKey()] = ['type' => 'chat', 'id' => $chat->getKey(), 'name' => $name,
+                    'avatar' => $chat->isGroup() ? $chat->group?->cover_url : $peer?->wirechat_avatar_url];
+            }
+        }
+
+        if ($needle !== '') {
+            foreach ($this->panelSearchModels() as $model) {
+                $key = $model->getMorphClass().':'.$model->getKey();
+                if (! isset($known[$key])) {
+                    $targets['user:'.$key] = ['type' => $model->getMorphClass(), 'id' => $model->getKey(),
+                        'name' => (string) $model->wirechat_name, 'avatar' => $model->wirechat_avatar_url];
+                }
+            }
+        }
+
+        return collect($targets);
+    }
+
+    public function toggle(string $key): void
+    {
+        if (isset($this->selected[$key])) {
+            unset($this->selected[$key]);
+
+            return;
+        }
+
+        $target = $this->targets()->get($key);
+        if ($target && count($this->selected) < MessageForwarder::TARGETS) {
+            $this->selected[$key] = ['type' => $target['type'], 'id' => $target['id'], 'name' => $target['name']];
+        }
+    }
+
+    public function send(): void
+    {
+        $this->authorizeDialog();
+        if ($this->selected === []) {
+            return;
+        }
+
+        abort_unless(is_string($this->comment) && mb_strlen($this->comment) <= $this->panel()->getMaxMessageLength(), 422);
+
+        $forwarder = app(MessageForwarder::class);
+        [$sources, $captions] = $this->sources($this->hideCaptions);
+        $sent = 0;
+        $copies = [];
+
+        foreach ($this->selected as $target) {
+            try {
+                $conversation = $this->conversationFor($target, $sources);
+                $messages = $conversation ? $forwarder->send(auth()->user(), $conversation, $this->panel(), $sources, $captions, $this->hideName, $this->comment) : null;
+                if ($messages !== null) {
+                    $sent++;
+                    if ($conversation->is($this->conversation)) {
+                        $copies = array_map(fn (Message $message) => $message->getKey(), $messages);
+                    }
+                }
+            } catch (HttpException $refusal) {
+                throw_unless(in_array($refusal->getStatusCode(), [403, 404], true), $refusal);
+            }
+        }
+
+        $skipped = count($this->selected) - $sent;
+        $report = array_filter([
+            $sent > 0 ? __('wirechat::chat.actions.forward.sent', ['count' => $sent]) : null,
+            $skipped > 0 ? __('wirechat::chat.message_request.messages.some_not_sent', ['count' => $skipped]) : null,
+        ]);
+
+        $this->dispatch('refresh-chats')->to(Chats::class);
+        // The open chat shows its own copies: a broadcast does not come back to its sender.
+        $this->dispatch('wc-forwarded', messages: $copies);
+        $this->dispatch('wirechat-toast', type: ($skipped > 0 ? ToastType::Warning : ToastType::Success)->value, message: implode(' ', $report));
+        $this->closeWirechatModal();
+    }
+
+    /**
+     * @param  array{type: string, id: mixed, name: string}  $target
+     * @param  EloquentCollection<int, Message>  $sources
+     */
+    private function conversationFor(array $target, EloquentCollection $sources): ?Conversation
+    {
+        $user = auth()->user();
+
+        if ($target['type'] === 'self') {
+            return $user->createConversationWith($user);
+        }
+
+        if ($target['type'] === 'chat') {
+            return Wirechat::conversationModelClass()::query()->find($target['id']);
+        }
+
+        $class = Model::getActualClassNameForMorph($target['type']);
+        $person = $class::query()->find($target['id']);
+
+        // Refused before a chat is created for nothing.
+        if (! $person || ! $user->canSendMessageTo($person) || ! app(MessageForwarder::class)->accepts($user, $person, $this->panel(), $sources)) {
+            return null;
+        }
+
+        return $this->panel()->hasMessageRequests()
+            ? $user->sendMessageRequestTo($person)
+            : $user->createConversationWith($person);
+    }
+
+    public function render()
+    {
+        return view('wirechat::livewire.chat.forward', ['targets' => $this->targets(), 'count' => count($this->messages)]);
+    }
+}

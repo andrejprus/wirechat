@@ -24,6 +24,10 @@ return [
         'heading' => 'Fotografie de profil',
         'description' => 'Cine vă poate vedea fotografia de profil. Ceilalți văd inițialele dumneavoastră.',
     ],
+    'forwarded_messages' => [
+        'heading' => 'Mesaje redirecționate',
+        'description' => 'Cine poate trimite către contul tău când mesajele tale sunt redirecționate. Ceilalți văd doar numele.',
+    ],
     'add_exception' => 'Adaugă excepție',
     'always_allow' => 'Permite întotdeauna',
     'never_allow' => 'Nu permite niciodată',
