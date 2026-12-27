@@ -28,5 +28,5 @@ return [
     'section_about' => 'About you',
     'section_location' => 'Location',
     'section_preferences' => 'Preferences',
-    'username_hint' => '3 to 64 characters: Latin letters, digits, dots, hyphens and underscores.',
+    'username_hint' => '3 to 64 characters: Latin letters, digits, dots, hyphens and underscores. Others can find you by it, and people in your private chats and groups can see it.',
 ];

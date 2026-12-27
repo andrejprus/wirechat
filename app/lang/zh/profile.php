@@ -28,5 +28,5 @@ return [
     'section_about' => '关于你',
     'section_location' => '所在地',
     'section_preferences' => '偏好设置',
-    'username_hint' => '3 至 64 个字符：拉丁字母、数字、点、连字符和下划线。',
+    'username_hint' => '3 至 64 个字符：拉丁字母、数字、点、连字符和下划线。他人可以通过它找到你，与你私聊和同群的人可以看到它。',
 ];

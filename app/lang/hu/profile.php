@@ -28,5 +28,5 @@ return [
     'section_about' => 'Rólad',
     'section_location' => 'Hely',
     'section_preferences' => 'Beállítások',
-    'username_hint' => '3–64 karakter: ékezet nélküli betűk, számjegyek, pontok, kötőjelek és aláhúzásjelek.',
+    'username_hint' => '3–64 karakter: ékezet nélküli betűk, számjegyek, pontok, kötőjelek és aláhúzásjelek. Ez alapján megtalálhatnak, és a privát beszélgetéseid és csoportjaid résztvevői látják.',
 ];

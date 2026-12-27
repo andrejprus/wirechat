@@ -28,5 +28,5 @@ return [
     'section_about' => 'Om dig',
     'section_location' => 'Plats',
     'section_preferences' => 'Inställningar',
-    'username_hint' => '3 till 64 tecken: bokstäverna a–z, siffror, punkter, bindestreck och understreck.',
+    'username_hint' => '3 till 64 tecken: bokstäverna a–z, siffror, punkter, bindestreck och understreck. Andra kan hitta dig med det, och personer i dina privata chattar och grupper kan se det.',
 ];

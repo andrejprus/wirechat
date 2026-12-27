@@ -28,5 +28,5 @@ return [
     'section_about' => 'Su di te',
     'section_location' => 'Posizione',
     'section_preferences' => 'Preferenze',
-    'username_hint' => 'Da 3 a 64 caratteri: lettere latine, cifre, punti, trattini e trattini bassi.',
+    'username_hint' => 'Da 3 a 64 caratteri: lettere latine, cifre, punti, trattini e trattini bassi. Gli altri possono trovarti con esso e le persone nelle tue chat private e nei tuoi gruppi possono vederlo.',
 ];

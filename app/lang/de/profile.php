@@ -28,5 +28,5 @@ return [
     'section_about' => 'Über dich',
     'section_location' => 'Standort',
     'section_preferences' => 'Einstellungen',
-    'username_hint' => '3 bis 64 Zeichen: lateinische Buchstaben, Ziffern, Punkte, Binde- und Unterstriche.',
+    'username_hint' => '3 bis 64 Zeichen: lateinische Buchstaben, Ziffern, Punkte, Binde- und Unterstriche. Man kann dich darüber finden, und Personen in deinen privaten Chats und Gruppen sehen ihn.',
 ];

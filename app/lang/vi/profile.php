@@ -28,5 +28,5 @@ return [
     'section_about' => 'Giới thiệu',
     'section_location' => 'Vị trí',
     'section_preferences' => 'Tùy chọn',
-    'username_hint' => 'Từ 3 đến 64 ký tự: chữ cái Latinh, chữ số, dấu chấm, dấu gạch ngang và gạch dưới.',
+    'username_hint' => 'Từ 3 đến 64 ký tự: chữ cái Latinh, chữ số, dấu chấm, dấu gạch ngang và gạch dưới. Người khác có thể tìm thấy bạn bằng tên này, và những người trong cuộc trò chuyện riêng và nhóm của bạn có thể thấy nó.',
 ];

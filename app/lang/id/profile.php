@@ -28,5 +28,5 @@ return [
     'section_about' => 'Tentang Anda',
     'section_location' => 'Lokasi',
     'section_preferences' => 'Preferensi',
-    'username_hint' => '3 sampai 64 karakter: huruf Latin, angka, titik, tanda hubung, dan garis bawah.',
+    'username_hint' => '3 sampai 64 karakter: huruf Latin, angka, titik, tanda hubung, dan garis bawah. Orang lain dapat menemukan Anda dengannya, dan orang di chat pribadi serta grup Anda dapat melihatnya.',
 ];

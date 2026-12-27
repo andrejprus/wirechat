@@ -28,5 +28,5 @@ return [
     'section_about' => 'Apie jus',
     'section_location' => 'Vietovė',
     'section_preferences' => 'Nuostatos',
-    'username_hint' => 'Nuo 3 iki 64 simbolių: lotyniškos raidės, skaitmenys, taškai, brūkšneliai ir pabraukimai.',
+    'username_hint' => 'Nuo 3 iki 64 simbolių: lotyniškos raidės, skaitmenys, taškai, brūkšneliai ir pabraukimai. Pagal jį jus galima rasti, o jį mato jūsų asmeninių pokalbių ir grupių dalyviai.',
 ];

@@ -28,5 +28,5 @@ return [
     'section_about' => 'À propos de vous',
     'section_location' => 'Lieu',
     'section_preferences' => 'Préférences',
-    'username_hint' => 'De 3 à 64 caractères : lettres latines, chiffres, points, traits d’union et tirets bas.',
+    'username_hint' => 'De 3 à 64 caractères : lettres latines, chiffres, points, traits d’union et tirets bas. On peut vous trouver grâce à lui, et les personnes de vos discussions privées et de vos groupes le voient.',
 ];

@@ -28,5 +28,5 @@ return [
     'section_about' => 'Sobre si',
     'section_location' => 'Localização',
     'section_preferences' => 'Preferências',
-    'username_hint' => 'De 3 a 64 caracteres: letras latinas, algarismos, pontos, hífenes e sublinhados.',
+    'username_hint' => 'De 3 a 64 caracteres: letras latinas, algarismos, pontos, hífenes e sublinhados. Outros podem encontrar-te por ele, e as pessoas das tuas conversas privadas e grupos podem vê-lo.',
 ];

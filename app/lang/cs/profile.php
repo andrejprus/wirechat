@@ -28,5 +28,5 @@ return [
     'section_about' => 'O vás',
     'section_location' => 'Poloha',
     'section_preferences' => 'Předvolby',
-    'username_hint' => '3 až 64 znaků: písmena bez diakritiky, číslice, tečky, spojovníky a podtržítka.',
+    'username_hint' => '3 až 64 znaků: písmena bez diakritiky, číslice, tečky, spojovníky a podtržítka. Lze vás podle něj vyhledat a vidí ho lidé v soukromých chatech a skupinách s vámi.',
 ];

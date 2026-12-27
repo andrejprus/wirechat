@@ -28,5 +28,5 @@ return [
     'section_about' => 'Hakkınızda',
     'section_location' => 'Konum',
     'section_preferences' => 'Tercihler',
-    'username_hint' => '3 ila 64 karakter: Latin harfleri, rakamlar, nokta, kısa çizgi ve alt çizgi.',
+    'username_hint' => '3 ila 64 karakter: Latin harfleri, rakamlar, nokta, kısa çizgi ve alt çizgi. Başkaları sizi bununla bulabilir; özel sohbetlerinizdeki ve gruplarınızdaki kişiler de görebilir.',
 ];

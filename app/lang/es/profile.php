@@ -28,5 +28,5 @@ return [
     'section_about' => 'Sobre ti',
     'section_location' => 'Ubicación',
     'section_preferences' => 'Preferencias',
-    'username_hint' => 'De 3 a 64 caracteres: letras latinas, números, puntos, guiones y guiones bajos.',
+    'username_hint' => 'De 3 a 64 caracteres: letras latinas, números, puntos, guiones y guiones bajos. Pueden encontrarte por él, y lo ven las personas de tus chats privados y grupos.',
 ];

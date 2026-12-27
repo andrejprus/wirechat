@@ -28,5 +28,5 @@ return [
     'section_about' => 'Par jums',
     'section_location' => 'Atrašanās vieta',
     'section_preferences' => 'Preferences',
-    'username_hint' => 'No 3 līdz 64 rakstzīmēm: latīņu burti, cipari, punkti, defises un pasvītras.',
+    'username_hint' => 'No 3 līdz 64 rakstzīmēm: latīņu burti, cipari, punkti, defises un pasvītras. Pēc tā jūs var atrast, un to redz cilvēki jūsu privātajās sarakstēs un grupās.',
 ];

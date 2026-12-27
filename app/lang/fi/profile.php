@@ -28,5 +28,5 @@ return [
     'section_about' => 'Tietoa sinusta',
     'section_location' => 'Sijainti',
     'section_preferences' => 'Asetukset',
-    'username_hint' => '3–64 merkkiä: kirjaimet a–z, numerot, pisteet, yhdysmerkit ja alaviivat.',
+    'username_hint' => '3–64 merkkiä: kirjaimet a–z, numerot, pisteet, yhdysmerkit ja alaviivat. Sinut voi löytää sen avulla, ja yksityiskeskustelujesi ja ryhmiesi jäsenet näkevät sen.',
 ];
