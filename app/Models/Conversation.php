@@ -686,6 +686,7 @@ class Conversation extends Model
             $request->approve($reviewedBy);
             $request->delete();
             $this->forgetLoadedMessageRequests();
+            rescue(fn () => app(MessageReceipts::class)->record($participant, null));
 
             return $participant->refresh();
         });
@@ -1116,6 +1117,8 @@ class Conversation extends Model
         // Nothing new since the last read: no writer is waiting for a tick.
         if ($participant?->update(['conversation_read_at' => now()])
             && ($before === null || $this->updated_at === null || $this->updated_at->gte($before))) {
+            // An install without the table must still mark as read.
+            rescue(fn () => app(MessageReceipts::class)->record($participant, $before));
             MessageDelivery::afterCommit($participant, fn () => app(MessageReceipts::class)->nudgeSenders($user, $before, $this->getKey()));
         }
     }

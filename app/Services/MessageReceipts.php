@@ -157,6 +157,123 @@ class MessageReceipts
             ->mapWithKeys(fn ($member) => [$member->conversation_id => $member->participantable])->all();
     }
 
+    /** Read times are offered for messages this recent. */
+    public const READ_TIME_DAYS = 7;
+
+    /** Groups larger than this have no list of who has seen a message. */
+    public const SEEN_BY_MEMBERS = 100;
+
+    /**
+     * Keeps when a member's read mark moved past new messages. The time cannot
+     * be found later, so it is recorded even where it is not shown.
+     *
+     * @param  Model  $participant  Whose mark moved, already saved.
+     */
+    public function record(Model $participant, ?CarbonInterface $before): void
+    {
+        $now = $participant->getAttribute('conversation_read_at');
+        $conversation = $participant->getAttribute('conversation_id');
+
+        if ($now === null) {
+            return;
+        }
+
+        $reads = fn () => $participant->getConnection()->table(Wirechat::formatTableName('reads'));
+        $new = Wirechat::messageModelClass()::withoutGlobalScopes()
+            ->where('conversation_id', $conversation)
+            ->where('participant_id', '!=', $participant->getKey())
+            ->when($before !== null, fn ($query) => $query->where('created_at', '>=', $before))
+            ->toBase();
+        // A request that was not accepted yet gives no "read".
+        $pending = (new (Wirechat::messageRequestModelClass()))->newQuery()
+            ->where('conversation_id', $conversation)
+            ->where('recipient_type', $participant->getAttribute('participantable_type'))
+            ->where('recipient_id', $participant->getAttribute('participantable_id'))
+            ->where('status', MessageRequestStatus::PENDING->value)
+            ->toBase();
+
+        // One statement, as reading a chat happens often.
+        $reads()->insertUsing(['participant_id', 'after_at', 'read_at'], $participant->getConnection()->query()
+            ->selectRaw('?, ?, ?', [
+                $participant->getKey(),
+                $before === null ? null : $participant->fromDateTime($before),
+                $participant->fromDateTime($now),
+            ])
+            ->whereExists($new)
+            ->whereNotExists($pending));
+
+        // Nothing runs on a schedule here: old rows go now and then as new ones arrive.
+        if (random_int(1, 50) === 1) {
+            $reads()->where('participant_id', $participant->getKey())->where('read_at', '<', now()->subDays(30))->delete();
+        }
+    }
+
+    /**
+     * Who has seen one of the viewer's own messages, and when. Read receipts
+     * work both ways: turned off on either side, that person is not listed.
+     * The caller makes sure the viewer wrote the message and may see it.
+     *
+     * @return list<array{member: Model, at: ?Carbon}> at is null when the message
+     *                                                  was read before times were kept.
+     */
+    public function readers(Model|Authenticatable $viewer, Model $message): array
+    {
+        $sent = $message->getAttribute('created_at');
+        $conversation = $message->getAttribute('conversation_id');
+
+        if ($sent === null || $sent->lt(now()->subDays(self::READ_TIME_DAYS)) || ! $this->sharesReads($viewer)) {
+            return [];
+        }
+
+        $members = Wirechat::participantModelClass()::query()
+            ->where('conversation_id', $conversation)
+            ->withoutParticipantable($viewer)
+            ->where('conversation_read_at', '>=', $sent)
+            ->with('participantable')
+            ->limit(self::SEEN_BY_MEMBERS)
+            ->get()
+            ->filter(fn (Model $member): bool => ($person = $member->getRelation('participantable')) instanceof Model
+                && $this->sharesReads($person) && ! $this->presence->blocks($person, $viewer));
+
+        if ($members->isEmpty()) {
+            return [];
+        }
+
+        $pending = (new (Wirechat::messageRequestModelClass()))->newQuery()
+            ->where('conversation_id', $conversation)
+            ->where('status', MessageRequestStatus::PENDING->value)
+            ->get(['recipient_type', 'recipient_id'])
+            ->map(fn (Model $request): string => $request->getAttribute('recipient_type').':'.$request->getAttribute('recipient_id'));
+
+        $times = $message->getConnection()->table(Wirechat::formatTableName('reads'))
+            ->whereIn('participant_id', $members->modelKeys())
+            ->where('read_at', '>=', $sent)
+            ->where(fn ($query) => $query->whereNull('after_at')->orWhere('after_at', '<=', $sent))
+            ->groupBy('participant_id')
+            ->selectRaw('participant_id, min(read_at) as read_at')
+            ->pluck('read_at', 'participant_id');
+
+        return $members
+            ->reject(fn (Model $member): bool => $pending->contains($member->getAttribute('participantable_type').':'.$member->getAttribute('participantable_id')))
+            ->map(fn (Model $member): array => [
+                'member' => $member->getRelation('participantable'),
+                'at' => isset($times[$member->getKey()])
+                    ? Wirechat::messageModel()->forceFill(['created_at' => $times[$member->getKey()]])->created_at
+                    : null,
+            ])
+            ->sortByDesc(fn (array $reader): int => $reader['at']?->getTimestamp() ?? 0)
+            ->values()->all();
+    }
+
+    private function sharesReads(Model|Authenticatable $person): bool
+    {
+        return ! Wirechat::settingModelClass()::query()
+            ->where('owner_type', $person->getMorphClass())
+            ->where('owner_id', $person->getKey())
+            ->whereRaw("json_extract(data, '$.read_receipts_enabled') = 0")
+            ->exists();
+    }
+
     /** @param  array{delivered: ?Carbon, read: ?Carbon}|null  $mark */
     public static function state(?array $mark, ?CarbonInterface $sent): string
     {
