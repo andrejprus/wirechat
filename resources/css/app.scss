@@ -96,6 +96,18 @@
         @apply rounded-md p-1 text-lg leading-none hover:bg-zinc-100 dark:hover:bg-zinc-800;
     }
 
+    /* The row of reactions grows into the whole set each time the picker opens. */
+    @media (prefers-reduced-motion: no-preference) {
+        dialog[open] .wc-reaction-grid {
+            animation: wc-grow-grid 260ms ease-out;
+        }
+    }
+
+    @keyframes wc-grow-grid {
+        from { max-height: 3.75rem; overflow: hidden; }
+        to { max-height: 50vh; }
+    }
+
     /* A reaction that was just left bounces once. */
     @media (prefers-reduced-motion: no-preference) {
         .wc-pop {
