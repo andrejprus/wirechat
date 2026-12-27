@@ -76,4 +76,5 @@ return [
     'cannot_load_more_links' => 'Nemáte oprávnenie načítať ďalšie odkazy s pozvánkou do skupiny.',
     'cannot_view_links' => 'Nemáte oprávnenie zobrazovať odkazy s pozvánkou do skupiny.',
     'panel_not_found' => 'Panel sa nenašiel.',
+    'cannot_message_yourself' => 'Nemôžete písať sami sebe.',
 ];

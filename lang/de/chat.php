@@ -6,6 +6,7 @@ return [
      * Chat
      *------------------------*/
     'labels' => [
+        'self_read_only' => 'Gespeicherte Nachrichten dient nur als Ablage: Leiten Sie Nachrichten hierher weiter, um sie zu behalten.',
         'only_admins_can_send' => 'Nur Admins können Nachrichten senden',
         'video_unsupported' => 'Dein Browser unterstützt kein HTML5-Video',
         'validation_error' => 'Validierungsfehler: :error',

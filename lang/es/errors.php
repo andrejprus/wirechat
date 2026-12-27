@@ -76,4 +76,5 @@ return [
     'cannot_load_more_links' => 'No tienes permiso para cargar más enlaces de invitación del grupo.',
     'cannot_view_links' => 'No tienes permiso para ver los enlaces de invitación del grupo.',
     'panel_not_found' => 'No se ha encontrado el panel.',
+    'cannot_message_yourself' => 'No puedes escribirte a ti mismo.',
 ];

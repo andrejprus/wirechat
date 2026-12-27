@@ -2,6 +2,7 @@
 
 return [
     'labels' => [
+        'self_read_only' => 'Saglabātās ziņas ir krātuve: pārsūtiet šurp ziņas, kuras vēlaties paturēt.',
         'only_admins_can_send' => 'Ziņas var sūtīt tikai administratori',
         'video_unsupported' => 'Tava pārlūkprogramma neatbalsta HTML5 video.',
         'validation_error' => 'Datu pārbaudes kļūda: :error',

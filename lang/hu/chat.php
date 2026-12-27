@@ -2,6 +2,7 @@
 
 return [
     'labels' => [
+        'self_read_only' => 'A Mentett üzenetek tárhely: továbbítsa ide a megőrizni kívánt üzeneteket.',
         'only_admins_can_send' => 'Csak az adminisztrátorok küldhetnek üzenetet',
         'video_unsupported' => 'A böngésződ nem támogatja a HTML5-videókat.',
         'validation_error' => 'Érvényesítési hiba: :error',

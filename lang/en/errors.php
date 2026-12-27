@@ -76,4 +76,5 @@ return [
     'cannot_load_more_links' => 'You do not have permission to load more group invite links',
     'cannot_view_links' => 'You do not have permission to view group invite links',
     'panel_not_found' => 'Panel not found.',
+    'cannot_message_yourself' => 'You cannot write to yourself.',
 ];

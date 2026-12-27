@@ -35,6 +35,8 @@ trait ResolvesPanelSearchResults
         return collect($this->panel()->searchUsers($this->search)->collection)
             ->map(fn ($resource) => $resource->resource ?? null)
             ->filter(fn ($model) => $model instanceof Model)
+            // Nobody offers themselves where nobody writes to themselves.
+            ->reject(fn (Model $model): bool => ! $this->panel()->hasSelfMessaging() && $model->is(auth()->user()))
             ->values();
     }
 }

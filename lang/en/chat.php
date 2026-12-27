@@ -6,6 +6,7 @@ return [
      * Chat
      *------------------------*/
     'labels' => [
+        'self_read_only' => 'Saved Messages is storage: forward messages here to keep them.',
         'only_admins_can_send' => 'Only admins can send messages',
         'video_unsupported' => 'your browser does not support html5 video',
         'validation_error' => 'Validation error: :error',

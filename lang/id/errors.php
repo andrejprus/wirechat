@@ -76,4 +76,5 @@ return [
     'cannot_load_more_links' => 'Anda tidak memiliki izin untuk memuat lebih banyak tautan undangan grup.',
     'cannot_view_links' => 'Anda tidak memiliki izin untuk melihat tautan undangan grup.',
     'panel_not_found' => 'Panel tidak ditemukan.',
+    'cannot_message_yourself' => 'Anda tidak dapat menulis kepada diri sendiri.',
 ];

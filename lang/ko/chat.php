@@ -2,6 +2,7 @@
 
 return [
     'labels' => [
+        'self_read_only' => '저장한 메시지는 보관함입니다. 보관할 메시지를 여기로 전달하세요.',
         'only_admins_can_send' => '관리자만 메시지를 보낼 수 있습니다',
         'video_unsupported' => '사용 중인 브라우저는 HTML5 동영상을 지원하지 않습니다',
         'validation_error' => '입력 오류: :error',

@@ -167,7 +167,9 @@ class Forward extends ModalComponent
         foreach ($this->selected as $target) {
             try {
                 $conversation = $this->conversationFor($target, $sources);
-                $messages = $conversation ? $forwarder->send(auth()->user(), $conversation, $this->panel(), $sources, $captions, $this->hideName, $this->comment) : null;
+                // A comment is writing: it does not go into storage nobody writes in.
+                $comment = $conversation?->isSelf() && ! $this->panel()->hasSelfMessaging() ? '' : $this->comment;
+                $messages = $conversation ? $forwarder->send(auth()->user(), $conversation, $this->panel(), $sources, $captions, $this->hideName, $comment) : null;
                 if ($messages !== null) {
                     $sent++;
                     if ($conversation->is($this->conversation)) {
@@ -201,7 +203,7 @@ class Forward extends ModalComponent
         $user = auth()->user();
 
         if ($target['type'] === 'self') {
-            return $user->createConversationWith($user);
+            return $user->savedMessagesConversation();
         }
 
         if ($target['type'] === 'chat') {

@@ -2,6 +2,7 @@
 
 return [
     'labels' => [
+        'self_read_only' => 'Mesajele salvate sunt doar pentru păstrare: redirecționați aici mesajele pe care vreți să le păstrați.',
         'only_admins_can_send' => 'Doar administratorii pot trimite mesaje',
         'video_unsupported' => 'Browserul tău nu acceptă redarea video HTML5.',
         'validation_error' => 'Eroare de validare: :error',

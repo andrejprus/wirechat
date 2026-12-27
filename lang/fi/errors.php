@@ -76,4 +76,5 @@ return [
     'cannot_load_more_links' => 'Sinulla ei ole oikeutta ladata lisää ryhmän kutsulinkkejä.',
     'cannot_view_links' => 'Sinulla ei ole oikeutta nähdä ryhmän kutsulinkkejä.',
     'panel_not_found' => 'Paneelia ei löytynyt.',
+    'cannot_message_yourself' => 'Et voi kirjoittaa itsellesi.',
 ];

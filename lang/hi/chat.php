@@ -2,6 +2,7 @@
 
 return [
     'labels' => [
+        'self_read_only' => 'सहेजे गए संदेश केवल भंडार है: रखने के लिए संदेश यहाँ अग्रेषित करें।',
         'only_admins_can_send' => 'सिर्फ़ एडमिन संदेश भेज सकते हैं',
         'video_unsupported' => 'आपका ब्राउज़र HTML5 वीडियो का समर्थन नहीं करता',
         'validation_error' => 'जाँच में त्रुटि: :error',

@@ -42,7 +42,7 @@ final readonly class Conversations
                     $key = "self/{$id}";
                     Carbon::setTestNow($this->opening($key));
                     $user = $this->users[$id];
-                    $chat = $user->createConversationWith($user);
+                    $chat = $user->savedMessagesConversation();
                     $this->requireNew($chat, $key);
                     $results[$key] = $this->remember($chat, $key, [$id], $this->graph->directory->topics($id)[0]);
                 }

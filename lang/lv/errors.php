@@ -76,4 +76,5 @@ return [
     'cannot_load_more_links' => 'Tev nav atļaujas ielādēt vēl citas grupas uzaicinājuma saites.',
     'cannot_view_links' => 'Tev nav atļaujas skatīt grupas uzaicinājuma saites.',
     'panel_not_found' => 'Panelis nav atrasts.',
+    'cannot_message_yourself' => 'Jūs nevarat rakstīt sev.',
 ];

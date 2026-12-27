@@ -2,6 +2,7 @@
 
 return [
     'labels' => [
+        'self_read_only' => 'Tallennetut viestit on säilytyspaikka: välitä tänne viestit, jotka haluat säilyttää.',
         'only_admins_can_send' => 'Vain ylläpitäjät voivat lähettää viestejä',
         'video_unsupported' => 'Selaimesi ei tue HTML5-videoita.',
         'validation_error' => 'Tarkistusvirhe: :error',

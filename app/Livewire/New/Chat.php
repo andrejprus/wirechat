@@ -108,6 +108,7 @@ class Chat extends ModalComponent
             ->map(fn ($resource) => $resource->resource ?? null)
             ->filter(fn ($model) => $model instanceof Model)
             ->filter(fn (Model $model): bool => $auth->canSendMessageTo($model))
+            ->reject(fn (Model $model): bool => ! $this->panel()->hasSelfMessaging() && $model->is($auth))
             ->values();
     }
 

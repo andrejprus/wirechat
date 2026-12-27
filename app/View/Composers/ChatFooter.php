@@ -44,6 +44,7 @@ class ChatFooter extends Composer
             'uploadOptions' => $this->uploadOptions($panel),
             'recorderOptions' => $this->recorderOptions($panel),
             'canCompose' => ! $component->canRespondToMessageRequest && $component->postingAllowed,
+            'selfReadOnly' => $component->conversation->isSelf() && ! $panel->hasSelfMessaging(),
         ];
     }
 

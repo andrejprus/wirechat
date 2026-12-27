@@ -76,4 +76,5 @@ return [
     'cannot_load_more_links' => 'Je hebt geen toestemming om meer uitnodigingslinks van de groep te laden.',
     'cannot_view_links' => 'Je hebt geen toestemming om de uitnodigingslinks van de groep te bekijken.',
     'panel_not_found' => 'Het paneel is niet gevonden.',
+    'cannot_message_yourself' => 'Je kunt niet aan jezelf schrijven.',
 ];

@@ -2,6 +2,7 @@
 
 return [
     'labels' => [
+        'self_read_only' => 'Gemte beskeder er til opbevaring: videresend beskeder hertil for at beholde dem.',
         'only_admins_can_send' => 'Kun administratorer kan sende beskeder',
         'video_unsupported' => 'Din browser understøtter ikke HTML5-video.',
         'validation_error' => 'Valideringsfejl: :error',

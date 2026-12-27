@@ -76,4 +76,5 @@ return [
     'cannot_load_more_links' => 'Nu ai permisiunea de a încărca mai multe linkuri de invitație ale grupului.',
     'cannot_view_links' => 'Nu ai permisiunea de a vedea linkurile de invitație ale grupului.',
     'panel_not_found' => 'Nu s-a găsit panoul.',
+    'cannot_message_yourself' => 'Nu vă puteți scrie singur.',
 ];

@@ -2,6 +2,7 @@
 
 return [
     'labels' => [
+        'self_read_only' => '收藏夹仅用于保存：将消息转发到这里即可保留。',
         'only_admins_can_send' => '仅管理员可发送消息',
         'video_unsupported' => '你的浏览器不支持 HTML5 视频',
         'validation_error' => '验证失败：:error',

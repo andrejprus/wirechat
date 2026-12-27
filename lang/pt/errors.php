@@ -76,4 +76,5 @@ return [
     'cannot_load_more_links' => 'Não tens permissão para carregar mais ligações de convite do grupo.',
     'cannot_view_links' => 'Não tens permissão para ver as ligações de convite do grupo.',
     'panel_not_found' => 'Não foi encontrado o painel.',
+    'cannot_message_yourself' => 'Não pode escrever para si mesmo.',
 ];

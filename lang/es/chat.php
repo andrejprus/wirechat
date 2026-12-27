@@ -2,6 +2,7 @@
 
 return [
     'labels' => [
+        'self_read_only' => 'Mensajes guardados es un almacén: reenvía aquí los mensajes que quieras conservar.',
         'only_admins_can_send' => 'Solo los administradores pueden enviar mensajes',
         'video_unsupported' => 'Tu navegador no admite vídeos HTML5.',
         'validation_error' => 'Error de validación: :error',

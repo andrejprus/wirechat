@@ -2,6 +2,7 @@
 
 return [
     'labels' => [
+        'self_read_only' => 'Tin nhắn đã lưu chỉ để lưu trữ: chuyển tiếp tin nhắn vào đây để giữ lại.',
         'only_admins_can_send' => 'Chỉ quản trị viên mới có thể gửi tin nhắn',
         'video_unsupported' => 'Trình duyệt của bạn không hỗ trợ video HTML5',
         'validation_error' => 'Lỗi xác thực dữ liệu: :error',

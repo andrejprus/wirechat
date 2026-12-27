@@ -6,6 +6,7 @@ return [
      * Chat
      *------------------------*/
     'labels' => [
+        'self_read_only' => 'Kayıtlı Mesajlar yalnızca saklama içindir: saklamak istediğiniz mesajları buraya iletin.',
         'only_admins_can_send' => 'Yalnızca yöneticiler mesaj gönderebilir',
         'video_unsupported' => 'tarayıcınız HTML5 videoyu desteklemiyor',
         'validation_error' => 'Doğrulama hatası: :error',

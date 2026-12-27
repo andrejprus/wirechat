@@ -44,6 +44,8 @@ class MessageList extends Composer
         $context['deletesBoth'] = $list['deleteForBothEnabled'] && ($data['isPrivate'] ?? $conversation->isPrivate());
         $context['deletesPeer'] = $context['deletesBoth'] && $conversation->allowsDeletingPeerMessages($auth);
         $context['pins'] = $component->pinState;
+        // Storage nobody writes in: nothing to reply with there.
+        $context['readOnlyStorage'] = $conversation->isSelf() && ! $panel->hasSelfMessaging();
 
         $rows = [];
         $links = [];
@@ -188,7 +190,7 @@ class MessageList extends Composer
         $canUse = $authIsAdmin || ($isGroup
             ? (bool) $context['conversation']->group?->allowsMembersToSendMessages()
             : $context['authParticipant'] !== null);
-        $canReply = $canUse && $context['replyEnabled'];
+        $canReply = $canUse && $context['replyEnabled'] && ! $context['readOnlyStorage'];
         $quote = $parent && $context['quoteEnabled'] ? $message->quote() : null;
         $canDeleteForEveryone = $canUse && $context['deleteEnabled']
             && ($message->ownedBy($auth) || ($authIsAdmin && $isGroup) || $context['deletesPeer']);

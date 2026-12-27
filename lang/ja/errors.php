@@ -76,4 +76,5 @@ return [
     'cannot_load_more_links' => 'グループの招待リンクをさらに読み込む権限がありません。',
     'cannot_view_links' => 'グループの招待リンクを表示する権限がありません。',
     'panel_not_found' => 'パネルが見つかりません。',
+    'cannot_message_yourself' => '自分自身にメッセージは送れません。',
 ];

@@ -2,6 +2,7 @@
 
 return [
     'labels' => [
+        'self_read_only' => 'Uložené správy slúžia na ukladanie: preposielajte sem správy, ktoré chcete uchovať.',
         'only_admins_can_send' => 'Správy môžu posielať iba správcovia',
         'video_unsupported' => 'Váš prehliadač nepodporuje prehrávanie videa HTML5.',
         'validation_error' => 'Chyba pri overovaní údajov: :error',

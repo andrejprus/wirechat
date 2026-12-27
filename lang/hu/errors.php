@@ -76,4 +76,5 @@ return [
     'cannot_load_more_links' => 'Nincs jogosultságod a csoport további meghívólinkjeinek betöltéséhez.',
     'cannot_view_links' => 'Nincs jogosultságod a csoport meghívólinkjeinek megtekintéséhez.',
     'panel_not_found' => 'A panel nem található.',
+    'cannot_message_yourself' => 'Nem írhat saját magának.',
 ];

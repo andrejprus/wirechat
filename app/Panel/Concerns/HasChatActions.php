@@ -28,6 +28,24 @@ trait HasChatActions
 
     protected array|Closure $deleteChatActionIconAttributes = [];
 
+    protected bool|Closure $selfMessaging = true;
+
+    /**
+     * Whether people may start and write a chat with themselves. Turned off, the
+     * chat with yourself is only storage: what is forwarded there is kept.
+     */
+    public function selfMessaging(bool|Closure $condition = true): static
+    {
+        $this->selfMessaging = $condition;
+
+        return $this;
+    }
+
+    public function hasSelfMessaging(): bool
+    {
+        return (bool) $this->evaluate($this->selfMessaging);
+    }
+
     public function createChatAction(
         bool|Closure $condition = true,
         string|Htmlable|Closure|null $icon = null,

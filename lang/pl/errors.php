@@ -76,4 +76,5 @@ return [
     'cannot_load_more_links' => 'Nie masz uprawnień do wczytania kolejnych linków z zaproszeniami do grupy.',
     'cannot_view_links' => 'Nie masz uprawnień do przeglądania linków z zaproszeniami do grupy.',
     'panel_not_found' => 'Nie znaleziono panelu.',
+    'cannot_message_yourself' => 'Nie możesz pisać do siebie.',
 ];

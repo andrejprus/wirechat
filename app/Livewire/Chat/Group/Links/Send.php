@@ -271,7 +271,7 @@ class Send extends ModalComponent
 
     protected function canReceiveInviteLink(Model $model, bool $shouldAbort = false): bool
     {
-        if (! auth()->user()->canSendMessageTo($model)) {
+        if (! auth()->user()->canSendMessageTo($model) || (! $this->panel()->hasSelfMessaging() && $model->is(auth()->user()))) {
             abort_if($shouldAbort, 403, __('wirechat::errors.cannot_message_user'));
 
             return false;

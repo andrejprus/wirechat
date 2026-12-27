@@ -43,6 +43,8 @@ class ChatPanelProvider extends TestPanelProvider
                 return $users->get();
             })
             ->createChatAction()
+            // Nobody writes to themselves; forwarding to Saved Messages still stores.
+            ->selfMessaging(false)
             ->createGroupAction()
             ->attachments()
             // 50 MB. config/livewire.php raises the temporary upload rule to match.

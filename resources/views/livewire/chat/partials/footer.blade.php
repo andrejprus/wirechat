@@ -36,6 +36,11 @@
             class="dark:bg-[var(--wc-dark-secondary)]  bg-[var(--wc-light-secondary)] w-full text-center text-gray-600 dark:text-gray-200 justify-center text-sm flex py-4 ">
             {{ __('wirechat::chat.labels.only_admins_can_send') }}
         </div>
+    @elseif (! $canCompose && $selfReadOnly)
+        <div dusk="self-read-only"
+            class="dark:bg-[var(--wc-dark-secondary)] bg-[var(--wc-light-secondary)] w-full px-4 text-center text-gray-600 dark:text-gray-200 justify-center text-sm flex py-4">
+            {{ __('wirechat::chat.labels.self_read_only') }}
+        </div>
     @elseif (! $canCompose)
         <div
             class="dark:bg-[var(--wc-dark-secondary)] bg-[var(--wc-light-secondary)] w-full text-center text-gray-600 dark:text-gray-200 justify-center text-sm flex py-4">

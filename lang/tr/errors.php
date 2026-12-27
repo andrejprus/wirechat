@@ -76,4 +76,5 @@ return [
     'cannot_load_more_links' => 'Daha fazla grup davet bağlantısı yükleme izniniz yok',
     'cannot_view_links' => 'Grup davet bağlantılarını görüntüleme izniniz yok',
     'panel_not_found' => 'Panel bulunamadı.',
+    'cannot_message_yourself' => 'Kendinize mesaj yazamazsınız.',
 ];
