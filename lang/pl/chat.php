@@ -884,6 +884,17 @@ return [
         'cancel' => 'Anuluj',
     ],
 
+    'mute' => [
+        'mute' => 'Wycisz powiadomienia',
+        'unmute' => 'Włącz powiadomienia',
+        'muted' => 'Wyciszono',
+        'mentions' => 'Wzmianki o tobie nadal powiadamiają.',
+        'hour' => 'Na 1 godzinę',
+        'hours' => 'Na 8 godzin',
+        'week' => 'Na 1 tydzień',
+        'forever' => 'Dopóki nie włączę',
+    ],
+
     'history' => [
         'unread' => 'Nieprzeczytane wiadomości',
         'first_unread' => 'Pierwsza nieprzeczytana wiadomość',

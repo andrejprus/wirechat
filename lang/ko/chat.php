@@ -903,6 +903,17 @@ return [
         'cancel' => '취소',
     ],
 
+    'mute' => [
+        'mute' => '알림 끄기',
+        'unmute' => '알림 켜기',
+        'muted' => '알림 꺼짐',
+        'mentions' => '나를 언급하면 계속 알려 드립니다.',
+        'hour' => '1시간 동안',
+        'hours' => '8시간 동안',
+        'week' => '1주 동안',
+        'forever' => '다시 켤 때까지',
+    ],
+
     'history' => [
         'unread' => '읽지 않은 메시지',
         'first_unread' => '첫 번째 읽지 않은 메시지',

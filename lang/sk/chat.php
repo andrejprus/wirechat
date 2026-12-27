@@ -884,6 +884,17 @@ return [
         'cancel' => 'Zrušiť',
     ],
 
+    'mute' => [
+        'mute' => 'Stlmiť upozornenia',
+        'unmute' => 'Zapnúť upozornenia',
+        'muted' => 'Stlmené',
+        'mentions' => 'Na zmienky o vás budete upozornení aj tak.',
+        'hour' => 'Na 1 hodinu',
+        'hours' => 'Na 8 hodín',
+        'week' => 'Na 1 týždeň',
+        'forever' => 'Kým ich nezapnem',
+    ],
+
     'history' => [
         'unread' => 'Neprečítané správy',
         'first_unread' => 'Prvá neprečítaná správa',

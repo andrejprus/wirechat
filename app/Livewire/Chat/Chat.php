@@ -75,6 +75,7 @@ use Wirechat\Wirechat\Support\ImageMetadata;
 use Wirechat\Wirechat\Support\Mentions;
 use Wirechat\Wirechat\Support\MessageDelivery;
 use Wirechat\Wirechat\Support\MessageWindow;
+use Wirechat\Wirechat\Support\Mute;
 use Wirechat\Wirechat\View\Composers\ChatFooter;
 use Wirechat\Wirechat\View\Composers\ComponentViewData;
 
@@ -630,6 +631,28 @@ class Chat extends Component
                 Chats::class => ['chat-deleted',  [$this->conversation->id]],
             ]
         );
+    }
+
+    public function muteConversation(mixed $duration): void
+    {
+        abort_unless(in_array($duration, Mute::DURATIONS, true), 422);
+
+        $this->setMute($duration);
+    }
+
+    public function unmuteConversation(): void
+    {
+        $this->setMute(null);
+    }
+
+    private function setMute(?string $duration): void
+    {
+        abort_unless(auth()->check() && $this->canStillRead(), 403);
+        abort_unless($this->authParticipant !== null && ! $this->conversation->isSelf()
+            && ! ($this->conversation->isPrivate() && $this->conversation->hasActiveMessageRequest()), 403);
+
+        Mute::set($this->authParticipant, $duration);
+        $this->dispatch('refresh')->to(Chats::class);
     }
 
     /**

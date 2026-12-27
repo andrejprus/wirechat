@@ -5,6 +5,7 @@ namespace Wirechat\Wirechat\Livewire\Concerns;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Support\Access;
+use Wirechat\Wirechat\Support\Mute;
 
 /**
  * What the menu of a listed chat offers and does. Ids come from the browser, so
@@ -23,6 +24,27 @@ trait ChatRowActions
     public function markChatRead(mixed $id): void
     {
         $this->chatFor($id, 'read')->markAsRead();
+        $this->refreshLoadedChats();
+    }
+
+    public function muteChat(mixed $id, mixed $duration): void
+    {
+        abort_unless(in_array($duration, Mute::DURATIONS, true), 422);
+
+        $this->setMute($this->chatFor($id, 'mute'), $duration);
+    }
+
+    public function unmuteChat(mixed $id): void
+    {
+        $this->setMute($this->chatFor($id, 'unmute'), null);
+    }
+
+    private function setMute(Conversation $chat, ?string $duration): void
+    {
+        $participant = $chat->participant($this->auth);
+        abort_if($participant === null, 403);
+
+        Mute::set($participant, $duration);
         $this->refreshLoadedChats();
     }
 
@@ -73,12 +95,17 @@ trait ChatRowActions
         $panel = $this->panel();
         // A request that waits for an answer is neither cleared nor deleted.
         $own = ! $chat->isGroup() && ! $chat->hasActiveMessageRequest();
+        // Nothing to mute in a chat with oneself or while a request waits.
+        $member = $chat->isSelf() || ($chat->isPrivate() && $chat->hasActiveMessageRequest()) ? null : $chat->participant($this->auth);
+        $muted = $member !== null && Mute::active($member->muted_until);
 
         return array_keys(array_filter([
             'open' => true,
             'read' => $panel->hasUnreadIndicator() && $this->auth->getUnreadCount($chat) > 0,
             'search' => $panel->hasMessageSearch(),
             'info' => $chat->isGroup() || ! $chat->hasActiveMessageRequest(),
+            'mute' => $member !== null && ! $muted,
+            'unmute' => $muted,
             'clear' => $own && $panel->hasClearChatAction(),
             'delete' => $own && $panel->hasDeleteChatAction(),
             'leave' => $chat->isGroup() && ! $this->auth->isOwnerOf($chat),

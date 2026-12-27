@@ -10,6 +10,7 @@ use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Queries\RecordingPreviews;
 use Wirechat\Wirechat\Services\MessageReceipts;
 use Wirechat\Wirechat\Support\Enums\UnreadIndicatorType;
+use Wirechat\Wirechat\Support\Mute;
 
 /**
  * One row per conversation for the rows fragment and published lists.
@@ -55,6 +56,7 @@ class ConversationList extends Composer
                 $chat->unread_messages_count ?? null, $chat->has_unread_messages ?? null,
                 $group ? $group->name : $receiver?->wirechat_name,
                 $group ? $group->coverImageUrl('small', $panel) : $receiver?->wirechat_avatar_url,
+                Mute::active($chat->getAttribute('viewer_muted_until')),
                 $message?->getKey(), $message?->body, $message?->isAttachment(), $message?->belongsToAuth(),
                 $labels[$chat->getKey()] ?? null,
                 $group ? $message?->sendable?->wirechat_name : null, $message ? self::previewTime($message->created_at) : null,
@@ -124,6 +126,7 @@ class ConversationList extends Composer
                     default => $component->auth,
                 },
                 'lastMessage' => $lastMessage,
+                'muted' => Mute::active($conversation->getAttribute('viewer_muted_until')),
                 'showOnline' => $presence && $conversation->isPrivate(),
                 'showTyping' => $typing && ! $conversation->isSelfConversation(),
                 'attachmentLabel' => $labels[$conversation->getKey()] ?? null,

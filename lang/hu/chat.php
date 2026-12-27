@@ -884,6 +884,17 @@ return [
         'cancel' => 'Mégse',
     ],
 
+    'mute' => [
+        'mute' => 'Értesítések némítása',
+        'unmute' => 'Némítás feloldása',
+        'muted' => 'Némítva',
+        'mentions' => 'Az Ön említéseiről továbbra is értesítést kap.',
+        'hour' => '1 órára',
+        'hours' => '8 órára',
+        'week' => '1 hétre',
+        'forever' => 'Amíg be nem kapcsolom',
+    ],
+
     'history' => [
         'unread' => 'Olvasatlan üzenetek',
         'first_unread' => 'Első olvasatlan üzenet',

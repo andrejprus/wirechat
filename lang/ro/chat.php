@@ -884,6 +884,17 @@ return [
         'cancel' => 'Anulează',
     ],
 
+    'mute' => [
+        'mute' => 'Dezactivează notificările',
+        'unmute' => 'Activează notificările',
+        'muted' => 'Notificări dezactivate',
+        'mentions' => 'Mențiunile despre tine notifică în continuare.',
+        'hour' => 'Timp de 1 oră',
+        'hours' => 'Timp de 8 ore',
+        'week' => 'Timp de 1 săptămână',
+        'forever' => 'Până le activez',
+    ],
+
     'history' => [
         'unread' => 'Mesaje necitite',
         'first_unread' => 'Primul mesaj necitit',

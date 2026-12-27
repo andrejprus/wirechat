@@ -884,6 +884,17 @@ return [
         'cancel' => 'Atcelt',
     ],
 
+    'mute' => [
+        'mute' => 'Izslēgt paziņojumu skaņu',
+        'unmute' => 'Ieslēgt paziņojumus',
+        'muted' => 'Izslēgti',
+        'mentions' => 'Par jūsu pieminēšanu joprojām paziņos.',
+        'hour' => 'Uz 1 stundu',
+        'hours' => 'Uz 8 stundām',
+        'week' => 'Uz 1 nedēļu',
+        'forever' => 'Līdz ieslēgšu',
+    ],
+
     'history' => [
         'unread' => 'Nelasītās ziņas',
         'first_unread' => 'Pirmais nelasītais ziņojums',

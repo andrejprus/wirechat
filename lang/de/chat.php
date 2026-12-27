@@ -935,6 +935,17 @@ return [
         'cancel' => 'Abbrechen',
     ],
 
+    'mute' => [
+        'mute' => 'Benachrichtigungen stummschalten',
+        'unmute' => 'Benachrichtigungen einschalten',
+        'muted' => 'Stummgeschaltet',
+        'mentions' => 'Erwähnungen von dir werden weiterhin gemeldet.',
+        'hour' => 'Für 1 Stunde',
+        'hours' => 'Für 8 Stunden',
+        'week' => 'Für 1 Woche',
+        'forever' => 'Bis ich sie wieder einschalte',
+    ],
+
     'history' => [
         'unread' => 'Ungelesene Nachrichten',
         'first_unread' => 'Erste ungelesene Nachricht',

@@ -894,6 +894,17 @@ return [
         'cancel' => 'Annuller',
     ],
 
+    'mute' => [
+        'mute' => 'Slå notifikationer fra',
+        'unmute' => 'Slå notifikationer til',
+        'muted' => 'Notifikationer er slået fra',
+        'mentions' => 'Omtaler af dig giver stadig besked.',
+        'hour' => 'I 1 time',
+        'hours' => 'I 8 timer',
+        'week' => 'I 1 uge',
+        'forever' => 'Indtil jeg slår dem til',
+    ],
+
     'history' => [
         'unread' => 'Ulæste beskeder',
         'first_unread' => 'Første ulæste besked',

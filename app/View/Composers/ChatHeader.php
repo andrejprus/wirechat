@@ -5,6 +5,7 @@ namespace Wirechat\Wirechat\View\Composers;
 use Livewire\Component;
 use Wirechat\Wirechat\Livewire\Chat\Chat;
 use Wirechat\Wirechat\Support\Access;
+use Wirechat\Wirechat\Support\Mute;
 
 /**
  * livewire.chat.partials.header.
@@ -32,6 +33,8 @@ class ChatHeader extends Composer
             ? $group->pendingJoinRequestSummary()
             : [0, 0];
 
+        $hasActiveMessageRequest = $hasMessageRequests && $conversation->isPrivate() && $conversation->hasActiveMessageRequest();
+
         return [
             'group' => $group,
             'canReviewJoinRequests' => $canReviewJoinRequests,
@@ -39,9 +42,11 @@ class ChatHeader extends Composer
             'latestJoinRequestId' => $latestId,
             'ownsGroup' => $conversation->isGroup() && auth()->user()?->isOwnerOf($conversation),
             'hasMessageRequests' => $hasMessageRequests,
-            'hasActiveMessageRequest' => $hasMessageRequests && $conversation->isPrivate() && $conversation->hasActiveMessageRequest(),
+            'hasActiveMessageRequest' => $hasActiveMessageRequest,
             'conversationActionId' => (string) $conversation->id,
             'chatsRoute' => $panel->chatsRouteIfRegistered(),
+            'canMute' => $participant !== null && ! $conversation->isSelf() && ! $hasActiveMessageRequest,
+            'muted' => $participant !== null && Mute::active($participant->muted_until),
         ];
     }
 }

@@ -894,6 +894,17 @@ return [
         'cancel' => 'Avbryt',
     ],
 
+    'mute' => [
+        'mute' => 'Stäng av aviseringar',
+        'unmute' => 'Slå på aviseringar',
+        'muted' => 'Tystad',
+        'mentions' => 'Omnämnanden av dig aviseras ändå.',
+        'hour' => 'I 1 timme',
+        'hours' => 'I 8 timmar',
+        'week' => 'I 1 vecka',
+        'forever' => 'Tills jag slår på dem',
+    ],
+
     'history' => [
         'unread' => 'Olästa meddelanden',
         'first_unread' => 'Första olästa meddelandet',

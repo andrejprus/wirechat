@@ -935,6 +935,17 @@ return [
         'cancel' => 'Cancel',
     ],
 
+    'mute' => [
+        'mute' => 'Mute notifications',
+        'unmute' => 'Unmute notifications',
+        'muted' => 'Muted',
+        'mentions' => 'Mentions of you still notify.',
+        'hour' => 'For 1 hour',
+        'hours' => 'For 8 hours',
+        'week' => 'For 1 week',
+        'forever' => 'Until I turn it on',
+    ],
+
     'history' => [
         'unread' => 'Unread messages',
         'first_unread' => 'First unread message',

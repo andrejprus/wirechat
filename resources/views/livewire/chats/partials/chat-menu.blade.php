@@ -13,10 +13,24 @@
                     <button type="button" role="menuitem" dusk="chat-menu-{{ $action }}" x-show="has(@js($action))" x-on:click="run(@js($action))"
                         class="wc-dropdown-item min-h-10 pointer-coarse:min-h-11">{{ __('wirechat::chat.'.$label) }}</button>
                 @endforeach
+                <button type="button" role="menuitem" dusk="chat-menu-mute" x-show="has('mute')" x-on:click="ask('mute')"
+                    class="wc-dropdown-item min-h-10 pointer-coarse:min-h-11">{{ __('wirechat::chat.mute.mute') }}</button>
+                <button type="button" role="menuitem" dusk="chat-menu-unmute" x-show="has('unmute')" x-on:click="run('unmute')"
+                    class="wc-dropdown-item min-h-10 pointer-coarse:min-h-11">{{ __('wirechat::chat.mute.unmute') }}</button>
                 @foreach (['clear' => 'actions.clear_chat.label', 'delete' => 'actions.delete_chat.label', 'leave' => 'actions.exit_group.label'] as $action => $label)
                     <button type="button" role="menuitem" dusk="chat-menu-{{ $action }}" x-show="has(@js($action))" x-on:click="ask(@js($action))"
                         class="wc-dropdown-item min-h-10 pointer-coarse:min-h-11 !text-red-700 dark:!text-red-400">{{ __('wirechat::chat.'.$label) }}</button>
                 @endforeach
+            </div>
+
+            <div x-show="confirming === 'mute'" class="flex w-64 flex-col">
+                <p class="px-2 py-2 text-sm text-zinc-700 dark:text-zinc-200">{{ __('wirechat::chat.mute.mentions') }}</p>
+                @foreach (\Wirechat\Wirechat\Support\Mute::DURATIONS as $duration)
+                    <button type="button" role="menuitem" dusk="chat-menu-mute-{{ $duration }}" x-on:click="run('mute', @js($duration))"
+                        class="wc-dropdown-item min-h-10 pointer-coarse:min-h-11">{{ __('wirechat::chat.mute.'.$duration) }}</button>
+                @endforeach
+                <button type="button" role="menuitem" x-on:click="close()"
+                    class="wc-dropdown-item min-h-10 pointer-coarse:min-h-11">{{ __('wirechat::chat.chat_menu.cancel') }}</button>
             </div>
 
             @foreach (['clear' => ['actions.clear_chat.confirmation_message', 'actions.clear_chat.label'], 'delete' => ['actions.delete_chat.confirmation_message', 'actions.delete_chat.label'], 'leave' => ['actions.exit_group.confirmation_message', 'actions.exit_group.label']] as $action => [$question, $label])

@@ -935,6 +935,17 @@ return [
         'cancel' => 'Atšaukti',
     ],
 
+    'mute' => [
+        'mute' => 'Nutildyti pranešimus',
+        'unmute' => 'Įjungti pranešimus',
+        'muted' => 'Nutildyta',
+        'mentions' => 'Apie jūsų paminėjimus vis tiek bus pranešta.',
+        'hour' => '1 valandai',
+        'hours' => '8 valandoms',
+        'week' => '1 savaitei',
+        'forever' => 'Kol įjungsiu',
+    ],
+
     'history' => [
         'unread' => 'Neskaitytos žinutės',
         'first_unread' => 'Pirmoji neskaityta žinutė',

@@ -894,6 +894,17 @@ return [
         'cancel' => 'Cancelar',
     ],
 
+    'mute' => [
+        'mute' => 'Silenciar notificaciones',
+        'unmute' => 'Activar notificaciones',
+        'muted' => 'Silenciado',
+        'mentions' => 'Las menciones a ti siguen avisando.',
+        'hour' => 'Durante 1 hora',
+        'hours' => 'Durante 8 horas',
+        'week' => 'Durante 1 semana',
+        'forever' => 'Hasta que las active',
+    ],
+
     'history' => [
         'unread' => 'Mensajes no leídos',
         'first_unread' => 'Primer mensaje no leído',

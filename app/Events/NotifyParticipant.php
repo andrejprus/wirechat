@@ -17,6 +17,7 @@ use Wirechat\Wirechat\Models\Message;
 use Wirechat\Wirechat\Models\Participant;
 use Wirechat\Wirechat\PanelRegistry;
 use Wirechat\Wirechat\Support\Access;
+use Wirechat\Wirechat\Support\Mute;
 use Wirechat\Wirechat\Traits\InteractsWithPanel;
 
 class NotifyParticipant implements ShouldBroadcastNow
@@ -181,7 +182,8 @@ class NotifyParticipant implements ShouldBroadcastNow
 
         return [
             // "X pinned a message" only updates the list: there is nothing to show.
-            'enabled' => $settings->notifications_enabled && $conversationNotificationsEnabled && ! isset($this->message->meta['service']),
+            'enabled' => $settings->notifications_enabled && $conversationNotificationsEnabled && ! isset($this->message->meta['service'])
+                && ! ($this->participant instanceof Participant && Mute::silences($this->participant, $this->message)),
             'show_preview' => $settings->notification_previews_enabled,
             'sound' => $settings->sound_enabled,
             'conversation_name' => $conversation?->isGroup()

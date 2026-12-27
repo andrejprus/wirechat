@@ -894,6 +894,17 @@ return [
         'cancel' => 'Peruuta',
     ],
 
+    'mute' => [
+        'mute' => 'Mykistä ilmoitukset',
+        'unmute' => 'Poista mykistys',
+        'muted' => 'Mykistetty',
+        'mentions' => 'Maininnoista ilmoitetaan silti.',
+        'hour' => '1 tunniksi',
+        'hours' => '8 tunniksi',
+        'week' => '1 viikoksi',
+        'forever' => 'Kunnes otan käyttöön',
+    ],
+
     'history' => [
         'unread' => 'Lukemattomat viestit',
         'first_unread' => 'Ensimmäinen lukematon viesti',

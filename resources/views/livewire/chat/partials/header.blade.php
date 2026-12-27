@@ -106,6 +106,14 @@
                         <svg aria-hidden="true" class="size-5" fill="none" viewBox="0 0 24 24" stroke-width="1.9" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" /></svg>
                     </button>
                 @endif
+                @if ($muted)
+                    {{-- Says that the chat is muted, and undoes it. --}}
+                    <button type="button" dusk="chat-muted-button" wire:click="unmuteConversation"
+                        aria-label="{{ __('wirechat::chat.mute.muted') }}. {{ __('wirechat::chat.mute.unmute') }}" title="{{ __('wirechat::chat.mute.muted') }}. {{ __('wirechat::chat.mute.unmute') }}"
+                        class="cursor-pointer inline-flex size-9 items-center justify-center rounded-full text-zinc-600 transition-colors hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-800 outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500">
+                        <x-wirechat::icons.bell-slash />
+                    </button>
+                @endif
                 <x-wirechat::dropdown align="right" width="48">
                     <x-slot name="trigger">
                         <button type="button" aria-label="{{ __('wirechat::chat.accessibility.chat_options') }}" aria-expanded="false" x-bind:aria-expanded="open.toString()"
@@ -137,6 +145,23 @@
                                     {{ __('wirechat::chat.actions.open_chat_info.label') }}
                                 </x-wirechat::dropdown-item>
                             </x-wirechat::actions.show-chat-info>
+                        @endif
+
+
+                        @if ($canMute && $muted)
+                            <x-wirechat::dropdown-item dusk="unmute-chat-action" wire:click="unmuteConversation">
+                                {{ __('wirechat::chat.mute.unmute') }}
+                            </x-wirechat::dropdown-item>
+                        @elseif ($canMute)
+                            <p class="px-2 pt-2 text-xs font-semibold text-zinc-500 dark:text-zinc-400">{{ __('wirechat::chat.mute.mute') }}</p>
+                            @if ($conversation->isGroup())
+                                <p class="px-2 text-xs text-zinc-500 dark:text-zinc-400">{{ __('wirechat::chat.mute.mentions') }}</p>
+                            @endif
+                            @foreach (\Wirechat\Wirechat\Support\Mute::DURATIONS as $duration)
+                                <x-wirechat::dropdown-item dusk="mute-chat-{{ $duration }}" wire:click="muteConversation('{{ $duration }}')">
+                                    {{ __('wirechat::chat.mute.'.$duration) }}
+                                </x-wirechat::dropdown-item>
+                            @endforeach
                         @endif
 
 

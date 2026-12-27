@@ -912,6 +912,17 @@ return [
         'cancel' => 'Annuler',
     ],
 
+    'mute' => [
+        'mute' => 'Désactiver les notifications',
+        'unmute' => 'Réactiver les notifications',
+        'muted' => 'Notifications désactivées',
+        'mentions' => 'Les mentions vous notifient toujours.',
+        'hour' => 'Pendant 1 heure',
+        'hours' => 'Pendant 8 heures',
+        'week' => 'Pendant 1 semaine',
+        'forever' => 'Jusqu\'à réactivation',
+    ],
+
     'history' => [
         'unread' => 'Messages non lus',
         'first_unread' => 'Premier message non lu',

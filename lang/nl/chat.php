@@ -894,6 +894,17 @@ return [
         'cancel' => 'Annuleren',
     ],
 
+    'mute' => [
+        'mute' => 'Meldingen dempen',
+        'unmute' => 'Meldingen inschakelen',
+        'muted' => 'Gedempt',
+        'mentions' => 'Vermeldingen van jou geven nog steeds een melding.',
+        'hour' => '1 uur',
+        'hours' => '8 uur',
+        'week' => '1 week',
+        'forever' => 'Totdat ik ze aanzet',
+    ],
+
     'history' => [
         'unread' => 'Ongelezen berichten',
         'first_unread' => 'Eerste ongelezen bericht',

@@ -903,6 +903,17 @@ return [
         'cancel' => '取消',
     ],
 
+    'mute' => [
+        'mute' => '将通知静音',
+        'unmute' => '开启通知',
+        'muted' => '已静音',
+        'mentions' => '提及你时仍会通知。',
+        'hour' => '1 小时',
+        'hours' => '8 小时',
+        'week' => '1 周',
+        'forever' => '直到我开启',
+    ],
+
     'history' => [
         'unread' => '未读消息',
         'first_unread' => '第一条未读消息',

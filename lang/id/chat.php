@@ -903,6 +903,17 @@ return [
         'cancel' => 'Batal',
     ],
 
+    'mute' => [
+        'mute' => 'Bisukan notifikasi',
+        'unmute' => 'Aktifkan notifikasi',
+        'muted' => 'Dibisukan',
+        'mentions' => 'Sebutan untuk Anda tetap memberi tahu.',
+        'hour' => 'Selama 1 jam',
+        'hours' => 'Selama 8 jam',
+        'week' => 'Selama 1 minggu',
+        'forever' => 'Sampai saya aktifkan',
+    ],
+
     'history' => [
         'unread' => 'Pesan belum dibaca',
         'first_unread' => 'Pesan pertama yang belum dibaca',

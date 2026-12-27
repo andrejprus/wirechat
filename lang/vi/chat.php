@@ -903,6 +903,17 @@ return [
         'cancel' => 'Hủy',
     ],
 
+    'mute' => [
+        'mute' => 'Tắt thông báo',
+        'unmute' => 'Bật thông báo',
+        'muted' => 'Đã tắt thông báo',
+        'mentions' => 'Bạn vẫn được thông báo khi có người nhắc đến bạn.',
+        'hour' => 'Trong 1 giờ',
+        'hours' => 'Trong 8 giờ',
+        'week' => 'Trong 1 tuần',
+        'forever' => 'Đến khi tôi bật lại',
+    ],
+
     'history' => [
         'unread' => 'Tin nhắn chưa đọc',
         'first_unread' => 'Tin nhắn chưa đọc đầu tiên',

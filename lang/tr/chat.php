@@ -921,6 +921,17 @@ return [
         'cancel' => 'İptal',
     ],
 
+    'mute' => [
+        'mute' => 'Bildirimleri sessize al',
+        'unmute' => 'Bildirimleri aç',
+        'muted' => 'Sessizde',
+        'mentions' => 'Sizden bahsedilince yine bildirim gelir.',
+        'hour' => '1 saatliğine',
+        'hours' => '8 saatliğine',
+        'week' => '1 haftalığına',
+        'forever' => 'Ben açana kadar',
+    ],
+
     'history' => [
         'unread' => 'Okunmamış mesajlar',
         'first_unread' => 'İlk okunmamış mesaj',

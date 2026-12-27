@@ -30,6 +30,7 @@ use Wirechat\Wirechat\Queries\RecordingPreviews;
 use Wirechat\Wirechat\Support\Access;
 use Wirechat\Wirechat\Support\Enums\UnreadIndicatorType;
 use Wirechat\Wirechat\Support\Like;
+use Wirechat\Wirechat\Support\Mute;
 use Wirechat\Wirechat\View\Composers\ChatsHeader;
 use Wirechat\Wirechat\View\Composers\ConversationList;
 
@@ -411,6 +412,7 @@ class Chats extends Component
 
         $conversations = $conversationQuery
             ->withLastMessageId()
+            ->addSelect(['viewer_muted_until' => Mute::ofViewer($user)])
             ->get()
             // Preserve the exact order of loaded ids (prevents swapping)
             ->sortBy(fn (Conversation $c) => $positions[$c->id] ?? PHP_INT_MAX)
