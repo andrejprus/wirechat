@@ -8,6 +8,7 @@
 
     <div
         x-on:open-chat="scopeChat($event, $wire.$id)"
+        x-data="wirechatDropGuard" x-on:dragover="refuse($event)" x-on:drop="refuse($event)"
      class="{{ trim('w-full h-full bg-[var(--wc-light-primary)] dark:bg-[var(--wc-dark-primary)] border border-[var(--wc-light-secondary)] dark:border-[var(--wc-dark-secondary)] flex overflow-hidden rounded-lg '.$this->getUiClass()) }}"
      @if($this->getUiStyles()) style="{{ $this->getUiStyles() }}" @endif>
       {{-- Container variants: the layout follows the width of the widget, not of the window. --}}

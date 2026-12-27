@@ -11,7 +11,7 @@
    'min-w-0 truncate text-[13px]',
    'font-semibold text-black dark:text-white' => $showUnreadStatus && ! $belongsToAuth,
    'font-normal text-gray-600 dark:text-zinc-400' => ! ($showUnreadStatus && ! $belongsToAuth),
-  ])>{{ $lastMessage->body != '' ? $lastMessage->body : ($lastMessage->isAttachment() ? '📎 '.__('wirechat::chats.labels.attachment') : '') }}</p>
+  ])>{{ $lastMessage->body != '' ? $lastMessage->body : ($lastMessage->isAttachment() ? ($attachmentLabel ?? null ?: '📎 '.__('wirechat::chats.labels.attachment')) : '') }}</p>
 
  <span dusk="messagePreviewTime"
   @class([

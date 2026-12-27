@@ -30,6 +30,46 @@
     }
 }
 
+.app-locale,
+.app-locale option,
+.app-locale-value {
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+/* A native popup may only show one line in the closed field. Let the
+   selected text wrap underneath the select when space is tight. Without
+   JavaScript the caption stays empty and the native value stays visible. */
+.app-locale-field {
+    container: wc-locale / inline-size;
+}
+
+.app-locale-caption {
+    display: none;
+}
+
+@container wc-locale (inline-size < 14rem) {
+    .app-locale:has(+ .app-locale-caption:not(:empty)) {
+        @apply absolute inset-0 size-full cursor-pointer opacity-0;
+        white-space: nowrap;
+
+        & + .app-locale-caption {
+            @apply pointer-events-none flex min-h-11 items-center rounded-xl border border-zinc-300 py-2 pl-2 text-base dark:border-zinc-600;
+            padding-right: min(2rem, 16vw);
+        }
+    }
+
+    .app-locale:focus-visible + .app-locale-caption {
+        @apply outline-2 outline-offset-2 outline-zinc-700 dark:outline-zinc-200;
+    }
+
+    fieldset .app-locale-caption::after {
+        @apply absolute size-2.5 -translate-y-1/4 rotate-45 border-r-2 border-b-2;
+        right: min(0.75rem, 4vw);
+        content: '';
+    }
+}
+
 /* Use the browser's own select and keep the system picker on touch devices. */
 @supports (appearance: base-select) and selector(::picker(select)) {
     @media (pointer: fine) {
@@ -38,7 +78,7 @@
             appearance: base-select;
         }
 
-        .app-locale::picker-icon {
+        .app-locale[name="locale"]::picker-icon {
             display: none;
         }
 
@@ -49,10 +89,10 @@
             border-width: 1px;
             box-shadow: var(--shadow-lg);
 
-            /* The browser centers the selected language. Reserve its row, then
-               fit up to four pairs around it so neither edge label is cut. */
+            /* The browser centers the selected language. Reserve a pair of
+               rows around it so enlarged names can wrap, up to four pairs. */
             max-block-size: 45dvh;
-            max-block-size: calc(3rem + 2px + clamp(0rem, round(down, 45dvh - 3rem - 2px, 5rem), 20rem));
+            max-block-size: min(90dvh, calc(3rem + 2px + clamp(5rem, round(down, 45dvh - 3rem - 2px, 5rem), 20rem)));
             max-inline-size: calc(100vw - 1rem);
         }
 
@@ -61,7 +101,9 @@
         }
 
         .app-locale option {
-            @apply flex min-h-10 cursor-pointer items-center gap-3 rounded-lg px-3 py-1 hover:bg-zinc-100 dark:hover:bg-zinc-700;
+            @apply flex min-h-10 cursor-pointer items-center rounded-lg py-1 hover:bg-zinc-100 dark:hover:bg-zinc-700;
+            padding-inline: min(0.75rem, 4vw);
+            gap: min(0.75rem, 4vw);
         }
 
         .app-locale option:checked {
@@ -76,6 +118,23 @@
         .app-locale option:focus-visible {
             @apply outline-2 -outline-offset-2 outline-zinc-700 dark:outline-zinc-200;
         }
+    }
+}
+
+/* Leave the native name and its flag room when text is enlarged. */
+@container wc-settings (inline-size < 15rem) {
+    .wc-settings-row:has(.app-locale),
+    fieldset:has(.app-locale),
+    fieldset .app-locale {
+        padding-inline: 0.5rem;
+    }
+
+    .wc-settings-row:has(.app-locale) {
+        gap: 0.25rem;
+    }
+
+    .wc-settings-row:has(.app-locale) .wc-settings-symbol {
+        display: none;
     }
 }
 
@@ -127,4 +186,28 @@ h2[dusk='heading']::before {
     [data-wc-settings-form] .wc-settings-group {
         padding-block: --spacing(2.5);
     }
+}
+
+/* The sign-in pages on a phone: 44px fields and links, and no zoom on focus. */
+@media (pointer: coarse) {
+    [data-app-auth] :is(input:not([type='checkbox']), select, button) {
+        min-height: 2.75rem;
+        font-size: max(1rem, 1em);
+    }
+
+    [data-app-auth] button {
+        min-width: 2.75rem;
+    }
+
+    [data-app-auth] :is(a, label:has(> input[type='checkbox'])) {
+        display: inline-flex;
+        min-height: 2.75rem;
+        align-items: center;
+        vertical-align: middle;
+    }
+}
+
+/* The account row under the chat list stays above the home indicator. */
+footer[dusk='signed-in-account'] {
+    padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
 }

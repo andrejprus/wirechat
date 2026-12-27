@@ -1,0 +1,52 @@
+<?php
+
+return [
+    'status' => [
+        'online' => 'en línea',
+        'just_now' => 'últ. vez hace un momento',
+        'minutes_ago' => 'últ. vez hace :count minuto|últ. vez hace :count minutos',
+        'hours_ago' => 'últ. vez hace :count hora|últ. vez hace :count horas',
+        'today_at' => 'últ. vez hoy a las :time',
+        'yesterday_at' => 'últ. vez ayer a las :time',
+        'on_date' => 'últ. vez el :date',
+        'recently' => 'últ. vez recientemente',
+        'within_week' => 'últ. vez esta semana',
+        'within_month' => 'últ. vez este mes',
+        'long_ago' => 'últ. vez hace mucho tiempo',
+    ],
+    'group' => [
+        'members' => ':count miembro|:count miembros',
+        'online' => ':count en línea|:count en línea',
+    ],
+    'actions' => [
+        'typing' => 'escribiendo',
+        'voice' => 'grabando un mensaje de voz',
+        'video' => 'grabando un videomensaje',
+        'photo' => 'enviando una foto',
+        'video_upload' => 'enviando un vídeo',
+        'file' => 'enviando un archivo',
+    ],
+    'named' => [
+        'typing' => ':name está escribiendo',
+        'voice' => ':name está grabando un mensaje de voz',
+        'video' => ':name está grabando un videomensaje',
+        'photo' => ':name está enviando una foto',
+        'video_upload' => ':name está enviando un vídeo',
+        'file' => ':name está enviando un archivo',
+    ],
+    'many' => ':count persona está escribiendo|:count personas están escribiendo',
+    'settings' => [
+        'heading' => 'Última vez y en línea',
+        'description' => 'Quién puede ver cuándo estuviste en línea. Si lo ocultas a alguien, también verás solo un estado aproximado de esa persona.',
+        'everybody' => 'Todos',
+        'contacts' => 'Mis contactos',
+        'nobody' => 'Nadie',
+        'contacts_hint' => 'Los contactos son las personas en cuyo chat privado has escrito o cuya solicitud has aceptado.',
+        'always' => 'Compartir siempre con',
+        'never' => 'No compartir nunca con',
+        'exceptions_hint' => 'Estas excepciones tienen prioridad sobre la opción anterior.',
+        'search' => 'Buscar personas',
+        'remove' => 'Quitar',
+        'no_results' => 'No se encontró a nadie',
+    ],
+];

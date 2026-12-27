@@ -46,7 +46,7 @@
                             <label for="name">@lang('wirechat::new.group.inputs.name.label')</label>
 
                             <input id='name' type="text" wire:model='name' maxlength="120" autofocus placeholder="{{__('wirechat::new.group.inputs.name.placeholder') }}"
-                                class="wc-input w-full border-0 px-0  bg-inherit dark:text-white outline-hidden w-full focus:outline-hidden  focus:ring-0 hover:ring-0">
+                                class="wc-input w-full border-0 px-0 bg-inherit dark:text-white outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500">
 
                             <span class="text-red-600 dark:text-red-400 text-sm ">
                                 @error('name')
@@ -73,7 +73,7 @@
                         <label class="my-2" for="description">@lang('wirechat::new.group.inputs.description.label')</label>
 
                         <textarea id='description' wire:model='description' maxlength="500" placeholder="{{__('wirechat::new.group.inputs.description.placeholder')}}" rows="4"
-                            class="wc-textarea w-full resize-none  p-2  rounded-lg border-[var(--wc-light-border)]  dark:border-[var(--wc-dark-border)]   bg-inherit dark:text-white outline-hidden w-full focus:outline-hidden  focus:ring-0 hover:ring-0">
+                            class="wc-textarea w-full resize-none p-2 rounded-lg border-[var(--wc-light-border)] dark:border-[var(--wc-dark-border)] bg-inherit dark:text-white outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500">
                         </textarea>
 
 
@@ -203,6 +203,7 @@
                                                 <p class="truncate text-sm text-gray-500 dark:text-gray-400">
                                                     {{ $user['wirechat_subtitle'] }}</p>
                                             @endif
+                                            <x-wirechat::person-status :status="$user['presence'] ?? null" />
 
                                             @if ($needsContact)
                                                 <span class="text-sm text-gray-600 dark:text-gray-400">{{ __('wirechat::chat.group.add_members.messages.contacts_only_label') }}</span>

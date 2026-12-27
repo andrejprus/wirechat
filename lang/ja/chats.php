@@ -109,6 +109,7 @@ return [
                     'description' => '新しい通知を音と振動でお知らせします。',
                 ],
             ],
+            'allow_browser' => 'このブラウザーで通知を許可',
             'preview_disabled' => [
                 'private_title' => '新しいメッセージ',
                 'private_body' => ':senderさんからメッセージが届きました',

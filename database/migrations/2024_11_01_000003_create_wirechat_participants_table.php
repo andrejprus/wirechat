@@ -4,6 +4,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 use Wirechat\Wirechat\Facades\Wirechat;
+use Wirechat\Wirechat\Support\LookupIndexes;
 
 return new class extends Migration
 {
@@ -13,7 +14,8 @@ return new class extends Migration
     public function up(): void
     {
         $usesUuid = Wirechat::usesUuid();
-        Schema::create(Wirechat::participantModelTable(), function (Blueprint $table) use ($usesUuid) {
+        $schema = Schema::connection($this->getConnection());
+        $schema->create(Wirechat::participantModelTable(), function (Blueprint $table) use ($usesUuid, $schema) {
             $table->id();
 
             // Foreign key for conversation
@@ -40,7 +42,8 @@ return new class extends Migration
             $table->timestamps();
 
             // Unique constraint on conversation_id, participantable_id, and participantable_type
-            $table->unique(['conversation_id', 'participantable_id', 'participantable_type'], 'conv_part_id_type_unique');
+            $name = (new LookupIndexes($schema))->nameForCreate($table->getTable(), 'conv_part_id_type_unique');
+            $table->unique(['conversation_id', 'participantable_id', 'participantable_type'], $name);
 
             $table->index(['role']);
         });

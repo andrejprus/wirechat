@@ -1,0 +1,52 @@
+<?php
+
+return [
+    'status' => [
+        'online' => '온라인',
+        'just_now' => '방금 접속',
+        'minutes_ago' => ':count분 전에 접속|:count분 전에 접속',
+        'hours_ago' => ':count시간 전에 접속|:count시간 전에 접속',
+        'today_at' => '오늘 :time에 접속',
+        'yesterday_at' => '어제 :time에 접속',
+        'on_date' => ':date에 접속',
+        'recently' => '최근에 접속',
+        'within_week' => '일주일 이내에 접속',
+        'within_month' => '한 달 이내에 접속',
+        'long_ago' => '오래전에 접속',
+    ],
+    'group' => [
+        'members' => '멤버 :count명|멤버 :count명',
+        'online' => ':count명 온라인|:count명 온라인',
+    ],
+    'actions' => [
+        'typing' => '입력 중',
+        'voice' => '음성 메시지 녹음 중',
+        'video' => '영상 메시지 녹화 중',
+        'photo' => '사진 보내는 중',
+        'video_upload' => '동영상 보내는 중',
+        'file' => '파일 보내는 중',
+    ],
+    'named' => [
+        'typing' => ':name님이 입력 중',
+        'voice' => ':name님이 음성 메시지 녹음 중',
+        'video' => ':name님이 영상 메시지 녹화 중',
+        'photo' => ':name님이 사진 보내는 중',
+        'video_upload' => ':name님이 동영상 보내는 중',
+        'file' => ':name님이 파일 보내는 중',
+    ],
+    'many' => ':count명이 입력 중|:count명이 입력 중',
+    'settings' => [
+        'heading' => '마지막 접속 및 온라인',
+        'description' => '접속 시간을 볼 수 있는 사람을 선택합니다. 누군가에게 숨기면 그 사람의 상태도 대략적으로만 보입니다.',
+        'everybody' => '모두',
+        'contacts' => '내 연락처',
+        'nobody' => '없음',
+        'contacts_hint' => '연락처는 개인 채팅에 글을 썼거나 요청을 수락한 사람입니다.',
+        'always' => '항상 공유',
+        'never' => '공유 안 함',
+        'exceptions_hint' => '이 예외는 위의 선택보다 우선합니다.',
+        'search' => '사람 검색',
+        'remove' => '삭제',
+        'no_results' => '검색 결과 없음',
+    ],
+];

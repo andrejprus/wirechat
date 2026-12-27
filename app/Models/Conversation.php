@@ -13,7 +13,6 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 use Wirechat\Wirechat\Database\Factories\ConversationFactory;
 use Wirechat\Wirechat\Enums\Actions;
 use Wirechat\Wirechat\Enums\ConversationType;
@@ -24,7 +23,6 @@ use Wirechat\Wirechat\Models\Concerns\HasDynamicIds;
 use Wirechat\Wirechat\Models\Scopes\WithoutRemovedMessages;
 use Wirechat\Wirechat\Panel;
 use Wirechat\Wirechat\PanelRegistry;
-use Wirechat\Wirechat\Queries\MessageHistory;
 use Wirechat\Wirechat\Queries\UnreadMessages;
 use Wirechat\Wirechat\Support\LiveUpdates;
 use Wirechat\Wirechat\Support\WriteTransaction;
@@ -126,7 +124,7 @@ class Conversation extends Model
                 // Delete associated messages
                 $conversation->messages()?->withoutGlobalScopes()?->forceDelete();
 
-                $conversation->deleteConversationActions();
+                $conversation->actions()->delete();
 
                 // Delete the group as a model, so that its cover, invite links and join requests go too.
                 $conversation->group()->first()?->delete();
@@ -186,10 +184,11 @@ class Conversation extends Model
     public function participant(Model|Authenticatable $user, bool $withoutGlobalScopes = false): ?Participant
     {
         // A loaded relation cannot drop scopes, so that needs a query.
-        $query = $this->relationLoaded('participants') && ! $withoutGlobalScopes
-            ? $this->participants
-            : $this->participants();
+        if ($this->relationLoaded('participants') && ! $withoutGlobalScopes) {
+            return $this->participants->first(fn (Participant $member) => $member->isParticipantable($user));
+        }
 
+        $query = $this->participants();
         if ($withoutGlobalScopes) {
             $query = $query->withoutGlobalScopes();
         }
@@ -221,7 +220,7 @@ class Conversation extends Model
 
     /**
      * Refuse another member once the group has reached the panel's limit.
-     * The conversation row stays locked until the surrounding transaction ends,
+     * The SQLite write lock is held until the surrounding transaction ends,
      * so two members cannot take the last place at the same time.
      */
     protected function ensureGroupHasRoom(): void
@@ -235,8 +234,6 @@ class Conversation extends Model
         if ($limit === null) {
             return;
         }
-
-        $this->newQueryWithoutScopes()->whereKey($this->getKey())->lockForUpdate()->first();
 
         abort_if(
             $this->participants()->count() >= $limit,
@@ -437,14 +434,6 @@ class Conversation extends Model
         $latest = $message->newQuery()
             ->select($message->getQualifiedKeyName())
             ->whereColumn($message->qualifyColumn('conversation_id'), $query->getModel()->getQualifiedKeyName());
-
-        // MySQL can otherwise sort every visible row for a correlated lookup.
-        // The first key is constant within this conversation. Naming it lets
-        // the planner walk the history index backwards and stop at one row.
-        if (static::class === self::class && $message::class === Message::class
-            && MessageHistory::readDriver($query) === 'mysql') {
-            $latest->orderByDesc($message->qualifyColumn('conversation_id'));
-        }
 
         $query->addSelect([self::LAST_MESSAGE_ID => $latest
             ->orderByDesc($message->qualifyColumn($message->getCreatedAtColumn()))
@@ -673,7 +662,7 @@ class Conversation extends Model
 
         // Accepting and dismissing take turns; whoever comes second finds no pending request.
         return WriteTransaction::run($this, function () use ($recipient, $reviewedBy): Participant {
-            $request = $this->lockPendingMessageRequestFor($recipient);
+            $request = $this->freshPendingMessageRequestFor($recipient);
 
             abort_if(! $request, 404, __('wirechat::errors.request_not_found'));
 
@@ -705,7 +694,7 @@ class Conversation extends Model
         abort_if(! $this->isPrivate(), 403, __('wirechat::errors.request_private_only'));
 
         return WriteTransaction::run($this, function () use ($recipient, $reviewedBy): ?MessageRequest {
-            $request = $this->lockPendingMessageRequestFor($recipient);
+            $request = $this->freshPendingMessageRequestFor($recipient);
 
             if (! $request) {
                 return null;
@@ -728,13 +717,12 @@ class Conversation extends Model
     }
 
     /** The stored pending request, not one loaded before the lock was held. */
-    private function lockPendingMessageRequestFor(Model|Authenticatable $recipient): ?MessageRequest
+    private function freshPendingMessageRequestFor(Model|Authenticatable $recipient): ?MessageRequest
     {
         /** @var ?MessageRequest $request */
         $request = $this->pendingMessageRequests()
             ->whereRecipient($recipient)
             ->latest('id')
-            ->lockForUpdate()
             ->first();
 
         return $request;
@@ -825,6 +813,33 @@ class Conversation extends Model
             && $this->isPrivate()
             && $this->messageRequestRulesPanel($panel) !== null
             && $this->pendingMessageRequests()->whereRecipient($viewer)->exists();
+    }
+
+    /**
+     * The same check as hidesAttachmentsFrom for a page of recording labels.
+     * Keep an application's custom relationship or visibility rule authoritative.
+     *
+     * @internal
+     *
+     * @param  EloquentCollection<int, Conversation>  $conversations
+     * @return list<int|string>
+     */
+    public static function hiddenAttachmentPreviewIds(EloquentCollection $conversations, Model|Authenticatable $viewer, Panel $panel): array
+    {
+        $connection = $conversations->first()?->getConnectionName();
+        if ($conversations->contains(fn (self $chat) => $chat::class !== self::class || $chat->getConnectionName() !== $connection)
+            || Wirechat::messageRequestModelClass() !== MessageRequest::class) {
+            return $conversations->filter(fn (self $chat) => $chat->hidesAttachmentsFrom($viewer, $panel))->modelKeys();
+        }
+
+        $private = $conversations->filter(fn (self $chat) => $chat->isPrivate());
+        if ($private->first()?->messageRequestRulesPanel($panel) === null) {
+            return [];
+        }
+
+        return MessageRequest::on($connection)->pending()->whereRecipient($viewer)
+            ->whereIn('conversation_id', $private->modelKeys())
+            ->pluck('conversation_id')->all();
     }
 
     public function forgetLoadedMessageRequests(): void
@@ -971,26 +986,13 @@ class Conversation extends Model
             return null;
         }
 
-        // Ensure participants is always a collection
-        $participants = $this->relationLoaded('participants')
-            ? collect($this->participants) // Convert to collection if already loaded
-            : $this->participants()->get(); // Fetch as a collection
-
-        // If is set then return reference's participant
         if ($this->isSelf()) {
-            /** @var Participant|null $self */
-            $self = $participants->where('participantable_id', $reference->getKey())->where('participantable_type', $reference->getMorphClass())->first();
-
-            return $self;
+            return $this->participant($reference);
         }
 
-        // else return participant who is not the reference
-        /** @var Participant|null $peer */
-        $peer = $participants->reject(fn ($participant) => $participant->participantable_id == $reference->getKey() &&
-            $participant->participantable_type == $reference->getMorphClass()
-        )->first();
+        $participants = $this->relationLoaded('participants') ? $this->participants : $this->participants()->get();
 
-        return $peer;
+        return $participants->first(fn (Participant $member) => ! $member->isParticipantable($reference));
     }
 
     /**
@@ -1011,9 +1013,7 @@ class Conversation extends Model
 
         // Check if 'participants' relationship is already loaded
         if ($this->relationLoaded('participants')) {
-            return collect($this->participants)->reject(fn ($participant) => $participant->participantable_id == $reference->getKey() &&
-                $participant->participantable_type == $reference->getMorphClass()
-            );
+            return collect($this->participants)->reject(fn (Participant $member) => $member->isParticipantable($reference));
         }
 
         // If not loaded, use the query scope
@@ -1197,10 +1197,8 @@ class Conversation extends Model
         Model|Authenticatable $user,
         string $column = 'unread_messages_count'
     ): Builder {
-        // MariaDB already ranges on a known marker. The joined count also
-        // filters senders earlier than a nested scalar on multi-chat pages.
-        $count = self::usesStandardUnreadQueries() && MessageHistory::readDriver($query) !== 'mariadb'
-            ? (new UnreadMessages($user))->forList(indicator: false, outer: $query)
+        $count = self::usesStandardUnreadQueries()
+            ? (new UnreadMessages($user))->forList(indicator: false)
             : static::unreadCountSubqueryFor($user);
 
         return $query->addSelect([$column => $count]);
@@ -1218,7 +1216,7 @@ class Conversation extends Model
         string $column = 'has_unread_messages'
     ): Builder {
         $indicator = self::usesStandardUnreadQueries()
-            ? (new UnreadMessages($user))->forList(indicator: true, outer: $query)
+            ? (new UnreadMessages($user))->forList(indicator: true)
             : static::unreadExistsSubqueryFor($user);
 
         return $query->addSelect([$column => $indicator]);
@@ -1229,7 +1227,11 @@ class Conversation extends Model
      */
     public static function getTotalUnreadCountFor(Model|Authenticatable $user): int
     {
-        return (int) (new UnreadMessages($user))->forTotal()->count();
+        $messages = new UnreadMessages($user);
+
+        return self::usesStandardUnreadQueries()
+            ? (int) $messages->forTotalCount()->value('aggregate')
+            : (int) $messages->forTotal()->count();
     }
 
     /**
@@ -1416,24 +1418,5 @@ class Conversation extends Model
         $participant = $this->participant($model);
 
         return $participant->isAdmin();
-    }
-
-    private function deleteConversationActions(): void
-    {
-        $actions = $this->actions();
-        $action = $actions->getRelated();
-        $connection = $action->getConnection();
-
-        // The package action key stays numeric even for UUID conversations.
-        // Some servers coerce a UUID to an unrelated integer during DELETE.
-        // SQLite can store the full UUID, as can custom text or UUID columns.
-        if (Str::isUuid((string) $this->getKey()) && in_array($connection->getDriverName(), ['mysql', 'mariadb', 'pgsql'], true)) {
-            $type = $connection->getSchemaBuilder()->getColumnType($action->getTable(), $actions->getForeignKeyName());
-            if (in_array($type, ['bigint', 'integer', 'int', 'smallint', 'mediumint', 'tinyint', 'int8', 'int4', 'int2'], true)) {
-                return;
-            }
-        }
-
-        $actions->delete();
     }
 }

@@ -167,11 +167,9 @@ class Group extends Model
         $conversation = $this->conversation;
 
         if ($conversation->relationLoaded('participants')) {
-            return $conversation->participants->contains(function ($participant) use ($user) {
-                return $participant->participantable_id == $user->getKey()
-                    && $participant->participantable_type == $user->getMorphClass()
-                    && $participant->role == ParticipantRole::OWNER;
-            });
+            return $conversation->participants->contains(
+                fn (Participant $participant) => $participant->isParticipantable($user) && $participant->isOwner()
+            );
         }
 
         return $conversation->participants()
@@ -340,7 +338,6 @@ class Group extends Model
             $request = $this->pendingJoinRequests()
                 ->whereRequester($user)
                 ->latest('id')
-                ->lockForUpdate()
                 ->first();
 
             if ($request) {
@@ -409,7 +406,6 @@ class Group extends Model
             ->whereRequester($user)
             ->with('invite')
             ->latest('id')
-            ->lockForUpdate()
             ->get();
 
         return $requests;

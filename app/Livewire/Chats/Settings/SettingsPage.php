@@ -4,12 +4,14 @@ namespace Wirechat\Wirechat\Livewire\Chats\Settings;
 
 use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
 use Wirechat\Wirechat\Livewire\Concerns\ModalComponent;
+use Wirechat\Wirechat\Livewire\Concerns\ReauthorizesDialog;
 use Wirechat\Wirechat\Livewire\Concerns\Widget;
 use Wirechat\Wirechat\Panel;
 
 abstract class SettingsPage extends ModalComponent
 {
     use HasPanel;
+    use ReauthorizesDialog;
     use Widget;
 
     public function mount(): void
@@ -18,12 +20,17 @@ abstract class SettingsPage extends ModalComponent
 
         $this->initializePanel($this->panel);
 
-        self::authorizeDialogAccess($this->panel(), []);
+        $this->authorizeDialog();
     }
 
-    public function hydrate(): void
+    // Hosts may read account data immediately after calling parent::hydrate().
+    public function hydrate()
     {
-        abort_unless(auth()->check(), 401);
+        $this->hydrateReauthorizesDialog();
+    }
+
+    protected function authorizeDialog(): void
+    {
         self::authorizeDialogAccess($this->panel(), []);
     }
 

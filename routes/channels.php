@@ -7,6 +7,7 @@ use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Helpers\MorphClassResolver;
 use Wirechat\Wirechat\PanelRegistry;
 use Wirechat\Wirechat\Support\Access;
+use Wirechat\Wirechat\Support\PanelContext;
 
 /*
 |--------------------------------------------------------------------------
@@ -19,7 +20,8 @@ use Wirechat\Wirechat\Support\Access;
 |
 */
 
-$panels = app(PanelRegistry::class)->all();
+$registry = app(PanelRegistry::class);
+$panels = $registry->all();
 
 if (empty($panels)) {
     Log::warning('No panels registered in wirechatPanelRegistry for channels');
@@ -27,67 +29,51 @@ if (empty($panels)) {
     return;
 }
 
-// The user model decides who may use a panel, as for its pages.
-$allows = static function ($user, string $panelId): bool {
+// Laravel normally supplies the viewer. Policies may also read the current guard and panel.
+$authorize = static function ($user, string $panelId, Closure $check): bool {
     $panel = app(PanelRegistry::class)->get($panelId);
+    if ($panel === null) {
+        return false;
+    }
 
-    return $panel !== null && Access::panel($user, $panel);
+    $context = new PanelContext;
+    try {
+        $guard = $context->activate($panel);
+        if ($user === null && $guard !== null) {
+            $user = Auth::guard($guard)->user();
+        }
+
+        return $user !== null && Access::panel($user, $panel) && $check($user);
+    } finally {
+        $context->restore();
+    }
 };
 
 foreach ($panels as $panel) {
     $panelId = $panel->getId();
-    $guards = $panel->getGuards();
-    $middleware = $panel->getMiddleware();
+    // Laravel resolves the viewer with these options before calling either policy.
+    $previous = $registry->getCurrent();
+    try {
+        $registry->setCurrent($panelId);
+        $options = ['guards' => $panel->getGuards(), 'middleware' => $panel->getMiddleware()];
+    } finally {
+        $registry->restoreCurrent($previous);
+    }
 
-    // Conversation channel
-    Broadcast::channel("{$panelId}.conversation.{conversationId}", function ($user, $conversationId) use ($guards, $panelId, $allows) {
+    Broadcast::channel("{$panelId}.conversation.{conversationId}", static function ($user, $conversationId) use ($panelId, $authorize) {
+        // The channel panel remains selected for the conversation broadcast response.
         app(PanelRegistry::class)->setCurrent($panelId);
 
-        // If $user is already authenticated by the application's broadcast auth, use it
-        if (! $user) {
-            // Fallback to checking each guard defined in the panel
-            $guard = array_find($guards, fn ($guard): bool => Auth::guard($guard)->check());
-            $user = $guard === null ? null : Auth::guard($guard)->user();
+        return $authorize($user, $panelId, static function ($viewer) use ($conversationId): bool {
+            $conversation = Wirechat::conversationModelClass()::find($conversationId);
 
-            if (! $user) {
-                return false;
-            }
-        }
+            return $conversation && Access::viewChat($viewer, $conversation);
+        });
+    }, $options);
 
-        if (! $allows($user, $panelId)) {
-            return false;
-        }
-
-        $conversation = Wirechat::conversationModelClass()::find($conversationId);
-
-        return $conversation && Access::viewChat($user, $conversation);
-    }, [
-        'guards' => $guards,
-        'middleware' => $middleware,
-    ]);
-
-    // Participant channel
-    Broadcast::channel("{$panelId}.participant.{encodedType}.{id}", function ($user, $encodedType, $id) use ($guards, $panelId, $allows) {
-        // If $user is already authenticated by the application's broadcast auth, use it
-        if (! $user) {
-            // Fallback to checking each guard defined in the panel
-            $guard = array_find($guards, fn ($guard): bool => Auth::guard($guard)->check());
-            $user = $guard === null ? null : Auth::guard($guard)->user();
-
-            if (! $user) {
-                return false;
-            }
-        }
-
-        if (! $allows($user, $panelId)) {
-            return false;
-        }
-
-        $morphType = MorphClassResolver::decode($encodedType);
-
-        return $user->id == $id && $user->getMorphClass() == $morphType;
-    }, [
-        'guards' => $guards,
-        'middleware' => $middleware,
-    ]);
+    Broadcast::channel("{$panelId}.participant.{encodedType}.{id}", static function ($user, $encodedType, $id) use ($panelId, $authorize) {
+        return $authorize($user, $panelId, static fn ($viewer): bool => $viewer->getKey() !== null
+            && (string) $viewer->getKey() === (string) $id
+            && MorphClassResolver::encode($viewer->getMorphClass()) === strtolower($encodedType));
+    }, $options);
 }

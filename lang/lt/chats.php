@@ -114,6 +114,7 @@ return [
                     'description' => 'Gavus naują pranešimą, leisti garsą ir vibruoti.',
                 ],
             ],
+            'allow_browser' => 'Leisti pranešimus šioje naršyklėje',
             'preview_disabled' => [
                 'private_title' => 'Nauja žinutė',
                 'private_body' => ':sender atsiuntė jums žinutę',

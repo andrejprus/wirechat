@@ -32,7 +32,7 @@ return [
         'sent' => 'A verification link has been sent to your email address.',
         'mail' => [
             'subject' => 'Verify your email address',
-            'intro' => 'Click the button to confirm your email address and start chatting.',
+            'intro' => 'Use the link below to finish signing up and open your chats.',
             'action' => 'Verify email',
             'expires' => 'This link expires in :count minutes.',
             'ignore' => 'If you did not create an account, you can ignore this email.',
@@ -42,6 +42,7 @@ return [
     'back' => 'Back to log in',
     'show_password' => 'Show password',
     'logout' => 'Log out',
+    'signed_in_as' => 'Signed in as',
     'chat_appearance' => [
         'heading' => 'Chat settings',
         'text_size' => 'Text size',
@@ -105,9 +106,9 @@ return [
     'mail' => [
         'subject' => 'Reset your password',
         'greeting' => 'Hello :name,',
-        'intro' => 'You are receiving this email because a password reset was requested for your account.',
+        'intro' => 'We received a request to reset the password for your account.',
         'action' => 'Reset password',
-        'expires' => 'This link expires in :count minutes and works once.',
+        'expires' => 'This single-use link expires in :count minutes.',
         'ignore' => 'If you did not request a reset, you can ignore this email.',
     ],
 ];

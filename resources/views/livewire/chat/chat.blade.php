@@ -2,12 +2,15 @@
 @use('Wirechat\Wirechat\Facades\Wirechat')
 
 <div x-data="wirechatChat(@js($conversation->id), @js($this->panel()->hasBroadcasting()), @js($hasEmojiPicker))"
+    data-wc-presence-scope="{{ $this->panel()->getId() }}:{{ $this->wirechatViewer }}"
     @wc-panel-denied.window="onPanelDenied($event)"
     x-show.important="!accessDenied" class="{{ trim('w-full transition wc-scrollbar-theme bg-[var(--wc-light-primary)] dark:bg-[var(--wc-dark-primary)] overflow-hidden h-full relative '.$this->getUiClass()) }}"
     style="{{ trim(implode(' ', array_filter(['contain:content;', $this->getUiStyles()]))) }}">
 
     {{-- Inside the root element: anything before it confuses Livewire when the chat is a child. --}}
     @include('wirechat::livewire.recheck-access')
+    @include('wirechat::livewire.presence')
+    @include('wirechat::livewire.chat.partials.media-viewer')
 
     <div data-wc-incoming role="status" aria-live="polite" aria-atomic="true" class="sr-only">
         @isset($incomingMessageId)
@@ -15,7 +18,12 @@
         @endisset
     </div>
 
-    <div class=" flex flex-col  grow h-full   relative ">
+    <div x-data="wirechatDropZone" data-unavailable="{{ __('wirechat::chat.drop.unavailable') }}"
+        x-on:dragenter="dragEnter($event)" x-on:dragover="dragOver($event)" x-on:dragleave="dragLeave($event)" x-on:drop="drop($event)"
+        class=" flex flex-col  grow h-full   relative ">
+        <div x-cloak x-show="over" dusk="drop-overlay" class="pointer-events-none absolute inset-2 z-60 flex items-center justify-center rounded-2xl border-2 border-dashed border-primary-500 bg-white/90 p-4 text-center text-base font-medium text-zinc-800 dark:bg-zinc-900/90 dark:text-zinc-100">
+            {{ __('wirechat::chat.drop.here') }}
+        </div>
         {{-- ---------- --}}
         {{-- --Header-- --}}
         {{-- ---------- --}}

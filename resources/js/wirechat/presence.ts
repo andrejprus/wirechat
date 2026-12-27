@@ -1,0 +1,452 @@
+import { component, type Stop } from './alpine';
+
+interface PresenceConfig {
+    beat: string;
+    typing: string;
+    token: string;
+    channel: string | null;
+    events: { typing: string; presence: string };
+    actions: Record<string, string>;
+    named: Record<string, string>;
+    many: Record<string, string>;
+}
+
+interface Status {
+    online: boolean;
+    text: string;
+}
+
+interface Actor {
+    name: string;
+    action: string;
+    timer: number;
+}
+
+interface TypingPayload {
+    conversation_id: string;
+    actor: string;
+    name: string;
+    action: string;
+    at: number;
+}
+
+const BEAT_MS = 20_000;
+/** A signal is repeated while the activity lasts and forgotten when it stops coming. */
+const REPEAT_MS = 4_000;
+const EXPIRE_MS = 6_000;
+const IDLE_MS = 5_000;
+// Bound the history of expired and cancelled hints used to reject late duplicates.
+const RECENT_HINTS = 1024;
+const TARGETS = '[data-wc-status], [data-wc-online], [data-wc-typing]';
+
+const hubs = new Map<string, Hub>();
+
+function random() {
+    return Array.from(crypto.getRandomValues(new Uint8Array(12)), byte => byte.toString(16).padStart(2, '0')).join('');
+}
+
+function scopeOf(element: Element) {
+    return element.closest<HTMLElement>('[data-wc-presence-scope]')?.dataset.wcPresenceScope;
+}
+
+/** A viewer can have different visibility in two panels on the same page. */
+class Hub {
+    #references = 0;
+    readonly #tab = random();
+    #statuses = new Map<string, Status>();
+    #typing = new Map<string, Map<string, Actor>>();
+    #seen = new Map<string, number>();
+    #asked = new Set<string>();
+    #stops: Stop[] = [];
+    #unsubscribe: Stop | undefined;
+    #timer: number | undefined;
+    #soon: number | undefined;
+    #frame: number | undefined;
+    #teardown: number | undefined;
+    #active = false;
+    #heartbeat = 0;
+    #outbox: Promise<unknown> = Promise.resolve();
+
+    #config: PresenceConfig;
+    readonly #scope: string;
+
+    constructor(config: PresenceConfig, scope: string) {
+        this.#config = config;
+        this.#scope = scope;
+    }
+
+    static acquire(config: PresenceConfig, element: HTMLElement) {
+        const scope = scopeOf(element);
+        if (!scope) return;
+
+        let hub = hubs.get(scope);
+        if (!hub) hubs.set(scope, hub = new Hub(config, scope));
+        if (hub.#config.channel !== config.channel) hub.#stopListening();
+        hub.#config = config;
+        clearTimeout(hub.#teardown);
+        if (hub.#references++ === 0 && hub.#stops.length === 0) hub.#start();
+        if (config.channel && !hub.#unsubscribe) hub.#subscribe(config.channel);
+        hub.#schedulePaint();
+
+        return hub;
+    }
+
+    release() {
+        if (!this.#stops.length) return;
+        if (--this.#references > 0) return;
+        this.#heartbeat++;
+        this.#asked.clear();
+        this.#statuses.clear();
+        // Navigation and re-rendering mount the next component a moment later.
+        this.#teardown = window.setTimeout(() => this.#stop(), 2_000);
+    }
+
+    send(conversation: string, action: string) {
+        // In order, so that a late "typing" never follows its "cancel".
+        if (!this.#config.channel || !this.#stops.length) return;
+        this.#outbox = this.#outbox.then(() => this.#config.channel && this.#stops.length
+            ? this.#post(this.#config.typing, { conversation, action }) : undefined).catch(() => {});
+    }
+
+    #start() {
+        this.#listen(document, 'visibilitychange', () => document.hidden ? this.#leave() : this.#beat());
+        this.#listen(window, 'pagehide', () => this.#leave());
+        this.#listen(window, 'pageshow', () => this.#beatSoon());
+        this.#listen(window, 'wirechat-presence-refresh', () => this.#beatSoon());
+        this.#listen(window, 'wc-panel-denied', event => {
+            const detail = (event as CustomEvent).detail;
+            if (detail && this.#scope === `${detail.panel}:${detail.viewer}`) this.#stop(false);
+        });
+        this.#listen(document, 'submit', event => {
+            // The logout response invalidates the session before pagehide fires.
+            if (!event.defaultPrevented && event.target instanceof HTMLFormElement
+                && event.target.hasAttribute('data-wc-sign-out')) this.#stop(false);
+        });
+
+        const observer = new MutationObserver(records => {
+            const relevant = records.some(record => Array.from(record.addedNodes).some(node =>
+                node instanceof Element && (node.matches(TARGETS) || node.querySelector(TARGETS) !== null)));
+            if (relevant) this.#schedulePaint();
+        });
+        observer.observe(document.documentElement, { childList: true, subtree: true });
+        this.#stops.push(() => observer.disconnect());
+
+        this.#beatSoon();
+    }
+
+    #subscribe(name: string) {
+        const channel = window.Echo?.private(name);
+        if (!channel) return;
+        const { events } = this.#config;
+        const typed = (payload: TypingPayload) => this.#typed(payload);
+        const changed = () => this.#beatSoon();
+        channel.listen(events.typing, typed);
+        channel.listen(events.presence, changed);
+        // Other components share the channel. Remove our handlers only.
+        this.#unsubscribe = () => {
+            channel.stopListening(events.typing, typed);
+            channel.stopListening(events.presence, changed);
+        };
+    }
+
+    #stopListening() {
+        this.#unsubscribe?.();
+        this.#unsubscribe = undefined;
+        this.#typing.forEach(actors => actors.forEach(actor => clearTimeout(actor.timer)));
+        this.#typing.clear();
+        this.#seen.clear();
+    }
+
+    #stop(reportAway = true) {
+        if (!this.#stops.length) return;
+        if (!reportAway) this.#active = false;
+        this.#leave();
+        clearTimeout(this.#teardown);
+        clearTimeout(this.#soon);
+        this.#soon = undefined;
+        if (this.#frame !== undefined) cancelAnimationFrame(this.#frame);
+        this.#frame = undefined;
+        this.#stopListening();
+        this.#statuses.clear();
+        this.#paint();
+        this.#stops.forEach(stop => stop());
+        this.#stops = [];
+        hubs.delete(this.#scope);
+    }
+
+    #targets(selector: string) {
+        return Array.from(document.querySelectorAll<HTMLElement>(selector))
+            .filter(element => scopeOf(element) === this.#scope);
+    }
+
+    #watchedIds() {
+        const ids = this.#targets('[data-wc-status], [data-wc-online]')
+            .map(element => element.dataset.wcStatus || element.dataset.wcOnline || '').filter(Boolean);
+        return [...new Set(ids)].slice(0, 200);
+    }
+
+    #listen(target: EventTarget, type: string, listener: EventListener) {
+        target.addEventListener(type, listener);
+        this.#stops.push(() => target.removeEventListener(type, listener));
+    }
+
+    #post(url: string, body: object) {
+        return fetch(url, {
+            method: 'POST',
+            // Navigation can interrupt an active heartbeat just before the
+            // away signal. Let both finish when the document is replaced.
+            keepalive: url === this.#config.beat,
+            credentials: 'same-origin',
+            headers: {
+                'Accept': 'application/json',
+                'Content-Type': 'application/json',
+                'X-CSRF-TOKEN': this.#config.token,
+                'X-Requested-With': 'XMLHttpRequest',
+                ...(window.Echo?.socketId() ? { 'X-Socket-ID': window.Echo.socketId() as string } : {}),
+            },
+            body: JSON.stringify(body),
+        });
+    }
+
+    #beatSoon() {
+        if (this.#soon !== undefined) return;
+        this.#soon = window.setTimeout(() => {
+            this.#soon = undefined;
+            this.#beat();
+        }, 250);
+    }
+
+    async #beat() {
+        clearTimeout(this.#timer);
+        if (document.hidden || !this.#references || !this.#stops.length) return;
+
+        // A later poll can observe a revocation while this one is still in flight.
+        const request = ++this.#heartbeat;
+        let wait = BEAT_MS;
+        const watch = this.#watchedIds();
+        this.#asked = new Set(watch);
+        this.#active = true;
+
+        try {
+            const response = await this.#post(this.#config.beat, {
+                tab: this.#tab,
+                state: 'active',
+                watch,
+                timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+            });
+            const result = response.ok ? await response.json() as { statuses: Record<string, Status> } : null;
+            if (request !== this.#heartbeat) return;
+
+            this.#statuses.clear();
+            if (!response.ok) wait = BEAT_MS * 3;
+            for (const id of watch) {
+                const status = result?.statuses[id];
+                if (status) this.#statuses.set(id, status);
+            }
+        } catch {
+            if (request !== this.#heartbeat) return;
+            this.#statuses.clear();
+        }
+        this.#paint();
+
+        clearTimeout(this.#timer);
+        if (!document.hidden && this.#stops.length > 0) this.#timer = window.setTimeout(() => this.#beat(), wait);
+    }
+
+    #leave() {
+        this.#heartbeat++;
+        clearTimeout(this.#timer);
+        if (!this.#active) return;
+        this.#active = false;
+        this.#post(this.#config.beat, { tab: this.#tab, state: 'away' }).catch(() => {});
+    }
+
+    #typed(payload: TypingPayload) {
+        if (!this.#references || !this.#stops.length || !payload) return;
+        const { conversation_id: conversation, actor, action, at, name } = payload;
+        if (typeof conversation !== 'string' || !conversation || typeof actor !== 'string' || !actor
+            || typeof name !== 'string' || !Number.isSafeInteger(at) || at <= 0
+            || typeof action !== 'string' || (action !== 'cancel' && !Object.hasOwn(this.#config.actions, action))) return;
+
+        const key = `${conversation}|${actor}`;
+        const last = this.#seen.get(key) ?? 0;
+        if (at < last || (at === last && action !== 'cancel')) return;
+        this.#seen.delete(key);
+        this.#seen.set(key, at);
+        if (this.#seen.size > RECENT_HINTS) this.#seen.delete(this.#seen.keys().next().value!);
+
+        const actors = this.#typing.get(conversation) ?? new Map<string, Actor>();
+        const remove = () => {
+            actors.delete(actor);
+            if (!actors.size) this.#typing.delete(conversation);
+        };
+        clearTimeout(actors.get(actor)?.timer);
+        remove();
+
+        if (action !== 'cancel') {
+            actors.set(actor, {
+                name,
+                action,
+                timer: window.setTimeout(() => {
+                    remove();
+                    this.#paint();
+                }, EXPIRE_MS),
+            });
+            this.#typing.set(conversation, actors);
+        }
+
+        this.#paint();
+    }
+
+    #typingText(conversation: string, group: boolean) {
+        const actors = [...this.#typing.get(conversation)?.values() ?? []];
+        const [first] = actors;
+        if (!first) return '';
+        if (actors.length > 1) return this.#config.many[actors.length] ?? this.#config.many['30'] ?? '';
+        if (!group) return this.#config.actions[first.action] ?? '';
+
+        return (this.#config.named[first.action] ?? '').replace(':name', () => first.name);
+    }
+
+    #schedulePaint() {
+        if (this.#frame !== undefined) return;
+        this.#frame = requestAnimationFrame(() => {
+            this.#frame = undefined;
+            this.#paint();
+            const unknown = this.#watchedIds().some(id => !this.#asked.has(id));
+            if (unknown) this.#beatSoon();
+        });
+    }
+
+    #paint() {
+        this.#targets('[data-wc-status]').forEach(element => {
+            const status = this.#statuses.get(element.dataset.wcStatus ?? '');
+            const text = status?.text ?? '';
+            if (element.textContent !== text) element.textContent = text;
+            element.toggleAttribute('data-online', Boolean(status?.online));
+        });
+        this.#targets('[data-wc-online]').forEach(element => {
+            element.hidden = !this.#statuses.get(element.dataset.wcOnline ?? '')?.online;
+        });
+        this.#targets('[data-wc-typing]').forEach(element => {
+            const text = this.#typingText(element.dataset.wcTyping ?? '', element.dataset.wcGroup === '1');
+            if (element.textContent !== text) element.textContent = text;
+            element.hidden = text === '';
+        });
+    }
+}
+
+export function wirechatPresence(config: PresenceConfig) {
+    let hub: Hub | undefined;
+
+    return component()({
+        init() {
+            hub ??= Hub.acquire(config, this.$el);
+        },
+        destroy() {
+            hub?.release();
+            hub = undefined;
+        },
+    });
+}
+
+interface ComposerScope {
+    stage?: string;
+    kind?: string;
+    sending?: boolean;
+    transfer?: { field: string | null };
+}
+
+export function wirechatActivity(conversation: string) {
+    let hub: Hub | undefined;
+    let current: string | null = null;
+    let repeat: number | undefined;
+    let idle: number | undefined;
+    let sentAt = 0;
+    let media = 'photo';
+    const stops: Stop[] = [];
+
+    function set(action: string | null) {
+        clearTimeout(idle);
+        if (action === null) {
+            clearInterval(repeat);
+            if (current !== null) hub?.send(conversation, 'cancel');
+            current = null;
+            return;
+        }
+        if (action === current && Date.now() - sentAt < REPEAT_MS) return;
+        current = action;
+        sentAt = Date.now();
+        hub?.send(conversation, action);
+    }
+
+    /** Recording and uploading go on without keystrokes. */
+    function keep(action: string) {
+        if (current === action) return;
+        clearInterval(repeat);
+        set(action);
+        repeat = window.setInterval(() => {
+            sentAt = 0;
+            set(action);
+        }, REPEAT_MS);
+    }
+
+    function chosen(files: ArrayLike<File> | null | undefined) {
+        media = Array.from(files ?? []).some(file => file.type.startsWith('video/')) ? 'video_upload' : 'photo';
+    }
+
+    return component<unknown, ComposerScope>()({
+        init() {
+            if (stops.length) return;
+            // The chat root owns polling and subscriptions. Attaching the
+            // composer must not acquire a second copy of the configuration.
+            const scope = scopeOf(this.$el);
+            hub = scope ? hubs.get(scope) : undefined;
+            const composer = this.$el.closest('[data-wc-composer]');
+            if (!hub || !composer) return;
+
+            const listen = (type: string, listener: (event: Event) => void) => {
+                composer.addEventListener(type, listener, true);
+                stops.push(() => composer.removeEventListener(type, listener, true));
+            };
+            const message = (event: Event) => event.target instanceof HTMLTextAreaElement && event.target.name === 'message'
+                ? event.target : null;
+
+            listen('input', event => {
+                const field = message(event);
+                if (!field || (current !== null && current !== 'typing')) return;
+                if (!field.value.trim()) return set(null);
+                set('typing');
+                idle = window.setTimeout(() => set(null), IDLE_MS);
+            });
+            listen('focusout', event => {
+                if (message(event) && current === 'typing') set(null);
+            });
+            listen('change', event => {
+                if (event.target instanceof HTMLInputElement && event.target.type === 'file') chosen(event.target.files);
+            });
+            listen('wc-drop', event => chosen((event as CustomEvent<{ files: File[] }>).detail.files));
+        },
+
+        /** Runs again whenever the recorder, an upload or sending changes. */
+        report() {
+            if (!hub) return;
+            const stage = this.stage;
+            const kind = this.kind;
+            const field = this.transfer?.field;
+            const sending = this.sending;
+
+            if (stage === 'recording' && kind) keep(kind);
+            else if (field) keep(field === 'files' ? 'file' : media);
+            else if (sending || current !== 'typing') {
+                if (current !== null) set(null);
+            }
+        },
+
+        destroy() {
+            set(null);
+            stops.splice(0).forEach(stop => stop());
+            hub = undefined;
+        },
+    });
+}

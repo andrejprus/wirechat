@@ -53,7 +53,8 @@
         type="button"
         wire:loading.attr="disabled"
         aria-label="{{ __('wirechat::chat.accessibility.download', ['file' => $attachment->original_name]) }}"
-        wire:click="download(@js(encrypt($attachment->id)))"
+        data-wc-file-token="{{ encrypt($attachment->id) }}"
+        wire:click="download($event.currentTarget.dataset.wcFileToken)"
         @class([
             'grid shrink-0 place-items-center rounded-full border p-2 transition-colors disabled:cursor-progress',
             'border-white/30 text-white/85 hover:text-white' => $usesSolidOutgoingTone,

@@ -1,0 +1,18 @@
+{
+    "query.mp3": {
+        "source": "OpenAI Sound, original English voice note for Lukas Stankevičius, recorded for this fixture",
+        "permission": "Created for inclusion in the Wirechat demo using a synthetic library voice. Original script.",
+        "sha256": "eac029f79fab43a92ef0f21761fe84a2bc7b05ee3132eac921903c3348a44f79",
+        "mime": "audio/mpeg",
+        "seconds": 6.94,
+        "transcript": "I found the missing query. It only runs when you scroll back to the first photo."
+    },
+    "offline.mp3": {
+        "source": "OpenAI Sound, original English voice note for Lukas Stankevičius, recorded for this fixture",
+        "permission": "Created for inclusion in the Wirechat demo using a synthetic library voice. Original script.",
+        "sha256": "79e8a492997fe09ec3e9daa567b386d329cbb780bdf62816feeb436ba894771d",
+        "mime": "audio/mpeg",
+        "seconds": 6.28,
+        "transcript": "I tried the same five questions offline. Two of them still need a better example."
+    }
+}

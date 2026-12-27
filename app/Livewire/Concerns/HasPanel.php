@@ -23,6 +23,8 @@ trait HasPanel
 
     private ?PanelContext $wirechatContext = null;
 
+    private bool $wirechatViewerRestored = false;
+
     /** Set once the component has been restored from a browser request. */
     protected bool $wirechatPanelHydrated = false;
 
@@ -42,7 +44,8 @@ trait HasPanel
     public function bootHasPanel(): void
     {
         $registry = app(PanelRegistry::class);
-        if ($this->wirechatViewer !== null) {
+        $this->wirechatViewerRestored = $this->wirechatViewer !== null;
+        if ($this->wirechatViewerRestored) {
             abort_unless(is_string($this->panel) && isset($registry->all()[$this->panel]), 403);
         }
 
@@ -50,7 +53,7 @@ trait HasPanel
         $this->wirechatContext = new PanelContext;
         $guard = $this->wirechatContext->activate($panel) ?? abort(401);
         $viewer = $panel->authenticatedViewerKey($guard) ?? abort(401);
-        abort_if($this->wirechatViewer !== null && $this->wirechatViewer !== $viewer, 403);
+        abort_if($this->wirechatViewerRestored && $this->wirechatViewer !== $viewer, 403);
         $this->wirechatViewer = $viewer;
     }
 
@@ -91,6 +94,8 @@ trait HasPanel
      */
     public function hydrateHasPanel(): void
     {
+        // Only a new mount may acquire a viewer. Older, unbound drafts must be reopened.
+        abort_unless($this->wirechatViewerRestored, 403);
         $this->wirechatPanelHydrated = true;
 
         $registry = app(PanelRegistry::class);

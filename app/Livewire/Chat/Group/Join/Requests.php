@@ -273,7 +273,7 @@ class Requests extends ModalComponent
 
             // A request made through a link dies with the link.
             if ($pending->invite_id !== null) {
-                $invite = $this->group->inviteLinks()->whereKey($pending->invite_id)->lockForUpdate()->first();
+                $invite = $this->group->inviteLinks()->whereKey($pending->invite_id)->useWritePdo()->first();
 
                 abort_unless((bool) $invite?->isActive(), 410, __('wirechat::chat.group.join.requests.messages.invite_inactive'));
             }
@@ -286,7 +286,7 @@ class Requests extends ModalComponent
     protected function lockPendingRequest(int|string $requestId): JoinRequest
     {
         /** @var JoinRequest|null $pending */
-        $pending = $this->group->pendingJoinRequests()->whereKey($requestId)->lockForUpdate()->first();
+        $pending = $this->group->pendingJoinRequests()->whereKey($requestId)->useWritePdo()->first();
 
         abort_if(! $pending, 404);
 

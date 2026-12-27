@@ -1,4 +1,5 @@
-<div id="{{ $this->wirechatElementId('info-modal') }}" class="bg-[var(--wc-light-primary)] dark:bg-[var(--wc-dark-primary)]      min-h-screen">
+<div id="{{ $this->wirechatElementId('info-modal') }}" data-wc-presence-scope="{{ $this->panel()->getId() }}:{{ $this->wirechatViewer }}"
+    class="bg-[var(--wc-light-primary)] dark:bg-[var(--wc-dark-primary)]      min-h-screen">
 
 
     <section class="flex gap-3 z-10 items-center px-7 py-3 sticky top-0 bg-[var(--wc-light-primary)] dark:bg-[var(--wc-dark-primary)]">
@@ -32,6 +33,9 @@
                             <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">{{ $receiver?->wirechat_subtitle }}</p>
                         @endif
                     </a>
+                    <div class="-mt-4 px-8 pb-3 [&_span]:text-center">
+                        @include('wirechat::livewire.chat.partials.status')
+                    </div>
                 </div>
 
             </div>

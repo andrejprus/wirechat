@@ -1,67 +1,21 @@
+<div class="flex h-full min-h-0 flex-col bg-white dark:bg-zinc-900">
+    <div aria-hidden="true" class="flex h-16 shrink-0 items-center gap-5 border-b border-zinc-200 bg-zinc-50 p-5 motion-safe:animate-pulse dark:border-zinc-700 dark:bg-zinc-900">
+        <div class="size-9 shrink-0 rounded-full bg-zinc-100 dark:bg-zinc-800"></div>
+        <div class="h-4 w-72 rounded-xl bg-zinc-100 dark:bg-zinc-800"></div>
+        <div class="ms-auto h-9 w-2 rounded-full bg-zinc-100 dark:bg-zinc-800"></div>
+    </div>
 
-
-
-<div class="h-[calc(100vh)] flex flex-col bg-white dark:bg-gray-900   h-full">
-    <header class="w-full bg-gray-50 dark:bg-gray-900 animate-pulse h-16 sticky gap-5 inset-x-0 items-center  flex p-5  top-0 z-10  border-gray-100 dark:border-gray-700 border-b">
-
-        <div class="rounded-full bg-gray-100 dark:bg-slate-800/40 h-9 w-9  animate-pulse ">
-
-        </div>
-        <div class="bg-gray-100 dark:bg-slate-800/40 h-4 w-72 animate-pulse rounded-xl">
-
-        </div>
-
-        <div class="rounded-full bg-gray-100 dark:bg-slate-800/40 h-9 w-2 ml-auto animate-pulse ">
-
-        </div>
-    </header>
-
-    <main class=" bg-white dark:bg-gray-900 flex flex-col animate-pulse grow h-10/12 h-full">
-
-        <div class="bg-gray-100 dark:bg-slate-800/40 h-9 w-48 mt-12 mx-auto animate-pulse rounded-xl">
-
-        </div>
-
+    <div class="flex min-h-0 flex-1 flex-col items-center">
+        <div aria-hidden="true" class="mt-12 h-9 w-48 rounded-xl bg-zinc-100 motion-safe:animate-pulse dark:bg-zinc-800"></div>
         <div class="m-auto">
-
-            {{-- Snipper --}}
-            <span 
-            style="
-             width: 15px;
-                height: 15px;
-                border-radius: 50%;
-                display: inline-block;
-                position: relative;
-                border: 10px solid;
-                border-color: rgba(230, 228, 228, 0.063) rgba(237, 235, 235, 0.094) rgba(255, 255, 255, 0.104) rgba(255, 255, 255, 0.23);
-                box-sizing: border-box;
-            "
-            class=" animate-spin ">
-
-            </span>
-
+            <x-wirechat::loading-spin :announce="true" />
         </div>
-    </main>
+    </div>
 
-        <!-- Loading spinner... -->
-    <foooter class=" sticky bottom-0 w-full h-16 flex items-center gap-3 p-4 dark:bg-gray-900 bg-gray-50 h-10 animate-pulse  border-t border-zinc-200 dark:border-gray-700">
-        <span class="rounded-full bg-gray-100 dark:bg-slate-800/40 h-9 w-9  animate-pulse ">
-
-        </span>
-
-        <span class="rounded-full bg-gray-100 dark:bg-slate-800/40 h-9 w-7  animate-pulse ">
-
-        </span>
-    
-    
-        <div class="bg-gray-100 dark:bg-slate-800/40 h-8 w-11/12 animate-pulse rounded-xl">
-
-        </div>
-
-        <span class="rounded-full bg-gray-100 dark:bg-slate-800/40 h-9 w-9  animate-pulse ">
-
-        </span>
-
-
-    </foooter>
+    <div aria-hidden="true" class="flex h-16 shrink-0 items-center gap-3 border-t border-zinc-200 bg-zinc-50 p-4 motion-safe:animate-pulse dark:border-zinc-700 dark:bg-zinc-900">
+        <span class="size-9 rounded-full bg-zinc-100 dark:bg-zinc-800"></span>
+        <span class="h-9 w-7 rounded-full bg-zinc-100 dark:bg-zinc-800"></span>
+        <div class="h-8 flex-1 rounded-xl bg-zinc-100 dark:bg-zinc-800"></div>
+        <span class="size-9 rounded-full bg-zinc-100 dark:bg-zinc-800"></span>
+    </div>
 </div>

@@ -10,6 +10,7 @@ use Livewire\WithFileUploads;
 use Livewire\WithPagination;
 use Wirechat\Wirechat\Enums\ParticipantRole;
 use Wirechat\Wirechat\Facades\Wirechat;
+use Wirechat\Wirechat\Livewire\Attributes\FlatInput;
 use Wirechat\Wirechat\Livewire\Concerns\BoundsPageSize;
 use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
 use Wirechat\Wirechat\Livewire\Concerns\ModalComponent;
@@ -17,11 +18,13 @@ use Wirechat\Wirechat\Livewire\Concerns\NormalizesSearch;
 use Wirechat\Wirechat\Livewire\Concerns\RateLimitsActions;
 use Wirechat\Wirechat\Livewire\Concerns\ReauthorizesDialog;
 use Wirechat\Wirechat\Livewire\Concerns\ReceivesLiveUpdates;
+use Wirechat\Wirechat\Livewire\Concerns\ShowsPresence;
 use Wirechat\Wirechat\Livewire\Concerns\Widget;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Participant;
 use Wirechat\Wirechat\Queries\GroupMembership;
 use Wirechat\Wirechat\Queries\ParticipantSearch;
+use Wirechat\Wirechat\Queries\PresenceAudience;
 use Wirechat\Wirechat\Support\Access;
 use Wirechat\Wirechat\Support\Enums\ToastType;
 use Wirechat\Wirechat\View\Composers\ComponentViewData;
@@ -35,6 +38,7 @@ class Members extends ModalComponent
     use RateLimitsActions;
     use ReauthorizesDialog;
     use ReceivesLiveUpdates;
+    use ShowsPresence;
     use Widget;
     use WithFileUploads;
     use WithPagination;
@@ -53,6 +57,7 @@ class Members extends ModalComponent
 
     public $users;
 
+    #[FlatInput]
     public $search;
 
     public $selectedMembers;
@@ -126,16 +131,6 @@ class Members extends ModalComponent
         $this->closeWirechatModal();
 
         return $this->navigateToChat($conversation->id);
-
-        // $this->closeModalWithEvents([
-        //   //  WidgetsWirechat::class => ['close-chat'],
-        //     WidgetsWirechat::class => ['open-chat',  ['conversation' => $conversation->id]],
-        //    // 'closeChatDrawer',
-        // ]);
-        // $this->dispatch('closeChatDrawer');
-        // $this->dispatch('open-chat',conversation: $conversation->id);
-        // $this->dispatch('closeModal');
-
     }
 
     public function canMessageParticipant(Participant $participant): bool
@@ -307,11 +302,7 @@ class Members extends ModalComponent
         abort_unless(Access::group(auth()->user(), 'manageMembers', $this->conversation->group), 403, __('wirechat::errors.admins_only_action'));
         abort_if($participant->isOwner(), 403, __("wirechat::errors.{$action}_owner"));
         abort_if($participant->isAdmin(), 403, __("wirechat::errors.{$action}_admin"));
-        abort_if(
-            $participant->participantable_id == auth()->id() && $participant->participantable_type == auth()->user()->getMorphClass(),
-            403,
-            __("wirechat::errors.{$action}_self")
-        );
+        abort_if($participant->isParticipantable(auth()->user()), 403, __("wirechat::errors.{$action}_self"));
     }
 
     protected function resolveParticipant(int|string $participantId): Participant
@@ -386,7 +377,21 @@ class Members extends ModalComponent
             'canManageMembers' => $this->mayManageMembers,
             'isGroup' => $this->conversation->isGroup(),
             'memberRows' => $this->memberRows($authIsAdminInGroup, $authIsOwner),
+            'memberStatuses' => $this->memberStatuses(),
         ];
+    }
+
+    /** @return array<int|string, array{online: bool, text: string}> keyed by participant id */
+    private function memberStatuses(): array
+    {
+        $statuses = $this->presenceStatuses($this->participants->map->participantable);
+
+        return $this->participants->mapWithKeys(function (Participant $participant) use ($statuses): array {
+            $account = $participant->getRelationValue('participantable');
+            $status = $account instanceof Model ? ($statuses[PresenceAudience::key($account)] ?? null) : null;
+
+            return $status === null ? [] : [$participant->getKey() => $status];
+        })->all();
     }
 
     /**
@@ -423,7 +428,7 @@ class Members extends ModalComponent
     protected function authorizeDialog(): void
     {
         abort_unless($this->conversation->isGroup(), 403, __('wirechat::errors.groups_only'));
-        abort_unless(auth()->user()->belongsToConversation($this->conversation), 403, __('wirechat::errors.resource_forbidden'));
+        abort_unless(Access::conversation(auth()->user(), 'viewChat', $this->conversation), 403, __('wirechat::errors.resource_forbidden'));
     }
 
     protected function liveScopes(): array

@@ -48,7 +48,7 @@ trait ReceivesLiveUpdates
         $scopes = array_values(array_intersect($known, array_filter($scopes, is_string(...))));
 
         if ($scopes === [] || ! $this->panel()->hasLiveUpdates()) {
-            if ($this->requestIsSingleCall('syncLiveState', $this->liveTypedProperties())) {
+            if ($this->requestIsSingleCall('syncLiveState', $this->liveTypedProperties()) && $this->liveViewIsCurrent()) {
                 $this->skipRender();
             }
 
@@ -56,6 +56,12 @@ trait ReceivesLiveUpdates
         }
 
         $this->applyLiveState($scopes);
+    }
+
+    /** A component can still need a render after an unrelated notification. */
+    protected function liveViewIsCurrent(): bool
+    {
+        return true;
     }
 
     /**

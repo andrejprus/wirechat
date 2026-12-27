@@ -42,6 +42,7 @@ return [
     'back' => 'ログイン画面に戻る',
     'show_password' => 'パスワードを表示',
     'logout' => 'ログアウト',
+    'signed_in_as' => 'ログイン中のアカウント',
     'chat_appearance' => [
         'heading' => 'チャット設定',
         'text_size' => '文字サイズ',

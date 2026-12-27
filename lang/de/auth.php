@@ -42,6 +42,7 @@ return [
     'back' => 'Zurück zur Anmeldung',
     'show_password' => 'Passwort anzeigen',
     'logout' => 'Abmelden',
+    'signed_in_as' => 'Angemeldet als',
     'chat_appearance' => [
         'heading' => 'Chat-Einstellungen',
         'text_size' => 'Textgröße',

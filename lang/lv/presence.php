@@ -1,0 +1,52 @@
+<?php
+
+return [
+    'status' => [
+        'online' => 'tiešsaistē',
+        'just_now' => 'manīts tikko',
+        'minutes_ago' => 'manīts pirms :count minūtēm|manīts pirms :count minūtes|manīts pirms :count minūtēm',
+        'hours_ago' => 'manīts pirms :count stundām|manīts pirms :count stundas|manīts pirms :count stundām',
+        'today_at' => 'manīts šodien plkst. :time',
+        'yesterday_at' => 'manīts vakar plkst. :time',
+        'on_date' => 'manīts :date',
+        'recently' => 'manīts nesen',
+        'within_week' => 'manīts šonedēļ',
+        'within_month' => 'manīts šomēnes',
+        'long_ago' => 'manīts sen',
+    ],
+    'group' => [
+        'members' => ':count dalībnieku|:count dalībnieks|:count dalībnieki',
+        'online' => ':count tiešsaistē|:count tiešsaistē|:count tiešsaistē',
+    ],
+    'actions' => [
+        'typing' => 'raksta',
+        'voice' => 'ieraksta balss ziņu',
+        'video' => 'ieraksta video ziņu',
+        'photo' => 'sūta fotoattēlu',
+        'video_upload' => 'sūta video',
+        'file' => 'sūta failu',
+    ],
+    'named' => [
+        'typing' => ':name raksta',
+        'voice' => ':name ieraksta balss ziņu',
+        'video' => ':name ieraksta video ziņu',
+        'photo' => ':name sūta fotoattēlu',
+        'video_upload' => ':name sūta video',
+        'file' => ':name sūta failu',
+    ],
+    'many' => ':count cilvēku raksta|:count cilvēks raksta|:count cilvēki raksta',
+    'settings' => [
+        'heading' => 'Pēdējo reizi manīts',
+        'description' => 'Kas redz, kad bijāt tiešsaistē. Ja to kādam slēpjat, arī par šo cilvēku redzat tikai aptuvenu statusu.',
+        'everybody' => 'Visi',
+        'contacts' => 'Mani kontakti',
+        'nobody' => 'Neviens',
+        'contacts_hint' => 'Kontakti ir cilvēki, kuru privātajā tērzēšanā esat rakstījis vai kuru pieprasījumu esat pieņēmis.',
+        'always' => 'Vienmēr rādīt',
+        'never' => 'Nekad nerādīt',
+        'exceptions_hint' => 'Šie izņēmumi ir svarīgāki par izvēli augstāk.',
+        'search' => 'Meklēt cilvēkus',
+        'remove' => 'Noņemt',
+        'no_results' => 'Neviens nav atrasts',
+    ],
+];

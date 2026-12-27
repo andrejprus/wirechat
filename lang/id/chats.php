@@ -109,6 +109,7 @@ return [
                     'description' => 'Putar suara dan aktifkan getaran saat ada notifikasi baru.',
                 ],
             ],
+            'allow_browser' => 'Izinkan notifikasi di browser ini',
             'preview_disabled' => [
                 'private_title' => 'Pesan baru',
                 'private_body' => ':sender mengirimi Anda pesan',

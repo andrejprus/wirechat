@@ -106,6 +106,7 @@ return [
                     'description' => 'Redă un sunet și activează vibrațiile pentru notificări noi.',
                 ],
             ],
+            'allow_browser' => 'Permite notificările în acest browser',
             'preview_disabled' => [
                 'private_title' => 'Mesaj nou',
                 'private_body' => ':sender ți-a trimis un mesaj',

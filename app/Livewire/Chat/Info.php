@@ -56,8 +56,7 @@ class Info extends ModalComponent
     {
         return <<<'HTML'
         <div>
-            <!-- Loading spinner... -->
-            <x-wirechat::loading-spin class="m-auto" />
+            <x-wirechat::loading-spin class="m-auto" :announce="true" />
         </div>
         HTML;
     }

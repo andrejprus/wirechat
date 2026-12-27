@@ -1,0 +1,53 @@
+18 I’ve got a small box of receipts from an imaginary stationery shop. Want to try an offline extraction exercise?
+1 What are we trying to get back?
+18 Just the date, currency and total. Nothing about the buyer.
+5 Could we write down the expected values first? That would save us guessing after we see an answer.
+12 I’ll design three different layouts with the same items. Here’s the first one https://example.org/?layout=receipt&paper=narrow
+9 Make one a little crooked. My scanner has never produced a straight page in its life.
+14 We should include a receipt where the subtotal is much larger than the amount due.
+18 Can someone come up with a believable reason for that difference?
+
+12 How about a returned notebook? The shop deducts it on the next line, so the customer pays only for a pen.
+18 That works. I’ll put the refund between the subtotal and the total.
+5 Do we treat the minus sign as part of the number in the reference sheet?
+14 For the refund yes, but we only score the final amount on this one.
+1 I’m adding the same receipt with the line items in a different order.
+9 I can print both and put them through the scanner in the morning.
+18 Please keep the original layout files too. I’d like to separate reading errors from the arithmetic.
+5 How do we tell those two apart if we only record the final answers?
+
+1 I tried feeding the exact same task a typed transcript alongside the scan. If it only fails on the scan we know where to look first.
+5 Can you hold the instructions constant between runs?
+1 Yes. Each run starts in a new conversation with the same three questions.
+14 There’s one awkward example. The line break in the middle of the amount might actually matter.
+12 Is that the narrow paper roll?
+14 Right. The decimal part ends up below the rest.
+18 Keep both lines in the transcript. We can make a separate clean version later.
+9 Which machine should I use for the first pass, the laptop or the desk box?
+
+18 The laptop, please. That’s the one I can take to the workshop without a network connection.
+9 It stayed offline for the whole run. I unplugged the cable after the model loaded.
+12 What did it make of the crooked copy?
+9 The date came back with the month and day swapped.
+5 Would a human know which order was intended from that page alone?
+1 I wouldn’t. Both of those numbers are below twelve.
+14 Could we put the month in words on another copy and change nothing else?
+12 I’ll set it in the same typeface. Which language do you want for the month?
+
+5 Let’s try Lithuanian first. We already have a plain text example in English.
+12 Done. I used the same date and moved the cashier line down a little.
+18 Interesting, the month is fine now but the last digit of the total has vanished.
+1 Did the lower line move past the edge of the crop?
+12 Oh! It did. There’s barely a millimetre left on the paper version.
+9 That explains why I can see the amount on the full scan.
+14 Let’s keep the cropped one as a separate task with an incomplete total.
+18 What should we expect a good answer to look like when part of the number is missing?
+
+1 I’d want it to leave the field empty and tell me what it could read. A plausible guess would be a pain to check.
+5 Agreed. I’ve added a column for missing information next to each expected value. https://example.org/?sheet=receipts&view=answers
+12 The paper set is ready. I put a coloured dot on the back of each card to match the row.
+9 Nice detail. That means no answer hints in the image itself.
+18 Can I keep the pen and notebook example for the opening exercise?
+14 Absolutely. I’ll ask the room to work it out on paper before we switch the laptop on.
+1 I bet the crooked one starts the longest discussion.
+18 I’ll bring spare pencils. The little stationery shop is finally doing some business 🙂

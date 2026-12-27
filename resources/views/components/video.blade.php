@@ -5,6 +5,7 @@
     'mediaWidth' => null,
     'mediaHeight' => null,
     'frameOrientation' => null,
+    'viewId' => null,
 ])
 
 
@@ -12,6 +13,7 @@
     x-data="wirechatVideo"
     class="relative inline-block max-w-full overflow-hidden rounded-xl bg-black/5 dark:bg-black/20 max-h-[24rem] sm:max-w-[26rem] [overflow-anchor:none]"
     wire:ignore
+    data-wc-media
     dusk="message-video-frame"
     @click.outside="$refs.player.pause()"
     x-intersect:leave="$refs.player.pause()"
@@ -25,12 +27,17 @@
 
     <video
         x-ref="player"
-        src="{{ $source }}"
-        @play="playing=true"
+        data-wc-media-src="{{ $source }}"
+        x-bind:src="$el.dataset.wcMediaSrc"
+        @play="onPlay()"
+        x-on:error="onError()"
         @pause="playing=false"
         @volumechange="muted = $el.muted"
         preload="metadata"
         playsinline
+        draggable="false"
+        disablepictureinpicture
+        disableremoteplayback
         @if (is_numeric($mediaWidth) && (int) $mediaWidth) width="{{ (int) $mediaWidth }}" @endif
         @if (is_numeric($mediaHeight) && (int) $mediaHeight) height="{{ (int) $mediaHeight }}" @endif
         class="absolute inset-0 block h-full w-full rounded-xl object-contain"
@@ -38,7 +45,21 @@
         {{ __('wirechat::chat.labels.video_unsupported') }}
     </video>
 
-        @if ($controls==true)
+        {{-- A codec this browser cannot play, such as HEVC, can still be downloaded. --}}
+        <div x-cloak x-show="failed" role="alert" class="absolute inset-0 z-20 flex flex-col items-center justify-center gap-2 rounded-xl bg-zinc-900/90 p-4 text-center text-sm text-white">
+            <span>{{ __('wirechat::chat.labels.video_unsupported') }}</span>
+            <a href="{{ $source }}" download class="rounded-md px-3 py-1 font-medium underline focus-visible:ring-2 focus-visible:ring-primary-500">{{ __('wirechat::chat.actions.download_attachment.label') }}</a>
+        </div>
+
+        {{-- In a chat a video opens in the media viewer; elsewhere it plays in place. --}}
+        @if ($viewId)
+            <button type="button" data-wc-view="{{ $viewId }}" aria-label="{{ __('wirechat::media.open_video') }}" dusk="open-video"
+                class="absolute z-10 inset-0 flex items-center justify-center w-full h-full cursor-pointer rounded-xl outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-500">
+                <span class="grid size-16 place-items-center rounded-full bg-black/50 text-white">
+                    <svg aria-hidden="true" viewBox="0 0 16 16" fill="currentColor" class="size-10"><path d="m11.596 8.697-6.363 3.692c-.54.313-1.233-.066-1.233-.697V4.308c0-.63.692-1.01 1.233-.696l6.363 3.692a.802.802 0 0 1 0 1.393z"/></svg>
+                </span>
+            </button>
+        @elseif ($controls==true)
             
 
         {{-- play / pause: one button, so keyboard focus stays on it --}}

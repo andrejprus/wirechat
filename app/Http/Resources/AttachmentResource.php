@@ -26,6 +26,8 @@ class AttachmentResource extends JsonResource
             'file_path' => $this->file_path,
             'url' => $this->url,
             'mime_type' => $this->mime_type,
+            'recording' => $this->when($this->typed_meta->recording() !== null, fn () => $this->typed_meta->recording()),
+            'duration' => $this->when($this->typed_meta->recording() !== null, fn () => $this->typed_meta->duration()),
         ];
     }
 }

@@ -11,7 +11,6 @@ use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Message;
 use Wirechat\Wirechat\Models\Participant;
-use Wirechat\Wirechat\Models\Scopes\WithoutRemovedMessages;
 
 final readonly class UnreadMessages
 {
@@ -59,8 +58,10 @@ final readonly class UnreadMessages
      * The unique membership identifies at most one active marker per conversation.
      * Branch there so a known timestamp bounds the history index before visibility
      * checks. Never-read members can also see messages with a NULL created_at.
+     *
+     * @return array{string, list<mixed>}
      */
-    public function forList(bool $indicator, ?Builder $outer = null): Query
+    private function projection(bool $indicator): array
     {
         $messages = Wirechat::messageModelTable();
         $participants = Wirechat::participantModelTable();
@@ -69,42 +70,44 @@ final readonly class UnreadMessages
             ->whereIsNotOwnedBy($this->reader)
             ->whereColumn($messages.'.conversation_id', $participants.'.conversation_id');
         if ($indicator) {
-            if (MessageHistory::readDriver($outer ?? $history) === 'mysql') {
-                // This key is constant for each marker. Keep MySQL's backward scan.
-                $history->orderByDesc($messages.'.conversation_id');
-            }
             $history->selectRaw('1')->orderByDesc($messages.'.created_at')->limit(1);
         } else {
-            $history->selectRaw(MessageHistory::mysqlIndexHint($history, $outer).'count(*)');
+            $history->selectRaw('count(*)');
         }
 
         // Freeze the same global scopes and their bindings for both branches.
         $all = $history->toBase();
         $tail = (clone $all)->whereColumn($messages.'.created_at', '>', $marker);
         $column = $all->getGrammar()->wrap($marker);
+
+        return [
+            'case when '.$column.' is null then ('.$all->toSql().') else ('.$tail->toSql().') end',
+            [...$all->getBindings(), ...$tail->getBindings()],
+        ];
+    }
+
+    public function forList(bool $indicator): Query
+    {
         $value = $this->markers()
-            ->whereColumn($participants.'.conversation_id', Wirechat::conversationModelTable().'.id')
-            ->selectRaw(
-                'case when '.$column.' is null then ('.$all->toSql().') else ('.$tail->toSql().') end',
-                [...$all->getBindings(), ...$tail->getBindings()]
-            )->toBase();
+            ->whereColumn(Wirechat::participantModelTable().'.conversation_id', Wirechat::conversationModelTable().'.id')
+            ->selectRaw(...$this->projection($indicator))->toBase();
 
         // A missing active membership returns NULL for the indicator and zero for the count.
         return $indicator ? $value : $value->newQuery()->selectRaw('coalesce(('.$value->toSql().'), 0)', $value->getBindings());
     }
 
+    /** Sum one indexed count per active membership in a single statement. */
+    public function forTotalCount(): Query
+    {
+        [$count, $bindings] = $this->projection(indicator: false);
+
+        return $this->markers()->selectRaw('coalesce(sum('.$count.'), 0) as aggregate', $bindings)->toBase();
+    }
+
     /** @return Builder<Message> The total spans all of the reader's conversations. */
     public function forTotal(): Builder
     {
-        $query = $this->forAggregate();
-        // On a fresh MariaDB import the nested OR can rescan every deletion
-        // for every unread candidate. Preserve custom visibility and relations.
-        if (MessageHistory::readDriver($query) === 'mariadb'
-            && (new MessageHistory(Wirechat::conversationModel()))->usesDefaultVisibility()) {
-            $query->withGlobalScope(WithoutRemovedMessages::class, WithoutRemovedMessages::forTotal());
-        }
-
-        return $query;
+        return $this->forAggregate();
     }
 
     /** @return Builder<Message> Fresh query for a list subquery or the total across all conversations. */

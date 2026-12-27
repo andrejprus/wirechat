@@ -42,6 +42,7 @@ return [
     'back' => 'Quay lại trang đăng nhập',
     'show_password' => 'Hiện mật khẩu',
     'logout' => 'Đăng xuất',
+    'signed_in_as' => 'Đăng nhập với tư cách',
     'chat_appearance' => [
         'heading' => 'Cài đặt trò chuyện',
         'text_size' => 'Cỡ chữ',

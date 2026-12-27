@@ -1,0 +1,938 @@
+{
+    "1/1.jpg": {
+        "source": "OpenAI ImageGen, original synthetic album 1, frame 1. See Albums/README.md.",
+        "permission": "Created for distribution with the Wirechat development demo. No third-party photos.",
+        "sha256": "04ffc5f45efd3c59757aaf08414b7e85d8ef0f35c89756dbb850dfdd87e06a66",
+        "mime": "image/jpeg",
+        "width": 400,
+        "height": 400
+    },
+    "1/2.jpg": {
+        "source": "OpenAI ImageGen, original synthetic album 1, frame 2. See Albums/README.md.",
+        "permission": "Created for distribution with the Wirechat development demo. No third-party photos.",
+        "sha256": "ac0283775a429046261197d7a82e356bbd78d1e365f4368b9fbb10e9346338ee",
+        "mime": "image/jpeg",
+        "width": 400,
+        "height": 400
+    },
+    "1/3.jpg": {
+        "source": "OpenAI ImageGen, original synthetic album 1, frame 3. See Albums/README.md.",
+        "permission": "Created for distribution with the Wirechat development demo. No third-party photos.",
+        "sha256": "2ce2e663fc640e5bd7c3f5c6d58cc2c3ebc075531f67ec7411f3f11d9b346960",
+        "mime": "image/jpeg",
+        "width": 400,
+        "height": 400
+    },
+    "1/4.jpg": {
+        "source": "OpenAI ImageGen, original synthetic album 1, frame 4. See Albums/README.md.",
+        "permission": "Created for distribution with the Wirechat development demo. No third-party photos.",
+        "sha256": "a4832991e9ea8fa352e16f9a3db38259d0daff8531da0e776b42a157179c83ba",
+        "mime": "image/jpeg",
+        "width": 400,
+        "height": 400
+    },
+    "1/5.jpg": {
+        "source": "OpenAI ImageGen, original synthetic album 1, frame 5. See Albums/README.md.",
+        "permission": "Created for distribution with the Wirechat development demo. No third-party photos.",
+        "sha256": "e9f7afad363d84ff74c99e639e131ad218eec5dd08d977db886f0e78a2010360",
+        "mime": "image/jpeg",
+        "width": 400,
+        "height": 400
+    },
+    "1/6.jpg": {
+        "source": "OpenAI ImageGen, original synthetic album 1, frame 6. See Albums/README.md.",
+        "permission": "Created for distribution with the Wirechat development demo. No third-party photos.",
+        "sha256": "7ad00985c319035d58cfa24b5d6012d1daed33fcef24fdc04a8be395e75ecf6b",
+        "mime": "image/jpeg",
+        "width": 400,
+        "height": 400
+    },
+    "1/7.jpg": {
+        "source": "OpenAI ImageGen, original synthetic album 1, frame 7. See Albums/README.md.",
+        "permission": "Created for distribution with the Wirechat development demo. No third-party photos.",
+        "sha256": "80f1cbb94c48413e3c369b39efaa33f3150b2d68cfff20dba33020e2f075cb02",
+        "mime": "image/jpeg",
+        "width": 400,
+        "height": 400
+    },
+    "1/8.jpg": {
+        "source": "OpenAI ImageGen, original synthetic album 1, frame 8. See Albums/README.md.",
+        "permission": "Created for distribution with the Wirechat development demo. No third-party photos.",
+        "sha256": "642745a59110d0117614bfcd566e82e026cc71447118b141d61424d37478289b",
+        "mime": "image/jpeg",
+        "width": 400,
+        "height": 400
+    },
+    "1/9.jpg": {
+        "source": "OpenAI ImageGen, original synthetic album 1, frame 9. See Albums/README.md.",
+        "permission": "Created for distribution with the Wirechat development demo. No third-party photos.",
+        "sha256": "560865542bd00e4cbbab2b0ed26daf0d28078c7298a3349aa253dcf1194c6d1f",
+        "mime": "image/jpeg",
+        "width": 400,
+        "height": 400
+    },
+    "2/1.jpg": {
+        "source": "OpenAI ImageGen, original synthetic album 2, frame 1. See Albums/README.md.",
+        "permission": "Created for distribution with the Wirechat development demo. No third-party photos.",
+        "sha256": "e9e0c641908262d017e171182c60683eb85668818373897697deb40db604277c",
+        "mime": "image/jpeg",
+        "width": 400,
+        "height": 400
+    },
+    "2/2.jpg": {
+        "source": "OpenAI ImageGen, original synthetic album 2, frame 2. See Albums/README.md.",
+        "permission": "Created for distribution with the Wirechat development demo. No third-party photos.",
+        "sha256": "a0b07423a7a0369be05f9d1d7f185f2ceea89a76dd36efde1e29b151537c6392",
+        "mime": "image/jpeg",
+        "width": 400,
+        "height": 400
+    },
+    "2/3.jpg": {
+        "source": "OpenAI ImageGen, original synthetic album 2, frame 3. See Albums/README.md.",
+        "permission": "Created for distribution with the Wirechat development demo. No third-party photos.",
+        "sha256": "063eb50d00adba215902eff6c39dee3a6813fb7575003f2e03eb3fa6b4841fd3",
+        "mime": "image/jpeg",
+        "width": 400,
+        "height": 400
+    },
+    "2/4.jpg": {
+        "source": "OpenAI ImageGen, original synthetic album 2, frame 4. See Albums/README.md.",
+        "permission": "Created for distribution with the Wirechat development demo. No third-party photos.",
+        "sha256": "3aae80bf36dd21b98cefb23d5fa5b133e9a9fcdc40f085a6ff54aaece34ecbf1",
+        "mime": "image/jpeg",
+        "width": 400,
+        "height": 400
+    },
+    "2/5.jpg": {
+        "source": "OpenAI ImageGen, original synthetic album 2, frame 5. See Albums/README.md.",
+        "permission": "Created for distribution with the Wirechat development demo. No third-party photos.",
+        "sha256": "07a20a9daf4c761ec0c00d2507d17e07b8e88b6ee7c4d3ed3d92111ec103f8fd",
+        "mime": "image/jpeg",
+        "width": 400,
+        "height": 400
+    },
+    "2/6.jpg": {
+        "source": "OpenAI ImageGen, original synthetic album 2, frame 6. See Albums/README.md.",
+        "permission": "Created for distribution with the Wirechat development demo. No third-party photos.",
+        "sha256": "55e92fe1447c87aea08619d01e351d67281c6fe016e59127ceef84c5fc75ef48",
+        "mime": "image/jpeg",
+        "width": 400,
+        "height": 400
+    },
+    "2/7.jpg": {
+        "source": "OpenAI ImageGen, original synthetic album 2, frame 7. See Albums/README.md.",
+        "permission": "Created for distribution with the Wirechat development demo. No third-party photos.",
+        "sha256": "e1368b63968e18b55052043890ba04810ff62a2e8beb9e2b606a6f7d2be2d1ba",
+        "mime": "image/jpeg",
+        "width": 400,
+        "height": 400
+    },
+    "2/8.jpg": {
+        "source": "OpenAI ImageGen, original synthetic album 2, frame 8. See Albums/README.md.",
+        "permission": "Created for distribution with the Wirechat development demo. No third-party photos.",
+        "sha256": "8bc86f36751c9811fe5ae5f17e83e94e5e8cfa326909acb7df164a2168697953",
+        "mime": "image/jpeg",
+        "width": 400,
+        "height": 400
+    },
+    "2/9.jpg": {
+        "source": "OpenAI ImageGen, original synthetic album 2, frame 9. See Albums/README.md.",
+        "permission": "Created for distribution with the Wirechat development demo. No third-party photos.",
+        "sha256": "52c04141ea25bd8af591abbe51f49fb8978a09adec8a28e9d65178cf4a16e8c8",
+        "mime": "image/jpeg",
+        "width": 400,
+        "height": 400
+    },
+    "3/1.jpg": {
+        "source": "OpenAI ImageGen, original synthetic album 3, frame 1. See Albums/README.md.",
+        "permission": "Created for distribution with the Wirechat development demo. No third-party photos.",
+        "sha256": "a93bf2c72423447a242c200a4ddc83844bcb88c67c55949fa86729fdc63014ef",
+        "mime": "image/jpeg",
+        "width": 400,
+        "height": 400
+    },
+    "3/2.jpg": {
+        "source": "OpenAI ImageGen, original synthetic album 3, frame 2. See Albums/README.md.",
+        "permission": "Created for distribution with the Wirechat development demo. No third-party photos.",
+        "sha256": "d05b3c7a9a0b58fd96748ccf3e6d9a4541fe50ab4972a465e249fea7f2e4d8b6",
+        "mime": "image/jpeg",
+        "width": 400,
+        "height": 400
+    },
+    "3/3.jpg": {
+        "source": "OpenAI ImageGen, original synthetic album 3, frame 3. See Albums/README.md.",
+        "permission": "Created for distribution with the Wirechat development demo. No third-party photos.",
+        "sha256": "c97c36027bc14bc5c93f0b253b35364cf2fe8909b927019f778326f4d9e10322",
+        "mime": "image/jpeg",
+        "width": 400,
+        "height": 400
+    },
+    "3/4.jpg": {
+        "source": "OpenAI ImageGen, original synthetic album 3, frame 4. See Albums/README.md.",
+        "permission": "Created for distribution with the Wirechat development demo. No third-party photos.",
+        "sha256": "3e69b8e6a536353b7c72b2d075826d4e2b00c67e0b84e82efae249207f6c00ca",
+        "mime": "image/jpeg",
+        "width": 400,
+        "height": 400
+    },
+    "3/5.jpg": {
+        "source": "OpenAI ImageGen, original synthetic album 3, frame 5. See Albums/README.md.",
+        "permission": "Created for distribution with the Wirechat development demo. No third-party photos.",
+        "sha256": "97bb15c8f3aafc3002c61212be898bb70ae96b98f714eb2d1c6c6a5b336fc9f7",
+        "mime": "image/jpeg",
+        "width": 400,
+        "height": 400
+    },
+    "3/6.jpg": {
+        "source": "OpenAI ImageGen, original synthetic album 3, frame 6. See Albums/README.md.",
+        "permission": "Created for distribution with the Wirechat development demo. No third-party photos.",
+        "sha256": "e624c68a6e88fed7294ced33847f7209761c9ce6c4c39d16f05616b624a43c1c",
+        "mime": "image/jpeg",
+        "width": 400,
+        "height": 400
+    },
+    "3/7.jpg": {
+        "source": "OpenAI ImageGen, original synthetic album 3, frame 7. See Albums/README.md.",
+        "permission": "Created for distribution with the Wirechat development demo. No third-party photos.",
+        "sha256": "5bf638383a4242eb8b3e744642555249713be0fca10b63e7914445168d04c2c6",
+        "mime": "image/jpeg",
+        "width": 400,
+        "height": 400
+    },
+    "3/8.jpg": {
+        "source": "OpenAI ImageGen, original synthetic album 3, frame 8. See Albums/README.md.",
+        "permission": "Created for distribution with the Wirechat development demo. No third-party photos.",
+        "sha256": "570d11cda8a308a8290bc549a0ff3a90e458cc4765747c4962209668d48f5a63",
+        "mime": "image/jpeg",
+        "width": 400,
+        "height": 400
+    },
+    "3/9.jpg": {
+        "source": "OpenAI ImageGen, original synthetic album 3, frame 9. See Albums/README.md.",
+        "permission": "Created for distribution with the Wirechat development demo. No third-party photos.",
+        "sha256": "dee29897ec015fb780da45065ad06b6da08268497593dad57e5e3fb5bfd0fe07",
+        "mime": "image/jpeg",
+        "width": 400,
+        "height": 400
+    },
+    "4/1.jpg": {
+        "source": "OpenAI ImageGen, original synthetic album 4, frame 1. See Albums/README.md.",
+        "permission": "Created for distribution with the Wirechat development demo. No third-party photos.",
+        "sha256": "d89a27fbbd912a8f7220bb766a0251c631501dc4c028b5dc29e00b090d3656c4",
+        "mime": "image/jpeg",
+        "width": 400,
+        "height": 400
+    },
+    "4/2.jpg": {
+        "source": "OpenAI ImageGen, original synthetic album 4, frame 2. See Albums/README.md.",
+        "permission": "Created for distribution with the Wirechat development demo. No third-party photos.",
+        "sha256": "4f923080be9bab37c58bc82593ffb9a6657ad3274ae80969f5e753bb59604419",
+        "mime": "image/jpeg",
+        "width": 400,
+        "height": 400
+    },
+    "4/3.jpg": {
+        "source": "OpenAI ImageGen, original synthetic album 4, frame 3. See Albums/README.md.",
+        "permission": "Created for distribution with the Wirechat development demo. No third-party photos.",
+        "sha256": "a0e03c64d97ea8c4adf84c1370614a2810b1e57e5bd33450c3a9129ce75e8a7f",
+        "mime": "image/jpeg",
+        "width": 400,
+        "height": 400
+    },
+    "4/4.jpg": {
+        "source": "OpenAI ImageGen, original synthetic album 4, frame 4. See Albums/README.md.",
+        "permission": "Created for distribution with the Wirechat development demo. No third-party photos.",
+        "sha256": "78e7507d30c709e365640d9698bbc3e6da7130abd01ce7c9f4606dfda907df16",
+        "mime": "image/jpeg",
+        "width": 400,
+        "height": 400
+    },
+    "4/5.jpg": {
+        "source": "OpenAI ImageGen, original synthetic album 4, frame 5. See Albums/README.md.",
+        "permission": "Created for distribution with the Wirechat development demo. No third-party photos.",
+        "sha256": "13b2733719a50ec05597722739a9c208a588640d96223a1963213e7711c6edc7",
+        "mime": "image/jpeg",
+        "width": 400,
+        "height": 400
+    },
+    "4/6.jpg": {
+        "source": "OpenAI ImageGen, original synthetic album 4, frame 6. See Albums/README.md.",
+        "permission": "Created for distribution with the Wirechat development demo. No third-party photos.",
+        "sha256": "3e74df7a691d949f5c0b30dad09216adf4f73a119734e055e80fc8cca524a364",
+        "mime": "image/jpeg",
+        "width": 400,
+        "height": 400
+    },
+    "4/7.jpg": {
+        "source": "OpenAI ImageGen, original synthetic album 4, frame 7. See Albums/README.md.",
+        "permission": "Created for distribution with the Wirechat development demo. No third-party photos.",
+        "sha256": "62c39770d87b330519debcad36ab05cadfd3287a3f8047d1b06b2fcdebf19f99",
+        "mime": "image/jpeg",
+        "width": 400,
+        "height": 400
+    },
+    "4/8.jpg": {
+        "source": "OpenAI ImageGen, original synthetic album 4, frame 8. See Albums/README.md.",
+        "permission": "Created for distribution with the Wirechat development demo. No third-party photos.",
+        "sha256": "4aa8c26e9a5bcdc2321fe7f3d6388473e5a8e2327ba68d13d3d072434a000aa3",
+        "mime": "image/jpeg",
+        "width": 400,
+        "height": 400
+    },
+    "4/9.jpg": {
+        "source": "OpenAI ImageGen, original synthetic album 4, frame 9. See Albums/README.md.",
+        "permission": "Created for distribution with the Wirechat development demo. No third-party photos.",
+        "sha256": "0ec8dfe72707c2e4e1a9351d0d71d0234afdafe7f0366c2a72d20e246b7aeed2",
+        "mime": "image/jpeg",
+        "width": 400,
+        "height": 400
+    },
+    "5/1.jpg": {
+        "source": "OpenAI ImageGen, original synthetic album 5, frame 1. See Albums/README.md.",
+        "permission": "Created for distribution with the Wirechat development demo. No third-party photos.",
+        "sha256": "ed36d0e2b2531f61a84c54663aaab4ec212422a7c2a4498dfcb2a6b556bcac6f",
+        "mime": "image/jpeg",
+        "width": 400,
+        "height": 400
+    },
+    "5/2.jpg": {
+        "source": "OpenAI ImageGen, original synthetic album 5, frame 2. See Albums/README.md.",
+        "permission": "Created for distribution with the Wirechat development demo. No third-party photos.",
+        "sha256": "08a7aca8b9b8fc9c97dd2d30973ad0c088e132ef44b044228e3f7942e50f2082",
+        "mime": "image/jpeg",
+        "width": 400,
+        "height": 400
+    },
+    "5/3.jpg": {
+        "source": "OpenAI ImageGen, original synthetic album 5, frame 3. See Albums/README.md.",
+        "permission": "Created for distribution with the Wirechat development demo. No third-party photos.",
+        "sha256": "f2e2bfb0a5e7792730bddcac63c1c91017de05a72493af3c2e0c1ff00cd40084",
+        "mime": "image/jpeg",
+        "width": 400,
+        "height": 400
+    },
+    "5/4.jpg": {
+        "source": "OpenAI ImageGen, original synthetic album 5, frame 4. See Albums/README.md.",
+        "permission": "Created for distribution with the Wirechat development demo. No third-party photos.",
+        "sha256": "ab9cfb72132be6fd4015cb343c6600dacc8b280dca1b95fa5cfccf89cf894256",
+        "mime": "image/jpeg",
+        "width": 400,
+        "height": 400
+    },
+    "5/5.jpg": {
+        "source": "OpenAI ImageGen, original synthetic album 5, frame 5. See Albums/README.md.",
+        "permission": "Created for distribution with the Wirechat development demo. No third-party photos.",
+        "sha256": "66c052331bbac16fd99904da7c80aced1314a203bc95059efd21502640c9d78c",
+        "mime": "image/jpeg",
+        "width": 400,
+        "height": 400
+    },
+    "5/6.jpg": {
+        "source": "OpenAI ImageGen, original synthetic album 5, frame 6. See Albums/README.md.",
+        "permission": "Created for distribution with the Wirechat development demo. No third-party photos.",
+        "sha256": "553c856f0c0017ebb27cc91c6c1d56ab77997ca39bdd58d3085c88aa74b2bc4c",
+        "mime": "image/jpeg",
+        "width": 400,
+        "height": 400
+    },
+    "5/7.jpg": {
+        "source": "OpenAI ImageGen, original synthetic album 5, frame 7. See Albums/README.md.",
+        "permission": "Created for distribution with the Wirechat development demo. No third-party photos.",
+        "sha256": "629f7d4e8ffe9f995725deee30b0066ab2bf46317e6986e554d6dffec0e992e1",
+        "mime": "image/jpeg",
+        "width": 400,
+        "height": 400
+    },
+    "5/8.jpg": {
+        "source": "OpenAI ImageGen, original synthetic album 5, frame 8. See Albums/README.md.",
+        "permission": "Created for distribution with the Wirechat development demo. No third-party photos.",
+        "sha256": "f3ac797ddaae5c8f10874b486d9cbdcc3dc76fb59bd77228175e917ebc919899",
+        "mime": "image/jpeg",
+        "width": 400,
+        "height": 400
+    },
+    "5/9.jpg": {
+        "source": "OpenAI ImageGen, original synthetic album 5, frame 9. See Albums/README.md.",
+        "permission": "Created for distribution with the Wirechat development demo. No third-party photos.",
+        "sha256": "1724710f947694539e4d09d04005c8ff6b12494873af2be03b40a5e06d8e195f",
+        "mime": "image/jpeg",
+        "width": 400,
+        "height": 400
+    },
+    "6/1.jpg": {
+        "source": "OpenAI ImageGen, original synthetic album 6, frame 1. See Albums/README.md.",
+        "permission": "Created for distribution with the Wirechat development demo. No third-party photos.",
+        "sha256": "69b5001e7cd917cf9c9c0978335c24696f0a441ad230019a63594b18fe8dc747",
+        "mime": "image/jpeg",
+        "width": 400,
+        "height": 400
+    },
+    "6/2.jpg": {
+        "source": "OpenAI ImageGen, original synthetic album 6, frame 2. See Albums/README.md.",
+        "permission": "Created for distribution with the Wirechat development demo. No third-party photos.",
+        "sha256": "1f2020110f40244dc6a050788ef4b7ea2405425db19415757bc678f323de80e7",
+        "mime": "image/jpeg",
+        "width": 400,
+        "height": 400
+    },
+    "6/3.jpg": {
+        "source": "OpenAI ImageGen, original synthetic album 6, frame 3. See Albums/README.md.",
+        "permission": "Created for distribution with the Wirechat development demo. No third-party photos.",
+        "sha256": "6cc4e4933a18ffbe910957dae7bdc36f2c592fd91b4b5ce22811fea37b14379b",
+        "mime": "image/jpeg",
+        "width": 400,
+        "height": 400
+    },
+    "6/4.jpg": {
+        "source": "OpenAI ImageGen, original synthetic album 6, frame 4. See Albums/README.md.",
+        "permission": "Created for distribution with the Wirechat development demo. No third-party photos.",
+        "sha256": "3f78b9f7ff48f1130816117a4343a511b8c747e931a0b54199d3efc27464589a",
+        "mime": "image/jpeg",
+        "width": 400,
+        "height": 400
+    },
+    "6/5.jpg": {
+        "source": "OpenAI ImageGen, original synthetic album 6, frame 5. See Albums/README.md.",
+        "permission": "Created for distribution with the Wirechat development demo. No third-party photos.",
+        "sha256": "4c27c1a43e414422a5af68c10e700fb6cedfe2ca5b141efbb6d0fc120b05f9be",
+        "mime": "image/jpeg",
+        "width": 400,
+        "height": 400
+    },
+    "6/6.jpg": {
+        "source": "OpenAI ImageGen, original synthetic album 6, frame 6. See Albums/README.md.",
+        "permission": "Created for distribution with the Wirechat development demo. No third-party photos.",
+        "sha256": "206898e210802e6b41d2664df605f12577e41cc6b1f2539a5465fbdd4bd8a124",
+        "mime": "image/jpeg",
+        "width": 400,
+        "height": 400
+    },
+    "6/7.jpg": {
+        "source": "OpenAI ImageGen, original synthetic album 6, frame 7. See Albums/README.md.",
+        "permission": "Created for distribution with the Wirechat development demo. No third-party photos.",
+        "sha256": "f6619f1bda8d5d00dec0cc9b3da484bb8813058ecfbb09efa607396f34711b7d",
+        "mime": "image/jpeg",
+        "width": 400,
+        "height": 400
+    },
+    "6/8.jpg": {
+        "source": "OpenAI ImageGen, original synthetic album 6, frame 8. See Albums/README.md.",
+        "permission": "Created for distribution with the Wirechat development demo. No third-party photos.",
+        "sha256": "7fb27f6bca8f9dae4ad5e4e7d84cc6b680668eb5582997234cf4a3049b7f77a9",
+        "mime": "image/jpeg",
+        "width": 400,
+        "height": 400
+    },
+    "6/9.jpg": {
+        "source": "OpenAI ImageGen, original synthetic album 6, frame 9. See Albums/README.md.",
+        "permission": "Created for distribution with the Wirechat development demo. No third-party photos.",
+        "sha256": "c5b6ac4459ce78eb44e9cf317fff73a0cf5782ed1ec01f90389fd64277482dda",
+        "mime": "image/jpeg",
+        "width": 400,
+        "height": 400
+    },
+    "7/1.jpg": {
+        "source": "OpenAI ImageGen, original synthetic album 7, frame 1. See Albums/README.md.",
+        "permission": "Created for distribution with the Wirechat development demo. No third-party photos.",
+        "sha256": "c08d6e66da4dfb9c24aa72d4a3fb1e08d12e0695f52ed430a01d253176f33a13",
+        "mime": "image/jpeg",
+        "width": 400,
+        "height": 400
+    },
+    "7/2.jpg": {
+        "source": "OpenAI ImageGen, original synthetic album 7, frame 2. See Albums/README.md.",
+        "permission": "Created for distribution with the Wirechat development demo. No third-party photos.",
+        "sha256": "da42f1eca8713211fc2dac7c9dc768e036788b388874f13f416c20510a50f704",
+        "mime": "image/jpeg",
+        "width": 400,
+        "height": 400
+    },
+    "7/3.jpg": {
+        "source": "OpenAI ImageGen, original synthetic album 7, frame 3. See Albums/README.md.",
+        "permission": "Created for distribution with the Wirechat development demo. No third-party photos.",
+        "sha256": "e1f1dd591a1f048d5c12a7d8db800d86f0fc44cf67c4003ad5dfd5c118cd353c",
+        "mime": "image/jpeg",
+        "width": 400,
+        "height": 400
+    },
+    "7/4.jpg": {
+        "source": "OpenAI ImageGen, original synthetic album 7, frame 4. See Albums/README.md.",
+        "permission": "Created for distribution with the Wirechat development demo. No third-party photos.",
+        "sha256": "f509c7db47d2495b12cc200d26c7d0241f92ee9fa1096a49f8df965c65604743",
+        "mime": "image/jpeg",
+        "width": 400,
+        "height": 400
+    },
+    "7/5.jpg": {
+        "source": "OpenAI ImageGen, original synthetic album 7, frame 5. See Albums/README.md.",
+        "permission": "Created for distribution with the Wirechat development demo. No third-party photos.",
+        "sha256": "1c5e37e000cca0041a8384bbf7eb42706f09845e0b06d6985389a63579b3dc1e",
+        "mime": "image/jpeg",
+        "width": 400,
+        "height": 400
+    },
+    "7/6.jpg": {
+        "source": "OpenAI ImageGen, original synthetic album 7, frame 6. See Albums/README.md.",
+        "permission": "Created for distribution with the Wirechat development demo. No third-party photos.",
+        "sha256": "6f0642458985b322921e1740c55c57510b511ec78e0126aede48a95e05cc9e24",
+        "mime": "image/jpeg",
+        "width": 400,
+        "height": 400
+    },
+    "7/7.jpg": {
+        "source": "OpenAI ImageGen, original synthetic album 7, frame 7. See Albums/README.md.",
+        "permission": "Created for distribution with the Wirechat development demo. No third-party photos.",
+        "sha256": "c5c945b74d18a334594a946709049cd4190dc04140126f678c657160212efdad",
+        "mime": "image/jpeg",
+        "width": 400,
+        "height": 400
+    },
+    "7/8.jpg": {
+        "source": "OpenAI ImageGen, original synthetic album 7, frame 8. See Albums/README.md.",
+        "permission": "Created for distribution with the Wirechat development demo. No third-party photos.",
+        "sha256": "a0caf855d39299a0f2f64ff6590966755511cf98ae7113f77721ed22bed5154b",
+        "mime": "image/jpeg",
+        "width": 400,
+        "height": 400
+    },
+    "7/9.jpg": {
+        "source": "OpenAI ImageGen, original synthetic album 7, frame 9. See Albums/README.md.",
+        "permission": "Created for distribution with the Wirechat development demo. No third-party photos.",
+        "sha256": "25712a8929815fba31f5dc6cd6d6e370a32cff32c77eec08c45980e56b1e2892",
+        "mime": "image/jpeg",
+        "width": 400,
+        "height": 400
+    },
+    "8/1.jpg": {
+        "source": "OpenAI ImageGen, original synthetic album 8, frame 1. See Albums/README.md.",
+        "permission": "Created for distribution with the Wirechat development demo. No third-party photos.",
+        "sha256": "4de5e125fa895e54382e35079299bcb5563e5fb7cb803c5914f8b33c182ae39c",
+        "mime": "image/jpeg",
+        "width": 400,
+        "height": 400
+    },
+    "8/2.jpg": {
+        "source": "OpenAI ImageGen, original synthetic album 8, frame 2. See Albums/README.md.",
+        "permission": "Created for distribution with the Wirechat development demo. No third-party photos.",
+        "sha256": "a788d08fbc55cfdff16a2abac765d7854c3edb239c32d16ad7f903ada201730c",
+        "mime": "image/jpeg",
+        "width": 400,
+        "height": 400
+    },
+    "8/3.jpg": {
+        "source": "OpenAI ImageGen, original synthetic album 8, frame 3. See Albums/README.md.",
+        "permission": "Created for distribution with the Wirechat development demo. No third-party photos.",
+        "sha256": "7ca6c95b623bdbb3a93d0f540d49f6e1c9f1c1e98a01c754e7c79ee8cc0c2747",
+        "mime": "image/jpeg",
+        "width": 400,
+        "height": 400
+    },
+    "8/4.jpg": {
+        "source": "OpenAI ImageGen, original synthetic album 8, frame 4. See Albums/README.md.",
+        "permission": "Created for distribution with the Wirechat development demo. No third-party photos.",
+        "sha256": "7444944610b89fd5167024ae68c876723b8fbf9602c7805c924a456074d047f9",
+        "mime": "image/jpeg",
+        "width": 400,
+        "height": 400
+    },
+    "8/5.jpg": {
+        "source": "OpenAI ImageGen, original synthetic album 8, frame 5. See Albums/README.md.",
+        "permission": "Created for distribution with the Wirechat development demo. No third-party photos.",
+        "sha256": "dbc8a21ef130a35775b0a2d562384564173d470c26dd5f7f4f01880cf0b17f03",
+        "mime": "image/jpeg",
+        "width": 400,
+        "height": 400
+    },
+    "8/6.jpg": {
+        "source": "OpenAI ImageGen, original synthetic album 8, frame 6. See Albums/README.md.",
+        "permission": "Created for distribution with the Wirechat development demo. No third-party photos.",
+        "sha256": "e395cf4143e90cebdd7b7c0040fbc35a53f8271cbe13c6eba59fd5d5fe0189ac",
+        "mime": "image/jpeg",
+        "width": 400,
+        "height": 400
+    },
+    "8/7.jpg": {
+        "source": "OpenAI ImageGen, original synthetic album 8, frame 7. See Albums/README.md.",
+        "permission": "Created for distribution with the Wirechat development demo. No third-party photos.",
+        "sha256": "bdb0caf3e60726a9766c24983053cea0db3384c95ba5e2842eca3642dceab94d",
+        "mime": "image/jpeg",
+        "width": 400,
+        "height": 400
+    },
+    "8/8.jpg": {
+        "source": "OpenAI ImageGen, original synthetic album 8, frame 8. See Albums/README.md.",
+        "permission": "Created for distribution with the Wirechat development demo. No third-party photos.",
+        "sha256": "68cc98145782511d032ad1ceba6b803084fccbee31ad5cf4e74e65992bf07668",
+        "mime": "image/jpeg",
+        "width": 400,
+        "height": 400
+    },
+    "8/9.jpg": {
+        "source": "OpenAI ImageGen, original synthetic album 8, frame 9. See Albums/README.md.",
+        "permission": "Created for distribution with the Wirechat development demo. No third-party photos.",
+        "sha256": "d746bc344fd8433848a339dfee9edeb5d70d1ec1a6558cf9a690bd47dee58186",
+        "mime": "image/jpeg",
+        "width": 400,
+        "height": 400
+    },
+    "9/1.jpg": {
+        "source": "OpenAI ImageGen, original synthetic album 9, frame 1. See Albums/README.md.",
+        "permission": "Created for distribution with the Wirechat development demo. No third-party photos.",
+        "sha256": "568bacef1784b02ea91c29589908c41cbed2ccf7d2148555d05d1f6cdfb6f593",
+        "mime": "image/jpeg",
+        "width": 400,
+        "height": 400
+    },
+    "9/2.jpg": {
+        "source": "OpenAI ImageGen, original synthetic album 9, frame 2. See Albums/README.md.",
+        "permission": "Created for distribution with the Wirechat development demo. No third-party photos.",
+        "sha256": "890d196f0717252493b1792d3e754c6a391e94ca8873b1fb06e7f1fb7353ca6c",
+        "mime": "image/jpeg",
+        "width": 400,
+        "height": 400
+    },
+    "9/3.jpg": {
+        "source": "OpenAI ImageGen, original synthetic album 9, frame 3. See Albums/README.md.",
+        "permission": "Created for distribution with the Wirechat development demo. No third-party photos.",
+        "sha256": "a1d90e1539c2c3b8f8335a4999dfe9afb1cc987082407746f82a4743470641fe",
+        "mime": "image/jpeg",
+        "width": 400,
+        "height": 400
+    },
+    "9/4.jpg": {
+        "source": "OpenAI ImageGen, original synthetic album 9, frame 4. See Albums/README.md.",
+        "permission": "Created for distribution with the Wirechat development demo. No third-party photos.",
+        "sha256": "f50d0503c75055e0afaf44d263b084faa00457bc23978402d483d0313b48d18c",
+        "mime": "image/jpeg",
+        "width": 400,
+        "height": 400
+    },
+    "9/5.jpg": {
+        "source": "OpenAI ImageGen, original synthetic album 9, frame 5. See Albums/README.md.",
+        "permission": "Created for distribution with the Wirechat development demo. No third-party photos.",
+        "sha256": "482432ba53c6142a25d821a8bfc80a7020823247194cefc7a33a86e97a2d8728",
+        "mime": "image/jpeg",
+        "width": 400,
+        "height": 400
+    },
+    "9/6.jpg": {
+        "source": "OpenAI ImageGen, original synthetic album 9, frame 6. See Albums/README.md.",
+        "permission": "Created for distribution with the Wirechat development demo. No third-party photos.",
+        "sha256": "0e58cddd99954d174b86bf01e7224a6f884f42f7a9cf4fa4fe521a881775c3bf",
+        "mime": "image/jpeg",
+        "width": 400,
+        "height": 400
+    },
+    "9/7.jpg": {
+        "source": "OpenAI ImageGen, original synthetic album 9, frame 7. See Albums/README.md.",
+        "permission": "Created for distribution with the Wirechat development demo. No third-party photos.",
+        "sha256": "9c193ffc22bf156596083b78c3e7753d09728792a73c097714d93f687b38f592",
+        "mime": "image/jpeg",
+        "width": 400,
+        "height": 400
+    },
+    "9/8.jpg": {
+        "source": "OpenAI ImageGen, original synthetic album 9, frame 8. See Albums/README.md.",
+        "permission": "Created for distribution with the Wirechat development demo. No third-party photos.",
+        "sha256": "7f2d4a6181cb2ce34c77500ee6926dfe9b0a615fedb191c01726d12c74f5ba1f",
+        "mime": "image/jpeg",
+        "width": 400,
+        "height": 400
+    },
+    "9/9.jpg": {
+        "source": "OpenAI ImageGen, original synthetic album 9, frame 9. See Albums/README.md.",
+        "permission": "Created for distribution with the Wirechat development demo. No third-party photos.",
+        "sha256": "151298acc9f1a69a548568cbe0b2e49e68bdb504a7d391b64c809622e9ca35b0",
+        "mime": "image/jpeg",
+        "width": 400,
+        "height": 400
+    },
+    "10/1.jpg": {
+        "source": "OpenAI ImageGen, original synthetic album 10, frame 1. See Albums/README.md.",
+        "permission": "Created for distribution with the Wirechat development demo. No third-party photos.",
+        "sha256": "5bec6128069b693bb43d12c1e8d6a65c6e0615e2c2c7ef9a5f693518bf4e341c",
+        "mime": "image/jpeg",
+        "width": 400,
+        "height": 400
+    },
+    "10/2.jpg": {
+        "source": "OpenAI ImageGen, original synthetic album 10, frame 2. See Albums/README.md.",
+        "permission": "Created for distribution with the Wirechat development demo. No third-party photos.",
+        "sha256": "527524fb100b613960ca0ed777d446758e13942b3d41e1854e91197699dad436",
+        "mime": "image/jpeg",
+        "width": 400,
+        "height": 400
+    },
+    "10/3.jpg": {
+        "source": "OpenAI ImageGen, original synthetic album 10, frame 3. See Albums/README.md.",
+        "permission": "Created for distribution with the Wirechat development demo. No third-party photos.",
+        "sha256": "c305e8dd3f7e65e581b99eeb13ce41cfb918bde0760f5ccb3444180cee24f07e",
+        "mime": "image/jpeg",
+        "width": 400,
+        "height": 400
+    },
+    "10/4.jpg": {
+        "source": "OpenAI ImageGen, original synthetic album 10, frame 4. See Albums/README.md.",
+        "permission": "Created for distribution with the Wirechat development demo. No third-party photos.",
+        "sha256": "9eaea5c26ae193f8db01bcba41a50c2f21c2f58ea7277cca0192da0b713e5580",
+        "mime": "image/jpeg",
+        "width": 400,
+        "height": 400
+    },
+    "10/5.jpg": {
+        "source": "OpenAI ImageGen, original synthetic album 10, frame 5. See Albums/README.md.",
+        "permission": "Created for distribution with the Wirechat development demo. No third-party photos.",
+        "sha256": "01cd80f07446e5e7d50e83364d930987342f4276033d6e60272dd533831a8c0c",
+        "mime": "image/jpeg",
+        "width": 400,
+        "height": 400
+    },
+    "10/6.jpg": {
+        "source": "OpenAI ImageGen, original synthetic album 10, frame 6. See Albums/README.md.",
+        "permission": "Created for distribution with the Wirechat development demo. No third-party photos.",
+        "sha256": "5f9d976a8b47f46df1e32249ece64b3cfa020bc5fc091c6b3fb21a67af5f4d23",
+        "mime": "image/jpeg",
+        "width": 400,
+        "height": 400
+    },
+    "10/7.jpg": {
+        "source": "OpenAI ImageGen, original synthetic album 10, frame 7. See Albums/README.md.",
+        "permission": "Created for distribution with the Wirechat development demo. No third-party photos.",
+        "sha256": "fbca0b55f40db1c4907d15abadf276e4115f2877f72069f07337f1978cc5c8e5",
+        "mime": "image/jpeg",
+        "width": 400,
+        "height": 400
+    },
+    "10/8.jpg": {
+        "source": "OpenAI ImageGen, original synthetic album 10, frame 8. See Albums/README.md.",
+        "permission": "Created for distribution with the Wirechat development demo. No third-party photos.",
+        "sha256": "494a34838bb1c88f9f486741fd1566a4a5ad74ee0f58b3d61707b00eeeb54b88",
+        "mime": "image/jpeg",
+        "width": 400,
+        "height": 400
+    },
+    "10/9.jpg": {
+        "source": "OpenAI ImageGen, original synthetic album 10, frame 9. See Albums/README.md.",
+        "permission": "Created for distribution with the Wirechat development demo. No third-party photos.",
+        "sha256": "1010fb9eb3d312a5cc403b3e5f443ab28f1bba438f755e5b65979461e84ab8c4",
+        "mime": "image/jpeg",
+        "width": 400,
+        "height": 400
+    },
+    "10/listing-green-raincoat.jpg": {
+        "source": "OpenAI ImageGen, original synthetic listing 11, frame 1. See Albums/README.md.",
+        "permission": "Created for distribution with the Wirechat development demo. No third-party photos.",
+        "sha256": "426f533ab61d938dd9d1d293e65b99c273234a7ea874d308ee12f1859d78fc89",
+        "mime": "image/jpeg",
+        "width": 400,
+        "height": 400
+    },
+    "10/listing-terracotta.jpg": {
+        "source": "OpenAI ImageGen, original synthetic listing 11, frame 2. See Albums/README.md.",
+        "permission": "Created for distribution with the Wirechat development demo. No third-party photos.",
+        "sha256": "4b3841d0879b548010c1403d9009ac52719b441c64c96f0fe937c09618d893b7",
+        "mime": "image/jpeg",
+        "width": 400,
+        "height": 400
+    },
+    "10/listing-burr-grinder.jpg": {
+        "source": "OpenAI ImageGen, original synthetic listing 11, frame 3. See Albums/README.md.",
+        "permission": "Created for distribution with the Wirechat development demo. No third-party photos.",
+        "sha256": "8ca4bdb2f3bece43c6025738e420698b7186e3257c320c784ed5b4bb20abbb67",
+        "mime": "image/jpeg",
+        "width": 400,
+        "height": 400
+    },
+    "10/listing-step-stool.jpg": {
+        "source": "OpenAI ImageGen, original synthetic listing 11, frame 4. See Albums/README.md.",
+        "permission": "Created for distribution with the Wirechat development demo. No third-party photos.",
+        "sha256": "b6af093b3dff9c2a0a515cad8f0d49ae9a15029f683a337c0d9560eb05bc40d8",
+        "mime": "image/jpeg",
+        "width": 400,
+        "height": 400
+    },
+    "10/listing-folding-bicycle.jpg": {
+        "source": "OpenAI ImageGen, original synthetic listing 11, frame 5. See Albums/README.md.",
+        "permission": "Created for distribution with the Wirechat development demo. No third-party photos.",
+        "sha256": "3bfdc23118fa4b21c7541004d1fff5861af83c2df7e7d9314ee8b5aca95bc745",
+        "mime": "image/jpeg",
+        "width": 400,
+        "height": 400
+    },
+    "10/listing-film-camera.jpg": {
+        "source": "OpenAI ImageGen, original synthetic listing 11, frame 6. See Albums/README.md.",
+        "permission": "Created for distribution with the Wirechat development demo. No third-party photos.",
+        "sha256": "846cc1237393fdc713371e835f02095a0c7f14e47a122ccbc55ec555e10feb30",
+        "mime": "image/jpeg",
+        "width": 400,
+        "height": 400
+    },
+    "10/listing-art-albums.jpg": {
+        "source": "OpenAI ImageGen, original synthetic listing 11, frame 7. See Albums/README.md.",
+        "permission": "Created for distribution with the Wirechat development demo. No third-party photos.",
+        "sha256": "40b262b97405415873646939f1377877be70a7f4edb80e253a67d425c99a360a",
+        "mime": "image/jpeg",
+        "width": 400,
+        "height": 400
+    },
+    "10/listing-ukulele.jpg": {
+        "source": "OpenAI ImageGen, original synthetic listing 11, frame 8. See Albums/README.md.",
+        "permission": "Created for distribution with the Wirechat development demo. No third-party photos.",
+        "sha256": "56c8caec8bfcfbce7e624f1ce411c0559855bfbe546409de949ed52fdc1e5d75",
+        "mime": "image/jpeg",
+        "width": 400,
+        "height": 400
+    },
+    "10/listing-enamel-pot.jpg": {
+        "source": "OpenAI ImageGen, original synthetic listing 11, frame 9. See Albums/README.md.",
+        "permission": "Created for distribution with the Wirechat development demo. No third-party photos.",
+        "sha256": "c788452d0c75644fad887acc79bb240af6a4ceb988e15d95393c6b23eb89155a",
+        "mime": "image/jpeg",
+        "width": 400,
+        "height": 400
+    },
+    "10/listing-silver-notebook.jpg": {
+        "source": "OpenAI ImageGen, original synthetic listing 12, frame 1. See Albums/README.md.",
+        "permission": "Created for distribution with the Wirechat development demo. No third-party photos.",
+        "sha256": "ecc978805fcf604df78c13019b8b11eb503afd3d18c7035a103ffc4f3abe2980",
+        "mime": "image/jpeg",
+        "width": 400,
+        "height": 400
+    },
+    "10/listing-amber-lamp.jpg": {
+        "source": "OpenAI ImageGen, original synthetic listing 12, frame 2. See Albums/README.md.",
+        "permission": "Created for distribution with the Wirechat development demo. No third-party photos.",
+        "sha256": "900af0f58be33f91f513170e4739f386581ff3518c28724e2906ff0e2109a8db",
+        "mime": "image/jpeg",
+        "width": 400,
+        "height": 400
+    },
+    "10/listing-watering-can.jpg": {
+        "source": "OpenAI ImageGen, original synthetic listing 12, frame 3. See Albums/README.md.",
+        "permission": "Created for distribution with the Wirechat development demo. No third-party photos.",
+        "sha256": "f837998cb3ed15bffacc692349ba25bda653af28ba3fb4aa761635dc454db072",
+        "mime": "image/jpeg",
+        "width": 400,
+        "height": 400
+    },
+    "10/listing-roof-ink.jpg": {
+        "source": "OpenAI ImageGen, original synthetic listing 12, frame 4. See Albums/README.md.",
+        "permission": "Created for distribution with the Wirechat development demo. No third-party photos.",
+        "sha256": "153ddc3da49b709a675e42acd5cac1be64ef8dbc723d804782f747d7681612da",
+        "mime": "image/jpeg",
+        "width": 400,
+        "height": 400
+    },
+    "10/listing-tripod.jpg": {
+        "source": "OpenAI ImageGen, original synthetic listing 12, frame 5. See Albums/README.md.",
+        "permission": "Created for distribution with the Wirechat development demo. No third-party photos.",
+        "sha256": "c22e8edaa14538886c6a00ac52bed1f63181fee522eaa105d9af4209def81b6c",
+        "mime": "image/jpeg",
+        "width": 400,
+        "height": 400
+    },
+    "10/listing-stand-mixer.jpg": {
+        "source": "OpenAI ImageGen, original synthetic listing 12, frame 6. See Albums/README.md.",
+        "permission": "Created for distribution with the Wirechat development demo. No third-party photos.",
+        "sha256": "0659bf1c0cb5776691672c8dd0dc939cf93cc10d5c481520e2946259b76de536",
+        "mime": "image/jpeg",
+        "width": 400,
+        "height": 400
+    },
+    "10/listing-roller-skates.jpg": {
+        "source": "OpenAI ImageGen, original synthetic listing 12, frame 7. See Albums/README.md.",
+        "permission": "Created for distribution with the Wirechat development demo. No third-party photos.",
+        "sha256": "438207115a0eaabcaf21eb3a283e6cea8d812384bd1f0aadba14018fe6091b86",
+        "mime": "image/jpeg",
+        "width": 400,
+        "height": 400
+    },
+    "10/listing-blue-footstool.jpg": {
+        "source": "OpenAI ImageGen, original synthetic listing 12, frame 8. See Albums/README.md.",
+        "permission": "Created for distribution with the Wirechat development demo. No third-party photos.",
+        "sha256": "aa5c61f0d4d8adc9f22bd9217f27136e72ccb02828a3743f635a9e1f2a7c32ed",
+        "mime": "image/jpeg",
+        "width": 400,
+        "height": 400
+    },
+    "10/listing-red-accordion.jpg": {
+        "source": "OpenAI ImageGen, original synthetic listing 12, frame 9. See Albums/README.md.",
+        "permission": "Created for distribution with the Wirechat development demo. No third-party photos.",
+        "sha256": "351d8fb567d8a2c3113cdf9fc23e7d4e8ded3ae3eb1a3318a9be8a6865eded14",
+        "mime": "image/jpeg",
+        "width": 400,
+        "height": 400
+    },
+    "10/listing-yellow-pannier.jpg": {
+        "source": "OpenAI ImageGen, original synthetic listing 13, frame 1. See Albums/README.md.",
+        "permission": "Created for distribution with the Wirechat development demo. No third-party photos.",
+        "sha256": "f0a1ae69428745cb50fa5becf73fce249b9636a778e46e9ead2b63b30cee5b07",
+        "mime": "image/jpeg",
+        "width": 400,
+        "height": 400
+    },
+    "10/listing-record-rack.jpg": {
+        "source": "OpenAI ImageGen, original synthetic listing 13, frame 2. See Albums/README.md.",
+        "permission": "Created for distribution with the Wirechat development demo. No third-party photos.",
+        "sha256": "bbddbfb5c38ba632ee557b20503e215f24f7f7847c8a45488bb7858f8c0c4ecf",
+        "mime": "image/jpeg",
+        "width": 400,
+        "height": 400
+    },
+    "10/listing-wool-blazer.jpg": {
+        "source": "OpenAI ImageGen, original synthetic listing 13, frame 3. See Albums/README.md.",
+        "permission": "Created for distribution with the Wirechat development demo. No third-party photos.",
+        "sha256": "820130a32c0361ad7cadff996f699d4e5454ef05af81412d0f2d34dd85080f70",
+        "mime": "image/jpeg",
+        "width": 400,
+        "height": 400
+    },
+    "10/listing-studio-headphones.jpg": {
+        "source": "OpenAI ImageGen, original synthetic listing 13, frame 4. See Albums/README.md.",
+        "permission": "Created for distribution with the Wirechat development demo. No third-party photos.",
+        "sha256": "c4edaa7d012044e7baba50b3b9f5ad2ec0044e15cb29ef9517f6c6e1003ce796",
+        "mime": "image/jpeg",
+        "width": 400,
+        "height": 400
+    },
+    "10/listing-lilac-teapot.jpg": {
+        "source": "OpenAI ImageGen, original synthetic listing 13, frame 5. See Albums/README.md.",
+        "permission": "Created for distribution with the Wirechat development demo. No third-party photos.",
+        "sha256": "b57bfd98faa770602a712f1791f583e8be8e8f270e596f64ec3055ad097c5db5",
+        "mime": "image/jpeg",
+        "width": 400,
+        "height": 400
+    },
+    "10/listing-wooden-chess.jpg": {
+        "source": "OpenAI ImageGen, original synthetic listing 13, frame 6. See Albums/README.md.",
+        "permission": "Created for distribution with the Wirechat development demo. No third-party photos.",
+        "sha256": "421b48ffdefcd868a2e77851f0fcf93150830689cf2bf75af94305b632798515",
+        "mime": "image/jpeg",
+        "width": 400,
+        "height": 400
+    },
+    "10/listing-herb-pots.jpg": {
+        "source": "OpenAI ImageGen, original synthetic listing 13, frame 7. See Albums/README.md.",
+        "permission": "Created for distribution with the Wirechat development demo. No third-party photos.",
+        "sha256": "dcf3ee317b6131a4cd42cd533e6a8ece6d04ffa819840c207f9f95f49e794c84",
+        "mime": "image/jpeg",
+        "width": 400,
+        "height": 400
+    },
+    "10/listing-red-tent.jpg": {
+        "source": "OpenAI ImageGen, original synthetic listing 13, frame 8. See Albums/README.md.",
+        "permission": "Created for distribution with the Wirechat development demo. No third-party photos.",
+        "sha256": "1817434f5050de401fe52f1efbe8811a7da56617f125d55f98c5f5e7d49864a6",
+        "mime": "image/jpeg",
+        "width": 400,
+        "height": 400
+    },
+    "10/listing-studio-cart.jpg": {
+        "source": "OpenAI ImageGen, original synthetic listing 13, frame 9. See Albums/README.md.",
+        "permission": "Created for distribution with the Wirechat development demo. No third-party photos.",
+        "sha256": "e2f3af7a1fe02877a71f33a0d3f377eb1170778e1c9520bb1b9309d0d1de8b29",
+        "mime": "image/jpeg",
+        "width": 400,
+        "height": 400
+    }
+}

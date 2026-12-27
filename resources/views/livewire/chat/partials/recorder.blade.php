@@ -1,0 +1,65 @@
+{{-- The recording stays in the browser until Send. Livewire leaves this panel alone. --}}
+<div wire:ignore class="w-full">
+    <input x-ref="capture" type="file" accept="video/*" capture="environment" x-on:change="captured($event)" class="hidden" dusk="video-capture-input" tabindex="-1" aria-hidden="true">
+
+    <p x-cloak x-show="error" x-text="error" role="alert" class="w-full py-1 text-sm text-red-600 dark:text-red-400" dusk="recorder-error"></p>
+
+    <div x-cloak x-show="busy()" dusk="recorder" role="group" aria-label="{{ __('wirechat::chat.recording.recorder') }}"
+        class="flex w-full flex-col gap-2 rounded-2xl border border-zinc-200 bg-zinc-50 p-3 dark:border-zinc-700 dark:bg-zinc-800">
+
+        <div class="flex items-center gap-2 text-sm text-zinc-700 dark:text-zinc-200">
+            <span x-show="stage === 'recording'" aria-hidden="true" class="size-2.5 animate-pulse rounded-full bg-red-600"></span>
+            <span role="status" aria-live="polite">
+                <span x-show="stage === 'starting'">{{ __('wirechat::chat.recording.starting') }}</span>
+                <span x-show="stage === 'recording'">{{ __('wirechat::chat.recording.recording') }}</span>
+                <span x-show="stage === 'paused'">{{ __('wirechat::chat.recording.paused') }}</span>
+                <span x-show="stage === 'sending'">{{ __('wirechat::chat.recording.sending') }}</span>
+            </span>
+            <span x-text="timeLabel()" class="ml-auto tabular-nums" dusk="recorder-time"></span>
+        </div>
+
+        <video data-wc-live x-show="live()" muted autoplay playsinline aria-label="{{ __('wirechat::chat.recording.live_preview') }}"
+            class="aspect-video max-h-56 w-full -scale-x-100 rounded-xl bg-black object-contain"></video>
+
+        <div x-show="stage === 'ready' && kind === 'video'" class="grid gap-2 sm:grid-cols-2">
+            <label class="flex flex-col gap-1 text-xs text-zinc-600 dark:text-zinc-400">
+                {{ __('wirechat::chat.recording.camera_label') }}
+                <select x-model="camera" x-on:change="chooseDevice('camera', $event)" class="w-full rounded-lg border-zinc-200 bg-white text-sm text-zinc-900 focus:border-primary-500 focus:ring-primary-500 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100">
+                    <template x-for="device in cameras" :key="device.id">
+                        <option :value="device.id" x-text="device.label"></option>
+                    </template>
+                </select>
+            </label>
+            <label class="flex flex-col gap-1 text-xs text-zinc-600 dark:text-zinc-400">
+                {{ __('wirechat::chat.recording.microphone_label') }}
+                <select x-model="microphone" x-on:change="chooseDevice('microphone', $event)" class="w-full rounded-lg border-zinc-200 bg-white text-sm text-zinc-900 focus:border-primary-500 focus:ring-primary-500 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100">
+                    <template x-for="device in microphones" :key="device.id">
+                        <option :value="device.id" x-text="device.label"></option>
+                    </template>
+                </select>
+            </label>
+        </div>
+
+        <div data-wc-media x-show="stage === 'preview' || stage === 'sending'">
+            <template x-if="previewUrl && kind === 'voice'">
+                <audio controls preload="metadata" :src="previewUrl" x-on:play="onPreviewPlay($event)" class="w-full" aria-label="{{ __('wirechat::chat.recording.preview') }}" dusk="recorder-audio-preview"></audio>
+            </template>
+            <template x-if="previewUrl && kind === 'video'">
+                <div class="contents" data-preview-label="{{ __('wirechat::chat.recording.preview') }}"
+                    x-init="mountVideoPreview($el)" x-on:play.capture="onPreviewPlay($event)">{{ __('wirechat::chat.labels.video_unsupported') }}</div>
+            </template>
+        </div>
+
+        <progress x-show="stage === 'sending'" max="100" :value="progress" aria-label="{{ __('wirechat::chat.recording.sending') }}" class="w-full"></progress>
+
+        <div class="flex flex-wrap items-center justify-end gap-2 text-sm">
+            <button type="button" x-on:click="discard()" dusk="recorder-delete" class="mr-auto rounded-full px-3 py-1.5 text-red-600 outline-hidden hover:bg-zinc-200 focus-visible:ring-2 focus-visible:ring-primary-500 dark:text-red-400 dark:hover:bg-zinc-700">{{ __('wirechat::chat.recording.delete') }}</button>
+            <button type="button" x-show="stage === 'ready'" x-on:click="record()" dusk="recorder-start" class="rounded-full bg-red-600 px-4 py-1.5 font-medium text-white outline-hidden hover:bg-red-700 focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2">{{ __('wirechat::chat.recording.start') }}</button>
+            <button type="button" x-show="stage === 'recording'" x-on:click="pause()" dusk="recorder-pause" class="rounded-full border border-zinc-300 px-3 py-1.5 text-zinc-700 outline-hidden hover:bg-zinc-200 focus-visible:ring-2 focus-visible:ring-primary-500 dark:border-zinc-600 dark:text-zinc-200 dark:hover:bg-zinc-700">{{ __('wirechat::chat.recording.pause') }}</button>
+            <button type="button" x-show="stage === 'paused'" x-on:click="resume()" dusk="recorder-resume" class="rounded-full border border-zinc-300 px-3 py-1.5 text-zinc-700 outline-hidden hover:bg-zinc-200 focus-visible:ring-2 focus-visible:ring-primary-500 dark:border-zinc-600 dark:text-zinc-200 dark:hover:bg-zinc-700">{{ __('wirechat::chat.recording.resume') }}</button>
+            <button type="button" x-show="stage === 'recording' || stage === 'paused'" x-on:click="stop()" dusk="recorder-stop" class="rounded-full bg-zinc-900 px-4 py-1.5 font-medium text-white outline-hidden hover:bg-zinc-700 focus-visible:ring-2 focus-visible:ring-primary-500 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200">{{ __('wirechat::chat.recording.stop') }}</button>
+            <button type="button" x-show="stage === 'preview'" x-on:click="retake()" dusk="recorder-retake" class="rounded-full border border-zinc-300 px-3 py-1.5 text-zinc-700 outline-hidden hover:bg-zinc-200 focus-visible:ring-2 focus-visible:ring-primary-500 dark:border-zinc-600 dark:text-zinc-200 dark:hover:bg-zinc-700">{{ __('wirechat::chat.recording.retake') }}</button>
+            <button type="button" x-show="stage === 'preview'" x-on:click="send()" dusk="recorder-send" class="rounded-full bg-primary-600 px-4 py-1.5 font-medium text-white outline-hidden hover:bg-primary-700 focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2">{{ __('wirechat::chat.recording.send') }}</button>
+        </div>
+    </div>
+</div>

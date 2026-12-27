@@ -109,6 +109,7 @@ return [
                     'description' => '새 알림이 오면 소리와 진동으로 알려 드립니다.',
                 ],
             ],
+            'allow_browser' => '이 브라우저에서 알림 허용',
             'preview_disabled' => [
                 'private_title' => '새 메시지',
                 'private_body' => ':sender님이 나에게 메시지를 보냈습니다',

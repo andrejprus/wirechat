@@ -1,0 +1,52 @@
+<?php
+
+return [
+    'status' => [
+        'online' => 'online',
+        'just_now' => 'sidst set lige nu',
+        'minutes_ago' => 'sidst set for :count minut siden|sidst set for :count minutter siden',
+        'hours_ago' => 'sidst set for :count time siden|sidst set for :count timer siden',
+        'today_at' => 'sidst set i dag kl. :time',
+        'yesterday_at' => 'sidst set i går kl. :time',
+        'on_date' => 'sidst set :date',
+        'recently' => 'sidst set for nylig',
+        'within_week' => 'sidst set inden for en uge',
+        'within_month' => 'sidst set inden for en måned',
+        'long_ago' => 'sidst set for længe siden',
+    ],
+    'group' => [
+        'members' => ':count medlem|:count medlemmer',
+        'online' => ':count online|:count online',
+    ],
+    'actions' => [
+        'typing' => 'skriver',
+        'voice' => 'indtaler en talebesked',
+        'video' => 'optager en videobesked',
+        'photo' => 'sender et billede',
+        'video_upload' => 'sender en video',
+        'file' => 'sender en fil',
+    ],
+    'named' => [
+        'typing' => ':name skriver',
+        'voice' => ':name indtaler en talebesked',
+        'video' => ':name optager en videobesked',
+        'photo' => ':name sender et billede',
+        'video_upload' => ':name sender en video',
+        'file' => ':name sender en fil',
+    ],
+    'many' => ':count person skriver|:count personer skriver',
+    'settings' => [
+        'heading' => 'Sidst set og online',
+        'description' => 'Hvem der kan se, hvornår du var online. Hvis du skjuler det for nogen, ser du også kun en omtrentlig status for den person.',
+        'everybody' => 'Alle',
+        'contacts' => 'Mine kontakter',
+        'nobody' => 'Ingen',
+        'contacts_hint' => 'Kontakter er personer, i hvis private chat du har skrevet, eller hvis anmodning du har accepteret.',
+        'always' => 'Del altid med',
+        'never' => 'Del aldrig med',
+        'exceptions_hint' => 'Disse undtagelser går forud for valget ovenfor.',
+        'search' => 'Søg efter personer',
+        'remove' => 'Fjern',
+        'no_results' => 'Ingen fundet',
+    ],
+];

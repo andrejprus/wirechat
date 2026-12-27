@@ -722,6 +722,7 @@ return [
      * Accessible names of controls without visible text
      *------------------------*/
     'accessibility' => [
+        'loading' => 'Chargement en cours…',
         'unread_count' => 'nombre de messages non lus',
         'unread_dot' => 'non lu',
         'disappearing' => 'messages éphémères',
@@ -755,6 +756,47 @@ return [
         'remove_member' => 'Retirer :member',
         'member_actions' => 'Actions pour :member',
         'search_conversations' => 'Rechercher des conversations',
+    ],
+
+    'recording' => [
+        'voice_message' => 'Message vocal',
+        'video_message' => 'Message vidéo',
+        'record_voice' => 'Enregistrer un message vocal',
+        'record_video' => 'Enregistrer un message vidéo',
+        'recorder' => 'Enregistreur',
+        'starting' => 'Autorisez l’accès pour continuer…',
+        'recording' => 'Enregistrement',
+        'paused' => 'En pause',
+        'sending' => 'Envoi…',
+        'start' => 'Démarrer l’enregistrement',
+        'pause' => 'Pause',
+        'resume' => 'Reprendre',
+        'stop' => 'Arrêter',
+        'retake' => 'Réenregistrer',
+        'delete' => 'Supprimer',
+        'send' => 'Envoyer',
+        'preview' => 'Écoutez ou regardez avant d’envoyer',
+        'live_preview' => 'Aperçu de la caméra',
+        'camera_label' => 'Caméra',
+        'microphone_label' => 'Microphone',
+        'camera' => 'Caméra :number',
+        'microphone' => 'Microphone :number',
+        'seek' => 'Position de lecture',
+        'fullscreen' => 'Plein écran',
+        'audio_unsupported' => 'Votre navigateur ne peut pas lire cet audio.',
+        'denied' => 'L’accès à la caméra ou au microphone a été refusé. Autorisez-le dans les réglages du navigateur.',
+        'no_device' => 'Aucune caméra ni aucun microphone disponible.',
+        'unsupported' => 'Votre navigateur ne permet pas l’enregistrement.',
+        'insecure' => 'L’enregistrement nécessite une connexion sécurisée (HTTPS).',
+        'failed' => 'L’enregistrement n’a pas pu être envoyé. Réessayez.',
+        'too_large' => 'La vidéo dépasse :size Mo.',
+        'too_long' => 'La vidéo dépasse :seconds secondes.',
+    ],
+
+    'drop' => [
+        'here' => 'Déposez les fichiers ici pour les joindre',
+        'busy' => 'Attendez la fin de l’envoi en cours.',
+        'unavailable' => 'Vous ne pouvez pas joindre de fichiers ici.',
     ],
 
 ];

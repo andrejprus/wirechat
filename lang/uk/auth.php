@@ -42,6 +42,7 @@ return [
     'back' => 'Повернутися до входу',
     'show_password' => 'Показати пароль',
     'logout' => 'Вийти',
+    'signed_in_as' => 'Ви ввійшли як',
     'chat_appearance' => [
         'heading' => 'Налаштування чату',
         'text_size' => 'Розмір тексту',

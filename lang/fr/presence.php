@@ -1,0 +1,52 @@
+<?php
+
+return [
+    'status' => [
+        'online' => 'en ligne',
+        'just_now' => 'vu(e) à l’instant',
+        'minutes_ago' => 'vu(e) il y a :count minute|vu(e) il y a :count minutes',
+        'hours_ago' => 'vu(e) il y a :count heure|vu(e) il y a :count heures',
+        'today_at' => 'vu(e) aujourd’hui à :time',
+        'yesterday_at' => 'vu(e) hier à :time',
+        'on_date' => 'vu(e) le :date',
+        'recently' => 'vu(e) récemment',
+        'within_week' => 'vu(e) cette semaine',
+        'within_month' => 'vu(e) ce mois-ci',
+        'long_ago' => 'vu(e) il y a longtemps',
+    ],
+    'group' => [
+        'members' => ':count membre|:count membres',
+        'online' => ':count en ligne|:count en ligne',
+    ],
+    'actions' => [
+        'typing' => 'écrit',
+        'voice' => 'enregistre un message vocal',
+        'video' => 'enregistre un message vidéo',
+        'photo' => 'envoie une photo',
+        'video_upload' => 'envoie une vidéo',
+        'file' => 'envoie un fichier',
+    ],
+    'named' => [
+        'typing' => ':name écrit',
+        'voice' => ':name enregistre un message vocal',
+        'video' => ':name enregistre un message vidéo',
+        'photo' => ':name envoie une photo',
+        'video_upload' => ':name envoie une vidéo',
+        'file' => ':name envoie un fichier',
+    ],
+    'many' => ':count personne écrit|:count personnes écrivent',
+    'settings' => [
+        'heading' => 'Dernière connexion et statut',
+        'description' => 'Qui peut voir quand vous étiez en ligne. Si vous le masquez à quelqu’un, vous ne voyez aussi qu’un statut approximatif de cette personne.',
+        'everybody' => 'Tout le monde',
+        'contacts' => 'Mes contacts',
+        'nobody' => 'Personne',
+        'contacts_hint' => 'Les contacts sont les personnes dans la discussion privée desquelles vous avez écrit ou dont vous avez accepté la demande.',
+        'always' => 'Toujours partager avec',
+        'never' => 'Ne jamais partager avec',
+        'exceptions_hint' => 'Ces exceptions priment sur le choix ci-dessus.',
+        'search' => 'Rechercher des personnes',
+        'remove' => 'Retirer',
+        'no_results' => 'Aucune personne trouvée',
+    ],
+];

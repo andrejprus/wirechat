@@ -146,8 +146,15 @@ class NotifyParticipant implements ShouldBroadcastNow
             $message = (clone $this->message)->unsetRelation('attachment');
         }
 
+        $resource = new MessageResource($message);
+        $connection = config('broadcasting.default');
+        if (config("broadcasting.connections.{$connection}.driver") === 'reverb') {
+            $server = config('reverb.default', 'reverb');
+            $resource->asReverbPreview((int) config("reverb.servers.{$server}.max_request_size", 10_000));
+        }
+
         return [
-            'message' => new MessageResource($message),
+            'message' => $resource,
             'redirect_url' => $conversationId !== null
                 ? $this->getPanel()->chatUrl($conversationId)
                 : null,

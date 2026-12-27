@@ -15,9 +15,11 @@
             "/app/Http/Controllers/Auth/",
             "/app/Http/Middleware/",
             "/app/Http/Requests/Auth/",
+            "/app/lang/",
             "/app/Livewire/Account/",
             "/app/Models/Admin.php",
             "/app/Models/User.php",
+            "/app/Models/UserProfile.php",
             "/app/Providers/",
             "/app/Services/Account/",
             "/app/View/Composers/AppearanceLabels.php",
@@ -59,6 +61,7 @@
     },
     "require": {
         "php": "^8.6",
+        "ext-pdo_sqlite": "*",
         "livewire/livewire": "^4.4.13",
         "laravel/framework": "^13.47",
         "laravel/prompts": "^0.3.5"
@@ -94,10 +97,13 @@
             "Composer\\Config::disableProcessTimeout",
             "@php artisan serve"
         ],
+        "check:sqlite": "@php database/check-sqlite.php",
         "lint": [
+            "@check:sqlite",
             "@php vendor/bin/phpstan analyse"
         ],
         "test": [
+            "@check:sqlite",
             "@php vendor/bin/pest --parallel",
             "@php vendor/bin/pint",
             "@php vendor/bin/phpstan analyse"

@@ -3,7 +3,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import test from 'node:test';
 import { runInNewContext } from 'node:vm';
-import { build } from 'vite';
+import { build, parseAst } from 'vite';
 
 // Use the current entries, even on a clean checkout with no built assets.
 // Inspect the providers without mounting them or evaluating Blade expressions.
@@ -26,6 +26,9 @@ async function registeredProviders(entry) {
         ['wirechatNotifications', [{}]],
     ]);
     const Alpine = {
+        magic(name, factory) {
+            assert.equal(typeof factory, 'function', name);
+        },
         data(name, factory) {
             assert.equal(typeof factory, 'function', name);
             assert.ok(!providers.has(name), 'Duplicate Alpine provider ' + name);
@@ -35,9 +38,69 @@ async function registeredProviders(entry) {
             providers.set(name, Object.keys(descriptors).filter(key => typeof descriptors[key].value === 'function'));
         },
     };
-    runInNewContext(chunk.code, { window: { Alpine } }, { filename: entry });
+    // Entries can register document listeners before Alpine mounts. Keep
+    // them on a private event target for this one provider inspection.
+    const document = Object.assign(new EventTarget(), { documentElement: { hasAttribute: () => false } });
+    runInNewContext(chunk.code, { window: { Alpine, document }, document }, { filename: entry });
     assert.ok(providers.size, 'No Alpine providers in ' + entry);
     return providers;
+}
+
+// Blade serializes each @js(...) as one value. Skip its PHP without running it,
+// including nested calls, casts and quoted closing parentheses in translations.
+function maskBladeValues(expression, location) {
+    let result = '';
+    const directive = /@js\s*\(/g;
+    let cursor = 0;
+    for (let match; (match = directive.exec(expression));) {
+        result += expression.slice(cursor, match.index) + 'null';
+        let depth = 1;
+        let quote;
+        cursor = directive.lastIndex;
+        while (depth && cursor < expression.length) {
+            const char = expression[cursor++];
+            if (quote) {
+                if (char === '\\') cursor++;
+                else if (char === quote) quote = undefined;
+            } else if (char === '"' || char === "'") quote = char;
+            else if (char === '(') depth++;
+            else if (char === ')') depth--;
+        }
+        assert.equal(depth, 0, location + ' has an unterminated @js expression');
+        directive.lastIndex = cursor;
+    }
+    return result + expression.slice(cursor);
+}
+
+function checkBindings(code, name, location, providers) {
+    let expression;
+    try {
+        expression = parseAst('(' + code + '\n)').body[0].expression;
+    } catch (error) {
+        assert.fail(location + ' contains invalid Alpine syntax. ' + error.message);
+    }
+
+    const provider = name === 'x-data' ? expression : null;
+    if (provider) {
+        const reference = provider.type === 'CallExpression' ? provider.callee : provider;
+        assert.equal(reference.type, 'Identifier', location + ' should use a named Alpine provider');
+        assert.ok(providers.has(reference.name), location + ' uses unknown Alpine provider ' + reference.name);
+    }
+
+    // Partials inherit actions from their parent. Check unqualified calls at
+    // any depth, leaving object methods and Alpine magics to their owners.
+    function visit(node) {
+        if (node === null || typeof node !== 'object') return;
+        if (node !== provider && node.type === 'CallExpression' && node.callee.type === 'Identifier') {
+            const call = node.callee.name;
+            if (!call.startsWith('$') && !['String', 'Number', 'Boolean'].includes(call)) {
+                assert.ok([...providers.values()].some(methods => methods.includes(call)),
+                    location + ' calls unknown Alpine method ' + call);
+            }
+        }
+        for (const child of Object.values(node)) visit(child);
+    }
+    visit(expression);
 }
 
 // Check the source templates before building either application or package assets.
@@ -46,6 +109,8 @@ function checkView(source, file, providers) {
     const markup = source.replace(/\{\{--[\s\S]*?--\}\}/g, '');
     assert.doesNotMatch(markup, /@(?:end)?script\b|\son[a-z]+\s*=|\s(?:href|src)\s*=\s*["']?\s*javascript:/i,
         file + ' contains inline JavaScript');
+    assert.doesNotMatch(markup, /<script\b[^>]*\ssrc\s*=\s*["']\s*(?:[a-z][\w+.-]*:|\/\/)/i,
+        file + ' must use a local script file');
     const external = /<script\b[^>]*\ssrc\s*=\s*(?:"[^"]+"|'[^']+')[^>]*>\s*<\/script\s*>/gi;
     assert.doesNotMatch(markup.replace(external, ''), /<\/?script\b/i, file + ' contains a script block');
 
@@ -69,27 +134,31 @@ function checkView(source, file, providers) {
             component = /^(?:x[-:]|livewire:)/i.test(tag);
             continue;
         }
-        if (!/^(?:x-|@|:)/.test(name)) continue;
+        if (!/^(?:x-(?:anchor|bind|data|effect|html|if|init|intersect|model|on|show|text|trap)\b|@|:)/.test(name)) continue;
         // Components evaluate :prop as PHP. Blade passes ::prop through to Alpine.
         if (component && /^:[^:]/.test(name)) continue;
-        if (providers && name === 'x-data') {
-            const provider = expression.trimStart().match(/^[a-zA-Z_$][\w$]*/)?.[0];
-            if (provider) assert.ok(providers.has(provider), file + ' uses unknown Alpine provider ' + provider);
-        } else if (providers) {
-            // A partial may inherit actions from an enclosing component.
-            const call = expression.match(/^\s*([a-zA-Z_]\w*)\s*\(/)?.[1];
-            if (call && !['String', 'Number', 'Boolean'].includes(call)) {
-                assert.ok([...providers.values()].some(methods => methods.includes(call)),
-                    file + ' ' + name + ' calls unknown Alpine method ' + call);
-            }
-        }
+        const location = file + ' ' + name;
+        assert.doesNotMatch(name, /^@error(?:\.|$)/, location + ' conflicts with Blade. Use x-on:error.');
+        // Blade quotes forwarded component attributes before compiling @js.
+        // The literal directive would reach the browser as invalid JavaScript.
+        if (component) assert.doesNotMatch(expression, /@js\s*\(/,
+            location + ' contains @js on a component. Pass a bound prop or data attribute.');
+        const code = maskBladeValues(expression, location)
+            .replaceAll('&lt;', '<').replaceAll('&gt;', '>').replaceAll('&amp;', '&');
         // A semicolon in an escaped operator or a quoted CSS value is not a statement boundary.
-        const code = expression.replaceAll('&lt;', '<').replaceAll('&gt;', '>').replaceAll('&amp;', '&')
-            .replace(/'(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*"/g, "''");
-        assert.doesNotMatch(code, /\)\s*\{|(?<!@)\b(?:if|for|while|function)\s*\(|(?:\)|\b\w+)\s*=>|;\s*\S/,
-            file + ' ' + name + ' should call a TypeScript method');
+        const unquoted = code.replace(/'(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*"/g, "''");
+        assert.doesNotMatch(unquoted, /\)\s*\{|(?<!@)\b(?:if|for|while|function)\s*\(|(?:\)|\b\w+)\s*=>|;\s*\S/,
+            location + ' should call a TypeScript method');
+        if (providers) checkBindings(code, name, location, providers);
     }
 }
+
+test('requires local script files even for an empty script tag', () => {
+    for (const src of ['data:text/javascript,void(0)', '//example.test/app.js', 'https://example.test/app.js']) {
+        assert.throws(() => checkView(`<script defer src="${src}"></script>`, 'example'), /local script/);
+    }
+    checkView('<script src="/vendor/wirechat/appearance.js" data-navigate-once></script>', 'example');
+});
 
 test('rejects inline scripts, HTML handlers, callbacks and method bodies', () => {
     for (const example of [
@@ -108,6 +177,22 @@ test('rejects inline scripts, HTML handlers, callbacks and method bodies', () =>
     ]) assert.throws(() => checkView(example, 'example'), assert.AssertionError, example);
     checkView('<script src="local.js" data-navigate-once></script><div @click="toggle($event)">', 'example');
     checkView('<div x-on:click="open({ @if($id) id: @js($id) @endif })">', 'example');
+});
+
+test('rejects uncompiled @js in Alpine attributes on Blade components', () => {
+    for (const markup of [
+        '<x-wirechat::actions.open-chats-drawer x-show="showSetting($el, @js((bool) $setting))" />',
+        '<x-row ::class="active(@js($id))" />',
+        '<x:row @click="selectTab(@js($tab))" />',
+        '<livewire:wirechat.chats x-show="showSetting($el, @js($setting))" />',
+    ]) assert.throws(() => checkView(markup, 'example'), /@js on a component/);
+    checkView('<x-row :data-id="$id" ::class="active($el.dataset.id)" />', 'example');
+    checkView('<x-row><span x-show="active(@js($id))"></span></x-row>', 'example');
+});
+
+test('distinguishes an Alpine error listener from the Blade validation directive', () => {
+    assert.throws(() => checkView('<video @error="onError()">', 'example'), /Use x-on:error/);
+    checkView('<video x-on:error="onError()"> @error(\'media\') {{ $message }} @enderror', 'example');
 });
 
 test('checks Alpine shorthand without treating server-side component parameters as JavaScript', () => {
@@ -177,6 +262,20 @@ test('checks named Alpine providers against the TypeScript entries', async t => 
         checkView('<button @click="selectTab(@js($tab))">', 'package', shared);
         checkView('<x-row :items="collect($rows)" ::class="String(id)" />', 'package', shared);
         checkView('<button x-on:click="$wire.save()" @focus="$dispatch(\'focus\')">', 'package', shared);
+    });
+
+    await t.test('checks nested and conditional calls without interpreting PHP or quoted text', () => {
+        for (const markup of [
+            '<button @click="ready && selectTba(1)">',
+            '<button x-show="!selectTba()">',
+            '<div :class="active ? selectTab(selectTba()) : null">',
+            '<div x-data="wirechatMembers(selectTba())">',
+        ]) assert.throws(() => checkView(markup, 'example', shared), /unknown Alpine method selectTba/);
+        assert.throws(() => checkView('<div x-data="{ loaded: false }">', 'example', shared), /named Alpine provider/);
+        assert.throws(() => checkView('<div x-show="ready && selectTab(">', 'example', shared), /invalid Alpine syntax/);
+        assert.throws(() => checkView('<div x-show="@js(($a)">', 'example', shared), /unterminated @js/);
+        checkView('<div :title="ready && selectTab(@js(__(\'label)\', [\'key\' => (int) $id])), @js($other))">', 'example', shared);
+        checkView('<button x-show="!!$wire.ok() && !selectTab(\'selectTba()\')">', 'example', shared);
     });
 
     for (const [root, providers] of [['resources/views', shared], ['app/views', application]]) {

@@ -7,6 +7,7 @@ use Illuminate\View\View;
 use Livewire\Component;
 use Wirechat\Wirechat\Livewire\Chats\Chats;
 use Wirechat\Wirechat\Models\Conversation;
+use Wirechat\Wirechat\Queries\RecordingPreviews;
 use Wirechat\Wirechat\Support\Enums\UnreadIndicatorType;
 
 /**
@@ -16,18 +17,19 @@ class ConversationList extends Composer
 {
     private const string DIRECTORY = __DIR__.'/../../../resources/views/livewire/chats/';
 
+    public static function usesPackageButton(): bool
+    {
+        return self::shippedViews('livewire.chats.partials.load-more-button');
+    }
+
     /** A published template may add dependencies or omit a paging boundary. */
     public static function usesPackageViews(): bool
     {
-        $finder = view()->getFinder();
-        foreach (['chats', 'partials.results', 'partials.list', 'partials.page', 'partials.rows', 'partials.row', 'partials.message-body', 'partials.load-newer-button'] as $name) {
-            $shipped = self::DIRECTORY.str_replace('.', '/', $name).'.blade.php';
-            if (realpath($finder->find('wirechat::livewire.chats.'.$name)) !== realpath($shipped)) {
-                return false;
-            }
-        }
-
-        return realpath($finder->find('wirechat::components.avatar')) === realpath(self::DIRECTORY.'../../components/avatar.blade.php');
+        return self::usesPackageButton() && self::shippedViews(
+            'livewire.chats.chats', 'livewire.chats.partials.results', 'livewire.chats.partials.list',
+            'livewire.chats.partials.page', 'livewire.chats.partials.rows', 'livewire.chats.partials.row',
+            'livewire.chats.partials.message-body', 'livewire.chats.partials.load-newer-button', 'components.avatar',
+        );
     }
 
     /**
@@ -35,8 +37,9 @@ class ConversationList extends Composer
      * the new page only after its prefix was checked against authorized models.
      *
      * @param  iterable<Conversation>  $conversations
+     * @param  array<int|string, string>  $labels
      */
-    public static function signature(Chats $component, iterable $conversations, ?string $previous = null): string
+    public static function signature(Chats $component, iterable $conversations, array $labels, ?string $previous = null): string
     {
         $panel = $component->panel();
         $signature = $previous ?? hash('xxh128', serialize([
@@ -52,6 +55,7 @@ class ConversationList extends Composer
                 $group ? $group->name : $receiver?->wirechat_name,
                 $group ? $group->coverImageUrl('small', $panel) : $receiver?->wirechat_avatar_url,
                 $message?->getKey(), $message?->body, $message?->isAttachment(), $message?->belongsToAuth(),
+                $labels[$chat->getKey()] ?? null,
                 $group ? $message?->sendable?->wirechat_name : null, $message ? self::previewTime($message->created_at) : null,
             ]));
         }
@@ -59,8 +63,12 @@ class ConversationList extends Composer
         return $signature;
     }
 
-    public static function previewTime(CarbonInterface $createdAt): string
+    public static function previewTime(?CarbonInterface $createdAt): string
     {
+        if ($createdAt === null) {
+            return '';
+        }
+
         return $createdAt->diffInMinutes(now()) < 1 ? __('wirechat::chats.labels.now') : $createdAt->shortAbsoluteDiffForHumans();
     }
 
@@ -82,7 +90,11 @@ class ConversationList extends Composer
         $panel = $component->panel();
         $enabled = $panel->hasUnreadIndicator();
         $type = $panel->getUnreadIndicatorType();
+        $presence = $panel->hasPresence();
+        $typing = $presence && $panel->hasBroadcasting();
         $rows = [];
+
+        $labels = $data['wirechatRecordingLabels'] ?? RecordingPreviews::labels($data['conversations'], $component->auth, $panel);
 
         foreach ($data['conversations'] as $key => $conversation) {
             $isGroup = $conversation->isGroup();
@@ -102,6 +114,9 @@ class ConversationList extends Composer
                     default => $component->auth,
                 },
                 'lastMessage' => $lastMessage,
+                'showOnline' => $presence && $conversation->isPrivate(),
+                'showTyping' => $typing && ! $conversation->isSelfConversation(),
+                'attachmentLabel' => $labels[$conversation->getKey()] ?? null,
                 'belongsToAuth' => $lastMessage?->belongsToAuth(),
                 'unreadIndicatorType' => $type,
                 'unreadIndicatorCount' => $count,

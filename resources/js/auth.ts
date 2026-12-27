@@ -1,3 +1,10 @@
+import { showLanguage } from './language-picker';
+import { signalLogout } from './wirechat/access';
+
+for (const { dataset } of document.querySelectorAll<HTMLElement>('[data-signed-out-panel]')) {
+    if (dataset.signedOutPanel) signalLogout(dataset.signedOutPanel);
+}
+
 for (const button of document.querySelectorAll<HTMLButtonElement>('[data-password-toggle]')) {
     const input = document.getElementById(button.getAttribute('aria-controls') ?? '');
     if (!(input instanceof HTMLInputElement)) continue;
@@ -12,5 +19,10 @@ for (const button of document.querySelectorAll<HTMLButtonElement>('[data-passwor
 }
 
 for (const select of document.querySelectorAll<HTMLSelectElement>('[data-submit-locale]')) {
-    select.addEventListener('change', () => select.form?.requestSubmit());
+    showLanguage(select);
+    window.addEventListener('pageshow', () => showLanguage(select));
+    select.addEventListener('change', () => {
+        showLanguage(select);
+        select.form?.requestSubmit();
+    });
 }

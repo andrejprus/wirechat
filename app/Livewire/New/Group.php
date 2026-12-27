@@ -11,6 +11,7 @@ use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 use Livewire\WithFileUploads;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Http\Resources\WirechatUserResource;
+use Wirechat\Wirechat\Livewire\Attributes\FlatInput;
 use Wirechat\Wirechat\Livewire\Concerns\ChecksUploadedPhoto;
 use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
 use Wirechat\Wirechat\Livewire\Concerns\ModalComponent;
@@ -19,8 +20,10 @@ use Wirechat\Wirechat\Livewire\Concerns\RateLimitsActions;
 use Wirechat\Wirechat\Livewire\Concerns\ReauthorizesDialog;
 use Wirechat\Wirechat\Livewire\Concerns\ResolvesPanelSearchResults;
 use Wirechat\Wirechat\Livewire\Concerns\RestoresSelectedMembers;
+use Wirechat\Wirechat\Livewire\Concerns\ShowsPresence;
 use Wirechat\Wirechat\Livewire\Concerns\Widget;
 use Wirechat\Wirechat\Panel;
+use Wirechat\Wirechat\Queries\PresenceAudience;
 use Wirechat\Wirechat\Support\Access;
 use Wirechat\Wirechat\Support\Enums\ToastType;
 use Wirechat\Wirechat\View\Composers\ComponentViewData;
@@ -34,6 +37,7 @@ class Group extends ModalComponent
     use ReauthorizesDialog;
     use ResolvesPanelSearchResults;
     use RestoresSelectedMembers;
+    use ShowsPresence;
     use Widget;
     use WithFileUploads;
 
@@ -45,11 +49,13 @@ class Group extends ModalComponent
     #[Validate('required')]
     #[Validate('string')]
     #[Validate('max:120')]
+    #[FlatInput]
     public $name;
 
     #[Validate('nullable')]
     #[Validate('string')]
     #[Validate('max:500')]
+    #[FlatInput]
     public $description;
 
     #[Validate('image|max:12024|nullable|mimes:png,jpg,jpeg,webp')]
@@ -105,10 +111,15 @@ class Group extends ModalComponent
             $this->users = [];
         } else {
 
-            $this->users = $this->groupAddableSearchResultModels()
+            $models = $this->groupAddableSearchResultModels();
+            $statuses = $this->presenceStatuses($models);
+            $this->users = $models
                 ->map(fn ($model): array => array_merge(
                     (new WirechatUserResource($model))->resolve(),
-                    ['needs_contact' => $this->needsContactBeforeGroupAdd($model)]
+                    [
+                        'needs_contact' => $this->needsContactBeforeGroupAdd($model),
+                        'presence' => $statuses[PresenceAudience::key($model)] ?? null,
+                    ]
                 ))
                 ->all();
 

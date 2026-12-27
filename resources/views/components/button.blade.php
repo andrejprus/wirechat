@@ -8,7 +8,7 @@
 
 
 <button type="{{ $type }}" {{ $attributes->class([
-    'inline-flex items-center justify-center gap-1 transition-all rounded-lg font-medium transition focus:outline-hidden  disabled:cursor-not-allowed disabled:opacity-60' => $variant !== 'link',
+    'inline-flex items-center justify-center gap-1 transition-all rounded-lg font-medium focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-zinc-900 disabled:cursor-not-allowed disabled:opacity-60' => $variant !== 'link',
     'inline-flex items-center' => $variant === 'link',
     match (true) {
         $variant === 'link', $size === 'link' => 'text-sm',

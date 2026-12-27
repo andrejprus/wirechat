@@ -42,6 +42,7 @@ return [
     'back' => '로그인 화면으로 돌아가기',
     'show_password' => '비밀번호 표시',
     'logout' => '로그아웃',
+    'signed_in_as' => '로그인한 계정',
     'chat_appearance' => [
         'heading' => '채팅 설정',
         'text_size' => '글자 크기',

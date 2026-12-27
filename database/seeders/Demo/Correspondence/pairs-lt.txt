@@ -1,0 +1,53 @@
+0 breakfast
+@food=bandelių|blynelių|sumuštinių|vaisių|sūrio ir duonos
+[Gal pusryčiaujam kartu?~Rytoj kavos?~Ryte turi laiko?]|[Galiu iki pietų~O kelintą?~Taip, tik ne per anksti]
+[Kaip tau @am?~Susitinkam @am?~Gal apie @am?]|[Tinka~Gerai~Puiku]. [Atnešiu @food~Užsuksiu į kepyklėlę~Aš pasirūpinsiu maistu]
+[Tada kava mano~Aš padarysiu kavos~Kavą pagaminsiu namie]|[Gal turi pieno?~O pieno bus?~Man su pienu, gerai?]
+[Žinoma~Turiu avižų pieno~Nupirksiu~Taip, nepamiršiu]|[Iki rytojaus~Puiku!~Ačiū~☕]
+
+0 bag
+@thing=knyga|užrašinė|piniginė|skarelė|dėžutė|kepurė
+[Ar pas tave neliko mano daiktų?~Gal ką nors palikau pas tave?~Kažko pasigedau po vakarienės]|[O ko ieškai?~Pažiūrėsiu. Ko trūksta?~Kas dingo?]
+Dingo [mėlyna~juoda~ruda~žalia] @thing|[Radau po kėde!~Yra ant palangės~Palikai prie durų~Guli virtuvėj]
+[Užsuksiu @when~Gal galiu paimti @when?~Tada pasiimsiu @when]|[Gerai. Tik parašyk prieš ateinant~Būsiu namie~Palauksiu tavęs~Puiku]
+[Ačiū, išgelbėjai~Jau galvojau, kad pamečiau~Ačiū!]|[Nėra už ką~Iki~😊~Lauksiu]
+
+0 timetable
+[Gal važiuojam kartu @weekend?~Kada išvažiuojam @weekend?~Ar dar galioja planas @weekend?]|[Siūlau @am~Gal @am?~Man tiktų @am], [o tau?~spėsi?]
+[Taip, spėsiu~Gerai, tinka~Galėsiu]. [Pasiimti ką nors?~Ko dar reikia?~Ką pasiimti?]|[Vandens ir sumuštinių~Tik termosą~Pasiimk pledą~Gal ką nors užkąsti]
+[O fotoaparatą?~Ar vežiesi fotoaparatą?~Fotografuosim?]|[Aš paimsiu savąjį~Taip, paimsiu ir trikojį~Turiu telefoną, užteks]
+[Gerai, iki!~Lauksiu prie namų~Iki pasimatymo]|[Iki!~Parašysiu, kai išvažiuosiu~Iki greito~👋]
+
+0 tickets
+@show=koncertą|spektaklį|kiną|festivalį|filmą
+[Gal nori į @show @when?~Turiu du bilietus į @show. Eisim?~Prisijungsi į @show?]|[Kelintą prasideda?~O kada?~Iki kada truks?]
+[Pradžia @pm~Prasideda @pm], [truks apie dvi valandas~trukmė pusantros valandos~baigsis po poros valandų]|[Tiks~Puiku~Noriu!~Galiu]. [Kur susitiksim?~Kur tavęs laukti?]
+[Prie įėjimo~Prie kasų~Fojė], [likus @min min.~ateisiu @min minučių anksčiau]|[Gerai~Ten ir susitiksim~Susitarta~Būsiu]
+[Bilietus turėsiu telefone~Abu bilietai pas mane~Aš pasiimsiu bilietus]|[Labai ačiū~Iki!~Ačiū, kad pakvietei~❤️]
+
+0 time
+[Ar galiu trumpai paskambinti?~Turi kelias minutes?~Gal gali kalbėti?]|[Esu susitikime~Dabar autobuse~Esu bibliotekoje~Dabar nelabai patogu]. [Kas nutiko?~Skubu?]
+[Ne, viskas gerai~Nieko skubaus~Palauks]. [Dėl savaitgalio~Apie kelionę~Noriu pasitarti dėl dovanos]|[Gal po @min min.?~Perskambinsiu po @min minučių~Galiu už @min min.]
+[Puiku~Lauksiu~Tinka~Gerai]|[Rašau, jei kas pasikeis~Galiu ir vėliau~Jei nespėsiu, pranešiu]
+[Skambink, kai tik galėsi~Man neskubu~Man šiandien tinka bet kada]|[Iki~Gerai~Ačiū!~👍]
+
+0 coffee
+@where=prie upės|šalia bibliotekos|prie teatro|prie stoties|šalia parko|už tilto
+[Kur tu?~Jau vietoj?~Ar jau atėjai?]|[Esu @where~Laukiu @where~Jau @where], [o tu?~kur tavęs ieškoti?]
+[Aš dar troleibuse~Einu per senamiestį~Lipu iš autobuso]. [Būsiu po @small min.~Duok man @small min.]|[Užsakyt kavos?~Gal kavos?~Ko tau užsakyti?]
+[Juodos be cukraus~Man arbatos, jei galima~Kavos su pienu, ačiū~Tik vandens]|[Gerai~Užsakiau~Bus~Tuoj atneš]
+[Ar sėdim lauke?~Kur tave rasiu?~Į kurią pusę eiti?]|[Lauke prie pat durų~Aš jau viduj, prie lango~Sėdžiu terasoje~Prie staliuko kampe]
+
+0 invitation
+@intro=Labas|Labas labas|Ei|Labutis
+[@intro, ar ateisi vakarienės?~@intro! Vakarieniaujam kartu?~@intro, užsuksi vakarienės?]|[Ateisiu!~Taip, labai norėčiau~Su malonumu]. [Ką atsinešti?~Ko reikia?]
+[Ko nors desertui~Gal vaisių?~Skanaus pyrago~Užteks deserto]|[Turiu obuolių pyrago~Atnešiu uogų~Galiu atnešti ledų]. [Tinka?~Ar gerai?]
+[Tobula~Bus skanu~Kaip tik~Žinoma 😋]|[O kada ateiti?~Kelintą renkatės?~Ar jau žinai laiką?]
+[Apie @pm~Laukiu @pm~Ateik @pm]|[Iki~Puiku~Gerai!~Jau laukiu]
+
+0 books
+@what=knygą apie Vilnių|žemėlapį|nuotraukų albumą|kelionių vadovą|romaną
+[Ar dar turi @what?~Gal paskolintum @what?~Man labai praverstų tas leidinys. Ar dar turi @what?]|[Žinoma~Turiu~Taip]. [Kada reikia?~Skubu?]
+[Galiu pasiimti @when~Tiktų @when~Neskubu, gal @when?]|[Atnešiu į darbą~Gali užsukti pas mane~Perduosiu per pietus]
+[Ačiū!~Labai gerai~Puiku]. [Kada grąžinti?~Kiek laiko galiu pasilikti?]|[Iki kito mėnesio~Neskubėk~Pora savaičių tikrai gali pabūti pas tave]
+[Gerai~Susitarėm~Puiku~Ačiū!]|[Tikiuosi, patiks~Pasakysi, ar pravertė~Lauksiu įspūdžių~Iki!]

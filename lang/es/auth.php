@@ -42,6 +42,7 @@ return [
     'back' => 'Volver al inicio de sesión',
     'show_password' => 'Mostrar contraseña',
     'logout' => 'Cerrar sesión',
+    'signed_in_as' => 'Sesión iniciada como',
     'chat_appearance' => [
         'heading' => 'Ajustes del chat',
         'text_size' => 'Tamaño del texto',

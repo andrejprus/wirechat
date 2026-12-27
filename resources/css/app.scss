@@ -50,6 +50,50 @@
 }
 
 @layer components {
+    [data-wc-message-content] {
+        -webkit-touch-callout: none;
+    }
+
+    @media (pointer: coarse) {
+        [data-wc-message-content] {
+            -webkit-user-select: none;
+            user-select: none;
+        }
+    }
+
+    /* x-anchor still owns the ordinary three-dot dropdown. */
+    [data-wc-message-menu][data-wc-context-open] {
+        position: fixed !important;
+        inset: var(--wc-menu-y, 0) auto auto var(--wc-menu-x, 0) !important;
+        margin: 0 !important;
+        max-height: var(--wc-menu-height);
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        outline: none;
+    }
+
+    /* A message window can include hundreds of these menu buttons. */
+    .wc-dropdown-item {
+        @apply flex w-full cursor-pointer items-center gap-2 rounded-md px-2 py-2 text-start text-sm text-gray-700 dark:text-gray-300;
+        @apply bg-white dark:bg-zinc-900 hover:bg-zinc-100/70 dark:hover:bg-zinc-800;
+        @apply focus:outline-hidden focus:bg-zinc-100/70 dark:focus:bg-zinc-800 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-500;
+        @apply transition duration-150 ease-in-out;
+    }
+
+    .wc-reaction-picker > :where(button) {
+        @apply rounded-md p-1 text-lg leading-none hover:bg-zinc-100 dark:hover:bg-zinc-800;
+    }
+
+    .wc-message-action {
+        @apply grid size-6 shrink-0 place-items-center rounded-md opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 motion-safe:transition motion-safe:hover:scale-110;
+    }
+
+    @media (hover: none) {
+        .wc-message-action {
+            opacity: 1;
+        }
+    }
+
     /* A floating picker is teleported to the body, outside the chat root. */
     .wc-emoji-picker {
         /* Host pages may size their own emoji-picker elements globally. */
@@ -171,8 +215,9 @@
         --_wc-range-thumb-border: var(--wc-range-dark-thumb-border, var(--color-zinc-900));
     }
 
-    .wc-range-zinc:focus {
-        outline: none;
+    .wc-range-zinc:focus-visible {
+        outline: 2px solid var(--wc-primary-500, var(--wc-control-accent, var(--color-blue-600)));
+        outline-offset: 3px;
     }
 
     .wc-range-zinc::-webkit-slider-runnable-track {
@@ -598,4 +643,264 @@
         min-height: var(--wc-settings-row-compact-min-height, --spacing(13));
         padding-block: --spacing(2.5);
     }
+}
+
+/* Presence: the "online" dot, the status line and the typing indicator. */
+.wc-online-dot {
+    position: absolute;
+    inset-inline-end: 0;
+    bottom: 0;
+    width: 0.75rem;
+    height: 0.75rem;
+    border: 2px solid var(--wc-light-primary);
+    border-radius: 9999px;
+    background: #22c55e;
+}
+
+.dark .wc-online-dot {
+    border-color: var(--wc-dark-primary);
+}
+
+.wc-online-dot[hidden],
+.wc-typing[hidden] {
+    display: none;
+}
+
+.wc-status[data-online],
+.wc-typing {
+    color: var(--wc-brand-primary);
+}
+
+/* While somebody types, the indicator takes the place of the status or preview. */
+.wc-typing:not([hidden]) ~ * {
+    display: none;
+}
+
+.wc-typing:not([hidden])::after {
+    content: "…";
+    display: inline-block;
+    width: 1.25em;
+    overflow: hidden;
+    vertical-align: bottom;
+    animation: wc-typing-dots 1.2s steps(4, end) infinite;
+}
+
+@keyframes wc-typing-dots {
+    from {
+        clip-path: inset(0 100% 0 0);
+    }
+    to {
+        clip-path: inset(0 -34% 0 0);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .wc-typing:not([hidden])::after {
+        animation: none;
+    }
+}
+
+/* The photo and video viewer: bar, media and caption never overlap. */
+.wc-viewer {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    max-width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    max-height: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: #000;
+    color: #fff;
+}
+
+.wc-viewer[open] {
+    display: flex;
+    flex-direction: column;
+}
+
+.wc-viewer-bar {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: max(0.5rem, env(safe-area-inset-top)) max(0.75rem, env(safe-area-inset-right)) 0.5rem max(0.75rem, env(safe-area-inset-left));
+}
+
+.wc-viewer-button {
+    display: inline-grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    flex: none;
+    border-radius: 9999px;
+    cursor: pointer;
+    background: rgb(0 0 0 / 45%);
+    color: #fff;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.wc-viewer-button:hover {
+    background: rgb(255 255 255 / 18%);
+}
+
+.wc-viewer-button:focus-visible {
+    outline: 2px solid #fff;
+}
+
+.wc-viewer-stage {
+    position: relative;
+    display: flex;
+    flex: 1;
+    min-height: 0;
+    align-items: center;
+    justify-content: center;
+    touch-action: pan-y pinch-zoom;
+    user-select: none;
+}
+
+.wc-viewer-stage > img,
+.wc-viewer-stage > video {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+}
+
+.wc-viewer-stage > video {
+    width: 100%;
+    height: 100%;
+}
+
+.wc-viewer-previous,
+.wc-viewer-next {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+}
+
+.wc-viewer-previous {
+    left: max(0.5rem, env(safe-area-inset-left));
+}
+
+.wc-viewer-next {
+    right: max(0.5rem, env(safe-area-inset-right));
+}
+
+.wc-viewer-caption {
+    max-height: 30dvh;
+    overflow-y: auto;
+    border-top: 1px solid rgb(255 255 255 / 15%);
+    background: #18181b;
+    padding: 0.75rem max(1rem, env(safe-area-inset-right)) max(0.75rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
+    font-size: 0.9375rem;
+    line-height: 1.375rem;
+    text-align: center;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+[data-wc-view] {
+    cursor: pointer;
+}
+
+.wc-viewer-menu {
+    position: fixed;
+    z-index: 10;
+    display: flex;
+    min-width: 11rem;
+    flex-direction: column;
+    border: 1px solid rgb(255 255 255 / 15%);
+    border-radius: 0.75rem;
+    background: #27272a;
+    padding: 0.25rem;
+}
+
+.wc-viewer-menu > * {
+    min-height: 2.75rem;
+    cursor: pointer;
+    border-radius: 0.5rem;
+    padding: 0.625rem 0.75rem;
+    text-align: start;
+}
+
+.wc-viewer-menu > :hover,
+.wc-viewer-menu > :focus-visible {
+    background: rgb(255 255 255 / 12%);
+}
+
+/* Phones and tablets: every control is at least 44px, and nothing needs hovering. */
+[data-wc-presence-scope] :is(button, a, label, summary),
+[data-wc-dialog] :is(button, a, label, summary) {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+}
+
+@media (pointer: coarse) {
+    :is([data-wc-presence-scope], [data-wc-dialog]) :is(button, summary, select, textarea, [role='menuitem'], label:has(> input[type='file']), input:not([type='checkbox'], [type='radio'], [type='file'], [type='hidden'])) {
+        min-height: 2.75rem;
+    }
+
+    :is([data-wc-presence-scope], [data-wc-dialog]) button {
+        min-width: 2.75rem;
+    }
+
+    :is([data-wc-presence-scope], [data-wc-dialog]) header a {
+        display: inline-grid;
+        min-width: 2.75rem;
+        min-height: 2.75rem;
+        place-items: center;
+    }
+
+    /* Six reactions in a row need six columns of 44px. */
+    [data-wc-message-menu]:has([dusk='message_reaction_picker']) {
+        min-width: 17.5rem;
+    }
+
+    /* Below 16px a phone browser zooms into the field that gets the focus. */
+    :is([data-wc-presence-scope], [data-wc-dialog]) :is(input, textarea, select) {
+        font-size: max(1rem, 1em);
+    }
+
+    /* Four 44px buttons and the field have to fit a 320px screen. */
+    [data-wc-composer] form {
+        gap: 0.25rem;
+    }
+
+    /* Vertical swipes scroll; a sideways one answers the message. */
+    [data-wc-message-content] {
+        touch-action: pan-y pinch-zoom;
+    }
+}
+
+/* A long press opens the menu, so the buttons beside a message take no room on touch.
+   They stay in the page for screen readers and come back with keyboard focus. */
+@media (hover: none) and (pointer: coarse) {
+    .wc-message-actions:not(:focus-within, :has([data-wc-context-open])) {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+    }
+}
+
+/* Notches and home indicators; zero unless the page asks for viewport-fit=cover. */
+[data-wc-topbar] {
+    padding-top: env(safe-area-inset-top);
+}
+
+[data-wc-presence-scope] header[dusk='header'] {
+    padding-top: max(0.75rem, env(safe-area-inset-top));
+}
+
+[data-wc-composer] {
+    padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* Drawers cover the screen edge to edge on a phone. */
+[data-wc-dialog].absolute {
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: env(safe-area-inset-bottom);
 }

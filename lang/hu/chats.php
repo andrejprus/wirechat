@@ -106,6 +106,7 @@ return [
                     'description' => 'Hangjelzés és rezgés új értesítés érkezésekor.',
                 ],
             ],
+            'allow_browser' => 'Értesítések engedélyezése ebben a böngészőben',
             'preview_disabled' => [
                 'private_title' => 'Új üzenet',
                 'private_body' => ':sender üzenetet küldött neked',

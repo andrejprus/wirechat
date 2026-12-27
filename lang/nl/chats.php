@@ -109,6 +109,7 @@ return [
                     'description' => 'Speel een geluid af en tril bij nieuwe meldingen.',
                 ],
             ],
+            'allow_browser' => 'Meldingen in deze browser toestaan',
             'preview_disabled' => [
                 'private_title' => 'Nieuw bericht',
                 'private_body' => ':sender heeft je een bericht gestuurd',

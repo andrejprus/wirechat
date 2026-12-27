@@ -4,16 +4,20 @@ namespace Wirechat\Wirechat\Livewire\Concerns;
 
 use JsonSerializable;
 use Livewire\Component;
+use Wirechat\Wirechat\Livewire\Attributes\FlatInput;
 use Wirechat\Wirechat\Panel;
 
 abstract class ModalComponent extends Component implements JsonSerializable
 {
     use HandlesWirechatActionErrors;
 
+    #[FlatInput]
     public bool $forceClose = false;
 
+    #[FlatInput]
     public int $skipModals = 0;
 
+    #[FlatInput]
     public bool $destroySkipped = false;
 
     /**
@@ -42,6 +46,8 @@ abstract class ModalComponent extends Component implements JsonSerializable
 
     public function skipPreviousModal($count = 1, $destroy = false): self
     {
+        abort_unless(is_scalar($count) && filter_var($count, FILTER_VALIDATE_INT) !== false && is_scalar($destroy), 422);
+
         $this->skipModals = $count;
         $this->destroySkipped = $destroy;
 
@@ -73,7 +79,6 @@ abstract class ModalComponent extends Component implements JsonSerializable
     public function closeModalWithEvents(array $events): void
     {
         $this->emitModalEvents($events);
-        // $this->closeModal();
         $this->closeWirechatModal();
         $this->closeChatDrawer();
         $this->closeChatListDrawer();
@@ -103,8 +108,11 @@ abstract class ModalComponent extends Component implements JsonSerializable
         foreach ($events as $component => $event) {
             $params = [];
             if (is_array($event)) {
+                abort_unless(isset($event[0]) && is_iterable($event[1] ?? null), 422);
                 [$event, $params] = $event;
             }
+
+            abort_unless(is_string($event) && $event !== '', 422);
 
             if (is_numeric($component)) {
                 $this->dispatch($event, ...$params);

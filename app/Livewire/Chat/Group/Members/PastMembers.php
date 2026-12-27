@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Collection;
 use Livewire\Attributes\Locked;
 use Wirechat\Wirechat\Enums\Actions;
+use Wirechat\Wirechat\Livewire\Attributes\FlatInput;
 use Wirechat\Wirechat\Livewire\Concerns\BoundsPageSize;
 use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
 use Wirechat\Wirechat\Livewire\Concerns\ModalComponent;
@@ -32,6 +33,7 @@ class PastMembers extends ModalComponent
     #[Locked]
     public $group;
 
+    #[FlatInput]
     public $search;
 
     /** @var Collection<int, Participant>|null */

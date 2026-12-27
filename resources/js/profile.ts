@@ -1,4 +1,6 @@
+import { showLanguage } from './language-picker';
 import { component, register } from './wirechat/alpine';
+import { escapeSelect } from './wirechat/settings';
 
 interface Profile {
     save(photo: string | null): Promise<void>;
@@ -26,6 +28,8 @@ function WirechatProfileEditor() {
         busy: false,
         saving: false,
         invalid: false,
+        escapeSelect,
+        showLanguage,
         zoom: 1,
         x: 0,
         y: 0,

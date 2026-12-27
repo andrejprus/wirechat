@@ -2,6 +2,7 @@
 /.gitattributes export-ignore
 /public export-ignore
 /testbench.yaml export-ignore
+/phpunit.xml export-ignore
 /tests export-ignore
 
 # The application around the package. Only the package is distributed.
@@ -15,6 +16,7 @@
 /app/Livewire/Account export-ignore
 /app/Models/Admin.php export-ignore
 /app/Models/User.php export-ignore
+/app/Models/UserProfile.php export-ignore
 /app/Providers export-ignore
 /app/Services/Account export-ignore
 /app/View/Composers/AppearanceLabels.php export-ignore
@@ -24,14 +26,23 @@
 /artisan export-ignore
 /bootstrap export-ignore
 /config/admin.php export-ignore
+/config/demo.php export-ignore
+/config/livewire.php export-ignore
 /config/view.php export-ignore
 /database/app-migrations export-ignore
+/database/check-sqlite.php export-ignore
 /database/factories/AdminFactory.php export-ignore
 /database/factories/UserFactory.php export-ignore
 /database/package-factories export-ignore
 /database/seeders/DatabaseSeeder.php export-ignore
+/database/seeders/WirechatDemoSeeder.php export-ignore
+/database/seeders/Demo export-ignore
+/database/seeders/Demo/** export-ignore
+/database/seeders/ChatHistorySeeder.php export-ignore
+/database/seeders/history export-ignore
 /lang/*.json export-ignore
 /lang/*/auth.php export-ignore
+/app/lang export-ignore
 /package.json export-ignore
 /package-lock.json export-ignore
 /resources/css/application.scss export-ignore

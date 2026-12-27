@@ -42,6 +42,7 @@ return [
     'back' => '返回登录',
     'show_password' => '显示密码',
     'logout' => '退出登录',
+    'signed_in_as' => '当前登录账号',
     'chat_appearance' => [
         'heading' => '聊天设置',
         'text_size' => '文字大小',

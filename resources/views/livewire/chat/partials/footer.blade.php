@@ -51,6 +51,8 @@
         @if ($canCompose)
             id="{{ $this->wirechatElementId('chat-footer') }}"
             x-data="wirechatComposer($el, @js($uploadOptions))"
+            data-wc-composer
+            x-on:wc-drop="acceptDrop($event)"
             class="px-3 md:px-1 bg-[var(--wc-light-primary)] dark:bg-[var(--wc-dark-secondary)] border-t border-zinc-200/80 dark:border-zinc-700/60 z-50 flex flex-col gap-3 items-center w-full mx-auto"
         @else
             hidden
@@ -86,10 +88,13 @@
                         "min-w-full  border-b  h-96 border-[var(--wc-light-primary)] dark:border-[var(--wc-dark-primary)] "=>!$floatingEmojiPicker,
                         "w-full flex hidden sm:flex  inset-x-auto py-2 sm:px-4 py-1.5  "])>
 
-                <emoji-picker dusk="emoji-picker" @emoji-click="insertEmoji($event.detail.unicode)"
-                    x-init="$el.i18n = @js($emojiPickerI18n)"
-                    data-source="{{ asset('vendor/wirechat/emoji/data.json') }}"
-                    class="wc-emoji-picker flex h-full rounded-xl"></emoji-picker>
+                {{-- A teleported picker can outlive the composer during a history or page swap. --}}
+                <template x-if="$data.emojiPickerMounted === true">
+                    <emoji-picker dusk="emoji-picker" @emoji-click="insertEmoji($event.detail.unicode)"
+                        x-init="configureEmojiPicker($el, @js($emojiPickerI18n))"
+                        data-source="{{ asset('vendor/wirechat/emoji/data.json') }}"
+                        class="wc-emoji-picker flex h-full rounded-xl"></emoji-picker>
+                </template>
             </section>
 
         @if ($floatingEmojiPicker) @endteleport @endif
@@ -97,6 +102,10 @@
         @endif
 
         <section
+            @if ($canCompose && $recorderOptions)
+                x-data="wirechatRecorder(@js($recorderOptions))"
+                x-on:keydown.escape="dismiss($event)"
+            @endif
             class="  sm:px-4 py-3   z-50     flex flex-col gap-3 items-center  w-full mx-auto">
 
             {{-- Keep this boundary unconditional, including when posting is disabled. --}}
@@ -107,12 +116,16 @@
             @endisland
 
             @if ($canCompose)
+                @include('wirechat::livewire.chat.partials.activity')
                 @error('body')
                     <p id="wc-body-error-{{ $this->getId() }}" role="alert" class="w-full text-sm text-red-600 dark:text-red-400">{{ $message }}</p>
                 @enderror
+                @if ($recorderOptions)
+                    @include('wirechat::livewire.chat.partials.recorder')
+                @endif
                 <progress x-cloak x-show="transfer.field" max="100" :value="transfer.progress"
                     aria-label="{{ __('wirechat::chat.accessibility.attach') }}" class="w-full"></progress>
-                <form x-data="wirechatDraft($wire.entangle('body'))"
+                <form x-data="wirechatDraft()"
                     @submit.prevent="sendDraft()"
                     method="POST" autocapitalize="off" @class(['flex  items-center col-span-12 w-full  gap-2 gap-5'])>
                     @csrf
@@ -123,7 +136,7 @@
                     <div class="w-10 hidden sm:flex max-w-fit  items-center">
                         <button wire:loading.attr="disabled" type="button" dusk="emoji-trigger-button" aria-label="{{ __('wirechat::chat.accessibility.emoji') }}" aria-expanded="false" x-bind:aria-expanded="openEmojiPicker.toString()"
                                 x-on:keydown.escape.stop=" openEmojiPicker=false"
-                            @click="openEmojiPicker = ! openEmojiPicker" data-emoji-button
+                            @click="toggleEmojiPicker()" data-emoji-button
                             class="cursor-pointer hover:scale-105 transition-transform disabled:cursor-progress rounded-full p-px dark:border-gray-700">
                             <svg x-bind:style="openEmojiPicker && { color: 'var(--wc-brand-primary)' }"
                                 viewBox="0 0 24 24" height="24" width="24"
@@ -138,7 +151,7 @@
                     </div>
                     @endif
 
-                    @if ($this->panel()->hasAttachments())
+                    @if ($this->panel()->hasFileAttachments() || $this->panel()->hasMediaUploads())
                         <div x-show="!$wire.media.length && !$wire.files.length" x-cloak>
                             <x-wirechat::popover position="top" popoverOffset="70">
 
@@ -193,7 +206,7 @@
                                     @endif
 
                                     {{-- Upload Media --}}
-                                    @if ($this->panel()->hasMediaAttachments())
+                                    @if ($this->panel()->hasMediaUploads())
                                         <label wire:loading.class="cursor-progress" x-data="wirechatAttachments('media')"
                                             class="cursor-pointer">
 
@@ -202,7 +215,7 @@
                                                 wire:target="sendMessage"
                                                 :disabled="!!transfer.field || sending" @change="handleFileSelect($event)" type="file"
                                                 multiple
-                                                   accept="{{ collect($this->panel()->getMediaMimes())->map(fn($ext) => '.' . $ext)->implode(',') }}"
+                                                   accept="{{ collect($this->panel()->getMediaUploadMimes())->map(fn($ext) => '.' . $ext)->implode(',') }}"
 
                                                    class="sr-only peer">
 
@@ -231,7 +244,7 @@
                     @endif
 
                     <div @class(['flex min-w-0 w-full items-center rounded-[1.5rem] px-1 bg-[var(--wc-light-secondary)] dark:bg-[var(--wc-dark-primary)] ring-primary-500/40 focus-within:ring-2'])>
-                        <textarea @focus-input-field.window="focusDraft($event)" autocomplete="off" x-model='body' x-ref="body"
+                        <textarea @focus-input-field.window="focusDraft($event)" autocomplete="off" wire:model="body" x-ref="body"
                             @if ($errors->has('body')) aria-invalid="true" aria-describedby="wc-body-error-{{ $this->getId() }}" @endif
                             id="{{ $this->wirechatElementId('chat-input-field') }}" autofocus aria-label="{{ __('wirechat::chat.accessibility.message') }}"
                             type="text" name="message" placeholder="{{ __('wirechat::chat.inputs.message.placeholder') }}" maxlength="{{ $this->panel()->getMaxMessageLength() }}" rows="1"
@@ -240,6 +253,29 @@
                             class="wc-textarea bg-inherit dark:bg-inherit w-full disabled:cursor-progress resize-none h-auto max-h-20  sm:max-h-72 flex grow border-0 outline-0 focus:border-0 focus:ring-0 focus:shadow-none hover:ring-0 rounded-[1.5rem] px-3 py-2.5 text-[15px] leading-5 dark:text-white bg-none dark:bg-inherit  focus:outline-hidden   "></textarea>
 
                     </div>
+
+                    @if ($recorderOptions)
+                        <div class="flex shrink-0 items-center gap-1">
+                            @if ($recorderOptions['voice'])
+                                <button type="button" dusk="record-voice-button" x-on:click="openRecorder('voice')" x-bind:disabled="busy()"
+                                    aria-label="{{ __('wirechat::chat.recording.record_voice') }}" title="{{ __('wirechat::chat.recording.record_voice') }}"
+                                    class="grid size-9 cursor-pointer place-items-center rounded-full text-zinc-600 outline-hidden hover:bg-zinc-100 focus-visible:ring-2 focus-visible:ring-primary-500 disabled:cursor-default disabled:opacity-40 dark:text-zinc-300 dark:hover:bg-zinc-800">
+                                    <svg aria-hidden="true" class="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                                        <rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5 11a7 7 0 0 0 14 0M12 18v3" />
+                                    </svg>
+                                </button>
+                            @endif
+                            @if ($recorderOptions['video'])
+                                <button type="button" dusk="record-video-button" x-on:click="openRecorder('video')" x-bind:disabled="busy()"
+                                    aria-label="{{ __('wirechat::chat.recording.record_video') }}" title="{{ __('wirechat::chat.recording.record_video') }}"
+                                    class="grid size-9 cursor-pointer place-items-center rounded-full text-zinc-600 outline-hidden hover:bg-zinc-100 focus-visible:ring-2 focus-visible:ring-primary-500 disabled:cursor-default disabled:opacity-40 dark:text-zinc-300 dark:hover:bg-zinc-800">
+                                    <svg aria-hidden="true" class="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                                        <rect x="3" y="6" width="12" height="12" rx="2" /><path d="m15 10 6-3v10l-6-3" />
+                                    </svg>
+                                </button>
+                            @endif
+                        </div>
+                    @endif
 
                     <div x-cloak @class(['flex shrink-0 justify-end items-center gap-2']) @if(! $this->panel()->hasHeart()) x-show="hasDraftContent()" @endif>
 

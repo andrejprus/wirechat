@@ -3,10 +3,10 @@
 namespace Wirechat\Wirechat\Support;
 
 use Illuminate\Database\Connection;
-use Illuminate\Database\MySqlConnection;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Database\Schema\Builder;
 use LogicException;
+use Throwable;
 
 /**
  * Used by published migrations. Keep the marker and public signatures stable.
@@ -23,10 +23,28 @@ final readonly class LookupIndexes
         $this->db = $schema->getConnection();
     }
 
+    /**
+     * Six historical keys have fixed names. Keep them on first installation.
+     * Resolve collisions inside the creation callback, before any DDL runs.
+     */
+    public function nameForCreate(string $table, string $legacy): string
+    {
+        if (! $this->nameTaken($table, $legacy)) {
+            return $legacy;
+        }
+
+        $alternative = $this->name($legacy.'_'.hash('xxh3', $table));
+        if ($this->nameTaken($table, $alternative)) {
+            throw new LogicException("Index names {$legacy} and {$alternative} are in use. Review them before creating {$table}.");
+        }
+
+        return $alternative;
+    }
+
     /** @param list<Lookup> $lookups */
     public function add(array $lookups): void
     {
-        // Check the whole batch first. MySQL may commit each ALTER separately.
+        // Validate the entire batch before creating the first index.
         $missing = [];
         foreach ($lookups as [$table, $columns, $requested]) {
             if (! $this->schema->hasTable($table)) {
@@ -34,13 +52,13 @@ final readonly class LookupIndexes
             }
 
             $name = $this->name($requested);
-            $definitions = $this->schema->getColumns($table);
+            $definitions = $this->writerColumns($table);
             if ($missingColumns = array_diff($columns, array_column($definitions, 'name'))) {
                 throw new LogicException("Missing columns for {$name} on {$table}: ".implode(', ', $missingColumns));
             }
             $indexes = $this->indexes($table, $definitions);
             $named = $indexes[$name] ?? null;
-            if ($named === null && in_array($this->db->getDriverName(), ['mysql', 'mariadb', 'sqlite'], true)) {
+            if ($named === null) {
                 $named = array_find($indexes, fn ($index, $key) => strcasecmp((string) $key, $name) === 0);
             }
             if ($named !== null ? ! $this->covers($named, $columns) : $this->nameTaken($table, $name)) {
@@ -60,24 +78,49 @@ final readonly class LookupIndexes
     /** @param list<Lookup> $lookups */
     public function remove(array $lookups): void
     {
+        // A second connection can replace an index between inspection and
+        // DROP. Keep both in the same SQLite transaction. A stale WAL reader
+        // must fail the write instead of dropping the replacement by name.
+        $level = $this->db->transactionLevel();
+        $this->db->beginTransaction();
+        try {
+            $this->removeOwned($lookups);
+            $this->db->commit();
+        } catch (Throwable $failure) {
+            // A busy COMMIT can leave SQLite inside the transaction.
+            $this->db->rollBack($level);
+
+            throw $failure;
+        }
+    }
+
+    /** @param list<Lookup> $lookups */
+    private function removeOwned(array $lookups): void
+    {
         foreach ($lookups as [$table, $columns, $requested]) {
             if (! $this->schema->hasTable($table)) {
                 continue;
             }
 
             $name = $this->name($requested);
-            $index = $this->indexes($table, $this->schema->getColumns($table))[$name] ?? null;
+            $index = $this->indexes($table, $this->writerColumns($table))[$name] ?? null;
             if ($index && ! $index['unique'] && $index['columns'] === $columns && $this->covers($index, $columns)
                 && $index['marker'] === $this->marker($table, $columns, $name)) {
-                $this->schema->table($table, fn (Blueprint $t) => $t->dropIndex($name));
+                $this->schema->table($this->qualifiedTable($table), fn (Blueprint $t) => $t->dropIndex($name));
             }
         }
     }
 
+    private function writerColumns(string $table): array
+    {
+        // SQLiteBuilder also reads CREATE TABLE to resolve collations. That
+        // query must see the same schema as the index metadata and DDL.
+        return $this->db->usingWritePdo(fn () => $this->schema->getColumns($table));
+    }
+
     private function name(string $requested): string
     {
-        // The schema belongs to the table. Both PostgreSQL and SQLite share
-        // index names across tables in that schema. Account for the host prefix.
+        // SQLite shares index names across tables within a schema.
         [, $local] = $this->schema->parseSchemaAndTable($requested);
         $name = $this->db->getTablePrefix().$local;
 
@@ -91,48 +134,31 @@ final readonly class LookupIndexes
         return 'wirechat:v1:'.hash('xxh128', implode("\0", [$table, $name, ...$columns]));
     }
 
+    // SQLite resolves unqualified names in temp first. Target the same
+    // schema we inspected, even if a host has a temporary table or index.
+    private function qualifiedTable(string $table): string
+    {
+        return implode('.', $this->schema->parseSchemaAndTable($table, true));
+    }
+
     private function create(string $table, array $columns, string $name): void
     {
-        $blueprint = new Blueprint($this->db, $table);
+        $blueprint = new Blueprint($this->db, $this->qualifiedTable($table));
         $blueprint->index($columns, $name);
         [$sql] = $blueprint->toSql();
         $marker = $this->marker($table, $columns, $name);
         // Keep ownership on the object itself. Any rebuild or replacement that
         // loses the marker leaves the index untouched on rollback.
-        switch ($this->db->getDriverName()) {
-            case 'sqlite':
-                $this->db->statement($sql." /* {$marker} */");
-                break;
-            case 'mysql':
-            case 'mariadb':
-                $this->db->statement($sql." comment '{$marker}'");
-                break;
-            case 'pgsql':
-                [$schema] = $this->schema->parseSchemaAndTable($table, true);
-                $grammar = $this->db->getQueryGrammar();
-                $qualified = $grammar->wrap($schema).'.'.$grammar->wrap($name);
-                $this->db->statement($sql);
-                $this->db->statement("comment on index {$qualified} is '{$marker}'");
-                break;
-            default:
-                // No ownership metadata for other drivers. Keep these on down().
-                $this->db->statement($sql);
-        }
+        $this->db->statement($sql." /* {$marker} */");
     }
 
     private function nameTaken(string $table, string $name): bool
     {
         [$schema] = $this->schema->parseSchemaAndTable($table, true);
 
-        return match ($this->db->getDriverName()) {
-            'sqlite' => (bool) $this->db->scalar(
-                'select 1 from '.$this->db->getQueryGrammar()->wrap($schema).'.sqlite_master where name = ? collate nocase', [$name], false
-            ),
-            'pgsql' => (bool) $this->db->scalar(
-                'select 1 from pg_class c join pg_namespace s on s.oid = c.relnamespace where s.nspname = ? and c.relname = ?', [$schema, $name], false
-            ),
-            default => false,
-        };
+        return (bool) $this->db->scalar(
+            'select 1 from '.$this->db->getQueryGrammar()->wrap($schema).'.sqlite_master where name = ? collate nocase', [$name], false
+        );
     }
 
     private function covers(array $index, array $columns): bool
@@ -142,7 +168,7 @@ final readonly class LookupIndexes
         $parts = $index['columns'];
         $directions = $index['directions'];
         if ($index['implicit_id'] && count($parts) === $count - 1) {
-            // SQLite rowid and InnoDB extended keys may already supply the id tie-breaker.
+            // The SQLite rowid can already supply the id tie-breaker.
             $parts[] = 'id';
             $directions[] = 0;
         }
@@ -157,7 +183,7 @@ final readonly class LookupIndexes
     }
 
     /**
-     * Schema::hasIndex() omits filters, key prefix lengths, visibility and
+     * Schema::hasIndex() omits filters, collations, sort directions and
      * expression slots. An unusable part breaks the left prefix at that point.
      *
      * @return array<string,array{columns:list<?string>,directions:list<int>,unique:bool,marker:?string,implicit_id:bool}>
@@ -167,34 +193,13 @@ final readonly class LookupIndexes
         [$schema, $local] = $this->schema->parseSchemaAndTable($table, true);
         $physical = $this->db->getTablePrefix().$local;
         $indexes = [];
-        $parts = match ($this->db->getDriverName()) {
-            'sqlite' => $this->sqliteParts($schema, $physical, $definitions),
-            'pgsql' => $this->postgresParts($schema, $physical),
-            'mysql', 'mariadb' => $this->mysqlParts($schema, $physical),
-            default => null,
-        };
-        if ($parts === null) {
-            foreach ($this->schema->getIndexes($table) as $index) {
-                $indexes[$index['name']] = [
-                    'columns' => $index['columns'], 'directions' => array_fill(0, count($index['columns']), 0), 'unique' => $index['unique'], 'marker' => null, 'implicit_id' => false,
-                ];
-            }
-
-            return $indexes;
-        }
-
+        $parts = $this->sqliteParts($schema, $physical, $definitions);
         foreach ($parts as $part) {
             $indexes[$part->idx]['columns'][] = $part->usable ? $part->col : null;
             $indexes[$part->idx]['directions'][] = (int) $part->descending;
             $indexes[$part->idx]['unique'] = (bool) $part->is_unique;
             $indexes[$part->idx]['marker'] = $part->marker;
             $indexes[$part->idx]['implicit_id'] = (bool) ($part->implicit_id ?? false);
-        }
-        if (($indexes['PRIMARY']['columns'] ?? null) === ['id'] && $indexes['PRIMARY']['directions'] === [0]
-            && ($parts[0]->extended_keys ?? false)) {
-            foreach ($indexes as $key => $index) {
-                $indexes[$key]['implicit_id'] = ! in_array('id', $index['columns'], true);
-            }
         }
 
         return $indexes;
@@ -222,49 +227,5 @@ final readonly class LookupIndexes
         }
 
         return $parts;
-    }
-
-    private function postgresParts(string $schema, string $table): array
-    {
-        // indnatts also exists on PostgreSQL 10. INCLUDE parts on newer
-        // servers have no indclass entry, so cannot satisfy opcdefault.
-        return $this->db->select(<<<'SQL'
-            select i.relname as idx, a.attname as col, k.indisunique as is_unique,
-                   (k.indoption[p.n - 1] & 1) as descending, obj_description(i.oid, 'pg_class') as marker,
-                   (k.indisvalid and k.indisready and k.indpred is null and am.amname = 'btree'
-                       and c.opcdefault and k.indcollation[p.n - 1] = a.attcollation
-                       and (a.attname <> 'created_at' or a.attnotnull or (k.indoption[p.n - 1] & 3) in (0, 3))) as usable
-              from pg_index k join pg_class t on t.oid = k.indrelid
-              join pg_namespace s on s.oid = t.relnamespace
-              join pg_class i on i.oid = k.indexrelid join pg_am am on am.oid = i.relam
-              cross join generate_series(1, k.indnatts) as p(n)
-              left join pg_attribute a on a.attrelid = t.oid and a.attnum = k.indkey[p.n - 1]
-              left join pg_opclass c on c.oid = k.indclass[p.n - 1]
-             where s.nspname = ? and t.relname = ?
-             order by i.relname, p.n
-            SQL, [$schema, $table], false);
-    }
-
-    private function mysqlParts(string $schema, string $table): array
-    {
-        $maria = $this->db instanceof MySqlConnection && $this->db->isMaria();
-        $visible = match (true) {
-            $maria && version_compare($this->db->getServerVersion(), '10.6', '>=') => "ignored = 'NO'",
-            ! $maria && version_compare($this->db->getServerVersion(), '8.0', '>=') => "is_visible = 'YES'",
-            default => '1 = 1',
-        };
-
-        $switch = $maria ? 'extended_keys=on' : 'use_index_extensions=on';
-
-        return $this->db->select(<<<SQL
-            select index_name as idx, column_name as col, non_unique = 0 as is_unique,
-                   s.collation = 'D' as descending, index_comment as marker,
-                   (index_type = 'BTREE' and sub_part is null and {$visible}) as usable,
-                   (t.engine = 'InnoDB' and find_in_set('{$switch}', @@optimizer_switch) > 0) as extended_keys
-              from information_schema.statistics s join information_schema.tables t
-                on t.table_schema = s.table_schema and t.table_name = s.table_name
-             where s.table_schema = ? and s.table_name = ?
-             order by index_name, seq_in_index
-            SQL, [$schema, $table], false);
     }
 }

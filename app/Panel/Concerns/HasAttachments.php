@@ -8,9 +8,9 @@ trait HasAttachments
 {
     protected bool|Closure|null $attachments = false;
 
-    protected bool|Closure|null $fileAttachments = false;
+    protected bool|Closure|null $fileAttachments = null;
 
-    protected bool|Closure|null $mediaAttachments = false;
+    protected bool|Closure|null $mediaAttachments = null;
 
     protected int|Closure|null $maxUploads = 10;
 
@@ -24,13 +24,10 @@ trait HasAttachments
 
     public function attachments(bool|Closure $condition = true): static
     {
+        // Both types inherit the new setting until explicitly overridden.
         $this->attachments = $condition;
-
-        // A closure is passed through and evaluated later, so it decides both kinds.
-        if ($condition !== false) {
-            $this->fileAttachments = $condition;
-            $this->mediaAttachments = $condition;
-        }
+        $this->fileAttachments = null;
+        $this->mediaAttachments = null;
 
         return $this;
     }
@@ -39,20 +36,12 @@ trait HasAttachments
     {
         $this->fileAttachments = $condition;
 
-        if ($condition === true) {
-            $this->attachments = true;
-        }
-
         return $this;
     }
 
     public function mediaAttachments(bool|Closure $condition = true): static
     {
         $this->mediaAttachments = $condition;
-
-        if ($condition === true) {
-            $this->attachments = true;
-        }
 
         return $this;
     }
@@ -119,18 +108,16 @@ trait HasAttachments
 
     public function hasAttachments(): bool
     {
-        return (bool) $this->evaluate($this->attachments)
-            || (bool) $this->evaluate($this->fileAttachments)
-            || (bool) $this->evaluate($this->mediaAttachments);
+        return $this->hasFileAttachments() || $this->hasMediaAttachments();
     }
 
     public function hasMediaAttachments(): bool
     {
-        return (bool) $this->evaluate($this->mediaAttachments) && ! empty($this->getMediaMimes());
+        return (bool) $this->evaluate($this->mediaAttachments ?? $this->attachments) && ! empty($this->getMediaMimes());
     }
 
     public function hasFileAttachments(): bool
     {
-        return (bool) $this->evaluate($this->fileAttachments) && ! empty($this->getFileMimes());
+        return (bool) $this->evaluate($this->fileAttachments ?? $this->attachments) && ! empty($this->getFileMimes());
     }
 }

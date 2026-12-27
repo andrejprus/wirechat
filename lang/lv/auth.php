@@ -42,6 +42,7 @@ return [
     'back' => 'Atgriezties pie pieteikšanās',
     'show_password' => 'Rādīt paroli',
     'logout' => 'Atteikties',
+    'signed_in_as' => 'Pierakstījies kā',
     'chat_appearance' => [
         'heading' => 'Tērzēšanas iestatījumi',
         'text_size' => 'Teksta lielums',

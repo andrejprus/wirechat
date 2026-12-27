@@ -745,6 +745,7 @@ return [
      * Accessible names of controls without visible text
      *------------------------*/
     'accessibility' => [
+        'loading' => 'Įkeliama…',
         'unread_count' => 'neskaitytų žinučių skaičius',
         'unread_dot' => 'neskaitytų žinučių žymė',
         'disappearing' => 'dingstančios žinutės',
@@ -778,6 +779,47 @@ return [
         'remove_member' => 'Pašalinti: :member',
         'member_actions' => 'Nario veiksmai: :member',
         'search_conversations' => 'Ieškoti pokalbių',
+    ],
+
+    'recording' => [
+        'voice_message' => 'Balso žinutė',
+        'video_message' => 'Vaizdo žinutė',
+        'record_voice' => 'Įrašyti balso žinutę',
+        'record_video' => 'Įrašyti vaizdo žinutę',
+        'recorder' => 'Įrašymas',
+        'starting' => 'Leiskite prieigą, kad tęstumėte…',
+        'recording' => 'Įrašoma',
+        'paused' => 'Pristabdyta',
+        'sending' => 'Siunčiama…',
+        'start' => 'Pradėti įrašą',
+        'pause' => 'Pristabdyti',
+        'resume' => 'Tęsti',
+        'stop' => 'Stabdyti',
+        'retake' => 'Įrašyti iš naujo',
+        'delete' => 'Ištrinti',
+        'send' => 'Siųsti',
+        'preview' => 'Prieš siųsdami perklausykite ar peržiūrėkite',
+        'live_preview' => 'Kameros vaizdas',
+        'camera_label' => 'Kamera',
+        'microphone_label' => 'Mikrofonas',
+        'camera' => 'Kamera :number',
+        'microphone' => 'Mikrofonas :number',
+        'seek' => 'Persukti',
+        'fullscreen' => 'Visas ekranas',
+        'audio_unsupported' => 'Jūsų naršyklė negali atkurti šio garso.',
+        'denied' => 'Prieiga prie kameros ar mikrofono atmesta. Leiskite ją naršyklės nustatymuose.',
+        'no_device' => 'Nėra kameros ar mikrofono.',
+        'unsupported' => 'Jūsų naršyklė nepalaiko įrašymo.',
+        'insecure' => 'Įrašymui reikia saugaus (HTTPS) ryšio.',
+        'failed' => 'Įrašo išsiųsti nepavyko. Bandykite dar kartą.',
+        'too_large' => 'Vaizdo įrašas didesnis nei :size MB.',
+        'too_long' => 'Vaizdo įrašas ilgesnis nei :seconds s.',
+    ],
+
+    'drop' => [
+        'here' => 'Nutempkite failus čia, kad juos pridėtumėte',
+        'busy' => 'Palaukite, kol baigsis įkėlimas.',
+        'unavailable' => 'Čia negalima pridėti failų.',
     ],
 
 ];

@@ -300,6 +300,19 @@ class Attachment extends Model
         );
     }
 
+    /**
+     * The translated preview text of this attachment. Pass hidden for a viewer
+     * who may not see attachments yet, so that its kind is not revealed.
+     */
+    public static function previewLabel(?Attachment $attachment, bool $hidden = false): string
+    {
+        return match (true) {
+            ! $hidden && $attachment?->isVoiceMessage() => __('wirechat::chat.recording.voice_message'),
+            ! $hidden && $attachment?->isVideoMessage() => __('wirechat::chat.recording.video_message'),
+            default => __('wirechat::chat.labels.attachment'),
+        };
+    }
+
     public static function resolveMimeType(UploadedFile $file, ?string $storedPath = null, ?string $disk = null): string
     {
         $mimeType = $file->getMimeType();
@@ -335,8 +348,23 @@ class Attachment extends Model
             || $this->hasExtension(static::IMAGE_EXTENSIONS);
     }
 
+    public function isVoiceMessage(): bool
+    {
+        return $this->typed_meta->recording() === 'voice';
+    }
+
+    public function isVideoMessage(): bool
+    {
+        return $this->typed_meta->recording() === 'video_message';
+    }
+
     public function isVideo(): bool
     {
+        // Audio-only WebM and MP4 are detected as video, so the marker decides first.
+        if ($this->isVoiceMessage()) {
+            return false;
+        }
+
         return Str::startsWith((string) $this->mime_type, 'video/')
             || $this->hasExtension(static::VIDEO_EXTENSIONS);
     }

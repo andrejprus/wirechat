@@ -42,6 +42,7 @@ return [
     'back' => 'Takaisin kirjautumiseen',
     'show_password' => 'Näytä salasana',
     'logout' => 'Kirjaudu ulos',
+    'signed_in_as' => 'Kirjautunut käyttäjänä',
     'chat_appearance' => [
         'heading' => 'Keskusteluasetukset',
         'text_size' => 'Tekstin koko',

@@ -1,0 +1,119 @@
+1|CITY WALKS|Vilnius on foot
+A slow loop through the old town, with enough time for a second photograph.
+TIME|MEETING POINT|WHAT TO LOOK FOR
+10.00|Cathedral Square|[The shadow of the bell tower~The full cathedral facade]
+10.20|Lower Castle Hill|The path under the trees
+10.45|Bernardine Garden|[Reflections by the bridge~The fountain through the trees]
+11.15|The river bend|A low view from the bank
+11.45|Old town courtyards|[A coffee stop and a group shot~Coffee and the last few frames]
+An easier way back
+Leave the last courtyard for another day if we stop for longer by the water.
+[Bring a thermos. The gallery is our rainy day plan.~Bring a small notebook for the street names.]
+
+2|ENGINEERING|Livewire field notes
+A repeatable check for the conversation list, history window and quoted replies.
+STEP|KEEP CONSTANT|RECORD
+Open chat|One signed-in member|[Rows in the initial response~Response bytes and row count]
+Apply filter|Same phrase and panel|SQL count before and after
+Load history|Two older pages|[Payload and visible row count~Relations loaded on each page]
+Jump to reply|Same distant photo|Scroll target after image load
+Return to latest|Conversation and reader|[Latest ID and unread count~Latest ID and list preview]
+A fair comparison
+Measure server time separately from first paint. Compare warm runs together.
+[Check participant and file queries separately.~Keep a second log for the first cold request.]
+
+3|ROAD BOOK|Ready for the drive
+Split the packing between two people and keep the first stop within easy reach.
+LOCATION|PACK TOGETHER|BEFORE LEAVING
+Glove box|[Paper map and glasses~Glasses and a folded map]|Check the route offline
+Passenger bag|Phone cable and adaptor|[Test both ends~Pack the spare cable]
+Seat pocket|Notebook and pencil|Write down a meeting point
+Boot|[Picnic blanket and mugs~Folding seats and mugs]|Leave the picnic bag on top
+Cool bag|Water and sandwiches|[Collect on the way out~Put the fruit in last]
+First stop
+Use the lakeside car park to compare the two routes before the longer stretch.
+[Bring a spare memory card for the camera.~Save a little room for a roadside bakery stop.]
+
+4|TRAVEL JOURNAL|Bologna in one day
+An easy first day under the porticoes. Everything after lunch is optional.
+TIME|PLACE|PLAN
+[09.00~09.30]|Piazza Maggiore|Meet by the square for coffee
+10.15|Quadrilatero|[Fruit stalls and a bakery~Browse the market on foot]
+11.30|Porticoes|Look for a quiet corner to draw
+[12.30~13.00]|Lunch nearby|One long stop at a shared table
+Afternoon|Leave it open|[A gallery only if it rains~Pick a street and explore]
+One thing each
+Choose one place you really want to see. Put the rest on a second page.
+[Bring a pencil for a sketch of the arches.~Keep the evening free for a walk back.]
+
+5|HOME STUDIO|Kitchen materials
+A working estimate for two walls and three pendants, before installation.
+MATERIAL|QUANTITY AND UNIT PRICE|SUBTOTAL
+Sample boards|3 [oak~birch] panels at 6 EUR|18 EUR
+Wall paint|2 cans at 26 EUR|52 EUR
+Pendant fittings|2 [brass~steel] sets at 30 EUR|60 EUR
+Island fitting|1 [matte~satin] set at 25 EUR|25 EUR
+Materials total|Delivery priced separately|155 EUR
+Before ordering
+Measure the lift and the last flight of stairs. Ask what carrying upstairs costs.
+[Compare the swatches again after sunset.~Keep a labelled offcut beside the cabinet.]
+
+6|WALKING CLUB|A quiet park loop
+A short walk with the dogs. The route has two places to turn back early.
+STOP|ROUTE|MEET AGAIN
+Side gate|[Start by the oak tree~Start by the wooden sign]|Wait on the wide path
+Lawn|Follow the outside edge|[Near the low bench~By the path to the trees]
+Trees|Plenty of time to sniff|The bend before the fountain
+Water break|[Sit in the shade~Pause by the little bridge]|Back at the same bench
+Return|Take the short path|[Side gate for a group photo~Side gate for the last treat]
+In the day bag
+Bring water, a bowl, a towel and bags. Keep the spare lead in the front pocket.
+[Pack Bruno's tennis ball in the side pocket.~Bring the rope toy for a game after the walk.]
+
+7|PHOTO CLUB|A window light study
+Five frames of the same subject. Change one thing at a time and keep the originals.
+FRAME|CHANGE|COMPARE
+Wide|[Use the full window~Step back from the window]|Direction of the light
+Closer|Move one step forward|[Shadows under the eyes~Light on the cheek]
+Side view|Turn towards the window|The outline and background
+With reflector|Add a white card|[Detail in the darker side~Changes in the catchlight]
+Final print|Compare two paper sizes|[Edges and surface texture~Shadow detail on paper]
+For the review
+Lay out the unedited files in order. Record the exposure beside each frame.
+[Bring one print in black and white.~Circle the most natural expression in pencil.]
+
+8|WEEKEND KITCHEN|A slow breakfast
+Shopping for four. Weigh the ingredients for the pancakes and taste the berry sauce.
+INGREDIENT|SHOPPING LIST|KITCHEN NOTE
+Curd cheese|500 g|Drain before mixing
+Eggs|[2 medium eggs~2 small eggs]|Mix with the curd
+Flour|60 g plus a little extra|[Keep some for shaping~Dust the board lightly]
+Berries|250 g [strawberries~raspberries]|Save a handful for the plates
+Sour cream|One small pot|[Serve separately~Put in a chilled bowl]
+Before everyone arrives
+Set out four plates and make the coffee just before the first batch is ready.
+[Leave the sauce on the side.~Keep the last berries for the top.]
+
+9|LOCAL MODELS|An offline retrieval test
+A worksheet for comparing two local runs on the same set of invented notes.
+CHECK|KEEP CONSTANT|WRITE DOWN
+Input|[Two languages per topic~One translated set of notes]|Version of the note set
+Search|Same questions and order|[First relevant result~Number of missed notes]
+Answers|No network access|Notes cited for each claim
+Context|[Fixed number of passages~Fixed length per passage]|Peak memory per run
+Review|Same scoring guide|[Wrong answers and omissions~Queries needing a second read]
+A useful negative case
+Ask one question the notes cannot answer. Check whether the model admits the gap.
+[Keep the original wording in both languages.~Review the uncertain cases with a second reader.]
+
+10|SECOND HAND|Two desks compared
+A local pickup can cost more than it appears. Compare both options at the door.
+DETAIL|OAK DESK|PAINTED DESK
+Condition|[Light marks on the edge~A scratch on the top]|[New handles~Small chip on one leg]
+Width|120 cm|110 cm
+Asking price|65 EUR|60 EUR
+Transport|10 EUR local delivery|25 EUR outside town
+Before stairs|75 EUR|85 EUR
+Still to confirm
+Check whether the legs come off and measure the narrowest turn on the stairs.
+[Ask for a side view of the drawers.~Confirm who can carry the desk upstairs.]

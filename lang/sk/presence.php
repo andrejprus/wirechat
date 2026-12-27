@@ -1,0 +1,52 @@
+<?php
+
+return [
+    'status' => [
+        'online' => 'online',
+        'just_now' => 'naposledy práve teraz',
+        'minutes_ago' => 'naposledy pred :count minútou|naposledy pred :count minútami|naposledy pred :count minútami',
+        'hours_ago' => 'naposledy pred :count hodinou|naposledy pred :count hodinami|naposledy pred :count hodinami',
+        'today_at' => 'naposledy dnes o :time',
+        'yesterday_at' => 'naposledy včera o :time',
+        'on_date' => 'naposledy :date',
+        'recently' => 'naposledy nedávno',
+        'within_week' => 'naposledy tento týždeň',
+        'within_month' => 'naposledy tento mesiac',
+        'long_ago' => 'naposledy pred dlhým časom',
+    ],
+    'group' => [
+        'members' => ':count člen|:count členovia|:count členov',
+        'online' => ':count online|:count online|:count online',
+    ],
+    'actions' => [
+        'typing' => 'píše',
+        'voice' => 'nahráva hlasovú správu',
+        'video' => 'nahráva videosprávu',
+        'photo' => 'odosiela fotku',
+        'video_upload' => 'odosiela video',
+        'file' => 'odosiela súbor',
+    ],
+    'named' => [
+        'typing' => ':name píše',
+        'voice' => ':name nahráva hlasovú správu',
+        'video' => ':name nahráva videosprávu',
+        'photo' => ':name odosiela fotku',
+        'video_upload' => ':name odosiela video',
+        'file' => ':name odosiela súbor',
+    ],
+    'many' => ':count človek píše|:count ľudia píšu|:count ľudí píše',
+    'settings' => [
+        'heading' => 'Naposledy online',
+        'description' => 'Kto vidí, kedy ste boli online. Ak to pred niekým skryjete, uvidíte uňho tiež iba približný stav.',
+        'everybody' => 'Všetci',
+        'contacts' => 'Moje kontakty',
+        'nobody' => 'Nikto',
+        'contacts_hint' => 'Kontakty sú ľudia, v ktorých súkromnom chate ste písali alebo ktorých žiadosť ste prijali.',
+        'always' => 'Vždy zdieľať s',
+        'never' => 'Nikdy nezdieľať s',
+        'exceptions_hint' => 'Tieto výnimky majú prednosť pred voľbou vyššie.',
+        'search' => 'Hľadať ľudí',
+        'remove' => 'Odstrániť',
+        'no_results' => 'Nikto sa nenašiel',
+    ],
+];

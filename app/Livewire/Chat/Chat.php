@@ -36,10 +36,12 @@ use Wirechat\Wirechat\Events\MessageReactionUpdated;
 use Wirechat\Wirechat\Events\MessageRequestUpdated;
 use Wirechat\Wirechat\Events\MessageUpdated;
 use Wirechat\Wirechat\Events\NotifyParticipant;
+use Wirechat\Wirechat\Exceptions\MessageWriteCancelled;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Helpers\Helper;
 use Wirechat\Wirechat\Helpers\MorphClassResolver;
 use Wirechat\Wirechat\Jobs\NotifyParticipants;
+use Wirechat\Wirechat\Livewire\Attributes\FlatInput;
 use Wirechat\Wirechat\Livewire\Chats\Chats;
 use Wirechat\Wirechat\Livewire\Concerns\ChecksUploadProperties;
 use Wirechat\Wirechat\Livewire\Concerns\HandlesWirechatActionErrors;
@@ -62,6 +64,7 @@ use Wirechat\Wirechat\Support\AttachmentMeta;
 use Wirechat\Wirechat\Support\Enums\ToastType;
 use Wirechat\Wirechat\Support\MessageDelivery;
 use Wirechat\Wirechat\Support\MessageWindow;
+use Wirechat\Wirechat\View\Composers\ChatFooter;
 use Wirechat\Wirechat\View\Composers\ComponentViewData;
 
 /**
@@ -70,6 +73,10 @@ use Wirechat\Wirechat\View\Composers\ComponentViewData;
  * Handles group, private and self conversations .
  *
  * @property Authenticatable|null $auth
+ * @property-read bool $attachmentsHidden
+ * @property-read bool $postingAllowed
+ * @property-read bool $canReviewRequests
+ * @property-read array $messageOptions
  */
 #[On('refresh')]
 class Chat extends Component
@@ -85,7 +92,6 @@ class Chat extends Component
     use WithFileUploads;
     use WithPagination;
 
-    // public ?Conversation $conversation;
     #[Locked]
     public $conversation;
 
@@ -98,6 +104,7 @@ class Chat extends Component
     #[Locked]
     public $receiver;
 
+    #[FlatInput]
     public $body;
 
     #[Locked]
@@ -109,8 +116,10 @@ class Chat extends Component
     #[Locked]
     public int $chunk = 10;
 
+    #[FlatInput]
     public int $paginate_var = 10;
 
+    #[FlatInput]
     public bool $canLoadMore;
 
     #[Locked]
@@ -119,15 +128,15 @@ class Chat extends Component
     #[Locked]
     public bool $canLoadNewer = false;
 
-    /** @var array{string, int}|null Start of the contiguous range evicted before this window. */
+    /** @var array{?string, int}|null Start of the contiguous range evicted before this window. */
     #[Locked]
     public ?array $evictedOlderFrom = null;
 
-    /** @var array{string, int}|null End of the contiguous range evicted after this window. */
+    /** @var array{?string, int}|null End of the contiguous range evicted after this window. */
     #[Locked]
     public ?array $evictedNewerThrough = null;
 
-    /** @var array{string, int}|null Furthest (created_at, id) fetched in this chat, even after eviction. */
+    /** @var array{?string, int}|null Furthest (created_at, id) fetched in this chat, even after eviction. */
     #[Locked]
     public ?array $latestLoadedCursor = null;
 
@@ -135,6 +144,7 @@ class Chat extends Component
     public bool $hasUnfetchedTail = false;
 
     // A client hint to hold the current view. It grants no access to messages.
+    #[FlatInput]
     public bool $readingHistory = false;
 
     #[Locked]
@@ -157,18 +167,32 @@ class Chat extends Component
 
     private bool $windowChanged = false;
 
+    private bool $listRefreshQueued = false;
+
+    /** @var list<int> Withdrawals already reported to this chat during the current request. */
+    private array $reportedWithdrawals = [];
+
     private ?int $incomingMessageId = null;
 
     private bool $conversationUnavailable = false;
 
     private bool $readAccessChecked = false;
 
+    /** Request-local render hints. Never used to select, authorize or mark a message read. */
+    private ?array $historyRowVersions = null;
+
     #[Locked]
     public $totalMessageCount;
 
+    #[FlatInput]
     public array $media = [];
 
+    #[FlatInput]
     public array $files = [];
+
+    /** One recorded voice or video message. It is sent apart from the draft and the selected files. */
+    #[FlatInput]
+    public $recording = null;
 
     private bool $uploadFailed = false;
 
@@ -206,6 +230,10 @@ class Chat extends Component
     #[Locked]
     public ?int $editingMessageId = null;
 
+    // The edit draft survives paging. Only opening it should move focus.
+    private bool $focusMessageEditor = false;
+
+    #[FlatInput]
     public string $editBody = '';
 
     /**
@@ -282,7 +310,9 @@ class Chat extends Component
             return;
         }
 
-        $this->dispatch('refresh')->to('wirechat.chats');
+        // A gallery can have fetched items outside the current Livewire window.
+        $this->reportWithdrawals([$id]);
+        $this->refreshConversationList();
         if (! $this->windowChanged) {
             $this->skipRenderForIgnoredEvent();
         }
@@ -300,7 +330,7 @@ class Chat extends Component
         $newMessage = $this->conversation->messages()->find($messageId);
 
         if (! $newMessage instanceof Message || $newMessage->ownedBy($this->auth)
-            || ($this->olderCreatedAt !== null && [$newMessage->created_at->toDateTimeString(), $newMessage->id] < [$this->olderCreatedAt, $this->olderId])) {
+            || ($this->olderId !== null && $this->historyCursor($newMessage) < [$this->olderCreatedAt, $this->olderId])) {
             $this->skipRenderForIgnoredEvent();
 
             return;
@@ -310,7 +340,7 @@ class Chat extends Component
         // nothing about the reader's position within that page.
         if ($this->readingHistory || $this->anchorId !== null) {
             $this->syncCanLoadFlags();
-            $this->dispatch('refresh')->to('wirechat.chats');
+            $this->refreshConversationList();
 
             return;
         }
@@ -332,34 +362,22 @@ class Chat extends Component
         $this->incomingMessageId = $messageId;
         $this->markLoadedTailRead();
 
-        $this->dispatch('refresh')->to('wirechat.chats');
+        $this->refreshConversationList();
     }
 
-    /**
-     * Set replyMessage as Message Model
-     *
-     *  */
     public function setReply(string $id): void
     {
         abort_unless($this->panel()->hasMessageReplyAction(), 403);
 
-        $messageId = $this->decryptClientValue($id);
-
-        $message = Wirechat::messageModelClass()::where('id', $messageId)
+        $query = Wirechat::messageModelClass()::query();
+        $message = $query->whereKey($this->decryptRecordKey($id, $query->getModel()))
             ->where('conversation_id', $this->conversation->id)
-            ->first();
+            ->firstOrFail();
 
-        abort_if(is_null($message), 404);
-
-        // check if user belongs to message
         abort_unless($this->auth->belongsToConversation($this->conversation), 403);
-
         abort_unless(Access::message($this->auth, 'reply', $message, $this->conversation, $this->authParticipant), 403);
 
-        // Set owner as Id we are replying to
         $this->replyMessage = $message;
-
-        // dispatch event to focus input field
         $this->dispatch('focus-input-field');
         $this->refreshComposerPreviews();
     }
@@ -374,6 +392,19 @@ class Chat extends Component
     {
         $this->resetErrorBag(['media', 'media.*', 'files', 'files.*']);
         $this->refreshComposerPreviews();
+    }
+
+    public function updatedRecording(): void
+    {
+        $this->resetErrorBag('recording');
+
+        // The local recorder owns the preview. Livewire still returns the
+        // upload event and file reference. Sending needs the entire window.
+        if ($this->recording instanceof TemporaryUploadedFile
+            && ($this->panel()->hasVoiceMessages() || $this->panel()->hasVideoMessages())
+            && $this->canKeepChatWindow(['_finishUpload']) && $this->postingAllowed) {
+            $this->skipRender();
+        }
     }
 
     public function updatedFiles(): void
@@ -401,7 +432,7 @@ class Chat extends Component
             return;
         }
 
-        if (! $this->canPostMessages()) {
+        if (! $this->postingAllowed) {
             return;
         }
 
@@ -411,10 +442,11 @@ class Chat extends Component
     /** @param  list<string>  $methods */
     private function canKeepChatWindow(array $methods): bool
     {
-        return static::class === self::class && ! $this->windowChanged && ! $this->conversationUnavailable
+        return static::class === self::class
             && ! $this->uploadFailed && ! $this->canRespondToMessageRequest && ! $this->hasPendingOutgoingMessageRequest
             && $this->requestCanRenderIsland($methods, $this->liveTypedProperties())
-            && $this->liveSignature === $this->currentLiveSignature();
+            && ChatFooter::canKeepWindow()
+            && $this->liveViewIsCurrent();
     }
 
     /**
@@ -429,7 +461,7 @@ class Chat extends Component
 
         return ! $this->conversationUnavailable && ! $this->canRespondToMessageRequest
             && ($this->replyMessage || $this->files || $this->media || $this->getErrorBag()->hasAny(['files', 'files.*', 'media', 'media.*']))
-            && $this->canPostMessages();
+            && $this->postingAllowed;
     }
 
     /** An expired selection must neither break the preview nor send its caption alone. */
@@ -493,7 +525,7 @@ class Chat extends Component
         // delete conversation
         $this->conversation->clearFor($this->auth);
 
-        $this->reset('media', 'files', 'body', 'replyMessage', 'anchorId');
+        $this->reset('media', 'files', 'recording', 'body', 'replyMessage', 'anchorId');
         $this->cancelEditingMessage();
         $this->resetValidation();
         $this->totalMessageCount = 0;
@@ -569,7 +601,45 @@ class Chat extends Component
      * Send a message  */
     public function sendMessage()
     {
+        $this->authorizeSend();
 
+        if ($this->uploadFailed) {
+            return;
+        }
+
+        // The upload buttons are only hidden in the browser, so check the panel here too.
+        abort_if($this->media !== [] && ! $this->panel()->hasMediaUploads(), 403);
+        abort_if($this->files !== [] && ! $this->panel()->hasFileAttachments(), 403);
+
+        $attachments = array_merge($this->media, $this->files);
+
+        return $this->sendWithRetryProtection(
+            $this->sendRetryKey($attachments),
+            fn (?\Closure $remember = null) => $this->sendNewMessage($attachments, $remember),
+            function (): void {
+                $this->reloadLoadedWindow();
+                $this->finishSend();
+            },
+        );
+    }
+
+    /**
+     * Send the uploaded recording as a voice message. The typed draft and the
+     * selected files stay as they are. The token identifies the recording, so
+     * that a repeated request cannot send it twice.
+     */
+    public function sendVoiceMessage(mixed $duration = null, mixed $token = null): bool
+    {
+        return $this->sendRecording('voice', $duration, $token);
+    }
+
+    public function sendVideoMessage(mixed $duration = null, mixed $token = null): bool
+    {
+        return $this->sendRecording('video_message', $duration, $token);
+    }
+
+    private function authorizeSend(): void
+    {
         abort_unless(auth()->check(), 401);
         abort_unless($this->authParticipant !== null, 403, __('wirechat::chat.message_request.messages.accept_required'));
 
@@ -584,33 +654,134 @@ class Chat extends Component
             abort_unless($this->panel()->hasMessageReplyAction()
                 && Access::message($this->auth, 'reply', $this->replyMessage, $this->conversation, $this->authParticipant), 403);
         }
-
-        if ($this->uploadFailed) {
-            return;
-        }
-
-        // The upload buttons are only hidden in the browser, so check the panel here too.
-        abort_if($this->media !== [] && ! $this->panel()->hasMediaAttachments(), 403);
-        abort_if($this->files !== [] && ! $this->panel()->hasFileAttachments(), 403);
-
-        return $this->sendWithRetryProtection(array_merge($this->media, $this->files));
     }
 
-    private function sendWithRetryProtection(array $attachments)
+    private function sendRecording(string $kind, mixed $duration, mixed $token): bool
+    {
+        $this->authorizeSend();
+
+        $panel = $this->panel();
+        abort_unless($kind === 'voice' ? $panel->hasVoiceMessages() : $panel->hasVideoMessages(), 403);
+        abort_unless(is_string($token) && Str::isUuid($token), 422);
+
+        $maxDuration = $kind === 'voice' ? $panel->getVoiceMessageMaxDuration() : $panel->getVideoMessageMaxDuration();
+        // Reported by the browser, so only used for display and kept within the limit.
+        $seconds = is_numeric($duration) && $duration > 0 ? (int) min($maxDuration, max(1, round((float) $duration))) : null;
+
+        $key = 'wirechat:send-retry:'.hash('sha256', serialize([
+            'recording', $kind, strtolower($token), $this->conversation->getKey(), $this->authParticipant->getKey(),
+        ]));
+
+        return (bool) $this->sendWithRetryProtection(
+            $key,
+            fn (?\Closure $remember = null) => $this->sendNewRecording($kind, $seconds, $remember),
+            function (): bool {
+                $this->reloadLoadedWindow();
+                $this->finishRecording();
+
+                return true;
+            },
+        );
+    }
+
+    private function sendNewRecording(string $kind, ?int $duration, ?\Closure $rememberSend): bool
+    {
+        $this->rateLimit();
+        $this->resetErrorBag('recording');
+
+        $upload = $this->recording;
+        $label = __($kind === 'voice' ? 'wirechat::chat.recording.voice_message' : 'wirechat::chat.recording.video_message');
+
+        if (! $upload instanceof TemporaryUploadedFile || ! $upload->exists()) {
+            return $this->rejectRecording(__('wirechat::chat.labels.upload_failed'));
+        }
+
+        $max = $kind === 'voice' ? $this->panel()->getVoiceMessageMaxUploadSize() : $this->panel()->getVideoMessageMaxUploadSize();
+
+        if ($upload->getSize() > $max * 1024) {
+            return $this->rejectRecording(__('wirechat::validation.max.file', ['attribute' => $label, 'max' => $max]));
+        }
+
+        // Judged by the file's contents. Browsers record audio into WebM and MP4
+        // containers, which are detected as video.
+        $types = $kind === 'voice' ? [
+            'audio/webm' => ['audio/webm', 'webm'], 'video/webm' => ['audio/webm', 'webm'],
+            'audio/mp4' => ['audio/mp4', 'm4a'], 'video/mp4' => ['audio/mp4', 'm4a'],
+            'audio/x-m4a' => ['audio/mp4', 'm4a'], 'audio/m4a' => ['audio/mp4', 'm4a'],
+            'audio/ogg' => ['audio/ogg', 'ogg'], 'application/ogg' => ['audio/ogg', 'ogg'],
+            'audio/mpeg' => ['audio/mpeg', 'mp3'],
+        ] : [
+            'video/webm' => ['video/webm', 'webm'], 'video/x-matroska' => ['video/webm', 'webm'],
+            'video/mp4' => ['video/mp4', 'mp4'], 'video/x-m4v' => ['video/mp4', 'mp4'],
+            'video/quicktime' => ['video/quicktime', 'mov'], 'video/3gpp' => ['video/3gpp', '3gp'],
+        ];
+
+        if (($type = $types[$upload->getMimeType()] ?? null) === null) {
+            return $this->rejectRecording(__('wirechat::validation.mimes', [
+                'attribute' => $label,
+                'values' => implode(', ', array_unique(array_column($types, 1))),
+            ]));
+        }
+
+        $request = $this->conversation->pendingRequestLimiting($this->auth, $this->panel());
+
+        if ($request && ! $this->reservePendingSlots($request, 1)) {
+            return false;
+        }
+
+        try {
+            $this->persistSend([$upload], $rememberSend, [
+                'kind' => $kind,
+                'duration' => $duration,
+                'mime' => $type[0],
+                'extension' => $type[1],
+                'name' => ($kind === 'voice' ? 'voice-message.' : 'video-message.').$type[1],
+            ]);
+        } catch (\Throwable $failure) {
+            $this->handleSendFailure($failure, $request, 1);
+
+            return false;
+        }
+
+        $this->finishRecording();
+
+        return true;
+    }
+
+    private function rejectRecording(string $message): bool
+    {
+        $this->addError('recording', $message);
+        $this->dispatch('wirechat-toast', type: ToastType::Warning->value, message: $message);
+
+        return false;
+    }
+
+    private function finishRecording(): void
+    {
+        $this->refreshConversationList();
+        $this->reset('recording');
+        $this->resetErrorBag('recording');
+        $this->dispatch('scroll-bottom');
+        $this->removeReply();
+    }
+
+    /**
+     * @param  \Closure(?\Closure=): mixed  $send  stores and delivers, calling its argument once committed
+     * @param  \Closure(): mixed  $alreadySent
+     */
+    private function sendWithRetryProtection(string $key, \Closure $send, \Closure $alreadySent)
     {
         // A caller-owned transaction can outlive this request's cache lock.
         if (Wirechat::messageModel()->getConnection()->transactionLevel() > 0) {
-            return $this->sendNewMessage($attachments);
+            return $send();
         }
 
         $cache = rescue(static fn () => Cache::store(), report: false);
         $store = $cache?->getStore();
 
         if (! $store instanceof LockProvider) {
-            return $this->sendNewMessage($attachments);
+            return $send();
         }
-
-        $key = $this->sendRetryKey($attachments);
 
         try {
             $lock = $store->lock($key.':lock', 120);
@@ -618,18 +789,15 @@ class Chat extends Component
         } catch (LockTimeoutException) {
             abort(429, __('wirechat::chat.messages.rate_limit'));
         } catch (\Throwable) {
-            return $this->sendNewMessage($attachments);
+            return $send();
         }
 
         try {
             if (rescue(static fn () => $cache->get($key) === true, false, report: false)) {
-                $this->reloadLoadedWindow();
-                $this->finishSend();
-
-                return;
+                return $alreadySent();
             }
 
-            return $this->sendNewMessage($attachments, static fn () => rescue(
+            return $send(static fn () => rescue(
                 static fn () => $cache->put($key, true, 600),
                 report: false
             ));
@@ -663,7 +831,7 @@ class Chat extends Component
                 $this->validate([
                     'body' => "nullable|string|max:$maxLength",
                     'files.*' => ['file', 'max:'.$panel->getFileMaxUploadSize(), 'mimes:'.implode(',', $panel->getFileMimes())],
-                    'media.*' => ['file', 'max:'.$panel->getMediaMaxUploadSize(), 'mimes:'.implode(',', $panel->getMediaMimes())],
+                    'media.*' => ['file', 'max:'.$panel->getMediaUploadMaxSize(), 'mimes:'.implode(',', $panel->getMediaUploadMimes())],
                 ], $this->attachmentValidationMessages($maxLength));
                 foreach ($editErrors as $error) {
                     $this->addError('editBody', $error);
@@ -692,12 +860,23 @@ class Chat extends Component
         try {
             $this->persistSend($attachments, $rememberSend);
         } catch (\Throwable $failure) {
-            $request?->releasePendingMessages($count);
+            $this->handleSendFailure($failure, $request, $count);
 
-            throw $failure;
+            return;
         }
 
         $this->finishSend();
+    }
+
+    private function handleSendFailure(\Throwable $failure, ?MessageRequest $request, int $count): void
+    {
+        $request?->releasePendingMessages($count);
+
+        if (! $failure instanceof MessageWriteCancelled) {
+            throw $failure;
+        }
+
+        $this->notifyIncompleteAction();
     }
 
     /**
@@ -740,13 +919,30 @@ class Chat extends Component
 
     private function finishSend(): void
     {
-        $this->sendAttempt = (string) Str::uuid();
-        $this->dispatch('refresh')->to('wirechat.chats');
-
-        $this->reset('media', 'files', 'body');
-        $this->resetErrorBag(['body', 'media', 'media.*', 'files', 'files.*']);
+        $this->resetSentDraft();
+        $this->refreshConversationList();
         $this->dispatch('scroll-bottom');
-        $this->removeReply();
+    }
+
+    /** @param array<mixed> $keep Selections made after restoring an in-flight send. */
+    private function resetSentDraft(array $keep = []): void
+    {
+        $this->sendAttempt = (string) Str::uuid();
+        $this->reset('body');
+        $this->resetErrorBag('body');
+        foreach (['media', 'files'] as $field) {
+            $this->{$field} = array_values(array_filter(
+                $this->{$field},
+                static fn ($index) => ($keep[$field][$index] ?? null) === true,
+                ARRAY_FILTER_USE_KEY
+            ));
+            if ($this->{$field} === []) {
+                $this->resetErrorBag([$field, $field.'.*']);
+            }
+        }
+        if (($keep['reply'] ?? null) !== true) {
+            $this->removeReply();
+        }
     }
 
     /** @param array<mixed> $uploads */
@@ -769,8 +965,9 @@ class Chat extends Component
 
     /**
      * @param  array<TemporaryUploadedFile>  $uploads
+     * @param  array{kind: string, duration: ?int, mime: string, extension: string, name: string}|null  $recorded  for a recording, which is sent without the draft
      */
-    private function persistSend(array $uploads, ?\Closure $rememberSend): void
+    private function persistSend(array $uploads, ?\Closure $rememberSend, ?array $recorded = null): void
     {
         $messageModel = Wirechat::messageModelClass();
         $connection = (new $messageModel)->getConnection();
@@ -784,7 +981,7 @@ class Chat extends Component
             // Stage uploads before opening the database transaction.
             foreach ($uploads as $upload) {
                 $disk ??= Storage::disk($diskName);
-                $extension = $upload->guessExtension();
+                $extension = $recorded['extension'] ?? $upload->guessExtension();
                 $fileName = Str::random(40).($extension ? '.'.$extension : '');
                 $path = trim($directory.'/'.$fileName, '/');
                 $stream = $upload->readStream();
@@ -806,18 +1003,24 @@ class Chat extends Component
                     }
                 }
 
-                $mimeType = Wirechat::attachmentModelClass()::resolveMimeType($upload, $path, $diskName);
+                $mimeType = $recorded['mime'] ?? Wirechat::attachmentModelClass()::resolveMimeType($upload, $path, $diskName);
+                $meta = AttachmentMeta::fromUploadedFile($upload, $mimeType);
+
+                if ($recorded !== null) {
+                    $meta = $meta->withRecording($recorded['kind'], $recorded['duration']);
+                }
+
                 $attachments[] = [
                     'file_path' => $path,
                     'file_name' => $fileName,
-                    'original_name' => $upload->getClientOriginalName(),
+                    'original_name' => $recorded['name'] ?? $upload->getClientOriginalName(),
                     'mime_type' => $mimeType,
                     'url' => $disk->url($path),
-                    'meta' => AttachmentMeta::fromUploadedFile($upload, $mimeType)->toArray(),
+                    'meta' => $meta->toArray(),
                 ];
             }
 
-            $messages = $connection->transaction(function () use ($messageModel, $attachments, $connection, $disk, $rememberSend, &$paths) {
+            $messages = $connection->transaction(function () use ($messageModel, $attachments, $connection, $disk, $rememberSend, $recorded, &$paths) {
                 $connection->afterCommit(static function () use ($rememberSend, &$paths): void {
                     $paths = [];
                     $rememberSend?->__invoke();
@@ -836,21 +1039,22 @@ class Chat extends Component
                     ]);
 
                     if (! $message->exists || ! $message->attachment()->create($attachment)->exists) {
-                        throw new RuntimeException('Unable to persist a chat attachment.');
+                        throw new MessageWriteCancelled;
                     }
 
                     $messages[] = $message;
                 }
 
-                if (filled($this->body)) {
+                if ($recorded === null && filled($this->body)) {
                     $message = $messageModel::create($attributes + [
                         'reply_id' => $this->replyMessage?->id,
                         'body' => $this->body,
                         'type' => MessageType::TEXT,
-                    ]);
+                        // The media viewer shows this text under these files.
+                    ] + ($messages === [] ? [] : ['meta' => ['caption_of' => array_map(fn ($file) => $file->getKey(), $messages)]]));
 
                     if (! $message->exists) {
-                        throw new RuntimeException('Unable to persist a chat message.');
+                        throw new MessageWriteCancelled;
                     }
 
                     $messages[] = $message;
@@ -915,69 +1119,60 @@ class Chat extends Component
         }
     }
 
-    /**
-     * Delete for me means any participant of the conversation  can delete the message
-     * and this will hide the message from them but other participants can still access/see it
-     **/
-    public function deleteForMe(string $id): void
+    private function resolveDeletionTarget(string $id): Message
     {
         abort_unless($this->panel()->hasDeleteMessageActions(), 403);
-
-        $messageId = $this->decryptClientValue($id);
-
-        $message = Wirechat::messageModelClass()::where('id', $messageId)->firstOrFail();
-
-        // make sure user is authenticated
         abort_unless(auth()->check(), 401);
 
-        // make sure user belongs to conversation from the message
-        // We are checking the $message->conversation for extra security because the param might be tempered with
-        abort_unless($this->auth->belongsToConversation($message->conversation), 403);
+        $query = Wirechat::messageModelClass()::query();
+        $message = $query->whereKey($this->decryptRecordKey($id, $query->getModel()))->firstOrFail();
         abort_unless((string) $message->conversation_id === (string) $this->conversation->getKey(), 403);
+        abort_unless($message->conversation && $this->auth->belongsToConversation($message->conversation), 403);
 
-        abort_unless(Access::message($this->auth, 'deleteForMe', $message, $this->conversation, $this->authParticipant), 403);
-
-        $message->deleteFor($this->auth);
-        $this->removeMessage($message);
-        $this->dispatch('refresh')->to('wirechat.chats');
+        return $message;
     }
 
-    /**
-     * Delete for eveyone means only owner of messages &  participant of the conversation  can delete the message
-     * and this will completely delete the message from the database
-     * Unless it has a foreign key child or parent :then it i will be soft deleted
-     **/
-    public function deleteForEveryone(string $id): void
+    private function notifyIncompleteAction(): void
     {
-        abort_unless($this->panel()->hasDeleteMessageActions(), 403);
+        $this->dispatch('wirechat-toast', type: ToastType::Error->value, message: __('wirechat::errors.action_incomplete'));
+    }
 
-        $messageId = $this->decryptClientValue($id);
+    private function finishDeletion(Message $message, bool $removed): bool
+    {
+        if (! $removed) {
+            $this->notifyIncompleteAction();
 
-        $message = Wirechat::messageModelClass()::where('id', $messageId)->firstOrFail();
-        $authParticipant = $this->conversation->participant($this->auth);
-
-        // make sure user is authenticated
-
-        abort_unless(auth()->check(), 401);
-
-        // Only messages of the open conversation: the events and the list below belong to it.
-        abort_unless((string) $message->conversation_id === (string) $this->conversation->getKey(), 403);
-
-        // make sure user owns message OR allow if is admin in group
-        abort_unless(Access::message($this->auth, 'deleteForEveryone', $message, $this->conversation, $authParticipant), 403);
-
-        // make sure user belongs to conversation from the message
-        // We are checking the $message->conversation for extra security because the  might be tempered with
-        abort_unless($this->auth->belongsToConversation($message->conversation), 403);
-
-        // A quoted parent remains available through the existing reply relation.
-        $deleted = $message->hasReply() ? $message->delete() : $message->forceDelete();
-        if (! $deleted) {
-            return;
+            return false;
         }
 
         $this->removeMessage($message);
-        $this->dispatch('refresh')->to('wirechat.chats');
+        $this->refreshConversationList();
+
+        return true;
+    }
+
+    public function deleteForMe(string $id): void
+    {
+        $message = $this->resolveDeletionTarget($id);
+        abort_unless(Access::message($this->auth, 'deleteForMe', $message, $this->conversation, $this->authParticipant), 403);
+
+        // A host can veto the final purge after both participants have already hidden the message.
+        $hidden = $message->deleteFor($this->auth) !== false
+            || ! $this->conversation->messages()->useWritePdo()->whereKey($message->getKey())->exists();
+        $this->finishDeletion($message, $hidden);
+    }
+
+    public function deleteForEveryone(string $id): void
+    {
+        $message = $this->resolveDeletionTarget($id);
+        $authParticipant = $this->conversation->participant($this->auth);
+        abort_unless(Access::message($this->auth, 'deleteForEveryone', $message, $this->conversation, $authParticipant), 403);
+
+        // A quoted parent remains available through the existing reply relation.
+        $deleted = $message->hasReply() ? $message->delete() : $message->forceDelete();
+        if (! $this->finishDeletion($message, (bool) $deleted)) {
+            return;
+        }
 
         MessageDelivery::afterCommit($message, function () use ($message) {
             try {
@@ -1012,6 +1207,7 @@ class Chat extends Component
         $this->resetErrorBag('editBody');
         $this->editingMessageId = (int) $message->getKey();
         $this->editBody = (string) $message->body;
+        $this->focusMessageEditor = true;
     }
 
     public function cancelEditingMessage(): void
@@ -1048,17 +1244,24 @@ class Chat extends Component
             return;
         }
 
+        $saved = false;
         try {
-            abort_unless($message->editBody($this->editBody), 500);
-        } catch (\Throwable $failure) {
-            $request?->releasePendingMessages(1);
+            $saved = $message->editBody($this->editBody);
+        } finally {
+            if (! $saved) {
+                $request?->releasePendingMessages(1);
+            }
+        }
 
-            throw $failure;
+        if (! $saved) {
+            $this->notifyIncompleteAction();
+
+            return;
         }
 
         $this->cancelEditingMessage();
         $this->syncLoadedMessage($message);
-        $this->dispatch('refresh')->to('wirechat.chats');
+        $this->refreshConversationList();
         $this->broadcastMessageChange(new MessageUpdated($message, $this->panel()->getId()));
     }
 
@@ -1079,13 +1282,23 @@ class Chat extends Component
 
         $key = ['message_id' => $message->getKey(), 'participant_id' => $participant->getKey()];
         $reactionModel = Wirechat::messageReactionModelClass();
-        $existing = $reactionModel::query()->where($key)->first();
+        $existing = $reactionModel::query()->useWritePdo()->where($key)->first();
 
         // Compared in PHP: some database collations treat different emojis as equal.
         if ($existing?->emoji === $emoji) {
-            $existing->delete();
+            $changed = $existing->delete();
         } else {
-            $reactionModel::query()->updateOrCreate($key, ['emoji' => $emoji]);
+            // Reuse the toggle lookup. A concurrent insert can win the unique
+            // pair after a miss. In that case apply the requested choice to it.
+            $reaction = $existing ?? $reactionModel::query()->createOrFirst($key, ['emoji' => $emoji]);
+            $changed = $reaction->exists
+                && ($reaction->wasRecentlyCreated || $reaction->fill(['emoji' => $emoji])->save());
+        }
+
+        if (! $changed) {
+            $this->notifyIncompleteAction();
+
+            return;
         }
 
         $this->syncLoadedMessage($message);
@@ -1113,12 +1326,52 @@ class Chat extends Component
             $this->skipRenderForIgnoredEvent();
         }
 
-        $this->dispatch('refresh')->to('wirechat.chats');
+        $this->refreshConversationList();
     }
 
-    /**
-     * Whether the user may currently write to this conversation.
-     */
+    /** The history, quote and media dialog must use the same request-local visibility decision. */
+    #[Computed]
+    protected function attachmentsHidden(): bool
+    {
+        return $this->conversation->hidesAttachmentsFrom($this->auth, $this->panel());
+    }
+
+    /** The signature, menu and composer share this decision. Writes reauthorize separately. */
+    #[Computed]
+    protected function postingAllowed(): bool
+    {
+        return $this->canPostMessages();
+    }
+
+    /** A host policy can change without changing this participant's role. */
+    #[Computed]
+    protected function canReviewRequests(): bool
+    {
+        return $this->conversation->isGroup()
+            && $this->reviewsJoinRequests($this->conversation->group, $this->authParticipant);
+    }
+
+    /** Resolve panel callbacks once for the signature, history rows and their nested views. */
+    #[Computed]
+    protected function messageOptions(): array
+    {
+        $panel = $this->panel();
+        $reactions = $panel->hasMessageReactions();
+
+        return [
+            'canParseMessageUrls' => $panel->canParseMessageUrls(),
+            'hasSolidColorTone' => $panel->hasSolidColorTone(),
+            'copyEnabled' => $panel->hasCopyMessageAction(),
+            'downloadEnabled' => $panel->hasDownloadAttachmentAction(),
+            'editEnabled' => $panel->hasEditMessageAction(),
+            'replyEnabled' => $panel->hasMessageReplyAction(),
+            'deleteEnabled' => $panel->hasDeleteMessageActions(),
+            'hasReactions' => $reactions,
+            'reactionEmojis' => $reactions ? $panel->getReactionEmojis() : [],
+        ];
+    }
+
+    /** Whether the user may currently write to this conversation. */
     public function canPostMessages(?Participant $participant = null): bool
     {
         $participant ??= $this->authParticipant;
@@ -1154,8 +1407,9 @@ class Chat extends Component
         abort_unless($this->auth->canAccessWirechatPanel($this->panel()), 403);
         abort_unless($this->auth->belongsToConversation($this->conversation), 403);
 
+        $messages = $this->conversation->messages();
         /** @var Message $message */
-        $message = $this->conversation->messages()->whereKey($this->decryptClientValue($id))->firstOrFail();
+        $message = $messages->whereKey($this->decryptRecordKey($id, $messages->getRelated()))->firstOrFail();
 
         return $message;
     }
@@ -1200,6 +1454,11 @@ class Chat extends Component
         $fresh = $query->find($message->getKey());
 
         if (! $fresh instanceof Message) {
+            // A deletion or per-viewer withdrawal can land between the write
+            // and this scoped read. Never render the pre-action copy again.
+            $this->removeMessage($message);
+            $this->refreshConversationList();
+
             return;
         }
 
@@ -1239,7 +1498,7 @@ class Chat extends Component
 
     private function messageGroupKey(Message $message): string
     {
-        return Helper::formatChatDate($message->created_at);
+        return $message->created_at === null ? '—' : Helper::formatChatDate($message->created_at);
     }
 
     /** @param list<Message> $messages */
@@ -1256,14 +1515,50 @@ class Chat extends Component
         $this->anchorId = null;
         // Local sends and delayed events can arrive out of order.
         $this->setLoadedMessagesFromFlat($this->flattenLoadedMessages()->concat($messages)
-            ->uniqueStrict('id')->sortBy([['created_at', 'asc'], ['id', 'asc']]));
+            ->uniqueStrict('id')->sortBy($this->historyCursor(...)));
         $this->syncCanLoadFlags();
+    }
+
+    /** @return array{?string, int} */
+    private function historyCursor(Message $message): array
+    {
+        // SQLite compares the stored timestamp, including trailing zeros.
+        // A Carbon binding would truncate imported fractions to seconds.
+        $at = $message->getRawOriginal('created_at');
+
+        return [is_string($at) ? $at : $message->created_at?->toDateTimeString(), (int) $message->id];
+    }
+
+    private function historyQuery(): MessageHistory
+    {
+        // Both locked boundaries share a timestamp, as in bulk imports.
+        $sameTime = $this->olderCreatedAt !== null && $this->olderCreatedAt === $this->newerCreatedAt
+            && $this->olderId !== $this->newerId;
+
+        return new MessageHistory($this->conversation, splitTies: $sameTime);
+    }
+
+    /** Candidate IDs for the exact count. The query checks current membership and visibility. */
+    private function recentAuthorIds(): array
+    {
+        if (static::class !== self::class || ! $this->authParticipant
+            || $this->authParticipant->conversation_cleared_at !== null
+            || $this->authParticipant->conversation_deleted_at !== null) {
+            return [];
+        }
+
+        // A lookup per message costs more on a miss. Only try it when
+        // the loaded page averages at least two rows per sender.
+        $ids = $this->flattenLoadedMessages()->pluck('participant_id')->filter();
+        $authors = $ids->unique()->values();
+
+        return $authors->count() * 2 <= $ids->count() ? $authors->all() : [];
     }
 
     private function hasUnloadedMessagesBesides(Message $message): bool
     {
-        $unloaded = $this->newerCreatedAt !== null && $this->newerId !== null
-            ? (new MessageHistory($this->conversation))->after($this->newerCreatedAt, $this->newerId)
+        $unloaded = $this->newerId !== null
+            ? $this->historyQuery()->after($this->newerCreatedAt, $this->newerId)
             : $this->conversation->messages();
 
         return $unloaded->whereKeyNot($message->getKey())->exists();
@@ -1288,8 +1583,8 @@ class Chat extends Component
 
         // Read at most one page beyond the window so a full window can
         // advance after a disconnect without skipping missed messages.
-        $messages = (new MessageHistory($this->conversation))->newerPage(
-            $oldest->created_at, $oldest->id, min($loaded->count(), $this->windowLimit()) + $this->chunk, inclusive: true
+        $messages = $this->historyQuery()->newerPage(
+            $this->olderCreatedAt, $oldest->id, min($loaded->count(), $this->windowLimit()) + $this->chunk, inclusive: true
         );
 
         $this->setLoadedMessagesFromFlat($messages);
@@ -1325,14 +1620,14 @@ class Chat extends Component
 
     private function trackEviction(Message $first, Message $last): void
     {
-        if (! isset($this->olderCreatedAt, $this->olderId, $this->newerCreatedAt, $this->newerId)) {
+        if (! isset($this->olderId, $this->newerId)) {
             return;
         }
 
         $from = $this->evictedOlderFrom ?? [$this->olderCreatedAt, $this->olderId];
         $through = $this->evictedNewerThrough ?? [$this->newerCreatedAt, $this->newerId];
-        $left = [$first->created_at->toDateTimeString(), (int) $first->id];
-        $right = [$last->created_at->toDateTimeString(), (int) $last->id];
+        $left = $this->historyCursor($first);
+        $right = $this->historyCursor($last);
 
         // A pre-upgrade window can have paging cursors only. Trimming
         // its newest rows does not turn them into new deliveries.
@@ -1374,10 +1669,8 @@ class Chat extends Component
             return;
         }
 
-        $this->olderCreatedAt = $oldest->created_at->toDateTimeString();
-        $this->olderId = $oldest->id;
-        $this->newerCreatedAt = $newest->created_at->toDateTimeString();
-        $this->newerId = $newest->id;
+        [$this->olderCreatedAt, $this->olderId] = $this->historyCursor($oldest);
+        [$this->newerCreatedAt, $this->newerId] = $this->historyCursor($newest);
     }
 
     private function syncCanLoadFlags(?bool $older = null, ?bool $newer = null): void
@@ -1401,15 +1694,15 @@ class Chat extends Component
 
         // Trust only a boundary read in this operation. The opposite end can
         // change between requests because of new messages or deletions.
-        $history = new MessageHistory($this->conversation);
-        $this->canLoadOlder = $older ?? $history->before($oldest->created_at, $oldest->id)->exists();
-        $this->canLoadNewer = $newer ?? $history->after($newest->created_at, $newest->id)->exists();
+        $history = $this->historyQuery();
+        $this->canLoadOlder = $older ?? $history->hasOlder($this->olderCreatedAt, $oldest->id);
+        $this->canLoadNewer = $newer ?? $history->after($this->newerCreatedAt, $newest->id)->exists();
         $this->canLoadMore = $this->canLoadOlder;
 
         // Even a partial page can restore the rest of an evicted range
         // after a deletion, without displacing rows at the opposite end.
         $left = [$this->olderCreatedAt, $this->olderId];
-        $cursor = [$newest->created_at->toDateTimeString(), (int) $newest->id];
+        $cursor = [$this->newerCreatedAt, (int) $newest->id];
         if ($this->evictedOlderFrom !== null && (! $this->canLoadOlder || $left <= $this->evictedOlderFrom)) {
             $this->evictedOlderFrom = null;
         }
@@ -1457,7 +1750,7 @@ class Chat extends Component
     }
 
     /** Restore the entire visible window in one scoped query, including after midnight. */
-    public function hydrateLoadedMessages(): void
+    public function hydrateLoadedMessages()
     {
         if ($this->conversationUnavailable) {
             $this->loadedMessages = new MessageWindow;
@@ -1482,14 +1775,15 @@ class Chat extends Component
             }
             $ids = array_slice($ids, $start, $limit);
         }
-        $visible = $ids === [] ? new EloquentCollection : $this->conversation->messages()
-            ->useWritePdo()->whereKey($ids)->orderBy('created_at')->orderBy('id')->get();
+        $visible = $this->historyQuery()->restoreWindow($ids);
 
         $previousDays = collect($this->loadedMessages)->keys()->all();
-        $changedRows = $trimmed || $ids !== $visible->modelKeys();
+        $visibleIds = $visible->modelKeys();
+        $changedRows = $trimmed || $ids !== $visibleIds;
         $this->setLoadedMessagesFromFlat($visible, replacing: $trimmed);
         $this->windowChanged = $this->windowChanged || $changedRows || $previousDays !== $this->loadedMessages->keys()->all();
         if ($changedRows) {
+            $this->reportWithdrawals(array_diff($ids, $visibleIds));
             if ($this->editingMessageId !== null && in_array($this->editingMessageId, $ids, true) && ! $visible->find($this->editingMessageId)) {
                 $this->cancelEditingMessage();
             }
@@ -1532,8 +1826,20 @@ class Chat extends Component
         return MessageHistory::relations($this->panel()?->hasMessageReactions() ?? false);
     }
 
+    /** @param  array<int, int>  $ids */
+    private function reportWithdrawals(array $ids): void
+    {
+        // Hydration and the subsequent broadcast action can discover the same removal.
+        $new = array_values(array_diff($ids, $this->reportedWithdrawals));
+        if ($new !== []) {
+            array_push($this->reportedWithdrawals, ...$new);
+            $this->dispatch('wc-messages-removed', ids: $new)->self();
+        }
+    }
+
     private function removeMessage(Message $message): void
     {
+        $this->reportWithdrawals([$message->getKey()]);
         $flat = $this->flattenLoadedMessages()->reject(fn (Message $row) => $row->is($message));
         $this->setLoadedMessagesFromFlat($flat);
         $this->syncCanLoadFlags();
@@ -1632,7 +1938,7 @@ class Chat extends Component
                 ]);
 
                 if (! $message->exists) {
-                    throw new RuntimeException('Unable to persist a chat message.');
+                    throw new MessageWriteCancelled;
                 }
 
                 // update the conversation model - for sorting in chatlist
@@ -1642,16 +1948,16 @@ class Chat extends Component
                 return $message;
             });
         } catch (\Throwable $failure) {
-            $request?->releasePendingMessages(1);
+            $this->handleSendFailure($failure, $request, 1);
 
-            throw $failure;
+            return;
         }
 
         // push the message
         $this->pushMessages([$message]);
 
         // dispatch event 'refresh ' to chatlist
-        $this->dispatch('refresh')->to('wirechat.chats');
+        $this->refreshConversationList();
 
         // scroll to bottom
         $this->dispatch('scroll-bottom');
@@ -1685,9 +1991,10 @@ class Chat extends Component
 
         /** @var Message $anchor */
         $anchor = $this->conversation->messages()->whereKey($messageId)->firstOrFail();
-        $history = new MessageHistory($this->conversation);
-        $before = $history->olderPage($anchor->created_at, $anchor->id, $this->chunk + 1);
-        $after = $history->newerPage($anchor->created_at, $anchor->id, $this->chunk + 1);
+        $history = $this->historyQuery();
+        [$at, $id] = $this->historyCursor($anchor);
+        $before = $history->olderPage($at, $id, $this->chunk + 1);
+        $after = $history->newerPage($at, $id, $this->chunk + 1);
 
         $messages = $before->take($this->chunk)->reverse()->concat([$anchor])->concat($after->take($this->chunk));
         $this->anchorId = $anchor->id;
@@ -1703,11 +2010,11 @@ class Chat extends Component
             return;
         }
 
-        if (! $this->canLoadOlder || ! $this->olderCreatedAt || ! $this->olderId) {
+        if (! $this->canLoadOlder || ! $this->olderId) {
             return;
         }
 
-        $page = (new MessageHistory($this->conversation))->olderPage($this->olderCreatedAt, $this->olderId, $this->chunk + 1);
+        $page = $this->historyQuery()->olderPage($this->olderCreatedAt, $this->olderId, $this->chunk + 1);
 
         if ($page->isNotEmpty()) {
             $this->mergePage($page, older: true);
@@ -1722,11 +2029,11 @@ class Chat extends Component
             return;
         }
 
-        if (! $this->canLoadNewer || ! $this->newerCreatedAt || ! $this->newerId) {
+        if (! $this->canLoadNewer || ! $this->newerId) {
             return;
         }
 
-        $page = (new MessageHistory($this->conversation))->newerPage($this->newerCreatedAt, $this->newerId, $this->chunk + 1);
+        $page = $this->historyQuery()->newerPage($this->newerCreatedAt, $this->newerId, $this->chunk + 1);
 
         if ($page->isEmpty()) {
             $this->anchorId = null;
@@ -1741,7 +2048,7 @@ class Chat extends Component
         if (! $this->canLoadNewer) {
             $this->anchorId = null;
             $this->markLoadedTailRead();
-            $this->dispatch('refresh')->to('wirechat.chats');
+            $this->refreshConversationList();
         }
     }
 
@@ -1773,10 +2080,10 @@ class Chat extends Component
 
         // A later delivery may be waiting without a broadcast. A stale
         // acknowledgement must not cover it with the conversation-wide marker.
-        $more = (new MessageHistory($this->conversation))->after($this->newerCreatedAt, $id)->useWritePdo()->exists();
+        $more = $this->historyQuery()->after($this->newerCreatedAt, $id)->useWritePdo()->exists();
         $this->syncCanLoadFlags(newer: $more);
         $this->markLoadedTailRead();
-        $this->dispatch('refresh')->to('wirechat.chats');
+        $this->refreshConversationList();
         $this->skipRenderForIgnoredEvent();
     }
 
@@ -1808,7 +2115,7 @@ class Chat extends Component
     {
         $this->initializePanel($this->panel);
         $this->initializeConversation($conversation);
-        $history = new MessageHistory($this->conversation);
+        $history = $this->historyQuery();
         // Host hooks can inspect the total before the first page is loaded.
         $this->totalMessageCount = static::class === self::class && $history->usesDefaultVisibility()
             ? null : $history->visibleCount();
@@ -1823,7 +2130,7 @@ class Chat extends Component
         $this->loadLatestWindow();
         $this->readAccessChecked = false;
 
-        $this->totalMessageCount ??= $history->visibleCount();
+        $this->totalMessageCount ??= $history->visibleCount($this->recentAuthorIds());
     }
 
     private function initializeConversation($conversation)
@@ -2030,6 +2337,15 @@ class Chat extends Component
         RateLimiter::increment($key);
     }
 
+    /** A request decision and the current action can both invalidate the same list. */
+    private function refreshConversationList(string $target = 'wirechat.chats'): void
+    {
+        if (! $this->listRefreshQueued) {
+            $this->listRefreshQueued = true;
+            $this->dispatch('refresh')->to($target);
+        }
+    }
+
     protected function syncMessageRequestState(): void
     {
         $this->canRespondToMessageRequest = false;
@@ -2071,12 +2387,12 @@ class Chat extends Component
         $this->syncMessageRequestState();
 
         if ($reloadMessages) {
-            $this->totalMessageCount = (new MessageHistory($this->conversation))->visibleCount();
+            $this->totalMessageCount = $this->historyQuery()->visibleCount($this->recentAuthorIds());
             $this->reloadLoadedWindow();
 
             $this->markLoadedTailRead();
 
-            $this->dispatch('refresh')->to(Chats::class);
+            $this->refreshConversationList(Chats::class);
         } else {
             $this->syncCanLoadFlags();
         }
@@ -2147,7 +2463,7 @@ class Chat extends Component
         }
 
         $this->refreshConversationContext();
-        $this->dispatch('refresh')->to(Chats::class);
+        $this->refreshConversationList(Chats::class);
         $this->dispatch('wirechat-toast', type: ToastType::Success->value, message: __('wirechat::chat.message_request.messages.accepted'));
     }
 
@@ -2190,10 +2506,7 @@ class Chat extends Component
             return;
         }
 
-        $id = is_array($event) ? ($event['conversation_id'] ?? null) : null;
-        if (! $this->panel()->hasMessageRequests()
-            || (! is_string($id) && ! is_int($id)) || (string) $id !== (string) $this->conversationId
-            || ($event['panel'] ?? $event['panel_id'] ?? $this->panel) !== $this->panel) {
+        if (! $this->isCurrentRequestUpdate($event)) {
             $this->skipRenderForIgnoredEvent();
 
             return;
@@ -2210,8 +2523,49 @@ class Chat extends Component
      */
     private function skipRenderForIgnoredEvent(): void
     {
-        if (! $this->windowChanged && $this->requestIsSingleCall(allowedUpdates: $this->liveTypedProperties())) {
+        if ($this->requestIsSingleCall(allowedUpdates: $this->liveTypedProperties()) && $this->liveViewIsCurrent()) {
             $this->skipRender();
+        }
+    }
+
+    private function isCurrentRequestUpdate(mixed $event): bool
+    {
+        $id = is_array($event) ? ($event['conversation_id'] ?? null) : null;
+
+        return $this->panel()->hasMessageRequests()
+            && (is_string($id) || is_int($id)) && (string) $id === (string) $this->conversationId
+            && ($event['panel'] ?? $event['panel_id'] ?? $this->panel) === $this->panel;
+    }
+
+    /** An acceptance in another tab can arrive without a broadcast. */
+    private function recheckPendingRequest(?array $call): void
+    {
+        $method = $call['method'] ?? null;
+        // A stale decision still goes through its transactional pending-row check.
+        if (in_array($method, ['acceptMessageRequest', 'dismissMessageRequest'], true)) {
+            return;
+        }
+
+        // Both components receive this Echo event. Let the matching handler
+        // reload the participants and requests once, from the database.
+        $event = $call['params'][0] ?? null;
+        $broadcast = $method === '__dispatch' && is_string($event)
+            && ($this->getListeners()[$event] ?? null) === 'handleMessageRequestUpdated';
+        if ($broadcast && $this->isCurrentRequestUpdate(data_get($call, 'params.1.0'))) {
+            return;
+        }
+
+        $this->syncMessageRequestState();
+        if ($this->canRespondToMessageRequest || $this->hasPendingOutgoingMessageRequest) {
+            return;
+        }
+
+        $this->windowChanged = true;
+        if ($method !== 'resyncConversation') {
+            $this->initializeParticipants();
+        }
+        if (! $broadcast) {
+            $this->refreshConversationList();
         }
     }
 
@@ -2243,6 +2597,23 @@ class Chat extends Component
         // A bundled action or a membership change needs a fresh lookup.
         $call = $this->singleWirechatCall($this->liveTypedProperties());
         $method = $call['method'] ?? null;
+
+        if ($this->canRespondToMessageRequest || $this->hasPendingOutgoingMessageRequest) {
+            $this->recheckPendingRequest($call);
+        }
+
+        $history = $call['metadata']['wirechatHistory'] ?? null;
+        // A restored visit can still contain the reply, uploads and retry key
+        // from before a send. This hint can only clear that local composer.
+        if ($method === 'resyncConversation' && ($history['version'] ?? null) === 1
+            && ($history['afterSend'] ?? null) === ($this->sendAttempt ?? $this->getId())) {
+            $this->resetSentDraft(is_array($history['keep'] ?? null) ? $history['keep'] : []);
+        }
+        if (static::class === self::class && in_array($method, ['loadOlder', 'loadNewer'], true)
+            && ! isset($call['metadata']['island']) && ($history['version'] ?? null) === 1
+            && is_array($history['rows'] ?? null) && count($history['rows']) <= $this->windowLimit()) {
+            $this->historyRowVersions = $history['rows'];
+        }
         $this->readAccessChecked = in_array($method, [
             'loadOlder', 'loadNewer', 'loadLatestWindow', 'loadMore', 'loadMessages',
             'jumpToMessage', 'resyncConversation', 'syncLiveState',
@@ -2250,7 +2621,7 @@ class Chat extends Component
 
         if (($call['method'] ?? null) === '_uploadErrored') {
             $field = $call['params'][0] ?? null;
-            if (in_array($field, ['files', 'media'], true)) {
+            if (in_array($field, ['files', 'media', 'recording'], true)) {
                 $this->errorsBeforeUpload = $this->errorBagExcept([$field, $field.'.*'])->messages();
             }
         }
@@ -2290,6 +2661,9 @@ class Chat extends Component
 
         return [
             'hasEmojiPicker' => $this->panel()->hasEmojiPicker(),
+            'historyWindowLimit' => $this->windowLimit(),
+            'historyRowVersions' => $this->historyRowVersions,
+            'focusMessageEditor' => $this->focusMessageEditor,
             'incomingMessageId' => $this->incomingMessageId !== null && $this->flattenLoadedMessages()->contains('id', $this->incomingMessageId)
                 ? $this->incomingMessageId
                 : null,
@@ -2333,12 +2707,19 @@ class Chat extends Component
             $this->announceJoinRequests();
         }
 
-        if (! $this->windowChanged && $this->liveSignature === $this->currentLiveSignature() && $this->requestIsSingleCall('syncLiveState', $this->liveTypedProperties())) {
+        if ($this->requestIsSingleCall('syncLiveState', $this->liveTypedProperties()) && $this->liveViewIsCurrent()) {
             $this->skipRender();
         }
     }
 
-    /** Uses relations the view loads anyway, so a render costs no query more. */
+    /** Even a duplicate can be the first delivery after the user's role changed. */
+    protected function liveViewIsCurrent(): bool
+    {
+        return ! $this->conversationUnavailable && ! $this->windowChanged
+            && $this->liveSignature === $this->currentLiveSignature();
+    }
+
+    /** Read current controls and restored rows without loading the history relationship graph. */
     private function currentLiveSignature(): string
     {
         $group = $this->conversation->isGroup() ? $this->conversation->group : null;
@@ -2352,19 +2733,23 @@ class Chat extends Component
             $group?->getAttributes(),
             $group?->cover?->url,
             $this->authParticipant?->role,
+            $this->postingAllowed,
+            $this->attachmentsHidden,
             app()->getLocale(),
+            $panel->hasPresence(),
+            $panel->hasBroadcasting(),
             $panel->hasGroupInvitations(),
             $panel->hasMessageRequests(),
-            $panel->hasMessageReplyAction(),
-            $panel->hasEditMessageAction(),
-            $panel->hasDeleteMessageActions(),
-            $panel->hasCopyMessageAction(),
-            $panel->hasDownloadAttachmentAction(),
-            $panel->hasMessageReactions() ? $panel->getReactionEmojis() : null,
+            $this->messageOptions,
+            $this->conversation->isGroup()
+                ? $this->canReviewRequests
+                : [$panel->hasClearChatAction(), $panel->hasDeleteChatAction()],
             $panel->hasAttachments(),
             $panel->getMaxUploads(),
             $panel->hasFileAttachments() ? [$panel->getFileMimes(), $panel->getFileMaxUploadSize()] : null,
-            $panel->hasMediaAttachments() ? [$panel->getMediaMimes(), $panel->getMediaMaxUploadSize()] : null,
+            $panel->hasMediaUploads() ? [$panel->getMediaUploadMimes(), $panel->getMediaUploadMaxSize()] : null,
+            $panel->hasVoiceMessages() ? [$panel->getVoiceMessageMaxDuration(), $panel->getVoiceMessageMaxUploadSize()] : null,
+            $panel->hasVideoMessages() ? [$panel->getVideoMessageMaxDuration(), $panel->getVideoMessageMaxUploadSize()] : null,
             $panel->getMaxMessageLength(),
             $panel->hasEmojiPicker() ? $panel->emojiPickerPosition() : null,
             $panel->hasHeart(),

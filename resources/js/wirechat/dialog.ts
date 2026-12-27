@@ -1,5 +1,6 @@
 import { component, type Stop } from './alpine';
 import { focusButton, scopeChat } from './actions';
+import { addLayer } from './layers';
 
 interface Entry {
     name: string;
@@ -46,6 +47,19 @@ function dialog(closedEvent: 'wireChatModalClosed' | 'chatDrawerClosed' | 'chats
     const activeProperty = drawer ? 'activeDrawerComponent' : 'activeComponent';
     let stopRedirect: Stop | undefined;
     let redirecting: Element | undefined;
+    // One per child on the way to the one shown, for the phone's Back.
+    const layers = new Map<string, Stop>();
+
+    function dropLayers(after?: string) {
+        let drop = after === undefined;
+        for (const [id, release] of layers) {
+            if (drop) {
+                release();
+                layers.delete(id);
+            }
+            drop ||= id === after;
+        }
+    }
 
     return component<Dialog>()({
         entriesProperty,
@@ -90,6 +104,7 @@ function dialog(closedEvent: 'wireChatModalClosed' | 'chatDrawerClosed' | 'chats
         },
         destroy() {
             this.cancelPending();
+            dropLayers();
         },
         cancelPending() {
             this.generation++;
@@ -106,8 +121,8 @@ function dialog(closedEvent: 'wireChatModalClosed' | 'chatDrawerClosed' | 'chats
             const id = event.detail?.id;
             if (id && id === this.$wire.get(activeProperty)) this.activate(id);
         },
-        onPanelDenied(event: CustomEvent<{ panel: string; viewer: string }>) {
-            const { panel, viewer } = event.detail ?? {};
+        onPanelDenied(event: CustomEvent<{ panel: string; viewer: string; signedOut?: boolean }>) {
+            const { panel, viewer, signedOut } = event.detail ?? {};
             if (drawer || !panel || !viewer) return;
 
             // The page modal is shared. A mounted child resolves the default
@@ -121,7 +136,8 @@ function dialog(closedEvent: 'wireChatModalClosed' | 'chatDrawerClosed' | 'chats
 
                 if (this.activeId === id) this.hide();
                 child?.remove();
-                void this.$wire.destroyWirechatModal(id);
+                // Only a valid session can reconcile the remaining stack.
+                if (!signedOut) void this.$wire.destroyWirechatModal(id);
             }
         },
         onClose(event: CustomEvent<CloseOptions>) {
@@ -212,6 +228,15 @@ function dialog(closedEvent: 'wireChatModalClosed' | 'chatDrawerClosed' | 'chats
             this.closeOnEscapeIsForceful = attributes.closeOnEscapeIsForceful ?? false;
             this.closeOnClickAway = attributes.closeOnClickAway ?? false;
             if (drawer) this.transition(from, id, back, entry);
+            if (layers.has(id)) {
+                dropLayers(id);
+            } else if (!entry.modalAttributes.widgetId && ![true, 1, '1'].includes(entry.arguments?.widget ?? false)) {
+                layers.set(id, addLayer(this.$el, () => {
+                    layers.delete(id);
+                    // Back is one step, also where Escape closes the whole stack.
+                    if (this.activeId === id && this.closingModal('closingModalOnEscape')) this.closeDialog();
+                }));
+            }
             this.watchRedirect(id);
             this.focusComponent(id, back ? null : attributes.focusSetting);
         },
@@ -271,6 +296,7 @@ function dialog(closedEvent: 'wireChatModalClosed' | 'chatDrawerClosed' | 'chats
         },
         hide() {
             this.cancelPending();
+            dropLayers();
             this.show = false;
             this.activeId = '';
             this.titleId = null;

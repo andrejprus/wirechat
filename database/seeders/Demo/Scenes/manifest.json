@@ -1,0 +1,802 @@
+{
+    "1/cover.jpg": {
+        "sha256": "cab0eede52f2762920b36c8c35cf7264a1fe04f95caa7d57c1394a28432d1d28",
+        "source": "OpenAI ImageGen, README.md, atlas 1, cell 1",
+        "permission": "Created for inclusion in the Wirechat demo. No third-party source files.",
+        "width": 400,
+        "height": 400,
+        "mime": "image/jpeg"
+    },
+    "1/1.jpg": {
+        "sha256": "b4fe7b186abfe72353463a2fbd98b4c4c0460adb5dc4feb7fdf1fd81805acc42",
+        "source": "OpenAI ImageGen, README.md, atlas 1, cell 2",
+        "permission": "Created for inclusion in the Wirechat demo. No third-party source files.",
+        "width": 268,
+        "height": 400,
+        "mime": "image/jpeg"
+    },
+    "1/2.jpg": {
+        "sha256": "79bf38c1e917be1ead49255aa88d432808dfd00eeaf0f52758b10aa600ea8e34",
+        "source": "OpenAI ImageGen, README.md, atlas 1, cell 3",
+        "permission": "Created for inclusion in the Wirechat demo. No third-party source files.",
+        "width": 400,
+        "height": 400,
+        "mime": "image/jpeg"
+    },
+    "1/3.jpg": {
+        "sha256": "c2f78c4383202817be27d24161debc4146cc1e138910d8e5b0b6260d7c988cc0",
+        "source": "OpenAI ImageGen, README.md, atlas 1, cell 4",
+        "permission": "Created for inclusion in the Wirechat demo. No third-party source files.",
+        "width": 320,
+        "height": 400,
+        "mime": "image/jpeg"
+    },
+    "1/4.jpg": {
+        "sha256": "2902d3ded3c710980e044bf2ac4aaaf035f9536b53ba386f360afbe6f44196d8",
+        "source": "OpenAI ImageGen, README.md, atlas 1, cell 5",
+        "permission": "Created for inclusion in the Wirechat demo. No third-party source files.",
+        "width": 400,
+        "height": 286,
+        "mime": "image/jpeg"
+    },
+    "1/5.jpg": {
+        "sha256": "2889f3735d98b3e6ff7e018b14384850a658f154bdde2acc781a875c4762425d",
+        "source": "OpenAI ImageGen, README.md, atlas 1, cell 6",
+        "permission": "Created for inclusion in the Wirechat demo. No third-party source files.",
+        "width": 400,
+        "height": 300,
+        "mime": "image/jpeg"
+    },
+    "1/6.jpg": {
+        "sha256": "b09c90e68019e04a709701fa8159ca0fb85057b1c5fcb0c4db2b85d104678f0a",
+        "source": "OpenAI ImageGen, README.md, atlas 1, cell 7",
+        "permission": "Created for inclusion in the Wirechat demo. No third-party source files.",
+        "width": 268,
+        "height": 400,
+        "mime": "image/jpeg"
+    },
+    "1/7.jpg": {
+        "sha256": "33a87513c22ed9991ee57b0511dd20126e41c406866bc8d791561b9b753bf6a5",
+        "source": "OpenAI ImageGen, README.md, atlas 1, cell 8",
+        "permission": "Created for inclusion in the Wirechat demo. No third-party source files.",
+        "width": 400,
+        "height": 222,
+        "mime": "image/jpeg"
+    },
+    "1/8.jpg": {
+        "sha256": "5c01175aca4196fff1de0e6bafde4330c290e6909fd3935d02394f4450513ad4",
+        "source": "OpenAI ImageGen, README.md, atlas 1, cell 9",
+        "permission": "Created for inclusion in the Wirechat demo. No third-party source files.",
+        "width": 400,
+        "height": 304,
+        "mime": "image/jpeg"
+    },
+    "1/motion.mp4": {
+        "sha256": "c25ecd3cf5ae12f38c3b3c404f6474d9bdac8605b7f1a8790657d9e17590decc",
+        "source": "Original Canvas animation from render.mjs, topic 1",
+        "permission": "Created for inclusion in the Wirechat demo. No third-party source files.",
+        "width": 640,
+        "height": 360,
+        "mime": "video/mp4"
+    },
+    "2/cover.jpg": {
+        "sha256": "ce82c9041c6b242b6f6b2a1539ced879c450197f7a33ee7b9741a6b75036d229",
+        "source": "OpenAI ImageGen, README.md, atlas 2, cell 1",
+        "permission": "Created for inclusion in the Wirechat demo. No third-party source files.",
+        "width": 400,
+        "height": 400,
+        "mime": "image/jpeg"
+    },
+    "2/1.jpg": {
+        "sha256": "0d3813a258729db9004c3d6003072443d40086826e42dd54ee66d28af8f1ec8d",
+        "source": "OpenAI ImageGen, README.md, atlas 2, cell 2",
+        "permission": "Created for inclusion in the Wirechat demo. No third-party source files.",
+        "width": 400,
+        "height": 304,
+        "mime": "image/jpeg"
+    },
+    "2/2.jpg": {
+        "sha256": "be0515c65b49e1eaec172690ec8c5d434eca00430a78ebf0cb8e927b5d12f438",
+        "source": "OpenAI ImageGen, README.md, atlas 2, cell 3",
+        "permission": "Created for inclusion in the Wirechat demo. No third-party source files.",
+        "width": 400,
+        "height": 244,
+        "mime": "image/jpeg"
+    },
+    "2/3.jpg": {
+        "sha256": "5f92705280af2be8b0679391ba10dfaad9819894c8bd3e8c9032143d2efd43f4",
+        "source": "OpenAI ImageGen, README.md, atlas 2, cell 4",
+        "permission": "Created for inclusion in the Wirechat demo. No third-party source files.",
+        "width": 400,
+        "height": 318,
+        "mime": "image/jpeg"
+    },
+    "2/4.jpg": {
+        "sha256": "c3ed205d4f4c507743c78a1efed1dce94a4f516d93e3f41029b385c263405bc2",
+        "source": "OpenAI ImageGen, README.md, atlas 2, cell 5",
+        "permission": "Created for inclusion in the Wirechat demo. No third-party source files.",
+        "width": 360,
+        "height": 400,
+        "mime": "image/jpeg"
+    },
+    "2/5.jpg": {
+        "sha256": "510457693b9f92becfae595e02c3d717e089b8ba25945be63c539c3e23cb0294",
+        "source": "OpenAI ImageGen, README.md, atlas 2, cell 6",
+        "permission": "Created for inclusion in the Wirechat demo. No third-party source files.",
+        "width": 312,
+        "height": 400,
+        "mime": "image/jpeg"
+    },
+    "2/6.jpg": {
+        "sha256": "bd10de1fe16057435aa3fbe9657cca14083e4b2623c277783b3a5f8a96398a3d",
+        "source": "OpenAI ImageGen, README.md, atlas 2, cell 7",
+        "permission": "Created for inclusion in the Wirechat demo. No third-party source files.",
+        "width": 400,
+        "height": 300,
+        "mime": "image/jpeg"
+    },
+    "2/7.jpg": {
+        "sha256": "71e0720d71bf17e2392e4bd4678ae3ecbce1ea752075c30974b2767ffe43c7a5",
+        "source": "OpenAI ImageGen, README.md, atlas 2, cell 8",
+        "permission": "Created for inclusion in the Wirechat demo. No third-party source files.",
+        "width": 240,
+        "height": 400,
+        "mime": "image/jpeg"
+    },
+    "2/8.jpg": {
+        "sha256": "946b4399e420a8fb77e7133d35e3e8a6f03acf4ef548d2dc3e3b2c1e7898a85b",
+        "source": "OpenAI ImageGen, README.md, atlas 2, cell 9",
+        "permission": "Created for inclusion in the Wirechat demo. No third-party source files.",
+        "width": 320,
+        "height": 400,
+        "mime": "image/jpeg"
+    },
+    "2/motion.mp4": {
+        "sha256": "cd85377a37cd24e54266f9ff3d5df32e56650a453e628b81c2f33f0c1c5bbefc",
+        "source": "Original Canvas animation from render.mjs, topic 2",
+        "permission": "Created for inclusion in the Wirechat demo. No third-party source files.",
+        "width": 640,
+        "height": 360,
+        "mime": "video/mp4"
+    },
+    "3/cover.jpg": {
+        "sha256": "eac4c929d3ddb31a40ca71394dca91d8a22c817b850ee70badd35135371b846c",
+        "source": "OpenAI ImageGen, README.md, atlas 3, cell 1",
+        "permission": "Created for inclusion in the Wirechat demo. No third-party source files.",
+        "width": 400,
+        "height": 400,
+        "mime": "image/jpeg"
+    },
+    "3/1.jpg": {
+        "sha256": "806922a3c15de47d7ee170e0ade6e7fa8638a65b2870e33f3a886c7452e995e1",
+        "source": "OpenAI ImageGen, README.md, atlas 3, cell 2",
+        "permission": "Created for inclusion in the Wirechat demo. No third-party source files.",
+        "width": 400,
+        "height": 286,
+        "mime": "image/jpeg"
+    },
+    "3/2.jpg": {
+        "sha256": "6977ac85d8fe3f0fabdaedc2f5213c36729785df21e4b4f9fc736d481913571c",
+        "source": "OpenAI ImageGen, README.md, atlas 3, cell 3",
+        "permission": "Created for inclusion in the Wirechat demo. No third-party source files.",
+        "width": 266,
+        "height": 400,
+        "mime": "image/jpeg"
+    },
+    "3/3.jpg": {
+        "sha256": "03f18e866d069de0a6c75b93a934a3198469ce8286b55f2cca9cecaba87fb24d",
+        "source": "OpenAI ImageGen, README.md, atlas 3, cell 4",
+        "permission": "Created for inclusion in the Wirechat demo. No third-party source files.",
+        "width": 400,
+        "height": 315,
+        "mime": "image/jpeg"
+    },
+    "3/4.jpg": {
+        "sha256": "d18951f69a931a7dd395a281339def9fe84ffb5dd071bbaa561ef70f6e1cb3a2",
+        "source": "OpenAI ImageGen, README.md, atlas 3, cell 5",
+        "permission": "Created for inclusion in the Wirechat demo. No third-party source files.",
+        "width": 246,
+        "height": 400,
+        "mime": "image/jpeg"
+    },
+    "3/5.jpg": {
+        "sha256": "4243276274a2176525153b1635c84872f9db205e67e2f1fc7f929d06283737c9",
+        "source": "OpenAI ImageGen, README.md, atlas 3, cell 6",
+        "permission": "Created for inclusion in the Wirechat demo. No third-party source files.",
+        "width": 400,
+        "height": 332,
+        "mime": "image/jpeg"
+    },
+    "3/6.jpg": {
+        "sha256": "b99c6ae36967ac016deeb295b23507c9b6b17c8c71741c5330163bae5faa2aa3",
+        "source": "OpenAI ImageGen, README.md, atlas 3, cell 7",
+        "permission": "Created for inclusion in the Wirechat demo. No third-party source files.",
+        "width": 400,
+        "height": 288,
+        "mime": "image/jpeg"
+    },
+    "3/7.jpg": {
+        "sha256": "981bf2ad19ab8af884424932fec6e45c05dc57e9ac1cd7b31e445f220118a132",
+        "source": "OpenAI ImageGen, README.md, atlas 3, cell 8",
+        "permission": "Created for inclusion in the Wirechat demo. No third-party source files.",
+        "width": 400,
+        "height": 246,
+        "mime": "image/jpeg"
+    },
+    "3/8.jpg": {
+        "sha256": "fc4f3e3499bd4a93d096c7d7e9f17589eae9ca1845b337d3acb765bb0b9e48db",
+        "source": "OpenAI ImageGen, README.md, atlas 3, cell 9",
+        "permission": "Created for inclusion in the Wirechat demo. No third-party source files.",
+        "width": 400,
+        "height": 318,
+        "mime": "image/jpeg"
+    },
+    "3/motion.mp4": {
+        "sha256": "73ad5b0f60ec7d9b599bb0ac0c1446271fbeed1a72507851b5c20de3bf896e48",
+        "source": "Original Canvas animation from render.mjs, topic 3",
+        "permission": "Created for inclusion in the Wirechat demo. No third-party source files.",
+        "width": 640,
+        "height": 360,
+        "mime": "video/mp4"
+    },
+    "4/cover.jpg": {
+        "sha256": "c0a7816cf0e891ccc013efc49c314e96f18e06510bc1fee6ea3d7757fab2f700",
+        "source": "OpenAI ImageGen, README.md, atlas 4, cell 1",
+        "permission": "Created for inclusion in the Wirechat demo. No third-party source files.",
+        "width": 400,
+        "height": 400,
+        "mime": "image/jpeg"
+    },
+    "4/1.jpg": {
+        "sha256": "2249692ff690f9a95c697e9eeb52329cd008145dd46e8b259132c110c5695305",
+        "source": "OpenAI ImageGen, README.md, atlas 4, cell 2",
+        "permission": "Created for inclusion in the Wirechat demo. No third-party source files.",
+        "width": 400,
+        "height": 370,
+        "mime": "image/jpeg"
+    },
+    "4/2.jpg": {
+        "sha256": "025c359d4625ef07bb35e9ce1c20d7ee114239a09031b474a5c3ad44b43c04c5",
+        "source": "OpenAI ImageGen, README.md, atlas 4, cell 3",
+        "permission": "Created for inclusion in the Wirechat demo. No third-party source files.",
+        "width": 316,
+        "height": 400,
+        "mime": "image/jpeg"
+    },
+    "4/3.jpg": {
+        "sha256": "26d27d150ea8cb256d115931645ba4ab0158a8abb1702b6d5d25b9f99c47105c",
+        "source": "OpenAI ImageGen, README.md, atlas 4, cell 4",
+        "permission": "Created for inclusion in the Wirechat demo. No third-party source files.",
+        "width": 400,
+        "height": 342,
+        "mime": "image/jpeg"
+    },
+    "4/4.jpg": {
+        "sha256": "19e22e0cad50ebd2eb9620c1965c9085130d4eac1e24c92995ab567b49e1d700",
+        "source": "OpenAI ImageGen, README.md, atlas 4, cell 5",
+        "permission": "Created for inclusion in the Wirechat demo. No third-party source files.",
+        "width": 335,
+        "height": 400,
+        "mime": "image/jpeg"
+    },
+    "4/5.jpg": {
+        "sha256": "99a8424ae320e59716b043f69ddd907def91efcf1c195f34c74db21fa885e377",
+        "source": "OpenAI ImageGen, README.md, atlas 4, cell 6",
+        "permission": "Created for inclusion in the Wirechat demo. No third-party source files.",
+        "width": 400,
+        "height": 267,
+        "mime": "image/jpeg"
+    },
+    "4/6.jpg": {
+        "sha256": "7b6490e69356dae0a90e72ff6cab4cd6a6c888568524f543ca0b28616a995702",
+        "source": "OpenAI ImageGen, README.md, atlas 4, cell 7",
+        "permission": "Created for inclusion in the Wirechat demo. No third-party source files.",
+        "width": 268,
+        "height": 400,
+        "mime": "image/jpeg"
+    },
+    "4/7.jpg": {
+        "sha256": "94d8667c311b1135d01337869a2f95b392f81a129a9b8b61009e15d14815ff75",
+        "source": "OpenAI ImageGen, README.md, atlas 4, cell 8",
+        "permission": "Created for inclusion in the Wirechat demo. No third-party source files.",
+        "width": 400,
+        "height": 254,
+        "mime": "image/jpeg"
+    },
+    "4/8.jpg": {
+        "sha256": "4126d15687ae57494fc490b2ea8008120fe45aab57ffa5cd747f794a5e687794",
+        "source": "OpenAI ImageGen, README.md, atlas 4, cell 9",
+        "permission": "Created for inclusion in the Wirechat demo. No third-party source files.",
+        "width": 319,
+        "height": 400,
+        "mime": "image/jpeg"
+    },
+    "4/motion.mp4": {
+        "sha256": "a7d3292243f7e1279a3a9afebedf0dbae41b6d8adbe4f0f0b684416ff1e5b88d",
+        "source": "Original Canvas animation from render.mjs, topic 4",
+        "permission": "Created for inclusion in the Wirechat demo. No third-party source files.",
+        "width": 640,
+        "height": 360,
+        "mime": "video/mp4"
+    },
+    "5/cover.jpg": {
+        "sha256": "d07fa17ecaab1666bbd248c427054e0bbdea05fe946078843912bf3e81c74f95",
+        "source": "OpenAI ImageGen, README.md, atlas 5, cell 1",
+        "permission": "Created for inclusion in the Wirechat demo. No third-party source files.",
+        "width": 400,
+        "height": 400,
+        "mime": "image/jpeg"
+    },
+    "5/1.jpg": {
+        "sha256": "a52f1e66e5eaa59694df9985a46ecf1a9c065e479bf3eccc4a1713456a462174",
+        "source": "OpenAI ImageGen, README.md, atlas 5, cell 2",
+        "permission": "Created for inclusion in the Wirechat demo. No third-party source files.",
+        "width": 400,
+        "height": 319,
+        "mime": "image/jpeg"
+    },
+    "5/2.jpg": {
+        "sha256": "fbf699472dcb7e6e201e3338f7f5a66e946abac83052a2fd78b9615230ca0a36",
+        "source": "OpenAI ImageGen, README.md, atlas 5, cell 3",
+        "permission": "Created for inclusion in the Wirechat demo. No third-party source files.",
+        "width": 400,
+        "height": 301,
+        "mime": "image/jpeg"
+    },
+    "5/3.jpg": {
+        "sha256": "270b45a1ff699b8999642af5d8f6905bc7fb58d0bf57f9ea4adb3f441a58edbf",
+        "source": "OpenAI ImageGen, README.md, atlas 5, cell 4",
+        "permission": "Created for inclusion in the Wirechat demo. No third-party source files.",
+        "width": 269,
+        "height": 400,
+        "mime": "image/jpeg"
+    },
+    "5/4.jpg": {
+        "sha256": "d3970616f9c9b9e2b404dc8092eb2587113834769a8ab5746cf1cbfda617254e",
+        "source": "OpenAI ImageGen, README.md, atlas 5, cell 5",
+        "permission": "Created for inclusion in the Wirechat demo. No third-party source files.",
+        "width": 336,
+        "height": 400,
+        "mime": "image/jpeg"
+    },
+    "5/5.jpg": {
+        "sha256": "59e72a1212a0291081c97c5f7f3523e59cbeb7db21f4dc413c95516c2283f4c5",
+        "source": "OpenAI ImageGen, README.md, atlas 5, cell 6",
+        "permission": "Created for inclusion in the Wirechat demo. No third-party source files.",
+        "width": 400,
+        "height": 400,
+        "mime": "image/jpeg"
+    },
+    "5/6.jpg": {
+        "sha256": "a42e47ffc2df750e089d1fd5acacb735f1fa5a9df67f3c8dc86bc94b6090ac81",
+        "source": "OpenAI ImageGen, README.md, atlas 5, cell 7",
+        "permission": "Created for inclusion in the Wirechat demo. No third-party source files.",
+        "width": 400,
+        "height": 366,
+        "mime": "image/jpeg"
+    },
+    "5/7.jpg": {
+        "sha256": "7cc3d777c51e369b92af52580e513b417e869e65eae5b587416a9c7692237be2",
+        "source": "OpenAI ImageGen, README.md, atlas 5, cell 8",
+        "permission": "Created for inclusion in the Wirechat demo. No third-party source files.",
+        "width": 400,
+        "height": 228,
+        "mime": "image/jpeg"
+    },
+    "5/8.jpg": {
+        "sha256": "28f0b21b1c7965dfb58ea15393c4be9aeee57c23689bd64a1df5444ec48ac1f2",
+        "source": "OpenAI ImageGen, README.md, atlas 5, cell 9",
+        "permission": "Created for inclusion in the Wirechat demo. No third-party source files.",
+        "width": 400,
+        "height": 270,
+        "mime": "image/jpeg"
+    },
+    "5/motion.mp4": {
+        "sha256": "ce04c64df657ba7b4b16c79109054e27d2f0319fedfdd474f63f19ec0f5c194d",
+        "source": "Original Canvas animation from render.mjs, topic 5",
+        "permission": "Created for inclusion in the Wirechat demo. No third-party source files.",
+        "width": 640,
+        "height": 360,
+        "mime": "video/mp4"
+    },
+    "6/cover.jpg": {
+        "sha256": "2d9a065e599358f40663ca2fee769862d4e984ebd6ef633c46b5f29299afa257",
+        "source": "OpenAI ImageGen, README.md, atlas 6, cell 1",
+        "permission": "Created for inclusion in the Wirechat demo. No third-party source files.",
+        "width": 400,
+        "height": 400,
+        "mime": "image/jpeg"
+    },
+    "6/1.jpg": {
+        "sha256": "645613d54824687bd3dddb134eb1f534ea387ca275bb73f24d6b68e64f20070c",
+        "source": "OpenAI ImageGen, README.md, atlas 6, cell 2",
+        "permission": "Created for inclusion in the Wirechat demo. No third-party source files.",
+        "width": 312,
+        "height": 400,
+        "mime": "image/jpeg"
+    },
+    "6/2.jpg": {
+        "sha256": "565e1d2627726166c7b384206c0440db04b60d2b204212670a96812cca3a5f6a",
+        "source": "OpenAI ImageGen, README.md, atlas 6, cell 3",
+        "permission": "Created for inclusion in the Wirechat demo. No third-party source files.",
+        "width": 342,
+        "height": 400,
+        "mime": "image/jpeg"
+    },
+    "6/3.jpg": {
+        "sha256": "e716ec65a8fa68096b0c04881009586659b2a46a59301ac5d2176be407be7001",
+        "source": "OpenAI ImageGen, README.md, atlas 6, cell 4",
+        "permission": "Created for inclusion in the Wirechat demo. No third-party source files.",
+        "width": 300,
+        "height": 400,
+        "mime": "image/jpeg"
+    },
+    "6/4.jpg": {
+        "sha256": "bd3583421f674f7bfa43e844856cf6f66181106572db03ecbfc79e4d560f6d38",
+        "source": "OpenAI ImageGen, README.md, supplement, cell 4",
+        "permission": "Created for inclusion in the Wirechat demo. No third-party source files.",
+        "width": 390,
+        "height": 520,
+        "mime": "image/jpeg"
+    },
+    "6/5.jpg": {
+        "sha256": "7e0eec81dba23cc0b20a800dddf0714e9d177aefbef099aeade3bf3ba9d847e1",
+        "source": "OpenAI ImageGen, README.md, atlas 6, cell 6",
+        "permission": "Created for inclusion in the Wirechat demo. No third-party source files.",
+        "width": 360,
+        "height": 400,
+        "mime": "image/jpeg"
+    },
+    "6/6.jpg": {
+        "sha256": "46bb97231d4b5c4ff3b87d952ba361d6d525b3dc1d41a4e57983733b1def4817",
+        "source": "OpenAI ImageGen, README.md, atlas 6, cell 7",
+        "permission": "Created for inclusion in the Wirechat demo. No third-party source files.",
+        "width": 310,
+        "height": 400,
+        "mime": "image/jpeg"
+    },
+    "6/7.jpg": {
+        "sha256": "93261c6133144cdbf81c808e2f2d979090d1531fa61feae207e299a4f4bfba64",
+        "source": "OpenAI ImageGen, README.md, atlas 6, cell 8",
+        "permission": "Created for inclusion in the Wirechat demo. No third-party source files.",
+        "width": 400,
+        "height": 300,
+        "mime": "image/jpeg"
+    },
+    "6/8.jpg": {
+        "sha256": "3eb4974d1cb5669079172478e1f64acf0980c641651741a0ea329ad87c526639",
+        "source": "OpenAI ImageGen, README.md, atlas 6, cell 9",
+        "permission": "Created for inclusion in the Wirechat demo. No third-party source files.",
+        "width": 400,
+        "height": 232,
+        "mime": "image/jpeg"
+    },
+    "6/motion.mp4": {
+        "sha256": "c96b6482d0e62e2deb689140d6f75cc6d42d64b5f2c4336e7ae054e796b96ee5",
+        "source": "Original Canvas animation from render.mjs, topic 6",
+        "permission": "Created for inclusion in the Wirechat demo. No third-party source files.",
+        "width": 640,
+        "height": 360,
+        "mime": "video/mp4"
+    },
+    "7/cover.jpg": {
+        "sha256": "45591d589a66cd63f5921b975efe3e0bc2f0f24d2e3fea8e5ce4a486d0c76164",
+        "source": "OpenAI ImageGen, README.md, atlas 7, cell 1",
+        "permission": "Created for inclusion in the Wirechat demo. No third-party source files.",
+        "width": 400,
+        "height": 400,
+        "mime": "image/jpeg"
+    },
+    "7/1.jpg": {
+        "sha256": "a11a06f56efc8d575a3b90426156bf363de7bf7382c8988e0880d349483dfd67",
+        "source": "OpenAI ImageGen, README.md, atlas 7, cell 2",
+        "permission": "Created for inclusion in the Wirechat demo. No third-party source files.",
+        "width": 400,
+        "height": 250,
+        "mime": "image/jpeg"
+    },
+    "7/2.jpg": {
+        "sha256": "2ba3eda8fe9bdaa02f53d955e95175e1ed45a426dd3f94acdee5a7591af40edf",
+        "source": "OpenAI ImageGen, README.md, atlas 7, cell 3",
+        "permission": "Created for inclusion in the Wirechat demo. No third-party source files.",
+        "width": 259,
+        "height": 400,
+        "mime": "image/jpeg"
+    },
+    "7/3.jpg": {
+        "sha256": "c92b246593798226a7d9cc4842f7836f18618b6fcfa62abe04dc070ba9bd3304",
+        "source": "OpenAI ImageGen, README.md, atlas 7, cell 4",
+        "permission": "Created for inclusion in the Wirechat demo. No third-party source files.",
+        "width": 400,
+        "height": 300,
+        "mime": "image/jpeg"
+    },
+    "7/4.jpg": {
+        "sha256": "16f784a3236f6f878005a745e09826433572173f22846f7d8de9717071fccbc3",
+        "source": "OpenAI ImageGen, README.md, atlas 7, cell 5",
+        "permission": "Created for inclusion in the Wirechat demo. No third-party source files.",
+        "width": 400,
+        "height": 228,
+        "mime": "image/jpeg"
+    },
+    "7/5.jpg": {
+        "sha256": "c39b74f59e2470f797895feb13c1e782a94a10fa78ff3c55c0cdcc4caa5f6d6f",
+        "source": "OpenAI ImageGen, README.md, atlas 7, cell 6",
+        "permission": "Created for inclusion in the Wirechat demo. No third-party source files.",
+        "width": 300,
+        "height": 400,
+        "mime": "image/jpeg"
+    },
+    "7/6.jpg": {
+        "sha256": "fd342931007f825c9ae507458d4a1f17e83557f2084a27148de3b0557a563ebe",
+        "source": "OpenAI ImageGen, README.md, atlas 7, cell 7",
+        "permission": "Created for inclusion in the Wirechat demo. No third-party source files.",
+        "width": 291,
+        "height": 400,
+        "mime": "image/jpeg"
+    },
+    "7/7.jpg": {
+        "sha256": "8096846aa575449034474e2a4cd36c4c6b0317761bbdd25136775fdfdd5c13e3",
+        "source": "OpenAI ImageGen, README.md, atlas 7, cell 8",
+        "permission": "Created for inclusion in the Wirechat demo. No third-party source files.",
+        "width": 400,
+        "height": 261,
+        "mime": "image/jpeg"
+    },
+    "7/8.jpg": {
+        "sha256": "68bbd604da62b5c1bb0a27d0752e7ec09db53323e7f1f506658dac0cba50c6c6",
+        "source": "OpenAI ImageGen, README.md, atlas 7, cell 9",
+        "permission": "Created for inclusion in the Wirechat demo. No third-party source files.",
+        "width": 262,
+        "height": 400,
+        "mime": "image/jpeg"
+    },
+    "7/motion.mp4": {
+        "sha256": "ab4934cd1ee315e9c921abad402561bfe282cc2a0cf115c9d263e8faa4d5fc93",
+        "source": "Original Canvas animation from render.mjs, topic 7",
+        "permission": "Created for inclusion in the Wirechat demo. No third-party source files.",
+        "width": 640,
+        "height": 360,
+        "mime": "video/mp4"
+    },
+    "8/cover.jpg": {
+        "sha256": "5953bcf40024132dfcebca510e11b6e70ea69280440eb08a862548b63fbfcce2",
+        "source": "OpenAI ImageGen, README.md, atlas 8, cell 1",
+        "permission": "Created for inclusion in the Wirechat demo. No third-party source files.",
+        "width": 400,
+        "height": 400,
+        "mime": "image/jpeg"
+    },
+    "8/1.jpg": {
+        "sha256": "5ba9f3061b34664e8a9704cbe8df128c6ef3d124cadd533a17a89254ff4c06dc",
+        "source": "OpenAI ImageGen, README.md, atlas 8, cell 2",
+        "permission": "Created for inclusion in the Wirechat demo. No third-party source files.",
+        "width": 400,
+        "height": 400,
+        "mime": "image/jpeg"
+    },
+    "8/2.jpg": {
+        "sha256": "63c9832e10765f0e9f4a8993d82bf4d4dacd8144fd1d271c687197407ffc825e",
+        "source": "OpenAI ImageGen, README.md, atlas 8, cell 3",
+        "permission": "Created for inclusion in the Wirechat demo. No third-party source files.",
+        "width": 400,
+        "height": 400,
+        "mime": "image/jpeg"
+    },
+    "8/3.jpg": {
+        "sha256": "6b200128782cf323bf3e29b15ff671333abbd4748e6f567d4498328522ed185e",
+        "source": "OpenAI ImageGen, README.md, atlas 8, cell 4",
+        "permission": "Created for inclusion in the Wirechat demo. No third-party source files.",
+        "width": 331,
+        "height": 400,
+        "mime": "image/jpeg"
+    },
+    "8/4.jpg": {
+        "sha256": "3669b5fe4867236fadca0c4b14de4ddbfda77286502129e9c26bd90bed0eb6a2",
+        "source": "OpenAI ImageGen, README.md, atlas 8, cell 5",
+        "permission": "Created for inclusion in the Wirechat demo. No third-party source files.",
+        "width": 400,
+        "height": 360,
+        "mime": "image/jpeg"
+    },
+    "8/5.jpg": {
+        "sha256": "bf9668008fa435d43ad8402823c580672ee029e3cd617c465a4d431bd7d50fc3",
+        "source": "OpenAI ImageGen, README.md, atlas 8, cell 6",
+        "permission": "Created for inclusion in the Wirechat demo. No third-party source files.",
+        "width": 400,
+        "height": 337,
+        "mime": "image/jpeg"
+    },
+    "8/6.jpg": {
+        "sha256": "9186a3a7ae505dd426aca71e13e415d8396946d64bd4ae28d18f2fde31f4e49c",
+        "source": "OpenAI ImageGen, README.md, atlas 8, cell 7",
+        "permission": "Created for inclusion in the Wirechat demo. No third-party source files.",
+        "width": 400,
+        "height": 400,
+        "mime": "image/jpeg"
+    },
+    "8/7.jpg": {
+        "sha256": "2ebfb91034f3f516369bc21d34cba8ecdd3ff41381e8558bc5404bfba78113a8",
+        "source": "OpenAI ImageGen, README.md, atlas 8, cell 8",
+        "permission": "Created for inclusion in the Wirechat demo. No third-party source files.",
+        "width": 291,
+        "height": 400,
+        "mime": "image/jpeg"
+    },
+    "8/8.jpg": {
+        "sha256": "ed4370f3f24296f47435246e4031312de9a84f150521b8ee439aad4704e09934",
+        "source": "OpenAI ImageGen, README.md, atlas 8, cell 9",
+        "permission": "Created for inclusion in the Wirechat demo. No third-party source files.",
+        "width": 400,
+        "height": 322,
+        "mime": "image/jpeg"
+    },
+    "8/motion.mp4": {
+        "sha256": "df4af795523d6830883947ae503c18a73226dc827f222d076f584b3bcd77617d",
+        "source": "Original Canvas animation from render.mjs, topic 8",
+        "permission": "Created for inclusion in the Wirechat demo. No third-party source files.",
+        "width": 640,
+        "height": 360,
+        "mime": "video/mp4"
+    },
+    "9/cover.jpg": {
+        "sha256": "14df1bbe9ae02fbf4101f1c2945898530f401a0c4cf758323406553e86ca2655",
+        "source": "OpenAI ImageGen, README.md, atlas 9, cell 1",
+        "permission": "Created for inclusion in the Wirechat demo. No third-party source files.",
+        "width": 400,
+        "height": 400,
+        "mime": "image/jpeg"
+    },
+    "9/1.jpg": {
+        "sha256": "8fd4959c55245edc39e5a24862fa5b237ac330e5807e74f73a8a001980f3bae3",
+        "source": "OpenAI ImageGen, README.md, atlas 9, cell 2",
+        "permission": "Created for inclusion in the Wirechat demo. No third-party source files.",
+        "width": 400,
+        "height": 276,
+        "mime": "image/jpeg"
+    },
+    "9/2.jpg": {
+        "sha256": "770cefe50b146ddabb52ffed8620e15b41a4bd2f2b6f9262a9d23307e18c574a",
+        "source": "OpenAI ImageGen, README.md, atlas 9, cell 3",
+        "permission": "Created for inclusion in the Wirechat demo. No third-party source files.",
+        "width": 400,
+        "height": 230,
+        "mime": "image/jpeg"
+    },
+    "9/3.jpg": {
+        "sha256": "0b4cbd124722b4adf0c4eaf78d176e1067a47e8db3a97d3dc508008986e3dcd1",
+        "source": "OpenAI ImageGen, README.md, atlas 9, cell 4",
+        "permission": "Created for inclusion in the Wirechat demo. No third-party source files.",
+        "width": 400,
+        "height": 300,
+        "mime": "image/jpeg"
+    },
+    "9/4.jpg": {
+        "sha256": "1037c7abe903e2480c094cfb0414947ecafaa0d770756a45b2c3a8e10b15e01b",
+        "source": "OpenAI ImageGen, README.md, atlas 9, cell 5",
+        "permission": "Created for inclusion in the Wirechat demo. No third-party source files.",
+        "width": 400,
+        "height": 359,
+        "mime": "image/jpeg"
+    },
+    "9/5.jpg": {
+        "sha256": "621b5a240e4b3877e1eb1eb4b18d9eaab90e6b3b6b00e7a002059f1726cba769",
+        "source": "OpenAI ImageGen, README.md, atlas 9, cell 6",
+        "permission": "Created for inclusion in the Wirechat demo. No third-party source files.",
+        "width": 332,
+        "height": 400,
+        "mime": "image/jpeg"
+    },
+    "9/6.jpg": {
+        "sha256": "ab01d50f3028dda5186307c8a40c4f3f69d474937770ce351d5a6f8ddc00abd6",
+        "source": "OpenAI ImageGen, README.md, atlas 9, cell 7",
+        "permission": "Created for inclusion in the Wirechat demo. No third-party source files.",
+        "width": 400,
+        "height": 400,
+        "mime": "image/jpeg"
+    },
+    "9/7.jpg": {
+        "sha256": "e6038fc384244e57cfa3575c6053cc1e54e8285d9ab884f524569716aac364f7",
+        "source": "OpenAI ImageGen, README.md, atlas 9, cell 8",
+        "permission": "Created for inclusion in the Wirechat demo. No third-party source files.",
+        "width": 400,
+        "height": 324,
+        "mime": "image/jpeg"
+    },
+    "9/8.jpg": {
+        "sha256": "5a708448c2c59a1aec950d183693d9c4e7f6be601a1b3e978526059d579ce2c5",
+        "source": "OpenAI ImageGen, README.md, atlas 9, cell 9",
+        "permission": "Created for inclusion in the Wirechat demo. No third-party source files.",
+        "width": 308,
+        "height": 400,
+        "mime": "image/jpeg"
+    },
+    "9/motion.mp4": {
+        "sha256": "71afa6fd471a3ea42248538eef5cf5dc32d19da8dbbdda896a259fd10cf1cd6c",
+        "source": "Original Canvas animation from render.mjs, topic 9",
+        "permission": "Created for inclusion in the Wirechat demo. No third-party source files.",
+        "width": 640,
+        "height": 360,
+        "mime": "video/mp4"
+    },
+    "10/cover.jpg": {
+        "sha256": "5bb4587d32dd6063b7edb721255a35444e9cd78c3e5bdf8c980a68ed48bf9e04",
+        "source": "OpenAI ImageGen, README.md, atlas 10, cell 1",
+        "permission": "Created for inclusion in the Wirechat demo. No third-party source files.",
+        "width": 400,
+        "height": 400,
+        "mime": "image/jpeg"
+    },
+    "10/1.jpg": {
+        "sha256": "67bc306a71d983d816153037cf7c44688fa524779e2feb155b4e779e995f57c6",
+        "source": "OpenAI ImageGen, README.md, supplement, cell 1",
+        "permission": "Created for inclusion in the Wirechat demo. No third-party source files.",
+        "width": 430,
+        "height": 560,
+        "mime": "image/jpeg"
+    },
+    "10/2.jpg": {
+        "sha256": "a740f1c1b027446c41a09bd7826f89998528a287a767fffa4416e486c9794f55",
+        "source": "OpenAI ImageGen, README.md, supplement, cell 2",
+        "permission": "Created for inclusion in the Wirechat demo. No third-party source files.",
+        "width": 606,
+        "height": 400,
+        "mime": "image/jpeg"
+    },
+    "10/3.jpg": {
+        "sha256": "55a1d20ce7ac78684a9d7f0e1a0f63dc811c2df515351a359f46a0ccd66be7e5",
+        "source": "OpenAI ImageGen, README.md, atlas 10, cell 4",
+        "permission": "Created for inclusion in the Wirechat demo. No third-party source files.",
+        "width": 400,
+        "height": 351,
+        "mime": "image/jpeg"
+    },
+    "10/4.jpg": {
+        "sha256": "2d666e7e548c5a44cded6caedc7231b3e6e12ab8cf823f0e974770181631f7fa",
+        "source": "OpenAI ImageGen, README.md, atlas 10, cell 5",
+        "permission": "Created for inclusion in the Wirechat demo. No third-party source files.",
+        "width": 400,
+        "height": 246,
+        "mime": "image/jpeg"
+    },
+    "10/5.jpg": {
+        "sha256": "a39966d230d9b73170b87d5fff6cc335e02966060d9ae2752cece6f401b290b3",
+        "source": "OpenAI ImageGen, README.md, atlas 10, cell 6",
+        "permission": "Created for inclusion in the Wirechat demo. No third-party source files.",
+        "width": 400,
+        "height": 315,
+        "mime": "image/jpeg"
+    },
+    "10/6.jpg": {
+        "sha256": "3a4d67cf7c9ac042392f3e37147841f655519c32af20f3c77498512894eb0a60",
+        "source": "OpenAI ImageGen, README.md, atlas 10, cell 7",
+        "permission": "Created for inclusion in the Wirechat demo. No third-party source files.",
+        "width": 269,
+        "height": 400,
+        "mime": "image/jpeg"
+    },
+    "10/7.jpg": {
+        "sha256": "39fbca9f32e847637cff1168f14ca540d30b5166c7c0857dc3f6af645492e2de",
+        "source": "OpenAI ImageGen, README.md, supplement, cell 3",
+        "permission": "Created for inclusion in the Wirechat demo. No third-party source files.",
+        "width": 350,
+        "height": 586,
+        "mime": "image/jpeg"
+    },
+    "10/8.jpg": {
+        "sha256": "a73c776a897924d8ed0aea0e5337bd05fbc9754aaa0146aa3721924ba1fcfd88",
+        "source": "OpenAI ImageGen, README.md, atlas 10, cell 9",
+        "permission": "Created for inclusion in the Wirechat demo. No third-party source files.",
+        "width": 400,
+        "height": 376,
+        "mime": "image/jpeg"
+    },
+    "10/motion.mp4": {
+        "sha256": "f8c052fb61e74877961120c23db997ac0fe9b4979f461a5afb04b0229f81fac4",
+        "source": "Original Canvas animation from render.mjs, topic 10",
+        "permission": "Created for inclusion in the Wirechat demo. No third-party source files.",
+        "width": 640,
+        "height": 360,
+        "mime": "video/mp4"
+    }
+}

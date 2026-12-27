@@ -1,0 +1,52 @@
+<?php
+
+return [
+    'status' => [
+        'online' => 'online',
+        'just_now' => 'ultimo accesso proprio ora',
+        'minutes_ago' => 'ultimo accesso :count minuto fa|ultimo accesso :count minuti fa',
+        'hours_ago' => 'ultimo accesso :count ora fa|ultimo accesso :count ore fa',
+        'today_at' => 'ultimo accesso oggi alle :time',
+        'yesterday_at' => 'ultimo accesso ieri alle :time',
+        'on_date' => 'ultimo accesso il :date',
+        'recently' => 'ultimo accesso di recente',
+        'within_week' => 'ultimo accesso questa settimana',
+        'within_month' => 'ultimo accesso questo mese',
+        'long_ago' => 'ultimo accesso molto tempo fa',
+    ],
+    'group' => [
+        'members' => ':count membro|:count membri',
+        'online' => ':count online|:count online',
+    ],
+    'actions' => [
+        'typing' => 'sta scrivendo',
+        'voice' => 'registra un messaggio vocale',
+        'video' => 'registra un videomessaggio',
+        'photo' => 'invia una foto',
+        'video_upload' => 'invia un video',
+        'file' => 'invia un file',
+    ],
+    'named' => [
+        'typing' => ':name sta scrivendo',
+        'voice' => ':name registra un messaggio vocale',
+        'video' => ':name registra un videomessaggio',
+        'photo' => ':name invia una foto',
+        'video_upload' => ':name invia un video',
+        'file' => ':name invia un file',
+    ],
+    'many' => ':count persona sta scrivendo|:count persone stanno scrivendo',
+    'settings' => [
+        'heading' => 'Ultimo accesso e online',
+        'description' => 'Chi può vedere quando sei stato online. Se lo nascondi a qualcuno, anche tu vedi solo uno stato approssimativo di quella persona.',
+        'everybody' => 'Tutti',
+        'contacts' => 'I miei contatti',
+        'nobody' => 'Nessuno',
+        'contacts_hint' => 'I contatti sono le persone nella cui chat privata hai scritto o la cui richiesta hai accettato.',
+        'always' => 'Condividi sempre con',
+        'never' => 'Non condividere mai con',
+        'exceptions_hint' => 'Queste eccezioni prevalgono sulla scelta qui sopra.',
+        'search' => 'Cerca persone',
+        'remove' => 'Rimuovi',
+        'no_results' => 'Nessuno trovato',
+    ],
+];

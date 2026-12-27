@@ -83,7 +83,6 @@ class Permissions extends ModalComponent
 
                 $participant = $this->conversation->participants()
                     ->whereParticipantable($user)
-                    ->lockForUpdate()
                     ->first();
 
                 $this->group = Wirechat::groupModelClass()::query()->where('conversation_id', $this->conversation->getKey())->firstOrFail();

@@ -1,7 +1,7 @@
 const chatClients = new Map();
 
 self.addEventListener('message', event => {
-    if (event.data?.type === 'REGISTER_CHAT') {
+    if (event.data?.type === 'REGISTER_CHAT' && event.source?.id && event.data.tag) {
         chatClients.set(event.source.id, event.data.tag);
     }
 
@@ -30,24 +30,26 @@ self.addEventListener('notificationclick', event => {
         const targetTab = event.notification.data.tab;
 
         event.waitUntil(
-            clients.matchAll({ type: 'window', includeUncontrolled: true }).then(async clientList => {
-                for (const client of clientList) {
-                    if (chatClients.get(client.id) === targetTab) {
-                        // Case 1: Same URL → focus
-                        if (client.url === targetUrl && 'focus' in client) {
-                            return client.focus();
-                        }
-                        // Case 2: Different URL → navigate then focus
-                        if ('navigate' in client) {
-                            return client.navigate(targetUrl).then(() => client.focus());
-                        }
-                    }
+            clients.matchAll({ type: 'window', includeUncontrolled: true }).then(async windows => {
+                const active = new Set(windows.map(client => client.id));
+                for (const id of chatClients.keys()) {
+                    if (!active.has(id)) chatClients.delete(id);
                 }
 
-                // Case 3: No matching client → open new window
-                if (clients.openWindow) {
-                    return clients.openWindow(targetUrl);
+                // A restarted worker loses the registrations. Only reuse an
+                // unregistered window when it is already on this exact URL.
+                const panel = windows.filter(client => chatClients.get(client.id) === targetTab);
+                const exact = client => client.url === targetUrl && 'focus' in client;
+                const open = panel.find(exact) ?? windows.find(client => !chatClients.has(client.id) && exact(client));
+                if (open) return open.focus();
+
+                const other = panel.find(client => 'navigate' in client);
+                if (other) {
+                    const destination = await other.navigate(targetUrl);
+                    return destination?.focus();
                 }
+
+                return clients.openWindow?.(targetUrl);
             })
         );
     }

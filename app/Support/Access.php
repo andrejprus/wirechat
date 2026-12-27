@@ -5,6 +5,7 @@ namespace Wirechat\Wirechat\Support;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Gate;
+use WeakMap;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Group;
@@ -20,6 +21,9 @@ use Wirechat\Wirechat\Panel;
  */
 class Access
 {
+    /** @var WeakMap<Conversation, Model|Authenticatable>|null */
+    private static ?WeakMap $checkingMember = null;
+
     public static function createChats(Model|Authenticatable|null $user): bool
     {
         return $user !== null
@@ -55,7 +59,36 @@ class Access
     public static function conversation(Model|Authenticatable|null $user, string $ability, Conversation $conversation, ?Participant $participant = null, mixed ...$arguments): bool
     {
         return static::isMember($user, $conversation, $participant)
+            && ($ability !== 'viewChat' || self::allowsMember($user, $conversation))
             && static::inspect($user, $ability, $conversation, Wirechat::conversationPolicyClass(), $arguments);
+    }
+
+    /**
+     * The host's conversation rule can call belongsToConversation again. Reuse
+     * only the membership just checked for these two instances, never a policy
+     * result. Nested calls restore the outer check, including on exceptions.
+     */
+    private static function allowsMember(Model|Authenticatable $user, Conversation $conversation): bool
+    {
+        self::$checkingMember ??= new WeakMap;
+        $previous = self::$checkingMember[$conversation] ?? null;
+        self::$checkingMember[$conversation] = $user;
+
+        try {
+            return $user->canAccessConversation($conversation);
+        } finally {
+            if ($previous === null) {
+                unset(self::$checkingMember[$conversation]);
+            } else {
+                self::$checkingMember[$conversation] = $previous;
+            }
+        }
+    }
+
+    /** @internal */
+    public static function checkingMember(Model|Authenticatable $user, Conversation $conversation): bool
+    {
+        return (self::$checkingMember[$conversation] ?? null) === $user;
     }
 
     public static function group(Model|Authenticatable|null $user, string $ability, ?Group $group, ?Participant $participant = null): bool
@@ -63,7 +96,7 @@ class Access
         $conversation = $group?->conversation;
 
         return $conversation !== null
-            && static::isMember($user, $conversation, $participant)
+            && static::conversation($user, 'viewChat', $conversation, $participant)
             && static::inspect($user, $ability, $group, Wirechat::groupPolicyClass(), [$participant]);
     }
 

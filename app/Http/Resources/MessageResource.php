@@ -11,6 +11,37 @@ use Wirechat\Wirechat\Models\Message;
  */
 class MessageResource extends JsonResource
 {
+    private ?int $previewBudget = null;
+
+    public function asReverbPreview(int $requestBytes): self
+    {
+        // The HTTP headers, route, participant, group and notification settings
+        // share Reverb's request buffer with the encoded preview.
+        $this->previewBudget = max(intdiv($requestBytes, 2), $requestBytes - 4096);
+
+        return $this;
+    }
+
+    private function serializedBody(): ?string
+    {
+        $body = $this->body;
+        // Even a control byte expands to at most seven bytes after both encodings.
+        if ($body === null || $this->previewBudget === null || strlen($body) * 7 + 6 <= $this->previewBudget) {
+            return $body;
+        }
+
+        // The Pusher client nests a JSON string inside the JSON event envelope.
+        $encoded = json_encode(json_encode($body, JSON_THROW_ON_ERROR), JSON_THROW_ON_ERROR);
+        if (strlen($encoded) <= $this->previewBudget) {
+            return $body;
+        }
+
+        // One non-BMP character can use two escaped UTF-16 code units (14 bytes).
+        $length = min(160, intdiv($this->previewBudget, 14) - 1);
+
+        return $length > 0 ? mb_substr($body, 0, $length).'…' : '';
+    }
+
     /**
      * Transform the resource into an array.
      *
@@ -22,7 +53,7 @@ class MessageResource extends JsonResource
         return [
             'id' => $this->id,
             'conversation_id' => $this->conversation_id,
-            'body' => $this->body,
+            'body' => $this->serializedBody(),
             'type' => $this->type,
             'conversation' => $this->when($this->conversation !== null, fn () => new ConversationResource($this->conversation)),
             'user' => $this->when($this->user, fn () => new WirechatUserResource($this->user)),

@@ -176,10 +176,10 @@ class MessageRequest extends Model
     public function reservePendingMessages(int $count, int $limit): bool
     {
         return $this->getConnection()->transaction(function () use ($count, $limit): bool {
-            // Writing first takes the row (or SQLite write) lock before reading.
+            // Writing first reserves the SQLite write lock before reading.
             $this->newQuery()->whereKey($this->getKey())->update([$this->getUpdatedAtColumn() => now()]);
 
-            $request = $this->newQuery()->whereKey($this->getKey())->lockForUpdate()->first();
+            $request = $this->newQuery()->whereKey($this->getKey())->useWritePdo()->first();
 
             if (! $request) {
                 return true;
@@ -204,7 +204,7 @@ class MessageRequest extends Model
             // Writing first, as in reservePendingMessages(), so that no other count is lost.
             $this->newQuery()->whereKey($this->getKey())->update([$this->getUpdatedAtColumn() => now()]);
 
-            $request = $this->newQuery()->whereKey($this->getKey())->lockForUpdate()->first();
+            $request = $this->newQuery()->whereKey($this->getKey())->useWritePdo()->first();
 
             $request?->forceFill(['typed_data' => $request->typed_data->withPendingMessages(
                 max(0, $request->typed_data->pendingMessages() - $count),

@@ -1,0 +1,52 @@
+<?php
+
+return [
+    'status' => [
+        'online' => 'paikalla',
+        'just_now' => 'nähty juuri äsken',
+        'minutes_ago' => 'nähty :count minuutti sitten|nähty :count minuuttia sitten',
+        'hours_ago' => 'nähty :count tunti sitten|nähty :count tuntia sitten',
+        'today_at' => 'nähty tänään klo :time',
+        'yesterday_at' => 'nähty eilen klo :time',
+        'on_date' => 'nähty :date',
+        'recently' => 'nähty äskettäin',
+        'within_week' => 'nähty viikon sisällä',
+        'within_month' => 'nähty kuukauden sisällä',
+        'long_ago' => 'nähty kauan sitten',
+    ],
+    'group' => [
+        'members' => ':count jäsen|:count jäsentä',
+        'online' => ':count paikalla|:count paikalla',
+    ],
+    'actions' => [
+        'typing' => 'kirjoittaa',
+        'voice' => 'nauhoittaa ääniviestiä',
+        'video' => 'kuvaa videoviestiä',
+        'photo' => 'lähettää kuvaa',
+        'video_upload' => 'lähettää videota',
+        'file' => 'lähettää tiedostoa',
+    ],
+    'named' => [
+        'typing' => ':name kirjoittaa',
+        'voice' => ':name nauhoittaa ääniviestiä',
+        'video' => ':name kuvaa videoviestiä',
+        'photo' => ':name lähettää kuvaa',
+        'video_upload' => ':name lähettää videota',
+        'file' => ':name lähettää tiedostoa',
+    ],
+    'many' => ':count henkilö kirjoittaa|:count henkilöä kirjoittaa',
+    'settings' => [
+        'heading' => 'Viimeksi paikalla',
+        'description' => 'Kuka näkee, milloin olit paikalla. Jos piilotat sen joltakulta, näet hänestäkin vain likimääräisen tilan.',
+        'everybody' => 'Kaikki',
+        'contacts' => 'Yhteystietoni',
+        'nobody' => 'Ei kukaan',
+        'contacts_hint' => 'Yhteystietoja ovat henkilöt, joiden yksityiskeskusteluun olet kirjoittanut tai joiden pyynnön olet hyväksynyt.',
+        'always' => 'Jaa aina näille',
+        'never' => 'Älä koskaan jaa näille',
+        'exceptions_hint' => 'Nämä poikkeukset menevät yllä olevan valinnan edelle.',
+        'search' => 'Hae henkilöitä',
+        'remove' => 'Poista',
+        'no_results' => 'Ketään ei löytynyt',
+    ],
+];

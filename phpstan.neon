@@ -8,6 +8,10 @@ parameters:
     paths:
         - app/
 
+    databaseMigrationsPath:
+        - database/app-migrations
+        - database/migrations
+
     excludePaths:
         - app/views/
 

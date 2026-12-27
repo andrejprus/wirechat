@@ -382,28 +382,12 @@ class Message extends Model
      */
     public function ownedBy($user): bool
     {
-        if (! $user || ! ($user instanceof Model)) {
-            return false;
-        }
-
-        if (! $this->participant) {
-            return false;
-        }
-
-        return $this->participant->participantable_type === $user->getMorphClass()
-            && $this->participant->participantable_id == $user->getKey();
+        return $user instanceof Model && $this->participant?->isParticipantable($user) === true;
     }
 
     public function belongsToAuth(): bool
     {
-        $user = auth()->user();
-
-        if (! $user || ! $this->participant) {
-            return false;
-        }
-
-        return $this->participant->participantable_type === $user->getMorphClass()
-            && $this->participant->participantable_id == $user->getKey();
+        return $this->ownedBy(auth()->user());
     }
 
     /** @return BelongsTo<Message, $this> */
@@ -462,12 +446,15 @@ class Message extends Model
 
         abort_unless($actorParticipant != null, 403, __('wirechat::errors.you_not_in_conversation'));
 
-        // Create an action with PARTICIPANT as actor
-        $this->actions()->create([
-            'actor_id' => $actorParticipant->getKey(),       // unsignedBigInteger
-            'actor_type' => $actorParticipant->getMorphClass(), // respects morph map
+        $action = $this->actions()->create([
+            'actor_id' => $actorParticipant->getKey(),
+            'actor_type' => $actorParticipant->getMorphClass(),
             'type' => Actions::DELETE,
         ]);
+
+        if (! $action->exists) {
+            return false;
+        }
 
         // If it's a private conversation (only 2 participants), check if both deleted the message.
         // While a request is pending the recipient is not a participant yet and has not deleted anything.

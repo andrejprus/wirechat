@@ -109,6 +109,7 @@ return [
                     'description' => 'Spela upp ett ljud och vibrera vid nya aviseringar.',
                 ],
             ],
+            'allow_browser' => 'Tillåt aviseringar i den här webbläsaren',
             'preview_disabled' => [
                 'private_title' => 'Nytt meddelande',
                 'private_body' => ':sender har skickat ett meddelande till dig',

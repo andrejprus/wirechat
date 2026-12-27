@@ -10,8 +10,10 @@ use Wirechat\Wirechat\Livewire\Concerns\ModalComponent;
 use Wirechat\Wirechat\Livewire\Concerns\RateLimitsActions;
 use Wirechat\Wirechat\Livewire\Concerns\ReauthorizesDialog;
 use Wirechat\Wirechat\Livewire\Concerns\ResolvesPanelSearchResults;
+use Wirechat\Wirechat\Livewire\Concerns\ShowsPresence;
 use Wirechat\Wirechat\Livewire\Concerns\Widget;
 use Wirechat\Wirechat\Panel;
+use Wirechat\Wirechat\Queries\PresenceAudience;
 use Wirechat\Wirechat\Support\Access;
 use Wirechat\Wirechat\Support\Enums\ToastType;
 
@@ -21,6 +23,7 @@ class Chat extends ModalComponent
     use RateLimitsActions;
     use ReauthorizesDialog;
     use ResolvesPanelSearchResults;
+    use ShowsPresence;
     use Widget;
 
     #[Locked]
@@ -54,7 +57,12 @@ class Chat extends ModalComponent
         if (blank($this->search)) {
             $this->users = [];
         } else {
-            $this->users = WirechatUserResource::collection($this->messageableSearchResultModels())->resolve();
+            $models = $this->messageableSearchResultModels();
+            $statuses = $this->presenceStatuses($models);
+            $this->users = $models->map(fn (Model $model): array => array_merge(
+                (new WirechatUserResource($model))->resolve(),
+                ['presence' => $statuses[PresenceAudience::key($model)] ?? null],
+            ))->all();
         }
     }
 

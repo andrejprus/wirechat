@@ -2,7 +2,7 @@
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    @include('app::layouts.app-shell')
     <meta name="referrer" content="same-origin">
     <title>{{ $title }} - {{ config('app.name') }}</title>
     <link rel="icon" type="image/svg+xml" href="/brand/favicon.svg">
@@ -13,7 +13,7 @@
     @wirechatStyles(panel: 'test')
 </head>
 <body class="bg-zinc-50 font-sans text-zinc-900 antialiased dark:bg-zinc-900 dark:text-zinc-100">
-    <main class="flex min-h-dvh items-center justify-center px-4 py-8">
+    <main data-app-auth class="flex min-h-dvh items-center justify-center px-4 py-8">
         <div class="w-full max-w-sm">
             <img src="/brand/logo.svg" alt="" width="56" height="56" class="mx-auto mb-3 size-14 dark:hidden">
             <img src="/brand/logo-dark.svg" alt="" width="56" height="56" class="mx-auto mb-3 hidden size-14 dark:block">

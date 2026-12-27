@@ -42,6 +42,7 @@ return [
     'back' => 'Înapoi la autentificare',
     'show_password' => 'Arată parola',
     'logout' => 'Deconectează-te',
+    'signed_in_as' => 'Conectat ca',
     'chat_appearance' => [
         'heading' => 'Setări de chat',
         'text_size' => 'Dimensiunea textului',

@@ -2,8 +2,13 @@
 
 namespace App\Providers\Wirechat;
 
+use App\Http\Middleware\WelcomeChatMember;
+use App\Models\User;
 use App\Providers\AppServiceProvider;
+use App\Services\Account\ProfileDetails;
+use Illuminate\Support\Str;
 use Wirechat\Wirechat\Panel;
+use Wirechat\Wirechat\Support\Like;
 
 /**
  * The application's chat panel. The tests use TestPanelProvider, its base.
@@ -17,9 +22,36 @@ class ChatPanelProvider extends TestPanelProvider
         return parent::panel($panel)
             // Unverified users are sent to the verification page.
             ->middleware(['verified'])
+            ->middleware(app()->environment(['local', 'testing']) ? [WelcomeChatMember::class] : [])
+            ->searchUsersUsing(static function ($needle) {
+                $users = User::query()->where(function ($query) use ($needle): void {
+                    Like::orWhereContains($query, 'name', (string) $needle);
+                    // A whole address only: a partial match would let anyone probe for addresses.
+                    $email = Str::lower(trim((string) $needle));
+                    if (filter_var($email, FILTER_VALIDATE_EMAIL) !== false) {
+                        $query->orWhereRaw('lower(email) = ?', [$email]);
+                    }
+                    $username = ltrim((string) $needle, '@');
+                    if ($username !== '' && ProfileDetails::available()) {
+                        $query->orWhereHas('profile', static function ($profile) use ($username): void {
+                            // Keep the OR inside the correlated relationship constraint.
+                            $profile->where(fn ($field) => Like::orWhereContains($field, 'username', $username));
+                        });
+                    }
+                });
+
+                return $users->get();
+            })
             ->createChatAction()
             ->createGroupAction()
             ->attachments()
+            // 50 MB. config/livewire.php raises the temporary upload rule to match.
+            ->mediaMimes(['png', 'jpg', 'jpeg', 'gif', 'mov', 'mp4', 'webm'])
+            ->mediaMaxUploadSize(51200)
+            ->fileMaxUploadSize(51200)
+            ->voiceMessages()
+            ->videoMessages()
+            ->videoMessageMaxUploadSize(51200)
             ->emojiPicker()
             ->clearChatAction()
             ->deleteChatAction()
@@ -31,6 +63,8 @@ class ChatPanelProvider extends TestPanelProvider
             ->broadcasting(fn () => AppServiceProvider::hasBroadcaster())
             // Web push also needs the service worker of `php artisan wirechat:setup-notifications`.
             ->webPushNotifications(fn () => AppServiceProvider::hasBroadcaster() && is_file(public_path('sw.js')))
-            ->favicon('/brand/favicon.svg');
+            ->favicon('/brand/favicon.svg')
+            // The package layout with the tags that make the application installable.
+            ->layout('app::layouts.chat');
     }
 }

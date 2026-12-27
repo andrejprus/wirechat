@@ -3,8 +3,12 @@
 namespace App\Providers;
 
 use App\Broadcasting\TolerantPusherBroadcaster;
+use App\Models\User;
+use App\Services\Account\DemoHistory;
+use Illuminate\Auth\Events\Login;
 use Illuminate\Broadcasting\BroadcastManager;
 use Illuminate\Support\Facades\Broadcast;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Vite;
 use Illuminate\Support\ServiceProvider;
 use Pusher\Pusher;
@@ -77,16 +81,21 @@ class AppServiceProvider extends ServiceProvider
         // The application's Vite entry is SCSS.
         config(['wirechat.stylesheet' => 'resources/css/application.scss']);
 
-        // Livewire keeps the chat assets active but replaces preload tags on each navigation.
+        // Livewire retains the chat assets across navigation and component updates.
+        // Opening the profile editor also imports a module the page already loaded.
         Vite::usePreloadTagAttributes(static function (string $src, string $url, ?array $chunk, array $manifest): array|false {
-            if (request()->header('X-Livewire-Navigate') !== '1') {
-                return [];
-            }
-
             $entry = 'resources/js/app.js';
             $shared = ['resources/css/application.scss', $entry, ...($manifest[$entry]['imports'] ?? [])];
 
-            return in_array($src, $shared, true) ? false : [];
+            if (! in_array($src, $shared, true)) {
+                return [];
+            }
+
+            if (request()->header('X-Livewire-Navigate') === '1' || request()->hasHeader('X-Livewire')) {
+                return false;
+            }
+
+            return ['data-chat-preload' => true];
         });
 
         if (static::hasBroadcaster()) {
@@ -95,6 +104,19 @@ class AppServiceProvider extends ServiceProvider
 
         // Login, registration and password reset pages.
         $this->app->register(AuthServiceProvider::class);
+
+        if ($this->app->environment(['local', 'testing'])) {
+            User::saved(static function (User $user): void {
+                if ($user->wasRecentlyCreated || $user->wasChanged('email_verified_at')) {
+                    app(DemoHistory::class)->welcome($user);
+                }
+            });
+            Event::listen(Login::class, static function (Login $event): void {
+                if ($event->user instanceof User) {
+                    app(DemoHistory::class)->welcome($event->user);
+                }
+            });
+        }
     }
 
     /**

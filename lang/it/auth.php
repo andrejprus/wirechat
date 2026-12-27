@@ -42,6 +42,7 @@ return [
     'back' => 'Torna alla pagina di accesso',
     'show_password' => 'Mostra password',
     'logout' => 'Esci',
+    'signed_in_as' => 'Accesso effettuato come',
     'chat_appearance' => [
         'heading' => 'Impostazioni chat',
         'text_size' => 'Dimensione del testo',

@@ -46,12 +46,14 @@ return new class extends Migration
      */
     public function down(): void
     {
-        $table = Wirechat::messageModelTable();
         $schema = Schema::connection($this->getConnection());
         $connection = $schema->getConnection();
+        // An unqualified DROP can target a host's same-named temporary table.
+        [$namespace, $name] = $schema->parseSchemaAndTable(Wirechat::messageModelTable(), true);
+        $table = $namespace.'.'.$name;
 
-        if ($connection->getDriverName() !== 'sqlite' || ! $connection->scalar('pragma foreign_keys', [], false)
-            || ! $schema->hasColumn($table, 'reply_id')) {
+        if (! $connection->scalar('pragma foreign_keys', [], false)
+            || ! $connection->usingWritePdo(fn () => $schema->hasColumn($table, 'reply_id'))) {
             $schema->dropIfExists($table);
 
             return;
@@ -66,10 +68,9 @@ return new class extends Migration
         $level = $connection->transactionLevel();
         $connection->beginTransaction();
         try {
-            [$namespace, $name] = $schema->parseSchemaAndTable($table);
             $grammar = $connection->getQueryGrammar();
             $target = $grammar->wrapTable($name);
-            $prefix = $namespace === null ? '' : $grammar->wrap($namespace).'.';
+            $prefix = $grammar->wrap($namespace).'.';
             $index = 'wc_drop_replies_'.hash('xxh3', $target);
             while ($connection->scalar("select 1 from {$prefix}sqlite_master where name = ? collate nocase", [$index], false)) {
                 $index .= '_';

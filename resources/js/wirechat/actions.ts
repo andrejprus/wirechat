@@ -59,7 +59,10 @@ export function wirechatActions() {
             focusButton(event);
             openDrawer(this.$el, 'ChatDrawer', detail);
         },
-        openChatListDrawer(detail: OpenDialog) {
+        openChatListDrawer(detail: OpenDialog, options?: { focusSetting: string | null }) {
+            if (options?.focusSetting) {
+                detail = { ...detail, modalAttributes: { focusSetting: options.focusSetting } };
+            }
             openDrawer(this.$el, 'ChatListDrawer', detail);
         },
     });

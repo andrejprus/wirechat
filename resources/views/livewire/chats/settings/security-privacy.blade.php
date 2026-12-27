@@ -31,6 +31,10 @@
             </div>
         </section>
 
+        @if ($hasPresence)
+            @include('wirechat::livewire.chats.settings.partials.last-seen')
+        @endif
+
         <section class="space-y-3 text-left" aria-labelledby="{{ $this->wirechatElementId('settings-security-privacy-read-receipts-heading') }}">
             <h3 id="{{ $this->wirechatElementId('settings-security-privacy-read-receipts-heading') }}" class="px-3 text-sm font-semibold" dusk="settings-security-privacy-read-receipts-heading">
                 {{ __('wirechat::chats.settings.security_privacy.read_receipts.heading') }}

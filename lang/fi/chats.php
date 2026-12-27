@@ -109,6 +109,7 @@ return [
                     'description' => 'Käytä ääntä ja värinää uusissa ilmoituksissa.',
                 ],
             ],
+            'allow_browser' => 'Salli ilmoitukset tässä selaimessa',
             'preview_disabled' => [
                 'private_title' => 'Uusi viesti',
                 'private_body' => ':sender lähetti sinulle viestin',

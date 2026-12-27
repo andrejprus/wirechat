@@ -16,10 +16,12 @@ use Wirechat\Wirechat\Livewire\Concerns\ProtectsGroupAddPrivacy;
 use Wirechat\Wirechat\Livewire\Concerns\ReauthorizesDialog;
 use Wirechat\Wirechat\Livewire\Concerns\ResolvesPanelSearchResults;
 use Wirechat\Wirechat\Livewire\Concerns\RestoresSelectedMembers;
+use Wirechat\Wirechat\Livewire\Concerns\ShowsPresence;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Participant;
 use Wirechat\Wirechat\Panel;
 use Wirechat\Wirechat\Queries\GroupMembership;
+use Wirechat\Wirechat\Queries\PresenceAudience;
 use Wirechat\Wirechat\Support\Access;
 use Wirechat\Wirechat\Support\Enums\ToastType;
 use Wirechat\Wirechat\Support\WriteTransaction;
@@ -37,6 +39,7 @@ class AddMembers extends ModalComponent
         panelSearchModels as private queryPanelSearchModels;
     }
     use RestoresSelectedMembers;
+    use ShowsPresence;
     use WithFileUploads;
 
     #[Locked]
@@ -121,12 +124,13 @@ class AddMembers extends ModalComponent
         $records = $history
             ->keyBy(fn (Participant $participant): string => $this->participantKey($participant->participantable_type, $participant->participantable_id));
 
+        $statuses = $this->presenceStatuses($models);
         $this->users = $models
             ->map(fn (Model $model): array => $this->formatSearchResult(
                 $model,
                 $membership,
                 $records->get($this->participantKey($model->getMorphClass(), $model->getKey())),
-            ))
+            ) + ['presence' => $statuses[PresenceAudience::key($model)] ?? null])
             ->values();
 
         return $models;

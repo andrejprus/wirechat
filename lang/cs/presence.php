@@ -1,0 +1,52 @@
+<?php
+
+return [
+    'status' => [
+        'online' => 'online',
+        'just_now' => 'naposledy právě teď',
+        'minutes_ago' => 'naposledy před :count minutou|naposledy před :count minutami|naposledy před :count minutami',
+        'hours_ago' => 'naposledy před :count hodinou|naposledy před :count hodinami|naposledy před :count hodinami',
+        'today_at' => 'naposledy dnes v :time',
+        'yesterday_at' => 'naposledy včera v :time',
+        'on_date' => 'naposledy :date',
+        'recently' => 'naposledy nedávno',
+        'within_week' => 'naposledy tento týden',
+        'within_month' => 'naposledy tento měsíc',
+        'long_ago' => 'naposledy před dlouhou dobou',
+    ],
+    'group' => [
+        'members' => ':count člen|:count členové|:count členů',
+        'online' => ':count online|:count online|:count online',
+    ],
+    'actions' => [
+        'typing' => 'píše',
+        'voice' => 'nahrává hlasovou zprávu',
+        'video' => 'nahrává videozprávu',
+        'photo' => 'odesílá fotku',
+        'video_upload' => 'odesílá video',
+        'file' => 'odesílá soubor',
+    ],
+    'named' => [
+        'typing' => ':name píše',
+        'voice' => ':name nahrává hlasovou zprávu',
+        'video' => ':name nahrává videozprávu',
+        'photo' => ':name odesílá fotku',
+        'video_upload' => ':name odesílá video',
+        'file' => ':name odesílá soubor',
+    ],
+    'many' => ':count člověk píše|:count lidé píší|:count lidí píše',
+    'settings' => [
+        'heading' => 'Naposledy online',
+        'description' => 'Kdo vidí, kdy jste byli online. Pokud to před někým skryjete, uvidíte u něj také jen přibližný stav.',
+        'everybody' => 'Všichni',
+        'contacts' => 'Moje kontakty',
+        'nobody' => 'Nikdo',
+        'contacts_hint' => 'Kontakty jsou lidé, v jejichž soukromém chatu jste psali nebo jejichž žádost jste přijali.',
+        'always' => 'Vždy sdílet s',
+        'never' => 'Nikdy nesdílet s',
+        'exceptions_hint' => 'Tyto výjimky mají přednost před volbou výše.',
+        'search' => 'Hledat lidi',
+        'remove' => 'Odebrat',
+        'no_results' => 'Nikdo nenalezen',
+    ],
+];

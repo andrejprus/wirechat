@@ -3,28 +3,47 @@
 namespace App\Services\Account;
 
 use App\Models\User;
+use App\Models\UserProfile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 use RuntimeException;
+use Wirechat\Wirechat\Support\WriteTransaction;
 
 final class UpdateProfile
 {
     public static function version(User $user): string
     {
-        return hash('sha256', json_encode([$user->name, $user->getAttributes()['avatar_url'] ?? null], JSON_THROW_ON_ERROR));
+        return self::versionFor($user, ProfileDetails::available() ? $user->profile()->first() : null);
     }
 
-    public function handle(User $account, string $version, string $name, mixed $photo): void
+    public static function versionFor(User $user, ?UserProfile $profile): string
+    {
+        return hash('sha256', json_encode([$user->name, $user->getAttributes()['avatar_url'] ?? null, $profile?->getAttributes()], JSON_THROW_ON_ERROR));
+    }
+
+    public function handle(User $account, string $version, string $name, mixed $photo, ?array $details = null): void
     {
         $jpeg = $photo === null || $photo === 'remove' ? null : ProfilePhoto::encode($photo);
         $connection = $account->getConnection();
 
-        $connection->transaction(function () use ($account, $connection, $version, $name, $photo, $jpeg) {
-            $user = $account->newQuery()->lockForUpdate()->findOrFail($account->getKey());
+        WriteTransaction::run($account, function () use ($account, $connection, $version, $name, $photo, $jpeg, $details) {
+            $user = $account->newQuery()->findOrFail($account->getKey());
             abort_unless($user->hasVerifiedEmail(), 403);
 
-            if ($version !== self::version($user)) {
+            $available = ProfileDetails::available();
+            $profile = $available ? $user->profile()->first() : null;
+            if ($version !== self::versionFor($user, $profile)) {
                 throw ValidationException::withMessages(['name' => __('app::auth.photo.stale')]);
+            }
+
+            if ($details !== null && $available) {
+                $fields = ProfileDetails::validate($user, $details);
+                if ($profile !== null || array_filter($fields)) {
+                    $profile ??= $user->profile()->make();
+                    if (! $profile->fill($fields)->save()) {
+                        throw new RuntimeException('Failed to save profile details.');
+                    }
+                }
             }
 
             $user->name = $name;
@@ -51,7 +70,7 @@ final class UpdateProfile
             if (! $user->save()) {
                 throw new RuntimeException('Failed to save the profile.');
             }
-        });
+        }, attempts: 1);
 
         $account->refresh();
     }

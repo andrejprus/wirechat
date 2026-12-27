@@ -1,7 +1,16 @@
 <div
     x-ref="main-chat-body"
+    @if ($usesHistoryViewport)
+        role="region" aria-label="{{ $historyLabel }}" tabindex="0"
+        data-wc-history-viewport="30"
+        data-wc-history-limit="{{ $historyWindowLimit ?? 0 }}"
+    @endif
     @unless ($this->isWidget()) data-wc-chat-history @endunless
     x-data="wirechatHistory($el, $wire)"
+    @pointerdown="pressMessage($event)"
+    @contextmenu="messageMenu($event)"
+    @click.capture="afterMessagePress($event)"
+    @wheel.passive="onWheel($event)"
     @scroll="onScroll()"
     @visibilitychange.document="readPosition(el)"
     @scroll-bottom.window="onScrollBottom($event)"
@@ -10,7 +19,8 @@
     x-cloak
     x-bind:style="prependResizeObserver ? { overflowAnchor: 'none' } : {}"
     x-bind:class="{'opacity-0 pointer-events-none': initializing}"
-     class='flex flex-col h-full scrollbar-thumb-zinc-400/70 dark:scrollbar-thumb-zinc-700 scrollbar-track-transparent transition-opacity duration-150 relative gap-1 p-4 md:p-5 lg:p-4 grow overscroll-contain overflow-x-hidden w-full my-auto'
+    class='flex flex-col h-full scrollbar-thumb-zinc-400/70 dark:scrollbar-thumb-zinc-700 scrollbar-track-transparent transition-opacity duration-150 relative gap-1 p-4 md:p-5 lg:p-4 grow overscroll-contain overflow-x-hidden w-full my-auto
+        focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-zinc-700 dark:focus-visible:outline-zinc-200'
     data-message-today="{{ __('wirechat::chat.message_groups.today') }}"
     data-message-yesterday="{{ __('wirechat::chat.message_groups.yesterday') }}"
     style="contain: layout paint"
@@ -20,9 +30,25 @@
         <x-wirechat::loading-spin />
     </div>
 
-    {{-- Define previous message outside the loop --}}
+    @if ($usesHistoryViewport)
+        {{-- When even the server window fits, there is no scroll event to request a page. --}}
+        <div wire:key="history-navigation" x-cloak x-show="$data.canPageWithoutScroll" class="absolute inset-x-0 top-2 flex justify-center gap-2">
+            <button type="button" data-wc-history-older x-show="$wire.canLoadOlder" @click="loadOlderWithStableScroll()"
+                x-bind:disabled="loadingOlder || loadingNewer"
+                class="rounded-full bg-zinc-100 px-3 py-1 text-xs text-zinc-700 dark:bg-zinc-800 dark:text-zinc-200">
+                ↑ {{ __('wirechat::chats.labels.load_more') }}
+            </button>
+            <button type="button" data-wc-history-newer x-show="$wire.canLoadNewer" @click="loadNewerIfNeeded()"
+                x-bind:disabled="loadingOlder || loadingNewer"
+                class="rounded-full bg-zinc-100 px-3 py-1 text-xs text-zinc-700 dark:bg-zinc-800 dark:text-zinc-200">
+                ↓ {{ __('wirechat::chats.labels.load_more') }}
+            </button>
+        </div>
+    @endif
 
-    <!--Message-->
+    {{-- Each spacer cancels its own flex gap. Keep both outside the conditional message loop. --}}
+    <div wire:key="history-before" data-wc-history-spacer="before" aria-hidden="true" class="pointer-events-none -mt-1 shrink-0"></div>
+
     @if ($loadedMessages)
         @foreach ($loadedMessages as $date => $messageGroup)
 
@@ -54,7 +80,13 @@
                 'videoFrameOrientation' => $videoFrameOrientation,
                 'reactionGroups' => $reactionGroups,
                 'startsRun' => $startsRun,
+                'reuse' => $reuse,
+                'revision' => $revision,
             ])
+                @if ($reuse)
+                    <template data-wc-history-reuse="{{ $message->id }}" data-wc-history-revision="{{ $revision }}"></template>
+                    @continue
+                @endif
                 {{-- One stable separator per message lets local dates split or merge around UTC midnight during Livewire morphs. --}}
                 <div
                     wire:key="date-{{ $message->id }}"
@@ -70,6 +102,7 @@
                 <div
                     @class(['flex gap-2', 'mt-2.5' => $startsRun])
                     data-message-id="{{ $message->id }}"
+                    @if ($revision) data-wc-history-revision="{{ $revision }}" @endif
                     @if ($hasMessageActions) data-message-token="{{ $encryptedId }}" @endif
                     id="{{ $this->wirechatElementId('message-'.$message->id) }}"
                     wire:key="msg-{{ $message->id }}"
@@ -97,7 +130,7 @@
 
                             {{-- Show parent/reply message --}}
                             @if ($parent != null)
-                                <div @class([
+                                <div @if ($hasDropdownMessageActions && ! $isEditing) data-wc-message-content @endif @class([
                                     'max-w-fit   flex flex-col gap-y-2',
                                     'ml-auto' => $belongsToAuth,
                                     // 'ml-9 sm:ml-10' => !$belongsToAuth,
@@ -119,15 +152,53 @@
 
 
 
-                                    <div @class([
-                                        'px-1 border-[var(--wc-light-secondary)] dark:border-[var(--wc-dark-accent)] overflow-hidden ',
+                                    <div data-wc-quote @class([
+                                        'relative px-1 border-[var(--wc-light-secondary)] dark:border-[var(--wc-dark-accent)] overflow-hidden ',
                                         ' border-r-4 ml-auto' => $belongsToAuth,
                                         ' border-l-4 mr-auto ' => !$belongsToAuth,
                                     ])>
-                                        <p
-                                            class=" bg-[var(--wc-light-secondary)] dark:text-white break-all  dark:bg-[var(--wc-dark-secondary)] text-black line-clamp-1 text-sm  rounded-full max-w-fit   px-3 py-1 ">
-                                            {{ $parent?->body != '' ? $parent?->body : ($parent->attachment ? __('wirechat::chat.labels.attachment') : '') }}
-                                        </p>
+                                        @isset($replyPhotos[$parent->id])
+                                            <button type="button" data-wc-view="{{ $parent->attachment->getKey() }}" aria-label="{{ $parent->attachment->isVideo() ? __('wirechat::media.open_video') : __('wirechat::media.open_photo') }}"
+                                                class="relative block cursor-pointer overflow-hidden rounded-lg focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-500">
+                                                @if ($parent->attachment->isVideo())
+                                                    <video dusk="reply-video-quote" width="128" height="128"
+                                                        wire:ignore wire:key="quoted-video-{{ $message->id }}-{{ $parent->attachment->getKey() }}"
+                                                        data-wc-media-src="{{ $replyPhotos[$parent->id] }}#t=0.1" x-bind:src="$el.dataset.wcMediaSrc"
+                                                        muted playsinline preload="metadata" tabindex="-1" draggable="false" disablepictureinpicture disableremoteplayback
+                                                        aria-label="{{ $parent->attachment->original_name ?: __('wirechat::chat.labels.attachment') }}"
+                                                        class="pointer-events-none block size-32 bg-black object-cover"></video>
+                                                    <span aria-hidden="true" class="pointer-events-none absolute inset-0 grid place-items-center">
+                                                        <span class="grid size-10 place-items-center rounded-full bg-black/60 text-white">
+                                                            <svg viewBox="0 0 24 24" fill="currentColor" class="size-5"><path d="M8 5v14l11-7z" /></svg>
+                                                        </span>
+                                                    </span>
+                                                @else
+                                                    <img dusk="reply-photo-quote" draggable="false" loading="lazy" decoding="async" width="128" height="128"
+                                                        class="size-32 object-cover" src="{{ $replyPhotos[$parent->id] }}"
+                                                        alt="{{ $parent->attachment->original_name ?: __('wirechat::media.open_photo') }}">
+                                                @endif
+                                            </button>
+                                            {{-- The photo opens the viewer. Keep the jump distinct even without a caption. --}}
+                                            <button type="button" wire:click="jumpToMessage(@js((int) $parent->id))"
+                                                title="{{ __('wirechat::media.show_original') }}"
+                                                aria-label="{{ __('wirechat::media.show_original') }}"
+                                                @class([
+                                                    'flex max-w-full cursor-pointer items-center justify-center gap-1.5 rounded-full focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-500',
+                                                    'mt-1 min-h-9 bg-zinc-100 px-3 py-1 text-start text-sm text-zinc-900 dark:bg-zinc-800 dark:text-white' => filled($parent->body),
+                                                    'absolute end-2 bottom-1 size-9 bg-black/60 text-white hover:bg-black/80' => blank($parent->body),
+                                                ])>
+                                                <svg class="size-4 shrink-0 rtl:-scale-x-100" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                                    <path d="M10 5 4 11l6 6M4 11h10a6 6 0 0 1 6 6v2" />
+                                                </svg>
+                                                @if (filled($parent->body))
+                                                    <span class="truncate">{{ $parent->body }}</span>
+                                                @endif
+                                            </button>
+                                        @else
+                                            <p class="bg-[var(--wc-light-secondary)] dark:text-white break-all dark:bg-[var(--wc-dark-secondary)] text-black line-clamp-1 text-sm rounded-full max-w-fit px-3 py-1">
+                                                {{ filled($parent->body) ? $parent->body : \Wirechat\Wirechat\Models\Attachment::previewLabel($parent->isAttachment() ? $parent->attachment : null, $hidesAttachments) }}
+                                            </p>
+                                        @endisset
                                     </div>
 
 
@@ -144,12 +215,12 @@
 
                                 {{-- Message Actions --}}
                                 @if ($hasMessageActions)
-                                <div dusk="message_actions" @class([ 'my-auto flex  w-auto  items-center gap-2', 'order-1' => !$belongsToAuth, ])>
+                                <div dusk="message_actions" @class(['wc-message-actions my-auto flex shrink-0 items-center gap-1', 'order-1' => !$belongsToAuth])>
                                     {{-- reply button --}}
                                     @if ($canReplyToMessage)
-                                    <button type="button" dusk="reply_to_message_icon" wire:click="setReply(messageToken($event))"
+                                    <button type="button" dusk="reply_to_message_icon" data-wc-reply wire:click="setReply(messageToken($event))"
                                         aria-label="{{ __('wirechat::chat.actions.reply.label') }}"
-                                        class="opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 [@media(hover:none)]:opacity-100 hover:scale-110 transition">
+                                        class="wc-message-action">
 
                                         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
                                             fill="currentColor" class="bi bi-reply-fill w-4 h-4 dark:text-white"
@@ -161,13 +232,13 @@
                                     @endif
                                     @if ($hasDropdownMessageActions)
                                     {{-- Dropdown actions button --}}
-                                    <x-wirechat::dropdown class="{{ $canReactToMessage ? 'min-w-56' : 'min-w-40' }}" align="{{ $belongsToAuth ? 'right' : 'left' }}"
+                                    <x-wirechat::dropdown data-wc-message-menu class="{{ $canReactToMessage ? 'min-w-56' : 'min-w-40' }}" align="{{ $belongsToAuth ? 'right' : 'left' }}"
                                         width="48">
                                         <x-slot name="trigger">
                                             {{-- Dots --}}
                                             <button type="button" dusk="message_actions_dropdown" aria-haspopup="true" aria-expanded="false" x-bind:aria-expanded="open.toString()"
                                                 aria-label="{{ __('wirechat::chat.labels.message_actions') }}"
-                                                class="opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 [@media(hover:none)]:opacity-100 p-1 hover:scale-110 transition">
+                                                class="wc-message-action">
                                                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
                                                     fill="currentColor"
                                                     class="bi bi-three-dots h-3 w-3 text-gray-700 dark:text-white"
@@ -180,13 +251,14 @@
                                         <x-slot name="content">
 
                                             @if ($canReactToMessage)
-                                                <div dusk="message_reaction_picker" class="grid grid-cols-6 border-b border-zinc-200 pb-1 dark:border-zinc-700">
-                                                    @foreach ($reactionEmojis as $emoji)
-                                                        <button type="button" wire:click="reactToMessage(messageToken($event), @js($emoji))" wire:loading.attr="disabled" wire:target="reactToMessage"
-                                                            aria-label="{{ __('wirechat::chat.actions.react.label', ['emoji' => $emoji]) }}"
-                                                            class="rounded-md p-1 text-lg leading-none hover:bg-zinc-100 dark:hover:bg-zinc-800">{{ $emoji }}</button>
+                                                <fieldset dusk="message_reaction_picker" aria-label="{{ __('wirechat::chat.accessibility.emoji') }}"
+                                                    wire:loading.attr="disabled" wire:target="reactToMessage"
+                                                    class="wc-reaction-picker grid min-w-0 grid-cols-6 border-b border-zinc-200 pb-1 dark:border-zinc-700">
+                                                    @foreach ($reactionOptions as ['emoji' => $emoji, 'label' => $reactionLabel])
+                                                        <button type="button" wire:click="reactToMessage(messageToken($event), @js($emoji))"
+                                                            aria-label="{{ $reactionLabel }}">{{ $emoji }}</button>
                                                     @endforeach
-                                                </div>
+                                                </fieldset>
                                             @endif
 
                                             @if ($canCopyMessage)
@@ -199,6 +271,14 @@
                                                         @lang('wirechat::chat.actions.copy_message.label')
                                                     </x-wirechat::dropdown-item>
                                                 </x-wirechat::actions.copy>
+                                            @endif
+
+                                            @if ($attachment && ! $hidesAttachments && ($attachment->isVideoMessage() || (! $attachment->isVoiceMessage() && ($attachment->isImage() || $attachment->isVideo()))))
+                                                <x-wirechat::dropdown-item dusk="open_attachment_button"
+                                                    :data-wc-view="$attachment->isVideoMessage() ? false : $attachment->getKey()"
+                                                    :data-wc-view-src="$attachment->isVideoMessage() ? $attachment->url : false">
+                                                    @lang('wirechat::media.open')
+                                                </x-wirechat::dropdown-item>
                                             @endif
 
                                             @if ($canDownloadAttachment)
@@ -244,7 +324,7 @@
 
 
                                 {{-- Message body --}}
-                                <div class="flex flex-col gap-2 max-w-[95%] relative">
+                                <div @if ($hasDropdownMessageActions && ! $isEditing) data-wc-message-content @endif class="relative flex min-w-0 max-w-[95%] flex-col gap-2">
                                     {{-- Show sender name for group messages. --}}
 
 
@@ -267,12 +347,17 @@
                                             :message="$message"
                                             :next-message="$nextMessage"
                                             :belongs-to-auth="$belongsToAuth"
-                                            :has-solid-color-tone="$this->panel()->hasSolidColorTone()"
+                                            :has-solid-color-tone="$hasSolidColorTone"
                                         >
                                             @if ($hidesAttachments)
                                                 <p dusk="message-attachment-hidden" class="max-w-xs px-3 py-2 text-sm italic text-zinc-600 dark:text-zinc-400">
                                                     {{ __('wirechat::chat.message_request.labels.attachment_hidden') }}
                                                 </p>
+                                            {{-- Recorded in the chat. Asked first: recorded audio can look like a video file. --}}
+                                            @elseif ($attachment->isVoiceMessage() || $attachment->isVideoMessage())
+                                                <x-wirechat::recording-player :attachment="$attachment"
+                                                    :media-width="$videoWidth > 0 ? $videoWidth : null"
+                                                    :media-height="$videoHeight > 0 ? $videoHeight : null" />
                                             {{-- Attachment is video --}}
                                             @elseif ($attachment->isVideo())
                                                 <x-wirechat::video
@@ -280,13 +365,14 @@
                                                     :media-width="$videoWidth > 0 ? $videoWidth : null"
                                                     :media-height="$videoHeight > 0 ? $videoHeight : null"
                                                     :frame-orientation="$videoFrameOrientation"
+                                                    :view-id="$attachment->getKey()"
                                                 />
 
                                             @elseif($attachment->isImage())
                                                 @include('wirechat::livewire.chat.partials.image', [ 'previousMessage' => $previousMessage, 'message' => $message, 'nextMessage' => $nextMessage, 'belongsToAuth' => $belongsToAuth, 'attachment' => $attachment ])
                                             @else
                                                 {{-- Attachment is file --}}
-                                                @include('wirechat::livewire.chat.partials.file', [ 'attachment' => $attachment, 'belongsToAuth' => $belongsToAuth, 'hasSolidColorTone' => $this->panel()->hasSolidColorTone() ])
+                                                @include('wirechat::livewire.chat.partials.file', [ 'attachment' => $attachment, 'belongsToAuth' => $belongsToAuth, 'hasSolidColorTone' => $hasSolidColorTone ])
                                             @endif
                                         </x-wirechat::attachment-bubble>
 
@@ -299,7 +385,7 @@
                                             <textarea wire:model="editBody" rows="3" maxlength="{{ $this->panel()->getMaxMessageLength() }}"
                                                 aria-label="{{ __('wirechat::chat.actions.edit_message.heading') }}"
                                                 @if ($errors->has('editBody')) aria-invalid="true" aria-describedby="wc-edit-error-{{ $this->getId() }}" @endif
-                                                x-data="wirechatEditor"
+                                                x-data="wirechatEditor(@js($focusMessageEditor ?? true))"
                                                 x-on:keydown.enter="saveOnEnter($event)"
                                                 x-on:keydown.escape.stop.prevent="$wire.cancelEditingMessage()"
                                                 class="w-full resize-none rounded-lg border border-zinc-200 bg-white text-base text-zinc-900 focus:border-primary-500 focus:ring-primary-500 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100"></textarea>
@@ -337,11 +423,14 @@
                                     @endif
 
                                     @if ($hasReactions && $message->reactions->isNotEmpty())
-                                        <div dusk="message_reactions" wire:key="reactions-{{ $message->id }}" @class(['flex flex-wrap gap-1', 'justify-end' => $belongsToAuth])>
+                                        <fieldset dusk="message_reactions" wire:key="reactions-{{ $message->id }}"
+                                            aria-label="{{ __('wirechat::chat.accessibility.emoji') }}"
+                                            wire:loading.attr="disabled" wire:target="reactToMessage"
+                                            @class(['flex min-w-0 flex-wrap gap-1', 'justify-end' => $belongsToAuth])>
                                             @foreach ($reactionGroups as ['emoji' => $emoji, 'reactions' => $reactions, 'reactedByAuth' => $reactedByAuth, 'reactorNames' => $reactorNames])
                                                 <button type="button" wire:key="reaction-{{ $message->id }}-{{ $emoji }}"
                                                     @if ($canReactToMessage && in_array($emoji, $reactionEmojis, true))
-                                                        wire:click="reactToMessage(messageToken($event), @js($emoji))" wire:loading.attr="disabled" wire:target="reactToMessage"
+                                                        wire:click="reactToMessage(messageToken($event), @js($emoji))"
                                                     @else
                                                         disabled
                                                     @endif
@@ -357,7 +446,7 @@
                                                     <span class="text-xs text-zinc-600 dark:text-zinc-400">{{ $reactions->count() }}</span>
                                                 </button>
                                             @endforeach
-                                        </div>
+                                        </fieldset>
                                     @endif
 
                                 </div>
@@ -373,6 +462,7 @@
 
     @endif
 
+    <div wire:key="history-after" data-wc-history-spacer="after" aria-hidden="true" class="pointer-events-none -mt-1 shrink-0"></div>
     {{-- Cancel the flex gap and the marker's height to preserve the scroll range. --}}
     <div wire:key="history-tail" data-wc-history-tail aria-hidden="true" class="pointer-events-none -mt-1 -mb-px h-px shrink-0"></div>
 </div>

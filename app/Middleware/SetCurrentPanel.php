@@ -6,31 +6,23 @@ use Closure;
 use Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests;
 use Illuminate\Http\Request;
 use Wirechat\Wirechat\PanelRegistry;
+use Wirechat\Wirechat\Support\PanelContext;
 
 class SetCurrentPanel implements AuthenticatesRequests
 {
-    /**
-     * Handle an incoming request.
-     */
-    public function handle(Request $request, Closure $next, string $panelId)
+    public function handle(Request $request, Closure $next, ?string $panelId = null)
     {
-        $registry = app(PanelRegistry::class);
-        $panel = $registry->all()[$panelId] ?? abort(404);
-        $registry->setCurrent($panelId);
-
-        // The panel's bare "auth" middleware and the optional guest invite
-        // preview must both resolve the actor that the components will use.
-        $guard = $panel->authenticatedGuard() ?? array_first($panel->getGuards());
-        $previous = auth()->getDefaultDriver();
-        if ($guard === null || $guard === $previous) {
-            return $next($request);
-        }
-
-        auth()->shouldUse($guard);
+        $context = new PanelContext;
         try {
+            // Pages and invites select the guard before auth. Attachment routes
+            // defer selection to ShowAttachmentRequest, inside the same scope.
+            if ($panelId !== null) {
+                $context->activate(app(PanelRegistry::class)->all()[$panelId] ?? abort(404));
+            }
+
             return $next($request);
         } finally {
-            auth()->shouldUse($previous);
+            $context->restore();
         }
     }
 }

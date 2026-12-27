@@ -1,0 +1,52 @@
+<?php
+
+return [
+    'status' => [
+        'online' => 'online',
+        'just_now' => 'last seen just now',
+        'minutes_ago' => 'last seen :count minute ago|last seen :count minutes ago',
+        'hours_ago' => 'last seen :count hour ago|last seen :count hours ago',
+        'today_at' => 'last seen today at :time',
+        'yesterday_at' => 'last seen yesterday at :time',
+        'on_date' => 'last seen :date',
+        'recently' => 'last seen recently',
+        'within_week' => 'last seen within a week',
+        'within_month' => 'last seen within a month',
+        'long_ago' => 'last seen a long time ago',
+    ],
+    'group' => [
+        'members' => ':count member|:count members',
+        'online' => ':count online|:count online',
+    ],
+    'actions' => [
+        'typing' => 'typing',
+        'voice' => 'recording a voice message',
+        'video' => 'recording a video message',
+        'photo' => 'sending a photo',
+        'video_upload' => 'sending a video',
+        'file' => 'sending a file',
+    ],
+    'named' => [
+        'typing' => ':name is typing',
+        'voice' => ':name is recording a voice message',
+        'video' => ':name is recording a video message',
+        'photo' => ':name is sending a photo',
+        'video_upload' => ':name is sending a video',
+        'file' => ':name is sending a file',
+    ],
+    'many' => ':count person is typing|:count people are typing',
+    'settings' => [
+        'heading' => 'Last seen & online',
+        'description' => 'Who can see your last seen time and when you are online. If you hide it from someone, you only see an approximate status for them.',
+        'everybody' => 'Everybody',
+        'contacts' => 'My contacts',
+        'nobody' => 'Nobody',
+        'contacts_hint' => 'Contacts are people whose private chat you wrote in or accepted.',
+        'always' => 'Always share with',
+        'never' => 'Never share with',
+        'exceptions_hint' => 'These exceptions come before the choice above.',
+        'search' => 'Search people',
+        'remove' => 'Remove',
+        'no_results' => 'No people found',
+    ],
+];

@@ -1,0 +1,52 @@
+<?php
+
+return [
+    'status' => [
+        'online' => 'online',
+        'just_now' => 'az imént járt itt',
+        'minutes_ago' => ':count perce járt itt|:count perce járt itt',
+        'hours_ago' => ':count órája járt itt|:count órája járt itt',
+        'today_at' => 'ma :time-kor járt itt',
+        'yesterday_at' => 'tegnap :time-kor járt itt',
+        'on_date' => 'utoljára itt: :date',
+        'recently' => 'nemrég járt itt',
+        'within_week' => 'egy héten belül járt itt',
+        'within_month' => 'egy hónapon belül járt itt',
+        'long_ago' => 'régen járt itt',
+    ],
+    'group' => [
+        'members' => ':count tag|:count tag',
+        'online' => ':count online|:count online',
+    ],
+    'actions' => [
+        'typing' => 'gépel',
+        'voice' => 'hangüzenetet vesz fel',
+        'video' => 'videóüzenetet vesz fel',
+        'photo' => 'fényképet küld',
+        'video_upload' => 'videót küld',
+        'file' => 'fájlt küld',
+    ],
+    'named' => [
+        'typing' => ':name gépel',
+        'voice' => ':name hangüzenetet vesz fel',
+        'video' => ':name videóüzenetet vesz fel',
+        'photo' => ':name fényképet küld',
+        'video_upload' => ':name videót küld',
+        'file' => ':name fájlt küld',
+    ],
+    'many' => ':count ember gépel|:count ember gépel',
+    'settings' => [
+        'heading' => 'Utoljára online',
+        'description' => 'Ki láthatja, mikor voltál online. Ha valaki elől elrejted, te is csak hozzávetőleges állapotot látsz róla.',
+        'everybody' => 'Mindenki',
+        'contacts' => 'Ismerőseim',
+        'nobody' => 'Senki',
+        'contacts_hint' => 'Ismerősök azok, akiknek a privát csevegésébe írtál, vagy akiknek a kérését elfogadtad.',
+        'always' => 'Mindig megosztom vele',
+        'never' => 'Soha nem osztom meg vele',
+        'exceptions_hint' => 'Ezek a kivételek megelőzik a fenti választást.',
+        'search' => 'Személyek keresése',
+        'remove' => 'Eltávolítás',
+        'no_results' => 'Senki sem található',
+    ],
+];

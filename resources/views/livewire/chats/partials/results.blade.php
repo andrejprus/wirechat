@@ -12,5 +12,5 @@
 @endif
 
 @island(name: 'conversation-more', always: true)
-    @includeWhen($this->canLoadMore, 'wirechat::livewire.chats.partials.load-more-button')
+    @includeWhen($this->canLoadMore && ! $this->publishedLoadMore, 'wirechat::livewire.chats.partials.load-more-button')
 @endisland

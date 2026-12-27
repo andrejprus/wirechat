@@ -1,8 +1,8 @@
 
 <div x-data="wirechatMembers"
     x-bind:style="openMemberMenu === null ? {} : { overflow: 'hidden' }"
-    @input="openMemberMenu = null"
-    @click.outside="openMemberMenu = null"
+    @input="closeMemberMenu()"
+    @click.outside="closeMemberMenu()"
     class="h-[calc(100vh_-_6rem)]  sm:h-[450px] bg-[var(--wc-light-primary)] dark:bg-[var(--wc-dark-primary)] dark:text-white border border-[var(--wc-light-secondary)] dark:border-[var(--wc-dark-secondary)]  overflow-y-auto overflow-x-hidden  ">
 
     @include('wirechat::livewire.scripts')
@@ -56,7 +56,7 @@
         <section class="my-4 grid">
             @if (count($participants)!=0)
 
-                <ul class="flex flex-col">
+                <ul x-ref="members" class="flex flex-col">
 
                     @foreach ($memberRows as [
                         'key' => $key,
@@ -70,9 +70,11 @@
                         'canRemoveOrBanMember' => $canRemoveOrBanMember,
                         'hasMemberActions' => $hasMemberActions,
                     ])
-                        <li x-data="{ memberMenuId: @js($participantActionId) }" x-ref="button" wire:key="member-{{ $participantActionId }}"
+                        <li x-data="wirechatMemberRow(@js($participantActionId))" x-ref="button" wire:key="member-{{ $participantActionId }}"
                             @if ($hasMemberActions)
-                                @click="openMemberMenu = openMemberMenu === memberMenuId ? null : memberMenuId"
+                                @click="toggleMemberMenu(memberMenuId)"
+                            @else
+                                tabindex="-1"
                             @endif
                             x-on:keydown.escape="escapeMenu($event, memberMenuId, $refs.toggle)"
                             :class="openMemberMenu !== memberMenuId || 'bg-[var(--wc-light-secondary)] dark:bg-[var(--wc-dark-secondary)]'"
@@ -104,6 +106,7 @@
                                             <p class="col-start-1 min-w-0 truncate text-sm text-gray-600 dark:text-gray-400">
                                                 {{ $participant->participantable?->wirechat_subtitle }}</p>
                                         @endif
+                                        <x-wirechat::person-status :status="$memberStatuses[$participant->getKey()] ?? null" class="col-start-1" />
 
                                 </div>
 
@@ -189,7 +192,7 @@
             {{-- Load more button --}}
             @if ($canLoadMore)
                 <section class="w-full justify-center flex my-3">
-                    <button dusk="loadMoreButton" type="button" wire:click="loadMore" wire:loading.attr="disabled" wire:target="loadMore"
+                    <button dusk="loadMoreButton" x-ref="loadMembers" type="button" wire:click="loadMore" wire:loading.attr="disabled" wire:target="loadMore"
                         class=" text-sm dark:text-white hover:text-gray-700 transition-colors dark:hover:text-gray-400 dark:gray-200">
                         {{__('wirechat::chat.group.members.actions.load_more.label')}}
                     </button>

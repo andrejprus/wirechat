@@ -1,0 +1,101 @@
+name|username|city|locale|occupation|interests|topics|bio
+Андрей Волков|andrey.volkov|Vilnius|ru|Senior Laravel Developer|PHP, AI, photography, travel|2974|Пишу на Laravel. Люблю разбираться, почему медленно, и объяснять, как исправить. По выходным снимаю старый Вильнюс.
+Елена Соколова|elena.sokolova|Vilnius|ru|Interior Designer|Architecture, art, cafés, handmade accessories|5187|Придумываю интерьеры, в которых хочется остаться. Собираю керамику и зарисовки из маленьких кофеен.
+Максим Орлов|maxim.orlov|Kaunas|ru|Automotive Engineer|Cars, road trips, motorsport|340|Отвечаю за испытания машин. В багажнике живут термос, плед и карта дорог, которых ещё не видел.
+Виктория Белова|victoria.belova|Vilnius|ru|Photographer|Street photography, portraits, exhibitions|714|Снимаю людей в городе и город без людей. Ищу попутчиков на ранние фотопрогулки.
+Tomas Kazlauskas|tomas.kazlauskas|Vilnius|lt|Software Architect|Laravel, databases, distributed systems|291|Projektuoju sistemas ir kartais vedu PHP dirbtuves. Gerą sprendimą mėgstu paaiškinti vienu brėžiniu.
+Ieva Petrauskaitė|ieva.petrauskaite|Vilnius|lt|Marketing Specialist|Restaurants, travel, city events|814|Renku naujų kavinių adresus ir savaitgalio renginių idėjas. Pakvieskit į vėlyvus pusryčius!
+Дмитрий Ковалёв|dmitry.kovalev|Klaipėda|ru|Logistics Manager|Travel, vehicles, outdoor activities|431|Днём составляю маршруты для работы, вечером для друзей. Мой любимый пункт назначения — море.
+Анна Лебедева|anna.lebedeva|Vilnius|ru|Graphic Designer|Design, photography, pets|7658|Делаю обложки и плакаты. Дома за их качеством следит кот Оливер.
+Mantas Jankauskas|mantas.jankauskas|Kaunas|lt|DevOps Engineer|Linux, Docker, infrastructure, AI|293|Prižiūriu infrastruktūrą. Po darbo išjungiu pranešimus ir važiuoju dviračiu.
+Мария Новикова|maria.novikova|Vilnius|ru|Travel Consultant|Tourism, food, languages|480|Планирую маршруты с запасом времени на рынок и местную выпечку. Учу португальский.
+Павел Морозов|pavel.morozov|Vilnius|ru|Construction Supervisor|Renovation, woodworking, tools|503|Веду ремонты квартир. В свободное время делаю мебель из ясеня, охотно делюсь чертежами.
+Agnė Žukauskaitė|agne.zukauskaite|Vilnius|lt|UX Designer|Mobile applications, accessibility, art|527|Kuriu patogias programėles. Tikrinu, kaip jos veikia su klaviatūra ir mažame ekrane.
+Ольга Васильева|olga.vasilieva|Vilnius|ru|Event Organizer|Music, exhibitions, city life|178|Собираю соседей на выставки и камерные концерты. Ко мне можно с идеей для городского выходного.
+Алексей Смирнов|alexey.smirnov|Kaunas|ru|Backend Developer|SQLite, Laravel, performance|293|Разбираю медленные запросы. Сохраняю маленькие примеры, на которых проблему можно повторить.
+Rūta Balčiūnaitė|ruta.balciunaite|Vilnius|lt|Florist|Flowers, photography, nature|671|Dirbu su sezoninėmis gėlėmis. Rytais vaikštau su labradore Luna ir fotografuoju sodus.
+Сергей Павлов|sergey.pavlov|Vilnius|ru|Mechanical Engineer|Cars, home renovation, electronics|305|Инженер-механик. Люблю возвращать вещам вторую жизнь, от настольной лампы до старого велосипеда.
+Екатерина Фёдорова|ekaterina.fedorova|Klaipėda|ru|Illustrator|Sea, books, creative projects|741|Рисую для книг и журналов. В альбоме всегда найдётся страница про море.
+Lukas Stankevičius|lukas.stankevicius|Vilnius|en|Machine Learning Engineer|LLMs, Python, computer vision|927|I build vision tools and try small language models at home. Happy to compare evaluation notes.
+Наталья Романова|natalia.romanova|Vilnius|ru|Account Manager|Dogs, cafés, family trips|684|Гуляю с биглем Бруно, знаю тихие дворы и места, куда пускают с собакой.
+Michał Kowalski|michal.kowalski|Vilnius|pl|Product Manager|Startups, cycling, travel|049|Łączę pracę nad produktem z wycieczkami rowerowymi. W soboty szukam nowych tras wokół Wilna.
+Šarūnas Vaitkus|sarunas.vaitkus|Vilnius|lt|Urban Planner|Viešos erdvės, dviračiai, maketai|157|Tyrinėju, kaip keičiasi miesto aikštės. Darbe braižau, o laisvalaikiu kuriu popierinius maketus.
+Živilė Vaičiūnaitė|zivile.vaiciunaite|Kaunas|lt|Pastry Chef|Desertai, kava, knygos|840|Kepu tartaletes mažoje kepykloje. Savaitgaliais išbandau šeimos receptus.
+Arūnas Briedis|arunas.briedis|Vilnius|lt|Bicycle Mechanic|Dviračiai, žygiai, garažas|031|Taisau miesto dviračius ir renku senus skambučius. Dažnai važiuoju palei Nerį.
+Giedrė Urbonaitė|giedre.urbonaite|Trakai|lt|Museum Educator|Istorija, keramika, šunys|146|Kuriu muziejaus užsiėmimus. Po darbo su korgiu Moka einam prie ežero.
+Paulius Norkus|paulius.norkus|Vilnius|lt|Mobile Developer|Programėlės, testai, krepšinis|291|Kuriu mobiliąsias programėles ir renku įdomius prieinamumo pavyzdžius.
+Eglė Pociūtė|egle.pociute|Vilnius|lt|Landscape Architect|Sodai, parkai, šviesa|517|Balkonus verčiu sodais. Mėgstu ieškoti jaukių vietų pavėsyje.
+Rokas Grigas|rokas.grigas|Kaunas|lt|Sound Engineer|Koncertai, technika, gitaros|107|Įrašinėju akustinius koncertus. Ieškau mažų salių su įdomiu skambesiu.
+Monika Mikalauskaitė|monika.mikalauskaite|Vilnius|lt|Book Editor|Literatūra, kačių globa, teatras|610|Redaguoju knygas ir prižiūriu baltą katę Belą. Į teatrą dažniausiai einu pėsčiomis.
+Dainius Šimkus|dainius.simkus|Panevėžys|lt|Furniture Maker|Mediena, dirbtuvės, automobiliai|503|Gaminu stalus iš ąžuolo atraižų. Dalinuosi darbų eiga ir bandau naują apdailą.
+Gabija Valantė|gabija.valante|Vilnius|en|Data Journalist|Open data, maps, urban cycling|912|I turn public datasets into small interactive maps. Looking for the best bike lane through the centre.
+Vytautas Matulis|vytautas.matulis|Šiauliai|lt|Train Dispatcher|Traukiniai, kelionės, šunys|463|Kelionėse kolekcionuoju stoties laikrodžių nuotraukas. Namuose laukia retriveris Simba.
+Austėja Kavaliauskaitė|austeja.kavaliauskaite|Vilnius|lt|Ceramic Artist|Puodeliai, galerijos, virtuvės|578|Lipdau porcelianinius puodelius ir bandau matines glazūras savo studijoje.
+Domas Stonkus|domas.stonkus|Vilnius|lt|Coffee Roaster|Kavos pupelės, skrudinimas, turgūs|810|Skrudinu kavą ir vedu degustacijas. Vis dar ieškau tobulo kelioninio malūnėlio.
+Greta Bielskytė|greta.bielskyte|Kaunas|en|Accessibility Tester|Screen readers, CSS, typography|275|I test forms with a keyboard and collect examples of thoughtful signage on my travels.
+Justas Jakubauskas|justas.jakubauskas|Vilnius|lt|Network Engineer|Tinklai, namų serveriai, žygiai|294|Darbe jungiu biurus, o namuose prižiūriu mažą serverį ir planuoju žygius.
+Lina Mažeikienė|lina.mazeikiene|Vilnius|lt|Costume Designer|Siuvimas, teatras, vintažas|071|Kuriu kostiumus teatrui. Sendaikčių turguje ieškau senovinių sagų ir audinių.
+Łukasz Zieliński|lukasz.zielinski|Vilnius|pl|Railway Photographer|Kolej, fotografia, podróże|741|Fotografuję dworce i małe stacje. W plecaku zawsze mam zapasowy film.
+Katarzyna Wiśniewska|katarzyna.wisniewska|Vilnius|pl|Art Conservator|Renowacja, malarstwo, historia|571|Odnawiam ramy i stare meble. Uwielbiam detale wileńskich kamienic.
+Piotr Dąbrowski|piotr.dabrowski|Warszawa|pl|PHP Consultant|PHP, API, pociągi|249|Pracuję z zespołem z Wilna. Między spotkaniami spisuję wskazówki o testach API.
+Zofia Nowak|zofia.nowak|Vilnius|pl|Language Teacher|Języki, gotowanie, wymiany książek|840|Uczę polskiego, uczę się litewskiego. Po lekcjach wymieniam przepisy z sąsiadami.
+Mateusz Król|mateusz.krol|Trakai|pl|Kayak Guide|Jeziora, biwaki, samochody|437|Prowadzę spływy na jeziorach. Wieczorami rysuję mapy spokojnych tras.
+Aleksandra Mazur|aleksandra.mazur|Vilnius|pl|Textile Designer|Tkaniny, światło, architektura|507|Projektuję tkaniny do wnętrz i szukam ciekawych wzorów na targach.
+Jan Kaczmarek|jan.kaczmarek|Vilnius|pl|Electronics Technician|Aparaty, elektronika, naprawy|037|Naprawiam małe urządzenia i składam aparaty z części zamiennych.
+Weronika Jabłońska|weronika.jablonska|Białystok|pl|Tour Coordinator|Wycieczki, kawiarnie, psy|486|Łączę weekendy w Wilnie ze spacerami z psem i poznawaniem małych kawiarni.
+Krzysztof Wróbel|krzysztof.wrobel|Vilnius|en|Frontend Engineer|Alpine.js, Tailwind, design systems|259|I build accessible component libraries and collect examples of well-designed controls.
+Magdalena Lewandowska|magdalena.lewandowska|Vilnius|pl|Library Curator|Książki, warsztaty, sąsiedztwo|107|Organizuję spotkania czytelnicze i sąsiedzką wymianę książek.
+Tadas Žemaitis|tadas.zemaitis|Vilnius|lt|Cabinet Installer|Virtuvės, apšvietimas, įrankiai|530|Montuoju virtuves. Galiu padėti suskaičiuoti, kiek vietos liks atidarius stalčius.
+Kamilė Šimkutė|kamile.simkute|Vilnius|lt|Community Manager|Renginiai, bendruomenė, kavinės|186|Organizuoju kiemo šventes ir pavakario pasivaikščiojimus su kaimynais.
+Олександр Бондар|oleksandr.bondar|Vilnius|uk|Civil Engineer|Будівництво, мости, велосипед|513|Проєктую пішохідні мости. Вивчаю місто на велосипеді й замальовую цікаві опори.
+Наталія Ковальчук|nataliia.kovalchuk|Vilnius|uk|Food Stylist|Страви, фотографія, кераміка|875|Знімаю страви при денному світлі. Шукаю на ринках посуд із характером.
+Тарас Мельник|taras.melnyk|Kaunas|uk|QA Engineer|PHP, браузери, автоматизація|291|Пишу тести для вебзастосунків. Збираю складні приклади з мобільних браузерів.
+Ірина Савчук|iryna.savchuk|Vilnius|uk|Architect|Старе місто, інтер’єри, графіка|517|Досліджую внутрішні дворики й проєктую світлі квартири для невеликих родин.
+Богдан Романюк|bohdan.romaniuk|Vilnius|uk|Film Editor|Монтаж, камери, подорожі|740|Монтую короткі історії про подорожі. Люблю знайомитися з містом через його звук.
+Софія Гончар|sofiia.honchar|Vilnius|uk|Baker|Закваска, сніданки, собаки|861|Печу хліб на заквасці й гуляю з собакою, поки підходить тісто.
+Артем Кравченко|artem.kravchenko|Klaipėda|uk|Marine Electrician|Човни, електрика, авто|305|Працюю з електрикою на суднах, а у вихідні відновлюю старий фургон для поїздок.
+Дарина Шевченко|daryna.shevchenko|Vilnius|uk|Brand Strategist|Бренди, міста, мистецтво|174|Допомагаю маленьким майстерням знайти свій стиль. Часто буваю на виставках.
+Юрій Лисенко|yurii.lysenko|Vilnius|uk|Data Engineer|Дані, Python, велосипеди|920|Будую конвеєри обробки даних. На вихідних міняю ноутбук на велосипед.
+Марина Коваль|maryna.koval|Kaunas|uk|Veterinary Receptionist|Тварини, притулки, прогулянки|641|Допомагаю волонтерам фотографувати тварин для прилаштування в родини.
+Віталій Бойко|vitalii.boiko|Vilnius|uk|Ceramics Teacher|Глина, майстерні, кав’ярні|581|Веду майстерню кераміки й перевіряю кожну нову чашку ранковою кавою.
+Олена Ткаченко|olena.tkachenko|Vilnius|uk|Travel Writer|Міські маршрути, кухня, фото|487|Пишу короткі путівники для подорожей потягом. Починаю завжди з місцевого ринку.
+Jānis Ozoliņš|janis.ozolins|Rīga|en|Transit Designer|Rail, signage, maps|145|I draw maps for bus stops. On trips to Vilnius I track how long transfers actually take.
+Līga Kalniņa|liga.kalnina|Vilnius|en|Contemporary Dancer|Dance, festivals, portraits|174|I teach dance in Vilnius and work with portrait photographers on movement studies.
+Mārtiņš Bērziņš|martins.berzins|Jelgava|en|EV Technician|EV charging, touring, tools|340|My weekends are for slow journeys between Riga and Vilnius in an electric hatchback.
+Elīna Liepa|elina.liepa|Rīga|en|Lighting Designer|Interiors, photography, theatre|571|I design lights for small stages and experiment with paper lamps at home.
+Rihards Jansons|rihards.jansons|Vilnius|en|Platform Engineer|Containers, queues, coffee|298|I look after background workers. I also make a decent flat white between deploys.
+Dace Siliņa|dace.silina|Vilnius|en|Dog Trainer|Dog games, trails, parks|614|I organise weekend walks for dogs and their people, usually somewhere near water.
+Rasmus Tamm|rasmus.tamm|Tallinn|en|Robotics Engineer|Sensors, vision, 3D printing|930|I build small robots and visit Vilnius for maker weekends. Always looking for spare motors.
+Maarja Saar|maarja.saar|Tartu|en|Translation Editor|Language tools, books, cafés|908|I edit translations and compare local language tools. Independent bookshops are my first stop in a new town.
+Siim Pärn|siim.parn|Vilnius|en|Woodworker|Carving, chairs, camping|504|I make folding stools for camping and teach an evening carving class.
+Katrin Kask|katrin.kask|Tallinn|en|Product Photographer|Still life, lenses, cooking|780|I photograph handmade tableware. Most of my kitchen is now a light studio.
+Kristjan Lepp|kristjan.lepp|Vilnius|en|Cloud Architect|PHP, observability, cycling|291|I help small teams measure application performance. Weekday rides along the Neris keep me sane.
+Liis Mets|liis.mets|Vilnius|en|Nature Guide|Birding, forests, photography|741|I lead dawn walks with binoculars and a spare pair for newcomers.
+Marco Bellini|marco.bellini|Vilnius|en|Pasta Maker|Pasta, regional markets, road trips|843|I run pasta workshops in Vilnius. My favourite souvenirs are handwritten recipes.
+Inês Ferreira|ines.ferreira|Porto|en|Exhibition Producer|Galleries, travel, printmaking|714|I work with artists in Porto and Vilnius and exchange small prints by post.
+Yusuf Demir|yusuf.demir|Vilnius|en|Coffee Shop Manager|Coffee, community events, bicycles|810|I host coffee tastings and keep a bike repair stand outside our neighbourhood café.
+Leïla Benali|leila.benali|Vilnius|en|Documentary Filmmaker|Interviews, street life, archives|714|I record everyday sounds in the old town and make short films about local crafts.
+Niels de Vries|niels.devries|Vilnius|en|Mobility Researcher|Cycling, transport, data|193|I count bikes for work and ride one everywhere else. I like clean, legible maps.
+Aisha Mensah|aisha.mensah|Vilnius|en|Interaction Designer|Accessibility, typography, films|257|I test interfaces with real keyboards and draw type by hand. I also run a monthly film club.
+Rafael Costa|rafael.costa|Lisboa|en|Travel Photographer|Rivers, night walks, train travel|741|I photograph the same riverbanks in different seasons. I return to Vilnius every summer.
+Sofia Papadopoulou|sofia.papadopoulou|Vilnius|en|Restaurateur|Greek cooking, ceramics, pets|856|I test mezze recipes with friends and spend quiet afternoons making bowls.
+Илья Громов|ilya.gromov|Vilnius|ru|Системный аналитик|Интерфейсы, API, велопрогулки|291|Перевожу задачи с человеческого языка на схемы. По утрам езжу на работу вдоль реки.
+Ксения Лазарева|ksenia.lazareva|Vilnius|ru|Фотограф интерьеров|Интерьеры, архитектура, свет|751|Снимаю новые квартиры до переезда хозяев. Собираю примеры красивого естественного света.
+Роман Тихонов|roman.tikhonov|Klaipėda|ru|Автомаляр|Эмали, ретроавтомобили, инструменты|305|Подбираю оттенки кузова и реставрирую старый универсал вместе с друзьями.
+Алина Гусева|alina.guseva|Vilnius|ru|Редактор афиши|Сцена, фестивали, завтраки|187|Пишу о небольших городских сценах и веду календарь утренних концертов.
+Никита Воронов|nikita.voronov|Vilnius|ru|Разработчик игр|Графика, анимация, модели|927|Делаю прототипы игр по вечерам. Интересно, как художники используют локальные инструменты.
+Вера Кузнецова|vera.kuznetsova|Kaunas|ru|Мебельный дизайнер|Текстиль, мебель, выставки|507|Занимаюсь обивкой винтажных кресел. Охочусь за образцами износостойких тканей.
+Артём Ефимов|artyom.efimov|Vilnius|ru|Курьер на велосипеде|Веломаршруты, кофе, ремонт|108|Знаю, где в центре удобные велопарковки и в каких кофейнях наливают в свою кружку.
+Нина Захарова|nina.zakharova|Trakai|ru|Педагог по рисованию|Акварель, озёра, коты|764|Веду занятия по акварели. Летом вместе со студией рисуем на берегу озера.
+Денис Матвеев|denis.matveev|Vilnius|ru|Инженер по тестированию|Нагрузочные тесты, PHP, автопоездки|239|Люблю воспроизводимые замеры и короткие поездки за город после релиза.
+Людмила Алексеева|lyudmila.alekseeva|Vilnius|ru|Гид по городу|Старый город, выпечка, книги|184|Вожу камерные экскурсии по дворам. Заканчиваю маршрут в пекарне у рынка.
+Mindaugas Petrauskas|mindaugas.petrauskas|Vilnius|lt|Bike Tour Guide|Dviračiai, gamta, maršrutai|410|Rengiu trumpas išvykas dviračiais nuo stoties iki ežerų. Rudenį remontuoju dviračius.
+Viltė Šeškutė|vilte.seskute|Vilnius|lt|Printmaker|Grafika, knygos, dirbtuvės|710|Spausdinu mažus miesto atvirukus. Kartais rengiu atviras dirbtuves kaimynams.
+Dominykas Žilinskas|dominykas.zilinskas|Kaunas|lt|Solar Technician|Energija, matavimai, automobiliai|359|Dirbu su saulės jėgainėmis ir stebiu namų energijos suvartojimą.
+Emilija Balsytė|emilija.balsyte|Vilnius|lt|Bakery Manager|Duona, šunys, turgūs|860|Kepykloje rūpinuosi rytine pamaina. Po pietų einu į parką su kaimynų šunimis.
+Henrik Lindgren|henrik.lindgren|Vilnius|en|Acoustic Consultant|Room sound, woodworking, concerts|510|I measure how rooms sound and build small wooden diffusers. Usually at a concert on Fridays.
+Anaïs Dubois|anais.dubois|Vilnius|en|Cultural Translator|Photography, festivals, rail|147|I translate festival programmes and take a film camera on train journeys through the Baltics.
+Edgaras Žukauskas|edgaras.zukauskas|Vilnius|lt|Repair Workshop Lead|Įrankiai, perdirbimas, technika|035|Prižiūriu bendruomenės dirbtuvę. Šeštadieniais kartu taisome sugedusius daiktus.
+Miglė Kazlauskaitė-Vaitkevičienė|migle.kazlauskaite|Vilnius|lt|Wayfinding Designer|Tipografija, miestai, muziejai|175|Kuriu nuorodas muziejams ir bibliotekoms. Fotografuoju senas gatvių lenteles.
+Erik Lund|erik.lund|Vilnius|en|Backend Engineer|Queues, PHP, local models|294|I maintain a booking service and share reproducible queue examples with the local developer group.
+Aušra Rimkutė|ausra.rimkute|Vilnius|lt|Garden Designer|Žolelės, balkonai, virtuvė|581|Projektuoju mažus kiemus ir auginu prieskonines žoleles ant palangės.

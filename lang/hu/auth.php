@@ -42,6 +42,7 @@ return [
     'back' => 'Vissza a bejelentkezéshez',
     'show_password' => 'Jelszó megjelenítése',
     'logout' => 'Kijelentkezés',
+    'signed_in_as' => 'Bejelentkezve mint',
     'chat_appearance' => [
         'heading' => 'Csevegési beállítások',
         'text_size' => 'Szövegméret',

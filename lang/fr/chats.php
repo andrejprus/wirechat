@@ -112,6 +112,7 @@ return [
                     'description' => 'Émettre un son et vibrer pour les nouvelles notifications.',
                 ],
             ],
+            'allow_browser' => 'Autoriser les notifications dans ce navigateur',
             'preview_disabled' => [
                 'private_title' => 'Nouveau message',
                 'private_body' => ':sender vous a envoyé un message',

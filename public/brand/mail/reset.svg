@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 152" fill="none">
+  <defs>
+    <linearGradient id="lock" x2=".35" y2="1">
+      <stop stop-color="#ffe187"/><stop offset="1" stop-color="#ffb222"/>
+    </linearGradient>
+    <linearGradient id="shackle">
+      <stop stop-color="#84cfbf"/><stop offset=".45" stop-color="#fff"/><stop offset="1" stop-color="#c5f6ea"/>
+    </linearGradient>
+    <path id="star" d="M0-9C1-2 2-1 8 0 2 1 1 2 0 9-1 2-2 1-8 0-2-1-1-2 0-9Z"/>
+  </defs>
+  <path d="M8 106C47 108 93 71 75 54 57 37 34 100 120 90S240 27 313 38"
+        stroke="#52b7a3" stroke-width="1.6" stroke-dasharray="4 6" stroke-linecap="round"/>
+  <circle cx="7" cy="106" r="3" fill="#67dfc4"/>
+  <circle cx="161" cy="78" r="64" fill="#15504a"/>
+  <circle cx="265" cy="84" r="2" fill="#58b9ab"/>
+  <circle cx="126" cy="18" r="2" fill="#77daca"/>
+  <use href="#star" transform="translate(97 32) scale(.8)" fill="#ffcf67"/>
+  <use href="#star" transform="translate(233 25) scale(.65)" fill="#d5fff2"/>
+  <use href="#star" transform="translate(89 118) scale(.5)" fill="#d5fff2"/>
+  <use href="#star" transform="translate(247 112)" fill="#ffcf67"/>
+  <g transform="rotate(-9 150 85)">
+    <path d="M125 71V51a26 26 0 0 1 52 0V71" stroke="#082f2f" stroke-width="14" transform="translate(1 4)"/>
+    <path d="M125 71V51a26 26 0 0 1 52 0V71" stroke="url(#shackle)" stroke-width="13"/>
+    <path d="M124 50Q126 29 147 25" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>
+    <rect x="107" y="62" width="88" height="65" rx="14" fill="#072e2c"/>
+    <rect x="107" y="58" width="88" height="65" rx="14" fill="#e88617"/>
+    <rect x="107" y="56" width="88" height="63" rx="14" fill="url(#lock)"/>
+    <path d="M112 73Q112 61 124 61H171" stroke="#ffedac" stroke-width="2.5" stroke-linecap="round"/>
+    <path d="M146 90a9 9 0 1 1 10 0L159 102H143Z" fill="#133f41"/>
+  </g>
+  <g transform="rotate(36 210 66)" stroke-linejoin="round">
+    <g transform="translate(2 3)" stroke="#0a5348">
+      <path d="M210 78V126H222V116H230V107H222V99H230V90H222V78Z" fill="#0a5348" stroke-width="3"/>
+      <circle cx="216" cy="61" r="18" stroke-width="11"/>
+    </g>
+    <path d="M210 78V126H222V116H230V107H222V99H230V90H222V78Z" fill="#5cf0bd" stroke="#5cf0bd" stroke-width="2"/>
+    <circle cx="216" cy="61" r="18" stroke="#5cf0bd" stroke-width="11"/>
+    <path d="M196 61A20 20 0 0 1 214 41M212 86V119" stroke="#cbffed" stroke-width="2.5" stroke-linecap="round"/>
+  </g>
+</svg>

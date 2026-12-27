@@ -1,2 +1,2 @@
-{{-- A published history body may include this inside its Alpine method. --}}
-return typeof wirechatHistory === 'function' && wirechatHistory(this.el, this.$wire).localizeChatTimes();
+{{-- Published Alpine and Livewire history methods share the package formatter. --}}
+return typeof $wirechatLocalTime === 'function' && $wirechatLocalTime(this.el);

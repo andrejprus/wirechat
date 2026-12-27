@@ -81,6 +81,7 @@
                                             <span class="block truncate text-sm text-gray-500 dark:text-gray-400">
                                                 {{ $user['wirechat_subtitle'] }}</span>
                                         @endif
+                                        <x-wirechat::person-status :status="$user['presence'] ?? null" />
                                     </span>
                                 </button>
 

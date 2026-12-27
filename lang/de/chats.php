@@ -114,6 +114,7 @@ return [
                     'description' => 'Bei neuen Benachrichtigungen Ton abspielen und vibrieren.',
                 ],
             ],
+            'allow_browser' => 'Benachrichtigungen in diesem Browser erlauben',
             'preview_disabled' => [
                 'private_title' => 'Neue Nachricht',
                 'private_body' => ':sender hat dir eine Nachricht gesendet',

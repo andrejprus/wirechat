@@ -5,6 +5,7 @@ namespace Wirechat\Wirechat\Livewire\Chat\Group\Members;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Livewire\Attributes\Locked;
 use Wirechat\Wirechat\Enums\Actions;
+use Wirechat\Wirechat\Livewire\Attributes\FlatInput;
 use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
 use Wirechat\Wirechat\Livewire\Concerns\ModalComponent;
 use Wirechat\Wirechat\Livewire\Concerns\NormalizesSearch;
@@ -30,6 +31,7 @@ class Banned extends ModalComponent
     #[Locked]
     public $group;
 
+    #[FlatInput]
     public $search;
 
     #[Locked]

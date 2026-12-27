@@ -1,0 +1,52 @@
+<?php
+
+return [
+    'status' => [
+        'online' => 'online',
+        'just_now' => 'gerade eben zuletzt online',
+        'minutes_ago' => 'vor :count Minute zuletzt online|vor :count Minuten zuletzt online',
+        'hours_ago' => 'vor :count Stunde zuletzt online|vor :count Stunden zuletzt online',
+        'today_at' => 'heute um :time zuletzt online',
+        'yesterday_at' => 'gestern um :time zuletzt online',
+        'on_date' => 'zuletzt online am :date',
+        'recently' => 'kürzlich online',
+        'within_week' => 'innerhalb einer Woche online',
+        'within_month' => 'innerhalb eines Monats online',
+        'long_ago' => 'lange nicht online',
+    ],
+    'group' => [
+        'members' => ':count Mitglied|:count Mitglieder',
+        'online' => ':count online|:count online',
+    ],
+    'actions' => [
+        'typing' => 'schreibt',
+        'voice' => 'nimmt eine Sprachnachricht auf',
+        'video' => 'nimmt eine Videonachricht auf',
+        'photo' => 'sendet ein Foto',
+        'video_upload' => 'sendet ein Video',
+        'file' => 'sendet eine Datei',
+    ],
+    'named' => [
+        'typing' => ':name schreibt',
+        'voice' => ':name nimmt eine Sprachnachricht auf',
+        'video' => ':name nimmt eine Videonachricht auf',
+        'photo' => ':name sendet ein Foto',
+        'video_upload' => ':name sendet ein Video',
+        'file' => ':name sendet eine Datei',
+    ],
+    'many' => ':count Person schreibt|:count Personen schreiben',
+    'settings' => [
+        'heading' => 'Zuletzt online',
+        'description' => 'Wer sehen kann, wann du zuletzt online warst. Wenn du es vor jemandem verbirgst, siehst du von dieser Person auch nur einen ungefähren Status.',
+        'everybody' => 'Alle',
+        'contacts' => 'Meine Kontakte',
+        'nobody' => 'Niemand',
+        'contacts_hint' => 'Kontakte sind Personen, in deren privatem Chat du geschrieben oder deren Anfrage du angenommen hast.',
+        'always' => 'Immer teilen mit',
+        'never' => 'Niemals teilen mit',
+        'exceptions_hint' => 'Diese Ausnahmen gehen der Auswahl oben vor.',
+        'search' => 'Personen suchen',
+        'remove' => 'Entfernen',
+        'no_results' => 'Niemand gefunden',
+    ],
+];

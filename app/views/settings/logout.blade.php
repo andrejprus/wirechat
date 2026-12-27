@@ -1,4 +1,4 @@
-<form method="POST" action="{{ route('logout') }}">
+<form method="POST" action="{{ route('logout') }}" data-wc-sign-out>
     @csrf
     <button type="submit" dusk="logout" class="wc-settings-row text-red-600 dark:text-red-400">
         <span class="inline-flex size-8 shrink-0 items-center justify-center">

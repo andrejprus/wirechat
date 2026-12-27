@@ -42,6 +42,7 @@ return [
     'back' => 'Tillbaka till inloggningen',
     'show_password' => 'Visa lösenord',
     'logout' => 'Logga ut',
+    'signed_in_as' => 'Inloggad som',
     'chat_appearance' => [
         'heading' => 'Chattinställningar',
         'text_size' => 'Textstorlek',

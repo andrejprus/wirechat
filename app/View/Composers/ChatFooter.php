@@ -2,6 +2,7 @@
 
 namespace Wirechat\Wirechat\View\Composers;
 
+use Illuminate\Support\Str;
 use Livewire\Component;
 use Livewire\Features\SupportFileUploads\FileUploadConfiguration;
 use Wirechat\Wirechat\Livewire\Chat\Chat;
@@ -13,12 +14,23 @@ use Wirechat\Wirechat\Support\Enums\EmojiPickerPosition;
  */
 class ChatFooter extends Composer
 {
+    /** A custom header or message may also show the current reply or upload. */
+    public static function canKeepWindow(): bool
+    {
+        return self::shippedViews(
+            'livewire.chat.chat', 'livewire.chat.partials.header', 'livewire.chat.partials.body',
+            'livewire.chat.partials.footer', 'livewire.chat.partials.message', 'livewire.chat.partials.image',
+            'livewire.chat.partials.file', 'livewire.chat.partials.group-invite',
+            'livewire.chat.partials.previews', 'livewire.chat.partials.recorder', 'livewire.chat.partials.media-viewer',
+            'livewire.presence', 'livewire.chat.partials.activity', 'livewire.chat.partials.status',
+        );
+    }
+
     #[\Override]
     protected function data(array $data, ?Component $component): array
     {
         $component = $this->renderedBy($component, Chat::class);
         $panel = $component->panel();
-        $conversation = $component->conversation;
         $admin = ($data['authParticipant'] ?? null)?->isAdmin() ?? false;
 
         // The key itself comes back where neither the locale nor the fallback is shipped.
@@ -30,9 +42,8 @@ class ChatFooter extends Composer
             'emojiPickerI18n' => is_array($emojiPickerI18n) ? $emojiPickerI18n : __('wirechat::chat.emoji_picker', locale: 'en'),
             'authIsAdmin' => $admin,
             'uploadOptions' => $this->uploadOptions($panel),
-            'canCompose' => ! $component->canRespondToMessageRequest
-                && (! $conversation->isGroup() || $admin || $conversation->group?->allowsMembersToSendMessages())
-                && (! $conversation->isPrivate() || $component->canSendMessage()),
+            'recorderOptions' => $this->recorderOptions($panel),
+            'canCompose' => ! $component->canRespondToMessageRequest && $component->postingAllowed,
         ];
     }
 
@@ -44,11 +55,15 @@ class ChatFooter extends Composer
             'batchSize' => FileUploadConfiguration::isUsingS3() ? 1 : (int) ini_get('max_file_uploads'),
             'maxPostBytes' => ini_parse_quantity((string) ini_get('post_max_size')),
             'failed' => __('wirechat::chat.labels.upload_failed'),
+            'dropBusy' => __('wirechat::chat.drop.busy'),
+            'dropUnavailable' => __('wirechat::chat.drop.unavailable'),
         ];
 
         foreach (['media', 'files'] as $field) {
-            $max = $field === 'media' ? $panel->getMediaMaxUploadSize() : $panel->getFileMaxUploadSize();
-            $extensions = $field === 'media' ? $panel->getMediaMimes() : $panel->getFileMimes();
+            $max = $field === 'media' ? $panel->getMediaUploadMaxSize() : $panel->getFileMaxUploadSize();
+            $extensions = $field === 'media'
+                ? $panel->getMediaUploadMimes()
+                : ($panel->hasFileAttachments() ? $panel->getFileMimes() : []);
             $label = __("wirechat::chat.inputs.{$field}.label");
             $options[$field] = [
                 'maxBytes' => $max * 1024,
@@ -60,5 +75,38 @@ class ChatFooter extends Composer
         }
 
         return $options;
+    }
+
+    /** Null when the panel records neither, so that the footer adds nothing. */
+    private function recorderOptions(Panel $panel): ?array
+    {
+        if (! $panel->hasVoiceMessages() && ! $panel->hasVideoMessages()) {
+            return null;
+        }
+
+        // The smallest of the panel's limit, Livewire's temporary upload rule and PHP's.
+        $server = array_filter([
+            ini_parse_quantity((string) ini_get('upload_max_filesize')),
+            ini_parse_quantity((string) ini_get('post_max_size')),
+        ]);
+        foreach (FileUploadConfiguration::rules() as $rule) {
+            if (is_string($rule) && str_starts_with($rule, 'max:')) {
+                $server[] = (int) substr($rule, 4) * 1024;
+            }
+        }
+        $limit = fn (bool $enabled, int $seconds, int $kilobytes): ?array => $enabled
+            ? ['maxSeconds' => $seconds, 'maxBytes' => min([$kilobytes * 1024, ...$server])]
+            : null;
+        $voice = $limit($panel->hasVoiceMessages(), $panel->getVoiceMessageMaxDuration(), $panel->getVoiceMessageMaxUploadSize());
+        $video = $limit($panel->hasVideoMessages(), $panel->getVideoMessageMaxDuration(), $panel->getVideoMessageMaxUploadSize());
+
+        $messages = [];
+        foreach (['denied', 'no_device', 'unsupported', 'insecure', 'failed', 'camera', 'microphone'] as $key) {
+            $messages[Str::camel($key)] = __("wirechat::chat.recording.{$key}");
+        }
+        $messages['tooLarge'] = __('wirechat::chat.recording.too_large', ['size' => (int) floor(($video ?? $voice)['maxBytes'] / 1048576)]);
+        $messages['tooLong'] = __('wirechat::chat.recording.too_long', ['seconds' => ($video ?? $voice)['maxSeconds']]);
+
+        return ['voice' => $voice, 'video' => $video, 'messages' => $messages];
     }
 }

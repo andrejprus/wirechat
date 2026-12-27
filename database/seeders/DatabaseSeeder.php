@@ -24,15 +24,20 @@ class DatabaseSeeder extends Seeder
             'bob@example.test' => 'Bob Brown',
             'carol@example.test' => 'Carol Clark',
             'dave@example.test' => 'Dave Davis',
-            // Stays out of the others' chats, to check that they are private.
             'sam@example.test' => 'Sam Stranger',
         ];
 
         foreach ($accounts as $email => $name) {
             User::query()->firstOrCreate(
                 ['email' => $email],
-                ['name' => $name, 'password' => 'password'],
-            )->forceFill(['email_verified_at' => now()])->save();
+                ['name' => $name, 'password' => 'password', 'email_verified_at' => now()],
+            );
+        }
+
+        $this->call(ChatHistorySeeder::class);
+
+        if (config('demo.with_database_seeder') === true) {
+            $this->call(WirechatDemoSeeder::class);
         }
     }
 }

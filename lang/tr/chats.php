@@ -114,6 +114,7 @@ return [
                     'description' => 'Yeni bildirimlerde ses çal ve titret.',
                 ],
             ],
+            'allow_browser' => 'Bu tarayıcıda bildirimlere izin ver',
             'preview_disabled' => [
                 'private_title' => 'Yeni mesaj',
                 'private_body' => ':sender sana bir mesaj gönderdi',

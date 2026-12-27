@@ -1,41 +1,60 @@
 import { component, type Id, type Stop } from './alpine';
+import { historyViewport, type MorphWire } from './history-viewport';
 import { localizeChatTimes } from './local-time';
+import { messageGestures } from './message-menu';
 
-interface HistoryWire {
+interface HistoryWire extends MorphWire {
     $el: HTMLElement;
-    canLoadNewer: boolean;
-    canLoadOlder: boolean;
+    chunk: number;
     hasUnfetchedTail: boolean;
     anchorId: Id | null;
     olderId: Id | null;
     newerId: Id | null;
-    loadNewer(): Promise<void>;
-    loadOlder(): Promise<void>;
     pendingReadId: Id | null;
     readingHistory: boolean;
-    $set(field: 'readingHistory', value: boolean, live: false): void;
     acknowledgeVisibleTail(id: Id): Promise<void>;
 }
 
 export function wirechatHistory(el: HTMLElement, $wire: HistoryWire) {
     let requestedEdge: Id | null = null;
+    let filledFrom: Id | null = null;
     let renderedTail = $wire.newerId;
     // Both controllers use the same test. A hidden widget can still have
     // dimensions and a virtual spacer can reach the bottom without the row.
     let confirmingTail = false;
     let resumeLiveEnd = false;
+    let placingHiddenEnd = false;
     let tailInView = true;
     let clippedEnd: Id | null = null;
+    let clampedTop: number | undefined;
+    let wheelPending = false;
+    let resizedEnd: number | undefined;
+    let wheelSeq = 0;
+    let observedTail: Element | null = null;
     let stopTailObserver: Stop | undefined;
+    let reobserveTail: Stop | undefined;
+    let afterIntersection: Stop | undefined;
+    let viewport: ReturnType<typeof historyViewport>;
 
     function atBottom(el: HTMLElement): boolean {
         return el.scrollHeight - el.clientHeight - el.scrollTop <= 1;
     }
 
+    // The mounted band can end above the latest server row. The
+    // container's maximum scrollTop alone cannot identify the tail.
+    function atRenderedEnd(el: HTMLElement, nodes = el.querySelectorAll('[data-message-id]')) {
+        // A hidden visit can learn about a delivery before the browser
+        // places its cached end. Keep following that end on reveal. A
+        // jump or a page evicted while reading history cannot opt in.
+        const returning = resumeLiveEnd && $wire.hasUnfetchedTail && $wire.anchorId == null;
+        return (!$wire.canLoadNewer || returning) && atBottom(el)
+            && ($wire.newerId == null || nodes[nodes.length - 1]?.getAttribute('data-message-id') === String($wire.newerId));
+    }
+
     // A scrollable host can clip the end of a widget while both the last
     // row and its scroll container still fit inside the browser window.
     // Observe the actual end against the viewport, independently of paging.
-    function observeVisibleTail(marker: Element | null, stable: () => boolean, recover: Stop): Stop | undefined {
+    function observeVisibleTail(marker: Element | null, stable: () => boolean, recover: Stop, fill?: Stop): Stop | undefined {
         if (!marker || !('IntersectionObserver' in window)) return;
         let stopped = false;
         tailInView = false;
@@ -44,30 +63,51 @@ export function wirechatHistory(el: HTMLElement, $wire: HistoryWire) {
             if (stopped || !entry) return;
             const wasVisible = tailInView;
             tailInView = entry.isIntersecting && entry.intersectionRatio > 0;
+            if (afterIntersection) {
+                const resume = afterIntersection;
+                afterIntersection = undefined;
+                resume();
+                return;
+            }
+            // A preview can resize the scroll container before the frame that
+            // restores its position. Remember only a previously visible end.
+            if (wasVisible && !tailInView) {
+                const live = document.visibilityState === 'visible' && $wire.anchorId == null;
+                clippedEnd = live && !$wire.readingHistory && !$wire.canLoadNewer ? $wire.newerId : null;
+            }
             if (el.clientHeight && (!stable() || !atBottom(el))) return;
 
-            // The host can return to a list already at its maximum scrollTop.
-            // Recover only new deliveries at the very same live edge, using
-            // the normal guarded append so the reader keeps their place.
-            const live = document.visibilityState === 'visible' && $wire.anchorId == null;
-            if (wasVisible && !tailInView && live && !$wire.readingHistory && !$wire.canLoadNewer) {
-                clippedEnd = $wire.newerId;
-            }
-            const missed = live && clippedEnd != null && clippedEnd === $wire.newerId &&
-                $wire.canLoadNewer && $wire.hasUnfetchedTail && tailVisible(el);
-            if (tailInView) clippedEnd = null;
             readPosition(el);
-            if (missed) recover();
+            if (!recoverClippedEnd(recover) && tailInView) fill?.();
         }, { threshold: 0.01 });
         observer.observe(marker);
+        reobserveTail = () => {
+            // Discard entries queued before placing the cached live end.
+            observer.unobserve(marker);
+            observer.takeRecords?.();
+            observer.observe(marker);
+        };
         return () => {
             stopped = true;
+            reobserveTail = undefined;
             observer.disconnect();
         };
     }
 
+    // The end can reappear before a delivery or reconnect response has
+    // reached the browser. Wait for both signals, in either order.
+    function recoverClippedEnd(recover: Stop) {
+        if (clippedEnd == null || !tailInView || viewport?.pagingBlocked) return false;
+        const same = document.visibilityState === 'visible' && $wire.anchorId == null && clippedEnd === $wire.newerId;
+        if (same && !$wire.canLoadNewer) return false;
+        const missed = same && $wire.canLoadNewer && $wire.hasUnfetchedTail && tailVisible(el);
+        clippedEnd = null;
+        if (missed) recover();
+        return missed;
+    }
+
     function tailVisible(el: HTMLElement): boolean {
-        if (!tailInView || !el.clientHeight || !atBottom(el)) return false;
+        if (!tailInView || observedTail?.isConnected === false || !el.clientHeight || !atBottom(el)) return false;
         const id = $wire.newerId;
         if (id == null) return true;
         const row = el.querySelector(`[data-message-id='${CSS.escape(String(id))}']`);
@@ -80,34 +120,63 @@ export function wirechatHistory(el: HTMLElement, $wire: HistoryWire) {
     }
 
     function readPosition(el: HTMLElement) {
-        if (!el?.isConnected) return;
-        if (!atBottom(el)) clippedEnd = null;
+        if (!el?.isConnected || viewport?.recovering) return;
         const hidden = document.visibilityState !== 'visible';
+        if (hidden || $wire.anchorId != null || !atBottom(el)) clippedEnd = null;
         // A delivery while hidden can set canLoadNewer. Resume the normal
         // reconnect path only if this reader had been following the end.
         if (hidden && !$wire.readingHistory && !$wire.canLoadNewer) resumeLiveEnd = true;
         const readingHistory = hidden || ($wire.canLoadNewer && !resumeLiveEnd) || !tailVisible(el);
-        if (!hidden) resumeLiveEnd = false;
+        // A tab can become visible before its first layout and intersection.
+        // Keep the live intent until the held end is actually visible.
+        if (!hidden && (!placingHiddenEnd || !readingHistory)) {
+            resumeLiveEnd = false;
+            placingHiddenEnd = false;
+        }
         if ($wire.readingHistory !== readingHistory) $wire.$set('readingHistory', readingHistory, false);
 
         const id = $wire.pendingReadId;
         if (readingHistory || $wire.canLoadNewer || id == null || id !== $wire.newerId || confirmingTail) return;
         confirmingTail = true;
-        $wire.acknowledgeVisibleTail(id).finally(() => { confirmingTail = false; });
+        // A newer pending ID may already have intersected while this call was
+        // in flight. Recheck its actual visibility. Never loop on a failed or
+        // stale receipt for the same ID; a later visibility change can retry.
+        const release = () => {
+            if (!confirmingTail) return;
+            confirmingTail = false;
+            if ($wire.pendingReadId != null && $wire.pendingReadId !== id) readPosition(el);
+        };
+        $wire.acknowledgeVisibleTail(id).then(release, release);
     }
 
     return component<HistoryWire>()({
+        ...messageGestures(),
         el,
         init() {
             this.lastScrollTop = el.scrollTop;
-            stopTailObserver = observeVisibleTail(el.querySelector('[data-wc-history-tail]'),
-                () => !this.loadingOlder && !this.loadingNewer && !this.centering && !this.clampedByLayout(),
-                () => this.loadNewerIfNeeded());
+            viewport = historyViewport(el, $wire, this, () => {
+                if (!this.disposed && !this.centering) this.restoreToAnchor();
+            });
+            const trackTail = () => {
+                const marker = el.querySelector('[data-wc-history-tail]');
+                if (marker === observedTail) return;
+                stopTailObserver?.();
+                observedTail = marker;
+                // A new marker must earn its own visibility. Older published
+                // views without a marker keep the geometry check.
+                tailInView = true;
+                stopTailObserver = observeVisibleTail(marker,
+                    () => !this.loadingOlder && !this.loadingNewer && !this.centering && !this.clampedByLayout(),
+                    () => this.loadNewerIfNeeded(), () => this.fillViewport());
+            };
+            trackTail();
             this.localizeChatTimes();
             this.observePrependedMessageResizes();
             if ('MutationObserver' in window) {
                 this.localTimeObserver = new MutationObserver(records => {
+                    if (this.disposed) return;
                     if (records.some(record => record.target === el)) {
+                        trackTail();
                         // On reconnect WebKit can clamp scrollTop while replacing
                         // a full window. Ignore only that exact offset. Movement
                         // after the replacement still cancels following the end.
@@ -122,11 +191,54 @@ export function wirechatHistory(el: HTMLElement, $wire: HistoryWire) {
                 });
                 this.localTimeObserver.observe(el, { childList: true, characterData: true, subtree: true });
             }
-            this.scrollTimer = setTimeout(() => this.queueFrame(() => this.scrollToBottom()), 100);
-            this.revealTimer = setTimeout(() => { this.initializing = false; }, 220);
+            // A cached document can initialize in the background, before
+            // either the first intersection or the next visibility change.
+            if (document.visibilityState !== 'visible') readPosition(el);
+            const refill = viewport?.resume();
+            if (refill && !this.anchorId && !$wire.canLoadNewer && document.visibilityState === 'visible') {
+                // A former live end can return inside a clipped widget. Place
+                // it first, then let its marker report visibility before a
+                // resync can advance the participant's read position.
+                this.queueFrame(() => {
+                    this.scrollToBottom();
+                    const sync = async () => {
+                        readPosition(el);
+                        if (this.followBottom && !tailVisible(el)) clippedEnd = $wire.newerId;
+                        await refill();
+                        if (!this.disposed && el.isConnected) recoverClippedEnd(() => this.loadNewerIfNeeded());
+                    };
+                    // Intersection delivery can take more than one frame.
+                    if (reobserveTail && document.visibilityState === 'visible') {
+                        afterIntersection = sync;
+                        reobserveTail();
+                    } else this.queueFrame(sync);
+                });
+            } else {
+                placingHiddenEnd = !!refill && !this.anchorId && resumeLiveEnd && !$wire.canLoadNewer && $wire.anchorId == null;
+                if (refill) queueMicrotask(refill);
+                if (this.anchorId) this.queuePrependRestore();
+                else this.scrollTimer = setTimeout(() => this.queueFrame(() => {
+                    if (this.scrollTimer !== undefined) this.scrollToBottom();
+                }), 100);
+            }
+            this.revealTimer = setTimeout(() => {
+                this.initializing = false;
+                this.fillViewport();
+            }, 220);
         },
 
-        readPosition,
+        readPosition(container: HTMLElement) {
+            // The browser may still be throttling the initial timer on
+            // visibilitychange. Place the old end before reconnect runs.
+            // scrollToBottom still waits for the real marker to intersect.
+            if (placingHiddenEnd && document.visibilityState === 'visible' && container.clientHeight) {
+                clearTimeout(this.scrollTimer);
+                this.scrollTimer = undefined;
+                this.scrollToBottom();
+                return;
+            }
+            readPosition(container);
+        },
         observeVisibleTail,
         onScrollToMessage(event: CustomEvent<{ id: Id }>) {
             if (event.target !== $wire.$el && event.target !== window) return;
@@ -148,6 +260,23 @@ export function wirechatHistory(el: HTMLElement, $wire: HistoryWire) {
         loadingOlder: false,
         loadingNewer: false,
         pendingPrependRestore: false,
+        canPageWithoutScroll: false,
+
+        fillViewport() {
+            if (!viewport || this.initializing || this.disposed || viewport.pagingBlocked || !el.clientHeight) return;
+            const fits = el.scrollHeight - el.clientHeight <= 1;
+            this.canPageWithoutScroll = fits;
+            // Only fill a visible, live end. Do not evict the tail, chase a
+            // jump, retry a failed cursor in a loop or turn a read into a write.
+            if (!fits || this.loadingOlder || this.loadingNewer || this.centering || !$wire.canLoadOlder ||
+                $wire.canLoadNewer || $wire.anchorId != null || filledFrom === $wire.olderId ||
+                document.visibilityState !== 'visible' || !tailVisible(el)) return;
+            const count = Object.values($wire.loadedMessages).flat().length;
+            const limit = Number(el.dataset.wcHistoryLimit);
+            if (!Number.isInteger(limit) || count + $wire.chunk > limit) return;
+            filledFrom = $wire.olderId;
+            this.loadOlderWithStableScroll();
+        },
 
         // First visible row, shared by both paging directions.
         anchorId: null as string | null,
@@ -183,14 +312,26 @@ export function wirechatHistory(el: HTMLElement, $wire: HistoryWire) {
         // initial load guard
         initializing: true,
 
-        captureAnchor() {
-            const container = this.el;
-            if (!container?.clientHeight) return;
+        capturePagingAnchor() {
+            // The final keyboard or kinetic step can land before its scroll
+            // event. The DOM still has the old page, but the wire already has
+            // the new cursor. Only capture geometry until they agree.
+            if ((!this.loadingOlder && !this.loadingNewer) || !el.clientHeight || el.scrollTop === this.lastScrollTop ||
+                el.scrollTop === clampedTop || this.clampedByLayout()) return;
+            viewport?.scroll(el.scrollTop - this.lastScrollTop);
+            this.captureAnchor(false);
+        },
 
-            this.followBottom = !$wire.canLoadNewer && atBottom(container);
-            readPosition(container);
-            const containerTop = container.getBoundingClientRect().top;
+        captureAnchor(trackRead = true) {
+            const container = this.el;
+            if (!container?.clientHeight || viewport?.recovering) return;
+
+            clampedTop = undefined;
+            this.lastScrollTop = container.scrollTop;
             const nodes = container.querySelectorAll('[data-message-id]');
+            this.followBottom = atRenderedEnd(container, nodes);
+            if (trackRead) readPosition(container);
+            const containerTop = container.getBoundingClientRect().top;
 
             for (const node of nodes) {
                 const rect = node.getBoundingClientRect();
@@ -207,7 +348,9 @@ export function wirechatHistory(el: HTMLElement, $wire: HistoryWire) {
 
         restoreToAnchor() {
             const container = this.el;
-            if (!container?.clientHeight) return;
+            if (!container?.clientHeight || viewport?.recovering) return;
+            viewport?.resize();
+            if (!this.loadingNewer && !this.loadingOlder && recoverClippedEnd(() => this.loadNewerIfNeeded())) return;
             if (this.followBottom && !$wire.canLoadNewer) {
                 this.scrollToBottom();
                 return;
@@ -230,17 +373,42 @@ export function wirechatHistory(el: HTMLElement, $wire: HistoryWire) {
             }
             this.lastScrollTop = container.scrollTop;
             // A shorter last row or taller viewport can expose the end without a scroll event.
-            if (!$wire.canLoadNewer && atBottom(container)) this.captureAnchor();
+            if (!this.loadingNewer && !$wire.canLoadNewer && atBottom(container)) this.captureAnchor();
         },
 
         queuePrependRestore() {
             if (this.prependRestoreQueued) return;
             this.prependRestoreQueued = true;
 
-            this.queueFrame(() => {
+            const restore = () => {
                 this.prependRestoreQueued = false;
+                wheelPending = false;
+                const forced = clampedTop;
+                clampedTop = undefined;
 
-                if (!this.centering && !this.loadingNewer && !this.loadingOlder) this.restoreToAnchor();
+                if (this.centering || this.loadingNewer || this.loadingOlder) return;
+                // Input can move the list in this frame before its scroll
+                // event arrives. Capture that position before restoring a
+                // stale anchor, unless the browser just clamped the offset.
+                if (this.anchorId && el.clientHeight && el.scrollTop !== this.lastScrollTop &&
+                    el.scrollTop !== forced && !this.clampedByLayout()) {
+                    this.onScroll();
+                    if (this.loadingNewer || this.loadingOlder) return;
+                }
+                const previous = this.lastScrollTop;
+                this.restoreToAnchor();
+                if (this.followBottom && previous !== this.lastScrollTop) {
+                    resizedEnd = this.lastScrollTop;
+                    this.queueFrame(() => { resizedEnd = undefined; });
+                }
+                this.fillViewport();
+            };
+            this.queueFrame(() => {
+                // A write can cancel an asynchronous wheel scroll before
+                // its first movement. A nested scroller may also consume
+                // the wheel, so never defer the same restore twice.
+                if (wheelPending && el.scrollTop === this.lastScrollTop) this.queueFrame(restore);
+                else restore();
             });
         },
 
@@ -283,6 +451,7 @@ export function wirechatHistory(el: HTMLElement, $wire: HistoryWire) {
                     this.restoreToAnchor();
                     this.observePrependedMessageResizes();
                     this.loadingOlder = false;
+                    this.fillViewport();
                 });
             });
         },
@@ -298,7 +467,7 @@ export function wirechatHistory(el: HTMLElement, $wire: HistoryWire) {
         },
 
         async loadOlderWithStableScroll() {
-            if (this.loadingOlder || this.loadingNewer || this.pendingPrependRestore) return;
+            if (viewport?.pagingBlocked || this.loadingOlder || this.loadingNewer || this.pendingPrependRestore) return;
             if (!$wire.canLoadOlder) return;
 
             this.jumpSeq++;
@@ -320,7 +489,7 @@ export function wirechatHistory(el: HTMLElement, $wire: HistoryWire) {
         },
 
         loadNewerIfNeeded() {
-            if (this.loadingOlder || this.loadingNewer || this.pendingPrependRestore) return;
+            if (viewport?.pagingBlocked || this.loadingOlder || this.loadingNewer || this.pendingPrependRestore) return;
             if (!$wire.canLoadNewer) return;
 
             // Appending can now remove rows above the viewport.
@@ -328,21 +497,29 @@ export function wirechatHistory(el: HTMLElement, $wire: HistoryWire) {
             requestedEdge = $wire.newerId;
             this.loadingNewer = true;
 
-            $wire.loadNewer().finally(() => {
-                this.queueFrame(() => {
-                    this.restoreToAnchor();
-                    this.loadingNewer = false;
-                    // The awaited row may have been deleted. In that case the
-                    // end is already visible and there is no new scroll event.
-                    if (!$wire.canLoadNewer) this.captureAnchor();
-                    this.observePrependedMessageResizes();
-                });
+            const finish = () => {
+                this.restoreToAnchor();
+                this.loadingNewer = false;
+                // The awaited row may have been deleted. In that case the
+                // end is already visible and there is no new scroll event.
+                if (!$wire.canLoadNewer) this.captureAnchor();
+                this.observePrependedMessageResizes();
+                this.fillViewport();
+            };
+            return $wire.loadNewer().then(() => this.queueFrame(() => {
+                // A composer or a host can still resize in the first frame.
+                // Keep the old anchor until the new end has its final geometry.
+                if (!$wire.canLoadNewer && requestedEdge !== $wire.newerId) this.queueFrame(finish);
+                else finish();
+            }), () => {
+                this.loadingNewer = false;
             });
         },
 
         scrollToMessageCenter(id: Id) {
             const container = this.el;
             if (!container) return false;
+            viewport?.reveal(id);
 
             const node = container.querySelector(`[data-message-id='${CSS.escape(String(id))}']`);
             if (!node) return false;
@@ -383,11 +560,14 @@ export function wirechatHistory(el: HTMLElement, $wire: HistoryWire) {
         },
 
         scrollToBottom() {
-            if (!this.el) return;
+            if (!this.el || viewport?.recovering) return;
+            if ($wire.newerId != null) viewport?.reveal($wire.newerId);
             this.el.scrollTop = this.el.scrollHeight;
             this.lastScrollTop = this.el.scrollTop;
-            this.followBottom = !$wire.canLoadNewer;
-            readPosition(this.el);
+            // A background resync can flag new deliveries while keeping
+            // this same end. Retain its pixel anchor until it is visible.
+            if (this.el.clientHeight) this.captureAnchor();
+            else readPosition(this.el);
         },
 
         localTimeObserver: null as MutationObserver | null,
@@ -409,6 +589,8 @@ export function wirechatHistory(el: HTMLElement, $wire: HistoryWire) {
 
         destroy() {
             this.disposed = true;
+            confirmingTail = false;
+            this.stopPress();
             clearTimeout(this.scrollTimer);
             clearTimeout(this.revealTimer);
             this.frames.forEach(frame => cancelAnimationFrame(frame));
@@ -416,7 +598,11 @@ export function wirechatHistory(el: HTMLElement, $wire: HistoryWire) {
             this.highlights.forEach(timer => clearTimeout(timer));
             this.highlights.clear();
             this.localTimeObserver?.disconnect();
+            viewport?.destroy();
             stopTailObserver?.();
+            afterIntersection = undefined;
+            observedTail = null;
+            stopTailObserver = undefined;
             this.stopPrependResizeObserver();
         },
 
@@ -425,9 +611,35 @@ export function wirechatHistory(el: HTMLElement, $wire: HistoryWire) {
             return this.lastScrollTop > bottom + 1 && Math.abs(el.scrollTop - bottom) <= 1;
         },
 
+        onWheel(event: WheelEvent) {
+            const seq = ++wheelSeq;
+            if (!event.deltaY || event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+            if (this.prependRestoreQueued) wheelPending = true;
+
+            // WebKit can deliver a wheel after a clamp has already canceled
+            // the native movement. Only consider an upward pixel gesture at
+            // the live end in that layout frame. Leave nested scroll areas,
+            // keyboard controls and line/page scrolling to the browser.
+            if (!event.isTrusted || event.deltaMode !== 0 || event.deltaY > -1 || Math.abs(event.deltaX) > -event.deltaY ||
+                !this.followBottom || $wire.canLoadNewer || this.loadingOlder || this.loadingNewer || this.centering) return;
+            const top = el.scrollTop;
+            if (top < 1 || (resizedEnd !== top && !this.clampedByLayout()) || !atBottom(el)) return;
+            for (let node = event.target as Element | null; node && node !== el; node = node.parentElement) {
+                if (!node.matches || node.matches('textarea, select, input, [contenteditable]') ||
+                    (node.scrollHeight > node.clientHeight + 1 && getComputedStyle(node).overflowY !== 'visible')) return;
+            }
+            const jump = this.jumpSeq;
+            const tail = $wire.newerId;
+            this.queueFrame(() => this.queueFrame(() => {
+                if (seq !== wheelSeq || jump !== this.jumpSeq || event.defaultPrevented || document.visibilityState !== 'visible' ||
+                    !this.followBottom || $wire.canLoadNewer || tail !== $wire.newerId || el.scrollTop !== top || !atBottom(el)) return;
+                el.scrollTop += event.deltaY;
+            }));
+        },
+
         onScroll() {
             const c = this.el;
-            if (!c) return;
+            if (!c || viewport?.recovering) return;
 
             const currentTop = c.scrollTop;
             if (currentTop === this.lastScrollTop) return;
@@ -438,20 +650,31 @@ export function wirechatHistory(el: HTMLElement, $wire: HistoryWire) {
             // After text rewraps, a browser scroll event can arrive before
             // ResizeObserver. Preserve the old row only at the forced limit.
             if (this.anchorId && this.clampedByLayout()) {
+                // The container can shrink back before the queued frame.
+                clampedTop = currentTop;
                 this.queuePrependRestore();
                 return;
             }
-            // Before the first jump frame, replacing all the rows can clamp
-            // scrollTop at the bottom or reset it to zero in WebKit.
+            // WebKit can clamp to an intermediate height while a shorter
+            // jump window is being inserted. The old offset no longer fits.
             const bottom = c.scrollHeight - c.clientHeight;
-            if (this.centering && (currentTop <= 1 || Math.abs(currentTop - bottom) <= 1)) return;
+            if (this.centering && (currentTop <= 1 || Math.abs(currentTop - bottom) <= 1 || this.lastScrollTop > bottom + 1)) return;
+            if (placingHiddenEnd) {
+                clearTimeout(this.scrollTimer);
+                this.scrollTimer = undefined;
+                resumeLiveEnd = false;
+                placingHiddenEnd = false;
+            }
             this.centering = false;
             this.jumpSeq++;
-            this.lastScrollTop = currentTop;
+            const movement = currentTop - this.lastScrollTop;
+            viewport?.scroll(movement);
+            this.lastScrollTop = c.scrollTop;
             this.captureAnchor();
 
-            if (this.isNearTop()) this.loadOlderWithStableScroll();
-            if (this.isNearBottom()) this.loadNewerIfNeeded();
+            // A short scroll range can be inside both thresholds at once.
+            if (movement < 0 && this.isNearTop()) this.loadOlderWithStableScroll();
+            if (movement > 0 && this.isNearBottom()) this.loadNewerIfNeeded();
         },
 
         messageToken(event: Event) {

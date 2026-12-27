@@ -109,6 +109,7 @@ return [
                     'description' => 'Phát âm thanh và rung khi có thông báo mới.',
                 ],
             ],
+            'allow_browser' => 'Cho phép thông báo trong trình duyệt này',
             'preview_disabled' => [
                 'private_title' => 'Tin nhắn mới',
                 'private_body' => ':sender đã gửi tin nhắn cho bạn',

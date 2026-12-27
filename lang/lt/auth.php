@@ -42,6 +42,7 @@ return [
     'back' => 'Grįžti į prisijungimą',
     'show_password' => 'Rodyti slaptažodį',
     'logout' => 'Atsijungti',
+    'signed_in_as' => 'Prisijungta kaip',
     'chat_appearance' => [
         'heading' => 'Pokalbių nustatymai',
         'text_size' => 'Teksto dydis',

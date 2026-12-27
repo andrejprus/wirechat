@@ -2,7 +2,9 @@
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" data-wirechat-appearance>
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    @unless ($wirechatHasViewport ?? false)
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+    @endunless
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
     <title>{{ \Wirechat\Wirechat\Facades\Wirechat::currentPanel()->getHeading() ?? config('app.name', 'Laravel') }}</title>
@@ -19,16 +21,18 @@
     <!-- Scripts -->
 
 
-    @vite([config('wirechat.stylesheet', 'resources/css/app.css'), 'resources/js/app.js'])
+    @vite(array_filter([config('wirechat.stylesheet', 'resources/css/app.css'), config('wirechat.javascript', 'resources/js/app.js')]))
     @livewireStyles
     @wirechatStyles(panel: $panel)
+    {{-- A host adds its own tags here, such as a web app manifest. --}}
+    @stack('wirechat-head')
 </head>
 
 <body  x-data x-cloak class="font-sans antialiased">
-    <div class="min-h-screen bg-[var(--wc-light-primary)] dark:bg-[var(--wc-dark-primary)]">
+    <div class="min-h-dvh bg-[var(--wc-light-primary)] dark:bg-[var(--wc-dark-primary)]">
 
         <!-- Page Content -->
-        <main class="h-[calc(100vh_-_0.0rem)]">
+        <main class="h-dvh">
              @yield('content',$slot??null)
         </main>
 

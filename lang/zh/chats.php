@@ -109,6 +109,7 @@ return [
                     'description' => '收到新通知时播放提示音并振动。',
                 ],
             ],
+            'allow_browser' => '允许在此浏览器中显示通知',
             'preview_disabled' => [
                 'private_title' => '新消息',
                 'private_body' => ':sender 给你发了一条消息',

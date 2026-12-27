@@ -1,0 +1,53 @@
+20 I came out of the lift with the same reply twice in our little test chat. I only tapped send once.
+1 Were both copies still there after you refreshed?
+20 No, one of them vanished.
+9 That gives us a place to start. I can make the browser go offline for a few seconds.
+12 Can we try it with a photo as well? The thumbnail changes height while it loads.
+5 First keep it to one line of text, then add a file. Less to untangle.
+14 I can watch the event names without recording what people type. Here’s the blank log sheet https://example.org/?project=lift&tab=events
+1 Could somebody draw the order of the response and the echo on a slow connection?
+
+5 About that ordering question. I got the echo first on the train and the response first on my desk.
+9 So waiting for the response before listening would drop a perfectly good event.
+1 Exactly. Both deliveries describe the same saved message.
+14 Does the temporary row have the real message ID yet?
+1 Only after the request returns. It still has a local key at that point.
+20 So the two bubbles I saw had different keys?
+1 Yes, briefly. The second row replaced the first only when you refreshed.
+12 Can we keep a pending bubble visible while we work out which row belongs to it?
+
+1 Tried your pending bubble in the prototype. One grey tick until the server answers, then the saved row takes its place.
+12 How does it behave when the train goes through a tunnel?
+1 That’s the interesting bit. Sometimes we get a real reply before we know the send succeeded.
+14 On reconnect I’d ask for the last page again. A socket can’t tell you what it missed.
+9 Can we run it twice with the exact same event?
+5 I can feed both deliveries to the component test and compare the IDs afterwards. I’ll put the steps here https://example.org/?project=lift&tab=replay
+20 I’ll do the lift test again on my phone.
+9 What about the button to retry a send after a timeout?
+
+14 A timeout alone tells us very little. I had a request finish just as the browser gave up waiting.
+5 Was there a row in the database?
+14 Yes. The original turn was there when I reopened the conversation.
+1 I’m adding a check against saved history before we offer another send in that state.
+12 Then I’ll change the label from “Failed” to “Checking delivery”.
+20 That would have stopped me tapping it again.
+9 I’ve put the photo case back in. The two thumbnails briefly sit on top of each other.
+12 Could we reserve the final size while the preview is loading?
+
+5 Reserving the space fixed the jump for me. I used the dimensions from the attachment on the saved row.
+12 Did you try a vertical picture? That was the worst one here.
+5 Yes. I can read the reply above it right through the transition now.
+1 Nice. I still see the list move if there’s a date divider between those rows.
+9 Ah, I was testing with the phone and the server both on UTC.
+20 Mine is on Vilnius time.
+14 I’ll make two messages straddle local midnight in the test.
+1 Who can do a fresh install and try the original lift trip without our debug tools?
+
+20 Just did the trip again. I took the lift down, sent one line in the lobby and came straight back up.
+1 And?
+20 One bubble all the way up. I got the answer on the third floor 🙂
+12 With the little delivery label?
+20 For a second, yes. It disappeared before I got back to my desk.
+9 The overnight check passed too. I’m keeping both event orders in the test.
+5 Good call. Let’s keep the slower run with the portrait photo as well.
+1 Closing the lift issue. Thanks for being the only person here who gets to test a reconnect by going for coffee.

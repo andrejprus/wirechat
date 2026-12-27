@@ -1,0 +1,52 @@
+<?php
+
+return [
+    'status' => [
+        'online' => 'online',
+        'just_now' => 'văzut chiar acum',
+        'minutes_ago' => 'văzut acum :count minut|văzut acum :count minute|văzut acum :count de minute',
+        'hours_ago' => 'văzut acum :count oră|văzut acum :count ore|văzut acum :count de ore',
+        'today_at' => 'văzut azi la :time',
+        'yesterday_at' => 'văzut ieri la :time',
+        'on_date' => 'văzut pe :date',
+        'recently' => 'văzut recent',
+        'within_week' => 'văzut săptămâna aceasta',
+        'within_month' => 'văzut luna aceasta',
+        'long_ago' => 'văzut demult',
+    ],
+    'group' => [
+        'members' => ':count membru|:count membri|:count de membri',
+        'online' => ':count online|:count online|:count online',
+    ],
+    'actions' => [
+        'typing' => 'scrie',
+        'voice' => 'înregistrează un mesaj vocal',
+        'video' => 'înregistrează un mesaj video',
+        'photo' => 'trimite o fotografie',
+        'video_upload' => 'trimite un videoclip',
+        'file' => 'trimite un fișier',
+    ],
+    'named' => [
+        'typing' => ':name scrie',
+        'voice' => ':name înregistrează un mesaj vocal',
+        'video' => ':name înregistrează un mesaj video',
+        'photo' => ':name trimite o fotografie',
+        'video_upload' => ':name trimite un videoclip',
+        'file' => ':name trimite un fișier',
+    ],
+    'many' => ':count persoană scrie|:count persoane scriu|:count de persoane scriu',
+    'settings' => [
+        'heading' => 'Văzut ultima dată și online',
+        'description' => 'Cine poate vedea când ați fost online. Dacă ascundeți de cineva, vedeți și dumneavoastră doar un statut aproximativ al acelei persoane.',
+        'everybody' => 'Toată lumea',
+        'contacts' => 'Contactele mele',
+        'nobody' => 'Nimeni',
+        'contacts_hint' => 'Contactele sunt persoanele în al căror chat privat ați scris sau a căror cerere ați acceptat-o.',
+        'always' => 'Partajează mereu cu',
+        'never' => 'Nu partaja niciodată cu',
+        'exceptions_hint' => 'Aceste excepții au prioritate față de alegerea de mai sus.',
+        'search' => 'Caută persoane',
+        'remove' => 'Elimină',
+        'no_results' => 'Nu s-a găsit nimeni',
+    ],
+];

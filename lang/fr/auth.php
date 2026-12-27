@@ -42,6 +42,7 @@ return [
     'back' => 'Retour à la connexion',
     'show_password' => 'Afficher le mot de passe',
     'logout' => 'Se déconnecter',
+    'signed_in_as' => 'Connecté en tant que',
     'chat_appearance' => [
         'heading' => 'Paramètres de discussion',
         'text_size' => 'Taille du texte',

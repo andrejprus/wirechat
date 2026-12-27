@@ -5,7 +5,7 @@ namespace Wirechat\Wirechat\Support;
 use Wirechat\Wirechat\Panel;
 use Wirechat\Wirechat\PanelRegistry;
 
-/** One component, session lookup or dialog binding can temporarily change both defaults. */
+/** Keep a component, layout directive or dialog binding local to its panel. */
 final readonly class PanelContext
 {
     private PanelRegistry $registry;
@@ -29,8 +29,10 @@ final readonly class PanelContext
         }
 
         $guard = $panel->authenticatedGuard();
-        if ($guard !== null && $guard !== $this->previousGuard) {
-            auth()->shouldUse($guard);
+        // Guest layout callbacks must not see the host's signed-in user.
+        $selected = $guard ?? array_first($panel->getGuards());
+        if ($selected !== null && $selected !== $this->previousGuard) {
+            auth()->shouldUse($selected);
         }
 
         return $guard;

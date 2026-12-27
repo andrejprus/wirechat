@@ -731,6 +731,7 @@ return [
      * Accessible names of controls without visible text
      *------------------------*/
     'accessibility' => [
+        'loading' => 'Yükleniyor…',
         'unread_count' => 'okunmamış mesaj sayısı',
         'unread_dot' => 'okunmadı',
         'disappearing' => 'kaybolan mesajlar',
@@ -764,6 +765,47 @@ return [
         'remove_member' => ':member kişisini çıkar',
         'member_actions' => ':member için işlemler',
         'search_conversations' => 'Sohbetlerde ara',
+    ],
+
+    'recording' => [
+        'voice_message' => 'Sesli mesaj',
+        'video_message' => 'Görüntülü mesaj',
+        'record_voice' => 'Sesli mesaj kaydet',
+        'record_video' => 'Görüntülü mesaj kaydet',
+        'recorder' => 'Kaydedici',
+        'starting' => 'Devam etmek için erişime izin verin…',
+        'recording' => 'Kaydediliyor',
+        'paused' => 'Duraklatıldı',
+        'sending' => 'Gönderiliyor…',
+        'start' => 'Kaydı başlat',
+        'pause' => 'Duraklat',
+        'resume' => 'Sürdür',
+        'stop' => 'Durdur',
+        'retake' => 'Yeniden kaydet',
+        'delete' => 'Sil',
+        'send' => 'Gönder',
+        'preview' => 'Göndermeden önce dinleyin veya izleyin',
+        'live_preview' => 'Kamera önizlemesi',
+        'camera_label' => 'Kamera',
+        'microphone_label' => 'Mikrofon',
+        'camera' => 'Kamera :number',
+        'microphone' => 'Mikrofon :number',
+        'seek' => 'İleri geri sar',
+        'fullscreen' => 'Tam ekran',
+        'audio_unsupported' => 'Tarayıcınız bu sesi oynatamıyor.',
+        'denied' => 'Kamera veya mikrofon erişimi reddedildi. Tarayıcı ayarlarından izin verin.',
+        'no_device' => 'Kullanılabilir kamera veya mikrofon yok.',
+        'unsupported' => 'Tarayıcınız kaydı desteklemiyor.',
+        'insecure' => 'Kayıt için güvenli (HTTPS) bağlantı gerekir.',
+        'failed' => 'Kayıt gönderilemedi. Tekrar deneyin.',
+        'too_large' => 'Video :size MB sınırından büyük.',
+        'too_long' => 'Video :seconds saniyeden uzun.',
+    ],
+
+    'drop' => [
+        'here' => 'Eklemek için dosyaları buraya bırakın',
+        'busy' => 'Devam eden yüklemenin bitmesini bekleyin.',
+        'unavailable' => 'Buraya dosya ekleyemezsiniz.',
     ],
 
 ];

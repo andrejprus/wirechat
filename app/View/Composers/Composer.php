@@ -17,6 +17,21 @@ abstract class Composer
         $view->with($this->data($view->getData(), $view->getFactory()->shared('__livewire')));
     }
 
+    /** A published view can show state that would otherwise change only inside a fragment. */
+    protected static function shippedViews(string ...$views): bool
+    {
+        $finder = view()->getFinder();
+        $directory = __DIR__.'/../../../resources/views/';
+        foreach ($views as $name) {
+            $shipped = realpath($directory.str_replace('.', '/', $name).'.blade.php');
+            if ($shipped === false || realpath($finder->find('wirechat::'.$name)) !== $shipped) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
     /**
      * The rendering component, which must be of the class the view belongs to.
      *

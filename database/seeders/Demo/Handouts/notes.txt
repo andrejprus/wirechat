@@ -1,0 +1,69 @@
+1
+ru|Пешком по Вильнюсу|Сбор у колокольни на Кафедральной площади.|Через сад к реке, на обратном пути дворы Старого города.|[Взять термос, у воды сделаем перерыв.~Если пойдёт дождь, заглянем в галерею.]|[И ещё нужна бумажная карта.~Не забыть запасную батарейку.]
+lt|Pėsčiomis po Vilnių|Susitinkame prie varpinės Katedros aikštėje.|Per sodą eisime upės link, grįšime per senamiesčio kiemus.|[Prie upės sustosime arbatos.~Jei lis, užsuksime į galeriją.]|[Įsidėti popierinį žemėlapį.~Įkrauti fotoaparato bateriją.]
+en|Vilnius on foot|Meet by the bell tower on Cathedral Square.|Go through the garden to the river and return through the old courtyards.|[Bring a thermos for the river stop.~Try the gallery if it rains.]|[Pack the paper map.~Charge the camera.]
+pl|Spacer po Wilnie|Spotkanie przy dzwonnicy na placu Katedralnym.|Przez ogród nad rzekę, powrót przez podwórka Starego Miasta.|[Zabrać termos na przerwę nad wodą.~W razie deszczu zajrzymy do galerii.]|[Spakować mapę.~Naładować aparat.]
+uk|Прогулянка Вільнюсом|Зустрічаємось біля дзвіниці на Кафедральній площі.|Через сад до річки, назад двориками Старого міста.|[Взяти термос для привалу біля води.~Якщо задощить, зайдемо до галереї.]|[Узяти паперову мапу.~Зарядити фотоапарат.]
+
+2
+ru|Проверка Livewire|Записать число запросов и размер ответа до и после фильтра.|Загрузить две старые страницы. Перейти к фото по цитате.|[Отдельно замерить первый запуск.~Повторить на прогретом кеше.]|[Проверить загрузку участников.~Сверить последний видимый ID.]
+lt|Livewire patikra|Užrašyti užklausų skaičių ir atsakymo dydį prieš filtravimą ir po jo.|Įkelti du senesnius puslapius ir per citatą rasti nuotrauką.|[Pamatuoti pirmą paleidimą atskirai.~Pakartoti su užpildyta podėlio atmintimi.]|[Patikrinti dalyvių sąrašą.~Palyginti paskutinį matomą ID.]
+en|Livewire review|Count queries and response bytes before and after the filter.|Load two older pages and jump to a quoted image.|[Measure the first run separately.~Repeat with a warm cache.]|[Inspect the participant list.~Compare the last visible ID.]
+pl|Sprawdzenie Livewire|Zapisać liczbę zapytań i rozmiar odpowiedzi przed filtrowaniem i po nim.|Wczytać dwie starsze strony i przejść do zdjęcia z cytatu.|[Zmierzyć osobno pierwszy przebieg.~Powtórzyć po rozgrzaniu pamięci podręcznej.]|[Sprawdzić listę osób.~Porównać ostatni widoczny ID.]
+uk|Перевірка Livewire|Записати кількість запитів та розмір відповіді до і після фільтра.|Завантажити дві давніші сторінки та відкрити фото з цитати.|[Окремо заміряти перший запуск.~Повторити з прогрітим кешем.]|[Перевірити список учасників.~Звірити останній видимий ID.]
+
+3
+ru|В дорогу|Скачать карту и сохранить место первой остановки у озера.|Кабель, переходник и очки положить в бардачок.|[Взять воду и бутерброды.~Собрать сумку для пикника.]|[Плед положить сверху.~Оставить место для термоса.]
+lt|Prieš kelionę|Atsisiųsti žemėlapį ir pasižymėti pirmą sustojimą prie ežero.|Laidą, adapterį ir akinius įdėti į daiktadėžę.|[Pasiimti vandens ir sumuštinių.~Sukrauti iškylos krepšį.]|[Pledą dėti ant viršaus.~Palikti vietos termosui.]
+en|Packing the car|Download the map and save the first stop by the lake.|Put the cable, adaptor and sunglasses in the glove box.|[Bring water and sandwiches.~Pack the picnic bag.]|[Leave the blanket on top.~Leave space for the flask.]
+pl|Przed wyjazdem|Pobrać mapę i zaznaczyć pierwszy postój nad jeziorem.|Włożyć kabel, przejściówkę i okulary do schowka.|[Zabrać wodę i kanapki.~Spakować kosz piknikowy.]|[Koc na wierzchu.~Zostawić miejsce na termos.]
+uk|У дорогу|Завантажити мапу та позначити першу зупинку біля озера.|Кабель, перехідник та окуляри покласти в бардачок.|[Взяти воду й бутерброди.~Зібрати сумку для пікніка.]|[Плед покласти зверху.~Лишити місце для термоса.]
+
+4
+ru|Первый день в Болонье|Утром кофе на площади и рынок. Потом неспешная прогулка под арками.|В 13 часов обед, дальше свободное время.|[Если дождь, идём в галерею.~Хочется порисовать под арками.]|[Положить в рюкзак блокнот.~Вечер пока оставим открытым.]
+lt|Pirmoji diena Bolonijoje|Ryte kava aikštėje ir turgus. Paskui pasivaikščiosime po arkomis.|13 valandą pietūs, po jų laisvas laikas.|[Jei lis, eisime į galeriją.~Norėčiau nupiešti arkas.]|[Įsidėti užrašinę.~Vakaro kol kas neplanuoti.]
+en|First day in Bologna|Coffee on the square, then the market and a slow walk under the porticoes.|Lunch at one. Leave the afternoon open.|[Gallery if it rains.~Try a sketch of the arches.]|[Pack a notebook.~Keep the evening free.]
+pl|Pierwszy dzień w Bolonii|Rano kawa na placu i targ, potem spokojny spacer pod arkadami.|O 13 obiad, później czas wolny.|[Gdyby padało, pójdziemy do galerii.~Chcę naszkicować arkady.]|[Spakować notes.~Wieczór zostawić wolny.]
+uk|Перший день у Болоньї|Зранку кава на площі й ринок. Потім некваплива прогулянка під арками.|О 13 обід, далі вільний час.|[Якщо дощ, зайдемо до галереї.~Хочу замалювати арки.]|[Узяти блокнот.~Вечір поки не планувати.]
+
+5
+ru|Смета для кухни|Образцы 18 €, краска 52 €, светильники 85 €. Всего 155 €.|Монтаж, доставка и подъём в эту сумму не входят.|[Замерить двери лифта.~Уточнить стоимость подъёма.]|[Сравнить цвета вечером.~Оставить образец рядом со шкафом.]
+lt|Virtuvės sąmata|Pavyzdžiai 18 €, dažai 52 €, šviestuvai 85 €. Iš viso 155 €.|Montavimas, pristatymas ir užnešimas neįskaičiuoti.|[Pamatuoti lifto duris.~Paklausti, kiek kainuos užnešimas.]|[Palyginti spalvas vakare.~Palikti pavyzdį prie spintelės.]
+en|Kitchen materials|Samples 18 EUR, paint 52 EUR and fittings 85 EUR. Total 155 EUR.|Fitting, delivery and stairs are extra.|[Measure the lift doors.~Check the price for carrying upstairs.]|[Compare colours at night.~Keep a sample by the cabinet.]
+pl|Kosztorys kuchni|Próbki 18 €, farba 52 €, lampy 85 €. Razem 155 €.|Bez montażu, transportu i wniesienia na piętro.|[Zmierzyć drzwi windy.~Spytać o cenę wniesienia.]|[Porównać kolory wieczorem.~Zostawić próbkę przy szafce.]
+uk|Кошторис кухні|Зразки 18 €, фарба 52 €, світильники 85 €. Разом 155 €.|Монтаж, доставка й підйом на поверх окремо.|[Заміряти двері ліфта.~Уточнити ціну підйому.]|[Порівняти кольори ввечері.~Лишити зразок біля шафи.]
+
+6
+ru|Короткий круг с собаками|Встречаемся у боковых ворот. Идём вдоль поляны к фонтану.|У скамейки сделаем остановку, назад тем же путём.|[Взять воду и миску.~Положить в сумку полотенце.]|[Прихватить мяч.~Не забыть пакеты.]
+lt|Trumpas ratas su šunimis|Susitinkame prie šoninių vartų. Eisime palei pievą iki fontano.|Prie suoliuko sustosime, grįšime tuo pačiu keliu.|[Pasiimti vandens ir dubenėlį.~Įsidėti rankšluostį.]|[Paimti kamuoliuką.~Nepamiršti maišelių.]
+en|Short walk with the dogs|Start by the side gate and follow the lawn to the fountain.|Pause near the bench and come back the same way.|[Pack water and a bowl.~Bring a small towel.]|[Bring the ball.~Remember the bags.]
+pl|Krótki spacer z psami|Spotkanie przy bocznej bramie, potem wzdłuż polany do fontanny.|Przerwa przy ławce, powrót tą samą drogą.|[Zabrać wodę i miskę.~Spakować ręcznik.]|[Zabrać piłeczkę.~Pamiętać o woreczkach.]
+uk|Коротка прогулянка з собаками|Зустрінемось біля бічної брами. Йдемо вздовж галявини до фонтана.|Зупинка біля лавки, назад тією ж дорогою.|[Взяти воду й миску.~Покласти в сумку рушник.]|[Узяти м’ячик.~Не забути пакети.]
+
+7
+ru|Портрет у окна|Снять один и тот же сюжет с белым отражателем и без него.|Сохранить оригиналы, рядом с каждым кадром записать выдержку.|[Сравнить тени на щеке.~Посмотреть, как меняется блик в глазах.]|[Напечатать два формата.~Сделать чёрно-белый вариант.]
+lt|Portretas prie lango|Nufotografuoti tą patį žmogų su baltu atšvaitu ir be jo.|Išsaugoti originalus, prie kiekvieno kadro užrašyti išlaikymą.|[Palyginti šešėlius ant skruosto.~Pažiūrėti į atspindžius akyse.]|[Atspausdinti dviem dydžiais.~Paruošti nespalvotą variantą.]
+en|Portrait by the window|Take the same portrait with and without a white reflector.|Keep the originals and write the shutter speed next to each frame.|[Compare the cheek shadows.~Check the catchlights.]|[Print two sizes.~Try one in black and white.]
+pl|Portret przy oknie|Zrobić ten sam portret z białą blendą i bez niej.|Zachować oryginały, przy każdym kadrze zapisać czas naświetlania.|[Porównać cienie na policzku.~Sprawdzić odbicia w oczach.]|[Wydrukować dwa rozmiary.~Przygotować wersję czarno-białą.]
+uk|Портрет біля вікна|Зняти той самий портрет з білим відбивачем і без нього.|Зберегти оригінали, біля кожного кадру записати витримку.|[Порівняти тіні на щоці.~Перевірити відблиски в очах.]|[Надрукувати два формати.~Зробити чорно-білий варіант.]
+
+8
+ru|Завтрак на четверых|Для сырников взять 500 г творога, 2 яйца и 60 г муки.|На соус 250 г ягод. Сметану поставить отдельно.|[Часть ягод оставить для украшения.~Немного муки оставить на доске.]|[Кофе сварить перед подачей.~Достать четыре небольшие тарелки.]
+lt|Pusryčiai keturiems|Varškėčiams reikės 500 g varškės, 2 kiaušinių ir 60 g miltų.|Padažui 250 g uogų. Grietinę patiekti atskirai.|[Kelias uogas palikti papuošti.~Šiek tiek miltų palikti lentai.]|[Kavą paruošti prieš patiekiant.~Išimti keturias lėkštutes.]
+en|Breakfast for four|For the pancakes get 500 g of curd cheese, 2 eggs and 60 g of flour.|Allow 250 g of berries for the sauce. Serve sour cream separately.|[Save a few berries for the plates.~Keep flour for shaping.]|[Make the coffee last.~Set out four small plates.]
+pl|Śniadanie dla czworga|Na placuszki kupić 500 g twarogu, 2 jajka i 60 g mąki.|Na sos 250 g owoców. Śmietanę podać osobno.|[Zostawić kilka owoców do dekoracji.~Odłożyć trochę mąki na deskę.]|[Kawę zrobić na końcu.~Wyjąć cztery małe talerze.]
+uk|Сніданок на чотирьох|Для сирників узяти 500 г кисломолочного сиру, 2 яйця і 60 г борошна.|На соус 250 г ягід. Сметану подати окремо.|[Залишити кілька ягід для прикраси.~Трохи борошна залишити на дошці.]|[Каву зварити перед подачею.~Дістати чотири тарілки.]
+
+9
+ru|Поиск по заметкам|Два запуска без сети, одинаковые вопросы на двух языках.|Отдельно записать пропуски и ответы без ссылки на исходную заметку.|[Добавить вопрос без ответа.~Сравнить порядок первых результатов.]|[Измерить расход памяти.~Перечитать спорные ответы вместе.]
+lt|Paieška užrašuose|Du bandymai be interneto ir tie patys klausimai dviem kalbomis.|Atskirai pažymėti praleistus užrašus ir atsakymus be šaltinio.|[Pridėti klausimą be atsakymo.~Palyginti pirmųjų rezultatų eilę.]|[Išmatuoti atminties sąnaudas.~Kartu aptarti abejotinus atsakymus.]
+en|Searching local notes|Run twice offline with the same questions in two languages.|Count missed notes and answers with no source separately.|[Add an unanswerable question.~Compare the first three results.]|[Record peak memory.~Review the uncertain cases together.]
+pl|Wyszukiwanie w notatkach|Dwie próby bez sieci, te same pytania w dwóch językach.|Osobno zapisać pominięte notatki i odpowiedzi bez źródła.|[Dodać pytanie bez odpowiedzi.~Porównać kolejność wyników.]|[Zmierzyć zużycie pamięci.~Razem omówić niepewne odpowiedzi.]
+uk|Пошук у нотатках|Два запуски без мережі, однакові запитання двома мовами.|Окремо занотувати пропуски та відповіді без джерел.|[Додати запитання без відповіді.~Порівняти перші результати.]|[Заміряти витрати пам’яті.~Разом переглянути сумнівні відповіді.]
+
+10
+ru|Сравнение двух вариантов|Записать ширину, состояние, цену и комплектацию каждой вещи.|Прибавить доставку за город и подъём по лестнице.|[Попросить фото сбоку.~Уточнить, снимаются ли ножки.]|[Измерить дверной проём.~Проверить поворот на лестнице.]
+lt|Dviejų variantų palyginimas|Užrašyti kiekvieno daikto plotį, būklę, kainą ir komplektaciją.|Pridėti pristatymą už miesto ir užnešimą laiptais.|[Paprašyti nuotraukos iš šono.~Paklausti, ar galima nuimti kojas.]|[Pamatuoti durų angą.~Patikrinti posūkį laiptinėje.]
+en|Comparing two offers|Write down the width, condition, asking price and included parts.|Add delivery from outside town and carrying upstairs.|[Ask for a side view.~Check whether the legs come off.]|[Measure the doorway.~Check the turn on the stairs.]
+pl|Porównanie dwóch ofert|Zapisać szerokość, stan, cenę i wyposażenie każdej rzeczy.|Doliczyć dostawę spoza miasta i wniesienie po schodach.|[Poprosić o zdjęcie z boku.~Spytać, czy można odkręcić nogi.]|[Zmierzyć drzwi.~Sprawdzić zakręt na schodach.]
+uk|Порівняння двох варіантів|Записати ширину, стан, ціну та комплектацію кожної речі.|Додати доставку з-за міста і підйом сходами.|[Попросити фото збоку.~Уточнити, чи знімаються ніжки.]|[Виміряти дверний отвір.~Перевірити поворот на сходах.]

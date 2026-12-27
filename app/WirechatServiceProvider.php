@@ -2,12 +2,17 @@
 
 namespace Wirechat\Wirechat;
 
+use Closure;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Contracts\Auth\Access\Gate;
+use Illuminate\Contracts\Auth\Authenticatable;
+use Illuminate\Database\Connectors\ConnectionFactory;
+use Illuminate\Database\DatabaseManager;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Router;
 use Illuminate\Support\Facades\Blade;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\View as ViewFactory;
@@ -65,6 +70,9 @@ use Wirechat\Wirechat\Support\Access;
 use Wirechat\Wirechat\Support\Color;
 use Wirechat\Wirechat\Support\InviteLookups;
 use Wirechat\Wirechat\Support\LiveUpdates;
+use Wirechat\Wirechat\Support\PanelContext;
+use Wirechat\Wirechat\Support\SQLiteConnectionFactory;
+use Wirechat\Wirechat\Support\SQLiteDatabaseManager;
 use Wirechat\Wirechat\View\Composers\ChatFooter;
 use Wirechat\Wirechat\View\Composers\ChatHeader;
 use Wirechat\Wirechat\View\Composers\ChatsHeader;
@@ -73,8 +81,11 @@ use Wirechat\Wirechat\View\Composers\ConversationList;
 use Wirechat\Wirechat\View\Composers\FileAttachment;
 use Wirechat\Wirechat\View\Composers\GroupInvitePreview;
 use Wirechat\Wirechat\View\Composers\ImageAttachment;
+use Wirechat\Wirechat\View\Composers\MediaViewerConfig;
 use Wirechat\Wirechat\View\Composers\MessageBubble;
 use Wirechat\Wirechat\View\Composers\MessageList;
+use Wirechat\Wirechat\View\Composers\PresenceConfig;
+use Wirechat\Wirechat\View\Composers\ReplyPreview;
 
 class WirechatServiceProvider extends ServiceProvider
 {
@@ -210,6 +221,18 @@ class WirechatServiceProvider extends ServiceProvider
     #[\Override]
     public function register()
     {
+        SQLiteDatabaseManager::restrictConnections($this->app['config']);
+        $this->app->singleton('db.factory', SQLiteConnectionFactory::class);
+        $this->app->alias('db.factory', ConnectionFactory::class);
+        $this->app->extend('db', static function (DatabaseManager $previous, $app) {
+            $manager = SQLiteDatabaseManager::restrictManager($previous, $app['db.factory']);
+            if (Model::getConnectionResolver() === $previous) {
+                Model::setConnectionResolver($manager);
+            }
+
+            return $manager;
+        });
+        DB::clearResolvedInstance('db');
 
         $this->mergeConfigFrom(
             __DIR__.'/../config/wirechat.php',
@@ -335,9 +358,12 @@ class WirechatServiceProvider extends ServiceProvider
             'chat.partials.group-invite' => GroupInvitePreview::class,
             'chat.partials.header' => ChatHeader::class,
             'chat.partials.footer' => ChatFooter::class,
+            'chat.partials.previews' => ReplyPreview::class,
             'chats.partials.header' => ChatsHeader::class,
             'chats.partials.list' => ConversationList::class,
             'chats.partials.rows' => ConversationList::class,
+            'presence' => PresenceConfig::class,
+            'chat.partials.media-viewer' => MediaViewerConfig::class,
         ];
 
         foreach ($composers as $view => $composer) {
@@ -405,13 +431,31 @@ class WirechatServiceProvider extends ServiceProvider
         };
     }
 
-    private static function directivePanel(Panel|string|null $panel): ?Panel
+    /**
+     * A layout can render a panel other than the one selected by the route.
+     *
+     * @param  Closure(?Panel, ?Authenticatable): string  $render
+     */
+    private static function renderDirective(Panel|string|null $panel, Closure $render): string
     {
-        return match (true) {
+        $current = match (true) {
             $panel instanceof Panel => $panel,
             filled($panel) => Facades\Wirechat::getPanel($panel),
             default => Facades\Wirechat::currentPanel(), // according to the route, or the default
         };
+
+        if ($current === null) {
+            return $render(null, auth()->user());
+        }
+
+        $context = new PanelContext;
+        try {
+            $guard = $context->activate($current);
+
+            return $render($current, $guard === null ? null : auth($guard)->user());
+        } finally {
+            $context->restore();
+        }
     }
 
     /**
@@ -419,9 +463,11 @@ class WirechatServiceProvider extends ServiceProvider
      */
     public static function renderAssets(Panel|string|null $panel = null): string
     {
-        $currentPanel = self::directivePanel($panel);
-        $viewer = $currentPanel ? $currentPanel->auth() : auth()->user();
+        return self::renderDirective($panel, self::panelAssets(...));
+    }
 
+    private static function panelAssets(?Panel $currentPanel, ?Authenticatable $viewer): string
+    {
         if (! $viewer || ($currentPanel && ! Access::panel($viewer, $currentPanel))) {
             return '';
         }
@@ -447,8 +493,11 @@ class WirechatServiceProvider extends ServiceProvider
      */
     public static function renderStyles(Panel|string|null $panel = null): string
     {
-        $currentPanel = self::directivePanel($panel);
+        return self::renderDirective($panel, self::panelStyles(...));
+    }
 
+    private static function panelStyles(?Panel $currentPanel): string
+    {
         $defaultPalettes = [
             'primary' => Color::Blue,
             'light' => Color::Zinc,

@@ -1,7 +1,8 @@
 @foreach ([null, 'text_size', 'background'] as $setting)
     @continue($setting === 'background' && ! $chatBackgroundLabels)
     <x-wirechat::actions.open-chats-drawer component="app.settings.chat-appearance" :panel="$this->panel"
-        :focus-setting="$setting" x-cloak x-show="{{ $setting ? 'term &&' : '!term ||' }} matches($el.firstElementChild)">
+        :focus-setting="$setting" :data-wc-search-only="(bool) $setting"
+        x-cloak x-show="showSetting($el.firstElementChild, $el.hasAttribute('data-wc-search-only'))">
         <button type="button" class="wc-settings-row app-chat-entry"
             dusk="{{ $setting ? 'settings-result-'.$setting : 'settings-chat-appearance' }}"
             data-wc-search="{{ __('app::auth.chat_appearance.'.($setting ?? 'heading')) }} {{ $setting === 'background' ? $chatBackgroundSearch : '' }}">

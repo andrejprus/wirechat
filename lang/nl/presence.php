@@ -1,0 +1,52 @@
+<?php
+
+return [
+    'status' => [
+        'online' => 'online',
+        'just_now' => 'zojuist gezien',
+        'minutes_ago' => ':count minuut geleden gezien|:count minuten geleden gezien',
+        'hours_ago' => ':count uur geleden gezien|:count uur geleden gezien',
+        'today_at' => 'vandaag om :time gezien',
+        'yesterday_at' => 'gisteren om :time gezien',
+        'on_date' => 'gezien op :date',
+        'recently' => 'onlangs gezien',
+        'within_week' => 'deze week gezien',
+        'within_month' => 'deze maand gezien',
+        'long_ago' => 'lang geleden gezien',
+    ],
+    'group' => [
+        'members' => ':count lid|:count leden',
+        'online' => ':count online|:count online',
+    ],
+    'actions' => [
+        'typing' => 'is aan het typen',
+        'voice' => 'neemt een spraakbericht op',
+        'video' => 'neemt een videobericht op',
+        'photo' => 'verstuurt een foto',
+        'video_upload' => 'verstuurt een video',
+        'file' => 'verstuurt een bestand',
+    ],
+    'named' => [
+        'typing' => ':name is aan het typen',
+        'voice' => ':name neemt een spraakbericht op',
+        'video' => ':name neemt een videobericht op',
+        'photo' => ':name verstuurt een foto',
+        'video_upload' => ':name verstuurt een video',
+        'file' => ':name verstuurt een bestand',
+    ],
+    'many' => ':count persoon is aan het typen|:count personen zijn aan het typen',
+    'settings' => [
+        'heading' => 'Laatst gezien en online',
+        'description' => 'Wie kan zien wanneer je online was. Als je dit voor iemand verbergt, zie je van die persoon ook alleen een globale status.',
+        'everybody' => 'Iedereen',
+        'contacts' => 'Mijn contacten',
+        'nobody' => 'Niemand',
+        'contacts_hint' => 'Contacten zijn mensen in wier privéchat je hebt geschreven of wier verzoek je hebt geaccepteerd.',
+        'always' => 'Altijd delen met',
+        'never' => 'Nooit delen met',
+        'exceptions_hint' => 'Deze uitzonderingen gaan voor de keuze hierboven.',
+        'search' => 'Mensen zoeken',
+        'remove' => 'Verwijderen',
+        'no_results' => 'Niemand gevonden',
+    ],
+];

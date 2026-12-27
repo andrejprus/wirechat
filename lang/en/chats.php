@@ -114,6 +114,7 @@ return [
                     'description' => 'Play sound and vibrate for new notifications.',
                 ],
             ],
+            'allow_browser' => 'Allow notifications in this browser',
             'preview_disabled' => [
                 'private_title' => 'New message',
                 'private_body' => ':sender sent you a message',

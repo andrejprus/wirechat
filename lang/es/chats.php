@@ -109,6 +109,7 @@ return [
                     'description' => 'Reproducir un sonido y vibrar al recibir notificaciones.',
                 ],
             ],
+            'allow_browser' => 'Permitir notificaciones en este navegador',
             'preview_disabled' => [
                 'private_title' => 'Nuevo mensaje',
                 'private_body' => ':sender te ha enviado un mensaje',

@@ -109,6 +109,7 @@ return [
                     'description' => 'Afspil en lyd, og aktivér vibration ved nye notifikationer.',
                 ],
             ],
+            'allow_browser' => 'Tillad notifikationer i denne browser',
             'preview_disabled' => [
                 'private_title' => 'Ny besked',
                 'private_body' => ':sender har sendt dig en besked',

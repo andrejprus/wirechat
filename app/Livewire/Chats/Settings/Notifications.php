@@ -85,6 +85,10 @@ class Notifications extends SettingsPage
 
     public function render()
     {
-        return view('wirechat::livewire.chats.settings.notifications');
+        $panel = $this->panel();
+
+        return view('wirechat::livewire.chats.settings.notifications', [
+            'offerBrowserNotifications' => $this->enabled && $panel?->hasWebPushNotifications() && $panel->hasBroadcasting(),
+        ]);
     }
 }

@@ -109,6 +109,7 @@ return [
                     'description' => 'नई सूचना आने पर ध्वनि बजाएँ और डिवाइस को वाइब्रेट करें।',
                 ],
             ],
+            'allow_browser' => 'इस ब्राउज़र में सूचनाओं की अनुमति दें',
             'preview_disabled' => [
                 'private_title' => 'नया संदेश',
                 'private_body' => ':sender ने आपको संदेश भेजा',

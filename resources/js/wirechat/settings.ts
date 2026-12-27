@@ -12,6 +12,14 @@ function normalize(value: string) {
     return text.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 }
 
+export function escapeSelect(event: KeyboardEvent) {
+    // An open native picker can send the key from the focused option.
+    const select = event.currentTarget;
+    if (select instanceof HTMLSelectElement && CSS.supports('selector(:open)') && select.matches(':open')) {
+        event.stopPropagation();
+    }
+}
+
 export function wirechatSettings() {
     return component()({
         query: '',
@@ -28,6 +36,9 @@ export function wirechatSettings() {
             const text = item?.dataset.wcSearch;
             return text !== undefined && normalize(text).includes(this.term);
         },
+        showSetting(item: HTMLElement | null, searchOnly: boolean) {
+            return this.term ? this.matches(item) : !searchOnly;
+        },
         get firstMatch(): HTMLElement | undefined {
             return [...this.$root.querySelectorAll<HTMLElement>('[data-wc-search]')].find(item => this.matches(item));
         },
@@ -43,13 +54,7 @@ export function wirechatSettings() {
             this.query = '';
             this.$refs.search?.focus();
         },
-        escapeSelect(event: KeyboardEvent) {
-            // An open native picker can send the key from the focused option.
-            const select = event.currentTarget;
-            if (select instanceof HTMLSelectElement && CSS.supports('selector(:open)') && select.matches(':open')) {
-                event.stopPropagation();
-            }
-        },
+        escapeSelect,
         escapeSearch(event: KeyboardEvent) {
             if (!this.query) return;
             event.stopPropagation();

@@ -106,6 +106,7 @@ return [
                     'description' => 'Při novém oznámení přehrát zvuk a zavibrovat.',
                 ],
             ],
+            'allow_browser' => 'Povolit oznámení v tomto prohlížeči',
             'preview_disabled' => [
                 'private_title' => 'Nová zpráva',
                 'private_body' => 'Máte zprávu od uživatele :sender',

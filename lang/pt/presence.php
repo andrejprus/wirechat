@@ -1,0 +1,52 @@
+<?php
+
+return [
+    'status' => [
+        'online' => 'online',
+        'just_now' => 'visto por último agora mesmo',
+        'minutes_ago' => 'visto há :count minuto|visto há :count minutos',
+        'hours_ago' => 'visto há :count hora|visto há :count horas',
+        'today_at' => 'visto hoje às :time',
+        'yesterday_at' => 'visto ontem às :time',
+        'on_date' => 'visto em :date',
+        'recently' => 'visto recentemente',
+        'within_week' => 'visto esta semana',
+        'within_month' => 'visto este mês',
+        'long_ago' => 'visto há muito tempo',
+    ],
+    'group' => [
+        'members' => ':count membro|:count membros',
+        'online' => ':count online|:count online',
+    ],
+    'actions' => [
+        'typing' => 'digitando',
+        'voice' => 'gravando uma mensagem de voz',
+        'video' => 'gravando uma mensagem de vídeo',
+        'photo' => 'enviando uma foto',
+        'video_upload' => 'enviando um vídeo',
+        'file' => 'enviando um arquivo',
+    ],
+    'named' => [
+        'typing' => ':name está digitando',
+        'voice' => ':name está gravando uma mensagem de voz',
+        'video' => ':name está gravando uma mensagem de vídeo',
+        'photo' => ':name está enviando uma foto',
+        'video_upload' => ':name está enviando um vídeo',
+        'file' => ':name está enviando um arquivo',
+    ],
+    'many' => ':count pessoa está digitando|:count pessoas estão digitando',
+    'settings' => [
+        'heading' => 'Visto por último e online',
+        'description' => 'Quem pode ver quando você esteve online. Se você ocultar de alguém, também verá apenas um status aproximado dessa pessoa.',
+        'everybody' => 'Todos',
+        'contacts' => 'Meus contatos',
+        'nobody' => 'Ninguém',
+        'contacts_hint' => 'Contatos são as pessoas em cuja conversa privada você escreveu ou cujo pedido aceitou.',
+        'always' => 'Sempre compartilhar com',
+        'never' => 'Nunca compartilhar com',
+        'exceptions_hint' => 'Estas exceções têm prioridade sobre a escolha acima.',
+        'search' => 'Pesquisar pessoas',
+        'remove' => 'Remover',
+        'no_results' => 'Ninguém encontrado',
+    ],
+];

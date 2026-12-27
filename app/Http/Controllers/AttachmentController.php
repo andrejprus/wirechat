@@ -37,6 +37,11 @@ class AttachmentController extends Controller
         $disposition = $inline ? 'inline' : 'attachment';
         $headers = ['X-Content-Type-Options' => 'nosniff', 'Cache-Control' => 'private, max-age=300'];
 
+        // Guessing from the content calls an audio-only WebM or MP4 (a voice message) a video.
+        if (Str::startsWith($mime, 'audio/')) {
+            $headers['Content-Type'] = $mime;
+        }
+
         $path = $disk->path($filePath);
 
         // A local file supports range requests, which video players need.

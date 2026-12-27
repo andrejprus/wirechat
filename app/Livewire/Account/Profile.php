@@ -2,7 +2,10 @@
 
 namespace App\Livewire\Account;
 
+use App\Http\Middleware\SetLocale;
 use App\Models\User;
+use App\Models\UserProfile;
+use App\Services\Account\ProfileDetails;
 use App\Services\Account\ProfilePhoto;
 use App\Services\Account\UpdateProfile;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
@@ -12,18 +15,25 @@ use Illuminate\View\View;
 use Livewire\Attributes\Locked;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 use Throwable;
+use Wirechat\Wirechat\Livewire\Attributes\FlatInput;
 use Wirechat\Wirechat\Livewire\Chats\Settings\SettingsPage;
 
 class Profile extends SettingsPage
 {
     // Let validation handle malformed Livewire input before it reaches the model.
+    #[FlatInput]
     public mixed $name = '';
+
+    #[FlatInput]
+    public array $details = [];
 
     #[Locked]
     public string $owner;
 
     #[Locked]
     public string $version;
+
+    private ?bool $hasProfileDetails = null;
 
     #[\Override]
     public function mount(): void
@@ -33,7 +43,11 @@ class Profile extends SettingsPage
         $user = $this->account()->refresh();
         $this->owner = (string) $user->getKey();
         $this->name = $user->name;
-        $this->version = UpdateProfile::version($user);
+        $this->hasProfileDetails = ProfileDetails::available();
+        $profile = $this->hasProfileDetails ? $user->profile()->first() : null;
+        $this->details = $this->hasProfileDetails ? ProfileDetails::form($profile) : [];
+        // The edit version must describe the same values the user will see.
+        $this->version = UpdateProfile::versionFor($user, $profile);
     }
 
     public function save(mixed $photo = null): void
@@ -50,7 +64,7 @@ class Profile extends SettingsPage
         );
 
         try {
-            (new UpdateProfile)->handle($user, $this->version, $data['name'], $photo);
+            (new UpdateProfile)->handle($user, $this->version, $data['name'], $photo, $this->details);
         } catch (ValidationException|ModelNotFoundException|HttpExceptionInterface $exception) {
             throw $exception;
         } catch (Throwable $exception) {
@@ -62,6 +76,8 @@ class Profile extends SettingsPage
 
         $this->dispatch('wc-profile-updated');
         $this->closeChatListDrawer();
+        // A successful save destroys this editor. Errors still render in place.
+        $this->skipRender();
     }
 
     private function account(): User
@@ -84,6 +100,8 @@ class Profile extends SettingsPage
             'canChoosePhoto' => ProfilePhoto::canEdit($account) && ProfilePhoto::supported(),
             'photoSize' => ProfilePhoto::SIZE,
             'photoUrl' => $account->wirechat_avatar_url,
+            'profileFields' => ($this->hasProfileDetails ?? ProfileDetails::available()) ? UserProfile::FIELDS : [],
+            'languages' => SetLocale::LOCALES,
         ]);
     }
 }

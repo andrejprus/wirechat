@@ -42,6 +42,7 @@ return [
     'back' => 'Zpět k přihlášení',
     'show_password' => 'Zobrazit heslo',
     'logout' => 'Odhlásit se',
+    'signed_in_as' => 'Přihlášen jako',
     'chat_appearance' => [
         'heading' => 'Nastavení chatu',
         'text_size' => 'Velikost textu',

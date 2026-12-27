@@ -42,6 +42,7 @@ return [
     'back' => 'Tilbage til login',
     'show_password' => 'Vis adgangskode',
     'logout' => 'Log ud',
+    'signed_in_as' => 'Logget ind som',
     'chat_appearance' => [
         'heading' => 'Chatindstillinger',
         'text_size' => 'Tekststørrelse',

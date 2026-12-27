@@ -5,6 +5,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 use Wirechat\Wirechat\Enums\MessageRequestStatus;
 use Wirechat\Wirechat\Facades\Wirechat;
+use Wirechat\Wirechat\Support\LookupIndexes;
 
 return new class extends Migration
 {
@@ -12,7 +13,8 @@ return new class extends Migration
     {
         $usesUuid = Wirechat::usesUuid();
 
-        Schema::create(Wirechat::messageRequestModelTable(), function (Blueprint $table) use ($usesUuid) {
+        $schema = Schema::connection($this->getConnection());
+        $schema->create(Wirechat::messageRequestModelTable(), function (Blueprint $table) use ($usesUuid, $schema) {
             $table->id();
 
             if ($usesUuid) {
@@ -41,11 +43,16 @@ return new class extends Migration
             $table->json('data')->nullable();
             $table->timestamps();
 
-            $table->index(['conversation_id', 'status'], 'wmr_conversation_status_idx');
-            $table->index(['sender_id', 'sender_type', 'status'], 'wmr_sender_status_idx');
-            $table->index(['recipient_id', 'recipient_type', 'status'], 'wmr_recipient_status_idx');
-            $table->index(['sender_id', 'sender_type', 'recipient_id', 'recipient_type'], 'wirechat_message_requests_pair_index');
-            $table->index(['reviewed_by_id', 'reviewed_by_type'], 'wmr_reviewed_by_idx');
+            $names = new LookupIndexes($schema);
+            foreach ([
+                'wmr_conversation_status_idx' => ['conversation_id', 'status'],
+                'wmr_sender_status_idx' => ['sender_id', 'sender_type', 'status'],
+                'wmr_recipient_status_idx' => ['recipient_id', 'recipient_type', 'status'],
+                'wirechat_message_requests_pair_index' => ['sender_id', 'sender_type', 'recipient_id', 'recipient_type'],
+                'wmr_reviewed_by_idx' => ['reviewed_by_id', 'reviewed_by_type'],
+            ] as $legacy => $columns) {
+                $table->index($columns, $names->nameForCreate($table->getTable(), $legacy));
+            }
         });
     }
 

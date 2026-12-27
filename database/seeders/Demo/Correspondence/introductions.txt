@@ -1,0 +1,59 @@
+ru
+Про прогулку по центру. Откуда начинаем?|Встречаемся у колокольни на Кафедральной площади. Увидите нас по зелёному термосу.
+Можно задать вопрос по Livewire? Как проверить, растёт ли число запросов?|Сравните два одинаковых действия. Я отдельно считаю запросы при открытии и при подгрузке истории.
+Ещё собираете компанию для поездки в Тракай?|Да, выезжаем в субботу. Есть одно место рядом с водителем.
+Какой у вас маршрут на выходные? Хочется присоединиться к прогулке.|В субботу начнём с набережной, потом хотим попасть в маленькие галереи по дороге в центр.
+Подскажете, какой оттенок выбрали для светлой кухни?|Тёплый белый. Мы сравнили несколько образцов прямо у окна, остальные казались серыми.
+Можно присоединиться к вашей прогулке с собаками?|Конечно, собираемся у дальнего входа в парк. Там за скамейками начинается тропа.
+Очень понравился свет на снимке. В котором часу лучше прийти к реке?|Я прихожу примерно за час до заката. Тогда ещё можно выбрать место на берегу.
+Можно попросить рецепт сырников из обсуждения?|Беру пачку творога, одно яйцо и немного муки. Иногда добавляю ваниль. Формую небольшие шайбы и подрумяниваю с обеих сторон.
+Как вы сравниваете две локальные модели на одних документах?|Беру вымышленные письма, заранее выписываю правильные ответы и проверяю обе модели на одних и тех же вопросах.
+Про объявление в Барахолке. У кресла снимается спинка?|У этой модели спинка держится на четырёх винтах. Для перевозки мы её снимали.
+
+lt
+Kur prasidės pasivaikščiojimas po senamiestį?|Susitinkam Katedros aikštėje prie varpinės. Turėsiu žalią termosą.
+Ar galima paklausti apie Livewire? Kaip lyginate užklausų skaičių?|Du kartus atlieku tą patį veiksmą. Atskirai skaičiuoju pirmą įkėlimą ir senesnių žinučių užklausas.
+Ar dar turite vietos kelionei į Trakus?|Taip, išvykstam šeštadienį. Šalia vairuotojo yra laisva vieta.
+Kokiu maršrutu eisite savaitgalį? Norėčiau prisijungti.|Pradėsim nuo krantinės, paskui užsuksim į kelias galerijas pakeliui į centrą.
+Kokią spalvą pasirinkote šviesiai virtuvei?|Šiltą baltą. Prie lango kiti atspalviai atrodė pilki.
+Ar galima prisijungti prie pasivaikščiojimo su šunimis?|Žinoma, renkamės prie tolimesnio įėjimo į parką. Už suoliukų prasideda takas.
+Labai graži šviesa nuotraukoje. Kada geriausia ateiti prie upės?|Ateinu likus maždaug valandai iki saulėlydžio. Užtenka laiko išsirinkti vietą.
+Gal pasidalintumėte varškėčių receptu?|Pakelis varškės, vienas kiaušinis ir truputis miltų. Formuoju mažus paplotėlius ir kepu iš abiejų pusių.
+Kaip lyginate vietinius modelius su tais pačiais dokumentais?|Sugalvoju kelis laiškus ir iš anksto užrašau atsakymus. Tada abiem modeliams užduodu tuos pačius klausimus.
+Ar nuo tos biuro kėdės galima nuimti atlošą?|Taip, jį laiko keturi varžtai. Veždami buvom nuėmę.
+
+en
+Where does the Old Town walk start?|We're meeting by the bell tower in Cathedral Square. Look for a green flask.
+Can I ask you about Livewire? How do you compare query counts?|I repeat the same action twice. I measure the initial load and older messages separately.
+Is there a seat left for the trip to Trakai?|Yes, we're leaving on Saturday and the front passenger seat is free.
+Could I join the walk this weekend? Which way are you going?|We're starting by the river. We'll stop at a couple of small galleries on the way into town.
+Which shade did you choose for the light kitchen?|Warm white. We checked the samples next to the window and the others looked grey.
+Could we join you on the dog walk?|Of course. We meet by the far entrance to the park. The trail starts behind the benches.
+I love the light in your river shot. What time would you recommend?|I get there about an hour before sunset. It gives me time to find a spot on the bank.
+Could I get the recipe for those cottage cheese pancakes?|One egg and a little flour for a pack of curd cheese. Shape into small rounds and cook on both sides until golden.
+How do you compare local models on the same documents?|I make up some letters and write down the answers before asking both models the same questions.
+Does the back come off that office chair in the listing?|Yes, it's held by four screws. We took it off to fit the chair into the car.
+
+pl
+Skąd rusza spacer po starówce?|Spotykamy się przy dzwonnicy na placu Katedralnym. Będę mieć zielony termos.
+Mam pytanie o Livewire. Jak porównać liczbę zapytań?|Powtarzam tę samą czynność. Osobno liczę otwarcie rozmowy i ładowanie starszych wiadomości.
+Czy jest jeszcze miejsce w samochodzie do Trok?|Tak, jedziemy w sobotę. Miejsce obok kierowcy jest wolne.
+Czy mogę dołączyć do spaceru w weekend? Którędy idziecie?|Zaczynamy nad rzeką, potem w drodze do centrum zajrzymy do kilku galerii.
+Jaki odcień wybraliście do jasnej kuchni?|Ciepłą biel. Przy oknie reszta próbek wpadała w szarość.
+Możemy dołączyć do spaceru z psami?|Jasne, zbieramy się przy dalszym wejściu do parku. Za ławkami jest ścieżka.
+Piękne światło na zdjęciu! O której najlepiej przyjść nad rzekę?|Przychodzę godzinę przed zachodem słońca. Mam wtedy czas wybrać dobre miejsce.
+Czy mogę prosić o przepis na placuszki z twarogu?|Na kostkę twarogu daję jedno jajko i trochę mąki. Formuję małe placki i smażę z obu stron.
+Jak porównujesz modele lokalne na tych samych dokumentach?|Wymyślam kilka listów, zapisuję odpowiedzi i zadaję obu modelom te same pytania.
+Czy w tym fotelu biurowym można odkręcić oparcie?|Tak, trzyma się na czterech śrubach. Do przewozu je odkręciliśmy.
+
+uk
+Звідки починається прогулянка Старим містом?|Зустрічаємось біля дзвіниці на Кафедральній площі. У мене буде зелений термос.
+Можна запитання про Livewire? Як ви порівнюєте кількість запитів?|Повторюю одну дію двічі. Окремо рахую запити під час відкриття чату й завантаження старих повідомлень.
+На поїздку до Тракая ще є місця?|Так, виїжджаємо в суботу. Біля водія ще вільно.
+Можна приєднатися до прогулянки на вихідних? Який у вас маршрут?|Почнемо з набережної, а дорогою до центру зайдемо до кількох галерей.
+Який відтінок ви обрали для світлої кухні?|Теплий білий. Біля вікна решта зразків здавалися сірими.
+Можемо долучитися до прогулянки з собаками?|Так, збираємось біля дальнього входу в парк. За лавками починається стежка.
+Дуже гарне світло на знімку. О котрій краще прийти до річки?|Я приходжу за годину до заходу сонця. Тоді є час обрати місце на березі.
+Поділитеся рецептом сирників?|На пачку сиру беру одне яйце й трохи борошна. Роблю невеликі сирники й підсмажую з обох боків.
+Як ви порівнюєте локальні моделі на однакових документах?|Вигадую кілька листів, заздалегідь записую відповіді й ставлю обом моделям однакові запитання.
+У цього офісного крісла можна зняти спинку?|Так, там чотири гвинти. Ми знімали її для перевезення.

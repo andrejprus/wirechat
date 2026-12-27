@@ -1,0 +1,51 @@
+0 rehearsal
+@thing=the first paragraph|the bit about the studio|the story at the end|the map example
+Can I run [@thing~my intro~my opening] past you @when?|[Sure~Of course~Yeah], how long is it?
+[Under @small minutes~@small minutes or so~I get @small minutes]. [The end is still rough~It's a first draft~The middle drags a bit]|[Want notes?~What kind of feedback would help?~Anything in particular?]
+[Just stop me when you lose the thread~Tell me if @thing feels rushed~I need a second opinion on @thing]|[I'll take notes~I can time it too~I'll listen all the way through first]
+[Thanks, @name!~Appreciate it~You're a star]|[See you then~Looking forward to it~Will do~No worries]
+
+0 library
+@object=sketchbook|notebook|paperback|folder|journal
+[Is your @object still missing?~Did you ever find that @object?]|[Still missing~No luck so far~I can't find it anywhere]
+[There's one by the returns box~There's one at the front desk~Someone left one on the windowsill] at the library|[What colour?~Is it blue?~Does it have my name in it?]
+[Dark blue, with initials~Blue with a sticker on the front~Navy cover with an elastic band]|[That's mine!~Has to be mine~Yes! Hang on to it please]
+[I'll bring it @when~I'll pick it up for you~I'll leave it at reception under your name]|[Brilliant, thanks!~You made my day~Thank you so much~❤️]
+
+0 change
+[Still around @weekend?~Are you in town @weekend?~Any chance you're free @weekend?]|[I am, why?~Most likely~No plans yet]
+[Would you mind swapping shifts?~Could we swap our time slots?~Can you take the morning slot?] [My train got moved~I have to pick someone up~I need to be at the station early]|[So I'd start at @am?~What time in the morning?~Does that mean an early start?]
+[Yes, @am~Starts at @am] and I'll take the afternoon|[That works for me~I can make it~Okay, I'll set an alarm]
+[Thanks, I'll update the list~Great. I'll tell the others~I'll update our calendar now]|[Thanks for letting me know~See you there~👍~Cheers!]
+
+0 cooking
+@food=chilli oil|garlic bread|olive tapenade|apple pie|lemon cake|focaccia
+[Can you bring that @food again?~Do you remember that @food from last time?~Any chance of your @food for the picnic?]|[The one from the potluck?~The homemade one?~The one we had last time?]
+[Yes!~That one~Exactly], [everyone keeps asking for it~it went so fast last time~I barely got a taste]|[I'll make extra~I can do a bigger batch~Sure, I'll make some @when]
+[Want me to bring a board?~Anything I should bring?~Do you have plates?]|[Just bring some plates~A board would be handy~Could you bring plates and napkins?]
+[Will do~Sorted~On it~Absolutely]|[Thanks, @name~See you there~Perfect~❤️]
+
+0 weather
+[It's pouring over here~Just got caught in the rain~It's suddenly very wet outside]. [Are we still walking?~Do we have a plan B?]|[Coffee?~A café sounds good~Shall we go for a coffee first?]
+[The one by the park?~Want to try the one by the bridge?~There's one across from the cinema]|[Sounds good~Great~Let's do that]. [I'm @min minutes away~Leaving now, give me @min minutes~Be there in @min]
+[Anything you want me to order?~Want me to grab yours too?~What are you having?]|[Flat white please~Just tea today~A small black coffee~Cappuccino with oat milk], thanks
+[I'll grab a window seat~I'll be in the back~Wait by the side door]|[See you in a bit~Nearly there~☕~Thanks!]
+
+0 walk
+[How did you get back @past?~Which way did you walk home @past?~Did you take the riverside path @past?]|[Along the river~The path below the bridge~By the water], [all the way to the steps~as far as the park~past the café]
+[Is it lit?~Any street lights?~How dark was it?]|[Enough to see the path~It gets dark under the bridge~Not great near the trees]. [Why?~Planning a walk?]
+[Trying to find a quiet route home~I'm thinking of walking back from class~Looking for a change of scenery]|[I'd try it by daylight first~It's nicest before sunset~Go before it gets dark if you can]
+[Want to come @when?~Join me @when?~Maybe we could meet there @when?]|[Let's do it~I can make that work~Yes please~I'll let you know in the morning]
+
+0 spare
+@item=type C adapter|phone stand|charging cable|power bank|HDMI cable|card reader
+[Do you have a spare @item?~Can I borrow your @item?~Is there a @item in your bag?]|[Maybe~Pretty sure I do~Yes, in my desk]. [What for?~Are you at the office?~Need it now?]
+[The workshop in room @small~I'm setting up in room @small~Getting ready for the demo downstairs]|[I'll drop it off~I'll be right over~Give me five minutes]
+[We're near the big screen~We're just past the kitchen~Look for the open door]|[Got it~I know the one~On my way]
+[I'll get it back to you by @pm~I'll return it after lunch~I'll bring it back @when]|[Keep it till tomorrow~Fine by me~No rush~Thanks!]
+
+0 museum
+[Are you coming to the exhibition @weekend?~Still up for the gallery @weekend?~Museum trip @weekend?]|[Yes~Count me in~I am!]. [Is the tour in English?~What language is the tour in?]
+[They have an English one at @pm~The @pm tour is in English~There's an English guide at @pm]|[Could we go earlier?~Too late for me~I'm busy that evening]
+[We can get the audio guide instead~They've got audio guides too~How about the audio tour?]|[That works~Even better~Good idea], [then we can take our time~I like going at my own pace~we can stop for lunch]
+[Meet outside at @am?~How does @am sound?~Want to get there by @am?]|[Deal~I'll be there~Perfect~See you at @am]

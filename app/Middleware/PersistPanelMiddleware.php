@@ -19,9 +19,9 @@ use Wirechat\Wirechat\PanelRegistry;
  * Runs a panel's middleware() and chatMiddleware() again for the Livewire updates
  * of its pages. Livewire itself only repeats a short list, such as "auth".
  *
- * Only this class is on Livewire's persistent list, and only Wirechat's own routes
- * carry it, so the same middleware on an application's routes behaves as before.
- * When the page is loaded the route has just run everything, so nothing happens here.
+ * SetCurrentPanel supplies the panel context during replay. Only Wirechat's
+ * own pages carry this second middleware. The initial page load has already
+ * run the route middleware, so nothing happens here.
  */
 class PersistPanelMiddleware
 {

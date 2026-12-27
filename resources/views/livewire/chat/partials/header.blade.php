@@ -1,7 +1,10 @@
 @use('Wirechat\Wirechat\Facades\Wirechat')
 
 
-<header
+<header data-wc-topbar
+    @if ($conversation->isSelfConversation())
+        x-on:wc-profile-updated.window="$wire.$refresh()"
+    @endif
     class="w-full sticky inset-x-0 top-0 z-10 flex flex-col bg-[var(--wc-light-primary)] dark:bg-[var(--wc-dark-secondary)]">
 
     <div class="border-b border-zinc-200/80 dark:border-zinc-700/60 flex w-full items-center px-4 py-3 gap-2 md:gap-4">
@@ -43,8 +46,11 @@
                             <x-wirechat::avatar disappearing="{{ $conversation->hasDisappearingTurnedOn() }}"
                                 :group="true" :src="$group?->coverImageUrl('small', $this->panel()) "
                                 class="h-8 w-8 lg:w-10 lg:h-10 " />
-                            <span class="block text-start font-semibold text-[15px] text-zinc-900 dark:text-white w-full truncate">
-                                {{ $group?->name }}
+                            <span class="block min-w-0 flex-1 text-start">
+                                <span class="block font-semibold text-[15px] text-zinc-900 dark:text-white w-full truncate">
+                                    {{ $group?->name }}
+                                </span>
+                                @include('wirechat::livewire.chat.partials.status')
                             </span>
                         </button>
                     </x-wirechat::actions.show-group-info>
@@ -67,13 +73,21 @@
                             widget="{{ $this->isWidget() }}"
                             panel="{{$this->panel}}">
                             <button type="button" class="flex w-full items-center gap-2 cursor-pointer rounded-lg outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500">
-                                <x-wirechat::avatar disappearing="{{ $conversation->hasDisappearingTurnedOn() }}"
-                                    :group="false" :src="$receiver?->wirechat_avatar_url ?? null"
-                                    class="h-8 w-8 lg:w-10 lg:h-10 " />
-                                <span class="block text-start font-semibold text-[15px] text-zinc-900 dark:text-white w-full truncate">
-                                    {{ $receiver?->wirechat_name }} @if ($conversation->isSelfConversation())
-                                        ({{ __('wirechat::chat.labels.you') }})
+                                <span class="relative shrink-0">
+                                    <x-wirechat::avatar disappearing="{{ $conversation->hasDisappearingTurnedOn() }}"
+                                        :group="false" :src="$receiver?->wirechat_avatar_url ?? null"
+                                        class="h-8 w-8 lg:w-10 lg:h-10 " />
+                                    @if ($this->panel()->hasPresence() && ! $conversation->isSelfConversation())
+                                        <span class="wc-online-dot" data-wc-online="{{ $conversation->getKey() }}" wire:ignore hidden></span>
                                     @endif
+                                </span>
+                                <span class="block min-w-0 flex-1 text-start">
+                                    <span class="block font-semibold text-[15px] text-zinc-900 dark:text-white w-full truncate">
+                                        {{ $receiver?->wirechat_name }} @if ($conversation->isSelfConversation())
+                                            ({{ __('wirechat::chat.labels.you') }})
+                                        @endif
+                                    </span>
+                                    @include('wirechat::livewire.chat.partials.status')
                                 </span>
                             </button>
                         </x-wirechat::actions.show-chat-info>

@@ -160,13 +160,15 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Stylesheet entry
+    | Host Vite entries
     |--------------------------------------------------------------------------
     |
-    | The Vite entry of your application that the package layout loads with
-    | @vite(). Change it if your entry is an SCSS file.
+    | The package layout loads these application entries using @vite().
+    | Set javascript to null when the host needs no separate script entry.
+    | Livewire and the package's own browser controllers load independently.
     |
     */
     'stylesheet' => 'resources/css/app.css',
+    'javascript' => 'resources/js/app.js',
 
 ];

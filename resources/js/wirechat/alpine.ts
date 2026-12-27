@@ -4,6 +4,7 @@ export type Id = string | number;
 export type Stop = () => void;
 
 type Provider = (...args: never[]) => object;
+type Magic = () => unknown;
 
 interface LivewireChild {
     $el: HTMLElement;
@@ -17,19 +18,33 @@ interface LivewireChild {
 
 declare global {
     interface Window {
-        Alpine?: { data(name: string, factory: Provider): void };
+        Alpine?: {
+            data(name: string, factory: Provider): void;
+            magic(name: string, factory: Magic): void;
+        };
         Echo?: Echo<'reverb'>;
         Livewire: {
             find(id: string): LivewireChild | undefined;
             dispatch(name: string, detail?: object): void;
+            navigate(url: URL | string): void;
         };
     }
 }
 
 // Livewire loads @assets in the head on first render and on demand for late mounts.
-export function register(providers: Record<string, Provider>) {
+export function register(providers: Record<string, Provider>, magics: Record<string, Magic> = {}) {
     const install = () => {
-        for (const [name, provider] of Object.entries(providers)) window.Alpine?.data(name, provider);
+        for (const [name, magic] of Object.entries(magics)) window.Alpine?.magic(name, magic);
+        for (const [name, provider] of Object.entries(providers)) {
+            window.Alpine?.data(name, function (this: unknown, ...args: never[]) {
+                // Alpine adds getters that capture the mounted element. A separate
+                // dictionary keeps these descriptors off the provider's shared
+                // object shape, which can retain closed widgets in Chromium.
+                const scope = provider.apply(this, args);
+                if (Object.getPrototypeOf(scope) === null) return scope;
+                return Object.create(null, Object.getOwnPropertyDescriptors(scope));
+            });
+        }
     };
     if (window.Alpine) install();
     else document.addEventListener('alpine:init', install, { once: true });

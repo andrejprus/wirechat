@@ -2,6 +2,9 @@
 
 @section('form')
     <form method="POST" action="{{ route('login') }}" class="mt-6 space-y-4">
+        @foreach(session('signedOutPanels', []) as $panel)
+            <template data-signed-out-panel="{{ $panel }}"></template>
+        @endforeach
         @csrf
         @include('app::auth.field', ['name' => 'email', 'type' => 'email', 'label' => __('app::auth.fields.email'), 'autocomplete' => 'username', 'autofocus' => true])
         @include('app::auth.field', ['name' => 'password', 'type' => 'password', 'label' => __('app::auth.fields.password'), 'autocomplete' => 'current-password'])

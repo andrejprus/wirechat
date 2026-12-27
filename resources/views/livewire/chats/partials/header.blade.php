@@ -23,10 +23,10 @@
                         @if ($redirectToHomeAction && $homeUrl)
             <a aria-label="{{ __('wirechat::chat.accessibility.home') }}" id="{{ $this->wirechatElementId('redirect-button') }}" href="{{ $homeUrl }}" class="flex items-center hover:bg-zinc-50 dark:hover:bg-zinc-800 rounded-full p-2 px-2.5 transition-colors shrink-0">
                       <x-wirechat::icon
-                                :icon="$this->panel()->redirectToHomeActionIcon()"
+                                :icon="$this->listActionIcons['home']['icon']"
                                  default="wirechat::icons.home-01"
                                 class="size-5.5"
-                                :icon-attributes="$this->panel()->redirectToHomeActionIconAttributes()"
+                                :icon-attributes="$this->listActionIcons['home']['attributes']"
                             />
             </a>
             @endif
@@ -36,10 +36,10 @@
             <x-wirechat::actions.new-chat widget="{{$this->isWidget()}}" panel="{{$this->panel}}" >
                 <button type="button" aria-label="{{ __('wirechat::chat.accessibility.new_chat') }}" id="{{ $this->wirechatElementId('open-new-chat-modal-button') }}" class="hover:bg-zinc-50 dark:hover:bg-zinc-800 rounded-full p-2 px-2.5 transition-colors shrink-0 flex  items-center outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500">
                          <x-wirechat::icon
-                                :icon="$this->panel()->createChatActionIcon()"
+                                :icon="$this->listActionIcons['create']['icon']"
                                 default="wirechat::icons.message-plus-circle"
                                 class="size-6"
-                                :icon-attributes="$this->panel()->createChatActionIconAttributes()"
+                                :icon-attributes="$this->listActionIcons['create']['attributes']"
                             />
                     </button>
             </x-wirechat::actions.new-chat>

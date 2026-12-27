@@ -42,6 +42,7 @@ return [
     'back' => 'लॉग इन पेज पर लौटें',
     'show_password' => 'पासवर्ड दिखाएँ',
     'logout' => 'लॉग आउट करें',
+    'signed_in_as' => 'इस खाते से साइन इन हैं',
     'chat_appearance' => [
         'heading' => 'चैट सेटिंग्स',
         'text_size' => 'टेक्स्ट का आकार',

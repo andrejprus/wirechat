@@ -106,6 +106,7 @@ return [
                     'description' => 'Atskaņot skaņu un ieslēgt vibrāciju, saņemot jaunu paziņojumu.',
                 ],
             ],
+            'allow_browser' => 'Atļaut paziņojumus šajā pārlūkprogrammā',
             'preview_disabled' => [
                 'private_title' => 'Jauna ziņa',
                 'private_body' => ':sender nosūtīja tev ziņu',

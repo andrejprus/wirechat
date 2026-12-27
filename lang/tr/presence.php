@@ -1,0 +1,52 @@
+<?php
+
+return [
+    'status' => [
+        'online' => 'çevrimiçi',
+        'just_now' => 'az önce görüldü',
+        'minutes_ago' => ':count dakika önce görüldü|:count dakika önce görüldü',
+        'hours_ago' => ':count saat önce görüldü|:count saat önce görüldü',
+        'today_at' => 'bugün :time itibarıyla görüldü',
+        'yesterday_at' => 'dün :time itibarıyla görüldü',
+        'on_date' => ':date tarihinde görüldü',
+        'recently' => 'yakınlarda görüldü',
+        'within_week' => 'bir hafta içinde görüldü',
+        'within_month' => 'bir ay içinde görüldü',
+        'long_ago' => 'uzun zaman önce görüldü',
+    ],
+    'group' => [
+        'members' => ':count üye|:count üye',
+        'online' => ':count çevrimiçi|:count çevrimiçi',
+    ],
+    'actions' => [
+        'typing' => 'yazıyor',
+        'voice' => 'sesli mesaj kaydediyor',
+        'video' => 'görüntülü mesaj kaydediyor',
+        'photo' => 'fotoğraf gönderiyor',
+        'video_upload' => 'video gönderiyor',
+        'file' => 'dosya gönderiyor',
+    ],
+    'named' => [
+        'typing' => ':name yazıyor',
+        'voice' => ':name sesli mesaj kaydediyor',
+        'video' => ':name görüntülü mesaj kaydediyor',
+        'photo' => ':name fotoğraf gönderiyor',
+        'video_upload' => ':name video gönderiyor',
+        'file' => ':name dosya gönderiyor',
+    ],
+    'many' => ':count kişi yazıyor|:count kişi yazıyor',
+    'settings' => [
+        'heading' => 'Son görülme ve çevrimiçi',
+        'description' => 'Ne zaman çevrimiçi olduğunuzu kimlerin görebileceği. Birinden gizlerseniz, siz de o kişinin yalnızca yaklaşık durumunu görürsünüz.',
+        'everybody' => 'Herkes',
+        'contacts' => 'Kişilerim',
+        'nobody' => 'Hiç kimse',
+        'contacts_hint' => 'Kişiler, özel sohbetine yazdığınız veya isteğini kabul ettiğiniz kişilerdir.',
+        'always' => 'Her zaman paylaş',
+        'never' => 'Asla paylaşma',
+        'exceptions_hint' => 'Bu istisnalar yukarıdaki seçimden önce gelir.',
+        'search' => 'Kişi ara',
+        'remove' => 'Kaldır',
+        'no_results' => 'Kimse bulunamadı',
+    ],
+];

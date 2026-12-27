@@ -24,7 +24,8 @@ class MessageBubble extends Composer
 
         $groupInvitePreview = $message?->groupInvitePreview($panel);
         $inviteToken = $groupInvitePreview['token'] ?? null;
-        $canParseMessageUrls = $panel->canParseMessageUrls();
+        $options = $component->messageOptions;
+        $canParseMessageUrls = $options['canParseMessageUrls'];
         $body = (string) $message?->body;
 
         $segments = ($canParseMessageUrls && Wirechat::containsLink($body))
@@ -49,7 +50,7 @@ class MessageBubble extends Composer
             'body' => $body,
             'segments' => $segments,
             'hasVisibleSenderName' => ! $data['belongsToAuth'] && $data['isGroup'] && ! $isSameAsPrevious,
-            'hasSolidColorTone' => $panel->hasSolidColorTone(),
+            'hasSolidColorTone' => $options['hasSolidColorTone'],
         ];
     }
 }

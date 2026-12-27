@@ -109,6 +109,7 @@ return [
                     'description' => 'Riproduci un suono e attiva la vibrazione per le nuove notifiche.',
                 ],
             ],
+            'allow_browser' => 'Consenti le notifiche in questo browser',
             'preview_disabled' => [
                 'private_title' => 'Nuovo messaggio',
                 'private_body' => ':sender ti ha inviato un messaggio',

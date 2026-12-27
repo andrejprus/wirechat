@@ -745,6 +745,7 @@ return [
      * Accessible names of controls without visible text
      *------------------------*/
     'accessibility' => [
+        'loading' => 'Loading…',
         'unread_count' => 'unread messages count',
         'unread_dot' => 'unread dot',
         'disappearing' => 'disappearing',
@@ -778,6 +779,47 @@ return [
         'remove_member' => 'Remove :member',
         'member_actions' => 'Actions for :member',
         'search_conversations' => 'Search conversations',
+    ],
+
+    'recording' => [
+        'voice_message' => 'Voice message',
+        'video_message' => 'Video message',
+        'record_voice' => 'Record a voice message',
+        'record_video' => 'Record a video message',
+        'recorder' => 'Recorder',
+        'starting' => 'Allow access to continue…',
+        'recording' => 'Recording',
+        'paused' => 'Paused',
+        'sending' => 'Sending…',
+        'start' => 'Start recording',
+        'pause' => 'Pause',
+        'resume' => 'Resume',
+        'stop' => 'Stop',
+        'retake' => 'Record again',
+        'delete' => 'Delete',
+        'send' => 'Send',
+        'preview' => 'Listen or watch before sending',
+        'live_preview' => 'Camera preview',
+        'camera_label' => 'Camera',
+        'microphone_label' => 'Microphone',
+        'camera' => 'Camera :number',
+        'microphone' => 'Microphone :number',
+        'seek' => 'Seek',
+        'fullscreen' => 'Full screen',
+        'audio_unsupported' => 'Your browser cannot play this audio.',
+        'denied' => 'Access to the camera or microphone was denied. Allow it in your browser settings.',
+        'no_device' => 'No camera or microphone is available.',
+        'unsupported' => 'Your browser does not support recording.',
+        'insecure' => 'Recording needs a secure (HTTPS) connection.',
+        'failed' => 'The recording could not be sent. Try again.',
+        'too_large' => 'The video is larger than :size MB.',
+        'too_long' => 'The video is longer than :seconds seconds.',
+    ],
+
+    'drop' => [
+        'here' => 'Drop files here to attach them',
+        'busy' => 'Wait for the current upload to finish.',
+        'unavailable' => 'You cannot attach files here.',
     ],
 
 ];

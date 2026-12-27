@@ -106,6 +106,7 @@ return [
                     'description' => 'Pri novom upozornení prehrať zvuk a zavibrovať.',
                 ],
             ],
+            'allow_browser' => 'Povoliť upozornenia v tomto prehliadači',
             'preview_disabled' => [
                 'private_title' => 'Nová správa',
                 'private_body' => 'Máte správu od používateľa :sender',

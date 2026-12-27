@@ -42,6 +42,7 @@ return [
     'back' => 'Terug naar inloggen',
     'show_password' => 'Wachtwoord tonen',
     'logout' => 'Uitloggen',
+    'signed_in_as' => 'Ingelogd als',
     'chat_appearance' => [
         'heading' => 'Chatinstellingen',
         'text_size' => 'Tekstgrootte',

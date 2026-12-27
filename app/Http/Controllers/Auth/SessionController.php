@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
+use Wirechat\Wirechat\Facades\Wirechat;
 
 class SessionController extends AuthController
 {
@@ -44,6 +45,8 @@ class SessionController extends AuthController
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect()->route('login');
+        // All panels in this application share the invalidated web session.
+        return redirect()->route('login')
+            ->with('signedOutPanels', array_keys(Wirechat::panels() ?? []));
     }
 }

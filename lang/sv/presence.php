@@ -1,0 +1,52 @@
+<?php
+
+return [
+    'status' => [
+        'online' => 'online',
+        'just_now' => 'sågs nyss',
+        'minutes_ago' => 'sågs för :count minut sedan|sågs för :count minuter sedan',
+        'hours_ago' => 'sågs för :count timme sedan|sågs för :count timmar sedan',
+        'today_at' => 'sågs i dag kl. :time',
+        'yesterday_at' => 'sågs i går kl. :time',
+        'on_date' => 'sågs :date',
+        'recently' => 'sågs nyligen',
+        'within_week' => 'sågs inom en vecka',
+        'within_month' => 'sågs inom en månad',
+        'long_ago' => 'sågs för länge sedan',
+    ],
+    'group' => [
+        'members' => ':count medlem|:count medlemmar',
+        'online' => ':count online|:count online',
+    ],
+    'actions' => [
+        'typing' => 'skriver',
+        'voice' => 'spelar in ett röstmeddelande',
+        'video' => 'spelar in ett videomeddelande',
+        'photo' => 'skickar ett foto',
+        'video_upload' => 'skickar en video',
+        'file' => 'skickar en fil',
+    ],
+    'named' => [
+        'typing' => ':name skriver',
+        'voice' => ':name spelar in ett röstmeddelande',
+        'video' => ':name spelar in ett videomeddelande',
+        'photo' => ':name skickar ett foto',
+        'video_upload' => ':name skickar en video',
+        'file' => ':name skickar en fil',
+    ],
+    'many' => ':count person skriver|:count personer skriver',
+    'settings' => [
+        'heading' => 'Senast sedd och online',
+        'description' => 'Vem som kan se när du var online. Om du döljer det för någon ser du också bara en ungefärlig status för den personen.',
+        'everybody' => 'Alla',
+        'contacts' => 'Mina kontakter',
+        'nobody' => 'Ingen',
+        'contacts_hint' => 'Kontakter är personer i vars privata chatt du har skrivit eller vars förfrågan du har godkänt.',
+        'always' => 'Dela alltid med',
+        'never' => 'Dela aldrig med',
+        'exceptions_hint' => 'Undantagen går före valet ovan.',
+        'search' => 'Sök personer',
+        'remove' => 'Ta bort',
+        'no_results' => 'Ingen hittades',
+    ],
+];

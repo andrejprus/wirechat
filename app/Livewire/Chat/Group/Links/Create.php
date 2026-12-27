@@ -8,6 +8,7 @@ use Illuminate\Validation\Rule;
 use Livewire\Attributes\Locked;
 use Wirechat\Wirechat\Enums\InviteExpiryPreset;
 use Wirechat\Wirechat\Enums\InviteUsagePreset;
+use Wirechat\Wirechat\Livewire\Attributes\FlatInput;
 use Wirechat\Wirechat\Livewire\Concerns\CreatesGroupInvites;
 use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
 use Wirechat\Wirechat\Livewire\Concerns\ModalComponent;
@@ -35,10 +36,13 @@ class Create extends ModalComponent
 
     protected ?Participant $authParticipant = null;
 
+    #[FlatInput]
     public string $name = '';
 
+    #[FlatInput]
     public string $expiryPreset = 'never';
 
+    #[FlatInput]
     public string $usagePreset = 'unlimited';
 
     #[\Override]

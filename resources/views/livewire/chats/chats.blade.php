@@ -1,7 +1,8 @@
 <div
+    data-wc-presence-scope="{{ $this->panel()->getId() }}:{{ $this->wirechatViewer }}"
     x-data="wirechatChats(@js($pendingConversationId), @js($pendingInviteToken), @js($pendingInvitePanel ?? $this->panel), @js($this->widget))"
     @wc-panel-denied.window="onPanelDenied($event)"
-    x-show.important="!accessDenied"
+    x-show.important="$data.accessDenied === false"
     x-on:livewire:navigated.document="scrollToConversation()"
     x-on:open-chat.window="selectConversation($event, $event.detail?.conversation)"
     x-on:chat-opened.window="selectConversation($event, $event.detail?.conversation)"
@@ -10,8 +11,9 @@
      @if($this->getUiStyles()) style="{{ $this->getUiStyles() }}" @endif>
 
     @include('wirechat::livewire.recheck-access')
+    @include('wirechat::livewire.presence')
 
-    @includeWhen($createChatAction || $chatsSearch || $redirectToHomeAction || ! empty($heading) || $this->panel()->hasSettings(), 'wirechat::livewire.chats.partials.header')
+    @includeWhen($this->showsListHeader, 'wirechat::livewire.chats.partials.header')
 
     <div x-ref="chatList"
           @scroll.self.debounce="loadMoreIfNeeded($el)"
@@ -24,7 +26,11 @@
         @island(name: 'conversation-results', always: true)
             @include('wirechat::livewire.chats.partials.results', $this->conversationResults($onlyResults ?? false))
         @endisland
+        @includeWhen($canLoadMore && $this->publishedLoadMore, 'wirechat::livewire.chats.partials.load-more-button')
     </div>
+
+    {{-- Nothing by default. A host can add this view, for example to name the signed-in account. --}}
+    @includeIf('wirechat::livewire.chats.partials.footer')
 
     <livewire:wirechat.chats.drawer :panel="$this->panel" :embedded="$this->isWidget()" wire:key="chats-drawer" />
 

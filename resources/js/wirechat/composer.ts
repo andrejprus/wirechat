@@ -1,4 +1,6 @@
+import type { Picker } from 'emoji-picker-element';
 import { component, type Stop } from './alpine';
+import { followLayer } from './layers';
 
 type Field = 'files' | 'media';
 type Progress = (event: CustomEvent<{ progress: number }>) => void;
@@ -16,6 +18,8 @@ interface UploadOptions extends Record<Field, UploadRules> {
     batchSize: number;
     maxUploads: number | null;
     maxPostBytes: number;
+    dropBusy: string;
+    dropUnavailable: string;
 }
 
 interface Transfer {
@@ -27,6 +31,8 @@ interface Transfer {
 
 interface Composer {
     $el: HTMLElement;
+    $hook(name: 'morph', callback: (event: { toEl: HTMLElement }) => void): Stop;
+    $hook(name: 'morphed', callback: Stop): Stop;
     body: string | null;
     media: unknown[];
     files: unknown[];
@@ -34,6 +40,9 @@ interface Composer {
     removeReply(): Promise<void>;
     interceptMessage(name: 'sendMessage', callback: (hooks: {
         onSend(handler: Stop): void;
+        onCancel(handler: Stop): void;
+        onFailure(handler: Stop): void;
+        onError(handler: Stop): void;
         onSuccess(handler: (hooks: { onSync(handler: Stop): void }) => void): void;
     }) => void): Stop;
     upload(field: Field, file: File, done: Stop, failed: Stop, progress: Progress, cancel: Stop): void;
@@ -49,9 +58,10 @@ function submitsOnEnter(event: KeyboardEvent) {
     return !event.repeat;
 }
 
-export function wirechatEditor() {
+export function wirechatEditor(focus = true) {
     return component<unknown, { $el: HTMLTextAreaElement }>()({
         init() {
+            if (!focus) return;
             const input = this.$el;
             this.$nextTick(() => {
                 if (!input.isConnected) return;
@@ -70,19 +80,55 @@ export function wirechatComposer(footer: HTMLElement, uploadOptions: UploadOptio
 
     return component<Composer>()({
         openEmojiPicker: false,
+        emojiPickerMounted: false,
         footer,
         transfer,
         uploadOptions,
         sending: false,
+        layer: undefined as ReturnType<typeof followLayer> | undefined,
+        init() {
+            this.layer = followLayer(this.$el, () => { this.openEmojiPicker = false; });
+            this.$watch('openEmojiPicker', () => this.layer?.set(this.openEmojiPicker));
+        },
         destroy() {
+            this.layer?.stop();
             this.transfer.disposed = true;
             if (this.transfer.field && this.transfer.transmitting) {
                 this.$wire.cancelUpload(this.transfer.field);
             }
         },
+        /** Files dropped onto the chat: photos and videos first, then other files. */
+        acceptDrop(event: CustomEvent<{ files: File[] }>) {
+            const options = this.uploadOptions;
+            if (this.transfer.field || this.sending) return warn(this, options.dropBusy);
+            if (!options.media.extensions.length && !options.files.extensions.length) return warn(this, options.dropUnavailable);
+
+            const media: File[] = [];
+            const files: File[] = [];
+            for (const file of event.detail.files) {
+                const extension = extensionOf(file);
+                if (options.media.extensions.includes(extension)) media.push(file);
+                else if (options.files.extensions.includes(extension)) files.push(file);
+                else warn(this, options.media.extensions.length ? options.media.invalidType : options.files.invalidType);
+            }
+            const first = media.length ? accepted(this, 'media', media) : [];
+            const second = files.length ? accepted(this, 'files', files, first.length) : [];
+            const rest = second.length ? () => uploadFiles(this, 'files', second) : undefined;
+            if (first.length) uploadFiles(this, 'media', first, rest);
+            else rest?.();
+        },
         cancelReply() {
             this.footer.querySelector<HTMLTextAreaElement>('textarea[name=message]')?.focus({ preventScroll: true });
             this.$wire.removeReply();
+        },
+        toggleEmojiPicker() {
+            // Connecting the custom element starts its data request. Defer
+            // that work until first use, then keep the selected tab and search.
+            this.emojiPickerMounted = true;
+            this.openEmojiPicker = !this.openEmojiPicker;
+        },
+        configureEmojiPicker(picker: Picker, labels: Picker['i18n']) {
+            picker.i18n = labels;
         },
         insertEmoji(emoji?: string) {
             const input = this.footer.querySelector<HTMLTextAreaElement>('textarea[name=message]');
@@ -95,9 +141,54 @@ export function wirechatComposer(footer: HTMLElement, uploadOptions: UploadOptio
 
 type ComposerState = ReturnType<typeof wirechatComposer>;
 
-export function wirechatDraft(body: string | null) {
+export function wirechatDraft(body?: string | null) {
+    let stopMorph: Stop | undefined;
+    let stop: Stop | undefined;
+    let sizes: ResizeObserver | undefined;
+    let frame: number | undefined;
     return component<Composer, ComposerState & { $refs: { body: HTMLTextAreaElement } }>()({
+        // Older published forms pass an entangled body. New forms bind the wire
+        // property directly, so a detached widget has no second draft to sync.
         body,
+        init() {
+            // Resetting a multiline draft to one row during a morph can
+            // briefly expose an unread message and clamp the scroll offset.
+            stopMorph = this.$wire.$hook?.('morph', ({ toEl }) => {
+                const input = this.$refs.body;
+                if (!input?.id || !input.style.height) return;
+                const next = toEl.querySelector<HTMLTextAreaElement>('textarea[x-ref="body"]');
+                if (next?.id === input.id && !next.style.height) next.style.height = input.style.height;
+            });
+            // A deferred value restored after a visit changes without an input event.
+            const resize = () => {
+                if (frame !== undefined) return;
+                frame = requestAnimationFrame(() => {
+                    frame = undefined;
+                    const input = this.$refs.body;
+                    if (!input?.isConnected || !input.clientWidth) return;
+                    if (input.value) this.resizeDraft();
+                    else input.style.removeProperty('height');
+                });
+            };
+            stop = this.$wire.$hook?.('morphed', resize);
+            if ('ResizeObserver' in window) {
+                let width = 0;
+                sizes = new ResizeObserver(([entry]) => {
+                    if (entry && width !== entry.contentRect.width) {
+                        width = entry.contentRect.width;
+                        resize();
+                    }
+                });
+                sizes.observe(this.$el);
+            }
+            resize();
+        },
+        destroy() {
+            stopMorph?.();
+            stop?.();
+            sizes?.disconnect();
+            if (frame !== undefined) cancelAnimationFrame(frame);
+        },
         focusDraft(event: Event) {
             if (event.target === this.$wire.$el || event.target === window) {
                 this.$refs.body?.focus({ preventScroll: true });
@@ -105,11 +196,18 @@ export function wirechatDraft(body: string | null) {
         },
         resizeDraft() {
             const input = this.$refs.body;
+            // Reading scrollHeight forces layout. Keep the form's space
+            // until the measurement finishes, even within a single frame.
+            const form = input.form;
+            const minimum = form?.style.minHeight;
+            if (form) form.style.minHeight = form.offsetHeight + 'px';
             input.style.height = 'auto';
             input.style.height = input.scrollHeight + 'px';
+            if (form) form.style.minHeight = minimum ?? '';
         },
         hasDraftContent() {
-            return Boolean(this.body?.trim() || this.$wire.media.length || this.$wire.files.length);
+            const body = this.body === undefined ? this.$wire.body : this.body;
+            return Boolean(body?.trim() || this.$wire.media.length || this.$wire.files.length);
         },
         sendOnEnter(event: KeyboardEvent) {
             if (submitsOnEnter(event)) this.sendDraft();
@@ -119,8 +217,13 @@ export function wirechatDraft(body: string | null) {
             if (this.hasDraftContent()) {
                 this.sending = true;
                 const input = this.$refs.body;
-                const stop = this.$wire.interceptMessage('sendMessage', ({ onSend, onSuccess }) => {
+                let rejected = false;
+                const markRejected = () => { rejected = true };
+                const stop = this.$wire.interceptMessage('sendMessage', ({ onSend, onSuccess, onCancel, onFailure, onError }) => {
                     let submitted: string;
+                    onCancel(markRejected);
+                    onFailure(markRejected);
+                    onError(markRejected);
                     onSend(() => { submitted = input.value });
                     onSuccess(({ onSync }) => {
                         // A successful send clears the submitted text. Keep later typing
@@ -134,6 +237,10 @@ export function wirechatDraft(body: string | null) {
                 });
                 try {
                     await this.$wire.sendMessage();
+                } catch (error) {
+                    // Livewire already reported the transport error or cancellation.
+                    // Preserve its dialog and access recheck. Surface unrelated failures.
+                    if (!rejected) throw error;
                 } finally {
                     stop();
                     this.sending = false;
@@ -143,6 +250,84 @@ export function wirechatDraft(body: string | null) {
     });
 }
 
+interface Uploading {
+    transfer: Transfer;
+    uploadOptions: UploadOptions;
+    sending: boolean;
+    $wire: Composer;
+    $dispatch(name: string, detail: object): void;
+}
+
+const extensionOf = (file: File) => {
+    const dot = file.name.lastIndexOf('.');
+    return dot < 0 ? '' : file.name.slice(dot + 1).toLowerCase();
+};
+
+const warn = (composer: Uploading, message: string) => composer.$dispatch('wirechat-toast', { type: 'warning', message });
+
+/** The files of one field that pass its rules, within the remaining upload count. */
+function accepted(composer: Uploading, type: Field, files: File[], taken = 0) {
+    const options = composer.uploadOptions;
+    const rules = options[type];
+    const remaining = options.maxUploads === null ? files.length
+        : Math.max(0, options.maxUploads - composer.$wire.files.length - composer.$wire.media.length - taken);
+    if (files.length > remaining) warn(composer, rules.tooMany);
+
+    return files.slice(0, remaining).filter(file => {
+        if (file.size > rules.maxBytes) {
+            warn(composer, rules.tooLarge);
+            return false;
+        }
+        if (!rules.extensions.includes(extensionOf(file))) {
+            warn(composer, rules.invalidType);
+            return false;
+        }
+        return true;
+    });
+}
+
+function uploadFiles(composer: Uploading, type: Field, files: File[], after?: Stop) {
+    const { transfer, uploadOptions: options } = composer;
+    transfer.field = type;
+    transfer.progress = 0;
+    const reset = () => {
+        transfer.field = null;
+        transfer.transmitting = false;
+        transfer.progress = 0;
+    };
+    const finished = () => {
+        reset();
+        // Start after Livewire has drained its current upload callback.
+        if (after) queueMicrotask(after);
+    };
+    const failed = () => {
+        reset();
+        if (!transfer.disposed) composer.$dispatch('wirechat-toast', { type: 'error', message: options.failed });
+    };
+    // Allow for multipart headers. S3 and large payloads need individual requests.
+    const bytes = files.reduce((total, file) => total + file.size + 1024, 1024);
+    const batch = files.length > 1 && files.length <= options.batchSize
+        && (options.maxPostBytes <= 0 || bytes <= options.maxPostBytes);
+    const progress = (index: number, count: number): Progress => event => {
+        transfer.transmitting = event.detail.progress < 100;
+        transfer.progress = Math.round((index * 100 + event.detail.progress) / count);
+    };
+    if (batch) {
+        composer.$wire.uploadMultiple(type, files, finished, failed, progress(0, 1), reset);
+        return;
+    }
+
+    const next = (index: number) => {
+        const file = files[index];
+        if (transfer.disposed) return reset();
+        if (!file) return finished();
+        // Start after Livewire has drained its current upload callback.
+        const done = () => queueMicrotask(() => next(index + 1));
+        composer.$wire.upload(type, file, done, failed, progress(index, files.length), reset);
+    };
+    next(0);
+}
+
 export function wirechatAttachments(type: Field) {
     return component<Composer, ComposerState>()({
         // Repeated Alpine scopes must not share element-bound accessor descriptors.
@@ -150,67 +335,16 @@ export function wirechatAttachments(type: Field) {
         handleFileSelect(event: Event) {
             const input = event.target;
             if (!(input instanceof HTMLInputElement)) return;
-            const { transfer, uploadOptions: options } = this;
             const files = Array.from(input.files ?? []);
             input.value = '';
-            if (transfer.field || this.sending || !files.length) return;
+            if (this.transfer.field || this.sending || !files.length) return;
 
-            const rules = options[type];
-            const remaining = options.maxUploads === null ? files.length
-                : Math.max(0, options.maxUploads - this.$wire.files.length - this.$wire.media.length);
-            const warn = (message: string) => this.$dispatch('wirechat-toast', { type: 'warning', message });
-            if (files.length > remaining) warn(rules.tooMany);
-
-            const valid = files.slice(0, remaining).filter(file => {
-                const dot = file.name.lastIndexOf('.');
-                const extension = dot < 0 ? '' : file.name.slice(dot + 1).toLowerCase();
-                if (file.size > rules.maxBytes) {
-                    warn(rules.tooLarge);
-                    return false;
-                }
-                if (!rules.extensions.includes(extension)) {
-                    warn(rules.invalidType);
-                    return false;
-                }
-                return true;
-            });
+            const valid = accepted(this, type, files);
             if (valid.length) this.uploadFiles(valid);
         },
 
         uploadFiles(files: File[]) {
-            const { transfer, uploadOptions: options } = this;
-            transfer.field = type;
-            transfer.progress = 0;
-            const reset = () => {
-                transfer.field = null;
-                transfer.transmitting = false;
-                transfer.progress = 0;
-            };
-            const failed = () => {
-                reset();
-                if (!transfer.disposed) this.$dispatch('wirechat-toast', { type: 'error', message: options.failed });
-            };
-            // Allow for multipart headers. S3 and large payloads need individual requests.
-            const bytes = files.reduce((total, file) => total + file.size + 1024, 1024);
-            const batch = files.length > 1 && files.length <= options.batchSize
-                && (options.maxPostBytes <= 0 || bytes <= options.maxPostBytes);
-            const progress = (index: number, count: number): Progress => event => {
-                transfer.transmitting = event.detail.progress < 100;
-                transfer.progress = Math.round((index * 100 + event.detail.progress) / count);
-            };
-            if (batch) {
-                this.$wire.uploadMultiple(type, files, reset, failed, progress(0, 1), reset);
-                return;
-            }
-
-            const next = (index: number) => {
-                const file = files[index];
-                if (transfer.disposed || !file) return reset();
-                // Start after Livewire has drained its current upload callback.
-                const done = () => queueMicrotask(() => next(index + 1));
-                this.$wire.upload(type, file, done, failed, progress(index, files.length), reset);
-            };
-            next(0);
+            uploadFiles(this, type, files);
         },
 
         removeUpload(filename: string) {

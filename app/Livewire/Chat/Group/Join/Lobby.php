@@ -199,7 +199,7 @@ class Lobby extends ModalComponent
 
         $joined = WriteTransaction::run($this->conversation, function () use ($auth): bool {
             // Locked so that two people cannot take the last use of a link.
-            $invite = $this->invite->newQuery()->whereKey($this->invite->getKey())->lockForUpdate()->first();
+            $invite = $this->invite->newQuery()->whereKey($this->invite->getKey())->useWritePdo()->first();
 
             if (! $invite?->isActive()) {
                 return false;

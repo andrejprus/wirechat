@@ -6,8 +6,6 @@ use DateTimeInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
-use Illuminate\Database\MySqlConnection;
-use PDO;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Models\Action;
 use Wirechat\Wirechat\Models\Conversation;
@@ -21,7 +19,7 @@ final readonly class MessageHistory
 {
     private const array RELATIONS = ['participant.participantable', 'parent.participant.participantable', 'parent.attachment', 'attachment'];
 
-    public function __construct(private Conversation $conversation) {}
+    public function __construct(private Conversation $conversation, private bool $splitTies = false) {}
 
     /** A host can constrain its relation, replace a scope or add a new one. */
     public function usesDefaultVisibility(): bool
@@ -42,113 +40,111 @@ final readonly class MessageHistory
             ];
     }
 
-    /** Count the complete visible history, independently of any loaded page. */
-    public function visibleCount(): int
+    /** Count the complete history. Recent participant IDs only guide the query plan. */
+    public function visibleCount(array $recentAuthors = []): int
     {
         $messages = $this->conversation->messages();
-        if ($messages->getRelated()->getConnection()->getDriverName() === 'sqlite' && $this->usesDefaultVisibility()) {
-            $messages->getQuery()->withGlobalScope(WithoutRemovedMessages::class, WithoutRemovedMessages::forCount($this->conversation));
+        if ($this->usesDefaultVisibility()) {
+            $scope = WithoutRemovedMessages::forCountWithAuthors($this->conversation, $recentAuthors);
+            $messages->getQuery()->withGlobalScope(WithoutRemovedMessages::class, $scope);
         }
 
         return $messages->count();
     }
 
-    /** A host may use Laravel's mysql driver for a MariaDB reader. */
-    public static function readDriver(Builder $query): string
+    /**
+     * Restore only the authorized window through the writer. On fresh SQLite
+     * ordering by date can scan an entire conversation despite the small IN
+     * list. Seek the keys in ID order, then stably sort the bounded result by
+     * its original timestamp so ties retain the same order as both cursors.
+     *
+     * @param  list<int>  $ids
+     * @return Collection<int, Message>
+     */
+    public function restoreWindow(array $ids): Collection
     {
-        $db = $query->getModel()->getConnection();
-        $driver = $db->getDriverName();
-        if ($driver === 'mysql' && $db instanceof MySqlConnection
-            && str_contains(self::serverVersion($db, $query), 'MariaDB')) {
-            return 'mariadb';
+        if ($ids === []) {
+            return new Collection;
         }
 
-        return $driver;
-    }
+        $messages = $this->conversation->messages();
+        $messages->useWritePdo()->whereKey($ids);
 
-    private static function serverVersion(MySqlConnection $db, Builder $query): string
-    {
-        // A nested SELECT uses the outer statement's connection, including
-        // lockForUpdate() and explicit useWritePdo() on split connections.
-        $pdo = $query->getQuery()->useWritePdo ? $db->getPdo() : $db->getReadPdo();
+        if ($this->usesDefaultVisibility()) {
+            return $messages->orderBy('id')->get()
+                ->sortBy(static fn (Message $row) => $row->getRawOriginal('created_at'), SORT_STRING)->values();
+        }
 
-        return (string) $pdo->getAttribute(PDO::ATTR_SERVER_VERSION);
+        return $messages->orderBy('created_at')->orderBy('id')->get();
     }
 
     /** @return Builder<Message> */
-    public function before(DateTimeInterface|string $at, int $id): Builder
+    public function before(DateTimeInterface|string|null $at, int $id): Builder
     {
         return $this->boundary($at, $id, '<');
     }
 
     /** @return Builder<Message> */
-    public function after(DateTimeInterface|string $at, int $id, bool $inclusive = false): Builder
+    public function after(DateTimeInterface|string|null $at, int $id, bool $inclusive = false): Builder
     {
         return $this->boundary($at, $id, '>', $inclusive);
     }
 
-    /** @return Collection<int, Message> */
-    public function olderPage(DateTimeInterface|string $at, int $id, int $limit): Collection
+    public function hasOlder(DateTimeInterface|string|null $at, int $id): bool
     {
-        return $this->page($this->before($at, $id)->orderByDesc('created_at')->orderByDesc('id')->limit($limit));
+        return $this->before($at, $id)->exists()
+            || ($at !== null && $this->conversation->messages()->whereNull('created_at')->exists());
     }
 
     /** @return Collection<int, Message> */
-    public function newerPage(DateTimeInterface|string $at, int $id, int $limit, bool $inclusive = false): Collection
+    public function olderPage(DateTimeInterface|string|null $at, int $id, int $limit): Collection
     {
-        return $this->page($this->after($at, $id, $inclusive)->orderBy('created_at')->orderBy('id')->limit($limit));
-    }
-
-    /**
-     * MySQL may scan from the very end of a conversation for a middle page.
-     * A missing advisory index name is ignored, including on installations
-     * where a host key already covered the lookup. FORCE INDEX would fail.
-     *
-     * @param  Builder<Message>  $window
-     * @return Collection<int, Message>
-     */
-    private function page(Builder $window): Collection
-    {
-        $hint = $this->conversation::class === Conversation::class ? self::mysqlIndexHint($window) : '';
-
-        return $hint === '' ? $window->get() : $window->get([$window->getConnection()->raw($hint.'*')]);
-    }
-
-    /**
-     * The hint only names the default access path. Both identifiers must be
-     * simple unqualified names since MySQL parses optimizer comments itself.
-     *
-     * @param  Builder<Message>  $query
-     */
-    public static function mysqlIndexHint(Builder $query, ?Builder $outer = null): string
-    {
-        $db = $query->getModel()->getConnection();
-        if (! $db instanceof MySqlConnection || $db->getDriverName() !== 'mysql'
-            || ($outer && $outer->getModel()->getConnection() !== $db)
-            || $query->getModel()::class !== Message::class || $query->getQuery()->indexHint !== null) {
-            return '';
+        $rows = $this->before($at, $id)->orderByDesc('created_at')->orderByDesc('id')->limit($limit)->get();
+        // SQLite places nulls before all dates. Seek that last segment only
+        // when the dated range runs out, keeping normal pages on the index.
+        if ($at !== null && $rows->count() < $limit) {
+            $undated = $this->conversation->messages()->whereNull('created_at')
+                ->orderByDesc('id')->limit($limit - $rows->count())->get();
+            $rows = $rows->merge($undated);
         }
 
-        $version = self::serverVersion($db, $outer ?? $query);
-        $table = $db->getTablePrefix().$query->getModel()->getTable();
-        $index = $db->getTablePrefix().Wirechat::formatTableName('messages_conv_date_idx');
-        if (str_contains($version, 'MariaDB') || version_compare($version, '8.0.20', '<')
-            || ! preg_match('/^[a-zA-Z0-9_]{1,64}$/D', $table) || ! preg_match('/^[a-zA-Z0-9_]{1,63}$/D', $index)) {
-            return '';
-        }
+        return $rows;
+    }
 
-        return "/*+ INDEX({$table} {$index}) */ ";
+    /** @return Collection<int, Message> */
+    public function newerPage(DateTimeInterface|string|null $at, int $id, int $limit, bool $inclusive = false): Collection
+    {
+        return $this->after($at, $id, $inclusive)->orderBy('created_at')->orderBy('id')->limit($limit)->get();
     }
 
     /** @return Builder<Message> */
-    private function boundary(DateTimeInterface|string $at, int $id, string $direction, bool $inclusive = false): Builder
+    private function boundary(DateTimeInterface|string|null $at, int $id, string $direction, bool $inclusive = false): Builder
     {
-        // The outer range gives the planner a starting point even with timestamp ties.
-        return $this->conversation->messages()->getQuery()
-            ->where('created_at', $direction.'=', $at)
-            ->where(function (Builder $query) use ($at, $id, $direction, $inclusive) {
+        $messages = $this->conversation->messages()->getQuery();
+        $byId = $inclusive ? $direction.'=' : $direction;
+        if ($at === null && $direction === '<') {
+            return $messages->whereNull('created_at')->where('id', $byId, $id);
+        }
+        if (($this->splitTies || $at === null) && $this->usesDefaultVisibility()) {
+            // SQLite can seek inside a large timestamp group by ID when
+            // given two disjoint ranges. Keep the conversation, visibility
+            // scopes and subsequent exclusions on the outer query for both.
+            $table = $messages->getModel()->getTable();
+            $range = $messages->getQuery()->newQuery()->from($table);
+            $same = (clone $range)->where('created_at', $at)->where('id', $byId, $id);
+            $beyond = $at === null ? $range->whereNotNull('created_at') : $range->where('created_at', $direction, $at);
+
+            return $messages->fromSub($same->unionAll($beyond), $table);
+        }
+        if ($at === null) {
+            return $messages->where(fn ($q) => $q->whereNotNull('created_at')->orWhere('id', $byId, $id));
+        }
+
+        // The outer range gives the planner a starting point on ordinary pages.
+        return $messages->where('created_at', $direction.'=', $at)
+            ->where(function (Builder $query) use ($at, $id, $direction, $byId) {
                 $query->where('created_at', $direction, $at)
-                    ->orWhere('id', $inclusive ? $direction.'=' : $direction, $id);
+                    ->orWhere('id', $byId, $id);
             });
     }
 

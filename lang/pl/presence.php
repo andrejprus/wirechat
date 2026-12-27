@@ -1,0 +1,52 @@
+<?php
+
+return [
+    'status' => [
+        'online' => 'online',
+        'just_now' => 'był(a) przed chwilą',
+        'minutes_ago' => 'był(a) :count minutę temu|był(a) :count minuty temu|był(a) :count minut temu',
+        'hours_ago' => 'był(a) :count godzinę temu|był(a) :count godziny temu|był(a) :count godzin temu',
+        'today_at' => 'był(a) dzisiaj o :time',
+        'yesterday_at' => 'był(a) wczoraj o :time',
+        'on_date' => 'był(a) :date',
+        'recently' => 'był(a) niedawno',
+        'within_week' => 'był(a) w tym tygodniu',
+        'within_month' => 'był(a) w tym miesiącu',
+        'long_ago' => 'był(a) dawno temu',
+    ],
+    'group' => [
+        'members' => ':count członek|:count członków|:count członków',
+        'online' => ':count online|:count online|:count online',
+    ],
+    'actions' => [
+        'typing' => 'pisze',
+        'voice' => 'nagrywa wiadomość głosową',
+        'video' => 'nagrywa wiadomość wideo',
+        'photo' => 'wysyła zdjęcie',
+        'video_upload' => 'wysyła film',
+        'file' => 'wysyła plik',
+    ],
+    'named' => [
+        'typing' => ':name pisze',
+        'voice' => ':name nagrywa wiadomość głosową',
+        'video' => ':name nagrywa wiadomość wideo',
+        'photo' => ':name wysyła zdjęcie',
+        'video_upload' => ':name wysyła film',
+        'file' => ':name wysyła plik',
+    ],
+    'many' => ':count osoba pisze|:count osoby piszą|:count osób pisze',
+    'settings' => [
+        'heading' => 'Ostatnio widziany i online',
+        'description' => 'Kto widzi, kiedy byłeś online. Jeśli ukrywasz to przed kimś, sam też widzisz tylko przybliżony status tej osoby.',
+        'everybody' => 'Wszyscy',
+        'contacts' => 'Moje kontakty',
+        'nobody' => 'Nikt',
+        'contacts_hint' => 'Kontakty to osoby, na których prywatnym czacie pisałeś lub których prośbę przyjąłeś.',
+        'always' => 'Zawsze udostępniaj',
+        'never' => 'Nigdy nie udostępniaj',
+        'exceptions_hint' => 'Te wyjątki mają pierwszeństwo przed wyborem powyżej.',
+        'search' => 'Szukaj osób',
+        'remove' => 'Usuń',
+        'no_results' => 'Nikogo nie znaleziono',
+    ],
+];

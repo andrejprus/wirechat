@@ -11,12 +11,20 @@ use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
  */
 trait ReauthorizesDialog
 {
+    // A host page can call parent::hydrate() before Livewire runs trait hooks.
+    private bool $dialogHydrated = false;
+
     public function hydrateReauthorizesDialog(): void
     {
         abort_unless(auth()->check(), 401);
 
+        if ($this->dialogHydrated) {
+            return;
+        }
+
         try {
             $this->authorizeDialog();
+            $this->dialogHydrated = true;
         } catch (HttpExceptionInterface|ModelNotFoundException $exception) {
             if ($exception instanceof HttpExceptionInterface && ! in_array($exception->getStatusCode(), [401, 403, 404, 410], true)) {
                 throw $exception;

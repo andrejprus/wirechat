@@ -8,8 +8,10 @@ use Livewire\WithFileUploads;
 use PDOException;
 use Wirechat\Wirechat\Enums\ParticipantRole;
 use Wirechat\Wirechat\Jobs\DeleteConversationJob;
+use Wirechat\Wirechat\Livewire\Attributes\FlatInput;
 use Wirechat\Wirechat\Livewire\Chat\Chat;
 use Wirechat\Wirechat\Livewire\Chats\Chats;
+use Wirechat\Wirechat\Livewire\Concerns\ChecksUploadedPhoto;
 use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
 use Wirechat\Wirechat\Livewire\Concerns\ModalComponent;
 use Wirechat\Wirechat\Livewire\Concerns\ReauthorizesDialog;
@@ -24,6 +26,7 @@ use Wirechat\Wirechat\View\Composers\ComponentViewData;
 #[On('refreshGroupInfo')]
 class Info extends ModalComponent
 {
+    use ChecksUploadedPhoto;
     use HasPanel;
     use ReauthorizesDialog;
     use ReceivesLiveUpdates;
@@ -36,8 +39,10 @@ class Info extends ModalComponent
     #[Locked]
     public $group;
 
+    #[FlatInput]
     public $description;
 
+    #[FlatInput]
     public $groupName;
 
     public $photo;
@@ -133,10 +138,6 @@ class Info extends ModalComponent
     {
         return false;
     }
-    // public static function closeModalOnEscape(): bool
-    // {
-    //     return false;
-    // }
 
     public function updatedDescription($value)
     {
@@ -325,8 +326,7 @@ class Info extends ModalComponent
     {
         return <<<'HTML'
         <div>
-            <!-- Loading spinner... -->
-            <x-wirechat::loading-spin class="m-auto" />
+            <x-wirechat::loading-spin class="m-auto" :announce="true" />
         </div>
         HTML;
     }
@@ -339,7 +339,7 @@ class Info extends ModalComponent
 
         abort_unless(auth()->check(), 401);
         abort_unless($this->conversation->isGroup(), 403, __('wirechat::chat.group.info.messages.invalid_conversation_type_error'));
-        abort_unless(auth()->user()->belongsToConversation($this->conversation), 403);
+        abort_unless(Access::conversation(auth()->user(), 'viewChat', $this->conversation), 403);
 
         $this->conversation = $this->conversation->load('group.conversation', 'group.cover')->loadCount('participants');
 
@@ -396,6 +396,6 @@ class Info extends ModalComponent
     protected function authorizeDialog(): void
     {
         abort_unless($this->conversation->isGroup(), 403, __('wirechat::errors.groups_only'));
-        abort_unless(auth()->user()->belongsToConversation($this->conversation), 403, __('wirechat::errors.resource_forbidden'));
+        abort_unless(Access::conversation(auth()->user(), 'viewChat', $this->conversation), 403, __('wirechat::errors.resource_forbidden'));
     }
 }

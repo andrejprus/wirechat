@@ -130,6 +130,7 @@
                                 <p class="truncate text-sm text-gray-500 dark:text-gray-400">
                                     {{ $user['wirechat_subtitle'] }}</p>
                             @endif
+                            <x-wirechat::person-status :status="$user['presence'] ?? null" />
 
                              <span
                              @class(['text-gray-600 dark:text-gray-400 text-sm'])>

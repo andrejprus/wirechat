@@ -22,8 +22,11 @@ class ChatHeader extends Composer
         // The policy reads the group's conversation; hand it over instead of querying it again.
         $group?->setRelation('conversation', $conversation->withoutRelations());
 
-        $canReviewJoinRequests = $conversation->isGroup() && $panel->hasGroupInvitations()
-            && Access::group(auth()->user(), 'manageJoinRequests', $group, $data['authParticipant'] ?? null);
+        $participant = $data['authParticipant'] ?? null;
+        $canReviewJoinRequests = $conversation === $component->conversation && $participant === $component->authParticipant
+            ? $component->canReviewRequests
+            : $conversation->isGroup() && $panel->hasGroupInvitations()
+                && Access::group(auth()->user(), 'manageJoinRequests', $group, $participant);
         $hasMessageRequests = $panel->hasMessageRequests();
         [$pendingCount, $latestId] = $canReviewJoinRequests && $group->requiresInviteApproval()
             ? $group->pendingJoinRequestSummary()

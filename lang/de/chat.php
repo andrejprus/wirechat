@@ -190,7 +190,7 @@ return [
 
     'info' => [
         'heading' => [
-            'label' => 'Chat Info',
+            'label' => 'Chatinfo',
         ],
         'actions' => [
             'delete_chat' => [
@@ -745,6 +745,7 @@ return [
      * Accessible names of controls without visible text
      *------------------------*/
     'accessibility' => [
+        'loading' => 'Wird geladen…',
         'unread_count' => 'Anzahl ungelesener Nachrichten',
         'unread_dot' => 'ungelesen',
         'disappearing' => 'selbstlöschende Nachrichten',
@@ -778,6 +779,47 @@ return [
         'remove_member' => ':member entfernen',
         'member_actions' => 'Aktionen für :member',
         'search_conversations' => 'Unterhaltungen suchen',
+    ],
+
+    'recording' => [
+        'voice_message' => 'Sprachnachricht',
+        'video_message' => 'Videonachricht',
+        'record_voice' => 'Sprachnachricht aufnehmen',
+        'record_video' => 'Videonachricht aufnehmen',
+        'recorder' => 'Rekorder',
+        'starting' => 'Zugriff erlauben, um fortzufahren…',
+        'recording' => 'Aufnahme läuft',
+        'paused' => 'Pausiert',
+        'sending' => 'Wird gesendet…',
+        'start' => 'Aufnahme starten',
+        'pause' => 'Pause',
+        'resume' => 'Fortsetzen',
+        'stop' => 'Stopp',
+        'retake' => 'Neu aufnehmen',
+        'delete' => 'Löschen',
+        'send' => 'Senden',
+        'preview' => 'Vor dem Senden anhören oder ansehen',
+        'live_preview' => 'Kameravorschau',
+        'camera_label' => 'Kamera',
+        'microphone_label' => 'Mikrofon',
+        'camera' => 'Kamera :number',
+        'microphone' => 'Mikrofon :number',
+        'seek' => 'Spulen',
+        'fullscreen' => 'Vollbild',
+        'audio_unsupported' => 'Dein Browser kann diese Audiodatei nicht abspielen.',
+        'denied' => 'Der Zugriff auf Kamera oder Mikrofon wurde verweigert. Erlaube ihn in den Browsereinstellungen.',
+        'no_device' => 'Keine Kamera oder kein Mikrofon verfügbar.',
+        'unsupported' => 'Dein Browser unterstützt keine Aufnahmen.',
+        'insecure' => 'Aufnahmen benötigen eine sichere Verbindung (HTTPS).',
+        'failed' => 'Die Aufnahme konnte nicht gesendet werden. Versuche es erneut.',
+        'too_large' => 'Das Video ist größer als :size MB.',
+        'too_long' => 'Das Video ist länger als :seconds Sekunden.',
+    ],
+
+    'drop' => [
+        'here' => 'Dateien hier ablegen, um sie anzuhängen',
+        'busy' => 'Warte, bis der laufende Upload abgeschlossen ist.',
+        'unavailable' => 'Hier können keine Dateien angehängt werden.',
     ],
 
 ];

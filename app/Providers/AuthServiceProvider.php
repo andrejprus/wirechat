@@ -3,12 +3,17 @@
 namespace App\Providers;
 
 use App\Http\Middleware\BlockPasswordlessSignIn;
+use App\Http\Middleware\DemoCapacity;
 use App\Http\Middleware\SetLocale;
 use App\Livewire\Account\ChatAppearance;
 use App\Livewire\Account\Profile;
+use App\Models\User;
+use App\Services\Account\ProfileDetails;
 use App\View\Composers\AppearanceLabels;
 use App\View\Composers\AuthField;
 use App\View\Composers\AuthIcon;
+use App\View\Composers\AuthIdentity;
+use App\View\Composers\AuthMail;
 use App\View\Composers\LocaleSelector;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Auth\Notifications\VerifyEmail;
@@ -32,11 +37,26 @@ class AuthServiceProvider extends ServiceProvider
         $views = $root.'/app/views';
 
         $this->loadTranslationsFrom($root.'/lang', 'app');
+        $this->loadTranslationsFrom($root.'/app/lang', 'account');
         $this->loadJsonTranslationsFrom($root.'/lang');
         $this->loadViewsFrom($views, 'app');
         View::composer('app::auth.field', AuthField::class);
         View::composer('app::auth.icon', AuthIcon::class);
         View::composer('app::auth.locale', LocaleSelector::class);
+        // The signed-in account under the chat list (app/views/overrides).
+        View::composer('wirechat::livewire.chats.partials.footer', AuthIdentity::class);
+        // Info::authorizeDialog has already checked private membership. Keep the
+        // extended biography out of lists, search results and model payloads.
+        View::composer('wirechat::livewire.chat.info', static function ($view): void {
+            $receiver = $view->getData()['receiver'] ?? null;
+            if ($receiver instanceof User && auth()->user() instanceof User && ProfileDetails::available()) {
+                $profile = $receiver->profile()->first();
+                if ($profile) {
+                    $view->with('receiver', (clone $receiver)->setAttribute('wirechat_subtitle', $profile->introduction()));
+                }
+            }
+        });
+        View::composer('app::mail.account', AuthMail::class);
         View::composer([
             'app::settings.preferences',
             'app::settings.chat-appearance-link',
@@ -55,6 +75,9 @@ class AuthServiceProvider extends ServiceProvider
         $kernel->appendMiddlewareToGroup('web', AuthenticateSession::class);
         // Livewire's update requests use this group too.
         $kernel->appendMiddlewareToGroup('web', SetLocale::class);
+        if ($this->app->environment(['local', 'testing'])) {
+            $kernel->appendMiddlewareToGroup('web', DemoCapacity::class);
+        }
 
         Route::middleware('web')->group($root.'/routes/auth.php');
 
@@ -74,14 +97,9 @@ class AuthServiceProvider extends ServiceProvider
             absolute: false,
         ));
 
-        VerifyEmail::toMailUsing(fn ($user, string $url) => (new MailMessage)
-            ->subject(__('app::auth.verify.mail.subject'))
-            ->greeting(__('app::auth.mail.greeting', ['name' => $user->name]))
-            ->line(__('app::auth.verify.mail.intro'))
-            ->action(__('app::auth.verify.mail.action'), $url)
-            ->line(__('app::auth.verify.mail.expires', ['count' => $minutes()]))
-            ->line(__('app::auth.verify.mail.ignore'))
-            ->salutation(config('app.name')));
+        VerifyEmail::toMailUsing(fn ($user, string $url) => $this->accountMail(
+            $user->name, $url, $minutes(), verification: true,
+        ));
     }
 
     protected function configureResetMail(): void
@@ -92,17 +110,27 @@ class AuthServiceProvider extends ServiceProvider
             'email' => $user->getEmailForPasswordReset(),
         ], false));
 
-        ResetPassword::toMailUsing(function ($user, string $token) {
-            $minutes = config('auth.passwords.'.config('auth.defaults.passwords').'.expire');
+        ResetPassword::toMailUsing(fn ($user, string $token) => $this->accountMail(
+            $user->name,
+            call_user_func(ResetPassword::$createUrlCallback, $user, $token),
+            (int) config('auth.passwords.'.config('auth.defaults.passwords').'.expire'),
+            verification: false,
+        ));
+    }
 
-            return (new MailMessage)
-                ->subject(__('app::auth.mail.subject'))
-                ->greeting(__('app::auth.mail.greeting', ['name' => $user->name]))
-                ->line(__('app::auth.mail.intro'))
-                ->action(__('app::auth.mail.action'), call_user_func(ResetPassword::$createUrlCallback, $user, $token))
-                ->line(__('app::auth.mail.expires', ['count' => $minutes]))
-                ->line(__('app::auth.mail.ignore'))
-                ->salutation(config('app.name'));
-        });
+    private function accountMail(string $name, string $url, int $minutes, bool $verification): MailMessage
+    {
+        $copy = $verification ? 'app::auth.verify.mail' : 'app::auth.mail';
+
+        return (new MailMessage)
+            ->subject(__("$copy.subject"))
+            ->greeting(__('app::auth.mail.greeting', ['name' => $name]))
+            ->line(__("$copy.intro"))
+            ->action(__("$copy.action"), $url)
+            ->line(__("$copy.expires", ['count' => $minutes]))
+            ->line(__("$copy.ignore"))
+            ->salutation(config('app.name'))
+            ->theme('app::mail.theme')
+            ->markdown('app::mail.account', ['verification' => $verification]);
     }
 }

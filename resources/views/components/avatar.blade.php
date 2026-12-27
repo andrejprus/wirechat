@@ -1,6 +1,6 @@
 @props(['src' => null, 'story' => null, 'group' => false, 'disappearing' => false])
 
-<div x-data="{ loaded: false }"
+<div
  {{ $attributes->merge([
      'class' => 'shrink-0 inline-flex items-center justify-center relative transition overflow-visible rounded-full border border-[var(--wc-light-secondary)] text-gray-300 bg-[var(--wc-light-secondary)] dark:bg-[var(--wc-dark-secondary)] dark:border-[var(--wc-dark-secondary)] text-base',
  ])->class(
@@ -8,12 +8,16 @@
  ) }}>
  {{-- Recreate only the image when its URL changes, so the old photo cannot stay visible during the download. --}}
  @if ($src)
-  <img wire:key="wc-avatar-{{ md5((string) $src) }}" x-cloak x-init="loaded = $el.complete && $el.naturalWidth > 0" x-on:load="loaded = true" x-on:error="loaded = false" x-show="loaded" x-transition.opacity
-   class="shrink-0 w-full h-full object-cover object-center rounded-full" src="{{ $src }}" alt="" />
+  @once
+   @include('wirechat::livewire.scripts')
+  @endonce
+  <img wire:key="wc-avatar-{{ md5((string) $src) }}" wire:ignore x-data="wirechatAvatar" x-cloak
+   x-on:load="syncAvatar()" x-on:error="syncAvatar()" x-bind:data-loaded="loaded" x-show="loaded" x-transition.opacity
+   class="peer/avatar shrink-0 w-full h-full object-cover object-center rounded-full" src="{{ $src }}" alt="" />
  @endif
 
  {{-- Fallback (initials/icon/group) --}}
- <div @if ($src) x-show="!loaded" @endif class="shrink-0 w-full h-full items-center justify-center rounded-full flex">
+ <div class="shrink-0 w-full h-full items-center justify-center rounded-full flex peer-data-[loaded=true]/avatar:hidden">
         @if($group)
             <svg class="w-full h-full text-gray-400 dark:text-gray-300 bg-gray-100 dark:bg-[var(--wc-dark-secondary)] rounded-full"
                  xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">

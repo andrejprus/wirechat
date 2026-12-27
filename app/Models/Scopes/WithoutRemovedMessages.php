@@ -13,22 +13,22 @@ class WithoutRemovedMessages implements Scope
 {
     private ?Conversation $counted = null;
 
-    private bool $separateActors = false;
-
-    /** @internal For one unread total only. Never modify the registered scope. */
-    public static function forTotal(): self
-    {
-        $scope = new self;
-        $scope->separateActors = true;
-
-        return $scope;
-    }
+    private array $recentAuthors = [];
 
     /** @internal For one fresh messages() count only. Never change the shared scope. */
     public static function forCount(Conversation $conversation): self
     {
         $scope = new self;
         $scope->counted = $conversation;
+
+        return $scope;
+    }
+
+    /** @internal Use a bounded set of candidate authors on a fresh count. */
+    public static function forCountWithAuthors(Conversation $conversation, array $recentAuthors): self
+    {
+        $scope = self::forCount($conversation);
+        $scope->recentAuthors = array_slice($recentAuthors, 0, 50);
 
         return $scope;
     }
@@ -63,30 +63,17 @@ class WithoutRemovedMessages implements Scope
         $legacy = fn ($q) => $q->where('actor_type', $legacyActorType)->where('actor_id', $legacyActorId);
         $actor = fn ($q) => $q->where($q->qualifyColumn('actor_type'), $participant)
             ->orWhere($q->qualifyColumn('actor_type'), $alias);
-        if ($this->separateActors) {
-            // MariaDB can materialize these independent exclusions once. Keep
-            // the join inside NOT EXISTS so actions cannot multiply messages.
-            $builder->whereDoesntHave('actions', fn ($q) => $q->where('type', Actions::DELETE)->where($legacy))
-                ->whereDoesntHave('actions', fn ($q) => $q
-                    ->join($participantsTable.' as deleting_member', 'deleting_member.id', '=', $q->qualifyColumn('actor_id'))
-                    ->whereColumn('deleting_member.conversation_id', "$messagesTable.conversation_id")
-                    ->where($q->qualifyColumn('type'), Actions::DELETE)
-                    ->where($actor)
-                    ->where('deleting_member.participantable_id', $legacyActorId)
-                    ->where('deleting_member.participantable_type', $legacyActorType));
-        } else {
-            // A host may also record actor_id on participants. Always correlate
-            // with the action that removed this message.
-            $matching = fn ($member) => $member->where($actor)->whereExists(
-                fn ($q) => $q->selectRaw('1')->from($participantsTable)
-                    ->whereColumn("$participantsTable.id", $member->qualifyColumn('actor_id'))
-                    ->whereColumn("$participantsTable.conversation_id", "$messagesTable.conversation_id")
-                    ->where("$participantsTable.participantable_id", $legacyActorId)
-                    ->where("$participantsTable.participantable_type", $legacyActorType)
-            );
-            $builder->whereDoesntHave('actions', fn ($q) => $q->where('type', Actions::DELETE)
-                ->where(fn ($sub) => $sub->where($legacy)->orWhere($matching)));
-        }
+        // A host may also record actor_id on participants. Always correlate
+        // with the action that removed this message.
+        $matching = fn ($member) => $member->where($actor)->whereExists(
+            fn ($q) => $q->selectRaw('1')->from($participantsTable)
+                ->whereColumn("$participantsTable.id", $member->qualifyColumn('actor_id'))
+                ->whereColumn("$participantsTable.conversation_id", "$messagesTable.conversation_id")
+                ->where("$participantsTable.participantable_id", $legacyActorId)
+                ->where("$participantsTable.participantable_type", $legacyActorType)
+        );
+        $builder->whereDoesntHave('actions', fn ($q) => $q->where('type', Actions::DELETE)
+            ->where(fn ($sub) => $sub->where($legacy)->orWhere($matching)));
 
         $viewer = fn ($q) => $q->where('participantable_id', $legacyActorId)
             ->where('participantable_type', $legacyActorType);
@@ -116,7 +103,14 @@ class WithoutRemovedMessages implements Scope
         // conversation and must keep the original check on that conversation.
         $local = fn ($q) => $q->where('conversation_id', $id)->where($dates);
         $other = fn ($q) => $q->where('conversation_id', '<>', $id)->whereHas('conversation.participants', $visible);
+
+        // SQLite can check frequent local authors once per statement. IDs
+        // from the page only narrow the scoped query. Both the author and
+        // the viewer must still be active here, with no viewer cutoff.
+        $recent = $this->recentAuthors === [] ? null : $this->counted->participants()
+            ->whereKey($this->recentAuthors)->whereExists($noCutoff(clone $member))->select('id');
         $builder->where(fn ($q) => $q->whereIn("$messagesTable.conversation_id", $requests->select('id'))
+            ->when($recent, fn ($q) => $q->orWhereIn("$messagesTable.participant_id", $recent))
             ->orWhereHas('participant', fn ($author) => $author->where($local)->orWhere($other)));
     }
 }

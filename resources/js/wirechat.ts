@@ -2,17 +2,24 @@ import { installAppearance } from './appearance';
 import { register } from './wirechat/alpine';
 import { wirechatAccess } from './wirechat/access';
 import { wirechatActions } from './wirechat/actions';
+import { wirechatAvatar } from './wirechat/avatar';
 import { wirechatChat } from './wirechat/chat';
 import { wirechatChats } from './wirechat/chats';
 import { wirechatAttachments, wirechatComposer, wirechatDraft, wirechatEditor } from './wirechat/composer';
 import { wirechatCopy } from './wirechat/copy';
 import { ChatDrawer, ChatListDrawer, WirechatModal } from './wirechat/dialog';
+import { wirechatDropGuard, wirechatDropZone } from './wirechat/drop-zone';
 import { wirechatToast, wirechatTooltip } from './wirechat/feedback';
-import { wirechatJoinRequests, wirechatMemberLimit, wirechatMembers, wirechatPreset } from './wirechat/groups';
+import { wirechatGroupField, wirechatJoinRequests, wirechatMemberLimit, wirechatMemberRow, wirechatMembers, wirechatPreset } from './wirechat/groups';
 import { wirechatHistory } from './wirechat/history';
 import { wirechatLive } from './wirechat/live';
+import { localizeChatTimes } from './wirechat/local-time';
 import { wirechatDropdown, wirechatPopover } from './wirechat/menus';
-import { wirechatNotifications } from './wirechat/notifications';
+import { wirechatNotificationPermission, wirechatNotifications } from './wirechat/notifications';
+import { wirechatMediaViewer } from './wirechat/media-viewer';
+import { wirechatActivity, wirechatPresence } from './wirechat/presence';
+import { wirechatPlayer } from './wirechat/player';
+import { wirechatRecorder } from './wirechat/recorder';
 import { wirechatPreferences, wirechatRequestTabs, wirechatSettings } from './wirechat/settings';
 import { wirechatVideo } from './wirechat/video';
 import { ChatWidget, wirechatWidgetShell } from './wirechat/widget';
@@ -25,6 +32,7 @@ if (typeof document !== 'undefined' && document.documentElement?.dataset?.wirech
 register({
     wirechatAccess,
     wirechatActions,
+    wirechatAvatar,
     wirechatChat,
     wirechatChats,
     wirechatHistory,
@@ -33,13 +41,23 @@ register({
     wirechatDraft,
     wirechatEditor,
     wirechatAttachments,
+    wirechatDropGuard,
+    wirechatDropZone,
+    wirechatPlayer,
+    wirechatPresence,
+    wirechatMediaViewer,
+    wirechatActivity,
+    wirechatRecorder,
+    wirechatGroupField,
     wirechatJoinRequests,
     wirechatMemberLimit,
     wirechatMembers,
+    wirechatMemberRow,
     wirechatPreset,
     wirechatLive,
     wirechatDropdown,
     wirechatPopover,
+    wirechatNotificationPermission,
     wirechatNotifications,
     wirechatPreferences,
     wirechatRequestTabs,
@@ -52,4 +70,7 @@ register({
     ChatDrawer,
     ChatListDrawer,
     WirechatModal,
+}, {
+    // Published history methods may run in a Livewire script outside x-data.
+    wirechatLocalTime: () => localizeChatTimes,
 });

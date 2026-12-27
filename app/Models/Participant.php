@@ -567,7 +567,9 @@ class Participant extends Model
             return false;
         }
 
-        return $this->participantable_id == $user->getKey()
+        $key = $user->getKey();
+
+        return $key !== null && (string) $this->participantable_id === (string) $key
             && $this->participantable_type === $user->getMorphClass();
     }
 }

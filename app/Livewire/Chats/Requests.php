@@ -12,6 +12,7 @@ use Wirechat\Wirechat\Helpers\MorphClassResolver;
 use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
 use Wirechat\Wirechat\Livewire\Concerns\InspectsRequest;
 use Wirechat\Wirechat\Livewire\Concerns\ModalComponent;
+use Wirechat\Wirechat\Livewire\Concerns\ReauthorizesDialog;
 use Wirechat\Wirechat\Livewire\Concerns\Widget;
 use Wirechat\Wirechat\Models\MessageRequest;
 use Wirechat\Wirechat\Panel;
@@ -31,6 +32,7 @@ class Requests extends ModalComponent
 {
     use HasPanel;
     use InspectsRequest;
+    use ReauthorizesDialog;
     use Widget;
 
     #[Locked]
@@ -40,14 +42,18 @@ class Requests extends ModalComponent
     {
         abort_unless(auth()->check(), 401);
         $this->initializePanel($this->panel);
-        self::authorizeDialogAccess($this->panel(), []);
+        $this->authorizeDialog();
 
         $this->activeTab = $this->resolveDefaultTab();
     }
 
-    public function hydrate(): void
+    public function hydrate()
     {
-        abort_unless(auth()->check(), 401);
+        $this->hydrateReauthorizesDialog();
+    }
+
+    protected function authorizeDialog(): void
+    {
         self::authorizeDialogAccess($this->panel(), []);
     }
 

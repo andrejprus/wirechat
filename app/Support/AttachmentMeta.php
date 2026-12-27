@@ -49,6 +49,36 @@ final readonly class AttachmentMeta implements TypedColumn
     }
 
     /**
+     * The same meta for a file recorded in the chat. Only the server writes these keys.
+     */
+    public function withRecording(string $kind, ?int $duration): self
+    {
+        $data = ['recording' => $kind] + $this->data;
+
+        if ($duration !== null) {
+            $data['duration'] = $duration;
+        }
+
+        return new self($data);
+    }
+
+    /** 'voice', 'video_message' or null for an ordinary attachment. */
+    public function recording(): ?string
+    {
+        $kind = $this->data['recording'] ?? null;
+
+        return in_array($kind, ['voice', 'video_message'], true) ? $kind : null;
+    }
+
+    /** Seconds, as reported by the recording browser and clamped by the server. */
+    public function duration(): ?int
+    {
+        $duration = $this->data['duration'] ?? null;
+
+        return is_numeric($duration) && $duration > 0 ? (int) $duration : null;
+    }
+
+    /**
      * The stored file size in bytes, or null when it is missing or not a number.
      */
     public function size(): ?int

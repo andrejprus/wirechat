@@ -45,16 +45,21 @@ export function localizeChatTimes(container: HTMLElement): boolean {
         };
         const separators = [...container.querySelectorAll<HTMLElement>('[data-wirechat-local-date-separator]')];
         const dates = separators.map((element) => {
+            // SQLite sorts undated imports together. Keep the server label
+            // for that group and localize the dated rows on the same page.
+            if (element.dataset.wirechatLocalDate === '') return { element, date: null, dayNumber: null };
             const date = new Date(element.dataset.wirechatLocalDate ?? '');
             return { element, date, dayNumber: localCalendarDayNumber(date) };
         });
-        const timestampUpdates = [...container.querySelectorAll<HTMLElement>('[data-wirechat-timestamp]')].map((element) => ({
-            element,
-            formattedTime: timeFormatter.format(new Date(element.dataset.wirechatTimestamp ?? '')),
-        }));
+        const timestampUpdates = [...container.querySelectorAll<HTMLElement>('[data-wirechat-timestamp]')]
+            .filter(element => element.dataset.wirechatTimestamp !== '')
+            .map(element => ({
+                element,
+                formattedTime: timeFormatter.format(new Date(element.dataset.wirechatTimestamp ?? '')),
+            }));
 
         const todayDayNumber = localCalendarDayNumber(new Date());
-        let previousDayNumber: number | null = null;
+        let previousDayNumber: number | null | undefined;
 
         // The observer also sees our edits. Skip unchanged text to avoid an endless update loop.
         for (const { element, formattedTime } of timestampUpdates) {
@@ -63,10 +68,10 @@ export function localizeChatTimes(container: HTMLElement): boolean {
 
         for (const { element, date, dayNumber } of dates) {
             const isNewLocalDay = dayNumber !== previousDayNumber;
-            const daysAgo = todayDayNumber - dayNumber;
             element.style.display = isNewLocalDay ? 'flex' : 'none';
 
-            if (isNewLocalDay) {
+            if (isNewLocalDay && dayNumber !== null && date) {
+                const daysAgo = todayDayNumber - dayNumber;
                 let label = container.dataset.messageToday;
 
                 if (daysAgo === 1) {

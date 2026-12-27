@@ -3,6 +3,7 @@
 namespace Wirechat\Wirechat\View\Composers;
 
 use Livewire\Component;
+use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Livewire\Chat\Chat;
 use Wirechat\Wirechat\Models\Message;
 use Wirechat\Wirechat\Support\MediaFrame;
@@ -24,18 +25,14 @@ class MessageList extends Composer
         $list = [
             'previousMessage' => null,
             'authIsAdmin' => $authParticipant?->isAdmin() ?? false,
-            'canPostMessages' => $component->canPostMessages(),
+            'canPostMessages' => $component->postingAllowed,
             // Decided here, not from a public property the browser could change.
-            'hidesAttachments' => $conversation->hidesAttachmentsFrom($auth, $panel),
-            'copyEnabled' => $panel->hasCopyMessageAction(),
-            'downloadEnabled' => $panel->hasDownloadAttachmentAction(),
-            'editEnabled' => $panel->hasEditMessageAction(),
-            'hasReactions' => $panel->hasMessageReactions(),
-        ];
-        $list['reactionEmojis'] = $list['hasReactions'] ? $panel->getReactionEmojis() : [];
+            'hidesAttachments' => $conversation === $component->conversation
+                ? $component->attachmentsHidden
+                : $conversation->hidesAttachmentsFrom($auth, $panel),
+        ] + $component->messageOptions;
 
         $context = $list + [
-            'panel' => $panel,
             'auth' => $auth,
             'conversation' => $conversation,
             'authParticipant' => $authParticipant,
@@ -45,6 +42,28 @@ class MessageList extends Composer
 
         $rows = [];
         $links = [];
+        $parents = [];
+        $known = $data['historyRowVersions'] ?? null;
+        $scope = null;
+        // A host template can own interactive state that cannot be rebuilt from
+        // the shipped row markup. Keep those rows under Livewire's control.
+        $usesHistoryViewport = $component::class === Chat::class && ChatFooter::canKeepWindow()
+            && self::shippedViews(
+                'components.avatar', 'components.dropdown', 'components.dropdown-item', 'components.icon',
+                'components.actions.copy', 'components.attachment-bubble', 'components.video', 'components.recording-player',
+            );
+        if ($usesHistoryViewport) {
+            $title = $context['isGroup'] ? $conversation->group?->name : $component->receiver?->wirechat_name;
+            $list['historyLabel'] = filled($title) ? $title : __('wirechat::chats.labels.heading');
+        }
+        if ($known !== null && $usesHistoryViewport) {
+            $scope = [
+                $component->getId(), $conversation->getKey(), $authParticipant?->getKey(), $panel->getId(),
+                app()->getLocale(), $list['hasSolidColorTone'], $list['reactionEmojis'],
+                'group' => $context['isGroup'],
+                'private' => $data['isPrivate'] ?? $conversation->isPrivate(),
+            ];
+        }
 
         foreach ($data['loadedMessages'] ?? [] as $date => $messageGroup) {
             $rows[$date] = [];
@@ -56,7 +75,15 @@ class MessageList extends Composer
 
                 foreach ($run as $key => $message) {
                     $row = $this->row($key, $message, $messageGroup, $context);
-                    $rows[$date][] = $row + ['startsRun' => $key === $first];
+                    if ($row['parent'] && ! $list['hidesAttachments']) {
+                        $parents[$row['parent']->id] = $row['parent'];
+                    }
+                    $row['startsRun'] = $key === $first;
+                    $revision = $scope === null ? null : $this->revision($scope, $date, $row);
+                    $rows[$date][] = $row + [
+                        'revision' => $revision,
+                        'reuse' => $revision !== null && ($known[$message->id] ?? null) === $revision,
+                    ];
                     if (! $row['isEditing'] && ! $row['isEmoji'] && str_contains((string) $message->body, '/')) {
                         $links[] = $message;
                     }
@@ -68,7 +95,46 @@ class MessageList extends Composer
             Message::preloadGroupInvitePreviews($links, $panel);
         }
 
-        return $list + ['messageRows' => $rows];
+        return $list + [
+            'messageRows' => $rows,
+            'reactionOptions' => $rows && $list['canPostMessages']
+                ? array_map(static fn ($emoji) => [
+                    'emoji' => $emoji,
+                    'label' => __('wirechat::chat.actions.react.label', ['emoji' => $emoji]),
+                ], $list['reactionEmojis'])
+                : [],
+            'usesHistoryViewport' => $usesHistoryViewport,
+            'replyPhotos' => ReplyPreview::images($parents, $conversation, $panel),
+        ];
+    }
+
+    /**
+     * Only the shipped plain-text row has a known set of presentation inputs.
+     * Compute this after the current participant's action flags, on every page.
+     * Rich content, extensions and active editors always receive fresh Blade.
+     */
+    private function revision(array $scope, int|string $date, array $row): ?string
+    {
+        $message = $row['message'];
+        if ($message::class !== Message::class || $row['parent'] || $row['attachment'] || $row['isEditing']
+            || $row['reactionGroups'] || $message->isAttachment()
+            // A relative invitation route can resolve to a changing preview.
+            || str_contains((string) $message->body, '/') || Wirechat::containsLink((string) $message->body)) {
+            return null;
+        }
+
+        $same = fn ($other): bool => $other && $message->sendable?->is($other->sendable);
+
+        return hash('xxh128', serialize([
+            $scope, $date, $row['key'] === 0, $message->id, $message->body,
+            $message->created_at?->toIso8601String(), $message->isEdited(),
+            $this->senderKey($message),
+            ! $row['belongsToAuth'] && $scope['group'] ? $message->sendable?->wirechat_name : null,
+            ! $row['belongsToAuth'] && ! $scope['private'] ? $message->sendable?->wirechat_avatar_url : null,
+            $same($row['previousMessage']), $same($row['nextMessage']),
+            // Includes sender runs, ownership and every current action permission.
+            array_filter($row, is_bool(...)),
+        ]));
     }
 
     /**
@@ -86,20 +152,25 @@ class MessageList extends Composer
 
     private function row(int|string $key, $message, $messageGroup, array $context): array
     {
-        ['panel' => $panel, 'auth' => $auth, 'isGroup' => $isGroup, 'authIsAdmin' => $authIsAdmin] = $context;
+        ['auth' => $auth, 'isGroup' => $isGroup, 'authIsAdmin' => $authIsAdmin] = $context;
 
         $belongsToAuth = $message->belongsToAuth();
         $parent = $message->parent ?? null;
+        // The parent relation retains deleted quotes. A stale reply reference
+        // must never render a different chat's sender, caption or file label.
+        if ($parent && (string) $parent->conversation_id !== (string) $context['conversation']->getKey()) {
+            $parent = null;
+        }
         $attachment = $message->attachment ?? null;
 
         $canUse = ($isGroup && $context['conversation']->group?->allowsMembersToSendMessages()) || $authIsAdmin;
-        $canReply = $canUse && $panel->hasMessageReplyAction();
-        $canDeleteForEveryone = $canUse && $panel->hasDeleteMessageActions()
+        $canReply = $canUse && $context['replyEnabled'];
+        $canDeleteForEveryone = $canUse && $context['deleteEnabled']
             && ($message->ownedBy($auth) || ($authIsAdmin && $isGroup));
-        $canDeleteForMe = $canUse && $panel->hasDeleteMessageActions() && ! $isGroup;
+        $canDeleteForMe = $canUse && $context['deleteEnabled'] && ! $isGroup;
         // Copying and downloading only read, so they do not need send permission.
         $canCopy = $context['copyEnabled'] && filled($message->body);
-        $canDownload = $context['downloadEnabled'] && $attachment && $context['authParticipant'];
+        $canDownload = $context['downloadEnabled'] && ! $context['hidesAttachments'] && $attachment && $context['authParticipant'];
         $canEdit = $context['editEnabled'] && $context['canPostMessages'] && $belongsToAuth
             && ! $message->isAttachment() && filled($message->body);
         $canReact = $context['canPostMessages'] && $context['reactionEmojis'] !== [];

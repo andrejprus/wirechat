@@ -16,17 +16,7 @@ final class GroupMembership
     /** @return HasMany<Participant, Conversation> */
     public static function preview(Conversation $conversation): HasMany
     {
-        $members = $conversation->participants();
-        $model = $members->getRelated();
-        // PostgreSQL needs the middle sort key to seek the roster index.
-        // In the default active relation every returned exited_at is NULL.
-        if ($conversation::class === Conversation::class && $model::class === Participant::class
-            && $model->getConnection()->getDriverName() === 'pgsql' && $model->usesStandardMembershipScopes()
-            && ! in_array('withoutExited', $members->getQuery()->removedScopes(), true)) {
-            $members->orderBy('exited_at');
-        }
-
-        return $members->orderBy('id')->limit(6);
+        return $conversation->participants()->orderBy('id')->limit(6);
     }
 
     /**
@@ -79,7 +69,6 @@ final class GroupMembership
             $actor = $page->first(fn (Participant $member) => $member::class === Participant::class
                 && $member->conversation_id === $conversation->getKey()
                 && $member->getConnection() === $conversation->getConnection()
-                && (string) $member->participantable_id === (string) $user->getKey()
                 && $member->isParticipantable($user));
             if ($actor !== null) {
                 return $actor;

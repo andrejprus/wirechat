@@ -1,8 +1,40 @@
-import { component } from './alpine';
+import { component, type Stop } from './alpine';
+import { followLayer } from './layers';
+import { positionMessageMenu } from './message-menu';
 
 export function wirechatDropdown() {
+    let release: Stop | undefined;
+    let watching = false;
+    let layer: ReturnType<typeof followLayer> | undefined;
     return component()({
         open: false,
+        init() {
+            layer = followLayer(this.$el, () => { this.open = false; });
+            this.$watch('open', () => layer?.set(this.open));
+        },
+        openMessageMenu(event: CustomEvent<{ x: number; y: number }>) {
+            const menu = event.currentTarget as HTMLElement;
+            const { x, y } = event.detail;
+            if (!watching) {
+                watching = true;
+                this.$watch('open', () => {
+                    if (!this.open) {
+                        release?.();
+                        release = undefined;
+                    }
+                });
+            }
+            this.open = true;
+            this.$nextTick(() => {
+                if (!this.open || !menu.isConnected) return;
+                release?.();
+                release = positionMessageMenu(menu, x, y, () => { this.open = false; }, key => this.escapeDropdown(key));
+            });
+        },
+        destroy() {
+            release?.();
+            layer?.stop();
+        },
         focusTrigger() {
             this.$refs.trigger?.querySelector<HTMLElement>('button, a[href], [tabindex]')?.focus({ preventScroll: true });
         },
@@ -22,7 +54,15 @@ export function wirechatDropdown() {
 }
 
 export function wirechatPopover() {
+    let layer: ReturnType<typeof followLayer> | undefined;
     return component()({
+        init() {
+            layer = followLayer(this.$el, () => { this.popoverOpen = false; });
+            this.$watch('popoverOpen', () => layer?.set(this.popoverOpen));
+        },
+        destroy() {
+            layer?.stop();
+        },
         popoverOpen: false,
         popoverArrow: false,
         popoverPosition: 'top',

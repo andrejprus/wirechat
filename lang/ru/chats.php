@@ -114,6 +114,7 @@ return [
                     'description' => 'Звук и вибрация при новых уведомлениях.',
                 ],
             ],
+            'allow_browser' => 'Разрешить уведомления в этом браузере',
             'preview_disabled' => [
                 'private_title' => 'Новое сообщение',
                 'private_body' => ':sender: новое сообщение для вас',

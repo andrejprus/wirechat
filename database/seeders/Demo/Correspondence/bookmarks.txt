@@ -1,0 +1,8 @@
+https://laravel.com/docs
+
+Разобрать на встрече, где хранится состояние. https://livewire.laravel.com и https://alpinejs.dev
+
+Ссылки для практикума
+https://tailwindcss.com
+https://vite.dev
+https://www.php.net

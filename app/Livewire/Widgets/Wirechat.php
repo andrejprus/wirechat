@@ -6,6 +6,7 @@ use Livewire\Attributes\Locked;
 use Livewire\Attributes\On;
 use Livewire\Component;
 use Wirechat\Wirechat\Facades\Wirechat as WirechatFacade;
+use Wirechat\Wirechat\Livewire\Attributes\FlatInput;
 use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
 use Wirechat\Wirechat\Livewire\Concerns\InspectsRequest;
 use Wirechat\Wirechat\Livewire\Concerns\InteractsWithUI;
@@ -25,6 +26,7 @@ class Wirechat extends Component
 
     private ?string $mountedChatKey = null;
 
+    #[FlatInput]
     public $selectedConversationId = null;
 
     /** Only the server may fill this: every entry is mounted as a component. */

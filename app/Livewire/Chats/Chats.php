@@ -16,6 +16,7 @@ use Livewire\Component;
 use Wirechat\Wirechat\Enums\ConversationType;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Helpers\MorphClassResolver;
+use Wirechat\Wirechat\Livewire\Attributes\FlatInput;
 use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
 use Wirechat\Wirechat\Livewire\Concerns\InteractsWithUI;
 use Wirechat\Wirechat\Livewire\Concerns\ReceivesLiveUpdates;
@@ -23,6 +24,7 @@ use Wirechat\Wirechat\Livewire\Concerns\Widget;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Panel;
 use Wirechat\Wirechat\Queries\ParticipantSearch;
+use Wirechat\Wirechat\Queries\RecordingPreviews;
 use Wirechat\Wirechat\Support\Access;
 use Wirechat\Wirechat\Support\Enums\UnreadIndicatorType;
 use Wirechat\Wirechat\Support\Like;
@@ -32,6 +34,9 @@ use Wirechat\Wirechat\View\Composers\ConversationList;
 /**
  * @property-read Authenticatable|null $auth
  * @property-read array $listHeader
+ * @property-read array $listActionIcons
+ * @property-read bool $showsListHeader
+ * @property-read bool $publishedLoadMore
  * @property-read Collection<int, Conversation> $conversations
  * @property int|string|null $selectedConversationId
  * @property array<int, int|string> $conversationIds
@@ -46,6 +51,7 @@ class Chats extends Component
 
     /** Kept in the session: on the full page, opening a chat mounts this list again. */
     #[Session(key: 'wirechat_chats_search:{searchSessionScope}')]
+    #[FlatInput]
     public $search;
 
     /**
@@ -59,6 +65,7 @@ class Chats extends Component
     #[Locked]
     public bool $canLoadMore = false;
 
+    #[FlatInput]
     public $selectedConversationId;
 
     #[Locked]
@@ -104,6 +111,8 @@ class Chats extends Component
     #[Locked]
     public array $featureOverrides = [];
 
+    private bool $featuresRestored = false;
+
     #[Locked]
     public ?bool $redirectToHomeAction = null;
 
@@ -121,6 +130,14 @@ class Chats extends Component
     public ?string $rowsSignature = null;
 
     private int $previousDepth = 0;
+
+    /** An explicit cursor reload or removal can have settled an empty window. */
+    private bool $windowResolved = false;
+
+    private bool $removingRows = false;
+
+    /** Labels already checked for this append request, including the new rows. */
+    private array $appendLabels = [];
 
     private bool $headingResolved = false;
 
@@ -187,8 +204,18 @@ class Chats extends Component
         }
     }
 
-    public function hydrate(): void
+    /** A subclass may read the current options directly after parent::hydrate(). */
+    public function hydrate()
     {
+        $this->hydrateFeatureOverrides();
+    }
+
+    public function hydrateFeatureOverrides(): void
+    {
+        if ($this->featuresRestored) {
+            return;
+        }
+
         abort_unless(auth()->check(), 401);
 
         // Resolve search before actions. initialize() fills the header defaults at render.
@@ -200,6 +227,7 @@ class Chats extends Component
             $this->search = null;
             $this->hardRefresh();
         }
+        $this->featuresRestored = true;
     }
 
     public function updatedSelectedConversationId(): void
@@ -272,11 +300,33 @@ class Chats extends Component
         return auth()->user();
     }
 
+    /** A compact panel can omit the entire header, including the requests menu. */
+    #[Computed]
+    protected function showsListHeader(): bool
+    {
+        return $this->createChatAction || $this->chatsSearch || $this->redirectToHomeAction
+            || ! empty($this->heading) || $this->panel()->hasSettings();
+    }
+
     /** Share this request's badge and policy checks with a possible root fallback. */
     #[Computed]
     protected function listHeader(): array
     {
         return ChatsHeader::values($this);
+    }
+
+    /** Published headers may supply their own actions and never request these icons. */
+    #[Computed]
+    protected function listActionIcons(): array
+    {
+        return ChatsHeader::actionIcons($this);
+    }
+
+    /** A published wire:click must not implicitly target just the button's island. */
+    #[Computed]
+    protected function publishedLoadMore(): bool
+    {
+        return ! ConversationList::usesPackageButton();
     }
 
     public function pendingMessageRequestsCount(): int
@@ -309,8 +359,15 @@ class Chats extends Component
     #[Computed]
     public function conversations()
     {
-        if (empty($this->conversationIds)) {
-            $this->loadConversationIds(); // initial load only
+        if (! $this->windowResolved && $this->conversationIds === []) {
+            $this->loadConversationIds();
+        } elseif (! $this->windowResolved && $this->needsCurrentMatches()) {
+            $remaining = $this->removingRows ? $this->conversationIds : null;
+            $this->reloadFrom($this->windowStart, count($this->conversationIds));
+            if ($remaining !== null) {
+                // A removal can drop other hidden rows, but must not insert a replacement.
+                $this->conversationIds = array_values(array_intersect($this->conversationIds, $remaining));
+            }
         }
 
         if (empty($this->conversationIds)) {
@@ -456,7 +513,7 @@ class Chats extends Component
                     ->orHas('participants', '=', 2);
             });
 
-        if (trim($this->search ?? '') !== '') {
+        if ($this->hasSearchTerm()) {
             $baseQuery = $this->applySearchConditions($baseQuery);
         } else {
             $baseQuery->withoutDeleted()->withoutBlanks();
@@ -468,7 +525,7 @@ class Chats extends Component
     /**
      * Discovery only reads the sort columns.
      *
-     * @return Collection<int, object>
+     * @return Collection<int, \stdClass>|Collection<int, Model>
      */
     private function conversationKeys(Builder $query, int $limit): Collection
     {
@@ -526,6 +583,17 @@ class Chats extends Component
             && ConversationList::usesPackageViews();
     }
 
+    private function hasSearchTerm(): bool
+    {
+        return trim($this->search ?? '') !== '';
+    }
+
+    /** A search or host filter can change on a field the displayed preview does not include. */
+    private function needsCurrentMatches(): bool
+    {
+        return $this->hasSearchTerm() || $this->panel()->hasConversationsQueryModifier();
+    }
+
     public function loadMore(): void
     {
         if (! $this->canLoadMore) {
@@ -533,13 +601,19 @@ class Chats extends Component
         }
 
         $loaded = count($this->conversationIds);
-        if ($this->windowed() && ($this->windowStart !== null || $loaded + 10 > self::WINDOW)) {
+        $nextDepth = $loaded + 10;
+        if ($this->windowStart !== null || ($nextDepth > self::WINDOW && $this->windowed())) {
             // Read the window again from its start: the whole of it renders.
-            $this->reloadFrom($this->windowStart, $loaded + 10);
+            $this->reloadFrom($this->windowStart, $nextDepth);
         } else {
             $this->previousDepth = $loaded;
-            $this->loadConversationIds();
-            unset($this->conversations);
+            if ($this->needsCurrentMatches()) {
+                // Published lists and custom orders also need a current prefix.
+                $this->reloadFrom(null, $nextDepth);
+            } else {
+                $this->loadConversationIds();
+                unset($this->conversations);
+            }
         }
         $this->refreshResults('loadMore');
     }
@@ -577,6 +651,7 @@ class Chats extends Component
         $this->windowStart = $start;
         $this->reloadDepth = $depth;
         $this->loadConversationIds();
+        $this->windowResolved = true;
     }
 
     /** A root may supply a custom iterable. Only a verified page uses the computed collection. */
@@ -589,13 +664,15 @@ class Chats extends Component
             $conversations = $this->rootConversations ?? $this->conversations;
         }
 
+        $labels = $append ? $this->appendLabels : RecordingPreviews::labels($conversations, $this->auth, $this->panel());
+
         // An older published root, results or list may have no paging markers.
         $this->rowsSignature = $this->canLoadMore && static::class === self::class
             && ! $this->panel()->hasConversationsQueryModifier() && ConversationList::usesPackageViews()
-            ? ConversationList::signature($this, $conversations, $append ? $this->rowsSignature : null)
+            ? ConversationList::signature($this, $conversations, $labels, $append ? $this->rowsSignature : null)
             : null;
 
-        return ['conversations' => $conversations];
+        return ['conversations' => $conversations, 'wirechatRecordingLabels' => $labels];
     }
 
     public function updatedSearch($value): void
@@ -618,7 +695,8 @@ class Chats extends Component
 
     private function renderResults(): void
     {
-        if (static::class !== self::class || $this->headerSignature === null) {
+        if (static::class !== self::class || $this->headerSignature === null
+            || $this->publishedLoadMore || ! ChatsHeader::canKeepHeader()) {
             return;
         }
 
@@ -641,15 +719,19 @@ class Chats extends Component
             && $this->rowsSignature !== null && ! $this->panel()->hasConversationsQueryModifier()
             && ConversationList::usesPackageViews()) {
             $prefix = $this->conversations->take($this->previousDepth);
-            if ($this->rowsSignature === ConversationList::signature($this, $prefix)) {
+            $labels = RecordingPreviews::labels($this->conversations, $this->auth, $this->panel());
+            if ($this->rowsSignature === ConversationList::signature($this, $prefix, $labels)) {
+                $this->appendLabels = $labels;
                 $this->renderIsland('conversation-rows', mode: 'append', with: ['appendPage' => true]);
                 $this->renderIsland('conversation-more');
 
                 return;
             }
 
-            // A changed row can also change the order or no longer match the search.
-            $this->refreshLoadedChats();
+            // Filtered paging has already resolved the full ordered key window.
+            if (! $this->hasSearchTerm()) {
+                $this->refreshLoadedChats();
+            }
         }
 
         $this->renderIsland('conversation-results', with: ['onlyResults' => true]);
@@ -659,7 +741,9 @@ class Chats extends Component
     {
         // A missing compiled island can make Livewire call render() just to
         // resolve the parent path. Only an actual root replaces the header.
-        $this->headerSignature = null;
+        // A visible header records its inputs in its own composer. A deliberately
+        // absent header must also detect a change that would bring it back.
+        $this->headerSignature = $this->showsListHeader ? null : ChatsHeader::signature($this);
         $this->rowsSignature = null;
         $this->rootConversations = $data['conversations'] ?? null;
 
@@ -698,6 +782,8 @@ class Chats extends Component
     public function hardRefresh(): void
     {
         unset($this->conversations);
+        $this->windowResolved = false;
+        $this->removingRows = false;
         $this->reloadDepth = 0;
         $this->conversationIds = [];
         $this->cursorUpdatedAt = null;
@@ -727,10 +813,17 @@ class Chats extends Component
         }
 
         unset($this->conversations);
+        $this->removingRows = true;
         $this->conversationIds = array_values(array_filter(
             $this->conversationIds,
             fn ($id) => (string) $id !== (string) $conversationId
         ));
+
+        // Keep the last match dismissed. If another page exists, let the
+        // exhausted window refill in the host's current order.
+        if ($this->conversationIds === []) {
+            $this->windowResolved = ! $this->canLoadMore;
+        }
     }
 
     #[On('chat-exited')]

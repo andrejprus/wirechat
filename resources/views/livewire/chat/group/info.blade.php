@@ -66,7 +66,7 @@
                 <div class="space-y-3 grid w-full overflow-x-hidden">
 
                     {{-- Form to update Group name  --}}
-                    <form @dusk="edit_group_name_form" wire:submit="updateGroupName" x-data="{ editing: false }"
+                    <form @dusk="edit_group_name_form" wire:submit="updateGroupName" x-data="wirechatGroupField"
                         class="grid grid-cols-[1.25rem_minmax(0,1fr)_1.25rem] items-center w-full gap-3 px-8">
                         @csrf
 
@@ -76,20 +76,21 @@
                                 <h4 dusk="form_group_name_when_not_editing" class="font-medium  wrap-anywhere   whitespace-pre-line   text-2xl ">{{ $storedDetails['name'] ?? '' }} </h4>
                             </div>
 
-                            <input x-cloak maxlength="120" x-show="editing" id="{{ $this->wirechatElementId('groupName') }}" type="text" aria-label="{{ __('wirechat::chat.group.info.inputs.name.label') }}"
+                            <input x-ref="groupNameInput" x-cloak maxlength="120" x-bind:hidden="!editing" id="{{ $this->wirechatElementId('groupName') }}" type="text" aria-label="{{ __('wirechat::chat.group.info.inputs.name.label') }}"
                                 wire:model='groupName'
-                                class="resize-none text-2xl font-medium  border-0 px-0 py-0 py-0 border-b border-[var(--wc-light-border)] dark:border-[var(--wc-dark-border)]  bg-inherit dark:text-white outline-hidden w-full focus:outline-hidden  focus:ring-0 hover:ring-0">
+                                @error('groupName') aria-invalid="true" aria-describedby="group-name-error-{{ $this->getId() }}" @enderror
+                                class="resize-none text-2xl font-medium  border-0 px-0 py-0 py-0 border-b border-[var(--wc-light-border)] dark:border-[var(--wc-dark-border)]  bg-inherit dark:text-white w-full outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500">
 
 
                             @error('groupName')
-                                <p class="text-red-600 dark:text-red-400 inline">{{ $message }}</p>
+                                <p id="group-name-error-{{ $this->getId() }}" role="alert" class="text-red-600 dark:text-red-400 inline">{{ $message }}</p>
                             @enderror
                         </div>
 
                         {{-- Right Side --}}
                         <span class="flex items-center justify-end">
 
-                            <button type="button" aria-label="{{ __('wirechat::chat.accessibility.edit_group_name') }}" @click="editing=true" x-show="!editing">
+                            <button type="button" aria-label="{{ __('wirechat::chat.accessibility.edit_group_name') }}" x-ref="editButton" @click="edit($refs.groupNameInput)" x-bind:hidden="editing">
                                 {{-- pencil/edit --}}
                                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"
                                     class="size-6  w-5 h-5">
@@ -99,7 +100,7 @@
 
                             </button>
 
-                            <button x-cloak aria-label="{{ __('wirechat::chat.accessibility.save_group_name') }}" @click="editing=false" x-show="editing">
+                            <button type="submit" x-cloak aria-label="{{ __('wirechat::chat.accessibility.save_group_name') }}" x-show="editing">
                                 {{-- check/submit --}}
                                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
                                     fill="currentColor" class="bi bi-check-lg w-5 h-5" viewBox="0 0 16 16">
@@ -120,7 +121,7 @@
 
                 {{-- About --}}
                 <section class="w-full px-8 py-5">
-                    <div @dusk="edit_description_section" x-data="{ editing: false }" @click.outside="editing=false"
+                    <div @dusk="edit_description_section" x-data="wirechatGroupField" @click.outside="editing=false"
                         class="grid grid-cols-[1.25rem_minmax(0,1fr)_1.25rem] gap-3 items-center">
                         <span aria-hidden="true"></span>
 
@@ -135,19 +136,20 @@
                                 @endif
                             </div>
 
-                            <textarea x-ref="groupDescriptionInput" x-cloak maxlength="500" x-show="editing" id="{{ $this->wirechatElementId('description') }}" type="text" aria-label="{{ __('wirechat::chat.group.info.inputs.description.label') }}" wire:model.live.blur='description'
-                                class="resize-none font-medium w-full border-0 px-0 py-0 py-0 border-b border-[var(--wc-light-border)] dark:border-[var(--wc-dark-border)] bg-inherit dark:text-white outline-hidden w-full focus:outline-hidden  focus:ring-0 hover:ring-0">
+                            <textarea x-ref="groupDescriptionInput" x-cloak maxlength="500" x-bind:hidden="!editing" id="{{ $this->wirechatElementId('description') }}" type="text" aria-label="{{ __('wirechat::chat.group.info.inputs.description.label') }}" wire:model.live.blur='description'
+                                @error('description') aria-invalid="true" aria-describedby="group-description-error-{{ $this->getId() }}" @enderror
+                                class="resize-none font-medium w-full border-0 px-0 py-0 py-0 border-b border-[var(--wc-light-border)] dark:border-[var(--wc-dark-border)] bg-inherit dark:text-white w-full outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500">
                             </textarea>
 
                             @error('description')
-                                <p class="text-red-600 dark:text-red-400">{{ $message }}</p>
+                                <p id="group-description-error-{{ $this->getId() }}" role="alert" class="text-red-600 dark:text-red-400">{{ $message }}</p>
                             @enderror
                         </span>
 
                         {{-- Right Side --}}
                         <span class="flex items-center justify-end">
 
-                            <button type="button" aria-label="{{ __('wirechat::chat.accessibility.edit_description') }}" @click="editing=true" x-show="!editing">
+                            <button type="button" aria-label="{{ __('wirechat::chat.accessibility.edit_description') }}" x-ref="editButton" @click="edit($refs.groupDescriptionInput)" x-bind:hidden="editing">
                                 {{-- pencil/edit --}}
                                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"
                                     class="size-6  w-5 h-5">
@@ -157,7 +159,7 @@
 
                             </button>
 
-                            <button type="button" x-cloak aria-label="{{ __('wirechat::chat.accessibility.save_description') }}" @click="editing=false" x-show="editing">
+                            <button type="button" x-cloak aria-label="{{ __('wirechat::chat.accessibility.save_description') }}" @click="finish()" x-show="editing">
                                 {{-- check --}}
                                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
                                     fill="currentColor" class="bi bi-check-lg w-5 h-5" viewBox="0 0 16 16">
@@ -198,7 +200,7 @@
         <x-wirechat::actions.open-modal component="wirechat.chat.group.members.list"
             conversation="{{ $conversation?->id }}" widget="{{ $this->isWidget() }}" :panel="$this->panel">
             {{-- Members count --}}
-            <button class="cursor-pointer flex w-full justify-between items-center px-8 focus:outline-hidden ">
+            <button class="cursor-pointer flex w-full justify-between items-center px-8 outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-500">
                 <span class="text-gray-600 dark:text-gray-300">{{ __('wirechat::chat.group.info.labels.members') }}  {{ $totalParticipants }}</span>
                 {{-- Search icon --}}
                 <span>
@@ -216,7 +218,7 @@
             <x-wirechat::actions.open-modal component="wirechat.chat.group.members.add"
                 conversation="{{ $conversation?->id }}" widget="{{ $this->isWidget() }}" :panel="$this->panel">
                 <button @dusk="open_add_members_modal_button"
-                    class="cursor-pointer w-full py-5 px-8 hover:bg-[var(--wc-light-secondary)] dark:hover:bg-[var(--wc-dark-secondary)] focus:outline-hidden transition  flex gap-3 items-center">
+                    class="cursor-pointer w-full py-5 px-8 hover:bg-[var(--wc-light-secondary)] dark:hover:bg-[var(--wc-dark-secondary)] outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-500 transition  flex gap-3 items-center">
                  <x-wirechat::icons.user-add class="size-5" />
 
                     <span>{{ __('wirechat::chat.group.info.actions.add_members.label') }}</span>
@@ -227,7 +229,7 @@
         @if ($canUseInviteLinks)
             <x-wirechat::actions.open-chat-drawer component="wirechat.chat.group.links.links"
                 conversation="{{ $conversation?->id }}" widget="{{ $this->isWidget() }}" :panel="$this->panel">
-                <button class="cursor-pointer w-full py-5 px-8 hover:bg-[var(--wc-light-secondary)] dark:hover:bg-[var(--wc-dark-secondary)] focus:outline-hidden transition flex gap-3 items-center">
+                <button class="cursor-pointer w-full py-5 px-8 hover:bg-[var(--wc-light-secondary)] dark:hover:bg-[var(--wc-dark-secondary)] outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-500 transition flex gap-3 items-center">
                   
                     <x-wirechat::icons.link class="size-5" />
                     <span>{{ __('wirechat::chat.group.info.actions.invite_via_link.label') }}</span>
@@ -238,7 +240,7 @@
         @if ($canManageJoinRequests)
             <x-wirechat::actions.open-chat-drawer component="wirechat.chat.group.join.requests"
                 conversation="{{ $conversation?->id }}" widget="{{ $this->isWidget() }}" :panel="$this->panel">
-                <button class="cursor-pointer w-full py-5 px-8 hover:bg-[var(--wc-light-secondary)] dark:hover:bg-[var(--wc-dark-secondary)] focus:outline-hidden transition flex items-center justify-between gap-3">
+                <button class="cursor-pointer w-full py-5 px-8 hover:bg-[var(--wc-light-secondary)] dark:hover:bg-[var(--wc-dark-secondary)] outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-500 transition flex items-center justify-between gap-3">
                     <span class="flex items-center gap-3">
                         <x-wirechat::icons.user-clock class="size-6.7" />
                         <span>{{ __('wirechat::chat.group.join.requests.heading.label') }}</span>

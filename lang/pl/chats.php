@@ -106,6 +106,7 @@ return [
                     'description' => 'Odtwarzaj dźwięk i włączaj wibracje przy nowych powiadomieniach.',
                 ],
             ],
+            'allow_browser' => 'Zezwól na powiadomienia w tej przeglądarce',
             'preview_disabled' => [
                 'private_title' => 'Nowa wiadomość',
                 'private_body' => 'Masz wiadomość od użytkownika :sender',

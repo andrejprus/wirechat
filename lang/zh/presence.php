@@ -1,0 +1,52 @@
+<?php
+
+return [
+    'status' => [
+        'online' => '在线',
+        'just_now' => '刚刚在线',
+        'minutes_ago' => ':count 分钟前在线|:count 分钟前在线',
+        'hours_ago' => ':count 小时前在线|:count 小时前在线',
+        'today_at' => '今天 :time 在线',
+        'yesterday_at' => '昨天 :time 在线',
+        'on_date' => ':date 在线',
+        'recently' => '最近在线',
+        'within_week' => '一周内在线',
+        'within_month' => '一个月内在线',
+        'long_ago' => '很久未在线',
+    ],
+    'group' => [
+        'members' => ':count 位成员|:count 位成员',
+        'online' => ':count 人在线|:count 人在线',
+    ],
+    'actions' => [
+        'typing' => '正在输入',
+        'voice' => '正在录制语音消息',
+        'video' => '正在录制视频消息',
+        'photo' => '正在发送照片',
+        'video_upload' => '正在发送视频',
+        'file' => '正在发送文件',
+    ],
+    'named' => [
+        'typing' => ':name 正在输入',
+        'voice' => ':name 正在录制语音消息',
+        'video' => ':name 正在录制视频消息',
+        'photo' => ':name 正在发送照片',
+        'video_upload' => ':name 正在发送视频',
+        'file' => ':name 正在发送文件',
+    ],
+    'many' => ':count 人正在输入|:count 人正在输入',
+    'settings' => [
+        'heading' => '最后上线时间与在线状态',
+        'description' => '谁可以看到您何时在线。如果您对某人隐藏，您也只能看到对方的大致状态。',
+        'everybody' => '所有人',
+        'contacts' => '我的联系人',
+        'nobody' => '没有人',
+        'contacts_hint' => '联系人是指您在私聊中发过消息或接受过其请求的人。',
+        'always' => '始终分享给',
+        'never' => '从不分享给',
+        'exceptions_hint' => '这些例外优先于上面的选择。',
+        'search' => '搜索用户',
+        'remove' => '移除',
+        'no_results' => '未找到用户',
+    ],
+];

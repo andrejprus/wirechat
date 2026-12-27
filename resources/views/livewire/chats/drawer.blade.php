@@ -20,7 +20,7 @@
         class="pointer-events-none absolute inset-0 z-50 h-full overflow-y-auto"
         style="display: none;"
         tabindex="-1"
-        role="dialog"
+        role="dialog" data-wc-dialog
         x-bind:aria-labelledby="titleId"
         x-on:keydown.tab="wrapTab($event)"
         x-on:focusout="holdFocusWhileSaving($event)"

@@ -21,7 +21,7 @@ trait CreatesGroupInvites
     {
         // Opening a dialog only takes the write lock when the link is missing.
         return $this->primaryInvites($group, $panelId)->first()
-            ?? WriteTransaction::run($conversation, fn (): Invite => $this->primaryInvites($group, $panelId)->lockForUpdate()->first() ?? $create());
+            ?? WriteTransaction::run($conversation, fn (): Invite => $this->primaryInvites($group, $panelId)->useWritePdo()->first() ?? $create());
     }
 
     /**
@@ -32,7 +32,7 @@ trait CreatesGroupInvites
     protected function replacePrimaryInvite(Conversation $conversation, Group $group, string $panelId, Closure $create): Invite
     {
         return WriteTransaction::run($conversation, function () use ($group, $panelId, $create): Invite {
-            $this->primaryInvites($group, $panelId)->lockForUpdate()->get()->each(fn (Invite $invite) => $invite->revoke());
+            $this->primaryInvites($group, $panelId)->useWritePdo()->get()->each(fn (Invite $invite) => $invite->revoke());
 
             return $create();
         });

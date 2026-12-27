@@ -1,0 +1,52 @@
+<?php
+
+return [
+    'status' => [
+        'online' => 'online',
+        'just_now' => 'terakhir dilihat baru saja',
+        'minutes_ago' => 'terakhir dilihat :count menit lalu|terakhir dilihat :count menit lalu',
+        'hours_ago' => 'terakhir dilihat :count jam lalu|terakhir dilihat :count jam lalu',
+        'today_at' => 'terakhir dilihat hari ini pukul :time',
+        'yesterday_at' => 'terakhir dilihat kemarin pukul :time',
+        'on_date' => 'terakhir dilihat :date',
+        'recently' => 'terakhir dilihat baru-baru ini',
+        'within_week' => 'terakhir dilihat dalam seminggu',
+        'within_month' => 'terakhir dilihat dalam sebulan',
+        'long_ago' => 'terakhir dilihat sudah lama',
+    ],
+    'group' => [
+        'members' => ':count anggota|:count anggota',
+        'online' => ':count online|:count online',
+    ],
+    'actions' => [
+        'typing' => 'sedang mengetik',
+        'voice' => 'merekam pesan suara',
+        'video' => 'merekam pesan video',
+        'photo' => 'mengirim foto',
+        'video_upload' => 'mengirim video',
+        'file' => 'mengirim berkas',
+    ],
+    'named' => [
+        'typing' => ':name sedang mengetik',
+        'voice' => ':name merekam pesan suara',
+        'video' => ':name merekam pesan video',
+        'photo' => ':name mengirim foto',
+        'video_upload' => ':name mengirim video',
+        'file' => ':name mengirim berkas',
+    ],
+    'many' => ':count orang sedang mengetik|:count orang sedang mengetik',
+    'settings' => [
+        'heading' => 'Terakhir dilihat & online',
+        'description' => 'Siapa yang dapat melihat kapan Anda online. Jika Anda menyembunyikannya dari seseorang, Anda juga hanya melihat status perkiraan orang itu.',
+        'everybody' => 'Semua orang',
+        'contacts' => 'Kontak saya',
+        'nobody' => 'Tidak ada',
+        'contacts_hint' => 'Kontak adalah orang yang obrolan pribadinya pernah Anda tulisi atau permintaannya Anda terima.',
+        'always' => 'Selalu bagikan kepada',
+        'never' => 'Jangan pernah bagikan kepada',
+        'exceptions_hint' => 'Pengecualian ini mendahului pilihan di atas.',
+        'search' => 'Cari orang',
+        'remove' => 'Hapus',
+        'no_results' => 'Tidak ada yang ditemukan',
+    ],
+];

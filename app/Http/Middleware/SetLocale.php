@@ -2,6 +2,8 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\User;
+use App\Services\Account\ProfileDetails;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -59,6 +61,14 @@ class SetLocale
         foreach ([$request->session()->get(self::KEY), $request->cookie(self::KEY)] as $locale) {
             if (is_string($locale) && isset(self::LOCALES[$locale])) {
                 return $locale;
+            }
+        }
+
+        $user = $request->user();
+        if ($user instanceof User && ProfileDetails::availableForDisplay($request)) {
+            $preferred = $user->profile()->toBase()->value('locale');
+            if (is_string($preferred) && isset(self::LOCALES[$preferred])) {
+                return $preferred;
             }
         }
 

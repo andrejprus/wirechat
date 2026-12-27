@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 152" fill="none">
+  <defs>
+    <linearGradient id="fold" x2="0.35" y2="1">
+      <stop stop-color="#ffe187"/><stop offset="1" stop-color="#ffb222"/>
+    </linearGradient>
+    <linearGradient id="paper" x2="0.2" y2="1">
+      <stop stop-color="#fff"/><stop offset="1" stop-color="#cff4e9"/>
+    </linearGradient>
+    <path id="star" d="M0-9C1-2 2-1 8 0 2 1 1 2 0 9-1 2-2 1-8 0-2-1-1-2 0-9Z"/>
+  </defs>
+  <!-- The dotted flight path continues behind the envelope. -->
+  <path d="M8 106C47 108 93 71 75 54 57 37 34 100 120 90S240 27 313 38"
+        stroke="#52b7a3" stroke-width="1.6" stroke-dasharray="4 6" stroke-linecap="round"/>
+  <circle cx="7" cy="106" r="3" fill="#67dfc4"/>
+  <circle cx="161" cy="78" r="64" fill="#15504a"/>
+  <circle cx="268" cy="82" r="2" fill="#58b9ab"/>
+  <circle cx="131" cy="17" r="2" fill="#77daca"/>
+  <use href="#star" transform="translate(97 32) scale(.8)" fill="#ffcf67"/>
+  <use href="#star" transform="translate(235 25) scale(.65)" fill="#d5fff2"/>
+  <use href="#star" transform="translate(87 118) scale(.5)" fill="#d5fff2"/>
+  <use href="#star" transform="translate(240 112)" fill="#ffcf67"/>
+  <g transform="rotate(-9 160 84)">
+    <path d="M105 69Q105 64 110 61L154 31Q160 27 166 31L210 61Q215 64 215 69V117Q215 126 206 126H114Q105 126 105 117Z" fill="#072e2c"/>
+    <path d="M105 65Q105 60 110 57L154 27Q160 23 166 27L210 57Q215 60 215 65V113Q215 122 206 122H114Q105 122 105 113Z" fill="#ffb22b"/>
+    <path d="M106 62 156 29Q160 26 164 29L214 62 160 105Z" fill="#da781d"/>
+    <rect x="118" y="34" width="84" height="73" rx="7" fill="url(#paper)"/>
+    <path d="M130 50H161M130 60H183M130 70H169" stroke="#62bfb3" stroke-width="4" stroke-linecap="round"/>
+    <path d="M105 63 161 97 215 63V113Q215 122 206 122H114Q105 122 105 113Z" fill="#ffcd55"/>
+    <path d="M105 65 155 94 107 117 105 113ZM215 65 166 94 213 117 215 113Z" fill="#fcb12b"/>
+    <path d="M106 117 154 86Q160 82 166 86L214 117Q212 122 205 122H115Q108 122 106 117Z" fill="url(#fold)"/>
+    <path d="M108 116 154 86Q160 82 166 86L212 116" stroke="#ffe59e" stroke-width="2.5" stroke-linecap="round"/>
+  </g>
+  <!-- Confirmation uses the checked second bubble of the app icon. -->
+  <g transform="rotate(8 202 47)">
+    <path d="M187 21H215Q226 21 226 32V50Q226 61 215 61H209L199 70V61H187Q176 61 176 50V32Q176 21 187 21Z" fill="#06453e" opacity=".22" transform="translate(0 3)"/>
+    <path d="M187 21H215Q226 21 226 32V50Q226 61 215 61H209L199 70V61H187Q176 61 176 50V32Q176 21 187 21Z" fill="#5cf0bd"/>
+    <path d="M191 41 198 48 211 34" stroke="#06483f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

@@ -42,6 +42,7 @@ return [
     'back' => 'Kembali ke halaman masuk',
     'show_password' => 'Tampilkan kata sandi',
     'logout' => 'Keluar',
+    'signed_in_as' => 'Masuk sebagai',
     'chat_appearance' => [
         'heading' => 'Pengaturan chat',
         'text_size' => 'Ukuran teks',
@@ -49,11 +50,11 @@ return [
         'preview' => 'Pratinjau pesan',
         'incoming' => 'Ketemu jam enam?',
         'outgoing' => 'Sampai nanti!',
-        'reset' => 'Kembalikan ke default',
+        'reset' => 'Pulihkan pengaturan bawaan',
         'hint' => 'Berlaku untuk semua chat di peramban ini.',
         'temporary' => 'Perubahan berlaku hingga halaman dimuat ulang.',
         'backgrounds' => [
-            'default' => 'Default',
+            'default' => 'Bawaan',
             'mint' => 'Mint',
             'sky' => 'Langit',
             'dusk' => 'Senja',

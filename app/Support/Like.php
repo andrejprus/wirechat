@@ -10,8 +10,7 @@ use WeakMap;
 /**
  * A "contains" search in which %, _ and the like are ordinary characters.
  *
- * SQLite's LIKE ignores case for ASCII letters only, so there both sides are folded
- * by PHP first. Other databases compare as their collation says.
+ * SQLite's LIKE ignores case for ASCII only. PHP folds both operands first.
  */
 final class Like
 {
@@ -39,11 +38,10 @@ final class Like
             $needle = (string) self::fold($needle);
         }
 
-        // "!" instead of a backslash, which MySQL also reads as a string escape.
         $pattern = '%'.str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $needle).'%';
 
         // SQLite refuses a longer pattern with an error. No name is that long, so nothing matches.
-        if (strlen($pattern) > self::SQLITE_PATTERN_BYTES && $connection->getDriverName() === 'sqlite') {
+        if (strlen($pattern) > self::SQLITE_PATTERN_BYTES) {
             $query->orWhereRaw('1 = 0');
 
             return;
@@ -71,10 +69,6 @@ final class Like
      */
     private static function foldsOn(Connection $connection): bool
     {
-        if ($connection->getDriverName() !== 'sqlite') {
-            return false;
-        }
-
         self::$prepared ??= new WeakMap;
 
         foreach ([$connection->getPdo(), $connection->getReadPdo()] as $pdo) {

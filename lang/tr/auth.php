@@ -42,6 +42,7 @@ return [
     'back' => 'Girişe dön',
     'show_password' => 'Şifreyi göster',
     'logout' => 'Çıkış yap',
+    'signed_in_as' => 'Oturum açılan hesap',
     'chat_appearance' => [
         'heading' => 'Sohbet ayarları',
         'text_size' => 'Metin boyutu',

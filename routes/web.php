@@ -5,6 +5,8 @@ use Illuminate\Support\Facades\Route;
 use Wirechat\Wirechat\Http\Controllers\AttachmentController;
 use Wirechat\Wirechat\Http\Controllers\AttachmentImageController;
 use Wirechat\Wirechat\Http\Controllers\InviteController;
+use Wirechat\Wirechat\Http\Controllers\MediaController;
+use Wirechat\Wirechat\Http\Controllers\PresenceController;
 use Wirechat\Wirechat\Middleware\PersistPanelMiddleware;
 use Wirechat\Wirechat\PanelRegistry;
 use Wirechat\Wirechat\Support\Thumbnails;
@@ -14,13 +16,13 @@ Route::name('wirechat.')
         // Used when wirechat.storage.protect_attachments is on. It checks the
         // panel's guards and the user's membership itself.
         Route::get('/wirechat/attachments/{attachment}', [AttachmentController::class, 'show'])
-            ->middleware('web')
+            ->middleware(['web', 'wirechat.setPanel'])
             ->whereNumber('attachment')
             ->name('attachment');
 
         // Resized copies for panels with imageThumbnails(), behind the same check.
         Route::get('/wirechat/attachments/{attachment}/{size}', [AttachmentImageController::class, 'image'])
-            ->middleware('web')
+            ->middleware(['web', 'wirechat.setPanel'])
             ->whereNumber('attachment')
             ->whereIn('size', array_keys(Thumbnails::SIZES))
             ->name('attachment.image');
@@ -49,6 +51,34 @@ Route::name('wirechat.')
                             ->middleware('throttle:wirechat-invite')
                             ->where('token', '[A-Za-z0-9]{16,64}')
                             ->name('invite.join');
+                    });
+            }
+
+            // The full-window photo and video viewer of the panel's chats.
+            Route::get('wirechat/media/'.$panel->getId().'/{conversation}', [MediaController::class, 'index'])
+                ->middleware(array_merge(
+                    ['web', "wirechat.setPanel:{$panel->getId()}"],
+                    $panel->getMiddleware(),
+                    ["wirechat.panelAccess:{$panel->getId()}"],
+                ))
+                ->name("media.{$panel->getId()}");
+
+            // Heartbeat and typing of the panel's pages and widgets.
+            if ($panel->hasPresence()) {
+                Route::prefix('wirechat/presence/'.$panel->getId())
+                    ->name("presence.{$panel->getId()}.")
+                    ->middleware(array_merge(
+                        ['web', "wirechat.setPanel:{$panel->getId()}"],
+                        $panel->getMiddleware(),
+                        ["wirechat.panelAccess:{$panel->getId()}"],
+                    ))
+                    ->group(function () {
+                        Route::post('/beat', [PresenceController::class, 'beat'])
+                            ->middleware('throttle:120,1,wirechat-beat')
+                            ->name('beat');
+                        Route::post('/typing', [PresenceController::class, 'typing'])
+                            ->middleware('throttle:90,1,wirechat-typing')
+                            ->name('typing');
                     });
             }
 

@@ -5,7 +5,7 @@
 <div
 
 @class([
-    'flex max-w-fit flex-col flex-wrap rounded-[1.25rem] px-3 py-2 text-[15px]',
+    'flex max-w-fit flex-col rounded-[1.25rem] px-3 py-2 text-[15px]',
     'wc-primary-tone-bg' => $belongsToAuth,
     'font-normal' => $belongsToAuth,
     'font-[420] text-black bg-[var(--wc-light-secondary)] dark:bg-[var(--wc-dark-secondary)] dark:text-white' => !$belongsToAuth,
@@ -46,7 +46,8 @@
                 dusk="message-invite-action"
                 type="button"
                 data-invite-link="true"
-                wire:click="handleOpenChat(@js($segment['encrypted_invite_link']))"
+                data-wc-invite-token="{{ $segment['encrypted_invite_link'] }}"
+                wire:click="handleOpenChat($event.currentTarget.dataset.wcInviteToken)"
                 @class([
                     'inline cursor-pointer appearance-none border-0 bg-transparent p-0 text-left font-[inherit] underline tracking-normal wrap-anywhere text-base lg:tracking-normal',
                     'text-white/90' => $belongsToAuth && $hasSolidColorTone,
@@ -77,7 +78,8 @@
     <button
         type="button"
         dusk="group-invite-action"
-        wire:click="handleOpenChat(@js($encryptedInviteLink))"
+        data-wc-invite-token="{{ $encryptedInviteLink }}"
+        wire:click="handleOpenChat($event.currentTarget.dataset.wcInviteToken)"
         data-invite-link="true"
         @class([
             'mt-2 -mx-3 -mb-1 block border-t px-4 py-2 text-center text-sm font-semibold transition hover:underline',

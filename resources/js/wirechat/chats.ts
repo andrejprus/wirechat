@@ -25,6 +25,7 @@ export function wirechatChats(pendingId: Id | null, inviteToken: string | null, 
         inviteTimer: undefined as number | undefined,
         conversationTimer: undefined as number | undefined,
         loadingMore: false,
+        pendingSearches: 0,
         anchor: null as Anchor | null,
         stopAnchoring: undefined as (() => void) | undefined,
 
@@ -81,12 +82,27 @@ export function wirechatChats(pendingId: Id | null, inviteToken: string | null, 
             const capture = () => this.captureAnchor();
             // A reader who scrolls has taken over from a pending jump to the selected chat.
             const takeOver = () => clearTimeout(this.scrollTimer);
+            // A scroll queued between typing and the response can pair the
+            // new query with the old rows. Reset after the actual search morph.
+            const stopSearch = this.$wire.interceptMessage(({ onSend, onSuccess, onFinish }) => {
+                onSend(({ payload }) => {
+                    if (!Object.hasOwn(payload.updates, 'search')) return;
+                    this.pendingSearches++;
+                    takeOver();
+                    onFinish(() => { this.pendingSearches--; });
+                    onSuccess(({ onMorphed }) => onMorphed(() => {
+                        this.anchor = null;
+                        if (container.isConnected) container.scrollTop = 0;
+                    }));
+                });
+            });
             const observer = new MutationObserver(() => this.restoreAnchor());
             observer.observe(container, { childList: true, subtree: true });
             container.addEventListener('scroll', capture, { passive: true });
             container.addEventListener('wheel', takeOver, { passive: true });
             container.addEventListener('touchstart', takeOver, { passive: true });
             this.stopAnchoring = () => {
+                stopSearch();
                 observer.disconnect();
                 container.removeEventListener('scroll', capture);
                 container.removeEventListener('wheel', takeOver);
@@ -113,7 +129,14 @@ export function wirechatChats(pendingId: Id | null, inviteToken: string | null, 
         restoreAnchor() {
             const container = this.$refs.chatList;
             const anchor = this.anchor;
-            if (!container || !anchor || anchor.search !== this.$wire.search) return;
+            if (!container || !anchor) return;
+            if ((anchor.search ?? '') !== (this.$wire.search ?? '')) {
+                // A shorter result set clamps the old position to its bottom.
+                // A queued scroll would then fetch a second page without input.
+                this.anchor = null;
+                container.scrollTop = 0;
+                return;
+            }
 
             const top = container.getBoundingClientRect().top;
             const moved: number[] = [];
@@ -169,7 +192,7 @@ export function wirechatChats(pendingId: Id | null, inviteToken: string | null, 
         },
 
         async loadPage(available: boolean, load: () => Promise<void>) {
-            if (this.loadingMore || !available) return;
+            if (this.loadingMore || this.pendingSearches || !available) return;
 
             this.loadingMore = true;
             try {

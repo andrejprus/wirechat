@@ -27,7 +27,7 @@ trait InteractsWithAttachmentDownloads
     #[Renderless]
     public function download(string $encryptedId): StreamedResponse
     {
-        return $this->completeDownload((int) $this->decryptClientValue($encryptedId));
+        return $this->completeDownload((int) $this->decryptRecordKey($encryptedId));
     }
 
     protected function completeDownload(int $attachmentId): StreamedResponse

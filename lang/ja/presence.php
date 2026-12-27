@@ -1,0 +1,52 @@
+<?php
+
+return [
+    'status' => [
+        'online' => 'オンライン',
+        'just_now' => 'たった今オンライン',
+        'minutes_ago' => ':count分前にオンライン|:count分前にオンライン',
+        'hours_ago' => ':count時間前にオンライン|:count時間前にオンライン',
+        'today_at' => '今日 :time にオンライン',
+        'yesterday_at' => '昨日 :time にオンライン',
+        'on_date' => ':date にオンライン',
+        'recently' => '最近オンライン',
+        'within_week' => '1週間以内にオンライン',
+        'within_month' => '1か月以内にオンライン',
+        'long_ago' => '長い間オンラインではありません',
+    ],
+    'group' => [
+        'members' => ':count人のメンバー|:count人のメンバー',
+        'online' => ':count人がオンライン|:count人がオンライン',
+    ],
+    'actions' => [
+        'typing' => '入力中',
+        'voice' => '音声メッセージを録音中',
+        'video' => 'ビデオメッセージを録画中',
+        'photo' => '写真を送信中',
+        'video_upload' => '動画を送信中',
+        'file' => 'ファイルを送信中',
+    ],
+    'named' => [
+        'typing' => ':nameが入力中',
+        'voice' => ':nameが音声メッセージを録音中',
+        'video' => ':nameがビデオメッセージを録画中',
+        'photo' => ':nameが写真を送信中',
+        'video_upload' => ':nameが動画を送信中',
+        'file' => ':nameがファイルを送信中',
+    ],
+    'many' => ':count人が入力中|:count人が入力中',
+    'settings' => [
+        'heading' => '最終オンライン',
+        'description' => 'いつオンラインだったかを表示する相手を選びます。ある人に非表示にすると、その人の状態もおおよそしか表示されません。',
+        'everybody' => '全員',
+        'contacts' => '連絡先',
+        'nobody' => '誰にも表示しない',
+        'contacts_hint' => '連絡先とは、あなたが個別チャットに書き込んだ、またはリクエストを承認した相手です。',
+        'always' => '常に共有する相手',
+        'never' => '共有しない相手',
+        'exceptions_hint' => 'これらの例外は上の設定より優先されます。',
+        'search' => 'ユーザーを検索',
+        'remove' => '削除',
+        'no_results' => '該当するユーザーはいません',
+    ],
+];

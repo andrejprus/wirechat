@@ -1,0 +1,52 @@
+<?php
+
+return [
+    'status' => [
+        'online' => 'prisijungęs',
+        'just_now' => 'matytas ką tik',
+        'minutes_ago' => 'matytas prieš :count minutę|matytas prieš :count minutes|matytas prieš :count minučių',
+        'hours_ago' => 'matytas prieš :count valandą|matytas prieš :count valandas|matytas prieš :count valandų',
+        'today_at' => 'matytas šiandien :time',
+        'yesterday_at' => 'matytas vakar :time',
+        'on_date' => 'matytas :date',
+        'recently' => 'matytas neseniai',
+        'within_week' => 'matytas šią savaitę',
+        'within_month' => 'matytas šį mėnesį',
+        'long_ago' => 'matytas seniai',
+    ],
+    'group' => [
+        'members' => ':count narys|:count nariai|:count narių',
+        'online' => ':count prisijungęs|:count prisijungę|:count prisijungusių',
+    ],
+    'actions' => [
+        'typing' => 'rašo',
+        'voice' => 'įrašo balso žinutę',
+        'video' => 'įrašo vaizdo žinutę',
+        'photo' => 'siunčia nuotrauką',
+        'video_upload' => 'siunčia vaizdo įrašą',
+        'file' => 'siunčia failą',
+    ],
+    'named' => [
+        'typing' => ':name rašo',
+        'voice' => ':name įrašo balso žinutę',
+        'video' => ':name įrašo vaizdo žinutę',
+        'photo' => ':name siunčia nuotrauką',
+        'video_upload' => ':name siunčia vaizdo įrašą',
+        'file' => ':name siunčia failą',
+    ],
+    'many' => ':count žmogus rašo|:count žmonės rašo|:count žmonių rašo',
+    'settings' => [
+        'heading' => 'Paskutinį kartą matytas',
+        'description' => 'Kas mato, kada buvote prisijungę. Jei nuo ko nors tai slepiate, to žmogaus taip pat matote tik apytikslę būseną.',
+        'everybody' => 'Visi',
+        'contacts' => 'Mano kontaktai',
+        'nobody' => 'Niekas',
+        'contacts_hint' => 'Kontaktai – žmonės, kurių privačiame pokalbyje rašėte arba kurių prašymą priėmėte.',
+        'always' => 'Visada rodyti',
+        'never' => 'Niekada nerodyti',
+        'exceptions_hint' => 'Šios išimtys svarbesnės už pasirinkimą aukščiau.',
+        'search' => 'Ieškoti žmonių',
+        'remove' => 'Pašalinti',
+        'no_results' => 'Nieko nerasta',
+    ],
+];

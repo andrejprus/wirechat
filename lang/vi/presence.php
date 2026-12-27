@@ -1,0 +1,52 @@
+<?php
+
+return [
+    'status' => [
+        'online' => 'đang hoạt động',
+        'just_now' => 'vừa mới truy cập',
+        'minutes_ago' => 'truy cập :count phút trước|truy cập :count phút trước',
+        'hours_ago' => 'truy cập :count giờ trước|truy cập :count giờ trước',
+        'today_at' => 'truy cập hôm nay lúc :time',
+        'yesterday_at' => 'truy cập hôm qua lúc :time',
+        'on_date' => 'truy cập :date',
+        'recently' => 'truy cập gần đây',
+        'within_week' => 'truy cập trong tuần này',
+        'within_month' => 'truy cập trong tháng này',
+        'long_ago' => 'truy cập đã lâu',
+    ],
+    'group' => [
+        'members' => ':count thành viên|:count thành viên',
+        'online' => ':count đang hoạt động|:count đang hoạt động',
+    ],
+    'actions' => [
+        'typing' => 'đang nhập',
+        'voice' => 'đang ghi âm tin nhắn thoại',
+        'video' => 'đang quay tin nhắn video',
+        'photo' => 'đang gửi ảnh',
+        'video_upload' => 'đang gửi video',
+        'file' => 'đang gửi tệp',
+    ],
+    'named' => [
+        'typing' => ':name đang nhập',
+        'voice' => ':name đang ghi âm tin nhắn thoại',
+        'video' => ':name đang quay tin nhắn video',
+        'photo' => ':name đang gửi ảnh',
+        'video_upload' => ':name đang gửi video',
+        'file' => ':name đang gửi tệp',
+    ],
+    'many' => ':count người đang nhập|:count người đang nhập',
+    'settings' => [
+        'heading' => 'Truy cập lần cuối & trực tuyến',
+        'description' => 'Ai có thể thấy khi nào bạn trực tuyến. Nếu bạn ẩn với ai đó, bạn cũng chỉ thấy trạng thái ước chừng của người đó.',
+        'everybody' => 'Mọi người',
+        'contacts' => 'Liên hệ của tôi',
+        'nobody' => 'Không ai',
+        'contacts_hint' => 'Liên hệ là những người bạn đã nhắn trong trò chuyện riêng hoặc đã chấp nhận yêu cầu.',
+        'always' => 'Luôn chia sẻ với',
+        'never' => 'Không bao giờ chia sẻ với',
+        'exceptions_hint' => 'Các ngoại lệ này được ưu tiên hơn lựa chọn ở trên.',
+        'search' => 'Tìm người',
+        'remove' => 'Xóa',
+        'no_results' => 'Không tìm thấy ai',
+    ],
+];
