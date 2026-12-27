@@ -78,9 +78,12 @@ class WithoutRemovedMessages implements Scope
         $viewer = fn ($q) => $q->where('participantable_id', $legacyActorId)
             ->where('participantable_type', $legacyActorType);
         $noCutoff = fn ($q) => $q->whereNull('conversation_cleared_at')->whereNull('conversation_deleted_at');
-        $visible = fn ($q) => $viewer($q)->where(fn ($dates) => $dates->where($noCutoff)
-            ->orWhereColumn("$messagesTable.created_at", '>', "$participantsTable.conversation_cleared_at")
-            ->orWhereColumn("$messagesTable.created_at", '>', "$participantsTable.conversation_deleted_at"));
+        // Newer than each date that is set: clearing after an earlier deletion
+        // must not be undone by the older of the two.
+        $newer = fn (string $column) => fn ($q) => $q->whereNull("$participantsTable.$column")
+            ->orWhereColumn("$messagesTable.created_at", '>', "$participantsTable.$column");
+        $visible = fn ($q) => $viewer($q)->where($newer('conversation_cleared_at'))
+            ->where($newer('conversation_deleted_at'));
         $pending = fn ($q) => $q->pending()->whereRecipient($user);
 
         if (! $this->counted) {
@@ -96,8 +99,8 @@ class WithoutRemovedMessages implements Scope
         $requests = $this->counted->newQuery()->whereKey($id)->whereHas('messageRequests', $pending);
         $member = $viewer($this->counted->participants()->getQuery())->whereHas('conversation')->toBase();
         $dates = fn ($q) => $q->whereExists($noCutoff(clone $member))
-            ->orWhere("$messagesTable.created_at", '>', (clone $member)->select('conversation_cleared_at'))
-            ->orWhere("$messagesTable.created_at", '>', (clone $member)->select('conversation_deleted_at'));
+            ->orWhere("$messagesTable.created_at", '>', (clone $member)
+                ->selectRaw("max(coalesce(conversation_cleared_at, ''), coalesce(conversation_deleted_at, ''))"));
 
         // Author scopes still apply. Imported rows may point to a different
         // conversation and must keep the original check on that conversation.
