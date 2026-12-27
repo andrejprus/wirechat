@@ -69,6 +69,13 @@ class ChatPanelProvider extends TestPanelProvider
             // Either person of a private chat may delete any message for both.
             ->deleteAnyMessageInPrivateChats()
             ->messageReactions()
+            // The first six are offered on a message, the others behind "+".
+            ->reactionEmojis([
+                '👍', '❤️', '😂', '😮', '😢', '🙏', '👎', '🔥', '🥰', '👏', '😁', '🤔', '🤯', '😱', '🤬', '🎉', '🤩', '🤮',
+                '💩', '👌', '🕊', '🤡', '🥱', '🥴', '😍', '🐳', '❤️‍🔥', '🌚', '🌭', '💯', '🤣', '⚡', '🍌', '🏆', '💔', '🤨',
+                '😐', '🍓', '🍾', '💋', '😈', '😴', '😭', '🤓', '👻', '👨‍💻', '👀', '🎃', '🙈', '😇', '😨', '🤝', '✍', '🤗',
+                '🫡', '🎅', '🎄', '☃', '💅', '🤪', '🗿', '🆒', '💘', '🙉', '🦄', '😘', '💊', '🙊', '😎', '👾', '🤷', '😡',
+            ])
             ->broadcasting(fn () => AppServiceProvider::hasBroadcaster())
             // Web push also needs the service worker of `php artisan wirechat:setup-notifications`.
             ->webPushNotifications(fn () => AppServiceProvider::hasBroadcaster() && is_file(public_path('sw.js')))

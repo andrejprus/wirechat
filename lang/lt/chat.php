@@ -865,4 +865,14 @@ return [
         'pinned_by' => ':name prisegė žinutę',
         'line' => 'Prisegė žinutę',
     ],
+
+    'reactions' => [
+        'more' => 'Daugiau reakcijų',
+        'title' => 'Reakcijos',
+        'quick' => 'Dvigubo bakstelėjimo reakcija',
+        'change' => 'Keisti',
+        'choose' => 'Pasirinkite dvigubo bakstelėjimo reakciją',
+        'off' => 'Išjungta',
+        'close' => 'Užverti',
+    ],
 ];

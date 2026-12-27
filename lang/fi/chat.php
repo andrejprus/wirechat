@@ -824,4 +824,14 @@ return [
         'pinned_by' => ':name kiinnitti viestin',
         'line' => 'Kiinnitti viestin',
     ],
+
+    'reactions' => [
+        'more' => 'Lisää reaktioita',
+        'title' => 'Reaktiot',
+        'quick' => 'Kaksoisnapautuksen reaktio',
+        'change' => 'Vaihda',
+        'choose' => 'Valitse kaksoisnapautuksen reaktio',
+        'off' => 'Pois',
+        'close' => 'Sulje',
+    ],
 ];

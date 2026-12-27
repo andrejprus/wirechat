@@ -814,4 +814,14 @@ return [
         'pinned_by' => ':name przypina wiadomość',
         'line' => 'Przypięto wiadomość',
     ],
+
+    'reactions' => [
+        'more' => 'Więcej reakcji',
+        'title' => 'Reakcje',
+        'quick' => 'Reakcja po dwukrotnym dotknięciu',
+        'change' => 'Zmień',
+        'choose' => 'Wybierz reakcję po dwukrotnym dotknięciu',
+        'off' => 'Wyłączona',
+        'close' => 'Zamknij',
+    ],
 ];

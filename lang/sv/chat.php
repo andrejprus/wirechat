@@ -824,4 +824,14 @@ return [
         'pinned_by' => ':name fäste ett meddelande',
         'line' => 'Fäste ett meddelande',
     ],
+
+    'reactions' => [
+        'more' => 'Fler reaktioner',
+        'title' => 'Reaktioner',
+        'quick' => 'Reaktion vid dubbeltryck',
+        'change' => 'Ändra',
+        'choose' => 'Välj din reaktion vid dubbeltryck',
+        'off' => 'Av',
+        'close' => 'Stäng',
+    ],
 ];

@@ -851,4 +851,14 @@ return [
         'pinned_by' => ':name bir mesaj sabitledi',
         'line' => 'Bir mesaj sabitledi',
     ],
+
+    'reactions' => [
+        'more' => 'Daha fazla tepki',
+        'title' => 'Tepkiler',
+        'quick' => 'Çift dokunma tepkisi',
+        'change' => 'Değiştir',
+        'choose' => 'Çift dokunma tepkinizi seçin',
+        'off' => 'Kapalı',
+        'close' => 'Kapat',
+    ],
 ];

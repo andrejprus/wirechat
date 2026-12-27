@@ -814,4 +814,14 @@ return [
         'pinned_by' => ':name piesprauda ziņu',
         'line' => 'Piesprauda ziņu',
     ],
+
+    'reactions' => [
+        'more' => 'Vairāk reakciju',
+        'title' => 'Reakcijas',
+        'quick' => 'Dubultpieskāriena reakcija',
+        'change' => 'Mainīt',
+        'choose' => 'Izvēlieties dubultpieskāriena reakciju',
+        'off' => 'Izslēgta',
+        'close' => 'Aizvērt',
+    ],
 ];

@@ -814,4 +814,14 @@ return [
         'pinned_by' => ':name a fixat un mesaj',
         'line' => 'A fixat un mesaj',
     ],
+
+    'reactions' => [
+        'more' => 'Mai multe reacții',
+        'title' => 'Reacții',
+        'quick' => 'Reacția la atingere dublă',
+        'change' => 'Schimbă',
+        'choose' => 'Alege reacția pentru atingere dublă',
+        'off' => 'Dezactivată',
+        'close' => 'Închide',
+    ],
 ];

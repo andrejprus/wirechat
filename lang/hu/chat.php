@@ -814,4 +814,14 @@ return [
         'pinned_by' => ':name kitűzött egy üzenetet',
         'line' => 'Kitűzött egy üzenetet',
     ],
+
+    'reactions' => [
+        'more' => 'További reakciók',
+        'title' => 'Reakciók',
+        'quick' => 'Dupla koppintás reakciója',
+        'change' => 'Módosítás',
+        'choose' => 'Válaszd ki a dupla koppintás reakcióját',
+        'off' => 'Kikapcsolva',
+        'close' => 'Bezárás',
+    ],
 ];

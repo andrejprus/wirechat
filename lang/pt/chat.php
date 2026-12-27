@@ -824,4 +824,14 @@ return [
         'pinned_by' => ':name fixou uma mensagem',
         'line' => 'Fixou uma mensagem',
     ],
+
+    'reactions' => [
+        'more' => 'Mais reações',
+        'title' => 'Reações',
+        'quick' => 'Reação com toque duplo',
+        'change' => 'Alterar',
+        'choose' => 'Escolha a sua reação com toque duplo',
+        'off' => 'Desativada',
+        'close' => 'Fechar',
+    ],
 ];

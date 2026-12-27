@@ -833,4 +833,14 @@ return [
         'pinned_by' => ':name đã ghim một tin nhắn',
         'line' => 'Đã ghim một tin nhắn',
     ],
+
+    'reactions' => [
+        'more' => 'Thêm cảm xúc',
+        'title' => 'Cảm xúc',
+        'quick' => 'Cảm xúc khi nhấn đúp',
+        'change' => 'Đổi',
+        'choose' => 'Chọn cảm xúc khi nhấn đúp',
+        'off' => 'Tắt',
+        'close' => 'Đóng',
+    ],
 ];

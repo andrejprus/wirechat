@@ -833,4 +833,14 @@ return [
         'pinned_by' => ':name menyematkan pesan',
         'line' => 'Menyematkan pesan',
     ],
+
+    'reactions' => [
+        'more' => 'Reaksi lainnya',
+        'title' => 'Reaksi',
+        'quick' => 'Reaksi ketuk dua kali',
+        'change' => 'Ubah',
+        'choose' => 'Pilih reaksi ketuk dua kali',
+        'off' => 'Nonaktif',
+        'close' => 'Tutup',
+    ],
 ];

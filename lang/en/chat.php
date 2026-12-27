@@ -865,4 +865,14 @@ return [
         'pinned_by' => ':name pinned a message',
         'line' => 'Pinned a message',
     ],
+
+    'reactions' => [
+        'more' => 'More reactions',
+        'title' => 'Reactions',
+        'quick' => 'Double-tap reaction',
+        'change' => 'Change',
+        'choose' => 'Choose your double-tap reaction',
+        'off' => 'Off',
+        'close' => 'Close',
+    ],
 ];

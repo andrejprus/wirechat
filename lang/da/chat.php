@@ -824,4 +824,14 @@ return [
         'pinned_by' => ':name fastgjorde en besked',
         'line' => 'Fastgjorde en besked',
     ],
+
+    'reactions' => [
+        'more' => 'Flere reaktioner',
+        'title' => 'Reaktioner',
+        'quick' => 'Reaktion ved dobbelttryk',
+        'change' => 'Skift',
+        'choose' => 'Vælg din reaktion ved dobbelttryk',
+        'off' => 'Fra',
+        'close' => 'Luk',
+    ],
 ];

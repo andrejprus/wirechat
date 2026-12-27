@@ -833,4 +833,14 @@ return [
         'pinned_by' => ':name님이 메시지를 고정했습니다',
         'line' => '메시지를 고정함',
     ],
+
+    'reactions' => [
+        'more' => '반응 더 보기',
+        'title' => '반응',
+        'quick' => '두 번 탭 반응',
+        'change' => '변경',
+        'choose' => '두 번 탭할 때의 반응 선택',
+        'off' => '끔',
+        'close' => '닫기',
+    ],
 ];

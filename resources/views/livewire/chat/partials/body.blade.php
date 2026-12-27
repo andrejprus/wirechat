@@ -9,6 +9,7 @@
     x-data="wirechatHistory($el, $wire)"
     @pointerdown.capture="keepSelection($event)"
     @pointerdown="pressMessage($event)"
+    @dblclick="quickReact($event)"
     @contextmenu="messageMenu($event)"
     @click.capture="afterMessagePress($event)"
     @wheel.passive="onWheel($event)"
@@ -89,6 +90,7 @@
                 'videoHeight' => $videoHeight,
                 'videoFrameOrientation' => $videoFrameOrientation,
                 'reactionGroups' => $reactionGroups,
+                'canSeeReactors' => $canSeeReactors,
                 'startsRun' => $startsRun,
                 'reuse' => $reuse,
                 'revision' => $revision,
@@ -297,12 +299,22 @@
                                             @if ($canReactToMessage)
                                                 <fieldset dusk="message_reaction_picker" aria-label="{{ __('wirechat::chat.accessibility.emoji') }}"
                                                     wire:loading.attr="disabled" wire:target="reactToMessage"
-                                                    class="wc-reaction-picker grid min-w-0 grid-cols-6 border-b border-zinc-200 pb-1 dark:border-zinc-700">
+                                                    @class(['wc-reaction-picker grid min-w-0 border-b border-zinc-200 pb-1 dark:border-zinc-700', 'grid-cols-7' => $hasMoreReactions, 'grid-cols-6' => ! $hasMoreReactions])>
                                                     @foreach ($reactionOptions as ['emoji' => $emoji, 'label' => $reactionLabel])
                                                         <button type="button" wire:click="reactToMessage(messageToken($event), @js($emoji))"
                                                             aria-label="{{ $reactionLabel }}">{{ $emoji }}</button>
                                                     @endforeach
+                                                    @if ($hasMoreReactions)
+                                                        <button type="button" dusk="more_reactions" x-on:click="moreReactions($event)"
+                                                            aria-label="{{ __('wirechat::chat.reactions.more') }}" title="{{ __('wirechat::chat.reactions.more') }}" class="text-zinc-500 dark:text-zinc-400">&#xFF0B;</button>
+                                                    @endif
                                                 </fieldset>
+                                            @endif
+
+                                            @if ($canSeeReactors)
+                                                <x-wirechat::dropdown-item dusk="reactors_button" x-on:click="showReactors($event)">
+                                                    @lang('wirechat::chat.reactions.title')
+                                                </x-wirechat::dropdown-item>
                                             @endif
 
                                             @if ($canCopyMessage)
@@ -511,7 +523,7 @@
                                             wire:loading.attr="disabled" wire:target="reactToMessage"
                                             @class(['flex min-w-0 flex-wrap gap-1', 'justify-end' => $belongsToAuth])>
                                             @foreach ($reactionGroups as ['emoji' => $emoji, 'reactions' => $reactions, 'reactedByAuth' => $reactedByAuth, 'reactorNames' => $reactorNames])
-                                                <button type="button" wire:key="reaction-{{ $message->id }}-{{ $emoji }}"
+                                                <button type="button" wire:key="reaction-{{ $message->id }}-{{ $emoji }}" data-wc-reaction="{{ $emoji }}"
                                                     @if ($canReactToMessage && in_array($emoji, $reactionEmojis, true))
                                                         wire:click="reactToMessage(messageToken($event), @js($emoji))"
                                                     @else

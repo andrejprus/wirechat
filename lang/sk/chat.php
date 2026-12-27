@@ -814,4 +814,14 @@ return [
         'pinned_by' => 'Používateľ :name pripol správu',
         'line' => 'Pripnutá správa',
     ],
+
+    'reactions' => [
+        'more' => 'Ďalšie reakcie',
+        'title' => 'Reakcie',
+        'quick' => 'Reakcia dvojitým ťuknutím',
+        'change' => 'Zmeniť',
+        'choose' => 'Vyberte reakciu pre dvojité ťuknutie',
+        'off' => 'Vypnuté',
+        'close' => 'Zavrieť',
+    ],
 ];

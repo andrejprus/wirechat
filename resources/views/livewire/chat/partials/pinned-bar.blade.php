@@ -24,7 +24,7 @@
         </div>
     @endif
 
-    <dialog x-ref="list" dusk="pinned-list" x-on:close="closed()" x-on:click="closeOnBackdrop($event)" aria-label="{{ __('wirechat::chat.pins.all') }}"
+    <dialog wire:ignore.self x-ref="list" dusk="pinned-list" x-on:close="closed()" x-on:click="closeOnBackdrop($event)" aria-label="{{ __('wirechat::chat.pins.all') }}"
         class="m-auto w-[min(28rem,calc(100vw-2rem))] rounded-2xl border border-zinc-200 bg-white p-0 text-zinc-900 wc-shadow-raised backdrop:bg-black/50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-white">
         <div class="flex items-center justify-between gap-2 border-b border-zinc-200 p-3 dark:border-zinc-700">
             <h2 class="text-sm font-semibold">{{ __('wirechat::chat.pins.all') }}</h2>
@@ -53,7 +53,7 @@
         @endif
     </dialog>
 
-    <dialog x-ref="question" dusk="pin-dialog" x-on:close="closed()" x-on:click="closeOnBackdrop($event)" aria-label="{{ __('wirechat::chat.pins.heading') }}"
+    <dialog wire:ignore.self x-ref="question" dusk="pin-dialog" x-on:close="closed()" x-on:click="closeOnBackdrop($event)" aria-label="{{ __('wirechat::chat.pins.heading') }}"
         class="m-auto w-[min(22rem,calc(100vw-2rem))] rounded-2xl border border-zinc-200 bg-white p-4 text-zinc-900 wc-shadow-raised backdrop:bg-black/50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-white">
         <h2 class="text-sm font-semibold">{{ __('wirechat::chat.pins.heading') }}</h2>
         <label class="mt-3 flex min-h-11 cursor-pointer items-center gap-2 text-sm">

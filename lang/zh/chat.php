@@ -833,4 +833,14 @@ return [
         'pinned_by' => ':name 置顶了一条消息',
         'line' => '置顶了一条消息',
     ],
+
+    'reactions' => [
+        'more' => '更多回应',
+        'title' => '回应',
+        'quick' => '双击回应',
+        'change' => '更改',
+        'choose' => '选择双击时的回应',
+        'off' => '关闭',
+        'close' => '关闭',
+    ],
 ];

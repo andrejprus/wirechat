@@ -824,4 +824,14 @@ return [
         'pinned_by' => ':name heeft een bericht vastgezet',
         'line' => 'Bericht vastgezet',
     ],
+
+    'reactions' => [
+        'more' => 'Meer reacties',
+        'title' => 'Reacties',
+        'quick' => 'Reactie bij dubbeltikken',
+        'change' => 'Wijzigen',
+        'choose' => 'Kies je reactie bij dubbeltikken',
+        'off' => 'Uit',
+        'close' => 'Sluiten',
+    ],
 ];

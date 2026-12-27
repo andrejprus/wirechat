@@ -865,4 +865,14 @@ return [
         'pinned_by' => ':name hat eine Nachricht angeheftet',
         'line' => 'Nachricht angeheftet',
     ],
+
+    'reactions' => [
+        'more' => 'Weitere Reaktionen',
+        'title' => 'Reaktionen',
+        'quick' => 'Reaktion bei Doppeltippen',
+        'change' => 'Ändern',
+        'choose' => 'Reaktion für Doppeltippen wählen',
+        'off' => 'Aus',
+        'close' => 'Schließen',
+    ],
 ];

@@ -90,6 +90,19 @@
         @apply rounded-md p-1 text-lg leading-none hover:bg-zinc-100 dark:hover:bg-zinc-800;
     }
 
+    /* A reaction that was just left bounces once. */
+    @media (prefers-reduced-motion: no-preference) {
+        .wc-pop {
+            animation: wc-pop 450ms ease-out;
+        }
+    }
+
+    @keyframes wc-pop {
+        0% { scale: 0.4; }
+        60% { scale: 1.35; }
+        100% { scale: 1; }
+    }
+
     .wc-message-action {
         @apply grid size-6 shrink-0 place-items-center rounded-md opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 motion-safe:transition motion-safe:hover:scale-110;
     }
@@ -949,9 +962,13 @@
         place-items: center;
     }
 
-    /* Six reactions in a row need six columns of 44px. */
+    /* Six reactions in a row need six columns of 44px, and one more for the rest. */
     [data-wc-message-menu]:has([dusk='message_reaction_picker']) {
         min-width: 17.5rem;
+    }
+
+    [data-wc-message-menu]:has([dusk='more_reactions']) {
+        min-width: min(20rem, calc(100vw - 2rem));
     }
 
     /* Below 16px a phone browser zooms into the field that gets the focus. */

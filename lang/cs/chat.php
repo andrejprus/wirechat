@@ -814,4 +814,14 @@ return [
         'pinned_by' => 'Uživatel :name připnul zprávu',
         'line' => 'Připnutá zpráva',
     ],
+
+    'reactions' => [
+        'more' => 'Další reakce',
+        'title' => 'Reakce',
+        'quick' => 'Reakce dvojitým klepnutím',
+        'change' => 'Změnit',
+        'choose' => 'Vyberte reakci pro dvojité klepnutí',
+        'off' => 'Vypnuto',
+        'close' => 'Zavřít',
+    ],
 ];

@@ -842,4 +842,14 @@ return [
         'pinned_by' => ':name a épinglé un message',
         'line' => 'Message épinglé',
     ],
+
+    'reactions' => [
+        'more' => 'Plus de réactions',
+        'title' => 'Réactions',
+        'quick' => 'Réaction par double appui',
+        'change' => 'Modifier',
+        'choose' => 'Choisissez votre réaction par double appui',
+        'off' => 'Désactivée',
+        'close' => 'Fermer',
+    ],
 ];

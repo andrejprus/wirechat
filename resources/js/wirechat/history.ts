@@ -5,6 +5,7 @@ import { localizeChatTimes } from './local-time';
 import { messageGestures } from './message-menu';
 
 interface HistoryWire extends MorphWire {
+    reactToMessage(token: string, emoji: string): Promise<void>;
     $el: HTMLElement;
     chunk: number;
     hasUnfetchedTail: boolean;
@@ -694,6 +695,7 @@ export function wirechatHistory(el: HTMLElement, $wire: HistoryWire) {
 
         // A selection is gone by the time a menu item is pressed, so it is kept from the press before.
         keepSelection(event: Event) {
+            this.touched = (event as PointerEvent).pointerType === 'touch';
             const selected = selectedQuote(this.el);
             if (selected) this.selected = selected;
             else if (!(event.target instanceof Element && event.target.closest('[data-wc-message-menu]'))) this.selected = undefined;
@@ -705,6 +707,37 @@ export function wirechatHistory(el: HTMLElement, $wire: HistoryWire) {
             if (!token) return;
             this.$wire.$el.querySelector<HTMLElement>('[data-wc-pins]')?.dispatchEvent(new CustomEvent('wc-pin', { detail: { token } }));
         },
+
+        moreReactions(event: Event) {
+            this.tellReactions(event, 'wc-react-more');
+        },
+        showReactors(event: Event) {
+            this.tellReactions(event, 'wc-reactors');
+        },
+        tellReactions(event: Event, name: string) {
+            const token = this.messageToken(event);
+            if (!token) return;
+            this.$wire.$el.querySelector<HTMLElement>('[data-wc-reactions]')?.dispatchEvent(new CustomEvent(name, { detail: { token } }));
+        },
+
+        // A double tap or double click on a bubble leaves the quick reaction. A
+        // double click on the text itself keeps selecting the word.
+        quickReact(event: MouseEvent) {
+            const target = event.target instanceof Element ? event.target : null;
+            const bubble = target?.closest('[data-wc-message-content]');
+            const row = bubble?.closest<HTMLElement>('[data-message-id]');
+            if (!target || !bubble || !row?.dataset.messageToken || !row.querySelector('[dusk=message_reaction_picker]')) return;
+            if (target.closest('a, button, input, textarea, select, form, video, audio, img, [data-wc-view]')) return;
+            const emoji = this.$wire.$el.querySelector<HTMLElement>('[data-wc-reactions]')?.dataset.quick;
+            if (!emoji) return;
+            const selection = window.getSelection();
+            if (!this.touched && selection && !selection.isCollapsed && selection.rangeCount
+                && [...selection.getRangeAt(0).getClientRects()].some(box => event.clientX >= box.left && event.clientX <= box.right
+                    && event.clientY >= box.top && event.clientY <= box.bottom)) return;
+            selection?.removeAllRanges();
+            void this.$wire.reactToMessage(row.dataset.messageToken, emoji);
+        },
+        touched: false,
 
         // The bar outside the rows opens the dialog and keeps what is selected.
         forwardMessage(event: Event) {

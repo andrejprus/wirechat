@@ -116,11 +116,13 @@ class MessageList extends Composer
 
         return $list + [
             'messageRows' => $rows,
+            // The row offers the first six; the rest are in the picker outside the rows.
+            'hasMoreReactions' => count($list['reactionEmojis']) > 6,
             'reactionOptions' => $rows && $list['canPostMessages']
                 ? array_map(static fn ($emoji) => [
                     'emoji' => $emoji,
                     'label' => __('wirechat::chat.actions.react.label', ['emoji' => $emoji]),
-                ], $list['reactionEmojis'])
+                ], array_slice($list['reactionEmojis'], 0, 6))
                 : [],
             'usesHistoryViewport' => $usesHistoryViewport,
             'replyPhotos' => ReplyPreview::images($parents, $conversation, $panel),
@@ -209,10 +211,11 @@ class MessageList extends Composer
         $canEdit = $context['editEnabled'] && $context['canPostMessages'] && $belongsToAuth
             && ! $message->isAttachment() && filled($message->body);
         $canReact = $context['canPostMessages'] && $context['reactionEmojis'] !== [];
-        $hasDropdown = $canDeleteForEveryone || $canDeleteForMe || $canReply
+        $canSeeReactors = $context['hasReactions'] && $context['authParticipant'] && $message->reactions->isNotEmpty();
+        $hasDropdown = $canSeeReactors || $canDeleteForEveryone || $canDeleteForMe || $canReply
             || $canCopy || $canDownload || $canEdit || $canReact || $canForward || $canPin || $canUnpin;
         if ($service !== null) {
-            [$canReply, $canForward, $canPin, $canUnpin, $canReact, $canDeleteForEveryone, $canDeleteForMe, $hasDropdown] = array_fill(0, 8, false);
+            [$canReply, $canForward, $canPin, $canUnpin, $canReact, $canSeeReactors, $canDeleteForEveryone, $canDeleteForMe, $hasDropdown] = array_fill(0, 9, false);
         }
 
         $you = __('wirechat::chat.labels.you');
@@ -250,6 +253,7 @@ class MessageList extends Composer
             'canDownloadAttachment' => $canDownload,
             'canEditMessage' => $canEdit,
             'canReactToMessage' => $canReact,
+            'canSeeReactors' => $canSeeReactors,
             'isEditing' => $canEdit && $context['editingMessageId'] === $message->id,
             'hasDropdownMessageActions' => $hasDropdown,
             'hasMessageActions' => $canReply || $hasDropdown,
