@@ -41,6 +41,8 @@ class ChatFooter extends Composer
 
         return [
             'hasEmojiPicker' => $panel->hasEmojiPicker(),
+            // With one kind of attachment there is nothing to choose between.
+            'hasSingleAttachmentKind' => $panel->hasFileAttachments() xor $panel->hasMediaUploads(),
             'floatingEmojiPicker' => $panel->emojiPickerPosition() === EmojiPickerPosition::Floating,
             'emojiPickerI18n' => is_array($emojiPickerI18n) ? $emojiPickerI18n : __('wirechat::chat.emoji_picker', locale: 'en'),
             'authIsAdmin' => $admin,

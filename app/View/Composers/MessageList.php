@@ -321,6 +321,20 @@ class MessageList extends Composer
             && (bool) $message->created_at?->gte(now()->subDays(MessageReceipts::READ_TIME_DAYS));
         $hasDropdown = $canShowReadInfo || $canSeeReactors || $canDeleteForEveryone || $canDeleteForMe || $canReply
             || $canCopy || $canDownload || $canEdit || $canReact || $canForward || $canPin || $canUnpin;
+        // A menu of one entry is that entry: a lone reply already has its own
+        // button, anything else is drawn as a button of its own.
+        $opensAttachment = $attachment && ! $context['hidesAttachments']
+            && ($attachment->isVideoMessage() || (! $attachment->isVoiceMessage() && ($attachment->isImage() || $attachment->isVideo())));
+        $menuEntries = count(array_filter([
+            $canReact, $canReact, $canSeeReactors, $canCopy, $opensAttachment, $canDownload, $canEdit, $canReply,
+            $canDeleteForEveryone && ! $context['deletesBoth'], $canDeleteForMe && ! $context['deletesBoth'],
+            $context['deletesBoth'] && ($canDeleteForEveryone || $canDeleteForMe),
+            $canPin, $canUnpin, $canForward, $canForward,
+            $canReply && $context['quoteEnabled'] && filled($message->body) && ! $message->isEmoji(),
+        ]));
+        if ($menuEntries === 1 && $canReply && ! $canShowReadInfo) {
+            $hasDropdown = false;
+        }
         if ($service !== null) {
             [$canReply, $canForward, $canPin, $canUnpin, $canReact, $canSeeReactors, $canShowReadInfo, $canDeleteForEveryone, $canDeleteForMe, $hasDropdown] = array_fill(0, 10, false);
         }
@@ -364,6 +378,8 @@ class MessageList extends Composer
             'canShowReadInfo' => $canShowReadInfo,
             'isEditing' => $canEdit && $context['editingMessageId'] === $message->id,
             'hasDropdownMessageActions' => $hasDropdown,
+            'hasSingleMessageAction' => $menuEntries === 1 && ! $canShowReadInfo,
+            'opensAttachment' => $opensAttachment,
             'hasMessageActions' => $canReply || $hasDropdown,
             // The id every action of this message sends back, encrypted once.
             'encryptedId' => $canReply || $hasDropdown ? encrypt($message->id) : null,

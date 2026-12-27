@@ -111,6 +111,22 @@
                         <x-wirechat::icons.bell-slash />
                     </button>
                 @endif
+                @if (! $hasChatMenu)
+                    <div class="wc-single-action">
+                        @if ($this->isWidget() || $chatsRoute === null)
+                            <button type="button" dusk="chat-close-button" data-conversation-id="{{ $conversationActionId }}"
+                                @click="$dispatch('close-chat', { conversation: $el.dataset.conversationId })"
+                                aria-label="{{ __('wirechat::chat.actions.close_chat.label') }}" title="{{ __('wirechat::chat.actions.close_chat.label') }}">
+                                <x-wirechat::glyph name="x" />
+                            </button>
+                        @else
+                            <a href="{{ $chatsRoute }}" dusk="chat-close-button"
+                                aria-label="{{ __('wirechat::chat.actions.close_chat.label') }}" title="{{ __('wirechat::chat.actions.close_chat.label') }}">
+                                <x-wirechat::glyph name="x" />
+                            </a>
+                        @endif
+                    </div>
+                @else
                 <x-wirechat::dropdown align="right" width="48">
                     <x-slot name="trigger">
                         <button type="button" aria-label="{{ __('wirechat::chat.accessibility.chat_options') }}" aria-expanded="false" x-bind:aria-expanded="open.toString()"
@@ -209,6 +225,7 @@
 
                     </x-slot>
                 </x-wirechat::dropdown>
+                @endif
 
             </div>
         </section>

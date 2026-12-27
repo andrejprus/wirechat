@@ -47,6 +47,8 @@ class ChatHeader extends Composer
             'chatsRoute' => $panel->chatsRouteIfRegistered(),
             'muteDurations' => Mute::DURATIONS,
             'canMute' => $participant !== null && ! $conversation->isSelf() && ! $hasActiveMessageRequest,
+            // Closing is always possible. While a private request waits it is the only entry.
+            'hasChatMenu' => $conversation->isGroup() || ! $hasActiveMessageRequest,
             'muted' => $participant !== null && Mute::active($participant->muted_until),
         ];
     }

@@ -420,6 +420,8 @@ class Members extends ModalComponent
                 'canToggleMemberAdmin' => $canToggleAdmin,
                 'canRemoveOrBanMember' => $canRemoveOrBan,
                 'hasMemberActions' => $canMessage || $canToggleAdmin || $canRemoveOrBan,
+                // Removing and banning come together, so they are never alone.
+                'hasSingleMemberAction' => ! $canRemoveOrBan && ($canMessage xor $canToggleAdmin),
             ];
         })->values()->all();
     }

@@ -14,7 +14,13 @@
             <svg aria-hidden="true" class="size-5" fill="none" viewBox="0 0 24 24" stroke-width="1.7" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" /></svg>
         </x-wirechat::info.action>
     @endif
-    @if ($danger !== [])
+    @if (count($danger) === 1)
+        @foreach ($danger as $item)
+            <x-wirechat::info.action dusk="info-more-{{ $item['action'] }}" wire:click="{{ $item['action'] }}" wire:confirm="{{ $item['confirm'] }}" class="!text-red-700 dark:!text-red-400" :label="$item['label']">
+                <x-wirechat::glyph :name="$item['action']" class="me-0! size-5!" />
+            </x-wirechat::info.action>
+        @endforeach
+    @elseif ($danger !== [])
         <x-wirechat::dropdown align="right">
             <x-slot name="trigger" class="w-full">
                 <x-wirechat::info.action dusk="info-more" aria-haspopup="true" aria-expanded="false" x-bind:aria-expanded="open.toString()" :label="__('wirechat::chat.info.actions.more.label')">

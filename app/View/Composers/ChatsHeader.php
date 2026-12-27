@@ -66,6 +66,7 @@ class ChatsHeader extends Composer
             'pendingMessageRequestsCount' => $hasMessageRequests ? $component->pendingMessageRequestsCount() : 0,
             'canCreateGroups' => $canCreateGroups,
             'hasHeaderMenuActions' => $hasSettings || $hasMessageRequests || $canCreateGroups,
+            'hasSingleHeaderMenuAction' => count(array_filter([$hasSettings, $hasMessageRequests, $canCreateGroups])) === 1,
             'homeUrl' => $panel->getHomeUrl(),
         ];
     }

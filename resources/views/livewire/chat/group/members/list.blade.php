@@ -71,9 +71,10 @@
                         'canToggleMemberAdmin' => $canToggleMemberAdmin,
                         'canRemoveOrBanMember' => $canRemoveOrBanMember,
                         'hasMemberActions' => $hasMemberActions,
+                        'hasSingleMemberAction' => $hasSingleMemberAction,
                     ])
                         <li x-data="wirechatMemberRow(@js($participantActionId))" x-ref="button" wire:key="member-{{ $participantActionId }}"
-                            @if ($hasMemberActions)
+                            @if ($hasMemberActions && ! $hasSingleMemberAction)
                                 @click="toggleMemberMenu(memberMenuId)"
                             @else
                                 tabindex="-1"
@@ -82,10 +83,10 @@
                             :class="openMemberMenu !== memberMenuId || 'bg-[var(--wc-light-secondary)] dark:bg-[var(--wc-dark-secondary)]'"
                             @class([
                                 'relative flex group gap-2 items-center p-2 py-3',
-                                'cursor-pointer' => $hasMemberActions,
+                                'cursor-pointer' => $hasMemberActions && ! $hasSingleMemberAction,
                             ])>
 
-                            @if ($hasMemberActions)
+                            @if ($hasMemberActions && ! $hasSingleMemberAction)
                                 <button type="button" x-ref="toggle"
                                     aria-label="{{ __('wirechat::chat.accessibility.member_actions', ['member' => $memberName]) }}"
                                     aria-expanded="false" x-bind:aria-expanded="(openMemberMenu === memberMenuId).toString()"
@@ -113,9 +114,9 @@
                                 </div>
 
                                 @if ($hasMemberActions)
-                                    <div x-cloak x-show="openMemberMenu === memberMenuId" @click.stop
+                                    <div @if ($hasSingleMemberAction) class="wc-single-action ms-auto shrink-0" @else x-cloak x-show="openMemberMenu === memberMenuId" @click.stop
                                         x-anchor.bottom-end="$refs.button"
-                                        class="z-20 ml-auto shrink-0 bg-[var(--wc-light-secondary)] dark:bg-[var(--wc-dark-secondary)] border border-zinc-200 dark:border-zinc-700 py-4 shadow-lg rounded-md grid space-y-2 w-max min-w-52 max-w-[calc(100vw-2rem)]">
+                                        class="z-20 ml-auto shrink-0 bg-[var(--wc-light-secondary)] dark:bg-[var(--wc-dark-secondary)] border border-zinc-200 dark:border-zinc-700 py-4 shadow-lg rounded-md grid space-y-2 w-max min-w-52 max-w-[calc(100vw-2rem)]" @endif>
                                         {{-- <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6 text-gray-600 dark:text-gray-300  w-6 h-6">
                                             <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
                                         </svg>   --}}
