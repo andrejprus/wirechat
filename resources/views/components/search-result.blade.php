@@ -11,7 +11,7 @@
                 <span class="min-w-0 flex-1 truncate text-sm font-semibold text-zinc-900 dark:text-white" dir="auto" x-text="item.chat || item.sender"></span>
                 <time class="shrink-0 text-xs tabular-nums text-zinc-500 dark:text-zinc-400" x-text="item.clock || item.time" x-bind:title="item.time"></time>
             </span>
-            <span x-show="item.group" class="block truncate text-xs font-medium text-primary-700 dark:text-primary-300" dir="auto" x-text="item.sender"></span>
+            <span x-show="item.chat && item.sender !== item.chat" class="block truncate text-xs font-medium text-primary-700 dark:text-primary-300" dir="auto" x-text="item.sender"></span>
             <span class="flex min-w-0 items-center gap-1 text-sm text-zinc-600 dark:text-zinc-300">
                 <span x-show="item.kind === 'photo'" class="contents"><x-wirechat::glyph name="photo" class="me-0!" /><span class="sr-only">{{ __('wirechat::chat.search.media') }}</span></span>
                 <span x-show="item.kind === 'video' || item.kind === 'video-message'" class="contents"><x-wirechat::glyph name="play" class="me-0!" /><span class="sr-only">{{ __('wirechat::chat.search.media') }}</span></span>

@@ -169,6 +169,8 @@ function finder() {
         move(delta: number): void;
         setDates(since: string, until: string, preset?: string): void;
         loadDays(): Promise<void>;
+        clearDates(): void;
+        pickDay(date: string): void;
     };
 
     const methods = {
@@ -305,9 +307,16 @@ function finder() {
             this.calendar = false;
             void this.run();
         },
-        typedDate(this: State, end: 'since' | 'until', value: string) {
+        typedDate(this: State, end: 'since' | 'until' | 'day', value: string) {
             // A browser reports a year that is still being typed, such as 0002.
             if (value && value < '1970') return;
+            // One typed day goes where a day of the calendar goes.
+            if (end === 'day') {
+                if (value) this.pickDay(value);
+                else this.clearDates();
+
+                return;
+            }
             this.period = true;
             this.setDates(end === 'since' ? value : this.since, end === 'until' ? value : this.until);
             void this.run();
@@ -486,6 +495,9 @@ export function wirechatSearch() {
         clearDate() {
             this.clearDates();
         },
+        pickDay(date: string) {
+            void this.goTo(date);
+        },
         // With something searched for, the day narrows it; alone it is a place to go.
         async goTo(date: string) {
             if (this.q.trim() || this.sender || this.type) {
@@ -500,6 +512,8 @@ export function wirechatSearch() {
                 const answer = await ask<{ id: number | null }>(this.$root.dataset.url!, { mode: 'day', date }, signal);
                 this.calendar = false;
                 if (answer.id !== null) showMessage(this.$root.dataset.conversation!, answer.id);
+                // Nothing on that day or later: say so instead of only closing.
+                else Object.assign(this, { listed: true, items: [], more: false, total: 0, searched: true, error: false });
             } catch {
                 if (!signal.aborted) Object.assign(this, { calendar: false, listed: true, items: [], searched: true, error: true });
             }
@@ -529,6 +543,9 @@ export function wirechatGlobalSearch() {
         },
         found() {
             this.calendar = false;
+        },
+        pickDay(date: string) {
+            this.pickDate(date);
         },
         pickDate(date: string) {
             this.setDates(date, date);

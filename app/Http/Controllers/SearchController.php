@@ -10,6 +10,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use ReflectionClass;
+use ReflectionMethod;
 use Wirechat\Wirechat\Enums\MessageRequestStatus;
 use Wirechat\Wirechat\Enums\MessageType;
 use Wirechat\Wirechat\Facades\Wirechat;
@@ -22,6 +24,7 @@ use Wirechat\Wirechat\Support\Access;
 use Wirechat\Wirechat\Support\Like;
 use Wirechat\Wirechat\Support\MediaDuration;
 use Wirechat\Wirechat\Support\SharedMedia;
+use Wirechat\Wirechat\Traits\InteractsWithWirechat;
 
 /**
  * Message search of one chat or of all chats of the user, the days of its
@@ -96,8 +99,19 @@ class SearchController
         return $this->answer($this->results($search, ['sender' => null] + $input, $zone, $user, $plain));
     }
 
+    /**
+     * Whether neither the user model nor a conversation policy of the host has a
+     * rule of its own about which chats open. A Gate::before callback that
+     * denies is not seen here.
+     */
     private function opensEveryOwnChat(Model $user): bool
     {
+        // A method of a trait reports the file of the trait.
+        if (method_exists($user, 'canAccessConversation')
+            && (new ReflectionMethod($user, 'canAccessConversation'))->getFileName() !== (new ReflectionClass(InteractsWithWirechat::class))->getFileName()) {
+            return false;
+        }
+
         $policy = Gate::forUser($user)->getPolicyFor(Wirechat::conversationModelClass());
 
         return $policy === null || $policy::class === ConversationPolicy::class;

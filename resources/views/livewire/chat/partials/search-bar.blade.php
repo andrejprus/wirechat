@@ -2,15 +2,16 @@
 <div x-data="wirechatSearch" wire:ignore data-url="{{ $searchUrl }}" data-conversation="{{ $conversation->getKey() }}"
     data-counter="{{ __('wirechat::chat.search.counter') }}" data-none="{{ __('wirechat::chat.search.none') }}" data-results="{{ __('wirechat::search.results') }}"
     x-on:wc-search-open.window="requested($event)" x-on:wc-calendar.window="dated($event)" x-on:keydown.escape.stop.prevent="escape()"
+    x-on:active-chat-drawer-component-changed.camel.window="listed = false"
     x-bind:class="{ 'z-[55]': open && listed }" class="relative z-20">
-    <div x-cloak x-show="open" dusk="search-bar" class="wc-fade-in wc-gradient-surfaceborder-b border-zinc-200 bg-white px-2 py-2 dark:border-zinc-700 dark:bg-zinc-900">
+    <div x-cloak x-show="open" dusk="search-bar" class="wc-fade-in wc-gradient-surface border-b border-zinc-200 bg-white px-2 py-2 dark:border-zinc-700 dark:bg-zinc-900">
         <div class="flex items-center gap-1">
             <x-wirechat::search.field :label="__('wirechat::chat.search.title')" :placeholder="__('wirechat::chat.search.placeholder')" :clear="true"
                 x-ref="input" x-model="q" x-on:input="typed()" x-on:keydown.enter.prevent="enter()" x-on:keydown.down.prevent="arrow(1)" x-on:keydown.up.prevent="arrow(-1)" dusk="search-input" />
             <x-wirechat::shared.icon-button glyph="calendar" :label="__('wirechat::chat.search.calendar')" x-on:click="toggleCalendar()" x-bind:aria-expanded="calendar.toString()" dusk="search-calendar-button" />
             <x-wirechat::shared.icon-button glyph="x" :label="__('wirechat::chat.search.close')" x-on:click="close()" dusk="search-close" />
         </div>
-        <div class="mt-1 flex flex-wrap items-center gap-1">
+        <div x-show="!calendar" class="mt-1 flex flex-wrap items-center gap-1">
             @if ($conversation->isGroup())
                 <x-wirechat::search.chip glyph="user" dusk="search-from" x-on:click="pickSender()" x-bind:aria-expanded="picking.toString()" class="max-w-40">
                     <span class="truncate" data-label="{{ __('wirechat::chat.search.from') }}" x-text="sender ? $el.dataset.label + ': ' + sender.name : $el.dataset.label">{{ __('wirechat::chat.search.from') }}</span>
@@ -22,7 +23,7 @@
             <x-wirechat::shared.icon-button glyph="down" :label="__('wirechat::chat.search.newer')" x-on:click="step(-1)" x-bind:disabled="index <= 0" dusk="search-newer" class="disabled:opacity-40" />
             <x-wirechat::shared.icon-button glyph="list" :label="__('wirechat::chat.search.list')" x-show="searched" x-on:click="listed = !listed" x-bind:aria-pressed="listed.toString()" dusk="search-list-toggle" class="aria-pressed:bg-zinc-100 dark:aria-pressed:bg-zinc-800" />
         </div>
-        <x-wirechat::search-types />
+        <x-wirechat::search-types x-show="!calendar" />
 
         <div x-show="picking" x-cloak class="mt-1">
             <x-wirechat::search.field :label="__('wirechat::chat.search.members')" x-ref="member" x-model="member" x-on:input.debounce.250ms="findSenders()" dusk="search-member-input" />
@@ -43,11 +44,11 @@
             </ul>
         </div>
 
-        <div x-show="calendar" x-cloak dusk="search-calendar" class="wc-fade-in mt-2max-h-[55dvh] overflow-y-auto">
+        <div x-show="calendar" x-cloak dusk="search-calendar" class="wc-fade-in max-h-[65dvh] overflow-y-auto">
             <x-wirechat::search.dates x-on:wc-calendar-pick="goTo($event.detail.date)" />
         </div>
     </div>
-    <div x-cloak x-show="open && listed && !calendar && !picking" dusk="search-results" class="wc-fade-in wc-gradient-surfaceabsolute inset-x-0 top-full max-h-[55dvh] overflow-y-auto overscroll-contain border-b border-zinc-200 bg-white wc-shadow-raised dark:border-zinc-700 dark:bg-zinc-900">
+    <div x-cloak x-show="open && listed && !calendar && !picking" dusk="search-results" class="wc-fade-in wc-gradient-surface absolute inset-x-0 top-full max-h-[55dvh] overflow-y-auto overscroll-contain border-b border-zinc-200 bg-white wc-shadow-raised dark:border-zinc-700 dark:bg-zinc-900">
         <x-wirechat::search.results />
     </div>
 </div>

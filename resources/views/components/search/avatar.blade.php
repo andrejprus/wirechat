@@ -1,8 +1,8 @@
-{{-- The photo of a found person or chat, over its icon until there is one. Attributes go to the image:
-     bind `src`, and `data-group` for the icon of a group. --}}
+{{-- The photo of a found person or chat, over the app's avatar until there is one. Attributes go to
+     the image: bind `src`, and `data-group` for the avatar of a group. --}}
 @props(['size' => 'size-10'])
-<span aria-hidden="true" class="relative grid {{ $size }} shrink-0 place-items-center overflow-hidden rounded-full bg-zinc-200 text-zinc-500 dark:bg-zinc-700 dark:text-zinc-300">
-    <img alt="" loading="lazy" decoding="async" {{ $attributes->class('peer absolute inset-0 size-full object-cover') }}>
-    <x-wirechat::glyph name="user" class="me-0! size-5! peer-data-[group=true]:hidden" />
-    <x-wirechat::glyph name="users" class="me-0! size-5! hidden! peer-data-[group=true]:block!" />
+<span aria-hidden="true" class="relative block {{ $size }} shrink-0">
+    <img alt="" loading="lazy" decoding="async" x-on:load="$el.hidden = false" x-on:error="$el.hidden = true"{{ $attributes->class('peer absolute inset-0 z-1 size-full rounded-full object-cover') }}>
+    <span class="block size-full peer-data-[group=true]:hidden"><x-wirechat::avatar class="{{ $size }}" /></span>
+    <span class="hidden size-full peer-data-[group=true]:block"><x-wirechat::avatar :group="true" class="{{ $size }}" /></span>
 </span>

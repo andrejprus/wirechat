@@ -90,9 +90,10 @@ export function wirechatCalendar() {
             this.viewMonth = month;
             this.picked = options.picked ?? '';
             this.ranged = options.range ?? false;
+            // A first tap waits until the owner's period changes, not until the next sync.
+            if (!this.ranged || (options.since ?? '') !== this.spanStart || (options.until ?? '') !== this.spanEnd) this.anchor = '';
             this.spanStart = options.since ?? '';
             this.spanEnd = options.until ?? '';
-            if (!this.ranged || this.spanStart) this.anchor = '';
             this.dots = options.marked ?? null;
             this.allowed = options.days ?? null;
             this.min = options.min ?? '';

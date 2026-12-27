@@ -8,7 +8,7 @@
             <template x-for="option in months" :key="option.value"><option x-bind:value="option.value" x-bind:selected="option.value === selectedMonth" x-text="option.name"></option></template>
         </select>
         <select x-on:change="chooseYear($el.value)" aria-label="{{ __('wirechat::search.year') }}" dusk="calendar-year"
-            class="min-h-11 w-22 shrink-0 cursor-pointer rounded-lg border border-zinc-200 bg-white ps-2 pe-6 text-base tabular-nums outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500 dark:border-zinc-700 dark:bg-zinc-800">
+            class="min-h-11 w-21 shrink-0 cursor-pointer rounded-lg border border-zinc-200 bg-white ps-2 pe-6 text-base tabular-nums outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500 dark:border-zinc-700 dark:bg-zinc-800">
             <template x-for="option in years" :key="option"><option x-bind:value="option" x-bind:selected="option === selectedYear" x-text="option"></option></template>
         </select>
         <x-wirechat::shared.icon-button glyph="next" :mirror="true" :label="__('wirechat::chat.search.next_month')" x-on:click="turn(1)" x-bind:disabled="latest" dusk="calendar-next" class="disabled:cursor-default disabled:opacity-40" />
@@ -32,4 +32,5 @@
             </template>
         </div>
     </div>
+    <p x-show="anchor" x-cloak role="status" class="text-center text-xs text-zinc-500 dark:text-zinc-400">{{ __('wirechat::search.pick_end') }}</p>
 </div>
