@@ -914,4 +914,11 @@ return [
         'later' => '将 :file 后移',
         'moved' => ':file 已移到第 :position 位（共 :total 个）',
     ],
+
+    'next_unread' => [
+        'button' => '下一个未读聊天',
+        'pull' => '上拉查看下一个未读聊天',
+        'release' => '松开打开下一个聊天',
+        'none' => '没有其他未读聊天',
+    ],
 ];

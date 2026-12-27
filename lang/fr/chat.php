@@ -923,4 +923,11 @@ return [
         'later' => 'Reculer :file',
         'moved' => ':file déplacé en position :position sur :total',
     ],
+
+    'next_unread' => [
+        'button' => 'Discussion non lue suivante',
+        'pull' => 'Tirez vers le haut pour la discussion non lue suivante',
+        'release' => 'Relâchez pour ouvrir la discussion suivante',
+        'none' => 'Aucune autre discussion non lue',
+    ],
 ];

@@ -914,4 +914,11 @@ return [
         'later' => 'Chuyển :file ra sau',
         'moved' => ':file đã chuyển đến vị trí :position/:total',
     ],
+
+    'next_unread' => [
+        'button' => 'Cuộc trò chuyện chưa đọc tiếp theo',
+        'pull' => 'Kéo lên để đến cuộc trò chuyện chưa đọc tiếp theo',
+        'release' => 'Thả để mở cuộc trò chuyện tiếp theo',
+        'none' => 'Không còn cuộc trò chuyện chưa đọc nào',
+    ],
 ];

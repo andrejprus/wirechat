@@ -50,6 +50,7 @@ use Wirechat\Wirechat\Livewire\Concerns\HandlesWirechatActionErrors;
 use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
 use Wirechat\Wirechat\Livewire\Concerns\InteractsWithAttachmentDownloads;
 use Wirechat\Wirechat\Livewire\Concerns\InteractsWithUI;
+use Wirechat\Wirechat\Livewire\Concerns\OpensNextUnread;
 use Wirechat\Wirechat\Livewire\Concerns\PinsMessages;
 use Wirechat\Wirechat\Livewire\Concerns\RateLimitsActions;
 use Wirechat\Wirechat\Livewire\Concerns\ReceivesLiveUpdates;
@@ -94,6 +95,7 @@ class Chat extends Component
     use HasPanel;
     use InteractsWithAttachmentDownloads;
     use InteractsWithUI;
+    use OpensNextUnread;
     use PinsMessages;
     use RateLimitsActions;
     use ReceivesLiveUpdates;

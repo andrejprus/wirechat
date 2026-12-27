@@ -932,4 +932,11 @@ return [
         'later' => ':file sona al',
         'moved' => ':file, :total öğe içinde :position. sıraya taşındı',
     ],
+
+    'next_unread' => [
+        'button' => 'Sonraki okunmamış sohbet',
+        'pull' => 'Sonraki okunmamış sohbet için yukarı çekin',
+        'release' => 'Sonraki sohbeti açmak için bırakın',
+        'none' => 'Başka okunmamış sohbet yok',
+    ],
 ];

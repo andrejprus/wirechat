@@ -905,4 +905,11 @@ return [
         'later' => 'Mover :file después',
         'moved' => ':file movido a la posición :position de :total',
     ],
+
+    'next_unread' => [
+        'button' => 'Siguiente chat sin leer',
+        'pull' => 'Desliza hacia arriba para el siguiente chat sin leer',
+        'release' => 'Suelta para abrir el siguiente chat',
+        'none' => 'No hay más chats sin leer',
+    ],
 ];

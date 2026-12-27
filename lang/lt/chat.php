@@ -946,4 +946,11 @@ return [
         'later' => 'Perkelti :file vėliau',
         'moved' => ':file perkeltas į vietą :position iš :total',
     ],
+
+    'next_unread' => [
+        'button' => 'Kitas neskaitytas pokalbis',
+        'pull' => 'Patraukite aukštyn, kad atvertumėte kitą neskaitytą pokalbį',
+        'release' => 'Atleiskite, kad atvertumėte kitą pokalbį',
+        'none' => 'Kitų neskaitytų pokalbių nėra',
+    ],
 ];

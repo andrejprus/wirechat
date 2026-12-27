@@ -914,4 +914,11 @@ return [
         'later' => ':file 뒤로 이동',
         'moved' => ':file을(를) :total개 중 :position번째로 옮겼습니다',
     ],
+
+    'next_unread' => [
+        'button' => '다음 읽지 않은 채팅',
+        'pull' => '위로 당겨 다음 읽지 않은 채팅 열기',
+        'release' => '손을 떼면 다음 채팅이 열립니다',
+        'none' => '읽지 않은 채팅이 더 없습니다',
+    ],
 ];

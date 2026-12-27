@@ -54,6 +54,7 @@
         @endif
         @include('wirechat::livewire.chat.partials.body', [ 'conversation' => $conversation, 'authParticipant' => $authParticipant, 'loadedMessages' => $loadedMessages, 'isPrivate' => $conversation->isPrivate(), 'isGroup' => $conversation->isGroup(), 'receiver' => $receiver])
         @include('wirechat::livewire.chat.partials.scroll-latest')
+        @include('wirechat::livewire.chat.partials.next-unread')
         {{-- ---------- --}}
         {{-- -Footer--- --}}
         {{-- ---------- --}}

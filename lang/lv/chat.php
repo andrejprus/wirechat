@@ -895,4 +895,11 @@ return [
         'later' => 'Pārvietot :file vēlāk',
         'moved' => ':file pārvietots uz vietu :position no :total',
     ],
+
+    'next_unread' => [
+        'button' => 'Nākamā nelasītā saruna',
+        'pull' => 'Velciet uz augšu, lai atvērtu nākamo nelasīto sarunu',
+        'release' => 'Atlaidiet, lai atvērtu nākamo sarunu',
+        'none' => 'Citu nelasītu sarunu nav',
+    ],
 ];

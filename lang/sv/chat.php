@@ -905,4 +905,11 @@ return [
         'later' => 'Flytta :file senare',
         'moved' => ':file har flyttats till plats :position av :total',
     ],
+
+    'next_unread' => [
+        'button' => 'Nästa olästa chatt',
+        'pull' => 'Dra uppåt för nästa olästa chatt',
+        'release' => 'Släpp för att öppna nästa chatt',
+        'none' => 'Inga fler olästa chattar',
+    ],
 ];

@@ -106,6 +106,11 @@
                         <svg aria-hidden="true" class="size-5" fill="none" viewBox="0 0 24 24" stroke-width="1.9" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" /></svg>
                     </button>
                 @endif
+                <button type="button" dusk="next-unread-button" wire:click="openNextUnread" wire:loading.attr="disabled" wire:target="openNextUnread"
+                    aria-label="{{ __('wirechat::chat.next_unread.button') }}" title="{{ __('wirechat::chat.next_unread.button') }}"
+                    class="cursor-pointer inline-flex size-9 items-center justify-center rounded-full text-zinc-600 transition-colors hover:bg-zinc-100 disabled:cursor-progress dark:text-zinc-400 dark:hover:bg-zinc-800 outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500">
+                    <svg aria-hidden="true" class="size-5" fill="none" viewBox="0 0 24 24" stroke-width="1.9" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m6 6 6 6 6-6M6 13l6 6 6-6" /></svg>
+                </button>
                 <x-wirechat::dropdown align="right" width="48">
                     <x-slot name="trigger">
                         <button type="button" aria-label="{{ __('wirechat::chat.accessibility.chat_options') }}" aria-expanded="false" x-bind:aria-expanded="open.toString()"

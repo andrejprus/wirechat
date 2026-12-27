@@ -905,4 +905,11 @@ return [
         'later' => ':file naar achteren',
         'moved' => ':file staat nu op plaats :position van :total',
     ],
+
+    'next_unread' => [
+        'button' => 'Volgende ongelezen chat',
+        'pull' => 'Trek omhoog voor de volgende ongelezen chat',
+        'release' => 'Laat los om de volgende chat te openen',
+        'none' => 'Geen andere ongelezen chats',
+    ],
 ];

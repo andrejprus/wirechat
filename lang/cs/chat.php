@@ -895,4 +895,11 @@ return [
         'later' => 'Posunout :file později',
         'moved' => ':file: pozice :position z :total',
     ],
+
+    'next_unread' => [
+        'button' => 'Další nepřečtený chat',
+        'pull' => 'Potáhněte nahoru pro další nepřečtený chat',
+        'release' => 'Pusťte a otevře se další chat',
+        'none' => 'Žádný další nepřečtený chat',
+    ],
 ];

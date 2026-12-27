@@ -914,4 +914,11 @@ return [
         'later' => ':file を後ろへ移動',
         'moved' => ':file を :total 件中 :position 番目に移動しました',
     ],
+
+    'next_unread' => [
+        'button' => '次の未読チャット',
+        'pull' => '引き上げて次の未読チャットへ',
+        'release' => '指を離すと次のチャットを開きます',
+        'none' => 'ほかに未読のチャットはありません',
+    ],
 ];
