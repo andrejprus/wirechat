@@ -7,13 +7,13 @@
             <p class="min-w-0 text-sm text-zinc-600 dark:text-zinc-400" dir="auto">{{ $field['value'] }}</p>
         </div>
     @else
-        <label for="{{ $field['id'] }}" class="mb-1.5 block text-sm font-semibold">{{ $field['label'] }}</label>
+        <x-wirechat::label for="{{ $field['id'] }}" class="mb-1.5 block text-sm font-semibold">{{ $field['label'] }}</x-wirechat::label>
         @include('app::settings.fields.'.$field['type'])
         @if ($field['hint'])
             <p id="{{ $field['hintId'] }}" class="mt-1 text-xs text-zinc-600 dark:text-zinc-400">{{ $field['hint'] }}</p>
         @endif
         @if ($field['error'] !== '')
-            <p id="{{ $field['errorId'] }}" role="alert" class="mt-1.5 text-sm text-red-600 dark:text-red-400" x-init="revealError($el)">{{ $field['error'] }}</p>
+            <x-wirechat::field-error id="{{ $field['errorId'] }}" class="mt-1.5" x-init="revealError($el)">{{ $field['error'] }}</x-wirechat::field-error>
         @endif
     @endif
 </div>

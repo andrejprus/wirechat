@@ -95,8 +95,8 @@
         <p x-show="notice === 'saved'" style="display: none;" class="py-2 text-emerald-700 dark:text-emerald-400" wire:ignore.self>
             {{ __('wirechat::privacy.saved') }}
         </p>
-        <p x-show="notice === 'failed'" style="display: none;" class="py-2 text-red-700 dark:text-red-400" wire:ignore.self>
+        <x-wirechat::field-error x-show="notice === 'failed'" style="display: none;" class="py-2" wire:ignore.self>
             {{ __('wirechat::privacy.save_failed') }}
-        </p>
+        </x-wirechat::field-error>
     </div>
 </div>

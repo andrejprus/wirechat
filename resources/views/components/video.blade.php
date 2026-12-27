@@ -47,10 +47,10 @@
     </video>
 
         {{-- A codec this browser cannot play, such as HEVC, can still be downloaded. --}}
-        <div x-cloak x-show="failed" role="alert" class="absolute inset-0 z-20 flex flex-col items-center justify-center gap-2 rounded-xl bg-zinc-900/90 p-4 text-center text-sm text-white">
-            <span>{{ __('wirechat::chat.labels.video_unsupported') }}</span>
-            <a href="{{ $source }}" download class="rounded-md px-3 py-1 font-medium underline focus-visible:ring-2 focus-visible:ring-primary-500">{{ __('wirechat::chat.actions.download_attachment.label') }}</a>
-        </div>
+        <x-wirechat::error-state size="inline" x-cloak x-show="failed" role="alert" :text="__('wirechat::chat.labels.video_unsupported')"
+            class="wc-error-on-media absolute inset-0 z-20 rounded-xl">
+            <x-wirechat::link :href="$source" download="" icon="download" class="wc-error-action">{{ __('wirechat::chat.actions.download_attachment.label') }}</x-wirechat::link>
+        </x-wirechat::error-state>
 
         @if ($duration)
             <span dusk="video-duration" class="pointer-events-none absolute start-2 top-2 z-10 rounded-full bg-black/60 px-2 py-0.5 text-[11px] tabular-nums text-white">{{ $durationLabel }}</span>

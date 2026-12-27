@@ -3,7 +3,7 @@
     <x-wirechat::info.group-photo :input-id="$this->wirechatElementId('photo')" :src="$cover_url" :group="$isGroup" />
 
     @error('photo')
-        <span role="alert" class="mt-2 text-sm text-red-700 dark:text-red-400">{{ $message }}</span>
+        <x-wirechat::field-error class="mt-2">{{ $message }}</x-wirechat::field-error>
     @enderror
 
     <form @dusk="edit_group_name_form" wire:submit="updateGroupName" x-data="wirechatGroupField"
@@ -18,7 +18,7 @@
                 :aria-label="__('wirechat::chat.group.info.inputs.name.label')" :aria-invalid="$errors->has('groupName') ? 'true' : false"
                 :aria-describedby="$errors->has('groupName') ? 'group-name-error-'.$this->getId() : false" />
             @error('groupName')
-                <p id="group-name-error-{{ $this->getId() }}" role="alert" class="text-sm text-red-700 dark:text-red-400">{{ $message }}</p>
+                <x-wirechat::field-error id="group-name-error-{{ $this->getId() }}">{{ $message }}</x-wirechat::field-error>
             @enderror
         </div>
         <span class="flex items-center justify-center">

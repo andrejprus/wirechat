@@ -54,7 +54,7 @@
         </div>
 
         <p x-cloak x-show="failed" role="alert" class="wc-player-top wc-player-error" title="{{ __('wirechat::chat.recording.audio_unsupported') }}">
-            {{ __('wirechat::chat.recording.audio_unsupported') }}
+            <x-wirechat::glyph name="warning" />{{ __('wirechat::chat.recording.audio_unsupported') }}
         </p>
 
         <div class="wc-player-row">
@@ -65,7 +65,7 @@
             @endif
             <span x-cloak x-show="unplayed && ! failed" class="wc-player-dot" aria-hidden="true" dusk="player-unplayed"></span>
             @if ($src)
-                <a x-cloak x-show="failed" href="{{ $src }}" download="{{ $name }}" class="wc-player-time font-medium underline">{{ __('wirechat::chat.actions.download_attachment.label') }}</a>
+                <a x-cloak x-show="failed" href="{{ $src }}" download="{{ $name }}" class="wc-player-time font-medium underline"><x-wirechat::glyph name="download" />{{ __('wirechat::chat.actions.download_attachment.label') }}</a>
             @endif
         </div>
     </div>

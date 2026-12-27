@@ -16,7 +16,7 @@
                 class="wc-input w-full rounded-lg border border-[var(--wc-light-border)] bg-[var(--wc-light-primary)] px-4 py-3 text-base dark:border-[var(--wc-dark-border)] dark:bg-[var(--wc-dark-primary)]">
             <p class="mt-2 text-xs text-zinc-500 dark:text-zinc-400">{{ __('wirechat::chat.group.invite_link.create.inputs.name.helper_text') }}</p>
             @error('name')
-                <p class="mt-2 text-sm text-red-600 dark:text-red-400">{{ $message }}</p>
+                <x-wirechat::field-error class="mt-2">{{ $message }}</x-wirechat::field-error>
             @enderror
         </div>
 
@@ -54,7 +54,7 @@
                 </div>
             </div>
             @error('expiryPreset')
-                <p class="mt-2 text-sm text-red-600 dark:text-red-400">{{ $message }}</p>
+                <x-wirechat::field-error class="mt-2">{{ $message }}</x-wirechat::field-error>
             @enderror
         </div>
 
@@ -91,7 +91,7 @@
                 </div>
             </div>
             @error('usagePreset')
-                <p class="mt-2 text-sm text-red-600 dark:text-red-400">{{ $message }}</p>
+                <x-wirechat::field-error class="mt-2">{{ $message }}</x-wirechat::field-error>
             @enderror
         </div>
 

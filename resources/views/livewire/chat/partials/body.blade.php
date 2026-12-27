@@ -408,7 +408,7 @@
                                                 x-on:keydown.escape.stop.prevent="$wire.cancelEditingMessage()"
                                                 class="wc-gradient-surface w-full resize-none rounded-lg border border-zinc-200 bg-white text-base text-zinc-900 focus:border-primary-500 focus:ring-primary-500 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100"></textarea>
                                             @error('editBody')
-                                                <p id="wc-edit-error-{{ $this->getId() }}" role="alert" class="text-xs text-red-600 dark:text-red-400">{{ $message }}</p>
+                                                <x-wirechat::field-error id="wc-edit-error-{{ $this->getId() }}">{{ $message }}</x-wirechat::field-error>
                                             @enderror
                                             <div class="flex justify-end gap-2 text-sm">
                                                 <button type="button" wire:click="cancelEditingMessage" class="rounded-md px-3 py-1 text-zinc-600 hover:bg-zinc-200 dark:text-zinc-300 dark:hover:bg-zinc-700">

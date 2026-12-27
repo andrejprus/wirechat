@@ -15,7 +15,7 @@
                 class="w-full resize-none border-0 border-b border-zinc-300 bg-transparent p-0 text-[15px] outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500 dark:border-zinc-600 dark:text-white"></textarea>
 
             @error('description')
-                <p id="group-description-error-{{ $this->getId() }}" role="alert" class="text-sm text-red-700 dark:text-red-400">{{ $message }}</p>
+                <x-wirechat::field-error id="group-description-error-{{ $this->getId() }}">{{ $message }}</x-wirechat::field-error>
             @enderror
         </div>
 

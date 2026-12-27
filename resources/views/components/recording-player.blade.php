@@ -35,9 +35,9 @@
                 <svg x-show="!sounding()" aria-hidden="true" class="size-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4zM16 9l6 6M22 9l-6 6" /></svg>
             </span>
         </div>
-        <p x-cloak x-show="failed" role="alert" class="rounded-xl bg-zinc-100 p-3 text-sm text-zinc-800 dark:bg-zinc-800 dark:text-zinc-100">
-            {{ __('wirechat::chat.labels.video_unsupported') }}
-            <a href="{{ $attachment->url }}" download="{{ $attachment->original_name }}" class="font-medium underline">{{ __('wirechat::chat.actions.download_attachment.label') }}</a>
-        </p>
+        <x-wirechat::error-state size="inline" x-cloak x-show="failed" role="alert" :text="__('wirechat::chat.labels.video_unsupported')"
+            class="wc-error-on-media rounded-xl">
+            <x-wirechat::link :href="$attachment->url" :download="$attachment->original_name" icon="download" class="wc-error-action">{{ __('wirechat::chat.actions.download_attachment.label') }}</x-wirechat::link>
+        </x-wirechat::error-state>
     </div>
 @endif

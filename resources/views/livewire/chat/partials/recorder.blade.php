@@ -3,7 +3,9 @@
 <div wire:ignore class="contents">
     <input x-ref="capture" type="file" accept="video/*" capture="environment" x-on:change="captured($event)" class="hidden" dusk="video-capture-input" tabindex="-1" aria-hidden="true">
 
-    <p x-cloak x-show="error" x-text="error" role="alert" class="w-full py-1 text-sm text-red-600 dark:text-red-400" dusk="recorder-error"></p>
+    <x-wirechat::field-error x-cloak x-show="error" class="w-full py-1" dusk="recorder-error">
+        <span x-text="error"></span>
+    </x-wirechat::field-error>
 
     <div x-cloak x-show="busy()" dusk="recorder" role="group" aria-label="{{ __('wirechat::chat.recording.recorder') }}"
         class="wc-shadow flex w-full flex-col gap-2 rounded-2xl border border-zinc-200 bg-zinc-50 p-3 dark:border-zinc-700 dark:bg-zinc-800">

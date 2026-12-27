@@ -64,7 +64,7 @@
             {{ __('app::auth.photo.undo') }}
         </button>
     </div>
-    <p x-cloak x-bind:hidden="!invalid" role="alert" dusk="settings-photo-invalid" class="text-sm text-red-600 dark:text-red-400">
+    <x-wirechat::field-error x-cloak x-bind:hidden="!invalid" dusk="settings-photo-invalid">
         {{ __('app::auth.photo.invalid') }}
-    </p>
+    </x-wirechat::field-error>
 </div>

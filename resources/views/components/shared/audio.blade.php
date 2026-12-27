@@ -13,5 +13,5 @@
     <input type="range" class="min-w-0 flex-1 accent-primary-600" min="0" step="0.1" x-bind:max="length || 1" x-bind:value="time" x-on:input="seek($event)"
         aria-label="{{ __('wirechat::chat.recording.seek') }}" x-bind:aria-valuetext="timeLabel()">
     <span x-show="!failed" x-text="timeLabel()" dusk="shared-time" class="shrink-0 text-xs tabular-nums text-zinc-500 dark:text-zinc-400"></span>
-    <span x-cloak x-show="failed" role="alert" class="min-w-0 text-xs text-red-600 dark:text-red-400">{{ __('wirechat::chat.recording.audio_unsupported') }}</span>
+    <span x-cloak x-show="failed" role="alert" class="min-w-0 text-xs text-red-600 dark:text-red-400"><x-wirechat::glyph name="warning" />{{ __('wirechat::chat.recording.audio_unsupported') }}</span>
 </div>

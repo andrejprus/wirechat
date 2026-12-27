@@ -19,9 +19,6 @@
         @endif
     </div>
     @error($name)
-        <p id="{{ $name }}-error" class="mt-1 flex items-start gap-1.5 text-sm text-red-600 dark:text-red-400">
-            @include('app::auth.icon', ['name' => 'exclamation-circle', 'class' => 'mt-0.5 size-4'])
-            <span>{{ $message }}</span>
-        </p>
+        <x-wirechat::field-error id="{{ $name }}-error" class="mt-1">{{ $message }}</x-wirechat::field-error>
     @enderror
 </div>

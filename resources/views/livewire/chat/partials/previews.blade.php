@@ -1,6 +1,6 @@
 @foreach (['files', 'files.*', 'media', 'media.*'] as $field)
     @error($field)
-        <p role="alert" class="w-full text-sm text-red-600 dark:text-red-400">{{ $message }}</p>
+        <x-wirechat::field-error class="w-full">{{ $message }}</x-wirechat::field-error>
     @enderror
 @endforeach
 

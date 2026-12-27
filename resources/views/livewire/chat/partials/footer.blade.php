@@ -126,7 +126,7 @@
             @if ($canCompose)
                 @include('wirechat::livewire.chat.partials.activity')
                 @error('body')
-                    <p id="wc-body-error-{{ $this->getId() }}" role="alert" class="w-full text-sm text-red-600 dark:text-red-400">{{ $message }}</p>
+                    <x-wirechat::field-error id="wc-body-error-{{ $this->getId() }}" class="w-full">{{ $message }}</x-wirechat::field-error>
                 @enderror
                 @if ($recorderOptions)
                     @include('wirechat::livewire.chat.partials.recorder')

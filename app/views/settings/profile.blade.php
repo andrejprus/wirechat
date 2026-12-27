@@ -14,7 +14,7 @@
                 @include('app::settings.photo')
             @endif
             @error('photo')
-                <p class="px-2 text-center text-sm text-red-600 dark:text-red-400" role="alert" x-init="revealError($el)">{{ $message }}</p>
+                <x-wirechat::field-error class="justify-center px-2" x-init="revealError($el)">{{ $message }}</x-wirechat::field-error>
             @enderror
             @foreach ($sections as $section)
                 @if ($section['note'])
