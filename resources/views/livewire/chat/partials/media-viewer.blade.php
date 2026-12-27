@@ -15,6 +15,10 @@
                         <svg aria-hidden="true" class="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0 4-4m-4 4-4-4M5 20h14" /></svg>
                     </a>
                 @endif
+                <button type="button" class="wc-viewer-button" x-show="canShowInChat()" x-on:click="showInChat()" dusk="viewer-show-in-chat"
+                    aria-label="{{ __('wirechat::chat.search.show_in_chat') }}" title="{{ __('wirechat::chat.search.show_in_chat') }}">
+                    <svg aria-hidden="true" class="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" /></svg>
+                </button>
                 <button type="button" class="wc-viewer-button" x-on:click="close()" autofocus aria-label="{{ __('wirechat::media.close') }}" dusk="viewer-close">
                     <svg aria-hidden="true" class="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18" /></svg>
                 </button>

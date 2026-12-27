@@ -13,6 +13,13 @@
     @include('wirechat::livewire.recheck-access')
     @include('wirechat::livewire.presence')
 
+    @if ($this->panel()->hasMessageSearch())
+        @include('wirechat::livewire.chats.partials.message-search', [
+            'searchUrl' => route('wirechat.search.'.$this->panel()->getId(), [], false),
+            'chatUrl' => $this->panel()->chatUrl('__chat__', false),
+            'isWidget' => $this->isWidget(),
+        ])
+    @endif
     @includeWhen($this->showsListHeader, 'wirechat::livewire.chats.partials.header')
 
     <div x-ref="chatList"

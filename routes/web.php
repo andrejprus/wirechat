@@ -7,6 +7,7 @@ use Wirechat\Wirechat\Http\Controllers\AttachmentImageController;
 use Wirechat\Wirechat\Http\Controllers\InviteController;
 use Wirechat\Wirechat\Http\Controllers\MediaController;
 use Wirechat\Wirechat\Http\Controllers\PresenceController;
+use Wirechat\Wirechat\Http\Controllers\SearchController;
 use Wirechat\Wirechat\Middleware\PersistPanelMiddleware;
 use Wirechat\Wirechat\PanelRegistry;
 use Wirechat\Wirechat\Support\Thumbnails;
@@ -62,6 +63,18 @@ Route::name('wirechat.')
                     ["wirechat.panelAccess:{$panel->getId()}"],
                 ))
                 ->name("media.{$panel->getId()}");
+
+            // Message search, its calendar and the shared media lists.
+            Route::prefix('wirechat/search/'.$panel->getId())
+                ->middleware(array_merge(
+                    ['web', "wirechat.setPanel:{$panel->getId()}"],
+                    $panel->getMiddleware(),
+                    ["wirechat.panelAccess:{$panel->getId()}", 'throttle:120,1,wirechat-search'],
+                ))
+                ->group(function () use ($panel) {
+                    Route::get('/', [SearchController::class, 'all'])->name("search.{$panel->getId()}");
+                    Route::get('/{conversation}', [SearchController::class, 'chat'])->name("search.{$panel->getId()}.chat");
+                });
 
             // Heartbeat and typing of the panel's pages and widgets.
             if ($panel->hasPresence()) {

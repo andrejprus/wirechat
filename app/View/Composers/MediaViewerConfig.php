@@ -21,6 +21,7 @@ class MediaViewerConfig extends Composer
         return [
             'viewer' => Route::has($route) && ! $chat->attachmentsHidden ? [
                 'url' => route($route, ['conversation' => $data['conversation']->getKey()], false),
+                'conversation' => (string) $data['conversation']->getKey(),
                 'position' => __('wirechat::media.position'),
             ] : null,
             'canDownload' => $panel->hasDownloadAttachmentAction(),

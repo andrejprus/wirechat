@@ -4,6 +4,7 @@
 <div x-data="wirechatChat(@js($conversation->id), @js($this->panel()->hasBroadcasting()), @js($hasEmojiPicker))"
     data-wc-presence-scope="{{ $this->panel()->getId() }}:{{ $this->wirechatViewer }}"
     @wc-panel-denied.window="onPanelDenied($event)"
+    @wc-jump.window="jumpHere($event)"
     x-show.important="!accessDenied" class="{{ trim('w-full transition wc-scrollbar-theme bg-[var(--wc-light-primary)] dark:bg-[var(--wc-dark-primary)] overflow-hidden h-full relative '.$this->getUiClass()) }}"
     style="{{ trim(implode(' ', array_filter(['contain:content;', $this->getUiStyles()]))) }}">
 
@@ -38,6 +39,9 @@
         {{-- --Header-- --}}
         {{-- ---------- --}}
         @include('wirechat::livewire.chat.partials.header', [ 'conversation' => $conversation, 'receiver' => $receiver])
+        @if ($this->panel()->hasMessageSearch())
+            @include('wirechat::livewire.chat.partials.search-bar', ['searchUrl' => route('wirechat.search.'.$this->panel()->getId().'.chat', ['conversation' => $conversation->getKey()], false)])
+        @endif
         @if ($this->panel()->hasMessagePinning())
             @include('wirechat::livewire.chat.partials.pinned-bar', ['pinState' => $this->pinState, 'pinnedMessages' => $this->pinnedMessages, 'currentPin' => $this->pinnedMessages->isEmpty() ? null : $this->pinnedMessages[$this->pinIndex % $this->pinnedMessages->count()], 'attachmentsHidden' => $this->attachmentsHidden])
         @endif

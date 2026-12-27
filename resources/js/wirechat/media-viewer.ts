@@ -1,9 +1,11 @@
 import { component, type Stop } from './alpine';
 import { pauseOthers } from './media';
 import { addLayer } from './layers';
+import { showMessage } from './search';
 
 interface ViewerConfig {
     url: string;
+    conversation: string;
     position: string;
 }
 
@@ -100,6 +102,13 @@ export function wirechatMediaViewer(config: ViewerConfig) {
             };
             chat.addEventListener('wc-messages-removed', remove);
             stops.push(() => chat.removeEventListener('wc-messages-removed', remove));
+            // The info panel of this chat stands outside it.
+            const view = (event: Event) => {
+                const { conversation, id } = (event as CustomEvent<{ conversation: string | number; id: number }>).detail;
+                if (String(conversation) === config.conversation) this.open(Number(id));
+            };
+            window.addEventListener?.('wc-view-media', view);
+            stops.push(() => window.removeEventListener?.('wc-view-media', view));
             chat.addEventListener('click', open);
             chat.addEventListener('keydown', open);
             stops.push(() => chat.removeEventListener('click', open), () => chat.removeEventListener('keydown', open));
@@ -110,6 +119,17 @@ export function wirechatMediaViewer(config: ViewerConfig) {
             };
             chat.addEventListener('contextmenu', noBrowserMenu);
             stops.push(() => chat.removeEventListener('contextmenu', noBrowserMenu));
+        },
+
+        showInChat() {
+            const message = this.items[this.index]?.messageId;
+            if (message == null) return;
+            this.close();
+            window.Livewire.dispatch('closeChatDrawer');
+            showMessage(config.conversation, message);
+        },
+        canShowInChat(): boolean {
+            return this.items[this.index]?.messageId != null;
         },
 
         destroy() {

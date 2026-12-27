@@ -99,6 +99,13 @@
 
             {{-- Header Actions --}}
             <div class="flex gap-2 items-center ml-auto col-span-1">
+                @if ($this->panel()->hasMessageSearch())
+                    <button type="button" dusk="chat-search-button" x-on:click="$dispatch('wc-search-open')"
+                        aria-label="{{ __('wirechat::chat.search.title') }}" title="{{ __('wirechat::chat.search.title') }}"
+                        class="cursor-pointer inline-flex size-9 items-center justify-center rounded-full text-zinc-600 transition-colors hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-800 outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500">
+                        <svg aria-hidden="true" class="size-5" fill="none" viewBox="0 0 24 24" stroke-width="1.9" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" /></svg>
+                    </button>
+                @endif
                 <x-wirechat::dropdown align="right" width="48">
                     <x-slot name="trigger">
                         <button type="button" aria-label="{{ __('wirechat::chat.accessibility.chat_options') }}" aria-expanded="false" x-bind:aria-expanded="open.toString()"

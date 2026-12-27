@@ -258,6 +258,9 @@
 
     <x-wirechat::divider />
 
+    @include('wirechat::livewire.chat.partials.shared-media')
+    <x-wirechat::divider />
+
     {{-- Footer section --}}
     <footer class="flex flex-col justify-start w-full">
 

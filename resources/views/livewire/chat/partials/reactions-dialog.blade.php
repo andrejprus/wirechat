@@ -10,7 +10,7 @@
         </div>
         <div class="grid max-h-[50vh] grid-cols-[repeat(auto-fill,minmax(2.75rem,1fr))] overflow-y-auto p-2">
             @foreach ($reactionEmojis as $emoji)
-                <button type="button" data-wc-emoji="{{ $emoji }}" x-on:click="pick($el)" aria-label="{{ __('wirechat::chat.actions.react.label', ['emoji' => $emoji]) }}"
+                <button type="button" data-wc-emoji="{{ $emoji }}" x-on:click="pick($el)"
                     class="grid min-h-11 cursor-pointer place-items-center rounded-lg text-2xl leading-none hover:bg-zinc-100 focus-visible:ring-2 focus-visible:ring-primary-500 dark:hover:bg-zinc-800">{{ $emoji }}</button>
             @endforeach
         </div>

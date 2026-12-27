@@ -90,7 +90,8 @@ final readonly class Ownership
             $tables[$m->table($kind)] = $kind;
         }
         foreach (Schema::getTableListing(schemaQualified: false) as $table) {
-            if (isset($tables[$table]) || in_array($table, ['demo_datasets', 'demo_records', 'demo_files', 'demo_checkpoints'], true)) {
+            // Read times are a by-product of reading and go with their participant.
+            if (isset($tables[$table]) || in_array($table, ['demo_datasets', 'demo_records', 'demo_files', 'demo_checkpoints', Wirechat::formatTableName('reads')], true)) {
                 continue;
             }
             $columns = Schema::getColumnListing($table);

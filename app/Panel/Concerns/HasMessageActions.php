@@ -28,6 +28,8 @@ trait HasMessageActions
 
     protected bool|Closure $messageReadTimes = false;
 
+    protected bool|Closure $messageSearch = false;
+
     /** @var array<int, string>|Closure */
     protected array|Closure $reactionEmojis = ['👍', '❤️', '😂', '😮', '😢', '🙏'];
 
@@ -85,6 +87,21 @@ trait HasMessageActions
     public function hasMessageReadTimes(): bool
     {
         return (bool) $this->evaluate($this->messageReadTimes);
+    }
+
+    /**
+     * Search messages in a chat and in all chats, and list what was shared in a chat.
+     */
+    public function messageSearch(bool|Closure $condition = true): static
+    {
+        $this->messageSearch = $condition;
+
+        return $this;
+    }
+
+    public function hasMessageSearch(): bool
+    {
+        return (bool) $this->evaluate($this->messageSearch);
     }
 
     /**
