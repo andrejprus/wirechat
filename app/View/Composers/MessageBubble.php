@@ -6,6 +6,7 @@ use Livewire\Component;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Livewire\Chat\Chat;
 use Wirechat\Wirechat\Support\Mentions;
+use Wirechat\Wirechat\Support\ViewerTime;
 
 /**
  * livewire.chat.partials.message: the text bubble of one message.
@@ -51,6 +52,7 @@ class MessageBubble extends Composer
             'encryptedInviteLink' => $inviteToken !== null ? encrypt($inviteToken) : null,
             'canParseMessageUrls' => $canParseMessageUrls,
             'body' => $body,
+            'clock' => ViewerTime::clock($message?->created_at),
             'segments' => $segments,
             'hasVisibleSenderName' => ! $data['belongsToAuth'] && $data['isGroup'] && ! $isSameAsPrevious,
             'hasSolidColorTone' => $options['hasSolidColorTone'],

@@ -1,6 +1,3 @@
-@use('Wirechat\Wirechat\Facades\Wirechat')
-
-
 <header data-wc-topbar data-wc-chat-header="{{ $conversation->id }}"
     @if ($conversation->isSelfConversation())
         x-on:wc-profile-updated.window="$wire.$refresh()"

@@ -7,13 +7,13 @@
     @endunless
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <title>{{ \Wirechat\Wirechat\Facades\Wirechat::currentPanel()->getHeading() ?? config('app.name', 'Laravel') }}</title>
+    <title>{{ $documentTitle }}</title>
 
     @include('wirechat::livewire.scripts')
 
     {{--Set up Favicon--}}
-    @if(\Wirechat\Wirechat\Facades\Wirechat::currentPanel()->hasFavicon())
-        <link rel="icon" href="{{ \Wirechat\Wirechat\Facades\Wirechat::currentPanel()->getFavicon() }}" />
+    @if($faviconUrl)
+        <link rel="icon" href="{{ $faviconUrl }}" />
     @endif
 
     <!-- Fonts -->

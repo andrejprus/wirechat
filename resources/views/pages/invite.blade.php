@@ -1,4 +1,4 @@
-@extends(\Wirechat\Wirechat\Facades\Wirechat::currentPanel()->getInvitePageLayout())
+@extends($pageLayout)
 
 @section('content')
 
@@ -20,7 +20,7 @@
 
 
             <div class="flex flex-col gap-3 justify-center">
-                <form method="POST" action="{{ \Wirechat\Wirechat\Facades\Wirechat::currentPanel()->inviteJoinRoute($invite->token) }}">
+                <form method="POST" action="{{ $joinUrl }}">
                     @csrf
                     <button type="submit"
                         class="w-full w-full inline-flex justify-center items-center rounded-xl px-5 py-3 bg-[var(--primary-600)] text-white hover:bg-[var(--primary-700)] transition-all">

@@ -1,6 +1,3 @@
-@use('Wirechat\Wirechat\Helpers\Helper')
-@use('Wirechat\Wirechat\Facades\Wirechat')
-
 <div x-data="wirechatChat(@js($conversation->id), @js($this->panel()->hasBroadcasting()), @js($hasEmojiPicker))"
     data-wc-chat-root
     data-wc-presence-scope="{{ $this->panel()->getId() }}:{{ $this->wirechatViewer }}"

@@ -2,6 +2,7 @@
 
 namespace Wirechat\Wirechat\View\Composers;
 
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 use Livewire\Component;
 use LogicException;
@@ -15,6 +16,12 @@ abstract class Composer
     public function compose(View $view): void
     {
         $view->with($this->data($view->getData(), $view->getFactory()->shared('__livewire')));
+    }
+
+    /** A prop of an anonymous component, which a tag may have passed in either spelling. */
+    protected function prop(array $data, string $name): mixed
+    {
+        return $data[$name] ?? $data[Str::kebab($name)] ?? null;
     }
 
     /** A published view can show state that would otherwise change only inside a fragment. */

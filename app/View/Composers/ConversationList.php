@@ -135,6 +135,8 @@ class ConversationList extends Composer
                     ? MessageReceipts::state($marks[(string) $conversation->getKey()] ?? null, $lastMessage->created_at)
                     : null,
                 'unreadIndicatorType' => $type,
+                'showsUnreadCount' => $type === UnreadIndicatorType::Count,
+                'previewTime' => self::previewTime($lastMessage?->created_at),
                 'unreadIndicatorCount' => $count,
                 'hasUnreadMessages' => $hasUnread,
                 'unreadIndicatorKey' => $count ?? (int) $hasUnread,

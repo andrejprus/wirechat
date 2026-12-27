@@ -1,7 +1,3 @@
-@use('Wirechat\Wirechat\Facades\Wirechat')
-
-
-
 <div
 
 @class([
@@ -83,7 +79,7 @@
     @if ($message?->isEdited())
         <span dusk="message_edited">{{ __('wirechat::chat.labels.edited') }}</span>
     @endif
-    <span data-wirechat-timestamp="{{ $message?->created_at?->toIso8601String() }}">{{ \Wirechat\Wirechat\Support\ViewerTime::clock($message?->created_at) }}</span>
+    <span data-wirechat-timestamp="{{ $message?->created_at?->toIso8601String() }}">{{ $clock }}</span>
     @if ($receipt ?? null)
         <x-wirechat::receipt :state="$receipt" :conversation="$conversation->getKey()" :sent="$message->created_at" @class(['wc-receipt-solid' => $hasSolidColorTone]) />
     @endif

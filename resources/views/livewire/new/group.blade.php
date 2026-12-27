@@ -19,7 +19,7 @@
 
                     <div class="flex gap-10 w-full">
 
-                        @if ($photo instanceof \Livewire\Features\SupportFileUploads\TemporaryUploadedFile)
+                        @if ($photoIsUpload)
                             <div class="relative  w-28 h-28 overflow-clip rounded-full">
                                 <x-wirechat::avatar :src="! $errors->has('photo') && $photo->isPreviewable() ? $photo->temporaryUrl() : null" class="w-28 h-28" />
                                 <button

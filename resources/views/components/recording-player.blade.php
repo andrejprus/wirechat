@@ -10,12 +10,12 @@
 @if ($attachment->isVoiceMessage())
     <x-wirechat::audio-player :src="$attachment->url" :duration="$attachment->durationSeconds()"
         :unplayed="$incoming ? $attachment->getKey() : null"
-        :label="\Wirechat\Wirechat\Models\Attachment::previewLabel($attachment)" dusk="voice-message" @class(['wc-audio-solid' => $solid]) />
+        :label="$attachmentLabel" dusk="voice-message" @class(['wc-audio-solid' => $solid]) />
 @else
     {{-- As in Telegram: a circle that loops without sound while on screen. A tap plays it from
          the start with sound and a progress ring; another tap goes back to the silent loop. --}}
     <div x-data="wirechatPlayer" wire:ignore data-wc-media data-duration="{{ $attachment->durationSeconds() }}"
-        dusk="video-message" role="group" aria-label="{{ \Wirechat\Wirechat\Models\Attachment::previewLabel($attachment) }}" class="wc-note">
+        dusk="video-message" role="group" aria-label="{{ $attachmentLabel }}" class="wc-note">
         <div x-show="!failed" class="wc-note-frame" x-intersect.half="loopSilently()" x-intersect:leave="stopLoop()">
             {{-- The fragment makes the browser show the first frame as the poster. --}}
             <video x-ref="media" data-wc-loop data-wc-media-src="{{ $attachment->url }}#t=0.001" x-bind:src="$el.dataset.wcMediaSrc" preload="metadata" playsinline muted
@@ -31,7 +31,7 @@
                 aria-label="{{ __('wirechat::chat.accessibility.play') }}"
                 x-bind:aria-label="sounding() ? @js(__('wirechat::chat.accessibility.mute')) : @js(__('wirechat::chat.accessibility.play'))"></button>
             <span class="wc-note-time">
-                <span x-text="noteLabel()" dusk="player-time">{{ $attachment->durationSeconds() ? \Wirechat\Wirechat\Support\MediaDuration::label($attachment->durationSeconds()) : '' }}</span>
+                <span x-text="noteLabel()" dusk="player-time">{{ $durationLabel }}</span>
                 <svg x-show="!sounding()" aria-hidden="true" class="size-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4zM16 9l6 6M22 9l-6 6" /></svg>
             </span>
         </div>

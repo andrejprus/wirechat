@@ -1,4 +1,4 @@
-@extends(\Wirechat\Wirechat\Facades\Wirechat::currentPanel()->getLayout())
+@extends($pageLayout)
 
 @section('content')
     <h1 class="sr-only">{{ __('wirechat::chats.labels.heading') }}</h1>

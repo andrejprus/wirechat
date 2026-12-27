@@ -75,6 +75,9 @@ use Wirechat\Wirechat\Support\LiveUpdates;
 use Wirechat\Wirechat\Support\PanelContext;
 use Wirechat\Wirechat\Support\SQLiteConnectionFactory;
 use Wirechat\Wirechat\Support\SQLiteDatabaseManager;
+use Wirechat\Wirechat\View\Composers\AppLayout;
+use Wirechat\Wirechat\View\Composers\AttachmentBubble;
+use Wirechat\Wirechat\View\Composers\AudioPlayer;
 use Wirechat\Wirechat\View\Composers\ChatFooter;
 use Wirechat\Wirechat\View\Composers\ChatHeader;
 use Wirechat\Wirechat\View\Composers\ChatMenu;
@@ -83,12 +86,17 @@ use Wirechat\Wirechat\View\Composers\ComponentViewData;
 use Wirechat\Wirechat\View\Composers\ConversationList;
 use Wirechat\Wirechat\View\Composers\FileAttachment;
 use Wirechat\Wirechat\View\Composers\GroupInvitePreview;
+use Wirechat\Wirechat\View\Composers\Icon;
 use Wirechat\Wirechat\View\Composers\ImageAttachment;
+use Wirechat\Wirechat\View\Composers\InvitePage;
 use Wirechat\Wirechat\View\Composers\MediaViewerConfig;
 use Wirechat\Wirechat\View\Composers\MessageBubble;
 use Wirechat\Wirechat\View\Composers\MessageList;
+use Wirechat\Wirechat\View\Composers\PageLayout;
 use Wirechat\Wirechat\View\Composers\PresenceConfig;
+use Wirechat\Wirechat\View\Composers\RecordingPlayer;
 use Wirechat\Wirechat\View\Composers\ReplyPreview;
+use Wirechat\Wirechat\View\Composers\VideoPlayer;
 
 class WirechatServiceProvider extends ServiceProvider
 {
@@ -375,6 +383,22 @@ class WirechatServiceProvider extends ServiceProvider
 
         foreach ($composers as $view => $composer) {
             ViewFactory::composer("wirechat::livewire.{$view}", $composer);
+        }
+
+        // Blade components and pages.
+        foreach ([
+            'components.attachment-bubble' => AttachmentBubble::class,
+            'components.audio-player' => AudioPlayer::class,
+            'components.icon' => Icon::class,
+            'components.recording-player' => RecordingPlayer::class,
+            'components.video' => VideoPlayer::class,
+            'layouts.app' => AppLayout::class,
+            'pages.chat' => PageLayout::class,
+            'pages.chats' => PageLayout::class,
+            'pages.invite' => InvitePage::class,
+            'pages.invite-inactive' => InvitePage::class,
+        ] as $view => $composer) {
+            ViewFactory::composer("wirechat::{$view}", $composer);
         }
 
         foreach ([

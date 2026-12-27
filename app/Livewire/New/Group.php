@@ -302,6 +302,7 @@ class Group extends ModalComponent
     protected function wirechatViewData(array $data): array
     {
         return [
+            'photoIsUpload' => $this->photo instanceof TemporaryUploadedFile,
             'selectedMemberCount' => $this->memberCountWithOwner(),
             'userRows' => collect($this->users)->map(fn (array $user): array => [
                 'user' => $user,

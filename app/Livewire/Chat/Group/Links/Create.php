@@ -139,6 +139,8 @@ class Create extends ModalComponent
         $usageKeys = array_map('strval', array_keys($usage));
 
         return [
+            'neverExpiryKey' => InviteExpiryPreset::NEVER->value,
+            'unlimitedUsageKey' => InviteUsagePreset::UNLIMITED->value,
             'expirySliderOptions' => $expiry,
             'expirySliderKeys' => array_keys($expiry),
             'expirySliderIndex' => array_search($this->expiryPreset, array_keys($expiry), true),

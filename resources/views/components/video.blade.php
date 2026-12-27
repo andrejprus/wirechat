@@ -23,8 +23,8 @@
     @once
         @include('wirechat::livewire.scripts')
     @endonce
-    <div class="h-[24rem] w-[13.5rem]" @if (! \Wirechat\Wirechat\Support\MediaFrame::isPortraitVideo($frameOrientation, $mediaWidth, $mediaHeight)) style="display: none;" @endif aria-hidden="true"></div>
-    <div class="aspect-video w-[26rem] max-w-full" @if (\Wirechat\Wirechat\Support\MediaFrame::isPortraitVideo($frameOrientation, $mediaWidth, $mediaHeight)) style="display: none;" @endif aria-hidden="true"></div>
+    <div class="h-[24rem] w-[13.5rem]" @if (! $isPortrait) style="display: none;" @endif aria-hidden="true"></div>
+    <div class="aspect-video w-[26rem] max-w-full" @if ($isPortrait) style="display: none;" @endif aria-hidden="true"></div>
 
     <video
         x-ref="player"
@@ -53,7 +53,7 @@
         </div>
 
         @if ($duration)
-            <span dusk="video-duration" class="pointer-events-none absolute start-2 top-2 z-10 rounded-full bg-black/60 px-2 py-0.5 text-[11px] tabular-nums text-white">{{ \Wirechat\Wirechat\Support\MediaDuration::label((int) $duration) }}</span>
+            <span dusk="video-duration" class="pointer-events-none absolute start-2 top-2 z-10 rounded-full bg-black/60 px-2 py-0.5 text-[11px] tabular-nums text-white">{{ $durationLabel }}</span>
         @endif
 
         {{-- In a chat a video opens in the media viewer; elsewhere it plays in place. --}}

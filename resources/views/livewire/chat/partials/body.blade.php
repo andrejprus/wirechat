@@ -260,7 +260,7 @@
                                             </button>
                                         @else
                                             <p class="bg-[var(--wc-light-secondary)] dark:text-white break-all dark:bg-[var(--wc-dark-secondary)] text-black line-clamp-1 text-sm rounded-full max-w-fit px-3 py-1">
-                                                {{ filled($parent->body) ? $parent->body : \Wirechat\Wirechat\Models\Attachment::previewLabel($parent->isAttachment() ? $parent->attachment : null, $hidesAttachments) }}
+                                                {{ $quoteText($parent) }}
                                             </p>
                                         @endif
                                     </div>

@@ -1,6 +1,3 @@
-@use('Wirechat\Wirechat\Enums\InviteExpiryPreset')
-@use('Wirechat\Wirechat\Enums\InviteUsagePreset')
-
 <div class=" max-w-xl rounded-xl border border-[var(--wc-light-border)] dark:border-[var(--wc-dark-border)] bg-[var(--wc-light-primary)] dark:bg-[var(--wc-dark-primary)] p-6 text-zinc-900 shadow-xl dark:text-white">
     @include('wirechat::livewire.scripts')
     <div class="flex items-center justify-between gap-4">
@@ -51,7 +48,7 @@
                             @class(['absolute top-0 flex flex-col gap-1 transition cursor-pointer', 'items-start' => $loop->first, 'items-center' => ! $loop->first, 'font-medium text-[var(--primary-600)] dark:text-[var(--primary-400)]' => $expiryPreset === $key, 'text-zinc-600 dark:text-zinc-300' => $expiryPreset !== $key])
                             style="left: calc(0.5rem + (100% - 1rem) * {{ $loop->index / ($loop->count - 1) }}); transform: translateX({{ $loop->first ? '-0.125rem' : '-50%' }});">
                             <span class="leading-4 text-zinc-500 dark:text-zinc-400">|</span>
-                            @if ($key === InviteExpiryPreset::NEVER->value) <x-wirechat::icons.infinite class="size-3" /><span class="sr-only">{{ $label }}</span> @else {{ $label }} @endif
+                            @if ($key === $neverExpiryKey) <x-wirechat::icons.infinite class="size-3" /><span class="sr-only">{{ $label }}</span> @else {{ $label }} @endif
                         </button>
                     @endforeach
                 </div>
@@ -88,7 +85,7 @@
                             @class(['absolute top-0 flex flex-col gap-1 transition cursor-pointer', 'items-start' => $loop->first, 'items-center' => ! $loop->first, 'font-medium text-[var(--primary-600)] dark:text-[var(--primary-400)]' => (string) $usagePreset === (string) $key, 'text-zinc-600 dark:text-zinc-300' => (string) $usagePreset !== (string) $key])
                             style="left: calc(0.5rem + (100% - 1rem) * {{ $loop->index / ($loop->count - 1) }}); transform: translateX({{ $loop->first ? '-0.125rem' : '-50%' }});">
                             <span class="leading-4 text-zinc-500 dark:text-zinc-400">|</span>
-                            @if ($key === InviteUsagePreset::UNLIMITED->value) <x-wirechat::icons.infinite class="size-3" /><span class="sr-only">{{ $label }}</span> @else {{ $label }} @endif
+                            @if ($key === $unlimitedUsageKey) <x-wirechat::icons.infinite class="size-3" /><span class="sr-only">{{ $label }}</span> @else {{ $label }} @endif
                         </button>
                     @endforeach
                 </div>

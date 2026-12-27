@@ -103,10 +103,17 @@ function checkBindings(code, name, location, providers) {
     visit(expression);
 }
 
+// Imports, qualified names, static calls and constants, and type checks.
+// CSS pseudo-elements such as ::before follow no capitalized name.
+const classReference = /@(?:use|inject|php)\b|\\[A-Z]\w*\\|(?<![\w-])(?:[A-Z]\w*|self|static|parent|\$\w+)::[A-Za-z_$]|\binstanceof\b|\bnew\s+\\[A-Z]/;
+
 // Check the source templates before building either application or package assets.
 // The two synchronous external scripts and data passed with @js are intentional.
 function checkView(source, file, providers) {
     const markup = source.replace(/\{\{--[\s\S]*?--\}\}/g, '');
+    // Views receive data from render(), a view composer or a support class.
+    const reference = markup.match(classReference);
+    assert.ok(!reference, file + ' refers to a PHP class (' + reference?.[0] + '). Prepare the value in PHP.');
     assert.doesNotMatch(markup, /@(?:end)?script\b|\son[a-z]+\s*=|\s(?:href|src)\s*=\s*["']?\s*javascript:/i,
         file + ' contains inline JavaScript');
     assert.doesNotMatch(markup, /<script\b[^>]*\ssrc\s*=\s*["']\s*(?:[a-z][\w+.-]*:|\/\/)/i,
@@ -152,6 +159,22 @@ function checkView(source, file, providers) {
         if (providers) checkBindings(code, name, location, providers);
     }
 }
+
+test('rejects PHP class references, constants and static calls', () => {
+    for (const markup of [
+        "@use('Vendor\\Package\\Thing')",
+        "@inject('clock', 'Vendor\\Clock')",
+        '@foreach (\\Vendor\\Support\\Mute::DURATIONS as $duration)',
+        '{{ Str::limit($text, 3) }}',
+        '{{ Vendor\\Package\\Thing::label($value) }}',
+        '@if ($type === Indicator::Count)',
+        '@if ($photo instanceof \\Vendor\\Upload)',
+        '{{ $model::CONSTANT }}',
+        '{{ new \\DateTime }}',
+        '@php($value = 1)',
+    ]) assert.throws(() => checkView(markup, 'example'), /refers to a PHP class/, markup);
+    checkView('<div class="[&::-webkit-scrollbar]:hidden after:content-[\'\']" style="x">{{ $label }} {{-- Str::of --}}</div>', 'example');
+});
 
 test('requires local script files even for an empty script tag', () => {
     for (const src of ['data:text/javascript,void(0)', '//example.test/app.js', 'https://example.test/app.js']) {

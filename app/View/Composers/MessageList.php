@@ -5,6 +5,7 @@ namespace Wirechat\Wirechat\View\Composers;
 use Livewire\Component;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Livewire\Chat\Chat;
+use Wirechat\Wirechat\Models\Attachment;
 use Wirechat\Wirechat\Models\Message;
 use Wirechat\Wirechat\Services\MessageReceipts;
 use Wirechat\Wirechat\Support\MediaFrame;
@@ -124,6 +125,10 @@ class MessageList extends Composer
         }
 
         return $list + [
+            // Called only for a quote without a photo, so that reused rows load nothing.
+            'quoteText' => static fn (Message $parent): string => filled($parent->body)
+                ? $parent->body
+                : Attachment::previewLabel($parent->isAttachment() ? $parent->attachment : null, $list['hidesAttachments']),
             'messageRows' => $rows,
             // The row offers the first six; the rest are in the picker outside the rows.
             'hasMoreReactions' => count($list['reactionEmojis']) > 6,

@@ -1,5 +1,5 @@
 {{-- A link that was revoked, ran out or was used up. --}}
-@extends(\Wirechat\Wirechat\Facades\Wirechat::currentPanel()->getInvitePageLayout())
+@extends($pageLayout)
 
 @section('content')
     <div class="flex min-h-full w-full items-center justify-center px-4 py-8 dark:text-white">

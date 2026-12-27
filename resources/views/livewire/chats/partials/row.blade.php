@@ -1,5 +1,3 @@
-@use('Wirechat\Wirechat\Support\Enums\UnreadIndicatorType')
-
 {{-- Shallow indentation: every byte of this row is sent once per loaded conversation. --}}
 <li data-show-unread-status="{{ $row['showUnreadStatus'] ? '1' : '0' }}"
  id="{{ $this->wirechatElementId('conversation-'.$row['conversation']->id) }}"
@@ -55,7 +53,7 @@
   {{-- Read status. Only shown if AUTH is not the owner of the message. --}}
   <div @class(['flex shrink-0 justify-end', 'min-w-2.5' => $this->panel()->hasUnreadIndicator()])>
   @if ($row['showUnreadStatus'])
-   @if ($row['unreadIndicatorType'] === UnreadIndicatorType::Count)
+   @if ($row['showsUnreadCount'])
     <div x-show="String($wire.selectedConversationId) !== String(@js($row['conversation']->getKey()))" dusk="unreadMessagesCount" class="flex shrink-0 flex-col items-end text-center">
      <span class="sr-only">{{ __('wirechat::chat.accessibility.unread_count') }}</span>
      <span class="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-(--wc-primary-600) px-1.5 text-[11px] font-semibold leading-none tabular-nums text-white">{{ $row['unreadIndicatorCount'] }}</span>

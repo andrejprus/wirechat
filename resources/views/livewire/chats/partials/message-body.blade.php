@@ -22,5 +22,5 @@
    'pl-1 text-xs shrink-0 tabular-nums', 'ml-auto' => ! ($receipt ?? null),
    'font-medium text-gray-800 dark:text-zinc-100' => $showUnreadStatus && ! $belongsToAuth,
    'font-normal text-gray-600 dark:text-zinc-400' => ! ($showUnreadStatus && ! $belongsToAuth),
-  ])>{{ Wirechat\Wirechat\View\Composers\ConversationList::previewTime($lastMessage->created_at) }}</span>
+  ])>{{ $previewTime }}</span>
 </div>
