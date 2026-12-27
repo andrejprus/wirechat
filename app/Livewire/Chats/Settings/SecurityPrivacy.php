@@ -3,18 +3,17 @@
 namespace Wirechat\Wirechat\Livewire\Chats\Settings;
 
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Collection;
 use Livewire\Attributes\Locked;
 use Wirechat\Wirechat\Enums\LastSeenVisibility;
 use Wirechat\Wirechat\Enums\PrivacySetting;
 use Wirechat\Wirechat\Enums\UserSetting;
 use Wirechat\Wirechat\Facades\Wirechat;
-use Wirechat\Wirechat\Helpers\MorphClassResolver;
 use Wirechat\Wirechat\Livewire\Attributes\FlatInput;
 use Wirechat\Wirechat\Services\Presence;
 use Wirechat\Wirechat\Services\Privacy;
 use Wirechat\Wirechat\Services\WirechatSettingsManager;
 use Wirechat\Wirechat\Settings\UserSettings;
+use Wirechat\Wirechat\Support\PrivacyWindow;
 use Wirechat\Wirechat\View\Composers\ComponentViewData;
 
 class SecurityPrivacy extends SettingsPage
@@ -76,7 +75,7 @@ class SecurityPrivacy extends SettingsPage
     {
         abort_unless(is_string($person) && is_bool($allowed) && $this->panel()->hasPresence(), 422);
 
-        $peer = $this->peopleMatching($this->lastSeenSearch)->get($person);
+        $peer = $this->window()->peopleMatching($this->lastSeenSearch)->get($person);
 
         abort_unless($peer !== null, 422);
 
@@ -119,7 +118,7 @@ class SecurityPrivacy extends SettingsPage
         abort_unless(is_string($person) && is_bool($allowed) && $this->privacyList !== ''
             && $this->panel()->hasPrivacySettings(), 422);
 
-        $peer = $this->peopleMatching($this->privacySearch)->get($person);
+        $peer = $this->window()->peopleMatching($this->privacySearch)->get($person);
 
         abort_unless($peer !== null, 422);
 
@@ -137,28 +136,6 @@ class SecurityPrivacy extends SettingsPage
 
         app(Privacy::class)->removeException($this->settingsOwner(), (int) $exception);
         $this->dispatch('wirechat-presence-refresh');
-    }
-
-    /**
-     * What the panel's user search finds, without the user.
-     *
-     * @return Collection<string, Model>
-     */
-    private function peopleMatching(mixed $search): Collection
-    {
-        $needle = is_string($search) ? trim($search) : '';
-
-        if ($needle === '') {
-            return collect();
-        }
-
-        $owner = $this->settingsOwner();
-
-        return collect($this->panel()->searchUsers($needle)->collection)
-            ->map(fn ($resource) => $resource->resource)
-            ->reject(fn (Model $model): bool => $model->is($owner))
-            ->take(10)
-            ->keyBy(fn (Model $model): string => MorphClassResolver::encode($model->getMorphClass()).'.'.$model->getKey());
     }
 
     private function showSettings(UserSettings $settings): void
@@ -198,79 +175,14 @@ class SecurityPrivacy extends SettingsPage
     /** @see ComponentViewData */
     protected function wirechatViewData(array $data): array
     {
-        $hasPresence = $this->panel()->hasPresence();
-        $exceptions = $hasPresence
-            ? app(Presence::class)->exceptions($this->settingsOwner())->load('peer')
-            : collect();
-
         return [
             'appName' => config('app.name', __('wirechat::chat.labels.this_app')),
-            'hasPresence' => $hasPresence,
-            'lastSeenChoices' => array_column(LastSeenVisibility::cases(), 'value'),
-            'lastSeenLists' => [
-                'always' => $exceptions->where('allowed', true),
-                'never' => $exceptions->where('allowed', false),
-            ],
-            'lastSeenResults' => $hasPresence ? $this->names($this->peopleMatching($this->lastSeenSearch)) : collect(),
-            'lastSeenSearching' => is_string($this->lastSeenSearch) && trim($this->lastSeenSearch) !== '',
-            ...$this->privacyViewData(),
+            ...$this->window()->viewData($this->lastSeenVisibility, $this->lastSeenSearch, $this->privacyList, $this->privacySearch),
         ];
     }
 
-    /**
-     * @param  Collection<string, Model>  $people
-     * @return Collection<string, string>
-     */
-    private function names(Collection $people): Collection
+    private function window(): PrivacyWindow
     {
-        return $people->map(fn (Model $model): string => (string) ($model->wirechat_name ?? ''));
-    }
-
-    /** @return array<string, mixed> */
-    private function privacyViewData(): array
-    {
-        $panel = $this->panel();
-
-        if (! $panel->hasPrivacySettings()) {
-            return ['hasPrivacy' => false];
-        }
-
-        $privacy = app(Privacy::class);
-        $owner = $this->settingsOwner();
-        $exceptions = $privacy->exceptions($owner)->load('peer')->groupBy('setting');
-
-        $rules = [];
-        foreach (PrivacySetting::cases() as $setting) {
-            if ($setting === PrivacySetting::VOICE_MESSAGES && ! $panel->hasVoiceMessages() && ! $panel->hasVideoMessages()) {
-                continue;
-            }
-            if ($setting === PrivacySetting::FORWARDS && ! $panel->hasMessageForwarding()) {
-                continue;
-            }
-
-            $list = $exceptions->get($setting->value, collect());
-            $rules[$setting->value] = [
-                'anchor' => match ($setting) {
-                    PrivacySetting::MESSAGES => 'messages',
-                    PrivacySetting::VOICE_MESSAGES => 'voice-messages',
-                    PrivacySetting::GROUPS => 'add-me',
-                    PrivacySetting::PROFILE_PHOTO => 'profile-photo',
-                    PrivacySetting::FORWARDS => 'forwarded-messages',
-                },
-                'audience' => $privacy->audience($owner, $setting)->value,
-                // Telegram has no "nobody" for who may write first.
-                'choices' => $setting === PrivacySetting::MESSAGES ? ['everybody', 'contacts'] : ['everybody', 'contacts', 'nobody'],
-                'always' => $list->where('allowed', true),
-                'never' => $list->where('allowed', false),
-            ];
-        }
-
-        return [
-            'hasPrivacy' => true,
-            'privacyRules' => $rules,
-            'blockedPeople' => $exceptions->get(Privacy::BLOCKED, collect()),
-            'privacyResults' => $this->privacyList === '' ? collect() : $this->names($this->peopleMatching($this->privacySearch)),
-            'privacySearching' => is_string($this->privacySearch) && trim($this->privacySearch) !== '',
-        ];
+        return new PrivacyWindow($this->panel(), $this->settingsOwner());
     }
 }

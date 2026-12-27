@@ -283,6 +283,8 @@ function dialog(closedEvent: 'wireChatModalClosed' | 'chatDrawerClosed' | 'chats
                 const row = setting && [...root.querySelectorAll<HTMLElement>('[data-wc-setting]')]
                     .find(item => item.dataset.wcSetting === setting);
                 if (row) {
+                    // A window with collapsed rows opens the one that was asked for.
+                    row.dispatchEvent(new CustomEvent('wc-setting-focus', { bubbles: true }));
                     row.scrollIntoView({ block: 'nearest', inline: 'nearest' });
                     (row.querySelector<HTMLElement>(this.focusable) ?? row).focus({ preventScroll: true });
                     return;

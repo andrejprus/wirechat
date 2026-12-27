@@ -32,7 +32,7 @@ import { wirechatPins } from './wirechat/pins';
 import { wirechatReactions } from './wirechat/reactions';
 import { wirechatReadInfo } from './wirechat/read-info';
 import { wirechatGlobalSearch, wirechatSearch, wirechatSharedMedia } from './wirechat/search';
-import { wirechatPreferences, wirechatRequestTabs, wirechatSettings } from './wirechat/settings';
+import { wirechatPreferences, wirechatPrivacy, wirechatRequestTabs, wirechatSettings } from './wirechat/settings';
 import { wirechatVideo } from './wirechat/video';
 import { wirechatInfoActions } from './wirechat/info';
 import { ChatWidget, wirechatWidgetShell } from './wirechat/widget';
@@ -80,6 +80,7 @@ register({
     wirechatNotificationPermission,
     wirechatNotifications,
     wirechatPreferences,
+    wirechatPrivacy,
     wirechatQuote,
     wirechatForward,
     wirechatPins,

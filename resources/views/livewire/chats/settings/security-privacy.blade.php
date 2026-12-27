@@ -1,10 +1,17 @@
-<div class="wc-settings-page">
+<div class="wc-settings-page" x-data="wirechatPrivacy" x-on:keydown.escape="closeLayer($event)"
+    x-on:wc-setting-focus="reveal($event)">
     <x-wirechat::settings-header :title="__('wirechat::chats.settings.security_privacy.heading')" :title-id="'wc-title-'.$this->getId()" icon="shield"
         dusk="settings-security-privacy-heading" />
 
     <div class="wc-settings-body space-y-6 pt-2">
         @if ($hasPrivacy)
-            @include('wirechat::livewire.chats.settings.partials.privacy')
+            <div class="wc-settings-group divide-y divide-zinc-100 dark:divide-zinc-800">
+                <x-wirechat::settings-disclosure name="blocked" icon="blocked" :title="__('wirechat::privacy.blocked.heading')"
+                    :value="$blockedCount > 0 ? (string) $blockedCount : __('wirechat::privacy.none')"
+                    :id="$this->wirechatElementId('settings-blocked')" dusk="settings-blocked">
+                    @include('wirechat::livewire.chats.settings.partials.blocked-panel')
+                </x-wirechat::settings-disclosure>
+            </div>
         @else
             <section class="space-y-3 text-left" aria-labelledby="{{ $this->wirechatElementId('settings-security-privacy-groups-heading') }}">
                 <div class="px-3">
@@ -37,9 +44,26 @@
             </section>
         @endif
 
-        @if ($hasPresence)
-            @include('wirechat::livewire.chats.settings.partials.last-seen')
-        @endif
+        @foreach ($privacySections as $section => $rows)
+            <section wire:key="privacy-section-{{ $section }}" aria-labelledby="{{ $this->wirechatElementId('settings-section-'.$section) }}">
+                <h3 id="{{ $this->wirechatElementId('settings-section-'.$section) }}" class="wc-settings-label">
+                    {{ __('wirechat::privacy.sections.'.$section) }}
+                </h3>
+                <div class="wc-settings-group divide-y divide-zinc-100 dark:divide-zinc-800">
+                    @foreach ($rows as $row)
+                        <x-wirechat::settings-disclosure :name="$row['key']" :icon="$row['anchor']" :title="__($row['title'])" :value="$row['value']"
+                            :id="$this->wirechatElementId('settings-'.$row['key'])" wire:key="privacy-row-{{ $row['key'] }}"
+                            :dusk="$row['key'] === 'last-seen' ? 'settings-last-seen' : 'settings-privacy-'.$row['key']">
+                            @if ($row['key'] === 'last-seen')
+                                @include('wirechat::livewire.chats.settings.partials.last-seen-panel')
+                            @else
+                                @include('wirechat::livewire.chats.settings.partials.rule-panel', ['setting' => $row['key'], 'rule' => $privacyRules[$row['key']]])
+                            @endif
+                        </x-wirechat::settings-disclosure>
+                    @endforeach
+                </div>
+            </section>
+        @endforeach
 
         <section class="space-y-3 text-left" aria-labelledby="{{ $this->wirechatElementId('settings-security-privacy-read-receipts-heading') }}">
             <h3 id="{{ $this->wirechatElementId('settings-security-privacy-read-receipts-heading') }}" class="flex items-center gap-2 px-3 text-sm font-semibold" dusk="settings-security-privacy-read-receipts-heading">
@@ -65,5 +89,14 @@
                 </label>
             </div>
         </section>
+    </div>
+
+    <div role="status" class="shrink-0 px-4 text-center text-[13px] font-semibold">
+        <p x-show="notice === 'saved'" style="display: none;" class="py-2 text-emerald-700 dark:text-emerald-400" wire:ignore.self>
+            {{ __('wirechat::privacy.saved') }}
+        </p>
+        <p x-show="notice === 'failed'" style="display: none;" class="py-2 text-red-700 dark:text-red-400" wire:ignore.self>
+            {{ __('wirechat::privacy.save_failed') }}
+        </p>
     </div>
 </div>

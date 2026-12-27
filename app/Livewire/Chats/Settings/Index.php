@@ -40,6 +40,10 @@ class Index extends SettingsPage
             ];
         }
 
+        if ($this->panel()->hasPresence()) {
+            $privacy['last-seen'] = __('wirechat::presence.settings.heading');
+        }
+
         return [
             'profileName' => $name,
             'profileAvatar' => data_get($user, 'wirechat_avatar_url'),
