@@ -33,7 +33,7 @@
                             <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">{{ $receiver?->wirechat_subtitle }}</p>
                         @endif
                     </a>
-                    <div class="-mt-4 px-8 pb-3 [&_span]:text-center">
+                    <div class="-mt-4 px-8 pb-3 [&_span]:text-center [&_span>span]:mx-auto">
                         @include('wirechat::livewire.chat.partials.status')
                     </div>
                 </div>
