@@ -890,4 +890,9 @@ return [
         'info' => 'Info',
         'cancel' => 'Annuleren',
     ],
+
+    'history' => [
+        'latest' => 'Naar de nieuwste berichten',
+        'latest_new' => 'Naar de nieuwste berichten (:count nieuw)',
+    ],
 ];

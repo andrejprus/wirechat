@@ -899,4 +899,9 @@ return [
         'info' => '정보',
         'cancel' => '취소',
     ],
+
+    'history' => [
+        'latest' => '최신 메시지로 이동',
+        'latest_new' => '최신 메시지로 이동(새 메시지 :count개)',
+    ],
 ];

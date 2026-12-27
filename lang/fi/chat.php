@@ -890,4 +890,9 @@ return [
         'info' => 'Tiedot',
         'cancel' => 'Peruuta',
     ],
+
+    'history' => [
+        'latest' => 'Siirry uusimpiin viesteihin',
+        'latest_new' => 'Siirry uusimpiin viesteihin (uusia: :count)',
+    ],
 ];

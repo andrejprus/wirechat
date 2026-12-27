@@ -917,4 +917,9 @@ return [
         'info' => 'Bilgi',
         'cancel' => 'İptal',
     ],
+
+    'history' => [
+        'latest' => 'En son mesajlara git',
+        'latest_new' => 'En son mesajlara git (:count yeni)',
+    ],
 ];

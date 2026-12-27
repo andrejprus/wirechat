@@ -890,4 +890,9 @@ return [
         'info' => 'Info',
         'cancel' => 'Avbryt',
     ],
+
+    'history' => [
+        'latest' => 'Gå till de senaste meddelandena',
+        'latest_new' => 'Gå till de senaste meddelandena (:count nya)',
+    ],
 ];

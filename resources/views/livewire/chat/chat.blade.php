@@ -53,6 +53,7 @@
             @include('wirechat::livewire.chat.partials.reactions-dialog', ['quickReaction' => $this->quickReaction, 'reactionEmojis' => $this->panel()->getReactionEmojis()])
         @endif
         @include('wirechat::livewire.chat.partials.body', [ 'conversation' => $conversation, 'authParticipant' => $authParticipant, 'loadedMessages' => $loadedMessages, 'isPrivate' => $conversation->isPrivate(), 'isGroup' => $conversation->isGroup(), 'receiver' => $receiver])
+        @include('wirechat::livewire.chat.partials.scroll-latest')
         {{-- ---------- --}}
         {{-- -Footer--- --}}
         {{-- ---------- --}}

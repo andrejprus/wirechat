@@ -161,6 +161,10 @@ class Chat extends Component
     #[Locked]
     public ?int $pendingReadId = null;
 
+    /** Unread messages of others while the reader is away from the latest one. */
+    #[Locked]
+    public int $unreadBelow = 0;
+
     #[Locked]
     public ?string $olderCreatedAt = null;
 
@@ -329,6 +333,10 @@ class Chat extends Component
             return;
         }
 
+        if ($this->unreadBelow > 0) {
+            $this->countUnreadBelow();
+        }
+
         // A gallery can have fetched items outside the current Livewire window.
         $this->reportWithdrawals([$id]);
         $this->refreshConversationList();
@@ -359,6 +367,7 @@ class Chat extends Component
         // nothing about the reader's position within that page.
         if ($this->readingHistory || $this->anchorId !== null) {
             $this->syncCanLoadFlags();
+            $this->countUnreadBelow();
             $this->refreshConversationList();
 
             return;
@@ -380,6 +389,7 @@ class Chat extends Component
 
         $this->incomingMessageId = $messageId;
         $this->markLoadedTailRead();
+        $this->countUnreadBelow();
 
         $this->refreshConversationList();
     }
@@ -989,6 +999,7 @@ class Chat extends Component
     private function finishSend(): void
     {
         $this->resetSentDraft();
+        $this->unreadBelow = 0;
         $this->refreshConversationList();
         $this->dispatch('scroll-bottom');
     }
@@ -2202,6 +2213,34 @@ class Chat extends Component
         if (! $this->readingHistory && $this->tailNeedsReceipt()) {
             $this->conversation->markAsRead();
         }
+
+        if (! $this->readingHistory && ! $this->canLoadNewer) {
+            $this->unreadBelow = 0;
+        }
+    }
+
+    /** Only a reader away from the latest message has anything to count. */
+    private function countUnreadBelow(): void
+    {
+        $this->unreadBelow = $this->auth instanceof Model && ($this->readingHistory || $this->canLoadNewer || $this->anchorId !== null)
+            ? $this->conversation->getUnreadCountFor($this->auth)
+            : 0;
+    }
+
+    /**
+     * The button that returns to the latest message from older history. The
+     * browser confirms the read once the latest message is really visible.
+     */
+    public function showLatest(): void
+    {
+        if (! $this->canStillRead()) {
+            return;
+        }
+
+        $this->loadLatestWindow();
+        $this->pendingReadId = $this->tailNeedsReceipt() ? $this->newerId : null;
+        $this->unreadBelow = 0;
+        $this->dispatch('scroll-bottom');
     }
 
     public function acknowledgeVisibleTail(int $id): void
@@ -2512,6 +2551,10 @@ class Chat extends Component
     public function resyncConversation(): void
     {
         $this->refreshConversationContext(! $this->readingHistory && $this->anchorId === null);
+
+        if (! $this->conversationUnavailable) {
+            $this->countUnreadBelow();
+        }
     }
 
     protected function refreshConversationContext(bool $reloadMessages = false): void
@@ -2721,7 +2764,7 @@ class Chat extends Component
             $passive = [
                 '$refresh', '__dispatch', 'syncLiveState', 'resyncConversation',
                 'handleMessageRequestUpdated', 'appendNewMessage', 'removeDeletedMessage',
-                'refreshChangedMessage', 'loadLatestWindow', 'loadMore', 'loadMessages', 'loadOlder', 'loadNewer', 'acknowledgeVisibleTail',
+                'refreshChangedMessage', 'showLatest', 'loadLatestWindow', 'loadMore', 'loadMessages', 'loadOlder', 'loadNewer', 'acknowledgeVisibleTail',
             ];
             abort_unless($entry !== null
                 && array_diff(array_column($entry['calls'] ?? [], 'method'), $passive) === []
@@ -2752,7 +2795,7 @@ class Chat extends Component
             $this->historyRowVersions = $history['rows'];
         }
         $this->readAccessChecked = in_array($method, [
-            'loadOlder', 'loadNewer', 'loadLatestWindow', 'loadMore', 'loadMessages',
+            'loadOlder', 'loadNewer', 'loadLatestWindow', 'showLatest', 'loadMore', 'loadMessages',
             'jumpToMessage', 'resyncConversation', 'syncLiveState',
         ], true) || ($method === '__dispatch' && ($call['params'][0] ?? null) === 'open-attachment');
 

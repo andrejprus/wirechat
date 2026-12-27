@@ -23,6 +23,7 @@ import { wirechatMediaViewer } from './wirechat/media-viewer';
 import { wirechatActivity, wirechatPresence } from './wirechat/presence';
 import { wirechatPlayer } from './wirechat/player';
 import { wirechatRecorder } from './wirechat/recorder';
+import { wirechatScrollLatest } from './wirechat/scroll-latest';
 import { wirechatQuote } from './wirechat/quote';
 import { wirechatForward } from './wirechat/forward';
 import { wirechatPins } from './wirechat/pins';
@@ -60,6 +61,7 @@ register({
     wirechatMediaViewer,
     wirechatActivity,
     wirechatRecorder,
+    wirechatScrollLatest,
     wirechatGroupField,
     wirechatJoinRequests,
     wirechatMemberLimit,

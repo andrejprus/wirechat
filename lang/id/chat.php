@@ -899,4 +899,9 @@ return [
         'info' => 'Info',
         'cancel' => 'Batal',
     ],
+
+    'history' => [
+        'latest' => 'Buka pesan terbaru',
+        'latest_new' => 'Buka pesan terbaru (:count baru)',
+    ],
 ];

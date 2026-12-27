@@ -899,4 +899,9 @@ return [
         'info' => 'Thông tin',
         'cancel' => 'Hủy',
     ],
+
+    'history' => [
+        'latest' => 'Đến tin nhắn mới nhất',
+        'latest_new' => 'Đến tin nhắn mới nhất (:count tin mới)',
+    ],
 ];

@@ -880,4 +880,9 @@ return [
         'info' => 'Informācija',
         'cancel' => 'Atcelt',
     ],
+
+    'history' => [
+        'latest' => 'Uz jaunākajām ziņām',
+        'latest_new' => 'Uz jaunākajām ziņām (jaunas: :count)',
+    ],
 ];

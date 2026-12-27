@@ -880,4 +880,9 @@ return [
         'info' => 'Információ',
         'cancel' => 'Mégse',
     ],
+
+    'history' => [
+        'latest' => 'Ugrás a legújabb üzenetekhez',
+        'latest_new' => 'Ugrás a legújabb üzenetekhez (:count új)',
+    ],
 ];

@@ -899,4 +899,9 @@ return [
         'info' => '信息',
         'cancel' => '取消',
     ],
+
+    'history' => [
+        'latest' => '跳到最新消息',
+        'latest_new' => '跳到最新消息（:count 条新消息）',
+    ],
 ];

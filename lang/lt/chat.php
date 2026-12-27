@@ -931,4 +931,9 @@ return [
         'info' => 'Informacija',
         'cancel' => 'Atšaukti',
     ],
+
+    'history' => [
+        'latest' => 'Pereiti prie naujausių žinučių',
+        'latest_new' => 'Pereiti prie naujausių žinučių (naujų: :count)',
+    ],
 ];

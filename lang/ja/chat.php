@@ -899,4 +899,9 @@ return [
         'info' => '情報',
         'cancel' => 'キャンセル',
     ],
+
+    'history' => [
+        'latest' => '最新のメッセージへ移動',
+        'latest_new' => '最新のメッセージへ移動（新着:count件）',
+    ],
 ];

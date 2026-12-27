@@ -880,4 +880,9 @@ return [
         'info' => 'Informacje',
         'cancel' => 'Anuluj',
     ],
+
+    'history' => [
+        'latest' => 'Przejdź do najnowszych wiadomości',
+        'latest_new' => 'Przejdź do najnowszych wiadomości (nowe: :count)',
+    ],
 ];

@@ -931,4 +931,9 @@ return [
         'info' => 'Info',
         'cancel' => 'Abbrechen',
     ],
+
+    'history' => [
+        'latest' => 'Zu den neuesten Nachrichten',
+        'latest_new' => 'Zu den neuesten Nachrichten (:count neu)',
+    ],
 ];
