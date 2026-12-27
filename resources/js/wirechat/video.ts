@@ -1,5 +1,5 @@
 import { component } from './alpine';
-import { pauseOthers } from './media';
+import { pauseOthers, tryPlay } from './media';
 
 export function wirechatVideo() {
     return component<unknown, { $refs: { player: HTMLVideoElement } }>()({
@@ -23,13 +23,7 @@ export function wirechatVideo() {
                 player.pause();
                 return;
             }
-            try {
-                await player.play();
-            } catch (reason) {
-                // Scrolling out of view or closing the widget can interrupt play().
-                if (!player.isConnected || (reason instanceof DOMException && reason.name === 'AbortError')) return;
-                this.$dispatch('wirechat-toast', { type: 'error', message: error });
-            }
+            await tryPlay(player, () => this.$dispatch('wirechat-toast', { type: 'error', message: error }));
         },
         toggleMute() {
             const player = this.$refs.player;

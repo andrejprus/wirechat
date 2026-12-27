@@ -1,7 +1,9 @@
-import { widgetOwner } from './actions';
+import { onMessagesRemoved, widgetOwner } from './actions';
 import { component, type Stop } from './alpine';
+import { disposer } from './disposer';
 import { pauseOthers } from './media';
 import { addLayer } from './layers';
+import { ask } from './request';
 import { showMessage } from './search';
 
 interface ViewerConfig {
@@ -33,7 +35,7 @@ interface Page {
 
 /** Photos and videos of the chat in a dialog that covers the window. */
 export function wirechatMediaViewer(config: ViewerConfig) {
-    const stops: Stop[] = [];
+    const stops = disposer();
     let active: AbortController | undefined;
     let player: HTMLVideoElement | undefined;
     let loading = false;
@@ -57,14 +59,8 @@ export function wirechatMediaViewer(config: ViewerConfig) {
         }
     }
 
-    async function fetchPage(from: number, direction: 'before' | 'after' | null, signal: AbortSignal) {
-        const query = new URLSearchParams({ from: String(from), timezone: Intl.DateTimeFormat().resolvedOptions().timeZone });
-        if (direction) query.set('direction', direction);
-        const response = await fetch(`${config.url}?${query}`, { signal, credentials: 'same-origin', headers: { Accept: 'application/json' } });
-        if (!response.ok) throw new Error(String(response.status));
-
-        return await response.json() as Page;
-    }
+    const fetchPage = (from: number, direction: 'before' | 'after' | null, signal: AbortSignal) =>
+        ask<Page>(config.url, { from, direction }, signal);
 
     return component<unknown, { $refs: { dialog: HTMLDialogElement; video: HTMLVideoElement } }>()({
         items: [] as Item[],
@@ -78,7 +74,7 @@ export function wirechatMediaViewer(config: ViewerConfig) {
 
         init() {
             const chat = this.$el.parentElement;
-            if (!chat || stops.length) return;
+            if (!chat || stops.size) return;
             const open = (event: Event) => {
                 if (!(event.target instanceof Element)) return;
                 const trigger = event.target.closest<HTMLElement>('[data-wc-view], [data-wc-view-src]');
@@ -95,32 +91,23 @@ export function wirechatMediaViewer(config: ViewerConfig) {
             };
             // The dialog is ignored during morphs. Discard its private cache if
             // this chat loses a message, including during an in-flight page read.
-            const remove = (event: Event) => {
-                if (!active || event.target !== chat) return;
-                const ids = (event as CustomEvent<{ ids: number[] }>).detail.ids;
+            stops.add(onMessagesRemoved(chat, (ids) => {
+                if (!active) return;
                 for (const id of ids) withdrawn.add(id);
                 if (this.items.some(unavailable)) this.close();
                 else if (this.items.length && !loading) withdrawn.clear();
-            };
-            chat.addEventListener('wc-messages-removed', remove);
-            stops.push(() => chat.removeEventListener('wc-messages-removed', remove));
+            }));
             // The info panel of this chat stands outside it.
-            const view = (event: Event) => {
-                const { conversation, id } = (event as CustomEvent<{ conversation: string | number; id: number }>).detail;
-                if (String(conversation) === config.conversation) this.open(Number(id));
-            };
-            window.addEventListener('wc-view-media', view);
-            stops.push(() => window.removeEventListener('wc-view-media', view));
-            chat.addEventListener('click', open);
-            chat.addEventListener('keydown', open);
-            stops.push(() => chat.removeEventListener('click', open), () => chat.removeEventListener('keydown', open));
+            stops.on<CustomEvent<{ conversation: string | number; id: number }>>(window, 'wc-view-media', ({ detail }) => {
+                if (String(detail.conversation) === config.conversation) this.open(Number(detail.id));
+            });
+            stops.on(chat, 'click', open);
+            stops.on(chat, 'keydown', open);
             // No browser menu on any photo or video of the chat: messages show their own.
-            const noBrowserMenu = (event: Event) => {
+            stops.on(chat, 'contextmenu', (event) => {
                 if (event.target instanceof Element && event.target.closest('img, video, [data-wc-media], [data-wc-quote], [data-wc-view], [data-wc-view-src]')
                     && !event.target.closest('input, textarea')) event.preventDefault();
-            };
-            chat.addEventListener('contextmenu', noBrowserMenu);
-            stops.push(() => chat.removeEventListener('contextmenu', noBrowserMenu));
+            });
         },
 
         showInChat() {
@@ -136,7 +123,7 @@ export function wirechatMediaViewer(config: ViewerConfig) {
         },
 
         destroy() {
-            stops.splice(0).forEach(stop => stop());
+            stops.dispose();
             this.close();
         },
 

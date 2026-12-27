@@ -1,4 +1,5 @@
 import { component } from './alpine';
+import { pageLanguage } from './locale';
 
 interface Reader {
     name: string;
@@ -24,7 +25,7 @@ export function wirechatReadInfo() {
             const token = this.$el.closest<HTMLElement>('[data-message-id]')?.dataset.messageToken;
             if (!token) return;
             const text = this.$el.dataset;
-            const locale = document.documentElement.lang || undefined;
+            const locale = pageLanguage();
             const time = (at: Date) => at.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
             const date = (at: Date) => at.toLocaleDateString(locale, { day: 'numeric', month: 'short' });
             const day = (at: Date) => at.toDateString();

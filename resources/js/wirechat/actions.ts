@@ -1,4 +1,4 @@
-import { component, type ChatEvent, type Id } from './alpine';
+import { component, type ChatEvent, type Id, type Stop } from './alpine';
 
 interface OpenDialog {
     component: string;
@@ -17,6 +17,16 @@ export function focusButton(event: MouseEvent, selector = 'button') {
     if (event.detail > 0 && event.target instanceof Element) {
         event.target.closest<HTMLElement>(selector)?.focus({ preventScroll: true });
     }
+}
+
+/** Follows the messages one chat takes away, not those of a chat nested around or in it. */
+export function onMessagesRemoved(chat: Element, removed: (ids: number[]) => void): Stop {
+    const listener = (event: Event) => {
+        if (event.target === chat) removed((event as CustomEvent<{ ids: number[] }>).detail.ids);
+    };
+    chat.addEventListener('wc-messages-removed', listener);
+
+    return () => chat.removeEventListener('wc-messages-removed', listener);
 }
 
 export function scopeChat(event: ChatEvent, widgetId?: string) {

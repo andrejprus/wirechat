@@ -1,7 +1,8 @@
-import { focusButton, openDrawer, widgetOwner } from './actions';
+import { focusButton, onMessagesRemoved, openDrawer, widgetOwner } from './actions';
 import { component, type Stop } from './alpine';
 import { headerOf } from './chat-menu';
-import { ask, latest, showMessage, type Answer, type Found } from './search';
+import { ask, latest } from './request';
+import { showMessage, type Answer, type Found } from './search';
 
 interface Summary {
     counts: Record<string, number>;
@@ -13,13 +14,8 @@ const total = (counts: Record<string, number> | null) => Object.values(counts ??
 /** The chat drops what was removed; so does a list that already holds it. */
 function onRemoved(root: HTMLElement, then: (ids: number[]) => void): Stop | undefined {
     const chat = headerOf(root.dataset.conversation ?? '', root.closest('[data-wc-widget]') ?? document)?.closest('[wire\\:id]');
-    if (!chat) return;
-    const listener = (event: Event) => {
-        if (event.target === chat) then((event as CustomEvent<{ ids: number[] }>).detail.ids);
-    };
-    chat.addEventListener('wc-messages-removed', listener);
 
-    return () => chat.removeEventListener('wc-messages-removed', listener);
+    return chat ? onMessagesRemoved(chat, then) : undefined;
 }
 
 function view(item: Found) {

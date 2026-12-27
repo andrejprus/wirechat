@@ -1,39 +1,38 @@
+import { pageLanguage, timeZone } from './locale';
+
+function build(locale: string | undefined, timeZone: string) {
+    return {
+        time: new Intl.DateTimeFormat(locale, { timeZone, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }),
+        // Date.UTC needs Gregorian years and digits JavaScript can read. Keep these options off the formatters used for display.
+        parts: new Intl.DateTimeFormat(locale, {
+            calendar: 'gregory', numberingSystem: 'latn', timeZone, year: 'numeric', month: '2-digit', day: '2-digit',
+        }),
+        weekday: new Intl.DateTimeFormat(locale, { timeZone, weekday: 'long' }),
+        older: new Intl.DateTimeFormat(locale, { timeZone, day: '2-digit', month: '2-digit', year: 'numeric' }),
+    };
+}
+
+// Building a formatter is costly and the history is localized after every change.
+const built = new Map<string, ReturnType<typeof build>>();
+
+function formatters(locale: string | undefined, zone: string) {
+    const key = `${locale}|${zone}`;
+    let formats = built.get(key);
+    if (!formats) built.set(key, formats = build(locale, zone));
+    return formats;
+}
+
 export function localizeChatTimes(container: HTMLElement): boolean {
     if (!container || !window.Intl?.DateTimeFormat) return false;
 
     try {
-        const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-        if (!timeZone) return false;
+        const zone = timeZone();
+        if (!zone) return false;
 
-        const locale = document.documentElement.lang || undefined;
-        const timeFormatter = new Intl.DateTimeFormat(locale, {
-            timeZone,
-            hour: '2-digit',
-            minute: '2-digit',
-            hourCycle: 'h23',
-        });
-        // Date.UTC needs Gregorian years and digits JavaScript can read. Keep these options off the formatters used for display.
-        const localDateFormatter = new Intl.DateTimeFormat(locale, {
-            calendar: 'gregory',
-            numberingSystem: 'latn',
-            timeZone,
-            year: 'numeric',
-            month: '2-digit',
-            day: '2-digit',
-        });
-        const weekdayFormatter = new Intl.DateTimeFormat(locale, {
-            timeZone,
-            weekday: 'long',
-        });
-        const olderDateFormatter = new Intl.DateTimeFormat(locale, {
-            timeZone,
-            day: '2-digit',
-            month: '2-digit',
-            year: 'numeric',
-        });
+        const formats = formatters(pageLanguage(), zone);
         const localCalendarDayNumber = (date: Date) => {
             const parts = Object.fromEntries(
-                localDateFormatter.formatToParts(date).map(({ type, value }) => [type, value]),
+                formats.parts.formatToParts(date).map(({ type, value }) => [type, value]),
             );
 
             // Use local Gregorian parts as a UTC day number. DST days can be 23 or 25 hours.
@@ -55,7 +54,7 @@ export function localizeChatTimes(container: HTMLElement): boolean {
             .filter(element => element.dataset.wirechatTimestamp !== '')
             .map(element => ({
                 element,
-                formattedTime: timeFormatter.format(new Date(element.dataset.wirechatTimestamp ?? '')),
+                formattedTime: formats.time.format(new Date(element.dataset.wirechatTimestamp ?? '')),
             }));
 
         const todayDayNumber = localCalendarDayNumber(new Date());
@@ -78,8 +77,8 @@ export function localizeChatTimes(container: HTMLElement): boolean {
                     label = container.dataset.messageYesterday;
                 } else if (daysAgo !== 0) {
                     label = daysAgo > 1 && daysAgo <= 7
-                        ? weekdayFormatter.format(date)
-                        : olderDateFormatter.format(date);
+                        ? formats.weekday.format(date)
+                        : formats.older.format(date);
                 }
 
                 if (label !== undefined && element.textContent !== label) element.textContent = label;

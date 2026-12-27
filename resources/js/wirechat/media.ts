@@ -12,3 +12,17 @@ export function pauseOthers(current: unknown) {
         if (media !== current && !loop) media.pause();
     }
 }
+
+/**
+ * Plays, and reports only a real failure: scrolling away or closing the widget
+ * can interrupt play().
+ */
+export async function tryPlay(media: HTMLMediaElement, failed: () => void): Promise<boolean> {
+    try {
+        await media.play();
+        return true;
+    } catch (reason) {
+        if (media.isConnected && !(reason instanceof DOMException && reason.name === 'AbortError')) failed();
+        return false;
+    }
+}

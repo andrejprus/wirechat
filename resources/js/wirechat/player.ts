@@ -1,5 +1,6 @@
-import { component, type Stop } from './alpine';
-import { clock, pauseOthers } from './media';
+import { component } from './alpine';
+import { disposer } from './disposer';
+import { clock, pauseOthers, tryPlay } from './media';
 import { keepPlace } from './resume';
 
 const RATES = [1, 1.5, 2];
@@ -49,10 +50,12 @@ function pattern(seed: string) {
     });
 }
 
+/** Null keeps the pattern: the file is too large or cannot be decoded. Rejects when it could not be fetched. */
 async function measure(src: string): Promise<number[] | null> {
+    const response = await fetch(src, { credentials: 'same-origin' });
+    if (!response.ok) throw new Error(String(response.status));
     try {
-        const response = await fetch(src, { credentials: 'same-origin' });
-        if (!response.ok || Number(response.headers.get('content-length') ?? 0) > DECODE_LIMIT) return null;
+        if (Number(response.headers.get('content-length') ?? 0) > DECODE_LIMIT) return null;
         const data = await response.arrayBuffer();
         if (data.byteLength > DECODE_LIMIT) return null;
         const audio = await new window.OfflineAudioContext(1, 1, 44100).decodeAudioData(data);
@@ -76,7 +79,7 @@ async function measure(src: string): Promise<number[] | null> {
  * viewer. The browser's controls are never shown.
  */
 export function wirechatPlayer() {
-    const stops: Stop[] = [];
+    const stops = disposer();
     let hide: number | undefined;
     let bars: HTMLElement[] = [];
     let pointer = 'mouse';
@@ -84,11 +87,6 @@ export function wirechatPlayer() {
     let root: HTMLElement | undefined;
     let message: string | undefined;
     const place = keepPlace(() => root?.closest<HTMLElement>('[data-wc-resume-scope]')?.dataset.wcResumeScope);
-
-    const listen = (target: EventTarget, type: string, handler: (event: Event) => void) => {
-        target.addEventListener(type, handler);
-        stops.push(() => target.removeEventListener(type, handler));
-    };
 
     return component<unknown, { $refs: { media?: HTMLMediaElement; video?: HTMLVideoElement; wave?: HTMLElement } }>()({
         playing: false,
@@ -113,7 +111,7 @@ export function wirechatPlayer() {
             this.rate = storedRate();
             const follow = (rate: number) => { this.rate = rate; };
             speeds.add(follow);
-            stops.push(() => speeds.delete(follow));
+            stops.add(() => speeds.delete(follow));
             const media = this.element();
             // A video shared with the viewer is not inside this component: listen here.
             if (media && this.$el.dataset?.wcAttach !== undefined) this.attach(media);
@@ -130,31 +128,31 @@ export function wirechatPlayer() {
             } else if (wave) this.draw(pattern(media?.dataset.wcMediaSrc ?? ''));
         },
         destroy() {
-            stops.splice(0).forEach(stop => stop());
+            stops.dispose();
             window.clearTimeout(hide);
             this.element()?.pause();
         },
         attach(media: HTMLMediaElement) {
-            listen(media, 'play', () => { this.onPlay(); this.wake(); });
-            listen(media, 'pause', () => { this.onPause(); this.wake(); place.save(media, true); });
-            listen(media, 'timeupdate', () => { this.onTime(); place.save(media); });
-            listen(media, 'loadedmetadata', () => place.restore(media));
-            listen(media, 'progress', () => this.onProgress());
-            listen(media, 'loadedmetadata', () => this.onMetadata());
-            listen(media, 'durationchange', () => this.onMetadata());
-            listen(media, 'volumechange', () => this.onVolume());
-            listen(media, 'error', () => { if (media.getAttribute('src')) this.failed = true; });
-            listen(media, 'emptied', () => {
+            stops.on(media, 'play', () => { this.onPlay(); this.wake(); });
+            stops.on(media, 'pause', () => { this.onPause(); this.wake(); place.save(media, true); });
+            stops.on(media, 'timeupdate', () => { this.onTime(); place.save(media); });
+            stops.on(media, 'loadedmetadata', () => place.restore(media));
+            stops.on(media, 'progress', () => this.onProgress());
+            stops.on(media, 'loadedmetadata', () => this.onMetadata());
+            stops.on(media, 'durationchange', () => this.onMetadata());
+            stops.on(media, 'volumechange', () => this.onVolume());
+            stops.on(media, 'error', () => { if (media.getAttribute('src')) this.failed = true; });
+            stops.on(media, 'emptied', () => {
                 this.playing = this.failed = false;
                 this.time = this.length = this.buffered = 0;
                 this.wake();
             });
             const surface = this.$el.closest('dialog');
             if (surface) {
-                listen(surface, 'keydown', event => this.shortcut(event as KeyboardEvent));
-                listen(surface, 'pointerdown', event => { pointer = (event as PointerEvent).pointerType; });
+                stops.on<KeyboardEvent>(surface, 'keydown', event => this.shortcut(event));
+                stops.on<PointerEvent>(surface, 'pointerdown', event => { pointer = event.pointerType; });
                 // A finger that jitters while tapping is not a mouse looking for the controls.
-                listen(surface, 'pointermove', event => { if ((event as PointerEvent).pointerType !== 'touch') this.wake(); });
+                stops.on<PointerEvent>(surface, 'pointermove', event => { if (event.pointerType !== 'touch') this.wake(); });
             }
         },
         onMetadata() {
@@ -229,13 +227,7 @@ export function wirechatPlayer() {
             media.loop = false;
             media.currentTime = 0;
             pauseOthers(media);
-            try {
-                await media.play();
-                this.onPlay();
-            } catch (reason) {
-                if (!media.isConnected || (reason instanceof DOMException && reason.name === 'AbortError')) return;
-                this.failed = true;
-            }
+            if (await tryPlay(media, () => { this.failed = true; })) this.onPlay();
         },
         onNoteEnded() {
             this.onPause();
@@ -265,13 +257,7 @@ export function wirechatPlayer() {
                 media.pause();
                 return;
             }
-            try {
-                await media.play();
-            } catch (reason) {
-                // Scrolling away or closing the widget can interrupt play().
-                if (!media.isConnected || (reason instanceof DOMException && reason.name === 'AbortError')) return;
-                this.failed = true;
-            }
+            await tryPlay(media, () => { this.failed = true; });
         },
         /** On touch a tap shows or hides the controls; a click plays or pauses. */
         tap() {
@@ -385,7 +371,12 @@ export function wirechatPlayer() {
             const src = media?.currentSrc || media?.getAttribute('src') || media?.dataset.wcMediaSrc;
             if (!src || !this.$refs.wave || typeof window.OfflineAudioContext !== 'function') return;
             let wave = waves.get(src);
-            if (!wave) waves.set(src, wave = measure(src));
+            if (!wave) {
+                waves.set(src, wave = measure(src).catch(() => {
+                    waves.delete(src);
+                    return null;
+                }));
+            }
             const peaks = await wave;
             if (peaks && this.$el.isConnected) this.draw(peaks);
         },

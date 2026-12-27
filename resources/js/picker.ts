@@ -1,4 +1,6 @@
 import { component } from './wirechat/alpine';
+import { timeZone } from './wirechat/locale';
+import { getJson } from './wirechat/request';
 
 interface Option {
     value: string;
@@ -75,7 +77,7 @@ export function appPicker() {
 
         get placeholder(): string {
             const detect = this.$root.dataset.detect;
-            if (detect) return `${detect} (${Intl.DateTimeFormat().resolvedOptions().timeZone})`;
+            if (detect) return `${detect} (${timeZone()})`;
             return this.multi && !this.tags.length ? (this.$refs.input?.dataset.hint ?? '') : '';
         },
 
@@ -181,14 +183,16 @@ export function appPicker() {
             if (this.field === 'city') url.searchParams.set('country', this.$wire.details.country_code ?? '');
             if (loaded === url.href) return;
             loaded = url.href;
+            let list: Option[] | null = null;
             try {
-                const response = await fetch(url, { headers: { Accept: 'application/json' } });
-                if (!response.ok) throw new Error(String(response.status));
-                options = await response.json() as Option[];
+                list = await getJson<Option[]>(url);
             } catch {
-                options = null;
-                loaded = '';
+                // Asked for again the next time the list is opened.
             }
+            // A list of the country chosen before must not replace the newer one.
+            if (loaded !== url.href) return;
+            options = list;
+            if (!list) loaded = '';
             this.revision++;
             this.reveal();
             // A choice typed before the list arrived is ready for Enter.

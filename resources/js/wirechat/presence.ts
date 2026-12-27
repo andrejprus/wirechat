@@ -1,4 +1,6 @@
 import { component, type Stop } from './alpine';
+import { disposer } from './disposer';
+import { timeZone } from './locale';
 
 interface PresenceConfig {
     beat: string;
@@ -66,7 +68,7 @@ class Hub {
     #typing = new Map<string, Map<string, Actor>>();
     #seen = new Map<string, number>();
     #asked = new Set<string>();
-    #stops: Stop[] = [];
+    readonly #stops = disposer();
     #unsubscribe: Stop | undefined;
     #timer: number | undefined;
     #soon: number | undefined;
@@ -93,7 +95,12 @@ class Hub {
         if (hub.#config.channel !== config.channel) hub.#stopListening();
         hub.#config = config;
         clearTimeout(hub.#teardown);
-        if (hub.#references++ === 0 && hub.#stops.length === 0) hub.#start();
+        if (hub.#references++ === 0) {
+            // Returning before the teardown: the answer that was on its way has
+            // been dropped, and with it the next beat.
+            if (hub.#stops.size === 0) hub.#start();
+            else hub.#beatSoon();
+        }
         if (config.channel && !hub.#unsubscribe) hub.#subscribe(config.channel);
         hub.#schedulePaint();
 
@@ -101,7 +108,7 @@ class Hub {
     }
 
     release() {
-        if (!this.#stops.length) return;
+        if (!this.#stops.size) return;
         if (--this.#references > 0) return;
         this.#heartbeat++;
         this.#asked.clear();
@@ -112,21 +119,20 @@ class Hub {
 
     send(conversation: string, action: string) {
         // In order, so that a late "typing" never follows its "cancel".
-        if (!this.#config.channel || !this.#stops.length) return;
-        this.#outbox = this.#outbox.then(() => this.#config.channel && this.#stops.length
+        if (!this.#config.channel || !this.#stops.size) return;
+        this.#outbox = this.#outbox.then(() => this.#config.channel && this.#stops.size
             ? this.#post(this.#config.typing, { conversation, action }) : undefined).catch(() => {});
     }
 
     #start() {
-        this.#listen(document, 'visibilitychange', () => document.hidden ? this.#leave() : this.#beat());
-        this.#listen(window, 'pagehide', () => this.#leave());
-        this.#listen(window, 'pageshow', () => this.#beatSoon());
-        this.#listen(window, 'wirechat-presence-refresh', () => this.#beatSoon());
-        this.#listen(window, 'wc-panel-denied', event => {
-            const detail = (event as CustomEvent).detail;
+        this.#stops.on(document, 'visibilitychange', () => document.hidden ? this.#leave() : this.#beat());
+        this.#stops.on(window, 'pagehide', () => this.#leave());
+        this.#stops.on(window, 'pageshow', () => this.#beatSoon());
+        this.#stops.on(window, 'wirechat-presence-refresh', () => this.#beatSoon());
+        this.#stops.on<CustomEvent<{ panel: string; viewer: string } | null>>(window, 'wc-panel-denied', ({ detail }) => {
             if (detail && this.#scope === `${detail.panel}:${detail.viewer}`) this.#stop(false);
         });
-        this.#listen(document, 'submit', event => {
+        this.#stops.on(document, 'submit', event => {
             // The logout response invalidates the session before pagehide fires.
             if (!event.defaultPrevented && event.target instanceof HTMLFormElement
                 && event.target.hasAttribute('data-wc-sign-out')) this.#stop(false);
@@ -138,7 +144,7 @@ class Hub {
             if (relevant) this.#schedulePaint();
         });
         observer.observe(document.documentElement, { childList: true, subtree: true });
-        this.#stops.push(() => observer.disconnect());
+        this.#stops.add(() => observer.disconnect());
 
         this.#beatSoon();
     }
@@ -177,7 +183,7 @@ class Hub {
     }
 
     #stop(reportAway = true) {
-        if (!this.#stops.length) return;
+        if (!this.#stops.size) return;
         if (!reportAway) this.#active = false;
         this.#leave();
         clearTimeout(this.#teardown);
@@ -188,8 +194,7 @@ class Hub {
         this.#stopListening();
         this.#statuses.clear();
         this.#paint();
-        this.#stops.forEach(stop => stop());
-        this.#stops = [];
+        this.#stops.dispose();
         hubs.delete(this.#scope);
     }
 
@@ -202,11 +207,6 @@ class Hub {
         const ids = this.#targets('[data-wc-status], [data-wc-online], [data-wc-tick]')
             .map(element => element.dataset.wcStatus || element.dataset.wcOnline || element.dataset.wcTick || '').filter(Boolean);
         return [...new Set(ids)].slice(0, 200);
-    }
-
-    #listen(target: EventTarget, type: string, listener: EventListener) {
-        target.addEventListener(type, listener);
-        this.#stops.push(() => target.removeEventListener(type, listener));
     }
 
     #post(url: string, body: object) {
@@ -237,7 +237,7 @@ class Hub {
 
     async #beat() {
         clearTimeout(this.#timer);
-        if (document.hidden || !this.#references || !this.#stops.length) return;
+        if (document.hidden || !this.#references || !this.#stops.size) return;
 
         // A later poll can observe a revocation while this one is still in flight.
         const request = ++this.#heartbeat;
@@ -251,7 +251,7 @@ class Hub {
                 tab: this.#tab,
                 state: 'active',
                 watch,
-                timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+                timezone: timeZone(),
             });
             const result = response.ok
                 ? await response.json() as { statuses: Record<string, Status>; receipts?: Record<string, Receipt> } : null;
@@ -272,7 +272,7 @@ class Hub {
         this.#paint();
 
         clearTimeout(this.#timer);
-        if (!document.hidden && this.#stops.length > 0) this.#timer = window.setTimeout(() => this.#beat(), wait);
+        if (!document.hidden && this.#stops.size > 0) this.#timer = window.setTimeout(() => this.#beat(), wait);
     }
 
     #leave() {
@@ -284,7 +284,7 @@ class Hub {
     }
 
     #typed(payload: TypingPayload) {
-        if (!this.#references || !this.#stops.length || !payload) return;
+        if (!this.#references || !this.#stops.size || !payload) return;
         const { conversation_id: conversation, actor, action, at, name } = payload;
         if (typeof conversation !== 'string' || !conversation || typeof actor !== 'string' || !actor
             || typeof name !== 'string' || !Number.isSafeInteger(at) || at <= 0
@@ -395,7 +395,7 @@ export function wirechatActivity(conversation: string) {
     let idle: number | undefined;
     let sentAt = 0;
     let media = 'photo';
-    const stops: Stop[] = [];
+    const stops = disposer();
 
     function set(action: string | null) {
         clearTimeout(idle);
@@ -428,7 +428,7 @@ export function wirechatActivity(conversation: string) {
 
     return component<unknown, ComposerScope>()({
         init() {
-            if (stops.length) return;
+            if (stops.size) return;
             // The chat root owns polling and subscriptions. Attaching the
             // composer must not acquire a second copy of the configuration.
             const scope = scopeOf(this.$el);
@@ -436,10 +436,8 @@ export function wirechatActivity(conversation: string) {
             const composer = this.$el.closest('[data-wc-composer]');
             if (!hub || !composer) return;
 
-            const listen = (type: string, listener: (event: Event) => void) => {
-                composer.addEventListener(type, listener, true);
-                stops.push(() => composer.removeEventListener(type, listener, true));
-            };
+            const listen = <E extends Event>(type: string, listener: (event: E) => void) =>
+                stops.on(composer, type, listener, { capture: true });
             const message = (event: Event) => event.target instanceof HTMLTextAreaElement && event.target.name === 'message'
                 ? event.target : null;
 
@@ -456,7 +454,7 @@ export function wirechatActivity(conversation: string) {
             listen('change', event => {
                 if (event.target instanceof HTMLInputElement && event.target.type === 'file') chosen(event.target.files);
             });
-            listen('wc-drop', event => chosen((event as CustomEvent<{ files: File[] }>).detail.files));
+            listen<CustomEvent<{ files: File[] }>>('wc-drop', event => chosen(event.detail.files));
         },
 
         /** Runs again whenever the recorder, an upload or sending changes. */
@@ -476,7 +474,7 @@ export function wirechatActivity(conversation: string) {
 
         destroy() {
             set(null);
-            stops.splice(0).forEach(stop => stop());
+            stops.dispose();
             hub = undefined;
         },
     });

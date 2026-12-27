@@ -1,6 +1,9 @@
+import { onMessagesRemoved } from './actions';
 import { component, type Id, type Stop } from './alpine';
 import { iso } from './calendar';
 import { addLayer } from './layers';
+import { pageLanguage } from './locale';
+import { ask, latest, type Params } from './request';
 
 /** A piece of a text; "hit" is what was searched for. */
 export interface Part {
@@ -55,11 +58,8 @@ interface Days {
     first?: string | null;
 }
 
-type Params = Record<string, Id | null | undefined>;
-
 const JUMP = 'wirechat-jump';
 
-const zone = () => Intl.DateTimeFormat().resolvedOptions().timeZone;
 const monthOf = (at: Date) => iso(at).slice(0, 7);
 
 /** The first and last day of a quick choice, in the calendar of the reader. */
@@ -71,17 +71,6 @@ export function presetRange(name: string, now = new Date()): [string, string] {
     if (name === 'month') return [iso(new Date(now.getFullYear(), now.getMonth(), 1)), before(0)];
 
     return [before(0), before(0)];
-}
-
-export async function ask<T>(url: string, params: Params, signal: AbortSignal): Promise<T> {
-    const query = new URLSearchParams({ timezone: zone() });
-    for (const [key, value] of Object.entries(params)) {
-        if (value !== null && value !== undefined && value !== '') query.set(key, String(value));
-    }
-    const response = await fetch(`${url}?${query}`, { signal, credentials: 'same-origin', headers: { Accept: 'application/json' } });
-    if (!response.ok) throw new Error(String(response.status));
-
-    return await response.json() as T;
 }
 
 /**
@@ -109,24 +98,6 @@ export function takeJump(conversation: Id): number | undefined {
     }
 }
 
-// The newest request wins; an older answer is dropped.
-export function latest() {
-    let active: AbortController | undefined;
-
-    return {
-        next() {
-            active?.abort();
-            active = new AbortController();
-
-            return active.signal;
-        },
-        stop() {
-            active?.abort();
-        },
-    };
-}
-
-/** What both searches add to their own state: results, paging, keys and dates. */
 // What the search shows ends inside its chat, which in a widget is shorter than the window.
 function fitToChat(root: HTMLElement): Stop | undefined {
     const chat = root.closest?.<HTMLElement>('[data-wc-chat-root]');
@@ -143,6 +114,13 @@ function fitToChat(root: HTMLElement): Stop | undefined {
     return () => observer.disconnect();
 }
 
+const componentOf = (element: Element) => element.closest('[wire\\:id]');
+
+/** A page can hold several chats and lists: only the events of this one count. */
+const fromSame = (root: Element, event: Event) =>
+    (event.target instanceof Element ? componentOf(event.target) : null) === componentOf(root);
+
+/** What both searches add to their own state: results, paging, keys and dates. */
 function finder() {
     const results = latest();
     const marks = latest();
@@ -357,7 +335,7 @@ function finder() {
             void this.loadDays();
         },
         dateText(this: State): string {
-            const format = (date: string) => new Date(date + 'T00:00').toLocaleDateString(document.documentElement.lang || undefined, { dateStyle: 'medium' });
+            const format = (date: string) => new Date(date + 'T00:00').toLocaleDateString(pageLanguage(), { dateStyle: 'medium' });
             if (!this.since && !this.until) return '';
             if (this.since === this.until) return format(this.since);
 
@@ -394,13 +372,10 @@ export function wirechatSearch() {
             sized = fitToChat(this.$root);
             const chat = this.$root.closest?.('[wire\\:id]');
             if (!chat) return;
-            const listener = (event: Event) => {
-                if (event.target !== chat) return;
-                this.removed((event as CustomEvent<{ ids: number[] }>).detail.ids);
+            stop = onMessagesRemoved(chat, (ids) => {
+                this.removed(ids);
                 this.index = Math.min(this.index, Math.max(0, this.items.length - 1));
-            };
-            chat.addEventListener('wc-messages-removed', listener);
-            stop = () => chat.removeEventListener('wc-messages-removed', listener);
+            });
         },
         destroy() {
             this.stopFinding();
@@ -418,11 +393,8 @@ export function wirechatSearch() {
             this.listed = true;
             this.calendar = false;
         },
-        // A page can hold several chats: only the events of this one count.
         mine(event: Event): boolean {
-            const from = event.target instanceof Element ? event.target.closest('[wire\\:id]') : null;
-
-            return from === this.$root.closest('[wire\\:id]');
+            return fromSame(this.$root, event);
         },
         requested(event: Event) {
             if (this.mine(event)) this.show();
@@ -582,8 +554,7 @@ export function wirechatGlobalSearch() {
         },
         // Only the button of this list: a page can hold a full list and a widget.
         requested(event: CustomEvent<{ q: string }>) {
-            const from = event.target instanceof Element ? event.target.closest('[wire\\:id]') : null;
-            if (from === this.$root.closest('[wire\\:id]')) this.show(event.detail.q);
+            if (fromSame(this.$root, event)) this.show(event.detail.q);
         },
         show(query: string) {
             const dialog = this.$refs.dialog as HTMLDialogElement;

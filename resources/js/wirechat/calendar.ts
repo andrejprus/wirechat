@@ -1,4 +1,5 @@
 import { component } from './alpine';
+import { pageLanguage } from './locale';
 
 interface Options {
     /** 'YYYY-MM' to show; without it the month follows the picked day. */
@@ -42,10 +43,9 @@ const shiftMonth = (date: string, delta: number) => {
 
     return iso(new Date(last.getFullYear(), last.getMonth(), Math.min(at.getDate(), last.getDate())));
 };
-const language = () => document.documentElement.lang || undefined;
 /** 0 for Sunday. */
 function firstWeekday(): number {
-    const tag = language() ?? navigator.language;
+    const tag = pageLanguage() ?? navigator.language;
     try {
         const locale = new Intl.Locale(tag) as Intl.Locale & { weekInfo?: { firstDay: number }; getWeekInfo?: () => { firstDay: number } };
         const info = locale.getWeekInfo?.() ?? locale.weekInfo;
@@ -105,16 +105,19 @@ export function wirechatCalendar() {
             }
         },
         get title(): string {
-            return parse(this.viewMonth).toLocaleDateString(language(), { month: 'long', year: 'numeric' });
+            return parse(this.viewMonth).toLocaleDateString(pageLanguage(), { month: 'long', year: 'numeric' });
         },
         get weekdays(): { short: string; long: string }[] {
             const first = firstWeekday();
 
             // 2023-01-01 was a Sunday.
+            const short = new Intl.DateTimeFormat(pageLanguage(), { weekday: 'narrow' });
+            const long = new Intl.DateTimeFormat(pageLanguage(), { weekday: 'long' });
+
             return Array.from({ length: 7 }, (_, index) => {
                 const day = new Date(2023, 0, 1 + ((first + index) % 7));
 
-                return { short: day.toLocaleDateString(language(), { weekday: 'narrow' }), long: day.toLocaleDateString(language(), { weekday: 'long' }) };
+                return { short: short.format(day), long: long.format(day) };
             });
         },
         get selectedMonth(): string {
@@ -124,10 +127,9 @@ export function wirechatCalendar() {
             return this.viewMonth.slice(0, 4);
         },
         get months(): { value: string; name: string }[] {
-            return Array.from({ length: 12 }, (_, month) => ({
-                value: pad(month + 1),
-                name: new Date(2023, month, 1).toLocaleDateString(language(), { month: 'long' }),
-            }));
+            const name = new Intl.DateTimeFormat(pageLanguage(), { month: 'long' });
+
+            return Array.from({ length: 12 }, (_, month) => ({ value: pad(month + 1), name: name.format(new Date(2023, month, 1)) }));
         },
         get years(): string[] {
             const shown = Number(this.selectedYear);
@@ -147,6 +149,8 @@ export function wirechatCalendar() {
             const marked = new Set(this.dots ?? []);
             const since = this.ranged ? this.anchor || this.spanStart : this.picked;
             const until = this.ranged ? (this.anchor ? '' : this.spanEnd) : '';
+            // One formatter for the whole month, not one for each day.
+            const full = new Intl.DateTimeFormat(pageLanguage(), { dateStyle: 'full' });
 
             return [
                 ...Array<null>(blanks).fill(null),
@@ -155,7 +159,7 @@ export function wirechatCalendar() {
 
                     return {
                         day: index + 1, date,
-                        label: parse(date).toLocaleDateString(language(), { dateStyle: 'full' }),
+                        label: full.format(parse(date)),
                         active: this.enabled(date),
                         marked: marked.has(date),
                         chosen: date === since || date === until,
