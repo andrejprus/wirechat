@@ -3,7 +3,8 @@
     {{ __('wirechat::privacy.'.$setting.'.description') }}
 </p>
 <x-wirechat::settings-audience :choices="$rule['choices']" :selected="$rule['audience']" method="setPrivacyAudience" :setting="$setting"
-    :dusk="'settings-privacy-'.$setting" :labelledby="$this->wirechatElementId('settings-'.$setting.'-description')" />
+    :dusk="'settings-privacy-'.$setting" :labelledby="$this->wirechatElementId('settings-'.$setting).'-title'"
+    :describedby="$this->wirechatElementId('settings-'.$setting.'-description')" />
 <x-wirechat::settings-exceptions :heading="__('wirechat::privacy.always_allow')" icon="always" :exceptions="$rule['always']"
     method="removePrivacyException" wire:key="privacy-{{ $setting }}-always" />
 <x-wirechat::settings-exceptions :heading="__('wirechat::privacy.never_allow')" icon="never" :exceptions="$rule['never']"

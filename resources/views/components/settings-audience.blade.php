@@ -2,9 +2,9 @@
     Who is let through: one radio per choice. The arrow keys move between them,
     Enter or Space saves. Without a setting, the method takes the choice alone.
 --}}
-@props(['choices', 'selected', 'method', 'dusk', 'labelledby', 'setting' => null])
+@props(['choices', 'selected', 'method', 'dusk', 'labelledby', 'describedby', 'setting' => null])
 
-<div role="radiogroup" aria-labelledby="{{ $labelledby }}" x-on:keydown="moveChoice($event)">
+<div role="radiogroup" aria-labelledby="{{ $labelledby }}" aria-describedby="{{ $describedby }}" x-on:keydown="moveChoice($event)">
     @foreach ($choices as $choice)
         <button type="button" role="radio" aria-checked="{{ $selected === $choice ? 'true' : 'false' }}"
             tabindex="{{ $selected === $choice || ($loop->first && ! in_array($selected, $choices, true)) ? 0 : -1 }}"

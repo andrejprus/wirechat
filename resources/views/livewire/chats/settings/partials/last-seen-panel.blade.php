@@ -3,7 +3,8 @@
     {{ __('wirechat::presence.settings.description') }}
 </p>
 <x-wirechat::settings-audience :choices="$lastSeenChoices" :selected="$lastSeenVisibility" method="setLastSeenVisibility"
-    dusk="settings-last-seen" :labelledby="$this->wirechatElementId('settings-last-seen-description')" />
+    dusk="settings-last-seen" :labelledby="$this->wirechatElementId('settings-last-seen').'-title'"
+    :describedby="$this->wirechatElementId('settings-last-seen-description')" />
 <x-wirechat::settings-exceptions :heading="__('wirechat::presence.settings.always')" icon="always" :exceptions="$lastSeenLists['always']"
     method="removeLastSeenException" wire:key="last-seen-always" />
 <x-wirechat::settings-exceptions :heading="__('wirechat::presence.settings.never')" icon="never" :exceptions="$lastSeenLists['never']"

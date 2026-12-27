@@ -18,7 +18,7 @@
             <x-wirechat::settings-icon :name="$icon" />
         </span>
         <span class="min-w-0 flex-1 wrap-anywhere">
-            {{ $title }}
+            <span id="{{ $id }}-title">{{ $title }}</span>
             <small data-wc-value>{{ $value }}</small>
         </span>
         <span class="shrink-0 text-zinc-400 transition-transform motion-reduce:transition-none" wire:ignore.self

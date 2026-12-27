@@ -41,6 +41,8 @@ export function wirechatPrivacy() {
                 onError(({ response, preventDefault }) => {
                     // Lost access is handled for the whole panel.
                     if ([401, 403, 404, 419].includes(response.status)) return;
+                    // A published earlier window has no notice: leave Livewire's own.
+                    if (!this.$root.querySelector('[data-wc-notice]')) return;
                     preventDefault();
                     this.announce('failed');
                 });
@@ -62,11 +64,27 @@ export function wirechatPrivacy() {
         toggle(name: string) {
             this.opened = this.opened === name ? '' : name;
             this.picking = '';
+            if (this.opened) this.keepInView(this.opened);
         },
         // A search result of the settings window leads to this row.
         reveal(event: Event) {
             const row = event.target instanceof HTMLElement ? event.target.closest<HTMLElement>('[data-wc-screen]') : null;
-            if (row?.dataset.wcScreen) this.opened = row.dataset.wcScreen;
+            if (!row?.dataset.wcScreen) return;
+            this.opened = row.dataset.wcScreen;
+            this.keepInView(this.opened);
+        },
+        // Closing the panel above moves the opened row, and its own panel may
+        // start below the fold. Only the window scrolls, never the host page.
+        keepInView(name: string) {
+            this.$nextTick(() => requestAnimationFrame(() => {
+                const row = this.$root.querySelector<HTMLElement>('[data-wc-screen="' + name + '"]');
+                const body = row?.closest<HTMLElement>('.wc-settings-body');
+                if (!row || !body) return;
+                const top = row.getBoundingClientRect().top - body.getBoundingClientRect().top;
+                const below = top + row.offsetHeight - body.clientHeight;
+                if (top < 0) body.scrollTop += top;
+                else if (below > 0) body.scrollTop += Math.min(top, below);
+            }));
         },
         openPicker(name: string) {
             this.picking = name;

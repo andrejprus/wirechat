@@ -91,7 +91,7 @@
         </section>
     </div>
 
-    <div role="status" class="shrink-0 px-4 text-center text-[13px] font-semibold">
+    <div role="status" data-wc-notice class="shrink-0 px-4 text-center text-[13px] font-semibold">
         <p x-show="notice === 'saved'" style="display: none;" class="py-2 text-emerald-700 dark:text-emerald-400" wire:ignore.self>
             {{ __('wirechat::privacy.saved') }}
         </p>
