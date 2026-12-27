@@ -3,7 +3,7 @@
 
 <button
     type="button"
-    {{ $attributes->class('relative h-6 w-11 shrink-0 rounded-full bg-zinc-300 transition disabled:cursor-not-allowed dark:bg-zinc-700') }}
+    {{ $attributes->class('wc-switch relative h-6 w-11 shrink-0 rounded-full bg-zinc-300 transition disabled:cursor-not-allowed dark:bg-zinc-700') }}
     @style(['background-color: var(--wc-brand-primary)' => $on])
     aria-pressed="{{ $on ? 'true' : 'false' }}"
 >

@@ -17,7 +17,7 @@
 
                 <header>
 
-                    <div class="flex gap-10 w-full">
+                    <div class="flex w-full items-center gap-4">
 
                         @if ($photoIsUpload)
                             <div class="relative  w-28 h-28 overflow-clip rounded-full">
@@ -41,12 +41,12 @@
                             </label>
                         @endif
 
-                        <div class=" my-auto">
+                        <div class="flex min-w-0 flex-1 flex-col gap-2">
 
                             <label for="name">@lang('wirechat::new.group.inputs.name.label')</label>
 
                             <input id='name' type="text" wire:model='name' maxlength="120" autofocus placeholder="{{__('wirechat::new.group.inputs.name.placeholder') }}"
-                                class="wc-input w-full border-0 px-0 bg-inherit dark:text-white outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500">
+                                class="wc-input w-full rounded-lg border border-[var(--wc-light-border)] bg-inherit p-2 outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500 dark:border-[var(--wc-dark-border)] dark:text-white">
 
                             <span class="text-red-600 dark:text-red-400 text-sm ">
                                 @error('name')

@@ -3,7 +3,7 @@
     <x-wirechat::actions.open-modal component="wirechat.chat.group.members.list"
         conversation="{{ $conversation?->id }}" widget="{{ $this->isWidget() }}" :panel="$this->panel">
         <x-wirechat::info.row dusk="info-members">
-            <x-wirechat::icons.user-group class="size-5 shrink-0" />
+            <x-wirechat::icons.user-group class="size-5! shrink-0" />
             <span class="min-w-0 flex-1 truncate">{{ __('wirechat::chat.group.info.labels.members') }}</span>
             <span class="text-sm text-zinc-500 dark:text-zinc-400">{{ $totalParticipants }}</span>
         </x-wirechat::info.row>

@@ -998,6 +998,16 @@
         @apply min-w-11;
     }
 
+    /* A switch and a badge on a photo keep their shape; only their target grows. */
+    :is([data-wc-presence-scope], [data-wc-dialog]) button:is(.wc-switch, .wc-settings-edit)[type='button'] {
+        @apply min-w-0 min-h-0;
+    }
+
+    :is([data-wc-presence-scope], [data-wc-dialog]) button:is(.wc-switch, .wc-settings-edit)[type='button']::before {
+        content: "";
+        @apply absolute -inset-2.5;
+    }
+
     :is([data-wc-presence-scope], [data-wc-dialog]) header a:not(.wc-dropdown-item) {
         @apply inline-grid min-w-11 min-h-11 place-items-center;
     }

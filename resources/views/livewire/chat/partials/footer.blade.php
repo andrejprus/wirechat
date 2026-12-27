@@ -140,7 +140,7 @@
                 <form x-data="wirechatDraft()"
                     data-wc-draft-scope="{{ $this->panel()->getId() }}:{{ $this->wirechatViewer }}" data-wc-draft-chat="{{ $conversation->getKey() }}"
                     @submit.prevent="sendDraft()"
-                    method="POST" autocapitalize="off" @class(['relative flex  items-center col-span-12 w-full  gap-2 gap-5'])>
+                    method="POST" autocapitalize="off" @class(['relative flex  items-center col-span-12 w-full gap-[clamp(--spacing(1),calc(10%_-_--spacing(9)),--spacing(5))]'])>
                     @csrf
 
                     <input type="hidden" autocomplete="false">
