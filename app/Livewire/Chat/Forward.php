@@ -96,7 +96,7 @@ class Forward extends ModalComponent
         $needle = mb_strtolower(trim((string) $this->search));
         $matches = fn (string $name): bool => $needle === '' || str_contains(mb_strtolower($name), $needle);
         $saved = (string) __('wirechat::chat.actions.forward.saved');
-        $targets = $matches($saved) ? ['self' => ['type' => 'self', 'id' => 0, 'name' => $saved, 'avatar' => $user->wirechat_avatar_url]] : [];
+        $targets = $matches($saved) ? ['self' => $this->target('self', 0, $saved, $user->wirechat_avatar_url)] : [];
         $known = [$user->getMorphClass().':'.$user->getKey() => true];
 
         $chats = $user->conversations()->with(['participants.participantable', 'group.cover'])
@@ -114,8 +114,7 @@ class Forward extends ModalComponent
             }
 
             if ($name !== '' && $matches($name)) {
-                $targets['chat:'.$chat->getKey()] = ['type' => 'chat', 'id' => $chat->getKey(), 'name' => $name,
-                    'avatar' => $chat->isGroup() ? $chat->group?->cover_url : $peer?->wirechat_avatar_url];
+                $targets['chat:'.$chat->getKey()] = $this->target('chat', $chat->getKey(), $name, $chat->isGroup() ? $chat->group?->cover_url : $peer?->wirechat_avatar_url);
             }
         }
 
@@ -123,13 +122,18 @@ class Forward extends ModalComponent
             foreach ($this->panelSearchModels() as $model) {
                 $key = $model->getMorphClass().':'.$model->getKey();
                 if (! isset($known[$key])) {
-                    $targets['user:'.$key] = ['type' => $model->getMorphClass(), 'id' => $model->getKey(),
-                        'name' => (string) $model->wirechat_name, 'avatar' => $model->wirechat_avatar_url];
+                    $targets['user:'.$key] = $this->target($model->getMorphClass(), $model->getKey(), (string) $model->wirechat_name, $model->wirechat_avatar_url);
                 }
             }
         }
 
-        return collect($targets);
+        return new Collection($targets);
+    }
+
+    /** @return array{type: string, id: mixed, name: string, avatar: mixed} */
+    private function target(string $type, mixed $id, string $name, mixed $avatar): array
+    {
+        return ['type' => $type, 'id' => $id, 'name' => $name, 'avatar' => $avatar];
     }
 
     public function toggle(string $key): void

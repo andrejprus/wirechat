@@ -146,7 +146,7 @@ class NotifyParticipant implements ShouldBroadcastNow
             $message = (clone $this->message)->unsetRelation('attachment');
         }
 
-        $resource = (new MessageResource($message))->for($recipient instanceof Model ? $recipient : null);
+        $resource = (new MessageResource($message))->for($recipient);
         $connection = config('broadcasting.default');
         if (config("broadcasting.connections.{$connection}.driver") === 'reverb') {
             $server = config('reverb.default', 'reverb');
