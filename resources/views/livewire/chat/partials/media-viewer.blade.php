@@ -72,7 +72,7 @@
                 @if ($canDownload)
                     <a role="menuitem" x-bind:href="src()" x-bind:download="name()">{{ __('wirechat::media.download') }}</a>
                 @endif
-                <button type="button" role="menuitem" x-on:click="close()">{{ __('wirechat::media.close') }}</button>
+                <button type="button" role="menuitem" x-on:click="close()"><x-wirechat::glyph name="x" />{{ __('wirechat::media.close') }}</button>
             </div>
         </dialog>
     </div>

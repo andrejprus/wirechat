@@ -28,19 +28,20 @@
         class="wc-gradient-surface m-auto w-[min(28rem,calc(100vw-2rem))] rounded-2xl border border-zinc-200 bg-white p-0 text-zinc-900 wc-shadow-raised backdrop:bg-black/50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-white">
         <div class="flex items-center justify-between gap-2 border-b border-zinc-200 p-3 dark:border-zinc-700">
             <h2 class="text-sm font-semibold">{{ __('wirechat::chat.pins.all') }}</h2>
-            <button type="button" x-on:click="close()" class="min-h-10 cursor-pointer rounded-lg px-3 text-sm hover:bg-zinc-100 dark:hover:bg-zinc-800">{{ __('wirechat::chat.pins.close') }}</button>
+            <button type="button" x-on:click="close()" class="min-h-10 cursor-pointer rounded-lg px-3 text-sm hover:bg-zinc-100 dark:hover:bg-zinc-800"><x-wirechat::glyph name="x" />{{ __('wirechat::chat.pins.close') }}</button>
         </div>
         <ul class="max-h-[50vh] overflow-y-auto p-2">
             @foreach ($pinnedMessages as $pinned)
                 <li wire:key="pinned-item-{{ $pinned->id }}" class="flex items-center gap-2 py-1">
                     <button type="button" dusk="pinned-item" data-wc-pinned="{{ $pinned->id }}" x-on:click="open($el)"
                         class="min-w-0 flex-1 cursor-pointer rounded-lg p-2 text-start text-sm hover:bg-zinc-100 dark:hover:bg-zinc-800">
+                        <x-wirechat::glyph name="pin" />
                         <span class="block text-xs font-semibold text-zinc-500 dark:text-zinc-400">{{ $pinned->sendable?->wirechat_name }}</span>
                         <span class="line-clamp-2 wrap-anywhere">{{ $pinLabels[$pinned->id] }}</span>
                     </button>
                     @if (in_array($pinned->id, $pinState['mine'], true) || $pinState['forAll'])
                         <button type="button" dusk="pinned-unpin" wire:click="unpinMessage(@js(encrypt($pinned->id)))"
-                            class="min-h-10 shrink-0 cursor-pointer rounded-lg px-2 text-sm text-primary-600 hover:bg-zinc-100 dark:text-primary-400 dark:hover:bg-zinc-800">{{ __('wirechat::chat.pins.unpin') }}</button>
+                            class="min-h-10 shrink-0 cursor-pointer rounded-lg px-2 text-sm text-primary-600 hover:bg-zinc-100 dark:text-primary-400 dark:hover:bg-zinc-800"><x-wirechat::glyph name="unpin" />{{ __('wirechat::chat.pins.unpin') }}</button>
                     @endif
                 </li>
             @endforeach
@@ -48,7 +49,7 @@
         @if ($pinState['forAll'] || $pinState['mine'] !== [])
             <div class="border-t border-zinc-200 p-2 text-center dark:border-zinc-700">
                 <button type="button" dusk="pinned-unpin-all" x-on:click="unpinAll()"
-                    class="min-h-11 cursor-pointer rounded-lg px-4 text-sm font-semibold text-red-600 hover:bg-zinc-100 dark:text-red-400 dark:hover:bg-zinc-800">{{ __('wirechat::chat.pins.unpin_all') }}</button>
+                    class="min-h-11 cursor-pointer rounded-lg px-4 text-sm font-semibold text-red-600 hover:bg-zinc-100 dark:text-red-400 dark:hover:bg-zinc-800"><x-wirechat::glyph name="unpin" />{{ __('wirechat::chat.pins.unpin_all') }}</button>
             </div>
         @endif
     </dialog>
@@ -61,8 +62,8 @@
             {{ __('wirechat::chat.pins.also_for', ['name' => $receiver?->wirechat_name ?? __('wirechat::chat.labels.user')]) }}
         </label>
         <div class="mt-3 flex justify-end gap-2">
-            <button type="button" x-on:click="close()" class="min-h-11 cursor-pointer rounded-lg px-4 text-sm hover:bg-zinc-100 dark:hover:bg-zinc-800">{{ __('wirechat::chat.pins.cancel') }}</button>
-            <button type="button" dusk="pin-confirm" x-on:click="confirm()" class="wc-gradient min-h-11 cursor-pointer rounded-lg bg-primary-600 px-4 text-sm font-semibold text-white hover:bg-primary-700">{{ __('wirechat::chat.pins.pin') }}</button>
+            <button type="button" x-on:click="close()" class="min-h-11 cursor-pointer rounded-lg px-4 text-sm hover:bg-zinc-100 dark:hover:bg-zinc-800"><x-wirechat::glyph name="x" />{{ __('wirechat::chat.pins.cancel') }}</button>
+            <button type="button" dusk="pin-confirm" x-on:click="confirm()" class="wc-gradient min-h-11 cursor-pointer rounded-lg bg-primary-600 px-4 text-sm font-semibold text-white hover:bg-primary-700"><x-wirechat::glyph name="pin" />{{ __('wirechat::chat.pins.pin') }}</button>
         </div>
     </dialog>
 </div>

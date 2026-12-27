@@ -116,7 +116,7 @@
                 @if ($this->panel()->hasMessageSearch())
                     <button type="button" dusk="search-all-button" aria-label="{{ __('wirechat::chat.search.title') }}" title="{{ __('wirechat::chat.search.title') }}"
                         x-data x-on:click="$dispatch('wc-search-all', { q: $el.parentElement.querySelector('input').value })"
-                        class="shrink-0 cursor-pointer rounded-full px-2 py-1 text-xs font-semibold text-primary-600 hover:bg-zinc-200 dark:text-primary-400 dark:hover:bg-zinc-700">{{ __('wirechat::chat.search.title') }}</button>
+                        class="shrink-0 cursor-pointer rounded-full px-2 py-1 text-xs font-semibold text-primary-600 hover:bg-zinc-200 dark:text-primary-400 dark:hover:bg-zinc-700"><x-wirechat::glyph name="search" />{{ __('wirechat::chat.search.title') }}</button>
                 @endif
 
                 </div>

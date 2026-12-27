@@ -104,6 +104,7 @@
             class="w-full"
             wire:click="createLink"
             wire:loading.attr="disabled">
+            <x-wirechat::glyph name="plus" />
             {{ __('wirechat::chat.group.invite_link.create.actions.create.label') }}
         </x-wirechat::button>
       

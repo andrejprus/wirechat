@@ -31,6 +31,7 @@
             <x-wirechat::button full-width variant="secondary" dusk="settings-allow-browser-notifications"
                 x-data="wirechatNotificationPermission" x-show="available" x-cloak
                 x-on:focus.window="refresh" x-on:click="request" x-bind:aria-disabled="pending">
+                <x-wirechat::glyph name="bell" />
                 {{ __('wirechat::chats.settings.notifications.allow_browser') }}
             </x-wirechat::button>
         @endif

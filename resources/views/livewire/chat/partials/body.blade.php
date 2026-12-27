@@ -40,12 +40,12 @@
             <button type="button" data-wc-history-older x-show="$wire.canLoadOlder" @click="loadOlderWithStableScroll()"
                 x-bind:disabled="loadingOlder || loadingNewer"
                 class="rounded-full bg-zinc-100 px-3 py-1 text-xs text-zinc-700 dark:bg-zinc-800 dark:text-zinc-200">
-                ↑ {{ __('wirechat::chats.labels.load_more') }}
+                <x-wirechat::glyph name="up" /> {{ __('wirechat::chats.labels.load_more') }}
             </button>
             <button type="button" data-wc-history-newer x-show="$wire.canLoadNewer" @click="loadNewerIfNeeded()"
                 x-bind:disabled="loadingOlder || loadingNewer"
                 class="rounded-full bg-zinc-100 px-3 py-1 text-xs text-zinc-700 dark:bg-zinc-800 dark:text-zinc-200">
-                ↓ {{ __('wirechat::chats.labels.load_more') }}
+                <x-wirechat::glyph name="down" /> {{ __('wirechat::chats.labels.load_more') }}
             </button>
         </div>
     @endif
@@ -128,6 +128,7 @@
                         @endif
                         <button type="button" dusk="service-message" wire:click="jumpToPinned(@js((int) ($service['pinned'] ?? 0)))"
                             class="max-w-[85%] cursor-pointer truncate rounded-full bg-zinc-100 px-3 py-1 text-xs text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">
+                            <x-wirechat::glyph name="pin" />
                             {{ $belongsToAuth ? __('wirechat::chat.pins.you_pinned') : __('wirechat::chat.pins.pinned_by', ['name' => $message->sendable?->wirechat_name ?? __('wirechat::chat.labels.user')]) }}
                         </button>
                     </div>
@@ -175,7 +176,7 @@
                                     {{ __('wirechat::chat.actions.forward.from') }}
                                     @if ($forwardedFrom['linked'] && $encryptedId)
                                         <button type="button" dusk="forwarded-author" wire:click="openForwardAuthor(messageToken($event))"
-                                            class="cursor-pointer font-semibold text-primary-600 hover:underline dark:text-primary-400">{{ $forwardedFrom['name'] ?? __('wirechat::chat.labels.user') }}</button>
+                                            class="cursor-pointer font-semibold text-primary-600 hover:underline dark:text-primary-400"><x-wirechat::glyph name="forward" :mirror="true" />{{ $forwardedFrom['name'] ?? __('wirechat::chat.labels.user') }}</button>
                                     @else
                                         <span class="font-semibold">{{ $forwardedFrom['name'] ?? __('wirechat::chat.labels.user') }}</span>
                                     @endif
@@ -220,6 +221,7 @@
                                                 data-wc-quote-id="{{ $parent->id }}" data-wc-quote-offset="{{ $quote['offset'] }}" data-wc-quote-text="{{ $quote['text'] }}"
                                                 title="{{ __('wirechat::chat.actions.quote.jump') }}"
                                                 class="block max-w-full cursor-pointer rounded-lg bg-zinc-100 px-3 py-1.5 text-start text-sm text-zinc-900 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-500 dark:bg-zinc-800 dark:text-white">
+                                                <x-wirechat::glyph name="quote" />
                                                 <span class="line-clamp-4 whitespace-pre-wrap wrap-anywhere"><span aria-hidden="true" class="me-1 font-serif text-base leading-none text-primary-600 dark:text-primary-400">&ldquo;</span>{{ $quote['text'] }}</span>
                                             </button>
                                         @elseif (isset($replyPhotos[$parent->id]))
@@ -325,13 +327,14 @@
                                                     @endforeach
                                                     @if ($hasMoreReactions)
                                                         <button type="button" dusk="more_reactions" x-on:click="moreReactions($event)"
-                                                            aria-label="{{ __('wirechat::chat.reactions.more') }}" title="{{ __('wirechat::chat.reactions.more') }}" class="text-zinc-500 dark:text-zinc-400">&#xFF0B;</button>
+                                                            aria-label="{{ __('wirechat::chat.reactions.more') }}" title="{{ __('wirechat::chat.reactions.more') }}" class="text-zinc-500 dark:text-zinc-400"><x-wirechat::glyph name="plus" class="me-0!" /></button>
                                                     @endif
                                                 </fieldset>
                                             @endif
 
                                             @if ($canSeeReactors)
                                                 <x-wirechat::dropdown-item dusk="reactors_button" x-on:click="showReactors($event)">
+                                                    <x-wirechat::glyph name="smile" />
                                                     @lang('wirechat::chat.reactions.title')
                                                 </x-wirechat::dropdown-item>
                                             @endif
@@ -343,6 +346,7 @@
                                                     :success-message="__('wirechat::chat.actions.copy_message.success_message')"
                                                     :prompt-message="__('wirechat::chat.actions.copy_message.prompt')">
                                                     <x-wirechat::dropdown-item dusk="copy_message_button">
+                                                        <x-wirechat::glyph name="copy" />
                                                         @lang('wirechat::chat.actions.copy_message.label')
                                                     </x-wirechat::dropdown-item>
                                                 </x-wirechat::actions.copy>
@@ -352,30 +356,35 @@
                                                 <x-wirechat::dropdown-item dusk="open_attachment_button"
                                                     :data-wc-view="$attachment->isVideoMessage() ? false : $attachment->getKey()"
                                                     :data-wc-view-src="$attachment->isVideoMessage() ? $attachment->url : false">
+                                                    <x-wirechat::glyph name="open" />
                                                     @lang('wirechat::media.open')
                                                 </x-wirechat::dropdown-item>
                                             @endif
 
                                             @if ($canDownloadAttachment)
                                                 <x-wirechat::dropdown-item dusk="download_attachment_button" wire:click="downloadMessageAttachment(messageToken($event))">
+                                                    <x-wirechat::glyph name="download" />
                                                     @lang('wirechat::chat.actions.download_attachment.label')
                                                 </x-wirechat::dropdown-item>
                                             @endif
 
                                             @if ($canEditMessage)
                                                 <x-wirechat::dropdown-item dusk="edit_message_button" wire:click="startEditingMessage(messageToken($event))">
+                                                    <x-wirechat::glyph name="edit" />
                                                     @lang('wirechat::chat.actions.edit_message.label')
                                                 </x-wirechat::dropdown-item>
                                             @endif
 
                                             @if ($usesDeleteDialog && ($canDeleteMessageForEveryone || $canDeleteMessageForMe))
                                                 <x-wirechat::dropdown-item dusk="delete_message" x-on:click="askToDelete($event)" :data-wc-delete-everyone="$canDeleteMessageForEveryone ? '1' : '0'">
+                                                    <x-wirechat::glyph name="trash" />
                                                     @lang('wirechat::chat.actions.delete_message.label')
                                                 </x-wirechat::dropdown-item>
                                             @endif
 
                                             @if ($canDeleteMessageForEveryone && ! $usesDeleteDialog)
                                                 <x-wirechat::dropdown-item dusk="delete_message_for_everyone" wire:click="deleteForEveryone(messageToken($event))" wire:confirm="{{ __('wirechat::chat.actions.delete_for_everyone.confirmation_message') }}">
+                                                    <x-wirechat::glyph name="trash" />
                                                     @lang('wirechat::chat.actions.delete_for_everyone.label')
                                                 </x-wirechat::dropdown-item>
                                             @endif
@@ -384,6 +393,7 @@
                                             {{-- Dont show delete for me if is group --}}
                                             @if ($canDeleteMessageForMe && ! $usesDeleteDialog)
                                             <x-wirechat::dropdown-item dusk="delete_message_for_me" wire:click="deleteForMe(messageToken($event))" wire:confirm="{{ __('wirechat::chat.actions.delete_for_me.confirmation_message') }}">
+                                                <x-wirechat::glyph name="trash" />
                                                 @lang('wirechat::chat.actions.delete_for_me.label')
                                             </x-wirechat::dropdown-item>
                                             @endif
@@ -391,34 +401,40 @@
 
                                             @if ($canPinMessage)
                                                 <x-wirechat::dropdown-item dusk="pin_message_button" x-on:click="pinMessage($event)">
+                                                    <x-wirechat::glyph name="pin" />
                                                     @lang('wirechat::chat.pins.pin')
                                                 </x-wirechat::dropdown-item>
                                             @endif
 
                                             @if ($canUnpinMessage)
                                                 <x-wirechat::dropdown-item dusk="unpin_message_button" wire:click="unpinMessage(messageToken($event))">
+                                                    <x-wirechat::glyph name="unpin" />
                                                     @lang('wirechat::chat.pins.unpin')
                                                 </x-wirechat::dropdown-item>
                                             @endif
 
                                             @if ($canForwardMessage)
                                                 <x-wirechat::dropdown-item dusk="forward_message_button" x-on:click="forwardMessage($event)">
+                                                    <x-wirechat::glyph name="forward" :mirror="true" />
                                                     @lang('wirechat::chat.actions.forward.label')
                                                 </x-wirechat::dropdown-item>
 
                                                 <x-wirechat::dropdown-item dusk="select_message_button" x-on:click="selectMessage($event)">
+                                                    <x-wirechat::glyph name="select" />
                                                     @lang('wirechat::chat.actions.forward.select')
                                                 </x-wirechat::dropdown-item>
                                             @endif
 
                                             @if ($canQuoteMessage)
                                                 <x-wirechat::dropdown-item dusk="quote_message_button" x-on:click="quoteMessage($event)">
+                                                    <x-wirechat::glyph name="quote" />
                                                     @lang('wirechat::chat.actions.quote.label')
                                                 </x-wirechat::dropdown-item>
                                             @endif
 
                                             @if ($canReplyToMessage)
                                             <x-wirechat::dropdown-item dusk="reply_to_message_button" wire:click="setReply(messageToken($event))">
+                                                <x-wirechat::glyph name="reply" :mirror="true" />
                                                 @lang('wirechat::chat.actions.reply.label')
                                             </x-wirechat::dropdown-item>
                                             @endif
@@ -516,9 +532,11 @@
                                             @enderror
                                             <div class="flex justify-end gap-2 text-sm">
                                                 <button type="button" wire:click="cancelEditingMessage" class="rounded-md px-3 py-1 text-zinc-600 hover:bg-zinc-200 dark:text-zinc-300 dark:hover:bg-zinc-700">
+                                                    <x-wirechat::glyph name="x" />
                                                     @lang('wirechat::chat.actions.edit_message.cancel')
                                                 </button>
                                                 <button type="submit" class="wc-gradient rounded-md bg-primary-600 px-3 py-1 font-medium text-white hover:bg-primary-700">
+                                                    <x-wirechat::glyph name="check" />
                                                     @lang('wirechat::chat.actions.edit_message.save')
                                                 </button>
                                             </div>

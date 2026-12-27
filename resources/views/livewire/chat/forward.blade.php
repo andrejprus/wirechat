@@ -46,6 +46,7 @@
                 class="min-h-11 min-w-0 flex-1 rounded-lg border border-zinc-200 bg-white text-base text-zinc-900 focus:border-primary-500 focus:ring-primary-500 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white">
             <button type="button" wire:click="send" wire:loading.attr="disabled" wire:target="send" dusk="forward-send" @disabled($selected === [])
                 class="wc-gradient min-h-11 shrink-0 cursor-pointer rounded-lg bg-primary-600 px-4 text-sm font-semibold text-white hover:bg-primary-700 disabled:cursor-not-allowed disabled:opacity-50">
+                <x-wirechat::glyph name="send" :mirror="true" />
                 {{ __('wirechat::chat.actions.forward.send') }}
             </button>
         </div>

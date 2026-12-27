@@ -40,7 +40,7 @@
                     <section class="w-full justify-center flex my-3">
                         <button type="button" wire:click="loadMore" wire:loading.attr="disabled" wire:target="loadMore"
                             class="text-sm dark:text-white hover:text-gray-700 transition-colors dark:hover:text-gray-400 dark:gray-200">
-                            {{ __('wirechat::chat.group.members.actions.load_more.label') }}
+                            <x-wirechat::glyph name="down" /> {{ __('wirechat::chat.group.members.actions.load_more.label') }}
                         </button>
                     </section>
                 @endif

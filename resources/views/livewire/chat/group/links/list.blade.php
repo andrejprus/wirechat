@@ -10,6 +10,7 @@
             :panel="$this->panel"
         >
             <x-wirechat::button size="sm">
+                <x-wirechat::glyph name="plus" />
                 {{ __('wirechat::chat.group.invite_link.actions.create_new_link.label') }}
             </x-wirechat::button>
         </x-wirechat::actions.open-modal>
@@ -69,6 +70,7 @@
             wire:click="loadMore"
             wire:loading.attr="disabled"
         >
+            <x-wirechat::glyph name="down" />
             {{ __('wirechat::chat.group.invite_link.actions.load_more.label') }}
         </x-wirechat::button>
     @endif

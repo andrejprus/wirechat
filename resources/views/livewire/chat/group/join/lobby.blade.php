@@ -66,6 +66,7 @@
             variant="subtle"
             x-on:click="Livewire.dispatch('closeWirechatModal')"
             >
+               <x-wirechat::glyph name="x" />
                {{ __('wirechat::chat.group.join.lobby.actions.cancel.label') }}
             </x-wirechat::button>
             @if (! $joinBlocked)
@@ -74,6 +75,7 @@
                     wire:loading.attr="disabled"
                     size="sm"
                     >
+                    <x-wirechat::glyph name="login" :mirror="true" />
                     @if ($isMember)
                         {{ __('wirechat::chat.group.join.lobby.actions.open_group.label') }}
                     @elseif ($hasPendingJoinRequest)

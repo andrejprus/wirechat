@@ -85,6 +85,7 @@ use Wirechat\Wirechat\View\Composers\ChatsHeader;
 use Wirechat\Wirechat\View\Composers\ComponentViewData;
 use Wirechat\Wirechat\View\Composers\ConversationList;
 use Wirechat\Wirechat\View\Composers\FileAttachment;
+use Wirechat\Wirechat\View\Composers\Glyph;
 use Wirechat\Wirechat\View\Composers\GroupInvitePreview;
 use Wirechat\Wirechat\View\Composers\Icon;
 use Wirechat\Wirechat\View\Composers\ImageAttachment;
@@ -391,6 +392,7 @@ class WirechatServiceProvider extends ServiceProvider
         foreach ([
             'components.attachment-bubble' => AttachmentBubble::class,
             'components.audio-player' => AudioPlayer::class,
+            'components.glyph' => Glyph::class,
             'components.icon' => Icon::class,
             'components.recording-player' => RecordingPlayer::class,
             'components.video' => VideoPlayer::class,

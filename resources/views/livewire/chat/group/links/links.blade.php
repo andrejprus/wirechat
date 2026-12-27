@@ -64,6 +64,7 @@
                             class="w-full"
                         >
                             <x-wirechat::button variant="outline" full-width>
+                                <x-wirechat::glyph name="send" :mirror="true" />
                                 {{ __('wirechat::chat.group.invite_link.actions.send_via_chat.label') }}
                             </x-wirechat::button>
                         </x-wirechat::actions.open-modal>
@@ -83,6 +84,7 @@
 
                     @if ($canResetLink)
                         <x-wirechat::button variant="link" wire:click="resetLink" wire:loading.attr="disabled" wire:target="resetLink">
+                            <x-wirechat::glyph name="reset" />
                             {{ __('wirechat::chat.group.invite_link.actions.reset_link.label') }}
                         </x-wirechat::button>
                     @endif
@@ -106,6 +108,7 @@
                         :panel="$this->panel"
                     >
                         <button type="button" class="flex w-full items-center justify-between gap-3 text-left">
+                            <x-wirechat::glyph name="users" class="me-0!" />
                             <div>
                                 <p class="font-medium">{{ __('wirechat::chat.group.invite_link.labels.join_requests') }}</p>
                                 <p class="text-sm text-gray-600 dark:text-gray-400">{{ __('wirechat::chat.group.invite_link.labels.join_requests_helper') }}</p>
@@ -135,6 +138,7 @@
                     :panel="$this->panel"
                 >
                     <x-wirechat::button variant="link" class="whitespace-nowrap">
+                        <x-wirechat::glyph name="edit" />
                         {{ __('wirechat::chat.group.invite_link.actions.edit_permissions.label') }}
                     </x-wirechat::button>
                 </x-wirechat::actions.open-chat-drawer>

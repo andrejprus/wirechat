@@ -4,14 +4,14 @@
     <div class="flex items-center justify-between">
         <button type="button" x-on:click="choosingMonth ? year-- : turn(-1)" dusk="calendar-previous"
             x-bind:aria-label="choosingMonth ? @js(__('wirechat::chat.calendar.previous_year')) : @js(__('wirechat::chat.search.previous_month'))"
-            class="grid size-11 cursor-pointer place-items-center rounded-full text-xl outline-hidden hover:bg-zinc-100 focus-visible:ring-2 focus-visible:ring-primary-500 rtl:-scale-x-100 dark:hover:bg-zinc-800">&#8249;</button>
+            class="grid size-11 cursor-pointer place-items-center rounded-full text-xl outline-hidden hover:bg-zinc-100 focus-visible:ring-2 focus-visible:ring-primary-500 rtl:-scale-x-100 dark:hover:bg-zinc-800"><x-wirechat::glyph name="previous" :mirror="true" class="me-0!" /></button>
         <button type="button" x-on:click="toggleMonths()" x-bind:aria-expanded="choosingMonth.toString()" dusk="calendar-title"
             title="{{ __('wirechat::chat.calendar.choose_month') }}"
             class="min-h-11 cursor-pointer rounded-full px-3 text-sm font-semibold capitalize outline-hidden hover:bg-zinc-100 focus-visible:ring-2 focus-visible:ring-primary-500 dark:hover:bg-zinc-800"
             aria-live="polite" x-text="choosingMonth ? year : title"></button>
         <button type="button" x-on:click="choosingMonth ? year++ : turn(1)" dusk="calendar-next"
             x-bind:aria-label="choosingMonth ? @js(__('wirechat::chat.calendar.next_year')) : @js(__('wirechat::chat.search.next_month'))"
-            class="grid size-11 cursor-pointer place-items-center rounded-full text-xl outline-hidden hover:bg-zinc-100 focus-visible:ring-2 focus-visible:ring-primary-500 rtl:-scale-x-100 dark:hover:bg-zinc-800">&#8250;</button>
+            class="grid size-11 cursor-pointer place-items-center rounded-full text-xl outline-hidden hover:bg-zinc-100 focus-visible:ring-2 focus-visible:ring-primary-500 rtl:-scale-x-100 dark:hover:bg-zinc-800"><x-wirechat::glyph name="next" :mirror="true" class="me-0!" /></button>
     </div>
 
     <div x-show="choosingMonth" x-cloak class="grid grid-cols-3 gap-1 py-2">

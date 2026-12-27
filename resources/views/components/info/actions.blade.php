@@ -24,6 +24,7 @@
             <x-slot name="content">
                 @foreach ($danger as $item)
                     <x-wirechat::dropdown-item dusk="info-more-{{ $item['action'] }}" wire:click="{{ $item['action'] }}" wire:confirm="{{ $item['confirm'] }}" class="!text-red-700 dark:!text-red-400">
+                        <x-wirechat::glyph :name="$item['action']" class="me-0!" />
                         {{ $item['label'] }}
                     </x-wirechat::dropdown-item>
                 @endforeach

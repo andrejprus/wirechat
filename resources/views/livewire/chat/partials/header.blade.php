@@ -131,6 +131,7 @@
                             <x-wirechat::actions.show-group-info conversation="{{ $conversation->id }}"
                                 widget="{{ $this->isWidget() }}" panel="{{ $this->panel }}">
                                 <x-wirechat::dropdown-item>
+                                    <x-wirechat::glyph name="info" />
                                     {{ __('wirechat::chat.actions.open_group_info.label') }}
                                 </x-wirechat::dropdown-item>
                             </x-wirechat::actions.show-group-info>
@@ -139,6 +140,7 @@
                             <x-wirechat::actions.show-chat-info conversation="{{ $conversation->id }}"
                                 widget="{{ $this->isWidget() }}" panel="{{ $this->panel }}">
                                 <x-wirechat::dropdown-item>
+                                    <x-wirechat::glyph name="info" />
                                     {{ __('wirechat::chat.actions.open_chat_info.label') }}
                                 </x-wirechat::dropdown-item>
                             </x-wirechat::actions.show-chat-info>
@@ -147,6 +149,7 @@
 
                         @if ($canMute && $muted)
                             <x-wirechat::dropdown-item dusk="unmute-chat-action" wire:click="unmuteConversation">
+                                <x-wirechat::glyph name="bell" />
                                 {{ __('wirechat::chat.mute.unmute') }}
                             </x-wirechat::dropdown-item>
                         @elseif ($canMute)
@@ -156,6 +159,7 @@
                             @endif
                             @foreach ($muteDurations as $duration)
                                 <x-wirechat::dropdown-item dusk="mute-chat-{{ $duration }}" wire:click="muteConversation('{{ $duration }}')">
+                                    <x-wirechat::glyph name="bell-off" />
                                     {{ __('wirechat::chat.mute.'.$duration) }}
                                 </x-wirechat::dropdown-item>
                             @endforeach
@@ -166,10 +170,12 @@
                             <x-wirechat::dropdown-item
                                 data-conversation-id="{{ $conversationActionId }}"
                                 @click="$dispatch('close-chat', { conversation: $el.dataset.conversationId })">
+                                <x-wirechat::glyph name="x" />
                                 @lang('wirechat::chat.actions.close_chat.label')
                             </x-wirechat::dropdown-item>
                         @else
                             <x-wirechat::dropdown-link href="{{ $chatsRoute }}" class="shrink-0">
+                                <x-wirechat::glyph name="x" />
                                 @lang('wirechat::chat.actions.close_chat.label')
                             </x-wirechat::dropdown-link>
                         @endif
@@ -179,12 +185,14 @@
                         @if (!$conversation->isGroup() && ! $hasActiveMessageRequest)
                             @if($this->panel()->hasClearChatAction())
                             <x-wirechat::dropdown-item dusk="clear-chat-action" wire:click="clearConversation" wire:confirm="{{ __('wirechat::chat.actions.clear_chat.confirmation_message') }}">
+                                <x-wirechat::glyph name="broom" />
                                 @lang('wirechat::chat.actions.clear_chat.label')
                             </x-wirechat::dropdown-item>
                             @endif
 
                            @if($this->panel()->hasDeleteChatAction())
                             <x-wirechat::dropdown-item dusk="delete-chat-action" wire:click="deleteConversation" wire:confirm="{{ __('wirechat::chat.actions.delete_chat.confirmation_message') }}" class="text-red-700 dark:text-red-400">
+                                <x-wirechat::glyph name="trash" />
                                 @lang('wirechat::chat.actions.delete_chat.label')
                             </x-wirechat::dropdown-item>
                            @endif
@@ -194,6 +202,7 @@
 
                         @if ($conversation->isGroup() && ! $ownsGroup)
                             <x-wirechat::dropdown-item wire:click="exitConversation" wire:confirm="{{ __('wirechat::chat.actions.exit_group.confirmation_message') }}" class="text-red-700 dark:text-gray-400">
+                                <x-wirechat::glyph name="logout" :mirror="true" />
                                 @lang('wirechat::chat.actions.exit_group.label')
                             </x-wirechat::dropdown-item>
                         @endif

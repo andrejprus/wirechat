@@ -21,17 +21,17 @@
             @if ($conversation->isGroup())
                 <button type="button" dusk="search-from" x-on:click="pickSender()" x-bind:aria-expanded="picking.toString()"
                     class="min-h-9 max-w-40 shrink-0 cursor-pointer truncate rounded-full border border-zinc-200 px-3 text-xs text-zinc-700 dark:border-zinc-700 dark:text-zinc-300"
-                    x-text="sender ? @js(__('wirechat::chat.search.from')) + ': ' + sender.name : @js(__('wirechat::chat.search.from'))">{{ __('wirechat::chat.search.from') }}</button>
+                    ><x-wirechat::glyph name="user" /><span x-text="sender ? @js(__('wirechat::chat.search.from')) + ': ' + sender.name : @js(__('wirechat::chat.search.from'))">{{ __('wirechat::chat.search.from') }}</span></button>
             @endif
             <button type="button" x-show="date" x-cloak dusk="search-date-chip" x-on:click="clearDate()" aria-label="{{ __('wirechat::chat.search.date') }}: {{ __('wirechat::chat.search.close') }}"
-                class="wc-gradient min-h-9 shrink-0 cursor-pointer rounded-full bg-primary-500 px-3 text-xs text-white"><span x-text="date"></span> &times;</button>
+                class="wc-gradient min-h-9 shrink-0 cursor-pointer rounded-full bg-primary-500 px-3 text-xs text-white"><span x-text="date"></span> <x-wirechat::glyph name="x" /></button>
             <span dusk="search-counter" role="status" class="min-w-0 flex-1 truncate px-1 text-xs tabular-nums text-zinc-600 dark:text-zinc-400" x-text="counter"></span>
             <button type="button" dusk="search-older" x-on:click="step(1)" x-bind:disabled="index + 1 >= total" aria-label="{{ __('wirechat::chat.search.older') }}"
-                class="grid size-9 shrink-0 cursor-pointer place-items-center rounded-full hover:bg-zinc-100 disabled:opacity-40 dark:text-white dark:hover:bg-zinc-800">&#8593;</button>
+                class="grid size-9 shrink-0 cursor-pointer place-items-center rounded-full hover:bg-zinc-100 disabled:opacity-40 dark:text-white dark:hover:bg-zinc-800"><x-wirechat::glyph name="up" class="me-0!" /></button>
             <button type="button" dusk="search-newer" x-on:click="step(-1)" x-bind:disabled="index <= 0" aria-label="{{ __('wirechat::chat.search.newer') }}"
-                class="grid size-9 shrink-0 cursor-pointer place-items-center rounded-full hover:bg-zinc-100 disabled:opacity-40 dark:text-white dark:hover:bg-zinc-800">&#8595;</button>
+                class="grid size-9 shrink-0 cursor-pointer place-items-center rounded-full hover:bg-zinc-100 disabled:opacity-40 dark:text-white dark:hover:bg-zinc-800"><x-wirechat::glyph name="down" class="me-0!" /></button>
             <button type="button" dusk="search-list-toggle" x-on:click="listed = !listed" x-show="total > 0" x-bind:aria-pressed="listed.toString()" aria-label="{{ __('wirechat::chat.search.list') }}" title="{{ __('wirechat::chat.search.list') }}"
-                class="grid size-9 shrink-0 cursor-pointer place-items-center rounded-full hover:bg-zinc-100 aria-pressed:bg-zinc-100 dark:text-white dark:hover:bg-zinc-800 dark:aria-pressed:bg-zinc-800">&#9776;</button>
+                class="grid size-9 shrink-0 cursor-pointer place-items-center rounded-full hover:bg-zinc-100 aria-pressed:bg-zinc-100 dark:text-white dark:hover:bg-zinc-800 dark:aria-pressed:bg-zinc-800"><x-wirechat::glyph name="list" class="me-0!" /></button>
         </div>
         <x-wirechat::search-types />
 
@@ -40,7 +40,7 @@
                 placeholder="{{ __('wirechat::chat.search.members') }}" aria-label="{{ __('wirechat::chat.search.members') }}"
                 class="min-h-9 w-full rounded-lg border border-zinc-200 bg-white px-3 text-base text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white">
             <ul class="max-h-48 overflow-y-auto">
-                <li x-show="sender"><button type="button" x-on:click="from(null)" class="min-h-10 w-full cursor-pointer rounded-lg px-3 text-start text-sm hover:bg-zinc-100 dark:text-white dark:hover:bg-zinc-800">{{ __('wirechat::chat.search.anyone') }}</button></li>
+                <li x-show="sender"><button type="button" x-on:click="from(null)" class="min-h-10 w-full cursor-pointer rounded-lg px-3 text-start text-sm hover:bg-zinc-100 dark:text-white dark:hover:bg-zinc-800"><x-wirechat::glyph name="users" />{{ __('wirechat::chat.search.anyone') }}</button></li>
                 <template x-for="person in senders" :key="person.id">
                     <li><button type="button" dusk="search-member" x-on:click="from(person)" class="flex min-h-10 w-full cursor-pointer items-center gap-2 rounded-lg px-3 text-start text-sm hover:bg-zinc-100 dark:text-white dark:hover:bg-zinc-800">
                         <img x-show="person.avatar" x-bind:src="person.avatar || ''" alt="" class="size-7 rounded-full object-cover">
@@ -59,6 +59,6 @@
     <div x-cloak x-show="open && listed" dusk="search-results" class="wc-gradient-surface absolute inset-x-0 top-full max-h-[50vh] overflow-y-auto border-b border-zinc-200 bg-white p-1 wc-shadow-raised dark:border-zinc-700 dark:bg-zinc-900">
         <p x-show="searched && !items.length" class="p-3 text-center text-sm text-zinc-500 dark:text-zinc-400">{{ __('wirechat::chat.search.none') }}</p>
         <template x-for="(item, index) in items" :key="item.id"><x-wirechat::search-result /></template>
-        <button type="button" x-show="more" x-on:click="loadMore()" class="min-h-10 w-full cursor-pointer text-sm font-semibold text-primary-600 dark:text-primary-400">{{ __('wirechat::chat.search.more') }}</button>
+        <button type="button" x-show="more" x-on:click="loadMore()" class="min-h-10 w-full cursor-pointer text-sm font-semibold text-primary-600 dark:text-primary-400"><x-wirechat::glyph name="down" />{{ __('wirechat::chat.search.more') }}</button>
     </div>
 </div>

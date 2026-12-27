@@ -37,6 +37,7 @@
                 <x-wirechat::actions.open-modal component="wirechat.chat.group.members.past"
                     conversation="{{ $conversation?->id }}"  :panel="$this->panel">
                     <x-wirechat::button variant="filled"  type="button" class="w-full" >
+                        <x-wirechat::glyph name="clock" />
                         {{ __('wirechat::chat.group.members.actions.past_members.label') }}
                     </x-wirechat::button>
                 </x-wirechat::actions.open-modal>
@@ -44,6 +45,7 @@
                 <x-wirechat::actions.open-modal component="wirechat.chat.group.members.banned"
                     conversation="{{ $conversation?->id }}"  :panel="$this->panel">
                     <x-wirechat::button variant="filled" type="button" class="w-full" >
+                        <x-wirechat::glyph name="ban" />
                         {{ __('wirechat::chat.group.members.actions.banned_members.label') }}
                     </x-wirechat::button>
                 </x-wirechat::actions.open-modal>
@@ -121,6 +123,7 @@
                                     @if ($canMessageParticipant)
                                         <x-wirechat::dropdown-button wire:click="sendMessage('{{ $participantActionId }}')" wire:loading.attr="disabled" wire:target="sendMessage"
                                             class="truncate ">
+                                            <x-wirechat::glyph name="chat" />
                                             @if ($loopParticipantIsAuth)
 
                                             {{__('wirechat::chat.group.members.actions.send_message_to_yourself.label')}}
@@ -140,6 +143,7 @@
                                                     wire:click="dismissAdmin('{{ $participantActionId }}')" wire:loading.attr="disabled" wire:target="dismissAdmin"
                                                     wire:confirm="{{__('wirechat::chat.group.members.actions.dismiss_admin.confirmation_message',['member'=>$memberName])}}"
                                                     class="  ">
+                                                    <x-wirechat::glyph name="shield-off" />
                                                     {{__('wirechat::chat.group.members.actions.dismiss_admin.label')}}
                                                 </x-wirechat::dropdown-button>
                                             @else
@@ -147,6 +151,7 @@
                                                     wire:click="makeAdmin('{{ $participantActionId }}')" wire:loading.attr="disabled" wire:target="makeAdmin"
                                                     wire:confirm="{{__('wirechat::chat.group.members.actions.make_admin.confirmation_message',['member'=>$memberName])}}"
                                                     class=" ">
+                                                    <x-wirechat::glyph name="shield" />
                                                     {{__('wirechat::chat.group.members.actions.make_admin.label')}}
                                                 </x-wirechat::dropdown-button>
                                             @endif
@@ -158,6 +163,7 @@
                                                 wire:click="removeFromGroup('{{ $participantActionId }}')" wire:loading.attr="disabled" wire:target="removeFromGroup"
                                                 wire:confirm="{{__('wirechat::chat.group.members.actions.remove_from_group.confirmation_message',['member'=>$memberName])}}"
                                                 class="text-red-700 dark:text-red-400 ">
+                                                <x-wirechat::glyph name="user-minus" />
                                                 {{__('wirechat::chat.group.members.actions.remove_from_group.label')}}
                                             </x-wirechat::dropdown-button>
 
@@ -165,6 +171,7 @@
                                                 wire:click="banMember('{{ $participantActionId }}')" wire:loading.attr="disabled" wire:target="banMember"
                                                 wire:confirm="{{__('wirechat::chat.group.members.actions.ban_member.confirmation_message',['member'=>$memberName])}}"
                                                 class="text-red-700 dark:text-red-400 ">
+                                                <x-wirechat::glyph name="ban" />
                                                 {{__('wirechat::chat.group.members.actions.ban_member.label')}}
                                             </x-wirechat::dropdown-button>
                                             @endif
@@ -194,6 +201,7 @@
                 <section class="w-full justify-center flex my-3">
                     <button dusk="loadMoreButton" x-ref="loadMembers" type="button" wire:click="loadMore" wire:loading.attr="disabled" wire:target="loadMore"
                         class=" text-sm dark:text-white hover:text-gray-700 transition-colors dark:hover:text-gray-400 dark:gray-200">
+                        <x-wirechat::glyph name="down" />
                         {{__('wirechat::chat.group.members.actions.load_more.label')}}
                     </button>
                 </section>

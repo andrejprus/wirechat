@@ -49,6 +49,7 @@
                 ])
                 aria-selected="{{ $isIncomingTab ? 'true' : 'false' }}"
             >
+                <x-wirechat::glyph name="inbox" class="me-0!" />
                 <span>{{ __('wirechat::chats.requests.labels.incoming') }}</span>
                 <span @class([
                     'text-xs',
@@ -75,6 +76,7 @@
                 ])
                 aria-selected="{{ ! $isIncomingTab ? 'true' : 'false' }}"
             >
+                <x-wirechat::glyph name="send" :mirror="true" class="me-0!" />
                 <span>{{ __('wirechat::chats.requests.labels.outgoing') }}</span>
                 <span @class([
                     'text-xs',

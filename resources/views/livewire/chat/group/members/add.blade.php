@@ -26,6 +26,7 @@
                 'cursor-not-allowed hover:bg-none dark:hover:bg-inherit hover:bg-inherit  opacity-70'=>count($selectedMembers)==0
             ])
             class="">
+            <x-wirechat::glyph name="user-plus" />
             {{__('wirechat::chat.group.add_members.actions.save.label')}}
         </button>
 
