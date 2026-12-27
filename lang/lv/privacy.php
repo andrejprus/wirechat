@@ -1,0 +1,31 @@
+<?php
+
+return [
+    'blocked' => [
+        'heading' => 'Bloķētie lietotāji',
+        'description' => 'Bloķētie lietotāji nevar jums rakstīt, redzēt, vai esat tiešsaistē, un pievienot jūs grupām.',
+        'add' => 'Bloķēt lietotāju',
+        'block' => 'Bloķēt',
+        'unblock' => 'Atbloķēt',
+    ],
+    'messages' => [
+        'heading' => 'Ziņas',
+        'description' => 'Kas var sākt ar jums jaunu privātu tērzēšanu. Esošās tērzēšanas paliek atvērtas.',
+    ],
+    'voice_messages' => [
+        'heading' => 'Balss un video ziņas',
+        'description' => 'Kas privātās tērzēšanās var sūtīt jums balss un video ziņas.',
+    ],
+    'groups' => [
+        'heading' => 'Grupas',
+        'description' => 'Kas var pievienot jūs grupām. Jūsu pašu atvērtās ielūguma saites joprojām darbojas.',
+    ],
+    'profile_photo' => [
+        'heading' => 'Profila fotoattēls',
+        'description' => 'Kas var redzēt jūsu profila fotoattēlu. Pārējie redz jūsu iniciāļus.',
+    ],
+    'add_exception' => 'Pievienot izņēmumu',
+    'always_allow' => 'Vienmēr atļaut',
+    'never_allow' => 'Nekad neatļaut',
+    'voice_refused' => 'Šī persona nepieņem jūsu balss vai video ziņas.',
+];

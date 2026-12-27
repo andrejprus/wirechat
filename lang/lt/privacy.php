@@ -1,0 +1,31 @@
+<?php
+
+return [
+    'blocked' => [
+        'heading' => 'Užblokuoti naudotojai',
+        'description' => 'Užblokuoti naudotojai negali jums rašyti, matyti, ar esate prisijungę, ir pridėti jūsų į grupes.',
+        'add' => 'Užblokuoti naudotoją',
+        'block' => 'Užblokuoti',
+        'unblock' => 'Atblokuoti',
+    ],
+    'messages' => [
+        'heading' => 'Žinutės',
+        'description' => 'Kas gali pradėti naują privatų pokalbį su jumis. Esami pokalbiai lieka atviri.',
+    ],
+    'voice_messages' => [
+        'heading' => 'Balso ir vaizdo žinutės',
+        'description' => 'Kas privačiuose pokalbiuose gali siųsti jums balso ir vaizdo žinutes.',
+    ],
+    'groups' => [
+        'heading' => 'Grupės',
+        'description' => 'Kas gali pridėti jus į grupes. Pačių atidarytos kvietimo nuorodos tebeveikia.',
+    ],
+    'profile_photo' => [
+        'heading' => 'Profilio nuotrauka',
+        'description' => 'Kas gali matyti jūsų profilio nuotrauką. Kiti mato jūsų inicialus.',
+    ],
+    'add_exception' => 'Pridėti išimtį',
+    'always_allow' => 'Visada leisti',
+    'never_allow' => 'Niekada neleisti',
+    'voice_refused' => 'Šis asmuo nepriima jūsų balso ar vaizdo žinučių.',
+];

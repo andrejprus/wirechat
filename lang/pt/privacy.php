@@ -1,0 +1,31 @@
+<?php
+
+return [
+    'blocked' => [
+        'heading' => 'Usuários bloqueados',
+        'description' => 'Usuários bloqueados não podem enviar mensagens, ver se você está online nem adicionar você a grupos.',
+        'add' => 'Bloquear usuário',
+        'block' => 'Bloquear',
+        'unblock' => 'Desbloquear',
+    ],
+    'messages' => [
+        'heading' => 'Mensagens',
+        'description' => 'Quem pode iniciar uma nova conversa privada com você. As conversas existentes continuam abertas.',
+    ],
+    'voice_messages' => [
+        'heading' => 'Mensagens de voz e vídeo',
+        'description' => 'Quem pode enviar mensagens de voz e vídeo para você em conversas privadas.',
+    ],
+    'groups' => [
+        'heading' => 'Grupos',
+        'description' => 'Quem pode adicionar você a grupos. Links de convite que você mesmo abrir continuam funcionando.',
+    ],
+    'profile_photo' => [
+        'heading' => 'Foto do perfil',
+        'description' => 'Quem pode ver sua foto do perfil. Os demais veem suas iniciais.',
+    ],
+    'add_exception' => 'Adicionar exceção',
+    'always_allow' => 'Permitir sempre',
+    'never_allow' => 'Nunca permitir',
+    'voice_refused' => 'Esta pessoa não aceita suas mensagens de voz ou vídeo.',
+];

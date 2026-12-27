@@ -1,0 +1,31 @@
+<?php
+
+return [
+    'blocked' => [
+        'heading' => 'Pengguna diblokir',
+        'description' => 'Pengguna yang diblokir tidak dapat mengirimi Anda pesan, melihat status online Anda, atau menambahkan Anda ke grup.',
+        'add' => 'Blokir pengguna',
+        'block' => 'Blokir',
+        'unblock' => 'Buka blokir',
+    ],
+    'messages' => [
+        'heading' => 'Pesan',
+        'description' => 'Siapa yang dapat memulai obrolan pribadi baru dengan Anda. Obrolan yang ada tetap terbuka.',
+    ],
+    'voice_messages' => [
+        'heading' => 'Pesan suara dan video',
+        'description' => 'Siapa yang dapat mengirimi Anda pesan suara dan video di obrolan pribadi.',
+    ],
+    'groups' => [
+        'heading' => 'Grup',
+        'description' => 'Siapa yang dapat menambahkan Anda ke grup. Tautan undangan yang Anda buka sendiri tetap berfungsi.',
+    ],
+    'profile_photo' => [
+        'heading' => 'Foto profil',
+        'description' => 'Siapa yang dapat melihat foto profil Anda. Orang lain melihat inisial Anda.',
+    ],
+    'add_exception' => 'Tambah pengecualian',
+    'always_allow' => 'Selalu izinkan',
+    'never_allow' => 'Jangan pernah izinkan',
+    'voice_refused' => 'Orang ini tidak menerima pesan suara atau video dari Anda.',
+];

@@ -1,0 +1,31 @@
+<?php
+
+return [
+    'blocked' => [
+        'heading' => 'Blockierte Nutzer',
+        'description' => 'Blockierte Nutzer können dir nicht schreiben, nicht sehen, ob du online bist, und dich nicht zu Gruppen hinzufügen.',
+        'add' => 'Nutzer blockieren',
+        'block' => 'Blockieren',
+        'unblock' => 'Blockierung aufheben',
+    ],
+    'messages' => [
+        'heading' => 'Nachrichten',
+        'description' => 'Wer einen neuen privaten Chat mit dir beginnen darf. Bestehende Chats bleiben offen.',
+    ],
+    'voice_messages' => [
+        'heading' => 'Sprach- und Videonachrichten',
+        'description' => 'Wer dir in privaten Chats Sprach- und Videonachrichten senden darf.',
+    ],
+    'groups' => [
+        'heading' => 'Gruppen',
+        'description' => 'Wer dich zu Gruppen hinzufügen darf. Einladungslinks, die du selbst öffnest, funktionieren weiter.',
+    ],
+    'profile_photo' => [
+        'heading' => 'Profilbild',
+        'description' => 'Wer dein Profilbild sehen darf. Andere sehen deine Initialen.',
+    ],
+    'add_exception' => 'Ausnahme hinzufügen',
+    'always_allow' => 'Immer erlauben',
+    'never_allow' => 'Nie erlauben',
+    'voice_refused' => 'Diese Person nimmt von dir keine Sprach- oder Videonachrichten an.',
+];

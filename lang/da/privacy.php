@@ -1,0 +1,31 @@
+<?php
+
+return [
+    'blocked' => [
+        'heading' => 'Blokerede brugere',
+        'description' => 'Blokerede brugere kan ikke skrive til dig, se om du er online eller føje dig til grupper.',
+        'add' => 'Bloker en bruger',
+        'block' => 'Bloker',
+        'unblock' => 'Fjern blokering',
+    ],
+    'messages' => [
+        'heading' => 'Beskeder',
+        'description' => 'Hvem der kan starte en ny privat chat med dig. Eksisterende chats forbliver åbne.',
+    ],
+    'voice_messages' => [
+        'heading' => 'Tale- og videobeskeder',
+        'description' => 'Hvem der kan sende dig tale- og videobeskeder i private chats.',
+    ],
+    'groups' => [
+        'heading' => 'Grupper',
+        'description' => 'Hvem der kan føje dig til grupper. Invitationslinks virker stadig, når du selv åbner dem.',
+    ],
+    'profile_photo' => [
+        'heading' => 'Profilbillede',
+        'description' => 'Hvem der kan se dit profilbillede. Andre ser dine initialer.',
+    ],
+    'add_exception' => 'Tilføj undtagelse',
+    'always_allow' => 'Tillad altid',
+    'never_allow' => 'Tillad aldrig',
+    'voice_refused' => 'Denne person modtager ikke tale- eller videobeskeder fra dig.',
+];

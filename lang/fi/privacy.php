@@ -1,0 +1,31 @@
+<?php
+
+return [
+    'blocked' => [
+        'heading' => 'Estetyt käyttäjät',
+        'description' => 'Estetyt käyttäjät eivät voi lähettää sinulle viestejä, nähdä online-tilaasi eivätkä lisätä sinua ryhmiin.',
+        'add' => 'Estä käyttäjä',
+        'block' => 'Estä',
+        'unblock' => 'Poista esto',
+    ],
+    'messages' => [
+        'heading' => 'Viestit',
+        'description' => 'Kuka voi aloittaa uuden yksityiskeskustelun kanssasi. Nykyiset keskustelut pysyvät avoinna.',
+    ],
+    'voice_messages' => [
+        'heading' => 'Ääni- ja videoviestit',
+        'description' => 'Kuka voi lähettää sinulle ääni- ja videoviestejä yksityiskeskusteluissa.',
+    ],
+    'groups' => [
+        'heading' => 'Ryhmät',
+        'description' => 'Kuka voi lisätä sinut ryhmiin. Itse avaamasi kutsulinkit toimivat edelleen.',
+    ],
+    'profile_photo' => [
+        'heading' => 'Profiilikuva',
+        'description' => 'Kuka näkee profiilikuvasi. Muut näkevät nimikirjaimesi.',
+    ],
+    'add_exception' => 'Lisää poikkeus',
+    'always_allow' => 'Salli aina',
+    'never_allow' => 'Älä salli koskaan',
+    'voice_refused' => 'Tämä henkilö ei ota sinulta vastaan ääni- tai videoviestejä.',
+];

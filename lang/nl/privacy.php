@@ -1,0 +1,31 @@
+<?php
+
+return [
+    'blocked' => [
+        'heading' => 'Geblokkeerde gebruikers',
+        'description' => 'Geblokkeerde gebruikers kunnen je niet berichten, niet zien of je online bent en je niet aan groepen toevoegen.',
+        'add' => 'Gebruiker blokkeren',
+        'block' => 'Blokkeren',
+        'unblock' => 'Deblokkeren',
+    ],
+    'messages' => [
+        'heading' => 'Berichten',
+        'description' => 'Wie een nieuwe privéchat met je kan beginnen. Bestaande chats blijven open.',
+    ],
+    'voice_messages' => [
+        'heading' => 'Spraak- en videoberichten',
+        'description' => 'Wie je in privéchats spraak- en videoberichten kan sturen.',
+    ],
+    'groups' => [
+        'heading' => 'Groepen',
+        'description' => 'Wie je aan groepen kan toevoegen. Uitnodigingslinks die je zelf opent, blijven werken.',
+    ],
+    'profile_photo' => [
+        'heading' => 'Profielfoto',
+        'description' => 'Wie je profielfoto kan zien. Anderen zien je initialen.',
+    ],
+    'add_exception' => 'Uitzondering toevoegen',
+    'always_allow' => 'Altijd toestaan',
+    'never_allow' => 'Nooit toestaan',
+    'voice_refused' => 'Deze persoon accepteert geen spraak- of videoberichten van je.',
+];

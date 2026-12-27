@@ -1,0 +1,31 @@
+<?php
+
+return [
+    'blocked' => [
+        'heading' => '已屏蔽用户',
+        'description' => '被屏蔽的用户无法给您发消息、查看您的在线状态或将您加入群组。',
+        'add' => '屏蔽用户',
+        'block' => '屏蔽',
+        'unblock' => '取消屏蔽',
+    ],
+    'messages' => [
+        'heading' => '消息',
+        'description' => '谁可以与您发起新的私聊。已有的聊天保持可用。',
+    ],
+    'voice_messages' => [
+        'heading' => '语音和视频消息',
+        'description' => '谁可以在私聊中向您发送语音和视频消息。',
+    ],
+    'groups' => [
+        'heading' => '群组',
+        'description' => '谁可以将您加入群组。您自己打开的邀请链接仍然有效。',
+    ],
+    'profile_photo' => [
+        'heading' => '头像',
+        'description' => '谁可以查看您的头像。其他人看到您的姓名首字母。',
+    ],
+    'add_exception' => '添加例外',
+    'always_allow' => '总是允许',
+    'never_allow' => '永不允许',
+    'voice_refused' => '对方不接收您的语音或视频消息。',
+];

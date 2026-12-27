@@ -4,6 +4,7 @@ namespace Wirechat\Wirechat\Livewire\Chat\Group\Links;
 
 use Illuminate\Database\Eloquent\Model;
 use Livewire\Attributes\Locked;
+use Symfony\Component\HttpKernel\Exception\HttpException;
 use Wirechat\Wirechat\Events\MessageCreated;
 use Wirechat\Wirechat\Events\NotifyParticipant;
 use Wirechat\Wirechat\Jobs\NotifyParticipants;
@@ -146,9 +147,16 @@ class Send extends ModalComponent
             }
 
             // First contact goes through a message request, like the other entry points.
-            $target = $this->panel()->hasMessageRequests()
-                ? auth()->user()->sendMessageRequestTo($member)
-                : auth()->user()->createConversationWith($member);
+            // Someone who only hears from contacts is skipped like the others.
+            try {
+                $target = $this->panel()->hasMessageRequests()
+                    ? auth()->user()->sendMessageRequestTo($member)
+                    : auth()->user()->createConversationWith($member);
+            } catch (HttpException $refusal) {
+                throw_unless($refusal->getStatusCode() === 403, $refusal);
+
+                continue;
+            }
 
             // A recipient who dismissed this sender, or whose pending thread is
             // full, is skipped without stopping the others.

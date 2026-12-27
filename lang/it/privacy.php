@@ -1,0 +1,31 @@
+<?php
+
+return [
+    'blocked' => [
+        'heading' => 'Utenti bloccati',
+        'description' => 'Gli utenti bloccati non possono scriverti, vedere se sei online né aggiungerti ai gruppi.',
+        'add' => 'Blocca un utente',
+        'block' => 'Blocca',
+        'unblock' => 'Sblocca',
+    ],
+    'messages' => [
+        'heading' => 'Messaggi',
+        'description' => 'Chi può avviare una nuova chat privata con te. Le chat esistenti restano aperte.',
+    ],
+    'voice_messages' => [
+        'heading' => 'Messaggi vocali e video',
+        'description' => 'Chi può inviarti messaggi vocali e video nelle chat private.',
+    ],
+    'groups' => [
+        'heading' => 'Gruppi',
+        'description' => 'Chi può aggiungerti ai gruppi. I link di invito che apri tu continuano a funzionare.',
+    ],
+    'profile_photo' => [
+        'heading' => 'Foto del profilo',
+        'description' => 'Chi può vedere la tua foto del profilo. Gli altri vedono le tue iniziali.',
+    ],
+    'add_exception' => 'Aggiungi eccezione',
+    'always_allow' => 'Consenti sempre',
+    'never_allow' => 'Non consentire mai',
+    'voice_refused' => 'Questa persona non accetta messaggi vocali o video da te.',
+];

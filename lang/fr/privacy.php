@@ -1,0 +1,31 @@
+<?php
+
+return [
+    'blocked' => [
+        'heading' => 'Utilisateurs bloqués',
+        'description' => 'Les utilisateurs bloqués ne peuvent pas vous écrire, voir si vous êtes en ligne ni vous ajouter à des groupes.',
+        'add' => 'Bloquer un utilisateur',
+        'block' => 'Bloquer',
+        'unblock' => 'Débloquer',
+    ],
+    'messages' => [
+        'heading' => 'Messages',
+        'description' => 'Qui peut démarrer une nouvelle discussion privée avec vous. Les discussions existantes restent ouvertes.',
+    ],
+    'voice_messages' => [
+        'heading' => 'Messages vocaux et vidéo',
+        'description' => 'Qui peut vous envoyer des messages vocaux et vidéo en discussion privée.',
+    ],
+    'groups' => [
+        'heading' => 'Groupes',
+        'description' => 'Qui peut vous ajouter à des groupes. Les liens d’invitation que vous ouvrez vous-même restent valables.',
+    ],
+    'profile_photo' => [
+        'heading' => 'Photo de profil',
+        'description' => 'Qui peut voir votre photo de profil. Les autres voient vos initiales.',
+    ],
+    'add_exception' => 'Ajouter une exception',
+    'always_allow' => 'Toujours autoriser',
+    'never_allow' => 'Ne jamais autoriser',
+    'voice_refused' => 'Cette personne n’accepte pas vos messages vocaux ou vidéo.',
+];

@@ -58,6 +58,7 @@ class ChatPanelProvider extends TestPanelProvider
             ->clearChatAction()
             ->deleteChatAction()
             ->groupInvitations()
+            ->privacySettings()
             ->copyMessageAction()
             ->downloadAttachmentAction()
             ->editMessageAction()

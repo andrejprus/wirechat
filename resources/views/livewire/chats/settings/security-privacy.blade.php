@@ -3,33 +3,37 @@
         dusk="settings-security-privacy-heading" />
 
     <div class="wc-settings-body space-y-6 pt-2">
-        <section class="space-y-3 text-left" aria-labelledby="{{ $this->wirechatElementId('settings-security-privacy-groups-heading') }}">
-            <div class="px-3">
-                <h3 id="{{ $this->wirechatElementId('settings-security-privacy-groups-heading') }}" class="text-sm font-semibold" dusk="settings-security-privacy-groups-heading">
-                    {{ __('wirechat::chats.settings.security_privacy.groups.heading') }}
-                </h3>
-                <p class="mt-1 text-[13px] leading-5 text-zinc-600 dark:text-zinc-400">
-                    {{ __('wirechat::chats.settings.security_privacy.options.groups.description') }}
-                </p>
-            </div>
-            <div class="wc-settings-group">
-                <label data-wc-setting="add-me" tabindex="-1" class="wc-settings-row cursor-pointer">
-                    <span class="min-w-0 flex-1">
-                        {{ __('wirechat::chats.settings.security_privacy.groups.options.add_me.label') }}
-                        <small id="wc-{{ $this->getId() }}-add-me">
-                            {{ __('wirechat::chats.settings.security_privacy.groups.options.add_me.description', ['app' => $appName]) }}
-                        </small>
-                    </span>
-                    <x-wirechat::switch :on="$groupsCanAddMe"
-                        wire:click="toggleGroupsCanAddMe"
-                        wire:loading.attr="disabled" wire:target="toggleGroupsCanAddMe"
-                        dusk="settings-security-privacy-groups-add-me-toggle"
-                        aria-describedby="wc-{{ $this->getId() }}-add-me"
-                        aria-label="{{ __('wirechat::chats.settings.security_privacy.groups.options.add_me.label') }}"
-                    />
-                </label>
-            </div>
-        </section>
+        @if ($hasPrivacy)
+            @include('wirechat::livewire.chats.settings.partials.privacy')
+        @else
+            <section class="space-y-3 text-left" aria-labelledby="{{ $this->wirechatElementId('settings-security-privacy-groups-heading') }}">
+                <div class="px-3">
+                    <h3 id="{{ $this->wirechatElementId('settings-security-privacy-groups-heading') }}" class="text-sm font-semibold" dusk="settings-security-privacy-groups-heading">
+                        {{ __('wirechat::chats.settings.security_privacy.groups.heading') }}
+                    </h3>
+                    <p class="mt-1 text-[13px] leading-5 text-zinc-600 dark:text-zinc-400">
+                        {{ __('wirechat::chats.settings.security_privacy.options.groups.description') }}
+                    </p>
+                </div>
+                <div class="wc-settings-group">
+                    <label data-wc-setting="add-me" tabindex="-1" class="wc-settings-row cursor-pointer">
+                        <span class="min-w-0 flex-1">
+                            {{ __('wirechat::chats.settings.security_privacy.groups.options.add_me.label') }}
+                            <small id="wc-{{ $this->getId() }}-add-me">
+                                {{ __('wirechat::chats.settings.security_privacy.groups.options.add_me.description', ['app' => $appName]) }}
+                            </small>
+                        </span>
+                        <x-wirechat::switch :on="$groupsCanAddMe"
+                            wire:click="toggleGroupsCanAddMe"
+                            wire:loading.attr="disabled" wire:target="toggleGroupsCanAddMe"
+                            dusk="settings-security-privacy-groups-add-me-toggle"
+                            aria-describedby="wc-{{ $this->getId() }}-add-me"
+                            aria-label="{{ __('wirechat::chats.settings.security_privacy.groups.options.add_me.label') }}"
+                        />
+                    </label>
+                </div>
+            </section>
+        @endif
 
         @if ($hasPresence)
             @include('wirechat::livewire.chats.settings.partials.last-seen')

@@ -13,6 +13,7 @@ use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Str;
 use Wirechat\Wirechat\Contracts\WirechatUser;
 use Wirechat\Wirechat\Panel;
+use Wirechat\Wirechat\Services\Privacy;
 use Wirechat\Wirechat\Traits\InteractsWithWirechat;
 
 /**
@@ -91,7 +92,7 @@ class User extends Authenticatable implements MustVerifyEmail, WirechatUser
     {
         $path = ProfilePhoto::path($this);
 
-        return $path ? route('profile.photo', ['owner' => $this->getKey(), 'version' => basename($path, '.jpg')], absolute: false) : null;
+        return $path && app(Privacy::class)->showsPhoto($this) ? route('profile.photo', ['owner' => $this->getKey(), 'version' => basename($path, '.jpg')], absolute: false) : null;
     }
 
     public function wireChatProfileUrl(): ?string
@@ -128,7 +129,8 @@ class User extends Authenticatable implements MustVerifyEmail, WirechatUser
     {
         $deniedRecipients = static::$wirechatMessageDenyList[(string) $this->getKey()] ?? [];
 
-        return ! in_array((string) $recipient->getKey(), $deniedRecipients, true);
+        return ! in_array((string) $recipient->getKey(), $deniedRecipients, true)
+            && ! app(Privacy::class)->blocked($this, $recipient);
     }
 
     #[\Override]

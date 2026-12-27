@@ -1,0 +1,31 @@
+<?php
+
+return [
+    'blocked' => [
+        'heading' => 'Utilizatori blocați',
+        'description' => 'Utilizatorii blocați nu vă pot scrie, nu pot vedea dacă sunteți online și nu vă pot adăuga în grupuri.',
+        'add' => 'Blochează un utilizator',
+        'block' => 'Blochează',
+        'unblock' => 'Deblochează',
+    ],
+    'messages' => [
+        'heading' => 'Mesaje',
+        'description' => 'Cine poate începe o conversație privată nouă cu dumneavoastră. Conversațiile existente rămân deschise.',
+    ],
+    'voice_messages' => [
+        'heading' => 'Mesaje vocale și video',
+        'description' => 'Cine vă poate trimite mesaje vocale și video în conversații private.',
+    ],
+    'groups' => [
+        'heading' => 'Grupuri',
+        'description' => 'Cine vă poate adăuga în grupuri. Linkurile de invitație pe care le deschideți singuri funcționează în continuare.',
+    ],
+    'profile_photo' => [
+        'heading' => 'Fotografie de profil',
+        'description' => 'Cine vă poate vedea fotografia de profil. Ceilalți văd inițialele dumneavoastră.',
+    ],
+    'add_exception' => 'Adaugă excepție',
+    'always_allow' => 'Permite întotdeauna',
+    'never_allow' => 'Nu permite niciodată',
+    'voice_refused' => 'Această persoană nu acceptă mesaje vocale sau video de la dumneavoastră.',
+];

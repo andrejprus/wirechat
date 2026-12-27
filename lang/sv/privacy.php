@@ -1,0 +1,31 @@
+<?php
+
+return [
+    'blocked' => [
+        'heading' => 'Blockerade användare',
+        'description' => 'Blockerade användare kan inte skriva till dig, se om du är online eller lägga till dig i grupper.',
+        'add' => 'Blockera en användare',
+        'block' => 'Blockera',
+        'unblock' => 'Avblockera',
+    ],
+    'messages' => [
+        'heading' => 'Meddelanden',
+        'description' => 'Vem som kan starta en ny privat chatt med dig. Befintliga chattar förblir öppna.',
+    ],
+    'voice_messages' => [
+        'heading' => 'Röst- och videomeddelanden',
+        'description' => 'Vem som kan skicka röst- och videomeddelanden till dig i privata chattar.',
+    ],
+    'groups' => [
+        'heading' => 'Grupper',
+        'description' => 'Vem som kan lägga till dig i grupper. Inbjudningslänkar som du själv öppnar fungerar fortfarande.',
+    ],
+    'profile_photo' => [
+        'heading' => 'Profilbild',
+        'description' => 'Vem som kan se din profilbild. Andra ser dina initialer.',
+    ],
+    'add_exception' => 'Lägg till undantag',
+    'always_allow' => 'Tillåt alltid',
+    'never_allow' => 'Tillåt aldrig',
+    'voice_refused' => 'Den här personen tar inte emot röst- eller videomeddelanden från dig.',
+];

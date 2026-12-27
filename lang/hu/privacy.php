@@ -1,0 +1,31 @@
+<?php
+
+return [
+    'blocked' => [
+        'heading' => 'Letiltott felhasználók',
+        'description' => 'A letiltott felhasználók nem írhatnak neked, nem látják, hogy elérhető vagy-e, és nem adhatnak hozzá csoportokhoz.',
+        'add' => 'Felhasználó letiltása',
+        'block' => 'Letiltás',
+        'unblock' => 'Tiltás feloldása',
+    ],
+    'messages' => [
+        'heading' => 'Üzenetek',
+        'description' => 'Ki indíthat veled új privát csevegést. A meglévő csevegések nyitva maradnak.',
+    ],
+    'voice_messages' => [
+        'heading' => 'Hang- és videóüzenetek',
+        'description' => 'Ki küldhet neked hang- és videóüzeneteket privát csevegésben.',
+    ],
+    'groups' => [
+        'heading' => 'Csoportok',
+        'description' => 'Ki adhat hozzá csoportokhoz. Az általad megnyitott meghívólinkek továbbra is működnek.',
+    ],
+    'profile_photo' => [
+        'heading' => 'Profilkép',
+        'description' => 'Ki láthatja a profilképedet. Mások a monogramodat látják.',
+    ],
+    'add_exception' => 'Kivétel hozzáadása',
+    'always_allow' => 'Mindig engedélyezett',
+    'never_allow' => 'Soha nem engedélyezett',
+    'voice_refused' => 'Ez a személy nem fogad tőled hang- vagy videóüzeneteket.',
+];

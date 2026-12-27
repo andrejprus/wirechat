@@ -1,0 +1,31 @@
+<?php
+
+return [
+    'blocked' => [
+        'heading' => 'Engellenen kullanıcılar',
+        'description' => 'Engellenen kullanıcılar size mesaj gönderemez, çevrimiçi olup olmadığınızı göremez ve sizi gruplara ekleyemez.',
+        'add' => 'Kullanıcı engelle',
+        'block' => 'Engelle',
+        'unblock' => 'Engeli kaldır',
+    ],
+    'messages' => [
+        'heading' => 'Mesajlar',
+        'description' => 'Sizinle kimlerin yeni bir özel sohbet başlatabileceği. Mevcut sohbetler açık kalır.',
+    ],
+    'voice_messages' => [
+        'heading' => 'Sesli ve görüntülü mesajlar',
+        'description' => 'Özel sohbetlerde size kimlerin sesli ve görüntülü mesaj gönderebileceği.',
+    ],
+    'groups' => [
+        'heading' => 'Gruplar',
+        'description' => 'Sizi kimlerin gruplara ekleyebileceği. Kendiniz açtığınız davet bağlantıları çalışmaya devam eder.',
+    ],
+    'profile_photo' => [
+        'heading' => 'Profil fotoğrafı',
+        'description' => 'Profil fotoğrafınızı kimlerin görebileceği. Diğerleri adınızın baş harflerini görür.',
+    ],
+    'add_exception' => 'İstisna ekle',
+    'always_allow' => 'Her zaman izin ver',
+    'never_allow' => 'Asla izin verme',
+    'voice_refused' => 'Bu kişi sizden sesli veya görüntülü mesaj kabul etmiyor.',
+];

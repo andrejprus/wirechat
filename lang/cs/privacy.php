@@ -1,0 +1,31 @@
+<?php
+
+return [
+    'blocked' => [
+        'heading' => 'Blokovaní uživatelé',
+        'description' => 'Blokovaní uživatelé vám nemohou psát, vidět, zda jste online, ani vás přidávat do skupin.',
+        'add' => 'Zablokovat uživatele',
+        'block' => 'Zablokovat',
+        'unblock' => 'Odblokovat',
+    ],
+    'messages' => [
+        'heading' => 'Zprávy',
+        'description' => 'Kdo s vámi může zahájit nový soukromý chat. Stávající chaty zůstávají otevřené.',
+    ],
+    'voice_messages' => [
+        'heading' => 'Hlasové a video zprávy',
+        'description' => 'Kdo vám může v soukromých chatech posílat hlasové a video zprávy.',
+    ],
+    'groups' => [
+        'heading' => 'Skupiny',
+        'description' => 'Kdo vás může přidávat do skupin. Pozvánkové odkazy, které sami otevřete, fungují dál.',
+    ],
+    'profile_photo' => [
+        'heading' => 'Profilová fotka',
+        'description' => 'Kdo vidí vaši profilovou fotku. Ostatní vidí vaše iniciály.',
+    ],
+    'add_exception' => 'Přidat výjimku',
+    'always_allow' => 'Vždy povolit',
+    'never_allow' => 'Nikdy nepovolit',
+    'voice_refused' => 'Tato osoba od vás nepřijímá hlasové ani video zprávy.',
+];

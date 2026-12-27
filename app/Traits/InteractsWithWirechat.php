@@ -10,6 +10,7 @@ use Throwable;
 use Wirechat\Wirechat\Enums\ConversationType;
 use Wirechat\Wirechat\Enums\MessageRequestStatus;
 use Wirechat\Wirechat\Enums\ParticipantRole;
+use Wirechat\Wirechat\Enums\PrivacySetting;
 use Wirechat\Wirechat\Events\MessageCreated;
 use Wirechat\Wirechat\Events\MessageRequestUpdated;
 use Wirechat\Wirechat\Events\NotifyParticipant;
@@ -23,6 +24,7 @@ use Wirechat\Wirechat\Models\Setting;
 use Wirechat\Wirechat\Panel;
 use Wirechat\Wirechat\PanelRegistry;
 use Wirechat\Wirechat\Queries\ConversationPair;
+use Wirechat\Wirechat\Services\Privacy;
 use Wirechat\Wirechat\Support\Access;
 use Wirechat\Wirechat\Support\MessageDelivery;
 use Wirechat\Wirechat\Support\WriteTransaction;
@@ -94,6 +96,9 @@ trait InteractsWithWirechat
             if ($existing) {
                 return $isSelf ? $existing : $this->reusePrivateConversation($existing);
             }
+
+            // "Who can send me messages" covers new chats; existing ones go on.
+            abort_unless($isSelf || app(Privacy::class)->allows($peer, $this, PrivacySetting::MESSAGES), 403, __('wirechat::errors.cannot_message_user'));
 
             // A panel without requests must not be a way around a dismissal.
             if (! $isSelf && $this->isCoolingDownFromMessageRequest($peer)) {
@@ -167,6 +172,8 @@ trait InteractsWithWirechat
             if ($existing) {
                 return $this->reusePrivateConversation($existing);
             }
+
+            abort_unless(app(Privacy::class)->allows($peer, $this, PrivacySetting::MESSAGES), 403, __('wirechat::errors.cannot_message_user'));
 
             if ($this->isCoolingDownFromMessageRequest($peer)) {
                 return null;
@@ -428,7 +435,7 @@ trait InteractsWithWirechat
      */
     public function canSendMessageTo(Model $recipient): bool
     {
-        return true;
+        return ! app(Privacy::class)->blocked($this, $recipient);
     }
 
     public function canAccessConversation(Conversation $conversation): bool
@@ -497,6 +504,10 @@ trait InteractsWithWirechat
      */
     public function getWirechatAvatarUrlAttribute(): ?string
     {
+        if (! app(Privacy::class)->showsPhoto($this)) {
+            return null;
+        }
+
         return $this->wirechat_avatar_url ?? $this->cover_url;
     }
 

@@ -63,6 +63,7 @@ use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Group;
 use Wirechat\Wirechat\Models\Message;
 use Wirechat\Wirechat\Services\ColorService;
+use Wirechat\Wirechat\Services\Privacy;
 use Wirechat\Wirechat\Services\WirechatEncryption;
 use Wirechat\Wirechat\Services\WirechatService;
 use Wirechat\Wirechat\Services\WirechatSettingsManager;
@@ -222,6 +223,8 @@ class WirechatServiceProvider extends ServiceProvider
     public function register()
     {
         SQLiteDatabaseManager::restrictConnections($this->app['config']);
+        $this->app->scoped(Privacy::class);
+
         $this->app->singleton('db.factory', SQLiteConnectionFactory::class);
         $this->app->alias('db.factory', ConnectionFactory::class);
         $this->app->extend('db', static function (DatabaseManager $previous, $app) {

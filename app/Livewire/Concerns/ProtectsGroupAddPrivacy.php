@@ -5,8 +5,10 @@ namespace Wirechat\Wirechat\Livewire\Concerns;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
 use Wirechat\Wirechat\Enums\ConversationType;
+use Wirechat\Wirechat\Enums\PrivacySetting;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Models\Participant;
+use Wirechat\Wirechat\Services\Privacy;
 use Wirechat\Wirechat\Support\Enums\ToastType;
 use Wirechat\Wirechat\Support\MorphPairs;
 
@@ -75,6 +77,10 @@ trait ProtectsGroupAddPrivacy
 
     protected function allowsGroupAdds(Model $model): bool
     {
+        if (app(Privacy::class)->enabled()) {
+            $this->loadGroupAddSettings(collect([$model]));
+        }
+
         // Settings are read from the database, so look each user up once per request.
         return $this->groupAddSettings[$this->groupContactKey($model->getMorphClass(), $model->getKey())]
             ??= Wirechat::settings($model)->groups_can_add_me;
@@ -85,6 +91,20 @@ trait ProtectsGroupAddPrivacy
      */
     protected function loadGroupAddSettings(Collection $models): void
     {
+        $privacy = app(Privacy::class);
+        $viewer = auth()->user();
+
+        // Blocks, "my contacts" and exceptions, where a panel offers them.
+        if ($privacy->enabled() && $viewer instanceof Model) {
+            $unknown = $models->reject(fn (Model $model): bool => isset($this->groupAddSettings[$this->groupContactKey($model->getMorphClass(), $model->getKey())]));
+
+            if ($unknown->isNotEmpty()) {
+                $this->groupAddSettings += $privacy->allowedAmong($unknown->values(), $viewer, PrivacySetting::GROUPS);
+            }
+
+            return;
+        }
+
         foreach (Wirechat::settingsManager()->forMany($models) as $key => $settings) {
             $this->groupAddSettings[$key] = $settings->groups_can_add_me;
         }

@@ -30,6 +30,7 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 use Wirechat\Wirechat\Enums\ConversationType;
 use Wirechat\Wirechat\Enums\MessageRequestStatus;
 use Wirechat\Wirechat\Enums\MessageType;
+use Wirechat\Wirechat\Enums\PrivacySetting;
 use Wirechat\Wirechat\Events\MessageCreated;
 use Wirechat\Wirechat\Events\MessageDeleted;
 use Wirechat\Wirechat\Events\MessageReactionUpdated;
@@ -59,6 +60,7 @@ use Wirechat\Wirechat\Models\Message;
 use Wirechat\Wirechat\Models\MessageRequest;
 use Wirechat\Wirechat\Models\Participant;
 use Wirechat\Wirechat\Queries\MessageHistory;
+use Wirechat\Wirechat\Services\Privacy;
 use Wirechat\Wirechat\Support\Access;
 use Wirechat\Wirechat\Support\AttachmentMeta;
 use Wirechat\Wirechat\Support\Enums\ToastType;
@@ -662,6 +664,11 @@ class Chat extends Component
 
         $panel = $this->panel();
         abort_unless($kind === 'voice' ? $panel->hasVoiceMessages() : $panel->hasVideoMessages(), 403);
+
+        if ($this->conversation->isPrivate() && $this->receiver instanceof Model && $this->auth instanceof Model
+            && ! app(Privacy::class)->allows($this->receiver, $this->auth, PrivacySetting::VOICE_MESSAGES)) {
+            return $this->rejectRecording(__('wirechat::privacy.voice_refused'));
+        }
         abort_unless(is_string($token) && Str::isUuid($token), 422);
 
         $maxDuration = $kind === 'voice' ? $panel->getVoiceMessageMaxDuration() : $panel->getVideoMessageMaxDuration();

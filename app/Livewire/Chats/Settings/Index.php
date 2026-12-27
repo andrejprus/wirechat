@@ -29,6 +29,16 @@ class Index extends SettingsPage
             $notifications[$option->value] = __('wirechat::chats.settings.notifications.options.'.$option->value.'.label');
         }
 
+        $privacy = [];
+        if ($this->panel()->hasPrivacySettings()) {
+            $privacy = [
+                'blocked' => __('wirechat::privacy.blocked.heading'),
+                'messages' => __('wirechat::privacy.messages.heading'),
+                'voice-messages' => __('wirechat::privacy.voice_messages.heading'),
+                'profile-photo' => __('wirechat::privacy.profile_photo.heading'),
+            ];
+        }
+
         return [
             'profileName' => $name,
             'profileAvatar' => data_get($user, 'wirechat_avatar_url'),
@@ -46,6 +56,7 @@ class Index extends SettingsPage
                     'items' => [
                         'add-me' => __('wirechat::chats.settings.security_privacy.groups.options.add_me.label'),
                         'read-receipts' => __('wirechat::chats.settings.security_privacy.read_receipts.options.share.label'),
+                        ...$privacy,
                     ],
                     'keywords' => [
                         'add-me' => __('wirechat::chats.settings.security_privacy.groups.heading'),

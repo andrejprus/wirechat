@@ -6,11 +6,13 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
 use Livewire\Attributes\Locked;
 use Wirechat\Wirechat\Enums\LastSeenVisibility;
+use Wirechat\Wirechat\Enums\PrivacySetting;
 use Wirechat\Wirechat\Enums\UserSetting;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Helpers\MorphClassResolver;
 use Wirechat\Wirechat\Livewire\Attributes\FlatInput;
 use Wirechat\Wirechat\Services\Presence;
+use Wirechat\Wirechat\Services\Privacy;
 use Wirechat\Wirechat\Services\WirechatSettingsManager;
 use Wirechat\Wirechat\Settings\UserSettings;
 use Wirechat\Wirechat\View\Composers\ComponentViewData;
@@ -30,12 +32,20 @@ class SecurityPrivacy extends SettingsPage
     #[FlatInput]
     public mixed $lastSeenSearch = '';
 
+    /** The setting, or "blocked", a person is being picked for. */
+    #[Locked]
+    public string $privacyList = '';
+
+    #[FlatInput]
+    public mixed $privacySearch = '';
+
     #[\Override]
     protected function toastsWhenBusy(string $methodName): bool
     {
         return in_array($methodName, [
             'toggleGroupsCanAddMe', 'toggleReadReceipts',
             'setLastSeenVisibility', 'addLastSeenException', 'removeLastSeenException',
+            'setPrivacyAudience', 'addPrivacyException', 'removePrivacyException',
         ], true);
     }
 
@@ -66,7 +76,7 @@ class SecurityPrivacy extends SettingsPage
     {
         abort_unless(is_string($person) && is_bool($allowed) && $this->panel()->hasPresence(), 422);
 
-        $peer = $this->lastSeenMatches()->get($person);
+        $peer = $this->peopleMatching($this->lastSeenSearch)->get($person);
 
         abort_unless($peer !== null, 422);
 
@@ -83,14 +93,60 @@ class SecurityPrivacy extends SettingsPage
         $this->dispatch('wirechat-presence-refresh');
     }
 
+    public function setPrivacyAudience(mixed $setting, mixed $audience): void
+    {
+        $setting = is_string($setting) ? PrivacySetting::tryFrom($setting) : null;
+        $audience = is_string($audience) ? LastSeenVisibility::tryFrom($audience) : null;
+
+        abort_unless($setting !== null && $audience !== null && $this->panel()->hasPrivacySettings(), 422);
+
+        app(Privacy::class)->setAudience($this->settingsOwner(), $setting, $audience);
+        $this->showSettings(Wirechat::settings($this->settingsOwner()));
+    }
+
+    public function openPrivacyList(mixed $list): void
+    {
+        abort_unless(is_string($list) && ($list === Privacy::BLOCKED || PrivacySetting::tryFrom($list) !== null)
+            && $this->panel()->hasPrivacySettings(), 422);
+
+        $this->privacyList = $list;
+        $this->privacySearch = '';
+    }
+
+    /** Blocks the person, or adds them to the open setting's exceptions. */
+    public function addPrivacyException(mixed $person, mixed $allowed = false): void
+    {
+        abort_unless(is_string($person) && is_bool($allowed) && $this->privacyList !== ''
+            && $this->panel()->hasPrivacySettings(), 422);
+
+        $peer = $this->peopleMatching($this->privacySearch)->get($person);
+
+        abort_unless($peer !== null, 422);
+
+        app(Privacy::class)->setException($this->settingsOwner(), $peer, PrivacySetting::tryFrom($this->privacyList), $allowed);
+        $this->privacyList = '';
+        $this->privacySearch = '';
+        // A block hides online and last seen.
+        $this->dispatch('wirechat-presence-refresh');
+    }
+
+    public function removePrivacyException(mixed $exception): void
+    {
+        abort_unless((is_int($exception) || (is_string($exception) && ctype_digit($exception)))
+            && $this->panel()->hasPrivacySettings(), 422);
+
+        app(Privacy::class)->removeException($this->settingsOwner(), (int) $exception);
+        $this->dispatch('wirechat-presence-refresh');
+    }
+
     /**
      * What the panel's user search finds, without the user.
      *
      * @return Collection<string, Model>
      */
-    private function lastSeenMatches(): Collection
+    private function peopleMatching(mixed $search): Collection
     {
-        $needle = is_string($this->lastSeenSearch) ? trim($this->lastSeenSearch) : '';
+        $needle = is_string($search) ? trim($search) : '';
 
         if ($needle === '') {
             return collect();
@@ -155,8 +211,62 @@ class SecurityPrivacy extends SettingsPage
                 'always' => $exceptions->where('allowed', true),
                 'never' => $exceptions->where('allowed', false),
             ],
-            'lastSeenResults' => $hasPresence ? $this->lastSeenMatches()->map(fn (Model $model): string => (string) ($model->wirechat_name ?? '')) : collect(),
+            'lastSeenResults' => $hasPresence ? $this->names($this->peopleMatching($this->lastSeenSearch)) : collect(),
             'lastSeenSearching' => is_string($this->lastSeenSearch) && trim($this->lastSeenSearch) !== '',
+            ...$this->privacyViewData(),
+        ];
+    }
+
+    /**
+     * @param  Collection<string, Model>  $people
+     * @return Collection<string, string>
+     */
+    private function names(Collection $people): Collection
+    {
+        return $people->map(fn (Model $model): string => (string) ($model->wirechat_name ?? ''));
+    }
+
+    /** @return array<string, mixed> */
+    private function privacyViewData(): array
+    {
+        $panel = $this->panel();
+
+        if (! $panel->hasPrivacySettings()) {
+            return ['hasPrivacy' => false];
+        }
+
+        $privacy = app(Privacy::class);
+        $owner = $this->settingsOwner();
+        $exceptions = $privacy->exceptions($owner)->load('peer')->groupBy('setting');
+
+        $rules = [];
+        foreach (PrivacySetting::cases() as $setting) {
+            if ($setting === PrivacySetting::VOICE_MESSAGES && ! $panel->hasVoiceMessages() && ! $panel->hasVideoMessages()) {
+                continue;
+            }
+
+            $list = $exceptions->get($setting->value, collect());
+            $rules[$setting->value] = [
+                'anchor' => match ($setting) {
+                    PrivacySetting::MESSAGES => 'messages',
+                    PrivacySetting::VOICE_MESSAGES => 'voice-messages',
+                    PrivacySetting::GROUPS => 'add-me',
+                    PrivacySetting::PROFILE_PHOTO => 'profile-photo',
+                },
+                'audience' => $privacy->audience($owner, $setting)->value,
+                // Telegram has no "nobody" for who may write first.
+                'choices' => $setting === PrivacySetting::MESSAGES ? ['everybody', 'contacts'] : ['everybody', 'contacts', 'nobody'],
+                'always' => $list->where('allowed', true),
+                'never' => $list->where('allowed', false),
+            ];
+        }
+
+        return [
+            'hasPrivacy' => true,
+            'privacyRules' => $rules,
+            'blockedPeople' => $exceptions->get(Privacy::BLOCKED, collect()),
+            'privacyResults' => $this->privacyList === '' ? collect() : $this->names($this->peopleMatching($this->privacySearch)),
+            'privacySearching' => is_string($this->privacySearch) && trim($this->privacySearch) !== '',
         ];
     }
 }
