@@ -68,7 +68,13 @@
     }
 
     /* x-anchor still owns the ordinary three-dot dropdown. */
-    [data-wc-message-menu][data-wc-context-open] {
+    /* A long press opens the chat's own menu, not the link preview of the browser. */
+    [data-wc-chat] {
+        -webkit-touch-callout: none;
+        user-select: none;
+    }
+
+    :is([data-wc-message-menu], [data-wc-chat-menu])[data-wc-context-open] {
         position: fixed !important;
         inset: var(--wc-menu-y, 0) auto auto var(--wc-menu-x, 0) !important;
         margin: 0 !important;

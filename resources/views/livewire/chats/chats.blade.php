@@ -39,6 +39,8 @@
     {{-- Nothing by default. A host can add this view, for example to name the signed-in account. --}}
     @includeIf('wirechat::livewire.chats.partials.footer')
 
+    @include('wirechat::livewire.chats.partials.chat-menu')
+
     <livewire:wirechat.chats.drawer :panel="$this->panel" :embedded="$this->isWidget()" wire:key="chats-drawer" />
 
     <x-wirechat::live :config="$this->liveUpdatesConfig()" />

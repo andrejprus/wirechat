@@ -1,10 +1,10 @@
 import { widgetOwner } from './actions';
-import { component, type Stop } from './alpine';
+import { component, onWire, type Stop } from './alpine';
 import { addLayer } from './layers';
 
 interface Wire {
     readonly $el: HTMLElement;
-    $on(name: string, callback: (detail: { ids?: number[] }) => void): Stop;
+    $on(name: string, callback: (detail: { ids?: number[] }) => void): unknown;
 }
 
 interface Picked {
@@ -41,7 +41,7 @@ export function wirechatForward() {
                 const { messageId: id, messageToken: token } = row.dataset;
                 if (id && token) this.toggle({ id, token });
             }, { capture: true, signal: listeners.signal });
-            stops.push(this.$wire.$on('wc-messages-removed', ({ ids }) => {
+            stops.push(onWire<{ ids?: number[] }>(this.$wire, 'wc-messages-removed', ({ ids }) => {
                 ids?.forEach((id) => picked.delete(String(id)));
                 if (this.selecting) this.mark();
             }));

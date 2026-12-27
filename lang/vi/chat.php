@@ -890,4 +890,11 @@ return [
         'next_year' => 'Năm sau',
         'clear' => 'Xóa ngày',
     ],
+
+    'chat_menu' => [
+        'open' => 'Mở',
+        'read' => 'Đánh dấu đã đọc',
+        'info' => 'Thông tin',
+        'cancel' => 'Hủy',
+    ],
 ];

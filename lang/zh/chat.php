@@ -890,4 +890,11 @@ return [
         'next_year' => '下一年',
         'clear' => '清除日期',
     ],
+
+    'chat_menu' => [
+        'open' => '打开',
+        'read' => '标为已读',
+        'info' => '信息',
+        'cancel' => '取消',
+    ],
 ];

@@ -871,4 +871,11 @@ return [
         'next_year' => 'Következő év',
         'clear' => 'Dátum törlése',
     ],
+
+    'chat_menu' => [
+        'open' => 'Megnyitás',
+        'read' => 'Megjelölés olvasottként',
+        'info' => 'Információ',
+        'cancel' => 'Mégse',
+    ],
 ];

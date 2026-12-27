@@ -881,4 +881,11 @@ return [
         'next_year' => 'Ano seguinte',
         'clear' => 'Limpar data',
     ],
+
+    'chat_menu' => [
+        'open' => 'Abrir',
+        'read' => 'Marcar como lida',
+        'info' => 'Informações',
+        'cancel' => 'Cancelar',
+    ],
 ];

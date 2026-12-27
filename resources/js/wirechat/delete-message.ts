@@ -1,8 +1,8 @@
-import { component, type Stop } from './alpine';
+import { component, onWire, type Stop } from './alpine';
 import { addLayer } from './layers';
 
 interface Wire {
-    $on(name: string, callback: (detail: { ids?: number[] }) => void): Stop;
+    $on(name: string, callback: (detail: { ids?: number[] }) => void): unknown;
     deleteForMe(token: string): Promise<void>;
     deleteForEveryone(token: string): Promise<void>;
 }
@@ -19,7 +19,7 @@ export function wirechatDeleteMessage() {
 
         init() {
             // Deleted by the other person while the question is open.
-            stopListening = this.$wire.$on('wc-messages-removed', ({ ids }) => {
+            stopListening = onWire<{ ids?: number[] }>(this.$wire, 'wc-messages-removed', ({ ids }) => {
                 if (ids?.includes(message.id)) this.close();
             });
         },

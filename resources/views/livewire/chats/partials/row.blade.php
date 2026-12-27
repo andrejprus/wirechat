@@ -5,7 +5,7 @@
  id="{{ $this->wirechatElementId('conversation-'.$row['conversation']->id) }}"
  @if ($this->isWidget()) data-wc-row="conversation-{{ $row['conversation']->id }}" @endif
  wire:key="conversation-em-{{ $row['conversation']->id }}">
-<a @if ($row['useInternalChatNavigation']) tabindex="0"
+<a data-wc-chat="{{ $row['conversation']->id }}" @if ($row['useInternalChatNavigation']) tabindex="0"
  role="button"
  dusk="openChatWidgetButton"
  data-internal-chat-action="true"

@@ -881,4 +881,11 @@ return [
         'next_year' => 'Seuraava vuosi',
         'clear' => 'Tyhjennä päivämäärä',
     ],
+
+    'chat_menu' => [
+        'open' => 'Avaa',
+        'read' => 'Merkitse luetuksi',
+        'info' => 'Tiedot',
+        'cancel' => 'Peruuta',
+    ],
 ];

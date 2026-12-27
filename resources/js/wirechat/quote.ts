@@ -1,9 +1,9 @@
-import { component, type Stop } from './alpine';
+import { component, onWire, type Stop } from './alpine';
 import { addLayer } from './layers';
 import { characters } from './quote-selection';
 
 interface Wire {
-    $on(name: string, callback: (detail: { ids?: number[] }) => void): Stop;
+    $on(name: string, callback: (detail: { ids?: number[] }) => void): unknown;
     setQuotedReply(token: string, quote: string, offset: number): Promise<void>;
 }
 
@@ -18,7 +18,7 @@ export function wirechatQuote() {
         selected: false,
 
         init() {
-            stopListening = this.$wire.$on('wc-messages-removed', ({ ids }) => {
+            stopListening = onWire<{ ids?: number[] }>(this.$wire, 'wc-messages-removed', ({ ids }) => {
                 if (ids?.includes(message.id)) this.close();
             });
         },

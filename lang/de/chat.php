@@ -922,4 +922,11 @@ return [
         'next_year' => 'Nächstes Jahr',
         'clear' => 'Datum löschen',
     ],
+
+    'chat_menu' => [
+        'open' => 'Öffnen',
+        'read' => 'Als gelesen markieren',
+        'info' => 'Info',
+        'cancel' => 'Abbrechen',
+    ],
 ];

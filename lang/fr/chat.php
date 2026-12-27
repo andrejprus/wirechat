@@ -899,4 +899,11 @@ return [
         'next_year' => 'Année suivante',
         'clear' => 'Effacer la date',
     ],
+
+    'chat_menu' => [
+        'open' => 'Ouvrir',
+        'read' => 'Marquer comme lu',
+        'info' => 'Infos',
+        'cancel' => 'Annuler',
+    ],
 ];

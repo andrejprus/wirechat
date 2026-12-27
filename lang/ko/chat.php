@@ -890,4 +890,11 @@ return [
         'next_year' => '다음 해',
         'clear' => '날짜 지우기',
     ],
+
+    'chat_menu' => [
+        'open' => '열기',
+        'read' => '읽음으로 표시',
+        'info' => '정보',
+        'cancel' => '취소',
+    ],
 ];

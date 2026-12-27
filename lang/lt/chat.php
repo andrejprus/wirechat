@@ -922,4 +922,11 @@ return [
         'next_year' => 'Kiti metai',
         'clear' => 'Išvalyti datą',
     ],
+
+    'chat_menu' => [
+        'open' => 'Atidaryti',
+        'read' => 'Pažymėti kaip skaitytą',
+        'info' => 'Informacija',
+        'cancel' => 'Atšaukti',
+    ],
 ];

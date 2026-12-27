@@ -890,4 +890,11 @@ return [
         'next_year' => '次の年',
         'clear' => '日付をクリア',
     ],
+
+    'chat_menu' => [
+        'open' => '開く',
+        'read' => '既読にする',
+        'info' => '情報',
+        'cancel' => 'キャンセル',
+    ],
 ];

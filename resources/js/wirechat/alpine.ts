@@ -3,6 +3,23 @@ import type Echo from 'laravel-echo';
 export type Id = string | number;
 export type Stop = () => void;
 
+/**
+ * Listen to an event of the component. Livewire removes the listener with the
+ * component and may return nothing, so the caller gets a way to stop of its own.
+ */
+export function onWire<Detail>(
+    wire: { $on(name: string, callback: (detail: Detail) => void): unknown },
+    name: string,
+    callback: (detail: Detail) => void,
+): Stop {
+    let listening = true;
+    const stop = wire.$on(name, detail => { if (listening) callback(detail); });
+    return () => {
+        listening = false;
+        if (typeof stop === 'function') stop();
+    };
+}
+
 type Provider = (...args: never[]) => object;
 type Magic = () => unknown;
 

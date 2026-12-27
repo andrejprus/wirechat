@@ -908,4 +908,11 @@ return [
         'next_year' => 'Sonraki yıl',
         'clear' => 'Tarihi temizle',
     ],
+
+    'chat_menu' => [
+        'open' => 'Aç',
+        'read' => 'Okundu olarak işaretle',
+        'info' => 'Bilgi',
+        'cancel' => 'İptal',
+    ],
 ];

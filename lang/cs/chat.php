@@ -871,4 +871,11 @@ return [
         'next_year' => 'Další rok',
         'clear' => 'Vymazat datum',
     ],
+
+    'chat_menu' => [
+        'open' => 'Otevřít',
+        'read' => 'Označit jako přečtené',
+        'info' => 'Informace',
+        'cancel' => 'Zrušit',
+    ],
 ];

@@ -890,4 +890,11 @@ return [
         'next_year' => 'Tahun berikutnya',
         'clear' => 'Hapus tanggal',
     ],
+
+    'chat_menu' => [
+        'open' => 'Buka',
+        'read' => 'Tandai sudah dibaca',
+        'info' => 'Info',
+        'cancel' => 'Batal',
+    ],
 ];

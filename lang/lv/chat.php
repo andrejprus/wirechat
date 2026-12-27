@@ -871,4 +871,11 @@ return [
         'next_year' => 'Nākamais gads',
         'clear' => 'Notīrīt datumu',
     ],
+
+    'chat_menu' => [
+        'open' => 'Atvērt',
+        'read' => 'Atzīmēt kā izlasītu',
+        'info' => 'Informācija',
+        'cancel' => 'Atcelt',
+    ],
 ];

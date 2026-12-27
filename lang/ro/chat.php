@@ -871,4 +871,11 @@ return [
         'next_year' => 'Anul următor',
         'clear' => 'Șterge data',
     ],
+
+    'chat_menu' => [
+        'open' => 'Deschide',
+        'read' => 'Marchează ca citit',
+        'info' => 'Informații',
+        'cancel' => 'Anulează',
+    ],
 ];
