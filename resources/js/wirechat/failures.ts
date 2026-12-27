@@ -15,15 +15,27 @@ interface Owner {
 // Only requests of chat components are taken over. A host's own components keep
 // Livewire's usual dialog, also when one request carries both.
 function chatOwns(owner: Owner | undefined): boolean {
-    for (; owner; owner = owner.parent) {
+    while (owner) {
         if (owner.name?.startsWith('wirechat')) return true;
+        // Livewire throws here when a component has no parent.
+        try {
+            owner = owner.parent;
+        } catch {
+            return false;
+        }
     }
     return false;
 }
 
+// A dialog stands outside its widget and names it instead.
+function widgetOf(element: Element): Element | null {
+    const owner = element.closest('[data-wc-widget-owner]')?.getAttribute('data-wc-widget-owner');
+    return element.closest('[data-wc-widget]') ?? (owner ? window.Livewire.find(owner)?.$el ?? null : null);
+}
+
 /** Returns whether a notice took the failure over. */
 function report(status: number, owner: Owner): boolean {
-    const detail: Failure = { status, widget: owner.el.closest('[data-wc-widget]'), component: owner.name ?? '' };
+    const detail: Failure = { status, widget: widgetOf(owner.el), component: owner.name ?? '' };
     return !window.dispatchEvent(new CustomEvent('wc-failure', { detail, cancelable: true }));
 }
 
@@ -54,7 +66,7 @@ export function showFailedRequests() {
         });
     };
     if (window.Livewire) install();
-    else document.addEventListener('livewire:init', install, { once: true });
+    else if (typeof document.addEventListener === 'function') document.addEventListener('livewire:init', install, { once: true });
 }
 
 // One per widget, and one beside the toast for the rest of the page.
@@ -70,9 +82,12 @@ export function wirechatFailure() {
         fail(event: CustomEvent<Failure>) {
             const { status, widget, component: name } = event.detail;
             if (widget !== this.$root.closest('[data-wc-widget]')) return;
+            const expired = status === 401 || status === 419;
+            // A page of the host keeps Livewire's own prompt rather than have its content covered.
+            if (expired && !widget && !document.documentElement.hasAttribute('data-wirechat-appearance')) return;
             event.preventDefault();
 
-            if (status === 401 || status === 419) this.kind = 'expired';
+            if (expired) this.kind = 'expired';
             // The widget itself could not open what was asked for.
             else if (name === 'wirechat' && [403, 404, 410].includes(status)) this.kind = 'unavailable';
             else this.warn(status);
@@ -88,7 +103,7 @@ export function wirechatFailure() {
             const signedOut = event.detail?.signedOut;
             setTimeout(() => {
                 if (!document.documentElement.hasAttribute('data-wirechat-appearance')
-                    || document.querySelector('[data-wc-widget], [data-wc-presence-scope]')) return;
+                    || document.querySelector('[data-wc-widget], [data-wc-presence-scope], .wc-error-widget')) return;
                 this.kind = signedOut ? 'expired' : 'denied';
             });
         },

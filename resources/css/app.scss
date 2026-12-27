@@ -2506,7 +2506,7 @@ footer[dusk="signed-in-account"] {
     color: var(--color-zinc-900);
 }
 
-/* A refused field, a failed player and the mark of a toast. */
+/* A refused field and a failed player. */
 .wc-field-error {
     display: flex;
     align-items: flex-start;
@@ -2540,15 +2540,11 @@ footer[dusk="signed-in-account"] {
     background-color: transparent;
 }
 
-.wc-toast-mark {
-    display: grid;
-    place-items: center;
-    flex-shrink: 0;
-    inline-size: 1.75rem;
-    block-size: 1.75rem;
-    border-radius: 9999px;
-    color: #fff;
+/* What stands where a widget lost access. */
+.wc-error-widget {
+    block-size: 100%;
+    background-color: var(--wc-light-primary);
 }
-.wc-toast-mark .wc-glyph {
-    margin: 0;
+.dark .wc-error-widget {
+    background-color: var(--wc-dark-primary);
 }

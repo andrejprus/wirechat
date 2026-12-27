@@ -32,10 +32,7 @@
                 @endif
 
                 @error('throttle')
-                    <p role="alert" class="mt-4 flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800 dark:border-red-900 dark:bg-red-950 dark:text-red-200">
-                        @include('app::auth.icon', ['name' => 'clock'])
-                        <span>{{ $message }}</span>
-                    </p>
+                    <x-wirechat::field-error class="mt-4">{{ $message }}</x-wirechat::field-error>
                 @enderror
 
                 @yield('form')

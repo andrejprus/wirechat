@@ -23,15 +23,18 @@ export interface AccessWire {
 export function panelAccess() {
     return component<Pick<AccessWire, 'panel' | 'wirechatViewer' | '$el'>>()({
         accessDenied: false,
-        signedOut: false,
         onPanelDenied(event: CustomEvent<{ panel: string; viewer: string; signedOut?: boolean }>) {
             if (event.detail?.panel === this.$wire.panel && event.detail?.viewer === this.$wire.wirechatViewer) {
                 this.accessDenied = true;
-                this.signedOut = event.detail.signedOut === true;
                 // A denied refresh cannot supply replacement HTML. Retire the
                 // complete owner so Alpine and Livewire also release its children.
                 const root = this.$wire.$el;
-                if (root?.isConnected) root.remove();
+                if (!root?.isConnected) return;
+                // A widget says why in its own place. The pane is static and holds nothing private.
+                const pane = root.querySelector?.<HTMLTemplateElement>(
+                    `:scope > template[data-wc-denied="${event.detail.signedOut ? 'expired' : 'denied'}"]`);
+                if (pane) root.replaceWith(pane.content.cloneNode(true));
+                else root.remove();
             }
         },
     });

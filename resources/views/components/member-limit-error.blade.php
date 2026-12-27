@@ -1,6 +1,6 @@
 <div x-data="wirechatMemberLimit"
     x-on:show-member-limit-error.window="warn($event)"
-    class="text-red-600 dark:text-red-400 text-sm mx-auto" role="status">
+    class="mx-auto">
     @include('wirechat::livewire.scripts')
-    <span x-transition x-cloak x-show="showError">{{ $slot }}</span>
+    <x-wirechat::field-error role="status" x-transition x-cloak x-show="showError">{{ $slot }}</x-wirechat::field-error>
 </div>

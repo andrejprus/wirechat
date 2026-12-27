@@ -42,6 +42,8 @@ class ErrorPage extends Composer
         $signedIn = $status < 500 && rescue(fn () => auth()->check(), false, false);
         $loginUrl = Route::has('login') ? route('login') : null;
         $home = $status === 401 ? null : rescue(fn () => $panel?->chatsRouteIfRegistered(), report: false);
+        // A chat list that itself refuses is no way out.
+        $home = $home === request()->fullUrl() ? null : $home;
         $back = $this->previous();
         $retry = request()->isMethod('GET') ? request()->fullUrl() : ($back ?? $home);
         $title = __("wirechat::errors.pages.{$key}.title");
