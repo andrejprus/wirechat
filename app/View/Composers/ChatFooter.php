@@ -2,11 +2,14 @@
 
 namespace Wirechat\Wirechat\View\Composers;
 
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
 use Livewire\Component;
 use Livewire\Features\SupportFileUploads\FileUploadConfiguration;
+use Wirechat\Wirechat\Enums\PrivacySetting;
 use Wirechat\Wirechat\Livewire\Chat\Chat;
 use Wirechat\Wirechat\Panel;
+use Wirechat\Wirechat\Services\Privacy;
 use Wirechat\Wirechat\Support\Enums\EmojiPickerPosition;
 
 /**
@@ -42,10 +45,20 @@ class ChatFooter extends Composer
             'emojiPickerI18n' => is_array($emojiPickerI18n) ? $emojiPickerI18n : __('wirechat::chat.emoji_picker', locale: 'en'),
             'authIsAdmin' => $admin,
             'uploadOptions' => $this->uploadOptions($panel),
-            'recorderOptions' => $this->recorderOptions($panel),
+            'recorderOptions' => $recorder = $this->recorderOptions($panel),
+            'voiceRefused' => $recorder !== null && $this->voiceRefused($component),
             'canCompose' => ! $component->canRespondToMessageRequest && $component->postingAllowed,
             'selfReadOnly' => $component->conversation->isSelf() && ! $panel->hasSelfMessaging(),
         ];
+    }
+
+    /** The other person's privacy setting turns down voice and video messages. */
+    private function voiceRefused(Chat $chat): bool
+    {
+        $viewer = auth()->user();
+
+        return $viewer instanceof Model && $chat->receiver instanceof Model && $chat->conversation->isPrivate()
+            && ! app(Privacy::class)->allows($chat->receiver, $viewer, PrivacySetting::VOICE_MESSAGES);
     }
 
     private function uploadOptions(Panel $panel): array
