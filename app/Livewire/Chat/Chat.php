@@ -371,7 +371,7 @@ class Chat extends Component
         $this->refreshConversationList();
     }
 
-    public function setReply(string $id, mixed $quote = null, mixed $offset = null): void
+    public function setReply(string $id): void
     {
         abort_unless($this->panel()->hasMessageReplyAction(), 403);
 
@@ -385,18 +385,23 @@ class Chat extends Component
 
         $this->replyMessage = $message;
         $this->replyQuote = null;
-
-        // The browser only says which part: the text is taken if the message has it.
-        if (is_string($quote)) {
-            abort_unless($this->panel()->hasMessageQuoteAction(), 403);
-
-            if ($found = $message->findQuote($quote, is_int($offset) ? $offset : 0)) {
-                $this->replyQuote = ['id' => (int) $message->getKey()] + $found;
-            }
-        }
-
         $this->dispatch('focus-input-field');
         $this->refreshComposerPreviews();
+    }
+
+    /**
+     * Reply to a part of a message. The browser only says which part: the text
+     * is taken only if the message has it, else this is a plain reply.
+     */
+    public function setQuotedReply(string $id, mixed $quote = null, mixed $offset = 0): void
+    {
+        abort_unless($this->panel()->hasMessageQuoteAction(), 403);
+        $this->setReply($id);
+
+        if (is_string($quote) && ($found = $this->replyMessage->findQuote($quote, is_int($offset) ? $offset : 0))) {
+            $this->replyQuote = ['id' => (int) $this->replyMessage->getKey()] + $found;
+            $this->refreshComposerPreviews();
+        }
     }
 
     public function removeReply()
@@ -444,7 +449,7 @@ class Chat extends Component
     private function refreshComposerPreviews(): void
     {
         $methods = [
-            'setReply', 'removeReply', 'resetAttachmentErrors', '_finishUpload', '_removeUpload',
+            'setReply', 'setQuotedReply', 'removeReply', 'resetAttachmentErrors', '_finishUpload', '_removeUpload',
         ];
         if (! $this->canKeepChatWindow($methods)) {
             return;

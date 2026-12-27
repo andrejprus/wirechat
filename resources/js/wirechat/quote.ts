@@ -4,7 +4,7 @@ import { characters } from './quote-selection';
 
 interface Wire {
     $on(name: string, callback: (detail: { ids?: number[] }) => void): Stop;
-    setReply(token: string, quote: string, offset: number): Promise<void>;
+    setQuotedReply(token: string, quote: string, offset: number): Promise<void>;
 }
 
 // Where nothing was selected in the chat, touch screens above all, the text is
@@ -64,7 +64,7 @@ export function wirechatQuote() {
             const part = value.slice(selectionStart, selectionEnd);
             if (!part.trim()) return;
             this.close();
-            void this.$wire.setReply(message.token, part, characters(value.slice(0, selectionStart)));
+            void this.$wire.setQuotedReply(message.token, part, characters(value.slice(0, selectionStart)));
         },
     });
 }

@@ -330,7 +330,7 @@ export function historyViewport(el: HTMLElement, wire: MorphWire, position: Posi
             };
             sending = { body: wire.body, result };
         }
-        if (returning && action.name === 'setReply') returning.reply = true;
+        if (returning && (action.name === 'setReply' || action.name === 'setQuotedReply')) returning.reply = true;
         if (keepAfterSend && action.name === 'resyncConversation') {
             action.mergeMetadata?.({
                 wirechatHistory: { version: 1, afterSend: wire.sendAttempt ?? wire.$id, keep: keepAfterSend },

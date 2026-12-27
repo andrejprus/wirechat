@@ -14,7 +14,7 @@ interface HistoryWire extends MorphWire {
     pendingReadId: Id | null;
     readingHistory: boolean;
     acknowledgeVisibleTail(id: Id): Promise<void>;
-    setReply(token: string, quote: string, offset: number): Promise<void>;
+    setQuotedReply(token: string, quote: string, offset: number): Promise<void>;
     jumpToMessage(id: number): Promise<void>;
 }
 
@@ -710,7 +710,7 @@ export function wirechatHistory(el: HTMLElement, $wire: HistoryWire) {
             this.selected = undefined;
             if (selected && selected.id === row.dataset.messageId) {
                 window.getSelection()?.removeAllRanges();
-                void this.$wire.setReply(token, selected.text, selected.offset);
+                void this.$wire.setQuotedReply(token, selected.text, selected.offset);
                 return;
             }
             this.$wire.$el.querySelector<HTMLElement>('[data-wc-quote-dialog]')?.dispatchEvent(new CustomEvent('wc-ask-quote', {
