@@ -197,7 +197,11 @@ function dialog(closedEvent: 'wireChatModalClosed' | 'chatDrawerClosed' | 'chats
                 return;
             }
 
-            const skip = Number.isSafeInteger(skipPreviousModals) ? Math.max(0, skipPreviousModals) : 0;
+            let skip = Number.isSafeInteger(skipPreviousModals) ? Math.max(0, skipPreviousModals) : 0;
+            if (drawer && !force && this.fromList[id] && this.settingsList()) {
+                skip = Math.max(0, this.componentHistory.length - 1);
+                destroySkipped = true;
+            }
             const previous = force ? null : this.componentHistory.at(-1 - skip) ?? null;
             // Reveal a previous child only after the server has rechecked its viewer.
             if (!previous) this.hide();
@@ -209,6 +213,8 @@ function dialog(closedEvent: 'wireChatModalClosed' | 'chatDrawerClosed' | 'chats
             if (!entry || entry.retained) return;
 
             const from = this.activeId;
+            const list = drawer ? this.settingsList() : null;
+            if (!back && list && id !== list) this.fromList[id] = Boolean(this.$refs[list]?.contains(document.activeElement));
             this.cancelPending();
             if (!this.show) {
                 this.opener = this.findOpener();
@@ -364,11 +370,17 @@ function dialog(closedEvent: 'wireChatModalClosed' | 'chatDrawerClosed' | 'chats
         },
         /** Beside the chosen section, the list of a wide settings window stays usable. */
         drawerComponentIsInert(id: string): boolean {
-            const list = this.settingsWindow && window.matchMedia('(width >= 48rem)').matches
-                && Object.keys(this.entries)[0] === id;
-
-            return this.activeDrawerComponent !== id && !list;
+            return this.activeDrawerComponent !== id && this.settingsList() !== id;
         },
+        /** The section list, while it is shown beside the chosen section. */
+        settingsList(): string | null {
+            if (!this.settingsWindow || !window.matchMedia('(width >= 48rem)').matches) return null;
+            const first = Object.keys(this.entries)[0];
+
+            return first && this.$refs[first]?.querySelector('[data-wc-settings-index]') ? first : null;
+        },
+        // Sections chosen from the list beside them: Back leads to the list, not to the one before.
+        fromList: {} as Record<string, boolean>,
         drawerComponentTransitionClasses(id: string) {
             const isActive = this.activeDrawerComponent === id;
             const isPrevious = this.previousDrawerComponent === id;

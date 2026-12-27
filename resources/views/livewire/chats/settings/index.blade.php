@@ -1,4 +1,4 @@
-<div class="wc-settings-page"
+<div class="wc-settings-page" data-wc-settings-index
     x-data="wirechatSettings"
     x-on:keydown.escape="escapeSearch($event)"
     @isset ($profileEditor)

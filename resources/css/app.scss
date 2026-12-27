@@ -667,14 +667,14 @@
 
 /* Where there is room: the list of sections stays at the start, the chosen one fills the rest. */
 @media (width >= 48rem) {
-    [data-wc-settings-window] #chatsdrawer-container::before {
+    [data-wc-settings-window] #chatsdrawer-container:has(> div:first-child [data-wc-settings-index])::before {
         content: "";
         @apply absolute inset-y-0 end-0 bg-zinc-100 bg-center bg-no-repeat dark:bg-zinc-950;
         inset-inline-start: var(--wc-settings-list-width, 20rem);
         background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 24 24' fill='none' stroke='%2371717a' stroke-opacity='.45' stroke-width='1.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6h10M18 6h2M4 12h2M10 12h10M4 18h8M16 18h4M16 4v4M8 10v4M14 16v4'/%3E%3C/svg%3E");
     }
 
-    [data-wc-settings-window] #chatsdrawer-container > div:first-child {
+    [data-wc-settings-window] #chatsdrawer-container:has(> div:first-child [data-wc-settings-index]) > div:first-child {
         display: block !important;
         inset-inline-end: auto;
         width: var(--wc-settings-list-width, 20rem) !important;
@@ -683,14 +683,17 @@
         @apply border-e border-zinc-200 dark:border-zinc-800;
     }
 
-    [data-wc-settings-window] #chatsdrawer-container > div:not(:first-child) {
+    [data-wc-settings-window] #chatsdrawer-container:has(> div:first-child [data-wc-settings-index]) > div:not(:first-child) {
         inset-inline-start: var(--wc-settings-list-width, 20rem);
         width: auto !important;
         translate: none !important;
     }
+}
 
-    /* Rows keep a readable length in the wide pane. */
-    [data-wc-settings-window] #chatsdrawer-container > div:not(:first-child) :is(.wc-settings-body, header) {
+/* A wide window keeps rows at a readable length. */
+@media (width >= 48rem) {
+    [data-wc-settings-window] #chatsdrawer-container > div:not(:first-child) :is(.wc-settings-body, header),
+    [data-wc-settings-window] #chatsdrawer-container > div:first-child .wc-settings-page:not([data-wc-settings-index]) :is(.wc-settings-body, header) {
         @apply mx-auto w-full max-w-xl;
     }
 }

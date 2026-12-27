@@ -285,6 +285,8 @@ export function wirechatMediaViewer(config: ViewerConfig) {
 
         openMenu(event: MouseEvent) {
             event.preventDefault();
+            // Without a download the menu would only close, which the viewer's button does.
+            if (!this.$root.querySelector('.wc-viewer-menu')) return;
             this.menu = { x: Math.min(event.clientX, window.innerWidth - 200), y: Math.min(event.clientY, window.innerHeight - 110) };
         },
 
