@@ -29,6 +29,7 @@ use Wirechat\Wirechat\Panel\Concerns\HasMessageLength;
 use Wirechat\Wirechat\Panel\Concerns\HasMessageLinks;
 use Wirechat\Wirechat\Panel\Concerns\HasMessageRequests;
 use Wirechat\Wirechat\Panel\Concerns\HasMiddleware;
+use Wirechat\Wirechat\Panel\Concerns\HasPhotoCompression;
 use Wirechat\Wirechat\Panel\Concerns\HasPresence;
 use Wirechat\Wirechat\Panel\Concerns\HasPrivacySettings;
 use Wirechat\Wirechat\Panel\Concerns\HasRecordings;
@@ -69,6 +70,7 @@ class Panel
     use HasMessageLinks;
     use HasMessageRequests;
     use HasMiddleware;
+    use HasPhotoCompression;
     use HasPresence;
     use HasPrivacySettings;
     use HasRecordings;

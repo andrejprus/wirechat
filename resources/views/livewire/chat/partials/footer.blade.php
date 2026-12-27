@@ -129,8 +129,14 @@
                 @if ($recorderOptions)
                     @include('wirechat::livewire.chat.partials.recorder')
                 @endif
-                <progress x-cloak x-show="transfer.field" max="100" :value="transfer.progress"
-                    aria-label="{{ __('wirechat::chat.accessibility.attach') }}" class="w-full"></progress>
+                <div x-cloak x-show="transfer.field" class="flex w-full items-center gap-2">
+                    <progress max="100" :value="transfer.progress"
+                        aria-label="{{ __('wirechat::chat.accessibility.attach') }}" class="min-w-0 flex-1"></progress>
+                    <button type="button" dusk="cancel-upload" x-on:click="cancelTransfer()" aria-label="{{ __('wirechat::media.cancel_upload') }}" title="{{ __('wirechat::media.cancel_upload') }}"
+                        class="grid size-8 shrink-0 cursor-pointer place-items-center rounded-full text-zinc-500 outline-hidden hover:bg-zinc-100 focus-visible:ring-2 focus-visible:ring-primary-500 dark:text-zinc-400 dark:hover:bg-zinc-800">
+                        <svg aria-hidden="true" class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18" /></svg>
+                    </button>
+                </div>
                 <form x-data="wirechatDraft()"
                     data-wc-draft-scope="{{ $this->panel()->getId() }}:{{ $this->wirechatViewer }}" data-wc-draft-chat="{{ $conversation->getKey() }}"
                     @submit.prevent="sendDraft()"

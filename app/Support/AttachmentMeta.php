@@ -181,7 +181,10 @@ final readonly class AttachmentMeta implements TypedColumn
             $width = (int) $size[0];
             $height = (int) $size[1];
 
-            return self::dimensions($width, $height);
+            // Shown turned by a quarter.
+            return ImageMetadata::orientation((string) file_get_contents($path, length: 262144)) >= 5
+                ? self::dimensions($height, $width)
+                : self::dimensions($width, $height);
         } catch (Throwable) {
             return null;
         }

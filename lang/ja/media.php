@@ -14,4 +14,7 @@ return [
     'open' => '開く',
     'speed' => '再生速度',
     'volume' => '音量',
+    'compress' => '写真を圧縮',
+    'hd' => 'HD',
+    'cancel_upload' => 'アップロードをキャンセル',
 ];

@@ -14,4 +14,7 @@ return [
     'open' => 'Mở',
     'speed' => 'Tốc độ phát',
     'volume' => 'Âm lượng',
+    'compress' => 'Nén ảnh',
+    'hd' => 'HD',
+    'cancel_upload' => 'Hủy tải lên',
 ];

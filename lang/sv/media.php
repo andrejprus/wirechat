@@ -14,4 +14,7 @@ return [
     'open' => 'Öppna',
     'speed' => 'Uppspelningshastighet',
     'volume' => 'Volym',
+    'compress' => 'Komprimera foton',
+    'hd' => 'HD',
+    'cancel_upload' => 'Avbryt uppladdningen',
 ];

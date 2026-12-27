@@ -1,5 +1,6 @@
 import type { Picker } from 'emoji-picker-element';
 import { component, type Stop } from './alpine';
+import { compressionChoice, compressPhoto, isPhoto, rememberCompression, type CompressionChoice, type CompressionRules } from './compress';
 import { draftKey, keepDraft } from './draft';
 import { followLayer } from './layers';
 import { dragUpload, uploadNames } from './reorder';
@@ -22,6 +23,7 @@ interface UploadOptions extends Record<Field, UploadRules> {
     maxPostBytes: number;
     dropBusy: string;
     dropUnavailable: string;
+    compression?: CompressionRules | null;
 }
 
 interface Transfer {
@@ -29,6 +31,14 @@ interface Transfer {
     progress: number;
     transmitting: boolean;
     disposed: boolean;
+    /** Raised by cancelling, so that work still under way gives up. */
+    attempt?: number;
+}
+
+/** A picked photo, kept so that the choice to compress it can still be changed. */
+interface Original {
+    file: File;
+    sent: string;
 }
 
 interface Composer {
@@ -55,7 +65,7 @@ interface Composer {
     upload(field: Field, file: File, done: Stop, failed: Stop, progress: Progress, cancel: Stop): void;
     uploadMultiple(field: Field, files: File[], done: Stop, failed: Stop, progress: Progress, cancel: Stop): void;
     cancelUpload(field: Field): void;
-    removeUpload(field: Field, filename: string): void;
+    removeUpload(field: Field, filename: string, done?: Stop, failed?: Stop): void;
     reorderUploads(field: Field, names: string[]): Promise<void>;
 }
 
@@ -85,12 +95,15 @@ export function wirechatEditor(focus = true) {
 
 export function wirechatComposer(footer: HTMLElement, uploadOptions: UploadOptions) {
     const transfer: Transfer = { field: null, progress: 0, transmitting: false, disposed: false };
+    const originals = new Map<string, Original>();
 
     return component<Composer>()({
         openEmojiPicker: false,
         emojiPickerMounted: false,
         footer,
         transfer,
+        originals: () => originals,
+        compression: compressionChoice(),
         uploadOptions,
         sending: false,
         layer: undefined as ReturnType<typeof followLayer> | undefined,
@@ -139,6 +152,58 @@ export function wirechatComposer(footer: HTMLElement, uploadOptions: UploadOptio
             const rest = second.length ? () => uploadFiles(this, 'files', second) : undefined;
             if (first.length) uploadFiles(this, 'media', first, rest);
             else rest?.();
+        },
+        cancelTransfer() {
+            const { field, transmitting } = this.transfer;
+            if (!field) return;
+            this.transfer.attempt = (this.transfer.attempt ?? 0) + 1;
+            if (transmitting) return this.$wire.cancelUpload(field);
+            this.transfer.field = null;
+            this.transfer.progress = 0;
+        },
+        /** Sends the attached photos again, made as the new choice says. */
+        async setCompression(key: keyof CompressionChoice, value: boolean) {
+            this.compression[key] = value;
+            rememberCompression(this.compression);
+            if (this.transfer.field || this.sending) return;
+            // The strip, and with it the scope that called, leaves the page while its
+            // photos are replaced: keep what is needed from it.
+            const wire = this.$wire;
+            const host = this.footer;
+            const composer: Uploading = {
+                transfer: this.transfer, uploadOptions: this.uploadOptions, sending: false, $wire: wire,
+                compression: this.compression, originals: () => originals,
+                $dispatch: (name, detail) => host.dispatchEvent(new CustomEvent(name, { bubbles: true, detail })),
+            };
+            const strip = this.footer.querySelector<HTMLElement>('[data-wc-media-strip]');
+            if (!strip) return;
+            const names = uploadNames(strip);
+            const wanted = sentAs(composer);
+            const held = names.filter(name => {
+                const original = originals.get(name);
+                if (!original || original.sent === wanted) return false;
+                // Uncompressed it might be too large to send at all.
+                if (wanted !== 'original' || original.file.size <= composer.uploadOptions.media.maxBytes) return true;
+                warn(composer, composer.uploadOptions.media.tooLarge);
+                return false;
+            });
+            if (!held.length) return;
+            const files = held.map(name => originals.get(name)!.file);
+            const transfer = composer.transfer;
+            transfer.field = 'media';
+            const attempt = transfer.attempt;
+            for (const name of held) {
+                await new Promise<void>(resolve => wire.removeUpload('media', name, () => resolve(), () => resolve()));
+                originals.delete(name);
+            }
+            transfer.field = null;
+            if (transfer.disposed || transfer.attempt !== attempt) return;
+            const added: string[] = [];
+            uploadFiles(composer, 'media', files, () => {
+                // Uploading again puts them last: back to their places.
+                const order = names.map(name => held.includes(name) ? added[held.indexOf(name)] : name);
+                if (order.every(Boolean)) void wire.reorderUploads('media', order as string[]);
+            }, added);
         },
         cancelReply() {
             this.footer.querySelector<HTMLTextAreaElement>('textarea[name=message]')?.focus({ preventScroll: true });
@@ -292,6 +357,8 @@ interface Uploading {
     uploadOptions: UploadOptions;
     sending: boolean;
     $wire: Composer;
+    compression?: CompressionChoice;
+    originals?(): Map<string, Original>;
     $dispatch(name: string, detail: object): void;
 }
 
@@ -302,6 +369,13 @@ const extensionOf = (file: File) => {
 
 const warn = (composer: Uploading, message: string) => composer.$dispatch('wirechat-toast', { type: 'warning', message });
 
+/** How photos are sent with the current choice: their longest side, or as they are. */
+function sentAs(composer: Uploading) {
+    const rules = composer.uploadOptions.compression;
+    const choice = composer.compression;
+    return rules && choice?.on ? String(choice.hd ? rules.hdSide : rules.side) : 'original';
+}
+
 /** The files of one field that pass its rules, within the remaining upload count. */
 function accepted(composer: Uploading, type: Field, files: File[], taken = 0) {
     const options = composer.uploadOptions;
@@ -311,7 +385,8 @@ function accepted(composer: Uploading, type: Field, files: File[], taken = 0) {
     if (files.length > remaining) warn(composer, rules.tooMany);
 
     return files.slice(0, remaining).filter(file => {
-        if (file.size > rules.maxBytes) {
+        // A photo to be compressed is measured once it is.
+        if (file.size > rules.maxBytes && !(type === 'media' && sentAs(composer) !== 'original' && isPhoto(file))) {
             warn(composer, rules.tooLarge);
             return false;
         }
@@ -323,46 +398,89 @@ function accepted(composer: Uploading, type: Field, files: File[], taken = 0) {
     });
 }
 
-function uploadFiles(composer: Uploading, type: Field, files: File[], after?: Stop) {
+function uploadFiles(composer: Uploading, type: Field, files: File[], after?: Stop, added?: string[]) {
     const { transfer, uploadOptions: options } = composer;
+    const rules = options.compression;
+    const sent = sentAs(composer);
     transfer.field = type;
     transfer.progress = 0;
+    const attempt = transfer.attempt;
+    const stopped = () => transfer.disposed || transfer.attempt !== attempt;
     const reset = () => {
         transfer.field = null;
         transfer.transmitting = false;
         transfer.progress = 0;
     };
-    const finished = () => {
-        reset();
-        // Start after Livewire has drained its current upload callback.
-        if (after) queueMicrotask(after);
-    };
-    const failed = () => {
-        reset();
-        if (!transfer.disposed) composer.$dispatch('wirechat-toast', { type: 'error', message: options.failed });
-    };
-    // Allow for multipart headers. S3 and large payloads need individual requests.
-    const bytes = files.reduce((total, file) => total + file.size + 1024, 1024);
-    const batch = files.length > 1 && files.length <= options.batchSize
-        && (options.maxPostBytes <= 0 || bytes <= options.maxPostBytes);
-    const progress = (index: number, count: number): Progress => event => {
-        transfer.transmitting = event.detail.progress < 100;
-        transfer.progress = Math.round((index * 100 + event.detail.progress) / count);
-    };
-    if (batch) {
-        composer.$wire.uploadMultiple(type, files, finished, failed, progress(0, 1), reset);
-        return;
+    if (type !== 'media' || !rules || sent === 'original' || !files.some(isPhoto)) {
+        return transmit(files);
     }
 
-    const next = (index: number) => {
-        const file = files[index];
-        if (transfer.disposed) return reset();
-        if (!file) return finished();
-        // Start after Livewire has drained its current upload callback.
-        const done = () => queueMicrotask(() => next(index + 1));
-        composer.$wire.upload(type, file, done, failed, progress(index, files.length), reset);
-    };
-    next(0);
+    // One at a time: decoding large photos together can exhaust a phone's memory.
+    void (async () => {
+        const ready: File[] = [];
+        const picked: File[] = [];
+        for (const file of files) {
+            const smaller = await compressPhoto(file, Number(sent), rules.quality);
+            if (stopped()) return;
+            if (smaller.size > options.media.maxBytes) {
+                warn(composer, options.media.tooLarge);
+                continue;
+            }
+            ready.push(smaller);
+            picked.push(file);
+        }
+        if (ready.length) transmit(ready, picked);
+        else reset();
+    })().catch(() => { if (!stopped()) failed(); });
+
+    function failed() {
+        reset();
+        if (!transfer.disposed) composer.$dispatch('wirechat-toast', { type: 'error', message: options.failed });
+    }
+
+    function transmit(ready: File[], picked: File[] = files) {
+        const keep = (index: number, result: unknown) => {
+            const name = Array.isArray(result) ? result[index] : result;
+            if (typeof name !== 'string') return;
+            added?.push(name);
+            const file = picked[index];
+            if (type === 'media' && file && isPhoto(file)) composer.originals?.().set(name, { file, sent });
+        };
+        const finished = () => {
+            reset();
+            // Start after Livewire has drained its current upload callback.
+            if (after) queueMicrotask(after);
+        };
+        // Allow for multipart headers. S3 and large payloads need individual requests.
+        const bytes = ready.reduce((total, file) => total + file.size + 1024, 1024);
+        const batch = ready.length > 1 && ready.length <= options.batchSize
+            && (options.maxPostBytes <= 0 || bytes <= options.maxPostBytes);
+        const progress = (index: number, count: number): Progress => event => {
+            transfer.transmitting = event.detail.progress < 100;
+            transfer.progress = Math.round((index * 100 + event.detail.progress) / count);
+        };
+        if (batch) {
+            const all = (result?: unknown) => {
+                ready.forEach((_, index) => keep(index, result));
+                finished();
+            };
+            composer.$wire.uploadMultiple(type, ready, all as Stop, failed, progress(0, 1), reset);
+            return;
+        }
+
+        const next = (index: number) => {
+            const file = ready[index];
+            if (stopped()) return reset();
+            if (!file) return finished();
+            // Start after Livewire has drained its current upload callback.
+            const done = (result?: unknown) => {
+                keep(index, Array.isArray(result) ? result[0] : result);
+                queueMicrotask(() => next(index + 1));
+            };
+            composer.$wire.upload(type, file, done as Stop, failed, progress(index, ready.length), reset);
+        };
+        next(0);
+    }
 }
 
 export function wirechatAttachments(type: Field) {

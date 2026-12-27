@@ -14,4 +14,7 @@ return [
     'open' => 'Atvērt',
     'speed' => 'Atskaņošanas ātrums',
     'volume' => 'Skaļums',
+    'compress' => 'Saspiest fotoattēlus',
+    'hd' => 'HD',
+    'cancel_upload' => 'Atcelt augšupielādi',
 ];

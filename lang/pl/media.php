@@ -14,4 +14,7 @@ return [
     'open' => 'Otwórz',
     'speed' => 'Szybkość odtwarzania',
     'volume' => 'Głośność',
+    'compress' => 'Kompresuj zdjęcia',
+    'hd' => 'HD',
+    'cancel_upload' => 'Anuluj przesyłanie',
 ];

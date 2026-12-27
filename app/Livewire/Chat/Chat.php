@@ -71,6 +71,7 @@ use Wirechat\Wirechat\Services\Privacy;
 use Wirechat\Wirechat\Support\Access;
 use Wirechat\Wirechat\Support\AttachmentMeta;
 use Wirechat\Wirechat\Support\Enums\ToastType;
+use Wirechat\Wirechat\Support\ImageMetadata;
 use Wirechat\Wirechat\Support\MessageDelivery;
 use Wirechat\Wirechat\Support\MessageWindow;
 use Wirechat\Wirechat\View\Composers\ChatFooter;
@@ -1138,8 +1139,13 @@ class Chat extends Component
 
                 $paths[] = $path;
 
+                // Only what was sent as a photo: files stay as they are.
+                $cleaned = $recorded === null && $this->panel()->hasPhotoCompression() && in_array($upload, $this->media, true)
+                    ? ImageMetadata::stripped($upload->get())
+                    : null;
+
                 try {
-                    if (! $disk->put($path, $stream)) {
+                    if (! $disk->put($path, $cleaned ?? $stream)) {
                         throw new RuntimeException('Unable to store a chat attachment.');
                     }
                 } finally {
@@ -1151,6 +1157,10 @@ class Chat extends Component
 
                 $mimeType = $recorded['mime'] ?? Wirechat::attachmentModelClass()::resolveMimeType($upload, $path, $diskName);
                 $meta = AttachmentMeta::fromUploadedFile($upload, $mimeType);
+
+                if ($cleaned !== null) {
+                    $meta = AttachmentMeta::fromArray(['size' => strlen($cleaned)] + $meta->toArray());
+                }
 
                 if ($recorded !== null) {
                     $meta = $meta->withRecording($recorded['kind'], $recorded['duration']);

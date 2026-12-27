@@ -14,4 +14,7 @@ return [
     'open' => 'Buka',
     'speed' => 'Kecepatan pemutaran',
     'volume' => 'Volume',
+    'compress' => 'Kompres foto',
+    'hd' => 'HD',
+    'cancel_upload' => 'Batalkan unggahan',
 ];

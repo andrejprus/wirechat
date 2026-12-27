@@ -14,4 +14,7 @@ return [
     'open' => 'Otvoriť',
     'speed' => 'Rýchlosť prehrávania',
     'volume' => 'Hlasitosť',
+    'compress' => 'Komprimovať fotky',
+    'hd' => 'HD',
+    'cancel_upload' => 'Zrušiť nahrávanie',
 ];

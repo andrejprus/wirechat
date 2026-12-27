@@ -14,4 +14,7 @@ return [
     'open' => 'Megnyitás',
     'speed' => 'Lejátszási sebesség',
     'volume' => 'Hangerő',
+    'compress' => 'Fotók tömörítése',
+    'hd' => 'HD',
+    'cancel_upload' => 'Feltöltés megszakítása',
 ];

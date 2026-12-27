@@ -14,4 +14,7 @@ return [
     'open' => 'Aç',
     'speed' => 'Oynatma hızı',
     'volume' => 'Ses düzeyi',
+    'compress' => 'Fotoğrafları sıkıştır',
+    'hd' => 'HD',
+    'cancel_upload' => 'Yüklemeyi iptal et',
 ];

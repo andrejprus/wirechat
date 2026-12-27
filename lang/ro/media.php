@@ -14,4 +14,7 @@ return [
     'open' => 'Deschide',
     'speed' => 'Viteza de redare',
     'volume' => 'Volum',
+    'compress' => 'Comprimă fotografiile',
+    'hd' => 'HD',
+    'cancel_upload' => 'Anulează încărcarea',
 ];

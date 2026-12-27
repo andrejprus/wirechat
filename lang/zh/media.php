@@ -14,4 +14,7 @@ return [
     'open' => '打开',
     'speed' => '播放速度',
     'volume' => '音量',
+    'compress' => '压缩照片',
+    'hd' => '高清',
+    'cancel_upload' => '取消上传',
 ];

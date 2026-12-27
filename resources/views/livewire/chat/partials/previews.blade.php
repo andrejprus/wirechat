@@ -5,7 +5,7 @@
 @endforeach
 
 @if ($media && $this->panel()->hasMediaUploads())
-    <section x-data="wirechatAttachments('media')"
+    <section x-data="wirechatAttachments('media')" data-wc-media-strip
         wire:loading.class="animate-pulse" wire:target="sendMessage"
         x-on:pointerdown="dragStart($event)" x-on:click.capture="afterDrag($event)" data-moved="{{ __('wirechat::chat.reorder.moved') }}"
         class="wc-scrollbar-hide flex w-full items-center gap-5 overflow-x-scroll p-2">
@@ -59,6 +59,20 @@
             </span>
         </label>
     </section>
+    @if ($this->panel()->hasPhotoCompression())
+        <fieldset class="flex w-full flex-wrap items-center gap-x-4 gap-y-1 px-2 text-sm text-zinc-700 dark:text-zinc-200" :disabled="!!transfer.field || sending">
+            <label class="flex cursor-pointer items-center gap-2 py-1">
+                <input type="checkbox" dusk="compress-photos" :checked="compression.on" x-on:change="setCompression('on', $event.target.checked)"
+                    class="rounded border-zinc-300 text-primary-600 focus:ring-primary-500 dark:border-zinc-600 dark:bg-zinc-800">
+                <span>{{ __('wirechat::media.compress') }}</span>
+            </label>
+            <label class="flex cursor-pointer items-center gap-2 py-1" x-show="compression.on">
+                <input type="checkbox" dusk="hd-photos" :checked="compression.hd" x-on:change="setCompression('hd', $event.target.checked)"
+                    class="rounded border-zinc-300 text-primary-600 focus:ring-primary-500 dark:border-zinc-600 dark:bg-zinc-800">
+                <span>{{ __('wirechat::media.hd') }}</span>
+            </label>
+        </fieldset>
+    @endif
 @elseif ($media)
     @include('wirechat::livewire.chat.partials.unavailable-uploads', ['field' => 'media', 'uploads' => $media])
 @endif

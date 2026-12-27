@@ -14,4 +14,7 @@ return [
     'open' => 'Avaa',
     'speed' => 'Toistonopeus',
     'volume' => 'Äänenvoimakkuus',
+    'compress' => 'Pakkaa kuvat',
+    'hd' => 'HD',
+    'cancel_upload' => 'Peruuta lataus',
 ];

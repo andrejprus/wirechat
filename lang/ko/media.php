@@ -14,4 +14,7 @@ return [
     'open' => '열기',
     'speed' => '재생 속도',
     'volume' => '음량',
+    'compress' => '사진 압축',
+    'hd' => 'HD',
+    'cancel_upload' => '업로드 취소',
 ];

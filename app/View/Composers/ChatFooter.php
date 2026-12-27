@@ -71,6 +71,7 @@ class ChatFooter extends Composer
             'failed' => __('wirechat::chat.labels.upload_failed'),
             'dropBusy' => __('wirechat::chat.drop.busy'),
             'dropUnavailable' => __('wirechat::chat.drop.unavailable'),
+            'compression' => $this->compression($panel),
         ];
 
         foreach (['media', 'files'] as $field) {
@@ -89,6 +90,20 @@ class ChatFooter extends Composer
         }
 
         return $options;
+    }
+
+    /**
+     * Null when photos are uploaded as they are.
+     *
+     * @return array{side: int, hdSide: int, quality: float}|null
+     */
+    private function compression(Panel $panel): ?array
+    {
+        $extensions = array_map('strtolower', $panel->getMediaUploadMimes());
+
+        return $panel->hasPhotoCompression() && array_intersect($extensions, ['jpg', 'jpeg']) !== []
+            ? ['side' => $panel->getPhotoMaxSide(), 'hdSide' => $panel->getPhotoHdMaxSide(), 'quality' => $panel->getPhotoQuality() / 100]
+            : null;
     }
 
     /** Null when the panel records neither, so that the footer adds nothing. */
