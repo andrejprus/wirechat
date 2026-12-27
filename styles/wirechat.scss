@@ -568,16 +568,15 @@ $doodles: "<g transform='translate(22 23) rotate(-17)'><rect x='-12' y='-8' widt
     }
 
     :is([data-wc-message-menu], [data-wc-chat-menu])[data-wc-context-open] {
-        @apply fixed!;
+        @apply fixed! m-0! overflow-y-auto overscroll-contain;
         inset: var(--wc-menu-y, 0) auto auto var(--wc-menu-x, 0) !important;
-        @apply m-0!;
         max-height: var(--wc-menu-height);
-        @apply overflow-y-auto overscroll-contain;
         outline: none;
     }
 
     /* A message window can include hundreds of these menu buttons. */
     .wc-dropdown-item {
+        // Kept apart: in one @apply Tailwind would put the hover background after the focus one.
         @apply flex w-full cursor-pointer items-center gap-2 rounded-md px-2 py-2 text-start text-sm text-gray-700 dark:text-gray-300;
         @apply bg-transparent hover:bg-zinc-100/70 dark:hover:bg-zinc-800;
         @apply focus:outline-hidden focus:bg-zinc-100/70 dark:focus:bg-zinc-800 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-500;
@@ -664,11 +663,9 @@ $doodles: "<g transform='translate(22 23) rotate(-17)'><rect x='-12' y='-8' widt
     .dark .wc-emoji-picker {
         @include emoji-picker-dark;
     }
-}
 
-// ----- Form controls ---------------------------------------------------------
+    // ----- Form controls ---------------------------------------------------------
 
-@layer components {
     /* Values shared by the form controls. The dark rule below swaps only these. */
     #{$controls} {
         @each $name, $colors in $control-colors {
@@ -686,11 +683,10 @@ $doodles: "<g transform='translate(22 23) rotate(-17)'><rect x='-12' y='-8' widt
 
     /* Base styles for inputs, textareas, selects */
     #{$boxed-controls} {
-        @apply appearance-none;
+        @apply appearance-none p-0;
         background-color: var(--_wc-control-bg);
         border: 1px solid var(--_wc-control-border);
         border-radius: var(--wc-control-radius, 0);
-        @apply p-0;
         font-size: inherit;
         line-height: inherit;
         box-shadow: none;
@@ -720,10 +716,9 @@ $doodles: "<g transform='translate(22 23) rotate(-17)'><rect x='-12' y='-8' widt
         ) {
             @include optional('wc-range-#{$part}', $fallback);
         }
-        @apply appearance-none w-full;
+        @apply appearance-none w-full cursor-pointer;
         background: transparent;
         accent-color: var(--wc-range-accent, var(--color-zinc-500));
-        @apply cursor-pointer;
     }
 
     .dark .wc-range-zinc {
@@ -797,11 +792,9 @@ $doodles: "<g transform='translate(22 23) rotate(-17)'><rect x='-12' y='-8' widt
 
     /* Checkbox and Radio styles */
     #{$toggles} {
-        @apply appearance-none p-0;
+        @apply appearance-none p-0 inline-block align-middle select-none shrink-0;
         print-color-adjust: exact;
-        @apply inline-block align-middle;
         background-origin: border-box;
-        @apply select-none shrink-0;
         color: var(--_wc-control-accent);
         background-color: var(--_wc-control-bg);
         border: 1px solid var(--_wc-control-border);
@@ -1071,8 +1064,7 @@ $doodles: "<g transform='translate(22 23) rotate(-17)'><rect x='-12' y='-8' widt
 
     /* Shown where there is no photo. */
     .wc-gradient-avatar {
-        @include gradient(br, 'primary-400', 'primary-600');
-        @apply text-white/90;
+        @apply bg-linear-to-br from-primary-400 to-primary-600 text-white/90;
     }
 }
 
@@ -1084,11 +1076,9 @@ $list-width: var(--wc-settings-list-width, 20rem);
 
 /* Only the full-page settings stack covers the viewport. Other drawers stay in the list. */
 #{$window} {
-    @apply fixed visible inset-0;
+    @apply fixed visible inset-0 grid place-items-center overflow-hidden pointer-events-auto;
     z-index: var(--wc-settings-z, 80);
-    @apply grid place-items-center;
     height: 100dvh;
-    @apply overflow-hidden pointer-events-auto;
     background: var(--wc-settings-backdrop, #{ink(0.38, #101828)});
     backdrop-filter: blur(var(--wc-settings-blur, 3px));
 }
@@ -1109,9 +1099,8 @@ $list-width: var(--wc-settings-list-width, 20rem);
 /* During a resize the chat list disappears, but its open dialog must stay accessible. */
 @include on('below-tablet') {
     [data-wc-chat-list-pane]:has([data-wc-settings-window]) {
-        @apply block fixed inset-0;
+        @apply block fixed inset-0 invisible;
         z-index: var(--wc-settings-z, 80);
-        @apply invisible;
     }
 }
 
@@ -1171,8 +1160,7 @@ $list-width: var(--wc-settings-list-width, 20rem);
     }
 
     .wc-settings-body {
-        @apply min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-5;
-        @apply wrap-anywhere;
+        @apply min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-5 wrap-anywhere;
         scrollbar-width: thin;
     }
 
@@ -1223,9 +1211,8 @@ $list-width: var(--wc-settings-list-width, 20rem);
 /* Preserve space for controls in a short widget or a landscape phone. */
 @include settings-box('(max-height: 36rem)') {
     .wc-settings-profile {
-        @apply flex-row gap-4;
+        @apply flex-row gap-4 text-start;
         padding: --spacing(2) --spacing(2) --spacing(4);
-        @apply text-start;
     }
 
     .wc-settings-picture {
@@ -1254,9 +1241,8 @@ $online: #22c55e;
 
 /* Presence: the "online" dot, the status line and the typing indicator. */
 .wc-online-dot {
-    @apply absolute end-0 bottom-0 w-3 h-3;
+    @apply absolute end-0 bottom-0 w-3 h-3 rounded-full;
     border: 2px solid var(--wc-light-primary);
-    @apply rounded-full;
     background: $online;
 
     @include dark {
@@ -1273,16 +1259,14 @@ $online: #22c55e;
    Every state is 1rem high, and each line truncates on its own. */
 .wc-status,
 .wc-typing {
-    @apply relative w-fit max-w-full overflow-hidden;
-    @apply text-ellipsis whitespace-nowrap;
+    @apply relative w-fit max-w-full overflow-hidden text-ellipsis whitespace-nowrap;
 }
 
 /* Only here: the rule that hides the status while somebody types has to win.
    The typing line takes its size from its place, so a list row does not move. */
 .wc-status {
-    @apply block;
+    @apply block leading-4;
     font-size: 0.75rem;
-    @apply leading-4;
 }
 
 .wc-status::before,
@@ -1294,10 +1278,9 @@ $online: #22c55e;
 
 .wc-status[data-online] {
     padding-inline: 1.125rem 0.5rem;
-    @apply rounded-full;
+    @apply rounded-full font-medium;
     background: #ecfdf3;
     color: #166534;
-    @apply font-medium;
 
     @include dark {
         background: color.change($online, $alpha: 0.16);
@@ -1390,13 +1373,11 @@ $online: #22c55e;
 
 /* The photo and video viewer: bar, media and caption never overlap. */
 .wc-viewer {
-    @apply fixed inset-0 w-full max-w-full;
+    @apply fixed inset-0 w-full max-w-full max-h-full m-0 p-0 text-white;
     height: 100vh;
     height: 100dvh;
-    @apply max-h-full m-0 p-0;
     border: 0;
     background: #000;
-    @apply text-white;
 
     &[open] {
         @apply flex flex-col;
@@ -1409,9 +1390,8 @@ $online: #22c55e;
 }
 
 .wc-viewer-button {
-    @apply inline-grid place-items-center w-11 h-11 flex-none rounded-full cursor-pointer;
+    @apply inline-grid place-items-center w-11 h-11 flex-none rounded-full cursor-pointer text-white touch-manipulation;
     background: ink(0.45);
-    @apply text-white touch-manipulation;
     -webkit-tap-highlight-color: transparent;
 
     &:hover {
@@ -1424,9 +1404,8 @@ $online: #22c55e;
 }
 
 .wc-viewer-stage {
-    @apply relative flex flex-1 min-h-0 items-center justify-center;
+    @apply relative flex flex-1 min-h-0 items-center justify-center select-none;
     touch-action: pan-y pinch-zoom;
-    @apply select-none;
 
     > img,
     > video {
@@ -1452,13 +1431,12 @@ $online: #22c55e;
 
 .wc-viewer-caption {
     max-height: 30dvh;
-    @apply overflow-y-auto;
+    @apply overflow-y-auto text-center whitespace-pre-wrap wrap-anywhere;
     border-top: 1px solid ink(0.15, #fff);
     background: #18181b;
     padding: 0.75rem safe(right, 1rem) safe(bottom, 0.75rem) safe(left, 1rem);
     font-size: 0.9375rem;
     line-height: 1.375rem;
-    @apply text-center whitespace-pre-wrap wrap-anywhere;
 }
 
 [data-wc-view] {
@@ -1466,11 +1444,9 @@ $online: #22c55e;
 }
 
 .wc-viewer-menu {
-    @apply fixed z-10 flex min-w-44 flex-col;
+    @apply fixed z-10 flex min-w-44 flex-col rounded-xl p-1;
     border: 1px solid ink(0.15, #fff);
-    @apply rounded-xl;
     background: #27272a;
-    @apply p-1;
 
     > * {
         @apply min-h-11 cursor-pointer rounded-lg py-2.5 px-3 text-start;
@@ -1608,10 +1584,14 @@ $unused: '.wc-receipt[data-state="sent"] .wc-receipt-two', '.wc-receipt:not([dat
 /* Soft shadows under the chat's blocks. Static box shadows: nothing to repaint while scrolling. */
 :root {
     @include shadows('light');
+    @include chip-colors('light');
+    --wc-fade: 180ms;
+    --wc-fade-out: 150ms;
 }
 
 .dark {
     @include shadows('dark');
+    @include chip-colors('dark');
 }
 
 .wc-shadow,
@@ -1637,9 +1617,8 @@ header[dusk="header"] {
 /* The chat's own players. */
 /* Drawn on the bubble itself, as in Telegram. */
 .wc-audio {
-    @apply flex w-68 h-13.5 max-w-full shrink-0 items-center gap-2.5;
+    @apply flex w-68 h-13.5 max-w-full shrink-0 items-center gap-2.5 text-zinc-800;
     padding-inline: 0.25rem 0.375rem;
-    @apply text-zinc-800;
 
     @include dark {
         @apply text-zinc-100;
@@ -1647,9 +1626,8 @@ header[dusk="header"] {
 }
 
 .wc-player-play {
-    @apply grid w-11 h-11 flex-none place-items-center rounded-full;
+    @apply grid w-11 h-11 flex-none place-items-center rounded-full text-white cursor-pointer touch-manipulation;
     background: var(--wc-brand-primary);
-    @apply text-white cursor-pointer touch-manipulation;
     -webkit-tap-highlight-color: transparent;
 
     svg {
@@ -1670,18 +1648,15 @@ header[dusk="header"] {
 }
 
 .wc-player-title {
-    @apply overflow-hidden;
+    @apply overflow-hidden font-medium text-ellipsis whitespace-nowrap;
     font-size: 0.8125rem;
-    @apply font-medium;
     line-height: 1.0625rem;
-    @apply text-ellipsis whitespace-nowrap;
 }
 
 .wc-player-error {
-    @apply block overflow-hidden;
+    @apply block overflow-hidden text-ellipsis whitespace-nowrap;
     font-size: 0.75rem;
     line-height: 1.75rem;
-    @apply text-ellipsis whitespace-nowrap;
 }
 
 /* 32px in the layout for each control, 44px to the finger. */
@@ -1709,9 +1684,8 @@ header[dusk="header"] {
     padding-block: 0.1875rem;
 
     > span {
-        @apply flex-1;
+        @apply flex-1 rounded-full;
         min-height: 3px;
-        @apply rounded-full;
         background: color.change(#52525b, $alpha: 0.35);
     }
 }
@@ -1750,14 +1724,6 @@ header[dusk="header"] {
  * background can swallow an icon or a word. Text holds 4.5:1 on it and icons 3:1;
  * tests/Application/ChatPaletteTest.php measures every palette.
  */
-:root {
-    @include chip-colors('light');
-}
-
-.dark {
-    @include chip-colors('dark');
-}
-
 @layer components {
     .wc-chip {
         @include chip;
@@ -1773,9 +1739,8 @@ header[dusk="header"] {
 
 /* The time and ticks of a video message float in a pill beside the circle. */
 .wc-bare > .wc-meta {
-    @apply w-fit;
+    @apply w-fit ms-auto rounded-full py-1 px-2;
     margin-block: 0.25rem 0;
-    @apply ms-auto rounded-full py-1 px-2;
 
     > * {
         color: inherit;
@@ -1792,9 +1757,8 @@ header[dusk="header"] {
 
 /* The slider lies over the drawing: it takes pointer, touch and keys. */
 .wc-wave > input {
-    @apply absolute top-1/2 left-0 w-full h-11;
+    @apply absolute top-1/2 left-0 w-full h-11 m-0 opacity-0 cursor-pointer;
     transform: translateY(-50%);
-    @apply m-0 opacity-0 cursor-pointer;
 }
 
 .wc-wave:focus-within {
@@ -1803,15 +1767,13 @@ header[dusk="header"] {
 }
 
 .wc-player-time {
-    @apply overflow-hidden whitespace-nowrap leading-none;
+    @apply overflow-hidden whitespace-nowrap leading-none tabular-nums opacity-75;
     font-size: 0.6875rem;
-    @apply tabular-nums opacity-75;
 }
 
 .wc-player-rate {
-    @apply grid w-11 h-11 flex-none place-items-center;
+    @apply grid w-11 h-11 flex-none place-items-center font-semibold tabular-nums cursor-pointer touch-manipulation;
     font-size: 0.6875rem;
-    @apply font-semibold tabular-nums cursor-pointer touch-manipulation;
 
     > * {
         @apply grid w-8 h-5 place-items-center rounded-full;
@@ -1837,9 +1799,8 @@ header[dusk="header"] {
 }
 
 .wc-note-ring {
-    @apply absolute inset-0 w-full h-full;
+    @apply absolute inset-0 w-full h-full pointer-events-none;
     transform: rotate(-90deg);
-    @apply pointer-events-none;
     fill: none;
     stroke: #fff;
     stroke-width: 0.8;
@@ -1851,13 +1812,10 @@ header[dusk="header"] {
 }
 
 .wc-note-time {
-    @apply absolute bottom-3 left-1/2 flex;
+    @apply absolute bottom-3 left-1/2 flex items-center gap-1 rounded-full py-0.5 px-2 text-white tabular-nums pointer-events-none;
     transform: translateX(-50%);
-    @apply items-center gap-1 rounded-full;
     background: ink(0.55);
-    @apply py-0.5 px-2 text-white;
     font-size: 0.6875rem;
-    @apply tabular-nums pointer-events-none;
 }
 
 /* The controls over the video of the media viewer. */
@@ -1870,11 +1828,9 @@ header[dusk="header"] {
 }
 
 .wc-controls-centre {
-    @apply absolute top-1/2 left-1/2 grid w-18 h-18;
+    @apply absolute top-1/2 left-1/2 grid w-18 h-18 place-items-center rounded-full cursor-pointer;
     transform: translate(-50%, -50%);
-    @apply place-items-center rounded-full;
     background: ink(0.55);
-    @apply cursor-pointer;
 }
 
 .wc-controls svg {
@@ -1886,9 +1842,8 @@ header[dusk="header"] {
 }
 
 .wc-controls-bar {
-    @apply absolute;
+    @apply absolute bottom-0 flex flex-wrap items-center;
     inset-inline: 0;
-    @apply bottom-0 flex flex-wrap items-center;
     gap: 0 0.25rem;
     background: linear-gradient(transparent, ink(0.8));
     padding: 1.5rem safe(right, 0.75rem) safe(bottom, 0.25rem) safe(left, 0.75rem);
@@ -1912,9 +1867,8 @@ header[dusk="header"] {
 }
 
 .wc-seek {
-    @apply w-full h-11 m-0 appearance-none;
+    @apply w-full h-11 m-0 appearance-none cursor-pointer;
     background: transparent;
-    @apply cursor-pointer;
 
     &::-webkit-slider-runnable-track {
         height: 4px;
@@ -1962,9 +1916,8 @@ header[dusk="header"] {
     @apply relative;
 
     > .wc-meta {
-        @apply absolute end-2.5;
+        @apply absolute end-2.5 h-4 m-0 p-0;
         bottom: 0.5625rem;
-        @apply h-4 m-0 p-0;
     }
 }
 
@@ -2010,11 +1963,6 @@ header[dusk="header"] {
  * The animation is opacity only, so nothing moves, a scroll position stays and a control works
  * the moment it is there. An animation starts again when an element leaves "display: none".
  */
-:root {
-    --wc-fade: 180ms;
-    --wc-fade-out: 150ms;
-}
-
 @include on('motion') {
     .wc-fade-in,
     .wc-welcome,
@@ -2132,9 +2080,8 @@ $pair-offset: calc(var(--wc-tile) + var(--wc-album-gap));
 
     .wc-attachment img,
     .wc-attachment video {
-        @apply w-full! h-full!;
+        @apply w-full! h-full! object-cover!;
         max-width: none;
-        @apply object-cover!;
     }
 
     // The boxes that reserve a video's shape.
@@ -2143,9 +2090,8 @@ $pair-offset: calc(var(--wc-tile) + var(--wc-album-gap));
     }
 
     .wc-attachment > .wc-meta {
-        @apply absolute end-1 bottom-1 m-0 py-0.5 px-1.5 rounded-full;
+        @apply absolute end-1 bottom-1 m-0 py-0.5 px-1.5 rounded-full pointer-events-none;
         background-color: ink(0.55);
-        @apply pointer-events-none;
 
         * {
             @apply text-white!;
@@ -2412,8 +2358,7 @@ $locale-text: ('.app-locale', '.app-locale option', '.app-locale-value');
 
 @container wc-locale (inline-size < 14rem) {
     .app-locale:has(+ .app-locale-caption:not(:empty)) {
-        @apply absolute inset-0 size-full cursor-pointer opacity-0;
-        @apply whitespace-nowrap;
+        @apply absolute inset-0 size-full cursor-pointer opacity-0 whitespace-nowrap;
 
         + .app-locale-caption {
             @apply pointer-events-none flex min-h-11 items-center rounded-xl border border-zinc-300 py-2 pl-2 text-base dark:border-zinc-600;
@@ -2527,20 +2472,18 @@ $locale-text: ('.app-locale', '.app-locale option', '.app-locale-value');
 /* Keep the framing controls beside the preview in short dialogs and widgets. */
 @include settings-box('(max-height: 34rem) and (min-width: 17rem)') {
     .app-photo-crop {
-        @apply grid;
+        @apply grid text-start;
         grid-template-columns: auto minmax(0, 1fr);
         grid-template-rows: 1fr auto;
         column-gap: --spacing(4);
-        @apply text-start;
 
         canvas {
             grid-row: span 2;
         }
 
         label {
-            @apply grid;
+            @apply grid gap-0 p-0;
             grid-template-columns: minmax(0, 1fr) auto;
-            @apply gap-0 p-0;
         }
 
         input[type='range'] {
