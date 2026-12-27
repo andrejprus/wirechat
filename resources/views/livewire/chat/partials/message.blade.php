@@ -56,7 +56,7 @@
                 ])>{{ $segment['text'] }}</button>@else<a
                 dusk="message-link"
                 target="_blank"
-                rel="noopener noreferrer"
+                rel="noopener noreferrer nofollow"
                 @class([
                     'underline tracking-normal wrap-anywhere text-base lg:tracking-normal',
                     'text-white/90' => $belongsToAuth && $hasSolidColorTone,

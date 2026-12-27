@@ -57,6 +57,8 @@ class ChatPanelProvider extends TestPanelProvider
             ->videoMessages()
             ->videoMessageMaxUploadSize(51200)
             ->emojiPicker()
+            // Addresses in messages become links: with http(s), www or as an e-mail address.
+            ->parseMessageUrls()
             ->clearChatAction()
             ->deleteChatAction()
             ->groupInvitations()

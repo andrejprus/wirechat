@@ -35,6 +35,8 @@ class AppServiceProvider extends ServiceProvider
     {
         // The private "local" disk is not served over HTTP.
         config(['filesystems.disks.local.serve' => false]);
+        // "report.pdf" is a file name, not an address: only http(s), www and e-mail become links.
+        config(['wirechat.message_url_parsing.allow_bare_domains' => false]);
 
         $this->letSqliteReadWhileWriting();
         $this->fallBackWithoutRedis();
