@@ -25,6 +25,7 @@ use Wirechat\Wirechat\Panel;
 use Wirechat\Wirechat\PanelRegistry;
 use Wirechat\Wirechat\Queries\UnreadMessages;
 use Wirechat\Wirechat\Services\MessageReceipts;
+use Wirechat\Wirechat\Support\Access;
 use Wirechat\Wirechat\Support\LiveUpdates;
 use Wirechat\Wirechat\Support\MessageDelivery;
 use Wirechat\Wirechat\Support\WriteTransaction;
@@ -860,6 +861,13 @@ class Conversation extends Model
      * ------------------------
      * SCOPES
      */
+    public function scopeWithoutClosedSelfChats(Builder $query): void
+    {
+        if (! Access::selfMessaging()) {
+            $query->where($this->qualifyColumn('type'), '<>', ConversationType::SELF);
+        }
+    }
+
     public function scopeWhereHasParticipant(Builder $query, $userId, $userType): void
     {
         // Start an unrestricted list with the viewer's scoped memberships.

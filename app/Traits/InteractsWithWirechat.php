@@ -88,37 +88,8 @@ trait InteractsWithWirechat
 
         $isSelf = ($authId === $peerId) && ($authType === $peerType);
 
-        abort_if($isSelf && ! $this->writesToThemselves(), 403, __('wirechat::errors.cannot_message_yourself'));
+        abort_if($isSelf && ! Access::selfMessaging(), 403, __('wirechat::errors.cannot_message_yourself'));
 
-        return $this->openConversationWith($peer, $message);
-    }
-
-    /**
-     * The chat with oneself as storage, made if there is none. It is there for
-     * what is forwarded or saved, also where nobody may write to themselves.
-     */
-    public function savedMessagesConversation(): ?Conversation
-    {
-        abort_unless(Access::createChats($this), 403, __('wirechat::errors.cannot_create_chats'));
-
-        return $this->openConversationWith($this);
-    }
-
-    /** Whether the current panel lets people write to themselves. */
-    protected function writesToThemselves(): bool
-    {
-        return Wirechat::currentPanel()?->hasSelfMessaging() ?? true;
-    }
-
-    private function openConversationWith(Model $peer, ?string $message = null): ?Conversation
-    {
-        $authType = $this->getMorphClass();
-        $authId = (string) $this->getKey();
-
-        $peerType = $peer->getMorphClass();
-        $peerId = (string) $peer->getKey();
-
-        $isSelf = ($authId === $peerId) && ($authType === $peerType);
         $conversationType = $isSelf ? ConversationType::SELF : ConversationType::PRIVATE;
 
         return WriteTransaction::run(Wirechat::conversationModel(), function () use ($conversationType, $isSelf, $authType, $authId, $peer, $peerType, $peerId, $message) {
@@ -399,7 +370,7 @@ trait InteractsWithWirechat
             }
         }
 
-        abort_if($conversation?->isSelf() && ! $this->writesToThemselves(), 403, __('wirechat::errors.cannot_message_yourself'));
+        abort_if($conversation && Access::closedSelfChat($conversation), 403, __('wirechat::errors.cannot_message_yourself'));
 
         // Proceed to create the message if a valid conversation is found or created
         if ($conversation) {

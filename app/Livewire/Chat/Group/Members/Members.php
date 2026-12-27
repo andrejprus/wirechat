@@ -147,7 +147,8 @@ class Members extends ModalComponent
         // The account behind a member may have been deleted.
         $account = $participant->getRelationValue('participantable');
 
-        return $account instanceof Model && auth()->user()->canSendMessageTo($account);
+        return $account instanceof Model && auth()->user()->canSendMessageTo($account)
+            && (Access::selfMessaging() || ! $account->is(auth()->user()));
     }
 
     /**

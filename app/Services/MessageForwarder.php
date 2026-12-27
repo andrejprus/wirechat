@@ -55,7 +55,8 @@ class MessageForwarder
     {
         $ids = array_values(array_unique($ids));
         abort_if($ids === [] || count($ids) > self::LIMIT, 422);
-        abort_unless(method_exists($user, 'belongsToConversation') && $user->belongsToConversation($conversation), 403);
+        abort_unless(! Access::closedSelfChat($conversation)
+            && method_exists($user, 'belongsToConversation') && $user->belongsToConversation($conversation), 403);
 
         /** @var EloquentCollection<int, Message> $messages */
         $messages = $conversation->messages()->with(['attachment', 'participant.participantable'])->whereKey($ids)->get();

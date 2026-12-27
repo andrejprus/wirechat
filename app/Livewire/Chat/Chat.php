@@ -2220,12 +2220,9 @@ class Chat extends Component
             return null;
         }
 
-        $conversation = match (true) {
-            // One's own forwarded message leads to the storage, not to a new chat.
-            $this->auth instanceof Model && $author->is($this->auth) => $this->auth->savedMessagesConversation(),
-            $this->panel()->hasMessageRequests() => $this->auth->sendMessageRequestTo($author),
-            default => $this->auth->createConversationWith($author),
-        };
+        $conversation = $this->panel()->hasMessageRequests()
+            ? $this->auth->sendMessageRequestTo($author)
+            : $this->auth->createConversationWith($author);
 
         if (! $conversation) {
             $this->dispatch('wirechat-toast', type: ToastType::Warning->value, message: __('wirechat::chat.message_request.messages.unavailable'));

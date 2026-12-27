@@ -7,7 +7,9 @@ namespace Database\Seeders\Demo;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Carbon;
+use Wirechat\Wirechat\Enums\ConversationType;
 use Wirechat\Wirechat\Enums\MessageType;
+use Wirechat\Wirechat\Enums\ParticipantRole;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Models\Conversation;
 
@@ -42,8 +44,15 @@ final readonly class Conversations
                     $key = "self/{$id}";
                     Carbon::setTestNow($this->opening($key));
                     $user = $this->users[$id];
-                    $chat = $user->savedMessagesConversation();
-                    $this->requireNew($chat, $key);
+                    // Stored history: the application's panels offer no chat with oneself.
+                    $chat = Wirechat::conversationModel();
+                    $chat->type = ConversationType::SELF;
+                    $chat->save();
+                    $chat->participants()->create([
+                        'participantable_type' => $user->getMorphClass(),
+                        'participantable_id' => $user->getKey(),
+                        'role' => ParticipantRole::OWNER,
+                    ]);
                     $results[$key] = $this->remember($chat, $key, [$id], $this->graph->directory->topics($id)[0]);
                 }
 

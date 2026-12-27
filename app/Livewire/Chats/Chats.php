@@ -400,7 +400,8 @@ class Chats extends Component
         // Checked on every render: the user may have left a conversation since it was listed.
         $conversationQuery = Wirechat::conversationModelClass()::query()
             ->whereIn($table.'.id', $ids)
-            ->whereHasParticipant($user->getKey(), $user->getMorphClass());
+            ->whereHasParticipant($user->getKey(), $user->getMorphClass())
+            ->withoutClosedSelfChats();
 
         if ($this->panel()->hasUnreadIndicator()) {
             if ($this->panel()->getUnreadIndicatorType() === UnreadIndicatorType::Count) {
@@ -516,6 +517,7 @@ class Chats extends Component
         $table = Wirechat::conversationModelTable();
         $baseQuery = Wirechat::conversationModel()->newQuery();
         $baseQuery->whereHasParticipant($auth->getKey(), $auth->getMorphClass());
+        $baseQuery->withoutClosedSelfChats();
         $baseQuery->whereIn($table.'.type', [ConversationType::GROUP, ConversationType::SELF, ConversationType::PRIVATE])
             ->where(function ($query) use ($table) {
                 $query->where($table.'.type', '<>', ConversationType::PRIVATE)

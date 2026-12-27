@@ -67,7 +67,7 @@ class SearchController
         // ones the panel's own list query leaves out.
         $mine = Wirechat::participantModelClass()::query()->whereParticipantable($user)->select('conversation_id');
         $conversations = Wirechat::conversationModel()->newQuery();
-        $conversations->whereIn($conversations->getModel()->getQualifiedKeyName(), $mine);
+        $conversations->whereIn($conversations->getModel()->getQualifiedKeyName(), $mine)->withoutClosedSelfChats();
         $listed = $panel->applyConversationsQueryModifier($conversations, $user)
             ->select($conversations->getModel()->getQualifiedKeyName())->reorder();
         $messages = Wirechat::messageModelClass()::query()->whereIn('conversation_id', $listed);

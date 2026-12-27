@@ -31,8 +31,8 @@ trait HasChatActions
     protected bool|Closure $selfMessaging = true;
 
     /**
-     * Whether people may start and write a chat with themselves. Turned off, the
-     * chat with yourself is only storage: what is forwarded there is kept.
+     * Whether people have a chat with themselves. Turned off, none is started,
+     * listed, opened or written to. Stored ones are kept, unseen.
      */
     public function selfMessaging(bool|Closure $condition = true): static
     {

@@ -17,6 +17,7 @@ use Wirechat\Wirechat\Livewire\Concerns\ResolvesPanelSearchResults;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Message;
 use Wirechat\Wirechat\Services\MessageForwarder;
+use Wirechat\Wirechat\Support\Access;
 use Wirechat\Wirechat\Support\Enums\ToastType;
 
 /** Chooses where to forward messages of one chat. */
@@ -96,7 +97,7 @@ class Forward extends ModalComponent
         $needle = mb_strtolower(trim((string) $this->search));
         $matches = fn (string $name): bool => $needle === '' || str_contains(mb_strtolower($name), $needle);
         $saved = (string) __('wirechat::chat.actions.forward.saved');
-        $targets = $matches($saved) ? ['self' => $this->target('self', 0, $saved, $user->wirechat_avatar_url)] : [];
+        $targets = Access::selfMessaging() && $matches($saved) ? ['self' => $this->target('self', 0, $saved, $user->wirechat_avatar_url)] : [];
         $known = [$user->getMorphClass().':'.$user->getKey() => true];
 
         $chats = $user->conversations()->with(['participants.participantable', 'group.cover'])
@@ -167,9 +168,7 @@ class Forward extends ModalComponent
         foreach ($this->selected as $target) {
             try {
                 $conversation = $this->conversationFor($target, $sources);
-                // A comment is writing: it does not go into storage nobody writes in.
-                $comment = $conversation?->isSelf() && ! $this->panel()->hasSelfMessaging() ? '' : $this->comment;
-                $messages = $conversation ? $forwarder->send(auth()->user(), $conversation, $this->panel(), $sources, $captions, $this->hideName, $comment) : null;
+                $messages = $conversation ? $forwarder->send(auth()->user(), $conversation, $this->panel(), $sources, $captions, $this->hideName, $this->comment) : null;
                 if ($messages !== null) {
                     $sent++;
                     if ($conversation->is($this->conversation)) {
@@ -203,7 +202,7 @@ class Forward extends ModalComponent
         $user = auth()->user();
 
         if ($target['type'] === 'self') {
-            return $user->savedMessagesConversation();
+            return Access::selfMessaging() ? $user->createConversationWith($user) : null;
         }
 
         if ($target['type'] === 'chat') {

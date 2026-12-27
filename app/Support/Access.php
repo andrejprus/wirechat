@@ -52,8 +52,24 @@ class Access
     public static function viewChat(Model|Authenticatable|null $user, Conversation $conversation): bool
     {
         return $user !== null
+            && ! static::closedSelfChat($conversation)
             && $user->canAccessConversation($conversation)
             && static::inspect($user, 'viewChat', $conversation, Wirechat::conversationPolicyClass());
+    }
+
+    /** Whether the current panel, or the default one, lets people write to themselves. */
+    public static function selfMessaging(): bool
+    {
+        return Wirechat::currentPanel()?->hasSelfMessaging() ?? true;
+    }
+
+    /**
+     * A chat with oneself where the panel has none: nobody opens, lists or
+     * changes it. What is stored there stays.
+     */
+    public static function closedSelfChat(Conversation $conversation): bool
+    {
+        return $conversation->isSelf() && ! static::selfMessaging();
     }
 
     public static function conversation(Model|Authenticatable|null $user, string $ability, Conversation $conversation, ?Participant $participant = null, mixed ...$arguments): bool
@@ -123,7 +139,7 @@ class Access
 
     protected static function isMember(Model|Authenticatable|null $user, Conversation $conversation, ?Participant $participant): bool
     {
-        if ($user === null) {
+        if ($user === null || static::closedSelfChat($conversation)) {
             return false;
         }
 

@@ -55,7 +55,8 @@ trait OpensNextUnread
 
         $query = Wirechat::conversationModelClass()::query();
         $query->whereHasParticipant($auth->getKey(), $auth->getMorphClass());
-        $query->whereKeyNot($this->conversation->getKey())
+        $query->withoutClosedSelfChats()
+            ->whereKeyNot($this->conversation->getKey())
             ->whereIn($table.'.type', [ConversationType::GROUP, ConversationType::SELF, ConversationType::PRIVATE])
             ->where(fn (Builder $type) => $type->where($table.'.type', '<>', ConversationType::PRIVATE)->orHas('participants', '=', 2))
             ->whereIn($table.'.id', (new UnreadMessages($auth))->forAggregate()->select($messages.'.conversation_id'))

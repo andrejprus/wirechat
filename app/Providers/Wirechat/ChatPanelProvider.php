@@ -43,7 +43,7 @@ class ChatPanelProvider extends TestPanelProvider
                 return $users->get();
             })
             ->createChatAction()
-            // Nobody writes to themselves; forwarding to Saved Messages still stores.
+            // Nobody writes to themselves: there is no chat with oneself at all.
             ->selfMessaging(false)
             ->createGroupAction()
             ->attachments()
