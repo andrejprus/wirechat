@@ -2,9 +2,9 @@
 
 namespace Wirechat\Wirechat\Http\Requests;
 
-use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Foundation\Http\Attributes\FailOnUnknownFields;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Http\Exceptions\HttpResponseException;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Models\Invite;
 use Wirechat\Wirechat\Panel;
