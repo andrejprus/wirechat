@@ -97,6 +97,21 @@ export function wirechatComposer(footer: HTMLElement, uploadOptions: UploadOptio
                 this.$wire.cancelUpload(this.transfer.field);
             }
         },
+        /**
+         * Files pasted into the composer. A clipboard that also holds text, as of a
+         * spreadsheet or a document, is pasted as text the way the browser does it.
+         */
+        pasteFiles(event: ClipboardEvent) {
+            const clipboard = event.clipboardData;
+            const files = Array.from(clipboard?.files ?? []);
+            if (!clipboard || !files.length || event.defaultPrevented) return;
+            // Copying a file in a file manager also puts its name there as text.
+            const names = new Set(files.map(file => file.name));
+            const text = clipboard.getData('text/plain').split(/\r\n|\r|\n/).map(line => line.trim()).filter(Boolean);
+            if (text.some(line => !names.has(line.slice(line.lastIndexOf('/') + 1)))) return;
+            event.preventDefault();
+            this.acceptDrop(new CustomEvent('wc-drop', { detail: { files } }));
+        },
         /** Files dropped onto the chat: photos and videos first, then other files. */
         acceptDrop(event: CustomEvent<{ files: File[] }>) {
             const options = this.uploadOptions;

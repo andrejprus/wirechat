@@ -58,6 +58,7 @@
             x-data="wirechatComposer($el, @js($uploadOptions))"
             data-wc-composer
             x-on:wc-drop="acceptDrop($event)"
+            x-on:paste="pasteFiles($event)"
             class="px-3 md:px-1 bg-[var(--wc-light-primary)] dark:bg-[var(--wc-dark-secondary)] border-t border-zinc-200/80 dark:border-zinc-700/60 z-50 flex flex-col gap-3 items-center w-full mx-auto"
         @else
             hidden
