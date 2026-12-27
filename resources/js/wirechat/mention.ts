@@ -3,6 +3,8 @@ import { component, type Stop } from './alpine';
 interface Member {
     id: number;
     name: string;
+    username?: string | null;
+    avatar?: string | null;
 }
 
 type Field = 'mentionIds' | 'editMentionIds';
@@ -123,8 +125,10 @@ export function wirechatMentions() {
             if (!member || !at) return;
             const ids = this.$wire[picked] ?? [];
             if (!ids.includes(member.id)) this.$wire.$set(picked, [...ids, member.id], false);
-            done = { from: at.from, text: `@${member.name}` };
-            input.setRangeText(`@${member.name} `, at.from, input.selectionStart, 'end');
+            // The nickname tells apart people of the same name.
+            const label = `@${member.username || member.name}`;
+            done = { from: at.from, text: label };
+            input.setRangeText(`${label} `, at.from, input.selectionStart, 'end');
             this.close();
             // Tells the deferred model, the draft and the height of the field.
             input.dispatchEvent(new Event('input', { bubbles: true }));

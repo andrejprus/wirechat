@@ -2,6 +2,7 @@
 
 namespace Wirechat\Wirechat\Livewire\Concerns;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Livewire\Attributes\Renderless;
 use Wirechat\Wirechat\Livewire\Attributes\FlatInput;
@@ -32,7 +33,7 @@ trait MentionsMembers
     /**
      * A few members whose name matches, for somebody who may write here.
      *
-     * @return list<array{id: int, name: string}>
+     * @return list<array{id: int, name: string, username: ?string, avatar: ?string}>
      */
     #[Renderless]
     public function mentionCandidates(mixed $search): array
@@ -44,19 +45,39 @@ trait MentionsMembers
 
         $members = $this->conversation->participants()->whereKeyNot($this->authParticipant->getKey());
 
-        if (trim($search) !== '') {
-            $matching = new ParticipantSearch($this->panel()->getSearchableAttributes(), trim($search));
-            $members->whereHas('participantable', $matching->apply(...));
+        $needle = ltrim(trim($search), '@');
+        if ($needle !== '') {
+            $matching = new ParticipantSearch($this->panel()->getSearchableAttributes(), $needle);
+            $members->whereHas('participantable', function (Builder $accounts) use ($matching, $needle): void {
+                $accounts->where(function (Builder $either) use ($matching, $needle): void {
+                    $matching->apply($either);
+                    $account = $either->getModel();
+                    if (method_exists($account, 'applyWirechatUsernameSearch')) {
+                        $account->applyWirechatUsernameSearch($either, $needle);
+                    }
+                });
+            });
         }
 
-        return $members->with('participantable')->orderBy('id')->limit(8)->get()
-            ->map(function (Participant $participant): ?array {
-                $account = $participant->getRelationValue('participantable');
-                $name = $account instanceof Model ? trim((string) $account->getAttribute('wirechat_name')) : '';
+        $found = $members->with('participantable')->orderBy('id')->limit(8)->get();
+        Mentions::loadIdentities($found);
 
-                return $name === '' ? null : ['id' => (int) $participant->getKey(), 'name' => $name];
-            })
-            ->filter()->values()->all();
+        return $found->map(function (Participant $participant): ?array {
+            $account = $participant->getRelationValue('participantable');
+            $name = $account instanceof Model ? trim((string) $account->getAttribute('wirechat_name')) : '';
+            if ($name === '') {
+                return null;
+            }
+            $username = trim((string) $account->getAttribute('wirechat_username'));
+            $avatar = $account->getAttribute('wirechat_avatar_url');
+
+            return [
+                'id' => (int) $participant->getKey(),
+                'name' => $name,
+                'username' => $username === '' ? null : $username,
+                'avatar' => is_string($avatar) && $avatar !== '' ? $avatar : null,
+            ];
+        })->filter()->values()->all();
     }
 
     /** @return array<string, mixed> The `meta` entry of the text being sent. */

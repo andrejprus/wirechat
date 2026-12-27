@@ -2,6 +2,7 @@
 
 namespace Wirechat\Wirechat\Traits;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\MorphOne;
 use Illuminate\Database\Eloquent\Relations\MorphToMany;
@@ -524,6 +525,33 @@ trait InteractsWithWirechat
         // fallback to old `display_name` for backward compatibility
         return $this->wirechat_name ?? ($this->display_name);
     }
+
+    /**
+     * A unique nickname, without "@". Mentions read "@nickname" and tell apart
+     * people of the same name; without one they use the name. Override it.
+     */
+    public function getWirechatUsernameAttribute(): ?string
+    {
+        return $this->attributes['wirechat_username'] ?? null;
+    }
+
+    /**
+     * Relations to load along with many accounts before their Wirechat accessors are read.
+     *
+     * @return list<string>
+     */
+    public static function wirechatIdentityRelations(): array
+    {
+        return [];
+    }
+
+    /**
+     * Widens a member search to the nickname with `$query->orWhere...`, where a
+     * nickname is kept.
+     *
+     * @param  Builder<covariant Model>  $query
+     */
+    public function applyWirechatUsernameSearch(Builder $query, string $needle): void {}
 
     /**
      * Get the short subtitle shown under the user's Wirechat name.

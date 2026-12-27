@@ -98,7 +98,8 @@ final readonly class Accounts
                         'name' => $details['name'], 'email' => $details['email'], 'password' => $hash,
                         'email_verified_at' => now(), 'created_at' => $created,
                     ]);
-                    $user->saveOrFail();
+                    // The dataset brings its own nickname with the profile below.
+                    User::withoutEvents(fn () => $user->saveOrFail());
                     $user->refresh();
                     $photo = $m->spec->media ? $this->library->portrait($i) : null;
                     app(UpdateProfile::class)->handle($user, UpdateProfile::versionFor($user, null), $user->name, $photo, $details);

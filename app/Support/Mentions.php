@@ -2,6 +2,7 @@
 
 namespace Wirechat\Wirechat\Support;
 
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Participant;
@@ -32,24 +33,50 @@ final class Mentions
             return [];
         }
 
-        $mentions = $conversation->participants()->whereKey($ids)->with('participantable')->get()
-            ->map(function (Participant $participant): ?array {
-                $account = $participant->getRelationValue('participantable');
-                $label = $account instanceof Model ? trim((string) $account->getAttribute('wirechat_name')) : '';
+        $participants = $conversation->participants()->whereKey($ids)->with('participantable')->get();
+        self::loadIdentities($participants);
+        $mentions = [];
 
-                return $label === '' ? null : [
-                    'type' => (string) $participant->participantable_type,
-                    'id' => $participant->participantable_id,
-                    'label' => $label,
-                ];
-            })
-            ->filter()->values()->all();
+        foreach ($participants as $participant) {
+            $account = $participant->getRelationValue('participantable');
+            if (! $account instanceof Model) {
+                continue;
+            }
+
+            // The browser writes the nickname; a text typed or drafted with the name counts too.
+            foreach (['wirechat_username', 'wirechat_name'] as $attribute) {
+                $label = trim((string) $account->getAttribute($attribute));
+                if ($label !== '') {
+                    $mentions[] = [
+                        'type' => (string) $participant->participantable_type,
+                        'id' => $participant->participantable_id,
+                        'label' => $label,
+                    ];
+                }
+            }
+        }
 
         return self::present($mentions, $body);
     }
 
     /**
-     * Those already in a message and those picked since, one per account.
+     * Loads what the accounts of many participants need for their names, at once per model.
+     *
+     * @param  Collection<int, Participant>  $participants
+     */
+    public static function loadIdentities(Collection $participants): void
+    {
+        $participants->map(fn (Participant $participant) => $participant->getRelationValue('participantable'))
+            ->filter()->groupBy(fn (Model $account) => $account::class)
+            ->each(function ($accounts, string $class): void {
+                if (method_exists($class, 'wirechatIdentityRelations')) {
+                    (new Collection($accounts->all()))->loadMissing($class::wirechatIdentityRelations());
+                }
+            });
+    }
+
+    /**
+     * Those already in a message and those picked since.
      *
      * @param  list<array{type: string, id: int|string, label: string}>  $added
      * @return list<array{type: string, id: int|string, label: string}>
@@ -59,7 +86,7 @@ final class Mentions
         $merged = [];
 
         foreach ([...self::valid($current), ...$added] as $mention) {
-            $merged[$mention['type'].':'.$mention['id']] = $mention;
+            $merged[$mention['type'].':'.$mention['id'].':'.$mention['label']] = $mention;
         }
 
         return array_slice(array_values($merged), 0, self::LIMIT);
@@ -138,7 +165,7 @@ final class Mentions
         return $labels === [] ? null : '~(?<![\p{L}\p{N}_])(@(?:'.implode('|', array_map(
             fn (string $label): string => preg_quote($label, '~'),
             $labels,
-        )).'))(?![\p{L}\p{N}_])~u';
+        )).'))(?![\p{L}\p{N}_]|[.\-][\p{L}\p{N}_])~u';
     }
 
     /** @return list<array{type: string, id: int|string, label: string}> */

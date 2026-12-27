@@ -2,9 +2,12 @@
 
 namespace App\Models;
 
+use App\Services\Account\Nicknames;
+use App\Services\Account\ProfileDetails;
 use App\Services\Account\ProfilePhoto;
 use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasOne;
@@ -14,6 +17,7 @@ use Illuminate\Support\Str;
 use Wirechat\Wirechat\Contracts\WirechatUser;
 use Wirechat\Wirechat\Panel;
 use Wirechat\Wirechat\Services\Privacy;
+use Wirechat\Wirechat\Support\Like;
 use Wirechat\Wirechat\Traits\InteractsWithWirechat;
 
 /**
@@ -81,6 +85,8 @@ class User extends Authenticatable implements MustVerifyEmail, WirechatUser
     #[\Override]
     protected static function booted(): void
     {
+        static::created(Nicknames::assign(...));
+
         static::deleted(static function (self $user) {
             if ($path = ProfilePhoto::path($user)) {
                 $user->getConnection()->afterCommit(static fn () => ProfilePhoto::delete($path));
@@ -104,6 +110,34 @@ class User extends Authenticatable implements MustVerifyEmail, WirechatUser
     public function profile(): HasOne
     {
         return $this->hasOne(UserProfile::class);
+    }
+
+    public function getWirechatUsernameAttribute(): ?string
+    {
+        return $this->hasNickname() ? $this->profile?->username : null;
+    }
+
+    /** Nicknames are kept for the accounts of this table, once it has its profiles. */
+    private function hasNickname(): bool
+    {
+        return $this->getTable() === (new self)->getTable() && ProfileDetails::availableForDisplay(request());
+    }
+
+    /** @return list<string> */
+    public static function wirechatIdentityRelations(): array
+    {
+        return app(static::class)->hasNickname() ? ['profile'] : [];
+    }
+
+    /** @param Builder<covariant Model> $query */
+    public function applyWirechatUsernameSearch(Builder $query, string $needle): void
+    {
+        if ($this->hasNickname()) {
+            $query->orWhereHas('profile', static function (Builder $profile) use ($needle): void {
+                // Keep the OR inside the correlated relationship constraint.
+                $profile->where(fn (Builder $field) => Like::orWhereContains($field, 'username', $needle));
+            });
+        }
     }
 
     public function getDisplayNameAttribute(): ?string
