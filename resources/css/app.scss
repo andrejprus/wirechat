@@ -676,13 +676,14 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    font-size: 0.75rem;
-    line-height: 1rem;
 }
 
-/* Only here: the rule that hides the status while somebody types has to win. */
+/* Only here: the rule that hides the status while somebody types has to win.
+   The typing line takes its size from its place, so a list row does not move. */
 .wc-status {
     display: block;
+    font-size: 0.75rem;
+    line-height: 1rem;
 }
 
 .wc-status::before,
