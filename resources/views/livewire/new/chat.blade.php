@@ -34,7 +34,8 @@
             </section>
         </header>
 
-        <div class="relative w-full">
+        {{-- Rows stick out by their own padding, so avatars line up with the title and the search field. --}}
+        <div class="relative -mx-2">
 
             {{-- New Group button --}}
             @if ($canCreateGroup)

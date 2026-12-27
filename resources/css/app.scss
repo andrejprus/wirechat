@@ -575,13 +575,12 @@
 
     /* Every other button gets the same layer while the pointer is on it. */
     @media (hover: hover) {
-        :is([data-wc-presence-scope], [data-wc-dialog], [data-app-auth], .wc-settings-page) :where(button:not(.wc-gradient, .wc-gradient-pressed, .wc-settings-symbol), [role='menuitem']):hover:not(:disabled) {
+        :is([data-wc-presence-scope], [data-wc-dialog], [data-app-auth], .wc-settings-page) :where(button:not(.wc-gradient, .wc-gradient-pressed, .wc-settings-symbol, [data-wc-header-info]), [role='menuitem']):hover:not(:disabled) {
             @apply bg-linear-to-br from-primary-500/5 to-primary-500/15;
         }
     }
 
-    header:is([data-wc-topbar], [dusk='header']),
-    [data-wc-dialog] header {
+    header:is([data-wc-topbar], [dusk='header']) {
         @apply bg-linear-to-r from-primary-500/5 to-primary-500/2;
     }
 
@@ -699,7 +698,7 @@
     }
 
     .wc-settings-label {
-        @apply mb-1.5 px-3 text-[length:var(--wc-settings-label-size,13px)] font-semibold text-zinc-600 dark:text-zinc-400;
+        @apply mb-1.5 px-3.5 text-[length:var(--wc-settings-label-size,13px)] font-semibold text-zinc-600 dark:text-zinc-400;
     }
 
     .wc-settings-row {
@@ -999,7 +998,7 @@
         @apply min-w-11;
     }
 
-    :is([data-wc-presence-scope], [data-wc-dialog]) header a {
+    :is([data-wc-presence-scope], [data-wc-dialog]) header a:not(.wc-dropdown-item) {
         @apply inline-grid min-w-11 min-h-11 place-items-center;
     }
 
@@ -1048,6 +1047,11 @@
 
 [data-wc-composer] {
     padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* The hint of an empty field stays on one line, however narrow the field is. */
+[data-wc-composer] textarea:placeholder-shown {
+    @apply truncate pe-1;
 }
 
 /* Drawers cover the screen edge to edge on a phone. */

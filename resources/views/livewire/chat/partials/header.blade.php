@@ -15,7 +15,7 @@
                 dusk="return_to_home_button_dispatch"
                 class="shrink-0 cursor-pointer rounded-full p-1 transition-colors hover:bg-zinc-100 dark:text-white dark:hover:bg-zinc-800 outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500"
                 id="{{ $this->wirechatElementId('chatReturn') }}">
-                <x-wirechat::icons.chevron-left />
+                <x-wirechat::icons.chevron-left class="rtl:rotate-180" />
             </button>
         @else
             <a wire:navigate
@@ -24,13 +24,13 @@
                 dusk="return_to_home_button_link"
                 class="shrink-0 cursor-pointer rounded-full p-1 transition-colors hover:bg-zinc-100 dark:text-white dark:hover:bg-zinc-800 outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500 lg:hidden"
                 id="{{ $this->wirechatElementId('chatReturn') }}">
-                <x-wirechat::icons.chevron-left />
+                <x-wirechat::icons.chevron-left class="rtl:rotate-180" />
             </a>
         @endif
 
         {{-- Receiver wirechat::Avatar --}}
         <section class="flex w-full min-w-0 items-center gap-1">
-            <div class="min-w-0 flex-1 truncate overflow-h-hidden relative">
+            <div class="min-w-0 flex-1 relative">
 
                 {{-- Group --}}
                 @if ($conversation->isGroup())
@@ -44,7 +44,7 @@
                                 :group="true" :src="$group?->coverImageUrl('small', $this->panel()) "
                                 class="h-8 w-8 lg:w-10 lg:h-10 " />
                             <span class="block min-w-0 flex-1 text-start">
-                                <span class="block font-semibold text-[15px] text-zinc-900 dark:text-white w-full truncate">
+                                <span class="block w-full truncate text-[15px] leading-5 font-semibold text-zinc-900 dark:text-white">
                                     {{ $group?->name }}
                                 </span>
                                 @include('wirechat::livewire.chat.partials.status')
@@ -58,7 +58,7 @@
                             <x-wirechat::avatar disappearing="{{ $conversation->hasDisappearingTurnedOn() }}"
                                 :group="false" :src="$receiver?->wirechat_avatar_url ?? null"
                                 class="h-8 w-8 lg:w-10 lg:h-10 " />
-                            <span class="font-semibold text-[15px] text-zinc-900 dark:text-white w-full truncate">
+                            <span class="min-w-0 flex-1 truncate text-[15px] leading-5 font-semibold text-zinc-900 dark:text-white">
                                 {{ $receiver?->wirechat_name }} @if ($conversation->isSelfConversation())
                                     ({{ __('wirechat::chat.labels.you') }})
                                 @endif
@@ -79,7 +79,7 @@
                                     @endif
                                 </span>
                                 <span class="block min-w-0 flex-1 text-start">
-                                    <span class="block font-semibold text-[15px] text-zinc-900 dark:text-white w-full truncate">
+                                    <span class="block w-full truncate text-[15px] leading-5 font-semibold text-zinc-900 dark:text-white">
                                         {{ $receiver?->wirechat_name }} @if ($conversation->isSelfConversation())
                                             ({{ __('wirechat::chat.labels.you') }})
                                         @endif
@@ -95,7 +95,7 @@
             </div>
 
             {{-- Header Actions --}}
-            <div class="ml-auto flex shrink-0 items-center gap-1">
+            <div class="ms-auto flex shrink-0 items-center gap-1">
                 @if ($this->panel()->hasMessageSearch())
                     <button type="button" dusk="chat-search-button" data-wc-header-search x-on:click="$dispatch('wc-search-open')"
                         aria-label="{{ __('wirechat::chat.search.title') }}" title="{{ __('wirechat::chat.search.title') }}"
