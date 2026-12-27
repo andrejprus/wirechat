@@ -63,7 +63,7 @@
     @media (pointer: coarse) {
         [data-wc-message-content] {
             -webkit-user-select: none;
-            user-select: none;
+            @apply select-none;
         }
     }
 
@@ -71,16 +71,15 @@
     /* A long press opens the chat's own menu, not the link preview of the browser. */
     [data-wc-chat] {
         -webkit-touch-callout: none;
-        user-select: none;
+        @apply select-none;
     }
 
     :is([data-wc-message-menu], [data-wc-chat-menu])[data-wc-context-open] {
-        position: fixed !important;
+        @apply fixed!;
         inset: var(--wc-menu-y, 0) auto auto var(--wc-menu-x, 0) !important;
-        margin: 0 !important;
+        @apply m-0!;
         max-height: var(--wc-menu-height);
-        overflow-y: auto;
-        overscroll-behavior: contain;
+        @apply overflow-y-auto overscroll-contain;
         outline: none;
     }
 
@@ -98,7 +97,7 @@
 
     /* A draft takes the place of the last message in the chat list. */
     .wc-draft:not([hidden]) ~ * {
-        display: none !important; /* over the utility that lays the preview out */
+        @apply hidden!; /* over the utility that lays the preview out */
     }
 
     /* The row of reactions grows into the whole set each time the picker opens. */
@@ -132,14 +131,14 @@
 
     @media (hover: none) {
         .wc-message-action {
-            opacity: 1;
+            @apply opacity-100;
         }
     }
 
     /* A floating picker is teleported to the body, outside the chat root. */
     .wc-emoji-picker {
         /* Host pages may size their own emoji-picker elements globally. */
-        width: 100% !important;
+        @apply w-full!;
         --background: none !important;
         --border-radius: 12px;
         --input-border-color: rgb(229 229 229);
@@ -213,11 +212,11 @@
     .wc-textarea,
     .wc-select,
     .wc-multiselect {
-        appearance: none;
+        @apply appearance-none;
         background-color: var(--_wc-control-bg);
         border: 1px solid var(--_wc-control-border);
         border-radius: var(--wc-control-radius, 0);
-        padding: 0;
+        @apply p-0;
         font-size: inherit;
         line-height: inherit;
         box-shadow: none;
@@ -233,7 +232,7 @@
     .wc-input::placeholder,
     .wc-textarea::placeholder {
         color: var(--_wc-control-placeholder);
-        opacity: 1;
+        @apply opacity-100;
     }
 
     .wc-range-zinc {
@@ -244,11 +243,10 @@
         --_wc-range-thumb-size: var(--wc-range-thumb-size, 1rem);
         --_wc-range-thumb-shadow: var(--wc-range-thumb-shadow, 0 1px 3px rgb(0 0 0 / 0.15));
         --_wc-range-radius: var(--wc-range-radius, 9999px);
-        appearance: none;
-        width: 100%;
+        @apply appearance-none w-full;
         background: transparent;
         accent-color: var(--wc-range-accent, var(--color-zinc-500));
-        cursor: pointer;
+        @apply cursor-pointer;
     }
 
     .dark .wc-range-zinc {
@@ -339,14 +337,11 @@
     /* Checkbox and Radio styles */
     .wc-checkbox,
     .wc-radio {
-        appearance: none;
-        padding: 0;
+        @apply appearance-none p-0;
         print-color-adjust: exact;
-        display: inline-block;
-        vertical-align: middle;
+        @apply inline-block align-middle;
         background-origin: border-box;
-        user-select: none;
-        flex-shrink: 0;
+        @apply select-none shrink-0;
         color: var(--_wc-control-accent);
         background-color: var(--_wc-control-bg);
         border: 1px solid var(--_wc-control-border);
@@ -418,7 +413,7 @@
         border-color: inherit;
         border-width: 0;
         border-radius: 0;
-        padding: 0;
+        @apply p-0;
         font-size: unset;
         line-height: inherit;
     }
@@ -433,7 +428,7 @@
         .wc-checkbox:checked,
         .wc-radio:checked,
         .wc-checkbox:indeterminate {
-            appearance: auto;
+            @apply appearance-auto;
         }
     }
 }
@@ -549,15 +544,11 @@
 
 /* Only the full-page settings stack covers the viewport. Other drawers stay in the list. */
 #chats-drawer[data-wc-settings-window] {
-    position: fixed;
-    visibility: visible;
-    inset: 0;
+    @apply fixed visible inset-0;
     z-index: var(--wc-settings-z, 80);
-    display: grid;
-    place-items: center;
+    @apply grid place-items-center;
     height: 100dvh;
-    overflow: hidden;
-    pointer-events: auto;
+    @apply overflow-hidden pointer-events-auto;
     background: var(--wc-settings-backdrop, rgb(16 24 40 / 38%));
     backdrop-filter: blur(var(--wc-settings-blur, 3px));
 }
@@ -567,7 +558,7 @@
     height: min(var(--wc-settings-height, 41rem), 100dvh - var(--wc-settings-margin-block, 3rem));
     border-radius: var(--wc-settings-radius, 1.375rem);
     box-shadow: var(--wc-settings-shadow, 0 24px 80px rgb(0 0 0 / 20%), 0 2px 6px rgb(0 0 0 / 8%));
-    overflow: hidden;
+    @apply overflow-hidden;
 }
 
 [data-wc-settings-window] #chatsdrawer-container {
@@ -578,18 +569,15 @@
 /* During a resize the chat list disappears, but its open dialog must stay accessible. */
 @media (width < 48rem) {
     [data-wc-chat-list-pane]:has([data-wc-settings-window]) {
-        display: block;
-        position: fixed;
-        inset: 0;
+        @apply block fixed inset-0;
         z-index: var(--wc-settings-z, 80);
-        visibility: hidden;
+        @apply invisible;
     }
 }
 
 @media (max-width: 37.5rem) {
     #chats-drawer[data-wc-settings-window] > div {
-        width: 100%;
-        height: 100%;
+        @apply w-full h-full;
         border-radius: 0;
         padding-block: env(safe-area-inset-top) env(safe-area-inset-bottom);
     }
@@ -611,7 +599,7 @@
 
     .wc-settings-body {
         @apply min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-5;
-        overflow-wrap: anywhere;
+        @apply wrap-anywhere;
         scrollbar-width: thin;
     }
 
@@ -663,10 +651,9 @@
 /* Preserve space for controls in a short widget or a landscape phone. */
 @container wc-settings (max-height: 36rem) {
     .wc-settings-profile {
-        flex-direction: row;
-        gap: --spacing(4);
+        @apply flex-row gap-4;
         padding: --spacing(2) --spacing(2) --spacing(4);
-        text-align: start;
+        @apply text-start;
     }
 
     .wc-settings-picture {
@@ -683,19 +670,15 @@
 
     .wc-settings-row {
         min-height: var(--wc-settings-row-compact-min-height, --spacing(13));
-        padding-block: --spacing(2.5);
+        @apply py-2.5;
     }
 }
 
 /* Presence: the "online" dot, the status line and the typing indicator. */
 .wc-online-dot {
-    position: absolute;
-    inset-inline-end: 0;
-    bottom: 0;
-    width: 0.75rem;
-    height: 0.75rem;
+    @apply absolute end-0 bottom-0 w-3 h-3;
     border: 2px solid var(--wc-light-primary);
-    border-radius: 9999px;
+    @apply rounded-full;
     background: #22c55e;
 }
 
@@ -705,42 +688,37 @@
 
 .wc-online-dot[hidden],
 .wc-typing[hidden] {
-    display: none;
+    @apply hidden;
 }
 
 /* The line under a name: a pill when online, a clock before "last seen", dots while typing.
    Every state is 1rem high, and each line truncates on its own. */
 .wc-status,
 .wc-typing {
-    position: relative;
-    width: fit-content;
-    max-width: 100%;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    @apply relative w-fit max-w-full overflow-hidden text-ellipsis whitespace-nowrap;
 }
 
 /* Only here: the rule that hides the status while somebody types has to win.
    The typing line takes its size from its place, so a list row does not move. */
 .wc-status {
-    display: block;
+    @apply block;
     font-size: 0.75rem;
-    line-height: 1rem;
+    @apply leading-4;
 }
 
 .wc-status::before,
 .wc-typing::before {
-    position: absolute;
+    @apply absolute;
     inset-block-start: 50%;
     translate: 0 -50%;
 }
 
 .wc-status[data-online] {
     padding-inline: 1.125rem 0.5rem;
-    border-radius: 9999px;
+    @apply rounded-full;
     background: #ecfdf3;
     color: #166534;
-    font-weight: 500;
+    @apply font-medium;
 }
 
 .dark .wc-status[data-online] {
@@ -751,9 +729,7 @@
 .wc-status[data-online]::before {
     content: "";
     inset-inline-start: 0.4375rem;
-    width: 0.375rem;
-    height: 0.375rem;
-    border-radius: 9999px;
+    @apply w-1.5 h-1.5 rounded-full;
     background: #22c55e;
     animation: wc-online-pulse 2.4s ease-in-out infinite;
 }
@@ -765,15 +741,13 @@
 
 .wc-status-person:not([data-online], :empty)::before {
     content: "";
-    inset-inline-start: 0;
-    width: 0.75rem;
-    height: 0.75rem;
+    @apply start-0 w-3 h-3;
     background: currentColor;
     mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='8' cy='8' r='6.25'/%3E%3Cpath d='M8 4.75V8l2.25 1.5'/%3E%3C/svg%3E") center / contain no-repeat;
 }
 
 .wc-typing {
-    display: block;
+    @apply block;
     padding-inline-start: 1.375rem;
     color: var(--wc-brand-primary);
 }
@@ -786,9 +760,7 @@
 /* Three dots, drawn before the text so that truncation never cuts them off. */
 .wc-typing::before {
     content: "";
-    inset-inline-start: 0;
-    width: 1.125rem;
-    height: 0.5rem;
+    @apply start-0 w-4.5 h-2;
     background:
         radial-gradient(circle closest-side, currentColor 85%, transparent) 0 50% / 0.25rem 0.25rem no-repeat,
         radial-gradient(circle closest-side, currentColor 85%, transparent) 50% 50% / 0.25rem 0.25rem no-repeat,
@@ -798,7 +770,7 @@
 
 /* While somebody types, the indicator takes the place of the status or preview. */
 .wc-typing:not([hidden]) ~ * {
-    display: none;
+    @apply hidden;
 }
 
 @keyframes wc-online-pulse {
@@ -834,43 +806,28 @@
 
 /* The photo and video viewer: bar, media and caption never overlap. */
 .wc-viewer {
-    position: fixed;
-    inset: 0;
-    width: 100%;
-    max-width: 100%;
+    @apply fixed inset-0 w-full max-w-full;
     height: 100vh;
     height: 100dvh;
-    max-height: 100%;
-    margin: 0;
-    padding: 0;
+    @apply max-h-full m-0 p-0;
     border: 0;
     background: #000;
-    color: #fff;
+    @apply text-white;
 }
 
 .wc-viewer[open] {
-    display: flex;
-    flex-direction: column;
+    @apply flex flex-col;
 }
 
 .wc-viewer-bar {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
+    @apply flex items-center gap-2;
     padding: max(0.5rem, env(safe-area-inset-top)) max(0.75rem, env(safe-area-inset-right)) 0.5rem max(0.75rem, env(safe-area-inset-left));
 }
 
 .wc-viewer-button {
-    display: inline-grid;
-    place-items: center;
-    width: 2.75rem;
-    height: 2.75rem;
-    flex: none;
-    border-radius: 9999px;
-    cursor: pointer;
+    @apply inline-grid place-items-center w-11 h-11 flex-none rounded-full cursor-pointer;
     background: rgb(0 0 0 / 45%);
-    color: #fff;
-    touch-action: manipulation;
+    @apply text-white touch-manipulation;
     -webkit-tap-highlight-color: transparent;
 }
 
@@ -883,32 +840,23 @@
 }
 
 .wc-viewer-stage {
-    position: relative;
-    display: flex;
-    flex: 1;
-    min-height: 0;
-    align-items: center;
-    justify-content: center;
+    @apply relative flex flex-1 min-h-0 items-center justify-center;
     touch-action: pan-y pinch-zoom;
-    user-select: none;
+    @apply select-none;
 }
 
 .wc-viewer-stage > img,
 .wc-viewer-stage > video {
-    max-width: 100%;
-    max-height: 100%;
-    object-fit: contain;
+    @apply max-w-full max-h-full object-contain;
 }
 
 .wc-viewer-stage > video {
-    width: 100%;
-    height: 100%;
+    @apply w-full h-full;
 }
 
 .wc-viewer-previous,
 .wc-viewer-next {
-    position: absolute;
-    top: 50%;
+    @apply absolute top-1/2;
     transform: translateY(-50%);
 }
 
@@ -922,39 +870,29 @@
 
 .wc-viewer-caption {
     max-height: 30dvh;
-    overflow-y: auto;
+    @apply overflow-y-auto;
     border-top: 1px solid rgb(255 255 255 / 15%);
     background: #18181b;
     padding: 0.75rem max(1rem, env(safe-area-inset-right)) max(0.75rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
     font-size: 0.9375rem;
     line-height: 1.375rem;
-    text-align: center;
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
+    @apply text-center whitespace-pre-wrap wrap-anywhere;
 }
 
 [data-wc-view] {
-    cursor: pointer;
+    @apply cursor-pointer;
 }
 
 .wc-viewer-menu {
-    position: fixed;
-    z-index: 10;
-    display: flex;
-    min-width: 11rem;
-    flex-direction: column;
+    @apply fixed z-10 flex min-w-44 flex-col;
     border: 1px solid rgb(255 255 255 / 15%);
-    border-radius: 0.75rem;
+    @apply rounded-xl;
     background: #27272a;
-    padding: 0.25rem;
+    @apply p-1;
 }
 
 .wc-viewer-menu > * {
-    min-height: 2.75rem;
-    cursor: pointer;
-    border-radius: 0.5rem;
-    padding: 0.625rem 0.75rem;
-    text-align: start;
+    @apply min-h-11 cursor-pointer rounded-lg py-2.5 px-3 text-start;
 }
 
 .wc-viewer-menu > :hover,
@@ -965,29 +903,26 @@
 /* Phones and tablets: every control is at least 44px, and nothing needs hovering. */
 [data-wc-presence-scope] :is(button, a, label, summary),
 [data-wc-dialog] :is(button, a, label, summary) {
-    touch-action: manipulation;
+    @apply touch-manipulation;
     -webkit-tap-highlight-color: transparent;
 }
 
 @media (pointer: coarse) {
     :is([data-wc-presence-scope], [data-wc-dialog]) :is(button, summary, select, textarea, [role='menuitem'], label:has(> input[type='file']), input:not([type='checkbox'], [type='radio'], [type='file'], [type='hidden'])) {
-        min-height: 2.75rem;
+        @apply min-h-11;
     }
 
     :is([data-wc-presence-scope], [data-wc-dialog]) button {
-        min-width: 2.75rem;
+        @apply min-w-11;
     }
 
     :is([data-wc-presence-scope], [data-wc-dialog]) header a {
-        display: inline-grid;
-        min-width: 2.75rem;
-        min-height: 2.75rem;
-        place-items: center;
+        @apply inline-grid min-w-11 min-h-11 place-items-center;
     }
 
     /* Six reactions in a row need six columns of 44px, and one more for the rest. */
     [data-wc-message-menu]:has([dusk='message_reaction_picker']) {
-        min-width: 17.5rem;
+        @apply min-w-70;
     }
 
     [data-wc-message-menu]:has([dusk='more_reactions']) {
@@ -1001,7 +936,7 @@
 
     /* Four 44px buttons and the field have to fit a 320px screen. */
     [data-wc-composer] form {
-        gap: 0.25rem;
+        @apply gap-1;
     }
 
     /* Vertical swipes scroll; a sideways one answers the message. */
@@ -1014,10 +949,7 @@
    They stay in the page for screen readers and come back with keyboard focus. */
 @media (hover: none) and (pointer: coarse) {
     .wc-message-actions:not(:focus-within, :has([data-wc-context-open])) {
-        position: absolute;
-        width: 1px;
-        height: 1px;
-        overflow: hidden;
+        @apply absolute w-px h-px overflow-hidden;
         clip-path: inset(50%);
     }
 }
@@ -1043,14 +975,11 @@
 
 /* Message status: the state picks the drawing and the label read out. */
 .wc-receipt {
-    display: inline-flex;
-    flex-shrink: 0;
-    align-items: center;
-    color: #71717a;
+    @apply inline-flex shrink-0 items-center text-zinc-500;
 }
 
 .dark .wc-receipt {
-    color: #a1a1aa;
+    @apply text-zinc-400;
 }
 
 .wc-receipt[data-state="read"] {
@@ -1067,7 +996,7 @@
 .wc-receipt:not([data-state="sent"]) .wc-receipt-sent,
 .wc-receipt:not([data-state="delivered"]) .wc-receipt-delivered,
 .wc-receipt:not([data-state="read"]) .wc-receipt-read {
-    display: none;
+    @apply hidden;
 }
 
 /* Soft shadows under the chat's blocks. Static box shadows: nothing to repaint while scrolling. */
@@ -1107,38 +1036,24 @@ header[dusk="header"] {
 /* The chat's own players. */
 /* Drawn on the bubble itself, as in Telegram. */
 .wc-audio {
-    display: flex;
-    width: 17rem;
-    height: 3.375rem;
-    max-width: 100%;
-    flex-shrink: 0;
-    align-items: center;
-    gap: 0.625rem;
+    @apply flex w-68 h-13.5 max-w-full shrink-0 items-center gap-2.5;
     padding-inline: 0.25rem 0.375rem;
-    color: #27272a;
+    @apply text-zinc-800;
 }
 
 .dark .wc-audio {
-    color: #f4f4f5;
+    @apply text-zinc-100;
 }
 
 .wc-player-play {
-    display: grid;
-    width: 2.75rem;
-    height: 2.75rem;
-    flex: none;
-    place-items: center;
-    border-radius: 9999px;
+    @apply grid w-11 h-11 flex-none place-items-center rounded-full;
     background: var(--wc-brand-primary);
-    color: #fff;
-    cursor: pointer;
-    touch-action: manipulation;
+    @apply text-white cursor-pointer touch-manipulation;
     -webkit-tap-highlight-color: transparent;
 }
 
 .wc-player-play svg {
-    width: 1.375rem;
-    height: 1.375rem;
+    @apply w-5.5 h-5.5;
 }
 
 :is(.wc-player-play, .wc-player-rate, .wc-note-toggle, .wc-controls button):focus-visible {
@@ -1147,77 +1062,57 @@ header[dusk="header"] {
 }
 
 .wc-player-body {
-    display: flex;
-    min-width: 0;
-    height: 2.75rem;
-    flex: 1;
-    flex-direction: column;
+    @apply flex min-w-0 h-11 flex-1 flex-col;
 }
 
 .wc-player-top {
-    display: flex;
-    height: 1.75rem;
-    flex: none;
-    align-items: center;
-    gap: 0.25rem;
+    @apply flex h-7 flex-none items-center gap-1;
 }
 
 .wc-player-title {
-    overflow: hidden;
+    @apply overflow-hidden;
     font-size: 0.8125rem;
-    font-weight: 500;
+    @apply font-medium;
     line-height: 1.0625rem;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    @apply text-ellipsis whitespace-nowrap;
 }
 
 .wc-player-error {
-    display: block;
-    overflow: hidden;
+    @apply block overflow-hidden;
     font-size: 0.75rem;
     line-height: 1.75rem;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    @apply text-ellipsis whitespace-nowrap;
 }
 
 /* 32px in the layout for each control, 44px to the finger. */
 .wc-player-slot {
-    display: flex;
-    width: 2rem;
-    height: 1.75rem;
-    flex: none;
-    align-items: center;
-    justify-content: center;
+    @apply flex w-8 h-7 flex-none items-center justify-center;
 }
 
 .wc-player-slot-wide {
-    width: 4rem;
+    @apply w-16;
 }
 
 /* Side by side, their touch areas may not cover each other. */
 .wc-player-slot-wide > .wc-player-rate {
-    width: 2rem;
-    min-width: 0;
+    @apply w-8 min-w-0;
 }
 
 .wc-wave {
-    position: relative;
-    height: 1.75rem;
+    @apply relative h-7;
     direction: ltr;
 }
 
 .wc-wave-bars {
-    display: flex;
-    height: 100%;
-    align-items: center;
+    @apply flex h-full items-center;
     gap: 1.5px;
     padding-block: 0.1875rem;
 }
 
 .wc-wave-bars > span {
-    flex: 1;
+    @apply flex-1;
     min-height: 3px;
-    border-radius: 9999px;
+    @apply rounded-full;
     background: rgb(82 82 91 / 35%);
 }
 
@@ -1231,7 +1126,7 @@ header[dusk="header"] {
 
 /* On a bubble of a solid colour the player is white. */
 .wc-audio.wc-audio-solid {
-    color: #fff;
+    @apply text-white;
 }
 
 .wc-audio-solid .wc-player-play {
@@ -1250,18 +1145,16 @@ header[dusk="header"] {
 
 /* The time and ticks of a video message float in a pill beside the circle. */
 .wc-bare > .wc-meta {
-    width: fit-content;
+    @apply w-fit;
     margin-block: 0.25rem 0;
-    margin-inline-start: auto;
-    border-radius: 9999px;
+    @apply ms-auto rounded-full;
     background: rgb(228 228 231 / 85%);
-    padding: 0.25rem 0.5rem;
-    color: #27272a;
+    @apply py-1 px-2 text-zinc-800;
 }
 
 .dark .wc-bare > .wc-meta {
     background: rgb(63 63 70 / 85%);
-    color: #fff;
+    @apply text-white;
 }
 
 .wc-bare > .wc-meta > * {
@@ -1278,50 +1171,30 @@ header[dusk="header"] {
 
 /* The slider lies over the drawing: it takes pointer, touch and keys. */
 .wc-wave > input {
-    position: absolute;
-    top: 50%;
-    left: 0;
-    width: 100%;
-    height: 2.75rem;
+    @apply absolute top-1/2 left-0 w-full h-11;
     transform: translateY(-50%);
-    margin: 0;
-    opacity: 0;
-    cursor: pointer;
+    @apply m-0 opacity-0 cursor-pointer;
 }
 
 .wc-wave:focus-within {
-    border-radius: 0.5rem;
+    @apply rounded-lg;
     outline: 2px solid var(--wc-brand-primary);
 }
 
 .wc-player-time {
-    overflow: hidden;
-    white-space: nowrap;
-    line-height: 1;
+    @apply overflow-hidden whitespace-nowrap leading-none;
     font-size: 0.6875rem;
-    font-variant-numeric: tabular-nums;
-    opacity: 0.75;
+    @apply tabular-nums opacity-75;
 }
 
 .wc-player-rate {
-    display: grid;
-    width: 2.75rem;
-    height: 2.75rem;
-    flex: none;
-    place-items: center;
+    @apply grid w-11 h-11 flex-none place-items-center;
     font-size: 0.6875rem;
-    font-weight: 600;
-    font-variant-numeric: tabular-nums;
-    cursor: pointer;
-    touch-action: manipulation;
+    @apply font-semibold tabular-nums cursor-pointer touch-manipulation;
 }
 
 .wc-player-rate > * {
-    display: grid;
-    width: 2rem;
-    height: 1.25rem;
-    place-items: center;
-    border-radius: 9999px;
+    @apply grid w-8 h-5 place-items-center rounded-full;
 }
 
 .wc-player-rate > span,
@@ -1330,31 +1203,22 @@ header[dusk="header"] {
 }
 
 .wc-note {
-    width: 16rem;
-    max-width: 100%;
+    @apply w-64 max-w-full;
 }
 
 .wc-note-frame {
-    position: relative;
-    aspect-ratio: 1;
-    overflow: hidden;
-    border-radius: 9999px;
+    @apply relative aspect-square overflow-hidden rounded-full;
     background: #000;
 }
 
 .wc-note-frame > video {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
+    @apply w-full h-full object-cover;
 }
 
 .wc-note-ring {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
+    @apply absolute inset-0 w-full h-full;
     transform: rotate(-90deg);
-    pointer-events: none;
+    @apply pointer-events-none;
     fill: none;
     stroke: #fff;
     stroke-width: 0.8;
@@ -1362,74 +1226,48 @@ header[dusk="header"] {
 }
 
 .wc-note-toggle {
-    position: absolute;
-    inset: 0;
-    border-radius: 9999px;
-    cursor: pointer;
+    @apply absolute inset-0 rounded-full cursor-pointer;
 }
 
 .wc-note-time {
-    position: absolute;
-    bottom: 0.75rem;
-    left: 50%;
-    display: flex;
+    @apply absolute bottom-3 left-1/2 flex;
     transform: translateX(-50%);
-    align-items: center;
-    gap: 0.25rem;
-    border-radius: 9999px;
+    @apply items-center gap-1 rounded-full;
     background: rgb(0 0 0 / 55%);
-    padding: 0.125rem 0.5rem;
-    color: #fff;
+    @apply py-0.5 px-2 text-white;
     font-size: 0.6875rem;
-    font-variant-numeric: tabular-nums;
-    pointer-events: none;
+    @apply tabular-nums pointer-events-none;
 }
 
 /* The controls over the video of the media viewer. */
 .wc-controls {
-    position: absolute;
-    inset: 0;
-    z-index: 1;
+    @apply absolute inset-0 z-1;
 }
 
 .wc-controls-surface {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    cursor: pointer;
+    @apply absolute inset-0 w-full cursor-pointer;
 }
 
 .wc-controls-centre {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    display: grid;
-    width: 4.5rem;
-    height: 4.5rem;
+    @apply absolute top-1/2 left-1/2 grid w-18 h-18;
     transform: translate(-50%, -50%);
-    place-items: center;
-    border-radius: 9999px;
+    @apply place-items-center rounded-full;
     background: rgb(0 0 0 / 55%);
-    cursor: pointer;
+    @apply cursor-pointer;
 }
 
 .wc-controls svg {
-    width: 1.5rem;
-    height: 1.5rem;
+    @apply w-6 h-6;
 }
 
 .wc-controls-centre svg {
-    width: 2.5rem;
-    height: 2.5rem;
+    @apply w-10 h-10;
 }
 
 .wc-controls-bar {
-    position: absolute;
+    @apply absolute;
     inset-inline: 0;
-    bottom: 0;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
+    @apply bottom-0 flex flex-wrap items-center;
     gap: 0 0.25rem;
     background: linear-gradient(transparent, rgb(0 0 0 / 80%));
     padding: 1.5rem max(0.75rem, env(safe-area-inset-right)) max(0.25rem, env(safe-area-inset-bottom)) max(0.75rem, env(safe-area-inset-left));
@@ -1441,21 +1279,17 @@ header[dusk="header"] {
 }
 
 .wc-controls[data-idle]:not(:has(:focus-visible)) :is(.wc-controls-bar, .wc-controls-centre) {
-    opacity: 0;
-    pointer-events: none;
+    @apply opacity-0 pointer-events-none;
 }
 
 .wc-controls[data-idle] .wc-controls-surface {
-    cursor: none;
+    @apply cursor-none;
 }
 
 .wc-seek {
-    width: 100%;
-    height: 2.75rem;
-    margin: 0;
-    appearance: none;
+    @apply w-full h-11 m-0 appearance-none;
     background: transparent;
-    cursor: pointer;
+    @apply cursor-pointer;
 }
 
 .wc-seek::-webkit-slider-runnable-track {
@@ -1486,64 +1320,50 @@ header[dusk="header"] {
 }
 
 .wc-volume {
-    width: 5.5rem;
+    @apply w-22;
     accent-color: #fff;
 }
 
 @media (pointer: coarse) {
     .wc-volume {
-        display: none;
+        @apply hidden;
     }
 }
 
 .wc-player-row {
-    display: flex;
-    height: 1rem;
-    flex: none;
-    align-items: center;
-    gap: 0.375rem;
+    @apply flex h-4 flex-none items-center gap-1.5;
 }
 
 /* The time and ticks of a message with a player share its bottom row. */
 .wc-attachment:has(> .wc-audio) {
-    position: relative;
+    @apply relative;
 }
 
 .wc-attachment:has(> .wc-audio) > .wc-meta {
-    position: absolute;
-    inset-inline-end: 0.625rem;
+    @apply absolute end-2.5;
     bottom: 0.5625rem;
-    height: 1rem;
-    margin: 0;
-    padding: 0;
+    @apply h-4 m-0 p-0;
 }
 
 .wc-player-dot {
-    width: 0.5rem;
-    height: 0.5rem;
-    border-radius: 9999px;
+    @apply w-2 h-2 rounded-full;
     background: var(--wc-brand-primary);
 }
 
 /* The line of a sound file, on a light or dark bubble. */
 .wc-line {
-    position: relative;
+    @apply relative;
     height: 0.6875rem;
 }
 
 .wc-line > .wc-seek {
-    position: absolute;
-    top: 50%;
-    left: 0;
-    width: 100%;
-    height: 1.5rem;
-    margin: 0;
+    @apply absolute top-1/2 left-0 w-full h-6 m-0;
     transform: translateY(-50%);
 }
 
 @media (pointer: coarse) {
     .wc-line > .wc-seek {
-        height: 2.75rem;
+        @apply h-11;
     }
 }
 
@@ -1587,17 +1407,16 @@ header[dusk="header"] {
 }
 
 .wc-receipt.wc-receipt-solid[data-state="read"] {
-    color: #fff;
+    @apply text-white;
 }
 
 /* Picking messages to forward. */
 [data-wc-selecting] [data-message-token] {
-    cursor: pointer;
-    user-select: none;
+    @apply cursor-pointer select-none;
 }
 
 [data-message-id][data-wc-picked] {
-    border-radius: 0.75rem;
+    @apply rounded-xl;
     background-color: color-mix(in srgb, var(--color-primary-500, #3b82f6) 18%, transparent);
 }
 
@@ -1610,12 +1429,12 @@ header[dusk="header"] {
 }
 
 [data-wc-album] [data-wc-row-body] {
-    position: relative;
+    @apply relative;
     width: var(--wc-tile);
 }
 
 [data-wc-album] [data-wc-row-body].justify-end {
-    margin-inline-start: auto;
+    @apply ms-auto;
 }
 
 [data-wc-album='solo'] {
@@ -1628,12 +1447,12 @@ header[dusk="header"] {
 
 [data-wc-album='right'] {
     margin-top: calc(-1 * (var(--wc-tile) + var(--wc-album-gap))) !important;
-    pointer-events: none;
+    @apply pointer-events-none;
 }
 
 [data-wc-album='right'] [data-wc-row-body],
 [data-wc-album='right'] [data-wc-unread] {
-    pointer-events: auto;
+    @apply pointer-events-auto;
 }
 
 /* The first of a pair stands left of the second on either side. */
@@ -1646,14 +1465,11 @@ header[dusk="header"] {
 }
 
 [data-wc-album] [data-wc-row-body] > :not(.wc-message-actions) {
-    max-width: 100%;
+    @apply max-w-full;
 }
 
 [data-wc-album] [data-wc-row-body] > .wc-message-actions {
-    position: absolute;
-    top: 0.25rem;
-    inset-inline-end: 0.25rem;
-    z-index: 20;
+    @apply absolute top-1 end-1 z-20;
 }
 
 [data-wc-album] .wc-message-action {
@@ -1665,13 +1481,12 @@ header[dusk="header"] {
 }
 
 [data-wc-album] .wc-attachment {
-    position: relative;
-    padding: 0;
+    @apply relative p-0;
 }
 
 [data-wc-album] .wc-attachment > span[role='button'],
 [data-wc-album] .wc-attachment > [data-wc-media] {
-    display: inline-block;
+    @apply inline-block;
     width: var(--wc-tile-width, var(--wc-tile)) !important;
     height: var(--wc-tile) !important;
     max-width: none;
@@ -1680,38 +1495,28 @@ header[dusk="header"] {
 
 [data-wc-album] .wc-attachment img,
 [data-wc-album] .wc-attachment video {
-    width: 100% !important;
-    height: 100% !important;
+    @apply w-full! h-full!;
     max-width: none;
-    object-fit: cover !important;
+    @apply object-cover!;
 }
 
 /* The boxes that reserve a video's shape. */
 [data-wc-album] [data-wc-media] > div[aria-hidden] {
-    display: none;
+    @apply hidden;
 }
 
 [data-wc-album] .wc-attachment > .wc-meta {
-    position: absolute;
-    inset-inline-end: 0.25rem;
-    bottom: 0.25rem;
-    margin: 0;
-    padding: 0.125rem 0.375rem;
-    border-radius: 9999px;
+    @apply absolute end-1 bottom-1 m-0 py-0.5 px-1.5 rounded-full;
     background-color: rgb(0 0 0 / 0.55);
-    pointer-events: none;
+    @apply pointer-events-none;
 }
 
 [data-wc-album] .wc-attachment > .wc-meta * {
-    color: white !important;
+    @apply text-white!;
 }
 
 [data-wc-album] [dusk='message_reactions'] {
-    position: absolute;
-    inset-inline-start: 0.25rem;
-    bottom: 0.25rem;
-    z-index: 10;
-    flex-wrap: nowrap;
+    @apply absolute start-1 bottom-1 z-10 flex-nowrap;
 }
 
 /*
@@ -1840,7 +1645,7 @@ html.dark[data-wc-chat-background]:not([data-wc-chat-background="default"]) :is(
 @container wc-settings (height > 36rem) {
     .wc-settings-body:has(.app-chat-entry) {
         --wc-settings-row-min-height: 3.25rem;
-        padding-bottom: 0.75rem;
+        @apply pb-3;
     }
 
     .wc-settings-body:has(.app-chat-entry) .wc-settings-profile {
@@ -1848,27 +1653,24 @@ html.dark[data-wc-chat-background]:not([data-wc-chat-background="default"]) :is(
     }
 
     .wc-settings-body:has(.app-chat-entry) .wc-settings-row {
-        padding-block: 0.625rem;
+        @apply py-2.5;
     }
 }
 
 @container wc-settings (max-height: 35rem) {
     .app-chat-preview {
         min-block-size: 9rem;
-        padding-block: 0.75rem;
-        gap: 0.5rem;
+        @apply py-3 gap-2;
     }
 }
 
 @container wc-settings (max-height: 32rem) {
     .app-chat-content {
-        gap: 0.625rem;
-        padding-bottom: 0.5rem;
+        @apply gap-2.5 pb-2;
     }
 
     .app-chat-preview {
-        padding: 0.5rem 0.75rem;
-        gap: 0.375rem;
+        @apply py-2 px-3 gap-1.5;
     }
 
     .app-chat-preview > div {
@@ -1884,15 +1686,15 @@ html.dark[data-wc-chat-background]:not([data-wc-chat-background="default"]) :is(
     }
 
     .app-chat-controls fieldset > div:first-of-type {
-        margin-bottom: 0.5rem;
+        @apply mb-2;
     }
 
     .app-chat-actions {
-        gap: 0.375rem;
+        @apply gap-1.5;
     }
 
     .app-chat-actions button {
-        min-height: 2.75rem;
+        @apply min-h-11;
     }
 }
 
@@ -1916,8 +1718,7 @@ html.dark[data-wc-chat-background]:not([data-wc-chat-background="default"]) :is(
 .app-locale,
 .app-locale option,
 .app-locale-value {
-    white-space: normal;
-    overflow-wrap: anywhere;
+    @apply whitespace-normal wrap-anywhere;
 }
 
 /* A native popup may only show one line in the closed field. Let the
@@ -1928,13 +1729,13 @@ html.dark[data-wc-chat-background]:not([data-wc-chat-background="default"]) :is(
 }
 
 .app-locale-caption {
-    display: none;
+    @apply hidden;
 }
 
 @container wc-locale (inline-size < 14rem) {
     .app-locale:has(+ .app-locale-caption:not(:empty)) {
         @apply absolute inset-0 size-full cursor-pointer opacity-0;
-        white-space: nowrap;
+        @apply whitespace-nowrap;
 
         & + .app-locale-caption {
             @apply pointer-events-none flex min-h-11 items-center rounded-xl border border-zinc-300 py-2 pl-2 text-base dark:border-zinc-600;
@@ -2009,15 +1810,15 @@ html.dark[data-wc-chat-background]:not([data-wc-chat-background="default"]) :is(
     .wc-settings-row:has(.app-locale),
     .wc-settings-group:has(.app-locale),
     fieldset .app-locale {
-        padding-inline: 0.5rem;
+        @apply px-2;
     }
 
     .wc-settings-row:has(.app-locale) {
-        gap: 0.25rem;
+        @apply gap-1;
     }
 
     .wc-settings-row:has(.app-locale) .wc-settings-symbol {
-        display: none;
+        @apply hidden;
     }
 }
 
@@ -2027,7 +1828,7 @@ html.dark[data-wc-chat-background]:not([data-wc-chat-background="default"]) :is(
  */
 :root:has(> head > meta[name='wirechat-app']) h2[dusk='heading']::before {
     content: '';
-    display: inline-block;
+    @apply inline-block;
     width: var(--wc-app-logo-size, --spacing(7));
     height: var(--wc-app-logo-size, --spacing(7));
     margin-right: var(--wc-app-logo-gap, --spacing(2));
@@ -2042,11 +1843,11 @@ html.dark[data-wc-chat-background]:not([data-wc-chat-background="default"]) :is(
 /* Keep the framing controls beside the preview in short dialogs and widgets. */
 @container wc-settings (max-height: 34rem) and (min-width: 17rem) {
     .app-photo-crop {
-        display: grid;
+        @apply grid;
         grid-template-columns: auto minmax(0, 1fr);
         grid-template-rows: 1fr auto;
         column-gap: --spacing(4);
-        text-align: start;
+        @apply text-start;
     }
 
     .app-photo-crop canvas {
@@ -2054,39 +1855,35 @@ html.dark[data-wc-chat-background]:not([data-wc-chat-background="default"]) :is(
     }
 
     .app-photo-crop label {
-        display: grid;
+        @apply grid;
         grid-template-columns: minmax(0, 1fr) auto;
-        gap: 0;
-        padding: 0;
+        @apply gap-0 p-0;
     }
 
     .app-photo-crop input[type='range'] {
         grid-column: 1 / -1;
         grid-row: 2;
-        width: 100%;
+        @apply w-full;
     }
 
     [data-wc-settings-form] .wc-settings-group {
-        padding-block: --spacing(2.5);
+        @apply py-2.5;
     }
 }
 
 /* The sign-in pages on a phone: 44px fields and links, and no zoom on focus. */
 @media (pointer: coarse) {
     [data-app-auth] :is(input:not([type='checkbox']), select, button) {
-        min-height: 2.75rem;
+        @apply min-h-11;
         font-size: max(1rem, 1em);
     }
 
     [data-app-auth] button {
-        min-width: 2.75rem;
+        @apply min-w-11;
     }
 
     [data-app-auth] :is(a, label:has(> input[type='checkbox'])) {
-        display: inline-flex;
-        min-height: 2.75rem;
-        align-items: center;
-        vertical-align: middle;
+        @apply inline-flex min-h-11 items-center align-middle;
     }
 }
 
