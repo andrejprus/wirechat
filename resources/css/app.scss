@@ -1754,8 +1754,8 @@ header[dusk="header"] {
 /* The rules from here on serve the accompanying application. Its classes and attributes
    are set by its own views and scripts only, so they match nothing in another application. */
 
-/* The host controls widgets. Only a full-page history and its local preview opt in. */
-html[data-wc-chat-background] :is([data-wc-chat-history], .app-chat-preview) .wc-message-text {
+/* A full-page history, its local preview and, on a host's page, the widgets that were given the preference. */
+:is(html, [data-wc-widget])[data-wc-chat-background] :is([data-wc-chat-history], [data-wc-chat-body], .app-chat-preview) .wc-message-text {
     font-size: var(--wc-chat-text-size, 1rem);
     line-height: 1.5;
 }
@@ -2142,7 +2142,8 @@ html[data-wc-chat-background] :is([data-wc-chat-history], .app-chat-preview) .wc
 /* A chosen background re-themes the whole page: accents, bubbles, neutral surfaces and controls.
    Only hue and chroma differ between backgrounds; lightness, and with it contrast, stays.
    Without a choice the panel's own colours apply. */
-html[data-wc-chat-background]:not([data-wc-chat-background="default"]) {
+html[data-wc-chat-background]:not([data-wc-chat-background="default"]),
+[data-wc-widget][data-wc-chat-background]:not([data-wc-chat-background="default"]) {
     --wc-primary-50: oklch(0.97 calc(0.015 * var(--app-chroma)) var(--app-hue));
     --primary-50: var(--wc-primary-50);
     --wc-primary-100: oklch(0.935 calc(0.032 * var(--app-chroma)) var(--app-hue));
@@ -2198,18 +2199,51 @@ html[data-wc-chat-background]:not([data-wc-chat-background="default"]) {
     --color-gray-950: oklch(0.141 calc(0.018 * var(--app-chroma)) var(--app-hue));
 }
 
+/* Names declared on :root keep the root's colours below it. A widget says them again. */
+[data-wc-widget][data-wc-chat-background]:not([data-wc-chat-background="default"]) {
+    --color-primary-50: var(--wc-primary-50);
+    --color-primary-100: var(--wc-primary-100);
+    --color-primary-200: var(--wc-primary-200);
+    --color-primary-300: var(--wc-primary-300);
+    --color-primary-400: var(--wc-primary-400);
+    --color-primary-500: var(--wc-primary-500);
+    --color-primary-600: var(--wc-primary-600);
+    --color-primary-700: var(--wc-primary-700);
+    --color-primary-800: var(--wc-primary-800);
+    --color-primary-900: var(--wc-primary-900);
+    --color-primary-950: var(--wc-primary-950);
+    --color-wc-brand: var(--wc-brand-primary);
+    --color-wc-light-primary: var(--wc-light-primary);
+    --color-wc-light-secondary: var(--wc-light-secondary);
+    --color-wc-light-accent: var(--wc-light-accent);
+    --color-wc-light-border: var(--wc-light-border);
+    --color-wc-dark-primary: var(--wc-dark-primary);
+    --color-wc-dark-secondary: var(--wc-dark-secondary);
+    --color-wc-dark-accent: var(--wc-dark-accent);
+    --color-wc-dark-border: var(--wc-dark-border);
+    --wc-chip-surface: var(--wc-light-primary);
+    --wc-chip-text: var(--color-zinc-700);
+    --wc-chip-mark: var(--wc-primary-600);
+}
+
+.dark [data-wc-widget][data-wc-chat-background]:not([data-wc-chat-background="default"]) {
+    --wc-chip-surface: var(--wc-dark-secondary);
+    --wc-chip-text: var(--color-zinc-100);
+    --wc-chip-mark: var(--wc-primary-400);
+}
+
 /* Composite translucent panel tints on their usual surface so motifs never show through text. */
-html[data-wc-chat-background]:not([data-wc-chat-background="default"]) :is(.app-chat-preview, [data-wc-wallpaper]) .wc-primary-tone-bg {
+:is(html, [data-wc-widget])[data-wc-chat-background]:not([data-wc-chat-background="default"]) :is(.app-chat-preview, [data-wc-wallpaper]) .wc-primary-tone-bg {
     background-color: var(--wc-light-primary);
     background-image: var(--wc-gradient-bubble), linear-gradient(var(--wc-primary-tone-bg), var(--wc-primary-tone-bg));
 }
 
-html.dark[data-wc-chat-background]:not([data-wc-chat-background="default"]) :is(.app-chat-preview, [data-wc-wallpaper]) .wc-primary-tone-bg {
+:is(html.dark, .dark [data-wc-widget])[data-wc-chat-background]:not([data-wc-chat-background="default"]) :is(.app-chat-preview, [data-wc-wallpaper]) .wc-primary-tone-bg {
     background-color: var(--wc-dark-primary);
     background-image: var(--wc-gradient-bubble), linear-gradient(var(--wc-primary-tone-dark-bg), var(--wc-primary-tone-dark-bg));
 }
 
-html[data-wc-chat-background]:not([data-wc-chat-background="default"]) [data-wc-wallpaper],
+:is(html, [data-wc-widget])[data-wc-chat-background]:not([data-wc-chat-background="default"]) [data-wc-wallpaper],
 [data-wc-chat-history],
 .app-chat-preview,
 .app-chat-swatch {
@@ -2222,12 +2256,12 @@ html[data-wc-chat-background]:not([data-wc-chat-background="default"]) [data-wc-
 }
 
 /* On a picture the welcome text gets its own surface. */
-html[data-wc-chat-background]:not([data-wc-chat-background="default"]) [data-wc-wallpaper] .wc-welcome {
+:is(html, [data-wc-widget])[data-wc-chat-background]:not([data-wc-chat-background="default"]) [data-wc-wallpaper] .wc-welcome {
     @apply rounded-2xl px-4 py-2;
     background: var(--wc-light-primary);
 }
 
-html.dark[data-wc-chat-background]:not([data-wc-chat-background="default"]) [data-wc-wallpaper] .wc-welcome {
+:is(html.dark, .dark [data-wc-widget])[data-wc-chat-background]:not([data-wc-chat-background="default"]) [data-wc-wallpaper] .wc-welcome {
     background: var(--wc-dark-primary);
 }
 

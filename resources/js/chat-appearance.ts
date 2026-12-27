@@ -31,11 +31,25 @@ function read(raw: string | null): Preferences {
 let current = defaults;
 let temporary = false;
 
-function apply() {
+/** A page of the chat itself opts in. On a host's own page only its widgets take the preference. */
+function targets(): HTMLElement[] {
     const root = document.documentElement;
-    if (!root.hasAttribute('data-wirechat-appearance')) return;
-    root.style.setProperty('--wc-chat-text-size', current.size / 16 + 'rem');
-    root.dataset.wcChatBackground = current.background;
+    if (root.hasAttribute('data-wirechat-appearance')) return [root];
+
+    return Array.from(document.querySelectorAll?.<HTMLElement>('[data-wc-widget]') ?? []);
+}
+
+function paint(elements = targets()) {
+    for (const element of elements) {
+        element.style.setProperty('--wc-chat-text-size', current.size / 16 + 'rem');
+        element.dataset.wcChatBackground = current.background;
+    }
+}
+
+function apply() {
+    const elements = targets();
+    if (!elements.length) return;
+    paint(elements);
     window.dispatchEvent(new Event('wc-chat-appearance-changed'));
 }
 
@@ -90,9 +104,14 @@ function wirechatChatAppearance(labels: Partial<Record<Background, string>>) {
 
 register({ wirechatChatAppearance });
 
-if (typeof document !== 'undefined' && document.documentElement.hasAttribute('data-wirechat-appearance')) {
+if (typeof document !== 'undefined' && targets().length) {
     load();
     document.addEventListener('livewire:navigated', apply);
+    // A morph of a widget drops the attributes the server did not send.
+    document.addEventListener('livewire:init', () => {
+        (window as unknown as { Livewire?: { hook(name: string, run: () => void): void } }).Livewire
+            ?.hook('morphed', () => paint());
+    });
     window.addEventListener('storage', event => {
         if (event.key === key || event.key === null) load();
     });
