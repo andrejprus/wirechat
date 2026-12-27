@@ -38,6 +38,9 @@
         {{-- --Header-- --}}
         {{-- ---------- --}}
         @include('wirechat::livewire.chat.partials.header', [ 'conversation' => $conversation, 'receiver' => $receiver])
+        @if ($this->panel()->hasMessagePinning())
+            @include('wirechat::livewire.chat.partials.pinned-bar', ['pinState' => $this->pinState, 'pinnedMessages' => $this->pinnedMessages, 'currentPin' => $this->pinnedMessages->isEmpty() ? null : $this->pinnedMessages[$this->pinIndex % $this->pinnedMessages->count()], 'attachmentsHidden' => $this->attachmentsHidden])
+        @endif
         {{-- ---------- --}}
         {{-- -Body----- --}}
         {{-- ---------- --}}

@@ -800,5 +800,18 @@ return [
         'busy' => 'Počkajte na dokončenie nahrávania.',
         'unavailable' => 'Tu nie je možné prikladať súbory.',
     ],
-
+    'pins' => [
+        'title' => 'Pripnutá správa',
+        'pin' => 'Pripnúť',
+        'unpin' => 'Odopnúť',
+        'all' => 'Pripnuté správy',
+        'close' => 'Zavrieť',
+        'unpin_all' => 'Odopnúť všetko',
+        'heading' => 'Pripnúť túto správu?',
+        'also_for' => 'Pripnúť aj pre používateľa :name',
+        'cancel' => 'Zrušiť',
+        'you_pinned' => 'Pripli ste správu',
+        'pinned_by' => 'Používateľ :name pripol správu',
+        'line' => 'Pripnutá správa',
+    ],
 ];

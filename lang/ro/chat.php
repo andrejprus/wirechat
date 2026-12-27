@@ -800,5 +800,18 @@ return [
         'busy' => 'Așteaptă finalizarea încărcării curente.',
         'unavailable' => 'Nu poți atașa fișiere aici.',
     ],
-
+    'pins' => [
+        'title' => 'Mesaj fixat',
+        'pin' => 'Fixează',
+        'unpin' => 'Anulează fixarea',
+        'all' => 'Mesaje fixate',
+        'close' => 'Închide',
+        'unpin_all' => 'Anulează toate',
+        'heading' => 'Fixezi acest mesaj?',
+        'also_for' => 'Fixează și pentru :name',
+        'cancel' => 'Anulează',
+        'you_pinned' => 'Ai fixat un mesaj',
+        'pinned_by' => ':name a fixat un mesaj',
+        'line' => 'A fixat un mesaj',
+    ],
 ];

@@ -60,6 +60,7 @@ class MessageForwarder
         /** @var EloquentCollection<int, Message> $messages */
         $messages = $conversation->messages()->with(['attachment', 'participant.participantable'])->whereKey($ids)->get();
         abort_unless($messages->count() === count($ids), 404);
+        abort_if($messages->contains(fn (Message $message): bool => isset($message->meta['service'])), 403);
 
         $files = $messages->filter(fn (Message $message): bool => $message->isAttachment())->values()->all();
         abort_if($files !== [] && $conversation->hidesAttachmentsFrom($user, $panel), 403);

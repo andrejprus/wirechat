@@ -63,6 +63,7 @@ class ChatPanelProvider extends TestPanelProvider
             // A reply may quote a selected part of a message.
             ->messageQuoteAction()
             ->messageForwarding()
+            ->messagePinning()
             ->downloadAttachmentAction()
             ->editMessageAction()
             // Either person of a private chat may delete any message for both.

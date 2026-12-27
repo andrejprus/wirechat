@@ -819,5 +819,18 @@ return [
         'busy' => 'Tunggu unggahan saat ini selesai.',
         'unavailable' => 'Anda tidak dapat melampirkan berkas di sini.',
     ],
-
+    'pins' => [
+        'title' => 'Pesan tersemat',
+        'pin' => 'Sematkan',
+        'unpin' => 'Lepas sematan',
+        'all' => 'Pesan tersemat',
+        'close' => 'Tutup',
+        'unpin_all' => 'Lepas semua',
+        'heading' => 'Sematkan pesan ini?',
+        'also_for' => 'Sematkan juga untuk :name',
+        'cancel' => 'Batal',
+        'you_pinned' => 'Anda menyematkan pesan',
+        'pinned_by' => ':name menyematkan pesan',
+        'line' => 'Menyematkan pesan',
+    ],
 ];

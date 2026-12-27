@@ -828,5 +828,18 @@ return [
         'busy' => 'Attendez la fin de l’envoi en cours.',
         'unavailable' => 'Vous ne pouvez pas joindre de fichiers ici.',
     ],
-
+    'pins' => [
+        'title' => 'Message épinglé',
+        'pin' => 'Épingler',
+        'unpin' => 'Détacher',
+        'all' => 'Messages épinglés',
+        'close' => 'Fermer',
+        'unpin_all' => 'Tout détacher',
+        'heading' => 'Épingler ce message ?',
+        'also_for' => 'Épingler aussi pour :name',
+        'cancel' => 'Annuler',
+        'you_pinned' => 'Vous avez épinglé un message',
+        'pinned_by' => ':name a épinglé un message',
+        'line' => 'Message épinglé',
+    ],
 ];

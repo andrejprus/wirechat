@@ -851,5 +851,18 @@ return [
         'busy' => 'Palaukite, kol baigsis įkėlimas.',
         'unavailable' => 'Čia negalima pridėti failų.',
     ],
-
+    'pins' => [
+        'title' => 'Prisegta žinutė',
+        'pin' => 'Prisegti',
+        'unpin' => 'Atsegti',
+        'all' => 'Prisegtos žinutės',
+        'close' => 'Uždaryti',
+        'unpin_all' => 'Atsegti visas',
+        'heading' => 'Prisegti šią žinutę?',
+        'also_for' => 'Prisegti ir naudotojui :name',
+        'cancel' => 'Atšaukti',
+        'you_pinned' => 'Jūs prisegėte žinutę',
+        'pinned_by' => ':name prisegė žinutę',
+        'line' => 'Prisegė žinutę',
+    ],
 ];

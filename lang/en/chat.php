@@ -851,5 +851,18 @@ return [
         'busy' => 'Wait for the current upload to finish.',
         'unavailable' => 'You cannot attach files here.',
     ],
-
+    'pins' => [
+        'title' => 'Pinned message',
+        'pin' => 'Pin',
+        'unpin' => 'Unpin',
+        'all' => 'Pinned messages',
+        'close' => 'Close',
+        'unpin_all' => 'Unpin all',
+        'heading' => 'Pin this message?',
+        'also_for' => 'Also pin for :name',
+        'cancel' => 'Cancel',
+        'you_pinned' => 'You pinned a message',
+        'pinned_by' => ':name pinned a message',
+        'line' => 'Pinned a message',
+    ],
 ];

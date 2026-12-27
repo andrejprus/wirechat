@@ -800,5 +800,18 @@ return [
         'busy' => 'Poczekaj na zakończenie przesyłania.',
         'unavailable' => 'Nie można tu załączać plików.',
     ],
-
+    'pins' => [
+        'title' => 'Przypięta wiadomość',
+        'pin' => 'Przypnij',
+        'unpin' => 'Odepnij',
+        'all' => 'Przypięte wiadomości',
+        'close' => 'Zamknij',
+        'unpin_all' => 'Odepnij wszystkie',
+        'heading' => 'Przypiąć tę wiadomość?',
+        'also_for' => 'Przypnij także dla :name',
+        'cancel' => 'Anuluj',
+        'you_pinned' => 'Przypinasz wiadomość',
+        'pinned_by' => ':name przypina wiadomość',
+        'line' => 'Przypięto wiadomość',
+    ],
 ];

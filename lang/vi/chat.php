@@ -819,5 +819,18 @@ return [
         'busy' => 'Hãy đợi lượt tải lên hiện tại hoàn tất.',
         'unavailable' => 'Bạn không thể đính kèm tệp ở đây.',
     ],
-
+    'pins' => [
+        'title' => 'Tin nhắn đã ghim',
+        'pin' => 'Ghim',
+        'unpin' => 'Bỏ ghim',
+        'all' => 'Các tin nhắn đã ghim',
+        'close' => 'Đóng',
+        'unpin_all' => 'Bỏ ghim tất cả',
+        'heading' => 'Ghim tin nhắn này?',
+        'also_for' => 'Ghim cả cho :name',
+        'cancel' => 'Hủy',
+        'you_pinned' => 'Bạn đã ghim một tin nhắn',
+        'pinned_by' => ':name đã ghim một tin nhắn',
+        'line' => 'Đã ghim một tin nhắn',
+    ],
 ];

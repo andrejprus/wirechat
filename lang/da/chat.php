@@ -810,5 +810,18 @@ return [
         'busy' => 'Vent, til den aktuelle upload er færdig.',
         'unavailable' => 'Du kan ikke vedhæfte filer her.',
     ],
-
+    'pins' => [
+        'title' => 'Fastgjort besked',
+        'pin' => 'Fastgør',
+        'unpin' => 'Frigør',
+        'all' => 'Fastgjorte beskeder',
+        'close' => 'Luk',
+        'unpin_all' => 'Frigør alle',
+        'heading' => 'Fastgør denne besked?',
+        'also_for' => 'Fastgør også for :name',
+        'cancel' => 'Annuller',
+        'you_pinned' => 'Du fastgjorde en besked',
+        'pinned_by' => ':name fastgjorde en besked',
+        'line' => 'Fastgjorde en besked',
+    ],
 ];

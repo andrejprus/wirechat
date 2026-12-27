@@ -810,5 +810,18 @@ return [
         'busy' => 'Vänta tills pågående uppladdning är klar.',
         'unavailable' => 'Du kan inte bifoga filer här.',
     ],
-
+    'pins' => [
+        'title' => 'Fäst meddelande',
+        'pin' => 'Fäst',
+        'unpin' => 'Lossa',
+        'all' => 'Fästa meddelanden',
+        'close' => 'Stäng',
+        'unpin_all' => 'Lossa alla',
+        'heading' => 'Fästa det här meddelandet?',
+        'also_for' => 'Fäst även för :name',
+        'cancel' => 'Avbryt',
+        'you_pinned' => 'Du fäste ett meddelande',
+        'pinned_by' => ':name fäste ett meddelande',
+        'line' => 'Fäste ett meddelande',
+    ],
 ];

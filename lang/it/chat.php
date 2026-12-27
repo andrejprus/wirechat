@@ -810,5 +810,18 @@ return [
         'busy' => 'Attendi la fine del caricamento in corso.',
         'unavailable' => 'Qui non puoi allegare file.',
     ],
-
+    'pins' => [
+        'title' => 'Messaggio fissato',
+        'pin' => 'Fissa',
+        'unpin' => 'Rimuovi',
+        'all' => 'Messaggi fissati',
+        'close' => 'Chiudi',
+        'unpin_all' => 'Rimuovi tutti',
+        'heading' => 'Fissare questo messaggio?',
+        'also_for' => 'Fissa anche per :name',
+        'cancel' => 'Annulla',
+        'you_pinned' => 'Hai fissato un messaggio',
+        'pinned_by' => ':name ha fissato un messaggio',
+        'line' => 'Messaggio fissato',
+    ],
 ];

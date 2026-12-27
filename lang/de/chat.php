@@ -851,5 +851,18 @@ return [
         'busy' => 'Warte, bis der laufende Upload abgeschlossen ist.',
         'unavailable' => 'Hier können keine Dateien angehängt werden.',
     ],
-
+    'pins' => [
+        'title' => 'Angeheftete Nachricht',
+        'pin' => 'Anheften',
+        'unpin' => 'Lösen',
+        'all' => 'Angeheftete Nachrichten',
+        'close' => 'Schließen',
+        'unpin_all' => 'Alle lösen',
+        'heading' => 'Diese Nachricht anheften?',
+        'also_for' => 'Auch für :name anheften',
+        'cancel' => 'Abbrechen',
+        'you_pinned' => 'Du hast eine Nachricht angeheftet',
+        'pinned_by' => ':name hat eine Nachricht angeheftet',
+        'line' => 'Nachricht angeheftet',
+    ],
 ];

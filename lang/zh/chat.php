@@ -819,5 +819,18 @@ return [
         'busy' => '请等待当前上传完成。',
         'unavailable' => '无法在此添加文件。',
     ],
-
+    'pins' => [
+        'title' => '置顶消息',
+        'pin' => '置顶',
+        'unpin' => '取消置顶',
+        'all' => '置顶消息列表',
+        'close' => '关闭',
+        'unpin_all' => '全部取消置顶',
+        'heading' => '置顶这条消息？',
+        'also_for' => '同时为 :name 置顶',
+        'cancel' => '取消',
+        'you_pinned' => '你置顶了一条消息',
+        'pinned_by' => ':name 置顶了一条消息',
+        'line' => '置顶了一条消息',
+    ],
 ];

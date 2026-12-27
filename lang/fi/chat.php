@@ -810,5 +810,18 @@ return [
         'busy' => 'Odota, että nykyinen lataus valmistuu.',
         'unavailable' => 'Tähän ei voi liittää tiedostoja.',
     ],
-
+    'pins' => [
+        'title' => 'Kiinnitetty viesti',
+        'pin' => 'Kiinnitä',
+        'unpin' => 'Irrota',
+        'all' => 'Kiinnitetyt viestit',
+        'close' => 'Sulje',
+        'unpin_all' => 'Irrota kaikki',
+        'heading' => 'Kiinnitetäänkö tämä viesti?',
+        'also_for' => 'Kiinnitä myös käyttäjälle :name',
+        'cancel' => 'Peruuta',
+        'you_pinned' => 'Kiinnitit viestin',
+        'pinned_by' => ':name kiinnitti viestin',
+        'line' => 'Kiinnitti viestin',
+    ],
 ];

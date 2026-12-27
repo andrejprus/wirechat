@@ -70,6 +70,9 @@
                 'quote' => $quote,
                 'canQuoteMessage' => $canQuoteMessage,
                 'canForwardMessage' => $canForwardMessage,
+                'canPinMessage' => $canPinMessage,
+                'canUnpinMessage' => $canUnpinMessage,
+                'service' => $service,
                 'forwardedFrom' => $forwardedFrom,
                 'canCopyMessage' => $canCopyMessage,
                 'canDownloadAttachment' => $canDownloadAttachment,
@@ -106,6 +109,16 @@
                 >
                     {{ $date }}
                 </div>
+                @if ($service)
+                    <div class="my-1 flex justify-center" data-message-id="{{ $message->id }}" id="{{ $this->wirechatElementId('message-'.$message->id) }}" wire:key="msg-{{ $message->id }}">
+                        <button type="button" dusk="service-message" wire:click="jumpToMessage(@js((int) ($service['pinned'] ?? 0)))"
+                            class="max-w-[85%] cursor-pointer truncate rounded-full bg-zinc-100 px-3 py-1 text-xs text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">
+                            {{ $belongsToAuth ? __('wirechat::chat.pins.you_pinned') : __('wirechat::chat.pins.pinned_by', ['name' => $message->sendable?->wirechat_name ?? __('wirechat::chat.labels.user')]) }}
+                        </button>
+                    </div>
+                    @continue
+                @endif
+
                 {{-- Messages of one sender sit close together, a new run gets air --}}
                 <div
                     @class(['flex gap-2', 'mt-2.5' => $startsRun])
@@ -344,6 +357,18 @@
                                             </x-wirechat::dropdown-item>
                                             @endif
 
+
+                                            @if ($canPinMessage)
+                                                <x-wirechat::dropdown-item dusk="pin_message_button" x-on:click="pinMessage($event)">
+                                                    @lang('wirechat::chat.pins.pin')
+                                                </x-wirechat::dropdown-item>
+                                            @endif
+
+                                            @if ($canUnpinMessage)
+                                                <x-wirechat::dropdown-item dusk="unpin_message_button" wire:click="unpinMessage(messageToken($event))">
+                                                    @lang('wirechat::chat.pins.unpin')
+                                                </x-wirechat::dropdown-item>
+                                            @endif
 
                                             @if ($canForwardMessage)
                                                 <x-wirechat::dropdown-item dusk="forward_message_button" x-on:click="forwardMessage($event)">

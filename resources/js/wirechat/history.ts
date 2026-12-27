@@ -700,6 +700,12 @@ export function wirechatHistory(el: HTMLElement, $wire: HistoryWire) {
         },
         selected: undefined as Selected | undefined,
 
+        pinMessage(event: Event) {
+            const token = this.messageToken(event);
+            if (!token) return;
+            this.$wire.$el.querySelector<HTMLElement>('[data-wc-pins]')?.dispatchEvent(new CustomEvent('wc-pin', { detail: { token } }));
+        },
+
         // The bar outside the rows opens the dialog and keeps what is selected.
         forwardMessage(event: Event) {
             this.tellSelection(event, 'wc-forward');

@@ -800,5 +800,18 @@ return [
         'busy' => 'Várja meg az aktuális feltöltés végét.',
         'unavailable' => 'Ide nem csatolhat fájlokat.',
     ],
-
+    'pins' => [
+        'title' => 'Kitűzött üzenet',
+        'pin' => 'Kitűzés',
+        'unpin' => 'Levétel',
+        'all' => 'Kitűzött üzenetek',
+        'close' => 'Bezárás',
+        'unpin_all' => 'Összes levétele',
+        'heading' => 'Kitűzöd ezt az üzenetet?',
+        'also_for' => 'Kitűzés neki is: :name',
+        'cancel' => 'Mégse',
+        'you_pinned' => 'Kitűztél egy üzenetet',
+        'pinned_by' => ':name kitűzött egy üzenetet',
+        'line' => 'Kitűzött egy üzenetet',
+    ],
 ];

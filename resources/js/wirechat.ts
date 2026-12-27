@@ -23,6 +23,7 @@ import { wirechatPlayer } from './wirechat/player';
 import { wirechatRecorder } from './wirechat/recorder';
 import { wirechatQuote } from './wirechat/quote';
 import { wirechatForward } from './wirechat/forward';
+import { wirechatPins } from './wirechat/pins';
 import { wirechatPreferences, wirechatRequestTabs, wirechatSettings } from './wirechat/settings';
 import { wirechatVideo } from './wirechat/video';
 import { ChatWidget, wirechatWidgetShell } from './wirechat/widget';
@@ -66,6 +67,7 @@ register({
     wirechatPreferences,
     wirechatQuote,
     wirechatForward,
+    wirechatPins,
     wirechatRequestTabs,
     wirechatSettings,
     wirechatToast,

@@ -837,5 +837,18 @@ return [
         'busy' => 'Devam eden yüklemenin bitmesini bekleyin.',
         'unavailable' => 'Buraya dosya ekleyemezsiniz.',
     ],
-
+    'pins' => [
+        'title' => 'Sabitlenmiş mesaj',
+        'pin' => 'Sabitle',
+        'unpin' => 'Sabitlemeyi kaldır',
+        'all' => 'Sabitlenmiş mesajlar',
+        'close' => 'Kapat',
+        'unpin_all' => 'Tümünü kaldır',
+        'heading' => 'Bu mesaj sabitlensin mi?',
+        'also_for' => ':name için de sabitle',
+        'cancel' => 'İptal',
+        'you_pinned' => 'Bir mesaj sabitlediniz',
+        'pinned_by' => ':name bir mesaj sabitledi',
+        'line' => 'Bir mesaj sabitledi',
+    ],
 ];

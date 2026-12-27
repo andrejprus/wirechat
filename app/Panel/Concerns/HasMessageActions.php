@@ -18,6 +18,8 @@ trait HasMessageActions
 
     protected bool|Closure $messageForwarding = false;
 
+    protected bool|Closure $messagePinning = false;
+
     protected bool|Closure $downloadAttachmentAction = false;
 
     protected bool|Closure $editMessageAction = false;
@@ -158,6 +160,21 @@ trait HasMessageActions
     public function hasMessageForwarding(): bool
     {
         return (bool) $this->evaluate($this->messageForwarding);
+    }
+
+    /**
+     * Let people pin messages: admins in groups, either side of a private chat.
+     */
+    public function messagePinning(bool|Closure $condition = true): static
+    {
+        $this->messagePinning = $condition;
+
+        return $this;
+    }
+
+    public function hasMessagePinning(): bool
+    {
+        return (bool) $this->evaluate($this->messagePinning);
     }
 
     public function hasDeleteMessageActions(): bool

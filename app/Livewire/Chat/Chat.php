@@ -49,6 +49,7 @@ use Wirechat\Wirechat\Livewire\Concerns\HandlesWirechatActionErrors;
 use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
 use Wirechat\Wirechat\Livewire\Concerns\InteractsWithAttachmentDownloads;
 use Wirechat\Wirechat\Livewire\Concerns\InteractsWithUI;
+use Wirechat\Wirechat\Livewire\Concerns\PinsMessages;
 use Wirechat\Wirechat\Livewire\Concerns\RateLimitsActions;
 use Wirechat\Wirechat\Livewire\Concerns\ReceivesLiveUpdates;
 use Wirechat\Wirechat\Livewire\Concerns\RechecksOpenChat;
@@ -90,6 +91,7 @@ class Chat extends Component
     use HasPanel;
     use InteractsWithAttachmentDownloads;
     use InteractsWithUI;
+    use PinsMessages;
     use RateLimitsActions;
     use ReceivesLiveUpdates;
     use RechecksOpenChat;
@@ -283,6 +285,10 @@ class Chat extends Component
 
         if ($panel->hasMessageReactions()) {
             $listeners["echo-private:{$channelName},.Wirechat\\Wirechat\\Events\\MessageReactionUpdated"] = 'refreshChangedMessage';
+        }
+
+        if ($panel->hasMessagePinning()) {
+            $listeners["echo-private:{$channelName},.Wirechat\\Wirechat\\Events\\PinsUpdated"] = '$refresh';
         }
 
         return $listeners;
@@ -1431,6 +1437,7 @@ class Chat extends Component
             'replyEnabled' => $panel->hasMessageReplyAction(),
             'quoteEnabled' => $panel->hasMessageQuoteAction(),
             'forwardEnabled' => $panel->hasMessageForwarding(),
+            'pinEnabled' => $panel->hasMessagePinning(),
             'deleteEnabled' => $panel->hasDeleteMessageActions(),
             'deleteForBothEnabled' => $panel->hasDeleteAnyMessageInPrivateChats(),
             'hasReactions' => $reactions,

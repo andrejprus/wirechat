@@ -800,5 +800,18 @@ return [
         'busy' => 'Uzgaidiet, līdz beidzas augšupielāde.',
         'unavailable' => 'Šeit nevar pievienot failus.',
     ],
-
+    'pins' => [
+        'title' => 'Piespraustā ziņa',
+        'pin' => 'Piespraust',
+        'unpin' => 'Atspraust',
+        'all' => 'Piespraustās ziņas',
+        'close' => 'Aizvērt',
+        'unpin_all' => 'Atspraust visas',
+        'heading' => 'Piespraust šo ziņu?',
+        'also_for' => 'Piespraust arī lietotājam :name',
+        'cancel' => 'Atcelt',
+        'you_pinned' => 'Jūs piespraudāt ziņu',
+        'pinned_by' => ':name piesprauda ziņu',
+        'line' => 'Piesprauda ziņu',
+    ],
 ];

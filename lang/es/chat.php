@@ -810,5 +810,18 @@ return [
         'busy' => 'Espera a que termine la subida actual.',
         'unavailable' => 'Aquí no puedes adjuntar archivos.',
     ],
-
+    'pins' => [
+        'title' => 'Mensaje fijado',
+        'pin' => 'Fijar',
+        'unpin' => 'Desfijar',
+        'all' => 'Mensajes fijados',
+        'close' => 'Cerrar',
+        'unpin_all' => 'Desfijar todos',
+        'heading' => '¿Fijar este mensaje?',
+        'also_for' => 'Fijar también para :name',
+        'cancel' => 'Cancelar',
+        'you_pinned' => 'Has fijado un mensaje',
+        'pinned_by' => ':name ha fijado un mensaje',
+        'line' => 'Mensaje fijado',
+    ],
 ];

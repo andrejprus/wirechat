@@ -810,5 +810,18 @@ return [
         'busy' => 'Wacht tot de huidige upload klaar is.',
         'unavailable' => 'Je kunt hier geen bestanden bijvoegen.',
     ],
-
+    'pins' => [
+        'title' => 'Vastgezet bericht',
+        'pin' => 'Vastzetten',
+        'unpin' => 'Losmaken',
+        'all' => 'Vastgezette berichten',
+        'close' => 'Sluiten',
+        'unpin_all' => 'Alles losmaken',
+        'heading' => 'Dit bericht vastzetten?',
+        'also_for' => 'Ook vastzetten voor :name',
+        'cancel' => 'Annuleren',
+        'you_pinned' => 'Je hebt een bericht vastgezet',
+        'pinned_by' => ':name heeft een bericht vastgezet',
+        'line' => 'Bericht vastgezet',
+    ],
 ];

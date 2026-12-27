@@ -800,5 +800,18 @@ return [
         'busy' => 'Počkejte na dokončení nahrávání.',
         'unavailable' => 'Zde nelze přikládat soubory.',
     ],
-
+    'pins' => [
+        'title' => 'Připnutá zpráva',
+        'pin' => 'Připnout',
+        'unpin' => 'Odepnout',
+        'all' => 'Připnuté zprávy',
+        'close' => 'Zavřít',
+        'unpin_all' => 'Odepnout vše',
+        'heading' => 'Připnout tuto zprávu?',
+        'also_for' => 'Připnout i pro uživatele :name',
+        'cancel' => 'Zrušit',
+        'you_pinned' => 'Připnuli jste zprávu',
+        'pinned_by' => 'Uživatel :name připnul zprávu',
+        'line' => 'Připnutá zpráva',
+    ],
 ];
