@@ -362,6 +362,13 @@ function dialog(closedEvent: 'wireChatModalClosed' | 'chatDrawerClosed' | 'chats
         shouldShowDrawerComponent(id: string) {
             return this.activeDrawerComponent === id || this.previousDrawerComponent === id;
         },
+        /** Beside the chosen section, the list of a wide settings window stays usable. */
+        drawerComponentIsInert(id: string): boolean {
+            const list = this.settingsWindow && window.matchMedia('(width >= 48rem)').matches
+                && Object.keys(this.entries)[0] === id;
+
+            return this.activeDrawerComponent !== id && !list;
+        },
         drawerComponentTransitionClasses(id: string) {
             const isActive = this.activeDrawerComponent === id;
             const isPrevious = this.previousDrawerComponent === id;

@@ -40,7 +40,7 @@
                 @foreach($drawerComponents as $id => $component)
                     <div
                         x-show="shouldShowDrawerComponent(@js($id))"
-                        x-bind:inert="activeDrawerComponent !== @js($id)"
+                        x-bind:inert="drawerComponentIsInert(@js($id))"
                         x-bind:class="drawerComponentTransitionClasses(@js($id))"
                         class="absolute inset-0 h-full w-full transition-all duration-300 ease-out"
                         x-ref="{{ $id }}"
