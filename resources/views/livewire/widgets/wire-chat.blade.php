@@ -47,13 +47,14 @@
             <div
                 x-show="!show && !chatIsOpen"
                 dusk="widget-empty-state"
+                data-wc-wallpaper
                 class="absolute inset-0 flex items-center justify-center px-4 text-center"
             >
                 <div class="flex flex-col items-center gap-3">
                     <span class="grid size-16 place-items-center rounded-full bg-primary-500/10 text-primary-600 dark:text-primary-400">
                         <x-wirechat::icons.message-plus-circle class="size-7 dark:text-primary-400!" />
                     </span>
-                    <p class="max-w-xs text-[15px] font-medium text-zinc-600 dark:text-zinc-300">@lang('wirechat::widgets.wirechat.messages.welcome')</p>
+                    <p class="wc-welcome max-w-xs text-[15px] font-medium text-zinc-600 dark:text-zinc-300">@lang('wirechat::widgets.wirechat.messages.welcome')</p>
                 </div>
 
             </div>

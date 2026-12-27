@@ -6,6 +6,7 @@
         data-wc-history-viewport="30"
         data-wc-history-limit="{{ $historyWindowLimit ?? 0 }}"
     @endif
+    data-wc-wallpaper
     @unless ($this->isWidget()) data-wc-chat-history @endunless
     x-data="wirechatHistory($el, $wire)"
     @pointerdown.capture="keepSelection($event)"
