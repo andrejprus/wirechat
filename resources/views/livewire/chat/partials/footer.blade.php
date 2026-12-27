@@ -146,17 +146,7 @@
                     <input type="hidden" autocomplete="false">
 
                     @if ($conversation->isGroup())
-                        {{-- Filled by the browser while an @name is typed. --}}
-                        <ul x-data="wirechatMentions" wire:ignore wire:key="mentions" x-cloak x-show="open.length" x-bind:id="listId" role="listbox" dusk="mention-list"
-                            aria-label="{{ __('wirechat::chat.mentions.label') }}"
-                            class="wc-shadow-raised absolute inset-x-2 bottom-full z-50 mb-1 max-h-56 overflow-y-auto rounded-xl border border-zinc-200 bg-white py-1 sm:inset-x-6 sm:max-w-sm dark:border-zinc-700 dark:bg-zinc-800">
-                            <template x-for="(member, index) in open" :key="member.id">
-                                <li role="option" x-bind:id="optionId(index)" x-bind:aria-selected="index === active" x-text="member.name"
-                                    x-on:mousedown.prevent x-on:click="pick(index)" x-on:mousemove="active = index"
-                                    x-bind:class="index === active && 'bg-zinc-100 dark:bg-zinc-700'"
-                                    class="cursor-pointer truncate px-4 py-2 text-sm text-zinc-900 dark:text-zinc-100"></li>
-                            </template>
-                        </ul>
+                        @include('wirechat::livewire.chat.partials.mention-list', ['field' => 'mentionIds', 'class' => 'wc-shadow-raised absolute inset-x-2 bottom-full z-50 mb-1 sm:inset-x-6 sm:max-w-sm'])
                     @endif
 
                     @if ($hasEmojiPicker)

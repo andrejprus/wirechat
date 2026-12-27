@@ -22,6 +22,14 @@ trait MentionsMembers
     public array $mentionIds = [];
 
     /**
+     * The same for the message being edited.
+     *
+     * @var array<array-key, mixed>
+     */
+    #[FlatInput]
+    public array $editMentionIds = [];
+
+    /**
      * A few members whose name matches, for somebody who may write here.
      *
      * @return list<array{id: int, name: string}>

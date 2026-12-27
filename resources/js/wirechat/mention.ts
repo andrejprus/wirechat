@@ -5,9 +5,12 @@ interface Member {
     name: string;
 }
 
+type Field = 'mentionIds' | 'editMentionIds';
+
 interface Wire {
     mentionIds: number[];
-    $set(field: 'mentionIds', value: number[], live: false): void;
+    editMentionIds: number[];
+    $set(field: Field, value: number[], live: false): void;
     mentionCandidates(search: string): Promise<Member[]>;
 }
 
@@ -24,12 +27,13 @@ export function mentionAt(value: string, caret: number): { from: number; search:
     return { from, search };
 }
 
-/** Suggestions for "@name" in the composer of a group. */
+/** Suggestions for "@name" in the composer of a group and in the box that edits a message. */
 export function wirechatMentions() {
     let stop: Stop | undefined;
     let timer: ReturnType<typeof setTimeout> | undefined;
     let asked = 0;
     let input: HTMLTextAreaElement;
+    let picked: Field = 'mentionIds';
     let at: ReturnType<typeof mentionAt> = null;
     /** Where a name was just put in, or the list was dismissed. */
     let done: { from: number; text: string } | undefined;
@@ -40,9 +44,10 @@ export function wirechatMentions() {
         listId: '',
         init() {
             const form = this.$el.closest('form');
-            const field = form?.querySelector<HTMLTextAreaElement>('textarea[name=message]');
+            const field = form?.querySelector<HTMLTextAreaElement>('textarea[name=message], textarea[data-wc-mention-input]');
             if (!form || !field) return;
             input = field;
+            picked = this.$el.dataset?.wcMentionField === 'editMentionIds' ? 'editMentionIds' : 'mentionIds';
             this.listId = `${input.id}-mentions`;
             input.setAttribute('aria-autocomplete', 'list');
 
@@ -116,8 +121,8 @@ export function wirechatMentions() {
         pick(index: number) {
             const member = this.open[index];
             if (!member || !at) return;
-            const ids = this.$wire.mentionIds ?? [];
-            if (!ids.includes(member.id)) this.$wire.$set('mentionIds', [...ids, member.id], false);
+            const ids = this.$wire[picked] ?? [];
+            if (!ids.includes(member.id)) this.$wire.$set(picked, [...ids, member.id], false);
             done = { from: at.from, text: `@${member.name}` };
             input.setRangeText(`@${member.name} `, at.from, input.selectionStart, 'end');
             this.close();

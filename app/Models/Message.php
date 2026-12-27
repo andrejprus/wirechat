@@ -337,15 +337,17 @@ class Message extends Model
     /**
      * Replace the text of the message and mark it as edited.
      * Saving through the model keeps encryption and the message type correct.
+     *
+     * @param  list<array{type: string, id: int|string, label: string}>  $mentions  Names picked while editing.
      */
-    public function editBody(string $body): bool
+    public function editBody(string $body, array $mentions = []): bool
     {
         $this->typed_meta = $this->typed_meta->edited(now());
         $this->body = $body;
 
         // A name taken out of the text no longer mentions anybody.
-        if (isset($this->meta['mentions'])) {
-            $this->meta = ['mentions' => Mentions::present($this->meta['mentions'], $body)] + $this->meta;
+        if (isset($this->meta['mentions']) || $mentions !== []) {
+            $this->meta = ['mentions' => Mentions::present(Mentions::merge($this->meta['mentions'] ?? [], $mentions), $body)] + ($this->meta ?? []);
         }
 
         return $this->save();

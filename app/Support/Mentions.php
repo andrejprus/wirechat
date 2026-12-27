@@ -49,6 +49,23 @@ final class Mentions
     }
 
     /**
+     * Those already in a message and those picked since, one per account.
+     *
+     * @param  list<array{type: string, id: int|string, label: string}>  $added
+     * @return list<array{type: string, id: int|string, label: string}>
+     */
+    public static function merge(mixed $current, array $added): array
+    {
+        $merged = [];
+
+        foreach ([...self::valid($current), ...$added] as $mention) {
+            $merged[$mention['type'].':'.$mention['id']] = $mention;
+        }
+
+        return array_slice(array_values($merged), 0, self::LIMIT);
+    }
+
+    /**
      * The entries whose name the text still holds.
      *
      * @return list<array{type: string, id: int|string, label: string}>

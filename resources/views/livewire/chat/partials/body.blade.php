@@ -498,7 +498,10 @@
                                     @if ($isEditing)
                                         <form wire:submit="updateMessage" wire:key="edit-{{ $message->id }}" dusk="edit_message_form"
                                             class="wc-shadow flex w-64 max-w-full flex-col gap-2 rounded-xl border border-zinc-200 bg-zinc-50 p-2 sm:w-96 dark:border-zinc-700 dark:bg-zinc-800">
-                                            <textarea wire:model="editBody" rows="3" maxlength="{{ $this->panel()->getMaxMessageLength() }}"
+                                            @if ($isGroup)
+                                                @include('wirechat::livewire.chat.partials.mention-list', ['field' => 'editMentionIds', 'class' => 'relative'])
+                                            @endif
+                                            <textarea wire:model="editBody" rows="3" data-wc-mention-input maxlength="{{ $this->panel()->getMaxMessageLength() }}"
                                                 aria-label="{{ __('wirechat::chat.actions.edit_message.heading') }}"
                                                 @if ($errors->has('editBody')) aria-invalid="true" aria-describedby="wc-edit-error-{{ $this->getId() }}" @endif
                                                 x-data="wirechatEditor(@js($focusMessageEditor ?? true))"

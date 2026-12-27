@@ -69,6 +69,7 @@ use Wirechat\Wirechat\Queries\MessageHistory;
 use Wirechat\Wirechat\Services\MessageForwarder;
 use Wirechat\Wirechat\Services\Privacy;
 use Wirechat\Wirechat\Support\Access;
+use Wirechat\Wirechat\Support\Mentions;
 use Wirechat\Wirechat\Support\AttachmentMeta;
 use Wirechat\Wirechat\Support\Enums\ToastType;
 use Wirechat\Wirechat\Support\ImageMetadata;
@@ -1368,6 +1369,7 @@ class Chat extends Component
         $this->resetErrorBag('editBody');
         $this->editingMessageId = (int) $message->getKey();
         $this->editBody = (string) $message->body;
+        $this->editMentionIds = [];
         $this->focusMessageEditor = true;
     }
 
@@ -1377,6 +1379,7 @@ class Chat extends Component
         unset($this->errorsBeforeUpload['editBody']);
         $this->editingMessageId = null;
         $this->editBody = '';
+        $this->editMentionIds = [];
     }
 
     /**
@@ -1390,7 +1393,10 @@ class Chat extends Component
 
         $this->validateOnly('editBody', ['editBody' => 'required|string|max:'.$this->panel()->getMaxMessageLength()]);
 
-        if ($this->editBody === (string) $message->body) {
+        $mentions = Mentions::resolve($this->conversation, $this->editMentionIds, $this->editBody);
+        $current = $message->meta['mentions'] ?? [];
+
+        if ($this->editBody === (string) $message->body && Mentions::merge($current, $mentions) === Mentions::merge($current, [])) {
             $this->cancelEditingMessage();
 
             return;
@@ -1407,7 +1413,7 @@ class Chat extends Component
 
         $saved = false;
         try {
-            $saved = $message->editBody($this->editBody);
+            $saved = $message->editBody($this->editBody, $mentions);
         } finally {
             if (! $saved) {
                 $request?->releasePendingMessages(1);
