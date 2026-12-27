@@ -58,9 +58,11 @@ export function markQuote(row: Element, quote: Selected): (() => void) | undefin
         }
         if (started && start + quote.text.length <= end) {
             range.setEnd(node, start + quote.text.length - position);
-            CSS.highlights.set('wc-quote', new Highlight(range));
+            const highlight = new Highlight(range);
+            CSS.highlights.set('wc-quote', highlight);
 
-            return () => { CSS.highlights.delete('wc-quote'); };
+            // A later quote replaces this one: its highlight is not ours to remove.
+            return () => { if (CSS.highlights.get('wc-quote') === highlight) CSS.highlights.delete('wc-quote'); };
         }
         position = end;
     }

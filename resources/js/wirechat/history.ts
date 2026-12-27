@@ -1,8 +1,9 @@
-import { markQuote, selectedQuote, type Selected } from './quote-selection';
+import { markQuote } from './quote-selection';
 import { component, type Id, type Stop } from './alpine';
 import { fadeIn } from './fade';
 import { historyViewport, type MorphWire } from './history-viewport';
 import { localizeChatTimes } from './local-time';
+import { messageActions } from './message-actions';
 import { messageGestures } from './message-menu';
 
 interface HistoryWire extends MorphWire {
@@ -19,6 +20,9 @@ interface HistoryWire extends MorphWire {
     setQuotedReply(token: string, quote: string, offset: number): Promise<void>;
     jumpToMessage(id: number): Promise<void>;
 }
+
+/** Marks the row a jump arrived at. */
+const marked = ['ring-2', 'ring-offset-2', 'ring-primary-500'];
 
 export function wirechatHistory(el: HTMLElement, $wire: HistoryWire) {
     let requestedEdge: Id | null = null;
@@ -156,6 +160,7 @@ export function wirechatHistory(el: HTMLElement, $wire: HistoryWire) {
 
     return component<HistoryWire>()({
         ...messageGestures(),
+        ...messageActions(el),
         el,
         init() {
             this.lastScrollTop = el.scrollTop;
@@ -546,11 +551,11 @@ export function wirechatHistory(el: HTMLElement, $wire: HistoryWire) {
                 if (clear) setTimeout(clear, 2000);
             }
 
-            node.classList.add('ring-2', 'ring-offset-2', 'ring-primary-500');
+            node.classList.add(...marked);
             clearTimeout(this.highlights.get(node));
             this.highlights.set(node, setTimeout(() => {
                 this.highlights.delete(node);
-                node.classList.remove('ring-2', 'ring-offset-2', 'ring-primary-500');
+                node.classList.remove(...marked);
             }, 1200));
 
             return true;
@@ -612,7 +617,11 @@ export function wirechatHistory(el: HTMLElement, $wire: HistoryWire) {
             clearTimeout(this.revealTimer);
             this.frames.forEach(frame => cancelAnimationFrame(frame));
             this.frames.clear();
-            this.highlights.forEach(timer => clearTimeout(timer));
+            // The page can be kept for Back: no row may return still marked.
+            this.highlights.forEach((timer, node) => {
+                clearTimeout(timer);
+                node.classList.remove(...marked);
+            });
             this.highlights.clear();
             this.localTimeObserver?.disconnect();
             viewport?.destroy();
@@ -692,110 +701,6 @@ export function wirechatHistory(el: HTMLElement, $wire: HistoryWire) {
             // A short scroll range can be inside both thresholds at once.
             if (movement < 0 && this.isNearTop()) this.loadOlderWithStableScroll();
             if (movement > 0 && this.isNearBottom()) this.loadNewerIfNeeded();
-        },
-
-        messageToken(event: Event) {
-            return event.target instanceof Element
-                ? event.target.closest<HTMLElement>('[data-message-id]')?.dataset.messageToken
-                : undefined;
-        },
-
-        // A selection is gone by the time a menu item is pressed, so it is kept from the press before.
-        keepSelection(event: Event) {
-            this.touched = (event as PointerEvent).pointerType === 'touch';
-            const selected = selectedQuote(this.el);
-            if (selected) this.selected = selected;
-            else if (!(event.target instanceof Element && event.target.closest('[data-wc-message-menu]'))) this.selected = undefined;
-        },
-        selected: undefined as Selected | undefined,
-
-        pinMessage(event: Event) {
-            const token = this.messageToken(event);
-            if (!token) return;
-            this.$wire.$el.querySelector<HTMLElement>('[data-wc-pins]')?.dispatchEvent(new CustomEvent('wc-pin', { detail: { token } }));
-        },
-
-        moreReactions(event: Event) {
-            this.tellReactions(event, 'wc-react-more');
-        },
-        showReactors(event: Event) {
-            this.tellReactions(event, 'wc-reactors');
-        },
-        tellReactions(event: Event, name: string) {
-            const token = this.messageToken(event);
-            if (!token) return;
-            this.$wire.$el.querySelector<HTMLElement>('[data-wc-reactions]')?.dispatchEvent(new CustomEvent(name, { detail: { token } }));
-        },
-
-        // A double tap or double click on a bubble leaves the quick reaction. A
-        // double click on the text itself keeps selecting the word.
-        quickReact(event: MouseEvent) {
-            const target = event.target instanceof Element ? event.target : null;
-            const bubble = target?.closest('[data-wc-message-content]');
-            const row = bubble?.closest<HTMLElement>('[data-message-id]');
-            if (!target || !bubble || !row?.dataset.messageToken || !row.querySelector('[dusk=message_reaction_picker]')) return;
-            if (target.closest('a, button, input, textarea, select, form, video, audio, img, [data-wc-view]')) return;
-            const emoji = this.$wire.$el.querySelector<HTMLElement>('[data-wc-reactions]')?.dataset.quick;
-            if (!emoji) return;
-            const selection = window.getSelection();
-            if (!this.touched && selection && !selection.isCollapsed && selection.rangeCount
-                && [...selection.getRangeAt(0).getClientRects()].some(box => event.clientX >= box.left && event.clientX <= box.right
-                    && event.clientY >= box.top && event.clientY <= box.bottom)) return;
-            selection?.removeAllRanges();
-            void this.$wire.reactToMessage(row.dataset.messageToken, emoji);
-        },
-        touched: false,
-
-        // The bar outside the rows opens the dialog and keeps what is selected.
-        forwardMessage(event: Event) {
-            this.tellSelection(event, 'wc-forward');
-        },
-        selectMessage(event: Event) {
-            this.tellSelection(event, 'wc-select');
-        },
-        tellSelection(event: Event, name: string) {
-            const row = event.target instanceof Element ? event.target.closest<HTMLElement>('[data-message-id]') : null;
-            if (!row?.dataset.messageToken) return;
-            this.$wire.$el.querySelector<HTMLElement>('[data-wc-forward]')?.dispatchEvent(new CustomEvent(name, {
-                detail: { id: row.dataset.messageId, token: row.dataset.messageToken },
-            }));
-        },
-
-        // Quotes what is selected in this message, or asks for the part to quote.
-        quoteMessage(event: Event) {
-            const row = event.target instanceof Element ? event.target.closest<HTMLElement>('[data-message-id]') : null;
-            const text = row?.querySelector('[data-wc-text]')?.textContent;
-            const token = row?.dataset.messageToken;
-            if (!row || !text || !token) return;
-            const selected = selectedQuote(this.el) ?? this.selected;
-            this.selected = undefined;
-            if (selected && selected.id === row.dataset.messageId) {
-                window.getSelection()?.removeAllRanges();
-                void this.$wire.setQuotedReply(token, selected.text, selected.offset);
-                return;
-            }
-            this.$wire.$el.querySelector<HTMLElement>('[data-wc-quote-dialog]')?.dispatchEvent(new CustomEvent('wc-ask-quote', {
-                detail: { id: Number(row.dataset.messageId), token, text },
-            }));
-        },
-
-        quoteTarget: undefined as Selected | undefined,
-        jumpToQuote(event: Event) {
-            const quote = event.target instanceof Element ? event.target.closest<HTMLElement>('[data-wc-quote-id]') : null;
-            const id = quote?.dataset.wcQuoteId;
-            if (!quote || !id) return;
-            this.quoteTarget = { id, text: quote.dataset.wcQuoteText ?? '', offset: Number(quote.dataset.wcQuoteOffset) };
-            void this.$wire.jumpToMessage(Number(id));
-        },
-
-        // The dialog stands outside the rows, which come and go. It gets what it needs by value.
-        askToDelete(event: Event) {
-            const item = event.target instanceof Element ? event.target.closest<HTMLElement>('[data-wc-delete-everyone]') : null;
-            const row = item?.closest<HTMLElement>('[data-message-id]');
-            if (!item || !row) return;
-            this.$wire.$el.querySelector<HTMLElement>('[data-wc-delete-dialog]')?.dispatchEvent(new CustomEvent('wc-ask-delete', {
-                detail: { id: Number(row.dataset.messageId), token: row.dataset.messageToken, everyone: item.dataset.wcDeleteEveryone === '1' },
-            }));
         },
     });
 }

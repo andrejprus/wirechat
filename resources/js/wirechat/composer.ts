@@ -462,6 +462,8 @@ function uploadFiles(composer: Uploading, type: Field, files: File[], after?: St
         if (batch) {
             const all = (result?: unknown) => {
                 ready.forEach((_, index) => keep(index, result));
+                // Cancelled or closed at the last moment: nothing further may start.
+                if (stopped()) return reset();
                 finished();
             };
             composer.$wire.uploadMultiple(type, ready, all as Stop, failed, progress(0, 1), reset);
