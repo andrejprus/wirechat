@@ -1044,7 +1044,7 @@ header[dusk="header"] {
     white-space: nowrap;
 }
 
-/* 32px in the layout, 44px to the finger. */
+/* 32px in the layout for each control, 44px to the finger. */
 .wc-player-slot {
     display: flex;
     width: 2rem;
@@ -1052,6 +1052,16 @@ header[dusk="header"] {
     flex: none;
     align-items: center;
     justify-content: center;
+}
+
+.wc-player-slot-wide {
+    width: 4rem;
+}
+
+/* Side by side, their touch areas may not cover each other. */
+.wc-player-slot-wide > .wc-player-rate {
+    width: 2rem;
+    min-width: 0;
 }
 
 .wc-wave {
@@ -1414,6 +1424,24 @@ header[dusk="header"] {
 }
 
 .wc-audio-solid .wc-line > .wc-seek::-webkit-slider-thumb {
+    background: #fff;
+}
+
+/* Firefox draws the line with its own parts. */
+.wc-line > .wc-seek::-moz-range-track {
+    background: rgb(113 113 122 / 45%);
+}
+
+.wc-line > .wc-seek::-moz-range-thumb {
+    background: var(--wc-brand-primary);
+}
+
+.wc-audio-solid .wc-line > .wc-seek::-moz-range-track {
+    background: rgb(255 255 255 / 35%);
+}
+
+.wc-audio-solid .wc-line > .wc-seek::-moz-range-progress,
+.wc-audio-solid .wc-line > .wc-seek::-moz-range-thumb {
     background: #fff;
 }
 

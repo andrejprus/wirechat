@@ -40,12 +40,11 @@
                     </div>
                 @endif
             </div>
-            {{-- The slot is always taken, so that the speed chip moves nothing. --}}
-            <span class="wc-player-slot">
-                @if (! $name)
-                    <button type="button" x-bind:class="{ 'invisible': ! started() }" x-on:click="cycleRate()" class="wc-player-rate invisible" dusk="player-rate"
-                        aria-label="{{ __('wirechat::media.speed') }}" title="{{ __('wirechat::media.speed') }}"><span x-text="rateLabel()">1x</span></button>
-                @elseif ($src)
+            {{-- Always shown, also before the first play. --}}
+            <span @class(['wc-player-slot', 'wc-player-slot-wide' => $name && $src])>
+                <button type="button" x-on:click="cycleRate()" class="wc-player-rate" dusk="player-rate"
+                    aria-label="{{ __('wirechat::media.speed') }}" title="{{ __('wirechat::media.speed') }}"><span x-text="rateLabel()">1x</span></button>
+                @if ($name && $src)
                     <a href="{{ $src }}" download="{{ $name }}" class="wc-player-rate" aria-label="{{ __('wirechat::chat.actions.download_attachment.label') }}">
                         <svg aria-hidden="true" class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0 4-4m-4 4-4-4M5 20h14" /></svg>
                     </a>

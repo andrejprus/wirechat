@@ -7,6 +7,8 @@ const BARS = 40;
 const DECODE_LIMIT = 8 * 1024 * 1024;
 
 const waves = new Map<string, Promise<number[] | null>>();
+/** Every player shows the speed, so all of them follow a change. */
+const speeds = new Set<(rate: number) => void>();
 
 function storedRate() {
     try {
@@ -77,6 +79,8 @@ export function wirechatPlayer() {
     let hide: number | undefined;
     let bars: HTMLElement[] = [];
     let pointer = 'mouse';
+    // Read in init(): under an event of the <audio>, $el is that element and not the player.
+    let message: string | undefined;
 
     const listen = (target: EventTarget, type: string, handler: (event: Event) => void) => {
         target.addEventListener(type, handler);
@@ -103,14 +107,17 @@ export function wirechatPlayer() {
             // Browsers report no duration for recorded WebM, so the stored one is used.
             this.length = Number(this.$el.dataset?.duration) || 0;
             this.rate = storedRate();
+            const follow = (rate: number) => { this.rate = rate; };
+            speeds.add(follow);
+            stops.push(() => speeds.delete(follow));
             const media = this.element();
             // A video shared with the viewer is not inside this component: listen here.
             if (media && this.$el.dataset?.wcAttach !== undefined) this.attach(media);
             // The file may have loaded, or failed, before Alpine started.
             if (media?.error) this.failed = true;
             else if (media && media.readyState >= 1) this.onMetadata();
-            const id = this.$el.dataset?.unplayed;
-            this.unplayed = Boolean(id) && !listened().includes(id!);
+            message = this.$el.dataset?.unplayed;
+            this.unplayed = Boolean(message) && !listened().includes(message!);
             if (this.$refs.wave) this.draw(pattern(media?.dataset.wcMediaSrc ?? ''));
         },
         destroy() {
@@ -170,10 +177,9 @@ export function wirechatPlayer() {
             if (media?.muted && media.dataset?.wcLoop !== undefined) return;
             if (media) media.playbackRate = this.rate;
             pauseOthers(media);
-            const id = this.$el?.dataset?.unplayed;
-            if (this.unplayed && id) {
+            if (this.unplayed && message) {
                 this.unplayed = false;
-                remember(id);
+                remember(message);
             }
         },
         onEnded() {
@@ -285,6 +291,8 @@ export function wirechatPlayer() {
             }
             const media = this.element();
             if (media) media.playbackRate = this.rate;
+            const rate = this.rate;
+            speeds.forEach(follow => follow(rate));
         },
         rateLabel() {
             return this.rate + 'x';
