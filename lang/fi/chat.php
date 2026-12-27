@@ -899,4 +899,10 @@ return [
         'latest' => 'Siirry uusimpiin viesteihin',
         'latest_new' => 'Siirry uusimpiin viesteihin (uusia: :count)',
     ],
+
+    'reorder' => [
+        'earlier' => 'Siirrä :file aiemmaksi',
+        'later' => 'Siirrä :file myöhemmäksi',
+        'moved' => ':file siirretty kohtaan :position/:total',
+    ],
 ];

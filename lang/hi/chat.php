@@ -908,4 +908,10 @@ return [
         'latest' => 'नवीनतम संदेशों पर जाएँ',
         'latest_new' => 'नवीनतम संदेशों पर जाएँ (:count नए)',
     ],
+
+    'reorder' => [
+        'earlier' => ':file को पहले ले जाएँ',
+        'later' => ':file को बाद में ले जाएँ',
+        'moved' => ':file अब :total में से स्थान :position पर है',
+    ],
 ];

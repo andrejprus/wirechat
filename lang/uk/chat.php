@@ -889,4 +889,10 @@ return [
         'latest' => 'До останніх повідомлень',
         'latest_new' => 'До останніх повідомлень (нових: :count)',
     ],
+
+    'reorder' => [
+        'earlier' => 'Перемістити :file раніше',
+        'later' => 'Перемістити :file пізніше',
+        'moved' => ':file: позиція :position з :total',
+    ],
 ];

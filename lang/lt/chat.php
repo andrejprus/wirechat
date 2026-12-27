@@ -940,4 +940,10 @@ return [
         'latest' => 'Pereiti prie naujausių žinučių',
         'latest_new' => 'Pereiti prie naujausių žinučių (naujų: :count)',
     ],
+
+    'reorder' => [
+        'earlier' => 'Perkelti :file anksčiau',
+        'later' => 'Perkelti :file vėliau',
+        'moved' => ':file perkeltas į vietą :position iš :total',
+    ],
 ];

@@ -889,4 +889,10 @@ return [
         'latest' => 'Ugrás a legújabb üzenetekhez',
         'latest_new' => 'Ugrás a legújabb üzenetekhez (:count új)',
     ],
+
+    'reorder' => [
+        'earlier' => ':file előrébb',
+        'later' => ':file hátrébb',
+        'moved' => ':file helye: :position/:total',
+    ],
 ];

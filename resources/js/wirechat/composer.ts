@@ -1,6 +1,7 @@
 import type { Picker } from 'emoji-picker-element';
 import { component, type Stop } from './alpine';
 import { followLayer } from './layers';
+import { dragUpload, uploadNames } from './reorder';
 
 type Field = 'files' | 'media';
 type Progress = (event: CustomEvent<{ progress: number }>) => void;
@@ -49,6 +50,7 @@ interface Composer {
     uploadMultiple(field: Field, files: File[], done: Stop, failed: Stop, progress: Progress, cancel: Stop): void;
     cancelUpload(field: Field): void;
     removeUpload(field: Field, filename: string): void;
+    reorderUploads(field: Field, names: string[]): Promise<void>;
 }
 
 function submitsOnEnter(event: KeyboardEvent) {
@@ -365,6 +367,60 @@ export function wirechatAttachments(type: Field) {
 
         removeUpload(filename: string) {
             this.$wire.removeUpload(type, filename);
+        },
+
+        reordering: false,
+        dragged: false,
+        /** The keyboard way to reorder: one place earlier or later. */
+        move(button: HTMLElement) {
+            const item = button.closest<HTMLElement>('[data-wc-upload]');
+            const names = uploadNames(this.$root);
+            const from = names.indexOf(item?.dataset.wcUpload ?? '');
+            return this.place(from, from + Number(button.dataset.wcMove), button.dataset.wcMove);
+        },
+        async place(from: number, to: number, focus?: string) {
+            const names = uploadNames(this.$root);
+            if (this.reordering || this.transfer.field || this.sending || from === to
+                || from < 0 || to < 0 || from >= names.length || to >= names.length) return;
+            const [name] = names.splice(from, 1) as [string];
+            names.splice(to, 0, name);
+            const root = this.$root;
+            const item = () => root.querySelector<HTMLElement>(`[data-wc-upload="${CSS.escape(name)}"]`);
+            const label = item()?.dataset.wcUploadName ?? '';
+            this.reordering = true;
+            try {
+                await this.$wire.reorderUploads(type, names);
+            } finally {
+                this.reordering = false;
+            }
+            this.$nextTick(() => {
+                const status = root.querySelector('[data-wc-moved]');
+                if (status) {
+                    status.textContent = (root.dataset.moved ?? '').replace(':file', label)
+                        .replace(':position', String(to + 1)).replace(':total', String(names.length));
+                }
+                if (!focus) return;
+                // At an end the button just used is disabled; its partner is not.
+                const buttons = [...item()?.querySelectorAll<HTMLButtonElement>('[data-wc-move]') ?? []];
+                (buttons.find(button => button.dataset.wcMove === focus && !button.disabled)
+                    ?? buttons.find(button => !button.disabled))?.focus();
+            });
+        },
+        /** Dragging with the mouse, or on touch after a short hold so that the row still scrolls. */
+        dragStart(event: PointerEvent) {
+            if (this.reordering || this.transfer.field || this.sending) return;
+            this.dragged = false;
+            dragUpload(this.$root, event, (from, to) => {
+                this.dragged = true;
+                void this.place(from, to);
+            });
+        },
+        /** A drag ends with a click, which must not open the viewer. */
+        afterDrag(event: Event) {
+            if (!this.dragged) return;
+            this.dragged = false;
+            event.preventDefault();
+            event.stopPropagation();
         },
     });
 }

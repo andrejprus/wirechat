@@ -899,4 +899,10 @@ return [
         'latest' => 'Gå till de senaste meddelandena',
         'latest_new' => 'Gå till de senaste meddelandena (:count nya)',
     ],
+
+    'reorder' => [
+        'earlier' => 'Flytta :file tidigare',
+        'later' => 'Flytta :file senare',
+        'moved' => ':file har flyttats till plats :position av :total',
+    ],
 ];

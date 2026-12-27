@@ -926,4 +926,10 @@ return [
         'latest' => 'En son mesajlara git',
         'latest_new' => 'En son mesajlara git (:count yeni)',
     ],
+
+    'reorder' => [
+        'earlier' => ':file öne al',
+        'later' => ':file sona al',
+        'moved' => ':file, :total öğe içinde :position. sıraya taşındı',
+    ],
 ];

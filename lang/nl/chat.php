@@ -899,4 +899,10 @@ return [
         'latest' => 'Naar de nieuwste berichten',
         'latest_new' => 'Naar de nieuwste berichten (:count nieuw)',
     ],
+
+    'reorder' => [
+        'earlier' => ':file naar voren',
+        'later' => ':file naar achteren',
+        'moved' => ':file staat nu op plaats :position van :total',
+    ],
 ];

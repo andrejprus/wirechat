@@ -940,4 +940,10 @@ return [
         'latest' => 'Zu den neuesten Nachrichten',
         'latest_new' => 'Zu den neuesten Nachrichten (:count neu)',
     ],
+
+    'reorder' => [
+        'earlier' => ':file nach vorne schieben',
+        'later' => ':file nach hinten schieben',
+        'moved' => ':file ist jetzt an Position :position von :total',
+    ],
 ];

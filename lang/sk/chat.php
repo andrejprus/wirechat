@@ -889,4 +889,10 @@ return [
         'latest' => 'Prejsť na najnovšie správy',
         'latest_new' => 'Prejsť na najnovšie správy (nových: :count)',
     ],
+
+    'reorder' => [
+        'earlier' => 'Posunúť :file skôr',
+        'later' => 'Posunúť :file neskôr',
+        'moved' => ':file: pozícia :position z :total',
+    ],
 ];

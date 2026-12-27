@@ -889,4 +889,10 @@ return [
         'latest' => 'Mergi la cele mai noi mesaje',
         'latest_new' => 'Mergi la cele mai noi mesaje (noi: :count)',
     ],
+
+    'reorder' => [
+        'earlier' => 'Mută :file mai în față',
+        'later' => 'Mută :file mai în spate',
+        'moved' => ':file mutat pe poziția :position din :total',
+    ],
 ];

@@ -940,4 +940,10 @@ return [
         'latest' => 'К последним сообщениям',
         'latest_new' => 'К последним сообщениям (новых: :count)',
     ],
+
+    'reorder' => [
+        'earlier' => 'Переместить :file раньше',
+        'later' => 'Переместить :file позже',
+        'moved' => ':file: позиция :position из :total',
+    ],
 ];

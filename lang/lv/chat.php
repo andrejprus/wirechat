@@ -889,4 +889,10 @@ return [
         'latest' => 'Uz jaunākajām ziņām',
         'latest_new' => 'Uz jaunākajām ziņām (jaunas: :count)',
     ],
+
+    'reorder' => [
+        'earlier' => 'Pārvietot :file agrāk',
+        'later' => 'Pārvietot :file vēlāk',
+        'moved' => ':file pārvietots uz vietu :position no :total',
+    ],
 ];

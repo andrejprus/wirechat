@@ -899,4 +899,10 @@ return [
         'latest' => 'Gå til de nyeste beskeder',
         'latest_new' => 'Gå til de nyeste beskeder (:count nye)',
     ],
+
+    'reorder' => [
+        'earlier' => 'Flyt :file tidligere',
+        'later' => 'Flyt :file senere',
+        'moved' => ':file er flyttet til plads :position af :total',
+    ],
 ];

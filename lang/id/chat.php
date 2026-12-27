@@ -908,4 +908,10 @@ return [
         'latest' => 'Buka pesan terbaru',
         'latest_new' => 'Buka pesan terbaru (:count baru)',
     ],
+
+    'reorder' => [
+        'earlier' => 'Pindahkan :file lebih awal',
+        'later' => 'Pindahkan :file lebih akhir',
+        'moved' => ':file dipindahkan ke posisi :position dari :total',
+    ],
 ];

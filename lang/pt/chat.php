@@ -899,4 +899,10 @@ return [
         'latest' => 'Ir para as mensagens mais recentes',
         'latest_new' => 'Ir para as mensagens mais recentes (novas: :count)',
     ],
+
+    'reorder' => [
+        'earlier' => 'Mover :file para antes',
+        'later' => 'Mover :file para depois',
+        'moved' => ':file movido para a posição :position de :total',
+    ],
 ];

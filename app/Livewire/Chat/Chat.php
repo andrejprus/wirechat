@@ -458,6 +458,36 @@ class Chat extends Component
         }
     }
 
+    /**
+     * Puts the pending attachments of one kind in the order of the given temporary
+     * file names. Anything but each current name exactly once changes nothing.
+     */
+    public function reorderUploads(mixed $field, mixed $names): void
+    {
+        abort_unless(in_array($field, ['files', 'media'], true) && is_array($names), 422);
+
+        $uploads = [];
+        foreach ($this->{$field} as $upload) {
+            if ($upload instanceof TemporaryUploadedFile) {
+                $uploads[$upload->getFilename()] = $upload;
+            }
+        }
+
+        $ordered = [];
+        foreach ($names as $name) {
+            if (is_string($name) && isset($uploads[$name])) {
+                $ordered[$name] = $uploads[$name];
+            }
+        }
+
+        // A list from before another upload or removal is not applied.
+        if (count($names) === count($this->{$field}) && count($ordered) === count($names)) {
+            $this->{$field} = array_values($ordered);
+        }
+
+        $this->refreshComposerPreviews();
+    }
+
     public function updatedFiles(): void
     {
         $this->checkUploads('files', updated: true);
@@ -477,7 +507,7 @@ class Chat extends Component
     private function refreshComposerPreviews(): void
     {
         $methods = [
-            'setReply', 'setQuotedReply', 'removeReply', 'resetAttachmentErrors', '_finishUpload', '_removeUpload',
+            'setReply', 'setQuotedReply', 'removeReply', 'resetAttachmentErrors', '_finishUpload', '_removeUpload', 'reorderUploads',
         ];
         if (! $this->canKeepChatWindow($methods)) {
             return;
@@ -1037,6 +1067,8 @@ class Chat extends Component
             fn ($upload) => $upload instanceof TemporaryUploadedFile ? $upload->getFilename() : null,
             $uploads
         );
+        // The same files in another order are still the same send.
+        sort($uploadNames);
 
         return 'wirechat:send-retry:'.hash('sha256', serialize([
             $this->sendAttempt ?? $this->getId(),

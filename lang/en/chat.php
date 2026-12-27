@@ -940,4 +940,10 @@ return [
         'latest' => 'Go to the latest messages',
         'latest_new' => 'Go to the latest messages (:count new)',
     ],
+
+    'reorder' => [
+        'earlier' => 'Move :file earlier',
+        'later' => 'Move :file later',
+        'moved' => ':file moved to position :position of :total',
+    ],
 ];

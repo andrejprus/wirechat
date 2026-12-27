@@ -7,9 +7,11 @@
 @if ($media && $this->panel()->hasMediaUploads())
     <section x-data="wirechatAttachments('media')"
         wire:loading.class="animate-pulse" wire:target="sendMessage"
+        x-on:pointerdown="dragStart($event)" x-on:click.capture="afterDrag($event)" data-moved="{{ __('wirechat::chat.reorder.moved') }}"
         class="wc-scrollbar-hide flex w-full items-center gap-5 overflow-x-scroll p-2">
         @foreach ($media as $mediaItem)
-            <div class="relative h-24 shrink-0 sm:h-36" wire:key="media-{{ $mediaItem->getFilename() }}">
+            <div class="relative h-24 shrink-0 select-none sm:h-36" wire:key="media-{{ $mediaItem->getFilename() }}"
+                data-wc-upload="{{ $mediaItem->getFilename() }}" data-wc-upload-name="{{ $mediaItem->getClientOriginalName() }}">
                 <x-wirechat::upload-remove :upload="$mediaItem" class="dark:text-zinc-50" />
                 @switch($mediaItem->isPreviewable() ? str($mediaItem->getMimeType())->before('/')->toString() : null)
                     @case('image')
@@ -30,8 +32,16 @@
                     @default
                         <p class="max-w-48 truncate p-2 text-sm text-zinc-600 dark:text-zinc-100">{{ $mediaItem->getClientOriginalName() }}</p>
                 @endswitch
+                @if (count($media) > 1)
+                    <span class="pointer-events-none absolute inset-x-1 bottom-1 z-10 flex justify-between">
+                        <x-wirechat::upload-move :upload="$mediaItem" :by="-1" :disabled="$loop->first" />
+                        <x-wirechat::upload-move :upload="$mediaItem" :by="1" :disabled="$loop->last" />
+                    </span>
+                @endif
             </div>
         @endforeach
+
+        <span data-wc-moved role="status" wire:ignore class="sr-only"></span>
 
         <label wire:loading.class="cursor-progress" wire:target="sendMessage,_finishUpload,_removeUpload"
             class="shrink-0 cursor-pointer relative w-16 h-14 rounded-lg has-focus-visible:ring-2 has-focus-visible:ring-primary-500 bg-[var(--wc-light-secondary)] dark:bg-[var(--wc-dark-primary)] hover:bg-[var(--wc-light-primary)] dark:hover:bg-[var(--wc-dark-primary)] border border-[var(--wc-light-secondary)] dark:border-[var(--wc-dark-secondary)] flex text-center justify-center">
@@ -56,9 +66,11 @@
 @if ($files && $this->panel()->hasFileAttachments())
     <section x-data="wirechatAttachments('files')"
         wire:loading.class="animate-pulse" wire:target="sendMessage"
+        x-on:pointerdown="dragStart($event)" x-on:click.capture="afterDrag($event)" data-moved="{{ __('wirechat::chat.reorder.moved') }}"
         class="wc-scrollbar-hide flex w-full items-center gap-5 overflow-x-scroll p-2">
         @foreach ($files as $file)
-            <div class="relative shrink-0" wire:key="file-{{ $file->getFilename() }}">
+            <div class="relative shrink-0 select-none" wire:key="file-{{ $file->getFilename() }}"
+                data-wc-upload="{{ $file->getFilename() }}" data-wc-upload-name="{{ $file->getClientOriginalName() }}">
                 <x-wirechat::upload-remove :upload="$file" icon-class="dark:text-white dark:hover:text-red-500 hover:text-red-500 transition-colors" />
 
                 <div
@@ -76,9 +88,18 @@
                     <p class="max-w-48 truncate p-2 text-gray-600 dark:text-gray-100 text-sm">
                         {{ $file->getClientOriginalName() }}
                     </p>
+
+                    @if (count($files) > 1)
+                        <span class="flex gap-1 pe-2">
+                            <x-wirechat::upload-move :upload="$file" :by="-1" :disabled="$loop->first" />
+                            <x-wirechat::upload-move :upload="$file" :by="1" :disabled="$loop->last" />
+                        </span>
+                    @endif
                 </div>
             </div>
         @endforeach
+
+        <span data-wc-moved role="status" wire:ignore class="sr-only"></span>
 
         {{-- Add more files --}}
         <label wire:loading.class="cursor-progress" wire:target="sendMessage,_finishUpload,_removeUpload"

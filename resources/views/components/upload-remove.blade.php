@@ -4,7 +4,7 @@
     'iconClass' => null,
 ])
 
-<button type="button" wire:loading.attr="disabled" wire:target="_removeUpload,sendMessage"
+<button type="button" data-wc-no-drag wire:loading.attr="disabled" wire:target="_removeUpload,sendMessage"
     {{ $attributes->class('disabled:cursor-progress absolute -top-2 -end-2 z-10 rounded-full p-1 focus-visible:ring-2 focus-visible:ring-primary-500') }}
     aria-label="{{ __('wirechat::chat.accessibility.remove_upload', ['file' => $upload->getClientOriginalName()]) }}"
     @click="removeUpload(@js($upload->getFilename()))">

@@ -908,4 +908,10 @@ return [
         'latest' => '跳到最新消息',
         'latest_new' => '跳到最新消息（:count 条新消息）',
     ],
+
+    'reorder' => [
+        'earlier' => '将 :file 前移',
+        'later' => '将 :file 后移',
+        'moved' => ':file 已移到第 :position 位（共 :total 个）',
+    ],
 ];

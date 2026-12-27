@@ -908,4 +908,10 @@ return [
         'latest' => 'Đến tin nhắn mới nhất',
         'latest_new' => 'Đến tin nhắn mới nhất (:count tin mới)',
     ],
+
+    'reorder' => [
+        'earlier' => 'Chuyển :file lên trước',
+        'later' => 'Chuyển :file ra sau',
+        'moved' => ':file đã chuyển đến vị trí :position/:total',
+    ],
 ];

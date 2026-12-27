@@ -908,4 +908,10 @@ return [
         'latest' => '最新のメッセージへ移動',
         'latest_new' => '最新のメッセージへ移動（新着:count件）',
     ],
+
+    'reorder' => [
+        'earlier' => ':file を前へ移動',
+        'later' => ':file を後ろへ移動',
+        'moved' => ':file を :total 件中 :position 番目に移動しました',
+    ],
 ];

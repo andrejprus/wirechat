@@ -917,4 +917,10 @@ return [
         'latest' => 'Aller aux derniers messages',
         'latest_new' => 'Aller aux derniers messages (nouveaux : :count)',
     ],
+
+    'reorder' => [
+        'earlier' => 'Avancer :file',
+        'later' => 'Reculer :file',
+        'moved' => ':file déplacé en position :position sur :total',
+    ],
 ];
