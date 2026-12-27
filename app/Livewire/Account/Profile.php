@@ -93,7 +93,7 @@ class Profile extends SettingsPage
     /**
      * The fields that offer a list instead of a bare text input.
      *
-     * @return array<string, array{list: string, free: bool, multi: bool, label: string}>
+     * @return array<string, array{list: string, free: bool, multi: bool, label: string, flag: string}>
      */
     private static function pickers(array $details): array
     {
@@ -106,6 +106,7 @@ class Profile extends SettingsPage
                 'multi' => $field === 'interests',
                 // Printed with the page, so that a stored value never shows as its code first.
                 'label' => is_string($value) ? ProfileOptions::label($field, $value) : '',
+                'flag' => $field === 'country_code' && is_string($value) ? ProfileOptions::flag($value) : '',
             ];
         }
 

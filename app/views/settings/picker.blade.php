@@ -14,12 +14,16 @@
                 </span>
             </template>
         @endif
+        @if ($field === 'country_code')
+            <span class="app-flag shrink-0 ps-1 text-xl leading-none" aria-hidden="true" translate="no" dusk="picker-flag"
+                x-show="flag" x-text="flag" @if ($picker['flag'] === '') x-cloak @endif>{{ $picker['flag'] }}</span>
+        @endif
         <input x-ref="input" id="wc-{{ $field }}-{{ $this->getId() }}" type="text" role="combobox" aria-autocomplete="list" autocomplete="off" dir="auto"
             aria-controls="wc-{{ $field }}-list-{{ $this->getId() }}" aria-expanded="false" x-bind:aria-expanded="open.toString()" x-bind:aria-activedescendant="activeId"
             value="{{ $picker['multi'] ? '' : $picker['label'] }}" x-bind:placeholder="placeholder" dusk="picker-input-{{ $field }}"
             placeholder="{{ $field === 'timezone' ? __('account::profile.detect') : ($picker['multi'] ? __('account::profile.add_hint') : '') }}"
             data-hint="{{ $picker['multi'] ? __('account::profile.add_hint') : '' }}"
-            x-on:focus="show()" x-on:click="show()" x-on:input="typed()" x-on:keydown="key($event)" x-on:paste="paste($event)"
+            x-on:focus="show()" x-on:click="show()" x-on:mouseup="keepSelection($event)" x-on:input="typed()" x-on:keydown="key($event)" x-on:paste="paste($event)"
             class="h-9 min-w-24 flex-1 border-0 bg-transparent px-1 text-base focus:ring-0 focus:outline-none"
             @error('details.'.$field) aria-invalid="true" aria-describedby="wc-details-{{ $field }}-{{ $this->getId() }}" @enderror>
         @unless ($picker['multi'])
@@ -33,8 +37,13 @@
             <li role="presentation">
                 <p x-show="heading(index)" x-text="option.group" aria-hidden="true" class="px-2 pt-2 pb-1 text-xs font-semibold text-zinc-500"></p>
                 <div role="option" x-bind:id="optionId(index)" x-bind:aria-selected="chosen(option).toString()" x-bind:data-active="index === active ? '' : null"
-                    x-on:mousedown.prevent x-on:click="pick(option)" x-text="option.label" dir="auto" dusk="picker-option"
-                    class="flex min-h-10 cursor-pointer items-center rounded-lg px-2 text-sm hover:bg-zinc-100 aria-selected:font-semibold data-active:bg-zinc-100 pointer-coarse:min-h-11 dark:hover:bg-zinc-800 dark:data-active:bg-zinc-800"></div>
+                    x-on:mousedown.prevent x-on:click="pick(option)" dir="auto" dusk="picker-option"
+                    class="flex min-h-10 cursor-pointer items-center gap-2 rounded-lg px-2 text-sm hover:bg-zinc-100 aria-selected:font-semibold data-active:bg-zinc-100 pointer-coarse:min-h-11 dark:hover:bg-zinc-800 dark:data-active:bg-zinc-800">
+                    <template x-if="option.flag">
+                        <span class="app-flag shrink-0 text-lg leading-none" aria-hidden="true" translate="no" x-text="option.flag"></span>
+                    </template>
+                    <span class="min-w-0" x-text="option.label"></span>
+                </div>
             </li>
         </template>
         <li x-show="open && ! shown.length" role="presentation" class="px-2 py-3 text-sm text-zinc-500">

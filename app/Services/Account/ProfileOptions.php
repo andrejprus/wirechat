@@ -19,7 +19,7 @@ final class ProfileOptions
 {
     public const array LISTS = ['timezones', 'countries', 'cities', 'occupations', 'interests'];
 
-    /** @return list<array{value: string, label: string, note?: string, group?: string}> */
+    /** @return list<array{value: string, label: string, note?: string, group?: string, flag?: string}> */
     public static function list(string $list, string $country = ''): array
     {
         return match ($list) {
@@ -48,6 +48,14 @@ final class ProfileOptions
         $name = preg_match('/\A[A-Z]{2}\z/', $code) ? Locale::getDisplayRegion('-'.$code, app()->getLocale()) : '';
 
         return $name === '' ? $code : $name;
+    }
+
+    /** The two regional indicator letters of a country code, drawn as its flag. */
+    public static function flag(string $code): string
+    {
+        return preg_match('/\A[A-Z]{2}\z/', $code)
+            ? mb_chr(0x1F1E6 + ord($code[0]) - ord('A')).mb_chr(0x1F1E6 + ord($code[1]) - ord('A'))
+            : '';
     }
 
     private static function zone(string $zone): string
@@ -97,7 +105,7 @@ final class ProfileOptions
         return $zones;
     }
 
-    /** @return list<array{value: string, label: string}> */
+    /** @return list<array{value: string, label: string, note: string, flag: string}> */
     private static function countries(): array
     {
         $codes = [];
@@ -107,7 +115,13 @@ final class ProfileOptions
             }
         }
 
-        $countries = array_map(fn (string $code): array => ['value' => $code, 'label' => self::country($code)], $codes);
+        $countries = array_map(fn (string $code): array => [
+            'value' => $code,
+            'label' => self::country($code),
+            // Searched, not shown: the English name finds the country in every language.
+            'note' => (string) Locale::getDisplayRegion('-'.$code, 'en'),
+            'flag' => self::flag($code),
+        ], $codes);
         $collator = new \Collator(app()->getLocale());
         usort($countries, fn (array $a, array $b): int => (int) $collator->compare($a['label'], $b['label']));
 

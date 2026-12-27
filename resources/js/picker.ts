@@ -5,6 +5,7 @@ interface Option {
     label: string;
     note?: string;
     group?: string;
+    flag?: string;
 }
 
 interface Wire {
@@ -17,7 +18,8 @@ interface Refs {
     list: HTMLElement;
 }
 
-const MANY = 100;
+/** Only the cities of a large country are too many to show at once. */
+const MANY_CITIES = 100;
 
 /** "Šiauliai" is found by "siauliai": marks and case do not count. */
 export function folded(text: string): string {
@@ -34,16 +36,29 @@ export function words(value: string): string[] {
     return [...found.values()];
 }
 
+/** How well an option answers a query. Lower is better, null does not match. */
+export function rank(query: string, value: string, label: string, note: string): number | null {
+    const [code, name, other] = [value.toLowerCase(), folded(label), folded(note)];
+    if (code === query) return 0;
+    if (name.startsWith(query)) return 1;
+    if (other.startsWith(query) || ` ${name} ${other}`.includes(` ${query}`)) return 2;
+    return `${name} ${other} ${code}`.includes(query) ? 3 : null;
+}
+
 /** A combobox over a list that the server sends once, when it is first needed. */
 export function appPicker() {
     let options: Option[] | null = null;
     let loaded = '';
+    // The list is read many times while it is drawn. It is filtered once.
+    let found: { key: string; options: Option[] } | null = null;
 
     return component<Wire, { $refs: Refs }>()({
         value: '',
         query: '',
         open: false,
         active: -1,
+        /** The text of the field was just selected. */
+        fresh: false,
         /** Raised when a list arrives, so that what is shown is filtered again. */
         revision: 0,
 
@@ -62,17 +77,31 @@ export function appPicker() {
         get shown(): Option[] {
             if (!this.open || !this.revision) return [];
             const query = folded(this.query.trim());
+            const key = JSON.stringify([this.revision, query, this.value]);
+            if (found?.key === key) return found.options;
+
             const taken = this.multi ? new Set(this.tags.map(tag => tag.toLowerCase())) : null;
-            const found: Option[] = [];
             const detect = this.$root.dataset.detect;
-            if (detect && !query) found.push({ value: '', label: this.placeholder });
+            const matches: { option: Option; rank: number }[] = [];
             for (const option of options ?? []) {
                 if (taken?.has(option.value.toLowerCase())) continue;
-                if (query && !folded(`${option.label} ${option.note ?? ''} ${option.value}`).includes(query)) continue;
-                found.push(option);
-                if (found.length >= MANY) break;
+                const score = query ? rank(query, option.value, option.label, option.note ?? '') : 0;
+                // Grouped choices keep their order, so that each heading stays one.
+                if (score !== null) matches.push({ option, rank: option.group ? 0 : score });
             }
-            return found;
+            matches.sort((a, b) => a.rank - b.rank);
+            let shown = matches.map(match => match.option);
+            if (this.field === 'city') shown = shown.slice(0, MANY_CITIES);
+            if (detect && !query) shown.unshift({ value: '', label: this.placeholder });
+            found = { key, options: shown };
+            return shown;
+        },
+
+        /** The flag of the stored country, not shown beside a query being typed. */
+        get flag(): string {
+            if (this.field !== 'country_code' || (this.open && this.query)) return '';
+            const code = this.value.toUpperCase();
+            return /^[A-Z]{2}$/.test(code) ? String.fromCodePoint(...[...code].map(letter => 0x1F1A5 + letter.charCodeAt(0))) : '';
         },
 
         optionId(index: number): string {
@@ -125,8 +154,16 @@ export function appPicker() {
                 loaded = '';
             }
             this.revision++;
+            this.reveal();
             // A choice typed before the list arrived is ready for Enter.
             if (this.open && this.query.trim() && !this.free && !this.multi && this.shown.length) this.active = 0;
+        },
+
+        /** A list opened low in the window is scrolled into view. */
+        reveal() {
+            this.$nextTick(() => {
+                if (this.open) this.$refs.list.scrollIntoView({ block: 'nearest' });
+            });
         },
 
         show() {
@@ -134,12 +171,26 @@ export function appPicker() {
             this.open = true;
             this.query = '';
             this.active = -1;
+            // Typing replaces the chosen value instead of being added to it.
+            if (!this.multi) {
+                this.$refs.input.select();
+                this.fresh = true;
+            }
             void this.load();
+            this.reveal();
+        },
+
+        /** The mouse button released after focusing must not drop the selection. */
+        keepSelection(event: MouseEvent) {
+            if (this.fresh) event.preventDefault();
+            this.fresh = false;
         },
 
         hide() {
             this.open = false;
             this.active = -1;
+            // A field without free text never keeps a half typed query.
+            if (!this.multi && !this.free) this.$refs.input.value = this.value ? (options ? this.labelOf(this.value) : this.$refs.input.value) : '';
         },
 
         typed() {
@@ -219,7 +270,6 @@ export function appPicker() {
         leave(event: FocusEvent) {
             if (event.relatedTarget instanceof Node && this.$root.contains(event.relatedTarget)) return;
             if (this.multi && this.$refs.input.value.trim()) this.add(this.$refs.input.value);
-            else if (!this.multi && !this.free) this.$refs.input.value = this.value ? (options ? this.labelOf(this.value) : this.$refs.input.value) : '';
             this.hide();
         },
     });
