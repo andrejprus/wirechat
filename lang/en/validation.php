@@ -12,16 +12,16 @@ return [
     | as the size rules. Feel free to tweak each of these messages here.
     |
     */
-    'file' => 'The :attribute field must be a file.',
-    'image' => 'The :attribute field must be an image.',
+    'file' => ':attribute: choose a file.',
+    'image' => ':attribute: choose a picture.',
     'required' => 'The :attribute field is required.',
     'max' => [
-        'array' => 'The :attribute field must not have more than :max items.',
-        'file' => 'The :attribute field must not be greater than :max kilobytes.',
+        'array' => ':attribute: no more than :max at a time.',
+        'file' => ':attribute: the file is too large. The limit is :max KB.',
         'numeric' => 'The :attribute field must not be greater than :max.',
         'string' => 'The :attribute field must not be greater than :max characters.',
     ],
-    'mimes' => 'The :attribute must be a file of type: :values.',
+    'mimes' => ':attribute: this file type is not allowed. Allowed types: :values.',
 
     /*
     |--------------------------------------------------------------------------

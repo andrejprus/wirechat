@@ -283,7 +283,7 @@ return [
                 ],
                 'delete_group' => [
                     'label' => 'Delete Group',
-                    'confirmation_message' => 'Are you sure you want to delete this Group ?.',
+                    'confirmation_message' => 'Are you sure you want to delete this group?',
                     'helper_text' => 'Before you can delete the group, you need to remove all group members.',
                 ],
                 'add_members' => [
@@ -297,7 +297,7 @@ return [
                 ],
                 'exit_group' => [
                     'label' => 'Exit Group',
-                    'confirmation_message' => 'Are you sure you want to exit Group ?.',
+                    'confirmation_message' => 'Are you sure you want to leave this group?',
 
                 ],
             ],
@@ -334,23 +334,23 @@ return [
                 ],
                 'dismiss_admin' => [
                     'label' => 'Dismiss As Admin',
-                    'confirmation_message' => 'Are you sure you want to dismiss :member as Admin ?.',
+                    'confirmation_message' => 'Are you sure you want to dismiss :member as admin?',
                 ],
                 'make_admin' => [
                     'label' => 'Make Admin',
-                    'confirmation_message' => 'Are you sure you want to make :member an Admin ?.',
+                    'confirmation_message' => 'Are you sure you want to make :member an admin?',
                 ],
                 'remove_from_group' => [
                     'label' => 'Remove',
-                    'confirmation_message' => 'Are you sure you want remove :member from this Group ?.',
+                    'confirmation_message' => 'Are you sure you want to remove :member from this group?',
                 ],
                 'block_member' => [
                     'label' => 'Ban Member',
-                    'confirmation_message' => 'Are you sure you want to ban :member from this group ?.',
+                    'confirmation_message' => 'Are you sure you want to ban :member from this group?',
                 ],
                 'ban_member' => [
                     'label' => 'Ban Member',
-                    'confirmation_message' => 'Are you sure you want to ban :member from this group ?.',
+                    'confirmation_message' => 'Are you sure you want to ban :member from this group?',
                 ],
                 'past_members' => [
                     'label' => 'Past Members',
@@ -742,7 +742,7 @@ return [
             'actions' => [
                 'lift_block' => [
                     'label' => 'Lift Ban',
-                    'confirmation_message' => 'Are you sure you want to lift the ban for :member ?.',
+                    'confirmation_message' => 'Are you sure you want to lift the ban for :member?',
                 ],
             ],
             'messages' => [
@@ -765,7 +765,7 @@ return [
             'actions' => [
                 'lift_ban' => [
                     'label' => 'Lift Ban',
-                    'confirmation_message' => 'Are you sure you want to lift the ban for :member ?.',
+                    'confirmation_message' => 'Are you sure you want to lift the ban for :member?',
                 ],
             ],
             'messages' => [
@@ -945,5 +945,12 @@ return [
         'earlier' => 'Move :file earlier',
         'later' => 'Move :file later',
         'moved' => ':file moved to position :position of :total',
+    ],
+
+    'next_unread' => [
+        'button' => 'Next unread chat',
+        'pull' => 'Pull up for the next unread chat',
+        'release' => 'Release to open the next chat',
+        'none' => 'No other unread chats',
     ],
 ];
