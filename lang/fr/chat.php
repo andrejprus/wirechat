@@ -217,6 +217,9 @@ return [
             'label' => 'Infos du chat',
         ],
         'actions' => [
+            'message' => ['label' => 'Message'],
+            'search' => ['label' => 'Rechercher'],
+            'more' => ['label' => 'Plus'],
             'delete_chat' => [
                 'label' => 'Supprimer le chat',
                 'confirmation_message' => 'Êtes-vous sûr de vouloir supprimer ce chat? Cela ne supprimera le chat que de votre côté et ne le supprimera pas pour les autres participants.',

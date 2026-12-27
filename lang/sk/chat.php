@@ -201,6 +201,9 @@ return [
             'label' => 'Informácie o čete',
         ],
         'actions' => [
+            'message' => ['label' => 'Správa'],
+            'search' => ['label' => 'Hľadať'],
+            'more' => ['label' => 'Viac'],
             'delete_chat' => [
                 'label' => 'Odstrániť čet',
                 'confirmation_message' => 'Naozaj chcete odstrániť tento čet? Odstráni sa iba u vás. Ostatným účastníkom zostane zachovaný.',

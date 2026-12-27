@@ -209,6 +209,9 @@ return [
             'label' => 'Thông tin cuộc trò chuyện',
         ],
         'actions' => [
+            'message' => ['label' => 'Nhắn tin'],
+            'search' => ['label' => 'Tìm kiếm'],
+            'more' => ['label' => 'Thêm'],
             'delete_chat' => [
                 'label' => 'Xóa cuộc trò chuyện',
                 'confirmation_message' => 'Bạn có chắc muốn xóa cuộc trò chuyện này không? Cuộc trò chuyện chỉ bị xóa ở phía bạn và vẫn hiển thị với những người khác.',

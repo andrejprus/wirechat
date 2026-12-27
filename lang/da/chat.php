@@ -209,6 +209,9 @@ return [
             'label' => 'Chatinfo',
         ],
         'actions' => [
+            'message' => ['label' => 'Besked'],
+            'search' => ['label' => 'Søg'],
+            'more' => ['label' => 'Mere'],
             'delete_chat' => [
                 'label' => 'Slet chat',
                 'confirmation_message' => 'Vil du slette denne chat? Den slettes kun for dig. De andre deltagere kan stadig se den.',

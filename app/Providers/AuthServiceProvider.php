@@ -53,7 +53,8 @@ class AuthServiceProvider extends ServiceProvider
                 $profile = $receiver->profile()->first();
                 if ($profile) {
                     $view->with('receiver', (clone $receiver)->setAttribute('wirechat_subtitle', $profile->introduction())
-                        ->setAttribute('wirechat_tags', $profile->interests ?? []));
+                        ->setAttribute('wirechat_tags', $profile->interests ?? [])
+                        ->setAttribute('wirechat_details', $profile->details()));
                 }
             }
         });

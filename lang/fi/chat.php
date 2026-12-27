@@ -209,6 +209,9 @@ return [
             'label' => 'Keskustelun tiedot',
         ],
         'actions' => [
+            'message' => ['label' => 'Viesti'],
+            'search' => ['label' => 'Haku'],
+            'more' => ['label' => 'Lisää'],
             'delete_chat' => [
                 'label' => 'Poista keskustelu',
                 'confirmation_message' => 'Haluatko poistaa tämän keskustelun? Se poistuu vain sinulta. Muut osallistujat näkevät sen edelleen.',

@@ -17,7 +17,7 @@ export function keepsNativeMenu(target: Element, selection: Selection | null): b
     return !!selection && !selection.isCollapsed && selection.containsNode(target, true);
 }
 
-const headerOf = (id: string, within: ParentNode) =>
+export const headerOf = (id: string, within: ParentNode) =>
     within.querySelector<HTMLElement>(`[data-wc-chat-header="${CSS.escape(id)}"]`);
 
 // Opening a chat from the list replaces the list itself, so the wait for the

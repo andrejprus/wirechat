@@ -224,6 +224,9 @@ return [
             'label' => 'Pokalbio informacija',
         ],
         'actions' => [
+            'message' => ['label' => 'Rašyti'],
+            'search' => ['label' => 'Ieškoti'],
+            'more' => ['label' => 'Daugiau'],
             'delete_chat' => [
                 'label' => 'Ištrinti pokalbį',
                 'confirmation_message' => 'Ar tikrai norite ištrinti šį pokalbį? Pokalbis bus pašalintas tik jūsų pusėje, kitiems dalyviams jis nebus ištrintas.',

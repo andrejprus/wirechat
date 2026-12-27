@@ -209,6 +209,9 @@ return [
             'label' => 'Chattinfo',
         ],
         'actions' => [
+            'message' => ['label' => 'Meddelande'],
+            'search' => ['label' => 'Sök'],
+            'more' => ['label' => 'Mer'],
             'delete_chat' => [
                 'label' => 'Ta bort chatten',
                 'confirmation_message' => 'Vill du ta bort den här chatten? Den tas bara bort för dig. Övriga deltagare ser den fortfarande.',

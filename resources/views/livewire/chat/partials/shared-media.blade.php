@@ -2,9 +2,9 @@
 @if ($this->panel()->hasMessageSearch())
     @include('wirechat::livewire.scripts')
     <section x-data="wirechatSharedMedia" wire:ignore data-url="{{ route('wirechat.search.'.$this->panel()->getId().'.chat', ['conversation' => $conversation->getKey()], false) }}"
-        dusk="shared-media" class="w-full">
+        dusk="shared-media" wire:key="wc-shared-{{ $conversation->getKey() }}" class="w-full bg-[var(--wc-light-primary)] pt-1 dark:bg-[var(--wc-dark-secondary)]">
         <h4 class="px-5 pt-2 text-sm font-semibold">{{ __('wirechat::chat.search.shared') }}</h4>
-        <div class="sticky top-14 z-10 flex gap-1 overflow-x-auto border-b border-zinc-200 bg-[var(--wc-light-primary)] px-3 dark:border-zinc-700 dark:bg-[var(--wc-dark-primary)]" role="tablist">
+        <div class="sticky top-14 z-10 flex gap-1 overflow-x-auto border-b border-zinc-200 bg-[var(--wc-light-primary)] px-3 dark:border-zinc-700 dark:bg-[var(--wc-dark-secondary)]" role="tablist">
             @foreach (['media', 'files', 'links', 'music', 'voice', 'gif'] as $kind)
                 <button type="button" role="tab" dusk="shared-tab-{{ $kind }}" data-kind="{{ $kind }}" x-on:click="select($el.dataset.kind)" x-bind:aria-selected="(tab === $el.dataset.kind).toString()"
                     class="min-h-11 shrink-0 cursor-pointer border-b-2 border-transparent px-3 text-sm text-zinc-600 aria-selected:border-primary-500 aria-selected:font-semibold aria-selected:text-zinc-900 dark:text-zinc-400 dark:aria-selected:text-white">{{ __('wirechat::chat.search.'.$kind) }}</button>

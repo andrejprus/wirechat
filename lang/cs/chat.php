@@ -201,6 +201,9 @@ return [
             'label' => 'Informace o chatu',
         ],
         'actions' => [
+            'message' => ['label' => 'Zpráva'],
+            'search' => ['label' => 'Hledat'],
+            'more' => ['label' => 'Více'],
             'delete_chat' => [
                 'label' => 'Smazat chat',
                 'confirmation_message' => 'Opravdu chcete smazat tento chat? Smaže se jen u vás. Ostatním účastníkům zůstane zachovaný.',

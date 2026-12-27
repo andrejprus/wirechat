@@ -378,17 +378,39 @@ class Info extends ModalComponent
         $group = $this->conversation->group;
         $hasInvitations = $this->panel()->hasGroupInvitations();
 
+        $canDeleteGroup = $this->panel()->hasDeleteChatAction() && Access::group(auth()->user(), 'deleteGroup', $group, $participant);
+
         return [
+            'canSearch' => $this->panel()->hasMessageSearch(),
+            'dangerActions' => $this->dangerActions(! $participant?->isOwner(), $canDeleteGroup),
             'authIsAdminInGroup' => $participant?->isAdmin(),
             'authIsOwner' => $participant?->isOwner(),
             'isGroup' => $this->conversation->isGroup(),
             'canEditGroupInfo' => Access::group(auth()->user(), 'editGroupInfo', $group, $participant),
             'canAddMembers' => Access::group(auth()->user(), 'addMembers', $group, $participant),
             'canManagePermissions' => Access::group(auth()->user(), 'managePermissions', $group, $participant),
-            'canDeleteGroup' => $this->panel()->hasDeleteChatAction() && Access::group(auth()->user(), 'deleteGroup', $group, $participant),
+            'canDeleteGroup' => $canDeleteGroup,
             'canManageJoinRequests' => $hasInvitations && $group?->requiresInviteApproval()
                 && Access::group(auth()->user(), 'manageJoinRequests', $group, $participant),
             'canUseInviteLinks' => $hasInvitations && Access::group(auth()->user(), 'inviteViaLink', $group, $participant),
+        ];
+    }
+
+    /** @return list<array{action: string, label: string, confirm: string, helper: ?string, icon: mixed, iconAttributes: mixed}> */
+    protected function dangerActions(bool $canExit, bool $canDelete): array
+    {
+        $item = static fn (string $action, string $key, ?string $icon, ?string $helper = null): array => [
+            'action' => $action,
+            'label' => __("wirechat::chat.group.info.actions.{$key}.label"),
+            'confirm' => __("wirechat::chat.group.info.actions.{$key}.confirmation_message"),
+            'helper' => $helper,
+            'icon' => $icon,
+            'iconAttributes' => [],
+        ];
+
+        return [
+            ...($canExit ? [$item('exitConversation', 'exit_group', 'wirechat::icons.logout')] : []),
+            ...($canDelete ? [$item('deleteGroup', 'delete_group', null, __('wirechat::chat.group.info.actions.delete_group.helper_text'))] : []),
         ];
     }
 

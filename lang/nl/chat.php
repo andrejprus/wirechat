@@ -209,6 +209,9 @@ return [
             'label' => 'Chatinfo',
         ],
         'actions' => [
+            'message' => ['label' => 'Bericht'],
+            'search' => ['label' => 'Zoeken'],
+            'more' => ['label' => 'Meer'],
             'delete_chat' => [
                 'label' => 'Chat verwijderen',
                 'confirmation_message' => 'Wil je deze chat verwijderen? De chat verdwijnt alleen bij jou. De andere deelnemers kunnen de chat nog steeds zien.',

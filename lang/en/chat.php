@@ -224,6 +224,9 @@ return [
             'label' => 'Chat Info',
         ],
         'actions' => [
+            'message' => ['label' => 'Message'],
+            'search' => ['label' => 'Search'],
+            'more' => ['label' => 'More'],
             'delete_chat' => [
                 'label' => 'Delete Chat',
                 'confirmation_message' => 'Are you sure you want to delete this chat? This will only remove the chat from your side and will not delete it for other participants.',

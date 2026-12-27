@@ -220,6 +220,9 @@ return [
             'label' => 'Sohbet Bilgisi',
         ],
         'actions' => [
+            'message' => ['label' => 'Mesaj'],
+            'search' => ['label' => 'Ara'],
+            'more' => ['label' => 'Diğer'],
             'delete_chat' => [
                 'label' => 'Sohbeti Sil',
                 'confirmation_message' => 'Bu sohbeti silmek istediğinizden emin misiniz? Bu, sohbeti sadece sizin tarafınızdan kaldıracaktır, diğer katılımcılar için silinmeyecektir.',

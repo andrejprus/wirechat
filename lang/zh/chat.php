@@ -209,6 +209,9 @@ return [
             'label' => '聊天信息',
         ],
         'actions' => [
+            'message' => ['label' => '消息'],
+            'search' => ['label' => '搜索'],
+            'more' => ['label' => '更多'],
             'delete_chat' => [
                 'label' => '删除聊天',
                 'confirmation_message' => '确定要删除此聊天吗？只会删除你这边的聊天，其他参与者仍可查看。',

@@ -32,6 +32,7 @@ import { wirechatReadInfo } from './wirechat/read-info';
 import { wirechatGlobalSearch, wirechatSearch, wirechatSharedMedia } from './wirechat/search';
 import { wirechatPreferences, wirechatRequestTabs, wirechatSettings } from './wirechat/settings';
 import { wirechatVideo } from './wirechat/video';
+import { wirechatInfoActions } from './wirechat/info';
 import { ChatWidget, wirechatWidgetShell } from './wirechat/widget';
 
 // The full page opts in before the first paint. Widgets inherit the host theme.
@@ -63,6 +64,7 @@ register({
     wirechatRecorder,
     wirechatScrollLatest,
     wirechatGroupField,
+    wirechatInfoActions,
     wirechatJoinRequests,
     wirechatMemberLimit,
     wirechatMembers,

@@ -209,6 +209,9 @@ return [
             'label' => '채팅 정보',
         ],
         'actions' => [
+            'message' => ['label' => '메시지'],
+            'search' => ['label' => '검색'],
+            'more' => ['label' => '더보기'],
             'delete_chat' => [
                 'label' => '채팅 삭제',
                 'confirmation_message' => '이 채팅을 삭제할까요? 내 목록에서만 삭제되며 다른 참여자의 채팅은 그대로 남습니다.',

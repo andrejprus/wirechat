@@ -86,7 +86,28 @@ class Info extends ModalComponent
         return view('wirechat::livewire.chat.info', [
             'receiver' => $receiver,
             'wirechat_avatar_url' => $receiver?->wirechat_avatar_url,
+            // Saved messages has no composer where people may not write to themselves.
+            'canWrite' => ! $this->conversation->isSelfConversation() || $this->panel()->hasSelfMessaging(),
+            'canSearch' => $this->panel()->hasMessageSearch(),
+            'dangerActions' => $this->dangerActions(),
         ]);
+    }
+
+    /** @return list<array{action: string, label: string, confirm: string, helper: ?string, icon: mixed, iconAttributes: mixed}> */
+    protected function dangerActions(): array
+    {
+        if (! $this->panel()->hasDeleteChatAction()) {
+            return [];
+        }
+
+        return [[
+            'action' => 'deleteChat',
+            'label' => __('wirechat::chat.info.actions.delete_chat.label'),
+            'confirm' => __('wirechat::chat.info.actions.delete_chat.confirmation_message'),
+            'helper' => null,
+            'icon' => $this->panel()->deleteChatActionIcon(),
+            'iconAttributes' => $this->panel()->deleteChatActionIconAttributes(),
+        ]];
     }
 
     #[\Override]

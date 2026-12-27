@@ -224,6 +224,9 @@ return [
             'label' => 'Chatinfo',
         ],
         'actions' => [
+            'message' => ['label' => 'Nachricht'],
+            'search' => ['label' => 'Suchen'],
+            'more' => ['label' => 'Mehr'],
             'delete_chat' => [
                 'label' => 'Chat löschen',
                 'confirmation_message' => 'Möchten Sie diesen Chat wirklich löschen? Dadurch wird der Chat nur von Ihrer Seite entfernt und nicht für andere Teilnehmer gelöscht.',

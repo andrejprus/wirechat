@@ -201,6 +201,9 @@ return [
             'label' => 'Informații despre conversație',
         ],
         'actions' => [
+            'message' => ['label' => 'Mesaj'],
+            'search' => ['label' => 'Căutare'],
+            'more' => ['label' => 'Mai mult'],
             'delete_chat' => [
                 'label' => 'Șterge conversația',
                 'confirmation_message' => 'Sigur vrei să ștergi această conversație? Va fi ștearsă doar pentru tine. Ceilalți participanți o vor vedea în continuare.',

@@ -209,6 +209,9 @@ return [
             'label' => 'Info obrolan',
         ],
         'actions' => [
+            'message' => ['label' => 'Pesan'],
+            'search' => ['label' => 'Cari'],
+            'more' => ['label' => 'Lainnya'],
             'delete_chat' => [
                 'label' => 'Hapus obrolan',
                 'confirmation_message' => 'Hapus obrolan ini? Obrolan hanya akan dihapus dari daftar Anda. Peserta lain masih bisa melihatnya.',

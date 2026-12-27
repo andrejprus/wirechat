@@ -209,6 +209,9 @@ return [
             'label' => 'Informações da conversa',
         ],
         'actions' => [
+            'message' => ['label' => 'Mensagem'],
+            'search' => ['label' => 'Pesquisar'],
+            'more' => ['label' => 'Mais'],
             'delete_chat' => [
                 'label' => 'Eliminar conversa',
                 'confirmation_message' => 'Queres eliminar esta conversa? Só será eliminada para ti. Os outros participantes continuarão a vê-la.',

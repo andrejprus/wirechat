@@ -25,6 +25,28 @@ final class UserProfile extends Model
         return $this->belongsTo(User::class);
     }
 
+    /**
+     * The same fields one by one, for the info panel.
+     *
+     * @return list<array{label: string, value: string}>
+     */
+    public function details(): array
+    {
+        $details = [];
+        $values = [
+            'bio' => $this->bio,
+            'username' => $this->username ? '@'.$this->username : null,
+            'occupation' => $this->occupation,
+            'city' => implode(', ', array_filter([$this->city, $this->country_code ? ProfileOptions::country($this->country_code) : null])),
+        ];
+
+        foreach (array_filter($values) as $field => $value) {
+            $details[] = ['label' => __('account::profile.'.$field), 'value' => $value];
+        }
+
+        return $details;
+    }
+
     /** Only the contact fields shown inside an authorized private chat. */
     public function introduction(): string
     {

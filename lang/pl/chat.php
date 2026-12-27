@@ -201,6 +201,9 @@ return [
             'label' => 'Informacje o czacie',
         ],
         'actions' => [
+            'message' => ['label' => 'Wiadomość'],
+            'search' => ['label' => 'Szukaj'],
+            'more' => ['label' => 'Więcej'],
             'delete_chat' => [
                 'label' => 'Usuń czat',
                 'confirmation_message' => 'Czy na pewno chcesz usunąć ten czat? Zniknie on tylko u Ciebie. Pozostali uczestnicy nadal będą go widzieć.',

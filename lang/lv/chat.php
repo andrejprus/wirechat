@@ -201,6 +201,9 @@ return [
             'label' => 'Informācija par sarunu',
         ],
         'actions' => [
+            'message' => ['label' => 'Rakstīt'],
+            'search' => ['label' => 'Meklēt'],
+            'more' => ['label' => 'Vairāk'],
             'delete_chat' => [
                 'label' => 'Dzēst sarunu',
                 'confirmation_message' => 'Vai tiešām vēlies dzēst šo sarunu? Tā tiks dzēsta tikai tev. Pārējie dalībnieki to joprojām redzēs.',

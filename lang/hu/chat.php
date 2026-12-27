@@ -201,6 +201,9 @@ return [
             'label' => 'Beszélgetés adatai',
         ],
         'actions' => [
+            'message' => ['label' => 'Üzenet'],
+            'search' => ['label' => 'Keresés'],
+            'more' => ['label' => 'Több'],
             'delete_chat' => [
                 'label' => 'Beszélgetés törlése',
                 'confirmation_message' => 'Biztosan törlöd ezt a beszélgetést? Csak nálad törlődik, a többi résztvevő továbbra is láthatja.',

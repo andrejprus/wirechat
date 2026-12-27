@@ -209,6 +209,9 @@ return [
             'label' => 'チャット情報',
         ],
         'actions' => [
+            'message' => ['label' => 'メッセージ'],
+            'search' => ['label' => '検索'],
+            'more' => ['label' => 'その他'],
             'delete_chat' => [
                 'label' => 'チャットを削除',
                 'confirmation_message' => 'このチャットを削除しますか？自分のチャット一覧からのみ削除され、他の参加者のチャットは残ります。',
