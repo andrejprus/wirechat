@@ -68,4 +68,5 @@
         </button>
     </div>
 </div>
+    <x-wirechat::failure-notice page />
 </div>

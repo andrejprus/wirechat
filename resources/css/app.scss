@@ -2724,3 +2724,46 @@ footer[dusk='signed-in-account'] {
     inline-size: 1.375rem;
     block-size: 1.375rem;
 }
+
+/* A failed request: a pane over its widget, or over the whole page. */
+.wc-failure {
+    position: absolute;
+    inset: 0;
+    z-index: 60;
+    display: flex;
+    flex-direction: column;
+    background-color: var(--wc-light-primary);
+}
+
+.dark .wc-failure {
+    background-color: var(--wc-dark-primary);
+}
+
+.wc-failure-page {
+    position: fixed;
+    z-index: 95;
+}
+
+.wc-offline {
+    position: fixed;
+    inset-block-end: max(0.75rem, env(safe-area-inset-bottom));
+    inset-inline: 0.75rem;
+    z-index: 96;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    margin-inline: auto;
+    max-inline-size: 26rem;
+    padding: 0.625rem 1rem;
+    border-radius: 0.75rem;
+    background-color: var(--color-zinc-900);
+    color: #fff;
+    font-size: 0.875rem;
+    box-shadow: 0 8px 24px -12px rgb(0 0 0 / 50%);
+}
+
+.dark .wc-offline {
+    background-color: var(--color-zinc-100);
+    color: var(--color-zinc-900);
+}

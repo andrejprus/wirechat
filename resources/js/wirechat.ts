@@ -1,6 +1,7 @@
 import { installAppearance } from './appearance';
 import { register } from './wirechat/alpine';
 import { fadeLoadedMedia } from './wirechat/fade';
+import { showFailedRequests, wirechatFailure } from './wirechat/failures';
 import { wirechatAccess } from './wirechat/access';
 import { wirechatActions } from './wirechat/actions';
 import { wirechatAvatar } from './wirechat/avatar';
@@ -45,6 +46,7 @@ if (typeof document !== 'undefined' && document.documentElement?.dataset?.wirech
 }
 
 fadeLoadedMedia();
+showFailedRequests();
 
 register({
     wirechatAccess,
@@ -60,6 +62,7 @@ register({
     wirechatDeleteMessage,
     wirechatDraft,
     wirechatEditor,
+    wirechatFailure,
     wirechatAttachments,
     wirechatDropGuard,
     wirechatDropZone,

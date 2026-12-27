@@ -23,9 +23,11 @@ export interface AccessWire {
 export function panelAccess() {
     return component<Pick<AccessWire, 'panel' | 'wirechatViewer' | '$el'>>()({
         accessDenied: false,
-        onPanelDenied(event: CustomEvent<{ panel: string; viewer: string }>) {
+        signedOut: false,
+        onPanelDenied(event: CustomEvent<{ panel: string; viewer: string; signedOut?: boolean }>) {
             if (event.detail?.panel === this.$wire.panel && event.detail?.viewer === this.$wire.wirechatViewer) {
                 this.accessDenied = true;
+                this.signedOut = event.detail.signedOut === true;
                 // A denied refresh cannot supply replacement HTML. Retire the
                 // complete owner so Alpine and Livewire also release its children.
                 const root = this.$wire.$el;

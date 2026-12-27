@@ -1,12 +1,18 @@
 
 {{-- The query container: the breakpoints below measure the widget including its border. --}}
-<div class="@container h-full" data-wc-widget x-data="wirechatWidgetShell"
-    @wc-panel-denied.window="onPanelDenied($event)"
-    x-show.important="!accessDenied">
+<div class="@container relative h-full" data-wc-widget x-data="wirechatWidgetShell"
+    @wc-panel-denied.window="onPanelDenied($event)">
     @include('wirechat::livewire.scripts')
 
+    <x-wirechat::failure-notice />
+    <div x-cloak x-show="accessDenied" role="alert" dusk="widget-denied" class="wc-failure wc-fade-in">
+        <x-wirechat::error-state x-show="!signedOut" size="panel" icon="lock" :title="__('wirechat::errors.pages.403.title')" :text="__('wirechat::errors.pages.403.text')" />
+        <x-wirechat::error-state x-show="signedOut" size="panel" icon="clock" :title="__('wirechat::errors.pages.401.title')" :text="__('wirechat::errors.pages.401.text')">
+            <x-wirechat::button variant="plain" icon="reset" x-on:click="window.location.reload()" class="wc-error-action wc-error-action-primary wc-gradient">{{ __('wirechat::errors.actions.reload') }}</x-wirechat::button>
+        </x-wirechat::error-state>
+    </div>
 
-    <div
+    <div x-show.important="!accessDenied"
         x-on:open-chat="scopeChat($event, $wire.$id)"
         x-data="wirechatDropGuard" x-on:dragover="refuse($event)" x-on:drop="refuse($event)"
      class="{{ trim('w-full h-full bg-[var(--wc-light-primary)] dark:bg-[var(--wc-dark-primary)] border border-[var(--wc-light-secondary)] dark:border-[var(--wc-dark-secondary)] flex overflow-hidden rounded-lg '.$this->getUiClass()) }}"
