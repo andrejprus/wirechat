@@ -79,4 +79,22 @@ return [
     'cannot_message_yourself' => 'Du kan ikke skrive til dig selv.',
     'invite_inactive_hint' => 'Bed afsenderen om et nyt link.',
     'invite_inactive_home' => 'Gå til mine chats',
+    'pages' => [
+        '401' => ['title' => 'Log ind for at fortsætte', 'text' => 'Din session er udløbet, eller du er ikke logget ind endnu.'],
+        '403' => ['title' => 'Ingen adgang', 'text' => 'Denne samtale eller side er ikke tilgængelig, eller din konto kan ikke åbne den.'],
+        '404' => ['title' => 'Her er intet', 'text' => 'Denne samtale eller side findes ikke eller er ikke længere tilgængelig.'],
+        '419' => ['title' => 'Siden er udløbet', 'text' => 'Siden var åben for længe. Genindlæs den, og prøv igen.'],
+        '429' => ['title' => 'For mange anmodninger', 'text' => 'Vent et øjeblik, før du prøver igen.'],
+        '500' => ['title' => 'Noget gik galt', 'text' => 'Serveren kunne ikke gennemføre anmodningen. Prøv igen.'],
+        '503' => ['title' => 'Snart tilbage', 'text' => 'Tjenesten er kortvarigt utilgængelig. Prøv igen om nogle minutter.'],
+        '4xx' => ['title' => 'Anmodningen blev ikke gennemført', 'text' => 'Denne anmodning kunne ikke behandles.'],
+        '5xx' => ['title' => 'Serverproblem', 'text' => 'Serveren svarer ikke korrekt. Prøv igen senere.'],
+    ],
+    'actions' => [
+        'back' => 'Tilbage',
+        'reload' => 'Genindlæs siden',
+        'switch_account' => 'Log ind med en anden konto',
+        'sign_in' => 'Log ind',
+    ],
+    'offline' => 'Du er offline. Tjek din forbindelse.',
 ];

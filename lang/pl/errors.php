@@ -79,4 +79,22 @@ return [
     'cannot_message_yourself' => 'Nie możesz pisać do siebie.',
     'invite_inactive_hint' => 'Poproś nadawcę o nowy link.',
     'invite_inactive_home' => 'Przejdź do moich czatów',
+    'pages' => [
+        '401' => ['title' => 'Zaloguj się, aby kontynuować', 'text' => 'Sesja wygasła lub nie jesteś jeszcze zalogowany.'],
+        '403' => ['title' => 'Brak dostępu', 'text' => 'Ta rozmowa lub strona jest niedostępna albo Twoje konto nie ma do niej dostępu.'],
+        '404' => ['title' => 'Nic tu nie ma', 'text' => 'Ta rozmowa lub strona nie istnieje albo nie jest już dostępna.'],
+        '419' => ['title' => 'Strona wygasła', 'text' => 'Strona była otwarta zbyt długo. Odśwież ją i spróbuj ponownie.'],
+        '429' => ['title' => 'Zbyt wiele żądań', 'text' => 'Poczekaj chwilę i spróbuj ponownie.'],
+        '500' => ['title' => 'Coś poszło nie tak', 'text' => 'Serwer nie mógł dokończyć żądania. Spróbuj ponownie.'],
+        '503' => ['title' => 'Zaraz wracamy', 'text' => 'Usługa jest chwilowo niedostępna. Spróbuj za kilka minut.'],
+        '4xx' => ['title' => 'Żądanie nie zostało wykonane', 'text' => 'Nie można obsłużyć tego żądania.'],
+        '5xx' => ['title' => 'Problem z serwerem', 'text' => 'Serwer nie odpowiada prawidłowo. Spróbuj później.'],
+    ],
+    'actions' => [
+        'back' => 'Wstecz',
+        'reload' => 'Odśwież stronę',
+        'switch_account' => 'Zaloguj się na inne konto',
+        'sign_in' => 'Zaloguj się',
+    ],
+    'offline' => 'Jesteś offline. Sprawdź połączenie.',
 ];

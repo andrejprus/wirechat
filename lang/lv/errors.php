@@ -79,4 +79,22 @@ return [
     'cannot_message_yourself' => 'Jūs nevarat rakstīt sev.',
     'invite_inactive_hint' => 'Palūdziet sūtītājam jaunu saiti.',
     'invite_inactive_home' => 'Uz manām sarunām',
+    'pages' => [
+        '401' => ['title' => 'Pierakstieties, lai turpinātu', 'text' => 'Sesija ir beigusies, vai vēl neesat pierakstījies.'],
+        '403' => ['title' => 'Nav piekļuves', 'text' => 'Šī saruna vai lapa nav pieejama, vai jūsu kontam nav atļauts to atvērt.'],
+        '404' => ['title' => 'Šeit nekā nav', 'text' => 'Šī saruna vai lapa neeksistē vai vairs nav pieejama.'],
+        '419' => ['title' => 'Lapas derīgums beidzies', 'text' => 'Lapa bija atvērta pārāk ilgi. Pārlādējiet to un mēģiniet vēlreiz.'],
+        '429' => ['title' => 'Pārāk daudz pieprasījumu', 'text' => 'Mazliet uzgaidiet un mēģiniet vēlreiz.'],
+        '500' => ['title' => 'Kaut kas nogāja greizi', 'text' => 'Serveris nevarēja pabeigt pieprasījumu. Mēģiniet vēlreiz.'],
+        '503' => ['title' => 'Drīz atgriezīsimies', 'text' => 'Pakalpojums īslaicīgi nav pieejams. Mēģiniet pēc dažām minūtēm.'],
+        '4xx' => ['title' => 'Pieprasījums netika izpildīts', 'text' => 'Šo pieprasījumu nevarēja apstrādāt.'],
+        '5xx' => ['title' => 'Servera problēma', 'text' => 'Serveris neatbild pareizi. Mēģiniet vēlāk.'],
+    ],
+    'actions' => [
+        'back' => 'Atpakaļ',
+        'reload' => 'Pārlādēt lapu',
+        'switch_account' => 'Pierakstīties ar citu kontu',
+        'sign_in' => 'Pierakstīties',
+    ],
+    'offline' => 'Jūs esat bezsaistē. Pārbaudiet savienojumu.',
 ];

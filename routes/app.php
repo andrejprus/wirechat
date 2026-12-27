@@ -13,3 +13,6 @@ use Illuminate\Support\Facades\Route;
 */
 
 Route::redirect('/', '/test');
+
+// An unknown address still passes the web middleware, so its error page knows the language and the account.
+Route::fallback(fn () => abort(404));

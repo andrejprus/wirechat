@@ -79,4 +79,22 @@ return [
     'cannot_message_yourself' => 'Je kunt niet aan jezelf schrijven.',
     'invite_inactive_hint' => 'Vraag de afzender om een nieuwe link.',
     'invite_inactive_home' => 'Naar mijn chats',
+    'pages' => [
+        '401' => ['title' => 'Log in om verder te gaan', 'text' => 'Je sessie is verlopen of je bent nog niet ingelogd.'],
+        '403' => ['title' => 'Geen toegang', 'text' => 'Dit gesprek of deze pagina is niet beschikbaar of je account mag het niet openen.'],
+        '404' => ['title' => 'Niets te vinden', 'text' => 'Dit gesprek of deze pagina bestaat niet of is niet meer beschikbaar.'],
+        '419' => ['title' => 'Pagina verlopen', 'text' => 'De pagina stond te lang open. Vernieuw haar en probeer het opnieuw.'],
+        '429' => ['title' => 'Te veel verzoeken', 'text' => 'Wacht even en probeer het dan opnieuw.'],
+        '500' => ['title' => 'Er ging iets mis', 'text' => 'De server kon het verzoek niet afronden. Probeer het opnieuw.'],
+        '503' => ['title' => 'Zo terug', 'text' => 'De dienst is even niet beschikbaar. Probeer het over een paar minuten.'],
+        '4xx' => ['title' => 'Verzoek niet voltooid', 'text' => 'Dit verzoek kon niet worden verwerkt.'],
+        '5xx' => ['title' => 'Serverprobleem', 'text' => 'De server reageert niet goed. Probeer het later opnieuw.'],
+    ],
+    'actions' => [
+        'back' => 'Terug',
+        'reload' => 'Pagina vernieuwen',
+        'switch_account' => 'Met een ander account inloggen',
+        'sign_in' => 'Inloggen',
+    ],
+    'offline' => 'Je bent offline. Controleer je verbinding.',
 ];

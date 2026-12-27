@@ -79,4 +79,22 @@ return [
     'cannot_message_yourself' => 'Não pode escrever para si mesmo.',
     'invite_inactive_hint' => 'Peça um novo link a quem o enviou.',
     'invite_inactive_home' => 'Ir para as minhas conversas',
+    'pages' => [
+        '401' => ['title' => 'Inicie sessão para continuar', 'text' => 'A sua sessão terminou ou ainda não iniciou sessão.'],
+        '403' => ['title' => 'Sem acesso', 'text' => 'Esta conversa ou página não está disponível, ou a sua conta não a pode abrir.'],
+        '404' => ['title' => 'Nada por aqui', 'text' => 'Esta conversa ou página não existe ou já não está disponível.'],
+        '419' => ['title' => 'Página expirada', 'text' => 'A página esteve aberta demasiado tempo. Recarregue-a e tente novamente.'],
+        '429' => ['title' => 'Demasiados pedidos', 'text' => 'Aguarde um momento antes de tentar novamente.'],
+        '500' => ['title' => 'Algo correu mal', 'text' => 'O servidor não conseguiu concluir o pedido. Tente novamente.'],
+        '503' => ['title' => 'Voltamos já', 'text' => 'O serviço está temporariamente indisponível. Tente dentro de alguns minutos.'],
+        '4xx' => ['title' => 'Pedido não concluído', 'text' => 'Não foi possível tratar este pedido.'],
+        '5xx' => ['title' => 'Problema no servidor', 'text' => 'O servidor não está a responder corretamente. Tente mais tarde.'],
+    ],
+    'actions' => [
+        'back' => 'Voltar',
+        'reload' => 'Recarregar a página',
+        'switch_account' => 'Iniciar sessão com outra conta',
+        'sign_in' => 'Iniciar sessão',
+    ],
+    'offline' => 'Está offline. Verifique a ligação.',
 ];

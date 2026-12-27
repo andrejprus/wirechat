@@ -79,4 +79,22 @@ return [
     'cannot_message_yourself' => 'Kendinize mesaj yazamazsınız.',
     'invite_inactive_hint' => 'Gönderen kişiden yeni bir bağlantı isteyin.',
     'invite_inactive_home' => 'Sohbetlerime git',
+    'pages' => [
+        '401' => ['title' => 'Devam etmek için giriş yapın', 'text' => 'Oturumunuz sona erdi veya henüz giriş yapmadınız.'],
+        '403' => ['title' => 'Erişim yok', 'text' => 'Bu sohbet veya sayfa kullanılamıyor ya da hesabınız onu açamıyor.'],
+        '404' => ['title' => 'Burada bir şey yok', 'text' => 'Bu sohbet veya sayfa mevcut değil ya da artık kullanılamıyor.'],
+        '419' => ['title' => 'Sayfanın süresi doldu', 'text' => 'Sayfa çok uzun süre açık kaldı. Yenileyip tekrar deneyin.'],
+        '429' => ['title' => 'Çok fazla istek', 'text' => 'Tekrar denemeden önce biraz bekleyin.'],
+        '500' => ['title' => 'Bir şeyler ters gitti', 'text' => 'Sunucu isteği tamamlayamadı. Lütfen tekrar deneyin.'],
+        '503' => ['title' => 'Hemen döneceğiz', 'text' => 'Hizmet kısa süreliğine kullanılamıyor. Birkaç dakika sonra deneyin.'],
+        '4xx' => ['title' => 'İstek tamamlanmadı', 'text' => 'Bu istek işlenemedi.'],
+        '5xx' => ['title' => 'Sunucu sorunu', 'text' => 'Sunucu düzgün yanıt vermiyor. Lütfen daha sonra deneyin.'],
+    ],
+    'actions' => [
+        'back' => 'Geri dön',
+        'reload' => 'Sayfayı yenile',
+        'switch_account' => 'Başka hesapla giriş yap',
+        'sign_in' => 'Giriş yap',
+    ],
+    'offline' => 'Çevrimdışısınız. Bağlantınızı kontrol edin.',
 ];

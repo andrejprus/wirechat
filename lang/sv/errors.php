@@ -79,4 +79,22 @@ return [
     'cannot_message_yourself' => 'Du kan inte skriva till dig själv.',
     'invite_inactive_hint' => 'Be avsändaren om en ny länk.',
     'invite_inactive_home' => 'Till mina chattar',
+    'pages' => [
+        '401' => ['title' => 'Logga in för att fortsätta', 'text' => 'Din session har gått ut eller så har du inte loggat in än.'],
+        '403' => ['title' => 'Ingen åtkomst', 'text' => 'Konversationen eller sidan är inte tillgänglig eller så får ditt konto inte öppna den.'],
+        '404' => ['title' => 'Här finns inget', 'text' => 'Konversationen eller sidan finns inte eller är inte längre tillgänglig.'],
+        '419' => ['title' => 'Sidan har gått ut', 'text' => 'Sidan var öppen för länge. Ladda om den och försök igen.'],
+        '429' => ['title' => 'För många förfrågningar', 'text' => 'Vänta en stund innan du försöker igen.'],
+        '500' => ['title' => 'Något gick fel', 'text' => 'Servern kunde inte slutföra förfrågan. Försök igen.'],
+        '503' => ['title' => 'Snart tillbaka', 'text' => 'Tjänsten är tillfälligt otillgänglig. Försök igen om några minuter.'],
+        '4xx' => ['title' => 'Förfrågan slutfördes inte', 'text' => 'Förfrågan kunde inte hanteras.'],
+        '5xx' => ['title' => 'Serverproblem', 'text' => 'Servern svarar inte som den ska. Försök igen senare.'],
+    ],
+    'actions' => [
+        'back' => 'Tillbaka',
+        'reload' => 'Ladda om sidan',
+        'switch_account' => 'Logga in med ett annat konto',
+        'sign_in' => 'Logga in',
+    ],
+    'offline' => 'Du är offline. Kontrollera anslutningen.',
 ];

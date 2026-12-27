@@ -79,4 +79,22 @@ return [
     'cannot_message_yourself' => 'Nemůžete psát sami sobě.',
     'invite_inactive_hint' => 'Požádejte odesílatele o nový odkaz.',
     'invite_inactive_home' => 'Přejít na moje chaty',
+    'pages' => [
+        '401' => ['title' => 'Pro pokračování se přihlaste', 'text' => 'Relace skončila nebo ještě nejste přihlášeni.'],
+        '403' => ['title' => 'Bez přístupu', 'text' => 'Tato konverzace nebo stránka není dostupná, nebo k ní váš účet nemá přístup.'],
+        '404' => ['title' => 'Nic tu není', 'text' => 'Tato konverzace nebo stránka neexistuje nebo už není dostupná.'],
+        '419' => ['title' => 'Platnost stránky vypršela', 'text' => 'Stránka byla otevřená příliš dlouho. Načtěte ji znovu a zkuste to.'],
+        '429' => ['title' => 'Příliš mnoho požadavků', 'text' => 'Chvíli počkejte a zkuste to znovu.'],
+        '500' => ['title' => 'Něco se pokazilo', 'text' => 'Server nedokázal požadavek dokončit. Zkuste to znovu.'],
+        '503' => ['title' => 'Brzy se vrátíme', 'text' => 'Služba je krátce nedostupná. Zkuste to za pár minut.'],
+        '4xx' => ['title' => 'Požadavek nebyl dokončen', 'text' => 'Tento požadavek nelze zpracovat.'],
+        '5xx' => ['title' => 'Problém serveru', 'text' => 'Server neodpovídá správně. Zkuste to později.'],
+    ],
+    'actions' => [
+        'back' => 'Zpět',
+        'reload' => 'Načíst znovu',
+        'switch_account' => 'Přihlásit se jiným účtem',
+        'sign_in' => 'Přihlásit se',
+    ],
+    'offline' => 'Jste offline. Zkontrolujte připojení.',
 ];

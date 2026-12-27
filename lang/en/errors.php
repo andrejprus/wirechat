@@ -79,4 +79,22 @@ return [
     'cannot_message_yourself' => 'You cannot write to yourself.',
     'invite_inactive_hint' => 'Ask the person who sent it for a new link.',
     'invite_inactive_home' => 'Go to my chats',
+    'pages' => [
+        '401' => ['title' => 'Sign in to continue', 'text' => 'Your session is over or you have not signed in yet.'],
+        '403' => ['title' => 'No access', 'text' => 'This conversation or page is unavailable, or your account cannot open it.'],
+        '404' => ['title' => 'Nothing here', 'text' => 'This conversation or page does not exist or is no longer available.'],
+        '419' => ['title' => 'Page expired', 'text' => 'The page was open for too long. Reload it and try again.'],
+        '429' => ['title' => 'Too many requests', 'text' => 'Please wait a moment before trying again.'],
+        '500' => ['title' => 'Something went wrong', 'text' => 'The server could not finish the request. Please try again.'],
+        '503' => ['title' => 'Back soon', 'text' => 'The service is briefly unavailable. Please try again in a few minutes.'],
+        '4xx' => ['title' => 'Request not completed', 'text' => 'This request could not be handled.'],
+        '5xx' => ['title' => 'Server problem', 'text' => 'The server is not responding properly. Please try again later.'],
+    ],
+    'actions' => [
+        'back' => 'Go back',
+        'reload' => 'Reload page',
+        'switch_account' => 'Sign in as another account',
+        'sign_in' => 'Sign in',
+    ],
+    'offline' => 'You are offline. Check your connection.',
 ];

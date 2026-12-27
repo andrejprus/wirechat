@@ -79,4 +79,22 @@ return [
     'cannot_message_yourself' => 'Anda tidak dapat menulis kepada diri sendiri.',
     'invite_inactive_hint' => 'Minta tautan baru kepada pengirimnya.',
     'invite_inactive_home' => 'Buka obrolan saya',
+    'pages' => [
+        '401' => ['title' => 'Masuk untuk melanjutkan', 'text' => 'Sesi Anda berakhir atau Anda belum masuk.'],
+        '403' => ['title' => 'Tidak ada akses', 'text' => 'Percakapan atau halaman ini tidak tersedia, atau akun Anda tidak dapat membukanya.'],
+        '404' => ['title' => 'Tidak ada apa-apa di sini', 'text' => 'Percakapan atau halaman ini tidak ada atau sudah tidak tersedia.'],
+        '419' => ['title' => 'Halaman kedaluwarsa', 'text' => 'Halaman terbuka terlalu lama. Muat ulang lalu coba lagi.'],
+        '429' => ['title' => 'Terlalu banyak permintaan', 'text' => 'Tunggu sebentar sebelum mencoba lagi.'],
+        '500' => ['title' => 'Terjadi kesalahan', 'text' => 'Server tidak dapat menyelesaikan permintaan. Silakan coba lagi.'],
+        '503' => ['title' => 'Segera kembali', 'text' => 'Layanan tidak tersedia sebentar. Coba lagi dalam beberapa menit.'],
+        '4xx' => ['title' => 'Permintaan tidak selesai', 'text' => 'Permintaan ini tidak dapat diproses.'],
+        '5xx' => ['title' => 'Masalah server', 'text' => 'Server tidak merespons dengan benar. Coba lagi nanti.'],
+    ],
+    'actions' => [
+        'back' => 'Kembali',
+        'reload' => 'Muat ulang halaman',
+        'switch_account' => 'Masuk dengan akun lain',
+        'sign_in' => 'Masuk',
+    ],
+    'offline' => 'Anda sedang offline. Periksa koneksi Anda.',
 ];

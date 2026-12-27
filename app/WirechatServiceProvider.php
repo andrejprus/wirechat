@@ -85,6 +85,7 @@ use Wirechat\Wirechat\View\Composers\ChatMenu;
 use Wirechat\Wirechat\View\Composers\ChatsHeader;
 use Wirechat\Wirechat\View\Composers\ComponentViewData;
 use Wirechat\Wirechat\View\Composers\ConversationList;
+use Wirechat\Wirechat\View\Composers\ErrorPage;
 use Wirechat\Wirechat\View\Composers\FileAttachment;
 use Wirechat\Wirechat\View\Composers\Glyph;
 use Wirechat\Wirechat\View\Composers\GroupInvitePreview;
@@ -152,6 +153,11 @@ class WirechatServiceProvider extends ServiceProvider
                 }
             }
             $this->publishes($translations, 'wirechat-translations');
+
+            // Opt-in: the designed pages for HTTP errors. The package never replaces a host's own by itself.
+            $this->publishes([
+                __DIR__.'/../stubs/errors' => resource_path('views/errors'),
+            ], 'wirechat-error-pages');
 
             // publish config
             $this->publishes([
@@ -394,6 +400,7 @@ class WirechatServiceProvider extends ServiceProvider
         foreach ([
             'components.attachment-bubble' => AttachmentBubble::class,
             'components.audio-player' => AudioPlayer::class,
+            'components.error-page' => ErrorPage::class,
             'components.glyph' => Glyph::class,
             'components.icon' => Icon::class,
             'components.recording-player' => RecordingPlayer::class,
@@ -523,6 +530,14 @@ class WirechatServiceProvider extends ServiceProvider
         return Blade::render('@livewire("wirechat.modal")')."\n"
             .Blade::render('<x-wirechat::toast/>')."\n"
             .$script;
+    }
+
+    /**
+     * The palette of a panel alone, without looking up the viewer. Error pages use it.
+     */
+    public static function renderColors(?Panel $panel): string
+    {
+        return self::panelStyles($panel);
     }
 
     /**

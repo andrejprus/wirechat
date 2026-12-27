@@ -79,4 +79,22 @@ return [
     'cannot_message_yourself' => 'Nu vă puteți scrie singur.',
     'invite_inactive_hint' => 'Cereți un link nou persoanei care l-a trimis.',
     'invite_inactive_home' => 'La conversațiile mele',
+    'pages' => [
+        '401' => ['title' => 'Conectați-vă pentru a continua', 'text' => 'Sesiunea s-a încheiat sau nu v-ați conectat încă.'],
+        '403' => ['title' => 'Fără acces', 'text' => 'Această conversație sau pagină nu este disponibilă ori contul dvs. nu o poate deschide.'],
+        '404' => ['title' => 'Nu e nimic aici', 'text' => 'Această conversație sau pagină nu există sau nu mai este disponibilă.'],
+        '419' => ['title' => 'Pagina a expirat', 'text' => 'Pagina a stat deschisă prea mult. Reîncărcați-o și încercați din nou.'],
+        '429' => ['title' => 'Prea multe cereri', 'text' => 'Așteptați puțin înainte de a încerca din nou.'],
+        '500' => ['title' => 'Ceva nu a mers bine', 'text' => 'Serverul nu a putut finaliza cererea. Încercați din nou.'],
+        '503' => ['title' => 'Revenim curând', 'text' => 'Serviciul este indisponibil pentru scurt timp. Încercați peste câteva minute.'],
+        '4xx' => ['title' => 'Cerere nefinalizată', 'text' => 'Această cerere nu a putut fi procesată.'],
+        '5xx' => ['title' => 'Problemă la server', 'text' => 'Serverul nu răspunde corect. Încercați mai târziu.'],
+    ],
+    'actions' => [
+        'back' => 'Înapoi',
+        'reload' => 'Reîncarcă pagina',
+        'switch_account' => 'Conectare cu alt cont',
+        'sign_in' => 'Conectare',
+    ],
+    'offline' => 'Sunteți offline. Verificați conexiunea.',
 ];

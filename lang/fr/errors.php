@@ -79,4 +79,22 @@ return [
     'cannot_message_yourself' => 'Vous ne pouvez pas vous écrire à vous-même.',
     'invite_inactive_hint' => 'Demandez un nouveau lien à la personne qui vous l\'a envoyé.',
     'invite_inactive_home' => 'Aller à mes discussions',
+    'pages' => [
+        '401' => ['title' => 'Connectez-vous pour continuer', 'text' => 'Votre session est terminée ou vous n’êtes pas encore connecté.'],
+        '403' => ['title' => 'Accès refusé', 'text' => 'Cette conversation ou cette page est indisponible, ou votre compte ne peut pas l’ouvrir.'],
+        '404' => ['title' => 'Rien ici', 'text' => 'Cette conversation ou cette page n’existe pas ou n’est plus disponible.'],
+        '419' => ['title' => 'Page expirée', 'text' => 'La page est restée ouverte trop longtemps. Rechargez-la et réessayez.'],
+        '429' => ['title' => 'Trop de requêtes', 'text' => 'Patientez un instant avant de réessayer.'],
+        '500' => ['title' => 'Un problème est survenu', 'text' => 'Le serveur n’a pas pu terminer la requête. Veuillez réessayer.'],
+        '503' => ['title' => 'De retour bientôt', 'text' => 'Le service est momentanément indisponible. Réessayez dans quelques minutes.'],
+        '4xx' => ['title' => 'Requête non aboutie', 'text' => 'Cette requête n’a pas pu être traitée.'],
+        '5xx' => ['title' => 'Problème de serveur', 'text' => 'Le serveur ne répond pas correctement. Réessayez plus tard.'],
+    ],
+    'actions' => [
+        'back' => 'Retour',
+        'reload' => 'Recharger la page',
+        'switch_account' => 'Se connecter avec un autre compte',
+        'sign_in' => 'Se connecter',
+    ],
+    'offline' => 'Vous êtes hors ligne. Vérifiez votre connexion.',
 ];

@@ -79,4 +79,22 @@ return [
     'cannot_message_yourself' => 'No puedes escribirte a ti mismo.',
     'invite_inactive_hint' => 'Pide un enlace nuevo a quien te lo envió.',
     'invite_inactive_home' => 'Ir a mis chats',
+    'pages' => [
+        '401' => ['title' => 'Inicia sesión para continuar', 'text' => 'Tu sesión ha terminado o todavía no has iniciado sesión.'],
+        '403' => ['title' => 'Sin acceso', 'text' => 'Esta conversación o página no está disponible, o tu cuenta no puede abrirla.'],
+        '404' => ['title' => 'Aquí no hay nada', 'text' => 'Esta conversación o página no existe o ya no está disponible.'],
+        '419' => ['title' => 'Página caducada', 'text' => 'La página estuvo abierta demasiado tiempo. Recárgala e inténtalo de nuevo.'],
+        '429' => ['title' => 'Demasiadas solicitudes', 'text' => 'Espera un momento antes de volver a intentarlo.'],
+        '500' => ['title' => 'Algo salió mal', 'text' => 'El servidor no pudo completar la solicitud. Inténtalo de nuevo.'],
+        '503' => ['title' => 'Volvemos pronto', 'text' => 'El servicio no está disponible por un momento. Inténtalo en unos minutos.'],
+        '4xx' => ['title' => 'Solicitud no completada', 'text' => 'No se pudo procesar esta solicitud.'],
+        '5xx' => ['title' => 'Problema del servidor', 'text' => 'El servidor no responde correctamente. Inténtalo más tarde.'],
+    ],
+    'actions' => [
+        'back' => 'Volver',
+        'reload' => 'Recargar la página',
+        'switch_account' => 'Iniciar sesión con otra cuenta',
+        'sign_in' => 'Iniciar sesión',
+    ],
+    'offline' => 'Estás sin conexión. Comprueba tu red.',
 ];

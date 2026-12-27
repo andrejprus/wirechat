@@ -79,4 +79,22 @@ return [
     'cannot_message_yourself' => 'Non puoi scrivere a te stesso.',
     'invite_inactive_hint' => 'Chiedi un nuovo link a chi te l\'ha inviato.',
     'invite_inactive_home' => 'Vai alle mie chat',
+    'pages' => [
+        '401' => ['title' => 'Accedi per continuare', 'text' => 'La sessione è terminata o non hai ancora effettuato l’accesso.'],
+        '403' => ['title' => 'Accesso negato', 'text' => 'Questa conversazione o pagina non è disponibile, oppure il tuo account non può aprirla.'],
+        '404' => ['title' => 'Qui non c’è nulla', 'text' => 'Questa conversazione o pagina non esiste o non è più disponibile.'],
+        '419' => ['title' => 'Pagina scaduta', 'text' => 'La pagina è rimasta aperta troppo a lungo. Ricaricala e riprova.'],
+        '429' => ['title' => 'Troppe richieste', 'text' => 'Attendi un momento prima di riprovare.'],
+        '500' => ['title' => 'Qualcosa è andato storto', 'text' => 'Il server non è riuscito a completare la richiesta. Riprova.'],
+        '503' => ['title' => 'Torniamo subito', 'text' => 'Il servizio non è momentaneamente disponibile. Riprova tra qualche minuto.'],
+        '4xx' => ['title' => 'Richiesta non completata', 'text' => 'Impossibile gestire questa richiesta.'],
+        '5xx' => ['title' => 'Problema del server', 'text' => 'Il server non risponde correttamente. Riprova più tardi.'],
+    ],
+    'actions' => [
+        'back' => 'Indietro',
+        'reload' => 'Ricarica la pagina',
+        'switch_account' => 'Accedi con un altro account',
+        'sign_in' => 'Accedi',
+    ],
+    'offline' => 'Sei offline. Controlla la connessione.',
 ];

@@ -79,4 +79,22 @@ return [
     'cannot_message_yourself' => 'Nem írhat saját magának.',
     'invite_inactive_hint' => 'Kérj új linket attól, aki küldte.',
     'invite_inactive_home' => 'Ugrás a csevegéseimhez',
+    'pages' => [
+        '401' => ['title' => 'Jelentkezzen be a folytatáshoz', 'text' => 'A munkamenet lejárt, vagy még nem jelentkezett be.'],
+        '403' => ['title' => 'Nincs hozzáférés', 'text' => 'Ez a beszélgetés vagy oldal nem érhető el, vagy a fiókja nem nyithatja meg.'],
+        '404' => ['title' => 'Itt nincs semmi', 'text' => 'Ez a beszélgetés vagy oldal nem létezik, vagy már nem érhető el.'],
+        '419' => ['title' => 'Az oldal lejárt', 'text' => 'Az oldal túl sokáig volt nyitva. Töltse újra, és próbálja meg ismét.'],
+        '429' => ['title' => 'Túl sok kérés', 'text' => 'Várjon egy kicsit, mielőtt újra próbálja.'],
+        '500' => ['title' => 'Hiba történt', 'text' => 'A szerver nem tudta teljesíteni a kérést. Próbálja újra.'],
+        '503' => ['title' => 'Hamarosan visszatérünk', 'text' => 'A szolgáltatás rövid ideig nem érhető el. Próbálja néhány perc múlva.'],
+        '4xx' => ['title' => 'A kérés nem teljesült', 'text' => 'Ezt a kérést nem lehetett feldolgozni.'],
+        '5xx' => ['title' => 'Szerverhiba', 'text' => 'A szerver nem megfelelően válaszol. Próbálja később.'],
+    ],
+    'actions' => [
+        'back' => 'Vissza',
+        'reload' => 'Oldal újratöltése',
+        'switch_account' => 'Bejelentkezés másik fiókkal',
+        'sign_in' => 'Bejelentkezés',
+    ],
+    'offline' => 'Nincs internetkapcsolat. Ellenőrizze a hálózatot.',
 ];

@@ -79,4 +79,22 @@ return [
     'cannot_message_yourself' => 'Et voi kirjoittaa itsellesi.',
     'invite_inactive_hint' => 'Pyydä lähettäjältä uusi linkki.',
     'invite_inactive_home' => 'Omiin keskusteluihin',
+    'pages' => [
+        '401' => ['title' => 'Jatka kirjautumalla sisään', 'text' => 'Istunto on päättynyt tai et ole vielä kirjautunut.'],
+        '403' => ['title' => 'Ei käyttöoikeutta', 'text' => 'Keskustelu tai sivu ei ole saatavilla, tai tililläsi ei ole siihen oikeutta.'],
+        '404' => ['title' => 'Täällä ei ole mitään', 'text' => 'Keskustelua tai sivua ei ole, tai se ei ole enää saatavilla.'],
+        '419' => ['title' => 'Sivu vanhentui', 'text' => 'Sivu oli auki liian kauan. Lataa se uudelleen ja yritä uudestaan.'],
+        '429' => ['title' => 'Liikaa pyyntöjä', 'text' => 'Odota hetki ennen kuin yrität uudelleen.'],
+        '500' => ['title' => 'Jokin meni vikaan', 'text' => 'Palvelin ei pystynyt viemään pyyntöä loppuun. Yritä uudelleen.'],
+        '503' => ['title' => 'Palaamme pian', 'text' => 'Palvelu on hetken poissa käytöstä. Yritä muutaman minuutin kuluttua.'],
+        '4xx' => ['title' => 'Pyyntöä ei suoritettu', 'text' => 'Tätä pyyntöä ei voitu käsitellä.'],
+        '5xx' => ['title' => 'Palvelinvika', 'text' => 'Palvelin ei vastaa oikein. Yritä myöhemmin uudelleen.'],
+    ],
+    'actions' => [
+        'back' => 'Takaisin',
+        'reload' => 'Lataa sivu uudelleen',
+        'switch_account' => 'Kirjaudu toisella tilillä',
+        'sign_in' => 'Kirjaudu sisään',
+    ],
+    'offline' => 'Olet offline-tilassa. Tarkista yhteys.',
 ];

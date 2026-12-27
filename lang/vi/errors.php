@@ -79,4 +79,22 @@ return [
     'cannot_message_yourself' => 'Bạn không thể nhắn cho chính mình.',
     'invite_inactive_hint' => 'Hãy xin người gửi một liên kết mới.',
     'invite_inactive_home' => 'Đến các cuộc trò chuyện của tôi',
+    'pages' => [
+        '401' => ['title' => 'Đăng nhập để tiếp tục', 'text' => 'Phiên của bạn đã kết thúc hoặc bạn chưa đăng nhập.'],
+        '403' => ['title' => 'Không có quyền truy cập', 'text' => 'Cuộc trò chuyện hoặc trang này không khả dụng, hoặc tài khoản của bạn không thể mở.'],
+        '404' => ['title' => 'Không có gì ở đây', 'text' => 'Cuộc trò chuyện hoặc trang này không tồn tại hoặc không còn khả dụng.'],
+        '419' => ['title' => 'Trang đã hết hạn', 'text' => 'Trang đã mở quá lâu. Hãy tải lại và thử lần nữa.'],
+        '429' => ['title' => 'Quá nhiều yêu cầu', 'text' => 'Vui lòng đợi một chút rồi thử lại.'],
+        '500' => ['title' => 'Đã xảy ra lỗi', 'text' => 'Máy chủ không thể hoàn tất yêu cầu. Vui lòng thử lại.'],
+        '503' => ['title' => 'Sẽ sớm trở lại', 'text' => 'Dịch vụ tạm thời không khả dụng. Hãy thử lại sau vài phút.'],
+        '4xx' => ['title' => 'Yêu cầu chưa hoàn tất', 'text' => 'Không thể xử lý yêu cầu này.'],
+        '5xx' => ['title' => 'Sự cố máy chủ', 'text' => 'Máy chủ không phản hồi đúng. Vui lòng thử lại sau.'],
+    ],
+    'actions' => [
+        'back' => 'Quay lại',
+        'reload' => 'Tải lại trang',
+        'switch_account' => 'Đăng nhập bằng tài khoản khác',
+        'sign_in' => 'Đăng nhập',
+    ],
+    'offline' => 'Bạn đang ngoại tuyến. Hãy kiểm tra kết nối.',
 ];

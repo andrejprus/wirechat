@@ -79,4 +79,22 @@ return [
     'cannot_message_yourself' => 'Sie können nicht an sich selbst schreiben.',
     'invite_inactive_hint' => 'Bitte die Person, die ihn geschickt hat, um einen neuen Link.',
     'invite_inactive_home' => 'Zu meinen Chats',
+    'pages' => [
+        '401' => ['title' => 'Zum Fortfahren anmelden', 'text' => 'Deine Sitzung ist abgelaufen oder du bist noch nicht angemeldet.'],
+        '403' => ['title' => 'Kein Zugriff', 'text' => 'Diese Unterhaltung oder Seite ist nicht verfügbar oder dein Konto darf sie nicht öffnen.'],
+        '404' => ['title' => 'Hier ist nichts', 'text' => 'Diese Unterhaltung oder Seite existiert nicht oder ist nicht mehr verfügbar.'],
+        '419' => ['title' => 'Seite abgelaufen', 'text' => 'Die Seite war zu lange geöffnet. Lade sie neu und versuche es noch einmal.'],
+        '429' => ['title' => 'Zu viele Anfragen', 'text' => 'Bitte warte kurz und versuche es dann erneut.'],
+        '500' => ['title' => 'Etwas ist schiefgelaufen', 'text' => 'Der Server konnte die Anfrage nicht abschließen. Bitte versuche es erneut.'],
+        '503' => ['title' => 'Gleich zurück', 'text' => 'Der Dienst ist kurz nicht erreichbar. Versuche es in einigen Minuten erneut.'],
+        '4xx' => ['title' => 'Anfrage nicht ausgeführt', 'text' => 'Diese Anfrage konnte nicht bearbeitet werden.'],
+        '5xx' => ['title' => 'Serverproblem', 'text' => 'Der Server antwortet nicht richtig. Bitte versuche es später erneut.'],
+    ],
+    'actions' => [
+        'back' => 'Zurück',
+        'reload' => 'Seite neu laden',
+        'switch_account' => 'Mit anderem Konto anmelden',
+        'sign_in' => 'Anmelden',
+    ],
+    'offline' => 'Du bist offline. Prüfe deine Verbindung.',
 ];

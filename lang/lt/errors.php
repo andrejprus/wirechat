@@ -79,4 +79,22 @@ return [
     'cannot_message_yourself' => 'Negalite rašyti sau.',
     'invite_inactive_hint' => 'Paprašykite siuntėjo naujos nuorodos.',
     'invite_inactive_home' => 'Į mano pokalbius',
+    'pages' => [
+        '401' => ['title' => 'Prisijunkite, kad tęstumėte', 'text' => 'Seansas baigėsi arba dar neprisijungėte.'],
+        '403' => ['title' => 'Nėra prieigos', 'text' => 'Šis pokalbis ar puslapis nepasiekiamas arba jūsų paskyra negali jo atverti.'],
+        '404' => ['title' => 'Čia nieko nėra', 'text' => 'Šio pokalbio ar puslapio nėra arba jis nebepasiekiamas.'],
+        '419' => ['title' => 'Puslapio galiojimas baigėsi', 'text' => 'Puslapis buvo atvertas per ilgai. Įkelkite jį iš naujo ir bandykite dar kartą.'],
+        '429' => ['title' => 'Per daug užklausų', 'text' => 'Šiek tiek palaukite ir bandykite dar kartą.'],
+        '500' => ['title' => 'Kažkas nepavyko', 'text' => 'Serveriui nepavyko įvykdyti užklausos. Bandykite dar kartą.'],
+        '503' => ['title' => 'Netrukus grįšime', 'text' => 'Paslauga trumpam nepasiekiama. Bandykite po kelių minučių.'],
+        '4xx' => ['title' => 'Užklausa neįvykdyta', 'text' => 'Šios užklausos nepavyko apdoroti.'],
+        '5xx' => ['title' => 'Serverio problema', 'text' => 'Serveris neatsako kaip turėtų. Bandykite vėliau.'],
+    ],
+    'actions' => [
+        'back' => 'Atgal',
+        'reload' => 'Įkelti iš naujo',
+        'switch_account' => 'Prisijungti kita paskyra',
+        'sign_in' => 'Prisijungti',
+    ],
+    'offline' => 'Nėra interneto ryšio. Patikrinkite ryšį.',
 ];
