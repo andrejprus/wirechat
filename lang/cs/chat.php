@@ -863,4 +863,11 @@ return [
         'file_name' => 'Hledat podle názvu souboru',
         'hint' => 'Pište a hledejte ve zprávách',
     ],
+
+    'calendar' => [
+        'choose_month' => 'Vybrat měsíc a rok',
+        'previous_year' => 'Předchozí rok',
+        'next_year' => 'Další rok',
+        'clear' => 'Vymazat datum',
+    ],
 ];

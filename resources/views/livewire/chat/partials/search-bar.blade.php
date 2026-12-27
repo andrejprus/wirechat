@@ -50,23 +50,10 @@
             </ul>
         </div>
 
-        <div x-show="calendar" x-cloak dusk="search-calendar" class="mx-auto mt-2 w-full max-w-xs">
-            <div class="flex items-center justify-between">
-                <button type="button" x-on:click="turn(-1)" aria-label="{{ __('wirechat::chat.search.previous_month') }}" class="grid size-10 cursor-pointer place-items-center rounded-full hover:bg-zinc-100 dark:text-white dark:hover:bg-zinc-800">&#8249;</button>
-                <span class="text-sm font-semibold capitalize dark:text-white" x-text="monthLabel" dusk="search-month"></span>
-                <button type="button" x-on:click="turn(1)" aria-label="{{ __('wirechat::chat.search.next_month') }}" class="grid size-10 cursor-pointer place-items-center rounded-full hover:bg-zinc-100 dark:text-white dark:hover:bg-zinc-800">&#8250;</button>
-            </div>
-            <div class="grid grid-cols-7 text-center text-xs text-zinc-500 dark:text-zinc-400">
-                <template x-for="(name, index) in weekdays" :key="index"><span x-text="name"></span></template>
-            </div>
-            <div class="grid grid-cols-7 text-center text-sm">
-                <template x-for="(cell, index) in grid" :key="index">
-                    <span class="grid h-9 place-items-center">
-                        <button type="button" x-show="cell" x-text="cell?.day" x-bind:disabled="!cell?.active" x-on:click="goTo(cell.date)" x-bind:data-date="cell?.date" dusk="search-day"
-                            class="size-9 cursor-pointer rounded-full font-semibold text-zinc-900 hover:bg-zinc-100 disabled:cursor-default disabled:font-normal disabled:text-zinc-400 disabled:hover:bg-transparent dark:text-white dark:hover:bg-zinc-800 dark:disabled:text-zinc-600"></button>
-                    </span>
-                </template>
-            </div>
+        {{-- The events are heard here, outside the calendar, so that `$root` in their handlers is the search. --}}
+        <div x-show="calendar" x-cloak dusk="search-calendar" class="mt-2 flex justify-center"
+            x-on:wc-calendar-month="showMonth($event.detail.month)" x-on:wc-calendar-pick="goTo($event.detail.date)">
+            <x-wirechat::calendar x-effect="sync({ month, picked: date, days, max: today })" />
         </div>
     </div>
     <div x-cloak x-show="open && listed" dusk="search-results" class="absolute inset-x-0 top-full max-h-[50vh] overflow-y-auto border-b border-zinc-200 bg-white p-1 wc-shadow-raised dark:border-zinc-700 dark:bg-zinc-900">

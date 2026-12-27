@@ -3,6 +3,7 @@ import { register } from './wirechat/alpine';
 import { wirechatAccess } from './wirechat/access';
 import { wirechatActions } from './wirechat/actions';
 import { wirechatAvatar } from './wirechat/avatar';
+import { wirechatCalendar } from './wirechat/calendar';
 import { wirechatChat } from './wirechat/chat';
 import { wirechatChats } from './wirechat/chats';
 import { wirechatAttachments, wirechatComposer, wirechatDraft, wirechatEditor } from './wirechat/composer';
@@ -40,6 +41,7 @@ register({
     wirechatAccess,
     wirechatActions,
     wirechatAvatar,
+    wirechatCalendar,
     wirechatChat,
     wirechatChats,
     wirechatHistory,

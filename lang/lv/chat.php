@@ -863,4 +863,11 @@ return [
         'file_name' => 'Meklēt pēc faila nosaukuma',
         'hint' => 'Rakstiet, lai meklētu ziņas',
     ],
+
+    'calendar' => [
+        'choose_month' => 'Izvēlēties mēnesi un gadu',
+        'previous_year' => 'Iepriekšējais gads',
+        'next_year' => 'Nākamais gads',
+        'clear' => 'Notīrīt datumu',
+    ],
 ];

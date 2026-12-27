@@ -891,4 +891,11 @@ return [
         'file_name' => 'Rechercher par nom de fichier',
         'hint' => 'Saisissez pour chercher dans vos messages',
     ],
+
+    'calendar' => [
+        'choose_month' => 'Choisir le mois et l’année',
+        'previous_year' => 'Année précédente',
+        'next_year' => 'Année suivante',
+        'clear' => 'Effacer la date',
+    ],
 ];

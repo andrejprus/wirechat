@@ -882,4 +882,11 @@ return [
         'file_name' => 'Cari nama berkas',
         'hint' => 'Ketik untuk mencari pesan',
     ],
+
+    'calendar' => [
+        'choose_month' => 'Pilih bulan dan tahun',
+        'previous_year' => 'Tahun sebelumnya',
+        'next_year' => 'Tahun berikutnya',
+        'clear' => 'Hapus tanggal',
+    ],
 ];

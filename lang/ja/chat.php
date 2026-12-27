@@ -882,4 +882,11 @@ return [
         'file_name' => 'ファイル名で検索',
         'hint' => '入力してメッセージを検索',
     ],
+
+    'calendar' => [
+        'choose_month' => '年と月を選択',
+        'previous_year' => '前の年',
+        'next_year' => '次の年',
+        'clear' => '日付をクリア',
+    ],
 ];

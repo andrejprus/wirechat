@@ -32,17 +32,12 @@ interface Sender {
     avatar: string | null;
 }
 
-interface Day {
-    day: number;
-    date: string;
-    active: boolean;
-}
-
 const JUMP = 'wirechat-jump';
 
 const zone = () => Intl.DateTimeFormat().resolvedOptions().timeZone;
 const pad = (value: number) => String(value).padStart(2, '0');
 const monthOf = (at: Date) => at.getFullYear() + '-' + pad(at.getMonth() + 1);
+const localDay = (at: Date) => monthOf(at) + '-' + pad(at.getDate());
 
 async function ask<T>(url: string, params: Record<string, Id | null | undefined>, signal: AbortSignal): Promise<T> {
     const query = new URLSearchParams({ timezone: zone() });
@@ -254,33 +249,12 @@ export function wirechatSearch() {
                 // The days stay disabled.
             }
         },
-        turn(delta: number) {
-            const [year, month] = this.month.split('-').map(Number);
-            this.month = monthOf(new Date(year!, month! - 1 + delta, 1));
+        showMonth(month: string) {
+            this.month = month;
             void this.loadDays();
         },
-        get monthLabel(): string {
-            const [year, month] = this.month.split('-').map(Number);
-
-            return new Date(year!, month! - 1, 1).toLocaleDateString(document.documentElement.lang || undefined, { month: 'long', year: 'numeric' });
-        },
-        get weekdays(): string[] {
-            // 2024-01-01 was a Monday.
-            return Array.from({ length: 7 }, (_, day) => new Date(2024, 0, 1 + day).toLocaleDateString(document.documentElement.lang || undefined, { weekday: 'narrow' }));
-        },
-        get grid(): (Day | null)[] {
-            const [year, month] = this.month.split('-').map(Number);
-            const blanks = (new Date(year!, month! - 1, 1).getDay() + 6) % 7;
-            const count = new Date(year!, month!, 0).getDate();
-
-            return [
-                ...Array<null>(blanks).fill(null),
-                ...Array.from({ length: count }, (_, index) => {
-                    const date = this.month + '-' + pad(index + 1);
-
-                    return { day: index + 1, date, active: this.days.includes(date) };
-                }),
-            ];
+        get today(): string {
+            return localDay(new Date());
         },
         clearDate() {
             this.date = '';
@@ -312,6 +286,7 @@ export function wirechatGlobalSearch() {
         q: '',
         type: '',
         date: '',
+        calendar: false,
         items: [] as Found[],
         more: false,
         next: null as number | null,
@@ -322,6 +297,17 @@ export function wirechatGlobalSearch() {
             clearTimeout(timer);
             results.stop();
             release?.();
+        },
+        pickDate(date: string) {
+            this.date = date;
+            this.calendar = false;
+            void this.run();
+        },
+        get today(): string {
+            return localDay(new Date());
+        },
+        get dateLabel(): string {
+            return this.date ? new Date(this.date + 'T00:00').toLocaleDateString(document.documentElement.lang || undefined, { dateStyle: 'medium' }) : '';
         },
         // Only the button of this list: a page can hold a full list and a widget.
         requested(event: CustomEvent<{ q: string }>) {

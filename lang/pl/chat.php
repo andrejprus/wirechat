@@ -863,4 +863,11 @@ return [
         'file_name' => 'Szukaj po nazwie pliku',
         'hint' => 'Pisz, aby przeszukać wiadomości',
     ],
+
+    'calendar' => [
+        'choose_month' => 'Wybierz miesiąc i rok',
+        'previous_year' => 'Poprzedni rok',
+        'next_year' => 'Następny rok',
+        'clear' => 'Wyczyść datę',
+    ],
 ];

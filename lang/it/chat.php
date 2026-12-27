@@ -873,4 +873,11 @@ return [
         'file_name' => 'Cerca per nome file',
         'hint' => 'Scrivi per cercare nei messaggi',
     ],
+
+    'calendar' => [
+        'choose_month' => 'Scegli mese e anno',
+        'previous_year' => 'Anno precedente',
+        'next_year' => 'Anno successivo',
+        'clear' => 'Cancella data',
+    ],
 ];

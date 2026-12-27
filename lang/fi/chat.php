@@ -873,4 +873,11 @@ return [
         'file_name' => 'Hae tiedostonimellä',
         'hint' => 'Kirjoita hakeaksesi viesteistä',
     ],
+
+    'calendar' => [
+        'choose_month' => 'Valitse kuukausi ja vuosi',
+        'previous_year' => 'Edellinen vuosi',
+        'next_year' => 'Seuraava vuosi',
+        'clear' => 'Tyhjennä päivämäärä',
+    ],
 ];

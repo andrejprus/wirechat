@@ -914,4 +914,11 @@ return [
         'file_name' => 'Ieškoti pagal failo vardą',
         'hint' => 'Rašykite, kad rastumėte žinutes',
     ],
+
+    'calendar' => [
+        'choose_month' => 'Pasirinkti mėnesį ir metus',
+        'previous_year' => 'Ankstesni metai',
+        'next_year' => 'Kiti metai',
+        'clear' => 'Išvalyti datą',
+    ],
 ];

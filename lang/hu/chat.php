@@ -863,4 +863,11 @@ return [
         'file_name' => 'Keresés fájlnév szerint',
         'hint' => 'Írjon az üzenetek kereséséhez',
     ],
+
+    'calendar' => [
+        'choose_month' => 'Hónap és év választása',
+        'previous_year' => 'Előző év',
+        'next_year' => 'Következő év',
+        'clear' => 'Dátum törlése',
+    ],
 ];

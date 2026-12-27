@@ -873,4 +873,11 @@ return [
         'file_name' => 'Sök på filnamn',
         'hint' => 'Skriv för att söka i dina meddelanden',
     ],
+
+    'calendar' => [
+        'choose_month' => 'Välj månad och år',
+        'previous_year' => 'Föregående år',
+        'next_year' => 'Nästa år',
+        'clear' => 'Rensa datum',
+    ],
 ];

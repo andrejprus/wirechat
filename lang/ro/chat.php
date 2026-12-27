@@ -863,4 +863,11 @@ return [
         'file_name' => 'Caută după numele fișierului',
         'hint' => 'Scrie pentru a căuta în mesaje',
     ],
+
+    'calendar' => [
+        'choose_month' => 'Alege luna și anul',
+        'previous_year' => 'Anul anterior',
+        'next_year' => 'Anul următor',
+        'clear' => 'Șterge data',
+    ],
 ];

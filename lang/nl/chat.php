@@ -873,4 +873,11 @@ return [
         'file_name' => 'Zoek op bestandsnaam',
         'hint' => 'Typ om je berichten te doorzoeken',
     ],
+
+    'calendar' => [
+        'choose_month' => 'Maand en jaar kiezen',
+        'previous_year' => 'Vorig jaar',
+        'next_year' => 'Volgend jaar',
+        'clear' => 'Datum wissen',
+    ],
 ];

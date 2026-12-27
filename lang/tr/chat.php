@@ -900,4 +900,11 @@ return [
         'file_name' => 'Dosya adına göre ara',
         'hint' => 'Mesajlarınızda aramak için yazın',
     ],
+
+    'calendar' => [
+        'choose_month' => 'Ay ve yıl seç',
+        'previous_year' => 'Önceki yıl',
+        'next_year' => 'Sonraki yıl',
+        'clear' => 'Tarihi temizle',
+    ],
 ];

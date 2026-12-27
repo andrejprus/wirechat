@@ -12,10 +12,17 @@
                     <x-wirechat::icons.x class="size-5" />
                 </button>
             </div>
-            <label class="mt-2 flex items-center gap-2 text-xs text-zinc-600 dark:text-zinc-400">
-                {{ __('wirechat::chat.search.date') }}
-                <input type="date" x-model="date" x-on:change="run()" dusk="message-search-date" class="min-h-9 rounded-lg border border-zinc-200 bg-white px-2 text-base text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white dark:[color-scheme:dark]">
-            </label>
+            <div class="mt-2 flex items-center gap-1">
+                <button type="button" x-on:click="calendar = !calendar" x-bind:aria-expanded="calendar.toString()" dusk="message-search-date"
+                    class="min-h-9 cursor-pointer rounded-full border border-zinc-200 px-3 text-xs text-zinc-700 dark:border-zinc-700 dark:text-zinc-300">
+                    <span>{{ __('wirechat::chat.search.date') }}</span><span x-show="date" x-cloak x-text="': ' + dateLabel"></span>
+                </button>
+                <button type="button" x-show="date" x-cloak x-on:click="pickDate('')" dusk="message-search-date-clear" aria-label="{{ __('wirechat::chat.calendar.clear') }}"
+                    class="grid size-9 cursor-pointer place-items-center rounded-full hover:bg-zinc-100 dark:hover:bg-zinc-800">&times;</button>
+            </div>
+            <div x-show="calendar" x-cloak class="mt-2 flex justify-center" x-on:wc-calendar-pick="pickDate($event.detail.date)">
+                <x-wirechat::calendar x-effect="sync({ picked: date, max: today })" />
+            </div>
             <x-wirechat::search-types />
         </div>
         <div class="min-h-0 flex-1 overflow-y-auto p-1">

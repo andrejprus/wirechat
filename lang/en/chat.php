@@ -914,4 +914,11 @@ return [
         'file_name' => 'Search by file name',
         'hint' => 'Type to search your messages',
     ],
+
+    'calendar' => [
+        'choose_month' => 'Choose month and year',
+        'previous_year' => 'Previous year',
+        'next_year' => 'Next year',
+        'clear' => 'Clear date',
+    ],
 ];

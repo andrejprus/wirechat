@@ -914,4 +914,11 @@ return [
         'file_name' => 'Nach Dateinamen suchen',
         'hint' => 'Tippen, um Nachrichten zu durchsuchen',
     ],
+
+    'calendar' => [
+        'choose_month' => 'Monat und Jahr wählen',
+        'previous_year' => 'Voriges Jahr',
+        'next_year' => 'Nächstes Jahr',
+        'clear' => 'Datum löschen',
+    ],
 ];

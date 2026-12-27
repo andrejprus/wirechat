@@ -882,4 +882,11 @@ return [
         'file_name' => 'Tìm theo tên tệp',
         'hint' => 'Nhập để tìm trong tin nhắn',
     ],
+
+    'calendar' => [
+        'choose_month' => 'Chọn tháng và năm',
+        'previous_year' => 'Năm trước',
+        'next_year' => 'Năm sau',
+        'clear' => 'Xóa ngày',
+    ],
 ];

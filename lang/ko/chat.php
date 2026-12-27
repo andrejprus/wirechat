@@ -882,4 +882,11 @@ return [
         'file_name' => '파일 이름 검색',
         'hint' => '입력하여 메시지 검색',
     ],
+
+    'calendar' => [
+        'choose_month' => '월과 연도 선택',
+        'previous_year' => '이전 해',
+        'next_year' => '다음 해',
+        'clear' => '날짜 지우기',
+    ],
 ];
