@@ -5,7 +5,7 @@ const backgrounds = [
     'default', 'mint', 'sky', 'dusk', 'peach', 'aurora', 'sunrise', 'lagoon',
     'orchid', 'meadow', 'ember', 'glacier', 'sorbet', 'horizon', 'midnight', 'dots',
     'grid', 'waves', 'hexagons', 'triangles', 'chevrons', 'rings', 'diamonds', 'stripes',
-    'scales', 'bricks', 'crosses', 'linen', 'sage', 'mist', 'blush',
+    'scales', 'bricks', 'crosses', 'linen', 'sage', 'mist', 'blush', 'stars', 'arches', 'confetti', 'berry',
 ] as const;
 type Background = typeof backgrounds[number];
 type Preferences = { size: number; background: Background };

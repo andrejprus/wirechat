@@ -85,6 +85,10 @@ return [
             'sage' => 'Sage',
             'mist' => 'Kabut',
             'blush' => 'Rona Merah',
+            'stars' => 'Bintang',
+            'arches' => 'Lengkungan',
+            'confetti' => 'Konfeti',
+            'berry' => 'Beri',
         ],
     ],
     'photo' => [

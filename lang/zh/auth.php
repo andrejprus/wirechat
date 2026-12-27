@@ -85,6 +85,10 @@ return [
             'sage' => '鼠尾草',
             'mist' => '薄雾',
             'blush' => '腮红',
+            'stars' => '星星',
+            'arches' => '拱门',
+            'confetti' => '彩纸',
+            'berry' => '浆果',
         ],
     ],
     'photo' => [

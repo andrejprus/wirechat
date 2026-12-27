@@ -15,7 +15,16 @@ export function installAppearance() {
     let mode: Appearance = 'system';
 
     try { mode = valid(localStorage.getItem(key)); } catch {}
+    // The saved chat background colours the whole page, so it is set before the first paint too.
+    const applyBackground = () => {
+        if (!document.documentElement.hasAttribute('data-wirechat-appearance')) return;
+        try {
+            const saved = JSON.parse(localStorage.getItem('wirechat.chatAppearance') ?? 'null')?.background;
+            if (typeof saved === 'string' && /^[a-z]+$/.test(saved)) document.documentElement.dataset.wcChatBackground = saved;
+        } catch {}
+    };
     const apply = () => {
+        applyBackground();
         const dark = mode === 'dark' || (mode === 'system' && system.matches);
         document.documentElement.classList.toggle('dark', dark);
         document.documentElement.style.colorScheme = dark ? 'dark' : 'light';

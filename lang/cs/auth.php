@@ -85,6 +85,10 @@ return [
             'sage' => 'Šalvěj',
             'mist' => 'Mlha',
             'blush' => 'Ruměnec',
+            'stars' => 'Hvězdy',
+            'arches' => 'Oblouky',
+            'confetti' => 'Konfety',
+            'berry' => 'Lesní plody',
         ],
     ],
     'photo' => [

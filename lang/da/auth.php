@@ -85,6 +85,10 @@ return [
             'sage' => 'Salvie',
             'mist' => 'Dis',
             'blush' => 'Rødme',
+            'stars' => 'Stjerner',
+            'arches' => 'Buer',
+            'confetti' => 'Konfetti',
+            'berry' => 'Bær',
         ],
     ],
     'photo' => [

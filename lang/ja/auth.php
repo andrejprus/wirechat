@@ -85,6 +85,10 @@ return [
             'sage' => 'セージ',
             'mist' => '霧',
             'blush' => 'ほほ紅',
+            'stars' => '星',
+            'arches' => 'アーチ',
+            'confetti' => '紙吹雪',
+            'berry' => 'ベリー',
         ],
     ],
     'photo' => [

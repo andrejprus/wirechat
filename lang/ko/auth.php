@@ -85,6 +85,10 @@ return [
             'sage' => '세이지',
             'mist' => '안개',
             'blush' => '홍조',
+            'stars' => '별',
+            'arches' => '아치',
+            'confetti' => '색종이',
+            'berry' => '베리',
         ],
     ],
     'photo' => [

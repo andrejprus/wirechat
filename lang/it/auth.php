@@ -85,6 +85,10 @@ return [
             'sage' => 'Salvia',
             'mist' => 'Foschia',
             'blush' => 'Rossore',
+            'stars' => 'Stelle',
+            'arches' => 'Archi',
+            'confetti' => 'Coriandoli',
+            'berry' => 'Frutti di bosco',
         ],
     ],
     'photo' => [

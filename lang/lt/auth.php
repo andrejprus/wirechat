@@ -85,6 +85,10 @@ return [
             'sage' => 'Šalavijas',
             'mist' => 'Migla',
             'blush' => 'Raudonis',
+            'stars' => 'Žvaigždės',
+            'arches' => 'Arkos',
+            'confetti' => 'Konfeti',
+            'berry' => 'Uogos',
         ],
     ],
     'photo' => [

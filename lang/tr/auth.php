@@ -85,6 +85,10 @@ return [
             'sage' => 'Adaçayı',
             'mist' => 'Sis',
             'blush' => 'Allık',
+            'stars' => 'Yıldızlar',
+            'arches' => 'Kemerler',
+            'confetti' => 'Konfeti',
+            'berry' => 'Orman Meyvesi',
         ],
     ],
     'photo' => [

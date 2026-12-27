@@ -85,6 +85,10 @@ return [
             'sage' => 'Xô thơm',
             'mist' => 'Sương mù',
             'blush' => 'Ửng hồng',
+            'stars' => 'Ngôi sao',
+            'arches' => 'Mái vòm',
+            'confetti' => 'Hoa giấy',
+            'berry' => 'Quả mọng',
         ],
     ],
     'photo' => [

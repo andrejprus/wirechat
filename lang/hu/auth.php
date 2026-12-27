@@ -85,6 +85,10 @@ return [
             'sage' => 'Zsálya',
             'mist' => 'Köd',
             'blush' => 'Pír',
+            'stars' => 'Csillagok',
+            'arches' => 'Boltívek',
+            'confetti' => 'Konfetti',
+            'berry' => 'Bogyós gyümölcs',
         ],
     ],
     'photo' => [

@@ -1,6 +1,6 @@
 <div wire:ignore class="flex flex-col items-center gap-1 pt-1.5 text-center" role="group" aria-label="{{ __('app::auth.photo.label') }}">
     <div x-bind:hidden="editing" class="relative">
-        <div class="relative grid size-24 place-items-center overflow-hidden rounded-full bg-linear-to-br from-sky-400 to-blue-600 text-3xl font-semibold text-white" aria-hidden="true">
+        <div class="relative grid size-24 place-items-center overflow-hidden rounded-full bg-linear-to-br from-primary-400 to-primary-600 text-3xl font-semibold text-white" aria-hidden="true">
             {{ $initials }}
             @if ($photoUrl)
                 <img x-bind:hidden="removing" x-on:error="$el.hidden = true" src="{{ $photoUrl }}" alt=""

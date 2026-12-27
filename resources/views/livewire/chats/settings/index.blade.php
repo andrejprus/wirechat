@@ -27,7 +27,7 @@
     <div class="wc-settings-body" x-ref="settingsBody">
         <div x-show="!term" class="wc-settings-profile flex flex-col items-center gap-2 pt-3 pb-4 text-center">
             <div class="relative shrink-0">
-                <div class="wc-settings-picture relative grid size-20 place-items-center overflow-hidden rounded-full bg-linear-to-br from-sky-400 to-blue-600 text-[28px] font-semibold text-white" aria-hidden="true">
+                <div class="wc-settings-picture relative grid size-20 place-items-center overflow-hidden rounded-full bg-linear-to-br from-primary-400 to-primary-600 text-[28px] font-semibold text-white" aria-hidden="true">
                     {{ $initials }}
                     @if (filled($profileAvatar))
                         <img wire:key="wc-settings-avatar-{{ md5((string) $profileAvatar) }}" src="{{ $profileAvatar }}"
