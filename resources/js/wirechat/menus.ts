@@ -38,6 +38,12 @@ export function wirechatDropdown() {
         focusTrigger() {
             this.$refs.trigger?.querySelector<HTMLElement>('button, a[href], [tabindex]')?.focus({ preventScroll: true });
         },
+        toggle() {
+            this.open = !this.open;
+            // WebKit does not focus a clicked button. Escape has to start inside the
+            // dropdown, or the widget around it takes the key and closes the chat.
+            if (this.open) this.focusTrigger();
+        },
         escapeDropdown(event: KeyboardEvent) {
             if (!this.open) return;
             this.open = false;

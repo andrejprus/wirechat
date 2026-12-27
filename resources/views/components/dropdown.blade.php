@@ -6,7 +6,7 @@
     @once
         @include('wirechat::livewire.scripts')
     @endonce
-    <div x-ref="trigger" {{ $trigger->attributes->class('flex items-center justify-center') }} @click="open = ! open">
+    <div x-ref="trigger" {{ $trigger->attributes->class('flex items-center justify-center') }} @click="toggle()">
         {{ $trigger }}
     </div>
 
