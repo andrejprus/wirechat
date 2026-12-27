@@ -24,7 +24,6 @@ return [
     'too_many' => 'Paling banyak :max minat.',
     'too_long' => 'Setiap minat paling panjang :max karakter.',
     'own_value' => 'Anda dapat mengetik nilai sendiri',
-    'attribution' => 'Nama kota: GeoNames, CC BY 4.0',
     'section_account' => 'Akun',
     'section_about' => 'Tentang Anda',
     'section_location' => 'Lokasi',

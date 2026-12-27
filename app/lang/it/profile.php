@@ -24,7 +24,6 @@ return [
     'too_many' => 'Non più di :max interessi.',
     'too_long' => 'Ogni interesse può avere al massimo :max caratteri.',
     'own_value' => 'Puoi scrivere un valore tuo',
-    'attribution' => 'Nomi delle città: GeoNames, CC BY 4.0',
     'section_account' => 'Account',
     'section_about' => 'Su di te',
     'section_location' => 'Posizione',

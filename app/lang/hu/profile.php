@@ -24,7 +24,6 @@ return [
     'too_many' => 'Legfeljebb :max érdeklődési kör.',
     'too_long' => 'Egy érdeklődési kör legfeljebb :max karakter lehet.',
     'own_value' => 'Saját értéket is megadhat',
-    'attribution' => 'Városnevek: GeoNames, CC BY 4.0',
     'section_account' => 'Fiók',
     'section_about' => 'Rólad',
     'section_location' => 'Hely',

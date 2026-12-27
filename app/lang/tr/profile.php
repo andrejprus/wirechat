@@ -24,7 +24,6 @@ return [
     'too_many' => 'En fazla :max ilgi alanı.',
     'too_long' => 'Her ilgi alanı en fazla :max karakter olabilir.',
     'own_value' => 'Kendi değerinizi yazabilirsiniz',
-    'attribution' => 'Şehir adları: GeoNames, CC BY 4.0',
     'section_account' => 'Hesap',
     'section_about' => 'Hakkınızda',
     'section_location' => 'Konum',

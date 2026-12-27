@@ -24,7 +24,6 @@ return [
     'too_many' => 'Không quá :max sở thích.',
     'too_long' => 'Mỗi sở thích tối đa :max ký tự.',
     'own_value' => 'Bạn có thể tự nhập giá trị',
-    'attribution' => 'Tên thành phố: GeoNames, CC BY 4.0',
     'section_account' => 'Tài khoản',
     'section_about' => 'Giới thiệu',
     'section_location' => 'Vị trí',

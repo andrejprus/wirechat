@@ -24,7 +24,6 @@ return [
     'too_many' => '관심사는 최대 :max개입니다.',
     'too_long' => '관심사 하나는 최대 :max자입니다.',
     'own_value' => '직접 입력할 수도 있습니다',
-    'attribution' => '도시 이름: GeoNames, CC BY 4.0',
     'section_account' => '계정',
     'section_about' => '소개',
     'section_location' => '위치',

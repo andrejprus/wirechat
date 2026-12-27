@@ -24,7 +24,6 @@ return [
     'too_many' => 'Ne daugiau kaip :max pomėgių.',
     'too_long' => 'Vieną pomėgį sudaro ne daugiau kaip :max ženklų.',
     'own_value' => 'Galite įrašyti savo reikšmę',
-    'attribution' => 'Miestų pavadinimai: GeoNames, CC BY 4.0',
     'section_account' => 'Paskyra',
     'section_about' => 'Apie jus',
     'section_location' => 'Vietovė',

@@ -24,7 +24,6 @@ return [
     'too_many' => 'Niet meer dan :max interesses.',
     'too_long' => 'Elke interesse mag hoogstens :max tekens hebben.',
     'own_value' => 'Je kunt ook zelf iets invullen',
-    'attribution' => 'Plaatsnamen: GeoNames, CC BY 4.0',
     'section_account' => 'Account',
     'section_about' => 'Over jou',
     'section_location' => 'Locatie',

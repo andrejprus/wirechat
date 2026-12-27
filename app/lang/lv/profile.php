@@ -24,7 +24,6 @@ return [
     'too_many' => 'Ne vairāk kā :max intereses.',
     'too_long' => 'Vienā interesē ne vairāk kā :max rakstzīmes.',
     'own_value' => 'Varat ierakstīt savu vērtību',
-    'attribution' => 'Pilsētu nosaukumi: GeoNames, CC BY 4.0',
     'section_account' => 'Konts',
     'section_about' => 'Par jums',
     'section_location' => 'Atrašanās vieta',

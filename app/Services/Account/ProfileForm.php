@@ -118,8 +118,7 @@ final class ProfileForm
         ];
 
         if (isset(self::PICKERS[$name])) {
-            return [...$field, 'type' => 'picker', 'picker' => self::picker($name, $value, $uid),
-                'hint' => $name === 'city' ? __('account::profile.attribution') : null];
+            return [...$field, 'type' => 'picker', 'picker' => self::picker($name, $value, $uid)];
         }
 
         if ($name === 'username') {

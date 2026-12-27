@@ -24,7 +24,6 @@ return [
     'too_many' => 'Не більше :max інтересів.',
     'too_long' => 'Кожен інтерес — не довший за :max символів.',
     'own_value' => 'Можна ввести власне значення',
-    'attribution' => 'Назви міст: GeoNames, CC BY 4.0',
     'section_account' => 'Обліковий запис',
     'section_about' => 'Про вас',
     'section_location' => 'Місцеперебування',

@@ -24,7 +24,6 @@ return [
     'too_many' => 'Не больше :max интересов.',
     'too_long' => 'Каждый интерес — не длиннее :max символов.',
     'own_value' => 'Можно ввести своё значение',
-    'attribution' => 'Названия городов: GeoNames, CC BY 4.0',
     'section_account' => 'Аккаунт',
     'section_about' => 'О вас',
     'section_location' => 'Местоположение',

@@ -24,7 +24,6 @@ return [
     'too_many' => '兴趣最多 :max 个。',
     'too_long' => '每个兴趣最多 :max 个字符。',
     'own_value' => '也可以自行输入',
-    'attribution' => '城市名称：GeoNames，CC BY 4.0',
     'section_account' => '账户',
     'section_about' => '关于你',
     'section_location' => '所在地',

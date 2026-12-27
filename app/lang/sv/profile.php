@@ -24,7 +24,6 @@ return [
     'too_many' => 'Högst :max intressen.',
     'too_long' => 'Varje intresse får ha högst :max tecken.',
     'own_value' => 'Du kan skriva ett eget värde',
-    'attribution' => 'Ortnamn: GeoNames, CC BY 4.0',
     'section_account' => 'Konto',
     'section_about' => 'Om dig',
     'section_location' => 'Plats',

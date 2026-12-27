@@ -24,7 +24,6 @@ return [
     'too_many' => 'Højst :max interesser.',
     'too_long' => 'Hver interesse må højst have :max tegn.',
     'own_value' => 'Du kan skrive din egen værdi',
-    'attribution' => 'Bynavne: GeoNames, CC BY 4.0',
     'section_account' => 'Konto',
     'section_about' => 'Om dig',
     'section_location' => 'Placering',

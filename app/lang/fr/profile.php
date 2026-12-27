@@ -24,7 +24,6 @@ return [
     'too_many' => 'Pas plus de :max centres d’intérêt.',
     'too_long' => 'Chaque centre d’intérêt ne peut dépasser :max caractères.',
     'own_value' => 'Vous pouvez saisir votre propre valeur',
-    'attribution' => 'Noms des villes : GeoNames, CC BY 4.0',
     'section_account' => 'Compte',
     'section_about' => 'À propos de vous',
     'section_location' => 'Lieu',

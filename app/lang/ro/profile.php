@@ -24,7 +24,6 @@ return [
     'too_many' => 'Cel mult :max interese.',
     'too_long' => 'Fiecare interes poate avea cel mult :max caractere.',
     'own_value' => 'Puteți scrie propria valoare',
-    'attribution' => 'Numele orașelor: GeoNames, CC BY 4.0',
     'section_account' => 'Cont',
     'section_about' => 'Despre tine',
     'section_location' => 'Locație',

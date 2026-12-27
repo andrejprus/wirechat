@@ -24,7 +24,6 @@ return [
     'too_many' => 'अधिकतम :max रुचियाँ।',
     'too_long' => 'हर रुचि में अधिकतम :max अक्षर हो सकते हैं।',
     'own_value' => 'आप अपना मान लिख सकते हैं',
-    'attribution' => 'शहरों के नाम: GeoNames, CC BY 4.0',
     'section_account' => 'खाता',
     'section_about' => 'आपके बारे में',
     'section_location' => 'स्थान',

@@ -24,7 +24,6 @@ return [
     'too_many' => 'Nejvýše :max zájmů.',
     'too_long' => 'Každý zájem může mít nejvýše :max znaků.',
     'own_value' => 'Můžete napsat vlastní hodnotu',
-    'attribution' => 'Názvy měst: GeoNames, CC BY 4.0',
     'section_account' => 'Účet',
     'section_about' => 'O vás',
     'section_location' => 'Poloha',

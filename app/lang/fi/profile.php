@@ -24,7 +24,6 @@ return [
     'too_many' => 'Enintään :max kiinnostuksen kohdetta.',
     'too_long' => 'Kussakin saa olla enintään :max merkkiä.',
     'own_value' => 'Voit kirjoittaa oman arvon',
-    'attribution' => 'Kaupunkien nimet: GeoNames, CC BY 4.0',
     'section_account' => 'Tili',
     'section_about' => 'Tietoa sinusta',
     'section_location' => 'Sijainti',
