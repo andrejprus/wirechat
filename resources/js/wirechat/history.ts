@@ -1,5 +1,6 @@
 import { markQuote, selectedQuote, type Selected } from './quote-selection';
 import { component, type Id, type Stop } from './alpine';
+import { fadeIn } from './fade';
 import { historyViewport, type MorphWire } from './history-viewport';
 import { localizeChatTimes } from './local-time';
 import { messageGestures } from './message-menu';
@@ -186,6 +187,12 @@ export function wirechatHistory(el: HTMLElement, $wire: HistoryWire) {
                         // after the replacement still cancels following the end.
                         if (this.followBottom && !$wire.canLoadNewer && renderedTail !== $wire.newerId) {
                             this.lastScrollTop = el.scrollTop;
+                        }
+                        // A message that has just arrived at the end fades in. Rows that
+                        // paging or a jump brings in appear as they are.
+                        if (renderedTail != null && $wire.newerId != null && renderedTail !== $wire.newerId
+                            && $wire.anchorId == null && !$wire.canLoadNewer) {
+                            fadeIn(el.querySelector?.(`[data-message-id="${$wire.newerId}"]`));
                         }
                         renderedTail = $wire.newerId;
                         this.observePrependedMessageResizes();

@@ -22,7 +22,7 @@
     x-show="popoverOpen"
 
     @click.away="popoverOpen = false"
-    class=" min-w-[13rem]  max-w-fit " 
+    class="wc-fade-in min-w-[13rem] max-w-fit"
     x-cloak
     @click="closePopover($event)">
     <div 

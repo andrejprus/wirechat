@@ -16,10 +16,10 @@
                 tabindex="-1" @wc-open-message-menu="openMessageMenu($event)"
             @endif
             x-anchor="$refs.button"
-            x-transition:enter="motion-safe:transition motion-safe:ease-out motion-safe:duration-200"
+            x-transition:enter="wc-enter"
             x-transition:enter-start="motion-safe:opacity-0 motion-safe:scale-95"
             x-transition:enter-end="motion-safe:opacity-100 motion-safe:scale-100"
-            x-transition:leave="motion-safe:transition motion-safe:ease-in motion-safe:duration-75"
+            x-transition:leave="wc-leave"
             x-transition:leave-start="motion-safe:opacity-100 motion-safe:scale-100"
             x-transition:leave-end="motion-safe:opacity-0 motion-safe:scale-95"
 

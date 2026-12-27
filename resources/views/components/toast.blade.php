@@ -8,12 +8,12 @@
     @focusin="hold('focus', true)"
     @focusout="hold('focus', false)"
     x-show="bannerVisible"
-    x-transition:enter="transition ease-out duration-500"
-    x-transition:enter-start="-translate-y-10"
-    x-transition:enter-end="translate-y-0"
-    x-transition:leave="transition ease-in duration-300"
-    x-transition:leave-start="translate-y-0"
-    x-transition:leave-end="-translate-y-10"
+    x-transition:enter="wc-enter"
+    x-transition:enter-start="opacity-0 motion-safe:-translate-y-10"
+    x-transition:enter-end="opacity-100 translate-y-0"
+    x-transition:leave="wc-leave"
+    x-transition:leave-start="opacity-100 translate-y-0"
+    x-transition:leave-end="opacity-0 motion-safe:-translate-y-10"
    
     
     class="wc-gradient-surface fixed sm:top-2 top-0 z-[100] inset-x-0 sm:max-w-md mx-auto sm:ml-auto w-full h-auto py-2.5 mr-2 duration-300 ease-out bg-white dark:bg-zinc-900 shadow-md sm:border border-zinc-200 dark:border-zinc-700 rounded-md text-zinc-900 dark:text-zinc-100" x-cloak>

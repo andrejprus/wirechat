@@ -1567,6 +1567,52 @@ header[dusk="header"] {
     @apply text-white;
 }
 
+/*
+ * One fade for whatever appears: screens, panes, dialogs, menus, tabs, new messages and rows.
+ * The animation is opacity only, so nothing moves, a scroll position stays and a control works
+ * the moment it is there. An animation starts again when an element leaves "display: none".
+ */
+:root {
+    --wc-fade: 180ms;
+    --wc-fade-out: 150ms;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .wc-fade-in,
+    .wc-welcome,
+    .wc-settings-page,
+    [data-wc-chat-root],
+    [data-app-auth],
+    [role='tooltip'],
+    [role='tabpanel']:not([hidden]) {
+        animation: wc-fade var(--wc-fade) ease-out;
+    }
+}
+
+@keyframes wc-fade {
+    from { opacity: 0; }
+}
+
+/* What x-transition:enter and x-transition:leave of dialogs, drawers, menus and toasts run on. */
+.wc-enter,
+.wc-leave {
+    transition-property: opacity, transform, translate, scale;
+    transition-duration: var(--wc-fade);
+    transition-timing-function: ease-out;
+}
+
+.wc-leave {
+    transition-duration: var(--wc-fade-out);
+    transition-timing-function: ease-in;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .wc-enter,
+    .wc-leave {
+        transition: none;
+    }
+}
+
 /* Picking messages to forward. */
 [data-wc-selecting] [data-message-token] {
     @apply cursor-pointer select-none;

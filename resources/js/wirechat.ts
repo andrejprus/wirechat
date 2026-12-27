@@ -1,5 +1,6 @@
 import { installAppearance } from './appearance';
 import { register } from './wirechat/alpine';
+import { fadeLoadedMedia } from './wirechat/fade';
 import { wirechatAccess } from './wirechat/access';
 import { wirechatActions } from './wirechat/actions';
 import { wirechatAvatar } from './wirechat/avatar';
@@ -42,6 +43,8 @@ import { ChatWidget, wirechatWidgetShell } from './wirechat/widget';
 if (typeof document !== 'undefined' && document.documentElement?.dataset?.wirechatAppearance !== undefined) {
     installAppearance();
 }
+
+fadeLoadedMedia();
 
 register({
     wirechatAccess,

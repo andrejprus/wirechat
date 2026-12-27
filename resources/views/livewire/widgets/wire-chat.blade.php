@@ -26,9 +26,9 @@
            style="contain:content;">
             <div
                 x-cloak
-                x-show="show" x-transition:enter="ease-out duration-100"
+                x-show="show" x-transition:enter="wc-enter"
                 x-transition:enter-start="opacity-0 -translate-x-full" x-transition:enter-end="opacity-100 translate-x-0"
-                x-transition:leave="ease-in duration-100 " x-transition:leave-start="opacity-100 translate-x-0"
+                x-transition:leave="wc-leave" x-transition:leave-start="opacity-100 translate-x-0"
                 x-transition:leave-end="opacity-0 -translate-x-full"
                 class="absolute inset-0" id="chatwidget-container-{{ $this->getId() }}">
                 @foreach($widgetComponents as $id => $component)

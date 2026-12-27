@@ -1,6 +1,7 @@
 import { component, type ChatEvent, type Id } from './alpine';
 import { panelAccess, type AccessWire } from './access';
 import { paintDrafts } from './draft';
+import { fadeNewRows } from './fade';
 
 interface Chats extends AccessWire {
     selectedConversationId: Id | null;
@@ -19,6 +20,7 @@ interface Anchor {
 
 export function wirechatChats(pendingId: Id | null, inviteToken: string | null, panel: string, widget: boolean) {
     let stopDrafts: (() => void) | undefined;
+    let stopFading: (() => void) | undefined;
     return component<Chats>()({
         ...panelAccess(),
         get selectedConversationId(): Id | null { return this.$wire.selectedConversationId },
@@ -35,6 +37,7 @@ export function wirechatChats(pendingId: Id | null, inviteToken: string | null, 
             const { wcPresenceScope: scope, wcDraftLabel: label } = this.$el.dataset ?? {};
             if (scope && label) stopDrafts = paintDrafts(this.$el, scope, label);
             this.keepScrollPosition();
+            stopFading = fadeNewRows(this.$el, 'li');
             if (pendingId != null) {
                 this.conversationTimer = setTimeout(() => {
                     this.$dispatch('open-chat', { conversation: pendingId });
@@ -55,6 +58,7 @@ export function wirechatChats(pendingId: Id | null, inviteToken: string | null, 
 
         destroy() {
             stopDrafts?.();
+            stopFading?.();
             this.stopAnchoring?.();
             clearTimeout(this.scrollTimer);
             clearTimeout(this.inviteTimer);
