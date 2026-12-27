@@ -1,3 +1,5 @@
+import { draftPrefix, privateEvent, purgedSince } from './private-storage';
+
 // Unsent text, kept in this browser only. The key names the panel, the viewer
 // (a hash of guard, participant type and id) and the conversation.
 
@@ -11,7 +13,7 @@ export interface Draft {
 
 export const draftEvent = 'wirechat:draft';
 
-export const draftKey = (scope: string, conversation: string) => `wirechat-draft:${scope}:${conversation}`;
+export const draftKey = (scope: string, conversation: string) => `${draftPrefix}${scope}:${conversation}`;
 
 export function readDraft(key: string): Draft | null {
     try {
@@ -46,13 +48,16 @@ export function keepDraft(key: string, input: HTMLTextAreaElement, wire: Wire) {
     let timer: ReturnType<typeof setTimeout> | undefined;
     let pending: string | undefined;
     let stopped = false;
+    const opened = Date.now();
+    // After a logout, leaving this page must not bring the text back.
+    const store = (value: Draft) => { if (!purgedSince(key, opened)) writeDraft(key, value); };
 
     const draft = (text: string): Draft => wire.mentionIds?.length ? { text, mentions: [...wire.mentionIds] } : { text };
     const save = () => {
         clearTimeout(timer);
         timer = undefined;
         // While a send is on its way, the stored text is the one being sent.
-        if (pending === undefined) writeDraft(key, draft(input.value));
+        if (pending === undefined) store(draft(input.value));
     };
     // Only what was typed here is written: an untouched composer keeps the stored draft.
     const flush = () => { if (timer !== undefined) save(); };
@@ -78,7 +83,7 @@ export function keepDraft(key: string, input: HTMLTextAreaElement, wire: Wire) {
                     return;
                 }
                 if (stopped) return;
-                writeDraft(key, arrived ? { text: '' } : { text: draft.text, ...(draft.mentions && { mentions: draft.mentions }) });
+                store(arrived ? { text: '' } : { text: draft.text, ...(draft.mentions && { mentions: draft.mentions }) });
                 if (arrived) return;
             }
             if (input.value || wire.body) return;
@@ -91,16 +96,16 @@ export function keepDraft(key: string, input: HTMLTextAreaElement, wire: Wire) {
             clearTimeout(timer);
             timer = undefined;
             pending = input.value;
-            writeDraft(key, { ...draft(pending), sent: Date.now() });
+            store({ ...draft(pending), sent: Date.now() });
         },
         /** After the response: an accepted text is forgotten, anything typed since stays. */
         settle(accepted: boolean) {
             const submitted = pending;
             if (submitted === undefined) return;
             pending = undefined;
-            if (!accepted) return writeDraft(key, draft(input.value || submitted));
+            if (!accepted) return store(draft(input.value || submitted));
             const next = wire.body ?? '';
-            writeDraft(key, draft(next === submitted ? '' : next));
+            store(draft(next === submitted ? '' : next));
         },
         stop() {
             flush();
@@ -126,12 +131,14 @@ export function paintDrafts(list: HTMLElement, scope: string, label: string) {
     const observer = new MutationObserver(paint);
     observer.observe(list, { childList: true, subtree: true });
     window.addEventListener(draftEvent, paint);
+    window.addEventListener(privateEvent, paint);
     window.addEventListener('storage', paint);
     paint();
 
     return () => {
         observer.disconnect();
         window.removeEventListener(draftEvent, paint);
+        window.removeEventListener(privateEvent, paint);
         window.removeEventListener('storage', paint);
     };
 }

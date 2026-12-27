@@ -1,4 +1,5 @@
 import { component, type Stop } from './alpine';
+import { purgeOtherViewers, purgePrivate } from './private-storage';
 
 export interface AccessWire {
     $el: HTMLElement;
@@ -31,6 +32,15 @@ export function panelAccess() {
                 if (root?.isConnected) root.remove();
             }
         },
+    });
+}
+
+// A sign-out form clears at once, also where no chat listens and also when
+// the logout leads to a page without this package.
+if (typeof document !== 'undefined') {
+    document.addEventListener('submit', event => {
+        if (!event.defaultPrevented && event.target instanceof HTMLFormElement
+            && event.target.hasAttribute('data-wc-sign-out')) purgePrivate();
     });
 }
 
@@ -118,6 +128,7 @@ function viewerChannel(panel: string) {
 }
 
 export function signalLogout(panel: string) {
+    purgePrivate(panel);
     const channel = viewerChannel(panel);
     if (channel) {
         channel.postMessage('signed-out');
@@ -139,7 +150,9 @@ function subscribe(panel: string, viewer: string): Stop {
     const channel = viewerChannel(panel);
     if (channel) {
         channel.onmessage = ({ data }) => {
-            if (typeof data === 'string' && data && data !== viewer) deny(panel, viewer, true);
+            if (typeof data !== 'string' || !data || data === viewer) return;
+            if (data === 'signed-out') purgePrivate(panel);
+            deny(panel, viewer, true);
         };
         channel.postMessage(viewer);
         return () => channel.close();
@@ -148,7 +161,9 @@ function subscribe(panel: string, viewer: string): Stop {
     // Storage can be blocked too. Require a server check on a cached visit.
     invalidateHistory();
     const logout = (event: StorageEvent) => {
-        if (event.key === `wirechat:logout:${panel}` && event.newValue === '1') deny(panel, viewer, true);
+        if (event.key !== `wirechat:logout:${panel}` || event.newValue !== '1') return;
+        purgePrivate(panel);
+        deny(panel, viewer, true);
     };
     window.addEventListener('storage', logout);
     return () => window.removeEventListener('storage', logout);
@@ -158,6 +173,7 @@ function watchViewer({ panel, wirechatViewer: viewer }: AccessWire) {
     if (!panel || !viewer) return;
 
     markPrivateVisit(panel, viewer);
+    purgeOtherViewers(panel, viewer);
     let entry = viewers.get(panel);
     if (!entry) {
         entry = { disconnect: subscribe(panel, viewer), owners: 0, viewer };
