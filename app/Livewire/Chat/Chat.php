@@ -1155,6 +1155,7 @@ class Chat extends Component
         $directory = Wirechat::storage()->attachmentsDirectory();
         $paths = [];
         $attachments = [];
+        $tiles = [];
 
         try {
             // Stage uploads before opening the database transaction.
@@ -1198,6 +1199,11 @@ class Chat extends Component
                     $meta = $meta->withRecording($recorded['kind'], $recorded['duration']);
                 }
 
+                if ($recorded === null && in_array($upload, $this->media, true)
+                    && (str_starts_with((string) $mimeType, 'image/') || str_starts_with((string) $mimeType, 'video/'))) {
+                    $tiles[] = count($attachments);
+                }
+
                 $attachments[] = [
                     'file_path' => $path,
                     'file_name' => $fileName,
@@ -1208,7 +1214,10 @@ class Chat extends Component
                 ];
             }
 
-            $messages = $connection->transaction(function () use ($messageModel, $attachments, $connection, $disk, $rememberSend, $recorded, &$paths) {
+            // Photos and videos sent together are shown as one album.
+            $album = count($tiles) > 1 ? ['album' => Str::random(16)] : [];
+
+            $messages = $connection->transaction(function () use ($messageModel, $attachments, $album, $tiles, $connection, $disk, $rememberSend, $recorded, &$paths) {
                 $connection->afterCommit(static function () use ($rememberSend, &$paths): void {
                     $paths = [];
                     $rememberSend?->__invoke();
@@ -1224,10 +1233,11 @@ class Chat extends Component
                 ];
 
                 foreach ($attachments as $index => $attachment) {
+                    $meta = ($index === 0 && ! $hasText ? $quote : []) + (in_array($index, $tiles, true) ? $album : []);
                     $message = $messageModel::create($attributes + [
                         'reply_id' => $index === 0 ? $this->replyMessage?->id : null,
                         'type' => MessageType::ATTACHMENT,
-                    ] + ($index === 0 && ! $hasText && $quote !== [] ? ['meta' => $quote] : []));
+                    ] + ($meta === [] ? [] : ['meta' => $meta]));
 
                     if (! $message->exists || ! $message->attachment()->create($attachment)->exists) {
                         throw new MessageWriteCancelled;

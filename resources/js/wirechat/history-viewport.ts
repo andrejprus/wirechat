@@ -261,7 +261,8 @@ export function historyViewport(el: HTMLElement, wire: MorphWire, position: Posi
         for (const [index, node] of nodes.entries()) {
             const row = rows[range.start + index];
             if (!row || row.id !== node.dataset.messageId) return;
-            row.height = outerHeight(node, gap);
+            // Zero means not measured. A row pulled up beside its album neighbour really has none.
+            row.height = outerHeight(node, gap) || Number.MIN_VALUE;
             sum += row.height;
             if (!index && node.previousElementSibling instanceof HTMLElement) {
                 separator = outerHeight(node.previousElementSibling, gap);

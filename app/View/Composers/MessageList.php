@@ -115,6 +115,10 @@ class MessageList extends Composer
             }
         }
 
+        foreach ($rows as $date => $dayRows) {
+            $rows[$date] = $this->arrangeAlbums($dayRows, (bool) $list['hidesAttachments']);
+        }
+
         if (count($links) > 1) {
             Message::preloadGroupInvitePreviews($links, $panel);
         }
@@ -132,6 +136,56 @@ class MessageList extends Composer
             'usesHistoryViewport' => $usesHistoryViewport,
             'replyPhotos' => ReplyPreview::images($parents, $conversation, $panel),
         ];
+    }
+
+    /**
+     * Places the photos and videos sent together: two beside each other, paired
+     * from the newest so that older pages move as few as possible. Every message
+     * keeps its own row; the second of a pair is pulled up beside the first.
+     *
+     * @param  list<array<string, mixed>>  $rows
+     * @return list<array<string, mixed>>
+     */
+    private function arrangeAlbums(array $rows, bool $hidden): array
+    {
+        $runs = [];
+        $run = 0;
+        $last = null;
+
+        foreach ($rows as $index => $row) {
+            $rows[$index]['album'] = null;
+            $message = $row['message'];
+            $attachment = $row['attachment'];
+            $album = $message->meta['album'] ?? null;
+
+            // Anything that adds height of its own keeps a message out of the grid.
+            $tile = is_string($album) && ! $hidden && $attachment && ! $row['parent'] && ! $row['forwardedFrom'] && blank($message->body)
+                && ! $attachment->isVideoMessage() && ! $attachment->isVoiceMessage()
+                && ($attachment->isImage() || $attachment->isVideo());
+            $key = $tile ? $album.'|'.$this->senderKey($message) : null;
+
+            if ($key !== null) {
+                $runs[$key === $last ? $run : ++$run][] = $index;
+            }
+            $last = $key;
+        }
+
+        foreach ($runs as $members) {
+            for ($i = count($members) - 1; $i >= 0; $i -= 2) {
+                $right = $members[$i];
+                // The divider would sit between the two.
+                if ($i === 0 || $rows[$right]['startsUnread']) {
+                    $rows[$right]['album'] = 'solo';
+                    $i++;
+
+                    continue;
+                }
+                $rows[$right]['album'] = 'right';
+                $rows[$members[$i - 1]]['album'] = 'left';
+            }
+        }
+
+        return $rows;
     }
 
     /**

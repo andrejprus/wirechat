@@ -98,6 +98,7 @@
                 'reuse' => $reuse,
                 'revision' => $revision,
                 'receipt' => $receipt,
+                'album' => $album,
             ])
                 @if ($reuse)
                     <template data-wc-history-reuse="{{ $message->id }}" data-wc-history-revision="{{ $revision }}"></template>
@@ -136,6 +137,7 @@
                 <div
                     @class(['flex gap-2', 'mt-2.5' => $startsRun, 'flex-wrap' => $startsUnread])
                     data-message-id="{{ $message->id }}"
+                    @if ($album) data-wc-album="{{ $album }}" @endif
                     @if ($revision) data-wc-history-revision="{{ $revision }}" @endif
                     @if ($hasMessageActions) data-message-token="{{ $encryptedId }}" @endif
                     id="{{ $this->wirechatElementId('message-'.$message->id) }}"
@@ -270,7 +272,7 @@
 
 
                             {{-- Body section --}}
-                            <div @class([
+                            <div data-wc-row-body @class([
                                 'flex gap-1 md:gap-4 group transition-transform ',
                                 'justify-end' => $belongsToAuth,
                             ])>
