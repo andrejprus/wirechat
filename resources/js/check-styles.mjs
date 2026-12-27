@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 import tailwindcss from '@tailwindcss/postcss';
 import postcss from 'postcss';
+import { compileStyles } from './build-styles.mjs';
 
 const root = new URL('../../', import.meta.url);
 const source = readFileSync(new URL('resources/css/app.scss', root), 'utf8');
@@ -12,6 +13,14 @@ test('the application and the package share one style file', () => {
     const styles = readdirSync(new URL('resources/', root), { recursive: true })
         .filter(file => /\.(s[ac]ss|css|less)$/.test(file));
     assert.deepEqual(styles.map(file => file.replaceAll('\\', '/')), ['css/app.scss']);
+});
+
+// app.scss is generated from styles/wirechat.scss. Only check: rewriting it here would
+// silently drop an edit that somebody made in the generated file.
+test('app.scss matches its Sass source', async () => {
+    assert.ok(await compileStyles() === source,
+        'resources/css/app.scss differs from styles/wirechat.scss. Move any hand edit of app.scss into '
+        + 'styles/wirechat.scss, then run `npm run styles`.');
 });
 
 // A host imports app.scss from its own Tailwind file: no Sass, no application files.

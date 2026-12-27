@@ -51,6 +51,7 @@
 /routes/console.php export-ignore
 /routes/auth.php export-ignore
 /scripts export-ignore
+/styles export-ignore
 /storage export-ignore
 /tsconfig.json export-ignore
 /vite.config.js export-ignore

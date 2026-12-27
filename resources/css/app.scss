@@ -1,8 +1,12 @@
+/*
+ * GENERATED FILE, DO NOT EDIT.
+ * Source: styles/wirechat.scss. Rebuild with `npm run styles`.
+ */
 
+/* Sources and theme. */
 @source '../views/**/*.blade.php';
 @source '../../dist/wirechat.min.js';
 @source '../../app/Livewire/**/*.php';
-
 /*
  * Theming: every `--wc-*` variable read as `var(--wc-name, default)` below is optional. The
  * file never declares it, so a value set on `:root`, on a wrapper or on the element wins.
@@ -20,7 +24,6 @@
     --color-primary-800: var(--wc-primary-800);
     --color-primary-900: var(--wc-primary-900);
     --color-primary-950: var(--wc-primary-950);
-
     /* The panel colours of @wirechatStyles as utilities: bg-wc-light-primary and so on. */
     --color-wc-brand: var(--wc-brand-primary);
     --color-wc-light-primary: var(--wc-light-primary);
@@ -32,7 +35,6 @@
     --color-wc-dark-accent: var(--wc-dark-accent);
     --color-wc-dark-border: var(--wc-dark-border);
 }
-
 @layer base {
     :root {
         --wc-tint-primary-50: color-mix(in srgb, var(--wc-primary-50) 35%, transparent);
@@ -48,32 +50,27 @@
         --wc-tint-primary-950: color-mix(in srgb, var(--wc-primary-950) 35%, transparent);
     }
 }
-
 @layer components {
     [data-wc-message-content] {
         -webkit-touch-callout: none;
     }
-
     /* The quoted part, after a jump to its message. */
     ::highlight(wc-quote) {
-        background-color: rgb(250 204 21 / 55%);
+        background-color: rgba(250, 204, 21, 0.55);
         color: #18181b;
     }
-
     @media (pointer: coarse) {
         [data-wc-message-content] {
             -webkit-user-select: none;
             @apply select-none;
         }
     }
-
     /* x-anchor still owns the ordinary three-dot dropdown. */
     /* A long press opens the chat's own menu, not the link preview of the browser. */
     [data-wc-chat] {
         -webkit-touch-callout: none;
         @apply select-none;
     }
-
     :is([data-wc-message-menu], [data-wc-chat-menu])[data-wc-context-open] {
         @apply fixed!;
         inset: var(--wc-menu-y, 0) auto auto var(--wc-menu-x, 0) !important;
@@ -82,7 +79,6 @@
         @apply overflow-y-auto overscroll-contain;
         outline: none;
     }
-
     /* A message window can include hundreds of these menu buttons. */
     .wc-dropdown-item {
         @apply flex w-full cursor-pointer items-center gap-2 rounded-md px-2 py-2 text-start text-sm text-gray-700 dark:text-gray-300;
@@ -90,51 +86,51 @@
         @apply focus:outline-hidden focus:bg-zinc-100/70 dark:focus:bg-zinc-800 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-500;
         @apply transition duration-150 ease-in-out;
     }
-
     .wc-reaction-picker > :where(button) {
         @apply rounded-md p-1 text-lg leading-none hover:bg-zinc-100 dark:hover:bg-zinc-800;
     }
-
     /* A draft takes the place of the last message in the chat list. */
     .wc-draft:not([hidden]) ~ * {
         @apply hidden!; /* over the utility that lays the preview out */
     }
-
     /* The row of reactions grows into the whole set each time the picker opens. */
     @media (prefers-reduced-motion: no-preference) {
         dialog[open] .wc-reaction-grid {
             animation: wc-grow-grid 260ms ease-out;
         }
-    }
-
-    @keyframes wc-grow-grid {
-        from { max-height: 3.75rem; overflow: hidden; }
-        to { max-height: 50vh; }
-    }
-
-    /* A reaction that was just left bounces once. */
-    @media (prefers-reduced-motion: no-preference) {
+        /* A reaction that was just left bounces once. */
         .wc-pop {
             animation: wc-pop 450ms ease-out;
         }
     }
-
-    @keyframes wc-pop {
-        0% { scale: 0.4; }
-        60% { scale: 1.35; }
-        100% { scale: 1; }
+    @keyframes wc-grow-grid {
+        from {
+            max-height: 3.75rem;
+            overflow: hidden;
+        }
+        to {
+            max-height: 50vh;
+        }
     }
-
+    @keyframes wc-pop {
+        0% {
+            scale: 0.4;
+        }
+        60% {
+            scale: 1.35;
+        }
+        100% {
+            scale: 1;
+        }
+    }
     .wc-message-action {
         @apply grid size-6 shrink-0 place-items-center rounded-md opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 motion-safe:transition motion-safe:hover:scale-110;
     }
-
     @media (hover: none) {
         .wc-message-action {
             @apply opacity-100;
         }
     }
-
     /* A floating picker is teleported to the body, outside the chat root. */
     .wc-emoji-picker {
         /* Host pages may size their own emoji-picker elements globally. */
@@ -151,21 +147,18 @@
         --border-color: none;
         --indicator-color: #9ca3af;
     }
-
     @media screen and (min-width: 600px) {
         .wc-emoji-picker {
             --num-columns: 10;
             --emoji-size: 1.8rem;
         }
     }
-
     @media screen and (min-width: 900px) {
         .wc-emoji-picker {
             --num-columns: 16;
             --emoji-size: 1.9rem;
         }
     }
-
     @media (prefers-color-scheme: dark) {
         .wc-emoji-picker {
             --input-border-color: var(--wc-dark-border);
@@ -174,44 +167,29 @@
             --button-hover-background: var(--wc-dark-accent);
         }
     }
-
     .dark .wc-emoji-picker {
         --input-border-color: var(--wc-dark-border);
         --input-font-color: white;
         --indicator-color: var(--wc-dark-accent);
         --button-hover-background: var(--wc-dark-accent);
     }
-
+}
+@layer components {
     /* Values shared by the form controls. The dark rule below swaps only these. */
-    .wc-input,
-    .wc-textarea,
-    .wc-select,
-    .wc-multiselect,
-    .wc-checkbox,
-    .wc-radio {
+    .wc-input, .wc-textarea, .wc-select, .wc-multiselect, .wc-checkbox, .wc-radio {
         --_wc-control-bg: var(--wc-control-bg, var(--color-white));
         --_wc-control-border: var(--wc-control-border, var(--color-gray-500));
         --_wc-control-accent: var(--wc-control-accent, var(--color-blue-600));
         --_wc-control-placeholder: var(--wc-control-placeholder, var(--color-gray-600));
     }
-
-    .dark .wc-input,
-    .dark .wc-textarea,
-    .dark .wc-select,
-    .dark .wc-multiselect,
-    .dark .wc-checkbox,
-    .dark .wc-radio {
+    .dark .wc-input, .dark .wc-textarea, .dark .wc-select, .dark .wc-multiselect, .dark .wc-checkbox, .dark .wc-radio {
         --_wc-control-bg: var(--wc-control-dark-bg, var(--color-zinc-900));
         --_wc-control-border: var(--wc-control-dark-border, var(--color-gray-500));
         --_wc-control-accent: var(--wc-control-dark-accent, var(--color-blue-600));
         --_wc-control-placeholder: var(--wc-control-dark-placeholder, var(--color-gray-400));
     }
-
     /* Base styles for inputs, textareas, selects */
-    .wc-input,
-    .wc-textarea,
-    .wc-select,
-    .wc-multiselect {
+    .wc-input, .wc-textarea, .wc-select, .wc-multiselect {
         @apply appearance-none;
         background-color: var(--_wc-control-bg);
         border: 1px solid var(--_wc-control-border);
@@ -220,21 +198,18 @@
         font-size: inherit;
         line-height: inherit;
         box-shadow: none;
-        &:focus {
-            outline: 2px solid transparent;
-            outline-offset: 2px;
-            box-shadow: 0 0 0 1px var(--_wc-control-accent);
-            border-color: var(--_wc-control-accent);
-        }
     }
-
+    .wc-input:focus, .wc-textarea:focus, .wc-select:focus, .wc-multiselect:focus {
+        outline: 2px solid transparent;
+        outline-offset: 2px;
+        box-shadow: 0 0 0 1px var(--_wc-control-accent);
+        border-color: var(--_wc-control-accent);
+    }
     /* Placeholder styles */
-    .wc-input::placeholder,
-    .wc-textarea::placeholder {
+    .wc-input::placeholder, .wc-textarea::placeholder {
         color: var(--_wc-control-placeholder);
         @apply opacity-100;
     }
-
     .wc-range-zinc {
         --_wc-range-track: var(--wc-range-track, var(--color-zinc-300));
         --_wc-range-track-height: var(--wc-range-track-height, 0.35rem);
@@ -248,42 +223,36 @@
         accent-color: var(--wc-range-accent, var(--color-zinc-500));
         @apply cursor-pointer;
     }
-
     .dark .wc-range-zinc {
         --_wc-range-track: var(--wc-range-dark-track, var(--color-zinc-700));
         --_wc-range-thumb: var(--wc-range-dark-thumb, var(--color-zinc-300));
         --_wc-range-thumb-border: var(--wc-range-dark-thumb-border, var(--color-zinc-900));
     }
-
     .wc-range-zinc:focus-visible {
         outline: 2px solid var(--wc-primary-500, var(--wc-control-accent, var(--color-blue-600)));
         outline-offset: 3px;
     }
-
     .wc-range-zinc::-webkit-slider-runnable-track {
         height: var(--_wc-range-track-height);
         border-radius: var(--_wc-range-radius);
         background-color: var(--_wc-range-track);
     }
-
     .wc-range-zinc::-webkit-slider-thumb {
         appearance: none;
         margin-top: var(--wc-range-thumb-offset, calc((var(--_wc-range-track-height) - var(--_wc-range-thumb-size)) / 2 - 0.025rem));
         height: var(--_wc-range-thumb-size);
         width: var(--_wc-range-thumb-size);
-        border-radius: var(--_wc-range-radius);
         border: 1px solid var(--_wc-range-thumb-border);
+        border-radius: var(--_wc-range-radius);
         background-color: var(--_wc-range-thumb);
         box-shadow: var(--_wc-range-thumb-shadow);
     }
-
     .wc-range-zinc::-moz-range-track {
-        height: var(--_wc-range-track-height);
         border: 0;
+        height: var(--_wc-range-track-height);
         border-radius: var(--_wc-range-radius);
         background-color: var(--_wc-range-track);
     }
-
     .wc-range-zinc::-moz-range-thumb {
         height: var(--_wc-range-thumb-size);
         width: var(--_wc-range-thumb-size);
@@ -292,31 +261,19 @@
         background-color: var(--_wc-range-thumb);
         box-shadow: var(--_wc-range-thumb-shadow);
     }
-
     /* WebKit date/time input fixes */
     .wc-input::-webkit-datetime-edit-fields-wrapper {
         padding: 0;
     }
-
     .wc-input::-webkit-date-and-time-value {
         min-height: 1.5em;
         text-align: inherit;
     }
-
-    .wc-input::-webkit-datetime-edit,
-    .wc-input::-webkit-datetime-edit-year-field,
-    .wc-input::-webkit-datetime-edit-month-field,
-    .wc-input::-webkit-datetime-edit-day-field,
-    .wc-input::-webkit-datetime-edit-hour-field,
-    .wc-input::-webkit-datetime-edit-minute-field,
-    .wc-input::-webkit-datetime-edit-second-field,
-    .wc-input::-webkit-datetime-edit-millisecond-field,
-    .wc-input::-webkit-datetime-edit-meridiem-field {
+    .wc-input::-webkit-datetime-edit, .wc-input::-webkit-datetime-edit-year-field, .wc-input::-webkit-datetime-edit-month-field, .wc-input::-webkit-datetime-edit-day-field, .wc-input::-webkit-datetime-edit-hour-field, .wc-input::-webkit-datetime-edit-minute-field, .wc-input::-webkit-datetime-edit-second-field, .wc-input::-webkit-datetime-edit-millisecond-field, .wc-input::-webkit-datetime-edit-meridiem-field {
         display: inline-flex;
         padding-top: 0;
         padding-bottom: 0;
     }
-
     /* Select styles */
     .wc-select {
         background-image: var(--wc-select-icon, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3E%3Cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3E%3C/svg%3E"));
@@ -324,7 +281,6 @@
         background-size: var(--wc-select-icon-size, 1.5em) var(--wc-select-icon-size, 1.5em);
         print-color-adjust: exact;
     }
-
     .wc-select[size]:not([size="1"]),
     .wc-multiselect {
         background-image: none;
@@ -333,10 +289,8 @@
         background-size: initial;
         print-color-adjust: unset;
     }
-
     /* Checkbox and Radio styles */
-    .wc-checkbox,
-    .wc-radio {
+    .wc-checkbox, .wc-radio {
         @apply appearance-none p-0;
         print-color-adjust: exact;
         @apply inline-block align-middle;
@@ -347,66 +301,39 @@
         border: 1px solid var(--_wc-control-border);
         box-shadow: none;
     }
-
     .wc-checkbox {
         border-radius: var(--wc-checkbox-radius, 0);
     }
-
     .wc-radio {
         border-radius: var(--wc-radio-radius, 100%);
     }
-
-    .wc-checkbox:focus,
-    .wc-radio:focus {
+    .wc-checkbox:focus, .wc-radio:focus {
         outline: 2px solid transparent;
         outline-offset: 2px;
         box-shadow: 0 0 0 2px var(--wc-control-ring-offset, var(--color-white)), 0 0 0 4px var(--_wc-control-accent);
     }
-
-    .wc-checkbox:checked,
-    .wc-radio:checked {
+    .wc-checkbox:checked, .wc-radio:checked, .wc-checkbox:indeterminate {
         border-color: transparent;
         background-color: currentColor;
         background-size: 100% 100%;
         background-position: center;
         background-repeat: no-repeat;
     }
-
     .wc-checkbox:checked {
         background-image: var(--wc-checkbox-icon, url("data:image/svg+xml,%3Csvg viewBox='0 0 16 16' fill='white' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M12.207 4.793a1 1 0 010 1.414l-5 5a1 1 0 01-1.414 0l-2-2a1 1 0 011.414-1.414L6.5 9.086l4.293-4.293a1 1 0 011.414 0z'/%3E%3C/svg%3E"));
     }
-
     .wc-radio:checked {
         background-image: var(--wc-radio-icon, url("data:image/svg+xml,%3Csvg viewBox='0 0 16 16' fill='white' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='8' cy='8' r='3'/%3E%3C/svg%3E"));
     }
-
-    .wc-checkbox:checked:hover,
-    .wc-checkbox:checked:focus,
-    .wc-radio:checked:hover,
-    .wc-radio:checked:focus {
-        @media (hover: hover) {
-            border-color: transparent;
-            background-color: currentColor;
-        }
-    }
-
     .wc-checkbox:indeterminate {
         background-image: var(--wc-checkbox-indeterminate-icon, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 16 16'%3E%3Cpath stroke='white' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M4 8h8'/%3E%3C/svg%3E"));
-        border-color: transparent;
-        background-color: currentColor;
-        background-size: 100% 100%;
-        background-position: center;
-        background-repeat: no-repeat;
     }
-
-    .wc-checkbox:indeterminate:hover,
-    .wc-checkbox:indeterminate:focus {
-        @media (hover: hover) {
+    @media (hover: hover) {
+        .wc-checkbox:checked:hover, .wc-checkbox:checked:focus, .wc-radio:checked:hover, .wc-radio:checked:focus, .wc-checkbox:indeterminate:hover, .wc-checkbox:indeterminate:focus {
             border-color: transparent;
             background-color: currentColor;
         }
     }
-
     /* File input styles */
     .wc-file {
         background: unset;
@@ -417,31 +344,31 @@
         font-size: unset;
         line-height: inherit;
     }
-
     .wc-file:focus {
         outline: 1px solid ButtonText;
         outline: 1px auto -webkit-focus-ring-color;
     }
-
     /* Forced colors for accessibility */
     @media (forced-colors: active) {
-        .wc-checkbox:checked,
-        .wc-radio:checked,
-        .wc-checkbox:indeterminate {
+        .wc-checkbox:checked, .wc-radio:checked, .wc-checkbox:indeterminate {
             @apply appearance-auto;
         }
     }
 }
-
-
 @layer utilities {
-    /* =========================
-     * BACKGROUND
-     * ========================= */
-    .wc-bg-primary       { @apply bg-wc-light-primary   dark:bg-wc-dark-primary; }
-    .wc-bg-secondary     { @apply bg-wc-light-secondary dark:bg-wc-dark-secondary; }
-    .wc-bg-accent        { @apply bg-wc-light-accent    dark:bg-wc-dark-accent; }
-    .wc-bg-brand         { @apply bg-wc-brand; }
+    /* Backgrounds. */
+    .wc-bg-primary {
+        @apply bg-wc-light-primary dark:bg-wc-dark-primary;
+    }
+    .wc-bg-secondary {
+        @apply bg-wc-light-secondary dark:bg-wc-dark-secondary;
+    }
+    .wc-bg-accent {
+        @apply bg-wc-light-accent dark:bg-wc-dark-accent;
+    }
+    .wc-bg-brand {
+        @apply bg-wc-brand;
+    }
     .wc-primary-tone-bg {
         background-color: var(--wc-primary-tone-bg, var(--wc-brand-primary));
         background-image: var(--wc-gradient-bubble);
@@ -451,47 +378,60 @@
         background-color: var(--wc-primary-tone-dark-bg, var(--wc-primary-600, var(--wc-brand-primary)));
         color: var(--wc-primary-tone-dark-text, #fff);
     }
-    .wc-tint-primary-bg  { background-color: var(--wc-tint-primary-300); }
-    .dark .wc-tint-primary-bg { background-color: color-mix(in srgb, var(--wc-primary-300) var(--wc-tint-dark-strength, 40%), transparent); }
-
-    /* Hover states */
-    .wc-bg-primary-hover:hover   { @apply bg-wc-light-primary   dark:bg-wc-dark-primary; }
-    .wc-bg-secondary-hover:hover { @apply bg-wc-light-secondary dark:bg-wc-dark-secondary; }
-    .wc-bg-accent-hover:hover    { @apply bg-wc-light-accent    dark:bg-wc-dark-accent; }
-    .wc-bg-brand-hover:hover     { @apply bg-wc-brand; }
-
-
-    /* Hover states */
-    .wc-text-primary-hover:hover   { @apply text-wc-light-primary   dark:text-wc-dark-primary; }
-    .wc-text-secondary-hover:hover { @apply text-wc-light-secondary dark:text-wc-dark-secondary; }
-    .wc-text-accent-hover:hover    { @apply text-wc-light-accent    dark:text-wc-dark-accent; }
-    .wc-text-brand-hover:hover     { @apply text-wc-brand; }
-
-    /* =========================
-     * BORDER (color only)
-     * ========================= */
-
-    /* BORDER (only one token available) */
+    .wc-tint-primary-bg {
+        background-color: var(--wc-tint-primary-300);
+    }
+    .dark .wc-tint-primary-bg {
+        background-color: color-mix(in srgb, var(--wc-primary-300) var(--wc-tint-dark-strength, 40%), transparent);
+    }
+    /* Hover states. Brand is the same colour in both themes. */
+    .wc-bg-primary-hover:hover {
+        @apply bg-wc-light-primary dark:bg-wc-dark-primary;
+    }
+    .wc-bg-secondary-hover:hover {
+        @apply bg-wc-light-secondary dark:bg-wc-dark-secondary;
+    }
+    .wc-bg-accent-hover:hover {
+        @apply bg-wc-light-accent dark:bg-wc-dark-accent;
+    }
+    .wc-bg-brand-hover:hover {
+        @apply bg-wc-brand;
+    }
+    .wc-text-primary-hover:hover {
+        @apply text-wc-light-primary dark:text-wc-dark-primary;
+    }
+    .wc-text-secondary-hover:hover {
+        @apply text-wc-light-secondary dark:text-wc-dark-secondary;
+    }
+    .wc-text-accent-hover:hover {
+        @apply text-wc-light-accent dark:text-wc-dark-accent;
+    }
+    .wc-text-brand-hover:hover {
+        @apply text-wc-brand;
+    }
+    /* Borders, colour only. "primary" keeps the light colour in the dark. */
     .wc-border-color {
         @apply border-wc-light-border dark:border-wc-dark-border;
     }
-
-    .wc-border-primary   { @apply border-wc-light-primary   dark:border-wc-light-primary; }
-    .wc-border-secondary { @apply border-wc-light-secondary dark:border-wc-dark-secondary; }
-    .wc-border-accent    { @apply border-wc-light-accent    dark:border-wc-dark-accent; }
-
-    /* Hover states */
-    .wc-border-primary-hover:hover   { @apply border-wc-light-primary   dark:border-wc-light-primary; }
-    .wc-border-secondary-hover:hover { @apply border-wc-light-secondary dark:border-wc-dark-secondary; }
-    .wc-border-accent-hover:hover    { @apply border-wc-light-accent    dark:border-wc-dark-accent; }
-
-
-
-
-
-    /* =========================
-  * THEMED SCROLLBAR
-  * ========================= */
+    .wc-border-primary {
+        @apply border-wc-light-primary dark:border-wc-light-primary;
+    }
+    .wc-border-secondary {
+        @apply border-wc-light-secondary dark:border-wc-dark-secondary;
+    }
+    .wc-border-accent {
+        @apply border-wc-light-accent dark:border-wc-dark-accent;
+    }
+    .wc-border-primary-hover:hover {
+        @apply border-wc-light-primary dark:border-wc-light-primary;
+    }
+    .wc-border-secondary-hover:hover {
+        @apply border-wc-light-secondary dark:border-wc-dark-secondary;
+    }
+    .wc-border-accent-hover:hover {
+        @apply border-wc-light-accent dark:border-wc-dark-accent;
+    }
+    /* Themed scrollbar. */
     .wc-scrollbar-theme {
         --_wc-scrollbar-color: var(--wc-scrollbar-color, var(--color-zinc-200));
         --_wc-scrollbar-thumb: var(--wc-scrollbar-thumb, var(--color-zinc-500));
@@ -504,37 +444,20 @@
         --_wc-scrollbar-thumb: var(--wc-scrollbar-dark-thumb, var(--color-zinc-500));
         --_wc-scrollbar-track: var(--wc-scrollbar-dark-track, transparent);
     }
-
     .wc-scrollbar-theme::-webkit-scrollbar {
         width: var(--wc-scrollbar-width, 3px);
         height: var(--wc-scrollbar-height, 8px);
     }
-
-    /* =========================
-     * TRACK
-     * ========================= */
     .wc-scrollbar-theme::-webkit-scrollbar-track {
         background-color: var(--_wc-scrollbar-track);
     }
-
-    /* =========================
-     * SCROLLBAR BUTTONS
-     * ========================= */
-    .wc-scrollbar-theme::-webkit-scrollbar-button{
-       display: none;
+    .wc-scrollbar-theme::-webkit-scrollbar-button {
+        display: none;
     }
-
-    /* =========================
-     * THUMB
-     * ========================= */
     .wc-scrollbar-theme::-webkit-scrollbar-thumb {
         background-color: var(--_wc-scrollbar-thumb);
         border-radius: var(--wc-scrollbar-radius, 6px);
     }
-
-    /* =========================
-     * HIDE SCROLLBAR
-     * ========================= */
     .wc-scrollbar-hide {
         scrollbar-width: none !important; /* Firefox */
     }
@@ -542,7 +465,6 @@
         display: none; /* WebKit */
     }
 }
-
 /*
  * Gradients. Each one is a transparent layer over the element's own colour, so panel colours,
  * hover states and host overrides keep working. Primary tints come from the panel palette.
@@ -550,80 +472,63 @@
 @layer components {
     :root {
         --wc-gradient-bubble: linear-gradient(to bottom right in oklab, transparent,
-            color-mix(in oklab, color-mix(in oklab, var(--wc-primary-700), black 30%) 18%, transparent));
+                color-mix(in oklab, color-mix(in oklab, var(--wc-primary-700), black 30%) 18%, transparent));
     }
-
     /* Filled buttons and marks with white content: the layer only darkens, so contrast grows. */
-    .wc-gradient,
+    .wc-gradient-pressed[aria-pressed="true"], .wc-gradient,
     .wc-settings-symbol,
     .wc-player-play {
         @apply bg-linear-to-br from-transparent to-black/25;
     }
-
-    .wc-gradient-pressed[aria-pressed='true'] {
-        @apply bg-linear-to-br from-transparent to-black/25;
-    }
-
     /* Neutral buttons. */
     .wc-gradient-neutral {
         @apply bg-linear-to-b from-transparent to-zinc-500/12;
     }
-
     .dark .wc-gradient-neutral {
         @apply bg-linear-to-b from-white/8 to-transparent;
     }
-
     /* Every other button gets the same layer while the pointer is on it. */
     @media (hover: hover) {
-        :is([data-wc-presence-scope], [data-wc-dialog], [data-app-auth], .wc-settings-page) :where(button:not(.wc-gradient, .wc-gradient-pressed, .wc-settings-symbol, [data-wc-header-info]), [role='menuitem']):hover:not(:disabled) {
+        :is([data-wc-presence-scope], [data-wc-dialog], [data-app-auth], .wc-settings-page) :where(button:not(.wc-gradient, .wc-gradient-pressed, .wc-settings-symbol, [data-wc-header-info]), [role="menuitem"]):hover:not(:disabled) {
             @apply bg-linear-to-br from-primary-500/5 to-primary-500/15;
         }
     }
-
-    header:is([data-wc-topbar], [dusk='header']) {
+    header:is([data-wc-topbar], [dusk="header"]) {
         @apply bg-linear-to-r from-primary-500/5 to-primary-500/2;
     }
-
     /* The chat list, and the welcome pane beside it. */
     .wc-gradient-pane {
         @apply bg-linear-to-b from-primary-500/6 via-transparent to-primary-500/4;
     }
-
     [data-app-auth] {
         @apply bg-linear-to-br from-primary-500/6 via-transparent to-primary-500/6;
     }
-
     /* Behind messages the tint stays faint. */
     [data-wc-chat-root] {
         @apply bg-linear-to-br from-primary-500/5 via-transparent to-primary-500/6;
     }
-
     [data-wc-composer] {
         @apply bg-linear-to-t from-primary-500/6 to-transparent;
     }
-
     /* Dialogs, menus, cards and the settings window. */
     .wc-gradient-surface,
     .wc-settings-page,
-    [role='menu'],
+    [role="menu"],
     [data-wc-dialog] {
         @apply bg-linear-to-b from-primary-500/7 via-transparent to-transparent;
     }
-
     .wc-gradient-selected {
         @apply bg-linear-to-r from-primary-500/20 to-primary-500/5;
     }
-
     .dark .wc-gradient-selected {
         @apply bg-linear-to-r from-primary-500/13 to-primary-500/5;
     }
-
     /* Shown where there is no photo. */
     .wc-gradient-avatar {
-        @apply bg-linear-to-br from-primary-400 to-primary-600 text-white/90;
+        @apply bg-linear-to-br from-primary-400 to-primary-600;
+        @apply text-white/90;
     }
 }
-
 /* Only the full-page settings stack covers the viewport. Other drawers stay in the list. */
 #chats-drawer[data-wc-settings-window] {
     @apply fixed visible inset-0;
@@ -631,7 +536,7 @@
     @apply grid place-items-center;
     height: 100dvh;
     @apply overflow-hidden pointer-events-auto;
-    background: var(--wc-settings-backdrop, rgb(16 24 40 / 38%));
+    background: var(--wc-settings-backdrop, rgba(16, 24, 40, 0.38));
     backdrop-filter: blur(var(--wc-settings-blur, 3px));
 }
 
@@ -639,7 +544,7 @@
     width: min(var(--wc-settings-width, 56rem), 100% - var(--wc-settings-margin-inline, 2rem));
     height: min(var(--wc-settings-height, 52rem), 100dvh - var(--wc-settings-margin-block, 3rem));
     border-radius: var(--wc-settings-radius, 1.375rem);
-    box-shadow: var(--wc-settings-shadow, 0 24px 80px rgb(0 0 0 / 20%), 0 2px 6px rgb(0 0 0 / 8%));
+    box-shadow: var(--wc-settings-shadow, 0 24px 80px rgba(0, 0, 0, 0.2), 0 2px 6px rgba(0, 0, 0, 0.08));
     @apply overflow-hidden;
 }
 
@@ -656,7 +561,6 @@
         @apply invisible;
     }
 }
-
 @media (max-width: 37.5rem) {
     #chats-drawer[data-wc-settings-window] > div {
         @apply w-full h-full;
@@ -664,16 +568,14 @@
         padding-block: env(safe-area-inset-top) env(safe-area-inset-bottom);
     }
 }
-
-/* Where there is room: the list of sections stays at the start, the chosen one fills the rest. */
 @media (width >= 48rem) {
+    /* Where there is room: the list of sections stays at the start, the chosen one fills the rest. */
     [data-wc-settings-window] #chatsdrawer-container:has(> div:first-child [data-wc-settings-index])::before {
         content: "";
         @apply absolute inset-y-0 end-0 bg-zinc-100 bg-center bg-no-repeat dark:bg-zinc-950;
         inset-inline-start: var(--wc-settings-list-width, 20rem);
         background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 24 24' fill='none' stroke='%2371717a' stroke-opacity='.45' stroke-width='1.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6h10M18 6h2M4 12h2M10 12h10M4 18h8M16 18h4M16 4v4M8 10v4M14 16v4'/%3E%3C/svg%3E");
     }
-
     [data-wc-settings-window] #chatsdrawer-container:has(> div:first-child [data-wc-settings-index]) > div:first-child {
         display: block !important;
         inset-inline-end: auto;
@@ -682,22 +584,17 @@
         opacity: 1 !important;
         @apply border-e border-zinc-200 dark:border-zinc-800;
     }
-
     [data-wc-settings-window] #chatsdrawer-container:has(> div:first-child [data-wc-settings-index]) > div:not(:first-child) {
         inset-inline-start: var(--wc-settings-list-width, 20rem);
         width: auto !important;
         translate: none !important;
     }
-}
-
-/* A wide window keeps rows at a readable length. */
-@media (width >= 48rem) {
+    /* A wide window keeps rows at a readable length. */
     [data-wc-settings-window] #chatsdrawer-container > div:not(:first-child) :is(.wc-settings-body, header),
     [data-wc-settings-window] #chatsdrawer-container > div:first-child .wc-settings-page:not([data-wc-settings-index]) :is(.wc-settings-body, header) {
         @apply mx-auto w-full max-w-xl;
     }
 }
-
 @media (prefers-reduced-motion: reduce) {
     [data-wc-settings-window] #chatsdrawer-container,
     [id^="chatsdrawer-container"],
@@ -705,64 +602,50 @@
         transition: none;
     }
 }
-
 @layer components {
     .wc-settings-page {
         @apply flex h-full min-h-0 flex-col bg-zinc-100 text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100;
-        container: wc-settings / size;
+        container: wc-settings/size;
     }
-
     .wc-settings-body {
         @apply min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-5;
         @apply wrap-anywhere;
         scrollbar-width: thin;
     }
-
     .wc-settings-group {
         @apply overflow-hidden rounded-2xl bg-white dark:bg-zinc-900;
     }
-
     .wc-settings-list > :not(:last-child) > .wc-settings-row::after {
-        content: '';
+        content: "";
         @apply absolute end-0 bottom-0 h-px;
         background-color: var(--wc-settings-separator, color-mix(in srgb, currentColor 8%, transparent));
         /* Row padding + gap + symbol, so the line starts where the text does. */
         inset-inline-start: var(--wc-settings-separator-inset, calc(--spacing(6.5) + var(--wc-settings-symbol-size, --spacing(8))));
     }
-
     .wc-settings-label {
         @apply mb-1.5 px-3.5 text-[length:var(--wc-settings-label-size,13px)] font-semibold text-zinc-600 dark:text-zinc-400;
     }
-
     .wc-settings-row {
         @apply relative flex min-h-[var(--wc-settings-row-min-height,--spacing(14))] w-full items-center gap-3 px-3.5 py-3 text-start text-[length:var(--wc-settings-row-size,15px)] leading-5 font-semibold;
     }
-
     .wc-settings-row small {
         @apply mt-0.5 block text-[length:var(--wc-settings-hint-size,13px)] leading-[1.125rem] font-normal text-zinc-600 dark:text-zinc-400;
     }
-
     .wc-settings-row:is(button, label):hover {
         @apply bg-zinc-50 dark:bg-zinc-800;
     }
-
-    .wc-settings-row:focus-visible,
-    .wc-settings-row:has(:focus-visible),
-    .wc-settings-row[data-wc-setting]:focus {
+    .wc-settings-row:focus-visible, .wc-settings-row:has(:focus-visible), .wc-settings-row[data-wc-setting]:focus {
         outline: 2px solid var(--wc-settings-focus, var(--wc-brand-primary));
         outline-offset: -2px;
         border-radius: var(--wc-settings-focus-radius, var(--radius-xl));
     }
-
     .wc-settings-row[data-wc-setting]:focus-within {
         @apply bg-primary-50 dark:bg-primary-950;
     }
-
     .wc-settings-symbol {
         @apply inline-flex size-[var(--wc-settings-symbol-size,--spacing(8))] shrink-0 items-center justify-center rounded-[var(--wc-settings-symbol-radius,0.625rem)] text-white;
     }
 }
-
 /* Preserve space for controls in a short widget or a landscape phone. */
 @container wc-settings (max-height: 36rem) {
     .wc-settings-profile {
@@ -770,25 +653,21 @@
         padding: --spacing(2) --spacing(2) --spacing(4);
         @apply text-start;
     }
-
     .wc-settings-picture {
         width: var(--wc-settings-compact-picture-size, --spacing(14));
         height: var(--wc-settings-compact-picture-size, --spacing(14));
         font-size: var(--text-xl);
     }
-
     .wc-settings-edit {
         width: var(--wc-settings-compact-edit-size, --spacing(7.5));
         height: var(--wc-settings-compact-edit-size, --spacing(7.5));
         translate: --spacing(0.5) --spacing(0.5);
     }
-
     .wc-settings-row {
         min-height: var(--wc-settings-row-compact-min-height, --spacing(13));
         @apply py-2.5;
     }
 }
-
 /* Presence: the "online" dot, the status line and the typing indicator. */
 .wc-online-dot {
     @apply absolute end-0 bottom-0 w-3 h-3;
@@ -796,7 +675,6 @@
     @apply rounded-full;
     background: #22c55e;
 }
-
 .dark .wc-online-dot {
     border-color: var(--wc-dark-primary);
 }
@@ -807,14 +685,15 @@
 }
 
 /* The line under a name: a pill when online, a clock before "last seen", dots while typing.
-   Every state is 1rem high, and each line truncates on its own. */
+     Every state is 1rem high, and each line truncates on its own. */
 .wc-status,
 .wc-typing {
-    @apply relative w-fit max-w-full overflow-hidden text-ellipsis whitespace-nowrap;
+    @apply relative w-fit max-w-full overflow-hidden;
+    @apply text-ellipsis whitespace-nowrap;
 }
 
 /* Only here: the rule that hides the status while somebody types has to win.
-   The typing line takes its size from its place, so a list row does not move. */
+     The typing line takes its size from its place, so a list row does not move. */
 .wc-status {
     @apply block;
     font-size: 0.75rem;
@@ -835,9 +714,8 @@
     color: #166534;
     @apply font-medium;
 }
-
 .dark .wc-status[data-online] {
-    background: rgb(34 197 94 / 16%);
+    background: rgba(34, 197, 94, 0.16);
     color: #86efac;
 }
 
@@ -853,12 +731,11 @@
 .wc-status-person:not([data-online], :empty) {
     padding-inline-start: 1rem;
 }
-
 .wc-status-person:not([data-online], :empty)::before {
     content: "";
     @apply start-0 w-3 h-3;
     background: currentColor;
-    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='8' cy='8' r='6.25'/%3E%3Cpath d='M8 4.75V8l2.25 1.5'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='8' cy='8' r='6.25'/%3E%3Cpath d='M8 4.75V8l2.25 1.5'/%3E%3C/svg%3E") center/contain no-repeat;
 }
 
 .wc-typing {
@@ -876,10 +753,7 @@
 .wc-typing::before {
     content: "";
     @apply start-0 w-4.5 h-2;
-    background:
-        radial-gradient(circle closest-side, currentColor 85%, transparent) 0 50% / 0.25rem 0.25rem no-repeat,
-        radial-gradient(circle closest-side, currentColor 85%, transparent) 50% 50% / 0.25rem 0.25rem no-repeat,
-        radial-gradient(circle closest-side, currentColor 85%, transparent) 100% 50% / 0.25rem 0.25rem no-repeat;
+    background: radial-gradient(circle closest-side, currentColor 85%, transparent) 0 50% / 0.25rem 0.25rem no-repeat, radial-gradient(circle closest-side, currentColor 85%, transparent) 50% 50% / 0.25rem 0.25rem no-repeat, radial-gradient(circle closest-side, currentColor 85%, transparent) 100% 50% / 0.25rem 0.25rem no-repeat;
     animation: wc-typing-dots 1.2s ease-in-out infinite;
 }
 
@@ -894,11 +768,8 @@
         scale: 0.75;
     }
 }
-
 @keyframes wc-typing-dots {
-    0%,
-    60%,
-    100% {
+    0%, 60%, 100% {
         background-position: 0 50%, 50% 50%, 100% 50%;
     }
     15% {
@@ -911,14 +782,12 @@
         background-position: 0 50%, 50% 50%, 100% 0;
     }
 }
-
 @media (prefers-reduced-motion: reduce) {
     .wc-status[data-online]::before,
     .wc-typing::before {
         animation: none;
     }
 }
-
 /* The photo and video viewer: bar, media and caption never overlap. */
 .wc-viewer {
     @apply fixed inset-0 w-full max-w-full;
@@ -929,7 +798,6 @@
     background: #000;
     @apply text-white;
 }
-
 .wc-viewer[open] {
     @apply flex flex-col;
 }
@@ -941,15 +809,13 @@
 
 .wc-viewer-button {
     @apply inline-grid place-items-center w-11 h-11 flex-none rounded-full cursor-pointer;
-    background: rgb(0 0 0 / 45%);
+    background: rgba(0, 0, 0, 0.45);
     @apply text-white touch-manipulation;
     -webkit-tap-highlight-color: transparent;
 }
-
 .wc-viewer-button:hover {
-    background: rgb(255 255 255 / 18%);
+    background: rgba(255, 255, 255, 0.18);
 }
-
 .wc-viewer-button:focus-visible {
     outline: 2px solid #fff;
 }
@@ -959,12 +825,10 @@
     touch-action: pan-y pinch-zoom;
     @apply select-none;
 }
-
 .wc-viewer-stage > img,
 .wc-viewer-stage > video {
     @apply max-w-full max-h-full object-contain;
 }
-
 .wc-viewer-stage > video {
     @apply w-full h-full;
 }
@@ -986,7 +850,7 @@
 .wc-viewer-caption {
     max-height: 30dvh;
     @apply overflow-y-auto;
-    border-top: 1px solid rgb(255 255 255 / 15%);
+    border-top: 1px solid rgba(255, 255, 255, 0.15);
     background: #18181b;
     padding: 0.75rem max(1rem, env(safe-area-inset-right)) max(0.75rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
     font-size: 0.9375rem;
@@ -1000,19 +864,17 @@
 
 .wc-viewer-menu {
     @apply fixed z-10 flex min-w-44 flex-col;
-    border: 1px solid rgb(255 255 255 / 15%);
+    border: 1px solid rgba(255, 255, 255, 0.15);
     @apply rounded-xl;
     background: #27272a;
     @apply p-1;
 }
-
 .wc-viewer-menu > * {
     @apply min-h-11 cursor-pointer rounded-lg py-2.5 px-3 text-start;
 }
-
 .wc-viewer-menu > :hover,
 .wc-viewer-menu > :focus-visible {
-    background: rgb(255 255 255 / 12%);
+    background: rgba(255, 255, 255, 0.12);
 }
 
 /* Phones and tablets: every control is at least 44px, and nothing needs hovering. */
@@ -1023,68 +885,57 @@
 }
 
 @media (pointer: coarse) {
-    :is([data-wc-presence-scope], [data-wc-dialog]) :is(button, summary, select, textarea, [role='menuitem'], label:has(> input[type='file']), input:not([type='checkbox'], [type='radio'], [type='file'], [type='hidden'])) {
+    :is([data-wc-presence-scope], [data-wc-dialog]) :is(button, summary, select, textarea, [role="menuitem"], label:has(> input[type="file"]), input:not([type="checkbox"], [type="radio"], [type="file"], [type="hidden"])) {
         @apply min-h-11;
     }
-
     :is([data-wc-presence-scope], [data-wc-dialog]) button {
         @apply min-w-11;
     }
-
     /* A switch and a badge on a photo keep their shape; only their target grows. */
-    :is([data-wc-presence-scope], [data-wc-dialog]) button:is(.wc-switch, .wc-settings-edit)[type='button'] {
+    :is([data-wc-presence-scope], [data-wc-dialog]) button:is(.wc-switch, .wc-settings-edit)[type="button"] {
         @apply min-w-0 min-h-0;
     }
-
-    :is([data-wc-presence-scope], [data-wc-dialog]) button:is(.wc-switch, .wc-settings-edit)[type='button']::before {
+    :is([data-wc-presence-scope], [data-wc-dialog]) button:is(.wc-switch, .wc-settings-edit)[type="button"]::before {
         content: "";
         @apply absolute -inset-2.5;
     }
-
     :is([data-wc-presence-scope], [data-wc-dialog]) header a:not(.wc-dropdown-item) {
         @apply inline-grid min-w-11 min-h-11 place-items-center;
     }
-
     /* Six reactions in a row need six columns of 44px, and one more for the rest. */
-    [data-wc-message-menu]:has([dusk='message_reaction_picker']) {
+    [data-wc-message-menu]:has([dusk="message_reaction_picker"]) {
         @apply min-w-70;
     }
-
-    [data-wc-message-menu]:has([dusk='more_reactions']) {
-        min-width: min(20rem, calc(100vw - 2rem));
+    [data-wc-message-menu]:has([dusk="more_reactions"]) {
+        min-width: min(20rem, 100vw - 2rem);
     }
-
     /* Below 16px a phone browser zooms into the field that gets the focus. */
     :is([data-wc-presence-scope], [data-wc-dialog]) :is(input, textarea, select) {
         font-size: max(1rem, 1em);
     }
-
     /* Four 44px buttons and the field have to fit a 320px screen. */
     [data-wc-composer] form {
         @apply gap-1;
     }
-
     /* Vertical swipes scroll; a sideways one answers the message. */
     [data-wc-message-content] {
         touch-action: pan-y pinch-zoom;
     }
 }
-
 /* A long press opens the menu, so the buttons beside a message take no room on touch.
-   They stay in the page for screen readers and come back with keyboard focus. */
+     They stay in the page for screen readers and come back with keyboard focus. */
 @media (hover: none) and (pointer: coarse) {
     .wc-message-actions:not(:focus-within, :has([data-wc-context-open])) {
         @apply absolute w-px h-px overflow-hidden;
         clip-path: inset(50%);
     }
 }
-
 /* Notches and home indicators; zero unless the page asks for viewport-fit=cover. */
 [data-wc-topbar] {
     padding-top: env(safe-area-inset-top);
 }
 
-[data-wc-presence-scope] header[dusk='header'] {
+[data-wc-presence-scope] header[dusk="header"] {
     padding-top: max(0.75rem, env(safe-area-inset-top));
 }
 
@@ -1107,11 +958,9 @@
 .wc-receipt {
     @apply inline-flex shrink-0 items-center text-zinc-500;
 }
-
 .dark .wc-receipt {
     @apply text-zinc-400;
 }
-
 .wc-receipt[data-state="read"] {
     color: var(--wc-brand-primary);
 }
@@ -1121,11 +970,7 @@
     color: color-mix(in srgb, var(--wc-brand-primary) 40%, #fff);
 }
 
-.wc-receipt[data-state="sent"] .wc-receipt-two,
-.wc-receipt:not([data-state="sent"]) .wc-receipt-one,
-.wc-receipt:not([data-state="sent"]) .wc-receipt-sent,
-.wc-receipt:not([data-state="delivered"]) .wc-receipt-delivered,
-.wc-receipt:not([data-state="read"]) .wc-receipt-read {
+.wc-receipt[data-state="sent"] .wc-receipt-two, .wc-receipt:not([data-state="sent"]) .wc-receipt-one, .wc-receipt:not([data-state="sent"]) .wc-receipt-sent, .wc-receipt:not([data-state="delivered"]) .wc-receipt-delivered, .wc-receipt:not([data-state="read"]) .wc-receipt-read {
     @apply hidden;
 }
 
@@ -1169,7 +1014,6 @@ header[dusk="header"] {
     padding-inline: 0.25rem 0.375rem;
     @apply text-zinc-800;
 }
-
 .dark .wc-audio {
     @apply text-zinc-100;
 }
@@ -1180,7 +1024,6 @@ header[dusk="header"] {
     @apply text-white cursor-pointer touch-manipulation;
     -webkit-tap-highlight-color: transparent;
 }
-
 .wc-player-play svg {
     @apply w-5.5 h-5.5;
 }
@@ -1237,16 +1080,15 @@ header[dusk="header"] {
     gap: 1.5px;
     padding-block: 0.1875rem;
 }
-
 .wc-wave-bars > span {
     @apply flex-1;
     min-height: 3px;
     @apply rounded-full;
-    background: rgb(82 82 91 / 35%);
+    background: rgba(82, 82, 91, 0.35);
 }
 
 .dark .wc-wave-bars > span {
-    background: rgb(255 255 255 / 35%);
+    background: rgba(255, 255, 255, 0.35);
 }
 
 .wc-wave-bars > span[data-played] {
@@ -1262,11 +1104,9 @@ header[dusk="header"] {
     background: #fff;
     color: var(--wc-brand-primary);
 }
-
 .wc-audio-solid .wc-wave-bars > span {
-    background: rgb(255 255 255 / 45%);
+    background: rgba(255, 255, 255, 0.45);
 }
-
 .wc-audio-solid .wc-wave-bars > span[data-played],
 .wc-audio-solid .wc-player-dot {
     background: #fff;
@@ -1297,7 +1137,6 @@ header[dusk="header"] {
         box-shadow: var(--wc-shadow), 0 0 0 1px var(--wc-chip-edge);
     }
 }
-
 /* The controls beside a message and the time of a video message are chips too. */
 .wc-message-action,
 .wc-single-action :is(button, a, label > div),
@@ -1313,11 +1152,9 @@ header[dusk="header"] {
     margin-block: 0.25rem 0;
     @apply ms-auto rounded-full py-1 px-2;
 }
-
 .wc-bare > .wc-meta > * {
     color: inherit;
 }
-
 .wc-bare > .wc-meta .wc-receipt[data-state="read"] {
     color: var(--wc-brand-primary);
 }
@@ -1349,14 +1186,13 @@ header[dusk="header"] {
     font-size: 0.6875rem;
     @apply font-semibold tabular-nums cursor-pointer touch-manipulation;
 }
-
 .wc-player-rate > * {
     @apply grid w-8 h-5 place-items-center rounded-full;
 }
 
 .wc-player-rate > span,
 .wc-player-rate:hover > * {
-    background: rgb(113 113 122 / 18%);
+    background: rgba(113, 113, 122, 0.18);
 }
 
 .wc-note {
@@ -1367,7 +1203,6 @@ header[dusk="header"] {
     @apply relative aspect-square overflow-hidden rounded-full;
     background: #000;
 }
-
 .wc-note-frame > video {
     @apply w-full h-full object-cover;
 }
@@ -1390,7 +1225,7 @@ header[dusk="header"] {
     @apply absolute bottom-3 left-1/2 flex;
     transform: translateX(-50%);
     @apply items-center gap-1 rounded-full;
-    background: rgb(0 0 0 / 55%);
+    background: rgba(0, 0, 0, 0.55);
     @apply py-0.5 px-2 text-white;
     font-size: 0.6875rem;
     @apply tabular-nums pointer-events-none;
@@ -1409,7 +1244,7 @@ header[dusk="header"] {
     @apply absolute top-1/2 left-1/2 grid w-18 h-18;
     transform: translate(-50%, -50%);
     @apply place-items-center rounded-full;
-    background: rgb(0 0 0 / 55%);
+    background: rgba(0, 0, 0, 0.55);
     @apply cursor-pointer;
 }
 
@@ -1426,7 +1261,7 @@ header[dusk="header"] {
     inset-inline: 0;
     @apply bottom-0 flex flex-wrap items-center;
     gap: 0 0.25rem;
-    background: linear-gradient(transparent, rgb(0 0 0 / 80%));
+    background: linear-gradient(transparent, rgba(0, 0, 0, 0.8));
     padding: 1.5rem max(0.75rem, env(safe-area-inset-right)) max(0.25rem, env(safe-area-inset-bottom)) max(0.75rem, env(safe-area-inset-left));
     direction: ltr;
 }
@@ -1434,11 +1269,9 @@ header[dusk="header"] {
 .wc-controls :is(.wc-controls-bar, .wc-controls-centre) {
     transition: opacity 0.2s;
 }
-
 .wc-controls[data-idle]:not(:has(:focus-visible)) :is(.wc-controls-bar, .wc-controls-centre) {
     @apply opacity-0 pointer-events-none;
 }
-
 .wc-controls[data-idle] .wc-controls-surface {
     @apply cursor-none;
 }
@@ -1448,14 +1281,11 @@ header[dusk="header"] {
     background: transparent;
     @apply cursor-pointer;
 }
-
 .wc-seek::-webkit-slider-runnable-track {
     height: 4px;
     border-radius: 9999px;
-    background: linear-gradient(to right, var(--wc-brand-primary) var(--wc-progress), rgb(255 255 255 / 55%) var(--wc-progress),
-        rgb(255 255 255 / 55%) var(--wc-buffered), rgb(255 255 255 / 25%) var(--wc-buffered));
+    background: linear-gradient(to right, var(--wc-brand-primary) var(--wc-progress), rgba(255, 255, 255, 0.55) var(--wc-progress), rgba(255, 255, 255, 0.55) var(--wc-buffered), rgba(255, 255, 255, 0.25) var(--wc-buffered));
 }
-
 .wc-seek::-webkit-slider-thumb {
     width: 14px;
     height: 14px;
@@ -1464,13 +1294,11 @@ header[dusk="header"] {
     border-radius: 9999px;
     background: #fff;
 }
-
 .wc-seek::-moz-range-track {
     height: 4px;
     border-radius: 9999px;
-    background: rgb(255 255 255 / 25%);
+    background: rgba(255, 255, 255, 0.25);
 }
-
 .wc-seek::-moz-range-progress {
     height: 4px;
     background: var(--wc-brand-primary);
@@ -1480,7 +1308,6 @@ header[dusk="header"] {
     @apply w-22;
     accent-color: #fff;
 }
-
 @media (pointer: coarse) {
     .wc-volume {
         @apply hidden;
@@ -1495,7 +1322,6 @@ header[dusk="header"] {
 .wc-attachment:has(> .wc-audio) {
     @apply relative;
 }
-
 .wc-attachment:has(> .wc-audio) > .wc-meta {
     @apply absolute end-2.5;
     bottom: 0.5625rem;
@@ -1512,57 +1338,45 @@ header[dusk="header"] {
     @apply relative;
     height: 0.6875rem;
 }
-
 .wc-line > .wc-seek {
     @apply absolute top-1/2 left-0 w-full h-6 m-0;
     transform: translateY(-50%);
 }
-
 @media (pointer: coarse) {
     .wc-line > .wc-seek {
         @apply h-11;
     }
 }
-
 .wc-line > .wc-seek::-webkit-slider-runnable-track {
-    background: linear-gradient(to right, var(--wc-brand-primary) var(--wc-progress), rgb(113 113 122 / 45%) var(--wc-progress));
+    background: linear-gradient(to right, var(--wc-brand-primary) var(--wc-progress), rgba(113, 113, 122, 0.45) var(--wc-progress));
 }
-
 .wc-line > .wc-seek::-webkit-slider-thumb {
     background: var(--wc-brand-primary);
 }
-
-.wc-audio-solid .wc-line > .wc-seek::-webkit-slider-runnable-track {
-    background: linear-gradient(to right, #fff var(--wc-progress), rgb(255 255 255 / 35%) var(--wc-progress));
-}
-
-.wc-audio-solid .wc-line > .wc-seek::-webkit-slider-thumb {
-    background: #fff;
-}
-
-/* Firefox draws the line with its own parts. */
 .wc-line > .wc-seek::-moz-range-track {
-    background: rgb(113 113 122 / 45%);
+    background: rgba(113, 113, 122, 0.45);
 }
-
 .wc-line > .wc-seek::-moz-range-thumb {
     background: var(--wc-brand-primary);
 }
 
-.wc-audio-solid .wc-line > .wc-seek::-moz-range-track {
-    background: rgb(255 255 255 / 35%);
+.wc-audio-solid .wc-line > .wc-seek::-webkit-slider-runnable-track {
+    background: linear-gradient(to right, #fff var(--wc-progress), rgba(255, 255, 255, 0.35) var(--wc-progress));
 }
-
-.wc-audio-solid .wc-line > .wc-seek::-moz-range-progress,
-.wc-audio-solid .wc-line > .wc-seek::-moz-range-thumb {
+.wc-audio-solid .wc-line > .wc-seek::-webkit-slider-thumb {
+    background: #fff;
+}
+.wc-audio-solid .wc-line > .wc-seek::-moz-range-track {
+    background: rgba(255, 255, 255, 0.35);
+}
+.wc-audio-solid .wc-line > .wc-seek::-moz-range-progress, .wc-audio-solid .wc-line > .wc-seek::-moz-range-thumb {
     background: #fff;
 }
 
 /* A tick inside a bubble of a solid colour. */
 .wc-receipt.wc-receipt-solid {
-    color: rgb(255 255 255 / 65%);
+    color: rgba(255, 255, 255, 0.65);
 }
-
 .wc-receipt.wc-receipt-solid[data-state="read"] {
     @apply text-white;
 }
@@ -1583,16 +1397,16 @@ header[dusk="header"] {
     .wc-settings-page,
     [data-wc-chat-root],
     [data-app-auth],
-    [role='tooltip'],
-    [role='tabpanel']:not([hidden]) {
+    [role="tooltip"],
+    [role="tabpanel"]:not([hidden]) {
         animation: wc-fade var(--wc-fade) ease-out;
     }
 }
-
 @keyframes wc-fade {
-    from { opacity: 0; }
+    from {
+        opacity: 0;
+    }
 }
-
 /* What x-transition:enter and x-transition:leave of dialogs, drawers, menus and toasts run on. */
 .wc-enter,
 .wc-leave {
@@ -1612,7 +1426,6 @@ header[dusk="header"] {
         transition: none;
     }
 }
-
 /* Picking messages to forward. */
 [data-wc-selecting] [data-message-token] {
     @apply cursor-pointer select-none;
@@ -1626,62 +1439,56 @@ header[dusk="header"] {
 }
 
 /* Photos and videos sent together. Every message keeps its own row, so the
-   second of a pair is pulled up by exactly its height: the history measures
-   such a row as nothing, which keeps its sums right. */
+     second of a pair is pulled up by exactly its height: the history measures
+     such a row as nothing, which keeps its sums right. */
 [data-wc-album] {
     --wc-tile: 8rem;
     --wc-album-gap: 0.25rem;
 }
-
 [data-wc-album] [data-wc-row-body] {
     @apply relative;
     width: var(--wc-tile);
 }
-
 [data-wc-album] [data-wc-row-body].justify-end {
     @apply ms-auto;
 }
 
-[data-wc-album='solo'] {
+[data-wc-album="solo"] {
     --wc-tile-width: calc(var(--wc-tile) * 2 + var(--wc-album-gap));
 }
-
-[data-wc-album='solo'] [data-wc-row-body] {
+[data-wc-album="solo"] [data-wc-row-body] {
     width: var(--wc-tile-width);
 }
 
-[data-wc-album='right'] {
+[data-wc-album="right"] {
     margin-top: calc(-1 * (var(--wc-tile) + var(--wc-album-gap))) !important;
     @apply pointer-events-none;
 }
 
-[data-wc-album='right'] [data-wc-row-body],
-[data-wc-album='right'] [data-wc-unread] {
+[data-wc-album="right"] [data-wc-row-body],
+[data-wc-album="right"] [data-wc-unread] {
     @apply pointer-events-auto;
 }
 
 /* The first of a pair stands left of the second on either side. */
-[data-wc-album='right'] [data-wc-row-body]:not(.justify-end) {
+[data-wc-album="right"] [data-wc-row-body]:not(.justify-end) {
     margin-inline-start: calc(var(--wc-tile) + var(--wc-album-gap));
 }
 
-[data-wc-album='left'] [data-wc-row-body].justify-end {
+[data-wc-album="left"] [data-wc-row-body].justify-end {
     margin-inline-end: calc(var(--wc-tile) + var(--wc-album-gap));
 }
 
 [data-wc-album] [data-wc-row-body] > :not(.wc-message-actions) {
     @apply max-w-full;
 }
-
 [data-wc-album] [data-wc-row-body] > .wc-message-actions {
     @apply absolute top-1 end-1 z-20;
 }
-
 [data-wc-album] .wc-attachment {
     @apply relative p-0;
 }
-
-[data-wc-album] .wc-attachment > span[role='button'],
+[data-wc-album] .wc-attachment > span[role="button"],
 [data-wc-album] .wc-attachment > [data-wc-media] {
     @apply inline-block;
     width: var(--wc-tile-width, var(--wc-tile)) !important;
@@ -1689,30 +1496,24 @@ header[dusk="header"] {
     max-width: none;
     max-height: none;
 }
-
 [data-wc-album] .wc-attachment img,
 [data-wc-album] .wc-attachment video {
     @apply w-full! h-full!;
     max-width: none;
     @apply object-cover!;
 }
-
-/* The boxes that reserve a video's shape. */
 [data-wc-album] [data-wc-media] > div[aria-hidden] {
     @apply hidden;
 }
-
 [data-wc-album] .wc-attachment > .wc-meta {
     @apply absolute end-1 bottom-1 m-0 py-0.5 px-1.5 rounded-full;
-    background-color: rgb(0 0 0 / 0.55);
+    background-color: rgba(0, 0, 0, 0.55);
     @apply pointer-events-none;
 }
-
 [data-wc-album] .wc-attachment > .wc-meta * {
     @apply text-white!;
 }
-
-[data-wc-album] [dusk='message_reactions'] {
+[data-wc-album] [dusk="message_reactions"] {
     @apply absolute start-1 bottom-1 z-10 flex-nowrap;
 }
 
@@ -1723,37 +1524,31 @@ header[dusk="header"] {
  */
 @supports font-tech(color-COLRv1) {
     @font-face {
-        font-family: 'Wirechat Country Flags';
-        src: local('Apple Color Emoji'), local('Noto Color Emoji'), local('Twemoji Mozilla'),
-            url('/brand/country-flags.woff2') format('woff2');
+        font-family: "Wirechat Country Flags";
+        src: local("Apple Color Emoji"), local("Noto Color Emoji"), local("Twemoji Mozilla"), url("/brand/country-flags.woff2") format("woff2");
         unicode-range: U+1F1E6-1F1FF;
         font-display: swap;
     }
-
     .app-flag {
-        font-family: 'Wirechat Country Flags', var(--font-sans);
+        font-family: "Wirechat Country Flags", var(--font-sans);
     }
 }
-
 /* The accompanying application: text fields, pickers and select of its profile form. */
 @layer components {
     .app-field {
         @apply block w-full rounded-xl border border-zinc-300 bg-transparent text-base focus-within:border-primary-500 focus-within:ring-1 focus-within:ring-primary-500 focus-within:outline-none dark:border-zinc-600;
     }
-
     [data-invalid] .app-field {
         @apply border-red-600 dark:border-red-400;
     }
 }
-
 /* The accompanying application: a light edge keeps black emoji of the interests visible. */
 .dark .app-emoji {
-    filter: drop-shadow(0 0 1px rgb(255 255 255 / 80%)) drop-shadow(0 0 1px rgb(255 255 255 / 60%));
+    filter: drop-shadow(0 0 1px rgba(255, 255, 255, 0.8)) drop-shadow(0 0 1px rgba(255, 255, 255, 0.6));
 }
 
 /* The rules from here on serve the accompanying application. Its classes and attributes
-   are set by its own views and scripts only, so they match nothing in another application. */
-
+     are set by its own views and scripts only, so they match nothing in another application. */
 /* A full-page history, its local preview and, on a host's page, the widgets that were given the preference. */
 :is(html, [data-wc-widget])[data-wc-chat-background] :is([data-wc-chat-history], [data-wc-chat-body], .app-chat-preview) .wc-message-text {
     font-size: var(--wc-chat-text-size, 1rem);
@@ -2140,8 +1935,8 @@ header[dusk="header"] {
 }
 
 /* A chosen background re-themes the whole page: accents, bubbles, neutral surfaces and controls.
-   Only hue and chroma differ between backgrounds; lightness, and with it contrast, stays.
-   Without a choice the panel's own colours apply. */
+     Only hue and chroma differ between backgrounds; lightness, and with it contrast, stays.
+     Without a choice the panel's own colours apply. */
 html[data-wc-chat-background]:not([data-wc-chat-background="default"]),
 [data-wc-widget][data-wc-chat-background]:not([data-wc-chat-background="default"]) {
     --wc-primary-50: oklch(0.97 calc(0.015 * var(--app-chroma)) var(--app-hue));
@@ -2212,6 +2007,7 @@ html[data-wc-chat-background]:not([data-wc-chat-background="default"]),
     --color-primary-800: var(--wc-primary-800);
     --color-primary-900: var(--wc-primary-900);
     --color-primary-950: var(--wc-primary-950);
+    /* The panel colours of @wirechatStyles as utilities: bg-wc-light-primary and so on. */
     --color-wc-brand: var(--wc-brand-primary);
     --color-wc-light-primary: var(--wc-light-primary);
     --color-wc-light-secondary: var(--wc-light-secondary);
@@ -2276,85 +2072,66 @@ html[data-wc-chat-background]:not([data-wc-chat-background="default"]),
         --wc-settings-row-min-height: 3.25rem;
         @apply pb-3;
     }
-
     .wc-settings-body:has(.app-chat-entry) .wc-settings-profile {
         padding-block: 0.25rem 0.75rem;
     }
-
     .wc-settings-body:has(.app-chat-entry) .wc-settings-row {
         @apply py-2.5;
     }
 }
-
 @container wc-settings (max-height: 35rem) {
     .app-chat-preview {
         min-block-size: 9rem;
         @apply py-3 gap-2;
     }
 }
-
 @container wc-settings (max-height: 32rem) {
     .app-chat-content {
         @apply gap-2.5 pb-2;
     }
-
     .app-chat-preview {
         @apply py-2 px-3 gap-1.5;
     }
-
     .app-chat-preview > div {
         max-width: 92%;
     }
-
     .app-chat-controls > div {
         padding-block: 0.5rem 0;
     }
-
     .app-chat-controls fieldset {
         padding-block: 0.5rem 0.75rem;
     }
-
     .app-chat-controls fieldset > div:first-of-type {
         @apply mb-2;
     }
-
     .app-chat-actions {
         @apply gap-1.5;
     }
-
     .app-chat-actions button {
         @apply min-h-11;
     }
 }
-
 /* Limit the optional color font to country flags in the app's language picker. */
 @supports font-tech(color-COLRv1) {
     @font-face {
-        font-family: 'Wirechat Locale Flags';
-        src: local('Apple Color Emoji'), local('Noto Color Emoji'), local('Twemoji Mozilla'),
-            url('/brand/locale-flags.woff2') format('woff2');
+        font-family: "Wirechat Locale Flags";
+        src: local("Apple Color Emoji"), local("Noto Color Emoji"), local("Twemoji Mozilla"), url("/brand/locale-flags.woff2") format("woff2");
         unicode-range: U+1F1E6-1F1FF;
         font-display: swap;
     }
-
-    .app-locale,
-    .app-locale option,
-    .app-locale-value {
-        font-family: 'Wirechat Locale Flags', var(--font-sans);
+    .app-locale, .app-locale option, .app-locale-value {
+        font-family: "Wirechat Locale Flags", var(--font-sans);
     }
 }
-
-.app-locale,
-.app-locale option,
-.app-locale-value {
+.app-locale, .app-locale option, .app-locale-value {
     @apply whitespace-normal wrap-anywhere;
 }
 
 /* A native popup may only show one line in the closed field. Let the
-   selected text wrap underneath the select when space is tight. Without
-   JavaScript the caption stays empty and the native value stays visible. */
+     selected text wrap underneath the select when space is tight. Without
+     JavaScript the caption stays empty and the native value stays visible. */
 .app-locale-field {
-    container: wc-locale / inline-size;
+    container: wc-locale/inline-size;
 }
 
 .app-locale-caption {
@@ -2365,24 +2142,20 @@ html[data-wc-chat-background]:not([data-wc-chat-background="default"]),
     .app-locale:has(+ .app-locale-caption:not(:empty)) {
         @apply absolute inset-0 size-full cursor-pointer opacity-0;
         @apply whitespace-nowrap;
-
-        & + .app-locale-caption {
-            @apply pointer-events-none flex min-h-11 items-center rounded-xl border border-zinc-300 py-2 pl-2 text-base dark:border-zinc-600;
-            padding-right: min(2rem, 16vw);
-        }
     }
-
+    .app-locale:has(+ .app-locale-caption:not(:empty)) + .app-locale-caption {
+        @apply pointer-events-none flex min-h-11 items-center rounded-xl border border-zinc-300 py-2 pl-2 text-base dark:border-zinc-600;
+        padding-right: min(2rem, 16vw);
+    }
     .app-locale:focus-visible + .app-locale-caption {
         @apply outline-2 outline-offset-2 outline-zinc-700 dark:outline-zinc-200;
     }
-
     fieldset .app-locale-caption::after {
         @apply absolute size-2.5 -translate-y-1/4 rotate-45 border-r-2 border-b-2;
         right: min(0.75rem, 4vw);
-        content: '';
+        content: "";
     }
 }
-
 /* Use the browser's own select and keep the system picker on touch devices. */
 @supports (appearance: base-select) and selector(::picker(select)) {
     @media (pointer: fine) {
@@ -2390,50 +2163,41 @@ html[data-wc-chat-background]:not([data-wc-chat-background="default"]),
         .app-locale::picker(select) {
             appearance: base-select;
         }
-
         .app-locale[name="locale"]::picker-icon {
             display: none;
         }
-
         .app-locale::picker(select) {
             @apply my-1 overflow-y-auto overscroll-contain rounded-xl border-zinc-200 bg-white p-1 text-base text-zinc-800;
             /* WebKit can reset utility properties when the picker reopens. */
             border-style: solid;
             border-width: 1px;
             box-shadow: var(--shadow-lg);
-
             /* The browser centers the selected language. Reserve a pair of
-               rows around it so enlarged names can wrap, up to four pairs. */
+                 rows around it so enlarged names can wrap, up to four pairs. */
             max-block-size: 45dvh;
-            max-block-size: min(90dvh, calc(3rem + 2px + clamp(5rem, round(down, 45dvh - 3rem - 2px, 5rem), 20rem)));
+            max-block-size: min(90dvh, 3rem + 2px + clamp(5rem, round(down, 45dvh - 3rem - 2px, 5rem), 20rem));
             max-inline-size: calc(100vw - 1rem);
         }
-
         .dark .app-locale::picker(select) {
             @apply border-zinc-700 bg-zinc-800 text-zinc-100;
         }
-
         .app-locale option {
             @apply flex min-h-10 cursor-pointer items-center rounded-lg py-1 hover:bg-zinc-100 dark:hover:bg-zinc-700;
             padding-inline: min(0.75rem, 4vw);
             gap: min(0.75rem, 4vw);
         }
-
         .app-locale option:checked {
             @apply bg-zinc-100 font-semibold dark:bg-zinc-700;
         }
-
         .app-locale option::checkmark {
             order: 1;
             margin-inline-start: auto;
         }
-
         .app-locale option:focus-visible {
             @apply outline-2 -outline-offset-2 outline-zinc-700 dark:outline-zinc-200;
         }
     }
 }
-
 /* Leave the native name and its flag room when text is enlarged. */
 @container wc-settings (inline-size < 15rem) {
     .wc-settings-row:has(.app-locale),
@@ -2441,32 +2205,29 @@ html[data-wc-chat-background]:not([data-wc-chat-background="default"]),
     fieldset .app-locale {
         @apply px-2;
     }
-
     .wc-settings-row:has(.app-locale) {
         @apply gap-1;
     }
-
     .wc-settings-row:has(.app-locale) .wc-settings-symbol {
         @apply hidden;
     }
 }
-
 /*
  * Application only (its head carries the wirechat-app marker): the logo next to the chat list heading. The heading text stays the
  * panel's heading(), and the package itself has no logo.
  */
-:root:has(> head > meta[name='wirechat-app']) h2[dusk='heading']::before {
-    content: '';
+:root:has(> head > meta[name="wirechat-app"]) h2[dusk="heading"]::before {
+    content: "";
     @apply inline-block;
     width: var(--wc-app-logo-size, --spacing(7));
     height: var(--wc-app-logo-size, --spacing(7));
     margin-right: var(--wc-app-logo-gap, --spacing(2));
     vertical-align: var(--wc-app-logo-offset, -0.3rem);
-    background: var(--wc-app-logo, url('/brand/logo.svg')) center / contain no-repeat;
+    background: var(--wc-app-logo, url("/brand/logo.svg")) center / contain no-repeat;
 }
 
-.dark:has(> head > meta[name='wirechat-app']) h2[dusk='heading']::before {
-    background-image: var(--wc-app-logo-dark, url('/brand/logo-dark.svg'));
+.dark:has(> head > meta[name="wirechat-app"]) h2[dusk="heading"]::before {
+    background-image: var(--wc-app-logo-dark, url("/brand/logo-dark.svg"));
 }
 
 /* Keep the framing controls beside the preview in short dialogs and widgets. */
@@ -2478,46 +2239,38 @@ html[data-wc-chat-background]:not([data-wc-chat-background="default"]),
         column-gap: --spacing(4);
         @apply text-start;
     }
-
     .app-photo-crop canvas {
         grid-row: span 2;
     }
-
     .app-photo-crop label {
         @apply grid;
         grid-template-columns: minmax(0, 1fr) auto;
         @apply gap-0 p-0;
     }
-
-    .app-photo-crop input[type='range'] {
-        grid-column: 1 / -1;
+    .app-photo-crop input[type="range"] {
+        grid-column: 1/-1;
         grid-row: 2;
         @apply w-full;
     }
-
     [data-wc-settings-form] .wc-settings-group {
         @apply py-2.5;
     }
 }
-
 /* The sign-in pages on a phone: 44px fields and links, and no zoom on focus. */
 @media (pointer: coarse) {
-    [data-app-auth] :is(input:not([type='checkbox']), select, button) {
+    [data-app-auth] :is(input:not([type="checkbox"]), select, button) {
         @apply min-h-11;
         font-size: max(1rem, 1em);
     }
-
     [data-app-auth] button {
         @apply min-w-11;
     }
-
-    [data-app-auth] :is(a, label:has(> input[type='checkbox'])) {
+    [data-app-auth] :is(a, label:has(> input[type="checkbox"])) {
         @apply inline-flex min-h-11 items-center align-middle;
     }
 }
-
 /* The account row under the chat list stays above the home indicator. */
-footer[dusk='signed-in-account'] {
+footer[dusk="signed-in-account"] {
     padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
 }
 
@@ -2527,21 +2280,19 @@ footer[dusk='signed-in-account'] {
         @apply me-1.5 inline-block size-[1.15em] min-h-4 min-w-4 shrink-0 align-[-0.2em];
     }
 }
-
 /* The date chip is a button when it opens the calendar. Its text is rewritten in
-   local time, so its picture is drawn by the style sheet. */
+     local time, so its picture is drawn by the style sheet. */
 [data-wirechat-local-date-separator][role="button"]::before {
     content: "";
     @apply me-1 size-3 shrink-0 bg-current;
-    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 3v3M17 3v3M4 9h16M6 5h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 3v3M17 3v3M4 9h16M6 5h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z'/%3E%3C/svg%3E") center/contain no-repeat;
 }
 
 /* The only entry of a menu, shown as a button of its own instead of the menu.
-   Its text stays as the accessible name. */
+     Its text stays as the accessible name. */
 .wc-single-action :is(button, a, label > div) {
     @apply flex size-9 min-h-9 shrink-0 cursor-pointer items-center justify-center gap-0 rounded-full p-0 text-[0px] text-zinc-600 outline-hidden hover:bg-zinc-100 focus-visible:ring-2 focus-visible:ring-primary-500 dark:text-zinc-400 dark:hover:bg-zinc-800;
 }
-
 .wc-single-action .wc-glyph {
     @apply m-0 size-5;
 }
@@ -2554,8 +2305,8 @@ footer[dusk='signed-in-account'] {
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
     gap: 1rem;
+    justify-content: center;
     text-align: center;
     min-inline-size: 0;
 }
@@ -2569,13 +2320,10 @@ footer[dusk='signed-in-account'] {
     border-radius: 9999px;
     background-color: var(--wc-primary-600);
     color: #fff;
-    box-shadow:
-        0 0 0 0.625rem color-mix(in srgb, var(--wc-brand-primary) 16%, transparent),
-        0 0 0 1.25rem color-mix(in srgb, var(--wc-brand-primary) 7%, transparent);
+    box-shadow: 0 0 0 0.625rem color-mix(in srgb, var(--wc-brand-primary) 16%, transparent), 0 0 0 1.25rem color-mix(in srgb, var(--wc-brand-primary) 7%, transparent);
     margin: 1.25rem;
     margin-block-end: 0.75rem;
 }
-
 .wc-error-art .wc-error-icon {
     inline-size: 2.25rem;
     block-size: 2.25rem;
@@ -2651,26 +2399,21 @@ footer[dusk='signed-in-account'] {
     font-weight: 500;
     cursor: pointer;
 }
-
 .wc-error-action .wc-glyph {
     margin: 0;
 }
-
 .dark .wc-error-action {
     border-color: var(--color-zinc-600);
     background-color: var(--color-zinc-800);
     color: var(--color-zinc-50);
 }
-
 .wc-error-action:hover {
     filter: brightness(0.96);
 }
-
 .wc-error-action:focus-visible {
     outline: 2px solid var(--wc-brand-primary);
     outline-offset: 2px;
 }
-
 .wc-error-action.wc-error-action-primary {
     border-color: transparent;
     background-color: var(--wc-primary-600);
@@ -2691,9 +2434,8 @@ footer[dusk='signed-in-account'] {
     border-radius: 1.5rem;
     border: 1px solid var(--wc-light-border);
     background-color: var(--wc-light-primary);
-    box-shadow: 0 16px 40px -20px rgb(16 24 40 / 35%);
+    box-shadow: 0 16px 40px -20px rgba(16, 24, 40, 0.35);
 }
-
 .dark .wc-error-card {
     border-color: var(--wc-dark-border);
     background-color: var(--wc-dark-secondary);
@@ -2712,14 +2454,12 @@ footer[dusk='signed-in-account'] {
     gap: 0.5rem;
     padding: 1.5rem 1rem;
 }
-
 .wc-error-inline .wc-error-art {
     inline-size: 2.75rem;
     block-size: 2.75rem;
     margin: 0.5rem;
     box-shadow: 0 0 0 0.375rem color-mix(in srgb, var(--wc-brand-primary) 14%, transparent);
 }
-
 .wc-error-inline .wc-error-art .wc-error-icon {
     inline-size: 1.375rem;
     block-size: 1.375rem;
@@ -2734,7 +2474,6 @@ footer[dusk='signed-in-account'] {
     flex-direction: column;
     background-color: var(--wc-light-primary);
 }
-
 .dark .wc-failure {
     background-color: var(--wc-dark-primary);
 }
@@ -2760,9 +2499,8 @@ footer[dusk='signed-in-account'] {
     background-color: var(--color-zinc-900);
     color: #fff;
     font-size: 0.875rem;
-    box-shadow: 0 8px 24px -12px rgb(0 0 0 / 50%);
+    box-shadow: 0 8px 24px -12px rgba(0, 0, 0, 0.5);
 }
-
 .dark .wc-offline {
     background-color: var(--color-zinc-100);
     color: var(--color-zinc-900);
@@ -2779,15 +2517,12 @@ footer[dusk='signed-in-account'] {
     color: var(--color-red-700);
     overflow-wrap: anywhere;
 }
-
 .wc-field-error[hidden] {
     display: none;
 }
-
 .dark .wc-field-error {
     color: var(--color-red-400);
 }
-
 .wc-field-error .wc-glyph {
     flex-shrink: 0;
     margin: 0.125rem 0 0;
@@ -2798,11 +2533,9 @@ footer[dusk='signed-in-account'] {
     overflow-y: auto;
     justify-content: safe center;
 }
-
 .wc-error.wc-error-on-media .wc-error-text {
     color: #fff;
 }
-
 .wc-error.wc-error-on-media.wc-error-bare {
     background-color: transparent;
 }
@@ -2816,7 +2549,6 @@ footer[dusk='signed-in-account'] {
     border-radius: 9999px;
     color: #fff;
 }
-
 .wc-toast-mark .wc-glyph {
     margin: 0;
 }

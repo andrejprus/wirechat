@@ -1,0 +1,3024 @@
+// Wirechat styles: the only source of resources/css/app.scss.
+//
+// Edit this file, then run `npm run styles`. `npm run build` fails when the two differ.
+// The output is plain CSS with Tailwind syntax, because host applications compile it
+// without Sass. Much of it is unlayered and order-dependent: keep the order of the sections.
+//
+//  1. Settings        breakpoints, scales, token maps
+//  2. Functions       selectors, colours, safe areas, SVG data URIs
+//  3. Mixins          themes, media and container queries, shared shapes
+//  4. Wallpapers      the chat backgrounds as data
+//  5. Output          sources, theme, then one section per part of the interface
+
+@use 'sass:color';
+@use 'sass:list';
+@use 'sass:map';
+@use 'sass:math';
+@use 'sass:string';
+
+// ---------------------------------------------------------------------------
+// 1. Settings
+// ---------------------------------------------------------------------------
+
+$tablet: 48rem;
+$phone: 37.5rem;
+
+// Shade: lightness and chroma of the palette that a chat background derives from its hue.
+$primary-scale: (
+    50: (0.97, 0.015),
+    100: (0.935, 0.032),
+    200: (0.885, 0.06),
+    300: (0.81, 0.1),
+    400: (0.73, 0.135),
+    500: (0.6, 0.18),
+    600: (0.495, 0.17),
+    700: (0.445, 0.155),
+    800: (0.41, 0.13),
+    900: (0.36, 0.11),
+    950: (0.27, 0.08),
+);
+$neutral-scale: (
+    50: (0.985, 0.004),
+    100: (0.967, 0.008),
+    200: (0.92, 0.014),
+    300: (0.871, 0.018),
+    400: (0.705, 0.022),
+    500: (0.542, 0.025),
+    600: (0.442, 0.025),
+    700: (0.37, 0.025),
+    800: (0.274, 0.024),
+    900: (0.21, 0.022),
+    950: (0.141, 0.018),
+);
+// Tailwind's two neutral families take the same scale.
+$neutral-families: ('zinc', 'gray');
+
+$surface-scale: (
+    'light-primary': (0.995, 0.003),
+    'light-secondary': (0.966, 0.012),
+    'light-accent': (0.982, 0.007),
+    'light-border': (0.915, 0.02),
+    'dark-primary': (0.205, 0.022),
+    'dark-secondary': (0.262, 0.028),
+    'dark-accent': (0.345, 0.034),
+    'dark-border': (0.345, 0.034),
+);
+
+// Utility name: the variable of @wirechatStyles behind it.
+$panel-colors: ('brand': 'brand-primary');
+@each $surface in map.keys($surface-scale) {
+    $panel-colors: map.set($panel-colors, $surface, $surface);
+}
+
+$chips: (
+    'light': (
+        'surface': 'var(--wc-light-primary)',
+        'text': 'var(--color-zinc-700)',
+        'edge': 'color-mix(in srgb, var(--color-zinc-500) 35%, transparent)',
+        'mark': 'var(--wc-primary-600)',
+    ),
+    'dark': (
+        'surface': 'var(--wc-dark-secondary)',
+        'text': 'var(--color-zinc-100)',
+        'mark': 'var(--wc-primary-400)',
+    ),
+);
+
+// Internal form control variable: the default colour in light and in dark.
+$control-colors: (
+    'bg': ('white', 'zinc-900'),
+    'border': ('gray-500', 'gray-500'),
+    'accent': ('blue-600', 'blue-600'),
+    'placeholder': ('gray-600', 'gray-400'),
+);
+
+$text-fields: ('.wc-input', '.wc-textarea');
+$boxed-controls: list.join($text-fields, ('.wc-select', '.wc-multiselect'), comma);
+$toggles: ('.wc-checkbox', '.wc-radio');
+$controls: list.join($boxed-controls, $toggles, comma);
+
+// The package's own roots: the chat and its dialogs.
+$scope: ':is([data-wc-presence-scope], [data-wc-dialog])';
+
+// A chat background other than "default", on the page or on a widget of a host page.
+$chosen: ':not([data-wc-chat-background="default"])';
+$themed: ':is(html, [data-wc-widget])[data-wc-chat-background]#{$chosen}';
+$themed-dark: ':is(html.dark, .dark [data-wc-widget])[data-wc-chat-background]#{$chosen}';
+$themed-widget: '[data-wc-widget][data-wc-chat-background]#{$chosen}';
+$wallpaper-surfaces: ':is(.app-chat-preview, [data-wc-wallpaper])';
+
+// ---------------------------------------------------------------------------
+// 2. Functions
+// ---------------------------------------------------------------------------
+
+/// A selector list from a list of selectors, each with an optional suffix.
+@function selectors($list, $suffix: '') {
+    $result: ();
+    @each $selector in $list {
+        $result: list.append($result, string.unquote($selector + $suffix), comma);
+    }
+    @return $result;
+}
+
+/// Black, white and the slate of the shadows at an alpha.
+@function black($alpha) {
+    @return color.change(#000, $alpha: $alpha);
+}
+
+@function white($alpha) {
+    @return color.change(#fff, $alpha: $alpha);
+}
+
+@function slate($alpha) {
+    @return color.change(#101828, $alpha: $alpha);
+}
+
+@function zinc-500($alpha) {
+    @return color.change(#71717a, $alpha: $alpha);
+}
+
+/// color-mix() with variables, which Sass cannot compute itself.
+@function mix-of($color, $share, $other: transparent, $space: srgb) {
+    @return string.unquote('color-mix(in #{$space}, #{$color} #{$share}, #{$other})');
+}
+
+/// The brand colour, lighter so that it stands out in the dark.
+@function lifted-brand() {
+    @return mix-of('var(--wc-brand-primary)', 40%, #fff);
+}
+
+/// An oklch() colour of the chosen background, from (lightness, chroma).
+@function tone($pair) {
+    $lightness: list.nth($pair, 1);
+    $chroma: list.nth($pair, 2);
+    @return string.unquote('oklch(#{$lightness} calc(#{$chroma} * var(--app-chroma)) var(--app-hue))');
+}
+
+/// The safe area of one side, optionally never less than $min.
+@function safe($side, $min: null) {
+    $inset: 'env(safe-area-inset-#{$side})';
+    @if $min {
+        @return string.unquote('max(#{$min}, #{$inset})');
+    }
+    @return string.unquote($inset);
+}
+
+/// "bg-wc-light-primary dark:bg-wc-dark-primary" for @apply.
+@function themed-utility($property, $light, $dark: null) {
+    $classes: '#{$property}-wc-#{$light}';
+    @if $dark {
+        $classes: '#{$classes} dark:#{$property}-wc-#{$dark}';
+    }
+    @return string.unquote($classes);
+}
+
+@function replace($string, $search, $replacement) {
+    $parts: string.split($string, $search);
+    $result: null;
+    @each $part in $parts {
+        @if $result == null {
+            $result: $part;
+        } @else {
+            $result: $result + $replacement + $part;
+        }
+    }
+    @return $result;
+}
+
+/// A CSS url() of SVG markup. Markup is written readably, with single quotes and plain "#".
+@function svg-url($markup) {
+    @each $character, $code in ('#': '%23', '<': '%3C', '>': '%3E') {
+        $markup: replace($markup, $character, $code);
+    }
+    @return string.unquote('url("data:image/svg+xml,' + $markup + '")');
+}
+
+/// A repeating wallpaper tile. $drawing: 'round' strokes, 'sharp' strokes or 'solid' fill.
+@function tile($width, $height, $art, $drawing, $color: '#708599', $weight: 1.5) {
+    $paint: "fill='#{$color}' fill-opacity='.4'";
+    @if $drawing != 'solid' {
+        $paint: "fill='none' stroke='#{$color}' stroke-opacity='.4' stroke-width='#{$weight}'";
+    }
+    @if $drawing == 'round' {
+        $paint: "#{$paint} stroke-linecap='round' stroke-linejoin='round'";
+    }
+    @return svg-url(
+        "<svg xmlns='http://www.w3.org/2000/svg' width='#{$width}' height='#{$height}' viewBox='0 0 #{$width} #{$height}' #{$paint}>#{$art}</svg>"
+    );
+}
+
+/// A line icon on a 24 unit grid, used as a mask.
+@function mask-icon($box, $weight, $art) {
+    @return svg-url(
+        "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 #{$box} #{$box}' fill='none' stroke='black' stroke-width='#{$weight}' stroke-linecap='round' stroke-linejoin='round'>#{$art}</svg>"
+    );
+}
+
+/// The positions of the three typing dots, with one of them lifted.
+@function dot-positions($lifted: 0) {
+    $result: ();
+    @each $place in (0, 50%, 100%) {
+        $i: list.length($result) + 1;
+        $y: 50%;
+        @if $i == $lifted {
+            $y: 0;
+        }
+        $result: list.append($result, $place $y, comma);
+    }
+    @return $result;
+}
+
+/// Soft rings around the art, from (width, share of the brand colour).
+@function halo($rings...) {
+    $result: ();
+    @each $ring in $rings {
+        $color: mix-of('var(--wc-brand-primary)', list.nth($ring, 2));
+        $result: list.append($result, string.unquote('0 0 0 #{list.nth($ring, 1)} #{$color}'), comma);
+    }
+    @return $result;
+}
+
+// ---------------------------------------------------------------------------
+// 3. Mixins
+// ---------------------------------------------------------------------------
+
+// Themes and media. ".dark" is on <html>.
+@mixin dark {
+    .dark & {
+        @content;
+    }
+}
+
+@mixin coarse-pointer {
+    @media (pointer: coarse) {
+        @content;
+    }
+}
+
+@mixin can-hover {
+    @media (hover: hover) {
+        @content;
+    }
+}
+
+@mixin motion-allowed {
+    @media (prefers-reduced-motion: no-preference) {
+        @content;
+    }
+}
+
+@mixin motion-reduced {
+    @media (prefers-reduced-motion: reduce) {
+        @content;
+    }
+}
+
+@mixin from-tablet {
+    @media (width >= #{$tablet}) {
+        @content;
+    }
+}
+
+/// A query on the settings window, such as "(max-height: 36rem)".
+@mixin settings-box($query) {
+    @container wc-settings #{$query} {
+        @content;
+    }
+}
+
+// Shared shapes.
+
+/// --_name: var(--public, fallback). The public name is optional and never declared here.
+@mixin optional($name, $fallback, $public: $name) {
+    --_#{$name}: var(--#{$public}, #{$fallback});
+}
+
+@mixin focus-ring($color, $offset: null, $width: 2px) {
+    outline: $width solid $color;
+    outline-offset: $offset;
+}
+
+@mixin square($size) {
+    inline-size: $size;
+    block-size: $size;
+}
+
+@mixin flex-center($inline: false) {
+    @if $inline {
+        display: inline-flex;
+    } @else {
+        display: flex;
+    }
+    align-items: center;
+    justify-content: center;
+}
+
+@mixin column($align: null, $gap: null) {
+    display: flex;
+    flex-direction: column;
+    align-items: $align;
+    gap: $gap;
+}
+
+@mixin grid-center {
+    display: grid;
+    place-items: center;
+}
+
+/// The full height of a phone's screen, with a fallback for browsers without dvh.
+@mixin viewport-height {
+    height: 100vh;
+    height: 100dvh;
+}
+
+@mixin one-line {
+    @apply text-ellipsis whitespace-nowrap;
+}
+
+/// A gradient layer from the utilities.
+@mixin gradient($direction, $from, $to, $via: null) {
+    @if $via {
+        @apply bg-linear-to-#{$direction} from-#{$from} via-#{$via} to-#{$to};
+    } @else {
+        @apply bg-linear-to-#{$direction} from-#{$from} to-#{$to};
+    }
+}
+
+@mixin masked($icon) {
+    mask: $icon center / contain no-repeat;
+}
+
+/// An optional colour font for the flags, used only where the browser draws COLRv1.
+@mixin flag-font($family, $file, $targets) {
+    @supports font-tech(color-COLRv1) {
+        @font-face {
+            font-family: $family;
+            src: local('Apple Color Emoji'), local('Noto Color Emoji'), local('Twemoji Mozilla'),
+                url('/brand/#{$file}.woff2') format('woff2');
+            unicode-range: U+1F1E6-1F1FF;
+            font-display: swap;
+        }
+
+        #{$targets} {
+            font-family: $family, var(--font-sans);
+        }
+    }
+}
+
+// Content that may be taller than its box stays reachable from the top.
+@mixin scroll-centred {
+    overflow-y: auto;
+    justify-content: safe center;
+}
+
+// Token sets.
+
+/// --color-primary-* and --color-wc-*, behind the utilities of the panel's colours.
+@mixin utility-colors {
+    @each $shade in map.keys($primary-scale) {
+        --color-primary-#{$shade}: var(--wc-primary-#{$shade});
+    }
+
+    /* The panel colours of @wirechatStyles as utilities: bg-wc-light-primary and so on. */
+    @each $name, $variable in $panel-colors {
+        --color-wc-#{$name}: var(--wc-#{$variable});
+    }
+}
+
+@mixin chip-colors($theme, $edge: true) {
+    @each $name, $value in map.get($chips, $theme) {
+        @if $edge or $name != 'edge' {
+            --wc-chip-#{$name}: #{$value};
+        }
+    }
+}
+
+/// A chip paints its own solid surface, so that no wallpaper can swallow it.
+@mixin chip {
+    background-color: var(--wc-chip-surface);
+    color: var(--wc-chip-text);
+    box-shadow: var(--wc-shadow), 0 0 0 1px var(--wc-chip-edge);
+}
+
+/// The tokens of a tinted shadow set, for :root and .dark.
+@mixin shadows($small, $raised, $bar, $top) {
+    --wc-shadow: #{$small};
+    --wc-shadow-raised: #{$raised};
+    --wc-shadow-bar: #{$bar};
+    --wc-shadow-top: #{$top};
+}
+
+@mixin emoji-picker-dark {
+    --input-border-color: var(--wc-dark-border);
+    --input-font-color: white;
+    --indicator-color: var(--wc-dark-accent);
+    --button-hover-background: var(--wc-dark-accent);
+}
+
+// Range inputs. WebKit and Gecko pseudo-elements never share a selector list:
+// one unknown name would drop the whole rule.
+@mixin range-track {
+    height: var(--_wc-range-track-height);
+    border-radius: var(--_wc-range-radius);
+    background-color: var(--_wc-range-track);
+}
+
+@mixin range-thumb {
+    height: var(--_wc-range-thumb-size);
+    width: var(--_wc-range-thumb-size);
+    border: 1px solid var(--_wc-range-thumb-border);
+    border-radius: var(--_wc-range-radius);
+    background-color: var(--_wc-range-thumb);
+    box-shadow: var(--_wc-range-thumb-shadow);
+}
+
+/// The colours of a sound file's line: what was played and what is left.
+@mixin seek-colors($played, $rest, $paint-progress: false) {
+    &::-webkit-slider-runnable-track {
+        background: linear-gradient(to right, #{$played} var(--wc-progress), #{$rest} var(--wc-progress));
+    }
+
+    &::-webkit-slider-thumb {
+        background: $played;
+    }
+
+    // Firefox draws the line with its own parts.
+    &::-moz-range-track {
+        background: $rest;
+    }
+
+    @if $paint-progress {
+        &::-moz-range-progress,
+        &::-moz-range-thumb {
+            background: $played;
+        }
+    } @else {
+        &::-moz-range-thumb {
+            background: $played;
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 4. Wallpapers
+//
+// hue, chroma  the palette that re-themes the page
+// light, dark  the stops of the gradient under the drawing
+// angle, size  of the gradient and of one tile in pixels
+// swatch       true where the picker draws the tile at three quarters of its size
+// drawing, art the tile itself, see tile()
+// mint, sky, dusk and peach have no drawing of their own: they share $doodles.
+// ---------------------------------------------------------------------------
+
+$wallpapers: (
+    'mint': (
+        'hue': 165, 'chroma': 1,
+        'light': ('#c2e9dd', '#e2f2c7', '#a6d9ce'), 'dark': ('#164444', '#274338', '#103638'),
+    ),
+    'sky': (
+        'hue': 240, 'chroma': 1,
+        'light': ('#bdd9fa', '#d5f1fc', '#a8d7f0'), 'dark': ('#1d3658', '#194b61', '#122e4b'),
+    ),
+    'dusk': (
+        'hue': 300, 'chroma': 1,
+        'light': ('#d4c7fc', '#f5ddee', '#b6bfee'), 'dark': ('#392d59', '#4b3152', '#252b49'),
+    ),
+    'peach': (
+        'hue': 45, 'chroma': 1,
+        'light': ('#ffd3cb', '#fff0cc', '#fac7ab'), 'dark': ('#542f34', '#573c2b', '#3e282d'),
+    ),
+    'aurora': (
+        'hue': 185, 'chroma': 1,
+        'light': ('#d3f4e4', '#cfe6fb', '#e5d8fa'), 'dark': ('#0f3330', '#16304a', '#2e2447'),
+        'angle': 160deg, 'width': 72, 'height': 72, 'swatch': true, 'drawing': 'round',
+        'art': "<path d='M4 52C14 34 8 22 20 8M16 58C26 40 20 28 32 14M28 64c10-18 4-30 16-44'/><path d='M54 12v8m-4-4h8M60 50v6m-3-3h6'/>",
+    ),
+    'sunrise': (
+        'hue': 30, 'chroma': 1,
+        'light': ('#fde2cf', '#fbe0e8', '#dfe6fb'), 'dark': ('#45291f', '#43263a', '#22304d'),
+        'angle': 180deg, 'width': 72, 'height': 48, 'swatch': true, 'drawing': 'round',
+        'art': "<path d='M16 34a12 12 0 0 1 24 0M10 34h36M28 16v-6M14 22l-4-4M42 22l4-4M16 40h24'/><path d='M54 14q4-5 8 0 4-5 8 0'/>",
+    ),
+    'lagoon': (
+        'hue': 212, 'chroma': 1,
+        'light': ('#c6eee9', '#c9e4f8'), 'dark': ('#0d3a3c', '#14314e'),
+        'angle': 135deg, 'width': 64, 'height': 48, 'swatch': true, 'drawing': 'round',
+        'art': "<path d='M8 14q10-10 22 0-12 10-22 0Zm22 0 8-6v12Z'/><circle cx='14' cy='13' r='1'/><path d='M56 36q-10-9-20 0 10 9 20 0Zm-20 0-7-5v10Z'/><circle cx='50' cy='35' r='1'/><circle cx='52' cy='10' r='2.5'/><circle cx='12' cy='38' r='1.8'/>",
+    ),
+    'orchid': (
+        'hue': 325, 'chroma': 1,
+        'light': ('#f4d7f0', '#e2dbfb'), 'dark': ('#43213f', '#2a2650'),
+        'angle': 135deg, 'width': 64, 'height': 64, 'swatch': true, 'drawing': 'round',
+        'art': "<path d='M20 18c-8-14 8-14 4 0 14-4 12 12 0 7 8 13-6 17-6 3-4 13-18 6-6-3-14-2-10-17 1-9Z'/><circle cx='18' cy='22' r='2.5'/><path d='M46 42c-4-9 7-9 3 0 9-3 8 9-1 5 5 9-6 11-4 1-3 9-12 3-4-2-9-2-5-11 2-6'/><circle cx='46' cy='47' r='1.5'/>",
+    ),
+    'meadow': (
+        'hue': 135, 'chroma': 1,
+        'light': ('#e3f3c9', '#cdeedb', '#f4f2cf'), 'dark': ('#27381a', '#123528', '#37341a'),
+        'angle': 150deg, 'width': 64, 'height': 56, 'swatch': true, 'drawing': 'round',
+        'art': "<path d='M8 46q2-12 8-16M16 46V24M24 46q-2-12-8-16'/><circle cx='44' cy='18' r='3'/><path d='M44 15c-3-9 9-6 2 1 9-3 9 9 1 4 5 9-7 11-4 1-6 8-13-2-2-3-9-5 0-13 4-4M44 24v22m0-8q8 0 9-7'/>",
+    ),
+    'ember': (
+        'hue': 35, 'chroma': 1,
+        'light': ('#fbd9cc', '#fdebc8'), 'dark': ('#492019', '#3f2c12'),
+        'angle': 135deg, 'width': 56, 'height': 64, 'swatch': true, 'drawing': 'round',
+        'art': "<path d='M16 34c-9-4-8-16 0-22 0 7 5 7 5 1 9 7 9 18-1 22-5-1-6-8-1-11 4 4 4 9-3 10Z'/><path d='M42 58c-6-3-5-11 0-15 0 5 4 5 4 1 6 5 6 12 0 15Z'/><circle cx='42' cy='16' r='1.8'/><circle cx='12' cy='52' r='1.5'/>",
+    ),
+    'glacier': (
+        'hue': 232, 'chroma': 0.85,
+        'light': ('#eef7fd', '#d3e6f7', '#e9eff9'), 'dark': ('#17222e', '#1d3449', '#1b2334'),
+        'angle': 170deg, 'width': 64, 'height': 64, 'swatch': true, 'drawing': 'round',
+        'art': "<path d='M18 6v24M8 12l20 12M28 12 8 24M15 8l3 3 3-3M15 28l3-3 3 3'/><path d='M46 36v18M38 40l16 10M54 40 38 50'/><circle cx='50' cy='16' r='2'/><circle cx='14' cy='50' r='1.5'/>",
+    ),
+    'sorbet': (
+        'hue': 5, 'chroma': 1,
+        'light': ('#ffdbe4', '#fff1cf', '#d5f2e4'), 'dark': ('#46222f', '#3f3519', '#15382c'),
+        'angle': 120deg, 'width': 64, 'height': 72, 'swatch': true, 'drawing': 'round',
+        'art': "<path d='m10 24 8 18 8-18M9 24h18a9 9 0 0 0-18 0ZM13 30l8 6M23 30l-8 6'/><circle cx='18' cy='12' r='2'/><path d='M40 48a8 8 0 0 1 16 0v14H40Zm8 14v7M48 46v10'/>",
+    ),
+    'horizon': (
+        'hue': 255, 'chroma': 1,
+        'light': ('#cfe0fb', '#eef2fb 55%', '#f9e5cf'), 'dark': ('#182a4a', '#232838 55%', '#43301d'),
+        'angle': 180deg, 'width': 80, 'height': 48, 'swatch': true, 'drawing': 'round',
+        'art': "<path d='m2 40 20-26 12 15 8-9 18 20M15 23l7 4 6-5'/><circle cx='66' cy='13' r='6'/><path d='M4 45h30m10 0h30'/>",
+    ),
+    'midnight': (
+        'hue': 275, 'chroma': 1,
+        'light': ('#d9def5', '#c9d3ee'), 'dark': ('#0d1330', '#1a1c3d'),
+        'angle': 160deg, 'width': 72, 'height': 72, 'swatch': true, 'drawing': 'round',
+        'art': "<path d='M28 10a14 14 0 1 0 12 22 12 12 0 0 1-12-22Z'/><path d='M54 14q1 5 6 6-5 1-6 6-1-5-6-6 5-1 6-6ZM52 48q.7 3.3 4 4-3.3.7-4 4-.7-3.3-4-4 3.3-.7 4-4Z'/><circle cx='14' cy='54' r='1.5'/><circle cx='32' cy='64' r='1'/>",
+    ),
+    'dots': (
+        'hue': 250, 'chroma': 0.7,
+        'light': ('#eef2f8', '#e4ebf5'), 'dark': ('#1a212c', '#151b25'),
+        'angle': 135deg, 'width': 20, 'height': 20, 'swatch': false, 'drawing': 'solid',
+        'art': "<circle cx='5' cy='5' r='1.8'/><circle cx='15' cy='15' r='1.8'/>",
+    ),
+    'grid': (
+        'hue': 225, 'chroma': 0.45,
+        'light': ('#f3f5f7', '#e9edf2'), 'dark': ('#1b1f24', '#171a1f'),
+        'angle': 135deg, 'width': 24, 'height': 24, 'swatch': false, 'drawing': 'sharp',
+        'art': "<path d='M24 .5H.5V24'/>",
+    ),
+    'waves': (
+        'hue': 220, 'chroma': 1,
+        'light': ('#e2f1fa', '#d8e9f8'), 'dark': ('#132c3d', '#142438'),
+        'angle': 135deg, 'width': 48, 'height': 20, 'swatch': false, 'drawing': 'sharp',
+        'art': "<path d='M0 10q12-9 24 0t24 0'/>",
+    ),
+    'hexagons': (
+        'hue': 75, 'chroma': 1,
+        'light': ('#fbf0d6', '#f7e8cd'), 'dark': ('#342a14', '#2b2313'),
+        'angle': 135deg, 'width': 28, 'height': 49, 'swatch': false, 'drawing': 'sharp',
+        'art': "<path d='M14 0v8M14 8 28 16v17L14 41 0 33V16ZM14 41v8'/>",
+    ),
+    'triangles': (
+        'hue': 292, 'chroma': 1,
+        'light': ('#ece6fa', '#e2e3f8'), 'dark': ('#27213f', '#1f2039'),
+        'angle': 135deg, 'width': 36, 'height': 32, 'swatch': false, 'drawing': 'sharp',
+        'art': "<path d='M0 32 18 0l18 32ZM0 0h36'/>",
+    ),
+    'chevrons': (
+        'hue': 172, 'chroma': 1,
+        'light': ('#e0f3ec', '#d6ede7'), 'dark': ('#12302a', '#112826'),
+        'angle': 135deg, 'width': 32, 'height': 20, 'swatch': false, 'drawing': 'sharp',
+        'art': "<path d='m0 6 16 10L32 6'/>",
+    ),
+    'rings': (
+        'hue': 350, 'chroma': 1,
+        'light': ('#fbe6ee', '#f4e1f0'), 'dark': ('#371f2b', '#2d1e31'),
+        'angle': 135deg, 'width': 36, 'height': 36, 'swatch': false, 'drawing': 'sharp',
+        'art': "<circle cx='18' cy='18' r='11'/><circle cx='18' cy='18' r='4'/>",
+    ),
+    'diamonds': (
+        'hue': 266, 'chroma': 1,
+        'light': ('#e7eefb', '#dde5f6'), 'dark': ('#1b2541', '#181f35'),
+        'angle': 135deg, 'width': 28, 'height': 28, 'swatch': false, 'drawing': 'sharp',
+        'art': "<path d='M14 2 26 14 14 26 2 14Z'/>",
+    ),
+    'stripes': (
+        'hue': 90, 'chroma': 0.6,
+        'light': ('#f4f1ea', '#ece8de'), 'dark': ('#25231d', '#1f1d18'),
+        'angle': 135deg, 'width': 16, 'height': 16, 'swatch': false, 'drawing': 'sharp',
+        'art': "<path d='M-4 4 4-4M0 16 16 0M12 20 20 12'/>",
+    ),
+    'scales': (
+        'hue': 198, 'chroma': 1,
+        'light': ('#ddf0f1', '#d3e8ee'), 'dark': ('#10303a', '#102833'),
+        'angle': 135deg, 'width': 40, 'height': 20, 'swatch': false, 'drawing': 'sharp',
+        'art': "<path d='M0 0a20 20 0 0 0 40 0M-20 20a20 20 0 0 1 40 0 20 20 0 0 1 40 0'/>",
+    ),
+    'bricks': (
+        'hue': 42, 'chroma': 0.9,
+        'light': ('#f9e7de', '#f4ded3'), 'dark': ('#38231b', '#2e1e19'),
+        'angle': 135deg, 'width': 40, 'height': 24, 'swatch': false, 'drawing': 'sharp',
+        'art': "<path d='M0 .5h40M0 12.5h40M10 0v12M30 12v12'/>",
+    ),
+    'crosses': (
+        'hue': 145, 'chroma': 0.8,
+        'light': ('#eaf2e4', '#e1ecdd'), 'dark': ('#202b1b', '#1b2419'),
+        'angle': 135deg, 'width': 28, 'height': 28, 'swatch': false, 'drawing': 'sharp',
+        'art': "<path d='M10 14h8M14 10v8'/>",
+    ),
+    'linen': (
+        'hue': 68, 'chroma': 0.6,
+        'light': ('#f3eee4', '#f3eee4'), 'dark': ('#24211b', '#24211b'),
+        'angle': 135deg, 'width': 24, 'height': 24, 'swatch': false, 'drawing': 'round',
+        'art': "<path d='M2 6h8M14 18h8M6 14v8M18 2v8'/>",
+    ),
+    'sage': (
+        'hue': 150, 'chroma': 0.55,
+        'light': ('#dfe8dc', '#dfe8dc'), 'dark': ('#1e2a20', '#1e2a20'),
+        'angle': 135deg, 'width': 56, 'height': 64, 'swatch': true, 'drawing': 'round',
+        'art': "<path d='M16 56Q18 34 30 10'/><path d='M22 38q-16 0-16-13 14 0 16 13Zm4-12q-2-15 13-17 1 15-13 17Zm-7 22q13-12 22-4-8 12-22 4Z'/>",
+    ),
+    'mist': (
+        'hue': 245, 'chroma': 0.45,
+        'light': ('#e4e9ee', '#e4e9ee'), 'dark': ('#1c2229', '#1c2229'),
+        'angle': 135deg, 'width': 80, 'height': 56, 'swatch': true, 'drawing': 'round',
+        'art': "<path d='M14 28h28a8 8 0 0 0-1-16 12 12 0 0 0-22-1 9 9 0 0 0-5 17Z'/><path d='M46 48h22a6 6 0 0 0-1-12 9 9 0 0 0-16-1 7 7 0 0 0-5 13ZM8 40h24M52 18h20'/>",
+    ),
+    'blush': (
+        'hue': 12, 'chroma': 0.85,
+        'light': ('#f6e3e4', '#f6e3e4'), 'dark': ('#2e1f22', '#2e1f22'),
+        'angle': 135deg, 'width': 56, 'height': 56, 'swatch': true, 'drawing': 'round',
+        'art': "<path d='M16 24C2 15 6 6 12 8q3 1 4 4 1-3 4-4c6-2 10 7-4 16Z'/><path d='M40 48c-9-6-7-12-3-11q2 0 3 3 1-3 3-3c4-1 6 5-3 11Z'/><circle cx='42' cy='14' r='2'/><circle cx='14' cy='44' r='1.5'/>",
+    ),
+    'stars': (
+        'hue': 286, 'chroma': 1,
+        'light': ('#e4e7fb', '#efe4f8'), 'dark': ('#171a38', '#25193a'),
+        'angle': 145deg, 'width': 44, 'height': 44, 'swatch': false, 'drawing': 'solid',
+        'art': "<path d='M11 4q1 6 7 7-6 1-7 7-1-6-7-7 6-1 7-7ZM33 28q.6 3.4 4 4-3.4.6-4 4-.6-3.4-4-4 3.4-.6 4-4Z'/>",
+    ),
+    'arches': (
+        'hue': 58, 'chroma': 0.9,
+        'light': ('#fbeadb', '#f8e3d3'), 'dark': ('#35251a', '#2c1f17'),
+        'angle': 145deg, 'width': 32, 'height': 32, 'swatch': false, 'drawing': 'sharp',
+        'art': "<path d='M4 32V18a12 12 0 0 1 24 0v14M10 32V19a6 6 0 0 1 12 0v13'/>",
+    ),
+    'confetti': (
+        'hue': 312, 'chroma': 0.9,
+        'light': ('#f1f0f8', '#e9eef8'), 'dark': ('#201f2b', '#1a1e2b'),
+        'angle': 145deg, 'width': 48, 'height': 48, 'swatch': false, 'drawing': 'sharp',
+        'art': "<path d='m6 8 7 3M30 5l-3 7M40 26l6-4M18 30l2 7M6 40l6-3M33 41l7 2'/><circle cx='22' cy='17' r='2'/><circle cx='37' cy='15' r='1.5'/><circle cx='9' cy='25' r='1.5'/><circle cx='28' cy='32' r='2'/>",
+    ),
+    'berry': (
+        'hue': 340, 'chroma': 1,
+        'light': ('#f7d9e6', '#e8d5f5', '#d9dcf7'), 'dark': ('#461d33', '#341f49', '#1f2449'),
+        'angle': 145deg, 'width': 64, 'height': 64, 'swatch': true, 'drawing': 'round',
+        'art': "<circle cx='15' cy='30' r='7'/><circle cx='31' cy='34' r='7'/><path d='M15 23q3-12 17-17 1 10-1 21M32 6q10-2 14 6-9 5-14-6'/><circle cx='46' cy='48' r='4'/><circle cx='54' cy='50' r='4'/><circle cx='49' cy='56' r='4'/>",
+    ),
+);
+
+// The drawing that mint, sky, dusk and peach share.
+$doodles: "<g transform='translate(22 23) rotate(-17)'><rect x='-12' y='-8' width='24' height='16' rx='3'/><path d='m-11-7 9 8q2 2 4 0l9-8M-10 7l7-6m6 0 7 6'/></g><path d='M66 8q1 10 8 11-7 1-8 11-1-10-8-11 7-1 8-11Zm-15 38h7m-3.5-3.5v7'/><g transform='translate(105 31) rotate(9)'><circle r='8'/><path d='M-15 0h3m24 0h3M0-15v3m0 24v3M-10-10l2 2m16 16 2 2m0-20L8-8M-8 8l-2 2'/></g><path d='M140 14q4-6 8 0t8 0m-16 7q4-6 8 0t8 0m15 24c-9-7 1-16 6-8 6-8 15 1 6 8l-6 5Z'/><g transform='translate(213 18) rotate(-14)'><path d='M-12 5c-5-1-5-10 1-11 2-9 16-9 17 1 9-2 11 10 4 10Zm3 5-2 4m9-4-2 4m9-4-2 4'/></g><path d='M13 68c1-10 9-14 20-14 0 11-3 19-16 19m-7 5 15-15M79 57l3 6 7 1-5 5 1 7-6-4-6 4 1-7-5-5 7-1Z'/><g transform='translate(132 74) rotate(16)'><ellipse rx='16' ry='4' transform='rotate(-32)'/><circle r='10'/></g><path d='M195 81c-12 1-10-14 0-12m0 12 3-23 16 5-3 23c-12 1-10-14 0-12m-114 21h7m-3.5-3.5v7'/><g transform='translate(50 105) rotate(13)'><path d='M-12-4h20v7a9 9 0 0 1-9 9h-2a9 9 0 0 1-9-9ZM8-2c10-3 10 10-1 9M-7-9c-3-3 3-4 0-7m8 7c-3-3 3-4 0-7'/></g><path d='M157 111q1-8 7-9-6-1-7-9-1 8-7 9 6 1 7 9Zm21-12h6m-3-3v6M13 110h5m-2.5-2.5v5'/><g transform='translate(219 126) rotate(-15)'><rect x='-13' y='-9' width='26' height='18' rx='4'/><path d='m-8-9 3-4h9l3 4m1 4h1'/><circle r='5'/></g><path d='M89 122c5-10 15-3 10 5 10 1 8 12-1 12 0 10-12 10-13 1-10 3-15-9-5-12-6-9 3-15 9-6Z'/><circle cx='90' cy='130' r='4'/><g transform='translate(25 158) rotate(12)'><path d='m-13 5 5 6H8l5-6ZM0 1h-10L0-13Zm4 0h7L4-8Z'/></g><path d='M127 156a13 13 0 0 0 19-15 13 13 0 1 1-19 15Zm-62 4q1 8 7 9-6 1-7 9-1-8-7-9 6-1 7-9Zm39 8h7m-3.5-3.5v7'/><g transform='translate(181 144) rotate(19)'><path d='M-10-4a10 10 0 1 1 20 0C10 2 4 8 0 8s-10-6-10-12Zm10 12-3 4h6Zm0 4c6 4-6 6 0 10'/></g><path d='M209 166q4-5 8 0t8 0m-16 7q4-5 8 0t8 0'/><circle cx='232' cy='61' r='3'/><circle cx='41' cy='84' r='2'/><circle cx='121' cy='117' r='3'/><circle cx='161' cy='177' r='2'/><circle cx='136' cy='41' r='2.5'/>";
+
+// ---------------------------------------------------------------------------
+// 5. Output
+// ---------------------------------------------------------------------------
+
+/* Sources and theme. */
+@source '../views/**/*.blade.php';
+@source '../../dist/wirechat.min.js';
+@source '../../app/Livewire/**/*.php';
+
+/*
+ * Theming: every `--wc-*` variable read as `var(--wc-name, default)` below is optional. The
+ * file never declares it, so a value set on `:root`, on a wrapper or on the element wins.
+ * `--_wc-*` variables are internal. See docs/DESIGN_SYSTEM.md for the list.
+ */
+@theme inline {
+    @include utility-colors;
+}
+
+@layer base {
+    :root {
+        @each $shade in map.keys($primary-scale) {
+            --wc-tint-primary-#{$shade}: #{mix-of('var(--wc-primary-#{$shade})', 35%)};
+        }
+    }
+}
+
+// ----- Messages, menus, reactions and the emoji picker -----------------------
+
+@layer components {
+    [data-wc-message-content] {
+        -webkit-touch-callout: none;
+    }
+
+    /* The quoted part, after a jump to its message. */
+    ::highlight(wc-quote) {
+        background-color: rgb(250 204 21 / 55%);
+        color: #18181b;
+    }
+
+    @include coarse-pointer {
+        [data-wc-message-content] {
+            -webkit-user-select: none;
+            @apply select-none;
+        }
+    }
+
+    /* x-anchor still owns the ordinary three-dot dropdown. */
+    /* A long press opens the chat's own menu, not the link preview of the browser. */
+    [data-wc-chat] {
+        -webkit-touch-callout: none;
+        @apply select-none;
+    }
+
+    :is([data-wc-message-menu], [data-wc-chat-menu])[data-wc-context-open] {
+        @apply fixed!;
+        inset: var(--wc-menu-y, 0) auto auto var(--wc-menu-x, 0) !important;
+        @apply m-0!;
+        max-height: var(--wc-menu-height);
+        @apply overflow-y-auto overscroll-contain;
+        outline: none;
+    }
+
+    /* A message window can include hundreds of these menu buttons. */
+    .wc-dropdown-item {
+        @apply flex w-full cursor-pointer items-center gap-2 rounded-md px-2 py-2 text-start text-sm text-gray-700 dark:text-gray-300;
+        @apply bg-transparent hover:bg-zinc-100/70 dark:hover:bg-zinc-800;
+        @apply focus:outline-hidden focus:bg-zinc-100/70 dark:focus:bg-zinc-800 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-500;
+        @apply transition duration-150 ease-in-out;
+    }
+
+    .wc-reaction-picker > :where(button) {
+        @apply rounded-md p-1 text-lg leading-none hover:bg-zinc-100 dark:hover:bg-zinc-800;
+    }
+
+    /* A draft takes the place of the last message in the chat list. */
+    .wc-draft:not([hidden]) ~ * {
+        @apply hidden!; /* over the utility that lays the preview out */
+    }
+
+    /* The row of reactions grows into the whole set each time the picker opens. */
+    @include motion-allowed {
+        dialog[open] .wc-reaction-grid {
+            animation: wc-grow-grid 260ms ease-out;
+        }
+
+        /* A reaction that was just left bounces once. */
+        .wc-pop {
+            animation: wc-pop 450ms ease-out;
+        }
+    }
+
+    @keyframes wc-grow-grid {
+        from { max-height: 3.75rem; overflow: hidden; }
+        to { max-height: 50vh; }
+    }
+
+    @keyframes wc-pop {
+        @each $step, $scale in (0%: 0.4, 60%: 1.35, 100%: 1) {
+            #{$step} {
+                scale: $scale;
+            }
+        }
+    }
+
+    .wc-message-action {
+        @apply grid size-6 shrink-0 place-items-center rounded-md opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 motion-safe:transition motion-safe:hover:scale-110;
+    }
+
+    @media (hover: none) {
+        .wc-message-action {
+            @apply opacity-100;
+        }
+    }
+
+    /* A floating picker is teleported to the body, outside the chat root. */
+    .wc-emoji-picker {
+        /* Host pages may size their own emoji-picker elements globally. */
+        @apply w-full!;
+        --background: none !important;
+        --border-radius: 12px;
+        --input-border-color: rgb(229 229 229);
+        --input-padding: 0.45rem;
+        --outline-color: none;
+        --outline-size: 1px;
+        --num-columns: 8;
+        --emoji-padding: 0.7rem;
+        --emoji-size: 1.5rem;
+        --border-color: none;
+        --indicator-color: #9ca3af;
+    }
+
+    // Screen width: columns and size of an emoji.
+    @each $width, $grid in (600px: (10, 1.8rem), 900px: (16, 1.9rem)) {
+        @media screen and (min-width: #{$width}) {
+            .wc-emoji-picker {
+                --num-columns: #{list.nth($grid, 1)};
+                --emoji-size: #{list.nth($grid, 2)};
+            }
+        }
+    }
+
+    @media (prefers-color-scheme: dark) {
+        .wc-emoji-picker {
+            @include emoji-picker-dark;
+        }
+    }
+
+    .dark .wc-emoji-picker {
+        @include emoji-picker-dark;
+    }
+}
+
+// ----- Form controls ---------------------------------------------------------
+
+@layer components {
+    /* Values shared by the form controls. The dark rule below swaps only these. */
+    #{selectors($controls)} {
+        @each $name, $colors in $control-colors {
+            @include optional('wc-control-#{$name}', 'var(--color-#{list.nth($colors, 1)})');
+        }
+    }
+
+    #{selectors($controls)} {
+        @include dark {
+            @each $name, $colors in $control-colors {
+                @include optional('wc-control-#{$name}', 'var(--color-#{list.nth($colors, 2)})', 'wc-control-dark-#{$name}');
+            }
+        }
+    }
+
+    /* Base styles for inputs, textareas, selects */
+    #{selectors($boxed-controls)} {
+        @apply appearance-none;
+        background-color: var(--_wc-control-bg);
+        border: 1px solid var(--_wc-control-border);
+        border-radius: var(--wc-control-radius, 0);
+        @apply p-0;
+        font-size: inherit;
+        line-height: inherit;
+        box-shadow: none;
+
+        &:focus {
+            @include focus-ring(transparent, 2px);
+            box-shadow: 0 0 0 1px var(--_wc-control-accent);
+            border-color: var(--_wc-control-accent);
+        }
+    }
+
+    /* Placeholder styles */
+    #{selectors($text-fields, '::placeholder')} {
+        color: var(--_wc-control-placeholder);
+        @apply opacity-100;
+    }
+
+    .wc-range-zinc {
+        @each $part, $fallback in (
+            'track': 'var(--color-zinc-300)',
+            'track-height': '0.35rem',
+            'thumb': 'var(--color-zinc-600)',
+            'thumb-border': 'var(--color-white)',
+            'thumb-size': '1rem',
+            'thumb-shadow': '0 1px 3px rgb(0 0 0 / 0.15)',
+            'radius': '9999px'
+        ) {
+            @include optional('wc-range-#{$part}', $fallback);
+        }
+        @apply appearance-none w-full;
+        background: transparent;
+        accent-color: var(--wc-range-accent, var(--color-zinc-500));
+        @apply cursor-pointer;
+    }
+
+    .dark .wc-range-zinc {
+        @each $part, $shade in ('track': 700, 'thumb': 300, 'thumb-border': 900) {
+            @include optional('wc-range-#{$part}', 'var(--color-zinc-#{$shade})', 'wc-range-dark-#{$part}');
+        }
+    }
+
+    .wc-range-zinc:focus-visible {
+        @include focus-ring(var(--wc-primary-500, var(--wc-control-accent, var(--color-blue-600))), 3px);
+    }
+
+    .wc-range-zinc::-webkit-slider-runnable-track {
+        @include range-track;
+    }
+
+    .wc-range-zinc::-webkit-slider-thumb {
+        appearance: none;
+        margin-top: var(--wc-range-thumb-offset, calc((var(--_wc-range-track-height) - var(--_wc-range-thumb-size)) / 2 - 0.025rem));
+        @include range-thumb;
+    }
+
+    .wc-range-zinc::-moz-range-track {
+        border: 0;
+        @include range-track;
+    }
+
+    .wc-range-zinc::-moz-range-thumb {
+        @include range-thumb;
+    }
+
+    /* WebKit date/time input fixes */
+    .wc-input::-webkit-datetime-edit-fields-wrapper {
+        padding: 0;
+    }
+
+    .wc-input::-webkit-date-and-time-value {
+        min-height: 1.5em;
+        text-align: inherit;
+    }
+
+    $date-parts: ('', '-year-field', '-month-field', '-day-field', '-hour-field', '-minute-field', '-second-field', '-millisecond-field', '-meridiem-field');
+    $date-selectors: ();
+    @each $part in $date-parts {
+        $date-selectors: list.append($date-selectors, string.unquote('.wc-input::-webkit-datetime-edit#{$part}'), comma);
+    }
+
+    #{$date-selectors} {
+        display: inline-flex;
+        padding-top: 0;
+        padding-bottom: 0;
+    }
+
+    /* Select styles */
+    .wc-select {
+        $chevron: svg-url("<svg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'><path stroke='#6b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/></svg>");
+        background-image: var(--wc-select-icon, #{$chevron});
+        background-repeat: no-repeat;
+        background-size: var(--wc-select-icon-size, 1.5em) var(--wc-select-icon-size, 1.5em);
+        print-color-adjust: exact;
+    }
+
+    .wc-select[size]:not([size="1"]),
+    .wc-multiselect {
+        background-image: none;
+        background-position: initial;
+        background-repeat: unset;
+        background-size: initial;
+        print-color-adjust: unset;
+    }
+
+    /* Checkbox and Radio styles */
+    #{selectors($toggles)} {
+        @apply appearance-none p-0;
+        print-color-adjust: exact;
+        @apply inline-block align-middle;
+        background-origin: border-box;
+        @apply select-none shrink-0;
+        color: var(--_wc-control-accent);
+        background-color: var(--_wc-control-bg);
+        border: 1px solid var(--_wc-control-border);
+        box-shadow: none;
+    }
+
+    @each $toggle, $radius in ('checkbox': 0, 'radio': 100%) {
+        .wc-#{$toggle} {
+            border-radius: var(--wc-#{$toggle}-radius, #{$radius});
+        }
+    }
+
+    #{selectors($toggles, ':focus')} {
+        @include focus-ring(transparent, 2px);
+        box-shadow: 0 0 0 2px var(--wc-control-ring-offset, var(--color-white)), 0 0 0 4px var(--_wc-control-accent);
+    }
+
+    $filled: list.join(selectors($toggles, ':checked'), '.wc-checkbox:indeterminate', comma);
+
+    #{$filled} {
+        border-color: transparent;
+        background-color: currentColor;
+        background-size: 100% 100%;
+        background-position: center;
+        background-repeat: no-repeat;
+    }
+
+    // Kind, state and drawing of the mark. "indeterminate" comes last so that it wins.
+    $marks: (
+        ('checkbox', 'checked', 'checkbox', "<svg viewBox='0 0 16 16' fill='white' xmlns='http://www.w3.org/2000/svg'><path d='M12.207 4.793a1 1 0 010 1.414l-5 5a1 1 0 01-1.414 0l-2-2a1 1 0 011.414-1.414L6.5 9.086l4.293-4.293a1 1 0 011.414 0z'/></svg>"),
+        ('radio', 'checked', 'radio', "<svg viewBox='0 0 16 16' fill='white' xmlns='http://www.w3.org/2000/svg'><circle cx='8' cy='8' r='3'/></svg>"),
+        ('checkbox', 'indeterminate', 'checkbox-indeterminate', "<svg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 16 16'><path stroke='white' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M4 8h8'/></svg>")
+    );
+    @each $kind, $state, $variable, $drawing in $marks {
+        .wc-#{$kind}:#{$state} {
+            background-image: var(--wc-#{$variable}-icon, #{svg-url($drawing)});
+        }
+    }
+
+    @include can-hover {
+        $held: ();
+        @each $selector in $filled {
+            @each $event in (':hover', ':focus') {
+                $held: list.append($held, string.unquote('#{$selector}#{$event}'), comma);
+            }
+        }
+
+        #{$held} {
+            border-color: transparent;
+            background-color: currentColor;
+        }
+    }
+
+    /* File input styles */
+    .wc-file {
+        background: unset;
+        border-color: inherit;
+        border-width: 0;
+        border-radius: 0;
+        @apply p-0;
+        font-size: unset;
+        line-height: inherit;
+    }
+
+    .wc-file:focus {
+        outline: 1px solid ButtonText;
+        outline: 1px auto -webkit-focus-ring-color;
+    }
+
+    /* Forced colors for accessibility */
+    @media (forced-colors: active) {
+        #{$filled} {
+            @apply appearance-auto;
+        }
+    }
+}
+
+// ----- Utilities: panel colours and scrollbars --------------------------------
+
+@layer utilities {
+    $tones: ('primary', 'secondary', 'accent');
+
+    /* Backgrounds. */
+    @each $tone in $tones {
+        .wc-bg-#{$tone} {
+            @apply #{themed-utility('bg', 'light-#{$tone}', 'dark-#{$tone}')};
+        }
+    }
+
+    .wc-bg-brand {
+        @apply #{themed-utility('bg', 'brand')};
+    }
+
+    .wc-primary-tone-bg {
+        background-color: var(--wc-primary-tone-bg, var(--wc-brand-primary));
+        background-image: var(--wc-gradient-bubble);
+        color: var(--wc-primary-tone-text, #fff);
+
+        @include dark {
+            background-color: var(--wc-primary-tone-dark-bg, var(--wc-primary-600, var(--wc-brand-primary)));
+            color: var(--wc-primary-tone-dark-text, #fff);
+        }
+    }
+
+    .wc-tint-primary-bg {
+        background-color: var(--wc-tint-primary-300);
+
+        @include dark {
+            background-color: mix-of('var(--wc-primary-300)', 'var(--wc-tint-dark-strength, 40%)');
+        }
+    }
+
+    /* Hover states. Brand is the same colour in both themes. */
+    @each $property in ('bg', 'text') {
+        @each $tone in $tones {
+            .wc-#{$property}-#{$tone}-hover:hover {
+                @apply #{themed-utility($property, 'light-#{$tone}', 'dark-#{$tone}')};
+            }
+        }
+
+        .wc-#{$property}-brand-hover:hover {
+            @apply #{themed-utility($property, 'brand')};
+        }
+    }
+
+    /* Borders, colour only. "primary" keeps the light colour in the dark. */
+    $borders: (
+        'primary': ('light-primary', 'light-primary'),
+        'secondary': ('light-secondary', 'dark-secondary'),
+        'accent': ('light-accent', 'dark-accent'),
+    );
+
+    .wc-border-color {
+        @apply #{themed-utility('border', 'light-border', 'dark-border')};
+    }
+
+    @each $suffix, $state in ('': '', '-hover': ':hover') {
+        @each $tone, $pair in $borders {
+            .wc-border-#{$tone}#{$suffix}#{$state} {
+                @apply #{themed-utility('border', list.nth($pair, 1), list.nth($pair, 2))};
+            }
+        }
+    }
+
+    /* Themed scrollbar. */
+    $scrollbar: ('color': ('zinc-200', 'zinc-700'), 'thumb': ('zinc-500', 'zinc-500'), 'track': (null, null));
+
+    .wc-scrollbar-theme {
+        @each $part, $colors in $scrollbar {
+            $light: list.nth($colors, 1);
+            @include optional('wc-scrollbar-#{$part}', if(sass($light): 'var(--color-#{$light})'; else: transparent));
+        }
+        scrollbar-width: thin; /* Firefox */
+        scrollbar-color: var(--_wc-scrollbar-color) var(--_wc-scrollbar-track);
+
+        @include dark {
+            @each $part, $colors in $scrollbar {
+                $night: list.nth($colors, 2);
+                @include optional('wc-scrollbar-#{$part}', if(sass($night): 'var(--color-#{$night})'; else: transparent), 'wc-scrollbar-dark-#{$part}');
+            }
+        }
+
+        &::-webkit-scrollbar {
+            width: var(--wc-scrollbar-width, 3px);
+            height: var(--wc-scrollbar-height, 8px);
+        }
+
+        &::-webkit-scrollbar-track {
+            background-color: var(--_wc-scrollbar-track);
+        }
+
+        &::-webkit-scrollbar-button {
+            display: none;
+        }
+
+        &::-webkit-scrollbar-thumb {
+            background-color: var(--_wc-scrollbar-thumb);
+            border-radius: var(--wc-scrollbar-radius, 6px);
+        }
+    }
+
+    .wc-scrollbar-hide {
+        scrollbar-width: none !important; /* Firefox */
+
+        &::-webkit-scrollbar {
+            display: none; /* WebKit */
+        }
+    }
+}
+
+// ----- Gradients -------------------------------------------------------------
+
+/*
+ * Gradients. Each one is a transparent layer over the element's own colour, so panel colours,
+ * hover states and host overrides keep working. Primary tints come from the panel palette.
+ */
+@layer components {
+    :root {
+        --wc-gradient-bubble: linear-gradient(to bottom right in oklab, transparent,
+            color-mix(in oklab, color-mix(in oklab, var(--wc-primary-700), black 30%) 18%, transparent));
+    }
+
+    /* Filled buttons and marks with white content: the layer only darkens, so contrast grows. */
+    %darkening {
+        @include gradient(br, 'transparent', 'black/25');
+    }
+
+    .wc-gradient,
+    .wc-settings-symbol,
+    .wc-player-play {
+        @extend %darkening;
+    }
+
+    .wc-gradient-pressed[aria-pressed='true'] {
+        @extend %darkening;
+    }
+
+    /* Neutral buttons. */
+    .wc-gradient-neutral {
+        @include gradient(b, 'transparent', 'zinc-500/12');
+
+        @include dark {
+            @include gradient(b, 'white/8', 'transparent');
+        }
+    }
+
+    /* Every other button gets the same layer while the pointer is on it. */
+    @include can-hover {
+        :is([data-wc-presence-scope], [data-wc-dialog], [data-app-auth], .wc-settings-page) :where(button:not(.wc-gradient, .wc-gradient-pressed, .wc-settings-symbol, [data-wc-header-info]), [role='menuitem']):hover:not(:disabled) {
+            @include gradient(br, 'primary-500/5', 'primary-500/15');
+        }
+    }
+
+    header:is([data-wc-topbar], [dusk='header']) {
+        @include gradient(r, 'primary-500/5', 'primary-500/2');
+    }
+
+    /* The chat list, and the welcome pane beside it. */
+    .wc-gradient-pane {
+        @include gradient(b, 'primary-500/6', 'primary-500/4', $via: 'transparent');
+    }
+
+    [data-app-auth] {
+        @include gradient(br, 'primary-500/6', 'primary-500/6', $via: 'transparent');
+    }
+
+    /* Behind messages the tint stays faint. */
+    [data-wc-chat-root] {
+        @include gradient(br, 'primary-500/5', 'primary-500/6', $via: 'transparent');
+    }
+
+    [data-wc-composer] {
+        @include gradient(t, 'primary-500/6', 'transparent');
+    }
+
+    /* Dialogs, menus, cards and the settings window. */
+    .wc-gradient-surface,
+    .wc-settings-page,
+    [role='menu'],
+    [data-wc-dialog] {
+        @include gradient(b, 'primary-500/7', 'transparent', $via: 'transparent');
+    }
+
+    .wc-gradient-selected {
+        @include gradient(r, 'primary-500/20', 'primary-500/5');
+
+        @include dark {
+            @include gradient(r, 'primary-500/13', 'primary-500/5');
+        }
+    }
+
+    /* Shown where there is no photo. */
+    .wc-gradient-avatar {
+        @include gradient(br, 'primary-400', 'primary-600');
+        @apply text-white/90;
+    }
+}
+
+// ----- The settings window ---------------------------------------------------
+
+$window: '#chats-drawer[data-wc-settings-window]';
+$stack: '[data-wc-settings-window] #chatsdrawer-container';
+$list-width: var(--wc-settings-list-width, 20rem);
+
+/* Only the full-page settings stack covers the viewport. Other drawers stay in the list. */
+#{$window} {
+    @apply fixed visible inset-0;
+    z-index: var(--wc-settings-z, 80);
+    @apply grid place-items-center;
+    height: 100dvh;
+    @apply overflow-hidden pointer-events-auto;
+    background: var(--wc-settings-backdrop, #{slate(0.38)});
+    backdrop-filter: blur(var(--wc-settings-blur, 3px));
+}
+
+#{$window} > div {
+    width: min(var(--wc-settings-width, 56rem), 100% - var(--wc-settings-margin-inline, 2rem));
+    height: min(var(--wc-settings-height, 52rem), 100dvh - var(--wc-settings-margin-block, 3rem));
+    border-radius: var(--wc-settings-radius, 1.375rem);
+    box-shadow: var(--wc-settings-shadow, 0 24px 80px rgb(0 0 0 / 20%), 0 2px 6px rgb(0 0 0 / 8%));
+    @apply overflow-hidden;
+}
+
+#{$stack} {
+    translate: none;
+    transition: opacity var(--wc-settings-duration, 150ms) ease-out;
+}
+
+/* During a resize the chat list disappears, but its open dialog must stay accessible. */
+@media (width < #{$tablet}) {
+    [data-wc-chat-list-pane]:has([data-wc-settings-window]) {
+        @apply block fixed inset-0;
+        z-index: var(--wc-settings-z, 80);
+        @apply invisible;
+    }
+}
+
+@media (max-width: $phone) {
+    #{$window} > div {
+        @apply w-full h-full;
+        border-radius: 0;
+        padding-block: safe(top) safe(bottom);
+    }
+}
+
+@include from-tablet {
+    $sections: '#{$stack}:has(> div:first-child [data-wc-settings-index])';
+
+    /* Where there is room: the list of sections stays at the start, the chosen one fills the rest. */
+    #{$sections}::before {
+        content: "";
+        @apply absolute inset-y-0 end-0 bg-zinc-100 bg-center bg-no-repeat dark:bg-zinc-950;
+        inset-inline-start: $list-width;
+        background-image: svg-url("<svg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 24 24' fill='none' stroke='#71717a' stroke-opacity='.45' stroke-width='1.2' stroke-linecap='round' stroke-linejoin='round'><path d='M4 6h10M18 6h2M4 12h2M10 12h10M4 18h8M16 18h4M16 4v4M8 10v4M14 16v4'/></svg>");
+    }
+
+    #{$sections} > div:first-child {
+        display: block !important;
+        inset-inline-end: auto;
+        width: $list-width !important;
+        translate: none !important;
+        opacity: 1 !important;
+        @apply border-e border-zinc-200 dark:border-zinc-800;
+    }
+
+    #{$sections} > div:not(:first-child) {
+        inset-inline-start: $list-width;
+        width: auto !important;
+        translate: none !important;
+    }
+
+    /* A wide window keeps rows at a readable length. */
+    #{$stack} > div:not(:first-child) :is(.wc-settings-body, header),
+    #{$stack} > div:first-child .wc-settings-page:not([data-wc-settings-index]) :is(.wc-settings-body, header) {
+        @apply mx-auto w-full max-w-xl;
+    }
+}
+
+@include motion-reduced {
+    #{$stack},
+    [id^="chatsdrawer-container"],
+    [id^="chatsdrawer-container"] > div {
+        transition: none;
+    }
+}
+
+@layer components {
+    .wc-settings-page {
+        @apply flex h-full min-h-0 flex-col bg-zinc-100 text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100;
+        container: wc-settings / size;
+    }
+
+    .wc-settings-body {
+        @apply min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-5;
+        @apply wrap-anywhere;
+        scrollbar-width: thin;
+    }
+
+    .wc-settings-group {
+        @apply overflow-hidden rounded-2xl bg-white dark:bg-zinc-900;
+    }
+
+    .wc-settings-list > :not(:last-child) > .wc-settings-row::after {
+        content: '';
+        @apply absolute end-0 bottom-0 h-px;
+        background-color: var(--wc-settings-separator, #{mix-of(currentColor, 8%)});
+        /* Row padding + gap + symbol, so the line starts where the text does. */
+        inset-inline-start: var(--wc-settings-separator-inset, calc(--spacing(6.5) + var(--wc-settings-symbol-size, --spacing(8))));
+    }
+
+    .wc-settings-label {
+        @apply mb-1.5 px-3.5 text-[length:var(--wc-settings-label-size,13px)] font-semibold text-zinc-600 dark:text-zinc-400;
+    }
+
+    .wc-settings-row {
+        @apply relative flex min-h-[var(--wc-settings-row-min-height,--spacing(14))] w-full items-center gap-3 px-3.5 py-3 text-start text-[length:var(--wc-settings-row-size,15px)] leading-5 font-semibold;
+
+        small {
+            @apply mt-0.5 block text-[length:var(--wc-settings-hint-size,13px)] leading-[1.125rem] font-normal text-zinc-600 dark:text-zinc-400;
+        }
+
+        &:is(button, label):hover {
+            @apply bg-zinc-50 dark:bg-zinc-800;
+        }
+
+        &:focus-visible,
+        &:has(:focus-visible),
+        &[data-wc-setting]:focus {
+            @include focus-ring(var(--wc-settings-focus, var(--wc-brand-primary)), -2px);
+            border-radius: var(--wc-settings-focus-radius, var(--radius-xl));
+        }
+
+        &[data-wc-setting]:focus-within {
+            @apply bg-primary-50 dark:bg-primary-950;
+        }
+    }
+
+    .wc-settings-symbol {
+        @apply inline-flex size-[var(--wc-settings-symbol-size,--spacing(8))] shrink-0 items-center justify-center rounded-[var(--wc-settings-symbol-radius,0.625rem)] text-white;
+    }
+}
+
+/* Preserve space for controls in a short widget or a landscape phone. */
+@include settings-box('(max-height: 36rem)') {
+    .wc-settings-profile {
+        @apply flex-row gap-4;
+        padding: --spacing(2) --spacing(2) --spacing(4);
+        @apply text-start;
+    }
+
+    .wc-settings-picture {
+        $size: var(--wc-settings-compact-picture-size, --spacing(14));
+        width: $size;
+        height: $size;
+        font-size: var(--text-xl);
+    }
+
+    .wc-settings-edit {
+        $size: var(--wc-settings-compact-edit-size, --spacing(7.5));
+        width: $size;
+        height: $size;
+        translate: --spacing(0.5) --spacing(0.5);
+    }
+
+    .wc-settings-row {
+        min-height: var(--wc-settings-row-compact-min-height, --spacing(13));
+        @apply py-2.5;
+    }
+}
+
+// ----- Presence --------------------------------------------------------------
+
+$online: #22c55e;
+
+/* Presence: the "online" dot, the status line and the typing indicator. */
+.wc-online-dot {
+    @apply absolute end-0 bottom-0 w-3 h-3;
+    border: 2px solid var(--wc-light-primary);
+    @apply rounded-full;
+    background: $online;
+
+    @include dark {
+        border-color: var(--wc-dark-primary);
+    }
+}
+
+.wc-online-dot[hidden],
+.wc-typing[hidden] {
+    @apply hidden;
+}
+
+/* The line under a name: a pill when online, a clock before "last seen", dots while typing.
+   Every state is 1rem high, and each line truncates on its own. */
+.wc-status,
+.wc-typing {
+    @apply relative w-fit max-w-full overflow-hidden;
+    @include one-line;
+}
+
+/* Only here: the rule that hides the status while somebody types has to win.
+   The typing line takes its size from its place, so a list row does not move. */
+.wc-status {
+    @apply block;
+    font-size: 0.75rem;
+    @apply leading-4;
+}
+
+.wc-status::before,
+.wc-typing::before {
+    @apply absolute;
+    inset-block-start: 50%;
+    translate: 0 -50%;
+}
+
+.wc-status[data-online] {
+    padding-inline: 1.125rem 0.5rem;
+    @apply rounded-full;
+    background: #ecfdf3;
+    color: #166534;
+    @apply font-medium;
+
+    @include dark {
+        background: color.change($online, $alpha: 0.16);
+        color: #86efac;
+    }
+}
+
+.wc-status[data-online]::before {
+    content: "";
+    inset-inline-start: 0.4375rem;
+    @apply w-1.5 h-1.5 rounded-full;
+    background: $online;
+    animation: wc-online-pulse 2.4s ease-in-out infinite;
+}
+
+/* A person's "last seen"; a group's member count gets no clock. */
+.wc-status-person:not([data-online], :empty) {
+    padding-inline-start: 1rem;
+
+    &::before {
+        content: "";
+        @apply start-0 w-3 h-3;
+        background: currentColor;
+        @include masked(mask-icon(16, 1.5, "<circle cx='8' cy='8' r='6.25'/><path d='M8 4.75V8l2.25 1.5'/>"));
+    }
+}
+
+.wc-typing {
+    @apply block;
+    padding-inline-start: 1.375rem;
+    color: var(--wc-brand-primary);
+}
+
+/* Lighter in the dark, like the read ticks. */
+.dark .wc-typing {
+    color: lifted-brand();
+}
+
+/* Three dots, drawn before the text so that truncation never cuts them off. */
+.wc-typing::before {
+    content: "";
+    @apply start-0 w-4.5 h-2;
+    $dots: ();
+    @each $place in (0, 50%, 100%) {
+        $dots: list.append(
+            $dots,
+            string.unquote('radial-gradient(circle closest-side, currentColor 85%, transparent) #{$place} 50% / 0.25rem 0.25rem no-repeat'),
+            comma
+        );
+    }
+    background: $dots;
+    animation: wc-typing-dots 1.2s ease-in-out infinite;
+}
+
+/* While somebody types, the indicator takes the place of the status or preview. */
+.wc-typing:not([hidden]) ~ * {
+    @apply hidden;
+}
+
+@keyframes wc-online-pulse {
+    50% {
+        opacity: 0.45;
+        scale: 0.75;
+    }
+}
+
+@keyframes wc-typing-dots {
+    0%,
+    60%,
+    100% {
+        background-position: dot-positions();
+    }
+
+    // The dots rise one after another, 15% apart.
+    @for $dot from 1 through 3 {
+        #{math.percentage(math.div($dot * 15, 100))} {
+            background-position: dot-positions($dot);
+        }
+    }
+}
+
+@include motion-reduced {
+    .wc-status[data-online]::before,
+    .wc-typing::before {
+        animation: none;
+    }
+}
+
+// ----- The photo and video viewer --------------------------------------------
+
+/* The photo and video viewer: bar, media and caption never overlap. */
+.wc-viewer {
+    @apply fixed inset-0 w-full max-w-full;
+    @include viewport-height;
+    @apply max-h-full m-0 p-0;
+    border: 0;
+    background: #000;
+    @apply text-white;
+
+    &[open] {
+        @apply flex flex-col;
+    }
+}
+
+.wc-viewer-bar {
+    @apply flex items-center gap-2;
+    padding: safe(top, 0.5rem) safe(right, 0.75rem) 0.5rem safe(left, 0.75rem);
+}
+
+.wc-viewer-button {
+    @apply inline-grid place-items-center w-11 h-11 flex-none rounded-full cursor-pointer;
+    background: black(0.45);
+    @apply text-white touch-manipulation;
+    -webkit-tap-highlight-color: transparent;
+
+    &:hover {
+        background: white(0.18);
+    }
+
+    &:focus-visible {
+        @include focus-ring(#fff);
+    }
+}
+
+.wc-viewer-stage {
+    @apply relative flex flex-1 min-h-0 items-center justify-center;
+    touch-action: pan-y pinch-zoom;
+    @apply select-none;
+
+    > img,
+    > video {
+        @apply max-w-full max-h-full object-contain;
+    }
+
+    > video {
+        @apply w-full h-full;
+    }
+}
+
+.wc-viewer-previous,
+.wc-viewer-next {
+    @apply absolute top-1/2;
+    transform: translateY(-50%);
+}
+
+@each $class, $side in ('previous': left, 'next': right) {
+    .wc-viewer-#{$class} {
+        #{$side}: safe($side, 0.5rem);
+    }
+}
+
+.wc-viewer-caption {
+    max-height: 30dvh;
+    @apply overflow-y-auto;
+    border-top: 1px solid white(0.15);
+    background: #18181b;
+    padding: 0.75rem safe(right, 1rem) safe(bottom, 0.75rem) safe(left, 1rem);
+    font-size: 0.9375rem;
+    line-height: 1.375rem;
+    @apply text-center whitespace-pre-wrap wrap-anywhere;
+}
+
+[data-wc-view] {
+    @apply cursor-pointer;
+}
+
+.wc-viewer-menu {
+    @apply fixed z-10 flex min-w-44 flex-col;
+    border: 1px solid white(0.15);
+    @apply rounded-xl;
+    background: #27272a;
+    @apply p-1;
+
+    > * {
+        @apply min-h-11 cursor-pointer rounded-lg py-2.5 px-3 text-start;
+    }
+
+    > :hover,
+    > :focus-visible {
+        background: white(0.12);
+    }
+}
+
+// ----- Touch and safe areas --------------------------------------------------
+
+/* Phones and tablets: every control is at least 44px, and nothing needs hovering. */
+[data-wc-presence-scope] :is(button, a, label, summary),
+[data-wc-dialog] :is(button, a, label, summary) {
+    @apply touch-manipulation;
+    -webkit-tap-highlight-color: transparent;
+}
+
+@include coarse-pointer {
+    #{$scope} :is(button, summary, select, textarea, [role='menuitem'], label:has(> input[type='file']), input:not([type='checkbox'], [type='radio'], [type='file'], [type='hidden'])) {
+        @apply min-h-11;
+    }
+
+    #{$scope} button {
+        @apply min-w-11;
+    }
+
+    /* A switch and a badge on a photo keep their shape; only their target grows. */
+    $compact: "#{$scope} button:is(.wc-switch, .wc-settings-edit)[type='button']";
+
+    #{$compact} {
+        @apply min-w-0 min-h-0;
+    }
+
+    #{$compact}::before {
+        content: "";
+        @apply absolute -inset-2.5;
+    }
+
+    #{$scope} header a:not(.wc-dropdown-item) {
+        @apply inline-grid min-w-11 min-h-11 place-items-center;
+    }
+
+    /* Six reactions in a row need six columns of 44px, and one more for the rest. */
+    [data-wc-message-menu]:has([dusk='message_reaction_picker']) {
+        @apply min-w-70;
+    }
+
+    [data-wc-message-menu]:has([dusk='more_reactions']) {
+        min-width: min(20rem, calc(100vw - 2rem));
+    }
+
+    /* Below 16px a phone browser zooms into the field that gets the focus. */
+    #{$scope} :is(input, textarea, select) {
+        font-size: max(1rem, 1em);
+    }
+
+    /* Four 44px buttons and the field have to fit a 320px screen. */
+    [data-wc-composer] form {
+        @apply gap-1;
+    }
+
+    /* Vertical swipes scroll; a sideways one answers the message. */
+    [data-wc-message-content] {
+        touch-action: pan-y pinch-zoom;
+    }
+}
+
+/* A long press opens the menu, so the buttons beside a message take no room on touch.
+   They stay in the page for screen readers and come back with keyboard focus. */
+@media (hover: none) and (pointer: coarse) {
+    .wc-message-actions:not(:focus-within, :has([data-wc-context-open])) {
+        @apply absolute w-px h-px overflow-hidden;
+        clip-path: inset(50%);
+    }
+}
+
+/* Notches and home indicators; zero unless the page asks for viewport-fit=cover. */
+[data-wc-topbar] {
+    padding-top: safe(top);
+}
+
+[data-wc-presence-scope] header[dusk='header'] {
+    padding-top: safe(top, 0.75rem);
+}
+
+[data-wc-composer] {
+    padding-bottom: safe(bottom);
+}
+
+/* The hint of an empty field stays on one line, however narrow the field is. */
+[data-wc-composer] textarea:placeholder-shown {
+    @apply truncate pe-1;
+}
+
+/* Drawers cover the screen edge to edge on a phone. */
+[data-wc-dialog].absolute {
+    padding-top: safe(top);
+    padding-bottom: safe(bottom);
+}
+
+// ----- Message status and shadows --------------------------------------------
+
+/* Message status: the state picks the drawing and the label read out. */
+.wc-receipt {
+    @apply inline-flex shrink-0 items-center text-zinc-500;
+
+    @include dark {
+        @apply text-zinc-400;
+    }
+
+    &[data-state="read"] {
+        color: var(--wc-brand-primary);
+    }
+}
+
+/* Lighter in the dark, so that it stands out on the slate bubble. */
+.dark .wc-receipt[data-state="read"] {
+    color: lifted-brand();
+}
+
+// Drawing: the only state that shows it.
+$drawings: ('sent': 'sent', 'delivered': 'delivered', 'read': 'read');
+$unused: '.wc-receipt[data-state="sent"] .wc-receipt-two', '.wc-receipt:not([data-state="sent"]) .wc-receipt-one';
+@each $drawing, $state in $drawings {
+    $unused: list.append($unused, '.wc-receipt:not([data-state="#{$state}"]) .wc-receipt-#{$drawing}', comma);
+}
+
+#{selectors($unused)} {
+    @apply hidden;
+}
+
+/* Soft shadows under the chat's blocks. Static box shadows: nothing to repaint while scrolling. */
+:root {
+    @include shadows(
+        $small: '0 1px 2px rgb(16 24 40 / 12%), 0 0 1px rgb(16 24 40 / 8%)',
+        $raised: '0 6px 20px rgb(16 24 40 / 14%), 0 1px 3px rgb(16 24 40 / 10%)',
+        $bar: '0 1px 3px rgb(16 24 40 / 8%)',
+        $top: '0 -1px 3px rgb(16 24 40 / 8%)'
+    );
+}
+
+.dark {
+    @include shadows(
+        $small: '0 1px 2px rgb(0 0 0 / 30%)',
+        $raised: '0 8px 24px rgb(0 0 0 / 45%)',
+        $bar: '0 1px 3px rgb(0 0 0 / 30%)',
+        $top: '0 -1px 3px rgb(0 0 0 / 30%)'
+    );
+}
+
+.wc-shadow,
+.wc-note-frame {
+    box-shadow: var(--wc-shadow);
+}
+
+.wc-shadow-raised {
+    box-shadow: var(--wc-shadow-raised);
+}
+
+header[data-wc-topbar],
+header[dusk="header"] {
+    box-shadow: var(--wc-shadow-bar);
+}
+
+.wc-shadow-top {
+    box-shadow: var(--wc-shadow-top);
+}
+
+// ----- Audio, video messages and the players ---------------------------------
+
+/* The chat's own players. */
+/* Drawn on the bubble itself, as in Telegram. */
+.wc-audio {
+    @apply flex w-68 h-13.5 max-w-full shrink-0 items-center gap-2.5;
+    padding-inline: 0.25rem 0.375rem;
+    @apply text-zinc-800;
+
+    @include dark {
+        @apply text-zinc-100;
+    }
+}
+
+.wc-player-play {
+    @apply grid w-11 h-11 flex-none place-items-center rounded-full;
+    background: var(--wc-brand-primary);
+    @apply text-white cursor-pointer touch-manipulation;
+    -webkit-tap-highlight-color: transparent;
+
+    svg {
+        @apply w-5.5 h-5.5;
+    }
+}
+
+:is(.wc-player-play, .wc-player-rate, .wc-note-toggle, .wc-controls button):focus-visible {
+    @include focus-ring(var(--wc-brand-primary), 2px);
+}
+
+.wc-player-body {
+    @apply flex min-w-0 h-11 flex-1 flex-col;
+}
+
+.wc-player-top {
+    @apply flex h-7 flex-none items-center gap-1;
+}
+
+.wc-player-title {
+    @apply overflow-hidden;
+    font-size: 0.8125rem;
+    @apply font-medium;
+    line-height: 1.0625rem;
+    @include one-line;
+}
+
+.wc-player-error {
+    @apply block overflow-hidden;
+    font-size: 0.75rem;
+    line-height: 1.75rem;
+    @include one-line;
+}
+
+/* 32px in the layout for each control, 44px to the finger. */
+.wc-player-slot {
+    @apply flex w-8 h-7 flex-none items-center justify-center;
+}
+
+.wc-player-slot-wide {
+    @apply w-16;
+}
+
+/* Side by side, their touch areas may not cover each other. */
+.wc-player-slot-wide > .wc-player-rate {
+    @apply w-8 min-w-0;
+}
+
+.wc-wave {
+    @apply relative h-7;
+    direction: ltr;
+}
+
+.wc-wave-bars {
+    @apply flex h-full items-center;
+    gap: 1.5px;
+    padding-block: 0.1875rem;
+
+    > span {
+        @apply flex-1;
+        min-height: 3px;
+        @apply rounded-full;
+        background: color.change(#52525b, $alpha: 0.35);
+    }
+}
+
+.dark .wc-wave-bars > span {
+    background: white(0.35);
+}
+
+.wc-wave-bars > span[data-played] {
+    background: var(--wc-brand-primary);
+}
+
+/* On a bubble of a solid colour the player is white. */
+.wc-audio.wc-audio-solid {
+    @apply text-white;
+}
+
+.wc-audio-solid {
+    .wc-player-play {
+        background: #fff;
+        color: var(--wc-brand-primary);
+    }
+
+    .wc-wave-bars > span {
+        background: white(0.45);
+    }
+
+    .wc-wave-bars > span[data-played],
+    .wc-player-dot {
+        background: #fff;
+    }
+}
+
+/*
+ * Whatever lies straight on the chat wallpaper brings its own solid surface, so that no
+ * background can swallow an icon or a word. Text holds 4.5:1 on it and icons 3:1;
+ * tests/Application/ChatPaletteTest.php measures every palette.
+ */
+:root {
+    @include chip-colors('light');
+}
+
+.dark {
+    @include chip-colors('dark');
+}
+
+@layer components {
+    .wc-chip {
+        @include chip;
+    }
+}
+
+/* The controls beside a message and the time of a video message are chips too. */
+.wc-message-action,
+.wc-single-action :is(button, a, label > div),
+.wc-bare > .wc-meta {
+    @include chip;
+}
+
+/* The time and ticks of a video message float in a pill beside the circle. */
+.wc-bare > .wc-meta {
+    @apply w-fit;
+    margin-block: 0.25rem 0;
+    @apply ms-auto rounded-full py-1 px-2;
+
+    > * {
+        color: inherit;
+    }
+
+    .wc-receipt[data-state="read"] {
+        color: var(--wc-brand-primary);
+    }
+}
+
+.dark .wc-bare > .wc-meta .wc-receipt[data-state="read"] {
+    color: lifted-brand();
+}
+
+/* The slider lies over the drawing: it takes pointer, touch and keys. */
+.wc-wave > input {
+    @apply absolute top-1/2 left-0 w-full h-11;
+    transform: translateY(-50%);
+    @apply m-0 opacity-0 cursor-pointer;
+}
+
+.wc-wave:focus-within {
+    @apply rounded-lg;
+    @include focus-ring(var(--wc-brand-primary));
+}
+
+.wc-player-time {
+    @apply overflow-hidden whitespace-nowrap leading-none;
+    font-size: 0.6875rem;
+    @apply tabular-nums opacity-75;
+}
+
+.wc-player-rate {
+    @apply grid w-11 h-11 flex-none place-items-center;
+    font-size: 0.6875rem;
+    @apply font-semibold tabular-nums cursor-pointer touch-manipulation;
+
+    > * {
+        @apply grid w-8 h-5 place-items-center rounded-full;
+    }
+}
+
+.wc-player-rate > span,
+.wc-player-rate:hover > * {
+    background: zinc-500(0.18);
+}
+
+.wc-note {
+    @apply w-64 max-w-full;
+}
+
+.wc-note-frame {
+    @apply relative aspect-square overflow-hidden rounded-full;
+    background: #000;
+
+    > video {
+        @apply w-full h-full object-cover;
+    }
+}
+
+.wc-note-ring {
+    @apply absolute inset-0 w-full h-full;
+    transform: rotate(-90deg);
+    @apply pointer-events-none;
+    fill: none;
+    stroke: #fff;
+    stroke-width: 0.8;
+    stroke-dasharray: 100;
+}
+
+.wc-note-toggle {
+    @apply absolute inset-0 rounded-full cursor-pointer;
+}
+
+.wc-note-time {
+    @apply absolute bottom-3 left-1/2 flex;
+    transform: translateX(-50%);
+    @apply items-center gap-1 rounded-full;
+    background: black(0.55);
+    @apply py-0.5 px-2 text-white;
+    font-size: 0.6875rem;
+    @apply tabular-nums pointer-events-none;
+}
+
+/* The controls over the video of the media viewer. */
+.wc-controls {
+    @apply absolute inset-0 z-1;
+}
+
+.wc-controls-surface {
+    @apply absolute inset-0 w-full cursor-pointer;
+}
+
+.wc-controls-centre {
+    @apply absolute top-1/2 left-1/2 grid w-18 h-18;
+    transform: translate(-50%, -50%);
+    @apply place-items-center rounded-full;
+    background: black(0.55);
+    @apply cursor-pointer;
+}
+
+.wc-controls svg {
+    @apply w-6 h-6;
+}
+
+.wc-controls-centre svg {
+    @apply w-10 h-10;
+}
+
+.wc-controls-bar {
+    @apply absolute;
+    inset-inline: 0;
+    @apply bottom-0 flex flex-wrap items-center;
+    gap: 0 0.25rem;
+    background: linear-gradient(transparent, black(0.8));
+    padding: 1.5rem safe(right, 0.75rem) safe(bottom, 0.25rem) safe(left, 0.75rem);
+    direction: ltr;
+}
+
+.wc-controls {
+    $panels: ':is(.wc-controls-bar, .wc-controls-centre)';
+
+    #{$panels} {
+        transition: opacity 0.2s;
+    }
+
+    &[data-idle]:not(:has(:focus-visible)) #{$panels} {
+        @apply opacity-0 pointer-events-none;
+    }
+
+    &[data-idle] .wc-controls-surface {
+        @apply cursor-none;
+    }
+}
+
+.wc-seek {
+    @apply w-full h-11 m-0 appearance-none;
+    background: transparent;
+    @apply cursor-pointer;
+
+    &::-webkit-slider-runnable-track {
+        height: 4px;
+        border-radius: 9999px;
+        background: linear-gradient(to right, var(--wc-brand-primary) var(--wc-progress), white(0.55) var(--wc-progress),
+            white(0.55) var(--wc-buffered), white(0.25) var(--wc-buffered));
+    }
+
+    &::-webkit-slider-thumb {
+        width: 14px;
+        height: 14px;
+        margin-top: -5px;
+        appearance: none;
+        border-radius: 9999px;
+        background: #fff;
+    }
+
+    &::-moz-range-track {
+        height: 4px;
+        border-radius: 9999px;
+        background: white(0.25);
+    }
+
+    &::-moz-range-progress {
+        height: 4px;
+        background: var(--wc-brand-primary);
+    }
+}
+
+.wc-volume {
+    @apply w-22;
+    accent-color: #fff;
+
+    @include coarse-pointer {
+        @apply hidden;
+    }
+}
+
+.wc-player-row {
+    @apply flex h-4 flex-none items-center gap-1.5;
+}
+
+/* The time and ticks of a message with a player share its bottom row. */
+.wc-attachment:has(> .wc-audio) {
+    @apply relative;
+
+    > .wc-meta {
+        @apply absolute end-2.5;
+        bottom: 0.5625rem;
+        @apply h-4 m-0 p-0;
+    }
+}
+
+.wc-player-dot {
+    @apply w-2 h-2 rounded-full;
+    background: var(--wc-brand-primary);
+}
+
+/* The line of a sound file, on a light or dark bubble. */
+.wc-line {
+    @apply relative;
+    height: 0.6875rem;
+
+    > .wc-seek {
+        @apply absolute top-1/2 left-0 w-full h-6 m-0;
+        transform: translateY(-50%);
+
+        @include coarse-pointer {
+            @apply h-11;
+        }
+
+        @include seek-colors(var(--wc-brand-primary), zinc-500(0.45));
+    }
+}
+
+.wc-audio-solid .wc-line > .wc-seek {
+    @include seek-colors(#fff, white(0.35), $paint-progress: true);
+}
+
+/* A tick inside a bubble of a solid colour. */
+.wc-receipt.wc-receipt-solid {
+    color: white(0.65);
+
+    &[data-state="read"] {
+        @apply text-white;
+    }
+}
+
+// ----- Motion, selection and albums ------------------------------------------
+
+/*
+ * One fade for whatever appears: screens, panes, dialogs, menus, tabs, new messages and rows.
+ * The animation is opacity only, so nothing moves, a scroll position stays and a control works
+ * the moment it is there. An animation starts again when an element leaves "display: none".
+ */
+:root {
+    --wc-fade: 180ms;
+    --wc-fade-out: 150ms;
+}
+
+@include motion-allowed {
+    .wc-fade-in,
+    .wc-welcome,
+    .wc-settings-page,
+    [data-wc-chat-root],
+    [data-app-auth],
+    [role='tooltip'],
+    [role='tabpanel']:not([hidden]) {
+        animation: wc-fade var(--wc-fade) ease-out;
+    }
+}
+
+@keyframes wc-fade {
+    from { opacity: 0; }
+}
+
+/* What x-transition:enter and x-transition:leave of dialogs, drawers, menus and toasts run on. */
+.wc-enter,
+.wc-leave {
+    transition-property: opacity, transform, translate, scale;
+    transition-duration: var(--wc-fade);
+    transition-timing-function: ease-out;
+}
+
+.wc-leave {
+    transition-duration: var(--wc-fade-out);
+    transition-timing-function: ease-in;
+}
+
+@include motion-reduced {
+    .wc-enter,
+    .wc-leave {
+        transition: none;
+    }
+}
+
+/* Picking messages to forward. */
+[data-wc-selecting] [data-message-token] {
+    @apply cursor-pointer select-none;
+}
+
+[data-message-id][data-wc-picked] {
+    @apply rounded-xl;
+    @include focus-ring(var(--wc-chip-mark), -2px);
+    background-color: mix-of('var(--color-primary-500, #3b82f6)', 18%);
+}
+
+/* Photos and videos sent together. Every message keeps its own row, so the
+   second of a pair is pulled up by exactly its height: the history measures
+   such a row as nothing, which keeps its sums right. */
+$pair-offset: calc(var(--wc-tile) + var(--wc-album-gap));
+
+[data-wc-album] {
+    --wc-tile: 8rem;
+    --wc-album-gap: 0.25rem;
+
+    [data-wc-row-body] {
+        @apply relative;
+        width: var(--wc-tile);
+    }
+
+    [data-wc-row-body].justify-end {
+        @apply ms-auto;
+    }
+}
+
+[data-wc-album='solo'] {
+    --wc-tile-width: calc(var(--wc-tile) * 2 + var(--wc-album-gap));
+
+    [data-wc-row-body] {
+        width: var(--wc-tile-width);
+    }
+}
+
+[data-wc-album='right'] {
+    margin-top: calc(-1 * (var(--wc-tile) + var(--wc-album-gap))) !important;
+    @apply pointer-events-none;
+}
+
+[data-wc-album='right'] [data-wc-row-body],
+[data-wc-album='right'] [data-wc-unread] {
+    @apply pointer-events-auto;
+}
+
+/* The first of a pair stands left of the second on either side. */
+[data-wc-album='right'] [data-wc-row-body]:not(.justify-end) {
+    margin-inline-start: $pair-offset;
+}
+
+[data-wc-album='left'] [data-wc-row-body].justify-end {
+    margin-inline-end: $pair-offset;
+}
+
+[data-wc-album] {
+    [data-wc-row-body] > :not(.wc-message-actions) {
+        @apply max-w-full;
+    }
+
+    [data-wc-row-body] > .wc-message-actions {
+        @apply absolute top-1 end-1 z-20;
+    }
+
+    .wc-attachment {
+        @apply relative p-0;
+    }
+
+    .wc-attachment > span[role='button'],
+    .wc-attachment > [data-wc-media] {
+        @apply inline-block;
+        width: var(--wc-tile-width, var(--wc-tile)) !important;
+        height: var(--wc-tile) !important;
+        max-width: none;
+        max-height: none;
+    }
+
+    .wc-attachment img,
+    .wc-attachment video {
+        @apply w-full! h-full!;
+        max-width: none;
+        @apply object-cover!;
+    }
+
+    // The boxes that reserve a video's shape.
+    [data-wc-media] > div[aria-hidden] {
+        @apply hidden;
+    }
+
+    .wc-attachment > .wc-meta {
+        @apply absolute end-1 bottom-1 m-0 py-0.5 px-1.5 rounded-full;
+        background-color: black(0.55);
+        @apply pointer-events-none;
+
+        * {
+            @apply text-white!;
+        }
+    }
+
+    [dusk='message_reactions'] {
+        @apply absolute start-1 bottom-1 z-10 flex-nowrap;
+    }
+}
+
+// ----- The accompanying application: flags and form fields -------------------
+
+/*
+ * The accompanying application: country flags of its profile form. Windows draws none itself. This is the
+ * whole flag range of Noto Color Emoji 2.047 (OFL, public/brand/locale-flags-OFL.txt),
+ * loaded only when no system emoji font is found.
+ */
+@include flag-font('Wirechat Country Flags', 'country-flags', '.app-flag');
+
+/* The accompanying application: text fields, pickers and select of its profile form. */
+@layer components {
+    .app-field {
+        @apply block w-full rounded-xl border border-zinc-300 bg-transparent text-base focus-within:border-primary-500 focus-within:ring-1 focus-within:ring-primary-500 focus-within:outline-none dark:border-zinc-600;
+    }
+
+    [data-invalid] .app-field {
+        @apply border-red-600 dark:border-red-400;
+    }
+}
+
+/* The accompanying application: a light edge keeps black emoji of the interests visible. */
+.dark .app-emoji {
+    filter: drop-shadow(0 0 1px white(0.8)) drop-shadow(0 0 1px white(0.6));
+}
+
+// ----- Chat backgrounds ------------------------------------------------------
+
+/* The rules from here on serve the accompanying application. Its classes and attributes
+   are set by its own views and scripts only, so they match nothing in another application. */
+
+/* A full-page history, its local preview and, on a host's page, the widgets that were given the preference. */
+:is(html, [data-wc-widget])[data-wc-chat-background] :is([data-wc-chat-history], [data-wc-chat-body], .app-chat-preview) .wc-message-text {
+    font-size: var(--wc-chat-text-size, 1rem);
+    line-height: 1.5;
+}
+
+[data-wc-chat-history] .wc-message-text > :is(a, button) {
+    font-size: inherit;
+    line-height: inherit;
+}
+
+/* The same palettes work on the page and on each individual swatch. */
+@each $name, $paper in $wallpapers {
+    [data-wc-chat-background="#{$name}"] {
+        --app-hue: #{map.get($paper, 'hue')};
+        --app-chroma: #{map.get($paper, 'chroma')};
+        --app-chat-light: #{map.get($paper, 'light')};
+        --app-chat-dark: #{map.get($paper, 'dark')};
+
+        @if map.has-key($paper, 'art') {
+            $width: map.get($paper, 'width');
+            $height: map.get($paper, 'height');
+            --app-chat-angle: #{map.get($paper, 'angle')};
+            --app-chat-pattern: #{tile($width, $height, map.get($paper, 'art'), map.get($paper, 'drawing'))};
+            --app-chat-size: #{$width}px #{$height}px;
+
+            @if map.get($paper, 'swatch') {
+                --app-chat-swatch-size: #{$width * 0.75}px #{$height * 0.75}px;
+            }
+        }
+    }
+}
+
+[data-wc-chat-background] {
+    --app-chat-colors: var(--app-chat-light);
+}
+
+:is(.dark, .dark *)[data-wc-chat-background] {
+    --app-chat-colors: var(--app-chat-dark);
+}
+
+[data-wc-chat-background]#{$chosen} {
+    --app-chat-wallpaper: var(--app-chat-pattern, none), linear-gradient(var(--app-chat-angle, 135deg), var(--app-chat-colors));
+}
+
+$shared: ();
+@each $name, $paper in $wallpapers {
+    @if not map.has-key($paper, 'art') {
+        $shared: list.append($shared, '[data-wc-chat-background="#{$name}"]', comma);
+    }
+}
+
+:is(#{selectors($shared)}) {
+    --app-chat-pattern: #{tile(240, 192, $doodles, 'round', '#65899b', 1.55)};
+    --app-chat-size: 15rem 12rem;
+    --app-chat-swatch-size: 7.5rem 6rem;
+}
+
+[data-wc-chat-background="default"] {
+    --app-chat-wallpaper: none;
+}
+
+.app-chat-preview,
+.app-chat-swatch {
+    background-color: var(--wc-light-primary);
+}
+
+.dark :is(.app-chat-preview, .app-chat-swatch) {
+    background-color: var(--wc-dark-primary);
+}
+
+/* A chosen background re-themes the whole page: accents, bubbles, neutral surfaces and controls.
+   Only hue and chroma differ between backgrounds; lightness, and with it contrast, stays.
+   Without a choice the panel's own colours apply. */
+html[data-wc-chat-background]#{$chosen},
+#{$themed-widget} {
+    @each $shade, $pair in $primary-scale {
+        --wc-primary-#{$shade}: #{tone($pair)};
+        --primary-#{$shade}: var(--wc-primary-#{$shade});
+    }
+
+    --wc-brand-primary: var(--wc-primary-500);
+
+    @each $surface, $pair in $surface-scale {
+        --wc-#{$surface}: #{tone($pair)};
+    }
+
+    @each $family in $neutral-families {
+        @each $shade, $pair in $neutral-scale {
+            --color-#{$family}-#{$shade}: #{tone($pair)};
+        }
+    }
+}
+
+/* Names declared on :root keep the root's colours below it. A widget says them again. */
+#{$themed-widget} {
+    @include utility-colors;
+    @include chip-colors('light', $edge: false);
+}
+
+.dark #{$themed-widget} {
+    @include chip-colors('dark');
+}
+
+/* Composite translucent panel tints on their usual surface so motifs never show through text. */
+@each $theme, $root, $surface, $bubble in (
+    ('light', $themed, 'light-primary', '--wc-primary-tone-bg'),
+    ('dark', $themed-dark, 'dark-primary', '--wc-primary-tone-dark-bg')
+) {
+    #{$root} #{$wallpaper-surfaces} .wc-primary-tone-bg {
+        background-color: var(--wc-#{$surface});
+        background-image: var(--wc-gradient-bubble), linear-gradient(var(#{$bubble}), var(#{$bubble}));
+    }
+}
+
+#{$themed} [data-wc-wallpaper],
+[data-wc-chat-history],
+.app-chat-preview,
+.app-chat-swatch {
+    background-image: var(--app-chat-wallpaper, none);
+    background-size: var(--app-chat-size, auto), cover;
+}
+
+.app-chat-swatch {
+    background-size: var(--app-chat-swatch-size, var(--app-chat-size, auto)), cover;
+}
+
+/* On a picture the welcome text gets its own surface. */
+#{$themed} [data-wc-wallpaper] .wc-welcome {
+    @apply rounded-2xl px-4 py-2;
+    background: var(--wc-light-primary);
+}
+
+#{$themed-dark} [data-wc-wallpaper] .wc-welcome {
+    background: var(--wc-dark-primary);
+}
+
+.app-chat-preview {
+    min-block-size: clamp(11rem, 34cqh, 15rem);
+    box-shadow: inset 0 0 0 1px mix-of(currentColor, 6%);
+}
+
+/* Leave the application sign-out row in view when all five settings are collapsed. */
+@include settings-box('(height > 36rem)') {
+    .wc-settings-body:has(.app-chat-entry) {
+        --wc-settings-row-min-height: 3.25rem;
+        @apply pb-3;
+
+        .wc-settings-profile {
+            padding-block: 0.25rem 0.75rem;
+        }
+
+        .wc-settings-row {
+            @apply py-2.5;
+        }
+    }
+}
+
+@include settings-box('(max-height: 35rem)') {
+    .app-chat-preview {
+        min-block-size: 9rem;
+        @apply py-3 gap-2;
+    }
+}
+
+@include settings-box('(max-height: 32rem)') {
+    .app-chat-content {
+        @apply gap-2.5 pb-2;
+    }
+
+    .app-chat-preview {
+        @apply py-2 px-3 gap-1.5;
+
+        > div {
+            max-width: 92%;
+        }
+    }
+
+    .app-chat-controls {
+        > div {
+            padding-block: 0.5rem 0;
+        }
+
+        fieldset {
+            padding-block: 0.5rem 0.75rem;
+        }
+
+        fieldset > div:first-of-type {
+            @apply mb-2;
+        }
+    }
+
+    .app-chat-actions {
+        @apply gap-1.5;
+
+        button {
+            @apply min-h-11;
+        }
+    }
+}
+
+// ----- The language picker ---------------------------------------------------
+
+$locale-text: ('.app-locale', '.app-locale option', '.app-locale-value');
+
+/* Limit the optional color font to country flags in the app's language picker. */
+@include flag-font('Wirechat Locale Flags', 'locale-flags', selectors($locale-text));
+
+#{selectors($locale-text)} {
+    @apply whitespace-normal wrap-anywhere;
+}
+
+/* A native popup may only show one line in the closed field. Let the
+   selected text wrap underneath the select when space is tight. Without
+   JavaScript the caption stays empty and the native value stays visible. */
+.app-locale-field {
+    container: wc-locale / inline-size;
+}
+
+.app-locale-caption {
+    @apply hidden;
+}
+
+@container wc-locale (inline-size < 14rem) {
+    .app-locale:has(+ .app-locale-caption:not(:empty)) {
+        @apply absolute inset-0 size-full cursor-pointer opacity-0;
+        @apply whitespace-nowrap;
+
+        + .app-locale-caption {
+            @apply pointer-events-none flex min-h-11 items-center rounded-xl border border-zinc-300 py-2 pl-2 text-base dark:border-zinc-600;
+            padding-right: min(2rem, 16vw);
+        }
+    }
+
+    .app-locale:focus-visible + .app-locale-caption {
+        @apply outline-2 outline-offset-2 outline-zinc-700 dark:outline-zinc-200;
+    }
+
+    fieldset .app-locale-caption::after {
+        @apply absolute size-2.5 -translate-y-1/4 rotate-45 border-r-2 border-b-2;
+        right: min(0.75rem, 4vw);
+        content: '';
+    }
+}
+
+/* Use the browser's own select and keep the system picker on touch devices. */
+@supports (appearance: base-select) and selector(::picker(select)) {
+    @media (pointer: fine) {
+        $gutter: min(0.75rem, 4vw);
+
+        .app-locale,
+        .app-locale::picker(select) {
+            appearance: base-select;
+        }
+
+        .app-locale[name="locale"]::picker-icon {
+            display: none;
+        }
+
+        .app-locale::picker(select) {
+            @apply my-1 overflow-y-auto overscroll-contain rounded-xl border-zinc-200 bg-white p-1 text-base text-zinc-800;
+            /* WebKit can reset utility properties when the picker reopens. */
+            border-style: solid;
+            border-width: 1px;
+            box-shadow: var(--shadow-lg);
+
+            /* The browser centers the selected language. Reserve a pair of
+               rows around it so enlarged names can wrap, up to four pairs. */
+            max-block-size: 45dvh;
+            max-block-size: min(90dvh, calc(3rem + 2px + clamp(5rem, round(down, 45dvh - 3rem - 2px, 5rem), 20rem)));
+            max-inline-size: calc(100vw - 1rem);
+        }
+
+        .dark .app-locale::picker(select) {
+            @apply border-zinc-700 bg-zinc-800 text-zinc-100;
+        }
+
+        .app-locale option {
+            @apply flex min-h-10 cursor-pointer items-center rounded-lg py-1 hover:bg-zinc-100 dark:hover:bg-zinc-700;
+            padding-inline: $gutter;
+            gap: $gutter;
+
+            &:checked {
+                @apply bg-zinc-100 font-semibold dark:bg-zinc-700;
+            }
+
+            &::checkmark {
+                order: 1;
+                margin-inline-start: auto;
+            }
+
+            &:focus-visible {
+                @apply outline-2 -outline-offset-2 outline-zinc-700 dark:outline-zinc-200;
+            }
+        }
+    }
+}
+
+/* Leave the native name and its flag room when text is enlarged. */
+@include settings-box('(inline-size < 15rem)') {
+    $row: '.wc-settings-row:has(.app-locale)';
+
+    #{$row},
+    .wc-settings-group:has(.app-locale),
+    fieldset .app-locale {
+        @apply px-2;
+    }
+
+    #{$row} {
+        @apply gap-1;
+
+        .wc-settings-symbol {
+            @apply hidden;
+        }
+    }
+}
+
+// ----- The accompanying application: logo, photo crop and sign-in ------------
+
+/*
+ * Application only (its head carries the wirechat-app marker): the logo next to the chat list heading. The heading text stays the
+ * panel's heading(), and the package itself has no logo.
+ */
+:root:has(> head > meta[name='wirechat-app']) h2[dusk='heading']::before {
+    content: '';
+    @apply inline-block;
+    width: var(--wc-app-logo-size, --spacing(7));
+    height: var(--wc-app-logo-size, --spacing(7));
+    margin-right: var(--wc-app-logo-gap, --spacing(2));
+    vertical-align: var(--wc-app-logo-offset, -0.3rem);
+    background: var(--wc-app-logo, url('/brand/logo.svg')) #{'center / contain'} no-repeat;
+}
+
+.dark:has(> head > meta[name='wirechat-app']) h2[dusk='heading']::before {
+    background-image: var(--wc-app-logo-dark, url('/brand/logo-dark.svg'));
+}
+
+/* Keep the framing controls beside the preview in short dialogs and widgets. */
+@include settings-box('(max-height: 34rem) and (min-width: 17rem)') {
+    .app-photo-crop {
+        @apply grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        grid-template-rows: 1fr auto;
+        column-gap: --spacing(4);
+        @apply text-start;
+
+        canvas {
+            grid-row: span 2;
+        }
+
+        label {
+            @apply grid;
+            grid-template-columns: minmax(0, 1fr) auto;
+            @apply gap-0 p-0;
+        }
+
+        input[type='range'] {
+            grid-column: 1 / -1;
+            grid-row: 2;
+            @apply w-full;
+        }
+    }
+
+    [data-wc-settings-form] .wc-settings-group {
+        @apply py-2.5;
+    }
+}
+
+/* The sign-in pages on a phone: 44px fields and links, and no zoom on focus. */
+@include coarse-pointer {
+    [data-app-auth] {
+        :is(input:not([type='checkbox']), select, button) {
+            @apply min-h-11;
+            font-size: max(1rem, 1em);
+        }
+
+        button {
+            @apply min-w-11;
+        }
+
+        :is(a, label:has(> input[type='checkbox'])) {
+            @apply inline-flex min-h-11 items-center align-middle;
+        }
+    }
+}
+
+// ----- Small parts -----------------------------------------------------------
+
+/* The account row under the chat list stays above the home indicator. */
+footer[dusk='signed-in-account'] {
+    padding-bottom: safe(bottom, 0.5rem);
+}
+
+/* The picture in front of a button's text. A component, so utilities can resize or space it. */
+@layer components {
+    .wc-glyph {
+        @apply me-1.5 inline-block size-[1.15em] min-h-4 min-w-4 shrink-0 align-[-0.2em];
+    }
+}
+
+/* The date chip is a button when it opens the calendar. Its text is rewritten in
+   local time, so its picture is drawn by the style sheet. */
+[data-wirechat-local-date-separator][role="button"]::before {
+    content: "";
+    @apply me-1 size-3 shrink-0 bg-current;
+    @include masked(mask-icon(24, 2, "<path d='M7 3v3M17 3v3M4 9h16M6 5h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z'/>"));
+}
+
+/* The only entry of a menu, shown as a button of its own instead of the menu.
+   Its text stays as the accessible name. */
+.wc-single-action {
+    :is(button, a, label > div) {
+        @apply flex size-9 min-h-9 shrink-0 cursor-pointer items-center justify-center gap-0 rounded-full p-0 text-[0px] text-zinc-600 outline-hidden hover:bg-zinc-100 focus-visible:ring-2 focus-visible:ring-primary-500 dark:text-zinc-400 dark:hover:bg-zinc-800;
+    }
+
+    .wc-glyph {
+        @apply m-0 size-5;
+    }
+}
+
+// ----- Failures, field errors and toasts -------------------------------------
+
+/*
+ * One look for every failure: a whole page, a pane that covers a chat or a widget, and a line
+ * inside a list or a form. See components/error-state.
+ */
+.wc-error {
+    @include column($align: center, $gap: 1rem);
+    justify-content: center;
+    text-align: center;
+    min-inline-size: 0;
+}
+
+.wc-error-art {
+    @include grid-center;
+    flex-shrink: 0;
+    @include square(4.5rem);
+    border-radius: 9999px;
+    background-color: var(--wc-primary-600);
+    color: #fff;
+    box-shadow: halo(0.625rem 16%, 1.25rem 7%);
+    margin: 1.25rem;
+    margin-block-end: 0.75rem;
+
+    .wc-error-icon {
+        @include square(2.25rem);
+        margin: 0;
+    }
+}
+
+.wc-error-copy {
+    @include column($align: center, $gap: 0.375rem);
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    overflow-wrap: anywhere;
+}
+
+.wc-error-code {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    color: var(--wc-primary-600);
+}
+
+.wc-error-title {
+    font-size: 1.25rem;
+    line-height: 1.75rem;
+    font-weight: 600;
+    color: var(--color-zinc-900);
+    text-wrap: balance;
+}
+
+.wc-error-text {
+    font-size: 0.875rem;
+    line-height: 1.5rem;
+    color: var(--color-zinc-600);
+    text-wrap: pretty;
+}
+
+@each $part, $color in ('code': '--wc-primary-400', 'title': '--color-zinc-50', 'text': '--color-zinc-300') {
+    .dark .wc-error-#{$part} {
+        color: var(#{$color});
+    }
+}
+
+.wc-error-actions {
+    @include column($align: stretch, $gap: 0.5rem);
+    inline-size: 100%;
+    max-inline-size: 18rem;
+}
+
+.wc-error-action {
+    @include flex-center($inline: true);
+    gap: 0.5rem;
+    min-block-size: 2.75rem;
+    inline-size: 100%;
+    padding: 0.5rem 1rem;
+    border-radius: 0.75rem;
+    border: 1px solid var(--color-zinc-300);
+    background-color: #fff;
+    color: var(--color-zinc-900);
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+
+    .wc-glyph {
+        margin: 0;
+    }
+
+    @include dark {
+        border-color: var(--color-zinc-600);
+        background-color: var(--color-zinc-800);
+        color: var(--color-zinc-50);
+    }
+
+    &:hover {
+        filter: brightness(0.96);
+    }
+
+    &:focus-visible {
+        @include focus-ring(var(--wc-brand-primary), 2px);
+    }
+
+    &.wc-error-action-primary {
+        border-color: transparent;
+        background-color: var(--wc-primary-600);
+        color: #fff;
+    }
+}
+
+.wc-error-screen {
+    display: flex;
+    min-block-size: 100dvh;
+    padding: 1.5rem 0.75rem;
+}
+
+.wc-error-card {
+    margin: auto;
+    inline-size: 100%;
+    max-inline-size: 26rem;
+    padding: 1.5rem 1rem 2rem;
+    border-radius: 1.5rem;
+    border: 1px solid var(--wc-light-border);
+    background-color: var(--wc-light-primary);
+    box-shadow: 0 16px 40px -20px slate(0.35);
+
+    @include dark {
+        border-color: var(--wc-dark-border);
+        background-color: var(--wc-dark-secondary);
+    }
+}
+
+/* A pane lies over what failed and scrolls when the space is short. */
+.wc-error-panel {
+    block-size: 100%;
+    inline-size: 100%;
+    @include scroll-centred;
+    padding: 1.5rem 1rem;
+}
+
+.wc-error-inline {
+    gap: 0.5rem;
+    padding: 1.5rem 1rem;
+
+    .wc-error-art {
+        @include square(2.75rem);
+        margin: 0.5rem;
+        box-shadow: halo(0.375rem 14%);
+    }
+
+    .wc-error-art .wc-error-icon {
+        @include square(1.375rem);
+    }
+}
+
+/* A failed request: a pane over its widget, or over the whole page. */
+.wc-failure {
+    position: absolute;
+    inset: 0;
+    z-index: 60;
+    @include column;
+    background-color: var(--wc-light-primary);
+
+    @include dark {
+        background-color: var(--wc-dark-primary);
+    }
+}
+
+.wc-failure-page {
+    position: fixed;
+    z-index: 95;
+}
+
+.wc-offline {
+    position: fixed;
+    inset-block-end: safe(bottom, 0.75rem);
+    inset-inline: 0.75rem;
+    z-index: 96;
+    @include flex-center;
+    gap: 0.5rem;
+    margin-inline: auto;
+    max-inline-size: 26rem;
+    padding: 0.625rem 1rem;
+    border-radius: 0.75rem;
+    background-color: var(--color-zinc-900);
+    color: #fff;
+    font-size: 0.875rem;
+    box-shadow: 0 8px 24px -12px black(0.5);
+
+    @include dark {
+        background-color: var(--color-zinc-100);
+        color: var(--color-zinc-900);
+    }
+}
+
+/* A refused field, a failed player and the mark of a toast. */
+.wc-field-error {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.375rem;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    text-align: start;
+    color: var(--color-red-700);
+    overflow-wrap: anywhere;
+
+    &[hidden] {
+        display: none;
+    }
+
+    @include dark {
+        color: var(--color-red-400);
+    }
+
+    .wc-glyph {
+        flex-shrink: 0;
+        margin: 0.125rem 0 0;
+    }
+}
+
+.wc-error.wc-error-on-media {
+    background-color: var(--color-zinc-900);
+    @include scroll-centred;
+
+    .wc-error-text {
+        color: #fff;
+    }
+
+    &.wc-error-bare {
+        background-color: transparent;
+    }
+}
+
+.wc-toast-mark {
+    @include grid-center;
+    flex-shrink: 0;
+    @include square(1.75rem);
+    border-radius: 9999px;
+    color: #fff;
+
+    .wc-glyph {
+        margin: 0;
+    }
+}
