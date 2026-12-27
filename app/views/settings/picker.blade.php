@@ -3,6 +3,9 @@
 <div wire:ignore x-data="appPicker" data-field="details.{{ $field }}" data-url="{{ route('account.options', $picker['list']) }}"
     data-free="{{ $picker['free'] ? '1' : '0' }}" data-multi="{{ $picker['multi'] ? '1' : '0' }}"
     data-detect="{{ $field === 'timezone' ? __('account::profile.detect') : '' }}" data-remove="{{ __('account::profile.remove') }}"
+    @if ($field === 'occupation')
+        data-icons="wc-occupation-{{ $this->getId() }}-" data-value="{{ $details['occupation'] ?? '' }}" data-icon="{{ $picker['icon'] }}"
+    @endif
     x-effect="read($wire.details[$el.dataset.field.slice(8)])" x-on:focusout="leave($event)" dusk="picker-{{ $field }}">
     <div class="flex min-h-11 w-full flex-wrap items-center gap-1.5 rounded-xl border border-zinc-300 bg-transparent px-2 py-1 focus-within:border-primary-500 focus-within:ring-1 focus-within:ring-primary-500 dark:border-zinc-600">
         @if ($picker['multi'])
@@ -17,6 +20,12 @@
         @if ($field === 'country_code')
             <span class="app-flag shrink-0 ps-1 text-xl leading-none" aria-hidden="true" translate="no" dusk="picker-flag"
                 x-show="flag" x-text="flag" @if ($picker['flag'] === '') x-cloak @endif>{{ $picker['flag'] }}</span>
+        @endif
+        @if ($field === 'occupation')
+            @include('app::settings.occupation-icons', ['prefix' => 'wc-occupation-'.$this->getId().'-'])
+            <svg x-show="icon" @if ($picker['icon'] === '') x-cloak @endif class="ms-1 size-5 shrink-0 text-zinc-500 dark:text-zinc-400" aria-hidden="true" dusk="picker-icon">
+                <use @if ($picker['icon'] !== '') href="#wc-occupation-{{ $this->getId() }}-{{ $picker['icon'] }}" @endif x-bind:href="iconHref(icon)" />
+            </svg>
         @endif
         <input x-ref="input" id="wc-{{ $field }}-{{ $this->getId() }}" type="text" role="combobox" aria-autocomplete="list" autocomplete="off" dir="auto"
             aria-controls="wc-{{ $field }}-list-{{ $this->getId() }}" aria-expanded="false" x-bind:aria-expanded="open.toString()" x-bind:aria-activedescendant="activeId"
@@ -41,6 +50,11 @@
                     class="flex min-h-10 cursor-pointer items-center gap-2 rounded-lg px-2 text-sm hover:bg-zinc-100 aria-selected:font-semibold data-active:bg-zinc-100 pointer-coarse:min-h-11 dark:hover:bg-zinc-800 dark:data-active:bg-zinc-800">
                     <template x-if="option.flag">
                         <span class="app-flag shrink-0 text-lg leading-none" aria-hidden="true" translate="no" x-text="option.flag"></span>
+                    </template>
+                    <template x-if="option.icon">
+                        <svg class="size-5 shrink-0 text-zinc-500 dark:text-zinc-400" aria-hidden="true">
+                            <use x-bind:href="iconHref(option.icon)" />
+                        </svg>
                     </template>
                     <span class="min-w-0" x-text="option.label"></span>
                 </div>

@@ -6,6 +6,7 @@ interface Option {
     note?: string;
     group?: string;
     flag?: string;
+    icon?: string;
 }
 
 interface Wire {
@@ -102,6 +103,20 @@ export function appPicker() {
             if (this.field !== 'country_code' || (this.open && this.query)) return '';
             const code = this.value.toUpperCase();
             return /^[A-Z]{2}$/.test(code) ? String.fromCodePoint(...[...code].map(letter => 0x1F1A5 + letter.charCodeAt(0))) : '';
+        },
+
+        /** The icon of the chosen occupation. An own value gets the common one. */
+        get icon(): string {
+            const value = this.value.toLowerCase();
+            if (!this.$root.dataset.icons || !value) return '';
+            const listed = this.revision ? options?.find(option => option.value.toLowerCase() === value) : undefined;
+            if (listed?.icon) return listed.icon;
+            // The page resolved the stored value, also one chosen in another language.
+            return value === this.$root.dataset.value!.toLowerCase() ? this.$root.dataset.icon! : 'other';
+        },
+
+        iconHref(icon: string): string {
+            return icon ? `#${this.$root.dataset.icons}${icon}` : '';
         },
 
         optionId(index: number): string {

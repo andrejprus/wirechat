@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services\Account;
 
+use App\Http\Middleware\SetLocale;
 use DateTimeImmutable;
 use DateTimeZone;
 use IntlDateFormatter;
@@ -19,14 +20,21 @@ final class ProfileOptions
 {
     public const array LISTS = ['timezones', 'countries', 'cities', 'occupations', 'interests'];
 
-    /** @return list<array{value: string, label: string, note?: string, group?: string, flag?: string}> */
+    /** One per occupation, in the order of the lists in app/lang. */
+    public const array OCCUPATION_ICONS = [
+        'accountant', 'architect', 'artist', 'builder', 'chef', 'consultant', 'designer', 'developer', 'doctor', 'driver',
+        'electrician', 'engineer', 'entrepreneur', 'farmer', 'journalist', 'lawyer', 'manager', 'marketing', 'nurse',
+        'photographer', 'salesperson', 'student', 'teacher', 'translator',
+    ];
+
+    /** @return list<array{value: string, label: string, note?: string, group?: string, flag?: string, icon?: string}> */
     public static function list(string $list, string $country = ''): array
     {
         return match ($list) {
             'timezones' => self::timezones(),
             'countries' => self::countries(),
             'cities' => self::plain(self::cities($country)),
-            'occupations' => self::plain(self::words('occupations')),
+            'occupations' => self::occupations(),
             'interests' => self::plain(self::words('interest_options')),
             default => [],
         };
@@ -56,6 +64,37 @@ final class ProfileOptions
         return preg_match('/\A[A-Z]{2}\z/', $code)
             ? mb_chr(0x1F1E6 + ord($code[0]) - ord('A')).mb_chr(0x1F1E6 + ord($code[1]) - ord('A'))
             : '';
+    }
+
+    /**
+     * The icon of a stored occupation. It may have been chosen in another
+     * language, so every list is searched: the reader's first, then English,
+     * since one word may name two jobs ("Chef").
+     */
+    public static function occupationIcon(string $value): string
+    {
+        if ($value === '') {
+            return '';
+        }
+
+        foreach (array_unique([app()->getLocale(), 'en', ...array_keys(SetLocale::LOCALES)]) as $locale) {
+            $index = array_search(mb_strtolower($value), array_map(mb_strtolower(...), self::words('occupations', $locale)), true);
+            if ($index !== false) {
+                return self::OCCUPATION_ICONS[$index] ?? 'other';
+            }
+        }
+
+        return 'other';
+    }
+
+    /** @return list<array{value: string, label: string, icon: string}> */
+    private static function occupations(): array
+    {
+        return array_map(
+            fn (array $option, int $index): array => [...$option, 'icon' => self::OCCUPATION_ICONS[$index] ?? 'other'],
+            $options = self::plain(self::words('occupations')),
+            array_keys($options),
+        );
     }
 
     private static function zone(string $zone): string
@@ -139,9 +178,9 @@ final class ProfileOptions
     }
 
     /** @return list<string> */
-    private static function words(string $key): array
+    private static function words(string $key, ?string $locale = null): array
     {
-        return array_values((array) __('account::options.'.$key));
+        return array_values((array) __('account::options.'.$key, [], $locale));
     }
 
     /**
