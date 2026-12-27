@@ -54,6 +54,8 @@ class Index extends SettingsPage
                 'security_privacy' => [
                     'component' => 'wirechat.chats.settings.security-privacy',
                     'icon' => 'lock',
+                    // Each setting has its own icon, named like the setting.
+                    'itemIcons' => true,
                     'items' => [
                         'add-me' => __('wirechat::chats.settings.security_privacy.groups.options.add_me.label'),
                         'read-receipts' => __('wirechat::chats.settings.security_privacy.read_receipts.options.share.label'),

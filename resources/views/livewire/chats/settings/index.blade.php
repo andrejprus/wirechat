@@ -73,7 +73,7 @@
                 @foreach ($section['items'] as $setting => $label)
                     <x-wirechat::actions.open-chats-drawer :component="$section['component']" :widget="$this->isWidget()" :panel="$this->panel"
                         :focus-setting="$setting" x-cloak x-show="term && matches($el.firstElementChild)">
-                        <x-wirechat::settings-link :icon="$section['icon']" dusk="settings-result-{{ $setting }}"
+                        <x-wirechat::settings-link :icon="($section['itemIcons'] ?? false) ? $setting : $section['icon']" :tone="$section['icon']" dusk="settings-result-{{ $setting }}"
                             :label="$label" :keywords="$section['keywords'][$setting] ?? ''"
                             :description="__('wirechat::chats.settings.options.'.$key.'.label')" />
                     </x-wirechat::actions.open-chats-drawer>

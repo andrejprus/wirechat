@@ -1,12 +1,12 @@
-@props(['label', 'description', 'icon', 'keywords' => ''])
+@props(['label', 'description', 'icon', 'keywords' => '', 'tone' => null])
 
 <button type="button" {{ $attributes->class('wc-settings-row') }}
     data-wc-search="{{ $label }} {{ $keywords }}">
     <span @class([
         'wc-settings-symbol',
-        'bg-rose-500' => $icon === 'bell',
-        'bg-teal-600' => $icon === 'lock',
-        'bg-blue-500' => $icon === 'edit',
+        'bg-rose-500' => ($tone ?? $icon) === 'bell',
+        'bg-teal-600' => ($tone ?? $icon) === 'lock',
+        'bg-blue-500' => ($tone ?? $icon) === 'edit',
     ])>
         <x-wirechat::settings-icon :name="$icon" />
     </span>
