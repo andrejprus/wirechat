@@ -2,6 +2,7 @@
 @use('Wirechat\Wirechat\Facades\Wirechat')
 
 <div x-data="wirechatChat(@js($conversation->id), @js($this->panel()->hasBroadcasting()), @js($hasEmojiPicker))"
+    data-wc-chat-root
     data-wc-presence-scope="{{ $this->panel()->getId() }}:{{ $this->wirechatViewer }}"
     @wc-panel-denied.window="onPanelDenied($event)"
     @wc-jump.window="jumpHere($event)"

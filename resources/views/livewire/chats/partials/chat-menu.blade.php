@@ -8,21 +8,23 @@
             class="z-50 w-max min-w-52 max-w-[calc(100vw-1rem)] rounded-xl border border-zinc-200 bg-white p-1 wc-shadow-raised dark:border-zinc-700 dark:bg-zinc-900">
             <div x-show="! confirming" class="flex flex-col">
                 @foreach (['open' => 'chat_menu.open', 'read' => 'chat_menu.read', 'search' => 'search.title', 'info' => 'chat_menu.info'] as $action => $label)
-                    <button type="button" role="menuitem" dusk="chat-menu-{{ $action }}" x-show="has('{{ $action }}')" x-on:click="run('{{ $action }}')"
+                    {{-- A panel without search says nothing about searching. --}}
+                    @continue($action === 'search' && ! $this->panel()->hasMessageSearch())
+                    <button type="button" role="menuitem" dusk="chat-menu-{{ $action }}" x-show="has(@js($action))" x-on:click="run(@js($action))"
                         class="wc-dropdown-item min-h-10 pointer-coarse:min-h-11">{{ __('wirechat::chat.'.$label) }}</button>
                 @endforeach
                 @foreach (['clear' => 'actions.clear_chat.label', 'delete' => 'actions.delete_chat.label', 'leave' => 'actions.exit_group.label'] as $action => $label)
-                    <button type="button" role="menuitem" dusk="chat-menu-{{ $action }}" x-show="has('{{ $action }}')" x-on:click="ask('{{ $action }}')"
+                    <button type="button" role="menuitem" dusk="chat-menu-{{ $action }}" x-show="has(@js($action))" x-on:click="ask(@js($action))"
                         class="wc-dropdown-item min-h-10 pointer-coarse:min-h-11 !text-red-700 dark:!text-red-400">{{ __('wirechat::chat.'.$label) }}</button>
                 @endforeach
             </div>
 
             @foreach (['clear' => ['actions.clear_chat.confirmation_message', 'actions.clear_chat.label'], 'delete' => ['actions.delete_chat.confirmation_message', 'actions.delete_chat.label'], 'leave' => ['actions.exit_group.confirmation_message', 'actions.exit_group.label']] as $action => [$question, $label])
-                <div x-show="confirming === '{{ $action }}'" class="flex w-64 flex-col">
+                <div x-show="confirming === @js($action)" class="flex w-64 flex-col">
                     <p class="px-2 py-2 text-sm text-zinc-700 dark:text-zinc-200">{{ __('wirechat::chat.'.$question) }}</p>
                     <button type="button" role="menuitem" x-on:click="close()"
                         class="wc-dropdown-item min-h-10 pointer-coarse:min-h-11">{{ __('wirechat::chat.chat_menu.cancel') }}</button>
-                    <button type="button" role="menuitem" dusk="chat-menu-confirm-{{ $action }}" x-on:click="run('{{ $action }}')"
+                    <button type="button" role="menuitem" dusk="chat-menu-confirm-{{ $action }}" x-on:click="run(@js($action))"
                         class="wc-dropdown-item min-h-10 pointer-coarse:min-h-11 !text-red-700 dark:!text-red-400">{{ __('wirechat::chat.'.$label) }}</button>
                 </div>
             @endforeach

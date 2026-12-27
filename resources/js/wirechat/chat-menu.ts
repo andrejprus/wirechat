@@ -20,6 +20,10 @@ export function keepsNativeMenu(target: Element, selection: Selection | null): b
 const headerOf = (id: string, within: ParentNode) =>
     within.querySelector<HTMLElement>(`[data-wc-chat-header="${CSS.escape(id)}"]`);
 
+// Opening a chat from the list replaces the list itself, so the wait for the
+// chat's header belongs to the page, not to one component.
+let waiting = 0;
+
 /** The chats list owns one menu for its rows and for the header and background of the open chat. */
 export function wirechatChatMenu() {
     let stopPosition: (() => void) | undefined;
@@ -28,7 +32,6 @@ export function wirechatChatMenu() {
     let listening: AbortController | undefined;
     let press: AbortController | undefined;
     let held = false;
-    let waiting: number | undefined;
 
     return component<ChatMenuWire>()({
         chat: null as string | null,
@@ -43,14 +46,17 @@ export function wirechatChatMenu() {
             window.addEventListener('contextmenu', event => this.requested(event), options);
             window.addEventListener('keydown', event => this.shortcut(event), options);
             window.addEventListener('pointerdown', event => this.pressed(event), { ...options, capture: true });
-            window.addEventListener('click', event => {
-                // The click that ends a long press must not open the chat.
-                if (held && event.detail) {
-                    event.preventDefault();
-                    event.stopImmediatePropagation();
-                }
-                held = false;
-            }, { ...options, capture: true });
+            // The mouse events that end a long press must not open the chat: a
+            // navigating link is followed on press and release, not only on click.
+            for (const name of ['mousedown', 'mouseup', 'click'] as const) {
+                window.addEventListener(name, event => {
+                    if (held) {
+                        event.preventDefault();
+                        event.stopImmediatePropagation();
+                    }
+                    if (name === 'click') held = false;
+                }, { ...options, capture: true });
+            }
             document.addEventListener('livewire:navigate', () => this.close(false), options);
         },
 
@@ -58,7 +64,6 @@ export function wirechatChatMenu() {
             this.close(false);
             listening?.abort();
             press?.abort();
-            cancelAnimationFrame(waiting ?? 0);
         },
 
         /** Whether the element belongs to the widget, or the page, of this list. */
@@ -227,7 +232,7 @@ export function wirechatChatMenu() {
                 if (headerOf(id, scope)) waiting = requestAnimationFrame(() => { waiting = requestAnimationFrame(press); });
                 else if (performance.now() < until) waiting = requestAnimationFrame(look);
             };
-            cancelAnimationFrame(waiting ?? 0);
+            cancelAnimationFrame(waiting);
             waiting = requestAnimationFrame(look);
         },
     });

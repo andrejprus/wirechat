@@ -17,6 +17,7 @@ use Wirechat\Wirechat\Enums\ConversationType;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Helpers\MorphClassResolver;
 use Wirechat\Wirechat\Livewire\Attributes\FlatInput;
+use Wirechat\Wirechat\Livewire\Concerns\ChatRowActions;
 use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
 use Wirechat\Wirechat\Livewire\Concerns\InteractsWithUI;
 use Wirechat\Wirechat\Livewire\Concerns\ReceivesLiveUpdates;
@@ -43,6 +44,7 @@ use Wirechat\Wirechat\View\Composers\ConversationList;
  */
 class Chats extends Component
 {
+    use ChatRowActions;
     use HasPanel, InteractsWithUI, Widget;
     use ReceivesLiveUpdates;
 

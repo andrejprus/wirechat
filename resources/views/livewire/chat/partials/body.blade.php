@@ -1,5 +1,6 @@
 <div
     x-ref="main-chat-body"
+    data-wc-chat-body
     @if ($usesHistoryViewport)
         role="region" aria-label="{{ $historyLabel }}" tabindex="0"
         data-wc-history-viewport="30"

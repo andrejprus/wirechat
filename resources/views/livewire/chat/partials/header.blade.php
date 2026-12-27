@@ -1,7 +1,7 @@
 @use('Wirechat\Wirechat\Facades\Wirechat')
 
 
-<header data-wc-topbar
+<header data-wc-topbar data-wc-chat-header="{{ $conversation->id }}"
     @if ($conversation->isSelfConversation())
         x-on:wc-profile-updated.window="$wire.$refresh()"
     @endif
@@ -42,7 +42,7 @@
                         widget="{{ $this->isWidget() }}"
                          panel="{{$this->panel}}"
                         >
-                        <button type="button" class="flex w-full items-center gap-2 cursor-pointer rounded-lg outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500">
+                        <button type="button" data-wc-header-info class="flex w-full items-center gap-2 cursor-pointer rounded-lg outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500">
                             <x-wirechat::avatar disappearing="{{ $conversation->hasDisappearingTurnedOn() }}"
                                 :group="true" :src="$group?->coverImageUrl('small', $this->panel()) "
                                 class="h-8 w-8 lg:w-10 lg:h-10 " />
@@ -72,7 +72,7 @@
                         conversation="{{ $conversation->id }}"
                             widget="{{ $this->isWidget() }}"
                             panel="{{$this->panel}}">
-                            <button type="button" class="flex w-full items-center gap-2 cursor-pointer rounded-lg outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500">
+                            <button type="button" data-wc-header-info class="flex w-full items-center gap-2 cursor-pointer rounded-lg outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500">
                                 <span class="relative shrink-0">
                                     <x-wirechat::avatar disappearing="{{ $conversation->hasDisappearingTurnedOn() }}"
                                         :group="false" :src="$receiver?->wirechat_avatar_url ?? null"
@@ -100,7 +100,7 @@
             {{-- Header Actions --}}
             <div class="ml-auto flex shrink-0 items-center gap-1">
                 @if ($this->panel()->hasMessageSearch())
-                    <button type="button" dusk="chat-search-button" x-on:click="$dispatch('wc-search-open')"
+                    <button type="button" dusk="chat-search-button" data-wc-header-search x-on:click="$dispatch('wc-search-open')"
                         aria-label="{{ __('wirechat::chat.search.title') }}" title="{{ __('wirechat::chat.search.title') }}"
                         class="cursor-pointer inline-flex size-9 items-center justify-center rounded-full text-zinc-600 transition-colors hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-800 outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500">
                         <svg aria-hidden="true" class="size-5" fill="none" viewBox="0 0 24 24" stroke-width="1.9" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" /></svg>
