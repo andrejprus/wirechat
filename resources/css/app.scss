@@ -515,14 +515,14 @@
     }
 }
 /* Only the full-page settings stack covers the viewport. Other drawers stay in the list. */
-#chats-drawer[data-wc-settings-window] {
+:is(#chats-drawer, [id^="chats-drawer-"])[data-wc-settings-window] {
     @apply fixed visible inset-0 grid place-items-center overflow-hidden pointer-events-auto;
     z-index: var(--wc-settings-z, 80);
     height: 100dvh;
     background: var(--wc-settings-backdrop, rgba(16, 24, 40, 0.38));
     backdrop-filter: blur(var(--wc-settings-blur, 3px));
 }
-#chats-drawer[data-wc-settings-window] > div {
+:is(#chats-drawer, [id^="chats-drawer-"])[data-wc-settings-window] > div {
     width: min(var(--wc-settings-width, 56rem), 100% - var(--wc-settings-margin-inline, 2rem));
     height: min(var(--wc-settings-height, 52rem), 100dvh - var(--wc-settings-margin-block, 3rem));
     border-radius: var(--wc-settings-radius, 1.375rem);
@@ -530,7 +530,7 @@
     @apply overflow-hidden;
 }
 
-[data-wc-settings-window] #chatsdrawer-container {
+[data-wc-settings-window] :is(#chatsdrawer-container, [id^="chatsdrawer-container-"]) {
     translate: none;
     transition: opacity var(--wc-settings-duration, 150ms) ease-out;
 }
@@ -543,7 +543,7 @@
     }
 }
 @media (max-width: 37.5rem) {
-    #chats-drawer[data-wc-settings-window] > div {
+    :is(#chats-drawer, [id^="chats-drawer-"])[data-wc-settings-window] > div {
         @apply w-full h-full;
         border-radius: 0;
         padding-block: env(safe-area-inset-top) env(safe-area-inset-bottom);
@@ -551,13 +551,13 @@
 }
 @media (width >= 48rem) {
     /* Where there is room: the list of sections stays at the start, the chosen one fills the rest. */
-    [data-wc-settings-window] #chatsdrawer-container:has(> div:first-child [data-wc-settings-index])::before {
+    [data-wc-settings-window] :is(#chatsdrawer-container, [id^="chatsdrawer-container-"]):has(> div:first-child [data-wc-settings-index])::before {
         content: "";
         @apply absolute inset-y-0 end-0 bg-zinc-100 bg-center bg-no-repeat dark:bg-zinc-950;
         inset-inline-start: var(--wc-settings-list-width, 20rem);
         background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 24 24' fill='none' stroke='%2371717a' stroke-opacity='.45' stroke-width='1.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6h10M18 6h2M4 12h2M10 12h10M4 18h8M16 18h4M16 4v4M8 10v4M14 16v4'/%3E%3C/svg%3E");
     }
-    [data-wc-settings-window] #chatsdrawer-container:has(> div:first-child [data-wc-settings-index]) > div:first-child {
+    [data-wc-settings-window] :is(#chatsdrawer-container, [id^="chatsdrawer-container-"]):has(> div:first-child [data-wc-settings-index]) > div:first-child {
         display: block !important;
         inset-inline-end: auto;
         width: var(--wc-settings-list-width, 20rem) !important;
@@ -565,19 +565,19 @@
         opacity: 1 !important;
         @apply border-e border-zinc-200 dark:border-zinc-800;
     }
-    [data-wc-settings-window] #chatsdrawer-container:has(> div:first-child [data-wc-settings-index]) > div:not(:first-child) {
+    [data-wc-settings-window] :is(#chatsdrawer-container, [id^="chatsdrawer-container-"]):has(> div:first-child [data-wc-settings-index]) > div:not(:first-child) {
         inset-inline-start: var(--wc-settings-list-width, 20rem);
         width: auto !important;
         translate: none !important;
     }
     /* A wide window keeps rows at a readable length. */
-    [data-wc-settings-window] #chatsdrawer-container > div:not(:first-child) :is(.wc-settings-body, header),
-    [data-wc-settings-window] #chatsdrawer-container > div:first-child .wc-settings-page:not([data-wc-settings-index]) :is(.wc-settings-body, header) {
+    [data-wc-settings-window] :is(#chatsdrawer-container, [id^="chatsdrawer-container-"]) > div:not(:first-child) :is(.wc-settings-body, header),
+    [data-wc-settings-window] :is(#chatsdrawer-container, [id^="chatsdrawer-container-"]) > div:first-child .wc-settings-page:not([data-wc-settings-index]) :is(.wc-settings-body, header) {
         @apply mx-auto w-full max-w-xl;
     }
 }
 @media (prefers-reduced-motion: reduce) {
-    [data-wc-settings-window] #chatsdrawer-container,
+    [data-wc-settings-window] :is(#chatsdrawer-container, [id^="chatsdrawer-container-"]),
     [id^="chatsdrawer-container"],
     [id^="chatsdrawer-container"] > div {
         transition: none;

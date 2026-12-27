@@ -1069,8 +1069,9 @@ $doodles: "<g transform='translate(22 23) rotate(-17)'><rect x='-12' y='-8' widt
 
 // ----- The settings window ---------------------------------------------------
 
-$window: '#chats-drawer[data-wc-settings-window]';
-$stack: '[data-wc-settings-window] #chatsdrawer-container';
+// A widget's drawer adds its component id to the name.
+$window: ':is(#chats-drawer, [id^="chats-drawer-"])[data-wc-settings-window]';
+$stack: '[data-wc-settings-window] :is(#chatsdrawer-container, [id^="chatsdrawer-container-"])';
 $list-width: var(--wc-settings-list-width, 20rem);
 
 /* Only the full-page settings stack covers the viewport. Other drawers stay in the list. */
