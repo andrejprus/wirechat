@@ -39,9 +39,9 @@
     dusk="message-text"
     data-wc-text
     class="wc-message-text whitespace-pre-wrap tracking-normal wrap-anywhere font-normal text-base dark:text-white lg:tracking-normal"
-    style="font-family: inherit;">@foreach ($segments as $segment)@if ($segment['is_link'])@if ($segment['is_invite'])<button
+    style="font-family: inherit;">@foreach ($segments as $segment)@if ($segment['is_link'])@if ($segment['is_invite'])<x-wirechat::button
+                variant="plain"
                 dusk="message-invite-action"
-                type="button"
                 data-invite-link="true"
                 data-wc-invite-token="{{ $segment['encrypted_invite_link'] }}"
                 wire:click="handleOpenChat($event.currentTarget.dataset.wcInviteToken)"
@@ -49,7 +49,7 @@
                     'inline cursor-pointer appearance-none border-0 bg-transparent p-0 text-left font-[inherit] underline tracking-normal wrap-anywhere text-base lg:tracking-normal',
                     'text-white/90' => $belongsToAuth && $hasSolidColorTone,
                     'dark:text-white' => ! ($belongsToAuth && $hasSolidColorTone),
-                ])>{{ $segment['text'] }}</button>@else<a
+                ])>{{ $segment['text'] }}</x-wirechat::button>@else<x-wirechat::link
                 dusk="message-link"
                 target="_blank"
                 rel="noopener noreferrer nofollow"
@@ -58,7 +58,7 @@
                     'text-white/90' => $belongsToAuth && $hasSolidColorTone,
                     'dark:text-white' => ! ($belongsToAuth && $hasSolidColorTone),
                 ])
-                href="{{ $segment['href'] }}">{{ $segment['text'] }}</a>@endif@elseif($segment['is_mention'] ?? false)<span
+                href="{{ $segment['href'] }}">{{ $segment['text'] }}</x-wirechat::link>@endif@elseif($segment['is_mention'] ?? false)<span
                 data-wc-mention
                 @class([
                     'font-semibold',
@@ -86,8 +86,8 @@
 </span>
 
 @if ($groupInvitePreview)
-    <button
-        type="button"
+    <x-wirechat::button
+        variant="plain"
         dusk="group-invite-action"
         data-wc-invite-token="{{ $encryptedInviteLink }}"
         wire:click="handleOpenChat($event.currentTarget.dataset.wcInviteToken)"
@@ -99,6 +99,6 @@
             'border-[var(--wc-light-border)] text-[var(--primary-600)] dark:border-[var(--wc-dark-border)] dark:text-[var(--primary-300)]' => ! $belongsToAuth,
         ])>
         {{ __('wirechat::chat.group.invite_message.actions.view_group.label') }}
-    </button>
+    </x-wirechat::button>
 @endif
 </div>

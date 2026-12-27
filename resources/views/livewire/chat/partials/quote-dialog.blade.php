@@ -8,21 +8,21 @@
                 {{ __('wirechat::chat.actions.quote.heading') }}
             </h2>
 
-            <textarea x-ref="field" wire:ignore readonly rows="6" dusk="quote-text" aria-labelledby="{{ $this->wirechatElementId('quote-title') }}"
+            <x-wirechat::textarea x-ref="field" wire:ignore readonly rows="6" dusk="quote-text" aria-labelledby="{{ $this->wirechatElementId('quote-title') }}"
                 x-on:select="readSelection()" x-on:selectionchange="readSelection()" x-on:mouseup="readSelection()" x-on:keyup="readSelection()" x-on:touchend="readSelection()"
-                class="mt-3 block max-h-[50vh] w-full resize-none rounded-lg border border-zinc-200 bg-zinc-50 p-3 text-base text-zinc-900 focus:border-primary-500 focus:ring-primary-500 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100"></textarea>
+                class="mt-3 block max-h-[50vh] w-full resize-none rounded-lg border border-zinc-200 bg-zinc-50 p-3 text-base text-zinc-900 focus:border-primary-500 focus:ring-primary-500 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100"></x-wirechat::textarea>
 
             <div class="mt-4 flex justify-end gap-2">
-                <button type="button" x-on:click="close()" dusk="quote-cancel"
+                <x-wirechat::button variant="plain" x-on:click="close()" dusk="quote-cancel"
                     class="min-h-11 rounded-lg px-4 text-sm font-medium text-zinc-700 hover:bg-zinc-100 dark:text-zinc-200 dark:hover:bg-zinc-700">
                     <x-wirechat::glyph name="x" />
                     {{ __('wirechat::chat.actions.quote.cancel') }}
-                </button>
-                <button type="button" x-on:click="confirm()" x-bind:disabled="!selected" dusk="quote-confirm"
+                </x-wirechat::button>
+                <x-wirechat::button variant="plain" x-on:click="confirm()" x-bind:disabled="!selected" dusk="quote-confirm"
                     class="wc-gradient min-h-11 rounded-lg bg-primary-600 px-4 text-sm font-semibold text-white hover:bg-primary-700 disabled:opacity-50">
                     <x-wirechat::glyph name="quote" />
                     {{ __('wirechat::chat.actions.quote.confirm') }}
-                </button>
+                </x-wirechat::button>
             </div>
         </div>
     </dialog>

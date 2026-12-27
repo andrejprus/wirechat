@@ -8,24 +8,24 @@
 
         {{-- Return --}}
         @if ($this->isWidget() || $chatsRoute === null)
-            <button
-                type="button"
+            <x-wirechat::button
+                variant="plain"
                 aria-label="{{ __('wirechat::chat.actions.close_chat.label') }}"
-                @click="$dispatch('close-chat', { conversation: @js($conversation->id) })"
+                @click="$dispatch('close-chat', { conversation: {{ json_encode($conversation->id) }} })"
                 dusk="return_to_home_button_dispatch"
                 class="shrink-0 cursor-pointer rounded-full p-1 transition-colors hover:bg-zinc-100 dark:text-white dark:hover:bg-zinc-800 outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500"
                 id="{{ $this->wirechatElementId('chatReturn') }}">
                 <x-wirechat::icons.chevron-left class="rtl:rotate-180" />
-            </button>
+            </x-wirechat::button>
         @else
-            <a wire:navigate
+            <x-wirechat::link wire:navigate=""
                 href="{{ $chatsRoute }}"
                 aria-label="{{ __('wirechat::chat.actions.close_chat.label') }}"
                 dusk="return_to_home_button_link"
                 class="shrink-0 cursor-pointer rounded-full p-1 transition-colors hover:bg-zinc-100 dark:text-white dark:hover:bg-zinc-800 outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500 lg:hidden"
                 id="{{ $this->wirechatElementId('chatReturn') }}">
                 <x-wirechat::icons.chevron-left class="rtl:rotate-180" />
-            </a>
+            </x-wirechat::link>
         @endif
 
         {{-- Receiver wirechat::Avatar --}}
@@ -39,7 +39,7 @@
                         widget="{{ $this->isWidget() }}"
                          panel="{{$this->panel}}"
                         >
-                        <button type="button" data-wc-header-info class="flex w-full items-center gap-2 cursor-pointer rounded-lg outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500">
+                        <x-wirechat::button variant="plain" data-wc-header-info class="flex w-full items-center gap-2 cursor-pointer rounded-lg outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500">
                             <x-wirechat::avatar disappearing="{{ $conversation->hasDisappearingTurnedOn() }}"
                                 :group="true" :src="$group?->coverImageUrl('small', $this->panel()) "
                                 class="h-8 w-8 lg:w-10 lg:h-10 " />
@@ -49,7 +49,7 @@
                                 </span>
                                 @include('wirechat::livewire.chat.partials.status')
                             </span>
-                        </button>
+                        </x-wirechat::button>
                     </x-wirechat::actions.show-group-info>
                 @else
                     {{-- Not Group --}}
@@ -69,7 +69,7 @@
                         conversation="{{ $conversation->id }}"
                             widget="{{ $this->isWidget() }}"
                             panel="{{$this->panel}}">
-                            <button type="button" data-wc-header-info class="flex w-full items-center gap-2 cursor-pointer rounded-lg outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500">
+                            <x-wirechat::button variant="plain" data-wc-header-info class="flex w-full items-center gap-2 cursor-pointer rounded-lg outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500">
                                 <span class="relative shrink-0">
                                     <x-wirechat::avatar disappearing="{{ $conversation->hasDisappearingTurnedOn() }}"
                                         :group="false" :src="$receiver?->wirechat_avatar_url ?? null"
@@ -86,7 +86,7 @@
                                     </span>
                                     @include('wirechat::livewire.chat.partials.status')
                                 </span>
-                            </button>
+                            </x-wirechat::button>
                         </x-wirechat::actions.show-chat-info>
                     @endif
                 @endif
@@ -97,47 +97,44 @@
             {{-- Header Actions --}}
             <div class="ms-auto flex shrink-0 items-center gap-1">
                 @if ($this->panel()->hasMessageSearch())
-                    <button type="button" dusk="chat-search-button" data-wc-header-search x-on:click="$dispatch('wc-search-open')"
+                    <x-wirechat::button variant="plain" dusk="chat-search-button" data-wc-header-search x-on:click="$dispatch('wc-search-open')"
                         aria-label="{{ __('wirechat::chat.search.title') }}" title="{{ __('wirechat::chat.search.title') }}"
                         class="cursor-pointer inline-flex size-9 items-center justify-center rounded-full text-zinc-600 transition-colors hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-800 outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500">
-                        <svg aria-hidden="true" class="size-5" fill="none" viewBox="0 0 24 24" stroke-width="1.9" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" /></svg>
-                    </button>
+                        <x-wirechat::glyph name="search" bare class="size-5" stroke="1.9" />
+                    </x-wirechat::button>
                 @endif
                 @if ($muted)
                     {{-- Says that the chat is muted, and undoes it. --}}
-                    <button type="button" dusk="chat-muted-button" wire:click="unmuteConversation"
+                    <x-wirechat::button variant="plain" dusk="chat-muted-button" wire:click="unmuteConversation"
                         aria-label="{{ __('wirechat::chat.mute.muted') }}. {{ __('wirechat::chat.mute.unmute') }}" title="{{ __('wirechat::chat.mute.muted') }}. {{ __('wirechat::chat.mute.unmute') }}"
                         class="cursor-pointer inline-flex size-9 items-center justify-center rounded-full text-zinc-600 transition-colors hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-800 outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500">
                         <x-wirechat::icons.bell-slash />
-                    </button>
+                    </x-wirechat::button>
                 @endif
                 @if (! $hasChatMenu)
                     <div class="wc-single-action">
                         @if ($this->isWidget() || $chatsRoute === null)
-                            <button type="button" dusk="chat-close-button" data-conversation-id="{{ $conversationActionId }}"
+                            <x-wirechat::button variant="plain" dusk="chat-close-button" data-conversation-id="{{ $conversationActionId }}"
                                 @click="$dispatch('close-chat', { conversation: $el.dataset.conversationId })"
                                 aria-label="{{ __('wirechat::chat.actions.close_chat.label') }}" title="{{ __('wirechat::chat.actions.close_chat.label') }}">
                                 <x-wirechat::glyph name="x" />
-                            </button>
+                            </x-wirechat::button>
                         @else
-                            <a href="{{ $chatsRoute }}" dusk="chat-close-button"
+                            <x-wirechat::link href="{{ $chatsRoute }}" dusk="chat-close-button"
                                 aria-label="{{ __('wirechat::chat.actions.close_chat.label') }}" title="{{ __('wirechat::chat.actions.close_chat.label') }}">
                                 <x-wirechat::glyph name="x" />
-                            </a>
+                            </x-wirechat::link>
                         @endif
                     </div>
                 @else
                 <x-wirechat::dropdown align="right" width="48">
                     <x-slot name="trigger">
-                        <button type="button" aria-label="{{ __('wirechat::chat.accessibility.chat_options') }}" aria-expanded="false" x-bind:aria-expanded="open.toString()"
+                        <x-wirechat::button variant="plain" aria-label="{{ __('wirechat::chat.accessibility.chat_options') }}" aria-expanded="false" x-bind:aria-expanded="open.toString()"
                             class="cursor-pointer inline-flex size-9 items-center justify-center rounded-full text-zinc-600 transition-colors hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-800 outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500">
-                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
-                                stroke-width="1.9" stroke="currentColor" class="size-6">
-                                <path stroke-linecap="round" stroke-linejoin="round"
-                                    d="M12 6.75a.75.75 0 1 1 0-1.5.75.75 0 0 1 0 1.5ZM12 12.75a.75.75 0 1 1 0-1.5.75.75 0 0 1 0 1.5ZM12 18.75a.75.75 0 1 1 0-1.5.75.75 0 0 1 0 1.5Z" />
-                            </svg>
+                            {{-- The dots take the button's colour, not the icon's own. --}}
+                            <x-wirechat::icons.ellipsis-vertical class="dark:text-inherit!" />
 
-                        </button>
+                        </x-wirechat::button>
                     </x-slot>
                     <x-slot name="content">
 
@@ -252,7 +249,7 @@
                     :panel="$this->panel"
                     class="min-w-0 flex-1"
                 >
-                    <button type="button" class="block w-full text-left">
+                    <x-wirechat::button variant="plain" class="block w-full text-left">
                         <div class="flex items-center gap-2">
                             <x-wirechat::icons.user-clock class="ml-1 size-5 dark:text-zinc-300" />
 
@@ -268,14 +265,14 @@
                                 {{ trans_choice('wirechat::chat.group.join.requests.labels.summary', $pendingJoinRequestsCount, ['count' => $pendingJoinRequestsCount]) }}
                             </span>
                         </div>
-                    </button>
+                    </x-wirechat::button>
                 </x-wirechat::actions.open-chat-drawer>
 
-                <button type="button" @click.stop="dismissBanner()"
+                <x-wirechat::button variant="plain" @click.stop="dismissBanner()"
                     class="inline-flex size-8 shrink-0 items-center justify-center rounded-full text-zinc-500 transition hover:bg-zinc-200/70 hover:text-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-700/70 dark:hover:text-white"
                     aria-label="{{ __('wirechat::chat.group.join.requests.actions.dismiss_banner.label') }}">
                     <x-wirechat::icons.x class="size-4" />
-                </button>
+                </x-wirechat::button>
             </div>
         </div>
     @endif

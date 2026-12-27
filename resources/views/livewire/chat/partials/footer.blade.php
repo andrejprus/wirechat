@@ -13,23 +13,23 @@
                 </div>
 
                 <div class="flex items-center gap-3">
-                    <button
-                        type="button"
+                    <x-wirechat::button
+                        variant="plain"
                         wire:click="dismissMessageRequest"
                         class="inline-flex items-center justify-center rounded-full border border-zinc-300 px-4 py-2 text-sm font-medium text-zinc-700 transition hover:bg-zinc-100 dark:border-zinc-600 dark:text-zinc-200 dark:hover:bg-zinc-800"
+                        icon="x"
                     >
-                        <x-wirechat::glyph name="x" />
                         {{ __('wirechat::chat.message_request.actions.dismiss.label') }}
-                    </button>
+                    </x-wirechat::button>
 
-                    <button
-                        type="button"
+                    <x-wirechat::button
+                        variant="plain"
                         wire:click="acceptMessageRequest"
                         class="inline-flex items-center justify-center rounded-full bg-zinc-900 px-4 py-2 text-sm font-medium text-white transition hover:bg-zinc-700 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200"
+                        icon="check"
                     >
-                        <x-wirechat::glyph name="check" />
                         {{ __('wirechat::chat.message_request.actions.accept.label') }}
-                    </button>
+                    </x-wirechat::button>
                 </div>
             </div>
         </div>
@@ -134,10 +134,10 @@
                 <div x-cloak x-show="transfer.field" class="flex w-full items-center gap-2">
                     <progress max="100" :value="transfer.progress"
                         aria-label="{{ __('wirechat::chat.accessibility.attach') }}" class="min-w-0 flex-1"></progress>
-                    <button type="button" dusk="cancel-upload" x-on:click="cancelTransfer()" aria-label="{{ __('wirechat::media.cancel_upload') }}" title="{{ __('wirechat::media.cancel_upload') }}"
+                    <x-wirechat::button variant="plain" dusk="cancel-upload" x-on:click="cancelTransfer()" aria-label="{{ __('wirechat::media.cancel_upload') }}" title="{{ __('wirechat::media.cancel_upload') }}"
                         class="grid size-8 shrink-0 cursor-pointer place-items-center rounded-full text-zinc-500 outline-hidden hover:bg-zinc-100 focus-visible:ring-2 focus-visible:ring-primary-500 dark:text-zinc-400 dark:hover:bg-zinc-800">
-                        <svg aria-hidden="true" class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18" /></svg>
-                    </button>
+                        <x-wirechat::glyph name="x" bare class="size-4" stroke="2" />
+                    </x-wirechat::button>
                 </div>
                 <form x-data="wirechatDraft()"
                     data-wc-draft-scope="{{ $this->panel()->getId() }}:{{ $this->wirechatViewer }}" data-wc-draft-chat="{{ $conversation->getKey() }}"
@@ -145,7 +145,7 @@
                     method="POST" autocapitalize="off" @class(['relative flex  items-center col-span-12 w-full gap-[clamp(--spacing(1),calc(10%_-_--spacing(9)),--spacing(5))]'])>
                     @csrf
 
-                    <input type="hidden" autocomplete="false">
+                    <x-wirechat::input type="hidden" autocomplete="false" />
 
                     @if ($conversation->isGroup())
                         @include('wirechat::livewire.chat.partials.mention-list', ['field' => 'mentionIds', 'class' => 'wc-shadow-raised absolute inset-x-2 bottom-full z-50 mb-1 sm:inset-x-6 sm:max-w-sm'])
@@ -153,20 +153,13 @@
 
                     @if ($hasEmojiPicker)
                     <div class="w-10 hidden sm:flex max-w-fit  items-center">
-                        <button wire:loading.attr="disabled" type="button" dusk="emoji-trigger-button" aria-label="{{ __('wirechat::chat.accessibility.emoji') }}" aria-expanded="false" x-bind:aria-expanded="openEmojiPicker.toString()"
+                        <x-wirechat::button variant="plain" wire:loading.attr="disabled" dusk="emoji-trigger-button" aria-label="{{ __('wirechat::chat.accessibility.emoji') }}" aria-expanded="false" x-bind:aria-expanded="openEmojiPicker.toString()"
                                 x-on:keydown.escape.stop=" openEmojiPicker=false"
                             @click="toggleEmojiPicker()" data-emoji-button
                             class="cursor-pointer hover:scale-105 transition-transform disabled:cursor-progress rounded-full p-px dark:border-gray-700">
-                            <svg x-bind:style="openEmojiPicker && { color: 'var(--wc-brand-primary)' }"
-                                viewBox="0 0 24 24" height="24" width="24"
-                                preserveAspectRatio="xMidYMid meet"
-                                class="w-7 h-7 text-gray-600 dark:text-gray-300 srtoke-[1.3] dark:stroke-[1.2]"
-                                aria-hidden="true" version="1.1" x="0px" y="0px" enable-background="new 0 0 24 24">
-                                                                <path fill="currentColor"
-                                    d="M9.153,11.603c0.795,0,1.439-0.879,1.439-1.962S9.948,7.679,9.153,7.679 S7.714,8.558,7.714,9.641S8.358,11.603,9.153,11.603z M5.949,12.965c-0.026-0.307-0.131,5.218,6.063,5.551 c6.066-0.25,6.066-5.551,6.066-5.551C12,14.381,5.949,12.965,5.949,12.965z M17.312,14.073c0,0-0.669,1.959-5.051,1.959 c-3.505,0-5.388-1.164-5.607-1.959C6.654,14.073,12.566,15.128,17.312,14.073z M11.804,1.011c-6.195,0-10.826,5.022-10.826,11.217 s4.826,10.761,11.021,10.761S23.02,18.423,23.02,12.228C23.021,6.033,17.999,1.011,11.804,1.011z M12,21.354 c-5.273,0-9.381-3.886-9.381-9.159s3.942-9.548,9.215-9.548s9.548,4.275,9.548,9.548C21.381,17.467,17.273,21.354,12,21.354z  M15.108,11.603c0.795,0,1.439-0.879,1.439-1.962s-0.644-1.962-1.439-1.962s-1.439,0.879-1.439,1.962S14.313,11.603,15.108,11.603z">
-                                </path>
-                            </svg>
-                        </button>
+                            <x-wirechat::icons.emoji-face x-bind:style="openEmojiPicker && { color: 'var(--wc-brand-primary)' }"
+                                class="w-7 h-7 text-gray-600 dark:text-gray-300 stroke-[1.3] dark:stroke-[1.2]" />
+                        </x-wirechat::button>
                     </div>
                     @endif
 
@@ -182,13 +175,7 @@
                                 <x-slot name="trigger" wire:loading.attr="disabled" aria-label="{{ __('wirechat::chat.accessibility.attach') }}">
                                     <span dusk="upload-trigger-button">
 
-                                        <svg class="size-6 w-7 h-7 text-gray-600 dark:text-white/60"
-                                            xmlns="http://www.w3.org/2000/svg" width="36" height="36"
-                                            viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"
-                                            stroke-linecap="round" stroke-linejoin="round" class="ai ai-Attach">
-                                            <path
-                                                d="M6 7.91V16a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6V6a4 4 0 0 0-4-4v0a4 4 0 0 0-4 4v9.182a2 2 0 0 0 2 2v0a2 2 0 0 0 2-2V8" />
-                                        </svg>
+                                        <x-wirechat::icons.paperclip class="size-6 w-7 h-7 text-gray-600 dark:text-white/60" />
 
                                     </span>
 
@@ -201,17 +188,17 @@
                     @endif
 
                     <div @class(['relative flex min-w-0 w-full items-center rounded-[1.5rem] px-1 bg-[var(--wc-light-secondary)] dark:bg-[var(--wc-dark-primary)] ring-primary-500/40 focus-within:ring-2'])>
-                        <textarea @focus-input-field.window="focusDraft($event)" autocomplete="off" wire:model="body" x-ref="body"
-                            @if ($errors->has('body')) aria-invalid="true" aria-describedby="wc-body-error-{{ $this->getId() }}" @endif
+                        <x-wirechat::textarea @focus-input-field.window="focusDraft($event)" autocomplete="off" wire:model="body" x-ref="body"
+                            :aria-invalid="$errors->has('body') ? 'true' : null" :aria-describedby="$errors->has('body') ? 'wc-body-error-'.$this->getId() : null"
                             id="{{ $this->wirechatElementId('chat-input-field') }}" autofocus aria-label="{{ __('wirechat::chat.accessibility.message') }}"
                             type="text" name="message" placeholder="{{ __('wirechat::chat.inputs.message.placeholder') }}" maxlength="{{ $this->panel()->getMaxMessageLength() }}" rows="1"
                             @input="resizeDraft()"
                             @keydown.enter="sendOnEnter($event)"
-                            class="wc-textarea bg-inherit dark:bg-inherit w-full disabled:cursor-progress resize-none h-auto max-h-20  sm:max-h-72 flex grow border-0 outline-0 focus:border-0 focus:ring-0 focus:shadow-none hover:ring-0 rounded-[1.5rem] px-3 pe-5 py-2.5 text-[15px] leading-5 dark:text-white bg-none dark:bg-inherit  focus:outline-hidden   "></textarea>
+                            class="wc-textarea bg-inherit dark:bg-inherit w-full disabled:cursor-progress resize-none h-auto max-h-20  sm:max-h-72 flex grow border-0 outline-0 focus:border-0 focus:ring-0 focus:shadow-none hover:ring-0 rounded-[1.5rem] px-3 pe-5 py-2.5 text-[15px] leading-5 dark:text-white bg-none dark:bg-inherit  focus:outline-hidden   "></x-wirechat::textarea>
 
                         {{-- The clock of a message on its way. It lies over the field, so nothing moves. --}}
                         <p wire:loading.flex wire:target="sendMessage" class="pointer-events-none absolute end-2 bottom-1 text-zinc-500 dark:text-zinc-400" style="display: none" role="status" dusk="message_sending">
-                            <svg viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" aria-hidden="true"><circle cx="6" cy="6" r="4.8"/><path d="M6 3.4V6l1.8 1"/></svg>
+                            <x-wirechat::icons.sending-clock />
                             <span class="sr-only">{{ __('wirechat::presence.receipts.sending') }}</span>
                         </p>
                     </div>
@@ -219,32 +206,38 @@
                     @if ($recorderOptions)
                         <div class="flex shrink-0 items-center gap-1">
                             @if ($recorderOptions['voice'])
-                                <button type="button" dusk="record-voice-button" @if ($voiceRefused ?? false)
-                                    aria-disabled="true" data-message="{{ __('wirechat::privacy.voice_refused') }}" x-on:click="$dispatch('wirechat-toast', { type: 'warning', message: $el.dataset.message })"
-                                    aria-label="{{ __('wirechat::privacy.voice_refused') }}" title="{{ __('wirechat::privacy.voice_refused') }}"
+                                @if ($voiceRefused ?? false)
+                                    <x-wirechat::button variant="plain" dusk="record-voice-button"
+                                        aria-disabled="true" data-message="{{ __('wirechat::privacy.voice_refused') }}" x-on:click="$dispatch('wirechat-toast', { type: 'warning', message: $el.dataset.message })"
+                                        aria-label="{{ __('wirechat::privacy.voice_refused') }}" title="{{ __('wirechat::privacy.voice_refused') }}"
+                                        class="grid size-9 cursor-pointer place-items-center rounded-full text-zinc-600 outline-hidden hover:bg-zinc-100 focus-visible:ring-2 focus-visible:ring-primary-500 disabled:cursor-default disabled:opacity-40 aria-disabled:opacity-40 dark:text-zinc-300 dark:hover:bg-zinc-800">
+                                        <x-wirechat::icons.microphone class="size-6" />
+                                    </x-wirechat::button>
                                 @else
-                                    x-on:click="openRecorder('voice')" x-bind:disabled="busy()"
-                                    aria-label="{{ __('wirechat::chat.recording.record_voice') }}" title="{{ __('wirechat::chat.recording.record_voice') }}"
+                                    <x-wirechat::button variant="plain" dusk="record-voice-button"
+                                        x-on:click="openRecorder('voice')" x-bind:disabled="busy()"
+                                        aria-label="{{ __('wirechat::chat.recording.record_voice') }}" title="{{ __('wirechat::chat.recording.record_voice') }}"
+                                        class="grid size-9 cursor-pointer place-items-center rounded-full text-zinc-600 outline-hidden hover:bg-zinc-100 focus-visible:ring-2 focus-visible:ring-primary-500 disabled:cursor-default disabled:opacity-40 aria-disabled:opacity-40 dark:text-zinc-300 dark:hover:bg-zinc-800">
+                                        <x-wirechat::icons.microphone class="size-6" />
+                                    </x-wirechat::button>
                                 @endif
-                                    class="grid size-9 cursor-pointer place-items-center rounded-full text-zinc-600 outline-hidden hover:bg-zinc-100 focus-visible:ring-2 focus-visible:ring-primary-500 disabled:cursor-default disabled:opacity-40 aria-disabled:opacity-40 dark:text-zinc-300 dark:hover:bg-zinc-800">
-                                    <svg aria-hidden="true" class="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                                        <rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5 11a7 7 0 0 0 14 0M12 18v3" />
-                                    </svg>
-                                </button>
                             @endif
                             @if ($recorderOptions['video'])
-                                <button type="button" dusk="record-video-button" @if ($voiceRefused ?? false)
-                                    aria-disabled="true" data-message="{{ __('wirechat::privacy.voice_refused') }}" x-on:click="$dispatch('wirechat-toast', { type: 'warning', message: $el.dataset.message })"
-                                    aria-label="{{ __('wirechat::privacy.voice_refused') }}" title="{{ __('wirechat::privacy.voice_refused') }}"
+                                @if ($voiceRefused ?? false)
+                                    <x-wirechat::button variant="plain" dusk="record-video-button"
+                                        aria-disabled="true" data-message="{{ __('wirechat::privacy.voice_refused') }}" x-on:click="$dispatch('wirechat-toast', { type: 'warning', message: $el.dataset.message })"
+                                        aria-label="{{ __('wirechat::privacy.voice_refused') }}" title="{{ __('wirechat::privacy.voice_refused') }}"
+                                        class="grid size-9 cursor-pointer place-items-center rounded-full text-zinc-600 outline-hidden hover:bg-zinc-100 focus-visible:ring-2 focus-visible:ring-primary-500 disabled:cursor-default disabled:opacity-40 aria-disabled:opacity-40 dark:text-zinc-300 dark:hover:bg-zinc-800">
+                                        <x-wirechat::icons.video-camera class="size-6" />
+                                    </x-wirechat::button>
                                 @else
-                                    x-on:click="openRecorder('video')" x-bind:disabled="busy()"
-                                    aria-label="{{ __('wirechat::chat.recording.record_video') }}" title="{{ __('wirechat::chat.recording.record_video') }}"
+                                    <x-wirechat::button variant="plain" dusk="record-video-button"
+                                        x-on:click="openRecorder('video')" x-bind:disabled="busy()"
+                                        aria-label="{{ __('wirechat::chat.recording.record_video') }}" title="{{ __('wirechat::chat.recording.record_video') }}"
+                                        class="grid size-9 cursor-pointer place-items-center rounded-full text-zinc-600 outline-hidden hover:bg-zinc-100 focus-visible:ring-2 focus-visible:ring-primary-500 disabled:cursor-default disabled:opacity-40 aria-disabled:opacity-40 dark:text-zinc-300 dark:hover:bg-zinc-800">
+                                        <x-wirechat::icons.video-camera class="size-6" />
+                                    </x-wirechat::button>
                                 @endif
-                                    class="grid size-9 cursor-pointer place-items-center rounded-full text-zinc-600 outline-hidden hover:bg-zinc-100 focus-visible:ring-2 focus-visible:ring-primary-500 disabled:cursor-default disabled:opacity-40 aria-disabled:opacity-40 dark:text-zinc-300 dark:hover:bg-zinc-800">
-                                    <svg aria-hidden="true" class="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                                        <rect x="3" y="6" width="12" height="12" rx="2" /><path d="m15 10 6-3v10l-6-3" />
-                                    </svg>
-                                </button>
                             @endif
                         </div>
                     @endif
@@ -255,49 +248,36 @@
 
                             <div class="flex justify-center items-center">
 
-                            <button
+                            <x-wirechat::button
+                                variant="plain"
                                 x-show="hasDraftContent()"
-                                :disabled="!!transfer.field || sending" type="submit"
+                                ::disabled="!!transfer.field || sending" type="submit"
                                 id="{{ $this->wirechatElementId('sendMessageButton') }}" aria-label="{{ __('wirechat::chat.accessibility.send') }}" class="grid size-10 place-items-center rounded-full bg-(--primary-600) cursor-pointer transition hover:brightness-110 ml-auto disabled:cursor-progress outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2">
 
-                                <svg class="size-4.5 text-white  dark:text-gray-200" xmlns="http://www.w3.org/2000/svg"
-                                    width="36" height="36" viewBox="0 0 24 24" fill="none"
-                                    stroke="currentColor" stroke-width="1.9" stroke-linecap="round"
-                                    stroke-linejoin="round">
-                                    <path
-                                        d="M9.912 12H4L2.023 4.135A.662.662 0 0 1 2 3.995c-.022-.721.772-1.221 1.46-.891L22 12 3.46 20.896c-.68.327-1.464-.159-1.46-.867a.66.66 0 0 1 .033-.186L3.5 15" />
-                                </svg>
+                                <x-wirechat::icons.send-arrow class="size-4.5 text-white  dark:text-gray-200" />
 
-                            </button>
+                            </x-wirechat::button>
                             </div>
 
                                {{-- send Like button --}}
                             @if($this->panel()->hasHeart())
-                                <button
+                                <x-wirechat::button
+                                    variant="plain"
                                     x-show="!hasDraftContent()"
-                                    :disabled="!!transfer.field || sending" wire:loading.attr="disabled" wire:target="sendLike" wire:click='sendLike()'
+                                    ::disabled="!!transfer.field || sending" wire:loading.attr="disabled" wire:target="sendLike" wire:click='sendLike()'
                                     dusk="heart-button" aria-label="{{ __('wirechat::chat.accessibility.send_like') }}"
-                                    type="button" class="hover:scale-105 cursor-pointer group disabled:cursor-progress">
+                                    class="hover:scale-105 cursor-pointer group disabled:cursor-progress">
 
                                     <!-- outlined heart -->
                                     <span class=" group-hover:hidden">
-                                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
-                                            stroke="currentColor"
-                                            class="size-7 text-gray-600 dark:text-white/90 stroke-[1.4] dark:stroke-[1.4]">
-                                            <path stroke-linecap="round" stroke-linejoin="round"
-                                                d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z" />
-                                        </svg>
+                                        <x-wirechat::icons.heart-outline class="size-7 text-gray-600 dark:text-white/90 stroke-[1.4] dark:stroke-[1.4]" />
                                     </span>
                                     <!--  filled heart -->
                                     <span class="hidden group-hover:block " x-bounce>
-                                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"
-                                            class="size-7   text-red-500">
-                                            <path
-                                                d="m11.645 20.91-.007-.003-.022-.012a15.247 15.247 0 0 1-.383-.218 25.18 25.18 0 0 1-4.244-3.17C4.688 15.36 2.25 12.174 2.25 8.25 2.25 5.322 4.714 3 7.688 3A5.5 5.5 0 0 1 12 5.052 5.5 5.5 0 0 1 16.313 3c2.973 0 5.437 2.322 5.437 5.25 0 3.925-2.438 7.111-4.739 9.256a25.175 25.175 0 0 1-4.244 3.17 15.247 15.247 0 0 1-.383.219l-.022.012-.007.004-.003.001a.752.752 0 0 1-.704 0l-.003-.001Z" />
-                                        </svg>
+                                        <x-wirechat::icons.heart-solid class="size-7   text-red-500" />
                                     </span>
 
-                                </button>
+                                </x-wirechat::button>
                             @endif
 
                     </div>

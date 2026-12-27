@@ -4,12 +4,12 @@
         wire:loading.attr="disabled" wire:target="reactToMessage"
         @class(['wc-reaction-picker grid min-w-0 border-b border-zinc-200 pb-1 dark:border-zinc-700', 'grid-cols-7' => $hasMoreReactions, 'grid-cols-6' => ! $hasMoreReactions])>
         @foreach ($reactionOptions as ['emoji' => $emoji, 'label' => $reactionLabel])
-            <button type="button" wire:click="reactToMessage(messageToken($event), @js($emoji))"
-                aria-label="{{ $reactionLabel }}">{{ $emoji }}</button>
+            <x-wirechat::button variant="plain" wire:click="reactToMessage(messageToken($event), {{ json_encode($emoji) }})"
+                aria-label="{{ $reactionLabel }}">{{ $emoji }}</x-wirechat::button>
         @endforeach
         @if ($hasMoreReactions)
-            <button type="button" dusk="more_reactions" x-on:click="moreReactions($event)"
-                aria-label="{{ __('wirechat::chat.reactions.more') }}" title="{{ __('wirechat::chat.reactions.more') }}" class="text-zinc-500 dark:text-zinc-400"><x-wirechat::glyph name="plus" class="me-0!" /></button>
+            <x-wirechat::button variant="plain" dusk="more_reactions" x-on:click="moreReactions($event)" icon="plus" icon-class="me-0!"
+                aria-label="{{ __('wirechat::chat.reactions.more') }}" title="{{ __('wirechat::chat.reactions.more') }}" class="text-zinc-500 dark:text-zinc-400"></x-wirechat::button>
         @endif
     </fieldset>
 @endif

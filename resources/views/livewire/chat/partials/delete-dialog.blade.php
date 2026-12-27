@@ -8,22 +8,22 @@
                 {{ __('wirechat::chat.actions.delete_message.heading') }}
             </h2>
 
-            <label x-show="canDeleteForEveryone" class="mt-3 flex min-h-11 cursor-pointer items-center gap-3 text-sm">
-                <input type="checkbox" x-model="forEveryone" dusk="delete-for-everyone-choice" class="size-5 shrink-0 rounded accent-primary-500">
+            <x-wirechat::label x-show="canDeleteForEveryone" class="mt-3 flex min-h-11 cursor-pointer items-center gap-3 text-sm">
+                <x-wirechat::input type="checkbox" x-model="forEveryone" dusk="delete-for-everyone-choice" class="size-5 shrink-0 rounded accent-primary-500" />
                 <span class="min-w-0 wrap-anywhere">{{ __('wirechat::chat.actions.delete_message.also_for', ['name' => $receiver?->wirechat_name ?? __('wirechat::chat.labels.user')]) }}</span>
-            </label>
+            </x-wirechat::label>
 
             <div class="mt-4 flex justify-end gap-2">
-                <button type="button" autofocus x-on:click="close()" dusk="delete-message-cancel"
+                <x-wirechat::button variant="plain" autofocus x-on:click="close()" dusk="delete-message-cancel"
                     class="min-h-11 rounded-lg px-4 text-sm font-medium text-zinc-700 hover:bg-zinc-100 dark:text-zinc-200 dark:hover:bg-zinc-700">
                     <x-wirechat::glyph name="x" />
                     {{ __('wirechat::chat.actions.delete_message.cancel') }}
-                </button>
-                <button type="button" x-on:click="confirm()" dusk="delete-message-confirm"
+                </x-wirechat::button>
+                <x-wirechat::button variant="plain" x-on:click="confirm()" dusk="delete-message-confirm"
                     class="min-h-11 rounded-lg px-4 text-sm font-semibold text-red-700 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/40">
                     <x-wirechat::glyph name="trash" />
                     {{ __('wirechat::chat.actions.delete_message.confirm') }}
-                </button>
+                </x-wirechat::button>
             </div>
         </div>
     </dialog>

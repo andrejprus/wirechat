@@ -11,10 +11,7 @@
             'text-zinc-500 dark:text-zinc-500/80' => ! $usesSolidOutgoingTone,
         ])
     >
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="h-10 w-10">
-            <path d="M5.625 1.5c-1.036 0-1.875.84-1.875 1.875v17.25c0 1.035.84 1.875 1.875 1.875h12.75c1.035 0 1.875-.84 1.875-1.875V12.75A3.75 3.75 0 0 0 16.5 9h-1.875a1.875 1.875 0 0 1-1.875-1.875V5.25A3.75 3.75 0 0 0 9 1.5H5.625Z" />
-            <path d="M12.971 1.816A5.23 5.23 0 0 1 14.25 5.25v1.875c0 .207.168.375.375.375H16.5a5.23 5.23 0 0 1 3.434 1.279 9.768 9.768 0 0 0-6.963-6.963Z" />
-        </svg>
+        <x-wirechat::icons.document-solid class="h-10 w-10" />
         <span dusk="message-file-extension"
             @class([
                 'absolute inset-x-0 top-1/2 -translate-y-[12%] text-center text-[8px] font-bold leading-none',
@@ -49,8 +46,8 @@
         </p>
     </div>
 
-    <button
-        type="button"
+    <x-wirechat::button
+        variant="plain"
         wire:loading.attr="disabled"
         aria-label="{{ __('wirechat::chat.accessibility.download', ['file' => $attachment->original_name]) }}"
         data-wc-file-token="{{ encrypt($attachment->id) }}"
@@ -62,7 +59,7 @@
         ])
     >
      
-    <svg class="size-6 stroke-[0.8]  " xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M227.7,134.47A4,4,0,0,0,224,132H180V48a12,12,0,0,0-12-12H88A12,12,0,0,0,76,48v84H32a4,4,0,0,0-2.83,6.83l96,96a4,4,0,0,0,5.66,0l96-96A4,4,0,0,0,227.7,134.47ZM128,226.34,41.66,140H80a4,4,0,0,0,4-4V48a4,4,0,0,1,4-4h80a4,4,0,0,1,4,4v88a4,4,0,0,0,4,4h38.34Z"></path></svg>
+    <x-wirechat::icons.download-arrow class="size-6 stroke-[0.8]" />
 
-    </button>
+    </x-wirechat::button>
 </div>
