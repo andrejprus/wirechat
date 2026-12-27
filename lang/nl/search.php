@@ -1,0 +1,19 @@
+<?php
+
+return [
+    'last_7_days' => 'Laatste 7 dagen',
+    'last_30_days' => 'Laatste 30 dagen',
+    'this_month' => 'Deze maand',
+    'single_day' => 'Eén dag',
+    'period' => 'Periode',
+    'since' => 'Vanaf datum',
+    'until' => 'Tot datum',
+    'month' => 'Maand',
+    'year' => 'Jaar',
+    'results' => 'Resultaten: :count',
+    'end' => 'Geen resultaten meer',
+    'has_messages' => 'bevat berichten',
+    'pick_end' => 'Kies de laatste dag',
+    'clear_text' => 'Tekst wissen',
+    'in_messages' => 'Zoeken in berichten',
+];

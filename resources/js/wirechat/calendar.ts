@@ -1,13 +1,21 @@
 import { component } from './alpine';
 
 interface Options {
-    /** 'YYYY-MM' to show; without it the picked or the current month. */
+    /** 'YYYY-MM' to show; without it the month follows the picked day. */
     month?: string;
     picked?: string;
+    /** A period: both ends are chosen with two taps. */
+    range?: boolean;
+    since?: string;
+    until?: string;
+    /** Days that get a mark. */
+    marked?: string[] | null;
     /** The only days that can be chosen; without it every day within min and max. */
     days?: string[] | null;
     min?: string;
     max?: string;
+    /** The first month the year list offers. */
+    first?: string | null;
 }
 
 export interface Cell {
@@ -15,10 +23,13 @@ export interface Cell {
     date: string;
     label: string;
     active: boolean;
+    marked: boolean;
+    chosen: boolean;
+    between: boolean;
 }
 
 const pad = (value: number) => String(value).padStart(2, '0');
-const iso = (at: Date) => at.getFullYear() + '-' + pad(at.getMonth() + 1) + '-' + pad(at.getDate());
+export const iso = (at: Date) => at.getFullYear() + '-' + pad(at.getMonth() + 1) + '-' + pad(at.getDate());
 const parse = (date: string) => {
     const [year, month, day] = date.split('-').map(Number);
 
@@ -48,29 +59,49 @@ function firstWeekday(): number {
 
 /**
  * The chat's own month calendar. It tells its owner what happens with
- * `wc-calendar-pick` and `wc-calendar-month`; the owner tells it what to show with sync().
+ * `wc-calendar-pick`, `wc-calendar-range` and `wc-calendar-month`; the owner
+ * tells it what to show with sync().
  */
 export function wirechatCalendar() {
+    // The owner's x-effect runs inside this scope: no property here may share a
+    // name with what an owner passes to sync(), such as since, month or marked.
     return component()({
         viewMonth: iso(new Date()).slice(0, 7),
         picked: '',
+        ranged: false,
+        spanStart: '',
+        spanEnd: '',
+        /** The first tap of a period that waits for the second. */
+        anchor: '',
+        dots: null as string[] | null,
         allowed: null as string[] | null,
         min: '',
         max: '',
+        earliest: '',
         /** The day the arrow keys are on. */
         cursor: iso(new Date()),
-        choosingMonth: false,
-        year: new Date().getFullYear(),
+        chosen: '',
 
         sync(options: Options) {
-            const month = options.month ?? (options.picked || iso(new Date())).slice(0, 7);
+            const chosen = (options.picked || options.since || '').slice(0, 7);
+            // Only a new choice or an explicit month moves the view.
+            const month = options.month ?? (chosen !== this.chosen && chosen ? chosen : this.viewMonth);
+            this.chosen = chosen;
             this.viewMonth = month;
             this.picked = options.picked ?? '';
+            this.ranged = options.range ?? false;
+            this.spanStart = options.since ?? '';
+            this.spanEnd = options.until ?? '';
+            if (!this.ranged || this.spanStart) this.anchor = '';
+            this.dots = options.marked ?? null;
             this.allowed = options.days ?? null;
             this.min = options.min ?? '';
             this.max = options.max ?? '';
-            const preferred = options.picked || iso(new Date());
-            this.cursor = preferred.startsWith(month) ? preferred : month + '-01';
+            this.earliest = options.first ?? '';
+            if (!this.cursor.startsWith(month)) {
+                const preferred = options.picked || options.since || iso(new Date());
+                this.cursor = preferred.startsWith(month) ? preferred : month + '-01';
+            }
         },
         get title(): string {
             return parse(this.viewMonth).toLocaleDateString(language(), { month: 'long', year: 'numeric' });
@@ -85,16 +116,36 @@ export function wirechatCalendar() {
                 return { short: day.toLocaleDateString(language(), { weekday: 'narrow' }), long: day.toLocaleDateString(language(), { weekday: 'long' }) };
             });
         },
+        get selectedMonth(): string {
+            return this.viewMonth.slice(5);
+        },
+        get selectedYear(): string {
+            return this.viewMonth.slice(0, 4);
+        },
         get months(): { value: string; name: string }[] {
             return Array.from({ length: 12 }, (_, month) => ({
-                value: this.year + '-' + pad(month + 1),
-                name: new Date(this.year, month, 1).toLocaleDateString(language(), { month: 'short' }),
+                value: pad(month + 1),
+                name: new Date(2023, month, 1).toLocaleDateString(language(), { month: 'long' }),
             }));
+        },
+        get years(): string[] {
+            const shown = Number(this.selectedYear);
+            const now = Number((this.max || iso(new Date())).slice(0, 4));
+            const from = Math.min(shown, this.earliest ? Number(this.earliest.slice(0, 4)) : now - 10);
+            const to = Math.max(shown, now);
+
+            return Array.from({ length: to - from + 1 }, (_, index) => String(to - index));
+        },
+        get latest(): boolean {
+            return !!this.max && this.viewMonth >= this.max.slice(0, 7);
         },
         get cells(): (Cell | null)[] {
             const start = parse(this.viewMonth);
             const blanks = (start.getDay() - firstWeekday() + 7) % 7;
             const count = new Date(start.getFullYear(), start.getMonth() + 1, 0).getDate();
+            const marked = new Set(this.dots ?? []);
+            const since = this.ranged ? this.anchor || this.spanStart : this.picked;
+            const until = this.ranged ? (this.anchor ? '' : this.spanEnd) : '';
 
             return [
                 ...Array<null>(blanks).fill(null),
@@ -105,6 +156,9 @@ export function wirechatCalendar() {
                         day: index + 1, date,
                         label: parse(date).toLocaleDateString(language(), { dateStyle: 'full' }),
                         active: this.enabled(date),
+                        marked: marked.has(date),
+                        chosen: date === since || date === until,
+                        between: !!until && date > since && date < until,
                     };
                 }),
             ];
@@ -126,18 +180,32 @@ export function wirechatCalendar() {
         turn(delta: number) {
             this.show(shiftMonth(this.viewMonth + '-01', delta).slice(0, 7));
         },
-        toggleMonths() {
-            this.choosingMonth = !this.choosingMonth;
-            this.year = parse(this.viewMonth).getFullYear();
-        },
         chooseMonth(month: string) {
-            this.choosingMonth = false;
-            this.show(month);
+            this.show(this.selectedYear + '-' + month);
+        },
+        chooseYear(year: string) {
+            const month = year + '-' + this.selectedMonth;
+            this.show(this.max && month > this.max.slice(0, 7) ? this.max.slice(0, 7) : month);
         },
         pick(date?: string) {
             if (!date || !this.enabled(date)) return;
-            this.cursor = this.picked = date;
-            this.$dispatch('wc-calendar-pick', { date });
+            this.cursor = date;
+            if (!this.ranged) {
+                this.picked = date;
+                this.$dispatch('wc-calendar-pick', { date });
+
+                return;
+            }
+            if (!this.anchor) {
+                this.anchor = date;
+
+                return;
+            }
+            const [since, until] = [this.anchor, date].sort() as [string, string];
+            this.anchor = '';
+            this.spanStart = since;
+            this.spanEnd = until;
+            this.$dispatch('wc-calendar-range', { since, until });
         },
         key(event: KeyboardEvent) {
             const column = (parse(this.cursor).getDay() - firstWeekday() + 7) % 7;

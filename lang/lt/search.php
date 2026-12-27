@@ -1,0 +1,19 @@
+<?php
+
+return [
+    'last_7_days' => 'Paskutinės 7 dienos',
+    'last_30_days' => 'Paskutinės 30 dienų',
+    'this_month' => 'Šis mėnuo',
+    'single_day' => 'Viena diena',
+    'period' => 'Laikotarpis',
+    'since' => 'Nuo datos',
+    'until' => 'Iki datos',
+    'month' => 'Mėnuo',
+    'year' => 'Metai',
+    'results' => 'Rezultatai: :count',
+    'end' => 'Daugiau rezultatų nėra',
+    'has_messages' => 'yra žinučių',
+    'pick_end' => 'Pasirinkite paskutinę dieną',
+    'clear_text' => 'Išvalyti tekstą',
+    'in_messages' => 'Ieškoti žinutėse',
+];

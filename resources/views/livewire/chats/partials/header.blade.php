@@ -75,27 +75,16 @@
     {{-- Search input --}}
     @if ($chatsSearch)
         <section>
-            <div class="flex items-center gap-1 rounded-full pl-3.5 pr-2 dark:bg-[var(--wc-dark-secondary)] bg-[var(--wc-light-secondary)] ring-primary-500/60 focus-within:ring-2">
-
-                <label for="{{ $this->wirechatElementId('chats-search-field') }}" class="shrink-0">
-                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8"
-                        stroke="currentColor" class="size-4 text-zinc-500 dark:text-zinc-400">
-                        <path stroke-linecap="round" stroke-linejoin="round"
-                            d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
-                    </svg>
-                </label>
-
-                <input aria-label="{{ __('wirechat::chat.accessibility.search_conversations') }}" id="{{ $this->wirechatElementId('chats-search-field') }}" name="chats_search" maxlength="100" type="search" wire:model.live.debounce.300ms='search'
-                    placeholder="{{ __('wirechat::chats.inputs.search.placeholder')  }}" autocomplete="off"
-                    class="wc-input min-w-0 flex-1 border-0 py-2 text-sm bg-transparent dark:bg-transparent dark:text-white outline-hidden focus:outline-hidden focus:ring-0 focus:shadow-none hover:ring-0">
+            <div class="flex items-center gap-1">
+                <label for="{{ $this->wirechatElementId('chats-search-field') }}" class="sr-only">{{ __('wirechat::chat.accessibility.search_conversations') }}</label>
+                <x-wirechat::search.field :label="__('wirechat::chat.accessibility.search_conversations')" :placeholder="__('wirechat::chats.inputs.search.placeholder')"
+                    id="{{ $this->wirechatElementId('chats-search-field') }}" name="chats_search" wire:model.live.debounce.300ms="search" />
 
                 @if ($this->panel()->hasMessageSearch())
-                    <button type="button" dusk="search-all-button" aria-label="{{ __('wirechat::chat.search.title') }}" title="{{ __('wirechat::chat.search.title') }}"
-                        x-data x-on:click="$dispatch('wc-search-all', { q: $el.parentElement.querySelector('input').value })"
-                        class="shrink-0 cursor-pointer rounded-full px-2 py-1 text-xs font-semibold text-primary-600 hover:bg-zinc-200 dark:text-primary-400 dark:hover:bg-zinc-700"><x-wirechat::glyph name="search" />{{ __('wirechat::chat.search.title') }}</button>
+                    <x-wirechat::shared.icon-button glyph="chat" :label="__('wirechat::chat.search.title')" dusk="search-all-button"
+                        x-data x-on:click="$dispatch('wc-search-all', { q: $el.closest('section').querySelector('input').value })" />
                 @endif
-
-                </div>
+            </div>
 
         </section>
     @endif

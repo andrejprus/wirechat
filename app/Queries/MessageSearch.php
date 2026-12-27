@@ -58,9 +58,23 @@ final class MessageSearch
     public function on(?string $date, string $timezone): self
     {
         if ($date !== null) {
-            $start = CarbonImmutable::createFromFormat('!Y-m-d', $date, $timezone);
-            $this->messages->where('created_at', '>=', $this->stored($start))
-                ->where('created_at', '<', $this->stored($start->addDay()));
+            $this->between($date, $date, $timezone);
+        }
+
+        return $this;
+    }
+
+    /** From the first to the last day of a period, both included. Either end may be open. */
+    public function between(?string $since, ?string $until, string $timezone): self
+    {
+        if ($since !== null && $until !== null && $since > $until) {
+            [$since, $until] = [$until, $since];
+        }
+        if ($since !== null) {
+            $this->messages->where('created_at', '>=', $this->stored($this->day($since, $timezone)));
+        }
+        if ($until !== null) {
+            $this->messages->where('created_at', '<', $this->stored($this->day($until, $timezone)->addDay()));
         }
 
         return $this;
@@ -139,8 +153,7 @@ final class MessageSearch
     /** The first message of the given day, or of the nearest day after it. */
     public function firstFrom(string $date, string $timezone): ?int
     {
-        $start = CarbonImmutable::createFromFormat('!Y-m-d', $date, $timezone);
-        $id = (clone $this->messages)->where('created_at', '>=', $this->stored($start))
+        $id = (clone $this->messages)->where('created_at', '>=', $this->stored($this->day($date, $timezone)))
             ->orderBy('created_at')->orderBy('id')->value('id');
 
         return $id === null ? null : (int) $id;
@@ -171,6 +184,20 @@ final class MessageSearch
         ksort($days);
 
         return array_keys($days);
+    }
+
+    /** The month of the oldest message, where the years of a calendar begin. */
+    public function firstMonth(string $timezone): ?string
+    {
+        $at = (clone $this->messages)->toBase()->min('created_at');
+
+        return $at === null ? null : CarbonImmutable::parse($at, (string) config('app.timezone', 'UTC'))
+            ->setTimezone($timezone)->format('Y-m');
+    }
+
+    private function day(string $date, string $timezone): CarbonImmutable
+    {
+        return CarbonImmutable::createFromFormat('!Y-m-d', $date, $timezone);
     }
 
     private function files(callable $where): void

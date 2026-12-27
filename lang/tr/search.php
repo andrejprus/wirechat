@@ -1,0 +1,19 @@
+<?php
+
+return [
+    'last_7_days' => 'Son 7 gün',
+    'last_30_days' => 'Son 30 gün',
+    'this_month' => 'Bu ay',
+    'single_day' => 'Tek gün',
+    'period' => 'Dönem',
+    'since' => 'Başlangıç tarihi',
+    'until' => 'Bitiş tarihi',
+    'month' => 'Ay',
+    'year' => 'Yıl',
+    'results' => 'Sonuç: :count',
+    'end' => 'Başka sonuç yok',
+    'has_messages' => 'mesaj var',
+    'pick_end' => 'Son günü seçin',
+    'clear_text' => 'Metni temizle',
+    'in_messages' => 'Mesajlarda ara',
+];

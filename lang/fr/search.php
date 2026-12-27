@@ -1,0 +1,19 @@
+<?php
+
+return [
+    'last_7_days' => '7 derniers jours',
+    'last_30_days' => '30 derniers jours',
+    'this_month' => 'Ce mois-ci',
+    'single_day' => 'Un jour',
+    'period' => 'Période',
+    'since' => 'Du',
+    'until' => 'Au',
+    'month' => 'Mois',
+    'year' => 'Année',
+    'results' => 'Résultats : :count',
+    'end' => 'Plus de résultats',
+    'has_messages' => 'contient des messages',
+    'pick_end' => 'Choisissez le dernier jour',
+    'clear_text' => 'Effacer le texte',
+    'in_messages' => 'Rechercher dans les messages',
+];

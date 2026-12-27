@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Wirechat\Wirechat\Enums\MessageRequestStatus;
@@ -15,6 +16,7 @@ use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Message;
 use Wirechat\Wirechat\PanelRegistry;
+use Wirechat\Wirechat\Policies\ConversationPolicy;
 use Wirechat\Wirechat\Queries\MessageSearch;
 use Wirechat\Wirechat\Support\Access;
 use Wirechat\Wirechat\Support\Like;
@@ -48,7 +50,7 @@ class SearchController
         }
 
         return $this->answer(match ($input['mode'] ?? 'results') {
-            'days' => ['days' => $search->days($input['month'] ?? now($zone)->format('Y-m'), $zone)],
+            'days' => $this->days($search, $input, $zone),
             'day' => ['id' => isset($input['date']) ? $search->firstFrom($input['date'], $zone) : null],
             'senders' => ['senders' => $this->senders($chat, (string) ($input['q'] ?? ''))],
             'summary' => $this->summary($search, $zone),
@@ -82,7 +84,37 @@ class SearchController
             $messages->where(fn (Builder $query) => $query->whereNotIn('conversation_id', $pending)->orWhere('type', '!=', 'attachment'));
         }
 
-        return $this->answer($this->results(new MessageSearch($messages), ['sender' => null] + $input, $zone, $user));
+        $search = new MessageSearch($messages);
+
+        // A host's own rule can close single chats, which neither a mark nor a
+        // total could leave out. Then the calendar has no marks and nothing is counted.
+        $plain = $this->opensEveryOwnChat($user);
+        if (($input['mode'] ?? 'results') === 'days') {
+            return $this->answer($plain ? $this->days($search, $input, $zone) : ['days' => null, 'first' => null]);
+        }
+
+        return $this->answer($this->results($search, ['sender' => null] + $input, $zone, $user, $plain));
+    }
+
+    private function opensEveryOwnChat(Model $user): bool
+    {
+        $policy = Gate::forUser($user)->getPolicyFor(Wirechat::conversationModelClass());
+
+        return $policy === null || $policy::class === ConversationPolicy::class;
+    }
+
+    /**
+     * The days of a month to mark, and the month the years of the calendar begin at.
+     *
+     * @param  array<string, mixed>  $input
+     * @return array{days: list<string>, first: ?string}
+     */
+    private function days(MessageSearch $search, array $input, string $zone): array
+    {
+        return [
+            'days' => $search->days($input['month'] ?? now($zone)->format('Y-m'), $zone),
+            'first' => $search->firstMonth($zone),
+        ];
     }
 
     /** @return array<string, mixed> */
@@ -94,6 +126,8 @@ class SearchController
             'type' => ['nullable', Rule::in(MessageSearch::TYPES)],
             'sender' => ['nullable', 'integer', 'min:1'],
             'date' => ['nullable', 'date_format:Y-m-d'],
+            'since' => ['nullable', 'date_format:Y-m-d'],
+            'until' => ['nullable', 'date_format:Y-m-d'],
             'month' => ['nullable', 'date_format:Y-m'],
             'before' => ['nullable', 'integer', 'min:1'],
             'timezone' => ['nullable', 'string', 'max:64'],
@@ -116,33 +150,35 @@ class SearchController
      * @param  array<string, mixed>  $input
      * @return array{items: list<array<string, mixed>>, more: bool, total: ?int, next: mixed}
      */
-    private function results(MessageSearch $search, array $input, string $zone, ?Model $globalViewer): array
+    private function results(MessageSearch $search, array $input, string $zone, ?Model $globalViewer, bool $counted = true): array
     {
         $term = trim((string) ($input['q'] ?? ''));
         $before = isset($input['before']) ? (int) $input['before'] : null;
         $search->containing($term)->ofType($input['type'] ?? null)
             ->from(isset($input['sender']) ? (int) $input['sender'] : null)
-            ->on($input['date'] ?? null, $zone);
+            ->on($input['date'] ?? null, $zone)
+            ->between($input['since'] ?? null, $input['until'] ?? null, $zone);
 
         // Nothing asked for: the search of all chats does not list every message.
-        if ($globalViewer !== null && $term === '' && ! isset($input['type']) && ! isset($input['date'])) {
+        if ($globalViewer !== null && $term === ''
+            && ! isset($input['type']) && ! isset($input['date']) && ! isset($input['since']) && ! isset($input['until'])) {
             return ['items' => [], 'more' => false, 'total' => 0, 'next' => null];
         }
 
         $page = $search->page($before, self::PAGE);
         $messages = $page['messages'];
-        $names = $globalViewer === null ? [] : $this->chatNames($messages, $globalViewer);
+        $chats = $globalViewer === null ? [] : $this->chats($messages, $globalViewer);
 
         return [
-            // A chat the host's policy closes has no name here and gives no result.
+            // A chat the host's policy closes is not among these and gives no result.
             'items' => array_map(fn (Message $message): array => $this->item($message, $term, $zone)
-                + ($globalViewer === null ? [] : ['chat' => $names[$message->conversation_id]]), $globalViewer === null
+                + ($globalViewer === null ? [] : $chats[$message->conversation_id]), $globalViewer === null
                     ? $messages
-                    : array_values(array_filter($messages, fn (Message $message) => isset($names[$message->conversation_id])))),
+                    : array_values(array_filter($messages, fn (Message $message) => isset($chats[$message->conversation_id])))),
             // The next page continues after the last message looked at, shown or not.
             'next' => $messages === [] ? null : $messages[array_key_last($messages)]->getKey(),
             'more' => $page['more'],
-            'total' => $before === null ? $search->count() : null,
+            'total' => $before === null && $counted ? $search->count() : null,
         ];
     }
 
@@ -175,9 +211,19 @@ class SearchController
             'id' => $message->getKey(),
             'conversation' => $message->conversation_id,
             'sender' => (string) ($sender->wirechat_name ?? __('wirechat::chat.labels.user')),
+            // The accessor answers null to a viewer the owner hides the photo from.
+            'avatar' => $sender?->wirechat_avatar_url,
             'time' => $at?->isoFormat('lll'),
+            'clock' => $at?->isoFormat('LT'),
+            'day' => match (true) {
+                $at === null => '',
+                $at->isToday() => __('wirechat::chat.message_groups.today'),
+                $at->isYesterday() => __('wirechat::chat.message_groups.yesterday'),
+                default => $at->isoFormat('LL'),
+            },
             'month' => $at?->isoFormat('MMMM YYYY'),
-            'text' => $this->snippet($body, $term),
+            'text' => $text = $this->snippet($body, $term),
+            'parts' => $this->highlight($text, $term),
             'links' => [],
             'kind' => 'text',
         ];
@@ -208,6 +254,7 @@ class SearchController
             },
             'attachment' => $attachment->getKey(),
             'name' => $attachment->original_name,
+            'nameParts' => $this->highlight((string) $attachment->original_name, $term),
             'url' => $attachment->url,
             'thumb' => str_starts_with($mime, 'image/') ? ($attachment->thumbnailUrl('small') ?? $attachment->url) : null,
             'size' => $attachment->getAttribute('formatted_size'),
@@ -223,26 +270,102 @@ class SearchController
     private function snippet(string $body, string $term): string
     {
         $body = trim((string) preg_replace('~\s+~u', ' ', $body));
-        $found = $term === '' ? false : mb_stripos((string) Like::fold($body), (string) Like::fold($term));
-        $start = max(0, (int) $found - 40);
+        $found = $this->matches($body, $term);
+        $start = max(0, ($found[0][0] ?? 0) - 40);
 
         return ($start > 0 ? '…' : '').Str::limit(mb_substr($body, $start), 140, '…');
     }
 
     /**
-     * @param  list<Message>  $messages
-     * @return array<int|string, string>
+     * The text cut into what was found and what lies around it. The page prints
+     * each part as text.
+     *
+     * @return list<array{t: string, hit: bool}>
      */
-    private function chatNames(array $messages, Model $viewer): array
+    private function highlight(string $text, string $term): array
     {
-        return Wirechat::conversationModelClass()::query()
+        $parts = [];
+        $at = 0;
+        foreach ($this->matches($text, $term) as [$start, $length]) {
+            if ($start > $at) {
+                $parts[] = ['t' => mb_substr($text, $at, $start - $at), 'hit' => false];
+            }
+            $parts[] = ['t' => mb_substr($text, $start, $length), 'hit' => true];
+            $at = $start + $length;
+        }
+        if ($at < mb_strlen($text)) {
+            $parts[] = ['t' => mb_substr($text, $at), 'hit' => false];
+        }
+
+        return $parts;
+    }
+
+    /**
+     * Where the term stands in the text, whatever the case of either. Folding can
+     * lengthen a letter, so each folded character remembers the one it came from.
+     *
+     * @return list<array{int, int}> start and length, in characters of the text
+     */
+    private function matches(string $text, string $term): array
+    {
+        $needle = (string) Like::fold($term);
+        if ($needle === '' || $text === '') {
+            return [];
+        }
+
+        $folded = '';
+        $origin = [];
+        foreach (mb_str_split($text) as $index => $character) {
+            $piece = (string) Like::fold($character);
+            $folded .= $piece;
+            array_push($origin, ...array_fill(0, mb_strlen($piece), $index));
+        }
+
+        $found = [];
+        $from = 0;
+        $end = 0;
+        $length = mb_strlen($needle);
+        while (($position = mb_strpos($folded, $needle, $from)) !== false) {
+            $start = max($origin[$position], $end);
+            $end = $origin[$position + $length - 1] + 1;
+            if ($end > $start) {
+                $found[] = [$start, $end - $start];
+            }
+            $from = $position + $length;
+        }
+
+        return $found;
+    }
+
+    /**
+     * What a row of the search of all chats says of its chat.
+     *
+     * @param  list<Message>  $messages
+     * @return array<int|string, array{chat: string, chatAvatar: ?string, group: bool}>
+     */
+    private function chats(array $messages, Model $viewer): array
+    {
+        $found = Wirechat::conversationModelClass()::query()
             ->whereKey(array_unique(array_map(static fn (Message $message) => $message->conversation_id, $messages)))
-            ->with(['group', 'participants.participantable'])->get()
-            ->filter(fn (Conversation $chat) => Access::conversation($viewer, 'viewChat', $chat))
-            ->mapWithKeys(fn (Conversation $chat) => [$chat->getKey() => (string) ($chat->isGroup()
-                ? $chat->group?->name
-                : ($chat->isSelfConversation() ? $viewer->wirechat_name : $chat->peerParticipant($viewer)?->participantable?->wirechat_name))])
-            ->all();
+            ->with(['group.cover', 'participants.participantable'])->get();
+
+        $chats = [];
+        foreach ($found as $chat) {
+            if (! Access::conversation($viewer, 'viewChat', $chat)) {
+                continue;
+            }
+            $group = $chat->isGroup() ? $chat->group : null;
+            $peer = $chat->isGroup() ? null
+                : ($chat->isSelfConversation() ? $viewer : $chat->peerParticipant($viewer)?->participantable);
+
+            $chats[$chat->getKey()] = [
+                'chat' => (string) ($chat->isGroup() ? $group?->name : $peer?->wirechat_name),
+                'chatAvatar' => $chat->isGroup() ? $group?->coverImageUrl('small') : $peer?->wirechat_avatar_url,
+                'group' => $chat->isGroup(),
+            ];
+        }
+
+        return $chats;
     }
 
     /** @return list<array{id: int, name: string, avatar: ?string}> */
