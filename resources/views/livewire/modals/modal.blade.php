@@ -14,7 +14,7 @@
             <div x-show="show" x-on:click="closeOnBackdrop()" x-transition:enter="wc-enter"
                 x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100"
                 x-transition:leave="wc-leave" x-transition:leave-start="opacity-100"
-                x-transition:leave-end="opacity-0" class="fixed inset-0 z-0">
+                x-transition:leave-end="opacity-0" class="fixed inset-0 z-0 transition-all">
                 <div class="absolute inset-0 bg-zinc-900/40 backdrop-blur-[2px] dark:bg-black/60"></div>
             </div>
 
