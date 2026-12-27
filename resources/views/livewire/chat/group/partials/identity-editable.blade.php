@@ -10,13 +10,13 @@
         {{-- Beside the circle, not on top of the picture. --}}
         @if (empty($cover_url))
             <label wire:target="photo" wire:loading.class="cursor-not-allowed" wire:loading.class.remove="cursor-pointer" for="{{ $this->wirechatElementId('photo') }}" aria-hidden="true"
-                class="absolute -bottom-1 -end-1 grid size-9 cursor-pointer place-items-center rounded-full border-2 border-[var(--wc-light-secondary)] bg-primary-600 text-white dark:border-[var(--wc-dark-primary)]">
+                class="wc-gradient absolute -bottom-1 -end-1 grid size-9 cursor-pointer place-items-center rounded-full border-2 border-[var(--wc-light-secondary)] bg-primary-600 text-white dark:border-[var(--wc-dark-primary)]">
                 <svg class="size-4" viewBox="0 0 24 24" fill="currentColor"><path d="M21.731 2.269a2.625 2.625 0 0 0-3.712 0l-1.157 1.157 3.712 3.712 1.157-1.157a2.625 2.625 0 0 0 0-3.712ZM19.513 8.199l-3.712-3.712-12.15 12.15a5.25 5.25 0 0 0-1.32 2.214l-.8 2.685a.75.75 0 0 0 .933.933l2.685-.8a5.25 5.25 0 0 0 2.214-1.32L19.513 8.2Z" /></svg>
             </label>
         @else
             <button type="button" aria-label="{{ __('wirechat::chat.accessibility.delete_photo') }}" wire:target="photo,deletePhoto" wire:loading.attr="disabled"
                 wire:confirm="{{ __('wirechat::chat.group.info.actions.delete_photo.confirmation_message') }}" wire:click="deletePhoto"
-                class="absolute -bottom-1 -end-1 grid size-9 cursor-pointer place-items-center rounded-full border-2 border-[var(--wc-light-secondary)] bg-red-600 text-white outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500 disabled:cursor-not-allowed dark:border-[var(--wc-dark-primary)]">
+                class="wc-gradient absolute -bottom-1 -end-1 grid size-9 cursor-pointer place-items-center rounded-full border-2 border-[var(--wc-light-secondary)] bg-red-600 text-white outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500 disabled:cursor-not-allowed dark:border-[var(--wc-dark-primary)]">
                 <x-wirechat::icons.trash class="size-4" />
             </button>
         @endif

@@ -54,7 +54,7 @@
                                 <span aria-hidden="true" data-wc-chat-background="{{ $key }}"
                                     class="app-chat-swatch block aspect-square min-h-11 rounded-xl border border-black/10 peer-checked:ring-2 peer-checked:ring-primary-600 peer-checked:ring-offset-2 peer-checked:ring-offset-white peer-focus-visible:outline-2 peer-focus-visible:outline-offset-4 dark:border-white/15 dark:peer-checked:ring-primary-400 dark:peer-checked:ring-offset-zinc-900">
                                 </span>
-                                <span aria-hidden="true" class="absolute inset-0 m-auto hidden size-6 items-center justify-center rounded-full bg-primary-600 text-white shadow-sm peer-checked:flex">
+                                <span aria-hidden="true" class="wc-gradient absolute inset-0 m-auto hidden size-6 items-center justify-center rounded-full bg-primary-600 text-white shadow-sm peer-checked:flex">
                                     <x-wirechat::icons.check class="size-4 stroke-[2.5]" />
                                 </span>
                             </label>

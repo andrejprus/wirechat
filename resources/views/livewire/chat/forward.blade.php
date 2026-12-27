@@ -1,4 +1,4 @@
-<div class="flex h-[calc(100vh_-_10rem)] flex-col overflow-hidden rounded-2xl border border-zinc-200 bg-white sm:h-[520px] dark:border-zinc-700 dark:bg-zinc-900 dark:text-white">
+<div class="wc-gradient-surface flex h-[calc(100vh_-_10rem)] flex-col overflow-hidden rounded-2xl border border-zinc-200 bg-white sm:h-[520px] dark:border-zinc-700 dark:bg-zinc-900 dark:text-white">
     <header class="border-b border-zinc-200 p-2 dark:border-zinc-700">
         <div class="flex items-center gap-2 pb-2">
             <x-wirechat::actions.close-modal>
@@ -45,7 +45,7 @@
                 aria-label="{{ __('wirechat::chat.actions.forward.comment') }}" placeholder="{{ __('wirechat::chat.actions.forward.comment') }}"
                 class="min-h-11 min-w-0 flex-1 rounded-lg border border-zinc-200 bg-white text-base text-zinc-900 focus:border-primary-500 focus:ring-primary-500 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white">
             <button type="button" wire:click="send" wire:loading.attr="disabled" wire:target="send" dusk="forward-send" @disabled($selected === [])
-                class="min-h-11 shrink-0 cursor-pointer rounded-lg bg-primary-600 px-4 text-sm font-semibold text-white hover:bg-primary-700 disabled:cursor-not-allowed disabled:opacity-50">
+                class="wc-gradient min-h-11 shrink-0 cursor-pointer rounded-lg bg-primary-600 px-4 text-sm font-semibold text-white hover:bg-primary-700 disabled:cursor-not-allowed disabled:opacity-50">
                 {{ __('wirechat::chat.actions.forward.send') }}
             </button>
         </div>

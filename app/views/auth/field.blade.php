@@ -8,7 +8,7 @@
             @if (! $password) value="{{ old($name, $value ?? '') }}" @endif
             @if ($autofocus ?? false) autofocus @endif
             @if ($errors->has($name)) aria-invalid="true" aria-describedby="{{ $name }}-error" @endif
-            class="block w-full rounded-lg border bg-white py-2 pl-10 {{ $password ? 'pr-11' : 'pr-3' }} text-base text-zinc-900 outline-none focus:ring-2 focus:ring-primary-500 dark:bg-zinc-900 dark:text-zinc-100 {{ $errors->has($name) ? 'border-red-500' : 'border-zinc-300 dark:border-zinc-600' }}">
+            class="wc-gradient-surface block w-full rounded-lg border bg-white py-2 pl-10 {{ $password ? 'pr-11' : 'pr-3' }} text-base text-zinc-900 outline-none focus:ring-2 focus:ring-primary-500 dark:bg-zinc-900 dark:text-zinc-100 {{ $errors->has($name) ? 'border-red-500' : 'border-zinc-300 dark:border-zinc-600' }}">
         @if ($password)
             {{-- Hidden without JavaScript, where it could do nothing. --}}
             <button type="button" hidden data-password-toggle aria-controls="{{ $name }}" aria-pressed="false" aria-label="{{ __('app::auth.show_password') }}: {{ $label }}"

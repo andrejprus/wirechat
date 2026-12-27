@@ -35,7 +35,7 @@
             <x-wirechat::info.row>
                 <x-wirechat::icons.user-clock class="size-5 shrink-0" />
                 <span class="min-w-0 flex-1 truncate">{{ __('wirechat::chat.group.join.requests.heading.label') }}</span>
-                <span dusk="group_info_join_requests_count" class="inline-flex min-w-8 items-center justify-center rounded-full bg-[var(--primary-600)] px-2 py-0.5 text-xs font-semibold text-white">{{ $pendingJoinRequestsCount }}</span>
+                <span dusk="group_info_join_requests_count" class="wc-gradient inline-flex min-w-8 items-center justify-center rounded-full bg-[var(--primary-600)] px-2 py-0.5 text-xs font-semibold text-white">{{ $pendingJoinRequestsCount }}</span>
             </x-wirechat::info.row>
         </x-wirechat::actions.open-chat-drawer>
     @endif

@@ -3,7 +3,7 @@
     data-ask="{{ $conversation->isPrivate() && ! $conversation->isSelf() && $pinState['forAll'] ? '1' : '0' }}"
     x-on:wc-pin="ask($event)" class="relative z-10">
     @if ($pinned = $currentPin)
-        <div dusk="pinned-bar" class="flex items-center gap-2 border-b border-zinc-200 bg-white px-3 py-1.5 dark:border-zinc-700 dark:bg-zinc-900">
+        <div dusk="pinned-bar" class="wc-gradient-surface flex items-center gap-2 border-b border-zinc-200 bg-white px-3 py-1.5 dark:border-zinc-700 dark:bg-zinc-900">
             <span aria-hidden="true" class="h-8 w-0.5 shrink-0 rounded-full bg-primary-500"></span>
             <div class="min-w-0 flex-1">
                 <button type="button" data-wc-pinned="{{ $pinned->id }}" dusk="pinned-current" wire:click="showNextPin"
@@ -25,7 +25,7 @@
     @endif
 
     <dialog wire:ignore.self x-ref="list" dusk="pinned-list" x-on:close="closed()" x-on:click="closeOnBackdrop($event)" aria-label="{{ __('wirechat::chat.pins.all') }}"
-        class="m-auto w-[min(28rem,calc(100vw-2rem))] rounded-2xl border border-zinc-200 bg-white p-0 text-zinc-900 wc-shadow-raised backdrop:bg-black/50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-white">
+        class="wc-gradient-surface m-auto w-[min(28rem,calc(100vw-2rem))] rounded-2xl border border-zinc-200 bg-white p-0 text-zinc-900 wc-shadow-raised backdrop:bg-black/50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-white">
         <div class="flex items-center justify-between gap-2 border-b border-zinc-200 p-3 dark:border-zinc-700">
             <h2 class="text-sm font-semibold">{{ __('wirechat::chat.pins.all') }}</h2>
             <button type="button" x-on:click="close()" class="min-h-10 cursor-pointer rounded-lg px-3 text-sm hover:bg-zinc-100 dark:hover:bg-zinc-800">{{ __('wirechat::chat.pins.close') }}</button>
@@ -54,7 +54,7 @@
     </dialog>
 
     <dialog wire:ignore.self x-ref="question" dusk="pin-dialog" x-on:close="closed()" x-on:click="closeOnBackdrop($event)" aria-label="{{ __('wirechat::chat.pins.heading') }}"
-        class="m-auto w-[min(22rem,calc(100vw-2rem))] rounded-2xl border border-zinc-200 bg-white p-4 text-zinc-900 wc-shadow-raised backdrop:bg-black/50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-white">
+        class="wc-gradient-surface m-auto w-[min(22rem,calc(100vw-2rem))] rounded-2xl border border-zinc-200 bg-white p-4 text-zinc-900 wc-shadow-raised backdrop:bg-black/50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-white">
         <h2 class="text-sm font-semibold">{{ __('wirechat::chat.pins.heading') }}</h2>
         <label class="mt-3 flex min-h-11 cursor-pointer items-center gap-2 text-sm">
             <input type="checkbox" x-model="forBoth" dusk="pin-for-both" class="size-5 rounded accent-primary-500">
@@ -62,7 +62,7 @@
         </label>
         <div class="mt-3 flex justify-end gap-2">
             <button type="button" x-on:click="close()" class="min-h-11 cursor-pointer rounded-lg px-4 text-sm hover:bg-zinc-100 dark:hover:bg-zinc-800">{{ __('wirechat::chat.pins.cancel') }}</button>
-            <button type="button" dusk="pin-confirm" x-on:click="confirm()" class="min-h-11 cursor-pointer rounded-lg bg-primary-600 px-4 text-sm font-semibold text-white hover:bg-primary-700">{{ __('wirechat::chat.pins.pin') }}</button>
+            <button type="button" dusk="pin-confirm" x-on:click="confirm()" class="wc-gradient min-h-11 cursor-pointer rounded-lg bg-primary-600 px-4 text-sm font-semibold text-white hover:bg-primary-700">{{ __('wirechat::chat.pins.pin') }}</button>
         </div>
     </dialog>
 </div>

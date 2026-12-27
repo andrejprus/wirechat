@@ -111,7 +111,7 @@
                                 <p class="text-sm text-gray-600 dark:text-gray-400">{{ __('wirechat::chat.group.invite_link.labels.join_requests_helper') }}</p>
                             </div>
 
-                            <span class="inline-flex min-w-10 items-center justify-center rounded-full bg-[var(--primary-600)] px-3 py-1 text-sm font-semibold text-white">
+                            <span class="wc-gradient inline-flex min-w-10 items-center justify-center rounded-full bg-[var(--primary-600)] px-3 py-1 text-sm font-semibold text-white">
                                 {{ $pendingJoinRequestsCount }}
                             </span>
                         </button>

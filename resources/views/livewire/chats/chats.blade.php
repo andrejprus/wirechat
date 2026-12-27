@@ -8,7 +8,7 @@
     x-on:open-chat.window="selectConversation($event, $event.detail?.conversation)"
     x-on:chat-opened.window="selectConversation($event, $event.detail?.conversation)"
     x-on:chat-closed.window="selectConversation($event, null)"
-     class="{{ trim('relative flex flex-col bg-[var(--wc-light-primary)] dark:bg-[var(--wc-dark-primary)] transition-all h-full overflow-hidden w-full '.$this->getUiClass()) }}"
+     class="{{ trim('wc-gradient-pane relative flex flex-col bg-[var(--wc-light-primary)] dark:bg-[var(--wc-dark-primary)] transition-all h-full overflow-hidden w-full '.$this->getUiClass()) }}"
      @if($this->getUiStyles()) style="{{ $this->getUiStyles() }}" @endif>
 
     @include('wirechat::livewire.recheck-access')

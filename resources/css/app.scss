@@ -86,7 +86,7 @@
     /* A message window can include hundreds of these menu buttons. */
     .wc-dropdown-item {
         @apply flex w-full cursor-pointer items-center gap-2 rounded-md px-2 py-2 text-start text-sm text-gray-700 dark:text-gray-300;
-        @apply bg-white dark:bg-zinc-900 hover:bg-zinc-100/70 dark:hover:bg-zinc-800;
+        @apply bg-transparent hover:bg-zinc-100/70 dark:hover:bg-zinc-800;
         @apply focus:outline-hidden focus:bg-zinc-100/70 dark:focus:bg-zinc-800 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-500;
         @apply transition duration-150 ease-in-out;
     }
@@ -444,6 +444,7 @@
     .wc-bg-brand         { @apply bg-wc-brand; }
     .wc-primary-tone-bg {
         background-color: var(--wc-primary-tone-bg, var(--wc-brand-primary));
+        background-image: var(--wc-gradient-bubble);
         color: var(--wc-primary-tone-text, #fff);
     }
     .dark .wc-primary-tone-bg {
@@ -539,6 +540,88 @@
     }
     .wc-scrollbar-hide::-webkit-scrollbar {
         display: none; /* WebKit */
+    }
+}
+
+/*
+ * Gradients. Each one is a transparent layer over the element's own colour, so panel colours,
+ * hover states and host overrides keep working. Primary tints come from the panel palette.
+ */
+@layer components {
+    :root {
+        --wc-gradient-bubble: linear-gradient(to bottom right in oklab, transparent,
+            color-mix(in oklab, color-mix(in oklab, var(--wc-primary-700), black 30%) 18%, transparent));
+    }
+
+    /* Filled buttons and marks with white content: the layer only darkens, so contrast grows. */
+    .wc-gradient,
+    .wc-settings-symbol,
+    .wc-player-play {
+        @apply bg-linear-to-br from-transparent to-black/25;
+    }
+
+    .wc-gradient-pressed[aria-pressed='true'] {
+        @apply bg-linear-to-br from-transparent to-black/25;
+    }
+
+    /* Neutral buttons. */
+    .wc-gradient-neutral {
+        @apply bg-linear-to-b from-transparent to-zinc-500/12;
+    }
+
+    .dark .wc-gradient-neutral {
+        @apply bg-linear-to-b from-white/8 to-transparent;
+    }
+
+    /* Every other button gets the same layer while the pointer is on it. */
+    @media (hover: hover) {
+        :is([data-wc-presence-scope], [data-wc-dialog], [data-app-auth], .wc-settings-page) :where(button:not(.wc-gradient, .wc-gradient-pressed, .wc-settings-symbol), [role='menuitem']):hover:not(:disabled) {
+            @apply bg-linear-to-br from-primary-500/5 to-primary-500/15;
+        }
+    }
+
+    header:is([data-wc-topbar], [dusk='header']),
+    [data-wc-dialog] header {
+        @apply bg-linear-to-r from-primary-500/5 to-primary-500/2;
+    }
+
+    /* The chat list, and the welcome pane beside it. */
+    .wc-gradient-pane {
+        @apply bg-linear-to-b from-primary-500/6 via-transparent to-primary-500/4;
+    }
+
+    [data-app-auth] {
+        @apply bg-linear-to-br from-primary-500/6 via-transparent to-primary-500/6;
+    }
+
+    /* Behind messages the tint stays faint. */
+    [data-wc-chat-root] {
+        @apply bg-linear-to-br from-primary-500/5 via-transparent to-primary-500/6;
+    }
+
+    [data-wc-composer] {
+        @apply bg-linear-to-t from-primary-500/6 to-transparent;
+    }
+
+    /* Dialogs, menus, cards and the settings window. */
+    .wc-gradient-surface,
+    .wc-settings-page,
+    [role='menu'],
+    [data-wc-dialog] {
+        @apply bg-linear-to-b from-primary-500/7 via-transparent to-transparent;
+    }
+
+    .wc-gradient-selected {
+        @apply bg-linear-to-r from-primary-500/20 to-primary-500/5;
+    }
+
+    .dark .wc-gradient-selected {
+        @apply bg-linear-to-r from-primary-500/13 to-primary-500/5;
+    }
+
+    /* Shown where there is no photo. */
+    .wc-gradient-avatar {
+        @apply bg-linear-to-br from-primary-400 to-primary-600 text-white/90;
     }
 }
 
@@ -1617,12 +1700,12 @@ html[data-wc-chat-background] :is([data-wc-chat-history], .app-chat-preview) .wc
 /* Composite translucent panel tints on their usual surface so motifs never show through text. */
 html[data-wc-chat-background]:not([data-wc-chat-background="default"]) :is(.app-chat-preview, [data-wc-chat-history]) .wc-primary-tone-bg {
     background-color: var(--wc-light-primary);
-    background-image: linear-gradient(var(--wc-primary-tone-bg), var(--wc-primary-tone-bg));
+    background-image: var(--wc-gradient-bubble), linear-gradient(var(--wc-primary-tone-bg), var(--wc-primary-tone-bg));
 }
 
 html.dark[data-wc-chat-background]:not([data-wc-chat-background="default"]) :is(.app-chat-preview, [data-wc-chat-history]) .wc-primary-tone-bg {
     background-color: var(--wc-dark-primary);
-    background-image: linear-gradient(var(--wc-primary-tone-dark-bg), var(--wc-primary-tone-dark-bg));
+    background-image: var(--wc-gradient-bubble), linear-gradient(var(--wc-primary-tone-dark-bg), var(--wc-primary-tone-dark-bg));
 }
 
 [data-wc-chat-history],

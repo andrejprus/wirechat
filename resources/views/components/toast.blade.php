@@ -16,7 +16,7 @@
     x-transition:leave-end="-translate-y-10"
    
     
-    class="fixed sm:top-2 top-0 z-[100] inset-x-0 sm:max-w-md mx-auto sm:ml-auto w-full h-auto py-2.5 mr-2 duration-300 ease-out bg-white dark:bg-zinc-900 shadow-md sm:border border-zinc-200 dark:border-zinc-700 rounded-md text-zinc-900 dark:text-zinc-100" x-cloak>
+    class="wc-gradient-surface fixed sm:top-2 top-0 z-[100] inset-x-0 sm:max-w-md mx-auto sm:ml-auto w-full h-auto py-2.5 mr-2 duration-300 ease-out bg-white dark:bg-zinc-900 shadow-md sm:border border-zinc-200 dark:border-zinc-700 rounded-md text-zinc-900 dark:text-zinc-100" x-cloak>
     <div class="flex items-center justify-between w-full h-full  px-3 mx-auto max-w-7xl ">
         <div class="flex items-center gap-3 w-full h-full ">
 

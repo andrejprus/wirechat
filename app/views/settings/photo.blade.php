@@ -10,7 +10,7 @@
         @if ($canChoosePhoto)
             <button type="button" tabindex="-1" x-on:click="$refs.photoFile.click()" x-bind:disabled="busy || saving"
                 class="absolute inset-0 rounded-full" aria-label="{{ __('app::auth.photo.choose') }}">
-                <span class="absolute -end-1 -bottom-1 grid size-9 place-items-center rounded-full border-[3px] border-zinc-100 bg-primary-600 text-white hover:bg-primary-700 dark:border-zinc-950">
+                <span class="wc-gradient absolute -end-1 -bottom-1 grid size-9 place-items-center rounded-full border-[3px] border-zinc-100 bg-primary-600 text-white hover:bg-primary-700 dark:border-zinc-950">
                     <svg class="size-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
                         <path stroke-linejoin="round" d="M3 9a2 2 0 0 1 2-2h2l2-3h6l2 3h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/>
                         <circle cx="12" cy="13" r="3.75"/>

@@ -2,7 +2,7 @@
 <div data-wc-reactions x-data="wirechatReactions" data-quick="{{ $quickReaction }}"
     x-on:wc-react-more="more($event)" x-on:wc-reactors="who($event)" x-on:wc-reacted.window="pop($event)">
     <dialog wire:ignore.self x-ref="picker" dusk="reaction-picker" x-on:close="closed()" x-on:click="closeOnBackdrop($event)" aria-label="{{ __('wirechat::chat.reactions.more') }}"
-        class="m-auto w-[min(24rem,calc(100vw-2rem))] rounded-2xl border border-zinc-200 bg-white p-0 text-zinc-900 wc-shadow-raised backdrop:bg-black/50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-white">
+        class="wc-gradient-surface m-auto w-[min(24rem,calc(100vw-2rem))] rounded-2xl border border-zinc-200 bg-white p-0 text-zinc-900 wc-shadow-raised backdrop:bg-black/50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-white">
         <div class="flex items-center justify-between gap-2 border-b border-zinc-200 p-3 dark:border-zinc-700">
             <h2 class="text-sm font-semibold" x-show="!choosingQuick">{{ __('wirechat::chat.reactions.title') }}</h2>
             <h2 class="text-sm font-semibold" x-show="choosingQuick" x-cloak>{{ __('wirechat::chat.reactions.choose') }}</h2>
@@ -26,7 +26,7 @@
     </dialog>
 
     <dialog wire:ignore.self x-ref="reactors" dusk="reactors-dialog" x-on:close="closed()" x-on:click="closeOnBackdrop($event)" aria-label="{{ __('wirechat::chat.reactions.title') }}"
-        class="m-auto w-[min(22rem,calc(100vw-2rem))] rounded-2xl border border-zinc-200 bg-white p-0 text-zinc-900 wc-shadow-raised backdrop:bg-black/50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-white">
+        class="wc-gradient-surface m-auto w-[min(22rem,calc(100vw-2rem))] rounded-2xl border border-zinc-200 bg-white p-0 text-zinc-900 wc-shadow-raised backdrop:bg-black/50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-white">
         <div class="flex items-center justify-between gap-2 border-b border-zinc-200 p-3 dark:border-zinc-700">
             <h2 class="text-sm font-semibold">{{ __('wirechat::chat.reactions.title') }}</h2>
             <button type="button" x-on:click="close()" class="min-h-10 cursor-pointer rounded-lg px-3 text-sm hover:bg-zinc-100 dark:hover:bg-zinc-800">{{ __('wirechat::chat.reactions.close') }}</button>

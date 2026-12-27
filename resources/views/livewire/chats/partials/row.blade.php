@@ -12,7 +12,7 @@
  @keydown.space.prevent="$dispatch('open-chat',{conversation:@js($row['conversation']->id)})"
  @else wire:navigate href="{{ $row['chatRoute'] }}" @endif
  class="flex items-center gap-3 px-2 py-2.5 dark:hover:bg-[var(--wc-dark-secondary)]/60 hover:bg-[var(--wc-light-secondary)]/60 rounded-2xl transition-colors duration-150 relative w-full cursor-pointer outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500"
- :class="String($wire.selectedConversationId) === String(@js($row['conversation']->getKey())) && 'dark:bg-[var(--wc-dark-secondary)] bg-[var(--wc-light-secondary)]'">
+ :class="String($wire.selectedConversationId) === String(@js($row['conversation']->getKey())) && 'wc-gradient-selected dark:bg-[var(--wc-dark-secondary)] bg-[var(--wc-light-secondary)]'">
 
  <div class="relative shrink-0">
   <x-wirechat::avatar wire:key="chatslist-key-{{ $row['conversation']->id }}" disappearing="{{ $row['conversation']->hasDisappearingTurnedOn() }}"
@@ -56,7 +56,7 @@
    @if ($row['showsUnreadCount'])
     <div x-show="String($wire.selectedConversationId) !== String(@js($row['conversation']->getKey()))" dusk="unreadMessagesCount" class="flex shrink-0 flex-col items-end text-center">
      <span class="sr-only">{{ __('wirechat::chat.accessibility.unread_count') }}</span>
-     <span class="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-(--wc-primary-600) px-1.5 text-[11px] font-semibold leading-none tabular-nums text-white">{{ $row['unreadIndicatorCount'] }}</span>
+     <span class="wc-gradient inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-(--wc-primary-600) px-1.5 text-[11px] font-semibold leading-none tabular-nums text-white">{{ $row['unreadIndicatorCount'] }}</span>
     </div>
    @else
     <div x-show="String($wire.selectedConversationId) !== String(@js($row['conversation']->getKey()))" dusk="unreadMessagesDot" class="flex shrink-0 items-center">

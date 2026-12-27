@@ -18,7 +18,7 @@
         <template x-for="month in months" :key="month.value">
             <button type="button" x-on:click="chooseMonth(month.value)" x-text="month.name" dusk="calendar-month"
                 x-bind:aria-pressed="(month.value === viewMonth).toString()"
-                class="min-h-11 cursor-pointer rounded-full text-sm capitalize outline-hidden hover:bg-zinc-100 focus-visible:ring-2 focus-visible:ring-primary-500 aria-pressed:bg-primary-600 aria-pressed:text-white dark:hover:bg-zinc-800 dark:aria-pressed:bg-primary-600"></button>
+                class="wc-gradient-pressed min-h-11 cursor-pointer rounded-full text-sm capitalize outline-hidden hover:bg-zinc-100 focus-visible:ring-2 focus-visible:ring-primary-500 aria-pressed:bg-primary-600 aria-pressed:text-white dark:hover:bg-zinc-800 dark:aria-pressed:bg-primary-600"></button>
         </template>
     </div>
 
@@ -33,7 +33,7 @@
                         x-bind:data-date="cell?.date" x-bind:aria-label="cell?.label" x-bind:tabindex="cell?.date === cursor ? 0 : -1"
                         x-bind:aria-disabled="(!cell?.active).toString()" x-bind:aria-pressed="(cell?.date === picked).toString()"
                         x-bind:aria-current="isToday(cell?.date) ? 'date' : false"
-                        class="size-10 cursor-pointer rounded-full font-semibold tabular-nums outline-hidden hover:bg-zinc-100 focus-visible:ring-2 focus-visible:ring-primary-500 aria-[current=date]:ring-1 aria-[current=date]:ring-inset aria-[current=date]:ring-primary-500 aria-disabled:cursor-default aria-disabled:font-normal aria-disabled:text-zinc-400 aria-disabled:hover:bg-transparent aria-pressed:bg-primary-600 aria-pressed:text-white aria-pressed:hover:bg-primary-600 dark:hover:bg-zinc-800 dark:aria-disabled:text-zinc-600 dark:aria-disabled:hover:bg-transparent"></button>
+                        class="wc-gradient-pressed size-10 cursor-pointer rounded-full font-semibold tabular-nums outline-hidden hover:bg-zinc-100 focus-visible:ring-2 focus-visible:ring-primary-500 aria-[current=date]:ring-1 aria-[current=date]:ring-inset aria-[current=date]:ring-primary-500 aria-disabled:cursor-default aria-disabled:font-normal aria-disabled:text-zinc-400 aria-disabled:hover:bg-transparent aria-pressed:bg-primary-600 aria-pressed:text-white aria-pressed:hover:bg-primary-600 dark:hover:bg-zinc-800 dark:aria-disabled:text-zinc-600 dark:aria-disabled:hover:bg-transparent"></button>
                 </span>
             </template>
         </div>

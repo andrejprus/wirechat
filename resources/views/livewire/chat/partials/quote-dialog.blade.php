@@ -18,7 +18,7 @@
                     {{ __('wirechat::chat.actions.quote.cancel') }}
                 </button>
                 <button type="button" x-on:click="confirm()" x-bind:disabled="!selected" dusk="quote-confirm"
-                    class="min-h-11 rounded-lg bg-primary-600 px-4 text-sm font-semibold text-white hover:bg-primary-700 disabled:opacity-50">
+                    class="wc-gradient min-h-11 rounded-lg bg-primary-600 px-4 text-sm font-semibold text-white hover:bg-primary-700 disabled:opacity-50">
                     {{ __('wirechat::chat.actions.quote.confirm') }}
                 </button>
             </div>

@@ -23,7 +23,7 @@
                 <form method="POST" action="{{ $joinUrl }}">
                     @csrf
                     <button type="submit"
-                        class="w-full w-full inline-flex justify-center items-center rounded-xl px-5 py-3 bg-[var(--primary-600)] text-white hover:bg-[var(--primary-700)] transition-all">
+                        class="wc-gradient w-full w-full inline-flex justify-center items-center rounded-xl px-5 py-3 bg-[var(--primary-600)] text-white hover:bg-[var(--primary-700)] transition-all">
                         {{ __('wirechat::chat.group.invite_link.page.actions.continue.label') }}
                     </button>
                 </form>

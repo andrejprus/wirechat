@@ -47,7 +47,7 @@
                     <li dusk="shared-row" class="flex flex-col gap-1 px-4 py-2">
                         <div class="flex min-w-0 items-center gap-3">
                             <span x-show="item.attachment && tab === 'files'" aria-hidden="true" x-text="item.extension"
-                                class="grid size-10 shrink-0 place-items-center overflow-hidden rounded-lg bg-primary-600 text-[10px] font-semibold uppercase text-white"></span>
+                                class="wc-gradient grid size-10 shrink-0 place-items-center overflow-hidden rounded-lg bg-primary-600 text-[10px] font-semibold uppercase text-white"></span>
                             <div class="min-w-0 flex-1">
                                 <p class="truncate text-sm font-medium" x-show="item.name && tab !== 'voice'" x-text="item.name"></p>
                                 <template x-for="link in (tab === 'links' ? item.links : [])" :key="link.url">
@@ -67,7 +67,7 @@
                                 <audio x-ref="media" x-bind:preload="item.duration ? 'none' : 'metadata'" x-bind:src="item.url"
                                     x-on:play="onPlay()" x-on:pause="onPause()" x-on:ended="onEnded()" x-on:timeupdate="onTime()"
                                     x-on:loadedmetadata="onMetadata()" x-on:durationchange="onMetadata()" x-on:error="onError()"></audio>
-                                <button type="button" x-on:click="togglePlayback()" dusk="shared-play" class="grid size-10 shrink-0 cursor-pointer place-items-center rounded-full bg-primary-600 text-white"
+                                <button type="button" x-on:click="togglePlayback()" dusk="shared-play" class="wc-gradient grid size-10 shrink-0 cursor-pointer place-items-center rounded-full bg-primary-600 text-white"
                                     aria-label="{{ __('wirechat::chat.accessibility.play') }}"
                                     x-bind:aria-label="playing ? @js(__('wirechat::chat.accessibility.pause')) : @js(__('wirechat::chat.accessibility.play'))">
                                     <svg x-show="!playing" aria-hidden="true" class="size-4" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z" /></svg>

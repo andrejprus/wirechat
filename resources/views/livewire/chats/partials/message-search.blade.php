@@ -2,7 +2,7 @@
 <div x-data="wirechatGlobalSearch" wire:ignore data-url="{{ $searchUrl }}" data-chat-url="{{ $chatUrl }}" data-widget="{{ $isWidget ? '1' : '0' }}"
     x-on:wc-search-all.window="requested($event)">
     <dialog x-ref="dialog" dusk="message-search" x-on:close="closed()" x-on:click="closeOnBackdrop($event)" aria-label="{{ __('wirechat::chat.search.title') }}"
-        class="m-auto h-[min(40rem,calc(100dvh-2rem))] w-[min(32rem,calc(100vw-1rem))] flex-col overflow-hidden rounded-2xl border border-zinc-200 bg-white p-0 text-zinc-900 wc-shadow-raised backdrop:bg-black/50 open:flex dark:border-zinc-700 dark:bg-zinc-900 dark:text-white">
+        class="wc-gradient-surface m-auto h-[min(40rem,calc(100dvh-2rem))] w-[min(32rem,calc(100vw-1rem))] flex-col overflow-hidden rounded-2xl border border-zinc-200 bg-white p-0 text-zinc-900 wc-shadow-raised backdrop:bg-black/50 open:flex dark:border-zinc-700 dark:bg-zinc-900 dark:text-white">
         <div class="border-b border-zinc-200 p-3 dark:border-zinc-700">
             <div class="flex items-center gap-1">
                 <input type="search" x-model="q" x-on:input="typed()" maxlength="100" autofocus dusk="message-search-input"
