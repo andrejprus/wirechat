@@ -4,7 +4,7 @@ namespace App\Support;
 
 /**
  * The chat backgrounds of the settings picker, in its order. The colours and patterns
- * are in app.scss and the accepted values in chat-appearance.ts.
+ * are in styles/wirechat.scss and the accepted values in chat-appearance.ts.
  */
 class ChatBackgrounds
 {
