@@ -916,7 +916,6 @@ return [
     ],
 
     'next_unread' => [
-        'button' => 'Obrolan belum dibaca berikutnya',
         'pull' => 'Tarik ke atas untuk obrolan belum dibaca berikutnya',
         'release' => 'Lepaskan untuk membuka obrolan berikutnya',
         'none' => 'Tidak ada obrolan belum dibaca lainnya',

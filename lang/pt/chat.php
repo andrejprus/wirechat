@@ -907,7 +907,6 @@ return [
     ],
 
     'next_unread' => [
-        'button' => 'Próxima conversa não lida',
         'pull' => 'Puxe para cima para a próxima conversa não lida',
         'release' => 'Solte para abrir a próxima conversa',
         'none' => 'Não há mais conversas não lidas',

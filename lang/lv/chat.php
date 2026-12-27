@@ -897,7 +897,6 @@ return [
     ],
 
     'next_unread' => [
-        'button' => 'Nākamā nelasītā saruna',
         'pull' => 'Velciet uz augšu, lai atvērtu nākamo nelasīto sarunu',
         'release' => 'Atlaidiet, lai atvērtu nākamo sarunu',
         'none' => 'Citu nelasītu sarunu nav',

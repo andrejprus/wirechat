@@ -897,7 +897,6 @@ return [
     ],
 
     'next_unread' => [
-        'button' => 'Következő olvasatlan csevegés',
         'pull' => 'Húzza felfelé a következő olvasatlan csevegéshez',
         'release' => 'Engedje el a következő csevegés megnyitásához',
         'none' => 'Nincs több olvasatlan csevegés',

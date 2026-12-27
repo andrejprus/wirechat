@@ -907,7 +907,6 @@ return [
     ],
 
     'next_unread' => [
-        'button' => 'Volgende ongelezen chat',
         'pull' => 'Trek omhoog voor de volgende ongelezen chat',
         'release' => 'Laat los om de volgende chat te openen',
         'none' => 'Geen andere ongelezen chats',

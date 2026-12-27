@@ -907,7 +907,6 @@ return [
     ],
 
     'next_unread' => [
-        'button' => 'Nästa olästa chatt',
         'pull' => 'Dra uppåt för nästa olästa chatt',
         'release' => 'Släpp för att öppna nästa chatt',
         'none' => 'Inga fler olästa chattar',

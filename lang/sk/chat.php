@@ -897,7 +897,6 @@ return [
     ],
 
     'next_unread' => [
-        'button' => 'Ďalší neprečítaný čet',
         'pull' => 'Potiahnite nahor pre ďalší neprečítaný čet',
         'release' => 'Pustite a otvorí sa ďalší čet',
         'none' => 'Žiadny ďalší neprečítaný čet',

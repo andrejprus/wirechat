@@ -948,7 +948,6 @@ return [
     ],
 
     'next_unread' => [
-        'button' => 'Nächster ungelesener Chat',
         'pull' => 'Für den nächsten ungelesenen Chat nach oben ziehen',
         'release' => 'Loslassen, um den nächsten Chat zu öffnen',
         'none' => 'Keine weiteren ungelesenen Chats',

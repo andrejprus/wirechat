@@ -897,7 +897,6 @@ return [
     ],
 
     'next_unread' => [
-        'button' => 'Următoarea conversație necitită',
         'pull' => 'Trageți în sus pentru următoarea conversație necitită',
         'release' => 'Eliberați pentru a deschide următoarea conversație',
         'none' => 'Nu mai există conversații necitite',

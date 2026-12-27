@@ -897,7 +897,6 @@ return [
     ],
 
     'next_unread' => [
-        'button' => 'Następny nieprzeczytany czat',
         'pull' => 'Przeciągnij w górę, aby przejść do następnego nieprzeczytanego czatu',
         'release' => 'Puść, aby otworzyć następny czat',
         'none' => 'Brak innych nieprzeczytanych czatów',

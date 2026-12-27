@@ -907,7 +907,6 @@ return [
     ],
 
     'next_unread' => [
-        'button' => 'Prossima chat non letta',
         'pull' => 'Trascina in alto per la prossima chat non letta',
         'release' => 'Rilascia per aprire la prossima chat',
         'none' => 'Nessun\'altra chat non letta',

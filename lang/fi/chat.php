@@ -907,7 +907,6 @@ return [
     ],
 
     'next_unread' => [
-        'button' => 'Seuraava lukematon keskustelu',
         'pull' => 'Vedä ylös nähdäksesi seuraavan lukemattoman keskustelun',
         'release' => 'Avaa seuraava keskustelu vapauttamalla',
         'none' => 'Ei muita lukemattomia keskusteluja',

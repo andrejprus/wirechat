@@ -948,7 +948,6 @@ return [
     ],
 
     'next_unread' => [
-        'button' => 'Next unread chat',
         'pull' => 'Pull up for the next unread chat',
         'release' => 'Release to open the next chat',
         'none' => 'No other unread chats',
