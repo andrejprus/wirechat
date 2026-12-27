@@ -1,3 +1,4 @@
+import { disposer } from './disposer';
 import { draftPrefix, privateEvent, purgedSince } from './private-storage';
 
 // Unsent text, kept in this browser only. The key names the panel, the viewer
@@ -65,9 +66,10 @@ export function keepDraft(key: string, input: HTMLTextAreaElement, wire: Wire) {
         clearTimeout(timer);
         timer = setTimeout(save, 250);
     };
-    input.addEventListener('input', typed);
-    window.addEventListener('pagehide', flush);
-    document.addEventListener('livewire:navigating', flush);
+    const stops = disposer();
+    stops.on(input, 'input', typed);
+    stops.on(window, 'pagehide', flush);
+    stops.on(document, 'livewire:navigating', flush);
 
     return {
         /** Puts a stored draft into an empty composer. */
@@ -110,9 +112,7 @@ export function keepDraft(key: string, input: HTMLTextAreaElement, wire: Wire) {
         stop() {
             flush();
             stopped = true;
-            input.removeEventListener('input', typed);
-            window.removeEventListener('pagehide', flush);
-            document.removeEventListener('livewire:navigating', flush);
+            stops.dispose();
         },
     };
 }
@@ -130,15 +130,12 @@ export function paintDrafts(list: HTMLElement, scope: string, label: string) {
     };
     const observer = new MutationObserver(paint);
     observer.observe(list, { childList: true, subtree: true });
-    window.addEventListener(draftEvent, paint);
-    window.addEventListener(privateEvent, paint);
-    window.addEventListener('storage', paint);
+    const stops = disposer();
+    stops.add(() => observer.disconnect());
+    stops.on(window, draftEvent, paint);
+    stops.on(window, privateEvent, paint);
+    stops.on(window, 'storage', paint);
     paint();
 
-    return () => {
-        observer.disconnect();
-        window.removeEventListener(draftEvent, paint);
-        window.removeEventListener(privateEvent, paint);
-        window.removeEventListener('storage', paint);
-    };
+    return stops.dispose;
 }

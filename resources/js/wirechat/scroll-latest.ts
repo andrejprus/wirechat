@@ -1,4 +1,5 @@
 import { component, type Stop } from './alpine';
+import { disposer } from './disposer';
 
 interface Wire {
     $el: HTMLElement;
@@ -13,9 +14,7 @@ const distance = 80;
 
 export function wirechatScrollLatest() {
     let list: HTMLElement | null = null;
-    let sizes: ResizeObserver | undefined;
-    let stopMorph: Stop | undefined;
-    let update: Stop | undefined;
+    const stops = disposer();
 
     return component<Wire>()({
         away: false,
@@ -23,21 +22,20 @@ export function wirechatScrollLatest() {
         init() {
             list = this.$wire.$el.querySelector<HTMLElement>('[data-wc-chat-body]');
             if (!list) return;
-            update = () => {
+            const update = () => {
                 // A hidden widget has no geometry; keep what was last seen.
                 if (list?.clientHeight) this.away = list.scrollHeight - list.clientHeight - list.scrollTop > distance;
             };
-            list.addEventListener('scroll', update, { passive: true });
+            stops.on(list, 'scroll', update, { passive: true });
             if ('ResizeObserver' in window) {
-                sizes = new ResizeObserver(update);
+                const sizes = new ResizeObserver(update);
                 sizes.observe(list);
+                stops.add(() => sizes.disconnect());
             }
-            stopMorph = this.$wire.$hook?.('morphed', () => this.$nextTick(() => update?.()));
+            stops.add(this.$wire.$hook?.('morphed', () => this.$nextTick(update)));
         },
         destroy() {
-            if (update) list?.removeEventListener('scroll', update);
-            sizes?.disconnect();
-            stopMorph?.();
+            stops.dispose();
         },
         shown() {
             return this.away || this.$wire.canLoadNewer;

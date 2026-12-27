@@ -1,5 +1,6 @@
 import { widgetOwner } from './actions';
 import { component, onWire, type Stop } from './alpine';
+import { disposer } from './disposer';
 import { addLayer } from './layers';
 
 interface Wire {
@@ -21,8 +22,7 @@ export function wirechatForward() {
     const picked = new Map<string, string>();
     let release: Stop | undefined;
     let observer: MutationObserver | undefined;
-    let listeners: AbortController | undefined;
-    const stops: Stop[] = [];
+    const stops = disposer();
 
     return component<Wire>()({
         selecting: false,
@@ -30,9 +30,8 @@ export function wirechatForward() {
 
         init() {
             const chat = this.$wire.$el;
-            listeners = new AbortController();
             // While picking, a press on a message picks it and does nothing else.
-            chat.addEventListener('click', (event: MouseEvent) => {
+            stops.on(chat, 'click', (event) => {
                 if (!this.selecting || !(event.target instanceof Element)) return;
                 const row = event.target.closest<HTMLElement>('[data-message-id]');
                 if (!row) return;
@@ -40,18 +39,22 @@ export function wirechatForward() {
                 event.stopImmediatePropagation();
                 const { messageId: id, messageToken: token } = row.dataset;
                 if (id && token) this.toggle({ id, token });
-            }, { capture: true, signal: listeners.signal });
-            stops.push(onWire<{ ids?: number[] }>(this.$wire, 'wc-messages-removed', ({ ids }) => {
+            }, { capture: true });
+            stops.add(onWire<{ ids?: number[] }>(this.$wire, 'wc-messages-removed', ({ ids }) => {
                 ids?.forEach((id) => picked.delete(String(id)));
                 if (this.selecting) this.mark();
             }));
-            window.addEventListener('wc-forwarded', () => this.cancel(), { signal: listeners.signal });
+            stops.on(window, 'wc-forwarded', () => this.cancel());
+            // The page can be kept for Back: nothing may return marked as picked.
+            stops.add(() => {
+                chat.removeAttribute('data-wc-selecting');
+                chat.querySelectorAll('[data-wc-picked]').forEach((row) => row.removeAttribute('data-wc-picked'));
+            });
         },
         destroy() {
-            listeners?.abort();
-            stops.forEach((stop) => stop());
             observer?.disconnect();
             release?.();
+            stops.dispose();
         },
 
         forward(event: CustomEvent<Picked>) {

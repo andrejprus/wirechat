@@ -1,4 +1,5 @@
-import { component, type Id, type Stop } from './alpine';
+import { component, type Id } from './alpine';
+import { disposer } from './disposer';
 import { panelAccess, type AccessWire } from './access';
 import { takeJump } from './search';
 
@@ -11,7 +12,7 @@ interface Chat extends AccessWire {
 
 // Earlier published views pass a picker URL instead of a feature flag.
 export function wirechatChat(conversationId: Id, broadcasting: boolean, picker: boolean | string | null) {
-    let stopRealtimeSync: Stop | undefined;
+    const realtime = disposer();
     let initialTimer: number;
     let initialFrame: number;
 
@@ -56,11 +57,10 @@ export function wirechatChat(conversationId: Id, broadcasting: boolean, picker: 
         },
 
         startRealtimeSync() {
-            stopRealtimeSync?.();
+            realtime.dispose();
             const connector = window.Echo?.connector;
             const connection = connector?.pusher?.connection;
             let timer: number | undefined;
-            let stopConnectionListener: Stop | undefined;
 
             const schedule = () => {
                 clearTimeout(timer);
@@ -72,29 +72,23 @@ export function wirechatChat(conversationId: Id, broadcasting: boolean, picker: 
             };
 
             if (typeof connector?.onConnectionChange === 'function') {
-                stopConnectionListener = connector.onConnectionChange(status => {
+                realtime.add(connector.onConnectionChange(status => {
                     if (status === 'connected') schedule();
-                });
+                }));
             } else if (connection) {
                 connection.bind('connected', schedule);
-                stopConnectionListener = () => connection.unbind('connected', schedule);
+                realtime.add(() => connection.unbind('connected', schedule));
             }
 
-            window.addEventListener('online', schedule);
-            document.addEventListener('visibilitychange', schedule);
-
-            stopRealtimeSync = () => {
-                stopConnectionListener?.();
-                window.removeEventListener('online', schedule);
-                document.removeEventListener('visibilitychange', schedule);
-                clearTimeout(timer);
-            };
+            realtime.on(window, 'online', schedule);
+            realtime.on(document, 'visibilitychange', schedule);
+            realtime.add(() => clearTimeout(timer));
         },
 
         destroy() {
             clearTimeout(initialTimer);
             cancelAnimationFrame(initialFrame);
-            stopRealtimeSync?.();
+            realtime.dispose();
         },
     });
 }

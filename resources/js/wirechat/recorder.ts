@@ -1,4 +1,5 @@
 import { component } from './alpine';
+import { disposer } from './disposer';
 import { clock, pauseOthers } from './media';
 
 type Kind = 'voice' | 'video';
@@ -115,8 +116,8 @@ export function wirechatRecorder(options: RecorderOptions) {
         uploading: false,
         audio: null as AudioContext | null,
         frame: 0,
-        leave: null as (() => void) | null,
     };
+    const stops = disposer();
 
     return component<Wire, { $refs: { live: HTMLVideoElement; capture: HTMLInputElement } }>()({
         kind: 'voice' as Kind,
@@ -135,15 +136,12 @@ export function wirechatRecorder(options: RecorderOptions) {
 
         init() {
             this.host = this.$el;
-            runtime.leave = () => this.discard();
-            document.addEventListener('livewire:navigating', runtime.leave);
-            window.addEventListener('pagehide', runtime.leave);
+            const leave = () => this.discard();
+            stops.on(document, 'livewire:navigating', leave);
+            stops.on(window, 'pagehide', leave);
         },
         destroy() {
-            if (runtime.leave) {
-                document.removeEventListener('livewire:navigating', runtime.leave);
-                window.removeEventListener('pagehide', runtime.leave);
-            }
+            stops.dispose();
             this.discard();
         },
         busy() {

@@ -1,4 +1,5 @@
-import { component, type Stop } from './alpine';
+import { component } from './alpine';
+import { disposer } from './disposer';
 
 interface Member {
     id: number;
@@ -31,7 +32,7 @@ export function mentionAt(value: string, caret: number): { from: number; search:
 
 /** Suggestions for "@name" in the composer of a group and in the box that edits a message. */
 export function wirechatMentions() {
-    let stop: Stop | undefined;
+    const stops = disposer();
     let timer: ReturnType<typeof setTimeout> | undefined;
     let asked = 0;
     let input: HTMLTextAreaElement;
@@ -83,23 +84,16 @@ export function wirechatMentions() {
                 if (['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) look();
             };
             const leave = () => this.close();
-            form.addEventListener('keydown', keys, true);
-            input.addEventListener('input', look);
-            input.addEventListener('click', look);
-            input.addEventListener('keyup', moved);
-            input.addEventListener('blur', leave);
-            stop = () => {
-                form.removeEventListener('keydown', keys, true);
-                input.removeEventListener('input', look);
-                input.removeEventListener('click', look);
-                input.removeEventListener('keyup', moved);
-                input.removeEventListener('blur', leave);
-            };
+            stops.on(form, 'keydown', keys, { capture: true });
+            stops.on(input, 'input', look);
+            stops.on(input, 'click', look);
+            stops.on(input, 'keyup', moved);
+            stops.on(input, 'blur', leave);
         },
         destroy() {
             clearTimeout(timer);
             asked++;
-            stop?.();
+            stops.dispose();
         },
         optionId(index: number) {
             return `${this.listId}-${index}`;

@@ -1,4 +1,5 @@
-import { component, type Id, type Stop } from './alpine';
+import { component, type Id } from './alpine';
+import { disposer } from './disposer';
 
 interface LiveConfig {
     channels: { name: string; event: string }[];
@@ -21,12 +22,12 @@ interface LiveWire {
 
 export function wirechatLive(config: LiveConfig) {
     let mounted = false;
+    const stops = disposer();
 
     return component<LiveWire>()({
         pending: new Set<string>(),
         timer: undefined as number | undefined,
         lastRun: 0,
-        stops: [] as Stop[],
 
         init() {
             // Without Echo the page behaves as it does without broadcasting.
@@ -39,13 +40,13 @@ export function wirechatLive(config: LiveConfig) {
 
                 channel.listen(event, listener);
                 // Other components share the channel: remove this listener only, never leave.
-                this.stops.push(() => channel.stopListening(event, listener));
+                stops.add(() => channel.stopListening(event, listener));
             }
 
-            this.listen(document, 'visibilitychange', () => this.resume());
+            stops.on(document, 'visibilitychange', () => this.resume());
 
             if (config.holdWhileTyping) {
-                this.listen(this.$wire.$el, 'focusout', () => this.resume());
+                stops.on(this.$wire.$el, 'focusout', () => this.resume());
             }
 
             // Events sent while the connection was down are lost.
@@ -63,13 +64,8 @@ export function wirechatLive(config: LiveConfig) {
                 };
 
                 connection.bind('connected', connected);
-                this.stops.push(() => connection.unbind('connected', connected));
+                stops.add(() => connection.unbind('connected', connected));
             }
-        },
-
-        listen(target: EventTarget, type: string, listener: Stop) {
-            target.addEventListener(type, listener);
-            this.stops.push(() => target.removeEventListener(type, listener));
         },
 
         changed(payload: Change) {
@@ -107,7 +103,10 @@ export function wirechatLive(config: LiveConfig) {
             const scopes = [...this.pending];
             this.pending.clear();
             this.lastRun = Date.now();
-            this.$wire.syncLiveState(scopes);
+            // A call that failed is owed: it goes with the next signal, not in a loop of its own.
+            Promise.resolve(this.$wire.syncLiveState(scopes)).catch(() => {
+                if (mounted) scopes.forEach((scope) => this.pending.add(scope));
+            });
         },
 
         isTyping() {
@@ -122,8 +121,7 @@ export function wirechatLive(config: LiveConfig) {
             clearTimeout(this.timer);
             this.timer = undefined;
             this.pending.clear();
-            this.stops.forEach((stop) => stop());
-            this.stops = [];
+            stops.dispose();
         },
     });
 }

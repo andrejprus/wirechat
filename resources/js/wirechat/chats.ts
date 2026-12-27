@@ -1,5 +1,6 @@
 import { component, type ChatEvent, type Id } from './alpine';
 import { panelAccess, type AccessWire } from './access';
+import { disposer } from './disposer';
 import { paintDrafts } from './draft';
 import { fadeNewRows } from './fade';
 
@@ -19,8 +20,7 @@ interface Anchor {
 }
 
 export function wirechatChats(pendingId: Id | null, inviteToken: string | null, panel: string, widget: boolean) {
-    let stopDrafts: (() => void) | undefined;
-    let stopFading: (() => void) | undefined;
+    const stops = disposer();
     return component<Chats>()({
         ...panelAccess(),
         get selectedConversationId(): Id | null { return this.$wire.selectedConversationId },
@@ -31,13 +31,12 @@ export function wirechatChats(pendingId: Id | null, inviteToken: string | null, 
         loadingMore: false,
         pendingSearches: 0,
         anchor: null as Anchor | null,
-        stopAnchoring: undefined as (() => void) | undefined,
 
         init() {
             const { wcPresenceScope: scope, wcDraftLabel: label } = this.$el.dataset ?? {};
-            if (scope && label) stopDrafts = paintDrafts(this.$el, scope, label);
+            if (scope && label) stops.add(paintDrafts(this.$el, scope, label));
             this.keepScrollPosition();
-            stopFading = fadeNewRows(this.$el, 'li');
+            stops.add(fadeNewRows(this.$el, 'li'));
             if (pendingId != null) {
                 this.conversationTimer = setTimeout(() => {
                     this.$dispatch('open-chat', { conversation: pendingId });
@@ -57,9 +56,7 @@ export function wirechatChats(pendingId: Id | null, inviteToken: string | null, 
         },
 
         destroy() {
-            stopDrafts?.();
-            stopFading?.();
-            this.stopAnchoring?.();
+            stops.dispose();
             clearTimeout(this.scrollTimer);
             clearTimeout(this.inviteTimer);
             clearTimeout(this.conversationTimer);
@@ -93,7 +90,7 @@ export function wirechatChats(pendingId: Id | null, inviteToken: string | null, 
             const takeOver = () => clearTimeout(this.scrollTimer);
             // A scroll queued between typing and the response can pair the
             // new query with the old rows. Reset after the actual search morph.
-            const stopSearch = this.$wire.interceptMessage(({ onSend, onSuccess, onFinish }) => {
+            stops.add(this.$wire.interceptMessage(({ onSend, onSuccess, onFinish }) => {
                 onSend(({ payload }) => {
                     if (!Object.hasOwn(payload.updates, 'search')) return;
                     this.pendingSearches++;
@@ -104,19 +101,13 @@ export function wirechatChats(pendingId: Id | null, inviteToken: string | null, 
                         if (container.isConnected) container.scrollTop = 0;
                     }));
                 });
-            });
+            }));
             const observer = new MutationObserver(() => this.restoreAnchor());
             observer.observe(container, { childList: true, subtree: true });
-            container.addEventListener('scroll', capture, { passive: true });
-            container.addEventListener('wheel', takeOver, { passive: true });
-            container.addEventListener('touchstart', takeOver, { passive: true });
-            this.stopAnchoring = () => {
-                stopSearch();
-                observer.disconnect();
-                container.removeEventListener('scroll', capture);
-                container.removeEventListener('wheel', takeOver);
-                container.removeEventListener('touchstart', takeOver);
-            };
+            stops.add(() => observer.disconnect());
+            stops.on(container, 'scroll', capture, { passive: true });
+            stops.on(container, 'wheel', takeOver, { passive: true });
+            stops.on(container, 'touchstart', takeOver, { passive: true });
         },
 
         captureAnchor() {

@@ -1,4 +1,5 @@
-import { component, type Stop } from './alpine';
+import { component } from './alpine';
+import { disposer } from './disposer';
 
 interface Wire {
     $el: HTMLElement;
@@ -15,7 +16,7 @@ const threshold = 90;
  * The listeners are passive: scrolling is untouched.
  */
 export function wirechatNextUnread() {
-    let stop: Stop | undefined;
+    const stops = disposer();
     let start: { x: number; y: number } | undefined;
 
     return component<Wire>()({
@@ -46,15 +47,14 @@ export function wirechatNextUnread() {
                 cancel();
                 if (open) void this.$wire.openNextUnread();
             };
-            const listen: [string, EventListener][] = [
-                ['touchstart', begin as EventListener], ['touchmove', move as EventListener],
-                ['touchend', end], ['touchcancel', cancel],
-            ];
-            for (const [name, handler] of listen) list.addEventListener(name, handler, { passive: true });
-            stop = () => listen.forEach(([name, handler]) => list.removeEventListener(name, handler));
+            const passive = { passive: true };
+            stops.on(list, 'touchstart', begin, passive);
+            stops.on(list, 'touchmove', move, passive);
+            stops.on(list, 'touchend', end, passive);
+            stops.on(list, 'touchcancel', cancel, passive);
         },
         destroy() {
-            stop?.();
+            stops.dispose();
         },
         ready() {
             return this.pulled >= threshold;
