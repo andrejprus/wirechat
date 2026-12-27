@@ -25,4 +25,9 @@ return [
     'too_long' => 'Mỗi sở thích tối đa :max ký tự.',
     'own_value' => 'Bạn có thể tự nhập giá trị',
     'attribution' => 'Tên thành phố: GeoNames, CC BY 4.0',
+    'section_account' => 'Tài khoản',
+    'section_about' => 'Giới thiệu',
+    'section_location' => 'Vị trí',
+    'section_preferences' => 'Tùy chọn',
+    'username_hint' => 'Từ 3 đến 64 ký tự: chữ cái Latinh, chữ số, dấu chấm, dấu gạch ngang và gạch dưới.',
 ];

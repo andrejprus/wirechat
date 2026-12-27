@@ -25,4 +25,9 @@ return [
     'too_long' => 'Elke interesse mag hoogstens :max tekens hebben.',
     'own_value' => 'Je kunt ook zelf iets invullen',
     'attribution' => 'Plaatsnamen: GeoNames, CC BY 4.0',
+    'section_account' => 'Account',
+    'section_about' => 'Over jou',
+    'section_location' => 'Locatie',
+    'section_preferences' => 'Voorkeuren',
+    'username_hint' => '3 tot 64 tekens: Latijnse letters, cijfers, punten, koppeltekens en underscores.',
 ];

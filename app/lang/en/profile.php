@@ -25,4 +25,9 @@ return [
     'too_long' => 'Each interest may have at most :max characters.',
     'own_value' => 'Your own value can be typed',
     'attribution' => 'City names: GeoNames, CC BY 4.0',
+    'section_account' => 'Account',
+    'section_about' => 'About you',
+    'section_location' => 'Location',
+    'section_preferences' => 'Preferences',
+    'username_hint' => '3 to 64 characters: Latin letters, digits, dots, hyphens and underscores.',
 ];

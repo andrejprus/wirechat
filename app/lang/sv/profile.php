@@ -25,4 +25,9 @@ return [
     'too_long' => 'Varje intresse får ha högst :max tecken.',
     'own_value' => 'Du kan skriva ett eget värde',
     'attribution' => 'Ortnamn: GeoNames, CC BY 4.0',
+    'section_account' => 'Konto',
+    'section_about' => 'Om dig',
+    'section_location' => 'Plats',
+    'section_preferences' => 'Inställningar',
+    'username_hint' => '3 till 64 tecken: bokstäverna a–z, siffror, punkter, bindestreck och understreck.',
 ];

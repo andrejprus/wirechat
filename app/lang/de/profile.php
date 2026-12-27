@@ -25,4 +25,9 @@ return [
     'too_long' => 'Jedes Interesse darf höchstens :max Zeichen haben.',
     'own_value' => 'Ein eigener Wert ist möglich',
     'attribution' => 'Städtenamen: GeoNames, CC BY 4.0',
+    'section_account' => 'Konto',
+    'section_about' => 'Über dich',
+    'section_location' => 'Standort',
+    'section_preferences' => 'Einstellungen',
+    'username_hint' => '3 bis 64 Zeichen: lateinische Buchstaben, Ziffern, Punkte, Binde- und Unterstriche.',
 ];

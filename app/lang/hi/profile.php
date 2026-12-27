@@ -25,4 +25,9 @@ return [
     'too_long' => 'हर रुचि में अधिकतम :max अक्षर हो सकते हैं।',
     'own_value' => 'आप अपना मान लिख सकते हैं',
     'attribution' => 'शहरों के नाम: GeoNames, CC BY 4.0',
+    'section_account' => 'खाता',
+    'section_about' => 'आपके बारे में',
+    'section_location' => 'स्थान',
+    'section_preferences' => 'प्राथमिकताएँ',
+    'username_hint' => '3 से 64 वर्ण: अंग्रेज़ी अक्षर, अंक, बिंदु, हाइफ़न और अंडरस्कोर।',
 ];

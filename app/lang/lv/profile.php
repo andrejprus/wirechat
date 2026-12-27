@@ -25,4 +25,9 @@ return [
     'too_long' => 'Vienā interesē ne vairāk kā :max rakstzīmes.',
     'own_value' => 'Varat ierakstīt savu vērtību',
     'attribution' => 'Pilsētu nosaukumi: GeoNames, CC BY 4.0',
+    'section_account' => 'Konts',
+    'section_about' => 'Par jums',
+    'section_location' => 'Atrašanās vieta',
+    'section_preferences' => 'Preferences',
+    'username_hint' => 'No 3 līdz 64 rakstzīmēm: latīņu burti, cipari, punkti, defises un pasvītras.',
 ];

@@ -25,4 +25,9 @@ return [
     'too_long' => 'Her ilgi alanı en fazla :max karakter olabilir.',
     'own_value' => 'Kendi değerinizi yazabilirsiniz',
     'attribution' => 'Şehir adları: GeoNames, CC BY 4.0',
+    'section_account' => 'Hesap',
+    'section_about' => 'Hakkınızda',
+    'section_location' => 'Konum',
+    'section_preferences' => 'Tercihler',
+    'username_hint' => '3 ila 64 karakter: Latin harfleri, rakamlar, nokta, kısa çizgi ve alt çizgi.',
 ];

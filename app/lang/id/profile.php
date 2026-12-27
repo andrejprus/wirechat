@@ -25,4 +25,9 @@ return [
     'too_long' => 'Setiap minat paling panjang :max karakter.',
     'own_value' => 'Anda dapat mengetik nilai sendiri',
     'attribution' => 'Nama kota: GeoNames, CC BY 4.0',
+    'section_account' => 'Akun',
+    'section_about' => 'Tentang Anda',
+    'section_location' => 'Lokasi',
+    'section_preferences' => 'Preferensi',
+    'username_hint' => '3 sampai 64 karakter: huruf Latin, angka, titik, tanda hubung, dan garis bawah.',
 ];

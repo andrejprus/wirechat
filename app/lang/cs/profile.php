@@ -25,4 +25,9 @@ return [
     'too_long' => 'Každý zájem může mít nejvýše :max znaků.',
     'own_value' => 'Můžete napsat vlastní hodnotu',
     'attribution' => 'Názvy měst: GeoNames, CC BY 4.0',
+    'section_account' => 'Účet',
+    'section_about' => 'O vás',
+    'section_location' => 'Poloha',
+    'section_preferences' => 'Předvolby',
+    'username_hint' => '3 až 64 znaků: písmena bez diakritiky, číslice, tečky, spojovníky a podtržítka.',
 ];

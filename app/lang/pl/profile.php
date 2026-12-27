@@ -25,4 +25,9 @@ return [
     'too_long' => 'Każde zainteresowanie może mieć najwyżej :max znaków.',
     'own_value' => 'Możesz wpisać własną wartość',
     'attribution' => 'Nazwy miast: GeoNames, CC BY 4.0',
+    'section_account' => 'Konto',
+    'section_about' => 'O tobie',
+    'section_location' => 'Lokalizacja',
+    'section_preferences' => 'Preferencje',
+    'username_hint' => 'Od 3 do 64 znaków: litery łacińskie, cyfry, kropki, łączniki i podkreślenia.',
 ];

@@ -25,4 +25,9 @@ return [
     'too_long' => '1 件は :max 文字までです。',
     'own_value' => '自由に入力することもできます',
     'attribution' => '都市名: GeoNames, CC BY 4.0',
+    'section_account' => 'アカウント',
+    'section_about' => '自己紹介',
+    'section_location' => '所在地',
+    'section_preferences' => '環境設定',
+    'username_hint' => '3～64文字。半角英数字、ピリオド、ハイフン、アンダースコアが使えます。',
 ];

@@ -157,7 +157,14 @@ function WirechatProfileEditor() {
 
             // Firefox can leave focus on the submit button when it is disabled.
             // Wait for Livewire to render the error before focusing the field.
-            this.$nextTick(() => this.$root.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus());
+            this.$nextTick(() => {
+                // Livewire leaves the pickers as they are, so their state is set here.
+                for (const input of this.$root.querySelectorAll('[data-wc-field] [role="combobox"]')) {
+                    if (input.closest('[data-invalid]')) input.setAttribute('aria-invalid', 'true');
+                    else input.removeAttribute('aria-invalid');
+                }
+                this.$root.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
+            });
         },
     });
 }

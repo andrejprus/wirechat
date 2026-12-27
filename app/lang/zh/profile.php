@@ -25,4 +25,9 @@ return [
     'too_long' => '每个兴趣最多 :max 个字符。',
     'own_value' => '也可以自行输入',
     'attribution' => '城市名称：GeoNames，CC BY 4.0',
+    'section_account' => '账户',
+    'section_about' => '关于你',
+    'section_location' => '所在地',
+    'section_preferences' => '偏好设置',
+    'username_hint' => '3 至 64 个字符：拉丁字母、数字、点、连字符和下划线。',
 ];

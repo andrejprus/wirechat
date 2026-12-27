@@ -25,4 +25,9 @@ return [
     'too_long' => 'Каждый интерес — не длиннее :max символов.',
     'own_value' => 'Можно ввести своё значение',
     'attribution' => 'Названия городов: GeoNames, CC BY 4.0',
+    'section_account' => 'Аккаунт',
+    'section_about' => 'О вас',
+    'section_location' => 'Местоположение',
+    'section_preferences' => 'Настройки',
+    'username_hint' => 'От 3 до 64 знаков: латинские буквы, цифры, точки, дефисы и подчёркивания.',
 ];

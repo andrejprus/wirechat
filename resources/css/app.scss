@@ -1600,3 +1600,33 @@ header[dusk="header"] {
     border-radius: 0.75rem;
     background-color: color-mix(in srgb, var(--color-primary-500, #3b82f6) 18%, transparent);
 }
+
+/*
+ * The accompanying application: country flags of its profile form. Windows draws none itself. This is the
+ * whole flag range of Noto Color Emoji 2.047 (OFL, public/brand/locale-flags-OFL.txt),
+ * loaded only when no system emoji font is found.
+ */
+@supports font-tech(color-COLRv1) {
+    @font-face {
+        font-family: 'Wirechat Country Flags';
+        src: local('Apple Color Emoji'), local('Noto Color Emoji'), local('Twemoji Mozilla'),
+            url('/brand/country-flags.woff2') format('woff2');
+        unicode-range: U+1F1E6-1F1FF;
+        font-display: swap;
+    }
+
+    .app-flag {
+        font-family: 'Wirechat Country Flags', var(--font-sans);
+    }
+}
+
+/* The accompanying application: text fields, pickers and select of its profile form. */
+@layer components {
+    .app-field {
+        @apply block w-full rounded-xl border border-zinc-300 bg-transparent text-base focus-within:border-primary-500 focus-within:ring-1 focus-within:ring-primary-500 focus-within:outline-none dark:border-zinc-600;
+    }
+
+    [data-invalid] .app-field {
+        @apply border-red-600 dark:border-red-400;
+    }
+}

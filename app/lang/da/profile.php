@@ -25,4 +25,9 @@ return [
     'too_long' => 'Hver interesse må højst have :max tegn.',
     'own_value' => 'Du kan skrive din egen værdi',
     'attribution' => 'Bynavne: GeoNames, CC BY 4.0',
+    'section_account' => 'Konto',
+    'section_about' => 'Om dig',
+    'section_location' => 'Placering',
+    'section_preferences' => 'Indstillinger',
+    'username_hint' => '3 til 64 tegn: bogstaver fra a til z, tal, punktummer, bindestreger og understreger.',
 ];
