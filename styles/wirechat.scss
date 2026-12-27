@@ -158,13 +158,11 @@ $wallpaper-surfaces: ':is(.app-chat-preview, [data-wc-wallpaper])';
 /// A CSS url() of SVG markup. Markup is written readably, with single quotes and plain "#".
 @function svg-url($markup) {
     @each $character, $code in ('#': '%23', '<': '%3C', '>': '%3E') {
-        $parts: string.split($markup, $character);
-        $markup: list.nth($parts, 1);
-        @each $part in $parts {
-            @if list.index($parts, $part) != 1 {
-                $markup: $markup + $code + $part;
-            }
+        $joined: null;
+        @each $part in string.split($markup, $character) {
+            $joined: if(sass($joined == null): $part; else: $joined + $code + $part);
         }
+        $markup: $joined;
     }
     @return string.unquote('url("data:image/svg+xml,' + $markup + '")');
 }
@@ -262,13 +260,23 @@ $wallpaper-surfaces: ':is(.app-chat-preview, [data-wc-wallpaper])';
     }
 }
 
-/// One property with its light and dark value. Last in its rule: the dark rule follows it.
-@mixin themed($property, $light, $dark) {
-    #{$property}: $light;
+/// Declarations with a light and a dark value, as (property: (light, dark)).
+/// Last in its rule: the dark rule follows the light declarations.
+@mixin themed($pairs) {
+    @each $property, $values in $pairs {
+        #{$property}: list.nth($values, 1);
+    }
 
     @include dark {
-        #{$property}: $dark;
+        @each $property, $values in $pairs {
+            #{$property}: list.nth($values, 2);
+        }
     }
+}
+
+/// Brand-coloured marks, lighter in the dark so that they stand out.
+@mixin brand-mark {
+    @include themed((color: (var(--wc-brand-primary), lifted-brand())));
 }
 
 // Shared shapes.
@@ -721,33 +729,35 @@ $doodles: "<g transform='translate(22 23) rotate(-17)'><rect x='-12' y='-8' widt
         accent-color: var(--wc-range-accent, var(--color-zinc-500));
     }
 
-    .dark .wc-range-zinc {
-        @each $part, $shade in ('track': 700, 'thumb': 300, 'thumb-border': 900) {
-            @include optional('wc-range-#{$part}', 'var(--color-zinc-#{$shade})', 'wc-range-dark-#{$part}');
+    .wc-range-zinc {
+        @include dark {
+            @each $part, $shade in ('track': 700, 'thumb': 300, 'thumb-border': 900) {
+                @include optional('wc-range-#{$part}', 'var(--color-zinc-#{$shade})', 'wc-range-dark-#{$part}');
+            }
         }
-    }
 
-    .wc-range-zinc:focus-visible {
-        @include focus-ring(var(--wc-primary-500, var(--wc-control-accent, var(--color-blue-600))), 3px);
-    }
+        &:focus-visible {
+            @include focus-ring(var(--wc-primary-500, var(--wc-control-accent, var(--color-blue-600))), 3px);
+        }
 
-    .wc-range-zinc::-webkit-slider-runnable-track {
-        @include range-track;
-    }
+        &::-webkit-slider-runnable-track {
+            @include range-track;
+        }
 
-    .wc-range-zinc::-webkit-slider-thumb {
-        appearance: none;
-        margin-top: var(--wc-range-thumb-offset, calc((var(--_wc-range-track-height) - var(--_wc-range-thumb-size)) / 2 - 0.025rem));
-        @include range-thumb;
-    }
+        &::-webkit-slider-thumb {
+            appearance: none;
+            margin-top: var(--wc-range-thumb-offset, calc((var(--_wc-range-track-height) - var(--_wc-range-thumb-size)) / 2 - 0.025rem));
+            @include range-thumb;
+        }
 
-    .wc-range-zinc::-moz-range-track {
-        border: 0;
-        @include range-track;
-    }
+        &::-moz-range-track {
+            border: 0;
+            @include range-track;
+        }
 
-    .wc-range-zinc::-moz-range-thumb {
-        @include range-thumb;
+        &::-moz-range-thumb {
+            @include range-thumb;
+        }
     }
 
     /* WebKit date/time input fixes */
@@ -853,11 +863,11 @@ $doodles: "<g transform='translate(22 23) rotate(-17)'><rect x='-12' y='-8' widt
         @apply p-0;
         font-size: unset;
         line-height: inherit;
-    }
 
-    .wc-file:focus {
-        outline: 1px solid ButtonText;
-        outline: 1px auto -webkit-focus-ring-color;
+        &:focus {
+            outline: 1px solid ButtonText;
+            outline: 1px auto -webkit-focus-ring-color;
+        }
     }
 
     /* Forced colors for accessibility */
@@ -885,22 +895,21 @@ $doodles: "<g transform='translate(22 23) rotate(-17)'><rect x='-12' y='-8' widt
     }
 
     .wc-primary-tone-bg {
-        background-color: var(--wc-primary-tone-bg, var(--wc-brand-primary));
         background-image: var(--wc-gradient-bubble);
-        color: var(--wc-primary-tone-text, #fff);
-
-        @include dark {
-            background-color: var(--wc-primary-tone-dark-bg, var(--wc-primary-600, var(--wc-brand-primary)));
-            color: var(--wc-primary-tone-dark-text, #fff);
-        }
+        @include themed((
+            background-color: (
+                var(--wc-primary-tone-bg, var(--wc-brand-primary)),
+                var(--wc-primary-tone-dark-bg, var(--wc-primary-600, var(--wc-brand-primary)))
+            ),
+            color: (var(--wc-primary-tone-text, #fff), var(--wc-primary-tone-dark-text, #fff)),
+        ));
     }
 
     .wc-tint-primary-bg {
-        background-color: var(--wc-tint-primary-300);
-
-        @include dark {
-            background-color: mix-of('var(--wc-primary-300)', 'var(--wc-tint-dark-strength, 40%)');
-        }
+        @include themed((background-color: (
+            var(--wc-tint-primary-300),
+            mix-of('var(--wc-primary-300)', 'var(--wc-tint-dark-strength, 40%)')
+        )));
     }
 
     /* Hover states. Brand is the same colour in both themes. */
@@ -1024,34 +1033,24 @@ $doodles: "<g transform='translate(22 23) rotate(-17)'><rect x='-12' y='-8' widt
         }
     }
 
-    header:is([data-wc-topbar], [dusk='header']) {
-        @include gradient(r, 'primary-500/5', 'primary-500/2');
-    }
+    // Selector: direction and stops; a third stop is the colour in the middle.
+    $washes: (
+        "header:is([data-wc-topbar], [dusk='header'])": (r, 'primary-500/5', 'primary-500/2'),
+        // The chat list, and the welcome pane beside it.
+        '.wc-gradient-pane': (b, 'primary-500/6', 'primary-500/4', 'transparent'),
+        '[data-app-auth]': (br, 'primary-500/6', 'primary-500/6', 'transparent'),
+        // Behind messages the tint stays faint.
+        '[data-wc-chat-root]': (br, 'primary-500/5', 'primary-500/6', 'transparent'),
+        '[data-wc-composer]': (t, 'primary-500/6', 'transparent'),
+        // Dialogs, menus, cards and the settings window.
+        ".wc-gradient-surface, .wc-settings-page, [role='menu'], [data-wc-dialog]": (b, 'primary-500/7', 'transparent', 'transparent'),
+    );
 
-    /* The chat list, and the welcome pane beside it. */
-    .wc-gradient-pane {
-        @include gradient(b, 'primary-500/6', 'primary-500/4', $via: 'transparent');
-    }
-
-    [data-app-auth] {
-        @include gradient(br, 'primary-500/6', 'primary-500/6', $via: 'transparent');
-    }
-
-    /* Behind messages the tint stays faint. */
-    [data-wc-chat-root] {
-        @include gradient(br, 'primary-500/5', 'primary-500/6', $via: 'transparent');
-    }
-
-    [data-wc-composer] {
-        @include gradient(t, 'primary-500/6', 'transparent');
-    }
-
-    /* Dialogs, menus, cards and the settings window. */
-    .wc-gradient-surface,
-    .wc-settings-page,
-    [role='menu'],
-    [data-wc-dialog] {
-        @include gradient(b, 'primary-500/7', 'transparent', $via: 'transparent');
+    @each $selector, $wash in $washes {
+        #{$selector} {
+            $via: if(sass(list.length($wash) > 3): list.nth($wash, 4); else: null);
+            @include gradient(list.nth($wash, 1), list.nth($wash, 2), list.nth($wash, 3), $via);
+        }
     }
 
     .wc-gradient-selected {
@@ -1081,14 +1080,14 @@ $list-width: var(--wc-settings-list-width, 20rem);
     height: 100dvh;
     background: var(--wc-settings-backdrop, #{ink(0.38, #101828)});
     backdrop-filter: blur(var(--wc-settings-blur, 3px));
-}
 
-#{$window} > div {
-    width: min(var(--wc-settings-width, 56rem), 100% - var(--wc-settings-margin-inline, 2rem));
-    height: min(var(--wc-settings-height, 52rem), 100dvh - var(--wc-settings-margin-block, 3rem));
-    border-radius: var(--wc-settings-radius, 1.375rem);
-    box-shadow: var(--wc-settings-shadow, 0 24px 80px rgb(0 0 0 / 20%), 0 2px 6px rgb(0 0 0 / 8%));
-    @apply overflow-hidden;
+    > div {
+        width: min(var(--wc-settings-width, 56rem), 100% - var(--wc-settings-margin-inline, 2rem));
+        height: min(var(--wc-settings-height, 52rem), 100dvh - var(--wc-settings-margin-block, 3rem));
+        border-radius: var(--wc-settings-radius, 1.375rem);
+        box-shadow: var(--wc-settings-shadow, 0 24px 80px rgb(0 0 0 / 20%), 0 2px 6px rgb(0 0 0 / 8%));
+        @apply overflow-hidden;
+    }
 }
 
 #{$stack} {
@@ -1116,26 +1115,28 @@ $list-width: var(--wc-settings-list-width, 20rem);
     $sections: '#{$stack}:has(> div:first-child [data-wc-settings-index])';
 
     /* Where there is room: the list of sections stays at the start, the chosen one fills the rest. */
-    #{$sections}::before {
-        content: "";
-        @apply absolute inset-y-0 end-0 bg-zinc-100 bg-center bg-no-repeat dark:bg-zinc-950;
-        inset-inline-start: $list-width;
-        background-image: svg-url("<svg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 24 24' fill='none' stroke='#71717a' stroke-opacity='.45' stroke-width='1.2' stroke-linecap='round' stroke-linejoin='round'><path d='M4 6h10M18 6h2M4 12h2M10 12h10M4 18h8M16 18h4M16 4v4M8 10v4M14 16v4'/></svg>");
-    }
+    #{$sections} {
+        &::before {
+            content: "";
+            @apply absolute inset-y-0 end-0 bg-zinc-100 bg-center bg-no-repeat dark:bg-zinc-950;
+            inset-inline-start: $list-width;
+            background-image: svg-url("<svg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 24 24' fill='none' stroke='#71717a' stroke-opacity='.45' stroke-width='1.2' stroke-linecap='round' stroke-linejoin='round'><path d='M4 6h10M18 6h2M4 12h2M10 12h10M4 18h8M16 18h4M16 4v4M8 10v4M14 16v4'/></svg>");
+        }
 
-    #{$sections} > div:first-child {
-        display: block !important;
-        inset-inline-end: auto;
-        width: $list-width !important;
-        translate: none !important;
-        opacity: 1 !important;
-        @apply border-e border-zinc-200 dark:border-zinc-800;
-    }
+        > div:first-child {
+            display: block !important;
+            inset-inline-end: auto;
+            width: $list-width !important;
+            translate: none !important;
+            opacity: 1 !important;
+            @apply border-e border-zinc-200 dark:border-zinc-800;
+        }
 
-    #{$sections} > div:not(:first-child) {
-        inset-inline-start: $list-width;
-        width: auto !important;
-        translate: none !important;
+        > div:not(:first-child) {
+            inset-inline-start: $list-width;
+            width: auto !important;
+            translate: none !important;
+        }
     }
 
     /* A wide window keeps rows at a readable length. */
@@ -1279,13 +1280,10 @@ $online: #22c55e;
 .wc-status[data-online] {
     padding-inline: 1.125rem 0.5rem;
     @apply rounded-full font-medium;
-    background: #ecfdf3;
-    color: #166534;
-
-    @include dark {
-        background: color.change($online, $alpha: 0.16);
-        color: #86efac;
-    }
+    @include themed((
+        background: (#ecfdf3, color.change($online, $alpha: 0.16)),
+        color: (#166534, #86efac),
+    ));
 }
 
 .wc-status[data-online]::before {
@@ -1311,12 +1309,7 @@ $online: #22c55e;
 .wc-typing {
     @apply block;
     padding-inline-start: 1.375rem;
-    color: var(--wc-brand-primary);
-}
-
-/* Lighter in the dark, like the read ticks. */
-.dark .wc-typing {
-    color: lifted-brand();
+    @include brand-mark;
 }
 
 /* Three dots, drawn before the text so that truncation never cuts them off. */
@@ -1561,13 +1554,8 @@ $online: #22c55e;
     }
 
     &[data-state="read"] {
-        color: var(--wc-brand-primary);
+        @include brand-mark;
     }
-}
-
-/* Lighter in the dark, so that it stands out on the slate bubble. */
-.dark .wc-receipt[data-state="read"] {
-    color: lifted-brand();
 }
 
 // Drawing: the only state that shows it.
@@ -1686,16 +1674,12 @@ header[dusk="header"] {
     > span {
         @apply flex-1 rounded-full;
         min-height: 3px;
-        background: color.change(#52525b, $alpha: 0.35);
+        @include themed((background: (color.change(#52525b, $alpha: 0.35), ink(0.35, #fff))));
+
+        &[data-played] {
+            background: var(--wc-brand-primary);
+        }
     }
-}
-
-.dark .wc-wave-bars > span {
-    background: ink(0.35, #fff);
-}
-
-.wc-wave-bars > span[data-played] {
-    background: var(--wc-brand-primary);
 }
 
 /* On a bubble of a solid colour the player is white. */
@@ -1747,12 +1731,8 @@ header[dusk="header"] {
     }
 
     .wc-receipt[data-state="read"] {
-        color: var(--wc-brand-primary);
+        @include brand-mark;
     }
-}
-
-.dark .wc-bare > .wc-meta .wc-receipt[data-state="read"] {
-    color: lifted-brand();
 }
 
 /* The slider lies over the drawing: it takes pointer, touch and keys. */
@@ -2040,16 +2020,16 @@ $pair-offset: calc(var(--wc-tile) + var(--wc-album-gap));
 [data-wc-album='right'] {
     margin-top: calc(-1 * (var(--wc-tile) + var(--wc-album-gap))) !important;
     @apply pointer-events-none;
-}
 
-[data-wc-album='right'] [data-wc-row-body],
-[data-wc-album='right'] [data-wc-unread] {
-    @apply pointer-events-auto;
-}
+    [data-wc-row-body],
+    [data-wc-unread] {
+        @apply pointer-events-auto;
+    }
 
-/* The first of a pair stands left of the second on either side. */
-[data-wc-album='right'] [data-wc-row-body]:not(.justify-end) {
-    margin-inline-start: $pair-offset;
+    // The first of a pair stands left of the second on either side.
+    [data-wc-row-body]:not(.justify-end) {
+        margin-inline-start: $pair-offset;
+    }
 }
 
 [data-wc-album='left'] [data-wc-row-body].justify-end {
@@ -2387,44 +2367,46 @@ $locale-text: ('.app-locale', '.app-locale option', '.app-locale-value');
             appearance: base-select;
         }
 
-        .app-locale[name="locale"]::picker-icon {
-            display: none;
-        }
-
-        .app-locale::picker(select) {
-            @apply my-1 overflow-y-auto overscroll-contain rounded-xl border-zinc-200 bg-white p-1 text-base text-zinc-800;
-            /* WebKit can reset utility properties when the picker reopens. */
-            border-style: solid;
-            border-width: 1px;
-            box-shadow: var(--shadow-lg);
-
-            /* The browser centers the selected language. Reserve a pair of
-               rows around it so enlarged names can wrap, up to four pairs. */
-            max-block-size: 45dvh;
-            max-block-size: min(90dvh, calc(3rem + 2px + clamp(5rem, round(down, 45dvh - 3rem - 2px, 5rem), 20rem)));
-            max-inline-size: calc(100vw - 1rem);
-        }
-
-        .dark .app-locale::picker(select) {
-            @apply border-zinc-700 bg-zinc-800 text-zinc-100;
-        }
-
-        .app-locale option {
-            @apply flex min-h-10 cursor-pointer items-center rounded-lg py-1 hover:bg-zinc-100 dark:hover:bg-zinc-700;
-            padding-inline: $gutter;
-            gap: $gutter;
-
-            &:checked {
-                @apply bg-zinc-100 font-semibold dark:bg-zinc-700;
+        .app-locale {
+            &[name="locale"]::picker-icon {
+                display: none;
             }
 
-            &::checkmark {
-                order: 1;
-                margin-inline-start: auto;
+            &::picker(select) {
+                @apply my-1 overflow-y-auto overscroll-contain rounded-xl border-zinc-200 bg-white p-1 text-base text-zinc-800;
+                /* WebKit can reset utility properties when the picker reopens. */
+                border-style: solid;
+                border-width: 1px;
+                box-shadow: var(--shadow-lg);
+
+                /* The browser centers the selected language. Reserve a pair of
+                   rows around it so enlarged names can wrap, up to four pairs. */
+                max-block-size: 45dvh;
+                max-block-size: min(90dvh, calc(3rem + 2px + clamp(5rem, round(down, 45dvh - 3rem - 2px, 5rem), 20rem)));
+                max-inline-size: calc(100vw - 1rem);
             }
 
-            &:focus-visible {
-                @apply outline-2 -outline-offset-2 outline-zinc-700 dark:outline-zinc-200;
+            .dark &::picker(select) {
+                @apply border-zinc-700 bg-zinc-800 text-zinc-100;
+            }
+
+            option {
+                @apply flex min-h-10 cursor-pointer items-center rounded-lg py-1 hover:bg-zinc-100 dark:hover:bg-zinc-700;
+                padding-inline: $gutter;
+                gap: $gutter;
+
+                &:checked {
+                    @apply bg-zinc-100 font-semibold dark:bg-zinc-700;
+                }
+
+                &::checkmark {
+                    order: 1;
+                    margin-inline-start: auto;
+                }
+
+                &:focus-visible {
+                    @apply outline-2 -outline-offset-2 outline-zinc-700 dark:outline-zinc-200;
+                }
             }
         }
     }
@@ -2588,31 +2570,28 @@ footer[dusk='signed-in-account'] {
     overflow-wrap: anywhere;
 }
 
-.wc-error-code {
-    font-size: 0.75rem;
-    font-weight: 600;
-    letter-spacing: 0.12em;
-    color: var(--wc-primary-600);
-}
+// Part: its type, then its colour in light and in dark.
+$error-type: (
+    'code': (
+        (font-size: 0.75rem, font-weight: 600, letter-spacing: 0.12em),
+        (var(--wc-primary-600), var(--wc-primary-400)),
+    ),
+    'title': (
+        (font-size: 1.25rem, line-height: 1.75rem, font-weight: 600, text-wrap: balance),
+        (var(--color-zinc-900), var(--color-zinc-50)),
+    ),
+    'text': (
+        (font-size: 0.875rem, line-height: 1.5rem, text-wrap: pretty),
+        (var(--color-zinc-600), var(--color-zinc-300)),
+    ),
+);
 
-.wc-error-title {
-    font-size: 1.25rem;
-    line-height: 1.75rem;
-    font-weight: 600;
-    color: var(--color-zinc-900);
-    text-wrap: balance;
-}
-
-.wc-error-text {
-    font-size: 0.875rem;
-    line-height: 1.5rem;
-    color: var(--color-zinc-600);
-    text-wrap: pretty;
-}
-
-@each $part, $color in ('code': '--wc-primary-400', 'title': '--color-zinc-50', 'text': '--color-zinc-300') {
-    .dark .wc-error-#{$part} {
-        color: var(#{$color});
+@each $part, $type in $error-type {
+    .wc-error-#{$part} {
+        @each $property, $value in list.nth($type, 1) {
+            #{$property}: $value;
+        }
+        @include themed((color: list.nth($type, 2)));
     }
 }
 
@@ -2715,7 +2694,7 @@ footer[dusk='signed-in-account'] {
     inset: 0;
     z-index: 60;
     @include column;
-    @include themed(background-color, var(--wc-light-primary), var(--wc-dark-primary));
+    @include themed((background-color: (var(--wc-light-primary), var(--wc-dark-primary))));
 }
 
 .wc-failure-page {
@@ -2736,15 +2715,12 @@ footer[dusk='signed-in-account'] {
     max-inline-size: 26rem;
     padding: 0.625rem 1rem;
     border-radius: 0.75rem;
-    background-color: var(--color-zinc-900);
-    color: #fff;
     font-size: 0.875rem;
     box-shadow: 0 8px 24px -12px ink(0.5);
-
-    @include dark {
-        background-color: var(--color-zinc-100);
-        color: var(--color-zinc-900);
-    }
+    @include themed((
+        background-color: (var(--color-zinc-900), var(--color-zinc-100)),
+        color: (#fff, var(--color-zinc-900)),
+    ));
 }
 
 /* A refused field and a failed player. */
@@ -2755,15 +2731,11 @@ footer[dusk='signed-in-account'] {
     font-size: 0.875rem;
     line-height: 1.25rem;
     text-align: start;
-    color: var(--color-red-700);
     overflow-wrap: anywhere;
+    @include themed((color: (var(--color-red-700), var(--color-red-400))));
 
     &[hidden] {
         display: none;
-    }
-
-    @include dark {
-        color: var(--color-red-400);
     }
 
     .wc-glyph {
@@ -2789,5 +2761,5 @@ footer[dusk='signed-in-account'] {
 /* What stands where a widget lost access. */
 .wc-error-widget {
     block-size: 100%;
-    @include themed(background-color, var(--wc-light-primary), var(--wc-dark-primary));
+    @include themed((background-color: (var(--wc-light-primary), var(--wc-dark-primary))));
 }

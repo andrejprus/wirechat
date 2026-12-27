@@ -362,8 +362,8 @@
         @apply bg-wc-brand;
     }
     .wc-primary-tone-bg {
-        background-color: var(--wc-primary-tone-bg, var(--wc-brand-primary));
         background-image: var(--wc-gradient-bubble);
+        background-color: var(--wc-primary-tone-bg, var(--wc-brand-primary));
         color: var(--wc-primary-tone-text, #fff);
     }
     .dark .wc-primary-tone-bg {
@@ -488,25 +488,19 @@
     header:is([data-wc-topbar], [dusk="header"]) {
         @apply bg-linear-to-r from-primary-500/5 to-primary-500/2;
     }
-    /* The chat list, and the welcome pane beside it. */
     .wc-gradient-pane {
         @apply bg-linear-to-b from-primary-500/6 via-transparent to-primary-500/4;
     }
     [data-app-auth] {
         @apply bg-linear-to-br from-primary-500/6 via-transparent to-primary-500/6;
     }
-    /* Behind messages the tint stays faint. */
     [data-wc-chat-root] {
         @apply bg-linear-to-br from-primary-500/5 via-transparent to-primary-500/6;
     }
     [data-wc-composer] {
         @apply bg-linear-to-t from-primary-500/6 to-transparent;
     }
-    /* Dialogs, menus, cards and the settings window. */
-    .wc-gradient-surface,
-    .wc-settings-page,
-    [role="menu"],
-    [data-wc-dialog] {
+    .wc-gradient-surface, .wc-settings-page, [role="menu"], [data-wc-dialog] {
         @apply bg-linear-to-b from-primary-500/7 via-transparent to-transparent;
     }
     .wc-gradient-selected {
@@ -528,7 +522,6 @@
     background: var(--wc-settings-backdrop, rgba(16, 24, 40, 0.38));
     backdrop-filter: blur(var(--wc-settings-blur, 3px));
 }
-
 #chats-drawer[data-wc-settings-window] > div {
     width: min(var(--wc-settings-width, 56rem), 100% - var(--wc-settings-margin-inline, 2rem));
     height: min(var(--wc-settings-height, 52rem), 100dvh - var(--wc-settings-margin-block, 3rem));
@@ -725,8 +718,6 @@
     padding-inline-start: 1.375rem;
     color: var(--wc-brand-primary);
 }
-
-/* Lighter in the dark, like the read ticks. */
 .dark .wc-typing {
     color: color-mix(in srgb, var(--wc-brand-primary) 40%, #fff);
 }
@@ -939,8 +930,6 @@
 .wc-receipt[data-state="read"] {
     color: var(--wc-brand-primary);
 }
-
-/* Lighter in the dark, so that it stands out on the slate bubble. */
 .dark .wc-receipt[data-state="read"] {
     color: color-mix(in srgb, var(--wc-brand-primary) 40%, #fff);
 }
@@ -1064,11 +1053,9 @@ header[dusk="header"] {
     min-height: 3px;
     background: rgba(82, 82, 91, 0.35);
 }
-
 .dark .wc-wave-bars > span {
     background: rgba(255, 255, 255, 0.35);
 }
-
 .wc-wave-bars > span[data-played] {
     background: var(--wc-brand-primary);
 }
@@ -1122,7 +1109,6 @@ header[dusk="header"] {
 .wc-bare > .wc-meta .wc-receipt[data-state="read"] {
     color: var(--wc-brand-primary);
 }
-
 .dark .wc-bare > .wc-meta .wc-receipt[data-state="read"] {
     color: color-mix(in srgb, var(--wc-brand-primary) 40%, #fff);
 }
@@ -1411,13 +1397,10 @@ header[dusk="header"] {
     margin-top: calc(-1 * (var(--wc-tile) + var(--wc-album-gap))) !important;
     @apply pointer-events-none;
 }
-
 [data-wc-album="right"] [data-wc-row-body],
 [data-wc-album="right"] [data-wc-unread] {
     @apply pointer-events-auto;
 }
-
-/* The first of a pair stands left of the second on either side. */
 [data-wc-album="right"] [data-wc-row-body]:not(.justify-end) {
     margin-inline-start: calc(var(--wc-tile) + var(--wc-album-gap));
 }
@@ -2288,30 +2271,27 @@ footer[dusk="signed-in-account"] {
     letter-spacing: 0.12em;
     color: var(--wc-primary-600);
 }
+.dark .wc-error-code {
+    color: var(--wc-primary-400);
+}
 
 .wc-error-title {
     font-size: 1.25rem;
     line-height: 1.75rem;
     font-weight: 600;
-    color: var(--color-zinc-900);
     text-wrap: balance;
+    color: var(--color-zinc-900);
+}
+.dark .wc-error-title {
+    color: var(--color-zinc-50);
 }
 
 .wc-error-text {
     font-size: 0.875rem;
     line-height: 1.5rem;
-    color: var(--color-zinc-600);
     text-wrap: pretty;
+    color: var(--color-zinc-600);
 }
-
-.dark .wc-error-code {
-    color: var(--wc-primary-400);
-}
-
-.dark .wc-error-title {
-    color: var(--color-zinc-50);
-}
-
 .dark .wc-error-text {
     color: var(--color-zinc-300);
 }
@@ -2438,10 +2418,10 @@ footer[dusk="signed-in-account"] {
     max-inline-size: 26rem;
     padding: 0.625rem 1rem;
     border-radius: 0.75rem;
-    background-color: var(--color-zinc-900);
-    color: #fff;
     font-size: 0.875rem;
     box-shadow: 0 8px 24px -12px rgba(0, 0, 0, 0.5);
+    background-color: var(--color-zinc-900);
+    color: #fff;
 }
 .dark .wc-offline {
     background-color: var(--color-zinc-100);
@@ -2456,14 +2436,14 @@ footer[dusk="signed-in-account"] {
     font-size: 0.875rem;
     line-height: 1.25rem;
     text-align: start;
-    color: var(--color-red-700);
     overflow-wrap: anywhere;
-}
-.wc-field-error[hidden] {
-    display: none;
+    color: var(--color-red-700);
 }
 .dark .wc-field-error {
     color: var(--color-red-400);
+}
+.wc-field-error[hidden] {
+    display: none;
 }
 .wc-field-error .wc-glyph {
     flex-shrink: 0;
