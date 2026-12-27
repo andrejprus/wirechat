@@ -20,6 +20,7 @@ use Wirechat\Wirechat\Livewire\Concerns\Widget;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Participant;
 use Wirechat\Wirechat\Support\Access;
+use Wirechat\Wirechat\Support\LiveUpdates;
 use Wirechat\Wirechat\View\Composers\ComponentViewData;
 
 #[On('refresh')]
@@ -294,6 +295,11 @@ class Info extends ModalComponent
 
         // Soft Delete conversation
         $this->conversation->deleteFor(auth()->user());
+
+        // Other tabs must not keep a working composer until the job has run.
+        $owner = $this->conversation->participant(auth()->user());
+        app(LiveUpdates::class)->conversation($this->conversation, $this->conversation->id, 'deleted');
+        app(LiveUpdates::class)->participant($this->conversation, $owner->participantable_type, $owner->participantable_id, $this->conversation->id, 'membership');
 
         // Dispatch job to delete conversation in backgroud
         // This is done to not hold up page for user incase of long running prcoess and to also give time for widget to settle avoiding 404 livewire hydrate errors

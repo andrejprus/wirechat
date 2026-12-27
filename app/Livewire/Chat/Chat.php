@@ -2936,7 +2936,7 @@ class Chat extends Component
 
         $requests = $this->reviewsJoinRequests($this->conversation->group, $this->authParticipant) ? ['join-requests'] : [];
 
-        return ['conversation' => ['info', 'members', 'permissions', ...$requests]];
+        return ['conversation' => ['info', 'members', 'permissions', 'deleted', ...$requests]];
     }
 
     protected function liveTypedProperties(): array
@@ -2960,6 +2960,13 @@ class Chat extends Component
         }
 
         $this->initializeParticipants();
+
+        // The owner deleted the group elsewhere; its rows stay until the job runs.
+        if (in_array('deleted', $scopes, true) && $this->authParticipant?->isOwner() && $this->authParticipant->conversation_deleted_at !== null) {
+            $this->closeUnavailableConversation();
+
+            return;
+        }
 
         if (in_array('join-requests', $scopes, true)) {
             $this->announceJoinRequests();
