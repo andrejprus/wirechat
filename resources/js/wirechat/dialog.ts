@@ -402,7 +402,8 @@ function dialog(closedEvent: 'wireChatModalClosed' | 'chatDrawerClosed' | 'chats
         settingsWindow: false,
         stopSaving: null as Stop | null,
         configureWindow(entry: Entry) {
-            this.settingsWindow = entry.modalAttributes.settingsWindow === true && ![true, 1, '1'].includes(entry.arguments?.widget ?? false);
+            // In a widget too: the settings are a window over the page, not a part of the list column.
+            this.settingsWindow = entry.modalAttributes.settingsWindow === true;
         },
         findOpener() {
             const active = document.activeElement as HTMLElement | null;
