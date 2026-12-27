@@ -4,7 +4,7 @@
     x-on:wc-search-open.window="requested($event)" x-on:wc-calendar.window="dated($event)" x-on:keydown.escape.stop.prevent="escape()"
     x-on:active-chat-drawer-component-changed.camel.window="listed = false"
     x-bind:class="{ 'z-[55]': open && listed }" class="relative z-20">
-    <div x-cloak x-show="open" dusk="search-bar" class="wc-fade-in wc-gradient-surface border-b border-zinc-200 bg-white px-2 py-2 dark:border-zinc-700 dark:bg-zinc-900">
+    <div x-cloak x-show="open" dusk="search-bar" data-wc-search-bar class="wc-fade-in wc-gradient-surface border-b border-zinc-200 bg-white px-2 py-2 dark:border-zinc-700 dark:bg-zinc-900">
         <div class="flex items-center gap-1">
             <x-wirechat::search.field :label="__('wirechat::chat.search.title')" :placeholder="__('wirechat::chat.search.placeholder')" :clear="true"
                 x-ref="input" x-model="q" x-on:input="typed()" x-on:keydown.enter.prevent="enter()" x-on:keydown.down.prevent="arrow(1)" x-on:keydown.up.prevent="arrow(-1)" dusk="search-input" />
@@ -44,11 +44,11 @@
             </ul>
         </div>
 
-        <div x-show="calendar" x-cloak dusk="search-calendar" class="wc-fade-in max-h-[65dvh] overflow-y-auto">
+        <div x-show="calendar" x-cloak dusk="search-calendar" data-wc-search-calendar class="wc-fade-in max-h-[min(65dvh,var(--wc-calendar-room,65dvh))] overflow-y-auto">
             <x-wirechat::search.dates x-on:wc-calendar-pick="goTo($event.detail.date)" />
         </div>
     </div>
-    <div x-cloak x-show="open && listed && !calendar && !picking" dusk="search-results" class="wc-fade-in wc-gradient-surface absolute inset-x-0 top-full max-h-[55dvh] overflow-y-auto overscroll-contain border-b border-zinc-200 bg-white wc-shadow-raised dark:border-zinc-700 dark:bg-zinc-900">
+    <div x-cloak x-show="open && listed && !calendar && !picking" dusk="search-results" class="wc-fade-in wc-gradient-surface absolute inset-x-0 top-full max-h-[min(55dvh,var(--wc-results-room,55dvh))] overflow-y-auto overscroll-contain border-b border-zinc-200 bg-white wc-shadow-raised dark:border-zinc-700 dark:bg-zinc-900">
         <x-wirechat::search.results />
     </div>
 </div>

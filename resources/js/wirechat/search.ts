@@ -127,6 +127,22 @@ export function latest() {
 }
 
 /** What both searches add to their own state: results, paging, keys and dates. */
+// What the search shows ends inside its chat, which in a widget is shorter than the window.
+function fitToChat(root: HTMLElement): Stop | undefined {
+    const chat = root.closest?.<HTMLElement>('[data-wc-chat-root]');
+    if (!chat || !('ResizeObserver' in window)) return;
+    const bar = root.querySelector<HTMLElement>('[data-wc-search-bar]');
+    const calendar = root.querySelector<HTMLElement>('[data-wc-search-calendar]');
+    const observer = new ResizeObserver(() => {
+        const end = chat.getBoundingClientRect().bottom;
+        const room = (name: string, from: number) => root.style.setProperty(name, Math.max(128, Math.floor(end - from)) + 'px');
+        if (bar?.offsetHeight) room('--wc-results-room', bar.getBoundingClientRect().bottom);
+        if (calendar?.offsetHeight) room('--wc-calendar-room', calendar.getBoundingClientRect().top);
+    });
+    for (const element of [chat, bar, calendar]) if (element) observer.observe(element);
+    return () => observer.disconnect();
+}
+
 function finder() {
     const results = latest();
     const marks = latest();
@@ -356,6 +372,7 @@ function finder() {
 export function wirechatSearch() {
     const extra = latest();
     let stop: Stop | undefined;
+    let sized: Stop | undefined;
     const base = finder();
 
     return component()({
@@ -374,6 +391,7 @@ export function wirechatSearch() {
             return iso(new Date());
         },
         init() {
+            sized = fitToChat(this.$root);
             const chat = this.$root.closest?.('[wire\\:id]');
             if (!chat) return;
             const listener = (event: Event) => {
@@ -387,6 +405,7 @@ export function wirechatSearch() {
         destroy() {
             this.stopFinding();
             extra.stop();
+            sized?.();
             stop?.();
         },
         criteria(): Params | null {
