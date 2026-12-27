@@ -1,5 +1,6 @@
 import { component, type Stop } from './alpine';
 import { clock, pauseOthers } from './media';
+import { keepPlace } from './resume';
 
 const RATES = [1, 1.5, 2];
 const BARS = 40;
@@ -82,6 +83,7 @@ export function wirechatPlayer() {
     // Read in init(): under an event of the <audio>, $el is that element and not the player.
     let root: HTMLElement | undefined;
     let message: string | undefined;
+    const place = keepPlace(() => root?.closest<HTMLElement>('[data-wc-resume-scope]')?.dataset.wcResumeScope);
 
     const listen = (target: EventTarget, type: string, handler: (event: Event) => void) => {
         target.addEventListener(type, handler);
@@ -134,8 +136,9 @@ export function wirechatPlayer() {
         },
         attach(media: HTMLMediaElement) {
             listen(media, 'play', () => { this.onPlay(); this.wake(); });
-            listen(media, 'pause', () => { this.onPause(); this.wake(); });
-            listen(media, 'timeupdate', () => this.onTime());
+            listen(media, 'pause', () => { this.onPause(); this.wake(); place.save(media, true); });
+            listen(media, 'timeupdate', () => { this.onTime(); place.save(media); });
+            listen(media, 'loadedmetadata', () => place.restore(media));
             listen(media, 'progress', () => this.onProgress());
             listen(media, 'loadedmetadata', () => this.onMetadata());
             listen(media, 'durationchange', () => this.onMetadata());

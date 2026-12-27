@@ -3,7 +3,8 @@
 // Logging out removes them, and no page opened before that writes them back.
 
 export const draftPrefix = 'wirechat-draft:';
-const prefixes = [draftPrefix];
+export const resumePrefix = 'wirechat-resume:';
+const prefixes = [draftPrefix, resumePrefix];
 const purged = 'wirechat:purged:';
 
 export const privateEvent = 'wirechat:purged';
