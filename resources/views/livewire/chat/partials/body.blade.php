@@ -95,7 +95,7 @@
                     data-wirechat-local-date-separator
                     data-wirechat-local-date="{{ $message->created_at?->toIso8601String() }}"
                     style="display: {{ $key === 0 ? 'flex' : 'none' }}"
-                    class="sticky top-2 z-50 mx-auto mt-3 mb-2 flex h-6 w-24 py-3 items-center justify-center rounded-full border border-zinc-200/70 bg-white/85 px-2.5 text-center text-[11px] font-medium leading-none text-zinc-600 shadow-xs backdrop-blur dark:border-zinc-700/70 dark:bg-zinc-800/85 dark:text-zinc-300"
+                    class="sticky top-2 z-50 mx-auto mt-3 mb-2 flex h-6 w-24 py-3 items-center justify-center rounded-full border border-zinc-200/70 bg-white/85 px-2.5 text-center text-[11px] font-medium leading-none text-zinc-600 wc-shadow backdrop-blur dark:border-zinc-700/70 dark:bg-zinc-800/85 dark:text-zinc-300"
                 >
                     {{ $date }}
                 </div>
@@ -387,7 +387,7 @@
                                     {{-- if message is emoji then don't show the styled messagebody layout --}}
                                     @if ($isEditing)
                                         <form wire:submit="updateMessage" wire:key="edit-{{ $message->id }}" dusk="edit_message_form"
-                                            class="flex w-64 max-w-full flex-col gap-2 rounded-xl border border-zinc-200 bg-zinc-50 p-2 sm:w-96 dark:border-zinc-700 dark:bg-zinc-800">
+                                            class="wc-shadow flex w-64 max-w-full flex-col gap-2 rounded-xl border border-zinc-200 bg-zinc-50 p-2 sm:w-96 dark:border-zinc-700 dark:bg-zinc-800">
                                             <textarea wire:model="editBody" rows="3" maxlength="{{ $this->panel()->getMaxMessageLength() }}"
                                                 aria-label="{{ __('wirechat::chat.actions.edit_message.heading') }}"
                                                 @if ($errors->has('editBody')) aria-invalid="true" aria-describedby="wc-edit-error-{{ $this->getId() }}" @endif
@@ -444,7 +444,7 @@
                                                     aria-label="{{ $emoji }} {{ $reactions->count() }} {{ $reactorNames }}"
                                                     aria-pressed="{{ $reactedByAuth ? 'true' : 'false' }}"
                                                     @class([
-                                                        'inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-sm',
+                                                        'wc-shadow inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-sm',
                                                         'border-primary-500 bg-primary-50 dark:bg-primary-950' => $reactedByAuth,
                                                         'border-zinc-200 bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-800' => ! $reactedByAuth,
                                                     ])>

@@ -6,7 +6,7 @@
     <p x-cloak x-show="error" x-text="error" role="alert" class="w-full py-1 text-sm text-red-600 dark:text-red-400" dusk="recorder-error"></p>
 
     <div x-cloak x-show="busy()" dusk="recorder" role="group" aria-label="{{ __('wirechat::chat.recording.recorder') }}"
-        class="flex w-full flex-col gap-2 rounded-2xl border border-zinc-200 bg-zinc-50 p-3 dark:border-zinc-700 dark:bg-zinc-800">
+        class="wc-shadow flex w-full flex-col gap-2 rounded-2xl border border-zinc-200 bg-zinc-50 p-3 dark:border-zinc-700 dark:bg-zinc-800">
 
         <div class="flex items-center gap-2 text-sm text-zinc-700 dark:text-zinc-200">
             <span x-show="stage === 'recording'" aria-hidden="true" class="size-2.5 animate-pulse rounded-full bg-red-600"></span>

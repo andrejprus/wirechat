@@ -1,4 +1,4 @@
-<footer class="shrink-0 h-auto relative   sticky bottom-0 mt-auto">
+<footer class="wc-shadow-top shrink-0 h-auto relative   sticky bottom-0 mt-auto">
 
     @if ($canRespondToMessageRequest)
         <div class="border-t border-zinc-200 bg-zinc-50 px-4 py-4 dark:border-zinc-700 dark:bg-zinc-900">
@@ -84,7 +84,7 @@
                      dusk="docked-emojipicker"
                 @endif
                 @class([
-                        "max-w-lg h-[450px] xl:h-[520px] z-50 shadow-sm  bg-[var(--wc-light-primary)] dark:bg-[var(--wc-dark-primary)] border border-[var(--wc-light-border)] dark:border-[var(--wc-dark-border)] rounded-xl"=>$floatingEmojiPicker,
+                        "max-w-lg h-[450px] xl:h-[520px] z-50 wc-shadow-raised  bg-[var(--wc-light-primary)] dark:bg-[var(--wc-dark-primary)] border border-[var(--wc-light-border)] dark:border-[var(--wc-dark-border)] rounded-xl"=>$floatingEmojiPicker,
                         "min-w-full  border-b  h-96 border-[var(--wc-light-primary)] dark:border-[var(--wc-dark-primary)] "=>!$floatingEmojiPicker,
                         "w-full flex hidden sm:flex  inset-x-auto py-2 sm:px-4 py-1.5  "])>
 

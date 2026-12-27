@@ -5,7 +5,7 @@
 <div
 
 @class([
-    'flex max-w-fit flex-col rounded-[1.25rem] px-3 py-2 text-[15px]',
+    'wc-shadow flex max-w-fit flex-col rounded-[1.25rem] px-3 py-2 text-[15px]',
     'wc-primary-tone-bg' => $belongsToAuth,
     'font-normal' => $belongsToAuth,
     'font-[420] text-black bg-[var(--wc-light-secondary)] dark:bg-[var(--wc-dark-secondary)] dark:text-white' => !$belongsToAuth,

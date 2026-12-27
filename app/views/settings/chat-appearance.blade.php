@@ -10,7 +10,7 @@
                 <p class="wc-message-text wrap-anywhere">{{ __('app::auth.chat_appearance.incoming') }}</p>
                 <span aria-hidden="true" class="ms-auto text-[11px] text-gray-700 dark:text-gray-300">17:20</span>
             </div>
-            <div class="wc-primary-tone-bg flex max-w-[85%] flex-col self-end rounded-[1.25rem] px-3 py-2">
+            <div class="wc-shadow wc-primary-tone-bg flex max-w-[85%] flex-col self-end rounded-[1.25rem] px-3 py-2">
                 <p class="wc-message-text wrap-anywhere dark:text-white">{{ __('app::auth.chat_appearance.outgoing') }}</p>
                 <span aria-hidden="true" @class([
                     'ms-auto text-[11px] dark:text-white/90',

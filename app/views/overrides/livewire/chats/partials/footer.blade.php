@@ -1,6 +1,6 @@
 @if ($viewerIdentity)
     <footer x-on:wc-profile-updated.window="$wire.$refresh()"
-        class="shrink-0 border-t border-zinc-100 px-2 py-2 dark:border-zinc-800" dusk="signed-in-account">
+        class="wc-shadow-top shrink-0 border-t border-zinc-100 px-2 py-2 dark:border-zinc-800" dusk="signed-in-account">
         @if ($viewerIdentity['editor'])
             <x-wirechat::actions.open-chats-drawer :component="$viewerIdentity['editor']" :widget="$this->isWidget()" :panel="$this->panel">
                 <button type="button" dusk="signed-in-account-profile"
