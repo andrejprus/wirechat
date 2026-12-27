@@ -14,6 +14,7 @@ use App\View\Composers\AuthField;
 use App\View\Composers\AuthIcon;
 use App\View\Composers\AuthIdentity;
 use App\View\Composers\AuthMail;
+use App\View\Composers\AuthProfileEntry;
 use App\View\Composers\LocaleSelector;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Auth\Notifications\VerifyEmail;
@@ -45,6 +46,7 @@ class AuthServiceProvider extends ServiceProvider
         View::composer('app::auth.locale', LocaleSelector::class);
         // The signed-in account under the chat list (app/views/overrides).
         View::composer('wirechat::livewire.chats.partials.footer', AuthIdentity::class);
+        View::composer('wirechat::livewire.chats.settings.index', AuthProfileEntry::class);
         // Info::authorizeDialog has already checked private membership. Keep the
         // extended biography out of lists, search results and model payloads.
         View::composer('wirechat::livewire.chat.info', static function ($view): void {

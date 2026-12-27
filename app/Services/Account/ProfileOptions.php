@@ -53,9 +53,19 @@ final class ProfileOptions
 
     public static function country(string $code): string
     {
-        $name = preg_match('/\A[A-Z]{2}\z/', $code) ? Locale::getDisplayRegion('-'.$code, app()->getLocale()) : '';
+        if (! preg_match('/\A[A-Z]{2}\z/', $code)) {
+            return $code;
+        }
 
-        return $name === '' ? $code : $name;
+        // ICU gives the code back where a language has no name for a country.
+        foreach ([app()->getLocale(), 'en'] as $locale) {
+            $name = (string) Locale::getDisplayRegion('-'.$code, $locale);
+            if ($name !== '' && $name !== $code) {
+                return $name;
+            }
+        }
+
+        return $code;
     }
 
     /** The two regional indicator letters of a country code, drawn as its flag. */
