@@ -938,11 +938,13 @@
 /* Drawn on the bubble itself, as in Telegram. */
 .wc-audio {
     display: flex;
-    width: 18rem;
+    width: 17rem;
+    height: 3.375rem;
     max-width: 100%;
+    flex-shrink: 0;
     align-items: center;
     gap: 0.625rem;
-    padding: 0.5rem 0.5rem 0;
+    padding-inline: 0.25rem 0.375rem;
     color: #27272a;
 }
 
@@ -974,9 +976,53 @@
     outline-offset: 2px;
 }
 
+.wc-player-body {
+    display: flex;
+    min-width: 0;
+    height: 2.75rem;
+    flex: 1;
+    flex-direction: column;
+}
+
+.wc-player-top {
+    display: flex;
+    height: 1.75rem;
+    flex: none;
+    align-items: center;
+    gap: 0.25rem;
+}
+
+.wc-player-title {
+    overflow: hidden;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    line-height: 1.0625rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.wc-player-error {
+    display: block;
+    overflow: hidden;
+    font-size: 0.75rem;
+    line-height: 1.75rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* 32px in the layout, 44px to the finger. */
+.wc-player-slot {
+    display: flex;
+    width: 2rem;
+    height: 1.75rem;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+}
+
 .wc-wave {
     position: relative;
-    height: 2.75rem;
+    height: 1.75rem;
     direction: ltr;
 }
 
@@ -984,8 +1030,8 @@
     display: flex;
     height: 100%;
     align-items: center;
-    gap: 2px;
-    padding-block: 0.5rem;
+    gap: 1.5px;
+    padding-block: 0.1875rem;
 }
 
 .wc-wave-bars > span {
@@ -1053,9 +1099,11 @@
 /* The slider lies over the drawing: it takes pointer, touch and keys. */
 .wc-wave > input {
     position: absolute;
-    inset: 0;
+    top: 50%;
+    left: 0;
     width: 100%;
-    height: 100%;
+    height: 2.75rem;
+    transform: translateY(-50%);
     margin: 0;
     opacity: 0;
     cursor: pointer;
@@ -1067,25 +1115,38 @@
 }
 
 .wc-player-time {
+    overflow: hidden;
+    white-space: nowrap;
+    line-height: 1;
     font-size: 0.6875rem;
     font-variant-numeric: tabular-nums;
     opacity: 0.75;
 }
 
 .wc-player-rate {
-    display: inline-grid;
-    min-width: 2.75rem;
-    min-height: 2.75rem;
+    display: grid;
+    width: 2.75rem;
+    height: 2.75rem;
+    flex: none;
     place-items: center;
-    border-radius: 9999px;
-    font-size: 0.75rem;
+    font-size: 0.6875rem;
     font-weight: 600;
+    font-variant-numeric: tabular-nums;
     cursor: pointer;
     touch-action: manipulation;
 }
 
-.wc-player-rate:hover {
-    background: rgb(113 113 122 / 15%);
+.wc-player-rate > * {
+    display: grid;
+    width: 2rem;
+    height: 1.25rem;
+    place-items: center;
+    border-radius: 9999px;
+}
+
+.wc-player-rate > span,
+.wc-player-rate:hover > * {
+    background: rgb(113 113 122 / 18%);
 }
 
 .wc-note {
@@ -1257,14 +1318,24 @@
 
 .wc-player-row {
     display: flex;
-    min-height: 1.5rem;
+    height: 1rem;
+    flex: none;
     align-items: center;
     gap: 0.375rem;
 }
 
-/* The chip stays small to the eye and 44px to the finger. */
-.wc-player-row > .wc-player-rate {
-    margin-block: -0.625rem;
+/* The time and ticks of a message with a player share its bottom row. */
+.wc-attachment:has(> .wc-audio) {
+    position: relative;
+}
+
+.wc-attachment:has(> .wc-audio) > .wc-meta {
+    position: absolute;
+    inset-inline-end: 0.625rem;
+    bottom: 0.5625rem;
+    height: 1rem;
+    margin: 0;
+    padding: 0;
 }
 
 .wc-player-dot {
@@ -1275,8 +1346,25 @@
 }
 
 /* The line of a sound file, on a light or dark bubble. */
+.wc-line {
+    position: relative;
+    height: 0.6875rem;
+}
+
 .wc-line > .wc-seek {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    width: 100%;
     height: 1.5rem;
+    margin: 0;
+    transform: translateY(-50%);
+}
+
+@media (pointer: coarse) {
+    .wc-line > .wc-seek {
+        height: 2.75rem;
+    }
 }
 
 .wc-line > .wc-seek::-webkit-slider-runnable-track {
@@ -1285,6 +1373,14 @@
 
 .wc-line > .wc-seek::-webkit-slider-thumb {
     background: var(--wc-brand-primary);
+}
+
+.wc-audio-solid .wc-line > .wc-seek::-webkit-slider-runnable-track {
+    background: linear-gradient(to right, #fff var(--wc-progress), rgb(255 255 255 / 35%) var(--wc-progress));
+}
+
+.wc-audio-solid .wc-line > .wc-seek::-webkit-slider-thumb {
+    background: #fff;
 }
 
 /* A tick inside a bubble of a solid colour. */

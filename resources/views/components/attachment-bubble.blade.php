@@ -13,7 +13,7 @@
 <div
     dusk="message-attachment-shell"
     @class([
-        'inline-flex max-w-full flex-col overflow-hidden',
+        'wc-attachment inline-flex max-w-full flex-col overflow-hidden',
         'rounded-2xl p-1',
         'wc-bare' => $bare,
         'wc-primary-tone-bg' => $belongsToAuth && ! $bare,
