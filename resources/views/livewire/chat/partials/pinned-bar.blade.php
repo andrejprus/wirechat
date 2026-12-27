@@ -13,7 +13,7 @@
                     @endif
                     <span class="min-w-0 flex-1">
                         <span class="block text-xs font-semibold text-primary-600 dark:text-primary-400">{{ __('wirechat::chat.pins.title') }}</span>
-                        <span class="block truncate text-sm text-zinc-700 dark:text-zinc-200">{{ $pinned->body ?: ($attachmentsHidden ? __('wirechat::chats.labels.attachment') : ($pinned->attachment?->original_name ?? __('wirechat::chats.labels.attachment'))) }}</span>
+                        <span class="block truncate text-sm text-zinc-700 dark:text-zinc-200">{{ $currentPinLabel }}</span>
                     </span>
                 </button>
             </div>
@@ -36,7 +36,7 @@
                     <button type="button" dusk="pinned-item" data-wc-pinned="{{ $pinned->id }}" x-on:click="open($el)"
                         class="min-w-0 flex-1 cursor-pointer rounded-lg p-2 text-start text-sm hover:bg-zinc-100 dark:hover:bg-zinc-800">
                         <span class="block text-xs font-semibold text-zinc-500 dark:text-zinc-400">{{ $pinned->sendable?->wirechat_name }}</span>
-                        <span class="line-clamp-2 wrap-anywhere">{{ $pinned->body ?: __('wirechat::chats.labels.attachment') }}</span>
+                        <span class="line-clamp-2 wrap-anywhere">{{ $pinLabels[$pinned->id] }}</span>
                     </button>
                     @if (in_array($pinned->id, $pinState['mine'], true) || $pinState['forAll'])
                         <button type="button" dusk="pinned-unpin" wire:click="unpinMessage(@js(encrypt($pinned->id)))"

@@ -93,6 +93,7 @@ use Wirechat\Wirechat\View\Composers\MediaViewerConfig;
 use Wirechat\Wirechat\View\Composers\MessageBubble;
 use Wirechat\Wirechat\View\Composers\MessageList;
 use Wirechat\Wirechat\View\Composers\PageLayout;
+use Wirechat\Wirechat\View\Composers\PinnedBar;
 use Wirechat\Wirechat\View\Composers\PresenceConfig;
 use Wirechat\Wirechat\View\Composers\RecordingPlayer;
 use Wirechat\Wirechat\View\Composers\ReplyPreview;
@@ -379,6 +380,7 @@ class WirechatServiceProvider extends ServiceProvider
             'chats.partials.rows' => ConversationList::class,
             'presence' => PresenceConfig::class,
             'chat.partials.media-viewer' => MediaViewerConfig::class,
+            'chat.partials.pinned-bar' => PinnedBar::class,
         ];
 
         foreach ($composers as $view => $composer) {
