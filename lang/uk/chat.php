@@ -118,6 +118,14 @@ return [
             'label' => 'Видалити для мене',
             'confirmation_message' => 'Ви впевнені?',
         ],
+        'delete_message' => [
+            'label' => 'Видалити',
+            'heading' => 'Видалити повідомлення?',
+            'also_for' => 'Також видалити у :name',
+            'cancel' => 'Скасувати',
+            'confirm' => 'Видалити',
+            'deleted_quote' => 'Повідомлення видалено',
+        ],
         'reply' => [
             'label' => 'Відповісти',
         ],

@@ -123,6 +123,14 @@ return [
             'label' => 'सिर्फ़ मेरे लिए मिटाएँ',
             'confirmation_message' => 'क्या आप वाकई ऐसा करना चाहते हैं?',
         ],
+        'delete_message' => [
+            'label' => 'हटाएँ',
+            'heading' => 'संदेश हटाएँ?',
+            'also_for' => ':name के लिए भी हटाएँ',
+            'cancel' => 'रद्द करें',
+            'confirm' => 'हटाएँ',
+            'deleted_quote' => 'संदेश हटा दिया गया',
+        ],
         'reply' => [
             'label' => 'जवाब दें',
         ],

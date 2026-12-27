@@ -64,6 +64,8 @@
                 'canReplyToMessage' => $canReplyToMessage,
                 'canDeleteMessageForEveryone' => $canDeleteMessageForEveryone,
                 'canDeleteMessageForMe' => $canDeleteMessageForMe,
+                'usesDeleteDialog' => $usesDeleteDialog,
+                'quotesDeleted' => $quotesDeleted,
                 'canCopyMessage' => $canCopyMessage,
                 'canDownloadAttachment' => $canDownloadAttachment,
                 'canEditMessage' => $canEditMessage,
@@ -158,7 +160,11 @@
                                         ' border-r-4 ml-auto' => $belongsToAuth,
                                         ' border-l-4 mr-auto ' => !$belongsToAuth,
                                     ])>
-                                        @isset($replyPhotos[$parent->id])
+                                        @if ($quotesDeleted)
+                                            <p dusk="deleted-quote" class="max-w-fit rounded-full bg-zinc-100 px-3 py-1 text-sm italic text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400">
+                                                {{ __('wirechat::chat.actions.delete_message.deleted_quote') }}
+                                            </p>
+                                        @elseif (isset($replyPhotos[$parent->id]))
                                             <button type="button" data-wc-view="{{ $parent->attachment->getKey() }}" aria-label="{{ $parent->attachment->isVideo() ? __('wirechat::media.open_video') : __('wirechat::media.open_photo') }}"
                                                 class="relative block cursor-pointer overflow-hidden rounded-lg focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-500">
                                                 @if ($parent->attachment->isVideo())
@@ -199,7 +205,7 @@
                                             <p class="bg-[var(--wc-light-secondary)] dark:text-white break-all dark:bg-[var(--wc-dark-secondary)] text-black line-clamp-1 text-sm rounded-full max-w-fit px-3 py-1">
                                                 {{ filled($parent->body) ? $parent->body : \Wirechat\Wirechat\Models\Attachment::previewLabel($parent->isAttachment() ? $parent->attachment : null, $hidesAttachments) }}
                                             </p>
-                                        @endisset
+                                        @endif
                                     </div>
 
 
@@ -294,7 +300,13 @@
                                                 </x-wirechat::dropdown-item>
                                             @endif
 
-                                            @if ($canDeleteMessageForEveryone)
+                                            @if ($usesDeleteDialog && ($canDeleteMessageForEveryone || $canDeleteMessageForMe))
+                                                <x-wirechat::dropdown-item dusk="delete_message" x-on:click="askToDelete($event)" :data-wc-delete-everyone="$canDeleteMessageForEveryone ? '1' : '0'">
+                                                    @lang('wirechat::chat.actions.delete_message.label')
+                                                </x-wirechat::dropdown-item>
+                                            @endif
+
+                                            @if ($canDeleteMessageForEveryone && ! $usesDeleteDialog)
                                                 <x-wirechat::dropdown-item dusk="delete_message_for_everyone" wire:click="deleteForEveryone(messageToken($event))" wire:confirm="{{ __('wirechat::chat.actions.delete_for_everyone.confirmation_message') }}">
                                                     @lang('wirechat::chat.actions.delete_for_everyone.label')
                                                 </x-wirechat::dropdown-item>
@@ -302,7 +314,7 @@
 
 
                                             {{-- Dont show delete for me if is group --}}
-                                            @if ($canDeleteMessageForMe)
+                                            @if ($canDeleteMessageForMe && ! $usesDeleteDialog)
                                             <x-wirechat::dropdown-item dusk="delete_message_for_me" wire:click="deleteForMe(messageToken($event))" wire:confirm="{{ __('wirechat::chat.actions.delete_for_me.confirmation_message') }}">
                                                 @lang('wirechat::chat.actions.delete_for_me.label')
                                             </x-wirechat::dropdown-item>

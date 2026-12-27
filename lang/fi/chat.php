@@ -123,6 +123,14 @@ return [
             'label' => 'Poista minulta',
             'confirmation_message' => 'Oletko varma?',
         ],
+        'delete_message' => [
+            'label' => 'Poista',
+            'heading' => 'Poistetaanko viesti?',
+            'also_for' => 'Poista myös käyttäjältä :name',
+            'cancel' => 'Peruuta',
+            'confirm' => 'Poista',
+            'deleted_quote' => 'Viesti poistettu',
+        ],
         'reply' => [
             'label' => 'Vastaa',
         ],

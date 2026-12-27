@@ -123,6 +123,14 @@ return [
             'label' => '仅在我这边删除',
             'confirmation_message' => '确定吗？',
         ],
+        'delete_message' => [
+            'label' => '删除',
+            'heading' => '删除这条消息？',
+            'also_for' => '同时为 :name 删除',
+            'cancel' => '取消',
+            'confirm' => '删除',
+            'deleted_quote' => '消息已删除',
+        ],
         'reply' => [
             'label' => '回复',
         ],

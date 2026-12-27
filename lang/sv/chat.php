@@ -123,6 +123,14 @@ return [
             'label' => 'Ta bort för mig',
             'confirmation_message' => 'Är du säker?',
         ],
+        'delete_message' => [
+            'label' => 'Radera',
+            'heading' => 'Radera meddelandet?',
+            'also_for' => 'Radera även för :name',
+            'cancel' => 'Avbryt',
+            'confirm' => 'Radera',
+            'deleted_quote' => 'Meddelandet har raderats',
+        ],
         'reply' => [
             'label' => 'Svara',
         ],

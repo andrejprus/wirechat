@@ -123,6 +123,14 @@ return [
             'label' => 'Voor mij verwijderen',
             'confirmation_message' => 'Weet je het zeker?',
         ],
+        'delete_message' => [
+            'label' => 'Verwijderen',
+            'heading' => 'Bericht verwijderen?',
+            'also_for' => 'Ook verwijderen voor :name',
+            'cancel' => 'Annuleren',
+            'confirm' => 'Verwijderen',
+            'deleted_quote' => 'Bericht verwijderd',
+        ],
         'reply' => [
             'label' => 'Beantwoorden',
         ],

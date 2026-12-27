@@ -123,6 +123,14 @@ return [
             'label' => 'Hapus untuk saya',
             'confirmation_message' => 'Anda yakin?',
         ],
+        'delete_message' => [
+            'label' => 'Hapus',
+            'heading' => 'Hapus pesan?',
+            'also_for' => 'Hapus juga untuk :name',
+            'cancel' => 'Batal',
+            'confirm' => 'Hapus',
+            'deleted_quote' => 'Pesan dihapus',
+        ],
         'reply' => [
             'label' => 'Balas',
         ],

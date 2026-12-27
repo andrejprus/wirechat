@@ -118,6 +118,14 @@ return [
             'label' => 'Odstrániť u mňa',
             'confirmation_message' => 'Naozaj?',
         ],
+        'delete_message' => [
+            'label' => 'Odstrániť',
+            'heading' => 'Odstrániť správu?',
+            'also_for' => 'Odstrániť aj pre používateľa :name',
+            'cancel' => 'Zrušiť',
+            'confirm' => 'Odstrániť',
+            'deleted_quote' => 'Správa bola odstránená',
+        ],
         'reply' => [
             'label' => 'Odpovedať',
         ],

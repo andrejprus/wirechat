@@ -62,6 +62,8 @@ class ChatPanelProvider extends TestPanelProvider
             ->copyMessageAction()
             ->downloadAttachmentAction()
             ->editMessageAction()
+            // Either person of a private chat may delete any message for both.
+            ->deleteAnyMessageInPrivateChats()
             ->messageReactions()
             ->broadcasting(fn () => AppServiceProvider::hasBroadcaster())
             // Web push also needs the service worker of `php artisan wirechat:setup-notifications`.

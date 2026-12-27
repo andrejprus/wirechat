@@ -287,6 +287,10 @@ class Chats extends Component
         $channelName = "$panelId.participant.$encodedType.$userId";
         $listeners["echo-private:{$channelName},.Wirechat\\Wirechat\\Events\\NotifyParticipant"] = 'refreshComponent';
 
+        if ($this->panel()->hasDeleteAnyMessageInPrivateChats()) {
+            $listeners["echo-private:{$channelName},.Wirechat\\Wirechat\\Events\\MessageDeleted"] = 'refreshComponent';
+        }
+
         if ($this->panel()->hasMessageRequests()) {
             $listeners["echo-private:{$channelName},.Wirechat\\Wirechat\\Events\\MessageRequestUpdated"] = 'refreshComponent';
         }

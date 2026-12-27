@@ -682,5 +682,15 @@ export function wirechatHistory(el: HTMLElement, $wire: HistoryWire) {
                 ? event.target.closest<HTMLElement>('[data-message-id]')?.dataset.messageToken
                 : undefined;
         },
+
+        // The dialog stands outside the rows, which come and go. It gets what it needs by value.
+        askToDelete(event: Event) {
+            const item = event.target instanceof Element ? event.target.closest<HTMLElement>('[data-wc-delete-everyone]') : null;
+            const row = item?.closest<HTMLElement>('[data-message-id]');
+            if (!item || !row) return;
+            this.$wire.$el.querySelector<HTMLElement>('[data-wc-delete-dialog]')?.dispatchEvent(new CustomEvent('wc-ask-delete', {
+                detail: { id: Number(row.dataset.messageId), token: row.dataset.messageToken, everyone: item.dataset.wcDeleteEveryone === '1' },
+            }));
+        },
     });
 }

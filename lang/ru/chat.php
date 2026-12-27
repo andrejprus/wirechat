@@ -132,6 +132,14 @@ return [
             'label' => 'Удалить у меня',
             'confirmation_message' => 'Вы уверены?',
         ],
+        'delete_message' => [
+            'label' => 'Удалить',
+            'heading' => 'Удалить сообщение?',
+            'also_for' => 'Также удалить у :name',
+            'cancel' => 'Отмена',
+            'confirm' => 'Удалить',
+            'deleted_quote' => 'Сообщение удалено',
+        ],
         'reply' => [
             'label' => 'Ответить',
         ],

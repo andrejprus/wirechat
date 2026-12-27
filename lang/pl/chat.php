@@ -118,6 +118,14 @@ return [
             'label' => 'Usuń u mnie',
             'confirmation_message' => 'Na pewno?',
         ],
+        'delete_message' => [
+            'label' => 'Usuń',
+            'heading' => 'Usunąć wiadomość?',
+            'also_for' => 'Usuń także u użytkownika :name',
+            'cancel' => 'Anuluj',
+            'confirm' => 'Usuń',
+            'deleted_quote' => 'Wiadomość usunięta',
+        ],
         'reply' => [
             'label' => 'Odpowiedz',
         ],

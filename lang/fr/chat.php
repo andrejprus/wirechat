@@ -128,6 +128,14 @@ return [
             'label' => 'Supprimer pour moi',
             'confirmation_message' => 'Êtes-vous sûr?',
         ],
+        'delete_message' => [
+            'label' => 'Supprimer',
+            'heading' => 'Supprimer le message ?',
+            'also_for' => 'Supprimer aussi pour :name',
+            'cancel' => 'Annuler',
+            'confirm' => 'Supprimer',
+            'deleted_quote' => 'Message supprimé',
+        ],
         'reply' => [
             'label' => 'Répondre',
         ],

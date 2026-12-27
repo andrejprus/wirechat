@@ -132,6 +132,14 @@ return [
             'label' => 'Für mich löschen',
             'confirmation_message' => 'Sind Sie sicher?',
         ],
+        'delete_message' => [
+            'label' => 'Löschen',
+            'heading' => 'Nachricht löschen?',
+            'also_for' => 'Auch für :name löschen',
+            'cancel' => 'Abbrechen',
+            'confirm' => 'Löschen',
+            'deleted_quote' => 'Nachricht gelöscht',
+        ],
         'reply' => [
             'label' => 'Antworten',
         ],

@@ -123,6 +123,14 @@ return [
             'label' => 'Chỉ xóa ở phía tôi',
             'confirmation_message' => 'Bạn có chắc không?',
         ],
+        'delete_message' => [
+            'label' => 'Xóa',
+            'heading' => 'Xóa tin nhắn?',
+            'also_for' => 'Xóa cả ở phía :name',
+            'cancel' => 'Hủy',
+            'confirm' => 'Xóa',
+            'deleted_quote' => 'Tin nhắn đã bị xóa',
+        ],
         'reply' => [
             'label' => 'Trả lời',
         ],

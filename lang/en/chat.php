@@ -132,6 +132,14 @@ return [
             'label' => 'Delete for me',
             'confirmation_message' => 'Are you sure?',
         ],
+        'delete_message' => [
+            'label' => 'Delete',
+            'heading' => 'Delete message?',
+            'also_for' => 'Also delete for :name',
+            'cancel' => 'Cancel',
+            'confirm' => 'Delete',
+            'deleted_quote' => 'Message deleted',
+        ],
         'reply' => [
             'label' => 'Reply',
         ],

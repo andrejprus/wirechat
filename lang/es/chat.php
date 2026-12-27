@@ -123,6 +123,14 @@ return [
             'label' => 'Eliminar para mí',
             'confirmation_message' => '¿Quieres continuar?',
         ],
+        'delete_message' => [
+            'label' => 'Eliminar',
+            'heading' => '¿Eliminar el mensaje?',
+            'also_for' => 'Eliminar también para :name',
+            'cancel' => 'Cancelar',
+            'confirm' => 'Eliminar',
+            'deleted_quote' => 'Mensaje eliminado',
+        ],
         'reply' => [
             'label' => 'Responder',
         ],

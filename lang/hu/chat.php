@@ -118,6 +118,14 @@ return [
             'label' => 'Törlés nálam',
             'confirmation_message' => 'Biztos vagy benne?',
         ],
+        'delete_message' => [
+            'label' => 'Törlés',
+            'heading' => 'Törli az üzenetet?',
+            'also_for' => 'Törlés :name számára is',
+            'cancel' => 'Mégse',
+            'confirm' => 'Törlés',
+            'deleted_quote' => 'Az üzenet törölve',
+        ],
         'reply' => [
             'label' => 'Válasz',
         ],

@@ -40,6 +40,9 @@ class MessageList extends Composer
             'isGroup' => $data['isGroup'] ?? $conversation->isGroup(),
             'editingMessageId' => $data['editingMessageId'] ?? null,
         ];
+        // Decided once for the whole list; the delete actions ask again.
+        $context['deletesBoth'] = $list['deleteForBothEnabled'] && ($data['isPrivate'] ?? $conversation->isPrivate());
+        $context['deletesPeer'] = $context['deletesBoth'] && $conversation->allowsDeletingPeerMessages($auth);
 
         $rows = [];
         $links = [];
@@ -178,10 +181,13 @@ class MessageList extends Composer
         }
         $attachment = $message->attachment ?? null;
 
-        $canUse = ($isGroup && $context['conversation']->group?->allowsMembersToSendMessages()) || $authIsAdmin;
+        // Roles only matter in groups: both people of a private chat get the actions.
+        $canUse = $authIsAdmin || ($isGroup
+            ? (bool) $context['conversation']->group?->allowsMembersToSendMessages()
+            : $context['authParticipant'] !== null);
         $canReply = $canUse && $context['replyEnabled'];
         $canDeleteForEveryone = $canUse && $context['deleteEnabled']
-            && ($message->ownedBy($auth) || ($authIsAdmin && $isGroup));
+            && ($message->ownedBy($auth) || ($authIsAdmin && $isGroup) || $context['deletesPeer']);
         $canDeleteForMe = $canUse && $context['deleteEnabled'] && ! $isGroup;
         // Copying and downloading only read, so they do not need send permission.
         $canCopy = $context['copyEnabled'] && filled($message->body);
@@ -212,6 +218,9 @@ class MessageList extends Composer
             'canReplyToMessage' => $canReply,
             'canDeleteMessageForEveryone' => $canDeleteForEveryone,
             'canDeleteMessageForMe' => $canDeleteForMe,
+            'usesDeleteDialog' => $context['deletesBoth'],
+            // The text of a message deleted for both must not live on in a quote.
+            'quotesDeleted' => $context['deletesBoth'] && $parent?->trashed() === true,
             'canCopyMessage' => $canCopy,
             'canDownloadAttachment' => $canDownload,
             'canEditMessage' => $canEdit,

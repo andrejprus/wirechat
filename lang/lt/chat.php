@@ -132,6 +132,14 @@ return [
             'label' => 'Ištrinti man',
             'confirmation_message' => 'Ar tikrai?',
         ],
+        'delete_message' => [
+            'label' => 'Ištrinti',
+            'heading' => 'Ištrinti žinutę?',
+            'also_for' => 'Ištrinti ir pas :name',
+            'cancel' => 'Atšaukti',
+            'confirm' => 'Ištrinti',
+            'deleted_quote' => 'Žinutė ištrinta',
+        ],
         'reply' => [
             'label' => 'Atsakyti',
         ],

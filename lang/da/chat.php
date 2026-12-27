@@ -123,6 +123,14 @@ return [
             'label' => 'Slet for mig',
             'confirmation_message' => 'Er du sikker?',
         ],
+        'delete_message' => [
+            'label' => 'Slet',
+            'heading' => 'Slet beskeden?',
+            'also_for' => 'Slet også for :name',
+            'cancel' => 'Annuller',
+            'confirm' => 'Slet',
+            'deleted_quote' => 'Beskeden er slettet',
+        ],
         'reply' => [
             'label' => 'Svar',
         ],

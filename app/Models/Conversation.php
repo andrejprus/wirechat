@@ -1382,6 +1382,26 @@ class Conversation extends Model
         return $this->hasOne(Wirechat::groupModelClass(), 'conversation_id');
     }
 
+    /**
+     * Whether the panel lets this user delete the other person's messages here
+     * for both of them. Never while a message request is pending, nor when one
+     * of the two may not write to the other.
+     */
+    public function allowsDeletingPeerMessages(Model|Authenticatable $user): bool
+    {
+        if (! $this->isPrivate() || ! Wirechat::currentPanel()?->hasDeleteAnyMessageInPrivateChats()) {
+            return false;
+        }
+
+        // Null unless the user is in the chat.
+        $peer = $this->peerParticipant($user)?->participantable;
+
+        return $peer instanceof Model && $user instanceof Model
+            && ! $this->pendingMessageRequests()->exists()
+            && (! method_exists($user, 'canSendMessageTo') || $user->canSendMessageTo($peer))
+            && (! method_exists($peer, 'canSendMessageTo') || $peer->canSendMessageTo($user));
+    }
+
     public function isPrivate(): bool
     {
         return $this->type == ConversationType::PRIVATE;

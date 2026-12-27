@@ -8,6 +8,8 @@ trait HasMessageActions
 {
     protected bool|Closure $deleteMessageActions = true;
 
+    protected bool|Closure $deleteAnyMessageInPrivateChats = false;
+
     protected bool|Closure $messageReplyAction = true;
 
     protected bool|Closure $copyMessageAction = false;
@@ -106,6 +108,17 @@ trait HasMessageActions
         return $this;
     }
 
+    /**
+     * Let both people of a private chat delete any of its messages for both of
+     * them, not only their own. Groups keep their rules. Needs deleteMessageActions().
+     */
+    public function deleteAnyMessageInPrivateChats(bool|Closure $condition = true): static
+    {
+        $this->deleteAnyMessageInPrivateChats = $condition;
+
+        return $this;
+    }
+
     public function messageReplyAction(bool|Closure $condition = true): static
     {
         $this->messageReplyAction = $condition;
@@ -116,6 +129,11 @@ trait HasMessageActions
     public function hasDeleteMessageActions(): bool
     {
         return (bool) $this->evaluate($this->deleteMessageActions);
+    }
+
+    public function hasDeleteAnyMessageInPrivateChats(): bool
+    {
+        return $this->hasDeleteMessageActions() && (bool) $this->evaluate($this->deleteAnyMessageInPrivateChats);
     }
 
     public function hasMessageReplyAction(): bool

@@ -118,6 +118,14 @@ return [
             'label' => 'Smazat u mě',
             'confirmation_message' => 'Opravdu?',
         ],
+        'delete_message' => [
+            'label' => 'Smazat',
+            'heading' => 'Smazat zprávu?',
+            'also_for' => 'Smazat také pro uživatele :name',
+            'cancel' => 'Zrušit',
+            'confirm' => 'Smazat',
+            'deleted_quote' => 'Zpráva byla smazána',
+        ],
         'reply' => [
             'label' => 'Odpovědět',
         ],

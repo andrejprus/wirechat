@@ -7,6 +7,7 @@ import { wirechatChat } from './wirechat/chat';
 import { wirechatChats } from './wirechat/chats';
 import { wirechatAttachments, wirechatComposer, wirechatDraft, wirechatEditor } from './wirechat/composer';
 import { wirechatCopy } from './wirechat/copy';
+import { wirechatDeleteMessage } from './wirechat/delete-message';
 import { ChatDrawer, ChatListDrawer, WirechatModal } from './wirechat/dialog';
 import { wirechatDropGuard, wirechatDropZone } from './wirechat/drop-zone';
 import { wirechatToast, wirechatTooltip } from './wirechat/feedback';
@@ -38,6 +39,7 @@ register({
     wirechatHistory,
     wirechatComposer,
     wirechatCopy,
+    wirechatDeleteMessage,
     wirechatDraft,
     wirechatEditor,
     wirechatAttachments,

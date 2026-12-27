@@ -118,6 +118,14 @@ return [
             'label' => 'Șterge pentru mine',
             'confirmation_message' => 'Sigur vrei să continui?',
         ],
+        'delete_message' => [
+            'label' => 'Șterge',
+            'heading' => 'Ștergeți mesajul?',
+            'also_for' => 'Șterge și pentru :name',
+            'cancel' => 'Anulează',
+            'confirm' => 'Șterge',
+            'deleted_quote' => 'Mesaj șters',
+        ],
         'reply' => [
             'label' => 'Răspunde',
         ],

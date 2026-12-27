@@ -11,6 +11,9 @@
     @include('wirechat::livewire.recheck-access')
     @include('wirechat::livewire.presence')
     @include('wirechat::livewire.chat.partials.media-viewer')
+    @if ($conversation->isPrivate() && $this->panel()->hasDeleteAnyMessageInPrivateChats())
+        @include('wirechat::livewire.chat.partials.delete-dialog')
+    @endif
 
     <div data-wc-incoming role="status" aria-live="polite" aria-atomic="true" class="sr-only">
         @isset($incomingMessageId)

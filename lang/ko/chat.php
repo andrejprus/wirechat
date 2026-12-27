@@ -123,6 +123,14 @@ return [
             'label' => '나에게서만 삭제',
             'confirmation_message' => '계속할까요?',
         ],
+        'delete_message' => [
+            'label' => '삭제',
+            'heading' => '메시지를 삭제할까요?',
+            'also_for' => ':name님에게서도 삭제',
+            'cancel' => '취소',
+            'confirm' => '삭제',
+            'deleted_quote' => '삭제된 메시지',
+        ],
         'reply' => [
             'label' => '답장',
         ],

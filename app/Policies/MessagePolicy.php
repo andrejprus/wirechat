@@ -42,7 +42,10 @@ class MessagePolicy
             $actorParticipant = null;
         }
 
-        return $conversation->isGroup()
-            && (bool) ($actorParticipant ?? $conversation->participant($user))?->isAdmin();
+        if ($conversation->isGroup()) {
+            return (bool) ($actorParticipant ?? $conversation->participant($user))?->isAdmin();
+        }
+
+        return $conversation->allowsDeletingPeerMessages($user);
     }
 }

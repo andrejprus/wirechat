@@ -118,6 +118,14 @@ return [
             'label' => 'Dzēst tikai man',
             'confirmation_message' => 'Vai tiešām?',
         ],
+        'delete_message' => [
+            'label' => 'Dzēst',
+            'heading' => 'Dzēst ziņu?',
+            'also_for' => 'Dzēst arī lietotājam :name',
+            'cancel' => 'Atcelt',
+            'confirm' => 'Dzēst',
+            'deleted_quote' => 'Ziņa izdzēsta',
+        ],
         'reply' => [
             'label' => 'Atbildēt',
         ],

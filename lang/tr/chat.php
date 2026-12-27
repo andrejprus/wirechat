@@ -130,6 +130,14 @@ return [
             'label' => 'Benim için sil',
             'confirmation_message' => 'Emin misiniz?',
         ],
+        'delete_message' => [
+            'label' => 'Sil',
+            'heading' => 'Mesaj silinsin mi?',
+            'also_for' => ':name için de sil',
+            'cancel' => 'İptal',
+            'confirm' => 'Sil',
+            'deleted_quote' => 'Mesaj silindi',
+        ],
         'reply' => [
             'label' => 'Cevapla',
         ],

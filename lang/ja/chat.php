@@ -123,6 +123,14 @@ return [
             'label' => '自分の画面から削除',
             'confirmation_message' => 'よろしいですか？',
         ],
+        'delete_message' => [
+            'label' => '削除',
+            'heading' => 'メッセージを削除しますか？',
+            'also_for' => ':name さんの画面からも削除',
+            'cancel' => 'キャンセル',
+            'confirm' => '削除',
+            'deleted_quote' => '削除されたメッセージ',
+        ],
         'reply' => [
             'label' => '返信',
         ],

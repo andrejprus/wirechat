@@ -1373,6 +1373,7 @@ class Chat extends Component
             'editEnabled' => $panel->hasEditMessageAction(),
             'replyEnabled' => $panel->hasMessageReplyAction(),
             'deleteEnabled' => $panel->hasDeleteMessageActions(),
+            'deleteForBothEnabled' => $panel->hasDeleteAnyMessageInPrivateChats(),
             'hasReactions' => $reactions,
             'reactionEmojis' => $reactions ? $panel->getReactionEmojis() : [],
         ];

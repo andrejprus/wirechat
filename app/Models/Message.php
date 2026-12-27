@@ -492,8 +492,9 @@ class Message extends Model
         // Make sure auth belongs to conversation for this message
         abort_unless($user->belongsToConversation($conversation), 403, __('wirechat::errors.you_not_in_conversation'));
 
-        // make sure user owns message OR allow if is admin in group
-        abort_unless($message->ownedBy($user) || ($participant->isAdmin() && $message->conversation->isGroup()), 403, __('wirechat::errors.cannot_delete_message'));
+        // Own messages, any message for a group admin, and in a private chat whatever the panel allows.
+        abort_unless($message->ownedBy($user)
+            || ($conversation->isGroup() ? (bool) $participant?->isAdmin() : $conversation->allowsDeletingPeerMessages($user)), 403, __('wirechat::errors.cannot_delete_message'));
 
         // if message has reply then only-soft delete it
         if ($message->hasReply()) {

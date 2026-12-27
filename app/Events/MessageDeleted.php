@@ -7,6 +7,7 @@ use Illuminate\Broadcasting\PrivateChannel;
 use Illuminate\Contracts\Broadcasting\ShouldBroadcastNow;
 use Illuminate\Foundation\Events\Dispatchable;
 use Illuminate\Queue\SerializesModels;
+use Wirechat\Wirechat\Helpers\MorphClassResolver;
 use Wirechat\Wirechat\Models\Message;
 use Wirechat\Wirechat\Traits\InteractsWithPanel;
 
@@ -37,6 +38,15 @@ class MessageDeleted implements ShouldBroadcastNow
 
         $panelId = $this->getPanel()->getId();
         $channels[] = "$panelId.conversation.{$this->message->conversation_id}";
+
+        // Where either person may delete for both, the other's chat list may show
+        // this message while the chat is closed.
+        $conversation = $this->message->conversation;
+        if ($conversation?->isPrivate() && $this->getPanel()->hasDeleteAnyMessageInPrivateChats()) {
+            foreach ($conversation->participants()->get() as $participant) {
+                $channels[] = "$panelId.participant.".MorphClassResolver::encode($participant->participantable_type).".{$participant->participantable_id}";
+            }
+        }
 
         return array_map(function ($channelName) {
             return new PrivateChannel($channelName);
