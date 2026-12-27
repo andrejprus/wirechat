@@ -18,7 +18,7 @@
         'wc-bare' => $bare,
         'wc-shadow' => ! $bare,
         'wc-primary-tone-bg' => $belongsToAuth && ! $bare,
-        'bg-zinc-200/70 dark:bg-zinc-700/70' => ! $belongsToAuth && ! $bare,
+        'bg-[var(--wc-light-secondary)] dark:bg-[var(--wc-dark-secondary)]' => ! $belongsToAuth && ! $bare,
 
     ])
 >

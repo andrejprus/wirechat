@@ -1145,8 +1145,7 @@
 }
 
 .wc-shadow,
-.wc-note-frame,
-.wc-bare > .wc-meta {
+.wc-note-frame {
     box-shadow: var(--wc-shadow);
 }
 
@@ -1273,18 +1272,46 @@ header[dusk="header"] {
     background: #fff;
 }
 
+/*
+ * Whatever lies straight on the chat wallpaper brings its own solid surface, so that no
+ * background can swallow an icon or a word. Text holds 4.5:1 on it and icons 3:1;
+ * tests/Application/ChatPaletteTest.php measures every palette.
+ */
+:root {
+    --wc-chip-surface: var(--wc-light-primary);
+    --wc-chip-text: var(--color-zinc-700);
+    --wc-chip-edge: color-mix(in srgb, var(--color-zinc-500) 35%, transparent);
+    --wc-chip-mark: var(--wc-primary-600);
+}
+
+.dark {
+    --wc-chip-surface: var(--wc-dark-secondary);
+    --wc-chip-text: var(--color-zinc-100);
+    --wc-chip-mark: var(--wc-primary-400);
+}
+
+@layer components {
+    .wc-chip {
+        background-color: var(--wc-chip-surface);
+        color: var(--wc-chip-text);
+        box-shadow: var(--wc-shadow), 0 0 0 1px var(--wc-chip-edge);
+    }
+}
+
+/* The controls beside a message and the time of a video message are chips too. */
+.wc-message-action,
+.wc-single-action :is(button, a, label > div),
+.wc-bare > .wc-meta {
+    background-color: var(--wc-chip-surface);
+    color: var(--wc-chip-text);
+    box-shadow: var(--wc-shadow), 0 0 0 1px var(--wc-chip-edge);
+}
+
 /* The time and ticks of a video message float in a pill beside the circle. */
 .wc-bare > .wc-meta {
     @apply w-fit;
     margin-block: 0.25rem 0;
-    @apply ms-auto rounded-full;
-    background: rgb(228 228 231 / 85%);
-    @apply py-1 px-2 text-zinc-800;
-}
-
-.dark .wc-bare > .wc-meta {
-    background: rgb(63 63 70 / 85%);
-    @apply text-white;
+    @apply ms-auto rounded-full py-1 px-2;
 }
 
 .wc-bare > .wc-meta > * {
@@ -1547,6 +1574,8 @@ header[dusk="header"] {
 
 [data-message-id][data-wc-picked] {
     @apply rounded-xl;
+    outline: 2px solid var(--wc-chip-mark);
+    outline-offset: -2px;
     background-color: color-mix(in srgb, var(--color-primary-500, #3b82f6) 18%, transparent);
 }
 
@@ -1600,14 +1629,6 @@ header[dusk="header"] {
 
 [data-wc-album] [data-wc-row-body] > .wc-message-actions {
     @apply absolute top-1 end-1 z-20;
-}
-
-[data-wc-album] .wc-message-action {
-    background-color: rgb(255 255 255 / 0.9);
-}
-
-.dark [data-wc-album] .wc-message-action {
-    background-color: rgb(39 39 42 / 0.9);
 }
 
 [data-wc-album] .wc-attachment {

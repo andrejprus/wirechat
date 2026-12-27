@@ -31,7 +31,7 @@
 >
 
     <div x-cloak wire:loading.delay.class.remove="invisible" wire:target="loadOlder" class="invisible transition-all duration-300 ">
-        <x-wirechat::loading-spin />
+        <x-wirechat::loading-spin class="wc-chip box-content rounded-full p-1" />
     </div>
 
     @if ($usesHistoryViewport)
@@ -39,12 +39,12 @@
         <div wire:key="history-navigation" x-cloak x-show="$data.canPageWithoutScroll" class="absolute inset-x-0 top-2 flex justify-center gap-2">
             <button type="button" data-wc-history-older x-show="$wire.canLoadOlder" @click="loadOlderWithStableScroll()"
                 x-bind:disabled="loadingOlder || loadingNewer"
-                class="rounded-full bg-zinc-100 px-3 py-1 text-xs text-zinc-700 dark:bg-zinc-800 dark:text-zinc-200">
+                class="wc-chip rounded-full px-3 py-1 text-xs">
                 <x-wirechat::glyph name="up" /> {{ __('wirechat::chats.labels.load_more') }}
             </button>
             <button type="button" data-wc-history-newer x-show="$wire.canLoadNewer" @click="loadNewerIfNeeded()"
                 x-bind:disabled="loadingOlder || loadingNewer"
-                class="rounded-full bg-zinc-100 px-3 py-1 text-xs text-zinc-700 dark:bg-zinc-800 dark:text-zinc-200">
+                class="wc-chip rounded-full px-3 py-1 text-xs">
                 <x-wirechat::glyph name="down" /> {{ __('wirechat::chats.labels.load_more') }}
             </button>
         </div>
@@ -119,7 +119,7 @@
                         x-on:keydown.enter="$dispatch('wc-calendar', { date: $el.dataset.wirechatLocalDate })"
                     @endif
                     style="display: {{ $key === 0 ? 'flex' : 'none' }}"
-                    class="sticky top-2 z-50 mx-auto mt-3 mb-2 flex h-6 w-24 py-3 items-center justify-center rounded-full border border-zinc-200/70 bg-white/85 px-2.5 text-center text-[11px] font-medium leading-none text-zinc-600 wc-shadow backdrop-blur dark:border-zinc-700/70 dark:bg-zinc-800/85 dark:text-zinc-300"
+                    class="wc-chip sticky top-2 z-50 mx-auto mt-3 mb-2 flex h-6 w-24 py-3 items-center justify-center rounded-full px-2.5 text-center text-[11px] font-medium leading-none"
                 >
                     {{ $date }}
                 </div>
@@ -129,7 +129,7 @@
                             <x-wirechat::unread-divider />
                         @endif
                         <button type="button" dusk="service-message" wire:click="jumpToPinned(@js((int) ($service['pinned'] ?? 0)))"
-                            class="max-w-[85%] cursor-pointer truncate rounded-full bg-zinc-100 px-3 py-1 text-xs text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">
+                            class="wc-chip max-w-[85%] cursor-pointer truncate rounded-full px-3 py-1 text-xs">
                             <x-wirechat::glyph name="pin" />
                             {{ $belongsToAuth ? __('wirechat::chat.pins.you_pinned') : __('wirechat::chat.pins.pinned_by', ['name' => $message->sendable?->wirechat_name ?? __('wirechat::chat.labels.user')]) }}
                         </button>
@@ -174,7 +174,7 @@
 
 
                             @if ($forwardedFrom)
-                                <p dusk="forwarded-from" @class(['max-w-full truncate px-2 text-xs text-zinc-500 dark:text-zinc-300', 'text-end' => $belongsToAuth])>
+                                <x-wirechat::wallpaper-chip tag="p" dusk="forwarded-from" @class(['w-fit max-w-full truncate rounded-full px-2.5 py-0.5 text-xs', 'self-end' => $belongsToAuth, 'self-start' => ! $belongsToAuth])>
                                     {{ __('wirechat::chat.actions.forward.from') }}
                                     @if ($forwardedFrom['linked'] && $encryptedId)
                                         <button type="button" dusk="forwarded-author" wire:click="openForwardAuthor(messageToken($event))"
@@ -182,7 +182,7 @@
                                     @else
                                         <span class="font-semibold">{{ $forwardedFrom['name'] ?? __('wirechat::chat.labels.user') }}</span>
                                     @endif
-                                </p>
+                                </x-wirechat::wallpaper-chip>
                             @endif
 
                             {{-- Show parent/reply message --}}
@@ -194,7 +194,7 @@
 
 
 
-                                    <p class="text-xs text-gray-500 dark:text-gray-300 px-2">
+                                    <x-wirechat::wallpaper-chip tag="p" @class(['w-fit rounded-xl px-2.5 py-0.5 text-xs', 'self-end' => $belongsToAuth])>
                                         @if ($parent?->ownedBy($this->auth) && $message?->ownedBy($this->auth))
                                             {{ __('wirechat::chat.labels.you_replied_to_yourself') }}
                                         @elseif ($parent?->ownedBy($this->auth))
@@ -204,7 +204,7 @@
                                         @else
                                             {{ __('wirechat::chat.labels.participant_replied_other_participant', ['sender' => $sender, 'receiver' => $receiver]) }}
                                         @endif
-                                    </p>
+                                    </x-wirechat::wallpaper-chip>
 
 
 
@@ -214,9 +214,9 @@
                                         ' border-l-4 mr-auto ' => !$belongsToAuth,
                                     ])>
                                         @if ($quotesDeleted)
-                                            <p dusk="deleted-quote" class="max-w-fit rounded-full bg-zinc-100 px-3 py-1 text-sm italic text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400">
+                                            <x-wirechat::wallpaper-chip tag="p" dusk="deleted-quote" class="max-w-fit rounded-full px-3 py-1 text-sm italic">
                                                 {{ __('wirechat::chat.actions.delete_message.deleted_quote') }}
-                                            </p>
+                                            </x-wirechat::wallpaper-chip>
                                         @elseif ($quote)
                                             <button type="button" dusk="reply-quote" x-on:click="jumpToQuote($event)"
                                                 data-wc-quote-id="{{ $parent->id }}" data-wc-quote-offset="{{ $quote['offset'] }}" data-wc-quote-text="{{ $quote['text'] }}"
@@ -342,13 +342,13 @@
                                     {{-- -------------------- --}}
                                     @if ($attachment)
                                         @if (!$belongsToAuth && $isGroup)
-                                            <div dusk="message-sender-name" @class([
-                                                'max-w-60 truncate shrink-0 text-xs font-semibold leading-tight text-[var(--primary-600)] dark:text-[var(--primary-300)]',
+                                            <x-wirechat::wallpaper-chip tag="div" dusk="message-sender-name" @class([
+                                                'w-fit max-w-60 truncate shrink-0 self-start rounded-full px-2.5 py-0.5 text-xs font-semibold leading-tight text-[var(--primary-600)] dark:text-[var(--primary-300)]',
                                                 // Hide sender name if the previous message is from the same user
                                                 'hidden' => ! $startsRun,
                                             ])>
                                                 {{ $message->user?->wirechat_name ?? __('wirechat::chat.labels.user') }}
-                                            </div>
+                                            </x-wirechat::wallpaper-chip>
                                         @endif
 
                                         <x-wirechat::attachment-bubble
@@ -438,9 +438,9 @@
 
                                     {{-- A text bubble says it beside its time. --}}
                                     @if ($message->isEdited() && ($isEmoji || ! $message->body))
-                                        <span dusk="message_edited" @class(['text-[11px] text-zinc-500 dark:text-zinc-400', 'ml-auto' => $belongsToAuth])>
+                                        <x-wirechat::wallpaper-chip dusk="message_edited" @class(['w-fit rounded-full px-2 py-0.5 text-[11px]', 'self-end' => $belongsToAuth, 'self-start' => ! $belongsToAuth])>
                                             {{ __('wirechat::chat.labels.edited') }}
-                                        </span>
+                                        </x-wirechat::wallpaper-chip>
                                     @endif
 
                                     @if ($hasReactions && $message->reactions->isNotEmpty())
@@ -474,7 +474,9 @@
 
                                 {{-- A lone emoji has no bubble to hold its status. --}}
                                 @if ($receipt && $isEmoji && ! $attachment)
-                                    <x-wirechat::receipt :state="$receipt" :conversation="$conversation->getKey()" :sent="$message->created_at" class="order-2 self-end" />
+                                    <x-wirechat::wallpaper-chip class="order-2 flex shrink-0 self-end rounded-full p-1">
+                                        <x-wirechat::receipt :state="$receipt" :conversation="$conversation->getKey()" :sent="$message->created_at" />
+                                    </x-wirechat::wallpaper-chip>
                                 @endif
                             </div>
                         </div>
