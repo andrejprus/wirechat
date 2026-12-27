@@ -20,20 +20,20 @@
     <div class="flex items-center justify-between w-full h-full  px-3 mx-auto max-w-7xl ">
         <div class="flex items-center gap-3 w-full h-full ">
 
-            <span x-show="type=='warning'" x-cloak aria-hidden="true" class="wc-toast-mark wc-gradient bg-amber-700">
-                <x-wirechat::glyph name="warning" />
+            <span x-show="type=='warning'" x-cloak aria-hidden="true" class="grid size-7 shrink-0 place-items-center rounded-full bg-yellow-500/15 text-yellow-500">
+                <x-wirechat::glyph name="warning" class="m-0!" />
             </span>
-            <span x-show="type=='info'" x-cloak aria-hidden="true" class="wc-toast-mark wc-gradient bg-primary-600">
-                <x-wirechat::glyph name="info" />
+            <span x-show="type=='info'" x-cloak aria-hidden="true" class="grid size-7 shrink-0 place-items-center rounded-full bg-blue-500/15 text-blue-500">
+                <x-wirechat::glyph name="info" class="m-0!" />
             </span>
-            <span x-show="type=='error'" x-cloak aria-hidden="true" class="wc-toast-mark wc-gradient bg-red-600">
-                <x-wirechat::glyph name="warning" />
+            <span x-show="type=='error'" x-cloak aria-hidden="true" class="grid size-7 shrink-0 place-items-center rounded-full bg-red-500/15 text-red-500">
+                <x-wirechat::glyph name="warning" class="m-0!" />
             </span>
-            <span x-show="type=='danger'" x-cloak aria-hidden="true" class="wc-toast-mark wc-gradient bg-red-600">
-                <x-wirechat::glyph name="warning" />
+            <span x-show="type=='danger'" x-cloak aria-hidden="true" class="grid size-7 shrink-0 place-items-center rounded-full bg-red-500/15 text-red-500">
+                <x-wirechat::glyph name="warning" class="m-0!" />
             </span>
-            <span x-show="type=='success'" x-cloak aria-hidden="true" class="wc-toast-mark wc-gradient bg-emerald-700">
-                <x-wirechat::glyph name="check" />
+            <span x-show="type=='success'" x-cloak aria-hidden="true" class="grid size-7 shrink-0 place-items-center rounded-full bg-green-500/15 text-green-500">
+                <x-wirechat::glyph name="check" class="m-0!" />
             </span>
 
             <p
