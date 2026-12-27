@@ -73,6 +73,8 @@ export function ChatWidget() {
         closeChatWidgetOnEscape(event: KeyboardEvent) {
             const entry = this.$wire.widgetComponents[this.activeWidgetComponent];
             if (!this.show || !entry?.modalAttributes.closeOnEscape || event.defaultPrevented) return;
+            // A native dialog (pins, the photo viewer) takes its own Escape; the chat stays.
+            if (event.target instanceof Element && event.target.closest('dialog')) return;
 
             const params = { id: this.activeWidgetComponent, closing: true };
             const child = this.$refs[this.activeWidgetComponent]?.firstElementChild?.getAttribute('wire:id');
