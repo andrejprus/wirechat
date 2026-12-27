@@ -7,6 +7,7 @@ use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Lottery;
 use Wirechat\Wirechat\Enums\MessageRequestStatus;
 use Wirechat\Wirechat\Events\ReceiptsChanged;
 use Wirechat\Wirechat\Facades\Wirechat;
@@ -203,9 +204,8 @@ class MessageReceipts
             ->whereNotExists($pending));
 
         // Nothing runs on a schedule here: old rows go now and then as new ones arrive.
-        if (random_int(1, 50) === 1) {
-            $reads()->where('participant_id', $participant->getKey())->where('read_at', '<', now()->subDays(30))->delete();
-        }
+        // A lottery, so that a test can hold it still.
+        Lottery::odds(1, 50)->winner(fn () => $reads()->where('participant_id', $participant->getKey())->where('read_at', '<', now()->subDays(30))->delete())->choose();
     }
 
     /**
