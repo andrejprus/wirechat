@@ -1,5 +1,5 @@
-import { component, type Stop } from './alpine';
-import { addLayer } from './layers';
+import { component } from './alpine';
+import { dialogLayer } from './dialog-layer';
 
 interface Reactor {
     name: string;
@@ -16,7 +16,7 @@ interface Wire {
 
 // The full set of reactions and the list of who reacted stand outside the message rows.
 export function wirechatReactions() {
-    let release: Stop | undefined;
+    const layer = dialogLayer();
     let token = '';
     let request = 0;
 
@@ -26,7 +26,7 @@ export function wirechatReactions() {
         loading: false,
 
         destroy() {
-            release?.();
+            layer.release();
         },
         more(event: CustomEvent<{ token: string }>) {
             token = event.detail.token;
@@ -65,21 +65,14 @@ export function wirechatReactions() {
             });
         },
         show(name: string) {
-            // After a message menu closed itself, so focus comes back to its button.
-            setTimeout(() => {
-                const dialog = this.$refs[name] as HTMLDialogElement;
-                if (!dialog.isConnected || dialog.open) return;
-                dialog.showModal();
-                release = addLayer(this.$root, () => this.close());
-            });
+            layer.open(() => this.$refs[name] as HTMLDialogElement, this.$root, () => this.close());
         },
         close() {
             this.$root.querySelectorAll('dialog').forEach((dialog) => dialog.close());
         },
         closed() {
             request++;
-            release?.();
-            release = undefined;
+            layer.release();
         },
         closeOnBackdrop(event: MouseEvent) {
             if (event.target instanceof HTMLDialogElement) this.close();

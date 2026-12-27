@@ -1,5 +1,5 @@
 import { component, onWire, type Stop } from './alpine';
-import { addLayer } from './layers';
+import { dialogLayer } from './dialog-layer';
 
 interface Wire {
     $on(name: string, callback: (detail: { ids?: number[] }) => void): unknown;
@@ -10,7 +10,7 @@ interface Wire {
 // One confirmation per chat: "delete for me", or also for the other person.
 export function wirechatDeleteMessage() {
     let stopListening: Stop | undefined;
-    let release: Stop | undefined;
+    const layer = dialogLayer();
     let message = { id: 0, token: '' };
 
     return component<Wire>()({
@@ -25,7 +25,7 @@ export function wirechatDeleteMessage() {
         },
         destroy() {
             stopListening?.();
-            release?.();
+            layer.release();
         },
         dialog() {
             return this.$refs.dialog as HTMLDialogElement;
@@ -36,19 +36,13 @@ export function wirechatDeleteMessage() {
             message = { id, token };
             this.canDeleteForEveryone = everyone;
             this.forEveryone = false;
-            // After the menu closed itself, so focus comes back to its button.
-            setTimeout(() => {
-                if (!this.$el.isConnected || this.dialog().open) return;
-                this.dialog().showModal();
-                release = addLayer(this.$el, () => this.close());
-            });
+            layer.open(() => this.dialog(), this.$el, () => this.close());
         },
         close() {
             if (this.dialog().open) this.dialog().close();
         },
         closed() {
-            release?.();
-            release = undefined;
+            layer.release();
         },
         closeOnBackdrop(event: MouseEvent) {
             if (event.target === this.dialog()) this.close();

@@ -1,5 +1,5 @@
 import { component, onWire, type Stop } from './alpine';
-import { addLayer } from './layers';
+import { dialogLayer } from './dialog-layer';
 import { characters } from './quote-selection';
 
 interface Wire {
@@ -11,7 +11,7 @@ interface Wire {
 // shown once more to select the part to quote in.
 export function wirechatQuote() {
     let stopListening: Stop | undefined;
-    let release: Stop | undefined;
+    const layer = dialogLayer();
     let message = { id: 0, token: '' };
 
     return component<Wire>()({
@@ -24,7 +24,7 @@ export function wirechatQuote() {
         },
         destroy() {
             stopListening?.();
-            release?.();
+            layer.release();
         },
         dialog() {
             return this.$refs.dialog as HTMLDialogElement;
@@ -36,13 +36,9 @@ export function wirechatQuote() {
             const { id, token, text } = event.detail;
             message = { id, token };
             this.selected = false;
-            // After the menu closed itself, so focus comes back to its button.
-            setTimeout(() => {
-                if (!this.$el.isConnected || this.dialog().open) return;
+            layer.open(() => this.dialog(), this.$el, () => this.close(), () => {
                 this.field().value = text;
                 this.field().setSelectionRange(0, 0);
-                this.dialog().showModal();
-                release = addLayer(this.$el, () => this.close());
             });
         },
         readSelection() {
@@ -53,8 +49,7 @@ export function wirechatQuote() {
             if (this.dialog().open) this.dialog().close();
         },
         closed() {
-            release?.();
-            release = undefined;
+            layer.release();
         },
         closeOnBackdrop(event: MouseEvent) {
             if (event.target === this.dialog()) this.close();

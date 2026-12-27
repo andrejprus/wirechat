@@ -1,5 +1,5 @@
-import { component, type Stop } from './alpine';
-import { addLayer } from './layers';
+import { component } from './alpine';
+import { dialogLayer } from './dialog-layer';
 
 interface Wire {
     pinMessage(token: string, forAll: boolean): Promise<void>;
@@ -9,14 +9,14 @@ interface Wire {
 
 // The pinned bar under the header: the newest pin first, each tap shows an older one.
 export function wirechatPins() {
-    let release: Stop | undefined;
+    const layer = dialogLayer();
     let token = '';
 
     return component<Wire>()({
         forBoth: true,
 
         destroy() {
-            release?.();
+            layer.release();
         },
         open(button: HTMLElement) {
             this.close();
@@ -43,20 +43,13 @@ export function wirechatPins() {
             void this.$wire.unpinAllMessages();
         },
         show(name: string) {
-            // After a message menu closed itself, so focus comes back to its button.
-            setTimeout(() => {
-                const dialog = this.$refs[name] as HTMLDialogElement;
-                if (!dialog.isConnected || dialog.open) return;
-                dialog.showModal();
-                release = addLayer(this.$root, () => this.close());
-            });
+            layer.open(() => this.$refs[name] as HTMLDialogElement, this.$root, () => this.close());
         },
         close() {
             this.$root.querySelectorAll('dialog').forEach((dialog) => dialog.close());
         },
         closed() {
-            release?.();
-            release = undefined;
+            layer.release();
         },
         closeOnBackdrop(event: MouseEvent) {
             if (event.target instanceof HTMLDialogElement) this.close();
