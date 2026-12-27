@@ -3,6 +3,7 @@
 namespace Wirechat\Wirechat\Livewire\Chat;
 
 use Livewire\Attributes\Locked;
+use Wirechat\Wirechat\Livewire\Attributes\FlatInput;
 use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
 use Wirechat\Wirechat\Livewire\Concerns\ModalComponent;
 use Wirechat\Wirechat\Livewire\Concerns\ReauthorizesDialog;
@@ -26,6 +27,7 @@ class SharedMedia extends ModalComponent
     public Conversation $conversation;
 
     /** The tab to open first. Only chooses what is shown. */
+    #[FlatInput]
     public ?string $tab = null;
 
     /** Back discards the window: it is opened again on the tab asked for then, with fresh lists. */

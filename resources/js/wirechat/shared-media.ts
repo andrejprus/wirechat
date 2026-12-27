@@ -33,6 +33,8 @@ export function wirechatSharedMedia() {
     let observer: IntersectionObserver | undefined;
     let timer: number | undefined;
     let stop: Stop | undefined;
+    let failedBefore: number | undefined;
+    let scrolled: [Element, number][] = [];
 
     return component()({
         tab: 'media',
@@ -47,10 +49,14 @@ export function wirechatSharedMedia() {
             observer = new IntersectionObserver((entries) => {
                 if (entries.some((entry) => entry.isIntersecting)) this.loadMore();
             });
-            stop = onRemoved(this.$root, (ids) => {
-                this.items = this.items.filter((item) => !ids.includes(item.id));
-                if (this.$root.dataset.summary) void this.recount();
-            });
+            stop = onRemoved(this.$root, (ids) => void this.drop(ids));
+            // The drawer's dialogs share their scrolling boxes: the window starts at its
+            // top, and the panel under it is found again where it was left.
+            for (let box = this.$root.parentElement; box && this.$root.dataset.summary; box = box.parentElement) {
+                if (box.scrollTop) scrolled.push([box, box.scrollTop]);
+                box.scrollTop = 0;
+                if (box.hasAttribute('data-modal-type')) break;
+            }
             this.watchEnd();
             void this.start();
         },
@@ -60,6 +66,33 @@ export function wirechatSharedMedia() {
             stop?.();
             results.stop();
             totals.stop();
+            const places = scrolled;
+            scrolled = [];
+            // The panel under it is shown a few frames later, and cannot be scrolled until then.
+            const restore = (frames: number) => requestAnimationFrame(() => {
+                const short = places.filter(([box, top]) => { box.scrollTop = top; return box.scrollTop < top - 1; });
+                if (short.length && frames) restore(frames - 1);
+            });
+            restore(60);
+        },
+        async drop(ids: number[]) {
+            this.items = this.items.filter((item) => !ids.includes(item.id));
+            if (!this.$root.dataset.summary || !await this.recount() || this.counts?.[this.tab]) return;
+            // The last one of this kind went, and its tab with it.
+            const next = Object.keys(this.counts ?? {}).find((kind) => this.counts?.[kind]);
+            if (next) this.select(next);
+        },
+        // Scrolls the row of tabs only: scrollIntoView would move the drawer too.
+        revealTab() {
+            this.$nextTick(() => requestAnimationFrame(() => {
+                const tab = this.$root.querySelector<HTMLElement>(`[role=tab][data-kind="${this.tab}"]`);
+                const list = tab?.parentElement;
+                if (!tab || !list) return;
+                const at = tab.getBoundingClientRect();
+                const box = list.getBoundingClientRect();
+                if (at.left < box.left) list.scrollLeft += at.left - box.left;
+                else if (at.right > box.right) list.scrollLeft += at.right - box.right;
+            }));
         },
         // A published copy of the old list has no counts and starts at once.
         async start() {
@@ -69,7 +102,9 @@ export function wirechatSharedMedia() {
             const asked = this.$root.dataset.tab;
             const first = [...this.$root.querySelectorAll<HTMLElement>('[role=tab]')].map((tab) => tab.dataset.kind!);
             this.tab = [asked, ...first].find((kind) => kind && this.counts?.[kind]) ?? this.tab;
-            if (total(this.counts)) void this.load();
+            if (!total(this.counts)) return;
+            this.revealTab();
+            void this.load();
         },
         async recount(): Promise<boolean> {
             const signal = totals.next();
@@ -110,6 +145,7 @@ export function wirechatSharedMedia() {
             this.q = '';
             this.items = [];
             this.more = false;
+            this.revealTab();
             void this.load();
         },
         // The arrows move between the tabs that are shown, the other way right to left.
@@ -123,12 +159,13 @@ export function wirechatSharedMedia() {
             if (at < 0 || to === null) return;
             event.preventDefault();
             const next = tabs[(to + tabs.length) % tabs.length]!;
-            next.focus();
-            next.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+            next.focus({ preventScroll: true });
             this.select(next.dataset.kind!);
         },
         typed() {
             clearTimeout(timer);
+            // The pages of the old name must not be continued.
+            this.more = false;
             timer = window.setTimeout(() => void this.load(), 300);
         },
         async load(before?: number) {
@@ -142,7 +179,11 @@ export function wirechatSharedMedia() {
                 this.loading = false;
                 this.watchEnd();
             } catch {
-                if (!signal.aborted) Object.assign(this, { failed: true, loading: false });
+                if (signal.aborted) return;
+                failedBefore = before;
+                // A first page that failed leaves nothing of the previous list behind.
+                if (!before) Object.assign(this, { items: [], more: false });
+                Object.assign(this, { failed: true, loading: false });
             }
         },
         loadMore() {
@@ -151,7 +192,7 @@ export function wirechatSharedMedia() {
         },
         retry() {
             if (this.$root.dataset.summary && !this.counts) void this.start();
-            else void this.load(this.more ? this.items[this.items.length - 1]?.id : undefined);
+            else void this.load(failedBefore);
         },
         get months(): { month: string; items: Found[] }[] {
             const months: { month: string; items: Found[] }[] = [];
