@@ -64,7 +64,6 @@ use Wirechat\Wirechat\Models\Message;
 use Wirechat\Wirechat\Models\MessageRequest;
 use Wirechat\Wirechat\Models\Participant;
 use Wirechat\Wirechat\Queries\MessageHistory;
-use Wirechat\Wirechat\Queries\UnreadMessages;
 use Wirechat\Wirechat\Services\MessageForwarder;
 use Wirechat\Wirechat\Services\Privacy;
 use Wirechat\Wirechat\Support\Access;
@@ -162,9 +161,14 @@ class Chat extends Component
     #[Locked]
     public ?int $pendingReadId = null;
 
-    /** The first message that was unread when this visit opened; its divider stays there. */
+    /**
+     * What was unread when the chat was opened: written by others after the first
+     * time and until the second. An empty first time means nothing was ever read.
+     *
+     * @var array{string, string}|null
+     */
     #[Locked]
-    public ?int $unreadFrom = null;
+    public ?array $unreadSpan = null;
 
     /** Unread messages of others while the reader is away from the latest one. */
     #[Locked]
@@ -2359,7 +2363,7 @@ class Chat extends Component
             $this->totalMessageCount ??= $history->visibleCount();
         }
         // Read before opening marks the chat read.
-        $this->unreadFrom = $this->firstUnreadId();
+        $this->unreadSpan = $this->unreadSpan();
         $this->finalizeConversationState();
         $this->readAccessChecked = true;
         $this->loadLatestWindow();
@@ -2368,18 +2372,17 @@ class Chat extends Component
         $this->totalMessageCount ??= $history->visibleCount($this->recentAuthorIds());
     }
 
-    private function firstUnreadId(): ?int
+    /** @return array{string, string}|null */
+    private function unreadSpan(): ?array
     {
-        $read = $this->authParticipant?->conversation_read_at;
-        if (! $this->auth instanceof Model || ! $this->authParticipant
-            || ($read !== null && $this->conversation->updated_at !== null && $read->gt($this->conversation->updated_at))) {
+        if (! $this->authParticipant) {
             return null;
         }
 
-        $id = (new UnreadMessages($this->auth))->inConversation($this->conversation)
-            ?->orderBy('created_at')->orderBy('id')->value('id');
-
-        return $id === null ? null : (int) $id;
+        return [
+            (string) $this->authParticipant->conversation_read_at?->format('Y-m-d H:i:s.u'),
+            now()->format('Y-m-d H:i:s.u'),
+        ];
     }
 
     private function initializeConversation($conversation)

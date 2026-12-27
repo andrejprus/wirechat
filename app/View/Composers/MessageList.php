@@ -85,6 +85,8 @@ class MessageList extends Composer
             return MessageReceipts::state($mark, $message->created_at);
         };
 
+        $firstUnread = $this->firstUnread($component, $data['loadedMessages'] ?? []);
+
         foreach ($data['loadedMessages'] ?? [] as $date => $messageGroup) {
             $rows[$date] = [];
 
@@ -99,7 +101,7 @@ class MessageList extends Composer
                         $parents[$row['parent']->id] = $row['parent'];
                     }
                     $row['startsRun'] = $key === $first;
-                    $row['startsUnread'] = $message->getKey() === $component->unreadFrom;
+                    $row['startsUnread'] = $message->getKey() === $firstUnread;
                     $row['receipt'] = $receipts && $row['belongsToAuth'] ? $receipt($message) : null;
                     $revision = $scope === null ? null : $this->revision($scope, $date, $row);
                     $rows[$date][] = $row + [
@@ -130,6 +132,37 @@ class MessageList extends Composer
             'usesHistoryViewport' => $usesHistoryViewport,
             'replyPhotos' => ReplyPreview::images($parents, $conversation, $panel),
         ];
+    }
+
+    /**
+     * The first message of the loaded window that was unread on opening. None while
+     * an older, not yet loaded one could also have been unread. Asks no query.
+     */
+    private function firstUnread(Chat $component, iterable $days): int|string|null
+    {
+        if ($component->unreadSpan === null) {
+            return null;
+        }
+
+        [$since, $until] = $component->unreadSpan;
+        $oldest = true;
+
+        foreach ($days as $messages) {
+            foreach ($messages as $message) {
+                $sent = (string) $message->created_at?->format('Y-m-d H:i:s.u');
+
+                if ($oldest && $component->canLoadOlder && ($since === '' || $sent > $since)) {
+                    return null;
+                }
+                $oldest = false;
+
+                if ($sent > $since && $sent <= $until && ! $message->belongsToAuth()) {
+                    return $message->getKey();
+                }
+            }
+        }
+
+        return null;
     }
 
     /**
