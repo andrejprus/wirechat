@@ -1,0 +1,41 @@
+<?php
+
+// The interests of the profile form, in the order of app/data/interests.php.
+return [
+    'categories' => [
+        'sport' => 'Sport',
+        'health' => 'Salute e fitness',
+        'outdoors' => 'Vita all’aria aperta',
+        'games' => 'Giochi',
+        'music' => 'Musica e ballo',
+        'screen' => 'Cinema e TV',
+        'books' => 'Libri e scrittura',
+        'arts' => 'Arte e artigianato',
+        'food' => 'Cibo e bevande',
+        'travel' => 'Viaggi',
+        'nature' => 'Natura e animali',
+        'science' => 'Scienza',
+        'tech' => 'Tecnologia',
+        'vehicles' => 'Veicoli',
+        'business' => 'Affari',
+        'home' => 'Casa e comunità',
+    ],
+    'names' => [
+        'sport' => ['Sport', 'Calcio', 'Pallacanestro', 'Pallavolo', 'Tennis', 'Tennis da tavolo', 'Badminton', 'Hockey su ghiaccio', 'Baseball', 'Rugby', 'Golf', 'Nuoto', 'Corsa', 'Ciclismo', 'Pugilato', 'Arti marziali', 'Ginnastica', 'Pallamano'],
+        'health' => ['Fitness', 'Sollevamento pesi', 'Yoga', 'Pilates', 'Meditazione', 'Camminate', 'Maratona', 'Triathlon', 'Aerobica', 'Stretching', 'Alimentazione sana', 'Nutrizione', 'Medicina', 'Psicologia', 'Massaggi', 'Sauna', 'Primo soccorso', 'Consapevolezza'],
+        'outdoors' => ['Escursionismo', 'Campeggio', 'Arrampicata', 'Alpinismo', 'Pesca', 'Tiro con l’arco', 'Sci', 'Snowboard', 'Pattinaggio su ghiaccio', 'Skateboard', 'Surf', 'Immersioni', 'Vela', 'Canottaggio', 'Kayak', 'Equitazione', 'Paracadutismo', 'Orientamento'],
+        'games' => ['Videogiochi', 'Scacchi', 'Giochi da tavolo', 'Giochi di carte', 'Rompicapi', 'Freccette', 'Biliardo', 'Bowling', 'Giochi rétro', 'Sport elettronici', 'Giochi di ruolo', 'Giochi di parole', 'Quiz', 'Mahjong', 'Go', 'Poker', 'Escape room', 'Sudoku'],
+        'music' => ['Musica', 'Ballo', 'Canto', 'Chitarra', 'Pianoforte', 'Batteria', 'Violino', 'Tromba', 'Jazz', 'Musica classica', 'Rock', 'Musica pop', 'Musica elettronica', 'Hip hop', 'Musica popolare', 'Opera lirica', 'Concerti', 'Fare il DJ'],
+        'screen' => ['Cinema', 'Serie TV', 'Documentari', 'Animazione', 'Anime', 'Commedie', 'Horror', 'Fantascienza', 'Fantasy', 'Gialli', 'Film romantici', 'Supereroi', 'Western', 'Teatro', 'Stand-up comedy', 'Fare film', 'Videoblog', 'Streaming'],
+        'books' => ['Libri', 'Scrittura', 'Poesia', 'Romanzi', 'Racconti', 'Fumetti', 'Manga', 'Biografie', 'Audiolibri', 'Giornalismo', 'Blog', 'Calligrafia', 'Lingue', 'Letteratura', 'Biblioteche', 'Mitologia', 'Filosofia', 'Dibattiti'],
+        'arts' => ['Arte', 'Disegno', 'Pittura', 'Fotografia', 'Scultura', 'Ceramica', 'Lavoro a maglia', 'Cucito', 'Ricamo', 'Origami', 'Falegnameria', 'Creazione di gioielli', 'Creazione di candele', 'Musei', 'Moda', 'Trucco', 'Architettura', 'Grafica'],
+        'food' => ['Cucina', 'Pasticceria', 'Dolci', 'Pizza', 'Sushi', 'Cucina italiana', 'Cucina asiatica', 'Cucina messicana', 'Grigliate', 'Cucina vegetariana', 'Cucina vegana', 'Caffè', 'Tè', 'Vino', 'Birra artigianale', 'Cocktail', 'Cioccolato', 'Ristoranti'],
+        'travel' => ['Viaggi', 'Viaggi zaino in spalla', 'Viaggi su strada', 'Spiagge', 'Montagna', 'Weekend in città', 'Crociere', 'Viaggi in treno', 'Castelli', 'Isole', 'Visite turistiche', 'Caravan', 'Festival', 'Shopping', 'Cultura locale', 'Vita notturna', 'Picnic', 'Parchi di divertimento'],
+        'nature' => ['Natura', 'Animali', 'Cani', 'Gatti', 'Cavalli', 'Birdwatching', 'Acquari', 'Fauna selvatica', 'Benessere animale', 'Apicoltura', 'Giardinaggio', 'Piante d’appartamento', 'Fiori', 'Raccolta di funghi', 'Foreste', 'Ecologia', 'Riciclo', 'Agricoltura'],
+        'science' => ['Scienza', 'Storia', 'Astronomia', 'Spazio', 'Fisica', 'Chimica', 'Biologia', 'Matematica', 'Geografia', 'Geologia', 'Paleontologia', 'Archeologia', 'Politica', 'Economia', 'Sociologia', 'Diritto', 'Istruzione', 'Meteorologia'],
+        'tech' => ['Tecnologia', 'Programmazione', 'Intelligenza artificiale', 'Robotica', 'Sviluppo web', 'App per cellulari', 'Sicurezza informatica', 'Open source', 'Elettronica', 'Stampa 3D', 'Droni', 'Realtà virtuale', 'Computer', 'Scienza dei dati', 'Sviluppo di videogiochi', 'Gadget', 'Criptovalute', 'Radioamatori'],
+        'vehicles' => ['Auto', 'Auto d’epoca', 'Auto elettriche', 'Motociclette', 'Sport motoristici', 'Biciclette', 'Monopattini', 'Aviazione', 'Treni', 'Navi', 'Riparazione auto', 'Fuoristrada'],
+        'business' => ['Affari', 'Start-up', 'Investimenti', 'Finanza personale', 'Marketing', 'Networking', 'Leadership', 'Immobiliare', 'Commercio elettronico', 'Produttività', 'Parlare in pubblico', 'Gestione dei progetti'],
+        'home' => ['Ristrutturazioni', 'Fai da te', 'Collezionismo', 'Numismatica', 'Filatelia', 'Antiquariato', 'Volontariato', 'Beneficenza', 'Famiglia', 'Genitorialità', 'Religione', 'Spiritualità', 'Astrologia', 'Giochi di prestigio', 'LEGO', 'Modellismo', 'Organizzare feste'],
+    ],
+];

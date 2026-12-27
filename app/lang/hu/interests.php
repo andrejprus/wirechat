@@ -1,0 +1,41 @@
+<?php
+
+// The interests of the profile form, in the order of app/data/interests.php.
+return [
+    'categories' => [
+        'sport' => 'Sport',
+        'health' => 'Egészség és fitnesz',
+        'outdoors' => 'Szabadtéri programok',
+        'games' => 'Játékok',
+        'music' => 'Zene és tánc',
+        'screen' => 'Film és tévé',
+        'books' => 'Könyvek és írás',
+        'arts' => 'Művészet és kézművesség',
+        'food' => 'Ételek és italok',
+        'travel' => 'Utazás',
+        'nature' => 'Természet és állatok',
+        'science' => 'Tudomány',
+        'tech' => 'Technológia',
+        'vehicles' => 'Járművek',
+        'business' => 'Üzlet',
+        'home' => 'Otthon és közösség',
+    ],
+    'names' => [
+        'sport' => ['Sport', 'Futball', 'Kosárlabda', 'Röplabda', 'Tenisz', 'Asztalitenisz', 'Tollaslabda', 'Jégkorong', 'Baseball', 'Rögbi', 'Golf', 'Úszás', 'Futás', 'Kerékpározás', 'Ökölvívás', 'Harcművészetek', 'Torna', 'Kézilabda'],
+        'health' => ['Fitnesz', 'Súlyemelés', 'Jóga', 'Pilates', 'Meditáció', 'Gyaloglás', 'Maraton', 'Triatlon', 'Aerobik', 'Nyújtás', 'Egészséges táplálkozás', 'Táplálkozástudomány', 'Orvostudomány', 'Pszichológia', 'Masszázs', 'Szauna', 'Elsősegély', 'Tudatos jelenlét'],
+        'outdoors' => ['Túrázás', 'Kempingezés', 'Sziklamászás', 'Hegymászás', 'Horgászat', 'Íjászat', 'Síelés', 'Snowboard', 'Korcsolyázás', 'Gördeszkázás', 'Szörfözés', 'Búvárkodás', 'Vitorlázás', 'Evezés', 'Kajakozás', 'Lovaglás', 'Ejtőernyőzés', 'Tájfutás'],
+        'games' => ['Videojátékok', 'Sakk', 'Társasjátékok', 'Kártyajátékok', 'Fejtörők', 'Darts', 'Biliárd', 'Bowling', 'Retró játékok', 'E-sport', 'Szerepjátékok', 'Szójátékok', 'Kvízek', 'Madzsong', 'Go', 'Póker', 'Szabadulószobák', 'Szudoku'],
+        'music' => ['Zene', 'Tánc', 'Éneklés', 'Gitár', 'Zongora', 'Dobolás', 'Hegedű', 'Trombita', 'Dzsessz', 'Komolyzene', 'Rock', 'Popzene', 'Elektronikus zene', 'Hiphop', 'Népzene', 'Opera', 'Koncertek', 'DJ-zés'],
+        'screen' => ['Mozi', 'Sorozatok', 'Dokumentumfilmek', 'Animáció', 'Anime', 'Vígjátékok', 'Horror', 'Sci-fi', 'Fantasy', 'Krimik', 'Romantika', 'Szuperhősök', 'Westernek', 'Színház', 'Stand-up', 'Filmkészítés', 'Videóblogolás', 'Streaming'],
+        'books' => ['Könyvek', 'Írás', 'Költészet', 'Regények', 'Novellák', 'Képregények', 'Manga', 'Életrajzok', 'Hangoskönyvek', 'Újságírás', 'Blogolás', 'Kalligráfia', 'Nyelvek', 'Irodalom', 'Könyvtárak', 'Mitológia', 'Filozófia', 'Vitázás'],
+        'arts' => ['Művészet', 'Rajzolás', 'Festészet', 'Fotózás', 'Szobrászat', 'Fazekasság', 'Kötés', 'Varrás', 'Hímzés', 'Origami', 'Famegmunkálás', 'Ékszerkészítés', 'Gyertyaöntés', 'Múzeumok', 'Divat', 'Smink', 'Építészet', 'Grafikai tervezés'],
+        'food' => ['Főzés', 'Sütés', 'Desszertek', 'Pizza', 'Szusi', 'Olasz konyha', 'Ázsiai konyha', 'Mexikói konyha', 'Grillezés', 'Vegetáriánus ételek', 'Vegán ételek', 'Kávé', 'Tea', 'Bor', 'Kézműves sör', 'Koktélok', 'Csokoládé', 'Éttermek'],
+        'travel' => ['Utazás', 'Hátizsákos utazás', 'Autós túrák', 'Tengerpartok', 'Hegyek', 'Városlátogatás', 'Hajóutak', 'Vonatos utazás', 'Várak', 'Szigetek', 'Látnivalók', 'Lakókocsizás', 'Fesztiválok', 'Vásárlás', 'Helyi kultúra', 'Éjszakai élet', 'Piknikek', 'Vidámparkok'],
+        'nature' => ['Természet', 'Háziállatok', 'Kutyák', 'Macskák', 'Lovak', 'Madárles', 'Akváriumok', 'Vadvilág', 'Állatvédelem', 'Méhészet', 'Kertészkedés', 'Szobanövények', 'Virágok', 'Gombászás', 'Erdők', 'Ökológia', 'Újrahasznosítás', 'Gazdálkodás'],
+        'science' => ['Tudomány', 'Történelem', 'Csillagászat', 'Világűr', 'Fizika', 'Kémia', 'Biológia', 'Matematika', 'Földrajz', 'Geológia', 'Őslénytan', 'Régészet', 'Politika', 'Közgazdaságtan', 'Szociológia', 'Jog', 'Oktatás', 'Meteorológia'],
+        'tech' => ['Technológia', 'Programozás', 'Mesterséges intelligencia', 'Robotika', 'Webfejlesztés', 'Mobilalkalmazások', 'Kiberbiztonság', 'Nyílt forráskód', 'Elektronika', '3D-nyomtatás', 'Drónok', 'Virtuális valóság', 'Számítógépek', 'Adattudomány', 'Játékfejlesztés', 'Kütyük', 'Kriptovaluták', 'Rádióamatőrködés'],
+        'vehicles' => ['Autók', 'Veteránautók', 'Elektromos autók', 'Motorkerékpárok', 'Autósport', 'Kerékpárok', 'Rollerek', 'Repülés', 'Vonatok', 'Hajók', 'Autószerelés', 'Terepjárózás'],
+        'business' => ['Üzlet', 'Startupok', 'Befektetés', 'Személyes pénzügyek', 'Marketing', 'Kapcsolatépítés', 'Vezetés', 'Ingatlan', 'E-kereskedelem', 'Hatékonyság', 'Nyilvános beszéd', 'Projektmenedzsment'],
+        'home' => ['Lakásfelújítás', 'Barkácsolás', 'Gyűjtögetés', 'Éremgyűjtés', 'Bélyeggyűjtés', 'Régiségek', 'Önkéntesség', 'Jótékonyság', 'Család', 'Gyereknevelés', 'Vallás', 'Spiritualitás', 'Asztrológia', 'Bűvésztrükkök', 'LEGO', 'Makettezés', 'Bulitervezés'],
+    ],
+];

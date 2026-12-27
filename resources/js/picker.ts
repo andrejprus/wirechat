@@ -7,6 +7,7 @@ interface Option {
     group?: string;
     flag?: string;
     icon?: string;
+    emoji?: string;
 }
 
 interface Wire {
@@ -49,6 +50,8 @@ export function rank(query: string, value: string, label: string, note: string):
 /** A combobox over a list that the server sends once, when it is first needed. */
 export function appPicker() {
     let options: Option[] | null = null;
+    // The emoji of the stored names, resolved by the page.
+    let emojis: Map<string, string> | null = null;
     let loaded = '';
     // The list is read many times while it is drawn. It is filtered once.
     let found: { key: string; options: Option[] } | null = null;
@@ -117,6 +120,14 @@ export function appPicker() {
 
         iconHref(icon: string): string {
             return icon ? `#${this.$root.dataset.icons}${icon}` : '';
+        },
+
+        /** The emoji of a chip. An own word gets the common one. */
+        emoji(tag: string): string {
+            const name = tag.toLowerCase();
+            emojis ??= new Map(Object.entries<string>(JSON.parse(this.$root.dataset.emoji || '{}')));
+            const listed = this.revision ? options?.find(option => option.value.toLowerCase() === name)?.emoji : undefined;
+            return listed ?? emojis.get(name) ?? '🏷️';
         },
 
         optionId(index: number): string {

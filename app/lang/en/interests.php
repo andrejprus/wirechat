@@ -1,0 +1,41 @@
+<?php
+
+// The interests of the profile form, in the order of app/data/interests.php.
+return [
+    'categories' => [
+        'sport' => 'Sports',
+        'health' => 'Health and fitness',
+        'outdoors' => 'Outdoors',
+        'games' => 'Games',
+        'music' => 'Music and dance',
+        'screen' => 'Film and TV',
+        'books' => 'Books and writing',
+        'arts' => 'Arts and crafts',
+        'food' => 'Food and drink',
+        'travel' => 'Travel',
+        'nature' => 'Nature and animals',
+        'science' => 'Science',
+        'tech' => 'Technology',
+        'vehicles' => 'Vehicles',
+        'business' => 'Business',
+        'home' => 'Home and community',
+    ],
+    'names' => [
+        'sport' => ['Sports', 'Football', 'Basketball', 'Volleyball', 'Tennis', 'Table tennis', 'Badminton', 'Ice hockey', 'Baseball', 'Rugby', 'Golf', 'Swimming', 'Running', 'Cycling', 'Boxing', 'Martial arts', 'Gymnastics', 'Handball'],
+        'health' => ['Fitness', 'Weightlifting', 'Yoga', 'Pilates', 'Meditation', 'Walking', 'Marathon', 'Triathlon', 'Aerobics', 'Stretching', 'Healthy eating', 'Nutrition', 'Medicine', 'Psychology', 'Massage', 'Sauna', 'First aid', 'Mindfulness'],
+        'outdoors' => ['Hiking', 'Camping', 'Climbing', 'Mountaineering', 'Fishing', 'Archery', 'Skiing', 'Snowboarding', 'Ice skating', 'Skateboarding', 'Surfing', 'Diving', 'Sailing', 'Rowing', 'Kayaking', 'Horse riding', 'Skydiving', 'Orienteering'],
+        'games' => ['Gaming', 'Chess', 'Board games', 'Card games', 'Puzzles', 'Darts', 'Billiards', 'Bowling', 'Retro games', 'Esports', 'Role-playing games', 'Word games', 'Quizzes', 'Mahjong', 'Go', 'Poker', 'Escape rooms', 'Sudoku'],
+        'music' => ['Music', 'Dancing', 'Singing', 'Guitar', 'Piano', 'Drums', 'Violin', 'Trumpet', 'Jazz', 'Classical music', 'Rock', 'Pop music', 'Electronic music', 'Hip-hop', 'Folk music', 'Opera', 'Concerts', 'DJing'],
+        'screen' => ['Cinema', 'TV series', 'Documentaries', 'Animation', 'Anime', 'Comedy', 'Horror', 'Science fiction', 'Fantasy', 'Detective stories', 'Romance', 'Superheroes', 'Westerns', 'Theatre', 'Stand-up comedy', 'Filmmaking', 'Vlogging', 'Streaming'],
+        'books' => ['Books', 'Writing', 'Poetry', 'Novels', 'Short stories', 'Comics', 'Manga', 'Biographies', 'Audiobooks', 'Journalism', 'Blogging', 'Calligraphy', 'Languages', 'Literature', 'Libraries', 'Mythology', 'Philosophy', 'Debating'],
+        'arts' => ['Art', 'Drawing', 'Painting', 'Photography', 'Sculpture', 'Pottery', 'Knitting', 'Sewing', 'Embroidery', 'Origami', 'Woodworking', 'Jewellery making', 'Candle making', 'Museums', 'Fashion', 'Makeup', 'Architecture', 'Graphic design'],
+        'food' => ['Cooking', 'Baking', 'Desserts', 'Pizza', 'Sushi', 'Italian cuisine', 'Asian cuisine', 'Mexican cuisine', 'Barbecue', 'Vegetarian food', 'Vegan food', 'Coffee', 'Tea', 'Wine', 'Craft beer', 'Cocktails', 'Chocolate', 'Restaurants'],
+        'travel' => ['Travel', 'Backpacking', 'Road trips', 'Beaches', 'Mountains', 'City breaks', 'Cruises', 'Train travel', 'Castles', 'Islands', 'Sightseeing', 'Caravanning', 'Festivals', 'Shopping', 'Local culture', 'Nightlife', 'Picnics', 'Amusement parks'],
+        'nature' => ['Nature', 'Pets', 'Dogs', 'Cats', 'Horses', 'Birdwatching', 'Aquariums', 'Wildlife', 'Animal welfare', 'Beekeeping', 'Gardening', 'Houseplants', 'Flowers', 'Mushroom picking', 'Forests', 'Ecology', 'Recycling', 'Farming'],
+        'science' => ['Science', 'History', 'Astronomy', 'Space', 'Physics', 'Chemistry', 'Biology', 'Mathematics', 'Geography', 'Geology', 'Palaeontology', 'Archaeology', 'Politics', 'Economics', 'Sociology', 'Law', 'Education', 'Meteorology'],
+        'tech' => ['Technology', 'Programming', 'Artificial intelligence', 'Robotics', 'Web development', 'Mobile apps', 'Cybersecurity', 'Open source', 'Electronics', '3D printing', 'Drones', 'Virtual reality', 'Computers', 'Data science', 'Game development', 'Gadgets', 'Cryptocurrency', 'Amateur radio'],
+        'vehicles' => ['Cars', 'Classic cars', 'Electric cars', 'Motorcycles', 'Motorsport', 'Bicycles', 'Scooters', 'Aviation', 'Trains', 'Ships', 'Car repair', 'Off-roading'],
+        'business' => ['Business', 'Startups', 'Investing', 'Personal finance', 'Marketing', 'Networking', 'Leadership', 'Real estate', 'E-commerce', 'Productivity', 'Public speaking', 'Project management'],
+        'home' => ['Home improvement', 'DIY', 'Collecting', 'Coin collecting', 'Stamp collecting', 'Antiques', 'Volunteering', 'Charity', 'Family', 'Parenting', 'Religion', 'Spirituality', 'Astrology', 'Magic tricks', 'LEGO', 'Model building', 'Party planning'],
+    ],
+];

@@ -1,0 +1,41 @@
+<?php
+
+// The interests of the profile form, in the order of app/data/interests.php.
+return [
+    'categories' => [
+        'sport' => 'Šport',
+        'health' => 'Zdravie a fitnes',
+        'outdoors' => 'Pobyt vonku',
+        'games' => 'Hry',
+        'music' => 'Hudba a tanec',
+        'screen' => 'Film a TV',
+        'books' => 'Knihy a písanie',
+        'arts' => 'Umenie a remeslá',
+        'food' => 'Jedlo a nápoje',
+        'travel' => 'Cestovanie',
+        'nature' => 'Príroda a zvieratá',
+        'science' => 'Veda',
+        'tech' => 'Technológie',
+        'vehicles' => 'Vozidlá',
+        'business' => 'Biznis',
+        'home' => 'Domov a spoločnosť',
+    ],
+    'names' => [
+        'sport' => ['Šport', 'Futbal', 'Basketbal', 'Volejbal', 'Tenis', 'Stolný tenis', 'Bedminton', 'Ľadový hokej', 'Bejzbal', 'Rugby', 'Golf', 'Plávanie', 'Beh', 'Cyklistika', 'Box', 'Bojové umenia', 'Gymnastika', 'Hádzaná'],
+        'health' => ['Fitnes', 'Vzpieranie', 'Joga', 'Pilates', 'Meditácia', 'Chôdza', 'Maratón', 'Triatlon', 'Aerobik', 'Strečing', 'Zdravá strava', 'Výživa', 'Medicína', 'Psychológia', 'Masáže', 'Sauna', 'Prvá pomoc', 'Všímavosť'],
+        'outdoors' => ['Turistika', 'Kempovanie', 'Lezenie', 'Horolezectvo', 'Rybárčenie', 'Lukostreľba', 'Lyžovanie', 'Snoubording', 'Korčuľovanie', 'Skejtbording', 'Surfovanie', 'Potápanie', 'Jachting', 'Veslovanie', 'Kajakárstvo', 'Jazda na koni', 'Zoskoky padákom', 'Orientačný beh'],
+        'games' => ['Hry', 'Šach', 'Spoločenské hry', 'Kartové hry', 'Hlavolamy', 'Šípky', 'Biliard', 'Bowling', 'Retro hry', 'E-športy', 'Hry na hrdinov', 'Slovné hry', 'Kvízy', 'Mahjong', 'Go', 'Poker', 'Únikové hry', 'Sudoku'],
+        'music' => ['Hudba', 'Tanec', 'Spev', 'Gitara', 'Klavír', 'Bicie', 'Husle', 'Trúbka', 'Džez', 'Vážna hudba', 'Rock', 'Popová hudba', 'Elektronická hudba', 'Hip-hop', 'Ľudová hudba', 'Opera', 'Koncerty', 'DJing'],
+        'screen' => ['Film', 'Seriály', 'Dokumenty', 'Animované filmy', 'Anime', 'Komédie', 'Horory', 'Sci-fi', 'Fantasy', 'Detektívky', 'Romantika', 'Superhrdinovia', 'Westerny', 'Divadlo', 'Stand-up', 'Tvorba filmov', 'Videoblogy', 'Streamovanie'],
+        'books' => ['Knihy', 'Písanie', 'Poézia', 'Romány', 'Poviedky', 'Komiksy', 'Manga', 'Životopisy', 'Audioknihy', 'Žurnalistika', 'Blogovanie', 'Kaligrafia', 'Jazyky', 'Literatúra', 'Knižnice', 'Mytológia', 'Filozofia', 'Debatovanie'],
+        'arts' => ['Umenie', 'Kreslenie', 'Maľovanie', 'Fotografovanie', 'Sochárstvo', 'Keramika', 'Pletenie', 'Šitie', 'Vyšívanie', 'Origami', 'Práca s drevom', 'Výroba šperkov', 'Výroba sviečok', 'Múzeá', 'Móda', 'Líčenie', 'Architektúra', 'Grafický dizajn'],
+        'food' => ['Varenie', 'Pečenie', 'Dezerty', 'Pizza', 'Suši', 'Talianska kuchyňa', 'Ázijská kuchyňa', 'Mexická kuchyňa', 'Grilovanie', 'Vegetariánske jedlo', 'Vegánske jedlo', 'Káva', 'Čaj', 'Víno', 'Remeselné pivo', 'Koktaily', 'Čokoláda', 'Reštaurácie'],
+        'travel' => ['Cestovanie', 'Cestovanie s batohom', 'Výlety autom', 'Pláže', 'Hory', 'Výlety do miest', 'Okružné plavby', 'Cestovanie vlakom', 'Hrady', 'Ostrovy', 'Spoznávanie pamiatok', 'Karavaning', 'Festivaly', 'Nakupovanie', 'Miestna kultúra', 'Nočný život', 'Pikniky', 'Zábavné parky'],
+        'nature' => ['Príroda', 'Domáce zvieratá', 'Psy', 'Mačky', 'Kone', 'Pozorovanie vtákov', 'Akvaristika', 'Divoká príroda', 'Ochrana zvierat', 'Včelárstvo', 'Záhradkárčenie', 'Izbové rastliny', 'Kvety', 'Hubárčenie', 'Lesy', 'Ekológia', 'Recyklácia', 'Poľnohospodárstvo'],
+        'science' => ['Veda', 'Dejiny', 'Astronómia', 'Vesmír', 'Fyzika', 'Chémia', 'Biológia', 'Matematika', 'Zemepis', 'Geológia', 'Paleontológia', 'Archeológia', 'Politika', 'Ekonómia', 'Sociológia', 'Právo', 'Vzdelávanie', 'Meteorológia'],
+        'tech' => ['Technológie', 'Programovanie', 'Umelá inteligencia', 'Robotika', 'Tvorba webov', 'Mobilné aplikácie', 'Kybernetická bezpečnosť', 'Otvorený softvér', 'Elektronika', '3D tlač', 'Drony', 'Virtuálna realita', 'Počítače', 'Dátová veda', 'Vývoj hier', 'Technické novinky', 'Kryptomeny', 'Rádioamatérstvo'],
+        'vehicles' => ['Autá', 'Veterány', 'Elektromobily', 'Motocykle', 'Motoršport', 'Bicykle', 'Kolobežky', 'Letectvo', 'Vlaky', 'Lode', 'Oprava áut', 'Off-road'],
+        'business' => ['Podnikanie', 'Startupy', 'Investovanie', 'Osobné financie', 'Marketing', 'Networking', 'Vedenie ľudí', 'Nehnuteľnosti', 'Internetový obchod', 'Produktivita', 'Verejné vystupovanie', 'Riadenie projektov'],
+        'home' => ['Zveľaďovanie domova', 'Domáci majstri', 'Zberateľstvo', 'Numizmatika', 'Filatelia', 'Starožitnosti', 'Dobrovoľníctvo', 'Charita', 'Rodina', 'Rodičovstvo', 'Náboženstvo', 'Spiritualita', 'Astrológia', 'Kúzelnícke triky', 'Lego', 'Modelárstvo', 'Organizovanie osláv'],
+    ],
+];

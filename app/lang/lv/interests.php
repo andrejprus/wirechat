@@ -1,0 +1,41 @@
+<?php
+
+// The interests of the profile form, in the order of app/data/interests.php.
+return [
+    'categories' => [
+        'sport' => 'Sports',
+        'health' => 'Veselība un fitness',
+        'outdoors' => 'Aktīvā atpūta',
+        'games' => 'Spēles',
+        'music' => 'Mūzika un dejas',
+        'screen' => 'Kino un TV',
+        'books' => 'Grāmatas un rakstīšana',
+        'arts' => 'Māksla un rokdarbi',
+        'food' => 'Ēdieni un dzērieni',
+        'travel' => 'Ceļošana',
+        'nature' => 'Daba un dzīvnieki',
+        'science' => 'Zinātne',
+        'tech' => 'Tehnoloģijas',
+        'vehicles' => 'Transports',
+        'business' => 'Bizness',
+        'home' => 'Mājas un sabiedrība',
+    ],
+    'names' => [
+        'sport' => ['Sports', 'Futbols', 'Basketbols', 'Volejbols', 'Teniss', 'Galda teniss', 'Badmintons', 'Hokejs', 'Beisbols', 'Regbijs', 'Golfs', 'Peldēšana', 'Skriešana', 'Riteņbraukšana', 'Bokss', 'Cīņas mākslas', 'Vingrošana', 'Handbols'],
+        'health' => ['Fitness', 'Svarcelšana', 'Joga', 'Pilates', 'Meditācija', 'Pastaigas', 'Maratons', 'Triatlons', 'Aerobika', 'Stiepšanās', 'Veselīgs uzturs', 'Uzturzinātne', 'Medicīna', 'Psiholoģija', 'Masāža', 'Pirts', 'Pirmā palīdzība', 'Apzinātība'],
+        'outdoors' => ['Pārgājieni', 'Kempings', 'Klinšu kāpšana', 'Alpīnisms', 'Makšķerēšana', 'Loka šaušana', 'Slēpošana', 'Snovbords', 'Slidošana', 'Skrituļdēlis', 'Sērfošana', 'Niršana', 'Burāšana', 'Airēšana', 'Kajaki', 'Jāšana', 'Lēkšana ar izpletni', 'Orientēšanās'],
+        'games' => ['Datorspēles', 'Šahs', 'Galda spēles', 'Kāršu spēles', 'Puzles', 'Šautriņas', 'Biljards', 'Boulings', 'Retro spēles', 'E-sports', 'Lomu spēles', 'Vārdu spēles', 'Viktorīnas', 'Madžongs', 'Go', 'Pokers', 'Izlaušanās istabas', 'Sudoku'],
+        'music' => ['Mūzika', 'Dejas', 'Dziedāšana', 'Ģitāra', 'Klavieres', 'Bungas', 'Vijole', 'Trompete', 'Džezs', 'Klasiskā mūzika', 'Roks', 'Popmūzika', 'Elektroniskā mūzika', 'Hiphops', 'Tautas mūzika', 'Opera', 'Koncerti', 'Dīdžejošana'],
+        'screen' => ['Kino', 'Seriāli', 'Dokumentālās filmas', 'Animācija', 'Anime', 'Komēdijas', 'Šausmu filmas', 'Zinātniskā fantastika', 'Fantāzija', 'Detektīvi', 'Romantika', 'Supervaroņi', 'Vesterni', 'Teātris', 'Stāvizrādes', 'Filmu veidošana', 'Videoblogi', 'Straumēšana'],
+        'books' => ['Grāmatas', 'Rakstīšana', 'Dzeja', 'Romāni', 'Stāsti', 'Komiksi', 'Manga', 'Biogrāfijas', 'Audiogrāmatas', 'Žurnālistika', 'Blogošana', 'Kaligrāfija', 'Valodas', 'Literatūra', 'Bibliotēkas', 'Mitoloģija', 'Filozofija', 'Debates'],
+        'arts' => ['Māksla', 'Zīmēšana', 'Glezniecība', 'Fotografēšana', 'Tēlniecība', 'Keramika', 'Adīšana', 'Šūšana', 'Izšūšana', 'Origami', 'Kokapstrāde', 'Rotaslietu izgatavošana', 'Sveču liešana', 'Muzeji', 'Mode', 'Grims', 'Arhitektūra', 'Grafiskais dizains'],
+        'food' => ['Ēst gatavošana', 'Cepšana', 'Deserti', 'Pica', 'Suši', 'Itāļu virtuve', 'Āzijas virtuve', 'Meksikāņu virtuve', 'Grilēšana', 'Veģetārs ēdiens', 'Vegānisks ēdiens', 'Kafija', 'Tēja', 'Vīns', 'Amatalus', 'Kokteiļi', 'Šokolāde', 'Restorāni'],
+        'travel' => ['Ceļošana', 'Ceļošana ar mugursomu', 'Ceļojumi ar auto', 'Pludmales', 'Kalni', 'Pilsētu apceļošana', 'Kruīzi', 'Ceļojumi ar vilcienu', 'Pilis', 'Salas', 'Apskates objekti', 'Ceļošana ar kemperi', 'Festivāli', 'Iepirkšanās', 'Vietējā kultūra', 'Naktsdzīve', 'Pikniki', 'Atrakciju parki'],
+        'nature' => ['Daba', 'Mājdzīvnieki', 'Suņi', 'Kaķi', 'Zirgi', 'Putnu vērošana', 'Akvāriji', 'Savvaļas daba', 'Dzīvnieku labturība', 'Biškopība', 'Dārzkopība', 'Istabas augi', 'Puķes', 'Sēņošana', 'Meži', 'Ekoloģija', 'Atkritumu pārstrāde', 'Lauksaimniecība'],
+        'science' => ['Zinātne', 'Vēsture', 'Astronomija', 'Kosmoss', 'Fizika', 'Ķīmija', 'Bioloģija', 'Matemātika', 'Ģeogrāfija', 'Ģeoloģija', 'Paleontoloģija', 'Arheoloģija', 'Politika', 'Ekonomika', 'Socioloģija', 'Tiesības', 'Izglītība', 'Meteoroloģija'],
+        'tech' => ['Tehnoloģijas', 'Programmēšana', 'Mākslīgais intelekts', 'Robotika', 'Tīmekļa izstrāde', 'Mobilās lietotnes', 'Kiberdrošība', 'Atvērtais pirmkods', 'Elektronika', '3D druka', 'Droni', 'Virtuālā realitāte', 'Datori', 'Datu zinātne', 'Spēļu izstrāde', 'Sīkrīki', 'Kriptovalūtas', 'Radioamatierisms'],
+        'vehicles' => ['Automašīnas', 'Vēsturiskie auto', 'Elektroauto', 'Motocikli', 'Autosports', 'Velosipēdi', 'Skrejriteņi', 'Aviācija', 'Vilcieni', 'Kuģi', 'Auto remonts', 'Bezceļi'],
+        'business' => ['Uzņēmējdarbība', 'Jaunuzņēmumi', 'Investēšana', 'Personīgās finanses', 'Mārketings', 'Kontaktu veidošana', 'Līderība', 'Nekustamais īpašums', 'E-komercija', 'Produktivitāte', 'Publiskā runa', 'Projektu vadība'],
+        'home' => ['Mājas labiekārtošana', 'Dari pats', 'Kolekcionēšana', 'Monētu kolekcionēšana', 'Pastmarku kolekcionēšana', 'Antikvariāts', 'Brīvprātīgais darbs', 'Labdarība', 'Ģimene', 'Bērnu audzināšana', 'Reliģija', 'Garīgums', 'Astroloģija', 'Burvju triki', 'Lego', 'Modelēšana', 'Svētku rīkošana'],
+    ],
+];

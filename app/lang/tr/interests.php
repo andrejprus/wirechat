@@ -1,0 +1,41 @@
+<?php
+
+// The interests of the profile form, in the order of app/data/interests.php.
+return [
+    'categories' => [
+        'sport' => 'Spor',
+        'health' => 'Sağlık ve fitness',
+        'outdoors' => 'Açık hava',
+        'games' => 'Oyunlar',
+        'music' => 'Müzik ve dans',
+        'screen' => 'Film ve TV',
+        'books' => 'Kitaplar ve yazı',
+        'arts' => 'Sanat ve el işleri',
+        'food' => 'Yiyecek ve içecek',
+        'travel' => 'Seyahat',
+        'nature' => 'Doğa ve hayvanlar',
+        'science' => 'Bilim',
+        'tech' => 'Teknoloji',
+        'vehicles' => 'Araçlar',
+        'business' => 'İş dünyası',
+        'home' => 'Ev ve toplum',
+    ],
+    'names' => [
+        'sport' => ['Spor', 'Futbol', 'Basketbol', 'Voleybol', 'Tenis', 'Masa tenisi', 'Badminton', 'Buz hokeyi', 'Beyzbol', 'Ragbi', 'Golf', 'Yüzme', 'Koşu', 'Bisiklet', 'Boks', 'Dövüş sanatları', 'Jimnastik', 'Hentbol'],
+        'health' => ['Fitness', 'Halter', 'Yoga', 'Pilates', 'Meditasyon', 'Yürüyüş', 'Maraton', 'Triatlon', 'Aerobik', 'Esneme', 'Sağlıklı beslenme', 'Beslenme bilimi', 'Tıp', 'Psikoloji', 'Masaj', 'Sauna', 'İlk yardım', 'Bilinçli farkındalık'],
+        'outdoors' => ['Doğa yürüyüşü', 'Kamp', 'Tırmanış', 'Dağcılık', 'Balık tutmak', 'Okçuluk', 'Kayak', 'Snowboard', 'Buz pateni', 'Kaykay', 'Sörf', 'Dalış', 'Yelken', 'Kürek', 'Kano', 'Binicilik', 'Paraşütle atlama', 'Oryantiring'],
+        'games' => ['Oyun', 'Satranç', 'Masa oyunları', 'Kart oyunları', 'Bulmacalar', 'Dart', 'Bilardo', 'Bovling', 'Retro oyunlar', 'E-spor', 'Rol yapma oyunları', 'Kelime oyunları', 'Bilgi yarışmaları', 'Mahjong', 'Go', 'Poker', 'Kaçış odaları', 'Sudoku'],
+        'music' => ['Müzik', 'Dans', 'Şarkı söylemek', 'Gitar', 'Piyano', 'Davul', 'Keman', 'Trompet', 'Caz', 'Klasik müzik', 'Rock', 'Pop müzik', 'Elektronik müzik', 'Hip hop', 'Halk müziği', 'Opera', 'Konserler', 'DJ’lik'],
+        'screen' => ['Sinema', 'Diziler', 'Belgeseller', 'Animasyon', 'Anime', 'Komedi', 'Korku', 'Bilim kurgu', 'Fantastik', 'Polisiye', 'Romantik', 'Süper kahramanlar', 'Kovboy filmleri', 'Tiyatro', 'Stand-up', 'Film yapımı', 'Video blog', 'Canlı yayın'],
+        'books' => ['Kitaplar', 'Yazarlık', 'Şiir', 'Romanlar', 'Öyküler', 'Çizgi romanlar', 'Manga', 'Biyografiler', 'Sesli kitaplar', 'Gazetecilik', 'Blog yazarlığı', 'Hat sanatı', 'Diller', 'Edebiyat', 'Kütüphaneler', 'Mitoloji', 'Felsefe', 'Münazara'],
+        'arts' => ['Sanat', 'Çizim', 'Resim', 'Fotoğrafçılık', 'Heykel', 'Çömlekçilik', 'Örgü', 'Dikiş', 'Nakış', 'Origami', 'Ahşap işleri', 'Takı yapımı', 'Mum yapımı', 'Müzeler', 'Moda', 'Makyaj', 'Mimarlık', 'Grafik tasarım'],
+        'food' => ['Yemek yapmak', 'Hamur işleri', 'Tatlılar', 'Pizza', 'Suşi', 'İtalyan mutfağı', 'Asya mutfağı', 'Meksika mutfağı', 'Mangal', 'Vejetaryen yemekler', 'Vegan yemekler', 'Kahve', 'Çay', 'Şarap', 'El yapımı bira', 'Kokteyller', 'Çikolata', 'Restoranlar'],
+        'travel' => ['Seyahat', 'Sırt çantalı gezi', 'Araba yolculukları', 'Plajlar', 'Dağlar', 'Şehir gezileri', 'Gemi turları', 'Tren yolculuğu', 'Kaleler', 'Adalar', 'Gezilecek yerler', 'Karavan', 'Festivaller', 'Alışveriş', 'Yerel kültür', 'Gece hayatı', 'Piknik', 'Lunaparklar'],
+        'nature' => ['Doğa', 'Evcil hayvanlar', 'Köpekler', 'Kediler', 'Atlar', 'Kuş gözlemi', 'Akvaryum', 'Yaban hayatı', 'Hayvan refahı', 'Arıcılık', 'Bahçecilik', 'Ev bitkileri', 'Çiçekler', 'Mantar toplama', 'Ormanlar', 'Ekoloji', 'Geri dönüşüm', 'Çiftçilik'],
+        'science' => ['Bilim', 'Tarih', 'Astronomi', 'Uzay', 'Fizik', 'Kimya', 'Biyoloji', 'Matematik', 'Coğrafya', 'Jeoloji', 'Paleontoloji', 'Arkeoloji', 'Siyaset', 'Ekonomi', 'Sosyoloji', 'Hukuk', 'Eğitim', 'Meteoroloji'],
+        'tech' => ['Teknoloji', 'Programlama', 'Yapay zekâ', 'Robotik', 'Web geliştirme', 'Mobil uygulamalar', 'Siber güvenlik', 'Açık kaynak', 'Elektronik', '3B baskı', 'Dronlar', 'Sanal gerçeklik', 'Bilgisayarlar', 'Veri bilimi', 'Oyun geliştirme', 'Teknolojik aletler', 'Kripto paralar', 'Amatör telsizcilik'],
+        'vehicles' => ['Arabalar', 'Klasik arabalar', 'Elektrikli arabalar', 'Motosikletler', 'Motor sporları', 'Bisikletler', 'Scooter', 'Havacılık', 'Trenler', 'Gemiler', 'Araba tamiri', 'Arazi sürüşü'],
+        'business' => ['İş dünyası', 'Girişimler', 'Yatırım', 'Kişisel finans', 'Pazarlama', 'Ağ kurma', 'Liderlik', 'Gayrimenkul', 'E-ticaret', 'Verimlilik', 'Topluluk önünde konuşma', 'Proje yönetimi'],
+        'home' => ['Ev tadilatı', 'Kendin yap', 'Koleksiyonculuk', 'Madeni para koleksiyonu', 'Pul koleksiyonu', 'Antikalar', 'Gönüllülük', 'Hayırseverlik', 'Aile', 'Ebeveynlik', 'Din', 'Maneviyat', 'Astroloji', 'Sihirbazlık', 'LEGO', 'Maket yapımı', 'Parti planlama'],
+    ],
+];

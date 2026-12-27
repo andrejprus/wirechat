@@ -1,0 +1,41 @@
+<?php
+
+// The interests of the profile form, in the order of app/data/interests.php.
+return [
+    'categories' => [
+        'sport' => 'Olahraga',
+        'health' => 'Kesehatan dan kebugaran',
+        'outdoors' => 'Alam terbuka',
+        'games' => 'Permainan',
+        'music' => 'Musik dan tari',
+        'screen' => 'Film dan TV',
+        'books' => 'Buku dan menulis',
+        'arts' => 'Seni dan kerajinan',
+        'food' => 'Makanan dan minuman',
+        'travel' => 'Perjalanan',
+        'nature' => 'Alam dan hewan',
+        'science' => 'Sains',
+        'tech' => 'Teknologi',
+        'vehicles' => 'Kendaraan',
+        'business' => 'Bisnis',
+        'home' => 'Rumah dan komunitas',
+    ],
+    'names' => [
+        'sport' => ['Olahraga', 'Sepak bola', 'Bola basket', 'Bola voli', 'Tenis', 'Tenis meja', 'Bulu tangkis', 'Hoki es', 'Bisbol', 'Rugbi', 'Golf', 'Renang', 'Lari', 'Bersepeda', 'Tinju', 'Seni bela diri', 'Senam', 'Bola tangan'],
+        'health' => ['Kebugaran', 'Angkat besi', 'Yoga', 'Pilates', 'Meditasi', 'Jalan kaki', 'Maraton', 'Triatlon', 'Aerobik', 'Peregangan', 'Pola makan sehat', 'Gizi', 'Kedokteran', 'Psikologi', 'Pijat', 'Sauna', 'Pertolongan pertama', 'Kesadaran penuh'],
+        'outdoors' => ['Mendaki', 'Berkemah', 'Panjat tebing', 'Pendakian gunung', 'Memancing', 'Panahan', 'Ski', 'Seluncur salju', 'Seluncur es', 'Papan luncur', 'Selancar', 'Menyelam', 'Berlayar', 'Dayung', 'Kayak', 'Berkuda', 'Terjun payung', 'Orienteering'],
+        'games' => ['Gim', 'Catur', 'Permainan papan', 'Permainan kartu', 'Teka-teki', 'Dart', 'Biliar', 'Boling', 'Gim retro', 'Esport', 'Permainan peran', 'Permainan kata', 'Kuis', 'Mahjong', 'Go', 'Poker', 'Ruang pelarian', 'Sudoku'],
+        'music' => ['Musik', 'Menari', 'Menyanyi', 'Gitar', 'Piano', 'Drum', 'Biola', 'Terompet', 'Jazz', 'Musik klasik', 'Rock', 'Musik pop', 'Musik elektronik', 'Hip-hop', 'Musik rakyat', 'Opera', 'Konser', 'DJ'],
+        'screen' => ['Film', 'Serial TV', 'Dokumenter', 'Animasi', 'Anime', 'Komedi', 'Horor', 'Fiksi ilmiah', 'Fantasi', 'Cerita detektif', 'Romantis', 'Pahlawan super', 'Koboi', 'Teater', 'Komedi tunggal', 'Pembuatan film', 'Vlog', 'Streaming'],
+        'books' => ['Buku', 'Menulis', 'Puisi', 'Novel', 'Cerita pendek', 'Komik', 'Manga', 'Biografi', 'Buku audio', 'Jurnalistik', 'Ngeblog', 'Kaligrafi', 'Bahasa', 'Sastra', 'Perpustakaan', 'Mitologi', 'Filsafat', 'Debat'],
+        'arts' => ['Seni', 'Menggambar', 'Melukis', 'Fotografi', 'Seni patung', 'Tembikar', 'Merajut', 'Menjahit', 'Menyulam', 'Origami', 'Pertukangan kayu', 'Membuat perhiasan', 'Membuat lilin', 'Museum', 'Mode', 'Tata rias', 'Arsitektur', 'Desain grafis'],
+        'food' => ['Memasak', 'Membuat kue', 'Hidangan penutup', 'Piza', 'Sushi', 'Masakan Italia', 'Masakan Asia', 'Masakan Meksiko', 'Barbeku', 'Makanan vegetarian', 'Makanan vegan', 'Kopi', 'Teh', 'Anggur', 'Bir kraf', 'Koktail', 'Cokelat', 'Restoran'],
+        'travel' => ['Perjalanan', 'Backpacking', 'Perjalanan darat', 'Pantai', 'Gunung', 'Wisata kota', 'Pelayaran wisata', 'Wisata kereta api', 'Kastel', 'Pulau', 'Jalan-jalan wisata', 'Karavan', 'Festival', 'Belanja', 'Budaya lokal', 'Kehidupan malam', 'Piknik', 'Taman hiburan'],
+        'nature' => ['Alam', 'Hewan peliharaan', 'Anjing', 'Kucing', 'Kuda', 'Pengamatan burung', 'Akuarium', 'Satwa liar', 'Kesejahteraan hewan', 'Beternak lebah', 'Berkebun', 'Tanaman hias', 'Bunga', 'Berburu jamur', 'Hutan', 'Ekologi', 'Daur ulang', 'Pertanian'],
+        'science' => ['Sains', 'Sejarah', 'Astronomi', 'Antariksa', 'Fisika', 'Kimia', 'Biologi', 'Matematika', 'Geografi', 'Geologi', 'Paleontologi', 'Arkeologi', 'Politik', 'Ekonomi', 'Sosiologi', 'Hukum', 'Pendidikan', 'Meteorologi'],
+        'tech' => ['Teknologi', 'Pemrograman', 'Kecerdasan buatan', 'Robotika', 'Pengembangan web', 'Aplikasi seluler', 'Keamanan siber', 'Sumber terbuka', 'Elektronika', 'Cetak 3D', 'Drone', 'Realitas virtual', 'Komputer', 'Ilmu data', 'Pengembangan gim', 'Gawai', 'Mata uang kripto', 'Radio amatir'],
+        'vehicles' => ['Mobil', 'Mobil klasik', 'Mobil listrik', 'Sepeda motor', 'Olahraga bermotor', 'Sepeda', 'Skuter', 'Penerbangan', 'Kereta api', 'Kapal', 'Perbaikan mobil', 'Off-road'],
+        'business' => ['Bisnis', 'Usaha rintisan', 'Investasi', 'Keuangan pribadi', 'Pemasaran', 'Membangun jaringan', 'Kepemimpinan', 'Properti', 'Perdagangan daring', 'Produktivitas', 'Berbicara di depan umum', 'Manajemen proyek'],
+        'home' => ['Renovasi rumah', 'Kerajinan sendiri', 'Koleksi', 'Koleksi koin', 'Filateli', 'Barang antik', 'Kerelawanan', 'Amal', 'Keluarga', 'Pengasuhan anak', 'Agama', 'Spiritualitas', 'Astrologi', 'Trik sulap', 'LEGO', 'Miniatur', 'Merancang pesta'],
+    ],
+];

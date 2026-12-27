@@ -1,0 +1,41 @@
+<?php
+
+// The interests of the profile form, in the order of app/data/interests.php.
+return [
+    'categories' => [
+        'sport' => 'Sport',
+        'health' => 'Gezondheid en fitness',
+        'outdoors' => 'Buitenleven',
+        'games' => 'Spellen',
+        'music' => 'Muziek en dans',
+        'screen' => 'Film en tv',
+        'books' => 'Boeken en schrijven',
+        'arts' => 'Kunst en ambacht',
+        'food' => 'Eten en drinken',
+        'travel' => 'Reizen',
+        'nature' => 'Natuur en dieren',
+        'science' => 'Wetenschap',
+        'tech' => 'Technologie',
+        'vehicles' => 'Voertuigen',
+        'business' => 'Zakelijk',
+        'home' => 'Huis en samenleving',
+    ],
+    'names' => [
+        'sport' => ['Sport', 'Voetbal', 'Basketbal', 'Volleybal', 'Tennis', 'Tafeltennis', 'Badminton', 'IJshockey', 'Honkbal', 'Rugby', 'Golf', 'Zwemmen', 'Hardlopen', 'Fietsen', 'Boksen', 'Vechtsporten', 'Turnen', 'Handbal'],
+        'health' => ['Fitness', 'Gewichtheffen', 'Yoga', 'Pilates', 'Meditatie', 'Ommetjes maken', 'Marathon', 'Triatlon', 'Aerobics', 'Stretchen', 'Gezond eten', 'Voedingsleer', 'Geneeskunde', 'Psychologie', 'Massage', 'Sauna', 'Eerste hulp', 'Mindfulness'],
+        'outdoors' => ['Wandelen', 'Kamperen', 'Klimmen', 'Bergbeklimmen', 'Vissen', 'Boogschieten', 'Skiën', 'Snowboarden', 'Schaatsen', 'Skateboarden', 'Surfen', 'Duiken', 'Zeilen', 'Roeien', 'Kajakken', 'Paardrijden', 'Parachutespringen', 'Oriëntatielopen'],
+        'games' => ['Gamen', 'Schaken', 'Bordspellen', 'Kaartspellen', 'Puzzels', 'Darten', 'Biljarten', 'Bowlen', 'Retrogames', 'E-sports', 'Rollenspellen', 'Woordspellen', 'Quizzen', 'Mahjong', 'Go', 'Poker', 'Escaperooms', 'Sudoku'],
+        'music' => ['Muziek', 'Dansen', 'Zingen', 'Gitaar', 'Piano', 'Drummen', 'Viool', 'Trompet', 'Jazz', 'Klassieke muziek', 'Rock', 'Popmuziek', 'Elektronische muziek', 'Hiphop', 'Volksmuziek', 'Opera', 'Concerten', 'Dj’en'],
+        'screen' => ['Film', 'Series', 'Documentaires', 'Animatie', 'Anime', 'Komedie', 'Horror', 'Sciencefiction', 'Fantasy', 'Detectives', 'Romantiek', 'Superhelden', 'Westerns', 'Theater', 'Stand-upcomedy', 'Films maken', 'Vloggen', 'Streaming'],
+        'books' => ['Boeken', 'Schrijven', 'Poëzie', 'Romans', 'Korte verhalen', 'Strips', 'Manga', 'Biografieën', 'Luisterboeken', 'Journalistiek', 'Bloggen', 'Kalligrafie', 'Talen', 'Literatuur', 'Bibliotheken', 'Mythologie', 'Filosofie', 'Debatteren'],
+        'arts' => ['Kunst', 'Tekenen', 'Schilderen', 'Fotografie', 'Beeldhouwen', 'Pottenbakken', 'Breien', 'Naaien', 'Borduren', 'Origami', 'Houtbewerking', 'Sieraden maken', 'Kaarsen maken', 'Musea', 'Mode', 'Make-up', 'Architectuur', 'Grafisch ontwerp'],
+        'food' => ['Koken', 'Bakken', 'Desserts', 'Pizza', 'Sushi', 'Italiaanse keuken', 'Aziatische keuken', 'Mexicaanse keuken', 'Barbecueën', 'Vegetarisch eten', 'Veganistisch eten', 'Koffie', 'Thee', 'Wijn', 'Speciaalbier', 'Cocktails', 'Chocolade', 'Restaurants'],
+        'travel' => ['Reizen', 'Backpacken', 'Roadtrips', 'Stranden', 'Bergen', 'Stedentrips', 'Cruises', 'Treinreizen', 'Kastelen', 'Eilanden', 'Bezienswaardigheden', 'Caravanreizen', 'Festivals', 'Winkelen', 'Lokale cultuur', 'Uitgaansleven', 'Picknicken', 'Pretparken'],
+        'nature' => ['Natuur', 'Huisdieren', 'Honden', 'Katten', 'Paarden', 'Vogels kijken', 'Aquaria', 'Wilde dieren', 'Dierenwelzijn', 'Imkeren', 'Tuinieren', 'Kamerplanten', 'Bloemen', 'Paddenstoelen plukken', 'Bossen', 'Ecologie', 'Recycling', 'Landbouw'],
+        'science' => ['Wetenschap', 'Geschiedenis', 'Astronomie', 'Ruimtevaart', 'Natuurkunde', 'Scheikunde', 'Biologie', 'Wiskunde', 'Aardrijkskunde', 'Geologie', 'Paleontologie', 'Archeologie', 'Politiek', 'Economie', 'Sociologie', 'Rechten', 'Onderwijs', 'Meteorologie'],
+        'tech' => ['Technologie', 'Programmeren', 'Kunstmatige intelligentie', 'Robotica', 'Webontwikkeling', 'Mobiele apps', 'Cyberveiligheid', 'Opensource', 'Elektronica', '3D-printen', 'Drones', 'Virtual reality', 'Computers', 'Datawetenschap', 'Game-ontwikkeling', 'Gadgets', 'Cryptovaluta', 'Zendamateurisme'],
+        'vehicles' => ['Auto\'s', 'Klassieke auto’s', 'Elektrische auto’s', 'Motorfietsen', 'Autosport', 'Rijwielen', 'Steps', 'Luchtvaart', 'Treinen', 'Schepen', 'Auto’s repareren', 'Terreinrijden'],
+        'business' => ['Zakenleven', 'Start-ups', 'Beleggen', 'Persoonlijke financiën', 'Marketing', 'Netwerken', 'Leiderschap', 'Vastgoed', 'Webwinkels', 'Productiviteit', 'Spreken in het openbaar', 'Projectmanagement'],
+        'home' => ['Klussen in huis', 'Doe-het-zelf', 'Verzamelen', 'Munten verzamelen', 'Postzegels verzamelen', 'Antiek', 'Vrijwilligerswerk', 'Goede doelen', 'Gezin', 'Opvoeding', 'Religie', 'Spiritualiteit', 'Astrologie', 'Goocheltrucs', 'LEGO', 'Modelbouw', 'Feesten organiseren'],
+    ],
+];

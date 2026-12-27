@@ -134,7 +134,7 @@ final class ProfileForm
         };
     }
 
-    /** @return array{list: string, free: bool, multi: bool, value: string, label: string, flag: string, icon: string, iconPrefix: string} */
+    /** @return array{list: string, free: bool, multi: bool, value: string, label: string, flag: string, icon: string, iconPrefix: string, emoji: string} */
     private static function picker(string $name, string $value, string $uid): array
     {
         return [
@@ -147,6 +147,11 @@ final class ProfileForm
             'flag' => $name === 'country_code' ? ProfileOptions::flag($value) : '',
             'icon' => $name === 'occupation' ? ProfileOptions::occupationIcon($value) : '',
             'iconPrefix' => $name === 'occupation' ? "wc-occupation-{$uid}-" : '',
+            // For the chips drawn before the list is loaded.
+            'emoji' => $name === 'interests' ? (string) json_encode(
+                InterestCatalogue::emojisFor(array_values(array_filter(array_map(trim(...), explode(',', $value))))),
+                JSON_UNESCAPED_UNICODE | JSON_FORCE_OBJECT,
+            ) : '',
         ];
     }
 }

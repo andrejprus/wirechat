@@ -1,0 +1,41 @@
+<?php
+
+// The interests of the profile form, in the order of app/data/interests.php.
+return [
+    'categories' => [
+        'sport' => 'Sport',
+        'health' => 'Gesundheit und Fitness',
+        'outdoors' => 'Draußen',
+        'games' => 'Spiele',
+        'music' => 'Musik und Tanz',
+        'screen' => 'Film und Fernsehen',
+        'books' => 'Bücher und Schreiben',
+        'arts' => 'Kunst und Handwerk',
+        'food' => 'Essen und Trinken',
+        'travel' => 'Reisen',
+        'nature' => 'Natur und Tiere',
+        'science' => 'Wissenschaft',
+        'tech' => 'Technik',
+        'vehicles' => 'Fahrzeuge',
+        'business' => 'Wirtschaft',
+        'home' => 'Zuhause und Gemeinschaft',
+    ],
+    'names' => [
+        'sport' => ['Sport', 'Fußball', 'Basketball', 'Volleyball', 'Tennis', 'Tischtennis', 'Badminton', 'Eishockey', 'Baseball', 'Rugby', 'Golf', 'Schwimmen', 'Laufen', 'Radfahren', 'Boxen', 'Kampfsport', 'Turnen', 'Handball'],
+        'health' => ['Fitness', 'Gewichtheben', 'Yoga', 'Pilates', 'Meditation', 'Spazierengehen', 'Marathon', 'Triathlon', 'Aerobic', 'Dehnen', 'Gesunde Ernährung', 'Ernährungslehre', 'Medizin', 'Psychologie', 'Massage', 'Sauna', 'Erste Hilfe', 'Achtsamkeit'],
+        'outdoors' => ['Wandern', 'Camping', 'Klettern', 'Bergsteigen', 'Angeln', 'Bogenschießen', 'Skifahren', 'Snowboarden', 'Eislaufen', 'Skateboarden', 'Surfen', 'Tauchen', 'Segeln', 'Rudern', 'Kajakfahren', 'Reiten', 'Fallschirmspringen', 'Orientierungslauf'],
+        'games' => ['Computerspiele', 'Schach', 'Brettspiele', 'Kartenspiele', 'Rätsel und Puzzles', 'Darts', 'Billard', 'Bowling', 'Retrospiele', 'E-Sport', 'Rollenspiele', 'Wortspiele', 'Quiz', 'Mahjong', 'Go', 'Poker', 'Escape Rooms', 'Sudoku'],
+        'music' => ['Musik', 'Tanzen', 'Singen', 'Gitarre', 'Klavier', 'Schlagzeug', 'Geige', 'Trompete', 'Jazz', 'Klassische Musik', 'Rock', 'Popmusik', 'Elektronische Musik', 'Hip-Hop', 'Volksmusik', 'Oper', 'Konzerte', 'Auflegen'],
+        'screen' => ['Kino', 'Serien', 'Dokumentarfilme', 'Animationsfilme', 'Anime', 'Komödien', 'Horror', 'Science-Fiction', 'Fantasy', 'Krimis', 'Liebesfilme', 'Superhelden', 'Western', 'Theater', 'Stand-up-Comedy', 'Filmemachen', 'Videoblogs', 'Streaming'],
+        'books' => ['Bücher', 'Schreiben', 'Lyrik', 'Romane', 'Kurzgeschichten', 'Comics', 'Manga', 'Biografien', 'Hörbücher', 'Journalismus', 'Bloggen', 'Kalligrafie', 'Sprachen', 'Literatur', 'Bibliotheken', 'Mythologie', 'Philosophie', 'Debattieren'],
+        'arts' => ['Kunst', 'Zeichnen', 'Malen', 'Fotografie', 'Bildhauerei', 'Töpfern', 'Stricken', 'Nähen', 'Sticken', 'Origami', 'Holzarbeiten', 'Schmuckherstellung', 'Kerzenziehen', 'Museen', 'Mode', 'Make-up', 'Architektur', 'Grafikdesign'],
+        'food' => ['Kochen', 'Backen', 'Desserts', 'Pizza', 'Sushi', 'Italienische Küche', 'Asiatische Küche', 'Mexikanische Küche', 'Grillen', 'Vegetarisches Essen', 'Veganes Essen', 'Kaffee', 'Tee', 'Wein', 'Craft-Bier', 'Cocktails', 'Schokolade', 'Restaurants'],
+        'travel' => ['Reisen', 'Rucksackreisen', 'Roadtrips', 'Strände', 'Berge', 'Städtereisen', 'Kreuzfahrten', 'Zugreisen', 'Burgen und Schlösser', 'Inseln', 'Sehenswürdigkeiten', 'Caravaning', 'Festivals', 'Shopping', 'Lokale Kultur', 'Nachtleben', 'Picknicks', 'Freizeitparks'],
+        'nature' => ['Natur', 'Haustiere', 'Hunde', 'Katzen', 'Pferde', 'Vogelbeobachtung', 'Aquaristik', 'Wildtiere', 'Tierschutz', 'Imkerei', 'Gärtnern', 'Zimmerpflanzen', 'Blumen', 'Pilze sammeln', 'Wälder', 'Ökologie', 'Recycling', 'Landwirtschaft'],
+        'science' => ['Wissenschaft', 'Geschichte', 'Astronomie', 'Weltraum', 'Physik', 'Chemie', 'Biologie', 'Mathematik', 'Geografie', 'Geologie', 'Paläontologie', 'Archäologie', 'Politik', 'Volkswirtschaft', 'Soziologie', 'Recht', 'Bildung', 'Meteorologie'],
+        'tech' => ['Technik', 'Programmieren', 'Künstliche Intelligenz', 'Robotik', 'Webentwicklung', 'Mobile Apps', 'Cybersicherheit', 'Open Source', 'Elektronik', '3D-Druck', 'Drohnen', 'Virtuelle Realität', 'Computer', 'Data Science', 'Spieleentwicklung', 'Gadgets', 'Kryptowährungen', 'Amateurfunk'],
+        'vehicles' => ['Autos', 'Oldtimer', 'Elektroautos', 'Motorräder', 'Motorsport', 'Fahrräder', 'Roller', 'Luftfahrt', 'Züge', 'Schiffe', 'Autoreparatur', 'Geländefahren'],
+        'business' => ['Wirtschaft', 'Start-ups', 'Geldanlage', 'Private Finanzen', 'Marketing', 'Networking', 'Führung', 'Immobilien', 'Onlinehandel', 'Produktivität', 'Öffentliches Reden', 'Projektmanagement'],
+        'home' => ['Heimwerken', 'Selbermachen', 'Sammeln', 'Münzen sammeln', 'Briefmarken sammeln', 'Antiquitäten', 'Ehrenamt', 'Wohltätigkeit', 'Familie', 'Kindererziehung', 'Religion', 'Spiritualität', 'Astrologie', 'Zaubertricks', 'LEGO', 'Modellbau', 'Partyplanung'],
+    ],
+];

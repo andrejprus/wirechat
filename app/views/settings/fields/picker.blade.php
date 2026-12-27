@@ -2,7 +2,7 @@
      plain string the form has always stored. The picker is not redrawn after a
      request, so it names its error and hint whether they are there or not. --}}
 <div wire:ignore x-data="appPicker" data-field="{{ $field['errorKey'] }}" data-url="{{ route('account.options', $field['picker']['list']) }}"
-    data-free="{{ $field['picker']['free'] ? '1' : '0' }}" data-multi="{{ $field['picker']['multi'] ? '1' : '0' }}"
+    data-emoji="{{ $field['picker']['emoji'] }}" data-free="{{ $field['picker']['free'] ? '1' : '0' }}" data-multi="{{ $field['picker']['multi'] ? '1' : '0' }}"
     data-detect="{{ $field['name'] === 'timezone' ? __('account::profile.detect') : '' }}" data-remove="{{ __('account::profile.remove') }}"
     @if ($field['picker']['iconPrefix'])
         data-icons="{{ $field['picker']['iconPrefix'] }}" data-value="{{ $field['picker']['value'] }}" data-icon="{{ $field['picker']['icon'] }}"
@@ -12,6 +12,7 @@
         @if ($field['picker']['multi'])
             <template x-for="tag in tags" x-bind:key="tag">
                 <span class="inline-flex max-w-full items-center gap-1 rounded-full bg-zinc-100 py-1 ps-3 pe-1 text-sm dark:bg-zinc-800">
+                    <span class="shrink-0" aria-hidden="true" translate="no" dusk="picker-chip-emoji" x-text="emoji(tag)"></span>
                     <span class="truncate" dir="auto" x-text="tag"></span>
                     <button type="button" x-on:click="remove(tag)" x-bind:aria-label="removeLabel(tag)" dusk="picker-remove"
                         class="grid size-7 shrink-0 cursor-pointer place-items-center rounded-full text-zinc-500 hover:bg-zinc-200 focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:outline-none pointer-coarse:size-9 dark:hover:bg-zinc-700">&times;</button>
@@ -52,6 +53,9 @@
                     class="flex min-h-10 cursor-pointer items-center gap-2 rounded-lg px-2 text-sm hover:bg-zinc-100 aria-selected:font-semibold data-active:bg-zinc-100 pointer-coarse:min-h-11 dark:hover:bg-zinc-800 dark:data-active:bg-zinc-800">
                     <template x-if="option.flag">
                         <span class="app-flag shrink-0 text-lg leading-none" aria-hidden="true" translate="no" x-text="option.flag"></span>
+                    </template>
+                    <template x-if="option.emoji">
+                        <span class="w-6 shrink-0 text-center text-lg leading-none" aria-hidden="true" translate="no" x-text="option.emoji"></span>
                     </template>
                     <template x-if="option.icon">
                         <svg class="size-5 shrink-0 text-zinc-500 dark:text-zinc-400" aria-hidden="true">

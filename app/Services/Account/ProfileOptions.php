@@ -27,7 +27,7 @@ final class ProfileOptions
         'photographer', 'salesperson', 'student', 'teacher', 'translator',
     ];
 
-    /** @return list<array{value: string, label: string, note?: string, group?: string, flag?: string, icon?: string}> */
+    /** @return list<array{value: string, label: string, note?: string, group?: string, flag?: string, icon?: string, emoji?: string}> */
     public static function list(string $list, string $country = ''): array
     {
         return match ($list) {
@@ -35,7 +35,7 @@ final class ProfileOptions
             'countries' => self::countries(),
             'cities' => self::plain(self::cities($country)),
             'occupations' => self::occupations(),
-            'interests' => self::plain(self::words('interest_options')),
+            'interests' => InterestCatalogue::options(),
             default => [],
         };
     }

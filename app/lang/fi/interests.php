@@ -1,0 +1,41 @@
+<?php
+
+// The interests of the profile form, in the order of app/data/interests.php.
+return [
+    'categories' => [
+        'sport' => 'Urheilu',
+        'health' => 'Terveys ja kuntoilu',
+        'outdoors' => 'Ulkoilu',
+        'games' => 'Pelit',
+        'music' => 'Musiikki ja tanssi',
+        'screen' => 'Elokuvat ja TV',
+        'books' => 'Kirjat ja kirjoittaminen',
+        'arts' => 'Taide ja käsityöt',
+        'food' => 'Ruoka ja juoma',
+        'travel' => 'Matkailu',
+        'nature' => 'Luonto ja eläimet',
+        'science' => 'Tiede',
+        'tech' => 'Teknologia',
+        'vehicles' => 'Ajoneuvot',
+        'business' => 'Liike-elämä',
+        'home' => 'Koti ja yhteisö',
+    ],
+    'names' => [
+        'sport' => ['Urheilu', 'Jalkapallo', 'Koripallo', 'Lentopallo', 'Tennis', 'Pöytätennis', 'Sulkapallo', 'Jääkiekko', 'Baseball', 'Rugby', 'Golf', 'Uinti', 'Juoksu', 'Pyöräily', 'Nyrkkeily', 'Kamppailulajit', 'Voimistelu', 'Käsipallo'],
+        'health' => ['Kuntoilu', 'Painonnosto', 'Jooga', 'Pilates', 'Meditaatio', 'Kävely', 'Maraton', 'Triathlon', 'Aerobic', 'Venyttely', 'Terveellinen ruokavalio', 'Ravitsemus', 'Lääketiede', 'Psykologia', 'Hieronta', 'Saunominen', 'Ensiapu', 'Tietoinen läsnäolo'],
+        'outdoors' => ['Retkeily', 'Retkeily teltalla', 'Kiipeily', 'Vuorikiipeily', 'Kalastus', 'Jousiammunta', 'Hiihto ja laskettelu', 'Lumilautailu', 'Luistelu', 'Rullalautailu', 'Surffaus', 'Sukellus', 'Purjehdus', 'Soutu', 'Melonta', 'Ratsastus', 'Laskuvarjohyppy', 'Suunnistus'],
+        'games' => ['Pelaaminen', 'Shakki', 'Lautapelit', 'Korttipelit', 'Palapelit ja pulmat', 'Darts', 'Biljardi', 'Keilailu', 'Retropelit', 'E-urheilu', 'Roolipelit', 'Sanapelit', 'Tietovisat', 'Mahjong', 'Go', 'Pokeri', 'Pakohuoneet', 'Sudoku'],
+        'music' => ['Musiikki', 'Tanssi', 'Laulaminen', 'Kitara', 'Piano', 'Rummut', 'Viulu', 'Trumpetti', 'Jazz', 'Klassinen musiikki', 'Rock', 'Popmusiikki', 'Elektroninen musiikki', 'Hiphop', 'Kansanmusiikki', 'Ooppera', 'Konsertit', 'DJ-toiminta'],
+        'screen' => ['Elokuvat', 'TV-sarjat', 'Dokumentit', 'Animaatiot', 'Anime', 'Komedia', 'Kauhu', 'Tieteiselokuvat', 'Fantasia', 'Dekkarit', 'Romantiikka', 'Supersankarit', 'Lännenelokuvat', 'Teatteri', 'Stand up -komiikka', 'Elokuvanteko', 'Videoblogit', 'Suoratoisto'],
+        'books' => ['Kirjat', 'Kirjoittaminen', 'Runous', 'Romaanit', 'Novellit', 'Sarjakuvat', 'Manga', 'Elämäkerrat', 'Äänikirjat', 'Journalismi', 'Bloggaaminen', 'Kalligrafia', 'Kielet', 'Kirjallisuus', 'Kirjastot', 'Mytologia', 'Filosofia', 'Väittely'],
+        'arts' => ['Taide', 'Piirtäminen', 'Maalaaminen', 'Valokuvaus', 'Kuvanveisto', 'Keramiikka', 'Neulominen', 'Ompelu', 'Kirjonta', 'Origami', 'Puutyöt', 'Korujen tekeminen', 'Kynttilöiden valaminen', 'Museot', 'Muoti', 'Meikkaaminen', 'Arkkitehtuuri', 'Graafinen suunnittelu'],
+        'food' => ['Ruoanlaitto', 'Leivonta', 'Jälkiruoat', 'Pizza', 'Sushi', 'Italialainen keittiö', 'Aasialainen keittiö', 'Meksikolainen keittiö', 'Grillaus', 'Kasvisruoka', 'Vegaaniruoka', 'Kahvi', 'Tee', 'Viini', 'Pienpanimo-oluet', 'Cocktailit', 'Suklaa', 'Ravintolat'],
+        'travel' => ['Matkailu', 'Reppureissaus', 'Automatkat', 'Rannat', 'Vuoret', 'Kaupunkilomat', 'Risteilyt', 'Junamatkat', 'Linnat', 'Saaret', 'Nähtävyydet', 'Karavaanimatkailu', 'Festivaalit', 'Shoppailu', 'Paikallinen kulttuuri', 'Yöelämä', 'Piknikit', 'Huvipuistot'],
+        'nature' => ['Luonto', 'Lemmikit', 'Koirat', 'Kissat', 'Hevoset', 'Lintujen tarkkailu', 'Akvaariot', 'Luonnonvaraiset eläimet', 'Eläinten hyvinvointi', 'Mehiläishoito', 'Puutarhanhoito', 'Huonekasvit', 'Kukat', 'Sienestys', 'Metsät', 'Ekologia', 'Kierrätys', 'Maanviljely'],
+        'science' => ['Tiede', 'Historia', 'Tähtitiede', 'Avaruus', 'Fysiikka', 'Kemia', 'Biologia', 'Matematiikka', 'Maantiede', 'Geologia', 'Paleontologia', 'Arkeologia', 'Politiikka', 'Taloustiede', 'Sosiologia', 'Oikeustiede', 'Koulutus', 'Säätiede'],
+        'tech' => ['Teknologia', 'Ohjelmointi', 'Tekoäly', 'Robotiikka', 'Verkkokehitys', 'Mobiilisovellukset', 'Kyberturvallisuus', 'Avoin lähdekoodi', 'Elektroniikka', '3D-tulostus', 'Droonit', 'Virtuaalitodellisuus', 'Tietokoneet', 'Datatiede', 'Pelikehitys', 'Vempaimet', 'Kryptovaluutat', 'Radioamatööritoiminta'],
+        'vehicles' => ['Autot', 'Klassikkoautot', 'Sähköautot', 'Moottoripyörät', 'Moottoriurheilu', 'Polkupyörät', 'Potkulaudat', 'Ilmailu', 'Junat', 'Laivat', 'Auton korjaus', 'Maastoajo'],
+        'business' => ['Liiketoiminta', 'Startupit', 'Sijoittaminen', 'Oma talous', 'Markkinointi', 'Verkostoituminen', 'Johtajuus', 'Kiinteistöt', 'Verkkokauppa', 'Tuottavuus', 'Julkinen puhuminen', 'Projektinhallinta'],
+        'home' => ['Kodin kunnostus', 'Tee se itse', 'Keräily', 'Kolikoiden keräily', 'Postimerkkeily', 'Antiikki', 'Vapaaehtoistyö', 'Hyväntekeväisyys', 'Perhe', 'Vanhemmuus', 'Uskonto', 'Henkisyys', 'Astrologia', 'Taikatemput', 'LEGO', 'Pienoismallit', 'Juhlien järjestäminen'],
+    ],
+];

@@ -1,0 +1,41 @@
+<?php
+
+// The interests of the profile form, in the order of app/data/interests.php.
+return [
+    'categories' => [
+        'sport' => 'Sport',
+        'health' => 'Sănătate și fitness',
+        'outdoors' => 'Activități în aer liber',
+        'games' => 'Jocuri',
+        'music' => 'Muzică și dans',
+        'screen' => 'Film și TV',
+        'books' => 'Cărți și scris',
+        'arts' => 'Artă și meșteșuguri',
+        'food' => 'Mâncare și băuturi',
+        'travel' => 'Călătorii',
+        'nature' => 'Natură și animale',
+        'science' => 'Știință',
+        'tech' => 'Tehnologie',
+        'vehicles' => 'Vehicule',
+        'business' => 'Afaceri',
+        'home' => 'Casă și comunitate',
+    ],
+    'names' => [
+        'sport' => ['Sport', 'Fotbal', 'Baschet', 'Volei', 'Tenis', 'Tenis de masă', 'Badminton', 'Hochei pe gheață', 'Baseball', 'Rugby', 'Golf', 'Înot', 'Alergare', 'Ciclism', 'Box', 'Arte marțiale', 'Gimnastică', 'Handbal'],
+        'health' => ['Fitness', 'Haltere', 'Yoga', 'Pilates', 'Meditație', 'Plimbări', 'Maraton', 'Triatlon', 'Aerobic', 'Stretching', 'Alimentație sănătoasă', 'Nutriție', 'Medicină', 'Psihologie', 'Masaj', 'Saună', 'Prim ajutor', 'Mindfulness'],
+        'outdoors' => ['Drumeții', 'Camping', 'Escaladă', 'Alpinism', 'Pescuit', 'Tir cu arcul', 'Schi', 'Snowboard', 'Patinaj', 'Skateboarding', 'Surfing', 'Scufundări', 'Navigație cu vele', 'Canotaj', 'Caiac', 'Echitație', 'Parașutism', 'Orientare sportivă'],
+        'games' => ['Jocuri', 'Șah', 'Jocuri de societate', 'Jocuri de cărți', 'Puzzle-uri', 'Darts', 'Biliard', 'Bowling', 'Jocuri retro', 'E-sport', 'Jocuri de rol', 'Jocuri de cuvinte', 'Concursuri de cultură generală', 'Mahjong', 'Go', 'Poker', 'Camere de evadare', 'Sudoku'],
+        'music' => ['Muzică', 'Dans', 'Canto', 'Chitară', 'Pian', 'Tobe', 'Vioară', 'Trompetă', 'Jazz', 'Muzică clasică', 'Rock', 'Muzică pop', 'Muzică electronică', 'Hip-hop', 'Muzică populară', 'Operă', 'Concerte', 'Mixaj DJ'],
+        'screen' => ['Film', 'Seriale', 'Documentare', 'Animație', 'Anime', 'Comedie', 'Filme de groază', 'Science-fiction', 'Fantasy', 'Filme polițiste', 'Romantism', 'Supereroi', 'Westernuri', 'Teatru', 'Stand-up', 'Realizare de filme', 'Vlogging', 'Streaming'],
+        'books' => ['Cărți', 'Scris', 'Poezie', 'Romane', 'Povestiri scurte', 'Benzi desenate', 'Manga', 'Biografii', 'Cărți audio', 'Jurnalism', 'Blogging', 'Caligrafie', 'Limbi străine', 'Literatură', 'Biblioteci', 'Mitologie', 'Filozofie', 'Dezbateri'],
+        'arts' => ['Artă', 'Desen', 'Pictură', 'Fotografie', 'Sculptură', 'Olărit', 'Tricotat', 'Cusut', 'Broderie', 'Origami', 'Prelucrarea lemnului', 'Confecționare de bijuterii', 'Confecționare de lumânări', 'Muzee', 'Modă', 'Machiaj', 'Arhitectură', 'Design grafic'],
+        'food' => ['Gătit', 'Cofetărie de casă', 'Deserturi', 'Pizza', 'Sushi', 'Bucătărie italiană', 'Bucătărie asiatică', 'Bucătărie mexicană', 'Grătar', 'Mâncare vegetariană', 'Mâncare vegană', 'Cafea', 'Ceai', 'Vin', 'Bere artizanală', 'Cocktailuri', 'Ciocolată', 'Restaurante'],
+        'travel' => ['Călătorii', 'Drumeții cu rucsacul', 'Excursii cu mașina', 'Plaje', 'Munți', 'Escapade urbane', 'Croaziere', 'Călătorii cu trenul', 'Castele', 'Insule', 'Obiective turistice', 'Rulote', 'Festivaluri', 'Cumpărături', 'Cultură locală', 'Viață de noapte', 'Picnicuri', 'Parcuri de distracții'],
+        'nature' => ['Natură', 'Animale de companie', 'Câini', 'Pisici', 'Cai', 'Observarea păsărilor', 'Acvarii', 'Animale sălbatice', 'Protecția animalelor', 'Apicultură', 'Grădinărit', 'Plante de apartament', 'Flori', 'Cules de ciuperci', 'Păduri', 'Ecologie', 'Reciclare', 'Agricultură'],
+        'science' => ['Știință', 'Istorie', 'Astronomie', 'Spațiul cosmic', 'Fizică', 'Chimie', 'Biologie', 'Matematică', 'Geografie', 'Geologie', 'Paleontologie', 'Arheologie', 'Politică', 'Economie', 'Sociologie', 'Drept', 'Educație', 'Meteorologie'],
+        'tech' => ['Tehnologie', 'Programare', 'Inteligență artificială', 'Robotică', 'Dezvoltare web', 'Aplicații mobile', 'Securitate cibernetică', 'Sursă deschisă', 'Electronică', 'Imprimare 3D', 'Drone', 'Realitate virtuală', 'Calculatoare', 'Știința datelor', 'Dezvoltare de jocuri', 'Gadgeturi', 'Criptomonede', 'Radioamatorism'],
+        'vehicles' => ['Mașini', 'Mașini de epocă', 'Mașini electrice', 'Motociclete', 'Sporturi cu motor', 'Biciclete', 'Trotinete', 'Aviație', 'Trenuri', 'Vapoare', 'Reparații auto', 'Off-road'],
+        'business' => ['Afaceri', 'Startupuri', 'Investiții', 'Finanțe personale', 'Marketing', 'Networking', 'Leadership', 'Imobiliare', 'Comerț online', 'Productivitate', 'Vorbit în public', 'Management de proiect'],
+        'home' => ['Amenajarea casei', 'Bricolaj', 'Colecționare', 'Numismatică', 'Filatelie', 'Antichități', 'Voluntariat', 'Caritate', 'Familie', 'Creșterea copiilor', 'Religie', 'Spiritualitate', 'Astrologie', 'Trucuri de magie', 'LEGO', 'Modelism', 'Organizare de petreceri'],
+    ],
+];

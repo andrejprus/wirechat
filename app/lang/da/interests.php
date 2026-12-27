@@ -1,0 +1,41 @@
+<?php
+
+// The interests of the profile form, in the order of app/data/interests.php.
+return [
+    'categories' => [
+        'sport' => 'Sport',
+        'health' => 'Sundhed og fitness',
+        'outdoors' => 'Friluftsliv',
+        'games' => 'Spil',
+        'music' => 'Musik og dans',
+        'screen' => 'Film og tv',
+        'books' => 'Bøger og skrivning',
+        'arts' => 'Kunst og håndværk',
+        'food' => 'Mad og drikke',
+        'travel' => 'Rejser',
+        'nature' => 'Natur og dyr',
+        'science' => 'Videnskab',
+        'tech' => 'Teknologi',
+        'vehicles' => 'Køretøjer',
+        'business' => 'Erhverv',
+        'home' => 'Hjem og fællesskab',
+    ],
+    'names' => [
+        'sport' => ['Sport', 'Fodbold', 'Basketball', 'Volleyball', 'Tennis', 'Bordtennis', 'Badminton', 'Ishockey', 'Baseball', 'Rugby', 'Golf', 'Svømning', 'Løb', 'Cykling', 'Boksning', 'Kampsport', 'Gymnastik', 'Håndbold'],
+        'health' => ['Fitness', 'Vægtløftning', 'Yoga', 'Pilates', 'Meditation', 'Gåture', 'Maraton', 'Triatlon', 'Aerobic', 'Udstrækning', 'Sund kost', 'Ernæring', 'Medicin', 'Psykologi', 'Massage', 'Sauna', 'Førstehjælp', 'Mindfulness'],
+        'outdoors' => ['Vandreture', 'Camping', 'Klatring', 'Bjergbestigning', 'Fiskeri', 'Bueskydning', 'Skiløb', 'Snowboarding', 'Skøjteløb', 'Skateboarding', 'Surfing', 'Dykning', 'Sejlsport', 'Roning', 'Kajakroning', 'Ridning', 'Faldskærmsudspring', 'Orienteringsløb'],
+        'games' => ['Computerspil', 'Skak', 'Brætspil', 'Kortspil', 'Puslespil', 'Dart', 'Billard', 'Bowling', 'Retrospil', 'E-sport', 'Rollespil', 'Ordspil', 'Quizzer', 'Mahjong', 'Go', 'Poker', 'Escape rooms', 'Sudoku'],
+        'music' => ['Musik', 'Dans', 'Sang', 'Guitar', 'Klaver', 'Trommer', 'Violin', 'Trompet', 'Jazz', 'Klassisk musik', 'Rock', 'Popmusik', 'Elektronisk musik', 'Hiphop', 'Folkemusik', 'Opera', 'Koncerter', 'Dj'],
+        'screen' => ['Film', 'Tv-serier', 'Dokumentarfilm', 'Animation', 'Anime', 'Komedie', 'Gyser', 'Science fiction', 'Fantasy', 'Krimier', 'Romantik', 'Superhelte', 'Westerns', 'Teater', 'Standup', 'Filmproduktion', 'Videoblogging', 'Streaming'],
+        'books' => ['Bøger', 'Skrivning', 'Poesi', 'Romaner', 'Noveller', 'Tegneserier', 'Manga', 'Biografier', 'Lydbøger', 'Journalistik', 'Blogging', 'Kalligrafi', 'Sprog', 'Litteratur', 'Biblioteker', 'Mytologi', 'Filosofi', 'Debat'],
+        'arts' => ['Kunst', 'Tegning', 'Maleri', 'Fotografering', 'Skulptur', 'Keramik', 'Strikning', 'Syning', 'Broderi', 'Origami', 'Træarbejde', 'Smykkefremstilling', 'Lysestøbning', 'Museer', 'Mode', 'Makeup', 'Arkitektur', 'Grafisk design'],
+        'food' => ['Madlavning', 'Bagning', 'Desserter', 'Pizza', 'Sushi', 'Italiensk mad', 'Asiatisk mad', 'Mexicansk mad', 'Grillmad', 'Vegetarmad', 'Vegansk mad', 'Kaffe', 'Te', 'Vin', 'Specialøl', 'Cocktails', 'Chokolade', 'Restauranter'],
+        'travel' => ['Rejser', 'Backpacking', 'Bilferier', 'Strande', 'Bjerge', 'Storbyferier', 'Krydstogter', 'Togrejser', 'Slotte', 'Øer', 'Seværdigheder', 'Campingvognsferie', 'Festivaler', 'Shopping', 'Lokal kultur', 'Natteliv', 'Skovture', 'Forlystelsesparker'],
+        'nature' => ['Natur', 'Kæledyr', 'Hunde', 'Katte', 'Heste', 'Fuglekiggeri', 'Akvarier', 'Vilde dyr', 'Dyrevelfærd', 'Biavl', 'Havearbejde', 'Stueplanter', 'Blomster', 'Svampejagt', 'Skove', 'Økologi', 'Genbrug', 'Landbrug'],
+        'science' => ['Videnskab', 'Historie', 'Astronomi', 'Rumfart', 'Fysik', 'Kemi', 'Biologi', 'Matematik', 'Geografi', 'Geologi', 'Palæontologi', 'Arkæologi', 'Politik', 'Økonomi', 'Sociologi', 'Jura', 'Uddannelse', 'Meteorologi'],
+        'tech' => ['Teknologi', 'Programmering', 'Kunstig intelligens', 'Robotteknologi', 'Webudvikling', 'Mobilapps', 'Cybersikkerhed', 'Open source', 'Elektronik', '3D-print', 'Droner', 'Virtual reality', 'Computere', 'Datavidenskab', 'Spiludvikling', 'Gadgets', 'Kryptovaluta', 'Amatørradio'],
+        'vehicles' => ['Biler', 'Veteranbiler', 'Elbiler', 'Motorcykler', 'Motorsport', 'Cykler', 'Løbehjul', 'Luftfart', 'Tog', 'Skibe', 'Bilreparation', 'Terrænkørsel'],
+        'business' => ['Erhverv', 'Iværksætteri', 'Investering', 'Privatøkonomi', 'Markedsføring', 'Netværk', 'Ledelse', 'Fast ejendom', 'E-handel', 'Produktivitet', 'Taler og oplæg', 'Projektledelse'],
+        'home' => ['Boligforbedring', 'Gør det selv', 'Samling', 'Møntsamling', 'Frimærkesamling', 'Antikviteter', 'Frivilligt arbejde', 'Velgørenhed', 'Familie', 'Børneopdragelse', 'Religion', 'Spiritualitet', 'Astrologi', 'Trylletricks', 'LEGO', 'Modelbyggeri', 'Festplanlægning'],
+    ],
+];

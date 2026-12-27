@@ -1,0 +1,41 @@
+<?php
+
+// The interests of the profile form, in the order of app/data/interests.php.
+return [
+    'categories' => [
+        'sport' => 'Sport',
+        'health' => 'Hälsa och träning',
+        'outdoors' => 'Friluftsliv',
+        'games' => 'Spel',
+        'music' => 'Musik och dans',
+        'screen' => 'Film och tv',
+        'books' => 'Böcker och skrivande',
+        'arts' => 'Konst och hantverk',
+        'food' => 'Mat och dryck',
+        'travel' => 'Resor',
+        'nature' => 'Natur och djur',
+        'science' => 'Vetenskap',
+        'tech' => 'Teknik',
+        'vehicles' => 'Fordon',
+        'business' => 'Affärer',
+        'home' => 'Hem och samhälle',
+    ],
+    'names' => [
+        'sport' => ['Sport', 'Fotboll', 'Basket', 'Volleyboll', 'Tennis', 'Bordtennis', 'Badminton', 'Ishockey', 'Baseboll', 'Rugby', 'Golf', 'Simning', 'Löpning', 'Cykling', 'Boxning', 'Kampsport', 'Gymnastik', 'Handboll'],
+        'health' => ['Träning', 'Tyngdlyftning', 'Yoga', 'Pilates', 'Meditation', 'Promenader', 'Maraton', 'Triathlon', 'Aerobics', 'Stretching', 'Hälsosam mat', 'Näringslära', 'Medicin', 'Psykologi', 'Massage', 'Bastu', 'Första hjälpen', 'Mindfulness'],
+        'outdoors' => ['Vandring', 'Camping', 'Klättring', 'Bergsbestigning', 'Fiske', 'Bågskytte', 'Skidåkning', 'Snowboard', 'Skridskoåkning', 'Skateboard', 'Surfing', 'Dykning', 'Segling', 'Rodd', 'Kajakpaddling', 'Ridning', 'Fallskärmshoppning', 'Orientering'],
+        'games' => ['Datorspel', 'Schack', 'Brädspel', 'Kortspel', 'Pussel', 'Dart', 'Biljard', 'Bowling', 'Retrospel', 'E-sport', 'Rollspel', 'Ordspel', 'Frågesport', 'Mahjong', 'Go', 'Poker', 'Escape rooms', 'Sudoku'],
+        'music' => ['Musik', 'Dans', 'Sång', 'Gitarr', 'Piano', 'Trummor', 'Fiol', 'Trumpet', 'Jazz', 'Klassisk musik', 'Rock', 'Popmusik', 'Elektronisk musik', 'Hiphop', 'Folkmusik', 'Opera', 'Konserter', 'Dj'],
+        'screen' => ['Film', 'Tv-serier', 'Dokumentärer', 'Animerat', 'Anime', 'Komedi', 'Skräck', 'Science fiction', 'Fantasy', 'Deckare', 'Romantik', 'Superhjältar', 'Västern', 'Teater', 'Ståuppkomik', 'Filmskapande', 'Vloggning', 'Streaming'],
+        'books' => ['Böcker', 'Skrivande', 'Poesi', 'Romaner', 'Noveller', 'Tecknade serier', 'Manga', 'Biografier', 'Ljudböcker', 'Journalistik', 'Bloggande', 'Kalligrafi', 'Språk', 'Litteratur', 'Bibliotek', 'Mytologi', 'Filosofi', 'Debatt'],
+        'arts' => ['Konst', 'Teckning', 'Måleri', 'Fotografering', 'Skulptur', 'Keramik', 'Stickning', 'Sömnad', 'Broderi', 'Origami', 'Träslöjd', 'Smyckestillverkning', 'Ljusstöpning', 'Museer', 'Mode', 'Smink', 'Arkitektur', 'Grafisk design'],
+        'food' => ['Matlagning', 'Bakning', 'Desserter', 'Pizza', 'Sushi', 'Italiensk mat', 'Asiatisk mat', 'Mexikansk mat', 'Grillning', 'Vegetarisk mat', 'Vegansk mat', 'Kaffe', 'Te', 'Vin', 'Hantverksöl', 'Cocktails', 'Choklad', 'Restauranger'],
+        'travel' => ['Resor', 'Ryggsäcksresor', 'Bilsemester', 'Stränder', 'Berg', 'Weekendresor i stad', 'Kryssningar', 'Tågresor', 'Slott', 'Öar', 'Sevärdheter', 'Husvagnssemester', 'Festivaler', 'Shopping', 'Lokal kultur', 'Nattliv', 'Picknick', 'Nöjesparker'],
+        'nature' => ['Natur', 'Husdjur', 'Hundar', 'Katter', 'Hästar', 'Fågelskådning', 'Akvarier', 'Vilda djur', 'Djurskydd', 'Biodling', 'Trädgård', 'Krukväxter', 'Blommor', 'Svampplockning', 'Skogar', 'Ekologi', 'Återvinning', 'Jordbruk'],
+        'science' => ['Vetenskap', 'Historia', 'Astronomi', 'Rymden', 'Fysik', 'Kemi', 'Biologi', 'Matematik', 'Geografi', 'Geologi', 'Paleontologi', 'Arkeologi', 'Politik', 'Nationalekonomi', 'Sociologi', 'Juridik', 'Utbildning', 'Meteorologi'],
+        'tech' => ['Teknik', 'Programmering', 'Artificiell intelligens', 'Robotik', 'Webbutveckling', 'Mobilappar', 'Cybersäkerhet', 'Öppen källkod', 'Elektronik', '3D-utskrift', 'Drönare', 'Virtuell verklighet', 'Datorer', 'Datavetenskap', 'Spelutveckling', 'Prylar', 'Kryptovalutor', 'Amatörradio'],
+        'vehicles' => ['Bilar', 'Veteranbilar', 'Elbilar', 'Motorcyklar', 'Motorsport', 'Cyklar', 'Sparkcyklar', 'Flyg', 'Tåg', 'Fartyg', 'Bilreparation', 'Terrängkörning'],
+        'business' => ['Affärer', 'Startupföretag', 'Investeringar', 'Privatekonomi', 'Marknadsföring', 'Nätverkande', 'Ledarskap', 'Fastigheter', 'E-handel', 'Produktivitet', 'Retorik', 'Projektledning'],
+        'home' => ['Heminredning och renovering', 'Gör det själv', 'Samlande', 'Myntsamling', 'Frimärkssamling', 'Antikviteter', 'Volontärarbete', 'Välgörenhet', 'Familj', 'Föräldraskap', 'Religion', 'Andlighet', 'Astrologi', 'Trolleritrick', 'LEGO', 'Modellbygge', 'Festplanering'],
+    ],
+];

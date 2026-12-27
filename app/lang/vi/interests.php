@@ -1,0 +1,41 @@
+<?php
+
+// The interests of the profile form, in the order of app/data/interests.php.
+return [
+    'categories' => [
+        'sport' => 'Thể thao',
+        'health' => 'Sức khỏe và thể hình',
+        'outdoors' => 'Ngoài trời',
+        'games' => 'Trò chơi',
+        'music' => 'Âm nhạc và khiêu vũ',
+        'screen' => 'Phim và truyền hình',
+        'books' => 'Sách và viết lách',
+        'arts' => 'Nghệ thuật và thủ công',
+        'food' => 'Ẩm thực',
+        'travel' => 'Du lịch',
+        'nature' => 'Thiên nhiên và động vật',
+        'science' => 'Khoa học',
+        'tech' => 'Công nghệ',
+        'vehicles' => 'Phương tiện',
+        'business' => 'Kinh doanh',
+        'home' => 'Nhà cửa và cộng đồng',
+    ],
+    'names' => [
+        'sport' => ['Thể thao', 'Bóng đá', 'Bóng rổ', 'Bóng chuyền', 'Quần vợt', 'Bóng bàn', 'Cầu lông', 'Khúc côn cầu trên băng', 'Bóng chày', 'Bóng bầu dục', 'Gôn', 'Bơi lội', 'Chạy bộ', 'Đạp xe', 'Quyền anh', 'Võ thuật', 'Thể dục dụng cụ', 'Bóng ném'],
+        'health' => ['Thể hình', 'Cử tạ', 'Yoga', 'Pilates', 'Thiền', 'Đi bộ', 'Chạy marathon', 'Ba môn phối hợp', 'Thể dục nhịp điệu', 'Giãn cơ', 'Ăn uống lành mạnh', 'Dinh dưỡng', 'Y học', 'Tâm lý học', 'Mát-xa', 'Xông hơi', 'Sơ cứu', 'Chánh niệm'],
+        'outdoors' => ['Đi bộ đường dài', 'Cắm trại', 'Leo vách đá', 'Leo núi', 'Câu cá', 'Bắn cung', 'Trượt tuyết', 'Trượt ván tuyết', 'Trượt băng', 'Trượt ván', 'Lướt sóng', 'Lặn', 'Đua thuyền buồm', 'Chèo thuyền', 'Chèo kayak', 'Cưỡi ngựa', 'Nhảy dù', 'Chạy định hướng'],
+        'games' => ['Trò chơi điện tử', 'Cờ vua', 'Cờ bàn', 'Bài lá', 'Giải đố', 'Phi tiêu', 'Bi-a', 'Bowling', 'Game cổ điển', 'Thể thao điện tử', 'Game nhập vai', 'Trò chơi chữ', 'Đố vui', 'Mạt chược', 'Cờ vây', 'Poker', 'Phòng thoát hiểm', 'Sudoku'],
+        'music' => ['Âm nhạc', 'Khiêu vũ', 'Ca hát', 'Guitar', 'Piano', 'Trống', 'Violin', 'Kèn trumpet', 'Nhạc jazz', 'Nhạc cổ điển', 'Nhạc rock', 'Nhạc pop', 'Nhạc điện tử', 'Hip-hop', 'Nhạc dân gian', 'Opera', 'Hòa nhạc', 'Chơi DJ'],
+        'screen' => ['Điện ảnh', 'Phim bộ', 'Phim tài liệu', 'Hoạt hình', 'Anime', 'Phim hài', 'Phim kinh dị', 'Khoa học viễn tưởng', 'Kỳ ảo', 'Trinh thám', 'Lãng mạn', 'Siêu anh hùng', 'Phim cao bồi', 'Sân khấu kịch', 'Hài độc thoại', 'Làm phim', 'Làm vlog', 'Phát trực tuyến'],
+        'books' => ['Sách', 'Viết lách', 'Thơ', 'Tiểu thuyết', 'Truyện ngắn', 'Truyện tranh', 'Manga', 'Tiểu sử', 'Sách nói', 'Báo chí', 'Viết blog', 'Thư pháp', 'Ngôn ngữ', 'Văn học', 'Thư viện', 'Thần thoại', 'Triết học', 'Tranh biện'],
+        'arts' => ['Nghệ thuật', 'Vẽ', 'Hội họa', 'Nhiếp ảnh', 'Điêu khắc', 'Làm gốm', 'Đan len', 'May vá', 'Thêu thùa', 'Gấp giấy origami', 'Mộc', 'Làm trang sức', 'Làm nến', 'Bảo tàng', 'Thời trang', 'Trang điểm', 'Kiến trúc', 'Thiết kế đồ họa'],
+        'food' => ['Nấu ăn', 'Làm bánh', 'Món tráng miệng', 'Pizza', 'Sushi', 'Món Ý', 'Món Á', 'Món Mexico', 'Đồ nướng', 'Món chay', 'Món thuần chay', 'Cà phê', 'Trà', 'Rượu vang', 'Bia thủ công', 'Cocktail', 'Sô-cô-la', 'Nhà hàng'],
+        'travel' => ['Du lịch', 'Du lịch bụi', 'Đi phượt ô tô', 'Bãi biển', 'Núi non', 'Du lịch thành phố', 'Du thuyền', 'Du lịch tàu hỏa', 'Lâu đài', 'Đảo', 'Tham quan', 'Du lịch xe lưu động', 'Lễ hội', 'Mua sắm', 'Văn hóa bản địa', 'Cuộc sống về đêm', 'Dã ngoại', 'Công viên giải trí'],
+        'nature' => ['Thiên nhiên', 'Thú cưng', 'Chó', 'Mèo', 'Ngựa', 'Ngắm chim', 'Cá cảnh', 'Động vật hoang dã', 'Phúc lợi động vật', 'Nuôi ong', 'Làm vườn', 'Cây trong nhà', 'Hoa', 'Hái nấm', 'Rừng', 'Sinh thái', 'Tái chế', 'Nông nghiệp'],
+        'science' => ['Khoa học', 'Lịch sử', 'Thiên văn học', 'Vũ trụ', 'Vật lý', 'Hóa học', 'Sinh học', 'Toán học', 'Địa lý', 'Địa chất', 'Cổ sinh vật học', 'Khảo cổ học', 'Chính trị', 'Kinh tế học', 'Xã hội học', 'Luật', 'Giáo dục', 'Khí tượng học'],
+        'tech' => ['Công nghệ', 'Lập trình', 'Trí tuệ nhân tạo', 'Robot', 'Phát triển web', 'Ứng dụng di động', 'An ninh mạng', 'Mã nguồn mở', 'Điện tử', 'In 3D', 'Máy bay không người lái', 'Thực tế ảo', 'Máy tính', 'Khoa học dữ liệu', 'Phát triển game', 'Đồ công nghệ', 'Tiền mã hóa', 'Vô tuyến nghiệp dư'],
+        'vehicles' => ['Ô tô', 'Xe cổ', 'Ô tô điện', 'Xe máy', 'Đua xe', 'Xe đạp', 'Xe trượt scooter', 'Hàng không', 'Tàu hỏa', 'Tàu thuyền', 'Sửa chữa ô tô', 'Lái xe địa hình'],
+        'business' => ['Kinh doanh', 'Khởi nghiệp', 'Đầu tư', 'Tài chính cá nhân', 'Tiếp thị', 'Kết nối quan hệ', 'Lãnh đạo', 'Bất động sản', 'Thương mại điện tử', 'Năng suất', 'Nói trước công chúng', 'Quản lý dự án'],
+        'home' => ['Cải tạo nhà', 'Tự làm đồ', 'Sưu tầm', 'Sưu tầm tiền xu', 'Sưu tầm tem', 'Đồ cổ', 'Tình nguyện', 'Từ thiện', 'Gia đình', 'Nuôi dạy con', 'Tôn giáo', 'Tâm linh', 'Chiêm tinh', 'Ảo thuật', 'LEGO', 'Làm mô hình', 'Tổ chức tiệc'],
+    ],
+];

@@ -1,0 +1,41 @@
+<?php
+
+// The interests of the profile form, in the order of app/data/interests.php.
+return [
+    'categories' => [
+        'sport' => 'Sportas',
+        'health' => 'Sveikata ir fitnesas',
+        'outdoors' => 'Veikla gamtoje',
+        'games' => 'Žaidimai',
+        'music' => 'Muzika ir šokiai',
+        'screen' => 'Kinas ir TV',
+        'books' => 'Knygos ir rašymas',
+        'arts' => 'Menas ir rankdarbiai',
+        'food' => 'Maistas ir gėrimai',
+        'travel' => 'Kelionės',
+        'nature' => 'Gamta ir gyvūnai',
+        'science' => 'Mokslas',
+        'tech' => 'Technologijos',
+        'vehicles' => 'Transportas',
+        'business' => 'Verslas',
+        'home' => 'Namai ir bendruomenė',
+    ],
+    'names' => [
+        'sport' => ['Sportas', 'Futbolas', 'Krepšinis', 'Tinklinis', 'Tenisas', 'Stalo tenisas', 'Badmintonas', 'Ledo ritulys', 'Beisbolas', 'Regbis', 'Golfas', 'Plaukimas', 'Bėgimas', 'Dviračiai', 'Boksas', 'Kovos menai', 'Gimnastika', 'Rankinis'],
+        'health' => ['Sportavimas salėje', 'Sunkioji atletika', 'Joga', 'Pilatesas', 'Meditacija', 'Ėjimas', 'Maratonas', 'Triatlonas', 'Aerobika', 'Tempimo pratimai', 'Sveika mityba', 'Mitybos mokslas', 'Medicina', 'Psichologija', 'Masažas', 'Sauna', 'Pirmoji pagalba', 'Dėmesingas įsisąmoninimas'],
+        'outdoors' => ['Žygiai', 'Stovyklavimas', 'Laipiojimas', 'Alpinizmas', 'Žvejyba', 'Šaudymas iš lanko', 'Slidinėjimas', 'Snieglenčių sportas', 'Čiuožimas', 'Riedlenčių sportas', 'Banglenčių sportas', 'Nardymas', 'Buriavimas', 'Irklavimas', 'Baidarės', 'Jojimas', 'Šuoliai su parašiutu', 'Orientavimosi sportas'],
+        'games' => ['Kompiuteriniai žaidimai', 'Šachmatai', 'Stalo žaidimai', 'Kortų žaidimai', 'Dėlionės', 'Smiginis', 'Biliardas', 'Boulingas', 'Retro žaidimai', 'E. sportas', 'Vaidmenų žaidimai', 'Žodžių žaidimai', 'Viktorinos', 'Madžongas', 'Go', 'Pokeris', 'Pabėgimo kambariai', 'Sudoku'],
+        'music' => ['Muzika', 'Šokiai', 'Dainavimas', 'Gitara', 'Fortepijonas', 'Būgnai', 'Smuikas', 'Trimitas', 'Džiazas', 'Klasikinė muzika', 'Rokas', 'Popmuzika', 'Elektroninė muzika', 'Hiphopas', 'Liaudies muzika', 'Opera', 'Koncertai', 'Didžėjavimas'],
+        'screen' => ['Kinas', 'Serialai', 'Dokumentiniai filmai', 'Animacija', 'Anime', 'Komedijos', 'Siaubo filmai', 'Mokslinė fantastika', 'Fantastika (fentezi)', 'Detektyvai', 'Romantika', 'Superherojai', 'Vesternai', 'Teatras', 'Stand-up komedija', 'Filmų kūrimas', 'Vaizdo tinklaraščiai', 'Tiesioginės transliacijos'],
+        'books' => ['Knygos', 'Rašymas', 'Poezija', 'Romanai', 'Apsakymai', 'Komiksai', 'Manga', 'Biografijos', 'Garsinės knygos', 'Žurnalistika', 'Tinklaraščiai', 'Kaligrafija', 'Kalbos', 'Literatūra', 'Bibliotekos', 'Mitologija', 'Filosofija', 'Debatai'],
+        'arts' => ['Menas', 'Piešimas', 'Tapyba', 'Fotografija', 'Skulptūra', 'Keramika', 'Mezgimas', 'Siuvimas', 'Siuvinėjimas', 'Origamis', 'Medžio darbai', 'Papuošalų gamyba', 'Žvakių liejimas', 'Muziejai', 'Mada', 'Makiažas', 'Architektūra', 'Grafinis dizainas'],
+        'food' => ['Maisto gaminimas', 'Kepiniai', 'Desertai', 'Picos', 'Sušiai', 'Italų virtuvė', 'Azijos virtuvė', 'Meksikos virtuvė', 'Kepsninė', 'Vegetariškas maistas', 'Veganiškas maistas', 'Kava', 'Arbata', 'Vynas', 'Kraftinis alus', 'Kokteiliai', 'Šokoladas', 'Restoranai'],
+        'travel' => ['Kelionės', 'Kelionės su kuprine', 'Kelionės automobiliu', 'Paplūdimiai', 'Kalnai', 'Išvykos į miestus', 'Kruizai', 'Kelionės traukiniu', 'Pilys', 'Salos', 'Lankytinos vietos', 'Keliavimas kemperiu', 'Festivaliai', 'Apsipirkimas', 'Vietos kultūra', 'Naktinis gyvenimas', 'Iškylos', 'Pramogų parkai'],
+        'nature' => ['Gamta', 'Augintiniai', 'Šunys', 'Katės', 'Arkliai', 'Paukščių stebėjimas', 'Akvariumai', 'Laukinė gamta', 'Gyvūnų gerovė', 'Bitininkystė', 'Sodininkystė', 'Kambariniai augalai', 'Gėlės', 'Grybavimas', 'Miškai', 'Ekologija', 'Atliekų perdirbimas', 'Ūkininkavimas'],
+        'science' => ['Mokslas', 'Istorija', 'Astronomija', 'Kosmosas', 'Fizika', 'Chemija', 'Biologija', 'Matematika', 'Geografija', 'Geologija', 'Paleontologija', 'Archeologija', 'Politika', 'Ekonomika', 'Sociologija', 'Teisė', 'Švietimas', 'Meteorologija'],
+        'tech' => ['Technologijos', 'Programavimas', 'Dirbtinis intelektas', 'Robotika', 'Svetainių kūrimas', 'Mobiliosios programėlės', 'Kibernetinis saugumas', 'Atvirasis kodas', 'Elektronika', '3D spausdinimas', 'Dronai', 'Virtualioji realybė', 'Kompiuteriai', 'Duomenų mokslas', 'Žaidimų kūrimas', 'Įtaisai', 'Kriptovaliutos', 'Radijo mėgėjai'],
+        'vehicles' => ['Automobiliai', 'Klasikiniai automobiliai', 'Elektromobiliai', 'Motociklai', 'Automobilių sportas', 'Dviračių technika', 'Paspirtukai', 'Aviacija', 'Traukiniai', 'Laivai', 'Automobilių remontas', 'Bekelė'],
+        'business' => ['Verslas', 'Startuoliai', 'Investavimas', 'Asmeniniai finansai', 'Rinkodara', 'Ryšių mezgimas', 'Lyderystė', 'Nekilnojamasis turtas', 'E. komercija', 'Produktyvumas', 'Viešasis kalbėjimas', 'Projektų valdymas'],
+        'home' => ['Namų gerinimas', 'Pasidaryk pats', 'Kolekcionavimas', 'Monetų kolekcionavimas', 'Pašto ženklų kolekcionavimas', 'Antikvariatas', 'Savanorystė', 'Labdara', 'Šeima', 'Vaikų auklėjimas', 'Religija', 'Dvasingumas', 'Astrologija', 'Fokusai', 'Lego', 'Modeliavimas', 'Švenčių organizavimas'],
+    ],
+];
