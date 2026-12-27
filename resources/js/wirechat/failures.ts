@@ -28,7 +28,7 @@ function report(status: number, owner: Owner): boolean {
 }
 
 export function showFailedRequests() {
-    if (typeof document === 'undefined') return;
+    if (typeof document === 'undefined' || typeof document.addEventListener !== 'function') return;
     const install = () => {
         const livewire = window.Livewire as unknown as {
             interceptRequest?(callback: (hooks: {

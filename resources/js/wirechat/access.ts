@@ -39,7 +39,7 @@ export function panelAccess() {
 
 // A sign-out form clears at once, also where no chat listens and also when
 // the logout leads to a page without this package.
-if (typeof document !== 'undefined') {
+if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
     document.addEventListener('submit', event => {
         if (!event.defaultPrevented && event.target instanceof HTMLFormElement
             && event.target.hasAttribute('data-wc-sign-out')) purgePrivate();
