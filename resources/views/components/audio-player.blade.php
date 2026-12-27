@@ -34,7 +34,8 @@
                     </div>
                 @else
                     <div class="wc-wave" x-bind:style="progressStyle()">
-                        <div x-ref="wave" class="wc-wave-bars" aria-hidden="true"></div>
+                        {{-- Printed here so that nothing pops in; redrawn once the sound is measured. --}}
+                        <div x-ref="wave" class="wc-wave-bars" aria-hidden="true">@foreach (\Wirechat\Wirechat\Support\Waveform::bars((string) $src) as $height)<span style="height: {{ $height }}%"></span>@endforeach</div>
                         <input type="range" min="0" step="0.1" x-bind:max="length || 1" x-bind:value="time" x-on:input="seek($event)"
                             aria-label="{{ __('wirechat::chat.recording.seek') }}" x-bind:aria-valuetext="timeLabel()">
                     </div>
@@ -58,9 +59,9 @@
 
         <div class="wc-player-row">
             @if ($name)
-                <span x-show="!failed" x-text="timeLabel()" class="wc-player-time" dusk="player-time"></span>
+                <span x-show="!failed" x-text="timeLabel()" class="wc-player-time" dusk="player-time">{{ $duration ? \Wirechat\Wirechat\Support\MediaDuration::label((int) $duration) : '' }}</span>
             @else
-                <span x-show="!failed" x-text="elapsedLabel()" class="wc-player-time" dusk="player-time"></span>
+                <span x-show="!failed" x-text="elapsedLabel()" class="wc-player-time" dusk="player-time">{{ $duration ? \Wirechat\Wirechat\Support\MediaDuration::label((int) $duration) : '' }}</span>
             @endif
             <span x-cloak x-show="unplayed && ! failed" class="wc-player-dot" aria-hidden="true" dusk="player-unplayed"></span>
             @if ($src)

@@ -43,7 +43,7 @@
 
         <div data-wc-media x-show="stage === 'preview' || stage === 'sending'">
             <template x-if="previewUrl && kind === 'voice'">
-                <x-wirechat::audio-player preview :label="__('wirechat::chat.recording.preview')" x-on:play.capture="onPreviewPlay($event)" class="mx-auto" />
+                <x-wirechat::audio-player preview x-init="length = length || seconds" :label="__('wirechat::chat.recording.preview')" x-on:play.capture="onPreviewPlay($event)" class="mx-auto" />
             </template>
             <template x-if="previewUrl && kind === 'video'">
                 <div class="contents" data-preview-label="{{ __('wirechat::chat.recording.preview') }}" data-play-label="{{ __('wirechat::chat.accessibility.play') }}"

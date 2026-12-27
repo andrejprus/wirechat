@@ -36,6 +36,7 @@ final readonly class AttachmentMeta implements TypedColumn
             $file->getSize(),
             Str::startsWith($mimeType, 'image/') ? self::measureImage($path) : null,
             Str::startsWith($mimeType, 'video/') ? self::measureVideo($path) : null,
+            self::hasLength($mimeType) ? MediaDuration::probe($path) : null,
         );
     }
 
@@ -45,6 +46,7 @@ final readonly class AttachmentMeta implements TypedColumn
             $size,
             ($isImage || Str::startsWith($mimeType, 'image/')) ? self::measureImage($path) : null,
             ($isVideo || Str::startsWith($mimeType, 'video/')) ? self::measureVideo($path) : null,
+            ($isVideo || self::hasLength($mimeType)) ? MediaDuration::probe($path) : null,
         );
     }
 
@@ -54,6 +56,10 @@ final readonly class AttachmentMeta implements TypedColumn
     public function withRecording(string $kind, ?int $duration): self
     {
         $data = ['recording' => $kind] + $this->data;
+
+        // What the recorder reports, already clamped; without it the length is
+        // measured when it is first shown.
+        unset($data['duration']);
 
         if ($duration !== null) {
             $data['duration'] = $duration;
@@ -70,7 +76,12 @@ final readonly class AttachmentMeta implements TypedColumn
         return in_array($kind, ['voice', 'video_message'], true) ? $kind : null;
     }
 
-    /** Seconds, as reported by the recording browser and clamped by the server. */
+    private static function hasLength(string $mimeType): bool
+    {
+        return Str::startsWith($mimeType, ['audio/', 'video/']);
+    }
+
+    /** Seconds: measured from the file, or reported by the recording browser and clamped by the server. */
     public function duration(): ?int
     {
         $duration = $this->data['duration'] ?? null;
@@ -132,7 +143,7 @@ final readonly class AttachmentMeta implements TypedColumn
      * @param  array<string, mixed>|null  $image
      * @param  array<string, mixed>|null  $video
      */
-    private static function measured(?int $size, ?array $image, ?array $video): self
+    private static function measured(?int $size, ?array $image, ?array $video, ?int $duration = null): self
     {
         $data = ['size' => $size];
 
@@ -142,6 +153,10 @@ final readonly class AttachmentMeta implements TypedColumn
 
         if ($video !== null) {
             $data['video'] = $video;
+        }
+
+        if ($duration !== null) {
+            $data['duration'] = $duration;
         }
 
         return new self($data);

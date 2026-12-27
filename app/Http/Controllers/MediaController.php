@@ -48,6 +48,7 @@ class MediaController
                 'video' => str_starts_with((string) $message->attachment->mime_type, 'video/'),
                 'src' => $message->attachment->url,
                 'name' => $message->attachment->original_name,
+                'duration' => $message->attachment->durationSeconds(),
                 'sender' => (string) ($message->participant->participantable->wirechat_name ?? ''),
                 'time' => $message->created_at->toImmutable()->setTimezone($timezone)->locale(app()->getLocale())->isoFormat('LLL'),
                 'caption' => $captions[$message->getKey()]->body ?? null,

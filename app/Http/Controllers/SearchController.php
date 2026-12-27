@@ -18,6 +18,7 @@ use Wirechat\Wirechat\PanelRegistry;
 use Wirechat\Wirechat\Queries\MessageSearch;
 use Wirechat\Wirechat\Support\Access;
 use Wirechat\Wirechat\Support\Like;
+use Wirechat\Wirechat\Support\MediaDuration;
 
 /**
  * Message search of one chat or of all chats of the user, the days of its
@@ -192,6 +193,8 @@ class SearchController
             'thumb' => str_starts_with($mime, 'image/') ? ($attachment->thumbnailUrl('small') ?? $attachment->url) : null,
             'size' => $attachment->getAttribute('formatted_size'),
             'extension' => $attachment->extension,
+            'duration' => $duration = $attachment->durationSeconds(),
+            'length' => $duration === null ? null : MediaDuration::label($duration),
         ]);
     }
 

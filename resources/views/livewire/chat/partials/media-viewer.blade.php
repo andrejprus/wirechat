@@ -29,7 +29,7 @@
                 <video x-ref="video" x-show="showsVideo()" playsinline disablepictureinpicture disableremoteplayback draggable="false" dusk="viewer-video"></video>
 
                 {{-- The viewer's own controls, over the video. --}}
-                <div x-data="wirechatPlayer" data-wc-attach x-show="showsVideo()" class="wc-controls" x-bind:data-idle="idle" dusk="viewer-controls">
+                <div x-data="wirechatPlayer" data-wc-attach x-show="showsVideo()" class="wc-controls" x-bind:data-idle="idle" x-bind:data-duration="item()?.duration || ''" dusk="viewer-controls">
                     <button type="button" class="wc-controls-surface" tabindex="-1" aria-hidden="true" x-on:click="tap()"></button>
                     <button type="button" class="wc-controls-centre" x-show="!failed" x-on:click="togglePlayback()" tabindex="-1" aria-hidden="true" dusk="viewer-centre">
                         <x-wirechat::player-icons />

@@ -31,7 +31,7 @@
                     'text-white/90' => $belongsToAuth && $hasSolidColorTone,
                     'text-zinc-800 dark:text-white/90' => $belongsToAuth && ! $hasSolidColorTone,
                     'text-zinc-600 dark:text-zinc-300' => ! $belongsToAuth,
-                ])>{{ $message?->created_at?->format('H:i') }}</span>
+                ])>{{ \Wirechat\Wirechat\Support\ViewerTime::clock($message?->created_at) }}</span>
             @if ($receipt)
                 <x-wirechat::receipt :state="$receipt" :conversation="$conversationId" :sent="$message->created_at" @class(['wc-receipt-solid' => $hasSolidColorTone]) />
             @endif

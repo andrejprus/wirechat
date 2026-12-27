@@ -462,7 +462,7 @@
                                                     :media-width="$videoWidth > 0 ? $videoWidth : null"
                                                     :media-height="$videoHeight > 0 ? $videoHeight : null" />
                                             @elseif ($attachment->isAudio())
-                                                <x-wirechat::audio-player :src="$attachment->url" :name="$attachment->original_name" dusk="audio-attachment" @class(['wc-audio-solid' => $belongsToAuth && $hasSolidColorTone]) />
+                                                <x-wirechat::audio-player :src="$attachment->url" :name="$attachment->original_name" :duration="$attachment->durationSeconds()" dusk="audio-attachment" @class(['wc-audio-solid' => $belongsToAuth && $hasSolidColorTone]) />
                                             {{-- Attachment is video --}}
                                             @elseif ($attachment->isVideo())
                                                 <x-wirechat::video
@@ -471,6 +471,7 @@
                                                     :media-height="$videoHeight > 0 ? $videoHeight : null"
                                                     :frame-orientation="$videoFrameOrientation"
                                                     :view-id="$attachment->getKey()"
+                                                    :duration="$attachment->durationSeconds()"
                                                 />
 
                                             @elseif($attachment->isImage())

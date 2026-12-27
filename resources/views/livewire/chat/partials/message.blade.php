@@ -73,7 +73,7 @@
     'text-zinc-700 dark:text-white/90' => $belongsToAuth && ! $hasSolidColorTone,
     'flex items-center justify-end gap-1',
 ])>
-    <span data-wirechat-timestamp="{{ $message?->created_at?->toIso8601String() }}">{{ $message?->created_at?->format('H:i') }}</span>
+    <span data-wirechat-timestamp="{{ $message?->created_at?->toIso8601String() }}">{{ \Wirechat\Wirechat\Support\ViewerTime::clock($message?->created_at) }}</span>
     @if ($receipt ?? null)
         <x-wirechat::receipt :state="$receipt" :conversation="$conversation->getKey()" :sent="$message->created_at" @class(['wc-receipt-solid' => $hasSolidColorTone]) />
     @endif

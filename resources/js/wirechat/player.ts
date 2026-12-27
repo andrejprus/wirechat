@@ -80,6 +80,7 @@ export function wirechatPlayer() {
     let bars: HTMLElement[] = [];
     let pointer = 'mouse';
     // Read in init(): under an event of the <audio>, $el is that element and not the player.
+    let root: HTMLElement | undefined;
     let message: string | undefined;
 
     const listen = (target: EventTarget, type: string, handler: (event: Event) => void) => {
@@ -105,6 +106,7 @@ export function wirechatPlayer() {
         },
         init() {
             // Browsers report no duration for recorded WebM, so the stored one is used.
+            root = this.$el;
             this.length = Number(this.$el.dataset?.duration) || 0;
             this.rate = storedRate();
             const follow = (rate: number) => { this.rate = rate; };
@@ -118,7 +120,12 @@ export function wirechatPlayer() {
             else if (media && media.readyState >= 1) this.onMetadata();
             message = this.$el.dataset?.unplayed;
             this.unplayed = Boolean(message) && !listened().includes(message!);
-            if (this.$refs.wave) this.draw(pattern(media?.dataset.wcMediaSrc ?? ''));
+            const wave = this.$refs.wave;
+            // The server prints the bars; a player built in the browser draws its own.
+            if (wave?.children?.length) {
+                bars = Array.from(wave.children) as HTMLElement[];
+                this.paint();
+            } else if (wave) this.draw(pattern(media?.dataset.wcMediaSrc ?? ''));
         },
         destroy() {
             stops.splice(0).forEach(stop => stop());
@@ -151,6 +158,7 @@ export function wirechatPlayer() {
             const media = this.element();
             if (!media) return;
             if (Number.isFinite(media.duration) && media.duration > 0) this.length = media.duration;
+            else if (!this.length) this.length = Number(root?.dataset?.duration) || 0;
             // A video codec the browser cannot decode leaves only the sound.
             if (typeof HTMLVideoElement !== 'undefined' && media instanceof HTMLVideoElement && media.videoWidth === 0) this.failed = true;
         },
@@ -232,7 +240,11 @@ export function wirechatPlayer() {
             this.loopSilently();
         },
         noteLabel() {
-            return clock(this.sounding() ? this.time : this.length);
+            return this.sounding() ? clock(this.time) : this.total();
+        },
+        /** The length, or nothing while it is not known: never a "0:00" for a sound. */
+        total() {
+            return this.length > 0 ? clock(this.length) : '';
         },
         onPause() {
             this.playing = false;
@@ -341,11 +353,13 @@ export function wirechatPlayer() {
         ringOffset() {
             return String(100 - (this.length > 0 ? Math.min(100, this.time / this.length * 100) : 0));
         },
+        /** The length alone before playing, then the position beside it. */
         timeLabel() {
-            return clock(this.time) + ' / ' + clock(this.length);
+            if (!this.playing && !(this.time > 0)) return this.total();
+            return this.length > 0 ? clock(this.time) + ' / ' + clock(this.length) : clock(this.time);
         },
         elapsedLabel() {
-            return clock(this.playing || this.time > 0 ? this.time : this.length);
+            return this.playing || this.time > 0 ? clock(this.time) : this.total();
         },
         draw(peaks: number[]) {
             const wave = this.$refs.wave;

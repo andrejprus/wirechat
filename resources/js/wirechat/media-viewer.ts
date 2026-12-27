@@ -16,6 +16,7 @@ interface Item {
     video: boolean;
     src: string;
     name: string;
+    duration?: number | null;
     sender: string;
     time: string;
     caption: string | null;

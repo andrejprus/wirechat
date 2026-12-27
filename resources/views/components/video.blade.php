@@ -6,6 +6,7 @@
     'mediaHeight' => null,
     'frameOrientation' => null,
     'viewId' => null,
+    'duration' => null,
 ])
 
 
@@ -50,6 +51,10 @@
             <span>{{ __('wirechat::chat.labels.video_unsupported') }}</span>
             <a href="{{ $source }}" download class="rounded-md px-3 py-1 font-medium underline focus-visible:ring-2 focus-visible:ring-primary-500">{{ __('wirechat::chat.actions.download_attachment.label') }}</a>
         </div>
+
+        @if ($duration)
+            <span dusk="video-duration" class="pointer-events-none absolute start-2 top-2 z-10 rounded-full bg-black/60 px-2 py-0.5 text-[11px] tabular-nums text-white">{{ \Wirechat\Wirechat\Support\MediaDuration::label((int) $duration) }}</span>
+        @endif
 
         {{-- In a chat a video opens in the media viewer; elsewhere it plays in place. --}}
         @if ($viewId)

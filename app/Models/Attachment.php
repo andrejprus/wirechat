@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Symfony\Component\Mime\MimeTypes;
@@ -21,6 +22,7 @@ use Wirechat\Wirechat\Panel;
 use Wirechat\Wirechat\PanelRegistry;
 use Wirechat\Wirechat\Support\AttachmentMeta;
 use Wirechat\Wirechat\Support\LiveUpdates;
+use Wirechat\Wirechat\Support\MediaDuration;
 use Wirechat\Wirechat\Support\Thumbnails;
 
 /**
@@ -340,6 +342,35 @@ class Attachment extends Model
         }
 
         return $mimeType ?: 'application/octet-stream';
+    }
+
+    /**
+     * The length of a sound or video in seconds. A file stored before lengths
+     * were kept is measured once and remembered in the cache; the row stays as it is.
+     */
+    public function durationSeconds(): ?int
+    {
+        $stored = $this->typed_meta->duration();
+
+        if ($stored !== null || ! $this->exists || ! ($this->isVoiceMessage() || $this->isAudio() || $this->isVideo())) {
+            return $stored;
+        }
+
+        $key = 'wirechat:length:'.$this->getKey().':'.hash('xxh64', (string) $this->file_path);
+        $seconds = Cache::get($key);
+
+        if ($seconds === null) {
+            try {
+                $seconds = MediaDuration::probe(Storage::disk(Wirechat::storage()->disk())->path((string) $this->file_path)) ?? 0;
+            } catch (Throwable) {
+                $seconds = 0;
+            }
+
+            // A failure is asked again later: the server may learn to read it.
+            Cache::put($key, $seconds, $seconds > 0 ? null : now()->addHour());
+        }
+
+        return $seconds > 0 ? $seconds : null;
     }
 
     /** A sound file that was attached; recordings have their own check. */
