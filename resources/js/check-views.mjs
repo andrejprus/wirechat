@@ -141,15 +141,14 @@ function checkView(source, file, providers) {
             component = /^(?:x[-:]|livewire:)/i.test(tag);
             continue;
         }
+        // Blade leaves @js literal in any attribute it forwards, wire: and data- ones included.
+        if (component) assert.doesNotMatch(expression, /@js\s*\(/,
+            file + ' ' + name + ' contains @js on a component. Pass a bound prop or data attribute.');
         if (!/^(?:x-(?:anchor|bind|data|effect|html|if|init|intersect|model|on|show|text|trap)\b|@|:)/.test(name)) continue;
         // Components evaluate :prop as PHP. Blade passes ::prop through to Alpine.
         if (component && /^:[^:]/.test(name)) continue;
         const location = file + ' ' + name;
         assert.doesNotMatch(name, /^@error(?:\.|$)/, location + ' conflicts with Blade. Use x-on:error.');
-        // Blade quotes forwarded component attributes before compiling @js.
-        // The literal directive would reach the browser as invalid JavaScript.
-        if (component) assert.doesNotMatch(expression, /@js\s*\(/,
-            location + ' contains @js on a component. Pass a bound prop or data attribute.');
         const code = maskBladeValues(expression, location)
             .replaceAll('&lt;', '<').replaceAll('&gt;', '>').replaceAll('&amp;', '&');
         // A semicolon in an escaped operator or a quoted CSS value is not a statement boundary.
@@ -247,6 +246,7 @@ test('rejects uncompiled @js in Alpine attributes on Blade components', () => {
         '<x:row @click="selectTab(@js($tab))" />',
         '<livewire:wirechat.chats x-show="showSetting($el, @js($setting))" />',
     ]) assert.throws(() => checkView(markup, 'example'), /@js on a component/);
+    assert.throws(() => checkView('<x-row wire:click="toggle(@js($id))" />', 'example'), /@js on a component/);
     checkView('<x-row :data-id="$id" ::class="active($el.dataset.id)" />', 'example');
     checkView('<x-row><span x-show="active(@js($id))"></span></x-row>', 'example');
 });
