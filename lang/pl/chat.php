@@ -882,6 +882,7 @@ return [
     ],
 
     'history' => [
+        'unread' => 'Nieprzeczytane wiadomości',
         'latest' => 'Przejdź do najnowszych wiadomości',
         'latest_new' => 'Przejdź do najnowszych wiadomości (nowe: :count)',
     ],

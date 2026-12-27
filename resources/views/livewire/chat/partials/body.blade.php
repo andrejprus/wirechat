@@ -94,6 +94,7 @@
                 'canSeeReactors' => $canSeeReactors,
                 'canShowReadInfo' => $canShowReadInfo,
                 'startsRun' => $startsRun,
+                'startsUnread' => $startsUnread,
                 'reuse' => $reuse,
                 'revision' => $revision,
                 'receipt' => $receipt,
@@ -119,7 +120,10 @@
                     {{ $date }}
                 </div>
                 @if ($service)
-                    <div class="my-1 flex justify-center" data-message-id="{{ $message->id }}" id="{{ $this->wirechatElementId('message-'.$message->id) }}" wire:key="msg-{{ $message->id }}">
+                    <div class="my-1 flex flex-wrap justify-center" data-message-id="{{ $message->id }}" id="{{ $this->wirechatElementId('message-'.$message->id) }}" wire:key="msg-{{ $message->id }}">
+                        @if ($startsUnread)
+                            <x-wirechat::unread-divider />
+                        @endif
                         <button type="button" dusk="service-message" wire:click="jumpToPinned(@js((int) ($service['pinned'] ?? 0)))"
                             class="max-w-[85%] cursor-pointer truncate rounded-full bg-zinc-100 px-3 py-1 text-xs text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">
                             {{ $belongsToAuth ? __('wirechat::chat.pins.you_pinned') : __('wirechat::chat.pins.pinned_by', ['name' => $message->sendable?->wirechat_name ?? __('wirechat::chat.labels.user')]) }}
@@ -130,13 +134,18 @@
 
                 {{-- Messages of one sender sit close together, a new run gets air --}}
                 <div
-                    @class(['flex gap-2', 'mt-2.5' => $startsRun])
+                    @class(['flex gap-2', 'mt-2.5' => $startsRun, 'flex-wrap' => $startsUnread])
                     data-message-id="{{ $message->id }}"
                     @if ($revision) data-wc-history-revision="{{ $revision }}" @endif
                     @if ($hasMessageActions) data-message-token="{{ $encryptedId }}" @endif
                     id="{{ $this->wirechatElementId('message-'.$message->id) }}"
                     wire:key="msg-{{ $message->id }}"
                 >
+
+                    {{-- Inside the keyed row: the history expects only dates and messages as siblings. --}}
+                    @if ($startsUnread)
+                        <x-wirechat::unread-divider />
+                    @endif
 
                     {{-- Message user Avatar --}}
                     {{-- Hide avatar if message belongs to auth --}}

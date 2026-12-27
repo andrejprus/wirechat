@@ -892,6 +892,7 @@ return [
     ],
 
     'history' => [
+        'unread' => 'Lukemattomat viestit',
         'latest' => 'Siirry uusimpiin viesteihin',
         'latest_new' => 'Siirry uusimpiin viesteihin (uusia: :count)',
     ],

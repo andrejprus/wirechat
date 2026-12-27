@@ -901,6 +901,7 @@ return [
     ],
 
     'history' => [
+        'unread' => 'Tin nhắn chưa đọc',
         'latest' => 'Đến tin nhắn mới nhất',
         'latest_new' => 'Đến tin nhắn mới nhất (:count tin mới)',
     ],

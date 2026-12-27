@@ -892,6 +892,7 @@ return [
     ],
 
     'history' => [
+        'unread' => 'Mensagens não lidas',
         'latest' => 'Ir para as mensagens mais recentes',
         'latest_new' => 'Ir para as mensagens mais recentes (novas: :count)',
     ],

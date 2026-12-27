@@ -901,6 +901,7 @@ return [
     ],
 
     'history' => [
+        'unread' => '읽지 않은 메시지',
         'latest' => '최신 메시지로 이동',
         'latest_new' => '최신 메시지로 이동(새 메시지 :count개)',
     ],

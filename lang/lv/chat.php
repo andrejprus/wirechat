@@ -882,6 +882,7 @@ return [
     ],
 
     'history' => [
+        'unread' => 'Nelasītās ziņas',
         'latest' => 'Uz jaunākajām ziņām',
         'latest_new' => 'Uz jaunākajām ziņām (jaunas: :count)',
     ],

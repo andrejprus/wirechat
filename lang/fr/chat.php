@@ -910,6 +910,7 @@ return [
     ],
 
     'history' => [
+        'unread' => 'Messages non lus',
         'latest' => 'Aller aux derniers messages',
         'latest_new' => 'Aller aux derniers messages (nouveaux : :count)',
     ],

@@ -892,6 +892,7 @@ return [
     ],
 
     'history' => [
+        'unread' => 'Olästa meddelanden',
         'latest' => 'Gå till de senaste meddelandena',
         'latest_new' => 'Gå till de senaste meddelandena (:count nya)',
     ],

@@ -64,6 +64,7 @@ use Wirechat\Wirechat\Models\Message;
 use Wirechat\Wirechat\Models\MessageRequest;
 use Wirechat\Wirechat\Models\Participant;
 use Wirechat\Wirechat\Queries\MessageHistory;
+use Wirechat\Wirechat\Queries\UnreadMessages;
 use Wirechat\Wirechat\Services\MessageForwarder;
 use Wirechat\Wirechat\Services\Privacy;
 use Wirechat\Wirechat\Support\Access;
@@ -160,6 +161,10 @@ class Chat extends Component
 
     #[Locked]
     public ?int $pendingReadId = null;
+
+    /** The first message that was unread when this visit opened; its divider stays there. */
+    #[Locked]
+    public ?int $unreadFrom = null;
 
     /** Unread messages of others while the reader is away from the latest one. */
     #[Locked]
@@ -2301,12 +2306,28 @@ class Chat extends Component
             // Finalization can expire the deletion marker. Keep the original read point.
             $this->totalMessageCount ??= $history->visibleCount();
         }
+        // Read before opening marks the chat read.
+        $this->unreadFrom = $this->firstUnreadId();
         $this->finalizeConversationState();
         $this->readAccessChecked = true;
         $this->loadLatestWindow();
         $this->readAccessChecked = false;
 
         $this->totalMessageCount ??= $history->visibleCount($this->recentAuthorIds());
+    }
+
+    private function firstUnreadId(): ?int
+    {
+        $read = $this->authParticipant?->conversation_read_at;
+        if (! $this->auth instanceof Model || ! $this->authParticipant
+            || ($read !== null && $this->conversation->updated_at !== null && $read->gt($this->conversation->updated_at))) {
+            return null;
+        }
+
+        $id = (new UnreadMessages($this->auth))->inConversation($this->conversation)
+            ?->orderBy('created_at')->orderBy('id')->value('id');
+
+        return $id === null ? null : (int) $id;
     }
 
     private function initializeConversation($conversation)

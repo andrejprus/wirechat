@@ -882,6 +882,7 @@ return [
     ],
 
     'history' => [
+        'unread' => 'Olvasatlan üzenetek',
         'latest' => 'Ugrás a legújabb üzenetekhez',
         'latest_new' => 'Ugrás a legújabb üzenetekhez (:count új)',
     ],

@@ -99,6 +99,7 @@ class MessageList extends Composer
                         $parents[$row['parent']->id] = $row['parent'];
                     }
                     $row['startsRun'] = $key === $first;
+                    $row['startsUnread'] = $message->getKey() === $component->unreadFrom;
                     $row['receipt'] = $receipts && $row['belongsToAuth'] ? $receipt($message) : null;
                     $revision = $scope === null ? null : $this->revision($scope, $date, $row);
                     $rows[$date][] = $row + [

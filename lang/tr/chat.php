@@ -919,6 +919,7 @@ return [
     ],
 
     'history' => [
+        'unread' => 'Okunmamış mesajlar',
         'latest' => 'En son mesajlara git',
         'latest_new' => 'En son mesajlara git (:count yeni)',
     ],

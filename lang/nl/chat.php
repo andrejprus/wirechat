@@ -892,6 +892,7 @@ return [
     ],
 
     'history' => [
+        'unread' => 'Ongelezen berichten',
         'latest' => 'Naar de nieuwste berichten',
         'latest_new' => 'Naar de nieuwste berichten (:count nieuw)',
     ],

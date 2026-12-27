@@ -892,6 +892,7 @@ return [
     ],
 
     'history' => [
+        'unread' => 'Ulæste beskeder',
         'latest' => 'Gå til de nyeste beskeder',
         'latest_new' => 'Gå til de nyeste beskeder (:count nye)',
     ],

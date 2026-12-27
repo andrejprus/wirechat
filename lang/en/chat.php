@@ -933,6 +933,7 @@ return [
     ],
 
     'history' => [
+        'unread' => 'Unread messages',
         'latest' => 'Go to the latest messages',
         'latest_new' => 'Go to the latest messages (:count new)',
     ],

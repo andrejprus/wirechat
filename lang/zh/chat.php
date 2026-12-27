@@ -901,6 +901,7 @@ return [
     ],
 
     'history' => [
+        'unread' => '未读消息',
         'latest' => '跳到最新消息',
         'latest_new' => '跳到最新消息（:count 条新消息）',
     ],

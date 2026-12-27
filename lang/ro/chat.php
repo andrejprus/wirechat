@@ -882,6 +882,7 @@ return [
     ],
 
     'history' => [
+        'unread' => 'Mesaje necitite',
         'latest' => 'Mergi la cele mai noi mesaje',
         'latest_new' => 'Mergi la cele mai noi mesaje (noi: :count)',
     ],
