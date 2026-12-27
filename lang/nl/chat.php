@@ -912,4 +912,8 @@ return [
         'release' => 'Laat los om de volgende chat te openen',
         'none' => 'Geen andere ongelezen chats',
     ],
+
+    'mentions' => [
+        'label' => 'Lid vermelden',
+    ],
 ];

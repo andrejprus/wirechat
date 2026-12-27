@@ -912,4 +912,8 @@ return [
         'release' => 'Rilascia per aprire la prossima chat',
         'none' => 'Nessun\'altra chat non letta',
     ],
+
+    'mentions' => [
+        'label' => 'Menziona un membro',
+    ],
 ];

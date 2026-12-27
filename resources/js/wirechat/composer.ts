@@ -43,6 +43,8 @@ interface Composer {
     sendAttempt: string | null;
     wasSent(text: string, seconds: number): Promise<boolean>;
     $set(field: 'body', value: string, live: false): void;
+    mentionIds?: number[];
+    $set(field: 'mentionIds', value: number[], live: false): void;
     interceptMessage(name: 'sendMessage', callback: (hooks: {
         onSend(handler: Stop): void;
         onCancel(handler: Stop): void;

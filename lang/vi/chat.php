@@ -921,4 +921,8 @@ return [
         'release' => 'Thả để mở cuộc trò chuyện tiếp theo',
         'none' => 'Không còn cuộc trò chuyện chưa đọc nào',
     ],
+
+    'mentions' => [
+        'label' => 'Nhắc đến thành viên',
+    ],
 ];

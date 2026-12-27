@@ -930,4 +930,8 @@ return [
         'release' => 'Relâchez pour ouvrir la discussion suivante',
         'none' => 'Aucune autre discussion non lue',
     ],
+
+    'mentions' => [
+        'label' => 'Mentionner un membre',
+    ],
 ];

@@ -184,7 +184,7 @@ class MessageList extends Composer
 
         return hash('xxh128', serialize([
             $scope, $date, $row['key'] === 0, $message->id, $message->body,
-            $message->created_at?->toIso8601String(), $message->isEdited(),
+            $message->created_at?->toIso8601String(), $message->isEdited(), $message->meta['mentions'] ?? null,
             $this->senderKey($message),
             ! $row['belongsToAuth'] && $scope['group'] ? $message->sendable?->wirechat_name : null,
             ! $row['belongsToAuth'] && ! $scope['private'] ? $message->sendable?->wirechat_avatar_url : null,

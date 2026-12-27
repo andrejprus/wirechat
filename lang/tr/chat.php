@@ -939,4 +939,8 @@ return [
         'release' => 'Sonraki sohbeti açmak için bırakın',
         'none' => 'Başka okunmamış sohbet yok',
     ],
+
+    'mentions' => [
+        'label' => 'Bir üyeden bahset',
+    ],
 ];

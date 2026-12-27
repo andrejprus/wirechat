@@ -26,6 +26,7 @@ use Wirechat\Wirechat\Models\Scopes\WithoutRemovedMessages;
 use Wirechat\Wirechat\Panel;
 use Wirechat\Wirechat\Queries\UnreadMessages;
 use Wirechat\Wirechat\Support\InviteLookups;
+use Wirechat\Wirechat\Support\Mentions;
 use Wirechat\Wirechat\Support\MessageMeta;
 use Wirechat\Wirechat\Traits\Actionable;
 
@@ -341,6 +342,11 @@ class Message extends Model
     {
         $this->typed_meta = $this->typed_meta->edited(now());
         $this->body = $body;
+
+        // A name taken out of the text no longer mentions anybody.
+        if (isset($this->meta['mentions'])) {
+            $this->meta = ['mentions' => Mentions::present($this->meta['mentions'], $body)] + $this->meta;
+        }
 
         return $this->save();
     }

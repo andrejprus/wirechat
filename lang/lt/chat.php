@@ -953,4 +953,8 @@ return [
         'release' => 'Atleiskite, kad atvertumėte kitą pokalbį',
         'none' => 'Kitų neskaitytų pokalbių nėra',
     ],
+
+    'mentions' => [
+        'label' => 'Paminėti narį',
+    ],
 ];

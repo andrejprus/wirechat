@@ -953,4 +953,8 @@ return [
         'release' => 'Loslassen, um den nächsten Chat zu öffnen',
         'none' => 'Keine weiteren ungelesenen Chats',
     ],
+
+    'mentions' => [
+        'label' => 'Mitglied erwähnen',
+    ],
 ];

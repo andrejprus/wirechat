@@ -902,4 +902,8 @@ return [
         'release' => 'Pusťte a otevře se další chat',
         'none' => 'Žádný další nepřečtený chat',
     ],
+
+    'mentions' => [
+        'label' => 'Zmínit člena',
+    ],
 ];

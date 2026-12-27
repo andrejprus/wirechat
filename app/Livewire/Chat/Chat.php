@@ -50,6 +50,7 @@ use Wirechat\Wirechat\Livewire\Concerns\HandlesWirechatActionErrors;
 use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
 use Wirechat\Wirechat\Livewire\Concerns\InteractsWithAttachmentDownloads;
 use Wirechat\Wirechat\Livewire\Concerns\InteractsWithUI;
+use Wirechat\Wirechat\Livewire\Concerns\MentionsMembers;
 use Wirechat\Wirechat\Livewire\Concerns\OpensNextUnread;
 use Wirechat\Wirechat\Livewire\Concerns\PinsMessages;
 use Wirechat\Wirechat\Livewire\Concerns\RateLimitsActions;
@@ -95,6 +96,7 @@ class Chat extends Component
     use HasPanel;
     use InteractsWithAttachmentDownloads;
     use InteractsWithUI;
+    use MentionsMembers;
     use OpensNextUnread;
     use PinsMessages;
     use RateLimitsActions;
@@ -1069,7 +1071,7 @@ class Chat extends Component
     private function resetSentDraft(array $keep = []): void
     {
         $this->sendAttempt = (string) Str::uuid();
-        $this->reset('body');
+        $this->reset('body', 'mentionIds');
         $this->resetErrorBag('body');
         foreach (['media', 'files'] as $field) {
             $this->{$field} = array_values(array_filter(
@@ -1193,7 +1195,8 @@ class Chat extends Component
                 }
 
                 if ($hasText) {
-                    $meta = $quote + ($messages === [] ? [] : ['caption_of' => array_map(fn ($file) => $file->getKey(), $messages)]);
+                    $meta = $quote + $this->mentionsForSend()
+                        + ($messages === [] ? [] : ['caption_of' => array_map(fn ($file) => $file->getKey(), $messages)]);
                     $message = $messageModel::create($attributes + [
                         'reply_id' => $this->replyMessage?->id,
                         'body' => $this->body,

@@ -902,4 +902,8 @@ return [
         'release' => 'Pustite a otvorí sa ďalší čet',
         'none' => 'Žiadny ďalší neprečítaný čet',
     ],
+
+    'mentions' => [
+        'label' => 'Spomenúť člena',
+    ],
 ];

@@ -5,6 +5,8 @@
 export interface Draft {
     text: string;
     sent?: number;
+    /** Participant ids picked for the @names in the text. */
+    mentions?: number[];
 }
 
 export const draftEvent = 'wirechat:draft';
@@ -33,7 +35,9 @@ export function writeDraft(key: string, draft: Draft) {
 
 interface Wire {
     body: string | null;
+    mentionIds?: number[];
     $set(field: 'body', value: string, live: false): void;
+    $set(field: 'mentionIds', value: number[], live: false): void;
     wasSent(text: string, seconds: number): Promise<boolean>;
 }
 
@@ -43,11 +47,12 @@ export function keepDraft(key: string, input: HTMLTextAreaElement, wire: Wire) {
     let pending: string | undefined;
     let stopped = false;
 
+    const draft = (text: string): Draft => wire.mentionIds?.length ? { text, mentions: [...wire.mentionIds] } : { text };
     const save = () => {
         clearTimeout(timer);
         timer = undefined;
         // While a send is on its way, the stored text is the one being sent.
-        if (pending === undefined) writeDraft(key, { text: input.value });
+        if (pending === undefined) writeDraft(key, draft(input.value));
     };
     // Only what was typed here is written: an untouched composer keeps the stored draft.
     const flush = () => { if (timer !== undefined) save(); };
@@ -73,28 +78,29 @@ export function keepDraft(key: string, input: HTMLTextAreaElement, wire: Wire) {
                     return;
                 }
                 if (stopped) return;
-                writeDraft(key, { text: arrived ? '' : draft.text });
+                writeDraft(key, arrived ? { text: '' } : { text: draft.text, ...(draft.mentions && { mentions: draft.mentions }) });
                 if (arrived) return;
             }
             if (input.value || wire.body) return;
             input.value = draft.text;
             wire.$set('body', draft.text, false);
+            if (Array.isArray(draft.mentions)) wire.$set('mentionIds', draft.mentions, false);
             restored();
         },
         sending() {
             clearTimeout(timer);
             timer = undefined;
             pending = input.value;
-            writeDraft(key, { text: pending, sent: Date.now() });
+            writeDraft(key, { ...draft(pending), sent: Date.now() });
         },
         /** After the response: an accepted text is forgotten, anything typed since stays. */
         settle(accepted: boolean) {
             const submitted = pending;
             if (submitted === undefined) return;
             pending = undefined;
-            if (!accepted) return writeDraft(key, { text: input.value || submitted });
+            if (!accepted) return writeDraft(key, draft(input.value || submitted));
             const next = wire.body ?? '';
-            writeDraft(key, { text: next === submitted ? '' : next });
+            writeDraft(key, draft(next === submitted ? '' : next));
         },
         stop() {
             flush();

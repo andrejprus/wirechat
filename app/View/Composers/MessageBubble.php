@@ -5,6 +5,7 @@ namespace Wirechat\Wirechat\View\Composers;
 use Livewire\Component;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Livewire\Chat\Chat;
+use Wirechat\Wirechat\Support\Mentions;
 
 /**
  * livewire.chat.partials.message: the text bubble of one message.
@@ -37,6 +38,8 @@ class MessageBubble extends Composer
             $segments[$index]['is_invite'] = $isInviteLink;
             $segments[$index]['encrypted_invite_link'] = $isInviteLink ? encrypt($segment['href']) : null;
         }
+
+        $segments = Mentions::mark($segments, $message?->meta['mentions'] ?? null, $component->auth);
 
         return [
             'isSameAsNext' => $isSameAsNext,

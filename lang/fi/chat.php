@@ -912,4 +912,8 @@ return [
         'release' => 'Avaa seuraava keskustelu vapauttamalla',
         'none' => 'Ei muita lukemattomia keskusteluja',
     ],
+
+    'mentions' => [
+        'label' => 'Mainitse jäsen',
+    ],
 ];

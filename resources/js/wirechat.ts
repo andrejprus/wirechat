@@ -18,6 +18,7 @@ import { wirechatHistory } from './wirechat/history';
 import { wirechatLive } from './wirechat/live';
 import { localizeChatTimes } from './wirechat/local-time';
 import { wirechatDropdown, wirechatPopover } from './wirechat/menus';
+import { wirechatMentions } from './wirechat/mention';
 import { wirechatNextUnread } from './wirechat/next-unread';
 import { wirechatNotificationPermission, wirechatNotifications } from './wirechat/notifications';
 import { wirechatMediaViewer } from './wirechat/media-viewer';
@@ -74,6 +75,7 @@ register({
     wirechatLive,
     wirechatDropdown,
     wirechatPopover,
+    wirechatMentions,
     wirechatNextUnread,
     wirechatNotificationPermission,
     wirechatNotifications,

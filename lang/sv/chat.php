@@ -912,4 +912,8 @@ return [
         'release' => 'Släpp för att öppna nästa chatt',
         'none' => 'Inga fler olästa chattar',
     ],
+
+    'mentions' => [
+        'label' => 'Nämn en medlem',
+    ],
 ];

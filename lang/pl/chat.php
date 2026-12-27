@@ -902,4 +902,8 @@ return [
         'release' => 'Puść, aby otworzyć następny czat',
         'none' => 'Brak innych nieprzeczytanych czatów',
     ],
+
+    'mentions' => [
+        'label' => 'Wspomnij o członku',
+    ],
 ];

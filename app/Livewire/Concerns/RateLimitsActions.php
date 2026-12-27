@@ -16,6 +16,7 @@ trait RateLimitsActions
         // For limits added after a host may have published its config.
         $default = match ($action) {
             'invite_links' => 30,
+            'mentions' => 120,
             default => 0,
         };
 

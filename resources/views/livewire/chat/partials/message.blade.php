@@ -62,7 +62,14 @@
                     'text-white/90' => $belongsToAuth && $hasSolidColorTone,
                     'dark:text-white' => ! ($belongsToAuth && $hasSolidColorTone),
                 ])
-                href="{{ $segment['href'] }}">{{ $segment['text'] }}</a>@endif@else{{ $segment['text'] }}@endif@endforeach</pre>
+                href="{{ $segment['href'] }}">{{ $segment['text'] }}</a>@endif@elseif($segment['is_mention'] ?? false)<span
+                data-wc-mention
+                @class([
+                    'font-semibold',
+                    'text-white' => $belongsToAuth && $hasSolidColorTone,
+                    'text-[var(--primary-700)] dark:text-[var(--primary-300)]' => ! ($belongsToAuth && $hasSolidColorTone),
+                    'rounded bg-amber-200/70 px-0.5 dark:bg-amber-400/25' => $segment['is_own'],
+                ])>{{ $segment['text'] }}</span>@else{{ $segment['text'] }}@endif@endforeach</pre>
 
 {{-- Display the created time based on different conditions --}}
 <span

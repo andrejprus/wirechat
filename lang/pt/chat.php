@@ -912,4 +912,8 @@ return [
         'release' => 'Solte para abrir a próxima conversa',
         'none' => 'Não há mais conversas não lidas',
     ],
+
+    'mentions' => [
+        'label' => 'Mencionar um membro',
+    ],
 ];

@@ -912,4 +912,8 @@ return [
         'release' => 'Slip for at åbne næste chat',
         'none' => 'Ingen andre ulæste chats',
     ],
+
+    'mentions' => [
+        'label' => 'Nævn et medlem',
+    ],
 ];

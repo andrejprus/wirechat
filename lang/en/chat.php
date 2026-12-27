@@ -953,4 +953,8 @@ return [
         'release' => 'Release to open the next chat',
         'none' => 'No other unread chats',
     ],
+
+    'mentions' => [
+        'label' => 'Mention a member',
+    ],
 ];

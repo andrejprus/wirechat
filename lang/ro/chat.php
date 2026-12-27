@@ -902,4 +902,8 @@ return [
         'release' => 'Eliberați pentru a deschide următoarea conversație',
         'none' => 'Nu mai există conversații necitite',
     ],
+
+    'mentions' => [
+        'label' => 'Menționează un membru',
+    ],
 ];

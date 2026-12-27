@@ -902,4 +902,8 @@ return [
         'release' => 'Atlaidiet, lai atvērtu nākamo sarunu',
         'none' => 'Citu nelasītu sarunu nav',
     ],
+
+    'mentions' => [
+        'label' => 'Pieminēt dalībnieku',
+    ],
 ];

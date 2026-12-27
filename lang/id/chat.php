@@ -921,4 +921,8 @@ return [
         'release' => 'Lepaskan untuk membuka obrolan berikutnya',
         'none' => 'Tidak ada obrolan belum dibaca lainnya',
     ],
+
+    'mentions' => [
+        'label' => 'Sebut anggota',
+    ],
 ];

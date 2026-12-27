@@ -902,4 +902,8 @@ return [
         'release' => 'Engedje el a következő csevegés megnyitásához',
         'none' => 'Nincs több olvasatlan csevegés',
     ],
+
+    'mentions' => [
+        'label' => 'Tag megemlítése',
+    ],
 ];
