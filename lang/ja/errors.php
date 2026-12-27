@@ -77,4 +77,6 @@ return [
     'cannot_view_links' => 'グループの招待リンクを表示する権限がありません。',
     'panel_not_found' => 'パネルが見つかりません。',
     'cannot_message_yourself' => '自分自身にメッセージは送れません。',
+    'invite_inactive_hint' => '送信した人に新しいリンクを依頼してください。',
+    'invite_inactive_home' => '自分のチャットへ',
 ];

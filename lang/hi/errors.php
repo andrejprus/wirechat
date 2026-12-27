@@ -77,4 +77,6 @@ return [
     'cannot_view_links' => 'आपको ग्रुप के निमंत्रण लिंक देखने की अनुमति नहीं है।',
     'panel_not_found' => 'पैनल नहीं मिला।',
     'cannot_message_yourself' => 'आप खुद को संदेश नहीं भेज सकते।',
+    'invite_inactive_hint' => 'भेजने वाले से नया लिंक माँगें।',
+    'invite_inactive_home' => 'मेरी चैट पर जाएँ',
 ];

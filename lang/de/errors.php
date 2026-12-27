@@ -77,4 +77,6 @@ return [
     'cannot_view_links' => 'Sie haben keine Berechtigung, Einladungslinks der Gruppe anzusehen',
     'panel_not_found' => 'Panel nicht gefunden.',
     'cannot_message_yourself' => 'Sie können nicht an sich selbst schreiben.',
+    'invite_inactive_hint' => 'Bitte die Person, die ihn geschickt hat, um einen neuen Link.',
+    'invite_inactive_home' => 'Zu meinen Chats',
 ];

@@ -77,4 +77,6 @@ return [
     'cannot_view_links' => 'Neturite leidimo peržiūrėti grupės kvietimo nuorodų',
     'panel_not_found' => 'Skydelis nerastas.',
     'cannot_message_yourself' => 'Negalite rašyti sau.',
+    'invite_inactive_hint' => 'Paprašykite siuntėjo naujos nuorodos.',
+    'invite_inactive_home' => 'Į mano pokalbius',
 ];

@@ -77,4 +77,6 @@ return [
     'cannot_view_links' => 'Grup davet bağlantılarını görüntüleme izniniz yok',
     'panel_not_found' => 'Panel bulunamadı.',
     'cannot_message_yourself' => 'Kendinize mesaj yazamazsınız.',
+    'invite_inactive_hint' => 'Gönderen kişiden yeni bir bağlantı isteyin.',
+    'invite_inactive_home' => 'Sohbetlerime git',
 ];

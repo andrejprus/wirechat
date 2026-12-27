@@ -77,4 +77,6 @@ return [
     'cannot_view_links' => 'Je hebt geen toestemming om de uitnodigingslinks van de groep te bekijken.',
     'panel_not_found' => 'Het paneel is niet gevonden.',
     'cannot_message_yourself' => 'Je kunt niet aan jezelf schrijven.',
+    'invite_inactive_hint' => 'Vraag de afzender om een nieuwe link.',
+    'invite_inactive_home' => 'Naar mijn chats',
 ];

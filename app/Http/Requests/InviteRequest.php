@@ -2,6 +2,7 @@
 
 namespace Wirechat\Wirechat\Http\Requests;
 
+use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Foundation\Http\Attributes\FailOnUnknownFields;
 use Illuminate\Foundation\Http\FormRequest;
 use Wirechat\Wirechat\Facades\Wirechat;
@@ -32,7 +33,15 @@ class InviteRequest extends FormRequest
             ->with('inviteable')
             ->firstOrFail();
 
-        abort_unless($invite->isActive(), 410, __('wirechat::errors.invite_link_inactive'));
+        if (! $invite->isActive()) {
+            abort_if($this->expectsJson(), 410, __('wirechat::errors.invite_link_inactive'));
+
+            // Still gone, but said in the reader's language with a way on.
+            throw new HttpResponseException(response()->view('wirechat::pages.invite-inactive', [
+                'panel' => $panel->getId(),
+                'home' => $panel->chatsUrl(),
+            ], 410));
+        }
 
         $this->panel = $panel;
         $this->invite = $invite;

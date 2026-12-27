@@ -77,4 +77,6 @@ return [
     'cannot_view_links' => 'У вас нет разрешения просматривать ссылки-приглашения в группу',
     'panel_not_found' => 'Панель не найдена.',
     'cannot_message_yourself' => 'Нельзя писать самому себе.',
+    'invite_inactive_hint' => 'Попросите у отправителя новую ссылку.',
+    'invite_inactive_home' => 'Перейти к моим чатам',
 ];

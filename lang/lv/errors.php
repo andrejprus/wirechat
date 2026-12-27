@@ -77,4 +77,6 @@ return [
     'cannot_view_links' => 'Tev nav atļaujas skatīt grupas uzaicinājuma saites.',
     'panel_not_found' => 'Panelis nav atrasts.',
     'cannot_message_yourself' => 'Jūs nevarat rakstīt sev.',
+    'invite_inactive_hint' => 'Palūdziet sūtītājam jaunu saiti.',
+    'invite_inactive_home' => 'Uz manām sarunām',
 ];

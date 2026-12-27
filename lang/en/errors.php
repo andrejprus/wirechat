@@ -77,4 +77,6 @@ return [
     'cannot_view_links' => 'You do not have permission to view group invite links',
     'panel_not_found' => 'Panel not found.',
     'cannot_message_yourself' => 'You cannot write to yourself.',
+    'invite_inactive_hint' => 'Ask the person who sent it for a new link.',
+    'invite_inactive_home' => 'Go to my chats',
 ];

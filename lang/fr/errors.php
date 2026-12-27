@@ -77,4 +77,6 @@ return [
     'cannot_view_links' => 'Vous n’êtes pas autorisé à voir les liens d’invitation du groupe',
     'panel_not_found' => 'Panneau introuvable.',
     'cannot_message_yourself' => 'Vous ne pouvez pas vous écrire à vous-même.',
+    'invite_inactive_hint' => 'Demandez un nouveau lien à la personne qui vous l\'a envoyé.',
+    'invite_inactive_home' => 'Aller à mes discussions',
 ];

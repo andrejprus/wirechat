@@ -77,4 +77,6 @@ return [
     'cannot_view_links' => 'Anda tidak memiliki izin untuk melihat tautan undangan grup.',
     'panel_not_found' => 'Panel tidak ditemukan.',
     'cannot_message_yourself' => 'Anda tidak dapat menulis kepada diri sendiri.',
+    'invite_inactive_hint' => 'Minta tautan baru kepada pengirimnya.',
+    'invite_inactive_home' => 'Buka obrolan saya',
 ];

@@ -77,4 +77,6 @@ return [
     'cannot_view_links' => 'Du har ikke tilladelse til at se gruppens invitationslinks.',
     'panel_not_found' => 'Panelet blev ikke fundet.',
     'cannot_message_yourself' => 'Du kan ikke skrive til dig selv.',
+    'invite_inactive_hint' => 'Bed afsenderen om et nyt link.',
+    'invite_inactive_home' => 'Gå til mine chats',
 ];

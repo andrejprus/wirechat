@@ -77,4 +77,6 @@ return [
     'cannot_view_links' => 'Bạn không có quyền xem liên kết mời vào nhóm.',
     'panel_not_found' => 'Không tìm thấy bảng điều khiển.',
     'cannot_message_yourself' => 'Bạn không thể nhắn cho chính mình.',
+    'invite_inactive_hint' => 'Hãy xin người gửi một liên kết mới.',
+    'invite_inactive_home' => 'Đến các cuộc trò chuyện của tôi',
 ];

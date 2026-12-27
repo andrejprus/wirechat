@@ -77,4 +77,6 @@ return [
     'cannot_view_links' => 'Ви не маєте дозволу переглядати посилання для запрошення до групи.',
     'panel_not_found' => 'Панель не знайдено.',
     'cannot_message_yourself' => 'Не можна писати самому собі.',
+    'invite_inactive_hint' => 'Попросіть у відправника нове посилання.',
+    'invite_inactive_home' => 'До моїх чатів',
 ];

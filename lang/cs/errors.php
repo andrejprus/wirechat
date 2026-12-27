@@ -77,4 +77,6 @@ return [
     'cannot_view_links' => 'Nemáte oprávnění zobrazovat odkazy s pozvánkou do skupiny.',
     'panel_not_found' => 'Panel nebyl nalezen.',
     'cannot_message_yourself' => 'Nemůžete psát sami sobě.',
+    'invite_inactive_hint' => 'Požádejte odesílatele o nový odkaz.',
+    'invite_inactive_home' => 'Přejít na moje chaty',
 ];

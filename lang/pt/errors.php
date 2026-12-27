@@ -77,4 +77,6 @@ return [
     'cannot_view_links' => 'Não tens permissão para ver as ligações de convite do grupo.',
     'panel_not_found' => 'Não foi encontrado o painel.',
     'cannot_message_yourself' => 'Não pode escrever para si mesmo.',
+    'invite_inactive_hint' => 'Peça um novo link a quem o enviou.',
+    'invite_inactive_home' => 'Ir para as minhas conversas',
 ];

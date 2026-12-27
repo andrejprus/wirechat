@@ -77,4 +77,6 @@ return [
     'cannot_view_links' => 'Nemáte oprávnenie zobrazovať odkazy s pozvánkou do skupiny.',
     'panel_not_found' => 'Panel sa nenašiel.',
     'cannot_message_yourself' => 'Nemôžete písať sami sebe.',
+    'invite_inactive_hint' => 'Požiadajte odosielateľa o nový odkaz.',
+    'invite_inactive_home' => 'Prejsť na moje čety',
 ];

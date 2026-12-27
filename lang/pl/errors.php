@@ -77,4 +77,6 @@ return [
     'cannot_view_links' => 'Nie masz uprawnień do przeglądania linków z zaproszeniami do grupy.',
     'panel_not_found' => 'Nie znaleziono panelu.',
     'cannot_message_yourself' => 'Nie możesz pisać do siebie.',
+    'invite_inactive_hint' => 'Poproś nadawcę o nowy link.',
+    'invite_inactive_home' => 'Przejdź do moich czatów',
 ];

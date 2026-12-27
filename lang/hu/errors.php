@@ -77,4 +77,6 @@ return [
     'cannot_view_links' => 'Nincs jogosultságod a csoport meghívólinkjeinek megtekintéséhez.',
     'panel_not_found' => 'A panel nem található.',
     'cannot_message_yourself' => 'Nem írhat saját magának.',
+    'invite_inactive_hint' => 'Kérj új linket attól, aki küldte.',
+    'invite_inactive_home' => 'Ugrás a csevegéseimhez',
 ];

@@ -77,4 +77,6 @@ return [
     'cannot_view_links' => 'Nu ai permisiunea de a vedea linkurile de invitație ale grupului.',
     'panel_not_found' => 'Nu s-a găsit panoul.',
     'cannot_message_yourself' => 'Nu vă puteți scrie singur.',
+    'invite_inactive_hint' => 'Cereți un link nou persoanei care l-a trimis.',
+    'invite_inactive_home' => 'La conversațiile mele',
 ];

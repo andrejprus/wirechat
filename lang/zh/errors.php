@@ -77,4 +77,6 @@ return [
     'cannot_view_links' => '你没有查看群邀请链接的权限。',
     'panel_not_found' => '未找到该面板。',
     'cannot_message_yourself' => '不能给自己发消息。',
+    'invite_inactive_hint' => '请向发送者索取新链接。',
+    'invite_inactive_home' => '前往我的聊天',
 ];

@@ -77,4 +77,6 @@ return [
     'cannot_view_links' => 'Sinulla ei ole oikeutta nähdä ryhmän kutsulinkkejä.',
     'panel_not_found' => 'Paneelia ei löytynyt.',
     'cannot_message_yourself' => 'Et voi kirjoittaa itsellesi.',
+    'invite_inactive_hint' => 'Pyydä lähettäjältä uusi linkki.',
+    'invite_inactive_home' => 'Omiin keskusteluihin',
 ];

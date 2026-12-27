@@ -77,4 +77,6 @@ return [
     'cannot_view_links' => 'Non hai l’autorizzazione per vedere i link di invito al gruppo.',
     'panel_not_found' => 'Pannello non trovato.',
     'cannot_message_yourself' => 'Non puoi scrivere a te stesso.',
+    'invite_inactive_hint' => 'Chiedi un nuovo link a chi te l\'ha inviato.',
+    'invite_inactive_home' => 'Vai alle mie chat',
 ];

@@ -77,4 +77,6 @@ return [
     'cannot_view_links' => '그룹 초대 링크를 볼 권한이 없습니다.',
     'panel_not_found' => '패널을 찾을 수 없습니다.',
     'cannot_message_yourself' => '자신에게는 메시지를 보낼 수 없습니다.',
+    'invite_inactive_hint' => '보낸 사람에게 새 링크를 요청하세요.',
+    'invite_inactive_home' => '내 채팅으로 이동',
 ];
