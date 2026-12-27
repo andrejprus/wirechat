@@ -2,6 +2,7 @@
 
 namespace App\View\Composers;
 
+use App\Support\ChatBackgrounds;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Lang;
 use Illuminate\View\View;
@@ -21,9 +22,7 @@ class AppearanceLabels
             return;
         }
 
-        $backgrounds = $this->labels('app::auth.chat_appearance.backgrounds', [
-            'default', 'mint', 'sky', 'dusk', 'peach',
-        ]);
+        $backgrounds = $this->labels('app::auth.chat_appearance.backgrounds', ChatBackgrounds::KEYS);
         $view->with([
             'chatBackgroundLabels' => $backgrounds,
             'chatBackgroundSearch' => implode(' ', $backgrounds),
@@ -33,7 +32,7 @@ class AppearanceLabels
     /**
      * A missing translation group resolves to its key. Fill partial groups per option.
      *
-     * @param  list<string>  $keys
+     * @param  array<int, string>  $keys
      * @return array<string, string>
      */
     private function labels(string $group, array $keys): array
