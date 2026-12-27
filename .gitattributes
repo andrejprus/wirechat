@@ -46,9 +46,6 @@
 /app/lang export-ignore
 /package.json export-ignore
 /package-lock.json export-ignore
-/resources/css/application.scss export-ignore
-/resources/css/chat-appearance.scss export-ignore
-/resources/css/chat-pattern.svg export-ignore
 /resources/js export-ignore
 /routes/app.php export-ignore
 /routes/console.php export-ignore

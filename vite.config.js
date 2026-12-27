@@ -46,6 +46,19 @@ export default defineConfig({
     publicDir: false,
     plugins: [publishApplication()],
     css: {
+        // app.scss is the only style file and ships with the package, where the host's own
+        // Tailwind file imports it. These lines are what the application adds around it.
+        preprocessorOptions: {
+            scss: {
+                additionalData: [
+                    "@import 'tailwindcss/index.css';",
+                    "@source '../../app/views/**/*.blade.php';",
+                    // The package layout toggles the "dark" class on <html>.
+                    '@custom-variant dark (&:where(.dark, .dark *));',
+                    '',
+                ].join('\n'),
+            },
+        },
         // Runs after Sass. The @tailwindcss/vite plugin only reads .css files.
         postcss: {
             plugins: [tailwindcss({ base: fileURLToPath(new URL('./app/views/', import.meta.url)) })],
@@ -57,7 +70,7 @@ export default defineConfig({
         emptyOutDir: false,
         manifest,
         rollupOptions: {
-            input: ['resources/css/application.scss', 'resources/js/app.js', 'resources/js/auth.ts', 'resources/js/profile.ts'],
+            input: ['resources/css/app.scss', 'resources/js/app.js', 'resources/js/auth.ts', 'resources/js/profile.ts'],
         },
     },
 });

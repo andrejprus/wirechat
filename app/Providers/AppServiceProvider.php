@@ -136,13 +136,13 @@ class AppServiceProvider extends ServiceProvider
         $this->serveMinifiedLivewire();
 
         // The application's Vite entry is SCSS.
-        config(['wirechat.stylesheet' => 'resources/css/application.scss']);
+        config(['wirechat.stylesheet' => 'resources/css/app.scss']);
 
         // Livewire retains the chat assets across navigation and component updates.
         // Opening the profile editor also imports a module the page already loaded.
         Vite::usePreloadTagAttributes(static function (string $src, string $url, ?array $chunk, array $manifest): array|false {
             $entry = 'resources/js/app.js';
-            $shared = ['resources/css/application.scss', $entry, ...($manifest[$entry]['imports'] ?? [])];
+            $shared = ['resources/css/app.scss', $entry, ...($manifest[$entry]['imports'] ?? [])];
 
             if (! in_array($src, $shared, true)) {
                 return [];

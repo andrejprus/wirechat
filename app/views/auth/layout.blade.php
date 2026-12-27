@@ -9,7 +9,7 @@
 
     <x-wirechat::appearance-script />
 
-    @vite(['resources/css/application.scss', 'resources/js/auth.ts'])
+    @vite(['resources/css/app.scss', 'resources/js/auth.ts'])
     @wirechatStyles(panel: 'test')
 </head>
 <body class="bg-zinc-50 font-sans text-zinc-900 antialiased dark:bg-zinc-900 dark:text-zinc-100">
