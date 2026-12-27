@@ -82,6 +82,10 @@ trait PinsMessages
         $state = $this->pinState;
 
         $pins = app(Pins::class)->messages($this->conversation, array_values(array_unique([...$state['all'], ...$state['mine']])));
+        // A newer pin, also one somebody else set, comes to the front of the bar.
+        if ($pins->isNotEmpty() && ! in_array($pins->first()->getKey(), $this->shownPins, true)) {
+            $this->pinIndex = 0;
+        }
         $this->shownPins = $pins->modelKeys();
 
         return $pins;
