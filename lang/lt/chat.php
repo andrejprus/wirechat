@@ -813,6 +813,8 @@ return [
     ],
 
     'recording' => [
+        'delete_question' => 'Ištrinti šį įrašą?',
+        'keep' => 'Palikti',
         'voice_message' => 'Balso žinutė',
         'video_message' => 'Vaizdo žinutė',
         'record_voice' => 'Įrašyti balso žinutę',

@@ -813,6 +813,8 @@ return [
     ],
 
     'recording' => [
+        'delete_question' => 'Diese Aufnahme löschen?',
+        'keep' => 'Behalten',
         'voice_message' => 'Sprachnachricht',
         'video_message' => 'Videonachricht',
         'record_voice' => 'Sprachnachricht aufnehmen',

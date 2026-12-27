@@ -781,6 +781,8 @@ return [
     ],
 
     'recording' => [
+        'delete_question' => '이 녹음·녹화를 삭제할까요?',
+        'keep' => '유지',
         'voice_message' => '음성 메시지',
         'video_message' => '영상 메시지',
         'record_voice' => '음성 메시지 녹음',

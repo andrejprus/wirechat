@@ -772,6 +772,8 @@ return [
     ],
 
     'recording' => [
+        'delete_question' => 'Deze opname verwijderen?',
+        'keep' => 'Behouden',
         'voice_message' => 'Spraakbericht',
         'video_message' => 'Videobericht',
         'record_voice' => 'Spraakbericht opnemen',

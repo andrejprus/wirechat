@@ -772,6 +772,8 @@ return [
     ],
 
     'recording' => [
+        'delete_question' => 'Slet denne optagelse?',
+        'keep' => 'Behold',
         'voice_message' => 'Talebesked',
         'video_message' => 'Videobesked',
         'record_voice' => 'Optag en talebesked',

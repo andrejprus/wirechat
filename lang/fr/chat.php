@@ -790,6 +790,8 @@ return [
     ],
 
     'recording' => [
+        'delete_question' => 'Supprimer cet enregistrement ?',
+        'keep' => 'Conserver',
         'voice_message' => 'Message vocal',
         'video_message' => 'Message vidéo',
         'record_voice' => 'Enregistrer un message vocal',

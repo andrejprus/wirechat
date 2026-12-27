@@ -762,6 +762,8 @@ return [
     ],
 
     'recording' => [
+        'delete_question' => 'Ștergeți această înregistrare?',
+        'keep' => 'Păstrează',
         'voice_message' => 'Mesaj vocal',
         'video_message' => 'Mesaj video',
         'record_voice' => 'Înregistrează un mesaj vocal',

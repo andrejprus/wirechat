@@ -781,6 +781,8 @@ return [
     ],
 
     'recording' => [
+        'delete_question' => 'Xóa bản ghi này?',
+        'keep' => 'Giữ lại',
         'voice_message' => 'Tin nhắn thoại',
         'video_message' => 'Tin nhắn video',
         'record_voice' => 'Ghi tin nhắn thoại',

@@ -781,6 +781,8 @@ return [
     ],
 
     'recording' => [
+        'delete_question' => '删除这段录制内容？',
+        'keep' => '保留',
         'voice_message' => '语音消息',
         'video_message' => '视频消息',
         'record_voice' => '录制语音消息',

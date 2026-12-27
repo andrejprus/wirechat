@@ -762,6 +762,8 @@ return [
     ],
 
     'recording' => [
+        'delete_question' => 'Видалити цей запис?',
+        'keep' => 'Залишити',
         'voice_message' => 'Голосове повідомлення',
         'video_message' => 'Відеоповідомлення',
         'record_voice' => 'Записати голосове повідомлення',

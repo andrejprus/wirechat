@@ -781,6 +781,8 @@ return [
     ],
 
     'recording' => [
+        'delete_question' => 'Hapus rekaman ini?',
+        'keep' => 'Simpan',
         'voice_message' => 'Pesan suara',
         'video_message' => 'Pesan video',
         'record_voice' => 'Rekam pesan suara',

@@ -813,6 +813,8 @@ return [
     ],
 
     'recording' => [
+        'delete_question' => 'Delete this recording?',
+        'keep' => 'Keep',
         'voice_message' => 'Voice message',
         'video_message' => 'Video message',
         'record_voice' => 'Record a voice message',

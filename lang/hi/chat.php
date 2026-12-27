@@ -781,6 +781,8 @@ return [
     ],
 
     'recording' => [
+        'delete_question' => 'यह रिकॉर्डिंग हटाएँ?',
+        'keep' => 'रहने दें',
         'voice_message' => 'वॉइस संदेश',
         'video_message' => 'वीडियो संदेश',
         'record_voice' => 'वॉइस संदेश रिकॉर्ड करें',

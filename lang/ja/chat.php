@@ -781,6 +781,8 @@ return [
     ],
 
     'recording' => [
+        'delete_question' => 'この録音・録画を削除しますか？',
+        'keep' => '残す',
         'voice_message' => 'ボイスメッセージ',
         'video_message' => 'ビデオメッセージ',
         'record_voice' => 'ボイスメッセージを録音',

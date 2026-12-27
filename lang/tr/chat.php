@@ -799,6 +799,8 @@ return [
     ],
 
     'recording' => [
+        'delete_question' => 'Bu kayıt silinsin mi?',
+        'keep' => 'Sakla',
         'voice_message' => 'Sesli mesaj',
         'video_message' => 'Görüntülü mesaj',
         'record_voice' => 'Sesli mesaj kaydet',

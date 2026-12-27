@@ -772,6 +772,8 @@ return [
     ],
 
     'recording' => [
+        'delete_question' => 'Poistetaanko tämä tallenne?',
+        'keep' => 'Säilytä',
         'voice_message' => 'Ääniviesti',
         'video_message' => 'Videoviesti',
         'record_voice' => 'Äänitä ääniviesti',

@@ -772,6 +772,8 @@ return [
     ],
 
     'recording' => [
+        'delete_question' => 'Ta bort den här inspelningen?',
+        'keep' => 'Behåll',
         'voice_message' => 'Röstmeddelande',
         'video_message' => 'Videomeddelande',
         'record_voice' => 'Spela in ett röstmeddelande',

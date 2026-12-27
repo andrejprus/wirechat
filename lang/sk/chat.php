@@ -762,6 +762,8 @@ return [
     ],
 
     'recording' => [
+        'delete_question' => 'Odstrániť túto nahrávku?',
+        'keep' => 'Ponechať',
         'voice_message' => 'Hlasová správa',
         'video_message' => 'Videospráva',
         'record_voice' => 'Nahrať hlasovú správu',

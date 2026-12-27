@@ -93,6 +93,7 @@ export function wirechatRecorder(options: RecorderOptions) {
         kind: 'voice' as Kind,
         stage: 'idle' as Stage,
         error: '',
+        confirming: false,
         seconds: 0,
         progress: 0,
         previewUrl: '',
@@ -152,11 +153,23 @@ export function wirechatRecorder(options: RecorderOptions) {
             this.progress = 0;
             this.stage = 'idle';
             this.error = '';
+            this.confirming = false;
+        },
+        /** The Delete button. A recording that holds something is only discarded after a yes. */
+        askDelete() {
+            if (this.stage === 'idle' || this.stage === 'starting' || this.stage === 'ready') return this.discard();
+            this.confirming = true;
+            this.$nextTick(() => this.host?.querySelector<HTMLElement>('[data-wc-keep]')?.focus());
+        },
+        keepRecording() {
+            this.confirming = false;
+            this.$nextTick(() => this.host?.querySelector<HTMLElement>('[data-wc-delete]')?.focus());
         },
         dismiss(event: KeyboardEvent) {
             // Escape must not throw a finished recording away, nor close the widget under it.
             if (this.stage === 'idle' && !this.error) return;
             event.stopPropagation();
+            if (this.confirming) return this.keepRecording();
             if (this.stage === 'idle' || this.stage === 'ready' || this.stage === 'starting') this.discard();
         },
         async openRecorder(kind: Kind) {

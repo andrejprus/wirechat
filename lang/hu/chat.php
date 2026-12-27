@@ -762,6 +762,8 @@ return [
     ],
 
     'recording' => [
+        'delete_question' => 'Törli ezt a felvételt?',
+        'keep' => 'Megtartás',
         'voice_message' => 'Hangüzenet',
         'video_message' => 'Videóüzenet',
         'record_voice' => 'Hangüzenet felvétele',

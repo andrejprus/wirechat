@@ -813,6 +813,8 @@ return [
     ],
 
     'recording' => [
+        'delete_question' => 'Удалить эту запись?',
+        'keep' => 'Оставить',
         'voice_message' => 'Голосовое сообщение',
         'video_message' => 'Видеосообщение',
         'record_voice' => 'Записать голосовое сообщение',

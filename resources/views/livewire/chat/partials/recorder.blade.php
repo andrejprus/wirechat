@@ -53,8 +53,14 @@
 
         <progress x-show="stage === 'sending'" max="100" :value="progress" aria-label="{{ __('wirechat::chat.recording.sending') }}" class="w-full"></progress>
 
-        <div class="flex flex-wrap items-center justify-end gap-2 text-sm">
-            <button type="button" x-on:click="discard()" dusk="recorder-delete" class="mr-auto rounded-full px-3 py-1.5 text-red-600 outline-hidden hover:bg-zinc-200 focus-visible:ring-2 focus-visible:ring-primary-500 dark:text-red-400 dark:hover:bg-zinc-700">{{ __('wirechat::chat.recording.delete') }}</button>
+        <div x-show="confirming" role="alertdialog" aria-labelledby="wc-recorder-question-{{ $this->getId() }}" class="flex flex-wrap items-center justify-end gap-2 text-sm" dusk="recorder-confirm">
+            <p id="wc-recorder-question-{{ $this->getId() }}" class="mr-auto px-1 text-zinc-700 dark:text-zinc-200">{{ __('wirechat::chat.recording.delete_question') }}</p>
+            <button type="button" data-wc-keep x-on:click="keepRecording()" dusk="recorder-keep" class="rounded-full border border-zinc-300 px-3 py-1.5 text-zinc-700 outline-hidden hover:bg-zinc-200 focus-visible:ring-2 focus-visible:ring-primary-500 dark:border-zinc-600 dark:text-zinc-200 dark:hover:bg-zinc-700">{{ __('wirechat::chat.recording.keep') }}</button>
+            <button type="button" x-on:click="discard()" dusk="recorder-delete-confirm" class="rounded-full bg-red-600 px-4 py-1.5 font-medium text-white outline-hidden hover:bg-red-700 focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2">{{ __('wirechat::chat.recording.delete') }}</button>
+        </div>
+
+        <div x-show="!confirming" class="flex flex-wrap items-center justify-end gap-2 text-sm">
+            <button type="button" data-wc-delete x-on:click="askDelete()" dusk="recorder-delete" class="mr-auto rounded-full px-3 py-1.5 text-red-600 outline-hidden hover:bg-zinc-200 focus-visible:ring-2 focus-visible:ring-primary-500 dark:text-red-400 dark:hover:bg-zinc-700">{{ __('wirechat::chat.recording.delete') }}</button>
             <button type="button" x-show="stage === 'ready'" x-on:click="record()" dusk="recorder-start" class="rounded-full bg-red-600 px-4 py-1.5 font-medium text-white outline-hidden hover:bg-red-700 focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2">{{ __('wirechat::chat.recording.start') }}</button>
             <button type="button" x-show="stage === 'recording'" x-on:click="pause()" dusk="recorder-pause" class="rounded-full border border-zinc-300 px-3 py-1.5 text-zinc-700 outline-hidden hover:bg-zinc-200 focus-visible:ring-2 focus-visible:ring-primary-500 dark:border-zinc-600 dark:text-zinc-200 dark:hover:bg-zinc-700">{{ __('wirechat::chat.recording.pause') }}</button>
             <button type="button" x-show="stage === 'paused'" x-on:click="resume()" dusk="recorder-resume" class="rounded-full border border-zinc-300 px-3 py-1.5 text-zinc-700 outline-hidden hover:bg-zinc-200 focus-visible:ring-2 focus-visible:ring-primary-500 dark:border-zinc-600 dark:text-zinc-200 dark:hover:bg-zinc-700">{{ __('wirechat::chat.recording.resume') }}</button>

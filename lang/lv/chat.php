@@ -762,6 +762,8 @@ return [
     ],
 
     'recording' => [
+        'delete_question' => 'Dzēst šo ierakstu?',
+        'keep' => 'Paturēt',
         'voice_message' => 'Balss ziņa',
         'video_message' => 'Video ziņa',
         'record_voice' => 'Ierakstīt balss ziņu',

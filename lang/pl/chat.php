@@ -762,6 +762,8 @@ return [
     ],
 
     'recording' => [
+        'delete_question' => 'Usunąć to nagranie?',
+        'keep' => 'Zachowaj',
         'voice_message' => 'Wiadomość głosowa',
         'video_message' => 'Wiadomość wideo',
         'record_voice' => 'Nagraj wiadomość głosową',
