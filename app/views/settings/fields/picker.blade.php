@@ -14,8 +14,8 @@
                 <span class="inline-flex max-w-full items-center gap-1 rounded-full bg-zinc-100 py-1 ps-3 pe-1 text-sm dark:bg-zinc-800">
                     <span class="app-emoji shrink-0" aria-hidden="true" translate="no" dusk="picker-chip-emoji" x-text="emoji(tag)"></span>
                     <span class="truncate" dir="auto" x-text="tag"></span>
-                    <button type="button" x-on:click="remove(tag)" x-bind:aria-label="removeLabel(tag)" dusk="picker-remove"
-                        class="grid size-7 shrink-0 cursor-pointer place-items-center rounded-full text-zinc-500 hover:bg-zinc-200 focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:outline-none pointer-coarse:size-9 dark:hover:bg-zinc-700"><x-wirechat::glyph name="x" class="me-0!" /></button>
+                    <x-wirechat::button variant="plain" x-on:click="remove(tag)" x-bind:aria-label="removeLabel(tag)" dusk="picker-remove" icon="x" icon-class="me-0!"
+                        class="grid size-7 shrink-0 cursor-pointer place-items-center rounded-full text-zinc-500 hover:bg-zinc-200 focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:outline-none pointer-coarse:size-9 dark:hover:bg-zinc-700"></x-wirechat::button>
                 </span>
             </template>
         @endif
@@ -25,11 +25,11 @@
         @endif
         @if ($field['picker']['iconPrefix'])
             @include('app::settings.occupation-icons', ['prefix' => $field['picker']['iconPrefix']])
-            <svg x-show="icon" @if ($field['picker']['icon'] === '') x-cloak @endif class="ms-1 size-5 shrink-0 text-zinc-500 dark:text-zinc-400" aria-hidden="true" dusk="picker-icon">
+            <x-wirechat::icons.sprite x-show="icon" :x-cloak="$field['picker']['icon'] === ''" class="ms-1 size-5 shrink-0 text-zinc-500 dark:text-zinc-400" aria-hidden="true" dusk="picker-icon">
                 <use @if ($field['picker']['icon'] !== '') href="#{{ $field['picker']['iconPrefix'] }}{{ $field['picker']['icon'] }}" @endif x-bind:href="iconHref(icon)" />
-            </svg>
+            </x-wirechat::icons.sprite>
         @endif
-        <input x-ref="input" id="{{ $field['id'] }}" type="text" role="combobox" aria-autocomplete="list" autocomplete="off" dir="auto"
+        <x-wirechat::input x-ref="input" id="{{ $field['id'] }}" type="text" role="combobox" aria-autocomplete="list" autocomplete="off" dir="auto"
             aria-controls="{{ $field['id'] }}-list" aria-expanded="false" x-bind:aria-expanded="open.toString()" x-bind:aria-activedescendant="activeId"
             value="{{ $field['picker']['multi'] ? '' : $field['picker']['label'] }}" x-bind:placeholder="placeholder" dusk="picker-input-{{ $field['name'] }}"
             placeholder="{{ $field['name'] === 'timezone' ? __('account::profile.detect') : ($field['picker']['multi'] ? __('account::profile.add_hint') : '') }}"
@@ -37,10 +37,10 @@
             x-on:focus="show()" x-on:click="show()" x-on:mouseup="keepSelection($event)" x-on:input="typed()" x-on:keydown="key($event)" x-on:paste="paste($event)"
             class="h-9 min-w-24 flex-1 border-0 bg-transparent px-1 text-base focus:ring-0 focus:outline-none"
             aria-describedby="{{ $field['errorId'] }} {{ $field['hintId'] }}"
-            @error($field['errorKey']) aria-invalid="true" @enderror>
+            :aria-invalid="$errors->has($field['errorKey']) ? 'true' : null" />
         @unless ($field['picker']['multi'])
-            <button type="button" x-show="value" x-cloak x-on:click="clear()" aria-label="{{ __('account::profile.clear') }}" dusk="picker-clear-{{ $field['name'] }}"
-                class="grid size-9 shrink-0 cursor-pointer place-items-center rounded-full text-lg text-zinc-500 hover:bg-zinc-100 focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:outline-none pointer-coarse:-my-1 pointer-coarse:size-11 dark:hover:bg-zinc-800"><x-wirechat::glyph name="x" class="me-0!" /></button>
+            <x-wirechat::button variant="plain" x-show="value" x-cloak x-on:click="clear()" aria-label="{{ __('account::profile.clear') }}" dusk="picker-clear-{{ $field['name'] }}" icon="x" icon-class="me-0!"
+                class="grid size-9 shrink-0 cursor-pointer place-items-center rounded-full text-lg text-zinc-500 hover:bg-zinc-100 focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:outline-none pointer-coarse:-my-1 pointer-coarse:size-11 dark:hover:bg-zinc-800"></x-wirechat::button>
         @endunless
     </div>
     <ul x-ref="list" x-show="open" x-cloak id="{{ $field['id'] }}-list" role="listbox" aria-label="{{ $field['label'] }}" tabindex="-1"
@@ -58,9 +58,9 @@
                         <span class="app-emoji w-6 shrink-0 text-center text-lg leading-none" aria-hidden="true" translate="no" x-text="option.emoji"></span>
                     </template>
                     <template x-if="option.icon">
-                        <svg class="size-5 shrink-0 text-zinc-500 dark:text-zinc-400" aria-hidden="true">
+                        <x-wirechat::icons.sprite class="size-5 shrink-0 text-zinc-500 dark:text-zinc-400" aria-hidden="true">
                             <use x-bind:href="iconHref(option.icon)" />
-                        </svg>
+                        </x-wirechat::icons.sprite>
                     </template>
                     <span class="min-w-0" x-text="option.label"></span>
                 </div>

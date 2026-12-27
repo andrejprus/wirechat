@@ -11,5 +11,5 @@
 @endsection
 
 @section('links')
-    <p><a href="{{ route('login') }}" class="inline-flex items-center gap-1 align-bottom font-medium text-primary-600 hover:underline dark:text-primary-400">@include('app::auth.icon', ['name' => 'arrow-left', 'class' => 'size-4']){{ __('app::auth.back') }}</a></p>
+    <p><x-wirechat::link href="{{ route('login') }}" class="inline-flex items-center gap-1 align-bottom font-medium text-primary-600 hover:underline dark:text-primary-400">@include('app::auth.icon', ['name' => 'arrow-left', 'class' => 'size-4']){{ __('app::auth.back') }}</x-wirechat::link></p>
 @endsection

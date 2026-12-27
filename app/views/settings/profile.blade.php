@@ -31,11 +31,11 @@
             @endforeach
         </div>
         <div class="shrink-0 border-t border-zinc-200 px-4 pt-3 pb-4 dark:border-zinc-800">
-            <button type="submit" x-bind:disabled="busy || saving || invalid" dusk="settings-profile-save"
+            <x-wirechat::button variant="plain" type="submit" x-bind:disabled="busy || saving || invalid" dusk="settings-profile-save"
                 class="wc-gradient min-h-11 w-full rounded-xl bg-primary-600 px-4 py-2 text-[15px] font-semibold text-white hover:bg-primary-700 focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 focus-visible:outline-none disabled:opacity-60 dark:focus-visible:ring-offset-zinc-950">
                 <x-wirechat::glyph name="check" />
                 {{ __('wirechat::chat.actions.edit_message.save') }}
-            </button>
+            </x-wirechat::button>
         </div>
     </form>
 </div>

@@ -4,7 +4,7 @@
             x-on:wc-appearance-changed.window="mode = $event.detail"
             x-show="available && (!term || matches($refs.appearance))"
             x-on:keydown.escape="closeAppearance($event)">
-            <button type="button" class="wc-settings-row" x-ref="appearance" dusk="settings-appearance"
+            <x-wirechat::button variant="plain" class="wc-settings-row" x-ref="appearance" dusk="settings-appearance"
                 x-on:click="toggleAppearance()"
                 x-bind:aria-expanded="expanded" aria-controls="wc-modes-{{ $this->getId() }}"
                 data-wc-search="{{ $themeSearch }}">
@@ -18,13 +18,13 @@
                     </span>
                 </span>
                 <x-wirechat::icons.chevron-right class="size-4 shrink-0 text-zinc-400 transition-transform" x-bind:class="expanded && 'rotate-90'" />
-            </button>
+            </x-wirechat::button>
             <fieldset id="wc-modes-{{ $this->getId() }}" x-cloak x-show="expanded" x-ref="modes" class="grid min-w-0 grid-cols-3 gap-3 px-4 pt-1 pb-4">
                 <legend class="sr-only">{{ $themeHeading }}</legend>
                 @foreach ($themeModes as $mode => $label)
-                    <label class="min-w-0 cursor-pointer text-center">
-                        <input type="radio" name="appearance" value="{{ $mode }}" dusk="settings-theme-{{ $mode }}"
-                            x-bind:checked="mode === $el.value" x-on:change="setMode($el.value)" class="peer sr-only">
+                    <x-wirechat::label class="min-w-0 cursor-pointer text-center">
+                        <x-wirechat::input type="radio" name="appearance" value="{{ $mode }}" dusk="settings-theme-{{ $mode }}"
+                            x-bind:checked="mode === $el.value" x-on:change="setMode($el.value)" class="peer sr-only" />
                         <span aria-hidden="true" @class([
                             'relative grid h-14 content-center gap-1.5 rounded-xl border border-zinc-200 p-2.5 peer-checked:ring-2 peer-checked:ring-primary-500 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-4 dark:border-zinc-700',
                             'bg-[linear-gradient(115deg,#e1efff_50%,#1e2b42_50%)]' => $mode === 'system',
@@ -37,7 +37,7 @@
                         <span class="mt-1.5 block text-[13px] text-zinc-600 peer-checked:font-semibold peer-checked:text-primary-700 dark:text-zinc-400 dark:peer-checked:text-primary-300">
                             {{ $label }}
                         </span>
-                    </label>
+                    </x-wirechat::label>
                 @endforeach
             </fieldset>
         </div>

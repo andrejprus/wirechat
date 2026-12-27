@@ -23,15 +23,15 @@
         <div class="wc-settings-group app-chat-controls divide-y divide-zinc-100 text-[15px] dark:divide-zinc-800">
             <div class="px-4 pt-4 pb-1.5" data-wc-setting="text_size">
                 <div class="flex items-center justify-between gap-2 font-semibold">
-                    <label for="wc-chat-size-{{ $this->getId() }}">{{ __('app::auth.chat_appearance.text_size') }}</label>
+                    <x-wirechat::label for="wc-chat-size-{{ $this->getId() }}">{{ __('app::auth.chat_appearance.text_size') }}</x-wirechat::label>
                     <span class="text-primary-700 tabular-nums dark:text-primary-300" aria-hidden="true"
                         dusk="settings-size-value" x-text="size"></span>
                 </div>
                 <div class="flex items-center gap-3">
                     <span aria-hidden="true" class="text-xs font-medium text-zinc-600 dark:text-zinc-400">A</span>
-                    <input type="range" min="12" max="20" step="1" id="wc-chat-size-{{ $this->getId() }}"
+                    <x-wirechat::input type="range" min="12" max="20" step="1" id="wc-chat-size-{{ $this->getId() }}"
                         dusk="settings-text-size" x-bind:value="size" x-on:input="setSize($el.valueAsNumber)"
-                        class="h-11 min-w-0 flex-1 cursor-pointer rounded-lg accent-primary-600 focus-visible:outline-2 focus-visible:outline-primary-500 dark:accent-primary-400">
+                        class="h-11 min-w-0 flex-1 cursor-pointer rounded-lg accent-primary-600 focus-visible:outline-2 focus-visible:outline-primary-500 dark:accent-primary-400" />
                     <span aria-hidden="true" class="text-[22px] font-medium text-zinc-600 dark:text-zinc-400">A</span>
                 </div>
             </div>
@@ -46,18 +46,18 @@
                     </div>
                     <div class="grid grid-cols-5 gap-2">
                         @foreach ($chatBackgroundLabels as $key => $label)
-                            <label class="relative min-w-0 cursor-pointer" title="{{ $label }}"
+                            <x-wirechat::label class="relative min-w-0 cursor-pointer" title="{{ $label }}"
                                 x-bind:data-wc-setting="background === '{{ $key }}' ? 'background' : null">
-                                <input type="radio" name="wc-background-{{ $this->getId() }}" value="{{ $key }}"
+                                <x-wirechat::input type="radio" name="wc-background-{{ $this->getId() }}" value="{{ $key }}"
                                     dusk="settings-background-{{ $key }}" class="peer sr-only" aria-label="{{ $label }}"
-                                    x-bind:checked="background === $el.value" x-on:change="setBackground($el.value)">
+                                    x-bind:checked="background === $el.value" x-on:change="setBackground($el.value)" />
                                 <span aria-hidden="true" data-wc-chat-background="{{ $key }}"
                                     class="app-chat-swatch block aspect-square min-h-11 rounded-xl border border-black/10 peer-checked:ring-2 peer-checked:ring-primary-600 peer-checked:ring-offset-2 peer-checked:ring-offset-white peer-focus-visible:outline-2 peer-focus-visible:outline-offset-4 dark:border-white/15 dark:peer-checked:ring-primary-400 dark:peer-checked:ring-offset-zinc-900">
                                 </span>
                                 <span aria-hidden="true" class="wc-gradient absolute inset-0 m-auto hidden size-6 items-center justify-center rounded-full bg-primary-600 text-white shadow-sm peer-checked:flex">
                                     <x-wirechat::icons.check class="size-4 stroke-[2.5]" />
                                 </span>
-                            </label>
+                            </x-wirechat::label>
                         @endforeach
                     </div>
                 </fieldset>
@@ -65,11 +65,11 @@
         </div>
 
         <div class="app-chat-actions grid gap-2.5">
-            <button type="button" class="wc-settings-group min-h-12 w-full px-3 py-2 text-[15px] font-semibold text-primary-700 hover:bg-zinc-50 focus-visible:outline-2 focus-visible:outline-primary-500 aria-disabled:text-zinc-500 dark:text-primary-300 dark:hover:bg-zinc-800 dark:aria-disabled:text-zinc-400"
+            <x-wirechat::button variant="plain" class="wc-settings-group min-h-12 w-full px-3 py-2 text-[15px] font-semibold text-primary-700 hover:bg-zinc-50 focus-visible:outline-2 focus-visible:outline-primary-500 aria-disabled:text-zinc-500 dark:text-primary-300 dark:hover:bg-zinc-800 dark:aria-disabled:text-zinc-400"
                 dusk="settings-chat-reset" x-bind:aria-disabled="isDefault" x-on:click="reset()">
                 <x-wirechat::glyph name="reset" />
                 {{ __('app::auth.chat_appearance.reset') }}
-            </button>
+            </x-wirechat::button>
             <p class="px-3 text-center text-[13px] text-zinc-600 dark:text-zinc-400" role="status">
                 <span x-show="!temporary">{{ __('app::auth.chat_appearance.hint') }}</span>
                 <span x-cloak x-show="temporary" dusk="settings-chat-temporary">{{ __('app::auth.chat_appearance.temporary') }}</span>

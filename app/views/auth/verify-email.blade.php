@@ -12,6 +12,6 @@
 @section('links')
     <form method="POST" action="{{ route('logout') }}">
         @csrf
-        <button type="submit" class="inline-flex items-center gap-1 font-medium text-primary-600 hover:underline dark:text-primary-400">@include('app::auth.icon', ['name' => 'arrow-left', 'class' => 'size-4']){{ __('app::auth.logout') }}</button>
+        <x-wirechat::button variant="plain" type="submit" class="inline-flex items-center gap-1 font-medium text-primary-600 hover:underline dark:text-primary-400">@include('app::auth.icon', ['name' => 'arrow-left', 'class' => 'size-4']){{ __('app::auth.logout') }}</x-wirechat::button>
     </form>
 @endsection

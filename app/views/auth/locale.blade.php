@@ -1,8 +1,11 @@
 <form method="POST" action="{{ route('locale.update') }}" class="flex items-center justify-center gap-2"
     @if ($inSettings ?? false) x-show="!term || matches($el.querySelector('label'))" @endif>
     @csrf
-    <label @if ($inSettings ?? false) class="wc-settings-row cursor-pointer" data-wc-search="{{ __('app::auth.language') }}"
-           @else class="app-locale-field relative block w-full max-w-60" @endif>
+    <x-wirechat::label @class([
+            'wc-settings-row cursor-pointer' => $inSettings ?? false,
+            'app-locale-field relative block w-full max-w-60' => ! ($inSettings ?? false),
+        ])
+        :data-wc-search="($inSettings ?? false) ? __('app::auth.language') : null">
         @if ($inSettings ?? false)
             <span class="wc-settings-symbol bg-sky-500"><x-wirechat::settings-icon name="language" /></span>
             <span class="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-x-3 gap-y-0.5">
@@ -15,13 +18,10 @@
         @else
             <span class="sr-only">{{ __('app::auth.language') }}</span>
         @endif
-        <select name="locale" dusk="locale" translate="no"
-            @if ($inSettings ?? false)
-                x-on:change="$el.form.requestSubmit()"
-                x-on:keydown.escape="escapeSelect($event)"
-            @else
-                data-submit-locale
-            @endif
+        <x-wirechat::select name="locale" dusk="locale" translate="no"
+            :x-on:change="($inSettings ?? false) ? '$el.form.requestSubmit()' : null"
+            :x-on:keydown.escape="($inSettings ?? false) ? 'escapeSelect($event)' : null"
+            :data-submit-locale="! ($inSettings ?? false)"
             @class([
                 'app-locale',
                 'absolute inset-0 size-full cursor-pointer opacity-0' => $inSettings ?? false,
@@ -30,18 +30,15 @@
             @foreach ($locales as $code => $name)
                 <option value="{{ $code }}" lang="{{ $code }}" dusk="locale-{{ $code }}" @selected($code === $currentLocale)>{{ $name }}</option>
             @endforeach
-        </select>
+        </x-wirechat::select>
         @unless ($inSettings ?? false)
             <span class="app-locale-caption app-locale-value bg-white font-medium text-zinc-800 dark:bg-zinc-800 dark:text-zinc-100" aria-hidden="true" translate="no"></span>
-            <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75"
-                class="pointer-events-none absolute right-3 top-1/2 size-5 -translate-y-1/2 text-zinc-500 dark:text-zinc-300">
-                <path d="m5 7.5 5 5 5-5" stroke-linecap="round" stroke-linejoin="round" />
-            </svg>
+            <x-wirechat::icons.chevron-down-20 class="pointer-events-none absolute right-3 top-1/2 size-5 -translate-y-1/2 text-zinc-500 dark:text-zinc-300" />
         @endunless
-    </label>
+    </x-wirechat::label>
     <noscript>
-        <button type="submit" class="rounded-lg border border-zinc-400 p-2.5" aria-label="{{ __('app::auth.language') }}">
+        <x-wirechat::button variant="plain" type="submit" class="rounded-lg border border-zinc-400 p-2.5" aria-label="{{ __('app::auth.language') }}">
             @include('app::auth.icon', ['name' => 'check-circle'])
-        </button>
+        </x-wirechat::button>
     </noscript>
 </form>

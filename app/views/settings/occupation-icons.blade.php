@@ -1,6 +1,6 @@
 {{-- The symbols of the occupations, drawn like the settings icons. The keys are
      those that ProfileOptions gives the occupations. --}}
-<svg aria-hidden="true" class="absolute size-0">
+<x-wirechat::icons.sprite aria-hidden="true" class="absolute size-0">
     <symbol id="{{ $prefix }}accountant" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
         <rect x="5" y="3" width="14" height="18" rx="2" /><path d="M8.5 7h7M8.5 11.5h.01M12 11.5h.01M15.5 11.5h.01M8.5 14.5h.01M12 14.5h.01M15.5 14.5v3M8.5 17.5h3.5" />
     </symbol>
@@ -76,4 +76,4 @@
     <symbol id="{{ $prefix }}other" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
         <rect x="3" y="7.5" width="18" height="13" rx="2" /><path d="M8.5 7.5V5a1.5 1.5 0 0 1 1.5-1.5h4A1.5 1.5 0 0 1 15.5 5v2.5M3 13h18" />
     </symbol>
-</svg>
+</x-wirechat::icons.sprite>
