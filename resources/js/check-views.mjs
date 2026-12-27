@@ -149,7 +149,9 @@ function checkView(source, file, providers) {
         if (component && /^:[^:]/.test(name)) continue;
         const location = file + ' ' + name;
         assert.doesNotMatch(name, /^@error(?:\.|$)/, location + ' conflicts with Blade. Use x-on:error.');
-        const code = maskBladeValues(expression, location)
+        // A component tag cannot use @js: an echoed json_encode() stands for one value there.
+        const values = component ? expression.replace(/\{\{[\s\S]*?\}\}/g, 'null') : expression;
+        const code = maskBladeValues(values, location)
             .replaceAll('&lt;', '<').replaceAll('&gt;', '>').replaceAll('&amp;', '&');
         // A semicolon in an escaped operator or a quoted CSS value is not a statement boundary.
         const unquoted = code.replace(/'(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*"/g, "''");
@@ -173,6 +175,30 @@ function checkComments(source, file) {
     // A switched off entry of a PHP list, such as in @class.
     assert.doesNotMatch(source, /^\s*\/\/\s*['"$@<]/m, file + ' contains commented-out code. Delete it.');
 }
+
+// Controls, links, labels and drawings are written once, as components. Mail needs plain markup.
+const rawElement = /<(?:a|button|input|label|select|svg|textarea)(?=[\s/>])/i;
+
+function checkElements(source, file) {
+    const path = file.replaceAll('\\', '/');
+    if (/(?:^|\/)(?:components|mail|emails)\//.test(path)) return;
+    const found = source.replace(/\{\{--[\s\S]*?--\}\}/g, '').match(rawElement);
+    assert.ok(!found, file + ' writes ' + found?.[0] + '> itself. Use the wirechat component.');
+}
+
+test('screen views are built from components', () => {
+    for (const markup of ['<button type="button">', '<input>', '<a href="#">', '<svg viewBox="0 0 1 1">', '<textarea></textarea>', '<select>', '<label for="x">']) {
+        assert.throws(() => checkElements(markup, 'resources/views/livewire/x.blade.php'), /component/, markup);
+        checkElements(markup, 'resources/views/components/x.blade.php');
+    }
+    checkElements('<x-wirechat::button /> <article> <aside> {{-- the `<audio>` --}}', 'resources/views/livewire/x.blade.php');
+
+    for (const root of ['resources/views', 'app/views']) {
+        for (const file of readdirSync(root, { recursive: true }).filter(name => name.endsWith('.blade.php'))) {
+            checkElements(readFileSync(join(root, file), 'utf8'), join(root, file));
+        }
+    }
+});
 
 test('rejects commented-out code in Blade views', () => {
     for (const markup of [

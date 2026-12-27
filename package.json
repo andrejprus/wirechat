@@ -3,7 +3,7 @@
     "type": "module",
     "scripts": {
         "typecheck": "tsc --noEmit",
-        "check:views": "node --test resources/js/check-views.mjs resources/js/check-styles.mjs",
+        "check:views": "node --test resources/js/check-views.mjs resources/js/check-styles.mjs resources/js/check-classes.mjs",
         "build": "npm run typecheck && npm run check:views && node resources/js/build-assets.mjs && vite build",
         "styles": "node resources/js/build-styles.mjs"
     },
