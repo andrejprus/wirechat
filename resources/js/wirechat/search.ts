@@ -23,6 +23,7 @@ interface Answer {
     items: Found[];
     more: boolean;
     total: number | null;
+    next: number | null;
 }
 
 interface Sender {
@@ -113,6 +114,8 @@ export function wirechatSearch() {
         items: [] as Found[],
         total: 0,
         more: false,
+        next: null as number | null,
+        date: '',
         index: 0,
         searched: false,
         loading: false,
@@ -126,6 +129,18 @@ export function wirechatSearch() {
             results.stop();
             extra.stop();
         },
+        // A page can hold several chats: only the events of this one count.
+        mine(event: Event): boolean {
+            const from = event.target instanceof Element ? event.target.closest('[wire\\:id]') : null;
+
+            return from === this.$root.closest('[wire\\:id]');
+        },
+        requested(event: Event) {
+            if (this.mine(event)) this.show();
+        },
+        dated(event: CustomEvent<{ date: string }>) {
+            if (this.mine(event)) this.openCalendar(event.detail.date);
+        },
         show() {
             this.open = true;
             this.$nextTick(() => (this.$refs.input as HTMLInputElement | undefined)?.focus());
@@ -133,7 +148,7 @@ export function wirechatSearch() {
         close() {
             results.stop();
             clearTimeout(timer);
-            Object.assign(this, { open: false, calendar: false, picking: false, listed: false, q: '', type: '', sender: null, items: [], total: 0, searched: false, loading: false });
+            Object.assign(this, { open: false, calendar: false, picking: false, listed: false, q: '', type: '', date: '', sender: null, items: [], total: 0, searched: false, loading: false });
         },
         typed() {
             clearTimeout(timer);
@@ -147,28 +162,28 @@ export function wirechatSearch() {
         async run() {
             clearTimeout(timer);
             const signal = results.next();
-            if (!this.q.trim() && !this.sender && !this.type) {
+            if (!this.q.trim() && !this.sender && !this.type && !this.date) {
                 Object.assign(this, { items: [], total: 0, more: false, searched: false, loading: false });
                 return;
             }
             this.loading = true;
             try {
-                const answer = await ask<Answer>(this.$root.dataset.url!, { q: this.q.trim(), type: this.type, sender: this.sender?.id }, signal);
-                Object.assign(this, { items: answer.items, more: answer.more, total: answer.total ?? 0, index: 0, searched: true, loading: false });
+                const answer = await ask<Answer>(this.$root.dataset.url!, { q: this.q.trim(), type: this.type, sender: this.sender?.id, date: this.date }, signal);
+                Object.assign(this, { items: answer.items, more: answer.more, next: answer.next, total: answer.total ?? 0, index: 0, searched: true, loading: false });
                 if (!this.listed && answer.items[0]) this.jump(0);
             } catch (error) {
                 if (!signal.aborted) Object.assign(this, { items: [], total: 0, searched: true, loading: false });
             }
         },
         async loadMore() {
-            const last = this.items[this.items.length - 1];
-            if (!this.more || this.loading || !last) return;
+            if (!this.more || this.loading || this.next === null) return;
             const signal = results.next();
             this.loading = true;
             try {
-                const answer = await ask<Answer>(this.$root.dataset.url!, { q: this.q.trim(), type: this.type, sender: this.sender?.id, before: last.id }, signal);
+                const answer = await ask<Answer>(this.$root.dataset.url!, { q: this.q.trim(), type: this.type, sender: this.sender?.id, date: this.date, before: this.next }, signal);
                 this.items = this.items.concat(answer.items);
                 this.more = answer.more;
+                this.next = answer.next;
             } finally {
                 if (!signal.aborted) this.loading = false;
             }
@@ -267,7 +282,18 @@ export function wirechatSearch() {
                 }),
             ];
         },
+        clearDate() {
+            this.date = '';
+            void this.run();
+        },
+        // With something searched for, the day narrows it; alone it is a place to go.
         async goTo(date: string) {
+            if (this.q.trim() || this.sender || this.type) {
+                this.date = date;
+                this.calendar = false;
+                void this.run();
+                return;
+            }
             const signal = extra.next();
             const answer = await ask<{ id: number | null }>(this.$root.dataset.url!, { mode: 'day', date }, signal);
             this.calendar = false;
@@ -288,6 +314,7 @@ export function wirechatGlobalSearch() {
         date: '',
         items: [] as Found[],
         more: false,
+        next: null as number | null,
         searched: false,
         loading: false,
 
@@ -339,14 +366,13 @@ export function wirechatGlobalSearch() {
             try {
                 const answer = await ask<Answer>(this.$root.dataset.url!, { q: this.q.trim(), type: this.type, date: this.date, before }, signal);
                 this.items = before ? this.items.concat(answer.items) : answer.items;
-                Object.assign(this, { more: answer.more, searched: true, loading: false });
+                Object.assign(this, { more: answer.more, next: answer.next, searched: true, loading: false });
             } catch {
                 if (!signal.aborted) Object.assign(this, { items: [], more: false, searched: true, loading: false });
             }
         },
         loadMore() {
-            const last = this.items[this.items.length - 1];
-            if (last && !this.loading) void this.run(last.id);
+            if (this.next !== null && !this.loading) void this.run(this.next);
         },
         choose(index: number) {
             const item = this.items[index];

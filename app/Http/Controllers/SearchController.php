@@ -10,6 +10,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Wirechat\Wirechat\Enums\MessageRequestStatus;
+use Wirechat\Wirechat\Enums\MessageType;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Message;
@@ -61,9 +62,14 @@ class SearchController
         $input = $this->input($request);
         $zone = $this->timezone($input['timezone'] ?? null);
 
-        // Chats the user left or was removed from are not among these.
+        // Chats the user left or was removed from are not among these, nor the
+        // ones the panel's own list query leaves out.
         $mine = Wirechat::participantModelClass()::query()->whereParticipantable($user)->select('conversation_id');
-        $messages = Wirechat::messageModelClass()::query()->whereIn('conversation_id', $mine);
+        $conversations = Wirechat::conversationModel()->newQuery();
+        $conversations->whereIn($conversations->getModel()->getQualifiedKeyName(), $mine);
+        $listed = $panel->applyConversationsQueryModifier($conversations, $user)
+            ->select($conversations->getModel()->getQualifiedKeyName())->reorder();
+        $messages = Wirechat::messageModelClass()::query()->whereIn('conversation_id', $listed);
 
         // Files of a request that was not accepted stay unseen.
         if ($panel->hasMessageRequests()) {
@@ -105,7 +111,7 @@ class SearchController
 
     /**
      * @param  array<string, mixed>  $input
-     * @return array{items: list<array<string, mixed>>, more: bool, total: ?int}
+     * @return array{items: list<array<string, mixed>>, more: bool, total: ?int, next: mixed}
      */
     private function results(MessageSearch $search, array $input, string $zone, ?Model $globalViewer): array
     {
@@ -117,15 +123,21 @@ class SearchController
 
         // Nothing asked for: the search of all chats does not list every message.
         if ($globalViewer !== null && $term === '' && ! isset($input['type']) && ! isset($input['date'])) {
-            return ['items' => [], 'more' => false, 'total' => 0];
+            return ['items' => [], 'more' => false, 'total' => 0, 'next' => null];
         }
 
         $page = $search->page($before, self::PAGE);
-        $names = $globalViewer === null ? [] : $this->chatNames($page['messages'], $globalViewer);
+        $messages = $page['messages'];
+        $names = $globalViewer === null ? [] : $this->chatNames($messages, $globalViewer);
 
         return [
+            // A chat the host's policy closes has no name here and gives no result.
             'items' => array_map(fn (Message $message): array => $this->item($message, $term, $zone)
-                + ($globalViewer === null ? [] : ['chat' => $names[$message->conversation_id] ?? '']), $page['messages']),
+                + ($globalViewer === null ? [] : ['chat' => $names[$message->conversation_id]]), $globalViewer === null
+                    ? $messages
+                    : array_values(array_filter($messages, fn (Message $message) => isset($names[$message->conversation_id])))),
+            // The next page continues after the last message looked at, shown or not.
+            'next' => $messages === [] ? null : $messages[array_key_last($messages)]->getKey(),
             'more' => $page['more'],
             'total' => $before === null ? $search->count() : null,
         ];
@@ -150,11 +162,13 @@ class SearchController
             'kind' => 'text',
         ];
 
-        if (preg_match_all('~\b(?:https?://|www\.)[^\s<>"\']+~iu', $body, $links)) {
-            $item['links'] = array_map(static fn (string $link): array => [
-                'label' => $link,
-                'url' => preg_match('~^https?://~i', $link) ? $link : 'https://'.$link,
-            ], array_slice($links[0], 0, 5));
+        if ($message->type === MessageType::LINK) {
+            // The same parser that makes the links of a bubble.
+            $links = array_filter(Wirechat::linkifyMessage($body), static fn (array $part): bool => $part['is_link']);
+            $item['links'] = array_map(static fn (array $part): array => [
+                'label' => $part['text'],
+                'url' => $part['href'],
+            ], array_slice(array_values($links), 0, 5));
         }
 
         if ($attachment === null) {
@@ -200,6 +214,7 @@ class SearchController
         return Wirechat::conversationModelClass()::query()
             ->whereKey(array_unique(array_map(static fn (Message $message) => $message->conversation_id, $messages)))
             ->with(['group', 'participants.participantable'])->get()
+            ->filter(fn (Conversation $chat) => Access::conversation($viewer, 'viewChat', $chat))
             ->mapWithKeys(fn (Conversation $chat) => [$chat->getKey() => (string) ($chat->isGroup()
                 ? $chat->group?->name
                 : ($chat->isSelfConversation() ? $viewer->wirechat_name : $chat->peerParticipant($viewer)?->participantable?->wirechat_name))])

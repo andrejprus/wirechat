@@ -32,8 +32,8 @@
         @endif
 
         {{-- Receiver wirechat::Avatar --}}
-        <section class="grid grid-cols-12 w-full items-center">
-            <div class="shrink-0 col-span-11 w-full truncate overflow-h-hidden relative">
+        <section class="flex w-full min-w-0 items-center gap-1">
+            <div class="min-w-0 flex-1 truncate overflow-h-hidden relative">
 
                 {{-- Group --}}
                 @if ($conversation->isGroup())
@@ -98,7 +98,7 @@
             </div>
 
             {{-- Header Actions --}}
-            <div class="flex gap-2 items-center ml-auto col-span-1">
+            <div class="ml-auto flex shrink-0 items-center gap-1">
                 @if ($this->panel()->hasMessageSearch())
                     <button type="button" dusk="chat-search-button" x-on:click="$dispatch('wc-search-open')"
                         aria-label="{{ __('wirechat::chat.search.title') }}" title="{{ __('wirechat::chat.search.title') }}"

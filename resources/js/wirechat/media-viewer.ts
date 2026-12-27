@@ -107,8 +107,8 @@ export function wirechatMediaViewer(config: ViewerConfig) {
                 const { conversation, id } = (event as CustomEvent<{ conversation: string | number; id: number }>).detail;
                 if (String(conversation) === config.conversation) this.open(Number(id));
             };
-            window.addEventListener?.('wc-view-media', view);
-            stops.push(() => window.removeEventListener?.('wc-view-media', view));
+            window.addEventListener('wc-view-media', view);
+            stops.push(() => window.removeEventListener('wc-view-media', view));
             chat.addEventListener('click', open);
             chat.addEventListener('keydown', open);
             stops.push(() => chat.removeEventListener('click', open), () => chat.removeEventListener('keydown', open));

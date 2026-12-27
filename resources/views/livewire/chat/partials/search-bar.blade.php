@@ -1,7 +1,7 @@
 {{-- Search of this chat. It talks to the search route and never re-renders the chat. --}}
 <div x-data="wirechatSearch" wire:ignore data-url="{{ $searchUrl }}" data-conversation="{{ $conversation->getKey() }}"
     data-counter="{{ __('wirechat::chat.search.counter') }}" data-none="{{ __('wirechat::chat.search.none') }}"
-    x-on:wc-search-open.window="show()" x-on:wc-calendar.window="openCalendar($event.detail.date)" x-on:keydown.escape.stop="close()"
+    x-on:wc-search-open.window="requested($event)" x-on:wc-calendar.window="dated($event)" x-on:keydown.escape.stop="close()"
     class="relative z-20">
     <div x-cloak x-show="open" dusk="search-bar" class="border-b border-zinc-200 bg-white px-3 py-2 dark:border-zinc-700 dark:bg-zinc-900">
         <div class="flex items-center gap-1">
@@ -23,6 +23,8 @@
                     class="min-h-9 max-w-40 shrink-0 cursor-pointer truncate rounded-full border border-zinc-200 px-3 text-xs text-zinc-700 dark:border-zinc-700 dark:text-zinc-300"
                     x-text="sender ? @js(__('wirechat::chat.search.from')) + ': ' + sender.name : @js(__('wirechat::chat.search.from'))">{{ __('wirechat::chat.search.from') }}</button>
             @endif
+            <button type="button" x-show="date" x-cloak dusk="search-date-chip" x-on:click="clearDate()" aria-label="{{ __('wirechat::chat.search.date') }}: {{ __('wirechat::chat.search.close') }}"
+                class="min-h-9 shrink-0 cursor-pointer rounded-full bg-primary-500 px-3 text-xs text-white"><span x-text="date"></span> &times;</button>
             <span dusk="search-counter" role="status" class="min-w-0 flex-1 truncate px-1 text-xs tabular-nums text-zinc-600 dark:text-zinc-400" x-text="counter"></span>
             <button type="button" dusk="search-older" x-on:click="step(1)" x-bind:disabled="index + 1 >= total" aria-label="{{ __('wirechat::chat.search.older') }}"
                 class="grid size-9 shrink-0 cursor-pointer place-items-center rounded-full hover:bg-zinc-100 disabled:opacity-40 dark:text-white dark:hover:bg-zinc-800">&#8593;</button>
