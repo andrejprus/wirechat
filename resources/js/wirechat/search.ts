@@ -17,9 +17,13 @@ export interface Found {
     thumb?: string | null;
     size?: string | null;
     extension?: string;
+    category?: string;
+    date?: string;
+    length?: string | null;
+    duration?: number | null;
 }
 
-interface Answer {
+export interface Answer {
     items: Found[];
     more: boolean;
     total: number | null;
@@ -39,7 +43,7 @@ const pad = (value: number) => String(value).padStart(2, '0');
 const monthOf = (at: Date) => at.getFullYear() + '-' + pad(at.getMonth() + 1);
 const localDay = (at: Date) => monthOf(at) + '-' + pad(at.getDate());
 
-async function ask<T>(url: string, params: Record<string, Id | null | undefined>, signal: AbortSignal): Promise<T> {
+export async function ask<T>(url: string, params: Record<string, Id | null | undefined>, signal: AbortSignal): Promise<T> {
     const query = new URLSearchParams({ timezone: zone() });
     for (const [key, value] of Object.entries(params)) {
         if (value !== null && value !== undefined && value !== '') query.set(key, String(value));
@@ -76,7 +80,7 @@ export function takeJump(conversation: Id): number | undefined {
 }
 
 // The newest request wins; an older answer is dropped.
-function latest() {
+export function latest() {
     let active: AbortController | undefined;
 
     return {
@@ -369,80 +373,6 @@ export function wirechatGlobalSearch() {
                 if (widget === '1') window.Livewire.dispatch('open-chat', { conversation: item.conversation });
                 else window.Livewire.navigate(chatUrl!.replace('__chat__', encodeURIComponent(String(item.conversation))));
             });
-        },
-    });
-}
-
-/** What was shared in a chat, in its info panel: a grid of photos and videos, lists for the rest. */
-export function wirechatSharedMedia() {
-    const results = latest();
-    let observer: IntersectionObserver | undefined;
-    let timer: number | undefined;
-
-    return component()({
-        tab: 'media',
-        q: '',
-        items: [] as Found[],
-        more: false,
-        loading: false,
-
-        init() {
-            void this.load();
-            observer = new IntersectionObserver((entries) => {
-                if (entries.some((entry) => entry.isIntersecting)) this.loadMore();
-            });
-            this.$nextTick(() => {
-                if (this.$refs.more) observer?.observe(this.$refs.more);
-            });
-        },
-        destroy() {
-            clearTimeout(timer);
-            observer?.disconnect();
-            results.stop();
-        },
-        select(tab: string) {
-            this.tab = tab;
-            this.q = '';
-            this.items = [];
-            void this.load();
-        },
-        typed() {
-            clearTimeout(timer);
-            timer = window.setTimeout(() => void this.load(), 300);
-        },
-        async load(before?: number) {
-            const signal = results.next();
-            this.loading = true;
-            try {
-                const answer = await ask<Answer>(this.$root.dataset.url!, { type: this.tab, q: this.q.trim(), before }, signal);
-                this.items = before ? this.items.concat(answer.items) : answer.items;
-                this.more = answer.more;
-                this.loading = false;
-            } catch {
-                if (!signal.aborted) Object.assign(this, { more: false, loading: false });
-            }
-        },
-        loadMore() {
-            const last = this.items[this.items.length - 1];
-            if (this.more && !this.loading && last) void this.load(last.id);
-        },
-        get months(): { month: string; items: Found[] }[] {
-            const months: { month: string; items: Found[] }[] = [];
-            for (const item of this.items) {
-                const last = months[months.length - 1];
-                if (last?.month === item.month) last.items.push(item);
-                else months.push({ month: item.month, items: [item] });
-            }
-
-            return months;
-        },
-        view(item: Found) {
-            window.dispatchEvent(new CustomEvent('wc-view-media', { detail: { conversation: item.conversation, id: item.attachment } }));
-        },
-        showInChat(item: Found) {
-            const { conversation, id } = item;
-            window.Livewire.dispatch('closeChatDrawer');
-            showMessage(conversation, id);
         },
     });
 }

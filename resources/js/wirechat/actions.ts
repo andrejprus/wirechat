@@ -30,7 +30,7 @@ export function widgetOwner(trigger: HTMLElement) {
         ?? trigger.closest<HTMLElement>('[data-wc-widget-owner]')?.dataset.wcWidgetOwner;
 }
 
-function openDrawer(trigger: HTMLElement, type: 'ChatDrawer' | 'ChatListDrawer', detail: OpenDialog) {
+export function openDrawer(trigger: HTMLElement, type: 'ChatDrawer' | 'ChatListDrawer', detail: OpenDialog) {
     const widget = trigger.closest('[data-wc-widget]');
     const owner = widgetOwner(trigger);
     if (!widget && !owner) {

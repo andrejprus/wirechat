@@ -5,13 +5,12 @@
 
     <header class="-mt-3 flex min-w-0 flex-col items-center px-4 pb-1 text-center">
         {{-- Same target as the named link below. --}}
-        <a @if (filled($receiver?->wirechat_profile_url)) href="{{ $receiver->wirechat_profile_url }}" @endif tabindex="-1" aria-hidden="true" class="size-28 shrink-0">
+        <x-wirechat::info.profile-link :url="$receiver?->wirechat_profile_url" tabindex="-1" aria-hidden="true" class="size-28 shrink-0">
             <x-wirechat::avatar :src="$wirechat_avatar_url" class="size-28" />
-        </a>
-        <a class="mt-3 max-w-full rounded-lg outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500" @dusk="receiver_name"
-            @if (filled($receiver?->wirechat_profile_url)) href="{{ $receiver->wirechat_profile_url }}" @endif>
+        </x-wirechat::info.profile-link>
+        <x-wirechat::info.profile-link :url="$receiver?->wirechat_profile_url" class="mt-3 max-w-full rounded-lg" dusk="receiver_name">
             <h5 class="wrap-anywhere text-xl font-semibold dark:text-white">{{ $receiver?->wirechat_name }}</h5>
-        </a>
+        </x-wirechat::info.profile-link>
         <div class="w-full [&_span.wc-status]:mx-auto">
             @include('wirechat::livewire.chat.partials.status', ['centered' => true])
         </div>

@@ -1,3 +1,4 @@
+import { widgetOwner } from './actions';
 import { component, type Stop } from './alpine';
 import { pauseOthers } from './media';
 import { addLayer } from './layers';
@@ -126,7 +127,8 @@ export function wirechatMediaViewer(config: ViewerConfig) {
             const message = this.items[this.index]?.messageId;
             if (message == null) return;
             this.close();
-            window.Livewire.dispatch('closeChatDrawer');
+            // The viewer may have been opened from a dialog above the info panel: close them all.
+            window.Livewire.dispatch('closeChatDrawer', { force: true, widgetId: widgetOwner(this.$el) });
             showMessage(config.conversation, message);
         },
         canShowInChat(): boolean {

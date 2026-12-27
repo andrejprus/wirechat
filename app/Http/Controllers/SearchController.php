@@ -19,6 +19,7 @@ use Wirechat\Wirechat\Queries\MessageSearch;
 use Wirechat\Wirechat\Support\Access;
 use Wirechat\Wirechat\Support\Like;
 use Wirechat\Wirechat\Support\MediaDuration;
+use Wirechat\Wirechat\Support\SharedMedia;
 
 /**
  * Message search of one chat or of all chats of the user, the days of its
@@ -50,6 +51,7 @@ class SearchController
             'days' => ['days' => $search->days($input['month'] ?? now($zone)->format('Y-m'), $zone)],
             'day' => ['id' => isset($input['date']) ? $search->firstFrom($input['date'], $zone) : null],
             'senders' => ['senders' => $this->senders($chat, (string) ($input['q'] ?? ''))],
+            'summary' => $this->summary($search, $zone),
             default => $this->results($search, $input, $zone, null),
         });
     }
@@ -87,7 +89,7 @@ class SearchController
     private function input(Request $request): array
     {
         return $request->validate([
-            'mode' => ['nullable', Rule::in(['results', 'days', 'day', 'senders'])],
+            'mode' => ['nullable', Rule::in(['results', 'days', 'day', 'senders', 'summary'])],
             'q' => ['nullable', 'string', 'max:100'],
             'type' => ['nullable', Rule::in(MessageSearch::TYPES)],
             'sender' => ['nullable', 'integer', 'min:1'],
@@ -144,6 +146,23 @@ class SearchController
         ];
     }
 
+    /**
+     * What an info panel shows of the shared media: how much of each kind, and
+     * the newest photos and videos.
+     *
+     * @return array{counts: array<string, int>, recent: list<array<string, mixed>>}
+     */
+    private function summary(MessageSearch $search, string $zone): array
+    {
+        $counts = $search->counts(SharedMedia::KINDS);
+        $recent = $counts['media'] === 0 ? [] : $search->ofType('media')->page(null, 4)['messages'];
+
+        return [
+            'counts' => $counts,
+            'recent' => array_map(fn (Message $message): array => $this->item($message, '', $zone), $recent),
+        ];
+    }
+
     /** @return array<string, mixed> */
     private function item(Message $message, string $term, string $zone): array
     {
@@ -193,6 +212,8 @@ class SearchController
             'thumb' => str_starts_with($mime, 'image/') ? ($attachment->thumbnailUrl('small') ?? $attachment->url) : null,
             'size' => $attachment->getAttribute('formatted_size'),
             'extension' => $attachment->extension,
+            'category' => SharedMedia::category((string) $attachment->extension),
+            'date' => $at?->isoFormat('ll'),
             'duration' => $duration = $attachment->durationSeconds(),
             'length' => $duration === null ? null : MediaDuration::label($duration),
         ]);

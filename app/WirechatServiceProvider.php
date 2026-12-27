@@ -44,6 +44,7 @@ use Wirechat\Wirechat\Livewire\Chat\Group\Members\Members;
 use Wirechat\Wirechat\Livewire\Chat\Group\Members\PastMembers;
 use Wirechat\Wirechat\Livewire\Chat\Group\Permissions;
 use Wirechat\Wirechat\Livewire\Chat\Info;
+use Wirechat\Wirechat\Livewire\Chat\SharedMedia;
 use Wirechat\Wirechat\Livewire\Chats\Chats;
 use Wirechat\Wirechat\Livewire\Chats\ChatsDrawer;
 use Wirechat\Wirechat\Livewire\Chats\Requests as ChatsRequests;
@@ -98,6 +99,7 @@ use Wirechat\Wirechat\View\Composers\PinnedBar;
 use Wirechat\Wirechat\View\Composers\PresenceConfig;
 use Wirechat\Wirechat\View\Composers\RecordingPlayer;
 use Wirechat\Wirechat\View\Composers\ReplyPreview;
+use Wirechat\Wirechat\View\Composers\SharedMediaData;
 use Wirechat\Wirechat\View\Composers\VideoPlayer;
 
 class WirechatServiceProvider extends ServiceProvider
@@ -300,6 +302,7 @@ class WirechatServiceProvider extends ServiceProvider
         Livewire::component('wirechat.chat.info', Info::class);
         Livewire::component('wirechat.chat.group.info', GroupInfo::class);
         Livewire::component('wirechat.chat.drawer', Drawer::class);
+        Livewire::component('wirechat.chat.shared', SharedMedia::class);
         Livewire::component('wirechat.chat.group.members.add', AddMembers::class);
         Livewire::component('wirechat.chat.group.members.list', Members::class);
         Livewire::component('wirechat.chat.group.members.past', PastMembers::class);
@@ -382,6 +385,8 @@ class WirechatServiceProvider extends ServiceProvider
             'presence' => PresenceConfig::class,
             'chat.partials.media-viewer' => MediaViewerConfig::class,
             'chat.partials.pinned-bar' => PinnedBar::class,
+            'chat.partials.shared-media' => SharedMediaData::class,
+            'chat.shared-media' => SharedMediaData::class,
         ];
 
         foreach ($composers as $view => $composer) {

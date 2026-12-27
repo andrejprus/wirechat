@@ -95,6 +95,27 @@ final class MessageSearch
     }
 
     /**
+     * How many messages each type holds, in one statement. Every count uses the
+     * condition of its list, and the scopes that hide messages from the viewer.
+     *
+     * @param  list<string>  $types
+     * @return array<string, int>
+     */
+    public function counts(array $types): array
+    {
+        $totals = $this->messages->getModel()->getConnection()->query();
+
+        foreach ($types as $type) {
+            $search = new self(clone $this->messages);
+            $totals->selectSub($search->ofType($type)->messages->toBase()->selectRaw('count(*)'), $type);
+        }
+
+        $row = (array) $totals->first();
+
+        return array_map('intval', array_combine($types, array_map(static fn (string $type) => $row[$type] ?? 0, $types)));
+    }
+
+    /**
      * Newest first, continuing after the message `$before` of an earlier page.
      *
      * @return array{messages: list<Message>, more: bool}

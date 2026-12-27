@@ -31,7 +31,8 @@ import { wirechatForward } from './wirechat/forward';
 import { wirechatPins } from './wirechat/pins';
 import { wirechatReactions } from './wirechat/reactions';
 import { wirechatReadInfo } from './wirechat/read-info';
-import { wirechatGlobalSearch, wirechatSearch, wirechatSharedMedia } from './wirechat/search';
+import { wirechatGlobalSearch, wirechatSearch } from './wirechat/search';
+import { wirechatSharedMedia, wirechatSharedPreview } from './wirechat/shared-media';
 import { wirechatPreferences, wirechatPrivacy, wirechatRequestTabs, wirechatSettings } from './wirechat/settings';
 import { wirechatVideo } from './wirechat/video';
 import { wirechatInfoActions } from './wirechat/info';
@@ -89,6 +90,7 @@ register({
     wirechatSearch,
     wirechatGlobalSearch,
     wirechatSharedMedia,
+    wirechatSharedPreview,
     wirechatRequestTabs,
     wirechatSettings,
     wirechatToast,
