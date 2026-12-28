@@ -4,8 +4,10 @@ namespace Wirechat\Wirechat\Services;
 
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Models\Message;
 use Wirechat\Wirechat\Models\Participant;
+use Wirechat\Wirechat\Panel;
 use Wirechat\Wirechat\PanelRegistry;
 
 /** Chats a member put away. It is their own: nobody else sees a difference. */
@@ -33,9 +35,16 @@ class ChatArchive
         return $archived ? $conversations->whereHas('participants', $mine) : $conversations->whereDoesntHave('participants', $mine);
     }
 
-    public function hasAny(Model $member): bool
+    /** Whether the archive of the signed-in member lists anything: a deleted chat keeps its mark. */
+    public function hasAny(Model $member, ?Panel $panel = null): bool
     {
-        return Participant::query()->whereParticipantable($member)->whereNotNull('archived_at')->exists();
+        $conversations = Wirechat::conversationModel()->newQuery();
+        // Driven by the archived memberships, so that nothing is read while there are none.
+        $conversations->whereIn($conversations->getModel()->getQualifiedKeyName(), Participant::query()
+            ->whereParticipantable($member)->whereNotNull('archived_at')->select('conversation_id'))
+            ->withoutClosedSelfChats()->listable()->withoutDeleted()->withoutBlanksExceptNewGroups();
+
+        return ($panel === null ? $conversations : $panel->applyConversationsQueryModifier($conversations, $member))->exists();
     }
 
     /**

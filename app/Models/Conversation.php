@@ -1006,6 +1006,25 @@ class Conversation extends Model
     }
 
     /**
+     * What the viewer's chat list keeps: chats with a message, and groups nobody has
+     * written in yet. One the viewer cleared or deleted stays away until something new.
+     */
+    public function scopeWithoutBlanksExceptNewGroups(Builder $query): void
+    {
+        $viewer = auth()->user();
+
+        // As withoutBlanks(), which the or-branch would otherwise be left alone without.
+        if (! $viewer) {
+            return;
+        }
+
+        $query->where(fn (Builder $either) => $either->scopes(['withoutBlanks'])
+            ->orWhere(fn (Builder $empty) => $empty->scopes(['groupChats'])
+                ->whereDoesntHave('messages', fn (Builder $messages) => $messages->withoutGlobalScope(WithoutRemovedMessages::class))
+                ->whereHas('participants', fn (Builder $participants) => $participants->whereParticipantable($viewer)->scopes(['notClearedOrDeleted']))));
+    }
+
+    /**
      * Exclude blank conversations that have no messages at all,
      * including those that where deleted by the user-meaning .
      */

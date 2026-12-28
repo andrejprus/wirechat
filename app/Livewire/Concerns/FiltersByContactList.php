@@ -93,7 +93,7 @@ trait FiltersByContactList
     {
         $owner = auth()->user();
 
-        return $owner instanceof Model && $this->panel()?->hasChatArchive() && app(ChatArchive::class)->hasAny($owner);
+        return $owner instanceof Model && $this->panel()?->hasChatArchive() && app(ChatArchive::class)->hasAny($owner, $this->panel());
     }
 
     #[On('wirechat-lists-changed')]

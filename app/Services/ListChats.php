@@ -31,7 +31,7 @@ class ListChats
     {
         $query = Wirechat::conversationModel()->newQuery()
             ->whereHasParticipant($owner->getKey(), $owner->getMorphClass())
-            ->listable()->withoutDeleted()->withoutBlanks()->with('group');
+            ->withoutClosedSelfChats()->listable()->withoutDeleted()->withoutBlanksExceptNewGroups()->with('group');
 
         if ($panel->hasUnreadIndicator()) {
             $query->withUnreadCountFor($owner);

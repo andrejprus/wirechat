@@ -25,7 +25,6 @@ use Wirechat\Wirechat\Livewire\Concerns\ReceivesLiveUpdates;
 use Wirechat\Wirechat\Livewire\Concerns\RemembersListDepth;
 use Wirechat\Wirechat\Livewire\Concerns\Widget;
 use Wirechat\Wirechat\Models\Conversation;
-use Wirechat\Wirechat\Models\Scopes\WithoutRemovedMessages;
 use Wirechat\Wirechat\Panel;
 use Wirechat\Wirechat\Queries\ParticipantSearch;
 use Wirechat\Wirechat\Queries\RecordingPreviews;
@@ -628,16 +627,7 @@ class Chats extends Component
         if ($this->hasSearchTerm()) {
             $baseQuery = $this->applySearchConditions($baseQuery);
         } else {
-            $baseQuery->withoutDeleted()->where(function (Builder $query) use ($auth): void {
-                $query->withoutBlanks()
-                    // A group nobody has written in yet is still its members' group.
-                    // One the viewer cleared or deleted stays away until something new.
-                    ->orWhere(fn (Builder $empty) => $empty
-                        ->groupChats()
-                        ->whereDoesntHave('messages', fn (Builder $messages) => $messages->withoutGlobalScope(WithoutRemovedMessages::class))
-                        ->whereHas('participants', fn (Builder $participants) => $participants->whereParticipantable($auth)
-                            ->notClearedOrDeleted()));
-            });
+            $baseQuery->withoutDeleted()->withoutBlanksExceptNewGroups();
         }
 
         if ($list = $this->activeContactList()) {
@@ -1148,6 +1138,21 @@ class Chats extends Component
         return view('wirechat::livewire.chats.chats', [
             'conversations' => $this->conversations,
         ]);
+    }
+
+    protected function keepsMessageSearch(): bool
+    {
+        return ChatsHeader::canKeepMessageSearch();
+    }
+
+    /** @return array{searchUrl: string, chatUrl: string, isWidget: bool} */
+    protected function messageSearchData(): array
+    {
+        return [
+            'searchUrl' => route('wirechat.search.'.$this->panel()->getId(), [], false),
+            'chatUrl' => $this->panel()->chatUrl('__chat__', false),
+            'isWidget' => $this->isWidget(),
+        ];
     }
 
     protected function liveScopes(): array
