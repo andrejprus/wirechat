@@ -193,6 +193,9 @@ function dialog(closedEvent: 'wireChatModalClosed' | 'chatDrawerClosed' | 'chats
             }
         },
         focusSettingsButton(event: MouseEvent) {
+            // The section asked for next was chosen in the list, wherever the focus has gone by then.
+            const index = settings ? this.settingsIndex() : null;
+            this.choseFromList = Boolean(index && this.$refs[index]?.contains(event.target as Node));
             focusButton(event, '.wc-settings-page button');
         },
         closeOnBackdrop() {
@@ -240,7 +243,11 @@ function dialog(closedEvent: 'wireChatModalClosed' | 'chatDrawerClosed' | 'chats
             const from = this.activeId;
             const list = drawer ? this.settingsList() : null;
             const automatic = !back && list !== null && id !== list && entry.name === this.defaultRequest;
-            if (!back && list && id !== list) this.fromList[id] = automatic || Boolean(this.$refs[list]?.contains(document.activeElement));
+            const index = drawer ? this.settingsIndex() : null;
+            if (!back && index && id !== index) {
+                this.fromList[id] = automatic || this.choseFromList || Boolean(list && this.$refs[list]?.contains(document.activeElement));
+                this.choseFromList = false;
+            }
             if (!this.show || id !== list) this.defaultRequest = '';
             this.cancelPending();
             if (!this.show) {
@@ -351,6 +358,7 @@ function dialog(closedEvent: 'wireChatModalClosed' | 'chatDrawerClosed' | 'chats
             this.titleId = null;
             this.returnFocus = {};
             this.fromList = {};
+            this.choseFromList = false;
             this.currentSection = '';
             const opener = this.opener;
             this.opener = null;
@@ -416,6 +424,7 @@ function dialog(closedEvent: 'wireChatModalClosed' | 'chatDrawerClosed' | 'chats
         },
         // Sections chosen from the list beside them: Back leads to the list, not to the one before.
         fromList: {} as Record<string, boolean>,
+        choseFromList: false,
         /** Whether the window has room for the list and a section side by side. */
         wide: false,
         /** The component of the section on show, which marks its row in the list. */
