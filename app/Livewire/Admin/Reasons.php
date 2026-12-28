@@ -168,8 +168,8 @@ class Reasons extends Component
     protected function filterFields(): array
     {
         return [
-            'category' => ['label' => __('account::reasons_admin.category'), 'type' => 'select', 'options' => $this->categories()],
-            'state' => ['label' => __('account::users.status'), 'type' => 'select', 'options' => ['on' => __('account::reasons_admin.enabled'), 'off' => __('account::reasons_admin.off')]],
+            'category' => $this->selectFilter(__('account::reasons_admin.category'), $this->categories()),
+            'state' => $this->selectFilter(__('account::users.status'), ['on' => __('account::reasons_admin.enabled'), 'off' => __('account::reasons_admin.off')]),
         ];
     }
 

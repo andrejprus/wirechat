@@ -51,7 +51,7 @@ class Jobs extends Component
     {
         $queues = Schema::hasTable('failed_jobs') ? FailedJob::query()->toBase()->distinct()->pluck('queue', 'queue')->all() : [];
 
-        return ['queue' => ['label' => __('account::system.service.queue'), 'type' => 'select', 'options' => $queues], ...$this->dateFilters()];
+        return ['queue' => $this->selectFilter(__('account::system.service.queue'), $queues), ...$this->dateFilters()];
     }
 
     protected function columns(): array
@@ -116,7 +116,7 @@ class Jobs extends Component
                     'number' => $job->id,
                     'queue' => $job->queue,
                     'created' => isset($payload['createdAt']) ? Carbon::createFromTimestamp((int) $payload['createdAt'])->setTimezone($zone)->isoFormat('LLL') : null,
-                    'failed' => Carbon::parse($job->failed_at, 'UTC')->setTimezone($zone)->isoFormat('LLL'),
+                    'failed' => ViewerZone::dates($zone)($job->failed_at),
                     'attempts' => $payload['attempts'] ?? null,
                     // The first line only: the rest can quote data.
                     'error' => mb_substr((string) strtok($job->exception, "\n"), 0, 200),

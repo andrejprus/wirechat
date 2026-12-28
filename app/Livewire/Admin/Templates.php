@@ -96,7 +96,7 @@ class Templates extends Component
 
     protected function filterFields(): array
     {
-        return ['kind' => ['label' => __('account::templates.kind'), 'type' => 'select', 'options' => $this->kindLabels()]];
+        return ['kind' => $this->selectFilter(__('account::templates.kind'), $this->kindLabels())];
     }
 
     protected function columns(): array

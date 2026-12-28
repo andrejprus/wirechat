@@ -75,9 +75,8 @@ class Cases extends Component
     protected function filterFields(): array
     {
         return [
-            'type' => ['label' => __('account::lists.kind'), 'type' => 'select', 'options' => collect(Restriction::TYPES)->merge(Restriction::GROUP_TYPES)->unique()
-                ->mapWithKeys(static fn (string $type): array => [$type => __('account::restrictions.types.'.$type)])->all()],
-            'state' => ['label' => __('account::users.status'), 'type' => 'select', 'options' => ['active' => __('account::restrictions.states.active')]],
+            'type' => $this->selectFilter(__('account::lists.kind'), $this->translated('account::restrictions.types', collect(Restriction::TYPES)->merge(Restriction::GROUP_TYPES)->unique())),
+            'state' => $this->selectFilter(__('account::users.status'), ['active' => __('account::restrictions.states.active')]),
             ...$this->dateFilters(),
         ];
     }

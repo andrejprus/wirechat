@@ -33,9 +33,9 @@ class SignIns extends Component
     protected function filterFields(): array
     {
         return [
-            'outcome' => ['label' => __('account::moderation.columns.result'), 'type' => 'select', 'options' => [
+            'outcome' => $this->selectFilter(__('account::moderation.columns.result'), [
                 'success' => __('account::moderation.signins.success'), 'failed' => __('account::moderation.signins.failed'),
-            ]],
+            ]),
             ...$this->dateFilters(),
         ];
     }

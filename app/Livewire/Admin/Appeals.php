@@ -185,7 +185,7 @@ class Appeals extends Component
                     'case' => $case?->id,
                     'type' => $case === null ? null : __('account::restrictions.types.'.$case->type),
                     'reason' => $case?->reason(),
-                    'sent' => $appeal->created_at->copy()->setTimezone($zone)->isoFormat('LLL'),
+                    'sent' => ViewerZone::dates($zone)($appeal->created_at),
                     'text' => $appeal->body,
                     'answer' => $appeal->answer,
                     'by' => $users->get((int) $appeal->reviewed_by)?->name,

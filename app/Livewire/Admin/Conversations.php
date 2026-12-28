@@ -10,7 +10,6 @@ use App\Moderation\ViewerZone;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Carbon;
 use Livewire\Component;
 use Wirechat\Wirechat\Enums\ConversationType;
 use Wirechat\Wirechat\Facades\Wirechat;
@@ -59,7 +58,7 @@ class Conversations extends Component
     protected function listRows(Collection $records): array
     {
         $refs = Refs::for($this->administrator());
-        $zone = ViewerZone::of($this->administrator());
+        $date = ViewerZone::dates(ViewerZone::of($this->administrator()));
         $members = static fn (array $ids) => Wirechat::participantModelClass()::query()->withoutGlobalScopes()->whereIn('conversation_id', $ids)
             ->where('participantable_type', (new User)->getMorphClass());
         $counts = $members($records->modelKeys())->toBase()->groupBy('conversation_id')->selectRaw('conversation_id, count(*) as total')->pluck('total', 'conversation_id');
@@ -69,7 +68,7 @@ class Conversations extends Component
         $refs->prime('user', $people->pluck('participantable_id'));
         $people = $people->groupBy('conversation_id');
 
-        return $records->map(function (Model $record) use ($refs, $zone, $counts, $people): array {
+        return $records->map(function (Model $record) use ($refs, $date, $counts, $people): array {
             $type = $record->getAttribute('type')->value;
 
             return [
@@ -82,7 +81,7 @@ class Conversations extends Component
                 'links' => array_values($refs->many('user', $people->get($record->getKey())?->pluck('participantable_id') ?? [])),
                 'cells' => [
                     'participants' => (int) $counts->get($record->getKey(), 0),
-                    'created' => Carbon::parse($record->getAttribute('created_at'))->setTimezone($zone)->isoFormat('LLL'),
+                    'created' => $date($record->getAttribute('created_at')),
                 ],
             ];
         })->all();

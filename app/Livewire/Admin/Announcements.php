@@ -178,7 +178,7 @@ class Announcements extends Component
     protected function filterFields(): array
     {
         return [
-            'state' => ['label' => __('account::users.status'), 'type' => 'select', 'options' => ['draft' => __('account::announcements.draft'), 'sent' => __('account::announcements.sent')]],
+            'state' => $this->selectFilter(__('account::users.status'), ['draft' => __('account::announcements.draft'), 'sent' => __('account::announcements.sent')]),
             ...$this->dateFilters(),
         ];
     }

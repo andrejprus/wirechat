@@ -85,7 +85,7 @@ class Bin extends Component
     protected function filterFields(): array
     {
         return [
-            'kind' => ['label' => __('account::lists.kind'), 'type' => 'select', 'options' => ['user' => __('account::admin.nav.users'), 'group' => __('account::admin.nav.groups')]],
+            'kind' => $this->selectFilter(__('account::lists.kind'), ['user' => __('account::admin.nav.users'), 'group' => __('account::admin.nav.groups')]),
             'variant' => $this->selectFilter(__('account::removal.variant'), $this->translated('account::removal.variants', AccountRemoval::VARIANTS)),
             ...$this->dateFilters(),
         ];

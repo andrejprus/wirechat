@@ -9,7 +9,6 @@ use App\Moderation\ViewerZone;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Carbon;
 use Livewire\Component;
 use Wirechat\Wirechat\Facades\Wirechat;
 
@@ -52,7 +51,7 @@ class Files extends Component
     /** @param Collection<int, Model> $records */
     protected function listRows(Collection $records): array
     {
-        $zone = ViewerZone::of($this->administrator());
+        $date = ViewerZone::dates(ViewerZone::of($this->administrator()));
 
         return $records->map(static fn (Model $record): array => [
             'id' => $record->getKey(),
@@ -60,7 +59,7 @@ class Files extends Component
             'url' => Refs::url('file', $record->getKey()),
             'subtitle' => $record->getAttribute('mime_type'),
             'icon' => 'file',
-            'cells' => ['created' => Carbon::parse($record->getAttribute('created_at'))->setTimezone($zone)->isoFormat('LLL')],
+            'cells' => ['created' => $date($record->getAttribute('created_at'))],
         ])->all();
     }
 }

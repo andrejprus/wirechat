@@ -13,7 +13,6 @@ use App\Moderation\Journal;
 use App\Moderation\ViewerZone;
 use App\Providers\SettingsServiceProvider;
 use App\Services\Admin\Settings as Store;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Schema;
@@ -179,7 +178,7 @@ class Settings extends Component
                 'current' => $this->shown($definition, $store->get($key, $standard)),
                 'stored' => $row !== null,
                 'by' => $row === null ? null : $authors->get($row->updated_by),
-                'at' => $row === null ? null : Carbon::parse($row->updated_at, 'UTC')->setTimezone($zone)->isoFormat('LLL'),
+                'at' => ViewerZone::dates($zone)($row?->updated_at),
             ];
         }
 

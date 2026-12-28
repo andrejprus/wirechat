@@ -183,7 +183,7 @@ class Roles extends Component
 
     protected function filterFields(): array
     {
-        return ['kind' => ['label' => __('account::lists.kind'), 'type' => 'select', 'options' => ['built_in' => __('account::reasons_admin.built_in'), 'custom' => __('account::extras.custom')]]];
+        return ['kind' => $this->selectFilter(__('account::lists.kind'), ['built_in' => __('account::reasons_admin.built_in'), 'custom' => __('account::extras.custom')])];
     }
 
     protected function columns(): array

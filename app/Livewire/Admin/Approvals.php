@@ -13,7 +13,6 @@ use App\Moderation\ViewerZone;
 use App\Services\Admin\Approvals as Queue;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Lang;
 use Illuminate\View\View;
 use Livewire\Component;
@@ -48,9 +47,9 @@ class Approvals extends Component
     protected function filterFields(): array
     {
         return [
-            'status' => ['label' => __('account::users.status'), 'type' => 'select', 'options' => [
+            'status' => $this->selectFilter(__('account::users.status'), [
                 'open' => __('account::extras.waiting'), 'approved' => __('account::approvals.approved'), 'refused' => __('account::approvals.refused'),
-            ]],
+            ]),
             'kind' => $this->selectFilter(__('account::lists.kind'), $this->translated('account::approvals.kinds', self::KINDS)),
             ...$this->dateFilters(),
         ];
@@ -154,7 +153,7 @@ class Approvals extends Component
                 'cells' => [
                     'kind' => Lang::has('account::approvals.kinds.'.$kind) ? __('account::approvals.kinds.'.$kind) : $kind,
                     'by' => $accounts->get($by)?->name,
-                    'at' => Carbon::parse($request->getAttribute('created_at'), 'UTC')->setTimezone($zone)->isoFormat('LLL'),
+                    'at' => ViewerZone::dates($zone)($request->getAttribute('created_at')),
                     'state' => $state,
                     'decider' => $accounts->get((int) $request->getAttribute('decided_by'))?->name,
                 ],
