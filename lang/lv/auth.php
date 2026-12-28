@@ -44,13 +44,12 @@ return [
     'logout' => 'Atteikties',
     'signed_in_as' => 'Pierakstījies kā',
     'chat_appearance' => [
-        'heading' => 'Tērzēšanas iestatījumi',
         'text_size' => 'Teksta lielums',
         'background' => 'Tērzēšanas fons',
         'preview' => 'Ziņu priekšskatījums',
         'incoming' => 'Tiekamies sešos?',
         'outgoing' => 'Jā, līdz vēlākam!',
-        'reset' => 'Atjaunot noklusējuma iestatījumus',
+        'reset' => 'Atjaunot tekstu un fonu',
         'hint' => 'Attiecas uz visām sarunām šajā pārlūkā.',
         'temporary' => 'Izmaiņas ir spēkā līdz lapas pārlādēšanai.',
         'backgrounds' => [

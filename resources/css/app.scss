@@ -1978,7 +1978,7 @@ html[data-wc-chat-background]:not([data-wc-chat-background="default"]),
     box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 6%, transparent);
 }
 
-/* Leave the application sign-out row in view when all five settings are collapsed. */
+/* Leave the application sign-out row in view below the settings rows. */
 @container wc-settings (height > 36rem) {
     .wc-settings-body:has(.app-chat-entry) {
         --wc-settings-row-min-height: 3.25rem;

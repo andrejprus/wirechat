@@ -44,13 +44,12 @@ return [
     'logout' => 'Keluar',
     'signed_in_as' => 'Masuk sebagai',
     'chat_appearance' => [
-        'heading' => 'Pengaturan chat',
         'text_size' => 'Ukuran teks',
         'background' => 'Latar chat',
         'preview' => 'Pratinjau pesan',
         'incoming' => 'Ketemu jam enam?',
         'outgoing' => 'Sampai nanti!',
-        'reset' => 'Pulihkan pengaturan bawaan',
+        'reset' => 'Pulihkan teks dan latar',
         'hint' => 'Berlaku untuk semua chat di peramban ini.',
         'temporary' => 'Perubahan berlaku hingga halaman dimuat ulang.',
         'backgrounds' => [

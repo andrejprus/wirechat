@@ -44,13 +44,12 @@ return [
     'logout' => 'Kijelentkezés',
     'signed_in_as' => 'Bejelentkezve mint',
     'chat_appearance' => [
-        'heading' => 'Csevegési beállítások',
         'text_size' => 'Szövegméret',
         'background' => 'Csevegés háttere',
         'preview' => 'Üzenetek előnézete',
         'incoming' => 'Találkozunk hatkor?',
         'outgoing' => 'Igen, ott leszek!',
-        'reset' => 'Alapbeállítások visszaállítása',
+        'reset' => 'Szöveg és háttér visszaállítása',
         'hint' => 'A böngésző összes csevegésére érvényes.',
         'temporary' => 'A módosítások az oldal újratöltéséig érvényesek.',
         'backgrounds' => [

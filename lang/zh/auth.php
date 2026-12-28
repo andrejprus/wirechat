@@ -44,13 +44,12 @@ return [
     'logout' => '退出登录',
     'signed_in_as' => '当前登录账号',
     'chat_appearance' => [
-        'heading' => '聊天设置',
         'text_size' => '文字大小',
         'background' => '聊天背景',
         'preview' => '消息预览',
         'incoming' => '六点见吗？',
         'outgoing' => '好，到时见！',
-        'reset' => '恢复默认设置',
+        'reset' => '重置文字和背景',
         'hint' => '适用于此浏览器中的所有聊天。',
         'temporary' => '刷新页面后，更改将失效。',
         'backgrounds' => [

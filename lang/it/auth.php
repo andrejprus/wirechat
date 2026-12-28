@@ -44,13 +44,12 @@ return [
     'logout' => 'Esci',
     'signed_in_as' => 'Accesso effettuato come',
     'chat_appearance' => [
-        'heading' => 'Impostazioni chat',
         'text_size' => 'Dimensione del testo',
         'background' => 'Sfondo della chat',
         'preview' => 'Anteprima messaggi',
         'incoming' => 'Ci vediamo alle sei?',
         'outgoing' => 'Sì, a dopo!',
-        'reset' => 'Ripristina impostazioni predefinite',
+        'reset' => 'Ripristina testo e sfondo',
         'hint' => 'Vale per tutte le chat in questo browser.',
         'temporary' => 'Le modifiche restano attive fino a quando ricarichi la pagina.',
         'backgrounds' => [

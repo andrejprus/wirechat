@@ -44,13 +44,12 @@ return [
     'logout' => 'Odhlásiť sa',
     'signed_in_as' => 'Prihlásený ako',
     'chat_appearance' => [
-        'heading' => 'Nastavenia četu',
         'text_size' => 'Veľkosť textu',
         'background' => 'Pozadie četu',
         'preview' => 'Náhľad správ',
         'incoming' => 'Stretneme sa o šiestej?',
         'outgoing' => 'Áno, vidíme sa!',
-        'reset' => 'Obnoviť predvolené nastavenia',
+        'reset' => 'Obnoviť text a pozadie',
         'hint' => 'Platí pre všetky čety v tomto prehliadači.',
         'temporary' => 'Zmeny platia do opätovného načítania stránky.',
         'backgrounds' => [

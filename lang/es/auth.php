@@ -44,13 +44,12 @@ return [
     'logout' => 'Cerrar sesión',
     'signed_in_as' => 'Sesión iniciada como',
     'chat_appearance' => [
-        'heading' => 'Ajustes del chat',
         'text_size' => 'Tamaño del texto',
         'background' => 'Fondo del chat',
         'preview' => 'Vista previa de los mensajes',
         'incoming' => '¿Quedamos a las seis?',
         'outgoing' => '¡Nos vemos allí!',
-        'reset' => 'Restablecer valores predeterminados',
+        'reset' => 'Restablecer texto y fondo',
         'hint' => 'Se aplica a todos los chats de este navegador.',
         'temporary' => 'Los cambios duran hasta que recargues la página.',
         'backgrounds' => [

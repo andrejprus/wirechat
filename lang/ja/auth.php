@@ -44,13 +44,12 @@ return [
     'logout' => 'ログアウト',
     'signed_in_as' => 'ログイン中のアカウント',
     'chat_appearance' => [
-        'heading' => 'チャット設定',
         'text_size' => '文字サイズ',
         'background' => 'チャットの背景',
         'preview' => 'メッセージのプレビュー',
         'incoming' => '6時に会える？',
         'outgoing' => 'うん、また後で！',
-        'reset' => '初期設定に戻す',
+        'reset' => '文字と背景をリセット',
         'hint' => 'このブラウザのすべてのチャットに適用されます。',
         'temporary' => '変更はページを再読み込みするまで有効です。',
         'backgrounds' => [

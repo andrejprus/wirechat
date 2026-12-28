@@ -194,9 +194,6 @@ export function wirechatSettings() {
         isCurrentSection(name?: string) {
             return Boolean(name) && this.currentSection === name ? 'true' : false;
         },
-        showSetting(item: HTMLElement | null, searchOnly: boolean) {
-            return this.term ? this.matches(item) : !searchOnly;
-        },
         get firstMatch(): HTMLElement | undefined {
             return [...this.$root.querySelectorAll<HTMLElement>('[data-wc-search]')].find(item => this.matches(item));
         },
@@ -223,20 +220,9 @@ export function wirechatSettings() {
 
 export function wirechatPreferences() {
     return component()({
-        expanded: false,
         mode: window.WirechatAppearance?.mode ?? 'system',
         get available() {
             return Boolean(window.WirechatAppearance);
-        },
-        toggleAppearance() {
-            this.expanded = !this.expanded;
-            if (this.expanded) this.$nextTick(() => this.$refs.modes?.scrollIntoView({ block: 'nearest' }));
-        },
-        closeAppearance(event: KeyboardEvent) {
-            if (!this.expanded) return;
-            this.expanded = false;
-            this.$refs.appearance?.focus();
-            event.stopPropagation();
         },
         setMode(value: string) {
             window.WirechatAppearance?.setMode(value);

@@ -11,21 +11,21 @@ class AppearanceLabels
 {
     public function compose(View $view): void
     {
-        if ($view->name() === 'app::settings.preferences') {
-            $themes = $this->labels('wirechat::chats.settings.appearance', ['heading', 'system', 'light', 'dark']);
-            $view->with([
-                'themeHeading' => $themes['heading'] ?? null,
-                'themeModes' => Arr::except($themes, 'heading'),
-                'themeSearch' => implode(' ', $themes),
-            ]);
-
-            return;
-        }
-
+        $themes = $this->labels('wirechat::chats.settings.appearance', ['heading', 'system', 'light', 'dark']);
         $backgrounds = $this->labels('app::auth.chat_appearance.backgrounds', ChatBackgrounds::KEYS);
+        $themeModes = Arr::except($themes, 'heading');
+        $appearanceSettings = array_filter([
+            'theme' => implode(' · ', $themeModes),
+            'text_size' => __('app::auth.chat_appearance.text_size'),
+            'background' => $backgrounds === [] ? '' : __('app::auth.chat_appearance.background'),
+        ]);
+
         $view->with([
+            'themeHeading' => $themes['heading'] ?? __('wirechat::chats.settings.appearance.heading'),
+            'themeModes' => $themeModes,
+            'appearanceSettings' => $appearanceSettings,
+            'appearanceKeywords' => ['background' => implode(' ', $backgrounds)],
             'chatBackgroundLabels' => $backgrounds,
-            'chatBackgroundSearch' => implode(' ', $backgrounds),
         ]);
     }
 

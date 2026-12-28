@@ -1,9 +1,35 @@
 <div class="wc-settings-page" x-data="wirechatChatAppearance(@js($chatBackgroundLabels))"
     x-on:wc-chat-appearance-changed.window="sync()">
-    <x-wirechat::settings-header :title="__('app::auth.chat_appearance.heading')"
+    <x-wirechat::settings-header :title="$themeHeading"
         :title-id="'wc-title-'.$this->getId()" dusk="settings-chat-appearance-heading" />
 
     <div class="wc-settings-body app-chat-content grid grid-cols-1 auto-rows-max content-start gap-4">
+        @if ($themeModes)
+            <fieldset class="wc-settings-group grid min-w-0 grid-cols-3 gap-3 p-4" x-data="wirechatPreferences" x-cloak
+                x-show="available" x-on:wc-appearance-changed.window="mode = $event.detail">
+                <legend class="sr-only">{{ $themeHeading }}</legend>
+                @foreach ($themeModes as $mode => $label)
+                    <x-wirechat::label class="min-w-0 cursor-pointer text-center"
+                        x-bind:data-wc-setting="mode === '{{ $mode }}' ? 'theme' : null">
+                        <x-wirechat::input type="radio" name="wc-theme-{{ $this->getId() }}" value="{{ $mode }}" dusk="settings-theme-{{ $mode }}"
+                            x-bind:checked="mode === $el.value" x-on:change="setMode($el.value)" class="peer sr-only" />
+                        <span aria-hidden="true" @class([
+                            'relative grid h-14 content-center gap-1.5 rounded-xl border border-zinc-200 p-2.5 peer-checked:ring-2 peer-checked:ring-primary-500 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-4 dark:border-zinc-700',
+                            'bg-[linear-gradient(115deg,#e1efff_50%,#1e2b42_50%)]' => $mode === 'system',
+                            'bg-[#e1efff]' => $mode === 'light',
+                            'bg-[#1e2b42]' => $mode === 'dark',
+                        ])>
+                            <span class="h-2.5 w-3/5 rounded-full bg-white"></span>
+                            <span class="ms-auto h-2.5 w-1/2 rounded-full bg-blue-500"></span>
+                        </span>
+                        <span class="mt-1.5 block text-[13px] text-zinc-600 peer-checked:font-semibold peer-checked:text-primary-700 dark:text-zinc-400 dark:peer-checked:text-primary-300">
+                            {{ $label }}
+                        </span>
+                    </x-wirechat::label>
+                @endforeach
+            </fieldset>
+        @endif
+
         <figure dusk="settings-chat-preview" class="app-chat-preview flex flex-col justify-center gap-3 rounded-2xl p-4">
             <figcaption class="sr-only">{{ __('app::auth.chat_appearance.preview') }}</figcaption>
             <div class="flex max-w-[85%] flex-col self-start rounded-[1.25rem] bg-[var(--wc-light-secondary)] px-3 py-2 text-black dark:bg-[var(--wc-dark-secondary)] dark:text-white">

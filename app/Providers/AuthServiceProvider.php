@@ -64,7 +64,6 @@ class AuthServiceProvider extends ServiceProvider
         View::composer('app::mail.account', AuthMail::class);
         View::composer([
             'app::settings.preferences',
-            'app::settings.chat-appearance-link',
             'app::settings.chat-appearance',
         ], AppearanceLabels::class);
 

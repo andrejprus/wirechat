@@ -44,13 +44,12 @@ return [
     'logout' => 'Deconectează-te',
     'signed_in_as' => 'Conectat ca',
     'chat_appearance' => [
-        'heading' => 'Setări de chat',
         'text_size' => 'Dimensiunea textului',
         'background' => 'Fundalul chatului',
         'preview' => 'Previzualizarea mesajelor',
         'incoming' => 'Ne vedem la șase?',
         'outgoing' => 'Da, pe curând!',
-        'reset' => 'Restabilește setările implicite',
+        'reset' => 'Resetează textul și fundalul',
         'hint' => 'Se aplică tuturor chaturilor din acest browser.',
         'temporary' => 'Modificările sunt valabile până reîncarci pagina.',
         'backgrounds' => [

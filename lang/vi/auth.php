@@ -44,13 +44,12 @@ return [
     'logout' => 'Đăng xuất',
     'signed_in_as' => 'Đăng nhập với tư cách',
     'chat_appearance' => [
-        'heading' => 'Cài đặt trò chuyện',
         'text_size' => 'Cỡ chữ',
         'background' => 'Hình nền trò chuyện',
         'preview' => 'Xem trước tin nhắn',
         'incoming' => 'Sáu giờ gặp nhau nhé?',
         'outgoing' => 'Ừ, hẹn gặp nhé!',
-        'reset' => 'Khôi phục mặc định',
+        'reset' => 'Đặt lại chữ và hình nền',
         'hint' => 'Áp dụng cho mọi cuộc trò chuyện trong trình duyệt này.',
         'temporary' => 'Thay đổi chỉ có hiệu lực đến khi bạn tải lại trang.',
         'backgrounds' => [

@@ -44,13 +44,12 @@ return [
     'logout' => 'Uitloggen',
     'signed_in_as' => 'Ingelogd als',
     'chat_appearance' => [
-        'heading' => 'Chatinstellingen',
         'text_size' => 'Tekstgrootte',
         'background' => 'Chatachtergrond',
         'preview' => 'Voorbeeld van berichten',
         'incoming' => 'Zullen we om zes uur afspreken?',
         'outgoing' => 'Ja, tot dan!',
-        'reset' => 'Standaardinstellingen herstellen',
+        'reset' => 'Tekst en achtergrond herstellen',
         'hint' => 'Geldt voor alle chats in deze browser.',
         'temporary' => 'De wijzigingen gelden totdat je de pagina opnieuw laadt.',
         'backgrounds' => [

@@ -44,13 +44,12 @@ return [
     'logout' => 'Çıkış yap',
     'signed_in_as' => 'Oturum açılan hesap',
     'chat_appearance' => [
-        'heading' => 'Sohbet ayarları',
         'text_size' => 'Metin boyutu',
         'background' => 'Sohbet arka planı',
         'preview' => 'Mesaj önizlemesi',
         'incoming' => 'Altıda buluşalım mı?',
         'outgoing' => 'Tamam, görüşürüz!',
-        'reset' => 'Varsayılanlara dön',
+        'reset' => 'Metin ve arka planı sıfırla',
         'hint' => 'Bu tarayıcıdaki tüm sohbetler için geçerlidir.',
         'temporary' => 'Değişiklikler sayfayı yenileyene kadar geçerlidir.',
         'backgrounds' => [

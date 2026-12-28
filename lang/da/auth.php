@@ -44,13 +44,12 @@ return [
     'logout' => 'Log ud',
     'signed_in_as' => 'Logget ind som',
     'chat_appearance' => [
-        'heading' => 'Chatindstillinger',
         'text_size' => 'Tekststørrelse',
         'background' => 'Chatbaggrund',
         'preview' => 'Forhåndsvisning af beskeder',
         'incoming' => 'Skal vi mødes klokken seks?',
         'outgoing' => 'Ja, vi ses!',
-        'reset' => 'Gendan standardindstillinger',
+        'reset' => 'Nulstil tekst og baggrund',
         'hint' => 'Gælder for alle chats i denne browser.',
         'temporary' => 'Ændringerne gælder, indtil du genindlæser siden.',
         'backgrounds' => [

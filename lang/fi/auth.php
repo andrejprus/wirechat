@@ -44,13 +44,12 @@ return [
     'logout' => 'Kirjaudu ulos',
     'signed_in_as' => 'Kirjautunut käyttäjänä',
     'chat_appearance' => [
-        'heading' => 'Keskusteluasetukset',
         'text_size' => 'Tekstin koko',
         'background' => 'Keskustelun tausta',
         'preview' => 'Viestien esikatselu',
         'incoming' => 'Nähdäänkö kuudelta?',
         'outgoing' => 'Joo, nähdään!',
-        'reset' => 'Palauta oletusasetukset',
+        'reset' => 'Palauta teksti ja tausta',
         'hint' => 'Koskee kaikkia tämän selaimen keskusteluja.',
         'temporary' => 'Muutokset ovat voimassa sivun uudelleenlataukseen asti.',
         'backgrounds' => [

@@ -44,13 +44,12 @@ return [
     'logout' => 'Se déconnecter',
     'signed_in_as' => 'Connecté en tant que',
     'chat_appearance' => [
-        'heading' => 'Paramètres de discussion',
         'text_size' => 'Taille du texte',
         'background' => 'Fond de discussion',
         'preview' => 'Aperçu des messages',
         'incoming' => 'On se voit à six heures ?',
         'outgoing' => 'Oui, à tout à l’heure !',
-        'reset' => 'Rétablir les réglages par défaut',
+        'reset' => 'Réinitialiser le texte et le fond',
         'hint' => 'Ces réglages s’appliquent à toutes les discussions dans ce navigateur.',
         'temporary' => 'Les changements seront perdus au rechargement de la page.',
         'backgrounds' => [

@@ -44,13 +44,12 @@ return [
     'logout' => 'Log out',
     'signed_in_as' => 'Signed in as',
     'chat_appearance' => [
-        'heading' => 'Chat settings',
         'text_size' => 'Text size',
         'background' => 'Chat background',
         'preview' => 'Message preview',
         'incoming' => 'Meet at six?',
         'outgoing' => 'See you there!',
-        'reset' => 'Reset to defaults',
+        'reset' => 'Reset text and background',
         'hint' => 'Applies to all chats in this browser.',
         'temporary' => 'Changes last until you reload the page.',
         'backgrounds' => [

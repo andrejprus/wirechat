@@ -44,13 +44,12 @@ return [
     'logout' => 'Odhlásit se',
     'signed_in_as' => 'Přihlášen jako',
     'chat_appearance' => [
-        'heading' => 'Nastavení chatu',
         'text_size' => 'Velikost textu',
         'background' => 'Pozadí chatu',
         'preview' => 'Náhled zpráv',
         'incoming' => 'Sejdeme se v šest?',
         'outgoing' => 'Jasně, tak zatím!',
-        'reset' => 'Obnovit výchozí nastavení',
+        'reset' => 'Obnovit text a pozadí',
         'hint' => 'Platí pro všechny chaty v tomto prohlížeči.',
         'temporary' => 'Změny platí do opětovného načtení stránky.',
         'backgrounds' => [

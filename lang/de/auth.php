@@ -44,13 +44,12 @@ return [
     'logout' => 'Abmelden',
     'signed_in_as' => 'Angemeldet als',
     'chat_appearance' => [
-        'heading' => 'Chat-Einstellungen',
         'text_size' => 'Textgröße',
         'background' => 'Chat-Hintergrund',
         'preview' => 'Nachrichtenvorschau',
         'incoming' => 'Treffen wir uns um sechs?',
         'outgoing' => 'Ja, bis dann!',
-        'reset' => 'Auf Standard zurücksetzen',
+        'reset' => 'Text und Hintergrund zurücksetzen',
         'hint' => 'Gilt für alle Chats in diesem Browser.',
         'temporary' => 'Die Änderungen gelten, bis du die Seite neu lädst.',
         'backgrounds' => [

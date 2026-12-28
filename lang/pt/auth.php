@@ -44,13 +44,12 @@ return [
     'logout' => 'Terminar sessão',
     'signed_in_as' => 'Sessão iniciada como',
     'chat_appearance' => [
-        'heading' => 'Configurações da conversa',
         'text_size' => 'Tamanho do texto',
         'background' => 'Fundo da conversa',
         'preview' => 'Prévia das mensagens',
         'incoming' => 'Vamos nos encontrar às seis?',
         'outgoing' => 'Sim, até lá!',
-        'reset' => 'Restaurar padrões',
+        'reset' => 'Restaurar texto e fundo',
         'hint' => 'Vale para todas as conversas neste navegador.',
         'temporary' => 'As mudanças duram até você recarregar a página.',
         'backgrounds' => [

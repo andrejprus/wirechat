@@ -44,13 +44,12 @@ return [
     'logout' => 'Atsijungti',
     'signed_in_as' => 'Prisijungta kaip',
     'chat_appearance' => [
-        'heading' => 'Pokalbių nustatymai',
         'text_size' => 'Teksto dydis',
         'background' => 'Pokalbio fonas',
         'preview' => 'Žinučių peržiūra',
         'incoming' => 'Susitinkam šeštą?',
         'outgoing' => 'Taip, iki!',
-        'reset' => 'Atkurti numatytąsias nuostatas',
+        'reset' => 'Atkurti tekstą ir foną',
         'hint' => 'Taikoma visiems pokalbiams šioje naršyklėje.',
         'temporary' => 'Pakeitimai galios, kol iš naujo įkelsite puslapį.',
         'backgrounds' => [

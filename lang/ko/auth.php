@@ -44,13 +44,12 @@ return [
     'logout' => '로그아웃',
     'signed_in_as' => '로그인한 계정',
     'chat_appearance' => [
-        'heading' => '채팅 설정',
         'text_size' => '글자 크기',
         'background' => '채팅 배경',
         'preview' => '메시지 미리보기',
         'incoming' => '여섯 시에 만날까?',
         'outgoing' => '응, 이따 봐!',
-        'reset' => '기본값으로 재설정',
+        'reset' => '글자와 배경 재설정',
         'hint' => '이 브라우저의 모든 채팅에 적용됩니다.',
         'temporary' => '페이지를 새로고침하기 전까지만 변경 사항이 유지됩니다.',
         'backgrounds' => [

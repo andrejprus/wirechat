@@ -44,13 +44,12 @@ return [
     'logout' => 'Wyloguj się',
     'signed_in_as' => 'Zalogowano jako',
     'chat_appearance' => [
-        'heading' => 'Ustawienia czatu',
         'text_size' => 'Rozmiar tekstu',
         'background' => 'Tło czatu',
         'preview' => 'Podgląd wiadomości',
         'incoming' => 'Widzimy się o szóstej?',
         'outgoing' => 'Tak, do zobaczenia!',
-        'reset' => 'Przywróć ustawienia domyślne',
+        'reset' => 'Przywróć tekst i tło',
         'hint' => 'Dotyczy wszystkich czatów w tej przeglądarce.',
         'temporary' => 'Zmiany obowiązują do ponownego załadowania strony.',
         'backgrounds' => [

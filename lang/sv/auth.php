@@ -44,13 +44,12 @@ return [
     'logout' => 'Logga ut',
     'signed_in_as' => 'Inloggad som',
     'chat_appearance' => [
-        'heading' => 'Chattinställningar',
         'text_size' => 'Textstorlek',
         'background' => 'Chattbakgrund',
         'preview' => 'Förhandsvisning av meddelanden',
         'incoming' => 'Ska vi ses klockan sex?',
         'outgoing' => 'Ja, vi ses!',
-        'reset' => 'Återställ standardinställningarna',
+        'reset' => 'Återställ text och bakgrund',
         'hint' => 'Gäller alla chattar i den här webbläsaren.',
         'temporary' => 'Ändringarna gäller tills du laddar om sidan.',
         'backgrounds' => [
