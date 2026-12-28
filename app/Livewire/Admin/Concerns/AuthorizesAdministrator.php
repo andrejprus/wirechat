@@ -3,6 +3,7 @@
 namespace App\Livewire\Admin\Concerns;
 
 use App\Admin\AdminAddresses;
+use App\Admin\FieldNames;
 use App\Models\User;
 
 /**
@@ -14,6 +15,12 @@ trait AuthorizesAdministrator
     public function bootAuthorizesAdministrator(): void
     {
         $this->administrator();
+    }
+
+    /** @return array<string, string> */
+    protected function validationAttributes(): array
+    {
+        return FieldNames::all();
     }
 
     /** The right the page needs (see Abilities). */

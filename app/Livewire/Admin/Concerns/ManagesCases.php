@@ -160,7 +160,7 @@ trait ManagesCases
             $time = is_string($value) && strtotime($value) !== false ? Carbon::parse($value, $zone) : null;
 
             if ($time === null || (strlen((string) $value) === 10 ? $time->endOfDay() : $time)->isPast()) {
-                $fail(__('validation.after', ['attribute' => $attribute, 'date' => now($zone)->format('Y-m-d H:i')]));
+                $fail('validation.after')->translate(['date' => now($zone)->format('Y-m-d H:i')]);
             }
         };
     }

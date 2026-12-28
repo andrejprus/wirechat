@@ -255,7 +255,7 @@ trait ManagesGroup
         // The source goes to the bin, so nobody may be left behind for their country.
         $refused = $groups->refusedByCountry($source, $target);
         if ($refused > 0) {
-            throw ValidationException::withMessages(['mergeInto' => __('wirechat::countries.merge_refused', ['count' => $refused])]);
+            throw ValidationException::withMessages(['mergeInto' => trans_choice('wirechat::countries.merge_refused', $refused, ['count' => $refused])]);
         }
 
         $refused = $groups->refusedByAge($source, $target);

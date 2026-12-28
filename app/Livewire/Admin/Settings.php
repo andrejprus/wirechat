@@ -65,7 +65,7 @@ class Settings extends Component
     {
         $administrator = $this->administrator();
         $definitions = $this->definitions();
-        $this->validate($this->rulesOf($definitions));
+        $this->validate($this->rulesOf($definitions), attributes: $this->namesOf($definitions));
 
         if ($this->group === 'security') {
             $this->confirmPassword($administrator, $this->password, 'password', 'settings_changed');
@@ -257,6 +257,23 @@ class Settings extends Component
             'interface.color' => __('account::settings.colors.'.$option),
             default => __('account::settings.options.'.$key.'.'.$option),
         };
+    }
+
+    /**
+     * The labels of the settings, for the validation messages.
+     *
+     * @param  array<string, array<string, mixed>>  $definitions
+     * @return array<string, string>
+     */
+    private function namesOf(array $definitions): array
+    {
+        $names = [];
+
+        foreach ($definitions as $key => $definition) {
+            $names[($definition['type'] === 'image' ? 'uploads.' : 'form.').str_replace('.', '__', $key)] = __('account::settings.keys.'.$key);
+        }
+
+        return $names;
     }
 
     /**
