@@ -13,6 +13,7 @@ use Wirechat\Wirechat\Enums\MessageType;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Facades\WirechatEncryption;
 use Wirechat\Wirechat\Models\Attachment;
+use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Message;
 use Wirechat\Wirechat\Models\MessageReaction;
 
@@ -25,6 +26,11 @@ class SecretChats
 {
     public const string PREFIX = 'wcs1:';
 
+    /** Members of an encrypted group: every key version is wrapped for each of their browsers. */
+    public const int MAX_MEMBERS = 30;
+
+    private const string GROUP = 'group:';
+
     private const int MAX_ENVELOPE = 90_000;
 
     /** @var (Closure(Model): ?int)|null */
@@ -35,7 +41,7 @@ class SecretChats
 
     private bool $ready = false;
 
-    /** @var array<string, true>|null */
+    /** @var array<string, bool>|null Whether it is a group, by conversation. */
     private ?array $ids = null;
 
     /**
@@ -57,7 +63,7 @@ class SecretChats
 
     public function ready(): bool
     {
-        return $this->ready = $this->ready || Schema::hasTable($this->table('chats'));
+        return $this->ready = $this->ready || (Schema::hasTable($this->table('chats')) && Schema::hasTable($this->table('epochs')));
     }
 
     public function table(string $name): string
@@ -83,12 +89,38 @@ class SecretChats
 
             $this->ids = [];
 
-            foreach ($this->query('chats')->pluck('conversation_id') as $id) {
-                $this->ids[(string) $id] = true;
+            foreach ($this->query('chats')->pluck('pair', 'conversation_id') as $id => $pair) {
+                $this->ids[(string) $id] = str_starts_with((string) $pair, self::GROUP);
             }
         }
 
         return isset($this->ids[(string) $conversationId]);
+    }
+
+    public function isGroup(mixed $conversationId): bool
+    {
+        return $this->isSecret($conversationId) && $this->ids[(string) $conversationId];
+    }
+
+    /** Before anybody else joins, so that no request ever sees the group as an ordinary one. */
+    public function markGroup(mixed $conversationId): void
+    {
+        $this->query('chats')->insert([
+            'conversation_id' => $conversationId, 'pair' => self::GROUP.$conversationId, 'created_at' => now(), 'updated_at' => now(),
+        ]);
+        $this->forgetChats();
+    }
+
+    /**
+     * Those who are members now: not who left, was removed or blocked.
+     *
+     * @return list<Model>
+     */
+    public function members(Conversation $chat): array
+    {
+        return array_values($chat->participants()->with('participantable')->oldest('id')->get()
+            ->map(static fn (Model $participant): mixed => $participant->getRelationValue('participantable'))
+            ->filter()->all());
     }
 
     public function forgetChats(): void
@@ -118,11 +150,12 @@ class SecretChats
     }
 
     /**
-     * The parts of an envelope, or null when the text is not one.
+     * The parts of an envelope, or null when the text is not one. A group message also
+     * names the sending browser (d) and carries its signature (s).
      *
-     * @return array{v: int, u: string, i: string, c: string}|null
+     * @return array{v: int, u: string, i: string, c: string, d?: string, s?: string}|null
      */
-    public function envelope(mixed $body): ?array
+    public function envelope(mixed $body, bool $signed = false): ?array
     {
         if (! is_string($body) || strlen($body) > self::MAX_ENVELOPE || ! preg_match('/\Awcs1:[A-Za-z0-9_-]{40,}\z/', $body)) {
             return null;
@@ -130,7 +163,9 @@ class SecretChats
 
         $parts = json_decode((string) base64_decode(strtr(substr($body, strlen(self::PREFIX)), '-_', '+/')), true);
 
-        if (! is_array($parts) || array_keys($parts) !== ['v', 'u', 'i', 'c']
+        if (! is_array($parts) || array_keys($parts) !== ($signed ? ['v', 'u', 'i', 'c', 'd', 's'] : ['v', 'u', 'i', 'c'])
+            || ($signed && (! is_string($parts['d']) || ! self::isUuid($parts['d'])
+                || ! is_string($parts['s']) || ! preg_match('/\A[A-Za-z0-9_-]{86}\z/', $parts['s'])))
             || ! is_int($parts['v']) || $parts['v'] < 1
             || ! is_string($parts['u']) || ! self::isUuid($parts['u'])
             || ! is_string($parts['i']) || ! preg_match('/\A[A-Za-z0-9_-]{16}\z/', $parts['i'])
@@ -139,7 +174,8 @@ class SecretChats
             return null;
         }
 
-        return ['v' => $parts['v'], 'u' => $parts['u'], 'i' => $parts['i'], 'c' => $parts['c']];
+        return ['v' => $parts['v'], 'u' => $parts['u'], 'i' => $parts['i'], 'c' => $parts['c']]
+            + ($signed ? ['d' => $parts['d'], 's' => $parts['s']] : []);
     }
 
     public static function isUuid(mixed $value): bool
@@ -199,7 +235,7 @@ class SecretChats
         $type = $message->type;
         $meta = $message->meta;
 
-        if ($this->envelope($body) === null || $type === MessageType::ATTACHMENT
+        if ($this->envelope($body, $this->isGroup($chat)) === null || $type === MessageType::ATTACHMENT
             // Nothing readable may travel beside the text: no quote, mention or caption.
             || (is_array($meta) && array_diff(array_keys($meta), ['encryption', 'edited_at']) !== [])) {
             $refuse();
@@ -253,22 +289,25 @@ class SecretChats
 
     public function version(mixed $conversationId): int
     {
-        return (int) $this->query('keys')->where('conversation_id', $conversationId)->max('version');
+        // Wraps go with revoked browsers: the epochs keep a number from being used twice.
+        return max(
+            (int) $this->query('keys')->where('conversation_id', $conversationId)->max('version'),
+            (int) $this->query('epochs')->where('conversation_id', $conversationId)->max('version'),
+        );
     }
 
     /**
-     * Whether the newest key is wrapped for exactly those who must have it. A removed or
-     * added device makes it stale and the next sender makes a new one.
+     * Whether the newest key was made for exactly those who must have it. A removed or
+     * added device or member makes it stale and the next sender makes a new one.
      *
      * @param  list<string>  $owners
      */
     public function isCurrent(mixed $conversationId, array $owners): bool
     {
-        $version = $this->version($conversationId);
-        $held = $this->query('keys')->where('conversation_id', $conversationId)->where('version', $version)
-            ->pluck('recipient')->sort(SORT_STRING)->values()->all();
+        $held = $this->query('epochs')->where('conversation_id', $conversationId)
+            ->where('version', $this->version($conversationId))->value('recipients');
 
-        return $version > 0 && $held === $this->recipients($owners);
+        return $held !== null && json_decode((string) $held, true) === $this->recipients($owners);
     }
 
     /** Removes what an erased account kept here. Its chats keep their ciphertext. */

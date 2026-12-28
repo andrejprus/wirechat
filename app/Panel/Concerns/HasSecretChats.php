@@ -20,4 +20,19 @@ trait HasSecretChats
     {
         return (bool) $this->evaluate($this->hasSecretChats);
     }
+
+    protected bool|Closure $hasSecretGroups = false;
+
+    /** End-to-end encrypted groups. Only new ones: an existing group is never converted. */
+    public function secretGroups(bool|Closure $condition = true): static
+    {
+        $this->hasSecretGroups = $condition;
+
+        return $this;
+    }
+
+    public function hasSecretGroups(): bool
+    {
+        return $this->hasSecretChats() && (bool) $this->evaluate($this->hasSecretGroups);
+    }
 }

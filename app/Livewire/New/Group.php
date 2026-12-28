@@ -33,6 +33,7 @@ use Wirechat\Wirechat\Services\AgeRestrictions;
 use Wirechat\Wirechat\Services\ContactLists;
 use Wirechat\Wirechat\Services\CountryRestrictions;
 use Wirechat\Wirechat\Services\GroupRules;
+use Wirechat\Wirechat\Services\SecretChats;
 use Wirechat\Wirechat\Support\Access;
 use Wirechat\Wirechat\Support\Countries;
 use Wirechat\Wirechat\Support\Enums\ToastType;
@@ -98,6 +99,9 @@ class Group extends ModalComponent
     public ?string $createdInviteUrl = null;
 
     public bool $showAddMembers = false;
+
+    /** Chosen in the form; checked again when the group is made. */
+    public bool $encrypted = false;
 
     #[Locked]
     public bool $showCountries = false;
@@ -348,6 +352,11 @@ class Group extends ModalComponent
         return false;
     }
 
+    private function offersEncryption(): bool
+    {
+        return $this->panel()->hasSecretGroups() && app(SecretChats::class)->ready();
+    }
+
     public function removePassword(): void
     {
         $this->password = '';
@@ -357,7 +366,8 @@ class Group extends ModalComponent
 
     private function offersPassword(): bool
     {
-        return $this->panel()->hasGroupInvitations() && $this->panel()->hasGroupPasswords();
+        // A password is for joining by link, which an encrypted group does not have.
+        return ! $this->encrypted && $this->panel()->hasGroupInvitations() && $this->panel()->hasGroupPasswords();
     }
 
     /** Any request may carry the typed password: seal it, so that no response returns it as typed. */
@@ -461,6 +471,16 @@ class Group extends ModalComponent
             }
         }
 
+        if ($this->encrypted) {
+            abort_unless($this->offersEncryption(), 403);
+
+            if ($this->memberCountWithOwner() > SecretChats::MAX_MEMBERS) {
+                $this->dispatch('wirechat-toast', type: ToastType::Error->value, message: __('wirechat::secret.group_limit', ['count' => SecretChats::MAX_MEMBERS]));
+
+                return;
+            }
+        }
+
         if ($this->memberCountWithOwner() > $this->panel()->getMaxGroupMembers()) {
             $this->dispatch('show-member-limit-error');
 
@@ -479,6 +499,10 @@ class Group extends ModalComponent
         // create group
         $conversation = DB::connection(Wirechat::conversationModel()->getConnectionName())->transaction(function () use ($password, &$invite) {
             $conversation = auth()->user()->createGroup($this->name, $this->description, $this->photo);
+
+            if ($this->encrypted) {
+                app(SecretChats::class)->markGroup($conversation->getKey());
+            }
 
             if ($this->panel()->hasGroupRules() && app(GroupRules::class)->normalize($this->groupRules) !== null) {
                 $conversation->group->setRules($this->groupRules);
@@ -636,6 +660,8 @@ class Group extends ModalComponent
             'ageEnabled' => app(AgeRestrictions::class)->enabled(),
             'ages' => AgeRestrictions::AGES,
             'passwordOffered' => $this->offersPassword(),
+            'encryptionOffered' => $this->offersEncryption(),
+            'encryptedLimit' => SecretChats::MAX_MEMBERS,
             'countrySummary' => $this->allowedCountries === []
                 ? __('wirechat::countries.everyone')
                 : Countries::names($this->allowedCountries),

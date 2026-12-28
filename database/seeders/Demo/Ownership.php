@@ -123,6 +123,23 @@ final readonly class Ownership
             }
         }
 
+        // Keys of secret chats name their owner as one text, "type:id".
+        $users = $m->models['user'];
+        $owners = [];
+
+        foreach ($m->ids('user')->pluck('record_id') as $id) {
+            $owners[] = $users->getMorphClass().':'.$id;
+        }
+
+        foreach (['secret_identities' => 'owner', 'secret_devices' => 'owner', 'secret_keys' => 'signer', 'secret_epochs' => 'signer'] as $name => $column) {
+            $table = Wirechat::formatTableName($name);
+
+            if ($owners !== [] && Schema::hasTable($table)) {
+                $owner = DB::table($table)->whereIn($column, $owners)->value($column);
+                Dataset::ensure($owner === null, "Secret chat keys in {$table} belong to {$owner}. Preserving the dataset.");
+            }
+        }
+
         // Include host extensions and optional features. Laravel morphs (e.g.
         // presence preferences) have no SQL foreign key or cascade to inspect.
         $tables = [];

@@ -10,14 +10,27 @@
             <x-wirechat::glyph name="lock" bare class="size-5 shrink-0 text-primary-600 dark:text-primary-400" />
             <div class="min-w-0 flex-1">
                 <h1 class="truncate text-[15px] font-semibold" dir="auto">{{ $peerName }}</h1>
-                <p class="text-xs text-zinc-500 dark:text-zinc-400">{{ __('wirechat::secret.title') }}</p>
+                <p class="text-xs text-zinc-500 dark:text-zinc-400">{{ $subtitle }}</p>
             </div>
+            @if ($group)
+                {{-- Members, adding, removing and leaving are those of every group. --}}
+                <x-wirechat::actions.open-modal component="wirechat.chat.group.info" :conversation="$conversationId" :panel="$panel->getId()">
+                    <x-wirechat::button size="sm">{{ __('wirechat::secret.group_info') }}</x-wirechat::button>
+                </x-wirechat::actions.open-modal>
+            @endif
         </header>
 
         <details class="border-b border-zinc-200 px-4 py-2 text-sm dark:border-zinc-700">
             <summary class="cursor-pointer">{{ __('wirechat::secret.safety_number') }}</summary>
-            <p data-secret="safety-number" dir="ltr" class="my-2 font-mono break-words"></p>
+            @if ($group)
+                <ul data-secret="members" dir="ltr" class="my-2 max-h-48 space-y-2 overflow-y-auto"></ul>
+            @else
+                <p data-secret="safety-number" dir="ltr" class="my-2 font-mono break-words"></p>
+            @endif
             <p class="text-zinc-500 dark:text-zinc-400">{{ __('wirechat::secret.limits') }}</p>
+            @if ($group)
+                <p class="mt-1 text-zinc-500 dark:text-zinc-400">{{ __('wirechat::secret.group_limits') }}</p>
+            @endif
             <p class="mt-1 text-zinc-500 dark:text-zinc-400">{{ __('wirechat::secret.no_attachments') }}</p>
         </details>
 
@@ -51,7 +64,7 @@
 
         <section data-secret="chat" hidden class="flex min-h-0 flex-1 flex-col">
             <div data-secret="warning" role="alert" hidden class="space-y-2 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:bg-amber-950 dark:text-amber-100">
-                <p>{{ __('wirechat::secret.key_changed') }}</p>
+                <p data-secret="warning-text">{{ __('wirechat::secret.key_changed') }}</p>
                 <x-wirechat::button size="sm" data-secret="trust">{{ __('wirechat::secret.trust') }}</x-wirechat::button>
             </div>
             <div data-secret="locked" hidden class="px-4 py-2 text-sm">

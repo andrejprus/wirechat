@@ -111,6 +111,17 @@
 
                 </div>
 
+                @if ($encryptionOffered)
+                    <div class="mb-3 flex items-start gap-3 rounded-lg border border-zinc-200 px-3 py-2 dark:border-zinc-700">
+                        <x-wirechat::glyph name="lock" bare class="mt-0.5 size-5 shrink-0 text-primary-600 dark:text-primary-400" />
+                        <span class="min-w-0 flex-1">
+                            <x-wirechat::label for="group-encrypted" class="block text-sm font-medium">{{ __('wirechat::secret.group_option') }}</x-wirechat::label>
+                            <span class="block text-xs text-zinc-500 dark:text-zinc-400">{{ __('wirechat::secret.group_option_help', ['count' => $encryptedLimit]) }}</span>
+                        </span>
+                        <x-wirechat::checkbox-switch id="group-encrypted" wire:model.live="encrypted" />
+                    </div>
+                @endif
+
                 @if ($passwordOffered)
                     <div class="mb-3 flex flex-col gap-1">
                         <x-wirechat::label for="group-password">{{ __('wirechat::group_password.label') }}</x-wirechat::label>

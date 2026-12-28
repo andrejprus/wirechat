@@ -28,6 +28,7 @@ use Wirechat\Wirechat\Services\AgeRestrictions;
 use Wirechat\Wirechat\Services\CountryRestrictions;
 use Wirechat\Wirechat\Services\MembershipMessages;
 use Wirechat\Wirechat\Services\MessageReceipts;
+use Wirechat\Wirechat\Services\SecretChats;
 use Wirechat\Wirechat\Support\Access;
 use Wirechat\Wirechat\Support\LiveUpdates;
 use Wirechat\Wirechat\Support\MessageDelivery;
@@ -226,6 +227,10 @@ class Conversation extends Model
 
         $limit = app(PanelRegistry::class)->getCurrent()?->getMaxGroupMembers();
 
+        if (app(SecretChats::class)->isSecret($this->getKey())) {
+            $limit = min($limit ?? SecretChats::MAX_MEMBERS, SecretChats::MAX_MEMBERS);
+        }
+
         if ($limit === null) {
             return;
         }
@@ -259,8 +264,21 @@ class Conversation extends Model
         }
     }
 
+    /** Whoever reads an encrypted group was added by one of its own admins: no link, request or panel adds anybody. */
+    private function ensureAddedByGroupAdmin(): void
+    {
+        if (! app(SecretChats::class)->isGroup($this->getKey())) {
+            return;
+        }
+
+        $actor = auth()->user();
+        abort_unless(! $this->joining && $actor instanceof Model && $this->participant($actor)?->isAdmin(), 403, __('wirechat::secret.admins_add'));
+    }
+
     private function insertParticipant(Model $user, ParticipantRole $role, bool $undoAdminRemovalAction, Model|Authenticatable|null $reviewedBy): Participant
     {
+        $this->ensureAddedByGroupAdmin();
+
         /** @var Participant|null $participant */
         $participant = $this->participants()
             ->withoutGlobalScopes()
@@ -384,6 +402,7 @@ class Conversation extends Model
     private function rejoinOrAdd(Model|Authenticatable $user, Model|Authenticatable|null $reviewedBy): Participant
     {
         abort_if($this->isPrivate() || $this->isSelf(), 403, __('wirechat::errors.invite_groups_only'));
+        abort_if(app(SecretChats::class)->isGroup($this->getKey()), 403, __('wirechat::secret.admins_add'));
 
         /** @var Participant|null $participant */
         $participant = $this->participants()

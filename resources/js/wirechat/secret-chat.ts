@@ -1,17 +1,19 @@
 /**
- * The secret chat page. It is drawn here and nowhere else: no Livewire state, no drafts
+ * The page of a secret chat or an encrypted group. It is drawn here and nowhere else: no Livewire state, no drafts
  * in storage, and readable text only ever through textContent.
  */
 import { askConfirm } from './ask';
 import {
-    createDevice, createIdentity, decryptMessage, deviceIsAuthentic, encryptMessage, newRecoveryCode, normalizeCode, openBackup,
-    readEnvelope, recoveryIsAuthentic, safetyNumber, unwrapChatKey, uuid, wrapChatKey,
-    type LocalDevice, type Payload, type PublicDevice, type PublicIdentity, type StoredIdentity, type Wrap,
+    createDevice, createIdentity, decryptMessage, deviceIsAuthentic, encryptMessage, epochIsSigned, keyCheck, messageIsSigned,
+    newRecoveryCode, normalizeCode, openBackup, readEnvelope, recoveryIsAuthentic, safetyNumber, signEpoch, unwrapChatKey, uuid,
+    wrapChatKey,
+    type Envelope, type Epoch, type LocalDevice, type Payload, type PublicDevice, type PublicIdentity, type StoredIdentity, type Wrap,
 } from './secret-crypto';
 import { read, wipe, write } from './secret-store';
 
 interface Config {
     conversation: string;
+    group: boolean;
     me: string;
     peer: string;
     urls: { state: string; keys: string; messages: string; identity: string; devices: string; history: string };
@@ -22,6 +24,7 @@ interface Directory { identities: Record<string, PublicIdentity>; devices: Publi
 interface Message { id: number; sender: string; body: string | null; reply: number | null; at: string | null; edited: boolean }
 interface State extends Directory {
     canSend: boolean; version: number; current: boolean; recipients: string[]; wraps: Wrap[]; messages: Message[];
+    members: string[]; names: Record<string, string>; epoch: Epoch | null;
 }
 interface Shown { message: Message; payload: Payload | null; uuid: string | null }
 
@@ -69,6 +72,9 @@ function controller(root: HTMLElement) {
     let gone = false;
     let queue: Promise<unknown> = Promise.resolve();
 
+    const same = (one: string[], other: string[]) => JSON.stringify(one) === JSON.stringify(other);
+    const named = (key: string, people: string[]) => text(key).replace(':names', people.map(one => state?.names[one] ?? one).join(', '));
+
     /** One piece of work at a time, so that a poll never crosses a send. */
     function serially<T>(work: () => Promise<T>): Promise<T> {
         const next = queue.then(work, work);
@@ -87,11 +93,17 @@ function controller(root: HTMLElement) {
     }
 
     function composer() {
-        const enrolled = state?.identities[config.peer] !== undefined;
+        // In a group those who have not set up yet are left out, not waited for.
+        const enrolled = config.group || state?.identities[config.peer] !== undefined;
         const enabled = !!state?.canSend && enrolled && trusted && device !== undefined;
         part<HTMLTextAreaElement>('input').disabled = !enabled;
         part<HTMLButtonElement>('send').disabled = !enabled;
         notice(!state || !trusted ? null : !enrolled ? 'pending' : !state.canSend ? 'blocked' : null);
+        const waiting = config.group ? state?.members.filter(one => !state!.identities[one]) ?? [] : [];
+        if (trusted && state?.canSend && waiting.length) {
+            part('notice').textContent = named('group_pending', waiting);
+            part('notice').hidden = false;
+        }
     }
 
     function setUp() {
@@ -161,7 +173,7 @@ function controller(root: HTMLElement) {
         await refresh();
     }
 
-    /** Stores a chat key if a certified browser of one of its two people signed it. */
+    /** Stores a chat key if a certified browser of one of its people signed it. */
     async function keep(wrap: Wrap, privateKey: CryptoKey, directory: Directory): Promise<void> {
         const name = at('key', wrap.conversation, wrap.version);
         if (await read(name)) return;
@@ -170,16 +182,25 @@ function controller(root: HTMLElement) {
         if (!signer || !identity || !await deviceIsAuthentic(signer, identity)) return;
         const pinned = wrap.signer === config.me ? device?.identity : await read<string>(at('pin', wrap.signer));
         if (pinned !== undefined && pinned !== identity.signPublic) return;
-        const key = await unwrapChatKey(wrap, signer.signPublic, privateKey);
-        if (key) await write(name, key);
+        const opened = await unwrapChatKey(wrap, signer.signPublic, privateKey);
+        if (!opened) return;
+        await write(at('check', wrap.conversation, wrap.version), opened.check);
+        await write(name, opened.key);
     }
 
     async function refresh(): Promise<void> {
         device ??= await read<LocalDevice>(at('device'));
         if (!device) return;
         const visible = read_up_to > seen && document.visibilityState === 'visible';
-        const next = await call<State>('GET', `${config.urls.state}?device=${device.uuid}${visible ? '&visible=1' : ''}${used ? '&active=1' : ''}`);
+        let next: State;
+        try {
+            next = await call<State>('GET', `${config.urls.state}?device=${device.uuid}${visible ? '&visible=1' : ''}${used ? '&active=1' : ''}`);
         used = false;
+        } catch (error) {
+            if (error instanceof Refused && (error.status === 403 || error.status === 404)) removed();
+
+            throw error;
+        }
         if (visible) seen = read_up_to;
 
         const mine = next.identities[config.me];
@@ -199,13 +220,8 @@ function controller(root: HTMLElement) {
         if (gone) return;
         state = next;
 
-        const theirs = next.identities[config.peer];
-        const pinned = await read<string>(at('pin', config.peer));
-        if (theirs && pinned === undefined) await write(at('pin', config.peer), theirs.signPublic);
-        trusted = pinned === undefined || theirs?.signPublic === pinned;
-        part('warning').hidden = trusted;
-        part('safety-number').textContent = theirs
-            ? await safetyNumber([[config.me, mine.signPublic], [config.peer, theirs.signPublic]]) : '';
+        if (config.group) await checkMembers(next, mine);
+        else await checkPeer(next, mine);
 
         for (const wrap of next.wraps) {
             if (wrap.recipient === `device:${device.uuid}`) await keep(wrap, device.ecdh, next);
@@ -214,12 +230,100 @@ function controller(root: HTMLElement) {
         await draw(next.messages);
     }
 
+    /** Access ended while the page was open: nothing readable stays on it. */
+    function removed() {
+        state = undefined;
+        decrypted.clear();
+        drawn = '';
+        part('list').replaceChildren();
+        composer();
+        notice('left');
+    }
+
+    async function checkPeer(next: State, mine: PublicIdentity) {
+        const theirs = next.identities[config.peer];
+        const pinned = await read<string>(at('pin', config.peer));
+        if (theirs && pinned === undefined) await write(at('pin', config.peer), theirs.signPublic);
+        trusted = pinned === undefined || theirs?.signPublic === pinned;
+        part('warning').hidden = trusted;
+        part('safety-number').textContent = theirs
+            ? await safetyNumber([[config.me, mine.signPublic], [config.peer, theirs.signPublic]]) : '';
+    }
+
+    /**
+     * The server says who the members are, so whoever appears after this browser first saw
+     * the group, or comes with new keys, is named and waits for a yes before the next key.
+     */
+    async function checkMembers(next: State, mine: PublicIdentity) {
+        const stored = await read<string[]>(at('roster', config.conversation));
+        const accepted = (stored ?? next.members).filter(one => next.members.includes(one));
+        await write(at('roster', config.conversation), accepted);
+        const joined = next.members.filter(one => one !== config.me && !accepted.includes(one));
+        const changed: string[] = [];
+        const lines: HTMLLIElement[] = [];
+        for (const member of next.members.filter(one => one !== config.me)) {
+            const identity = next.identities[member];
+            const pinned = await read<string>(at('pin', member));
+            if (identity && pinned === undefined) await write(at('pin', member), identity.signPublic);
+            if (identity && pinned !== undefined && pinned !== identity.signPublic) changed.push(member);
+            const element = document.createElement('li');
+            element.append(line('font-medium', next.names[member] ?? member), line(identity ? 'font-mono break-words' : 'text-zinc-500 dark:text-zinc-400',
+                identity ? await safetyNumber([[config.me, mine.signPublic], [member, identity.signPublic]]) : text('group_not_set_up')));
+            lines.push(element);
+        }
+        trusted = joined.length === 0 && changed.length === 0;
+        part('warning').hidden = trusted;
+        part('warning-text').textContent = [
+            changed.length ? text('group_key_changed').replace(':names', changed.map(one => next.names[one] ?? one).join(', ')) : '',
+            joined.length ? text('group_joined').replace(':names', joined.map(one => next.names[one] ?? one).join(', ')) : '',
+        ].filter(Boolean).join(' ');
+        // Rebuilt only when it says something new: a poll must not take away a selection.
+        const list = part('members');
+        const written = lines.map(element => element.textContent).join('\n');
+        if (list.dataset.written !== written) {
+            list.dataset.written = written;
+            list.replaceChildren(...lines);
+        }
+    }
+
+    async function accept() {
+        if (!state) return;
+        for (const member of config.group ? state.members : [config.peer]) {
+            const identity = state.identities[member];
+            if (member !== config.me && identity) await write(at('pin', member), identity.signPublic);
+        }
+        if (config.group) await write(at('roster', config.conversation), state.members);
+        await refresh();
+    }
+
+    /** The signing key of a sender's browser, remembered so that old messages outlast it. */
+    async function signerKey(sender: string, id: string): Promise<string | null> {
+        const identity = state?.identities[sender];
+        const pinned = sender === config.me ? device?.identity : await read<string>(at('pin', sender));
+        if (pinned !== undefined && identity && identity.signPublic !== pinned) return null;
+        const known = await read<string>(at('signer', sender, id));
+        if (known) return known;
+        const signer = state?.devices.find(one => one.uuid === id && one.owner === sender);
+        if (!signer || !identity || !await deviceIsAuthentic(signer, identity)) return null;
+        await write(at('signer', sender, id), signer.signPublic);
+
+        return signer.signPublic;
+    }
+
+    async function isSigned(sender: string, envelope: Envelope): Promise<boolean> {
+        const key = envelope.d ? await signerKey(sender, envelope.d) : null;
+
+        return key !== null && messageIsSigned(config.conversation, sender, envelope, key);
+    }
+
     async function open(message: Message): Promise<Shown> {
         const cached = decrypted.get(`${message.id}:${message.body}`);
         if (cached) return { ...cached, message };
         const envelope = message.body === null ? null : readEnvelope(message.body);
         const key = envelope ? await read<CryptoKey>(at('key', config.conversation, envelope.v)) : undefined;
-        const payload = envelope && key ? await decryptMessage(key, config.conversation, message.sender, envelope) : null;
+        // In a group all members hold the key, so only the signature says who wrote.
+        const payload = envelope && key && (!config.group || await isSigned(message.sender, envelope))
+            ? await decryptMessage(key, config.conversation, message.sender, envelope) : null;
         const result = { message, payload, uuid: payload ? envelope!.u : null };
         if (payload && !gone) decrypted.set(`${message.id}:${message.body}`, result);
 
@@ -253,6 +357,7 @@ function controller(root: HTMLElement) {
         bubble.className = own
             ? 'max-w-[85%] rounded-2xl bg-primary-600 px-3 py-2 text-white'
             : 'max-w-[85%] rounded-2xl bg-zinc-100 px-3 py-2 text-zinc-900 dark:bg-zinc-800 dark:text-zinc-100';
+        if (config.group && !own) element.append(line('px-1 text-xs font-medium text-zinc-500 dark:text-zinc-400', state?.names[item.message.sender] ?? ''));
         const quoted = item.payload?.r ? byUuid.get(item.payload.r) : undefined;
         if (quoted?.payload) bubble.append(line('mb-1 line-clamp-2 border-s-2 ps-2 text-sm opacity-80', quoted.payload.t));
         bubble.append(item.payload
@@ -268,7 +373,7 @@ function controller(root: HTMLElement) {
         if (item.message.edited) actions.append(text('edited'));
         if (item.payload) {
             actions.append(button(text('reply'), () => compose(item, undefined)));
-            if (own) actions.append(button(text('edit'), () => compose(undefined, item)));
+            if (own && !config.group) actions.append(button(text('edit'), () => compose(undefined, item)));
         }
         if (own) actions.append(button(text('delete'), () => void remove(item)));
         element.append(actions);
@@ -319,7 +424,7 @@ function controller(root: HTMLElement) {
         // A server offering an older key than one already used would reach removed browsers.
         if (state.version < top) throw new Refused(409);
         const held = await read<CryptoKey>(at('key', config.conversation, state.version));
-        if (state.current && held) {
+        if (state.current && held && (!config.group || await epochHolds(state))) {
             await write(at('top', config.conversation), state.version);
 
             return { key: held, version: state.version };
@@ -332,19 +437,45 @@ function controller(root: HTMLElement) {
             const target = { conversation: config.conversation, version, recipient };
             wraps.push(await wrapChatKey(raw, target, await publicFor(recipient, state), device));
         }
-        if (![config.me, config.peer].every(owner => state!.recipients.includes(`recovery:${owner}`))) throw new Refused(409);
+        const needed = config.group ? [config.me] : [config.me, config.peer];
+        if (!needed.every(owner => state!.recipients.includes(`recovery:${owner}`))) throw new Refused(409);
         const key = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['encrypt', 'decrypt']);
+        const check = await keyCheck(config.conversation, version, raw);
         raw.fill(0);
-        await call('POST', config.urls.keys, { version, device: device.uuid, wraps });
+        let epoch = {};
+        if (config.group) {
+            const made = {
+                version, members: state.members, recipients: state.recipients, commitment: check,
+                signer: config.me, signerDevice: device.uuid,
+            };
+            epoch = { members: state.members, commitment: check, signature: await signEpoch(config.conversation, made, device.sign) };
+        }
+        await call('POST', config.urls.keys, { version, device: device.uuid, wraps, ...epoch });
+        await write(at('check', config.conversation, version), check);
         await write(at('key', config.conversation, version), key);
         await write(at('top', config.conversation), version);
 
         return { key, version };
     }
 
-    /** The public key of a recipient, only if one of the two identities vouches for it. */
+    /**
+     * Whether the newest group key is the one a member signed for exactly the members and
+     * browsers of now. The server's word that it is current is not enough.
+     */
+    async function epochHolds(now: State): Promise<boolean> {
+        const epoch = now.epoch;
+        if (!epoch || epoch.version !== now.version || !same(epoch.members, now.members) || !same(epoch.recipients, now.recipients)) return false;
+        if (epoch.commitment !== await read<string>(at('check', config.conversation, now.version))) return false;
+        const signer = await signerKey(epoch.signer, epoch.signerDevice);
+        if (signer === null || !now.members.includes(epoch.signer) || !await epochIsSigned(config.conversation, epoch, signer)) return false;
+        for (const recipient of now.recipients) await publicFor(recipient, now);
+
+        return true;
+    }
+
+    /** The public key of a recipient, only if the identity of a member vouches for it. */
     async function publicFor(recipient: string, directory: Directory): Promise<string> {
-        const people = [config.me, config.peer];
+        const people = config.group ? state!.members : [config.me, config.peer];
         if (recipient.startsWith('recovery:')) {
             const owner = recipient.slice('recovery:'.length);
             const identity = people.includes(owner) ? directory.identities[owner] : undefined;
@@ -371,7 +502,8 @@ function controller(root: HTMLElement) {
         for (let attempt = 0; ; attempt++) {
             try {
                 const { key, version } = await chatKey();
-                const body = await encryptMessage(key, config.conversation, config.me, version, id, { t: value, ...(quoted && { r: quoted }) });
+                const body = await encryptMessage(key, config.conversation, config.me, version, id, { t: value, ...(quoted && { r: quoted }) },
+                    config.group ? device : undefined);
                 if (edit) await call('PATCH', `${config.urls.messages}/${edit.message.id}`, { body });
                 else await call('POST', config.urls.messages, { body, reply: reply?.message.id ?? null });
                 break;
@@ -438,10 +570,7 @@ function controller(root: HTMLElement) {
         on('unlock', 'click', () => step('restore'));
         on('form', 'submit', send);
         on('cancel', 'click', () => compose(undefined, undefined));
-        on('trust', 'click', async () => {
-            await write(at('pin', config.peer), state!.identities[config.peer]!.signPublic);
-            await refresh();
-        });
+        on('trust', 'click', accept);
         part('input').addEventListener('keydown', event => {
             if (event.key === 'Enter' && !event.shiftKey && !event.isComposing && window.matchMedia('(pointer: fine)').matches) {
                 event.preventDefault();

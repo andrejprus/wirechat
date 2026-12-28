@@ -57,7 +57,8 @@ class MembershipMessages
     {
         $panel = $this->panel();
 
-        if ($panel === null || ! $conversation->isGroup()) {
+        // An encrypted group stores nothing readable, and a line about a member is not encrypted.
+        if ($panel === null || ! $conversation->isGroup() || app(SecretChats::class)->isSecret($conversation->getKey())) {
             return;
         }
 

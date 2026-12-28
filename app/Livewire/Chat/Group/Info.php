@@ -404,7 +404,7 @@ class Info extends ModalComponent
             'rulesEnabled' => $this->panel()->hasGroupRules(),
             'hasRules' => filled($group?->rules),
             'canManageRules' => $this->panel()->hasGroupRules() && Access::group(auth()->user(), 'manageRules', $group, $participant),
-            'canManagePassword' => $hasInvitations && $this->panel()->hasGroupPasswords()
+            'canManagePassword' => $hasInvitations && $this->panel()->hasGroupPasswords() && ! app(SecretChats::class)->isGroup($this->conversation->getKey())
                 && Access::group(auth()->user(), 'manageInvites', $group, $participant),
             'hasPassword' => (bool) $group?->hasPassword(),
             'canManageCountries' => $countriesEnabled && Access::group(auth()->user(), 'manageCountries', $group, $participant),
@@ -420,7 +420,9 @@ class Info extends ModalComponent
             'canTransferOwnership' => Access::group(auth()->user(), 'transferOwnership', $group, $participant),
             'canManageJoinRequests' => $hasInvitations && $group?->requiresInviteApproval()
                 && Access::group(auth()->user(), 'manageJoinRequests', $group, $participant),
-            'canUseInviteLinks' => $hasInvitations && Access::group(auth()->user(), 'inviteViaLink', $group, $participant),
+            // Nobody enters an encrypted group by a link.
+            'canUseInviteLinks' => $hasInvitations && ! app(SecretChats::class)->isGroup($this->conversation->getKey())
+                && Access::group(auth()->user(), 'inviteViaLink', $group, $participant),
         ];
     }
 

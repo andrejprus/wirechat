@@ -6,6 +6,10 @@
  * the browser only encrypted with the recovery code. Each browser has keys of its own,
  * which cannot be exported, certified by the identity. A chat key is wrapped for every
  * browser of both people and for both recovery keys, and signed by the browser that made it.
+ *
+ * An encrypted group does the same for all its members, and adds two signatures: the
+ * sending browser signs every message, because every member holds the same key, and the
+ * maker of a key signs whom it was made for (an epoch).
  */
 type Bytes = Uint8Array<ArrayBuffer>;
 
@@ -21,7 +25,12 @@ export interface LocalDevice {
     ecdhPublic: string; signPublic: string; certificate: string;
 }
 export interface Payload { t: string; r?: string }
-export interface Envelope { v: number; u: string; i: string; c: string }
+/** In a group, d names the sending browser and s is its signature. */
+export interface Envelope { v: number; u: string; i: string; c: string; d?: string; s?: string }
+export interface Epoch {
+    version: number; members: string[]; recipients: string[]; commitment: string;
+    signer: string; signerDevice: string; signature: string;
+}
 
 const ECDH = { name: 'ECDH', namedCurve: 'P-256' } as const;
 const ECDSA = { name: 'ECDSA', namedCurve: 'P-256' } as const;
@@ -182,8 +191,25 @@ export async function wrapChatKey(
     };
 }
 
+/** Binds an epoch to one key without telling it: the key is 256 random bits. */
+export async function keyCheck(conversation: string, version: number, raw: Bytes): Promise<string> {
+    return encode(await crypto.subtle.digest('SHA-256', statement('wcs1-key-check', conversation, version, encode(raw))));
+}
+
+const epochStatement = (conversation: string, epoch: Omit<Epoch, 'signature'>) =>
+    statement('wcs1-epoch', conversation, epoch.version, epoch.signer, epoch.signerDevice,
+        JSON.stringify(epoch.members), JSON.stringify(epoch.recipients), epoch.commitment);
+
+export const signEpoch = (conversation: string, epoch: Omit<Epoch, 'signature'>, key: CryptoKey): Promise<string> =>
+    sign(key, epochStatement(conversation, epoch));
+
+export const epochIsSigned = (conversation: string, epoch: Epoch, signerPublic: string): Promise<boolean> =>
+    verify(signerPublic, epoch.signature, epochStatement(conversation, epoch));
+
 /** The chat key, after the signature of the browser that wrapped it has been checked. */
-export async function unwrapChatKey(wrap: Wrap, signerPublic: string, privateKey: CryptoKey): Promise<CryptoKey | null> {
+export async function unwrapChatKey(
+    wrap: Wrap, signerPublic: string, privateKey: CryptoKey,
+): Promise<{ key: CryptoKey; check: string } | null> {
     const signed = wrapStatement('wcs1-wrap-signature', wrap, wrap.ephemeral, wrap.iv, wrap.wrapped);
     if (!await verify(signerPublic, wrap.signature, signed)) return null;
 
@@ -193,9 +219,10 @@ export async function unwrapChatKey(wrap: Wrap, signerPublic: string, privateKey
         const raw = new Uint8Array(await crypto.subtle.decrypt(gcm(decode(wrap.iv), info),
             await derive(shared, decode(wrap.ephemeral), info), decode(wrap.wrapped)));
         const key = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['encrypt', 'decrypt']);
+        const check = await keyCheck(wrap.conversation, wrap.version, raw);
         raw.fill(0);
 
-        return key;
+        return { key, check };
     } catch {
         return null;
     }
@@ -204,7 +231,19 @@ export async function unwrapChatKey(wrap: Wrap, signerPublic: string, privateKey
 const messageStatement = (conversation: string, sender: string, version: number, id: string) =>
     statement('wcs1-message', conversation, sender, version, id);
 
-export async function encryptMessage(key: CryptoKey, conversation: string, sender: string, version: number, id: string, payload: Payload): Promise<string> {
+const signedStatement = (conversation: string, sender: string, envelope: Envelope) =>
+    statement('wcs1-group-message', conversation, sender, envelope.d!, envelope.v, envelope.u, envelope.i, envelope.c);
+
+export async function messageIsSigned(conversation: string, sender: string, envelope: Envelope, signerPublic: string): Promise<boolean> {
+    return envelope.d !== undefined && envelope.s !== undefined
+        && verify(signerPublic, envelope.s, signedStatement(conversation, sender, envelope));
+}
+
+/** With a signer, as in a group, the envelope also carries its signature. */
+export async function encryptMessage(
+    key: CryptoKey, conversation: string, sender: string, version: number, id: string, payload: Payload,
+    signer?: Pick<LocalDevice, 'uuid' | 'sign'>,
+): Promise<string> {
     // Padded so that the length says little about the text.
     const json = bytes(JSON.stringify(payload));
     const padded = new Uint8Array(Math.ceil((json.length + 1) / 64) * 64).fill(32);
@@ -212,6 +251,10 @@ export async function encryptMessage(key: CryptoKey, conversation: string, sende
     const iv = random(12);
     const cipher = await crypto.subtle.encrypt(gcm(iv, messageStatement(conversation, sender, version, id)), key, padded);
     const envelope: Envelope = { v: version, u: id, i: encode(iv), c: encode(cipher) };
+    if (signer) {
+        envelope.d = signer.uuid;
+        envelope.s = await sign(signer.sign, signedStatement(conversation, sender, envelope));
+    }
 
     return PREFIX + encode(bytes(JSON.stringify(envelope)));
 }
