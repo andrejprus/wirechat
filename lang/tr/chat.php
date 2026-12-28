@@ -919,6 +919,7 @@ return [
     'chat_menu' => [
         'open' => 'Aç',
         'read' => 'Okundu olarak işaretle',
+        'unread' => 'Okunmadı olarak işaretle',
         'info' => 'Bilgi',
         'cancel' => 'İptal',
     ],

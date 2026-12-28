@@ -901,6 +901,7 @@ return [
     'chat_menu' => [
         'open' => '打开',
         'read' => '标为已读',
+        'unread' => '标记为未读',
         'info' => '信息',
         'cancel' => '取消',
     ],

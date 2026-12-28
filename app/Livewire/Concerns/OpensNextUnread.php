@@ -2,12 +2,14 @@
 
 namespace Wirechat\Wirechat\Livewire\Concerns;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Queries\UnreadMessages;
 use Wirechat\Wirechat\Support\Access;
 use Wirechat\Wirechat\Support\Enums\ToastType;
+use Wirechat\Wirechat\Support\MarkedUnread;
 
 /**
  * From an open chat to the next one with unread messages. The server picks it:
@@ -56,7 +58,10 @@ trait OpensNextUnread
         $query->withoutClosedSelfChats()
             ->whereKeyNot($this->conversation->getKey())
             ->listable()
-            ->whereIn($table.'.id', (new UnreadMessages($auth))->forAggregate()->select($messages.'.conversation_id'))
+            ->where(fn (Builder $unread) => $unread
+                ->whereIn($table.'.id', (new UnreadMessages($auth))->forAggregate()->select($messages.'.conversation_id'))
+                ->when($this->panel()->hasUnreadIndicator(), fn (Builder $query) => $query
+                    ->orWhereIn($table.'.id', MarkedUnread::of($auth)->select('conversation_id'))))
             ->withoutDeleted()
             ->withoutBlanks();
 

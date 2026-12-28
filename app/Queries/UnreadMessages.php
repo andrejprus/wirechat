@@ -100,7 +100,22 @@ final readonly class UnreadMessages
     {
         [$count, $bindings] = $this->projection(indicator: false);
 
-        return $this->markers()->selectRaw('coalesce(sum('.$count.'), 0) as aggregate', $bindings)->toBase();
+        $marked = $this->markers()->getQuery()->getGrammar()->wrap(Wirechat::participantModelTable().'.marked_unread_at');
+
+        // SQLite's max() of two values: a marked chat counts as at least one.
+        return $this->markers()->selectRaw('coalesce(sum(max(('.$count.'), '.$marked.' is not null)), 0) as aggregate', $bindings)->toBase();
+    }
+
+    /**
+     * Chats marked as unread that no unread message already counts.
+     *
+     * @return Builder<Participant>
+     */
+    public function markedWithoutMessages(): Builder
+    {
+        return $this->markers()
+            ->whereNotNull('marked_unread_at')
+            ->whereNotIn('conversation_id', $this->forTotal()->select(Wirechat::messageModelTable().'.conversation_id'));
     }
 
     /** @return Builder<Message> The total spans all of the reader's conversations. */

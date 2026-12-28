@@ -7,7 +7,7 @@
             x-on:keydown="walk($event)"
             class="wc-gradient-surface z-50 w-max min-w-52 max-w-[calc(100vw-1rem)] rounded-xl border border-zinc-200 bg-white p-1 wc-shadow-raised dark:border-zinc-700 dark:bg-zinc-900">
             <div x-show="! confirming" class="flex flex-col">
-                @foreach (['open' => 'chat_menu.open', 'read' => 'chat_menu.read', 'search' => 'search.title', 'info' => 'chat_menu.info'] as $action => $label)
+                @foreach (['open' => 'chat_menu.open', 'read' => 'chat_menu.read', 'unread' => 'chat_menu.unread', 'search' => 'search.title', 'info' => 'chat_menu.info'] as $action => $label)
                     {{-- A panel without search says nothing about searching. --}}
                     @continue($action === 'search' && ! $this->panel()->hasMessageSearch())
                     <x-wirechat::chat-menu-item dusk="chat-menu-{{ $action }}" x-show="has('{{ $action }}')" x-on:click="run('{{ $action }}')" :icon="$action">{{ __('wirechat::chat.'.$label) }}</x-wirechat::chat-menu-item>

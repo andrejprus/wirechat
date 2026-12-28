@@ -27,6 +27,16 @@ trait ChatRowActions
         $this->refreshLoadedChats();
     }
 
+    public function markChatUnread(mixed $id): mixed
+    {
+        $chat = $this->chatFor($id, 'unread');
+        $chat->markAsUnread($this->auth);
+        $this->refreshLoadedChats();
+
+        // The open chat would read itself again with the next message.
+        return $this->leaveOpenChat($chat);
+    }
+
     public function muteChat(mixed $id, mixed $duration): void
     {
         abort_unless(in_array($duration, Mute::DURATIONS, true), 422);
@@ -95,13 +105,17 @@ trait ChatRowActions
         $panel = $this->panel();
         // A request that waits for an answer is neither cleared nor deleted.
         $own = ! $chat->isGroup() && ! $chat->hasActiveMessageRequest();
+        $participant = $chat->participant($this->auth);
         // Nothing to mute in a chat with oneself or while a request waits.
-        $member = $chat->isSelf() || ($chat->isPrivate() && $chat->hasActiveMessageRequest()) ? null : $chat->participant($this->auth);
+        $member = $chat->isSelf() || ($chat->isPrivate() && $chat->hasActiveMessageRequest()) ? null : $participant;
         $muted = $member !== null && Mute::active($member->muted_until);
+        $unread = $panel->hasUnreadIndicator()
+            && ($participant?->marked_unread_at !== null || $this->auth->getUnreadCount($chat) > 0);
 
         return array_keys(array_filter([
             'open' => true,
-            'read' => $panel->hasUnreadIndicator() && $this->auth->getUnreadCount($chat) > 0,
+            'read' => $unread,
+            'unread' => $panel->hasUnreadIndicator() && $participant !== null && ! $unread,
             'search' => $panel->hasMessageSearch(),
             'info' => $chat->isGroup() || ! $chat->hasActiveMessageRequest(),
             'mute' => $member !== null && ! $muted,
@@ -122,7 +136,7 @@ trait ChatRowActions
         return $chat;
     }
 
-    /** The chat on screen cannot stay once it was cleared, deleted or left. */
+    /** The chat on screen cannot stay once it was cleared, deleted, left or set to unread. */
     private function leaveOpenChat(Conversation $chat): mixed
     {
         if ((string) $this->selectedConversationId !== (string) $chat->getKey()) {

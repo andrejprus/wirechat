@@ -882,6 +882,7 @@ return [
     'chat_menu' => [
         'open' => 'Atvērt',
         'read' => 'Atzīmēt kā izlasītu',
+        'unread' => 'Atzīmēt kā nelasītu',
         'info' => 'Informācija',
         'cancel' => 'Atcelt',
     ],

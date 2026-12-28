@@ -37,6 +37,7 @@ use Wirechat\Wirechat\Traits\Actor;
  * @property Carbon|null $conversation_deleted_at
  * @property Carbon|null $conversation_read_at
  * @property Carbon|null $muted_until
+ * @property Carbon|null $marked_unread_at
  * @property array<string, mixed>|null $meta
  * @property string|null $deleted_at
  * @property Carbon|null $created_at
@@ -101,12 +102,13 @@ class Participant extends Model
         'conversation_read_at' => 'datetime',
         'last_active_at' => 'datetime',
         'muted_until' => 'datetime',
+        'marked_unread_at' => 'datetime',
         'meta' => 'array',
     ];
 
     /** Nobody's business but the member's own. */
     #[\Override]
-    protected $hidden = ['muted_until'];
+    protected $hidden = ['muted_until', 'marked_unread_at'];
 
     public function __construct(array $attributes = [])
     {

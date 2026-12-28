@@ -901,6 +901,7 @@ return [
     'chat_menu' => [
         'open' => 'Mở',
         'read' => 'Đánh dấu đã đọc',
+        'unread' => 'Đánh dấu là chưa đọc',
         'info' => 'Thông tin',
         'cancel' => 'Hủy',
     ],

@@ -1625,8 +1625,14 @@ class Chat extends Component
 
     public function finalizeConversationState()
     {
+        $marked = $this->authParticipant?->marked_unread_at !== null;
 
         $this->conversation->markAsRead();
+
+        // A widget keeps its list: opening the chat took the mark away there.
+        if ($marked) {
+            $this->refreshConversationList();
+        }
 
         if ($this->authParticipant) {
 

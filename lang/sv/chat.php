@@ -892,6 +892,7 @@ return [
     'chat_menu' => [
         'open' => 'Öppna',
         'read' => 'Markera som läst',
+        'unread' => 'Markera som oläst',
         'info' => 'Info',
         'cancel' => 'Avbryt',
     ],

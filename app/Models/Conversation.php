@@ -657,6 +657,7 @@ class Conversation extends Model
 
             $participant->forceFill([
                 'conversation_read_at' => now(),
+                'marked_unread_at' => null,
                 'last_active_at' => now(),
             ])->save();
 
@@ -1114,11 +1115,24 @@ class Conversation extends Model
         $before = $participant?->conversation_read_at;
 
         // Nothing new since the last read: no writer is waiting for a tick.
-        if ($participant?->update(['conversation_read_at' => now()])
+        if ($participant?->forceFill(['conversation_read_at' => now(), 'marked_unread_at' => null])->save()
             && ($before === null || $this->updated_at === null || $this->updated_at->gte($before))) {
             // An install without the table must still mark as read.
             rescue(fn () => app(MessageReceipts::class)->record($participant, $before));
             MessageDelivery::afterCommit($participant, fn () => app(MessageReceipts::class)->nudgeSenders($user, $before, $this->getKey()));
+        }
+    }
+
+    /**
+     * Show the chat as unread to this member again, until it is opened or marked
+     * as read. The read marker stays, so nobody else sees a difference.
+     */
+    public function markAsUnread(Model|Authenticatable|null $user = null): void
+    {
+        $user ??= auth()->user();
+
+        if ($user !== null) {
+            $this->participant($user)?->forceFill(['marked_unread_at' => now()])->save();
         }
     }
 
@@ -1241,6 +1255,7 @@ class Conversation extends Model
 
     /**
      * Get the total unread message count across all conversations for the specified user.
+     * A chat marked as unread that has no unread message counts as one.
      */
     public static function getTotalUnreadCountFor(Model|Authenticatable $user): int
     {
@@ -1248,7 +1263,7 @@ class Conversation extends Model
 
         return self::usesStandardUnreadQueries()
             ? (int) $messages->forTotalCount()->value('aggregate')
-            : (int) $messages->forTotal()->count();
+            : (int) $messages->forTotal()->count() + $messages->markedWithoutMessages()->count();
     }
 
     /**
@@ -1370,7 +1385,7 @@ class Conversation extends Model
         abort_unless($user->belongsToConversation($this), 403, __('wirechat::errors.user_not_in_conversation'));
 
         // Update the participant's `conversation_cleared_at` to the current timestamp
-        $this->participant($user)->update(['conversation_cleared_at' => now()]);
+        $this->participant($user)->forceFill(['conversation_cleared_at' => now(), 'marked_unread_at' => null])->save();
     }
 
     /**

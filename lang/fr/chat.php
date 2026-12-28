@@ -910,6 +910,7 @@ return [
     'chat_menu' => [
         'open' => 'Ouvrir',
         'read' => 'Marquer comme lu',
+        'unread' => 'Marquer comme non lu',
         'info' => 'Infos',
         'cancel' => 'Annuler',
     ],

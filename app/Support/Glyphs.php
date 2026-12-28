@@ -75,6 +75,7 @@ class Glyphs
     /** Names of actions and result kinds that share an icon. */
     private const ALIASES = [
         'read' => 'select',
+        'unread' => 'chat',
         'files' => 'file',
         'links' => 'link',
         'mute' => 'bell-off',

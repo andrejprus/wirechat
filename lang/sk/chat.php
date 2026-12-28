@@ -882,6 +882,7 @@ return [
     'chat_menu' => [
         'open' => 'Otvoriť',
         'read' => 'Označiť ako prečítané',
+        'unread' => 'Označiť ako neprečítané',
         'info' => 'Informácie',
         'cancel' => 'Zrušiť',
     ],

@@ -901,6 +901,7 @@ return [
     'chat_menu' => [
         'open' => 'Buka',
         'read' => 'Tandai sudah dibaca',
+        'unread' => 'Tandai belum dibaca',
         'info' => 'Info',
         'cancel' => 'Batal',
     ],

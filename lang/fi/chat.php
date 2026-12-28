@@ -892,6 +892,7 @@ return [
     'chat_menu' => [
         'open' => 'Avaa',
         'read' => 'Merkitse luetuksi',
+        'unread' => 'Merkitse lukemattomaksi',
         'info' => 'Tiedot',
         'cancel' => 'Peruuta',
     ],

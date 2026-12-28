@@ -933,6 +933,7 @@ return [
     'chat_menu' => [
         'open' => 'Atidaryti',
         'read' => 'Pažymėti kaip skaitytą',
+        'unread' => 'Žymėti kaip neskaitytą',
         'info' => 'Informacija',
         'cancel' => 'Atšaukti',
     ],

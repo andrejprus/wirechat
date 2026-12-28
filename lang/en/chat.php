@@ -933,6 +933,7 @@ return [
     'chat_menu' => [
         'open' => 'Open',
         'read' => 'Mark as read',
+        'unread' => 'Mark as unread',
         'info' => 'Info',
         'cancel' => 'Cancel',
     ],

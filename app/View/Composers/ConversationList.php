@@ -57,6 +57,7 @@ class ConversationList extends Composer
                 $group ? $group->name : $receiver?->wirechat_name,
                 $group ? $group->coverImageUrl('small', $panel) : $receiver?->wirechat_avatar_url,
                 Mute::active($chat->getAttribute('viewer_muted_until')),
+                $chat->getAttribute('viewer_marked_unread_at') !== null,
                 $message?->getKey(), $message?->body, $message?->isAttachment(), $message?->belongsToAuth(),
                 $labels[$chat->getKey()] ?? null,
                 $group ? $message?->sendable?->wirechat_name : null, $message ? self::previewTime($message->created_at) : null,
@@ -113,7 +114,8 @@ class ConversationList extends Composer
             $lastMessage = $conversation->lastMessage;
 
             $count = $enabled && $type === UnreadIndicatorType::Count ? (int) $conversation->getAttribute('unread_messages_count') : null;
-            $hasUnread = $count !== null ? $count > 0 : $enabled && (bool) $conversation->getAttribute('has_unread_messages');
+            $marked = $enabled && $conversation->getAttribute('viewer_marked_unread_at') !== null;
+            $hasUnread = $marked || ($count !== null ? $count > 0 : $enabled && (bool) $conversation->getAttribute('has_unread_messages'));
             $chatRoute = $panel->chatRouteIfRegistered($conversation->id);
 
             $rows[] = [
@@ -135,13 +137,14 @@ class ConversationList extends Composer
                     ? MessageReceipts::state($marks[(string) $conversation->getKey()] ?? null, $lastMessage->created_at)
                     : null,
                 'unreadIndicatorType' => $type,
-                'showsUnreadCount' => $type === UnreadIndicatorType::Count,
+                // A marked chat with nothing new has no number to show, only the dot.
+                'showsUnreadCount' => $type === UnreadIndicatorType::Count && ! ($marked && $count === 0),
                 'previewTime' => self::previewTime($lastMessage?->created_at),
                 'unreadIndicatorCount' => $count,
                 'hasUnreadMessages' => $hasUnread,
-                'unreadIndicatorKey' => $count ?? (int) $hasUnread,
+                'unreadIndicatorKey' => $count ?: (int) $hasUnread,
                 'showUnreadStatus' => $enabled
-                    && $lastMessage != null
+                    && ($lastMessage != null || $marked)
                     && $hasUnread
                     && ($data['selectedConversationId'] ?? null) != $conversation->id,
                 'chatRoute' => $chatRoute,

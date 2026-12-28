@@ -5,6 +5,7 @@ interface ChatMenuWire {
     selectedConversationId: Id | null;
     chatMenu(id: string): Promise<{ actions: string[] } | null>;
     markChatRead(id: string): Promise<void>;
+    markChatUnread(id: string): Promise<void>;
     muteChat(id: string, duration: string): Promise<void>;
     unmuteChat(id: string): Promise<void>;
     clearChat(id: string): Promise<void>;
@@ -202,12 +203,13 @@ export function wirechatChatMenu() {
         async run(action: string, duration = '') {
             const id = this.chat;
             if (id === null || this.busy) return;
-            this.close(action === 'read' || action === 'mute' || action === 'unmute');
+            this.close(action === 'read' || action === 'unread' || action === 'mute' || action === 'unmute');
             if (action === 'open') return this.openChat(id);
             if (action === 'search' || action === 'info') return this.inChat(id, action);
             this.busy = true;
             try {
                 if (action === 'read') await this.$wire.markChatRead(id);
+                if (action === 'unread') await this.$wire.markChatUnread(id);
                 if (action === 'mute') await this.$wire.muteChat(id, duration);
                 if (action === 'unmute') await this.$wire.unmuteChat(id);
                 if (action === 'clear') await this.$wire.clearChat(id);

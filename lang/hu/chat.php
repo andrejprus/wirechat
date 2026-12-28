@@ -882,6 +882,7 @@ return [
     'chat_menu' => [
         'open' => 'Megnyitás',
         'read' => 'Megjelölés olvasottként',
+        'unread' => 'Megjelölés olvasatlanként',
         'info' => 'Információ',
         'cancel' => 'Mégse',
     ],
