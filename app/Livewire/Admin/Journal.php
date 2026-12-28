@@ -19,7 +19,7 @@ class Journal extends Component
 {
     use AuthorizesAdministrator, FiltersByDate, PagesResults;
 
-    public const array ACTIONS = ['user_blocked', 'user_unblocked', 'user_restricted', 'user_unrestricted', 'group_deleted', 'group_blocked', 'group_unblocked', 'appeal_decided', 'user_edited', 'user_verified', 'reset_sent', 'verification_sent', 'account_deactivate', 'account_anonymise', 'account_delete', 'account_restored', 'account_purged', 'request_answered'];
+    public const array ACTIONS = ['user_blocked', 'user_unblocked', 'user_restricted', 'user_unrestricted', 'group_deleted', 'group_removed', 'group_restored', 'group_blocked', 'group_unblocked', 'appeal_decided', 'user_edited', 'user_verified', 'reset_sent', 'verification_sent', 'account_deactivate', 'account_anonymise', 'account_delete', 'account_restored', 'account_purged', 'request_answered'];
 
     #[FlatInput]
     public string $action = '';
@@ -33,7 +33,7 @@ class Journal extends Component
     {
         $this->administrator();
 
-        $columns = ['number', 'time', 'actor', 'action', 'subject', 'number_of_subject', 'reason', 'before', 'after', 'ip', 'device'];
+        $columns = ['number', 'time', 'actor', 'action', 'subject', 'number_of_subject', 'reason', 'before', 'after', 'ip', 'device', 'result'];
 
         return Csv::download(
             'journal-'.now()->format('Y-m-d').'.csv',
@@ -41,7 +41,7 @@ class Journal extends Component
             $this->entries()->lazy()->map(fn (JournalEntry $entry): array => [
                 $entry->id, $entry->created_at->toIso8601String(), $entry->actor_label, $this->actionLabel($entry->action),
                 $entry->subject_label, $entry->subject_id, $this->reasonLabel($entry->reason_code),
-                $this->values($entry->before), $this->values($entry->after), $entry->ip, $entry->device,
+                $this->values($entry->before), $this->values($entry->after), $entry->ip, $entry->device, $this->resultLabel($entry->result),
             ]),
         );
     }
@@ -71,6 +71,8 @@ class Journal extends Component
                 'before' => $this->values($entry->before),
                 'after' => $this->values($entry->after),
                 'origin' => trim($entry->ip.' · '.$entry->device, ' ·'),
+                'result' => $this->resultLabel($entry->result),
+                'refused' => $entry->result !== 'success',
             ])->all(),
         ]);
     }
@@ -88,6 +90,11 @@ class Journal extends Component
                 Like::orWhereContains($match, 'ip', $needle);
             }))
             ->latest('id');
+    }
+
+    private function resultLabel(string $result): string
+    {
+        return __('account::journal.results.'.($result === 'success' ? 'success' : 'refused'));
     }
 
     private function actionLabel(string $action): string

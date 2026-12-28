@@ -76,6 +76,12 @@ class Enforcement
         abort_if($conversationId !== null && $this->groupState($conversationId) !== null, 403, __('account::restrictions.group_frozen'));
     }
 
+    /** Nobody joins a closed group, whichever way they try. */
+    public function refuseClosed(int $conversationId): void
+    {
+        abort_if($this->groupState($conversationId) === 'closed', 403, __('account::restrictions.group_frozen'));
+    }
+
     /** @return list<int> The conversations of the groups that open to nobody. */
     public function closedConversations(): array
     {

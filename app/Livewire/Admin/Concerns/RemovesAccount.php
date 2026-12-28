@@ -56,7 +56,7 @@ trait RemovesAccount
     {
         $administrator = $this->administrator('users.remove');
         $user = User::query()->findOrFail($this->removingId);
-        abort_if($user->is($administrator) || $user->mayAdminister(), 403);
+        abort_if($user->is($administrator) || $user->isStaff(), 403);
 
         $confirmed = $this->confirmed($administrator, 'account_'.(in_array($this->variant, AccountRemoval::VARIANTS, true) ? $this->variant : 'deactivate'), [
             'variant' => ['required', Rule::in(AccountRemoval::VARIANTS)],

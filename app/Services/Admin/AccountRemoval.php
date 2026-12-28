@@ -60,7 +60,7 @@ class AccountRemoval
     public function start(User $administrator, User $user, string $variant, string $reason, ?string $comment, array $options, bool $notify): Removal
     {
         abort_unless(in_array($variant, self::VARIANTS, true), 422);
-        abort_if($user->is($administrator) || $user->mayAdminister(), 403);
+        abort_if($user->is($administrator) || $user->isStaff(), 403);
         abort_if(Removal::query()->scopes(['open'])->where('kind', 'user')->where('subject_id', $user->getKey())->exists(), 409);
 
         // Full deletion leaves nothing behind.
@@ -132,7 +132,7 @@ class AccountRemoval
         $options = $removal->options ?? [];
 
         // An administrator's account is never removed, however it got into the bin.
-        abort_if($user?->isAdministrator() === true, 403);
+        abort_if($user?->isStaff() === true, 403);
 
         DB::transaction(function () use ($removal, $administrator, $user, $options): void {
             if ($user !== null) {

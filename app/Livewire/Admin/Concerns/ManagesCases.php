@@ -283,7 +283,7 @@ trait ManagesCases
             'email' => $isUser ? $subject->email : null,
             'isUser' => $isUser,
             'zone' => $zone,
-            'restrictable' => ! $isUser || (! $subject->is($administrator) && ! $subject->isAdministrator()),
+            'restrictable' => ! $isUser || (! $subject->is($administrator) && ! $subject->isStaff()),
             'types' => $this->caseTypes(),
             'selected' => $type,
             'timed' => in_array($type, Restriction::TIMED, true),

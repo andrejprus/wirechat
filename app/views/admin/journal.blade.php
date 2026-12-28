@@ -21,6 +21,9 @@
                     <span class="text-zinc-500 dark:text-zinc-400">{{ $entry['time'] }}</span>
                 </p>
                 <p dir="auto">{{ $entry['actor'] }}</p>
+                <p @class(['flex items-center gap-1', 'text-red-600 dark:text-red-400' => $entry['refused']])>
+                    <x-wirechat::glyph :name="$entry['refused'] ? 'ban' : 'check'" />{{ $entry['result'] }}
+                </p>
                 @if ($entry['subject'])
                     <p dir="auto">{{ __('account::moderation.columns.subject') }}: {{ $entry['subject'] }} (#{{ $entry['subjectId'] }})</p>
                 @endif

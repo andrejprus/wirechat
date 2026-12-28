@@ -5,10 +5,12 @@
             <h2 class="font-semibold wrap-anywhere" dir="auto">{{ $group['name'] }}</h2>
             <p class="text-sm text-zinc-500 dark:text-zinc-400">{{ __('account::admin.groups.members_count', ['count' => $group['members']]) }}</p>
         </div>
-        <x-wirechat::button size="sm" class="!text-red-700 dark:!text-red-400" wire:click="delete({{ $group['id'] }})" wire:loading.attr="disabled"
-            wire:confirm="{{ __('account::admin.groups.confirm_delete', ['name' => $group['name']]) }}">
+        <x-wirechat::button size="sm" icon="trash" class="!text-red-700 dark:!text-red-400" wire:click="askRemove({{ $group['id'] }})" wire:loading.attr="disabled">
             {{ __('account::admin.groups.delete') }}
         </x-wirechat::button>
+        @if ($this->removingId === $group['id'])
+            @include('app::admin.remove-group')
+        @endif
     </div>
 
     <ul class="flex flex-col divide-y divide-zinc-200 dark:divide-zinc-700">

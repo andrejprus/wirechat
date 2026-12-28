@@ -3,23 +3,30 @@
 namespace App\Livewire\Admin;
 
 use App\Livewire\Admin\Concerns\AuthorizesAdministrator;
+use App\Livewire\Admin\Concerns\ConfirmsAction;
 use App\Livewire\Admin\Concerns\ManagesCases;
 use App\Livewire\Admin\Concerns\PagesResults;
 use App\Models\User;
+use App\Moderation\Reasons;
+use App\Moderation\Removal;
 use App\Moderation\Restriction;
 use App\Services\Admin\GroupRemoval;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
 use Wirechat\Wirechat\Facades\Wirechat;
+use Wirechat\Wirechat\Livewire\Attributes\FlatInput;
 use Wirechat\Wirechat\Models\Group;
 use Wirechat\Wirechat\Models\Participant;
 
 class Groups extends Component
 {
-    use AuthorizesAdministrator, ManagesCases, PagesResults;
+    use AuthorizesAdministrator, ConfirmsAction, ManagesCases, PagesResults {
+        ConfirmsAction::confirmPassword insteadof ManagesCases;
+    }
 
     /** The group whose members are shown. */
     #[Locked]
@@ -27,6 +34,16 @@ class Groups extends Component
 
     #[Locked]
     public bool $deleted = false;
+
+    /** The group about to be removed, waiting for its confirmation. */
+    #[Locked]
+    public ?int $removingId = null;
+
+    #[FlatInput]
+    public string $confirmName = '';
+
+    #[FlatInput]
+    public bool $notifyMembers = false;
 
     public function show(mixed $id): void
     {
@@ -45,12 +62,44 @@ class Groups extends Component
         $this->page = 1;
     }
 
-    public function delete(mixed $id, GroupRemoval $removal): void
+    public function askRemove(mixed $id): void
     {
-        $removal->delete($this->administrator('groups.remove'), $this->group($this->recordId($id)));
+        $this->administrator('groups.remove');
+        $this->removingId = (int) $this->group($this->recordId($id))->getKey();
+        $this->deleted = false;
+        $this->confirmName = '';
+        $this->notifyMembers = false;
+        $this->resetConfirmation();
+    }
 
+    public function cancelRemove(): void
+    {
+        $this->administrator();
+        $this->removingId = null;
+        $this->resetConfirmation();
+    }
+
+    public function remove(GroupRemoval $removal): void
+    {
+        $administrator = $this->administrator('groups.remove');
+        $group = $this->group((int) $this->removingId);
+
+        if (trim($this->confirmName) !== $this->title($group)) {
+            throw ValidationException::withMessages(['confirmName' => __('account::groups.removal.wrong_name')]);
+        }
+
+        ['reason' => $reason, 'comment' => $comment] = $this->confirmed($administrator, 'group_removed');
+        $removal->start($administrator, $group, $reason, $comment, $this->notifyMembers);
+
+        $this->removingId = null;
         $this->groupId = null;
         $this->deleted = true;
+        $this->resetConfirmation();
+    }
+
+    private function title(Group $group): string
+    {
+        return trim((string) $group->name) !== '' ? trim((string) $group->name) : __('account::admin.groups.unnamed');
     }
 
     protected function caseSubject(int $id): User|Group|null
@@ -110,6 +159,7 @@ class Groups extends Component
 
         return view('app::admin.groups', [
             'pager' => $pager,
+            'reasons' => $this->removingId === null ? [] : Reasons::grouped(''),
             'groups' => $groups->map(fn (Group $group): array => $this->row($group, (int) ($counts[$group->conversation_id] ?? 0)))->all(),
         ]);
     }
@@ -126,6 +176,7 @@ class Groups extends Component
 
         return view('app::admin.members', [
             'pager' => $pager,
+            'reasons' => $this->removingId === null ? [] : Reasons::grouped(''),
             'group' => $this->row($group, $total),
             'members' => $members->map(function (Participant $participant): array {
                 // Null once the account is gone.
@@ -146,7 +197,7 @@ class Groups extends Component
     {
         return [
             'id' => $group->getKey(),
-            'name' => filled($group->name) ? (string) $group->name : __('account::admin.groups.unnamed'),
+            'name' => $this->title($group),
             'members' => $members,
             'created' => $group->created_at?->isoFormat('LL'),
         ];
@@ -155,7 +206,8 @@ class Groups extends Component
     /** @return Builder<Group> */
     private function groups(): Builder
     {
-        return Wirechat::groupModelClass()::query()->whereHas('conversation');
+        // What waits in the bin is managed there only.
+        return Wirechat::groupModelClass()::query()->whereHas('conversation')->whereKeyNot(Removal::held('group'));
     }
 
     private function group(int $id): Group

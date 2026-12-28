@@ -80,6 +80,10 @@ class ModerationServiceProvider extends ServiceProvider
         $this->on('creating', Wirechat::participantModelClass(), static function (Participant $member) use ($refuse): void {
             $actor = Auth::user();
 
+            if ($member->conversation->type === ConversationType::GROUP) {
+                app(Enforcement::class)->refuseClosed((int) $member->conversation_id);
+            }
+
             if ($actor !== null && (string) $member->participantable_id !== (string) $actor->getAuthIdentifier()
                 && $member->conversation->type === ConversationType::GROUP) {
                 $refuse('invitations');

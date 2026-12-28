@@ -6,7 +6,7 @@
         @forelse ($removals as $removal)
             <li wire:key="removal-{{ $removal['id'] }}" class="flex flex-col gap-2 py-3">
                 <p class="font-medium" dir="auto">{{ $removal['label'] }}</p>
-                <p>{{ __('account::removal.variants.'.$removal['variant']) }} · {{ $removal['reason'] }}</p>
+                <p>{{ $removal['kind'] === 'group' ? __('account::admin.nav.groups') : __('account::removal.variants.'.$removal['variant']) }} · {{ $removal['reason'] }}</p>
                 @if ($removal['comment'])
                     <p dir="auto">{{ $removal['comment'] }}</p>
                 @endif
@@ -22,7 +22,7 @@
                 </div>
                 @if ($this->purgingId === $removal['id'])
                     <form wire:submit="purge" class="flex flex-col gap-3 rounded-xl border border-zinc-200 p-3 dark:border-zinc-700">
-                        <p>{{ __('account::removal.happens.'.$removal['variant']) }}</p>
+                        <p>{{ $removal['kind'] === 'group' ? __('account::groups.removal.happens') : __('account::removal.happens.'.$removal['variant']) }}</p>
                         @include('app::admin.confirm')
                         <div class="flex gap-2">
                             <x-wirechat::button type="submit" size="sm" class="!text-red-700 dark:!text-red-400" wire:loading.attr="disabled"

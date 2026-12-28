@@ -1,6 +1,6 @@
 <div class="flex flex-col gap-3">
     @if ($this->deleted)
-        <p role="status" class="rounded-lg bg-zinc-100 p-3 text-sm dark:bg-zinc-800">{{ __('account::admin.groups.deleted') }}</p>
+        <p role="status" class="rounded-lg bg-zinc-100 p-3 text-sm dark:bg-zinc-800">{{ __('account::groups.removal.done') }}</p>
     @endif
 
     @include('app::admin.search', ['label' => __('account::admin.groups.search')])
@@ -18,10 +18,12 @@
                 <x-wirechat::button size="sm" wire:click="manage({{ $group['id'] }})" wire:loading.attr="disabled">
                     {{ __('account::restrictions.manage') }}
                 </x-wirechat::button>
-                <x-wirechat::button size="sm" class="!text-red-700 dark:!text-red-400" wire:click="delete({{ $group['id'] }})" wire:loading.attr="disabled"
-                    wire:confirm="{{ __('account::admin.groups.confirm_delete', ['name' => $group['name']]) }}">
+                <x-wirechat::button size="sm" icon="trash" class="!text-red-700 dark:!text-red-400" wire:click="askRemove({{ $group['id'] }})" wire:loading.attr="disabled">
                     {{ __('account::admin.groups.delete') }}
                 </x-wirechat::button>
+                @if ($this->removingId === $group['id'])
+                    @include('app::admin.remove-group')
+                @endif
             </li>
         @empty
             <li class="py-8 text-center text-sm text-zinc-500 dark:text-zinc-400">{{ __('account::admin.empty') }}</li>

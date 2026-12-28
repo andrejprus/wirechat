@@ -22,7 +22,7 @@ class Restrictions
      */
     public function restrict(User $administrator, User|Group $subject, array $case, bool $notify = false, array $bans = []): Restriction
     {
-        abort_if($subject instanceof User && ($subject->is($administrator) || $subject->isAdministrator()), 403);
+        abort_if($subject instanceof User && ($subject->is($administrator) || $subject->isStaff()), 403);
 
         $restriction = DB::transaction(function () use ($administrator, $subject, $case, $bans): Restriction {
             $replaced = $this->unfinished($subject)->whereIn('type', Restriction::replacedBy($case['type']))->latest('id')->first();

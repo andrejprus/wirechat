@@ -12,6 +12,7 @@ use App\Moderation\Reasons;
 use App\Moderation\Removal;
 use App\Moderation\ViewerZone;
 use App\Services\Admin\AccountRemoval;
+use App\Services\Admin\GroupRemoval;
 use Illuminate\Support\Carbon;
 use Illuminate\View\View;
 use Livewire\Attributes\Locked;
@@ -26,16 +27,18 @@ class Bin extends Component
     #[Locked]
     public ?int $purgingId = null;
 
-    public function restore(mixed $id, AccountRemoval $accounts): void
+    public function restore(mixed $id, AccountRemoval $accounts, GroupRemoval $groups): void
     {
-        $administrator = $this->administrator('users.remove');
-        $accounts->restore($administrator, Removal::query()->findOrFail($this->recordId($id)));
+        $removal = Removal::query()->scopes(['open'])->findOrFail($this->recordId($id));
+        $administrator = $this->administrator($this->rightFor($removal));
+        $removal->kind === 'group' ? $groups->restore($administrator, $removal) : $accounts->restore($administrator, $removal);
     }
 
     public function askPurge(mixed $id): void
     {
-        $this->administrator('users.remove');
-        $this->purgingId = (int) $this->recordId($id);
+        $removal = Removal::query()->scopes(['open'])->findOrFail($this->recordId($id));
+        $this->administrator($this->rightFor($removal));
+        $this->purgingId = (int) $removal->getKey();
         $this->resetConfirmation();
     }
 
@@ -46,15 +49,24 @@ class Bin extends Component
         $this->resetConfirmation();
     }
 
-    public function purge(AccountRemoval $accounts): void
+    public function purge(AccountRemoval $accounts, GroupRemoval $groups): void
     {
-        $administrator = $this->administrator('users.remove');
         $removal = Removal::query()->scopes(['open'])->findOrFail($this->purgingId);
         abort_if($removal->variant === 'deactivate', 422);
-        $this->confirmed($administrator, 'account_purged');
-        $accounts->purge($removal, $administrator);
+        $administrator = $this->administrator($this->rightFor($removal));
+        ['reason' => $reason] = $this->confirmed($administrator, $removal->kind === 'group' ? 'group_deleted' : 'account_purged');
+
+        $removal->kind === 'group'
+            ? $groups->purge($removal, $administrator, $reason)
+            : $accounts->purge($removal, $administrator);
+
         $this->purgingId = null;
         $this->resetConfirmation();
+    }
+
+    private function rightFor(Removal $removal): string
+    {
+        return $removal->kind === 'group' ? 'groups.remove' : 'users.remove';
     }
 
     public function answer(mixed $id, mixed $status, Journal $journal): void

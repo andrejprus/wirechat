@@ -207,7 +207,7 @@ trait ShowsUserCard
 
         return view('app::admin.user', [
             'id' => $user->getKey(),
-            'removable' => ! $user->mayAdminister() && ! $user->isAdministrator() && $this->administrator()->canAdminister('users.remove')
+            'removable' => ! $user->isStaff() && $this->administrator()->canAdminister('users.remove')
                 && ! in_array((int) $user->getKey(), Removal::held('user'), true),
             'email' => $user->email,
             'name' => $user->name,

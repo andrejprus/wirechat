@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Admin\RoleAssignment;
 use App\Moderation\Restrictable;
 use App\Services\Account\Nicknames;
 use App\Services\Account\ProfileDetails;
@@ -58,6 +59,7 @@ class User extends Authenticatable implements MustVerifyEmail, WirechatUser
         'email',
         'password',
         'remember_token',
+        'is_staff',
     ];
 
     /**
@@ -188,19 +190,46 @@ class User extends Authenticatable implements MustVerifyEmail, WirechatUser
     /** Who may use the pages under /admin. */
     public function mayAdminister(): bool
     {
-        return $this->hasVerifiedEmail() && ! $this->isBlocked() && $this->isAdministrator();
+        return $this->hasVerifiedEmail() && ! $this->isBlocked()
+            && ($this->isAdministrator() || $this->staffAbilities() !== []);
     }
 
     /** Whether the administration lets this account do one kind of thing (see Abilities). */
     public function canAdminister(string $ability): bool
     {
-        return $this->mayAdminister();
+        return $this->mayAdminister() && ($this->isAdministrator() || in_array($ability, $this->staffAbilities(), true));
+    }
+
+    /** An administrator or the holder of a role: neither can be restricted or removed. */
+    public function isStaff(): bool
+    {
+        return $this->isAdministrator() || $this->staffAbilities() !== [];
+    }
+
+    /** @return list<string> What the roles held now allow. No query for an account without a role. */
+    public function staffAbilities(): array
+    {
+        if (! ($this->getAttributes()['is_staff'] ?? false)) {
+            return [];
+        }
+
+        return once(fn (): array => RoleAssignment::query()->scopes(['current'])->where('user_id', $this->getKey())->with('role')->get()
+            ->flatMap(static fn (RoleAssignment $held): array => $held->role->abilities ?? [])->unique()->values()->all());
     }
 
     /** What the journal calls the person who acted. */
     public function adminRole(): ?string
     {
-        return $this->isAdministrator() ? 'owner' : null;
+        if ($this->isAdministrator()) {
+            return 'owner';
+        }
+
+        $held = $this->staffAbilities() === [] ? null
+            : RoleAssignment::query()->scopes(['current'])->where('user_id', $this->getKey())->with('role')->oldest('id')->first();
+
+        $role = $held?->role;
+
+        return $role === null ? null : ($role->key ?? $role->name);
     }
 
     /** Listed in ADMIN_EMAILS (config/admin.php). */
