@@ -11,7 +11,7 @@
         x-on:close.stop="closeDialog(true)"
         x-on:keydown.escape.stop="closeOnEscapeKey()"
         x-show="show"
-        x-bind:data-wc-settings-window="show && settingsWindow ? '' : null"
+        x-bind:data-wc-settings-window="settingsWindow && (show || previousDrawerComponent) ? '' : null"
         x-bind:aria-modal="show && settingsWindow ? 'true' : null"
         x-trap.inert.noscroll.noautofocus.noreturn="show && settingsWindow"
         {{-- WebKit does not focus a clicked button. Keep Enter on a search result anchored to the search field. --}}
@@ -44,6 +44,7 @@
                         data-wc-pane="{{ $id }}"
                         x-bind:data-wc-entering="transitioningDrawerComponent && activeDrawerComponent === @js($id) ? '' : null"
                         x-bind:data-wc-leaving="previousDrawerComponent === @js($id) ? '' : null"
+                        x-bind:data-wc-closing="!show && previousDrawerComponent === @js($id) ? '' : null"
                         class="absolute inset-0 h-full w-full"
                         x-ref="{{ $id }}"
                         wire:key="chat-list-drawer-{{ $id }}"

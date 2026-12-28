@@ -1054,7 +1054,8 @@ $stack: '[data-wc-settings-window] :is(#chatsdrawer-container, [id^="chatsdrawer
 $list-width: var(--wc-settings-list-width, 20rem);
 // The profile form as the section on show of a stack. Not wrapped in :has(): it cannot be nested.
 // While it fades in, the window keeps the layout of the page beneath.
-$profile-on-show: '> div:not([inert], [data-wc-entering]) [data-wc-settings-form]';
+// It keeps that layout while the window closes, although it is inert by then.
+$profile-on-show: '> div:not([inert]:not([data-wc-closing]), [data-wc-entering]) [data-wc-settings-form]';
 
 /* Only the full-page settings stack covers the viewport. Other drawers stay in the list. */
 #{$window} {
@@ -1146,7 +1147,7 @@ $profile-on-show: '> div:not([inert], [data-wc-entering]) [data-wc-settings-form
 
     /* The list comes back beside a section as the profile form leaves. */
     @include on('motion') {
-        #{$stack}:has(> [data-wc-leaving] [data-wc-settings-form]) > div:first-child > * {
+        #{$stack}:has(> [data-wc-leaving]:not([data-wc-closing]) [data-wc-settings-form]) > div:first-child > * {
             animation: wc-fade var(--wc-fade) ease-out;
         }
     }

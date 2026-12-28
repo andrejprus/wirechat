@@ -350,12 +350,16 @@ function dialog(closedEvent: 'wireChatModalClosed' | 'chatDrawerClosed' | 'chats
         },
         hide() {
             const shown = this.activeId;
+            const list = settings ? this.settingsList() : null;
+            // A list in view beside the section leaves with the window, not ahead of it.
+            const beside = list && this.$refs[list]?.offsetWidth ? list : '';
             this.cancelPending();
             dropLayers();
             this.show = false;
             this.activeId = '';
             // The page stays in its window while that fades out.
             this.previousDrawerComponent = shown;
+            this.closingList = beside;
             this.drawerComponentTransitionTimeout = setTimeout(() => this.stopTransition(), FADE_TIME);
             this.titleId = null;
             this.returnFocus = {};
@@ -375,6 +379,7 @@ function dialog(closedEvent: 'wireChatModalClosed' | 'chatDrawerClosed' | 'chats
         // Drawer navigation and transitions.
         showActiveComponent: true,
         previousDrawerComponent: '',
+        closingList: '',
         transitioningDrawerComponent: false,
         drawerComponentTransitionTimeout: undefined as number | undefined,
 
@@ -396,6 +401,7 @@ function dialog(closedEvent: 'wireChatModalClosed' | 'chatDrawerClosed' | 'chats
         stopTransition() {
             clearTimeout(this.drawerComponentTransitionTimeout);
             this.previousDrawerComponent = '';
+            this.closingList = '';
             this.transitioningDrawerComponent = false;
         },
         /** The incoming page fades in over the outgoing one, which stays until then. */
@@ -408,7 +414,7 @@ function dialog(closedEvent: 'wireChatModalClosed' | 'chatDrawerClosed' | 'chats
             this.drawerComponentTransitionTimeout = setTimeout(() => this.stopTransition(), FADE_TIME);
         },
         shouldShowDrawerComponent(id: string) {
-            return this.activeDrawerComponent === id || this.previousDrawerComponent === id;
+            return [this.activeDrawerComponent, this.previousDrawerComponent, this.closingList].includes(id);
         },
         /** Beside the chosen section, the list of a wide settings window stays usable. */
         drawerComponentIsInert(id: string): boolean {
