@@ -44,10 +44,10 @@ class UserDirectory
             }));
 
         match ($value('status')) {
-            'active' => $query->whereNotNull('email_verified_at')->whereNotIn('users.id', $cases(null)),
+            'active' => $query->scopes(['verified'])->whereNotIn('users.id', $cases(null)),
             'blocked' => $query->whereIn('users.id', $cases(true)),
             'limited' => $query->whereIn('users.id', $cases(false)),
-            'unverified' => $query->whereNull('email_verified_at'),
+            'unverified' => $query->scopes(['unverified']),
             'binned' => $query->whereIn('users.id', Removal::held('user')),
             default => null,
         };
@@ -55,7 +55,7 @@ class UserDirectory
         $role = $value('role');
         $query->when($role === 'owner', static fn (Builder $users) => $users->whereIn('email', (array) config('admin.emails', [])))
             ->when(ctype_digit($role), static fn (Builder $users) => $users->whereIn('users.id', RoleAssignment::query()->scopes(['current'])->where('role_id', (int) $role)->select('user_id')))
-            ->when($value('verified') !== '', static fn (Builder $users) => $value('verified') === 'yes' ? $users->whereNotNull('email_verified_at') : $users->whereNull('email_verified_at'))
+            ->when($value('verified') !== '', static fn (Builder $users) => $users->scopes([$value('verified') === 'yes' ? 'verified' : 'unverified']))
             ->when($profiles && $value('country') !== '', static fn (Builder $users) => $users->whereHas('profile', static fn (Builder $profile) => $profile->where('country_code', $value('country'))))
             ->when($profiles && $value('language') !== '', static fn (Builder $users) => $users->whereHas('profile', static fn (Builder $profile) => $profile->where('locale', $value('language'))))
             ->when($value('from') !== '', static fn (Builder $users) => $users->where('users.created_at', '>=', $value('from').' 00:00:00'))

@@ -16,7 +16,7 @@
                 <p class="mt-1 whitespace-pre-line" dir="auto">{{ $announcement['body'] }}</p>
                 <form method="POST" action="{{ route('announcements.read', $announcement['id']) }}" class="mt-2 flex justify-end">
                     @csrf
-                    <x-wirechat::button variant="plain" type="submit" class="rounded-lg px-3 py-1.5 font-medium underline">
+                    <x-wirechat::button variant="plain" type="submit" icon="check" class="inline-flex items-center gap-1 rounded-lg px-3 py-1.5 font-medium underline">
                         {{ __($announcement['confirm'] ? 'account::announcements.confirm' : 'account::announcements.close') }}
                     </x-wirechat::button>
                 </form>

@@ -211,7 +211,7 @@ class Roles extends Component
     private function lastFullAdministrator(int $role, int $user): bool
     {
         return ! User::query()->whereIn(DB::raw('lower(email)'), array_map(mb_strtolower(...), (array) config('admin.emails')))->exists()
-            && RoleAssignment::query()->where('role_id', $role)->where('user_id', '!=', $user)->whereNull('expires_at')->doesntExist();
+            && RoleAssignment::query()->where('role_id', $role)->where('user_id', '!=', $user)->scopes(['permanent'])->doesntExist();
     }
 
     /** @param array<int, string> $abilities */

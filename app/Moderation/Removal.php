@@ -50,7 +50,13 @@ class Removal extends Model
     public static function held(string $kind): array
     {
         return self::available()
-            ? self::query()->scopes(['open'])->where('kind', $kind)->pluck('subject_id')->map(static fn (mixed $id): int => (int) $id)->all()
+            ? self::query()->scopes(['open', 'ofKind' => [$kind]])->pluck('subject_id')->map(static fn (mixed $id): int => (int) $id)->all()
             : [];
+    }
+
+    /** @param Builder<Removal> $query */
+    public function scopeOfKind(Builder $query, string $kind): void
+    {
+        $query->where('kind', $kind);
     }
 }

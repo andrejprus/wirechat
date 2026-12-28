@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Admin;
 
+use App\Admin\Approval;
 use App\Livewire\Admin\Concerns\AuthorizesAdministrator;
 use App\Models\User;
 use App\Moderation\Appeal;
@@ -13,7 +14,6 @@ use App\Services\Admin\Settings;
 use App\Services\Admin\SiteStatistics;
 use App\Services\Admin\SystemReport;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Number;
 use Illuminate\View\View;
@@ -112,7 +112,7 @@ class Statistics extends Component
         };
 
         if ($administrator->canAdminister('reports.view')) {
-            $add('reports', Report::query()->whereNull('handled_at')->count(), 'flag', 'reports');
+            $add('reports', Report::query()->scopes(['unhandled'])->count(), 'flag', 'reports');
         }
 
         if ($administrator->canAdminister('appeals.handle')) {
@@ -120,7 +120,7 @@ class Statistics extends Component
         }
 
         if ($administrator->canAdminister('users.restrict') && Schema::hasTable('admin_approvals')) {
-            $add('approvals', DB::table('admin_approvals')->whereNull('decided_at')->count(), 'check', 'approvals');
+            $add('approvals', Approval::query()->scopes(['pending'])->count(), 'check', 'approvals');
         }
 
         if ($administrator->canAdminister('jobs.manage')) {

@@ -2,7 +2,7 @@
     @include('app::admin.loading')
     <div class="flex flex-wrap gap-1 border-b border-zinc-200 pb-2 dark:border-zinc-700">
         @foreach ($groups as $name)
-            <x-wirechat::button wire:key="group-{{ $name }}" size="sm" wire:click="open('{{ $name }}')" :aria-pressed="$this->group === $name ? 'true' : 'false'"
+            <x-wirechat::button wire:key="group-{{ $name }}" size="sm" icon="sliders" wire:click="open('{{ $name }}')" :aria-pressed="$this->group === $name ? 'true' : 'false'"
                 @class(['!bg-zinc-200 dark:!bg-zinc-700' => $this->group === $name])>{{ __('account::settings.groups.'.$name) }}</x-wirechat::button>
         @endforeach
     </div>

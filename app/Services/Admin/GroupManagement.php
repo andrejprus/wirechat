@@ -219,7 +219,7 @@ class GroupManagement
         $actor = $group->conversation->participants()->whereIn('role', [ParticipantRole::OWNER, ParticipantRole::ADMIN])
             ->whereKeyNot($member->getKey())->oldest('id')->first() ?? $member;
 
-        if (! Wirechat::actionModelClass()::query()->where('actionable_type', $member->getMorphClass())->where('actionable_id', $member->getKey())->where('type', $type)->exists()) {
+        if (! Wirechat::actionModelClass()::query()->where('actionable_type', $member->getMorphClass())->where('actionable_id', $member->getKey())->scopes(['ofType' => [$type]])->exists()) {
             Wirechat::actionModelClass()::create([
                 'actionable_id' => $member->getKey(), 'actionable_type' => $member->getMorphClass(),
                 'actor_id' => $actor->getKey(), 'actor_type' => $actor->getMorphClass(), 'type' => $type,

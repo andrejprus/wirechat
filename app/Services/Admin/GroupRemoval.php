@@ -30,7 +30,7 @@ class GroupRemoval
     public function start(User $administrator, Group $group, string $reason, ?string $comment, bool $notify): Removal
     {
         abort_if($group->conversation === null, 404);
-        abort_if(Removal::query()->scopes(['open'])->where('kind', 'group')->where('subject_id', $group->getKey())->exists(), 409);
+        abort_if(Removal::query()->scopes(['open'])->scopes(['ofKind' => ['group']])->where('subject_id', $group->getKey())->exists(), 409);
 
         app(Approvals::class)->hold($administrator, 'group_remove', 'groups.remove', (string) $group->name,
             ['group' => $group->getKey(), 'reason' => $reason, 'comment' => $comment, 'notify' => $notify]);

@@ -127,14 +127,14 @@ class Restrictions
 
             // A case called off before it began gives back what it had cut short.
             if ($restriction->starts_at->isFuture()) {
-                foreach (Restriction::query()->whereKey(array_keys($restriction->replaced ?? []))->whereNull('lifted_at')->get() as $old) {
+                foreach (Restriction::query()->whereKey(array_keys($restriction->replaced ?? []))->scopes(['notLifted'])->get() as $old) {
                     $this->end($old, $restriction->replaced[$old->getKey()]);
                 }
             }
 
             if ($subject instanceof User) {
                 if ($restriction->type === 'email' && $restriction->previous_verified_at !== null) {
-                    User::query()->whereKey($subject->getKey())->whereNull('email_verified_at')->toBase()
+                    User::query()->whereKey($subject->getKey())->scopes(['unverified'])->toBase()
                         ->update(['email_verified_at' => $restriction->previous_verified_at]);
                 }
 
@@ -151,7 +151,7 @@ class Restrictions
     /** The person did what the case waited for: a new password or a confirmed address. */
     public function fulfilled(User $user, string $type): void
     {
-        $this->close($this->unfinished($user)->where('type', $type), null, null);
+        $this->close($this->unfinished($user)->scopes(['ofType' => [$type]]), null, null);
         $user->unsetRelation('liveRestrictions');
     }
 

@@ -191,4 +191,10 @@ class Invite extends Model
 
         return $token;
     }
+
+    /** @param Builder<Invite> $query */
+    public function scopeUnrevoked(Builder $query): void
+    {
+        $query->whereNull('revoked_at');
+    }
 }

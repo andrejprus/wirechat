@@ -44,7 +44,7 @@ class PeriodStatistics
     /** @return array{private: int, groups: int} */
     public function chats(): array
     {
-        $count = static fn (ConversationType $type): int => Wirechat::conversationModelClass()::query()->withoutGlobalScopes()->where('type', $type->value)->count();
+        $count = static fn (ConversationType $type): int => Wirechat::conversationModelClass()::query()->withoutGlobalScopes()->scopes(['ofType' => [$type]])->count();
 
         return ['private' => $count(ConversationType::PRIVATE), 'groups' => $count(ConversationType::GROUP)];
     }

@@ -6,6 +6,7 @@ use App\Admin\Avatars;
 use App\Http\Middleware\SetLocale;
 use App\Models\User;
 use App\Moderation\Csv;
+use App\Moderation\GroupMemberLimit;
 use App\Moderation\GroupSettings;
 use App\Moderation\Journal;
 use App\Moderation\JournalEntry;
@@ -461,12 +462,12 @@ trait ManagesGroup
             })));
 
         match ($state) {
-            'current' => $query->whereNull('exited_at')->whereDoesntHave('actions', static fn (Builder $actions) => $actions->scopes(['removedByAdmin'])),
-            'left' => $query->whereNotNull('exited_at'),
+            'current' => $query->scopes(['staying'])->whereDoesntHave('actions', static fn (Builder $actions) => $actions->scopes(['removedByAdmin'])),
+            'left' => $query->scopes(['exited']),
             'removed' => $query->whereHas('actions', static fn (Builder $actions) => $actions->scopes(['removedByAdmin'])),
             'banned' => $query->whereHas('actions', static fn (Builder $actions) => $actions->scopes(['bans'])),
-            'limited' => $query->where('participantable_type', (new User)->getMorphClass())->whereIn('participantable_id', DB::table('group_member_limits')->where('conversation_id', $group->conversation_id)
-                ->where(static fn ($ends) => $ends->whereNull('ends_at')->orWhere('ends_at', '>', now()))->select('user_id')),
+            'limited' => $query->where('participantable_type', (new User)->getMorphClass())->whereIn('participantable_id', GroupMemberLimit::query()->where('conversation_id', $group->conversation_id)
+                ->scopes(['inForce'])->select('user_id')),
             default => null,
         };
         $this->betweenFilterDates($query);
@@ -483,8 +484,8 @@ trait ManagesGroup
         $group = $this->openGroup();
         $zone = ViewerZone::of($this->administrator());
         $date = static fn (mixed $at): ?string => $at === null ? null : Carbon::parse($at, 'UTC')->setTimezone($zone)->isoFormat('LL');
-        $limits = DB::table('group_member_limits')->where('conversation_id', $group->conversation_id)
-            ->where(static fn ($ends) => $ends->whereNull('ends_at')->orWhere('ends_at', '>', now()))->get()->keyBy('user_id');
+        $limits = GroupMemberLimit::query()->where('conversation_id', $group->conversation_id)
+            ->scopes(['inForce'])->get()->keyBy('user_id');
         $adds = DB::table('group_member_adds')->whereIn('participant_id', $records->modelKeys())->pluck('added_by', 'participant_id');
         $adders = Avatars::accounts($adds->values());
         $canManage = $this->administrator()->canAdminister('groups.manage');
@@ -625,7 +626,7 @@ trait ManagesGroup
             __('account::groups.columns.created') => $date($group->created_at),
             __('account::groups.columns.activity') => $date(Wirechat::messageModelClass()::query()->withoutGlobalScopes()->where('conversation_id', $group->conversation_id)->max('created_at')),
             __('account::admin.roles.owner') => $group->conversation->participants()->where('role', ParticipantRole::OWNER)->first()?->getRelationValue('participantable')?->getAttribute('name'),
-            __('account::groups.fields.link') => ($link = $group->inviteLinks()->whereNull('revoked_at')->latest('is_primary')->first()) === null
+            __('account::groups.fields.link') => ($link = $group->inviteLinks()->scopes(['unrevoked'])->latest('is_primary')->first()) === null
                 ? __('account::users.no') : route(Wirechat::getDefaultPanel()->generateRouteName('invite.show'), ['token' => $link->token]),
         ] + ($data['canManage'] ? [] : $this->readOnlyFacts($group)), filled(...));
         $data['rights'] = GroupManagement::RIGHTS;

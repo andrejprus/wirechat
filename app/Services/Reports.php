@@ -67,7 +67,7 @@ class Reports
         $message = match (true) {
             $own()->scopes(['waiting'])->where('target_type', $type)->where('target_id', $target)->exists() => 'already',
             $own()->where('created_at', '>', now()->subDay())->count() >= (int) $this->settings->get('reports.daily_limit', 10) => 'daily_limit',
-            $own()->where('unfounded', true)->where('handled_at', '>', now()->subDays(30))->count() >= (int) $this->settings->get('reports.unfounded_limit', 5) => 'unfounded_limit',
+            $own()->scopes(['unfounded', 'handledSince' => [now()->subDays(30)]])->count() >= (int) $this->settings->get('reports.unfounded_limit', 5) => 'unfounded_limit',
             default => null,
         };
 

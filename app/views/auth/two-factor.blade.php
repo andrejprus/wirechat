@@ -13,7 +13,7 @@
     @if ($mode === 'setup')
         <p class="mt-3 text-sm">{{ __('account::settings.two_factor.setup') }}</p>
         <p class="mt-2 font-mono text-sm break-all" dir="ltr">{{ $secret }}</p>
-        <x-wirechat::link :href="$address" class="mt-2 inline-block text-sm underline">{{ __('account::settings.two_factor.open_app') }}</x-wirechat::link>
+        <x-wirechat::link :href="$address" class="mt-2 inline-flex items-center gap-1 text-sm underline"><x-wirechat::glyph name="shield" />{{ __('account::settings.two_factor.open_app') }}</x-wirechat::link>
     @endif
 
     @if ($mode === 'on')
@@ -42,9 +42,9 @@
 @endsection
 
 @section('links')
-    <x-wirechat::link :href="url('/')" class="underline">{{ __('account::settings.two_factor.back') }}</x-wirechat::link>
+    @include('app::auth.link', ['href' => url('/'), 'icon' => 'arrow-left', 'label' => __('account::settings.two_factor.back')])
     <form method="POST" action="{{ route('logout') }}">
         @csrf
-        <x-wirechat::button variant="plain" type="submit" class="font-medium text-primary-600 hover:underline dark:text-primary-400">{{ __('app::auth.logout') }}</x-wirechat::button>
+        <x-wirechat::button variant="plain" type="submit" icon="logout" class="inline-flex items-center gap-1 font-medium text-primary-600 hover:underline dark:text-primary-400">{{ __('app::auth.logout') }}</x-wirechat::button>
     </form>
 @endsection

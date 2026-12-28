@@ -4,7 +4,6 @@ namespace App\Moderation;
 
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Group;
@@ -92,8 +91,8 @@ class Enforcement
             return;
         }
 
-        $limited = DB::table('group_member_limits')->where('conversation_id', $conversationId)->where('user_id', $user->getKey())
-            ->where(static fn ($ends) => $ends->whereNull('ends_at')->orWhere('ends_at', '>', now()))->exists();
+        $limited = GroupMemberLimit::query()->where('conversation_id', $conversationId)->where('user_id', $user->getKey())
+            ->scopes(['inForce'])->exists();
         abort_if($limited, 403, __('account::groups.rules.read_only'));
 
         $settings = GroupSettings::query()->where('conversation_id', $conversationId)->first();

@@ -2,6 +2,7 @@
 
 namespace App\Moderation;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
@@ -33,5 +34,11 @@ class Appeal extends Model
     public function restriction(): BelongsTo
     {
         return $this->belongsTo(Restriction::class);
+    }
+
+    /** @param Builder<Appeal> $query */
+    public function scopeWithStatus(Builder $query, string $status): void
+    {
+        $query->where('status', $status);
     }
 }

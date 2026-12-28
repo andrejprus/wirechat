@@ -785,4 +785,10 @@ class Message extends Model
 
         return "~(?:https?://[^\\s]+)?{$resolvedPathPattern}(?:\\?[^\s]*)?(?=$|\\s)~";
     }
+
+    /** Not deleted, for queries without the model's own scopes. @param Builder<Message> $query */
+    public function scopeKept(Builder $query): void
+    {
+        $query->whereNull($query->qualifyColumn('deleted_at'));
+    }
 }

@@ -16,7 +16,7 @@ class TwoFactor
 
     public function enabled(User $user): bool
     {
-        return Schema::hasTable('two_factor') && DB::table('two_factor')->where('user_id', $user->getKey())->whereNotNull('confirmed_at')->exists();
+        return Schema::hasTable('two_factor') && TwoFactorSecret::query()->where('user_id', $user->getKey())->scopes(['confirmed'])->exists();
     }
 
     /** The secret being set up; a new one unless one already waits for its first code. */

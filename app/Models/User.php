@@ -237,4 +237,10 @@ class User extends Authenticatable implements MustVerifyEmail, WirechatUser
     {
         return in_array(Str::lower((string) $this->email), (array) config('admin.emails', []), true);
     }
+
+    /** @param Builder<User> $query */
+    public function scopeUnverified(Builder $query): void
+    {
+        $query->whereNull('email_verified_at');
+    }
 }

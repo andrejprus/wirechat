@@ -12,7 +12,7 @@ class AnnouncementReadController
 {
     public function __invoke(Request $request, int $announcement, Banners $banners): RedirectResponse
     {
-        $banners->read($request->user(), Announcement::query()->whereNotNull('sent_at')->findOrFail($announcement));
+        $banners->read($request->user(), Announcement::query()->scopes(['sent'])->findOrFail($announcement));
 
         return back();
     }

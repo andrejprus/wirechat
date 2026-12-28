@@ -49,7 +49,7 @@ class GroupDirectory
             }));
 
         match ($value('state')) {
-            'public', 'private' => $query->where('type', $value('state')),
+            'public', 'private' => $query->scopes(['ofType' => [$value('state')]]),
             'empty' => $query->whereNotExists($messages()->toBase()),
             'ownerless' => $query->whereNotExists($members()->where('role', 'owner')->toBase()),
             'abandoned' => $query->where("{$table}.created_at", '<', now()->subDays(self::ABANDONED_DAYS))
@@ -142,7 +142,7 @@ class GroupDirectory
         // Who left, by their own choice or removed by an administrator, with the first such time.
         $removed = Wirechat::actionModelClass()::query()->where('actionable_type', (new (Wirechat::participantModelClass()))->getMorphClass())
             ->whereIn('actionable_id', $joined->keys()->all())->where('type', Actions::REMOVED_BY_ADMIN)->toBase()->pluck('created_at', 'actionable_id');
-        $gone = (clone $everyone)->whereNotNull('exited_at')->toBase()->pluck('exited_at', 'id')->union($removed);
+        $gone = (clone $everyone)->scopes(['exited'])->toBase()->pluck('exited_at', 'id')->union($removed);
         $messages = $this->messages()->where('conversation_id', $conversation);
         $recent = (clone $messages)->where('created_at', '>=', $since->copy()->utc())->toBase()->pluck('created_at');
         $perHour = array_fill(0, 24, 0);

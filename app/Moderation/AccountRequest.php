@@ -2,6 +2,7 @@
 
 namespace App\Moderation;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
 
@@ -25,4 +26,10 @@ class AccountRequest extends Model
 
     #[\Override]
     protected $casts = ['due_at' => 'datetime', 'handled_at' => 'datetime'];
+
+    /** @param Builder<AccountRequest> $query */
+    public function scopePending(Builder $query): void
+    {
+        $query->where('status', 'new');
+    }
 }

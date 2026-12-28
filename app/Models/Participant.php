@@ -620,4 +620,16 @@ class Participant extends Model
         return $key !== null && (string) $this->participantable_id === (string) $key
             && $this->participantable_type === $user->getMorphClass();
     }
+
+    /** Has not left. @param Builder<Participant> $query */
+    public function scopeStaying(Builder $query): void
+    {
+        $query->whereNull($query->qualifyColumn('exited_at'));
+    }
+
+    /** @param Builder<Participant> $query */
+    public function scopeExited(Builder $query): void
+    {
+        $query->whereNotNull($query->qualifyColumn('exited_at'));
+    }
 }

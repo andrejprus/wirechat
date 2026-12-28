@@ -19,7 +19,7 @@
                 <dd class="flex items-center gap-2">
                     <x-wirechat::avatar :src="$person['avatar']['src']" class="size-9" />
                     @if ($person['user'])
-                        <x-wirechat::link :href="route('admin.users', ['open' => $person['user']->getKey()])" class="underline" dir="auto">{{ $person['user']->name }}</x-wirechat::link>
+                        <x-wirechat::link :href="route('admin.users', ['open' => $person['user']->getKey()])" class="inline-flex items-center gap-1 underline" dir="auto"><x-wirechat::glyph name="user" />{{ $person['user']->name }}</x-wirechat::link>
                     @else
                         —
                     @endif
@@ -50,7 +50,7 @@
         </div>
     </dl>
     @if ($report->reported_group_id)
-        <x-wirechat::link :href="route('admin.groups', ['open' => $report->reported_group_id])" class="self-start underline">{{ __('account::reports.targets.group') }}</x-wirechat::link>
+        <x-wirechat::link :href="route('admin.groups', ['open' => $report->reported_group_id])" class="inline-flex items-center gap-1 self-start underline"><x-wirechat::glyph name="users" />{{ __('account::reports.targets.group') }}</x-wirechat::link>
     @endif
 
     <section class="flex flex-col gap-2">
@@ -74,7 +74,7 @@
         <ul>
             @forelse ($similar as $other)
                 <li wire:key="similar-{{ $other['id'] }}">
-                    <x-wirechat::button size="sm" wire:click="show({{ $other['id'] }})">#{{ $other['id'] }} · {{ $other['reason'] }} · {{ __('account::reports.statuses.'.$other['status']) }} · {{ $other['at'] }}</x-wirechat::button>
+                    <x-wirechat::button size="sm" icon="flag" wire:click="show({{ $other['id'] }})">#{{ $other['id'] }} · {{ $other['reason'] }} · {{ __('account::reports.statuses.'.$other['status']) }} · {{ $other['at'] }}</x-wirechat::button>
                 </li>
             @empty
                 <li class="text-zinc-500 dark:text-zinc-400">{{ __('account::admin.empty') }}</li>

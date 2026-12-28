@@ -185,7 +185,7 @@ trait ManagesCases
     {
         $this->administrator();
         $subject = $this->caseSubject((int) $this->managingId);
-        $this->comment = Template::query()->where('kind', 'restriction')->findOrFail($this->recordId($id))
+        $this->comment = Template::query()->scopes(['ofKind' => ['restriction']])->findOrFail($this->recordId($id))
             ->text($subject instanceof User ? RecipientLocale::of($subject) : app()->getLocale());
     }
 

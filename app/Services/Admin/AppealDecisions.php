@@ -20,7 +20,7 @@ class AppealDecisions
 
     public function decide(User $administrator, int $id, string $decision, string $answer, ?Carbon $end, string $type): void
     {
-        $appeal = Appeal::query()->where('status', 'new')->with('restriction')->findOrFail($id);
+        $appeal = Appeal::query()->scopes(['withStatus' => ['new']])->with('restriction')->findOrFail($id);
         $case = $appeal->restriction;
         $user = $case?->subject_type === 'user' ? User::query()->find($case->subject_id) : null;
         abort_if($case === null || $user === null, 404);

@@ -171,7 +171,7 @@
                 <p class="text-zinc-500 dark:text-zinc-400">{{ $case['starts'] }} – {{ $case['ends'] ?? __('account::restrictions.forever') }}</p>
                 <p class="text-zinc-500 dark:text-zinc-400">{{ __('account::restrictions.imposed', ['name' => $case['by'] ?? '—', 'time' => $case['at']]) }}{{ $case['language'] ? ' · '.$case['language'] : '' }}</p>
                 @if ($case['report'])
-                    <p><x-wirechat::link class="underline" :href="route('admin.reports', ['open' => $case['report']])">{{ __('account::reports.number', ['number' => $case['report']]) }}</x-wirechat::link></p>
+                    <p><x-wirechat::link class="inline-flex items-center gap-1 underline" :href="route('admin.reports', ['open' => $case['report']])"><x-wirechat::glyph name="flag" />{{ __('account::reports.number', ['number' => $case['report']]) }}</x-wirechat::link></p>
                 @endif
                 @if ($case['comment'])
                     <p dir="auto">{{ __('account::restrictions.comment') }}: {{ $case['comment'] }}</p>
@@ -180,7 +180,7 @@
                     <p class="text-zinc-500 dark:text-zinc-400" dir="auto">{{ __('account::restrictions.note') }}: {{ $case['note'] }}</p>
                 @endif
                 @if ($case['evidence'])
-                    <p><x-wirechat::link class="underline" :href="$case['evidence']">{{ __('account::restrictions.evidence') }}: {{ $case['evidenceName'] }}</x-wirechat::link></p>
+                    <p><x-wirechat::link class="inline-flex items-center gap-1 underline" :href="$case['evidence']"><x-wirechat::glyph name="download" />{{ __('account::restrictions.evidence') }}: {{ $case['evidenceName'] }}</x-wirechat::link></p>
                 @endif
                 @if ($case['seen'])
                     <p class="text-zinc-500 dark:text-zinc-400">{{ __('account::restrictions.seen') }}: {{ $case['seen'] }}</p>

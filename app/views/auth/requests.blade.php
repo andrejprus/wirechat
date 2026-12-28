@@ -9,7 +9,7 @@
                 @csrf
                 <x-wirechat::input type="hidden" name="type" value="deletion" />
                 <p>{{ __('account::removal.ask_deletion_help') }}</p>
-                <x-wirechat::button type="submit" size="sm" class="self-start !text-red-700 dark:!text-red-400">{{ __('account::removal.ask_deletion') }}</x-wirechat::button>
+                <x-wirechat::button type="submit" size="sm" icon="trash" class="self-start !text-red-700 dark:!text-red-400">{{ __('account::removal.ask_deletion') }}</x-wirechat::button>
             </form>
         @endif
 

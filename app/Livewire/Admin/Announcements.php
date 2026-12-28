@@ -64,7 +64,7 @@ class Announcements extends Component
     {
         $this->administrator();
         $id = $id === 0 ? 0 : $this->recordId($id);
-        $one = $id === 0 ? null : Announcement::query()->whereNull('sent_at')->findOrFail($id);
+        $one = $id === 0 ? null : Announcement::query()->scopes(['draft'])->findOrFail($id);
         $zone = ViewerZone::of($this->administrator());
         $time = static fn (?Carbon $at): string => (string) $at?->copy()->setTimezone($zone)->format('Y-m-d\\TH:i');
         $this->editingId = $id;
@@ -108,7 +108,7 @@ class Announcements extends Component
         $zone = ViewerZone::of($administrator);
         $time = fn (string $field): ?Carbon => trim((string) ($this->form[$field] ?? '')) === '' ? null : Carbon::parse((string) $this->form[$field], $zone)->utc();
         $texts = static fn (array $values): array => array_filter(array_intersect_key(array_map(static fn (mixed $text): string => trim((string) $text), $values), SetLocale::LOCALES));
-        $one = $this->editingId === 0 ? new Announcement(['created_by' => $administrator->getKey()]) : Announcement::query()->whereNull('sent_at')->findOrFail($this->editingId);
+        $one = $this->editingId === 0 ? new Announcement(['created_by' => $administrator->getKey()]) : Announcement::query()->scopes(['draft'])->findOrFail($this->editingId);
         if ($time('ends')?->isPast()) {
             throw ValidationException::withMessages(['form.ends' => __('validation.after', ['attribute' => __('account::announcements.columns.ends'), 'date' => now($zone)->format('Y-m-d H:i')])]);
         }
@@ -143,7 +143,7 @@ class Announcements extends Component
     public function send(mixed $id, Banners $banners, Journal $journal): void
     {
         $administrator = $this->administrator();
-        $one = Announcement::query()->whereNull('sent_at')->findOrFail($this->recordId($id));
+        $one = Announcement::query()->scopes(['draft'])->findOrFail($this->recordId($id));
         $this->confirmPassword($administrator, $this->password, 'password', 'announcement_sent');
         $one->forceFill(['sent_at' => now(), 'recipients' => $one->audienceQuery()->count()])->save();
         $journal->record($administrator, 'announcement_sent', $one, null, ['recipients' => $one->recipients, 'channels' => $one->channels]);
@@ -199,8 +199,8 @@ class Announcements extends Component
         $needle = $this->needle();
         $query = Announcement::query()
             ->when($needle !== '', static fn (Builder $all) => $all->where('titles', 'like', '%'.$needle.'%'))
-            ->when($this->filterValue('state') === 'draft', static fn (Builder $all) => $all->whereNull('sent_at'))
-            ->when($this->filterValue('state') === 'sent', static fn (Builder $all) => $all->whereNotNull('sent_at'));
+            ->when($this->filterValue('state') === 'draft', static fn (Builder $all) => $all->scopes(['draft']))
+            ->when($this->filterValue('state') === 'sent', static fn (Builder $all) => $all->scopes(['sent']));
         $this->betweenFilterDates($query);
 
         return $this->sorting() === 'oldest' ? $query->oldest('id') : $query->latest('id');

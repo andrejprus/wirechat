@@ -40,4 +40,10 @@ class RoleAssignment extends Model
     {
         $query->where(static fn (Builder $ends) => $ends->whereNull('expires_at')->orWhere('expires_at', '>', now()));
     }
+
+    /** @param Builder<RoleAssignment> $query */
+    public function scopePermanent(Builder $query): void
+    {
+        $query->whereNull('expires_at');
+    }
 }

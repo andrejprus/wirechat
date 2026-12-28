@@ -79,7 +79,7 @@ class Bin extends Component
     {
         $administrator = $this->administrator('users.remove');
         abort_unless(in_array($status, ['done', 'rejected'], true), 422);
-        $entry = AccountRequest::query()->where('status', 'new')->findOrFail($this->recordId($id));
+        $entry = AccountRequest::query()->scopes(['pending'])->findOrFail($this->recordId($id));
         $entry->update(['status' => $status, 'handled_by' => $administrator->getKey(), 'handled_at' => now()]);
         $journal->record($administrator, 'request_answered', User::query()->find($entry->user_id), null, ['request' => $entry->id, 'status' => $status]);
     }
@@ -128,7 +128,7 @@ class Bin extends Component
         $query = Removal::query();
         $query->scopes(['open']);
         $this->betweenFilterDates($query)
-            ->when($this->filterValue('kind') !== '', fn (Builder $removals) => $removals->where('kind', $this->filterValue('kind')))
+            ->when($this->filterValue('kind') !== '', fn (Builder $removals) => $removals->scopes(['ofKind' => [$this->filterValue('kind')]]))
             ->when($this->filterValue('variant') !== '', fn (Builder $removals) => $removals->where('variant', $this->filterValue('variant')))
             ->when($needle !== '', static fn (Builder $removals) => $removals->where(static fn (Builder $match) => Like::orWhereContains($match, 'label', $needle)));
 

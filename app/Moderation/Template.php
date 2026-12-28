@@ -2,6 +2,7 @@
 
 namespace App\Moderation;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Schema;
 
@@ -34,7 +35,13 @@ class Template extends Model
     public static function options(string $kind): array
     {
         return once(static fn (): bool => Schema::hasTable('admin_templates'))
-            ? self::query()->where('kind', $kind)->orderBy('title')->pluck('title', 'id')->all()
+            ? self::query()->scopes(['ofKind' => [$kind]])->orderBy('title')->pluck('title', 'id')->all()
             : [];
+    }
+
+    /** @param Builder<Template> $query */
+    public function scopeOfKind(Builder $query, string $kind): void
+    {
+        $query->where('kind', $kind);
     }
 }

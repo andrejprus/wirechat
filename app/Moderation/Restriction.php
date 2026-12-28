@@ -112,7 +112,7 @@ class Restriction extends Model
     /** Active, or still to start. @param Builder<Restriction> $query */
     public function scopeUnfinished(Builder $query): void
     {
-        $query->whereNull('lifted_at')
+        $query->scopes(['notLifted'])
             ->where(fn (Builder $ends) => $ends->whereNull('ends_at')->orWhere('ends_at', '>', now()));
     }
 
@@ -164,5 +164,29 @@ class Restriction extends Model
         $text = Reasons::text($this->reason_code, $locale);
 
         return $text === null ? $this->reason($locale) : $this->reason($locale).' — '.$text;
+    }
+
+    /** @param Builder<Restriction> $query */
+    public function scopeNotLifted(Builder $query): void
+    {
+        $query->whereNull('lifted_at');
+    }
+
+    /** What counts as a violation: not lifted, or replaced by a harsher case. @param Builder<Restriction> $query */
+    public function scopeCounted(Builder $query): void
+    {
+        $query->where(static fn (Builder $counted) => $counted->whereNull('lifted_at')->orWhere('superseded', true));
+    }
+
+    /** @param Builder<Restriction> $query */
+    public function scopeUnacknowledged(Builder $query): void
+    {
+        $query->whereNull('acknowledged_at');
+    }
+
+    /** @param Builder<Restriction> $query */
+    public function scopeOfType(Builder $query, string $type): void
+    {
+        $query->where('type', $type);
     }
 }

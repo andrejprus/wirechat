@@ -55,4 +55,28 @@ class Report extends Model
     {
         $query->whereIn('status', ['new', 'working']);
     }
+
+    /** @param Builder<Report> $query */
+    public function scopeWithStatus(Builder $query, string $status): void
+    {
+        $query->where('status', $status);
+    }
+
+    /** @param Builder<Report> $query */
+    public function scopeUnhandled(Builder $query): void
+    {
+        $query->whereNull('handled_at');
+    }
+
+    /** @param Builder<Report> $query */
+    public function scopeHandledSince(Builder $query, \DateTimeInterface $since): void
+    {
+        $query->where('handled_at', '>', $since);
+    }
+
+    /** @param Builder<Report> $query */
+    public function scopeUnfounded(Builder $query): void
+    {
+        $query->where('unfounded', true);
+    }
 }

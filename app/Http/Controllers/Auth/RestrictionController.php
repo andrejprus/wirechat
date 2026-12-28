@@ -99,7 +99,7 @@ class RestrictionController
         $user = $this->person($request);
         abort_if($user === null, 403);
 
-        Restriction::query()->whereKey($this->cases($user)->modelKeys())->whereNull('acknowledged_at')->update(['acknowledged_at' => now()]);
+        Restriction::query()->whereKey($this->cases($user)->modelKeys())->scopes(['unacknowledged'])->update(['acknowledged_at' => now()]);
 
         return redirect('/');
     }
@@ -125,7 +125,7 @@ class RestrictionController
             echo '{"data":'.json_encode($data, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE).',"messages":[';
             $first = true;
 
-            $messages = Wirechat::messageModelClass()::query()->withoutGlobalScopes()->whereNull('deleted_at')
+            $messages = Wirechat::messageModelClass()::query()->withoutGlobalScopes()->scopes(['kept'])
                 ->whereHas('participant', static fn ($participant) => $participant->withoutGlobalScopes()
                     ->where('participantable_id', $user->getKey())->where('participantable_type', $user->getMorphClass()));
 

@@ -60,7 +60,7 @@
             @endif
             @foreach ($views as $id => $name)
                 <div wire:key="view-{{ $id }}" class="flex items-center gap-2">
-                    <x-wirechat::button size="sm" wire:click="applyView({{ $id }})" dir="auto">{{ $name }}</x-wirechat::button>
+                    <x-wirechat::button size="sm" icon="list" wire:click="applyView({{ $id }})" dir="auto">{{ $name }}</x-wirechat::button>
                     <x-wirechat::button variant="icon" icon="trash" wire:click="deleteView({{ $id }})" aria-label="{{ __('account::lists.delete_view', ['name' => $name]) }}"></x-wirechat::button>
                 </div>
             @endforeach

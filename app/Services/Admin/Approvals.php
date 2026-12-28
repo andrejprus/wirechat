@@ -2,6 +2,7 @@
 
 namespace App\Services\Admin;
 
+use App\Admin\Approval;
 use App\Models\User;
 use App\Moderation\Journal;
 use App\Moderation\Restrictions;
@@ -58,7 +59,7 @@ class Approvals
 
     public function decide(User $approver, int $id, bool $approve): void
     {
-        $request = DB::table('admin_approvals')->whereNull('decided_at')->where('id', $id)->first();
+        $request = Approval::query()->scopes(['pending'])->whereKey($id)->toBase()->first();
         abort_if($request === null, 404);
         abort_unless($approver->canAdminister($request->ability), 403);
         // Whoever asked may only withdraw.

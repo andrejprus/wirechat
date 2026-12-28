@@ -34,7 +34,7 @@ class AccountRemoval
     /** @return array{chats: int, groups: int, owned: int, messages: int, files: int, bytes: int} */
     public function preview(User $user): array
     {
-        $members = $this->memberships($user)->whereNull('exited_at')->with('conversation')->get();
+        $members = $this->memberships($user)->scopes(['staying'])->with('conversation')->get();
         $groups = $members->filter(static fn (Participant $member): bool => $member->conversation->type === ConversationType::GROUP);
         $messages = $this->messages($user);
         $files = Wirechat::attachmentModelClass()::query()
@@ -61,7 +61,7 @@ class AccountRemoval
     {
         abort_unless(in_array($variant, self::VARIANTS, true), 422);
         abort_if($user->is($administrator) || $user->isStaff(), 403);
-        abort_if(Removal::query()->scopes(['open'])->where('kind', 'user')->where('subject_id', $user->getKey())->exists(), 409);
+        abort_if(Removal::query()->scopes(['open'])->scopes(['ofKind' => ['user']])->where('subject_id', $user->getKey())->exists(), 409);
 
         app(Approvals::class)->hold($administrator, 'account_remove', 'users.remove', $user->name.' <'.$user->email.'>: '.$variant,
             ['user' => $user->getKey(), 'variant' => $variant, 'reason' => $reason, 'comment' => $comment, 'options' => $options, 'notify' => $notify]);
@@ -115,7 +115,7 @@ class AccountRemoval
             // A block that was in force before the removal is in force again.
             if ($previous = $removal->options['previous_case'] ?? null) {
                 Restriction::query()->whereKey($previous)
-                    ->where(static fn (Builder $ends) => $ends->whereNull('ends_at')->orWhere('ends_at', '>', now()))
+                    ->scopes(['inForce'])
                     ->update(['lifted_at' => null, 'lifted_by' => null, 'lift_reason' => null]);
             }
 
@@ -243,15 +243,15 @@ class AccountRemoval
         $delete(Wirechat::formatTableName('message_requests'), 'recipient_id', 'recipient_type');
         $delete(Wirechat::formatTableName('join_requests'), 'requester_id', 'requester_type');
 
-        $connection->table(Wirechat::formatTableName('invites'))->where('created_by_id', $id)->where('created_by_type', $type)
-            ->whereNull('revoked_at')->update(['revoked_at' => now()]);
+        Wirechat::inviteModelClass()::query()->withoutGlobalScopes()->where('created_by_id', $id)->where('created_by_type', $type)
+            ->scopes(['unrevoked'])->toBase()->update(['revoked_at' => now()]);
 
         foreach (['sign_ins', 'admin_notes', 'sessions', 'user_sessions', 'two_factor', 'role_user'] as $table) {
             $delete($table, 'user_id');
         }
 
         $connection->table('password_reset_tokens')->where('email', $user->email)->delete();
-        AccountRequest::query()->where('user_id', $id)->where('status', 'new')->update(['status' => 'done', 'handled_at' => now()]);
+        AccountRequest::query()->where('user_id', $id)->scopes(['pending'])->update(['status' => 'done', 'handled_at' => now()]);
 
         if ($path = ProfilePhoto::path($user)) {
             $connection->afterCommit(static fn () => ProfilePhoto::delete($path));

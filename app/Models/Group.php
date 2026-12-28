@@ -425,4 +425,10 @@ class Group extends Model
     {
         return $this->acceptPendingJoinRequest($user, $reviewedBy, $markInviteUsed);
     }
+
+    /** @param Builder<Group> $query */
+    public function scopeOfType(Builder $query, string $type): void
+    {
+        $query->where('type', $type);
+    }
 }

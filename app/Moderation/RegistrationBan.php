@@ -33,11 +33,22 @@ class RegistrationBan extends Model
         $domain = (string) substr((string) strrchr($email, '@'), 1);
 
         return self::query()
-            ->where(fn (Builder $ends) => $ends->whereNull('ends_at')->orWhere('ends_at', '>', now()))
-            ->where(fn (Builder $match) => $match
-                ->where(fn (Builder $one) => $one->where('kind', 'email')->where('value', $email))
-                ->orWhere(fn (Builder $one) => $one->where('kind', 'domain')->where('value', $domain))
-                ->orWhere(fn (Builder $one) => $one->where('kind', 'ip')->where('value', (string) $ip)))
+            ->scopes(['inForce', 'matching' => [$email, $domain, (string) $ip]])
             ->exists();
+    }
+
+    /** @param Builder<RegistrationBan> $query */
+    public function scopeInForce(Builder $query): void
+    {
+        $query->where(static fn (Builder $ends) => $ends->whereNull('ends_at')->orWhere('ends_at', '>', now()));
+    }
+
+    /** @param Builder<RegistrationBan> $query */
+    public function scopeMatching(Builder $query, string $email, string $domain, string $ip): void
+    {
+        $query->where(static fn (Builder $any) => $any
+            ->where(static fn (Builder $one) => $one->where('kind', 'email')->where('value', $email))
+            ->orWhere(static fn (Builder $one) => $one->where('kind', 'domain')->where('value', $domain))
+            ->orWhere(static fn (Builder $one) => $one->where('kind', 'ip')->where('value', $ip)));
     }
 }

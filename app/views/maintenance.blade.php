@@ -5,5 +5,5 @@
 @endsection
 
 @section('links')
-    <x-wirechat::link :href="route('login')" class="underline">{{ __('app::auth.login.title') }}</x-wirechat::link>
+    @include('app::auth.link', ['href' => route('login'), 'icon' => 'login', 'label' => __('app::auth.login.title')])
 @endsection

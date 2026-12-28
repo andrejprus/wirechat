@@ -133,7 +133,7 @@ class Reports extends Component
     {
         $this->administrator('reports.handle');
         $report = Report::query()->findOrFail((int) $this->openId);
-        $template = Template::query()->where('kind', 'report')->findOrFail($this->recordId($id));
+        $template = Template::query()->scopes(['ofKind' => ['report']])->findOrFail($this->recordId($id));
         $reporter = User::query()->find($report->reporter_id);
         $this->form['decision'] = $template->text((string) app()->getLocale());
         $this->form['answer_reporter'] = $template->text($reporter ? RecipientLocale::of($reporter) : app()->getLocale());
@@ -185,7 +185,7 @@ class Reports extends Component
         $needle = $this->needle();
         $query = Report::query()
             ->when($value('status') === 'waiting', static fn (Builder $reports) => $reports->scopes(['waiting']))
-            ->when(in_array($value('status'), Report::STATUSES, true), static fn (Builder $reports) => $reports->where('status', $value('status')))
+            ->when(in_array($value('status'), Report::STATUSES, true), static fn (Builder $reports) => $reports->scopes(['withStatus' => [$value('status')]]))
             ->when($value('type') !== '', static fn (Builder $reports) => $reports->where('target_type', $value('type')))
             ->when($value('priority') !== '', static fn (Builder $reports) => $reports->where('priority', (int) $value('priority')))
             ->when($value('assignee') === 'mine', fn (Builder $reports) => $reports->where('assignee_id', auth()->id()))
@@ -296,7 +296,7 @@ class Reports extends Component
                 __('account::reports.answer_reported') => $report->answer_reported,
                 __('account::reports.handled') => $report->handled_at === null ? null : User::query()->find($report->handled_by)?->name.' · '.$date($report->handled_at),
             ], filled(...)),
-            'unfoundedCount' => Report::query()->where('reporter_id', $report->reporter_id)->where('unfounded', true)->count(),
+            'unfoundedCount' => Report::query()->where('reporter_id', $report->reporter_id)->scopes(['unfounded'])->count(),
             'similar' => $similar->map(static fn (Report $other): array => ['id' => $other->id, 'reason' => Reasons::label($other->reason_code), 'status' => $other->status, 'at' => $date($other->created_at)])->all(),
             'history' => $history->map(static fn (Restriction $case): array => ['type' => $case->type, 'reason' => Reasons::label($case->reason_code), 'at' => $date($case->created_at)])->all(),
             'moderators' => $this->moderators(),

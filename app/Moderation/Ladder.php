@@ -17,7 +17,7 @@ class Ladder
     public static function next(User $user): array
     {
         $count = Restriction::query()->where('subject_type', 'user')->where('subject_id', $user->getKey())
-            ->where(static fn ($counted) => $counted->whereNull('lifted_at')->orWhere('superseded', true))->where('created_at', '>', now()->subDays((int) app(Settings::class)->get('moderation.violation_days', 180)))
+            ->scopes(['counted'])->where('created_at', '>', now()->subDays((int) app(Settings::class)->get('moderation.violation_days', 180)))
             ->whereNotIn('type', ['password', 'email'])->count();
 
         return self::STEPS[min($count, count(self::STEPS) - 1)];

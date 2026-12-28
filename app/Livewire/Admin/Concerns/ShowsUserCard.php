@@ -5,6 +5,7 @@ namespace App\Livewire\Admin\Concerns;
 use App\Admin\Avatars;
 use App\Admin\Device;
 use App\Admin\SessionRegistry;
+use App\Admin\TwoFactorSecret;
 use App\Http\Middleware\SetLocale;
 use App\Models\User;
 use App\Models\UserProfile;
@@ -398,7 +399,7 @@ trait ShowsUserCard
                 __('account::admin.statistics.conversations') => (int) $numbers['chats']->get($id, 0),
                 __('account::admin.statistics.messages') => (int) $numbers['messages']->get($id, 0),
             ] + $this->profileFacts($user) + $files, static fn (mixed $value): bool => filled($value)),
-            'twoFactor' => DB::table('two_factor')->where('user_id', $id)->whereNotNull('confirmed_at')->exists(),
+            'twoFactor' => TwoFactorSecret::query()->where('user_id', $id)->scopes(['confirmed'])->exists(),
             'sessions' => array_map(fn (object $session): array => [
                 'id' => $session->id, 'ip' => $session->ip, 'device' => Device::describe($session->device),
                 'started' => $date($session->created_at), 'seen' => $date($session->last_seen_at),

@@ -52,7 +52,7 @@ class Announcement extends Model
     /** @return Builder<User> the accounts it is meant for */
     public function audienceQuery(): Builder
     {
-        $users = User::query()->whereNotNull('email_verified_at');
+        $users = User::query()->scopes(['verified']);
 
         return match ($this->audience) {
             'locale' => ProfileDetails::available() ? $users->whereHas('profile', fn (Builder $profile) => $profile->where('locale', $this->audience_value)) : $users->whereRaw('0'),
@@ -72,5 +72,23 @@ class Announcement extends Model
     private function translated(array $texts, ?string $locale): string
     {
         return $texts[$locale ?? app()->getLocale()] ?? $texts[(string) config('app.fallback_locale')] ?? (string) reset($texts);
+    }
+
+    /** @param Builder<Announcement> $query */
+    public function scopeDraft(Builder $query): void
+    {
+        $query->whereNull('sent_at');
+    }
+
+    /** @param Builder<Announcement> $query */
+    public function scopeSent(Builder $query): void
+    {
+        $query->whereNotNull('sent_at');
+    }
+
+    /** Sent and not over. @param Builder<Announcement> $query */
+    public function scopeRunning(Builder $query): void
+    {
+        $query->scopes(['sent'])->where(static fn (Builder $ends) => $ends->whereNull('ends_at')->orWhere('ends_at', '>', now()));
     }
 }

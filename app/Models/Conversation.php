@@ -1456,4 +1456,10 @@ class Conversation extends Model
 
         return $participant->isAdmin();
     }
+
+    /** @param Builder<Conversation> $query */
+    public function scopeOfType(Builder $query, ConversationType $type): void
+    {
+        $query->where('type', $type->value);
+    }
 }

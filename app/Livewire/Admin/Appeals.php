@@ -113,7 +113,7 @@ class Appeals extends Component
         $needle = $this->needle();
         $status = $this->filterValue('status');
         $query = $this->betweenFilterDates(Appeal::query()->with('restriction'))
-            ->when($status !== '', static fn (Builder $appeals) => $appeals->where('status', $status))
+            ->when($status !== '', static fn (Builder $appeals) => $appeals->scopes(['withStatus' => [$status]]))
             ->when($needle !== '', static fn (Builder $appeals) => $appeals->where(static function (Builder $match) use ($needle): void {
                 Like::orWhereContains($match, 'body', $needle);
 
