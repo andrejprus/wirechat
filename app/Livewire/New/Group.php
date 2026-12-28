@@ -301,11 +301,14 @@ class Group extends ModalComponent
     /** @see ComponentViewData */
     protected function wirechatViewData(array $data): array
     {
+        $selected = $this->selectedMembers->mapWithKeys(fn ($member): array => [$member->getMorphClass().'|'.$member->getKey() => true]);
+
         return [
             'photoIsUpload' => $this->photo instanceof TemporaryUploadedFile,
             'selectedMemberCount' => $this->memberCountWithOwner(),
             'userRows' => collect($this->users)->map(fn (array $user): array => [
                 'user' => $user,
+                'isSelected' => $selected->has($user['type'].'|'.$user['id']),
                 'needsContact' => (bool) ($user['needs_contact'] ?? false),
             ])->values()->all(),
         ];

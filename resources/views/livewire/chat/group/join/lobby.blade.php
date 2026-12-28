@@ -1,11 +1,5 @@
 <div class=" max-w-xl rounded-2xl border border-[var(--wc-light-border)] dark:border-[var(--wc-dark-border)] bg-[var(--wc-light-primary)] dark:bg-[var(--wc-dark-primary)] p-6 text-gray-900 shadow-xl dark:text-white">
-    <div class="flex items-center justify-between gap-4">
-        <x-wirechat::button variant="plain" aria-label="{{ __('wirechat::chat.accessibility.close') }}" x-on:click="Livewire.dispatch('closeWirechatModal')" class="rounded-full p-2 text-gray-500 transition hover:bg-[var(--wc-light-secondary)] dark:hover:bg-[var(--wc-dark-secondary)]">
-            <x-wirechat::glyph name="x" bare class="h-6 w-6" stroke="1.8" />
-        </x-wirechat::button>
-        <h3 data-wc-dialog-title id="wc-title-{{ $this->getId() }}" autofocus tabindex="-1" class="text-lg font-semibold focus:outline-hidden">{{ __('wirechat::chat.group.join.lobby.heading.label') }}</h3>
-        <span class="w-10"></span>
-    </div>
+    <x-wirechat::modal-header :title="__('wirechat::chat.group.join.lobby.heading.label')" :title-id="'wc-title-'.$this->getId()" :focus-title="true" />
 
     <div class="mt-6 space-y-6">
         <div class="flex items-start gap-4">

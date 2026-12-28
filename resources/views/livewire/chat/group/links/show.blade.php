@@ -1,11 +1,5 @@
 <div class="w-[92vw] max-w-lg rounded-xl border border-[var(--wc-light-border)] dark:border-[var(--wc-dark-border)] bg-[var(--wc-light-primary)] dark:bg-[var(--wc-dark-primary)] p-6 text-gray-900 shadow-xl dark:text-white">
-    <div class="flex items-center justify-between gap-4">
-        <x-wirechat::button variant="plain" aria-label="{{ __('wirechat::chat.accessibility.close') }}" x-on:click="Livewire.dispatch('closeWirechatModal')" class="rounded-full p-2 text-gray-500 transition hover:bg-[var(--wc-light-secondary)] dark:hover:bg-[var(--wc-dark-secondary)]">
-            <x-wirechat::glyph name="x" bare class="h-6 w-6" stroke="1.8" />
-        </x-wirechat::button>
-        <h3 data-wc-dialog-title id="wc-title-{{ $this->getId() }}" class="text-lg font-semibold">{{ __('wirechat::chat.group.invite_link.show.heading.label') }}</h3>
-        <span class="w-10"></span>
-    </div>
+    <x-wirechat::modal-header :title="__('wirechat::chat.group.invite_link.show.heading.label')" :title-id="'wc-title-'.$this->getId()" />
 
     <div class="mt-6 space-y-5">
         @if ($inviteUrl)
@@ -32,18 +26,9 @@
         </div>
 
         <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
-            <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 border-dashed p-3 flex flex-col">
-                <p class="text-sm text-gray-500 dark:text-gray-400">{{ __('wirechat::chat.group.invite_link.show.labels.uses') }}</p>
-                <p class="mt-2 text-sm font-medium">{{ $invite->usages }}</p>
-            </div>
-            <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 border-dashed p-3 flex flex-col">
-                <p class="text-sm text-gray-500 dark:text-gray-400">{{ __('wirechat::chat.group.invite_link.show.labels.limit') }}</p>
-                <p class="mt-2 text-sm font-medium">{{ $invite->limit ?: __('wirechat::chat.group.invite_link.show.labels.unlimited') }}</p>
-            </div>
-            <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 border-dashed p-3 flex flex-col">
-                <p class="text-sm text-gray-500 dark:text-gray-400">{{ __('wirechat::chat.group.invite_link.show.labels.expires') }}</p>
-                <p class="mt-2 text-sm font-medium">{{ $invite->expires_at?->diffForHumans() ?: __('wirechat::chat.group.invite_link.show.labels.never') }}</p>
-            </div>
+            <x-wirechat::stat-tile :label="__('wirechat::chat.group.invite_link.show.labels.uses')" :value="$invite->usages" />
+            <x-wirechat::stat-tile :label="__('wirechat::chat.group.invite_link.show.labels.limit')" :value="$invite->limit ?: __('wirechat::chat.group.invite_link.show.labels.unlimited')" />
+            <x-wirechat::stat-tile :label="__('wirechat::chat.group.invite_link.show.labels.expires')" :value="$invite->expires_at?->diffForHumans() ?: __('wirechat::chat.group.invite_link.show.labels.never')" />
         </div>
 
         @if ($inviteUrl)

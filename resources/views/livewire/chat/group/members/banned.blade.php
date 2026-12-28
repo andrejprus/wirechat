@@ -11,29 +11,20 @@
             @else
                 <ul class="divide-y divide-zinc-200 dark:divide-zinc-700">
                     @foreach ($bannedMembers as $bannedMember)
-                        <li class="py-4" wire:key="banned-member-{{ $bannedMember->id }}">
-                            <div class="flex items-start gap-3">
-                                <x-wirechat::avatar :src="$bannedMember->participantable?->wirechat_avatar_url" class="w-10 h-10 shrink-0" />
+                        <x-wirechat::history-member :member="$bannedMember->participantable" wire:key="banned-member-{{ $bannedMember->id }}">
+                            <p class="text-sm text-gray-600 dark:text-gray-300">{{ __('wirechat::chat.group.banned_members.labels.helper') }}</p>
 
-                                <div class="min-w-0 flex-1">
-                                    <p class="truncate font-medium">{{ $bannedMember->participantable?->wirechat_name }}</p>
-                                    @if (filled($bannedMember->participantable?->wirechat_subtitle))
-                                        <p class="truncate text-sm text-gray-500 dark:text-gray-400">
-                                            {{ $bannedMember->participantable?->wirechat_subtitle }}</p>
-                                    @endif
-                                    <p class="text-sm text-gray-600 dark:text-gray-300">{{ __('wirechat::chat.group.banned_members.labels.helper') }}</p>
-                                </div>
-
+                            <x-slot:action>
                                 <x-wirechat::button variant="plain"
                                     wire:click="liftBan({{ json_encode($bannedMember->id) }})"
-                            wire:loading.attr="disabled"
-                            wire:target="liftBan"
+                                    wire:loading.attr="disabled"
+                                    wire:target="liftBan"
                                     wire:confirm="{{ __('wirechat::chat.group.banned_members.actions.lift_ban.confirmation_message', ['member' => $bannedMember->participantable?->wirechat_name]) }}"
                                     class="shrink-0 rounded-md px-3 py-2 text-sm font-medium text-emerald-700 transition hover:bg-emerald-50 hover:text-emerald-800 dark:text-emerald-400 dark:hover:bg-emerald-500/10 dark:hover:text-emerald-300" icon="unlock">
                                     {{ __('wirechat::chat.group.banned_members.actions.lift_ban.label') }}
                                 </x-wirechat::button>
-                            </div>
-                        </li>
+                            </x-slot:action>
+                        </x-wirechat::history-member>
                     @endforeach
                 </ul>
             @endif

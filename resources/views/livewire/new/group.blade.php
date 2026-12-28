@@ -104,22 +104,13 @@
             <header class=" sticky top-0 bg-[var(--wc-light-primary)] dark:bg-[var(--wc-dark-primary)] z-10 py-2">
                 <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-2 pb-2 [&>:first-child]:justify-self-start [&>:last-child]:justify-self-end">
 
-                    <x-wirechat::button variant="plain" aria-label="{{ __('wirechat::chat.accessibility.back') }}" @click="$wire.showAddMembers=false"
-                        class="p-2 ml-0 text-gray-600 dark:hover:bg-[var(--wc-dark-secondary)] dark:hover:text-white rounded-full hover:text-gray-800 hover:bg-[var(--wc-light-secondary)]">
-                        <x-wirechat::icons.grp-arrow-left class="w-5 h-5" />
-                    </x-wirechat::button>
+                    <x-wirechat::back-button @click="$wire.showAddMembers=false" />
 
                     <h3 class="text-sm text-center font-semibold "><span>@lang('wirechat::new.group.labels.add_members')</span> <span class="whitespace-nowrap">{{ $selectedMemberCount }} / {{ $maxGroupMembers }}</span></h3>
 
-                    <x-wirechat::button
-                        variant="plain"
-                        wire:click="create"
-                        wire:loading.attr="disabled"
-                        wire:target='create'
-                        class="p-2 disabled:cursor-not-allowed  ml-0 text-gray-600 cursor-pointer dark:text-gray-300 dark:hover:bg-[var(--wc-dark-secondary)] dark:hover:text-white rounded-full hover:text-gray-800 hover:bg-[var(--wc-light-secondary)]" icon="check">
+                    <x-wirechat::header-action wire:click="create" wire:loading.attr="disabled" wire:target="create" icon="check">
                         @lang('wirechat::new.group.actions.create.label')
-
-                    </x-wirechat::button>
+                    </x-wirechat::header-action>
 
                 </div>
 
@@ -134,25 +125,8 @@
 
 
                 <section class="  overflow-x-hidden my-2  ">
-                    <ul
-                    style="
-                     -ms-overflow-style: none;
-                     scrollbar-width: none;
-                    "
-                     class="flex w-full overflow-x-auto gap-3">
-
-                        @if ($selectedMembers)
-
-                            @foreach ($selectedMembers as $key => $member)
-                                <x-wirechat::member-chip :member="$member" wire:key="selected-member-{{ md5($member->getMorphClass()) }}-{{ $member->getKey() }}"
-                                    remove-hover-class="hover:bg-[var(--wc-light-secondary)] dark:hover:bg-[var(--wc-dark-secondary)]" />
-                            @endforeach
-                        @endif
-
-
-
-
-                    </ul>
+                    <x-wirechat::member-chips :members="$selectedMembers->all()"
+                        remove-hover-class="hover:bg-[var(--wc-light-secondary)] dark:hover:bg-[var(--wc-dark-secondary)]" />
                 </section>
 
                 @if ($this->panel()->hasMessageRequests())
@@ -171,13 +145,14 @@
                         <ul class="overflow-auto flex flex-col">
                             @foreach ($userRows as [
                                     'user' => $user,
+                                    'isSelected' => $isSelected,
                                     'needsContact' => $needsContact,
                                 ])
                                 <li wire:key="new-group-users-{{ md5((string) $user['type']) }}-{{ $user['id'] }}" @class(['flex gap-2 items-center p-2', 'group cursor-pointer' => ! $needsContact, 'cursor-not-allowed opacity-60' => $needsContact])>
 
                                     <x-wirechat::button variant="plain"
                                         :wire:click="! $needsContact ? 'toggleMember('.json_encode((string) $user['id']).', '.json_encode($user['type']).')' : null"
-                                        :aria-pressed="! $needsContact ? ($selectedMembers->contains(fn($member) => (string) $member->getKey() === (string) $user['id'] && $member->getMorphClass() === $user['type']) ? 'true' : 'false') : null"
+                                        :aria-pressed="! $needsContact ? ($isSelected ? 'true' : 'false') : null"
                                         :aria-disabled="$needsContact ? 'true' : null"
                                         @class(['flex gap-2 items-center w-full text-start rounded-lg outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500', 'cursor-pointer' => ! $needsContact, 'cursor-not-allowed' => $needsContact])>
                                         <x-wirechat::avatar  src="{{ $user['wirechat_avatar_url'] }}" class="w-10 h-10" />
@@ -198,7 +173,7 @@
                                         </div>
 
                                         <div class="ml-auto">
-                                            <x-wirechat::selection-mark :selected="$selectedMembers->contains(fn($member) => (string) $member->getKey() === (string) $user['id'] && $member->getMorphClass() === $user['type'])" />
+                                            <x-wirechat::selection-mark :selected="$isSelected" />
                                         </div>
                                     </x-wirechat::button>
 

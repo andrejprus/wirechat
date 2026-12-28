@@ -10,10 +10,7 @@
         <div class="flex items-center justify-center pb-2">
 
             <x-wirechat::actions.close-modal>
-            <x-wirechat::button variant="plain" aria-label="{{ __('wirechat::chat.accessibility.back') }}" dusk="close_modal_button"
-                class="p-2 ml-0 text-gray-600 hover:bg-[var(--wc-light-secondary)] dark:hover:bg-[var(--wc-dark-secondary)] dark:hover:text-white rounded-full hover:text-gray-800 ">
-                <x-wirechat::icons.grp-arrow-left class="w-5 h-5" />
-            </x-wirechat::button>
+            <x-wirechat::back-button dusk="close_modal_button" />
             </x-wirechat::actions.close-modal>
 
             <h3 data-wc-dialog-title id="wc-title-{{ $this->getId() }}" class=" mx-auto font-semibold ">{{__('wirechat::chat.group.members.heading.label')}} </h3><span class="size-9 shrink-0" aria-hidden="true"></span>

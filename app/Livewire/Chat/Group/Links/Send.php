@@ -245,7 +245,14 @@ class Send extends ModalComponent
 
     public function render()
     {
-        return view('wirechat::livewire.chat.group.links.send');
+        $selected = $this->selectedMembers->mapWithKeys(fn ($member): array => [$member->getMorphClass().'|'.$member->getKey() => true]);
+
+        return view('wirechat::livewire.chat.group.links.send', [
+            'userRows' => collect($this->users)->map(fn (array $user): array => [
+                'user' => $user,
+                'isSelected' => $selected->has($user['type'].'|'.$user['id']),
+            ])->values()->all(),
+        ]);
     }
 
     /** Recheck a selection in batches. A member may have left since the search. */

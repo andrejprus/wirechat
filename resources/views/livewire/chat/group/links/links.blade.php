@@ -1,10 +1,5 @@
 <div class="min-h-screen w-full bg-[var(--wc-light-primary)] dark:bg-[var(--wc-dark-primary)] text-gray-900 dark:text-white">
-    <section class="sticky top-0 z-10 flex items-center gap-3 border-b border-zinc-200 dark:border-zinc-700 bg-[var(--wc-light-primary)] dark:bg-[var(--wc-dark-primary)] px-4 py-3">
-        <x-wirechat::button variant="plain" aria-label="{{ __('wirechat::chat.accessibility.close') }}" wire:click="$dispatch('closeChatDrawer')" class="cursor-pointer rounded-full p-1.5 transition-colors hover:bg-zinc-100 dark:hover:bg-zinc-800 outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500">
-            <x-wirechat::glyph name="x" bare class="size-5" stroke="1.8" />
-        </x-wirechat::button>
-        <h3 data-wc-dialog-title id="wc-title-{{ $this->getId() }}" class="text-[15px] font-semibold">{{ __('wirechat::chat.group.invite_link.heading.label') }}</h3>
-    </section>
+    <x-wirechat::drawer-header :title="__('wirechat::chat.group.invite_link.heading.label')" :title-id="'wc-title-'.$this->getId()" class="border-b border-zinc-200 dark:border-zinc-700" />
 
     <section class="mx-auto flex max-w-3xl flex-col gap-6 px-5 py-8 sm:px-8">
         <div class="space-y-3 text-center">

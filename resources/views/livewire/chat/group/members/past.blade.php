@@ -12,27 +12,16 @@
                 <ul class="divide-y divide-zinc-200 dark:divide-zinc-700">
                     @foreach ($pastMembers as $pastMember)
 
-                        <li class="py-4" wire:key="past-member-{{ $pastMember->id }}">
-                            <div class="flex items-start gap-3">
-                                <x-wirechat::avatar :src="$pastMember->participantable?->wirechat_avatar_url" class="w-10 h-10 shrink-0" />
-
-                                <div class="min-w-0 flex-1">
-                                    <p class="truncate font-medium">{{ $pastMember->participantable?->wirechat_name }}</p>
-                                    @if (filled($pastMember->participantable?->wirechat_subtitle))
-                                        <p class="truncate text-sm text-gray-500 dark:text-gray-400">
-                                            {{ $pastMember->participantable?->wirechat_subtitle }}</p>
-                                    @endif
-                                    <p class="text-sm text-gray-600 dark:text-gray-300">{{ match ($pastMember->pastMembershipReason()) {
-                                        'blocked' => __('wirechat::chat.group.past_members.labels.reason_blocked'),
-                                        'removed' => __('wirechat::chat.group.past_members.labels.reason_removed'),
-                                        default => __('wirechat::chat.group.past_members.labels.reason_left'),
-                                    } }}</p>
-                                    @if ($pastMember->pastMembershipAt()?->diffForHumans())
-                                        <p class="text-xs text-gray-500 dark:text-gray-400">{{ __('wirechat::chat.group.past_members.labels.at', ['time' => $pastMember->pastMembershipAt()?->diffForHumans()]) }}</p>
-                                    @endif
-                                </div>
-                            </div>
-                        </li>
+                        <x-wirechat::history-member :member="$pastMember->participantable" wire:key="past-member-{{ $pastMember->id }}">
+                            <p class="text-sm text-gray-600 dark:text-gray-300">{{ match ($pastMember->pastMembershipReason()) {
+                                'blocked' => __('wirechat::chat.group.past_members.labels.reason_blocked'),
+                                'removed' => __('wirechat::chat.group.past_members.labels.reason_removed'),
+                                default => __('wirechat::chat.group.past_members.labels.reason_left'),
+                            } }}</p>
+                            @if ($pastMember->pastMembershipAt()?->diffForHumans())
+                                <p class="text-xs text-gray-500 dark:text-gray-400">{{ __('wirechat::chat.group.past_members.labels.at', ['time' => $pastMember->pastMembershipAt()?->diffForHumans()]) }}</p>
+                            @endif
+                        </x-wirechat::history-member>
                     @endforeach
                 </ul>
 

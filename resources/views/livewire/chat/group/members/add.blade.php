@@ -4,26 +4,14 @@
     <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-2 pb-2 [&>:first-child]:justify-self-start [&>:last-child]:justify-self-end">
 
         <x-wirechat::actions.close-modal>
-        <x-wirechat::button variant="plain" aria-label="{{ __('wirechat::chat.accessibility.back') }}"
-            class="p-2 ml-0 text-gray-600  hover:bg-[var(--wc-light-secondary)] dark:hover:bg-[var(--wc-dark-secondary)] dark:hover:text-white rounded-full hover:text-gray-800">
-            <x-wirechat::icons.grp-arrow-left class="w-5 h-5" />
-        </x-wirechat::button>
+        <x-wirechat::back-button />
         </x-wirechat::actions.close-modal>
 
         <h3 data-wc-dialog-title id="wc-title-{{ $this->getId() }}"  class="text-sm text-center font-semibold "  ><span>{{__('wirechat::chat.group.add_members.heading.label')}} </span> <span class="whitespace-nowrap">{{$newTotalCount}} / {{$maxGroupMembers}}</span></h3>
 
-        <x-wirechat::button
-            variant="plain"
-            wire:click="save"
-            wire:loading.attr="disabled"
-            wire:target='save'
-            :disabled="count($selectedMembers)==0"
-            @class([
-                'p-2 disabled:cursor-not-allowed cursor-pointer disabled:hover:bg-inherit ml-0 text-gray-600 dark:text-gray-300  hover:bg-[var(--wc-light-secondary)] hover:dark:bg-[var(--wc-dark-secondary)] dark:hover:text-white rounded-full hover:text-gray-800',
-                'cursor-not-allowed hover:bg-none dark:hover:bg-inherit hover:bg-inherit  opacity-70'=>count($selectedMembers)==0
-            ]) icon="user-plus">
-            {{__('wirechat::chat.group.add_members.actions.save.label')}}
-        </x-wirechat::button>
+        <x-wirechat::header-action wire:click="save" wire:loading.attr="disabled" wire:target="save" :inactive="count($selectedMembers) == 0" icon="user-plus">
+            {{ __('wirechat::chat.group.add_members.actions.save.label') }}
+        </x-wirechat::header-action>
 
     </div>
 
@@ -60,21 +48,7 @@
     @endif
 
     <section class="  overflow-x-hidden my-1">
-        <ul style="-ms-overflow-style: none;scrollbar-width: none;
-          "
-         class="flex w-full overflow-x-auto gap-3">
-
-            @if ($selectedMembers)
-
-                @foreach ($selectedMembers as $key => $member)
-                    <x-wirechat::member-chip :member="$member" wire:key="selected-member-{{ md5($member->getMorphClass()) }}-{{ $member->getKey() }}" />
-                @endforeach
-            @endif
-
-
-
-
-        </ul>
+        <x-wirechat::member-chips :members="$selectedMembers->all()" />
     </section>
 
 </header>
