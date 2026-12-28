@@ -4,6 +4,7 @@ namespace Wirechat\Wirechat\Http\Controllers;
 
 use DateTimeZone;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -141,7 +142,8 @@ class SearchController
             'since' => ['nullable', 'date_format:Y-m-d'],
             'until' => ['nullable', 'date_format:Y-m-d'],
             'month' => ['nullable', 'date_format:Y-m'],
-            'before' => ['nullable', 'integer', 'min:1'],
+            // A message id, with the time it was sent in the form `next` gives.
+            'before' => ['nullable', 'string', 'regex:/\A[1-9]\d{0,17}(-\d{14})?\z/'],
             'timezone' => ['nullable', 'string', 'max:64'],
         ]);
     }
@@ -165,7 +167,9 @@ class SearchController
     private function results(MessageSearch $search, array $input, string $zone, ?Model $globalViewer, bool $counted = true): array
     {
         $term = trim((string) ($input['q'] ?? ''));
-        $before = isset($input['before']) ? (int) $input['before'] : null;
+        [$id, $sent] = explode('-', (string) ($input['before'] ?? '')) + [1 => null];
+        $before = $id === '' ? null : (int) $id;
+        $at = $sent === null ? null : preg_replace('/\A(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)(\d\d)\z/', '$1-$2-$3 $4:$5:$6', $sent);
         $search->containing($term)->ofType($input['type'] ?? null)
             ->from(isset($input['sender']) ? (int) $input['sender'] : null)
             ->on($input['date'] ?? null, $zone)
@@ -178,7 +182,7 @@ class SearchController
         }
 
         // Only the first page carries the total.
-        $page = $search->page($before, self::PAGE, $before === null && $counted);
+        $page = $search->page($before, self::PAGE, $before === null && $counted, $at);
         $messages = $page['messages'];
         $chats = $globalViewer === null ? [] : $this->chats($messages, $globalViewer);
 
@@ -189,7 +193,7 @@ class SearchController
                     ? $messages
                     : array_values(array_filter($messages, fn (Message $message) => isset($chats[$message->conversation_id])))),
             // The next page continues after the last message looked at, shown or not.
-            'next' => $messages === [] ? null : $messages[array_key_last($messages)]->getKey(),
+            'next' => $messages === [] ? null : $this->cursor($messages[array_key_last($messages)]),
             'more' => $page['more'],
             'total' => $page['total'],
         ];
@@ -201,6 +205,14 @@ class SearchController
      *
      * @return array{counts: array<string, int>, recent: list<array<string, mixed>>}
      */
+    /** The id and the send time: a message removed for good still says where to go on. */
+    private function cursor(Message $message): int|string
+    {
+        $sent = $message->getRawOriginal('created_at');
+
+        return $sent === null ? $message->getKey() : $message->getKey().'-'.preg_replace('/\D/', '', substr((string) $sent, 0, 19));
+    }
+
     private function summary(MessageSearch $search, string $zone): array
     {
         $counts = $search->counts(SharedMedia::KINDS);
@@ -360,7 +372,10 @@ class SearchController
     {
         $found = Wirechat::conversationModelClass()::query()
             ->whereKey(array_unique(array_map(static fn (Message $message) => $message->conversation_id, $messages)))
-            ->with(['group.cover', 'participants.participantable'])->get();
+            ->with(['group.cover', 'participants'])->get();
+        // Only a private chat is named after a member: a group's accounts stay unread.
+        (new Collection($found->reject(fn (Conversation $chat) => $chat->isGroup())->flatMap(fn (Conversation $chat) => $chat->participants)->all()))
+            ->load('participantable');
 
         $chats = [];
         foreach ($found as $chat) {

@@ -124,12 +124,15 @@ class ReplyMarks
     public function owedBy(Model|Authenticatable $viewer): Builder
     {
         $messages = Wirechat::messageModelClass()::query();
+        // Asked per mark: a list of the ids would read every message there is.
+        $messages->select($messages->getModel()->getQualifiedKeyName())
+            ->whereColumn($messages->getModel()->getQualifiedKeyName(), (new ReplyMark)->qualifyColumn('message_id'));
 
         return ReplyMark::query()->select('id')
             ->whereColumn('conversation_id', (new (Wirechat::conversationModelClass()))->getQualifiedKeyName())
             ->whereNotIn('participant_id', Wirechat::participantModelClass()::query()->withoutGlobalScopes()
                 ->whereParticipantable($viewer)->select('id'))
-            ->whereIn('message_id', $messages->select($messages->getModel()->getQualifiedKeyName()))
+            ->whereExists($messages)
             ->limit(1);
     }
 

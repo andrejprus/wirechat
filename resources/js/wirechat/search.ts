@@ -45,7 +45,7 @@ export interface Answer {
     items: Found[];
     more: boolean;
     total: number | null;
-    next: number | null;
+    next: number | string | null;
 }
 
 interface Sender {
@@ -144,7 +144,7 @@ function finder() {
         items: [] as Found[],
         total: null as number | null,
         more: false,
-        next: null as number | null,
+        next: null as number | string | null,
         active: 0,
         searched: false,
         loading: false,

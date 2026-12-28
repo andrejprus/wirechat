@@ -4,7 +4,9 @@ namespace Wirechat\Wirechat\Queries;
 
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\SoftDeletingScope;
 use Wirechat\Wirechat\Models\Message;
+use Wirechat\Wirechat\Models\Scopes\WithoutRemovedMessages;
 use Wirechat\Wirechat\Services\SecretChats;
 use Wirechat\Wirechat\Support\Like;
 
@@ -16,9 +18,13 @@ final class MessageSearch
 {
     public const TYPES = ['media', 'files', 'links', 'music', 'voice'];
 
+    /** @var Builder<Message> Where to look, before any filter: the place of a cursor is read here. */
+    private readonly Builder $searched;
+
     /** @param  Builder<Message>  $messages */
     public function __construct(private readonly Builder $messages)
     {
+        $this->searched = clone $messages;
         // "X pinned a message" and its like are not messages of anybody.
         $this->messages->notService();
         // The server cannot read them, and ciphertext must not match by chance.
@@ -123,17 +129,20 @@ final class MessageSearch
      * With `$counted` it also tells how many there are from there on, and reads the
      * matches once: a text search decrypts every message it looks at.
      *
+     * `$at` is when that message was sent, as stored. It only says where to go on,
+     * also after the message is gone; what may be seen is filtered as always.
+     *
      * @return array{messages: list<Message>, more: bool, total: ?int}
      */
-    public function page(?int $before, int $limit, bool $counted = false): array
+    public function page(?int $before, int $limit, bool $counted = false, ?string $at = null): array
     {
         $query = clone $this->messages;
 
         if ($before !== null) {
-            // Read among the searched messages only: a foreign id must reveal nothing.
-            $at = (clone $this->messages)->whereKey($before)->toBase()->value($query->getModel()->getQualifiedCreatedAtColumn());
-            $query->where(fn (Builder $older) => $older->where('created_at', '<', $at)
-                ->orWhere(fn (Builder $tie) => $tie->where('created_at', $at)->where('id', '<', $before)));
+            $at ??= $this->timeOfCursor($before);
+            // The outer range lets the newest-first read start at the cursor and stop at the limit.
+            $at === null ? $query->where('id', '<', $before) : $query->where('created_at', '<=', $at)
+                ->where(fn (Builder $older) => $older->where('created_at', '<', $at)->orWhere('id', '<', $before));
         }
 
         $query->orderByDesc('created_at')->orderByDesc('id');
@@ -194,6 +203,23 @@ final class MessageSearch
 
         return $at === null ? null : CarbonImmutable::parse($at, (string) config('app.timezone', 'UTC'))
             ->setTimezone($timezone)->format('Y-m');
+    }
+
+    /**
+     * When the message `$before` was sent. It may have been edited or deleted since,
+     * so the filters and what hides messages are left out. A message removed for good
+     * stands where the one saved before it does. Only the searched chats are read:
+     * a foreign id reveals nothing.
+     */
+    private function timeOfCursor(int $before): mixed
+    {
+        return (clone $this->searched)
+            ->withoutGlobalScope(SoftDeletingScope::class)
+            ->withoutGlobalScope(WithoutRemovedMessages::class)
+            ->where($this->messages->getModel()->getQualifiedKeyName(), '<=', $before)
+            ->reorder($this->messages->getModel()->getQualifiedKeyName(), 'desc')
+            ->toBase()
+            ->value($this->messages->getModel()->getQualifiedCreatedAtColumn());
     }
 
     private function day(string $date, string $timezone): CarbonImmutable
