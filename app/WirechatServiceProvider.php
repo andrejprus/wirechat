@@ -34,7 +34,6 @@ use Wirechat\Wirechat\Livewire\Chat\Group\AgeLimit;
 use Wirechat\Wirechat\Livewire\Chat\Group\Countries as GroupCountries;
 use Wirechat\Wirechat\Livewire\Chat\Group\Info as GroupInfo;
 use Wirechat\Wirechat\Livewire\Chat\Group\Join\Lobby;
-use Wirechat\Wirechat\Livewire\Chat\Group\Rules as GroupRulesDrawer;
 use Wirechat\Wirechat\Livewire\Chat\Group\Join\Requests;
 use Wirechat\Wirechat\Livewire\Chat\Group\Links\Create;
 use Wirechat\Wirechat\Livewire\Chat\Group\Links\Links;
@@ -45,8 +44,10 @@ use Wirechat\Wirechat\Livewire\Chat\Group\Members\AddMembers;
 use Wirechat\Wirechat\Livewire\Chat\Group\Members\Banned;
 use Wirechat\Wirechat\Livewire\Chat\Group\Members\Members;
 use Wirechat\Wirechat\Livewire\Chat\Group\Members\PastMembers;
+use Wirechat\Wirechat\Livewire\Chat\Group\Ownership as GroupOwnershipDrawer;
 use Wirechat\Wirechat\Livewire\Chat\Group\Password as GroupPassword;
 use Wirechat\Wirechat\Livewire\Chat\Group\Permissions;
+use Wirechat\Wirechat\Livewire\Chat\Group\Rules as GroupRulesDrawer;
 use Wirechat\Wirechat\Livewire\Chat\ImportantMessages;
 use Wirechat\Wirechat\Livewire\Chat\Info;
 use Wirechat\Wirechat\Livewire\Chat\SharedMedia;
@@ -69,9 +70,9 @@ use Wirechat\Wirechat\Middleware\SetCurrentPanel;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Group;
 use Wirechat\Wirechat\Models\Message;
-use Wirechat\Wirechat\Services\MembershipMessages;
 use Wirechat\Wirechat\Services\AgeRestrictions;
 use Wirechat\Wirechat\Services\ColorService;
+use Wirechat\Wirechat\Services\MembershipMessages;
 use Wirechat\Wirechat\Services\Privacy;
 use Wirechat\Wirechat\Services\WirechatEncryption;
 use Wirechat\Wirechat\Services\WirechatService;
@@ -326,6 +327,7 @@ class WirechatServiceProvider extends ServiceProvider
         Livewire::component('wirechat.chat.group.permissions', Permissions::class);
         Livewire::component('wirechat.chat.group.countries', GroupCountries::class);
         Livewire::component('wirechat.chat.group.rules', GroupRulesDrawer::class);
+        Livewire::component('wirechat.chat.group.ownership', GroupOwnershipDrawer::class);
         Livewire::component('wirechat.chat.group.age-limit', AgeLimit::class);
         Livewire::component('wirechat.chat.group.password', GroupPassword::class);
         Livewire::component('wirechat.chat.group.links.links', Links::class);
@@ -437,7 +439,7 @@ class WirechatServiceProvider extends ServiceProvider
         foreach ([
             'chat.chat',
             'chat.group.age-limit',
-            'chat.group.countries', 'chat.group.rules',
+            'chat.group.countries', 'chat.group.rules', 'chat.group.ownership',
             'chat.group.info',
             'chat.group.links.create',
             'chat.group.members.add',

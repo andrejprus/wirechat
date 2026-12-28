@@ -219,6 +219,7 @@ class AccountRemoval
             if ($heir !== null) {
                 $membership->forceFill(['role' => ParticipantRole::PARTICIPANT])->save();
                 $heir->forceFill(['role' => ParticipantRole::OWNER])->save();
+                app(MembershipMessages::class)->record($membership->conversation, $heir, 'owner');
             }
         }
     }

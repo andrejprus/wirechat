@@ -16,6 +16,7 @@ use Wirechat\Wirechat\Enums\ParticipantRole;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Models\Group;
 use Wirechat\Wirechat\Models\Participant;
+use Wirechat\Wirechat\Services\GroupOwnership;
 use Wirechat\Wirechat\Services\CountryRestrictions;
 use Wirechat\Wirechat\Support\LiveUpdates;
 
@@ -259,10 +260,6 @@ class GroupManagement
 
     private function handOver(Group $group, Participant $member): void
     {
-        foreach ($group->conversation->participants()->where('role', ParticipantRole::OWNER)->whereKeyNot($member->getKey())->get() as $owner) {
-            $owner->forceFill(['role' => ParticipantRole::ADMIN])->save();
-        }
-
-        $member->forceFill(['role' => ParticipantRole::OWNER])->save();
+        app(GroupOwnership::class)->handOver($group->conversation, $member);
     }
 }

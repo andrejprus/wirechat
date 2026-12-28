@@ -24,6 +24,22 @@
 
     @include('wirechat::livewire.chat.partials.shared-media')
 
+    @if ($canTransferOwnership)
+        {{-- An owner cannot leave: this is where leaving starts for them. --}}
+        <x-wirechat::actions.open-chat-drawer component="wirechat.chat.group.ownership"
+            conversation="{{ $conversation?->id }}" :panel="$this->panel" :widget="$this->isWidget()">
+            <x-wirechat::info.card>
+                <x-wirechat::info.row danger dusk="info-leave-as-owner">
+                    <x-wirechat::glyph name="leave" bare class="size-5 shrink-0" />
+                    <span class="min-w-0">
+                        <span class="block">{{ __('wirechat::chat.group.info.actions.exit_group.label') }}</span>
+                        <span class="block text-sm text-zinc-600 dark:text-zinc-400">{{ __('wirechat::ownership.before_leaving') }}</span>
+                    </span>
+                </x-wirechat::info.row>
+            </x-wirechat::info.card>
+        </x-wirechat::actions.open-chat-drawer>
+    @endif
+
     <x-wirechat::info.danger :items="$dangerActions" />
     @include('wirechat::livewire.chat.partials.info-extra')
 </div>

@@ -74,6 +74,16 @@
         </div>
     @endif
 
+    @if ($canTransferOwnership)
+        <x-wirechat::actions.open-chat-drawer component="wirechat.chat.group.ownership"
+            conversation="{{ $conversation?->id }}" :panel="$this->panel" :widget="$this->isWidget()">
+            <x-wirechat::info.row dusk="info-ownership">
+                <x-wirechat::glyph name="user" bare class="size-5 shrink-0" />
+                <span class="min-w-0 flex-1 truncate">{{ __('wirechat::ownership.title') }}</span>
+            </x-wirechat::info.row>
+        </x-wirechat::actions.open-chat-drawer>
+    @endif
+
     @if ($rulesEnabled && ($hasRules || $canManageRules))
         <x-wirechat::actions.open-chat-drawer component="wirechat.chat.group.rules"
             conversation="{{ $conversation?->id }}" :panel="$this->panel" :widget="$this->isWidget()">

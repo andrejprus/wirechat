@@ -102,6 +102,14 @@ class GroupPolicy
         return $this->isOwner($user, $group, $actorParticipant);
     }
 
+    /**
+     * Hand the group to another member.
+     */
+    public function transferOwnership($user, Group $group, ?Participant $actorParticipant = null): bool
+    {
+        return $this->isOwner($user, $group, $actorParticipant);
+    }
+
     public function deleteGroup($user, Group $group, ?Participant $actorParticipant = null): bool
     {
         return $this->isOwner($user, $group, $actorParticipant);

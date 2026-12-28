@@ -413,6 +413,7 @@ class Info extends ModalComponent
             'canAddMembers' => Access::group(auth()->user(), 'addMembers', $group, $participant),
             'canManagePermissions' => Access::group(auth()->user(), 'managePermissions', $group, $participant),
             'canDeleteGroup' => $canDeleteGroup,
+            'canTransferOwnership' => Access::group(auth()->user(), 'transferOwnership', $group, $participant),
             'canManageJoinRequests' => $hasInvitations && $group?->requiresInviteApproval()
                 && Access::group(auth()->user(), 'manageJoinRequests', $group, $participant),
             'canUseInviteLinks' => $hasInvitations && Access::group(auth()->user(), 'inviteViaLink', $group, $participant),
