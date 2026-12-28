@@ -2,11 +2,13 @@
 
 namespace Wirechat\Wirechat\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Support\Carbon;
 use Wirechat\Wirechat\Casts\AsTypedColumn;
 use Wirechat\Wirechat\Facades\Wirechat;
+use Wirechat\Wirechat\Models\Concerns\HasOwner;
 use Wirechat\Wirechat\Models\Concerns\HasTypedColumns;
 use Wirechat\Wirechat\Settings\UserSettings;
 
@@ -24,6 +26,7 @@ use Wirechat\Wirechat\Settings\UserSettings;
  */
 class Setting extends Model
 {
+    use HasOwner;
     use HasTypedColumns;
 
     #[\Override]
@@ -55,5 +58,10 @@ class Setting extends Model
     public function owner(): MorphTo
     {
         return $this->morphTo();
+    }
+
+    public function scopeWithReadReceiptsOff(Builder $query): void
+    {
+        $query->whereRaw("json_extract(data, '$.read_receipts_enabled') = 0");
     }
 }

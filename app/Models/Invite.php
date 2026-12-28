@@ -128,6 +128,11 @@ class Invite extends Model
             });
     }
 
+    public function scopeForPanel(Builder $query, string $panelId): void
+    {
+        $query->where('panel_id', $panelId);
+    }
+
     public function scopePrimary(Builder $query): void
     {
         $query->where('is_primary', true);

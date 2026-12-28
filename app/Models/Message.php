@@ -3,6 +3,7 @@
 namespace Wirechat\Wirechat\Models;
 
 use Illuminate\Contracts\Auth\Authenticatable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -427,6 +428,54 @@ class Message extends Model
     public function hasParent(): bool
     {
         return $this->parent()->exists();
+    }
+
+    /** Not a notice the system wrote about the chat. */
+    public function scopeNotService(Builder $query): void
+    {
+        $query->where(fn (Builder $query) => $query->whereNull('meta')->orWhereNull('meta->service'));
+    }
+
+    public function scopeFileMessages(Builder $query): void
+    {
+        $query->where('type', MessageType::ATTACHMENT);
+    }
+
+    public function scopeExceptFileMessages(Builder $query): void
+    {
+        $query->where('type', '!=', MessageType::ATTACHMENT);
+    }
+
+    public function scopeLinkMessages(Builder $query): void
+    {
+        $query->where('type', MessageType::LINK);
+    }
+
+    /** Written by anyone but this participant. */
+    public function scopeFromOthers(Builder $query, int|string|null $participantId): void
+    {
+        $query->where('participant_id', '!=', $participantId);
+    }
+
+    /**
+     * Messages of a disappearing chat that have outlived its duration. Kept
+     * ones stay, unless they were deleted too.
+     */
+    public function scopeExpired(Builder $query, \DateTimeInterface $startedAt, int $duration): void
+    {
+        $query->where(function (Builder $query): void {
+            $query->whereNull('kept_at')
+                ->orWhere(function (Builder $query): void {
+                    $query->whereNotNull('kept_at')
+                        ->where(function (Builder $query): void {
+                            $query->whereNotNull('deleted_at')
+                                ->orWhereHas('actions', fn (Builder $actions) => $actions->scopes(['deletions']));
+                        });
+                });
+        })
+            ->where('created_at', '>', $startedAt)
+            // Include the boundary second. The job's age check has subsecond precision.
+            ->where('created_at', '<=', now()->subSeconds($duration));
     }
 
     public function scopeWhereIsNotOwnedBy($query, Model|Authenticatable $user)

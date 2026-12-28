@@ -841,6 +841,36 @@ class Conversation extends Model
      * ------------------------
      * SCOPES
      */
+    public function scopePrivateChats(Builder $query): void
+    {
+        $query->where($this->qualifyColumn('type'), ConversationType::PRIVATE);
+    }
+
+    public function scopeGroupChats(Builder $query): void
+    {
+        $query->where($this->qualifyColumn('type'), ConversationType::GROUP);
+    }
+
+    public function scopeSelfChats(Builder $query): void
+    {
+        $query->where($this->qualifyColumn('type'), ConversationType::SELF);
+    }
+
+    public function scopeDisappearing(Builder $query): void
+    {
+        $query->whereNotNull('disappearing_duration')->whereNotNull('disappearing_started_at');
+    }
+
+    /** What a chat list can show. A private chat shows once both are members. */
+    public function scopeListable(Builder $query): void
+    {
+        $type = $this->qualifyColumn('type');
+
+        $query->whereIn($type, [ConversationType::GROUP, ConversationType::SELF, ConversationType::PRIVATE])
+            ->where(fn (Builder $query) => $query->where($type, '<>', ConversationType::PRIVATE)
+                ->orHas('participants', '=', 2));
+    }
+
     public function scopeWithoutClosedSelfChats(Builder $query): void
     {
         if (! Access::selfMessaging()) {

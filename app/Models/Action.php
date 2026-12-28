@@ -10,6 +10,7 @@ use Illuminate\Support\Carbon;
 use Wirechat\Wirechat\Database\Factories\ActionFactory;
 use Wirechat\Wirechat\Enums\Actions;
 use Wirechat\Wirechat\Facades\Wirechat;
+use Wirechat\Wirechat\Support\MorphPairs;
 
 /**
  * @property int $id
@@ -95,9 +96,7 @@ class Action extends Model
     // scope by Actor
     public function scopeWhereActor(Builder $query, Model $actor)
     {
-
-        $query->where('actor_id', $actor->getKey())->where('actor_type', $actor->getMorphClass());
-
+        MorphPairs::one($query, $actor, 'actor');
     }
 
     /**
@@ -109,5 +108,52 @@ class Action extends Model
             $query->where('actor_id', '<>', $model->getKey())
                 ->orWhere('actor_type', '<>', $model->getMorphClass());
         });
+    }
+
+    public function scopeForActionable(Builder $query, Model $actionable): void
+    {
+        MorphPairs::one($query, $actionable, 'actionable');
+    }
+
+    /** Recorded by a participant, under its class or its morph alias. */
+    public function scopeByParticipants(Builder $query): void
+    {
+        $class = Wirechat::participantModelClass();
+        $alias = app($class)->getMorphClass();
+
+        $query->where(fn (Builder $type) => $type->where($type->qualifyColumn('actor_type'), $class)
+            ->orWhere($type->qualifyColumn('actor_type'), $alias));
+    }
+
+    public function scopeOfType(Builder $query, Actions $type): void
+    {
+        $query->where('type', $type->value);
+    }
+
+    /**
+     * A message somebody deleted for themselves.
+     *
+     * @param  Builder<static>  $query
+     */
+    public function scopeDeletions(Builder $query): void
+    {
+        $query->ofType(Actions::DELETE);
+    }
+
+    /** @param  Builder<static>  $query */
+    public function scopeRemovedByAdmin(Builder $query): void
+    {
+        $query->ofType(Actions::REMOVED_BY_ADMIN);
+    }
+
+    public function scopeBans(Builder $query): void
+    {
+        $query->whereIn('type', Actions::bannedValues());
+    }
+
+    /** Removals and bans. */
+    public function scopeMembershipEnding(Builder $query): void
+    {
+        $query->whereIn('type', [Actions::REMOVED_BY_ADMIN->value, ...Actions::bannedValues()]);
     }
 }

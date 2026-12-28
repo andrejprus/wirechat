@@ -2,6 +2,7 @@
 
 namespace Wirechat\Wirechat\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Wirechat\Wirechat\Facades\Wirechat;
 
@@ -22,5 +23,18 @@ class Pin extends Model
     {
         $this->table = Wirechat::formatTableName('pins');
         parent::__construct($attributes);
+    }
+
+    /** Pins for everyone, and the participant's own. */
+    public function scopeShownTo(Builder $query, int|string|null $participantId): void
+    {
+        $query->where(fn (Builder $query) => $query->whereNull('participant_id')->orWhere('participant_id', $participantId));
+    }
+
+    /** The participant's own pins, and those for everyone when allowed. */
+    public function scopeRemovableBy(Builder $query, int|string $participantId, bool $forAll): void
+    {
+        $query->where(fn (Builder $query) => $query->where('participant_id', $participantId)
+            ->when($forAll, fn (Builder $query) => $query->orWhereNull('participant_id')));
     }
 }

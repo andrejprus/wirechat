@@ -15,6 +15,7 @@ use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Models\Concerns\HasTypedColumns;
 use Wirechat\Wirechat\Support\JoinRequestData;
 use Wirechat\Wirechat\Support\LiveUpdates;
+use Wirechat\Wirechat\Support\MorphPairs;
 
 /**
  * @property int $id
@@ -139,9 +140,7 @@ class JoinRequest extends Model
 
     public function scopeWhereRequester(Builder $query, Model|Authenticatable $requester): void
     {
-        $query
-            ->where('requester_id', $requester->getKey())
-            ->where('requester_type', $requester->getMorphClass());
+        MorphPairs::one($query, $requester, 'requester');
     }
 
     public function approve(Model|Authenticatable|null $reviewedBy = null): void

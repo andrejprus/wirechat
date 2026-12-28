@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
 use Wirechat\Wirechat\Enums\LastSeenVisibility;
 use Wirechat\Wirechat\Facades\Wirechat;
+use Wirechat\Wirechat\Models\Concerns\HasOwner;
 
 /**
  * When somebody was last here and who may know it.
@@ -23,6 +24,8 @@ use Wirechat\Wirechat\Facades\Wirechat;
  */
 class Presence extends Model
 {
+    use HasOwner;
+
     #[\Override]
     protected $fillable = ['owner_type', 'owner_id', 'visibility', 'last_seen_at', 'leases', 'online_until', 'delivered_at'];
 

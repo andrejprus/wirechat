@@ -2,11 +2,23 @@
 
 namespace Wirechat\Wirechat\Support;
 
+use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Contracts\Database\Query\Builder;
 use Illuminate\Database\Eloquent\Model;
 
 final class MorphPairs
 {
+    /**
+     * Limits a query to the rows that point at one model.
+     *
+     * @param  Builder  $query
+     */
+    public static function one($query, Model|Authenticatable $model, string $name): void
+    {
+        $query->where("{$name}_id", $model->getKey())
+            ->where("{$name}_type", $model->getMorphClass());
+    }
+
     /**
      * Limits a query to the rows that point at one of the models.
      *

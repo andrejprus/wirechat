@@ -20,6 +20,7 @@ use Wirechat\Wirechat\Enums\ParticipantRole;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Models\Scopes\WithoutRemovedActionScope;
 use Wirechat\Wirechat\Support\LiveUpdates;
+use Wirechat\Wirechat\Support\MorphPairs;
 use Wirechat\Wirechat\Support\WriteTransaction;
 use Wirechat\Wirechat\Traits\Actionable;
 use Wirechat\Wirechat\Traits\Actor;
@@ -191,8 +192,48 @@ class Participant extends Model
      */
     public function scopeWhereParticipantable(Builder $query, Model|Authenticatable $model): void
     {
-        $query->where('participantable_id', $model->getKey())
-            ->where('participantable_type', $model->getMorphClass());
+        MorphPairs::one($query, $model, 'participantable');
+    }
+
+    public function scopeOwners(Builder $query): void
+    {
+        $query->where('role', ParticipantRole::OWNER);
+    }
+
+    public function scopeExceptOwners(Builder $query): void
+    {
+        $query->where('role', '!=', ParticipantRole::OWNER);
+    }
+
+    /** Who left, was removed or was banned. Needs the global scopes off. */
+    public function scopePast(Builder $query): void
+    {
+        $query->where(function (Builder $query): void {
+            $query->whereNotNull('exited_at')
+                ->orWhereHas('actions', fn (Builder $actions) => $actions->scopes(['membershipEnding']));
+        });
+    }
+
+    /** Needs the global scopes off. */
+    public function scopeBanned(Builder $query): void
+    {
+        $query->whereHas('actions', fn (Builder $actions) => $actions->scopes(['bans']));
+    }
+
+    /** Never cleared or deleted the chat. */
+    public function scopeNotClearedOrDeleted(Builder $query): void
+    {
+        $query->whereNull('conversation_cleared_at')->whereNull('conversation_deleted_at');
+    }
+
+    /**
+     * The marker is not set, or is older than the column of the outer query.
+     *
+     * @param  'conversation_cleared_at'|'conversation_deleted_at'  $marker
+     */
+    public function scopeUnmarkedSince(Builder $query, string $marker, string $column): void
+    {
+        $query->where(fn (Builder $query) => $query->whereNull($marker)->orWhereColumn($marker, '<', $column));
     }
 
     /** @internal A host can replace a scope under the same name or introduce a join. */

@@ -3,6 +3,7 @@
 namespace Wirechat\Wirechat\Models;
 
 use Illuminate\Contracts\Auth\Authenticatable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -22,6 +23,7 @@ use Wirechat\Wirechat\Enums\ParticipantRole;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Panel;
 use Wirechat\Wirechat\Support\JoinRequestData;
+use Wirechat\Wirechat\Support\Like;
 use Wirechat\Wirechat\Support\LiveUpdates;
 use Wirechat\Wirechat\Support\WriteTransaction;
 
@@ -177,6 +179,16 @@ class Group extends Model
             ->where('participantable_type', $user->getMorphClass())
             ->where('role', ParticipantRole::OWNER)
             ->exists();
+    }
+
+    /** Name or description contains the text. */
+    public function scopeMatchingText(Builder $query, string $needle): void
+    {
+        $query->where(function (Builder $fields) use ($needle): void {
+            foreach (['name', 'description'] as $field) {
+                Like::orWhereContains($fields, $field, $needle);
+            }
+        });
     }
 
     /**

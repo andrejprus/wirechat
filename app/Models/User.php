@@ -104,6 +104,12 @@ class User extends Authenticatable implements MustVerifyEmail, WirechatUser
         return null;
     }
 
+    /** @param Builder<covariant Model> $query */
+    public function scopeVerified(Builder $query): void
+    {
+        $query->whereNotNull('email_verified_at');
+    }
+
     /** @return HasOne<UserProfile, $this> */
     public function profile(): HasOne
     {

@@ -2,6 +2,7 @@
 
 namespace Wirechat\Wirechat\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -241,6 +242,51 @@ class Attachment extends Model
     public function attachable(): MorphTo
     {
         return $this->morphTo();
+    }
+
+    public function scopeRecorded(Builder $query): void
+    {
+        $query->whereNotNull('meta->recording');
+    }
+
+    public function scopeNotRecorded(Builder $query): void
+    {
+        $query->whereNull('meta->recording');
+    }
+
+    /** Images and videos. */
+    public function scopeVisual(Builder $query): void
+    {
+        $query->where(fn (Builder $kind) => $kind->where('mime_type', 'like', 'image/%')->orWhere('mime_type', 'like', 'video/%'));
+    }
+
+    public function scopeExceptSvg(Builder $query): void
+    {
+        $query->where('mime_type', 'not like', '%svg%');
+    }
+
+    public function scopeExceptGifAndSvg(Builder $query): void
+    {
+        $query->whereNotIn('mime_type', ['image/gif', 'image/svg+xml']);
+    }
+
+    public function scopeGifs(Builder $query): void
+    {
+        $query->where('mime_type', 'image/gif');
+    }
+
+    public function scopeAudio(Builder $query): void
+    {
+        $query->where('mime_type', 'like', 'audio/%');
+    }
+
+    /** What is listed as a file: not an image, video or audio. An SVG counts. */
+    public function scopeDocuments(Builder $query): void
+    {
+        $query->where(fn (Builder $kind) => $kind->where('mime_type', 'image/svg+xml')->orWhere(fn (Builder $other) => $other
+            ->where('mime_type', 'not like', 'image/%')
+            ->where('mime_type', 'not like', 'video/%')
+            ->where('mime_type', 'not like', 'audio/%')));
     }
 
     public function getCleanMimeTypeAttribute(): string

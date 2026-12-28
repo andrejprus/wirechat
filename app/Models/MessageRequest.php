@@ -15,6 +15,7 @@ use Wirechat\Wirechat\Enums\MessageRequestStatus;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Models\Concerns\HasTypedColumns;
 use Wirechat\Wirechat\Support\MessageRequestData;
+use Wirechat\Wirechat\Support\MorphPairs;
 
 /**
  * @property int $id
@@ -121,18 +122,42 @@ class MessageRequest extends Model
         $query->where('status', MessageRequestStatus::DISMISSED);
     }
 
+    /** Sent or received by this person. */
+    public function scopeInvolving(Builder $query, Model|Authenticatable $person): void
+    {
+        $query->where(function (Builder $query) use ($person): void {
+            $query->where(fn (Builder $received) => $received->whereRecipient($person))
+                ->orWhere(fn (Builder $sent) => $sent->whereSender($person));
+        });
+    }
+
+    /**
+     * The status sits beside each identity, so that the planner can use the
+     * recipient/status and sender/status indexes independently.
+     *
+     * @param  Builder<static>  $query
+     */
+    public function scopePendingInvolving(Builder $query, Model|Authenticatable $person): void
+    {
+        $query->where(function (Builder $query) use ($person): void {
+            $query->where(fn ($received) => $received->whereRecipient($person)->pending())
+                ->orWhere(fn ($sent) => $sent->whereSender($person)->pending());
+        });
+    }
+
+    public function scopeReviewedSince(Builder $query, \DateTimeInterface $since): void
+    {
+        $query->where('reviewed_at', '>', $since);
+    }
+
     public function scopeWhereSender(Builder $query, Model|Authenticatable $sender): void
     {
-        $query
-            ->where('sender_id', $sender->getKey())
-            ->where('sender_type', $sender->getMorphClass());
+        MorphPairs::one($query, $sender, 'sender');
     }
 
     public function scopeWhereRecipient(Builder $query, Model|Authenticatable $recipient): void
     {
-        $query
-            ->where('recipient_id', $recipient->getKey())
-            ->where('recipient_type', $recipient->getMorphClass());
+        MorphPairs::one($query, $recipient, 'recipient');
     }
 
     public function scopeWhereInvolvesPair(Builder $query, Model|Authenticatable $first, Model|Authenticatable $second): void

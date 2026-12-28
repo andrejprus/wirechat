@@ -5,6 +5,8 @@ namespace Wirechat\Wirechat\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Wirechat\Wirechat\Facades\Wirechat;
+use Wirechat\Wirechat\Models\Concerns\HasOwner;
+use Wirechat\Wirechat\Models\Concerns\HasPeer;
 
 /**
  * "Always share with" (allowed) or "Never share with" one peer.
@@ -21,6 +23,9 @@ use Wirechat\Wirechat\Facades\Wirechat;
  */
 class PresenceException extends Model
 {
+    use HasOwner;
+    use HasPeer;
+
     #[\Override]
     protected $fillable = ['owner_type', 'owner_id', 'peer_type', 'peer_id', 'allowed'];
 
