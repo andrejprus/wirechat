@@ -1,5 +1,6 @@
 import { component, type Stop } from './alpine';
 import { fitField, pressedArrowUp, submitsOnEnter } from './composer-keys';
+import { keepResending, type RetryWire } from './composer-retry';
 import type { Composer } from './composer-wire';
 import type { wirechatComposer } from './composer';
 import { draftKey, keepDraft } from './draft';
@@ -12,7 +13,8 @@ export function wirechatDraft(body?: string | null) {
     let sizes: ResizeObserver | undefined;
     let frame: number | undefined;
     let kept: ReturnType<typeof keepDraft> | undefined;
-    return component<Composer, ComposerState & { $refs: { body: HTMLTextAreaElement } }>()({
+    let retry: ReturnType<typeof keepResending> | undefined;
+    return component<Composer & RetryWire, ComposerState & { $refs: { body: HTMLTextAreaElement } }>()({
         // Older published forms pass an entangled body. New forms bind the wire
         // property directly, so a detached widget has no second draft to sync.
         body,
@@ -49,6 +51,15 @@ export function wirechatDraft(body?: string | null) {
                 sizes.observe(this.$refs.body);
             }
             resize();
+            if (this.$refs.body) {
+                retry = keepResending(this.$refs.body, this.$wire, {
+                    busy: () => this.sending || Boolean(this.transfer.field) || this.$wire.editingMessageId != null,
+                    send: () => this.sendDraft(true),
+                    waiting: value => { this.resending = value; },
+                });
+                // The cancel button of the notice.
+                this.$watch('resending', () => { if (!this.resending) retry?.disarm(); });
+            }
             const { wcDraftScope: scope, wcDraftChat: chat } = this.$el.dataset ?? {};
             if (!scope || !chat || !this.$refs.body) return;
             kept = keepDraft(draftKey(scope, chat), this.$refs.body, this.$wire);
@@ -57,6 +68,7 @@ export function wirechatDraft(body?: string | null) {
         },
         destroy() {
             kept?.stop();
+            retry?.stop();
             stopMorph?.();
             stop?.();
             sizes?.disconnect();
@@ -95,17 +107,24 @@ export function wirechatDraft(body?: string | null) {
             event.preventDefault();
             void this.editLast();
         },
-        async sendDraft() {
+        /** `repeated` for a send that goes again by itself. */
+        async sendDraft(repeated = false) {
             if (this.transfer.field || this.sending) return;
             if (this.hasDraftContent()) {
                 this.sending = true;
                 const input = this.$refs.body;
                 let rejected = false;
                 const markRejected = () => { rejected = true };
-                const stop = this.$wire.interceptMessage('sendMessage', ({ onSend, onSuccess, onCancel, onFailure, onError }) => {
+                // Only a send without any answer is repeated.
+                let lost = false;
+                let sent: string | undefined;
+                const expected = retry?.mark();
+                const started = Date.now();
+                retry?.disarm();
+                const stop = this.$wire.interceptMessage('sendMessage', ({ onSend, onSuccess, onCancel, onFailure, onError, cancel }) => {
                     let submitted: string;
                     onCancel(markRejected);
-                    onFailure(markRejected);
+                    onFailure(() => { lost = true; markRejected(); });
                     onError(markRejected);
                     onSend(() => { submitted = input.value });
                     onSuccess(({ onSync }) => {
@@ -117,6 +136,9 @@ export function wirechatDraft(body?: string | null) {
                             if (this.$wire.body === null) this.$wire.body = next;
                         });
                     });
+                    sent = retry?.mark();
+                    // A queued request is built only now: what changed meanwhile is not sent.
+                    if (repeated && sent !== expected) cancel();
                 });
                 const wire = this.$wire;
                 const attempt = wire.sendAttempt;
@@ -136,6 +158,7 @@ export function wirechatDraft(body?: string | null) {
                     // Only the server changes the attempt, after accepting a message.
                     draft?.settle(wire.sendAttempt !== attempt);
                 }
+                if (lost && sent !== undefined) retry?.arm(sent, started, repeated);
                 // Only when the message was accepted and nothing was written since.
                 if (this.editWhenSent && wire.sendAttempt !== attempt && !wire.body && !wire.media.length && !wire.files.length) {
                     await this.editLast();

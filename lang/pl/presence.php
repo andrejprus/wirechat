@@ -14,6 +14,10 @@ return [
         'within_month' => 'był(a) w tym miesiącu',
         'long_ago' => 'był(a) dawno temu',
     ],
+    'resend' => [
+        'waiting' => 'Zostanie wysłane po przywróceniu połączenia.',
+        'cancel' => 'Nie wysyłaj',
+    ],
     'receipts' => [
         'sending' => 'Wysyłanie…',
         'sent' => 'Wysłano',

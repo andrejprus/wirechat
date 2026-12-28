@@ -14,6 +14,10 @@ return [
         'within_month' => 'egy hónapon belül járt itt',
         'long_ago' => 'régen járt itt',
     ],
+    'resend' => [
+        'waiting' => 'Elküldjük, amint helyreáll a kapcsolat.',
+        'cancel' => 'Ne küldje el',
+    ],
     'receipts' => [
         'sending' => 'Küldés…',
         'sent' => 'Elküldve',

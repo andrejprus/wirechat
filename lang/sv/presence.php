@@ -14,6 +14,10 @@ return [
         'within_month' => 'sågs inom en månad',
         'long_ago' => 'sågs för länge sedan',
     ],
+    'resend' => [
+        'waiting' => 'Skickas när anslutningen är tillbaka.',
+        'cancel' => 'Skicka inte',
+    ],
     'receipts' => [
         'sending' => 'Skickar…',
         'sent' => 'Skickat',

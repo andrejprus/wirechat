@@ -14,6 +14,10 @@ return [
         'within_month' => 'terakhir dilihat dalam sebulan',
         'long_ago' => 'terakhir dilihat sudah lama',
     ],
+    'resend' => [
+        'waiting' => 'Akan dikirim saat koneksi kembali.',
+        'cancel' => 'Jangan kirim',
+    ],
     'receipts' => [
         'sending' => 'Mengirim…',
         'sent' => 'Terkirim',

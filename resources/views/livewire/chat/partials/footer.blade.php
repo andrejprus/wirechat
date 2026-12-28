@@ -53,6 +53,7 @@
                         <x-wirechat::glyph name="x" bare class="size-4" stroke="2" />
                     </x-wirechat::button>
                 </div>
+                @include('wirechat::livewire.chat.partials.resend-status')
                 @include('wirechat::livewire.chat.partials.draft-form')
                 @if ($editingMessageId !== null)
                     @include('wirechat::livewire.chat.partials.edit-form')

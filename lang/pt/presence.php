@@ -14,6 +14,10 @@ return [
         'within_month' => 'visto este mês',
         'long_ago' => 'visto há muito tempo',
     ],
+    'resend' => [
+        'waiting' => 'Será enviada quando a ligação voltar.',
+        'cancel' => 'Não enviar',
+    ],
     'receipts' => [
         'sending' => 'A enviar…',
         'sent' => 'Enviada',

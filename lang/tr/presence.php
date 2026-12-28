@@ -14,6 +14,10 @@ return [
         'within_month' => 'bir ay içinde görüldü',
         'long_ago' => 'uzun zaman önce görüldü',
     ],
+    'resend' => [
+        'waiting' => 'Bağlantı geri geldiğinde gönderilecek.',
+        'cancel' => 'Gönderme',
+    ],
     'receipts' => [
         'sending' => 'Gönderiliyor…',
         'sent' => 'Gönderildi',

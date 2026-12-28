@@ -14,6 +14,10 @@ return [
         'within_month' => 'nähty kuukauden sisällä',
         'long_ago' => 'nähty kauan sitten',
     ],
+    'resend' => [
+        'waiting' => 'Lähetetään, kun yhteys palaa.',
+        'cancel' => 'Älä lähetä',
+    ],
     'receipts' => [
         'sending' => 'Lähetetään…',
         'sent' => 'Lähetetty',

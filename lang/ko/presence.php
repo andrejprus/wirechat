@@ -14,6 +14,10 @@ return [
         'within_month' => '한 달 이내에 접속',
         'long_ago' => '오래전에 접속',
     ],
+    'resend' => [
+        'waiting' => '연결이 복구되면 전송됩니다.',
+        'cancel' => '보내지 않기',
+    ],
     'receipts' => [
         'sending' => '보내는 중…',
         'sent' => '보냄',

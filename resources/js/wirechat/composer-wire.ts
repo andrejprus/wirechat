@@ -57,6 +57,7 @@ export interface Composer {
     mentionIds?: number[];
     $set(field: 'mentionIds', value: number[], live: false): void;
     interceptMessage(name: 'sendMessage', callback: (hooks: {
+        cancel(): void;
         onSend(handler: Stop): void;
         onCancel(handler: Stop): void;
         onFailure(handler: Stop): void;

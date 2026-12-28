@@ -14,6 +14,10 @@ return [
         'within_month' => 'deze maand gezien',
         'long_ago' => 'lang geleden gezien',
     ],
+    'resend' => [
+        'waiting' => 'Wordt verzonden zodra de verbinding terug is.',
+        'cancel' => 'Niet verzenden',
+    ],
     'receipts' => [
         'sending' => 'Verzenden…',
         'sent' => 'Verzonden',

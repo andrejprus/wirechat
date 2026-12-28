@@ -14,6 +14,10 @@ return [
         'within_month' => '1か月以内にオンライン',
         'long_ago' => '長い間オンラインではありません',
     ],
+    'resend' => [
+        'waiting' => '接続が回復すると送信されます。',
+        'cancel' => '送信しない',
+    ],
     'receipts' => [
         'sending' => '送信中…',
         'sent' => '送信済み',

@@ -14,6 +14,10 @@ return [
         'within_month' => 'innerhalb eines Monats online',
         'long_ago' => 'lange nicht online',
     ],
+    'resend' => [
+        'waiting' => 'Wird gesendet, sobald die Verbindung wieder da ist.',
+        'cancel' => 'Nicht senden',
+    ],
     'receipts' => [
         'sending' => 'Wird gesendet…',
         'sent' => 'Gesendet',

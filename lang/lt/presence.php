@@ -14,6 +14,10 @@ return [
         'within_month' => 'matytas šį mėnesį',
         'long_ago' => 'matytas seniai',
     ],
+    'resend' => [
+        'waiting' => 'Bus išsiųsta atsinaujinus ryšiui.',
+        'cancel' => 'Nesiųsti',
+    ],
     'receipts' => [
         'sending' => 'Siunčiama…',
         'sent' => 'Išsiųsta',

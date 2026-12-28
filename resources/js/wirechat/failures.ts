@@ -33,6 +33,9 @@ function widgetOf(element: Element): Element | null {
     return element.closest('[data-wc-widget]') ?? (owner ? window.Livewire.find(owner)?.$el ?? null : null);
 }
 
+/** Components whose lost connection goes unannounced for now. */
+export const quietFailures = new WeakSet<Element>();
+
 /** Returns whether a notice took the failure over. */
 export function reportFailure(status: number, owner: Owner): boolean {
     const detail: Failure = { status, widget: widgetOf(owner.el), component: owner.name ?? '' };
@@ -61,7 +64,7 @@ export function showFailedRequests() {
             // No answer at all: the connection is gone.
             onFailure(() => {
                 const own = owners();
-                if (own) reportFailure(0, own[0]!);
+                if (own && !quietFailures.has(own[0]!.el)) reportFailure(0, own[0]!);
             });
         });
     };

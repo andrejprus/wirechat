@@ -14,6 +14,10 @@ return [
         'within_month' => 'vu(e) ce mois-ci',
         'long_ago' => 'vu(e) il y a longtemps',
     ],
+    'resend' => [
+        'waiting' => 'Sera envoyé au retour de la connexion.',
+        'cancel' => 'Ne pas envoyer',
+    ],
     'receipts' => [
         'sending' => 'Envoi…',
         'sent' => 'Envoyé',

@@ -29,6 +29,8 @@ export function wirechatComposer(footer: HTMLElement, uploadOptions: UploadOptio
         compression: compressionChoice(),
         uploadOptions,
         sending: false,
+        /** A message that got no answer waits to be sent again. */
+        resending: false,
         saving: false,
         opening: false,
         layer: undefined as ReturnType<typeof followLayer> | undefined,

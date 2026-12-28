@@ -14,6 +14,10 @@ return [
         'within_month' => 'naposledy tento mesiac',
         'long_ago' => 'naposledy pred dlhým časom',
     ],
+    'resend' => [
+        'waiting' => 'Odošle sa po obnovení pripojenia.',
+        'cancel' => 'Neodosielať',
+    ],
     'receipts' => [
         'sending' => 'Odosiela sa…',
         'sent' => 'Odoslané',

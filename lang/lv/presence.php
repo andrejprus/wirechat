@@ -14,6 +14,10 @@ return [
         'within_month' => 'manīts šomēnes',
         'long_ago' => 'manīts sen',
     ],
+    'resend' => [
+        'waiting' => 'Tiks nosūtīts, kad atjaunosies savienojums.',
+        'cancel' => 'Nesūtīt',
+    ],
     'receipts' => [
         'sending' => 'Sūta…',
         'sent' => 'Nosūtīts',

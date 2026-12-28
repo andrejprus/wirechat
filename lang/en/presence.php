@@ -14,6 +14,10 @@ return [
         'within_month' => 'last seen within a month',
         'long_ago' => 'last seen a long time ago',
     ],
+    'resend' => [
+        'waiting' => 'Will be sent when the connection returns.',
+        'cancel' => 'Don\'t send',
+    ],
     'receipts' => [
         'sending' => 'Sending…',
         'sent' => 'Sent',

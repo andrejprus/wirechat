@@ -14,6 +14,10 @@ return [
         'within_month' => 'văzut luna aceasta',
         'long_ago' => 'văzut demult',
     ],
+    'resend' => [
+        'waiting' => 'Se va trimite când revine conexiunea.',
+        'cancel' => 'Nu trimite',
+    ],
     'receipts' => [
         'sending' => 'Se trimite…',
         'sent' => 'Trimis',

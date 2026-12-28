@@ -14,6 +14,10 @@ return [
         'within_month' => 'sidst set inden for en måned',
         'long_ago' => 'sidst set for længe siden',
     ],
+    'resend' => [
+        'waiting' => 'Sendes, når forbindelsen er tilbage.',
+        'cancel' => 'Send ikke',
+    ],
     'receipts' => [
         'sending' => 'Sender…',
         'sent' => 'Sendt',

@@ -14,6 +14,10 @@ return [
         'within_month' => '一个月内在线',
         'long_ago' => '很久未在线',
     ],
+    'resend' => [
+        'waiting' => '网络恢复后将自动发送。',
+        'cancel' => '不发送',
+    ],
     'receipts' => [
         'sending' => '发送中…',
         'sent' => '已发送',

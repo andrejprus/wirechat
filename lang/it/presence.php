@@ -14,6 +14,10 @@ return [
         'within_month' => 'ultimo accesso questo mese',
         'long_ago' => 'ultimo accesso molto tempo fa',
     ],
+    'resend' => [
+        'waiting' => 'Verrà inviato al ritorno della connessione.',
+        'cancel' => 'Non inviare',
+    ],
     'receipts' => [
         'sending' => 'Invio…',
         'sent' => 'Inviato',

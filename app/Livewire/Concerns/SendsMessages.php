@@ -2,6 +2,8 @@
 
 namespace Wirechat\Wirechat\Livewire\Concerns;
 
+use Illuminate\Cache\ArrayStore;
+use Illuminate\Cache\NullStore;
 use Illuminate\Contracts\Cache\LockProvider;
 use Illuminate\Contracts\Cache\LockTimeoutException;
 use Illuminate\Contracts\Filesystem\Filesystem;
@@ -47,6 +49,32 @@ trait SendsMessages
             ->where('created_at', '>=', now()->subSeconds(min($seconds, 31_536_000) + 60))
             ->latest('id')->limit(20)->get()
             ->contains(fn (Message $message): bool => trim((string) $message->body) === trim($text));
+    }
+
+    /**
+     * Whether sending the composer again cannot post it twice. Asked before a
+     * send that got no answer is repeated.
+     */
+    #[Renderless]
+    public function canSendAgain(mixed $text, mixed $seconds): bool
+    {
+        if (! is_string($text) || ! is_int($seconds) || $seconds < 0 || ! $this->authParticipant || ! $this->canStillRead()) {
+            return false;
+        }
+
+        // Else only a text can be looked for in the chat.
+        return $this->remembersSendsFor($seconds) || (trim($text) !== '' && ! $this->wasSent($text, $seconds));
+    }
+
+    /** Whether a send made this long ago is still recognised by sendWithRetryProtection(). */
+    private function remembersSendsFor(int $seconds): bool
+    {
+        $store = rescue(static fn () => Cache::store()->getStore(), report: false);
+
+        // The array and null stores lock, yet keep nothing between requests. A minute is left of the 600 seconds.
+        return $seconds < 540 && $store instanceof LockProvider
+            && ! $store instanceof ArrayStore && ! $store instanceof NullStore
+            && Wirechat::messageModel()->getConnection()->transactionLevel() === 0;
     }
 
     /**

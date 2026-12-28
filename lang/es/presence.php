@@ -14,6 +14,10 @@ return [
         'within_month' => 'últ. vez este mes',
         'long_ago' => 'últ. vez hace mucho tiempo',
     ],
+    'resend' => [
+        'waiting' => 'Se enviará cuando vuelva la conexión.',
+        'cancel' => 'No enviar',
+    ],
     'receipts' => [
         'sending' => 'Enviando…',
         'sent' => 'Enviado',

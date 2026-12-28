@@ -14,6 +14,10 @@ return [
         'within_month' => 'truy cập trong tháng này',
         'long_ago' => 'truy cập đã lâu',
     ],
+    'resend' => [
+        'waiting' => 'Sẽ được gửi khi có kết nối trở lại.',
+        'cancel' => 'Không gửi',
+    ],
     'receipts' => [
         'sending' => 'Đang gửi…',
         'sent' => 'Đã gửi',
