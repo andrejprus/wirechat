@@ -397,7 +397,9 @@ trait SendsMessages
                 };
                 $refused = static fn () => ValidationException::withMessages([$field => __('wirechat::chat.labels.upload_failed')]);
 
-                if ($attachments === [] && ! StorageRoom::allows($this->auth, $incoming)) {
+                $account = $this->auth;
+
+                if ($attachments === [] && ! ($account instanceof Model && StorageRoom::allows($account, $incoming))) {
                     throw $refused();
                 }
 
