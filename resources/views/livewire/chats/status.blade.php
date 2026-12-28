@@ -32,7 +32,7 @@
                                         @if (filled($choice['emoji']))
                                             {{ $choice['emoji'] }}
                                         @else
-                                            <x-wirechat::glyph name="smile" bare class="size-5 text-amber-600 dark:text-amber-400" />
+                                            <x-wirechat::glyph name="chat" bare class="size-5 text-zinc-500 dark:text-zinc-400" />
                                         @endif
                                     </span>
                                     <span class="min-w-0 flex-1 truncate" dir="auto">{{ $choice['text'] }}</span>
@@ -65,7 +65,7 @@
                                         @if (filled($choice['emoji']))
                                             {{ $choice['emoji'] }}
                                         @else
-                                            <x-wirechat::glyph name="smile" bare class="size-5 text-amber-600 dark:text-amber-400" />
+                                            <x-wirechat::glyph name="chat" bare class="size-5 text-zinc-500 dark:text-zinc-400" />
                                         @endif
                                     </span>
                                     <span class="min-w-0 flex-1 truncate" dir="auto">{{ $choice['text'] }}</span>

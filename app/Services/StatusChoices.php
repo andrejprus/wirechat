@@ -25,9 +25,13 @@ class StatusChoices
         return $this->query($owner)->whereIn('kind', ['own', 'recent'])->whereKey($id)->first();
     }
 
-    /** A status that was just set. One that is kept already is not listed twice. */
+    /**
+     * A status that was just set. One that is kept already is not listed twice,
+     * and a text is recent once, with the emoji it was last set with.
+     */
     public function remember(Model $owner, string $text, ?string $emoji): void
     {
+        $this->dropRecent($owner, $text);
         $fingerprint = $this->fingerprint($text, $emoji);
 
         if ($this->query($owner, 'own')->where('fingerprint', $fingerprint)->exists()) {
@@ -43,7 +47,7 @@ class StatusChoices
     {
         $fingerprint = $this->fingerprint($text, $emoji);
 
-        $this->query($owner, 'recent')->where('fingerprint', $fingerprint)->delete();
+        $this->dropRecent($owner, $text);
         $this->put($owner, 'own', $fingerprint, $text, $emoji);
         $this->trim($owner, 'own', self::OWN);
     }
@@ -67,6 +71,17 @@ class StatusChoices
     public function restore(Model $owner): void
     {
         $this->query($owner, 'hidden')->delete();
+    }
+
+    /** Forgets the lately used entries of this text, whatever their emoji. */
+    private function dropRecent(Model $owner, string $text): void
+    {
+        // The text is encrypted, so it is compared once read.
+        $ids = $this->query($owner, 'recent')->get()->where('text', $text)->modelKeys();
+
+        if ($ids !== []) {
+            $this->query($owner, 'recent')->whereKey($ids)->delete();
+        }
     }
 
     private function put(Model $owner, string $kind, string $fingerprint, ?string $text, ?string $emoji): void
