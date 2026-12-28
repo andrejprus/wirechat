@@ -4,8 +4,8 @@ import { openPopup } from './popups';
 /*
  * The phone's Back closes what lies over the chat, topmost first. Each open
  * layer owns one history entry with the page's own address. Closing a layer in
- * the chat takes its entry away again. Desktop windows and widgets, which live
- * in a host's page, never touch history.
+ * the chat takes its entry away again. Widgets, which live in a host's page,
+ * never touch history, and on a desktop only a window over the whole screen does.
  */
 
 interface Mark {
@@ -152,15 +152,15 @@ if (typeof window !== 'undefined' && window.history && typeof window.addEventLis
     if (stale) travel(-stale);
 }
 
-function handles(element: Element | null | undefined) {
+function handles(element: Element | null | undefined, wholeScreen: boolean) {
     return typeof window !== 'undefined' && typeof window.addEventListener === 'function' && Boolean(window.history)
-        && window.matchMedia?.('(pointer: coarse), (max-width: 767px)').matches === true
+        && (wholeScreen || window.matchMedia?.('(pointer: coarse), (max-width: 767px)').matches === true)
         && !element?.closest?.('[data-wc-widget], [data-wc-widget-owner]');
 }
 
 /** Registers an open layer. The returned function says it closed some other way. */
-export function addLayer(element: Element | null | undefined, close: Close): Stop {
-    if (!handles(element)) return () => {};
+export function addLayer(element: Element | null | undefined, close: Close, wholeScreen = false): Stop {
+    if (!handles(element, wholeScreen)) return () => {};
 
     watchRedirects();
     const layer = { close };

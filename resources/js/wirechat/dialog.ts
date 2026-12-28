@@ -323,7 +323,7 @@ function dialog(closedEvent: 'wireChatModalClosed' | 'chatDrawerClosed' | 'chats
                     } else if (this.closingModal('closingModalOnEscape')) this.closeDialog(false, 0, false, null, true);
                     // A child that refuses to close keeps its entry, or the next Back would leave the page.
                     else cover();
-                }));
+                }, settings && this.settingsWindow));
                 cover();
             }
             this.watchRedirect(id);
