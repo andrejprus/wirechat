@@ -80,6 +80,8 @@
         @endif
     </section>
 
+    @include('app::admin.records')
+
     @if ($conversations)
         <section class="flex flex-col gap-1">
             <h3 class="flex items-center gap-2 font-semibold"><x-wirechat::glyph name="chat" />{{ __('account::records.related.conversations') }}</h3>

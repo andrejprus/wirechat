@@ -188,6 +188,10 @@ class Roles extends Component
         $held = RoleAssignment::query()->latest('id')->get();
         $accounts = Avatars::accounts($held->pluck('user_id')->merge($held->pluck('assigned_by')));
 
+        $refs = Refs::for($this->administrator());
+        $refs->prime('role', $roles->modelKeys());
+        $refs->prime('user', $held->pluck('user_id')->merge($held->pluck('assigned_by')));
+
         return view('app::admin.roles', [
             'editingCustom' => $this->editingId === 0 || $roles->firstWhere('id', $this->editingId)?->key === null,
             'roles' => $roles->map(fn (Role $role): array => [

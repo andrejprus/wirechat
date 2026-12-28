@@ -68,6 +68,8 @@ class SignIns extends Component
 
         $refs = Refs::for($this->administrator());
 
+        $refs->prime('user', $records->pluck('user_id'));
+
         return $records->map(static function (SignIn $attempt) use ($zone, $accounts, $refs): array {
             $account = $accounts->get((int) $attempt->user_id);
 

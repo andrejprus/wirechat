@@ -51,11 +51,37 @@ class Refs
         'approval' => ['users.restrict', 'check'],
     ];
 
+    /** @var array<string, array<int|string, array{0: string, 1?: array{src: ?string, group: bool}|null, 2?: string}|null>> what was looked up, per kind; null when gone */
+    private array $known = [];
+
     public function __construct(private readonly User $viewer) {}
 
+    /** One per viewer and request, so that a list asks for each record once. */
     public static function for(User $viewer): self
     {
-        return new self($viewer);
+        $name = self::class.':'.$viewer->getKey();
+        app()->scopedIf($name, static fn (): self => new self($viewer));
+
+        return app($name);
+    }
+
+    /**
+     * Looks up at once what rows will ask for one by one.
+     *
+     * @param  iterable<mixed>  $ids
+     */
+    public function prime(string $kind, iterable $ids): void
+    {
+        $known = $this->known[$kind] ?? [];
+        $wanted = collect($ids)->filter()->unique()->reject(static fn (mixed $id): bool => array_key_exists($id, $known))->values()->all();
+
+        if ($wanted !== []) {
+            $found = $this->find($kind, $wanted);
+
+            foreach ($wanted as $id) {
+                $this->known[$kind][$id] = $found[$id] ?? null;
+            }
+        }
     }
 
     /** @return Ref|null nothing when there is no reference at all */
@@ -74,11 +100,11 @@ class Refs
     {
         [$ability, $icon] = self::KINDS[$kind];
         $ids = collect($ids)->filter()->unique()->values()->all();
-        $found = $ids === [] ? [] : $this->find($kind, $ids);
+        $this->prime($kind, $ids);
         $refs = [];
 
         foreach ($ids as $id) {
-            $record = $found[$id] ?? null;
+            $record = $this->known[$kind][$id] ?? null;
             $refs[$id] = [
                 'label' => $record[0] ?? __('account::records.gone', ['kind' => __('account::records.kinds.'.$kind), 'id' => $id]),
                 'url' => $record !== null && $this->viewer->canAdminister($record[2] ?? $ability) ? self::url($kind, $id) : null,

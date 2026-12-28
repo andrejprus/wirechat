@@ -139,6 +139,8 @@ class Groups extends Component
 
         $refs = Refs::for($this->administrator());
 
+        $refs->prime('user', $numbers['owners']->map(static fn (User $owner): mixed => $owner->getKey())->values());
+
         return $records->map(function (Model $record) use ($numbers, $date, $refs): array {
             /** @var Group $group */
             $group = $record;

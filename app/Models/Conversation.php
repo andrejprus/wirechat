@@ -1462,4 +1462,10 @@ class Conversation extends Model
     {
         $query->where('type', $type->value);
     }
+
+    /** @param Builder<Conversation> $query */
+    public function scopeWithoutGroups(Builder $query): void
+    {
+        $query->where('type', '!=', ConversationType::GROUP->value);
+    }
 }

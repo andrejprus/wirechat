@@ -215,6 +215,9 @@ class Announcements extends Component
 
         $refs = Refs::for($this->administrator());
 
+        $refs->prime('user', $records->pluck('created_by'));
+        $refs->prime('group', $records->where('audience', 'group')->pluck('audience_value')->map(static fn (mixed $id): int => (int) $id));
+
         return $records->map(function (Model $record) use ($date, $refs): array {
             abort_unless($record instanceof Announcement, 404);
             $draft = $record->sent_at === null;

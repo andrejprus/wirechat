@@ -70,8 +70,16 @@ Schedule::command('admin:digest')->dailyAt('07:00')->withoutOverlapping();
 // The administration shows when the scheduler last ran.
 Schedule::call(static function (): void {
     Cache::forever('scheduler-seen', now()->timestamp);
-    // Only a running worker carries this out.
-    dispatch(static fn () => Cache::forever('worker-seen', now()->timestamp));
+    // Only a running worker carries this out: never "failover", which would run it here when Redis is down.
+    $connection = config('queue.default') === 'failover' ? config('queue.connections.failover.connections.0') : config('queue.default');
+
+    // One probe waits at a time, so nothing piles up without a worker.
+    if ($connection !== 'sync' && Cache::add('worker-probe', 1, 3600)) {
+        rescue(static fn () => dispatch(static function (): void {
+            Cache::forever('worker-seen', now()->timestamp);
+            Cache::forget('worker-probe');
+        })->onConnection($connection), static fn () => Cache::forget('worker-probe'), false);
+    }
 })->everyMinute()->name('admin:heartbeat');
 
 // Warnings about space and the queue, at most once a day.

@@ -12,6 +12,9 @@ use App\Moderation\GroupSettings;
 use App\Moderation\Journal;
 use App\Moderation\JournalEntry;
 use App\Moderation\Reasons;
+use App\Moderation\Removal;
+use App\Moderation\Report;
+use App\Moderation\Restriction;
 use App\Moderation\ViewerZone;
 use App\Services\Admin\Approvals;
 use App\Services\Admin\GroupDirectory;
@@ -491,6 +494,8 @@ trait ManagesGroup
         $adders = Avatars::accounts($adds->values());
         $canManage = $this->administrator()->canAdminister('groups.manage');
 
+        Refs::for($this->administrator())->prime('user', $records->map(static fn (Model $member): mixed => $member->getAttribute('actions')?->first()?->getAttribute('actor_id')));
+
         return $records->map(function (Model $record) use ($date, $limits, $adds, $adders, $canManage): array {
             abort_unless($record instanceof Participant, 404);
             $member = $record;
@@ -579,9 +584,13 @@ trait ManagesGroup
             $requests = $group->joinRequests()->latest('id')->limit(100)->get();
             $accounts = Avatars::accounts($invites->pluck('created_by_id')->merge($requests->pluck('requester_id'))->merge($requests->pluck('reviewed_by_id')));
             $refs = Refs::for($administrator);
+            $person = static fn (mixed $type, mixed $id): mixed => $type === (new User)->getMorphClass() ? $id : null;
+            $refs->prime('user', $invites->pluck('created_by_id')->merge($requests->pluck('requester_id'))->merge($requests->pluck('reviewed_by_id')));
+            $refs->prime('invite', $invites->pluck('id'));
+            $refs->prime('join', $requests->pluck('id'));
             $data['invites'] = $invites->map(fn ($invite): array => [
                 'ref' => $refs->one('invite', $invite->id),
-                'creator' => $refs->one('user', $invite->created_by_id),
+                'creator' => $refs->one('user', $person($invite->created_by_type, $invite->created_by_id)),
                 'id' => $invite->id,
                 'name' => $invite->name,
                 'link' => route(Wirechat::getDefaultPanel()->generateRouteName('invite.show'), ['token' => $invite->token]),
@@ -596,8 +605,8 @@ trait ManagesGroup
             ])->all();
             $data['requests'] = $requests->map(fn ($request): array => [
                 'ref' => $refs->one('join', $request->id),
-                'requester' => $refs->one('user', $request->requester_id),
-                'reviewer' => $refs->one('user', $request->reviewed_by_id),
+                'requester' => $refs->one('user', $person($request->requester_type, $request->requester_id)),
+                'reviewer' => $refs->one('user', $person($request->reviewed_by_type, $request->reviewed_by_id)),
                 'id' => $request->id,
                 'name' => $accounts->get((int) $request->requester_id)?->name,
                 'avatar' => Avatars::user($accounts->get((int) $request->requester_id)),
@@ -639,8 +648,15 @@ trait ManagesGroup
                 ? __('account::users.no') : route(Wirechat::getDefaultPanel()->generateRouteName('invite.show'), ['token' => $link->token]),
         ] + ($data['canManage'] ? [] : $this->readOnlyFacts($group)), filled(...));
         $refs = Refs::for($administrator);
-        $data['owner'] = $refs->one('user', $group->conversation->participants()->where('role', ParticipantRole::OWNER)->first()?->getAttribute('participantable_id'));
+        $owner = $group->conversation->participants()->where('role', ParticipantRole::OWNER)->first()?->getRelationValue('participantable');
+        $data['owner'] = $refs->one('user', $owner instanceof User ? $owner->getKey() : null);
         $data['conversation'] = $refs->one('conversation', $group->conversation_id);
+        $data['records'] = array_filter([
+            __('account::records.related.cases') => array_values($refs->many('case', Restriction::query()->where('subject_type', 'group')->where('subject_id', $group->getKey())->latest('id')->limit(15)->pluck('id'))),
+            __('account::records.related.reports') => array_values($refs->many('report', Report::query()->where('reported_group_id', $group->getKey())->latest('id')->limit(15)->pluck('id'))),
+            __('account::removal.nav') => $administrator->canAdminister('users.view')
+                ? array_values($refs->many('removal', Removal::query()->scopes(['ofKind' => ['group']])->where('subject_id', $group->getKey())->latest('id')->limit(5)->pluck('id'))) : [],
+        ]);
         $data['rights'] = GroupManagement::RIGHTS;
         $data['slowModes'] = GroupSettings::SLOW_MODES;
         $data['lifetimes'] = GroupManagement::LIFETIMES;

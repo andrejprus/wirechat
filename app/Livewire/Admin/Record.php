@@ -57,15 +57,10 @@ class Record extends Component
 
     public function render(): View
     {
-        $viewer = $this->viewer(Refs::KINDS[$this->kind][0] ?? '');
+        $viewer = $this->viewer($this->right());
         $this->refs = Refs::for($viewer);
         $this->zone = ViewerZone::of($viewer);
         $data = $this->{$this->kind}();
-
-        // A group's case is for whoever may see the group.
-        if (isset($data['ability'])) {
-            $this->viewer($data['ability']);
-        }
 
         return view('app::admin.record', $data + [
             'icon' => Refs::KINDS[$this->kind][1],
@@ -74,6 +69,22 @@ class Record extends Component
             'related' => [],
             'download' => null,
         ]);
+    }
+
+    /** A group's case is for whoever may see the group. */
+    private function right(): string
+    {
+        if ($this->kind === 'case' && Restriction::query()->whereKey($this->record)->value('subject_type') === 'group') {
+            return 'groups.view';
+        }
+
+        return Refs::KINDS[$this->kind][0] ?? '';
+    }
+
+    /** The id of an account among the many kinds a record can point at. */
+    private function account(mixed $type, mixed $id): mixed
+    {
+        return $type === (new User)->getMorphClass() ? $id : null;
     }
 
     private function viewer(string $ability): User
@@ -121,11 +132,9 @@ class Record extends Component
     private function case(): array
     {
         $case = Restriction::query()->findOrFail($this->record);
-        $user = $case->subject_type === 'user';
         $others = Restriction::query()->where('subject_type', $case->subject_type)->where('subject_id', $case->subject_id)->whereKeyNot($case->id)->latest('id')->limit(20)->pluck('id');
 
         return [
-            'ability' => $user ? 'users.view' : 'groups.view',
             'title' => __('account::restrictions.case', ['number' => $case->id]),
             'facts' => [
                 $this->link('subject', $case->subject_type, $case->subject_id),
@@ -293,7 +302,7 @@ class Record extends Component
                 $this->fact('type', $file->getAttribute('mime_type')),
                 $this->fact('size', $size),
                 $this->fact('created', $this->time($file->getAttribute('created_at'))),
-                $this->link('sender', 'user', $sender?->getAttribute('participantable_id')),
+                $this->link('sender', 'user', $this->account($sender?->getAttribute('participantable_type'), $sender?->getAttribute('participantable_id'))),
                 $this->link('conversation', 'conversation', $message?->getAttribute('conversation_id')),
             ],
         ];
@@ -309,7 +318,7 @@ class Record extends Component
             'title' => $invite->getAttribute('name') ?: __('account::records.kinds.invite').' #'.$invite->getKey(),
             'facts' => [
                 $this->link('group', 'group', $group),
-                $this->link('by', 'user', $invite->getAttribute('created_by_id')),
+                $this->link('by', 'user', $this->account($invite->getAttribute('created_by_type'), $invite->getAttribute('created_by_id'))),
                 $this->fact('address', route(Wirechat::getDefaultPanel()->generateRouteName('invite.show'), ['token' => $invite->getAttribute('token')])),
                 $this->fact('created', $this->time($invite->getAttribute('created_at'))),
                 $this->fact('ends', $this->time($invite->getAttribute('expires_at')) ?? __('account::restrictions.forever')),
@@ -331,11 +340,11 @@ class Record extends Component
             'title' => __('account::records.kinds.join').' #'.$join->getKey(),
             'facts' => [
                 $this->link('group', 'group', $group),
-                $this->link('account', 'user', $join->getAttribute('requester_id')),
+                $this->link('account', 'user', $this->account($join->getAttribute('requester_type'), $join->getAttribute('requester_id'))),
                 $this->link('invite', 'invite', $join->getAttribute('invite_id')),
                 $this->fact('state', __('account::groups.requests.states.'.($status instanceof \BackedEnum ? $status->value : $status))),
                 $this->fact('sent', $this->time($join->getAttribute('created_at'))),
-                $this->link('reviewed_by', 'user', $join->getAttribute('reviewed_by_id')),
+                $this->link('reviewed_by', 'user', $this->account($join->getAttribute('reviewed_by_type'), $join->getAttribute('reviewed_by_id'))),
                 $this->fact('reviewed', $this->time($join->getAttribute('reviewed_at'))),
             ],
         ];

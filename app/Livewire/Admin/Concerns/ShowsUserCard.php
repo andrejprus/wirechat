@@ -5,11 +5,13 @@ namespace App\Livewire\Admin\Concerns;
 use App\Admin\Avatars;
 use App\Admin\Device;
 use App\Admin\Refs;
+use App\Admin\RoleAssignment;
 use App\Admin\SessionRegistry;
 use App\Admin\TwoFactorSecret;
 use App\Http\Middleware\SetLocale;
 use App\Models\User;
 use App\Models\UserProfile;
+use App\Moderation\AccountRequest;
 use App\Moderation\AdminNote;
 use App\Moderation\Journal;
 use App\Moderation\JournalEntry;
@@ -37,7 +39,6 @@ use Illuminate\Support\Number;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 use Livewire\Attributes\Locked;
-use Wirechat\Wirechat\Enums\ConversationType;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Livewire\Attributes\FlatInput;
 
@@ -408,9 +409,14 @@ trait ShowsUserCard
                 'ref' => $refs->one('session', $session->id),
                 'started' => $date($session->created_at), 'seen' => $date($session->last_seen_at),
             ], app(SessionRegistry::class)->of($user)),
+            'records' => array_filter([
+                __('account::removal.nav') => array_values($refs->many('removal', Removal::query()->scopes(['ofKind' => ['user']])->where('subject_id', $id)->latest('id')->limit(5)->pluck('id'))),
+                __('account::removal.requests') => array_values($refs->many('request', AccountRequest::query()->where('user_id', $id)->latest('id')->limit(10)->pluck('id'))),
+                __('account::roles.nav') => array_values($refs->many('role', RoleAssignment::query()->scopes(['current'])->where('user_id', $id)->pluck('role_id'))),
+            ]),
             'conversations' => array_values($refs->many('conversation', Wirechat::conversationModelClass()::query()->withoutGlobalScopes()
                 ->whereIn('id', Wirechat::participantModelClass()::query()->withoutGlobalScopes()->where('participantable_type', $user->getMorphClass())->where('participantable_id', $id)->select('conversation_id'))
-                ->where('type', '!=', ConversationType::GROUP->value)->latest('id')->limit(50)->pluck('id'))),
+                ->scopes(['withoutGroups'])->latest('id')->limit(50)->pluck('id'))),
             'groups' => $groups->map(fn ($group): array => [
                 'ref' => $refs->one('group', $group->getKey()),
                 'name' => filled($group->name) ? $group->name : __('account::admin.groups.unnamed'),

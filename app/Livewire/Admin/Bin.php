@@ -146,6 +146,9 @@ class Bin extends Component
 
         $refs = Refs::for($this->administrator());
 
+        $refs->prime('user', $records->pluck('created_by')->merge($records->where('kind', 'user')->pluck('subject_id')));
+        $refs->prime('group', $records->where('kind', 'group')->pluck('subject_id'));
+
         return $records->map(function (Removal $removal) use ($date, $users, $groups, $refs): array {
             $group = $removal->kind === 'group';
             $variant = $group ? __('account::admin.nav.groups') : __('account::removal.variants.'.$removal->variant);
@@ -194,10 +197,12 @@ class Bin extends Component
             'after' => 'app::admin.requests',
             'reasons' => $this->purgingId === null ? [] : Reasons::grouped(''),
             'requests' => $requests->map(fn (AccountRequest $entry): array => [
+                'ref' => Refs::for($this->administrator())->one('request', $entry->id),
+                'account' => Refs::for($this->administrator())->one('user', $entry->user_id),
+                'handler' => Refs::for($this->administrator())->one('user', $entry->handled_by),
                 'id' => $entry->id,
                 'user' => $users->get($entry->user_id)?->name,
                 'avatar' => Avatars::user($users->get($entry->user_id)),
-                'link' => $users->has($entry->user_id) ? route('admin.users', ['open' => $entry->user_id]) : null,
                 'type' => $entry->type,
                 'status' => $entry->status,
                 'sent' => $entry->created_at->copy()->setTimezone($zone)->isoFormat('LL'),

@@ -135,6 +135,11 @@ class Appeals extends Component
 
         $refs = Refs::for($this->administrator());
 
+        $cases = $records->pluck('restriction')->filter();
+        $refs->prime('user', $records->pluck('reviewed_by')->merge($cases->where('subject_type', 'user')->pluck('subject_id')));
+        $refs->prime('group', $cases->where('subject_type', 'group')->pluck('subject_id'));
+        $refs->prime('case', $cases->pluck('id'));
+
         return $records->map(function (Appeal $appeal) use ($zone, $users, $refs): array {
             $case = $appeal->restriction;
             $user = $users->get((int) $case?->subject_id);

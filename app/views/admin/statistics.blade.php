@@ -23,7 +23,15 @@
             </div>
         @endforeach
     </div>
-    <p class="flex items-center gap-2"><x-wirechat::glyph name="chat" />{{ __('account::statistics.private_chats') }}: {{ $chats['private'] }} · {{ __('account::statistics.group_chats') }}: {{ $chats['groups'] }}</p>
+    <p class="flex flex-wrap items-center gap-2"><x-wirechat::glyph name="chat" />
+        @foreach (['private' => 'private_chats', 'groups' => 'group_chats'] as $kind => $label)
+            @if ($chatLinks[$kind])
+                <x-wirechat::link :href="$chatLinks[$kind]" class="underline">{{ __('account::statistics.'.$label) }}: {{ $chats[$kind] }}</x-wirechat::link>
+            @else
+                <span>{{ __('account::statistics.'.$label) }}: {{ $chats[$kind] }}</span>
+            @endif
+        @endforeach
+    </p>
 
     <section class="flex flex-col gap-3">
         <div class="flex flex-wrap items-end gap-2">
@@ -60,12 +68,19 @@
         </table>
     </section>
 
-    @foreach (['by_reason' => $reasons, 'by_language' => $languages, 'by_country' => $countries] as $title => $rows)
+    @foreach ($breakdowns as $title => $rows)
         <details wire:key="breakdown-{{ $title }}" class="rounded-lg border border-zinc-200 p-2 dark:border-zinc-700">
             <summary class="flex cursor-pointer items-center gap-2"><x-wirechat::glyph name="list" />{{ __('account::statistics.'.$title) }}</summary>
             <ul class="mt-2">
-                @forelse ($rows as $name => $total)
-                    <li class="flex justify-between gap-3"><span dir="auto">{{ $name }}</span><span>{{ $total }}</span></li>
+                @forelse ($rows as $row)
+                    <li class="flex justify-between gap-3">
+                        @if ($row['url'])
+                            <x-wirechat::link :href="$row['url']" class="underline" dir="auto">{{ $row['name'] }}</x-wirechat::link>
+                        @else
+                            <span dir="auto">{{ $row['name'] }}</span>
+                        @endif
+                        <span>{{ $row['total'] }}</span>
+                    </li>
                 @empty
                     <li class="text-zinc-500 dark:text-zinc-400">{{ __('account::admin.empty') }}</li>
                 @endforelse

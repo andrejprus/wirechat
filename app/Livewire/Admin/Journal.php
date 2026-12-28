@@ -108,6 +108,14 @@ class Journal extends Component
 
         $refs = Refs::for($this->administrator());
 
+        $refs->prime('user', $records->pluck('actor_id'));
+
+        foreach ($records->groupBy('subject_type') as $type => $entries) {
+            if (isset(Refs::KINDS[$type]) && $type !== 'reason') {
+                $refs->prime($type, $entries->pluck('subject_id'));
+            }
+        }
+
         return $records->map(function (JournalEntry $entry) use ($zone, $actors, $refs): array {
             $actor = $actors->get((int) $entry->actor_id);
             $refused = $entry->result !== 'success';

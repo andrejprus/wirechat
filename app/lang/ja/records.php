@@ -1,0 +1,10 @@
+<?php
+
+return [
+    'nav' => ['cases' => '案件', 'conversations' => '会話', 'files' => 'ファイル', 'record' => 'レコード'],
+    'gone' => ':kind #:id（存在しません）',
+    'kinds' => ['user' => 'アカウント', 'group' => 'グループ', 'report' => '通報', 'case' => '案件', 'appeal' => '異議申し立て', 'entry' => 'ログ項目', 'signin' => 'ログイン', 'session' => 'セッション', 'conversation' => '会話', 'file' => 'ファイル', 'invite' => '招待リンク', 'join' => '参加リクエスト', 'removal' => 'ごみ箱の項目', 'request' => 'データリクエスト', 'announcement' => 'お知らせ', 'role' => '役割', 'reason' => '理由', 'approval' => '承認'],
+    'conversation_types' => ['private' => '個別', 'self' => '自分自身との会話', 'group' => 'グループ'],
+    'fields' => ['subject' => '対象', 'type' => '種類', 'state' => '状態', 'reason' => '理由', 'actions' => '制限される操作', 'comment' => 'コメント', 'note' => '内部メモ', 'starts' => '開始日時', 'ends' => '終了日時', 'by' => '実施者', 'lifted' => '解除日時', 'lifted_by' => '解除者', 'lift_reason' => '解除理由', 'report' => '通報', 'appealable' => '異議申し立て可', 'language' => '言語', 'bans' => '登録禁止', 'case' => '案件', 'sent' => '送信日時', 'text' => '本文', 'answer' => '回答', 'reviewed_by' => '確認者', 'reviewed' => '確認日時', 'time' => '日時', 'actor' => '実行者', 'role' => '役割', 'subject_name' => '当時の名前', 'before' => '変更前', 'after' => '変更後', 'ip' => 'IPアドレス', 'device' => '端末', 'result' => '結果', 'account' => 'アカウント', 'email' => 'メール', 'created' => '作成日', 'seen' => '最終利用', 'group' => 'グループ', 'participants' => '参加者', 'activity' => '最終利用', 'messages' => 'メッセージ', 'files' => 'ファイル', 'size' => 'サイズ', 'sender' => '送信者', 'conversation' => '会話', 'address' => 'アドレス', 'used' => '使用回数', 'revoked' => '無効化日時', 'invite' => '招待リンク', 'purge' => '完全削除の予定日', 'restored' => '復元日時', 'restored_by' => '復元者', 'purged' => '完全削除日時', 'purged_by' => '削除者', 'due' => '期限', 'audience' => '対象者', 'channels' => '配信方法', 'recipients' => '受信者', 'code' => 'コード'],
+    'related' => ['appeals' => '異議申し立て', 'cases' => '案件', 'journal' => '操作ログ', 'same_subject' => '同じ対象の他の項目', 'same_actor' => '同じ人による他の項目', 'same_account' => 'このアカウントの他の記録', 'same_address' => 'このアドレスからの他の記録', 'files' => 'ファイル', 'requests' => '参加リクエスト', 'readers' => '既読者', 'members' => '保有者', 'reports' => '通報', 'conversations' => '会話'],
+];

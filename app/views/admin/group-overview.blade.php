@@ -14,6 +14,8 @@
     @include('app::admin.ref', ['ref' => $conversation])
 </p>
 
+@include('app::admin.records')
+
 @if ($canManage)
     <form wire:submit="save" class="flex flex-col gap-3 rounded-xl border border-zinc-200 p-3 dark:border-zinc-700">
         @include('app::admin.field', ['name' => 'form.name', 'label' => __('account::groups.fields.name'), 'long' => false])

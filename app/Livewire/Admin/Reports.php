@@ -217,6 +217,9 @@ class Reports extends Component
 
         $refs = Refs::for($this->administrator());
 
+        $refs->prime('user', $records->pluck('reported_user_id')->merge($records->pluck('reporter_id'))->merge($records->pluck('assignee_id')));
+        $refs->prime('group', $records->pluck('reported_group_id'));
+
         return $records->map(function (Model $record) use ($accounts, $groups, $date, $canHandle, $refs): array {
             abort_unless($record instanceof Report, 404);
             $reported = $accounts->get((int) $record->reported_user_id);

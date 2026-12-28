@@ -1,0 +1,10 @@
+<?php
+
+return [
+    'nav' => ['cases' => '案件', 'conversations' => '会话', 'files' => '文件', 'record' => '记录'],
+    'gone' => ':kind #:id（已不存在）',
+    'kinds' => ['user' => '账号', 'group' => '群组', 'report' => '举报', 'case' => '案件', 'appeal' => '申诉', 'entry' => '日志条目', 'signin' => '登录', 'session' => '登录会话', 'conversation' => '会话', 'file' => '文件', 'invite' => '邀请链接', 'join' => '入群申请', 'removal' => '回收站条目', 'request' => '数据请求', 'announcement' => '公告', 'role' => '角色', 'reason' => '原因', 'approval' => '审批'],
+    'conversation_types' => ['private' => '私聊', 'self' => '与自己', 'group' => '群组'],
+    'fields' => ['subject' => '对象', 'type' => '类型', 'state' => '状态', 'reason' => '原因', 'actions' => '受限操作', 'comment' => '说明', 'note' => '内部备注', 'starts' => '开始', 'ends' => '结束', 'by' => '执行人', 'lifted' => '解除时间', 'lifted_by' => '解除人', 'lift_reason' => '解除原因', 'report' => '举报', 'appealable' => '可以申诉', 'language' => '语言', 'bans' => '注册禁令', 'case' => '案件', 'sent' => '发送时间', 'text' => '正文', 'answer' => '回复', 'reviewed_by' => '审核人', 'reviewed' => '审核时间', 'time' => '时间', 'actor' => '操作人', 'role' => '角色', 'subject_name' => '当时的名称', 'before' => '变更前', 'after' => '变更后', 'ip' => 'IP 地址', 'device' => '设备', 'result' => '结果', 'account' => '账号', 'email' => '邮箱', 'created' => '创建时间', 'seen' => '最后活跃', 'group' => '群组', 'participants' => '参与者', 'activity' => '最近活动', 'messages' => '消息', 'files' => '文件', 'size' => '大小', 'sender' => '发送者', 'conversation' => '会话', 'address' => '地址', 'used' => '已使用', 'revoked' => '撤销时间', 'invite' => '邀请链接', 'purge' => '预定永久删除时间', 'restored' => '恢复时间', 'restored_by' => '恢复人', 'purged' => '永久删除时间', 'purged_by' => '删除人', 'due' => '截止时间', 'audience' => '受众', 'channels' => '渠道', 'recipients' => '接收人', 'code' => '代码'],
+    'related' => ['appeals' => '申诉', 'cases' => '案件', 'journal' => '操作日志', 'same_subject' => '同一对象的其他条目', 'same_actor' => '同一人的其他条目', 'same_account' => '此账号的其他记录', 'same_address' => '来自此地址的其他记录', 'files' => '文件', 'requests' => '入群申请', 'readers' => '已读用户', 'members' => '拥有者', 'reports' => '举报', 'conversations' => '会话'],
+];

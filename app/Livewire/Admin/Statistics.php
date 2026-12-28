@@ -3,6 +3,7 @@
 namespace App\Livewire\Admin;
 
 use App\Admin\Approval;
+use App\Admin\Refs;
 use App\Livewire\Admin\Concerns\AuthorizesAdministrator;
 use App\Models\User;
 use App\Moderation\Appeal;
@@ -84,16 +85,18 @@ class Statistics extends Component
         $before = $period->figures($from->copy()->subDays($length), $to->copy()->subDays($length), $this->language, $this->country);
         $format = static fn (string $name, int|float $value): string => $name === 'bytes' ? (string) Number::fileSize((int) $value, 1) : (string) $value;
         $figures = [];
+        $narrowed = $this->language !== '' || $this->country !== '';
         $dates = ['from' => $from->toDateString(), 'to' => $to->toDateString()];
 
         foreach ($now as $name => $value) {
             $figures[] = ['label' => __('account::statistics.figures.'.$name), 'value' => $format($name, $value), 'before' => $format($name, $before[$name]),
                 'url' => match ($name) {
-                    'new_users' => $this->listed($administrator, 'users', $dates),
-                    'files', 'bytes' => $this->listed($administrator, 'files', $dates),
-                    'reports' => $this->listed($administrator, 'reports', $dates),
-                    'restrictions' => $this->listed($administrator, 'cases', $dates),
-                    'appeals' => $this->listed($administrator, 'appeals', $dates),
+                    'new_users' => $this->listed($administrator, 'users', $dates + array_filter(['language' => $this->language, 'country' => $this->country])),
+                    // These lists cannot narrow by language or country: no link rather than another number.
+                    'files', 'bytes' => $narrowed ? null : $this->listed($administrator, 'files', $dates),
+                    'reports' => $narrowed ? null : $this->listed($administrator, 'reports', $dates),
+                    'restrictions' => $narrowed ? null : $this->listed($administrator, 'cases', $dates),
+                    'appeals' => $narrowed ? null : $this->listed($administrator, 'appeals', $dates),
                     default => null,
                 }];
         }
@@ -110,12 +113,19 @@ class Statistics extends Component
             'attention' => $this->attention($administrator, $system),
             'tiles' => $tiles,
             'chats' => $period->chats(),
+            'chatLinks' => ['private' => $this->listed($administrator, 'conversations', ['type' => 'private']), 'groups' => $this->listed($administrator, 'conversations', ['type' => 'group'])],
             'figures' => $figures,
             'days' => array_reverse($days, true),
             'charts' => $charts,
-            'reasons' => collect($period->byReason($from, $to, $this->language, $this->country))->mapWithKeys(static fn (int $total, string $code): array => [Reasons::has($code) ? Reasons::label($code) : $code => $total])->all(),
-            'languages' => $period->byProfile('locale'),
-            'countries' => $period->byProfile('country_code'),
+            'breakdowns' => [
+                'by_reason' => collect($period->byReason($from, $to, $this->language, $this->country))->map(fn (int $total, string $code): array => [
+                    'name' => Reasons::has($code) ? Reasons::label($code) : $code, 'total' => $total,
+                    'url' => Reasons::has($code) && $administrator->canAdminister('reasons.manage') ? Refs::url('reason', $code) : null])->values()->all(),
+                'by_language' => collect($period->byProfile('locale'))->map(fn (int $total, string $code): array => [
+                    'name' => $code, 'total' => $total, 'url' => $this->listed($administrator, 'users', ['language' => $code])])->values()->all(),
+                'by_country' => collect($period->byProfile('country_code'))->map(fn (int $total, string $code): array => [
+                    'name' => $code, 'total' => $total, 'url' => $this->listed($administrator, 'users', ['country' => $code])])->values()->all(),
+            ],
         ]);
     }
 

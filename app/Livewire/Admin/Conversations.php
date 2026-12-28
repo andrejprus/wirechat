@@ -51,7 +51,7 @@ class Conversations extends Component
     protected function listQuery(): Builder
     {
         $query = $this->betweenFilterDates(Wirechat::conversationModelClass()::query()->withoutGlobalScopes())
-            ->when($this->filterValue('type') !== '', fn (Builder $chats) => $chats->where('type', $this->filterValue('type')))
+            ->when($this->filterValue('type') !== '', fn (Builder $chats) => $chats->scopes(['ofType' => [ConversationType::from($this->filterValue('type'))]]))
             ->when(ctype_digit($this->needle()), fn (Builder $chats) => $chats->whereKey((int) $this->needle()));
 
         return $this->sorting() === 'oldest' ? $query->oldest('id') : $query->latest('id');

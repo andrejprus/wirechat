@@ -1,0 +1,10 @@
+<?php
+
+return [
+    'nav' => ['cases' => '사건', 'conversations' => '대화', 'files' => '파일', 'record' => '기록'],
+    'gone' => ':kind #:id (더 이상 존재하지 않음)',
+    'kinds' => ['user' => '계정', 'group' => '그룹', 'report' => '신고', 'case' => '사건', 'appeal' => '이의 제기', 'entry' => '작업 기록 항목', 'signin' => '로그인', 'session' => '세션', 'conversation' => '대화', 'file' => '파일', 'invite' => '초대 링크', 'join' => '참여 요청', 'removal' => '휴지통 항목', 'request' => '데이터 요청', 'announcement' => '공지', 'role' => '역할', 'reason' => '사유', 'approval' => '승인'],
+    'conversation_types' => ['private' => '개인', 'self' => '자기 자신과의 대화', 'group' => '그룹'],
+    'fields' => ['subject' => '대상', 'type' => '유형', 'state' => '상태', 'reason' => '사유', 'actions' => '제한된 작업', 'comment' => '의견', 'note' => '내부 메모', 'starts' => '시작', 'ends' => '종료', 'by' => '처리자', 'lifted' => '해제 시각', 'lifted_by' => '해제한 사람', 'lift_reason' => '해제 사유', 'report' => '신고', 'appealable' => '이의 제기 가능', 'language' => '언어', 'bans' => '가입 차단', 'case' => '사건', 'sent' => '보낸 날', 'text' => '본문', 'answer' => '답변', 'reviewed_by' => '검토자', 'reviewed' => '검토 시각', 'time' => '시간', 'actor' => '수행자', 'role' => '역할', 'subject_name' => '당시 이름', 'before' => '변경 전', 'after' => '변경 후', 'ip' => 'IP 주소', 'device' => '기기', 'result' => '결과', 'account' => '계정', 'email' => '이메일', 'created' => '만든 날', 'seen' => '마지막 접속', 'group' => '그룹', 'participants' => '참여자', 'activity' => '마지막 활동', 'messages' => '메시지', 'files' => '파일', 'size' => '크기', 'sender' => '보낸 사람', 'conversation' => '대화', 'address' => '주소', 'used' => '사용 횟수', 'revoked' => '취소됨', 'invite' => '초대 링크', 'purge' => '영구 삭제 예정일', 'restored' => '복원 시각', 'restored_by' => '복원한 사람', 'purged' => '영구 삭제 시각', 'purged_by' => '삭제한 사람', 'due' => '기한', 'audience' => '대상', 'channels' => '전달 방식', 'recipients' => '받는 사람', 'code' => '코드'],
+    'related' => ['appeals' => '이의 제기', 'cases' => '사건', 'journal' => '작업 기록', 'same_subject' => '같은 대상의 다른 항목', 'same_actor' => '같은 사람의 다른 항목', 'same_account' => '이 계정의 다른 기록', 'same_address' => '이 주소의 다른 기록', 'files' => '파일', 'requests' => '참여 요청', 'readers' => '읽은 사람', 'members' => '보유자', 'reports' => '신고', 'conversations' => '대화'],
+];
