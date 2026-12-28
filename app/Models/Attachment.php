@@ -119,6 +119,31 @@ class Attachment extends Model
         parent::__construct($attributes);
     }
 
+    /** Whether the stored row was changed outside the application. The file is not read. */
+    public function isTampered(): bool
+    {
+        if (! $this->exists) {
+            return false;
+        }
+
+        $signatures = app(MessageSignatures::class);
+        $status = $signatures->attachmentStatus($this->original);
+        $tampered = $status === MessageSignatures::FAILED
+            || ($status === MessageSignatures::UNSIGNED && $signatures->strict());
+
+        if ($tampered) {
+            $signatures->report('attachment', $this->getKey());
+        }
+
+        return $tampered;
+    }
+
+    /** A name that fails its signature is never shown. */
+    public function getOriginalNameAttribute(?string $value): ?string
+    {
+        return $this->isTampered() ? __('wirechat::chat.labels.attachment') : $value;
+    }
+
     #[\Override]
     protected function getAttributesForInsert()
     {

@@ -16,7 +16,6 @@ use Wirechat\Wirechat\Events\MessageCreated;
 use Wirechat\Wirechat\Events\NotifyParticipant;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Jobs\NotifyParticipants;
-use Wirechat\Wirechat\Models\Attachment;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Message;
 use Wirechat\Wirechat\Panel;
@@ -64,7 +63,8 @@ class MessageForwarder
         abort_unless($messages->count() === count($ids), 404);
         abort_if($messages->contains(fn (Message $message): bool => isset($message->meta['service'])), 403);
         // A copy would be signed anew, so nothing that fails its check is passed on.
-        abort_if($messages->contains(fn (Message $message): bool => $message->isTampered()), 403);
+        abort_if($messages->contains(fn (Message $message): bool => $message->isTampered()
+            || ($message->attachment !== null && ! app(MessageSignatures::class)->fileIntact($message->attachment, $message))), 403);
 
         $files = $messages->filter(fn (Message $message): bool => $message->isAttachment())->values()->all();
         abort_if($files !== [] && $conversation->hidesAttachmentsFrom($user, $panel), 403);
@@ -230,7 +230,7 @@ class MessageForwarder
             $files = [];
             foreach ($sources as $source) {
                 if ($source->isAttachment()) {
-                    $files[$source->getKey()] = $this->copyFile($disk, $source->attachment, $paths);
+                    $files[$source->getKey()] = $this->copyFile($disk, $source, $paths);
                 }
             }
 
@@ -328,15 +328,16 @@ class MessageForwarder
      * @param  list<string>  $paths
      * @return array<string, mixed>
      */
-    private function copyFile(Filesystem $disk, Attachment $source, array &$paths): array
+    private function copyFile(Filesystem $disk, Message $message, array &$paths): array
     {
+        $source = $message->attachment;
         $extension = pathinfo((string) $source->file_name, PATHINFO_EXTENSION);
         $name = Str::random(40).($extension === '' ? '' : '.'.$extension);
         $path = trim(Wirechat::storage()->attachmentsDirectory().'/'.$name, '/');
         $paths[] = $path;
 
         $signatures = app(MessageSignatures::class);
-        if (! $signatures->fileIntact($source)) {
+        if (! $signatures->fileIntact($source, $message)) {
             throw new RuntimeException('The file failed its signature check.');
         }
 

@@ -2,6 +2,7 @@
 
 namespace Wirechat\Wirechat\Support;
 
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Intervention\Image\ImageManager;
@@ -57,8 +58,15 @@ class Thumbnails
         $disk = Storage::disk(Wirechat::storage()->disk());
         $target = self::path($source, $size);
 
+        // Only the copy this application made is served: its hash is kept when it is written.
+        $made = 'wirechat:thumbnail:'.hash('sha256', $target);
+
         if ($disk->exists($target)) {
-            return $target;
+            if (hash_equals((string) Cache::get($made), hash('sha256', (string) $disk->get($target)))) {
+                return $target;
+            }
+
+            $disk->delete($target);
         }
 
         $part = $target.'.'.Str::random(8);
@@ -82,13 +90,17 @@ class Thumbnails
                 ->quality(80)
                 ->toBytes();
 
+            $webp = $driver === 'imagick' ? self::strip($webp) : $webp;
+
             // Renamed into place, so that nobody is sent half a file. A disk may
             // answer false instead of throwing.
-            if (! $disk->put($part, $driver === 'imagick' ? self::strip($webp) : $webp) || ! $disk->move($part, $target)) {
+            if (! $disk->put($part, $webp) || ! $disk->move($part, $target)) {
                 $disk->delete($part);
 
                 return null;
             }
+
+            Cache::forever($made, hash('sha256', $webp));
         } catch (Throwable $exception) {
             report($exception);
             rescue(fn () => $disk->delete($part), report: false);

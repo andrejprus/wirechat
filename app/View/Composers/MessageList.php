@@ -350,7 +350,9 @@ class MessageList extends Composer
         if ($parent && (string) $parent->conversation_id !== (string) $context['conversation']->getKey()) {
             $parent = null;
         }
-        $attachment = $message->attachment ?? null;
+        // What fails its signature is shown as a notice and can only be removed: no file either.
+        $tampered = $message->isTampered();
+        $attachment = $tampered ? null : ($message->attachment ?? null);
 
         // Roles only matter in groups: both people of a private chat get the actions.
         $canUse = $authIsAdmin || ($isGroup
@@ -364,8 +366,6 @@ class MessageList extends Composer
         $canDeleteForEveryone = $canUse && $context['deleteEnabled']
             && ($message->ownedBy($auth) || ($authIsAdmin && $isGroup) || $context['deletesPeer']);
         $canDeleteForMe = $canUse && $context['deleteEnabled'] && ! $isGroup;
-        // What fails its signature is shown as a notice and can only be removed.
-        $tampered = $message->isTampered();
         $origin = $tampered ? null : ($message->meta['forwarded'] ?? null);
         // Forwarding only reads, but a file held back from the viewer cannot be passed on.
         $canForward = ! $tampered && $context['forwardEnabled'] && $context['authParticipant']

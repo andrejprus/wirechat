@@ -74,6 +74,8 @@ trait InteractsWithAttachmentDownloads
     protected function resolveAttachmentConversation(Attachment $attachment): ?Conversation
     {
         $attachable = $attachment->attachable()->first();
+        // Kept for the signature check, which looks at the same message.
+        $attachment->setRelation('attachable', $attachable);
 
         if (! $attachable instanceof Model) {
             return null;

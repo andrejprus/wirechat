@@ -10,6 +10,7 @@ use Illuminate\Support\Str;
 use Throwable;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Facades\WirechatEncryption;
+use Wirechat\Wirechat\Models\Message;
 
 /**
  * HMAC-SHA256 signatures that make a changed message or attachment row, or a
@@ -184,9 +185,21 @@ class MessageSignatures
      * signed bytes. A download reads the file once; later requests for the same
      * unchanged file, such as the ranges of a video, use the cached answer.
      */
-    public function fileIntact(Model $attachment): bool
+    public function fileIntact(Model $attachment, ?Model $message = null): bool
     {
         $row = $attachment->getRawOriginal();
+
+        // Who may have a file follows from its message, so that one must verify too.
+        if (($row['attachable_type'] ?? null) === Wirechat::messageModel()->getMorphClass()) {
+            // The caller has usually read the message already.
+            $message ??= $attachment->relationLoaded('attachable') ? $attachment->getRelation('attachable')
+                : Wirechat::messageModelClass()::query()->withoutGlobalScopes()->find($row['attachable_id']);
+
+            if ($message instanceof Message && $message->isTampered()) {
+                return false;
+            }
+        }
+
         $status = $this->attachmentStatus($row);
 
         if ($status === self::UNKNOWN || ($status === self::UNSIGNED && ! $this->strict())) {
