@@ -3,6 +3,20 @@
  * printed by @wirechatAssets, so a bundle of its own asks through an event.
  */
 
+/** Where a link to another site really leads. */
+export interface Link {
+    url: string;
+    /** As the browser connects to it, so punycode for letters outside ASCII. */
+    host: string;
+    /** The letters a punycode host spells. */
+    unicode: string;
+    insecure: boolean;
+    userinfo: boolean;
+    ip: boolean;
+    idn: boolean;
+    mixed: boolean;
+}
+
 export interface Question {
     message: string;
     /** The button that goes ahead. */
@@ -13,6 +27,8 @@ export interface Question {
     value?: string;
     /** What asked, for the phone's Back. */
     owner?: Element;
+    /** Asks about opening a link, with Copy and Open in place of the one button. */
+    link?: Link;
 }
 
 export type Asked = CustomEvent<Question & { answer(confirmed: boolean): void }>;

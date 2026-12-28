@@ -101,6 +101,8 @@ class ChatPanelProvider extends PanelProvider
             ->emojiPicker()
             // Addresses in messages become links: with http(s), www or as an e-mail address.
             ->parseMessageUrls()
+            // A link to another site shows its real address and asks first.
+            ->warnAboutExternalLinks()
             ->clearChatAction()
             ->deleteChatAction()
             ->groupInvitations()

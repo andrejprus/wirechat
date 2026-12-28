@@ -560,8 +560,15 @@ class WirechatServiceProvider extends ServiceProvider
 
     private static function panelAssets(?Panel $currentPanel, ?Authenticatable $viewer): string
     {
-        if (! $viewer || ($currentPanel && ! Access::panel($viewer, $currentPanel))) {
+        if ($viewer && $currentPanel && ! Access::panel($viewer, $currentPanel)) {
             return '';
+        }
+
+        $dialog = Blade::render('<x-wirechat::confirm-dialog :links="$links"/>', ['links' => (bool) $currentPanel?->warnsAboutExternalLinks()]);
+
+        // A guest reads the rules behind an invite link, and they can hold links.
+        if (! $viewer) {
+            return $currentPanel?->warnsAboutExternalLinks() ? $dialog : '';
         }
 
         $script = '';
@@ -577,7 +584,7 @@ class WirechatServiceProvider extends ServiceProvider
 
         return Blade::render('@livewire("wirechat.modal")')."\n"
             .Blade::render('<x-wirechat::toast/>')."\n"
-            .Blade::render('<x-wirechat::confirm-dialog/>')."\n"
+            .$dialog."\n"
             .$script;
     }
 

@@ -1,5 +1,6 @@
-import { askConfirm, type Asked } from './ask';
+import { askConfirm, type Asked, type Link } from './ask';
 import { component } from './alpine';
+import { wirechatCopy } from './copy';
 import { closeOnBackdrop, dialogLayer } from './dialog-layer';
 
 /** Livewire's hook for wire:confirm, which it would answer with the browser's confirm(). */
@@ -29,7 +30,7 @@ function askFor(element: Confirmable) {
 }
 
 /** The package's own pages and parts. A host's buttons elsewhere keep Livewire's prompt. */
-const own = 'html[data-wirechat-appearance], [data-wc-widget], [data-wc-widget-owner], [data-wc-dialog], '
+export const own = 'html[data-wirechat-appearance], [data-wc-widget], [data-wc-widget-owner], [data-wc-dialog], '
     + '[data-wc-presence-scope], [data-wc-chat-root], [data-wc-pane], [data-wc-message-menu], [data-wc-chat-menu]';
 
 /** Takes wire:confirm over at the click, before Livewire's own listener on the button reads it. */
@@ -55,6 +56,7 @@ export function wirechatConfirm() {
         value: '',
         /** Nothing asked with a picture of its own. */
         plain: false,
+        link: null as Link | null,
 
         destroy() {
             this.settle(false);
@@ -74,6 +76,7 @@ export function wirechatConfirm() {
             this.label = question.label ?? '';
             this.danger = question.danger === true;
             this.value = question.value ?? '';
+            this.link = question.link ?? null;
             const icon = question.icon?.cloneNode(true) as Element | undefined;
             this.$refs.icon!.replaceChildren(...(icon ? [icon] : []));
             this.plain = !icon;
@@ -96,7 +99,7 @@ export function wirechatConfirm() {
             event.preventDefault();
             event.stopImmediatePropagation();
             if (event.key === 'Escape') return this.close();
-            const controls = [...this.dialog().querySelectorAll<HTMLElement>('input, button')]
+            const controls = [...this.dialog().querySelectorAll<HTMLElement>('input, button, a[href]')]
                 .filter(control => control.getClientRects().length);
             const step = event.shiftKey ? -1 : 1;
             const at = controls.indexOf(document.activeElement as HTMLElement);
@@ -114,6 +117,18 @@ export function wirechatConfirm() {
             if (event.detail > 1) return;
             this.settle(true);
             this.close();
+        },
+        openLink(event: MouseEvent) {
+            if (event.detail > 1) return event.preventDefault();
+            // Closing takes the phone's history entry back, which would abort the navigation just begun.
+            setTimeout(() => this.close(), 300);
+        },
+        copyLink(event: MouseEvent) {
+            const { url } = this.link!;
+            const { copied, prompt } = (event.currentTarget as HTMLElement).dataset;
+            // Closed first: under an open dialog there is no toast to see and no second question.
+            this.close();
+            void wirechatCopy().copy(url, copied!, prompt!);
         },
         close() {
             this.settle(false);
