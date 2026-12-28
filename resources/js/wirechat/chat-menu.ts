@@ -136,7 +136,8 @@ export function wirechatChatMenu() {
 
         async open(id: string, x: number, y: number, row: HTMLElement | null) {
             const request = ++wanted;
-            const answer = await this.$wire.chatMenu(id);
+            // A failed request has its own notice: there is just no menu.
+            const answer = await this.$wire.chatMenu(id).catch(() => null);
             // A menu of one entry is no menu: a click on the row already opens the chat.
             if (request !== wanted || !answer || answer.actions.filter(action => action !== 'mentions').length < 2) return;
             this.close(false);

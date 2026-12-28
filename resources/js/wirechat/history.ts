@@ -304,6 +304,7 @@ export function wirechatHistory(el: HTMLElement, $wire: HistoryWire) {
         disposed: false,
         frames: new Set<number>(),
         highlights: new Map<Element, number>(),
+        quoteClears: new Set<Stop>(),
         scrollTimer: undefined as number | undefined,
         revealTimer: undefined as number | undefined,
 
@@ -549,7 +550,15 @@ export function wirechatHistory(el: HTMLElement, $wire: HistoryWire) {
             if (this.quoteTarget?.id === String(id)) {
                 const clear = markQuote(node, this.quoteTarget);
                 this.quoteTarget = undefined;
-                if (clear) setTimeout(clear, 2000);
+                if (clear) {
+                    const done = () => {
+                        clearTimeout(timer);
+                        this.quoteClears.delete(done);
+                        clear();
+                    };
+                    const timer = setTimeout(done, 2000);
+                    this.quoteClears.add(done);
+                }
             }
 
             node.classList.add(...marked);
@@ -624,6 +633,7 @@ export function wirechatHistory(el: HTMLElement, $wire: HistoryWire) {
                 node.classList.remove(...marked);
             });
             this.highlights.clear();
+            this.quoteClears.forEach(done => done());
             this.localTimeObserver?.disconnect();
             viewport?.destroy();
             stopTailObserver?.();
