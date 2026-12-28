@@ -1421,7 +1421,7 @@ $gutter: 'max(1rem, (100% - var(--wc-settings-content-width, 42rem)) / 2)';
         animation: wc-fade var(--wc-fade) ease-out;
         transition: opacity var(--wc-fade-out) ease-in;
 
-        &:not([data-wc-open]) {
+        &:not([data-wc-open], [aria-modal]) {
             opacity: 0;
         }
     }

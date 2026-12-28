@@ -883,7 +883,7 @@
         animation: wc-fade var(--wc-fade) ease-out;
         transition: opacity var(--wc-fade-out) ease-in;
     }
-    :is(#chats-drawer, [id^="chats-drawer-"])[data-wc-settings-window]:not([data-wc-open]) {
+    :is(#chats-drawer, [id^="chats-drawer-"])[data-wc-settings-window]:not([data-wc-open], [aria-modal]) {
         opacity: 0;
     }
 }
