@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'missing_files' => 'Catatan tanpa berkas: :count',
     'error' => 'Galat',
     'uses' => 'Pemakaian',
     'enable' => 'Aktifkan',

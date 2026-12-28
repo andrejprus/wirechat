@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'missing_files' => 'Record senza file: :count',
     'error' => 'Errore',
     'uses' => 'Utilizzi',
     'enable' => 'Attiva',

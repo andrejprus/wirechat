@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'missing_files' => 'Înregistrări fără fișier: :count',
     'error' => 'Eroare',
     'uses' => 'Utilizări',
     'enable' => 'Activează',

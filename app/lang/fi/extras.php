@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'missing_files' => 'Tietueita ilman tiedostoa: :count',
     'error' => 'Virhe',
     'uses' => 'Käyttökerrat',
     'enable' => 'Ota käyttöön',

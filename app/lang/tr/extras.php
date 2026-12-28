@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'missing_files' => 'Dosyası olmayan kayıtlar: :count',
     'error' => 'Hata',
     'uses' => 'Kullanım',
     'enable' => 'Aç',

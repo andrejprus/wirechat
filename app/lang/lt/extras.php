@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'missing_files' => 'Įrašai be failo: :count',
     'error' => 'Klaida',
     'uses' => 'Panaudojimai',
     'enable' => 'Įjungti',

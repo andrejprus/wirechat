@@ -103,6 +103,15 @@ class SystemReport
         return $orphans;
     }
 
+    /** @return list<string> the other way round: records whose file is not on the disk */
+    public function missing(): array
+    {
+        $disk = Storage::disk(Wirechat::storage()->disk());
+
+        return DB::table((new (Wirechat::attachmentModelClass()))->getTable())->orderBy('id')->pluck('file_path')
+            ->reject(static fn (string $path): bool => $disk->exists($path))->values()->all();
+    }
+
     /** Messages whose file is of the kind and older than the days. */
     public function olderThan(int $days, string $kind): Builder
     {

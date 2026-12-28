@@ -57,7 +57,8 @@ class Jobs extends Component
 
     protected function columns(): array
     {
-        return ['queue' => __('account::system.service.queue'), 'failed' => __('account::moderation.columns.time'),
+        return ['number' => __('account::moderation.columns.number'), 'queue' => __('account::system.service.queue'),
+            'created' => __('account::records.fields.created'), 'failed' => __('account::moderation.columns.time'),
             'attempts' => __('account::system.attempts'), 'error' => __('account::extras.error')];
     }
 
@@ -113,7 +114,9 @@ class Jobs extends Component
                 'icon' => 'warning',
                 'badges' => [],
                 'cells' => [
+                    'number' => $job->id,
                     'queue' => $job->queue,
+                    'created' => isset($payload['createdAt']) ? Carbon::createFromTimestamp((int) $payload['createdAt'])->setTimezone($zone)->isoFormat('LLL') : null,
                     'failed' => Carbon::parse($job->failed_at, 'UTC')->setTimezone($zone)->isoFormat('LLL'),
                     'attempts' => $payload['attempts'] ?? null,
                     // The first line only: the rest can quote data.

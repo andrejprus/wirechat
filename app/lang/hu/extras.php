@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'missing_files' => 'Fájl nélküli bejegyzések: :count',
     'error' => 'Hiba',
     'uses' => 'Használatok',
     'enable' => 'Bekapcsolás',

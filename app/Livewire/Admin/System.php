@@ -8,6 +8,7 @@ use App\Models\User;
 use App\Moderation\Journal;
 use App\Services\Admin\SystemReport;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Number;
 use Illuminate\Validation\Rule;
@@ -41,6 +42,13 @@ class System extends Component
     /** @var list<string> the first of the files without a record */
     #[Locked]
     public array $orphanFiles = [];
+
+    #[Locked]
+    public ?int $missingCount = null;
+
+    /** @var list<string> the first of the records without a file */
+    #[Locked]
+    public array $missingFiles = [];
 
     #[Locked]
     public string $notice = '';
@@ -83,6 +91,20 @@ class System extends Component
         $orphans = $report->orphans();
         $this->orphanCount = count($orphans);
         $this->orphanFiles = array_slice($orphans, 0, 100);
+        $missing = $report->missing();
+        $this->missingCount = count($missing);
+        $this->missingFiles = array_slice($missing, 0, 100);
+    }
+
+    /** A job still waiting is dropped. One a worker has taken is left to it. */
+    public function dropJob(mixed $id, Journal $journal): void
+    {
+        $administrator = $this->administrator('jobs.manage');
+
+        if (DB::table('jobs')->where('id', $this->recordId($id))->whereNull('reserved_at')->delete() > 0) {
+            $journal->record($administrator, 'job_deleted', null, null, ['job' => (int) $id]);
+            $this->notice = 'cleaned';
+        }
     }
 
     public function deleteOrphans(SystemReport $report, Journal $journal): void

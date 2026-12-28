@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'missing_files' => 'Records zonder bestand: :count',
     'error' => 'Fout',
     'uses' => 'Gebruik',
     'enable' => 'Inschakelen',

@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'missing_files' => 'Záznamy bez súboru: :count',
     'error' => 'Chyba',
     'uses' => 'Použitia',
     'enable' => 'Zapnúť',

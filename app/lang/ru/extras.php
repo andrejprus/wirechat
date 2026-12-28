@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'missing_files' => 'Записи без файла: :count',
     'error' => 'Ошибка',
     'uses' => 'Использований',
     'enable' => 'Включить',

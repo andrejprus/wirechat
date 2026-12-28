@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'missing_files' => 'Poster uden fil: :count',
     'error' => 'Fejl',
     'uses' => 'Anvendelser',
     'enable' => 'Slå til',

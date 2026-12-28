@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'missing_files' => '파일이 없는 기록: :count',
     'error' => '오류',
     'uses' => '사용 횟수',
     'enable' => '켜기',

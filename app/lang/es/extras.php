@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'missing_files' => 'Registros sin archivo: :count',
     'error' => 'Error',
     'uses' => 'Usos',
     'enable' => 'Activar',

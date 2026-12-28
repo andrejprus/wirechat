@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'missing_files' => 'Ieraksti bez faila: :count',
     'error' => 'Kļūda',
     'uses' => 'Lietojumi',
     'enable' => 'Ieslēgt',

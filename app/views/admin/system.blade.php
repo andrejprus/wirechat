@@ -62,6 +62,14 @@
                     <x-wirechat::button size="sm" icon="trash" wire:click="deleteOrphans" wire:confirm="{{ __('account::system.delete') }}?" wire:loading.attr="disabled">{{ __('account::system.delete') }}</x-wirechat::button>
                 @endif
             @endif
+            @if ($this->missingCount !== null)
+                <span role="status" class="w-full">{{ __('account::extras.missing_files', ['count' => $this->missingCount]) }}</span>
+                <ul class="w-full text-xs">
+                    @foreach ($this->missingFiles as $path)
+                        <li>{{ $path }}</li>
+                    @endforeach
+                </ul>
+            @endif
         </div>
     </section>
     @endif
@@ -81,7 +89,9 @@
             <h2 class="flex items-center gap-2 font-semibold"><x-wirechat::glyph name="clock" />{{ __('account::system.waiting') }}</h2>
             <ul>
                 @foreach ($pending as $job)
-                    <li wire:key="pending-{{ $job['id'] }}">#{{ $job['id'] }} · {{ $job['class'] }} · {{ $job['queue'] }} · {{ __('account::system.attempts') }}: {{ $job['attempts'] }} · {{ $job['created'] }}</li>
+                    <li wire:key="pending-{{ $job['id'] }}">#{{ $job['id'] }} · {{ $job['class'] }} · {{ $job['queue'] }} · {{ __('account::system.attempts') }}: {{ $job['attempts'] }} · {{ $job['created'] }}
+                        <x-wirechat::button variant="icon" icon="trash" wire:click="dropJob({{ (int) $job['id'] }})" wire:confirm="{{ __('account::system.delete') }}?" wire:loading.attr="disabled"
+                            aria-label="{{ __('account::system.delete') }}: #{{ $job['id'] }}" title="{{ __('account::system.delete') }}"></x-wirechat::button></li>
                 @endforeach
             </ul>
         </section>

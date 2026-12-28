@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'missing_files' => 'ファイルのない記録: :count',
     'error' => 'エラー',
     'uses' => '使用回数',
     'enable' => '有効にする',

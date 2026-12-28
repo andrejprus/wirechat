@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'missing_files' => 'Bản ghi không có tệp: :count',
     'error' => 'Lỗi',
     'uses' => 'Số lần dùng',
     'enable' => 'Bật',

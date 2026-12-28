@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'missing_files' => 'बिना फ़ाइल वाले रिकॉर्ड: :count',
     'error' => 'त्रुटि',
     'uses' => 'उपयोग',
     'enable' => 'चालू करें',

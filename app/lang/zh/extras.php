@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'missing_files' => '缺少文件的记录：:count',
     'error' => '错误',
     'uses' => '使用次数',
     'enable' => '开启',
