@@ -48,6 +48,13 @@ return [
     'prohibited' => ':attribute: this field must stay empty.',
     'mimes' => ':attribute: this file type is not allowed. Allowed types: :values.',
 
+    'password' => [
+        'mixed' => 'The :attribute field must contain at least one uppercase and one lowercase letter.',
+        'numbers' => 'The :attribute field must contain at least one number.',
+        'symbols' => 'The :attribute field must contain at least one symbol.',
+    ],
+    'timezone' => 'The :attribute field must be a valid time zone.',
+
     /*
     |--------------------------------------------------------------------------
     | Custom Validation Language Lines

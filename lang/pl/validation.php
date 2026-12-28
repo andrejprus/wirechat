@@ -36,5 +36,11 @@ return [
     'uploaded' => ':attribute: przesyłanie nie powiodło się, spróbuj ponownie.',
     'prohibited' => ':attribute: to pole musi pozostać puste.',
     'mimes' => 'Pole „:attribute” musi zawierać plik jednego z następujących typów: :values.',
+    'password' => [
+        'mixed' => ':attribute: wymagana jest co najmniej jedna wielka i jedna mała litera.',
+        'numbers' => ':attribute: wymagana jest co najmniej jedna cyfra.',
+        'symbols' => ':attribute: wymagany jest co najmniej jeden symbol.',
+    ],
+    'timezone' => ':attribute: podaj prawidłową strefę czasową.',
     'custom' => [],
 ];

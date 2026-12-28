@@ -48,6 +48,13 @@ return [
     'prohibited' => ':attribute: šis laukas turi likti tuščias.',
     'mimes' => 'Lauko „:attribute“ failo tipas turi būti vienas iš šių: :values.',
 
+    'password' => [
+        'mixed' => ':attribute: reikia bent vienos didžiosios ir vienos mažosios raidės.',
+        'numbers' => ':attribute: reikia bent vieno skaitmens.',
+        'symbols' => ':attribute: reikia bent vieno simbolio.',
+    ],
+    'timezone' => ':attribute: nurodykite tinkamą laiko juostą.',
+
     /*
     |--------------------------------------------------------------------------
     | Custom Validation Language Lines

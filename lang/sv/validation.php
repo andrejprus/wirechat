@@ -36,5 +36,11 @@ return [
     'uploaded' => ':attribute: uppladdningen misslyckades, försök igen.',
     'prohibited' => ':attribute: fältet måste vara tomt.',
     'mimes' => 'Tillåtna filtyper för fältet ”:attribute”: :values.',
+    'password' => [
+        'mixed' => ':attribute: måste innehålla minst en versal och en gemen.',
+        'numbers' => ':attribute: måste innehålla minst en siffra.',
+        'symbols' => ':attribute: måste innehålla minst ett specialtecken.',
+    ],
+    'timezone' => ':attribute: måste vara en giltig tidszon.',
     'custom' => [],
 ];

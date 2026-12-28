@@ -76,8 +76,8 @@ return [
         ],
         'categories' => [
             'custom' => 'Personnalisé',
-            'smileys-emotion' => 'Émoticônes',
-            'people-body' => 'Corps et métiers',
+            'smileys-emotion' => 'Émoticônes et émotions',
+            'people-body' => 'Personnes et corps',
             'animals-nature' => 'Animaux et nature',
             'food-drink' => 'Nourriture et boissons',
             'travel-places' => 'Voyages et lieux',

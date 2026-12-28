@@ -36,5 +36,11 @@ return [
     'uploaded' => ':attribute: unggahan gagal, coba lagi.',
     'prohibited' => ':attribute: kolom ini harus kosong.',
     'mimes' => 'Format berkas untuk :attribute harus salah satu dari jenis berikut: :values.',
+    'password' => [
+        'mixed' => ':attribute: harus berisi minimal satu huruf besar dan satu huruf kecil.',
+        'numbers' => ':attribute: harus berisi minimal satu angka.',
+        'symbols' => ':attribute: harus berisi minimal satu simbol.',
+    ],
+    'timezone' => ':attribute: harus berupa zona waktu yang valid.',
     'custom' => [],
 ];

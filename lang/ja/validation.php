@@ -36,5 +36,11 @@ return [
     'uploaded' => ':attribute: アップロードに失敗しました。もう一度お試しください。',
     'prohibited' => ':attribute: この項目は空欄にしてください。',
     'mimes' => ':attributeには次の形式のファイルを指定してください（:values）。',
+    'password' => [
+        'mixed' => ':attribute には大文字と小文字をそれぞれ1文字以上含めてください。',
+        'numbers' => ':attribute には数字を1文字以上含めてください。',
+        'symbols' => ':attribute には記号を1文字以上含めてください。',
+    ],
+    'timezone' => ':attribute には有効なタイムゾーンを指定してください。',
     'custom' => [],
 ];

@@ -16,13 +16,13 @@ return [
         'edited' => 'düzenlendi',
         'message_actions' => 'Mesaj işlemleri',
 
-        'you_replied_to_yourself' => 'Kendinize cevap verdininiz',
+        'you_replied_to_yourself' => 'Kendinize cevap verdiniz',
         'participant_replied_to_you' => ':sender sana cevap verdi',
         'participant_replied_to_themself' => ':sender kendine cevap verdi',
-        'participant_replied_other_participant' => ':sender, :receiver\'ya cevap verdi',
+        'participant_replied_other_participant' => ':sender, :receiver adlı kişiye cevap verdi',
         'you' => 'Sen',
         'user' => 'Kullanıcı',
-        'replying_to' => ':participant\'ya cevap veriliyor',
+        'replying_to' => 'Cevap veriliyor: :participant',
         'replying_to_yourself' => 'Kendinize cevap veriyorsunuz',
         'attachment' => 'Ek',
     ],
@@ -49,7 +49,7 @@ return [
 
     // PHP date() formats of dates the server writes out.
     'date_formats' => [
-        'date' => 'd/m/Y',
+        'date' => 'd.m.Y',
         'date_time' => 'd.m.Y H:i',
     ],
 
@@ -61,22 +61,22 @@ return [
         'loadingMessage' => 'Yükleniyor…',
         'networkErrorMessage' => 'Emoji yüklenemedi.',
         'regionLabel' => 'Emoji seçici',
-        'searchDescription' => 'Arama sonuçları mevcut olduğunda seçmek için yukarı veya aşağı basın ve seçmek için girin.',
+        'searchDescription' => 'Arama sonuçları gelince yukarı ve aşağı ok tuşlarıyla seçim yapın, onaylamak için Enter’a basın.',
         'searchLabel' => 'Arama',
         'searchResultsLabel' => 'Arama sonuçları',
-        'skinToneDescription' => 'Genişletildiğinde seçmek için yukarı veya aşağı basın ve seçmek için girin.',
+        'skinToneDescription' => 'Liste açıkken yukarı ve aşağı ok tuşlarıyla seçim yapın, onaylamak için Enter’a basın.',
         'skinToneLabel' => 'Cilt tonu seçin (şu anda {skinTone})',
         'skinTonesLabel' => 'Cilt tonları',
         'skinTones' => [
             'Varsayılan',
-            'Işık',
-            'Orta ışık',
+            'Açık',
+            'Orta açık',
             'Orta',
             'Orta koyu',
-            'Karanlık',
+            'Koyu',
         ],
         'categories' => [
-            'custom' => 'Gelenek',
+            'custom' => 'Özel',
             'smileys-emotion' => 'Suratlar ve ifadeler',
             'people-body' => 'İnsanlar ve vücut',
             'animals-nature' => 'Hayvanlar ve doğa',
@@ -272,7 +272,7 @@ return [
                     'placeholder' => 'isteğe bağlı',
                 ],
                 'photo' => [
-                    'label' => 'Fotoğrafı',
+                    'label' => 'Fotoğraf',
                 ],
             ],
             'actions' => [
@@ -325,19 +325,19 @@ return [
                     'label' => 'Kendine Mesaj Gönder',
                 ],
                 'send_message_to_member' => [
-                    'label' => ':member\'e Mesaj Gönder',
+                    'label' => 'Mesaj gönder: :member',
                 ],
                 'dismiss_admin' => [
                     'label' => 'Yönetici Yetkilerini Kaldır',
-                    'confirmation_message' => ':member\'in yönetici yetkilerini kaldırmak istediğinizden emin misiniz?',
+                    'confirmation_message' => ':member adlı üyenin yönetici yetkilerini kaldırmak istediğinizden emin misiniz?',
                 ],
                 'make_admin' => [
                     'label' => 'Yönetici Yap',
-                    'confirmation_message' => ':member\'i yönetici yapmak istediğinizden emin misiniz?',
+                    'confirmation_message' => ':member adlı üyeyi yönetici yapmak istediğinizden emin misiniz?',
                 ],
                 'remove_from_group' => [
                     'label' => 'Kaldır',
-                    'confirmation_message' => ':member\'i bu gruptan kaldırmak istediğinizden emin misiniz?',
+                    'confirmation_message' => ':member adlı üyeyi bu gruptan kaldırmak istediğinizden emin misiniz?',
                 ],
                 'block_member' => [
                     'label' => 'Üyeyi Yasakla',
@@ -388,7 +388,7 @@ return [
             ],
             'messages' => [
                 'invalid_conversation_type_error' => 'Yalnızca grup sohbetlerine izin verilir',
-                'members_limit_error' => 'Üye sayısı :count\'u aşamaz',
+                'members_limit_error' => 'En fazla üye sayısı: :count',
                 'member_already_exists' => ' Zaten gruba eklenmiş',
                 'member_blocked' => 'Bu gruptan yasaklandı',
                 'group_add_privacy_denied' => ':member, başkalarının kendisini gruplara eklemesine izin vermiyor.',

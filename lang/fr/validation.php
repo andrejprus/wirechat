@@ -47,6 +47,13 @@ return [
     'prohibited' => ':attribute: ce champ doit rester vide.',
     'mimes' => 'Le champ :attribute doit être un fichier de type :values.',
 
+    'password' => [
+        'mixed' => ':attribute : au moins une majuscule et une minuscule sont requises.',
+        'numbers' => ':attribute : au moins un chiffre est requis.',
+        'symbols' => ':attribute : au moins un symbole est requis.',
+    ],
+    'timezone' => ':attribute : indiquez un fuseau horaire valide.',
+
     /*
     |--------------------------------------------------------------------------
     | Custom Validation Language Lines

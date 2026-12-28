@@ -36,5 +36,11 @@ return [
     'uploaded' => ':attribute: la subida falló, inténtelo de nuevo.',
     'prohibited' => ':attribute: este campo debe quedar vacío.',
     'mimes' => 'Tipos de archivo permitidos en el campo «:attribute»: :values.',
+    'password' => [
+        'mixed' => ':attribute: debe incluir al menos una mayúscula y una minúscula.',
+        'numbers' => ':attribute: debe incluir al menos un número.',
+        'symbols' => ':attribute: debe incluir al menos un símbolo.',
+    ],
+    'timezone' => ':attribute: debe ser una zona horaria válida.',
     'custom' => [],
 ];

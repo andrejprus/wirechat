@@ -61,7 +61,7 @@ return [
         ],
 
         'messages' => [
-            'members_limit_error' => 'Üye sayısı :count\'ı aşamaz',
+            'members_limit_error' => 'En fazla üye sayısı: :count',
         ],
     ],
 

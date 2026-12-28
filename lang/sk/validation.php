@@ -36,5 +36,11 @@ return [
     'uploaded' => ':attribute: nahrávanie zlyhalo, skúste to znova.',
     'prohibited' => ':attribute: toto pole musí zostať prázdne.',
     'mimes' => 'Pole „:attribute“ musí obsahovať súbor jedného z týchto typov: :values.',
+    'password' => [
+        'mixed' => ':attribute: použite aspoň jedno veľké a jedno malé písmeno.',
+        'numbers' => ':attribute: použite aspoň jednu číslicu.',
+        'symbols' => ':attribute: použite aspoň jeden symbol.',
+    ],
+    'timezone' => ':attribute: zadajte platné časové pásmo.',
     'custom' => [],
 ];

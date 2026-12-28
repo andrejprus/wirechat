@@ -20,7 +20,7 @@ return [
     'wrong_email' => 'Das ist nicht die E-Mail dieses Kontos.',
     'confirm' => 'Dieses Konto entfernen?',
     'deleted_name' => 'Gelöschtes Konto',
-    'bin_help' => 'Von Ihnen entfernte Konten und Gruppen. Was nicht wiederhergestellt wird, wird zum angegebenen Datum endgültig gelöscht.',
+    'bin_help' => 'Von dir entfernte Konten und Gruppen. Was nicht wiederhergestellt wird, wird zum angegebenen Datum endgültig gelöscht.',
     'removed_by' => 'Entfernt von :name am :date',
     'purge_at' => 'wird am :date endgültig gelöscht',
     'restore' => 'Wiederherstellen',
@@ -34,10 +34,10 @@ return [
     'search_deletion' => 'Konto löschen',
     'confirm_request' => 'Antrag auf Löschung deines Kontos senden?',
     'mail' => [
-        'subject' => 'Zu Ihrem Konto',
-        'deactivate' => 'Ihr Konto wurde deaktiviert.',
-        'anonymise' => 'Ihr Konto wurde geschlossen und die personenbezogenen Daten werden gelöscht.',
-        'delete' => 'Ihr Konto wurde geschlossen und wird gelöscht.',
+        'subject' => 'Zu deinem Konto',
+        'deactivate' => 'Dein Konto wurde deaktiviert.',
+        'anonymise' => 'Dein Konto wurde geschlossen und die personenbezogenen Daten werden gelöscht.',
+        'delete' => 'Dein Konto wurde geschlossen und wird gelöscht.',
         'purge_at' => 'Dies geschieht am :date.',
     ],
 ];

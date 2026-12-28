@@ -36,5 +36,11 @@ return [
     'uploaded' => ':attribute: tải lên không thành công, hãy thử lại.',
     'prohibited' => ':attribute: trường này phải để trống.',
     'mimes' => ':attribute phải là tệp thuộc một trong các định dạng sau: :values.',
+    'password' => [
+        'mixed' => ':attribute: phải có ít nhất một chữ hoa và một chữ thường.',
+        'numbers' => ':attribute: phải có ít nhất một chữ số.',
+        'symbols' => ':attribute: phải có ít nhất một ký hiệu.',
+    ],
+    'timezone' => ':attribute: phải là múi giờ hợp lệ.',
     'custom' => [],
 ];

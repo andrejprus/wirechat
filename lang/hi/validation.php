@@ -36,5 +36,11 @@ return [
     'uploaded' => ':attribute: अपलोड विफल रहा, फिर से प्रयास करें।',
     'prohibited' => ':attribute: यह फ़ील्ड खाली रहना चाहिए।',
     'mimes' => ':attribute के लिए इनमें से किसी एक प्रकार की फ़ाइल चुनें: :values।',
+    'password' => [
+        'mixed' => ':attribute: कम से कम एक बड़ा और एक छोटा अक्षर होना चाहिए।',
+        'numbers' => ':attribute: कम से कम एक अंक होना चाहिए।',
+        'symbols' => ':attribute: कम से कम एक विशेष चिह्न होना चाहिए।',
+    ],
+    'timezone' => ':attribute: मान्य समय क्षेत्र चुनें।',
     'custom' => [],
 ];

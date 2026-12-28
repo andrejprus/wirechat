@@ -36,5 +36,11 @@ return [
     'uploaded' => ':attribute: 업로드에 실패했습니다. 다시 시도하세요.',
     'prohibited' => ':attribute: 이 항목은 비워 두어야 합니다.',
     'mimes' => ':attribute 항목에는 다음 형식의 파일을 첨부해 주세요. :values',
+    'password' => [
+        'mixed' => ':attribute: 대문자와 소문자를 각각 하나 이상 포함해야 합니다.',
+        'numbers' => ':attribute: 숫자를 하나 이상 포함해야 합니다.',
+        'symbols' => ':attribute: 기호를 하나 이상 포함해야 합니다.',
+    ],
+    'timezone' => ':attribute: 올바른 시간대를 선택하세요.',
     'custom' => [],
 ];

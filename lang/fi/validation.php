@@ -36,5 +36,11 @@ return [
     'uploaded' => ':attribute: lähetys epäonnistui, yritä uudelleen.',
     'prohibited' => ':attribute: kentän on oltava tyhjä.',
     'mimes' => 'Kentän ”:attribute” sallitut tiedostotyypit: :values.',
+    'password' => [
+        'mixed' => ':attribute: tarvitaan vähintään yksi iso ja yksi pieni kirjain.',
+        'numbers' => ':attribute: tarvitaan vähintään yksi numero.',
+        'symbols' => ':attribute: tarvitaan vähintään yksi erikoismerkki.',
+    ],
+    'timezone' => ':attribute: anna kelvollinen aikavyöhyke.',
     'custom' => [],
 ];

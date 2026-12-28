@@ -36,5 +36,11 @@ return [
     'uploaded' => ':attribute: 上传失败，请重试。',
     'prohibited' => ':attribute: 此项必须留空。',
     'mimes' => ':attribute必须是以下格式的文件：:values。',
+    'password' => [
+        'mixed' => ':attribute 必须包含至少一个大写字母和一个小写字母。',
+        'numbers' => ':attribute 必须包含至少一个数字。',
+        'symbols' => ':attribute 必须包含至少一个符号。',
+    ],
+    'timezone' => ':attribute 必须是有效的时区。',
     'custom' => [],
 ];

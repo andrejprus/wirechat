@@ -36,5 +36,11 @@ return [
     'uploaded' => ':attribute: upload mislykkedes, prøv igen.',
     'prohibited' => ':attribute: feltet skal være tomt.',
     'mimes' => 'Tilladte filtyper i feltet »:attribute«: :values.',
+    'password' => [
+        'mixed' => ':attribute: skal indeholde mindst ét stort og ét lille bogstav.',
+        'numbers' => ':attribute: skal indeholde mindst ét tal.',
+        'symbols' => ':attribute: skal indeholde mindst ét symbol.',
+    ],
+    'timezone' => ':attribute: skal være en gyldig tidszone.',
     'custom' => [],
 ];

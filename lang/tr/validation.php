@@ -58,6 +58,12 @@ return [
     |
     */
 
+    'password' => [
+        'mixed' => ':attribute: en az bir büyük ve bir küçük harf içermelidir.',
+        'numbers' => ':attribute: en az bir rakam içermelidir.',
+        'symbols' => ':attribute: en az bir sembol içermelidir.',
+    ],
+    'timezone' => ':attribute: geçerli bir saat dilimi olmalıdır.',
     'custom' => [],
 
 ];

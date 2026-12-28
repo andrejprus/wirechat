@@ -36,5 +36,11 @@ return [
     'uploaded' => ':attribute: încărcarea a eșuat, încercați din nou.',
     'prohibited' => ':attribute: acest câmp trebuie să rămână gol.',
     'mimes' => 'Câmpul „:attribute” trebuie să conțină un fișier de unul dintre următoarele tipuri: :values.',
+    'password' => [
+        'mixed' => ':attribute: este nevoie de cel puțin o literă mare și una mică.',
+        'numbers' => ':attribute: este nevoie de cel puțin o cifră.',
+        'symbols' => ':attribute: este nevoie de cel puțin un simbol.',
+    ],
+    'timezone' => ':attribute: introduceți un fus orar valid.',
     'custom' => [],
 ];

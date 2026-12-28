@@ -36,5 +36,11 @@ return [
     'uploaded' => ':attribute: uploaden mislukt, probeer het opnieuw.',
     'prohibited' => ':attribute: dit veld moet leeg blijven.',
     'mimes' => 'Toegestane bestandstypen voor het veld ‘:attribute’: :values.',
+    'password' => [
+        'mixed' => ':attribute: gebruik minstens één hoofdletter en één kleine letter.',
+        'numbers' => ':attribute: gebruik minstens één cijfer.',
+        'symbols' => ':attribute: gebruik minstens één symbool.',
+    ],
+    'timezone' => ':attribute: moet een geldige tijdzone zijn.',
     'custom' => [],
 ];

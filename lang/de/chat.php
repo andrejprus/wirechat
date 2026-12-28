@@ -7,7 +7,7 @@ return [
      *------------------------*/
     'labels' => [
         'tampered' => 'Diese Nachricht kann nicht angezeigt werden: Sie hat die Sicherheitsprüfung nicht bestanden.',
-        'self_read_only' => 'Gespeicherte Nachrichten dient nur als Ablage: Leiten Sie Nachrichten hierher weiter, um sie zu behalten.',
+        'self_read_only' => 'Gespeicherte Nachrichten dient nur als Ablage: Leite Nachrichten hierher weiter, um sie zu behalten.',
         'only_admins_can_send' => 'Nur Admins können Nachrichten senden',
         'video_unsupported' => 'Dein Browser unterstützt kein HTML5-Video',
         'validation_error' => 'Validierungsfehler: :error',
@@ -50,7 +50,7 @@ return [
 
     // PHP date() formats of dates the server writes out.
     'date_formats' => [
-        'date' => 'd/m/Y',
+        'date' => 'd.m.Y',
         'date_time' => 'd.m.Y H:i',
     ],
 
@@ -119,20 +119,20 @@ return [
         ],
         'clear_chat' => [
             'label' => 'Chatverlauf löschen',
-            'confirmation_message' => 'Möchten Sie Ihren Chatverlauf wirklich löschen? Dies löscht nur Ihren Chat und hat keine Auswirkungen auf andere Teilnehmer.',
+            'confirmation_message' => 'Möchtest du deinen Chatverlauf wirklich löschen? Dies löscht nur deinen Chat und hat keine Auswirkungen auf andere Teilnehmer.',
         ],
         'delete_chat' => [
             'label' => 'Chat löschen',
-            'confirmation_message' => 'Möchten Sie diesen Chat wirklich löschen? Dadurch wird der Chat nur von Ihnen entfernt, nicht aber für andere Teilnehmer.',
+            'confirmation_message' => 'Möchtest du diesen Chat wirklich löschen? Dadurch wird der Chat nur bei dir entfernt, nicht aber für andere Teilnehmer.',
         ],
 
         'delete_for_everyone' => [
             'label' => 'Für alle löschen',
-            'confirmation_message' => 'Sind Sie sicher?',
+            'confirmation_message' => 'Bist du sicher?',
         ],
         'delete_for_me' => [
             'label' => 'Für mich löschen',
-            'confirmation_message' => 'Sind Sie sicher?',
+            'confirmation_message' => 'Bist du sicher?',
         ],
         'delete_message' => [
             'label' => 'Löschen',
@@ -171,7 +171,7 @@ return [
 
         'exit_group' => [
             'label' => 'Gruppe verlassen',
-            'confirmation_message' => 'Möchten Sie diese Gruppe wirklich verlassen?',
+            'confirmation_message' => 'Möchtest du diese Gruppe wirklich verlassen?',
         ],
         'upload_file' => [
             'label' => 'Datei',
@@ -231,7 +231,7 @@ return [
             'more' => ['label' => 'Mehr'],
             'delete_chat' => [
                 'label' => 'Chat löschen',
-                'confirmation_message' => 'Möchten Sie diesen Chat wirklich löschen? Dadurch wird der Chat nur von Ihrer Seite entfernt und nicht für andere Teilnehmer gelöscht.',
+                'confirmation_message' => 'Möchtest du diesen Chat wirklich löschen? Dadurch wird der Chat nur bei dir entfernt und nicht für andere Teilnehmer gelöscht.',
             ],
         ],
         'messages' => [
@@ -287,8 +287,8 @@ return [
                 ],
                 'delete_group' => [
                     'label' => 'Gruppe löschen',
-                    'confirmation_message' => 'Möchten Sie diese Gruppe wirklich löschen?',
-                    'helper_text' => 'Bevor Sie die Gruppe löschen können, müssen Sie Alle Gruppenmitglieder entfernen.',
+                    'confirmation_message' => 'Möchtest du diese Gruppe wirklich löschen?',
+                    'helper_text' => 'Bevor du die Gruppe löschen kannst, musst du alle Gruppenmitglieder entfernen.',
                 ],
                 'add_members' => [
                     'label' => 'Mitglieder hinzufügen',
@@ -301,7 +301,7 @@ return [
                 ],
                 'exit_group' => [
                     'label' => 'Gruppe verlassen',
-                    'confirmation_message' => 'Möchten Sie die Gruppe wirklich verlassen?',
+                    'confirmation_message' => 'Möchtest du die Gruppe wirklich verlassen?',
 
                 ],
             ],
@@ -338,23 +338,23 @@ return [
                 ],
                 'dismiss_admin' => [
                     'label' => 'Als Administrator entlassen',
-                    'confirmation_message' => 'Möchten Sie :member wirklich als Administrator entlassen?',
+                    'confirmation_message' => 'Möchtest du :member wirklich als Administrator entlassen?',
                 ],
                 'make_admin' => [
                     'label' => 'Zum Administrator machen',
-                    'confirmation_message' => 'Möchten Sie :member wirklich zum Administrator machen?',
+                    'confirmation_message' => 'Möchtest du :member wirklich zum Administrator machen?',
                 ],
                 'remove_from_group' => [
                     'label' => 'Entfernen',
-                    'confirmation_message' => 'Möchten Sie :member wirklich aus dieser Gruppe entfernen?',
+                    'confirmation_message' => 'Möchtest du :member wirklich aus dieser Gruppe entfernen?',
                 ],
                 'block_member' => [
                     'label' => 'Mitglied sperren',
-                    'confirmation_message' => 'Möchten Sie :member wirklich für diese Gruppe sperren?',
+                    'confirmation_message' => 'Möchtest du :member wirklich für diese Gruppe sperren?',
                 ],
                 'ban_member' => [
                     'label' => 'Mitglied sperren',
-                    'confirmation_message' => 'Möchten Sie :member wirklich für diese Gruppe sperren?',
+                    'confirmation_message' => 'Möchtest du :member wirklich für diese Gruppe sperren?',
                 ],
                 'past_members' => [
                     'label' => 'Ehemalige Mitglieder',
@@ -746,7 +746,7 @@ return [
             'actions' => [
                 'lift_block' => [
                     'label' => 'Sperre aufheben',
-                    'confirmation_message' => 'Möchten Sie die Sperre für :member wirklich aufheben?',
+                    'confirmation_message' => 'Möchtest du die Sperre für :member wirklich aufheben?',
                 ],
             ],
             'messages' => [
@@ -769,7 +769,7 @@ return [
             'actions' => [
                 'lift_ban' => [
                     'label' => 'Sperre aufheben',
-                    'confirmation_message' => 'Möchten Sie die Sperre für :member wirklich aufheben?',
+                    'confirmation_message' => 'Möchtest du die Sperre für :member wirklich aufheben?',
                 ],
             ],
             'messages' => [

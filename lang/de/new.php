@@ -6,7 +6,7 @@ return [
     'chat' => [
         'labels' => [
             'heading' => 'Neuer Chat',
-            'you' => 'Sie',
+            'you' => 'Du',
 
         ],
 

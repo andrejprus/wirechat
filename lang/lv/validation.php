@@ -36,5 +36,11 @@ return [
     'uploaded' => ':attribute: augšupielāde neizdevās, mēģiniet vēlreiz.',
     'prohibited' => ':attribute: šim laukam jāpaliek tukšam.',
     'mimes' => 'Laukā “:attribute” jāpievieno fails kādā no šiem formātiem: :values.',
+    'password' => [
+        'mixed' => ':attribute: vajadzīgs vismaz viens lielais un viens mazais burts.',
+        'numbers' => ':attribute: vajadzīgs vismaz viens cipars.',
+        'symbols' => ':attribute: vajadzīgs vismaz viens simbols.',
+    ],
+    'timezone' => ':attribute: norādiet derīgu laika joslu.',
     'custom' => [],
 ];

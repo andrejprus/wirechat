@@ -48,6 +48,13 @@ return [
     'prohibited' => ':attribute: dieses Feld muss leer bleiben.',
     'mimes' => 'Das Feld :attribute muss eine Datei vom Typ :values sein.',
 
+    'password' => [
+        'mixed' => ':attribute: mindestens ein Groß- und ein Kleinbuchstabe sind nötig.',
+        'numbers' => ':attribute: mindestens eine Ziffer ist nötig.',
+        'symbols' => ':attribute: mindestens ein Sonderzeichen ist nötig.',
+    ],
+    'timezone' => ':attribute: muss eine gültige Zeitzone sein.',
+
     /*
     |--------------------------------------------------------------------------
     | Custom Validation Language Lines

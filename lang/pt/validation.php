@@ -36,5 +36,11 @@ return [
     'uploaded' => ':attribute: o carregamento falhou, tente novamente.',
     'prohibited' => ':attribute: este campo deve ficar vazio.',
     'mimes' => 'Tipos de ficheiro permitidos no campo «:attribute»: :values.',
+    'password' => [
+        'mixed' => ':attribute: deve conter pelo menos uma maiúscula e uma minúscula.',
+        'numbers' => ':attribute: deve conter pelo menos um número.',
+        'symbols' => ':attribute: deve conter pelo menos um símbolo.',
+    ],
+    'timezone' => ':attribute: deve ser um fuso horário válido.',
     'custom' => [],
 ];

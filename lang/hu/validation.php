@@ -36,5 +36,11 @@ return [
     'uploaded' => ':attribute: a feltöltés nem sikerült, próbálja újra.',
     'prohibited' => ':attribute: a mezőnek üresen kell maradnia.',
     'mimes' => '„:attribute” – megengedett fájltípusok: :values.',
+    'password' => [
+        'mixed' => ':attribute: legalább egy nagybetű és egy kisbetű szükséges.',
+        'numbers' => ':attribute: legalább egy számjegy szükséges.',
+        'symbols' => ':attribute: legalább egy írásjel szükséges.',
+    ],
+    'timezone' => ':attribute: érvényes időzónát adj meg.',
     'custom' => [],
 ];

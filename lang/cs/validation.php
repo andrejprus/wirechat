@@ -36,5 +36,11 @@ return [
     'uploaded' => ':attribute: nahrání se nezdařilo, zkuste to znovu.',
     'prohibited' => ':attribute: toto pole musí zůstat prázdné.',
     'mimes' => 'Pole „:attribute“ musí obsahovat soubor jednoho z těchto typů: :values.',
+    'password' => [
+        'mixed' => ':attribute: použijte alespoň jedno velké a jedno malé písmeno.',
+        'numbers' => ':attribute: použijte alespoň jednu číslici.',
+        'symbols' => ':attribute: použijte alespoň jeden symbol.',
+    ],
+    'timezone' => ':attribute: zadejte platné časové pásmo.',
     'custom' => [],
 ];
