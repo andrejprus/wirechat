@@ -2,6 +2,7 @@
 
 namespace Wirechat\Wirechat\Http\Requests;
 
+use Illuminate\Container\Attributes\RouteParameter;
 use Illuminate\Foundation\Http\Attributes\FailOnUnknownFields;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\Exceptions\HttpResponseException;
@@ -21,7 +22,7 @@ class InviteRequest extends FormRequest
 
     private Invite $invite;
 
-    public function authorize(): bool
+    public function authorize(#[RouteParameter] string $token): bool
     {
         $panel = Wirechat::currentPanel();
 
@@ -29,7 +30,7 @@ class InviteRequest extends FormRequest
 
         $invite = Wirechat::inviteModelClass()::query()
             ->where('panel_id', $panel->getId())
-            ->where('token', (string) $this->route('token'))
+            ->where('token', $token)
             ->with('inviteable')
             ->firstOrFail();
 

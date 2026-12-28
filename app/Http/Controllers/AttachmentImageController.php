@@ -2,6 +2,7 @@
 
 namespace Wirechat\Wirechat\Http\Controllers;
 
+use Illuminate\Container\Attributes\RouteParameter;
 use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\Response;
 use Wirechat\Wirechat\Facades\Wirechat;
@@ -14,7 +15,7 @@ use Wirechat\Wirechat\Support\Thumbnails;
  */
 class AttachmentImageController extends AttachmentController
 {
-    public function image(ShowAttachmentRequest $request): Response
+    public function image(ShowAttachmentRequest $request, #[RouteParameter] string $size): Response
     {
         $file = $request->attachment();
         $this->authorizeAttachmentDownload($file);
@@ -24,7 +25,7 @@ class AttachmentImageController extends AttachmentController
         $disk = Storage::disk($this->storageDisk());
         abort_unless($disk->exists($file->file_path), 404);
 
-        $copy = Thumbnails::make($file, (string) $request->route('size'));
+        $copy = Thumbnails::make($file, $size);
 
         return $copy === null
             ? $this->serve((string) $file->file_path, (string) $file->mime_type)
