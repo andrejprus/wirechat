@@ -19,9 +19,16 @@
  {{-- Fallback (initials/icon/group) --}}
  <div class="shrink-0 w-full h-full items-center justify-center rounded-full flex peer-data-[loaded=true]/avatar:hidden">
         @if($group)
-            <svg class="wc-gradient-avatar w-full h-full rounded-full"
-                 xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-                <path d="M7 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM14.5 9a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5ZM1.615 16.428a1.224 1.224 0 0 1-.569-1.175 6.002 6.002 0 0 1 11.908 0c.058.467-.172.92-.57 1.174A9.953 9.953 0 0 1 7 18a9.953 9.953 0 0 1-5.385-1.572ZM14.5 16h-.106c.07-.297.088-.611.048-.933a7.47 7.47 0 0 0-1.588-3.755 4.502 4.502 0 0 1 5.874 2.636.818.818 0 0 1-.36.98A7.465 7.465 0 0 1 14.5 16Z"/>
+            {{-- Three people, inset from the edge and on a deeper tone than the person placeholder. --}}
+            <svg data-wc-group-placeholder class="wc-gradient-avatar w-full h-full rounded-full from-primary-500 to-primary-800 text-white"
+                 xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="currentColor" aria-hidden="true">
+                <g opacity=".7">
+                    <circle cx="11.5" cy="20.5" r="4.5"/>
+                    <circle cx="36.5" cy="20.5" r="4.5"/>
+                    <path d="M11.75 27.5c1.2 0 2.35.2 3.35.6-2.3 1.9-3.6 4.5-3.6 7.4v.4H6c-.8 0-1.5-.7-1.5-1.5 0-4.3 3.1-6.9 7.25-6.9ZM36.25 27.5c-1.2 0-2.35.2-3.35.6 2.3 1.9 3.6 4.5 3.6 7.4v.4H42c.8 0 1.5-.7 1.5-1.5 0-4.3-3.1-6.9-7.25-6.9Z"/>
+                </g>
+                <circle cx="24" cy="18" r="6.5"/>
+                <path d="M13.5 35.5c0-5.8 4.7-9 10.5-9s10.5 3.2 10.5 9c0 1.1-.9 2-2 2h-17c-1.1 0-2-.9-2-2Z"/>
             </svg>
         @else
             <svg class="wc-gradient-avatar w-full h-full rounded-full" fill="currentColor" viewBox="0 0 24 24">

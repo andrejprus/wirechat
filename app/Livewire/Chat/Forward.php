@@ -89,7 +89,7 @@ class Forward extends ModalComponent
     /**
      * Saved messages, then recent chats, then people the search finds.
      *
-     * @return Collection<string, array{type: string, id: mixed, name: string, avatar: mixed}>
+     * @return Collection<string, array{type: string, id: mixed, name: string, avatar: mixed, group: bool}>
      */
     protected function targets(): Collection
     {
@@ -115,7 +115,7 @@ class Forward extends ModalComponent
             }
 
             if ($name !== '' && $matches($name)) {
-                $targets['chat:'.$chat->getKey()] = $this->target('chat', $chat->getKey(), $name, $chat->isGroup() ? $chat->group?->cover_url : $peer?->wirechat_avatar_url);
+                $targets['chat:'.$chat->getKey()] = $this->target('chat', $chat->getKey(), $name, $chat->isGroup() ? $chat->group?->cover_url : $peer?->wirechat_avatar_url, $chat->isGroup());
             }
         }
 
@@ -131,10 +131,10 @@ class Forward extends ModalComponent
         return new Collection($targets);
     }
 
-    /** @return array{type: string, id: mixed, name: string, avatar: mixed} */
-    private function target(string $type, mixed $id, string $name, mixed $avatar): array
+    /** @return array{type: string, id: mixed, name: string, avatar: mixed, group: bool} */
+    private function target(string $type, mixed $id, string $name, mixed $avatar, bool $group = false): array
     {
-        return ['type' => $type, 'id' => $id, 'name' => $name, 'avatar' => $avatar];
+        return ['type' => $type, 'id' => $id, 'name' => $name, 'avatar' => $avatar, 'group' => $group];
     }
 
     public function toggle(string $key): void
