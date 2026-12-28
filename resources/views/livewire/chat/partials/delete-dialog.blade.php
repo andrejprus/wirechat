@@ -1,8 +1,8 @@
 {{-- Confirms deleting a message of a private chat, for me or for both. --}}
 <div x-data="wirechatDeleteMessage" x-on:wc-ask-delete="ask($event)" data-wc-delete-dialog wire:key="wc-delete-{{ $conversation->getKey() }}">
-    <dialog x-ref="dialog" wire:ignore.self aria-labelledby="{{ $this->wirechatElementId('delete-title') }}" dusk="delete-message-dialog"
-        x-on:close="closed()" x-on:click="closeOnBackdrop($event)" x-on:keydown.escape.stop
-        class="m-auto w-[min(21rem,calc(100vw-2rem))] rounded-2xl border border-zinc-200 bg-white p-0 text-start text-zinc-900 wc-shadow-raised backdrop:bg-black/50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100">
+    <x-wirechat::native-dialog x-ref="dialog" wire:ignore.self="" aria-labelledby="{{ $this->wirechatElementId('delete-title') }}" dusk="delete-message-dialog"
+        stop-escape
+        class="w-[min(21rem,calc(100vw-2rem))] p-0 text-start dark:bg-zinc-800 dark:text-zinc-100">
         <div class="p-5">
             <h2 id="{{ $this->wirechatElementId('delete-title') }}" class="text-base font-semibold">
                 {{ __('wirechat::chat.actions.delete_message.heading') }}
@@ -24,5 +24,5 @@
                 </x-wirechat::button>
             </div>
         </div>
-    </dialog>
+    </x-wirechat::native-dialog>
 </div>
