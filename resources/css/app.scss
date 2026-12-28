@@ -543,6 +543,12 @@
         z-index: var(--wc-settings-z, 80);
     }
 }
+/* The window hugs the profile form: as wide as its column, not as the two panes. */
+@media (width > 37.5rem) {
+    :is(#chats-drawer, [id^="chats-drawer-"])[data-wc-settings-window] > div:has([id^="chatsdrawer-container"] > div:not([inert]) [data-wc-settings-form]) {
+        width: min(36rem, var(--wc-settings-width, 56rem), 100% - var(--wc-settings-margin-inline, 2rem));
+    }
+}
 @media (max-width: 37.5rem) {
     :is(#chats-drawer, [id^="chats-drawer-"])[data-wc-settings-window] > div {
         @apply size-full;
@@ -552,13 +558,13 @@
 }
 @media (width >= 48rem) {
     /* Where there is room: the list of sections stays at the start, the chosen one fills the rest. */
-    [data-wc-settings-window] :is(#chatsdrawer-container, [id^="chatsdrawer-container-"]):has(> div:first-child [data-wc-settings-index])::before {
+    [data-wc-settings-window] :is(#chatsdrawer-container, [id^="chatsdrawer-container-"]):has(> div:first-child [data-wc-settings-index]):not(:has(> div:not([inert]) [data-wc-settings-form]))::before {
         content: "";
         @apply absolute inset-y-0 end-0 bg-zinc-100 bg-center bg-no-repeat dark:bg-zinc-950;
         inset-inline-start: var(--wc-settings-list-width, 20rem);
         background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 24 24' fill='none' stroke='%2371717a' stroke-opacity='.45' stroke-width='1.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6h10M18 6h2M4 12h2M10 12h10M4 18h8M16 18h4M16 4v4M8 10v4M14 16v4'/%3E%3C/svg%3E");
     }
-    [data-wc-settings-window] :is(#chatsdrawer-container, [id^="chatsdrawer-container-"]):has(> div:first-child [data-wc-settings-index]) > div:first-child {
+    [data-wc-settings-window] :is(#chatsdrawer-container, [id^="chatsdrawer-container-"]):has(> div:first-child [data-wc-settings-index]):not(:has(> div:not([inert]) [data-wc-settings-form])) > div:first-child {
         display: block !important;
         inset-inline-end: auto;
         width: var(--wc-settings-list-width, 20rem) !important;
@@ -566,7 +572,7 @@
         opacity: 1 !important;
         @apply border-e border-zinc-200 dark:border-zinc-800;
     }
-    [data-wc-settings-window] :is(#chatsdrawer-container, [id^="chatsdrawer-container-"]):has(> div:first-child [data-wc-settings-index]) > div:not(:first-child) {
+    [data-wc-settings-window] :is(#chatsdrawer-container, [id^="chatsdrawer-container-"]):has(> div:first-child [data-wc-settings-index]):not(:has(> div:not([inert]) [data-wc-settings-form])) > div:not(:first-child) {
         inset-inline-start: var(--wc-settings-list-width, 20rem);
         width: auto !important;
         translate: none !important;

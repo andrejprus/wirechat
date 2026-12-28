@@ -96,6 +96,7 @@ $media: (
     'tablet': '(width >= #{$tablet})',
     'below-tablet': '(width < #{$tablet})',
     'phone': '(max-width: #{$phone})',
+    'above-phone': '(width > #{$phone})',
 );
 
 // The package's own roots: the chat and its dialogs.
@@ -1051,6 +1052,8 @@ $doodles: "<g transform='translate(22 23) rotate(-17)'><rect x='-12' y='-8' widt
 $window: ':is(#chats-drawer, [id^="chats-drawer-"])[data-wc-settings-window]';
 $stack: '[data-wc-settings-window] :is(#chatsdrawer-container, [id^="chatsdrawer-container-"])';
 $list-width: var(--wc-settings-list-width, 20rem);
+// The profile form as the section on show of a stack. Not wrapped in :has(): it cannot be nested.
+$profile-on-show: '> div:not([inert]) [data-wc-settings-form]';
 
 /* Only the full-page settings stack covers the viewport. Other drawers stay in the list. */
 #{$window} {
@@ -1082,6 +1085,13 @@ $list-width: var(--wc-settings-list-width, 20rem);
     }
 }
 
+/* The window hugs the profile form: as wide as its column, not as the two panes. */
+@include on('above-phone') {
+    #{$window} > div:has([id^="chatsdrawer-container"] #{$profile-on-show}) {
+        width: min(36rem, var(--wc-settings-width, 56rem), 100% - var(--wc-settings-margin-inline, 2rem));
+    }
+}
+
 @include on('phone') {
     #{$window} > div {
         @apply size-full;
@@ -1091,7 +1101,8 @@ $list-width: var(--wc-settings-list-width, 20rem);
 }
 
 @include on('tablet') {
-    $sections: '#{$stack}:has(> div:first-child [data-wc-settings-index])';
+    // The profile form stands alone, without the list beside it.
+    $sections: '#{$stack}:has(> div:first-child [data-wc-settings-index]):not(:has(#{$profile-on-show}))';
 
     /* Where there is room: the list of sections stays at the start, the chosen one fills the rest. */
     #{$sections} {

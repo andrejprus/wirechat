@@ -216,7 +216,8 @@ function dialog(closedEvent: 'wireChatModalClosed' | 'chatDrawerClosed' | 'chats
             }
             let previous = force ? null : this.componentHistory.at(-1 - skip) ?? null;
             // Beside its section the list is already in view, so Back from there leaves the window.
-            if (back && previous && previous === this.settingsList()) {
+            // A section that stands alone, such as the profile form, leads back to the list.
+            if (back && previous && previous === this.settingsList() && this.$refs[previous]?.offsetWidth !== 0) {
                 previous = null;
                 destroySkipped = true;
             }
