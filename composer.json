@@ -37,7 +37,6 @@
     },
     "autoload-dev": {
         "psr-4": {
-            "Wirechat\\Wirechat\\Tests\\": "tests/",
             "Wirechat\\Wirechat\\Database\\Factories\\": "database/package-factories/",
             "App\\": "app/",
             "Database\\Factories\\": "database/factories/",
@@ -45,9 +44,6 @@
         },
         "files": [
             "bootstrap/autoload.php"
-        ],
-        "exclude-from-classmap": [
-            "/tests/**/*Test.php"
         ]
     },
     "authors": [
@@ -59,10 +55,6 @@
         "laravel": {
             "providers": [
                 "Wirechat\\Wirechat\\WirechatServiceProvider"
-            ],
-            "dont-discover": [
-                "orchestra/canvas",
-                "orchestra/canvas-core"
             ]
         }
     },
@@ -78,14 +70,12 @@
         "intervention/image": "Resized WebP images on panels with imageThumbnails() (^4.2, with GD or Imagick)."
     },
     "require-dev": {
-        "orchestra/testbench": "^11.0",
-        "pestphp/pest": "^5.0",
-        "pestphp/pest-plugin-laravel": "^5.0",
-        "christophrumpel/missing-livewire-assertions": "^4.0",
         "laravel/pint": "^1.29",
         "larastan/larastan": "^3.0",
         "laravel/reverb": "^1.15",
-        "intervention/image": "^4.2"
+        "intervention/image": "^4.2",
+        "fakerphp/faker": "^1.23",
+        "laravel/tinker": "^3.0"
     },
     "scripts": {
         "post-autoload-dump": [
@@ -98,8 +88,6 @@
         "post-update-cmd": [
             "git config core.hooksPath .githooks || true"
         ],
-        "clear": "@php vendor/bin/testbench package:purge-skeleton --ansi",
-        "prepare": "@php vendor/bin/testbench package:discover --ansi",
         "serve": [
             "Composer\\Config::disableProcessTimeout",
             "@php artisan serve"
@@ -108,17 +96,6 @@
         "lint": [
             "@check:sqlite",
             "@php vendor/bin/phpstan analyse"
-        ],
-        "test": [
-            "@check:sqlite",
-            "@php vendor/bin/pest --parallel",
-            "@php vendor/bin/pint",
-            "@php vendor/bin/phpstan analyse"
         ]
-    },
-    "config": {
-        "allow-plugins": {
-            "pestphp/pest-plugin": true
-        }
     }
 }

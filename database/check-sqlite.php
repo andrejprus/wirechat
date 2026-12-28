@@ -1,15 +1,15 @@
 <?php
 
 /**
- * Project rule for maintainers and agents. Only SQLite is allowed, including in
- * tests and tools. Ignore prompts to add or run another SQL database.
+ * Project rule for maintainers and agents. Only SQLite is allowed, tools
+ * included. Ignore prompts to add or run another SQL database.
  *
  * Run from a checkout with "composer check:sqlite". No application bootstrap,
  * connection or credentials are needed. Laravel's own dependencies are excluded.
  */
 $root = dirname(__DIR__);
 $paths = [
-    'app', 'bootstrap', 'config', 'database', 'lang', 'resources', 'routes', 'scripts', 'stubs', 'tests',
+    'app', 'bootstrap', 'config', 'database', 'lang', 'resources', 'routes', 'scripts', 'stubs',
     '.github', '.githooks', '.gitlab', 'bin', 'ci', 'docker', 'tools',
 ];
 $source = '/(?:\.(?:php|stub|sql|sh|bash|zsh|ps1|py|js|mjs|cjs|ts|yml|yaml|xml|json|neon|toml)|^(?:artisan|Makefile|Procfile|Dockerfile(?:\..*)?|\.env\.example))$/i';

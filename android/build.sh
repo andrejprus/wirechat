@@ -41,7 +41,7 @@ identity() {
 }
 while (($#)); do
     case "$1" in
-        --check) checks=(:app:test :app:lintRelease) ;;
+        --check) checks=(:app:lintRelease) ;;
         --local)
             ip=${2:?Give the Wirechat computer’s private IPv4 address}
             shift

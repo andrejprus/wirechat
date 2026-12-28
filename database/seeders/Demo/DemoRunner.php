@@ -31,7 +31,7 @@ final class DemoRunner
 
     public function run(string $action, array $input = [], ?Command $console = null): void
     {
-        Dataset::ensure(app()->environment(['local', 'testing']), 'Wirechat demo data is allowed only in local and testing environments.');
+        Dataset::ensure(app()->environment('local'), 'Wirechat demo data is allowed only in the local environment.');
         Dataset::ensure(DB::connection()->getDriverName() === 'sqlite', 'Wirechat requires SQLite.');
         $name = Dataset::name($input);
         $database = DB::connection()->getDatabaseName();

@@ -1,9 +1,6 @@
 # Left out of distribution archives (composer install --prefer-dist).
 /.gitattributes export-ignore
 /public export-ignore
-/testbench.yaml export-ignore
-/phpunit.xml export-ignore
-/tests export-ignore
 
 # The application around the package. Only the package is distributed.
 /.env.example export-ignore
@@ -35,6 +32,7 @@
 /artisan export-ignore
 /bootstrap export-ignore
 /config/admin.php export-ignore
+/config/database.php export-ignore
 /config/demo.php export-ignore
 /config/livewire.php export-ignore
 /config/reverb.php export-ignore
