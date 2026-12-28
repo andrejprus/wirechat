@@ -14,6 +14,8 @@ class SignInRecorder
     {
         if ($event->user instanceof User) {
             $this->store($event->user, $event->user->email, true);
+            // The language of the page the person signed in on.
+            RecipientLocale::remember($event->user, app()->getLocale());
         }
     }
 

@@ -56,6 +56,12 @@ trait RestrictsAccounts
     #[FlatInput]
     public string $liftReason = '';
 
+    /** The password never goes back to the browser, whatever the request was for. */
+    public function dehydrateRestrictsAccounts(): void
+    {
+        $this->password = '';
+    }
+
     public function manage(mixed $id): void
     {
         $this->administrator();
@@ -79,6 +85,13 @@ trait RestrictsAccounts
             return;
         }
 
+        // A hijacked account is its owner's: locked until the password changes.
+        if (in_array($this->reason, ['account.compromised', 'account.suspicious_sign_in'], true)) {
+            $this->type = 'password';
+
+            return;
+        }
+
         $days = Reasons::suggestedDays($this->reason);
         $this->type = $days === null ? 'permanent' : 'temporary';
         $this->duration = $days === null ? $this->duration : $days.'d';
@@ -89,32 +102,27 @@ trait RestrictsAccounts
         $administrator = $this->administrator();
         $user = User::query()->findOrFail($this->managingId);
 
-        try {
-            $this->validate([
-                'type' => ['required', Rule::in(Restriction::TYPES)],
-                'duration' => [Rule::requiredIf($this->type === 'temporary'), Rule::in(array_keys(self::DURATIONS))],
-                'until' => [Rule::requiredIf($this->type === 'temporary' && $this->duration === 'date'), 'nullable', 'date_format:Y-m-d', 'after:today'],
-                'reason' => ['required', Rule::in(Reasons::codes())],
-                'customReason' => [Rule::requiredIf($this->reason === Reasons::OTHER), 'string', 'max:500'],
-                'comment' => ['string', 'max:2000'],
-                'note' => ['string', 'max:2000'],
-                'password' => ['required', 'string'],
-            ]);
-            $this->confirmPassword($administrator);
+        $this->validate([
+            'type' => ['required', Rule::in(Restriction::TYPES)],
+            'duration' => [Rule::requiredIf($this->type === 'temporary'), Rule::in(array_keys(self::DURATIONS))],
+            'until' => [Rule::requiredIf($this->type === 'temporary' && $this->duration === 'date'), 'nullable', 'date_format:Y-m-d', 'after:today'],
+            'reason' => ['required', Rule::in(Reasons::codes())],
+            'customReason' => [Rule::requiredIf($this->reason === Reasons::OTHER), 'string', 'max:500'],
+            'comment' => ['string', 'max:2000'],
+            'note' => ['string', 'max:2000'],
+            'password' => ['required', 'string'],
+        ]);
+        $this->confirmPassword($administrator);
 
-            $hours = self::DURATIONS[$this->duration] ?? null;
-            $restrictions->restrict($administrator, $user, [
-                'type' => $this->type,
-                'reason_code' => $this->reason,
-                'custom_reason' => $this->reason === Reasons::OTHER ? trim($this->customReason) : null,
-                'comment' => trim($this->comment) ?: null,
-                'note' => trim($this->note) ?: null,
-                'ends_at' => $this->type !== 'temporary' ? null : ($hours === null ? Carbon::parse($this->until)->endOfDay() : now()->addHours($hours)),
-            ], $this->notify);
-        } finally {
-            // The password never goes back to the browser.
-            $this->password = '';
-        }
+        $hours = self::DURATIONS[$this->duration] ?? null;
+        $restrictions->restrict($administrator, $user, [
+            'type' => $this->type,
+            'reason_code' => $this->reason,
+            'custom_reason' => $this->reason === Reasons::OTHER ? trim($this->customReason) : null,
+            'comment' => trim($this->comment) ?: null,
+            'note' => trim($this->note) ?: null,
+            'ends_at' => $this->type !== 'temporary' ? null : ($hours === null ? Carbon::parse($this->until)->endOfDay() : now()->addHours($hours)),
+        ], $this->notify);
 
         $this->resetForm();
     }

@@ -30,6 +30,9 @@ class Restriction extends Model
 {
     public const array TYPES = ['temporary', 'permanent', 'password'];
 
+    /** The types that keep the account from signing in. A new type is added here only if it does. */
+    public const array BLOCKING = ['temporary', 'permanent', 'password'];
+
     #[\Override]
     protected $guarded = [];
 
@@ -47,6 +50,12 @@ class Restriction extends Model
     {
         $query->whereNull('lifted_at')->where('starts_at', '<=', now())
             ->where(fn (Builder $ends) => $ends->whereNull('ends_at')->orWhere('ends_at', '>', now()));
+    }
+
+    /** @param Builder<Restriction> $query */
+    public function scopeBlocking(Builder $query): void
+    {
+        $query->scopes(['active'])->whereIn('type', self::BLOCKING);
     }
 
     /** "active", "ended" or "lifted". */

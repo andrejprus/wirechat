@@ -22,6 +22,7 @@ class Restrictions
         abort_if($user->is($administrator) || $user->isAdministrator(), 403);
 
         $restriction = DB::transaction(function () use ($administrator, $user, $case): Restriction {
+            $replaced = $user->blockingRestrictions()->first();
             $this->close($user, $administrator->getKey(), null);
 
             $restriction = Restriction::query()->create($case + [
@@ -34,9 +35,9 @@ class Restrictions
             // A new token ends every "remember me" cookie. Open sessions end on
             // their next request (SignOutBlockedUsers).
             $user->forceFill(['remember_token' => Str::random(60)])->save();
-            $user->unsetRelation('activeRestrictions');
+            $user->unsetRelation('blockingRestrictions');
 
-            $this->journal->record($administrator, 'user_blocked', $user, null, $this->summary($restriction), $restriction->reason_code);
+            $this->journal->record($administrator, 'user_blocked', $user, $replaced ? $this->summary($replaced) : null, $this->summary($restriction), $restriction->reason_code);
 
             return $restriction;
         });
@@ -52,7 +53,7 @@ class Restrictions
     public function lift(User $administrator, User $user, ?string $why): void
     {
         DB::transaction(function () use ($administrator, $user, $why): void {
-            $restriction = $user->activeRestrictions()->first();
+            $restriction = $user->blockingRestrictions()->first();
 
             if ($restriction === null) {
                 return;
@@ -70,14 +71,14 @@ class Restrictions
             return;
         }
 
-        $user->activeRestrictions()->where('type', 'password')->update(['lifted_at' => now(), 'lift_reason' => 'password changed']);
-        $user->unsetRelation('activeRestrictions');
+        $user->blockingRestrictions()->where('type', 'password')->update(['lifted_at' => now()]);
+        $user->unsetRelation('blockingRestrictions');
     }
 
     private function close(User $user, int $by, ?string $why): void
     {
-        $user->activeRestrictions()->update(['lifted_at' => now(), 'lifted_by' => $by, 'lift_reason' => $why]);
-        $user->unsetRelation('activeRestrictions');
+        $user->blockingRestrictions()->update(['lifted_at' => now(), 'lifted_by' => $by, 'lift_reason' => $why]);
+        $user->unsetRelation('blockingRestrictions');
     }
 
     /** @return array<string, mixed> */

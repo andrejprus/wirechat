@@ -34,7 +34,8 @@ trait FiltersByDate
     protected function betweenDates(Builder $query): Builder
     {
         // Anything but a date from the date field is ignored.
-        $day = static fn (string $value): ?Carbon => preg_match('/^\d{4}-\d{2}-\d{2}$/', $value) ? Carbon::parse($value) : null;
+        $day = static fn (string $value): ?Carbon => preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', $value, $part)
+            && checkdate((int) $part[2], (int) $part[3], (int) $part[1]) ? Carbon::parse($value) : null;
 
         if ($from = $day($this->from)) {
             $query->where('created_at', '>=', $from->startOfDay());

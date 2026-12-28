@@ -29,7 +29,7 @@ class BlockedController
     {
         $marker = $request->session()->get(self::KEY);
         $user = is_array($marker) && ($marker['until'] ?? 0) > now()->getTimestamp() ? User::query()->find($marker['id'] ?? null) : null;
-        $restriction = $user?->activeRestriction();
+        $restriction = $user?->blockingRestriction();
 
         if ($user === null || $restriction === null) {
             $request->session()->forget(self::KEY);

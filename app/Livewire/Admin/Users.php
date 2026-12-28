@@ -34,7 +34,7 @@ class Users extends Component
             Like::orWhereContains($match, 'name', $needle);
             Like::orWhereContains($match, 'email', $needle);
             (new User)->applyWirechatUsernameSearch($match, $needle);
-        }))->when(Restriction::available(), fn (Builder $users) => $users->with('activeRestrictions'))->latest('id');
+        }))->when(Restriction::available(), fn (Builder $users) => $users->with('blockingRestrictions'))->latest('id');
 
         ['rows' => $users, 'pager' => $pager] = $this->pageOf($query);
 

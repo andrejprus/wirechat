@@ -10,22 +10,23 @@ trait Restrictable
     protected function initializeRestrictable(): void
     {
         // Nobody else may learn about a case from a serialized account.
-        $this->hidden[] = 'activeRestrictions';
+        $this->hidden[] = 'blockingRestrictions';
+        $this->hidden[] = 'last_locale';
     }
 
     /** @return HasMany<Restriction, $this> */
-    public function activeRestrictions(): HasMany
+    public function blockingRestrictions(): HasMany
     {
-        return $this->hasMany(Restriction::class, 'subject_id')->where('subject_type', 'user')->scopes(['active'])->latest('id');
+        return $this->hasMany(Restriction::class, 'subject_id')->where('subject_type', 'user')->scopes(['blocking'])->latest('id');
     }
 
-    public function activeRestriction(): ?Restriction
+    public function blockingRestriction(): ?Restriction
     {
-        return Restriction::available() ? $this->activeRestrictions->first() : null;
+        return Restriction::available() ? $this->blockingRestrictions->first() : null;
     }
 
     public function isBlocked(): bool
     {
-        return $this->activeRestriction() !== null;
+        return $this->blockingRestriction() !== null;
     }
 }
