@@ -36,3 +36,4 @@ yarn-error.log
 /test/
 /tests/
 /scripts/
+/database/seeders/Demo/Tests/
