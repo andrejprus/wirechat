@@ -93,7 +93,7 @@
                                     <h6 @class(['transition-all truncate group-hover:underline col-start-1 min-w-0' ])>
                                         {{ $loopParticipantIsAuth ? __('wirechat::chat.labels.you') : $memberName }}</h6>
                                         @if ($participant->isOwner()|| $participant->isAdmin())
-                                        <span  style="background-color: var(--wirechat-primary-color);" class=" col-start-2 row-start-1 row-span-2 self-center whitespace-nowrap shrink-0 dark:text-white text-xs font-medium ml-auto px-2.5 py-px rounded-sm ">
+                                        <span class="bg-[var(--wirechat-primary-color)] col-start-2 row-start-1 row-span-2 self-center whitespace-nowrap shrink-0 dark:text-white text-xs font-medium ml-auto px-2.5 py-px rounded-sm ">
                                             {{$participant->isOwner()? __('wirechat::chat.group.members.labels.owner'): __('wirechat::chat.group.members.labels.admin')}}
                                         </span>
                                         @endif
