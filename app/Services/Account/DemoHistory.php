@@ -22,6 +22,12 @@ final readonly class DemoHistory
             return;
         }
 
+        // Joining shows the new account the groups' members and messages, so a
+        // running site has to ask for it: registration is open to anybody.
+        if (! config('demo.welcome_arrivals') && ! app()->runningUnitTests()) {
+            return;
+        }
+
         $user->getConnection()->afterCommit(function () use ($user): void {
             // A missing disk must not prevent sign-in. The next login can retry.
             rescue(function () use ($user): void {

@@ -9,8 +9,9 @@ trait ThrottlesForms
 {
     /**
      * Counts one attempt and refuses with a form error once the limit is reached.
+     * Refused attempts are not counted, so the limit always runs out.
      */
-    protected function throttle(string $key, int $maxAttempts): void
+    protected function throttle(string $key, int $maxAttempts, int $decaySeconds = 60): void
     {
         if (RateLimiter::tooManyAttempts($key, $maxAttempts)) {
             throw ValidationException::withMessages([
@@ -18,6 +19,6 @@ trait ThrottlesForms
             ]);
         }
 
-        RateLimiter::hit($key);
+        RateLimiter::hit($key, $decaySeconds);
     }
 }
