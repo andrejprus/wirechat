@@ -901,6 +901,7 @@ return [
     ],
 
     'chat_menu' => [
+        'no_reply' => 'Geen antwoord nodig',
         'open' => 'Openen',
         'read' => 'Markeren als gelezen',
         'unread' => 'Markeren als ongelezen',

@@ -47,6 +47,10 @@
 
    <x-wirechat::user-status :status="$row['status'] ?? null" class="text-xs" />
 
+   @if ($row['waiting'] ?? false)
+    <span dusk="chat-waiting" class="block truncate text-xs font-semibold text-primary-600 dark:text-primary-400">{{ __('wirechat::chats.waiting.marker') }}</span>
+   @endif
+
    {{-- Replaces the preview while somebody is typing. --}}
    @if ($row['showTyping'])
     <span class="wc-typing block truncate text-[13px]" data-wc-typing="{{ $row['conversation']->id }}" data-wc-group="{{ $row['group'] ? 1 : 0 }}" wire:ignore hidden></span>

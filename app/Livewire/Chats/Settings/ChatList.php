@@ -1,0 +1,124 @@
+<?php
+
+namespace Wirechat\Wirechat\Livewire\Chats\Settings;
+
+use Illuminate\Database\Eloquent\Model;
+use Livewire\Attributes\Locked;
+use Wirechat\Wirechat\Enums\AutoArchivePeriod;
+use Wirechat\Wirechat\Enums\UserSetting;
+use Wirechat\Wirechat\Enums\WaitingReplyDelay;
+use Wirechat\Wirechat\Facades\Wirechat;
+use Wirechat\Wirechat\Services\AutoArchive;
+use Wirechat\Wirechat\Services\WirechatSettingsManager;
+use Wirechat\Wirechat\Settings\UserSettings;
+
+/** How the chat list arranges itself: unanswered chats back on top, inactive ones into the archive. */
+class ChatList extends SettingsPage
+{
+    /** Most drafts one browser reports at once. */
+    private const int DRAFTS = 500;
+
+    #[Locked]
+    public string $waitingReply = 'off';
+
+    #[Locked]
+    public string $autoArchive = 'off';
+
+    #[\Override]
+    protected function toastsWhenBusy(string $methodName): bool
+    {
+        return in_array($methodName, ['setWaitingReply', 'setAutoArchive'], true);
+    }
+
+    #[\Override]
+    public function mount(): void
+    {
+        parent::mount();
+
+        $this->showSettings(Wirechat::settings($this->settingsOwner()));
+    }
+
+    public function setWaitingReply(mixed $delay): void
+    {
+        $delay = is_string($delay) ? WaitingReplyDelay::tryFrom($delay) : null;
+
+        abort_unless($delay !== null, 422);
+
+        $this->showSettings(app(WirechatSettingsManager::class)->updateFor($this->settingsOwner(), [
+            UserSetting::WAITING_REPLY_AFTER->value => $delay->value,
+        ]));
+        $this->dispatch('refresh-chats');
+    }
+
+    /**
+     * Turning it on archives what is inactive already.
+     *
+     * @param  mixed  $drafts  ids of the chats this browser holds unsent text for, which stay where they are
+     */
+    public function setAutoArchive(mixed $period, mixed $drafts = []): void
+    {
+        $period = is_string($period) ? AutoArchivePeriod::tryFrom($period) : null;
+
+        abort_unless($period !== null && $this->panel()->hasChatArchive(), 422);
+
+        $owner = $this->settingsOwner();
+        $this->showSettings(app(WirechatSettingsManager::class)->updateFor($owner, [
+            UserSetting::AUTO_ARCHIVE_AFTER->value => $period->value,
+        ]));
+
+        if ($period === AutoArchivePeriod::OFF) {
+            return;
+        }
+
+        $ids = array_slice(array_filter(is_array($drafts) ? $drafts : [], static fn ($id): bool => is_int($id) || (is_string($id) && strlen($id) <= 64)), 0, self::DRAFTS);
+
+        if ($ids !== []) {
+            Wirechat::participantModelClass()::query()->whereParticipantable($owner)->whereIn('conversation_id', $ids)
+                ->toBase()->update(['drafted_at' => now()]);
+        }
+
+        app(AutoArchive::class)->run($owner);
+        $this->dispatch('refresh-chats');
+    }
+
+    private function showSettings(UserSettings $settings): void
+    {
+        $this->waitingReply = $settings->waiting_reply_after;
+        $this->autoArchive = $settings->auto_archive_after;
+    }
+
+    protected function settingsOwner(): Model
+    {
+        $owner = auth()->user();
+
+        abort_unless($owner instanceof Model, 401);
+
+        return $owner;
+    }
+
+    public function render()
+    {
+        $choices = [
+            'waiting' => [
+                'value' => $this->waitingReply,
+                'options' => array_column(WaitingReplyDelay::cases(), 'value'),
+                'glyph' => 'chat',
+                'method' => 'setWaitingReply',
+                'action' => null,
+            ],
+        ];
+
+        if ($this->panel()->hasChatArchive()) {
+            $choices['archive'] = [
+                'value' => $this->autoArchive,
+                'options' => array_column(AutoArchivePeriod::cases(), 'value'),
+                'glyph' => 'archive',
+                'method' => 'setAutoArchive',
+                // The browser adds what only it knows: where unsent text is.
+                'action' => 'choose',
+            ];
+        }
+
+        return view('wirechat::livewire.chats.settings.chat-list', ['choices' => $choices]);
+    }
+}

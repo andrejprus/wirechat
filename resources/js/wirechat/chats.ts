@@ -11,6 +11,7 @@ interface Chats extends AccessWire {
     canLoadMore: boolean;
     conversationIds: Id[];
     windowStart: unknown[] | null;
+    waitingDue: number | null;
     search: string | null;
     loadMore(): Promise<void>;
     loadNewer(): Promise<void>;
@@ -39,6 +40,9 @@ export function wirechatChats(pendingId: Id | null, inviteToken: string | null, 
     let scrollTimer: number | undefined;
     let inviteTimer: number | undefined;
     let conversationTimer: number | undefined;
+    let waitingTimer: number | undefined;
+    // When the list was last asked to judge again, so a clock that runs ahead cannot make it ask at once, for ever.
+    let waitingAsked = 0;
     let loadingMore = false;
     let pendingSearches = 0;
     // Visible row offsets change on every scroll and are only used during a morph.
@@ -70,6 +74,9 @@ export function wirechatChats(pendingId: Id | null, inviteToken: string | null, 
                 }, 250);
             }
             this.scrollToConversation();
+            this.awaitReplies();
+            this.$watch('$wire.waitingDue', () => this.awaitReplies());
+            if (typeof document !== 'undefined') stops.on(document, 'visibilitychange', () => this.awaitReplies());
             // What was sent or received since the page was left is not in that copy.
             if (fromHistory) this.$wire.refreshLoadedChats();
         },
@@ -79,6 +86,22 @@ export function wirechatChats(pendingId: Id | null, inviteToken: string | null, 
             clearTimeout(scrollTimer);
             clearTimeout(inviteTimer);
             clearTimeout(conversationTimer);
+            clearTimeout(waitingTimer);
+        },
+
+        /** Reads the list again once the next chat has waited long enough for a reply. */
+        awaitReplies() {
+            clearTimeout(waitingTimer);
+            const due = this.$wire.waitingDue;
+            if (!due) return;
+
+            const wait = Math.max(due * 1000 - Date.now() + 1000, waitingAsked + 60_000 - Date.now(), 0);
+            waitingTimer = window.setTimeout(() => {
+                // A hidden page asks when it is shown again.
+                if (document.hidden) return;
+                waitingAsked = Date.now();
+                void this.$wire.refreshLoadedChats();
+            }, Math.min(wait, 3_600_000));
         },
 
         selectConversation(event: ChatEvent, id: Id | null) {

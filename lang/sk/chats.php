@@ -73,6 +73,10 @@ return [
             ],
         ],
         'options' => [
+            'chat_list' => [
+                'label' => 'Zoznam chatov',
+                'description' => 'Nezodpovedané chaty, automatický archív',
+            ],
             'notifications' => [
                 'label' => 'Upozornenia',
                 'description' => 'Správy, skupiny, ukážky, zvuk',
@@ -80,6 +84,27 @@ return [
             'security_privacy' => [
                 'label' => 'Zabezpečenie a súkromie',
                 'description' => 'Skupiny, potvrdenia o prečítaní',
+            ],
+        ],
+        'chat_list' => [
+            'heading' => 'Zoznam chatov',
+            'waiting' => [
+                'label' => 'Vracať nezodpovedané chaty navrch',
+                'description' => 'Chat sa vráti navrch, keď posledná správa nie je vaša a tak dlho ste neodpovedali. Skupiny len pri zmienke, citácii alebo žiadosti o odpoveď.',
+                'off' => 'Vypnuté',
+                '1h' => 'Po 1 hodine',
+                '4h' => 'Po 4 hodinách',
+                '24h' => 'Po 24 hodinách',
+                '3d' => 'Po 3 dňoch',
+            ],
+            'archive' => [
+                'label' => 'Archivovať neaktívne chaty',
+                'description' => 'Chaty bez nových správ sa presunú do archívu. Neprečítané a nezodpovedané chaty, koncepty a chaty s uloženými správami zostanú.',
+                'off' => 'Vypnuté',
+                '7d' => 'Po 7 dňoch',
+                '30d' => 'Po 30 dňoch',
+                '3m' => 'Po 3 mesiacoch',
+                '6m' => 'Po 6 mesiacoch',
             ],
         ],
         'notifications' => [
@@ -172,5 +197,9 @@ return [
         'mark' => 'Vyžiadať odpoveď',
         'unmark' => 'Zrušiť žiadosť o odpoveď',
         'owed' => 'Čaká sa na vašu odpoveď',
+    ],
+
+    'waiting' => [
+        'marker' => 'Čaká na vašu odpoveď',
     ],
 ];

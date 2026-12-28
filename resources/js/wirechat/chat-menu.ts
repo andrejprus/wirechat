@@ -17,6 +17,7 @@ interface ChatMenuWire {
     unmuteChat(id: string): Promise<void>;
     archiveChat(id: string): Promise<void>;
     unarchiveChat(id: string): Promise<void>;
+    dismissChatReply(id: string): Promise<void>;
     clearChat(id: string): Promise<void>;
     deleteChat(id: string): Promise<void>;
     leaveChat(id: string): Promise<void>;
@@ -253,6 +254,7 @@ export function wirechatChatMenu() {
                 if (action === 'unmute') await this.$wire.unmuteChat(id);
                 if (action === 'archive') await this.$wire.archiveChat(id);
                 if (action === 'unarchive') await this.$wire.unarchiveChat(id);
+                if (action === 'noreply') await this.$wire.dismissChatReply(id);
                 if (action === 'clear') await this.$wire.clearChat(id);
                 if (action === 'delete') await this.$wire.deleteChat(id);
                 if (action === 'leave') await this.$wire.leaveChat(id);

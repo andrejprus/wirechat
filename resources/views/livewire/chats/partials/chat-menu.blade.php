@@ -13,6 +13,7 @@
                     @continue($action === 'search' && ! $this->panel()->hasMessageSearch())
                     <x-wirechat::chat-menu-item dusk="chat-menu-{{ $action }}" x-show="has('{{ $action }}')" x-on:click="run('{{ $action }}')" :icon="$action">{{ __('wirechat::chat.'.$label) }}</x-wirechat::chat-menu-item>
                 @endforeach
+                <x-wirechat::chat-menu-item dusk="chat-menu-noreply" x-show="has('noreply')" x-on:click="run('noreply')" icon="check">{{ __('wirechat::chat.chat_menu.no_reply') }}</x-wirechat::chat-menu-item>
                 <x-wirechat::chat-menu-item dusk="chat-menu-mute" x-show="has('mute')" x-on:click="ask('mute')" icon="bell-off">{{ __('wirechat::chat.mute.mute') }}</x-wirechat::chat-menu-item>
                 <x-wirechat::chat-menu-item dusk="chat-menu-unmute" x-show="has('unmute')" x-on:click="run('unmute')" icon="bell">{{ __('wirechat::chat.mute.unmute') }}</x-wirechat::chat-menu-item>
                 <x-wirechat::chat-menu-item dusk="chat-menu-lists" x-show="has('lists')" x-on:click="ask('lists')" icon="list">{{ __('wirechat::lists.add_to_list') }}</x-wirechat::chat-menu-item>

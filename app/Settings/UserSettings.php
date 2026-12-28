@@ -3,7 +3,9 @@
 namespace Wirechat\Wirechat\Settings;
 
 use Wirechat\Wirechat\Contracts\TypedColumn;
+use Wirechat\Wirechat\Enums\AutoArchivePeriod;
 use Wirechat\Wirechat\Enums\NotificationContent;
+use Wirechat\Wirechat\Enums\WaitingReplyDelay;
 
 final class UserSettings implements TypedColumn
 {
@@ -17,6 +19,8 @@ final class UserSettings implements TypedColumn
         public bool $groups_can_add_me = true,
         public string $notification_content = 'name_text',
         public bool $typing_indicator_enabled = true,
+        public string $waiting_reply_after = 'off',
+        public string $auto_archive_after = 'off',
     ) {}
 
     /** Without a choice of its own, the older previews switch decides. */
@@ -43,6 +47,10 @@ final class UserSettings implements TypedColumn
             notification_content: (NotificationContent::tryFrom(is_string($data['notification_content'] ?? null) ? $data['notification_content'] : '')
                 ?? NotificationContent::NAME_AND_TEXT)->value,
             typing_indicator_enabled: (bool) ($data['typing_indicator_enabled'] ?? true),
+            waiting_reply_after: (WaitingReplyDelay::tryFrom(is_string($data['waiting_reply_after'] ?? null) ? $data['waiting_reply_after'] : '')
+                ?? WaitingReplyDelay::OFF)->value,
+            auto_archive_after: (AutoArchivePeriod::tryFrom(is_string($data['auto_archive_after'] ?? null) ? $data['auto_archive_after'] : '')
+                ?? AutoArchivePeriod::OFF)->value,
         );
     }
 
@@ -61,6 +69,8 @@ final class UserSettings implements TypedColumn
             'groups_can_add_me' => $this->groups_can_add_me,
             'notification_content' => $this->notification_content,
             'typing_indicator_enabled' => $this->typing_indicator_enabled,
+            'waiting_reply_after' => $this->waiting_reply_after,
+            'auto_archive_after' => $this->auto_archive_after,
         ];
     }
 

@@ -891,6 +891,7 @@ return [
     ],
 
     'chat_menu' => [
+        'no_reply' => 'Nem kell válasz',
         'open' => 'Megnyitás',
         'read' => 'Megjelölés olvasottként',
         'unread' => 'Megjelölés olvasatlanként',

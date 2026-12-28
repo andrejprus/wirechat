@@ -901,6 +901,7 @@ return [
     ],
 
     'chat_menu' => [
+        'no_reply' => 'Vastausta ei tarvita',
         'open' => 'Avaa',
         'read' => 'Merkitse luetuksi',
         'unread' => 'Merkitse lukemattomaksi',

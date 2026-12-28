@@ -910,6 +910,7 @@ return [
     ],
 
     'chat_menu' => [
+        'no_reply' => 'Không cần trả lời',
         'open' => 'Mở',
         'read' => 'Đánh dấu đã đọc',
         'unread' => 'Đánh dấu là chưa đọc',

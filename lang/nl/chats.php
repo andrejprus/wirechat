@@ -76,6 +76,10 @@ return [
             ],
         ],
         'options' => [
+            'chat_list' => [
+                'label' => 'Chatlijst',
+                'description' => 'Onbeantwoorde chats, automatisch archief',
+            ],
             'notifications' => [
                 'label' => 'Meldingen',
                 'description' => 'Berichten, groepen, voorvertoningen en geluid',
@@ -83,6 +87,27 @@ return [
             'security_privacy' => [
                 'label' => 'Beveiliging en privacy',
                 'description' => 'Groepen en leesbevestigingen',
+            ],
+        ],
+        'chat_list' => [
+            'heading' => 'Chatlijst',
+            'waiting' => [
+                'label' => 'Onbeantwoorde chats bovenaan zetten',
+                'description' => 'Een chat komt weer bovenaan als het laatste bericht niet van jou is en je zo lang niet hebt geantwoord. Groepen alleen als je genoemd of geciteerd wordt of om antwoord wordt gevraagd.',
+                'off' => 'Uit',
+                '1h' => 'Na 1 uur',
+                '4h' => 'Na 4 uur',
+                '24h' => 'Na 24 uur',
+                '3d' => 'Na 3 dagen',
+            ],
+            'archive' => [
+                'label' => 'Inactieve chats archiveren',
+                'description' => 'Chats zonder nieuwe berichten gaan naar het archief. Ongelezen en onbeantwoorde chats, concepten en chats met bewaarde berichten blijven.',
+                'off' => 'Uit',
+                '7d' => 'Na 7 dagen',
+                '30d' => 'Na 30 dagen',
+                '3m' => 'Na 3 maanden',
+                '6m' => 'Na 6 maanden',
             ],
         ],
         'notifications' => [
@@ -176,5 +201,9 @@ return [
         'mark' => 'Om antwoord vragen',
         'unmark' => 'Antwoordmarkering verwijderen',
         'owed' => 'Wacht op je antwoord',
+    ],
+
+    'waiting' => [
+        'marker' => 'Wacht op je antwoord',
     ],
 ];

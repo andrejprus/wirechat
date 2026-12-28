@@ -13,6 +13,7 @@ use Livewire\Attributes\Locked;
 use Livewire\Attributes\On;
 use Livewire\Attributes\Session;
 use Livewire\Component;
+use Wirechat\Wirechat\Enums\WaitingReplyDelay;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Helpers\MorphClassResolver;
 use Wirechat\Wirechat\Livewire\Attributes\FlatInput;
@@ -28,6 +29,7 @@ use Wirechat\Wirechat\Models\Scopes\WithoutRemovedMessages;
 use Wirechat\Wirechat\Panel;
 use Wirechat\Wirechat\Queries\ParticipantSearch;
 use Wirechat\Wirechat\Queries\RecordingPreviews;
+use Wirechat\Wirechat\Services\AwaitingReply;
 use Wirechat\Wirechat\Services\ChatArchive;
 use Wirechat\Wirechat\Services\ContactLists;
 use Wirechat\Wirechat\Services\ReplyMarks;
@@ -102,14 +104,29 @@ class Chats extends Component
     #[Locked]
     public $cursorId = null;
 
+    /** Whether the last row waited for a reply, while such chats lead the list. */
+    #[Locked]
+    public int $cursorRank = 0;
+
     /**
      * Sort key of the first kept row once newer rows have left the list;
      * null while the list still starts at the top.
      *
-     * @var array{0: string, 1: string, 2: int|string}|null
+     * @var array<int, int|string>|null
      */
     #[Locked]
     public ?array $windowStart = null;
+
+    /** When the list was last read anew: who waits for a reply is judged at this time. */
+    #[Locked]
+    public ?int $waitingAt = null;
+
+    /** When the next chat will have waited long enough, for the browser to ask again. */
+    #[Locked]
+    public ?int $waitingDue = null;
+
+    /** @var array<int|string, int>|false|null Null while the member has this off. */
+    private array|false|null $waiting = false;
 
     #[Locked]
     public ?bool $createChatAction = null;
@@ -455,7 +472,67 @@ class Chats extends Component
             }
         });
 
+        foreach ($conversations as $conversation) {
+            if (isset($this->waitingChats()[$conversation->getKey()])) {
+                $conversation->setAttribute('viewer_waiting', true);
+            }
+        }
+
         return $conversations;
+    }
+
+    /**
+     * The chats that wait for the viewer's reply long enough to lead the list,
+     * read once per request. Null while the viewer has this turned off.
+     *
+     * @return array<int|string, int>|null keyed by conversation id
+     */
+    private function waitingChats(): ?array
+    {
+        if ($this->waiting !== false) {
+            return $this->waiting;
+        }
+
+        $user = $this->auth;
+        $delay = $user instanceof Model ? WaitingReplyDelay::from(Wirechat::settings($user)->waiting_reply_after)->seconds() : null;
+
+        if ($delay === null) {
+            $this->waitingDue = null;
+
+            return $this->waiting = null;
+        }
+
+        $this->waitingAt ??= now()->getTimestamp();
+        $due = app(AwaitingReply::class)->due($user, $delay, now()->setTimestamp($this->waitingAt));
+        $this->waitingDue = $due['next'];
+
+        return $this->waiting = array_flip($due['ids']);
+    }
+
+    /**
+     * The sort key's first part as SQL, with its bindings.
+     *
+     * @return array{0: string, 1: list<int|string>}
+     */
+    private function waitingRank(): array
+    {
+        $ids = array_keys($this->waitingChats() ?? []);
+
+        return $ids === [] ? ['0', []] : [
+            'case when '.Wirechat::conversationModelTable().'.id in ('.implode(',', array_fill(0, count($ids), '?')).') then 1 else 0 end',
+            $ids,
+        ];
+    }
+
+    /** Puts the chats that wait for a reply before all others, or after them when reading upwards. */
+    private function orderByWaiting(Builder $query, string $direction): void
+    {
+        [$rank, $bindings] = $this->waitingRank();
+
+        // A constant would be read as a column number, and orders nothing anyway.
+        if ($bindings !== []) {
+            $query->orderByRaw($rank.' '.($direction === 'asc' ? 'asc' : 'desc'), $bindings);
+        }
     }
 
     /**
@@ -478,7 +555,12 @@ class Chats extends Component
             $this->windowStart = null;
         }
 
-        // deterministic ordering for cursor paging (3-tuple: updated_at, created_at, id)
+        // deterministic ordering for cursor paging (3-tuple: updated_at, created_at, id),
+        // led by who waits for a reply while the viewer has that on
+        if (! $customOrder) {
+            $this->orderByWaiting($baseQuery, 'desc');
+        }
+
         $baseQuery
             ->orderByDesc($table.'.updated_at')
             ->orderByDesc($table.'.created_at')
@@ -494,7 +576,7 @@ class Chats extends Component
         if ($customOrder) {
             $baseQuery->when($this->conversationIds !== [], fn ($query) => $query->whereNotIn($table.'.id', $this->conversationIds));
         } elseif ($this->cursorUpdatedAt !== null && $this->cursorCreatedAt !== null && $this->cursorId !== null) {
-            $this->whereSortKey($baseQuery, '<', '<', [$this->cursorUpdatedAt, $this->cursorCreatedAt, $this->cursorId]);
+            $this->whereSortKey($baseQuery, '<', '<', [$this->cursorUpdatedAt, $this->cursorCreatedAt, $this->cursorId, $this->cursorRank]);
         }
 
         $rows = $this->conversationKeys($baseQuery, $perPage + 1);
@@ -531,6 +613,7 @@ class Chats extends Component
         $last = $rows->last();
         if ($last) {
             [$this->cursorUpdatedAt, $this->cursorCreatedAt, $this->cursorId] = $this->sortKey($last);
+            $this->cursorRank = $this->sortKey($last)[3] ?? 0;
         }
     }
 
@@ -594,17 +677,41 @@ class Chats extends Component
     /**
      * The stored values, so a comparison matches the row they came from.
      *
-     * @return array{0: string, 1: string, 2: int|string}
+     * @return array<int, int|string>
      */
     private function sortKey(object $row): array
     {
         $value = fn (string $column) => (string) ($row instanceof Model ? $row->getRawOriginal($column) : $row->{$column});
 
-        return [$value('updated_at'), $value('created_at'), $row->id];
+        $key = [$value('updated_at'), $value('created_at'), $row->id];
+        $waiting = $this->waitingChats();
+
+        return $waiting === null ? $key : [...$key, isset($waiting[$row->id]) ? 1 : 0];
     }
 
-    /** @param  array{0: string, 1: string, 2: int|string}  $key */
+    /** @param  array<int, int|string>  $key */
     private function whereSortKey(Builder $query, string $operator, string $idOperator, array $key): void
+    {
+        if ($this->waitingChats() === null) {
+            $this->whereTimeKey($query, $operator, $idOperator, $key);
+
+            return;
+        }
+
+        [$rank, $bindings] = $this->waitingRank();
+        $own = $key[3] ?? 0;
+
+        $query->where(function (Builder $query) use ($operator, $idOperator, $key, $rank, $bindings, $own): void {
+            $query->whereRaw("$rank $operator ?", [...$bindings, $own])
+                ->orWhere(function (Builder $same) use ($operator, $idOperator, $key, $rank, $bindings, $own): void {
+                    $same->whereRaw("$rank = ?", [...$bindings, $own]);
+                    $this->whereTimeKey($same, $operator, $idOperator, $key);
+                });
+        });
+    }
+
+    /** @param  array<int, int|string>  $key */
+    private function whereTimeKey(Builder $query, string $operator, string $idOperator, array $key): void
     {
         $table = Wirechat::conversationModelTable();
         [$updatedAt, $createdAt, $id] = $key;
@@ -677,8 +784,9 @@ class Chats extends Component
         }
 
         $table = Wirechat::conversationModelTable();
-        $query = $this->conversationsQuery($auth)
-            ->orderBy($table.'.updated_at')
+        $query = $this->conversationsQuery($auth);
+        $this->orderByWaiting($query, 'asc');
+        $query->orderBy($table.'.updated_at')
             ->orderBy($table.'.created_at')
             ->orderBy($table.'.id');
         $this->whereSortKey($query, '>', '>', $this->windowStart);
@@ -692,10 +800,13 @@ class Chats extends Component
         $this->refreshResults('loadNewer');
     }
 
-    /** @param  array{0: string, 1: string, 2: int|string}|null  $start */
+    /** @param  array<int, int|string>|null  $start */
     private function reloadFrom(?array $start, int $depth): void
     {
+        // The same list read again, so the same moment decides who waits.
+        $waitingAt = $this->waitingAt;
         $this->hardRefresh();
+        $this->waitingAt = $waitingAt;
         $this->windowStart = $start;
         $this->reloadDepth = $depth;
         $this->loadConversationIds();
@@ -838,8 +949,11 @@ class Chats extends Component
         $this->cursorUpdatedAt = null;
         $this->cursorCreatedAt = null;
         $this->cursorId = null;
+        $this->cursorRank = 0;
         $this->windowStart = null;
         $this->canLoadMore = false;
+        $this->waitingAt = null;
+        $this->waiting = false;
     }
 
     #[On('refresh-chats')]

@@ -1,4 +1,5 @@
 import { component, type Stop } from './alpine';
+import { draftKey } from './draft';
 import { moveChoice } from './menus';
 
 interface PrivacyWire {
@@ -220,6 +221,24 @@ export function wirechatRequestTabs() {
         selectTab(tab: 'incoming' | 'outgoing') {
             this.$refs[tab + 'Tab']?.focus();
             this.$wire.setActiveTab(tab);
+        },
+    });
+}
+
+/** The automatic archive: a chat this browser holds a draft for is named along with the choice, and stays. */
+export function wirechatAutoArchive() {
+    return component<{ setAutoArchive(period: string, drafts: string[]): Promise<void> }>()({
+        moveChoice,
+        choose(period: string) {
+            const scope = (this.$root as HTMLElement).dataset.wcDraftScope;
+            let drafts: string[] = [];
+            try {
+                const own = draftKey(scope ?? '', '');
+                drafts = scope ? Object.keys(window.localStorage).filter(key => key.startsWith(own)).map(key => key.slice(own.length)) : [];
+            } catch {
+                // Storage can be refused: then there are no drafts either.
+            }
+            void this.$wire.setAutoArchive(period, drafts);
         },
     });
 }

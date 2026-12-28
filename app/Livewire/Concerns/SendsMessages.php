@@ -38,6 +38,22 @@ trait SendsMessages
     use SplitsMessages;
 
     /**
+     * Notes that this member has unsent text here, never what it says: the text
+     * stays in the browser. Such a chat is not archived for being inactive.
+     */
+    #[Renderless]
+    public function markDraft(mixed $drafted): void
+    {
+        if (! is_bool($drafted) || ! $this->authParticipant || ! $this->panel()->hasChatArchive()) {
+            return;
+        }
+
+        // Past the model: a draft is no change that others have to hear of.
+        Wirechat::participantModelClass()::query()->whereKey($this->authParticipant->getKey())
+            ->toBase()->update(['drafted_at' => $drafted ? now() : null]);
+    }
+
+    /**
      * Whether a text left behind while it was being sent did arrive, so that the
      * browser does not offer it again as a draft. Looks only at the viewer's own
      * messages in this chat since the send began.

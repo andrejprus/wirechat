@@ -76,6 +76,10 @@ return [
             ],
         ],
         'options' => [
+            'chat_list' => [
+                'label' => 'Keskusteluluettelo',
+                'description' => 'Vastaamattomat keskustelut, automaattinen arkisto',
+            ],
             'notifications' => [
                 'label' => 'Ilmoitukset',
                 'description' => 'Viestit, ryhmät, esikatselut ja ääni',
@@ -83,6 +87,27 @@ return [
             'security_privacy' => [
                 'label' => 'Turvallisuus ja yksityisyys',
                 'description' => 'Ryhmät ja lukukuittaukset',
+            ],
+        ],
+        'chat_list' => [
+            'heading' => 'Keskusteluluettelo',
+            'waiting' => [
+                'label' => 'Nosta vastaamattomat keskustelut ylös',
+                'description' => 'Keskustelu palaa ylös, kun viimeinen viesti ei ole sinun etkä ole vastannut näin pitkään aikaan. Ryhmät vain, kun sinut mainitaan, sinua lainataan tai pyydetään vastaamaan.',
+                'off' => 'Pois',
+                '1h' => '1 tunnin kuluttua',
+                '4h' => '4 tunnin kuluttua',
+                '24h' => '24 tunnin kuluttua',
+                '3d' => '3 päivän kuluttua',
+            ],
+            'archive' => [
+                'label' => 'Arkistoi hiljaiset keskustelut',
+                'description' => 'Keskustelut ilman uusia viestejä siirtyvät arkistoon. Lukemattomat ja vastaamattomat keskustelut, luonnokset ja tallennettuja viestejä sisältävät jäävät.',
+                'off' => 'Pois',
+                '7d' => '7 päivän kuluttua',
+                '30d' => '30 päivän kuluttua',
+                '3m' => '3 kuukauden kuluttua',
+                '6m' => '6 kuukauden kuluttua',
             ],
         ],
         'notifications' => [
@@ -176,5 +201,9 @@ return [
         'mark' => 'Pyydä vastausta',
         'unmark' => 'Poista vastausmerkintä',
         'owed' => 'Odottaa vastaustasi',
+    ],
+
+    'waiting' => [
+        'marker' => 'Odottaa vastaustasi',
     ],
 ];

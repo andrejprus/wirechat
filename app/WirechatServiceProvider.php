@@ -19,6 +19,7 @@ use Illuminate\Support\Facades\View as ViewFactory;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
 use Livewire\Livewire;
+use Wirechat\Wirechat\Console\Commands\AutoArchiveChats;
 use Wirechat\Wirechat\Console\Commands\CleanPhotos;
 use Wirechat\Wirechat\Console\Commands\DeleteExpiredMessage;
 use Wirechat\Wirechat\Console\Commands\InstallWirechat;
@@ -61,6 +62,7 @@ use Wirechat\Wirechat\Livewire\Chats\Chats;
 use Wirechat\Wirechat\Livewire\Chats\ChatsDrawer;
 use Wirechat\Wirechat\Livewire\Chats\Lists as ChatsLists;
 use Wirechat\Wirechat\Livewire\Chats\Requests as ChatsRequests;
+use Wirechat\Wirechat\Livewire\Chats\Settings\ChatList as ChatsSettingsChatList;
 use Wirechat\Wirechat\Livewire\Chats\Settings\Index as ChatsSettings;
 use Wirechat\Wirechat\Livewire\Chats\Settings\Notifications as ChatsSettingsNotifications;
 use Wirechat\Wirechat\Livewire\Chats\Settings\SecurityPrivacy as ChatsSettingsSecurityPrivacy;
@@ -141,6 +143,7 @@ class WirechatServiceProvider extends ServiceProvider
         // Register the command if we are using the application via the CLI
         if ($this->app->runningInConsole()) {
             $this->commands([
+                AutoArchiveChats::class,
                 CleanPhotos::class,
                 DeleteExpiredMessage::class,
                 SignMessages::class,
@@ -330,6 +333,7 @@ class WirechatServiceProvider extends ServiceProvider
         Livewire::component('wirechat.chats.requests', ChatsRequests::class);
         Livewire::component('wirechat.chats.settings', ChatsSettings::class);
         Livewire::component('wirechat.chats.status', ChatsStatus::class);
+        Livewire::component('wirechat.chats.settings.chat-list', ChatsSettingsChatList::class);
         Livewire::component('wirechat.chats.settings.notifications', ChatsSettingsNotifications::class);
         Livewire::component('wirechat.chats.settings.security-privacy', ChatsSettingsSecurityPrivacy::class);
 

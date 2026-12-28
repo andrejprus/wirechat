@@ -72,6 +72,7 @@ export interface Composer {
     cancelEditingMessage(): Promise<void>;
     sendAttempt: string | null;
     wasSent(text: string, seconds: number): Promise<boolean>;
+    markDraft(drafted: boolean): Promise<void>;
     $set(field: 'body', value: string, live: false): void;
     mentionIds?: number[];
     $set(field: 'mentionIds', value: number[], live: false): void;

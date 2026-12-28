@@ -891,6 +891,7 @@ return [
     ],
 
     'chat_menu' => [
+        'no_reply' => 'Atbilde nav vajadzīga',
         'open' => 'Atvērt',
         'read' => 'Atzīmēt kā izlasītu',
         'unread' => 'Atzīmēt kā nelasītu',

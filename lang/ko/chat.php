@@ -910,6 +910,7 @@ return [
     ],
 
     'chat_menu' => [
+        'no_reply' => '답장 필요 없음',
         'open' => '열기',
         'read' => '읽음으로 표시',
         'unread' => '읽지 않음으로 표시',

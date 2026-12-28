@@ -7,7 +7,7 @@
 
 {{-- The composer of a new message or a reply. Hidden, not removed, while a message is edited. --}}
 <form x-data="wirechatDraft()" data-wc-compose-row
-    data-wc-draft-scope="{{ $this->panel()->getId() }}:{{ $this->wirechatViewer }}" data-wc-draft-chat="{{ $conversation->getKey() }}"
+    data-wc-draft-scope="{{ $this->panel()->getId() }}:{{ $this->wirechatViewer }}" data-wc-draft-chat="{{ $conversation->getKey() }}" data-wc-draft-marked="{{ $this->authParticipant?->drafted_at ? 1 : 0 }}"
     @submit.prevent="sendDraft()"
     method="POST" autocapitalize="off" @class(['relative items-center col-span-12 w-full gap-[clamp(--spacing(1),calc(10%_-_--spacing(9)),--spacing(5))]', 'flex' => $editingMessageId === null, 'hidden' => $editingMessageId !== null])>
     @csrf

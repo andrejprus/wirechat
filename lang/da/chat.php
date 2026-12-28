@@ -901,6 +901,7 @@ return [
     ],
 
     'chat_menu' => [
+        'no_reply' => 'Intet svar nødvendigt',
         'open' => 'Åbn',
         'read' => 'Markér som læst',
         'unread' => 'Markér som ulæst',

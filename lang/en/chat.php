@@ -941,6 +941,7 @@ return [
     ],
 
     'chat_menu' => [
+        'no_reply' => 'No reply needed',
         'open' => 'Open',
         'read' => 'Mark as read',
         'unread' => 'Mark as unread',

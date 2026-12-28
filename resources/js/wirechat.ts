@@ -49,7 +49,7 @@ import { wirechatReactions } from './wirechat/reactions';
 import { wirechatReadInfo } from './wirechat/read-info';
 import { wirechatGlobalSearch, wirechatSearch } from './wirechat/search';
 import { wirechatSharedMedia, wirechatSharedPreview } from './wirechat/shared-media';
-import { wirechatPreferences, wirechatPrivacy, wirechatRequestTabs, wirechatSettings } from './wirechat/settings';
+import { wirechatAutoArchive, wirechatPreferences, wirechatPrivacy, wirechatRequestTabs, wirechatSettings } from './wirechat/settings';
 import { wirechatVideo } from './wirechat/video';
 import { wirechatInfoActions } from './wirechat/info';
 import { ChatWidget, wirechatWidgetShell } from './wirechat/widget';
@@ -90,6 +90,7 @@ register({
     wirechatEditor,
     wirechatFailure,
     wirechatAttachments,
+    wirechatAutoArchive,
     wirechatDropGuard,
     wirechatDropZone,
     wirechatPlayer,

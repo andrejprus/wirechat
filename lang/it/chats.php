@@ -76,6 +76,10 @@ return [
             ],
         ],
         'options' => [
+            'chat_list' => [
+                'label' => 'Elenco chat',
+                'description' => 'Chat senza risposta, archiviazione automatica',
+            ],
             'notifications' => [
                 'label' => 'Notifiche',
                 'description' => 'Messaggi, gruppi, anteprime e suoni',
@@ -83,6 +87,27 @@ return [
             'security_privacy' => [
                 'label' => 'Sicurezza e privacy',
                 'description' => 'Gruppi e conferme di lettura',
+            ],
+        ],
+        'chat_list' => [
+            'heading' => 'Elenco chat',
+            'waiting' => [
+                'label' => 'Riporta in alto le chat senza risposta',
+                'description' => 'Una chat torna in alto quando l’ultimo messaggio non è tuo e non rispondi da questo tempo. I gruppi solo se ti menzionano, citano o chiedono risposta.',
+                'off' => 'No',
+                '1h' => 'Dopo 1 ora',
+                '4h' => 'Dopo 4 ore',
+                '24h' => 'Dopo 24 ore',
+                '3d' => 'Dopo 3 giorni',
+            ],
+            'archive' => [
+                'label' => 'Archivia le chat inattive',
+                'description' => 'Le chat senza nuovi messaggi passano in archivio. Restano quelle non lette o senza risposta, le bozze e quelle con messaggi salvati.',
+                'off' => 'No',
+                '7d' => 'Dopo 7 giorni',
+                '30d' => 'Dopo 30 giorni',
+                '3m' => 'Dopo 3 mesi',
+                '6m' => 'Dopo 6 mesi',
             ],
         ],
         'notifications' => [
@@ -176,5 +201,9 @@ return [
         'mark' => 'Chiedi una risposta',
         'unmark' => 'Rimuovi richiesta di risposta',
         'owed' => 'Aspetta la tua risposta',
+    ],
+
+    'waiting' => [
+        'marker' => 'In attesa di una tua risposta',
     ],
 ];

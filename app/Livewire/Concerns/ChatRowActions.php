@@ -3,8 +3,10 @@
 namespace Wirechat\Wirechat\Livewire\Concerns;
 
 use Illuminate\Database\Eloquent\Model;
+use Wirechat\Wirechat\Enums\WaitingReplyDelay;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Models\Conversation;
+use Wirechat\Wirechat\Services\AwaitingReply;
 use Wirechat\Wirechat\Services\ChatArchive;
 use Wirechat\Wirechat\Services\ChatLocks;
 use Wirechat\Wirechat\Services\ContactLists;
@@ -118,6 +120,23 @@ trait ChatRowActions
         $this->refreshLoadedChats();
     }
 
+    /** The chat leaves the top of the list and stays out until something new arrives. */
+    public function dismissChatReply(mixed $id): void
+    {
+        $participant = $this->chatFor($id, 'noreply')->participant($this->auth);
+        abort_if($participant === null, 403);
+
+        app(AwaitingReply::class)->dismiss($participant);
+        $this->refreshLoadedChats();
+    }
+
+    private function waitsForReply(Conversation $chat): bool
+    {
+        $delay = WaitingReplyDelay::from(Wirechat::settings($this->viewer())->waiting_reply_after)->seconds();
+
+        return $delay !== null && app(AwaitingReply::class)->due($this->viewer(), $delay, now(), $chat->getKey())['ids'] !== [];
+    }
+
     public function clearChat(mixed $id): mixed
     {
         $chat = $this->chatFor($id, 'clear');
@@ -188,6 +207,7 @@ trait ChatRowActions
 
         return array_keys(array_filter([
             'open' => true,
+            'noreply' => $participant !== null && $this->waitsForReply($chat),
             'read' => $unread,
             'unread' => $panel->hasUnreadIndicator() && $participant !== null && ! $unread,
             'search' => $open && $panel->hasMessageSearch(),

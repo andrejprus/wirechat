@@ -73,6 +73,10 @@ return [
             ],
         ],
         'options' => [
+            'chat_list' => [
+                'label' => 'Csevegéslista',
+                'description' => 'Megválaszolatlan csevegések, automatikus archívum',
+            ],
             'notifications' => [
                 'label' => 'Értesítések',
                 'description' => 'Üzenetek, csoportok, előnézetek, hang',
@@ -80,6 +84,27 @@ return [
             'security_privacy' => [
                 'label' => 'Biztonság és adatvédelem',
                 'description' => 'Csoportok, olvasási visszajelzések',
+            ],
+        ],
+        'chat_list' => [
+            'heading' => 'Csevegéslista',
+            'waiting' => [
+                'label' => 'Megválaszolatlan csevegések a lista tetejére',
+                'description' => 'A csevegés visszakerül a tetejére, ha az utolsó üzenet nem a tiéd, és ennyi ideje nem válaszoltál. Csoportok csak akkor, ha megemlítenek, idéznek vagy választ kérnek.',
+                'off' => 'Ki',
+                '1h' => '1 óra után',
+                '4h' => '4 óra után',
+                '24h' => '24 óra után',
+                '3d' => '3 nap után',
+            ],
+            'archive' => [
+                'label' => 'Inaktív csevegések archiválása',
+                'description' => 'Az új üzenet nélküli csevegések az archívumba kerülnek. Az olvasatlan és megválaszolatlan csevegések, a piszkozatok és a mentett üzeneteket tartalmazók maradnak.',
+                'off' => 'Ki',
+                '7d' => '7 nap után',
+                '30d' => '30 nap után',
+                '3m' => '3 hónap után',
+                '6m' => '6 hónap után',
             ],
         ],
         'notifications' => [
@@ -172,5 +197,9 @@ return [
         'mark' => 'Válasz kérése',
         'unmark' => 'Válaszjelölés eltávolítása',
         'owed' => 'A válaszodra vár',
+    ],
+
+    'waiting' => [
+        'marker' => 'A válaszodra vár',
     ],
 ];

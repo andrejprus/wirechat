@@ -20,7 +20,8 @@ class ChatArchive
     public function set(Participant $participant, bool $archived): void
     {
         if (($participant->archived_at !== null) !== $archived) {
-            $participant->forceFill(['archived_at' => $archived ? now() : null])->save();
+            // Taking a chat out by hand is remembered, so it is not archived again at once.
+            $participant->forceFill($archived ? ['archived_at' => now()] : ['archived_at' => null, 'unarchived_at' => now()])->save();
         }
     }
 

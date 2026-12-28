@@ -76,6 +76,10 @@ return [
             ],
         ],
         'options' => [
+            'chat_list' => [
+                'label' => 'Lista de chats',
+                'description' => 'Chats sin responder, archivo automático',
+            ],
             'notifications' => [
                 'label' => 'Notificaciones',
                 'description' => 'Mensajes, grupos, vistas previas y sonido',
@@ -83,6 +87,27 @@ return [
             'security_privacy' => [
                 'label' => 'Seguridad y privacidad',
                 'description' => 'Grupos y confirmaciones de lectura',
+            ],
+        ],
+        'chat_list' => [
+            'heading' => 'Lista de chats',
+            'waiting' => [
+                'label' => 'Subir los chats sin responder',
+                'description' => 'Un chat vuelve arriba cuando el último mensaje no es tuyo y llevas ese tiempo sin responder. En grupos, solo si te mencionan, citan o piden respuesta.',
+                'off' => 'No',
+                '1h' => 'Tras 1 hora',
+                '4h' => 'Tras 4 horas',
+                '24h' => 'Tras 24 horas',
+                '3d' => 'Tras 3 días',
+            ],
+            'archive' => [
+                'label' => 'Archivar chats inactivos',
+                'description' => 'Los chats sin mensajes nuevos pasan al archivo. Se quedan los no leídos, los sin responder, los borradores y los que tienen mensajes guardados.',
+                'off' => 'No',
+                '7d' => 'Tras 7 días',
+                '30d' => 'Tras 30 días',
+                '3m' => 'Tras 3 meses',
+                '6m' => 'Tras 6 meses',
             ],
         ],
         'notifications' => [
@@ -176,5 +201,9 @@ return [
         'mark' => 'Pedir respuesta',
         'unmark' => 'Quitar marca de respuesta',
         'owed' => 'Espera tu respuesta',
+    ],
+
+    'waiting' => [
+        'marker' => 'Espera tu respuesta',
     ],
 ];

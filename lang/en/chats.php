@@ -81,6 +81,10 @@ return [
             ],
         ],
         'options' => [
+            'chat_list' => [
+                'label' => 'Chat list',
+                'description' => 'Unanswered chats, automatic archive',
+            ],
             'notifications' => [
                 'label' => 'Notifications',
                 'description' => 'Messages, groups, previews, sound',
@@ -88,6 +92,27 @@ return [
             'security_privacy' => [
                 'label' => 'Security & Privacy',
                 'description' => 'Groups, read receipts',
+            ],
+        ],
+        'chat_list' => [
+            'heading' => 'Chat list',
+            'waiting' => [
+                'label' => 'Return unanswered chats to the top',
+                'description' => 'A chat comes back to the top when the last message is not yours and you have not replied for this long. Groups only when you are mentioned, quoted or asked.',
+                'off' => 'Off',
+                '1h' => 'After 1 hour',
+                '4h' => 'After 4 hours',
+                '24h' => 'After 24 hours',
+                '3d' => 'After 3 days',
+            ],
+            'archive' => [
+                'label' => 'Archive inactive chats',
+                'description' => 'Chats without new messages move to the archive. Unread and unanswered chats, drafts and chats with saved messages stay.',
+                'off' => 'Off',
+                '7d' => 'After 7 days',
+                '30d' => 'After 30 days',
+                '3m' => 'After 3 months',
+                '6m' => 'After 6 months',
             ],
         ],
         'notifications' => [
@@ -181,5 +206,9 @@ return [
         'mark' => 'Ask for a reply',
         'unmark' => 'Remove reply mark',
         'owed' => 'Waiting for your reply',
+    ],
+
+    'waiting' => [
+        'marker' => 'Waiting for your reply',
     ],
 ];

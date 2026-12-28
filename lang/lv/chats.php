@@ -73,6 +73,10 @@ return [
             ],
         ],
         'options' => [
+            'chat_list' => [
+                'label' => 'Tērzēšanas saraksts',
+                'description' => 'Neatbildētas tērzēšanas, automātisks arhīvs',
+            ],
             'notifications' => [
                 'label' => 'Paziņojumi',
                 'description' => 'Ziņas, grupas, priekšskatījumi, skaņa',
@@ -80,6 +84,27 @@ return [
             'security_privacy' => [
                 'label' => 'Drošība un privātums',
                 'description' => 'Grupas, lasīšanas apliecinājumi',
+            ],
+        ],
+        'chat_list' => [
+            'heading' => 'Tērzēšanas saraksts',
+            'waiting' => [
+                'label' => 'Atgriezt neatbildētās tērzēšanas augšpusē',
+                'description' => 'Tērzēšana atgriežas augšpusē, ja pēdējā ziņa nav jūsu un tik ilgi neesat atbildējis. Grupas tikai tad, ja esat pieminēts, citēts vai lūgts atbildēt.',
+                'off' => 'Izslēgts',
+                '1h' => 'Pēc 1 stundas',
+                '4h' => 'Pēc 4 stundām',
+                '24h' => 'Pēc 24 stundām',
+                '3d' => 'Pēc 3 dienām',
+            ],
+            'archive' => [
+                'label' => 'Arhivēt neaktīvās tērzēšanas',
+                'description' => 'Tērzēšanas bez jaunām ziņām pāriet uz arhīvu. Nelasītās un neatbildētās, melnraksti un tērzēšanas ar saglabātām ziņām paliek.',
+                'off' => 'Izslēgts',
+                '7d' => 'Pēc 7 dienām',
+                '30d' => 'Pēc 30 dienām',
+                '3m' => 'Pēc 3 mēnešiem',
+                '6m' => 'Pēc 6 mēnešiem',
             ],
         ],
         'notifications' => [
@@ -172,5 +197,9 @@ return [
         'mark' => 'Lūgt atbildi',
         'unmark' => 'Noņemt atbildes atzīmi',
         'owed' => 'Gaida jūsu atbildi',
+    ],
+
+    'waiting' => [
+        'marker' => 'Gaida jūsu atbildi',
     ],
 ];

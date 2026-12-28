@@ -63,9 +63,9 @@ export function wirechatDraft(body?: string | null) {
                 // The cancel button of the notice.
                 this.$watch('resending', () => { if (!this.resending) retry?.disarm(); });
             }
-            const { wcDraftScope: scope, wcDraftChat: chat } = this.$el.dataset ?? {};
+            const { wcDraftScope: scope, wcDraftChat: chat, wcDraftMarked: marked } = this.$el.dataset ?? {};
             if (!scope || !chat || !this.$refs.body) return;
-            kept = keepDraft(draftKey(scope, chat), this.$refs.body, this.$wire);
+            kept = keepDraft(draftKey(scope, chat), this.$refs.body, this.$wire, marked === '1');
             // After a visit restored by Back has put its own text in place.
             this.$nextTick(() => void kept?.restore(() => this.resizeDraft()));
         },

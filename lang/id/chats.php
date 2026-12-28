@@ -76,6 +76,10 @@ return [
             ],
         ],
         'options' => [
+            'chat_list' => [
+                'label' => 'Daftar chat',
+                'description' => 'Chat belum dibalas, arsip otomatis',
+            ],
             'notifications' => [
                 'label' => 'Notifikasi',
                 'description' => 'Pesan, grup, pratinjau, suara',
@@ -83,6 +87,27 @@ return [
             'security_privacy' => [
                 'label' => 'Keamanan dan privasi',
                 'description' => 'Grup, laporan dibaca',
+            ],
+        ],
+        'chat_list' => [
+            'heading' => 'Daftar chat',
+            'waiting' => [
+                'label' => 'Naikkan chat yang belum dibalas',
+                'description' => 'Chat kembali ke atas bila pesan terakhir bukan dari Anda dan Anda belum membalas selama itu. Grup hanya bila Anda disebut, dikutip, atau diminta membalas.',
+                'off' => 'Mati',
+                '1h' => 'Setelah 1 jam',
+                '4h' => 'Setelah 4 jam',
+                '24h' => 'Setelah 24 jam',
+                '3d' => 'Setelah 3 hari',
+            ],
+            'archive' => [
+                'label' => 'Arsipkan chat tidak aktif',
+                'description' => 'Chat tanpa pesan baru dipindahkan ke arsip. Chat belum dibaca atau dibalas, draf, dan chat dengan pesan tersimpan tetap ada.',
+                'off' => 'Mati',
+                '7d' => 'Setelah 7 hari',
+                '30d' => 'Setelah 30 hari',
+                '3m' => 'Setelah 3 bulan',
+                '6m' => 'Setelah 6 bulan',
             ],
         ],
         'notifications' => [
@@ -176,5 +201,9 @@ return [
         'mark' => 'Minta balasan',
         'unmark' => 'Hapus tanda balasan',
         'owed' => 'Menunggu balasan Anda',
+    ],
+
+    'waiting' => [
+        'marker' => 'Menunggu balasan Anda',
     ],
 ];

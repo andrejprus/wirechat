@@ -67,6 +67,7 @@ class ConversationList extends Composer
                 Mute::active($chat->getAttribute('viewer_muted_until')),
                 $chat->getAttribute('viewer_marked_unread_at') !== null,
                 isset($chat->getAttributes()['viewer_owes_reply']),
+                isset($chat->getAttributes()['viewer_waiting']),
                 app(ChatLocks::class)->has($chat->getKey(), $component->auth),
                 $message?->getKey(), $message?->body, $message?->isAttachment(), $message?->belongsToAuth(),
                 $labels[$chat->getKey()] ?? null,
@@ -173,6 +174,7 @@ class ConversationList extends Composer
                 'muted' => Mute::active($conversation->getAttribute('viewer_muted_until')),
                 // Selected only where the panel has reply marks.
                 'owesReply' => isset($conversation->getAttributes()['viewer_owes_reply']),
+                'waiting' => isset($conversation->getAttributes()['viewer_waiting']),
                 'showOnline' => $presence && $conversation->isPrivate(),
                 'showTyping' => $typing && ! $locked && ! $conversation->isSelfConversation(),
                 'locked' => $locked,

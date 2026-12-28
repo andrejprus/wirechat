@@ -42,16 +42,30 @@ interface Wire {
     $set(field: 'body', value: string, live: false): void;
     $set(field: 'mentionIds', value: number[], live: false): void;
     wasSent(text: string, seconds: number): Promise<boolean>;
+    markDraft(drafted: boolean): Promise<void>;
 }
 
 /** The draft of one open composer. */
-export function keepDraft(key: string, input: HTMLTextAreaElement, wire: Wire) {
+export function keepDraft(key: string, input: HTMLTextAreaElement, wire: Wire, marked = false) {
     let timer: ReturnType<typeof setTimeout> | undefined;
     let pending: string | undefined;
     let stopped = false;
     const opened = Date.now();
     // After a logout, leaving this page must not bring the text back.
-    const store = (value: Draft) => { if (!purgedSince(key, opened)) writeDraft(key, value); };
+    // The server only learns whether there is a draft, and only when that changes.
+    let known = marked;
+    const report = (drafted: boolean) => {
+        if (drafted === known) return;
+        known = drafted;
+        void wire.markDraft?.(drafted)?.catch(() => { known = !drafted; });
+    };
+    const store = (value: Draft) => {
+        if (purgedSince(key, opened)) return;
+        writeDraft(key, value);
+        report(Boolean(value.text.trim()));
+    };
+    // A draft written before the server was told of drafts.
+    if (readDraft(key)) queueMicrotask(() => { if (!stopped) report(true); });
 
     const draft = (text: string): Draft => wire.mentionIds?.length ? { text, mentions: [...wire.mentionIds] } : { text };
     const save = () => {

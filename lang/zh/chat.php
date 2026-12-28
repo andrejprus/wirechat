@@ -910,6 +910,7 @@ return [
     ],
 
     'chat_menu' => [
+        'no_reply' => '无需回复',
         'open' => '打开',
         'read' => '标为已读',
         'unread' => '标记为未读',

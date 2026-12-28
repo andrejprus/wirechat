@@ -81,6 +81,10 @@ return [
             ],
         ],
         'options' => [
+            'chat_list' => [
+                'label' => 'Chatliste',
+                'description' => 'Unbeantwortete Chats, automatisches Archiv',
+            ],
             'notifications' => [
                 'label' => 'Benachrichtigungen',
                 'description' => 'Nachrichten, Gruppen, Vorschauen, Ton',
@@ -88,6 +92,27 @@ return [
             'security_privacy' => [
                 'label' => 'Sicherheit & Datenschutz',
                 'description' => 'Gruppen, Lesebestätigungen',
+            ],
+        ],
+        'chat_list' => [
+            'heading' => 'Chatliste',
+            'waiting' => [
+                'label' => 'Unbeantwortete Chats nach oben holen',
+                'description' => 'Ein Chat kommt wieder nach oben, wenn die letzte Nachricht nicht von dir ist und du so lange nicht geantwortet hast. Gruppen nur, wenn du erwähnt, zitiert oder gefragt wirst.',
+                'off' => 'Aus',
+                '1h' => 'Nach 1 Stunde',
+                '4h' => 'Nach 4 Stunden',
+                '24h' => 'Nach 24 Stunden',
+                '3d' => 'Nach 3 Tagen',
+            ],
+            'archive' => [
+                'label' => 'Inaktive Chats archivieren',
+                'description' => 'Chats ohne neue Nachrichten wandern ins Archiv. Ungelesene und unbeantwortete Chats, Entwürfe und Chats mit gespeicherten Nachrichten bleiben.',
+                'off' => 'Aus',
+                '7d' => 'Nach 7 Tagen',
+                '30d' => 'Nach 30 Tagen',
+                '3m' => 'Nach 3 Monaten',
+                '6m' => 'Nach 6 Monaten',
             ],
         ],
         'notifications' => [
@@ -181,5 +206,9 @@ return [
         'mark' => 'Antwort anfordern',
         'unmark' => 'Antwortmarkierung entfernen',
         'owed' => 'Wartet auf deine Antwort',
+    ],
+
+    'waiting' => [
+        'marker' => 'Wartet auf deine Antwort',
     ],
 ];

@@ -81,6 +81,10 @@ return [
             ],
         ],
         'options' => [
+            'chat_list' => [
+                'label' => 'Pokalbių sąrašas',
+                'description' => 'Neatsakyti pokalbiai, automatinis archyvas',
+            ],
             'notifications' => [
                 'label' => 'Pranešimai',
                 'description' => 'Žinutės, grupės, peržiūros, garsas',
@@ -88,6 +92,27 @@ return [
             'security_privacy' => [
                 'label' => 'Saugumas ir privatumas',
                 'description' => 'Grupės, skaitymo patvirtinimai',
+            ],
+        ],
+        'chat_list' => [
+            'heading' => 'Pokalbių sąrašas',
+            'waiting' => [
+                'label' => 'Grąžinti neatsakytus pokalbius į viršų',
+                'description' => 'Pokalbis grįžta į viršų, kai paskutinė žinutė ne jūsų ir tiek laiko neatsakėte. Grupės tik tada, kai esate paminėti, cituojami ar prašomi atsakyti.',
+                'off' => 'Išjungta',
+                '1h' => 'Po 1 valandos',
+                '4h' => 'Po 4 valandų',
+                '24h' => 'Po 24 valandų',
+                '3d' => 'Po 3 dienų',
+            ],
+            'archive' => [
+                'label' => 'Archyvuoti neaktyvius pokalbius',
+                'description' => 'Pokalbiai be naujų žinučių perkeliami į archyvą. Neskaityti ir neatsakyti pokalbiai, juodraščiai ir pokalbiai su išsaugotomis žinutėmis lieka.',
+                'off' => 'Išjungta',
+                '7d' => 'Po 7 dienų',
+                '30d' => 'Po 30 dienų',
+                '3m' => 'Po 3 mėnesių',
+                '6m' => 'Po 6 mėnesių',
             ],
         ],
         'notifications' => [
@@ -181,5 +206,9 @@ return [
         'mark' => 'Prašyti atsakymo',
         'unmark' => 'Pašalinti atsakymo žymą',
         'owed' => 'Laukiama jūsų atsakymo',
+    ],
+
+    'waiting' => [
+        'marker' => 'Laukia jūsų atsakymo',
     ],
 ];

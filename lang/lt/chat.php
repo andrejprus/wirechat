@@ -941,6 +941,7 @@ return [
     ],
 
     'chat_menu' => [
+        'no_reply' => 'Atsakyti nereikia',
         'open' => 'Atidaryti',
         'read' => 'Pažymėti kaip skaitytą',
         'unread' => 'Žymėti kaip neskaitytą',

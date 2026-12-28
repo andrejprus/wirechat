@@ -891,6 +891,7 @@ return [
     ],
 
     'chat_menu' => [
+        'no_reply' => 'Odpověď není potřeba',
         'open' => 'Otevřít',
         'read' => 'Označit jako přečtené',
         'unread' => 'Označit jako nepřečtené',

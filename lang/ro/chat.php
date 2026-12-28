@@ -891,6 +891,7 @@ return [
     ],
 
     'chat_menu' => [
+        'no_reply' => 'Nu e nevoie de răspuns',
         'open' => 'Deschide',
         'read' => 'Marchează ca citit',
         'unread' => 'Marchează ca necitit',

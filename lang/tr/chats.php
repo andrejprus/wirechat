@@ -81,6 +81,10 @@ return [
             ],
         ],
         'options' => [
+            'chat_list' => [
+                'label' => 'Sohbet listesi',
+                'description' => 'Yanıtsız sohbetler, otomatik arşiv',
+            ],
             'notifications' => [
                 'label' => 'Bildirimler',
                 'description' => 'Mesajlar, gruplar, önizlemeler, ses',
@@ -88,6 +92,27 @@ return [
             'security_privacy' => [
                 'label' => 'Güvenlik ve Gizlilik',
                 'description' => 'Gruplar, okundu bilgisi',
+            ],
+        ],
+        'chat_list' => [
+            'heading' => 'Sohbet listesi',
+            'waiting' => [
+                'label' => 'Yanıtsız sohbetleri en üste taşı',
+                'description' => 'Son mesaj sizin değilse ve bu kadar süredir yanıtlamadıysanız sohbet en üste döner. Gruplar yalnızca sizden bahsedildiğinde, alıntılandığınızda veya yanıt istendiğinde.',
+                'off' => 'Kapalı',
+                '1h' => '1 saat sonra',
+                '4h' => '4 saat sonra',
+                '24h' => '24 saat sonra',
+                '3d' => '3 gün sonra',
+            ],
+            'archive' => [
+                'label' => 'Etkin olmayan sohbetleri arşivle',
+                'description' => 'Yeni mesajı olmayan sohbetler arşive taşınır. Okunmamış ve yanıtsız sohbetler, taslaklar ve kaydedilmiş mesajı olanlar kalır.',
+                'off' => 'Kapalı',
+                '7d' => '7 gün sonra',
+                '30d' => '30 gün sonra',
+                '3m' => '3 ay sonra',
+                '6m' => '6 ay sonra',
             ],
         ],
         'notifications' => [
@@ -181,5 +206,9 @@ return [
         'mark' => 'Yanıt iste',
         'unmark' => 'Yanıt işaretini kaldır',
         'owed' => 'Yanıtınızı bekliyor',
+    ],
+
+    'waiting' => [
+        'marker' => 'Yanıtınızı bekliyor',
     ],
 ];

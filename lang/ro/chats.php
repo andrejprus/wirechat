@@ -73,6 +73,10 @@ return [
             ],
         ],
         'options' => [
+            'chat_list' => [
+                'label' => 'Lista de conversații',
+                'description' => 'Conversații fără răspuns, arhivare automată',
+            ],
             'notifications' => [
                 'label' => 'Notificări',
                 'description' => 'Mesaje, grupuri, previzualizări, sunet',
@@ -80,6 +84,27 @@ return [
             'security_privacy' => [
                 'label' => 'Securitate și confidențialitate',
                 'description' => 'Grupuri, confirmări de citire',
+            ],
+        ],
+        'chat_list' => [
+            'heading' => 'Lista de conversații',
+            'waiting' => [
+                'label' => 'Readu sus conversațiile fără răspuns',
+                'description' => 'O conversație revine sus când ultimul mesaj nu este al tău și nu ai răspuns de atâta timp. Grupurile doar când ești menționat, citat sau ți se cere răspuns.',
+                'off' => 'Dezactivat',
+                '1h' => 'După 1 oră',
+                '4h' => 'După 4 ore',
+                '24h' => 'După 24 de ore',
+                '3d' => 'După 3 zile',
+            ],
+            'archive' => [
+                'label' => 'Arhivează conversațiile inactive',
+                'description' => 'Conversațiile fără mesaje noi trec în arhivă. Rămân cele necitite sau fără răspuns, ciornele și cele cu mesaje salvate.',
+                'off' => 'Dezactivat',
+                '7d' => 'După 7 zile',
+                '30d' => 'După 30 de zile',
+                '3m' => 'După 3 luni',
+                '6m' => 'După 6 luni',
             ],
         ],
         'notifications' => [
@@ -172,5 +197,9 @@ return [
         'mark' => 'Cere un răspuns',
         'unmark' => 'Elimină marcajul de răspuns',
         'owed' => 'Așteaptă răspunsul tău',
+    ],
+
+    'waiting' => [
+        'marker' => 'Așteaptă răspunsul tău',
     ],
 ];

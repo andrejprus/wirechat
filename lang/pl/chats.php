@@ -73,6 +73,10 @@ return [
             ],
         ],
         'options' => [
+            'chat_list' => [
+                'label' => 'Lista czatów',
+                'description' => 'Czaty bez odpowiedzi, automatyczne archiwum',
+            ],
             'notifications' => [
                 'label' => 'Powiadomienia',
                 'description' => 'Wiadomości, grupy, podgląd, dźwięk',
@@ -80,6 +84,27 @@ return [
             'security_privacy' => [
                 'label' => 'Bezpieczeństwo i prywatność',
                 'description' => 'Grupy, potwierdzenia odczytu',
+            ],
+        ],
+        'chat_list' => [
+            'heading' => 'Lista czatów',
+            'waiting' => [
+                'label' => 'Przywracaj czaty bez odpowiedzi na górę',
+                'description' => 'Czat wraca na górę, gdy ostatnia wiadomość nie jest twoja i tak długo nie odpowiadasz. Grupy tylko po wzmiance, cytacie lub prośbie o odpowiedź.',
+                'off' => 'Wyłączone',
+                '1h' => 'Po 1 godzinie',
+                '4h' => 'Po 4 godzinach',
+                '24h' => 'Po 24 godzinach',
+                '3d' => 'Po 3 dniach',
+            ],
+            'archive' => [
+                'label' => 'Archiwizuj nieaktywne czaty',
+                'description' => 'Czaty bez nowych wiadomości trafiają do archiwum. Nieprzeczytane i bez odpowiedzi, wersje robocze i czaty z zapisanymi wiadomościami zostają.',
+                'off' => 'Wyłączone',
+                '7d' => 'Po 7 dniach',
+                '30d' => 'Po 30 dniach',
+                '3m' => 'Po 3 miesiącach',
+                '6m' => 'Po 6 miesiącach',
             ],
         ],
         'notifications' => [
@@ -172,5 +197,9 @@ return [
         'mark' => 'Poproś o odpowiedź',
         'unmark' => 'Usuń oznaczenie odpowiedzi',
         'owed' => 'Czeka na Twoją odpowiedź',
+    ],
+
+    'waiting' => [
+        'marker' => 'Czeka na twoją odpowiedź',
     ],
 ];

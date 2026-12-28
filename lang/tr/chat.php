@@ -927,6 +927,7 @@ return [
     ],
 
     'chat_menu' => [
+        'no_reply' => 'Yanıt gerekmiyor',
         'open' => 'Aç',
         'read' => 'Okundu olarak işaretle',
         'unread' => 'Okunmadı olarak işaretle',

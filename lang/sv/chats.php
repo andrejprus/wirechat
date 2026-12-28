@@ -76,6 +76,10 @@ return [
             ],
         ],
         'options' => [
+            'chat_list' => [
+                'label' => 'Chattlista',
+                'description' => 'Obesvarade chattar, automatiskt arkiv',
+            ],
             'notifications' => [
                 'label' => 'Aviseringar',
                 'description' => 'Meddelanden, grupper, förhandsvisningar och ljud',
@@ -83,6 +87,27 @@ return [
             'security_privacy' => [
                 'label' => 'Säkerhet och integritet',
                 'description' => 'Grupper och läskvitton',
+            ],
+        ],
+        'chat_list' => [
+            'heading' => 'Chattlista',
+            'waiting' => [
+                'label' => 'Lyft obesvarade chattar överst',
+                'description' => 'En chatt kommer överst igen när det sista meddelandet inte är ditt och du inte har svarat på så länge. Grupper bara när du nämns, citeras eller ombeds svara.',
+                'off' => 'Av',
+                '1h' => 'Efter 1 timme',
+                '4h' => 'Efter 4 timmar',
+                '24h' => 'Efter 24 timmar',
+                '3d' => 'Efter 3 dagar',
+            ],
+            'archive' => [
+                'label' => 'Arkivera inaktiva chattar',
+                'description' => 'Chattar utan nya meddelanden flyttas till arkivet. Olästa och obesvarade chattar, utkast och chattar med sparade meddelanden blir kvar.',
+                'off' => 'Av',
+                '7d' => 'Efter 7 dagar',
+                '30d' => 'Efter 30 dagar',
+                '3m' => 'Efter 3 månader',
+                '6m' => 'Efter 6 månader',
             ],
         ],
         'notifications' => [
@@ -176,5 +201,9 @@ return [
         'mark' => 'Be om svar',
         'unmark' => 'Ta bort svarsmarkering',
         'owed' => 'Väntar på ditt svar',
+    ],
+
+    'waiting' => [
+        'marker' => 'Väntar på ditt svar',
     ],
 ];

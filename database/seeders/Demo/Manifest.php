@@ -208,7 +208,13 @@ final class Manifest
                 'has_cases' => $atDefault('has_cases'),
                 'is_staff' => $atDefault('is_staff'),
             ],
-            'participant' => ['marked_unread_at' => $atDefault('marked_unread_at')],
+            'participant' => [
+                'marked_unread_at' => $atDefault('marked_unread_at'),
+                'archived_at' => $atDefault('archived_at'),
+                'reply_dismissed_id' => $atDefault('reply_dismissed_id'),
+                'unarchived_at' => $atDefault('unarchived_at'),
+                'drafted_at' => $atDefault('drafted_at'),
+            ],
             'group' => ['minimum_age' => $atDefault('minimum_age')],
             'profile' => [
                 'birth_date' => $atDefault('birth_date'),

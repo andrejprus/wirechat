@@ -76,6 +76,10 @@ return [
             ],
         ],
         'options' => [
+            'chat_list' => [
+                'label' => 'Danh sách trò chuyện',
+                'description' => 'Cuộc trò chuyện chưa trả lời, tự động lưu trữ',
+            ],
             'notifications' => [
                 'label' => 'Thông báo',
                 'description' => 'Tin nhắn, nhóm, bản xem trước, âm thanh',
@@ -83,6 +87,27 @@ return [
             'security_privacy' => [
                 'label' => 'Bảo mật và quyền riêng tư',
                 'description' => 'Nhóm, xác nhận đã đọc',
+            ],
+        ],
+        'chat_list' => [
+            'heading' => 'Danh sách trò chuyện',
+            'waiting' => [
+                'label' => 'Đưa cuộc trò chuyện chưa trả lời lên đầu',
+                'description' => 'Cuộc trò chuyện trở lại đầu danh sách khi tin nhắn cuối không phải của bạn và bạn chưa trả lời trong thời gian này. Nhóm chỉ khi bạn được nhắc đến, trích dẫn hoặc yêu cầu trả lời.',
+                'off' => 'Tắt',
+                '1h' => 'Sau 1 giờ',
+                '4h' => 'Sau 4 giờ',
+                '24h' => 'Sau 24 giờ',
+                '3d' => 'Sau 3 ngày',
+            ],
+            'archive' => [
+                'label' => 'Lưu trữ cuộc trò chuyện không hoạt động',
+                'description' => 'Cuộc trò chuyện không có tin nhắn mới được chuyển vào kho lưu trữ. Tin chưa đọc, chưa trả lời, bản nháp và cuộc trò chuyện có tin đã lưu vẫn ở lại.',
+                'off' => 'Tắt',
+                '7d' => 'Sau 7 ngày',
+                '30d' => 'Sau 30 ngày',
+                '3m' => 'Sau 3 tháng',
+                '6m' => 'Sau 6 tháng',
             ],
         ],
         'notifications' => [
@@ -176,5 +201,9 @@ return [
         'mark' => 'Yêu cầu trả lời',
         'unmark' => 'Bỏ đánh dấu trả lời',
         'owed' => 'Đang chờ bạn trả lời',
+    ],
+
+    'waiting' => [
+        'marker' => 'Đang chờ bạn trả lời',
     ],
 ];

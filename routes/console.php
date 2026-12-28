@@ -174,6 +174,7 @@ Artisan::command('geoip:update', function (GeoIpImport $import): void {
 
 Schedule::command('geoip:update')->monthlyOn(3, '04:30')->withoutOverlapping();
 Schedule::command('wirechat:delete-expired')->everyFiveMinutes()->withoutOverlapping();
+Schedule::command('wirechat:auto-archive')->hourly()->withoutOverlapping();
 Schedule::command('auth:clear-resets')->daily();
 Schedule::command('queue:prune-failed', ['--hours' => 720])->daily();
 

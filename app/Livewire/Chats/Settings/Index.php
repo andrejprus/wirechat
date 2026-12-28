@@ -76,6 +76,14 @@ class Index extends SettingsPage
                     'icon' => 'bell',
                     'items' => $notifications,
                 ],
+                'chat_list' => [
+                    'component' => 'wirechat.chats.settings.chat-list',
+                    'icon' => 'messages',
+                    'items' => [
+                        'waiting' => __('wirechat::chats.settings.chat_list.waiting.label'),
+                        ...$this->panel()->hasChatArchive() ? ['archive' => __('wirechat::chats.settings.chat_list.archive.label')] : [],
+                    ],
+                ],
                 'security_privacy' => [
                     'component' => 'wirechat.chats.settings.security-privacy',
                     'icon' => 'lock',

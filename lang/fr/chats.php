@@ -79,6 +79,10 @@ return [
             ],
         ],
         'options' => [
+            'chat_list' => [
+                'label' => 'Liste des discussions',
+                'description' => 'Discussions sans réponse, archivage automatique',
+            ],
             'notifications' => [
                 'label' => 'Notifications',
                 'description' => 'Messages, groupes, aperçus, son',
@@ -86,6 +90,27 @@ return [
             'security_privacy' => [
                 'label' => 'Sécurité et confidentialité',
                 'description' => 'Groupes, confirmations de lecture',
+            ],
+        ],
+        'chat_list' => [
+            'heading' => 'Liste des discussions',
+            'waiting' => [
+                'label' => 'Remonter les discussions sans réponse',
+                'description' => 'Une discussion revient en haut quand le dernier message n’est pas de vous et que vous n’avez pas répondu depuis ce délai. Pour les groupes, seulement si l’on vous mentionne, cite ou demande une réponse.',
+                'off' => 'Désactivé',
+                '1h' => 'Après 1 heure',
+                '4h' => 'Après 4 heures',
+                '24h' => 'Après 24 heures',
+                '3d' => 'Après 3 jours',
+            ],
+            'archive' => [
+                'label' => 'Archiver les discussions inactives',
+                'description' => 'Les discussions sans nouveaux messages passent dans les archives. Les non lues, sans réponse, les brouillons et celles avec des messages enregistrés restent.',
+                'off' => 'Désactivé',
+                '7d' => 'Après 7 jours',
+                '30d' => 'Après 30 jours',
+                '3m' => 'Après 3 mois',
+                '6m' => 'Après 6 mois',
             ],
         ],
         'notifications' => [
@@ -179,5 +204,9 @@ return [
         'mark' => 'Demander une réponse',
         'unmark' => 'Retirer la demande de réponse',
         'owed' => 'Attend votre réponse',
+    ],
+
+    'waiting' => [
+        'marker' => 'Attend votre réponse',
     ],
 ];

@@ -76,6 +76,10 @@ return [
             ],
         ],
         'options' => [
+            'chat_list' => [
+                'label' => 'Lista de conversas',
+                'description' => 'Conversas sem resposta, arquivo automático',
+            ],
             'notifications' => [
                 'label' => 'Notificações',
                 'description' => 'Mensagens, grupos, pré-visualizações e som',
@@ -83,6 +87,27 @@ return [
             'security_privacy' => [
                 'label' => 'Segurança e privacidade',
                 'description' => 'Grupos e confirmações de leitura',
+            ],
+        ],
+        'chat_list' => [
+            'heading' => 'Lista de conversas',
+            'waiting' => [
+                'label' => 'Voltar ao topo as conversas sem resposta',
+                'description' => 'Uma conversa volta ao topo quando a última mensagem não é sua e você não responde há esse tempo. Grupos só quando você é mencionado, citado ou solicitado.',
+                'off' => 'Desativado',
+                '1h' => 'Após 1 hora',
+                '4h' => 'Após 4 horas',
+                '24h' => 'Após 24 horas',
+                '3d' => 'Após 3 dias',
+            ],
+            'archive' => [
+                'label' => 'Arquivar conversas inativas',
+                'description' => 'Conversas sem mensagens novas vão para o arquivo. Ficam as não lidas ou sem resposta, os rascunhos e as com mensagens salvas.',
+                'off' => 'Desativado',
+                '7d' => 'Após 7 dias',
+                '30d' => 'Após 30 dias',
+                '3m' => 'Após 3 meses',
+                '6m' => 'Após 6 meses',
             ],
         ],
         'notifications' => [
@@ -176,5 +201,9 @@ return [
         'mark' => 'Pedir resposta',
         'unmark' => 'Remover marca de resposta',
         'owed' => 'Aguarda a sua resposta',
+    ],
+
+    'waiting' => [
+        'marker' => 'Aguardando sua resposta',
     ],
 ];

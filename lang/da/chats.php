@@ -76,6 +76,10 @@ return [
             ],
         ],
         'options' => [
+            'chat_list' => [
+                'label' => 'Chatliste',
+                'description' => 'Ubesvarede chats, automatisk arkiv',
+            ],
             'notifications' => [
                 'label' => 'Notifikationer',
                 'description' => 'Beskeder, grupper, forhåndsvisninger og lyd',
@@ -83,6 +87,27 @@ return [
             'security_privacy' => [
                 'label' => 'Sikkerhed og privatliv',
                 'description' => 'Grupper og læsekvitteringer',
+            ],
+        ],
+        'chat_list' => [
+            'heading' => 'Chatliste',
+            'waiting' => [
+                'label' => 'Flyt ubesvarede chats øverst',
+                'description' => 'En chat flyttes øverst igen, når den sidste besked ikke er din, og du ikke har svaret så længe. Grupper kun, når du nævnes, citeres eller bedes svare.',
+                'off' => 'Fra',
+                '1h' => 'Efter 1 time',
+                '4h' => 'Efter 4 timer',
+                '24h' => 'Efter 24 timer',
+                '3d' => 'Efter 3 dage',
+            ],
+            'archive' => [
+                'label' => 'Arkivér inaktive chats',
+                'description' => 'Chats uden nye beskeder flyttes til arkivet. Ulæste og ubesvarede chats, kladder og chats med gemte beskeder bliver.',
+                'off' => 'Fra',
+                '7d' => 'Efter 7 dage',
+                '30d' => 'Efter 30 dage',
+                '3m' => 'Efter 3 måneder',
+                '6m' => 'Efter 6 måneder',
             ],
         ],
         'notifications' => [
@@ -176,5 +201,9 @@ return [
         'mark' => 'Bed om svar',
         'unmark' => 'Fjern svarmarkering',
         'owed' => 'Venter på dit svar',
+    ],
+
+    'waiting' => [
+        'marker' => 'Venter på dit svar',
     ],
 ];

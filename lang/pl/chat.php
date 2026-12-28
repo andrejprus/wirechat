@@ -891,6 +891,7 @@ return [
     ],
 
     'chat_menu' => [
+        'no_reply' => 'Odpowiedź niepotrzebna',
         'open' => 'Otwórz',
         'read' => 'Oznacz jako przeczytane',
         'unread' => 'Oznacz jako nieprzeczytane',

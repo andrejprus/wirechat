@@ -8,7 +8,7 @@ namespace Wirechat\Wirechat\Livewire\Concerns;
  * they were. A full page load starts from the first page.
  *
  * @property array<int, int|string> $conversationIds
- * @property array{0: string, 1: string, 2: int|string}|null $windowStart
+ * @property array<int, int|string>|null $windowStart
  */
 trait RemembersListDepth
 {

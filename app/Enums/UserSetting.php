@@ -16,4 +16,6 @@ enum UserSetting: string
     case READ_RECEIPTS = 'read_receipts_enabled';
     case TYPING_INDICATOR = 'typing_indicator_enabled';
     case GROUPS_CAN_ADD_ME = 'groups_can_add_me';
+    case WAITING_REPLY_AFTER = 'waiting_reply_after';
+    case AUTO_ARCHIVE_AFTER = 'auto_archive_after';
 }

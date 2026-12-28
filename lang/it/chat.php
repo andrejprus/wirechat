@@ -901,6 +901,7 @@ return [
     ],
 
     'chat_menu' => [
+        'no_reply' => 'Non serve rispondere',
         'open' => 'Apri',
         'read' => 'Segna come letto',
         'unread' => 'Segna come non letto',
