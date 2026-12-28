@@ -4,13 +4,20 @@ import { component, register, type Stop } from './wirechat/alpine';
 function adminPeek() {
     let opener: HTMLElement | null = null;
 
-    return component()({
+    return component<{ close(): void }>()({
         init() {
             opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
             this.$nextTick(() => this.$refs.close?.focus());
         },
         destroy() {
             if (opener?.isConnected) opener.focus();
+        },
+        /** The server removes the panel, so it slides away first. */
+        close() {
+            const panel = this.$root;
+            panel.dataset.wcClosing = '';
+            void Promise.allSettled(panel.getAnimations().map(animation => animation.finished))
+                .then(() => this.$wire.close());
         },
     });
 }

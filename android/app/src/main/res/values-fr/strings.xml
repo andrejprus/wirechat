@@ -43,4 +43,10 @@
     <string name="update_failed">Impossible d’installer la mise à jour.</string>
     <string name="update_unreachable">Impossible de télécharger la mise à jour.</string>
     <string name="update_done">Wirechat %1$s est installé. Touchez pour l’ouvrir.</string>
+    <string name="app_lock">Verrouillage de l’application</string>
+    <string name="unlock">Déverrouiller</string>
+    <string name="lock_on">Verrouillage de l’application activé</string>
+    <string name="lock_off">Verrouillage de l’application désactivé</string>
+    <string name="lock_needs_screen">Configurez d’abord le verrouillage de l’écran du téléphone</string>
+    <string name="new_message">Nouveau message</string>
 </resources>

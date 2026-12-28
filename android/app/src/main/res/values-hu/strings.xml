@@ -43,4 +43,10 @@
     <string name="update_failed">A frissítést nem sikerült telepíteni.</string>
     <string name="update_unreachable">A frissítést nem sikerült letölteni.</string>
     <string name="update_done">A Wirechat %1$s telepítve. Koppintson a megnyitáshoz.</string>
+    <string name="app_lock">Alkalmazászár</string>
+    <string name="unlock">Feloldás</string>
+    <string name="lock_on">Az alkalmazászár be van kapcsolva</string>
+    <string name="lock_off">Az alkalmazászár ki van kapcsolva</string>
+    <string name="lock_needs_screen">Először állítson be képernyőzárat a telefonon</string>
+    <string name="new_message">Új üzenet</string>
 </resources>

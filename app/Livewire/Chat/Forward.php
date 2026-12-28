@@ -17,6 +17,7 @@ use Wirechat\Wirechat\Livewire\Concerns\ResolvesPanelSearchResults;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Message;
 use Wirechat\Wirechat\Services\MessageForwarder;
+use Wirechat\Wirechat\Services\SecretChats;
 use Wirechat\Wirechat\Support\Access;
 use Wirechat\Wirechat\Support\Enums\ToastType;
 
@@ -109,7 +110,7 @@ class Forward extends ModalComponent
         $groups->load(['participants' => fn ($query) => $query->whereParticipantable($user)]);
 
         foreach ($chats as $chat) {
-            if ($chat->isSelf() || count($targets) >= self::OFFERED || ($chat->isGroup() && ! Access::viewChat($user, $chat))) {
+            if ($chat->isSelf() || app(SecretChats::class)->isSecret($chat->getKey()) || count($targets) >= self::OFFERED || ($chat->isGroup() && ! Access::viewChat($user, $chat))) {
                 continue;
             }
 

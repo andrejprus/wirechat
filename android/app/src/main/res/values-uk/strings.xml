@@ -43,4 +43,10 @@
     <string name="update_failed">Не вдалося встановити оновлення.</string>
     <string name="update_unreachable">Не вдалося завантажити оновлення.</string>
     <string name="update_done">Wirechat %1$s встановлено. Торкніться, щоб відкрити.</string>
+    <string name="app_lock">Блокування застосунку</string>
+    <string name="unlock">Розблокувати</string>
+    <string name="lock_on">Блокування застосунку ввімкнено</string>
+    <string name="lock_off">Блокування застосунку вимкнено</string>
+    <string name="lock_needs_screen">Спочатку налаштуйте блокування екрана на телефоні</string>
+    <string name="new_message">Нове повідомлення</string>
 </resources>

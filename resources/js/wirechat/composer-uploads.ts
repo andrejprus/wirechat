@@ -1,7 +1,7 @@
 // Choosing, checking, compressing and ordering the files of the composer.
 import { component, type Stop } from './alpine';
-import { compressPhoto, isPhoto } from './compress';
-import type { Composer, Field, Original, Progress, Transfer, UploadOptions } from './composer-wire';
+import { isPhoto, preparePhoto } from './compress';
+import type { Composer, Field, Layer, Original, Progress, Transfer, UploadOptions } from './composer-wire';
 import { dragUpload, uploadNames } from './reorder';
 import type { wirechatComposer } from './composer';
 
@@ -45,7 +45,13 @@ export function accepted(composer: Uploading, type: Field, files: File[], taken 
     });
 }
 
-export function uploadFiles(composer: Uploading, type: Field, files: File[], after?: Stop, added?: string[]) {
+interface PhotoEdit {
+    layers: Layer[];
+    failed: string;
+    tooLarge: string;
+}
+
+export function uploadFiles(composer: Uploading, type: Field, files: File[], after?: (names: string[]) => void, edit?: PhotoEdit) {
     const { transfer, uploadOptions: options } = composer;
     const rules = options.compression;
     transfer.field = type;
@@ -57,7 +63,7 @@ export function uploadFiles(composer: Uploading, type: Field, files: File[], aft
         transfer.transmitting = false;
         transfer.progress = 0;
     };
-    if (type !== 'media' || !rules || !files.some(isPhoto)) {
+    if (type !== 'media' || (!edit?.layers.length && (!rules || !files.some(isPhoto)))) {
         return transmit(files);
     }
 
@@ -65,14 +71,16 @@ export function uploadFiles(composer: Uploading, type: Field, files: File[], aft
     void (async () => {
         const ready: File[] = [];
         const picked: File[] = [];
+        const allowPng = options.media.extensions.includes('png');
         for (const file of files) {
-            const smaller = await compressPhoto(file, rules.side, rules.quality);
+            const photo = await preparePhoto(file, rules, edit?.layers, allowPng);
             if (stopped()) return;
-            if (smaller.size > options.media.maxBytes) {
-                warn(composer, options.media.tooLarge);
+            if (!photo) return failed();
+            if (photo.size > options.media.maxBytes) {
+                warn(composer, edit?.tooLarge ?? options.media.tooLarge);
                 continue;
             }
-            ready.push(smaller);
+            ready.push(photo);
             picked.push(file);
         }
         if (ready.length) transmit(ready, picked);
@@ -81,21 +89,22 @@ export function uploadFiles(composer: Uploading, type: Field, files: File[], aft
 
     function failed() {
         reset();
-        if (!transfer.disposed) composer.$dispatch('wirechat-toast', { type: 'error', message: options.failed });
+        if (!transfer.disposed) composer.$dispatch('wirechat-toast', { type: 'error', message: edit?.failed ?? options.failed });
     }
 
     function transmit(ready: File[], picked: File[] = files) {
+        const names: string[] = [];
         const keep = (index: number, result: unknown) => {
             const name = Array.isArray(result) ? result[index] : result;
-            if (typeof name !== 'string') return;
-            added?.push(name);
+            if (typeof name !== 'string' || stopped()) return;
+            if (after) names.push(name);
             const file = picked[index];
-            if (type === 'media' && file && isPhoto(file)) composer.originals?.().set(name, { file });
+            if (type === 'media' && file && isPhoto(file)) composer.originals?.().set(name, { file, layers: edit?.layers });
         };
         const finished = () => {
             reset();
             // Start after Livewire has drained its current upload callback.
-            if (after) queueMicrotask(after);
+            if (after) queueMicrotask(() => { if (!stopped()) after(names); });
         };
         // Allow for multipart headers. S3 and large payloads need individual requests.
         const bytes = ready.reduce((total, file) => total + file.size + 1024, 1024);

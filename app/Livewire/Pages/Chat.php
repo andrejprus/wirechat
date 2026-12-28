@@ -6,6 +6,7 @@ use Livewire\Attributes\Locked;
 use Livewire\Component;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
+use Wirechat\Wirechat\Services\SecretChats;
 use Wirechat\Wirechat\Support\Access;
 
 class Chat extends Component
@@ -25,6 +26,10 @@ class Chat extends Component
 
         // Check if the user belongs to the conversation
         abort_unless(Access::viewChat(auth()->user(), $this->conversation), 403);
+
+        if ($this->panel()->hasSecretChats() && app(SecretChats::class)->isSecret($this->conversation->getKey())) {
+            $this->redirectRoute('wirechat.secret.'.$this->panel()->getId().'.show', ['conversation' => $this->conversation->getKey()]);
+        }
 
     }
 

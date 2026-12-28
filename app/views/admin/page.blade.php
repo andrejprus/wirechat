@@ -12,7 +12,7 @@
         </div>
 
         <nav id="admin-menu" popover aria-label="{{ __('account::admin.title') }}"
-            class="fixed inset-y-0 start-0 end-auto m-0 h-full max-h-none w-72 max-w-[85vw] flex-col gap-4 overflow-y-auto border-0 border-e border-zinc-200 bg-white p-3 text-zinc-900 backdrop:bg-black/50 open:flex lg:static lg:flex lg:w-60 lg:shrink-0 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100">
+            class="wc-side-menu fixed inset-y-0 start-0 end-auto m-0 h-full max-h-none w-72 max-w-[85vw] flex-col gap-4 overflow-y-auto overscroll-contain border-0 border-e border-zinc-200 bg-white p-3 text-zinc-900 backdrop:bg-black/50 open:flex lg:static lg:flex lg:w-60 lg:shrink-0 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100">
             <div class="flex items-center gap-2 px-2">
                 <x-wirechat::glyph name="shield" bare class="size-5 shrink-0 text-primary-600 dark:text-primary-400" />
                 <p class="min-w-0 flex-1 text-sm font-semibold wrap-anywhere">{{ __('account::admin.title') }}</p>

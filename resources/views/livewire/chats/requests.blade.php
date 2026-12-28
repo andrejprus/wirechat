@@ -38,7 +38,7 @@
         </div>
     </div>
 
-    <div class="flex-1 overflow-y-auto px-4" role="tabpanel" id="wc-requests-panel-{{ $this->getId() }}"
+    <div class="flex-1 overflow-y-auto overscroll-contain px-4" role="tabpanel" id="wc-requests-panel-{{ $this->getId() }}"
         aria-labelledby="wc-requests-{{ $isIncomingTab ? 'incoming' : 'outgoing' }}-{{ $this->getId() }}">
         @if (! $hasRequests)
             <div class="flex min-h-40 items-center justify-center text-center" dusk="requests-empty-state">

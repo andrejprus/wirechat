@@ -10,4 +10,9 @@
         <intent android:action="io.wirechat.mobile.NOTIFICATIONS"
             android:targetPackage="io.wirechat.mobile" android:targetClass="io.wirechat.mobile.MainActivity" />
     </shortcut>
+    <shortcut android:shortcutId="lock" android:icon="@drawable/ic_lock"
+        android:shortcutShortLabel="@string/app_lock">
+        <intent android:action="io.wirechat.mobile.LOCK"
+            android:targetPackage="io.wirechat.mobile" android:targetClass="io.wirechat.mobile.MainActivity" />
+    </shortcut>
 </shortcuts>

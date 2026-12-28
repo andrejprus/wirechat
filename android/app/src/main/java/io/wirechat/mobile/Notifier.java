@@ -37,6 +37,8 @@ final class Notifier {
     private static final String SILENT = "messages_silent";
     static final String CONNECTION = "connection";
     static final String CHAT = "chat";
+    /** The id the server gives the single notification of an account that hides names. */
+    private static final String ACCOUNT = "account";
     private static final String STATE = "notified";
     private static final int MESSAGE_ID = 1;
     private static final int ACCOUNT_ID = 3;
@@ -146,7 +148,8 @@ final class Notifier {
             }
         }
         Bitmap large = avatar(chat.isNull("avatar") ? null : chat.getString("avatar"), site);
-        if (large == null) large = face != null ? face : initial(chat.getString("title"));
+        // The one notification that names nobody carries no picture either.
+        if (large == null && !ACCOUNT.equals(id)) large = face != null ? face : initial(chat.getString("title"));
         int unread = chat.getInt("unread");
         Intent open = new Intent(context, MainActivity.class)
                 .setData(Uri.fromParts("chat", id, null))
@@ -166,11 +169,25 @@ final class Notifier {
                 .setSubText(unread > 1 ? String.valueOf(unread) : null)
                 // The account keeps these off a locked screen altogether.
                 .setVisibility(chat.optBoolean("secret") ? Notification.VISIBILITY_SECRET : Notification.VISIBILITY_PRIVATE)
+                // Shown instead where the phone hides sensitive content on its lock screen.
+                .setPublicVersion(redacted(chat.getBoolean("sound") ? MESSAGES : SILENT, latest.getLong("at")))
                 .setCategory(Notification.CATEGORY_MESSAGE)
                 .setOnlyAlertOnce(!alert)
                 .setAutoCancel(true)
                 .setContentIntent(PendingIntent.getActivity(context, 0, open,
                         PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE))
+                .build();
+    }
+
+    /** Says that something arrived, without who or what. */
+    private Notification redacted(String channel, long at) {
+        return new Notification.Builder(context, channel)
+                .setSmallIcon(R.drawable.ic_notification)
+                .setContentTitle(context.getString(R.string.app_name))
+                .setContentText(context.getString(R.string.new_message))
+                .setWhen(at)
+                .setShowWhen(true)
+                .setCategory(Notification.CATEGORY_MESSAGE)
                 .build();
     }
 

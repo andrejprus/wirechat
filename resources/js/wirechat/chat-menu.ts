@@ -179,8 +179,8 @@ export function wirechatChatMenu() {
             stopPosition = popup = layer = undefined;
             if (menu) menu.style.display = 'none';
             if (restore && this.chat !== null) focusInPlace(opener);
+            // What it shows stays while it fades out; open() resets it.
             this.chat = null;
-            this.confirming = null;
         },
 
         items(): HTMLElement[] {

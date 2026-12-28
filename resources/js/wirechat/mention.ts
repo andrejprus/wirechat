@@ -43,6 +43,8 @@ export function wirechatMentions() {
 
     return component<Wire>()({
         open: [] as Member[],
+        /** What the list draws: it keeps the last names while it fades out. */
+        rows: [] as Member[],
         active: 0,
         listId: '',
         init() {
@@ -102,6 +104,7 @@ export function wirechatMentions() {
         },
         show(members: Member[]) {
             this.open = members;
+            if (members.length) this.rows = members;
             this.highlight(0);
         },
         highlight(index: number) {

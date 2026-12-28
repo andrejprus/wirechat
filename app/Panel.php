@@ -42,6 +42,7 @@ use Wirechat\Wirechat\Panel\Concerns\HasRecordings;
 use Wirechat\Wirechat\Panel\Concerns\HasReplyMarks;
 use Wirechat\Wirechat\Panel\Concerns\HasRoutes;
 use Wirechat\Wirechat\Panel\Concerns\HasSearchableAttributes;
+use Wirechat\Wirechat\Panel\Concerns\HasSecretChats;
 use Wirechat\Wirechat\Panel\Concerns\HasSettings;
 use Wirechat\Wirechat\Panel\Concerns\HasUnreadIndicator;
 use Wirechat\Wirechat\Panel\Concerns\HasUsersSearch;
@@ -90,6 +91,7 @@ class Panel
     use HasReplyMarks;
     use HasRoutes;
     use HasSearchableAttributes;
+    use HasSecretChats;
     use HasSettings;
     use HasUnreadIndicator;
     use HasUsersSearch;

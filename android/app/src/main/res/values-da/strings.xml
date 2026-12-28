@@ -43,4 +43,10 @@
     <string name="update_failed">Opdateringen kunne ikke installeres.</string>
     <string name="update_unreachable">Opdateringen kunne ikke hentes.</string>
     <string name="update_done">Wirechat %1$s er installeret. Tryk for at åbne.</string>
+    <string name="app_lock">Applås</string>
+    <string name="unlock">Lås op</string>
+    <string name="lock_on">Applåsen er slået til</string>
+    <string name="lock_off">Applåsen er slået fra</string>
+    <string name="lock_needs_screen">Indstil først en skærmlås på telefonen</string>
+    <string name="new_message">Ny besked</string>
 </resources>

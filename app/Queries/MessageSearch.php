@@ -5,6 +5,7 @@ namespace Wirechat\Wirechat\Queries;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Wirechat\Wirechat\Models\Message;
+use Wirechat\Wirechat\Services\SecretChats;
 use Wirechat\Wirechat\Support\Like;
 
 /**
@@ -20,6 +21,8 @@ final class MessageSearch
     {
         // "X pinned a message" and its like are not messages of anybody.
         $this->messages->notService();
+        // The server cannot read them, and ciphertext must not match by chance.
+        app(SecretChats::class)->exclude($this->messages, $this->messages->getModel()->qualifyColumn('conversation_id'));
     }
 
     public function withoutAttachments(): self

@@ -10,6 +10,7 @@ use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Queries\RecordingPreviews;
 use Wirechat\Wirechat\Services\MembershipMessages;
 use Wirechat\Wirechat\Services\MessageReceipts;
+use Wirechat\Wirechat\Services\SecretChats;
 use Wirechat\Wirechat\Support\Enums\UnreadIndicatorType;
 use Wirechat\Wirechat\Support\Mute;
 
@@ -123,6 +124,7 @@ class ConversationList extends Composer
             $rows[] = [
                 'key' => $key,
                 'conversation' => $conversation,
+                'secret' => app(SecretChats::class)->isSecret($conversation->getKey()),
                 'group' => $isGroup ? $conversation->group : null,
                 'receiver' => match (true) {
                     $isGroup => null,

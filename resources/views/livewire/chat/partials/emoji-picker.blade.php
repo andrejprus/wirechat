@@ -5,23 +5,17 @@
 
         @if ($floatingEmojiPicker)
          x-anchor.top-start.offset.8="footer"
-         x-transition:enter="transition ease-out duration-180 transform"
-         x-transition:enter-start="opacity-0 translate-y-4 scale-90"
-         x-transition:enter-end="opacity-100 translate-y-0 scale-100"
-         x-transition:leave="transition ease-in duration-180 transform"
-         x-transition:leave-start="opacity-100 translate-y-0 scale-100"
-         x-transition:leave-end="opacity-0 translate-y-4 scale-90"
              dusk="floating-emojipicker"
 
              @else
-        x-transition:enter="transition  ease-out duration-180 transform"
-        x-transition:enter-start=" translate-y-full" x-transition:enter-end=" translate-y-0"
-        x-transition:leave="transition ease-in duration-180 transform" x-transition:leave-start=" translate-y-0"
-        x-transition:leave-end="translate-y-full"
+        x-transition:enter="wc-enter"
+        x-transition:enter-start="motion-safe:translate-y-full" x-transition:enter-end="translate-y-0"
+        x-transition:leave="wc-leave" x-transition:leave-start="translate-y-0"
+        x-transition:leave-end="motion-safe:translate-y-full"
              dusk="docked-emojipicker"
         @endif
         @class([
-                "max-w-[min(32rem,calc(100vw-10px))] h-[min(450px,60dvh)] xl:h-[min(520px,60dvh)] z-50 wc-shadow-raised  bg-[var(--wc-light-primary)] dark:bg-[var(--wc-dark-primary)] border border-[var(--wc-light-border)] dark:border-[var(--wc-dark-border)] rounded-xl"=>$floatingEmojiPicker,
+                "wc-popup origin-bottom [--wc-popup-shift:0.75rem] max-w-[min(32rem,calc(100vw-10px))] h-[min(450px,60dvh)] xl:h-[min(520px,60dvh)] z-50 wc-shadow-raised  bg-[var(--wc-light-primary)] dark:bg-[var(--wc-dark-primary)] border border-[var(--wc-light-border)] dark:border-[var(--wc-dark-border)] rounded-xl"=>$floatingEmojiPicker,
                 "relative min-w-full  border-b  h-[min(24rem,50dvh)] border-[var(--wc-light-primary)] dark:border-[var(--wc-dark-primary)] "=>!$floatingEmojiPicker,
                 "wc-emoji-panel w-full flex inset-x-auto py-2 sm:px-4 py-1.5  "])>
 

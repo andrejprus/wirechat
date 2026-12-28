@@ -24,13 +24,13 @@ foreach (app(PanelRegistry::class)->all() as $panel) {
                 Route::get('/{conversation}', [SecretChatController::class, 'show'])->name('show');
             });
             Route::middleware('throttle:60,1,wirechat-secret-write')->group(function () {
-                Route::put('/identity', [SecretChatController::class, 'storeIdentity']);
+                Route::put('/identity', [SecretChatController::class, 'storeIdentity'])->name('identity.store');
                 Route::post('/devices', [SecretChatController::class, 'storeDevice'])->name('devices');
                 Route::post('/{conversation}/start', [SecretChatController::class, 'start'])->name('start');
                 Route::post('/{conversation}/keys', [SecretChatController::class, 'storeKeys'])->name('keys');
                 Route::post('/{conversation}/messages', [SecretChatController::class, 'store'])->name('send');
-                Route::patch('/{conversation}/messages/{message}', [SecretChatController::class, 'update']);
-                Route::delete('/{conversation}/messages/{message}', [SecretChatController::class, 'destroy']);
+                Route::patch('/{conversation}/messages/{message}', [SecretChatController::class, 'update'])->name('edit');
+                Route::delete('/{conversation}/messages/{message}', [SecretChatController::class, 'destroy'])->name('delete');
             });
         });
 }

@@ -1,26 +1,42 @@
 import { pageLanguage, timeZone } from './locale';
 
+// A history morph often reuses the same nodes, and the observer also sees
+// our own text updates. Keep only the last value for each mounted node.
+function byElement<T>(format: (date: Date) => T) {
+    const values = new WeakMap<HTMLElement, { iso: string; value: T }>();
+    return (element: HTMLElement, iso: string) => {
+        const cached = values.get(element);
+        if (cached?.iso === iso) return cached.value;
+        const value = format(new Date(iso));
+        values.set(element, { iso, value });
+        return value;
+    };
+}
+
 function build(locale: string | undefined, timeZone: string) {
+    const time = new Intl.DateTimeFormat(locale, { timeZone, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+    const calendar = new Intl.DateTimeFormat(locale, {
+        calendar: 'gregory', numberingSystem: 'latn', timeZone, year: 'numeric', month: '2-digit', day: '2-digit',
+    });
+    // Use local Gregorian parts as a UTC day number. DST days can be 23 or 25 hours.
+    const day = (date: Date) => {
+        const parts = Object.fromEntries(calendar.formatToParts(date).map(({ type, value }) => [type, value]));
+        return Date.UTC(Number(parts.year), Number(parts.month) - 1, Number(parts.day)) / 86400000;
+    };
+
     return {
-        time: new Intl.DateTimeFormat(locale, { timeZone, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }),
-        // Date.UTC needs Gregorian years and digits JavaScript can read. Keep these options off the formatters used for display.
-        parts: new Intl.DateTimeFormat(locale, {
-            calendar: 'gregory', numberingSystem: 'latn', timeZone, year: 'numeric', month: '2-digit', day: '2-digit',
-        }),
+        locale,
+        timeZone,
+        time: byElement(date => time.format(date)),
+        date: byElement(date => ({ date, number: day(date) })),
+        today: () => day(new Date()),
         weekday: new Intl.DateTimeFormat(locale, { timeZone, weekday: 'long' }),
         older: new Intl.DateTimeFormat(locale, { timeZone, day: '2-digit', month: '2-digit', year: 'numeric' }),
     };
 }
 
-// Building a formatter is costly and the history is localized after every change.
-const built = new Map<string, ReturnType<typeof build>>();
-
-function formatters(locale: string | undefined, zone: string) {
-    const key = `${locale}|${zone}`;
-    let formats = built.get(key);
-    if (!formats) built.set(key, formats = build(locale, zone));
-    return formats;
-}
+// All chat roots on this page read the same language and browser time zone.
+let current: ReturnType<typeof build> | undefined;
 
 export function localizeChatTimes(container: HTMLElement): boolean {
     if (!container || !window.Intl?.DateTimeFormat) return false;
@@ -29,56 +45,38 @@ export function localizeChatTimes(container: HTMLElement): boolean {
         const zone = timeZone();
         if (!zone) return false;
 
-        const formats = formatters(pageLanguage(), zone);
-        const localCalendarDayNumber = (date: Date) => {
-            const parts = Object.fromEntries(
-                formats.parts.formatToParts(date).map(({ type, value }) => [type, value]),
-            );
-
-            // Use local Gregorian parts as a UTC day number. DST days can be 23 or 25 hours.
-            return Date.UTC(
-                Number(parts.year),
-                Number(parts.month) - 1,
-                Number(parts.day),
-            ) / 86400000;
-        };
-        const separators = [...container.querySelectorAll<HTMLElement>('[data-wirechat-local-date-separator]')];
-        const dates = separators.map((element) => {
-            // SQLite sorts undated imports together. Keep the server label
-            // for that group and localize the dated rows on the same page.
-            if (element.dataset.wirechatLocalDate === '') return { element, date: null, dayNumber: null };
-            const date = new Date(element.dataset.wirechatLocalDate ?? '');
-            return { element, date, dayNumber: localCalendarDayNumber(date) };
-        });
-        const timestampUpdates = [...container.querySelectorAll<HTMLElement>('[data-wirechat-timestamp]')]
-            .filter(element => element.dataset.wirechatTimestamp !== '')
-            .map(element => ({
-                element,
-                formattedTime: formats.time.format(new Date(element.dataset.wirechatTimestamp ?? '')),
-            }));
-
-        const todayDayNumber = localCalendarDayNumber(new Date());
+        const locale = pageLanguage();
+        if (!current || current.locale !== locale || current.timeZone !== zone) current = build(locale, zone);
+        const formats = current;
+        const todayDayNumber = formats.today();
         let previousDayNumber: number | null | undefined;
 
-        // The observer also sees our edits. Skip unchanged text to avoid an endless update loop.
-        for (const { element, formattedTime } of timestampUpdates) {
-            if (element.textContent !== formattedTime) element.textContent = formattedTime;
+        for (const element of container.querySelectorAll<HTMLElement>('[data-wirechat-timestamp]')) {
+            const iso = element.dataset.wirechatTimestamp;
+            if (!iso) continue;
+            const text = formats.time(element, iso);
+            if (element.textContent !== text) element.textContent = text;
         }
 
-        for (const { element, date, dayNumber } of dates) {
+        for (const element of container.querySelectorAll<HTMLElement>('[data-wirechat-local-date-separator]')) {
+            // Undated imports share one separator and keep their original label.
+            const iso = element.dataset.wirechatLocalDate;
+            const local = iso ? formats.date(element, iso) : null;
+            const dayNumber = local?.number ?? null;
             const isNewLocalDay = dayNumber !== previousDayNumber;
-            element.style.display = isNewLocalDay ? 'flex' : 'none';
+            const display = isNewLocalDay ? 'flex' : 'none';
+            if (element.style.display !== display) element.style.display = display;
 
-            if (isNewLocalDay && dayNumber !== null && date) {
-                const daysAgo = todayDayNumber - dayNumber;
+            if (isNewLocalDay && local) {
+                const daysAgo = todayDayNumber - local.number;
                 let label = container.dataset.messageToday;
 
                 if (daysAgo === 1) {
                     label = container.dataset.messageYesterday;
                 } else if (daysAgo !== 0) {
                     label = daysAgo > 1 && daysAgo <= 7
-                        ? formats.weekday.format(date)
-                        : formats.older.format(date);
+                        ? formats.weekday.format(local.date)
+                        : formats.older.format(local.date);
                 }
 
                 if (label !== undefined && element.textContent !== label) element.textContent = label;

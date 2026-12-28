@@ -1,41 +1,19 @@
-// The emoji picker is a second script of the package, fetched when a picker is first wanted.
+// The picker is shared by photo editors and message composers on this page.
 import type { Database, Picker } from 'emoji-picker-element';
 import { component } from './alpine';
+import { localScript } from './local-script';
 
 declare const __WIRECHAT_PICKER_VERSION__: string;
 
-// Read while the runtime runs: the picker script lies beside it, wherever the host serves assets from.
-const runtime = typeof document === 'undefined' ? null : document.currentScript as HTMLScriptElement | null;
-
-let pending: Promise<void> | undefined;
-
 const PATIENCE = 20000;
+const registered = () => customElements.get('emoji-picker');
+const load = localScript(() => 'emoji/picker.min.js?v=' + __WIRECHAT_PICKER_VERSION__, registered);
 
 /** A host may register its own picker, which then takes precedence. */
-export const emojiPickerReady = () => !!customElements.get('emoji-picker');
+export const emojiPickerReady = () => !!registered();
 
-/** One request for all composers. A failed one is forgotten, so that the next call tries again. */
-export function loadEmojiPicker(): Promise<void> {
-    if (emojiPickerReady()) return Promise.resolve();
-    return pending ??= new Promise<void>((resolve, reject) => {
-        const script = document.createElement('script');
-        const file = 'emoji/picker.min.js?v=' + __WIRECHAT_PICKER_VERSION__;
-        script.src = runtime?.src ? new URL(file, runtime.src).href : '/vendor/wirechat/' + file;
-        if (runtime?.nonce) script.nonce = runtime.nonce;
-        // A request that never answers must not leave the panel waiting for ever.
-        const stalled = setTimeout(() => settle(), PATIENCE);
-        const settle = () => {
-            clearTimeout(stalled);
-            script.remove();
-            pending = undefined;
-            // An error page answered with status 200 loads too, so look for the element.
-            if (emojiPickerReady()) resolve();
-            else reject(new Error('The emoji picker could not be loaded'));
-        };
-        script.addEventListener('load', settle, { once: true });
-        script.addEventListener('error', settle, { once: true });
-        document.head.append(script);
-    });
+export async function loadEmojiPicker(): Promise<void> {
+    if (!emojiPickerReady()) await load();
 }
 
 /**

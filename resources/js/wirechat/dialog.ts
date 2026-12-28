@@ -1,4 +1,4 @@
-import { focusInPlace, containingWidget } from './dom';
+import { focusInPlace, containingWidget, wireComponent } from './dom';
 import { component, type Stop } from './alpine';
 import { focusButton, scopeChat } from './actions';
 import { holdRemovedPanes } from './fade';
@@ -51,12 +51,29 @@ function dialog(closedEvent: 'wireChatModalClosed' | 'chatDrawerClosed' | 'chats
     const settings = closedEvent === 'chatsDrawerClosed';
     const entriesProperty = drawer ? 'drawerComponents' : 'components';
     const activeProperty = drawer ? 'activeDrawerComponent' : 'activeComponent';
+    // Transitions and focus restoration are local to this stack. The templates
+    // only need to observe which panes to show and which control has focus.
+    let revision = 0;
+    let transitionTimer: number | undefined;
+    let opener: HTMLElement | null = null;
+    let returnFocus: Record<string, HTMLElement> = {};
+    let focusObserver: ResizeObserver | undefined;
+    let stopSaving: Stop | undefined;
+    // A section selected from the side list returns there on Back.
+    let fromList: Record<string, boolean> = {};
+    let choseFromList = false;
+    let defaultRequest = '';
     let stopRedirect: Stop | undefined;
     let redirecting: Element | undefined;
     let stopWidth: Stop | undefined;
     // One per child on the way to the one shown, for the phone's Back.
     const layers = new Map<string, Stop>();
     let stopGhosts: Stop | undefined;
+
+    function stopWatchingFocus() {
+        focusObserver?.disconnect();
+        focusObserver = undefined;
+    }
 
     function dropLayers(after?: string) {
         let drop = after === undefined;
@@ -80,11 +97,7 @@ function dialog(closedEvent: 'wireChatModalClosed' | 'chatDrawerClosed' | 'chats
         show: false,
         activeId: '',
         titleId: null as string | null,
-        opener: null as HTMLElement | null,
-        returnFocus: {} as Record<string, HTMLElement>,
         focusable: 'a[href], button:not([disabled]), input:not([type=hidden]):not([disabled]), textarea:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])',
-        focusObserver: null as ResizeObserver | null,
-        generation: 0,
         closeOnEscape: false,
         closeOnEscapeIsForceful: false,
         closeOnClickAway: false,
@@ -103,7 +116,7 @@ function dialog(closedEvent: 'wireChatModalClosed' | 'chatDrawerClosed' | 'chats
             if (id) this.activate(id);
 
             // Direct destroy/reset calls may arrive without a close event.
-            this.$watch('$wire.' + this.activeProperty, id => {
+            this.$watch('$wire.' + activeProperty, id => {
                 if (!this.show) return;
                 if (!id) {
                     this.hide();
@@ -119,22 +132,21 @@ function dialog(closedEvent: 'wireChatModalClosed' | 'chatDrawerClosed' | 'chats
             dropLayers();
         },
         cancelPending() {
-            this.generation++;
+            revision++;
             stopRedirect?.();
             stopRedirect = undefined;
             redirecting = undefined;
-            this.focusObserver?.disconnect();
-            this.focusObserver = null;
+            stopWatchingFocus();
             this.stopTransition();
-            this.stopSaving?.();
+            stopSaving?.();
         },
         onOpen(event: CustomEvent<{ id?: string }>) {
             if (event.target !== window && event.target !== this.$wire.$el) return;
             const id = event.detail?.id;
             if (!id || id !== this.$wire.get(activeProperty)) return;
             // The window was closed while its first section was on the way.
-            if (!this.show && this.defaultRequest && this.entries[id]?.name === this.defaultRequest) {
-                this.defaultRequest = '';
+            if (!this.show && defaultRequest && this.entries[id]?.name === defaultRequest) {
+                defaultRequest = '';
                 this.$wire.returnToDialog(id, null, true);
                 return;
             }
@@ -149,8 +161,7 @@ function dialog(closedEvent: 'wireChatModalClosed' | 'chatDrawerClosed' | 'chats
             for (const [id, entry] of Object.entries(this.entries)) {
                 if (entry.viewer !== viewer) continue;
                 const child = this.$refs[id]?.firstElementChild;
-                const key = child?.getAttribute('wire:id');
-                const owner = key ? window.Livewire.find(key)?.panel : undefined;
+                const owner = wireComponent(child)?.panel;
                 if ((owner ?? entry.arguments?.panel) !== panel) continue;
 
                 if (this.activeId === id) this.hide();
@@ -166,7 +177,7 @@ function dialog(closedEvent: 'wireChatModalClosed' | 'chatDrawerClosed' | 'chats
                 && !this.$refs[this.activeId]?.contains(target)) return;
 
             const source = containingWidget(target);
-            if (this.entriesProperty === 'drawerComponents') {
+            if (drawer) {
                 const widget = containingWidget(this.$el);
                 const owner = data.widgetId ?? target?.closest<HTMLElement>('[data-wc-widget-owner]')?.dataset.wcWidgetOwner;
                 if (source && source !== widget) return;
@@ -185,8 +196,7 @@ function dialog(closedEvent: 'wireChatModalClosed' | 'chatDrawerClosed' | 'chats
             if (!this.show || !entry) return false;
 
             const params = { id: this.activeId, closing: true };
-            const child = this.$refs[this.activeId]?.firstElementChild?.getAttribute('wire:id');
-            if (child) window.Livewire.find(child)?.$dispatchSelf(eventName, params);
+            wireComponent(this.$refs[this.activeId]?.firstElementChild)?.$dispatchSelf(eventName, params);
             return params.closing;
         },
         /** A form with unsaved input, on show or behind another section, is not lost by accident. */
@@ -213,7 +223,7 @@ function dialog(closedEvent: 'wireChatModalClosed' | 'chatDrawerClosed' | 'chats
         focusSettingsButton(event: MouseEvent) {
             // The section asked for next was chosen in the list, wherever the focus has gone by then.
             const index = settings ? this.settingsIndex() : null;
-            this.choseFromList = Boolean(index && this.$refs[index]?.contains(event.target as Node));
+            choseFromList = Boolean(index && this.$refs[index]?.contains(event.target as Node));
             focusButton(event, '.wc-settings-page button');
         },
         closeOnBackdrop() {
@@ -233,7 +243,7 @@ function dialog(closedEvent: 'wireChatModalClosed' | 'chatDrawerClosed' | 'chats
             }
 
             if (entry.modalAttributes.dispatchCloseEvent === true) {
-                this.$wire.dispatch(this.closedEvent, { name: entry.name });
+                this.$wire.dispatch(closedEvent, { name: entry.name });
             }
 
             // Livewire can dispatch a close and redirect in the same response.
@@ -244,7 +254,7 @@ function dialog(closedEvent: 'wireChatModalClosed' | 'chatDrawerClosed' | 'chats
             }
 
             let skip = Number.isSafeInteger(skipPreviousModals) ? Math.max(0, skipPreviousModals) : 0;
-            if (drawer && !force && this.fromList[id] && this.settingsIndex()) {
+            if (drawer && !force && fromList[id] && this.settingsIndex()) {
                 skip = Math.max(0, this.componentHistory.length - 1);
                 destroySkipped = true;
             }
@@ -270,28 +280,28 @@ function dialog(closedEvent: 'wireChatModalClosed' | 'chatDrawerClosed' | 'chats
 
             const from = this.activeId;
             const list = drawer ? this.settingsList() : null;
-            const automatic = !back && list !== null && id !== list && entry.name === this.defaultRequest;
+            const automatic = !back && list !== null && id !== list && entry.name === defaultRequest;
             const index = drawer ? this.settingsIndex() : null;
             if (!back && index && id !== index) {
-                this.fromList[id] = automatic || this.choseFromList || Boolean(list && this.$refs[list]?.contains(document.activeElement));
-                this.choseFromList = false;
+                fromList[id] = automatic || choseFromList || Boolean(list && this.$refs[list]?.contains(document.activeElement));
+                choseFromList = false;
             }
-            if (!this.show || id !== list) this.defaultRequest = '';
+            if (!this.show || id !== list) defaultRequest = '';
             this.cancelPending();
             if (!this.show) {
-                this.opener = this.findOpener();
+                opener = this.findOpener();
             } else if (!back && from !== id) {
                 // The control used may be on the page before, or in the list beside it.
                 const used = [from, list].find(key => key && key !== id && this.$refs[key]?.contains(document.activeElement));
-                if (used) this.returnFocus[used] = document.activeElement as HTMLElement;
+                if (used) returnFocus[used] = document.activeElement as HTMLElement;
             }
 
             this.show = true;
             this.activeId = id;
             // The section opened by itself leaves the focus and the window's title where they are.
             if (!automatic) this.titleId = null;
-            for (const key of Object.keys(this.returnFocus)) {
-                if (!this.entries[key] || this.entries[key].retained) delete this.returnFocus[key];
+            for (const key of Object.keys(returnFocus)) {
+                if (!this.entries[key] || this.entries[key].retained) delete returnFocus[key];
             }
 
             const attributes = entry.modalAttributes;
@@ -320,43 +330,41 @@ function dialog(closedEvent: 'wireChatModalClosed' | 'chatDrawerClosed' | 'chats
             if (!automatic) this.focusComponent(id, back ? null : attributes.focusSetting);
         },
         watchRedirect(id: string) {
-            const generation = this.generation;
+            const generation = revision;
             this.$nextTick(() => {
-                if (generation !== this.generation) return;
-                const key = this.$refs[id]?.firstElementChild?.getAttribute('wire:id');
-                const child = key ? window.Livewire.find(key) : undefined;
+                if (generation !== revision) return;
+                const child = wireComponent(this.$refs[id]?.firstElementChild);
                 if (!child) return;
 
                 stopRedirect = child.interceptMessage(({ onSuccess, onFinish }) => {
                     onSuccess(({ payload }) => {
-                        if (!payload.effects.redirect || generation !== this.generation) return;
+                        if (!payload.effects.redirect || generation !== revision) return;
                         redirecting = child.$el;
                         onFinish(() => {
-                            if (generation === this.generation) redirecting = undefined;
+                            if (generation === revision) redirecting = undefined;
                         });
                     });
                 });
             });
         },
         focusComponent(id: string, setting?: string | null) {
-            const generation = this.generation;
+            const generation = revision;
             const focus = () => {
-                if (generation !== this.generation || this.activeId !== id) return;
+                if (generation !== revision || this.activeId !== id) return;
                 const root = this.$refs[id];
                 if (!root?.isConnected) return;
 
                 // x-show can keep the incoming page hidden for another frame.
                 // Wait for layout before deciding whether the previous control is visible.
                 if (root.offsetWidth === 0 && root.offsetHeight === 0) {
-                    if (!this.focusObserver) {
-                        this.focusObserver = new ResizeObserver(focus);
-                        this.focusObserver.observe(root);
+                    if (!focusObserver) {
+                        focusObserver = new ResizeObserver(focus);
+                        focusObserver.observe(root);
                     }
                     return;
                 }
 
-                this.focusObserver?.disconnect();
-                this.focusObserver = null;
+                stopWatchingFocus();
                 this.titleId = root.querySelector('[data-wc-dialog-title]')?.id ?? null;
 
                 const row = setting && [...root.querySelectorAll<HTMLElement>('[data-wc-setting]')]
@@ -369,7 +377,7 @@ function dialog(closedEvent: 'wireChatModalClosed' | 'chatDrawerClosed' | 'chats
                     return;
                 }
 
-                const previous = this.returnFocus[id];
+                const previous = returnFocus[id];
                 const target = previous?.getClientRects().length ? previous : (root.querySelector<HTMLElement>('[autofocus]') ?? root.querySelector<HTMLElement>(this.focusable));
                 // A control that is not rendered, such as the list's close button, cannot take the focus.
                 focusInPlace(target && target.getClientRects?.().length !== 0 ? target : this.$el);
@@ -389,21 +397,21 @@ function dialog(closedEvent: 'wireChatModalClosed' | 'chatDrawerClosed' | 'chats
             // The page stays in its window while that fades out.
             this.previousDrawerComponent = shown;
             this.closingList = beside;
-            this.drawerComponentTransitionTimeout = setTimeout(() => this.stopTransition(), FADE_TIME);
+            transitionTimer = setTimeout(() => this.stopTransition(), FADE_TIME);
             this.titleId = null;
-            this.returnFocus = {};
-            this.fromList = {};
-            this.choseFromList = false;
+            returnFocus = {};
+            fromList = {};
+            choseFromList = false;
             this.currentSection = '';
-            const opener = this.opener;
-            this.opener = null;
-            const generation = this.generation;
+            const previousOpener = opener;
+            opener = null;
+            const generation = revision;
             this.$nextTick(() => {
-                if (generation !== this.generation || !this.$el.isConnected) return;
+                if (generation !== revision || !this.$el.isConnected) return;
                 // A phone hides the list's pane while the window fades: its button has a box but takes no focus.
-                const usable = opener?.getClientRects().length
-                    && opener.checkVisibility?.({ visibilityProperty: true, checkVisibilityCSS: true }) !== false;
-                const target = usable ? opener : this.fallbackOpener();
+                const usable = previousOpener?.getClientRects().length
+                    && previousOpener.checkVisibility?.({ visibilityProperty: true, checkVisibilityCSS: true }) !== false;
+                const target = usable ? previousOpener : this.fallbackOpener();
                 focusInPlace(target);
             });
         },
@@ -413,7 +421,6 @@ function dialog(closedEvent: 'wireChatModalClosed' | 'chatDrawerClosed' | 'chats
         previousDrawerComponent: '',
         closingList: '',
         transitioningDrawerComponent: false,
-        drawerComponentTransitionTimeout: undefined as number | undefined,
 
         get activeDrawerComponent(): string {
             return this.activeId;
@@ -431,7 +438,7 @@ function dialog(closedEvent: 'wireChatModalClosed' | 'chatDrawerClosed' | 'chats
             }
         },
         stopTransition() {
-            clearTimeout(this.drawerComponentTransitionTimeout);
+            clearTimeout(transitionTimer);
             this.previousDrawerComponent = '';
             this.closingList = '';
             this.transitioningDrawerComponent = false;
@@ -443,7 +450,7 @@ function dialog(closedEvent: 'wireChatModalClosed' | 'chatDrawerClosed' | 'chats
 
             this.previousDrawerComponent = from;
             this.transitioningDrawerComponent = true;
-            this.drawerComponentTransitionTimeout = setTimeout(() => this.stopTransition(), FADE_TIME);
+            transitionTimer = setTimeout(() => this.stopTransition(), FADE_TIME);
         },
         shouldShowDrawerComponent(id: string) {
             return [this.activeDrawerComponent, this.previousDrawerComponent, this.closingList].includes(id);
@@ -462,15 +469,10 @@ function dialog(closedEvent: 'wireChatModalClosed' | 'chatDrawerClosed' | 'chats
             // way finds the list behind that section.
             return Object.keys(this.entries).find(key => this.$refs[key]?.querySelector('[data-wc-settings-index]')) ?? null;
         },
-        // Sections chosen from the list beside them: Back leads to the list, not to the one before.
-        fromList: {} as Record<string, boolean>,
-        choseFromList: false,
         /** Whether the window has room for the list and a section side by side. */
         wide: false,
         /** The component of the section on show, which marks its row in the list. */
         currentSection: '',
-        /** The component asked for on the user's behalf, until it arrives. */
-        defaultRequest: '',
         watchWidth() {
             const media = window.matchMedia?.('(width >= 48rem)');
             if (!media) return;
@@ -484,17 +486,17 @@ function dialog(closedEvent: 'wireChatModalClosed' | 'chatDrawerClosed' | 'chats
         },
         /** Beside the list, a section is always on show: at first the first one. */
         openDefaultSection(id: string) {
-            if (!this.show || this.activeId !== id || this.settingsList() !== id || this.defaultRequest) return;
+            if (!this.show || this.activeId !== id || this.settingsList() !== id || defaultRequest) return;
             const row = this.$refs[id]?.querySelector<HTMLElement>('[data-wc-settings-default]');
             if (!row?.dataset.wcOpens) return;
-            this.defaultRequest = row.dataset.wcOpens;
+            defaultRequest = row.dataset.wcOpens;
             row.click();
         },
         sectionName(id: string): string {
             if (!this.settingsIndex()) return '';
             // A page opened from inside a section keeps that section marked.
             const path = [...this.componentHistory, id];
-            const section = [...path].reverse().find(key => this.fromList[key]) ?? path[1];
+            const section = path.reverse().find(key => fromList[key]) ?? path[1];
             return section ? this.entries[section]?.name ?? '' : '';
         },
         /** Published drawer views bind this. */
@@ -504,7 +506,6 @@ function dialog(closedEvent: 'wireChatModalClosed' | 'chatDrawerClosed' | 'chats
 
         // The list drawer can also host the settings window.
         settingsWindow: false,
-        stopSaving: null as Stop | null,
         configureWindow(entry: Entry) {
             // In a widget too: the settings are a window over the page, not a part of the list column.
             this.settingsWindow = entry.modalAttributes.settingsWindow === true;
@@ -530,7 +531,7 @@ function dialog(closedEvent: 'wireChatModalClosed' | 'chatDrawerClosed' | 'chats
             const row = control.closest<HTMLElement>('[data-wc-setting], [data-wc-settings-form]');
             if (!row) return;
 
-            this.stopSaving?.();
+            stopSaving?.();
             focusInPlace(row);
             const ready = new MutationObserver(() => {
                 if (control.disabled) return;
@@ -542,9 +543,9 @@ function dialog(closedEvent: 'wireChatModalClosed' | 'chatDrawerClosed' | 'chats
             const stop = () => {
                 ready.disconnect();
                 row.removeEventListener('blur', stop);
-                this.stopSaving = null;
+                stopSaving = undefined;
             };
-            this.stopSaving = stop;
+            stopSaving = stop;
             ready.observe(control, { attributes: true, attributeFilter: ['disabled'] });
             row.addEventListener('blur', stop, { once: true });
         },

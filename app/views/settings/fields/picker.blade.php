@@ -49,7 +49,7 @@
         @endunless
     </div>
     <ul x-ref="list" x-show="open" x-cloak id="{{ $field['id'] }}-list" role="listbox" aria-label="{{ $field['label'] }}" tabindex="-1"
-        class="wc-gradient-surface mt-1 {{ $field['picker']['iconPrefix'] ? 'max-h-[min(28rem,55dvh)]' : 'max-h-60' }} overflow-y-auto overscroll-contain rounded-xl border border-zinc-200 bg-white p-1 dark:border-zinc-700 dark:bg-zinc-900">
+        class="wc-popup-in wc-gradient-surface mt-1 {{ $field['picker']['iconPrefix'] ? 'max-h-[min(28rem,55dvh)]' : 'max-h-60' }} overflow-y-auto overscroll-contain rounded-xl border border-zinc-200 bg-white p-1 dark:border-zinc-700 dark:bg-zinc-900">
         <template x-for="(option, index) in shown" x-bind:key="option.value">
             <li role="presentation">
                 <p x-show="heading(index)" x-text="option.group" aria-hidden="true" class="px-2 pt-2 pb-1 text-xs font-semibold text-zinc-500"></p>

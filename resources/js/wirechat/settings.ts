@@ -166,7 +166,7 @@ export function wirechatSettings() {
         init() {
             this.$watch('query', () => {
                 const body = this.$refs.settingsBody;
-                if (body) body.scrollTop = 0;
+                if (body) body.scrollTo({ top: 0, behavior: 'instant' });
             });
         },
         get term(): string {

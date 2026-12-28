@@ -1,4 +1,4 @@
-import { containingWidget } from './dom';
+import { containingWidget, conversationRow } from './dom';
 import { component, type ChatEvent, type Id } from './alpine';
 import { panelAccess, type AccessWire } from './access';
 import { disposer } from './disposer';
@@ -27,16 +27,18 @@ const leftAt = new Map<string, number>();
 
 export function wirechatChats(pendingId: Id | null, inviteToken: string | null, panel: string, widget: boolean) {
     const stops = disposer();
+    let scrollTimer: number | undefined;
+    let inviteTimer: number | undefined;
+    let conversationTimer: number | undefined;
+    let loadingMore = false;
+    let pendingSearches = 0;
+    // Visible row offsets change on every scroll and are only used during a morph.
+    let anchor: Anchor | null = null;
+
     return component<Chats>()({
         ...panelAccess(),
         get selectedConversationId(): Id | null { return this.$wire.selectedConversationId },
         set selectedConversationId(id: Id | null) { this.$wire.selectedConversationId = id },
-        scrollTimer: undefined as number | undefined,
-        inviteTimer: undefined as number | undefined,
-        conversationTimer: undefined as number | undefined,
-        loadingMore: false,
-        pendingSearches: 0,
-        anchor: null as Anchor | null,
 
         init() {
             const { wcPresenceScope: scope, wcDraftLabel: label } = this.$el.dataset ?? {};
@@ -44,13 +46,13 @@ export function wirechatChats(pendingId: Id | null, inviteToken: string | null, 
             this.keepScrollPosition();
             stops.add(fadeNewRows(this.$el, 'li'));
             if (pendingId != null) {
-                this.conversationTimer = setTimeout(() => {
+                conversationTimer = setTimeout(() => {
                     this.$dispatch('open-chat', { conversation: pendingId });
                     this.scrollToConversation();
                 }, 250);
             }
             if (inviteToken) {
-                this.inviteTimer = setTimeout(() => {
+                inviteTimer = setTimeout(() => {
                     window.Livewire.dispatch('openWirechatModal', {
                         component: 'wirechat.chat.group.join.lobby',
                         modalAttributes: { widgetId: containingWidget(this.$el)?.getAttribute('wire:id') },
@@ -63,9 +65,9 @@ export function wirechatChats(pendingId: Id | null, inviteToken: string | null, 
 
         destroy() {
             stops.dispose();
-            clearTimeout(this.scrollTimer);
-            clearTimeout(this.inviteTimer);
-            clearTimeout(this.conversationTimer);
+            clearTimeout(scrollTimer);
+            clearTimeout(inviteTimer);
+            clearTimeout(conversationTimer);
         },
 
         selectConversation(event: ChatEvent, id: Id | null) {
@@ -94,11 +96,15 @@ export function wirechatChats(pendingId: Id | null, inviteToken: string | null, 
             const left = leftAt.get(container.id);
             if (left) {
                 // Right after the swap the new page may not be laid out yet, and nothing can scroll.
+                let frame: number | undefined;
                 const putBack = (frames: number) => {
                     if (container.clientHeight) container.scrollTop = left;
-                    else if (frames) requestAnimationFrame(() => putBack(frames - 1));
+                    else if (frames) frame = requestAnimationFrame(() => putBack(frames - 1));
                 };
                 putBack(30);
+                stops.add(() => {
+                    if (frame !== undefined) cancelAnimationFrame(frame);
+                });
             }
             if (typeof document !== 'undefined') {
                 stops.on(document, 'livewire:navigating', () => {
@@ -109,17 +115,17 @@ export function wirechatChats(pendingId: Id | null, inviteToken: string | null, 
 
             const capture = () => this.captureAnchor();
             // A reader who scrolls has taken over from a pending jump to the selected chat.
-            const takeOver = () => clearTimeout(this.scrollTimer);
+            const takeOver = () => clearTimeout(scrollTimer);
             // A scroll queued between typing and the response can pair the
             // new query with the old rows. Reset after the actual search morph.
             stops.add(this.$wire.interceptMessage(({ onSend, onSuccess, onFinish }) => {
                 onSend(({ payload }) => {
                     if (!Object.hasOwn(payload.updates, 'search')) return;
-                    this.pendingSearches++;
+                    pendingSearches++;
                     takeOver();
-                    onFinish(() => { this.pendingSearches--; });
+                    onFinish(() => { pendingSearches--; });
                     onSuccess(({ onMorphed }) => onMorphed(() => {
-                        this.anchor = null;
+                        anchor = null;
                         if (container.isConnected) container.scrollTop = 0;
                     }));
                 });
@@ -134,7 +140,7 @@ export function wirechatChats(pendingId: Id | null, inviteToken: string | null, 
 
         captureAnchor() {
             const container = this.$refs.chatList;
-            this.anchor = null;
+            anchor = null;
             // At the top of the newest rows the list should show what arrives.
             if (!container || (container.scrollTop <= 1 && this.$wire.windowStart == null)) return;
 
@@ -145,17 +151,16 @@ export function wirechatChats(pendingId: Id | null, inviteToken: string | null, 
                 if (at.top >= box.bottom) break;
                 if (at.bottom > box.top) rows.push([row.id, at.top - box.top]);
             }
-            this.anchor = { rows, search: this.$wire.search };
+            anchor = { rows, search: this.$wire.search };
         },
 
         restoreAnchor() {
             const container = this.$refs.chatList;
-            const anchor = this.anchor;
             if (!container || !anchor) return;
             if ((anchor.search ?? '') !== (this.$wire.search ?? '')) {
                 // A shorter result set clamps the old position to its bottom.
                 // A queued scroll would then fetch a second page without input.
-                this.anchor = null;
+                anchor = null;
                 container.scrollTop = 0;
                 return;
             }
@@ -176,14 +181,13 @@ export function wirechatChats(pendingId: Id | null, inviteToken: string | null, 
         },
 
         scrollToConversation(attempts = 10, delay = 400) {
-            clearTimeout(this.scrollTimer);
+            clearTimeout(scrollTimer);
             if (this.selectedConversationId == null) return;
 
-            this.scrollTimer = setTimeout(() => {
+            scrollTimer = setTimeout(() => {
                 const container = this.$refs.chatList;
-                if (!container) return;
-                const key = CSS.escape('conversation-' + this.selectedConversationId);
-                const row = container.querySelector('#' + key + ', [data-wc-row=' + key + ']');
+                if (!container || this.selectedConversationId == null) return;
+                const row = conversationRow(container, this.selectedConversationId);
                 if (!row) {
                     if (attempts > 0) this.scrollToConversation(attempts - 1, 200);
                     return;
@@ -233,15 +237,15 @@ export function wirechatChats(pendingId: Id | null, inviteToken: string | null, 
         },
 
         async loadPage(available: boolean, load: () => Promise<void>) {
-            if (this.loadingMore || this.pendingSearches || !available) return false;
+            if (loadingMore || pendingSearches || !available) return false;
 
-            this.loadingMore = true;
+            loadingMore = true;
             try {
                 this.captureAnchor();
                 await load();
                 return true;
             } finally {
-                this.loadingMore = false;
+                loadingMore = false;
             }
         },
     });

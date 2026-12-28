@@ -7,7 +7,7 @@
             <h2 class="text-sm font-semibold" x-show="!choosingQuick">{{ __('wirechat::chat.reactions.title') }}</h2>
             <h2 class="text-sm font-semibold" x-show="choosingQuick" x-cloak>{{ __('wirechat::chat.reactions.choose') }}</h2>
         </x-wirechat::dialog-bar>
-        <div class="wc-reaction-grid grid max-h-[50vh] grid-cols-[repeat(auto-fill,minmax(2.75rem,1fr))] overflow-y-auto p-2">
+        <div class="wc-reaction-grid grid max-h-[50vh] grid-cols-[repeat(auto-fill,minmax(2.75rem,1fr))] overflow-y-auto overscroll-contain p-2">
             @foreach ($reactionEmojis as $emoji)
                 <x-wirechat::button variant="plain" data-wc-emoji="{{ $emoji }}" x-on:click="pick($el)"
                     class="grid min-h-11 cursor-pointer place-items-center rounded-lg text-2xl leading-none hover:bg-zinc-100 focus-visible:ring-2 focus-visible:ring-primary-500 dark:hover:bg-zinc-800">{{ $emoji }}</x-wirechat::button>
@@ -30,7 +30,7 @@
             <h2 class="text-sm font-semibold">{{ __('wirechat::chat.reactions.title') }}</h2>
         </x-wirechat::dialog-bar>
         <div x-show="loading" class="wc-delay-in"><x-wirechat::skeleton shape="rows" :count="3" /></div>
-        <ul class="max-h-[50vh] overflow-y-auto p-2" wire:ignore>
+        <ul class="max-h-[50vh] overflow-y-auto overscroll-contain p-2" wire:ignore>
             <template x-for="(reactor, index) in reactors" :key="index">
                 <li dusk="reactor" class="flex min-h-11 items-center gap-3 px-2 py-1">
                     <img x-show="reactor.avatar" x-bind:src="reactor.avatar || ''" alt="" class="size-8 shrink-0 rounded-full object-cover">

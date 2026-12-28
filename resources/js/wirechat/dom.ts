@@ -1,3 +1,5 @@
+import type { Id } from './alpine';
+
 /** Move the keyboard focus without moving chat history or the host page. */
 export function focusInPlace(element: HTMLElement | null | undefined) {
     element?.focus({ preventScroll: true });
@@ -6,4 +8,16 @@ export function focusInPlace(element: HTMLElement | null | undefined) {
 /** The widget containing a control, or null on the full page. */
 export function containingWidget(element: Element | null | undefined) {
     return element?.closest('[data-wc-widget]') ?? null;
+}
+
+/** Look up only the Livewire owner of this element, never a sibling widget. */
+export function wireComponent(element: Element | null | undefined) {
+    const id = element?.getAttribute('wire:id');
+    return id ? window.Livewire.find(id) : undefined;
+}
+
+/** Published lists use an id, while embedded lists can repeat in the page. */
+export function conversationRow(container: Element, id: Id) {
+    const key = CSS.escape('conversation-' + id);
+    return container.querySelector('#' + key + ', [data-wc-row=' + key + ']');
 }

@@ -1208,7 +1208,7 @@ $doodles: "<g transform='translate(22 23) rotate(-17)'><rect x='-12' y='-8' widt
     }
 
     /* Themed scrollbar. */
-    $scrollbar: ('color': ('zinc-200', 'zinc-700'), 'thumb': ('zinc-500', 'zinc-500'), 'track': (null, null));
+    $scrollbar: ('color': ('zinc-300', 'zinc-700'), 'thumb': ('zinc-500', 'zinc-500'), 'track': (null, null));
 
     .wc-scrollbar-theme {
         @each $part, $colors in $scrollbar {
@@ -1351,6 +1351,29 @@ $list-width: var(--wc-settings-list-width, 20rem);
 #{$stack} {
     translate: none;
     transition: opacity var(--wc-settings-duration, 150ms) ease-out;
+}
+
+/* The backdrop and the window come and go together with what is in them. */
+@include on('motion') {
+    #{$window} {
+        animation: wc-fade var(--wc-fade) ease-out;
+        transition: opacity var(--wc-fade-out) ease-in;
+
+        > div {
+            animation: wc-window-in var(--wc-fade) var(--wc-ease);
+        }
+
+        &:not([aria-modal]) {
+            opacity: 0;
+        }
+    }
+}
+
+@keyframes wc-window-in {
+    from {
+        scale: 0.97;
+        translate: 0 0.5rem;
+    }
 }
 
 /* During a resize the chat list disappears, but its open dialog must stay accessible. */
@@ -1930,6 +1953,7 @@ $unused: '.wc-receipt[data-state="sent"] .wc-receipt-two', '.wc-receipt:not([dat
     @include chip-colors('light');
     --wc-fade: 180ms;
     --wc-fade-out: 150ms;
+    --wc-ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .dark {
@@ -2306,9 +2330,30 @@ header[dusk="header"] {
 
     // Paging writes a pixel anchor and reads it back in the same frame.
     // These two lists animate deliberate trips in history.ts and chats.ts.
-    [data-wc-chat-body], [id^="wirechat-chats-scrollable-container"],
+    [data-wc-chat-body], [id^="wirechat-chats-scrollable-container"], [data-secret="list"],
     [data-wc-ghost], [data-wc-ghost] * {
         scroll-behavior: auto;
+    }
+}
+
+/*
+ * One thin, rounded scrollbar for every scrolling box of the same roots, in both themes.
+ * The base layer lets .wc-scrollbar-theme and .wc-scrollbar-hide have their say.
+ */
+@layer base {
+    $roots: ':where(html[data-wirechat-appearance], html:has(meta[name="wirechat-app"]), [data-wc-widget], [data-wc-widget-owner], [data-wc-presence-scope], [data-wc-chat-root], [data-wc-dialog], [data-wc-pane], [data-wc-message-menu], [data-wc-chat-menu])';
+
+    #{$roots} {
+        scrollbar-color: var(--wc-scrollbar-color, var(--color-zinc-300)) var(--wc-scrollbar-track, transparent);
+
+        &, & * {
+            scrollbar-width: thin;
+        }
+    }
+
+    :where(.dark) #{$roots},
+    :where(.dark)#{$roots} {
+        scrollbar-color: var(--wc-scrollbar-dark-color, var(--color-zinc-700)) var(--wc-scrollbar-dark-track, transparent);
     }
 }
 
@@ -2367,7 +2412,6 @@ header[dusk="header"] {
     .wc-settings-page,
     [data-wc-chat-root],
     [data-app-auth],
-    [role='tooltip'],
     [role='tabpanel']:not([hidden]) {
         animation: wc-fade var(--wc-fade) ease-out;
     }
@@ -2428,22 +2472,156 @@ header[dusk="header"] {
 .wc-leave {
     transition-property: opacity, transform, translate, scale;
     transition-duration: var(--wc-fade);
-    transition-timing-function: ease-out;
+    transition-timing-function: var(--wc-ease);
 }
 
 .wc-leave {
     transition-duration: var(--wc-fade-out);
     transition-timing-function: ease-in;
+    pointer-events: none;
 }
 
-/* A native dialog fades out as it closes, and no longer takes clicks while it does. */
+/*
+ * The same soft motion for what appears without x-transition. "wc-popup" is a menu, list, picker
+ * or tooltip that x-show or a script hides with "display: none": it grows in from its anchor
+ * (set the origin and --wc-popup-shift) and leaves the same way. "wc-popup-in" only enters.
+ * The resting state sets no scale or translate, so nothing inside is positioned against it.
+ */
 @include on('motion') {
+    .wc-popup,
+    .wc-popup-in {
+        transition-property: opacity, scale, translate, display, overlay;
+        transition-duration: var(--wc-fade);
+        transition-timing-function: var(--wc-ease);
+        transition-behavior: allow-discrete;
+
+        @starting-style {
+            opacity: 0;
+            scale: 0.96;
+            translate: 0 var(--wc-popup-shift, -0.25rem);
+        }
+    }
+
+    .wc-popup[style*="display: none"] {
+        opacity: 0;
+        scale: 0.96;
+        translate: 0 var(--wc-popup-shift, -0.25rem);
+        pointer-events: none;
+        transition-duration: var(--wc-fade-out);
+        transition-timing-function: ease-in;
+    }
+
+    /* A native dialog and its backdrop fade both ways, and take no clicks while closing. */
     .wc-dialog-fade {
-        transition: opacity var(--wc-fade-out) ease-in, display var(--wc-fade-out) allow-discrete, overlay var(--wc-fade-out) allow-discrete;
+        transition-property: opacity, scale, translate, display, overlay;
+        transition-duration: var(--wc-fade);
+        transition-timing-function: var(--wc-ease);
+        transition-behavior: allow-discrete;
+
+        &::backdrop {
+            transition-property: opacity, display, overlay;
+            transition-duration: var(--wc-fade);
+            transition-behavior: allow-discrete;
+        }
+
+        @starting-style {
+            &[open] {
+                opacity: 0;
+                scale: 0.97;
+                translate: 0 0.5rem;
+            }
+
+            &[open]::backdrop {
+                opacity: 0;
+            }
+        }
 
         &:not([open]) {
             opacity: 0;
+            scale: 0.97;
+            translate: 0 0.5rem;
             pointer-events: none;
+            transition-duration: var(--wc-fade-out);
+            transition-timing-function: ease-in;
+
+            &::backdrop {
+                opacity: 0;
+                transition-duration: var(--wc-fade-out);
+            }
+        }
+    }
+
+    /* The photo viewer and editor measure their pictures while opening, so they only fade. */
+    .wc-viewer.wc-dialog-fade,
+    .wc-dialog-fade:has(canvas) {
+        scale: none;
+        translate: none;
+    }
+
+    /* A panel that the server renders or a popover shows: it slides from its side of the screen. */
+    .wc-slide-end {
+        --wc-slide: 2rem;
+
+        &:dir(rtl) {
+            --wc-slide: -2rem;
+        }
+
+        transition: opacity var(--wc-fade) var(--wc-ease), translate var(--wc-fade) var(--wc-ease);
+
+        @starting-style {
+            opacity: 0;
+            translate: var(--wc-slide) 0;
+        }
+
+        &[data-wc-closing] {
+            opacity: 0;
+            translate: var(--wc-slide) 0;
+            pointer-events: none;
+            transition-duration: var(--wc-fade-out);
+            transition-timing-function: ease-in;
+        }
+    }
+}
+
+/* The administration's menu is a popover only on narrow screens; wide ones always show it. */
+@media #{map.get($media, 'motion')} and (width < 64rem) {
+    .wc-side-menu {
+        --wc-slide: -100%;
+
+        &:dir(rtl) {
+            --wc-slide: 100%;
+        }
+
+        transition-property: opacity, translate, display, overlay;
+        transition-duration: var(--wc-fade);
+        transition-timing-function: var(--wc-ease);
+        transition-behavior: allow-discrete;
+
+        &::backdrop {
+            transition-property: opacity, display, overlay;
+            transition-duration: var(--wc-fade);
+            transition-behavior: allow-discrete;
+        }
+
+        @starting-style {
+            &:popover-open {
+                opacity: 0;
+                translate: var(--wc-slide) 0;
+            }
+
+            &:popover-open::backdrop {
+                opacity: 0;
+            }
+        }
+
+        &:not(:popover-open) {
+            opacity: 0;
+            translate: var(--wc-slide) 0;
+            pointer-events: none;
+
+            &::backdrop {
+                opacity: 0;
+            }
         }
     }
 }
@@ -2867,6 +3045,25 @@ $locale-text: ('.app-locale', '.app-locale option', '.app-locale-value');
                 max-block-size: 45dvh;
                 max-block-size: min(90dvh, calc(3rem + 2px + clamp(5rem, round(down, 45dvh - 3rem - 2px, 5rem), 20rem)));
                 max-inline-size: calc(100vw - 1rem);
+            }
+
+            @include on('motion') {
+                &::picker(select) {
+                    opacity: 0;
+                    transition: opacity var(--wc-fade-out) ease-in, translate var(--wc-fade-out) ease-in,
+                        display var(--wc-fade-out) allow-discrete, overlay var(--wc-fade-out) allow-discrete;
+                }
+
+                &:open::picker(select) {
+                    opacity: 1;
+                    transition-duration: var(--wc-fade);
+                    transition-timing-function: var(--wc-ease);
+
+                    @starting-style {
+                        opacity: 0;
+                        translate: 0 -0.25rem;
+                    }
+                }
             }
 
             .dark &::picker(select) {

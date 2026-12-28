@@ -1,6 +1,5 @@
 // What the parts of the composer use of the chat component, and their shared state.
 import type { Stop } from './alpine';
-import type { CompressionRules } from './compress';
 
 export type Field = 'files' | 'media';
 export type Progress = (event: CustomEvent<{ progress: number }>) => void;
@@ -11,6 +10,11 @@ interface UploadRules {
     tooMany: string;
     tooLarge: string;
     invalidType: string;
+}
+
+export interface CompressionRules {
+    side: number;
+    quality: number;
 }
 
 export interface UploadOptions extends Record<Field, UploadRules> {
@@ -35,8 +39,8 @@ export interface Transfer {
 /** A picked photo, kept so that the editor works on the picture as it was chosen. */
 export interface Original {
     file: File;
-    /** What the editor drew, and on which picture, so that it can be changed again. */
-    edit?: { base: File; layers: Layer[] } | undefined;
+    /** Reopen on the original without retaining another encoded copy. */
+    layers?: Layer[] | undefined;
 }
 
 /** One text or emoji on a photo. Place and size are parts of the picture's width and height. */

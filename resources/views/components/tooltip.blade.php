@@ -29,7 +29,7 @@
         x-cloak
         role="tooltip"
         :id="tooltipId"
-        class="absolute w-auto text-sm"
+        class="wc-popup absolute w-auto text-sm"
 
         :style="{
             marginTop: tooltipPosition === 'top' ? `calc(var(--tooltip-space) * -1)` : null,
@@ -39,7 +39,6 @@
         }"
     >
         <div
-            x-transition
             class="relative px-2 py-1.5 text-black dark:text-white rounded bg-white  dark:bg-zinc-800"
         >
             @if($content)

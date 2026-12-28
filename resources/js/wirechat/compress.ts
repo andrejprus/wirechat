@@ -3,10 +3,10 @@
  * side is bounded and the metadata goes. The server does the same again for what
  * still arrives large.
  */
-export interface CompressionRules {
-    side: number;
-    quality: number;
-}
+import type { CompressionRules, Layer } from './composer-wire';
+
+export const photoFont = 'system-ui, sans-serif';
+const maxEditorPixels = 16_000_000;
 
 const types = ['image/jpeg', 'image/png', 'image/webp'];
 
@@ -17,17 +17,19 @@ export const isPhoto = (file: File) => types.includes(file.type);
  * GIF under another name, which the server has to see as it is to refuse it.
  */
 export async function animated(file: File) {
-    const head = new Uint8Array(await file.slice(0, 65536).arrayBuffer());
-    const text = String.fromCharCode(...head.subarray(0, 4096));
-    if (text.startsWith('GIF8')) return true;
-    if (file.type === 'image/webp') return text.slice(12, 16) === 'VP8X' && ((head[20] ?? 0) & 0x02) !== 0;
+    // Only PNG needs a walk through the chunks. A WebP flag is in its header.
+    const bytes = file.type === 'image/png' ? 65536 : 21;
+    const head = new Uint8Array(await file.slice(0, bytes).arrayBuffer());
+    const tag = (at: number) => String.fromCharCode(...head.subarray(at, at + 4));
+    if (tag(0) === 'GIF8') return true;
+    if (file.type === 'image/webp') return tag(12) === 'VP8X' && ((head[20] ?? 0) & 0x02) !== 0;
     if (file.type !== 'image/png') return false;
+    const chunks = new DataView(head.buffer);
     for (let at = 8; at + 8 <= head.length;) {
-        const length = ((head[at]! << 24) | (head[at + 1]! << 16) | (head[at + 2]! << 8) | head[at + 3]!) >>> 0;
-        const name = String.fromCharCode(...head.subarray(at + 4, at + 8));
+        const name = tag(at + 4);
         if (name === 'acTL') return true;
         if (name === 'IDAT') return false;
-        at += 12 + length;
+        at += 12 + chunks.getUint32(at);
     }
     return false;
 }
@@ -40,31 +42,56 @@ function transparent(context: CanvasRenderingContext2D, canvas: HTMLCanvasElemen
     return false;
 }
 
-/** The smaller picture, or the file itself where that would gain nothing or cannot be done. */
-export async function compressPhoto(file: File, side: number, quality: number): Promise<File> {
-    if (!isPhoto(file) || typeof createImageBitmap !== 'function' || await animated(file)) return file;
+/** Scale and draw at the final resolution, then encode once. Never substitute
+ * the untouched photo for an edit that could not be drawn. */
+export async function preparePhoto(file: File, rules: CompressionRules | null | undefined, layers: Layer[] | undefined, allowPng: boolean) {
+    const editing = !!layers?.length;
+    // The editor already checked the source before enabling drawing.
+    if (!editing && (!rules || !isPhoto(file) || typeof createImageBitmap !== 'function' || await animated(file))) return file;
     let bitmap: ImageBitmap;
     try {
         bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' });
     } catch {
-        return file;
+        return editing ? null : file;
     }
+    const canvas = document.createElement('canvas');
+    let context: CanvasRenderingContext2D | null;
+    const png = file.type !== 'image/jpeg' && (!editing || allowPng);
     try {
-        const scale = Math.min(1, side / Math.max(bitmap.width, bitmap.height));
-        const canvas = document.createElement('canvas');
-        canvas.width = Math.max(1, Math.round(bitmap.width * scale));
-        canvas.height = Math.max(1, Math.round(bitmap.height * scale));
-        const context = canvas.getContext('2d');
-        if (!context) return file;
+        const { width, height } = bitmap;
+        const scale = Math.min(1, rules ? rules.side / Math.max(width, height) : 1,
+            editing ? Math.sqrt(maxEditorPixels / (width * height)) : 1);
+        const round = editing ? Math.floor : Math.round;
+        canvas.width = Math.max(1, round(width * scale));
+        canvas.height = Math.max(1, round(height * scale));
+        context = canvas.getContext('2d');
+        if (!context) return editing ? null : file;
+        if (editing && !png) {
+            context.fillStyle = '#fff';
+            context.fillRect(0, 0, canvas.width, canvas.height);
+        }
         context.imageSmoothingQuality = 'high';
         context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-        // JPEG has no transparency, so a picture that uses it stays a PNG.
-        const type = file.type !== 'image/jpeg' && transparent(context, canvas) ? 'image/png' : 'image/jpeg';
-        const blob = await new Promise<Blob | null>(resolve => canvas.toBlob(resolve, type, quality));
-        if (!blob || blob.size >= file.size) return file;
-        const name = file.name.replace(/\.[^.]*$/, '') + (type === 'image/png' ? '.png' : '.jpg');
-        return new File([blob], name, { type, lastModified: file.lastModified });
     } finally {
+        // Release the full resolution bitmap before reading pixels or encoding.
         bitmap.close();
     }
+    if (editing) {
+        context.textAlign = 'center';
+        context.textBaseline = 'middle';
+        context.shadowColor = 'rgba(0, 0, 0, 0.6)';
+        for (const layer of layers) {
+            const size = layer.size * canvas.width;
+            context.font = `600 ${size}px ${photoFont}`;
+            context.shadowBlur = size * 0.12;
+            context.fillStyle = layer.color;
+            context.fillText(layer.text, layer.x * canvas.width, layer.y * canvas.height);
+        }
+    }
+    const type = png && (!rules || transparent(context, canvas)) ? 'image/png' : 'image/jpeg';
+    const blob = await new Promise<Blob | null>(resolve => canvas.toBlob(resolve, type, rules?.quality ?? 0.95));
+    if (!blob) return editing ? null : file;
+    if (!editing && blob.size >= file.size) return file;
+    const name = file.name.replace(/\.[^.]*$/, '') + (type === 'image/png' ? '.png' : '.jpg');
+    return new File([blob], name, { type, lastModified: file.lastModified });
 }

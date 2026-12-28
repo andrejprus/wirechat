@@ -3,7 +3,7 @@ import { focusInPlace } from './dom';
 import { component } from './alpine';
 import { accepted, extensionOf, uploadFiles, warn } from './composer-uploads';
 import type { Composer, Original, Transfer, UploadOptions } from './composer-wire';
-import { emojiPicker, loadEmojiPicker } from './emoji';
+import { emojiPicker } from './emoji';
 import { followLayer } from './layers';
 
 export { wirechatDraft } from './composer-draft';
@@ -13,6 +13,7 @@ export { wirechatAttachments } from './composer-uploads';
 export function wirechatComposer(footer: HTMLElement, uploadOptions: UploadOptions) {
     const transfer: Transfer = { field: null, progress: 0, transmitting: false, disposed: false };
     const originals = new Map<string, Original>();
+    let layer: ReturnType<typeof followLayer> | undefined;
 
     return component<Composer>()({
         openEmojiPicker: false,
@@ -26,25 +27,20 @@ export function wirechatComposer(footer: HTMLElement, uploadOptions: UploadOptio
         resending: false,
         saving: false,
         opening: false,
-        layer: undefined as ReturnType<typeof followLayer> | undefined,
         init() {
-            this.layer = followLayer(this.$el, () => { this.openEmojiPicker = false; });
+            layer = followLayer(this.$el, () => { this.openEmojiPicker = false; });
             this.$watch('openEmojiPicker', () => {
-                this.layer?.set(this.openEmojiPicker);
-                // Published views may open it without toggleEmojiPicker().
+                layer?.set(this.openEmojiPicker);
+                // Only opening a picker needs the script. Typing or uploading a photo does not.
                 if (this.openEmojiPicker) this.prepareEmojiPicker();
             });
-            // Whoever types may want an emoji next: have the script there before the tap.
-            this.$el.addEventListener?.('input', () => {
-                if (this.$el.querySelector('[data-emoji-button]')) void loadEmojiPicker().catch(() => {});
-            }, { once: true });
             // The other field is another destination, so choosing starts anew.
             this.$watch('$wire.editingMessageId', () => { this.openEmojiPicker = false; });
             // Nothing is left to send again once the last photo is gone or sent.
             this.$watch('$wire.media', () => { if (!this.$wire.media?.length) originals.clear(); });
         },
         destroy() {
-            this.layer?.stop();
+            layer?.stop();
             this.disposeEmojiPicker();
             this.transfer.disposed = true;
             if (this.transfer.field && this.transfer.transmitting) {
@@ -158,7 +154,6 @@ export function wirechatComposer(footer: HTMLElement, uploadOptions: UploadOptio
             if (window.matchMedia?.('(pointer: coarse)').matches && field instanceof HTMLTextAreaElement) field.blur();
             // The panel opens at the tap and shows a spinner until the emoji are there.
             this.openEmojiPicker = true;
-            this.prepareEmojiPicker();
         },
         insertEmoji(emoji?: string) {
             const field = this.$wire.editingMessageId == null ? 'textarea[name=message]' : 'textarea[data-wc-edit-field]';

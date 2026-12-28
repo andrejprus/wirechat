@@ -43,4 +43,10 @@
     <string name="update_failed">De update kan niet worden geïnstalleerd.</string>
     <string name="update_unreachable">De update kan niet worden gedownload.</string>
     <string name="update_done">Wirechat %1$s is geïnstalleerd. Tik om te openen.</string>
+    <string name="app_lock">App-vergrendeling</string>
+    <string name="unlock">Ontgrendelen</string>
+    <string name="lock_on">App-vergrendeling staat aan</string>
+    <string name="lock_off">App-vergrendeling staat uit</string>
+    <string name="lock_needs_screen">Stel eerst een schermvergrendeling in op de telefoon</string>
+    <string name="new_message">Nieuw bericht</string>
 </resources>

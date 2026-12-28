@@ -44,7 +44,7 @@
             </ul>
         </div>
 
-        <div x-show="calendar" x-cloak dusk="search-calendar" data-wc-search-calendar class="wc-fade-in max-h-[min(65dvh,var(--wc-calendar-room,65dvh))] overflow-y-auto">
+        <div x-show="calendar" x-cloak dusk="search-calendar" data-wc-search-calendar class="wc-popup origin-top overscroll-contain max-h-[min(65dvh,var(--wc-calendar-room,65dvh))] overflow-y-auto">
             <x-wirechat::search.dates x-on:wc-calendar-pick="goTo($event.detail.date)" />
         </div>
     </div>

@@ -43,4 +43,10 @@
     <string name="update_failed">Aktualizáciu sa nepodarilo nainštalovať.</string>
     <string name="update_unreachable">Aktualizáciu sa nepodarilo stiahnuť.</string>
     <string name="update_done">Wirechat %1$s je nainštalovaný. Ťuknutím ho otvoríte.</string>
+    <string name="app_lock">Zámka aplikácie</string>
+    <string name="unlock">Odomknúť</string>
+    <string name="lock_on">Zámka aplikácie je zapnutá</string>
+    <string name="lock_off">Zámka aplikácie je vypnutá</string>
+    <string name="lock_needs_screen">Najprv v telefóne nastavte zámku obrazovky</string>
+    <string name="new_message">Nová správa</string>
 </resources>

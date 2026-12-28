@@ -43,4 +43,10 @@
     <string name="update_failed">Actualizarea nu a putut fi instalată.</string>
     <string name="update_unreachable">Actualizarea nu a putut fi descărcată.</string>
     <string name="update_done">Wirechat %1$s este instalat. Atingeți pentru a deschide.</string>
+    <string name="app_lock">Blocarea aplicației</string>
+    <string name="unlock">Deblochează</string>
+    <string name="lock_on">Blocarea aplicației este activată</string>
+    <string name="lock_off">Blocarea aplicației este dezactivată</string>
+    <string name="lock_needs_screen">Setați mai întâi blocarea ecranului pe telefon</string>
+    <string name="new_message">Mesaj nou</string>
 </resources>

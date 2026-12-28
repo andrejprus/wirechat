@@ -5,6 +5,7 @@ namespace Wirechat\Wirechat\View\Composers;
 use Illuminate\Database\Eloquent\Collection;
 use Livewire\Component;
 use Wirechat\Wirechat\Livewire\Chat\Chat;
+use Wirechat\Wirechat\Services\SecretChats;
 use Wirechat\Wirechat\Support\Access;
 use Wirechat\Wirechat\Support\Mute;
 
@@ -54,6 +55,10 @@ class ChatHeader extends Composer
             // Closing is always possible. While a private request waits it is the only entry.
             'hasChatMenu' => $conversation->isGroup() || ! $hasActiveMessageRequest,
             'muted' => $participant !== null && Mute::active($participant->muted_until),
+            // A separate chat next to this one. This one stays as it is.
+            'secretStartUrl' => $participant !== null && $conversation->isPrivate() && ! $hasActiveMessageRequest
+                && $panel->hasSecretChats() && app(SecretChats::class)->ready()
+                ? route('wirechat.secret.'.$panel->getId().'.start', ['conversation' => $conversation->getKey()], false) : null,
         ];
     }
 }

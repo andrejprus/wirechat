@@ -33,6 +33,7 @@
     @if ($row['conversation']->isSelfConversation())
      <span class="text-[15px] font-medium dark:text-white">({{ __('wirechat::chats.labels.you') }})</span>
     @endif
+    @include('wirechat::livewire.chats.partials.secret-mark')
     @if ($row['muted'])
      <span dusk="chat-muted" role="img" aria-label="{{ __('wirechat::chat.mute.muted') }}" title="{{ __('wirechat::chat.mute.muted') }}" class="shrink-0 text-zinc-500 dark:text-zinc-400"><x-wirechat::icons.bell-slash class="size-3.5" /></span>
     @endif

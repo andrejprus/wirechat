@@ -16,7 +16,7 @@
             x-on:close.stop="closeDialog(true)"
             x-on:keydown.escape.stop="closeOnEscapeKey()"
             tabindex="-1"
-        x-show="show" class="fixed   inset-0 z-[60] overflow-y-auto" style="display: none;">
+        x-show="show" class="fixed   inset-0 z-[60] overflow-y-auto overscroll-contain" style="display: none;">
         <div class="flex items-end   justify-center min-h-screen px-4 pt-4 pb-10 text-center sm:block sm:p-0">
             <div x-show="show" x-on:click="closeOnBackdrop()" x-transition:enter="wc-enter"
                 x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100"

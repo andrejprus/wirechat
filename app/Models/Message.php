@@ -27,6 +27,7 @@ use Wirechat\Wirechat\Models\Scopes\WithoutRemovedMessages;
 use Wirechat\Wirechat\Panel;
 use Wirechat\Wirechat\Queries\UnreadMessages;
 use Wirechat\Wirechat\Services\ReplyMarks;
+use Wirechat\Wirechat\Services\SecretChats;
 use Wirechat\Wirechat\Support\InviteLookups;
 use Wirechat\Wirechat\Support\Mentions;
 use Wirechat\Wirechat\Support\MessageMeta;
@@ -279,6 +280,11 @@ class Message extends Model
     /** A stored text that fails its signature is never shown. */
     public function getBodyAttribute(?string $value): ?string
     {
+        // Lists, search, notices and exports show this instead of the ciphertext of a secret chat.
+        if (is_string($value) && app(SecretChats::class)->isSecret($this->attributes['conversation_id'] ?? null)) {
+            return __('wirechat::secret.encrypted_message');
+        }
+
         if (! $this->bodyAssigned && $this->isTampered()) {
             return __('wirechat::chat.labels.tampered');
         }

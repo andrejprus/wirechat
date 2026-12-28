@@ -43,4 +43,10 @@
     <string name="update_failed">Atjauninājumu neizdevās instalēt.</string>
     <string name="update_unreachable">Atjauninājumu neizdevās lejupielādēt.</string>
     <string name="update_done">Wirechat %1$s ir instalēts. Pieskarieties, lai atvērtu.</string>
+    <string name="app_lock">Lietotnes bloķēšana</string>
+    <string name="unlock">Atbloķēt</string>
+    <string name="lock_on">Lietotnes bloķēšana ir ieslēgta</string>
+    <string name="lock_off">Lietotnes bloķēšana ir izslēgta</string>
+    <string name="lock_needs_screen">Vispirms tālrunī iestatiet ekrāna bloķēšanu</string>
+    <string name="new_message">Jauna ziņa</string>
 </resources>

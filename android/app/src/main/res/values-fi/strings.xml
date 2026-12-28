@@ -43,4 +43,10 @@
     <string name="update_failed">Päivitystä ei voitu asentaa.</string>
     <string name="update_unreachable">Päivitystä ei voitu ladata.</string>
     <string name="update_done">Wirechat %1$s on asennettu. Avaa napauttamalla.</string>
+    <string name="app_lock">Sovelluslukko</string>
+    <string name="unlock">Avaa lukitus</string>
+    <string name="lock_on">Sovelluslukko on käytössä</string>
+    <string name="lock_off">Sovelluslukko ei ole käytössä</string>
+    <string name="lock_needs_screen">Määritä ensin puhelimeen näytön lukitus</string>
+    <string name="new_message">Uusi viesti</string>
 </resources>

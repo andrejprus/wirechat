@@ -1,4 +1,4 @@
-import { focusInPlace, containingWidget } from './dom';
+import { focusInPlace, containingWidget, wireComponent } from './dom';
 import { component, type ChatEvent, type Id, type Stop } from './alpine';
 
 interface OpenDialog {
@@ -52,8 +52,8 @@ export function openDrawer(trigger: HTMLElement, type: 'ChatDrawer' | 'ChatListD
     // A dialog can be outside the widget in the shared modal. If its owner
     // has already gone away, never send its action to another widget.
     const root = widget ?? (owner ? window.Livewire.find(owner)?.$el : null);
-    const id = root?.querySelector('[data-modal-type=' + type + ']')?.parentElement?.getAttribute('wire:id');
-    if (id) window.Livewire.find(id)?.$dispatchSelf('open' + type, detail);
+    const drawer = root?.querySelector('[data-modal-type=' + type + ']')?.parentElement;
+    wireComponent(drawer)?.$dispatchSelf('open' + type, detail);
 }
 
 export function wirechatActions() {

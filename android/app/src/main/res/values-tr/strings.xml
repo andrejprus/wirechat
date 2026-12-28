@@ -43,4 +43,10 @@
     <string name="update_failed">Güncelleme yüklenemedi.</string>
     <string name="update_unreachable">Güncelleme indirilemedi.</string>
     <string name="update_done">Wirechat %1$s yüklendi. Açmak için dokunun.</string>
+    <string name="app_lock">Uygulama kilidi</string>
+    <string name="unlock">Kilidi aç</string>
+    <string name="lock_on">Uygulama kilidi açık</string>
+    <string name="lock_off">Uygulama kilidi kapalı</string>
+    <string name="lock_needs_screen">Önce telefonda bir ekran kilidi ayarlayın</string>
+    <string name="new_message">Yeni mesaj</string>
 </resources>

@@ -20,6 +20,7 @@ import android.provider.Settings;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.WindowInsets;
+import android.view.WindowManager;
 import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InputMethodManager;
 import android.webkit.CookieManager;
@@ -29,7 +30,6 @@ import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
-import android.webkit.WebStorage;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.EditText;
@@ -59,6 +59,7 @@ public final class MainActivity extends Activity {
     private static final int NOTIFY = 101;
     // 101 to 103 are taken by MediaChrome and Downloads, 105 by UpdateGate.
     private static final int BATTERY = 104;
+    private static final String LOCK = "io.wirechat.mobile.LOCK";
     /** Set by install.sh once it has added the app to Samsung's list, which no app can read. */
     private static final String SAMSUNG_LISTED = "io.wirechat.mobile.SAMSUNG_LISTED";
     private static final String NOTIFICATIONS = "io.wirechat.mobile.NOTIFICATIONS";
@@ -80,10 +81,15 @@ public final class MainActivity extends Activity {
     private String chat;
     private AlertDialog samsungHint;
     private UpdateGate update;
+    private AppLock lock;
+    /** The load that waits for the lock to open, by its generation. */
+    private int held = -1;
     private final Runnable timeout = () -> showSetup(R.string.error_connect);
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
+        // No screenshots, screen recordings or preview of a chat among the recent apps.
+        getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
         setContentView(R.layout.main);
         preferences = getSharedPreferences("wirechat", MODE_PRIVATE);
         browser = findViewById(R.id.browser);
@@ -138,6 +144,7 @@ public final class MainActivity extends Activity {
         Notifier.channels(this);
         ((TextView) findViewById(R.id.version)).setText(getString(R.string.version_label, BuildConfig.VERSION_NAME));
         update = new UpdateGate(this);
+        lock = new AppLock(this, preferences);
         if (state == null) handle(getIntent());
         if (SETUP.equals(getIntent().getAction()) || address.length() == 0) showSetup(0);
         else connect();
@@ -149,6 +156,8 @@ public final class MainActivity extends Activity {
 
     @Override protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
+        // May arrive before onStart: the time away counts before a chat is opened.
+        lock.start();
         // No incoming URL or IP is trusted as a user selection.
         if (SETUP.equals(intent.getAction())) showSetup(0);
         else {
@@ -163,6 +172,10 @@ public final class MainActivity extends Activity {
         if (intent.getBooleanExtra(SAMSUNG_LISTED, false)) {
             preferences.edit().putBoolean("samsung_asked", true).apply();
         }
+        if (LOCK.equals(intent.getAction())) {
+            lock.requestToggle();
+            return;
+        }
         if (NOTIFICATIONS.equals(intent.getAction())) {
             notificationSettings();
             return;
@@ -173,7 +186,8 @@ public final class MainActivity extends Activity {
     }
 
     private void openChat() {
-        if (chat == null || server == null) return;
+        // Behind the lock a chat is not opened yet: it would count as read.
+        if (chat == null || server == null || covered()) return;
         String path = chat;
         chat = null;
         web.loadUrl(server.origin + path);
@@ -194,12 +208,51 @@ public final class MainActivity extends Activity {
         if (server == null || !server.owns(url)) return;
         String path = Uri.parse(url).getPath();
         if (path == null) return;
-        MessageService.openPath = visible ? path : null;
+        MessageService.openPath = visible && !covered() ? path : null;
+        if (path.equals("/login")) signedOut();
         if (path.equals("/chats") || path.startsWith("/chats/")) {
+            preferences.edit().putBoolean("signed_in", true).apply();
             MessageService.start(this);
             askForNotifications();
         }
         MessageService.poke();
+    }
+
+    /**
+     * Drops what the phone kept of the account. The web storage stays: the pages
+     * remove their drafts themselves, and keys may be kept there.
+     */
+    private void signedOut() {
+        if (web == null || !preferences.getBoolean("signed_in", false)) return;
+        preferences.edit().remove("signed_in").apply();
+        web.clearCache(true);
+        web.clearHistory();
+        new Notifier(this).clear();
+    }
+
+    private boolean covered() {
+        // Nothing of a chat is on the screen of a required update.
+        return lock.locked() && !update.blocking();
+    }
+
+    private void applyLock() {
+        boolean covered = covered();
+        // A full-screen video would lie above the lock screen.
+        if (covered && chrome != null) chrome.exitFullscreen();
+        lock.cover(covered, loading);
+        if (!covered && held == generation) {
+            held = -1;
+            openSite();
+        }
+    }
+
+    /** The owner proved to be there. */
+    void unlocked() {
+        applyLock();
+        if (web == null) return;
+        web.onResume();
+        if (!loading) openChat();
+        follow(web.getUrl());
     }
 
     private void askForNotifications() {
@@ -293,6 +346,7 @@ public final class MainActivity extends Activity {
         for (int id : new int[]{R.id.progress, R.id.form, R.id.server_error, R.id.update}) {
             findViewById(id).setVisibility(id == panel ? View.VISIBLE : View.GONE);
         }
+        applyLock();
     }
 
     int generation() {
@@ -320,8 +374,8 @@ public final class MainActivity extends Activity {
         address.setText(server.address);
         address.clearFocus();
         getSystemService(InputMethodManager.class).hideSoftInputFromWindow(address.getWindowToken(), 0);
-        showPanel(R.id.progress);
         loading = true;
+        showPanel(R.id.progress);
         if (Build.VERSION.SDK_INT >= 37 && server.needsLocalNetwork()
                 && checkSelfPermission(Manifest.permission.ACCESS_LOCAL_NETWORK) != PackageManager.PERMISSION_GRANTED) {
             requestPermissions(new String[]{Manifest.permission.ACCESS_LOCAL_NETWORK}, NETWORK);
@@ -336,6 +390,11 @@ public final class MainActivity extends Activity {
     }
 
     private void openSite() {
+        // Behind the lock a page may never finish loading: it starts once the owner is in.
+        if (covered()) {
+            held = generation;
+            return;
+        }
         final int request = generation;
         strip.start();
         browser.postDelayed(timeout, 18000);
@@ -392,8 +451,8 @@ public final class MainActivity extends Activity {
         if (previous != null && !previous.equals(server.origin)) {
             MessageService.stop(this);
             // Different installations can share a parent domain or use different ports.
+            // Web storage is kept apart by origin and may hold keys that nothing can restore.
             web.clearCache(true);
-            WebStorage.getInstance().deleteAllData();
             CookieManager.getInstance().removeAllCookies(cleared -> {
                 if (request == generation) load();
             });
@@ -437,8 +496,11 @@ public final class MainActivity extends Activity {
 
         Runnable start = () -> {
             if (web != view) return;
-            String path = chat == null ? "/" : chat;
-            chat = null;
+            String path = "/";
+            if (chat != null && !covered()) {
+                path = chat;
+                chat = null;
+            }
             view.loadUrl(site.origin + path);
         };
         if (site.lanIp == null) {
@@ -529,10 +591,13 @@ public final class MainActivity extends Activity {
             }
             browser.removeCallbacks(timeout);
             loading = false;
+            applyLock();
             setup.setVisibility(View.GONE);
             findViewById(R.id.version).setVisibility(View.GONE);
             preferences.edit().putString("address", site.address).apply();
             follow(url);
+            // A chat asked for while the page was loading.
+            openChat();
         }
 
         @Override public void doUpdateVisitedHistory(WebView view, String url, boolean isReload) {
@@ -599,6 +664,10 @@ public final class MainActivity extends Activity {
 
     @Override protected void onActivityResult(int code, int result, Intent data) {
         super.onActivityResult(code, result, data);
+        if (code == AppLock.CONFIRM) {
+            lock.onResult(result);
+            return;
+        }
         // onResume looks at what the user chose.
         if (code == UpdateGate.SOURCES) return;
         if (code == BATTERY) {
@@ -617,6 +686,10 @@ public final class MainActivity extends Activity {
     }
 
     private void back() {
+        if (covered()) {
+            moveTaskToBack(true);
+            return;
+        }
         if (chrome != null && chrome.exitFullscreen()) return;
         // Back leaves the app: there is nothing behind a required update.
         if (update.blocking()) moveTaskToBack(true);
@@ -640,11 +713,23 @@ public final class MainActivity extends Activity {
     @Override protected void onResume() {
         super.onResume();
         visible = true;
+        applyLock();
         if (web != null) {
-            web.onResume();
+            if (!covered()) web.onResume();
             follow(web.getUrl());
         }
         update.resume();
+        lock.resume(covered());
+    }
+
+    @Override protected void onStart() {
+        super.onStart();
+        lock.start();
+    }
+
+    @Override protected void onStop() {
+        lock.stop();
+        super.onStop();
     }
 
     void dispose() {
@@ -676,6 +761,7 @@ public final class MainActivity extends Activity {
 
     @Override protected void onDestroy() {
         if (samsungHint != null) samsungHint.dismiss();
+        lock.destroy();
         update.destroy();
         dispose();
         super.onDestroy();

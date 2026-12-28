@@ -63,6 +63,9 @@ class MessageForwarder
         abort_unless(! Access::closedSelfChat($conversation)
             && method_exists($user, 'belongsToConversation') && $user->belongsToConversation($conversation), 403);
 
+        // Nothing leaves a secret chat through the server.
+        abort_if(app(SecretChats::class)->isSecret($conversation->getKey()), 403);
+
         /** @var EloquentCollection<int, Message> $messages */
         $messages = $conversation->messages()->with(['attachment', 'participant.participantable'])->whereKey($ids)->get();
         abort_unless($messages->count() === count($ids), 404);
@@ -105,7 +108,7 @@ class MessageForwarder
     public function allows(Model $user, Conversation $conversation, Panel $panel, EloquentCollection $sources): bool
     {
         $participant = $conversation->participant($user);
-        if ($participant === null) {
+        if ($participant === null || app(SecretChats::class)->isSecret($conversation->getKey())) {
             return false;
         }
 

@@ -78,6 +78,7 @@ use Wirechat\Wirechat\Services\AgeRestrictions;
 use Wirechat\Wirechat\Services\ColorService;
 use Wirechat\Wirechat\Services\MembershipMessages;
 use Wirechat\Wirechat\Services\Privacy;
+use Wirechat\Wirechat\Services\SecretChats;
 use Wirechat\Wirechat\Services\WirechatEncryption;
 use Wirechat\Wirechat\Services\WirechatService;
 use Wirechat\Wirechat\Services\WirechatSettingsManager;
@@ -148,6 +149,8 @@ class WirechatServiceProvider extends ServiceProvider
         $this->configureRateLimiting();
 
         $this->loadRoutesFrom(__DIR__.'/../routes/web.php');
+        $this->loadRoutesFrom(__DIR__.'/../routes/secret.php');
+        $this->app->make(SecretChats::class)->guard();
         $this->loadViewsFrom(__DIR__.'/../resources/views', 'wirechat');
         $this->loadBladeComponents();
         $this->registerViewComposers();
@@ -262,6 +265,7 @@ class WirechatServiceProvider extends ServiceProvider
         SQLiteDatabaseManager::restrictConnections($this->app['config']);
         $this->app->scoped(Privacy::class);
         $this->app->scoped(MessageSignatures::class);
+        $this->app->scoped(SecretChats::class);
         $this->app->scoped(AgeRestrictions::class);
 
         $this->app->singleton('db.factory', SQLiteConnectionFactory::class);

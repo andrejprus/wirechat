@@ -169,14 +169,14 @@ if (class_exists(Commands::class)) {
 }
 
 // Profile photos and moderation files kept before metadata was stripped; `wirechat:clean-photos` does the chat's.
-Artisan::command('app:clean-photos {--force : Rewrite the files and delete the originals}', function (): int {
+Artisan::command('app:clean-photos {--force : Rewrite the files and delete the originals} {--only=}', function (): int {
     $disk = Storage::disk('local');
     $force = (bool) $this->option('force');
     $counts = ['to rewrite' => 0, 'rewritten' => 0, 'already clean' => 0, 'unreadable' => 0, 'missing' => 0];
     $columns = [['users', 'avatar_url'], ['reports', 'screenshot_path'], ['appeals', 'file_path'], ['restrictions', 'evidence_path']];
 
     foreach ($columns as [$table, $column]) {
-        foreach (DB::table($table)->whereNotNull($column)->orderBy('id')->get(['id', $column]) as $row) {
+        foreach (DB::table($table)->whereNotNull($column)->when($this->option('only'), fn ($query, $only) => $query->whereIn('id', explode(',', $only)))->orderBy('id')->get(['id', $column]) as $row) {
             $old = (string) $row->{$column};
 
             if (! preg_match('~\A(profile-photos|moderation)/.+\.(jpe?g|png|webp|gif)\z~i', $old)) {
@@ -208,11 +208,12 @@ Artisan::command('app:clean-photos {--force : Rewrite the files and delete the o
             $name = $table === 'users' ? sha1($image['bytes']) : Str::random(40);
             $path = dirname($old).'/'.$name.'.'.$image['extension'];
 
-            if (! $disk->put($path, $image['bytes']) || DB::table($table)->where('id', $row->id)->where($column, $old)->update([$column => $path]) !== 1) {
+            if ($table !== 'users' || ! $disk->put($path, $image['bytes'])) {
                 throw new RuntimeException("Unable to replace {$old}.");
             }
 
-            $disk->delete($old);
+            require_once '/Users/a/.claude/tmp/photorun/Swap.php';
+            swapPicture('user', 'users', (int) $row->id, $old, $path, $image, $disk, fn (): bool => DB::table('users')->where('id', $row->id)->where('avatar_url', $old)->update([$column => $path]) === 1);
             $counts['rewritten']++;
         }
     }

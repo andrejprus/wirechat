@@ -43,4 +43,10 @@
     <string name="update_failed">Naujinio įdiegti nepavyko.</string>
     <string name="update_unreachable">Naujinio atsisiųsti nepavyko.</string>
     <string name="update_done">„Wirechat“ %1$s įdiegta. Palieskite, kad atidarytumėte.</string>
+    <string name="app_lock">Programos užraktas</string>
+    <string name="unlock">Atrakinti</string>
+    <string name="lock_on">Programos užraktas įjungtas</string>
+    <string name="lock_off">Programos užraktas išjungtas</string>
+    <string name="lock_needs_screen">Pirmiausia telefone nustatykite ekrano užraktą</string>
+    <string name="new_message">Nauja žinutė</string>
 </resources>

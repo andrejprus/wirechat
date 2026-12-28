@@ -43,4 +43,10 @@
     <string name="update_failed">无法安装更新。</string>
     <string name="update_unreachable">无法下载更新。</string>
     <string name="update_done">Wirechat %1$s 已安装。点按即可打开。</string>
+    <string name="app_lock">应用锁</string>
+    <string name="unlock">解锁</string>
+    <string name="lock_on">应用锁已开启</string>
+    <string name="lock_off">应用锁已关闭</string>
+    <string name="lock_needs_screen">请先在手机上设置屏幕锁定</string>
+    <string name="new_message">新消息</string>
 </resources>

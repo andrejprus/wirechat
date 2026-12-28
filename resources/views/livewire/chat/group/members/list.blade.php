@@ -3,7 +3,7 @@
     x-bind:style="openMemberMenu === null ? {} : { overflow: 'hidden' }"
     @input="closeMemberMenu()"
     @click.outside="closeMemberMenu()"
-    class="h-[calc(100vh_-_6rem)]  sm:h-[450px] max-h-[calc(100dvh-4rem)] bg-[var(--wc-light-primary)] dark:bg-[var(--wc-dark-primary)] dark:text-white border border-[var(--wc-light-secondary)] dark:border-[var(--wc-dark-secondary)]  overflow-y-auto overflow-x-hidden  ">
+    class="h-[calc(100vh_-_6rem)]  sm:h-[450px] max-h-[calc(100dvh-4rem)] bg-[var(--wc-light-primary)] dark:bg-[var(--wc-dark-primary)] dark:text-white border border-[var(--wc-light-secondary)] dark:border-[var(--wc-dark-secondary)]  overflow-y-auto overflow-x-hidden overscroll-contain  ">
 
     @include('wirechat::livewire.scripts')
     <header class=" sticky top-0 bg-[var(--wc-light-primary)] dark:bg-[var(--wc-dark-primary)] z-10 p-2">
@@ -108,7 +108,7 @@
                                 @if ($hasMemberActions)
                                     <div @if ($hasSingleMemberAction) class="wc-single-action ms-auto shrink-0" @else x-cloak x-show="openMemberMenu === memberMenuId" @click.stop
                                         x-anchor.bottom-end="$refs.button"
-                                        class="z-20 ml-auto shrink-0 bg-[var(--wc-light-secondary)] dark:bg-[var(--wc-dark-secondary)] border border-zinc-200 dark:border-zinc-700 py-4 shadow-lg rounded-md grid space-y-2 w-max min-w-52 max-w-[calc(100vw-2rem)]" @endif>
+                                        class="wc-popup origin-top-right z-20 ml-auto shrink-0 bg-[var(--wc-light-secondary)] dark:bg-[var(--wc-dark-secondary)] border border-zinc-200 dark:border-zinc-700 py-4 shadow-lg rounded-md grid space-y-2 w-max min-w-52 max-w-[calc(100vw-2rem)]" @endif>
                                     @if ($canMessageParticipant)
                                         <x-wirechat::dropdown-button wire:click="sendMessage('{{ $participantActionId }}')" wire:loading.attr="disabled" wire:target="sendMessage"
                                             class="truncate ">

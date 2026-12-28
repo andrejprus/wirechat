@@ -43,4 +43,10 @@
     <string name="update_failed">Không cài đặt được bản cập nhật.</string>
     <string name="update_unreachable">Không tải xuống được bản cập nhật.</string>
     <string name="update_done">Đã cài đặt Wirechat %1$s. Nhấn để mở.</string>
+    <string name="app_lock">Khóa ứng dụng</string>
+    <string name="unlock">Mở khóa</string>
+    <string name="lock_on">Đã bật khóa ứng dụng</string>
+    <string name="lock_off">Đã tắt khóa ứng dụng</string>
+    <string name="lock_needs_screen">Trước tiên hãy đặt khóa màn hình trên điện thoại</string>
+    <string name="new_message">Tin nhắn mới</string>
 </resources>

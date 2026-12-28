@@ -1,6 +1,6 @@
 // Text, emoji and "@" tags on a picked photo. The picture is drawn anew here and takes the upload's place.
 import { component } from './alpine';
-import { animated } from './compress';
+import { animated, isPhoto, photoFont } from './compress';
 import { uploadFiles, type Uploading } from './composer-uploads';
 import type { Composer, Layer, Original } from './composer-wire';
 import { closeOnBackdrop, dialogLayer } from './dialog-layer';
@@ -26,9 +26,6 @@ interface Member extends Tag {
 type Editing = Uploading & { $wire: Composer; originals(): Map<string, Original> };
 
 const colours = ['#ffffff', '#000000', '#ef4444', '#facc15', '#22c55e', '#3b82f6'];
-const font = 'system-ui, sans-serif';
-/** The largest canvas every phone browser still draws. */
-const maxPixels = 16_000_000;
 
 export function taggedPeople(trigger: HTMLElement | null): Tag[] {
     try {
@@ -42,38 +39,6 @@ export const taggedIds = (trigger: HTMLElement | null) => taggedPeople(trigger).
 
 const clamp = (value: number, low = 0, high = 1) => Math.min(high, Math.max(low, value));
 
-async function render(base: File, layers: Layer[], type: 'image/jpeg' | 'image/png'): Promise<Blob | null> {
-    const bitmap = await createImageBitmap(base, { imageOrientation: 'from-image' });
-    try {
-        const scale = Math.min(1, Math.sqrt(maxPixels / (bitmap.width * bitmap.height)));
-        const canvas = document.createElement('canvas');
-        canvas.width = Math.max(1, Math.floor(bitmap.width * scale));
-        canvas.height = Math.max(1, Math.floor(bitmap.height * scale));
-        const context = canvas.getContext('2d');
-        if (!context) return null;
-        // JPEG has no transparency.
-        if (type === 'image/jpeg') {
-            context.fillStyle = '#fff';
-            context.fillRect(0, 0, canvas.width, canvas.height);
-        }
-        context.imageSmoothingQuality = 'high';
-        context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-        context.textAlign = 'center';
-        context.textBaseline = 'middle';
-        for (const layer of layers) {
-            const size = layer.size * canvas.width;
-            context.font = `600 ${size}px ${font}`;
-            context.shadowColor = 'rgba(0, 0, 0, 0.6)';
-            context.shadowBlur = size * 0.12;
-            context.fillStyle = layer.color;
-            context.fillText(layer.text, layer.x * canvas.width, layer.y * canvas.height);
-        }
-        return await new Promise<Blob | null>(resolve => canvas.toBlob(resolve, type, 0.95));
-    } finally {
-        bitmap.close();
-    }
-}
-
 export function wirechatPhotoEditor(config: Config = { canTag: false, stickers: [], failed: '', tooLarge: '' }) {
     const layer = dialogLayer();
     const emojiLayer = dialogLayer();
@@ -85,7 +50,7 @@ export function wirechatPhotoEditor(config: Config = { canTag: false, stickers: 
     let opening = 0;
     let searching = 0;
     let next = 0;
-    let held: number | null = null;
+    let held: Layer | undefined;
     let timer: ReturnType<typeof setTimeout> | undefined;
     let sizes: ResizeObserver | undefined;
 
@@ -125,7 +90,7 @@ export function wirechatPhotoEditor(config: Config = { canTag: false, stickers: 
             const upload = trigger.dataset.wcEditPhoto ?? '';
             const original = this.originals().get(upload);
             const tags = taggedPeople(trigger);
-            let file = original?.edit?.base ?? original?.file;
+            let file = original?.file;
             let still: boolean;
             try {
                 if (!file) {
@@ -134,7 +99,7 @@ export function wirechatPhotoEditor(config: Config = { canTag: false, stickers: 
                     const blob = await response.blob();
                     file = new File([blob], trigger.dataset.name ?? 'photo', { type: blob.type });
                 }
-                still = ['image/jpeg', 'image/png', 'image/webp'].includes(file.type) && !await animated(file);
+                still = isPhoto(file) && !await animated(file);
             } catch {
                 this.$dispatch('wirechat-toast', { type: 'error', message: config.failed });
                 return;
@@ -145,7 +110,7 @@ export function wirechatPhotoEditor(config: Config = { canTag: false, stickers: 
             base = file;
             name = upload;
             this.drawable = still;
-            this.layers = (original?.edit?.layers ?? []).map(item => ({ ...item }));
+            this.layers = (original?.layers ?? []).map(item => ({ ...item }));
             before = JSON.stringify(this.layers);
             next = this.layers.reduce((highest, item) => Math.max(highest, item.id), 0);
             this.tags = tags;
@@ -160,8 +125,9 @@ export function wirechatPhotoEditor(config: Config = { canTag: false, stickers: 
         measure() {
             this.width = this.$refs.photo?.clientWidth ?? 0;
         },
-        selected() {
-            return this.layers.find(item => item.id === this.selectedId);
+        selected(id?: number) {
+            const target = id ?? this.selectedId;
+            return this.layers.find(item => item.id === target);
         },
         select(id: number) {
             this.selectedId = id;
@@ -196,38 +162,40 @@ export function wirechatPhotoEditor(config: Config = { canTag: false, stickers: 
             if (item) Object.assign(item, { [key]: value });
         },
         remove(id: number | null) {
+            if (held?.id === id) held = undefined;
             this.layers = this.layers.filter(item => item.id !== id);
             this.selectedId = null;
         },
         layerStyle(item: Layer) {
+            const size = item.size * this.width;
             return {
                 left: `${item.x * 100}%`,
                 top: `${item.y * 100}%`,
-                fontSize: `${item.size * this.width}px`,
-                fontFamily: font,
+                fontSize: `${size}px`,
+                fontFamily: photoFont,
                 fontWeight: '600',
                 color: item.color,
-                textShadow: `0 0 ${item.size * this.width * 0.12}px rgba(0, 0, 0, 0.6)`,
+                textShadow: `0 0 ${size * 0.12}px rgba(0, 0, 0, 0.6)`,
             };
         },
         grab(event: PointerEvent, id: number) {
-            held = id;
+            held = this.selected(id);
             this.selectedId = id;
             (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
         },
         drag(event: PointerEvent) {
-            const item = this.layers.find(other => other.id === held);
+            if (!held) return;
             const box = this.$refs.photo?.getBoundingClientRect();
-            if (!item || !box?.width || !box.height) return;
-            item.x = clamp((event.clientX - box.left) / box.width);
-            item.y = clamp((event.clientY - box.top) / box.height);
+            if (!box?.width || !box.height) return;
+            held.x = clamp((event.clientX - box.left) / box.width);
+            held.y = clamp((event.clientY - box.top) / box.height);
         },
         drop() {
-            held = null;
+            held = undefined;
         },
         /** The keyboard way: arrows move, plus and minus resize, Delete removes. */
         nudge(event: KeyboardEvent, id: number) {
-            const item = this.layers.find(other => other.id === id);
+            const item = this.selected(id);
             if (!item) return;
             const step = event.shiftKey ? 0.05 : 0.01;
             if (event.key === 'ArrowLeft') item.x = clamp(item.x - step);
@@ -275,46 +243,15 @@ export function wirechatPhotoEditor(config: Config = { canTag: false, stickers: 
             // The closed window forgets what it held, and nothing is sent meanwhile.
             this.close();
             if (!changed) return wire.applyPhotoEdit(replaced, null, ids);
-            transfer.field = 'media';
-            const attempt = transfer.attempt;
-            // Cancelling raises the attempt and frees the field, which is then no longer ours.
-            const stopped = () => transfer.disposed || transfer.attempt !== attempt;
-            let file = source;
-            try {
-                // With every text removed the picture it was drawn on comes back.
-                if (layers.length) {
-                    const rules = this.uploadOptions.media;
-                    const type = source.type !== 'image/jpeg' && rules.extensions.includes('png') ? 'image/png' : 'image/jpeg';
-                    const blob = await render(source, layers, type);
-                    if (stopped()) return;
-                    if (!blob) throw new Error('not drawn');
-                    const extension = blob.type === 'image/png' ? 'png' : 'jpg';
-                    file = new File([blob], `${source.name.replace(/\.[^.]*$/, '')}.${extension}`, { type: blob.type });
-                    // A photo about to be compressed is measured once it is.
-                    if (file.size > rules.maxBytes && !this.uploadOptions.compression) {
-                        transfer.field = null;
-                        this.$dispatch('wirechat-toast', { type: 'warning', message: config.tooLarge });
-                        return;
-                    }
-                }
-            } catch {
-                if (stopped()) return;
-                transfer.field = null;
-                this.$dispatch('wirechat-toast', { type: 'error', message: config.failed });
-                return;
-            }
-            if (stopped()) return;
-            const added: string[] = [];
-            uploadFiles(this, 'media', [file], () => {
-                const [uploaded] = added;
+            // The upload pipeline draws the layers while scaling the original.
+            // Removing every layer goes through the normal unedited photo path.
+            uploadFiles(this, 'media', [source], ([uploaded]) => {
                 if (!uploaded) return;
-                const entry = originals.get(uploaded);
-                if (entry) entry.edit = { base: source, layers };
                 originals.delete(replaced);
                 // Nothing is sent while both pictures are in the list.
                 transfer.field = 'media';
                 void wire.applyPhotoEdit(replaced, uploaded, ids).finally(() => { transfer.field = null; });
-            }, added);
+            }, { layers, failed: config.failed, tooLarge: config.tooLarge });
         },
         forget() {
             clearTimeout(timer);
@@ -323,8 +260,9 @@ export function wirechatPhotoEditor(config: Config = { canTag: false, stickers: 
             sizes = undefined;
             if (this.src) URL.revokeObjectURL(this.src);
             base = undefined;
-            held = null;
+            held = undefined;
             this.src = '';
+            this.drawable = false;
             this.draft = '';
             this.search = '';
             this.matches = [];

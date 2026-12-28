@@ -92,6 +92,7 @@ final class AppLock {
         left = 0;
         if (toggle) {
             toggle = false;
+            offered = true;
             if (keyguard().isDeviceSecure()) authenticate(true);
             else Toast.makeText(activity, R.string.lock_needs_screen, Toast.LENGTH_LONG).show();
         } else if (covered && !offered) {

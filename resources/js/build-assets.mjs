@@ -65,14 +65,24 @@ await bundle('emoji/picker.min.js', {
     formats: ['iife'],
 }, [localEmojiData("document.currentScript?.src.replace(/[^/]*$/, 'data.json') || '/vendor/wirechat/emoji/data.json'")]);
 
+// Only the secret conversation page needs its controller and storage code.
+await bundle('secret/chat.min.js', {
+    entry: fileURLToPath(new URL('./wirechat/secret-entry.ts', import.meta.url)),
+    name: 'Wirechat_secret',
+    formats: ['iife'],
+});
+
 // The chat page and any number of widgets share this one classic script.
 // The host supplies Livewire, Alpine and optional Echo.
-const pickerVersion = createHash('sha256').update(assets.get('emoji/picker.min.js')).digest('hex').slice(0, 8);
+const version = file => JSON.stringify(createHash('sha256').update(assets.get(file)).digest('hex').slice(0, 8));
 await bundle('wirechat.min.js', {
     entry: fileURLToPath(new URL('./wirechat.ts', import.meta.url)),
     name: 'Wirechat',
     formats: ['iife'],
-}, [], { __WIRECHAT_PICKER_VERSION__: JSON.stringify(pickerVersion) });
+}, [], {
+    __WIRECHAT_PICKER_VERSION__: version('emoji/picker.min.js'),
+    __WIRECHAT_SECRET_VERSION__: version('secret/chat.min.js'),
+});
 
 // Guest pages only need the small theme initializer. Keep the previous picker
 // URL for published views that import it directly.

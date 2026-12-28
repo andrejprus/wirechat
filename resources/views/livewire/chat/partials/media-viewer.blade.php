@@ -73,7 +73,7 @@
             </div>
             @if ($canDownload)
             {{-- The viewer's own menu, in place of the browser's. --}}
-            <div x-cloak x-show="menu" x-bind:style="menuStyle()" class="wc-viewer-menu" role="menu" dusk="viewer-menu">
+            <div x-cloak x-show="menu" x-bind:style="menuStyle()" class="wc-viewer-menu wc-popup" role="menu" dusk="viewer-menu">
                     <x-wirechat::link role="menuitem" x-bind:href="src()" x-bind:download="name()" icon="download">{{ __('wirechat::media.download') }}</x-wirechat::link>
                 <x-wirechat::button variant="plain" role="menuitem" x-on:click="close()" icon="x">{{ __('wirechat::media.close') }}</x-wirechat::button>
             </div>

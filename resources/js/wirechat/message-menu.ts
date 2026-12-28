@@ -95,9 +95,24 @@ export function messageGestures() {
     };
 }
 
+// A closing menu keeps its place until it has faded out. Opening it again ends that at once.
+const leaving = new WeakMap<HTMLElement, Stop>();
+
+function afterLeave(menu: HTMLElement, clear: Stop) {
+    if (typeof menu.getAnimations !== 'function') return clear();
+    const finish = () => {
+        if (leaving.get(menu) !== finish) return;
+        leaving.delete(menu);
+        clear();
+    };
+    leaving.set(menu, finish);
+    requestAnimationFrame(() => void Promise.allSettled(menu.getAnimations().map(animation => animation.finished)).then(finish));
+}
+
 // Keep the real server-rendered actions under their message. The top layer
 // avoids clipping inside a contained, scrollable history (including widgets).
 export function positionMessageMenu(menu: HTMLElement, x: number, y: number, close: Stop, escape: (event: KeyboardEvent) => void): Stop {
+    leaving.get(menu)?.();
     const controller = new AbortController();
     const options = { signal: controller.signal, capture: true };
     const viewport = window.visualViewport;
@@ -124,6 +139,8 @@ export function positionMessageMenu(menu: HTMLElement, x: number, y: number, clo
         const dy = bounded(y + menu.offsetHeight + 16 > top + height ? y - menu.offsetHeight - 8 : y + 8, top, menu.offsetHeight, height);
         menu.style.setProperty('--wc-menu-x', (dx - origin.left) + 'px');
         menu.style.setProperty('--wc-menu-y', (dy - origin.top) + 'px');
+        // It grows from the pointer.
+        menu.style.transformOrigin = `${x - dx}px ${y - dy}px`;
     }
     position();
     focusInPlace(menu);
@@ -147,11 +164,14 @@ export function positionMessageMenu(menu: HTMLElement, x: number, y: number, clo
     return () => {
         controller.abort();
         grown.disconnect();
-        if (menu.popover) {
-            if (menu.isConnected && menu.matches(':popover-open')) menu.hidePopover();
-            menu.removeAttribute('popover');
-        }
-        delete menu.dataset.wcContextOpen;
-        for (const key of ['x', 'y', 'height']) menu.style.removeProperty('--wc-menu-' + key);
+        afterLeave(menu, () => {
+            if (menu.popover) {
+                if (menu.isConnected && menu.matches(':popover-open')) menu.hidePopover();
+                menu.removeAttribute('popover');
+            }
+            delete menu.dataset.wcContextOpen;
+            menu.style.removeProperty('transform-origin');
+            for (const key of ['x', 'y', 'height']) menu.style.removeProperty('--wc-menu-' + key);
+        });
     };
 }

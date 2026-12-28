@@ -10,6 +10,7 @@ use Wirechat\Wirechat\Enums\PrivacySetting;
 use Wirechat\Wirechat\Livewire\Chat\Chat;
 use Wirechat\Wirechat\Panel;
 use Wirechat\Wirechat\Services\Privacy;
+use Wirechat\Wirechat\Services\SecretChats;
 use Wirechat\Wirechat\Support\Enums\EmojiPickerPosition;
 use Wirechat\Wirechat\Support\PhotoLocation;
 
@@ -54,7 +55,9 @@ class ChatFooter extends Composer
             'uploadOptions' => $this->uploadOptions($panel),
             'recorderOptions' => $recorder = $this->recorderOptions($panel),
             'voiceRefused' => $recorder !== null && $this->voiceRefused($component),
-            'canCompose' => ! $component->canRespondToMessageRequest && $component->postingAllowed,
+            // A secret chat is written on its own page only.
+            'canCompose' => ! $component->canRespondToMessageRequest && $component->postingAllowed
+                && ! app(SecretChats::class)->isSecret($component->conversation->getKey()),
             'selfReadOnly' => $component->conversation->isSelf() && ! $panel->hasSelfMessaging(),
         ];
     }

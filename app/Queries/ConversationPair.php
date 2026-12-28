@@ -11,6 +11,7 @@ use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\MessageRequest;
 use Wirechat\Wirechat\Models\Participant;
+use Wirechat\Wirechat\Services\SecretChats;
 
 /** Active memberships establish a chat. Only creation can also reuse a pending request. */
 final class ConversationPair
@@ -23,11 +24,14 @@ final class ConversationPair
         $self = $actor->getMorphClass() === $peer->getMorphClass()
             && (string) $actor->getKey() === (string) $peer->getKey();
 
-        return self::matching(
+        $chats = self::matching(
             Wirechat::conversationModelClass()::query(),
             fn ($query) => $query->whereParticipantable($actor),
             $self ? null : fn ($query) => $query->whereParticipantable($peer),
-        )->exists();
+        );
+        app(SecretChats::class)->exclude($chats, $chats->getModel()->getQualifiedKeyName());
+
+        return $chats->exists();
     }
 
     public static function existingSelf(string $type, string $id): ?Conversation
@@ -51,6 +55,9 @@ final class ConversationPair
                 self::direction($peerType, $peerId, $type, $id),
             ],
         );
+
+        // A secret chat is never the ordinary one, and nothing turns one into the other.
+        app(SecretChats::class)->exclude($chats, $chats->getModel()->getQualifiedKeyName());
 
         return self::firstMatch($chats->latest('updated_at'));
     }

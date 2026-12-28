@@ -43,4 +43,10 @@
     <string name="update_failed">अपडेट इंस्टॉल नहीं हो सका।</string>
     <string name="update_unreachable">अपडेट डाउनलोड नहीं हो सका।</string>
     <string name="update_done">Wirechat %1$s इंस्टॉल हो गया है। खोलने के लिए टैप करें।</string>
+    <string name="app_lock">ऐप लॉक</string>
+    <string name="unlock">अनलॉक करें</string>
+    <string name="lock_on">ऐप लॉक चालू है</string>
+    <string name="lock_off">ऐप लॉक बंद है</string>
+    <string name="lock_needs_screen">पहले फ़ोन पर स्क्रीन लॉक सेट करें</string>
+    <string name="new_message">नया संदेश</string>
 </resources>

@@ -43,6 +43,7 @@ export function wirechatMediaViewer(config: ViewerConfig) {
     let loading = false;
     let layer: Stop | undefined;
     let menuLayer: Stop | undefined;
+    let menuAt: { left?: string; top?: string } = {};
     const withdrawn = new Set<number>();
     const unavailable = (item: Item) => (item.messageId != null && withdrawn.has(item.messageId))
         || (item.captionMessageId != null && withdrawn.has(item.captionMessageId));
@@ -289,8 +290,10 @@ export function wirechatMediaViewer(config: ViewerConfig) {
             this.menu = null;
         },
 
+        /** A closing menu stays where it was while it fades out. */
         menuStyle() {
-            return this.menu ? { left: `${this.menu.x}px`, top: `${this.menu.y}px` } : {};
+            if (this.menu) menuAt = { left: `${this.menu.x}px`, top: `${this.menu.y}px` };
+            return menuAt;
         },
 
         close() {

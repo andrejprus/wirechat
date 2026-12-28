@@ -16,14 +16,7 @@
                 tabindex="-1" @wc-open-message-menu="openMessageMenu($event)"
             @endif
             x-anchor="$refs.button"
-            x-transition:enter="wc-enter"
-            x-transition:enter-start="motion-safe:opacity-0 motion-safe:scale-95"
-            x-transition:enter-end="motion-safe:opacity-100 motion-safe:scale-100"
-            x-transition:leave="wc-leave"
-            x-transition:leave-start="motion-safe:opacity-100 motion-safe:scale-100"
-            x-transition:leave-end="motion-safe:opacity-0 motion-safe:scale-95"
-
-            {{$attributes->merge(['class'=>"wc-dropdown-panel rounded-lg absolute z-50 mt-2 p-1 wc-shadow-raised w-max min-w-48 max-w-[calc(100vw-2rem)] bg-white dark:bg-zinc-900 rounded-xl border border-zinc-200 dark:border-zinc-700"])}}
+            {{$attributes->merge(['class'=>"wc-dropdown-panel wc-popup origin-top rounded-lg absolute z-50 mt-2 p-1 wc-shadow-raised w-max min-w-48 max-w-[calc(100vw-2rem)] bg-white dark:bg-zinc-900 rounded-xl border border-zinc-200 dark:border-zinc-700"])}}
             @click="selectItem($event)">
         <div>
             {{ $content }}

@@ -22,7 +22,7 @@
         {{-- WebKit does not focus a clicked button. Keep Enter on a search result anchored to the search field. --}}
         x-on:click.capture="focusSettingsButton($event)"
         x-on:click.self="settingsWindow && closeOnBackdrop()"
-        class="pointer-events-none absolute inset-0 z-50 h-full overflow-y-auto"
+        class="pointer-events-none absolute inset-0 z-50 h-full overflow-y-auto overscroll-contain"
         style="display: none;"
         tabindex="-1"
         role="dialog" data-wc-dialog

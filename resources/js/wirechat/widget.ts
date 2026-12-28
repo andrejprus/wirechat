@@ -1,4 +1,4 @@
-import { focusInPlace, containingWidget } from './dom';
+import { focusInPlace, containingWidget, conversationRow, wireComponent } from './dom';
 import { component, type ChatEvent, type Id } from './alpine';
 import { panelAccess } from './access';
 import { scopeChat } from './actions';
@@ -28,17 +28,17 @@ export function wirechatWidgetShell() {
 
 export function ChatWidget() {
     let stopGhosts: (() => void) | undefined;
+    let focusOnClose: Id | null = null;
+    let closingTimeout: number | undefined;
+    let frame = 0;
+    let revision = 0;
 
     return component<Widget>()({
         show: false,
         activeWidgetComponent: '',
         conversation: null as Id | null,
-        focusOnClose: null as Id | null,
         /** The chat that stays on show while its panel fades out. */
         closingComponent: '',
-        closingTimeout: undefined as number | undefined,
-        frame: 0,
-        generation: 0,
 
         init() {
             // A chat the server replaces stays in place until the next one has faded in.
@@ -58,10 +58,10 @@ export function ChatWidget() {
             this.cancelPending();
         },
         cancelPending() {
-            this.generation++;
-            cancelAnimationFrame(this.frame);
-            if (this.closingTimeout !== undefined) clearTimeout(this.closingTimeout);
-            this.closingTimeout = undefined;
+            revision++;
+            cancelAnimationFrame(frame);
+            clearTimeout(closingTimeout);
+            closingTimeout = undefined;
             this.closingComponent = '';
         },
         onWidgetChange(event: CustomEvent<{ id: string }>) {
@@ -90,8 +90,7 @@ export function ChatWidget() {
             if (event.target instanceof Element && event.target.closest('dialog')) return;
 
             const params = { id: this.activeWidgetComponent, closing: true };
-            const child = this.$refs[this.activeWidgetComponent]?.firstElementChild?.getAttribute('wire:id');
-            if (child) window.Livewire.find(child)?.$dispatchSelf('closingModalOnEscape', params);
+            wireComponent(this.$refs[this.activeWidgetComponent]?.firstElementChild)?.$dispatchSelf('closingModalOnEscape', params);
             if (params.closing) {
                 event.stopPropagation();
                 this.closeWidget();
@@ -101,15 +100,14 @@ export function ChatWidget() {
             this.$wire.dispatch('closeChatDrawer', { force: true, widgetId: this.$wire.$id });
         },
         restoreRowFocus() {
-            const conversation = this.focusOnClose;
+            const conversation = focusOnClose;
             if (conversation == null) return;
-            this.focusOnClose = null;
-            const generation = this.generation;
+            focusOnClose = null;
+            const generation = revision;
             this.$nextTick(() => {
-                if (this.generation !== generation || !this.$el.isConnected) return;
+                if (revision !== generation || !this.$el.isConnected) return;
                 if (document.activeElement !== document.body && !this.$el.contains(document.activeElement)) return;
-                const key = CSS.escape('conversation-' + conversation);
-                const row = this.$wire.$el.querySelector('#' + key + ', [data-wc-row=' + key + ']');
+                const row = conversationRow(this.$wire.$el, conversation);
                 focusInPlace(row?.querySelector<HTMLElement>('[data-internal-chat-action]'));
             });
         },
@@ -118,11 +116,11 @@ export function ChatWidget() {
 
             const id = this.activeWidgetComponent;
             const conversation = this.conversation;
-            this.focusOnClose = this.$el.contains(document.activeElement) ? conversation : null;
+            focusOnClose = this.$el.contains(document.activeElement) ? conversation : null;
             this.cancelPending();
             this.show = false;
             this.closingComponent = id;
-            this.closingTimeout = setTimeout(() => { this.closingComponent = ''; }, 240);
+            closingTimeout = setTimeout(() => { this.closingComponent = ''; }, 240);
             this.activeWidgetComponent = '';
             this.conversation = null;
             this.closeDrawer();
@@ -141,14 +139,14 @@ export function ChatWidget() {
             this.cancelPending();
             this.activeWidgetComponent = id;
             this.conversation = entry.conversation;
-            this.focusOnClose = null;
+            focusOnClose = null;
             this.show = true;
 
-            const generation = this.generation;
+            const generation = revision;
             this.$nextTick(() => {
-                if (this.generation !== generation) return;
-                this.frame = requestAnimationFrame(() => {
-                    if (this.generation !== generation || !this.$el.isConnected) return;
+                if (revision !== generation) return;
+                frame = requestAnimationFrame(() => {
+                    if (revision !== generation || !this.$el.isConnected) return;
                     focusInPlace(this.$refs[id]?.querySelector<HTMLElement>('[autofocus]'));
                     this.$el.dispatchEvent(new CustomEvent('scroll-bottom', { bubbles: true }));
                 });

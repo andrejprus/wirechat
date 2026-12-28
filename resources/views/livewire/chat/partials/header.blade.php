@@ -154,6 +154,7 @@
                             </x-wirechat::actions.show-chat-info>
                         @endif
 
+                        @include('wirechat::livewire.chat.partials.secret-start')
 
                         @if ($canMute && $muted)
                             <x-wirechat::dropdown-item dusk="unmute-chat-action" wire:click="unmuteConversation">

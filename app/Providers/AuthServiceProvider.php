@@ -44,6 +44,7 @@ use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 use Livewire\Livewire;
+use Wirechat\Wirechat\Services\SecretChats;
 
 /**
  * Sign-in, registration, email verification and password reset. Registered by AppServiceProvider.
@@ -128,6 +129,13 @@ class AuthServiceProvider extends ServiceProvider
     {
         // Asked once per request, so a long-running process keeps no answer of an older one.
         $this->app->scoped(TrustedDevices::class);
+        // A secret chat key belongs to a trusted device and ends with it.
+        SecretChats::trustDevicesUsing(
+            static fn ($user): ?int => $user instanceof User && app(TrustedDevices::class)->available()
+                ? app(TrustedDevices::class)->current(request(), $user) : null,
+            static fn ($user, int $id): bool => ! $user instanceof User || ! app(TrustedDevices::class)->available()
+                || app(TrustedDevices::class)->exists($user, $id),
+        );
         Auth::provider('eloquent', fn ($app, array $config) => new DeviceUserProvider($app['hash'], $config['model']));
         // A guard made before this provider booted would keep the framework's own.
         Auth::forgetGuards();

@@ -23,6 +23,7 @@ use Wirechat\Wirechat\Models\Participant;
 use Wirechat\Wirechat\Services\AgeRestrictions;
 use Wirechat\Wirechat\Services\CountryRestrictions;
 use Wirechat\Wirechat\Services\MembershipMessages;
+use Wirechat\Wirechat\Services\SecretChats;
 
 /**
  * Deactivation, anonymisation and deletion of an account. The last two wait in
@@ -269,6 +270,8 @@ class AccountRemoval
 
         Wirechat::inviteModelClass()::query()->withoutGlobalScopes()->where('created_by_id', $id)->where('created_by_type', $type)
             ->scopes(['unrevoked'])->toBase()->update(['revoked_at' => now()]);
+
+        app(SecretChats::class)->forget($user);
 
         foreach (['sign_ins', 'admin_notes', 'sessions', 'user_sessions', 'two_factor', 'role_user', 'trusted_devices', 'sign_in_alerts', 'sign_in_baseline'] as $table) {
             $delete($table, 'user_id');

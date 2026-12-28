@@ -29,7 +29,7 @@
         <x-wirechat::dialog-bar close-label="{{ __('wirechat::chat.pins.close') }}">
             <h2 class="text-sm font-semibold">{{ __('wirechat::chat.pins.all') }}</h2>
         </x-wirechat::dialog-bar>
-        <ul class="max-h-[50vh] overflow-y-auto p-2">
+        <ul class="max-h-[50vh] overflow-y-auto overscroll-contain p-2">
             @foreach ($pinnedMessages as $pinned)
                 <li wire:key="pinned-item-{{ $pinned->id }}" class="flex items-center gap-2 py-1">
                     <x-wirechat::button variant="plain" dusk="pinned-item" data-wc-pinned="{{ $pinned->id }}" x-on:click="open($el)"

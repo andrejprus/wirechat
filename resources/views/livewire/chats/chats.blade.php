@@ -28,7 +28,7 @@
           @scroll.self.debounce="loadMoreIfNeeded($el)"
           id="{{ $this->wirechatElementId('wirechat-chats-scrollable-container') }}"
           wire:navigate:scroll
-        class=" overflow-y-auto py-1.5  scrollbar-thumb-zinc-400/70 dark:scrollbar-thumb-zinc-700 scrollbar-track-transparent grow  h-full relative " style="contain:content">
+        class=" overflow-y-auto overscroll-contain py-1.5  scrollbar-thumb-zinc-400/70 dark:scrollbar-thumb-zinc-700 scrollbar-track-transparent grow  h-full relative " style="contain:content">
 
         @includeWhen($chatsSearch, 'wirechat::livewire.chats.partials.loading-indicator')
 

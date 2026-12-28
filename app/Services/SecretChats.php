@@ -1,0 +1,298 @@
+<?php
+
+namespace Wirechat\Wirechat\Services;
+
+use Closure;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\Relation;
+use Illuminate\Database\Query\Builder;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Schema;
+use Wirechat\Wirechat\Enums\MessageType;
+use Wirechat\Wirechat\Facades\Wirechat;
+use Wirechat\Wirechat\Facades\WirechatEncryption;
+use Wirechat\Wirechat\Models\Attachment;
+use Wirechat\Wirechat\Models\Message;
+use Wirechat\Wirechat\Models\MessageReaction;
+
+/**
+ * Which chats are end-to-end encrypted, what may be written into them and whose keys
+ * count. The server never holds a key that opens a message. Without its tables there
+ * is no secret chat and nothing here changes anything.
+ */
+class SecretChats
+{
+    public const string PREFIX = 'wcs1:';
+
+    private const int MAX_ENVELOPE = 90_000;
+
+    /** @var (Closure(Model): ?int)|null */
+    private static ?Closure $currentDevice = null;
+
+    /** @var (Closure(Model, int): bool)|null */
+    private static ?Closure $deviceExists = null;
+
+    private bool $ready = false;
+
+    /** @var array<string, true>|null */
+    private ?array $ids = null;
+
+    /**
+     * How the application names the signed-in browser, so that ending it ends its key.
+     *
+     * @param  Closure(Model): ?int  $current
+     * @param  Closure(Model, int): bool  $exists
+     */
+    public static function trustDevicesUsing(Closure $current, Closure $exists): void
+    {
+        self::$currentDevice = $current;
+        self::$deviceExists = $exists;
+    }
+
+    public function currentDevice(Model $user): ?int
+    {
+        return self::$currentDevice ? (self::$currentDevice)($user) : null;
+    }
+
+    public function ready(): bool
+    {
+        return $this->ready = $this->ready || Schema::hasTable($this->table('chats'));
+    }
+
+    public function table(string $name): string
+    {
+        return Wirechat::formatTableName('secret_'.$name);
+    }
+
+    public function query(string $name): Builder
+    {
+        return DB::table($this->table($name));
+    }
+
+    public function isSecret(mixed $conversationId): bool
+    {
+        if ($conversationId === null || $conversationId === '') {
+            return false;
+        }
+
+        if ($this->ids === null) {
+            if (! $this->ready()) {
+                return false;
+            }
+
+            $this->ids = [];
+
+            foreach ($this->query('chats')->pluck('conversation_id') as $id) {
+                $this->ids[(string) $id] = true;
+            }
+        }
+
+        return isset($this->ids[(string) $conversationId]);
+    }
+
+    public function forgetChats(): void
+    {
+        $this->ids = null;
+    }
+
+    /** Leaves secret chats out of a query by the column that names the conversation. */
+    public function exclude(mixed $query, string $column): void
+    {
+        if ($this->ready()) {
+            $query->whereNotIn($column, fn ($ids) => $ids->from($this->table('chats'))->select('conversation_id'));
+        }
+    }
+
+    public function ref(Model $participant): string
+    {
+        return $participant->getMorphClass().':'.$participant->getKey();
+    }
+
+    public function pair(Model $one, Model $other): string
+    {
+        $refs = [$this->ref($one), $this->ref($other)];
+        sort($refs, SORT_STRING);
+
+        return implode('|', $refs);
+    }
+
+    /**
+     * The parts of an envelope, or null when the text is not one.
+     *
+     * @return array{v: int, u: string, i: string, c: string}|null
+     */
+    public function envelope(mixed $body): ?array
+    {
+        if (! is_string($body) || strlen($body) > self::MAX_ENVELOPE || ! preg_match('/\Awcs1:[A-Za-z0-9_-]{40,}\z/', $body)) {
+            return null;
+        }
+
+        $parts = json_decode((string) base64_decode(strtr(substr($body, strlen(self::PREFIX)), '-_', '+/')), true);
+
+        if (! is_array($parts) || array_keys($parts) !== ['v', 'u', 'i', 'c']
+            || ! is_int($parts['v']) || $parts['v'] < 1
+            || ! is_string($parts['u']) || ! self::isUuid($parts['u'])
+            || ! is_string($parts['i']) || ! preg_match('/\A[A-Za-z0-9_-]{16}\z/', $parts['i'])
+            // At least the tag and one block of padding.
+            || ! is_string($parts['c']) || ! preg_match('/\A[A-Za-z0-9_-]{100,}\z/', $parts['c'])) {
+            return null;
+        }
+
+        return ['v' => $parts['v'], 'u' => $parts['u'], 'i' => $parts['i'], 'c' => $parts['c']];
+    }
+
+    public static function isUuid(mixed $value): bool
+    {
+        return is_string($value) && preg_match('/\A[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\z/', $value) === 1;
+    }
+
+    /** Fail closed: every way of storing through a model passes here. */
+    public function guard(): void
+    {
+        foreach (array_unique([Message::class, Wirechat::messageModelClass()]) as $class) {
+            Event::listen('eloquent.saving: '.$class, function (Message $message): void {
+                $this->refusePlainText($message);
+            });
+        }
+
+        foreach (array_unique([Attachment::class, Wirechat::attachmentModelClass()]) as $class) {
+            Event::listen('eloquent.saving: '.$class, function (Attachment $file): void {
+                if ($this->ready() && $file->attachable_type === (new (Wirechat::messageModelClass()))->getMorphClass()) {
+                    $chat = Wirechat::messageModelClass()::query()->withoutGlobalScopes()->whereKey($file->attachable_id)->value('conversation_id');
+                    abort_if($this->isSecret($chat), 422, __('wirechat::secret.only_encrypted'));
+                }
+            });
+        }
+
+        foreach (array_unique([MessageReaction::class, Wirechat::messageReactionModelClass()]) as $class) {
+            Event::listen('eloquent.saving: '.$class, function (MessageReaction $reaction): void {
+                if ($this->ready()) {
+                    abort_if($this->isSecret($reaction->message?->conversation_id), 422, __('wirechat::secret.only_encrypted'));
+                }
+            });
+        }
+    }
+
+    private function refusePlainText(Message $message): void
+    {
+        $attributes = $message->getAttributes();
+        $stored = $message->exists ? $message->getRawOriginal('conversation_id') : null;
+        $chat = $attributes['conversation_id'] ?? $stored;
+        $refuse = static fn () => abort(422, __('wirechat::secret.only_encrypted'));
+
+        if ($stored !== null && (string) $stored !== (string) $chat && $this->isSecret($stored)) {
+            $refuse();
+        }
+
+        if (! $this->isSecret($chat) || ($message->exists && ! $message->isDirty(['body', 'type', 'meta', 'conversation_id']))) {
+            return;
+        }
+
+        $body = $attributes['body'] ?? null;
+
+        if (is_string($body) && WirechatEncryption::isEncrypted($body)) {
+            $meta = json_decode((string) ($attributes['meta'] ?? ''), true);
+            $body = WirechatEncryption::decryptStringFromStorage($body, is_array($meta) ? $meta : []);
+        }
+
+        $type = $message->type;
+        $meta = $message->meta;
+
+        if ($this->envelope($body) === null || $type === MessageType::ATTACHMENT
+            // Nothing readable may travel beside the text: no quote, mention or caption.
+            || (is_array($meta) && array_diff(array_keys($meta), ['encryption', 'edited_at']) !== [])) {
+            $refuse();
+        }
+    }
+
+    /**
+     * Ends the keys of browsers that are no longer trusted devices.
+     *
+     * @param  iterable<Model>  $owners
+     */
+    public function sweep(iterable $owners): void
+    {
+        if (self::$deviceExists === null) {
+            return;
+        }
+
+        foreach ($owners as $owner) {
+            $devices = $this->query('devices')->where('owner', $this->ref($owner))
+                ->whereNull('revoked_at')->whereNotNull('trusted_device_id')->get(['uuid', 'trusted_device_id']);
+
+            foreach ($devices as $device) {
+                if (! (self::$deviceExists)($owner, (int) $device->trusted_device_id)) {
+                    $this->query('devices')->where('uuid', $device->uuid)->update(['revoked_at' => now()]);
+                    $this->query('keys')->where('recipient', 'device:'.$device->uuid)->delete();
+                }
+            }
+        }
+    }
+
+    /**
+     * Everybody a new chat key has to be wrapped for: each device of both people and
+     * each person's recovery key.
+     *
+     * @param  list<string>  $owners
+     * @return list<string>
+     */
+    public function recipients(array $owners): array
+    {
+        $recipients = $this->query('identities')->whereIn('owner', $owners)->pluck('owner')
+            ->map(static fn (string $owner): string => 'recovery:'.$owner)->all();
+
+        foreach ($this->query('devices')->whereIn('owner', $owners)->whereNull('revoked_at')->pluck('uuid') as $uuid) {
+            $recipients[] = 'device:'.$uuid;
+        }
+
+        sort($recipients, SORT_STRING);
+
+        return $recipients;
+    }
+
+    public function version(mixed $conversationId): int
+    {
+        return (int) $this->query('keys')->where('conversation_id', $conversationId)->max('version');
+    }
+
+    /**
+     * Whether the newest key is wrapped for exactly those who must have it. A removed or
+     * added device makes it stale and the next sender makes a new one.
+     *
+     * @param  list<string>  $owners
+     */
+    public function isCurrent(mixed $conversationId, array $owners): bool
+    {
+        $version = $this->version($conversationId);
+        $held = $this->query('keys')->where('conversation_id', $conversationId)->where('version', $version)
+            ->pluck('recipient')->sort(SORT_STRING)->values()->all();
+
+        return $version > 0 && $held === $this->recipients($owners);
+    }
+
+    /** Removes what an erased account kept here. Its chats keep their ciphertext. */
+    public function forget(Model $owner): void
+    {
+        if (! $this->ready()) {
+            return;
+        }
+
+        $ref = $this->ref($owner);
+        $recipients = ['recovery:'.$ref];
+
+        foreach ($this->query('devices')->where('owner', $ref)->pluck('uuid') as $uuid) {
+            $recipients[] = 'device:'.$uuid;
+        }
+
+        $this->query('keys')->whereIn('recipient', $recipients)->delete();
+        $this->query('devices')->where('owner', $ref)->delete();
+        $this->query('identities')->where('owner', $ref)->delete();
+    }
+
+    /** The class behind a participant, for hosts that use a morph map. */
+    public function morphClass(string $type): string
+    {
+        return Relation::getMorphedModel($type) ?? $type;
+    }
+}

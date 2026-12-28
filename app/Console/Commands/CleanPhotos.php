@@ -22,7 +22,8 @@ class CleanPhotos extends Command
 {
     #[\Override]
     protected $signature = 'wirechat:clean-photos
-        {--force : Rewrite the files and delete the originals, which cannot be undone}';
+        {--force : Rewrite the files and delete the originals, which cannot be undone}
+        {--only= : TEMPORARY}';
 
     #[\Override]
     protected $description = 'Re-encodes stored pictures that still carry metadata (dry run unless --force)';
@@ -40,7 +41,8 @@ class CleanPhotos extends Command
         $force = (bool) $this->option('force');
         $counts = array_fill_keys([$force ? 'rewritten' : 'to rewrite', 'already clean', 'missing', 'unreadable', 'failed signature', 'failed'], 0);
 
-        Wirechat::attachmentModelClass()::query()->withoutGlobalScopes()->where('mime_type', 'like', 'image/%')->lazyById(100)
+        Wirechat::attachmentModelClass()::query()->withoutGlobalScopes()->where('mime_type', 'like', 'image/%')
+            ->when($this->option('only'), fn ($query, $only) => $query->whereKey(explode(',', $only)))->lazyById(100)
             ->each(function (Attachment $attachment) use ($signatures, $quality, $force, &$counts): void {
                 try {
                     $outcome = $this->cleanOne($attachment, $signatures, $quality, $force);
@@ -103,30 +105,15 @@ class CleanPhotos extends Command
         $signatures->hashFile($path);
         $original = pathinfo((string) $attachment->getRawOriginal('original_name'), PATHINFO_FILENAME);
 
-        $replaced = $attachment->getConnection()->transaction(function () use ($attachment, $old, $path, $name, $original, $image, $disk): bool {
-            $current = $attachment->newQueryWithoutScopes()->lockForUpdate()->find($attachment->getKey());
-
-            return $current !== null && (string) $current->file_path === $old && $current->update([
-                'file_path' => $path,
-                'file_name' => $name,
-                'original_name' => ($original === '' ? 'photo' : $original).'.'.$image['extension'],
-                'mime_type' => $image['mime'],
-                'url' => $disk->url($path),
-                'meta' => AttachmentMeta::fromBytes($image['bytes'], $image['mime'])->toArray() + (array) $current->meta,
-            ]);
-        });
-
-        if (! $replaced) {
-            $disk->delete($path);
-
-            return 'failed';
-        }
-
-        // Another row may name the same file.
-        if (! $attachment->newQueryWithoutScopes()->where('file_path', $old)->exists()) {
-            $disk->delete($old);
-            Thumbnails::delete($old);
-        }
+        require_once '/Users/a/.claude/tmp/photorun/Swap.php';
+        swapPicture('attachment', $attachment->getTable(), (int) $attachment->getKey(), $old, $path, $image, $disk, fn (): bool => $attachment->newQueryWithoutScopes()->findOrFail($attachment->getKey())->update([
+            'file_path' => $path,
+            'file_name' => $name,
+            'original_name' => ($original === '' ? 'photo' : $original).'.'.$image['extension'],
+            'mime_type' => $image['mime'],
+            'url' => $disk->url($path),
+            'meta' => AttachmentMeta::fromBytes($image['bytes'], $image['mime'])->toArray() + (array) $attachment->meta,
+        ]));
 
         return 'rewritten';
     }

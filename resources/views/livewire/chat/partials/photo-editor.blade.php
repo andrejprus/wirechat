@@ -21,49 +21,52 @@
                 </div>
             </div>
 
-            <div x-show="drawable" class="flex flex-col gap-2">
-                <div class="flex gap-2">
-                    <x-wirechat::input type="text" x-model="draft" x-on:keydown.enter.prevent="addText()" maxlength="100" dir="auto" dusk="photo-text"
-                        aria-label="{{ __('wirechat::media.editor.text') }}" placeholder="{{ __('wirechat::media.editor.text') }}"
-                        class="min-w-0 flex-1 rounded-lg border border-zinc-300 bg-white px-3 py-2 text-base text-zinc-900 focus:border-primary-500 focus:ring-primary-500 dark:border-zinc-600 dark:bg-zinc-900 dark:text-zinc-100" />
-                    <x-wirechat::button variant="secondary" x-on:click="addText()" x-bind:disabled="!draft.trim()" dusk="photo-add-text">{{ __('wirechat::media.editor.add_text') }}</x-wirechat::button>
-                </div>
-                <div class="flex flex-wrap items-center gap-2" role="group" aria-label="{{ __('wirechat::media.editor.emoji') }}">
-                    <x-wirechat::button variant="secondary" x-on:click="showEmojis()" aria-haspopup="dialog" dusk="photo-emoji-button"
-                        class="min-h-11 grow gap-2">
-                        <x-wirechat::icons.emoji-face class="size-5 shrink-0" />
-                        {{ __('wirechat::media.editor.all_emoji') }}
-                    </x-wirechat::button>
-                    <div x-show="stickers.length" class="flex grow flex-wrap justify-evenly">
-                        <template x-for="sticker in stickers" :key="sticker">
-                            <x-wirechat::button variant="plain" x-text="sticker" x-on:click="add(sticker)"
-                                class="grid size-11 cursor-pointer place-items-center rounded-lg text-2xl outline-hidden hover:bg-zinc-100 focus-visible:ring-2 focus-visible:ring-primary-500 dark:hover:bg-zinc-700"></x-wirechat::button>
-                        </template>
+            {{-- Keep editing controls and their listeners out of unopened chats. --}}
+            <template x-if="drawable">
+                <div class="flex flex-col gap-2">
+                    <div class="flex gap-2">
+                        <x-wirechat::input type="text" x-model="draft" x-on:keydown.enter.prevent="addText()" maxlength="100" dir="auto" dusk="photo-text"
+                            aria-label="{{ __('wirechat::media.editor.text') }}" placeholder="{{ __('wirechat::media.editor.text') }}"
+                            class="min-w-0 flex-1 rounded-lg border border-zinc-300 bg-white px-3 py-2 text-base text-zinc-900 focus:border-primary-500 focus:ring-primary-500 dark:border-zinc-600 dark:bg-zinc-900 dark:text-zinc-100" />
+                        <x-wirechat::button variant="secondary" x-on:click="addText()" x-bind:disabled="!draft.trim()" dusk="photo-add-text">{{ __('wirechat::media.editor.add_text') }}</x-wirechat::button>
                     </div>
-                </div>
+                    <div class="flex flex-wrap items-center gap-2" role="group" aria-label="{{ __('wirechat::media.editor.emoji') }}">
+                        <x-wirechat::button variant="secondary" x-on:click="showEmojis()" aria-haspopup="dialog" dusk="photo-emoji-button"
+                            class="min-h-11 grow gap-2">
+                            <x-wirechat::icons.emoji-face class="size-5 shrink-0" />
+                            {{ __('wirechat::media.editor.all_emoji') }}
+                        </x-wirechat::button>
+                        <div x-show="stickers.length" class="flex grow flex-wrap justify-evenly">
+                            <template x-for="sticker in stickers" :key="sticker">
+                                <x-wirechat::button variant="plain" x-text="sticker" x-on:click="add(sticker)"
+                                    class="grid size-11 cursor-pointer place-items-center rounded-lg text-2xl outline-hidden hover:bg-zinc-100 focus-visible:ring-2 focus-visible:ring-primary-500 dark:hover:bg-zinc-700"></x-wirechat::button>
+                            </template>
+                        </div>
+                    </div>
 
-                <div x-show="selected()" class="flex flex-col gap-2 rounded-lg border border-zinc-200 p-2 dark:border-zinc-700">
-                    <x-wirechat::input type="text" x-bind:value="selected()?.text ?? ''" x-on:input="change('text', $event.target.value)" maxlength="100" dir="auto"
-                        aria-label="{{ __('wirechat::media.editor.text') }}" dusk="photo-selected-text"
-                        class="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-base text-zinc-900 focus:border-primary-500 focus:ring-primary-500 dark:border-zinc-600 dark:bg-zinc-900 dark:text-zinc-100" />
-                    <x-wirechat::label class="flex items-center gap-2 text-sm">
-                        <span>{{ __('wirechat::media.editor.size') }}</span>
-                        <x-wirechat::input type="range" min="0.03" max="0.4" step="0.005" x-bind:value="selected()?.size ?? 0.1" x-on:input="change('size', Number($event.target.value))"
-                            dusk="photo-size" class="min-w-0 flex-1" />
-                    </x-wirechat::label>
-                    <div class="flex flex-wrap items-center gap-2">
-                        <template x-for="colour in colours" :key="colour">
-                            <x-wirechat::button variant="plain" x-bind:style="{ backgroundColor: colour }" x-on:click="change('color', colour)"
-                                x-bind:aria-label="colour" x-bind:aria-pressed="(selected()?.color === colour).toString()"
-                                x-bind:class="selected()?.color === colour && 'ring-2 ring-primary-500 ring-offset-2'"
-                                class="size-8 cursor-pointer rounded-full border border-zinc-300 outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500 dark:border-zinc-600"></x-wirechat::button>
-                        </template>
-                        <x-wirechat::input type="color" x-bind:value="selected()?.color ?? '#ffffff'" x-on:input="change('color', $event.target.value)"
-                            aria-label="{{ __('wirechat::media.editor.colour') }}" class="h-8 w-10 cursor-pointer rounded border border-zinc-300 bg-transparent dark:border-zinc-600" />
-                        <x-wirechat::button variant="danger" size="sm" icon="trash" x-on:click="remove(selectedId)" class="ms-auto" dusk="photo-delete-layer">{{ __('wirechat::media.editor.delete') }}</x-wirechat::button>
+                    <div x-show="selected()" class="flex flex-col gap-2 rounded-lg border border-zinc-200 p-2 dark:border-zinc-700">
+                        <x-wirechat::input type="text" x-bind:value="selected()?.text ?? ''" x-on:input="change('text', $event.target.value)" maxlength="100" dir="auto"
+                            aria-label="{{ __('wirechat::media.editor.text') }}" dusk="photo-selected-text"
+                            class="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-base text-zinc-900 focus:border-primary-500 focus:ring-primary-500 dark:border-zinc-600 dark:bg-zinc-900 dark:text-zinc-100" />
+                        <x-wirechat::label class="flex items-center gap-2 text-sm">
+                            <span>{{ __('wirechat::media.editor.size') }}</span>
+                            <x-wirechat::input type="range" min="0.03" max="0.4" step="0.005" x-bind:value="selected()?.size ?? 0.1" x-on:input="change('size', Number($event.target.value))"
+                                dusk="photo-size" class="min-w-0 flex-1" />
+                        </x-wirechat::label>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <template x-for="colour in colours" :key="colour">
+                                <x-wirechat::button variant="plain" x-bind:style="{ backgroundColor: colour }" x-on:click="change('color', colour)"
+                                    x-bind:aria-label="colour" x-bind:aria-pressed="(selected()?.color === colour).toString()"
+                                    x-bind:class="selected()?.color === colour && 'ring-2 ring-primary-500 ring-offset-2'"
+                                    class="size-8 cursor-pointer rounded-full border border-zinc-300 outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500 dark:border-zinc-600"></x-wirechat::button>
+                            </template>
+                            <x-wirechat::input type="color" x-bind:value="selected()?.color ?? '#ffffff'" x-on:input="change('color', $event.target.value)"
+                                aria-label="{{ __('wirechat::media.editor.colour') }}" class="h-8 w-10 cursor-pointer rounded border border-zinc-300 bg-transparent dark:border-zinc-600" />
+                            <x-wirechat::button variant="danger" size="sm" icon="trash" x-on:click="remove(selectedId)" class="ms-auto" dusk="photo-delete-layer">{{ __('wirechat::media.editor.delete') }}</x-wirechat::button>
+                        </div>
                     </div>
                 </div>
-            </div>
+            </template>
 
             <div x-show="canTag" class="flex flex-col gap-2">
                 <ul x-show="tags.length" class="flex flex-wrap gap-1">
