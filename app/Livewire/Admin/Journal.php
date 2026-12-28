@@ -18,6 +18,7 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\View\View;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
+use Wirechat\Wirechat\Livewire\Attributes\FlatInput;
 use Wirechat\Wirechat\Support\Like;
 
 class Journal extends Component
@@ -31,11 +32,17 @@ class Journal extends Component
     #[Locked]
     public ?int $undoing = null;
 
+    #[FlatInput]
     public string $password = '';
 
     /** "undone" or "cannot_undo" after the confirmation. */
     #[Locked]
     public ?string $outcome = null;
+
+    public function dehydrate(): void
+    {
+        $this->password = '';
+    }
 
     public function askUndo(mixed $id, Undo $undo): void
     {

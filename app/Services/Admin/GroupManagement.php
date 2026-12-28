@@ -96,7 +96,10 @@ class GroupManagement
         abort_if(in_array($change, ['remove', 'ban', 'promote', 'demote'], true) && $member->role === ParticipantRole::OWNER, 422, __('account::groups.manage.owner_first'));
         abort_unless($change === 'unban' ? $member->isBannedByAdmin() : $this->isCurrent($member), 409);
 
-        DB::transaction(function () use ($administrator, $group, $member, $change, $reason): void {
+        // Removing makes an admin a plain member: noted, so that taking it back can restore it.
+        $role = $member->role;
+
+        DB::transaction(function () use ($administrator, $group, $member, $change, $reason, $role): void {
             match ($change) {
                 'remove' => $this->exclude($group, $member, Actions::REMOVED_BY_ADMIN),
                 'ban' => $this->ban($group, $member),
@@ -106,7 +109,7 @@ class GroupManagement
                 'owner' => $this->handOver($group, $member),
                 default => abort(422),
             };
-            $this->journal->record($administrator, 'member_'.$change, $group, null, ['member' => $member->getKey(), 'account' => $member->participantable_id], $reason);
+            $this->journal->record($administrator, 'member_'.$change, $group, $change === 'remove' ? ['role' => $role->value] : null, ['member' => $member->getKey(), 'account' => $member->participantable_id], $reason);
         });
     }
 

@@ -14,6 +14,7 @@ use App\Moderation\Restrictions;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Wirechat\Wirechat\Enums\ParticipantRole;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Models\Group;
 use Wirechat\Wirechat\Models\Participant;
@@ -207,6 +208,10 @@ class Undo
             }
 
             $management->add($administrator, $group, $account);
+
+            if (($entry->before['role'] ?? null) === ParticipantRole::ADMIN->value) {
+                $management->member($administrator, $group, $member->refresh(), 'promote');
+            }
 
             return true;
         }
