@@ -64,10 +64,13 @@ class Restriction extends Model
         'appeal_until' => 'datetime', 'previous_verified_at' => 'datetime', 'appealable' => 'boolean', 'actions' => 'array', 'replaced' => 'array',
     ];
 
-    /** An installation without the application's migrations has no restrictions. */
+    /**
+     * Cases exist only where the application enforces them (ModerationServiceProvider
+     * binds Enforcement) and has their table. Elsewhere nothing is queried.
+     */
     public static function available(): bool
     {
-        return once(static fn (): bool => Schema::hasTable('restrictions'));
+        return app()->bound(Enforcement::class) && once(static fn (): bool => Schema::hasTable('restrictions'));
     }
 
     /** @return list<string> The types a new case of this type takes the place of: warnings replace nothing. */

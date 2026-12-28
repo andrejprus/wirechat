@@ -74,7 +74,7 @@ class Enforcement
 
     public function closed(Conversation $conversation): bool
     {
-        return $this->groupState((int) $conversation->getKey()) === 'closed';
+        return $conversation->isGroup() && $this->groupState((int) $conversation->getKey()) === 'closed';
     }
 
     /** @return list<int> The conversations of the groups that open to nobody. */

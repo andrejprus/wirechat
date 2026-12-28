@@ -87,6 +87,8 @@ class Restrictions
             return $restriction;
         });
 
+        $this->forgetCases();
+
         if ($notify && $subject instanceof User) {
             // A mail server that is down must not undo the restriction.
             rescue(fn () => $subject->notify((new RestrictionNotice($restriction))->locale(RecipientLocale::of($subject))));
@@ -125,6 +127,8 @@ class Restrictions
             $this->journal->record($administrator, $this->action($subject, $restriction->type, true), $subject,
                 $this->summary($restriction), filled($why) ? ['why' => $why] : null, $restriction->reason_code);
         });
+
+        $this->forgetCases();
     }
 
     /** The person did what the case waited for: a new password or a confirmed address. */
@@ -139,6 +143,12 @@ class Restrictions
         if (Restriction::available()) {
             $this->fulfilled($user, 'password');
         }
+    }
+
+    /** The group cases read earlier in this request or job are read again. */
+    private function forgetCases(): void
+    {
+        app()->forgetInstance(Enforcement::class);
     }
 
     /** Moves the end of a case, and of what it bans from registering. */
