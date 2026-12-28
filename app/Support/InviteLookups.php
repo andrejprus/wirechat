@@ -36,7 +36,7 @@ class InviteLookups
 
         foreach (array_chunk($missing, 250, preserve_keys: true) as $batch) {
             $invites = Wirechat::inviteModelClass()::query()
-                ->where('panel_id', $panel->getId())
+                ->forPanel($panel->getId())
                 ->whereIn('token', array_values($batch))
                 ->with('inviteable')
                 ->get()

@@ -14,7 +14,6 @@ use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\Middleware\FailOnException;
 use Illuminate\Queue\SerializesModels;
 use Throwable;
-use Wirechat\Wirechat\Enums\Actions;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Jobs\Support\QueueFailure;
 use Wirechat\Wirechat\Models\Message;
@@ -40,31 +39,14 @@ class DeleteExpiredMessagesJob implements ShouldQueue
 
     public function handle()
     {
-        $conversations = Wirechat::conversationModelClass()::whereNotNull('disappearing_duration')
-            ->whereNotNull('disappearing_started_at')
+        $conversations = Wirechat::conversationModelClass()::disappearing()
             ->lazyById(100);
 
         foreach ($conversations as $conversation) {
 
             $messages = $conversation->messages()
                 ->withoutGlobalScopes()
-                ->where(function ($query) {
-                    // Messages that are not kept
-                    $query->whereNull('kept_at')
-                        // Or messages that are kept but have delete actions or are trashed
-                        ->orWhere(function ($query) {
-                            $query->whereNotNull('kept_at') // Kept messages
-                                ->where(function ($query) {
-                                    $query->whereNotNull('deleted_at') // Trashed
-                                        ->orWhereHas('actions', function ($query) {
-                                            $query->where('type', Actions::DELETE);
-                                        });
-                                });
-                        });
-                })
-                ->where('created_at', '>', $conversation->disappearing_started_at)
-                // Include the boundary second. The age check below has subsecond precision.
-                ->where('created_at', '<=', now()->subSeconds($conversation->disappearing_duration))
+                ->expired($conversation->disappearing_started_at, $conversation->disappearing_duration)
                 ->with('attachment')
                 ->lazyById(100);
 

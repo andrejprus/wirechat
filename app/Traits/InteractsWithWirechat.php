@@ -223,7 +223,7 @@ trait InteractsWithWirechat
             ->dismissed()
             ->whereSender($this)
             ->whereRecipient($peer)
-            ->where('reviewed_at', '>', now()->subDays($days))
+            ->reviewedSince(now()->subDays($days))
             ->exists();
     }
 
@@ -589,8 +589,7 @@ trait InteractsWithWirechat
 
         // If not loaded, perform the query
         return $participants
-            ->where('participantable_id', $this->getKey())
-            ->where('participantable_type', $this->getMorphClass())
+            ->whereParticipantable($this)
             ->exists();
     }
 

@@ -73,8 +73,7 @@ final class Mute
         return Wirechat::participantModelClass()::query()
             ->select('muted_until')
             ->whereColumn('conversation_id', (new (Wirechat::conversationModelClass()))->getQualifiedKeyName())
-            ->where('participantable_id', $viewer->getKey())
-            ->where('participantable_type', $viewer->getMorphClass())
+            ->whereParticipantable($viewer)
             ->limit(1);
     }
 }

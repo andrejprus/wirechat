@@ -12,7 +12,6 @@ use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use ReflectionClass;
 use ReflectionMethod;
-use Wirechat\Wirechat\Enums\MessageRequestStatus;
 use Wirechat\Wirechat\Enums\MessageType;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Models\Conversation;
@@ -82,9 +81,8 @@ class SearchController
         // Files of a request that was not accepted stay unseen.
         if ($panel->hasMessageRequests()) {
             $pending = (new (Wirechat::messageRequestModelClass()))->newQuery()
-                ->where('recipient_type', $user->getMorphClass())->where('recipient_id', $user->getKey())
-                ->where('status', MessageRequestStatus::PENDING->value)->select('conversation_id');
-            $messages->where(fn (Builder $query) => $query->whereNotIn('conversation_id', $pending)->orWhere('type', '!=', 'attachment'));
+                ->whereRecipient($user)->pending()->select('conversation_id');
+            $messages->where(fn (Builder $query) => $query->whereNotIn('conversation_id', $pending)->orWhere(fn (Builder $other) => $other->exceptFileMessages()));
         }
 
         $search = new MessageSearch($messages);
