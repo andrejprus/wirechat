@@ -1,6 +1,6 @@
 {{-- Selects the part of a message to quote, where the chat itself had nothing selected. --}}
 <div x-data="wirechatQuote" x-on:wc-ask-quote="ask($event)" data-wc-quote-dialog wire:key="wc-quote-{{ $conversation->getKey() }}">
-    <x-wirechat::native-dialog x-ref="dialog" wire:ignore.self="" aria-labelledby="{{ $this->wirechatElementId('quote-title') }}" dusk="quote-dialog"
+    <x-wirechat::native-dialog x-ref="dialog" aria-labelledby="{{ $this->wirechatElementId('quote-title') }}" dusk="quote-dialog"
         stop-escape
         class="w-[min(28rem,calc(100vw-2rem))] p-0 text-start dark:bg-zinc-800 dark:text-zinc-100">
         <div class="p-5">

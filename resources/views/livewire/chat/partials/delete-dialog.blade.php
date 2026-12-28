@@ -1,6 +1,6 @@
 {{-- Confirms deleting a message of a private chat, for me or for both. --}}
 <div x-data="wirechatDeleteMessage" x-on:wc-ask-delete="ask($event)" data-wc-delete-dialog wire:key="wc-delete-{{ $conversation->getKey() }}">
-    <x-wirechat::native-dialog x-ref="dialog" wire:ignore.self="" aria-labelledby="{{ $this->wirechatElementId('delete-title') }}" dusk="delete-message-dialog"
+    <x-wirechat::native-dialog x-ref="dialog" aria-labelledby="{{ $this->wirechatElementId('delete-title') }}" dusk="delete-message-dialog"
         stop-escape
         class="w-[min(21rem,calc(100vw-2rem))] p-0 text-start dark:bg-zinc-800 dark:text-zinc-100">
         <div class="p-5">

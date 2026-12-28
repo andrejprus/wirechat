@@ -864,8 +864,6 @@ $doodles: "<g transform='translate(22 23) rotate(-17)'><rect x='-12' y='-8' widt
     }
 }
 
-// ----- Utilities: panel colours and scrollbars --------------------------------
-
 // ----- Back office -----------------------------------------------------------
 
 /* The application's administration pages: form controls and tables. Set on their root. */
@@ -1101,6 +1099,8 @@ $doodles: "<g transform='translate(22 23) rotate(-17)'><rect x='-12' y='-8' widt
         }
     }
 }
+
+// ----- Utilities: panel colours and scrollbars --------------------------------
 
 @layer utilities {
     $tones: ('primary', 'secondary', 'accent');
@@ -2260,11 +2260,7 @@ header[dusk="header"] {
 
 [data-wc-entering] {
     z-index: 2;
-    background-color: var(--wc-light-primary);
-}
-
-.dark [data-wc-entering] {
-    background-color: var(--wc-dark-primary);
+    @include themed((background-color: (var(--wc-light-primary), var(--wc-dark-primary))));
 }
 
 @include on('motion') {

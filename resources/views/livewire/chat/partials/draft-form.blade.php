@@ -47,7 +47,7 @@
         </div>
     @endif
 
-    <div @class(['relative flex min-w-0 w-full items-center rounded-[1.5rem] px-1 bg-[var(--wc-light-secondary)] dark:bg-[var(--wc-dark-primary)] ring-primary-500/40 focus-within:ring-2'])>
+    <div class="relative flex min-w-0 w-full items-center rounded-[1.5rem] px-1 bg-[var(--wc-light-secondary)] dark:bg-[var(--wc-dark-primary)] ring-primary-500/40 focus-within:ring-2">
         <x-wirechat::textarea @focus-input-field.window="focusDraft($event)" autocomplete="off" wire:model="body" x-ref="body"
             :aria-invalid="$errors->has('body') ? 'true' : null" :aria-describedby="$errors->has('body') ? 'wc-body-error-'.$this->getId() : null"
             id="{{ $this->wirechatElementId('chat-input-field') }}" autofocus aria-label="{{ __('wirechat::chat.accessibility.message') }}"
@@ -55,7 +55,7 @@
             @input="resizeDraft()"
             @keydown.enter="sendOnEnter($event)"
             @keydown.up="editOnArrowUp($event)" :data-wc-edit-last="$this->panel()->hasEditMessageAction() ? 'true' : false"
-            class="wc-textarea bg-inherit dark:bg-inherit w-full disabled:cursor-progress resize-none h-auto max-h-20  sm:max-h-72 flex grow border-0 outline-0 focus:border-0 focus:ring-0 focus:shadow-none hover:ring-0 rounded-[1.5rem] px-3 pe-5 py-2.5 text-[15px] leading-5 dark:text-white bg-none dark:bg-inherit  focus:outline-hidden   "></x-wirechat::textarea>
+            class="wc-textarea bg-inherit dark:bg-inherit w-full disabled:cursor-progress resize-none h-auto max-h-20  sm:max-h-72 flex grow border-0 outline-0 focus:border-0 focus:ring-0 focus:shadow-none hover:ring-0 rounded-[1.5rem] px-3 pe-5 py-2.5 text-[15px] leading-5 dark:text-white bg-none focus:outline-hidden"></x-wirechat::textarea>
 
         {{-- The clock of a message on its way. It lies over the field, so nothing moves. --}}
         <p wire:loading.flex wire:target="sendMessage" class="pointer-events-none absolute end-2 bottom-1 text-zinc-500 dark:text-zinc-400" style="display: none" role="status" dusk="message_sending">
@@ -79,7 +79,7 @@
         </div>
     @endif
 
-    <div x-cloak @class(['flex shrink-0 justify-end items-center gap-2']) @if(! $this->panel()->hasHeart()) x-show="hasDraftContent()" @endif>
+    <div x-cloak class="flex shrink-0 justify-end items-center gap-2" @if(! $this->panel()->hasHeart()) x-show="hasDraftContent()" @endif>
 
         {{--  Submit button --}}
 

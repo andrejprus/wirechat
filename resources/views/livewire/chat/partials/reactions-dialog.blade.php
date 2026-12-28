@@ -1,7 +1,7 @@
 {{-- Outside the rows: the full set of reactions and who reacted. --}}
 <div data-wc-reactions x-data="wirechatReactions" data-quick="{{ $quickReaction }}"
     x-on:wc-react-more="more($event)" x-on:wc-reactors="who($event)" x-on:wc-reacted.window="pop($event)">
-    <x-wirechat::native-dialog wire:ignore.self="" x-ref="picker" dusk="reaction-picker" aria-label="{{ __('wirechat::chat.reactions.more') }}"
+    <x-wirechat::native-dialog x-ref="picker" dusk="reaction-picker" aria-label="{{ __('wirechat::chat.reactions.more') }}"
         class="wc-gradient-surface w-[min(24rem,calc(100vw-2rem))] p-0 dark:bg-zinc-900 dark:text-white">
         <x-wirechat::dialog-bar close-label="{{ __('wirechat::chat.reactions.close') }}">
             <h2 class="text-sm font-semibold" x-show="!choosingQuick">{{ __('wirechat::chat.reactions.title') }}</h2>
@@ -24,7 +24,7 @@
         </div>
     </x-wirechat::native-dialog>
 
-    <x-wirechat::native-dialog wire:ignore.self="" x-ref="reactors" dusk="reactors-dialog" aria-label="{{ __('wirechat::chat.reactions.title') }}"
+    <x-wirechat::native-dialog x-ref="reactors" dusk="reactors-dialog" aria-label="{{ __('wirechat::chat.reactions.title') }}"
         class="wc-gradient-surface w-[min(22rem,calc(100vw-2rem))] p-0 dark:bg-zinc-900 dark:text-white">
         <x-wirechat::dialog-bar close-label="{{ __('wirechat::chat.reactions.close') }}">
             <h2 class="text-sm font-semibold">{{ __('wirechat::chat.reactions.title') }}</h2>

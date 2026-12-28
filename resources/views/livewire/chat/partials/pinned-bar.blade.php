@@ -24,7 +24,7 @@
         </div>
     @endif
 
-    <x-wirechat::native-dialog wire:ignore.self="" x-ref="list" dusk="pinned-list" aria-label="{{ __('wirechat::chat.pins.all') }}"
+    <x-wirechat::native-dialog x-ref="list" dusk="pinned-list" aria-label="{{ __('wirechat::chat.pins.all') }}"
         class="wc-gradient-surface w-[min(28rem,calc(100vw-2rem))] p-0 dark:bg-zinc-900 dark:text-white">
         <x-wirechat::dialog-bar close-label="{{ __('wirechat::chat.pins.close') }}">
             <h2 class="text-sm font-semibold">{{ __('wirechat::chat.pins.all') }}</h2>
@@ -52,7 +52,7 @@
         @endif
     </x-wirechat::native-dialog>
 
-    <x-wirechat::native-dialog wire:ignore.self="" x-ref="question" dusk="pin-dialog" aria-label="{{ __('wirechat::chat.pins.heading') }}"
+    <x-wirechat::native-dialog x-ref="question" dusk="pin-dialog" aria-label="{{ __('wirechat::chat.pins.heading') }}"
         class="wc-gradient-surface w-[min(22rem,calc(100vw-2rem))] p-4 dark:bg-zinc-900 dark:text-white">
         <h2 class="text-sm font-semibold">{{ __('wirechat::chat.pins.heading') }}</h2>
         <x-wirechat::label class="mt-3 flex min-h-11 cursor-pointer items-center gap-2 text-sm">
