@@ -63,6 +63,9 @@ class AccountRemoval
         abort_if($user->is($administrator) || $user->isStaff(), 403);
         abort_if(Removal::query()->scopes(['open'])->where('kind', 'user')->where('subject_id', $user->getKey())->exists(), 409);
 
+        app(Approvals::class)->hold($administrator, 'account_remove', 'users.remove', $user->name.' <'.$user->email.'>: '.$variant,
+            ['user' => $user->getKey(), 'variant' => $variant, 'reason' => $reason, 'comment' => $comment, 'options' => $options, 'notify' => $notify]);
+
         // Full deletion leaves nothing behind.
         if ($variant === 'delete') {
             $options['delete_messages'] = $options['delete_files'] = true;

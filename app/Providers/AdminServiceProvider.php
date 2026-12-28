@@ -3,10 +3,12 @@
 namespace App\Providers;
 
 use App\Livewire\Admin\Appeals;
+use App\Livewire\Admin\Approvals as ApprovalsPage;
 use App\Livewire\Admin\Bin;
 use App\Livewire\Admin\Groups;
 use App\Livewire\Admin\Journal;
 use App\Livewire\Admin\Reports;
+use App\Livewire\Admin\Roles;
 use App\Livewire\Admin\Settings as SettingsPage;
 use App\Livewire\Admin\SignIns;
 use App\Livewire\Admin\Statistics;
@@ -14,6 +16,7 @@ use App\Livewire\Admin\Users;
 use App\Models\User;
 use App\Moderation\Restrictions;
 use App\Moderation\SignInRecorder;
+use App\Services\Admin\Approvals;
 use App\Services\Admin\Settings;
 use App\View\Composers\AdminPage;
 use App\View\Composers\RulesPage;
@@ -35,6 +38,7 @@ class AdminServiceProvider extends ServiceProvider
         $this->app->register(ModerationServiceProvider::class);
         $this->app->register(SettingsServiceProvider::class);
         $this->app->scoped(Settings::class);
+        $this->app->scoped(Approvals::class);
         Livewire::component('app.admin.appeals', Appeals::class);
         Livewire::component('app.admin.bin', Bin::class);
         Livewire::component('app.admin.statistics', Statistics::class);
@@ -42,6 +46,8 @@ class AdminServiceProvider extends ServiceProvider
         Livewire::component('app.admin.groups', Groups::class);
         Livewire::component('app.admin.journal', Journal::class);
         Livewire::component('app.admin.reports', Reports::class);
+        Livewire::component('app.admin.roles', Roles::class);
+        Livewire::component('app.admin.approvals', ApprovalsPage::class);
         Livewire::component('app.admin.settings', SettingsPage::class);
         Livewire::component('app.admin.sign-ins', SignIns::class);
         Event::listen(Login::class, [SignInRecorder::class, 'succeeded']);

@@ -32,6 +32,9 @@ class GroupRemoval
         abort_if($group->conversation === null, 404);
         abort_if(Removal::query()->scopes(['open'])->where('kind', 'group')->where('subject_id', $group->getKey())->exists(), 409);
 
+        app(Approvals::class)->hold($administrator, 'group_remove', 'groups.remove', (string) $group->name,
+            ['group' => $group->getKey(), 'reason' => $reason, 'comment' => $comment, 'notify' => $notify]);
+
         $removal = DB::transaction(function () use ($administrator, $group, $reason, $comment): Removal {
             $case = $this->restrictions->restrict($administrator, $group, [
                 'type' => 'closed', 'reason_code' => $reason, 'comment' => $comment, 'appealable' => false,

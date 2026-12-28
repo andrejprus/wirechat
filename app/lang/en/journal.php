@@ -5,7 +5,8 @@ return [
     'subjects' => ['user' => 'Account', 'group' => 'Group', 'report' => 'Report', 'role' => 'Role', 'setting' => 'Setting', 'reason' => 'Reason', 'announcement' => 'Announcement'],
     'actions' => [
         'sessions_ended' => 'Sessions ended',
-        'setting_changed' => 'Setting changed', 'setting_reset' => 'Setting set back to standard', 'report_taken' => 'Report taken', 'report_updated' => 'Report updated', 'report_resolved' => 'Report resolved', 'report_rejected' => 'Report rejected',
+        'role_saved' => 'Role saved', 'role_removed' => 'Role deleted', 'role_assigned' => 'Role given', 'role_revoked' => 'Role taken away',
+        'approval_granted' => 'Second approval given', 'approval_refused' => 'Request refused', 'setting_changed' => 'Setting changed', 'setting_reset' => 'Setting set back to standard', 'report_taken' => 'Report taken', 'report_updated' => 'Report updated', 'report_resolved' => 'Report resolved', 'report_rejected' => 'Report rejected',
         'group_created' => 'Group created', 'group_edited' => 'Group edited', 'group_warning' => 'Group warned', 'group_announcement' => 'Announcement sent to a group',
         'group_merged' => 'Groups merged', 'group_cleared' => 'Group messages cleared', 'member_added' => 'Member added', 'member_remove' => 'Member removed',
         'member_ban' => 'Member banned', 'member_unban' => 'Member unbanned', 'member_promote' => 'Member made admin', 'member_demote' => 'Admin rights removed',

@@ -11,6 +11,7 @@ use App\Moderation\Journal;
 use App\Moderation\JournalEntry;
 use App\Moderation\Reasons;
 use App\Moderation\ViewerZone;
+use App\Services\Admin\Approvals;
 use App\Services\Admin\GroupDirectory;
 use App\Services\Admin\GroupManagement;
 use App\Services\Admin\GroupRemoval;
@@ -239,6 +240,8 @@ trait ManagesGroup
 
         // The source is removed like any other group, so its name is asked for too.
         $this->checkName($source);
+        app(Approvals::class)->hold($administrator, 'group_merge', 'groups.remove', $this->title($source).' -> '.$this->title($target),
+            ['group' => $source->getKey(), 'into' => $target->getKey(), 'reason' => $reason, 'comment' => $comment]);
         DB::transaction(function () use ($groups, $removal, $administrator, $source, $target, $reason, $comment): void {
             $groups->moveMembers($administrator, $source, $target);
             $removal->start($administrator, $source, $reason, $comment, false);

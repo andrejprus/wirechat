@@ -3,6 +3,7 @@
 namespace App\Moderation;
 
 use App\Models\User;
+use App\Services\Admin\Approvals;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
@@ -23,6 +24,12 @@ class Restrictions
     public function restrict(User $administrator, User|Group $subject, array $case, bool $notify = false, array $bans = []): Restriction
     {
         abort_if($subject instanceof User && ($subject->is($administrator) || $subject->isStaff()), 403);
+
+        if ($case['type'] === 'permanent') {
+            app(Approvals::class)->hold($administrator, 'restrict', 'users.restrict', (string) $subject->getAttribute('name').': permanent',
+                ['type' => $subject instanceof User ? 'user' : 'group', 'subject' => $subject->getKey(), 'notify' => $notify, 'bans' => $bans,
+                    'case' => array_diff_key($case, ['starts_at' => null])]);
+        }
 
         $restriction = DB::transaction(function () use ($administrator, $subject, $case, $bans): Restriction {
             $replaced = $this->unfinished($subject)->whereIn('type', Restriction::replacedBy($case['type']))->latest('id')->first();
