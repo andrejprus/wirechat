@@ -6,7 +6,6 @@
     x-show.important="!accessDenied" class="{{ trim('w-full transition wc-scrollbar-theme bg-[var(--wc-light-primary)] dark:bg-[var(--wc-dark-primary)] overflow-hidden h-full relative '.$this->getUiClass()) }}"
     style="{{ trim(implode(' ', array_filter(['contain:content;', $this->getUiStyles()]))) }}">
 
-    {{-- Inside the root element: anything before it confuses Livewire when the chat is a child. --}}
     @include('wirechat::livewire.recheck-access')
     @if ($hasChatLock ?? false)
         <template x-data="wirechatChatLock"></template>
@@ -36,9 +35,6 @@
         <div x-cloak x-show="over" dusk="drop-overlay" class="pointer-events-none absolute inset-2 z-60 flex items-center justify-center rounded-2xl border-2 border-dashed border-primary-500 bg-white/90 p-4 text-center text-base font-medium text-zinc-800 dark:bg-zinc-900/90 dark:text-zinc-100">
             {{ __('wirechat::chat.drop.here') }}
         </div>
-        {{-- ---------- --}}
-        {{-- --Header-- --}}
-        {{-- ---------- --}}
         @include('wirechat::livewire.chat.partials.header', [ 'conversation' => $conversation, 'receiver' => $receiver])
         @if ($this->panel()->hasMessageSearch())
             @include('wirechat::livewire.chat.partials.search-bar', ['searchUrl' => route('wirechat.search.'.$this->panel()->getId().'.chat', ['conversation' => $conversation->getKey()], false)])
@@ -46,11 +42,7 @@
         @if ($this->panel()->hasMessagePinning())
             @include('wirechat::livewire.chat.partials.pinned-bar', ['pinState' => $this->pinState, 'pinnedMessages' => $this->pinnedMessages, 'currentPin' => $this->pinnedMessages->isEmpty() ? null : $this->pinnedMessages[$this->pinIndex % $this->pinnedMessages->count()], 'attachmentsHidden' => $this->attachmentsHidden])
         @endif
-        {{-- Nothing by default. A host can add this view, for example for a reminder about this chat. --}}
         @includeIf('wirechat::livewire.chat.partials.notice')
-        {{-- ---------- --}}
-        {{-- -Body----- --}}
-        {{-- ---------- --}}
         @if ($this->panel()->hasMessageReactions())
             @include('wirechat::livewire.chat.partials.reactions-dialog', ['quickReaction' => $this->quickReaction, 'reactionEmojis' => $this->panel()->getReactionEmojis()])
         @endif
@@ -60,15 +52,10 @@
         @include('wirechat::livewire.chat.partials.body', [ 'conversation' => $conversation, 'authParticipant' => $authParticipant, 'loadedMessages' => $loadedMessages, 'isPrivate' => $conversation->isPrivate(), 'isGroup' => $conversation->isGroup(), 'receiver' => $receiver])
         @include('wirechat::livewire.chat.partials.scroll-latest')
         @include('wirechat::livewire.chat.partials.next-unread')
-        {{-- ---------- --}}
-        {{-- -Footer--- --}}
-        {{-- ---------- --}}
         @include('wirechat::livewire.chat.partials.footer', [ 'conversation' => $conversation, 'authParticipant' => $authParticipant, 'media' => $media, 'files' => $files, 'replyMessage' => $replyMessage])
 
     </div>
-    {{-- Widget mode keeps a single shared drawer in the widget shell so chat refreshes do not tear it down. --}}
     @unless($this->isWidget())
-        {{-- Without its own key Livewire derives one from the wire:key of the messages above, and a new message would remount the drawer, closing it. --}}
         <livewire:wirechat.chat.drawer :panel="$this->panel" wire:key="chat-drawer" />
     @endunless
 

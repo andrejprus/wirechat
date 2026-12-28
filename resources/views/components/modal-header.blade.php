@@ -1,4 +1,3 @@
-{{-- Header of a modal window: close, the window's name, and a spacer that keeps the name centred. --}}
 @props(['title', 'titleId', 'focusTitle' => false])
 
 <div class="flex items-center justify-between gap-4">

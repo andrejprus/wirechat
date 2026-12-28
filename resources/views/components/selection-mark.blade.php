@@ -1,4 +1,3 @@
-{{-- Whether a person in a list is picked. --}}
 @props(['selected' => false])
 
 @if ($selected)

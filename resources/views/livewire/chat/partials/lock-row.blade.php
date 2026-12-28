@@ -1,4 +1,3 @@
-{{-- Opens the viewer's own PIN of this chat from an info panel. --}}
 @if ($this->panel()->hasChatLocks())
     <x-wirechat::actions.open-modal component="wirechat.chat.lock-settings" :conversation="$conversation->getKey()"
         :widget="$this->isWidget()" :panel="$this->panel()->getId()">

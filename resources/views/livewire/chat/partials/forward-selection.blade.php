@@ -1,4 +1,3 @@
-{{-- Outside the history: its rows come and go, the bar and what it keeps must not. --}}
 <div data-wc-forward x-data="wirechatForward" wire:ignore.self
     data-conversation="{{ $conversation->id }}" data-panel="{{ $this->panel }}" data-widget="{{ $this->isWidget() ? '1' : '0' }}"
     x-on:wc-forward="forward($event)" x-on:wc-select="select($event)" x-on:wc-picked-deleted="cancel()"

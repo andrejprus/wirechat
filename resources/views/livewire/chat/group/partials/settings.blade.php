@@ -1,4 +1,3 @@
-{{-- Members and whatever this person may manage, as one list of rows. --}}
 <x-wirechat::info.card>
     <x-wirechat::actions.open-modal component="wirechat.chat.group.members.list"
         conversation="{{ $conversation?->id }}" widget="{{ $this->isWidget() }}" :panel="$this->panel">

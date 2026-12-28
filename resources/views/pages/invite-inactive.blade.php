@@ -1,4 +1,3 @@
-{{-- A link that was revoked, ran out or was used up. --}}
 @extends($pageLayout)
 
 @section('content')

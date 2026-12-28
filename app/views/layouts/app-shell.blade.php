@@ -1,5 +1,3 @@
-{{-- Installable on a phone: full screen from the home screen, content clear of the notch and the keyboard. --}}
-{{-- A page that sets `zoomable`, such as the administration, can be pinched to zoom. --}}
 <meta name="viewport" content="width=device-width, initial-scale=1{{ ($zoomable ?? false) ? '' : ', minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content' }}">
 <meta name="wirechat-app">
 <meta name="wirechat-notification-icon" content="/brand/icon-192.png?v=2">

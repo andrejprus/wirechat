@@ -1,5 +1,4 @@
 <div class="flex gap-x-1.5 items-baseline">
- {{-- Only show if AUTH is onwer of message --}}
  @if (($locked ?? false) || $lastMessage->isMembershipMessage())
  @elseif ($belongsToAuth)
   <span class="shrink-0 text-[13px] text-zinc-600 dark:text-zinc-400">@lang('wirechat::chats.labels.you'):</span>

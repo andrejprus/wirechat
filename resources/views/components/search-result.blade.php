@@ -1,5 +1,3 @@
-{{-- One found message under the heading of its day. Needs `item` and `index` of an x-for,
-     `active`, `startsDay()` and `choose()` around it. --}}
 <div>
     <h3 x-show="startsDay(index)" x-text="item.day" dusk="search-day" class="px-3 pb-1 pt-3 text-xs font-semibold text-zinc-500 dark:text-zinc-400"></h3>
     <button type="button" dusk="search-result" x-on:click="choose(index)" x-bind:data-row="index"

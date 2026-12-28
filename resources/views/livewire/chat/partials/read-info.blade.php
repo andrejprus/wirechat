@@ -1,4 +1,3 @@
-{{-- Created only while the menu is open. --}}
 <template x-if="open">
     <div x-data="wirechatReadInfo" x-show="line !== ''" x-on:click.stop wire:ignore dusk="read-info"
         data-today="{{ __('wirechat::chat.read_info.today') }}" data-yesterday="{{ __('wirechat::chat.read_info.yesterday') }}"

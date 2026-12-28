@@ -1,4 +1,3 @@
-{{-- The picture of a contact list, on a tile of its colour. --}}
 @props(['icon', 'colour'])
 
 <span aria-hidden="true" {{ $attributes->class([

@@ -6,7 +6,6 @@
     'font-normal' => $belongsToAuth,
     'font-[420] text-black bg-[var(--wc-light-secondary)] dark:bg-[var(--wc-dark-secondary)] dark:text-white' => !$belongsToAuth,
 
-    // Corners tighten on the sender's side where messages of one run touch
     'rounded-tr-md' => ($isSameAsPrevious && $belongsToAuth),
     'rounded-br-md' => ($isSameAsNext && $belongsToAuth),
     'rounded-tl-md' => ($isSameAsPrevious && !$belongsToAuth),
@@ -19,7 +18,6 @@
     @class([
         'max-w-60 truncate shrink-0 text-xs font-normal leading-tight',
         'text-[var(--primary-600)] dark:text-[var(--primary-400)]',
-        // Hide sender name if the previous message is from the same user
         'hidden' => $isSameAsPrevious
     ])>
     {{ $message?->user?->wirechat_name ?? __('wirechat::chat.labels.user') }}
@@ -76,7 +74,6 @@
 </div>
 @endif
 
-{{-- Display the created time based on different conditions --}}
 <span
 @class([
     'ml-auto text-[11px]',

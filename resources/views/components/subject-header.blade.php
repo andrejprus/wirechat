@@ -1,4 +1,3 @@
-{{-- The head of one record: where to go back, its picture, its name and what can be done with it. --}}
 @props(['title'])
 
 <header {{ $attributes->class('flex min-w-0 flex-col gap-3') }}>

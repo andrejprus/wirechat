@@ -1,4 +1,3 @@
-{{-- Moves one pending upload a place. It runs in the Alpine "attachments" scope of the composer. --}}
 @props([
     'upload',
     'by',

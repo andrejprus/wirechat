@@ -1,7 +1,6 @@
 @extends($pageLayout)
 
 @section('content')
-    {{-- Drawn by the browser alone. No Livewire here: keys, codes and readable text never become component state. --}}
     <div x-data="wirechatSecretChat" data-config="{{ json_encode($config) }}" class="mx-auto flex h-full w-full max-w-3xl flex-col text-zinc-900 dark:text-zinc-100">
         <header data-wc-topbar class="flex items-center gap-3 border-b border-zinc-200 px-4 py-3 dark:border-zinc-700">
             <x-wirechat::link href="{{ $backUrl }}" aria-label="{{ __('wirechat::secret.back') }}" class="rounded-full p-1 focus-visible:ring-2 focus-visible:ring-primary-500">
@@ -13,7 +12,6 @@
                 <p class="text-xs text-zinc-500 dark:text-zinc-400">{{ $subtitle }}</p>
             </div>
             @if ($group)
-                {{-- Members, adding, removing and leaving are those of every group. --}}
                 <x-wirechat::actions.open-modal component="wirechat.chat.group.info" :conversation="$conversationId" :panel="$panel->getId()" :whole-screen="true">
                     <x-wirechat::button icon="info" size="sm">{{ __('wirechat::secret.group_info') }}</x-wirechat::button>
                 </x-wirechat::actions.open-modal>
@@ -47,7 +45,6 @@
             <form data-secret="{{ $form }}" hidden autocomplete="off" class="space-y-4 p-4">
                 <x-wirechat::label class="block space-y-2">
                     <span class="block">{{ __('wirechat::secret.'.$intro) }}</span>
-                    {{-- No name and no wire:model: the code cannot be submitted or synchronised. --}}
                     <x-wirechat::input data-secret="{{ $form }}-input" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="60" dir="ltr"
                         aria-label="{{ __('wirechat::secret.code_label') }}"
                         class="w-full rounded-lg border border-zinc-300 bg-transparent px-3 py-2 font-mono dark:border-zinc-600" />

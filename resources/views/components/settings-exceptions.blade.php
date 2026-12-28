@@ -1,4 +1,3 @@
-{{-- The people a setting is different for. --}}
 @props(['heading', 'icon', 'exceptions', 'method'])
 
 @if ($exceptions->isNotEmpty())

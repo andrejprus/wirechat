@@ -1,5 +1,3 @@
-{{-- The chat's own month calendar. The owner gives `x-effect="sync({...})"` and listens to
-     `wc-calendar-pick`, `wc-calendar-range` and `wc-calendar-month`. --}}
 <div x-data="wirechatCalendar" {{ $attributes->class('w-full max-w-[21rem] select-none text-zinc-900 dark:text-white') }}>
     <div class="flex items-center gap-1">
         <x-wirechat::shared.icon-button glyph="previous" :mirror="true" :label="__('wirechat::chat.search.previous_month')" x-on:click="turn(-1)" dusk="calendar-previous" />

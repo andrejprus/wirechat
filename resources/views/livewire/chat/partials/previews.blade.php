@@ -21,7 +21,6 @@
                         @include('wirechat::livewire.chat.partials.upload-edit', ['upload' => $mediaItem])
                         @break
                     @case('video')
-                        {{-- The keyed upload owns this player. Keep its loaded frame while the viewer URL refreshes. --}}
                         <video wire:ignore data-wc-media-src="{{ $mediaItem->temporaryUrl() }}" x-bind:src="$el.dataset.wcMediaSrc" preload="metadata" playsinline
                             draggable="false" disablepictureinpicture disableremoteplayback
                             class="pointer-events-none block h-full max-w-full rounded-lg object-contain">
@@ -91,7 +90,6 @@
 
         <span data-wc-moved role="status" wire:ignore class="sr-only"></span>
 
-        {{-- Add more files --}}
         <x-wirechat::label wire:loading.class="cursor-progress" wire:target="sendMessage,_finishUpload,_removeUpload"
             class="cursor-pointer shrink-0 relative w-16 self-stretch rounded-lg has-focus-visible:ring-2 has-focus-visible:ring-primary-500 bg-[var(--wc-light-primary)] dark:bg-[var(--wc-dark-primary)] hover:border-[var(--wc-light-primary)] dark:hover:border-[var(--wc-dark-primary)] border border-[var(--wc-light-secondary)] dark:border-[var(--wc-dark-secondary)] transition-colors flex text-center justify-center">
             <x-wirechat::input wire:loading.attr="disabled" wire:target="sendMessage,_finishUpload,_removeUpload"
@@ -116,7 +114,6 @@
                 class="size-24 shrink-0 cursor-pointer rounded-lg object-cover">
         @elseif ($replyVideo)
             <span class="relative shrink-0">
-                {{-- The media fragment makes the browser draw the first frame. --}}
                 <video dusk="reply-video-preview" width="96" height="96" data-wc-media-src="{{ $replyVideo }}#t=0.1"
                     wire:ignore wire:key="reply-video-{{ $replyMessage->getKey() }}-{{ $replyMessage->attachment->getKey() }}"
                     x-bind:src="$el.dataset.wcMediaSrc" muted playsinline

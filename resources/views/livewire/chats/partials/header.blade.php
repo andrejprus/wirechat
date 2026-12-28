@@ -1,7 +1,6 @@
 <header class="sticky top-0 z-10 flex w-full flex-col gap-1.5 border-b border-zinc-100 bg-[var(--wc-light-primary)] px-4 py-3 dark:border-zinc-800 dark:bg-[var(--wc-dark-primary)]" dusk="header">
 
 
-    {{-- heading/name and Icon --}}
     <section class="mb-1 flex items-center justify-between gap-3">
 
         @if (isset($heading))
@@ -16,7 +15,6 @@
 
 
 
-            {{-- Widget-Action:Redirect to home --}}
                         @if ($redirectToHomeAction && $homeUrl)
             <x-wirechat::link aria-label="{{ __('wirechat::chat.accessibility.home') }}" id="{{ $this->wirechatElementId('redirect-button') }}" href="{{ $homeUrl }}" class="flex items-center hover:bg-zinc-50 dark:hover:bg-zinc-800 rounded-full p-2 px-2.5 transition-colors shrink-0">
                       <x-wirechat::icon
@@ -28,7 +26,6 @@
             </x-wirechat::link>
             @endif
 
-            {{-- Panel-action:Create Chat Action--}}
             @if ($createChatAction)
             <x-wirechat::actions.new-chat widget="{{$this->isWidget()}}" panel="{{$this->panel}}" >
                 <x-wirechat::button variant="plain" aria-label="{{ __('wirechat::chat.accessibility.new_chat') }}" id="{{ $this->wirechatElementId('open-new-chat-modal-button') }}" class="hover:bg-zinc-50 dark:hover:bg-zinc-800 rounded-full p-2 px-2.5 transition-colors shrink-0 flex  items-center outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500">
@@ -42,7 +39,6 @@
             </x-wirechat::actions.new-chat>
             @endif
 
-            {{-- Incoming message requests, only while some are waiting --}}
             @if ($pendingMessageRequestsCount > 0)
             <x-wirechat::actions.open-chats-drawer component="wirechat.chats.requests" widget="{{$this->isWidget()}}" panel="{{$this->panel}}">
                 <x-wirechat::button variant="plain" aria-label="{{ __('wirechat::chats.requests.heading') }}: {{ $pendingMessageRequestsCount }}" title="{{ __('wirechat::chats.requests.heading') }}" id="{{ $this->wirechatElementId('header-requests-button') }}" dusk="header-requests-button" class="relative grid size-11 shrink-0 cursor-pointer place-items-center rounded-full text-zinc-700 outline-hidden transition-colors hover:bg-zinc-50 focus-visible:ring-2 focus-visible:ring-primary-500 dark:text-zinc-200 dark:hover:bg-zinc-800">
@@ -52,7 +48,6 @@
             </x-wirechat::actions.open-chats-drawer>
             @endif
 
-            {{-- Header Actions --}}
             @if ($hasHeaderMenuActions)
             <div class="ml-auto my-auto flex items-center">
                 @if ($hasSingleHeaderMenuAction)
@@ -75,7 +70,6 @@
             </div>
             @endif
 
-            {{-- Nothing by default. A host can add this view. Beside a chat pane, that pane shows it. --}}
             @includeIf('wirechat::livewire.partials.account', ['panel' => $this->panel, 'widget' => $this->isWidget(), 'spot' => 'list', 'class' => $this->isWidget() ? '@3xl:hidden' : 'md:hidden'])
 
         </div>
@@ -84,7 +78,6 @@
 
     </section>
 
-    {{-- Search input --}}
     @if ($chatsSearch)
         <section>
             <div class="flex items-center gap-1">

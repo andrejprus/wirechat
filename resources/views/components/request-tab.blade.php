@@ -1,4 +1,3 @@
-{{-- One of the two tabs of the message requests. --}}
 @props(['tab', 'other', 'active', 'count', 'panelId', 'id', 'icon', 'iconMirror' => false])
 
 <x-wirechat::button

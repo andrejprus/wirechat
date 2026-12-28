@@ -1,6 +1,3 @@
-{{-- A window at the side of the screen that the server renders, on a component with a close() action.
-     It slides in, scrolls inside itself, keeps to the safe area, and Escape and Back close it. The
-     slot holds a button that calls close() and carries x-ref="close". --}}
 @props(['label'])
 
 <aside role="dialog" aria-label="{{ $label }}" x-data="wirechatSheet" x-on:keydown.escape.window="close()"

@@ -1,4 +1,3 @@
-
 <div x-data="wirechatMembers"
     x-bind:style="openMemberMenu === null ? {} : { overflow: 'hidden' }"
     @input="closeMemberMenu()"
@@ -19,7 +18,6 @@
 
         </div>
 
-        {{-- Member limit error --}}
         <section class="flex flex-wrap items-center px-0 border-b border-zinc-200 dark:border-[var(--wc-dark-secondary)]">
             <x-wirechat::search-input :label="__('wirechat::chat.group.members.inputs.search.placeholder')" id="users-search-field"
                 class="p-1 w-auto dark:bg-[var(--wc-dark-primary)] bg-[var(--wc-light-primary)]" />
@@ -135,8 +133,6 @@
                                     @endforeach
 
                                     @if ($canManageMember)
-                                        {{-- Only show admin actions to owner of group and if is not the current loop --}}
-                                        {{--AND We only want to show admin actions if participant is not owner --}}
                                         @if ($canToggleMemberAdmin)
                                             @if ($participant->isAdmin())
                                                 <x-wirechat::dropdown-button
@@ -157,7 +153,6 @@
                                             @endif
                                         @endif
 
-                                            {{--AND We only want to show remove actions if participant is not owner of conversation because we don't want to remove owner--}}
                                             @if ($canRemoveOrBanMember)
                                             <x-wirechat::dropdown-button
                                                 wire:click="removeFromGroup('{{ $participantActionId }}')" wire:loading.attr="disabled" wire:target="removeFromGroup"

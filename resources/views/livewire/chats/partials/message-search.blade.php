@@ -1,4 +1,3 @@
-{{-- Search of all chats. --}}
 <div x-data="wirechatGlobalSearch" wire:ignore data-url="{{ $searchUrl }}" data-chat-url="{{ $chatUrl }}" data-widget="{{ $isWidget ? '1' : '0' }}"
     data-results="{{ __('wirechat::search.results') }}" x-on:wc-search-all.window="requested($event)">
     <x-wirechat::native-dialog :surface="false" x-ref="dialog" dusk="message-search" x-on:close="closed()" x-on:cancel="cancelled($event)" x-on:click="closeOnBackdrop($event)" aria-label="{{ __('wirechat::chat.search.title') }}"

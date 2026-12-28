@@ -1,4 +1,3 @@
-{{-- A whole document for an HTTP error. It needs no session, database, Livewire or Alpine to be read. --}}
 @props(['status'])
 <!DOCTYPE html>
 <html lang="{{ $language }}" data-wirechat-appearance>

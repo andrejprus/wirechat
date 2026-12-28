@@ -1,5 +1,3 @@
-{{-- The viewer's own status, in the window of the settings. Where there is room, what can be picked
-     stands at the start and the form stays in view beside it. --}}
 <x-wirechat::settings-page :title="__('wirechat::status.title')" :title-id="'wc-title-'.$this->getId()" heading-dusk="status-heading" :home="true" class="[--wc-settings-content-width:72rem]">
     @include('wirechat::livewire.scripts')
 
@@ -141,7 +139,6 @@
                             </x-wirechat::field>
                         </div>
                     </div>
-                    {{-- In the top layer, so that no window or group cuts it off. --}}
                     <div wire:ignore popover="manual" x-ref="panel" x-effect="showPanel(emojiOpen)" role="group" aria-label="{{ __('wirechat::status.choose_emoji') }}"
                         class="wc-emoji-panel fixed inset-auto m-0 overflow-hidden rounded-xl border border-zinc-200 bg-[var(--wc-light-primary)] p-0 text-zinc-900 wc-shadow-raised [&:popover-open]:flex dark:border-zinc-700 dark:bg-[var(--wc-dark-primary)] dark:text-white">
                         @include('wirechat::livewire.chat.partials.emoji-catalog', ['pickerDusk' => 'status-emoji-picker'])

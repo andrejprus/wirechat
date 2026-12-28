@@ -1,6 +1,3 @@
-{{-- A field with a list of choices in the chat's own style. The value stays the
-     plain string the form has always stored. The picker is not redrawn after a
-     request, so it names its error and hint whether they are there or not. --}}
 <div wire:ignore x-data="appPicker" data-field="{{ $field['errorKey'] }}" data-url="{{ route('account.options', $field['picker']['list']) }}"
     data-emoji="{{ $field['picker']['emoji'] }}" data-free="{{ $field['picker']['free'] ? '1' : '0' }}" data-multi="{{ $field['picker']['multi'] ? '1' : '0' }}"
     data-detect="{{ $field['name'] === 'timezone' ? __('account::profile.detect') : '' }}" data-remove="{{ __('account::profile.remove') }}"
@@ -74,7 +71,6 @@
                     @if ($field['name'] === 'city')
                         <x-wirechat::icons.map-pin class="size-5 shrink-0" />
                     @else
-                        {{-- A choice without a flag, an emoji or a drawing of its own. --}}
                         <template x-if="!option.flag && !option.emoji && !option.icon">
                             <x-wirechat::glyph :name="$field['name'] === 'timezone' ? 'clock' : 'plus'" bare class="size-5 shrink-0 text-sky-600 dark:text-sky-400" />
                         </template>

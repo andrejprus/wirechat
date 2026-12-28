@@ -5,7 +5,6 @@
     <x-wirechat::info.header :title="__('wirechat::chat.info.heading.label')" :title-id="'wc-title-'.$this->getId()" />
 
     <header class="-mt-3 flex min-w-0 flex-col items-center px-4 pb-1 text-center">
-        {{-- Same target as the named link below. --}}
         <x-wirechat::info.profile-link :url="$receiver?->wirechat_profile_url" tabindex="-1" aria-hidden="true" class="size-28 shrink-0">
             <x-wirechat::avatar :src="$wirechat_avatar_url" class="size-28" />
         </x-wirechat::info.profile-link>

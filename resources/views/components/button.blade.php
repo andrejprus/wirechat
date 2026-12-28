@@ -1,4 +1,3 @@
-{{-- Every button of the package. "plain" adds no classes: the caller draws it. --}}
 @props([
     'type' => 'button',
     'variant' => 'default',

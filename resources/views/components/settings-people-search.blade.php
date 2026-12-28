@@ -1,7 +1,3 @@
-{{--
-    Finds a person and offers what to do with them. The method receives the
-    person and whether to let them through; "picks" lists those two.
---}}
 @props(['model', 'dusk', 'results', 'searching', 'method', 'picks', 'buttonDusk', 'allow', 'deny', 'denyIcon' => 'never'])
 
 <div class="px-3">

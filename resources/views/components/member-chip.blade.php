@@ -1,4 +1,3 @@
-{{-- A selected person with a button that calls toggleMember() to remove them. --}}
 @props([
     'member',
     'removeHoverClass' => 'hover:bg-gray-200 dark:hover:bg-gray-600',

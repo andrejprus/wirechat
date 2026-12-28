@@ -1,4 +1,3 @@
-{{-- The people named on a photo, over its lower edge: it adds no height, so albums keep their grid. --}}
 @if ($tags)
     <span class="relative block h-0">
         <span class="absolute bottom-1 start-1 z-10 flex w-max max-w-full flex-wrap gap-1" role="group" aria-label="{{ __('wirechat::media.editor.tagged') }}" dusk="photo-tags">

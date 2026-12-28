@@ -1,4 +1,3 @@
-{{-- What a failed request leaves behind: a pane inside a widget, or over the page. --}}
 @props(['page' => false])
 <div x-data="wirechatFailure" x-on:wc-failure.window="fail($event)" class="contents"
     @if ($page) x-on:wc-panel-denied.window="denied($event)" x-on:offline.window="setOnline(false)" x-on:online.window="setOnline(true)" @endif

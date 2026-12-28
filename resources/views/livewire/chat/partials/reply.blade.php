@@ -1,4 +1,3 @@
-{{-- The message a reply answers: who replied to whom, and the quoted text, photo or video. --}}
 <div @if ($hasDropdownMessageActions) data-wc-message-content @endif @class([
     'max-w-fit   flex flex-col gap-y-2',
     'ml-auto' => $belongsToAuth,
@@ -8,7 +7,6 @@
         {{ $replyLabel }}
     </x-wirechat::wallpaper-chip>
 
-    {{-- The quoted text sits on a plain element: a component tag would trim its edge spaces. --}}
     <div data-wc-quote @if ($quote && ! $quotesDeleted) data-wc-quote-id="{{ $parent->id }}" data-wc-quote-offset="{{ $quote['offset'] }}" data-wc-quote-text="{{ $quote['text'] }}" @endif @class([
         'relative px-1 border-[var(--wc-light-secondary)] dark:border-[var(--wc-dark-accent)] overflow-hidden ',
         ' border-r-4 ml-auto' => $belongsToAuth,
@@ -25,7 +23,6 @@
                 <span class="line-clamp-4 whitespace-pre-wrap wrap-anywhere"><span aria-hidden="true" class="me-1 font-serif text-base leading-none text-primary-600 dark:text-primary-400">&ldquo;</span>{{ $quote['text'] }}</span>
             </x-wirechat::button>
         @elseif (isset($replyPhotos[$parent->id]))
-            {{-- The gallery holds no recordings, so a quoted video message leads to its original instead. --}}
             <x-wirechat::button variant="plain" :data-wc-view="$parent->attachment->isVideoMessage() ? false : $parent->attachment->getKey()"
                 :wire:click="$parent->attachment->isVideoMessage() ? 'jumpToMessage('.(int) $parent->id.')' : false"
                 aria-label="{{ $parent->attachment->isVideoMessage() ? __('wirechat::media.show_original') : ($parent->attachment->isVideo() ? __('wirechat::media.open_video') : __('wirechat::media.open_photo')) }}"
@@ -48,7 +45,6 @@
                         alt="{{ $parent->attachment->original_name ?: __('wirechat::media.open_photo') }}">
                 @endif
             </x-wirechat::button>
-            {{-- The photo opens the viewer. Keep the jump distinct even without a caption. --}}
             <x-wirechat::button variant="plain" wire:click="jumpToMessage({{ (int) $parent->id }})"
                 title="{{ __('wirechat::media.show_original') }}"
                 aria-label="{{ __('wirechat::media.show_original') }}"

@@ -1,4 +1,3 @@
-{{-- Outside the message list: it stays in place while the history scrolls and pages. --}}
 <div x-data="wirechatScrollLatest" class="relative z-50 h-0" wire:key="scroll-latest">
     <x-wirechat::button variant="plain" dusk="scroll-latest" x-cloak x-show="shown()" x-on:click="go()" x-bind:disabled="busy"
         data-label="{{ __('wirechat::chat.history.latest') }}" data-new-label="{{ __('wirechat::chat.history.latest_new') }}"

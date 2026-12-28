@@ -1,5 +1,3 @@
-{{-- The sticky title bar of an info panel. Its height is what the shared media tabs stick below. --}}
-{{-- With "back" the panel was opened from another one, and the button returns to it. --}}
 @props(['title', 'titleId', 'back' => false])
 <div class="sticky top-0 z-20 flex h-14 shrink-0 items-center gap-3 bg-[var(--wc-light-secondary)] px-3 dark:bg-[var(--wc-dark-primary)]">
     <button type="button" aria-label="{{ __($back ? 'wirechat::chat.accessibility.back' : 'wirechat::chat.accessibility.close') }}" wire:click="$dispatch('closeChatDrawer')"

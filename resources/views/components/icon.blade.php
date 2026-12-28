@@ -2,7 +2,7 @@
     'icon' => null,
     'default' => null,
     'class' => null,
-    'iconAttributes' => [], // array|ComponentAttributeBag
+    'iconAttributes' => [],
 ])
 
 

@@ -67,7 +67,6 @@
             </div>
         </div>
 
-        {{-- Nothing by default. A host can add switches of its own. --}}
         @includeIf('wirechat::livewire.chats.settings.partials.notifications-extra')
     </div>
 

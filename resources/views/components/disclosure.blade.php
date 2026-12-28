@@ -1,4 +1,3 @@
-{{-- A block that opens and closes in the browser; a Livewire update leaves it as the reader set it. --}}
 @props(['title', 'icon' => null, 'count' => null, 'open' => false, 'tone' => null])
 
 <details wire:ignore.self @if ($open) open @endif {{ $attributes->class([

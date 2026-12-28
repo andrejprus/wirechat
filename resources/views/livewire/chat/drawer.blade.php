@@ -17,7 +17,6 @@
         x-on:close.stop="closeDialog(true)"
         x-on:keydown.escape.stop="closeOnEscapeKey()"
         x-show="show"
-        {{-- A page that is a window of its own takes the whole screen, as the settings do. --}}
         x-bind:data-wc-settings-window="settingsWindow && (show || previousDrawerComponent) ? '' : null"
         x-bind:data-wc-open="show ? '' : null"
         x-bind:aria-modal="modalWindow ? 'true' : null"

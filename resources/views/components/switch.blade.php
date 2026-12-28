@@ -1,4 +1,3 @@
-{{-- A button that shows an on/off setting. The state stays on the server. --}}
 @props(['on' => false])
 
 <button

@@ -1,4 +1,3 @@
-{{-- Opens the editor of one pending photo. The editor listens on the composer. --}}
 <x-wirechat::button variant="plain" data-wc-no-drag data-wc-edit-photo="{{ $upload->getFilename() }}" data-src="{{ $upload->temporaryUrl() }}"
     data-name="{{ $upload->getClientOriginalName() }}" data-tags="{{ json_encode($tags) }}" dusk="edit-photo"
     wire:loading.attr="disabled" wire:target="_removeUpload,sendMessage"

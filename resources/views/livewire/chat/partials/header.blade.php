@@ -6,7 +6,6 @@
 
     <div class="border-b border-zinc-200/80 dark:border-zinc-700/60 flex w-full items-center px-4 py-3 gap-2 md:gap-4">
 
-        {{-- Return --}}
         @if ($this->isWidget() || $chatsRoute === null)
             <x-wirechat::button
                 variant="plain"
@@ -28,11 +27,9 @@
             </x-wirechat::link>
         @endif
 
-        {{-- Receiver wirechat::Avatar --}}
         <section class="flex w-full min-w-0 items-center gap-1">
             <div class="min-w-0 flex-1 relative">
 
-                {{-- Group --}}
                 @if ($conversation->isGroup())
                     <x-wirechat::actions.show-group-info 
                         conversation="{{ $conversation->id }}"
@@ -56,7 +53,6 @@
                         </x-wirechat::button>
                     </x-wirechat::actions.show-group-info>
                 @else
-                    {{-- Not Group --}}
                     @if ($hasActiveMessageRequest)
                         <div class="flex items-center gap-2">
                             <x-wirechat::avatar disappearing="{{ $conversation->hasDisappearingTurnedOn() }}"
@@ -95,7 +91,6 @@
 
             </div>
 
-            {{-- Header Actions --}}
             <div class="ms-auto flex shrink-0 items-center gap-1">
                 @if ($this->panel()->hasMessageSearch())
                     <x-wirechat::header-button dusk="chat-search-button" data-wc-header-search x-on:click="$dispatch('wc-search-open')"
@@ -104,7 +99,6 @@
                     </x-wirechat::header-button>
                 @endif
                 @if ($muted)
-                    {{-- Says that the chat is muted, and undoes it. --}}
                     <x-wirechat::header-button dusk="chat-muted-button" wire:click="unmuteConversation"
                         aria-label="{{ __('wirechat::chat.mute.muted') }}. {{ __('wirechat::chat.mute.unmute') }}" title="{{ __('wirechat::chat.mute.muted') }}. {{ __('wirechat::chat.mute.unmute') }}">
                         <x-wirechat::icons.bell-slash />
@@ -133,7 +127,6 @@
                 <x-wirechat::dropdown align="right" width="48">
                     <x-slot name="trigger">
                         <x-wirechat::header-button aria-label="{{ __('wirechat::chat.accessibility.chat_options') }}" aria-expanded="false" x-bind:aria-expanded="open.toString()">
-                            {{-- The dots take the button's colour, not the icon's own. --}}
                             <x-wirechat::icons.ellipsis-vertical class="dark:text-inherit!" />
 
                         </x-wirechat::header-button>
@@ -142,7 +135,6 @@
 
 
                         @if ($conversation->isGroup())
-                            {{-- Open group info button --}}
                             <x-wirechat::actions.show-group-info conversation="{{ $conversation->id }}"
                                 widget="{{ $this->isWidget() }}" panel="{{ $this->panel }}">
                                 <x-wirechat::dropdown-item>
@@ -151,7 +143,6 @@
                                 </x-wirechat::dropdown-item>
                             </x-wirechat::actions.show-group-info>
                         @elseif (! $hasActiveMessageRequest)
-                            {{-- Open chat info button --}}
                             <x-wirechat::actions.show-chat-info conversation="{{ $conversation->id }}"
                                 widget="{{ $this->isWidget() }}" panel="{{ $this->panel }}">
                                 <x-wirechat::dropdown-item>
@@ -197,7 +188,6 @@
                         @endif
 
 
-                        {{-- Only show delete and clear if conversation is NOT group --}}
                         @if (!$conversation->isGroup() && ! $hasActiveMessageRequest)
                             @if($this->panel()->hasClearChatAction())
                             <x-wirechat::dropdown-item dusk="clear-chat-action" wire:click="clearConversation" data-wc-danger wire:confirm="{{ __('wirechat::chat.actions.clear_chat.confirmation_message') }}">
@@ -227,7 +217,6 @@
                 </x-wirechat::dropdown>
                 @endif
 
-                {{-- Nothing by default. A host can add this view. A narrow widget shows it above the chat list. --}}
                 @includeIf('wirechat::livewire.partials.account', ['panel' => $this->panel, 'widget' => $this->isWidget(), 'spot' => 'chat', 'class' => $this->isWidget() ? 'hidden @3xl:block' : ''])
 
             </div>

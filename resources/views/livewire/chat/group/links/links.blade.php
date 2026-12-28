@@ -81,9 +81,6 @@
             </div>
             </x-wirechat::section>
         @endif
-        {{------------------}}
-        {{-- Group Access --}}
-        {{------------------}}
         <x-wirechat::section
             :title="__('wirechat::chat.group.invite_link.labels.group_access')"
             class=" dark:border-zinc-700 p-5"
@@ -136,9 +133,6 @@
 
         </x-wirechat::section>
 
-        {{------------------}}
-        {{-- Group links --}}
-        {{------------------}}
         @if ($canManageInvites && $primaryInviteUrl)
             <livewire:wirechat.chat.group.links.list
                 :conversation="$conversation"

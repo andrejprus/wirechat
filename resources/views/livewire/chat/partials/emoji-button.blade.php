@@ -1,4 +1,3 @@
-{{-- Opens the emoji picker from the composer of a new message and of an edit. --}}
 <div class="flex shrink-0 items-center">
     <x-wirechat::button variant="plain" wire:loading.attr="disabled" dusk="{{ $dusk }}" aria-label="{{ __('wirechat::chat.accessibility.emoji') }}" aria-expanded="false" x-bind:aria-expanded="openEmojiPicker.toString()"
         x-on:keydown.escape.stop="openEmojiPicker=false"

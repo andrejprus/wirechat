@@ -1,4 +1,3 @@
-{{-- What stands above or in place of the composer. --}}
 @if ($canRespondToMessageRequest)
     <div class="border-t border-zinc-200 bg-zinc-50 px-4 py-4 dark:border-zinc-700 dark:bg-zinc-900">
         <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">

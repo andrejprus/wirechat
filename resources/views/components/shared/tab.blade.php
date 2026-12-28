@@ -1,4 +1,3 @@
-{{-- One kind of shared media, with how much of it there is. A kind without anything has no tab. --}}
 @props(['kind', 'label', 'controls'])
 <button type="button" role="tab" id="{{ $controls }}-{{ $kind }}" aria-controls="{{ $controls }}" dusk="shared-tab-{{ $kind }}" data-kind="{{ $kind }}"
     x-show="shows($el.dataset.kind)" x-on:click="select($el.dataset.kind)" x-bind:aria-selected="(tab === $el.dataset.kind).toString()" x-bind:tabindex="tab === $el.dataset.kind ? 0 : -1"

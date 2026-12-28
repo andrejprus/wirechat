@@ -1,5 +1,3 @@
-{{-- A list or a section with nothing in it: a picture, what it is and, where it helps, what to try.
-     "compact" is for pickers and short places inside a form. --}}
 @props(['icon' => 'inbox', 'title' => null, 'hint' => null, 'compact' => false])
 
 <div {{ $attributes->class(['wc-empty', 'wc-empty-compact' => $compact]) }}>

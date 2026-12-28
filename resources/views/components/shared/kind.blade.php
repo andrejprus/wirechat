@@ -1,4 +1,3 @@
-{{-- A row of the info panel's block: one kind and how much there is. Opens the window on that kind. --}}
 @props(['kind', 'label'])
 <x-wirechat::info.row dusk="shared-kind-{{ $kind }}" data-kind="{{ $kind }}" x-cloak x-show="shows($el.dataset.kind)" x-on:click="open($event, $el.dataset.kind)" {{ $attributes }}>
     <x-wirechat::glyph :name="$kind" class="me-0! size-5!" />

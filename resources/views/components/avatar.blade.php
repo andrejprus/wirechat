@@ -6,7 +6,6 @@
  ])->class(
      $story ? 'bg-linear-to-r p-[2px] ring-2 ring-white from-purple-400 via-pink-500 to-red-500 rounded-full' : ' ',
  ) }}>
- {{-- Recreate only the image when its URL changes, so the old photo cannot stay visible during the download. --}}
  @if ($src)
   @once
    @include('wirechat::livewire.scripts')
@@ -16,10 +15,8 @@
    class="peer/avatar shrink-0 w-full h-full object-cover object-center rounded-full" src="{{ $src }}" alt="" />
  @endif
 
- {{-- Fallback (initials/icon/group) --}}
  <div class="shrink-0 w-full h-full items-center justify-center rounded-full flex peer-data-[loaded=true]/avatar:hidden">
         @if($group)
-            {{-- Three people, inset from the edge and on a deeper tone than the person placeholder. --}}
             <svg data-wc-group-placeholder class="wc-gradient-avatar w-full h-full rounded-full from-primary-500 to-primary-800 text-white"
                  xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="currentColor" aria-hidden="true">
                 <g opacity=".7">

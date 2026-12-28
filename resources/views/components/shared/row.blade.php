@@ -1,4 +1,3 @@
-{{-- One file, link, voice or video message of a list; "item" is the Alpine variable. --}}
 @props(['download' => false])
 <li dusk="shared-row" {{ $attributes->class('flex flex-col gap-2 px-3 py-2') }}>
     <div class="flex min-w-0 items-center gap-2">

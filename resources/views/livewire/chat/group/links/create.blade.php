@@ -23,7 +23,6 @@
             @enderror
         </div>
 
-        {{-- Usage Presets --}}
         <div>
             <p class="text-base font-normal  text-zinc-500 dark:text-zinc-400">{{ __('wirechat::chat.group.invite_link.create.sections.usage.label') }}</p>
             <x-wirechat::preset-slider model="usagePreset" key="usage-slider" :label="__('wirechat::chat.group.invite_link.create.sections.usage.label')"

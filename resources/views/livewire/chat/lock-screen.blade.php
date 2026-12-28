@@ -1,4 +1,3 @@
-{{-- Stands where a chat with a PIN would be, and holds none of its messages. --}}
 <div x-data="wirechatPinForm" class="wc-lock" dusk="chat-lock-screen">
     @include('wirechat::livewire.scripts')
 

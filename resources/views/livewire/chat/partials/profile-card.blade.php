@@ -1,5 +1,3 @@
-{{-- What a person says about themselves. An application gives it as rows ("wirechat_details") or as one subtitle.
-     Rows that name the same "section" share a card under that heading. --}}
 @if (filled($receiver?->getAttributes()['wirechat_details'] ?? null) || filled($receiver?->getAttributes()['wirechat_tags'] ?? null) || filled($receiver?->wirechat_visible_subtitle))
     <div class="flex flex-col gap-3" dusk="info-profile">
         @if (filled($receiver->getAttributes()['wirechat_details'] ?? null))
@@ -11,7 +9,6 @@
                     <dl>
                         @foreach ($details as $detail)
                             <x-wirechat::info.detail :label="$detail['label']" :icon="$detail['icon'] ?? null">
-                                {{-- A row may be a link to another site. --}}
                                 @if (filled($detail['url'] ?? null))
                                     <x-wirechat::link href="{{ $detail['url'] }}" target="_blank" rel="noopener noreferrer nofollow" dusk="profile-link"
                                         class="wrap-anywhere text-primary-600 underline dark:text-primary-400">{{ $detail['value'] }}</x-wirechat::link>
@@ -28,7 +25,6 @@
                 <p class="wrap-anywhere whitespace-pre-line px-4 py-2 text-[15px] dark:text-white" dir="auto">{{ $receiver->wirechat_visible_subtitle }}</p>
             </x-wirechat::info.card>
         @endif
-        {{-- Short words an application may give a person, such as interests. --}}
         @if (filled($receiver->getAttributes()['wirechat_tags'] ?? null))
             <x-wirechat::info.card>
                 @if (filled($receiver->getAttributes()['wirechat_tags_heading'] ?? null))

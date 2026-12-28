@@ -46,7 +46,6 @@
         {{ __('wirechat::chat.labels.video_unsupported') }}
     </video>
 
-        {{-- A codec this browser cannot play, such as HEVC, can still be downloaded. --}}
         <x-wirechat::error-state size="inline" x-cloak x-show="failed" role="alert" :text="__('wirechat::chat.labels.video_unsupported')"
             class="wc-error-on-media absolute inset-0 z-20 rounded-xl">
             <x-wirechat::link :href="$source" download="" icon="download" class="wc-error-action">{{ __('wirechat::chat.actions.download_attachment.label') }}</x-wirechat::link>
@@ -56,7 +55,6 @@
             <span dusk="video-duration" class="pointer-events-none absolute start-2 top-2 z-10 rounded-full bg-black/60 px-2 py-0.5 text-[11px] tabular-nums text-white">{{ $durationLabel }}</span>
         @endif
 
-        {{-- In a chat a video opens in the media viewer; elsewhere it plays in place. --}}
         @if ($viewId)
             <button type="button" data-wc-view="{{ $viewId }}" aria-label="{{ __('wirechat::media.open_video') }}" dusk="open-video"
                 class="absolute z-10 inset-0 flex items-center justify-center w-full h-full cursor-pointer rounded-xl outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-500">
@@ -67,7 +65,6 @@
         @elseif ($controls==true)
             
 
-        {{-- play / pause: one button, so keyboard focus stays on it --}}
         <button type="button" @click="togglePlayback(@js(__('wirechat::chat.labels.video_unsupported')))"
             x-bind:aria-label="playing ? @js(__('wirechat::chat.accessibility.pause')) : @js(__('wirechat::chat.accessibility.play'))"
             class="group/play absolute z-10 inset-0 flex items-center justify-center w-full h-full cursor-pointer rounded-xl outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-500">
@@ -79,7 +76,6 @@
               </svg>
         </button>
 
-        {{-- mute --}}
         @if ($showToggleSound==true)
         <button type="button" x-show="!failed" @click="toggleMute()" aria-pressed="false"x-bind:aria-pressed="muted.toString()"
             aria-label="{{ __('wirechat::chat.accessibility.mute') }}"

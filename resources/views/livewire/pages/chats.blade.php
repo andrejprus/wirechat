@@ -5,7 +5,6 @@
       <livewire:wirechat.chats :panel="$panel" />
     </div>
     <div data-wc-wallpaper class="wc-gradient-pane hidden md:grid h-full min-h-full w-full bg-[var(--wc-light-primary)] dark:bg-[var(--wc-dark-primary)]  h-full relative overflow-y-auto"  style="contain:content">
-            {{-- Nothing by default. A host can add this view, for example the signed-in account. --}}
             @includeIf('wirechat::livewire.partials.account', ['panel' => $panel, 'spot' => 'pane', 'class' => 'wc-account-corner'])
 
     <div class="m-auto text-center justify-center flex gap-3 flex-col   items-center  col-span-12">

@@ -1,4 +1,3 @@
-{{-- The blocked people, and the search that adds one. --}}
 <p class="px-3 text-[13px] leading-5 text-zinc-600 dark:text-zinc-400">{{ __('wirechat::privacy.blocked.description') }}</p>
 <div>
     @foreach ($blockedPeople as $blocked)

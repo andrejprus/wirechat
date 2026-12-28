@@ -1,4 +1,3 @@
-{{-- The destructive actions at the bottom of an info panel. --}}
 @props(['items' => []])
 @if ($items !== [])
     <x-wirechat::info.card {{ $attributes }}>

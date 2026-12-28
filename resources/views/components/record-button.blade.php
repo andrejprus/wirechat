@@ -1,4 +1,3 @@
-{{-- Starts a recording, or says why the other person takes none. --}}
 @props(['kind', 'refused' => false])
 
 @if ($refused)

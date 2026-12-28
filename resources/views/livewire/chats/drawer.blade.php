@@ -21,7 +21,6 @@
         x-bind:data-wc-open="show ? '' : null"
         x-bind:aria-modal="modalWindow ? 'true' : null"
         x-trap.inert.noscroll.noautofocus.noreturn="modalWindow"
-        {{-- WebKit does not focus a clicked button. Keep Enter on a search result anchored to the search field. --}}
         x-on:click.capture="focusSettingsButton($event)"
         class="pointer-events-none absolute inset-0 z-50 h-full overflow-y-auto overscroll-contain"
         style="display: none;"

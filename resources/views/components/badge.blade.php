@@ -1,4 +1,3 @@
-{{-- A short state of a record. Tones: muted (default), accent, success, warning, danger. --}}
 @props(['tone' => 'muted', 'icon' => null])
 
 <span {{ $attributes->class([

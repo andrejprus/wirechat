@@ -1,5 +1,3 @@
-{{-- One field of the profile form: label, control, hint and error. The control
-     is chosen by the type that ProfileForm gave it. --}}
 <div class="min-w-0" data-wc-field="{{ $field['name'] }}" {{ $field['error'] === '' ? '' : 'data-invalid' }}>
     @if ($field['type'] === 'email')
         <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">

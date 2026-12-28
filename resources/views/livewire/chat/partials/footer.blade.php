@@ -34,8 +34,6 @@
             @endif
             class="  sm:px-4 py-2   z-50     flex flex-col gap-2 items-center  w-full mx-auto">
 
-            {{-- Keep this boundary unconditional, including when posting is disabled. --}}
-            {{-- Uploads and the reply wait, out of sight, while a message is edited. --}}
             <div @class(['contents' => $editingMessageId === null, 'hidden' => $editingMessageId !== null])>
                 @island(name: 'composer-previews', always: true)
                     @if ($this->showComposerPreviews($onlyPreviews ?? false))

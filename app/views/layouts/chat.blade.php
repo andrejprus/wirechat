@@ -1,4 +1,3 @@
-{{-- The chat pages: the package layout, installable as an app. --}}
 @push('wirechat-head')
     @include('app::layouts.app-shell')
 @endpush

@@ -1,5 +1,3 @@
-{{-- A request for $target reads something anew and shows its shape; one for anything but $except says
-    that it is at work. Without either, every request says so. --}}
 @isset($target)
     <div wire:loading.delay wire:target="{{ $target }}" class="w-full">
         <x-wirechat::skeleton shape="table" :count="4" />

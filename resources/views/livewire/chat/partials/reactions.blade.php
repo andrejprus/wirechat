@@ -1,4 +1,3 @@
-{{-- The reactions under a message; one the panel offers can be toggled. --}}
 <fieldset dusk="message_reactions" wire:key="reactions-{{ $message->id }}"
     aria-label="{{ __('wirechat::chat.accessibility.emoji') }}"
     wire:loading.attr="disabled" wire:target="reactToMessage"

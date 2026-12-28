@@ -1,4 +1,3 @@
-{{-- A pill button of the voice and video recorder. --}}
 @props(['tone' => 'outline', 'icon', 'iconMirror' => false])
 
 <x-wirechat::button variant="plain" :icon="$icon" :icon-mirror="$iconMirror"

@@ -1,4 +1,3 @@
-{{-- "match-trigger" hangs the menu from its trigger, as wide as the trigger and with no gap. --}}
 @props(['align' => 'right', 'width' => '48', 'contentClasses' => '', 'matchTrigger' => false])
 
 
@@ -11,7 +10,6 @@
         {{ $trigger }}
     </div>
 
-    {{-- A late morph can run after Alpine released the scope. Never resolve window.open. --}}
     <div x-cloak x-show="$data.open === true"
             @if ($attributes->has('data-wc-message-menu'))
                 tabindex="-1" @wc-open-message-menu="openMessageMenu($event)"

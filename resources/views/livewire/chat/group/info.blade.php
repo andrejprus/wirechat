@@ -27,7 +27,6 @@
     @include('wirechat::livewire.chat.partials.shared-media')
 
     @if ($canTransferOwnership)
-        {{-- An owner cannot leave: this is where leaving starts for them. --}}
         <x-wirechat::actions.open-chat-drawer component="wirechat.chat.group.ownership"
             conversation="{{ $conversation?->id }}" :panel="$this->panel" :widget="$this->isWidget()">
             <x-wirechat::info.card>

@@ -1,4 +1,3 @@
-{{-- Server rendered: these rows have no conversation the heartbeat could watch. --}}
 @props(['status' => null])
 @if ($status)
     <span {{ $attributes->class('block min-w-0 py-0.5 text-zinc-600 dark:text-zinc-400') }}>

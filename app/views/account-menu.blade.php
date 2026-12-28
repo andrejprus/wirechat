@@ -1,7 +1,5 @@
-{{-- The signed-in account: the photo, which opens the account's actions. Its data comes from AuthIdentity. --}}
 <div x-data x-on:wc-profile-updated.window="$wire.$refresh()" dusk="signed-in-account" class="flex shrink-0 items-center gap-1">
     @if ($viewerIdentity)
-        {{-- Every settings window answers 404 without the panel's settings. Signing out alone is not a menu. --}}
         @if ($this->panel()->hasSettings() || $viewerIdentity['admin'])
             <x-wirechat::dropdown class="w-64!">
                 <x-slot name="trigger">
@@ -24,7 +22,6 @@
                     @if ($hasStatuses)
                         <x-wirechat::actions.open-chats-drawer component="wirechat.chats.status" :widget="$this->isWidget()" :panel="$this->panel" x-on:wc-status-ended="$wire.$refresh()">
                             <x-wirechat::dropdown-item dusk="signed-in-account-status">
-                                {{-- A status with an emoji shows that as its picture. --}}
                                 @if (! filled($ownStatus['emoji'] ?? null))
                                     <x-wirechat::glyph name="smile" bare class="size-4 shrink-0 text-amber-600 dark:text-amber-400" />
                                 @endif
@@ -50,7 +47,6 @@
                                 {{ __('wirechat::chats.settings.actions.open.label') }}
                             </x-wirechat::dropdown-item>
                         </x-wirechat::actions.open-chats-drawer>
-                        {{-- The widget keeps the look of its host page. --}}
                         @unless ($this->isWidget())
                             <x-wirechat::actions.open-chats-drawer component="app.settings.chat-appearance" :panel="$this->panel" with-list>
                                 <x-wirechat::dropdown-item dusk="signed-in-account-appearance">

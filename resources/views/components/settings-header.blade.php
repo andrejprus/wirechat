@@ -1,4 +1,3 @@
-{{-- "close" is the event of the host the window is in: the list's drawer, the chat's drawer or the dialog. --}}
 @props(['title', 'titleId', 'home' => false, 'icon' => null, 'close' => 'closeChatListDrawer'])
 
 <header class="flex shrink-0 items-center gap-2 px-3 py-2.5">

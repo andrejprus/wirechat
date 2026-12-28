@@ -1,4 +1,3 @@
-{{-- The search field of a dialog, bound to the component's $search. --}}
 @props(['label'])
 
 <input

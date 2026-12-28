@@ -1,4 +1,3 @@
-{{-- Every link of the package. --}}
 @props([
     'icon' => null,
     'iconClass' => null,

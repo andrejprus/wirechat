@@ -1,5 +1,3 @@
-{{-- A list of entries. The form holds it as one JSON text, so that saving,
-     discarding and the check for a stale copy treat it as any other value. --}}
 <div wire:ignore id="{{ $field['id'] }}" x-data="appRows" data-field="{{ $field['name'] }}" data-max="{{ $field['rows']['max'] }}"
     data-value="{{ $field['rows']['value'] }}" data-question="{{ __('account::background.remove_question') }}" data-remove="{{ __('account::background.remove') }}"
     x-effect="read($wire.details[$el.dataset.field])" x-on:input="write()" x-on:change="write()" x-on:discarded="reset()" class="space-y-3" dusk="rows-{{ $field['name'] }}">

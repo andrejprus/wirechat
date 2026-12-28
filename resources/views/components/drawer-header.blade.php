@@ -1,4 +1,3 @@
-{{-- Header of a page in the chat drawer: close, then the page's name. --}}
 @props(['title', 'titleId'])
 
 <section {{ $attributes->class('sticky top-0 z-10 flex items-center gap-3 bg-[var(--wc-light-primary)] dark:bg-[var(--wc-dark-primary)] px-4 py-3') }}>

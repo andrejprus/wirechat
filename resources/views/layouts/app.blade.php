@@ -11,34 +11,27 @@
 
     @include('wirechat::livewire.scripts')
 
-    {{--Set up Favicon--}}
     @if($faviconUrl)
         <link rel="icon" href="{{ $faviconUrl }}" />
     @endif
 
-    <!-- Fonts -->
     <link href="{{ asset('vendor/wirechat/fonts/figtree.css') }}" rel="stylesheet" />
-    <!-- Scripts -->
 
 
     @vite(array_filter([config('wirechat.stylesheet', 'resources/css/app.css'), config('wirechat.javascript', 'resources/js/app.js')]))
     @livewireStyles
     @wirechatStyles(panel: $panel)
-    {{-- A host adds its own tags here, such as a web app manifest. --}}
     @stack('wirechat-head')
 </head>
 
 <body  x-data x-cloak class="font-sans antialiased">
-    {{-- A host adds a notice above the page here. --}}
     @stack('wirechat-banner')
     <div class="min-h-dvh bg-[var(--wc-light-primary)] dark:bg-[var(--wc-dark-primary)]">
 
-        <!-- Page Content -->
         <main data-wc-page class="relative h-dvh">
              @yield('content',$slot??null)
         </main>
 
-        {{-- Laid over the page while wire:navigate fetches the next one. --}}
         <template data-wc-cover="chat">
             <x-wirechat::skeleton-cover shape="chat" data-wc-page-cover class="absolute inset-0 z-40" />
         </template>

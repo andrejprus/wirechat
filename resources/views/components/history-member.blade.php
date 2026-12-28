@@ -1,4 +1,3 @@
-{{-- A person who is no longer in the group. The slot says more about them; `action` sits at the end. --}}
 @props(['member'])
 
 <li {{ $attributes->class('py-4') }}>

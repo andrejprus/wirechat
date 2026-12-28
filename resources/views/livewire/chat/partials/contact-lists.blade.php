@@ -1,4 +1,3 @@
-{{-- Which of the viewer's own lists the person of this chat is in. Nobody else sees this. --}}
 <x-wirechat::info.card dusk="info-contact-lists">
     @forelse ($contactLists as $list)
         <x-wirechat::info.row wire:key="info-list-{{ $list->id }}" wire:click="toggleContactList({{ $list->id }})" wire:loading.attr="disabled"

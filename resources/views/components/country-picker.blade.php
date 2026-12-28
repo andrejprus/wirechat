@@ -1,4 +1,3 @@
-{{-- A searchable multiple choice of countries, for a component that uses PicksCountries. --}}
 @props(['rows', 'chosen'])
 
 <div {{ $attributes->class('flex min-w-0 flex-col gap-2') }} dusk="country_picker">

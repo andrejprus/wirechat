@@ -1,4 +1,3 @@
-{{-- One permission of a group: what it allows and the switch that saves it. --}}
 @props(['label', 'model', 'helper' => null])
 
 <li class="w-full flex items-center p-5">

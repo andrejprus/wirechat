@@ -1,4 +1,3 @@
-{{-- Managing contact lists, in the window of the settings: the lists at the start, one of them beside. --}}
 <x-wirechat::settings-page :title="__('wirechat::lists.title')" :title-id="'wc-title-'.$this->getId()" heading-dusk="contact-lists-heading" :home="true" data-wc-settings-wide>
     @include('wirechat::livewire.scripts')
 
@@ -367,7 +366,6 @@
                     @if ($offersGroup)
                         <x-wirechat::actions.open-modal component="wirechat.new.group" :widget="$this->isWidget()" :panel="$this->panel"
                             :arguments="['contactList' => $editing]" wire:key="group-from-{{ $editing }}">
-                            {{-- The window gives way to the dialog of the new group. --}}
                             <x-wirechat::button variant="secondary" full-width icon="users" dusk="contact-list-group" x-on:click="$wire.dispatch('closeChatListDrawer', { force: true })">{{ __('wirechat::lists.group') }}</x-wirechat::button>
                         </x-wirechat::actions.open-modal>
                     @endif

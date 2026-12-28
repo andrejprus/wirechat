@@ -1,5 +1,3 @@
-{{-- The found messages with their loading, empty, failed and last-page states.
-     Needs the state of a search scope around it; the slot stands before anything is asked for. --}}
 <div {{ $attributes->class('p-1') }}>
     <p x-show="countText()" x-text="countText()" role="status" dusk="search-count" class="px-3 pt-2 text-xs tabular-nums text-zinc-500 dark:text-zinc-400"></p>
     <div x-show="!searched && !loading">{{ $slot }}</div>

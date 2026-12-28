@@ -84,7 +84,6 @@
                 @endforeach
             @endforeach
 
-            {{-- A host's own preferences place the entry themselves, beside the language. --}}
             @isset ($preferencesView)
                 @include($preferencesView)
             @else
@@ -100,7 +99,6 @@
             </div>
         @endisset
 
-        {{-- Plain text after the last block, such as a version number. --}}
         @isset ($footnoteView)
             <div x-show="!term">
                 @include($footnoteView)

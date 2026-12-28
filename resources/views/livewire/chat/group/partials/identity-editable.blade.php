@@ -1,4 +1,3 @@
-{{-- Photo, name and member count for someone who may change them. --}}
 <div @dusk="edit_group_information_section" class="flex min-w-0 flex-col items-center px-4 pb-1 text-center">
     <x-wirechat::info.group-photo :input-id="$this->wirechatElementId('photo')" :src="$cover_url" :group="$isGroup" />
 

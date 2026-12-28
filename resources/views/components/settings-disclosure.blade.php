@@ -1,4 +1,3 @@
-{{-- A setting with its current value; it opens its panel in place. Needs the wirechatPrivacy provider. --}}
 @props(['name', 'icon', 'title', 'value', 'id'])
 
 <div {{ $attributes }} data-wc-setting="{{ $icon }}" data-wc-screen="{{ $name }}" tabindex="-1">

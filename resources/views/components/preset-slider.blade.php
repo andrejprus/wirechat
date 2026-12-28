@@ -1,9 +1,7 @@
-{{-- A slider over fixed choices with a button under each stop. `fallback` is the choice with no limit, shown as infinity. --}}
 @props(['model', 'key', 'label', 'keys', 'options', 'index', 'selected', 'fallback'])
 
 <div class="mt-3 flex w-full flex-col items-center">
     <div class="w-full">
-        {{-- syncPreset sets the property, not the attribute: it moves a thumb the user has already dragged. --}}
         <x-wirechat::input
             wire:key="{{ $key }}"
             aria-label="{{ $label }}"

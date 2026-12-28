@@ -1,5 +1,3 @@
-{{-- The dates of a search: quick choices, one day or a period, the calendar and typed dates.
-     The owner listens to `wc-calendar-pick` on this element. --}}
 <div {{ $attributes->class('flex flex-col items-center gap-2 p-2') }} x-on:wc-calendar-month="showMonth($event.detail.month)" x-on:wc-calendar-range="rangePicked($event.detail)">
     <div class="flex w-full flex-wrap justify-center gap-1" role="group">
         @foreach (['today' => __('wirechat::chat.message_groups.today'), 'yesterday' => __('wirechat::chat.message_groups.yesterday'), 'week' => __('wirechat::search.last_7_days'), 'days30' => __('wirechat::search.last_30_days'), 'month' => __('wirechat::search.this_month')] as $preset => $label)

@@ -18,7 +18,6 @@
             x-on:keydown.escape.stop="closeOnEscapeKey()"
             tabindex="-1"
         x-show="show" class="fixed   inset-0 z-[60] overflow-y-auto overscroll-contain" style="display: none;"
-            {{-- A page that is a window of its own takes the whole screen, as the settings do. --}}
             data-wc-modal-host x-bind:data-wc-settings-window="settingsWindow && (show || previousDrawerComponent) ? '' : null">
         <div class="flex items-end   justify-center min-h-screen px-4 pt-4 pb-10 text-center sm:block sm:p-0">
             <div x-show="show" x-on:click="closeOnBackdrop()" x-transition:enter="wc-enter"

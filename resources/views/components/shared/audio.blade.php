@@ -1,5 +1,3 @@
-{{-- The player of a voice message or a sound file of the list; "item" is the Alpine variable. --}}
-{{-- The stored length shows before anything is loaded; the browser's controls would say 0:00. --}}
 <div x-data="wirechatPlayer" x-init="length = item.duration || 0" data-wc-media dusk="shared-player" {{ $attributes->class('flex w-full items-center gap-2') }}>
     <audio x-ref="media" x-bind:preload="item.duration ? 'none' : 'metadata'" x-bind:src="item.url"
         x-on:play="onPlay()" x-on:pause="onPause()" x-on:ended="onEnded()" x-on:timeupdate="onTime()"

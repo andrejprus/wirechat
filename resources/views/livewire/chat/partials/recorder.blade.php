@@ -1,5 +1,3 @@
-{{-- The recording stays in the browser until Send. Livewire leaves this panel alone. --}}
-{{-- No box of its own: while idle it must not take a gap above the input. --}}
 <div wire:ignore class="contents">
     <x-wirechat::input x-ref="capture" type="file" accept="video/*" capture="environment" x-on:change="captured($event)" class="hidden" dusk="video-capture-input" tabindex="-1" aria-hidden="true" />
 

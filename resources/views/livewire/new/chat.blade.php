@@ -30,13 +30,10 @@
             </section>
         </header>
 
-        {{-- Rows stick out by their own padding, so avatars line up with the title and the search field. --}}
         <div class="wc-people-body relative -mx-2">
 
-            {{-- New Group button --}}
             @if ($canCreateGroup)
 
-                {{-- Buton to trigger opening of new grop modal --}}
                 <x-wirechat::actions.new-group widget="{{$this->isWidget()}}" panel="{{$this->panel}}">
                     <x-wirechat::button variant="plain" @dusk="open_new_group_modal_button"
                             class="flex items-center gap-3 my-3 rounded-xl p-2 w-full transition-colors hover:bg-[var(--wc-light-secondary)] dark:hover:bg-[var(--wc-dark-secondary)] outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500">

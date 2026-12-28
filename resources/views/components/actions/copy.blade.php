@@ -8,7 +8,6 @@
     @include('wirechat::livewire.scripts')
 @endonce
 
-{{-- Alpine caches expressions by their source. Keep per-message text in the row, including its original line endings. --}}
 <div {{ $attributes }} x-data="wirechatCopy"
     data-wc-copy-value='@json($value ?? "")'
     data-wc-copy-success="{{ $successMessage }}"

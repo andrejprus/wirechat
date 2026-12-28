@@ -1,4 +1,3 @@
-{{-- Opens the list of the viewer's own important messages from an info panel. --}}
 @if ($this->panel()->hasImportantMessages())
     <x-wirechat::actions.open-chat-drawer component="wirechat.chat.important" :conversation="$conversation->getKey()"
         :widget="$this->isWidget()" :panel="$this->panel()->getId()">

@@ -1,4 +1,3 @@
-{{-- A search field with its magnifier. Attributes go to the input. "clear" needs clearText() and `q` around it. --}}
 @props(['label', 'placeholder' => null, 'clear' => false])
 <div class="relative min-w-0 flex-1">
     <x-wirechat::glyph name="search" class="pointer-events-none absolute start-3 top-1/2 me-0! -translate-y-1/2 text-zinc-500 dark:text-zinc-400" />

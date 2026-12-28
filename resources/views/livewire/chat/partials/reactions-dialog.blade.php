@@ -1,4 +1,3 @@
-{{-- Outside the rows: the full set of reactions and who reacted. --}}
 <div data-wc-reactions x-data="wirechatReactions" data-quick="{{ $quickReaction }}"
     x-on:wc-react-more="more($event)" x-on:wc-reactors="who($event)" x-on:wc-reacted.window="pop($event)">
     <x-wirechat::native-dialog x-ref="picker" dusk="reaction-picker" aria-label="{{ __('wirechat::chat.reactions.more') }}"

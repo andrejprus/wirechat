@@ -1,4 +1,3 @@
-{{-- Narrows the list of files by name. --}}
 @props(['label'])
 <div {{ $attributes->class('relative px-3 pt-3') }}>
     <x-wirechat::glyph name="search" class="pointer-events-none absolute start-6 top-1/2 me-0! -translate-y-1/4 text-zinc-500 dark:text-zinc-400" />

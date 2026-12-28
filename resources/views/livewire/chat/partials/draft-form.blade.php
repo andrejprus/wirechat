@@ -5,7 +5,6 @@
         @class(['wc-split-counter col-span-12', 'hidden' => $editingMessageId !== null])></p>
 @endif
 
-{{-- The composer of a new message or a reply. Hidden, not removed, while a message is edited. --}}
 <form x-data="wirechatDraft()" data-wc-compose-row
     data-wc-draft-scope="{{ $this->panel()->getId() }}:{{ $this->wirechatViewer }}" data-wc-draft-chat="{{ $conversation->getKey() }}" data-wc-draft-marked="{{ $this->authParticipant?->drafted_at ? 1 : 0 }}"
     @submit.prevent="sendDraft()"
@@ -56,7 +55,6 @@
             @keydown.up="editOnArrowUp($event)" :data-wc-edit-last="$this->panel()->hasEditMessageAction() ? 'true' : false"
             class="wc-textarea bg-inherit dark:bg-inherit w-full disabled:cursor-progress resize-none h-auto max-h-20  sm:max-h-72 flex grow border-0 outline-0 focus:border-0 focus:ring-0 focus:shadow-none hover:ring-0 rounded-[1.5rem] px-3 pe-5 py-2.5 text-[15px] leading-5 dark:text-white bg-none focus:outline-hidden"></x-wirechat::textarea>
 
-        {{-- The clock of a message on its way. It lies over the field, so nothing moves. --}}
         <p wire:loading.flex wire:target="sendMessage" class="pointer-events-none absolute end-2 bottom-1 text-zinc-500 dark:text-zinc-400" style="display: none" role="status" dusk="message_sending">
             <x-wirechat::icons.sending-clock />
             <span class="sr-only">{{ __('wirechat::presence.receipts.sending') }}</span>
@@ -80,7 +78,6 @@
 
     <div x-cloak class="flex shrink-0 justify-end items-center gap-2" @if(! $this->panel()->hasHeart()) x-show="hasDraftContent()" @endif>
 
-        {{--  Submit button --}}
 
             <div class="flex justify-center items-center">
 
@@ -96,7 +93,6 @@
             </x-wirechat::button>
             </div>
 
-               {{-- send Like button --}}
             @if($this->panel()->hasHeart())
                 <x-wirechat::button
                     variant="plain"
@@ -105,11 +101,9 @@
                     dusk="heart-button" aria-label="{{ __('wirechat::chat.accessibility.send_like') }}"
                     class="wc-compose-action hover:scale-105 cursor-pointer group disabled:cursor-progress">
 
-                    <!-- outlined heart -->
                     <span class=" group-hover:hidden">
                         <x-wirechat::icons.heart-outline class="size-7 text-gray-600 dark:text-white/90 stroke-[1.4] dark:stroke-[1.4]" />
                     </span>
-                    <!--  filled heart -->
                     <span class="hidden group-hover:block " x-bounce>
                         <x-wirechat::icons.heart-solid class="size-7   text-red-500" />
                     </span>

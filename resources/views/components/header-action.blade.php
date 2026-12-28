@@ -1,4 +1,3 @@
-{{-- The confirming action at the end of a dialog header. `inactive` while there is nothing to confirm. --}}
 @props(['inactive' => false, 'icon', 'iconMirror' => false])
 
 <x-wirechat::button variant="plain" :icon="$icon" :icon-mirror="$iconMirror" :disabled="$inactive"

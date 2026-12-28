@@ -27,7 +27,6 @@
             <x-wirechat::icons.chevron-right class="size-4 shrink-0 text-zinc-400" />
         </x-wirechat::button>
     </x-wirechat::actions.open-chats-drawer>
-    {{-- Found by the search only: each leads to its control in the section above. --}}
     @foreach ($appearanceSettings as $setting => $label)
         <x-wirechat::actions.open-chats-drawer component="app.settings.chat-appearance" :panel="$this->panel"
             :focus-setting="$setting" x-cloak x-show="term && matches($el.firstElementChild)">

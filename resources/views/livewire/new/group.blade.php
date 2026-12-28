@@ -1,4 +1,3 @@
-
 <div x-data dusk="new_group_modal">
     <h2 data-wc-dialog-title id="wc-title-{{ $this->getId() }}" class="sr-only">{{ __('wirechat::chats.actions.new_group.label') }}</h2>
 
@@ -27,7 +26,6 @@
                 </x-wirechat::button>
             </section>
         @else
-        {{--  Group Details --}}
         <section x-show="$wire.showAddMembers==false && ! $wire.showCountries" class="h-full overflow-y-auto"
             x-transition:enter="wc-enter"
             x-transition:enter-start="opacity-0 -translate-x-full" x-transition:enter-end="opacity-100 translate-x-0"
@@ -204,7 +202,6 @@
             </section>
         @endif
 
-        {{-- Add members --}}
         <section dusk="add_members_section" x-cloak x-show="$wire.showAddMembers==true"
             x-transition:enter="wc-enter" x-transition:enter-start="opacity-0 translate-x-full"
             x-transition:enter-end="opacity-100 translate-x-0" x-transition:leave="wc-leave"
@@ -227,7 +224,6 @@
                 <x-wirechat::member-limit-error>
                     @lang('wirechat::new.group.messages.members_limit_error', ['count' => $maxGroupMembers])
                 </x-wirechat::member-limit-error>
-                {{-- Search input --}}
                 <section class="flex flex-wrap items-center px-0 border-b border-[var(--wc-light-secondary)] dark:border-[var(--wc-dark-secondary)]">
                     <x-wirechat::search-input :label="__('wirechat::new.group.inputs.search.placeholder')" id="users-search-field"
                         class="w-auto dark:bg-[var(--wc-dark-primary)] bg-[var(--wc-light-primary)] bg-none" />
@@ -254,7 +250,6 @@
             </header>
 
 
-            {{-- Search --}}
             <div class="wc-people-body relative w-full">
                 <div wire:loading.delay wire:target="search" class="w-full"><x-wirechat::skeleton shape="rows" :count="4" /></div>
                 <section wire:loading.delay.remove wire:target="search" class="wc-people-results my-2">

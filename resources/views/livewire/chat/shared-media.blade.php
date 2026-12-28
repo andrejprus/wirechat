@@ -1,4 +1,3 @@
-{{-- Everything shared in the chat: a tab per kind, month by month. --}}
 <x-wirechat::settings-page id="{{ $this->wirechatElementId('shared-media') }}" :title="__('wirechat::chat.search.shared')" :title-id="'wc-title-'.$this->getId()" close="closeChatDrawer" class="[--wc-settings-content-width:72rem]">
     <div class="wc-settings-body">
     @if ($sharedEnabled)

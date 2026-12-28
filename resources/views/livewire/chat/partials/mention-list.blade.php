@@ -1,5 +1,3 @@
-{{-- Filled by the browser while an @name is typed in the composer or in the edit box.
-     `field` is the property the picked ids go to. --}}
 <ul x-data="wirechatMentions" data-wc-mention-field="{{ $field }}" wire:ignore wire:key="mentions-{{ $field }}" x-cloak x-show="open.length" x-bind:id="listId" role="listbox" dusk="mention-list"
     aria-label="{{ __('wirechat::chat.mentions.label') }}"
     class="{{ $class }} wc-popup max-h-56 overflow-y-auto overscroll-contain rounded-xl border border-zinc-200 bg-white py-1 dark:border-zinc-700 dark:bg-zinc-800">

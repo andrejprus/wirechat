@@ -1,4 +1,3 @@
-{{-- A titled block of a page. "actions" sits beside the title, "tone" danger marks a block that destroys data. --}}
 @props(['title' => null, 'icon' => null, 'tone' => null, 'flush' => false])
 
 <section {{ $attributes->class([

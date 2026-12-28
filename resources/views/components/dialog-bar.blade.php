@@ -1,4 +1,3 @@
-{{-- Title bar of a native dialog: its heading, then the button that closes it. --}}
 @props(['closeLabel'])
 
 <div class="flex items-center justify-between gap-2 border-b border-zinc-200 p-3 dark:border-zinc-700">

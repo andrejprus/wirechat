@@ -1,4 +1,3 @@
-{{-- The one look of every failure: picture, title, explanation and what to do next. --}}
 @props([
     'icon' => 'warning',
     'title' => null,

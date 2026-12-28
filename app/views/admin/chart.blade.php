@@ -1,4 +1,3 @@
-{{-- One series: Google Charts draws it, the table holds the same figures. --}}
 <x-wirechat::card :title="$title" icon="chart" wire:key="chart-{{ $title }}">
     @if (array_sum(array_column($rows, 1)) > 0)
         <wc-admin-chart data-type="{{ $type }}" data-title="{{ $title }}" data-rows="{{ json_encode($rows) }}" data-area="{{ route('admin.statistics') }}" class="group block min-w-0 text-zinc-600 dark:text-zinc-300">

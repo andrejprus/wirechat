@@ -1,5 +1,3 @@
-{{-- The entries of the list's menu, or its only action. --}}
- {{-- Settings --}}
  @if ($hasSettings)
      <x-wirechat::actions.open-chats-drawer component="wirechat.chats.settings" widget="{{$this->isWidget()}}" panel="{{$this->panel}}">
          <x-wirechat::dropdown-item icon="wirechat::icons.cog-6-tooth" id="{{ $this->wirechatElementId('open-settings-drawer-button') }}" dusk="open-settings-drawer-button">
@@ -8,7 +6,6 @@
      </x-wirechat::actions.open-chats-drawer>
  @endif
 
- {{-- Message Requests --}}
 @if ($hasMessageRequests)
  <x-wirechat::actions.open-chats-drawer component="wirechat.chats.requests" widget="{{$this->isWidget()}}" panel="{{$this->panel}}">
          <x-wirechat::dropdown-item icon="wirechat::icons.user"  id="{{ $this->wirechatElementId('open-requests-drawer-button') }}">
@@ -31,7 +28,6 @@
      </x-wirechat::actions.open-chats-drawer>
  @endif
 
- {{-- New Group Action --}}
  @if ($canCreateGroups)
      <x-wirechat::actions.new-group widget="{{$this->isWidget()}}" panel="{{$this->panel}}">
              <x-wirechat::dropdown-item  dusk="open_new_group_modal_button_in_header" icon="wirechat::icons.untitledui-users-plus"  id="{{ $this->wirechatElementId('open-new-group-modal-button') }}">

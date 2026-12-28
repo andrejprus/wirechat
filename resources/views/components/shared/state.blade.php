@@ -1,4 +1,3 @@
-{{-- What stands in place of a list: it is loading, it is empty, or it could not be read. --}}
 @props(['type', 'label', 'shape' => 'rows', 'count' => 3, 'icon' => 'inbox', 'hint' => null, 'compact' => false])
 @if ($type === 'error')
     <x-wirechat::error-state size="inline" :text="$label" data-state="error" role="alert" {{ $attributes }}>

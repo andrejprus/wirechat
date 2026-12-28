@@ -1,4 +1,3 @@
-{{-- Confirms deleting a message of a private chat, or the messages picked in any chat. --}}
 <div x-data="wirechatDeleteMessage" x-on:wc-ask-delete="ask($event)" data-wc-delete-dialog wire:key="wc-delete-{{ $conversation->getKey() }}">
     <x-wirechat::native-dialog x-ref="dialog" aria-labelledby="{{ $this->wirechatElementId('delete-title') }}" dusk="delete-message-dialog"
         stop-escape
@@ -9,7 +8,6 @@
                 <span x-cloak x-show="many">{{ __('wirechat::chat.actions.delete_message.heading_many') }}</span>
             </h2>
 
-            {{-- Only a private chat has one other person to name. --}}
             @if ($conversation->isPrivate())
                 <x-wirechat::label x-show="offersChoice" class="mt-3 flex min-h-11 cursor-pointer items-center gap-3 text-sm">
                     <x-wirechat::checkbox x-model="forEveryone" dusk="delete-for-everyone-choice" />

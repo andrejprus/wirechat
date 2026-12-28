@@ -24,7 +24,6 @@
     @endif
     @includeWhen($this->showsListHeader, 'wirechat::livewire.chats.partials.header')
     @includeWhen($this->contactLists->isNotEmpty() || $this->hasArchivedChats || $this->showingArchive(), 'wirechat::livewire.chats.partials.list-chips')
-    {{-- Nothing by default. A host can add this view, for example for a reminder above the list. --}}
     @includeIf('wirechat::livewire.chats.partials.notice')
 
     <div x-ref="chatList"
@@ -41,7 +40,6 @@
         @includeWhen($canLoadMore && $this->publishedLoadMore, 'wirechat::livewire.chats.partials.load-more-button')
     </div>
 
-    {{-- Nothing by default. A host can add this view, for example to name the signed-in account. --}}
     @includeIf('wirechat::livewire.chats.partials.footer')
 
     @include('wirechat::livewire.chats.partials.chat-menu')

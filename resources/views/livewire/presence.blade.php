@@ -1,4 +1,3 @@
-{{-- Keeps the user "online" while the tab is visible and fills the status lines. --}}
 @if ($presence)
     @include('wirechat::livewire.scripts')
     <span wire:key="wc-presence-owner-{{ $presence['channel'] === null ? 'local' : 'live' }}"

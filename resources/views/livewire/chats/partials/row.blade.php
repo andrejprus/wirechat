@@ -1,4 +1,3 @@
-{{-- Shallow indentation: every byte of this row is sent once per loaded conversation. --}}
 <li data-show-unread-status="{{ $row['showUnreadStatus'] ? '1' : '0' }}"
  id="{{ $this->wirechatElementId('conversation-'.$row['conversation']->id) }}"
  @if ($this->isWidget()) data-wc-row="conversation-{{ $row['conversation']->id }}" @endif
@@ -27,7 +26,6 @@
 
  <div class="flex min-w-0 flex-1 items-center gap-2">
   <div class="relative min-w-0 flex-1 overflow-hidden leading-5">
-   {{-- name --}}
    <div class="flex gap-1 mb-0.5 w-full items-center">
     <span class="truncate text-[15px] font-semibold text-zinc-900 dark:text-zinc-50">{{ $row['group'] ? $row['group']?->name : $row['receiver']?->wirechat_name }}</span>
     @if ($row['conversation']->isSelfConversation())
@@ -51,23 +49,19 @@
     <span dusk="chat-waiting" class="block truncate text-xs font-semibold text-primary-600 dark:text-primary-400">{{ __('wirechat::chats.waiting.marker') }}</span>
    @endif
 
-   {{-- Replaces the preview while somebody is typing. --}}
    @if ($row['showTyping'])
     <span class="wc-typing block truncate text-[13px]" data-wc-typing="{{ $row['conversation']->id }}" data-wc-group="{{ $row['group'] ? 1 : 0 }}" wire:ignore hidden></span>
    @endif
 
-   {{-- Filled by the browser, which alone holds unsent text. --}}
    @unless ($row['locked'] ?? false)
     <span class="wc-draft block truncate text-[13px] text-red-600 dark:text-red-400" data-wc-draft="{{ $row['conversation']->id }}" wire:ignore hidden></span>
    @endunless
 
-   {{-- Message body --}}
    @if ($row['lastMessage'] != null)
     @include('wirechat::livewire.chats.partials.message-body', $row)
    @endif
   </div>
 
-  {{-- Read status. Only shown if AUTH is not the owner of the message. --}}
   <div @class(['flex shrink-0 justify-end', 'min-w-2.5' => $this->panel()->hasUnreadIndicator()])>
   @if ($row['showUnreadStatus'])
    @if ($row['showsUnreadCount'])
@@ -77,7 +71,6 @@
     </div>
    @else
     <div x-show="String($wire.selectedConversationId) !== String(@js($row['conversation']->getKey()))" dusk="unreadMessagesDot" class="flex shrink-0 items-center">
-     {{-- Dots icon --}}
      <span dusk="unreadDotItem" class="sr-only">{{ __('wirechat::chat.accessibility.unread_dot') }}</span>
      <x-wirechat::icons.grp-unread-dot class="bi bi-dot size-2.5 text-wc-brand" />
     </div>

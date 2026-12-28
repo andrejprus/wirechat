@@ -1,4 +1,3 @@
-{{-- Removes one pending upload. It runs in the Alpine "attachments" scope of the composer. --}}
 @props([
     'upload',
     'iconClass' => null,

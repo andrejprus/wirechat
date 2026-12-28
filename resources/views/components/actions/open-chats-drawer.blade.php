@@ -3,7 +3,6 @@
     'widget' => false,
     'panel' => null,
     'focusSetting' => null,
-    // A settings section opens in the window of all settings, with their list behind it.
     'withList' => false,
 ])
 

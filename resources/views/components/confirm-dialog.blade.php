@@ -1,4 +1,3 @@
-{{-- The one question of a page: what wire:confirm and the scripts ask before they act. Printed by @wirechatAssets. --}}
 @props(['links' => false])
 <div x-data="wirechatConfirm" x-on:wirechat-confirm.window="ask($event)" x-on:livewire:navigating.document="close()" x-on:click.stop @if ($links) data-wc-link-warning @endif data-wc-reload="{{ __('wirechat::errors.actions.reload') }}"
     data-wc-expired="{{ __('wirechat::errors.pages.419.text') }}" data-wc-unexpected="{{ __('wirechat::errors.unexpected') }}">

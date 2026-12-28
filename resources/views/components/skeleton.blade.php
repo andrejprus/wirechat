@@ -1,9 +1,3 @@
-{{--
-    Grey shapes in place of content that is still on its way. Shapes: line, rows,
-    chat, panel, info, settings, grid,
-    table and page. Set announce to false inside a region
-    that already says that it is loading.
---}}
 @props(['shape' => 'rows', 'count' => 3, 'announce' => true])
 
 <div data-wc-skeleton="{{ $shape }}" {{ $attributes->class('w-full min-w-0') }} @if ($announce) role="status" @endif>

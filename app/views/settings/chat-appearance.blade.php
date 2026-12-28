@@ -21,7 +21,6 @@
                                     id="wc-theme-hint-{{ $mode }}-{{ $this->getId() }}">{{ $themeHints[$mode] ?? '' }}</span>
                             </span>
                         </span>
-                        {{-- The empty ring of a choice not taken lies under the mark of the chosen one. --}}
                         <span aria-hidden="true" class="absolute end-4 top-1/2 size-6 -translate-y-1/2 rounded-full border-2 border-zinc-300 dark:border-zinc-600"></span>
                         <span aria-hidden="true" class="wc-gradient absolute end-4 top-1/2 hidden size-6 -translate-y-1/2 items-center justify-center rounded-full bg-primary-600 text-white peer-checked:flex">
                             <x-wirechat::icons.check class="size-4 stroke-[2.5]" />

@@ -1,4 +1,3 @@
-{{-- Search of this chat. It talks to the search route and never re-renders the chat. --}}
 <div x-data="wirechatSearch" wire:ignore data-url="{{ $searchUrl }}" data-conversation="{{ $conversation->getKey() }}"
     data-counter="{{ __('wirechat::chat.search.counter') }}" data-none="{{ __('wirechat::chat.search.none') }}" data-results="{{ __('wirechat::search.results') }}"
     x-on:wc-search-open.window="requested($event)" x-on:wc-calendar.window="dated($event)" x-on:keydown.escape.stop.prevent="escape()"

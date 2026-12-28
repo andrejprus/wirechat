@@ -1,4 +1,3 @@
-{{-- The entries of a message's menu, or its only action. --}}
 @if ($canReactToMessage)
     <fieldset dusk="message_reaction_picker" aria-label="{{ __('wirechat::chat.accessibility.emoji') }}"
         wire:loading.attr="disabled" wire:target="reactToMessage"
@@ -72,7 +71,6 @@
 @endif
 
 
-{{-- Dont show delete for me if is group --}}
 @if ($canDeleteMessageForMe && ! $usesDeleteDialog)
 <x-wirechat::dropdown-item dusk="delete_message_for_me" data-wc-danger wire:click="deleteForMe(messageToken($event))" wire:confirm="{{ __('wirechat::chat.actions.delete_for_me.confirmation_message') }}">
     <x-wirechat::glyph name="trash" />

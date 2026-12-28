@@ -1,7 +1,3 @@
-{{--
-    Who is let through: one radio per choice. The arrow keys move between them,
-    Enter or Space saves. Without a setting, the method takes the choice alone.
---}}
 @props(['choices', 'selected', 'method', 'dusk', 'labelledby', 'describedby', 'setting' => null, 'labels' => [], 'hints' => []])
 
 <div role="radiogroup" aria-labelledby="{{ $labelledby }}" aria-describedby="{{ $describedby }}" x-on:keydown="moveChoice($event)">

@@ -1,4 +1,3 @@
-{{-- One entry of the chat menu. --}}
 @props(['icon', 'danger' => false])
 
 <x-wirechat::button variant="plain" role="menuitem" :icon="$icon" icon-class="me-0!"

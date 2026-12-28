@@ -1,4 +1,3 @@
-{{-- One tick: sent. Two: delivered. Two in the brand colour: read. The heartbeat moves it forward. --}}
 @props(['state' => 'sent', 'conversation', 'sent' => null])
 <span {{ $attributes->class('wc-receipt') }} data-wc-tick="{{ $conversation }}" data-wc-sent="{{ $sent?->getTimestamp() }}" data-state="{{ $state }}" dusk="message_receipt">
     <svg class="wc-receipt-one" viewBox="0 0 18 12" width="18" height="12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6.5 8.5 10 15 2"/></svg>

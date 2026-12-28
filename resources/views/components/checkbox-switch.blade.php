@@ -1,4 +1,3 @@
-{{-- A checkbox drawn as a switch. Attributes (wire:model, aria-label) go to the input. --}}
 <label class="inline-flex items-center cursor-pointer">
     <input {{ $attributes->class('sr-only peer') }} type="checkbox">
     <div class="relative w-11 h-6 peer-focus:outline-hidden peer-focus-visible:ring-2 peer-focus-visible:ring-primary-500 rounded-full peer

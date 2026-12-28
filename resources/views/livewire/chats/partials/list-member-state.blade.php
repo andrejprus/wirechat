@@ -1,4 +1,3 @@
-{{-- What the viewer's chat with a member of a list is like. --}}
 @if ($state['muted'] ?? false)
     <span role="img" class="shrink-0 text-zinc-500 dark:text-zinc-400" aria-label="{{ __('wirechat::chat.mute.muted') }}" title="{{ __('wirechat::chat.mute.muted') }}"><x-wirechat::glyph name="bell-off" bare class="size-4" /></span>
 @endif

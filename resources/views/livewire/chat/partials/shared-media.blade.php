@@ -1,4 +1,3 @@
-{{-- What was shared in the chat, at a glance in its info panel. Everything is one step further, in its own window. --}}
 @if ($sharedEnabled)
     @include('wirechat::livewire.scripts')
     <x-wirechat::info.card x-data="wirechatSharedPreview" wire:ignore wire:key="wc-shared-{{ $conversation->getKey() }}" dusk="shared-media"

@@ -1,4 +1,3 @@
-{{-- Message, search and the overflow menu, shared by chat and group info. --}}
 @props(['conversation', 'write' => true, 'search' => true, 'danger' => []])
 <div x-data="wirechatInfoActions" data-conversation="{{ $conversation }}" {{ $attributes->class('mx-3 grid auto-cols-fr grid-flow-col gap-2') }}>
     @once

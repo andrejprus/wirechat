@@ -1,4 +1,3 @@
-{{-- One named value of a record; put several in x-wirechat::facts. --}}
 @props(['label'])
 
 <div {{ $attributes->class('min-w-0') }}>

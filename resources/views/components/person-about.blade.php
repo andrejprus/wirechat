@@ -1,4 +1,3 @@
-{{-- The second lines of a person in a list: what they say about themselves and whether they are around. --}}
 @props(['subtitle' => null, 'status' => null, 'textStatus' => null])
 
 @if (filled($subtitle))

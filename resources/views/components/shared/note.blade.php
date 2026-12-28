@@ -1,4 +1,3 @@
-{{-- The chat's own round player of a video message; "item" is the Alpine variable. A tap plays with sound. --}}
 <div x-data="wirechatPlayer" x-init="length = item.duration || 0" data-wc-media {{ $attributes->class('wc-note') }}>
     <div class="wc-note-frame">
         <video x-ref="media" x-bind:src="item.url + '#t=0.001'" preload="metadata" playsinline muted

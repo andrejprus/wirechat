@@ -1,7 +1,5 @@
-{{-- content --}}
 <div class="grid gap-2 w-full ">
 
-    {{-- Upload Files --}}
     @if ($this->panel()->hasFileAttachments())
         <x-wirechat::label wire:loading.class="cursor-progress" x-data="wirechatAttachments('files')"
             class="cursor-pointer">
@@ -28,12 +26,10 @@
         </x-wirechat::label>
     @endif
 
-    {{-- Upload Media --}}
     @if ($this->panel()->hasMediaUploads())
         <x-wirechat::label wire:loading.class="cursor-progress" x-data="wirechatAttachments('media')"
             class="cursor-pointer">
 
-            {{-- Trigger image upload --}}
             <x-wirechat::input dusk="media-upload-input" wire:loading.attr="disabled"
                 wire:target="sendMessage"
                 ::disabled="!!transfer.field || sending" @change="handleFileSelect($event)" type="file"

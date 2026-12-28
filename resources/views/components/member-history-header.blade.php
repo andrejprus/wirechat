@@ -1,4 +1,3 @@
-{{-- Header of the past and banned member lists: back, the list's name and its search. --}}
 @props(['title', 'titleId', 'searchLabel'])
 
 <header class="sticky top-0 bg-[var(--wc-light-primary)] dark:bg-[var(--wc-dark-primary)] z-10 p-2">

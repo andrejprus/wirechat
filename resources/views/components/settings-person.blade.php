@@ -1,4 +1,3 @@
-{{-- A person with what can be done for them; long names push the buttons to the next line. --}}
 @props(['name'])
 
 <div {{ $attributes->class('wc-settings-row flex-wrap justify-end') }}>

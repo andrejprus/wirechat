@@ -1,4 +1,3 @@
-{{-- The messages the signed-in user marked as important, newest first. --}}
 <x-wirechat::settings-page id="{{ $this->wirechatElementId('important-messages') }}" :title="__('wirechat::chat.important.title')" :title-id="'wc-title-'.$this->getId()" close="closeChatDrawer">
     @include('wirechat::livewire.scripts')
 

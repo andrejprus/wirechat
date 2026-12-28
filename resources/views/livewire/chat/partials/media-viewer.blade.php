@@ -1,4 +1,3 @@
-{{-- A full-window dialog of the chat itself: no browser fullscreen, so no browser notice. --}}
 @if ($viewer)
     @include('wirechat::livewire.scripts')
     <div x-data="wirechatMediaViewer(@js($viewer))" wire:ignore data-wc-resume-scope="{{ $this->panel()->getId() }}:{{ $this->wirechatViewer }}" wire:key="wc-viewer-{{ $conversation->getKey() }}-{{ $canDownload ? 'download' : 'view' }}-{{ app()->getLocale() }}" data-wc-media>
@@ -28,7 +27,6 @@
                 <img x-show="showsPhoto()" x-bind:src="photo()" x-bind:alt="caption()" draggable="false" dusk="viewer-photo">
                 <video x-ref="video" x-show="showsVideo()" playsinline disablepictureinpicture disableremoteplayback draggable="false" dusk="viewer-video"></video>
 
-                {{-- The viewer's own controls, over the video. --}}
                 <div x-data="wirechatPlayer" data-wc-attach x-show="showsVideo()" class="wc-controls" x-bind:data-idle="idle" x-bind:data-duration="item()?.duration || ''" dusk="viewer-controls">
                     <x-wirechat::button variant="plain" class="wc-controls-surface" tabindex="-1" aria-hidden="true" x-on:click="tap()"></x-wirechat::button>
                     <x-wirechat::button variant="plain" class="wc-controls-centre" x-show="!failed" x-on:click="togglePlayback()" tabindex="-1" aria-hidden="true" dusk="viewer-centre">
@@ -72,7 +70,6 @@
                 <p dir="auto" x-text="caption()"></p>
             </div>
             @if ($canDownload)
-            {{-- The viewer's own menu, in place of the browser's. --}}
             <div x-cloak x-show="menu" x-bind:style="menuStyle()" class="wc-viewer-menu wc-popup" role="menu" dusk="viewer-menu">
                     <x-wirechat::link role="menuitem" x-bind:href="src()" x-bind:download="name()" icon="download">{{ __('wirechat::media.download') }}</x-wirechat::link>
                 <x-wirechat::button variant="plain" role="menuitem" x-on:click="close()" icon="x">{{ __('wirechat::media.close') }}</x-wirechat::button>

@@ -1,4 +1,3 @@
-{{-- The outcome of an action, or something to mind. Tones: success (default), warning, danger. --}}
 @props(['tone' => 'success', 'icon' => 'check'])
 
 <div {{ $attributes->merge(['role' => $tone === 'success' ? 'status' : 'alert'])->class([

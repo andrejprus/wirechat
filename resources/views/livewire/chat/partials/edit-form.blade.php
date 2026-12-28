@@ -1,4 +1,3 @@
-{{-- The composer while a sent message is being edited. --}}
 <form x-on:submit.prevent="saveEdit()" x-on:keydown.escape="escapeEdit($event)" wire:key="edit-{{ $editingMessageId }}" dusk="edit_message_form"
     class="relative flex w-full flex-col gap-1">
     @if ($conversation->isGroup())

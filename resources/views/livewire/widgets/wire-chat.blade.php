@@ -1,5 +1,3 @@
-
-{{-- The query container: the breakpoints below measure the widget including its border. --}}
 <div class="@container relative h-full" data-wc-widget x-data="wirechatWidgetShell"
     @wc-panel-denied.window="onPanelDenied($event)">
     @include('wirechat::livewire.scripts')
@@ -25,7 +23,6 @@
         x-data="wirechatDropGuard" x-on:dragover="refuse($event)" x-on:drop="refuse($event)"
      class="{{ trim('w-full h-full bg-[var(--wc-light-primary)] dark:bg-[var(--wc-dark-primary)] border border-[var(--wc-light-secondary)] dark:border-[var(--wc-dark-secondary)] flex overflow-hidden rounded-lg '.$this->getUiClass()) }}"
      @if($this->getUiStyles()) style="{{ $this->getUiStyles() }}" @endif>
-      {{-- Container variants: the layout follows the width of the widget, not of the window. --}}
       <div data-wc-chat-list-column :class="chatIsOpen && 'hidden @3xl:grid'" class="relative  w-full h-full  @3xl:w-[360px] @5xl:w-[400px] @7xl:w-[450px] shrink-0 overflow-y-auto  ">
           <livewire:wirechat.chats wire:key="widget-chat-list" :widget="true" :panel="$this->panel" :class="' @3xl:border-r border-zinc-200 dark:border-zinc-700  ' .$this->chatsClass" :styles="$this->chatsStyles" />
       </div>
@@ -59,7 +56,6 @@
                     </div>
                 @endforeach
             </div>
-            {{-- In widget mode, the drawer lives at the shell level so it survives chat component refreshes. --}}
             <livewire:wirechat.chat.drawer :panel="$this->panel" :embedded="true" wire:key="widget-chat-drawer" />
 
             <div

@@ -1,6 +1,4 @@
-{{-- Where the link in the dialog really leads. "link" is the Alpine value of the confirm dialog. --}}
 <div x-show="link" class="mt-3 space-y-3 text-start text-sm" dusk="link-details">
-    {{-- The host the browser connects to is the large one: letters that pass for others stay small above it. --}}
     <div class="text-center">
         <p x-show="link?.unicode" class="text-xs text-zinc-500 dark:text-zinc-400">
             <bdi dir="ltr" x-text="link?.unicode" dusk="link-unicode" class="block text-sm wrap-anywhere"></bdi>

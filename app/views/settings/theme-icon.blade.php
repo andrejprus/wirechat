@@ -1,4 +1,3 @@
-{{-- The coloured icon of a theme choice: a screen, the sun or the moon. --}}
 <span aria-hidden="true" @class([
     'grid size-12 shrink-0 place-items-center rounded-xl',
     'bg-sky-500/15 text-sky-700 dark:text-sky-300' => $mode === 'system',

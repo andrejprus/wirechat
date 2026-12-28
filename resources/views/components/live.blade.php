@@ -1,4 +1,3 @@
-{{-- Listens for changes made by others and asks the component around it to render again. --}}
 @props(['config' => null])
 
 @if ($config)

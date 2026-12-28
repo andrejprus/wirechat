@@ -1,16 +1,9 @@
-{{-- As in Telegram. A voice message: play, waveform, duration, a dot until it was listened to here
-     and a speed chip. A sound file (`name`): play, title and a line to seek in.
-     Every part keeps its place in every state. The message time lies over the end of the bottom row
-     (see `.wc-attachment` in app.scss): it stays outside this ignored element, so that it morphs.
-     `preview` plays the recorder's file, which is not sent yet. --}}
 @props(['src' => null, 'preview' => false, 'name' => null, 'duration' => null, 'label' => null, 'unplayed' => null])
 
 <div x-data="wirechatPlayer" wire:ignore data-wc-media data-duration="{{ $duration }}" data-unplayed="{{ $unplayed }}"
     @if (! $name) x-intersect.once="loadWave()" @endif
     role="group" aria-label="{{ $label ?? $name }}" {{ $attributes->class('wc-audio') }}>
 
-    {{-- Livewire parses a detached response before mounting a row. A literal
-         src there would start a second request for the same file. --}}
     <audio x-ref="media" preload="metadata"
         @if ($preview) x-bind:src="previewUrl" @else data-wc-media-src="{{ $src }}" x-bind:src="$el.dataset.wcMediaSrc" @endif
         x-on:play="onPlay()" x-on:pause="onPause()" x-on:ended="onEnded()" x-on:timeupdate="onTime()" x-on:volumechange="onVolume()"
@@ -34,14 +27,12 @@
                     </div>
                 @else
                     <div class="wc-wave" x-bind:style="progressStyle()">
-                        {{-- Printed here so that nothing pops in; redrawn once the sound is measured. --}}
                         <div x-ref="wave" class="wc-wave-bars" aria-hidden="true">@foreach ($waveform as $height)<span style="height: {{ $height }}%"></span>@endforeach</div>
                         <input type="range" min="0" step="0.1" x-bind:max="length || 1" x-bind:value="time" x-on:input="seek($event)"
                             aria-label="{{ __('wirechat::chat.recording.seek') }}" x-bind:aria-valuetext="timeLabel()">
                     </div>
                 @endif
             </div>
-            {{-- Always shown, also before the first play. --}}
             <span @class(['wc-player-slot', 'wc-player-slot-wide' => $name && $src])>
                 <button type="button" x-on:click="cycleRate()" class="wc-player-rate" dusk="player-rate"
                     aria-label="{{ __('wirechat::media.speed') }}" title="{{ __('wirechat::media.speed') }}"><span x-text="rateLabel()">1x</span></button>

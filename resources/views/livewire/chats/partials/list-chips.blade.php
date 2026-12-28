@@ -1,4 +1,3 @@
-{{-- All chats, or those with the people of one of the viewer's own lists. --}}
 <nav aria-label="{{ __('wirechat::lists.title') }}" dusk="contact-list-chips"
     class="flex shrink-0 items-center gap-1.5 overflow-x-auto border-b border-zinc-100 px-3 py-2 dark:border-zinc-800">
     <x-wirechat::button variant="plain" wire:click="showContactList(null)" aria-pressed="{{ $this->activeContactList() || $this->showingArchive() ? 'false' : 'true' }}"
@@ -9,7 +8,6 @@
         ])>
         {{ __('wirechat::lists.all') }}
     </x-wirechat::button>
-    {{-- A list whose chip is hidden still shows while the chats are filtered by it. --}}
     @foreach ($this->contactListChips() as ['list' => $list, 'onPath' => $onPath])
         <x-wirechat::button variant="plain" wire:key="chip-{{ $list->id }}" wire:click="showContactList({{ $list->id }})" dusk="contact-list-chip-{{ $list->id }}"
             aria-pressed="{{ $onPath ? 'true' : 'false' }}"

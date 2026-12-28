@@ -1,4 +1,3 @@
-{{-- One privacy setting: who is let through, and the exceptions. Takes $setting and $rule. --}}
 <p id="{{ $this->wirechatElementId('settings-'.$setting.'-description') }}" class="px-3 text-[13px] leading-5 text-zinc-600 dark:text-zinc-400">
     {{ __('wirechat::privacy.'.$setting.'.description') }}
 </p>

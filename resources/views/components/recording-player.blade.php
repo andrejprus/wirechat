@@ -6,18 +6,14 @@
     'solid' => false,
 ])
 
-{{-- A voice or video message. The stored duration serves until the file reports its own. --}}
 @if ($attachment->isVoiceMessage())
     <x-wirechat::audio-player :src="$attachment->url" :duration="$attachment->durationSeconds()"
         :unplayed="$incoming ? $attachment->getKey() : null"
         :label="$attachmentLabel" dusk="voice-message" @class(['wc-audio-solid' => $solid]) />
 @else
-    {{-- As in Telegram: a circle that loops without sound while on screen. A tap plays it from
-         the start with sound and a progress ring; another tap goes back to the silent loop. --}}
     <div x-data="wirechatPlayer" wire:ignore data-wc-media data-duration="{{ $attachment->durationSeconds() }}"
         dusk="video-message" role="group" aria-label="{{ $attachmentLabel }}" class="wc-note">
         <div x-show="!failed" class="wc-note-frame" x-intersect.half="loopSilently()" x-intersect:leave="stopLoop()">
-            {{-- The fragment makes the browser show the first frame as the poster. --}}
             <video x-ref="media" data-wc-loop data-wc-media-src="{{ $attachment->url }}#t=0.001" x-bind:src="$el.dataset.wcMediaSrc" preload="metadata" playsinline muted
                 x-on:play="onPlay()" x-on:pause="onPause()" x-on:ended="onNoteEnded()" x-on:timeupdate="onTime()" x-on:volumechange="onVolume()"
                 x-on:loadedmetadata="onMetadata()" x-on:durationchange="onMetadata()" x-on:error="onError()"

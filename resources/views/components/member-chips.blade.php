@@ -1,4 +1,3 @@
-{{-- The people selected so far, each with a button that removes them. --}}
 @props([
     'members',
     'keyPrefix' => 'selected-member-',

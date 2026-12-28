@@ -1,4 +1,3 @@
-{{-- Always there: it holds the dialogs, and the pin question for a chat without pins yet. --}}
 <div data-wc-pins x-data="wirechatPins" data-for-all="{{ $pinState['forAll'] ? '1' : '0' }}"
     data-ask="{{ $conversation->isPrivate() && ! $conversation->isSelf() && $pinState['forAll'] ? '1' : '0' }}"
     x-on:wc-pin="ask($event)" class="relative z-10">
