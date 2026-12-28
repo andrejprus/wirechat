@@ -22,10 +22,13 @@ class Journal
         ?array $before = null,
         ?array $after = null,
         ?string $reason = null,
+        string $result = 'success',
     ): void {
         JournalEntry::query()->create([
             'actor_id' => $actor->getKey(),
             'actor_label' => $this->label($actor),
+            'role' => $actor->adminRole(),
+            'result' => $result,
             'action' => $action,
             'subject_type' => $subject ? Str::snake(class_basename($subject)) : null,
             'subject_id' => $subject?->getKey(),

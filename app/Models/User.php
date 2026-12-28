@@ -196,6 +196,18 @@ class User extends Authenticatable implements MustVerifyEmail, WirechatUser
         return $this->hasVerifiedEmail() && ! $this->isBlocked() && $this->isAdministrator();
     }
 
+    /** Whether the administration lets this account do one kind of thing (see Abilities). */
+    public function canAdminister(string $ability): bool
+    {
+        return $this->mayAdminister();
+    }
+
+    /** What the journal calls the person who acted. */
+    public function adminRole(): ?string
+    {
+        return $this->isAdministrator() ? 'owner' : null;
+    }
+
     /** Listed in ADMIN_EMAILS (config/admin.php). */
     public function isAdministrator(): bool
     {

@@ -5,10 +5,12 @@ namespace App\Livewire\Admin;
 use App\Livewire\Admin\Concerns\AuthorizesAdministrator;
 use App\Livewire\Admin\Concerns\ManagesCases;
 use App\Livewire\Admin\Concerns\PagesResults;
+use App\Livewire\Admin\Concerns\RemovesAccount;
 use App\Livewire\Admin\Concerns\ShowsUserCard;
 use App\Models\User;
 use App\Moderation\Csv;
 use App\Moderation\Restriction;
+use App\Services\Admin\AccountRemoval;
 use App\Services\Admin\UserDirectory;
 use Illuminate\Support\Carbon;
 use Illuminate\View\View;
@@ -19,7 +21,9 @@ use Wirechat\Wirechat\Models\Group;
 
 class Users extends Component
 {
-    use AuthorizesAdministrator, ManagesCases, PagesResults, ShowsUserCard;
+    use AuthorizesAdministrator, ManagesCases, PagesResults, RemovesAccount, ShowsUserCard {
+        RemovesAccount::confirmPassword insteadof ManagesCases;
+    }
 
     #[FlatInput]
     public string $sort = 'newest';
@@ -29,6 +33,16 @@ class Users extends Component
 
     #[FlatInput]
     public int $perPage = 20;
+
+    /** A link from another administration page opens a card at once. */
+    public function mount(): void
+    {
+        $id = filter_var(request()->query('open'), FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+
+        if ($id !== false && User::query()->whereKey($id)->exists()) {
+            $this->open($id);
+        }
+    }
 
     public function updated(string $property): void
     {
@@ -72,6 +86,11 @@ class Users extends Component
         return Restriction::TYPES;
     }
 
+    protected function ability(): string
+    {
+        return 'users.view';
+    }
+
     public function render(UserDirectory $directory): View
     {
         $this->administrator();
@@ -82,6 +101,14 @@ class Users extends Component
             }
 
             $this->managingId = null;
+        }
+
+        if ($this->removingId !== null) {
+            if ($removed = User::query()->find($this->removingId)) {
+                return $this->removalView($removed, app(AccountRemoval::class));
+            }
+
+            $this->removingId = null;
         }
 
         if ($this->cardId !== null) {

@@ -4,6 +4,7 @@
  * Sign-in pages (see AuthServiceProvider).
  */
 
+use App\Http\Controllers\Auth\AccountRequestController;
 use App\Http\Controllers\Auth\LocaleController;
 use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\Auth\ProfilePhotoController;
@@ -33,7 +34,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/account/options/{list}', fn (Request $request, string $list) => response()->json(
         ProfileOptions::list($list, is_string($country = $request->query('country')) ? $country : ''),
     ))->whereIn('list', ProfileOptions::LISTS)->name('account.options');
-    // The time zone that follows from the chosen country and city.
+    // The time zone that follows from the chosen country, city or both.
     Route::get('/account/time-zone', function (Request $request) {
         ['country' => $country, 'city' => $city] = array_map(
             fn (mixed $value): string => is_string($value) ? $value : '',
@@ -47,6 +48,10 @@ Route::middleware('auth')->group(function () {
         ->whereNumber('owner')->where('version', '[a-f0-9]{40}')
         ->middleware('verified')
         ->name('profile.photo');
+
+    // Asking for a copy of one's data, or for the account to be deleted.
+    Route::get('/account/requests', [AccountRequestController::class, 'show'])->middleware('verified')->name('account.requests');
+    Route::post('/account/requests', [AccountRequestController::class, 'store'])->middleware(['verified', 'throttle:6,1'])->name('account.requests.store');
 
     Route::get('/email/verify', [VerificationController::class, 'notice'])->name('verification.notice');
     // Signed without the host: the link is built from APP_URL (AuthServiceProvider).

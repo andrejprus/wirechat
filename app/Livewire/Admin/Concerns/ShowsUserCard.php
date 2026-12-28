@@ -9,6 +9,7 @@ use App\Moderation\Journal;
 use App\Moderation\JournalEntry;
 use App\Moderation\Reasons;
 use App\Moderation\RecipientLocale;
+use App\Moderation\Removal;
 use App\Moderation\Restriction;
 use App\Moderation\Restrictions;
 use App\Moderation\SignIn;
@@ -73,7 +74,7 @@ trait ShowsUserCard
 
     public function saveCard(Journal $journal): void
     {
-        $administrator = $this->administrator();
+        $administrator = $this->administrator('users.edit');
         $user = $this->carded();
         $this->validate([
             'editName' => ['required', 'string', 'max:255'],
@@ -112,7 +113,7 @@ trait ShowsUserCard
     /** For an owner who cannot receive the letter. */
     public function verifyNow(Journal $journal, Restrictions $restrictions): void
     {
-        $administrator = $this->administrator();
+        $administrator = $this->administrator('users.edit');
         $user = $this->carded();
 
         if (! $user->hasVerifiedEmail()) {
@@ -149,7 +150,7 @@ trait ShowsUserCard
 
     private function mail(Journal $journal, string $action, callable $send): void
     {
-        $administrator = $this->administrator();
+        $administrator = $this->administrator('users.edit');
         $user = $this->carded();
         abort_unless(RateLimiter::attempt('admin-mail:'.$user->getKey(), 3, static fn (): bool => true), 429);
 
@@ -206,6 +207,8 @@ trait ShowsUserCard
 
         return view('app::admin.user', [
             'id' => $user->getKey(),
+            'removable' => ! $user->mayAdminister() && ! $user->isAdministrator() && $this->administrator()->canAdminister('users.remove')
+                && ! in_array((int) $user->getKey(), Removal::held('user'), true),
             'email' => $user->email,
             'name' => $user->name,
             'verified' => $user->hasVerifiedEmail(),
@@ -235,7 +238,7 @@ trait ShowsUserCard
             'actions' => JournalEntry::query()->where('subject_type', 'user')->where('subject_id', $user->getKey())->latest('id')->limit(20)->get()
                 ->map(fn (JournalEntry $entry): array => [
                     'time' => $date($entry->created_at),
-                    'action' => __('account::moderation.actions.'.$entry->action),
+                    'action' => JournalEntry::label($entry->action),
                     'actor' => $entry->actor_label,
                     'reason' => $entry->reason_code !== null && Reasons::has($entry->reason_code) ? Reasons::label($entry->reason_code) : null,
                 ])->all(),

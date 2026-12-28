@@ -24,6 +24,11 @@ class SignIns extends Component
         $this->page = 1;
     }
 
+    protected function ability(): string
+    {
+        return 'users.view';
+    }
+
     public function render(): View
     {
         $this->administrator();

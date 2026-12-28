@@ -19,7 +19,7 @@ class Journal extends Component
 {
     use AuthorizesAdministrator, FiltersByDate, PagesResults;
 
-    public const array ACTIONS = ['user_blocked', 'user_unblocked', 'user_restricted', 'user_unrestricted', 'group_deleted', 'group_blocked', 'group_unblocked', 'appeal_decided', 'user_edited', 'user_verified', 'reset_sent', 'verification_sent'];
+    public const array ACTIONS = ['user_blocked', 'user_unblocked', 'user_restricted', 'user_unrestricted', 'group_deleted', 'group_blocked', 'group_unblocked', 'appeal_decided', 'user_edited', 'user_verified', 'reset_sent', 'verification_sent', 'account_deactivate', 'account_anonymise', 'account_delete', 'account_restored', 'account_purged', 'request_answered'];
 
     #[FlatInput]
     public string $action = '';
@@ -44,6 +44,11 @@ class Journal extends Component
                 $this->values($entry->before), $this->values($entry->after), $entry->ip, $entry->device,
             ]),
         );
+    }
+
+    protected function ability(): string
+    {
+        return 'journal.view';
     }
 
     public function render(): View
@@ -87,7 +92,7 @@ class Journal extends Component
 
     private function actionLabel(string $action): string
     {
-        return __('account::moderation.actions.'.$action);
+        return JournalEntry::label($action);
     }
 
     private function reasonLabel(?string $code): ?string

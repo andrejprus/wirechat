@@ -5,6 +5,7 @@ namespace App\Providers\Wirechat;
 use App\Http\Middleware\WelcomeChatMember;
 use App\Models\User;
 use App\Moderation\Enforcement;
+use App\Moderation\Removal;
 use App\Providers\AppServiceProvider;
 use App\Services\Account\ProfileDetails;
 use Illuminate\Database\Eloquent\Builder;
@@ -42,7 +43,7 @@ class ChatPanelProvider extends TestPanelProvider
                     }
                 });
 
-                return $users->get();
+                return $users->whereNotIn('id', Removal::held('user'))->get();
             })
             // A group an administrator closed is not listed: no name, preview or unread count.
             ->modifyConversationsQuery(static fn (Builder $query): Builder => $query

@@ -1,0 +1,287 @@
+<?php
+
+namespace App\Services\Admin;
+
+use App\Models\User;
+use App\Moderation\AccountRequest;
+use App\Moderation\Journal;
+use App\Moderation\RecipientLocale;
+use App\Moderation\Removal;
+use App\Moderation\RemovalNotice;
+use App\Moderation\Restriction;
+use App\Moderation\Restrictions;
+use App\Services\Account\ProfilePhoto;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
+use Wirechat\Wirechat\Enums\ConversationType;
+use Wirechat\Wirechat\Enums\ParticipantRole;
+use Wirechat\Wirechat\Facades\Wirechat;
+use Wirechat\Wirechat\Models\Message;
+use Wirechat\Wirechat\Models\Participant;
+
+/**
+ * Deactivation, anonymisation and deletion of an account. The last two wait in
+ * the bin and can be called off until they are carried out.
+ */
+class AccountRemoval
+{
+    public const array VARIANTS = ['deactivate', 'anonymise', 'delete'];
+
+    public function __construct(private readonly Restrictions $restrictions, private readonly Journal $journal) {}
+
+    /** @return array{chats: int, groups: int, owned: int, messages: int, files: int, bytes: int} */
+    public function preview(User $user): array
+    {
+        $members = $this->memberships($user)->whereNull('exited_at')->with('conversation')->get();
+        $groups = $members->filter(static fn (Participant $member): bool => $member->conversation->type === ConversationType::GROUP);
+        $messages = $this->messages($user);
+        $files = Wirechat::attachmentModelClass()::query()
+            ->where('attachable_type', Wirechat::messageModel()->getMorphClass())
+            ->whereIn('attachable_id', (clone $messages)->select(Wirechat::messageModel()->getQualifiedKeyName()));
+
+        return [
+            'chats' => $members->count() - $groups->count(),
+            'groups' => $groups->count(),
+            'owned' => $groups->filter(static fn (Participant $member): bool => $member->role === ParticipantRole::OWNER)->count(),
+            'messages' => (clone $messages)->count(),
+            'files' => (clone $files)->count(),
+            'bytes' => (int) $files->sum(DB::raw("json_extract(meta, '$.size')")),
+        ];
+    }
+
+    /**
+     * The account is shut at once. Deactivation stays until restored; the other
+     * two are carried out after Removal::DAYS days, or earlier on request.
+     *
+     * @param  array{transfer_to: int|null, delete_messages: bool, delete_files: bool}  $options
+     */
+    public function start(User $administrator, User $user, string $variant, string $reason, ?string $comment, array $options, bool $notify): Removal
+    {
+        abort_unless(in_array($variant, self::VARIANTS, true), 422);
+        abort_if($user->is($administrator) || $user->mayAdminister(), 403);
+        abort_if(Removal::query()->scopes(['open'])->where('kind', 'user')->where('subject_id', $user->getKey())->exists(), 409);
+
+        // Full deletion leaves nothing behind.
+        if ($variant === 'delete') {
+            $options['delete_messages'] = $options['delete_files'] = true;
+        }
+
+        $removal = DB::transaction(function () use ($administrator, $user, $variant, $reason, $comment, $options): Removal {
+            $previous = $user->blockingRestriction();
+            $case = $this->restrictions->restrict($administrator, $user, [
+                'type' => 'permanent', 'reason_code' => $reason, 'comment' => $comment, 'appealable' => false,
+            ]);
+            $removal = Removal::query()->create([
+                'kind' => 'user',
+                'subject_id' => $user->getKey(),
+                'label' => Str::limit($user->name.' <'.$user->email.'>', 500, ''),
+                'variant' => $variant,
+                'reason_code' => $reason,
+                'comment' => $comment,
+                'options' => $options + ['case' => $case->getKey(), 'previous_case' => $previous?->getKey()],
+                'created_by' => $administrator->getKey(),
+                'purge_at' => $variant === 'deactivate' ? null : now()->addDays(Removal::DAYS),
+            ]);
+
+            if ($variant === 'deactivate' && $options['transfer_to'] !== null) {
+                $this->transferGroups($user, $options['transfer_to']);
+            }
+
+            $this->journal->record($administrator, 'account_'.$variant, $user, null, ['removal' => $removal->getKey()], $reason);
+
+            return $removal;
+        });
+
+        if ($notify) {
+            rescue(fn () => $user->notify((new RemovalNotice($removal))->locale(RecipientLocale::of($user))));
+        }
+
+        return $removal;
+    }
+
+    public function restore(User $administrator, Removal $removal): void
+    {
+        abort_unless($removal->kind === 'user' && $removal->restored_at === null && $removal->purged_at === null, 409);
+        $user = User::query()->findOrFail($removal->subject_id);
+
+        DB::transaction(function () use ($administrator, $removal, $user): void {
+            $this->restrictions->lift($administrator, $user, (int) ($removal->options['case'] ?? 0), null);
+
+            // A block that was in force before the removal is in force again.
+            if ($previous = $removal->options['previous_case'] ?? null) {
+                Restriction::query()->whereKey($previous)
+                    ->where(static fn (Builder $ends) => $ends->whereNull('ends_at')->orWhere('ends_at', '>', now()))
+                    ->update(['lifted_at' => null, 'lifted_by' => null, 'lift_reason' => null]);
+            }
+
+            $removal->update(['restored_at' => now(), 'restored_by' => $administrator->getKey()]);
+            $this->journal->record($administrator, 'account_restored', $user, null, ['removal' => $removal->getKey()]);
+        });
+    }
+
+    /** Irreversible. Only what is in the bin and marked for it can get here. */
+    public function purge(Removal $removal, ?User $administrator = null): void
+    {
+        if ($removal->kind !== 'user' || $removal->variant === 'deactivate' || $removal->restored_at !== null || $removal->purged_at !== null) {
+            return;
+        }
+
+        $user = User::query()->find($removal->subject_id);
+        $options = $removal->options ?? [];
+
+        // An administrator's account is never removed, however it got into the bin.
+        abort_if($user?->isAdministrator() === true, 403);
+
+        DB::transaction(function () use ($removal, $administrator, $user, $options): void {
+            if ($user !== null) {
+                $this->transferGroups($user, $options['transfer_to'] ?? null);
+                $this->removeMessages($user, (bool) ($options['delete_messages'] ?? false), (bool) ($options['delete_files'] ?? false));
+                $this->forgetPersonalData($user);
+                $removal->variant === 'delete' ? $this->delete($user) : $this->anonymise($user);
+            }
+
+            $removal->update(['purged_at' => now(), 'purged_by' => $administrator?->getKey(), 'label' => '#'.$removal->subject_id]);
+
+            if ($administrator !== null) {
+                $this->journal->record($administrator, 'account_purged', null, null, ['account' => $removal->subject_id, 'variant' => $removal->variant]);
+            }
+        });
+    }
+
+    /** @return Builder<Participant> Every membership, ended ones included. */
+    private function memberships(User $user): Builder
+    {
+        return Wirechat::participantModelClass()::query()->withoutGlobalScopes()
+            ->where('participantable_type', $user->getMorphClass())->where('participantable_id', $user->getKey());
+    }
+
+    /** @return Builder<Message> */
+    private function messages(User $user): Builder
+    {
+        return Wirechat::messageModelClass()::query()->withoutGlobalScopes()
+            ->whereIn('participant_id', $this->memberships($user)->select('id'));
+    }
+
+    /** To the chosen account, else to the longest serving administrator or member. */
+    private function transferGroups(User $user, ?int $to): void
+    {
+        $successor = $to === null ? null : User::query()->find($to);
+        $owned = $this->memberships($user)->where('role', ParticipantRole::OWNER)->with('conversation.group')->get();
+
+        foreach ($owned as $membership) {
+            if ($membership->conversation->type !== ConversationType::GROUP) {
+                continue;
+            }
+
+            $others = static fn () => Wirechat::participantModelClass()::query()
+                ->where('conversation_id', $membership->conversation_id)->whereKeyNot($membership->getKey())->oldest('id');
+            $heir = null;
+
+            if ($successor !== null && ! $successor->is($user)) {
+                $heir = Wirechat::participantModelClass()::query()->withoutGlobalScopes()
+                    ->where('conversation_id', $membership->conversation_id)
+                    ->where('participantable_type', $successor->getMorphClass())->where('participantable_id', $successor->getKey())
+                    ->first();
+
+                if ($heir === null) {
+                    $heir = $membership->conversation->participants()->create([
+                        'participantable_id' => $successor->getKey(),
+                        'participantable_type' => $successor->getMorphClass(),
+                        'role' => ParticipantRole::PARTICIPANT,
+                    ]);
+                } else {
+                    $heir->actions()->membershipEnding()->delete();
+                    $heir->forceFill(['exited_at' => null]);
+                }
+            }
+
+            $heir ??= $others()->where('role', ParticipantRole::ADMIN)->first() ?? $others()->first();
+
+            if ($heir !== null) {
+                $membership->forceFill(['role' => ParticipantRole::PARTICIPANT])->save();
+                $heir->forceFill(['role' => ParticipantRole::OWNER])->save();
+            }
+        }
+    }
+
+    private function removeMessages(User $user, bool $messages, bool $files): void
+    {
+        if (! $messages && ! $files) {
+            return;
+        }
+
+        // A message goes with its files: one without the other cannot be shown.
+        $this->messages($user)->when(! $messages, static fn (Builder $query) => $query->whereHas('attachment'))
+            ->lazyById(200)->each(static fn ($message) => $message->forceDelete());
+    }
+
+    private function forgetPersonalData(User $user): void
+    {
+        $id = $user->getKey();
+        $type = $user->getMorphClass();
+        $connection = $user->getConnection();
+        $delete = static function (string $table, string $column, ?string $typeColumn = null) use ($connection, $id, $type): void {
+            if (Schema::hasTable($table)) {
+                $connection->table($table)->where($column, $id)->when($typeColumn, static fn ($query) => $query->where($typeColumn, $type))->delete();
+            }
+        };
+
+        foreach (['presences', 'privacy_rules', 'privacy_exceptions', 'settings'] as $table) {
+            $delete(Wirechat::formatTableName($table), 'owner_id', 'owner_type');
+        }
+
+        foreach (['presence_exceptions', 'privacy_exceptions'] as $table) {
+            $delete(Wirechat::formatTableName($table), 'peer_id', 'peer_type');
+        }
+
+        $delete(Wirechat::formatTableName('message_requests'), 'sender_id', 'sender_type');
+        $delete(Wirechat::formatTableName('message_requests'), 'recipient_id', 'recipient_type');
+        $delete(Wirechat::formatTableName('join_requests'), 'requester_id', 'requester_type');
+
+        $connection->table(Wirechat::formatTableName('invites'))->where('created_by_id', $id)->where('created_by_type', $type)
+            ->whereNull('revoked_at')->update(['revoked_at' => now()]);
+
+        foreach (['sign_ins', 'admin_notes', 'sessions', 'user_sessions', 'two_factor', 'role_user'] as $table) {
+            $delete($table, 'user_id');
+        }
+
+        $connection->table('password_reset_tokens')->where('email', $user->email)->delete();
+        AccountRequest::query()->where('user_id', $id)->where('status', 'new')->update(['status' => 'done', 'handled_at' => now()]);
+
+        if ($path = ProfilePhoto::path($user)) {
+            $connection->afterCommit(static fn () => ProfilePhoto::delete($path));
+        }
+
+        $user->profile()->first()?->delete();
+    }
+
+    /** The row stays, so that messages keep an author. */
+    private function anonymise(User $user): void
+    {
+        $user->forceFill([
+            'name' => __('account::removal.deleted_name', locale: 'en'),
+            'email' => 'deleted-'.$user->getKey().'@deleted.invalid',
+            'password' => Str::random(60),
+            'remember_token' => Str::random(60),
+            'email_verified_at' => null,
+            'avatar_url' => null,
+            'last_locale' => null,
+        ])->save();
+    }
+
+    private function delete(User $user): void
+    {
+        foreach ($this->memberships($user)->with('conversation')->get() as $membership) {
+            // A private chat has no meaning with one side missing.
+            if ($membership->conversation->type === ConversationType::GROUP) {
+                $membership->forceDelete();
+            } else {
+                $membership->conversation->delete();
+            }
+        }
+
+        $user->delete();
+    }
+}

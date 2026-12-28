@@ -47,7 +47,7 @@ class Groups extends Component
 
     public function delete(mixed $id, GroupRemoval $removal): void
     {
-        $removal->delete($this->administrator(), $this->group($this->recordId($id)));
+        $removal->delete($this->administrator('groups.remove'), $this->group($this->recordId($id)));
 
         $this->groupId = null;
         $this->deleted = true;
@@ -61,6 +61,11 @@ class Groups extends Component
     protected function caseTypes(): array
     {
         return Restriction::GROUP_TYPES;
+    }
+
+    protected function ability(): string
+    {
+        return 'groups.view';
     }
 
     public function render(): View

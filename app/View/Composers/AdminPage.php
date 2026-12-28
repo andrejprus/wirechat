@@ -15,7 +15,9 @@ class AdminPage
         'users' => 'account::admin.nav.users',
         'groups' => 'account::admin.nav.groups',
         'journal' => 'account::moderation.nav.journal',
-        'sign-ins' => 'account::moderation.nav.signins', 'appeals' => 'account::moderation.nav.appeals',
+        'sign-ins' => 'account::moderation.nav.signins',
+        'appeals' => 'account::moderation.nav.appeals',
+        'bin' => 'account::removal.nav',
     ];
 
     public function compose(View $view): void

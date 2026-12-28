@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Livewire\Admin\Appeals;
+use App\Livewire\Admin\Bin;
 use App\Livewire\Admin\Groups;
 use App\Livewire\Admin\Journal;
 use App\Livewire\Admin\SignIns;
@@ -11,6 +12,7 @@ use App\Livewire\Admin\Users;
 use App\Models\User;
 use App\Moderation\Restrictions;
 use App\Moderation\SignInRecorder;
+use App\Services\Admin\Settings;
 use App\View\Composers\AdminPage;
 use App\View\Composers\RulesPage;
 use Illuminate\Auth\Events\Failed;
@@ -29,7 +31,9 @@ class AdminServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->app->register(ModerationServiceProvider::class);
+        $this->app->scoped(Settings::class);
         Livewire::component('app.admin.appeals', Appeals::class);
+        Livewire::component('app.admin.bin', Bin::class);
         Livewire::component('app.admin.statistics', Statistics::class);
         Livewire::component('app.admin.users', Users::class);
         Livewire::component('app.admin.groups', Groups::class);

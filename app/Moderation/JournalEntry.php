@@ -4,6 +4,7 @@ namespace App\Moderation;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Lang;
 use LogicException;
 
 /**
@@ -21,6 +22,8 @@ use LogicException;
  * @property array<string, mixed>|null $after
  * @property string|null $ip
  * @property string|null $device
+ * @property string|null $role
+ * @property string $result
  * @property Carbon $created_at
  */
 class JournalEntry extends Model
@@ -35,6 +38,14 @@ class JournalEntry extends Model
 
     #[\Override]
     protected $casts = ['before' => 'array', 'after' => 'array'];
+
+    /** The name of an action in the viewer's language. */
+    public static function label(string $action): string
+    {
+        return Lang::has('account::journal.actions.'.$action)
+            ? __('account::journal.actions.'.$action)
+            : __('account::moderation.actions.'.$action);
+    }
 
     #[\Override]
     protected static function booted(): void

@@ -15,11 +15,16 @@ trait AuthorizesAdministrator
         $this->administrator();
     }
 
-    protected function administrator(): User
+    /** The right the page needs (see Abilities). */
+    abstract protected function ability(): string;
+
+    /** The viewer, who must hold the page's right, and the one of the action when it has its own. */
+    protected function administrator(?string $ability = null): User
     {
         $user = auth()->user();
 
-        abort_unless($user instanceof User && $user->mayAdminister(), 403);
+        abort_unless($user instanceof User && $user->canAdminister($this->ability())
+            && ($ability === null || $user->canAdminister($ability)), 403);
 
         return $user;
     }

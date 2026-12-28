@@ -1,6 +1,10 @@
 <?php
 
+use App\Moderation\Removal;
+use App\Services\Admin\AccountRemoval;
 use Database\Seeders\Demo\Commands;
+use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Schedule;
 
 /*
 |--------------------------------------------------------------------------
@@ -12,6 +16,18 @@ use Database\Seeders\Demo\Commands;
 | simple approach to interacting with each command's IO methods.
 |
 */
+
+// Carries out what an administrator put in the bin, once its days are over. Nothing else.
+Artisan::command('admin:purge-bin', function (AccountRemoval $accounts): void {
+    if (! Removal::available()) {
+        return;
+    }
+
+    Removal::query()->scopes(['open'])->whereNotNull('purge_at')->where('purge_at', '<=', now())->get()
+        ->each(static fn (Removal $removal) => $accounts->purge($removal));
+})->purpose('Purge what has been in the bin long enough');
+
+Schedule::command('admin:purge-bin')->hourly()->withoutOverlapping();
 
 if (class_exists(Commands::class)) {
     Commands::register();

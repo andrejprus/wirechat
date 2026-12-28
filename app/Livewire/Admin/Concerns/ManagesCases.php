@@ -11,8 +11,6 @@ use App\Moderation\Restrictions;
 use App\Moderation\SignIn;
 use App\Moderation\ViewerZone;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
@@ -24,7 +22,7 @@ use Wirechat\Wirechat\Models\Group;
 /** The form and history of the cases of one account or group. */
 trait ManagesCases
 {
-    use WithFileUploads;
+    use ConfirmsPassword, WithFileUploads;
 
     private const array DURATIONS = ['1h' => 1, '1d' => 24, '3d' => 72, '7d' => 168, '30d' => 720, '90d' => 2160, '1y' => 8760, 'date' => null];
 
@@ -154,9 +152,9 @@ trait ManagesCases
 
     public function restrict(Restrictions $restrictions): void
     {
-        $administrator = $this->administrator();
         $subject = $this->caseSubject((int) $this->managingId);
         abort_if($subject === null, 404);
+        $administrator = $this->administrator($subject instanceof User ? 'users.restrict' : 'groups.manage');
         $timed = in_array($this->type, Restriction::TIMED, true);
 
         $this->validate([
@@ -175,7 +173,7 @@ trait ManagesCases
             'evidence' => ['nullable', 'file', 'max:10240', 'mimes:jpg,jpeg,png,webp,gif,pdf,txt'],
             'password' => ['required', 'string'],
         ]);
-        $this->confirmPassword($administrator);
+        $this->confirmPassword($administrator, $this->password, 'password', 'user_blocked');
 
         $zone = ViewerZone::of($administrator);
         $day = static fn (string $value): Carbon => Carbon::parse($value, $zone);
@@ -210,10 +208,10 @@ trait ManagesCases
 
     public function lift(Restrictions $restrictions, mixed $case): void
     {
-        $administrator = $this->administrator();
         $this->validate(['liftReason' => ['required', 'string', 'max:500']]);
         $subject = $this->caseSubject((int) $this->managingId);
         abort_if($subject === null, 404);
+        $administrator = $this->administrator($subject instanceof User ? 'users.restrict' : 'groups.manage');
 
         $restrictions->lift($administrator, $subject, (int) $this->recordId($case), trim($this->liftReason));
         $this->resetForm();
@@ -244,19 +242,6 @@ trait ManagesCases
     private function lastAddress(User $user): ?string
     {
         return SignIn::query()->where('user_id', $user->getKey())->where('succeeded', true)->latest('id')->value('ip');
-    }
-
-    private function confirmPassword(User $administrator): void
-    {
-        $key = 'admin-password:'.$administrator->getKey();
-
-        if (RateLimiter::tooManyAttempts($key, 5) || ! Hash::check($this->password, $administrator->getAuthPassword())) {
-            RateLimiter::hit($key);
-
-            throw ValidationException::withMessages(['password' => __('account::restrictions.wrong_password')]);
-        }
-
-        RateLimiter::clear($key);
     }
 
     private function resetForm(): void

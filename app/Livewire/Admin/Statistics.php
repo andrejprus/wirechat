@@ -11,6 +11,11 @@ class Statistics extends Component
 {
     use AuthorizesAdministrator;
 
+    protected function ability(): string
+    {
+        return 'statistics.view';
+    }
+
     public function render(SiteStatistics $statistics): View
     {
         $tiles = [];

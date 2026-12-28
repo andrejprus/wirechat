@@ -6,6 +6,9 @@
             <p class="text-zinc-500 dark:text-zinc-400">ID {{ $id }} · {{ $email }}</p>
         </div>
         <x-wirechat::button size="sm" wire:click="manage({{ $id }})">{{ __('account::restrictions.manage') }}</x-wirechat::button>
+        @if ($removable)
+            <x-wirechat::button size="sm" class="!text-red-700 dark:!text-red-400" wire:click="startRemoval({{ $id }})">{{ __('account::removal.title') }}</x-wirechat::button>
+        @endif
     </div>
 
     @if ($this->done)

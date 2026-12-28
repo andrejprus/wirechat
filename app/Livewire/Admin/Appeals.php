@@ -76,6 +76,11 @@ class Appeals extends Component
         $this->reset('openId', 'answer', 'newEnd');
     }
 
+    protected function ability(): string
+    {
+        return 'appeals.handle';
+    }
+
     public function render(): View
     {
         $administrator = $this->administrator();

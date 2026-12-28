@@ -4,8 +4,10 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Middleware\SetLocale;
 use App\Models\User;
+use App\Moderation\AccountRequest;
 use App\Moderation\Appeal;
 use App\Moderation\RecipientLocale;
+use App\Moderation\Removal;
 use App\Moderation\Restriction;
 use App\Moderation\ViewerZone;
 use Illuminate\Database\Eloquent\Collection;
@@ -97,6 +99,11 @@ class RestrictionController
     {
         $user = $this->person($request);
         abort_if($user === null, 403);
+
+        // Every copy taken is on record beside the requests to delete.
+        if (Removal::available()) {
+            AccountRequest::query()->create(['user_id' => $user->getKey(), 'type' => 'export', 'status' => 'done', 'due_at' => now(), 'handled_at' => now()]);
+        }
 
         return response()->streamDownload(static function () use ($user): void {
             $data = [
