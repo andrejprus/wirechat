@@ -28,7 +28,7 @@ final class UserProfile extends Model
     /**
      * The same fields one by one, for the info panel.
      *
-     * @return list<array{label: string, value: string}>
+     * @return list<array{label: string, value: string, icon?: string}>
      */
     public function details(): array
     {
@@ -41,7 +41,8 @@ final class UserProfile extends Model
         ];
 
         foreach (array_filter($values) as $field => $value) {
-            $details[] = ['label' => __('account::profile.'.$field), 'value' => $value];
+            $details[] = ['label' => __('account::profile.'.$field), 'value' => $value]
+                + ($field === 'city' ? ['icon' => 'map-pin'] : []);
         }
 
         return $details;

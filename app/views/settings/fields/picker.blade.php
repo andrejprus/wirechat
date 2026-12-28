@@ -23,9 +23,13 @@
             <span class="app-flag shrink-0 ps-1 text-xl leading-none" aria-hidden="true" translate="no" dusk="picker-flag"
                 x-show="flag" x-text="flag" @if ($field['picker']['flag'] === '') x-cloak @endif>{{ $field['picker']['flag'] }}</span>
         @endif
+        @if ($field['name'] === 'city')
+            <x-wirechat::icons.map-pin class="ms-1 size-5 shrink-0" dusk="picker-pin"
+                x-show="value" :x-cloak="$field['picker']['label'] === ''" />
+        @endif
         @if ($field['picker']['iconPrefix'])
             @include('app::settings.occupation-icons', ['prefix' => $field['picker']['iconPrefix']])
-            <x-wirechat::icons.sprite x-show="icon" :x-cloak="$field['picker']['icon'] === ''" class="ms-1 size-5 shrink-0 text-zinc-500 dark:text-zinc-400" aria-hidden="true" dusk="picker-icon">
+            <x-wirechat::icons.sprite x-show="icon" :x-cloak="$field['picker']['icon'] === ''" class="ms-1 size-5 shrink-0 [--wc-tone:0.55] dark:[--wc-tone:0.77]" aria-hidden="true" dusk="picker-icon">
                 <use @if ($field['picker']['icon'] !== '') href="#{{ $field['picker']['iconPrefix'] }}{{ $field['picker']['icon'] }}" @endif x-bind:href="iconHref(icon)" />
             </x-wirechat::icons.sprite>
         @endif
@@ -44,7 +48,7 @@
         @endunless
     </div>
     <ul x-ref="list" x-show="open" x-cloak id="{{ $field['id'] }}-list" role="listbox" aria-label="{{ $field['label'] }}" tabindex="-1"
-        class="wc-gradient-surface mt-1 max-h-60 overflow-y-auto overscroll-contain rounded-xl border border-zinc-200 bg-white p-1 dark:border-zinc-700 dark:bg-zinc-900">
+        class="wc-gradient-surface mt-1 {{ $field['picker']['iconPrefix'] ? 'max-h-[min(28rem,55dvh)]' : 'max-h-60' }} overflow-y-auto overscroll-contain rounded-xl border border-zinc-200 bg-white p-1 dark:border-zinc-700 dark:bg-zinc-900">
         <template x-for="(option, index) in shown" x-bind:key="option.value">
             <li role="presentation">
                 <p x-show="heading(index)" x-text="option.group" aria-hidden="true" class="px-2 pt-2 pb-1 text-xs font-semibold text-zinc-500"></p>
@@ -58,10 +62,13 @@
                         <span class="app-emoji w-6 shrink-0 text-center text-lg leading-none" aria-hidden="true" translate="no" x-text="option.emoji"></span>
                     </template>
                     <template x-if="option.icon">
-                        <x-wirechat::icons.sprite class="size-5 shrink-0 text-zinc-500 dark:text-zinc-400" aria-hidden="true">
+                        <x-wirechat::icons.sprite class="size-5 shrink-0 [--wc-tone:0.55] dark:[--wc-tone:0.77]" aria-hidden="true">
                             <use x-bind:href="iconHref(option.icon)" />
                         </x-wirechat::icons.sprite>
                     </template>
+                    @if ($field['name'] === 'city')
+                        <x-wirechat::icons.map-pin class="size-5 shrink-0" />
+                    @endif
                     <span class="min-w-0" x-text="option.label"></span>
                 </div>
             </li>

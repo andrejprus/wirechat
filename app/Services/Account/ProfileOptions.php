@@ -25,6 +25,11 @@ final class ProfileOptions
         'accountant', 'architect', 'artist', 'builder', 'chef', 'consultant', 'designer', 'developer', 'doctor', 'driver',
         'electrician', 'engineer', 'entrepreneur', 'farmer', 'journalist', 'lawyer', 'manager', 'marketing', 'nurse',
         'photographer', 'salesperson', 'student', 'teacher', 'translator',
+        'actor', 'administrator', 'analyst', 'athlete', 'baker', 'barista', 'blogger', 'carpenter', 'cashier', 'cleaner',
+        'coach', 'courier', 'dentist', 'economist', 'firefighter', 'florist', 'flight-attendant', 'freelancer', 'gardener',
+        'hairdresser', 'jeweller', 'librarian', 'mechanic', 'musician', 'pharmacist', 'pilot', 'plumber', 'police-officer',
+        'psychologist', 'estate-agent', 'retired', 'sailor', 'scientist', 'security-guard', 'tailor', 'veterinarian',
+        'videographer', 'waiter', 'welder', 'writer',
     ];
 
     /** @return list<array{value: string, label: string, note?: string, group?: string, flag?: string, icon?: string, emoji?: string}> */
@@ -97,14 +102,18 @@ final class ProfileOptions
         return 'other';
     }
 
-    /** @return list<array{value: string, label: string, icon: string}> */
+    /** In the alphabet of the reader. @return list<array{value: string, label: string, icon: string}> */
     private static function occupations(): array
     {
-        return array_map(
+        $occupations = array_map(
             fn (array $option, int $index): array => [...$option, 'icon' => self::OCCUPATION_ICONS[$index] ?? 'other'],
             $options = self::plain(self::words('occupations')),
             array_keys($options),
         );
+        $collator = new \Collator(app()->getLocale());
+        usort($occupations, fn (array $a, array $b): int => (int) $collator->compare($a['label'], $b['label']));
+
+        return $occupations;
     }
 
     private static function zone(string $zone): string
