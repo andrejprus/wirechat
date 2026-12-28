@@ -25,7 +25,10 @@
                 <span class="line-clamp-4 whitespace-pre-wrap wrap-anywhere"><span aria-hidden="true" class="me-1 font-serif text-base leading-none text-primary-600 dark:text-primary-400">&ldquo;</span>{{ $quote['text'] }}</span>
             </x-wirechat::button>
         @elseif (isset($replyPhotos[$parent->id]))
-            <x-wirechat::button variant="plain" data-wc-view="{{ $parent->attachment->getKey() }}" aria-label="{{ $parent->attachment->isVideo() ? __('wirechat::media.open_video') : __('wirechat::media.open_photo') }}"
+            {{-- The gallery holds no recordings, so a quoted video message leads to its original instead. --}}
+            <x-wirechat::button variant="plain" :data-wc-view="$parent->attachment->isVideoMessage() ? false : $parent->attachment->getKey()"
+                :wire:click="$parent->attachment->isVideoMessage() ? 'jumpToMessage('.(int) $parent->id.')' : false"
+                aria-label="{{ $parent->attachment->isVideoMessage() ? __('wirechat::media.show_original') : ($parent->attachment->isVideo() ? __('wirechat::media.open_video') : __('wirechat::media.open_photo')) }}"
                 class="relative block cursor-pointer overflow-hidden rounded-lg focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-500">
                 @if ($parent->attachment->isVideo())
                     <video dusk="reply-video-quote" width="128" height="128"
