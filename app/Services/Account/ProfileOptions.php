@@ -56,6 +56,33 @@ final class ProfileOptions
         };
     }
 
+    /**
+     * The time zone of a city, else of its country: of the capital where there
+     * are several. Empty without a country. Data of GeoNames, see app/data.
+     */
+    public static function zoneFor(string $country, string $city = ''): string
+    {
+        $data = (array) json_decode((string) file_get_contents(dirname(__DIR__, 2).'/data/timezones.json'), true);
+        $zones = (array) ($data['cities'][$country] ?? []);
+        $city = trim((string) preg_replace('/\s+/u', ' ', $city));
+        foreach ($zones as $zone => $names) {
+            if (in_array($city, $names, true)) {
+                return $zone;
+            }
+        }
+        // Typed by hand: case and marks do not count, unless it is a listed name.
+        if ($zones !== [] && $city !== '' && ! in_array($city, self::cities($country), true)) {
+            $typed = self::folded($city);
+            foreach ($zones as $zone => $names) {
+                if (in_array($typed, array_map(self::folded(...), $names), true)) {
+                    return $zone;
+                }
+            }
+        }
+
+        return (string) ($data['countries'][$country] ?? '');
+    }
+
     public static function country(string $code): string
     {
         if (! preg_match('/\A[A-Z]{2}\z/', $code)) {
@@ -114,6 +141,11 @@ final class ProfileOptions
         usort($occupations, fn (array $a, array $b): int => (int) $collator->compare($a['label'], $b['label']));
 
         return $occupations;
+    }
+
+    private static function folded(string $text): string
+    {
+        return (string) transliterator_transliterate('NFD; [:Nonspacing Mark:] Remove; Lower', $text);
     }
 
     private static function zone(string $zone): string

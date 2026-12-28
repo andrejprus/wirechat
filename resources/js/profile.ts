@@ -1,10 +1,12 @@
 import { showLanguage } from './language-picker';
 import { appPicker } from './picker';
 import { component, register } from './wirechat/alpine';
+import { getJson } from './wirechat/request';
 import { escapeSelect } from './wirechat/settings';
 
 interface Profile {
     save(photo: string | null): Promise<void>;
+    details: Record<string, string | null>;
 }
 
 interface PhotoRefs {
@@ -22,6 +24,8 @@ const directions: Record<string, [number, number]> = {
 function WirechatProfileEditor() {
     let image: HTMLImageElement | null = null;
     let pointer: { id: number; x: number; y: number } | null = null;
+    let lookups = 0;
+    let lookup: Promise<void> | null = null;
 
     return component<Profile, { $refs: PhotoRefs }>()({
         editing: false,
@@ -144,10 +148,29 @@ function WirechatProfileEditor() {
             this.$nextTick(() => (remove ? this.$refs.undo : this.$refs.choose ?? this.$refs.remove)?.focus());
         },
 
+        /** The time zone follows a country or city that the reader chose. */
+        followPlace() {
+            const run = ++lookups;
+            const chosen = this.$wire.details.timezone;
+            const url = new URL(this.$root.dataset.zoneUrl!, window.location.href);
+            url.searchParams.set('country', this.$wire.details.country_code ?? '');
+            url.searchParams.set('city', this.$wire.details.city ?? '');
+
+            lookup = getJson<{ value: string; label: string }>(url, AbortSignal.timeout(5000)).then((zone) => {
+                // A newer place, or a time zone chosen meanwhile, wins.
+                if (run !== lookups || !zone.value || this.$wire.details.timezone !== chosen) return;
+                this.$root.querySelector('[data-wc-field="timezone"] [x-data]')
+                    ?.dispatchEvent(new CustomEvent('zone-found', { detail: zone }));
+            }).catch(() => {
+                // The time zone stays as it is and can be chosen by hand.
+            });
+        },
+
         async saveProfile() {
             if (this.busy || this.saving || this.invalid) return;
             this.saving = true;
             try {
+                await lookup;
                 const photo = this.editing ? this.$refs.crop.toDataURL('image/jpeg', 0.92)
                     : (this.removing ? 'remove' : null);
                 await this.$wire.save(photo);

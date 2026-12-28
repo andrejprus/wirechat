@@ -7,7 +7,7 @@
     @if ($field['picker']['iconPrefix'])
         data-icons="{{ $field['picker']['iconPrefix'] }}" data-value="{{ $field['picker']['value'] }}" data-icon="{{ $field['picker']['icon'] }}"
     @endif
-    x-effect="read($wire.details[$el.dataset.field.slice(8)])" x-on:focusout="leave($event)" dusk="picker-{{ $field['name'] }}">
+    x-effect="read($wire.details[$el.dataset.field.slice(8)])" x-on:focusout="leave($event)" x-on:zone-found="fill($event.detail)" dusk="picker-{{ $field['name'] }}">
     <div class="app-field flex min-h-11.5 flex-wrap items-center gap-1.5 px-2 py-1 {{ $field['picker']['multi'] ? '' : 'pointer-coarse:py-0' }}">
         @if ($field['picker']['multi'])
             <template x-for="tag in tags" x-bind:key="tag">

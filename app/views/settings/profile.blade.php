@@ -6,7 +6,8 @@
     <x-wirechat::settings-header :title="__('wirechat::chats.settings.edit_profile')" :title-id="'wc-title-'.$this->getId()"
         dusk="settings-profile-heading" />
 
-    <form x-data="WirechatProfileEditor()" x-on:submit.prevent="saveProfile()" data-wc-settings-form tabindex="-1"
+    <form x-data="WirechatProfileEditor()" x-on:submit.prevent="saveProfile()" x-on:place-chosen="followPlace()" data-wc-settings-form tabindex="-1"
+        data-zone-url="{{ route('account.zone') }}"
         x-bind:aria-busy="busy || saving ? 'true' : 'false'"
         class="flex min-h-0 flex-1 flex-col" novalidate>
         <div class="wc-settings-body flex-[0_1_auto] space-y-4 pb-3">

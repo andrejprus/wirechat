@@ -58,6 +58,8 @@ export function appPicker() {
     let loaded = '';
     // The list is read many times while it is drawn. It is filtered once.
     let found: { key: string; options: Option[] } | null = null;
+    // The country or city the form last knew of.
+    let settled = '';
 
     return component<Wire, { $refs: Refs }>()({
         value: '',
@@ -164,7 +166,7 @@ export function appPicker() {
             const next = value ?? '';
             if (next === this.value) return;
             const first = this.value === '' && this.$refs.input.value !== '';
-            this.value = next;
+            this.value = settled = next;
             // The label printed by the server stands until the reader changes it.
             if (!this.multi && !first) this.$refs.input.value = this.labelOf(next);
         },
@@ -176,6 +178,19 @@ export function appPicker() {
         write(value: string) {
             this.value = value;
             this.$wire.$set(this.$root.dataset.field!, value, false);
+        },
+
+        /** Tells the form that the reader chose another country or city. */
+        settle() {
+            if (!['country_code', 'city'].includes(this.field) || this.value === settled) return;
+            settled = this.value;
+            this.$dispatch('place-chosen', {});
+        },
+
+        /** A time zone that the form found for the place. */
+        fill({ value, label }: Option) {
+            this.write(value);
+            this.$refs.input.value = label;
         },
 
         async load() {
@@ -231,6 +246,7 @@ export function appPicker() {
             this.active = -1;
             // A field without free text never keeps a half typed query.
             if (!this.multi && !this.free) this.$refs.input.value = this.value ? (options ? this.labelOf(this.value) : this.$refs.input.value) : '';
+            this.settle();
         },
 
         typed() {
@@ -271,6 +287,7 @@ export function appPicker() {
         clear() {
             this.write('');
             this.$refs.input.value = this.query = '';
+            this.settle();
             this.$refs.input.focus();
         },
 
@@ -315,6 +332,8 @@ export function appPicker() {
         },
 
         leave(event: FocusEvent) {
+            // Also on the way to the clear button: the text of the field is complete.
+            this.settle();
             if (event.relatedTarget instanceof Node && this.$root.contains(event.relatedTarget)) return;
             if (this.multi && this.$refs.input.value.trim()) this.add(this.$refs.input.value);
             this.hide();

@@ -1,2 +1,5 @@
 City names: GeoNames (https://www.geonames.org), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).
 Cities above 15,000 people; Lithuania from 500 people and its municipal centres.
+app/data/timezones.json: the time zones of the countries and of these cities, from the
+timezone column of the GeoNames cities15000 dump: per country that of the capital (else of
+the largest city), and by name the cities that differ from it.
