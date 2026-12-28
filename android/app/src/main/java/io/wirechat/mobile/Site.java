@@ -44,9 +44,12 @@ import javax.net.ssl.SSLSocketFactory;
 final class Site implements Closeable {
     static final class Response {
         final int code;
+        /** What the account chose, empty for nothing; null when the answer does not say. */
+        final String language;
         final byte[] body;
 
-        Response(int code, byte[] body) {
+        Response(int code, byte[] body, String language) {
+            this.language = language;
             this.code = code;
             this.body = body;
         }
@@ -192,7 +195,7 @@ final class Site implements Closeable {
                     body = read(input);
                 }
             }
-            return new Response(code, body);
+            return new Response(code, body, connection.getHeaderField("X-Wirechat-Language"));
         } catch (IOException lost) {
             forget();
             throw lost;

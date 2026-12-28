@@ -17,6 +17,7 @@ import android.os.Bundle;
 import android.provider.Settings;
 import android.view.KeyEvent;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.WindowInsets;
 import android.view.WindowManager;
 import android.view.inputmethod.EditorInfo;
@@ -75,6 +76,13 @@ public final class MainActivity extends Activity {
     /** The load that waits for the lock to open, by its generation. */
     private int held = -1;
     private final Runnable timeout = () -> showSetup(R.string.error_connect);
+    /** What this screen was built with. */
+    private String language;
+    private String languageChoice;
+
+    @Override protected void attachBaseContext(Context base) {
+        super.attachBaseContext(Language.wrap(base));
+    }
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
@@ -82,6 +90,9 @@ public final class MainActivity extends Activity {
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
         setContentView(R.layout.main);
         preferences = getSharedPreferences("wirechat", MODE_PRIVATE);
+        language = Language.current(this);
+        languageChoice = Language.choice(this);
+        Shortcuts.publish(getApplicationContext());
         browser = findViewById(R.id.browser);
         strip = findViewById(R.id.loading_strip);
         setup = findViewById(R.id.setup);
@@ -122,6 +133,13 @@ public final class MainActivity extends Activity {
         // A fresh GET of the site, never a resubmission of the request that failed.
         findViewById(R.id.retry).setOnClickListener(v -> connect());
         findViewById(R.id.change_server).setOnClickListener(v -> showSetup(0));
+        // Neighbouring phones need no server: offered wherever the server does not answer.
+        for (int id : new int[]{R.id.nearby_from_setup, R.id.nearby_from_error}) {
+            findViewById(id).setOnClickListener(v -> startActivity(new Intent(this, NearbyActivity.class)));
+        }
+        for (int id : new int[]{R.id.language_from_setup, R.id.language_from_error}) {
+            findViewById(id).setOnClickListener(v -> startActivity(new Intent(this, LanguageActivity.class)));
+        }
         findViewById(R.id.reset).setOnClickListener(v -> {
             address.setText(BuildConfig.DEFAULT_SERVER);
             connect();
@@ -138,7 +156,7 @@ public final class MainActivity extends Activity {
         Notifier.channels(this);
         ((TextView) findViewById(R.id.version)).setText(getString(R.string.version_label, BuildConfig.VERSION_NAME));
         update = new UpdateGate(this);
-        lock = new AppLock(this, preferences);
+        lock = new AppLock(this, preferences, this::unlocked);
         permissionScreen = new Permissions(this, preferences);
         if (state == null) handle(getIntent());
         if (SETUP.equals(getIntent().getAction()) || address.length() == 0) showSetup(0);
@@ -152,7 +170,7 @@ public final class MainActivity extends Activity {
     @Override protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
         // May arrive before onStart: the time away counts before a chat is opened.
-        lock.start();
+        lock.check();
         // No incoming URL or IP is trusted as a user selection.
         if (SETUP.equals(intent.getAction())) showSetup(0);
         else {
@@ -216,6 +234,7 @@ public final class MainActivity extends Activity {
     private void signedOut() {
         if (web == null || !preferences.getBoolean("signed_in", false)) return;
         preferences.edit().remove("signed_in").apply();
+        Language.account(this, "");
         web.clearCache(true);
         web.clearHistory();
         new Notifier(this).clear();
@@ -230,7 +249,12 @@ public final class MainActivity extends Activity {
         boolean covered = covered();
         // A full-screen video would lie above the lock screen.
         if (covered && chrome != null) chrome.exitFullscreen();
-        lock.cover(covered, loading);
+        lock.cover(covered);
+        // Permissions hides these too, and runs right after.
+        AppLock.hide(browser, covered, ViewGroup.FOCUS_BEFORE_DESCENDANTS);
+        AppLock.hide(setup, covered, ViewGroup.FOCUS_AFTER_DESCENDANTS);
+        // Hidden from the page as well, so that nothing is read behind the lock.
+        browser.setVisibility(covered && !loading ? View.INVISIBLE : View.VISIBLE);
         permissionScreen.update(loading || update.blocking(), covered);
         if (!covered && held == generation) {
             held = -1;
@@ -239,7 +263,7 @@ public final class MainActivity extends Activity {
     }
 
     /** The owner proved to be there. */
-    void unlocked() {
+    private void unlocked() {
         applyLock();
         if (web == null) return;
         web.onResume();
@@ -397,6 +421,10 @@ public final class MainActivity extends Activity {
         final WebView view = web;
         final Server site = server;
         preferences.edit().putString("origin", site.origin).apply();
+        // A language picked in the app is what its pages show too; without one the cookie goes.
+        String picked = Language.forSite(this);
+        CookieManager.getInstance().setCookie(site.origin, "wirechat_app_language="
+                + (picked == null ? "; Max-Age=0" : picked + "; Max-Age=31536000") + "; Path=/; Secure; SameSite=Lax");
         WebSettings settings = view.getSettings();
         // Use density-independent page units. Text zoom must match the icon
         // grid, including when a Samsung keyboard resizes the viewport.
@@ -642,6 +670,13 @@ public final class MainActivity extends Activity {
 
     @Override protected void onResume() {
         super.onResume();
+        // A pick made in the app redraws at once. The account's language, learnt while
+        // a page is open, waits: rebuilding would load the page again.
+        if (!java.util.Objects.equals(languageChoice, Language.choice(this))
+                || (web == null && !loading && !language.equals(Language.current(this)))) {
+            recreate();
+            return;
+        }
         visible = true;
         applyLock();
         if (web != null) {

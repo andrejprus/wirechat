@@ -1,6 +1,7 @@
 package io.wirechat.mobile;
 
 import android.app.AlarmManager;
+import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.app.Service;
 import android.content.Context;
@@ -43,7 +44,7 @@ public final class MessageService extends Service {
     private final AtomicBoolean pending = new AtomicBoolean();
     private final Object pause = new Object();
     private ScheduledExecutorService worker;
-    private Notifier notifier;
+    private volatile Notifier notifier;
     private PowerManager.WakeLock wakeLock;
     private ConnectivityManager.NetworkCallback network;
     private Thread listener;
@@ -69,6 +70,18 @@ public final class MessageService extends Service {
         context.stopService(new Intent(context, MessageService.class));
         new Notifier(context).clear();
         context.getSharedPreferences("wirechat", MODE_PRIVATE).edit().remove("listening").apply();
+    }
+
+    /** Takes up a new language in the standing notification. */
+    static void relabel() {
+        MessageService service = running;
+        if (service == null) return;
+        service.notifier = new Notifier(service);
+        service.getSystemService(NotificationManager.class).notify(LISTENING, service.notifier.listening());
+    }
+
+    static boolean isRunning() {
+        return running != null;
     }
 
     /** Ask the server again, and reconnect at once if the socket is down. */
@@ -177,6 +190,7 @@ public final class MessageService extends Service {
             lookForUpdate(current);
             Site.Response response = current.get(FEED);
             if (response.code == 200) {
+                if (response.language != null) Language.account(this, response.language);
                 JSONObject feed = new JSONObject(response.text());
                 notifier.apply(feed.getJSONArray("chats"), openPath, current);
                 preferences.edit().putBoolean("listening", true).apply();
@@ -323,6 +337,7 @@ public final class MessageService extends Service {
     @Override public void onDestroy() {
         stopped = true;
         running = null;
+        Nearby.get(this).serviceStopped();
         getSystemService(ConnectivityManager.class).unregisterNetworkCallback(network);
         worker.shutdownNow();
         // Sockets must not be closed on the main thread.

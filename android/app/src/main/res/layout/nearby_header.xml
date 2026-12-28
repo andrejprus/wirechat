@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:orientation="vertical" android:paddingStart="16dp" android:paddingEnd="16dp"
+    android:paddingBottom="8dp">
+
+    <TextView
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:text="@string/nearby_intro" android:textColor="@color/note" android:textSize="15sp"
+        android:lineSpacingExtra="2dp" />
+
+    <TextView
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="16dp" android:labelFor="@id/name" android:text="@string/nearby_name"
+        android:fontFamily="sans-serif-medium" android:textColor="@color/ink" android:textSize="15sp" />
+
+    <LinearLayout
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="6dp" android:gravity="center_vertical" android:orientation="horizontal">
+        <EditText
+            android:id="@+id/name" android:layout_width="0dp" android:layout_height="wrap_content"
+            android:layout_weight="1" android:minHeight="52dp" android:background="@drawable/field"
+            android:padding="12dp" android:inputType="textPersonName|textCapWords" android:maxLength="40"
+            android:imeOptions="actionDone" android:maxLines="1" android:importantForAutofill="no"
+            android:textColor="@color/ink" android:textSize="17sp" />
+        <Button
+            android:id="@+id/save" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginStart="8dp" android:minHeight="52dp" android:background="@drawable/connect"
+            android:paddingStart="16dp" android:paddingEnd="16dp" android:text="@string/nearby_save"
+            android:textAllCaps="false" android:textColor="@color/button_text" android:textSize="16sp" />
+    </LinearLayout>
+
+    <Switch
+        android:id="@+id/bluetooth" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="12dp" android:minHeight="48dp" android:text="@string/nearby_bluetooth"
+        android:textColor="@color/ink" android:textSize="16sp" />
+
+    <LinearLayout
+        android:id="@+id/bluetooth_actions" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:orientation="horizontal">
+        <Button
+            android:id="@+id/visible" style="?android:attr/borderlessButtonStyle" android:layout_width="0dp"
+            android:layout_height="wrap_content" android:layout_weight="1" android:minHeight="48dp"
+            android:text="@string/nearby_visible" android:textAllCaps="false" android:textColor="@color/accent"
+            android:textSize="15sp" />
+        <Button
+            android:id="@+id/search" style="?android:attr/borderlessButtonStyle" android:layout_width="0dp"
+            android:layout_height="wrap_content" android:layout_weight="1" android:minHeight="48dp"
+            android:text="@string/nearby_search" android:textAllCaps="false" android:textColor="@color/accent"
+            android:textSize="15sp" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/bluetooth_note" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:accessibilityLiveRegion="polite" android:textColor="@color/note" android:textSize="14sp" />
+
+    <TextView
+        android:id="@+id/status" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="12dp" android:accessibilityLiveRegion="polite" android:textColor="@color/note"
+        android:textSize="15sp" />
+</LinearLayout>

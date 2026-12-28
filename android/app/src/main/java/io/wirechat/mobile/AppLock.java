@@ -24,7 +24,7 @@ import android.widget.Toast;
 final class AppLock {
     /** 101 to 105 are taken by other screens the activity opens. */
     static final int CONFIRM = 106;
-    private static final String ENABLED = "app_lock";
+    static final String ENABLED = "app_lock";
     /** A file picker or a glance at another app does not lock. */
     private static final long GRACE = 30000;
 
@@ -32,8 +32,11 @@ final class AppLock {
     private static boolean unlocked;
     private static long left;
     private static boolean switching;
+    /** How many of the app's screens are started: only time with none of them counts as away. */
+    private static int screens;
 
-    private final MainActivity activity;
+    private final Activity activity;
+    private final Runnable opened;
     private final SharedPreferences preferences;
     private final View screen;
     private CancellationSignal prompt;
@@ -42,8 +45,9 @@ final class AppLock {
     private boolean offered;
     private boolean toggle;
 
-    AppLock(MainActivity activity, SharedPreferences preferences) {
+    AppLock(Activity activity, SharedPreferences preferences, Runnable opened) {
         this.activity = activity;
+        this.opened = opened;
         this.preferences = preferences;
         screen = activity.findViewById(R.id.lock);
         activity.findViewById(R.id.unlock).setOnClickListener(v -> {
@@ -57,14 +61,10 @@ final class AppLock {
         return preferences.getBoolean(ENABLED, false) && !unlocked && keyguard().isDeviceSecure();
     }
 
-    /** Shows the lock screen, or takes it away. A page still loading stays visible to the WebView. */
-    void cover(boolean covered, boolean loading) {
+    /** Shows the lock screen, or takes it away. The activity hides what lies behind it. */
+    void cover(boolean covered) {
         boolean first = covered && screen.getVisibility() != View.VISIBLE;
         screen.setVisibility(covered ? View.VISIBLE : View.GONE);
-        hide(activity.findViewById(R.id.browser), covered, ViewGroup.FOCUS_BEFORE_DESCENDANTS);
-        hide(activity.findViewById(R.id.setup), covered, ViewGroup.FOCUS_AFTER_DESCENDANTS);
-        // Hidden from the page as well, so that nothing is read behind the lock.
-        activity.findViewById(R.id.browser).setVisibility(covered && !loading ? View.INVISIBLE : View.VISIBLE);
         if (!first) return;
         View focus = activity.getCurrentFocus();
         if (focus != null) focus.clearFocus();
@@ -82,10 +82,16 @@ final class AppLock {
         toggle = true;
     }
 
-    void start() {
-        if (left == 0 || SystemClock.elapsedRealtime() - left <= GRACE) return;
+    /** Locks if the app was away too long. */
+    void check() {
+        if (screens > 0 || left == 0 || SystemClock.elapsedRealtime() - left <= GRACE) return;
         left = 0;
         unlocked = false;
+    }
+
+    void start() {
+        check();
+        screens++;
     }
 
     void resume(boolean covered) {
@@ -102,7 +108,8 @@ final class AppLock {
     }
 
     void stop() {
-        if (unlocked && !activity.isChangingConfigurations()) left = SystemClock.elapsedRealtime();
+        screens--;
+        if (screens == 0 && unlocked && !activity.isChangingConfigurations()) left = SystemClock.elapsedRealtime();
         if (!asking) offered = false;
     }
 
@@ -174,6 +181,6 @@ final class AppLock {
             preferences.edit().putBoolean(ENABLED, enabled).apply();
             Toast.makeText(activity, enabled ? R.string.lock_on : R.string.lock_off, Toast.LENGTH_LONG).show();
         }
-        activity.unlocked();
+        opened.run();
     }
 }

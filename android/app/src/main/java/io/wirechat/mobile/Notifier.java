@@ -42,20 +42,23 @@ final class Notifier {
     private static final String STATE = "notified";
     private static final int MESSAGE_ID = 1;
     private static final int ACCOUNT_ID = 3;
+    /** Apart from the server's chats, which {@link #apply} may cancel. */
+    private static final int NEARBY_ID = 6;
 
     private final Context context;
     private final NotificationManager manager;
     private final SharedPreferences state;
     private final LruCache<String, Bitmap> avatars = new LruCache<>(40);
 
-    Notifier(Context context) {
-        this.context = context;
+    Notifier(Context base) {
+        context = Language.wrap(base);
         manager = context.getSystemService(NotificationManager.class);
         state = context.getSharedPreferences(STATE, Context.MODE_PRIVATE);
         channels(context);
     }
 
-    static void channels(Context context) {
+    static void channels(Context base) {
+        Context context = Language.wrap(base);
         NotificationManager manager = context.getSystemService(NotificationManager.class);
         NotificationChannel loud = new NotificationChannel(MESSAGES,
                 context.getString(R.string.channel_messages), NotificationManager.IMPORTANCE_HIGH);
@@ -177,6 +180,33 @@ final class Notifier {
                 .setContentIntent(PendingIntent.getActivity(context, 0, open,
                         PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE))
                 .build();
+    }
+
+    /** A message from a phone nearby. Hidden: neither who nor what, wherever the phone is. */
+    void nearby(String id, String name, String text, boolean hidden) {
+        if (blocked(context)) return;
+        long now = System.currentTimeMillis();
+        Intent open = new Intent(context, NearbyActivity.class)
+                .setData(Uri.fromParts("nearby", id, null))
+                .putExtra(NearbyActivity.CONTACT, id)
+                .setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        Notification.Builder notification = new Notification.Builder(context, MESSAGES)
+                .setSmallIcon(R.drawable.ic_notification)
+                .setContentTitle(hidden ? context.getString(R.string.app_name) : name)
+                .setContentText(hidden ? context.getString(R.string.new_message) : text)
+                .setWhen(now)
+                .setShowWhen(true)
+                .setVisibility(Notification.VISIBILITY_PRIVATE)
+                .setPublicVersion(redacted(MESSAGES, now))
+                .setCategory(Notification.CATEGORY_MESSAGE)
+                .setAutoCancel(true)
+                .setContentIntent(PendingIntent.getActivity(context, 0, open,
+                        PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
+        manager.notify(id, NEARBY_ID, notification.build());
+    }
+
+    void cancelNearby(String id) {
+        manager.cancel(id, NEARBY_ID);
     }
 
     /** Says that something arrived, without who or what. */

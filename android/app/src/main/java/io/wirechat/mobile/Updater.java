@@ -190,7 +190,7 @@ final class Updater {
     /** Says that a version is out. In the background, once for each version. */
     static void announce(Context context, String version, boolean once) {
         if (once && version.equals(preferences(context).getString("update_announced", null))) return;
-        if (post(context, context.getString(R.string.update_title, version))) {
+        if (post(context, Language.wrap(context).getString(R.string.update_title, version))) {
             preferences(context).edit().putString("update_announced", version).apply();
         }
     }
@@ -200,10 +200,11 @@ final class Updater {
         context.getSystemService(NotificationManager.class).cancel(NOTIFICATION);
         if (!preferences(context).getBoolean("updating", false)) return;
         notInstalled(context);
-        post(context, context.getString(R.string.update_done, BuildConfig.VERSION_NAME));
+        post(context, Language.wrap(context).getString(R.string.update_done, BuildConfig.VERSION_NAME));
     }
 
-    private static boolean post(Context context, String text) {
+    private static boolean post(Context base, String text) {
+        Context context = Language.wrap(base);
         NotificationManager manager = context.getSystemService(NotificationManager.class);
         manager.createNotificationChannel(new NotificationChannel(CHANNEL,
                 context.getString(R.string.channel_updates), NotificationManager.IMPORTANCE_HIGH));

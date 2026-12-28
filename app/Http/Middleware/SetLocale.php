@@ -45,17 +45,31 @@ class SetLocale
 
     public const string KEY = 'locale';
 
+    /** A language picked in the Android app itself, which wins inside that app. Not encrypted: the app writes it. */
+    public const string APP_COOKIE = 'wirechat_app_language';
+
+    /** Tells a signed-in device which language the account has chosen, if any. */
+    public const string HEADER = 'X-Wirechat-Language';
+
     public function handle(Request $request, Closure $next): Response
     {
-        $locale = $this->language($request);
+        $chosen = $this->chosen($request);
+        $app = $request->cookie(self::APP_COOKIE);
+        $locale = is_string($app) && isset(self::LOCALES[$app]) ? $app : $chosen ?? $this->configured();
         if ($locale !== app()->getLocale()) {
             app()->setLocale($locale);
         }
 
-        return $next($request);
+        $response = $next($request);
+        if ($request->user() instanceof User) {
+            $response->headers->set(self::HEADER, $chosen ?? '');
+        }
+
+        return $response;
     }
 
-    private function language(Request $request): string
+    /** The choice made on this device, else the account's. The browser's Accept-Language has no say. */
+    private function chosen(Request $request): ?string
     {
         // The cookie outlives the session, which ends at log out.
         foreach ([$request->session()->get(self::KEY), $request->cookie(self::KEY)] as $locale) {
@@ -65,13 +79,28 @@ class SetLocale
         }
 
         $user = $request->user();
-        if ($user instanceof User && ProfileDetails::availableForDisplay($request)) {
+        if (! $user instanceof User) {
+            return null;
+        }
+
+        // The one last picked in the settings, else the one of the profile.
+        $used = $user->getAttribute('last_locale');
+        if (is_string($used) && isset(self::LOCALES[$used])) {
+            return $used;
+        }
+
+        if (ProfileDetails::availableForDisplay($request)) {
             $preferred = $user->profile()->toBase()->value('locale');
             if (is_string($preferred) && isset(self::LOCALES[$preferred])) {
                 return $preferred;
             }
         }
 
+        return null;
+    }
+
+    private function configured(): string
+    {
         // Only configuration may contain regional variants such as pt_BR or fr-CA.
         foreach ([app()->getLocale(), app()->getFallbackLocale()] as $locale) {
             $language = strtolower(explode('-', str_replace('_', '-', $locale), 2)[0]);

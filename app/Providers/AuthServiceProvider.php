@@ -39,6 +39,7 @@ use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Contracts\Http\Kernel;
+use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Session\Middleware\AuthenticateSession;
 use Illuminate\Session\Middleware\StartSession;
@@ -134,6 +135,7 @@ class AuthServiceProvider extends ServiceProvider
         $kernel->appendMiddlewareToGroup('web', EnforceSiteSettings::class);
         // Livewire's update requests use this group too.
         $kernel->appendMiddlewareToGroup('web', SetLocale::class);
+        EncryptCookies::except(SetLocale::APP_COOKIE);
         // Ahead of the CSRF check, so that the page of an expired form speaks the visitor's language.
         $kernel->addToMiddlewarePriorityAfter(StartSession::class, SetLocale::class);
         if ($this->app->environment(['local', 'testing'])) {

@@ -57,6 +57,16 @@
                     android:layout_height="wrap_content" android:layout_marginTop="6dp" android:minHeight="48dp"
                     android:text="@string/reset" android:textSize="15sp" android:textColor="@color/accent"
                     android:visibility="gone" android:textAllCaps="false" />
+                <Button
+                    android:id="@+id/nearby_from_setup" style="?android:attr/borderlessButtonStyle"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp" android:minHeight="48dp" android:text="@string/nearby_open"
+                    android:textSize="15sp" android:textColor="@color/accent" android:textAllCaps="false" />
+                <Button
+                    android:id="@+id/language_from_setup" style="?android:attr/borderlessButtonStyle"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp" android:minHeight="48dp" android:text="@string/language"
+                    android:textSize="15sp" android:textColor="@color/accent" android:textAllCaps="false" />
             </LinearLayout>
             <LinearLayout
                 android:id="@+id/update" android:layout_width="match_parent" android:layout_height="wrap_content"
@@ -99,6 +109,16 @@
                     android:id="@+id/change_server" style="?android:attr/borderlessButtonStyle"
                     android:layout_width="match_parent" android:layout_height="wrap_content"
                     android:layout_marginTop="6dp" android:minHeight="48dp" android:text="@string/change_server"
+                    android:textSize="15sp" android:textColor="@color/accent" android:textAllCaps="false" />
+                <Button
+                    android:id="@+id/nearby_from_error" style="?android:attr/borderlessButtonStyle"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp" android:minHeight="48dp" android:text="@string/nearby_open"
+                    android:textSize="15sp" android:textColor="@color/accent" android:textAllCaps="false" />
+                <Button
+                    android:id="@+id/language_from_error" style="?android:attr/borderlessButtonStyle"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp" android:minHeight="48dp" android:text="@string/language"
                     android:textSize="15sp" android:textColor="@color/accent" android:textAllCaps="false" />
             </LinearLayout>
         </LinearLayout>
@@ -146,18 +166,5 @@
         </LinearLayout>
     </ScrollView>
 
-    <LinearLayout
-        android:id="@+id/lock" android:layout_width="match_parent" android:layout_height="match_parent"
-        android:orientation="vertical" android:gravity="center" android:padding="24dp"
-        android:background="@color/canvas" android:clickable="true" android:visibility="gone">
-        <ImageView
-            android:layout_width="72dp" android:layout_height="72dp"
-            android:src="@drawable/brand" android:importantForAccessibility="no" />
-        <Button
-            android:id="@+id/unlock" android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:minWidth="200dp" android:minHeight="52dp" android:layout_marginTop="28dp"
-            android:background="@drawable/connect" android:text="@string/unlock" android:textSize="17sp"
-            android:textColor="@color/button_text" android:fontFamily="sans-serif-medium"
-            android:textAllCaps="false" android:padding="12dp" />
-    </LinearLayout>
+    <include layout="@layout/lock" />
 </FrameLayout>
