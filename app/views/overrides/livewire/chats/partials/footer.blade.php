@@ -22,7 +22,7 @@
                         @if ($viewerIdentity['editor'])
                             <x-wirechat::actions.open-chats-drawer :component="$viewerIdentity['editor']" :widget="$this->isWidget()" :panel="$this->panel">
                                 <x-wirechat::dropdown-item dusk="signed-in-account-profile">
-                                    <x-wirechat::settings-icon name="edit" class="size-4" />
+                                    <x-wirechat::settings-icon name="edit" class="size-4!" />
                                     {{ __('wirechat::chats.settings.edit_profile') }}
                                 </x-wirechat::dropdown-item>
                             </x-wirechat::actions.open-chats-drawer>
@@ -36,21 +36,21 @@
                         @unless ($this->isWidget())
                             <x-wirechat::actions.open-chats-drawer component="app.settings.chat-appearance" :panel="$this->panel">
                                 <x-wirechat::dropdown-item dusk="signed-in-account-appearance">
-                                    <x-wirechat::settings-icon name="appearance" class="size-4" />
+                                    <x-wirechat::settings-icon name="appearance" class="size-4!" />
                                     {{ __('wirechat::chats.settings.appearance.heading') }}
                                 </x-wirechat::dropdown-item>
                             </x-wirechat::actions.open-chats-drawer>
                         @endunless
                         <x-wirechat::actions.open-chats-drawer component="wirechat.chats.settings" :widget="$this->isWidget()" :panel="$this->panel" focus-setting="language">
                             <x-wirechat::dropdown-item dusk="signed-in-account-language">
-                                <x-wirechat::settings-icon name="language" class="size-4" />
+                                <x-wirechat::settings-icon name="language" class="size-4!" />
                                 {{ __('app::auth.language') }}
                             </x-wirechat::dropdown-item>
                         </x-wirechat::actions.open-chats-drawer>
                     @endif
                     @if ($viewerIdentity['admin'])
                         <x-wirechat::dropdown-link :href="$viewerIdentity['admin']" dusk="admin-link">
-                            <x-wirechat::settings-icon name="shield" class="size-4" />
+                            <x-wirechat::settings-icon name="shield" class="size-4!" />
                             {{ __('account::admin.link') }}
                         </x-wirechat::dropdown-link>
                     @endif
@@ -58,7 +58,7 @@
                         class="mt-1 border-t border-zinc-200 pt-1 dark:border-zinc-700">
                         @csrf
                         <x-wirechat::button variant="plain" type="submit" dusk="signed-in-account-logout" class="wc-dropdown-item text-red-600! dark:text-red-400!">
-                            <x-wirechat::settings-icon name="logout" class="size-4" />
+                            <x-wirechat::settings-icon name="logout" class="size-4!" />
                             {{ __('app::auth.logout') }}
                         </x-wirechat::button>
                     </form>
