@@ -2,12 +2,6 @@
 
 return [
 
-    'undo_send' => [
-        'pending' => 'Lähetetään :seconds s kuluttua',
-        'cancel' => 'Kumoa',
-        'now' => 'Lähetä nyt',
-        'cancelled' => 'Lähetys peruttu.',
-    ],
     'labels' => [
         'self_read_only' => 'Tallennetut viestit on säilytyspaikka: välitä tänne viestit, jotka haluat säilyttää.',
         'only_admins_can_send' => 'Vain ylläpitäjät voivat lähettää viestejä',

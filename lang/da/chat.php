@@ -2,12 +2,6 @@
 
 return [
 
-    'undo_send' => [
-        'pending' => 'Sender om :seconds sek.',
-        'cancel' => 'Fortryd',
-        'now' => 'Send nu',
-        'cancelled' => 'Afsendelsen er annulleret.',
-    ],
     'labels' => [
         'self_read_only' => 'Gemte beskeder er til opbevaring: videresend beskeder hertil for at beholde dem.',
         'only_admins_can_send' => 'Kun administratorer kan sende beskeder',

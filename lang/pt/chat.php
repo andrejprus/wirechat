@@ -2,12 +2,6 @@
 
 return [
 
-    'undo_send' => [
-        'pending' => 'Envio em :seconds s',
-        'cancel' => 'Desfazer',
-        'now' => 'Enviar agora',
-        'cancelled' => 'Envio cancelado.',
-    ],
     'labels' => [
         'self_read_only' => 'Mensagens guardadas é um arquivo: encaminhe para aqui as mensagens que quer guardar.',
         'only_admins_can_send' => 'Só os administradores podem enviar mensagens',

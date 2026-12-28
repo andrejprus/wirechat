@@ -2,12 +2,6 @@
 
 return [
 
-    'undo_send' => [
-        'pending' => 'Envoi dans :seconds s',
-        'cancel' => 'Annuler',
-        'now' => 'Envoyer maintenant',
-        'cancelled' => 'Envoi annulé.',
-    ],
     /**-------------------------
      * Chat
      *------------------------*/

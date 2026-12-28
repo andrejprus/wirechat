@@ -2,12 +2,6 @@
 
 return [
 
-    'undo_send' => [
-        'pending' => 'Dikirim dalam :seconds dtk',
-        'cancel' => 'Batalkan',
-        'now' => 'Kirim sekarang',
-        'cancelled' => 'Pengiriman dibatalkan.',
-    ],
     'labels' => [
         'self_read_only' => 'Pesan Tersimpan hanya untuk penyimpanan: teruskan pesan ke sini untuk menyimpannya.',
         'only_admins_can_send' => 'Hanya admin yang bisa mengirim pesan',

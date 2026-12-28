@@ -2,12 +2,6 @@
 
 return [
 
-    'undo_send' => [
-        'pending' => ':seconds초 후 전송',
-        'cancel' => '취소',
-        'now' => '지금 전송',
-        'cancelled' => '전송이 취소되었습니다.',
-    ],
     'labels' => [
         'self_read_only' => '저장한 메시지는 보관함입니다. 보관할 메시지를 여기로 전달하세요.',
         'only_admins_can_send' => '관리자만 메시지를 보낼 수 있습니다',

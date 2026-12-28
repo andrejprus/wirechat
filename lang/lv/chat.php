@@ -2,12 +2,6 @@
 
 return [
 
-    'undo_send' => [
-        'pending' => 'Nosūtīs pēc :seconds s',
-        'cancel' => 'Atcelt',
-        'now' => 'Sūtīt tagad',
-        'cancelled' => 'Sūtīšana atcelta.',
-    ],
     'labels' => [
         'self_read_only' => 'Saglabātās ziņas ir krātuve: pārsūtiet šurp ziņas, kuras vēlaties paturēt.',
         'only_admins_can_send' => 'Ziņas var sūtīt tikai administratori',

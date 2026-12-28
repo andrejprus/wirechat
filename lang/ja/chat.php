@@ -2,12 +2,6 @@
 
 return [
 
-    'undo_send' => [
-        'pending' => ':seconds 秒後に送信',
-        'cancel' => '取り消す',
-        'now' => '今すぐ送信',
-        'cancelled' => '送信を取り消しました。',
-    ],
     'labels' => [
         'self_read_only' => '保存したメッセージは保管用です。残したいメッセージをここに転送してください。',
         'only_admins_can_send' => 'メッセージを送信できるのは管理者のみです',

@@ -1,4 +1,4 @@
-<div x-data="wirechatUndoSend(@js($undoSendSeconds))" class="wc-gradient-surface flex h-[calc(100vh_-_10rem)] flex-col overflow-hidden rounded-2xl border border-zinc-200 bg-white sm:h-[520px] dark:border-zinc-700 dark:bg-zinc-900 dark:text-white">
+<div class="wc-gradient-surface flex h-[calc(100vh_-_10rem)] flex-col overflow-hidden rounded-2xl border border-zinc-200 bg-white sm:h-[520px] dark:border-zinc-700 dark:bg-zinc-900 dark:text-white">
     <header class="border-b border-zinc-200 p-2 dark:border-zinc-700">
         <div class="flex items-center gap-2 pb-2">
             <x-wirechat::actions.close-modal>
@@ -27,9 +27,6 @@
     </ul>
 
     <footer class="border-t border-zinc-200 p-3 dark:border-zinc-700">
-        @if ($undoSendSeconds)
-            @include('wirechat::livewire.chat.partials.undo-send')
-        @endif
         @if ($selected)
             <p class="mb-1 truncate text-xs text-zinc-500 dark:text-zinc-400" dusk="forward-selected">{{ collect($selected)->pluck('name')->implode(', ') }}</p>
         @endif
@@ -44,10 +41,10 @@
             </x-wirechat::label>
         </div>
         <div class="mt-1 flex gap-2">
-            <x-wirechat::input type="text" wire:model="comment" x-on:keydown.enter="sendForward($event)" dusk="forward-comment" maxlength="{{ $this->panel()->getMaxMessageLength() }}"
+            <x-wirechat::input type="text" wire:model="comment" wire:keydown.enter="send" dusk="forward-comment" maxlength="{{ $this->panel()->getMaxMessageLength() }}"
                 aria-label="{{ __('wirechat::chat.actions.forward.comment') }}" placeholder="{{ __('wirechat::chat.actions.forward.comment') }}"
                 class="min-h-11 min-w-0 flex-1 rounded-lg border border-zinc-200 bg-white text-base text-zinc-900 focus:border-primary-500 focus:ring-primary-500 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white" />
-            <x-wirechat::button variant="plain" x-on:click="sendForward()" wire:loading.attr="disabled" wire:target="send" dusk="forward-send" ::disabled="!canSendForward()"
+            <x-wirechat::button variant="plain" wire:click="send" wire:loading.attr="disabled" wire:target="send" dusk="forward-send" :disabled="$selected === []"
                 class="wc-gradient min-h-11 shrink-0 cursor-pointer rounded-lg bg-primary-600 px-4 text-sm font-semibold text-white hover:bg-primary-700 disabled:cursor-not-allowed disabled:opacity-50" icon="send" :icon-mirror="true">
                 {{ __('wirechat::chat.actions.forward.send') }}
             </x-wirechat::button>

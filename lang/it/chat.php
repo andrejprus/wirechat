@@ -2,12 +2,6 @@
 
 return [
 
-    'undo_send' => [
-        'pending' => 'Invio tra :seconds s',
-        'cancel' => 'Annulla',
-        'now' => 'Invia ora',
-        'cancelled' => 'Invio annullato.',
-    ],
     'labels' => [
         'self_read_only' => 'Messaggi salvati è un archivio: inoltra qui i messaggi da conservare.',
         'only_admins_can_send' => 'Solo gli amministratori possono inviare messaggi',

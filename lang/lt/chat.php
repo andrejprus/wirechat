@@ -2,13 +2,6 @@
 
 return [
 
-    'undo_send' => [
-        'pending' => 'Siunčiama po :seconds sek.',
-        'cancel' => 'Atšaukti',
-        'now' => 'Siųsti dabar',
-        'cancelled' => 'Siuntimas atšauktas.',
-    ],
-
     /**-------------------------
      * Chat
      *------------------------*/

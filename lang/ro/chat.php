@@ -2,12 +2,6 @@
 
 return [
 
-    'undo_send' => [
-        'pending' => 'Se trimite în :seconds s',
-        'cancel' => 'Anulează',
-        'now' => 'Trimite acum',
-        'cancelled' => 'Trimiterea a fost anulată.',
-    ],
     'labels' => [
         'self_read_only' => 'Mesajele salvate sunt doar pentru păstrare: redirecționați aici mesajele pe care vreți să le păstrați.',
         'only_admins_can_send' => 'Doar administratorii pot trimite mesaje',

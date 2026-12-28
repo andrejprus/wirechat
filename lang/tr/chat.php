@@ -2,13 +2,6 @@
 
 return [
 
-    'undo_send' => [
-        'pending' => ':seconds sn sonra gönderilecek',
-        'cancel' => 'İptal et',
-        'now' => 'Şimdi gönder',
-        'cancelled' => 'Gönderim iptal edildi.',
-    ],
-
     /**-------------------------
      * Chat
      *------------------------*/

@@ -2,12 +2,6 @@
 
 return [
 
-    'undo_send' => [
-        'pending' => 'Skickar om :seconds s',
-        'cancel' => 'Ångra',
-        'now' => 'Skicka nu',
-        'cancelled' => 'Sändningen avbröts.',
-    ],
     'labels' => [
         'self_read_only' => 'Sparade meddelanden är en förvaring: vidarebefordra meddelanden hit för att behålla dem.',
         'only_admins_can_send' => 'Bara administratörer kan skicka meddelanden',

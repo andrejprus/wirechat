@@ -2,12 +2,6 @@
 
 return [
 
-    'undo_send' => [
-        'pending' => 'Gửi sau :seconds giây',
-        'cancel' => 'Hoàn tác',
-        'now' => 'Gửi ngay',
-        'cancelled' => 'Đã hủy gửi.',
-    ],
     'labels' => [
         'self_read_only' => 'Tin nhắn đã lưu chỉ để lưu trữ: chuyển tiếp tin nhắn vào đây để giữ lại.',
         'only_admins_can_send' => 'Chỉ quản trị viên mới có thể gửi tin nhắn',

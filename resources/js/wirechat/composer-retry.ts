@@ -1,6 +1,6 @@
 // Sends a message again after its request got no answer. Kept in memory only:
 // neither a reload nor another tab ever sends by itself.
-import { disposer, type Disposer } from './disposer';
+import { disposer } from './disposer';
 import { quietFailures } from './failures';
 import { privateEvent } from './private-storage';
 
@@ -12,9 +12,8 @@ const delays = [5_000, 15_000, 30_000, 60_000, ...Array<number>(7).fill(120_000)
 /** After reconnecting the chat first reads what it missed. */
 const reconnect = 1_000;
 /** These change what a send carries, not always visibly. */
-const changesDraft = new Set([
+const changes = new Set([
     'setReply', 'setQuotedReply', 'removeReply', '_startUpload', '_removeUpload', 'reorderUploads', 'applyPhotoEdit',
-    'editMessage', 'editLastMessage', 'toggle',
 ]);
 
 export interface RetryWire {
@@ -30,16 +29,6 @@ export interface RetryWire {
     $interceptAction?(callback: (hooks: { action: { name: string } }) => void): (() => void) | undefined;
     interceptMessage(name: 'canSendAgain', callback: (hooks: { onError(handler: () => void): void }) => void): () => void;
     interceptMessage(callback: (hooks: { message: object; onFinish(handler: () => void): void }) => void): () => void;
-}
-
-export type DraftEvents = Pick<RetryWire, '$hook' | '$interceptAction'>;
-
-/** Both a new send and a network retry expire when their draft or its owner changes. */
-export function watchDraft(wire: DraftEvents, stops: Disposer, cancel: () => void, check: () => void) {
-    stops.on(window, privateEvent, cancel);
-    stops.on(document, 'livewire:navigating', cancel);
-    stops.add(wire.$hook?.('morphed', check));
-    stops.add(wire.$interceptAction?.(({ action }) => { if (changesDraft.has(action.name)) cancel(); }));
 }
 
 interface Composer {
@@ -121,7 +110,10 @@ export function keepResending(input: HTMLTextAreaElement, wire: RetryWire, compo
         tried = 0;
         later(reconnect);
     });
-    watchDraft(wire, stops, disarm, check);
+    stops.on(window, privateEvent, disarm);
+    stops.on(document, 'livewire:navigating', disarm);
+    stops.add(wire.$hook?.('morphed', check));
+    stops.add(wire.$interceptAction?.(({ action }) => { if (changes.has(action.name)) disarm(); }));
     stops.add(wire.interceptMessage('canSendAgain', ({ onError }) => onError(disarm)));
     stops.add(wire.interceptMessage(({ message, onFinish }) => {
         pending.add(message);

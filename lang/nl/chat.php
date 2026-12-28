@@ -2,12 +2,6 @@
 
 return [
 
-    'undo_send' => [
-        'pending' => 'Verzenden over :seconds s',
-        'cancel' => 'Annuleren',
-        'now' => 'Nu verzenden',
-        'cancelled' => 'Verzending geannuleerd.',
-    ],
     'labels' => [
         'self_read_only' => 'Opgeslagen berichten is een opslagplek: stuur berichten hierheen door om ze te bewaren.',
         'only_admins_can_send' => 'Alleen beheerders kunnen berichten sturen',

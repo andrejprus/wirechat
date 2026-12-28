@@ -1,7 +1,6 @@
 import { component } from './alpine';
 import { disposer } from './disposer';
 import { clock, pauseOthers } from './media';
-import type { SendWindow } from './undo-send';
 
 type Kind = 'voice' | 'video';
 type Stage = 'idle' | 'starting' | 'ready' | 'recording' | 'paused' | 'stopping' | 'preview' | 'sending';
@@ -118,7 +117,7 @@ export function wirechatRecorder(options: RecorderOptions) {
     let meterFrame = 0;
     const stops = disposer();
 
-    return component<Wire, SendWindow & { $refs: { live: HTMLVideoElement; capture: HTMLInputElement } }>()({
+    return component<Wire, { $refs: { live: HTMLVideoElement; capture: HTMLInputElement } }>()({
         kind: 'voice' as Kind,
         stage: 'idle' as Stage,
         error: '',
@@ -459,9 +458,6 @@ export function wirechatRecorder(options: RecorderOptions) {
             const blob = previewBlob;
             if (this.stage !== 'preview' || !blob) return;
             const generation = revision;
-            const wait = this.waitBeforeSend?.(() => this.stage === 'preview' && !this.confirming
-                && revision === generation && previewBlob === blob);
-            if (wait && !await wait) return;
             const voice = this.kind === 'voice';
             this.stage = 'sending';
             this.error = '';

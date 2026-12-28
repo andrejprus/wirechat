@@ -80,11 +80,10 @@
             <x-wirechat::button
                 variant="plain"
                 x-show="hasDraftContent()"
-                ::disabled="!!transfer.field || sending || undoSecondsLeft > 0" type="submit"
+                ::disabled="!!transfer.field || sending" type="submit"
                 id="{{ $this->wirechatElementId('sendMessageButton') }}" aria-label="{{ __('wirechat::chat.accessibility.send') }}" class="wc-compose-action grid size-10 place-items-center rounded-full bg-(--primary-600) cursor-pointer transition hover:brightness-110 ml-auto disabled:cursor-progress outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2">
 
-                <x-wirechat::icons.send-arrow x-show="!undoSecondsLeft" class="size-4.5 text-white dark:text-gray-200" />
-                <x-wirechat::icons.sending-clock x-cloak x-show="undoSecondsLeft > 0" class="size-4.5 text-white dark:text-gray-200" />
+                <x-wirechat::icons.send-arrow class="size-4.5 text-white dark:text-gray-200" />
 
             </x-wirechat::button>
             </div>
@@ -94,7 +93,7 @@
                 <x-wirechat::button
                     variant="plain"
                     x-show="!hasDraftContent()"
-                    ::disabled="!!transfer.field || sending || undoSecondsLeft > 0" wire:loading.attr="disabled" wire:target="sendLike" x-on:click="sendHeart()"
+                    ::disabled="!!transfer.field || sending" wire:loading.attr="disabled" wire:target="sendLike" wire:click='sendLike()'
                     dusk="heart-button" aria-label="{{ __('wirechat::chat.accessibility.send_like') }}"
                     class="wc-compose-action hover:scale-105 cursor-pointer group disabled:cursor-progress">
 

@@ -6,8 +6,6 @@ use Closure;
 
 trait HasMessageActions
 {
-    protected int|Closure $undoSendSeconds = 0;
-
     protected bool|Closure $deleteMessageActions = true;
 
     protected bool|Closure $deleteAnyMessageInPrivateChats = false;
@@ -36,19 +34,6 @@ trait HasMessageActions
 
     /** @var array<int, string>|Closure */
     protected array|Closure $reactionEmojis = ['👍', '❤️', '😂', '😮', '😢', '🙏'];
-
-    /** Give the sender time to cancel before the composer submits. Zero sends immediately. */
-    public function undoSend(int|Closure $seconds = 5): static
-    {
-        $this->undoSendSeconds = $seconds;
-
-        return $this;
-    }
-
-    public function getUndoSendSeconds(): int
-    {
-        return max(0, (int) $this->evaluate($this->undoSendSeconds));
-    }
 
     /**
      * Offer "Copy" on messages that have text.

@@ -2,12 +2,6 @@
 
 return [
 
-    'undo_send' => [
-        'pending' => 'Odoslanie o :seconds s',
-        'cancel' => 'Zrušiť',
-        'now' => 'Odoslať teraz',
-        'cancelled' => 'Odoslanie zrušené.',
-    ],
     'labels' => [
         'self_read_only' => 'Uložené správy slúžia na ukladanie: preposielajte sem správy, ktoré chcete uchovať.',
         'only_admins_can_send' => 'Správy môžu posielať iba správcovia',

@@ -30,7 +30,6 @@ import { wirechatPlayer } from './wirechat/player';
 import { wirechatRecorder } from './wirechat/recorder';
 import { smoothMouseWheel } from './wirechat/scroll';
 import { wirechatScrollLatest } from './wirechat/scroll-latest';
-import { wirechatUndoSend } from './wirechat/undo-send';
 import { wirechatQuote } from './wirechat/quote';
 import { wirechatForward } from './wirechat/forward';
 import { wirechatPhotoEditor } from './wirechat/photo-editor';
@@ -79,7 +78,6 @@ register({
     wirechatActivity,
     wirechatRecorder,
     wirechatScrollLatest,
-    wirechatUndoSend,
     wirechatAutoLoad,
     wirechatGroupField,
     wirechatInfoActions,

@@ -1190,26 +1190,6 @@
     padding-bottom: env(safe-area-inset-bottom);
 }
 
-@media (prefers-reduced-motion: no-preference) {
-    [data-wc-undo-send]::after {
-        content: "";
-        position: absolute;
-        inset: auto 0 0;
-        height: 2px;
-        background: var(--primary-500);
-        transform-origin: left;
-        animation: wc-undo-send var(--wc-undo-duration) linear forwards;
-        pointer-events: none;
-    }
-    [data-wc-undo-send]:dir(rtl)::after {
-        transform-origin: right;
-    }
-}
-@keyframes wc-undo-send {
-    to {
-        transform: scaleX(0);
-    }
-}
 /* The hint of an empty field stays on one line, however narrow the field is. */
 [data-wc-composer] textarea:placeholder-shown {
     @apply truncate pe-1;

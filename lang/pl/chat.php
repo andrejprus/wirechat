@@ -2,12 +2,6 @@
 
 return [
 
-    'undo_send' => [
-        'pending' => 'Wysyłka za :seconds s',
-        'cancel' => 'Cofnij',
-        'now' => 'Wyślij teraz',
-        'cancelled' => 'Wysyłanie anulowane.',
-    ],
     'labels' => [
         'self_read_only' => 'Zapisane wiadomości to magazyn: przekaż tu wiadomości, które chcesz zachować.',
         'only_admins_can_send' => 'Tylko administratorzy mogą wysyłać wiadomości',

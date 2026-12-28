@@ -2,12 +2,6 @@
 
 return [
 
-    'undo_send' => [
-        'pending' => ':seconds 秒后发送',
-        'cancel' => '撤销',
-        'now' => '立即发送',
-        'cancelled' => '已取消发送。',
-    ],
     'labels' => [
         'self_read_only' => '收藏夹仅用于保存：将消息转发到这里即可保留。',
         'only_admins_can_send' => '仅管理员可发送消息',

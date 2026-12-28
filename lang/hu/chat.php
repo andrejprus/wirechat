@@ -2,12 +2,6 @@
 
 return [
 
-    'undo_send' => [
-        'pending' => 'Küldés :seconds mp múlva',
-        'cancel' => 'Mégse',
-        'now' => 'Küldés most',
-        'cancelled' => 'Küldés megszakítva.',
-    ],
     'labels' => [
         'self_read_only' => 'A Mentett üzenetek tárhely: továbbítsa ide a megőrizni kívánt üzeneteket.',
         'only_admins_can_send' => 'Csak az adminisztrátorok küldhetnek üzenetet',

@@ -1,4 +1,4 @@
-<footer x-data="wirechatUndoSend(@js($undoSendSeconds))" class="wc-shadow-top shrink-0 h-auto relative sticky bottom-0 mt-auto">
+<footer class="wc-shadow-top shrink-0 h-auto relative sticky bottom-0 mt-auto">
 
     @include('wirechat::livewire.chat.partials.footer-notice')
 
@@ -58,9 +58,6 @@
                     </x-wirechat::button>
                 </div>
                 @include('wirechat::livewire.chat.partials.resend-status')
-                @if ($undoSendSeconds)
-                    @include('wirechat::livewire.chat.partials.undo-send')
-                @endif
                 @include('wirechat::livewire.chat.partials.draft-form')
                 @if ($editingMessageId !== null)
                     @include('wirechat::livewire.chat.partials.edit-form')

@@ -22,7 +22,7 @@ interface Member extends Tag {
     username?: string | null;
 }
 
-type Editing = Uploading & { $wire: Composer; originals(): Map<string, Original>; undoSecondsLeft?: number };
+type Editing = Uploading & { $wire: Composer; originals(): Map<string, Original> };
 
 const colours = ['#ffffff', '#000000', '#ef4444', '#facc15', '#22c55e', '#3b82f6'];
 const font = 'system-ui, sans-serif';
@@ -134,8 +134,8 @@ export function wirechatPhotoEditor(config: Config = { canTag: false, stickers: 
                 this.$dispatch('wirechat-toast', { type: 'error', message: config.failed });
                 return;
             }
-            // A send or its countdown may have started while the photo was being read.
-            if (current !== opening || !trigger.isConnected || this.transfer.field || this.sending || this.undoSecondsLeft) return;
+            // A send may have started while the photo was being read.
+            if (current !== opening || !trigger.isConnected || this.transfer.field || this.sending) return;
             this.forget();
             base = file;
             name = upload;

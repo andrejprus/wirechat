@@ -71,7 +71,7 @@
             <x-wirechat::recorder-button x-show="stage === 'paused'" x-on:click="resume()" dusk="recorder-resume" icon="play">{{ __('wirechat::chat.recording.resume') }}</x-wirechat::recorder-button>
             <x-wirechat::button variant="plain" x-show="stage === 'recording' || stage === 'paused'" x-on:click="stop()" dusk="recorder-stop" class="wc-gradient rounded-full bg-zinc-900 px-4 py-1.5 font-medium text-white outline-hidden hover:bg-zinc-700 focus-visible:ring-2 focus-visible:ring-primary-500 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200" icon="stop">{{ __('wirechat::chat.recording.stop') }}</x-wirechat::button>
             <x-wirechat::recorder-button x-show="stage === 'preview'" x-on:click="retake()" dusk="recorder-retake" icon="reset">{{ __('wirechat::chat.recording.retake') }}</x-wirechat::recorder-button>
-            <x-wirechat::recorder-button tone="send" x-show="stage === 'preview'" ::disabled="undoSecondsLeft > 0" x-on:click="send()" dusk="recorder-send" icon="send" :icon-mirror="true">{{ __('wirechat::chat.recording.send') }}</x-wirechat::recorder-button>
+            <x-wirechat::recorder-button tone="send" x-show="stage === 'preview'" x-on:click="send()" dusk="recorder-send" icon="send" :icon-mirror="true">{{ __('wirechat::chat.recording.send') }}</x-wirechat::recorder-button>
         </div>
     </div>
 </div>
