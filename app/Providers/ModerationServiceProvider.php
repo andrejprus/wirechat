@@ -4,11 +4,13 @@ namespace App\Providers;
 
 use App\Models\User;
 use App\Moderation\Enforcement;
+use App\Moderation\GroupSettings;
 use App\Moderation\Restriction;
 use App\Moderation\Restrictions;
 use Illuminate\Auth\Events\Verified;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
@@ -43,8 +45,13 @@ class ModerationServiceProvider extends ServiceProvider
 
         $refuse = static fn (string $action, ?int $conversation = null) => app(Enforcement::class)->refuse($action, $conversation);
 
-        $this->on('creating', Wirechat::messageModelClass(), static fn (Message $message) => $refuse(
-            $message->type === MessageType::ATTACHMENT ? 'attachments' : 'messages', (int) $message->conversation_id));
+        $rules = static fn (int $conversation, string $kind, ?string $body = null) => app(Enforcement::class)->refuseByGroupRules($conversation, $kind, $body);
+        $this->on('creating', Wirechat::messageModelClass(), static function (Message $message) use ($refuse, $rules): void {
+            $attachment = $message->type === MessageType::ATTACHMENT;
+            $refuse($attachment ? 'attachments' : 'messages', (int) $message->conversation_id);
+
+            $rules((int) $message->conversation_id, $attachment ? 'file' : 'message', $message->body);
+        });
         $this->on('updating', Wirechat::messageModelClass(), static function (Message $message) use ($refuse): void {
             if ($message->isDirty('body')) {
                 $refuse('messages', (int) $message->conversation_id);
@@ -52,13 +59,17 @@ class ModerationServiceProvider extends ServiceProvider
         });
         $this->on('saving', Wirechat::messageReactionModelClass(), static fn (MessageReaction $reaction) => $refuse(
             'reactions', (int) $reaction->message?->conversation_id));
-        $this->on('creating', Wirechat::attachmentModelClass(), static function (Attachment $file) use ($refuse): void {
+        $this->on('creating', Wirechat::attachmentModelClass(), static function (Attachment $file) use ($refuse, $rules): void {
             $recording = data_get($file->meta, 'recording');
 
             if ($file->attachable_type === (new (Wirechat::groupModelClass()))->getMorphClass()) {
                 $refuse('groups');
             } elseif ($recording === 'voice') {
                 $refuse('voice');
+
+                if ($file->attachable instanceof Message) {
+                    $rules((int) $file->attachable->conversation_id, 'voice');
+                }
             } elseif ($recording === 'video_message' || str_starts_with((string) $file->mime_type, 'video/')) {
                 $refuse('video');
             }
@@ -82,11 +93,23 @@ class ModerationServiceProvider extends ServiceProvider
 
             if ($member->conversation->type === ConversationType::GROUP) {
                 app(Enforcement::class)->refuseClosed((int) $member->conversation_id);
+                app(Enforcement::class)->refuseJoin((int) $member->conversation_id,
+                    $actor !== null && (string) $member->participantable_id === (string) $actor->getAuthIdentifier());
             }
 
             if ($actor !== null && (string) $member->participantable_id !== (string) $actor->getAuthIdentifier()
                 && $member->conversation->type === ConversationType::GROUP) {
                 $refuse('invitations');
+            }
+        });
+
+        // Who brought a member in.
+        $this->on('created', Wirechat::participantModelClass(), static function (Participant $member): void {
+            $actor = Auth::user();
+
+            if ($actor instanceof User && (string) $member->participantable_id !== (string) $actor->getKey()
+                && $member->conversation->type === ConversationType::GROUP && GroupSettings::available()) {
+                DB::table('group_member_adds')->updateOrInsert(['participant_id' => $member->getKey()], ['added_by' => $actor->getKey(), 'created_at' => now()]);
             }
         });
 

@@ -4,6 +4,8 @@ namespace App\Moderation;
 
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Group;
 
@@ -74,6 +76,65 @@ class Enforcement
 
         abort_if($user->isForbidden($action), 403, __('account::restrictions.forbidden'));
         abort_if($conversationId !== null && $this->groupState($conversationId) !== null, 403, __('account::restrictions.group_frozen'));
+    }
+
+    /**
+     * The rules an administrator set on one group, asked when something is written
+     * to it. Staff are not held to them.
+     *
+     * @param  string  $kind  "message", "file" or "voice"
+     */
+    public function refuseByGroupRules(int $conversationId, string $kind, ?string $body = null): void
+    {
+        $user = Auth::user();
+
+        if (! $user instanceof User || $user->isAdministrator() || ! GroupSettings::available()) {
+            return;
+        }
+
+        $limited = DB::table('group_member_limits')->where('conversation_id', $conversationId)->where('user_id', $user->getKey())
+            ->where(static fn ($ends) => $ends->whereNull('ends_at')->orWhere('ends_at', '>', now()))->exists();
+        abort_if($limited, 403, __('account::groups.rules.read_only'));
+
+        $settings = GroupSettings::query()->where('conversation_id', $conversationId)->first();
+
+        if ($settings === null) {
+            return;
+        }
+
+        abort_if($settings->archived, 403, __('account::groups.rules.archived'));
+        abort_if($kind === 'file' && ! $settings->allow_files, 403, __('account::groups.rules.files'));
+        abort_if($kind === 'voice' && ! $settings->allow_voice, 403, __('account::groups.rules.voice'));
+        abort_if(! $settings->allow_links && $body !== null && preg_match('~(https?://|www\.|\b[a-z0-9-]+\.(com|net|org|ru|lt|io|me)\b)~i', $body) === 1, 403, __('account::groups.rules.links'));
+
+        if ($settings->slow_mode > 0 && $kind === 'message') {
+            $recent = Wirechat::messageModelClass()::query()->withoutGlobalScopes()->where('conversation_id', $conversationId)
+                ->where('created_at', '>', now()->subSeconds($settings->slow_mode))
+                ->whereHas('participant', static fn ($member) => $member->withoutGlobalScopes()
+                    ->where('participantable_type', $user->getMorphClass())->where('participantable_id', $user->getKey()))
+                ->exists();
+            abort_if($recent, 429, __('account::groups.rules.slow', ['seconds' => $settings->slow_mode]));
+        }
+    }
+
+    /** A hidden or archived group takes no newcomers who join on their own, and no group takes more than its limit. */
+    public function refuseJoin(int $conversationId, bool $own): void
+    {
+        $user = Auth::user();
+
+        if (! $user instanceof User || $user->isStaff() || ! GroupSettings::available()) {
+            return;
+        }
+
+        $settings = GroupSettings::query()->where('conversation_id', $conversationId)->first();
+
+        if ($settings === null) {
+            return;
+        }
+
+        abort_if($own && ($settings->hidden || $settings->archived), 403, __('account::groups.rules.no_joining'));
+        abort_if($settings->member_limit !== null && Wirechat::participantModelClass()::query()->where('conversation_id', $conversationId)->count() >= $settings->member_limit,
+            422, __('wirechat::chat.group.add_members.messages.members_limit_error', ['count' => $settings->member_limit]));
     }
 
     /** Nobody joins a closed group, whichever way they try. */

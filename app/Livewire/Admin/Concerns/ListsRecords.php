@@ -57,7 +57,7 @@ trait ListsRecords
     /**
      * The records the search and the filters show, in the chosen order.
      *
-     * @return Builder<TRecord>
+     * @return Builder<covariant TRecord>
      */
     abstract protected function listQuery(): Builder;
 

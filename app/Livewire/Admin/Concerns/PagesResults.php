@@ -41,7 +41,7 @@ trait PagesResults
     /**
      * @template TModel of Model
      *
-     * @param  Builder<TModel>  $query
+     * @param  Builder<covariant TModel>  $query
      * @return array{rows: Collection<int, TModel>, pager: array{page: int, pages: int}}
      */
     protected function pageOf(Builder $query, int $perPage = 20): array

@@ -2,104 +2,41 @@
 
 namespace App\Livewire\Admin;
 
+use App\Admin\Avatars;
 use App\Livewire\Admin\Concerns\AuthorizesAdministrator;
 use App\Livewire\Admin\Concerns\ConfirmsAction;
+use App\Livewire\Admin\Concerns\ListsRecords;
 use App\Livewire\Admin\Concerns\ManagesCases;
-use App\Livewire\Admin\Concerns\PagesResults;
+use App\Livewire\Admin\Concerns\ManagesGroup;
 use App\Models\User;
-use App\Moderation\Reasons;
 use App\Moderation\Removal;
 use App\Moderation\Restriction;
-use App\Services\Admin\GroupRemoval;
+use App\Services\Admin\GroupDirectory;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Validation\ValidationException;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Number;
 use Illuminate\View\View;
-use Livewire\Attributes\Locked;
 use Livewire\Component;
 use Wirechat\Wirechat\Facades\Wirechat;
-use Wirechat\Wirechat\Livewire\Attributes\FlatInput;
 use Wirechat\Wirechat\Models\Group;
-use Wirechat\Wirechat\Models\Participant;
 
 class Groups extends Component
 {
-    use AuthorizesAdministrator, ConfirmsAction, ManagesCases, PagesResults {
+    /** @use ListsRecords<Model> */
+    use AuthorizesAdministrator, ConfirmsAction, ListsRecords, ManagesCases, ManagesGroup {
         ConfirmsAction::confirmPassword insteadof ManagesCases;
     }
 
-    /** The group whose members are shown. */
-    #[Locked]
-    public ?int $groupId = null;
-
-    #[Locked]
-    public bool $deleted = false;
-
-    /** The group about to be removed, waiting for its confirmation. */
-    #[Locked]
-    public ?int $removingId = null;
-
-    #[FlatInput]
-    public string $confirmName = '';
-
-    #[FlatInput]
-    public bool $notifyMembers = false;
-
-    public function show(mixed $id): void
+    /** A link from another administration page opens a group at once. */
+    public function mount(): void
     {
-        $this->administrator();
+        $id = filter_var(request()->query('open'), FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
 
-        $this->groupId = (int) $this->group($this->recordId($id))->getKey();
-        $this->deleted = false;
-        $this->page = 1;
-    }
-
-    public function back(): void
-    {
-        $this->administrator();
-
-        $this->groupId = null;
-        $this->page = 1;
-    }
-
-    public function askRemove(mixed $id): void
-    {
-        $this->administrator('groups.remove');
-        $this->removingId = (int) $this->group($this->recordId($id))->getKey();
-        $this->deleted = false;
-        $this->confirmName = '';
-        $this->notifyMembers = false;
-        $this->resetConfirmation();
-    }
-
-    public function cancelRemove(): void
-    {
-        $this->administrator();
-        $this->removingId = null;
-        $this->resetConfirmation();
-    }
-
-    public function remove(GroupRemoval $removal): void
-    {
-        $administrator = $this->administrator('groups.remove');
-        $group = $this->group((int) $this->removingId);
-
-        if (trim($this->confirmName) !== $this->title($group)) {
-            throw ValidationException::withMessages(['confirmName' => __('account::groups.removal.wrong_name')]);
+        if ($id !== false && $this->groups()->whereKey($id)->exists()) {
+            $this->show($id);
         }
-
-        ['reason' => $reason, 'comment' => $comment] = $this->confirmed($administrator, 'group_removed');
-        $removal->start($administrator, $group, $reason, $comment, $this->notifyMembers);
-
-        $this->removingId = null;
-        $this->groupId = null;
-        $this->deleted = true;
-        $this->resetConfirmation();
-    }
-
-    private function title(Group $group): string
-    {
-        return trim((string) $group->name) !== '' ? trim((string) $group->name) : __('account::admin.groups.unnamed');
     }
 
     protected function caseSubject(int $id): User|Group|null
@@ -117,6 +54,120 @@ class Groups extends Component
         return 'groups.view';
     }
 
+    protected function listKey(): string
+    {
+        return $this->listingMembers() ? 'group-members' : 'groups';
+    }
+
+    protected function sorts(): array
+    {
+        if ($this->listingMembers()) {
+            return ['oldest' => __('account::lists.sorts.oldest'), 'newest' => __('account::lists.sorts.newest')];
+        }
+
+        return collect(GroupDirectory::SORTS)->mapWithKeys(fn (string $sort): array => [$sort => __('account::groups.sorts.'.$sort)])->all();
+    }
+
+    protected function filterFields(): array
+    {
+        $select = static fn (string $label, string $group, array $values): array => ['label' => $label, 'type' => 'select',
+            'options' => collect($values)->mapWithKeys(static fn (string $value): array => [$value => __($group.'.'.$value)])->all()];
+
+        if ($this->listingMembers()) {
+            return [
+                'member_state' => $select(__('account::users.status'), 'account::groups.member_states', ['current', 'left', 'removed', 'banned', 'limited']),
+                'member_role' => $select(__('account::users.role'), 'account::admin.roles', ['owner', 'admin', 'participant']),
+                ...$this->dateFilters(),
+            ];
+        }
+
+        return [
+            'state' => $select(__('account::lists.kind'), 'account::groups.states', GroupDirectory::STATES),
+            ...$this->dateFilters(),
+            'min_members' => ['label' => __('account::groups.min_members'), 'type' => 'number'],
+            'min_messages' => ['label' => __('account::groups.min_messages'), 'type' => 'number'],
+        ];
+    }
+
+    protected function columns(): array
+    {
+        $columns = $this->listingMembers()
+            ? ['email', 'role', 'member_status', 'joined', 'added_by', 'left', 'removed_by', 'limit']
+            : ['id', 'type', 'owner', 'members', 'admins', 'messages', 'files', 'complaints', 'created', 'activity', 'status'];
+
+        return collect($columns)->mapWithKeys(fn (string $column): array => [$column => __('account::groups.columns.'.$column)])->all();
+    }
+
+    /** @return Builder<covariant Model> */
+    protected function listQuery(): Builder
+    {
+        if ($this->listingMembers()) {
+            return $this->memberQuery();
+        }
+
+        $filters = [];
+
+        foreach (array_keys($this->filterFields()) as $name) {
+            $filters[$name] = $this->filterValue($name);
+        }
+
+        return app(GroupDirectory::class)->query($this->needle(), $filters, $this->sorting())->with('cover', 'conversation');
+    }
+
+    /** @param Collection<int, Model> $records */
+    protected function listRows(Collection $records): array
+    {
+        if ($this->listingMembers()) {
+            return $this->memberRows($records);
+        }
+
+        $numbers = app(GroupDirectory::class)->numbers($records);
+        $date = static fn (mixed $at): ?string => $at === null ? null : Carbon::parse($at, 'UTC')->isoFormat('LL');
+
+        return $records->map(function (Model $record) use ($numbers, $date): array {
+            /** @var Group $group */
+            $group = $record;
+            $id = (int) $group->getKey();
+            $conversation = $group->conversation_id;
+            $settings = $numbers['settings']->get($id);
+            $restriction = $numbers['restrictions']->get($id);
+            $members = (int) $numbers['members']->get($conversation, 0);
+            $owner = $numbers['owners']->get($conversation);
+            $badges = array_values(array_filter([
+                $restriction === null ? null : ['label' => __('account::restrictions.types.'.$restriction), 'icon' => $restriction === 'closed' ? 'ban' : 'lock', 'tone' => 'danger'],
+                $settings?->archived ? ['label' => __('account::groups.fields.archived'), 'icon' => 'inbox', 'tone' => 'warning'] : null,
+                $settings?->hidden ? ['label' => __('account::groups.fields.hidden'), 'icon' => 'shield-off', 'tone' => 'muted'] : null,
+                $settings?->verified ? ['label' => __('account::groups.fields.verified'), 'icon' => 'shield', 'tone' => 'accent'] : null,
+                $owner === null ? ['label' => __('account::groups.states.ownerless'), 'icon' => 'warning', 'tone' => 'warning'] : null,
+            ]));
+
+            return [
+                'id' => $id,
+                'title' => $this->title($group),
+                'subtitle' => __('account::groups.states.'.$group->type->value).' · '.__('account::admin.groups.members_count', ['count' => $members]),
+                'avatar' => Avatars::group($group),
+                'badges' => $badges,
+                'cells' => [
+                    'id' => $id,
+                    'type' => __('account::groups.states.'.$group->type->value),
+                    'owner' => $owner?->name,
+                    'members' => $members,
+                    'admins' => (int) $numbers['admins']->get($conversation, 0),
+                    'messages' => (int) $numbers['messages']->get($conversation, 0),
+                    'files' => Number::fileSize((int) $numbers['bytes']->get($conversation, 0), 1),
+                    'complaints' => (int) $numbers['complaints']->get($id, 0),
+                    'created' => $group->created_at?->isoFormat('LL'),
+                    'activity' => $date($numbers['activity']->get($conversation)),
+                    'status' => $restriction === null ? __('account::users.statuses.active') : __('account::restrictions.types.'.$restriction),
+                ],
+                'actions' => [
+                    ['label' => __('account::usercard.open'), 'icon' => 'open', 'click' => "show({$id})"],
+                    ['label' => __('account::restrictions.manage'), 'icon' => 'shield', 'click' => "manage({$id})"],
+                ],
+            ];
+        })->all();
+    }
+
     public function render(): View
     {
         $this->administrator();
@@ -129,78 +180,15 @@ class Groups extends Component
             $this->managingId = null;
         }
 
-        $group = $this->groupId === null ? null : $this->groups()->find($this->groupId);
+        $group = $this->groupId === null ? null : $this->groups()->with('cover')->find($this->groupId);
 
-        if ($group === null && $this->groupId !== null) {
+        if ($group === null) {
             $this->groupId = null;
-            $this->page = 1;
+
+            return $this->listView(['before' => 'app::admin.groups-head', 'canCreate' => $this->administrator()->canAdminister('groups.manage')]);
         }
 
-        return $group ? $this->members($group) : $this->listing();
-    }
-
-    private function listing(): View
-    {
-        $needle = $this->needle();
-
-        ['rows' => $groups, 'pager' => $pager] = $this->pageOf($this->groups()
-            ->when($needle !== '', function (Builder $query) use ($needle): void {
-                $query->scopes(['matchingText' => [$needle]]);
-            })
-            ->latest('id'));
-
-        // Current members only: those who left or were removed are scoped out.
-        $counts = Wirechat::participantModelClass()::query()
-            ->whereIn('conversation_id', $groups->pluck('conversation_id'))
-            ->toBase()
-            ->groupBy('conversation_id')
-            ->selectRaw('conversation_id, count(*) as members')
-            ->pluck('members', 'conversation_id');
-
-        return view('app::admin.groups', [
-            'pager' => $pager,
-            'reasons' => $this->removingId === null ? [] : Reasons::grouped(''),
-            'groups' => $groups->map(fn (Group $group): array => $this->row($group, (int) ($counts[$group->conversation_id] ?? 0)))->all(),
-        ]);
-    }
-
-    private function members(Group $group): View
-    {
-        $query = Wirechat::participantModelClass()::query()
-            ->where('conversation_id', $group->conversation_id)
-            ->with('participantable')
-            ->oldest('id');
-
-        ['rows' => $members, 'pager' => $pager] = $this->pageOf($query);
-        $total = Wirechat::participantModelClass()::query()->where('conversation_id', $group->conversation_id)->count();
-
-        return view('app::admin.members', [
-            'pager' => $pager,
-            'reasons' => $this->removingId === null ? [] : Reasons::grouped(''),
-            'group' => $this->row($group, $total),
-            'members' => $members->map(function (Participant $participant): array {
-                // Null once the account is gone.
-                $account = $participant->getRelationValue('participantable');
-
-                return [
-                    'id' => $participant->getKey(),
-                    'name' => $account instanceof Model ? $account->getAttribute('wirechat_name') : __('account::admin.groups.deleted_account'),
-                    'email' => $account instanceof Model ? $account->getAttribute('email') : null,
-                    'role' => __('account::admin.roles.'.$participant->role->value),
-                ];
-            })->all(),
-        ]);
-    }
-
-    /** @return array{id: int|string, name: string, members: int, created: ?string} */
-    private function row(Group $group, int $members): array
-    {
-        return [
-            'id' => $group->getKey(),
-            'name' => $this->title($group),
-            'members' => $members,
-            'created' => $group->created_at?->isoFormat('LL'),
-        ];
+        return $this->groupView($group);
     }
 
     /** @return Builder<Group> */
@@ -213,5 +201,10 @@ class Groups extends Component
     private function group(int $id): Group
     {
         return $this->groups()->findOrFail($id);
+    }
+
+    private function title(Group $group): string
+    {
+        return trim((string) $group->name) !== '' ? trim((string) $group->name) : __('account::admin.groups.unnamed');
     }
 }

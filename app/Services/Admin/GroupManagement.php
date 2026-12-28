@@ -1,0 +1,216 @@
+<?php
+
+namespace App\Services\Admin;
+
+use App\Models\User;
+use App\Moderation\GroupNotice;
+use App\Moderation\GroupSettings;
+use App\Moderation\Journal;
+use App\Moderation\RecipientLocale;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
+use Wirechat\Wirechat\Enums\Actions;
+use Wirechat\Wirechat\Enums\GroupType;
+use Wirechat\Wirechat\Enums\ParticipantRole;
+use Wirechat\Wirechat\Facades\Wirechat;
+use Wirechat\Wirechat\Models\Group;
+use Wirechat\Wirechat\Models\Participant;
+use Wirechat\Wirechat\Support\LiveUpdates;
+
+/** Everything an administrator does to a group short of closing or removing it. */
+class GroupManagement
+{
+    public const array RIGHTS = ['allow_members_to_send_messages', 'allow_members_to_add_others', 'allow_members_to_edit_group_info', 'allow_members_to_invite_others_via_link', 'admins_must_approve_new_members'];
+
+    public const array LIFETIMES = [0, 86400, 604800, 2592000, 7776000];
+
+    public function __construct(private readonly Journal $journal) {}
+
+    public function create(User $administrator, User $owner, string $name, string $type): Group
+    {
+        return DB::transaction(function () use ($administrator, $owner, $name, $type): Group {
+            $group = $owner->createGroup($name)->group()->firstOrFail();
+            $group->forceFill(['type' => GroupType::from($type)])->save();
+            $this->journal->record($administrator, 'group_created', $group, null, ['owner' => $owner->getKey(), 'type' => $type]);
+
+            return $group;
+        });
+    }
+
+    /**
+     * @param  array{name: string, description: ?string, type: string}  $fields
+     * @param  array<string, bool>  $rights
+     * @param  array<string, mixed>  $settings
+     */
+    public function update(User $administrator, Group $group, array $fields, array $rights, array $settings, int $lifetime, ?UploadedFile $photo): void
+    {
+        DB::transaction(function () use ($administrator, $group, $fields, $rights, $settings, $lifetime, $photo): void {
+            $group->forceFill(['name' => $fields['name'], 'description' => $fields['description'], 'type' => GroupType::from($fields['type'])]
+                + array_intersect_key($rights, array_flip(self::RIGHTS)));
+            $changed = array_keys($group->getDirty());
+            $group->save();
+
+            $stored = GroupSettings::of($group);
+            $stored->fill($settings);
+            $changed = array_merge($changed, array_values(array_diff(array_keys($stored->getDirty()), ['group_id', 'conversation_id', 'updated_at'])));
+            $stored->save();
+
+            $conversation = $group->conversation;
+
+            if ($lifetime !== (int) $conversation->disappearing_duration) {
+                $lifetime === 0 ? $conversation->turnOffDisappearing() : $conversation->turnOnDisappearing($lifetime);
+                $changed[] = 'message_lifetime';
+            }
+
+            if ($photo !== null) {
+                $old = $group->cover;
+                $group->storeCoverPhoto($photo);
+                $old?->delete();
+                $changed[] = 'photo';
+            }
+
+            if ($changed !== []) {
+                $this->journal->record($administrator, 'group_edited', $group, null, ['fields' => $changed]);
+            }
+        });
+    }
+
+    public function add(User $administrator, Group $group, User $user): void
+    {
+        DB::transaction(function () use ($administrator, $group, $user): void {
+            $group->conversation->addParticipant($user, undoAdminRemovalAction: true);
+            $this->journal->record($administrator, 'member_added', $group, null, ['account' => $user->getKey()]);
+        });
+    }
+
+    /** @param  string  $change  "remove", "ban", "unban", "promote", "demote" or "owner" */
+    public function member(User $administrator, Group $group, Participant $member, string $change): void
+    {
+        abort_if($member->conversation_id !== $group->conversation_id, 404);
+        abort_if(in_array($change, ['remove', 'ban', 'promote', 'demote'], true) && $member->role === ParticipantRole::OWNER, 422, __('account::groups.manage.owner_first'));
+
+        DB::transaction(function () use ($administrator, $group, $member, $change): void {
+            match ($change) {
+                'remove' => $this->exclude($group, $member, Actions::REMOVED_BY_ADMIN),
+                'ban' => $this->ban($group, $member),
+                'unban' => $member->liftBanByAdmin(),
+                'promote' => $member->forceFill(['role' => ParticipantRole::ADMIN])->save(),
+                'demote' => $member->forceFill(['role' => ParticipantRole::PARTICIPANT])->save(),
+                'owner' => $this->handOver($group, $member),
+                default => abort(422),
+            };
+            $this->journal->record($administrator, 'member_'.$change, $group, null, ['member' => $member->getKey(), 'account' => $member->participantable_id]);
+        });
+    }
+
+    public function readOnly(User $administrator, Group $group, User $user, ?Carbon $until): void
+    {
+        DB::table('group_member_limits')->updateOrInsert(['conversation_id' => $group->conversation_id, 'user_id' => $user->getKey()],
+            ['ends_at' => $until?->toDateTimeString(), 'created_by' => $administrator->getKey(), 'created_at' => now()]);
+        $this->journal->record($administrator, 'member_read_only', $group, null, ['account' => $user->getKey(), 'until' => $until?->toIso8601String()]);
+    }
+
+    public function writeAgain(User $administrator, Group $group, User $user): void
+    {
+        DB::table('group_member_limits')->where('conversation_id', $group->conversation_id)->where('user_id', $user->getKey())->delete();
+        $this->journal->record($administrator, 'member_writes_again', $group, null, ['account' => $user->getKey()]);
+    }
+
+    /** A warning goes to the owner and the admins, an announcement to every member. */
+    public function tell(User $administrator, Group $group, string $event, string $text): void
+    {
+        $members = $group->conversation->participants()->with('participantable')
+            ->when($event === 'warning', static fn ($query) => $query->whereIn('role', [ParticipantRole::OWNER, ParticipantRole::ADMIN]))->get();
+
+        foreach ($members as $member) {
+            $account = $member->getRelationValue('participantable');
+
+            if ($account instanceof User) {
+                rescue(fn () => $account->notify((new GroupNotice($group, $event, null, $text))->locale(RecipientLocale::of($account))));
+            }
+        }
+
+        $this->journal->record($administrator, 'group_'.$event, $group, null, ['recipients' => $members->count()]);
+    }
+
+    /** The members of the source join the target. The source then goes to the bin (GroupRemoval). */
+    public function moveMembers(User $administrator, Group $source, Group $target): int
+    {
+        abort_if($source->is($target), 422);
+        $moved = 0;
+
+        DB::transaction(function () use ($administrator, $source, $target, &$moved): void {
+            $present = Wirechat::participantModelClass()::query()->withoutGlobalScopes()->where('conversation_id', $target->conversation_id)
+                ->where('participantable_type', (new User)->getMorphClass())->pluck('participantable_id')->flip();
+
+            foreach ($source->conversation->participants()->with('participantable')->get() as $member) {
+                $account = $member->getRelationValue('participantable');
+
+                // Whoever left or was removed from the target is not brought back.
+                if ($account instanceof User && ! $present->has($account->getKey())) {
+                    $target->conversation->addParticipant($account);
+                    $moved++;
+                }
+            }
+
+            $this->journal->record($administrator, 'group_merged', $source, null, ['into' => $target->getKey(), 'members' => $moved]);
+        });
+
+        return $moved;
+    }
+
+    /** Deletes the messages of a period, with their files. This cannot be undone. */
+    public function clear(User $administrator, Group $group, Carbon $from, Carbon $to, string $reason): int
+    {
+        $count = 0;
+        $messages = Wirechat::messageModelClass()::query()->withoutGlobalScopes()->whereNull('deleted_at')
+            ->where('conversation_id', $group->conversation_id)->whereBetween('created_at', [$from, $to]);
+
+        foreach ($messages->lazyById(200) as $message) {
+            $message->delete();
+            $count++;
+        }
+
+        $this->journal->record($administrator, 'group_cleared', $group, null, ['from' => $from->toDateString(), 'to' => $to->toDateString(), 'messages' => $count], $reason);
+
+        return $count;
+    }
+
+    /**
+     * The same records the group's own removals write. The actor is a member of
+     * the group, because the member lists of the chat expect one; the journal
+     * keeps who really did it.
+     */
+    private function exclude(Group $group, Participant $member, Actions $type): void
+    {
+        $actor = $group->conversation->participants()->whereIn('role', [ParticipantRole::OWNER, ParticipantRole::ADMIN])
+            ->whereKeyNot($member->getKey())->oldest('id')->first() ?? $member;
+
+        if (! Wirechat::actionModelClass()::query()->where('actionable_type', $member->getMorphClass())->where('actionable_id', $member->getKey())->where('type', $type)->exists()) {
+            Wirechat::actionModelClass()::create([
+                'actionable_id' => $member->getKey(), 'actionable_type' => $member->getMorphClass(),
+                'actor_id' => $actor->getKey(), 'actor_type' => $actor->getMorphClass(), 'type' => $type,
+            ]);
+        }
+
+        $member->forceFill(['role' => ParticipantRole::PARTICIPANT])->save();
+        $member->unsetRelation('actions');
+        app(LiveUpdates::class)->membership($member);
+    }
+
+    private function ban(Group $group, Participant $member): void
+    {
+        $this->exclude($group, $member, Actions::REMOVED_BY_ADMIN);
+        $this->exclude($group, $member, Actions::BANNED_BY_ADMIN);
+    }
+
+    private function handOver(Group $group, Participant $member): void
+    {
+        foreach ($group->conversation->participants()->where('role', ParticipantRole::OWNER)->whereKeyNot($member->getKey())->get() as $owner) {
+            $owner->forceFill(['role' => ParticipantRole::ADMIN])->save();
+        }
+
+        $member->forceFill(['role' => ParticipantRole::OWNER])->save();
+    }
+}

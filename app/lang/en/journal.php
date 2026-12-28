@@ -5,6 +5,11 @@ return [
     'subjects' => ['user' => 'Account', 'group' => 'Group', 'report' => 'Report', 'role' => 'Role', 'setting' => 'Setting', 'reason' => 'Reason', 'announcement' => 'Announcement'],
     'actions' => [
         'sessions_ended' => 'Sessions ended',
+        'group_created' => 'Group created', 'group_edited' => 'Group edited', 'group_warning' => 'Group warned', 'group_announcement' => 'Announcement sent to a group',
+        'group_merged' => 'Groups merged', 'group_cleared' => 'Group messages cleared', 'member_added' => 'Member added', 'member_remove' => 'Member removed',
+        'member_ban' => 'Member banned', 'member_unban' => 'Member unbanned', 'member_promote' => 'Member made admin', 'member_demote' => 'Admin rights removed',
+        'member_owner' => 'Owner changed', 'member_read_only' => 'Member made read-only', 'member_writes_again' => 'Member may write again',
+        'invite_revoked' => 'Invite link revoked', 'request_approve' => 'Join request approved', 'request_reject' => 'Join request rejected',
         'two_factor_reset' => 'Two-factor sign-in reset',
         'group_removed' => 'Group put in the bin',
         'group_restored' => 'Group restored from the bin',

@@ -1,0 +1,596 @@
+<?php
+
+namespace App\Livewire\Admin\Concerns;
+
+use App\Admin\Avatars;
+use App\Http\Middleware\SetLocale;
+use App\Models\User;
+use App\Moderation\Csv;
+use App\Moderation\GroupSettings;
+use App\Moderation\Journal;
+use App\Moderation\JournalEntry;
+use App\Moderation\Reasons;
+use App\Moderation\ViewerZone;
+use App\Services\Admin\GroupDirectory;
+use App\Services\Admin\GroupManagement;
+use App\Services\Admin\GroupRemoval;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Number;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
+use Illuminate\View\View;
+use Livewire\Attributes\Locked;
+use Symfony\Component\HttpFoundation\StreamedResponse;
+use Wirechat\Wirechat\Facades\Wirechat;
+use Wirechat\Wirechat\Livewire\Attributes\FlatInput;
+use Wirechat\Wirechat\Models\Group;
+use Wirechat\Wirechat\Models\Participant;
+use Wirechat\Wirechat\Support\Like;
+
+/** The card of one group: its fields, members, invitations, requests, statistics and actions. */
+trait ManagesGroup
+{
+    private const array TABS = ['overview', 'members', 'invites', 'statistics'];
+
+    /** The group whose card is open. */
+    #[Locked]
+    public ?int $groupId = null;
+
+    #[FlatInput]
+    public string $tab = 'overview';
+
+    #[Locked]
+    public bool $deleted = false;
+
+    /** The group about to be removed, waiting for its confirmation. */
+    #[Locked]
+    public ?int $removingId = null;
+
+    #[FlatInput]
+    public string $confirmName = '';
+
+    #[FlatInput]
+    public bool $notifyMembers = false;
+
+    /** @var array<mixed> the fields, rights and settings of the open group */
+    #[FlatInput]
+    public array $form = [];
+
+    /** @var mixed an uploaded file */
+    public $cover = null;
+
+    /** @var array<mixed> the fields of the group to create */
+    #[FlatInput]
+    public array $create = [];
+
+    #[FlatInput]
+    public string $memberEmail = '';
+
+    #[FlatInput]
+    public string $limitUntil = '';
+
+    #[FlatInput]
+    public string $message = '';
+
+    #[FlatInput]
+    public string $mergeInto = '';
+
+    #[FlatInput]
+    public string $clearFrom = '';
+
+    #[FlatInput]
+    public string $clearTo = '';
+
+    #[FlatInput]
+    public string $rejectReason = '';
+
+    #[Locked]
+    public bool $saved = false;
+
+    public function show(mixed $id): void
+    {
+        $this->administrator();
+
+        $group = $this->group($this->recordId($id));
+        $this->groupId = (int) $group->getKey();
+        $this->tab = 'overview';
+        $this->deleted = false;
+        $this->resetListState();
+        $this->fillForm($group);
+    }
+
+    public function back(): void
+    {
+        $this->administrator();
+
+        $this->groupId = null;
+        $this->removingId = null;
+        $this->resetListState();
+    }
+
+    public function showTab(mixed $tab): void
+    {
+        $this->administrator();
+        abort_unless(in_array($tab, self::TABS, true), 422);
+
+        $this->tab = $tab;
+        $this->saved = false;
+        $this->resetListState();
+        $this->resetValidation();
+    }
+
+    public function createGroup(GroupManagement $groups): void
+    {
+        $administrator = $this->administrator('groups.manage');
+        $this->validate([
+            'create.name' => ['required', 'string', 'max:120'],
+            'create.owner' => ['required', 'email', 'max:255'],
+            'create.type' => ['required', Rule::in(['private', 'public'])],
+        ]);
+        $owner = $this->account((string) $this->create['owner'], 'create.owner');
+
+        if (! $owner->canCreateGroups()) {
+            throw ValidationException::withMessages(['create.owner' => __('account::groups.manage.cannot_own')]);
+        }
+
+        $group = $groups->create($administrator, $owner, trim((string) $this->create['name']), (string) $this->create['type']);
+        $this->create = [];
+        $this->show($group->getKey());
+    }
+
+    public function save(GroupManagement $groups): void
+    {
+        $administrator = $this->administrator('groups.manage');
+        $group = $this->openGroup();
+        $this->validate([
+            'form.name' => ['required', 'string', 'max:120'],
+            'form.description' => ['nullable', 'string', 'max:500'],
+            'form.type' => ['required', Rule::in(['private', 'public'])],
+            'form.member_limit' => ['nullable', 'integer', 'min:2', 'max:'.Wirechat::getDefaultPanel()->getMaxGroupMembers()],
+            'form.slow_mode' => ['required', Rule::in(GroupSettings::SLOW_MODES)],
+            'form.lifetime' => ['required', Rule::in(GroupManagement::LIFETIMES)],
+            'form.announcement' => ['nullable', 'string', 'max:500'],
+            'form.tags' => ['nullable', 'string', 'max:300'],
+            'form.notes' => ['nullable', 'string', 'max:5000'],
+            'cover' => ['nullable', 'file', 'max:5120', 'mimes:jpg,jpeg,png,webp'],
+        ]);
+        $text = fn (string $field): ?string => trim((string) ($this->form[$field] ?? '')) ?: null;
+        $flag = fn (string $field): bool => filter_var($this->form[$field] ?? false, FILTER_VALIDATE_BOOL);
+
+        $groups->update(
+            $administrator,
+            $group,
+            ['name' => (string) $text('name'), 'description' => $text('description'), 'type' => (string) $this->form['type']],
+            array_combine(GroupManagement::RIGHTS, array_map($flag, GroupManagement::RIGHTS)),
+            [
+                'member_limit' => $text('member_limit') === null ? null : (int) $this->form['member_limit'],
+                'slow_mode' => (int) $this->form['slow_mode'],
+                'announcement' => $text('announcement'), 'tags' => $text('tags'), 'notes' => $text('notes'),
+                'allow_links' => $flag('allow_links'), 'allow_files' => $flag('allow_files'), 'allow_voice' => $flag('allow_voice'),
+                'archived' => $flag('archived'), 'hidden' => $flag('hidden'), 'verified' => $flag('verified'),
+            ],
+            (int) $this->form['lifetime'],
+            $this->cover,
+        );
+        $this->cover = null;
+        $this->saved = true;
+        $this->fillForm($group->refresh());
+    }
+
+    public function addMember(GroupManagement $groups): void
+    {
+        $administrator = $this->administrator('groups.manage');
+        $groups->add($administrator, $this->openGroup(), $this->account($this->memberEmail, 'memberEmail'));
+        $this->memberEmail = '';
+    }
+
+    public function changeMember(mixed $id, mixed $change, GroupManagement $groups): void
+    {
+        $administrator = $this->administrator('groups.manage');
+        abort_unless(is_string($change), 422);
+        $group = $this->openGroup();
+        $member = $this->member($group, $this->recordId($id));
+
+        if (in_array($change, ['read_only', 'write'], true)) {
+            $account = $member->getRelationValue('participantable');
+            abort_unless($account instanceof User && ! $account->isStaff(), 422);
+
+            if ($change === 'write') {
+                $groups->writeAgain($administrator, $group, $account);
+
+                return;
+            }
+
+            $this->validate(['limitUntil' => ['nullable', 'date_format:Y-m-d', 'after:today']]);
+            $groups->readOnly($administrator, $group, $account,
+                $this->limitUntil === '' ? null : Carbon::parse($this->limitUntil, ViewerZone::of($administrator))->endOfDay()->utc());
+
+            return;
+        }
+
+        $groups->member($administrator, $group, $member, $change);
+    }
+
+    public function sendMessage(mixed $event, GroupManagement $groups): void
+    {
+        $administrator = $this->administrator('groups.manage');
+        abort_unless(in_array($event, ['warning', 'announcement'], true), 422);
+        $this->validate(['message' => ['required', 'string', 'max:2000']]);
+        $groups->tell($administrator, $this->openGroup(), $event, trim($this->message));
+        $this->message = '';
+        $this->saved = true;
+    }
+
+    public function merge(GroupManagement $groups, GroupRemoval $removal): void
+    {
+        $administrator = $this->administrator('groups.remove');
+        $source = $this->openGroup();
+        ['reason' => $reason, 'comment' => $comment] = $this->confirmed($administrator, 'group_merged', ['mergeInto' => ['required', 'integer']]);
+        $target = $this->groups()->find((int) $this->mergeInto);
+
+        if ($target === null || $target->is($source)) {
+            throw ValidationException::withMessages(['mergeInto' => __('account::groups.manage.no_target')]);
+        }
+
+        $groups->moveMembers($administrator, $source, $target);
+        $removal->start($administrator, $source, $reason, $comment, false);
+        $this->resetConfirmation();
+        $this->mergeInto = '';
+        $this->show($target->getKey());
+    }
+
+    public function clearMessages(GroupManagement $groups): void
+    {
+        $administrator = $this->administrator('groups.remove');
+        $group = $this->openGroup();
+        ['reason' => $reason] = $this->confirmed($administrator, 'group_cleared', [
+            'clearFrom' => ['required', 'date_format:Y-m-d'],
+            'clearTo' => ['required', 'date_format:Y-m-d', 'after_or_equal:clearFrom'],
+        ]);
+        $zone = ViewerZone::of($administrator);
+        $groups->clear($administrator, $group, Carbon::parse($this->clearFrom, $zone)->startOfDay()->utc(), Carbon::parse($this->clearTo, $zone)->endOfDay()->utc(), $reason);
+        $this->reset('clearFrom', 'clearTo');
+        $this->resetConfirmation();
+        $this->saved = true;
+    }
+
+    public function revokeInvite(mixed $id): void
+    {
+        $administrator = $this->administrator('groups.manage');
+        $group = $this->openGroup();
+        $invite = $group->inviteLinks()->findOrFail($this->recordId($id));
+        $invite->forceFill(['revoked_at' => now()])->save();
+        app(Journal::class)->record($administrator, 'invite_revoked', $group, null, ['invite' => $invite->getKey()]);
+    }
+
+    public function decideRequest(mixed $id, mixed $decision): void
+    {
+        $administrator = $this->administrator('groups.manage');
+        abort_unless(in_array($decision, ['approve', 'reject'], true), 422);
+        $group = $this->openGroup();
+        $request = $group->pendingJoinRequests()->findOrFail($this->recordId($id));
+
+        DB::transaction(function () use ($administrator, $group, $request, $decision): void {
+            if ($decision === 'approve') {
+                $requester = $request->requester;
+                abort_unless($requester instanceof User, 404);
+                $request->approve($administrator);
+                $group->conversation->addParticipant($requester, undoAdminRemovalAction: true);
+            } else {
+                $this->validate(['rejectReason' => ['nullable', 'string', 'max:500']]);
+                $request->forceFill(['data' => ($request->data ?? []) + ['rejected_reason' => trim($this->rejectReason) ?: null]]);
+                $request->dismiss($administrator);
+            }
+
+            app(Journal::class)->record($administrator, 'request_'.$decision, $group, null, ['request' => $request->getKey()]);
+        });
+        $this->rejectReason = '';
+    }
+
+    /** Fields, members and statistics. No message text. */
+    public function exportGroup(GroupDirectory $directory): StreamedResponse
+    {
+        $this->administrator();
+        $group = $this->openGroup();
+        $statistics = $directory->statistics($group, ViewerZone::of($this->administrator()));
+        $members = $group->conversation->participants()->with('participantable')->get();
+
+        $rows = [
+            [__('account::groups.columns.id'), $group->getKey()],
+            [__('account::groups.fields.name'), $group->name],
+            [__('account::groups.fields.description'), $group->description],
+        ];
+
+        foreach ($members as $member) {
+            $account = $member->getRelationValue('participantable');
+            $rows[] = [__('account::admin.roles.'.$member->role->value), $account?->getAttribute('name'), $account?->getAttribute('email'), $member->created_at?->toIso8601String()];
+        }
+
+        foreach ($statistics['perDay'] as $day => $total) {
+            $rows[] = [$day, $total, $statistics['joined'][$day], $statistics['left'][$day]];
+        }
+
+        return Csv::download('group-'.$group->getKey().'.csv', ['', '', '', ''], $rows);
+    }
+
+    public function askRemove(mixed $id): void
+    {
+        $this->administrator('groups.remove');
+        $this->removingId = (int) $this->group($this->recordId($id))->getKey();
+        $this->deleted = false;
+        $this->confirmName = '';
+        $this->notifyMembers = false;
+        $this->resetConfirmation();
+    }
+
+    public function cancelRemove(): void
+    {
+        $this->administrator();
+        $this->removingId = null;
+        $this->resetConfirmation();
+    }
+
+    public function remove(GroupRemoval $removal): void
+    {
+        $administrator = $this->administrator('groups.remove');
+        $group = $this->group((int) $this->removingId);
+
+        if (trim($this->confirmName) !== $this->title($group)) {
+            throw ValidationException::withMessages(['confirmName' => __('account::groups.removal.wrong_name')]);
+        }
+
+        ['reason' => $reason, 'comment' => $comment] = $this->confirmed($administrator, 'group_removed');
+        $removal->start($administrator, $group, $reason, $comment, $this->notifyMembers);
+
+        $this->removingId = null;
+        $this->groupId = null;
+        $this->deleted = true;
+        $this->resetConfirmation();
+    }
+
+    private function listingMembers(): bool
+    {
+        return $this->groupId !== null && $this->tab === 'members';
+    }
+
+    private function resetListState(): void
+    {
+        $this->reset('search', 'filters', 'selected', 'sort', 'hidden');
+        $this->page = 1;
+    }
+
+    private function openGroup(): Group
+    {
+        return $this->group((int) $this->groupId);
+    }
+
+    private function member(Group $group, int $id): Participant
+    {
+        return Wirechat::participantModelClass()::query()->withoutGlobalScopes()->with('participantable')
+            ->where('conversation_id', $group->conversation_id)->findOrFail($id);
+    }
+
+    private function account(string $email, string $field): User
+    {
+        $user = User::query()->whereRaw('lower(email) = ?', [mb_strtolower(trim($email))])->first();
+
+        return $user ?? throw ValidationException::withMessages([$field => __('account::groups.manage.no_account')]);
+    }
+
+    private function fillForm(Group $group): void
+    {
+        $settings = GroupSettings::of($group);
+        $this->form = [
+            'name' => (string) $group->name,
+            'description' => (string) $group->description,
+            'type' => $group->type->value,
+            'lifetime' => (int) $group->conversation->disappearing_duration,
+            'member_limit' => (string) $settings->member_limit,
+            'slow_mode' => $settings->slow_mode,
+            'announcement' => (string) $settings->announcement,
+            'tags' => (string) $settings->tags,
+            'notes' => (string) $settings->notes,
+        ];
+
+        foreach (GroupManagement::RIGHTS as $right) {
+            $this->form[$right] = (bool) $group->getAttribute($right);
+        }
+
+        foreach (['allow_links', 'allow_files', 'allow_voice', 'archived', 'hidden', 'verified'] as $field) {
+            $this->form[$field] = (bool) $settings->getAttribute($field);
+        }
+    }
+
+    /** @return Builder<covariant Model> */
+    private function memberQuery(): Builder
+    {
+        $group = $this->openGroup();
+        $state = $this->filterValue('member_state');
+        $needle = $this->needle();
+        $query = Wirechat::participantModelClass()::query()->withoutGlobalScopes()->with('participantable', 'actions')
+            ->where('conversation_id', $group->conversation_id)
+            ->when($this->filterValue('member_role') !== '', fn (Builder $members) => $members->where('role', $this->filterValue('member_role')))
+            ->when($needle !== '', static fn (Builder $members) => $members->whereHasMorph('participantable', [User::class], static fn (Builder $users) => $users->where(static function (Builder $match) use ($needle): void {
+                Like::orWhereContains($match, 'name', $needle);
+                Like::orWhereContains($match, 'email', $needle);
+            })));
+
+        match ($state) {
+            'current' => $query->whereNull('exited_at')->whereDoesntHave('actions', static fn (Builder $actions) => $actions->scopes(['removedByAdmin'])),
+            'left' => $query->whereNotNull('exited_at'),
+            'removed' => $query->whereHas('actions', static fn (Builder $actions) => $actions->scopes(['removedByAdmin'])),
+            'banned' => $query->whereHas('actions', static fn (Builder $actions) => $actions->scopes(['bans'])),
+            'limited' => $query->where('participantable_type', (new User)->getMorphClass())->whereIn('participantable_id', DB::table('group_member_limits')->where('conversation_id', $group->conversation_id)->select('user_id')),
+            default => null,
+        };
+        $this->betweenFilterDates($query);
+
+        return $this->sorting() === 'newest' ? $query->latest('id') : $query->oldest('id');
+    }
+
+    /**
+     * @param  Collection<int, Model>  $records
+     * @return list<array<string, mixed>>
+     */
+    private function memberRows(Collection $records): array
+    {
+        $group = $this->openGroup();
+        $zone = ViewerZone::of($this->administrator());
+        $date = static fn (mixed $at): ?string => $at === null ? null : Carbon::parse($at, 'UTC')->setTimezone($zone)->isoFormat('LL');
+        $limits = DB::table('group_member_limits')->where('conversation_id', $group->conversation_id)
+            ->where(static fn ($ends) => $ends->whereNull('ends_at')->orWhere('ends_at', '>', now()))->get()->keyBy('user_id');
+        $adds = DB::table('group_member_adds')->whereIn('participant_id', $records->modelKeys())->pluck('added_by', 'participant_id');
+        $adders = Avatars::accounts($adds->values());
+        $canManage = $this->administrator()->canAdminister('groups.manage');
+
+        return $records->map(function (Model $record) use ($date, $limits, $adds, $adders, $canManage): array {
+            /** @var Participant $member */
+            $member = $record;
+            $id = (int) $member->getKey();
+            $account = $member->getRelationValue('participantable');
+            $account = $account instanceof User ? $account : null;
+            $removal = $member->removedByAdminAction();
+            $banned = $member->isBannedByAdmin();
+            $limit = $account === null ? null : $limits->get($account->getKey());
+            $status = __('account::groups.member_states.'.match (true) {
+                $banned => 'banned', $removal !== null => 'removed', $member->exited_at !== null => 'left', default => 'current',
+            });
+            $role = __('account::admin.roles.'.$member->role->value);
+            $current = ! $banned && $removal === null && $member->exited_at === null;
+            $remover = $removal?->getRelationValue('actor');
+            $button = static fn (string $change, string $icon, bool $danger = false): array => ['label' => __('account::groups.member_actions.'.$change), 'icon' => $icon, 'click' => "changeMember({$id}, '{$change}')", 'danger' => $danger];
+
+            $actions = [];
+
+            if ($canManage) {
+                if ($current) {
+                    if ($member->role->value !== 'owner') {
+                        $actions[] = $button($member->role->value === 'admin' ? 'demote' : 'promote', 'shield');
+                        $actions[] = $button('owner', 'user');
+                        $actions[] = $button('remove', 'user-minus', true);
+                        $actions[] = $button('ban', 'ban', true);
+                    }
+
+                    if ($account !== null && ! $account->isStaff()) {
+                        $actions[] = $limit === null ? $button('read_only', 'lock') : $button('write', 'unlock');
+                    }
+                } elseif ($banned) {
+                    $actions[] = $button('unban', 'unlock');
+                }
+            }
+
+            if ($account !== null) {
+                $actions[] = ['label' => __('account::usercard.open'), 'icon' => 'user', 'href' => route('admin.users', ['open' => $account->getKey()])];
+            }
+
+            return [
+                'id' => $id,
+                'title' => $account === null ? __('account::admin.groups.deleted_account') : $account->name,
+                'subtitle' => $role.' · '.$status,
+                'avatar' => Avatars::user($account),
+                'badges' => $limit === null ? [] : [['label' => __('account::restrictions.types.read_only'), 'icon' => 'lock', 'tone' => 'warning']],
+                'cells' => [
+                    'email' => $account?->email,
+                    'role' => $role,
+                    'member_status' => $status,
+                    'joined' => $date($member->created_at),
+                    'added_by' => $adders->get((int) $adds->get($id))?->name,
+                    'left' => $date($member->exited_at ?? $removal?->created_at),
+                    'removed_by' => $remover instanceof Participant ? $remover->getRelationValue('participantable')?->getAttribute('name') : $remover?->getAttribute('name'),
+                    'limit' => $limit === null ? null : ($limit->ends_at === null ? __('account::restrictions.forever') : $date($limit->ends_at)),
+                ],
+                'actions' => $actions,
+            ];
+        })->all();
+    }
+
+    private function groupView(Group $group): View
+    {
+        $administrator = $this->administrator();
+        $zone = ViewerZone::of($administrator);
+        $date = static fn (mixed $at): ?string => $at === null ? null : Carbon::parse($at, 'UTC')->setTimezone($zone)->isoFormat('LLL');
+        $tab = in_array($this->tab, self::TABS, true) ? $this->tab : 'overview';
+        $data = [
+            'group' => ['id' => (int) $group->getKey(), 'name' => $this->title($group), 'avatar' => Avatars::group($group)],
+            'tab' => $tab,
+            'tabs' => ['overview' => 'info', 'members' => 'users', 'invites' => 'link', 'statistics' => 'chart'],
+            'canManage' => $administrator->canAdminister('groups.manage'),
+            'canRemove' => $administrator->canAdminister('groups.remove'),
+            'reasons' => Reasons::grouped(''),
+        ];
+
+        if ($tab === 'members') {
+            return $this->listView($data + ['before' => 'app::admin.group-head']);
+        }
+
+        if ($tab === 'invites') {
+            $invites = $group->inviteLinks()->latest('id')->limit(100)->get();
+            $requests = $group->joinRequests()->latest('id')->limit(100)->get();
+            $accounts = Avatars::accounts($invites->pluck('created_by_id')->merge($requests->pluck('requester_id'))->merge($requests->pluck('reviewed_by_id')));
+            $data['invites'] = $invites->map(fn ($invite): array => [
+                'id' => $invite->id,
+                'link' => $invite->name ?: '…'.substr($invite->token, -6),
+                'by' => $accounts->get((int) $invite->created_by_id)?->name,
+                'avatar' => Avatars::user($accounts->get((int) $invite->created_by_id)),
+                'created' => $date($invite->created_at),
+                'expires' => $date($invite->expires_at),
+                'limit' => $invite->limit,
+                'used' => $invite->usages,
+                'revoked' => $invite->revoked_at !== null,
+                'active' => $invite->revoked_at === null && ($invite->expires_at === null || $invite->expires_at->isFuture()) && ($invite->limit === null || $invite->usages < $invite->limit),
+            ])->all();
+            $data['requests'] = $requests->map(fn ($request): array => [
+                'id' => $request->id,
+                'name' => $accounts->get((int) $request->requester_id)?->name,
+                'avatar' => Avatars::user($accounts->get((int) $request->requester_id)),
+                'sent' => $date($request->created_at),
+                'status' => $request->status->value,
+                'pending' => $request->reviewed_at === null && $request->status->value === 'pending',
+                'by' => $accounts->get((int) $request->reviewed_by_id)?->name,
+                'at' => $date($request->reviewed_at),
+                'why' => $request->data['rejected_reason'] ?? null,
+            ])->all();
+
+            return view('app::admin.group', $data);
+        }
+
+        if ($tab === 'statistics') {
+            $statistics = app(GroupDirectory::class)->statistics($group, $zone);
+            $label = static fn (array $values, callable $name): array => collect($values)->mapWithKeys(static fn (mixed $value, mixed $key): array => [$name($key) => $value])->all();
+            $data['charts'] = [
+                __('account::groups.statistics.members') => $statistics['joined'],
+                __('account::groups.statistics.left') => $statistics['left'],
+                __('account::groups.statistics.per_day') => $statistics['perDay'],
+                __('account::groups.statistics.per_hour') => $label($statistics['perHour'], static fn (int $hour): string => sprintf('%02d:00', $hour)),
+                __('account::groups.statistics.languages') => $label($statistics['languages'], static fn (string $code): string => SetLocale::LOCALES[$code] ?? $code),
+            ];
+            $data['active'] = array_map(static fn (array $entry): array => ['name' => $entry['user']?->name, 'avatar' => Avatars::user($entry['user']), 'total' => $entry['total']], $statistics['active']);
+            $data['files'] = $label(array_map(static fn (array $kind): string => $kind[0].' · '.Number::fileSize($kind[1], 1), $statistics['files']), static fn (string $kind): string => __('account::users.file_kinds.'.$kind));
+            $data['space'] = Number::fileSize(array_sum(array_column($statistics['files'], 1)), 1);
+            $data['risks'] = $label($statistics['risks'], static fn (string $risk): string => __('account::groups.statistics.risks.'.$risk));
+
+            return view('app::admin.group', $data);
+        }
+
+        $settings = GroupSettings::of($group);
+        $data['facts'] = array_filter([
+            'ID' => $group->getKey(),
+            __('account::groups.columns.created') => $date($group->created_at),
+            __('account::groups.columns.activity') => $date(Wirechat::messageModelClass()::query()->withoutGlobalScopes()->where('conversation_id', $group->conversation_id)->max('created_at')),
+            __('account::groups.fields.link') => $group->inviteLinks()->whereNull('revoked_at')->latest('is_primary')->exists() ? __('account::users.yes') : __('account::users.no'),
+        ], filled(...));
+        $data['rights'] = GroupManagement::RIGHTS;
+        $data['slowModes'] = GroupSettings::SLOW_MODES;
+        $data['lifetimes'] = GroupManagement::LIFETIMES;
+        $data['maxMembers'] = Wirechat::getDefaultPanel()->getMaxGroupMembers();
+        $data['announcement'] = $settings->announcement;
+        $data['history'] = JournalEntry::query()->where('subject_type', 'group')->where('subject_id', $group->getKey())->latest('id')->limit(15)->get()
+            ->map(static fn (JournalEntry $entry): array => ['time' => $date($entry->created_at), 'action' => JournalEntry::label($entry->action), 'actor' => $entry->actor_label])->all();
+
+        return view('app::admin.group', $data);
+    }
+}
