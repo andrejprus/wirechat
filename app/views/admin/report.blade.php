@@ -7,6 +7,10 @@
         <p role="status" class="flex items-center gap-2 rounded-lg bg-zinc-100 p-3 dark:bg-zinc-800"><x-wirechat::glyph name="check" />{{ __('account::usercard.done') }}</p>
     @endif
 
+    @if ($busy)
+        @include('app::admin.busy')
+    @endif
+
     <dl class="grid gap-3 sm:grid-cols-2">
         @foreach (['reporter' => $reporter, 'reported' => $reported] as $side => $person)
             <div wire:key="side-{{ $side }}">
@@ -80,6 +84,7 @@
 
     @if ($canHandle)
         <form wire:submit="save" class="flex flex-col gap-3 rounded-xl border border-zinc-200 p-3 dark:border-zinc-700">
+            @include('app::admin.templates', ['method' => 'useTemplate'])
             <div class="flex flex-wrap gap-3">
                 <x-wirechat::label class="flex flex-col gap-1">
                     {{ __('account::users.status') }}

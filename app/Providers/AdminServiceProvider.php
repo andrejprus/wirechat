@@ -8,6 +8,7 @@ use App\Livewire\Admin\Approvals as ApprovalsPage;
 use App\Livewire\Admin\Bin;
 use App\Livewire\Admin\Groups;
 use App\Livewire\Admin\Journal;
+use App\Livewire\Admin\Reasons;
 use App\Livewire\Admin\Reports;
 use App\Livewire\Admin\Roles;
 use App\Livewire\Admin\Settings as SettingsPage;
@@ -49,6 +50,7 @@ class AdminServiceProvider extends ServiceProvider
         Livewire::component('app.admin.journal', Journal::class);
         Livewire::component('app.admin.reports', Reports::class);
         Livewire::component('app.admin.roles', Roles::class);
+        Livewire::component('app.admin.reasons', Reasons::class);
         Livewire::component('app.admin.system', System::class);
         Livewire::component('app.admin.announcements', Announcements::class);
         Livewire::component('app.admin.approvals', ApprovalsPage::class);

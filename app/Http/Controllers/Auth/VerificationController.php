@@ -20,7 +20,7 @@ class VerificationController extends AuthController
 
         return view('app::auth.verify-email', [
             'email' => $request->user()->email,
-            'reason' => $case?->reason(),
+            'reason' => $case?->explanation(),
             'comment' => $case?->comment,
         ]);
     }

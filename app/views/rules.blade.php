@@ -7,7 +7,11 @@
         @foreach ($rules as $category => $items)
             <div>
                 <dt class="font-semibold">{{ $category }}</dt>
-                <dd class="mt-1 text-zinc-600 dark:text-zinc-300">{{ implode(' · ', $items) }}</dd>
+                <dd class="mt-1 text-zinc-600 dark:text-zinc-300">
+                    @foreach ($items as $code => $item)
+                        <span id="rule-{{ $code }}" class="scroll-mt-4 rounded target:bg-amber-100 dark:target:bg-amber-900">{{ $item }}</span>@unless ($loop->last) · @endunless
+                    @endforeach
+                </dd>
             </div>
         @endforeach
     </dl>

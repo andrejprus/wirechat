@@ -157,4 +157,12 @@ class Restriction extends Model
             ? (string) $this->custom_reason
             : Reasons::label($this->reason_code, $locale);
     }
+
+    /** The reason with what the catalogue says to the restricted account about it. */
+    public function explanation(?string $locale = null): string
+    {
+        $text = Reasons::text($this->reason_code, $locale);
+
+        return $text === null ? $this->reason($locale) : $this->reason($locale).' — '.$text;
+    }
 }

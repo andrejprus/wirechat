@@ -37,8 +37,8 @@ trait ConfirmsAction
     private function confirmed(User $administrator, string $action, array $rules = []): array
     {
         $this->validate($rules + [
-            'confirmReason' => ['required', Rule::in(Reasons::codes())],
-            'confirmComment' => [Rule::requiredIf($this->confirmReason === Reasons::OTHER), 'string', 'max:2000'],
+            'confirmReason' => ['required', Rule::in(Reasons::available())],
+            'confirmComment' => [Rule::requiredIf(Reasons::commentRequired($this->confirmReason)), 'string', 'max:2000'],
             'confirmSecret' => ['required', 'string'],
         ]);
         $this->confirmPassword($administrator, $this->confirmSecret, 'confirmSecret', $action);

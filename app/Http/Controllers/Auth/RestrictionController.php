@@ -58,7 +58,8 @@ class RestrictionController
             'cases' => $cases->map(static fn (Restriction $case): array => [
                 'number' => $case->id,
                 'type' => $case->type,
-                'reason' => $case->reason(),
+                'reason' => $case->explanation(),
+                'code' => $case->reason_code,
                 'comment' => $case->comment,
                 'actions' => $case->forbidden(),
                 'starts' => $date($case->starts_at),
@@ -119,7 +120,7 @@ class RestrictionController
                 'account' => ['id' => $user->getKey(), 'name' => $user->name, 'email' => $user->email, 'created_at' => $user->created_at?->toIso8601String()],
                 'profile' => $user->profile?->only($user->profile->getFillable()),
                 'restrictions' => Restriction::query()->where('subject_type', 'user')->where('subject_id', $user->getKey())->get()
-                    ->map(static fn (Restriction $case): array => ['case' => $case->id, 'type' => $case->type, 'reason' => $case->reason(), 'comment' => $case->comment, 'starts_at' => $case->starts_at->toIso8601String(), 'ends_at' => $case->ends_at?->toIso8601String()])->all(),
+                    ->map(static fn (Restriction $case): array => ['case' => $case->id, 'type' => $case->type, 'reason' => $case->explanation(), 'comment' => $case->comment, 'starts_at' => $case->starts_at->toIso8601String(), 'ends_at' => $case->ends_at?->toIso8601String()])->all(),
             ];
             echo '{"data":'.json_encode($data, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE).',"messages":[';
             $first = true;

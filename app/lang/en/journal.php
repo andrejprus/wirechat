@@ -7,6 +7,7 @@ return [
         'sessions_ended' => 'Sessions ended',
         'announcement_saved' => 'Announcement saved', 'announcement_sent' => 'Announcement sent', 'announcement_withdrawn' => 'Announcement withdrawn',
         'storage_cleared' => 'Files cleaned up', 'job_retried' => 'Job retried', 'job_deleted' => 'Job deleted',
+        'reason_saved' => 'Reason saved', 'reason_reset' => 'Reason restored', 'template_saved' => 'Template saved', 'template_removed' => 'Template deleted',
         'role_saved' => 'Role saved', 'role_removed' => 'Role deleted', 'role_assigned' => 'Role given', 'role_revoked' => 'Role taken away',
         'approval_granted' => 'Second approval given', 'approval_refused' => 'Request refused', 'setting_changed' => 'Setting changed', 'setting_reset' => 'Setting set back to standard', 'report_taken' => 'Report taken', 'report_updated' => 'Report updated', 'report_resolved' => 'Report resolved', 'report_rejected' => 'Report rejected',
         'group_created' => 'Group created', 'group_edited' => 'Group edited', 'group_warning' => 'Group warned', 'group_announcement' => 'Announcement sent to a group',

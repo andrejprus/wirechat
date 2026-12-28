@@ -23,6 +23,7 @@ class AdminPage
         'announcements' => ['account::announcements.nav', 'megaphone', 'announcements.manage'],
         'approvals' => ['account::approvals.nav', 'check', 'users.restrict'],
         'roles' => ['account::roles.nav', 'shield', 'roles.manage'],
+        'reasons' => ['account::reasons_admin.nav', 'list', 'reasons.manage'],
         'system' => ['account::system.nav', 'database', 'storage.manage'],
         'settings' => ['account::settings.nav', 'sliders', 'settings.manage'],
     ];

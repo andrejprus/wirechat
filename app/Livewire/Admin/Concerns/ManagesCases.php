@@ -3,13 +3,16 @@
 namespace App\Livewire\Admin\Concerns;
 
 use App\Admin\Avatars;
+use App\Admin\Editing;
 use App\Models\User;
 use App\Moderation\Ladder;
 use App\Moderation\Reasons;
+use App\Moderation\RecipientLocale;
 use App\Moderation\RegistrationBan;
 use App\Moderation\Restriction;
 use App\Moderation\Restrictions;
 use App\Moderation\SignIn;
+use App\Moderation\Template;
 use App\Moderation\ViewerZone;
 use Illuminate\Support\Carbon;
 use Illuminate\Validation\Rule;
@@ -131,12 +134,22 @@ trait ManagesCases
         }
 
         $days = Reasons::suggestedDays($this->reason);
-        $type = $days === null ? 'permanent' : 'temporary';
+        $type = Reasons::suggestedType($this->reason);
+        $this->appealable = Reasons::appealable($this->reason);
 
         if (in_array($type, $this->caseTypes(), true)) {
             $this->type = $type;
-            $this->duration = $days === null ? $this->duration : $days.'d';
+            $this->duration = $days === null || ! isset(self::DURATIONS[$days.'d']) ? $this->duration : $days.'d';
         }
+    }
+
+    /** Fills the comment with a saved template. */
+    public function useCommentTemplate(mixed $id): void
+    {
+        $this->administrator();
+        $subject = $this->caseSubject((int) $this->managingId);
+        $this->comment = Template::query()->where('kind', 'restriction')->findOrFail($this->recordId($id))
+            ->text($subject instanceof User ? RecipientLocale::of($subject) : app()->getLocale());
     }
 
     /** Fills in the next step of the penalty ladder. */
@@ -164,9 +177,9 @@ trait ManagesCases
             'until' => [Rule::requiredIf($timed && $this->duration === 'date'), 'nullable', 'date_format:Y-m-d', 'after:today'],
             // Confirming the address is asked for at once.
             'startsOn' => $this->type === 'email' ? ['prohibited'] : ['nullable', 'date_format:Y-m-d', 'after:today'],
-            'reason' => ['required', Rule::in(Reasons::codes())],
+            'reason' => ['required', Rule::in(Reasons::available())],
             'customReason' => [Rule::requiredIf($this->reason === Reasons::OTHER), 'string', 'max:500'],
-            'comment' => ['string', 'max:2000'],
+            'comment' => [Rule::requiredIf($this->reason !== Reasons::OTHER && Reasons::commentRequired($this->reason)), 'string', 'max:2000'],
             'note' => ['string', 'max:2000'],
             'forbidden' => [Rule::requiredIf($this->type === 'partial'), 'array'],
             'forbidden.*' => ['string', Rule::in(Restriction::ACTIONS)],
@@ -280,6 +293,8 @@ trait ManagesCases
         $date = static fn (?Carbon $at): ?string => $at?->copy()->setTimezone($zone)->isoFormat('LLL');
 
         return view('app::admin.restrict', [
+            'busy' => Editing::open(($isUser ? 'user:' : 'group:').$subject->getKey(), $administrator),
+            'templates' => Template::options('restriction'),
             'name' => $subject->name,
             'avatar' => $isUser ? Avatars::user($subject) : Avatars::group($subject),
             'email' => $isUser ? $subject->email : null,

@@ -3,6 +3,7 @@
 namespace App\Livewire\Admin;
 
 use App\Admin\Avatars;
+use App\Admin\Editing;
 use App\Livewire\Admin\Concerns\AuthorizesAdministrator;
 use App\Livewire\Admin\Concerns\ListsRecords;
 use App\Models\User;
@@ -12,6 +13,7 @@ use App\Moderation\RecipientLocale;
 use App\Moderation\Report;
 use App\Moderation\ReportNotice;
 use App\Moderation\Restriction;
+use App\Moderation\Template;
 use App\Moderation\ViewerZone;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
@@ -114,6 +116,17 @@ class Reports extends Component
 
         $this->show($report->id);
         session()->flash('report-saved', true);
+    }
+
+    /** Fills the decision and the answers with a saved template. */
+    public function useTemplate(mixed $id): void
+    {
+        $this->administrator('reports.handle');
+        $report = Report::query()->findOrFail((int) $this->openId);
+        $template = Template::query()->where('kind', 'report')->findOrFail($this->recordId($id));
+        $reporter = User::query()->find($report->reporter_id);
+        $this->form['decision'] = $template->text((string) app()->getLocale());
+        $this->form['answer_reporter'] = $template->text($reporter ? RecipientLocale::of($reporter) : app()->getLocale());
     }
 
     protected function ability(): string
@@ -256,6 +269,8 @@ class Reports extends Component
         return view('app::admin.report', [
             'report' => $report,
             'canHandle' => $this->administrator()->canAdminister('reports.handle'),
+            'busy' => Editing::open('report:'.$report->id, $this->administrator()),
+            'templates' => Template::options('report'),
             'reason' => Reasons::label($report->reason_code),
             'created' => $date($report->created_at),
             'reporter' => ['user' => $accounts->get($report->reporter_id), 'avatar' => Avatars::user($accounts->get($report->reporter_id))],

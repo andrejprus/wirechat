@@ -66,7 +66,7 @@ class ReportDialog extends ModalComponent
     {
         $target = $this->target();
         $this->validate([
-            'reason' => ['required', Rule::in(Reasons::codes())],
+            'reason' => ['required', Rule::in(Reasons::available())],
             'comment' => [Rule::requiredIf($this->reason === Reasons::OTHER), 'string', 'max:2000'],
             'attach' => ['boolean'],
             'screenshot' => ['nullable', 'image', 'max:5120', 'mimes:jpg,jpeg,png,webp'],

@@ -14,6 +14,10 @@
         <form wire:submit="restrict" class="flex flex-col gap-3 rounded-xl border border-zinc-200 p-3 dark:border-zinc-700">
             <h3 class="flex items-center gap-2 font-semibold"><x-wirechat::glyph name="shield" />{{ __('account::restrictions.restrict') }}</h3>
 
+            @if ($busy)
+                @include('app::admin.busy')
+            @endif
+
             @if ($step)
                 <div class="flex flex-wrap items-center gap-2 text-sm">
                     <span>{{ __('account::restrictions.next_step') }}: {{ __('account::restrictions.types.'.$step[0]) }} {{ $step[1] ? __('account::restrictions.durations.'.$step[1]) : '' }}</span>
@@ -89,6 +93,7 @@
                 @error('forbidden') <x-wirechat::field-error>{{ $message }}</x-wirechat::field-error> @enderror
             @endif
 
+            @include('app::admin.templates', ['method' => 'useCommentTemplate'])
             @include('app::admin.field', ['name' => 'comment', 'label' => __('account::restrictions.comment'), 'long' => true])
             @include('app::admin.field', ['name' => 'note', 'label' => __('account::restrictions.note'), 'long' => true])
 
