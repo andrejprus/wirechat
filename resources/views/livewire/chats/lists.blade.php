@@ -25,7 +25,8 @@
                 <p class="px-1 text-sm text-zinc-500 dark:text-zinc-400" role="status">{{ __('wirechat::lists.none_found') }}</p>
             @endif
 
-            <ul @if ($listing) wire:sort="sortList" @endif>
+            <div wire:loading.delay wire:target="listSearch" class="w-full"><x-wirechat::skeleton shape="rows" :count="3" /></div>
+            <ul wire:loading.delay.remove wire:target="listSearch" @if ($listing) wire:sort="sortList" @endif>
                 @foreach ($rows as ['list' => $list, 'depth' => $depth])
                     <li wire:key="list-{{ $list->id }}" @if ($listing) wire:sort:item="{{ $list->id }}" @endif
                         @class(['ps-5' => $depth === 2, 'ps-10' => $depth === 3])>
@@ -248,7 +249,8 @@
                         @endif
                     </div>
 
-                    <ul class="divide-y divide-zinc-200 border-t border-zinc-200 dark:divide-zinc-700 dark:border-zinc-700">
+                    <div wire:loading.delay wire:target="memberSearch" class="w-full"><x-wirechat::skeleton shape="rows" :count="3" /></div>
+                    <ul wire:loading.delay.remove wire:target="memberSearch" class="divide-y divide-zinc-200 border-t border-zinc-200 dark:divide-zinc-700 dark:border-zinc-700">
                         @forelse ($members as $member)
                             <li wire:key="member-{{ $member->id }}" class="flex min-h-14 items-center gap-3 px-4">
                                 <x-wirechat::label class="flex min-w-0 flex-1 cursor-pointer items-center gap-3 self-stretch">
@@ -279,7 +281,8 @@
                         @endif
                     </div>
 
-                    <ul class="max-h-60 overflow-y-auto">
+                    <div wire:loading.delay wire:target="search" class="w-full"><x-wirechat::skeleton shape="rows" :count="3" /></div>
+                    <ul wire:loading.delay.remove wire:target="search" class="max-h-60 overflow-y-auto">
                         @foreach ($found as $key => $person)
                             <li wire:key="found-{{ $key }}" class="flex min-h-14 items-center px-4">
                                 <x-wirechat::label class="flex min-w-0 flex-1 cursor-pointer items-center gap-3 self-stretch">
@@ -312,7 +315,8 @@
                         @endif
                     </div>
                     @if ($groups->isNotEmpty())
-                        <ul class="max-h-60 overflow-y-auto border-t border-zinc-200 dark:border-zinc-700">
+                        <div wire:loading.delay wire:target="groupSearch" class="w-full"><x-wirechat::skeleton shape="rows" :count="3" /></div>
+                        <ul wire:loading.delay.remove wire:target="groupSearch" class="max-h-60 overflow-y-auto border-t border-zinc-200 dark:border-zinc-700">
                             @foreach ($groups as $group)
                                 <li wire:key="held-{{ $group['id'] }}" class="flex min-h-14 items-center gap-3 px-4">
                                     <x-wirechat::label class="flex min-w-0 flex-1 cursor-pointer items-center gap-3 self-stretch">
