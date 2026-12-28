@@ -28,7 +28,7 @@ class SignInRecorder
         }
     }
 
-    private function store(?User $user, string $email, bool $succeeded): void
+    private function store(?User $user, #[\SensitiveParameter] string $email, bool $succeeded): void
     {
         rescue(static fn () => SignIn::query()->create([
             'user_id' => $user?->getKey(),

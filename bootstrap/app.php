@@ -10,6 +10,7 @@ use App\Http\Middleware\RequireAppUpdate;
 use App\Http\Middleware\SecurityHeaders;
 use App\Moderation\ViewerZone;
 use App\Security\AppKeyFile;
+use App\Security\QueryErrorLog;
 use Illuminate\Database\ConcurrencyErrorDetector;
 use Illuminate\Foundation\Bootstrap\LoadConfiguration;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -47,6 +48,8 @@ $app = Application::configure(basePath: dirname(__DIR__))
         // Passwords are left out already. A reset token and a second-step code
         // must not wait in the session with the rest of a refused form either.
         $exceptions->dontFlash(['token', 'code']);
+        // The values of a failed query stay out of the log.
+        $exceptions->report(QueryErrorLog::report(...));
 
         // Another writer held the database for longer than the busy timeout. The
         // lock at the start of a transaction throws PDOException, a statement its
