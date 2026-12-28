@@ -24,12 +24,14 @@
                 x-transition:leave="wc-leave" x-transition:leave-start="opacity-100 translate-x-0"
                 x-transition:leave-end="opacity-0 translate-x-full"
                 class="relative h-full w-full overflow-x-hidden overscroll-contain transition-all" id="chatmodal-container{{ $embedded ? '-'.$this->getId() : '' }}">
-                @foreach($drawerComponents as $id => $component)
+                @foreach($panes as $id => $component)
                     <div
                         x-show="shouldShowDrawerComponent(@js($id))"
                         x-bind:inert="activeDrawerComponent !== @js($id)"
-                        x-bind:class="drawerComponentTransitionClasses(@js($id))"
-                        class="absolute inset-0 h-full w-full overscroll-contain transition-all duration-300 ease-out"
+                        data-wc-pane="{{ $id }}"
+                        x-bind:data-wc-entering="transitioningDrawerComponent && activeDrawerComponent === @js($id) ? '' : null"
+                        x-bind:data-wc-leaving="previousDrawerComponent === @js($id) ? '' : null"
+                        class="absolute inset-0 h-full w-full overscroll-contain"
                         x-ref="{{ $id }}"
                         wire:key="chat-drawer-{{ $id }}"
                     >

@@ -37,12 +37,14 @@
                 class="relative h-full w-full overflow-x-hidden transition-all"
                 id="chatsdrawer-container{{ $embedded ? '-'.$this->getId() : '' }}"
             >
-                @foreach($drawerComponents as $id => $component)
+                @foreach($panes as $id => $component)
                     <div
                         x-show="shouldShowDrawerComponent(@js($id))"
                         x-bind:inert="drawerComponentIsInert(@js($id))"
-                        x-bind:class="drawerComponentTransitionClasses(@js($id))"
-                        class="absolute inset-0 h-full w-full transition-all duration-300 ease-out"
+                        data-wc-pane="{{ $id }}"
+                        x-bind:data-wc-entering="transitioningDrawerComponent && activeDrawerComponent === @js($id) ? '' : null"
+                        x-bind:data-wc-leaving="previousDrawerComponent === @js($id) ? '' : null"
+                        class="absolute inset-0 h-full w-full"
                         x-ref="{{ $id }}"
                         wire:key="chat-list-drawer-{{ $id }}"
                     >

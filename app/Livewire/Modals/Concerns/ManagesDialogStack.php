@@ -34,6 +34,18 @@ trait ManagesDialogStack
         $this->mountedDialogs = $state['drawerComponents'] ?? $state['components'] ?? [];
     }
 
+    /**
+     * Pages keep their place in the document: a moved node restarts its fade.
+     * The order of the stack stays in the data, which the browser reads.
+     */
+    protected function panes(array $entries): array
+    {
+        $rest = array_slice($entries, 1, null, true);
+        ksort($rest, SORT_STRING);
+
+        return array_slice($entries, 0, 1, true) + $rest;
+    }
+
     protected function resolveComponentClass(string $component): string
     {
         $class = app('livewire.finder')->resolveClassComponentClassName($component);

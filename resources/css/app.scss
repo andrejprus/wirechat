@@ -544,8 +544,13 @@
     }
 }
 /* The window hugs the profile form: as wide as its column, not as the two panes. */
+@media (width > 37.5rem) and (prefers-reduced-motion: no-preference) {
+    :is(#chats-drawer, [id^="chats-drawer-"])[data-wc-settings-window] > div {
+        transition: width var(--wc-fade) ease-out;
+    }
+}
 @media (width > 37.5rem) {
-    :is(#chats-drawer, [id^="chats-drawer-"])[data-wc-settings-window] > div:has([id^="chatsdrawer-container"] > div:not([inert]) [data-wc-settings-form]) {
+    :is(#chats-drawer, [id^="chats-drawer-"])[data-wc-settings-window] > div:has([id^="chatsdrawer-container"] > div:not([inert], [data-wc-entering]) [data-wc-settings-form]) {
         width: min(36rem, var(--wc-settings-width, 56rem), 100% - var(--wc-settings-margin-inline, 2rem));
     }
 }
@@ -558,13 +563,13 @@
 }
 @media (width >= 48rem) {
     /* Where there is room: the list of sections stays at the start, the chosen one fills the rest. */
-    [data-wc-settings-window] :is(#chatsdrawer-container, [id^="chatsdrawer-container-"]):has(> div:first-child [data-wc-settings-index]):not(:has(> div:not([inert]) [data-wc-settings-form]))::before {
+    [data-wc-settings-window] :is(#chatsdrawer-container, [id^="chatsdrawer-container-"]):has(> div:first-child [data-wc-settings-index]):not(:has(> div:not([inert], [data-wc-entering]) [data-wc-settings-form]))::before {
         content: "";
         @apply absolute inset-y-0 end-0 bg-zinc-100 bg-center bg-no-repeat dark:bg-zinc-950;
         inset-inline-start: var(--wc-settings-list-width, 20rem);
         background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 24 24' fill='none' stroke='%2371717a' stroke-opacity='.45' stroke-width='1.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6h10M18 6h2M4 12h2M10 12h10M4 18h8M16 18h4M16 4v4M8 10v4M14 16v4'/%3E%3C/svg%3E");
     }
-    [data-wc-settings-window] :is(#chatsdrawer-container, [id^="chatsdrawer-container-"]):has(> div:first-child [data-wc-settings-index]):not(:has(> div:not([inert]) [data-wc-settings-form])) > div:first-child {
+    [data-wc-settings-window] :is(#chatsdrawer-container, [id^="chatsdrawer-container-"]):has(> div:first-child [data-wc-settings-index]):not(:has(> div:not([inert], [data-wc-entering]) [data-wc-settings-form])) > div:first-child {
         display: block !important;
         inset-inline-end: auto;
         width: var(--wc-settings-list-width, 20rem) !important;
@@ -572,14 +577,28 @@
         opacity: 1 !important;
         @apply border-e border-zinc-200 dark:border-zinc-800;
     }
-    [data-wc-settings-window] :is(#chatsdrawer-container, [id^="chatsdrawer-container-"]):has(> div:first-child [data-wc-settings-index]):not(:has(> div:not([inert]) [data-wc-settings-form])) > div:not(:first-child) {
+    [data-wc-settings-window] :is(#chatsdrawer-container, [id^="chatsdrawer-container-"]):has(> div:first-child [data-wc-settings-index]):not(:has(> div:not([inert], [data-wc-entering]) [data-wc-settings-form])) > div:first-child {
+        z-index: 1;
+    }
+    [data-wc-settings-window] :is(#chatsdrawer-container, [id^="chatsdrawer-container-"]):has(> div:first-child [data-wc-settings-index]):not(:has(> div:not([inert], [data-wc-entering]) [data-wc-settings-form])) > div:not(:first-child) {
         inset-inline-start: var(--wc-settings-list-width, 20rem);
         width: auto !important;
         translate: none !important;
     }
+    [data-wc-settings-window] :is(#chatsdrawer-container, [id^="chatsdrawer-container-"]):has(> div:first-child [data-wc-settings-index]):not(:has(> div:not([inert], [data-wc-entering]) [data-wc-settings-form])) > div:not(:first-child):has([data-wc-settings-form]) {
+        inset-inline-start: 0;
+    }
+    /* The list comes back beside a section as the profile form leaves. */
+}
+@media (width >= 48rem) and (prefers-reduced-motion: no-preference) {
+    [data-wc-settings-window] :is(#chatsdrawer-container, [id^="chatsdrawer-container-"]):has(> [data-wc-leaving] [data-wc-settings-form]) > div:first-child > * {
+        animation: wc-fade var(--wc-fade) ease-out;
+    }
+}
+@media (width >= 48rem) {
     /* One close button, at the window's corner: beside a section the list's steps aside. A published
          list without a default section keeps its own, as no section may be there yet. */
-    [data-wc-settings-window] :is(#chatsdrawer-container, [id^="chatsdrawer-container-"]):has(> div:first-child [data-wc-settings-index]):not(:has(> div:not([inert]) [data-wc-settings-form])):has([data-wc-settings-default]) > div:first-child [dusk="settings-close"] {
+    [data-wc-settings-window] :is(#chatsdrawer-container, [id^="chatsdrawer-container-"]):has(> div:first-child [data-wc-settings-index]):not(:has(> div:not([inert], [data-wc-entering]) [data-wc-settings-form])):has([data-wc-settings-default]) > div:first-child [dusk="settings-close"] {
         @apply hidden;
     }
     /* The row of the section shown beside the list. */
@@ -1356,6 +1375,29 @@ header[dusk="header"] {
 @keyframes wc-fade {
     from {
         opacity: 0;
+    }
+}
+/*
+ * A page of a drawer or dialog fades in over the one it replaces, which stays opaque beneath.
+ * Its own page fade would start again whenever it is shown.
+ */
+[data-wc-pane] .wc-settings-page,
+[data-wc-ghost] .wc-settings-page {
+    animation: none;
+}
+
+[data-wc-entering] {
+    z-index: 2;
+    background-color: var(--wc-light-primary);
+}
+
+.dark [data-wc-entering] {
+    background-color: var(--wc-dark-primary);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    [data-wc-entering] {
+        animation: wc-fade var(--wc-fade) ease-out;
     }
 }
 /* What x-transition:enter and x-transition:leave of dialogs, drawers, menus and toasts run on. */

@@ -1053,7 +1053,8 @@ $window: ':is(#chats-drawer, [id^="chats-drawer-"])[data-wc-settings-window]';
 $stack: '[data-wc-settings-window] :is(#chatsdrawer-container, [id^="chatsdrawer-container-"])';
 $list-width: var(--wc-settings-list-width, 20rem);
 // The profile form as the section on show of a stack. Not wrapped in :has(): it cannot be nested.
-$profile-on-show: '> div:not([inert]) [data-wc-settings-form]';
+// While it fades in, the window keeps the layout of the page beneath.
+$profile-on-show: '> div:not([inert], [data-wc-entering]) [data-wc-settings-form]';
 
 /* Only the full-page settings stack covers the viewport. Other drawers stay in the list. */
 #{$window} {
@@ -1087,6 +1088,12 @@ $profile-on-show: '> div:not([inert]) [data-wc-settings-form]';
 
 /* The window hugs the profile form: as wide as its column, not as the two panes. */
 @include on('above-phone') {
+    @include on('motion') {
+        #{$window} > div {
+            transition: width var(--wc-fade) ease-out;
+        }
+    }
+
     #{$window} > div:has([id^="chatsdrawer-container"] #{$profile-on-show}) {
         width: min(36rem, var(--wc-settings-width, 56rem), 100% - var(--wc-settings-margin-inline, 2rem));
     }
@@ -1122,10 +1129,25 @@ $profile-on-show: '> div:not([inert]) [data-wc-settings-form]';
             @apply border-e border-zinc-200 dark:border-zinc-800;
         }
 
+        > div:first-child {
+            z-index: 1;
+        }
+
         > div:not(:first-child) {
             inset-inline-start: $list-width;
             width: auto !important;
             translate: none !important;
+        }
+
+        > div:not(:first-child):has([data-wc-settings-form]) {
+            inset-inline-start: 0;
+        }
+    }
+
+    /* The list comes back beside a section as the profile form leaves. */
+    @include on('motion') {
+        #{$stack}:has(> [data-wc-leaving] [data-wc-settings-form]) > div:first-child > * {
+            animation: wc-fade var(--wc-fade) ease-out;
         }
     }
 
@@ -1961,6 +1983,30 @@ header[dusk="header"] {
 
 @keyframes wc-fade {
     from { opacity: 0; }
+}
+
+/*
+ * A page of a drawer or dialog fades in over the one it replaces, which stays opaque beneath.
+ * Its own page fade would start again whenever it is shown.
+ */
+[data-wc-pane] .wc-settings-page,
+[data-wc-ghost] .wc-settings-page {
+    animation: none;
+}
+
+[data-wc-entering] {
+    z-index: 2;
+    background-color: var(--wc-light-primary);
+}
+
+.dark [data-wc-entering] {
+    background-color: var(--wc-dark-primary);
+}
+
+@include on('motion') {
+    [data-wc-entering] {
+        animation: wc-fade var(--wc-fade) ease-out;
+    }
 }
 
 /* What x-transition:enter and x-transition:leave of dialogs, drawers, menus and toasts run on. */

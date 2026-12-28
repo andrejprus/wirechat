@@ -28,11 +28,14 @@
                 x-transition:leave-start="opacity-100 translate-y-0 sm:scale-100"
                 x-transition:leave-end="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
 
-                class="relative z-10 inline-block align-bottom wc-scrollbar-theme rounded-2xl text-left overflow-hidden wc-shadow-raised transform transition-all sm:my-8 sm:align-middle w-full sm:max-w-lg"
+                class="relative z-10 inline-grid grid-cols-1 align-bottom wc-scrollbar-theme rounded-2xl text-left overflow-hidden wc-shadow-raised transform transition-all sm:my-8 sm:align-middle w-full sm:max-w-lg"
                 id="chat-dialog-container" x-trap.noscroll.noreturn.noautofocus="show" role="dialog" data-wc-dialog tabindex="-1" aria-modal="true" x-bind:aria-labelledby="titleId">
                 @foreach($components as $id => $component)
                     <div
-                        x-show="activeModalComponent === @js($id)"
+                        x-show="shouldShowDrawerComponent(@js($id))"
+                        data-wc-pane="{{ $id }}"
+                        x-bind:data-wc-entering="transitioningDrawerComponent && activeModalComponent === @js($id) ? '' : null"
+                        class="relative col-start-1 row-start-1 min-w-0"
                         x-bind:inert="activeModalComponent !== @js($id)"
                         x-ref="{{ $id }}"
                         wire:key="modal-{{ $id }}"

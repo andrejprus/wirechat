@@ -1,5 +1,6 @@
 import { component, type Stop } from './alpine';
 import { focusButton, scopeChat } from './actions';
+import { holdRemovedPanes } from './fade';
 import { addLayer } from './layers';
 
 interface Entry {
@@ -17,6 +18,9 @@ interface Entry {
         settingsWindow?: boolean;
     };
 }
+
+/** A little longer than the fade of the stylesheet, which starts once the page is on show. */
+const FADE_TIME = 240;
 
 interface CloseOptions {
     force?: boolean;
@@ -50,6 +54,7 @@ function dialog(closedEvent: 'wireChatModalClosed' | 'chatDrawerClosed' | 'chats
     let stopWidth: Stop | undefined;
     // One per child on the way to the one shown, for the phone's Back.
     const layers = new Map<string, Stop>();
+    let stopGhosts: Stop | undefined;
 
     function dropLayers(after?: string) {
         let drop = after === undefined;
@@ -91,6 +96,7 @@ function dialog(closedEvent: 'wireChatModalClosed' | 'chatDrawerClosed' | 'chats
         },
         init() {
             if (settings) this.watchWidth();
+            stopGhosts = holdRemovedPanes(this.$el, FADE_TIME);
             const id = this.$wire.get(activeProperty);
             if (id) this.activate(id);
 
@@ -106,6 +112,7 @@ function dialog(closedEvent: 'wireChatModalClosed' | 'chatDrawerClosed' | 'chats
         },
         destroy() {
             stopWidth?.();
+            stopGhosts?.();
             this.cancelPending();
             dropLayers();
         },
@@ -116,7 +123,7 @@ function dialog(closedEvent: 'wireChatModalClosed' | 'chatDrawerClosed' | 'chats
             redirecting = undefined;
             this.focusObserver?.disconnect();
             this.focusObserver = null;
-            if (drawer) this.stopTransition();
+            this.stopTransition();
             this.stopSaving?.();
         },
         onOpen(event: CustomEvent<{ id?: string }>) {
@@ -256,7 +263,7 @@ function dialog(closedEvent: 'wireChatModalClosed' | 'chatDrawerClosed' | 'chats
             this.closeOnEscape = attributes.closeOnEscape ?? false;
             this.closeOnEscapeIsForceful = attributes.closeOnEscapeIsForceful ?? false;
             this.closeOnClickAway = attributes.closeOnClickAway ?? false;
-            if (drawer) this.transition(from, id, back, entry);
+            this.transition(from, id, entry);
             if (settings) this.currentSection = this.sectionName(id);
             if (layers.has(id)) {
                 dropLayers(id);
@@ -333,10 +340,14 @@ function dialog(closedEvent: 'wireChatModalClosed' | 'chatDrawerClosed' | 'chats
             this.$nextTick(focus);
         },
         hide() {
+            const shown = this.activeId;
             this.cancelPending();
             dropLayers();
             this.show = false;
             this.activeId = '';
+            // The page stays in its window while that fades out.
+            this.previousDrawerComponent = shown;
+            this.drawerComponentTransitionTimeout = setTimeout(() => this.stopTransition(), FADE_TIME);
             this.titleId = null;
             this.returnFocus = {};
             this.fromList = {};
@@ -355,10 +366,7 @@ function dialog(closedEvent: 'wireChatModalClosed' | 'chatDrawerClosed' | 'chats
         showActiveComponent: true,
         previousDrawerComponent: '',
         transitioningDrawerComponent: false,
-        drawerComponentTransitionDirection: 'forward',
-        drawerComponentTransitionPhase: 'idle',
         drawerComponentTransitionTimeout: undefined as number | undefined,
-        transitionFrame: 0,
 
         get activeDrawerComponent(): string {
             return this.activeId;
@@ -376,26 +384,18 @@ function dialog(closedEvent: 'wireChatModalClosed' | 'chatDrawerClosed' | 'chats
             }
         },
         stopTransition() {
-            cancelAnimationFrame(this.transitionFrame);
             clearTimeout(this.drawerComponentTransitionTimeout);
             this.previousDrawerComponent = '';
             this.transitioningDrawerComponent = false;
-            this.drawerComponentTransitionPhase = 'idle';
         },
-        transition(from: string, id: string, back: boolean, entry: Entry) {
+        /** The incoming page fades in over the outgoing one, which stays until then. */
+        transition(from: string, id: string, entry: Entry) {
             if (settings) this.configureWindow(entry);
             if (!from || from === id) return;
 
             this.previousDrawerComponent = from;
             this.transitioningDrawerComponent = true;
-            this.drawerComponentTransitionDirection = back ? 'back' : 'forward';
-            this.drawerComponentTransitionPhase = 'start';
-            this.transitionFrame = requestAnimationFrame(() => {
-                this.transitionFrame = requestAnimationFrame(() => {
-                    this.drawerComponentTransitionPhase = 'end';
-                });
-            });
-            this.drawerComponentTransitionTimeout = setTimeout(() => this.stopTransition(), 300);
+            this.drawerComponentTransitionTimeout = setTimeout(() => this.stopTransition(), FADE_TIME);
         },
         shouldShowDrawerComponent(id: string) {
             return this.activeDrawerComponent === id || this.previousDrawerComponent === id;
@@ -448,21 +448,9 @@ function dialog(closedEvent: 'wireChatModalClosed' | 'chatDrawerClosed' | 'chats
             const section = [...path].reverse().find(key => this.fromList[key]) ?? path[1];
             return section ? this.entries[section]?.name ?? '' : '';
         },
+        /** Published drawer views bind this. */
         drawerComponentTransitionClasses(id: string) {
-            const isActive = this.activeDrawerComponent === id;
-            const isPrevious = this.previousDrawerComponent === id;
-            const forward = this.drawerComponentTransitionDirection === 'forward';
-
-            if (!this.transitioningDrawerComponent) {
-                return isActive ? 'translate-x-0 opacity-100' : 'translate-x-full opacity-0';
-            }
-            if (this.drawerComponentTransitionPhase === 'start') {
-                if (isActive) return forward ? 'translate-x-full opacity-100' : '-translate-x-full opacity-100';
-                return isPrevious ? 'translate-x-0 opacity-100' : 'translate-x-full opacity-0';
-            }
-            if (isActive) return 'translate-x-0 opacity-100';
-            if (isPrevious) return forward ? '-translate-x-full opacity-100' : 'translate-x-full opacity-100';
-            return 'translate-x-full opacity-0';
+            return this.shouldShowDrawerComponent(id) ? 'opacity-100' : 'opacity-0';
         },
 
         // The list drawer can also host the settings window.

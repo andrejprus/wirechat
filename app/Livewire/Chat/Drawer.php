@@ -72,6 +72,6 @@ class Drawer extends Component
 
     public function render()
     {
-        return view('wirechat::livewire.chat.drawer');
+        return view('wirechat::livewire.chat.drawer', ['panes' => $this->panes($this->drawerComponents)]);
     }
 }
