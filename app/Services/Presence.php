@@ -282,14 +282,13 @@ class Presence
                 ->reject(fn (Model $model): bool => $this->isSame($model, $viewer));
 
             if ($conversations[$conversationId]->isGroup()) {
-                $total = $ofConversation->count();
                 $online = $others->filter(fn (Model $model): bool => (bool) $rows->get(PresenceAudience::key($model))?->isOnline()
                     && $this->visibleInAudience($viewer, $model, $audience, $model))->count();
-                $text = trans_choice('wirechat::presence.group.members', $total, ['count' => $total]);
-                if ($online > 0) {
+                // The header renders the member count itself; this continues its line.
+                $text = $online > 0
                     // The viewer is online too.
-                    $text .= ', '.trans_choice('wirechat::presence.group.online', $online + 1, ['count' => $online + 1]);
-                }
+                    ? ', '.trans_choice('wirechat::presence.group.online', $online + 1, ['count' => $online + 1])
+                    : '';
                 $statuses[(string) $conversationId] = ['online' => false, 'text' => $text];
             } elseif ($peer = $others->first()) {
                 $row = $rows->get(PresenceAudience::key($peer));

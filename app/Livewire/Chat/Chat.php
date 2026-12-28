@@ -276,6 +276,9 @@ class Chat extends Component
     #[FlatInput]
     public string $editBody = '';
 
+    /** Current members of an open group, counted once per render. */
+    protected ?int $memberCount = null;
+
     /**
      * The listeners that depend on the panel's settings. The others are
      * declared with #[On] on their methods.
@@ -2197,6 +2200,7 @@ class Chat extends Component
             'hasEmojiPicker' => $this->panel()->hasEmojiPicker(),
             'historyWindowLimit' => $this->windowLimit(),
             'historyRowVersions' => $this->historyRowVersions,
+            'memberCount' => $this->memberCount,
             'focusMessageEditor' => $this->focusMessageEditor,
             'incomingMessageId' => $this->incomingMessageId !== null && $this->flattenLoadedMessages()->contains('id', $this->incomingMessageId)
                 ? $this->incomingMessageId
@@ -2272,6 +2276,8 @@ class Chat extends Component
             $this->receiver->wirechat_name ?? null,
             $this->receiver->wirechat_avatar_url ?? null,
             $group?->getAttributes(),
+            // Also read by the header, which shows it.
+            $this->memberCount = $group && $this->authParticipant ? $this->conversation->participants()->count() : null,
             // Not its address, which may carry an expiry.
             $group?->cover?->file_path,
             $this->authParticipant?->role,

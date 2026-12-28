@@ -7,6 +7,7 @@ use Illuminate\Support\Collection;
 use Livewire\Attributes\Locked;
 use Livewire\WithFileUploads;
 use ReflectionMethod;
+use Wirechat\Wirechat\Livewire\Chat\Chat;
 use Wirechat\Wirechat\Livewire\Concerns\CreatesGroupInvites;
 use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
 use Wirechat\Wirechat\Livewire\Concerns\InspectsRequest;
@@ -310,6 +311,8 @@ class AddMembers extends ModalComponent
         $this->closeWirechatModal();
 
         $this->dispatch('participantsCountUpdated', $this->newTotalCount)->to('wirechat.chat.group.info');
+        // Broadcasts skip this tab, so the chat under the dialog is told here.
+        $this->dispatch('refresh')->to(Chat::class);
     }
 
     public function mount()

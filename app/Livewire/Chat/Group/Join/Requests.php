@@ -9,6 +9,7 @@ use PDOException;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 use Wirechat\Wirechat\Enums\JoinRequestStatus;
 use Wirechat\Wirechat\Facades\Wirechat;
+use Wirechat\Wirechat\Livewire\Chat\Chat;
 use Wirechat\Wirechat\Livewire\Chat\Group\Info;
 use Wirechat\Wirechat\Livewire\Concerns\BoundsPageSize;
 use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
@@ -338,6 +339,8 @@ class Requests extends ModalComponent
     protected function refreshSurfaces(): void
     {
         $this->dispatch('refreshGroupInfo')->to(Info::class);
+        // Broadcasts skip this tab, so the header's member count is told here.
+        $this->dispatch('refresh')->to(Chat::class);
         [$pendingCount, $latestRequestId] = $this->group->pendingJoinRequestSummary();
 
         $this->dispatch(

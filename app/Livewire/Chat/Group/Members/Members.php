@@ -11,6 +11,7 @@ use Livewire\WithPagination;
 use Wirechat\Wirechat\Enums\ParticipantRole;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Livewire\Attributes\FlatInput;
+use Wirechat\Wirechat\Livewire\Chat\Chat;
 use Wirechat\Wirechat\Livewire\Concerns\BoundsPageSize;
 use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
 use Wirechat\Wirechat\Livewire\Concerns\ModalComponent;
@@ -246,6 +247,8 @@ class Members extends ModalComponent
         $this->totalMembersCount = $this->totalMembersCount - 1;
 
         $this->dispatch('participantsCountUpdated', $this->totalMembersCount)->to('wirechat.chat.group.info');
+        // Broadcasts skip this tab, so the chat under the dialog is told here.
+        $this->dispatch('refresh')->to(Chat::class);
     }
 
     public function blockMember(int|string $participantId)
@@ -261,6 +264,8 @@ class Members extends ModalComponent
         $this->totalMembersCount = $this->totalMembersCount - 1;
 
         $this->dispatch('participantsCountUpdated', $this->totalMembersCount)->to('wirechat.chat.group.info');
+        // Broadcasts skip this tab, so the chat under the dialog is told here.
+        $this->dispatch('refresh')->to(Chat::class);
     }
 
     public function banMember(int|string $participantId)
