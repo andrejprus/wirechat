@@ -1,0 +1,28 @@
+<?php
+
+return [
+    'title' => 'Listes de contacts',
+    'all' => 'Toutes',
+    'new' => 'Nouvelle liste',
+    'name' => 'Nom de la liste',
+    'create' => 'Créer',
+    'save' => 'Enregistrer',
+    'back' => 'Toutes les listes',
+    'people' => 'Personnes',
+    'search' => 'Rechercher dans vos discussions',
+    'none_found' => 'Aucune personne trouvée',
+    'empty_members' => 'Cette liste est encore vide.',
+    'add_person' => 'Ajouter :name',
+    'remove_person' => 'Retirer :name',
+    'group' => 'Nouveau groupe avec ces personnes',
+    'delete' => 'Supprimer la liste',
+    'delete_confirm' => 'Supprimer cette liste ? Aucune discussion ni aucune personne n’est supprimée.',
+    'empty_filter' => 'Aucune discussion avec les personnes de cette liste.',
+    'skipped' => 'Non sélectionnées, car elles ne peuvent pas être ajoutées à un groupe : :names',
+    'icon_choice' => 'Icône :number',
+    'colour_choice' => 'Couleur :number',
+    'name_required' => 'Donnez un nom à la liste.',
+    'name_long' => 'Le nom peut compter au maximum :max caractères.',
+    'limit_lists' => 'Vous pouvez avoir au maximum :max listes.',
+    'limit_members' => 'Une liste peut contenir au maximum :max personnes.',
+];

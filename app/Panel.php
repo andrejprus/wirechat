@@ -14,6 +14,7 @@ use Wirechat\Wirechat\Panel\Concerns\HasChatsSearch;
 use Wirechat\Wirechat\Panel\Concerns\HasColors;
 use Wirechat\Wirechat\Panel\Concerns\HasColorTone;
 use Wirechat\Wirechat\Panel\Concerns\HasConversationsQuery;
+use Wirechat\Wirechat\Panel\Concerns\HasContactLists;
 use Wirechat\Wirechat\Panel\Concerns\HasCountryRestrictions;
 use Wirechat\Wirechat\Panel\Concerns\HasDeviceNotifications;
 use Wirechat\Wirechat\Panel\Concerns\HasEmojiPicker;
@@ -63,6 +64,7 @@ class Panel
     use HasColors;
     use HasColorTone;
     use HasConversationsQuery;
+    use HasContactLists;
     use HasCountryRestrictions;
     use HasDeviceNotifications;
     use HasEmojiPicker;

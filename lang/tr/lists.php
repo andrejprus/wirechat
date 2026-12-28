@@ -1,0 +1,28 @@
+<?php
+
+return [
+    'title' => 'Kişi listeleri',
+    'all' => 'Tümü',
+    'new' => 'Yeni liste',
+    'name' => 'Liste adı',
+    'create' => 'Oluştur',
+    'save' => 'Kaydet',
+    'back' => 'Tüm listeler',
+    'people' => 'Kişiler',
+    'search' => 'Sohbetlerinizde arayın',
+    'none_found' => 'Kimse bulunamadı',
+    'empty_members' => 'Bu listede henüz kimse yok.',
+    'add_person' => ':name ekle',
+    'remove_person' => ':name çıkar',
+    'group' => 'Bu kişilerle yeni grup',
+    'delete' => 'Listeyi sil',
+    'delete_confirm' => 'Bu liste silinsin mi? Hiçbir sohbet veya kişi silinmez.',
+    'empty_filter' => 'Bu listedeki kişilerle sohbet yok.',
+    'skipped' => 'Gruba eklenemedikleri için seçilmedi: :names',
+    'icon_choice' => 'Simge :number',
+    'colour_choice' => 'Renk :number',
+    'name_required' => 'Listeye bir ad verin.',
+    'name_long' => 'Ad en fazla :max karakter olabilir.',
+    'limit_lists' => 'En fazla :max listeniz olabilir.',
+    'limit_members' => 'Bir listede en fazla :max kişi olabilir.',
+];

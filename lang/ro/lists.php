@@ -1,0 +1,28 @@
+<?php
+
+return [
+    'title' => 'Liste de contacte',
+    'all' => 'Toate',
+    'new' => 'Listă nouă',
+    'name' => 'Numele listei',
+    'create' => 'Creează',
+    'save' => 'Salvează',
+    'back' => 'Toate listele',
+    'people' => 'Persoane',
+    'search' => 'Caută în conversațiile tale',
+    'none_found' => 'Nu s-a găsit nimeni',
+    'empty_members' => 'Nu e încă nimeni în această listă.',
+    'add_person' => 'Adaugă :name',
+    'remove_person' => 'Elimină :name',
+    'group' => 'Grup nou cu aceste persoane',
+    'delete' => 'Șterge lista',
+    'delete_confirm' => 'Ștergi această listă? Nu se șterg conversații și nici persoane.',
+    'empty_filter' => 'Nu există conversații cu persoanele din această listă.',
+    'skipped' => 'Neselectate, deoarece nu pot fi adăugate într-un grup: :names',
+    'icon_choice' => 'Pictograma :number',
+    'colour_choice' => 'Culoarea :number',
+    'name_required' => 'Dă un nume listei.',
+    'name_long' => 'Numele poate avea cel mult :max caractere.',
+    'limit_lists' => 'Poți avea cel mult :max liste.',
+    'limit_members' => 'O listă poate avea cel mult :max persoane.',
+];

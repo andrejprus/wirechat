@@ -1,0 +1,28 @@
+<?php
+
+return [
+    'title' => '联系人列表',
+    'all' => '全部',
+    'new' => '新建列表',
+    'name' => '列表名称',
+    'create' => '创建',
+    'save' => '保存',
+    'back' => '所有列表',
+    'people' => '成员',
+    'search' => '搜索你的聊天',
+    'none_found' => '未找到任何人',
+    'empty_members' => '此列表中还没有人。',
+    'add_person' => '添加 :name',
+    'remove_person' => '移除 :name',
+    'group' => '用这些人新建群组',
+    'delete' => '删除列表',
+    'delete_confirm' => '删除此列表？聊天和联系人不会被删除。',
+    'empty_filter' => '没有与此列表中联系人的聊天。',
+    'skipped' => '以下联系人无法加入群组，因此未选中：:names',
+    'icon_choice' => '图标 :number',
+    'colour_choice' => '颜色 :number',
+    'name_required' => '请为列表命名。',
+    'name_long' => '名称最多 :max 个字符。',
+    'limit_lists' => '最多可以有 :max 个列表。',
+    'limit_members' => '每个列表最多 :max 人。',
+];

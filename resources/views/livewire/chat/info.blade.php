@@ -20,6 +20,10 @@
 
     @include('wirechat::livewire.chat.partials.profile-card')
 
+    @if (($contactLists ?? null) !== null)
+        @include('wirechat::livewire.chat.partials.contact-lists')
+    @endif
+
     @include('wirechat::livewire.chat.partials.important-row')
 
     @include('wirechat::livewire.chat.partials.shared-media')

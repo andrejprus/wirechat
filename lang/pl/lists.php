@@ -1,0 +1,28 @@
+<?php
+
+return [
+    'title' => 'Listy kontaktów',
+    'all' => 'Wszystkie',
+    'new' => 'Nowa lista',
+    'name' => 'Nazwa listy',
+    'create' => 'Utwórz',
+    'save' => 'Zapisz',
+    'back' => 'Wszystkie listy',
+    'people' => 'Osoby',
+    'search' => 'Szukaj w swoich czatach',
+    'none_found' => 'Nikogo nie znaleziono',
+    'empty_members' => 'Na tej liście nie ma jeszcze nikogo.',
+    'add_person' => 'Dodaj: :name',
+    'remove_person' => 'Usuń: :name',
+    'group' => 'Nowa grupa z tymi osobami',
+    'delete' => 'Usuń listę',
+    'delete_confirm' => 'Usunąć tę listę? Żadne czaty ani osoby nie zostaną usunięte.',
+    'empty_filter' => 'Brak czatów z osobami z tej listy.',
+    'skipped' => 'Niezaznaczone, bo nie można ich dodać do grupy: :names',
+    'icon_choice' => 'Ikona :number',
+    'colour_choice' => 'Kolor :number',
+    'name_required' => 'Nadaj liście nazwę.',
+    'name_long' => 'Nazwa może mieć najwyżej :max znaków.',
+    'limit_lists' => 'Możesz mieć najwyżej :max list.',
+    'limit_members' => 'Lista mieści najwyżej :max osób.',
+];

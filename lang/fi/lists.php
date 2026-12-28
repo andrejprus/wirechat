@@ -1,0 +1,28 @@
+<?php
+
+return [
+    'title' => 'Yhteystietolistat',
+    'all' => 'Kaikki',
+    'new' => 'Uusi lista',
+    'name' => 'Listan nimi',
+    'create' => 'Luo',
+    'save' => 'Tallenna',
+    'back' => 'Kaikki listat',
+    'people' => 'Henkilöt',
+    'search' => 'Hae keskusteluistasi',
+    'none_found' => 'Ketään ei löytynyt',
+    'empty_members' => 'Listalla ei ole vielä ketään.',
+    'add_person' => 'Lisää :name',
+    'remove_person' => 'Poista :name',
+    'group' => 'Uusi ryhmä näistä henkilöistä',
+    'delete' => 'Poista lista',
+    'delete_confirm' => 'Poistetaanko lista? Keskusteluja tai henkilöitä ei poisteta.',
+    'empty_filter' => 'Ei keskusteluja tämän listan henkilöiden kanssa.',
+    'skipped' => 'Ei valittu, koska heitä ei voi lisätä ryhmään: :names',
+    'icon_choice' => 'Kuvake :number',
+    'colour_choice' => 'Väri :number',
+    'name_required' => 'Anna listalle nimi.',
+    'name_long' => 'Nimessä voi olla enintään :max merkkiä.',
+    'limit_lists' => 'Sinulla voi olla enintään :max listaa.',
+    'limit_members' => 'Listalle mahtuu enintään :max henkilöä.',
+];

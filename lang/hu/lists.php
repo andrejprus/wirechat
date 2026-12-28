@@ -1,0 +1,28 @@
+<?php
+
+return [
+    'title' => 'Partnerlisták',
+    'all' => 'Összes',
+    'new' => 'Új lista',
+    'name' => 'A lista neve',
+    'create' => 'Létrehozás',
+    'save' => 'Mentés',
+    'back' => 'Minden lista',
+    'people' => 'Személyek',
+    'search' => 'Keresés a csevegéseidben',
+    'none_found' => 'Senki sem található',
+    'empty_members' => 'Ebben a listában még nincs senki.',
+    'add_person' => ':name hozzáadása',
+    'remove_person' => ':name eltávolítása',
+    'group' => 'Új csoport ezekkel a személyekkel',
+    'delete' => 'Lista törlése',
+    'delete_confirm' => 'Törlöd ezt a listát? Sem csevegés, sem személy nem törlődik.',
+    'empty_filter' => 'Nincs csevegés a lista tagjaival.',
+    'skipped' => 'Nincsenek kijelölve, mert nem adhatók csoporthoz: :names',
+    'icon_choice' => ':number. ikon',
+    'colour_choice' => ':number. szín',
+    'name_required' => 'Adj nevet a listának.',
+    'name_long' => 'A név legfeljebb :max karakter lehet.',
+    'limit_lists' => 'Legfeljebb :max listád lehet.',
+    'limit_members' => 'Egy listában legfeljebb :max személy lehet.',
+];

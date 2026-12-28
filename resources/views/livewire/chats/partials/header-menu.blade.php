@@ -22,6 +22,15 @@
  </x-wirechat::actions.open-chats-drawer>
  @endif
 
+ @if ($hasContactLists ?? false)
+     <x-wirechat::actions.open-chats-drawer component="wirechat.chats.lists" widget="{{$this->isWidget()}}" panel="{{$this->panel}}">
+         <x-wirechat::dropdown-item id="{{ $this->wirechatElementId('open-contact-lists-button') }}" dusk="open-contact-lists-button">
+             <x-wirechat::glyph name="list" />
+             <span>{{ __('wirechat::lists.title') }}</span>
+         </x-wirechat::dropdown-item>
+     </x-wirechat::actions.open-chats-drawer>
+ @endif
+
  {{-- New Group Action --}}
  @if ($canCreateGroups)
      <x-wirechat::actions.new-group widget="{{$this->isWidget()}}" panel="{{$this->panel}}">

@@ -229,6 +229,12 @@
                         remove-hover-class="hover:bg-[var(--wc-light-secondary)] dark:hover:bg-[var(--wc-dark-secondary)]" />
                 </section>
 
+                @if ($skippedMembers !== [])
+                    <p class="py-2 text-xs text-zinc-500 dark:text-zinc-400" role="status" dusk="contact_list_skipped">
+                        {{ __('wirechat::lists.skipped', ['names' => implode(', ', $skippedMembers)]) }}
+                    </p>
+                @endif
+
                 @if ($this->panel()->hasMessageRequests())
                     <p class="py-2 text-xs text-zinc-500 dark:text-zinc-400" dusk="contacts_only_hint">
                         {{ __('wirechat::chat.group.add_members.messages.'.($this->panel()->hasGroupInvitations() ? 'contacts_only_hint_after_create' : 'contacts_only_hint')) }}

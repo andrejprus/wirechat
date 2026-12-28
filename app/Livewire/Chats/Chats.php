@@ -17,6 +17,7 @@ use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Helpers\MorphClassResolver;
 use Wirechat\Wirechat\Livewire\Attributes\FlatInput;
 use Wirechat\Wirechat\Livewire\Concerns\ChatRowActions;
+use Wirechat\Wirechat\Livewire\Concerns\FiltersByContactList;
 use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
 use Wirechat\Wirechat\Livewire\Concerns\InteractsWithUI;
 use Wirechat\Wirechat\Livewire\Concerns\ReceivesLiveUpdates;
@@ -27,6 +28,7 @@ use Wirechat\Wirechat\Models\Scopes\WithoutRemovedMessages;
 use Wirechat\Wirechat\Panel;
 use Wirechat\Wirechat\Queries\ParticipantSearch;
 use Wirechat\Wirechat\Queries\RecordingPreviews;
+use Wirechat\Wirechat\Services\ContactLists;
 use Wirechat\Wirechat\Services\ReplyMarks;
 use Wirechat\Wirechat\Support\Access;
 use Wirechat\Wirechat\Support\Enums\UnreadIndicatorType;
@@ -48,6 +50,7 @@ use Wirechat\Wirechat\View\Composers\ConversationList;
 class Chats extends Component
 {
     use ChatRowActions;
+    use FiltersByContactList;
     use HasPanel, InteractsWithUI, Widget;
     use ReceivesLiveUpdates;
     use RemembersListDepth;
@@ -553,6 +556,10 @@ class Chats extends Component
             });
         }
 
+        if ($list = $this->activeContactList()) {
+            $baseQuery = app(ContactLists::class)->filter($baseQuery, $list);
+        }
+
         return $this->panel()->applyConversationsQueryModifier($baseQuery, $auth);
     }
 
@@ -625,7 +632,7 @@ class Chats extends Component
     /** A search or host filter can change on a field the displayed preview does not include. */
     private function needsCurrentMatches(): bool
     {
-        return $this->hasSearchTerm() || $this->panel()->hasConversationsQueryModifier();
+        return $this->hasSearchTerm() || $this->activeList !== null || $this->panel()->hasConversationsQueryModifier();
     }
 
     public function loadMore(): void

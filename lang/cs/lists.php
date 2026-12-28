@@ -1,0 +1,28 @@
+<?php
+
+return [
+    'title' => 'Seznamy kontaktů',
+    'all' => 'Vše',
+    'new' => 'Nový seznam',
+    'name' => 'Název seznamu',
+    'create' => 'Vytvořit',
+    'save' => 'Uložit',
+    'back' => 'Všechny seznamy',
+    'people' => 'Lidé',
+    'search' => 'Hledat ve svých chatech',
+    'none_found' => 'Nikdo nenalezen',
+    'empty_members' => 'V tomto seznamu zatím nikdo není.',
+    'add_person' => 'Přidat: :name',
+    'remove_person' => 'Odebrat: :name',
+    'group' => 'Nová skupina s těmito lidmi',
+    'delete' => 'Smazat seznam',
+    'delete_confirm' => 'Smazat tento seznam? Žádné chaty ani lidé se nesmažou.',
+    'empty_filter' => 'Žádné chaty s lidmi z tohoto seznamu.',
+    'skipped' => 'Nevybráni, protože je nelze přidat do skupiny: :names',
+    'icon_choice' => 'Ikona :number',
+    'colour_choice' => 'Barva :number',
+    'name_required' => 'Pojmenujte seznam.',
+    'name_long' => 'Název může mít nejvýše :max znaků.',
+    'limit_lists' => 'Můžete mít nejvýše :max seznamů.',
+    'limit_members' => 'Seznam pojme nejvýše :max lidí.',
+];

@@ -1,0 +1,28 @@
+<?php
+
+return [
+    'title' => '連絡先リスト',
+    'all' => 'すべて',
+    'new' => '新しいリスト',
+    'name' => 'リスト名',
+    'create' => '作成',
+    'save' => '保存',
+    'back' => 'すべてのリスト',
+    'people' => 'メンバー',
+    'search' => 'チャット相手を検索',
+    'none_found' => '見つかりません',
+    'empty_members' => 'このリストにはまだ誰もいません。',
+    'add_person' => ':name を追加',
+    'remove_person' => ':name を外す',
+    'group' => 'このメンバーで新しいグループ',
+    'delete' => 'リストを削除',
+    'delete_confirm' => 'このリストを削除しますか？チャットや相手は削除されません。',
+    'empty_filter' => 'このリストの相手とのチャットはありません。',
+    'skipped' => 'グループに追加できないため選択されていません: :names',
+    'icon_choice' => 'アイコン :number',
+    'colour_choice' => '色 :number',
+    'name_required' => 'リスト名を入力してください。',
+    'name_long' => '名前は :max 文字までです。',
+    'limit_lists' => 'リストは :max 件までです。',
+    'limit_members' => '1つのリストは :max 人までです。',
+];

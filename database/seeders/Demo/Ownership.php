@@ -47,6 +47,8 @@ final readonly class Ownership
         'announcement_reads' => ['user_id' => 'user'],
         'announcement_messages' => ['user_id' => 'user'],
         'account_discovery' => ['user_id' => 'user'],
+        'wirechat_contact_lists' => ['owner_id' => 'user'],
+        'wirechat_contact_list_members' => ['peer_id' => 'user'],
         'occasion_settings' => ['user_id' => 'user'],
         'occasion_marks' => ['user_id' => 'user', 'peer_id' => 'user'],
     ];

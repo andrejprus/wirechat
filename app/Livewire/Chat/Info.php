@@ -2,13 +2,17 @@
 
 namespace Wirechat\Wirechat\Livewire\Chat;
 
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Model;
 use Livewire\Attributes\Locked;
 use Wirechat\Wirechat\Livewire\Chats\Chats;
 use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
 use Wirechat\Wirechat\Livewire\Concerns\ModalComponent;
 use Wirechat\Wirechat\Livewire\Concerns\ReauthorizesDialog;
 use Wirechat\Wirechat\Livewire\Concerns\Widget;
+use Wirechat\Wirechat\Models\ContactList;
 use Wirechat\Wirechat\Models\Conversation;
+use Wirechat\Wirechat\Services\ContactLists;
 use Wirechat\Wirechat\Support\Access;
 
 class Info extends ModalComponent
@@ -52,6 +56,30 @@ class Info extends ModalComponent
 
     }
 
+    /** Puts the person of this private chat into one of the user's lists, or takes them out. */
+    public function toggleContactList(mixed $list): void
+    {
+        abort_unless(auth()->check(), 401);
+        abort_unless($this->panel()->hasContactLists(), 403);
+        $this->authorizeDialog();
+
+        $owner = auth()->user();
+        $peer = $this->conversation->peerParticipant($owner)?->loadMissing('participantable')->participantable;
+        abort_unless($peer !== null, 404);
+
+        $lists = app(ContactLists::class);
+        $own = $lists->find($owner, $list);
+        $member = $own->members()->where('peer_type', $peer->getMorphClass())->where('peer_id', $peer->getKey())->first();
+
+        if ($member) {
+            $lists->remove($own, $member->getKey());
+        } else {
+            $lists->add($owner, $own, $peer);
+        }
+
+        $this->dispatch('wirechat-lists-changed');
+    }
+
     public function placeholder()
     {
         return <<<'HTML'
@@ -90,7 +118,23 @@ class Info extends ModalComponent
             'canWrite' => ! $this->conversation->isSelfConversation() || $this->panel()->hasSelfMessaging(),
             'canSearch' => $this->panel()->hasMessageSearch(),
             'dangerActions' => $this->dangerActions(),
+            ...$this->contactListData($receiver),
         ]);
+    }
+
+    /** @return array{contactLists: ?Collection<int, ContactList>, listedIn: list<mixed>} */
+    private function contactListData(?Model $receiver): array
+    {
+        $owner = auth()->user();
+
+        // Null shows no card: no lists on this panel, or nobody to put into one.
+        if (! $this->panel()->hasContactLists() || $receiver === null || $receiver->is($owner)) {
+            return ['contactLists' => null, 'listedIn' => []];
+        }
+
+        $lists = app(ContactLists::class);
+
+        return ['contactLists' => $lists->of($owner), 'listedIn' => array_values($lists->containing($owner, $receiver)->modelKeys())];
     }
 
     /** @return list<array{action: string, label: string, confirm: string, helper: ?string, icon: mixed, iconAttributes: mixed}> */

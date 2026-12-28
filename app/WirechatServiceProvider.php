@@ -57,6 +57,7 @@ use Wirechat\Wirechat\Livewire\Chat\Info;
 use Wirechat\Wirechat\Livewire\Chat\SharedMedia;
 use Wirechat\Wirechat\Livewire\Chats\Chats;
 use Wirechat\Wirechat\Livewire\Chats\ChatsDrawer;
+use Wirechat\Wirechat\Livewire\Chats\Lists as ChatsLists;
 use Wirechat\Wirechat\Livewire\Chats\Requests as ChatsRequests;
 use Wirechat\Wirechat\Livewire\Chats\Settings\Index as ChatsSettings;
 use Wirechat\Wirechat\Livewire\Chats\Settings\Notifications as ChatsSettingsNotifications;
@@ -319,6 +320,7 @@ class WirechatServiceProvider extends ServiceProvider
         // Chats
         Livewire::component('wirechat.chats', Chats::class);
         Livewire::component('wirechat.chats.drawer', ChatsDrawer::class);
+        Livewire::component('wirechat.chats.lists', ChatsLists::class);
         Livewire::component('wirechat.chats.requests', ChatsRequests::class);
         Livewire::component('wirechat.chats.settings', ChatsSettings::class);
         Livewire::component('wirechat.chats.settings.notifications', ChatsSettingsNotifications::class);

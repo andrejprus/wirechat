@@ -1,0 +1,28 @@
+<?php
+
+return [
+    'title' => 'Kontaktlistor',
+    'all' => 'Alla',
+    'new' => 'Ny lista',
+    'name' => 'Listans namn',
+    'create' => 'Skapa',
+    'save' => 'Spara',
+    'back' => 'Alla listor',
+    'people' => 'Personer',
+    'search' => 'Sök bland dina chattar',
+    'none_found' => 'Ingen hittades',
+    'empty_members' => 'Ingen finns i listan än.',
+    'add_person' => 'Lägg till :name',
+    'remove_person' => 'Ta bort :name',
+    'group' => 'Ny grupp med dessa personer',
+    'delete' => 'Ta bort listan',
+    'delete_confirm' => 'Ta bort listan? Inga chattar och inga personer tas bort.',
+    'empty_filter' => 'Inga chattar med personerna i listan.',
+    'skipped' => 'Inte valda, eftersom de inte kan läggas till i en grupp: :names',
+    'icon_choice' => 'Ikon :number',
+    'colour_choice' => 'Färg :number',
+    'name_required' => 'Ge listan ett namn.',
+    'name_long' => 'Namnet får vara högst :max tecken.',
+    'limit_lists' => 'Du kan ha högst :max listor.',
+    'limit_members' => 'En lista rymmer högst :max personer.',
+];

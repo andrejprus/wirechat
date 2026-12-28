@@ -1,0 +1,28 @@
+<?php
+
+return [
+    'title' => '연락처 목록',
+    'all' => '전체',
+    'new' => '새 목록',
+    'name' => '목록 이름',
+    'create' => '만들기',
+    'save' => '저장',
+    'back' => '모든 목록',
+    'people' => '사람',
+    'search' => '내 채팅에서 검색',
+    'none_found' => '찾은 사람이 없습니다',
+    'empty_members' => '아직 이 목록에 아무도 없습니다.',
+    'add_person' => ':name 추가',
+    'remove_person' => ':name 제거',
+    'group' => '이 사람들과 새 그룹',
+    'delete' => '목록 삭제',
+    'delete_confirm' => '이 목록을 삭제할까요? 채팅이나 사람은 삭제되지 않습니다.',
+    'empty_filter' => '이 목록의 사람들과의 채팅이 없습니다.',
+    'skipped' => '그룹에 추가할 수 없어 선택되지 않음: :names',
+    'icon_choice' => '아이콘 :number',
+    'colour_choice' => '색상 :number',
+    'name_required' => '목록 이름을 입력하세요.',
+    'name_long' => '이름은 최대 :max자입니다.',
+    'limit_lists' => '목록은 최대 :max개까지 만들 수 있습니다.',
+    'limit_members' => '한 목록에는 최대 :max명까지 넣을 수 있습니다.',
+];

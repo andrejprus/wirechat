@@ -1,0 +1,28 @@
+<?php
+
+return [
+    'title' => 'Danh sách liên hệ',
+    'all' => 'Tất cả',
+    'new' => 'Danh sách mới',
+    'name' => 'Tên danh sách',
+    'create' => 'Tạo',
+    'save' => 'Lưu',
+    'back' => 'Tất cả danh sách',
+    'people' => 'Mọi người',
+    'search' => 'Tìm trong các cuộc trò chuyện',
+    'none_found' => 'Không tìm thấy ai',
+    'empty_members' => 'Chưa có ai trong danh sách này.',
+    'add_person' => 'Thêm :name',
+    'remove_person' => 'Xóa :name khỏi danh sách',
+    'group' => 'Nhóm mới với những người này',
+    'delete' => 'Xóa danh sách',
+    'delete_confirm' => 'Xóa danh sách này? Không có cuộc trò chuyện hay người nào bị xóa.',
+    'empty_filter' => 'Không có cuộc trò chuyện với người trong danh sách này.',
+    'skipped' => 'Không được chọn vì không thể thêm vào nhóm: :names',
+    'icon_choice' => 'Biểu tượng :number',
+    'colour_choice' => 'Màu :number',
+    'name_required' => 'Đặt tên cho danh sách.',
+    'name_long' => 'Tên dài tối đa :max ký tự.',
+    'limit_lists' => 'Bạn có thể có tối đa :max danh sách.',
+    'limit_members' => 'Một danh sách chứa tối đa :max người.',
+];

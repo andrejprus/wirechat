@@ -1,0 +1,28 @@
+<?php
+
+return [
+    'title' => 'Kontaktų sąrašai',
+    'all' => 'Visi',
+    'new' => 'Naujas sąrašas',
+    'name' => 'Sąrašo pavadinimas',
+    'create' => 'Sukurti',
+    'save' => 'Įrašyti',
+    'back' => 'Visi sąrašai',
+    'people' => 'Žmonės',
+    'search' => 'Ieškoti savo pokalbiuose',
+    'none_found' => 'Nieko nerasta',
+    'empty_members' => 'Šiame sąraše dar nieko nėra.',
+    'add_person' => 'Pridėti: :name',
+    'remove_person' => 'Pašalinti: :name',
+    'group' => 'Nauja grupė su šiais žmonėmis',
+    'delete' => 'Ištrinti sąrašą',
+    'delete_confirm' => 'Ištrinti šį sąrašą? Nei pokalbiai, nei žmonės neištrinami.',
+    'empty_filter' => 'Nėra pokalbių su šio sąrašo žmonėmis.',
+    'skipped' => 'Nepažymėti, nes jų negalima pridėti į grupę: :names',
+    'icon_choice' => ':number piktograma',
+    'colour_choice' => ':number spalva',
+    'name_required' => 'Pavadinkite sąrašą.',
+    'name_long' => 'Pavadinimas gali būti ne ilgesnis nei :max simbolių.',
+    'limit_lists' => 'Galite turėti daugiausia :max sąrašų.',
+    'limit_members' => 'Sąraše gali būti daugiausia :max žmonių.',
+];

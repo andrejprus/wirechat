@@ -1,0 +1,28 @@
+<?php
+
+return [
+    'title' => 'Kontaktu saraksti',
+    'all' => 'Visi',
+    'new' => 'Jauns saraksts',
+    'name' => 'Saraksta nosaukums',
+    'create' => 'Izveidot',
+    'save' => 'Saglabāt',
+    'back' => 'Visi saraksti',
+    'people' => 'Cilvēki',
+    'search' => 'Meklēt savās tērzēšanās',
+    'none_found' => 'Neviens nav atrasts',
+    'empty_members' => 'Šajā sarakstā vēl neviena nav.',
+    'add_person' => 'Pievienot: :name',
+    'remove_person' => 'Noņemt: :name',
+    'group' => 'Jauna grupa ar šiem cilvēkiem',
+    'delete' => 'Dzēst sarakstu',
+    'delete_confirm' => 'Dzēst šo sarakstu? Netiek dzēstas ne tērzēšanas, ne cilvēki.',
+    'empty_filter' => 'Nav tērzēšanu ar šī saraksta cilvēkiem.',
+    'skipped' => 'Nav atlasīti, jo viņus nevar pievienot grupai: :names',
+    'icon_choice' => ':number. ikona',
+    'colour_choice' => ':number. krāsa',
+    'name_required' => 'Dodiet sarakstam nosaukumu.',
+    'name_long' => 'Nosaukumā drīkst būt ne vairāk kā :max rakstzīmes.',
+    'limit_lists' => 'Jums var būt ne vairāk kā :max saraksti.',
+    'limit_members' => 'Sarakstā var būt ne vairāk kā :max cilvēki.',
+];

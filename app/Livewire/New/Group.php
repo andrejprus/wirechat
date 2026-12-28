@@ -30,6 +30,7 @@ use Wirechat\Wirechat\Livewire\Concerns\Widget;
 use Wirechat\Wirechat\Panel;
 use Wirechat\Wirechat\Queries\PresenceAudience;
 use Wirechat\Wirechat\Services\AgeRestrictions;
+use Wirechat\Wirechat\Services\ContactLists;
 use Wirechat\Wirechat\Services\CountryRestrictions;
 use Wirechat\Wirechat\Services\GroupRules;
 use Wirechat\Wirechat\Support\Access;
@@ -55,6 +56,14 @@ class Group extends ModalComponent
 
     #[Locked]
     public $users = [];
+
+    /** A contact list to start the selection with. Looked up among the creator's own. */
+    #[Locked]
+    public mixed $contactList = null;
+
+    /** @var list<string> Names of the list's people who were not preselected. */
+    #[Locked]
+    public array $skippedMembers = [];
 
     public $search;
 
@@ -555,6 +564,32 @@ class Group extends ModalComponent
         $this->selectedMembers = collect();
         $this->allowedCountries = [];
         $this->minimumAge = '';
+
+        if ($this->contactList !== null) {
+            $this->selectContactList();
+        }
+    }
+
+    /** Preselects the list's people who may be added. Nothing is created before create(), which checks again. */
+    private function selectContactList(): void
+    {
+        abort_unless($this->panel()->hasContactLists(), 403);
+
+        $lists = app(ContactLists::class);
+        $people = $lists->members($lists->find(auth()->user(), $this->contactList))->map(fn ($member) => $member->peer);
+        $this->loadGroupAddSettings($people);
+        $this->loadGroupContacts($people);
+
+        foreach ($people as $person) {
+            $allowed = method_exists($person, 'canAccessWirechatPanel') && $person->canAccessWirechatPanel($this->panel())
+                && $this->canBeAddedToGroups($person) && $this->memberCountWithOwner() < $this->panel()->getMaxGroupMembers();
+
+            if ($allowed) {
+                $this->selectedMembers->push($person);
+            } else {
+                $this->skippedMembers[] = (string) ($person->wirechat_name ?? '');
+            }
+        }
     }
 
     /** The panel may hide the action, but a browser can open any component. */

@@ -71,6 +71,8 @@ class ChatPanelProvider extends PanelProvider
             ->modifyConversationsQuery(static fn (Builder $query): Builder => $query
                 ->whereNotIn($query->qualifyColumn('id'), app(Enforcement::class)->closedConversations()))
             ->createChatAction()
+            // Personal lists of people, to filter the chat list by.
+            ->contactLists()
             // End-to-end encrypted chats, separate from the ordinary ones.
             ->secretChats()
             // Nobody writes to themselves: there is no chat with oneself at all.

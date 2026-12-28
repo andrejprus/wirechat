@@ -1,0 +1,28 @@
+<?php
+
+return [
+    'title' => 'Kontaktlister',
+    'all' => 'Alle',
+    'new' => 'Ny liste',
+    'name' => 'Listens navn',
+    'create' => 'Opret',
+    'save' => 'Gem',
+    'back' => 'Alle lister',
+    'people' => 'Personer',
+    'search' => 'Søg i dine chats',
+    'none_found' => 'Ingen fundet',
+    'empty_members' => 'Der er endnu ingen på listen.',
+    'add_person' => 'Tilføj :name',
+    'remove_person' => 'Fjern :name',
+    'group' => 'Ny gruppe med disse personer',
+    'delete' => 'Slet listen',
+    'delete_confirm' => 'Slet denne liste? Ingen chats og ingen personer slettes.',
+    'empty_filter' => 'Ingen chats med personerne på listen.',
+    'skipped' => 'Ikke valgt, da de ikke kan føjes til en gruppe: :names',
+    'icon_choice' => 'Ikon :number',
+    'colour_choice' => 'Farve :number',
+    'name_required' => 'Giv listen et navn.',
+    'name_long' => 'Navnet må højst være på :max tegn.',
+    'limit_lists' => 'Du kan højst have :max lister.',
+    'limit_members' => 'En liste kan højst rumme :max personer.',
+];

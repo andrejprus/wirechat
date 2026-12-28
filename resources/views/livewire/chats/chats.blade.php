@@ -23,6 +23,7 @@
         ])
     @endif
     @includeWhen($this->showsListHeader, 'wirechat::livewire.chats.partials.header')
+    @includeWhen($this->contactLists->isNotEmpty(), 'wirechat::livewire.chats.partials.list-chips')
     {{-- Nothing by default. A host can add this view, for example for a reminder above the list. --}}
     @includeIf('wirechat::livewire.chats.partials.notice')
 

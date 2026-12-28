@@ -1,0 +1,28 @@
+<?php
+
+return [
+    'title' => 'Zoznamy kontaktov',
+    'all' => 'Všetko',
+    'new' => 'Nový zoznam',
+    'name' => 'Názov zoznamu',
+    'create' => 'Vytvoriť',
+    'save' => 'Uložiť',
+    'back' => 'Všetky zoznamy',
+    'people' => 'Ľudia',
+    'search' => 'Hľadať vo svojich četoch',
+    'none_found' => 'Nikto sa nenašiel',
+    'empty_members' => 'V tomto zozname zatiaľ nikto nie je.',
+    'add_person' => 'Pridať: :name',
+    'remove_person' => 'Odobrať: :name',
+    'group' => 'Nová skupina s týmito ľuďmi',
+    'delete' => 'Odstrániť zoznam',
+    'delete_confirm' => 'Odstrániť tento zoznam? Žiadne čety ani ľudia sa neodstránia.',
+    'empty_filter' => 'Žiadne čety s ľuďmi z tohto zoznamu.',
+    'skipped' => 'Nevybraní, pretože ich nemožno pridať do skupiny: :names',
+    'icon_choice' => 'Ikona :number',
+    'colour_choice' => 'Farba :number',
+    'name_required' => 'Pomenujte zoznam.',
+    'name_long' => 'Názov môže mať najviac :max znakov.',
+    'limit_lists' => 'Môžete mať najviac :max zoznamov.',
+    'limit_members' => 'Zoznam pojme najviac :max ľudí.',
+];

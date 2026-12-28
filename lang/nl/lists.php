@@ -1,0 +1,28 @@
+<?php
+
+return [
+    'title' => 'Contactlijsten',
+    'all' => 'Alle',
+    'new' => 'Nieuwe lijst',
+    'name' => 'Naam van de lijst',
+    'create' => 'Maken',
+    'save' => 'Opslaan',
+    'back' => 'Alle lijsten',
+    'people' => 'Mensen',
+    'search' => 'Zoek in je chats',
+    'none_found' => 'Niemand gevonden',
+    'empty_members' => 'Er zit nog niemand in deze lijst.',
+    'add_person' => ':name toevoegen',
+    'remove_person' => ':name verwijderen',
+    'group' => 'Nieuwe groep met deze mensen',
+    'delete' => 'Lijst verwijderen',
+    'delete_confirm' => 'Deze lijst verwijderen? Er worden geen chats en geen mensen verwijderd.',
+    'empty_filter' => 'Geen chats met de mensen in deze lijst.',
+    'skipped' => 'Niet geselecteerd, omdat ze niet aan een groep kunnen worden toegevoegd: :names',
+    'icon_choice' => 'Pictogram :number',
+    'colour_choice' => 'Kleur :number',
+    'name_required' => 'Geef de lijst een naam.',
+    'name_long' => 'De naam mag hoogstens :max tekens zijn.',
+    'limit_lists' => 'Je kunt hoogstens :max lijsten hebben.',
+    'limit_members' => 'Een lijst kan hoogstens :max mensen bevatten.',
+];

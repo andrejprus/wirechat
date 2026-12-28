@@ -1,0 +1,28 @@
+<?php
+
+return [
+    'title' => 'Kontaktlisten',
+    'all' => 'Alle',
+    'new' => 'Neue Liste',
+    'name' => 'Name der Liste',
+    'create' => 'Erstellen',
+    'save' => 'Speichern',
+    'back' => 'Alle Listen',
+    'people' => 'Personen',
+    'search' => 'Deine Chats durchsuchen',
+    'none_found' => 'Niemand gefunden',
+    'empty_members' => 'In dieser Liste ist noch niemand.',
+    'add_person' => ':name hinzufügen',
+    'remove_person' => ':name entfernen',
+    'group' => 'Neue Gruppe mit diesen Personen',
+    'delete' => 'Liste löschen',
+    'delete_confirm' => 'Diese Liste löschen? Es werden keine Chats und keine Personen gelöscht.',
+    'empty_filter' => 'Keine Chats mit den Personen dieser Liste.',
+    'skipped' => 'Nicht ausgewählt, da sie nicht zu Gruppen hinzugefügt werden können: :names',
+    'icon_choice' => 'Symbol :number',
+    'colour_choice' => 'Farbe :number',
+    'name_required' => 'Gib der Liste einen Namen.',
+    'name_long' => 'Der Name darf höchstens :max Zeichen lang sein.',
+    'limit_lists' => 'Du kannst höchstens :max Listen haben.',
+    'limit_members' => 'Eine Liste fasst höchstens :max Personen.',
+];

@@ -63,13 +63,15 @@ class ChatsHeader extends Composer
         $incoming = $hasMessageRequests ? $component->incomingMessageRequestsCount() : 0;
         // While requests wait they have a button of their own; a menu must not only repeat it.
         $requestsInMenu = $hasMessageRequests && ($incoming === 0 || $hasSettings || $canCreateGroups);
-        $menuActions = count(array_filter([$hasSettings, $requestsInMenu, $canCreateGroups]));
+        $hasContactLists = $panel->hasContactLists();
+        $menuActions = count(array_filter([$hasSettings, $requestsInMenu, $canCreateGroups, $hasContactLists]));
 
         return [
             'hasSettings' => $hasSettings,
             'hasMessageRequests' => $hasMessageRequests,
             'pendingMessageRequestsCount' => $incoming,
             'canCreateGroups' => $canCreateGroups,
+            'hasContactLists' => $hasContactLists,
             'hasHeaderMenuActions' => $menuActions > 0,
             'hasSingleHeaderMenuAction' => $menuActions === 1,
             'homeUrl' => $panel->getHomeUrl(),

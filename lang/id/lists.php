@@ -1,0 +1,28 @@
+<?php
+
+return [
+    'title' => 'Daftar kontak',
+    'all' => 'Semua',
+    'new' => 'Daftar baru',
+    'name' => 'Nama daftar',
+    'create' => 'Buat',
+    'save' => 'Simpan',
+    'back' => 'Semua daftar',
+    'people' => 'Orang',
+    'search' => 'Cari di obrolan Anda',
+    'none_found' => 'Tidak ada yang ditemukan',
+    'empty_members' => 'Belum ada siapa pun di daftar ini.',
+    'add_person' => 'Tambahkan :name',
+    'remove_person' => 'Keluarkan :name',
+    'group' => 'Grup baru dengan orang-orang ini',
+    'delete' => 'Hapus daftar',
+    'delete_confirm' => 'Hapus daftar ini? Tidak ada obrolan atau orang yang dihapus.',
+    'empty_filter' => 'Tidak ada obrolan dengan orang di daftar ini.',
+    'skipped' => 'Tidak dipilih karena tidak dapat ditambahkan ke grup: :names',
+    'icon_choice' => 'Ikon :number',
+    'colour_choice' => 'Warna :number',
+    'name_required' => 'Beri nama daftar.',
+    'name_long' => 'Nama paling banyak :max karakter.',
+    'limit_lists' => 'Anda dapat memiliki paling banyak :max daftar.',
+    'limit_members' => 'Satu daftar memuat paling banyak :max orang.',
+];

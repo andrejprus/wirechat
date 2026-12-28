@@ -1,0 +1,28 @@
+<?php
+
+return [
+    'title' => 'Contact lists',
+    'all' => 'All',
+    'new' => 'New list',
+    'name' => 'List name',
+    'create' => 'Create',
+    'save' => 'Save',
+    'back' => 'All lists',
+    'people' => 'People',
+    'search' => 'Search your chats',
+    'none_found' => 'Nobody found',
+    'empty_members' => 'Nobody is in this list yet.',
+    'add_person' => 'Add :name',
+    'remove_person' => 'Remove :name',
+    'group' => 'New group with these people',
+    'delete' => 'Delete list',
+    'delete_confirm' => 'Delete this list? No chats and no people are deleted.',
+    'empty_filter' => 'No chats with the people in this list.',
+    'skipped' => 'Not selected, as they cannot be added to a group: :names',
+    'icon_choice' => 'Icon :number',
+    'colour_choice' => 'Colour :number',
+    'name_required' => 'Give the list a name.',
+    'name_long' => 'The name can be at most :max characters.',
+    'limit_lists' => 'You can have at most :max lists.',
+    'limit_members' => 'A list can hold at most :max people.',
+];
