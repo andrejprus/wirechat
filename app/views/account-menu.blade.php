@@ -22,7 +22,7 @@
                         @endif
                     </div>
                     @if ($hasStatuses)
-                        <x-wirechat::actions.open-chats-drawer component="wirechat.chats.status" :widget="$this->isWidget()" :panel="$this->panel">
+                        <x-wirechat::actions.open-chats-drawer component="wirechat.chats.status" :widget="$this->isWidget()" :panel="$this->panel" x-on:wc-status-ended="$wire.$refresh()">
                             <x-wirechat::dropdown-item dusk="signed-in-account-status">
                                 @if ($ownStatus)
                                     <x-wirechat::user-status :status="$ownStatus" />

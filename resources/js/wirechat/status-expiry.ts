@@ -15,6 +15,8 @@ export function wirechatStatusExpiry() {
 
                 if (left <= 0) {
                     this.$el.hidden = true;
+                    // The viewer's own controls show something else without it.
+                    this.$dispatch('wc-status-ended', {});
                     return;
                 }
 

@@ -6,7 +6,7 @@
         <p class="px-3 text-sm text-zinc-600 dark:text-zinc-400">{{ __('wirechat::status.hint') }}</p>
 
         @if ($current)
-            <div class="wc-settings-group flex flex-col gap-2 p-4" dusk="status-current">
+            <div class="wc-settings-group flex flex-col gap-2 p-4" dusk="status-current" x-data x-on:wc-status-ended="$wire.$refresh()">
                 <x-wirechat::user-status :status="$current" class="text-base text-zinc-900! dark:text-white!" />
                 <p class="text-xs text-zinc-500 dark:text-zinc-400">
                     {{ $currentUntil ? __('wirechat::status.until', ['time' => $currentUntil]) : __('wirechat::status.durations.never') }}
