@@ -29,6 +29,7 @@
             "/app/View/Composers/AppearanceLabels.php",
             "/app/View/Composers/Auth*.php",
             "/app/View/Composers/LocaleSelector.php",
+            "/app/View/Composers/RulesPage.php",
             "/app/views/"
         ]
     },

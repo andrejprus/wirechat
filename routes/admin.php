@@ -8,6 +8,9 @@ use App\Http\Middleware\EnsureAdministrator;
 use Illuminate\Support\Facades\Route;
 use Wirechat\Wirechat\Facades\Wirechat;
 
+// Public: what accounts can be restricted for.
+Route::middleware('web')->group(fn () => Route::view('/rules', 'app::rules')->name('rules'));
+
 // The pages wear the colours and layout of the chat panel.
 $panel = Wirechat::getDefaultPanel()->getId();
 

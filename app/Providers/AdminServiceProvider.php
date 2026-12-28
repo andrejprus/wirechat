@@ -9,6 +9,7 @@ use App\Livewire\Admin\Statistics;
 use App\Livewire\Admin\Users;
 use App\Moderation\SignInRecorder;
 use App\View\Composers\AdminPage;
+use App\View\Composers\RulesPage;
 use Illuminate\Auth\Events\Failed;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Support\Facades\Event;
@@ -30,6 +31,7 @@ class AdminServiceProvider extends ServiceProvider
         Livewire::component('app.admin.sign-ins', SignIns::class);
         Event::listen(Login::class, [SignInRecorder::class, 'succeeded']);
         Event::listen(Failed::class, [SignInRecorder::class, 'failed']);
+        View::composer('app::rules', RulesPage::class);
         View::composer('app::admin.page', AdminPage::class);
 
         $this->loadRoutesFrom(dirname(__DIR__, 2).'/routes/admin.php');

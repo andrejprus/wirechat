@@ -27,6 +27,7 @@
 /app/View/Composers/AppearanceLabels.php export-ignore
 /app/View/Composers/Auth*.php export-ignore
 /app/View/Composers/LocaleSelector.php export-ignore
+/app/View/Composers/RulesPage.php export-ignore
 /app/views export-ignore
 /artisan export-ignore
 /bootstrap export-ignore
