@@ -18,6 +18,9 @@ final class Workspace
         if (! @mkdir($this->path, 0700)) {
             throw new RuntimeException('Cannot create a working directory in '.$beside.'.');
         }
+
+        // Restoring works beside the database, in the project: never to be committed.
+        file_put_contents($this->file('.gitignore'), "*\n");
     }
 
     public function file(string $name): string

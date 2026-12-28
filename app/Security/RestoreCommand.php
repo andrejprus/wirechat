@@ -41,7 +41,7 @@ class RestoreCommand extends Command
             }
 
             $workspace = new Workspace(dirname($to));
-            $this->trap([SIGINT, SIGTERM], static function () use ($workspace): void {
+            $this->trap([SIGHUP, SIGINT, SIGTERM], static function () use ($workspace): void {
                 $workspace->remove();
                 exit(1);
             });

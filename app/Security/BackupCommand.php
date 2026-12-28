@@ -25,7 +25,14 @@ class BackupCommand extends Command
         $to = (string) $this->argument('to');
         $directory = realpath(dirname($to));
         $mask = umask(0077);
-        $workspace = null;
+        $workspace = $part = null;
+        $cleanUp = static function () use (&$workspace, &$part): void {
+            $workspace?->remove();
+
+            if ($part !== null) {
+                @unlink($part);
+            }
+        };
 
         try {
             $key = BackupKey::read();
@@ -42,9 +49,10 @@ class BackupCommand extends Command
                 return $this->refuse('A file already exists at '.$to.'.');
             }
 
-            $workspace = new Workspace($directory);
-            $this->trap([SIGINT, SIGTERM], static function () use ($workspace): void {
-                $workspace->remove();
+            // The plain copy stays on this machine: the destination may be a shared or synced disk.
+            $workspace = new Workspace(storage_path('app'));
+            $this->trap([SIGHUP, SIGINT, SIGTERM], static function () use ($cleanUp): void {
+                $cleanUp();
                 exit(1);
             });
 
@@ -53,15 +61,18 @@ class BackupCommand extends Command
             $database->prepare('VACUUM INTO ?')->execute([$workspace->file('snapshot')]);
             unset($database);
 
-            EncryptedFile::encrypt($workspace->file('snapshot'), $workspace->file('sealed'), $key);
+            // Only ciphertext reaches the destination, under its own name once it is complete.
+            $part = $to.'.'.bin2hex(random_bytes(4)).'.part';
+            EncryptedFile::encrypt($workspace->file('snapshot'), $part, $key);
+            clearstatcache();
 
-            if (! @link($workspace->file('sealed'), $to)) {
+            if (file_exists($to) || ! @rename($part, $to)) {
                 return $this->refuse('Cannot create '.$to.'.');
             }
         } catch (Throwable $e) {
             return $this->refuse($e->getMessage());
         } finally {
-            $workspace?->remove();
+            $cleanUp();
             umask($mask);
         }
 
