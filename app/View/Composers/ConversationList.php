@@ -59,7 +59,7 @@ class ConversationList extends Composer
                 $group ? $group->coverImageUrl('small', $panel) : $receiver?->wirechat_avatar_url,
                 Mute::active($chat->getAttribute('viewer_muted_until')),
                 $chat->getAttribute('viewer_marked_unread_at') !== null,
-                $chat->getAttribute('viewer_owes_reply') !== null,
+                isset($chat->getAttributes()['viewer_owes_reply']),
                 $message?->getKey(), $message?->body, $message?->isAttachment(), $message?->belongsToAuth(),
                 $labels[$chat->getKey()] ?? null,
                 $group ? $message?->sendable?->wirechat_name : null, $message ? self::previewTime($message->created_at) : null,
@@ -132,7 +132,8 @@ class ConversationList extends Composer
                 'lastMessage' => $lastMessage,
                 'membershipLine' => $lastMessage ? app(MembershipMessages::class)->describe($lastMessage, $component->auth) : null,
                 'muted' => Mute::active($conversation->getAttribute('viewer_muted_until')),
-                'owesReply' => $conversation->getAttribute('viewer_owes_reply') !== null,
+                // Selected only where the panel has reply marks.
+                'owesReply' => isset($conversation->getAttributes()['viewer_owes_reply']),
                 'showOnline' => $presence && $conversation->isPrivate(),
                 'showTyping' => $typing && ! $conversation->isSelfConversation(),
                 'attachmentLabel' => $labels[$conversation->getKey()] ?? null,
