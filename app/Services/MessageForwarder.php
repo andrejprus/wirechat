@@ -29,6 +29,7 @@ use Wirechat\Wirechat\Support\AttachmentMeta;
 use Wirechat\Wirechat\Support\MediaOptimizer;
 use Wirechat\Wirechat\Support\MessageDelivery;
 use Wirechat\Wirechat\Support\MessageSignatures;
+use Wirechat\Wirechat\Support\StorageRoom;
 use Wirechat\Wirechat\Support\VideoMetadata;
 
 /**
@@ -226,6 +227,12 @@ class MessageForwarder
         $count = $sources->count() + ($comment === '' ? 0 : 1);
         $limiter = 'send-message:'.$user->getMorphClass().':'.$user->getKey();
         if ($count === 0 || RateLimiter::attempts($limiter) + $count > self::PER_MINUTE) {
+            return null;
+        }
+
+        // A forwarded file is stored once more, and counts for who sends it on.
+        $bytes = (int) $sources->sum(static fn (Message $source): int => $source->isAttachment() ? (int) $source->attachment?->typed_meta->size() : 0);
+        if ($bytes > 0 && ! StorageRoom::allows($user, $bytes)) {
             return null;
         }
 

@@ -150,6 +150,15 @@ return [
          * request. Null: message file links do not expire.
          */
         'link_minutes' => env('WIRECHAT_LINK_MINUTES'),
+
+        /*
+         * Keep uploads from filling the disk, in megabytes: free space that is
+         * always left, and what one account may add in a day and keep in message
+         * files altogether. Null or 0: no limit.
+         */
+        'min_free_mb' => env('WIRECHAT_MIN_FREE_MB'),
+        'account_daily_mb' => env('WIRECHAT_ACCOUNT_DAILY_MB'),
+        'account_total_mb' => env('WIRECHAT_ACCOUNT_TOTAL_MB'),
         'directories' => [
             'attachments' => 'attachments',
         ],

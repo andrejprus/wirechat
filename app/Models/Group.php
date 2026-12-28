@@ -32,6 +32,7 @@ use Wirechat\Wirechat\Support\JoinRequestData;
 use Wirechat\Wirechat\Support\Like;
 use Wirechat\Wirechat\Support\LiveUpdates;
 use Wirechat\Wirechat\Support\MediaOptimizer;
+use Wirechat\Wirechat\Support\StorageRoom;
 use Wirechat\Wirechat\Support\WriteTransaction;
 
 /**
@@ -224,7 +225,7 @@ class Group extends Model
         $diskName = Wirechat::storage()->groupPhotoDisk();
         $disk = Storage::disk($diskName);
         $directory = Wirechat::storage()->attachmentsDirectory();
-        $image = MediaOptimizer::clean((string) $photo->get(), MediaOptimizer::AVATAR_SIDE)
+        $image = (StorageRoom::has() ? MediaOptimizer::clean((string) $photo->get(), MediaOptimizer::AVATAR_SIDE) : null)
             ?? throw ValidationException::withMessages(['photo' => __('wirechat::chat.labels.upload_failed')]);
         $original = pathinfo($photo->getClientOriginalName(), PATHINFO_FILENAME).'.'.$image['extension'];
         $name = Str::random(40).'.'.$image['extension'];

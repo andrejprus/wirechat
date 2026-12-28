@@ -1,5 +1,7 @@
 <?php
 
+use Wirechat\Wirechat\Middleware\RefuseUploadsWithoutRoom;
+
 /*
 | The local application's Livewire settings. Livewire merges only the top level,
 | so the whole temporary_file_upload array is repeated here.
@@ -14,7 +16,8 @@ return [
         'disk' => env('LIVEWIRE_TEMPORARY_FILE_UPLOAD_DISK'),
         'rules' => ['required', 'file', 'max:51200'],
         'directory' => null,
-        'middleware' => null,
+        // No upload while the disk is nearly full or an account is far past its day's share.
+        'middleware' => ['throttle:30,1', RefuseUploadsWithoutRoom::class],
         'preview_mimes' => [
             'png', 'bmp', 'wav', 'mp4',
             'mov', 'avi', 'wmv', 'mp3', 'm4a',

@@ -3,7 +3,9 @@
 namespace Wirechat\Wirechat\Support;
 
 use GdImage;
+use Illuminate\Contracts\Cache\LockTimeoutException;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -42,8 +44,11 @@ class MediaOptimizer
 
     private const array CLEANABLE = ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/bmp', 'image/x-ms-bmp'];
 
-    /** A larger picture cannot be decoded here. */
-    private const int MAX_PIXELS = 64_000_000;
+    /** A larger picture is not decoded. Leaves room for a phone's 50 megapixel photos. */
+    private const int MAX_PIXELS = 52_000_000;
+
+    /** Above this one picture at a time is decoded: each takes hundreds of megabytes. */
+    private const int LARGE_PIXELS = 24_000_000;
 
     /**
      * The only form of a new picture to keep: WebP, drawn anew upright and in
@@ -207,6 +212,10 @@ class MediaOptimizer
     {
         $refuse = static fn () => throw ValidationException::withMessages([$field => __('wirechat::chat.labels.upload_failed')]);
 
+        if (! StorageRoom::has((int) $file->getSize())) {
+            $refuse();
+        }
+
         if (self::isPicture($file)) {
             $image = self::clean((string) $file->get(), $side) ?? $refuse();
             $path = trim($directory.'/'.Str::random(40).'.'.$image['extension'], '/');
@@ -341,24 +350,36 @@ class MediaOptimizer
      */
     private static function withMemoryFor(int $pixels, callable $work): ?array
     {
-        $limit = ini_parse_quantity((string) ini_get('memory_limit'));
-        // GD holds the source and, while turning it, a second copy of it.
-        $needed = memory_get_usage() + $pixels * 11 + 32 * 1024 * 1024;
+        $decode = static function () use ($pixels, $work): ?array {
+            $limit = ini_parse_quantity((string) ini_get('memory_limit'));
+            // GD holds the source and, while turning it, a second copy of it.
+            $needed = memory_get_usage() + $pixels * 11 + 32 * 1024 * 1024;
 
-        if ($limit > 0 && $needed > $limit) {
-            ini_set('memory_limit', (string) $needed);
+            if ($limit > 0 && $needed > $limit) {
+                ini_set('memory_limit', (string) $needed);
+            }
+
+            try {
+                return $work();
+            } catch (Throwable $failure) {
+                report($failure);
+
+                return null;
+            } finally {
+                if ($limit > 0 && $needed > $limit && memory_get_usage() < $limit) {
+                    ini_set('memory_limit', (string) $limit);
+                }
+            }
+        };
+
+        if ($pixels <= self::LARGE_PIXELS) {
+            return $decode();
         }
 
         try {
-            return $work();
-        } catch (Throwable $failure) {
-            report($failure);
-
+            return Cache::lock('wirechat:large-picture', 120)->block(20, $decode);
+        } catch (LockTimeoutException) {
             return null;
-        } finally {
-            if ($limit > 0 && $needed > $limit && memory_get_usage() < $limit) {
-                ini_set('memory_limit', (string) $limit);
-            }
         }
     }
 

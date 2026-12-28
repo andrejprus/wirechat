@@ -30,6 +30,7 @@ use Wirechat\Wirechat\Support\Enums\ToastType;
 use Wirechat\Wirechat\Support\MediaOptimizer;
 use Wirechat\Wirechat\Support\MessageDelivery;
 use Wirechat\Wirechat\Support\MessageSignatures;
+use Wirechat\Wirechat\Support\StorageRoom;
 use Wirechat\Wirechat\Support\VideoMetadata;
 
 /** Sending what is in the composer: text, attachments and the heart. */
@@ -379,6 +380,7 @@ trait SendsMessages
         $videos = [];
         // Where the clean copies of videos and audio are made.
         $workspace = VideoMetadata::workspace();
+        $incoming = (int) array_sum(array_map(static fn (TemporaryUploadedFile $upload): int => (int) $upload->getSize(), $uploads));
 
         try {
             // Stage uploads before opening the database transaction.
@@ -394,6 +396,10 @@ trait SendsMessages
                     default => 'files',
                 };
                 $refused = static fn () => ValidationException::withMessages([$field => __('wirechat::chat.labels.upload_failed')]);
+
+                if ($attachments === [] && ! StorageRoom::allows($this->auth, $incoming)) {
+                    throw $refused();
+                }
 
                 // Nothing is stored with what it says about itself: place, time, device.
                 if ($recorded === null && MediaOptimizer::isPicture($upload)) {

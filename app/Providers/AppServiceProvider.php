@@ -61,12 +61,24 @@ class AppServiceProvider extends ServiceProvider
         config(['wirechat.message_url_parsing.allow_bare_domains' => false]);
 
         $this->letSqliteReadWhileWriting();
+        $this->leaveRoomOnTheDisk();
         $this->fallBackWithoutRedis();
         $this->protectSecrets();
 
         $this->registerRealtime();
         // Who may open the Pulse dashboard, and what it records.
         $this->app->register(PulseServiceProvider::class);
+    }
+
+    /**
+     * The disk also holds the database: uploads stop before it fills, and one
+     * account cannot fill it alone. The WIRECHAT_* variables change the numbers.
+     */
+    protected function leaveRoomOnTheDisk(): void
+    {
+        foreach (['min_free_mb' => 2048, 'account_daily_mb' => 1024, 'account_total_mb' => 5120] as $limit => $megabytes) {
+            config(['wirechat.storage.'.$limit => config('wirechat.storage.'.$limit) ?? $megabytes]);
+        }
     }
 
     /**
