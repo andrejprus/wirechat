@@ -1,0 +1,39 @@
+<?php
+
+return [
+    'nav' => [
+        'journal' => 'Log',
+        'signins' => 'Riwayat masuk',
+    ],
+    'filters' => [
+        'all' => 'Semua',
+        'from' => 'Dari',
+        'to' => 'Sampai',
+        'export' => 'Ekspor CSV',
+        'journal_search' => 'Cari menurut orang, objek, atau IP',
+        'signins_search' => 'Cari menurut email atau IP',
+    ],
+    'columns' => [
+        'number' => 'Nomor',
+        'time' => 'Waktu',
+        'actor' => 'Siapa',
+        'action' => 'Tindakan',
+        'subject' => 'Objek',
+        'number_of_subject' => 'Nomor objek',
+        'reason' => 'Alasan',
+        'before' => 'Sebelum',
+        'after' => 'Sesudah',
+        'ip' => 'Alamat IP',
+        'device' => 'Perangkat',
+        'result' => 'Hasil',
+    ],
+    'actions' => [
+        'user_blocked' => 'Pengguna diblokir',
+        'user_unblocked' => 'Blokir pengguna dibuka',
+        'group_deleted' => 'Grup dihapus',
+    ],
+    'signins' => [
+        'success' => 'Berhasil masuk',
+        'failed' => 'Percobaan gagal',
+    ],
+];

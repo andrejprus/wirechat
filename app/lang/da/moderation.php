@@ -1,0 +1,39 @@
+<?php
+
+return [
+    'nav' => [
+        'journal' => 'Log',
+        'signins' => 'Logins',
+    ],
+    'filters' => [
+        'all' => 'Alle',
+        'from' => 'Fra',
+        'to' => 'Til',
+        'export' => 'Eksportér CSV',
+        'journal_search' => 'Søg efter person, objekt eller IP',
+        'signins_search' => 'Søg efter e-mail eller IP',
+    ],
+    'columns' => [
+        'number' => 'Nummer',
+        'time' => 'Tidspunkt',
+        'actor' => 'Hvem',
+        'action' => 'Handling',
+        'subject' => 'Objekt',
+        'number_of_subject' => 'Objektnummer',
+        'reason' => 'Årsag',
+        'before' => 'Før',
+        'after' => 'Efter',
+        'ip' => 'IP-adresse',
+        'device' => 'Enhed',
+        'result' => 'Resultat',
+    ],
+    'actions' => [
+        'user_blocked' => 'Bruger blokeret',
+        'user_unblocked' => 'Brugerblokering fjernet',
+        'group_deleted' => 'Gruppe slettet',
+    ],
+    'signins' => [
+        'success' => 'Logget ind',
+        'failed' => 'Mislykket forsøg',
+    ],
+];

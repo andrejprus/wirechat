@@ -1,0 +1,39 @@
+<?php
+
+return [
+    'nav' => [
+        'journal' => 'Napló',
+        'signins' => 'Bejelentkezések',
+    ],
+    'filters' => [
+        'all' => 'Mind',
+        'from' => 'Ettől',
+        'to' => 'Eddig',
+        'export' => 'CSV exportálása',
+        'journal_search' => 'Keresés személy, objektum vagy IP szerint',
+        'signins_search' => 'Keresés e-mail vagy IP szerint',
+    ],
+    'columns' => [
+        'number' => 'Sorszám',
+        'time' => 'Időpont',
+        'actor' => 'Ki',
+        'action' => 'Művelet',
+        'subject' => 'Objektum',
+        'number_of_subject' => 'Objektum száma',
+        'reason' => 'Ok',
+        'before' => 'Előtte',
+        'after' => 'Utána',
+        'ip' => 'IP-cím',
+        'device' => 'Eszköz',
+        'result' => 'Eredmény',
+    ],
+    'actions' => [
+        'user_blocked' => 'Felhasználó letiltva',
+        'user_unblocked' => 'Felhasználó tiltása feloldva',
+        'group_deleted' => 'Csoport törölve',
+    ],
+    'signins' => [
+        'success' => 'Sikeres bejelentkezés',
+        'failed' => 'Sikertelen próbálkozás',
+    ],
+];

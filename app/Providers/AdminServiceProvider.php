@@ -3,9 +3,15 @@
 namespace App\Providers;
 
 use App\Livewire\Admin\Groups;
+use App\Livewire\Admin\Journal;
+use App\Livewire\Admin\SignIns;
 use App\Livewire\Admin\Statistics;
 use App\Livewire\Admin\Users;
+use App\Moderation\SignInRecorder;
 use App\View\Composers\AdminPage;
+use Illuminate\Auth\Events\Failed;
+use Illuminate\Auth\Events\Login;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 use Livewire\Livewire;
@@ -20,6 +26,10 @@ class AdminServiceProvider extends ServiceProvider
         Livewire::component('app.admin.statistics', Statistics::class);
         Livewire::component('app.admin.users', Users::class);
         Livewire::component('app.admin.groups', Groups::class);
+        Livewire::component('app.admin.journal', Journal::class);
+        Livewire::component('app.admin.sign-ins', SignIns::class);
+        Event::listen(Login::class, [SignInRecorder::class, 'succeeded']);
+        Event::listen(Failed::class, [SignInRecorder::class, 'failed']);
         View::composer('app::admin.page', AdminPage::class);
 
         $this->loadRoutesFrom(dirname(__DIR__, 2).'/routes/admin.php');

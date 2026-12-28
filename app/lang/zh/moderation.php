@@ -1,0 +1,39 @@
+<?php
+
+return [
+    'nav' => [
+        'journal' => '操作日志',
+        'signins' => '登录记录',
+    ],
+    'filters' => [
+        'all' => '全部',
+        'from' => '从',
+        'to' => '到',
+        'export' => '导出 CSV',
+        'journal_search' => '按人员、对象或 IP 搜索',
+        'signins_search' => '按邮箱或 IP 搜索',
+    ],
+    'columns' => [
+        'number' => '编号',
+        'time' => '时间',
+        'actor' => '操作人',
+        'action' => '操作',
+        'subject' => '对象',
+        'number_of_subject' => '对象编号',
+        'reason' => '原因',
+        'before' => '变更前',
+        'after' => '变更后',
+        'ip' => 'IP 地址',
+        'device' => '设备',
+        'result' => '结果',
+    ],
+    'actions' => [
+        'user_blocked' => '已封禁用户',
+        'user_unblocked' => '已解封用户',
+        'group_deleted' => '已删除群组',
+    ],
+    'signins' => [
+        'success' => '登录成功',
+        'failed' => '登录失败',
+    ],
+];

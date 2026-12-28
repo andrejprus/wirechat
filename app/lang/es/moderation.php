@@ -1,0 +1,39 @@
+<?php
+
+return [
+    'nav' => [
+        'journal' => 'Registro',
+        'signins' => 'Accesos',
+    ],
+    'filters' => [
+        'all' => 'Todos',
+        'from' => 'Desde',
+        'to' => 'Hasta',
+        'export' => 'Exportar CSV',
+        'journal_search' => 'Buscar por persona, objeto o IP',
+        'signins_search' => 'Buscar por correo o IP',
+    ],
+    'columns' => [
+        'number' => 'Número',
+        'time' => 'Hora',
+        'actor' => 'Quién',
+        'action' => 'Acción',
+        'subject' => 'Objeto',
+        'number_of_subject' => 'Número del objeto',
+        'reason' => 'Motivo',
+        'before' => 'Antes',
+        'after' => 'Después',
+        'ip' => 'Dirección IP',
+        'device' => 'Dispositivo',
+        'result' => 'Resultado',
+    ],
+    'actions' => [
+        'user_blocked' => 'Usuario bloqueado',
+        'user_unblocked' => 'Usuario desbloqueado',
+        'group_deleted' => 'Grupo eliminado',
+    ],
+    'signins' => [
+        'success' => 'Acceso correcto',
+        'failed' => 'Intento fallido',
+    ],
+];

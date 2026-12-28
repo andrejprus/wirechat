@@ -24,9 +24,7 @@ class Users extends Component
 
     public function unblock(mixed $id, UserBlocking $blocking): void
     {
-        $this->administrator();
-
-        $blocking->unblock(User::query()->findOrFail($this->recordId($id)));
+        $blocking->unblock($this->administrator(), User::query()->findOrFail($this->recordId($id)));
     }
 
     public function render(): View

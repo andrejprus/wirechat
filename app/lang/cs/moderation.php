@@ -1,0 +1,39 @@
+<?php
+
+return [
+    'nav' => [
+        'journal' => 'Protokol',
+        'signins' => 'Přihlášení',
+    ],
+    'filters' => [
+        'all' => 'Vše',
+        'from' => 'Od',
+        'to' => 'Do',
+        'export' => 'Exportovat CSV',
+        'journal_search' => 'Hledat podle osoby, objektu nebo IP',
+        'signins_search' => 'Hledat podle e-mailu nebo IP',
+    ],
+    'columns' => [
+        'number' => 'Číslo',
+        'time' => 'Čas',
+        'actor' => 'Kdo',
+        'action' => 'Akce',
+        'subject' => 'Objekt',
+        'number_of_subject' => 'Číslo objektu',
+        'reason' => 'Důvod',
+        'before' => 'Před',
+        'after' => 'Po',
+        'ip' => 'IP adresa',
+        'device' => 'Zařízení',
+        'result' => 'Výsledek',
+    ],
+    'actions' => [
+        'user_blocked' => 'Uživatel zablokován',
+        'user_unblocked' => 'Uživatel odblokován',
+        'group_deleted' => 'Skupina smazána',
+    ],
+    'signins' => [
+        'success' => 'Úspěšné přihlášení',
+        'failed' => 'Neúspěšný pokus',
+    ],
+];

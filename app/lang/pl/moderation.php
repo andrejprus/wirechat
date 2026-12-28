@@ -1,0 +1,39 @@
+<?php
+
+return [
+    'nav' => [
+        'journal' => 'Dziennik',
+        'signins' => 'Logowania',
+    ],
+    'filters' => [
+        'all' => 'Wszystkie',
+        'from' => 'Od',
+        'to' => 'Do',
+        'export' => 'Eksportuj CSV',
+        'journal_search' => 'Szukaj po osobie, obiekcie lub IP',
+        'signins_search' => 'Szukaj po e-mailu lub IP',
+    ],
+    'columns' => [
+        'number' => 'Numer',
+        'time' => 'Czas',
+        'actor' => 'Kto',
+        'action' => 'Działanie',
+        'subject' => 'Obiekt',
+        'number_of_subject' => 'Numer obiektu',
+        'reason' => 'Powód',
+        'before' => 'Było',
+        'after' => 'Jest',
+        'ip' => 'Adres IP',
+        'device' => 'Urządzenie',
+        'result' => 'Wynik',
+    ],
+    'actions' => [
+        'user_blocked' => 'Użytkownik zablokowany',
+        'user_unblocked' => 'Użytkownik odblokowany',
+        'group_deleted' => 'Grupa usunięta',
+    ],
+    'signins' => [
+        'success' => 'Udane logowanie',
+        'failed' => 'Nieudana próba',
+    ],
+];

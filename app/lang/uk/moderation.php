@@ -1,0 +1,39 @@
+<?php
+
+return [
+    'nav' => [
+        'journal' => 'Журнал',
+        'signins' => 'Входи',
+    ],
+    'filters' => [
+        'all' => 'Усі',
+        'from' => 'З',
+        'to' => 'По',
+        'export' => 'Експорт CSV',
+        'journal_search' => 'Пошук за людиною, об’єктом або IP',
+        'signins_search' => 'Пошук за поштою або IP',
+    ],
+    'columns' => [
+        'number' => 'Номер',
+        'time' => 'Час',
+        'actor' => 'Хто',
+        'action' => 'Дія',
+        'subject' => 'Об’єкт',
+        'number_of_subject' => 'Номер об’єкта',
+        'reason' => 'Причина',
+        'before' => 'Було',
+        'after' => 'Стало',
+        'ip' => 'IP-адреса',
+        'device' => 'Пристрій',
+        'result' => 'Результат',
+    ],
+    'actions' => [
+        'user_blocked' => 'Користувача заблоковано',
+        'user_unblocked' => 'Користувача розблоковано',
+        'group_deleted' => 'Групу видалено',
+    ],
+    'signins' => [
+        'success' => 'Успішний вхід',
+        'failed' => 'Невдала спроба',
+    ],
+];

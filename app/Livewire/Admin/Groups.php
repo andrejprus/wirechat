@@ -44,9 +44,7 @@ class Groups extends Component
 
     public function delete(mixed $id, GroupRemoval $removal): void
     {
-        $this->administrator();
-
-        $removal->delete($this->group($this->recordId($id)));
+        $removal->delete($this->administrator(), $this->group($this->recordId($id)));
 
         $this->groupId = null;
         $this->deleted = true;

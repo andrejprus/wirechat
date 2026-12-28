@@ -1,0 +1,39 @@
+<?php
+
+return [
+    'nav' => [
+        'journal' => '작업 기록',
+        'signins' => '로그인 기록',
+    ],
+    'filters' => [
+        'all' => '전체',
+        'from' => '시작',
+        'to' => '종료',
+        'export' => 'CSV 내보내기',
+        'journal_search' => '사람, 대상 또는 IP로 검색',
+        'signins_search' => '이메일 또는 IP로 검색',
+    ],
+    'columns' => [
+        'number' => '번호',
+        'time' => '시간',
+        'actor' => '수행자',
+        'action' => '작업',
+        'subject' => '대상',
+        'number_of_subject' => '대상 번호',
+        'reason' => '사유',
+        'before' => '변경 전',
+        'after' => '변경 후',
+        'ip' => 'IP 주소',
+        'device' => '기기',
+        'result' => '결과',
+    ],
+    'actions' => [
+        'user_blocked' => '사용자 차단됨',
+        'user_unblocked' => '사용자 차단 해제됨',
+        'group_deleted' => '그룹 삭제됨',
+    ],
+    'signins' => [
+        'success' => '로그인 성공',
+        'failed' => '실패한 시도',
+    ],
+];

@@ -19,6 +19,7 @@
             "/app/Livewire/Account/",
             "/app/Livewire/Admin/",
             "/app/Models/Admin.php",
+            "/app/Moderation/",
             "/app/Models/User.php",
             "/app/Models/UserProfile.php",
             "/app/Providers/",

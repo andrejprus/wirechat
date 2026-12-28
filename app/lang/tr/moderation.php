@@ -1,0 +1,39 @@
+<?php
+
+return [
+    'nav' => [
+        'journal' => 'Günlük',
+        'signins' => 'Girişler',
+    ],
+    'filters' => [
+        'all' => 'Tümü',
+        'from' => 'Başlangıç',
+        'to' => 'Bitiş',
+        'export' => 'CSV dışa aktar',
+        'journal_search' => 'Kişi, nesne veya IP ile ara',
+        'signins_search' => 'E-posta veya IP ile ara',
+    ],
+    'columns' => [
+        'number' => 'Numara',
+        'time' => 'Zaman',
+        'actor' => 'Kim',
+        'action' => 'İşlem',
+        'subject' => 'Nesne',
+        'number_of_subject' => 'Nesne numarası',
+        'reason' => 'Neden',
+        'before' => 'Önce',
+        'after' => 'Sonra',
+        'ip' => 'IP adresi',
+        'device' => 'Cihaz',
+        'result' => 'Sonuç',
+    ],
+    'actions' => [
+        'user_blocked' => 'Kullanıcı engellendi',
+        'user_unblocked' => 'Kullanıcının engeli kaldırıldı',
+        'group_deleted' => 'Grup silindi',
+    ],
+    'signins' => [
+        'success' => 'Giriş yapıldı',
+        'failed' => 'Başarısız deneme',
+    ],
+];

@@ -17,6 +17,7 @@
 /app/Livewire/Account export-ignore
 /app/Livewire/Admin export-ignore
 /app/Models/Admin.php export-ignore
+/app/Moderation export-ignore
 /app/Models/User.php export-ignore
 /app/Models/UserProfile.php export-ignore
 /app/Providers export-ignore

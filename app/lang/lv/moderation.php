@@ -1,0 +1,39 @@
+<?php
+
+return [
+    'nav' => [
+        'journal' => 'Žurnāls',
+        'signins' => 'Pierakstīšanās',
+    ],
+    'filters' => [
+        'all' => 'Visi',
+        'from' => 'No',
+        'to' => 'Līdz',
+        'export' => 'Eksportēt CSV',
+        'journal_search' => 'Meklēt pēc personas, objekta vai IP',
+        'signins_search' => 'Meklēt pēc e-pasta vai IP',
+    ],
+    'columns' => [
+        'number' => 'Numurs',
+        'time' => 'Laiks',
+        'actor' => 'Kas',
+        'action' => 'Darbība',
+        'subject' => 'Objekts',
+        'number_of_subject' => 'Objekta numurs',
+        'reason' => 'Iemesls',
+        'before' => 'Bija',
+        'after' => 'Kļuva',
+        'ip' => 'IP adrese',
+        'device' => 'Ierīce',
+        'result' => 'Rezultāts',
+    ],
+    'actions' => [
+        'user_blocked' => 'Lietotājs bloķēts',
+        'user_unblocked' => 'Lietotājs atbloķēts',
+        'group_deleted' => 'Grupa dzēsta',
+    ],
+    'signins' => [
+        'success' => 'Veiksmīga pierakstīšanās',
+        'failed' => 'Neveiksmīgs mēģinājums',
+    ],
+];
