@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Models\User;
+use App\Moderation\RecipientLocale;
 use App\Services\Account\ProfileDetails;
 use Closure;
 use Illuminate\Http\Request;
@@ -48,6 +49,9 @@ class SetLocale
     /** A language picked in the Android app itself, which wins inside that app. Not encrypted: the app writes it. */
     public const string APP_COOKIE = 'wirechat_app_language';
 
+    /** Set in the session by a pick made before signing in: it becomes the account's. */
+    public const string PICKED = 'locale_picked';
+
     /** Tells a signed-in device which language the account has chosen, if any. */
     public const string HEADER = 'X-Wirechat-Language';
 
@@ -68,25 +72,40 @@ class SetLocale
         return $response;
     }
 
-    /** The choice made on this device, else the account's. The browser's Accept-Language has no say. */
+    /**
+     * The account's choice, so that it follows to every device; for a visitor the
+     * one made on this device. The browser's Accept-Language has no say.
+     */
     private function chosen(Request $request): ?string
     {
         // The cookie outlives the session, which ends at log out.
+        $device = null;
         foreach ([$request->session()->get(self::KEY), $request->cookie(self::KEY)] as $locale) {
             if (is_string($locale) && isset(self::LOCALES[$locale])) {
-                return $locale;
+                $device = $locale;
+                break;
             }
         }
 
         $user = $request->user();
         if (! $user instanceof User) {
-            return null;
+            return $device;
         }
 
-        // The one last picked in the settings, else the one of the profile.
+        if ($request->session()->pull(self::PICKED) && $device !== null) {
+            RecipientLocale::remember($user, $device);
+
+            return $device;
+        }
+
+        // The one last picked while signed in, anywhere.
         $used = $user->getAttribute('last_locale');
         if (is_string($used) && isset(self::LOCALES[$used])) {
             return $used;
+        }
+
+        if ($device !== null) {
+            return $device;
         }
 
         if (ProfileDetails::availableForDisplay($request)) {

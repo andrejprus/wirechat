@@ -112,7 +112,7 @@ final class Language {
         return Resources.getSystem().getConfiguration().getLocales().get(0);
     }
 
-    private static boolean supported(String language) {
+    static boolean supported(String language) {
         for (String[] one : ALL) {
             if (one[0].equals(language)) return true;
         }

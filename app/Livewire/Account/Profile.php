@@ -3,6 +3,7 @@
 namespace App\Livewire\Account;
 
 use App\Models\User;
+use App\Moderation\RecipientLocale;
 use App\Services\Account\BirthDate;
 use App\Services\Account\Discovery;
 use App\Services\Account\ProfileDetails;
@@ -80,6 +81,8 @@ class Profile extends SettingsPage
             __('app::auth.attributes'),
         );
 
+        $language = ProfileDetails::available() ? $user->profile()->toBase()->value('locale') : null;
+
         try {
             (new UpdateProfile)->handle($user, $this->version, $data['name'], $photo, $this->details);
         } catch (ValidationException|ModelNotFoundException|HttpExceptionInterface $exception) {
@@ -89,6 +92,12 @@ class Profile extends SettingsPage
             $this->addError('photo', __('app::auth.photo.failed'));
 
             return;
+        }
+
+        // A language newly chosen here counts like one chosen in the settings.
+        $chosen = $this->details['locale'] ?? null;
+        if (is_string($chosen) && $chosen !== $language) {
+            RecipientLocale::remember($user, $chosen);
         }
 
         $this->dispatch('wc-profile-updated');

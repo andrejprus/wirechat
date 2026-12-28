@@ -213,6 +213,16 @@ public final class MainActivity extends Activity {
         }
     }
 
+    /** A language picked on the site's own page replaces the one picked in the app. */
+    private void siteLanguage(Server site) {
+        String asked = Language.forSite(this);
+        String kept = Site.cookie(CookieManager.getInstance().getCookie(site.origin), "wirechat_app_language");
+        // Screens are rebuilt when next shown, and the cookie then matches.
+        if (asked != null && kept != null && !kept.equals(asked) && Language.supported(kept)) {
+            Language.choose(this, kept);
+        }
+    }
+
     /** Tells the service which chat is read right now, and whether there is a session to listen with. */
     private void follow(String url) {
         if (server == null || !server.owns(url)) return;
@@ -554,6 +564,7 @@ public final class MainActivity extends Activity {
             setup.setVisibility(View.GONE);
             findViewById(R.id.version).setVisibility(View.GONE);
             preferences.edit().putString("address", site.address).apply();
+            siteLanguage(site);
             follow(url);
             // A chat asked for while the page was loading.
             openChat();

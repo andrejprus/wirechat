@@ -21,8 +21,16 @@ class LocaleController
 
         if (($user = $request->user()) instanceof User) {
             RecipientLocale::remember($user, $locale);
+        } else {
+            $request->session()->put(SetLocale::PICKED, true);
         }
 
-        return back()->withCookie(cookie()->forever(SetLocale::KEY, $locale));
+        $response = back()->withCookie(cookie()->forever(SetLocale::KEY, $locale));
+        // Inside the Android app with a language of its own, this pick replaces it.
+        if ($request->cookie(SetLocale::APP_COOKIE) !== null) {
+            $response->withCookie(cookie()->forever(SetLocale::APP_COOKIE, $locale));
+        }
+
+        return $response;
     }
 }
