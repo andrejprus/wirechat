@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Auth;
 
+use App\Admin\TwoFactor;
 use App\Http\Middleware\SetLocale;
 use App\Models\User;
 use App\Moderation\AccountRequest;
@@ -11,6 +12,7 @@ use App\Moderation\Removal;
 use App\Moderation\Restriction;
 use App\Moderation\ViewerZone;
 use App\Services\Account\BirthDate;
+use App\Services\Admin\Settings;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -106,10 +108,14 @@ class RestrictionController
     }
 
     /** The account's own data: what it is, its cases and what it wrote. */
-    public function export(Request $request): StreamedResponse
+    public function export(Request $request, Settings $settings, TwoFactor $twoFactor): StreamedResponse
     {
         $user = $this->person($request);
         abort_if($user === null, 403);
+        // A blocked account is known here by its password alone, which is not
+        // enough for the messages of one that also asks for a code.
+        abort_if($request->user() === null && $settings->get('security.two_factor', 'off') !== 'off'
+            && $twoFactor->enabled($user), 403);
 
         // Every copy taken is on record beside the requests to delete.
         if (Removal::available()) {

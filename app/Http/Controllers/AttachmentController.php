@@ -8,6 +8,7 @@ use Illuminate\Support\Str;
 use Symfony\Component\HttpFoundation\Response;
 use Wirechat\Wirechat\Http\Requests\ShowAttachmentRequest;
 use Wirechat\Wirechat\Livewire\Concerns\InteractsWithAttachmentDownloads;
+use Wirechat\Wirechat\Support\MessageSignatures;
 
 /**
  * Serves message attachments when wirechat.storage.protect_attachments is on.
@@ -20,14 +21,15 @@ class AttachmentController extends Controller
     {
         $file = $request->attachment();
         $this->authorizeAttachmentDownload($file);
+        abort_unless(app(MessageSignatures::class)->fileIntact($file), 404);
 
         $disk = Storage::disk($this->storageDisk());
         abort_unless($disk->exists($file->file_path), 404);
 
-        return $this->serve((string) $file->file_path, (string) $file->mime_type);
+        return $this->serve((string) $file->file_path, (string) $file->mime_type, $this->downloadName($file));
     }
 
-    protected function serve(string $filePath, string $mime): Response
+    protected function serve(string $filePath, string $mime, string $name): Response
     {
         $disk = Storage::disk($this->storageDisk());
 
@@ -37,22 +39,21 @@ class AttachmentController extends Controller
         $disposition = $inline ? 'inline' : 'attachment';
         $headers = ['X-Content-Type-Options' => 'nosniff', 'Cache-Control' => 'private, max-age=300'];
 
-        // Guessing from the content calls an audio-only WebM or MP4 (a voice message) a video.
-        if (Str::startsWith($mime, 'audio/')) {
-            $headers['Content-Type'] = $mime;
-        }
+        // The type that decided the disposition is the one the browser gets. A guess from
+        // the content could differ, and calls an audio-only WebM or MP4 (a voice message) a video.
+        $headers['Content-Type'] = $mime !== '' ? $mime : 'application/octet-stream';
 
         $path = $disk->path($filePath);
 
         // A local file supports range requests, which video players need.
         if (is_file($path)) {
             $response = response()->file($path, $headers);
-            $response->setContentDisposition($disposition, basename($filePath));
+            $response->setContentDisposition($disposition, $name, str_replace(['%', '/', '\\'], '_', Str::ascii($name)));
             $response->setPrivate();
 
             return $response;
         }
 
-        return $disk->response($filePath, basename($filePath), $headers, $disposition);
+        return $disk->response($filePath, $name, $headers, $disposition);
     }
 }

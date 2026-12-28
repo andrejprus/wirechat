@@ -13,6 +13,7 @@ use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Group;
 use Wirechat\Wirechat\Models\Message;
 use Wirechat\Wirechat\Support\Access;
+use Wirechat\Wirechat\Support\MessageSignatures;
 
 trait InteractsWithAttachmentDownloads
 {
@@ -34,18 +35,21 @@ trait InteractsWithAttachmentDownloads
     {
         $attachment = Wirechat::attachmentModelClass()::query()->find($attachmentId) ?? abort(404);
         $this->authorizeAttachmentDownload($attachment);
+        abort_unless(app(MessageSignatures::class)->fileIntact($attachment), 404);
 
         $path = $attachment->file_path ?? $attachment->file_name;
         $disk = Storage::disk($this->storageDisk());
         abort_unless(filled($path) && $disk->exists($path), 404);
 
-        $name = $attachment->original_name ?: ($attachment->file_name ?: $path);
-        $downloadName = preg_replace('/[\x00-\x1f\x7f]/', '', Str::afterLast(str_replace('\\', '/', $name), '/'));
-        if (blank($downloadName) || in_array($downloadName, ['.', '..'], true)) {
-            $downloadName = 'attachment';
-        }
+        return $disk->download($path, $this->downloadName($attachment));
+    }
 
-        return $disk->download($path, $downloadName);
+    /** The name the sender gave the file, never the one it is stored under. */
+    protected function downloadName(Attachment $attachment): string
+    {
+        $name = preg_replace('/[\x00-\x1f\x7f]/', '', Str::afterLast(str_replace('\\', '/', (string) $attachment->original_name), '/'));
+
+        return blank($name) || in_array($name, ['.', '..'], true) ? 'attachment' : $name;
     }
 
     /**
