@@ -135,7 +135,7 @@ class Devices extends SettingsPage
         $this->devices()->revokeOthers(request(), $user);
         $this->devices()->refresh(request(), $user);
         session()->put('password_hash_web', Auth::guard('web')->hashPasswordForCookie($user->getAuthPassword()));
-        Password::broker()->deleteToken($user);
+        Password::deleteToken($user);
         RateLimiter::clear($key);
 
         $this->toast('changed');
