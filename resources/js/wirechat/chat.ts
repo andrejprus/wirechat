@@ -2,6 +2,7 @@ import { component, type Id } from './alpine';
 import { disposer } from './disposer';
 import { panelAccess, type AccessWire } from './access';
 import { takeJump } from './search';
+import { loadEmojiPicker } from './emoji';
 
 interface Chat extends AccessWire {
     widget: boolean;
@@ -39,9 +40,8 @@ export function wirechatChat(conversationId: Id, broadcasting: boolean, picker: 
                     if (!this.$el.isConnected) return;
                     this.initializing = false;
                     this.$wire.dispatch('focus-input-field');
-                    // Vite includes the module in this file. Register only for enabled
-                    // panels, and let an element supplied by a host take precedence.
-                    if (picker && !customElements.get('emoji-picker')) void import('emoji-picker-element');
+                    // Views that pass a URL mount the picker themselves. The composer loads it on first use.
+                    if (typeof picker === 'string') void loadEmojiPicker().catch(() => {});
                     this.$wire.dispatch('chat-opened', { conversation: conversationId });
                     const jump = takeJump(conversationId);
                     if (jump) void this.$wire.jumpToMessage(jump);

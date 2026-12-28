@@ -34,7 +34,7 @@ function widgetOf(element: Element): Element | null {
 }
 
 /** Returns whether a notice took the failure over. */
-function report(status: number, owner: Owner): boolean {
+export function reportFailure(status: number, owner: Owner): boolean {
     const detail: Failure = { status, widget: widgetOf(owner.el), component: owner.name ?? '' };
     return !window.dispatchEvent(new CustomEvent('wc-failure', { detail, cancelable: true }));
 }
@@ -56,12 +56,12 @@ export function showFailedRequests() {
             };
             onError(({ response, preventDefault }) => {
                 const own = owners();
-                if (own && report(response.status, own[0]!)) preventDefault();
+                if (own && reportFailure(response.status, own[0]!)) preventDefault();
             });
             // No answer at all: the connection is gone.
             onFailure(() => {
                 const own = owners();
-                if (own) report(0, own[0]!);
+                if (own) reportFailure(0, own[0]!);
             });
         });
     };

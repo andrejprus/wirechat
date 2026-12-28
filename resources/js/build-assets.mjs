@@ -1,5 +1,6 @@
 // Include the generated dist/ directory in the release. Applications install
 // these prebuilt files with `vendor:publish --tag=wirechat-assets`.
+import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -14,12 +15,13 @@ const read = (file) => readFileSync(modules + file, 'utf8');
 // validation before replacing any file, without clearing either directory.
 const assets = new Map();
 
-async function bundle(file, lib, plugins = []) {
+async function bundle(file, lib, plugins = [], define = {}) {
     const result = await build({
         configFile: false,
         logLevel: 'warn',
         publicDir: false,
         plugins,
+        define,
         build: {
             write: false,
             lib,
@@ -55,13 +57,22 @@ function localEmojiData(fallback) {
     };
 }
 
+// Loaded by the runtime when a picker is first opened. A classic script, so
+// that another asset origin needs no CORS and a failed load can be repeated.
+await bundle('emoji/picker.min.js', {
+    entry: modules + 'emoji-picker-element/index.js',
+    name: 'Wirechat_emoji',
+    formats: ['iife'],
+}, [localEmojiData("document.currentScript?.src.replace(/[^/]*$/, 'data.json') || '/vendor/wirechat/emoji/data.json'")]);
+
 // The chat page and any number of widgets share this one classic script.
 // The host supplies Livewire, Alpine and optional Echo.
+const pickerVersion = createHash('sha256').update(assets.get('emoji/picker.min.js')).digest('hex').slice(0, 8);
 await bundle('wirechat.min.js', {
     entry: fileURLToPath(new URL('./wirechat.ts', import.meta.url)),
     name: 'Wirechat',
     formats: ['iife'],
-}, [localEmojiData("'/vendor/wirechat/emoji/data.json'")]);
+}, [], { __WIRECHAT_PICKER_VERSION__: JSON.stringify(pickerVersion) });
 
 // Guest pages only need the small theme initializer. Keep the previous picker
 // URL for published views that import it directly.

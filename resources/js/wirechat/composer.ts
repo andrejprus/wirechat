@@ -4,6 +4,8 @@ import { component } from './alpine';
 import { compressionChoice, rememberCompression, type CompressionChoice } from './compress';
 import { accepted, extensionOf, sentAs, uploadFiles, warn, type Uploading } from './composer-uploads';
 import type { Composer, Original, Transfer, UploadOptions } from './composer-wire';
+import { emojiPickerReady, loadEmojiPicker } from './emoji';
+import { reportFailure } from './failures';
 import { followLayer } from './layers';
 import { uploadNames } from './reorder';
 
@@ -14,10 +16,13 @@ export { wirechatAttachments } from './composer-uploads';
 export function wirechatComposer(footer: HTMLElement, uploadOptions: UploadOptions) {
     const transfer: Transfer = { field: null, progress: 0, transmitting: false, disposed: false };
     const originals = new Map<string, Original>();
+    let pickerAttempts = 0;
 
     return component<Composer>()({
         openEmojiPicker: false,
         emojiPickerMounted: false,
+        /** The attempt that will open the picker once its script is there, or 0. */
+        emojiPickerAwaited: 0,
         footer,
         transfer,
         originals: () => originals,
@@ -29,12 +34,21 @@ export function wirechatComposer(footer: HTMLElement, uploadOptions: UploadOptio
         layer: undefined as ReturnType<typeof followLayer> | undefined,
         init() {
             this.layer = followLayer(this.$el, () => { this.openEmojiPicker = false; });
-            this.$watch('openEmojiPicker', () => this.layer?.set(this.openEmojiPicker));
+            this.$watch('openEmojiPicker', () => {
+                this.layer?.set(this.openEmojiPicker);
+                // Published views may open it without toggleEmojiPicker().
+                if (this.openEmojiPicker && !emojiPickerReady()) void loadEmojiPicker().catch(() => {});
+            });
             // The picker writes into the field of a new message only.
-            this.$watch('$wire.editingMessageId', () => { this.openEmojiPicker = false; });
+            this.$watch('$wire.editingMessageId', () => { this.openEmojiPicker = false; this.emojiPickerAwaited = 0; });
+            // Escape also takes back a picker that is still on its way.
+            this.$el.addEventListener?.('keydown', (event: KeyboardEvent) => {
+                if (event.key === 'Escape') this.emojiPickerAwaited = 0;
+            });
         },
         destroy() {
             this.layer?.stop();
+            this.emojiPickerAwaited = 0;
             this.transfer.disposed = true;
             if (this.transfer.field && this.transfer.transmitting) {
                 this.$wire.cancelUpload(this.transfer.field);
@@ -181,10 +195,29 @@ export function wirechatComposer(footer: HTMLElement, uploadOptions: UploadOptio
             this.$wire.removeReply();
         },
         toggleEmojiPicker() {
+            if (this.openEmojiPicker || this.emojiPickerAwaited) {
+                this.openEmojiPicker = false;
+                this.emojiPickerAwaited = 0;
+                return;
+            }
             // Connecting the custom element starts its data request. Defer
             // that work until first use, then keep the selected tab and search.
-            this.emojiPickerMounted = true;
-            this.openEmojiPicker = !this.openEmojiPicker;
+            const open = () => {
+                this.emojiPickerMounted = true;
+                this.openEmojiPicker = true;
+            };
+            if (emojiPickerReady()) return open();
+            // Show nothing until the element exists, so that no empty panel flashes.
+            const attempt = this.emojiPickerAwaited = ++pickerAttempts;
+            void loadEmojiPicker().then(() => {
+                if (this.emojiPickerAwaited !== attempt) return;
+                this.emojiPickerAwaited = 0;
+                open();
+            }, () => {
+                if (this.emojiPickerAwaited !== attempt) return;
+                this.emojiPickerAwaited = 0;
+                reportFailure(window.navigator?.onLine === false ? 0 : 500, { el: this.footer });
+            });
         },
         configureEmojiPicker(picker: Picker, labels: Picker['i18n']) {
             picker.i18n = labels;
