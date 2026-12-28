@@ -146,6 +146,8 @@ export function wirechatMediaViewer(config: ViewerConfig) {
             player = this.$refs.video;
             pauseOthers(player);
             if (!this.$refs.dialog.open) this.$refs.dialog.showModal();
+            // A window over the chat hides the rest from screen readers. The viewer above it is not the rest.
+            for (let element: Element | null = this.$el; element; element = element.parentElement) element.removeAttribute('aria-hidden');
             layer ??= addLayer(this.$el, () => {
                 layer = undefined;
                 this.close();

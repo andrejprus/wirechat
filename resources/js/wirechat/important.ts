@@ -1,4 +1,4 @@
-import { widgetOwner } from './actions';
+import { closeChatPages } from './actions';
 import { component } from './alpine';
 import { dateTimeFormat } from './date-format';
 import { showMessage } from './search';
@@ -17,7 +17,7 @@ export function wirechatImportant() {
             const id = Number((event.currentTarget as HTMLElement).dataset.message);
             const conversation = this.$root.dataset.conversation!;
             // The whole stack closes: the message is in the chat under it.
-            window.Livewire.dispatch('closeChatDrawer', { force: true, widgetId: widgetOwner(this.$el) });
+            closeChatPages(this.$el);
             showMessage(conversation, id);
         },
     });

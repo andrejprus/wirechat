@@ -51,9 +51,23 @@ export function widgetOwner(trigger: HTMLElement) {
         ?? trigger.closest<HTMLElement>('[data-wc-widget-owner]')?.dataset.wcWidgetOwner;
 }
 
+const inDialog = (element: Element) => Boolean(element.closest('[data-wc-modal-host]'));
+
+/** Closes the chat's drawer, and the shared dialog where the page asking is shown in it. */
+export function closeChatPages(trigger: HTMLElement) {
+    window.Livewire.dispatch('closeChatDrawer', { force: true, widgetId: widgetOwner(trigger) });
+    if (inDialog(trigger)) window.Livewire.dispatch('closeWirechatModal', { force: true });
+}
+
 export function openDrawer(trigger: HTMLElement, type: 'ChatDrawer' | 'ChatListDrawer', detail: OpenDialog) {
     const widget = containingWidget(trigger);
     const owner = widgetOwner(trigger);
+    // A page of the chat's drawer that is asked for from the shared dialog opens in that dialog:
+    // the drawer lies under it, and a page such as the one of an encrypted chat has none.
+    if (type === 'ChatDrawer' && inDialog(trigger)) {
+        window.Livewire.dispatch('openWirechatModal', { ...detail, modalAttributes: { ...detail.modalAttributes, widgetId: owner } });
+        return;
+    }
     if (!widget && !owner) {
         window.Livewire.dispatch('open' + type, detail);
         return;

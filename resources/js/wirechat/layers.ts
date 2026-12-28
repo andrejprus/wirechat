@@ -160,7 +160,8 @@ function handles(element: Element | null | undefined, wholeScreen: boolean) {
 
 /** Registers an open layer. The returned function says it closed some other way. */
 export function addLayer(element: Element | null | undefined, close: Close, wholeScreen = false): Stop {
-    if (!handles(element, wholeScreen)) return () => {};
+    // What opens over a layer closes before it, also on a desktop, where only a whole window is one.
+    if (!handles(element, wholeScreen || open.length > 0)) return () => {};
 
     watchRedirects();
     const layer = { close };

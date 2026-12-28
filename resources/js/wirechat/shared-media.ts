@@ -1,5 +1,5 @@
 import { focusInPlace, containingWidget } from './dom';
-import { focusButton, onMessagesRemoved, openDrawer, widgetOwner } from './actions';
+import { closeChatPages, focusButton, onMessagesRemoved, openDrawer } from './actions';
 import { component, type Stop } from './alpine';
 import { headerOf } from './chat-menu';
 import { ask, latest } from './request';
@@ -213,7 +213,7 @@ export function wirechatSharedMedia() {
         showInChat(item: Found) {
             const { conversation, id } = item;
             // The whole stack closes: the message is in the chat under it.
-            window.Livewire.dispatch('closeChatDrawer', { force: true, widgetId: widgetOwner(this.$el) });
+            closeChatPages(this.$el);
             showMessage(conversation, id);
         },
     });
