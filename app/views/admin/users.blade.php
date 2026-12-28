@@ -20,17 +20,9 @@
                     </p>
                 </div>
 
-                @if ($user['blocked'])
-                    <x-wirechat::button size="sm" wire:click="unblock({{ $user['id'] }})" wire:loading.attr="disabled"
-                        wire:confirm="{{ __('account::admin.users.confirm_unblock', ['name' => $user['name']]) }}">
-                        {{ __('account::admin.users.unblock') }}
-                    </x-wirechat::button>
-                @elseif ($user['blockable'])
-                    <x-wirechat::button size="sm" class="!text-red-700 dark:!text-red-400" wire:click="block({{ $user['id'] }})" wire:loading.attr="disabled"
-                        wire:confirm="{{ __('account::admin.users.confirm_block', ['name' => $user['name']]) }}">
-                        {{ __('account::admin.users.block') }}
-                    </x-wirechat::button>
-                @endif
+                <x-wirechat::button size="sm" wire:click="manage({{ $user['id'] }})" wire:loading.attr="disabled">
+                    {{ __('account::restrictions.manage') }}
+                </x-wirechat::button>
             </li>
         @empty
             <li class="py-8 text-center text-sm text-zinc-500 dark:text-zinc-400">{{ __('account::admin.empty') }}</li>

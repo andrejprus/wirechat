@@ -3,6 +3,7 @@
 namespace App\Services\Admin;
 
 use App\Models\User;
+use App\Moderation\Restriction;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Models\Scopes\WithoutRemovedMessages;
 
@@ -16,7 +17,7 @@ class SiteStatistics
 
         return [
             'users' => User::query()->count(),
-            'blocked' => User::query()->whereNotNull('blocked_at')->count(),
+            'blocked' => Restriction::query()->scopes(['active'])->where('subject_type', 'user')->distinct()->count('subject_id'),
             'conversations' => Wirechat::conversationModelClass()::query()->withoutGlobalScopes()->count(),
             'groups' => Wirechat::groupModelClass()::query()->whereHas('conversation')->count(),
             // The viewer's own deletions must not lower the total.

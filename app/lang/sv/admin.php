@@ -3,7 +3,6 @@
 return [
     'link' => 'Admin',
     'title' => 'Administration',
-    'blocked' => 'Ditt konto har blockerats.',
     'previous' => 'Föregående',
     'next' => 'Nästa',
     'page' => 'Sida :page av :pages',
@@ -27,10 +26,6 @@ return [
         'administrator' => 'Administratör',
         'blocked' => 'Blockerad',
         'unverified' => 'E-postadressen är inte verifierad',
-        'block' => 'Blockera',
-        'unblock' => 'Avblockera',
-        'confirm_block' => 'Blockera :name? Personen loggas ut och kan inte logga in.',
-        'confirm_unblock' => 'Avblockera :name?',
     ],
     'groups' => [
         'search' => 'Sök grupper',

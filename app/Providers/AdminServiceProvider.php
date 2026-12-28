@@ -7,11 +7,14 @@ use App\Livewire\Admin\Journal;
 use App\Livewire\Admin\SignIns;
 use App\Livewire\Admin\Statistics;
 use App\Livewire\Admin\Users;
+use App\Models\User;
+use App\Moderation\Restrictions;
 use App\Moderation\SignInRecorder;
 use App\View\Composers\AdminPage;
 use App\View\Composers\RulesPage;
 use Illuminate\Auth\Events\Failed;
 use Illuminate\Auth\Events\Login;
+use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
@@ -31,6 +34,11 @@ class AdminServiceProvider extends ServiceProvider
         Livewire::component('app.admin.sign-ins', SignIns::class);
         Event::listen(Login::class, [SignInRecorder::class, 'succeeded']);
         Event::listen(Failed::class, [SignInRecorder::class, 'failed']);
+        Event::listen(PasswordReset::class, static function (PasswordReset $event): void {
+            if ($event->user instanceof User) {
+                app(Restrictions::class)->passwordChanged($event->user);
+            }
+        });
         View::composer('app::rules', RulesPage::class);
         View::composer('app::admin.page', AdminPage::class);
 

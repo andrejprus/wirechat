@@ -3,7 +3,6 @@
 return [
     'link' => '관리',
     'title' => '관리자 페이지',
-    'blocked' => '계정이 차단되었습니다.',
     'previous' => '이전',
     'next' => '다음',
     'page' => ':pages페이지 중 :page페이지',
@@ -27,10 +26,6 @@ return [
         'administrator' => '관리자',
         'blocked' => '차단됨',
         'unverified' => '이메일 미인증',
-        'block' => '차단',
-        'unblock' => '차단 해제',
-        'confirm_block' => ':name 님을 차단할까요? 로그아웃되며 로그인할 수 없습니다.',
-        'confirm_unblock' => ':name 님의 차단을 해제할까요?',
     ],
     'groups' => [
         'search' => '그룹 검색',

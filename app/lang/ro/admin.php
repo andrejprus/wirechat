@@ -3,7 +3,6 @@
 return [
     'link' => 'Admin',
     'title' => 'Administrare',
-    'blocked' => 'Contul tău a fost blocat.',
     'previous' => 'Anterior',
     'next' => 'Următor',
     'page' => 'Pagina :page din :pages',
@@ -27,10 +26,6 @@ return [
         'administrator' => 'Administrator',
         'blocked' => 'Blocat',
         'unverified' => 'E-mail neverificat',
-        'block' => 'Blochează',
-        'unblock' => 'Deblochează',
-        'confirm_block' => 'Blochezi :name? Va fi deconectat și nu se va mai putea autentifica.',
-        'confirm_unblock' => 'Deblochezi :name?',
     ],
     'groups' => [
         'search' => 'Caută grupuri',

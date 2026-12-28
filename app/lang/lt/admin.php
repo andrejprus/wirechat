@@ -3,7 +3,6 @@
 return [
     'link' => 'Administravimas',
     'title' => 'Administravimas',
-    'blocked' => 'Jūsų paskyra užblokuota.',
     'previous' => 'Ankstesnis',
     'next' => 'Kitas',
     'page' => 'Puslapis :page iš :pages',
@@ -27,10 +26,6 @@ return [
         'administrator' => 'Administratorius',
         'blocked' => 'Užblokuotas',
         'unverified' => 'El. paštas nepatvirtintas',
-        'block' => 'Blokuoti',
-        'unblock' => 'Atblokuoti',
-        'confirm_block' => 'Blokuoti :name? Jis bus atjungtas ir negalės prisijungti.',
-        'confirm_unblock' => 'Atblokuoti :name?',
     ],
     'groups' => [
         'search' => 'Ieškoti grupių',

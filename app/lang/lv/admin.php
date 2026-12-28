@@ -3,7 +3,6 @@
 return [
     'link' => 'Administrēšana',
     'title' => 'Administrēšana',
-    'blocked' => 'Jūsu konts ir bloķēts.',
     'previous' => 'Iepriekšējā',
     'next' => 'Nākamā',
     'page' => ':page. lapa no :pages',
@@ -27,10 +26,6 @@ return [
         'administrator' => 'Administrators',
         'blocked' => 'Bloķēts',
         'unverified' => 'E-pasts nav apstiprināts',
-        'block' => 'Bloķēt',
-        'unblock' => 'Atbloķēt',
-        'confirm_block' => 'Vai bloķēt :name? Lietotājs tiks izrakstīts un nevarēs pierakstīties.',
-        'confirm_unblock' => 'Vai atbloķēt :name?',
     ],
     'groups' => [
         'search' => 'Meklēt grupas',

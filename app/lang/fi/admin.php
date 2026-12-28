@@ -3,7 +3,6 @@
 return [
     'link' => 'Ylläpito',
     'title' => 'Ylläpito',
-    'blocked' => 'Tilisi on estetty.',
     'previous' => 'Edellinen',
     'next' => 'Seuraava',
     'page' => 'Sivu :page/:pages',
@@ -27,10 +26,6 @@ return [
         'administrator' => 'Ylläpitäjä',
         'blocked' => 'Estetty',
         'unverified' => 'Sähköpostia ei ole vahvistettu',
-        'block' => 'Estä',
-        'unblock' => 'Poista esto',
-        'confirm_block' => 'Estetäänkö :name? Hänet kirjataan ulos eikä hän voi kirjautua sisään.',
-        'confirm_unblock' => 'Poistetaanko käyttäjän :name esto?',
     ],
     'groups' => [
         'search' => 'Hae ryhmiä',

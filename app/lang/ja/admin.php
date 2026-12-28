@@ -3,7 +3,6 @@
 return [
     'link' => '管理',
     'title' => '管理画面',
-    'blocked' => 'あなたのアカウントはブロックされています。',
     'previous' => '前へ',
     'next' => '次へ',
     'page' => ':page / :pages ページ',
@@ -27,10 +26,6 @@ return [
         'administrator' => '管理者',
         'blocked' => 'ブロック中',
         'unverified' => 'メール未確認',
-        'block' => 'ブロック',
-        'unblock' => 'ブロック解除',
-        'confirm_block' => ':name をブロックしますか？ログアウトされ、ログインできなくなります。',
-        'confirm_unblock' => ':name のブロックを解除しますか？',
     ],
     'groups' => [
         'search' => 'グループを検索',

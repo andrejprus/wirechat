@@ -7,6 +7,7 @@ use App\Livewire\Admin\Concerns\FiltersByDate;
 use App\Livewire\Admin\Concerns\PagesResults;
 use App\Moderation\Csv;
 use App\Moderation\JournalEntry;
+use App\Moderation\Reasons;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\View\View;
 use Livewire\Component;
@@ -39,7 +40,7 @@ class Journal extends Component
             array_map(fn (string $column): string => __('account::moderation.columns.'.$column), $columns),
             $this->entries()->lazy()->map(fn (JournalEntry $entry): array => [
                 $entry->id, $entry->created_at->toIso8601String(), $entry->actor_label, $this->actionLabel($entry->action),
-                $entry->subject_label, $entry->subject_id, $entry->reason_code,
+                $entry->subject_label, $entry->subject_id, $this->reasonLabel($entry->reason_code),
                 $this->values($entry->before), $this->values($entry->after), $entry->ip, $entry->device,
             ]),
         );
@@ -61,6 +62,7 @@ class Journal extends Component
                 'action' => $this->actionLabel($entry->action),
                 'subject' => $entry->subject_label,
                 'subjectId' => $entry->subject_id,
+                'reason' => $this->reasonLabel($entry->reason_code),
                 'before' => $this->values($entry->before),
                 'after' => $this->values($entry->after),
                 'origin' => trim($entry->ip.' · '.$entry->device, ' ·'),
@@ -86,6 +88,11 @@ class Journal extends Component
     private function actionLabel(string $action): string
     {
         return __('account::moderation.actions.'.$action);
+    }
+
+    private function reasonLabel(?string $code): ?string
+    {
+        return $code !== null && Reasons::has($code) ? Reasons::label($code) : $code;
     }
 
     /** @param array<string, mixed>|null $values */

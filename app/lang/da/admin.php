@@ -3,7 +3,6 @@
 return [
     'link' => 'Admin',
     'title' => 'Administration',
-    'blocked' => 'Din konto er blevet blokeret.',
     'previous' => 'Forrige',
     'next' => 'Næste',
     'page' => 'Side :page af :pages',
@@ -27,10 +26,6 @@ return [
         'administrator' => 'Administrator',
         'blocked' => 'Blokeret',
         'unverified' => 'E-mail ikke bekræftet',
-        'block' => 'Bloker',
-        'unblock' => 'Fjern blokering',
-        'confirm_block' => 'Bloker :name? Personen logges ud og kan ikke logge ind.',
-        'confirm_unblock' => 'Fjern blokeringen af :name?',
     ],
     'groups' => [
         'search' => 'Søg efter grupper',

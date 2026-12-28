@@ -3,7 +3,6 @@
 return [
     'link' => 'Správa',
     'title' => 'Správa',
-    'blocked' => 'Váš účet bol zablokovaný.',
     'previous' => 'Predchádzajúca',
     'next' => 'Ďalšia',
     'page' => 'Strana :page z :pages',
@@ -27,10 +26,6 @@ return [
         'administrator' => 'Správca',
         'blocked' => 'Zablokovaný',
         'unverified' => 'E-mail nie je overený',
-        'block' => 'Zablokovať',
-        'unblock' => 'Odblokovať',
-        'confirm_block' => 'Zablokovať používateľa :name? Bude odhlásený a nebude sa môcť prihlásiť.',
-        'confirm_unblock' => 'Odblokovať používateľa :name?',
     ],
     'groups' => [
         'search' => 'Hľadať skupiny',

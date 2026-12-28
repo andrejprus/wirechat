@@ -3,7 +3,6 @@
 return [
     'link' => 'Yönetim',
     'title' => 'Yönetim',
-    'blocked' => 'Hesabınız engellendi.',
     'previous' => 'Önceki',
     'next' => 'Sonraki',
     'page' => 'Sayfa :page / :pages',
@@ -27,10 +26,6 @@ return [
         'administrator' => 'Yönetici',
         'blocked' => 'Engellendi',
         'unverified' => 'E-posta doğrulanmadı',
-        'block' => 'Engelle',
-        'unblock' => 'Engeli kaldır',
-        'confirm_block' => ':name engellensin mi? Oturumu kapatılır ve giriş yapamaz.',
-        'confirm_unblock' => ':name kullanıcısının engeli kaldırılsın mı?',
     ],
     'groups' => [
         'search' => 'Grup ara',

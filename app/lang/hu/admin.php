@@ -3,7 +3,6 @@
 return [
     'link' => 'Admin',
     'title' => 'Adminisztráció',
-    'blocked' => 'A fiókod le van tiltva.',
     'previous' => 'Előző',
     'next' => 'Következő',
     'page' => ':page. oldal / :pages',
@@ -27,10 +26,6 @@ return [
         'administrator' => 'Adminisztrátor',
         'blocked' => 'Letiltva',
         'unverified' => 'Az e-mail nincs megerősítve',
-        'block' => 'Letiltás',
-        'unblock' => 'Tiltás feloldása',
-        'confirm_block' => 'Letiltod :name felhasználót? Kijelentkeztetjük, és nem tud bejelentkezni.',
-        'confirm_unblock' => 'Feloldod :name tiltását?',
     ],
     'groups' => [
         'search' => 'Csoportok keresése',

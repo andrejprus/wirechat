@@ -4,8 +4,9 @@ namespace App\Livewire\Admin;
 
 use App\Livewire\Admin\Concerns\AuthorizesAdministrator;
 use App\Livewire\Admin\Concerns\PagesResults;
+use App\Livewire\Admin\Concerns\RestrictsAccounts;
 use App\Models\User;
-use App\Services\Admin\UserBlocking;
+use App\Moderation\Restriction;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\View\View;
 use Livewire\Component;
@@ -13,30 +14,27 @@ use Wirechat\Wirechat\Support\Like;
 
 class Users extends Component
 {
-    use AuthorizesAdministrator, PagesResults;
-
-    public function block(mixed $id, UserBlocking $blocking): void
-    {
-        $administrator = $this->administrator();
-
-        $blocking->block($administrator, User::query()->findOrFail($this->recordId($id)));
-    }
-
-    public function unblock(mixed $id, UserBlocking $blocking): void
-    {
-        $blocking->unblock($this->administrator(), User::query()->findOrFail($this->recordId($id)));
-    }
+    use AuthorizesAdministrator, PagesResults, RestrictsAccounts;
 
     public function render(): View
     {
-        $viewer = $this->administrator();
+        $this->administrator();
+
+        if ($this->managingId !== null) {
+            if ($managed = User::query()->find($this->managingId)) {
+                return $this->caseView($managed);
+            }
+
+            $this->managingId = null;
+        }
+
         $needle = $this->needle();
 
         $query = User::query()->when($needle !== '', fn (Builder $users) => $users->where(function (Builder $match) use ($needle): void {
             Like::orWhereContains($match, 'name', $needle);
             Like::orWhereContains($match, 'email', $needle);
             (new User)->applyWirechatUsernameSearch($match, $needle);
-        }))->latest('id');
+        }))->when(Restriction::available(), fn (Builder $users) => $users->with('activeRestrictions'))->latest('id');
 
         ['rows' => $users, 'pager' => $pager] = $this->pageOf($query);
 
@@ -49,7 +47,6 @@ class Users extends Component
                 'administrator' => $user->isAdministrator(),
                 'blocked' => $user->isBlocked(),
                 'unverified' => ! $user->hasVerifiedEmail(),
-                'blockable' => ! $user->is($viewer) && ! $user->isAdministrator(),
             ])->all(),
         ]);
     }

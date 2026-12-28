@@ -3,7 +3,6 @@
 return [
     'link' => 'Admin',
     'title' => 'Verwaltung',
-    'blocked' => 'Dein Konto wurde gesperrt.',
     'previous' => 'Zurück',
     'next' => 'Weiter',
     'page' => 'Seite :page von :pages',
@@ -27,10 +26,6 @@ return [
         'administrator' => 'Administrator',
         'blocked' => 'Gesperrt',
         'unverified' => 'E-Mail nicht bestätigt',
-        'block' => 'Sperren',
-        'unblock' => 'Entsperren',
-        'confirm_block' => ':name sperren? Die Person wird abgemeldet und kann sich nicht mehr anmelden.',
-        'confirm_unblock' => ':name entsperren?',
     ],
     'groups' => [
         'search' => 'Gruppen suchen',

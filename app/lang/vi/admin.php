@@ -3,7 +3,6 @@
 return [
     'link' => 'Quản trị',
     'title' => 'Quản trị',
-    'blocked' => 'Tài khoản của bạn đã bị chặn.',
     'previous' => 'Trước',
     'next' => 'Sau',
     'page' => 'Trang :page / :pages',
@@ -27,10 +26,6 @@ return [
         'administrator' => 'Quản trị viên',
         'blocked' => 'Đã chặn',
         'unverified' => 'Email chưa xác minh',
-        'block' => 'Chặn',
-        'unblock' => 'Bỏ chặn',
-        'confirm_block' => 'Chặn :name? Người này sẽ bị đăng xuất và không thể đăng nhập.',
-        'confirm_unblock' => 'Bỏ chặn :name?',
     ],
     'groups' => [
         'search' => 'Tìm nhóm',

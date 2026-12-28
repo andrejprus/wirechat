@@ -4,6 +4,7 @@
  * Sign-in pages (see AuthServiceProvider).
  */
 
+use App\Http\Controllers\Auth\BlockedController;
 use App\Http\Controllers\Auth\LocaleController;
 use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\Auth\ProfilePhotoController;
@@ -54,6 +55,9 @@ Route::middleware('auth')->group(function () {
         ->name('verification.verify');
     Route::post('/email/verification-notification', [VerificationController::class, 'send'])->name('verification.send');
 });
+
+// Why a restricted account cannot sign in.
+Route::get('/blocked', BlockedController::class)->name('account.blocked');
 
 Route::post('/locale', [LocaleController::class, 'update'])->name('locale.update');
 

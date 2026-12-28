@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Http\Controllers\Auth\BlockedController;
 use App\Models\User;
 use Closure;
 use Illuminate\Auth\AuthenticationException;
@@ -24,8 +25,9 @@ class SignOutBlockedUsers
             $guard->logoutCurrentDevice();
             $request->session()->invalidate();
             $request->session()->regenerateToken();
+            BlockedController::remember($request, $user);
 
-            throw new AuthenticationException('Unauthenticated.', ['web'], route('login'));
+            throw new AuthenticationException('Unauthenticated.', ['web'], route('account.blocked'));
         }
 
         return $next($request);

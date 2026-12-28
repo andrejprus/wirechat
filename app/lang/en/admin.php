@@ -3,7 +3,6 @@
 return [
     'link' => 'Admin',
     'title' => 'Administration',
-    'blocked' => 'Your account has been blocked.',
     'previous' => 'Previous',
     'next' => 'Next',
     'page' => 'Page :page of :pages',
@@ -27,10 +26,6 @@ return [
         'administrator' => 'Administrator',
         'blocked' => 'Blocked',
         'unverified' => 'Email not verified',
-        'block' => 'Block',
-        'unblock' => 'Unblock',
-        'confirm_block' => 'Block :name? They will be signed out and cannot sign in.',
-        'confirm_unblock' => 'Unblock :name?',
     ],
     'groups' => [
         'search' => 'Search groups',

@@ -3,7 +3,6 @@
 return [
     'link' => 'Admin',
     'title' => 'Amministrazione',
-    'blocked' => 'Il tuo account è stato bloccato.',
     'previous' => 'Precedente',
     'next' => 'Successiva',
     'page' => 'Pagina :page di :pages',
@@ -27,10 +26,6 @@ return [
         'administrator' => 'Amministratore',
         'blocked' => 'Bloccato',
         'unverified' => 'Email non verificata',
-        'block' => 'Blocca',
-        'unblock' => 'Sblocca',
-        'confirm_block' => 'Bloccare :name? Verrà disconnesso e non potrà accedere.',
-        'confirm_unblock' => 'Sbloccare :name?',
     ],
     'groups' => [
         'search' => 'Cerca gruppi',

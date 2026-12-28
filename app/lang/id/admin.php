@@ -3,7 +3,6 @@
 return [
     'link' => 'Admin',
     'title' => 'Administrasi',
-    'blocked' => 'Akun Anda telah diblokir.',
     'previous' => 'Sebelumnya',
     'next' => 'Berikutnya',
     'page' => 'Halaman :page dari :pages',
@@ -27,10 +26,6 @@ return [
         'administrator' => 'Administrator',
         'blocked' => 'Diblokir',
         'unverified' => 'Email belum diverifikasi',
-        'block' => 'Blokir',
-        'unblock' => 'Buka blokir',
-        'confirm_block' => 'Blokir :name? Ia akan dikeluarkan dan tidak bisa masuk.',
-        'confirm_unblock' => 'Buka blokir :name?',
     ],
     'groups' => [
         'search' => 'Cari grup',

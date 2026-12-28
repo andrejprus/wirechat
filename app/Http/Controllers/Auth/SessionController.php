@@ -29,16 +29,23 @@ class SessionController extends AuthController
         $this->throttle('auth-login-ip:'.$request->ip(), 30);
         $this->throttle($key, 5);
 
-        $blocked = false;
+        $blocked = null;
         // Asked only once the password is right, so it tells a stranger nothing.
         $allowed = function (Authenticatable $user) use (&$blocked): bool {
-            $blocked = $user instanceof User && $user->isBlocked();
+            $blocked = $user instanceof User && $user->isBlocked() ? $user : null;
 
-            return ! $blocked;
+            return $blocked === null;
         };
 
         if (! Auth::attemptWhen($credentials, $allowed, $request->boolean('remember'))) {
-            throw ValidationException::withMessages(['email' => __($blocked ? 'account::admin.blocked' : 'app::auth.errors.failed')]);
+            if ($blocked) {
+                $request->session()->regenerate();
+                BlockedController::remember($request, $blocked);
+
+                return redirect()->route('account.blocked');
+            }
+
+            throw ValidationException::withMessages(['email' => __('app::auth.errors.failed')]);
         }
 
         RateLimiter::clear($key);

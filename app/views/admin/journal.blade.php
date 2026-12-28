@@ -24,6 +24,9 @@
                 @if ($entry['subject'])
                     <p dir="auto">{{ __('account::moderation.columns.subject') }}: {{ $entry['subject'] }} (#{{ $entry['subjectId'] }})</p>
                 @endif
+                @if ($entry['reason'])
+                    <p>{{ __('account::moderation.columns.reason') }}: {{ $entry['reason'] }}</p>
+                @endif
                 @if ($entry['before'])
                     <p class="text-zinc-500 dark:text-zinc-400">{{ __('account::moderation.columns.before') }}: {{ $entry['before'] }}</p>
                 @endif

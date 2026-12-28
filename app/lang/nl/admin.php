@@ -3,7 +3,6 @@
 return [
     'link' => 'Beheer',
     'title' => 'Beheer',
-    'blocked' => 'Je account is geblokkeerd.',
     'previous' => 'Vorige',
     'next' => 'Volgende',
     'page' => 'Pagina :page van :pages',
@@ -27,10 +26,6 @@ return [
         'administrator' => 'Beheerder',
         'blocked' => 'Geblokkeerd',
         'unverified' => 'E-mail niet bevestigd',
-        'block' => 'Blokkeren',
-        'unblock' => 'Deblokkeren',
-        'confirm_block' => ':name blokkeren? Deze persoon wordt afgemeld en kan niet meer inloggen.',
-        'confirm_unblock' => ':name deblokkeren?',
     ],
     'groups' => [
         'search' => 'Groepen zoeken',

@@ -3,7 +3,6 @@
 return [
     'link' => '管理',
     'title' => '管理后台',
-    'blocked' => '您的账号已被封禁。',
     'previous' => '上一页',
     'next' => '下一页',
     'page' => '第 :page 页，共 :pages 页',
@@ -27,10 +26,6 @@ return [
         'administrator' => '管理员',
         'blocked' => '已封禁',
         'unverified' => '邮箱未验证',
-        'block' => '封禁',
-        'unblock' => '解除封禁',
-        'confirm_block' => '封禁 :name？该用户将被登出且无法登录。',
-        'confirm_unblock' => '解除对 :name 的封禁？',
     ],
     'groups' => [
         'search' => '搜索群组',
