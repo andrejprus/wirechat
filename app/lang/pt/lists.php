@@ -20,4 +20,6 @@ return [
     'nothing_yet' => 'Ainda não há nada aqui',
     'kind' => 'Tipo',
     'purge_on' => 'Será apagado em',
+    'filters' => 'Filtros',
+    'actions' => 'Ações',
 ];

@@ -20,4 +20,6 @@ return [
     'nothing_yet' => 'Šeit vēl nekā nav',
     'kind' => 'Tips',
     'purge_on' => 'Tiks iztīrīts',
+    'filters' => 'Filtri',
+    'actions' => 'Darbības',
 ];

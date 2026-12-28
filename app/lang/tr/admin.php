@@ -43,4 +43,6 @@ return [
         'admin' => 'Yönetici',
         'participant' => 'Üye',
     ],
+    'menu' => 'Menü',
+    'sections' => ['overview' => 'Genel bakış', 'people' => 'Kişiler ve sohbetler', 'moderation' => 'Moderasyon', 'communication' => 'Kurallar ve mesajlar', 'system' => 'Sistem'],
 ];

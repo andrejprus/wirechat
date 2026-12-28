@@ -311,7 +311,7 @@ trait ListsRecords
     protected function listView(array $extra = []): View
     {
         ['rows' => $records, 'pager' => $pager] = $this->pageRecords($this->size());
-        $narrowed = $this->needle() !== '' || array_any(array_keys($this->filterFields()), fn (string $name): bool => $this->filterValue($name) !== '');
+        $applied = count(array_filter(array_keys($this->filterFields()), fn (string $name): bool => $this->filterValue($name) !== ''));
 
         return view('app::admin.list', $extra + [
             'pager' => $pager,
@@ -324,7 +324,8 @@ trait ListsRecords
             'shown' => $this->shownColumns(),
             'bulkActions' => $this->bulkActions(),
             'views' => $this->views()->orderBy('name')->pluck('name', 'id')->all(),
-            'narrowed' => $narrowed,
+            'applied' => $applied,
+            'narrowed' => $applied > 0 || $this->needle() !== '',
             'searchLabel' => __('account::lists.search'),
         ]);
     }

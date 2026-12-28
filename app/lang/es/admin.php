@@ -43,4 +43,6 @@ return [
         'admin' => 'Administrador',
         'participant' => 'Miembro',
     ],
+    'menu' => 'Menú',
+    'sections' => ['overview' => 'Resumen', 'people' => 'Personas y chats', 'moderation' => 'Moderación', 'communication' => 'Reglas y mensajes', 'system' => 'Sistema'],
 ];

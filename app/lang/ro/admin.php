@@ -43,4 +43,6 @@ return [
         'admin' => 'Administrator',
         'participant' => 'Membru',
     ],
+    'menu' => 'Meniu',
+    'sections' => ['overview' => 'Prezentare generală', 'people' => 'Persoane și conversații', 'moderation' => 'Moderare', 'communication' => 'Reguli și mesaje', 'system' => 'Sistem'],
 ];

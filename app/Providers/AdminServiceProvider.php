@@ -31,6 +31,7 @@ use App\Moderation\SignInRecorder;
 use App\Services\Admin\Approvals;
 use App\Services\Admin\Settings;
 use App\View\Composers\AdminPage;
+use App\View\Composers\AdminTitle;
 use App\View\Composers\RulesPage;
 use Illuminate\Auth\Events\Failed;
 use Illuminate\Auth\Events\Login;
@@ -83,6 +84,8 @@ class AdminServiceProvider extends ServiceProvider
         });
         View::composer('app::rules', RulesPage::class);
         View::composer('app::admin.page', AdminPage::class);
+        // The package layout names every page after the panel; an administration page says which one it is.
+        View::composer('wirechat::layouts.app', AdminTitle::class);
 
         $this->loadRoutesFrom(dirname(__DIR__, 2).'/routes/admin.php');
     }

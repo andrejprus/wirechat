@@ -20,4 +20,6 @@ return [
     'nothing_yet' => 'Nothing here yet',
     'kind' => 'Kind',
     'purge_on' => 'Deleted on',
+    'filters' => 'Filters',
+    'actions' => 'Actions',
 ];

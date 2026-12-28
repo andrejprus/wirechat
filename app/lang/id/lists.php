@@ -20,4 +20,6 @@ return [
     'nothing_yet' => 'Belum ada apa pun di sini',
     'kind' => 'Macam',
     'purge_on' => 'Dihapus pada',
+    'filters' => 'Filter',
+    'actions' => 'Tindakan',
 ];

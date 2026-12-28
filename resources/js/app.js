@@ -1,4 +1,5 @@
 // Alpine ships with Livewire. The application registers its own chat preferences.
+import './admin';
 import './chat-appearance';
 import './language-picker';
 import './navigation';

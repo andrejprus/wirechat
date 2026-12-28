@@ -43,4 +43,6 @@ return [
         'admin' => 'एडमिन',
         'participant' => 'सदस्य',
     ],
+    'menu' => 'मेन्यू',
+    'sections' => ['overview' => 'अवलोकन', 'people' => 'लोग और चैट', 'moderation' => 'मॉडरेशन', 'communication' => 'नियम और संदेश', 'system' => 'सिस्टम'],
 ];

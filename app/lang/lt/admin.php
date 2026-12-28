@@ -43,4 +43,6 @@ return [
         'admin' => 'Administratorius',
         'participant' => 'Narys',
     ],
+    'menu' => 'Meniu',
+    'sections' => ['overview' => 'Apžvalga', 'people' => 'Žmonės ir pokalbiai', 'moderation' => 'Moderavimas', 'communication' => 'Taisyklės ir pranešimai', 'system' => 'Sistema'],
 ];

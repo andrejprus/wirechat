@@ -43,4 +43,6 @@ return [
         'admin' => '管理者',
         'participant' => 'メンバー',
     ],
+    'menu' => 'メニュー',
+    'sections' => ['overview' => '概要', 'people' => 'ユーザーとチャット', 'moderation' => 'モデレーション', 'communication' => 'ルールとお知らせ', 'system' => 'システム'],
 ];

@@ -866,6 +866,230 @@ $doodles: "<g transform='translate(22 23) rotate(-17)'><rect x='-12' y='-8' widt
 
 // ----- Utilities: panel colours and scrollbars --------------------------------
 
+// ----- Back office -----------------------------------------------------------
+
+/* The application's administration pages: form controls and tables. Set on their root. */
+@layer components {
+    .wc-console {
+        --wc-control-radius: var(--radius-lg);
+        --wc-control-accent: var(--wc-brand-primary, var(--color-zinc-700));
+        --wc-control-dark-accent: var(--wc-brand-primary, var(--color-zinc-300));
+        --wc-control-border: var(--color-zinc-300);
+        --wc-control-dark-border: var(--color-zinc-700);
+        --wc-control-dark-bg: var(--color-zinc-950);
+
+        :where(.wc-input, .wc-textarea, .wc-select) {
+            width: 100%;
+            min-width: 0;
+            min-height: 2.5rem;
+            padding: 0.5rem 0.75rem;
+            font-size: var(--text-sm);
+            font-weight: 400;
+        }
+
+        :where(.wc-select:not([size])) {
+            min-width: 6rem;
+            padding-inline-end: 2rem;
+            background-position: right 0.375rem center;
+        }
+    }
+
+    // A table that reads as a list of records where its box is narrow.
+    .wc-table-wrap {
+        container-type: inline-size;
+        overflow-x: auto;
+    }
+
+    .wc-table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+        font-size: var(--text-sm);
+        text-align: start;
+
+        &,
+        tbody,
+        tr,
+        td {
+            display: block;
+        }
+
+        thead {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip-path: inset(50%);
+        }
+
+        tbody > tr {
+            padding: 0.75rem;
+        }
+
+        tbody > tr + tr:not(.wc-table-detail) {
+            border-top: 1px solid var(--color-zinc-200);
+
+            @include dark {
+                border-color: var(--color-zinc-800);
+            }
+        }
+
+        td {
+            padding: 0.125rem 0;
+        }
+
+        td[data-label] {
+            display: flex;
+            gap: 0.75rem;
+            justify-content: space-between;
+
+            &::before {
+                content: attr(data-label);
+                color: var(--color-zinc-500);
+
+                @include dark {
+                    color: var(--color-zinc-400);
+                }
+            }
+        }
+
+        td[data-empty] {
+            display: none;
+        }
+
+        td.wc-table-main {
+            padding-bottom: 0.5rem;
+        }
+
+        td.wc-table-actions {
+            padding-top: 0.5rem;
+        }
+
+        td.wc-table-actions > div {
+            flex-wrap: wrap;
+        }
+
+        .wc-table-value {
+            display: block;
+            min-width: 0;
+            white-space: pre-line;
+            overflow-wrap: anywhere;
+            text-align: end;
+            font-variant-numeric: tabular-nums;
+        }
+    }
+
+    @container (min-width: 48rem) {
+        .wc-table {
+            display: table;
+
+            tbody {
+                display: table-row-group;
+            }
+
+            tr {
+                display: table-row;
+            }
+
+            thead {
+                position: static;
+                display: table-header-group;
+                width: auto;
+                height: auto;
+                clip-path: none;
+            }
+
+            th,
+            td,
+            td[data-label],
+            td[data-empty] {
+                display: table-cell;
+                padding: 0.75rem;
+                vertical-align: top;
+                text-align: start;
+            }
+
+            td[data-label]::before {
+                content: none;
+            }
+
+            th {
+                font-size: var(--text-xs);
+                font-weight: 500;
+                white-space: nowrap;
+                color: var(--color-zinc-500);
+                border-bottom: 1px solid var(--color-zinc-200);
+
+                @include dark {
+                    color: var(--color-zinc-400);
+                    border-color: var(--color-zinc-800);
+                }
+            }
+
+            tbody > tr + tr:not(.wc-table-detail) > td {
+                border-top: 1px solid var(--color-zinc-200);
+
+                @include dark {
+                    border-color: var(--color-zinc-800);
+                }
+            }
+
+            // Name and actions stay in view while the columns between them scroll.
+            .wc-table-main,
+            .wc-table-actions {
+                position: sticky;
+                z-index: 1;
+                background-color: var(--color-white);
+
+                @include dark {
+                    background-color: var(--color-zinc-900);
+                }
+            }
+
+            .wc-table-main {
+                left: 0;
+                width: 18rem;
+                min-width: 16rem;
+                max-width: 20rem;
+                border-inline-end: 1px solid var(--color-zinc-100);
+
+                @include dark {
+                    border-color: var(--color-zinc-800);
+                }
+            }
+
+            .wc-table-actions {
+                right: 0;
+                width: 1%;
+                border-inline-start: 1px solid var(--color-zinc-100);
+
+                @include dark {
+                    border-color: var(--color-zinc-800);
+                }
+            }
+
+            td.wc-table-actions > div {
+                flex-wrap: nowrap;
+                justify-content: flex-end;
+                white-space: nowrap;
+            }
+
+            .wc-table-value {
+                width: max-content;
+                max-width: 18rem;
+                text-align: start;
+            }
+        }
+
+        // What opens under a row is as wide as the box, not as the table.
+        .wc-table-pane {
+            position: sticky;
+            left: 0.75rem;
+            width: calc(100cqw - 1.5rem);
+        }
+    }
+}
+
 @layer utilities {
     $tones: ('primary', 'secondary', 'accent');
 

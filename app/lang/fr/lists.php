@@ -20,4 +20,6 @@ return [
     'nothing_yet' => 'Rien pour le moment',
     'kind' => 'Nature',
     'purge_on' => 'Supprimé le',
+    'filters' => 'Filtres',
+    'actions' => 'Actions',
 ];

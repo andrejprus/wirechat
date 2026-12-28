@@ -20,4 +20,6 @@ return [
     'nothing_yet' => 'Zatím tu nic není',
     'kind' => 'Druh',
     'purge_on' => 'Bude smazáno',
+    'filters' => 'Filtry',
+    'actions' => 'Akce',
 ];

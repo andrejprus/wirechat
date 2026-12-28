@@ -10,6 +10,15 @@ use Illuminate\View\View;
 /** app::admin.page: the heading and the links between the administration pages. */
 class AdminPage
 {
+    /** The menu: the translation key of each group and its pages, in order. */
+    private const array SECTIONS = [
+        'overview' => ['statistics', 'search'],
+        'people' => ['users', 'groups', 'conversations', 'files', 'sign-ins'],
+        'moderation' => ['reports', 'cases', 'appeals', 'approvals', 'requests', 'bin'],
+        'communication' => ['announcements', 'reasons', 'templates'],
+        'system' => ['roles', 'journal', 'system', 'jobs', 'settings'],
+    ];
+
     /** Every page: the translation key of its name, its icon and the right it needs. */
     private const array PAGES = [
         'statistics' => ['account::admin.nav.statistics', 'chart', 'statistics.view'],
@@ -41,11 +50,21 @@ class AdminPage
     {
         $current = $view->getData()['page'];
         $user = auth()->user();
-        $links = [];
+        $sections = [];
 
-        foreach (self::PAGES as $page => [$label, $icon, $ability]) {
-            if ($page !== 'record' && ($page === $current || ($user instanceof User && array_any(explode('|', $ability), $user->canAdminister(...))))) {
-                $links[] = ['url' => route('admin.'.$page), 'label' => __($label), 'icon' => $icon, 'current' => $page === $current];
+        foreach (self::SECTIONS as $section => $pages) {
+            $links = [];
+
+            foreach ($pages as $page) {
+                [$label, $icon, $ability] = self::PAGES[$page];
+
+                if ($page === $current || ($user instanceof User && array_any(explode('|', $ability), $user->canAdminister(...)))) {
+                    $links[] = ['url' => route('admin.'.$page), 'label' => __($label), 'icon' => $icon, 'current' => $page === $current];
+                }
+            }
+
+            if ($links !== []) {
+                $sections[] = ['label' => __('account::admin.sections.'.$section), 'links' => $links];
             }
         }
 
@@ -53,8 +72,7 @@ class AdminPage
             'component' => 'app.admin.'.$current,
             'arguments' => $current === 'record' ? ['kind' => $view->getData()['kind'], 'record' => $view->getData()['record']] : [],
             'heading' => __(self::PAGES[$current][0]),
-            'headingIcon' => self::PAGES[$current][1],
-            'links' => $links,
+            'sections' => $sections,
         ]);
     }
 }

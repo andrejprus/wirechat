@@ -43,4 +43,6 @@ return [
         'admin' => 'Ylläpitäjä',
         'participant' => 'Jäsen',
     ],
+    'menu' => 'Valikko',
+    'sections' => ['overview' => 'Yleiskatsaus', 'people' => 'Ihmiset ja keskustelut', 'moderation' => 'Valvonta', 'communication' => 'Säännöt ja viestit', 'system' => 'Järjestelmä'],
 ];

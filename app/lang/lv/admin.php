@@ -43,4 +43,6 @@ return [
         'admin' => 'Administrators',
         'participant' => 'Dalībnieks',
     ],
+    'menu' => 'Izvēlne',
+    'sections' => ['overview' => 'Pārskats', 'people' => 'Cilvēki un tērzēšana', 'moderation' => 'Moderēšana', 'communication' => 'Noteikumi un ziņojumi', 'system' => 'Sistēma'],
 ];

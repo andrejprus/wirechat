@@ -331,8 +331,9 @@ test('checks named Alpine providers against the TypeScript entries', async t => 
     const shared = await registeredProviders('resources/js/wirechat.ts');
     const profile = await registeredProviders('resources/js/profile.ts');
     const appearance = await registeredProviders('resources/js/chat-appearance.ts');
-    const application = new Map([...shared, ...profile, ...appearance]);
-    assert.equal(application.size, shared.size + profile.size + appearance.size, 'Application shadows a package provider');
+    const admin = await registeredProviders('resources/js/admin.ts');
+    const application = new Map([...shared, ...profile, ...appearance, ...admin]);
+    assert.equal(application.size, shared.size + profile.size + appearance.size + admin.size, 'Application shadows a package provider');
     assert.throws(() => checkView('<div x-data="wirechatChatt()">', 'example', shared), /unknown Alpine provider/);
     const editor = '<form x-data="WirechatProfileEditor()">';
     assert.throws(() => checkView(editor, 'package', shared), /unknown Alpine provider/);

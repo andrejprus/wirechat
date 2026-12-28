@@ -20,4 +20,6 @@ return [
     'nothing_yet' => 'まだ何もありません',
     'kind' => '区分',
     'purge_on' => '削除日',
+    'filters' => '絞り込み',
+    'actions' => '操作',
 ];

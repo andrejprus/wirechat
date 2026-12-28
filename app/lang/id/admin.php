@@ -43,4 +43,6 @@ return [
         'admin' => 'Admin',
         'participant' => 'Anggota',
     ],
+    'menu' => 'Menu',
+    'sections' => ['overview' => 'Ringkasan', 'people' => 'Orang dan obrolan', 'moderation' => 'Moderasi', 'communication' => 'Aturan dan pesan', 'system' => 'Sistem'],
 ];

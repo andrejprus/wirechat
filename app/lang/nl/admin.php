@@ -43,4 +43,6 @@ return [
         'admin' => 'Beheerder',
         'participant' => 'Lid',
     ],
+    'menu' => 'Menu',
+    'sections' => ['overview' => 'Overzicht', 'people' => 'Mensen en chats', 'moderation' => 'Moderatie', 'communication' => 'Regels en berichten', 'system' => 'Systeem'],
 ];

@@ -20,4 +20,6 @@ return [
     'nothing_yet' => 'Täällä ei ole vielä mitään',
     'kind' => 'Laji',
     'purge_on' => 'Poistetaan',
+    'filters' => 'Suodattimet',
+    'actions' => 'Toiminnot',
 ];

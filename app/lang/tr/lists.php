@@ -20,4 +20,6 @@ return [
     'nothing_yet' => 'Burada henüz bir şey yok',
     'kind' => 'Tür',
     'purge_on' => 'Silinme tarihi',
+    'filters' => 'Filtreler',
+    'actions' => 'İşlemler',
 ];

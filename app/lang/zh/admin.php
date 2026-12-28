@@ -43,4 +43,6 @@ return [
         'admin' => '管理员',
         'participant' => '成员',
     ],
+    'menu' => '菜单',
+    'sections' => ['overview' => '概览', 'people' => '用户与聊天', 'moderation' => '内容审核', 'communication' => '规则与消息', 'system' => '系统'],
 ];

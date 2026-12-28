@@ -20,4 +20,6 @@ return [
     'nothing_yet' => 'Intet her endnu',
     'kind' => 'Art',
     'purge_on' => 'Slettes den',
+    'filters' => 'Filtre',
+    'actions' => 'Handlinger',
 ];

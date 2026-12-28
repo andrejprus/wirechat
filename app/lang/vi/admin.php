@@ -43,4 +43,6 @@ return [
         'admin' => 'Quản trị viên',
         'participant' => 'Thành viên',
     ],
+    'menu' => 'Menu',
+    'sections' => ['overview' => 'Tổng quan', 'people' => 'Người dùng và trò chuyện', 'moderation' => 'Kiểm duyệt', 'communication' => 'Quy định và thông báo', 'system' => 'Hệ thống'],
 ];

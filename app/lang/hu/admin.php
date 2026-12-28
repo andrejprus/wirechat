@@ -43,4 +43,6 @@ return [
         'admin' => 'Adminisztrátor',
         'participant' => 'Tag',
     ],
+    'menu' => 'Menü',
+    'sections' => ['overview' => 'Áttekintés', 'people' => 'Emberek és csevegések', 'moderation' => 'Moderálás', 'communication' => 'Szabályok és üzenetek', 'system' => 'Rendszer'],
 ];

@@ -43,4 +43,6 @@ return [
         'admin' => 'Administratör',
         'participant' => 'Medlem',
     ],
+    'menu' => 'Meny',
+    'sections' => ['overview' => 'Översikt', 'people' => 'Personer och chattar', 'moderation' => 'Moderering', 'communication' => 'Regler och meddelanden', 'system' => 'System'],
 ];

@@ -20,4 +20,6 @@ return [
     'nothing_yet' => 'Hier staat nog niets',
     'kind' => 'Soort',
     'purge_on' => 'Wordt gewist op',
+    'filters' => 'Filters',
+    'actions' => 'Acties',
 ];

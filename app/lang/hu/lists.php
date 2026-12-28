@@ -20,4 +20,6 @@ return [
     'nothing_yet' => 'Itt még nincs semmi',
     'kind' => 'Fajta',
     'purge_on' => 'Törlés dátuma',
+    'filters' => 'Szűrők',
+    'actions' => 'Műveletek',
 ];

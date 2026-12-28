@@ -20,4 +20,6 @@ return [
     'nothing_yet' => '这里还没有内容',
     'kind' => '种类',
     'purge_on' => '删除日期',
+    'filters' => '筛选',
+    'actions' => '操作',
 ];

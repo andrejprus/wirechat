@@ -20,4 +20,6 @@ return [
     'nothing_yet' => 'Chưa có gì ở đây',
     'kind' => 'Loại',
     'purge_on' => 'Ngày xóa',
+    'filters' => 'Bộ lọc',
+    'actions' => 'Thao tác',
 ];

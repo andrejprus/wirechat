@@ -20,4 +20,6 @@ return [
     'nothing_yet' => '아직 아무것도 없습니다',
     'kind' => '종류',
     'purge_on' => '삭제일',
+    'filters' => '필터',
+    'actions' => '작업',
 ];

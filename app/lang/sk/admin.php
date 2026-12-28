@@ -43,4 +43,6 @@ return [
         'admin' => 'Správca',
         'participant' => 'Člen',
     ],
+    'menu' => 'Ponuka',
+    'sections' => ['overview' => 'Prehľad', 'people' => 'Ľudia a čety', 'moderation' => 'Moderovanie', 'communication' => 'Pravidlá a správy', 'system' => 'Systém'],
 ];
