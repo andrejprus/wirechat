@@ -149,6 +149,16 @@ return [
                     ],
                 ],
             ],
+            'photos' => [
+                'heading' => 'Nuotraukos',
+                'refused' => 'Nepavyko pašalinti vietos iš šios nuotraukos, todėl ji neišsiųsta.',
+                'options' => [
+                    'location' => [
+                        'label' => 'Šalinti vietą iš nuotraukų',
+                        'description' => 'Kai įjungta, prieš siunčiant iš nuotraukos pašalinama fotografavimo vieta ir fotoaparato duomenys. Kai išjungta, nuotraukos siunčiamos tokios, kokios yra: nesumažintos ir su fotografavimo vieta.',
+                    ],
+                ],
+            ],
             'read_receipts' => [
                 'heading' => 'Skaitymo patvirtinimai',
                 'options' => [

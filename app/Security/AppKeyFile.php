@@ -7,14 +7,14 @@ namespace App\Security;
 use Illuminate\Contracts\Foundation\Application;
 use RuntimeException;
 
-/** Takes the application key from a file outside the project, when one is configured. */
+/** Takes the application key from its own file, when one is configured. */
 final class AppKeyFile
 {
     /** Runs as soon as the configuration is loaded, before anything reads the key. */
     public static function apply(Application $app): void
     {
         $config = $app->make('config');
-        $path = (string) $config->get('security.key_file');
+        $path = ProjectPath::resolve((string) $config->get('security.key_file'));
 
         if ($path === '') {
             return;
@@ -26,7 +26,7 @@ final class AppKeyFile
 
         // Never fall back silently: another key would make the stored values unreadable.
         if ($keys === []) {
-            throw new RuntimeException('The application key file is missing, empty or unreadable: '.$path);
+            throw new RuntimeException('The application key file is missing, empty or unreadable by the user PHP runs as: '.$path);
         }
 
         $config->set('app.key', $keys[0]);

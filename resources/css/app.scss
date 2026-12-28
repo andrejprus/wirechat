@@ -1450,8 +1450,8 @@ header[dusk="header"] {
 
 /*
  * Whatever lies straight on the chat wallpaper brings its own solid surface, so that no
- * background can swallow an icon or a word. Text holds 4.5:1 on it and icons 3:1;
- * tests/Application/ChatPaletteTest.php measures every palette.
+ * background can swallow an icon or a word. Text holds 4.5:1 on it and icons 3:1
+ * in every palette.
  */
 @layer components {
     .wc-chip {

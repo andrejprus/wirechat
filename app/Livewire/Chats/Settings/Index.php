@@ -47,6 +47,10 @@ class Index extends SettingsPage
             ];
         }
 
+        if ($this->panel()->hasPhotoLocationSetting()) {
+            $privacy['photo-location'] = __('wirechat::chats.settings.security_privacy.photos.options.location.label');
+        }
+
         if ($this->panel()->hasPresence()) {
             $privacy['last-seen'] = __('wirechat::presence.settings.heading');
         }

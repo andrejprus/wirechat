@@ -33,6 +33,8 @@ final class UpdateGate {
     private boolean busy;
     private boolean permission;
     private byte[] apk;
+    /** The version code of those bytes: a later publication replaces them. */
+    private int fetched;
 
     UpdateGate(MainActivity activity) {
         this.activity = activity;
@@ -87,6 +89,7 @@ final class UpdateGate {
                 if (activity.isDestroyed() || request != activity.generation()) return;
                 // The address answered, so it is the one to start with after the update.
                 if (found != null && found.newer()) activity.remember(target);
+                if (found != null && found.code != fetched) apk = null;
                 String required = Updater.required(activity, target.origin);
                 if (required != null) block(required);
                 else if (blocking) activity.connect();
@@ -162,6 +165,7 @@ final class UpdateGate {
         Context context = activity.getApplicationContext();
         Updater.WORKER.execute(() -> {
             byte[] file = null;
+            int code = 0;
             boolean current = false;
             try (Site site = new Site(context, target)) {
                 // Twice: the first answer may be from the middle of a publication.
@@ -174,6 +178,7 @@ final class UpdateGate {
                     }
                     try {
                         file = Updater.download(context, site, release);
+                        code = release.code;
                     } catch (IOException mismatch) {
                         if (attempt > 0) throw mismatch;
                     }
@@ -183,6 +188,7 @@ final class UpdateGate {
             }
             byte[] downloaded = file;
             boolean withdrawn = current;
+            int offered = code;
             activity.runOnUiThread(() -> {
                 busy = false;
                 if (activity.isDestroyed() || !blocking) return;
@@ -193,6 +199,7 @@ final class UpdateGate {
                     activity.findViewById(R.id.update_server).setVisibility(View.VISIBLE);
                 } else {
                     apk = downloaded;
+                    fetched = offered;
                     proceed();
                 }
             });

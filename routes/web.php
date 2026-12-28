@@ -5,6 +5,7 @@ use Illuminate\Support\Facades\Route;
 use Wirechat\Wirechat\Http\Controllers\AttachmentController;
 use Wirechat\Wirechat\Http\Controllers\AttachmentImageController;
 use Wirechat\Wirechat\Http\Controllers\DeviceFeedController;
+use Wirechat\Wirechat\Http\Controllers\GroupPhotoController;
 use Wirechat\Wirechat\Http\Controllers\GroupRulesController;
 use Wirechat\Wirechat\Http\Controllers\InviteController;
 use Wirechat\Wirechat\Http\Controllers\MediaController;
@@ -22,6 +23,18 @@ Route::name('wirechat.')
             ->middleware(['web', 'wirechat.setPanel'])
             ->whereNumber('attachment')
             ->name('attachment');
+
+        // Used when wirechat.storage.protect_group_photos is on; the signed address is checked.
+        Route::get('/wirechat/group-photos/{attachment}', [GroupPhotoController::class, 'photo'])
+            ->middleware('web')
+            ->whereNumber('attachment')
+            ->name('group-photo');
+
+        // A new signed address for an expired one, behind the same checks.
+        Route::get('/wirechat/attachments/{attachment}/link', [AttachmentController::class, 'link'])
+            ->middleware(['web', 'wirechat.setPanel', 'throttle:120,1'])
+            ->whereNumber('attachment')
+            ->name('attachment.link');
 
         // Resized copies for panels with imageThumbnails(), behind the same check.
         Route::get('/wirechat/attachments/{attachment}/{size}', [AttachmentImageController::class, 'image'])

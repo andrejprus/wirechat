@@ -56,7 +56,8 @@ class MediaOptimizer
             return null;
         }
 
-        $clean = ImageMetadata::stripped($bytes) ?? $bytes;
+        $stripped = ImageMetadata::stripped($bytes);
+        $clean = $stripped ?? $bytes;
         $kept = ['bytes' => $clean, 'mime' => $type, 'extension' => $type === 'image/jpeg' ? 'jpg' : substr($type, 6)];
         $animated = ($type === 'image/webp' && substr($bytes, 12, 4) === 'VP8X' && (ord($bytes[20]) & 0x02) !== 0)
             || ($type === 'image/png' && str_contains(Str::before($bytes, 'IDAT'), 'acTL'));
@@ -102,7 +103,8 @@ class MediaOptimizer
             }
 
             // At the same size, a second encoding has to be worth what it loses.
-            $worth = strlen($made['bytes']) < strlen($clean) * ($scale < 1 ? 1 : 0.9);
+            // Where the metadata could not be cut out, only the new encoding is without it.
+            $worth = $stripped === null || strlen($made['bytes']) < strlen($clean) * ($scale < 1 ? 1 : 0.9);
 
             return $worth && $made['bytes'] !== '' ? $made : $kept;
         } catch (Throwable $failure) {
@@ -139,8 +141,9 @@ class MediaOptimizer
     {
         $configured = config("wirechat.media.{$name}");
 
-        if (is_string($configured) && $configured !== '') {
-            return is_executable($configured) ? $configured : null;
+        // A path that is not there, as on another machine, does not switch the tool off.
+        if (is_string($configured) && $configured !== '' && is_executable($configured)) {
+            return $configured;
         }
 
         // A web server's or worker's PATH is often the system's only.

@@ -6,6 +6,8 @@
 /public/storage
 /storage/*.key
 /.env.*
+# The keys stay in the folder and never enter Git. Backups in storage/backups are ignored below.
+/keys/
 !/.env.example
 /database/database.sqlite*
 /.php_cs.cache

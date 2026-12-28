@@ -144,6 +144,16 @@ return [
                     ],
                 ],
             ],
+            'photos' => [
+                'heading' => '사진',
+                'refused' => '이 사진에서 위치를 삭제할 수 없어 보내지 않았습니다.',
+                'options' => [
+                    'location' => [
+                        'label' => '사진에서 위치 삭제',
+                        'description' => '켜면 사진을 보내기 전에 촬영 장소와 카메라 정보를 삭제합니다. 끄면 사진을 줄이지 않고 촬영 장소를 포함해 그대로 보냅니다.',
+                    ],
+                ],
+            ],
             'read_receipts' => [
                 'heading' => '읽음 확인',
                 'options' => [

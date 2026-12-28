@@ -144,6 +144,16 @@ return [
                     ],
                 ],
             ],
+            'photos' => [
+                'heading' => 'Foton',
+                'refused' => 'Platsen kunde inte tas bort från fotot, så det skickades inte.',
+                'options' => [
+                    'location' => [
+                        'label' => 'Ta bort plats från foton',
+                        'description' => 'När detta är på tas platsen där fotot togs och kamerauppgifterna bort innan det skickas. När det är av skickas dina foton precis som de är, utan att förminskas och med platsen.',
+                    ],
+                ],
+            ],
             'read_receipts' => [
                 'heading' => 'Läskvitton',
                 'options' => [

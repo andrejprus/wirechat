@@ -144,6 +144,16 @@ return [
                     ],
                 ],
             ],
+            'photos' => [
+                'heading' => 'Ảnh',
+                'refused' => 'Không thể xóa vị trí khỏi ảnh này nên ảnh chưa được gửi.',
+                'options' => [
+                    'location' => [
+                        'label' => 'Xóa vị trí khỏi ảnh',
+                        'description' => 'Khi bật, nơi chụp và thông tin máy ảnh được xóa trước khi gửi. Khi tắt, ảnh được gửi nguyên như cũ, không thu nhỏ và kèm nơi chụp.',
+                    ],
+                ],
+            ],
             'read_receipts' => [
                 'heading' => 'Xác nhận đã đọc',
                 'options' => [

@@ -26,9 +26,11 @@ use Wirechat\Wirechat\Models\MessageRequest;
 use Wirechat\Wirechat\Support\Access;
 use Wirechat\Wirechat\Support\AttachmentMeta;
 use Wirechat\Wirechat\Support\Enums\ToastType;
+use Wirechat\Wirechat\Support\ImageMetadata;
 use Wirechat\Wirechat\Support\MediaOptimizer;
 use Wirechat\Wirechat\Support\MessageDelivery;
 use Wirechat\Wirechat\Support\MessageSignatures;
+use Wirechat\Wirechat\Support\PhotoLocation;
 
 /** Sending what is in the composer: text, attachments and the heart. */
 trait SendsMessages
@@ -342,6 +344,8 @@ trait SendsMessages
         $tiles = [];
         // Indexes of the videos to be made smaller once they are stored.
         $videos = [];
+        $removeLocation = PhotoLocation::removedFor($this->auth);
+        $keepLocation = PhotoLocation::keptFor($this->auth);
 
         try {
             // Stage uploads before opening the database transaction.
@@ -351,14 +355,8 @@ trait SendsMessages
                 $photo = $recorded === null && $this->panel()->hasPhotoCompression() && in_array($upload, $this->media, true);
                 $image = null;
 
-                if ($photo && str_starts_with((string) $upload->getMimeType(), 'image/')) {
-                    $bytes = (string) $upload->get();
-
-                    if (MediaOptimizer::oversized($bytes)) {
-                        throw ValidationException::withMessages(['media' => __('wirechat::chat.labels.upload_failed')]);
-                    }
-
-                    $image = MediaOptimizer::image($bytes, $this->panel()->getPhotoMaxSide(), $this->panel()->getPhotoQuality());
+                if ($recorded === null && str_starts_with((string) $upload->getMimeType(), 'image/')) {
+                    $image = $this->preparePhoto($upload, $photo, $removeLocation, $keepLocation);
                 }
 
                 $extension = $image['extension'] ?? $recorded['extension'] ?? $upload->guessExtension();
@@ -535,6 +533,57 @@ trait SendsMessages
     }
 
     /** Measured from the bytes that are stored, not from the upload. */
+    /**
+     * The picture to store instead of the upload, or null to store it as it is.
+     *
+     * @return array{bytes: string, extension: string, mime: string}|null
+     */
+    private function preparePhoto(TemporaryUploadedFile $upload, bool $compress, bool $removeLocation, bool $keepLocation): ?array
+    {
+        $field = in_array($upload, $this->media, true) ? 'media' : 'files';
+        if (! $compress && ! $removeLocation) {
+            return null;
+        }
+
+        $bytes = (string) $upload->get();
+
+        // The limit holds whether or not this sender's photo is made smaller.
+        if ($compress && MediaOptimizer::oversized($bytes)) {
+            throw ValidationException::withMessages([$field => __('wirechat::chat.labels.upload_failed')]);
+        }
+
+        // Someone who keeps the location gets the file stored untouched.
+        $image = $compress && ! $keepLocation
+            ? MediaOptimizer::image($bytes, $this->panel()->getPhotoMaxSide(), $this->panel()->getPhotoQuality())
+            : null;
+
+        if (! $removeLocation) {
+            return $image;
+        }
+
+        if ($image === null) {
+            $mime = (string) $upload->getMimeType();
+
+            // Kinds whose location cannot be taken out here are not sent along with it.
+            if (in_array($mime, ['image/heic', 'image/heif', 'image/avif', 'image/tiff'], true)) {
+                throw ValidationException::withMessages([$field => __('wirechat::chats.settings.security_privacy.photos.refused')]);
+            }
+
+            if (! in_array($mime, ['image/jpeg', 'image/png', 'image/webp'], true)) {
+                return null;
+            }
+
+            $image = ['bytes' => ImageMetadata::stripped($bytes) ?? $bytes, 'mime' => $mime, 'extension' => (string) $upload->guessExtension()];
+        }
+
+        // A damaged file cannot be read through, so what it says would stay in it.
+        if (ImageMetadata::stripped($image['bytes']) === null) {
+            throw ValidationException::withMessages([$field => __('wirechat::chats.settings.security_privacy.photos.refused')]);
+        }
+
+        return $image;
+    }
+
     private static function imageMeta(string $bytes, string $mimeType): AttachmentMeta
     {
         $file = tmpfile();

@@ -144,6 +144,16 @@ return [
                     ],
                 ],
             ],
+            'photos' => [
+                'heading' => 'Foto’s',
+                'refused' => 'De locatie kon niet uit deze foto worden verwijderd, dus de foto is niet verzonden.',
+                'options' => [
+                    'location' => [
+                        'label' => 'Locatie uit foto’s verwijderen',
+                        'description' => 'Staat dit aan, dan worden de opnameplaats en cameragegevens vóór het verzenden verwijderd. Staat het uit, dan worden je foto’s precies zoals ze zijn verzonden, niet verkleind en met de opnameplaats.',
+                    ],
+                ],
+            ],
             'read_receipts' => [
                 'heading' => 'Leesbevestigingen',
                 'options' => [

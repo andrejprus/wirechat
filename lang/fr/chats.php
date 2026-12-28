@@ -147,6 +147,16 @@ return [
                     ],
                 ],
             ],
+            'photos' => [
+                'heading' => 'Photos',
+                'refused' => 'La position n’a pas pu être retirée de cette photo, elle n’a donc pas été envoyée.',
+                'options' => [
+                    'location' => [
+                        'label' => 'Retirer la position des photos',
+                        'description' => 'Si l’option est activée, le lieu de prise de vue et les informations de l’appareil sont retirés avant l’envoi. Sinon, vos photos sont envoyées telles quelles, sans être réduites et avec le lieu de prise de vue.',
+                    ],
+                ],
+            ],
             'read_receipts' => [
                 'heading' => 'Confirmations de lecture',
                 'options' => [

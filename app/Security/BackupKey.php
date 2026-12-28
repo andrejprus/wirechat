@@ -6,15 +6,15 @@ namespace App\Security;
 
 use RuntimeException;
 
-/** The key of the encrypted backups: 32 random bytes, base64, in its own file outside the project. */
+/** The key of the encrypted backups: 32 random bytes, base64, in its own file, in keys/ or elsewhere. */
 final class BackupKey
 {
     public static function path(): string
     {
-        $path = (string) config('security.backup_key_file');
+        $path = ProjectPath::resolve((string) config('security.backup_key_file'));
 
         if ($path === '') {
-            throw new RuntimeException('Set WIRECHAT_BACKUP_KEY_FILE to a path outside the project.');
+            throw new RuntimeException('Set WIRECHAT_BACKUP_KEY_FILE, for example to keys/backup.key.');
         }
 
         if (! extension_loaded('sodium')) {
@@ -23,8 +23,8 @@ final class BackupKey
 
         $directory = realpath(dirname($path)) ?: dirname($path);
 
-        if (str_starts_with($directory.'/', base_path().'/')) {
-            throw new RuntimeException('The backup key must be kept outside the project.');
+        if (ProjectPath::contains($directory) && ! ProjectPath::is($directory, 'keys')) {
+            throw new RuntimeException('Inside the project the backup key belongs in keys/ only.');
         }
 
         return $path;

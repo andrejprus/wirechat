@@ -13,7 +13,7 @@ class BackupCommand extends Command
 {
     #[\Override]
     protected $signature = 'db:backup
-        {to : The new backup file, outside the project}
+        {to? : The new backup file, in storage/backups or outside the project. Left out: a dated file in storage/backups}
         {--from= : The SQLite file to read instead of the application database}';
 
     #[\Override]
@@ -22,9 +22,15 @@ class BackupCommand extends Command
     public function handle(): int
     {
         $from = (string) ($this->option('from') ?: config('database.connections.sqlite.database'));
-        $to = (string) $this->argument('to');
-        $directory = realpath(dirname($to));
         $mask = umask(0077);
+        $to = (string) $this->argument('to');
+
+        if ($to === '') {
+            is_dir(storage_path('backups')) || @mkdir(storage_path('backups'), 0700);
+            $to = storage_path('backups/wirechat-'.date('Ymd-His').'.wcbk');
+        }
+
+        $directory = realpath(dirname($to));
         $workspace = $part = null;
         $cleanUp = static function () use (&$workspace, &$part): void {
             $workspace?->remove();
@@ -41,8 +47,8 @@ class BackupCommand extends Command
                 return $this->refuse('There is no database at '.$from.'.');
             }
 
-            if ($directory === false || str_starts_with($directory.'/', base_path().'/')) {
-                return $this->refuse('Choose an existing directory outside the project.');
+            if ($directory === false || (ProjectPath::contains($directory) && ! ProjectPath::is($directory, 'storage/backups'))) {
+                return $this->refuse('Choose storage/backups or an existing directory outside the project.');
             }
 
             if (file_exists($to)) {

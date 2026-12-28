@@ -141,6 +141,16 @@ return [
                     ],
                 ],
             ],
+            'photos' => [
+                'heading' => 'Fotografii',
+                'refused' => 'Locația nu a putut fi eliminată din această fotografie, așa că nu a fost trimisă.',
+                'options' => [
+                    'location' => [
+                        'label' => 'Elimină locația din fotografii',
+                        'description' => 'Când este activată, locul fotografierii și datele aparatului sunt eliminate înainte de trimitere. Când este dezactivată, fotografiile sunt trimise exact așa cum sunt, nemicșorate și cu locul în care au fost făcute.',
+                    ],
+                ],
+            ],
             'read_receipts' => [
                 'heading' => 'Confirmări de citire',
                 'options' => [

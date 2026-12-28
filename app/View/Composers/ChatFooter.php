@@ -11,6 +11,7 @@ use Wirechat\Wirechat\Livewire\Chat\Chat;
 use Wirechat\Wirechat\Panel;
 use Wirechat\Wirechat\Services\Privacy;
 use Wirechat\Wirechat\Support\Enums\EmojiPickerPosition;
+use Wirechat\Wirechat\Support\PhotoLocation;
 
 /**
  * livewire.chat.partials.footer.
@@ -107,7 +108,7 @@ class ChatFooter extends Composer
     {
         $extensions = array_map('strtolower', $panel->getMediaUploadMimes());
 
-        return $panel->hasPhotoCompression() && array_intersect($extensions, ['jpg', 'jpeg']) !== []
+        return $panel->hasPhotoCompression() && ! PhotoLocation::keptFor(auth()->user()) && array_intersect($extensions, ['jpg', 'jpeg']) !== []
             ? ['side' => $panel->getPhotoMaxSide(), 'quality' => $panel->getPhotoQuality() / 100]
             : null;
     }

@@ -2,13 +2,16 @@
 
 namespace Wirechat\Wirechat\Http\Controllers;
 
+use Illuminate\Http\JsonResponse;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Symfony\Component\HttpFoundation\Response;
+use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Http\Requests\ShowAttachmentRequest;
 use Wirechat\Wirechat\Livewire\Concerns\InteractsWithAttachmentDownloads;
 use Wirechat\Wirechat\Support\MessageSignatures;
+use Wirechat\Wirechat\Support\Thumbnails;
 
 /**
  * Serves message attachments when wirechat.storage.protect_attachments is on.
@@ -27,6 +30,22 @@ class AttachmentController extends Controller
         abort_unless($disk->exists($file->file_path), 404);
 
         return $this->serve((string) $file->file_path, (string) $file->mime_type, $this->downloadName($file));
+    }
+
+    /**
+     * A new address for a link that expired on a page left open, for those who
+     * may still have the file.
+     */
+    public function link(ShowAttachmentRequest $request): JsonResponse
+    {
+        $file = $request->attachment();
+        $this->authorizeAttachmentDownload($file);
+        abort_unless(app(MessageSignatures::class)->fileIntact($file), 404);
+
+        $size = $request->query('size');
+        $thumbnail = is_string($size) && isset(Thumbnails::SIZES[$size]) ? $file->thumbnailUrl($size, Wirechat::currentPanel()) : null;
+
+        return response()->json(['url' => $thumbnail ?? $file->url])->header('Cache-Control', 'no-store, private');
     }
 
     protected function serve(string $filePath, string $mime, string $name): Response

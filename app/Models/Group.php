@@ -219,7 +219,7 @@ class Group extends Model
     /** Store a new cover before the caller removes any previous one. */
     public function storeCoverPhoto(UploadedFile $photo): Attachment
     {
-        $diskName = Wirechat::storage()->disk();
+        $diskName = Wirechat::storage()->groupPhotoDisk();
         $disk = Storage::disk($diskName);
         $directory = Wirechat::storage()->attachmentsDirectory();
         $image = MediaOptimizer::image((string) $photo->get(), MediaOptimizer::AVATAR_SIDE);

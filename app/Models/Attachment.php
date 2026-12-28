@@ -260,17 +260,18 @@ class Attachment extends Model
             return null;
         }
 
-        return route('wirechat.attachment.image', [
+        return Wirechat::storage()->fileRoute('wirechat.attachment.image', [
             'attachment' => $this->getKey(),
             'size' => $size,
             'panel' => $panel->getId(),
-        ]);
+        ], Wirechat::storage()->linkMinutes());
     }
 
     /**
      * The membership-checked address of a message attachment, when
-     * wirechat.storage.protect_attachments is on. Group covers are not
-     * protected: the invite page shows them to people who are not members.
+     * wirechat.storage.protect_attachments is on. The invite page shows group
+     * photos to people who are not members, so with protect_group_photos their
+     * address is a short-lived signed one instead of a membership-checked one.
      *
      * @param  array<string, mixed>  $attributes
      */
@@ -278,16 +279,21 @@ class Attachment extends Model
     {
         $key = $attributes[$this->getKeyName()] ?? null;
 
-        if ($key === null
-            || ! Wirechat::storage()->protectsAttachments()
-            || ($attributes['attachable_type'] ?? null) !== Wirechat::messageModel()->getMorphClass()) {
+        $storage = Wirechat::storage();
+        $type = $attributes['attachable_type'] ?? null;
+
+        if ($key !== null && $type === Wirechat::groupModel()->getMorphClass() && $storage->protectsGroupPhotos()) {
+            return $storage->fileRoute('wirechat.group-photo', ['attachment' => $key], $storage->linkMinutes() ?? 60);
+        }
+
+        if ($key === null || ! $storage->protectsAttachments() || $type !== Wirechat::messageModel()->getMorphClass()) {
             return null;
         }
 
-        return route('wirechat.attachment', [
+        return $storage->fileRoute('wirechat.attachment', [
             'attachment' => $key,
             'panel' => app(PanelRegistry::class)->getCurrent()?->getId(),
-        ]);
+        ], $storage->linkMinutes());
     }
 
     /**
@@ -463,16 +469,7 @@ class Attachment extends Model
             }
         }
 
-        $extension = Str::of($file->getClientOriginalName())->afterLast('.')->lower()->value();
-
-        if ($extension !== '') {
-            $guessedMimeType = MimeTypes::getDefault()->getMimeTypes($extension)[0] ?? null;
-
-            if ($guessedMimeType) {
-                return $guessedMimeType;
-            }
-        }
-
+        // Never guessed from the name the browser sent: the type decides how a file is served.
         return $mimeType ?: 'application/octet-stream';
     }
 

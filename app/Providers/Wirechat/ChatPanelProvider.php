@@ -92,6 +92,8 @@ class ChatPanelProvider extends PanelProvider
             // A group can ask for a password from those who join through a link.
             ->groupPasswords()
             ->privacySettings()
+            // Photos lose the place they were taken unless the sender says otherwise.
+            ->photoLocationSetting()
             ->copyMessageAction()
             // A reply may quote a selected part of a message.
             ->messageQuoteAction()
@@ -118,7 +120,7 @@ class ChatPanelProvider extends PanelProvider
             ->broadcasting(fn () => AppServiceProvider::hasBroadcaster())
             // Web push also needs the service worker of `php artisan wirechat:setup-notifications`.
             ->webPushNotifications(fn () => AppServiceProvider::hasBroadcaster() && is_file(public_path('sw.js')))
-            ->favicon('/brand/favicon.svg')
+            ->favicon('/brand/favicon.svg?v=2')
             // The package layout with the tags that make the application installable.
             ->layout('app::layouts.chat');
     }

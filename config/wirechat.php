@@ -136,6 +136,19 @@ return [
          * `wirechat:privatize-attachments`.
          */
         'private_disk' => env('WIRECHAT_PRIVATE_DISK'),
+
+        /*
+         * Keep group photos on the private disk too. Their links are signed and
+         * expire. Move stored ones with `wirechat:privatize-attachments`.
+         */
+        'protect_group_photos' => env('WIRECHAT_PROTECT_GROUP_PHOTOS', false),
+
+        /*
+         * Sign links to protected files and let them expire after this many
+         * minutes, at most twice that. Membership is still checked on every
+         * request. Null: message file links do not expire.
+         */
+        'link_minutes' => env('WIRECHAT_LINK_MINUTES'),
         'directories' => [
             'attachments' => 'attachments',
         ],

@@ -144,6 +144,16 @@ return [
                     ],
                 ],
             ],
+            'photos' => [
+                'heading' => 'Foto',
+                'refused' => 'Non è stato possibile rimuovere la posizione da questa foto, quindi non è stata inviata.',
+                'options' => [
+                    'location' => [
+                        'label' => 'Rimuovi la posizione dalle foto',
+                        'description' => 'Se attivo, il luogo dello scatto e i dati della fotocamera vengono rimossi prima dell’invio. Se disattivato, le tue foto vengono inviate così come sono, senza essere ridotte e con il luogo dello scatto.',
+                    ],
+                ],
+            ],
             'read_receipts' => [
                 'heading' => 'Conferme di lettura',
                 'options' => [

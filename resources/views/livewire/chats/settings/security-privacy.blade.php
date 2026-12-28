@@ -88,6 +88,33 @@
                 </x-wirechat::label>
             </div>
         </section>
+
+        @if ($hasPhotoLocationSetting)
+            <section class="space-y-3 text-left" aria-labelledby="{{ $this->wirechatElementId('settings-security-privacy-photos-heading') }}">
+                <h3 id="{{ $this->wirechatElementId('settings-security-privacy-photos-heading') }}" class="flex items-center gap-2 px-3 text-sm font-semibold">
+                    <x-wirechat::settings-icon name="photo-location" class="size-4!" />
+                    {{ __('wirechat::chats.settings.security_privacy.photos.heading') }}
+                </h3>
+                <div class="wc-settings-group">
+                    <x-wirechat::label data-wc-setting="photo-location" tabindex="-1" class="wc-settings-row cursor-pointer">
+                        <span class="wc-settings-symbol bg-emerald-600"><x-wirechat::settings-icon name="photo-location" /></span>
+                        <span class="min-w-0 flex-1">
+                            {{ __('wirechat::chats.settings.security_privacy.photos.options.location.label') }}
+                            <small id="wc-{{ $this->getId() }}-photo-location">
+                                {{ __('wirechat::chats.settings.security_privacy.photos.options.location.description') }}
+                            </small>
+                        </span>
+                        <x-wirechat::switch :on="$removePhotoLocation"
+                            wire:click="toggleRemovePhotoLocation"
+                            wire:loading.attr="disabled" wire:target="toggleRemovePhotoLocation"
+                            dusk="settings-security-privacy-photo-location-toggle"
+                            aria-describedby="wc-{{ $this->getId() }}-photo-location"
+                            aria-label="{{ __('wirechat::chats.settings.security_privacy.photos.options.location.label') }}"
+                        />
+                    </x-wirechat::label>
+                </div>
+            </section>
+        @endif
     </div>
 
     <div role="status" data-wc-notice class="shrink-0 px-4 text-center text-[13px] font-semibold">

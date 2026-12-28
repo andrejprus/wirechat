@@ -22,6 +22,12 @@ class ShowAttachmentRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
+        // Before anything is added to the query, which the signature covers. A
+        // link that expired, or was altered, works for nobody.
+        // The route that renews a link has none to show; it runs every other check.
+        abort_if(Wirechat::storage()->linkMinutes() !== null && ! $this->routeIs('wirechat.attachment.link')
+            && ! $this->hasValidRelativeSignature(), 403);
+
         $registry = app(PanelRegistry::class);
         // Only ids of registered panels: PanelRegistry::get() would also load a
         // provider class that the visitor names.

@@ -141,6 +141,16 @@ return [
                     ],
                 ],
             ],
+            'photos' => [
+                'heading' => 'Fotky',
+                'refused' => 'Z této fotky nešlo odstranit polohu, proto nebyla odeslána.',
+                'options' => [
+                    'location' => [
+                        'label' => 'Odstraňovat z fotek polohu',
+                        'description' => 'Když je zapnuto, před odesláním se z fotky odstraní místo pořízení a údaje o fotoaparátu. Když je vypnuto, fotky se posílají přesně tak, jak jsou, bez zmenšení a s místem pořízení.',
+                    ],
+                ],
+            ],
             'read_receipts' => [
                 'heading' => 'Potvrzení o přečtení',
                 'options' => [

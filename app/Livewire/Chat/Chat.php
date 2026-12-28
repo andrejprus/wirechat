@@ -2270,7 +2270,8 @@ class Chat extends Component
             $this->receiver->wirechat_name ?? null,
             $this->receiver->wirechat_avatar_url ?? null,
             $group?->getAttributes(),
-            $group?->cover?->url,
+            // Not its address, which may carry an expiry.
+            $group?->cover?->file_path,
             $this->authParticipant?->role,
             $this->postingAllowed,
             $this->attachmentsHidden,

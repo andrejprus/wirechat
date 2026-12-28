@@ -149,6 +149,16 @@ return [
                     ],
                 ],
             ],
+            'photos' => [
+                'heading' => 'Photos',
+                'refused' => 'The location could not be removed from this photo, so it was not sent.',
+                'options' => [
+                    'location' => [
+                        'label' => 'Remove location from photos',
+                        'description' => 'When this is on, the place a photo was taken and its camera details are removed before it is sent. When it is off, your photos are sent exactly as they are, not made smaller, with the place they were taken.',
+                    ],
+                ],
+            ],
             'read_receipts' => [
                 'heading' => 'Read receipts',
                 'options' => [

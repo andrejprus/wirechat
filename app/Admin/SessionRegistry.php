@@ -54,13 +54,19 @@ class SessionRegistry
             DB::table('user_sessions')->upsert([$row], ['token'], $update);
             // What can no longer be alive is forgotten. The newest session of a remembered device
             // stays: it may still hold a socket, which only its token can close.
-            DB::table('user_sessions')->where('user_id', $user->getKey())
+            $idle = DB::table('user_sessions')->where('user_id', $user->getKey())
                 ->where('last_seen_at', '<', $now->copy()->subMinutes((int) config('session.lifetime')))
                 ->when($devices->available(), static fn ($query) => $query->whereNotIn('id', DB::table('user_sessions')->selectRaw('max(id)')
                     ->where('user_id', $user->getKey())
                     ->whereIn('device_id', DB::table('trusted_devices')->select('id')->where('user_id', $user->getKey())->where('remember', true))
-                    ->groupBy('device_id')))
-                ->delete();
+                    ->groupBy('device_id')));
+
+            // A dead session's socket can still be open, and only its token closes it.
+            foreach ((clone $idle)->pluck('token') as $dead) {
+                ReverbSession::revoke($dead);
+            }
+
+            $idle->delete();
         });
     }
 

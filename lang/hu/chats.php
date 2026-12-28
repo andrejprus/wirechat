@@ -141,6 +141,16 @@ return [
                     ],
                 ],
             ],
+            'photos' => [
+                'heading' => 'Fényképek',
+                'refused' => 'A helyadatot nem sikerült eltávolítani a fényképről, ezért nem lett elküldve.',
+                'options' => [
+                    'location' => [
+                        'label' => 'Hely eltávolítása a fényképekről',
+                        'description' => 'Bekapcsolva a fénykép készítésének helye és a fényképezőgép adatai küldés előtt törlődnek. Kikapcsolva a fényképek pontosan úgy, kicsinyítés nélkül, a készítés helyével együtt mennek el.',
+                    ],
+                ],
+            ],
             'read_receipts' => [
                 'heading' => 'Olvasási visszajelzések',
                 'options' => [

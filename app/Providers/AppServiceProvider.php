@@ -13,6 +13,7 @@ use App\Security\BackupCommand;
 use App\Security\BackupKeyCommand;
 use App\Security\CacheConfigWithoutKey;
 use App\Security\PrivateFiles;
+use App\Security\ProjectPath;
 use App\Security\RestoreCommand;
 use App\Services\Account\DemoHistory;
 use Illuminate\Auth\Events\CurrentDeviceLogout;
@@ -68,7 +69,17 @@ class AppServiceProvider extends ServiceProvider
      */
     protected function protectSecrets(): void
     {
-        PrivateFiles::restrict($this->app->environmentFilePath(), (string) config('database.connections.sqlite.database'));
+        // Not from the console: its user may differ from the web server's, which would lose access.
+        if (! $this->app->runningInConsole()) {
+            PrivateFiles::restrict(
+                (string) config('database.connections.sqlite.database'),
+                $this->app->environmentFilePath(),
+                base_path('keys'),
+                ProjectPath::resolve((string) config('security.key_file')),
+                ProjectPath::resolve((string) config('security.backup_key_file')),
+            );
+        }
+
         $this->app->extend(ConfigCacheCommand::class, static fn ($command, $app) => new CacheConfigWithoutKey($app['files']));
         $this->commands([BackupKeyCommand::class, BackupCommand::class, RestoreCommand::class]);
     }

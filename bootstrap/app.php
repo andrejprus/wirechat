@@ -1,8 +1,7 @@
 <?php
 
 /*
- * The application around the package. The tests do not boot it, they run on
- * Orchestra Testbench.
+ * The application around the package.
  */
 
 use App\Application;

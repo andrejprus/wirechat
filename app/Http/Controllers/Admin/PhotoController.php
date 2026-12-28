@@ -19,7 +19,7 @@ final class PhotoController
             $disk = Storage::disk('local');
         } else {
             $path = Wirechat::groupModelClass()::query()->findOrFail($id)->cover?->file_path;
-            $disk = Storage::disk(Wirechat::storage()->disk());
+            $disk = Storage::disk(Wirechat::storage()->diskOf((string) $path));
         }
 
         abort_unless($path !== null && $disk->exists($path), 404);

@@ -149,6 +149,16 @@ return [
                     ],
                 ],
             ],
+            'photos' => [
+                'heading' => 'Fotoğraflar',
+                'refused' => 'Bu fotoğraftan konum kaldırılamadığı için gönderilmedi.',
+                'options' => [
+                    'location' => [
+                        'label' => 'Fotoğraflardan konumu kaldır',
+                        'description' => 'Açıkken, fotoğrafın çekildiği yer ve kamera bilgileri gönderilmeden önce kaldırılır. Kapalıyken fotoğraflarınız olduğu gibi, küçültülmeden ve çekildiği yerle birlikte gönderilir.',
+                    ],
+                ],
+            ],
             'read_receipts' => [
                 'heading' => 'Okundu bilgisi',
                 'options' => [

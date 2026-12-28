@@ -4,6 +4,7 @@
 
 # The application around the package. Only the package is distributed.
 /.env.example export-ignore
+/keys export-ignore
 /android export-ignore
 /app/.DS_Store export-ignore
 /app/Android export-ignore

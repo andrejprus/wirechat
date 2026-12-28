@@ -16,6 +16,7 @@ final class UserSettings implements TypedColumn
         public bool $read_receipts_enabled = true,
         public bool $groups_can_add_me = true,
         public string $notification_content = 'name_text',
+        public bool $remove_photo_location = true,
     ) {}
 
     /** Without a choice of its own, the older previews switch decides. */
@@ -41,6 +42,7 @@ final class UserSettings implements TypedColumn
             groups_can_add_me: (bool) ($data['groups_can_add_me'] ?? true),
             notification_content: (NotificationContent::tryFrom(is_string($data['notification_content'] ?? null) ? $data['notification_content'] : '')
                 ?? NotificationContent::NAME_AND_TEXT)->value,
+            remove_photo_location: (bool) ($data['remove_photo_location'] ?? true),
         );
     }
 
@@ -58,6 +60,7 @@ final class UserSettings implements TypedColumn
             'read_receipts_enabled' => $this->read_receipts_enabled,
             'groups_can_add_me' => $this->groups_can_add_me,
             'notification_content' => $this->notification_content,
+            'remove_photo_location' => $this->remove_photo_location,
         ];
     }
 

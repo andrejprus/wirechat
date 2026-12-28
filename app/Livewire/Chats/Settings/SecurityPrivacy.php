@@ -25,6 +25,9 @@ class SecurityPrivacy extends SettingsPage
     public bool $readReceipts = true;
 
     #[Locked]
+    public bool $removePhotoLocation = true;
+
+    #[Locked]
     public string $lastSeenVisibility = 'everybody';
 
     /** Text to look for when adding an exception; the browser may send anything. */
@@ -42,7 +45,7 @@ class SecurityPrivacy extends SettingsPage
     protected function toastsWhenBusy(string $methodName): bool
     {
         return in_array($methodName, [
-            'toggleGroupsCanAddMe', 'toggleReadReceipts',
+            'toggleGroupsCanAddMe', 'toggleReadReceipts', 'toggleRemovePhotoLocation',
             'setLastSeenVisibility', 'addLastSeenException', 'removeLastSeenException',
             'setPrivacyAudience', 'addPrivacyException', 'removePrivacyException',
         ], true);
@@ -142,6 +145,7 @@ class SecurityPrivacy extends SettingsPage
     {
         $this->groupsCanAddMe = $settings->groups_can_add_me;
         $this->readReceipts = $settings->read_receipts_enabled;
+        $this->removePhotoLocation = $settings->remove_photo_location;
     }
 
     public function toggleGroupsCanAddMe(): void
@@ -155,6 +159,15 @@ class SecurityPrivacy extends SettingsPage
     {
         $this->showSettings(app(WirechatSettingsManager::class)->updateFor($this->settingsOwner(), [
             UserSetting::READ_RECEIPTS->value => ! $this->readReceipts,
+        ]));
+    }
+
+    public function toggleRemovePhotoLocation(): void
+    {
+        abort_unless($this->panel()->hasPhotoLocationSetting(), 403);
+
+        $this->showSettings(app(WirechatSettingsManager::class)->updateFor($this->settingsOwner(), [
+            UserSetting::REMOVE_PHOTO_LOCATION->value => ! $this->removePhotoLocation,
         ]));
     }
 
@@ -176,6 +189,7 @@ class SecurityPrivacy extends SettingsPage
     protected function wirechatViewData(array $data): array
     {
         return [
+            'hasPhotoLocationSetting' => $this->panel()->hasPhotoLocationSetting(),
             'appName' => config('app.name', __('wirechat::chat.labels.this_app')),
             ...$this->window()->viewData($this->lastSeenVisibility, $this->lastSeenSearch, $this->privacyList, $this->privacySearch),
         ];

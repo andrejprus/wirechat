@@ -13,7 +13,8 @@ use Wirechat\Wirechat\Support\Thumbnails;
 /**
  * Moves message files, their resized copies and leftovers that no record points
  * to from the public disk to wirechat.storage.private_disk. Paths stay the same,
- * so no row is written and no signature changes. Group photos stay. Safe to run again.
+ * so no row is written and no signature changes. Group photos stay unless
+ * wirechat.storage.protect_group_photos is on. Safe to run again.
  */
 class PrivatizeAttachments extends Command
 {
@@ -99,7 +100,7 @@ class PrivatizeAttachments extends Command
             }
         }
 
-        $this->line(($dryRun ? 'Dry run. ' : '').'Files of messages and leftovers ('.$leftovers.' without a record):');
+        $this->line(($dryRun ? 'Dry run. ' : '').'Files to keep private and leftovers ('.$leftovers.' without a record):');
 
         foreach ($counts as $label => $count) {
             $this->line("  {$label}: {$count}");
@@ -128,7 +129,7 @@ class PrivatizeAttachments extends Command
         foreach ($attachments->getConnection()->table($attachments->getTable())->select('id', 'attachable_type', 'file_path')->lazyById(500) as $row) {
             $path = (string) $row->file_path;
 
-            if ($row->attachable_type !== $message) {
+            if ($row->attachable_type !== $message && ! Wirechat::storage()->protectsGroupPhotos()) {
                 foreach ([$path, ...$variants($path)] as $public) {
                     $kept[$public] = true;
                 }

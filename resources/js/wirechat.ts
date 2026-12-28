@@ -16,6 +16,7 @@ import { wirechatCopy } from './wirechat/copy';
 import { wirechatDeleteMessage } from './wirechat/delete-message';
 import { ChatDrawer, ChatListDrawer, WirechatModal } from './wirechat/dialog';
 import { wirechatDropGuard, wirechatDropZone } from './wirechat/drop-zone';
+import { renewExpiredLinks } from './wirechat/expired-links';
 import { wirechatToast, wirechatTooltip } from './wirechat/feedback';
 import { wirechatGroupField, wirechatJoinRequests, wirechatMemberLimit, wirechatMemberRow, wirechatMembers, wirechatPreset } from './wirechat/groups';
 import { wirechatHistory } from './wirechat/history';
@@ -55,6 +56,7 @@ settleNavigatedPages();
 smoothMouseWheel();
 showFailedRequests();
 showPendingSkeletons();
+renewExpiredLinks();
 
 register({
     wirechatAccess,

@@ -8,7 +8,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Wirechat\Wirechat\Facades\Wirechat;
 
 /**
- * The application must never offer a passwordless sign-in (Testbench ships one under
+ * The application must never offer a passwordless sign-in (such as one under
  * /_workbench), and its home page is the chat list.
  */
 class BlockPasswordlessSignIn

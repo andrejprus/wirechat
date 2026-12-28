@@ -4,6 +4,7 @@ namespace Wirechat\Wirechat\Services;
 
 use BackedEnum;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\URL;
 use Wirechat\Wirechat\Enums\StorageVisibility;
 
 class StorageService
@@ -36,6 +37,46 @@ class StorageService
         return self::privateDisk() ?? self::disk();
     }
 
+    /** Whether group photos are private too: wirechat.storage.protect_group_photos with a private disk. */
+    public static function protectsGroupPhotos(): bool
+    {
+        return self::privateDisk() !== null
+            && filter_var(config('wirechat.storage.protect_group_photos', false), FILTER_VALIDATE_BOOL);
+    }
+
+    /** Where a new group photo is stored. */
+    public static function groupPhotoDisk(): string
+    {
+        return self::protectsGroupPhotos() ? self::messageDisk() : self::disk();
+    }
+
+    /** How long a link to a file works, or null when links to message files do not expire. */
+    public static function linkMinutes(): ?int
+    {
+        $minutes = (int) config('wirechat.storage.link_minutes');
+
+        return $minutes > 0 ? $minutes : null;
+    }
+
+    /**
+     * The address of a file route. With a lifetime it is signed and stops working
+     * after one to two lifetimes: the expiry is rounded, so that the address, and
+     * with it the browser's copy, stays the same from one render to the next.
+     *
+     * @param  array<string, mixed>  $parameters
+     */
+    public static function fileRoute(string $name, array $parameters, ?int $minutes): string
+    {
+        if ($minutes === null) {
+            return route($name, $parameters);
+        }
+
+        $window = $minutes * 60;
+        $expires = now()->setTimestamp((intdiv(now()->getTimestamp(), $window) + 2) * $window);
+
+        return url(URL::temporarySignedRoute($name, $expires, $parameters, absolute: false));
+    }
+
     /** @return list<string> every disk that may hold an attachment */
     public static function disks(): array
     {
@@ -43,8 +84,8 @@ class StorageService
     }
 
     /**
-     * The disk that holds a stored file: group photos and files not moved yet
-     * are on the public one.
+     * The disk that holds a stored file: files not moved yet, and group photos
+     * that are not protected, are on the public one.
      */
     public static function diskOf(string $path): string
     {

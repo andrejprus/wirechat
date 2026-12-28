@@ -1,7 +1,8 @@
 <?php
 
 /*
- * Keys kept outside the project (see README, "Data protection"). Application only.
+ * Keys in files of their own (see README, "Data protection"). Application only.
+ * A relative path starts at the project root and keeps working when the folder moves.
  */
 return [
 
