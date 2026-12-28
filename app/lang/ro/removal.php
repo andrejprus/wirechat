@@ -31,6 +31,7 @@ return [
     'due' => 'de răspuns până la :date',
     'ask_deletion' => 'Cere ștergerea contului meu',
     'ask_deletion_help' => 'Un administrator va răspunde în 30 de zile.',
+    'search_deletion' => 'Șterge contul',
     'confirm_request' => 'Trimiți o cerere de ștergere a contului tău?',
     'mail' => [
         'subject' => 'Despre contul tău',

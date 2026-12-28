@@ -31,6 +31,7 @@ return [
     'due' => 'atsakyti iki :date',
     'ask_deletion' => 'Prašyti ištrinti mano paskyrą',
     'ask_deletion_help' => 'Administratorius atsakys per 30 dienų.',
+    'search_deletion' => 'Ištrinti paskyrą',
     'confirm_request' => 'Siųsti prašymą ištrinti jūsų paskyrą?',
     'mail' => [
         'subject' => 'Dėl jūsų paskyros',

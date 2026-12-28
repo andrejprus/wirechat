@@ -1676,8 +1676,8 @@ $online: #22c55e;
     animation: wc-typing-dots 1.2s ease-in-out infinite;
 }
 
-/* The chat header. Without a second line the name has both, centred on the photo;
-   with one it keeps to a single line, so the header never changes its height. */
+/* The chat header. The name takes up to two lines, with the status line under it
+   when there is something to say; without one the name is centred on the photo. */
 [data-wc-header-info] {
     .wc-status-line {
         display: flex;
@@ -1693,11 +1693,6 @@ $online: #22c55e;
         > .wc-member-count {
             @apply shrink-0 max-w-full truncate;
         }
-    }
-
-    .wc-chat-name:has(+ .wc-status-line > :is(.wc-member-count, .wc-typing:not([hidden]), .wc-status:not(:empty))) {
-        -webkit-line-clamp: 1;
-        @apply leading-5;
     }
 }
 

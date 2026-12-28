@@ -5,6 +5,7 @@ namespace Wirechat\Wirechat\Livewire\Modals\Concerns;
 use Illuminate\Support\Str;
 use Livewire\Attributes\Locked;
 use ReflectionClass;
+use ReflectionMethod;
 use ReflectionNamedType;
 use ReflectionProperty;
 use Wirechat\Wirechat\Livewire\Chat\Forward;
@@ -18,6 +19,7 @@ use Wirechat\Wirechat\Livewire\Concerns\ResolvesComponentArguments;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\PanelRegistry;
 use Wirechat\Wirechat\Support\Access;
+use Wirechat\Wirechat\Support\PackageLineage;
 use Wirechat\Wirechat\Support\PanelContext;
 
 trait ManagesDialogStack
@@ -75,9 +77,10 @@ trait ManagesDialogStack
         }
 
         $class = $this->resolveComponentClass($component);
-        $builtIn = str_starts_with($class, 'Wirechat\\Wirechat\\Livewire\\');
-        if ($builtIn) {
-            $arguments = $this->dialogArguments($class, $arguments);
+        // A host subclass of a package dialog inherits its state, so its checks too.
+        $package = PackageLineage::component($class);
+        if ($package !== null) {
+            $arguments = $this->dialogArguments($class, $package, $arguments);
         }
 
         $owner = $modalAttributes['widgetId'] ?? null;
@@ -91,7 +94,7 @@ trait ManagesDialogStack
             'modalAttributes' => array_merge($class::modalAttributes(), $modalAttributes),
         ];
 
-        if ($builtIn || is_subclass_of($class, SettingsPage::class)) {
+        if ($package !== null || is_subclass_of($class, SettingsPage::class)) {
             $entry += $this->authorizedDialog($arguments, $this->mountedDialogs[$id] ?? null, $class);
         } else {
             $entry['arguments'] = $this->bindDialogArguments($class, $arguments);
@@ -151,26 +154,34 @@ trait ManagesDialogStack
     /**
      * Livewire assigns matching parameters before mount, including #[Locked]
      * properties. Only the package's public dialog inputs may seed that state.
-     * Host dialogs keep their own mount parameters and validation.
+     * Host dialogs keep their own mount parameters and validation. A subclass of
+     * a package dialog is held to that dialog's locks, and to its required
+     * arguments while it inherits the package's mount().
+     *
+     * @param  class-string  $class  the dialog to open
+     * @param  class-string  $package  the package dialog it is or extends
      */
-    private function dialogArguments(string $class, array $arguments): array
+    private function dialogArguments(string $class, string $package, array $arguments): array
     {
         $allowed = ['panel', 'widget'];
-        if ($class === Lobby::class) {
+        $required = ! method_exists($class, 'mount')
+            || PackageLineage::owns((new ReflectionMethod($class, 'mount'))->getDeclaringClass()->getName());
+
+        if (is_a($package, Lobby::class, true)) {
             $allowed[] = 'token';
-            abort_unless(is_string($arguments['token'] ?? null) && filled($arguments['token']), 422, __('wirechat::errors.action_incomplete'));
-        } elseif (property_exists($class, 'conversation')) {
+            abort_if($required && ! (is_string($arguments['token'] ?? null) && filled($arguments['token'])), 422, __('wirechat::errors.action_incomplete'));
+        } elseif (property_exists($package, 'conversation')) {
             $allowed[] = 'conversation';
-            abort_unless(filled($arguments['conversation'] ?? null), 422, __('wirechat::errors.action_incomplete'));
+            abort_if($required && blank($arguments['conversation'] ?? null), 422, __('wirechat::errors.action_incomplete'));
         }
-        if (in_array($class, [Show::class, Send::class], true)) {
+        if (is_a($package, Show::class, true) || is_a($package, Send::class, true)) {
             $allowed[] = 'invite';
-            abort_unless(filled($arguments['invite'] ?? null), 422, __('wirechat::errors.action_incomplete'));
+            abort_if($required && blank($arguments['invite'] ?? null), 422, __('wirechat::errors.action_incomplete'));
         }
 
-        if ($class === Forward::class) {
+        if (is_a($package, Forward::class, true)) {
             $allowed[] = 'messages';
-            abort_unless(is_array($arguments['messages'] ?? null) && $arguments['messages'] !== [], 422, __('wirechat::errors.action_incomplete'));
+            abort_if($required && ! (is_array($arguments['messages'] ?? null) && $arguments['messages'] !== []), 422, __('wirechat::errors.action_incomplete'));
         }
 
         foreach ($arguments as $key => $value) {
@@ -189,7 +200,8 @@ trait ManagesDialogStack
             }
 
             $property = new ReflectionProperty($class, $name);
-            if (! in_array($name, $allowed, true) && $property->getAttributes(Locked::class)) {
+            if (! in_array($name, $allowed, true) && property_exists($package, $name)
+                && (new ReflectionProperty($package, $name))->getAttributes(Locked::class)) {
                 unset($arguments[$key]);
 
                 continue;

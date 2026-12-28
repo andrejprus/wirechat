@@ -31,6 +31,7 @@ return [
     'due' => ':date까지 답변',
     'ask_deletion' => '내 계정 삭제 요청',
     'ask_deletion_help' => '관리자가 30일 이내에 답변합니다.',
+    'search_deletion' => '계정 탈퇴',
     'confirm_request' => '계정 삭제 요청을 보내시겠습니까?',
     'mail' => [
         'subject' => '계정 안내',

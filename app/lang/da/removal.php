@@ -31,6 +31,7 @@ return [
     'due' => 'besvares senest :date',
     'ask_deletion' => 'Anmod om sletning af min konto',
     'ask_deletion_help' => 'En administrator svarer inden for 30 dage.',
+    'search_deletion' => 'Slet konto',
     'confirm_request' => 'Vil du sende en anmodning om at få din konto slettet?',
     'mail' => [
         'subject' => 'Om din konto',

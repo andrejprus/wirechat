@@ -122,11 +122,11 @@ trait HasPanel
     }
 
     /**
-     * Initialize the panel manually (can be called anywhere).
+     * Initialize the panel manually. Protected: the browser never chooses a panel.
      *
      * @throws NoPanelProvidedException
      */
-    public function initializePanel(Panel|string|null $panelId = null): void
+    protected function initializePanel(Panel|string|null $panelId = null): void
     {
         if ($panelId instanceof Panel) {
             $id = $panelId->getId();
@@ -136,7 +136,7 @@ trait HasPanel
             $id = Wirechat::getDefaultPanel()?->getId();
         }
 
-        // This method can be called from the browser like any public method.
+        // A request after mount cannot move the component to another panel.
         abort_if($this->wirechatPanelHydrated && $this->panel !== $id, 403);
 
         if (! $id || ! ($panel = Wirechat::getPanel($id))) {

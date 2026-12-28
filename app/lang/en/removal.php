@@ -31,6 +31,7 @@ return [
     'due' => 'answer by :date',
     'ask_deletion' => 'Ask to delete my account',
     'ask_deletion_help' => 'An administrator will answer within 30 days.',
+    'search_deletion' => 'Delete account',
     'confirm_request' => 'Send a request to delete your account?',
     'mail' => [
         'subject' => 'About your account',

@@ -31,6 +31,7 @@ return [
     'due' => '请于 :date 前答复',
     'ask_deletion' => '申请删除我的账号',
     'ask_deletion_help' => '管理员将在 30 天内答复。',
+    'search_deletion' => '删除账号',
     'confirm_request' => '要提交删除账号的申请吗？',
     'mail' => [
         'subject' => '关于您的账号',

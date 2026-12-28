@@ -31,6 +31,7 @@ return [
     'due' => ':date tarihine kadar yanıtlayın',
     'ask_deletion' => 'Hesabımın silinmesini iste',
     'ask_deletion_help' => 'Bir yönetici 30 gün içinde yanıt verecek.',
+    'search_deletion' => 'Hesabı sil',
     'confirm_request' => 'Hesabınızı silmek için talep göndermek istiyor musunuz?',
     'mail' => [
         'subject' => 'Hesabınız hakkında',

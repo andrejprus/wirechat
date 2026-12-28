@@ -31,6 +31,7 @@ return [
     'due' => 'responder antes del :date',
     'ask_deletion' => 'Solicitar la eliminación de mi cuenta',
     'ask_deletion_help' => 'Un administrador responderá en un plazo de 30 días.',
+    'search_deletion' => 'Eliminar cuenta',
     'confirm_request' => '¿Enviar una solicitud para eliminar tu cuenta?',
     'mail' => [
         'subject' => 'Sobre tu cuenta',

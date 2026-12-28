@@ -5,7 +5,7 @@
             <span class="wc-typing" data-wc-typing="{{ $conversation->getKey() }}" data-wc-group="{{ $conversation->isGroup() ? 1 : 0 }}" wire:ignore hidden></span>
         @endif
         @if ($conversation->isGroup())
-            <span class="wc-member-count">{{ trans_choice('wirechat::presence.group.members', $memberCount, ['count' => $memberCount]) }}</span>
+            <span class="wc-member-count" x-data="wirechatMemberCount(@js((string) $conversation->getKey()))" x-on:wc-member-count.window="update($event.detail)">{{ $memberCount }}</span>
         @endif
         @if ($this->panel()->hasPresence())
             <span @class(['wc-status', 'wc-status-person' => ! $conversation->isGroup()]) data-wc-status="{{ $conversation->getKey() }}" wire:ignore></span>

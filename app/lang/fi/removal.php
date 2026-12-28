@@ -31,6 +31,7 @@ return [
     'due' => 'vastattava viimeistään :date',
     'ask_deletion' => 'Pyydä tilini poistamista',
     'ask_deletion_help' => 'Ylläpitäjä vastaa 30 päivän kuluessa.',
+    'search_deletion' => 'Tilin poistaminen',
     'confirm_request' => 'Lähetetäänkö pyyntö tilisi poistamisesta?',
     'mail' => [
         'subject' => 'Tietoa tilistäsi',

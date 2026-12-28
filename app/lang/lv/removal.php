@@ -31,6 +31,7 @@ return [
     'due' => 'atbildēt līdz :date',
     'ask_deletion' => 'Lūgt dzēst manu kontu',
     'ask_deletion_help' => 'Administrators atbildēs 30 dienu laikā.',
+    'search_deletion' => 'Dzēst kontu',
     'confirm_request' => 'Vai nosūtīt pieprasījumu dzēst jūsu kontu?',
     'mail' => [
         'subject' => 'Par jūsu kontu',

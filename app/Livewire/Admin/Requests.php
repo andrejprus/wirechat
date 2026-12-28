@@ -26,9 +26,8 @@ class Requests extends Component
     {
         $administrator = $this->administrator('users.remove');
         abort_unless(in_array($status, ['done', 'rejected'], true), 422);
-        $entry = AccountRequest::query()->scopes(['pending'])->findOrFail($this->recordId($id));
-        $entry->update(['status' => $status, 'handled_by' => $administrator->getKey(), 'handled_at' => now()]);
-        $journal->record($administrator, 'request_answered', User::query()->find($entry->user_id), null, ['request' => $entry->id, 'status' => $status]);
+        $answered = AccountRequest::answerPending($administrator, [$this->recordId($id)], $status, $journal);
+        abort_if($answered === 0, 404);
     }
 
     protected function ability(): string
@@ -79,12 +78,13 @@ class Requests extends Component
         $this->answerAll($ids, 'rejected');
     }
 
-    /** @param list<int|string> $ids */
+    /**
+     * @param  list<int|string>  $ids
+     * @param  'done'|'rejected'  $status
+     */
     private function answerAll(array $ids, string $status): void
     {
-        foreach (AccountRequest::query()->scopes(['pending'])->whereKey($ids)->pluck('id') as $id) {
-            $this->answer($id, $status, app(Journal::class));
-        }
+        AccountRequest::answerPending($this->administrator('users.remove'), $ids, $status, app(Journal::class));
     }
 
     /** @return Builder<AccountRequest> */
@@ -96,7 +96,7 @@ class Requests extends Component
             ->when($needle !== '', static fn (Builder $all) => $all->whereIn('user_id', User::query()->where(static function (Builder $match) use ($needle): void {
                 $match->scopes(['nameOrEmailContains' => [$needle]]);
             })->select('id')))
-            ->orderByRaw("status = 'new' desc");
+            ->scopes(['pendingFirst']);
 
         return $this->sorting() === 'oldest' ? $query->oldest('id') : $query->latest('id');
     }

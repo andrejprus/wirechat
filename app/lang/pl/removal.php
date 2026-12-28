@@ -31,6 +31,7 @@ return [
     'due' => 'odpowiedz do :date',
     'ask_deletion' => 'Poproś o usunięcie mojego konta',
     'ask_deletion_help' => 'Administrator odpowie w ciągu 30 dni.',
+    'search_deletion' => 'Usunięcie konta',
     'confirm_request' => 'Czy wysłać wniosek o usunięcie Twojego konta?',
     'mail' => [
         'subject' => 'Informacja o Twoim koncie',

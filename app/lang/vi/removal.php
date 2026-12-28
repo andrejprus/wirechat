@@ -31,6 +31,7 @@ return [
     'due' => 'trả lời trước :date',
     'ask_deletion' => 'Yêu cầu xóa tài khoản của tôi',
     'ask_deletion_help' => 'Quản trị viên sẽ trả lời trong vòng 30 ngày.',
+    'search_deletion' => 'Xóa tài khoản',
     'confirm_request' => 'Gửi yêu cầu xóa tài khoản của bạn?',
     'mail' => [
         'subject' => 'Về tài khoản của bạn',

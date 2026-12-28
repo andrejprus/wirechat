@@ -31,6 +31,7 @@ return [
     'due' => 'odpovedať do :date',
     'ask_deletion' => 'Požiadať o odstránenie účtu',
     'ask_deletion_help' => 'Správca odpovie do 30 dní.',
+    'search_deletion' => 'Vymazať účet',
     'confirm_request' => 'Odoslať žiadosť o odstránenie vášho účtu?',
     'mail' => [
         'subject' => 'O vašom účte',

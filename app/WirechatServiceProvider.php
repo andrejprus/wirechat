@@ -121,6 +121,8 @@ use Wirechat\Wirechat\View\Composers\SharedMediaData;
 use Wirechat\Wirechat\View\Composers\UploadEdit;
 use Wirechat\Wirechat\View\Composers\VideoPlayer;
 
+use function Livewire\before;
+
 class WirechatServiceProvider extends ServiceProvider
 {
     public function boot(): void
@@ -397,7 +399,9 @@ class WirechatServiceProvider extends ServiceProvider
         $router->aliasMiddleware('wirechat.panelAccess', EnsureWirechatPanelAccess::class);
 
         Livewire::addPersistentMiddleware([SetCurrentPanel::class, PersistPanelMiddleware::class]);
-        Livewire::listen('call', new Support\RefusesUnbindableArguments);
+        $arguments = new Support\RefusesUnbindableArguments;
+        Livewire::listen('call', $arguments);
+        before('call', $arguments->event(...));
         Livewire::listen('update', new Support\RefusesUnreachableKeys);
     }
 

@@ -31,6 +31,7 @@ return [
     'due' => 'jawab sebelum :date',
     'ask_deletion' => 'Minta penghapusan akun saya',
     'ask_deletion_help' => 'Administrator akan menjawab dalam 30 hari.',
+    'search_deletion' => 'Penghapusan akun',
     'confirm_request' => 'Kirim permintaan untuk menghapus akun Anda?',
     'mail' => [
         'subject' => 'Tentang akun Anda',

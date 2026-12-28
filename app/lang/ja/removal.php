@@ -31,6 +31,7 @@ return [
     'due' => ':date までに回答',
     'ask_deletion' => 'アカウントの削除を依頼',
     'ask_deletion_help' => '管理者が30日以内に回答します。',
+    'search_deletion' => 'アカウント削除',
     'confirm_request' => 'アカウントの削除を申請しますか？',
     'mail' => [
         'subject' => 'アカウントについてのお知らせ',

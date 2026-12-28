@@ -43,8 +43,8 @@
                             <x-wirechat::avatar disappearing="{{ $conversation->hasDisappearingTurnedOn() }}"
                                 :group="true" :src="$group?->coverImageUrl('small', $this->panel()) "
                                 class="h-8 w-8 lg:w-10 lg:h-10 " />
-                            <span class="flex min-h-9 min-w-0 flex-1 flex-col justify-center text-start">
-                                <span class="wc-chat-name line-clamp-2 w-full wrap-anywhere text-[15px] leading-4.5 font-semibold text-zinc-900 dark:text-white">
+                            <span class="flex min-h-13 -my-2 min-w-0 flex-1 flex-col justify-center text-start">
+                                <span class="line-clamp-2 w-full wrap-anywhere text-[15px] leading-4.5 font-semibold text-zinc-900 dark:text-white">
                                     {{ $group?->name }}
                                     @if ($group?->meta['verified'] ?? false)
                                         <x-wirechat::glyph name="shield" bare class="inline size-4 text-primary-600 dark:text-primary-400" />
@@ -62,7 +62,7 @@
                             <x-wirechat::avatar disappearing="{{ $conversation->hasDisappearingTurnedOn() }}"
                                 :group="false" :src="$receiver?->wirechat_avatar_url ?? null"
                                 class="h-8 w-8 lg:w-10 lg:h-10 " />
-                            <span class="wc-chat-name line-clamp-2 min-w-0 flex-1 wrap-anywhere text-[15px] leading-4.5 font-semibold text-zinc-900 dark:text-white">
+                            <span class="line-clamp-2 min-w-0 flex-1 wrap-anywhere text-[15px] leading-4.5 font-semibold text-zinc-900 dark:text-white">
                                 @include('wirechat::livewire.chat.partials.receiver-name')
                             </span>
                         </div>
@@ -80,8 +80,8 @@
                                         <span class="wc-online-dot" data-wc-online="{{ $conversation->getKey() }}" wire:ignore hidden></span>
                                     @endif
                                 </span>
-                                <span class="flex min-h-9 min-w-0 flex-1 flex-col justify-center text-start">
-                                    <span class="wc-chat-name line-clamp-2 w-full wrap-anywhere text-[15px] leading-4.5 font-semibold text-zinc-900 dark:text-white">
+                                <span class="flex min-h-13 -my-2 min-w-0 flex-1 flex-col justify-center text-start">
+                                    <span class="line-clamp-2 w-full wrap-anywhere text-[15px] leading-4.5 font-semibold text-zinc-900 dark:text-white">
                                         @include('wirechat::livewire.chat.partials.receiver-name')
                                     </span>
                                     @include('wirechat::livewire.chat.partials.status')

@@ -33,6 +33,7 @@ use Wirechat\Wirechat\Helpers\MorphClassResolver;
 use Wirechat\Wirechat\Jobs\NotifyParticipants;
 use Wirechat\Wirechat\Livewire\Attributes\FlatInput;
 use Wirechat\Wirechat\Livewire\Chats\Chats;
+use Wirechat\Wirechat\Livewire\Concerns\AnnouncesMemberCount;
 use Wirechat\Wirechat\Livewire\Concerns\ChecksUploadProperties;
 use Wirechat\Wirechat\Livewire\Concerns\ComposesReplies;
 use Wirechat\Wirechat\Livewire\Concerns\ComposesUploads;
@@ -83,6 +84,7 @@ use Wirechat\Wirechat\View\Composers\ComponentViewData;
 #[On('refresh')]
 class Chat extends Component
 {
+    use AnnouncesMemberCount;
     use ChecksUploadProperties;
     use ComposesReplies;
     use ComposesUploads;
@@ -275,9 +277,6 @@ class Chat extends Component
 
     #[FlatInput]
     public string $editBody = '';
-
-    /** Current members of an open group, counted once per render. */
-    protected ?int $memberCount = null;
 
     /**
      * The listeners that depend on the panel's settings. The others are
@@ -2200,7 +2199,8 @@ class Chat extends Component
             'hasEmojiPicker' => $this->panel()->hasEmojiPicker(),
             'historyWindowLimit' => $this->windowLimit(),
             'historyRowVersions' => $this->historyRowVersions,
-            'memberCount' => $this->memberCount,
+            // Only a current member is told how many there are.
+            'memberCount' => $this->conversation->isGroup() && $this->authParticipant ? $this->memberCountText($this->conversation) : null,
             'focusMessageEditor' => $this->focusMessageEditor,
             'incomingMessageId' => $this->incomingMessageId !== null && $this->flattenLoadedMessages()->contains('id', $this->incomingMessageId)
                 ? $this->incomingMessageId
@@ -2248,6 +2248,10 @@ class Chat extends Component
             return;
         }
 
+        if (in_array('members', $scopes, true) && $this->conversation->isGroup() && $this->authParticipant) {
+            $this->announceMemberCount($this->conversation);
+        }
+
         if (in_array('join-requests', $scopes, true)) {
             $this->announceJoinRequests();
         }
@@ -2276,8 +2280,6 @@ class Chat extends Component
             $this->receiver->wirechat_name ?? null,
             $this->receiver->wirechat_avatar_url ?? null,
             $group?->getAttributes(),
-            // Also read by the header, which shows it.
-            $this->memberCount = $group && $this->authParticipant ? $this->conversation->participants()->count() : null,
             // Not its address, which may carry an expiry.
             $group?->cover?->file_path,
             $this->authParticipant?->role,

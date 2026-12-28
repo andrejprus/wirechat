@@ -31,6 +31,7 @@ return [
     'due' => 'válaszhatáridő: :date',
     'ask_deletion' => 'Fiókom törlésének kérése',
     'ask_deletion_help' => 'Egy adminisztrátor 30 napon belül válaszol.',
+    'search_deletion' => 'Fiók törlése',
     'confirm_request' => 'Elküldöd a fiókod törlésére vonatkozó kérelmet?',
     'mail' => [
         'subject' => 'A fiókodról',

@@ -31,6 +31,7 @@ return [
     'due' => 'Antwort bis :date',
     'ask_deletion' => 'Löschung meines Kontos beantragen',
     'ask_deletion_help' => 'Ein Administrator antwortet innerhalb von 30 Tagen.',
+    'search_deletion' => 'Konto löschen',
     'confirm_request' => 'Antrag auf Löschung deines Kontos senden?',
     'mail' => [
         'subject' => 'Zu Ihrem Konto',

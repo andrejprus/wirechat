@@ -256,7 +256,12 @@ class Undo
     {
         $request = AccountRequest::query()->where('status', $entry->after['status'] ?? '')->find($entry->after['request'] ?? 0);
 
-        return $request !== null && $request->update(['status' => 'new', 'handled_by' => null, 'handled_at' => null]);
+        // A later submission must not leave the owner with two open requests.
+        if ($request === null || AccountRequest::query()->where('user_id', $request->user_id)->scopes(['pending'])->exists()) {
+            return false;
+        }
+
+        return $request->update(['status' => 'new', 'handled_by' => null, 'handled_at' => null]);
     }
 
     private function subject(JournalEntry $entry): ?Model

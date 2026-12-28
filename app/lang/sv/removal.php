@@ -31,6 +31,7 @@ return [
     'due' => 'svara senast :date',
     'ask_deletion' => 'Begär att mitt konto tas bort',
     'ask_deletion_help' => 'En administratör svarar inom 30 dagar.',
+    'search_deletion' => 'Radera konto',
     'confirm_request' => 'Vill du skicka en begäran om att ta bort ditt konto?',
     'mail' => [
         'subject' => 'Om ditt konto',

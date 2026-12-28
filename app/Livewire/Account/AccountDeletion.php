@@ -30,21 +30,32 @@ class AccountDeletion extends Component
 
     public function render(): View
     {
-        $user = $this->account();
-        // An open request stays visible even if earlier decisions fill the history.
-        $requests = AccountRequest::query()->where('user_id', $user->getKey())
-            ->orderByRaw("status = 'new' desc")->latest('id')->limit(10)->get();
-        $date = $requests->isEmpty() ? null : ViewerZone::dates(ViewerZone::of($user), 'LL');
+        $requests = $this->history($this->account());
 
         return view('app::settings.account-deletion', [
-            'pending' => $requests->first()?->status === 'new',
-            'requests' => $requests->map(static fn (AccountRequest $entry): array => [
-                'id' => $entry->id,
-                'status' => $entry->status,
-                'sent' => $date($entry->created_at),
-                'due' => $entry->status === 'new' ? $date($entry->due_at) : null,
-            ]),
+            'pending' => ($requests[0]['status'] ?? null) === 'new',
+            'requests' => $requests,
         ]);
+    }
+
+    /** @return list<array{id: int, status: string, sent: ?string, due: ?string}> */
+    private function history(User $user): array
+    {
+        // Keep the open request visible even if earlier decisions fill the history.
+        $requests = AccountRequest::query()->where('user_id', $user->getKey())
+            ->scopes(['pendingFirst'])->latest('id')->limit(10)->get(['id', 'status', 'created_at', 'due_at']);
+        if ($requests->isEmpty()) {
+            return [];
+        }
+
+        $date = ViewerZone::dates(ViewerZone::of($user), 'LL');
+
+        return $requests->map(static fn (AccountRequest $entry): array => [
+            'id' => $entry->id,
+            'status' => $entry->status,
+            'sent' => $date($entry->created_at),
+            'due' => $entry->status === 'new' ? $date($entry->due_at) : null,
+        ])->all();
     }
 
     private function account(): User

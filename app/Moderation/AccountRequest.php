@@ -60,6 +60,42 @@ class AccountRequest extends Model
         });
     }
 
+    /**
+     * Decide only requests that are still open. A competing decision and its
+     * journal entry must never get out of step, including during bulk review.
+     *
+     * @param  list<int|string>  $ids
+     * @param  'done'|'rejected'  $status
+     */
+    public static function answerPending(User $administrator, array $ids, string $status, Journal $journal): int
+    {
+        return DB::transaction(static function () use ($administrator, $ids, $status, $journal): int {
+            $pending = self::query()->scopes(['pending'])->whereKey($ids);
+            $requests = (clone $pending)->get(['id', 'user_id']);
+            if ($requests->isEmpty()) {
+                return 0;
+            }
+
+            $owners = User::query()->whereKey($requests->pluck('user_id')->all())->get(['id', 'name', 'email'])->keyBy('id');
+            $pending->update(['status' => $status, 'handled_by' => $administrator->getKey(), 'handled_at' => now()]);
+
+            foreach ($requests as $request) {
+                $journal->record($administrator, 'request_answered', $owners->get($request->user_id), null, [
+                    'request' => $request->id,
+                    'status' => $status,
+                ]);
+            }
+
+            return $requests->count();
+        });
+    }
+
+    /** @param Builder<AccountRequest> $query */
+    public function scopePendingFirst(Builder $query): void
+    {
+        $query->orderByRaw("status = 'new' desc");
+    }
+
     /** @param Builder<AccountRequest> $query */
     public function scopePending(Builder $query): void
     {

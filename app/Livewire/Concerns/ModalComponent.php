@@ -105,6 +105,8 @@ abstract class ModalComponent extends Component implements JsonSerializable
 
     private function emitModalEvents(array $events): void
     {
+        $dispatches = [];
+
         foreach ($events as $component => $event) {
             $params = [];
             if (is_array($event)) {
@@ -114,11 +116,29 @@ abstract class ModalComponent extends Component implements JsonSerializable
 
             abort_unless(is_string($event) && $event !== '', 422);
 
+            $params = is_array($params) ? $params : iterator_to_array($params);
+            $this->refuseUnspreadableParams($params);
+            $dispatches[] = [$component, $event, $params];
+        }
+
+        // Checked as a whole, so a bad entry sends nothing.
+        foreach ($dispatches as [$component, $event, $params]) {
             if (is_numeric($component)) {
                 $this->dispatch($event, ...$params);
             } else {
                 $this->dispatch($event, ...$params)->to($component);
             }
+        }
+    }
+
+    /** dispatch() cannot take a position after a name, or a second `event`. */
+    private function refuseUnspreadableParams(array $params): void
+    {
+        $named = false;
+
+        foreach (array_keys($params) as $key) {
+            abort_if($key === 'event' || ($named && is_int($key)), 422);
+            $named = $named || is_string($key);
         }
     }
 }

@@ -31,6 +31,7 @@ return [
     'due' => 'beantwoorden vóór :date',
     'ask_deletion' => 'Vragen om mijn account te verwijderen',
     'ask_deletion_help' => 'Een beheerder antwoordt binnen 30 dagen.',
+    'search_deletion' => 'Account wissen',
     'confirm_request' => 'Wil je een verzoek indienen om je account te verwijderen?',
     'mail' => [
         'subject' => 'Over je account',

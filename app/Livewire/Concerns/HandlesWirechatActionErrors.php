@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 use Throwable;
 use Wirechat\Wirechat\Support\Enums\ToastType;
+use Wirechat\Wirechat\Support\PackageLineage;
 
 trait HandlesWirechatActionErrors
 {
@@ -78,6 +79,6 @@ trait HandlesWirechatActionErrors
 
     protected function isWirechatGroupComponent(): bool
     {
-        return str_starts_with(static::class, 'Wirechat\\Wirechat\\Livewire\\Chat\\Group\\');
+        return str_starts_with((string) PackageLineage::component(static::class), 'Wirechat\\Wirechat\\Livewire\\Chat\\Group\\');
     }
 }

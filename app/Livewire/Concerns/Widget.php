@@ -73,6 +73,9 @@ trait Widget
 
     public function navigateToChat(int|string $conversation)
     {
+        // An empty id has no route.
+        abort_if(blank($conversation), 422);
+
         $redirectRoute = $this->panel()?->chatRouteIfRegistered($conversation);
 
         if ($this->usesInternalWirechatNavigation() || $redirectRoute === null) {
