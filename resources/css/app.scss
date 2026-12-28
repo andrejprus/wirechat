@@ -2079,6 +2079,63 @@ header[dusk="header"] {
         transition-timing-function: ease-in;
     }
 }
+/*
+ * Every action shows that it is on its way: Livewire marks the control that sent the request with
+ * "data-loading". A button swaps its content for a spinner without changing size; a row, a link or
+ * a bare button pulses. Both wait a moment, so that a quick answer does not flash.
+ */
+@layer base {
+    :where([data-wc-button]) {
+        position: relative;
+    }
+}
+[data-wc-button]:not([data-wc-button="plain"], [data-wc-button="link"])[data-loading]:not(:has([data-wc-spinner])) {
+    cursor: progress;
+    animation: wc-busy-content 0s linear 200ms forwards;
+}
+[data-wc-button]:not([data-wc-button="plain"], [data-wc-button="link"])[data-loading]:not(:has([data-wc-spinner])) > * {
+    animation: wc-busy-hide 0s linear 200ms forwards;
+}
+[data-wc-button]:not([data-wc-button="plain"], [data-wc-button="link"])[data-loading]:not(:has([data-wc-spinner]))::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    width: 1.125em;
+    height: 1.125em;
+    border: 2px solid currentColor;
+    border-inline-end-color: transparent;
+    border-radius: 50%;
+    -webkit-text-fill-color: currentColor;
+    pointer-events: none;
+    animation: wc-delay-in 0s linear 200ms both, wc-spin 0.8s linear infinite;
+}
+
+:is([data-wc-button="plain"], [data-wc-button="link"], .wc-switch, input[type="checkbox"], input[type="radio"])[data-loading]:not(:has([data-wc-spinner])) {
+    cursor: progress;
+    animation: wc-busy-pulse 0.8s ease-in-out 200ms infinite alternate;
+}
+
+@keyframes wc-busy-content {
+    to {
+        -webkit-text-fill-color: transparent;
+    }
+}
+@keyframes wc-busy-hide {
+    to {
+        visibility: hidden;
+    }
+}
+@keyframes wc-busy-pulse {
+    to {
+        opacity: 0.45;
+    }
+}
+@keyframes wc-spin {
+    to {
+        transform: rotate(1turn);
+    }
+}
 /* The administration's menu is a popover only on narrow screens; wide ones always show it. */
 @media (prefers-reduced-motion: no-preference) and (width < 64rem) {
     .wc-side-menu {

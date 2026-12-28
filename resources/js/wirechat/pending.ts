@@ -26,6 +26,12 @@ const OPENS: Record<string, string> = {
 /** A page that never arrives must not stay covered. */
 const PATIENCE = 20000;
 
+/** Information has a picture above its rows, a form of settings has blocks, the rest is a list. */
+function shapeOf(component: string) {
+    if (/info$/.test(component)) return 'info';
+    return /settings|status|password|rules|age-limit|countries|permissions|links\.(create|show)|report/.test(component) ? 'settings' : 'panel';
+}
+
 function watchDialogs() {
     const livewire = window.Livewire as unknown as { interceptMessage?(callback: Interceptor): void };
     livewire.interceptMessage?.(({ message, onSend, onFinish }) => {
@@ -38,7 +44,7 @@ function watchDialogs() {
                 if (!cover) continue;
                 // Information about a person or group has a picture above its rows.
                 const target = (params?.[1] as { component?: unknown } | undefined)?.component;
-                cover.dataset.shape = /info$/.test(String(target)) ? 'info' : 'panel';
+                cover.dataset.shape = shapeOf(String(target));
                 cover.hidden = false;
                 covers.push(cover);
             }
@@ -80,10 +86,20 @@ function watchNavigation() {
     window.addEventListener('pageshow', uncover);
 }
 
+/** A button whose request is still running takes no second press, from the keyboard either. */
+function ignoreRepeats() {
+    document.addEventListener('click', event => {
+        if (!(event.target as Element | null)?.closest?.('button[data-loading]')) return;
+        event.preventDefault();
+        event.stopImmediatePropagation();
+    }, true);
+}
+
 export function showPendingSkeletons() {
     if (typeof document === 'undefined' || typeof document.addEventListener !== 'function'
         || typeof document.querySelectorAll !== 'function' || typeof window.addEventListener !== 'function') return;
     watchNavigation();
+    ignoreRepeats();
     if (window.Livewire) watchDialogs();
     else document.addEventListener('livewire:init', watchDialogs, { once: true });
 }

@@ -3,7 +3,7 @@
     @if ($announce)
         <span class="sr-only">{{ __('wirechat::chat.accessibility.loading') }}</span>
     @endif
-    <span {{ $attributes->merge(['class' => 'mx-auto w-5 h-5']) }}>
+    <span data-wc-spinner {{ $attributes->merge(['class' => 'mx-auto w-5 h-5']) }}>
         <svg aria-hidden="true" class="size-full text-zinc-200 motion-safe:animate-spin dark:text-zinc-600"
             viewBox="0 0 100 101" fill="var(--wc-brand-primary)" xmlns="http://www.w3.org/2000/svg">
             <path

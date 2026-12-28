@@ -1,6 +1,7 @@
 {{--
     Grey shapes in place of content that is still on its way. Shapes: line, rows,
-    chat, panel, info, grid, table and page. Set announce to false inside a region
+    chat, panel, info, settings, grid,
+    table and page. Set announce to false inside a region
     that already says that it is loading.
 --}}
 @props(['shape' => 'rows', 'count' => 3, 'announce' => true])
@@ -45,6 +46,19 @@
                     <div class="h-10 rounded-lg bg-zinc-200 dark:bg-zinc-800"></div>
                     @for ($i = 0; $i < $count; $i++)
                         <div class="h-16 rounded-xl bg-zinc-200 dark:bg-zinc-800"></div>
+                    @endfor
+                </div>
+                @break
+
+            @case('settings')
+                <div class="flex h-16 items-center gap-3 border-b border-zinc-200 px-4 dark:border-zinc-700">
+                    <div class="size-6 rounded-full bg-zinc-200 dark:bg-zinc-800"></div>
+                    <div class="h-4 w-36 rounded-full bg-zinc-200 dark:bg-zinc-800"></div>
+                </div>
+                <div class="flex flex-col gap-4 p-4">
+                    @for ($i = 0; $i < $count; $i++)
+                        <div class="h-3 w-24 rounded-full bg-zinc-200 dark:bg-zinc-800"></div>
+                        <div class="h-24 rounded-2xl bg-zinc-200 dark:bg-zinc-800"></div>
                     @endfor
                 </div>
                 @break

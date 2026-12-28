@@ -3,8 +3,9 @@
 
 
     <div hidden wire:ignore data-wc-pending="dialog" class="group pointer-events-none absolute inset-0 z-50">
-        <x-wirechat::skeleton-cover shape="panel" class="h-full group-data-[shape=info]:hidden" />
+        <x-wirechat::skeleton-cover shape="panel" class="h-full group-data-[shape=info]:hidden group-data-[shape=settings]:hidden" />
         <x-wirechat::skeleton-cover shape="info" :count="3" class="hidden h-full group-data-[shape=info]:block" />
+        <x-wirechat::skeleton-cover shape="settings" :count="3" class="hidden h-full group-data-[shape=settings]:block" />
     </div>
 
     <div
