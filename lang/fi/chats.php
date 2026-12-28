@@ -144,16 +144,6 @@ return [
                     ],
                 ],
             ],
-            'photos' => [
-                'heading' => 'Kuvat',
-                'refused' => 'Sijaintia ei voitu poistaa tästä kuvasta, joten sitä ei lähetetty.',
-                'options' => [
-                    'location' => [
-                        'label' => 'Poista sijainti kuvista',
-                        'description' => 'Kun tämä on päällä, kuvauspaikka ja kameran tiedot poistetaan ennen lähettämistä. Kun se on pois päältä, kuvasi lähetetään sellaisinaan, pienentämättä ja kuvauspaikan kanssa.',
-                    ],
-                ],
-            ],
             'read_receipts' => [
                 'heading' => 'Lukukuittaukset',
                 'options' => [

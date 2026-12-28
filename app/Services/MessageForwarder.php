@@ -5,6 +5,7 @@ namespace Wirechat\Wirechat\Services;
 use Illuminate\Contracts\Filesystem\Filesystem;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Storage;
@@ -28,6 +29,7 @@ use Wirechat\Wirechat\Support\AttachmentMeta;
 use Wirechat\Wirechat\Support\MediaOptimizer;
 use Wirechat\Wirechat\Support\MessageDelivery;
 use Wirechat\Wirechat\Support\MessageSignatures;
+use Wirechat\Wirechat\Support\VideoMetadata;
 
 /**
  * Sends copies of messages a person can see to chats that person may write to.
@@ -238,7 +240,7 @@ class MessageForwarder
             $files = [];
             foreach ($sources as $source) {
                 if ($source->isAttachment()) {
-                    $files[$source->getKey()] = $this->copyFile($disk, $source, $paths, $panel);
+                    $files[$source->getKey()] = $this->copyFile($disk, $source, $paths);
                 }
             }
 
@@ -346,7 +348,7 @@ class MessageForwarder
      * @param  list<string>  $paths
      * @return array<string, mixed>
      */
-    private function copyFile(Filesystem $disk, Message $message, array &$paths, Panel $panel): array
+    private function copyFile(Filesystem $disk, Message $message, array &$paths): array
     {
         $source = $message->attachment;
         $extension = pathinfo((string) $source->file_name, PATHINFO_EXTENSION);
@@ -359,9 +361,17 @@ class MessageForwarder
             throw new RuntimeException('The file failed its signature check.');
         }
 
-        // A picture kept before metadata was stripped must not travel on with it.
-        if ($panel->hasPhotoMetadataStripping() && str_starts_with((string) $source->mime_type, 'image/')) {
-            return $this->copyPicture($disk, $source, $paths, $panel);
+        // What was kept before metadata was removed must not travel on with it.
+        if (str_starts_with((string) $source->mime_type, 'image/')) {
+            return $this->copyPicture($disk, $source, $paths);
+        }
+
+        if (Str::startsWith((string) $source->mime_type, ['video/', 'audio/'])) {
+            $cleaned = $this->copyCleanedMedia($disk, $source, $name, $path);
+
+            if ($cleaned !== null) {
+                return $cleaned;
+            }
         }
 
         $from = Wirechat::storage()->diskOf((string) $source->file_path);
@@ -387,15 +397,64 @@ class MessageForwarder
     }
 
     /**
+     * A clean copy of a video or audio file that still carries metadata; null
+     * when it carries none or is no such container, so that it is copied as is.
+     *
+     * @return array<string, mixed>|null
+     */
+    private function copyCleanedMedia(Filesystem $disk, Attachment $source, string $name, string $path): ?array
+    {
+        $workspace = VideoMetadata::workspace();
+        $local = $workspace.'/source';
+        $target = $workspace.'/clean';
+
+        try {
+            File::ensureDirectoryExists($workspace);
+            $stream = Storage::disk(Wirechat::storage()->diskOf((string) $source->file_path))->readStream($source->file_path);
+
+            if (! is_resource($stream) || file_put_contents($local, $stream) === false) {
+                throw new RuntimeException('The storage disk could not copy the file.');
+            }
+
+            if (VideoMetadata::isClean($local)) {
+                return null;
+            }
+
+            if (! VideoMetadata::clean($local, $target)) {
+                throw ValidationException::withMessages(['forward' => __('wirechat::chat.labels.upload_failed')]);
+            }
+
+            $copy = fopen($target, 'rb');
+
+            if ($copy === false || ! $disk->put($path, $copy)) {
+                throw new RuntimeException('The storage disk could not copy the file.');
+            }
+
+            app(MessageSignatures::class)->hashFile($path);
+
+            return [
+                'file_path' => $path,
+                'file_name' => $name,
+                'original_name' => $source->original_name,
+                'mime_type' => $source->mime_type,
+                'url' => $disk->url($path),
+                'meta' => ['size' => (int) filesize($target)] + array_intersect_key((array) $source->meta, array_flip(self::FILE_META)),
+            ];
+        } finally {
+            File::deleteDirectory($workspace);
+        }
+    }
+
+    /**
      * @param  list<string>  $paths
      * @return array<string, mixed>
      */
-    private function copyPicture(Filesystem $disk, Attachment $source, array &$paths, Panel $panel): array
+    private function copyPicture(Filesystem $disk, Attachment $source, array &$paths): array
     {
         $bytes = (string) Storage::disk(Wirechat::storage()->diskOf((string) $source->file_path))->get($source->file_path);
         $image = MediaOptimizer::isClean($bytes)
             ? ['bytes' => $bytes, 'mime' => (string) $source->mime_type, 'extension' => pathinfo((string) $source->file_name, PATHINFO_EXTENSION)]
-            : MediaOptimizer::clean($bytes, null, $panel->getCleanPhotoQuality())
+            : MediaOptimizer::clean($bytes)
                 ?? throw ValidationException::withMessages(['forward' => __('wirechat::chat.labels.upload_failed')]);
 
         $name = Str::random(40).'.'.$image['extension'];

@@ -112,13 +112,9 @@ final class DemoHistoryWriter
             if ($bytes === false || $bytes === '') {
                 throw new RuntimeException('Missing sample photograph.');
             }
-            $quality = MediaOptimizer::cleaningQuality();
-
-            if ($quality !== null) {
-                $image = MediaOptimizer::clean($bytes, null, $quality) ?? throw new RuntimeException('Unreadable sample photograph.');
-                [$bytes, $mime] = [$image['bytes'], $image['mime']];
-                $name = pathinfo($name, PATHINFO_FILENAME).'.'.$image['extension'];
-            }
+            $image = MediaOptimizer::clean($bytes) ?? throw new RuntimeException('Unreadable sample photograph.');
+            [$bytes, $mime] = [$image['bytes'], $image['mime']];
+            $name = pathinfo($name, PATHINFO_FILENAME).'.'.$image['extension'];
 
             $meta = AttachmentMeta::fromBytes($bytes, $mime)->toArray();
         } else {

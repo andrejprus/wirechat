@@ -111,7 +111,7 @@ final class Statistics
                 'portraits' => (clone $assets)->where('source', 'like', 'Portraits/%')->count(),
                 'abstract_art' => (clone $assets)->where('source', 'like', 'generated/art/%')->count(),
                 'covers' => (clone $assets)->where('fixture', 'like', 'cover/%')->count(),
-                'pictures' => $media['image/jpeg'] ?? 0, 'videos' => $media['video/mp4'] ?? 0,
+                'pictures' => ($media['image/jpeg'] ?? 0) + ($media['image/webp'] ?? 0), 'videos' => $media['video/mp4'] ?? 0,
                 'voice_messages' => $media['audio/mpeg'] ?? 0,
                 'documents' => ($media['application/pdf'] ?? 0) + ($media['text/plain'] ?? 0),
                 'by_mime' => $media, 'bytes' => (clone $assets)->sum('bytes'),

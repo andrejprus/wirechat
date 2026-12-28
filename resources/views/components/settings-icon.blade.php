@@ -65,10 +65,6 @@
             <circle cx="12" cy="12" r="9" />
             <path d="M12 7v5l3.5 2" />
             @break
-        @case('photo-location')
-            <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
-            <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.1-7.5 11.25-7.5 11.25S4.5 17.6 4.5 10.5a7.5 7.5 0 1 1 15 0Z" />
-            @break
         @case('read-receipts')
             <path d="m2.5 12.5 4.5 4.5 9-10M11.5 15.5 13 17l8.5-10" />
             @break

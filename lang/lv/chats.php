@@ -141,16 +141,6 @@ return [
                     ],
                 ],
             ],
-            'photos' => [
-                'heading' => 'Fotoattēli',
-                'refused' => 'Atrašanās vietu no šī fotoattēla neizdevās noņemt, tāpēc tas netika nosūtīts.',
-                'options' => [
-                    'location' => [
-                        'label' => 'Noņemt atrašanās vietu no fotoattēliem',
-                        'description' => 'Ja ieslēgts, pirms nosūtīšanas tiek noņemta uzņemšanas vieta un kameras dati. Ja izslēgts, fotoattēli tiek sūtīti tādi, kādi tie ir: nesamazināti un ar uzņemšanas vietu.',
-                    ],
-                ],
-            ],
             'read_receipts' => [
                 'heading' => 'Lasīšanas apliecinājumi',
                 'options' => [

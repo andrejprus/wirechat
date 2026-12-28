@@ -9,6 +9,7 @@ use Illuminate\Contracts\Cache\LockTimeoutException;
 use Illuminate\Contracts\Filesystem\Filesystem;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -26,11 +27,10 @@ use Wirechat\Wirechat\Models\MessageRequest;
 use Wirechat\Wirechat\Support\Access;
 use Wirechat\Wirechat\Support\AttachmentMeta;
 use Wirechat\Wirechat\Support\Enums\ToastType;
-use Wirechat\Wirechat\Support\ImageMetadata;
 use Wirechat\Wirechat\Support\MediaOptimizer;
 use Wirechat\Wirechat\Support\MessageDelivery;
 use Wirechat\Wirechat\Support\MessageSignatures;
-use Wirechat\Wirechat\Support\PhotoLocation;
+use Wirechat\Wirechat\Support\VideoMetadata;
 
 /** Sending what is in the composer: text, attachments and the heart. */
 trait SendsMessages
@@ -344,8 +344,8 @@ trait SendsMessages
         $tiles = [];
         // Indexes of the videos to be made smaller once they are stored.
         $videos = [];
-        $removeLocation = PhotoLocation::removedFor($this->auth);
-        $keepLocation = PhotoLocation::keptFor($this->auth);
+        // Where the clean copies of videos and audio are made.
+        $workspace = VideoMetadata::workspace();
 
         try {
             // Stage uploads before opening the database transaction.
@@ -354,14 +354,19 @@ trait SendsMessages
                 // Only what was sent as a photo or video: files stay as they are.
                 $photo = $recorded === null && $this->panel()->hasPhotoCompression() && in_array($upload, $this->media, true);
                 $image = null;
+                $clean = null;
+                $refused = static fn (bool $asMedia) => ValidationException::withMessages([$asMedia ? 'media' : 'files' => __('wirechat::chat.labels.upload_failed')]);
 
-                $strip = $recorded === null && $this->panel()->hasPhotoMetadataStripping() && MediaOptimizer::isPicture($upload);
+                // Nothing is stored with what it says about itself: place, time, device.
+                if ($recorded === null && MediaOptimizer::isPicture($upload)) {
+                    $image = MediaOptimizer::clean((string) $upload->get(), $photo ? $this->panel()->getPhotoMaxSide() : null)
+                        ?? throw $refused(in_array($upload, $this->media, true));
+                } else {
+                    $clean = VideoMetadata::cleanedUpload($upload, $workspace);
 
-                if ($strip) {
-                    $image = MediaOptimizer::clean((string) $upload->get(), $photo ? $this->panel()->getPhotoMaxSide() : null, $this->panel()->getCleanPhotoQuality())
-                        ?? throw ValidationException::withMessages([in_array($upload, $this->media, true) ? 'media' : 'files' => __('wirechat::chat.labels.upload_failed')]);
-                } elseif ($recorded === null && str_starts_with((string) $upload->getMimeType(), 'image/')) {
-                    $image = $this->preparePhoto($upload, $photo, $removeLocation, $keepLocation);
+                    if ($clean === false) {
+                        throw $refused(in_array($upload, $this->media, true));
+                    }
                 }
 
                 $extension = $image['extension'] ?? $recorded['extension'] ?? $upload->guessExtension();
@@ -374,7 +379,7 @@ trait SendsMessages
                         throw new RuntimeException('Unable to store a chat attachment.');
                     }
                 } else {
-                    $stream = $upload->readStream();
+                    $stream = $clean === null ? $upload->readStream() : fopen($clean, 'rb');
 
                     if (! is_resource($stream)) {
                         throw new RuntimeException('Unable to read a chat attachment.');
@@ -395,14 +400,13 @@ trait SendsMessages
                 $mimeType = $image['mime'] ?? $recorded['mime'] ?? Wirechat::attachmentModelClass()::resolveMimeType($upload, $path, $diskName);
                 $originalName = $recorded['name'] ?? $upload->getClientOriginalName();
 
-                if ($image === null) {
-                    $meta = AttachmentMeta::fromUploadedFile($upload, $mimeType);
-                } else {
+                if ($image !== null) {
                     $meta = AttachmentMeta::fromBytes($image['bytes'], $mimeType);
-
-                    if ($strip || $extension !== $upload->guessExtension()) {
-                        $originalName = pathinfo($originalName, PATHINFO_FILENAME).'.'.$extension;
-                    }
+                    $originalName = pathinfo($originalName, PATHINFO_FILENAME).'.'.$extension;
+                } elseif ($clean !== null) {
+                    $meta = AttachmentMeta::fromLocalPath($clean, $mimeType, (int) filesize($clean));
+                } else {
+                    $meta = AttachmentMeta::fromUploadedFile($upload, $mimeType);
                 }
 
                 if (($photo || $recorded !== null) && str_starts_with((string) $mimeType, 'video/') && ($recorded['kind'] ?? null) !== 'voice') {
@@ -509,6 +513,8 @@ trait SendsMessages
             }
 
             throw $failure;
+        } finally {
+            File::deleteDirectory($workspace);
         }
 
         $connection->afterCommit(static function () use ($messages, $videos, $uploads): void {
@@ -535,57 +541,6 @@ trait SendsMessages
         if ($textMessage !== null) {
             MessageDelivery::afterCommit($textMessage, fn () => $this->dispatchMessageCreatedEvent($textMessage));
         }
-    }
-
-    /**
-     * The picture to store instead of the upload, or null to store it as it is.
-     *
-     * @return array{bytes: string, extension: string, mime: string}|null
-     */
-    private function preparePhoto(TemporaryUploadedFile $upload, bool $compress, bool $removeLocation, bool $keepLocation): ?array
-    {
-        $field = in_array($upload, $this->media, true) ? 'media' : 'files';
-        if (! $compress && ! $removeLocation) {
-            return null;
-        }
-
-        $bytes = (string) $upload->get();
-
-        // The limit holds whether or not this sender's photo is made smaller.
-        if ($compress && MediaOptimizer::oversized($bytes)) {
-            throw ValidationException::withMessages([$field => __('wirechat::chat.labels.upload_failed')]);
-        }
-
-        // Someone who keeps the location gets the file stored untouched.
-        $image = $compress && ! $keepLocation
-            ? MediaOptimizer::image($bytes, $this->panel()->getPhotoMaxSide(), $this->panel()->getPhotoQuality())
-            : null;
-
-        if (! $removeLocation) {
-            return $image;
-        }
-
-        if ($image === null) {
-            $mime = (string) $upload->getMimeType();
-
-            // Kinds whose location cannot be taken out here are not sent along with it.
-            if (in_array($mime, ['image/heic', 'image/heif', 'image/avif', 'image/tiff'], true)) {
-                throw ValidationException::withMessages([$field => __('wirechat::chats.settings.security_privacy.photos.refused')]);
-            }
-
-            if (! in_array($mime, ['image/jpeg', 'image/png', 'image/webp'], true)) {
-                return null;
-            }
-
-            $image = ['bytes' => ImageMetadata::stripped($bytes) ?? $bytes, 'mime' => $mime, 'extension' => (string) $upload->guessExtension()];
-        }
-
-        // A damaged file cannot be read through, so what it says would stay in it.
-        if (ImageMetadata::stripped($image['bytes']) === null) {
-            throw ValidationException::withMessages([$field => __('wirechat::chats.settings.security_privacy.photos.refused')]);
-        }
-
-        return $image;
     }
 
     /** @param list<string> $paths */

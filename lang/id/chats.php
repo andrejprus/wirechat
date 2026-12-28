@@ -144,16 +144,6 @@ return [
                     ],
                 ],
             ],
-            'photos' => [
-                'heading' => 'Foto',
-                'refused' => 'Lokasi tidak dapat dihapus dari foto ini, sehingga foto tidak dikirim.',
-                'options' => [
-                    'location' => [
-                        'label' => 'Hapus lokasi dari foto',
-                        'description' => 'Jika aktif, tempat foto diambil dan detail kamera dihapus sebelum dikirim. Jika nonaktif, foto dikirim apa adanya, tidak diperkecil dan beserta tempat pengambilannya.',
-                    ],
-                ],
-            ],
             'read_receipts' => [
                 'heading' => 'Laporan dibaca',
                 'options' => [

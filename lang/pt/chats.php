@@ -144,16 +144,6 @@ return [
                     ],
                 ],
             ],
-            'photos' => [
-                'heading' => 'Fotos',
-                'refused' => 'Não foi possível remover a localização desta foto, por isso não foi enviada.',
-                'options' => [
-                    'location' => [
-                        'label' => 'Remover a localização das fotos',
-                        'description' => 'Com esta opção ativada, o local onde a foto foi tirada e os dados da câmara são removidos antes do envio. Desativada, as suas fotos são enviadas tal como estão, sem serem reduzidas e com o local.',
-                    ],
-                ],
-            ],
             'read_receipts' => [
                 'heading' => 'Confirmações de leitura',
                 'options' => [

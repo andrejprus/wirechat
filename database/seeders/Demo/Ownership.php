@@ -198,7 +198,7 @@ final readonly class Ownership
         $directory = $this->m->directory().'/';
         $disk = 'local';
         if (str_starts_with($fixture, 'portrait/')) {
-            $valid = preg_match('~\Aprofile-photos/[1-9][0-9]*/[a-f0-9]{40}\.jpg\z~', $file->path);
+            $valid = preg_match('~\Aprofile-photos/[1-9][0-9]*/[a-f0-9]{40}\.(?:jpg|webp)\z~', $file->path);
         } elseif ($fixture === 'access') {
             $valid = $file->path === $directory.'login.enc';
         } elseif (str_starts_with($fixture, 'report/')) {
@@ -211,7 +211,7 @@ final readonly class Ownership
                 $prefix .= $directory;
             }
             $valid = str_starts_with($file->path, $prefix)
-                && preg_match('~\A[a-zA-Z0-9]{40}\.(?:jpg|jpeg|mp3|mp4|txt|pdf)\z~', substr($file->path, strlen($prefix)));
+                && preg_match('~\A[a-zA-Z0-9]{40}\.(?:jpg|jpeg|webp|mp3|mp4|txt|pdf)\z~', substr($file->path, strlen($prefix)));
         }
 
         $config = config("filesystems.disks.{$disk}");

@@ -144,16 +144,6 @@ return [
                     ],
                 ],
             ],
-            'photos' => [
-                'heading' => 'Billeder',
-                'refused' => 'Placeringen kunne ikke fjernes fra billedet, så det blev ikke sendt.',
-                'options' => [
-                    'location' => [
-                        'label' => 'Fjern placering fra billeder',
-                        'description' => 'Når dette er slået til, fjernes stedet, hvor billedet blev taget, og kameraoplysningerne, før det sendes. Når det er slået fra, sendes dine billeder præcis, som de er, uden at blive gjort mindre og med stedet.',
-                    ],
-                ],
-            ],
             'read_receipts' => [
                 'heading' => 'Læsekvitteringer',
                 'options' => [

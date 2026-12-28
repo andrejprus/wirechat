@@ -15,5 +15,4 @@ enum UserSetting: string
     case SOUND = 'sound_enabled';
     case READ_RECEIPTS = 'read_receipts_enabled';
     case GROUPS_CAN_ADD_ME = 'groups_can_add_me';
-    case REMOVE_PHOTO_LOCATION = 'remove_photo_location';
 }

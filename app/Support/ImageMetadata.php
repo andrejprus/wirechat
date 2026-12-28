@@ -12,6 +12,12 @@ class ImageMetadata
 {
     private const string PNG = "\x89PNG\r\n\x1a\n";
 
+    /** The chunks that draw a picture; whatever else a file holds may say something. */
+    private const array PNG_KEPT = ['IHDR', 'PLTE', 'IDAT', 'IEND', 'tRNS', 'gAMA', 'cHRM', 'sRGB', 'iCCP', 'sBIT',
+        'bKGD', 'pHYs', 'cICP', 'mDCv', 'cLLi', 'hIST', 'sPLT', 'acTL', 'fcTL', 'fdAT'];
+
+    private const array WEBP_KEPT = ['VP8 ', 'VP8L', 'VP8X', 'ALPH', 'ANIM', 'ANMF', 'ICCP'];
+
     /** Null when the file is of another kind or cannot be read through: keep it then. */
     public static function stripped(string $bytes): ?string
     {
@@ -114,10 +120,13 @@ class ImageMetadata
             // Of the application segments only JFIF, the colour profile and Adobe's
             // colour transform say how to show the picture.
             $application = $marker >= 0xE0 && $marker <= 0xEF;
-            $needed = $marker === 0xE0 || $marker === 0xEE
-                || ($marker === 0xE2 && substr($bytes, $at + 4, 12) === "ICC_PROFILE\0");
 
-            if ($marker !== 0xFE && (! $application || $needed)) {
+            if ($marker === 0xE0 && $size >= 16 && substr($bytes, $at + 4, 5) === "JFIF\0") {
+                // Without the small copy of the picture it may carry.
+                $kept .= "\xFF\xE0\x00\x10".substr($bytes, $at + 4, 12)."\0\0";
+            } elseif (($marker === 0xEE && substr($bytes, $at + 4, 5) === 'Adobe')
+                || ($marker === 0xE2 && substr($bytes, $at + 4, 12) === "ICC_PROFILE\0")
+                || (! $application && $marker !== 0xFE)) {
                 $kept .= substr($bytes, $at, 2 + $size);
             }
 
@@ -155,7 +164,7 @@ class ImageMetadata
                     $data = 'eXIf'.self::tiff($orientation);
                     $kept .= pack('N', strlen($data) - 4).$data.pack('N', crc32($data));
                 }
-            } elseif (! in_array($type, ['tEXt', 'zTXt', 'iTXt', 'tIME'], true)) {
+            } elseif (in_array($type, self::PNG_KEPT, true)) {
                 $kept .= substr($bytes, $at, 12 + $size);
             }
 
@@ -172,7 +181,10 @@ class ImageMetadata
         $chunks = [];
         $orientation = 1;
 
-        for ($at = 12, $length = strlen($bytes); $at + 8 <= $length; $at += 8 + $size + ($size & 1)) {
+        // What follows the stated end is not part of the picture.
+        $length = min(strlen($bytes), self::number(substr($bytes, 4, 4), true) + 8);
+
+        for ($at = 12; $at + 8 <= $length; $at += 8 + $size + ($size & 1)) {
             $type = substr($bytes, $at, 4);
             $size = self::number(substr($bytes, $at + 4, 4), true);
 
@@ -184,7 +196,7 @@ class ImageMetadata
 
             if ($type === 'EXIF') {
                 $orientation = self::tiffOrientation(str_starts_with($data, "Exif\0\0") ? substr($data, 6) : $data);
-            } elseif ($type !== 'XMP ') {
+            } elseif (in_array($type, self::WEBP_KEPT, true)) {
                 $chunks[] = [$type, $data];
             }
         }

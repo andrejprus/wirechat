@@ -149,16 +149,6 @@ return [
                     ],
                 ],
             ],
-            'photos' => [
-                'heading' => 'Fotos',
-                'refused' => 'Der Standort konnte nicht aus diesem Foto entfernt werden, daher wurde es nicht gesendet.',
-                'options' => [
-                    'location' => [
-                        'label' => 'Standort aus Fotos entfernen',
-                        'description' => 'Ist dies aktiviert, werden Aufnahmeort und Kameradaten vor dem Senden entfernt. Ist es deaktiviert, werden deine Fotos unverändert gesendet, nicht verkleinert und mit dem Aufnahmeort.',
-                    ],
-                ],
-            ],
             'read_receipts' => [
                 'heading' => 'Lesebestätigungen',
                 'options' => [

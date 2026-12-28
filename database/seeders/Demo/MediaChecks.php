@@ -80,9 +80,9 @@ final readonly class MediaChecks
             if (! isset($sources[$file->sha256])) {
                 $mime = $reader->file($path);
                 $dimension = null;
-                if ($mime === 'image/jpeg') {
-                    $image = @imagecreatefromjpeg($path);
-                    Dataset::ensure((bool) $image, "Undecodable JPEG at {$key}.");
+                if ($mime === 'image/jpeg' || $mime === 'image/webp') {
+                    $image = @imagecreatefromstring((string) file_get_contents($path));
+                    Dataset::ensure((bool) $image, "Undecodable picture at {$key}.");
                     $dimension = [imagesx($image), imagesy($image)];
                     unset($image);
                 }
@@ -127,7 +127,7 @@ final readonly class MediaChecks
             $key = $row->fixture;
             $cover = str_starts_with($key, 'cover/');
             $extension = pathinfo($row->file_path, PATHINFO_EXTENSION);
-            $expected = ['image/jpeg' => 'jpg', 'application/pdf' => 'pdf', 'video/mp4' => 'mp4', 'audio/mpeg' => 'mp3', 'text/plain' => 'txt'];
+            $expected = ['image/jpeg' => 'jpg', 'image/webp' => 'webp', 'application/pdf' => 'pdf', 'video/mp4' => 'mp4', 'audio/mpeg' => 'mp3', 'text/plain' => 'txt'];
             if ($row->mime_type === 'audio/mpeg') {
                 Dataset::ensure($attachment->isVoiceMessage() && $attachment->typed_meta->duration() === match ($row->original_name) {
                     'offline.mp3' => 6, 'query.mp3' => 7, default => -1,

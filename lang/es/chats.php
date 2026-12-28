@@ -144,16 +144,6 @@ return [
                     ],
                 ],
             ],
-            'photos' => [
-                'heading' => 'Fotos',
-                'refused' => 'No se pudo quitar la ubicación de esta foto, así que no se envió.',
-                'options' => [
-                    'location' => [
-                        'label' => 'Quitar la ubicación de las fotos',
-                        'description' => 'Si está activado, antes de enviar una foto se quitan el lugar donde se tomó y los datos de la cámara. Si está desactivado, tus fotos se envían tal cual, sin reducirse y con el lugar donde se tomaron.',
-                    ],
-                ],
-            ],
             'read_receipts' => [
                 'heading' => 'Confirmaciones de lectura',
                 'options' => [

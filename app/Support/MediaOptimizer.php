@@ -4,19 +4,20 @@ namespace Wirechat\Wirechat\Support;
 
 use GdImage;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 use Symfony\Component\Process\ExecutableFinder;
 use Symfony\Component\Process\Process;
 use Throwable;
-use Wirechat\Wirechat\Panel;
-use Wirechat\Wirechat\PanelRegistry;
 
 /**
- * Makes what people send small before it is kept: photos are scaled down and
- * encoded anew here, videos are transcoded with ffmpeg by a queued job. The
- * browser's own compression is never trusted. Nothing gets bigger.
+ * The one way pictures come in: every upload is drawn anew here, so that nothing
+ * is kept that a file says besides its picture, and videos are transcoded with
+ * ffmpeg by a queued job. There is no switch for this. Videos and audio
+ * containers are cleaned by VideoMetadata. The browser is never trusted.
  */
 class MediaOptimizer
 {
@@ -44,115 +45,12 @@ class MediaOptimizer
     /** A larger picture cannot be decoded here. */
     private const int MAX_PIXELS = 64_000_000;
 
-    /** Whether a picture has more pixels than can ever be made smaller. */
-    public static function oversized(string $bytes): bool
-    {
-        $info = @getimagesizefromstring($bytes);
-
-        return $info !== false && $info[0] * $info[1] > self::MAX_PIXELS;
-    }
-
     /**
-     * The smaller form of a JPEG, PNG or WebP, upright and without metadata. An
-     * animation, another kind (GIF for one) or what cannot be read is null: keep it.
-     *
-     * @return array{bytes: string, extension: string, mime: string}|null
-     */
-    public static function image(string $bytes, int $side = self::PHOTO_SIDE, int $quality = self::PHOTO_QUALITY): ?array
-    {
-        $info = @getimagesizefromstring($bytes);
-        $type = $info === false ? null : $info['mime'];
-
-        if (! in_array($type, ['image/jpeg', 'image/png', 'image/webp'], true)) {
-            return null;
-        }
-
-        $stripped = ImageMetadata::stripped($bytes);
-        $clean = $stripped ?? $bytes;
-        $kept = ['bytes' => $clean, 'mime' => $type, 'extension' => $type === 'image/jpeg' ? 'jpg' : substr($type, 6)];
-        $animated = ($type === 'image/webp' && substr($bytes, 12, 4) === 'VP8X' && (ord($bytes[20]) & 0x02) !== 0)
-            || ($type === 'image/png' && str_contains(Str::before($bytes, 'IDAT'), 'acTL'));
-
-        if ($animated || ! function_exists('imagecreatefromstring') || $info[0] * $info[1] > self::MAX_PIXELS) {
-            return $kept;
-        }
-
-        $limit = ini_parse_quantity((string) ini_get('memory_limit'));
-        // GD holds the source and, while turning it, a second copy of it.
-        $needed = memory_get_usage() + $info[0] * $info[1] * 11 + 32 * 1024 * 1024;
-
-        if ($limit > 0 && $needed > $limit) {
-            ini_set('memory_limit', (string) $needed);
-        }
-
-        try {
-            $source = @imagecreatefromstring($bytes);
-
-            if ($source === false) {
-                return $kept;
-            }
-
-            $source = self::upright($source, ImageMetadata::orientation($bytes));
-            $width = imagesx($source);
-            $height = imagesy($source);
-            $scale = min(1, $side / max($width, $height));
-            $target = imagecreatetruecolor(max(1, (int) round($width * $scale)), max(1, (int) round($height * $scale)));
-            imagealphablending($target, false);
-            imagesavealpha($target, true);
-            imagecopyresampled($target, $source, 0, 0, 0, 0, imagesx($target), imagesy($target), $width, $height);
-            unset($source);
-
-            $made = ['bytes' => self::encode($target, $type, $quality), 'mime' => $type, 'extension' => $kept['extension']];
-
-            // A photograph saved as PNG is far smaller as JPEG; drawings are not.
-            if ($type === 'image/png' && self::opaque($target)) {
-                $jpeg = self::encode($target, 'image/jpeg', $quality);
-
-                if (strlen($jpeg) < strlen($made['bytes']) * 0.7) {
-                    $made = ['bytes' => $jpeg, 'mime' => 'image/jpeg', 'extension' => 'jpg'];
-                }
-            }
-
-            // At the same size, a second encoding has to be worth what it loses.
-            // Where the metadata could not be cut out, only the new encoding is without it.
-            $worth = $stripped === null || strlen($made['bytes']) < strlen($clean) * ($scale < 1 ? 1 : 0.9);
-
-            return $worth && $made['bytes'] !== '' ? $made : $kept;
-        } catch (Throwable $failure) {
-            report($failure);
-
-            return $kept;
-        } finally {
-            if ($limit > 0 && $needed > $limit && memory_get_usage() < $limit) {
-                ini_set('memory_limit', (string) $limit);
-            }
-        }
-    }
-
-    /**
-     * The quality pictures are cleaned at where no panel is at hand (covers,
-     * moderation files); null when no panel strips metadata.
-     */
-    public static function cleaningQuality(): ?int
-    {
-        $panel = array_find(app(PanelRegistry::class)->all(), static fn (Panel $panel): bool => $panel->hasPhotoMetadataStripping());
-
-        return $panel?->getCleanPhotoQuality();
-    }
-
-    /** Whether an upload says it is a picture, by its content or by its name. */
-    public static function isPicture(UploadedFile $file): bool
-    {
-        return str_starts_with((string) $file->getMimeType(), 'image/')
-            || in_array(strtolower($file->getClientOriginalExtension()), ['jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp', 'heic', 'heif', 'avif', 'tif', 'tiff', 'svg'], true);
-    }
-
-    /**
-     * The only form of a picture to keep where metadata is stripped: WebP, drawn
-     * anew upright and in sRGB, saying nothing but its pixels. An animation keeps
-     * its kind and loses all that does not draw it. Null when that cannot be done
-     * (damaged, too large, a kind that cannot be read here): refuse the file then,
-     * never keep it as it came.
+     * The only form of a new picture to keep: WebP, drawn anew upright and in
+     * sRGB, saying nothing but its pixels. An animation keeps its kind and loses
+     * all that does not draw it. Null when that cannot be done (damaged, too
+     * large, a kind that cannot be read here such as HEIC, AVIF, TIFF or SVG):
+     * refuse the file then, never keep it as it came.
      *
      * @param  int|null  $side  the longest side; null keeps the size
      * @param  bool  $square  cut to the middle square first, on white
@@ -165,6 +63,13 @@ class MediaOptimizer
 
         if (! in_array($type, self::CLEANABLE, true) || ! PictureContainer::complete($bytes, $type) || $info[0] * $info[1] > self::MAX_PIXELS) {
             return null;
+        }
+
+        // Already in the form it would be given: not drawn anew.
+        if (! $square && $type === 'image/webp' && ! PictureContainer::animated($bytes, $type)
+            && ($side === null || max($info[0], $info[1]) <= $side)
+            && ImageMetadata::orientation($bytes) === 1 && ColorProfile::of($bytes) === null && self::isClean($bytes)) {
+            return ['bytes' => $bytes, 'mime' => $type, 'extension' => 'webp'];
         }
 
         if (! $square && PictureContainer::animated($bytes, $type)) {
@@ -225,7 +130,7 @@ class MediaOptimizer
                 $target = $flat;
             }
 
-            $made = self::encode($target, 'image/webp', $quality);
+            $made = self::encode($target, $quality);
 
             return $made === '' ? null : ['bytes' => $made, 'mime' => 'image/webp', 'extension' => 'webp'];
         } catch (Throwable $failure) {
@@ -239,19 +144,75 @@ class MediaOptimizer
         }
     }
 
-    /** Whether a stored picture already says nothing but what draws it. */
-    public static function isClean(string $bytes): bool
+    /**
+     * A stored picture without its metadata, in the same kind and with the same
+     * pixels, upright as before. Null when it cannot be read through.
+     */
+    public static function stripped(string $bytes): ?string
     {
         $info = @getimagesizefromstring($bytes);
         $type = $info === false ? null : $info['mime'];
 
-        return ($type === 'image/webp' || ($type !== null && PictureContainer::animated($bytes, $type)))
-            && PictureContainer::cleaned($bytes, $type) === $bytes;
+        if ($type === null || ! in_array($type, self::CLEANABLE, true) || ! PictureContainer::complete($bytes, $type)) {
+            return null;
+        }
+
+        return match ($type) {
+            'image/jpeg', 'image/png', 'image/webp' => ImageMetadata::stripped($bytes),
+            'image/gif' => PictureContainer::cleaned($bytes, $type),
+            // A bitmap has nowhere to say anything.
+            default => $bytes,
+        };
     }
 
     /**
-     * Stores an uploaded picture optimised, and any other file as it is. Where
-     * metadata is stripped, a picture that cannot be cleaned is refused.
+     * For a file that is already stored: writes a copy without its metadata to
+     * $target, pictures with the same pixels and films not encoded again. Null
+     * when there is nothing to remove (documents and other files included),
+     * false when it carries metadata that cannot be taken out.
+     */
+    public static function withoutMetadata(string $source, string $target): ?bool
+    {
+        $head = (string) file_get_contents($source, length: 8192);
+        $picture = (substr($head, 4, 4) === 'ftyp' && in_array(substr($head, 8, 4), VideoMetadata::PICTURE_BRANDS, true))
+            || ($head !== '' && str_starts_with((string) (new \finfo(FILEINFO_MIME_TYPE))->buffer($head), 'image/'));
+
+        if (! $picture) {
+            return VideoMetadata::isClean($source) ? null : VideoMetadata::clean($source, $target);
+        }
+
+        $bytes = (string) file_get_contents($source);
+        $stripped = self::stripped($bytes);
+
+        if ($stripped === $bytes) {
+            return null;
+        }
+
+        return $stripped !== null && self::isClean($stripped) && @getimagesizefromstring($stripped) !== false
+            && file_put_contents($target, $stripped) === strlen($stripped);
+    }
+
+    /** Whether a stored picture already says nothing but what draws it. */
+    public static function isClean(string $bytes): bool
+    {
+        return self::stripped($bytes) === $bytes;
+    }
+
+    /** Whether an upload is a picture: by what it holds, or by what it says it is. */
+    public static function isPicture(UploadedFile $file): bool
+    {
+        $head = self::head($file);
+
+        return (substr($head, 4, 4) === 'ftyp' && in_array(substr($head, 8, 4), VideoMetadata::PICTURE_BRANDS, true))
+            || ($head !== '' && str_starts_with((string) (new \finfo(FILEINFO_MIME_TYPE))->buffer($head), 'image/'))
+            || str_starts_with((string) $file->getMimeType(), 'image/')
+            || in_array(strtolower($file->getClientOriginalExtension()), ['jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp', 'heic', 'heif', 'avif', 'tif', 'tiff', 'svg'], true);
+    }
+
+    /**
+     * Stores an upload as it may be kept: a picture drawn anew, a video or audio
+     * container without its metadata, any other file as it is. What cannot be
+     * cleaned is refused.
      *
      * @return string|false the path on the disk
      *
@@ -259,22 +220,40 @@ class MediaOptimizer
      */
     public static function store(UploadedFile $file, string $directory, string $disk, int $side = self::SCREENSHOT_SIDE, string $field = 'file'): string|false
     {
-        $quality = self::cleaningQuality();
+        $refuse = static fn () => throw ValidationException::withMessages([$field => __('wirechat::chat.labels.upload_failed')]);
 
-        if ($quality !== null && self::isPicture($file)) {
-            $image = self::clean((string) $file->get(), $side, $quality)
-                ?? throw ValidationException::withMessages([$field => __('wirechat::chat.labels.upload_failed')]);
-        } else {
-            $image = self::image((string) $file->get(), $side);
+        if (self::isPicture($file)) {
+            $image = self::clean((string) $file->get(), $side) ?? $refuse();
+            $path = trim($directory.'/'.Str::random(40).'.'.$image['extension'], '/');
+
+            return Storage::disk($disk)->put($path, $image['bytes']) ? $path : false;
         }
 
-        if ($image === null) {
-            return $file->store($directory, $disk);
+        $workspace = VideoMetadata::workspace();
+
+        try {
+            $video = VideoMetadata::cleanedUpload($file, $workspace);
+
+            if ($video === null) {
+                return $file->store($directory, $disk);
+            }
+
+            if ($video === false) {
+                $refuse();
+            }
+
+            $path = trim($directory.'/'.Str::random(40).'.'.($file->guessExtension() ?: 'bin'), '/');
+            $stream = fopen($video, 'rb');
+            $stored = $stream !== false && Storage::disk($disk)->put($path, $stream);
+
+            if (is_resource($stream)) {
+                fclose($stream);
+            }
+
+            return $stored ? $path : false;
+        } finally {
+            File::deleteDirectory($workspace);
         }
-
-        $path = trim($directory.'/'.Str::random(40).'.'.$image['extension'], '/');
-
-        return Storage::disk($disk)->put($path, $image['bytes']) ? $path : false;
     }
 
     /** The name a stored upload is offered under: its own, with the extension of what was stored. */
@@ -317,9 +296,10 @@ class MediaOptimizer
         $process = new Process([
             $ffmpeg, '-nostdin', '-y', '-v', 'error',
             // An upload is not to make ffmpeg open other files or addresses.
-            '-protocol_whitelist', 'file', '-format_whitelist', 'mov,mp4,m4a,3gp,3g2,mj2,matroska,webm',
+            '-protocol_whitelist', 'file', '-format_whitelist', 'mov,mp4,m4a,3gp,3g2,mj2,matroska,webm,avi',
             '-i', $source,
-            '-map', '0:v:0', '-map', '0:a:0?', '-map_metadata', '-1',
+            '-map', '0:V:0', '-map', '0:a:0?', '-map_metadata', '-1', '-map_chapters', '-1',
+            '-fflags', '+bitexact', '-flags:v', '+bitexact', '-flags:a', '+bitexact', '-empty_hdlr_name', '1',
             '-vf', $scale.',format=yuv420p', '-fpsmax', '30',
             '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '28', '-maxrate', '2M', '-bufsize', '4M',
             '-c:a', 'aac', '-b:a', '96k', '-ac', '2',
@@ -356,33 +336,31 @@ class MediaOptimizer
         return $angle === 0 ? $image : (imagerotate($image, $angle, 0) ?: $image);
     }
 
-    private static function encode(GdImage $image, string $type, int $quality): string
+    /** The first bytes of an upload, enough to tell what it is. */
+    private static function head(UploadedFile $file): string
+    {
+        $stream = $file instanceof TemporaryUploadedFile ? $file->readStream() : @fopen((string) $file->getRealPath(), 'rb');
+
+        if (! is_resource($stream)) {
+            return '';
+        }
+
+        $head = (string) fread($stream, 8192);
+        fclose($stream);
+
+        return $head;
+    }
+
+    private static function encode(GdImage $image, int $quality): string
     {
         ob_start();
 
         try {
-            match ($type) {
-                'image/png' => imagepng($image, null, 9),
-                'image/webp' => imagewebp($image, null, $quality),
-                default => imagejpeg($image, null, $quality),
-            };
+            imagewebp($image, null, $quality);
 
             return (string) ob_get_contents();
         } finally {
             ob_end_clean();
         }
-    }
-
-    private static function opaque(GdImage $image): bool
-    {
-        for ($x = 0, $width = imagesx($image), $height = imagesy($image); $x < $width; $x++) {
-            for ($y = 0; $y < $height; $y++) {
-                if ((imagecolorat($image, $x, $y) >> 24) !== 0) {
-                    return false;
-                }
-            }
-        }
-
-        return true;
     }
 }

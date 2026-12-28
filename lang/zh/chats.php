@@ -144,16 +144,6 @@ return [
                     ],
                 ],
             ],
-            'photos' => [
-                'heading' => '照片',
-                'refused' => '无法删除这张照片中的位置信息，因此未发送。',
-                'options' => [
-                    'location' => [
-                        'label' => '删除照片中的位置信息',
-                        'description' => '开启后，发送前会删除照片的拍摄地点和相机信息。关闭后，照片将原样发送，不压缩，并保留拍摄地点。',
-                    ],
-                ],
-            ],
             'read_receipts' => [
                 'heading' => '已读回执',
                 'options' => [

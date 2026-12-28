@@ -141,16 +141,6 @@ return [
                     ],
                 ],
             ],
-            'photos' => [
-                'heading' => 'Zdjęcia',
-                'refused' => 'Nie udało się usunąć lokalizacji z tego zdjęcia, więc nie zostało wysłane.',
-                'options' => [
-                    'location' => [
-                        'label' => 'Usuwaj lokalizację ze zdjęć',
-                        'description' => 'Gdy opcja jest włączona, przed wysłaniem usuwane są miejsce wykonania zdjęcia i dane aparatu. Gdy jest wyłączona, zdjęcia są wysyłane dokładnie takie, jakie są, bez zmniejszania i z miejscem wykonania.',
-                    ],
-                ],
-            ],
             'read_receipts' => [
                 'heading' => 'Potwierdzenia odczytu',
                 'options' => [
