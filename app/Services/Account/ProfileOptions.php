@@ -11,6 +11,7 @@ use IntlDateFormatter;
 use IntlException;
 use Locale;
 use ResourceBundle;
+use Transliterator;
 
 /**
  * The choices offered by the profile form, in the language of the reader. All of
@@ -105,17 +106,20 @@ final class ProfileOptions
             $code = basename($path, '.json');
             $lists[$code] = self::cities($code);
         }
-        $typed = self::folded($city);
-        // Marks that were typed are meant: "San José" is not "San Jose". A name without
-        // them may stand for either, so that the more populous can win.
-        $found = $typed === mb_strtolower($city) ? [] : array_filter($lists, fn (array $names): bool => in_array($city, $names, true));
-        if ($found === []) {
-            // Each list is folded in one piece, which is much faster than name by name.
-            $folded = array_map(fn (array $names): array => explode("\n", self::folded(implode("\n", $names))), $lists);
-            $found = array_filter($folded, fn (array $names): bool => in_array($typed, $names, true));
-            // "New York" is listed as "New York City".
-            if ($found === [] && array_filter($folded, fn (array $names): bool => in_array($typed.' city', $names, true)) !== []) {
-                return self::zoneOfName($data, $city.' City');
+        $folded = null;
+        // "New York" is listed as "New York City".
+        foreach ([$city, $city.' City'] as $city) {
+            $typed = self::folded($city);
+            // Marks that were typed are meant: "San José" is not "San Jose". A name without
+            // them may stand for either, so that the more populous can win.
+            $found = $typed === mb_strtolower($city) ? [] : array_filter($lists, fn (array $names): bool => in_array($city, $names, true));
+            if ($found === []) {
+                // Each list is folded in one piece, which is much faster than name by name.
+                $folded ??= array_map(fn (array $names): array => explode("\n", self::folded(implode("\n", $names))), $lists);
+                $found = array_filter($folded, fn (array $names): bool => in_array($typed, $names, true));
+            }
+            if ($found !== []) {
+                break;
             }
         }
 
@@ -197,8 +201,12 @@ final class ProfileOptions
 
     private static function folded(string $text): string
     {
+        // Made once: making one for every name costs far more than folding it.
+        static $folding;
         // Latin-ASCII also writes "ł", "đ" and "ø" without their strokes.
-        return (string) transliterator_transliterate('NFD; [:Nonspacing Mark:] Remove; Latin-ASCII; Lower', $text);
+        $folding ??= Transliterator::create('NFD; [:Nonspacing Mark:] Remove; Latin-ASCII; Lower');
+
+        return (string) $folding->transliterate($text);
     }
 
     private static function zone(string $zone): string
@@ -212,9 +220,13 @@ final class ProfileOptions
 
     private static function city(string $zone): string
     {
+        // One per language serves all the zones: making one costs far more than moving it.
+        static $formatters = [];
+        $locale = app()->getLocale();
+
         try {
-            $formatter = new IntlDateFormatter(app()->getLocale(), IntlDateFormatter::NONE, IntlDateFormatter::NONE, $zone, null, 'VVV');
-            $city = $formatter->format(0);
+            $formatter = $formatters[$locale] ??= new IntlDateFormatter($locale, IntlDateFormatter::NONE, IntlDateFormatter::NONE, 'UTC', null, 'VVV');
+            $city = $formatter->setTimeZone($zone) ? $formatter->format(0) : null;
         } catch (IntlException) {
             // PHP may know a zone that the installed ICU does not know yet.
             $city = null;
