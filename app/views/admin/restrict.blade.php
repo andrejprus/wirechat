@@ -102,7 +102,7 @@
                     @include('app::admin.field', ['name' => 'note', 'label' => __('account::restrictions.note'), 'long' => true])
 
                     <x-wirechat::field :label="__('account::restrictions.evidence')">
-                        <x-wirechat::input type="file" wire:model="evidence" accept=".jpg,.jpeg,.png,.webp,.gif,.pdf,.txt" class="wc-file text-sm" />
+                        <x-wirechat::input type="file" wire:model="evidence" accept=".jpg,.jpeg,.png,.webp,.pdf,.txt" class="wc-file text-sm" />
                     </x-wirechat::field>
                     @error('evidence') <x-wirechat::field-error>{{ $message }}</x-wirechat::field-error> @enderror
 

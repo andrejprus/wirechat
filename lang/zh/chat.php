@@ -890,7 +890,6 @@ return [
         'more' => '加载更多',
         'all' => '全部',
         'media' => '媒体',
-        'gif' => 'GIF',
         'files' => '文件',
         'links' => '链接',
         'music' => '音乐',

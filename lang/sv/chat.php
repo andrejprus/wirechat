@@ -881,7 +881,6 @@ return [
         'more' => 'Läs in fler',
         'all' => 'Alla',
         'media' => 'Media',
-        'gif' => 'GIF-bilder',
         'files' => 'Filer',
         'links' => 'Länkar',
         'music' => 'Musik',

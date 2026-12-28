@@ -921,7 +921,6 @@ return [
         'more' => 'Įkelti daugiau',
         'all' => 'Visi',
         'media' => 'Medija',
-        'gif' => 'GIF',
         'files' => 'Failai',
         'links' => 'Nuorodos',
         'music' => 'Muzika',

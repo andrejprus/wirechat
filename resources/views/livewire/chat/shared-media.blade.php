@@ -20,7 +20,7 @@
                 x-bind:aria-labelledby="$el.dataset.tabs + '-' + tab" x-bind:aria-busy="loading.toString()" class="outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-500">
                 <x-wirechat::shared.search :label="__('wirechat::chat.search.file_name')" x-show="tab === 'files' || tab === 'music'" />
 
-                <template x-if="tab === 'media' || tab === 'gif'">
+                <template x-if="tab === 'media'">
                     <div>
                         <template x-for="group in months" :key="group.month">
                             <div>
@@ -35,7 +35,7 @@
                     </div>
                 </template>
 
-                <template x-if="tab !== 'media' && tab !== 'gif'">
+                <template x-if="tab !== 'media'">
                     <div>
                         <template x-for="group in months" :key="group.month">
                             <div>
@@ -50,8 +50,8 @@
                     </div>
                 </template>
 
-                <x-wirechat::shared.state type="loading" shape="grid" :count="8" :label="__('wirechat::chat.accessibility.loading')" x-show="loading && (tab === 'media' || tab === 'gif')" x-cloak />
-                <x-wirechat::shared.state type="loading" :label="__('wirechat::chat.accessibility.loading')" x-show="loading && tab !== 'media' && tab !== 'gif'" x-cloak />
+                <x-wirechat::shared.state type="loading" shape="grid" :count="8" :label="__('wirechat::chat.accessibility.loading')" x-show="loading && tab === 'media'" x-cloak />
+                <x-wirechat::shared.state type="loading" :label="__('wirechat::chat.accessibility.loading')" x-show="loading && tab !== 'media'" x-cloak />
                 <x-wirechat::shared.state type="empty" :label="__('wirechat::chat.search.none')" x-show="!loading && !failed && !items.length" x-cloak />
                 <x-wirechat::shared.state type="error" :label="__('wirechat::shared.failed')" x-show="failed && ready" x-cloak />
             </div>

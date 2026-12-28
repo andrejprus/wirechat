@@ -881,7 +881,6 @@ return [
         'more' => 'Indlæs flere',
         'all' => 'Alle',
         'media' => 'Medier',
-        'gif' => 'GIF’er',
         'files' => 'Filer',
         'links' => 'Links',
         'music' => 'Musik',

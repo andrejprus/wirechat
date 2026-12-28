@@ -907,7 +907,6 @@ return [
         'more' => 'Daha fazla',
         'all' => 'Tümü',
         'media' => 'Medya',
-        'gif' => 'GIF’ler',
         'files' => 'Dosyalar',
         'links' => 'Bağlantılar',
         'music' => 'Müzik',

@@ -890,7 +890,6 @@ return [
         'more' => 'Muat lagi',
         'all' => 'Semua',
         'media' => 'Media',
-        'gif' => 'GIF',
         'files' => 'Berkas',
         'links' => 'Tautan',
         'music' => 'Musik',

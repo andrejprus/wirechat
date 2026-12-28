@@ -14,7 +14,7 @@ trait HasAttachments
 
     protected int|Closure|null $maxUploads = 10;
 
-    protected array|Closure|null $mediaMimes = ['png', 'jpg', 'jpeg', 'gif', 'mov', 'mp4'];
+    protected array|Closure|null $mediaMimes = ['png', 'jpg', 'jpeg', 'mov', 'mp4'];
 
     protected int|Closure|null $mediaMaxUploadSize = 12288;
 

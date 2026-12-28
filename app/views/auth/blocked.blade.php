@@ -36,7 +36,7 @@
                         class="app-input text-sm"></x-wirechat::textarea>
                     <x-wirechat::label class="flex flex-col gap-1">
                         {{ __('account::appeals.file') }}
-                        <x-wirechat::input type="file" name="file" accept=".jpg,.jpeg,.png,.webp,.gif,.pdf,.txt" />
+                        <x-wirechat::input type="file" name="file" accept=".jpg,.jpeg,.png,.webp,.pdf,.txt" />
                     </x-wirechat::label>
                     @error('file') <x-wirechat::field-error>{{ $message }}</x-wirechat::field-error> @enderror
                     <x-wirechat::button type="submit" size="sm" icon="send" class="self-start">{{ __('account::restrictions.send_appeal') }}</x-wirechat::button>

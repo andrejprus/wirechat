@@ -85,7 +85,7 @@ class RestrictionController
 
         $data = $request->validate([
             'body' => ['required', 'string', 'max:3000'],
-            'file' => ['nullable', 'file', 'max:5120', 'mimes:jpg,jpeg,png,webp,gif,pdf,txt'],
+            'file' => ['nullable', 'file', 'max:5120', 'mimes:jpg,jpeg,png,webp,pdf,txt'],
         ]);
         $file = $request->file('file');
         Appeal::query()->create([

@@ -1,4 +1,4 @@
-{{-- One photo, video or GIF of a grid; "item" is the Alpine variable. A video is fetched once it is in view. --}}
+{{-- One photo or video of a grid; "item" is the Alpine variable. A video is fetched once it is in view. --}}
 @props([])
 <button type="button" x-on:click="view(item)" x-bind:aria-label="[item.name, item.length, item.sender, item.time].filter(Boolean).join(', ')" x-bind:title="item.time"
     {{ $attributes->class('relative aspect-square w-full cursor-pointer overflow-hidden bg-zinc-100 outline-hidden focus-visible:z-1 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-500 dark:bg-zinc-800') }}>

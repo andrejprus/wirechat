@@ -357,16 +357,6 @@ class Attachment extends Model
         $query->where('mime_type', 'not like', '%svg%');
     }
 
-    public function scopeExceptGifAndSvg(Builder $query): void
-    {
-        $query->whereNotIn('mime_type', ['image/gif', 'image/svg+xml']);
-    }
-
-    public function scopeGifs(Builder $query): void
-    {
-        $query->where('mime_type', 'image/gif');
-    }
-
     public function scopeAudio(Builder $query): void
     {
         $query->where('mime_type', 'like', 'audio/%');

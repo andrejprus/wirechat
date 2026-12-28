@@ -871,7 +871,6 @@ return [
         'more' => 'Ielādēt vēl',
         'all' => 'Visi',
         'media' => 'Multivide',
-        'gif' => 'GIF',
         'files' => 'Faili',
         'links' => 'Saites',
         'music' => 'Mūzika',

@@ -871,7 +871,6 @@ return [
         'more' => 'Încarcă mai multe',
         'all' => 'Toate',
         'media' => 'Media',
-        'gif' => 'GIF-uri',
         'files' => 'Fișiere',
         'links' => 'Linkuri',
         'music' => 'Muzică',

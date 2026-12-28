@@ -871,7 +871,6 @@ return [
         'more' => 'Načíst další',
         'all' => 'Vše',
         'media' => 'Média',
-        'gif' => 'GIFy',
         'files' => 'Soubory',
         'links' => 'Odkazy',
         'music' => 'Hudba',

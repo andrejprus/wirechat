@@ -871,7 +871,6 @@ return [
         'more' => 'Több betöltése',
         'all' => 'Mind',
         'media' => 'Média',
-        'gif' => 'GIF-ek',
         'files' => 'Fájlok',
         'links' => 'Linkek',
         'music' => 'Zene',

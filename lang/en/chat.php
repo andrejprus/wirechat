@@ -921,7 +921,6 @@ return [
         'more' => 'Load more',
         'all' => 'All',
         'media' => 'Media',
-        'gif' => 'GIFs',
         'files' => 'Files',
         'links' => 'Links',
         'music' => 'Music',

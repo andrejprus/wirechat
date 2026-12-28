@@ -899,7 +899,6 @@ return [
         'more' => 'Charger plus',
         'all' => 'Tout',
         'media' => 'Médias',
-        'gif' => 'GIF',
         'files' => 'Fichiers',
         'links' => 'Liens',
         'music' => 'Musique',

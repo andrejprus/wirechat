@@ -217,7 +217,7 @@ trait ManagesCases
             'forbidden' => [Rule::requiredIf($this->type === 'partial'), 'array'],
             'forbidden.*' => ['string', Rule::in(Restriction::ACTIONS)],
             'appealUntil' => ['nullable', 'date_format:Y-m-d', 'after:today'],
-            'evidence' => ['nullable', 'file', 'max:10240', 'mimes:jpg,jpeg,png,webp,gif,pdf,txt'],
+            'evidence' => ['nullable', 'file', 'max:10240', 'mimes:jpg,jpeg,png,webp,pdf,txt'],
             'password' => ['required', 'string'],
         ]);
         $this->confirmPassword($administrator, $this->password, 'password', 'user_blocked');

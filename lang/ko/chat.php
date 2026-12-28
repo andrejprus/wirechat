@@ -890,7 +890,6 @@ return [
         'more' => '더 보기',
         'all' => '전체',
         'media' => '미디어',
-        'gif' => 'GIF',
         'files' => '파일',
         'links' => '링크',
         'music' => '음악',

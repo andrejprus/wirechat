@@ -881,7 +881,6 @@ return [
         'more' => 'Lataa lisää',
         'all' => 'Kaikki',
         'media' => 'Media',
-        'gif' => 'GIFit',
         'files' => 'Tiedostot',
         'links' => 'Linkit',
         'music' => 'Musiikki',

@@ -12,10 +12,14 @@ const types = ['image/jpeg', 'image/png', 'image/webp'];
 
 export const isPhoto = (file: File) => types.includes(file.type);
 
-/** Animated PNG and WebP would lose all but their first frame. */
+/**
+ * Whether redrawing the file would change what it is: an animated PNG or WebP, or a
+ * GIF under another name, which the server has to see as it is to refuse it.
+ */
 export async function animated(file: File) {
     const head = new Uint8Array(await file.slice(0, 65536).arrayBuffer());
     const text = String.fromCharCode(...head.subarray(0, 4096));
+    if (text.startsWith('GIF8')) return true;
     if (file.type === 'image/webp') return text.slice(12, 16) === 'VP8X' && ((head[20] ?? 0) & 0x02) !== 0;
     if (file.type !== 'image/png') return false;
     for (let at = 8; at + 8 <= head.length;) {

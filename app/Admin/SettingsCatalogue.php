@@ -16,7 +16,7 @@ use Wirechat\Wirechat\Support\Color;
 class SettingsCatalogue
 {
     /** Extensions a browser could run are never accepted as attachments. */
-    public const array FORBIDDEN_TYPES = ['php', 'phtml', 'phar', 'php3', 'php4', 'php5', 'html', 'htm', 'xhtml', 'svg', 'xml', 'js', 'mjs', 'exe', 'sh', 'bat', 'cmd', 'msi', 'jar', 'htaccess'];
+    public const array FORBIDDEN_TYPES = ['php', 'phtml', 'phar', 'php3', 'php4', 'php5', 'html', 'htm', 'xhtml', 'svg', 'xml', 'js', 'mjs', 'exe', 'sh', 'bat', 'cmd', 'msi', 'jar', 'htaccess', 'gif'];
 
     public const array COLORS = ['blue', 'indigo', 'violet', 'purple', 'fuchsia', 'pink', 'rose', 'red', 'orange', 'amber', 'green', 'emerald', 'teal', 'cyan', 'sky', 'zinc'];
 

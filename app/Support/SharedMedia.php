@@ -6,7 +6,7 @@ namespace Wirechat\Wirechat\Support;
 class SharedMedia
 {
     /** In the order of the tabs. Each is a type of MessageSearch. */
-    public const KINDS = ['media', 'files', 'voice', 'links', 'music', 'gif'];
+    public const KINDS = ['media', 'files', 'voice', 'links', 'music'];
 
     private const CATEGORIES = [
         'pdf' => ['pdf'],

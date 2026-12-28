@@ -890,7 +890,6 @@ return [
         'more' => 'Tải thêm',
         'all' => 'Tất cả',
         'media' => 'Phương tiện',
-        'gif' => 'GIF',
         'files' => 'Tệp',
         'links' => 'Liên kết',
         'music' => 'Nhạc',

@@ -871,7 +871,6 @@ return [
         'more' => 'Wczytaj więcej',
         'all' => 'Wszystko',
         'media' => 'Media',
-        'gif' => 'GIF-y',
         'files' => 'Pliki',
         'links' => 'Linki',
         'music' => 'Muzyka',
