@@ -2,6 +2,7 @@
 
 namespace Wirechat\Wirechat\Services;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
@@ -9,6 +10,7 @@ use Wirechat\Wirechat\Enums\LastSeenVisibility;
 use Wirechat\Wirechat\Enums\PrivacySetting;
 use Wirechat\Wirechat\Enums\UserSetting;
 use Wirechat\Wirechat\Facades\Wirechat;
+use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\PrivacyException;
 use Wirechat\Wirechat\Models\PrivacyRule;
 use Wirechat\Wirechat\Panel;
@@ -108,13 +110,29 @@ class Privacy
             $answers[$key] = ! $this->blocked($owner, $peer) && ($exceptions->get($key)->allowed ?? match ($audience) {
                 LastSeenVisibility::EVERYBODY => true,
                 LastSeenVisibility::CONTACTS => $setting->countsFriendsOnly()
-                    ? ($friends ??= app(Friends::class)->of($peer))->has($key)
+                    ? ($friends ??= $this->friendsAmong($peer, $others))->has($key)
                     : $contacts->hasContact($owner, $peer),
                 LastSeenVisibility::NOBODY => false,
             });
         }
 
         return $answers;
+    }
+
+    /**
+     * The person's friends, reading only the chats they share with the people
+     * asked about, not every private chat they have.
+     *
+     * @param  Collection<int, Model>  $people
+     * @return Collection<string, array{id: mixed, conversation: Conversation, first: mixed}>
+     */
+    private function friendsAmong(Model $person, Collection $people): Collection
+    {
+        // Without scopes, as Friends reads the other side: who left or removed the chat still counts.
+        $theirs = Wirechat::participantModelClass()::query()->withoutGlobalScopes()->select('conversation_id');
+        MorphPairs::constrain($theirs, $people, 'participantable');
+
+        return app(Friends::class)->of($person, static fn (Builder $chats) => $chats->whereIn($chats->getModel()->getQualifiedKeyName(), $theirs));
     }
 
     /**
