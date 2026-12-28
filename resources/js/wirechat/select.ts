@@ -5,7 +5,7 @@
  */
 
 /** Longer lists can be searched. */
-const SEARCH_FROM = 9;
+const SEARCH_FROM = 13;
 
 const fold = (text: string) => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
     // A flag or another picture in front of a name is not typed.

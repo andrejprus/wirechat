@@ -880,6 +880,12 @@ $doodles: "<g transform='translate(22 23) rotate(-17)'><rect x='-12' y='-8' widt
         }
     }
 
+    @include dark {
+        #{$toggles} {
+            --wc-control-ring-offset: var(--color-zinc-900);
+        }
+    }
+
     #{selector.append($toggles, ':focus-visible')} {
         @include focus-ring(transparent, 2px);
         box-shadow: 0 0 0 2px var(--wc-control-ring-offset, var(--color-white)), 0 0 0 4px var(--wc-checkbox-accent, var(--wc-brand-primary, var(--_wc-control-accent)));
@@ -1610,6 +1616,10 @@ $gutter: 'max(1rem, (100% - var(--wc-settings-content-width, 42rem)) / 2)';
 
     @keyframes wc-picker-in {
         from { opacity: 0; }
+    }
+
+    .wc-choice-trigger[aria-invalid="true"] {
+        @apply border-red-600 ring-1 ring-red-600 dark:border-red-500 dark:ring-red-500;
     }
 
     .wc-choice-trigger {

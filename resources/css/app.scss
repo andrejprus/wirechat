@@ -375,6 +375,9 @@
     .wc-radio {
         border-radius: var(--wc-radio-radius, 100%);
     }
+    .dark & .wc-checkbox, .dark & .wc-radio {
+        --wc-control-ring-offset: var(--color-zinc-900);
+    }
     .wc-checkbox:focus-visible, .wc-radio:focus-visible {
         outline: 2px solid transparent;
         outline-offset: 2px;
@@ -1029,6 +1032,9 @@
         from {
             opacity: 0;
         }
+    }
+    .wc-choice-trigger[aria-invalid="true"] {
+        @apply border-red-600 ring-1 ring-red-600 dark:border-red-500 dark:ring-red-500;
     }
     .wc-choice-trigger {
         @apply flex min-h-11 w-full cursor-pointer items-center gap-2 rounded-lg border border-zinc-200 bg-white px-3 py-2 text-start text-base outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500 disabled:cursor-default dark:border-zinc-700 dark:bg-zinc-900 dark:text-white;

@@ -146,8 +146,7 @@
                 @if ($ageEnabled)
                     <div class="mb-3 flex flex-col gap-1">
                         <x-wirechat::label for="group-minimum-age">{{ __('wirechat::age.title') }}</x-wirechat::label>
-                        <x-wirechat::select id="group-minimum-age" wire:model.live="minimumAge" dusk="new_group_minimum_age"
-                            class="w-full rounded-lg border border-[var(--wc-light-border)] bg-[var(--wc-light-primary)] p-2 outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500 dark:border-[var(--wc-dark-border)] dark:bg-[var(--wc-dark-primary)] dark:text-white">
+                        <x-wirechat::select id="group-minimum-age" wire:model.live="minimumAge" dusk="new_group_minimum_age">
                             <option value="">{{ __('wirechat::age.none') }}</option>
                             @foreach ($ages as $age)
                                 <option value="{{ $age }}">{{ __('wirechat::age.option', ['age' => $age]) }}</option>

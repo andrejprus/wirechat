@@ -214,7 +214,7 @@
                                 <x-wirechat::input type="search" wire:model.live.debounce.300ms="memberSearch" maxlength="100" dusk="contact-list-member-search"
                                     placeholder="{{ __('wirechat::lists.filter_members') }}" aria-label="{{ __('wirechat::lists.filter_members') }}"
                                     class="h-11 grow basis-40 min-w-0 rounded-lg border border-zinc-300 bg-transparent px-3 text-sm outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500 dark:border-zinc-600" />
-                                <x-wirechat::select class="w-44 max-w-full" :glyphs="['all' => 'users', 'unread' => 'chat', 'muted' => 'bell-off', 'archived' => 'archive']" wire:model.live="memberFilter" aria-label="{{ __('wirechat::lists.filter') }}" dusk="contact-list-member-filter">
+                                <x-wirechat::select class="grow basis-36" :glyphs="['all' => 'users', 'unread' => 'chat', 'muted' => 'bell-off', 'archived' => 'archive']" wire:model.live="memberFilter" aria-label="{{ __('wirechat::lists.filter') }}" dusk="contact-list-member-filter">
                                     <option value="all">{{ __('wirechat::lists.all') }}</option>
                                     <option value="unread">{{ __('wirechat::lists.filter_unread') }}</option>
                                     <option value="muted">{{ __('wirechat::lists.filter_muted') }}</option>
@@ -235,7 +235,7 @@
                             <div class="flex flex-wrap items-center gap-2">
                                 <x-wirechat::button variant="danger" size="sm" class="h-11" icon="trash" wire:click="removePicked" wire:confirm="{{ __('wirechat::lists.remove_selected_confirm') }}" data-wc-danger dusk="contact-list-remove-picked">{{ __('wirechat::lists.remove') }}</x-wirechat::button>
                                 @if ($others->isNotEmpty())
-                                    <x-wirechat::select class="w-52 max-w-full" glyph="list" wire:model.live="target" aria-label="{{ __('wirechat::lists.choose_list') }}" dusk="contact-list-target">
+                                    <x-wirechat::select class="grow basis-44" glyph="list" wire:model.live="target" aria-label="{{ __('wirechat::lists.choose_list') }}" dusk="contact-list-target">
                                         <option value="">{{ __('wirechat::lists.choose_list') }}</option>
                                         @foreach ($others as $other)
                                             <option value="{{ $other->id }}">{{ $other->icon }} {{ $other->name }}</option>
