@@ -40,6 +40,7 @@
 /database/factories/AdminFactory.php export-ignore
 /database/factories/UserFactory.php export-ignore
 /database/package-factories export-ignore
+/database/seeders/AdminDataSeeder.php export-ignore
 /database/seeders/DatabaseSeeder.php export-ignore
 /database/seeders/WirechatDemoSeeder.php export-ignore
 /database/seeders/Demo export-ignore

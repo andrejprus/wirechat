@@ -10,6 +10,7 @@ use App\Services\Admin\Alerts;
 use App\Services\Admin\GroupRemoval;
 use App\Services\Admin\Settings;
 use App\Services\Admin\SystemReport;
+use Database\Seeders\AdminDataSeeder;
 use Database\Seeders\Demo\Commands;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Cache;
@@ -103,6 +104,19 @@ Artisan::command('admin:watch', function (Settings $settings, SystemReport $repo
 })->purpose('Mail a warning when space or the queue passes its limit');
 
 Schedule::command('admin:watch')->hourly()->withoutOverlapping();
+
+// Takes away what `db:seed --class=AdminDataSeeder` added, and only that.
+if (class_exists(AdminDataSeeder::class)) {
+    Artisan::command('admin:remove-seeded-data', function (): void {
+        $deleted = AdminDataSeeder::remove();
+
+        foreach ($deleted as $table => $rows) {
+            $this->line(str_pad($table, 32).$rows);
+        }
+
+        $this->info($deleted === [] ? 'Nothing seeded to remove.' : 'Removed.');
+    })->purpose('Remove the invented administration records');
+}
 
 if (class_exists(Commands::class)) {
     Commands::register();
