@@ -176,10 +176,8 @@ class Status extends ModalComponent
         $this->dispatch('wc-profile-updated');
         $this->notifyDone($this->lasting($end), __('wirechat::toasts.status_set'), $emoji);
 
-        // Back to the list of chats. Not forced: a window left behind keeps what was typed in it.
-        $this->skipPreviousModals(100);
-        $this->closeWirechatModal();
-        $this->closeChatListDrawer();
+        // Back to the list of chats, past the settings the window may have been opened from.
+        $this->dispatch('closeChatListDrawer', toList: true);
         $this->skipRender();
     }
 

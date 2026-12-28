@@ -30,6 +30,8 @@ interface CloseOptions {
     panel?: string;
     skipPreviousModals?: number;
     destroySkipped?: boolean;
+    /** Leaves the whole window, unless a form in it would lose its unsaved input. */
+    toList?: boolean;
 }
 
 interface Dialog {
@@ -188,8 +190,9 @@ function dialog(closedEvent: 'wireChatModalClosed' | 'chatDrawerClosed' | 'chats
                 return;
             }
             // A Back button names nothing; a child that closes itself, after saving say, names how.
-            const back = data.force === undefined && data.skipPreviousModals === undefined;
-            this.closeDialog(data.force, data.skipPreviousModals, data.destroySkipped, target, back);
+            const back = data.force === undefined && data.skipPreviousModals === undefined && !data.toList;
+            const force = data.toList ? !this.holdsDraft() : data.force;
+            this.closeDialog(force, data.skipPreviousModals, data.destroySkipped, target, back);
         },
         closingModal(eventName: string) {
             const entry = this.entries[this.activeId];
