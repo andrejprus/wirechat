@@ -2,6 +2,8 @@
 
 namespace App\Moderation;
 
+use App\Models\User;
+use Carbon\CarbonInterface;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 use Wirechat\Wirechat\Services\DateFormats;
@@ -21,7 +23,9 @@ class RestrictionNotice extends Notification
     {
         $restriction = $this->restriction;
         $formats = app(DateFormats::class)->for($notifiable);
-        $until = $restriction->ends_at === null ? __('account::restrictions.forever') : $formats->dateTime($restriction->ends_at, 'LLL z');
+        $zone = $notifiable instanceof User ? ViewerZone::forMail($notifiable) : (string) config('app.timezone');
+        $written = static fn (CarbonInterface $at): string => $formats->dateTime($at->toImmutable()->setTimezone($zone), 'LLL z');
+        $until = $restriction->ends_at === null ? __('account::restrictions.forever') : $written($restriction->ends_at);
 
         $mail = (new MailMessage)
             ->subject(__('account::restrictions.mail.subject'))
@@ -29,7 +33,7 @@ class RestrictionNotice extends Notification
             ->line(__('account::restrictions.case', ['number' => $restriction->getKey()]))
             ->line(__('account::restrictions.type').': '.__('account::restrictions.types.'.$restriction->type))
             ->line(__('account::restrictions.reason').': '.$restriction->explanation())
-            ->line(__('account::restrictions.started').': '.$formats->dateTime($restriction->starts_at, 'LLL z'))
+            ->line(__('account::restrictions.started').': '.$written($restriction->starts_at))
             ->line(__('account::restrictions.ends').': '.$until);
 
         if ($forbidden = $restriction->forbidden()) {
