@@ -11,6 +11,7 @@ use App\Http\Controllers\Auth\ProfilePhotoController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\RestrictionController;
 use App\Http\Controllers\Auth\SessionController;
+use App\Http\Controllers\Auth\TwoFactorController;
 use App\Http\Controllers\Auth\VerificationController;
 use App\Services\Account\ProfileOptions;
 use Illuminate\Http\Request;
@@ -72,3 +73,9 @@ Route::controller(RestrictionController::class)->group(function (): void {
 Route::post('/locale', [LocaleController::class, 'update'])->name('locale.update');
 
 Route::post('/logout', [SessionController::class, 'destroy'])->middleware('auth')->name('logout');
+
+Route::middleware('auth')->group(function (): void {
+    Route::get('/two-factor', [TwoFactorController::class, 'show'])->name('two-factor');
+    Route::post('/two-factor', [TwoFactorController::class, 'store'])->name('two-factor.store');
+    Route::delete('/two-factor', [TwoFactorController::class, 'destroy'])->name('two-factor.destroy');
+});

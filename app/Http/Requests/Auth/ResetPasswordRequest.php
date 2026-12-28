@@ -2,6 +2,8 @@
 
 namespace App\Http\Requests\Auth;
 
+use App\Admin\PasswordRules;
+
 class ResetPasswordRequest extends AuthRequest
 {
     /**
@@ -23,7 +25,7 @@ class ResetPasswordRequest extends AuthRequest
         return [
             'token' => ['required', 'string'],
             'email' => ['required', 'string', 'email', 'max:255'],
-            'password' => ['required', 'string', 'min:8', 'max:72', 'confirmed'],
+            'password' => PasswordRules::rules(),
         ];
     }
 }

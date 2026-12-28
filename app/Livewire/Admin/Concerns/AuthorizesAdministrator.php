@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Admin\Concerns;
 
+use App\Admin\AdminAddresses;
 use App\Models\User;
 
 /**
@@ -24,7 +25,8 @@ trait AuthorizesAdministrator
         $user = auth()->user();
 
         abort_unless($user instanceof User && $user->canAdminister($this->ability())
-            && ($ability === null || $user->canAdminister($ability)), 403);
+            && ($ability === null || $user->canAdminister($ability))
+            && AdminAddresses::allows($user, request()->ip()), 403);
 
         return $user;
     }

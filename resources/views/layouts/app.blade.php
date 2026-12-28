@@ -29,6 +29,8 @@
 </head>
 
 <body  x-data x-cloak class="font-sans antialiased">
+    {{-- A host adds a notice above the page here. --}}
+    @stack('wirechat-banner')
     <div class="min-h-dvh bg-[var(--wc-light-primary)] dark:bg-[var(--wc-dark-primary)]">
 
         <!-- Page Content -->

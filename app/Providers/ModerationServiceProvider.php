@@ -8,12 +8,14 @@ use App\Moderation\Enforcement;
 use App\Moderation\GroupSettings;
 use App\Moderation\Restriction;
 use App\Moderation\Restrictions;
+use App\Services\Admin\Settings;
 use Illuminate\Auth\Events\Verified;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Livewire\Livewire;
 use Wirechat\Wirechat\Enums\ConversationType;
@@ -87,6 +89,21 @@ class ModerationServiceProvider extends ServiceProvider
             }
         });
         $this->on('creating', MessageRequest::class, static fn () => $refuse('new_chats'));
+        // Daily limits an administrator may set. Off until then.
+        $daily = static function (string $key): void {
+            $limit = (int) app(Settings::class)->get($key, 0);
+            $user = Auth::user();
+
+            if ($limit > 0 && $user instanceof User && ! $user->isStaff()) {
+                abort_unless(RateLimiter::attempt($key.':'.$user->getKey(), $limit, static fn () => true, 86400), 429, __('wirechat::chat.messages.rate_limit'));
+            }
+        };
+        $this->on('creating', Wirechat::conversationModelClass(), static function (Conversation $conversation) use ($daily): void {
+            if (! $conversation->isSelf()) {
+                $daily('limits.new_chats_per_day');
+            }
+        });
+        $this->on('creating', Wirechat::inviteModelClass(), static fn () => $daily('limits.invites_per_day'));
         $this->on('saving', Wirechat::groupModelClass(), static function (Group $group) use ($refuse): void {
             if (array_diff(array_keys($group->getDirty()), ['updated_at']) !== []) {
                 $refuse('groups');

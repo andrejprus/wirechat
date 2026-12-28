@@ -20,6 +20,7 @@ class AdminPage
         'journal' => ['account::moderation.nav.journal', 'list', 'journal.view'],
         'sign-ins' => ['account::moderation.nav.signins', 'login', 'users.view'],
         'bin' => ['account::removal.nav', 'trash', 'users.view'],
+        'settings' => ['account::settings.nav', 'sliders', 'settings.manage'],
     ];
 
     public function compose(View $view): void

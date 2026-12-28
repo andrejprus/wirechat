@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Admin\AdminAddresses;
 use App\Models\User;
 use Closure;
 use Illuminate\Http\Request;
@@ -14,7 +15,7 @@ class EnsureAdministrator
     {
         $user = $request->user();
 
-        abort_unless($user instanceof User && $user->mayAdminister(), 404);
+        abort_unless($user instanceof User && $user->mayAdminister() && AdminAddresses::allows($user, $request->ip()), 404);
 
         return $next($request);
     }

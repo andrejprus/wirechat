@@ -3,6 +3,7 @@
 namespace App\Services\Admin;
 
 use App\Models\User;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
@@ -13,6 +14,8 @@ use Illuminate\Support\Facades\Schema;
  */
 class Settings
 {
+    private const string CACHE = 'app-settings';
+
     /** @var array<string, mixed>|null */
     private ?array $stored = null;
 
@@ -24,12 +27,24 @@ class Settings
     /** @return array<string, mixed> */
     public function all(): array
     {
-        if ($this->stored === null) {
-            // Missing table or database: the configuration applies.
-            $this->stored = rescue(static fn (): array => Schema::hasTable('app_settings')
-                ? DB::table('app_settings')->pluck('value', 'key')->map(static fn (string $value): mixed => json_decode($value, true))->all()
-                : [], [], false);
-        }
+        // Kept in the cache, so that reading a setting costs a page no query.
+        $this->stored ??= rescue(static function (): array {
+            $stored = Cache::get(self::CACHE);
+
+            if (is_array($stored)) {
+                return $stored;
+            }
+
+            // Missing table or database: the configuration applies, and nothing is remembered.
+            if (! Schema::hasTable('app_settings')) {
+                return [];
+            }
+
+            $stored = DB::table('app_settings')->pluck('value', 'key')->map(static fn (string $value): mixed => json_decode($value, true))->all();
+            Cache::forever(self::CACHE, $stored);
+
+            return $stored;
+        }, [], false);
 
         return $this->stored;
     }
@@ -41,12 +56,20 @@ class Settings
             'updated_by' => $administrator->getKey(),
             'updated_at' => now(),
         ]);
-        $this->stored = null;
+        $this->changed();
     }
 
     public function forget(string $key): void
     {
         DB::table('app_settings')->where('key', $key)->delete();
+        $this->changed();
+    }
+
+    private function changed(): void
+    {
         $this->stored = null;
+        Cache::forget(self::CACHE);
+        // And again once stored: another request may have read the old values meanwhile.
+        DB::afterCommit(static fn () => Cache::forget(self::CACHE));
     }
 }

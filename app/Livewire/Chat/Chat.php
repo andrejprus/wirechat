@@ -727,7 +727,7 @@ class Chat extends Component
 
     protected function rateLimit()
     {
-        $perMinute = 60;
+        $perMinute = max(1, (int) config('wirechat.messages_per_minute', 60));
         // Ids repeat across participant models, so the type is part of the key.
         $key = 'send-message:'.auth()->user()?->getMorphClass().':'.auth()->id();
 

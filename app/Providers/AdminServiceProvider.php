@@ -7,6 +7,7 @@ use App\Livewire\Admin\Bin;
 use App\Livewire\Admin\Groups;
 use App\Livewire\Admin\Journal;
 use App\Livewire\Admin\Reports;
+use App\Livewire\Admin\Settings as SettingsPage;
 use App\Livewire\Admin\SignIns;
 use App\Livewire\Admin\Statistics;
 use App\Livewire\Admin\Users;
@@ -32,6 +33,7 @@ class AdminServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->app->register(ModerationServiceProvider::class);
+        $this->app->register(SettingsServiceProvider::class);
         $this->app->scoped(Settings::class);
         Livewire::component('app.admin.appeals', Appeals::class);
         Livewire::component('app.admin.bin', Bin::class);
@@ -40,6 +42,7 @@ class AdminServiceProvider extends ServiceProvider
         Livewire::component('app.admin.groups', Groups::class);
         Livewire::component('app.admin.journal', Journal::class);
         Livewire::component('app.admin.reports', Reports::class);
+        Livewire::component('app.admin.settings', SettingsPage::class);
         Livewire::component('app.admin.sign-ins', SignIns::class);
         Event::listen(Login::class, [SignInRecorder::class, 'succeeded']);
         Event::listen(Failed::class, [SignInRecorder::class, 'failed']);

@@ -1,3 +1,11 @@
+@if ($twoFactorOn ?? false)
+    <x-wirechat::link :href="route('two-factor')" class="wc-settings-row">
+        <span class="inline-flex size-8 shrink-0 items-center justify-center">
+            <x-wirechat::glyph name="shield" bare class="size-5" />
+        </span>
+        {{ __('account::settings.two_factor.title') }}
+    </x-wirechat::link>
+@endif
 <x-wirechat::link :href="route('account.requests')" class="wc-settings-row">
     <span class="inline-flex size-8 shrink-0 items-center justify-center">
         <x-wirechat::settings-icon name="person" />

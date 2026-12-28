@@ -3,4 +3,8 @@
     @include('app::layouts.app-shell')
 @endpush
 
+@push('wirechat-banner')
+    @include('app::banner')
+@endpush
+
 @include('wirechat::layouts.app', ['wirechatHasViewport' => true])
