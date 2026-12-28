@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use Wirechat\Wirechat\Facades\Wirechat;
 
 /*
 |--------------------------------------------------------------------------
@@ -12,7 +13,8 @@ use Illuminate\Support\Facades\Route;
 |
 */
 
-Route::redirect('/', '/test');
+// Asked per request: the panel's routes are not named yet while this file loads.
+Route::get('/', fn () => redirect(Wirechat::getDefaultPanel()->chatsRoute(false)));
 
 // An unknown address still passes the web middleware, so its error page knows the language and the account.
 Route::fallback(fn () => abort(404));

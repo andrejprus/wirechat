@@ -15,7 +15,7 @@ class TestPanelProvider extends PanelProvider
     {
         return $panel
             ->id('test')
-            ->path('test')
+            ->path('chats')
             ->settings()
             // A first contact waits in the recipient's Requests drawer until accepted.
             ->messageRequests()

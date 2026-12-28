@@ -13,7 +13,7 @@ class VerificationController extends AuthController
     public function notice(Request $request): View|RedirectResponse
     {
         if ($request->user()->hasVerifiedEmail()) {
-            return redirect()->intended('/test');
+            return redirect()->intended($this->chats());
         }
 
         $case = Restriction::available() ? $request->user()->liveRestrictions->firstWhere('type', 'email') : null;
@@ -31,7 +31,7 @@ class VerificationController extends AuthController
         $request->fulfill();
 
         // Keeps the rest of the session, such as a pending group invite.
-        return redirect()->intended('/test');
+        return redirect()->intended($this->chats());
     }
 
     public function send(Request $request): RedirectResponse
@@ -39,7 +39,7 @@ class VerificationController extends AuthController
         $user = $request->user();
 
         if ($user->hasVerifiedEmail()) {
-            return redirect()->intended('/test');
+            return redirect()->intended($this->chats());
         }
 
         $this->throttle('auth-verify:'.$user->getKey(), 3);

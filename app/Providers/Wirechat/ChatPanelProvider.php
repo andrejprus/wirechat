@@ -15,7 +15,7 @@ use Wirechat\Wirechat\Support\Like;
 
 /**
  * The application's chat panel. The tests use TestPanelProvider, its base.
- * Its id and path stay "test": links, invites and channel names carry them.
+ * Its id stays "test": stored invites and channel names carry it. No address does.
  */
 class ChatPanelProvider extends TestPanelProvider
 {

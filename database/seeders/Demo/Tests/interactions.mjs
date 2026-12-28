@@ -160,7 +160,7 @@ export async function check(browser, base, password, narrow, realtime, capture) 
         await page.locator('input[name=email]').fill(user + '@example.test');
         await page.locator('input[name=password]').fill(password);
         await page.locator('form[action$="/login"] button[type=submit]').click();
-        await page.waitForURL(base + '/test');
+        await page.waitForURL(base + '/chats');
         await page.locator('[dusk=header]').waitFor();
         return page;
     }

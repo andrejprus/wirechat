@@ -36,6 +36,9 @@ Route::name('wirechat.')
         }
 
         foreach ($panels as $panel) {
+            // Addresses name the panel by its path; route names keep the id.
+            $segment = $panel->getRoutePrefix() ?: $panel->getId();
+
             if ($panel->shouldRegisterInviteRoutes()) {
                 Route::prefix($panel->getRoutePrefix())
                     ->name("{$panel->getPath()}.")
@@ -56,7 +59,7 @@ Route::name('wirechat.')
             }
 
             // The full-window photo and video viewer of the panel's chats.
-            Route::get('wirechat/media/'.$panel->getId().'/{conversation}', [MediaController::class, 'index'])
+            Route::get('wirechat/media/'.$segment.'/{conversation}', [MediaController::class, 'index'])
                 ->middleware(array_merge(
                     ['web', "wirechat.setPanel:{$panel->getId()}"],
                     $panel->getMiddleware(),
@@ -65,7 +68,7 @@ Route::name('wirechat.')
                 ->name("media.{$panel->getId()}");
 
             // Message search, its calendar and the shared media lists.
-            Route::prefix('wirechat/search/'.$panel->getId())
+            Route::prefix('wirechat/search/'.$segment)
                 ->middleware(array_merge(
                     ['web', "wirechat.setPanel:{$panel->getId()}"],
                     $panel->getMiddleware(),
@@ -78,7 +81,7 @@ Route::name('wirechat.')
 
             // Heartbeat and typing of the panel's pages and widgets.
             if ($panel->hasPresence()) {
-                Route::prefix('wirechat/presence/'.$panel->getId())
+                Route::prefix('wirechat/presence/'.$segment)
                     ->name("presence.{$panel->getId()}.")
                     ->middleware(array_merge(
                         ['web', "wirechat.setPanel:{$panel->getId()}"],

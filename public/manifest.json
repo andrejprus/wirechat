@@ -1,8 +1,8 @@
 {
     "name": "Wirechat",
     "short_name": "Wirechat",
-    "id": "/test",
-    "start_url": "/test",
+    "id": "/chats",
+    "start_url": "/chats",
     "scope": "/",
     "display": "standalone",
     "background_color": "#ffffff",

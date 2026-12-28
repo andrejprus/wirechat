@@ -52,7 +52,7 @@ class SessionController extends AuthController
         $request->session()->regenerate();
 
         // Keeps the rest of the session, such as a pending group invite.
-        return redirect()->intended('/test');
+        return redirect()->intended($this->chats());
     }
 
     public function destroy(Request $request): RedirectResponse

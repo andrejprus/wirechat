@@ -5,6 +5,7 @@ namespace App\Http\Middleware;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Wirechat\Wirechat\Facades\Wirechat;
 
 /**
  * The application must never offer a passwordless sign-in (Testbench ships one under
@@ -17,7 +18,7 @@ class BlockPasswordlessSignIn
         abort_if($request->is('_workbench', '_workbench/*'), 404);
 
         if ($request->decodedPath() === '/') {
-            return redirect('/test');
+            return redirect(Wirechat::getDefaultPanel()->chatsRoute(false));
         }
 
         return $next($request);

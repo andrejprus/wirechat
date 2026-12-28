@@ -605,7 +605,7 @@ it('limits the extra group capacity to an individual demo request and restores i
     $panel = Wirechat::getPanel('test');
     $panel->maxGroupMembers(39);
     $middleware = new DemoCapacity;
-    $request = Request::create('/test');
+    $request = Request::create($panel->chatsRoute());
     $request->setUserResolver(fn () => $ordinary);
     $read = fn () => response((string) $panel->getMaxGroupMembers());
     expect($middleware->handle($request, $read)->getContent())->toBe('39');
