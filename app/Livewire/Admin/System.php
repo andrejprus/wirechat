@@ -6,6 +6,7 @@ use App\Admin\Chart;
 use App\Livewire\Admin\Concerns\AuthorizesAdministrator;
 use App\Livewire\Admin\Concerns\ConfirmsPassword;
 use App\Livewire\Admin\Concerns\HoldsPassword;
+use App\Livewire\Admin\Concerns\NotifiesAdmin;
 use App\Models\User;
 use App\Moderation\Journal;
 use App\Services\Admin\Settings;
@@ -20,13 +21,12 @@ use Livewire\Attributes\Locked;
 use Livewire\Component;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Livewire\Attributes\FlatInput;
-use Wirechat\Wirechat\Livewire\Concerns\SendsToasts;
 
 /** Space taken, cleanup, failed jobs and the services. */
 class System extends Component
 {
     use AuthorizesAdministrator, ConfirmsPassword, HoldsPassword;
-    use SendsToasts;
+    use NotifiesAdmin;
 
     #[FlatInput]
     public string $days = '365';
@@ -76,7 +76,7 @@ class System extends Component
         $count = $report->clean((int) $this->days, $this->kind);
         $journal->record($administrator, 'storage_cleared', null, null, ['kind' => $this->kind, 'older_than_days' => (int) $this->days, 'files' => $count]);
         $this->preview = null;
-        $this->notifyDone(__('account::usercard.done'));
+        $this->notifyRecorded('storage_cleared');
     }
 
     public function findOrphans(SystemReport $report): void
@@ -97,7 +97,7 @@ class System extends Component
 
         if (DB::table('jobs')->where('id', $this->recordId($id))->whereNull('reserved_at')->delete() > 0) {
             $journal->record($administrator, 'job_deleted', null, null, ['job' => (int) $id]);
-            $this->notifyDone(__('account::usercard.done'));
+            $this->notifyRecorded('job_deleted');
         }
     }
 
@@ -113,7 +113,7 @@ class System extends Component
         $journal->record($administrator, 'storage_cleared', null, null, ['lost_files' => count($orphans)]);
         $this->orphanCount = null;
         $this->orphanFiles = [];
-        $this->notifyDone(__('account::usercard.done'));
+        $this->notifyRecorded('storage_cleared');
     }
 
     /** Either right opens the page; each part asks for its own. */

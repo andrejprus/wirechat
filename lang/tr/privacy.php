@@ -40,7 +40,6 @@ return [
     ],
     'sections' => ['reach' => 'Size kimler ulaşabilir', 'visibility' => 'Başkaları ne görür'],
     'none' => 'Yok',
-    'save_failed' => 'Kaydedilemedi. Tekrar deneyin.',
     'add_exception' => 'İstisna ekle',
     'always_allow' => 'Her zaman izin ver',
     'never_allow' => 'Asla izin verme',

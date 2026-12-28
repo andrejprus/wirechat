@@ -10,7 +10,6 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 use Wirechat\Wirechat\Livewire\Attributes\FlatInput;
-use Wirechat\Wirechat\Livewire\Concerns\SendsToasts;
 
 /**
  * What every list of the administration has: search, filters, sorting, columns,
@@ -24,8 +23,8 @@ use Wirechat\Wirechat\Livewire\Concerns\SendsToasts;
  */
 trait ListsRecords
 {
+    use NotifiesAdmin;
     use PagesResults;
-    use SendsToasts;
 
     public const array PAGE_SIZES = [20, 50, 100];
 
@@ -204,7 +203,7 @@ trait ListsRecords
             ['state' => ['search' => $this->needle(), 'sort' => $this->sorting(), 'perPage' => $this->size(), 'filters' => $this->filters, 'hidden' => $this->hidden]],
         );
         $this->viewName = '';
-        $this->notifyDone(__('account::usercard.done'));
+        $this->notifyDone(__('account::usercard.done'), key: 'admin');
     }
 
     public function applyView(mixed $id): void
@@ -223,7 +222,7 @@ trait ListsRecords
     public function deleteView(mixed $id): void
     {
         $this->views()->whereKey($this->recordId($id))->delete();
-        $this->notifyDone(__('account::usercard.done'));
+        $this->notifyDone(__('account::usercard.done'), key: 'admin');
     }
 
     public function bulk(mixed $action): void
@@ -235,7 +234,7 @@ trait ListsRecords
         if ($ids !== []) {
             $this->{'bulk'.Str::studly($action)}($ids);
             $this->selected = [];
-            $this->notifyDone(__('account::usercard.done'));
+            $this->notifyDone($this->bulkActions()[$action]['label'].': '.__('account::usercard.done'), key: 'admin');
         }
     }
 

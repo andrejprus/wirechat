@@ -16,6 +16,7 @@ use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
 use Wirechat\Wirechat\Livewire\Concerns\ModalComponent;
 use Wirechat\Wirechat\Livewire\Concerns\ReauthorizesDialog;
+use Wirechat\Wirechat\Livewire\Concerns\SendsToasts;
 use Wirechat\Wirechat\Models\Group;
 use Wirechat\Wirechat\Models\Message;
 use Wirechat\Wirechat\Services\ChatLocks;
@@ -26,6 +27,7 @@ class ReportDialog extends ModalComponent
 {
     use HasPanel;
     use ReauthorizesDialog;
+    use SendsToasts;
     use WithFileUploads;
 
     #[Locked]
@@ -44,9 +46,6 @@ class ReportDialog extends ModalComponent
 
     #[Locked]
     public bool $widget = false;
-
-    #[Locked]
-    public bool $sent = false;
 
     public $reason = '';
 
@@ -80,7 +79,8 @@ class ReportDialog extends ModalComponent
 
         $reports->submit(auth()->user(), $this->kind, $target, $this->reason, trim((string) $this->comment) ?: null, $this->attach, $this->screenshot);
         $this->reset('comment', 'screenshot');
-        $this->sent = true;
+        $this->notifyDone(__('account::reports.sent'));
+        $this->forceClose()->closeWirechatModal();
     }
 
     public function render(): View

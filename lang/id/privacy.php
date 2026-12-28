@@ -40,7 +40,6 @@ return [
     ],
     'sections' => ['reach' => 'Siapa yang bisa menghubungi Anda', 'visibility' => 'Yang dilihat orang lain'],
     'none' => 'Tidak ada',
-    'save_failed' => 'Gagal menyimpan. Coba lagi.',
     'add_exception' => 'Tambah pengecualian',
     'always_allow' => 'Selalu izinkan',
     'never_allow' => 'Jangan pernah izinkan',

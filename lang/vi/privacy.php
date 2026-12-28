@@ -40,7 +40,6 @@ return [
     ],
     'sections' => ['reach' => 'Ai có thể liên hệ với bạn', 'visibility' => 'Người khác thấy gì'],
     'none' => 'Không có',
-    'save_failed' => 'Không lưu được. Hãy thử lại.',
     'add_exception' => 'Thêm ngoại lệ',
     'always_allow' => 'Luôn cho phép',
     'never_allow' => 'Không bao giờ cho phép',

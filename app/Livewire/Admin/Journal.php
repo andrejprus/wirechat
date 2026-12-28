@@ -9,6 +9,7 @@ use App\Livewire\Admin\Concerns\AuthorizesAdministrator;
 use App\Livewire\Admin\Concerns\ConfirmsPassword;
 use App\Livewire\Admin\Concerns\HoldsPassword;
 use App\Livewire\Admin\Concerns\ListsRecords;
+use App\Livewire\Admin\Concerns\NotifiesAdmin;
 use App\Models\User;
 use App\Moderation\JournalEntry;
 use App\Moderation\Reasons;
@@ -19,7 +20,6 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\View\View;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
-use Wirechat\Wirechat\Livewire\Concerns\SendsToasts;
 use Wirechat\Wirechat\Support\Enums\ToastType;
 use Wirechat\Wirechat\Support\Like;
 
@@ -28,7 +28,7 @@ class Journal extends Component
     /** @use ListsRecords<JournalEntry> */
     use AuthorizesAdministrator, ConfirmsPassword, HoldsPassword, ListsRecords;
 
-    use SendsToasts;
+    use NotifiesAdmin;
 
     public const array SUBJECTS = ['user', 'group', 'report', 'role', 'setting', 'reason', 'announcement'];
 

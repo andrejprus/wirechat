@@ -26,6 +26,7 @@ use App\Moderation\SecurityNotice;
 use App\Moderation\SignIn;
 use App\Moderation\ViewerZone;
 use App\Services\Account\BirthDate;
+use App\Services\Account\MaritalStatus;
 use App\Services\Account\ProfileBackground;
 use App\Services\Account\ProfileDetails;
 use App\Services\Account\ProfileOptions;
@@ -44,7 +45,6 @@ use Illuminate\View\View;
 use Livewire\Attributes\Locked;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Livewire\Attributes\FlatInput;
-use Wirechat\Wirechat\Livewire\Concerns\SendsToasts;
 use Wirechat\Wirechat\Services\Statuses;
 use Wirechat\Wirechat\Support\MediaOptimizer;
 
@@ -52,7 +52,7 @@ use Wirechat\Wirechat\Support\MediaOptimizer;
 trait ShowsUserCard
 {
     use ConfirmsPassword;
-    use SendsToasts;
+    use NotifiesAdmin;
 
     #[Locked]
     public ?int $cardId = null;
@@ -193,7 +193,7 @@ trait ShowsUserCard
             rescue(static fn () => $user->sendEmailVerificationNotification());
         }
 
-        $this->notifyDone(__('account::usercard.done'));
+        $this->notifyRecorded('user_edited');
     }
 
     /** Takes one entry out of the open form; saving the form makes it final. */
@@ -220,7 +220,7 @@ trait ShowsUserCard
             $journal->record($administrator, 'user_edited', $user, null, ['fields' => ['birth_date']]);
         });
         $this->birthDate = '';
-        $this->notifyDone(__('account::usercard.done'));
+        $this->notifyRecorded('user_edited');
     }
 
     /** A new photo is cropped to the middle square, as the owner's own editor does. */
@@ -265,7 +265,7 @@ trait ShowsUserCard
             app(Statuses::class)->clear($user);
             $journal->record($administrator, 'status_removed', $user);
         });
-        $this->notifyDone(__('account::usercard.done'));
+        $this->notifyRecorded('status_removed');
     }
 
     public function endSession(mixed $id, SessionRegistry $sessions, Journal $journal): void
@@ -307,7 +307,7 @@ trait ShowsUserCard
             }
         }
 
-        $this->notifyDone(__('account::usercard.done'));
+        $this->notifyRecorded('two_factor_reset');
     }
 
     private function endSessionsOf(?int $id, SessionRegistry $sessions, Journal $journal): void
@@ -317,7 +317,7 @@ trait ShowsUserCard
         $this->guardAccount($administrator, $user);
         $sessions->end($user, $id);
         $journal->record($administrator, 'sessions_ended', $user, null, ['all' => $id === null]);
-        $this->notifyDone(__('account::usercard.done'));
+        $this->notifyRecorded('sessions_ended');
     }
 
     /** Only an ADMIN_EMAILS administrator changes the account of another staff member. */
@@ -336,7 +336,7 @@ trait ShowsUserCard
         }
 
         $journal->record($administrator, 'user_edited', $user, null, ['fields' => ['photo']]);
-        $this->notifyDone(__('account::usercard.done'));
+        $this->notifyRecorded('user_edited');
     }
 
     /** For an owner who cannot receive the letter. */
@@ -356,7 +356,7 @@ trait ShowsUserCard
             $journal->record($administrator, 'user_verified', $user);
         }
 
-        $this->notifyDone(__('account::usercard.done'));
+        $this->notifyRecorded('user_verified');
     }
 
     /** The password is never seen or set here: the owner gets the usual link. */
@@ -397,7 +397,7 @@ trait ShowsUserCard
         }
 
         if ($sent) {
-            $this->notifyDone(__('account::usercard.done'));
+            $this->notifyDone(__('account::usercard.done'), key: 'admin');
         }
         $this->failed = ! $sent;
 
@@ -447,8 +447,7 @@ trait ShowsUserCard
         foreach (array_keys(ProfileBackground::LISTS) as $list) {
             $facts[__('account::background.'.$list)] = ProfileBackground::summary($list, $fields['card'][$list] ?? '');
         }
-        $status = $fields['card']['marital_status'] ?? '';
-        $facts[__('account::background.marital_status')] = $status === '' ? '' : __('account::background.statuses.'.$status);
+        $facts[__('account::background.marital_status')] = MaritalStatus::tryFrom($fields['card']['marital_status'] ?? '')?->label() ?? '';
 
         $facts[__('wirechat::status.title')] = $this->statusLine($user);
 
@@ -527,6 +526,7 @@ trait ShowsUserCard
             'zones' => $choices('timezones'),
             'locales' => SetLocale::LOCALES,
             'statuses' => ProfileBackground::statuses(),
+            'statusGlyphs' => ['' => 'ban'] + array_combine(array_column(MaritalStatus::cases(), 'value'), array_map(static fn (MaritalStatus $status): array => $status->glyph(), MaritalStatus::cases())),
             'textStatus' => $this->statusLine($user),
             'entries' => array_map(
                 fn (string $list): array => ProfileBackground::details($list, ProfileBackground::decode($this->card[$list] ?? '')),

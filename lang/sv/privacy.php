@@ -40,7 +40,6 @@ return [
     ],
     'sections' => ['reach' => 'Vem som kan nå dig', 'visibility' => 'Vad andra ser'],
     'none' => 'Ingen',
-    'save_failed' => 'Det gick inte att spara. Försök igen.',
     'add_exception' => 'Lägg till undantag',
     'always_allow' => 'Tillåt alltid',
     'never_allow' => 'Tillåt aldrig',

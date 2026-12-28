@@ -86,7 +86,7 @@ class Info extends ModalComponent
         }
 
         $this->dispatch('wirechat-lists-changed');
-        $this->notifyDone(__('wirechat::toasts.chat_listed'));
+        $this->notifyDone(__('wirechat::toasts.chat_listed'), key: 'contact-list');
     }
 
     protected function liveScopes(): array

@@ -40,7 +40,6 @@ return [
     ],
     'sections' => ['reach' => 'Ki érhet el téged', 'visibility' => 'Amit mások látnak'],
     'none' => 'Senki',
-    'save_failed' => 'Nem sikerült menteni. Próbáld újra.',
     'add_exception' => 'Kivétel hozzáadása',
     'always_allow' => 'Mindig engedélyezett',
     'never_allow' => 'Soha nem engedélyezett',

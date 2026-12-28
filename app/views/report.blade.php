@@ -7,37 +7,33 @@
             <x-wirechat::glyph name="flag" />{{ __('account::reports.title') }}
         </h3>
     </header>
-    @if ($this->sent)
-        <p role="status" class="flex items-center gap-2 p-4 text-sm"><x-wirechat::glyph name="check" />{{ __('account::reports.sent') }}</p>
-    @else
-        <form wire:submit="send" class="flex min-h-0 flex-col gap-3 overflow-y-auto p-4 text-sm">
-            <x-wirechat::label class="flex flex-col gap-1">
-                {{ __('account::restrictions.reason') }}
-                <x-wirechat::select glyph="flag" wire:model="reason" required>
-                    <option value=""></option>
-                    @foreach ($reasons as $category => $items)
-                        <optgroup label="{{ $category }}">
-                            @foreach ($items as $code => $label)
-                                <option value="{{ $code }}">{{ $label }}</option>
-                            @endforeach
-                        </optgroup>
-                    @endforeach
-                </x-wirechat::select>
+    <form wire:submit="send" class="flex min-h-0 flex-col gap-3 overflow-y-auto p-4 text-sm">
+        <x-wirechat::label class="flex flex-col gap-1">
+            {{ __('account::restrictions.reason') }}
+            <x-wirechat::select glyph="flag" wire:model="reason" required>
+                <option value=""></option>
+                @foreach ($reasons as $category => $items)
+                    <optgroup label="{{ $category }}">
+                        @foreach ($items as $code => $label)
+                            <option value="{{ $code }}">{{ $label }}</option>
+                        @endforeach
+                    </optgroup>
+                @endforeach
+            </x-wirechat::select>
+        </x-wirechat::label>
+        @error('reason') <x-wirechat::field-error>{{ $message }}</x-wirechat::field-error> @enderror
+        @include('app::admin.field', ['name' => 'comment', 'label' => __('account::reports.comment'), 'long' => true])
+        @if ($this->kind === 'message')
+            <x-wirechat::label class="flex items-center gap-2">
+                <x-wirechat::checkbox wire:model="attach" />
+                {{ __('account::reports.attach') }}
             </x-wirechat::label>
-            @error('reason') <x-wirechat::field-error>{{ $message }}</x-wirechat::field-error> @enderror
-            @include('app::admin.field', ['name' => 'comment', 'label' => __('account::reports.comment'), 'long' => true])
-            @if ($this->kind === 'message')
-                <x-wirechat::label class="flex items-center gap-2">
-                    <x-wirechat::checkbox wire:model="attach" />
-                    {{ __('account::reports.attach') }}
-                </x-wirechat::label>
-            @endif
-            <x-wirechat::label class="flex flex-col gap-1">
-                <span class="flex items-center gap-1"><x-wirechat::glyph name="photo" />{{ __('account::reports.screenshot') }}</span>
-                <x-wirechat::input type="file" wire:model="screenshot" accept=".jpg,.jpeg,.png,.webp" />
-            </x-wirechat::label>
-            @error('screenshot') <x-wirechat::field-error>{{ $message }}</x-wirechat::field-error> @enderror
-            <x-wirechat::button type="submit" size="sm" icon="flag" class="self-end" wire:loading.attr="disabled" wire:target="send, screenshot">{{ __('account::reports.send') }}</x-wirechat::button>
-        </form>
-    @endif
+        @endif
+        <x-wirechat::label class="flex flex-col gap-1">
+            <span class="flex items-center gap-1"><x-wirechat::glyph name="photo" />{{ __('account::reports.screenshot') }}</span>
+            <x-wirechat::input type="file" wire:model="screenshot" accept=".jpg,.jpeg,.png,.webp" />
+        </x-wirechat::label>
+        @error('screenshot') <x-wirechat::field-error>{{ $message }}</x-wirechat::field-error> @enderror
+        <x-wirechat::button type="submit" size="sm" icon="flag" class="self-end" wire:loading.attr="disabled" wire:target="send, screenshot">{{ __('account::reports.send') }}</x-wirechat::button>
+    </form>
 </div>

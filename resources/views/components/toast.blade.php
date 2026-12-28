@@ -10,7 +10,7 @@
         <template x-for="toast in toasts" :key="toast.id">
             <div class="wc-toast" x-bind:data-type="toast.type" x-bind:data-held="toast.held" x-bind:data-leaving="toast.leaving"
                 x-bind:style="{ '--wc-toast-drag': toast.drag + 'px', '--wc-toast-time': toast.duration + 'ms', '--wc-toast-gone': toast.gone + 'ms' }"
-                x-on:mouseenter="hold(toast.id)" x-on:mouseleave="release(toast.id, $event)"
+                x-on:pointerenter="enter(toast.id, $event)" x-on:pointerleave="leave(toast.id, $event)"
                 x-on:focusin="hold(toast.id)" x-on:focusout="release(toast.id)"
                 x-on:pointerdown="press(toast.id, $event)" x-on:pointermove="move($event)"
                 x-on:pointerup="lift(toast.id, $event)" x-on:pointercancel="lift(toast.id, $event)">

@@ -210,6 +210,7 @@ class Lists extends ModalComponent
 
         $this->lists()->move($this->owner(), $this->lists()->find($this->owner(), $list), (int) $place);
         $this->changed();
+        $this->notifyDone(__('wirechat::toasts.lists_ordered'));
     }
 
     /** The same by keyboard or button: one place up or down. */
@@ -227,6 +228,7 @@ class Lists extends ModalComponent
         $copy = $this->lists()->duplicate($this->owner(), $this->current());
         $this->changed();
         $this->edit($copy->getKey());
+        $this->notifyDone(__('wirechat::toasts.list_created'));
     }
 
     public function toggleSelecting(): void
@@ -255,6 +257,7 @@ class Lists extends ModalComponent
         $this->lists()->merge($this->owner(), ...$lists);
         $this->finishSelecting(array_slice($lists, 1));
         $this->edit($lists[0]->getKey());
+        $this->notifyDone(__('wirechat::toasts.list_saved'));
     }
 
     public function markAllRead(): void
@@ -270,7 +273,7 @@ class Lists extends ModalComponent
 
         app(ListChats::class)->mute($this->owner(), $this->panel(), $this->current(), $muted ? 'forever' : null);
         $this->changed();
-        $this->notifyDone(__($muted ? 'wirechat::toasts.lists_muted' : 'wirechat::toasts.chat_unmuted'));
+        $this->notifyDone(__($muted ? 'wirechat::toasts.lists_muted' : 'wirechat::toasts.lists_unmuted'));
     }
 
     public function archiveAll(mixed $archived): void
@@ -280,7 +283,7 @@ class Lists extends ModalComponent
 
         app(ListChats::class)->archive($this->owner(), $this->panel(), $this->current(), $archived);
         $this->changed();
-        $this->notifyDone(__($archived ? 'wirechat::toasts.lists_archived' : 'wirechat::toasts.chat_unarchived'));
+        $this->notifyDone(__($archived ? 'wirechat::toasts.lists_archived' : 'wirechat::toasts.lists_unarchived'));
     }
 
     /** Takes a group or one's own chat out of the open list, or puts it in. */
@@ -293,6 +296,7 @@ class Lists extends ModalComponent
 
         $this->lists()->toggleChat($this->owner(), $this->current(), $entry['chat']);
         $this->changed();
+        $this->notifyDone(__('wirechat::toasts.list_changed'));
     }
 
     public function addPickedGroups(): void

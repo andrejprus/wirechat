@@ -27,7 +27,7 @@ class Enforcement
     ];
 
     /** With all of these forbidden there is nothing to write at all. */
-    private const array WRITING = ['messages', 'attachments', 'voice', 'video', 'reactions'];
+    private const array WRITING = [RestrictionAction::Messages->value, RestrictionAction::Attachments->value, RestrictionAction::Voice->value, RestrictionAction::Video->value, RestrictionAction::Reactions->value];
 
     /** @var array<int, string>|null conversation id => "read_only" or "closed" */
     private ?array $groups = null;

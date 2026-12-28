@@ -8,6 +8,7 @@ use App\Http\Middleware\SetLocale;
 use App\Livewire\Admin\Concerns\AuthorizesAdministrator;
 use App\Livewire\Admin\Concerns\ConfirmsPassword;
 use App\Livewire\Admin\Concerns\HoldsPassword;
+use App\Livewire\Admin\Concerns\NotifiesAdmin;
 use App\Models\User;
 use App\Moderation\Journal;
 use App\Moderation\ViewerZone;
@@ -25,7 +26,6 @@ use Livewire\WithFileUploads;
 use Symfony\Component\HttpFoundation\IpUtils;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Livewire\Attributes\FlatInput;
-use Wirechat\Wirechat\Livewire\Concerns\SendsToasts;
 use Wirechat\Wirechat\Support\Enums\ToastType;
 use Wirechat\Wirechat\Support\MediaOptimizer;
 
@@ -33,7 +33,7 @@ use Wirechat\Wirechat\Support\MediaOptimizer;
 class Settings extends Component
 {
     use AuthorizesAdministrator, ConfirmsPassword, HoldsPassword, WithFileUploads;
-    use SendsToasts;
+    use NotifiesAdmin;
 
     /** The picture of each group in the menu of the page. */
     private const array GROUP_ICONS = [

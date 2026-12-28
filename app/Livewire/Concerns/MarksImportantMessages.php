@@ -35,6 +35,6 @@ trait MarksImportantMessages
 
         $marks = app(ImportantMessages::class);
         $important ? $marks->mark($participant, $message) : $marks->unmark($participant, $message);
-        $this->notifyDone(__($important ? 'wirechat::toasts.marked_important' : 'wirechat::toasts.unmarked_important'));
+        $this->notifyDone(__($important ? 'wirechat::toasts.marked_important' : 'wirechat::toasts.unmarked_important'), key: 'important');
     }
 }

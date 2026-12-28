@@ -121,7 +121,7 @@ trait PinsMessages
                 $this->sendPinnedLine($participant, $message);
             }
         }
-        $this->notifyDone(__('wirechat::toasts.message_pinned'));
+        $this->notifyDone(__('wirechat::toasts.message_pinned'), key: 'pin');
     }
 
     public function unpinMessage(string $id): void
@@ -149,7 +149,7 @@ trait PinsMessages
             unset($this->pinState, $this->pinnedMessages);
             $this->pinIndex = 0;
             $this->announcePins();
-            $this->notifyDone(__($messages === null ? 'wirechat::toasts.messages_unpinned' : 'wirechat::toasts.message_unpinned'));
+            $this->notifyDone(__($messages === null ? 'wirechat::toasts.messages_unpinned' : 'wirechat::toasts.message_unpinned'), key: 'pin');
         }
     }
 

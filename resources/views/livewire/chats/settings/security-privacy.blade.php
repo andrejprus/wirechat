@@ -1,4 +1,4 @@
-<x-wirechat::settings-page x-data="wirechatPrivacy" data-failed="{{ __('wirechat::privacy.save_failed') }}" x-on:keydown.escape="closeLayer($event)"
+<x-wirechat::settings-page x-data="wirechatPrivacy" x-on:keydown.escape="closeLayer($event)"
     x-on:wc-setting-focus="reveal($event)" :title="__('wirechat::chats.settings.security_privacy.heading')"
     :title-id="'wc-title-'.$this->getId()" heading-dusk="settings-security-privacy-heading">
 

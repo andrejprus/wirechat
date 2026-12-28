@@ -5,6 +5,7 @@ namespace App\Livewire\Admin;
 use App\Http\Middleware\SetLocale;
 use App\Livewire\Admin\Concerns\AuthorizesAdministrator;
 use App\Livewire\Admin\Concerns\ListsRecords;
+use App\Livewire\Admin\Concerns\NotifiesAdmin;
 use App\Moderation\Journal;
 use App\Moderation\Template;
 use Illuminate\Database\Eloquent\Builder;
@@ -15,7 +16,6 @@ use Illuminate\View\View;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
 use Wirechat\Wirechat\Livewire\Attributes\FlatInput;
-use Wirechat\Wirechat\Livewire\Concerns\SendsToasts;
 use Wirechat\Wirechat\Support\Like;
 
 /** The saved texts for decisions and answers. */
@@ -24,7 +24,7 @@ class Templates extends Component
     /** @use ListsRecords<Template> */
     use AuthorizesAdministrator, ListsRecords;
 
-    use SendsToasts;
+    use NotifiesAdmin;
 
     /** The template being edited; 0 is a new one. */
     #[Locked]
@@ -76,7 +76,7 @@ class Templates extends Component
         ])->save();
         $journal->record($administrator, 'template_saved', null, null, ['title' => $one->title]);
         $this->templateId = null;
-        $this->notifyDone(__('account::usercard.done'));
+        $this->notifyRecorded('template_saved');
     }
 
     public function removeTemplate(mixed $id, Journal $journal): void
@@ -86,7 +86,7 @@ class Templates extends Component
         $journal->record($administrator, 'template_removed', null, ['title' => $one->title]);
         $one->delete();
         $this->templateId = null;
-        $this->notifyDone(__('account::usercard.done'));
+        $this->notifyRecorded('template_removed');
     }
 
     protected function ability(): string

@@ -5,6 +5,7 @@ namespace App\Livewire\Admin;
 use App\Admin\FailedJob;
 use App\Livewire\Admin\Concerns\AuthorizesAdministrator;
 use App\Livewire\Admin\Concerns\ListsRecords;
+use App\Livewire\Admin\Concerns\NotifiesAdmin;
 use App\Moderation\Journal;
 use App\Moderation\ViewerZone;
 use Illuminate\Database\Eloquent\Builder;
@@ -13,7 +14,6 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schema;
 use Livewire\Component;
-use Wirechat\Wirechat\Livewire\Concerns\SendsToasts;
 use Wirechat\Wirechat\Support\Like;
 
 /** The failed jobs, to retry or delete. */
@@ -22,7 +22,7 @@ class Jobs extends Component
     /** @use ListsRecords<FailedJob> */
     use AuthorizesAdministrator, ListsRecords;
 
-    use SendsToasts;
+    use NotifiesAdmin;
 
     public function retry(mixed $id, Journal $journal): void
     {
@@ -30,7 +30,7 @@ class Jobs extends Component
         $job = FailedJob::query()->findOrFail($this->recordId($id));
         Artisan::call('queue:retry', ['id' => [$job->uuid]]);
         $journal->record($administrator, 'job_retried', null, null, ['job' => $job->id]);
-        $this->notifyDone(__('account::usercard.done'));
+        $this->notifyRecorded('job_retried');
     }
 
     public function forget(mixed $id, Journal $journal): void
@@ -39,7 +39,7 @@ class Jobs extends Component
         $job = FailedJob::query()->findOrFail($this->recordId($id));
         $job->delete();
         $journal->record($administrator, 'job_deleted', null, null, ['job' => $job->id]);
-        $this->notifyDone(__('account::usercard.done'));
+        $this->notifyRecorded('job_deleted');
     }
 
     protected function ability(): string

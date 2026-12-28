@@ -183,7 +183,7 @@ class Members extends ModalComponent
 
         if ($participant->role !== $role) {
             $participant->update(['role' => $role]);
-            $this->notifyDone(__($role === ParticipantRole::ADMIN ? 'wirechat::toasts.admin_added' : 'wirechat::toasts.admin_removed'));
+            $this->notifyDone(__($role === ParticipantRole::ADMIN ? 'wirechat::toasts.admin_added' : 'wirechat::toasts.admin_removed'), key: 'member-role');
         }
 
         // Also when nothing changed, so that a stale dialog shows the real role.

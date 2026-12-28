@@ -454,13 +454,13 @@ class Chat extends Component
         abort_unless(in_array($duration, Mute::DURATIONS, true), 422);
 
         $this->setMute($duration);
-        $this->notifyDone(__('wirechat::toasts.chat_muted'));
+        $this->notifyDone(__('wirechat::toasts.chat_muted'), key: 'chat-mute');
     }
 
     public function unmuteConversation(): void
     {
         $this->setMute(null);
-        $this->notifyDone(__('wirechat::toasts.chat_unmuted'));
+        $this->notifyDone(__('wirechat::toasts.chat_unmuted'), key: 'chat-mute');
     }
 
     private function setMute(?string $duration): void
@@ -635,6 +635,10 @@ class Chat extends Component
         $this->removeMessages($removed);
         $this->refreshConversationList();
 
+        if ($removed->count() === $messages->count()) {
+            $this->notifyDone(__($removed->count() > 1 ? 'wirechat::toasts.messages_deleted' : 'wirechat::toasts.message_deleted'));
+        }
+
         if (! $forEveryone) {
             return;
         }
@@ -657,7 +661,6 @@ class Chat extends Component
         $this->authorizeDeletion($message, false, $this->authParticipant);
 
         $this->deleteAuthorized(collect([$message]), false);
-        $this->notifyDone(__('wirechat::toasts.message_deleted'));
     }
 
     public function deleteForEveryone(string $id): void
@@ -666,7 +669,6 @@ class Chat extends Component
         $this->authorizeDeletion($message, true, $this->conversation->participant($this->auth));
 
         $this->deleteAuthorized(collect([$message]), true);
-        $this->notifyDone(__('wirechat::toasts.message_deleted'));
     }
 
     /** Deletes the messages picked in the history: every one of them may be deleted, or none is. */
@@ -688,7 +690,6 @@ class Chat extends Component
         $messages->each(fn (Message $message) => $this->authorizeDeletion($message, $forEveryone, $participant));
 
         $this->deleteAuthorized($messages, $forEveryone);
-        $this->notifyDone(__($messages->count() > 1 ? 'wirechat::toasts.messages_deleted' : 'wirechat::toasts.message_deleted'));
     }
 
     /**

@@ -7,6 +7,7 @@ use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
 use Wirechat\Wirechat\Enums\PrivacySetting;
+use Wirechat\Wirechat\Enums\StatusDuration;
 use Wirechat\Wirechat\Models\Status;
 use Wirechat\Wirechat\Queries\PresenceAudience;
 use Wirechat\Wirechat\Support\LiveUpdates;
@@ -23,7 +24,7 @@ class Statuses
     public const int TEXT_LENGTH = 80;
 
     /** Expiry choices; "custom" takes a time of its own. */
-    public const array DURATIONS = ['30m', '1h', '4h', 'today', 'week', 'custom', 'never'];
+    public const array DURATIONS = [StatusDuration::HALF_HOUR->value, StatusDuration::HOUR->value, StatusDuration::FOUR_HOURS->value, StatusDuration::TODAY->value, StatusDuration::WEEK->value, StatusDuration::CUSTOM->value, StatusDuration::NEVER->value];
 
     public static function isEmoji(string $value): bool
     {
@@ -34,16 +35,7 @@ class Statuses
     /** The end of a chosen duration, in the application's zone; null for "never". */
     public function endOf(string $duration, string $timezone, ?CarbonImmutable $custom = null): ?CarbonImmutable
     {
-        $now = CarbonImmutable::now($timezone);
-        $end = match ($duration) {
-            '30m' => $now->addMinutes(30),
-            '1h' => $now->addHour(),
-            '4h' => $now->addHours(4),
-            'today' => $now->endOfDay(),
-            'week' => $now->endOfWeek(CarbonInterface::SUNDAY),
-            'custom' => $custom,
-            default => null,
-        };
+        $end = StatusDuration::tryFrom($duration)?->end(CarbonImmutable::now($timezone), $custom);
 
         return $end?->setTimezone((string) config('app.timezone', 'UTC'));
     }

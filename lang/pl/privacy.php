@@ -40,7 +40,6 @@ return [
     ],
     'sections' => ['reach' => 'Kto może się z Tobą skontaktować', 'visibility' => 'Co widzą inni'],
     'none' => 'Brak',
-    'save_failed' => 'Nie udało się zapisać. Spróbuj ponownie.',
     'add_exception' => 'Dodaj wyjątek',
     'always_allow' => 'Zawsze zezwalaj',
     'never_allow' => 'Nigdy nie zezwalaj',

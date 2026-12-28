@@ -6,6 +6,7 @@ use App\Admin\Avatars;
 use App\Admin\Refs;
 use App\Livewire\Admin\Concerns\AuthorizesAdministrator;
 use App\Livewire\Admin\Concerns\ListsRecords;
+use App\Livewire\Admin\Concerns\NotifiesAdmin;
 use App\Models\User;
 use App\Moderation\AccountRequest;
 use App\Moderation\Journal;
@@ -13,7 +14,6 @@ use App\Moderation\ViewerZone;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Livewire\Component;
-use Wirechat\Wirechat\Livewire\Concerns\SendsToasts;
 
 /** Account deletion requests awaiting review and their outcomes. */
 class Requests extends Component
@@ -21,7 +21,7 @@ class Requests extends Component
     /** @use ListsRecords<AccountRequest> */
     use AuthorizesAdministrator, ListsRecords;
 
-    use SendsToasts;
+    use NotifiesAdmin;
 
     private const array STATUSES = ['new', 'done', 'rejected'];
 
@@ -31,7 +31,7 @@ class Requests extends Component
         abort_unless(in_array($status, ['done', 'rejected'], true), 422);
         $answered = AccountRequest::answerPending($administrator, [$this->recordId($id)], $status, $journal);
         abort_if($answered === 0, 404);
-        $this->notifyDone(__('account::usercard.done'));
+        $this->notifyRecorded('request_answered');
     }
 
     protected function ability(): string

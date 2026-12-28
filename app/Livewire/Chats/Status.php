@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
+use Wirechat\Wirechat\Enums\StatusDuration;
 use Wirechat\Wirechat\Livewire\Attributes\FlatInput;
 use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
 use Wirechat\Wirechat\Livewire\Concerns\ModalComponent;
@@ -33,23 +34,13 @@ class Status extends ModalComponent
 
     /** Ready statuses: each fills the form, which may still be changed. */
     private const array PRESETS = [
-        'meeting' => ['emoji' => '📅', 'duration' => '1h', 'glyph' => 'calendar', 'colour' => 'text-sky-600 dark:text-sky-400'],
-        'busy' => ['emoji' => '⛔', 'duration' => '1h', 'glyph' => 'ban', 'colour' => 'text-red-600 dark:text-red-400'],
-        'lunch' => ['emoji' => '🍽️', 'duration' => '1h', 'glyph' => 'clock', 'colour' => 'text-amber-600 dark:text-amber-400'],
-        'remote' => ['emoji' => '🏠', 'duration' => 'today', 'glyph' => 'globe', 'colour' => 'text-emerald-600 dark:text-emerald-400'],
-        'commuting' => ['emoji' => '🚌', 'duration' => '30m', 'glyph' => 'send', 'colour' => 'text-violet-600 dark:text-violet-400'],
-        'vacation' => ['emoji' => '🌴', 'duration' => 'week', 'glyph' => 'star', 'colour' => 'text-orange-600 dark:text-orange-400'],
-        'sick' => ['emoji' => '🤒', 'duration' => 'today', 'glyph' => 'heart', 'colour' => 'text-pink-600 dark:text-pink-400'],
-    ];
-
-    private const array DURATION_GLYPHS = [
-        '30m' => ['clock', 'text-sky-600 dark:text-sky-400'],
-        '1h' => ['clock', 'text-emerald-600 dark:text-emerald-400'],
-        '4h' => ['clock', 'text-amber-600 dark:text-amber-400'],
-        'today' => ['calendar', 'text-orange-600 dark:text-orange-400'],
-        'week' => ['calendar', 'text-violet-600 dark:text-violet-400'],
-        'custom' => ['edit', 'text-pink-600 dark:text-pink-400'],
-        'never' => ['pin', 'text-red-600 dark:text-red-400'],
+        'meeting' => ['emoji' => '📅', 'duration' => StatusDuration::HOUR->value, 'glyph' => 'calendar', 'colour' => 'text-sky-600 dark:text-sky-400'],
+        'busy' => ['emoji' => '⛔', 'duration' => StatusDuration::HOUR->value, 'glyph' => 'ban', 'colour' => 'text-red-600 dark:text-red-400'],
+        'lunch' => ['emoji' => '🍽️', 'duration' => StatusDuration::HOUR->value, 'glyph' => 'clock', 'colour' => 'text-amber-600 dark:text-amber-400'],
+        'remote' => ['emoji' => '🏠', 'duration' => StatusDuration::TODAY->value, 'glyph' => 'globe', 'colour' => 'text-emerald-600 dark:text-emerald-400'],
+        'commuting' => ['emoji' => '🚌', 'duration' => StatusDuration::HALF_HOUR->value, 'glyph' => 'send', 'colour' => 'text-violet-600 dark:text-violet-400'],
+        'vacation' => ['emoji' => '🌴', 'duration' => StatusDuration::WEEK->value, 'glyph' => 'star', 'colour' => 'text-orange-600 dark:text-orange-400'],
+        'sick' => ['emoji' => '🤒', 'duration' => StatusDuration::TODAY->value, 'glyph' => 'heart', 'colour' => 'text-pink-600 dark:text-pink-400'],
     ];
 
     private const string LOCAL = 'Y-m-d\TH:i';
@@ -61,7 +52,7 @@ class Status extends ModalComponent
     public mixed $emoji = '';
 
     #[FlatInput]
-    public mixed $duration = '1h';
+    public mixed $duration = StatusDuration::HOUR->value;
 
     /** A time of the viewer's own zone, for the "custom" duration. */
     #[FlatInput]
@@ -230,7 +221,7 @@ class Status extends ModalComponent
             'own' => $listed('own'),
             'recent' => $listed('recent'),
             'durations' => Statuses::DURATIONS,
-            'durationGlyphs' => self::DURATION_GLYPHS,
+            'durationGlyphs' => array_combine(Statuses::DURATIONS, array_map(static fn (StatusDuration $duration): array => $duration->glyph(), StatusDuration::cases())),
             ...$this->pickerData(),
             'maxLength' => Statuses::TEXT_LENGTH,
             'zone' => $zone,

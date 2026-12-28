@@ -43,7 +43,7 @@
             </x-wirechat::field>
         @endforeach
         <x-wirechat::field :label="__('account::background.marital_status')">
-            <x-wirechat::select glyph="heart" :glyphs="['' => 'ban', 'single' => ['user', 'text-sky-600 dark:text-sky-400'], 'relationship' => ['heart', 'text-pink-600 dark:text-pink-400'], 'engaged' => ['star', 'text-amber-600 dark:text-amber-400'], 'married' => ['heart', 'text-red-600 dark:text-red-400'], 'civil_partnership' => ['users', 'text-violet-600 dark:text-violet-400'], 'complicated' => ['warning', 'text-orange-600 dark:text-orange-400'], 'separated' => ['unpin', 'text-amber-600 dark:text-amber-400'], 'divorced' => ['x', 'text-red-600 dark:text-red-400'], 'widowed' => ['flag', 'text-violet-600 dark:text-violet-400']]" wire:model="card.marital_status">
+            <x-wirechat::select glyph="heart" :glyphs="$statusGlyphs" wire:model="card.marital_status">
                 <option value="">{{ __('account::background.not_specified') }}</option>
                 @foreach ($statuses as $status)
                     <option value="{{ $status['value'] }}">{{ $status['label'] }}</option>

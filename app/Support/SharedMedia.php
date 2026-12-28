@@ -2,11 +2,13 @@
 
 namespace Wirechat\Wirechat\Support;
 
+use Wirechat\Wirechat\Enums\SharedMediaKind;
+
 /** The tabs of shared media and the pictures of its file rows. */
 class SharedMedia
 {
     /** In the order of the tabs. Each is a type of MessageSearch. */
-    public const KINDS = ['media', 'files', 'voice', 'links', 'music'];
+    public const KINDS = [SharedMediaKind::MEDIA->value, SharedMediaKind::FILES->value, SharedMediaKind::VOICE->value, SharedMediaKind::LINKS->value, SharedMediaKind::MUSIC->value];
 
     private const CATEGORIES = [
         'pdf' => ['pdf'],

@@ -9,6 +9,7 @@ use App\Livewire\Admin\Concerns\AuthorizesAdministrator;
 use App\Livewire\Admin\Concerns\ConfirmsPassword;
 use App\Livewire\Admin\Concerns\HoldsPassword;
 use App\Livewire\Admin\Concerns\ListsRecords;
+use App\Livewire\Admin\Concerns\NotifiesAdmin;
 use App\Moderation\ViewerZone;
 use App\Services\Admin\Approvals as Queue;
 use Illuminate\Database\Eloquent\Builder;
@@ -16,7 +17,6 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Lang;
 use Illuminate\View\View;
 use Livewire\Component;
-use Wirechat\Wirechat\Livewire\Concerns\SendsToasts;
 use Wirechat\Wirechat\Support\Like;
 
 /** Removals and permanent bans waiting for a second administrator. */
@@ -25,7 +25,7 @@ class Approvals extends Component
     /** @use ListsRecords<Approval> */
     use AuthorizesAdministrator, ConfirmsPassword, HoldsPassword, ListsRecords;
 
-    use SendsToasts;
+    use NotifiesAdmin;
 
     private const array KINDS = ['account_remove', 'group_remove', 'group_merge', 'restrict', 'appeal'];
 
@@ -35,7 +35,7 @@ class Approvals extends Component
         abort_unless(is_bool($approve), 422);
         $this->confirmPassword($administrator, $this->password, 'password', 'approval_granted');
         $queue->decide($administrator, $this->recordId($id), $approve);
-        $this->notifyDone(__('account::usercard.done'));
+        $this->notifyRecorded($approve ? 'approval_granted' : 'approval_refused');
     }
 
     protected function ability(): string

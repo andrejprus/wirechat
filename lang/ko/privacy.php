@@ -40,7 +40,6 @@ return [
     ],
     'sections' => ['reach' => '나에게 연락할 수 있는 사람', 'visibility' => '다른 사람에게 보이는 정보'],
     'none' => '없음',
-    'save_failed' => '저장하지 못했습니다. 다시 시도하세요.',
     'add_exception' => '예외 추가',
     'always_allow' => '항상 허용',
     'never_allow' => '허용 안 함',

@@ -40,7 +40,6 @@ return [
     ],
     'sections' => ['reach' => 'Wie jou kan bereiken', 'visibility' => 'Wat anderen zien'],
     'none' => 'Geen',
-    'save_failed' => 'Opslaan mislukt. Probeer het opnieuw.',
     'add_exception' => 'Uitzondering toevoegen',
     'always_allow' => 'Altijd toestaan',
     'never_allow' => 'Nooit toestaan',

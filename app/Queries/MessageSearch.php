@@ -5,6 +5,7 @@ namespace Wirechat\Wirechat\Queries;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
+use Wirechat\Wirechat\Enums\SharedMediaKind;
 use Wirechat\Wirechat\Models\Message;
 use Wirechat\Wirechat\Models\Scopes\WithoutRemovedMessages;
 use Wirechat\Wirechat\Services\SecretChats;
@@ -16,7 +17,7 @@ use Wirechat\Wirechat\Support\Like;
  */
 final class MessageSearch
 {
-    public const TYPES = ['media', 'files', 'links', 'music', 'voice'];
+    public const TYPES = [SharedMediaKind::MEDIA->value, SharedMediaKind::FILES->value, SharedMediaKind::LINKS->value, SharedMediaKind::MUSIC->value, SharedMediaKind::VOICE->value];
 
     /** @var Builder<Message> Where to look, before any filter: the place of a cursor is read here. */
     private readonly Builder $searched;
@@ -90,13 +91,13 @@ final class MessageSearch
     {
         $query = $this->messages;
 
-        match ($type) {
-            'links' => $query->linkMessages(),
-            'media' => $this->files(fn (Builder $file) => $file->scopes(['notRecorded', 'visual', 'exceptSvg'])),
-            'music' => $this->files(fn (Builder $file) => $file->scopes(['notRecorded', 'audio'])),
-            'voice' => $this->files(fn (Builder $file) => $file->scopes(['recorded'])),
-            'files' => $this->files(fn (Builder $file) => $file->scopes(['notRecorded', 'documents'])),
-            default => null,
+        match ($type === null ? null : SharedMediaKind::tryFrom($type)) {
+            SharedMediaKind::LINKS => $query->linkMessages(),
+            SharedMediaKind::MEDIA => $this->files(fn (Builder $file) => $file->scopes(['notRecorded', 'visual', 'exceptSvg'])),
+            SharedMediaKind::MUSIC => $this->files(fn (Builder $file) => $file->scopes(['notRecorded', 'audio'])),
+            SharedMediaKind::VOICE => $this->files(fn (Builder $file) => $file->scopes(['recorded'])),
+            SharedMediaKind::FILES => $this->files(fn (Builder $file) => $file->scopes(['notRecorded', 'documents'])),
+            null => null,
         };
 
         return $this;

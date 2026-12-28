@@ -40,7 +40,6 @@ return [
     ],
     'sections' => ['reach' => 'Kto vás môže kontaktovať', 'visibility' => 'Čo vidia ostatní'],
     'none' => 'Nikto',
-    'save_failed' => 'Uloženie zlyhalo. Skúste to znova.',
     'add_exception' => 'Pridať výnimku',
     'always_allow' => 'Vždy povoliť',
     'never_allow' => 'Nikdy nepovoliť',

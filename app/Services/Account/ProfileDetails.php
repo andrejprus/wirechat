@@ -78,7 +78,7 @@ final class ProfileDetails
             'details.education' => ['nullable', 'string', 'max:10000'],
             'details.workplaces' => ['nullable', 'string', 'max:10000'],
             'details.social_links' => ['nullable', 'string', 'max:10000'],
-            'details.marital_status' => ['nullable', 'string', Rule::in(ProfileBackground::STATUSES)],
+            'details.marital_status' => ['nullable', 'string', Rule::enum(MaritalStatus::class)],
         ], [
             'regex' => __('account::profile.format'),
             'unique' => __('account::profile.taken'),

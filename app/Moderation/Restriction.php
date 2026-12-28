@@ -39,22 +39,25 @@ use Illuminate\Support\Facades\Schema;
 class Restriction extends Model
 {
     /** The types of an account. */
-    public const array TYPES = ['warning', 'read_only', 'partial', 'temporary', 'permanent', 'password', 'email'];
+    public const array TYPES = [RestrictionType::Warning->value, RestrictionType::ReadOnly->value, RestrictionType::Partial->value, RestrictionType::Temporary->value, RestrictionType::Permanent->value, RestrictionType::Password->value, RestrictionType::Email->value];
 
     /** The types of a group. */
-    public const array GROUP_TYPES = ['read_only', 'closed'];
+    public const array GROUP_TYPES = [RestrictionType::ReadOnly->value, RestrictionType::Closed->value];
 
     /** The types that keep the account from signing in. A new type is added here only if it does. */
-    public const array BLOCKING = ['temporary', 'permanent', 'password'];
+    public const array BLOCKING = [RestrictionType::Temporary->value, RestrictionType::Permanent->value, RestrictionType::Password->value];
 
     /** The types that end on a date the administrator chooses. */
-    public const array TIMED = ['temporary', 'read_only', 'partial', 'closed'];
+    public const array TIMED = [RestrictionType::Temporary->value, RestrictionType::ReadOnly->value, RestrictionType::Partial->value, RestrictionType::Closed->value];
+
+    /** What a new case may be changed into on appeal. */
+    public const array REPLACEMENTS = [RestrictionType::Warning->value, RestrictionType::ReadOnly->value, RestrictionType::Partial->value, RestrictionType::Temporary->value, RestrictionType::Permanent->value];
 
     /** What a partial restriction can forbid. */
-    public const array ACTIONS = ['messages', 'attachments', 'voice', 'video', 'reactions', 'forwarding', 'new_chats', 'groups', 'invitations', 'profile'];
+    public const array ACTIONS = [RestrictionAction::Messages->value, RestrictionAction::Attachments->value, RestrictionAction::Voice->value, RestrictionAction::Video->value, RestrictionAction::Reactions->value, RestrictionAction::Forwarding->value, RestrictionAction::NewChats->value, RestrictionAction::Groups->value, RestrictionAction::Invitations->value, RestrictionAction::Profile->value];
 
     /** A new case replaces the live ones of its own kind only. */
-    private const array KINDS = [['temporary', 'permanent', 'password'], ['read_only', 'partial', 'closed'], ['email']];
+    private const array KINDS = [self::BLOCKING, [RestrictionType::ReadOnly->value, RestrictionType::Partial->value, RestrictionType::Closed->value], [RestrictionType::Email->value]];
 
     #[\Override]
     protected $guarded = [];
@@ -138,8 +141,8 @@ class Restriction extends Model
     public function forbidden(): array
     {
         return match ($this->type) {
-            'read_only' => array_values(array_diff(self::ACTIONS, ['profile'])),
-            'partial' => array_values(array_intersect(self::ACTIONS, $this->actions ?? [])),
+            RestrictionType::ReadOnly->value => array_values(array_diff(self::ACTIONS, [RestrictionAction::Profile->value])),
+            RestrictionType::Partial->value => array_values(array_intersect(self::ACTIONS, $this->actions ?? [])),
             default => [],
         };
     }

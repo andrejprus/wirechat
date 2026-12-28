@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Services\Account\MaritalStatus;
 use App\Services\Account\ProfileBackground;
 use App\Services\Account\ProfileIcons;
 use App\Services\Account\ProfileOptions;
@@ -66,7 +67,7 @@ final class UserProfile extends Model
             ...$about('bio', __('account::profile.bio'), $this->bio),
             ...$about('username', __('account::profile.username'), $this->username ? '@'.$this->username : null),
             ...$about('occupation', __('account::profile.occupation'), $this->occupation),
-            ...$about((string) $status, __('account::background.marital_status'), $status ? __('account::background.statuses.'.$status) : null),
+            ...$about((string) $status, __('account::background.marital_status'), MaritalStatus::tryFrom((string) $status)?->label()),
             ...$about('location', __('account::profile.section_location'), $location),
             ...ProfileBackground::cards('education', $this->education ?? []),
             ...ProfileBackground::cards('workplaces', $this->workplaces ?? []),

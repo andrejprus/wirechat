@@ -72,7 +72,7 @@ trait ChatRowActions
     {
         $this->chatFor($id, 'read')->markAsRead();
         $this->refreshLoadedChats();
-        $this->notifyDone(__('wirechat::toasts.chat_read'));
+        $this->notifyDone(__('wirechat::toasts.chat_read'), key: 'chat-read');
     }
 
     public function markChatUnread(mixed $id): mixed
@@ -82,7 +82,7 @@ trait ChatRowActions
         $this->refreshLoadedChats();
 
         // The open chat would read itself again with the next message.
-        $this->notifyDone(__('wirechat::toasts.chat_unread'));
+        $this->notifyDone(__('wirechat::toasts.chat_unread'), key: 'chat-read');
 
         return $this->leaveOpenChat($chat);
     }
@@ -92,13 +92,13 @@ trait ChatRowActions
         abort_unless(in_array($duration, Mute::DURATIONS, true), 422);
 
         $this->setMute($this->chatFor($id, 'mute'), $duration);
-        $this->notifyDone(__('wirechat::toasts.chat_muted'));
+        $this->notifyDone(__('wirechat::toasts.chat_muted'), key: 'chat-mute');
     }
 
     public function unmuteChat(mixed $id): void
     {
         $this->setMute($this->chatFor($id, 'unmute'), null);
-        $this->notifyDone(__('wirechat::toasts.chat_unmuted'));
+        $this->notifyDone(__('wirechat::toasts.chat_unmuted'), key: 'chat-mute');
     }
 
     private function setMute(Conversation $chat, ?string $duration): void
@@ -113,13 +113,13 @@ trait ChatRowActions
     public function archiveChat(mixed $id): void
     {
         $this->setArchived($this->chatFor($id, 'archive'), true);
-        $this->notifyDone(__('wirechat::toasts.chat_archived'));
+        $this->notifyDone(__('wirechat::toasts.chat_archived'), key: 'chat-archive');
     }
 
     public function unarchiveChat(mixed $id): void
     {
         $this->setArchived($this->chatFor($id, 'unarchive'), false);
-        $this->notifyDone(__('wirechat::toasts.chat_unarchived'));
+        $this->notifyDone(__('wirechat::toasts.chat_unarchived'), key: 'chat-archive');
     }
 
     private function setArchived(Conversation $chat, bool $archived): void

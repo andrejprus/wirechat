@@ -31,10 +31,10 @@ use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 use Livewire\Attributes\Locked;
+use Wirechat\Wirechat\Enums\GroupType;
 use Wirechat\Wirechat\Enums\ParticipantRole;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Livewire\Attributes\FlatInput;
-use Wirechat\Wirechat\Livewire\Concerns\SendsToasts;
 use Wirechat\Wirechat\Models\Group;
 use Wirechat\Wirechat\Models\Participant;
 use Wirechat\Wirechat\Services\AgeRestrictions;
@@ -45,7 +45,7 @@ use Wirechat\Wirechat\Support\Like;
 /** The card of one group: its fields, members, invitations, requests, statistics and actions. */
 trait ManagesGroup
 {
-    use SendsToasts;
+    use NotifiesAdmin;
 
     private const array TABS = ['overview', 'members', 'invites', 'requests', 'statistics'];
 
@@ -134,7 +134,7 @@ trait ManagesGroup
         $this->validate([
             'create.name' => ['required', 'string', 'max:120'],
             'create.owner' => ['required', 'email', 'max:255'],
-            'create.type' => ['required', Rule::in(['private', 'public'])],
+            'create.type' => ['required', Rule::enum(GroupType::class)],
         ]);
         $owner = $this->account((string) $this->create['owner'], 'create.owner');
 
@@ -145,6 +145,7 @@ trait ManagesGroup
         $group = $groups->create($administrator, $owner, trim((string) $this->create['name']), (string) $this->create['type']);
         $this->create = [];
         $this->show($group->getKey());
+        $this->notifyRecorded('group_created');
     }
 
     public function save(GroupManagement $groups): void
@@ -154,7 +155,7 @@ trait ManagesGroup
         $this->validate([
             'form.name' => ['required', 'string', 'max:120'],
             'form.description' => ['nullable', 'string', 'max:500'],
-            'form.type' => ['required', Rule::in(['private', 'public'])],
+            'form.type' => ['required', Rule::enum(GroupType::class)],
             'form.member_limit' => ['nullable', 'integer', 'min:2', 'max:'.Wirechat::getDefaultPanel()->getMaxGroupMembers()],
             'form.slow_mode' => ['required', Rule::in(GroupSettings::SLOW_MODES)],
             'form.lifetime' => ['required', Rule::in(GroupManagement::LIFETIMES)],
@@ -182,7 +183,7 @@ trait ManagesGroup
             $this->cover,
         );
         $this->cover = null;
-        $this->notifyDone(__('account::usercard.done'));
+        $this->notifyRecorded('group_edited');
         $this->fillForm($group->refresh());
     }
 
@@ -194,6 +195,7 @@ trait ManagesGroup
         $this->ensureGroupLimitsAllow($group, $account, 'memberEmail');
         $groups->add($administrator, $group, $account);
         $this->memberEmail = '';
+        $this->notifyRecorded('member_added');
     }
 
     public function changeMember(mixed $id, mixed $change, GroupManagement $groups): void
@@ -210,6 +212,7 @@ trait ManagesGroup
 
             if ($change === 'write') {
                 $groups->writeAgain($administrator, $group, $account);
+                $this->notifyRecorded('member_writes_again');
 
                 return;
             }
@@ -217,6 +220,7 @@ trait ManagesGroup
             $this->validate(['limitUntil' => ['nullable', 'date_format:Y-m-d', 'after:'.today()->toDateString()]]);
             $groups->readOnly($administrator, $group, $account,
                 $this->limitUntil === '' ? null : Carbon::parse($this->limitUntil, ViewerZone::of($administrator))->endOfDay()->utc());
+            $this->notifyRecorded('member_read_only');
 
             return;
         }
@@ -224,6 +228,7 @@ trait ManagesGroup
         $reason = in_array($change, ['remove', 'ban', 'owner'], true) ? $this->confirmed($administrator, 'member_'.$change)['reason'] : null;
         $groups->member($administrator, $group, $member, $change, $reason);
         $this->resetConfirmation();
+        $this->notifyRecorded('member_'.$change);
     }
 
     public function sendMessage(mixed $event, GroupManagement $groups): void
@@ -233,7 +238,7 @@ trait ManagesGroup
         $this->validate(['message' => ['required', 'string', 'max:2000']]);
         $groups->tell($administrator, $this->openGroup(), $event, trim($this->message));
         $this->message = '';
-        $this->notifyDone(__('account::usercard.done'));
+        $this->notifyRecorded($event === 'announcement' ? 'group_announcement' : 'group_warning');
     }
 
     public function merge(GroupManagement $groups, GroupRemoval $removal): void
@@ -270,6 +275,7 @@ trait ManagesGroup
         $this->resetConfirmation();
         $this->mergeInto = '';
         $this->show($target->getKey());
+        $this->notifyRecorded('group_merged');
     }
 
     public function clearMessages(GroupManagement $groups): void
@@ -284,7 +290,7 @@ trait ManagesGroup
         $groups->clear($administrator, $group, Carbon::parse($this->clearFrom, $zone)->startOfDay()->utc(), Carbon::parse($this->clearTo, $zone)->endOfDay()->utc(), $reason, $comment);
         $this->reset('clearFrom', 'clearTo');
         $this->resetConfirmation();
-        $this->notifyDone(__('account::usercard.done'));
+        $this->notifyRecorded('group_cleared');
     }
 
     public function revokeInvite(mixed $id): void
@@ -294,6 +300,7 @@ trait ManagesGroup
         $invite = $group->inviteLinks()->findOrFail($this->recordId($id));
         $invite->forceFill(['revoked_at' => now()])->save();
         app(Journal::class)->record($administrator, 'invite_revoked', $group, null, ['invite' => $invite->getKey()]);
+        $this->notifyRecorded('invite_revoked');
     }
 
     public function decideRequest(mixed $id, mixed $decision): void
@@ -319,6 +326,7 @@ trait ManagesGroup
             app(Journal::class)->record($administrator, 'request_'.$decision, $group, null, ['request' => $request->getKey()]);
         });
         $this->rejectReason = '';
+        $this->notifyRecorded('request_'.$decision);
     }
 
     public function askRemove(mixed $id): void
@@ -380,6 +388,7 @@ trait ManagesGroup
             $settings->save();
             app(Journal::class)->record($administrator, 'group_edited', $group, ['archived' => ! $archived], ['fields' => ['archived'], 'archived' => $archived]);
         }
+        $this->notifyRecorded('group_edited');
     }
 
     private function checkName(Group $group): void

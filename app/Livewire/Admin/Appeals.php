@@ -6,6 +6,7 @@ use App\Admin\Avatars;
 use App\Admin\Refs;
 use App\Livewire\Admin\Concerns\AuthorizesAdministrator;
 use App\Livewire\Admin\Concerns\ListsRecords;
+use App\Livewire\Admin\Concerns\NotifiesAdmin;
 use App\Models\User;
 use App\Moderation\Appeal;
 use App\Moderation\RecipientLocale;
@@ -22,7 +23,6 @@ use Illuminate\View\View;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
 use Wirechat\Wirechat\Livewire\Attributes\FlatInput;
-use Wirechat\Wirechat\Livewire\Concerns\SendsToasts;
 use Wirechat\Wirechat\Support\Like;
 
 /** Appeals against restrictions, the waiting ones first. */
@@ -31,7 +31,7 @@ class Appeals extends Component
     /** @use ListsRecords<Appeal> */
     use AuthorizesAdministrator, ListsRecords;
 
-    use SendsToasts;
+    use NotifiesAdmin;
 
     private const array DECISIONS = ['upheld', 'shortened', 'replaced', 'revoked'];
 
@@ -88,7 +88,7 @@ class Appeals extends Component
         $this->validate([
             'answer' => ['required', 'string', 'max:2000'],
             'newEnd' => [$decision === 'shortened' ? 'required' : 'nullable', 'date_format:Y-m-d', 'after_or_equal:'.today()->toDateString()],
-            'newType' => $decision === 'replaced' ? ['required', Rule::in(array_diff(Restriction::TYPES, ['email', 'password']))] : ['nullable'],
+            'newType' => $decision === 'replaced' ? ['required', Rule::in(Restriction::REPLACEMENTS)] : ['nullable'],
         ]);
         $end = $this->newEnd === '' ? null : Carbon::parse($this->newEnd, ViewerZone::of($administrator))->endOfDay()->utc();
 
@@ -100,7 +100,7 @@ class Appeals extends Component
         }
 
         $this->reset('openId', 'answer', 'newEnd', 'newType');
-        $this->notifyDone(__('account::usercard.done'));
+        $this->notifyDone(__('account::usercard.done'), key: 'admin');
     }
 
     /** Fills the answer with a saved template, in the language of the appellant. */
@@ -210,7 +210,7 @@ class Appeals extends Component
         return $this->listView([
             'before' => $this->selected === [] ? null : 'app::admin.appeal-bulk',
             'templates' => $this->openId === null ? [] : Template::options('appeal'),
-            'types' => array_values(array_diff(Restriction::TYPES, ['email', 'password'])),
+            'types' => Restriction::REPLACEMENTS,
         ]);
     }
 }

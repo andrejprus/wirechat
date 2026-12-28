@@ -4,19 +4,19 @@ namespace App\Livewire\Admin;
 
 use App\Auth\SignInLocks;
 use App\Livewire\Admin\Concerns\AuthorizesAdministrator;
+use App\Livewire\Admin\Concerns\NotifiesAdmin;
 use App\Models\User;
 use App\Moderation\Journal;
 use App\Moderation\ViewerZone;
 use Illuminate\Support\Carbon;
 use Illuminate\View\View;
 use Livewire\Component;
-use Wirechat\Wirechat\Livewire\Concerns\SendsToasts;
 
 /** The sign-in locks in force, and lifting one. */
 class SignInLockList extends Component
 {
     use AuthorizesAdministrator;
-    use SendsToasts;
+    use NotifiesAdmin;
 
     protected function ability(): string
     {
@@ -38,7 +38,7 @@ class SignInLockList extends Component
 
         $locks->lift((int) $lock->id);
         $journal->record($administrator, 'sign_in_lock_lifted', $user, ['scope' => $lock->scope]);
-        $this->notifyDone(__('account::usercard.done'));
+        $this->notifyRecorded('sign_in_lock_lifted');
     }
 
     public function render(SignInLocks $locks): View

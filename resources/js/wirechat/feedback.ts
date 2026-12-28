@@ -164,6 +164,15 @@ export function wirechatToast() {
             this.run(toast);
         },
 
+        /* Only a mouse rests on a toast: a tap is followed by no leaving. */
+        enter(id: number, event: PointerEvent) {
+            if (event.pointerType === 'mouse') this.hold(id);
+        },
+
+        leave(id: number, event: PointerEvent) {
+            if (event.pointerType === 'mouse') this.release(id, event);
+        },
+
         press(id: number, event: PointerEvent) {
             if (event.target instanceof Element && event.target.closest('button')) return;
             this.hold(id);

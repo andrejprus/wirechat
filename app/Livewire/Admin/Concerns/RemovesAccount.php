@@ -12,13 +12,12 @@ use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 use Livewire\Attributes\Locked;
 use Wirechat\Wirechat\Livewire\Attributes\FlatInput;
-use Wirechat\Wirechat\Livewire\Concerns\SendsToasts;
 
 /** Deactivating, anonymising or deleting the account of the open card. */
 trait RemovesAccount
 {
     use ConfirmsAction;
-    use SendsToasts;
+    use NotifiesAdmin;
 
     #[Locked]
     public ?int $removingId = null;
@@ -85,8 +84,8 @@ trait RemovesAccount
 
         $this->removingId = null;
         $this->cardId = null;
+        $this->notifyRecorded('account_'.$this->variant);
         $this->resetRemoval();
-        $this->notifyDone(__('account::usercard.done'));
     }
 
     private function resetRemoval(): void

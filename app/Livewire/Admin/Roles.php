@@ -11,6 +11,7 @@ use App\Livewire\Admin\Concerns\AuthorizesAdministrator;
 use App\Livewire\Admin\Concerns\ConfirmsPassword;
 use App\Livewire\Admin\Concerns\HoldsPassword;
 use App\Livewire\Admin\Concerns\ListsRecords;
+use App\Livewire\Admin\Concerns\NotifiesAdmin;
 use App\Models\User;
 use App\Moderation\Journal;
 use App\Moderation\ViewerZone;
@@ -24,7 +25,6 @@ use Illuminate\View\View;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
 use Wirechat\Wirechat\Livewire\Attributes\FlatInput;
-use Wirechat\Wirechat\Livewire\Concerns\SendsToasts;
 
 /** Who may do what in the administration. */
 class Roles extends Component
@@ -32,7 +32,7 @@ class Roles extends Component
     /** @use ListsRecords<Role> */
     use AuthorizesAdministrator, ConfirmsPassword, HoldsPassword, ListsRecords;
 
-    use SendsToasts;
+    use NotifiesAdmin;
 
     /** The role being edited; 0 is a new one. */
     #[Locked]
@@ -95,7 +95,7 @@ class Roles extends Component
         });
 
         $this->editingId = null;
-        $this->notifyDone(__('account::usercard.done'));
+        $this->notifyRecorded('role_saved');
     }
 
     public function removeRole(mixed $id, Journal $journal): void
@@ -114,6 +114,7 @@ class Roles extends Component
         });
 
         $this->editingId = null;
+        $this->notifyRecorded('role_removed');
     }
 
     public function assignRole(Journal $journal): void
@@ -146,7 +147,7 @@ class Roles extends Component
         });
 
         $this->assign = [];
-        $this->notifyDone(__('account::usercard.done'));
+        $this->notifyRecorded('role_assigned');
     }
 
     public function revoke(mixed $id, Journal $journal): void
@@ -168,6 +169,7 @@ class Roles extends Component
             $this->markStaff($held->user_id);
             $journal->record($administrator, 'role_revoked', $user, ['role' => $role?->name]);
         });
+        $this->notifyRecorded('role_revoked');
     }
 
     protected function ability(): string

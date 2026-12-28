@@ -7,6 +7,7 @@ use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
+use Wirechat\Wirechat\Enums\MuteDuration;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Models\Message;
 use Wirechat\Wirechat\Models\Participant;
@@ -18,18 +19,11 @@ use Wirechat\Wirechat\Models\Participant;
 final class Mute
 {
     /** What the browser may ask for. */
-    public const DURATIONS = ['hour', 'hours', 'week', 'forever'];
-
-    private const FOREVER = '9999-12-31 00:00:00';
+    public const DURATIONS = [MuteDuration::HOUR->value, MuteDuration::EIGHT_HOURS->value, MuteDuration::WEEK->value, MuteDuration::FOREVER->value];
 
     public static function until(string $duration): Carbon
     {
-        return match ($duration) {
-            'hour' => now()->addHour(),
-            'hours' => now()->addHours(8),
-            'week' => now()->addWeek(),
-            default => Carbon::parse(self::FOREVER),
-        };
+        return (MuteDuration::tryFrom($duration) ?? MuteDuration::FOREVER)->until();
     }
 
     public static function active(mixed $until): bool

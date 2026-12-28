@@ -7,6 +7,7 @@ use App\Admin\Refs;
 use App\Livewire\Admin\Concerns\AuthorizesAdministrator;
 use App\Livewire\Admin\Concerns\ConfirmsAction;
 use App\Livewire\Admin\Concerns\ListsRecords;
+use App\Livewire\Admin\Concerns\NotifiesAdmin;
 use App\Moderation\Reasons;
 use App\Moderation\Removal;
 use App\Moderation\ViewerZone;
@@ -18,7 +19,6 @@ use Illuminate\View\View;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
 use Wirechat\Wirechat\Facades\Wirechat;
-use Wirechat\Wirechat\Livewire\Concerns\SendsToasts;
 use Wirechat\Wirechat\Support\Like;
 
 /** What waits in the bin. */
@@ -27,7 +27,7 @@ class Bin extends Component
     /** @use ListsRecords<Removal> */
     use AuthorizesAdministrator, ConfirmsAction, ListsRecords;
 
-    use SendsToasts;
+    use NotifiesAdmin;
 
     /** The entry about to be purged, waiting for its confirmation. */
     #[Locked]
@@ -38,7 +38,7 @@ class Bin extends Component
         $removal = Removal::query()->scopes(['open'])->findOrFail($this->recordId($id));
         $administrator = $this->administrator($this->rightFor($removal));
         $removal->kind === 'group' ? $groups->restore($administrator, $removal) : $accounts->restore($administrator, $removal);
-        $this->notifyDone(__('account::usercard.done'));
+        $this->notifyRecorded($removal->kind === 'group' ? 'group_restored' : 'account_restored');
     }
 
     public function askPurge(mixed $id): void
@@ -69,7 +69,7 @@ class Bin extends Component
 
         $this->purgingId = null;
         $this->resetConfirmation();
-        $this->notifyDone(__('account::usercard.done'));
+        $this->notifyDone(__('account::usercard.done'), key: 'admin');
     }
 
     private function rightFor(Removal $removal): string

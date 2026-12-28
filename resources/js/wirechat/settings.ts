@@ -24,7 +24,7 @@ export function wirechatPrivacy() {
         removal: null as { screen: string; index: number } | null,
         stopWatching: undefined as Stop | undefined,
         init() {
-            this.stopWatching = this.$wire.interceptMessage(({ message, onSuccess, onError, onFailure }) => {
+            this.stopWatching = this.$wire.interceptMessage(({ message, onSuccess }) => {
                 const writes = [...message.actions].map(action => action.name).filter(name => privacyWrites.test(name));
                 if (!writes.length) return;
 
@@ -35,22 +35,10 @@ export function wirechatPrivacy() {
                         if (!busy) this.restoreFocus(writes);
                     });
                 });
-                onError(({ response, preventDefault }) => {
-                    // Lost access is handled for the whole panel.
-                    if ([401, 403, 404, 419].includes(response.status)) return;
-                    // A published earlier window has no text for it: leave Livewire's own.
-                    if (!this.$root.dataset.failed) return;
-                    preventDefault();
-                    this.announceFailure();
-                });
-                onFailure(() => this.announceFailure());
             });
         },
         destroy() {
             this.stopWatching?.();
-        },
-        announceFailure() {
-            this.$dispatch('wirechat-toast', { type: 'error', message: this.$root.dataset.failed });
         },
         isOpen(name: string) {
             return this.opened === name;

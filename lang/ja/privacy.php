@@ -40,7 +40,6 @@ return [
     ],
     'sections' => ['reach' => 'あなたに連絡できる人', 'visibility' => '他の人に表示される情報'],
     'none' => 'なし',
-    'save_failed' => '保存できませんでした。もう一度お試しください。',
     'add_exception' => '例外を追加',
     'always_allow' => '常に許可',
     'never_allow' => '常に拒否',

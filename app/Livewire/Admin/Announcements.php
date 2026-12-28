@@ -9,6 +9,7 @@ use App\Livewire\Admin\Concerns\AuthorizesAdministrator;
 use App\Livewire\Admin\Concerns\ConfirmsPassword;
 use App\Livewire\Admin\Concerns\HoldsPassword;
 use App\Livewire\Admin\Concerns\ListsRecords;
+use App\Livewire\Admin\Concerns\NotifiesAdmin;
 use App\Moderation\Announcement;
 use App\Moderation\Journal;
 use App\Moderation\ViewerZone;
@@ -25,7 +26,6 @@ use Livewire\Attributes\Locked;
 use Livewire\Component;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Livewire\Attributes\FlatInput;
-use Wirechat\Wirechat\Livewire\Concerns\SendsToasts;
 use Wirechat\Wirechat\Support\Like;
 
 class Announcements extends Component
@@ -33,7 +33,7 @@ class Announcements extends Component
     /** @use ListsRecords<Model> */
     use AuthorizesAdministrator, ConfirmsPassword, HoldsPassword, ListsRecords;
 
-    use SendsToasts;
+    use NotifiesAdmin;
 
     /** The announcement being written; 0 is a new one. */
     #[Locked]
@@ -121,7 +121,7 @@ class Announcements extends Component
         ])->save();
         $journal->record($administrator, 'announcement_saved', $one);
         $this->editingId = null;
-        $this->notifyDone(__('account::usercard.done'));
+        $this->notifyRecorded('announcement_saved');
     }
 
     private function knownAudience(string $audience, string $value): void
@@ -151,7 +151,7 @@ class Announcements extends Component
         if (array_intersect($one->channels, ['chat', 'mail']) !== []) {
             DeliverAnnouncement::dispatch($one, $administrator)->delay($one->starts_at?->isFuture() ? $one->starts_at : null);
         }
-        $this->notifyDone(__('account::usercard.done'));
+        $this->notifyRecorded('announcement_sent');
     }
 
     /** Ends a banner, or throws a draft away. */
@@ -168,7 +168,7 @@ class Announcements extends Component
         }
 
         $banners->changed();
-        $this->notifyDone(__('account::usercard.done'));
+        $this->notifyRecorded('announcement_withdrawn');
     }
 
     protected function ability(): string

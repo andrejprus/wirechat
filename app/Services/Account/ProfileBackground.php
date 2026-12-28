@@ -16,10 +16,6 @@ final class ProfileBackground
     /** List => how many entries it takes. */
     public const array LISTS = ['education' => 5, 'workplaces' => 5, 'social_links' => 8];
 
-    public const array LEVELS = ['school', 'vocational', 'incomplete_higher', 'bachelor', 'master', 'doctorate', 'courses'];
-
-    public const array STATUSES = ['single', 'relationship', 'engaged', 'married', 'civil_partnership', 'complicated', 'separated', 'divorced', 'widowed'];
-
     private const int TEXT = 120;
 
     private const int FIRST_YEAR = 1940;
@@ -167,25 +163,25 @@ final class ProfileBackground
 
     public static function network(string $network): string
     {
-        return SocialLinks::NAMES[$network] ?? __('account::background.networks.'.$network);
+        return SocialNetwork::tryFrom($network)?->label() ?? __('account::background.networks.'.$network);
     }
 
     /** @return list<array{value: string, label: string, icon: array{path: string, hue: int, chroma: float}}> */
     public static function levels(): array
     {
-        return self::choices(self::LEVELS, static fn (string $level): string => __('account::background.levels.'.$level));
+        return self::choices(EducationLevel::cases());
     }
 
     /** @return list<array{value: string, label: string, icon: array{path: string, hue: int, chroma: float}}> */
     public static function statuses(): array
     {
-        return self::choices(self::STATUSES, static fn (string $status): string => __('account::background.statuses.'.$status));
+        return self::choices(MaritalStatus::cases());
     }
 
     /** @return list<array{value: string, label: string, icon: array{path: string, hue: int, chroma: float}}> */
     public static function networks(): array
     {
-        return self::choices(SocialLinks::NETWORKS, self::network(...));
+        return self::choices(SocialNetwork::cases());
     }
 
     public static function latestYear(string $list): int
@@ -199,13 +195,12 @@ final class ProfileBackground
     }
 
     /**
-     * @param  list<string>  $values
-     * @param  callable(string): string  $label
+     * @param  list<EducationLevel>|list<MaritalStatus>|list<SocialNetwork>  $cases
      * @return list<array{value: string, label: string, icon: array{path: string, hue: int, chroma: float}}>
      */
-    private static function choices(array $values, callable $label): array
+    private static function choices(array $cases): array
     {
-        return array_map(static fn (string $value): array => ['value' => $value, 'label' => $label($value), 'icon' => ProfileIcons::of($value)], $values);
+        return array_map(static fn (EducationLevel|MaritalStatus|SocialNetwork $case): array => ['value' => $case->value, 'label' => $case->label(), 'icon' => ProfileIcons::of($case->value)], $cases);
     }
 
     /** @param list<list<mixed>> $lines */
@@ -241,7 +236,7 @@ final class ProfileBackground
             return null;
         }
 
-        if (! in_array($entry['level'] ?? null, self::LEVELS, true)) {
+        if (EducationLevel::tryFrom($entry['level'] ?? '') === null) {
             $fail('level');
         }
 
@@ -295,13 +290,11 @@ final class ProfileBackground
             return null;
         }
 
-        if (! in_array($network, SocialLinks::NETWORKS, true)) {
-            $fail('network');
-        }
+        $network = SocialNetwork::tryFrom($network ?? '') ?? $fail('network');
 
         $url = SocialLinks::normalise($network, $value);
 
-        return $url === null ? $fail('url') : ['network' => $network, 'url' => $url];
+        return $url === null ? $fail('url') : ['network' => $network->value, 'url' => $url];
     }
 
     /**

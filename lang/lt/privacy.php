@@ -40,7 +40,6 @@ return [
     ],
     'sections' => ['reach' => 'Kas gali su jumis susisiekti', 'visibility' => 'Ką mato kiti'],
     'none' => 'Nėra',
-    'save_failed' => 'Nepavyko išsaugoti. Bandykite dar kartą.',
     'add_exception' => 'Pridėti išimtį',
     'always_allow' => 'Visada leisti',
     'never_allow' => 'Niekada neleisti',

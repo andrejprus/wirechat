@@ -7,6 +7,7 @@ use App\Admin\Editing;
 use App\Admin\Refs;
 use App\Livewire\Admin\Concerns\AuthorizesAdministrator;
 use App\Livewire\Admin\Concerns\ListsRecords;
+use App\Livewire\Admin\Concerns\NotifiesAdmin;
 use App\Models\User;
 use App\Moderation\Journal;
 use App\Moderation\Reasons;
@@ -27,7 +28,6 @@ use Livewire\Attributes\Locked;
 use Livewire\Component;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Livewire\Attributes\FlatInput;
-use Wirechat\Wirechat\Livewire\Concerns\SendsToasts;
 use Wirechat\Wirechat\Support\Like;
 
 /** The queue of reports. Only what a reporter attached is shown of any message. */
@@ -36,7 +36,7 @@ class Reports extends Component
     /** @use ListsRecords<Model> */
     use AuthorizesAdministrator, ListsRecords;
 
-    use SendsToasts;
+    use NotifiesAdmin;
 
     private const array SORTS = ['priority', 'due', 'newest', 'oldest'];
 
@@ -81,6 +81,7 @@ class Reports extends Component
     {
         $administrator = $this->administrator('reports.handle');
         $this->assign($administrator, Report::query()->findOrFail($this->recordId($id)));
+        $this->notifyRecorded('report_taken');
     }
 
     /** @param list<int|string> $ids */
@@ -88,6 +89,7 @@ class Reports extends Component
     {
         $administrator = $this->administrator('reports.handle');
         Report::query()->scopes(['waiting'])->whereKey($ids)->get()->each(fn (Report $report) => $this->assign($administrator, $report));
+        $this->notifyRecorded('report_taken');
     }
 
     public function save(Journal $journal): void
@@ -130,7 +132,7 @@ class Reports extends Component
         }
 
         $this->show($report->id);
-        $this->notifyDone(__('account::usercard.done'));
+        $this->notifyRecorded('report_'.($closed ? $status : 'updated'));
     }
 
     /** Fills the decision and the answers with a saved template. */
