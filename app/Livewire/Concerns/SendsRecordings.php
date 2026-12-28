@@ -134,7 +134,7 @@ trait SendsRecordings
 
     private function finishRecording(): void
     {
-        $this->refreshConversationList();
+        $this->refreshConversationList(rowsOnly: true);
         $this->reset('recording');
         $this->resetErrorBag('recording');
         $this->dispatch('scroll-bottom');

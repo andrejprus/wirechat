@@ -16,7 +16,8 @@ class ChatsHeader extends Composer
     public static function canKeepHeader(): bool
     {
         return self::shippedViews(
-            'livewire.chats.chats', 'livewire.chats.partials.header', 'livewire.chats.partials.loading-indicator', 'livewire.presence',
+            'livewire.chats.chats', 'livewire.chats.partials.header', 'livewire.chats.partials.list-chips',
+            'livewire.chats.partials.loading-indicator', 'livewire.presence',
         );
     }
 
@@ -31,7 +32,7 @@ class ChatsHeader extends Composer
         return $component->listHeader;
     }
 
-    /** Compare visible controls on an independent page or search result. */
+    /** Compare visible controls, the list chips among them, on an independent page or search result. */
     public static function signature(Chats $component): ?string
     {
         $icons = $component->showsListHeader ? $component->listActionIcons : [];
@@ -49,7 +50,21 @@ class ChatsHeader extends Composer
             $component->redirectToHomeAction, app()->getLocale(),
             $component->showsListHeader ? $component->listHeader : null, $icons,
             $component->panel()->hasPresence(), $component->panel()->hasBroadcasting(),
+            self::chips($component),
         ]));
+    }
+
+    /** Everything the chips above the list show; they sit outside its islands. */
+    private static function chips(Chats $component): array
+    {
+        return [
+            $component->contactLists->isNotEmpty(), $component->hasArchivedChats, $component->showingArchive(),
+            $component->activeContactList()?->getKey(),
+            array_map(static fn (array $chip): array => [
+                $chip['list']->getKey(), $chip['list']->name, $chip['list']->icon, $chip['list']->colour,
+                $chip['list']->parent_id, $chip['onPath'],
+            ], $component->contactListChips()),
+        ];
     }
 
     public static function values(Chats $component): array

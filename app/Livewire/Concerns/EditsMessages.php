@@ -116,7 +116,7 @@ trait EditsMessages
 
         $this->cancelEditingMessage();
         $this->syncLoadedMessage($message);
-        $this->refreshConversationList();
+        $this->refreshConversationList(rowsOnly: true);
         $this->broadcastMessageChange(new MessageUpdated($message, $this->panel()->getId()));
         $this->notifyDone(__('wirechat::toasts.message_updated'));
     }

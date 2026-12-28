@@ -936,6 +936,20 @@ class Chats extends Component
         $this->hardRefresh();
         $this->reloadDepth = $depth;
         $this->windowStart = $start;
+
+        // The open chat marks a send, receive, edit or delete: the island has all that changed.
+        if ($this->isRowsRefresh()) {
+            $this->refreshResults('__dispatch');
+        }
+    }
+
+    /** Any other sender of `refresh`, and a bundled request, renders the whole list. */
+    private function isRowsRefresh(): bool
+    {
+        $calls = $this->wirechatRequestEntry()['calls'] ?? [];
+
+        return count($calls) === 1 && ($calls[0]['method'] ?? null) === '__dispatch'
+            && ($calls[0]['params'] ?? null) === ['refresh', ['rows' => true]];
     }
 
     #[On('hardRefresh')]

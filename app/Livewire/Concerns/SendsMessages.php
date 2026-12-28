@@ -314,7 +314,7 @@ trait SendsMessages
     {
         $this->resetSentDraft();
         $this->unreadBelow = 0;
-        $this->refreshConversationList();
+        $this->refreshConversationList(rowsOnly: true);
         $this->dispatch('scroll-bottom');
     }
 
@@ -667,7 +667,7 @@ trait SendsMessages
         $this->pushMessages([$message]);
 
         // dispatch event 'refresh ' to chatlist
-        $this->refreshConversationList();
+        $this->refreshConversationList(rowsOnly: true);
 
         // scroll to bottom
         $this->dispatch('scroll-bottom');

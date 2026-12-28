@@ -211,7 +211,8 @@ class Chat extends Component
 
     private bool $windowChanged = false;
 
-    private bool $listRefreshQueued = false;
+    /** Null until the list was asked to refresh; true while only its rows need to. */
+    private ?bool $listRefreshQueued = null;
 
     /** @var list<int> Withdrawals already reported to this chat during the current request. */
     private array $reportedWithdrawals = [];
@@ -372,7 +373,7 @@ class Chat extends Component
 
         // A gallery can have fetched items outside the current Livewire window.
         $this->reportWithdrawals([$id]);
-        $this->refreshConversationList();
+        $this->refreshConversationList(rowsOnly: true);
         if (! $this->windowChanged && ! in_array($id, $this->shownPins, true)) {
             $this->skipRenderForIgnoredEvent();
         }
@@ -403,7 +404,7 @@ class Chat extends Component
             $edges = [$this->canLoadOlder, $this->canLoadNewer, $this->pendingReadId];
             $this->syncCanLoadFlags();
             $this->countUnreadBelow();
-            $this->refreshConversationList();
+            $this->refreshConversationList(rowsOnly: true);
 
             // No row is added here, and the browser reads the flags and the count
             // without one. The first message past the loaded end still renders:
@@ -434,7 +435,7 @@ class Chat extends Component
         $this->markLoadedTailRead();
         $this->countUnreadBelow();
 
-        $this->refreshConversationList();
+        $this->refreshConversationList(rowsOnly: true);
     }
 
     /**
@@ -643,7 +644,7 @@ class Chat extends Component
         }
 
         $this->removeMessages($removed);
-        $this->refreshConversationList();
+        $this->refreshConversationList(rowsOnly: true);
 
         if ($removed->count() === $messages->count()) {
             $this->notifyDone(__($removed->count() > 1 ? 'wirechat::toasts.messages_deleted' : 'wirechat::toasts.message_deleted'));
@@ -786,7 +787,7 @@ class Chat extends Component
             $this->skipRenderForIgnoredEvent();
         }
 
-        $this->refreshConversationList();
+        $this->refreshConversationList(rowsOnly: true);
     }
 
     /** The history, quote and media dialog must use the same request-local visibility decision. */
@@ -912,7 +913,7 @@ class Chat extends Component
             // A deletion or per-viewer withdrawal can land between the write
             // and this scoped read. Never render the pre-action copy again.
             $this->removeMessages(collect([$message]));
-            $this->refreshConversationList();
+            $this->refreshConversationList(rowsOnly: true);
 
             return;
         }
@@ -1887,12 +1888,16 @@ class Chat extends Component
         RateLimiter::increment($key);
     }
 
-    /** A request decision and the current action can both invalidate the same list. */
-    private function refreshConversationList(string $target = 'wirechat.chats'): void
+    /**
+     * A request decision and the current action can both invalidate the same list.
+     * Sending, receiving, editing and deleting change only rows; a later request
+     * for the whole list still reaches it.
+     */
+    private function refreshConversationList(string $target = 'wirechat.chats', bool $rowsOnly = false): void
     {
-        if (! $this->listRefreshQueued) {
-            $this->listRefreshQueued = true;
-            $this->dispatch('refresh')->to($target);
+        if ($this->listRefreshQueued === null || ($this->listRefreshQueued && ! $rowsOnly)) {
+            $this->listRefreshQueued = $rowsOnly;
+            $this->dispatch('refresh', ...($rowsOnly ? ['rows' => true] : []))->to($target);
         }
     }
 
