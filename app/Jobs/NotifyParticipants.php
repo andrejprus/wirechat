@@ -2,6 +2,7 @@
 
 namespace Wirechat\Wirechat\Jobs;
 
+use Illuminate\Broadcasting\Broadcasters\PusherBroadcaster;
 use Illuminate\Bus\Batchable;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -12,7 +13,9 @@ use Illuminate\Queue\Attributes\WithoutRelations;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\Middleware\FailOnException;
 use Illuminate\Queue\SerializesModels;
+use Illuminate\Support\Facades\Broadcast;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Log;
 use RuntimeException;
 use Throwable;
@@ -104,9 +107,16 @@ class NotifyParticipants implements ShouldQueue
                 ->chunk(50, function ($participants) use (&$delivered) {
                     $remaining = $participants->reject(fn ($participant) => isset($delivered[$participant->getKey()]));
                     $remaining->loadMissing('participantable');
+                    // Asked again for each chunk, as people come and go while a large group is sent to.
+                    $occupied = $remaining->isEmpty() ? null : $this->occupiedChannels();
 
                     foreach ($remaining as $participant) {
                         $event = new NotifyParticipant($participant, $this->message, $this->getPanel()->getId());
+
+                        // Nobody would receive it, so nothing is checked or built for them.
+                        if ($occupied !== null && ! isset($occupied[(string) $event->broadcastOn()[0]])) {
+                            continue;
+                        }
 
                         if ($event->canNotify()) {
                             broadcast($event);
@@ -119,6 +129,32 @@ class NotifyParticipants implements ShouldQueue
 
             throw $exception;
         }
+    }
+
+    /**
+     * The participant channels that someone is connected to, keyed by name, or
+     * null when every member has to be sent to: only Reverb and Pusher can
+     * tell, and a listener of the event wants those who are away too.
+     *
+     * @return ?array<array-key, mixed>
+     */
+    private function occupiedChannels(): ?array
+    {
+        $connection = config('broadcasting.default');
+
+        if (! in_array(config("broadcasting.connections.{$connection}.driver"), ['reverb', 'pusher'], true)
+            || Event::getListeners(NotifyParticipant::class) !== []) {
+            return null;
+        }
+
+        // Without an answer, everyone is sent to.
+        return rescue(function (): ?array {
+            $broadcaster = Broadcast::connection();
+
+            return $broadcaster instanceof PusherBroadcaster
+                ? $broadcaster->getPusher()->getChannels(['filter_by_prefix' => 'private-'.$this->getPanel()->getId().'.participant.'])->channels ?? null
+                : null;
+        }, null, false);
     }
 
     /**
