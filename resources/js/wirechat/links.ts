@@ -63,7 +63,7 @@ function title(event: Event) {
     const found = external(event);
     if (!found) return;
     const { unicode, host } = found.link;
-    found.anchor.title = unicode ? `${unicode} (${host})` : host;
+    found.anchor.title = unicode ? `${host} (${unicode})` : host;
 }
 
 export function warnAboutExternalLinks() {

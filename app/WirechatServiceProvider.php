@@ -568,7 +568,7 @@ class WirechatServiceProvider extends ServiceProvider
 
         // A guest reads the rules behind an invite link, and they can hold links.
         if (! $viewer) {
-            return $currentPanel?->warnsAboutExternalLinks() ? $dialog : '';
+            return $currentPanel?->warnsAboutExternalLinks() ? $dialog."\n".Blade::render('<x-wirechat::toast/>') : '';
         }
 
         $script = '';

@@ -1,10 +1,13 @@
 {{-- Where the link in the dialog really leads. "link" is the Alpine value of the confirm dialog. --}}
 <div x-show="link" class="mt-3 space-y-3 text-start text-sm" dusk="link-details">
-    <p dir="ltr" x-text="link?.unicode || link?.host" dusk="link-host" class="text-center text-xl font-bold wrap-anywhere"></p>
-    <p x-show="link?.unicode" class="text-center text-xs text-zinc-500 dark:text-zinc-400">
-        {{ __('wirechat::links.punycode') }}
-        <bdi dir="ltr" x-text="link?.host" dusk="link-punycode" class="block font-mono text-sm wrap-anywhere text-zinc-900 dark:text-zinc-100"></bdi>
-    </p>
+    {{-- The host the browser connects to is the large one: letters that pass for others stay small above it. --}}
+    <div class="text-center">
+        <p x-show="link?.unicode" class="text-xs text-zinc-500 dark:text-zinc-400">
+            <bdi dir="ltr" x-text="link?.unicode" dusk="link-unicode" class="block text-sm wrap-anywhere"></bdi>
+            {{ __('wirechat::links.punycode') }}
+        </p>
+        <p dir="ltr" x-text="link?.host" dusk="link-host" class="text-xl font-bold wrap-anywhere"></p>
+    </div>
 
     <ul class="space-y-1.5">
         @foreach (['mixed', 'idn', 'userinfo', 'ip', 'insecure'] as $warning)
