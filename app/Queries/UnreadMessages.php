@@ -34,14 +34,28 @@ final readonly class UnreadMessages
         }
 
         // A missing participant and a participant who has never read differ.
-        if (! $row) {
-            return null;
-        }
+        return $row ? $this->since($conversation, $row->conversation_read_at) : null;
+    }
 
+    /**
+     * The same from the reader's member row, for a caller that has just read
+     * the rows of many conversations at once.
+     *
+     * @return HasMany<Message, Conversation>
+     */
+    public function after(Conversation $conversation, Participant $member): HasMany
+    {
+        // As stored: a cast and formatted date may lose a fraction of a second.
+        return $this->since($conversation, $member->getRawOriginal('conversation_read_at'));
+    }
+
+    /** @return HasMany<Message, Conversation> */
+    private function since(Conversation $conversation, mixed $readAt): HasMany
+    {
         $history = $conversation->messages();
         $history->whereIsNotOwnedBy($this->reader)->notMembership();
-        if ($row->conversation_read_at !== null) {
-            $history->where('created_at', '>', $row->conversation_read_at);
+        if ($readAt !== null) {
+            $history->where('created_at', '>', $readAt);
         }
 
         return $history;
