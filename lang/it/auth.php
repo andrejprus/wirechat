@@ -119,6 +119,8 @@ return [
         'failed' => 'L’indirizzo email o la password non sono corretti.',
         'throttle' => 'Troppi tentativi. Riprova tra :seconds s.',
         'reset' => 'Questo link per reimpostare la password non è valido o è scaduto.',
+        'common_password' => 'Questa password è troppo comune. Scegline un’altra.',
+        'name' => 'Il nome non può contenere link o caratteri nascosti.',
     ],
     'validation' => [
         'required' => 'Compila il campo «:attribute».',
@@ -142,6 +144,7 @@ return [
     'mail' => [
         'subject' => 'Reimposta la tua password',
         'greeting' => 'Ciao :name,',
+        'greeting_unnamed' => 'Ciao,',
         'intro' => 'Ricevi questa email perché è stata richiesta la reimpostazione della password del tuo account.',
         'action' => 'Reimposta password',
         'expires' => 'Il link può essere usato una sola volta e scade tra :count min.',

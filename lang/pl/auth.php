@@ -119,6 +119,8 @@ return [
         'failed' => 'Nieprawidłowy adres e-mail lub hasło.',
         'throttle' => 'Zbyt wiele prób. Spróbuj ponownie za :seconds s.',
         'reset' => 'Link do zmiany hasła jest nieprawidłowy lub wygasł.',
+        'common_password' => 'To hasło jest zbyt popularne. Wybierz inne.',
+        'name' => 'Imię nie może zawierać linków ani ukrytych znaków.',
     ],
     'validation' => [
         'required' => 'Wypełnij pole „:attribute”.',
@@ -142,6 +144,7 @@ return [
     'mail' => [
         'subject' => 'Zmień hasło do konta',
         'greeting' => 'Cześć, :name!',
+        'greeting_unnamed' => 'Cześć!',
         'intro' => 'Otrzymaliśmy prośbę o zmianę hasła do Twojego konta.',
         'action' => 'Zmień hasło',
         'expires' => 'Link jest jednorazowy i wygaśnie za :count min.',

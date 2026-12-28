@@ -119,6 +119,8 @@ return [
         'failed' => 'E-mail ou mot de passe incorrect.',
         'throttle' => 'Trop de tentatives. Réessayez dans :seconds secondes.',
         'reset' => 'Ce lien n’est pas valide ou a expiré.',
+        'common_password' => 'Ce mot de passe est trop courant. Choisissez-en un autre.',
+        'name' => 'Le nom ne peut pas contenir de liens ni de caractères cachés.',
     ],
     'validation' => [
         'required' => 'Veuillez renseigner le champ « :attribute ».',
@@ -142,6 +144,7 @@ return [
     'mail' => [
         'subject' => 'Réinitialisation du mot de passe',
         'greeting' => 'Bonjour :name,',
+        'greeting_unnamed' => 'Bonjour,',
         'intro' => 'Vous recevez cet e-mail parce qu’un nouveau mot de passe a été demandé pour votre compte.',
         'action' => 'Réinitialiser le mot de passe',
         'expires' => 'Ce lien expire dans :count minutes et ne fonctionne qu’une fois.',

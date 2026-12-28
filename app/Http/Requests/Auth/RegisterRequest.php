@@ -3,8 +3,10 @@
 namespace App\Http\Requests\Auth;
 
 use App\Admin\PasswordRules;
+use App\Auth\AccountName;
 use App\Models\User;
 use App\Services\Admin\Settings;
+use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\ValidationException;
 use Wirechat\Wirechat\Facades\Wirechat;
@@ -12,6 +14,9 @@ use Wirechat\Wirechat\Models\Group;
 
 class RegisterRequest extends AuthRequest
 {
+    /** How often a day one address may be told that an account exists already. */
+    private const int TAKEN_PER_DAY = 10;
+
     /**
      * Throttles before validation, so invalid posts count too.
      */
@@ -19,6 +24,8 @@ class RegisterRequest extends AuthRequest
     protected function prepareForValidation(): void
     {
         $this->throttle('auth-register:'.$this->ip(), 5);
+        // Slow trying adds up over a day.
+        $this->throttle('auth-register-day:'.$this->ip(), 50, 86400);
 
         parent::prepareForValidation();
 
@@ -38,15 +45,27 @@ class RegisterRequest extends AuthRequest
 
         $refusal = match (true) {
             $mode === 'closed' || ($mode === 'invite' && ! $this->invited()) => 'closed',
-            $domain !== '' && in_array($domain, $blocked, true) => 'domain',
+            // Kept for the placeholders of removed accounts.
+            $domain === 'deleted.invalid' || ($domain !== '' && in_array($domain, $blocked, true)) => 'domain',
             $domain !== '' && $allowed !== [] && ! in_array($domain, $allowed, true) => 'domain',
             $limit > 0 && RateLimiter::tooManyAttempts('registered:'.$this->ip(), $limit) => 'limit',
+            RateLimiter::tooManyAttempts('register-taken:'.$this->ip(), self::TAKEN_PER_DAY) => 'limit',
             default => null,
         };
 
         if ($refusal !== null) {
             throw ValidationException::withMessages(['email' => __('account::settings.registration_refused.'.$refusal)]);
         }
+    }
+
+    #[\Override]
+    protected function failedValidation(Validator $validator): void
+    {
+        if (isset($validator->failed()['email']['Unique'])) {
+            RateLimiter::hit('register-taken:'.$this->ip(), 86400);
+        }
+
+        parent::failedValidation($validator);
     }
 
     /** An invitation that was accepted on its page waits in the session until sign-up. */
@@ -70,7 +89,7 @@ class RegisterRequest extends AuthRequest
     public function rules(): array
     {
         return [
-            'name' => ['required', 'string', 'max:255'],
+            'name' => ['required', 'string', 'max:255', new AccountName],
             'email' => ['required', 'string', 'email', 'max:255', 'unique:'.User::class],
             'password' => PasswordRules::rules(),
         ];

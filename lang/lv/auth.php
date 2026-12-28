@@ -119,6 +119,8 @@ return [
         'failed' => 'Nepareiza e-pasta adrese vai parole.',
         'throttle' => 'Pārāk daudz mēģinājumu. Mēģini vēlreiz pēc :seconds s.',
         'reset' => 'Šī paroles atiestatīšanas saite nav derīga vai tās derīguma termiņš ir beidzies.',
+        'common_password' => 'Šī parole ir pārāk izplatīta. Izvēlieties citu.',
+        'name' => 'Vārdā nedrīkst būt saites vai slēptas rakstzīmes.',
     ],
     'validation' => [
         'required' => 'Aizpildi lauku “:attribute”.',
@@ -142,6 +144,7 @@ return [
     'mail' => [
         'subject' => 'Paroles atiestatīšana',
         'greeting' => 'Sveiki, :name!',
+        'greeting_unnamed' => 'Sveiki!',
         'intro' => 'Saņēmām pieprasījumu atiestatīt tava konta paroli.',
         'action' => 'Atiestatīt paroli',
         'expires' => 'Saite būs derīga vēl :count min. To var izmantot tikai vienu reizi.',

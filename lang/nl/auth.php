@@ -119,6 +119,8 @@ return [
         'failed' => 'Het e-mailadres of wachtwoord is onjuist.',
         'throttle' => 'Te veel pogingen. Probeer het over :seconds s opnieuw.',
         'reset' => 'Deze herstellink is ongeldig of verlopen.',
+        'common_password' => 'Dit wachtwoord is te gangbaar. Kies een ander.',
+        'name' => 'De naam mag geen links of verborgen tekens bevatten.',
     ],
     'validation' => [
         'required' => 'Vul het veld ‘:attribute’ in.',
@@ -142,6 +144,7 @@ return [
     'mail' => [
         'subject' => 'Stel je wachtwoord opnieuw in',
         'greeting' => 'Hallo :name,',
+        'greeting_unnamed' => 'Hallo,',
         'intro' => 'Je ontvangt deze e-mail omdat er een verzoek is ingediend om het wachtwoord van je account opnieuw in te stellen.',
         'action' => 'Wachtwoord opnieuw instellen',
         'expires' => 'Je kunt deze link maar één keer gebruiken. De link verloopt over :count min.',

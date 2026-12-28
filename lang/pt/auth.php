@@ -119,6 +119,8 @@ return [
         'failed' => 'O email ou a palavra-passe estão incorretos.',
         'throttle' => 'Demasiadas tentativas. Volta a tentar dentro de :seconds s.',
         'reset' => 'A ligação para repor a palavra-passe é inválida ou já expirou.',
+        'common_password' => 'Esta palavra-passe é demasiado comum. Escolhe outra.',
+        'name' => 'O nome não pode conter ligações nem carateres ocultos.',
     ],
     'validation' => [
         'required' => 'Preenche o campo «:attribute».',
@@ -142,6 +144,7 @@ return [
     'mail' => [
         'subject' => 'Repõe a tua palavra-passe',
         'greeting' => 'Olá, :name!',
+        'greeting_unnamed' => 'Olá!',
         'intro' => 'Recebeste este email porque foi pedida a reposição da palavra-passe da tua conta.',
         'action' => 'Repor palavra-passe',
         'expires' => 'Esta ligação só pode ser usada uma vez e expira dentro de :count min.',

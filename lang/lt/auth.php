@@ -119,6 +119,8 @@ return [
         'failed' => 'Neteisingas el. paštas arba slaptažodis.',
         'throttle' => 'Per daug bandymų. Bandykite dar kartą po :seconds sek.',
         'reset' => 'Ši atkūrimo nuoroda netinkama arba nebegalioja.',
+        'common_password' => 'Šis slaptažodis per daug paplitęs. Pasirinkite kitą.',
+        'name' => 'Varde negali būti nuorodų ar paslėptų simbolių.',
     ],
     'validation' => [
         'required' => 'Užpildykite lauką „:attribute“.',
@@ -142,6 +144,7 @@ return [
     'mail' => [
         'subject' => 'Slaptažodžio atkūrimas',
         'greeting' => 'Sveiki, :name!',
+        'greeting_unnamed' => 'Sveiki!',
         'intro' => 'Gavote šį laišką, nes buvo paprašyta atkurti jūsų paskyros slaptažodį.',
         'action' => 'Atkurti slaptažodį',
         'expires' => 'Ši nuoroda veikia vieną kartą. Galiojimo laikas minutėmis: :count.',

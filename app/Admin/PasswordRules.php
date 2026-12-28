@@ -3,6 +3,7 @@
 namespace App\Admin;
 
 use App\Services\Admin\Settings;
+use Closure;
 use Illuminate\Validation\Rules\Password;
 
 /** What a new password must have. Without saved settings: eight characters. */
@@ -26,6 +27,10 @@ class PasswordRules
             $password->symbols();
         }
 
-        return ['required', 'string', $password, 'max:72', 'confirmed'];
+        return ['required', 'string', $password, 'max:72', 'confirmed', static function (string $attribute, mixed $value, Closure $fail): void {
+            if (is_string($value) && CommonPasswords::has($value)) {
+                $fail('app::auth.errors.common_password')->translate();
+            }
+        }];
     }
 }

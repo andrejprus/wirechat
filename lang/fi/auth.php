@@ -119,6 +119,8 @@ return [
         'failed' => 'Sähköpostiosoite tai salasana on väärä.',
         'throttle' => 'Liian monta yritystä. Yritä uudelleen :seconds sekunnin kuluttua.',
         'reset' => 'Palautuslinkki on virheellinen tai vanhentunut.',
+        'common_password' => 'Tämä salasana on liian yleinen. Valitse toinen.',
+        'name' => 'Nimi ei saa sisältää linkkejä tai piilomerkkejä.',
     ],
     'validation' => [
         'required' => 'Täytä kenttä ”:attribute”.',
@@ -142,6 +144,7 @@ return [
     'mail' => [
         'subject' => 'Vaihda salasanasi',
         'greeting' => 'Hei :name!',
+        'greeting_unnamed' => 'Hei!',
         'intro' => 'Sait tämän viestin, koska tilisi salasanan palauttamista on pyydetty.',
         'action' => 'Vaihda salasana',
         'expires' => 'Linkki vanhenee :count minuutin kuluttua, ja sitä voi käyttää vain kerran.',

@@ -119,6 +119,8 @@ return [
         'failed' => '邮箱或密码错误。',
         'throttle' => '尝试次数过多。请在 :seconds 秒后重试。',
         'reset' => '此重置链接无效或已过期。',
+        'common_password' => '这个密码太常见了，请换一个。',
+        'name' => '姓名不能包含链接或隐藏字符。',
     ],
     'validation' => [
         'required' => '请输入:attribute。',
@@ -142,6 +144,7 @@ return [
     'mail' => [
         'subject' => '重置你的密码',
         'greeting' => ':name，你好！',
+        'greeting_unnamed' => '你好！',
         'intro' => '我们收到了重置你账号密码的请求，因此向你发送了这封邮件。',
         'action' => '重置密码',
         'expires' => '此链接将在 :count 分钟后失效，且只能使用一次。',

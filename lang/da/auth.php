@@ -119,6 +119,8 @@ return [
         'failed' => 'Mailadressen eller adgangskoden er forkert.',
         'throttle' => 'For mange forsøg. Prøv igen om :seconds sek.',
         'reset' => 'Linket til nulstilling er ugyldigt eller udløbet.',
+        'common_password' => 'Denne adgangskode er for almindelig. Vælg en anden.',
+        'name' => 'Navnet må ikke indeholde links eller skjulte tegn.',
     ],
     'validation' => [
         'required' => 'Udfyld feltet »:attribute«.',
@@ -142,6 +144,7 @@ return [
     'mail' => [
         'subject' => 'Nulstil din adgangskode',
         'greeting' => 'Hej :name',
+        'greeting_unnamed' => 'Hej',
         'intro' => 'Du får denne mail, fordi nogen har bedt om at nulstille adgangskoden til din konto.',
         'action' => 'Nulstil adgangskode',
         'expires' => 'Linket kan kun bruges én gang og udløber om :count min.',

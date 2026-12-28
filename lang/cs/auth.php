@@ -119,6 +119,8 @@ return [
         'failed' => 'Nesprávný e-mail nebo heslo.',
         'throttle' => 'Příliš mnoho pokusů. Zkuste to znovu za :seconds s.',
         'reset' => 'Odkaz pro obnovení hesla je neplatný nebo již vypršel.',
+        'common_password' => 'Toto heslo je příliš běžné. Zvolte jiné.',
+        'name' => 'Jméno nesmí obsahovat odkazy ani skryté znaky.',
     ],
     'validation' => [
         'required' => 'Vyplňte pole „:attribute“.',
@@ -142,6 +144,7 @@ return [
     'mail' => [
         'subject' => 'Obnovení hesla',
         'greeting' => 'Dobrý den, :name!',
+        'greeting_unnamed' => 'Dobrý den!',
         'intro' => 'Obdrželi jsme žádost o obnovení hesla k vašemu účtu.',
         'action' => 'Obnovit heslo',
         'expires' => 'Tento jednorázový odkaz vyprší za :count min.',

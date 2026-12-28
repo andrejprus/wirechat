@@ -119,6 +119,8 @@ return [
         'failed' => 'Fel e-postadress eller lösenord.',
         'throttle' => 'För många försök. Försök igen om :seconds s.',
         'reset' => 'Återställningslänken är ogiltig eller har gått ut.',
+        'common_password' => 'Det här lösenordet är för vanligt. Välj ett annat.',
+        'name' => 'Namnet får inte innehålla länkar eller dolda tecken.',
     ],
     'validation' => [
         'required' => 'Fyll i fältet ”:attribute”.',
@@ -142,6 +144,7 @@ return [
     'mail' => [
         'subject' => 'Återställ ditt lösenord',
         'greeting' => 'Hej :name!',
+        'greeting_unnamed' => 'Hej!',
         'intro' => 'Du får det här mejlet eftersom någon har begärt att lösenordet för ditt konto ska återställas.',
         'action' => 'Återställ lösenord',
         'expires' => 'Länken kan bara användas en gång och går ut om :count min.',

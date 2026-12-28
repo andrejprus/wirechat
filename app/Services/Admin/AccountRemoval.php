@@ -295,7 +295,8 @@ class AccountRemoval
     {
         $user->forceFill([
             'name' => __('account::removal.deleted_name', locale: 'en'),
-            'email' => 'deleted-'.$user->getKey().'@deleted.invalid',
+            // Not guessable, so that nobody can have registered it beforehand.
+            'email' => 'deleted-'.$user->getKey().'-'.Str::lower(Str::random(16)).'@deleted.invalid',
             'password' => Str::random(60),
             'remember_token' => Str::random(60),
             'email_verified_at' => null,

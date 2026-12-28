@@ -9,6 +9,7 @@ use App\Admin\RoleAssignment;
 use App\Admin\SessionRegistry;
 use App\Admin\TwoFactor;
 use App\Admin\TwoFactorSecret;
+use App\Auth\AccountName;
 use App\Http\Middleware\SetLocale;
 use App\Models\User;
 use App\Models\UserProfile;
@@ -118,7 +119,7 @@ trait ShowsUserCard
         $email = mb_strtolower($text('email'));
 
         $this->validate([
-            'card.name' => ['required', 'string', 'max:255'],
+            'card.name' => ['required', 'string', 'max:255', new AccountName],
             'card.email' => ['required', 'email', 'max:255'],
             'notes' => ['string', 'max:5000'],
             'tags' => ['string', 'max:300'],
@@ -131,7 +132,7 @@ trait ShowsUserCard
             // An address listed in ADMIN_EMAILS can neither be given nor taken away here.
             $listed = (array) config('admin.emails', []);
 
-            if ($user->isAdministrator() || in_array($email, $listed, true)
+            if ($user->isAdministrator() || in_array($email, $listed, true) || str_ends_with($email, '@deleted.invalid')
                 || User::query()->whereRaw('lower(email) = ?', [$email])->whereKeyNot($user->getKey())->exists()) {
                 throw ValidationException::withMessages(['card.email' => __('account::users.email_refused')]);
             }

@@ -61,6 +61,9 @@ class AuthServiceProvider extends ServiceProvider
 {
     public function boot(): void
     {
+        // A wrong password and an unknown address take the same time to refuse. Set before a guard is made.
+        config(['auth.timebox_duration' => 600000]);
+
         $root = dirname(__DIR__, 2);
         $views = $root.'/app/views';
 
@@ -210,7 +213,7 @@ class AuthServiceProvider extends ServiceProvider
         ));
 
         VerifyEmail::toMailUsing(fn ($user, string $url) => $this->accountMail(
-            $user->name, $url, $minutes(), verification: true,
+            $user->hasVerifiedEmail() ? $user->name : null, $url, $minutes(), verification: true,
         ));
     }
 
@@ -223,20 +226,21 @@ class AuthServiceProvider extends ServiceProvider
         ], false));
 
         ResetPassword::toMailUsing(fn ($user, #[\SensitiveParameter] string $token) => $this->accountMail(
-            $user->name,
+            $user->hasVerifiedEmail() ? $user->name : null,
             call_user_func(ResetPassword::$createUrlCallback, $user, $token),
             (int) config('auth.passwords.'.config('auth.defaults.passwords').'.expire'),
             verification: false,
         ));
     }
 
-    private function accountMail(string $name, string $url, int $minutes, bool $verification): MailMessage
+    /** Until an address is proven, whoever typed the name may not be who reads the letter: no name then. */
+    private function accountMail(?string $name, string $url, int $minutes, bool $verification): MailMessage
     {
         $copy = $verification ? 'app::auth.verify.mail' : 'app::auth.mail';
 
         return (new MailMessage)
             ->subject(__("$copy.subject"))
-            ->greeting(__('app::auth.mail.greeting', ['name' => $name]))
+            ->greeting($name === null ? __('app::auth.mail.greeting_unnamed') : __('app::auth.mail.greeting', ['name' => $name]))
             ->line(__("$copy.intro"))
             ->action(__("$copy.action"), $url)
             ->line(__("$copy.expires", ['count' => $minutes]))

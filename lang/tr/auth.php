@@ -119,6 +119,8 @@ return [
         'failed' => 'E-posta veya parola hatalı.',
         'throttle' => 'Çok fazla deneme. Lütfen :seconds saniye sonra tekrar deneyin.',
         'reset' => 'Bu bağlantı geçersiz veya süresi dolmuş.',
+        'common_password' => 'Bu parola çok yaygın. Başka bir parola seçin.',
+        'name' => 'Ad bağlantı veya gizli karakter içeremez.',
     ],
     'validation' => [
         'required' => ':attribute alanını doldurun.',
@@ -142,6 +144,7 @@ return [
     'mail' => [
         'subject' => 'Parola sıfırlama',
         'greeting' => 'Merhaba :name,',
+        'greeting_unnamed' => 'Merhaba,',
         'intro' => 'Hesabınız için parola sıfırlama istendiği için bu e-postayı alıyorsunuz.',
         'action' => 'Parolayı sıfırla',
         'expires' => 'Bu bağlantı :count dakika geçerlidir ve bir kez kullanılır.',

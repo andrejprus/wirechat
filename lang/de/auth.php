@@ -119,6 +119,8 @@ return [
         'failed' => 'E-Mail oder Passwort ist falsch.',
         'throttle' => 'Zu viele Versuche. Bitte in :seconds Sekunden erneut versuchen.',
         'reset' => 'Dieser Link ist ungültig oder abgelaufen.',
+        'common_password' => 'Dieses Passwort ist zu verbreitet. Wähle ein anderes.',
+        'name' => 'Der Name darf keine Links oder unsichtbaren Zeichen enthalten.',
     ],
     'validation' => [
         'required' => 'Bitte das Feld „:attribute“ ausfüllen.',
@@ -142,6 +144,7 @@ return [
     'mail' => [
         'subject' => 'Passwort zurücksetzen',
         'greeting' => 'Hallo :name,',
+        'greeting_unnamed' => 'Hallo,',
         'intro' => 'Du erhältst diese E-Mail, weil für dein Konto ein neues Passwort angefordert wurde.',
         'action' => 'Passwort zurücksetzen',
         'expires' => 'Der Link ist :count Minuten gültig und funktioniert einmal.',

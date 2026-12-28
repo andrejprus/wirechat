@@ -119,6 +119,8 @@ return [
         'failed' => 'Email hoặc mật khẩu không đúng.',
         'throttle' => 'Bạn đã thử quá nhiều lần. Vui lòng thử lại sau :seconds giây.',
         'reset' => 'Liên kết đặt lại mật khẩu không hợp lệ hoặc đã hết hạn.',
+        'common_password' => 'Mật khẩu này quá phổ biến. Hãy chọn mật khẩu khác.',
+        'name' => 'Tên không được chứa liên kết hoặc ký tự ẩn.',
     ],
     'validation' => [
         'required' => 'Vui lòng nhập :attribute của bạn.',
@@ -142,6 +144,7 @@ return [
     'mail' => [
         'subject' => 'Đặt lại mật khẩu của bạn',
         'greeting' => 'Xin chào :name,',
+        'greeting_unnamed' => 'Xin chào,',
         'intro' => 'Bạn nhận được email này vì có yêu cầu đặt lại mật khẩu cho tài khoản của bạn.',
         'action' => 'Đặt lại mật khẩu',
         'expires' => 'Liên kết này sẽ hết hạn sau :count phút và chỉ dùng được một lần.',

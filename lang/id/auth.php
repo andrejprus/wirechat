@@ -119,6 +119,8 @@ return [
         'failed' => 'Email atau kata sandi salah.',
         'throttle' => 'Terlalu banyak percobaan. Coba lagi dalam :seconds detik.',
         'reset' => 'Tautan pengaturan ulang kata sandi ini tidak valid atau sudah kedaluwarsa.',
+        'common_password' => 'Kata sandi ini terlalu umum. Pilih yang lain.',
+        'name' => 'Nama tidak boleh berisi tautan atau karakter tersembunyi.',
     ],
     'validation' => [
         'required' => 'Masukkan :attribute Anda.',
@@ -142,6 +144,7 @@ return [
     'mail' => [
         'subject' => 'Atur ulang kata sandi Anda',
         'greeting' => 'Halo :name,',
+        'greeting_unnamed' => 'Halo,',
         'intro' => 'Kami mengirimkan email ini karena ada permintaan untuk mengatur ulang kata sandi akun Anda.',
         'action' => 'Atur ulang kata sandi',
         'expires' => 'Tautan ini akan kedaluwarsa dalam :count menit dan hanya bisa digunakan sekali.',

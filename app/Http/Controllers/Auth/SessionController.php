@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Auth;
 use App\Auth\SignInLocks;
 use App\Http\Requests\Auth\LoginRequest;
 use App\Models\User;
+use App\Services\Admin\Settings;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -20,9 +21,11 @@ class SessionController extends AuthController
         return view('app::auth.login');
     }
 
-    public function store(LoginRequest $request, SignInLocks $locks): RedirectResponse
+    public function store(LoginRequest $request, SignInLocks $locks, Settings $settings): RedirectResponse
     {
         $credentials = $request->validated();
+        // The setting decides, wherever in the request the box was ticked.
+        $remember = $settings->get('login.remember', true) && $request->boolean('remember');
 
         $this->throttle('auth-login-ip:'.$request->ip(), 30);
         // Counted before the password is looked at, so parallel guesses cannot slip past.
@@ -40,7 +43,7 @@ class SessionController extends AuthController
             return $blocked === null;
         };
 
-        if (! Auth::attemptWhen($credentials, $allowed, $request->boolean('remember'))) {
+        if (! Auth::attemptWhen($credentials, $allowed, $remember)) {
             if ($blocked) {
                 $locks->succeeded($attempt);
                 $request->session()->regenerate();

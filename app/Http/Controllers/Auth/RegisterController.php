@@ -30,7 +30,8 @@ class RegisterController extends AuthController
         $user = User::create($data);
         RateLimiter::hit('registered:'.$request->ip(), 86400);
 
-        if (! app(Settings::class)->get('registration.verify_email', true)) {
+        // A listed administrator's address is always proven by its letter.
+        if (! app(Settings::class)->get('registration.verify_email', true) && ! $user->isAdministrator()) {
             $user->markEmailAsVerified();
         }
 

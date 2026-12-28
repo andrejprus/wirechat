@@ -119,6 +119,8 @@ return [
         'failed' => 'Hibás e-mail-cím vagy jelszó.',
         'throttle' => 'Túl sok próbálkozás. Próbáld újra :seconds másodperc múlva.',
         'reset' => 'A jelszó-visszaállítási hivatkozás érvénytelen vagy lejárt.',
+        'common_password' => 'Ez a jelszó túl gyakori. Válassz másikat.',
+        'name' => 'A név nem tartalmazhat hivatkozást vagy rejtett karaktert.',
     ],
     'validation' => [
         'required' => '„:attribute” – töltsd ki ezt a mezőt.',
@@ -142,6 +144,7 @@ return [
     'mail' => [
         'subject' => 'Jelszó visszaállítása',
         'greeting' => 'Szia, :name!',
+        'greeting_unnamed' => 'Szia!',
         'intro' => 'Kérés érkezett a fiókodhoz tartozó jelszó visszaállítására.',
         'action' => 'Jelszó visszaállítása',
         'expires' => 'A hivatkozás :count perc múlva lejár, és csak egyszer használható.',

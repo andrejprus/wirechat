@@ -119,6 +119,8 @@ return [
         'failed' => 'El correo electrónico o la contraseña son incorrectos.',
         'throttle' => 'Demasiados intentos. Vuelve a intentarlo en :seconds s.',
         'reset' => 'El enlace para restablecer la contraseña no es válido o ha caducado.',
+        'common_password' => 'Esta contraseña es demasiado común. Elige otra.',
+        'name' => 'El nombre no puede contener enlaces ni caracteres ocultos.',
     ],
     'validation' => [
         'required' => 'Rellena el campo «:attribute».',
@@ -142,6 +144,7 @@ return [
     'mail' => [
         'subject' => 'Restablece tu contraseña',
         'greeting' => 'Hola, :name:',
+        'greeting_unnamed' => 'Hola:',
         'intro' => 'Has recibido este correo porque se ha solicitado restablecer la contraseña de tu cuenta.',
         'action' => 'Restablecer contraseña',
         'expires' => 'Este enlace solo se puede usar una vez y caduca en :count min.',

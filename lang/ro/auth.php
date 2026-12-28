@@ -119,6 +119,8 @@ return [
         'failed' => 'Adresa de e-mail sau parola este incorectă.',
         'throttle' => 'Prea multe încercări. Încearcă din nou peste :seconds s.',
         'reset' => 'Linkul de resetare a parolei nu este valid sau a expirat.',
+        'common_password' => 'Această parolă este prea comună. Alege alta.',
+        'name' => 'Numele nu poate conține linkuri sau caractere ascunse.',
     ],
     'validation' => [
         'required' => 'Completează câmpul „:attribute”.',
@@ -142,6 +144,7 @@ return [
     'mail' => [
         'subject' => 'Resetarea parolei',
         'greeting' => 'Bună, :name!',
+        'greeting_unnamed' => 'Bună!',
         'intro' => 'Am primit o cerere de resetare a parolei pentru contul tău.',
         'action' => 'Resetează parola',
         'expires' => 'Linkul expiră în :count min și poate fi folosit o singură dată.',

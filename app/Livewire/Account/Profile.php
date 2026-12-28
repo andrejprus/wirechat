@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Account;
 
+use App\Auth\AccountName;
 use App\Models\User;
 use App\Moderation\RecipientLocale;
 use App\Services\Account\BirthDate;
@@ -79,7 +80,7 @@ class Profile extends SettingsPage
         }
 
         $data = $this->validate(
-            ['name' => ['bail', 'required', 'string', 'max:255']],
+            ['name' => ['bail', 'required', 'string', 'max:255', new AccountName]],
             __('app::auth.validation'),
             __('app::auth.attributes'),
         );

@@ -119,6 +119,8 @@ return [
         'failed' => 'The email or password is incorrect.',
         'throttle' => 'Too many attempts. Please try again in :seconds seconds.',
         'reset' => 'This reset link is invalid or has expired.',
+        'common_password' => 'This password is too common. Choose another one.',
+        'name' => 'The name can’t contain links or hidden characters.',
     ],
     'validation' => [
         'required' => 'Enter your :attribute.',
@@ -142,6 +144,7 @@ return [
     'mail' => [
         'subject' => 'Reset your password',
         'greeting' => 'Hello :name,',
+        'greeting_unnamed' => 'Hello,',
         'intro' => 'We received a request to reset the password for your account.',
         'action' => 'Reset password',
         'expires' => 'This single-use link expires in :count minutes.',
