@@ -215,6 +215,16 @@ test('every checkbox and radio button is a styled one', () => {
     }
 });
 
+test('every dropdown is the styled one', () => {
+    for (const folder of ['resources/views', 'app/views']) {
+        for (const file of readdirSync(folder, { recursive: true }).filter(name => name.endsWith('.blade.php'))) {
+            const path = join(folder, file).replaceAll('\\', '/');
+            if (path.endsWith('components/select.blade.php')) continue;
+            assert.doesNotMatch(readFileSync(path, 'utf8'), /<(?:select|datalist)[\s>]/i, path + ': use x-wirechat::select');
+        }
+    }
+});
+
 test('rejects commented-out code in Blade views', () => {
     for (const markup of [
         '{{-- <svg viewBox="0 0 24 24">\n    <path d="m19.5 8.25-7.5 7.5" />\n</svg>   --}}',

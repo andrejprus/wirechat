@@ -254,20 +254,20 @@
         --button-hover-background: var(--wc-dark-accent);
     }
     /* Values shared by the form controls. The dark rule below swaps only these. */
-    .wc-input, .wc-textarea, .wc-select, .wc-multiselect, .wc-checkbox, .wc-radio {
+    .wc-input, .wc-textarea, .wc-checkbox, .wc-radio {
         --_wc-control-bg: var(--wc-control-bg, var(--color-white));
         --_wc-control-border: var(--wc-control-border, var(--color-gray-500));
         --_wc-control-accent: var(--wc-control-accent, var(--color-blue-600));
         --_wc-control-placeholder: var(--wc-control-placeholder, var(--color-gray-600));
     }
-    .dark .wc-input, .dark .wc-textarea, .dark .wc-select, .dark .wc-multiselect, .dark .wc-checkbox, .dark .wc-radio {
+    .dark .wc-input, .dark .wc-textarea, .dark .wc-checkbox, .dark .wc-radio {
         --_wc-control-bg: var(--wc-control-dark-bg, var(--color-zinc-900));
         --_wc-control-border: var(--wc-control-dark-border, var(--color-gray-500));
         --_wc-control-accent: var(--wc-control-dark-accent, var(--color-blue-600));
         --_wc-control-placeholder: var(--wc-control-dark-placeholder, var(--color-gray-400));
     }
     /* Base styles for inputs, textareas, selects */
-    .wc-input, .wc-textarea, .wc-select, .wc-multiselect {
+    .wc-input, .wc-textarea {
         @apply appearance-none p-0;
         background-color: var(--_wc-control-bg);
         border: 1px solid var(--_wc-control-border);
@@ -276,7 +276,7 @@
         line-height: inherit;
         box-shadow: none;
     }
-    .wc-input:focus, .wc-textarea:focus, .wc-select:focus, .wc-multiselect:focus {
+    .wc-input:focus, .wc-textarea:focus {
         outline: 2px solid transparent;
         outline-offset: 2px;
         box-shadow: 0 0 0 1px var(--_wc-control-accent);
@@ -349,21 +349,6 @@
         display: inline-flex;
         padding-top: 0;
         padding-bottom: 0;
-    }
-    /* Select styles */
-    .wc-select {
-        background-image: var(--wc-select-icon, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3E%3Cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3E%3C/svg%3E"));
-        background-repeat: no-repeat;
-        background-size: var(--wc-select-icon-size, 1.5em) var(--wc-select-icon-size, 1.5em);
-        print-color-adjust: exact;
-    }
-    .wc-select[size]:not([size="1"]),
-    .wc-multiselect {
-        background-image: none;
-        background-position: initial;
-        background-repeat: unset;
-        background-size: initial;
-        print-color-adjust: unset;
     }
     /* Checkbox and Radio styles */
     .wc-checkbox, .wc-radio {
@@ -458,7 +443,7 @@
         --wc-control-dark-border: var(--color-zinc-700);
         --wc-control-dark-bg: var(--color-zinc-950);
     }
-    .wc-console :where(.wc-input, .wc-textarea, .wc-select) {
+    .wc-console :where(.wc-input, .wc-textarea) {
         width: 100%;
         min-width: 0;
         min-height: 2.5rem;
@@ -466,10 +451,11 @@
         font-size: var(--text-sm);
         font-weight: 400;
     }
-    .wc-console :where(.wc-select:not([size])) {
+    .wc-console .wc-choice-trigger {
+        min-height: 2.5rem;
         min-width: 6rem;
-        padding-inline-end: 2rem;
-        background-position: right 0.375rem center;
+        font-size: var(--text-sm);
+        font-weight: 400;
     }
     .wc-table-wrap {
         container-type: inline-size;
@@ -1008,6 +994,41 @@
     }
     .wc-settings-group:has([data-wc-attached]) > .wc-settings-row {
         border-radius: inherit;
+    }
+    /* A dropdown over its native select (components/select). The list is in the top layer. */
+    .wc-picker {
+        @apply relative block min-w-0 text-start;
+    }
+    .wc-picker > select {
+        @apply min-h-11 w-full rounded-lg border border-zinc-200 bg-white px-3 text-base dark:border-zinc-700 dark:bg-zinc-900 dark:text-white;
+    }
+    .wc-picker > [data-wc-picker-face] {
+        display: none;
+    }
+    .wc-picker:defined > select {
+        @apply pointer-events-none absolute inset-x-0 bottom-0 h-px min-h-0! w-full border-0 p-0 opacity-0;
+    }
+    .wc-picker:defined > [data-wc-picker-face] {
+        display: contents;
+    }
+    .wc-picker .wc-choice-trigger[aria-expanded="true"]:not([data-wc-joined]) {
+        @apply rounded-lg;
+    }
+    .wc-picker-list {
+        @apply fixed inset-auto m-0 overflow-hidden rounded-lg border;
+    }
+    .wc-picker-list:popover-open {
+        @apply flex flex-col;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+        .wc-picker-list:popover-open {
+            animation: wc-picker-in 140ms ease-out;
+        }
+    }
+    @keyframes wc-picker-in {
+        from {
+            opacity: 0;
+        }
     }
     .wc-choice-trigger {
         @apply flex min-h-11 w-full cursor-pointer items-center gap-2 rounded-lg border border-zinc-200 bg-white px-3 py-2 text-start text-base outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500 disabled:cursor-default dark:border-zinc-700 dark:bg-zinc-900 dark:text-white;
@@ -2747,109 +2768,14 @@ html[data-wc-chat-background]:not([data-wc-chat-background="default"]),
         unicode-range: U+1F1E6-1F1FF;
         font-display: swap;
     }
-    .app-locale, .app-locale option, .app-locale-value {
+    .app-locale [data-wc-picker-label], .app-locale [data-wc-picker-value], .app-locale option, .app-locale-value {
         font-family: "Wirechat Locale Flags", var(--font-sans);
     }
 }
-.app-locale, .app-locale option, .app-locale-value {
+.app-locale [data-wc-picker-label], .app-locale [data-wc-picker-value], .app-locale option, .app-locale-value {
     @apply whitespace-normal wrap-anywhere;
 }
 
-/* A native popup may only show one line in the closed field. Let the
-     selected text wrap underneath the select when space is tight. Without
-     JavaScript the caption stays empty and the native value stays visible. */
-.app-locale-field {
-    container: wc-locale/inline-size;
-}
-
-.app-locale-caption {
-    @apply hidden;
-}
-
-@container wc-locale (inline-size < 14rem) {
-    .app-locale:has(+ .app-locale-caption:not(:empty)) {
-        @apply absolute inset-0 size-full cursor-pointer opacity-0 whitespace-nowrap;
-    }
-    .app-locale:has(+ .app-locale-caption:not(:empty)) + .app-locale-caption {
-        @apply pointer-events-none flex min-h-11 items-center rounded-xl border border-zinc-300 py-2 pl-2 text-base dark:border-zinc-600;
-        padding-right: min(2rem, 16vw);
-    }
-    .app-locale:focus-visible + .app-locale-caption {
-        @apply outline-2 outline-offset-2 outline-zinc-700 dark:outline-zinc-200;
-    }
-    fieldset .app-locale-caption::after {
-        @apply absolute size-2.5 -translate-y-1/4 rotate-45 border-r-2 border-b-2;
-        right: min(0.75rem, 4vw);
-        content: "";
-    }
-}
-/* Use the browser's own select and keep the system picker on touch devices. */
-@supports (appearance: base-select) and selector(::picker(select)) {
-    @media (pointer: fine) {
-        .app-locale,
-        .app-locale::picker(select) {
-            appearance: base-select;
-        }
-        .app-locale[name="locale"]::picker-icon {
-            display: none;
-        }
-        .app-locale::picker(select) {
-            @apply my-1 overflow-y-auto overscroll-contain rounded-xl border-zinc-200 bg-white p-1 text-base text-zinc-800;
-            /* WebKit can reset utility properties when the picker reopens. */
-            border-style: solid;
-            border-width: 1px;
-            box-shadow: var(--shadow-lg);
-            /* The browser centers the selected language. Reserve a pair of
-                 rows around it so enlarged names can wrap, up to four pairs. */
-            max-block-size: 45dvh;
-            max-block-size: min(90dvh, 3rem + 2px + clamp(5rem, round(down, 45dvh - 3rem - 2px, 5rem), 20rem));
-            max-inline-size: calc(100vw - 1rem);
-        }
-    }
-    @media (pointer: fine) and (prefers-reduced-motion: no-preference) {
-        .app-locale::picker(select) {
-            opacity: 0;
-            transition: opacity var(--wc-fade-out) ease-in, translate var(--wc-fade-out) ease-in, display var(--wc-fade-out) allow-discrete, overlay var(--wc-fade-out) allow-discrete;
-        }
-        .app-locale:open::picker(select) {
-            opacity: 1;
-            transition-duration: var(--wc-fade);
-            transition-timing-function: var(--wc-ease);
-        }
-        @starting-style {
-            .app-locale:open::picker(select) {
-                opacity: 0;
-                translate: 0 -0.25rem;
-            }
-        }
-    }
-    @media (pointer: fine) {
-        .dark .app-locale::picker(select) {
-            @apply border-zinc-700 bg-zinc-800 text-zinc-100;
-        }
-        .app-locale option {
-            @apply flex min-h-10 cursor-pointer items-center rounded-lg py-1 hover:bg-zinc-100 dark:hover:bg-zinc-700;
-            padding-inline: min(0.75rem, 4vw);
-            gap: min(0.75rem, 4vw);
-        }
-        .app-locale option:checked {
-            @apply bg-zinc-100 font-semibold dark:bg-zinc-700;
-        }
-        .app-locale option::checkmark {
-            order: 1;
-            margin-inline-start: auto;
-        }
-        .app-locale option:focus-visible {
-            @apply outline-2 -outline-offset-2 outline-zinc-700 dark:outline-zinc-200;
-        }
-    }
-}
-/* Leave the native name and its flag room when text is enlarged. */
-@container wc-settings (inline-size < 15rem) {
-    fieldset .app-locale {
-        @apply px-2;
-    }
-}
 /*
  * Application only (its head carries the wirechat-app marker): the logo next to the chat list heading. The heading text stays the
  * panel's heading(), and the package itself has no logo.

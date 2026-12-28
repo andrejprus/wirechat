@@ -21,7 +21,7 @@
     <form wire:submit="removeAccount" class="max-w-2xl">
         <x-wirechat::card :title="__('account::removal.title')" icon="trash" tone="danger">
             <x-wirechat::field :label="__('account::removal.variant')">
-                <x-wirechat::select wire:model.live="variant" class="wc-select">
+                <x-wirechat::select wire:model.live="variant">
                     @foreach ($variants as $value)
                         <option value="{{ $value }}">{{ __('account::removal.variants.'.$value) }}</option>
                     @endforeach

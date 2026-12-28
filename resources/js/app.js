@@ -2,7 +2,6 @@
 import './panel-rename';
 import './admin';
 import './chat-appearance';
-import './language-picker';
 import './zone-cookie';
 import './navigation';
 import './occasions';

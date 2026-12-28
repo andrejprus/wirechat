@@ -44,7 +44,7 @@
                 @error('text') <x-wirechat::field-error>{{ $message }}</x-wirechat::field-error> @enderror
 
                 <x-wirechat::field :label="__('wirechat::status.expires')">
-                    <x-wirechat::select wire:model.live="duration" dusk="status-duration" class="h-11 w-full rounded-lg border border-zinc-300 bg-white px-2 text-sm outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500 dark:border-zinc-600 dark:bg-zinc-900 dark:text-white">
+                    <x-wirechat::select wire:model.live="duration" dusk="status-duration">
                         @foreach ($durations as $choice)
                             <option value="{{ $choice }}">{{ __('wirechat::status.durations.'.$choice) }}</option>
                         @endforeach

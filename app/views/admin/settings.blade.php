@@ -24,7 +24,7 @@
                                     <x-wirechat::check wire:model="form.{{ $field['name'] }}">{{ $field['label'] }}</x-wirechat::check>
                                 @elseif ($field['type'] === 'choice')
                                     <x-wirechat::field :label="$field['label']">
-                                        <x-wirechat::select wire:model="form.{{ $field['name'] }}" class="wc-select">
+                                        <x-wirechat::select wire:model="form.{{ $field['name'] }}">
                                             <option value=""></option>
                                             @foreach ($field['options'] as $value => $option)
                                                 <option value="{{ $value }}">{{ $option }}</option>

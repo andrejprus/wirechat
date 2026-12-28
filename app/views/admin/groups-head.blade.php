@@ -9,7 +9,7 @@
             @include('app::admin.field', ['name' => 'create.owner', 'label' => __('account::groups.manage.owner_email'), 'long' => false, 'inputType' => 'email'])
             <div>
                 <x-wirechat::field :label="__('account::groups.columns.type')">
-                    <x-wirechat::select wire:model="create.type" class="wc-select">
+                    <x-wirechat::select wire:model="create.type">
                         <option value=""></option>
                         <option value="private">{{ __('account::groups.states.private') }}</option>
                         <option value="public">{{ __('account::groups.states.public') }}</option>

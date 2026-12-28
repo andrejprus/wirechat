@@ -1,6 +1,6 @@
-import { showLanguage } from './language-picker';
 import { signalLogout } from './wirechat/access';
 import { smoothMouseWheel } from './wirechat/scroll';
+import './wirechat/select';
 import './zone-cookie';
 
 smoothMouseWheel();
@@ -23,12 +23,7 @@ for (const button of document.querySelectorAll<HTMLButtonElement>('[data-passwor
 }
 
 for (const select of document.querySelectorAll<HTMLSelectElement>('[data-submit-locale]')) {
-    showLanguage(select);
-    window.addEventListener('pageshow', () => showLanguage(select));
-    select.addEventListener('change', () => {
-        showLanguage(select);
-        select.form?.requestSubmit();
-    });
+    select.addEventListener('change', () => select.form?.requestSubmit());
 }
 
 // The time left of a locked form, counted from a deadline so that a sleeping tab stays right.

@@ -83,7 +83,7 @@ $control-colors: (
 );
 
 $text-fields: ('.wc-input', '.wc-textarea');
-$boxed-controls: list.join($text-fields, ('.wc-select', '.wc-multiselect'), comma);
+$boxed-controls: $text-fields;
 $toggles: ('.wc-checkbox', '.wc-radio');
 $controls: list.join($boxed-controls, $toggles, comma);
 
@@ -853,24 +853,6 @@ $doodles: "<g transform='translate(22 23) rotate(-17)'><rect x='-12' y='-8' widt
         padding-bottom: 0;
     }
 
-    /* Select styles */
-    .wc-select {
-        $chevron: svg-url("<svg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'><path stroke='#6b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/></svg>");
-        background-image: var(--wc-select-icon, #{$chevron});
-        background-repeat: no-repeat;
-        background-size: var(--wc-select-icon-size, 1.5em) var(--wc-select-icon-size, 1.5em);
-        print-color-adjust: exact;
-    }
-
-    .wc-select[size]:not([size="1"]),
-    .wc-multiselect {
-        background-image: none;
-        background-position: initial;
-        background-repeat: unset;
-        background-size: initial;
-        print-color-adjust: unset;
-    }
-
     /* Checkbox and Radio styles */
     #{$toggles} {
         @apply appearance-none p-0 inline-block align-middle select-none shrink-0;
@@ -1059,7 +1041,7 @@ $doodles: "<g transform='translate(22 23) rotate(-17)'><rect x='-12' y='-8' widt
         --wc-control-dark-border: var(--color-zinc-700);
         --wc-control-dark-bg: var(--color-zinc-950);
 
-        :where(.wc-input, .wc-textarea, .wc-select) {
+        :where(.wc-input, .wc-textarea) {
             width: 100%;
             min-width: 0;
             min-height: 2.5rem;
@@ -1068,10 +1050,11 @@ $doodles: "<g transform='translate(22 23) rotate(-17)'><rect x='-12' y='-8' widt
             font-weight: 400;
         }
 
-        :where(.wc-select:not([size])) {
+        .wc-choice-trigger {
+            min-height: 2.5rem;
             min-width: 6rem;
-            padding-inline-end: 2rem;
-            background-position: right 0.375rem center;
+            font-size: var(--text-sm);
+            font-weight: 400;
         }
     }
 
@@ -1582,6 +1565,51 @@ $gutter: 'max(1rem, (100% - var(--wc-settings-content-width, 42rem)) / 2)';
         > .wc-settings-row {
             border-radius: inherit;
         }
+    }
+
+    /* A dropdown over its native select (components/select). The list is in the top layer. */
+    .wc-picker {
+        @apply relative block min-w-0 text-start;
+
+        > select {
+            @apply min-h-11 w-full rounded-lg border border-zinc-200 bg-white px-3 text-base dark:border-zinc-700 dark:bg-zinc-900 dark:text-white;
+        }
+
+        > [data-wc-picker-face] {
+            display: none;
+        }
+
+        &:defined {
+            > select {
+                @apply pointer-events-none absolute inset-x-0 bottom-0 h-px min-h-0! w-full border-0 p-0 opacity-0;
+            }
+
+            > [data-wc-picker-face] {
+                display: contents;
+            }
+        }
+
+        .wc-choice-trigger[aria-expanded="true"]:not([data-wc-joined]) {
+            @apply rounded-lg;
+        }
+    }
+
+    .wc-picker-list {
+        @apply fixed inset-auto m-0 overflow-hidden rounded-lg border;
+
+        &:popover-open {
+            @apply flex flex-col;
+        }
+
+        @include on('motion') {
+            &:popover-open {
+                animation: wc-picker-in 140ms ease-out;
+            }
+        }
+    }
+
+    @keyframes wc-picker-in {
+        from { opacity: 0; }
     }
 
     .wc-choice-trigger {
@@ -3108,126 +3136,13 @@ html[data-wc-chat-background]#{$chosen},
 
 // ----- The language picker ---------------------------------------------------
 
-$locale-text: ('.app-locale', '.app-locale option', '.app-locale-value');
+$locale-text: ('.app-locale [data-wc-picker-label]', '.app-locale [data-wc-picker-value]', '.app-locale option', '.app-locale-value');
 
 /* Limit the optional color font to country flags in the app's language picker. */
 @include flag-font('Wirechat Locale Flags', 'locale-flags', $locale-text);
 
 #{$locale-text} {
     @apply whitespace-normal wrap-anywhere;
-}
-
-/* A native popup may only show one line in the closed field. Let the
-   selected text wrap underneath the select when space is tight. Without
-   JavaScript the caption stays empty and the native value stays visible. */
-.app-locale-field {
-    container: wc-locale / inline-size;
-}
-
-.app-locale-caption {
-    @apply hidden;
-}
-
-@container wc-locale (inline-size < 14rem) {
-    .app-locale:has(+ .app-locale-caption:not(:empty)) {
-        @apply absolute inset-0 size-full cursor-pointer opacity-0 whitespace-nowrap;
-
-        + .app-locale-caption {
-            @apply pointer-events-none flex min-h-11 items-center rounded-xl border border-zinc-300 py-2 pl-2 text-base dark:border-zinc-600;
-            padding-right: min(2rem, 16vw);
-        }
-    }
-
-    .app-locale:focus-visible + .app-locale-caption {
-        @apply outline-2 outline-offset-2 outline-zinc-700 dark:outline-zinc-200;
-    }
-
-    fieldset .app-locale-caption::after {
-        @apply absolute size-2.5 -translate-y-1/4 rotate-45 border-r-2 border-b-2;
-        right: min(0.75rem, 4vw);
-        content: '';
-    }
-}
-
-/* Use the browser's own select and keep the system picker on touch devices. */
-@supports (appearance: base-select) and selector(::picker(select)) {
-    @media (pointer: fine) {
-        $gutter: min(0.75rem, 4vw);
-
-        .app-locale,
-        .app-locale::picker(select) {
-            appearance: base-select;
-        }
-
-        .app-locale {
-            &[name="locale"]::picker-icon {
-                display: none;
-            }
-
-            &::picker(select) {
-                @apply my-1 overflow-y-auto overscroll-contain rounded-xl border-zinc-200 bg-white p-1 text-base text-zinc-800;
-                /* WebKit can reset utility properties when the picker reopens. */
-                border-style: solid;
-                border-width: 1px;
-                box-shadow: var(--shadow-lg);
-
-                /* The browser centers the selected language. Reserve a pair of
-                   rows around it so enlarged names can wrap, up to four pairs. */
-                max-block-size: 45dvh;
-                max-block-size: min(90dvh, calc(3rem + 2px + clamp(5rem, round(down, 45dvh - 3rem - 2px, 5rem), 20rem)));
-                max-inline-size: calc(100vw - 1rem);
-            }
-
-            @include on('motion') {
-                &::picker(select) {
-                    opacity: 0;
-                    transition: opacity var(--wc-fade-out) ease-in, translate var(--wc-fade-out) ease-in,
-                        display var(--wc-fade-out) allow-discrete, overlay var(--wc-fade-out) allow-discrete;
-                }
-
-                &:open::picker(select) {
-                    opacity: 1;
-                    transition-duration: var(--wc-fade);
-                    transition-timing-function: var(--wc-ease);
-
-                    @starting-style {
-                        opacity: 0;
-                        translate: 0 -0.25rem;
-                    }
-                }
-            }
-
-            .dark &::picker(select) {
-                @apply border-zinc-700 bg-zinc-800 text-zinc-100;
-            }
-
-            option {
-                @apply flex min-h-10 cursor-pointer items-center rounded-lg py-1 hover:bg-zinc-100 dark:hover:bg-zinc-700;
-                padding-inline: $gutter;
-                gap: $gutter;
-
-                &:checked {
-                    @apply bg-zinc-100 font-semibold dark:bg-zinc-700;
-                }
-
-                &::checkmark {
-                    order: 1;
-                    margin-inline-start: auto;
-                }
-
-                &:focus-visible {
-                    @apply outline-2 -outline-offset-2 outline-zinc-700 dark:outline-zinc-200;
-                }
-            }
-        }
-    }
-}
-
-/* Leave the native name and its flag room when text is enlarged. */
-@include settings-box('(inline-size < 15rem)') {
-    fieldset .app-locale {
-        @apply px-2;
-    }
 }
 
 // ----- The accompanying application: logo, photo crop and sign-in ------------

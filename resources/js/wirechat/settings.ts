@@ -152,14 +152,6 @@ function normalize(value: string) {
     return text.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 }
 
-export function escapeSelect(event: KeyboardEvent) {
-    // An open native picker can send the key from the focused option.
-    const select = event.currentTarget;
-    if (select instanceof HTMLSelectElement && CSS.supports('selector(:open)') && select.matches(':open')) {
-        event.stopPropagation();
-    }
-}
-
 export function wirechatSettings() {
     // The window around the list knows which section it shows.
     return component<unknown, { currentSection?: string }>()({
@@ -195,7 +187,6 @@ export function wirechatSettings() {
             this.query = '';
             this.$refs.search?.focus();
         },
-        escapeSelect,
         escapeSearch(event: KeyboardEvent) {
             if (!this.query) return;
             event.stopPropagation();

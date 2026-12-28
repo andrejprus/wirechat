@@ -8,7 +8,7 @@
                 @if ($this->editing === '')
                     @include('app::admin.field', ['name' => 'form.slug', 'label' => __('account::reasons_admin.code'), 'long' => false])
                     <x-wirechat::field :label="__('account::reasons_admin.category')">
-                        <x-wirechat::select wire:model="form.category" class="wc-select">
+                        <x-wirechat::select wire:model="form.category">
                             @foreach ($categories as $key => $label)
                                 <option value="{{ $key }}">{{ $label }}</option>
                             @endforeach
@@ -16,7 +16,7 @@
                     </x-wirechat::field>
                 @endif
                 <x-wirechat::field :label="__('account::announcements.language')">
-                    <x-wirechat::select wire:model.live="language" class="wc-select">
+                    <x-wirechat::select wire:model.live="language">
                         @foreach ($locales as $code => $label)
                             <option value="{{ $code }}">{{ $label }}</option>
                         @endforeach
@@ -31,7 +31,7 @@
             <div class="grid grid-cols-[repeat(auto-fill,minmax(min(100%,11rem),1fr))] items-end gap-3">
                 @include('app::admin.field', ['name' => 'form.severity', 'label' => __('account::reasons_admin.severity'), 'long' => false, 'inputType' => 'number'])
                 <x-wirechat::field :label="__('account::restrictions.type')">
-                    <x-wirechat::select wire:model="form.type" class="wc-select">
+                    <x-wirechat::select wire:model="form.type">
                         <option value="">{{ __('account::reasons_admin.built_in') }}</option>
                         @foreach ($types as $type)
                             <option value="{{ $type }}">{{ __('account::restrictions.types.'.$type) }}</option>

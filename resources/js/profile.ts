@@ -1,10 +1,8 @@
-import { showLanguage } from './language-picker';
 import { appPicker } from './picker';
 import { appRows } from './profile-rows';
 import { component, register } from './wirechat/alpine';
 import { containingWidget, focusInPlace } from './wirechat/dom';
 import { getJson } from './wirechat/request';
-import { escapeSelect } from './wirechat/settings';
 
 interface Profile {
     name: string;
@@ -62,8 +60,6 @@ function WirechatProfileEditor() {
         busy: false,
         saving: false,
         invalid: false,
-        escapeSelect,
-        showLanguage,
         zoom: 1,
         x: 0,
         y: 0,

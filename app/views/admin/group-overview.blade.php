@@ -71,20 +71,20 @@
                 @error('cover') <x-wirechat::field-error>{{ $message }}</x-wirechat::field-error> @enderror
 
                 <x-wirechat::field :label="__('account::groups.columns.type')">
-                    <x-wirechat::select wire:model="form.type" class="wc-select">
+                    <x-wirechat::select wire:model="form.type">
                         <option value="private">{{ __('account::groups.states.private') }}</option>
                         <option value="public">{{ __('account::groups.states.public') }}</option>
                     </x-wirechat::select>
                 </x-wirechat::field>
                 <x-wirechat::field :label="__('account::groups.fields.slow_mode')">
-                    <x-wirechat::select wire:model="form.slow_mode" class="wc-select">
+                    <x-wirechat::select wire:model="form.slow_mode">
                         @foreach ($slowModes as $seconds)
                             <option value="{{ $seconds }}">{{ $seconds === 0 ? __('account::groups.off') : __('account::groups.seconds', ['count' => $seconds]) }}</option>
                         @endforeach
                     </x-wirechat::select>
                 </x-wirechat::field>
                 <x-wirechat::field :label="__('account::groups.fields.lifetime')">
-                    <x-wirechat::select wire:model="form.lifetime" class="wc-select">
+                    <x-wirechat::select wire:model="form.lifetime">
                         @foreach ($lifetimes as $seconds)
                             <option value="{{ $seconds }}">{{ $seconds === 0 ? __('account::groups.off') : __('account::groups.days', ['count' => intdiv($seconds, 86400)]) }}</option>
                         @endforeach

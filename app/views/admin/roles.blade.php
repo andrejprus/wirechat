@@ -8,7 +8,7 @@
         @include('app::admin.field', ['name' => 'assign.email', 'label' => __('account::roles.email'), 'long' => false, 'inputType' => 'email'])
         <div>
             <x-wirechat::field :label="__('account::roles.role')">
-                <x-wirechat::select wire:model="assign.role" class="wc-select">
+                <x-wirechat::select wire:model="assign.role">
                     <option value=""></option>
                     @foreach ($choices as $id => $name)
                         <option value="{{ $id }}">{{ $name }}</option>

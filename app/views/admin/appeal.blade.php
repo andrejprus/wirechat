@@ -4,7 +4,7 @@
     <div class="grid gap-3 @lg:grid-cols-2">
         @include('app::admin.field', ['name' => 'newEnd', 'label' => __('account::restrictions.new_end'), 'long' => false, 'inputType' => 'date'])
         <x-wirechat::field :label="__('account::appeals.new_type')">
-            <x-wirechat::select wire:model="newType" class="wc-select">
+            <x-wirechat::select wire:model="newType">
                 <option value=""></option>
                 @foreach ($types as $type)
                     <option value="{{ $type }}">{{ __('account::restrictions.types.'.$type) }}</option>

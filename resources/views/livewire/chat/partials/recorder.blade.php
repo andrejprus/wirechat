@@ -30,7 +30,7 @@
         <div x-show="stage === 'ready' && kind === 'video'" class="grid gap-2 sm:grid-cols-2">
             <x-wirechat::label class="flex flex-col gap-1 text-xs text-zinc-600 dark:text-zinc-400">
                 {{ __('wirechat::chat.recording.camera_label') }}
-                <x-wirechat::select x-model="camera" x-on:change="chooseDevice('camera', $event)" class="wc-gradient-surface w-full rounded-lg border-zinc-200 bg-white text-sm text-zinc-900 focus:border-primary-500 focus:ring-primary-500 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100">
+                <x-wirechat::select x-model="camera" x-on:change="chooseDevice('camera', $event)" glyph="video">
                     <template x-for="device in cameras" :key="device.id">
                         <option :value="device.id" x-text="device.label"></option>
                     </template>
@@ -38,7 +38,7 @@
             </x-wirechat::label>
             <x-wirechat::label class="flex flex-col gap-1 text-xs text-zinc-600 dark:text-zinc-400">
                 {{ __('wirechat::chat.recording.microphone_label') }}
-                <x-wirechat::select x-model="microphone" x-on:change="chooseDevice('microphone', $event)" class="wc-gradient-surface w-full rounded-lg border-zinc-200 bg-white text-sm text-zinc-900 focus:border-primary-500 focus:ring-primary-500 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100">
+                <x-wirechat::select x-model="microphone" x-on:change="chooseDevice('microphone', $event)" glyph="mic">
                     <template x-for="device in microphones" :key="device.id">
                         <option :value="device.id" x-text="device.label"></option>
                     </template>

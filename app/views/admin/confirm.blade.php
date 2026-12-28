@@ -1,5 +1,5 @@
 <x-wirechat::field :label="__('account::restrictions.reason')">
-    <x-wirechat::select wire:model="confirmReason" class="wc-select">
+    <x-wirechat::select wire:model="confirmReason">
         <option value=""></option>
         @foreach ($reasons as $category => $items)
             <optgroup label="{{ $category }}">

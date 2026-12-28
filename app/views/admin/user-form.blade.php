@@ -34,7 +34,7 @@
 
         @foreach (['occupation' => $occupations, 'country_code' => $countries, 'timezone' => $zones] as $field => $choices)
             <x-wirechat::field :label="__('account::profile.'.$field)" wire:key="card-{{ $field }}">
-                <x-wirechat::select wire:model="card.{{ $field }}" class="wc-select">
+                <x-wirechat::select wire:model="card.{{ $field }}">
                     <option value=""></option>
                     @foreach ($choices as $choice)
                         <option value="{{ $choice['value'] }}">{{ $choice['label'] }}</option>
@@ -43,7 +43,7 @@
             </x-wirechat::field>
         @endforeach
         <x-wirechat::field :label="__('account::background.marital_status')">
-            <x-wirechat::select wire:model="card.marital_status" class="wc-select">
+            <x-wirechat::select wire:model="card.marital_status">
                 <option value="">{{ __('account::background.not_specified') }}</option>
                 @foreach ($statuses as $status)
                     <option value="{{ $status['value'] }}">{{ $status['label'] }}</option>
@@ -66,7 +66,7 @@
             </div>
         @endforeach
         <x-wirechat::field :label="__('account::profile.locale')">
-            <x-wirechat::select wire:model="card.locale" class="wc-select">
+            <x-wirechat::select wire:model="card.locale">
                 <option value=""></option>
                 @foreach ($locales as $code => $language)
                     <option value="{{ $code }}">{{ $language }}</option>

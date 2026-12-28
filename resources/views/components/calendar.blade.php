@@ -3,14 +3,12 @@
 <div x-data="wirechatCalendar" {{ $attributes->class('w-full max-w-[21rem] select-none text-zinc-900 dark:text-white') }}>
     <div class="flex items-center gap-1">
         <x-wirechat::shared.icon-button glyph="previous" :mirror="true" :label="__('wirechat::chat.search.previous_month')" x-on:click="turn(-1)" dusk="calendar-previous" />
-        <select x-on:change="chooseMonth($el.value)" aria-label="{{ __('wirechat::search.month') }}" dusk="calendar-month"
-            class="min-h-11 min-w-0 flex-1 cursor-pointer rounded-lg border border-zinc-200 bg-white ps-2 pe-6 text-base capitalize outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500 dark:border-zinc-700 dark:bg-zinc-800">
+        <x-wirechat::select x-on:change="chooseMonth($el.value)" aria-label="{{ __('wirechat::search.month') }}" dusk="calendar-month" class="min-w-0 flex-1 capitalize">
             <template x-for="option in months" :key="option.value"><option x-bind:value="option.value" x-bind:selected="option.value === selectedMonth" x-text="option.name"></option></template>
-        </select>
-        <select x-on:change="chooseYear($el.value)" aria-label="{{ __('wirechat::search.year') }}" dusk="calendar-year"
-            class="min-h-11 w-21 shrink-0 cursor-pointer rounded-lg border border-zinc-200 bg-white ps-2 pe-6 text-base tabular-nums outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500 dark:border-zinc-700 dark:bg-zinc-800">
+        </x-wirechat::select>
+        <x-wirechat::select x-on:change="chooseYear($el.value)" aria-label="{{ __('wirechat::search.year') }}" dusk="calendar-year" class="w-24 shrink-0 tabular-nums">
             <template x-for="option in years" :key="option"><option x-bind:value="option" x-bind:selected="option === selectedYear" x-text="option"></option></template>
-        </select>
+        </x-wirechat::select>
         <x-wirechat::shared.icon-button glyph="next" :mirror="true" :label="__('wirechat::chat.search.next_month')" x-on:click="turn(1)" x-bind:disabled="latest" dusk="calendar-next" class="disabled:cursor-default disabled:opacity-40" />
     </div>
 
