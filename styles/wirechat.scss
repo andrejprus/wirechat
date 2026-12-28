@@ -1989,9 +1989,37 @@ header[dusk="header"] {
  * A page of a drawer or dialog fades in over the one it replaces, which stays opaque beneath.
  * Its own page fade would start again whenever it is shown.
  */
-[data-wc-pane] .wc-settings-page,
-[data-wc-ghost] .wc-settings-page {
+[data-wc-pane] .wc-settings-page {
     animation: none;
+}
+
+/* The still copy of a page that left: it covers its place and plays nothing again. */
+[data-wc-ghost] {
+    position: absolute;
+    inset: 0;
+}
+
+/* A dialog is as tall as its pages, which share one cell of its grid. */
+#chat-dialog-container > [data-wc-ghost] {
+    position: relative;
+}
+
+[data-wc-ghost],
+[data-wc-ghost] * {
+    animation: none !important;
+    transition: none !important;
+}
+
+/* A page change or another theme cross-fades the whole page, which stays usable meanwhile. */
+:root[data-wirechat-appearance] {
+    &::view-transition {
+        pointer-events: none;
+    }
+
+    &::view-transition-old(root),
+    &::view-transition-new(root) {
+        animation-duration: var(--wc-fade);
+    }
 }
 
 [data-wc-entering] {
@@ -2020,6 +2048,18 @@ header[dusk="header"] {
 .wc-leave {
     transition-duration: var(--wc-fade-out);
     transition-timing-function: ease-in;
+}
+
+/* A native dialog fades out as it closes, and no longer takes clicks while it does. */
+@include on('motion') {
+    .wc-dialog-fade {
+        transition: opacity var(--wc-fade-out) ease-in, display var(--wc-fade-out) allow-discrete, overlay var(--wc-fade-out) allow-discrete;
+
+        &:not([open]) {
+            opacity: 0;
+            pointer-events: none;
+        }
+    }
 }
 
 @include on('reduced-motion') {

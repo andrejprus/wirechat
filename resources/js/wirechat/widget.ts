@@ -1,6 +1,7 @@
 import { component, type ChatEvent, type Id } from './alpine';
 import { panelAccess } from './access';
 import { scopeChat } from './actions';
+import { holdRemovedPanes } from './fade';
 
 interface Widget {
     $id: string;
@@ -25,6 +26,8 @@ export function wirechatWidgetShell() {
 }
 
 export function ChatWidget() {
+    let stopGhosts: (() => void) | undefined;
+
     return component<Widget>()({
         show: false,
         activeWidgetComponent: '',
@@ -34,6 +37,8 @@ export function ChatWidget() {
         generation: 0,
 
         init() {
+            // A chat the server replaces stays in place until the next one has faded in.
+            stopGhosts = holdRemovedPanes(this.$el, 240);
             this.$watch('$wire.activeWirechatWidgetComponent', id => {
                 if (!id) {
                     this.closeWidget(false);
@@ -45,6 +50,7 @@ export function ChatWidget() {
             }
         },
         destroy() {
+            stopGhosts?.();
             this.cancelPending();
         },
         cancelPending() {

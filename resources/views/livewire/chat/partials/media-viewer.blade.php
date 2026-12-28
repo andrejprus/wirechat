@@ -2,7 +2,7 @@
 @if ($viewer)
     @include('wirechat::livewire.scripts')
     <div x-data="wirechatMediaViewer(@js($viewer))" wire:ignore data-wc-resume-scope="{{ $this->panel()->getId() }}:{{ $this->wirechatViewer }}" wire:key="wc-viewer-{{ $conversation->getKey() }}-{{ $canDownload ? 'download' : 'view' }}-{{ app()->getLocale() }}" data-wc-media>
-        <dialog x-ref="dialog" class="wc-viewer" aria-label="{{ __('wirechat::media.title') }}" dusk="media-viewer"
+        <dialog x-ref="dialog" class="wc-viewer wc-dialog-fade" aria-label="{{ __('wirechat::media.title') }}" dusk="media-viewer"
             x-on:close="closed()" x-on:keydown="key($event)" x-on:click="hideMenu()" x-on:contextmenu="openMenu($event)">
             <div class="wc-viewer-bar">
                 <div class="min-w-0 flex-1">

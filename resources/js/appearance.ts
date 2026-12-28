@@ -23,6 +23,12 @@ export function installAppearance() {
             if (typeof saved === 'string' && /^[a-z]+$/.test(saved)) document.documentElement.dataset.wcChatBackground = saved;
         } catch {}
     };
+    /** A theme the reader picks, or the system switches to, cross-fades over the one before. */
+    const soften = () => {
+        if (!document.startViewTransition || document.visibilityState === 'hidden'
+            || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return apply();
+        document.startViewTransition(apply);
+    };
     const apply = () => {
         applyBackground();
         const dark = mode === 'dark' || (mode === 'system' && system.matches);
@@ -36,16 +42,16 @@ export function installAppearance() {
         setMode(value) {
             mode = valid(value);
             try { localStorage.setItem(key, mode); } catch {}
-            apply();
+            soften();
         },
     };
 
     apply();
-    system.addEventListener('change', apply);
+    system.addEventListener('change', soften);
     document.addEventListener('livewire:navigated', apply);
     window.addEventListener('storage', event => {
         if (event.key !== key && event.key !== null) return;
         mode = valid(event.newValue);
-        apply();
+        soften();
     });
 }

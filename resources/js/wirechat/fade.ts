@@ -42,6 +42,29 @@ export function fadeLoadedMedia(): void {
     }, true);
 }
 
+/**
+ * A page change cross-fades as a whole, so what fades in by itself on the new page must not
+ * start from nothing under the picture of the old one.
+ */
+export function settleNavigatedPages(): void {
+    if (typeof document === 'undefined' || typeof document.addEventListener !== 'function') return;
+
+    const settle = () => {
+        if (!document.documentElement.hasAttribute('wire:transition.navigate') || !document.startViewTransition) return;
+        for (const animation of document.getAnimations()) {
+            if ((animation as CSSAnimation).animationName === 'wc-fade') animation.finish();
+        }
+    };
+    // Right after the swap, before the picture of the new page is taken; Alpine may show more after.
+    document.addEventListener('livewire:navigating', event => {
+        (event as CustomEvent<{ onSwap?(callback: () => void): void }>).detail?.onSwap?.(settle);
+    });
+    document.addEventListener('livewire:navigated', () => {
+        settle();
+        requestAnimationFrame(settle);
+    });
+}
+
 /** What would bring a copy to life, or make it answer for the original. */
 const LIVE_ATTRIBUTE = /^(x-|wire:|@|:|dusk$|name$|id$)/;
 

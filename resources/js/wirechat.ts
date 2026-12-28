@@ -1,6 +1,6 @@
 import { installAppearance } from './appearance';
 import { register } from './wirechat/alpine';
-import { fadeLoadedMedia } from './wirechat/fade';
+import { fadeLoadedMedia, settleNavigatedPages } from './wirechat/fade';
 import { showFailedRequests, wirechatFailure } from './wirechat/failures';
 import { wirechatAccess } from './wirechat/access';
 import { wirechatActions } from './wirechat/actions';
@@ -46,6 +46,7 @@ if (typeof document !== 'undefined' && document.documentElement?.dataset?.wirech
 }
 
 fadeLoadedMedia();
+settleNavigatedPages();
 showFailedRequests();
 
 register({

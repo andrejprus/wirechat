@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" data-wirechat-appearance>
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" data-wirechat-appearance wire:transition.navigate>
 <head>
     <meta charset="utf-8">
     @unless ($wirechatHasViewport ?? false)
