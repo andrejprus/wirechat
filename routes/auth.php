@@ -47,7 +47,7 @@ Route::middleware('auth')->group(function () {
 
         return response()->json(['value' => $zone, 'label' => ProfileOptions::label('timezone', $zone)]);
     })->name('account.zone');
-    Route::get('/profile-photos/{owner}/{version}.jpg', ProfilePhotoController::class)
+    Route::get('/profile-photos/{owner}/{version}', ProfilePhotoController::class)
         ->whereNumber('owner')->where('version', '[a-f0-9]{40}')
         ->middleware('verified')
         ->name('profile.photo');

@@ -23,9 +23,35 @@ class ImageMetadata
         };
     }
 
-    /** The EXIF orientation of a JPEG, 1 to 8; 1 when it states none. */
+    /** The EXIF orientation of a JPEG, PNG or WebP, 1 to 8; 1 when it states none. */
     public static function orientation(string $bytes): int
     {
+        if (str_starts_with($bytes, self::PNG)) {
+            for ($at = 8, $length = strlen($bytes); $at + 12 <= $length; $at += 12 + $size) {
+                $size = self::number(substr($bytes, $at, 4), false);
+
+                if (substr($bytes, $at + 4, 4) === 'eXIf') {
+                    return self::tiffOrientation(substr($bytes, $at + 8, $size));
+                }
+            }
+
+            return 1;
+        }
+
+        if (str_starts_with($bytes, 'RIFF')) {
+            for ($at = 12, $length = strlen($bytes); $at + 8 <= $length; $at += 8 + $size + ($size & 1)) {
+                $size = self::number(substr($bytes, $at + 4, 4), true);
+
+                if (substr($bytes, $at, 4) === 'EXIF') {
+                    $data = substr($bytes, $at + 8, $size);
+
+                    return self::tiffOrientation(str_starts_with($data, "Exif\0\0") ? substr($data, 6) : $data);
+                }
+            }
+
+            return 1;
+        }
+
         if (! str_starts_with($bytes, "\xFF\xD8")) {
             return 1;
         }

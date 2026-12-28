@@ -19,7 +19,10 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schedule;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Livewire\Features\SupportFileUploads\FileUploadConfiguration;
+use Wirechat\Wirechat\Support\MediaOptimizer;
 
 /*
 |--------------------------------------------------------------------------
@@ -164,3 +167,57 @@ if (class_exists(AdminDataSeeder::class)) {
 if (class_exists(Commands::class)) {
     Commands::register();
 }
+
+// Profile photos and moderation files kept before metadata was stripped; `wirechat:clean-photos` does the chat's.
+Artisan::command('app:clean-photos {--force : Rewrite the files and delete the originals}', function (): int {
+    $disk = Storage::disk('local');
+    $force = (bool) $this->option('force');
+    $counts = ['to rewrite' => 0, 'rewritten' => 0, 'already clean' => 0, 'unreadable' => 0, 'missing' => 0];
+    $columns = [['users', 'avatar_url'], ['reports', 'screenshot_path'], ['appeals', 'file_path'], ['restrictions', 'evidence_path']];
+
+    foreach ($columns as [$table, $column]) {
+        foreach (DB::table($table)->whereNotNull($column)->orderBy('id')->get(['id', $column]) as $row) {
+            $old = (string) $row->{$column};
+
+            if (! preg_match('~\A(profile-photos|moderation)/.+\.(jpe?g|png|webp|gif)\z~i', $old)) {
+                continue;
+            }
+
+            $bytes = $disk->get($old);
+
+            if ($bytes === null || MediaOptimizer::isClean($bytes)) {
+                $counts[$bytes === null ? 'missing' : 'already clean']++;
+
+                continue;
+            }
+
+            $image = MediaOptimizer::clean($bytes);
+
+            if ($image === null) {
+                $counts['unreadable']++;
+
+                continue;
+            }
+
+            if (! $force) {
+                $counts['to rewrite']++;
+
+                continue;
+            }
+
+            $name = $table === 'users' ? sha1($image['bytes']) : Str::random(40);
+            $path = dirname($old).'/'.$name.'.'.$image['extension'];
+
+            if (! $disk->put($path, $image['bytes']) || DB::table($table)->where('id', $row->id)->where($column, $old)->update([$column => $path]) !== 1) {
+                throw new RuntimeException("Unable to replace {$old}.");
+            }
+
+            $disk->delete($old);
+            $counts['rewritten']++;
+        }
+    }
+
+    $this->table(['Pictures', 'Count'], array_map(null, array_keys($counts), array_values($counts)));
+
+    return 0;
+})->purpose('Re-encode stored profile photos and moderation pictures without metadata (dry run unless --force)');

@@ -6,6 +6,7 @@ use App\Models\User;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 use RuntimeException;
+use Wirechat\Wirechat\Support\MediaOptimizer;
 
 final class ProfilePhoto
 {
@@ -17,7 +18,7 @@ final class ProfilePhoto
 
     public static function supported(): bool
     {
-        return function_exists('imagecreatefromstring') && function_exists('imagejpeg');
+        return function_exists('imagecreatefromstring') && function_exists('imagewebp');
     }
 
     /** Only handle photos issued for this account, even if a legacy column contains a URL or another user's path. */
@@ -25,7 +26,7 @@ final class ProfilePhoto
     {
         $path = $user->getAttributes()['avatar_url'] ?? null;
 
-        if (is_string($path) && preg_match('~\Aprofile-photos/([1-9][0-9]*)/[a-f0-9]{40}\.jpg\z~', $path, $parts)
+        if (is_string($path) && preg_match('~\Aprofile-photos/([1-9][0-9]*)/[a-f0-9]{40}\.(?:jpg|webp)\z~', $path, $parts)
             && $parts[1] === (string) $user->getKey()) {
             return $path;
         }
@@ -41,6 +42,7 @@ final class ProfilePhoto
             && (blank($attributes['avatar_url']) || self::path($user) !== null);
     }
 
+    /** The WebP to keep for the JPEG the photo editor sends. */
     public static function encode(mixed $input): string
     {
         if (! self::supported() || ! is_string($input) || ! str_starts_with($input, self::PREFIX)
@@ -51,26 +53,12 @@ final class ProfilePhoto
         $bytes = base64_decode(substr($input, strlen(self::PREFIX)), true);
         $size = $bytes !== false && strlen($bytes) <= self::MAX_BYTES ? @getimagesizefromstring($bytes) : false;
 
-        // Bound memory use before decoding. Re-encoding drops metadata and bytes after the JPEG.
+        // Bound memory use before decoding. Drawn anew as WebP, it keeps no metadata and nothing after the picture.
         if (! $size || $size[0] !== self::SIZE || $size[1] !== self::SIZE || $size[2] !== IMAGETYPE_JPEG) {
             self::invalid();
         }
 
-        $image = @imagecreatefromstring($bytes);
-        if (! $image) {
-            self::invalid();
-        }
-
-        ob_start();
-        try {
-            if (! imagejpeg($image, null, 82) || ! ($jpeg = ob_get_contents())) {
-                throw new RuntimeException('Failed to encode the profile photo.');
-            }
-
-            return $jpeg;
-        } finally {
-            ob_end_clean();
-        }
+        return MediaOptimizer::clean($bytes)['bytes'] ?? self::invalid();
     }
 
     public static function invalid(): never

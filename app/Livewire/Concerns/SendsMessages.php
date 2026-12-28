@@ -355,7 +355,12 @@ trait SendsMessages
                 $photo = $recorded === null && $this->panel()->hasPhotoCompression() && in_array($upload, $this->media, true);
                 $image = null;
 
-                if ($recorded === null && str_starts_with((string) $upload->getMimeType(), 'image/')) {
+                $strip = $recorded === null && $this->panel()->hasPhotoMetadataStripping() && MediaOptimizer::isPicture($upload);
+
+                if ($strip) {
+                    $image = MediaOptimizer::clean((string) $upload->get(), $photo ? $this->panel()->getPhotoMaxSide() : null, $this->panel()->getCleanPhotoQuality())
+                        ?? throw ValidationException::withMessages([in_array($upload, $this->media, true) ? 'media' : 'files' => __('wirechat::chat.labels.upload_failed')]);
+                } elseif ($recorded === null && str_starts_with((string) $upload->getMimeType(), 'image/')) {
                     $image = $this->preparePhoto($upload, $photo, $removeLocation, $keepLocation);
                 }
 
@@ -393,9 +398,9 @@ trait SendsMessages
                 if ($image === null) {
                     $meta = AttachmentMeta::fromUploadedFile($upload, $mimeType);
                 } else {
-                    $meta = self::imageMeta($image['bytes'], $mimeType);
+                    $meta = AttachmentMeta::fromBytes($image['bytes'], $mimeType);
 
-                    if ($extension !== $upload->guessExtension()) {
+                    if ($strip || $extension !== $upload->guessExtension()) {
                         $originalName = pathinfo($originalName, PATHINFO_FILENAME).'.'.$extension;
                     }
                 }
@@ -532,7 +537,6 @@ trait SendsMessages
         }
     }
 
-    /** Measured from the bytes that are stored, not from the upload. */
     /**
      * The picture to store instead of the upload, or null to store it as it is.
      *
@@ -582,23 +586,6 @@ trait SendsMessages
         }
 
         return $image;
-    }
-
-    private static function imageMeta(string $bytes, string $mimeType): AttachmentMeta
-    {
-        $file = tmpfile();
-
-        if ($file === false) {
-            return AttachmentMeta::fromArray(['size' => strlen($bytes)]);
-        }
-
-        try {
-            fwrite($file, $bytes);
-
-            return AttachmentMeta::fromLocalPath(stream_get_meta_data($file)['uri'], $mimeType, strlen($bytes));
-        } finally {
-            fclose($file);
-        }
     }
 
     /** @param list<string> $paths */

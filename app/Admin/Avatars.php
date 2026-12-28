@@ -18,7 +18,7 @@ class Avatars
     {
         $path = $user === null ? null : ProfilePhoto::path($user);
 
-        return ['src' => $path === null ? null : route('admin.photo', ['kind' => 'user', 'id' => $user->getKey(), 'v' => basename($path, '.jpg')], false), 'group' => false];
+        return ['src' => $path === null ? null : route('admin.photo', ['kind' => 'user', 'id' => $user->getKey(), 'v' => pathinfo($path, PATHINFO_FILENAME)], false), 'group' => false];
     }
 
     /** Eager load "cover" for a list. @return array{src: ?string, group: bool} */

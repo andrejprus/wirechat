@@ -39,6 +39,24 @@ final readonly class AttachmentMeta implements TypedColumn
         );
     }
 
+    /** Measured from bytes that are about to be, or have just been, stored. */
+    public static function fromBytes(string $bytes, string $mimeType): self
+    {
+        $file = tmpfile();
+
+        if ($file === false) {
+            return self::fromArray(['size' => strlen($bytes)]);
+        }
+
+        try {
+            fwrite($file, $bytes);
+
+            return self::fromLocalPath(stream_get_meta_data($file)['uri'], $mimeType, strlen($bytes));
+        } finally {
+            fclose($file);
+        }
+    }
+
     public static function fromLocalPath(string $path, string $mimeType, ?int $size = null, bool $isImage = false, bool $isVideo = false): self
     {
         return self::measured(

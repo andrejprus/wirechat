@@ -41,6 +41,7 @@ use Illuminate\View\View;
 use Livewire\Attributes\Locked;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Livewire\Attributes\FlatInput;
+use Wirechat\Wirechat\Support\MediaOptimizer;
 
 /** One account: what is in it, its sign-ins and what may be done for its owner. */
 trait ShowsUserCard
@@ -180,22 +181,11 @@ trait ShowsUserCard
             ProfilePhoto::invalid();
         }
 
-        $source = @imagecreatefromstring((string) $this->photo->get());
-
-        if ($source === false) {
-            ProfilePhoto::invalid();
-        }
-
-        $side = min(imagesx($source), imagesy($source));
-        $square = imagecreatetruecolor(ProfilePhoto::SIZE, ProfilePhoto::SIZE);
-        imagefill($square, 0, 0, (int) imagecolorallocate($square, 255, 255, 255));
-        imagecopyresampled($square, $source, 0, 0, intdiv(imagesx($source) - $side, 2), intdiv(imagesy($source) - $side, 2), ProfilePhoto::SIZE, ProfilePhoto::SIZE, $side, $side);
-        ob_start();
-        imagejpeg($square, null, 82);
-        $jpeg = (string) ob_get_clean();
-
-        $path = 'profile-photos/'.$user->getKey().'/'.sha1($jpeg).'.jpg';
-        abort_unless(Storage::disk('local')->put($path, $jpeg), 500);
+        $webp = MediaOptimizer::clean((string) $this->photo->get(), ProfilePhoto::SIZE, square: true)['bytes'] ?? ProfilePhoto::invalid();
+        $path = 'profile-photos/'.$user->getKey().'/'.sha1($webp).'.webp';
+        abort_unless(Storage::disk('local')->put($path, $webp), 500);
+        // The upload as it arrived is not kept.
+        rescue(fn () => $this->photo->delete(), report: false);
         $this->replacePhoto($journal, $administrator, $user, $path);
         $this->photo = null;
     }

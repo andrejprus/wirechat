@@ -19,6 +19,7 @@ use Illuminate\Support\Facades\View as ViewFactory;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
 use Livewire\Livewire;
+use Wirechat\Wirechat\Console\Commands\CleanPhotos;
 use Wirechat\Wirechat\Console\Commands\DeleteExpiredMessage;
 use Wirechat\Wirechat\Console\Commands\InstallWirechat;
 use Wirechat\Wirechat\Console\Commands\MakePanelCommand;
@@ -130,6 +131,7 @@ class WirechatServiceProvider extends ServiceProvider
         // Register the command if we are using the application via the CLI
         if ($this->app->runningInConsole()) {
             $this->commands([
+                CleanPhotos::class,
                 DeleteExpiredMessage::class,
                 SignMessages::class,
                 VerifyMessages::class,

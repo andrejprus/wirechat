@@ -17,6 +17,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use League\Flysystem\FilesystemException;
+use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 use RuntimeException;
 use Wirechat\Wirechat\Database\Factories\GroupFactory;
 use Wirechat\Wirechat\Enums\GroupType;
@@ -222,12 +223,18 @@ class Group extends Model
         $diskName = Wirechat::storage()->groupPhotoDisk();
         $disk = Storage::disk($diskName);
         $directory = Wirechat::storage()->attachmentsDirectory();
-        $image = MediaOptimizer::image((string) $photo->get(), MediaOptimizer::AVATAR_SIDE);
+        $quality = MediaOptimizer::cleaningQuality();
+        $image = $quality === null
+            ? MediaOptimizer::image((string) $photo->get(), MediaOptimizer::AVATAR_SIDE)
+            : MediaOptimizer::clean((string) $photo->get(), MediaOptimizer::AVATAR_SIDE, $quality)
+                ?? throw ValidationException::withMessages(['photo' => __('wirechat::chat.labels.upload_failed')]);
+        $original = $quality === null ? $photo->getClientOriginalName()
+            : pathinfo($photo->getClientOriginalName(), PATHINFO_FILENAME).'.'.$image['extension'];
         $name = Str::random(40).'.'.($image['extension'] ?? ($photo->guessExtension() ?: 'bin'));
         $path = trim($directory.'/'.$name, '/');
         $connection = $this->getConnection();
 
-        return $connection->transaction(function () use ($photo, $image, $connection, $disk, $diskName, $directory, $name, $path) {
+        return $connection->transaction(function () use ($photo, $image, $quality, $original, $connection, $disk, $diskName, $directory, $name, $path) {
             $connection->afterRollBack(static fn () => $disk->delete($path));
             try {
                 // Livewire can return a path even when a non-throwing disk rejected the write.
@@ -245,13 +252,18 @@ class Group extends Model
             $cover = $this->cover()->create([
                 'file_path' => $path,
                 'file_name' => $name,
-                'original_name' => $photo->getClientOriginalName(),
+                'original_name' => $original,
                 'mime_type' => $image['mime'] ?? Wirechat::attachmentModelClass()::resolveMimeType($photo, $path, $diskName),
                 'url' => $disk->url($path),
             ]);
 
             if (! $cover->exists) {
                 throw new RuntimeException('Unable to persist the group cover.');
+            }
+
+            // The upload as it arrived is not kept.
+            if ($quality !== null && $photo instanceof TemporaryUploadedFile) {
+                $connection->afterCommit(static fn () => rescue(static fn () => $photo->delete(), report: false));
             }
 
             return $cover;

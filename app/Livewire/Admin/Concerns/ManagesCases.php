@@ -24,6 +24,7 @@ use Livewire\Attributes\Locked;
 use Livewire\WithFileUploads;
 use Wirechat\Wirechat\Livewire\Attributes\FlatInput;
 use Wirechat\Wirechat\Models\Group;
+use Wirechat\Wirechat\Support\MediaOptimizer;
 
 /** The form and history of the cases of one account or group. */
 trait ManagesCases
@@ -250,8 +251,8 @@ trait ManagesCases
             'ends_at' => $ends,
             'appealable' => $subject instanceof User && $this->appealable,
             'appeal_until' => $this->appealUntil === '' ? null : $day($this->appealUntil)->endOfDay()->utc(),
-            'evidence_path' => $file?->store('moderation/evidence', 'local') ?: null,
-            'evidence_name' => $file ? mb_substr($file->getClientOriginalName(), -120) : null,
+            'evidence_path' => ($path = $file ? MediaOptimizer::store($file, 'moderation/evidence', 'local', field: 'evidence') : null) ?: null,
+            'evidence_name' => $file ? mb_substr(MediaOptimizer::storedName($file, (string) $path), -120) : null,
             'report_id' => $this->reportId === '' ? null : (int) $this->reportId,
         ], $this->notify, $bans,
             banDays: $bans === [] || $this->banDays === '' ? null : (int) $this->banDays,

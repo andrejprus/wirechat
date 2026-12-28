@@ -25,10 +25,10 @@ final class UpdateProfile
     {
         abort_if($account->isForbidden('profile'), 403, __('account::restrictions.forbidden'));
 
-        $jpeg = $photo === null || $photo === 'remove' ? null : ProfilePhoto::encode($photo);
+        $encoded = $photo === null || $photo === 'remove' ? null : ProfilePhoto::encode($photo);
         $connection = $account->getConnection();
 
-        WriteTransaction::run($account, function () use ($account, $connection, $version, $name, $photo, $jpeg, $details) {
+        WriteTransaction::run($account, function () use ($account, $connection, $version, $name, $photo, $encoded, $details) {
             $user = $account->newQuery()->findOrFail($account->getKey());
             abort_unless($user->hasVerifiedEmail(), 403);
 
@@ -51,15 +51,15 @@ final class UpdateProfile
             $user->name = $name;
             if ($photo !== null) {
                 $previous = ProfilePhoto::path($user);
-                if (! ProfilePhoto::canEdit($user) || ($jpeg === null && $previous === null)) {
+                if (! ProfilePhoto::canEdit($user) || ($encoded === null && $previous === null)) {
                     ProfilePhoto::invalid();
                 }
 
                 $path = null;
-                if ($jpeg !== null) {
-                    $path = 'profile-photos/'.$user->getKey().'/'.bin2hex(random_bytes(20)).'.jpg';
+                if ($encoded !== null) {
+                    $path = 'profile-photos/'.$user->getKey().'/'.bin2hex(random_bytes(20)).'.webp';
                     $connection->afterRollBack(static fn () => ProfilePhoto::delete($path));
-                    if (! Storage::disk('local')->put($path, $jpeg, 'private')) {
+                    if (! Storage::disk('local')->put($path, $encoded, 'private')) {
                         throw new RuntimeException('Failed to store the profile photo.');
                     }
                 }

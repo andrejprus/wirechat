@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use RuntimeException;
 use Wirechat\Wirechat\Enums\MessageType;
 use Wirechat\Wirechat\Enums\PrivacySetting;
@@ -17,11 +18,14 @@ use Wirechat\Wirechat\Events\NotifyParticipant;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Jobs\NotifyParticipants;
 use Wirechat\Wirechat\Jobs\OptimizeVideo;
+use Wirechat\Wirechat\Models\Attachment;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Message;
 use Wirechat\Wirechat\Panel;
 use Wirechat\Wirechat\Queries\ConversationMedia;
 use Wirechat\Wirechat\Support\Access;
+use Wirechat\Wirechat\Support\AttachmentMeta;
+use Wirechat\Wirechat\Support\MediaOptimizer;
 use Wirechat\Wirechat\Support\MessageDelivery;
 use Wirechat\Wirechat\Support\MessageSignatures;
 
@@ -231,7 +235,7 @@ class MessageForwarder
             $files = [];
             foreach ($sources as $source) {
                 if ($source->isAttachment()) {
-                    $files[$source->getKey()] = $this->copyFile($disk, $source, $paths);
+                    $files[$source->getKey()] = $this->copyFile($disk, $source, $paths, $panel);
                 }
             }
 
@@ -339,7 +343,7 @@ class MessageForwarder
      * @param  list<string>  $paths
      * @return array<string, mixed>
      */
-    private function copyFile(Filesystem $disk, Message $message, array &$paths): array
+    private function copyFile(Filesystem $disk, Message $message, array &$paths, Panel $panel): array
     {
         $source = $message->attachment;
         $extension = pathinfo((string) $source->file_name, PATHINFO_EXTENSION);
@@ -350,6 +354,11 @@ class MessageForwarder
         $signatures = app(MessageSignatures::class);
         if (! $signatures->fileIntact($source, $message)) {
             throw new RuntimeException('The file failed its signature check.');
+        }
+
+        // A picture kept before metadata was stripped must not travel on with it.
+        if ($panel->hasPhotoMetadataStripping() && str_starts_with((string) $source->mime_type, 'image/')) {
+            return $this->copyPicture($disk, $source, $paths, $panel);
         }
 
         $from = Wirechat::storage()->diskOf((string) $source->file_path);
@@ -371,6 +380,39 @@ class MessageForwarder
             'mime_type' => $source->mime_type,
             'url' => $disk->url($path),
             'meta' => array_intersect_key((array) $source->meta, array_flip(self::FILE_META)),
+        ];
+    }
+
+    /**
+     * @param  list<string>  $paths
+     * @return array<string, mixed>
+     */
+    private function copyPicture(Filesystem $disk, Attachment $source, array &$paths, Panel $panel): array
+    {
+        $bytes = (string) Storage::disk(Wirechat::storage()->diskOf((string) $source->file_path))->get($source->file_path);
+        $image = MediaOptimizer::isClean($bytes)
+            ? ['bytes' => $bytes, 'mime' => (string) $source->mime_type, 'extension' => pathinfo((string) $source->file_name, PATHINFO_EXTENSION)]
+            : MediaOptimizer::clean($bytes, null, $panel->getCleanPhotoQuality())
+                ?? throw ValidationException::withMessages(['forward' => __('wirechat::chat.labels.upload_failed')]);
+
+        $name = Str::random(40).'.'.$image['extension'];
+        $path = trim(Wirechat::storage()->attachmentsDirectory().'/'.$name, '/');
+        $paths[] = $path;
+
+        if (! $disk->put($path, $image['bytes'])) {
+            throw new RuntimeException('The storage disk could not copy the file.');
+        }
+
+        app(MessageSignatures::class)->hashFile($path);
+
+        return [
+            'file_path' => $path,
+            'file_name' => $name,
+            'original_name' => pathinfo((string) $source->original_name, PATHINFO_FILENAME).'.'.$image['extension'],
+            'mime_type' => $image['mime'],
+            'url' => $disk->url($path),
+            'meta' => AttachmentMeta::fromBytes($image['bytes'], $image['mime'])->toArray()
+                + array_intersect_key((array) $source->meta, array_flip(self::FILE_META)),
         ];
     }
 

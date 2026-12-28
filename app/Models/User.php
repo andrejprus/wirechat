@@ -105,7 +105,7 @@ class User extends Authenticatable implements MustVerifyEmail, WirechatUser
     {
         $path = ProfilePhoto::path($this);
 
-        return $path && app(Privacy::class)->showsPhoto($this) ? route('profile.photo', ['owner' => $this->getKey(), 'version' => basename($path, '.jpg')], absolute: false) : null;
+        return $path && app(Privacy::class)->showsPhoto($this) ? route('profile.photo', ['owner' => $this->getKey(), 'version' => pathinfo($path, PATHINFO_FILENAME)], absolute: false) : null;
     }
 
     public function wireChatProfileUrl(): ?string

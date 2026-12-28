@@ -94,6 +94,8 @@ class ChatPanelProvider extends PanelProvider
             ->privacySettings()
             // Photos lose the place they were taken unless the sender says otherwise.
             ->photoLocationSetting()
+            // Every picture is kept as WebP with no metadata at all.
+            ->photoMetadataStripping()
             ->copyMessageAction()
             // A reply may quote a selected part of a message.
             ->messageQuoteAction()

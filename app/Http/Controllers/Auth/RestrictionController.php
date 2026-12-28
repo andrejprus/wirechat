@@ -91,8 +91,8 @@ class RestrictionController
         Appeal::query()->create([
             'restriction_id' => $restriction->id,
             'body' => trim($data['body']),
-            'file_path' => ($file ? MediaOptimizer::store($file, 'moderation/appeals', 'local') : null) ?: null,
-            'file_name' => $file ? mb_substr($file->getClientOriginalName(), -120) : null,
+            'file_path' => ($path = $file ? MediaOptimizer::store($file, 'moderation/appeals', 'local') : null) ?: null,
+            'file_name' => $file ? mb_substr(MediaOptimizer::storedName($file, (string) $path), -120) : null,
         ]);
 
         return redirect()->route('account.restriction');

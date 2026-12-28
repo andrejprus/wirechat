@@ -25,6 +25,7 @@ use Livewire\WithFileUploads;
 use Symfony\Component\HttpFoundation\IpUtils;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Livewire\Attributes\FlatInput;
+use Wirechat\Wirechat\Support\MediaOptimizer;
 
 /** The application's settings: current and standard value, who changed what, and back to standard. */
 class Settings extends Component
@@ -78,7 +79,7 @@ class Settings extends Component
                 $file = $this->uploads[$field] ?? null;
 
                 if ($file !== null) {
-                    $changes[$key] = (string) $file->store('brand', 'public');
+                    $changes[$key] = (string) MediaOptimizer::store($file, 'brand', 'public', field: 'uploads.'.$field);
                 }
 
                 continue;

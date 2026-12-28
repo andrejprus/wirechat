@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
+use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 use Wirechat\Wirechat\Models\Group;
 use Wirechat\Wirechat\Models\Message;
 use Wirechat\Wirechat\Support\MediaOptimizer;
@@ -33,6 +34,13 @@ class Reports
             default => null,
         };
 
+        $stored = $screenshot ? MediaOptimizer::store($screenshot, 'moderation/reports', 'local', field: 'screenshot') : null;
+
+        // The upload as it arrived is not kept.
+        if ($stored && $screenshot instanceof TemporaryUploadedFile) {
+            rescue(static fn () => $screenshot->delete(), report: false);
+        }
+
         $report = Report::query()->create([
             'reporter_id' => $reporter->getKey(),
             'target_type' => $type,
@@ -43,7 +51,7 @@ class Reports
             'comment' => $comment,
             // The only message text an administrator ever sees, and only when the reporter attached it.
             'excerpt' => $attach && $target instanceof Message ? $this->excerpt($target) : null,
-            'screenshot_path' => ($screenshot ? MediaOptimizer::store($screenshot, 'moderation/reports', 'local') : null) ?: null,
+            'screenshot_path' => $stored ?: null,
             'priority' => Reasons::severity($reason),
             'status' => 'new',
             'due_at' => now()->addDays((int) $this->settings->get('reports.due_days', 3)),
