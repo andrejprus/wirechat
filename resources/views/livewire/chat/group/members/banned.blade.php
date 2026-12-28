@@ -29,8 +29,7 @@
                             wire:loading.attr="disabled"
                             wire:target="liftBan"
                                     wire:confirm="{{ __('wirechat::chat.group.banned_members.actions.lift_ban.confirmation_message', ['member' => $bannedMember->participantable?->wirechat_name]) }}"
-                                    class="shrink-0 rounded-md px-3 py-2 text-sm font-medium text-emerald-700 transition hover:bg-emerald-50 hover:text-emerald-800 dark:text-emerald-400 dark:hover:bg-emerald-500/10 dark:hover:text-emerald-300">
-                                    <x-wirechat::glyph name="unlock" />
+                                    class="shrink-0 rounded-md px-3 py-2 text-sm font-medium text-emerald-700 transition hover:bg-emerald-50 hover:text-emerald-800 dark:text-emerald-400 dark:hover:bg-emerald-500/10 dark:hover:text-emerald-300" icon="unlock">
                                     {{ __('wirechat::chat.group.banned_members.actions.lift_ban.label') }}
                                 </x-wirechat::button>
                             </div>

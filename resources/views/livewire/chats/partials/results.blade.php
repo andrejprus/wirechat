@@ -9,8 +9,8 @@
         <x-wirechat::icons.messages-plus class="size-8 text-zinc-300 dark:text-zinc-600" />
         <p class="max-w-64 text-sm font-normal leading-5 text-zinc-500 dark:text-zinc-400">{{ trim((string) ($search ?? '')) !== '' ? __('wirechat::chats.labels.no_conversations_found') : __('wirechat::chats.labels.no_conversations_yet') }}</p>
         @if (trim((string) ($search ?? '')) !== '' && $this->panel()->hasMessageSearch())
-            <x-wirechat::button variant="secondary" dusk="chats-search-messages" data-q="{{ $search }}" x-data x-on:click="$dispatch('wc-search-all', { q: $el.dataset.q })" class="min-h-11">
-                <x-wirechat::glyph name="search" />{{ __('wirechat::search.in_messages') }}
+            <x-wirechat::button variant="secondary" dusk="chats-search-messages" data-q="{{ $search }}" x-data x-on:click="$dispatch('wc-search-all', { q: $el.dataset.q })" class="min-h-11" icon="search">
+                {{ __('wirechat::search.in_messages') }}
             </x-wirechat::button>
         @endif
     </div>

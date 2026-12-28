@@ -47,9 +47,8 @@
                     'border-zinc-900 text-zinc-900 dark:border-zinc-100 dark:text-zinc-100' => $isIncomingTab,
                     'border-transparent text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100' => ! $isIncomingTab,
                 ])
-                aria-selected="{{ $isIncomingTab ? 'true' : 'false' }}"
+                aria-selected="{{ $isIncomingTab ? 'true' : 'false' }}" icon="inbox" icon-class="me-0!"
             >
-                <x-wirechat::glyph name="inbox" class="me-0!" />
                 <span>{{ __('wirechat::chats.requests.labels.incoming') }}</span>
                 <span @class([
                     'text-xs',
@@ -74,9 +73,8 @@
                     'border-zinc-900 text-zinc-900 dark:border-zinc-100 dark:text-zinc-100' => ! $isIncomingTab,
                     'border-transparent text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100' => $isIncomingTab,
                 ])
-                aria-selected="{{ ! $isIncomingTab ? 'true' : 'false' }}"
+                aria-selected="{{ ! $isIncomingTab ? 'true' : 'false' }}" icon="send" :icon-mirror="true" icon-class="me-0!"
             >
-                <x-wirechat::glyph name="send" :mirror="true" class="me-0!" />
                 <span>{{ __('wirechat::chats.requests.labels.outgoing') }}</span>
                 <span @class([
                     'text-xs',

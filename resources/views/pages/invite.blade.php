@@ -23,8 +23,7 @@
                 <form method="POST" action="{{ $joinUrl }}">
                     @csrf
                     <x-wirechat::button variant="plain" type="submit"
-                        class="wc-gradient w-full w-full inline-flex justify-center items-center rounded-xl px-5 py-3 bg-[var(--primary-600)] text-white hover:bg-[var(--primary-700)] transition-all">
-                        <x-wirechat::glyph name="next" :mirror="true" />
+                        class="wc-gradient w-full w-full inline-flex justify-center items-center rounded-xl px-5 py-3 bg-[var(--primary-600)] text-white hover:bg-[var(--primary-700)] transition-all" icon="next" :icon-mirror="true">
                         {{ __('wirechat::chat.group.invite_link.page.actions.continue.label') }}
                     </x-wirechat::button>
                 </form>

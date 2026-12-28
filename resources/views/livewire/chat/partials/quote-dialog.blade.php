@@ -14,13 +14,11 @@
 
             <div class="mt-4 flex justify-end gap-2">
                 <x-wirechat::button variant="plain" x-on:click="close()" dusk="quote-cancel"
-                    class="min-h-11 rounded-lg px-4 text-sm font-medium text-zinc-700 hover:bg-zinc-100 dark:text-zinc-200 dark:hover:bg-zinc-700">
-                    <x-wirechat::glyph name="x" />
+                    class="min-h-11 rounded-lg px-4 text-sm font-medium text-zinc-700 hover:bg-zinc-100 dark:text-zinc-200 dark:hover:bg-zinc-700" icon="x">
                     {{ __('wirechat::chat.actions.quote.cancel') }}
                 </x-wirechat::button>
                 <x-wirechat::button variant="plain" x-on:click="confirm()" x-bind:disabled="!selected" dusk="quote-confirm"
-                    class="wc-gradient min-h-11 rounded-lg bg-primary-600 px-4 text-sm font-semibold text-white hover:bg-primary-700 disabled:opacity-50">
-                    <x-wirechat::glyph name="quote" />
+                    class="wc-gradient min-h-11 rounded-lg bg-primary-600 px-4 text-sm font-semibold text-white hover:bg-primary-700 disabled:opacity-50" icon="quote">
                     {{ __('wirechat::chat.actions.quote.confirm') }}
                 </x-wirechat::button>
             </div>

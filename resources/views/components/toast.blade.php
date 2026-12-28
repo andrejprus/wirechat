@@ -48,9 +48,8 @@
                 x-text="message"></p>
         </div>
 
-        <x-wirechat::button variant="icon" aria-label="{{ __('wirechat::chat.accessibility.close') }}" x-on:click="closeToast()" class="size-9!">
-            <x-wirechat::glyph name="x" />
-        </x-wirechat::button>
+        <x-wirechat::button variant="icon" aria-label="{{ __('wirechat::chat.accessibility.close') }}" x-on:click="closeToast()" class="size-9!" icon="x">
+            </x-wirechat::button>
     </div>
 </div>
     <x-wirechat::failure-notice page />

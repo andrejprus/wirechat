@@ -32,16 +32,14 @@
             <section class="flex flex-wrap gap-2 pt-3 whitespace-nowrap [&>*]:grow">
                 <x-wirechat::actions.open-modal component="wirechat.chat.group.members.past"
                     conversation="{{ $conversation?->id }}"  :panel="$this->panel">
-                    <x-wirechat::button variant="filled"  type="button" class="w-full" >
-                        <x-wirechat::glyph name="clock" />
+                    <x-wirechat::button variant="filled"  type="button" class="w-full" icon="clock" >
                         {{ __('wirechat::chat.group.members.actions.past_members.label') }}
                     </x-wirechat::button>
                 </x-wirechat::actions.open-modal>
 
                 <x-wirechat::actions.open-modal component="wirechat.chat.group.members.banned"
                     conversation="{{ $conversation?->id }}"  :panel="$this->panel">
-                    <x-wirechat::button variant="filled" type="button" class="w-full" >
-                        <x-wirechat::glyph name="ban" />
+                    <x-wirechat::button variant="filled" type="button" class="w-full" icon="ban" >
                         {{ __('wirechat::chat.group.members.actions.banned_members.label') }}
                     </x-wirechat::button>
                 </x-wirechat::actions.open-modal>
@@ -192,8 +190,7 @@
             @if ($canLoadMore)
                 <section class="w-full justify-center flex my-3">
                     <x-wirechat::button variant="plain" dusk="loadMoreButton" x-ref="loadMembers" wire:click="loadMore" wire:loading.attr="disabled" wire:target="loadMore"
-                        class=" text-sm dark:text-white hover:text-gray-700 transition-colors dark:hover:text-gray-400">
-                        <x-wirechat::glyph name="down" />
+                        class=" text-sm dark:text-white hover:text-gray-700 transition-colors dark:hover:text-gray-400" icon="down">
                         {{__('wirechat::chat.group.members.actions.load_more.label')}}
                     </x-wirechat::button>
                 </section>

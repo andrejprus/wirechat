@@ -66,8 +66,7 @@
 
         <div class="app-chat-actions grid gap-2.5">
             <x-wirechat::button variant="plain" class="wc-settings-group min-h-12 w-full px-3 py-2 text-[15px] font-semibold text-primary-700 hover:bg-zinc-50 focus-visible:outline-2 focus-visible:outline-primary-500 aria-disabled:text-zinc-500 dark:text-primary-300 dark:hover:bg-zinc-800 dark:aria-disabled:text-zinc-400"
-                dusk="settings-chat-reset" x-bind:aria-disabled="isDefault" x-on:click="reset()">
-                <x-wirechat::glyph name="reset" />
+                dusk="settings-chat-reset" x-bind:aria-disabled="isDefault" x-on:click="reset()" icon="reset">
                 {{ __('app::auth.chat_appearance.reset') }}
             </x-wirechat::button>
             <p class="px-3 text-center text-[13px] text-zinc-600 dark:text-zinc-400" role="status">

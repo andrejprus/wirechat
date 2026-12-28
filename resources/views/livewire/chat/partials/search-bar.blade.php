@@ -29,8 +29,8 @@
             <x-wirechat::search.field :label="__('wirechat::chat.search.members')" x-ref="member" x-model="member" x-on:input.debounce.250ms="findSenders()" dusk="search-member-input" />
             <ul class="mt-1 max-h-48 overflow-y-auto">
                 <li x-show="sender">
-                    <x-wirechat::button variant="subtle" x-on:click="from(null)" class="min-h-11 w-full justify-start!">
-                        <x-wirechat::glyph name="users" />{{ __('wirechat::chat.search.anyone') }}
+                    <x-wirechat::button variant="subtle" x-on:click="from(null)" class="min-h-11 w-full justify-start!" icon="users">
+                        {{ __('wirechat::chat.search.anyone') }}
                     </x-wirechat::button>
                 </li>
                 <template x-for="person in senders" :key="person.id">

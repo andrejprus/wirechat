@@ -79,16 +79,14 @@
 
                 <footer class="flex gap-4 justify-end mt-auto">
                     <x-wirechat::actions.close-modal>
-                        <x-wirechat::button variant="plain" dusk="cancel_create_new_group_button" class="font-bold cursor-pointer hover:bg-[var(--wc-light-secondary)] dark:hover:bg-[var(--wc-dark-secondary)] p-3 px-4 rounded-xl ">
-                            <x-wirechat::glyph name="x" />
+                        <x-wirechat::button variant="plain" dusk="cancel_create_new_group_button" class="font-bold cursor-pointer hover:bg-[var(--wc-light-secondary)] dark:hover:bg-[var(--wc-dark-secondary)] p-3 px-4 rounded-xl " icon="x">
                             @lang('wirechat::new.group.actions.cancel.label')
                         </x-wirechat::button>
                     </x-wirechat::actions.close-modal>
 
                     <x-wirechat::button variant="plain" type="submit" ::disabled="!($wire.name?.trim()?.length)" wire:loading.attr="disabled" wire:target="photo,validateDetails" dusk="next_button"
                         ::class="{ 'cursor-not-allowed hover:bg-none dark:hover:bg-inherit opacity-70': !($wire.name?.trim()?.length) }"
-                        class="font-bold cursor-pointer transition hover:bg-[var(--wc-light-secondary)] dark:hover:bg-[var(--wc-dark-secondary)] p-3 px-4 rounded-xl ">
-                        <x-wirechat::glyph name="next" :mirror="true" />
+                        class="font-bold cursor-pointer transition hover:bg-[var(--wc-light-secondary)] dark:hover:bg-[var(--wc-dark-secondary)] p-3 px-4 rounded-xl " icon="next" :icon-mirror="true">
                         @lang('wirechat::new.group.actions.next.label')
                     </x-wirechat::button>
                 </footer>
@@ -118,8 +116,7 @@
                         wire:click="create"
                         wire:loading.attr="disabled"
                         wire:target='create'
-                        class="p-2 disabled:cursor-not-allowed  ml-0 text-gray-600 cursor-pointer dark:text-gray-300 dark:hover:bg-[var(--wc-dark-secondary)] dark:hover:text-white rounded-full hover:text-gray-800 hover:bg-[var(--wc-light-secondary)]">
-                        <x-wirechat::glyph name="check" />
+                        class="p-2 disabled:cursor-not-allowed  ml-0 text-gray-600 cursor-pointer dark:text-gray-300 dark:hover:bg-[var(--wc-dark-secondary)] dark:hover:text-white rounded-full hover:text-gray-800 hover:bg-[var(--wc-light-secondary)]" icon="check">
                         @lang('wirechat::new.group.actions.create.label')
 
                     </x-wirechat::button>

@@ -34,8 +34,7 @@
             @foreach ($pinnedMessages as $pinned)
                 <li wire:key="pinned-item-{{ $pinned->id }}" class="flex items-center gap-2 py-1">
                     <x-wirechat::button variant="plain" dusk="pinned-item" data-wc-pinned="{{ $pinned->id }}" x-on:click="open($el)"
-                        class="min-w-0 flex-1 cursor-pointer rounded-lg p-2 text-start text-sm hover:bg-zinc-100 dark:hover:bg-zinc-800">
-                        <x-wirechat::glyph name="pin" />
+                        class="min-w-0 flex-1 cursor-pointer rounded-lg p-2 text-start text-sm hover:bg-zinc-100 dark:hover:bg-zinc-800" icon="pin">
                         <span class="block text-xs font-semibold text-zinc-500 dark:text-zinc-400">{{ $pinned->sendable?->wirechat_name }}</span>
                         <span class="line-clamp-2 wrap-anywhere">{{ $pinLabels[$pinned->id] }}</span>
                     </x-wirechat::button>

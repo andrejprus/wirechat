@@ -9,8 +9,7 @@
             :conversation="$conversation->id"
             :panel="$this->panel"
         >
-            <x-wirechat::button size="sm">
-                <x-wirechat::glyph name="plus" />
+            <x-wirechat::button size="sm" icon="plus">
                 {{ __('wirechat::chat.group.invite_link.actions.create_new_link.label') }}
             </x-wirechat::button>
         </x-wirechat::actions.open-modal>
@@ -66,9 +65,8 @@
             variant="secondary"
             full-width
             wire:click="loadMore"
-            wire:loading.attr="disabled"
+            wire:loading.attr="disabled" icon="down"
         >
-            <x-wirechat::glyph name="down" />
             {{ __('wirechat::chat.group.invite_link.actions.load_more.label') }}
         </x-wirechat::button>
     @endif

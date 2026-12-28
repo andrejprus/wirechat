@@ -43,21 +43,18 @@
     <div class="flex flex-wrap items-center justify-center gap-x-1 text-[15px] font-semibold">
         @if ($canChoosePhoto)
             <x-wirechat::button variant="plain" x-ref="choose" x-on:click="$refs.photoFile.click()" x-bind:disabled="busy || saving"
-                dusk="settings-photo-choose" class="min-h-11 rounded-xl px-2 text-primary-700 hover:bg-zinc-200 dark:text-primary-300 dark:hover:bg-zinc-800">
-                <x-wirechat::glyph name="photo" />
+                dusk="settings-photo-choose" class="min-h-11 rounded-xl px-2 text-primary-700 hover:bg-zinc-200 dark:text-primary-300 dark:hover:bg-zinc-800" icon="photo">
                 {{ __('app::auth.photo.choose') }}
             </x-wirechat::button>
         @endif
         @if ($photoUrl)
             <x-wirechat::button variant="plain" x-ref="remove" x-bind:hidden="editing || removing || invalid" x-on:click="resetPhoto(true)" x-bind:disabled="busy || saving"
-                dusk="settings-photo-remove" class="min-h-11 rounded-xl px-2 text-red-600 hover:bg-zinc-200 dark:text-red-400 dark:hover:bg-zinc-800">
-                <x-wirechat::glyph name="trash" />
+                dusk="settings-photo-remove" class="min-h-11 rounded-xl px-2 text-red-600 hover:bg-zinc-200 dark:text-red-400 dark:hover:bg-zinc-800" icon="trash">
                 {{ __('app::auth.photo.remove') }}
             </x-wirechat::button>
         @endif
         <x-wirechat::button variant="plain" x-ref="undo" x-cloak x-bind:hidden="!editing && !removing && !invalid" x-on:click="resetPhoto()" x-bind:disabled="busy || saving"
-            dusk="settings-photo-undo" class="min-h-11 rounded-xl px-2 text-zinc-600 hover:bg-zinc-200 dark:text-zinc-300 dark:hover:bg-zinc-800">
-            <x-wirechat::glyph name="reset" />
+            dusk="settings-photo-undo" class="min-h-11 rounded-xl px-2 text-zinc-600 hover:bg-zinc-200 dark:text-zinc-300 dark:hover:bg-zinc-800" icon="reset">
             {{ __('app::auth.photo.undo') }}
         </x-wirechat::button>
     </div>

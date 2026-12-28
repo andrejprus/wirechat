@@ -58,9 +58,8 @@
                         type="button"
                         size="sm"
                         variant="default"
-                        full-width
+                        full-width icon="copy"
                     >
-                        <x-wirechat::glyph name="copy" />
                         {{ __('wirechat::chat.group.invite_link.show.actions.copy_link.label') }}
                     </x-wirechat::button>
                 </x-wirechat::actions.copy>
@@ -76,9 +75,8 @@
                         <x-wirechat::button
                             type="button"
                             variant="outline"
-                            full-width
+                            full-width icon="share"
                         >
-                            <x-wirechat::glyph name="share" />
                             {{ __('wirechat::chat.group.invite_link.show.actions.share_link.label') }}
                         </x-wirechat::button>
                     </x-wirechat::actions.open-modal>
@@ -88,8 +86,7 @@
 
         @if ($canRevokeLink)
             <x-wirechat::button variant="plain" wire:click="revokeLink" wire:loading.attr="disabled" wire:target="revokeLink" wire:confirm="{{ __('wirechat::chat.group.invite_link.show.messages.revoke_confirmation') }}"
-                class="inline-flex w-full items-center justify-center rounded-xl border border-red-200 px-4 py-3 text-sm font-medium text-red-600 dark:text-red-400 dark:border-red-900/60">
-                <x-wirechat::glyph name="trash" />
+                class="inline-flex w-full items-center justify-center rounded-xl border border-red-200 px-4 py-3 text-sm font-medium text-red-600 dark:text-red-400 dark:border-red-900/60" icon="trash">
                 {{ __('wirechat::chat.group.invite_link.show.actions.revoke.label') }}
             </x-wirechat::button>
         @endif

@@ -116,14 +116,12 @@
                         @if ($this->isWidget() || $chatsRoute === null)
                             <x-wirechat::button variant="plain" dusk="chat-close-button" data-conversation-id="{{ $conversationActionId }}"
                                 @click="$dispatch('close-chat', { conversation: $el.dataset.conversationId })"
-                                aria-label="{{ __('wirechat::chat.actions.close_chat.label') }}" title="{{ __('wirechat::chat.actions.close_chat.label') }}">
-                                <x-wirechat::glyph name="x" />
-                            </x-wirechat::button>
+                                aria-label="{{ __('wirechat::chat.actions.close_chat.label') }}" title="{{ __('wirechat::chat.actions.close_chat.label') }}" icon="x">
+                                </x-wirechat::button>
                         @else
                             <x-wirechat::link href="{{ $chatsRoute }}" dusk="chat-close-button"
-                                aria-label="{{ __('wirechat::chat.actions.close_chat.label') }}" title="{{ __('wirechat::chat.actions.close_chat.label') }}">
-                                <x-wirechat::glyph name="x" />
-                            </x-wirechat::link>
+                                aria-label="{{ __('wirechat::chat.actions.close_chat.label') }}" title="{{ __('wirechat::chat.actions.close_chat.label') }}" icon="x">
+                                </x-wirechat::link>
                         @endif
                     </div>
                 @else

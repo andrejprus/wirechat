@@ -23,8 +23,8 @@
             <input type="date" dusk="search-until" x-bind:value="until" x-bind:max="today" x-on:change="typedDate('until', $el.value)"
                 class="mt-0.5 min-h-11 w-full rounded-lg border border-zinc-200 bg-white px-2 text-base text-zinc-900 outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white dark:scheme-dark">
         </label>
-        <x-wirechat::button variant="secondary" x-show="since || until" x-cloak x-on:click="clearDates()" dusk="search-date-clear" class="min-h-11">
-            <x-wirechat::glyph name="x" />{{ __('wirechat::chat.calendar.clear') }}
+        <x-wirechat::button variant="secondary" x-show="since || until" x-cloak x-on:click="clearDates()" dusk="search-date-clear" class="min-h-11" icon="x">
+            {{ __('wirechat::chat.calendar.clear') }}
         </x-wirechat::button>
     </div>
 </div>

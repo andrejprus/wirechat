@@ -27,8 +27,8 @@
             @if ($logoutUrl !== null)
                 <form method="POST" action="{{ $logoutUrl }}" data-wc-sign-out class="contents">
                     @csrf
-                    <x-wirechat::button type="submit" variant="plain" dusk="error-switch-account" class="wc-error-action wc-gradient-neutral">
-                        <x-wirechat::glyph name="logout" />{{ __('wirechat::errors.actions.switch_account') }}
+                    <x-wirechat::button type="submit" variant="plain" dusk="error-switch-account" class="wc-error-action wc-gradient-neutral" icon="logout">
+                        {{ __('wirechat::errors.actions.switch_account') }}
                     </x-wirechat::button>
                 </form>
             @endif

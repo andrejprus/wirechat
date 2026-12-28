@@ -39,13 +39,13 @@
         <div wire:key="history-navigation" x-cloak x-show="$data.canPageWithoutScroll" class="absolute inset-x-0 top-2 flex justify-center gap-2">
             <x-wirechat::button variant="plain" data-wc-history-older x-show="$wire.canLoadOlder" @click="loadOlderWithStableScroll()"
                 x-bind:disabled="loadingOlder || loadingNewer"
-                class="wc-chip rounded-full px-3 py-1 text-xs">
-                <x-wirechat::glyph name="up" /> {{ __('wirechat::chats.labels.load_more') }}
+                class="wc-chip rounded-full px-3 py-1 text-xs" icon="up">
+                {{ __('wirechat::chats.labels.load_more') }}
             </x-wirechat::button>
             <x-wirechat::button variant="plain" data-wc-history-newer x-show="$wire.canLoadNewer" @click="loadNewerIfNeeded()"
                 x-bind:disabled="loadingOlder || loadingNewer"
-                class="wc-chip rounded-full px-3 py-1 text-xs">
-                <x-wirechat::glyph name="down" /> {{ __('wirechat::chats.labels.load_more') }}
+                class="wc-chip rounded-full px-3 py-1 text-xs" icon="down">
+                {{ __('wirechat::chats.labels.load_more') }}
             </x-wirechat::button>
         </div>
     @endif
@@ -129,8 +129,7 @@
                             <x-wirechat::unread-divider />
                         @endif
                         <x-wirechat::button variant="plain" dusk="service-message" wire:click="jumpToPinned({{ (int) ($service['pinned'] ?? 0) }})"
-                            class="wc-chip max-w-[85%] cursor-pointer truncate rounded-full px-3 py-1 text-xs">
-                            <x-wirechat::glyph name="pin" />
+                            class="wc-chip max-w-[85%] cursor-pointer truncate rounded-full px-3 py-1 text-xs" icon="pin">
                             {{ $belongsToAuth ? __('wirechat::chat.pins.you_pinned') : __('wirechat::chat.pins.pinned_by', ['name' => $message->sendable?->wirechat_name ?? __('wirechat::chat.labels.user')]) }}
                         </x-wirechat::button>
                     </div>
@@ -178,7 +177,7 @@
                                     {{ __('wirechat::chat.actions.forward.from') }}
                                     @if ($forwardedFrom['linked'] && $encryptedId)
                                         <x-wirechat::button variant="plain" dusk="forwarded-author" wire:click="openForwardAuthor(messageToken($event))"
-                                            class="cursor-pointer font-semibold text-primary-600 hover:underline dark:text-primary-400"><x-wirechat::glyph name="forward" :mirror="true" />{{ $forwardedFrom['name'] ?? __('wirechat::chat.labels.user') }}</x-wirechat::button>
+                                            class="cursor-pointer font-semibold text-primary-600 hover:underline dark:text-primary-400" icon="forward" :icon-mirror="true">{{ $forwardedFrom['name'] ?? __('wirechat::chat.labels.user') }}</x-wirechat::button>
                                     @else
                                         <span class="font-semibold">{{ $forwardedFrom['name'] ?? __('wirechat::chat.labels.user') }}</span>
                                     @endif
@@ -221,8 +220,7 @@
                                         @elseif ($quote)
                                             <x-wirechat::button variant="plain" dusk="reply-quote" x-on:click="jumpToQuote($event)"
                                                 title="{{ __('wirechat::chat.actions.quote.jump') }}"
-                                                class="block max-w-full cursor-pointer rounded-lg bg-zinc-100 px-3 py-1.5 text-start text-sm text-zinc-900 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-500 dark:bg-zinc-800 dark:text-white">
-                                                <x-wirechat::glyph name="quote" />
+                                                class="block max-w-full cursor-pointer rounded-lg bg-zinc-100 px-3 py-1.5 text-start text-sm text-zinc-900 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-500 dark:bg-zinc-800 dark:text-white" icon="quote">
                                                 <span class="line-clamp-4 whitespace-pre-wrap wrap-anywhere"><span aria-hidden="true" class="me-1 font-serif text-base leading-none text-primary-600 dark:text-primary-400">&ldquo;</span>{{ $quote['text'] }}</span>
                                             </x-wirechat::button>
                                         @elseif (isset($replyPhotos[$parent->id]))
@@ -399,12 +397,10 @@
                                                 <x-wirechat::field-error id="wc-edit-error-{{ $this->getId() }}">{{ $message }}</x-wirechat::field-error>
                                             @enderror
                                             <div class="flex justify-end gap-2 text-sm">
-                                                <x-wirechat::button variant="plain" wire:click="cancelEditingMessage" class="rounded-md px-3 py-1 text-zinc-600 hover:bg-zinc-200 dark:text-zinc-300 dark:hover:bg-zinc-700">
-                                                    <x-wirechat::glyph name="x" />
+                                                <x-wirechat::button variant="plain" wire:click="cancelEditingMessage" class="rounded-md px-3 py-1 text-zinc-600 hover:bg-zinc-200 dark:text-zinc-300 dark:hover:bg-zinc-700" icon="x">
                                                     @lang('wirechat::chat.actions.edit_message.cancel')
                                                 </x-wirechat::button>
-                                                <x-wirechat::button variant="plain" type="submit" class="wc-gradient rounded-md bg-primary-600 px-3 py-1 font-medium text-white hover:bg-primary-700">
-                                                    <x-wirechat::glyph name="check" />
+                                                <x-wirechat::button variant="plain" type="submit" class="wc-gradient rounded-md bg-primary-600 px-3 py-1 font-medium text-white hover:bg-primary-700" icon="check">
                                                     @lang('wirechat::chat.actions.edit_message.save')
                                                 </x-wirechat::button>
                                             </div>

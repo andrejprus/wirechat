@@ -7,6 +7,7 @@
     'fullWidth' => false,
     'icon' => null,
     'iconClass' => null,
+    'iconMirror' => false,
 ])
 <button type="{{ $type }}" {{ $variant === 'plain' ? $attributes : $attributes->class([
     'inline-flex items-center justify-center gap-1 transition-all rounded-lg font-medium focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-zinc-900 disabled:cursor-not-allowed disabled:opacity-60' => ! in_array($variant, ['link', 'icon'], true),
@@ -30,4 +31,4 @@
     },
     'w-full' => $fullWidth,
     'justify-center' => $fullWidth && $variant === 'link',
-]) }}>@if ($icon)<x-wirechat::glyph :name="$icon" :class="$iconClass" />@endif{{ $slot }}</button>
+]) }}>@if ($icon)<x-wirechat::glyph :name="$icon" :mirror="$iconMirror" :class="$iconClass" />{{ ' ' }}@endif{{ $slot }}</button>
