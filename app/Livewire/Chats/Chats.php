@@ -28,6 +28,7 @@ use Wirechat\Wirechat\Models\Scopes\WithoutRemovedMessages;
 use Wirechat\Wirechat\Panel;
 use Wirechat\Wirechat\Queries\ParticipantSearch;
 use Wirechat\Wirechat\Queries\RecordingPreviews;
+use Wirechat\Wirechat\Services\ChatArchive;
 use Wirechat\Wirechat\Services\ContactLists;
 use Wirechat\Wirechat\Services\ReplyMarks;
 use Wirechat\Wirechat\Support\Access;
@@ -560,6 +561,11 @@ class Chats extends Component
             $baseQuery = app(ContactLists::class)->filter($baseQuery, $list);
         }
 
+        // A search finds archived chats too.
+        if ($this->panel()->hasChatArchive() && ! $this->hasSearchTerm()) {
+            $baseQuery = app(ChatArchive::class)->constrain($baseQuery, $auth, $this->showingArchive());
+        }
+
         return $this->panel()->applyConversationsQueryModifier($baseQuery, $auth);
     }
 
@@ -632,7 +638,7 @@ class Chats extends Component
     /** A search or host filter can change on a field the displayed preview does not include. */
     private function needsCurrentMatches(): bool
     {
-        return $this->hasSearchTerm() || $this->activeList !== null || $this->panel()->hasConversationsQueryModifier();
+        return $this->hasSearchTerm() || $this->activeContactList() !== null || $this->showingArchive() || $this->panel()->hasConversationsQueryModifier();
     }
 
     public function loadMore(): void

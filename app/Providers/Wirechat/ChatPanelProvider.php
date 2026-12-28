@@ -73,6 +73,8 @@ class ChatPanelProvider extends PanelProvider
             ->createChatAction()
             // Personal lists of people, to filter the chat list by.
             ->contactLists()
+            // Each member's own archive of chats.
+            ->chatArchive()
             // End-to-end encrypted chats, separate from the ordinary ones.
             ->secretChats()
             // Each member may set a PIN on any of their chats.

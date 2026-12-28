@@ -14,6 +14,10 @@ use Wirechat\Wirechat\Models\Concerns\HasOwner;
  * @property string $name
  * @property string $icon
  * @property string $colour
+ * @property string|null $description
+ * @property int $position
+ * @property bool $shows_chip
+ * @property bool $is_default
  * @property int|null $members_count
  */
 class ContactList extends Model
@@ -21,10 +25,10 @@ class ContactList extends Model
     use HasOwner;
 
     #[\Override]
-    protected $fillable = ['owner_type', 'owner_id', 'name', 'icon', 'colour'];
+    protected $fillable = ['owner_type', 'owner_id', 'name', 'icon', 'colour', 'description', 'position', 'shows_chip', 'is_default'];
 
     #[\Override]
-    protected $casts = ['name' => 'encrypted'];
+    protected $casts = ['name' => 'encrypted', 'description' => 'encrypted', 'position' => 'integer', 'shows_chip' => 'boolean', 'is_default' => 'boolean'];
 
     public function __construct(array $attributes = [])
     {

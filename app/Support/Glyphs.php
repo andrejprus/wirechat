@@ -6,6 +6,7 @@ namespace Wirechat\Wirechat\Support;
 class Glyphs
 {
     public const PATHS = [
+        'archive' => 'M20.300 7.500l-.6 10.600a2.300 2.300 0 0 1-2.2 2.200H6.500a2.300 2.300 0 0 1-2.2-2.2L3.700 7.500M10 11.300h4M3.400 7.500h17.200c.6 0 1.100-.5 1.100-1.100V4.900c0-.6-.5-1.100-1.100-1.100H3.400c-.6 0-1.1.5-1.1 1.100v1.500c0 .6.5 1.100 1.100 1.100Z',
         'ban' => 'M18.4 5.6a9 9 0 1 0-12.8 12.8A9 9 0 0 0 18.4 5.6Zm0 0L5.6 18.4',
         'bell' => 'M14.9 17.1a24 24 0 0 0 5.4-1.3A9 9 0 0 1 18 9.8V9A6 6 0 0 0 6 9v.8a9 9 0 0 1-2.3 6 24 24 0 0 0 5.4 1.3m5.8 0a24 24 0 0 1-5.8 0m5.8 0a3 3 0 1 1-5.8 0',
         'bell-off' => 'M9.1 17.1a24 24 0 0 0 5.8 0 3 3 0 0 1-5.8 0ZM6 9.8a9 9 0 0 1-2.3 6 24 24 0 0 0 11.800 1.400M8 4.500A6 6 0 0 1 18 9v.8a9 9 0 0 0 2.300 6M3 3l18 18',
@@ -77,6 +78,7 @@ class Glyphs
 
     /** Names of actions and result kinds that share an icon. */
     private const ALIASES = [
+        'unarchive' => 'inbox',
         'read' => 'select',
         'unread' => 'chat',
         'files' => 'file',

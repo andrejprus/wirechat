@@ -15,6 +15,8 @@
                 @endforeach
                 <x-wirechat::chat-menu-item dusk="chat-menu-mute" x-show="has('mute')" x-on:click="ask('mute')" icon="bell-off">{{ __('wirechat::chat.mute.mute') }}</x-wirechat::chat-menu-item>
                 <x-wirechat::chat-menu-item dusk="chat-menu-unmute" x-show="has('unmute')" x-on:click="run('unmute')" icon="bell">{{ __('wirechat::chat.mute.unmute') }}</x-wirechat::chat-menu-item>
+                <x-wirechat::chat-menu-item dusk="chat-menu-archive" x-show="has('archive')" x-on:click="run('archive')" icon="archive">{{ __('wirechat::lists.archive_chat') }}</x-wirechat::chat-menu-item>
+                <x-wirechat::chat-menu-item dusk="chat-menu-unarchive" x-show="has('unarchive')" x-on:click="run('unarchive')" icon="unarchive">{{ __('wirechat::lists.unarchive_chat') }}</x-wirechat::chat-menu-item>
                 <x-wirechat::chat-menu-item dusk="chat-menu-lock" x-show="has('lock')" x-on:click="run('lock')" icon="lock">{{ __('wirechat::chat_lock.lock_now') }}</x-wirechat::chat-menu-item>
                 <x-wirechat::chat-menu-item dusk="chat-menu-pin" x-show="has('pin')" x-on:click="run('pin')" icon="lock">{{ __('wirechat::chat_lock.title') }}</x-wirechat::chat-menu-item>
                 @foreach (['clear' => 'actions.clear_chat.label', 'delete' => 'actions.delete_chat.label', 'leave' => 'actions.exit_group.label'] as $action => $label)

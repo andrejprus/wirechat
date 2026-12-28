@@ -4,6 +4,7 @@ namespace Wirechat\Wirechat\Livewire\Concerns;
 
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Models\Conversation;
+use Wirechat\Wirechat\Services\ChatArchive;
 use Wirechat\Wirechat\Services\ChatLocks;
 use Wirechat\Wirechat\Support\Access;
 use Wirechat\Wirechat\Support\Mute;
@@ -56,6 +57,25 @@ trait ChatRowActions
         abort_if($participant === null, 403);
 
         Mute::set($participant, $duration);
+        $this->refreshLoadedChats();
+    }
+
+    public function archiveChat(mixed $id): void
+    {
+        $this->setArchived($this->chatFor($id, 'archive'), true);
+    }
+
+    public function unarchiveChat(mixed $id): void
+    {
+        $this->setArchived($this->chatFor($id, 'unarchive'), false);
+    }
+
+    private function setArchived(Conversation $chat, bool $archived): void
+    {
+        $participant = $chat->participant($this->auth);
+        abort_if($participant === null, 403);
+
+        app(ChatArchive::class)->set($participant, $archived);
         $this->refreshLoadedChats();
     }
 
@@ -139,6 +159,8 @@ trait ChatRowActions
             'unmute' => $muted,
             // Only a group has mentions to say something about.
             'mentions' => $chat->isGroup() && $member !== null && ! $muted,
+            'archive' => $participant !== null && $panel->hasChatArchive() && $participant->archived_at === null,
+            'unarchive' => $participant !== null && $panel->hasChatArchive() && $participant->archived_at !== null,
             'clear' => $open && $own && $panel->hasClearChatAction(),
             'delete' => $open && $own && $panel->hasDeleteChatAction(),
             'leave' => $open && $chat->isGroup() && ! $this->auth->isOwnerOf($chat),

@@ -12,6 +12,8 @@ interface ChatMenuWire {
     markChatUnread(id: string): Promise<void>;
     muteChat(id: string, duration: string): Promise<void>;
     unmuteChat(id: string): Promise<void>;
+    archiveChat(id: string): Promise<void>;
+    unarchiveChat(id: string): Promise<void>;
     clearChat(id: string): Promise<void>;
     deleteChat(id: string): Promise<void>;
     leaveChat(id: string): Promise<void>;
@@ -221,7 +223,7 @@ export function wirechatChatMenu() {
         async run(action: string, duration = '') {
             const id = this.chat;
             if (id === null || this.busy) return;
-            this.close(action === 'read' || action === 'unread' || action === 'mute' || action === 'unmute');
+            this.close(action === 'read' || action === 'unread' || action === 'mute' || action === 'unmute' || action === 'archive' || action === 'unarchive');
             if (action === 'open') return this.openChat(id);
             if (action === 'search' || action === 'info') return this.inChat(id, action);
             if (action === 'pin') return this.openPin(id);
@@ -231,6 +233,8 @@ export function wirechatChatMenu() {
                 if (action === 'unread') await this.$wire.markChatUnread(id);
                 if (action === 'mute') await this.$wire.muteChat(id, duration);
                 if (action === 'unmute') await this.$wire.unmuteChat(id);
+                if (action === 'archive') await this.$wire.archiveChat(id);
+                if (action === 'unarchive') await this.$wire.unarchiveChat(id);
                 if (action === 'clear') await this.$wire.clearChat(id);
                 if (action === 'delete') await this.$wire.deleteChat(id);
                 if (action === 'leave') await this.$wire.leaveChat(id);

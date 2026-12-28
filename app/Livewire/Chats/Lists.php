@@ -2,8 +2,10 @@
 
 namespace Wirechat\Wirechat\Livewire\Chats;
 
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Str;
 use Livewire\Attributes\Locked;
 use Wirechat\Wirechat\Helpers\MorphClassResolver;
 use Wirechat\Wirechat\Livewire\Attributes\FlatInput;
@@ -12,13 +14,17 @@ use Wirechat\Wirechat\Livewire\Concerns\ModalComponent;
 use Wirechat\Wirechat\Livewire\Concerns\ReauthorizesDialog;
 use Wirechat\Wirechat\Livewire\Concerns\Widget;
 use Wirechat\Wirechat\Models\ContactList;
+use Wirechat\Wirechat\Models\ContactListMember;
 use Wirechat\Wirechat\Panel;
 use Wirechat\Wirechat\Services\ContactLists;
+use Wirechat\Wirechat\Services\ListChats;
 use Wirechat\Wirechat\Support\Access;
 
 /**
  * The viewer's own contact lists: make, change and delete them, and choose who
  * is in them. It opens in the same window as the settings.
+ *
+ * @phpstan-import-type ListChat from ListChats
  */
 class Lists extends ModalComponent
 {
@@ -46,6 +52,42 @@ class Lists extends ModalComponent
     /** Text to look for among the people with a chat; the browser may send anything. */
     #[FlatInput]
     public mixed $search = '';
+
+    #[FlatInput]
+    public mixed $description = '';
+
+    #[FlatInput]
+    public mixed $showsChip = true;
+
+    #[FlatInput]
+    public mixed $isDefault = false;
+
+    /** Text to look for across the lists. */
+    #[FlatInput]
+    public mixed $listSearch = '';
+
+    /** Whether lists are being picked, to delete or merge them. */
+    #[Locked]
+    public bool $selecting = false;
+
+    /** Ids of the picked lists, as the browser sent them. */
+    public mixed $chosen = [];
+
+    #[FlatInput]
+    public mixed $memberSearch = '';
+
+    #[FlatInput]
+    public mixed $memberFilter = 'all';
+
+    /** Ids of the picked members of the open list. */
+    public mixed $picked = [];
+
+    /** Keys of the people picked to be added. */
+    public mixed $adding = [];
+
+    /** The list to copy or move the picked members to. */
+    #[FlatInput]
+    public mixed $target = '';
 
     public function mount(): void
     {
@@ -92,15 +134,16 @@ class Lists extends ModalComponent
     {
         $found = $this->lists()->find($this->owner(), $list);
 
+        $this->back();
         $this->editing = $found->getKey();
         [$this->name, $this->icon, $this->colour] = [$found->name, $found->icon, $found->colour];
-        $this->search = '';
-        $this->resetValidation();
+        [$this->description, $this->showsChip, $this->isDefault] = [(string) $found->description, $found->shows_chip, $found->is_default];
     }
 
     public function back(): void
     {
-        $this->reset('creating', 'editing', 'name', 'icon', 'colour', 'search');
+        $this->reset('creating', 'editing', 'name', 'icon', 'colour', 'description', 'showsChip', 'isDefault',
+            'search', 'memberSearch', 'memberFilter', 'picked', 'adding', 'target');
         $this->resetValidation();
     }
 
@@ -118,7 +161,10 @@ class Lists extends ModalComponent
 
     public function save(): void
     {
-        $list = $this->lists()->save($this->owner(), $this->name, $this->icon, $this->colour, $this->editing === null ? null : $this->current());
+        $list = $this->lists()->save($this->owner(), [
+            'name' => $this->name, 'icon' => $this->icon, 'colour' => $this->colour, 'description' => $this->description,
+            'shows_chip' => (bool) $this->showsChip, 'is_default' => (bool) $this->isDefault,
+        ], $this->editing === null ? null : $this->current());
 
         $this->changed();
         $this->edit($list->getKey());
@@ -131,16 +177,94 @@ class Lists extends ModalComponent
         $this->changed();
     }
 
-    public function addPerson(mixed $person): void
+    /** A list dragged to another place. */
+    public function sortList(mixed $list, mixed $place): void
     {
-        abort_unless(is_string($person), 422);
+        abort_unless(is_numeric($place), 422);
 
-        // Only one of the people just found; add() checks the chat again.
-        $peer = $this->found()->get($person);
-        abort_unless($peer !== null, 422);
+        $this->lists()->move($this->owner(), $this->lists()->find($this->owner(), $list), (int) $place);
+        $this->changed();
+    }
 
-        $this->lists()->add($this->owner(), $this->current(), $peer);
-        $this->search = '';
+    /** The same by keyboard or button: one place up or down. */
+    public function moveList(mixed $list, mixed $step): void
+    {
+        abort_unless($step === 1 || $step === -1, 422);
+
+        $found = $this->lists()->find($this->owner(), $list);
+        $place = array_search($found->getKey(), $this->lists()->of($this->owner())->modelKeys(), true);
+        $this->sortList($found->getKey(), $place + $step);
+    }
+
+    public function duplicate(): void
+    {
+        $copy = $this->lists()->duplicate($this->owner(), $this->current());
+        $this->changed();
+        $this->edit($copy->getKey());
+    }
+
+    public function toggleSelecting(): void
+    {
+        $this->selecting = ! $this->selecting;
+        $this->chosen = [];
+        $this->resetValidation();
+    }
+
+    public function deleteChosen(): void
+    {
+        $lists = $this->chosenLists();
+        abort_if($lists === [], 422);
+
+        $this->lists()->delete(...$lists);
+        $this->finishSelecting($lists);
+    }
+
+    /** Merges the picked lists into the first of them. */
+    public function mergeChosen(): void
+    {
+        $lists = $this->chosenLists();
+        abort_if(count($lists) < 2, 422);
+
+        $this->lists()->merge(...$lists);
+        $this->finishSelecting(array_slice($lists, 1));
+        $this->edit($lists[0]->getKey());
+    }
+
+    public function markAllRead(): void
+    {
+        app(ListChats::class)->markRead($this->owner(), $this->panel(), $this->current());
+        $this->changed();
+    }
+
+    public function muteAll(mixed $muted): void
+    {
+        abort_unless(is_bool($muted), 422);
+
+        app(ListChats::class)->mute($this->owner(), $this->panel(), $this->current(), $muted ? 'forever' : null);
+        $this->changed();
+    }
+
+    public function archiveAll(mixed $archived): void
+    {
+        abort_unless($this->panel()->hasChatArchive(), 404);
+        abort_unless(is_bool($archived), 422);
+
+        app(ListChats::class)->archive($this->owner(), $this->panel(), $this->current(), $archived);
+        $this->changed();
+    }
+
+    public function addChosenPeople(): void
+    {
+        $found = $this->found()->only($this->strings($this->adding));
+        abort_if($found->isEmpty(), 422);
+
+        $list = $this->current();
+
+        foreach ($found as $peer) {
+            $this->lists()->add($this->owner(), $list, $peer);
+        }
+
+        $this->reset('adding', 'search');
         $this->changed();
     }
 
@@ -150,23 +274,142 @@ class Lists extends ModalComponent
         $this->changed();
     }
 
+    public function removePicked(): void
+    {
+        $this->lists()->removeMany($this->current(), $this->ids($this->picked));
+        $this->reset('picked');
+        $this->changed();
+    }
+
+    public function copyPicked(mixed $move): void
+    {
+        abort_unless(is_bool($move), 422);
+
+        $from = $this->current();
+        $to = $this->lists()->find($this->owner(), $this->target);
+        abort_if($to->is($from), 422);
+
+        $members = $this->ids($this->picked);
+        $this->lists()->copy($from, $to, $members);
+
+        if ($move) {
+            $this->lists()->removeMany($from, $members);
+        }
+
+        $this->reset('picked', 'target');
+        $this->changed();
+    }
+
+    /** Picks every member that the search and the filter leave. */
+    public function pickShown(): void
+    {
+        $this->picked = $this->shownMembers($this->current())->map(fn (ContactListMember $member): string => (string) $member->getKey())->values()->all();
+    }
+
     public function render()
     {
+        $owner = $this->owner();
+        $panel = $this->panel();
+        $lists = $this->lists()->of($owner)->load('members');
         $current = $this->editing === null ? null : $this->current();
         $members = $current === null ? collect() : $this->lists()->members($current);
         $listed = $members->map(fn ($member): string => MorphClassResolver::encode($member->peer_type).'.'.$member->peer_id)->flip();
-        $panel = $this->panel();
+        $listChats = app(ListChats::class);
+        $chats = $listChats->of($owner, $panel);
+        $totals = $lists->mapWithKeys(function (ContactList $list) use ($listChats, $chats): array {
+            $own = $listChats->in($list, $chats);
+
+            return [$list->getKey() => ['chats' => $own->count(), 'unread' => $own->sum('unread'), 'archived' => $own->where('archived', true)->count()]];
+        });
 
         return view('wirechat::livewire.chats.lists', [
-            'lists' => $this->lists()->of($this->owner()),
-            'members' => $members,
+            'lists' => $this->matching($lists),
+            'listCount' => $lists->count(),
+            'listing' => ! $this->selecting && $this->text($this->listSearch) === '',
+            'totals' => $totals,
+            'others' => $lists->reject(fn (ContactList $list): bool => $list->getKey() === $this->editing),
+            'members' => $current === null ? collect() : $this->shownMembers($current, $chats),
+            'memberCount' => $members->count(),
+            'states' => $chats->filter(fn (array $chat): bool => $chat['peer'] !== null)->keyBy('peer'),
             'found' => $current === null ? collect() : $this->found()->reject(fn (Model $person, string $key): bool => $listed->has($key)),
-            'searching' => is_string($this->search) && trim($this->search) !== '',
+            'searching' => $this->text($this->search) !== '',
             ...$this->pickerData(),
             'colours' => ContactLists::COLOURS,
             'nameLength' => ContactLists::NAME_LENGTH,
-            'offersGroup' => $members->isNotEmpty() && $panel->hasGroups() && $panel->hasCreateGroupAction() && Access::createGroups($this->owner()),
+            'descriptionLength' => ContactLists::DESCRIPTION_LENGTH,
+            'archive' => $panel->hasChatArchive(),
+            'offersGroup' => $members->isNotEmpty() && $panel->hasGroups() && $panel->hasCreateGroupAction() && Access::createGroups($owner),
         ]);
+    }
+
+    /**
+     * The lists whose name, description or people hold the searched text.
+     *
+     * @param  EloquentCollection<int, ContactList>  $lists
+     * @return EloquentCollection<int, ContactList>
+     */
+    private function matching(EloquentCollection $lists): EloquentCollection
+    {
+        $search = $this->text($this->listSearch);
+
+        if ($search === '') {
+            return $lists;
+        }
+
+        // Names are encrypted in the database, so they are compared here.
+        return $lists->filter(fn (ContactList $list): bool => Str::contains($list->name.' '.$list->description, $search, ignoreCase: true)
+            || $this->lists()->members($list)->contains(fn (ContactListMember $member): bool => Str::contains((string) $member->peer?->getAttribute('wirechat_name'), $search, ignoreCase: true)));
+    }
+
+    /**
+     * @param  Collection<int|string, ListChat>|null  $chats
+     * @return Collection<int, ContactListMember>
+     */
+    private function shownMembers(ContactList $list, ?Collection $chats = null): Collection
+    {
+        $search = $this->text($this->memberSearch);
+        $filter = in_array($this->memberFilter, ['unread', 'muted', 'archived'], true) ? $this->memberFilter : null;
+        $states = $filter === null ? collect() : ($chats ?? app(ListChats::class)->of($this->owner(), $this->panel()))->keyBy('peer');
+
+        return $this->lists()->members($list)->filter(fn (ContactListMember $member): bool => ($search === '' || Str::contains((string) $member->peer?->getAttribute('wirechat_name'), $search, ignoreCase: true))
+            && ($filter === null || (bool) ($states[ListChats::key($member->peer_type, $member->peer_id)][$filter] ?? false)))->values();
+    }
+
+    /** @return list<ContactList> The picked lists, in the order they are shown in. */
+    private function chosenLists(): array
+    {
+        $ids = $this->ids($this->chosen);
+
+        return array_values($this->lists()->of($this->owner())->filter(fn (ContactList $list): bool => in_array($list->getKey(), $ids, true))->all());
+    }
+
+    /** @param  array<int, ContactList>  $gone */
+    private function finishSelecting(array $gone): void
+    {
+        $this->toggleSelecting();
+
+        if (in_array($this->editing, array_map(fn (ContactList $list) => $list->getKey(), $gone), true)) {
+            $this->back();
+        }
+
+        $this->changed();
+    }
+
+    /** @return list<int> */
+    private function ids(mixed $input): array
+    {
+        return array_values(array_map(intval(...), array_filter($this->strings($input), ctype_digit(...))));
+    }
+
+    /** @return list<string> */
+    private function strings(mixed $input): array
+    {
+        return array_values(array_map(strval(...), array_filter(is_array($input) ? $input : [], is_scalar(...))));
+    }
+
+    private function text(mixed $input): string
+    {
+        return is_string($input) ? mb_substr(trim($input), 0, 100) : '';
     }
 
     /** @return array<string, mixed> What the emoji catalogue shows its categories and search in. */

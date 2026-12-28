@@ -26,6 +26,7 @@ use Wirechat\Wirechat\Models\Scopes\WithoutRemovedActionScope;
 use Wirechat\Wirechat\Models\Scopes\WithoutRemovedMessages;
 use Wirechat\Wirechat\Panel;
 use Wirechat\Wirechat\Queries\UnreadMessages;
+use Wirechat\Wirechat\Services\ChatArchive;
 use Wirechat\Wirechat\Services\ReplyMarks;
 use Wirechat\Wirechat\Services\SecretChats;
 use Wirechat\Wirechat\Support\InviteLookups;
@@ -252,6 +253,12 @@ class Message extends Model
 
         // Every way of sending creates the message here.
         static::created(function (Message $message): void {
+            $archive = app(ChatArchive::class);
+
+            if ($archive->enabled()) {
+                $archive->onMessage($message);
+            }
+
             $marks = app(ReplyMarks::class);
 
             if ($marks->enabled()) {
