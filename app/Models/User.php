@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-use App\Moderation\Enforcement;
 use App\Moderation\Restrictable;
 use App\Services\Account\Nicknames;
 use App\Services\Account\ProfileDetails;
@@ -17,7 +16,6 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Str;
 use Wirechat\Wirechat\Contracts\WirechatUser;
-use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Panel;
 use Wirechat\Wirechat\Services\Privacy;
 use Wirechat\Wirechat\Traits\InteractsWithWirechat;
@@ -29,9 +27,7 @@ use Wirechat\Wirechat\Traits\InteractsWithWirechat;
 class User extends Authenticatable implements MustVerifyEmail, WirechatUser
 {
     use HasFactory, Notifiable;
-    use InteractsWithWirechat {
-        canAccessConversation as private canAccessOwnConversation;
-    }
+    use InteractsWithWirechat;
     use Restrictable;
 
     /** @var array<string, array<int, string>> */
@@ -89,18 +85,17 @@ class User extends Authenticatable implements MustVerifyEmail, WirechatUser
     protected static function booted(): void
     {
         static::created(Nicknames::assign(...));
+        // A new account has no case: said in memory only, the column has its default.
+        static::created(static function (self $user): void {
+            $user->setAttribute('has_cases', false);
+            $user->syncOriginalAttribute('has_cases');
+        });
 
         static::deleted(static function (self $user) {
             if ($path = ProfilePhoto::path($user)) {
                 $user->getConnection()->afterCommit(static fn () => ProfilePhoto::delete($path));
             }
         });
-    }
-
-    /** A group closed by an administrator opens to nobody. */
-    public function canAccessConversation(Conversation $conversation): bool
-    {
-        return ! app(Enforcement::class)->closed($conversation) && $this->canAccessOwnConversation($conversation);
     }
 
     public function getCoverUrlAttribute(): ?string

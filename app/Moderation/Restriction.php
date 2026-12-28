@@ -2,6 +2,7 @@
 
 namespace App\Moderation;
 
+use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -63,6 +64,17 @@ class Restriction extends Model
         'starts_at' => 'datetime', 'ends_at' => 'datetime', 'lifted_at' => 'datetime', 'acknowledged_at' => 'datetime',
         'appeal_until' => 'datetime', 'previous_verified_at' => 'datetime', 'appealable' => 'boolean', 'actions' => 'array', 'replaced' => 'array',
     ];
+
+    #[\Override]
+    protected static function booted(): void
+    {
+        // Marks the account, so that the others are never looked up (Restrictable::cases).
+        static::created(static function (self $case): void {
+            if ($case->subject_type === 'user') {
+                User::query()->whereKey($case->subject_id)->toBase()->update(['has_cases' => true]);
+            }
+        });
+    }
 
     /**
      * Cases exist only where the application enforces them (ModerationServiceProvider

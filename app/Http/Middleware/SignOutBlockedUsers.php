@@ -34,8 +34,8 @@ class SignOutBlockedUsers
 
         // A warning or a limit is shown before the chats, until it was read.
         if ($user instanceof User && $request->isMethod('GET') && ! $request->expectsJson() && ! $request->hasHeader('X-Livewire')
-            && $request->routeIs('wirechat.'.Wirechat::getDefaultPanel()->getPath().'.chat*') && Restriction::available()
-            && $user->liveRestrictions->contains(static fn (Restriction $case): bool => $case->type !== 'email' && $case->acknowledged_at === null)) {
+            && $request->routeIs('wirechat.'.Wirechat::getDefaultPanel()->getPath().'.chat*')
+            && $user->cases()->contains(static fn (Restriction $case): bool => $case->type !== 'email' && $case->acknowledged_at === null)) {
             return redirect()->route('account.restriction');
         }
 

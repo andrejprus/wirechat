@@ -78,6 +78,8 @@ class Restrictions
                     User::query()->whereKey($subject->getKey())->toBase()->update(['email_verified_at' => null]);
                 }
 
+                $subject->setAttribute('has_cases', true);
+                $subject->syncOriginalAttribute('has_cases');
                 $subject->unsetRelation('liveRestrictions');
             }
 

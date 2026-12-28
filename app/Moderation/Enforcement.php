@@ -34,7 +34,21 @@ class Enforcement
     /** For Gate::before: false to deny, null to leave the decision to the policy. */
     public function gate(mixed $user, string $ability, array $arguments): ?bool
     {
-        if (! $user instanceof User || $user->isAdministrator()) {
+        if (! $user instanceof User) {
+            return null;
+        }
+
+        $conversation = $arguments[0] ?? null;
+        $state = $conversation instanceof Conversation && in_array($ability, ['viewChat', 'sendMessage', 'forwardMessages'], true)
+            ? $this->groupState((int) $conversation->getKey())
+            : null;
+
+        // A closed group opens to nobody, administrators included.
+        if ($state === 'closed') {
+            return false;
+        }
+
+        if ($user->isAdministrator()) {
             return null;
         }
 
@@ -46,17 +60,7 @@ class Enforcement
             return false;
         }
 
-        $conversation = $arguments[0] ?? null;
-
-        if ($conversation instanceof Conversation && in_array($ability, ['viewChat', 'sendMessage', 'forwardMessages'], true)) {
-            $state = $this->groupState((int) $conversation->getKey());
-
-            if ($state === 'closed' || ($state === 'read_only' && $ability !== 'viewChat')) {
-                return false;
-            }
-        }
-
-        return null;
+        return $state === 'read_only' && $ability !== 'viewChat' ? false : null;
     }
 
     /** Refuses the write of the person acting. Without one (queues, the console) nothing is refused. */
@@ -70,11 +74,6 @@ class Enforcement
 
         abort_if($user->isForbidden($action), 403, __('account::restrictions.forbidden'));
         abort_if($conversationId !== null && $this->groupState($conversationId) !== null, 403, __('account::restrictions.group_frozen'));
-    }
-
-    public function closed(Conversation $conversation): bool
-    {
-        return $conversation->isGroup() && $this->groupState((int) $conversation->getKey()) === 'closed';
     }
 
     /** @return list<int> The conversations of the groups that open to nobody. */
