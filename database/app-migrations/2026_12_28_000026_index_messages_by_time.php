@@ -14,11 +14,19 @@ return new class extends Migration
     public function up(): void
     {
         // The statistics count the messages of a period across every conversation.
-        Schema::table((new (Wirechat::messageModelClass()))->getTable(), static fn (Blueprint $table) => $table->index('created_at', self::INDEX));
+        $messages = (new (Wirechat::messageModelClass()))->getTable();
+
+        if (Schema::hasTable($messages) && ! Schema::hasIndex($messages, self::INDEX)) {
+            Schema::table($messages, static fn (Blueprint $table) => $table->index('created_at', self::INDEX));
+        }
     }
 
     public function down(): void
     {
-        Schema::table((new (Wirechat::messageModelClass()))->getTable(), static fn (Blueprint $table) => $table->dropIndex(self::INDEX));
+        $messages = (new (Wirechat::messageModelClass()))->getTable();
+
+        if (Schema::hasTable($messages) && Schema::hasIndex($messages, self::INDEX)) {
+            Schema::table($messages, static fn (Blueprint $table) => $table->dropIndex(self::INDEX));
+        }
     }
 };
