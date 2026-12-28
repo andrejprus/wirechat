@@ -23,7 +23,9 @@ use Wirechat\Wirechat\Console\Commands\DeleteExpiredMessage;
 use Wirechat\Wirechat\Console\Commands\InstallWirechat;
 use Wirechat\Wirechat\Console\Commands\MakePanelCommand;
 use Wirechat\Wirechat\Console\Commands\SetupNotifications;
+use Wirechat\Wirechat\Console\Commands\SignMessages;
 use Wirechat\Wirechat\Console\Commands\UpgradeMorphColumns;
+use Wirechat\Wirechat\Console\Commands\VerifyMessages;
 use Wirechat\Wirechat\Enums\ColorTone;
 use Wirechat\Wirechat\Facades\WirechatColor;
 use Wirechat\Wirechat\Helpers\MorphClassResolver;
@@ -81,6 +83,7 @@ use Wirechat\Wirechat\Support\Access;
 use Wirechat\Wirechat\Support\Color;
 use Wirechat\Wirechat\Support\InviteLookups;
 use Wirechat\Wirechat\Support\LiveUpdates;
+use Wirechat\Wirechat\Support\MessageSignatures;
 use Wirechat\Wirechat\Support\PanelContext;
 use Wirechat\Wirechat\Support\SQLiteConnectionFactory;
 use Wirechat\Wirechat\Support\SQLiteDatabaseManager;
@@ -127,6 +130,8 @@ class WirechatServiceProvider extends ServiceProvider
         if ($this->app->runningInConsole()) {
             $this->commands([
                 DeleteExpiredMessage::class,
+                SignMessages::class,
+                VerifyMessages::class,
                 InstallWirechat::class,
                 SetupNotifications::class,
                 MakePanelCommand::class,
@@ -252,6 +257,7 @@ class WirechatServiceProvider extends ServiceProvider
     {
         SQLiteDatabaseManager::restrictConnections($this->app['config']);
         $this->app->scoped(Privacy::class);
+        $this->app->scoped(MessageSignatures::class);
         $this->app->scoped(AgeRestrictions::class);
 
         $this->app->singleton('db.factory', SQLiteConnectionFactory::class);

@@ -3,6 +3,7 @@
 return [
 
     'labels' => [
+        'tampered' => 'Pesan ini tidak dapat ditampilkan: gagal dalam pemeriksaan keamanan.',
         'self_read_only' => 'Pesan Tersimpan hanya untuk penyimpanan: teruskan pesan ke sini untuk menyimpannya.',
         'only_admins_can_send' => 'Hanya admin yang bisa mengirim pesan',
         'video_unsupported' => 'Peramban Anda tidak mendukung video HTML5',

@@ -25,6 +25,7 @@ use Wirechat\Wirechat\Support\AttachmentMeta;
 use Wirechat\Wirechat\Support\Like;
 use Wirechat\Wirechat\Support\LiveUpdates;
 use Wirechat\Wirechat\Support\MediaDuration;
+use Wirechat\Wirechat\Support\MessageSignatures;
 use Wirechat\Wirechat\Support\Thumbnails;
 
 /**
@@ -99,6 +100,13 @@ class Attachment extends Model
     #[\Override]
     protected $fillable = ['attachable_id', 'attachable_type', 'file_path', 'file_name', 'mime_type', 'url', 'original_name', 'meta'];
 
+    /** @var list<string> */
+    #[\Override]
+    protected $hidden = ['content_hash', 'signature', 'signature_key'];
+
+    /** The columns whose change needs a new signature. */
+    private const array SIGNED = ['attachable_type', 'attachable_id', 'file_path', 'file_name', 'original_name', 'mime_type', 'meta'];
+
     #[\Override]
     protected $casts = [
         'meta' => 'array',
@@ -109,6 +117,52 @@ class Attachment extends Model
         $this->table = Wirechat::formatTableName('attachments');
 
         parent::__construct($attributes);
+    }
+
+    #[\Override]
+    protected function getAttributesForInsert()
+    {
+        $signatures = app(MessageSignatures::class);
+
+        if ($signatures->ready($this)) {
+            $row = $this->attributes + ['meta' => null];
+            $this->attributes = $signatures->signAttachment($row, $signatures->hashFile((string) ($row['file_path'] ?? ''))) + $this->attributes;
+        }
+
+        return parent::getAttributesForInsert();
+    }
+
+    /** Sign a changed row again, but never one that already failed its check. */
+    #[\Override]
+    protected function getDirtyForUpdate()
+    {
+        $dirty = parent::getDirtyForUpdate();
+        $signatures = app(MessageSignatures::class);
+
+        if (array_intersect_key($dirty, array_flip(self::SIGNED)) === [] || ! $signatures->ready($this)) {
+            return $dirty;
+        }
+
+        $stored = $this->newQueryWithoutScopes()->whereKey($this->getKey())->toBase()->first();
+
+        if ($stored === null) {
+            return $dirty;
+        }
+
+        $stored = (array) $stored;
+        $status = $signatures->attachmentStatus($stored);
+
+        if ($status === MessageSignatures::FAILED || ($status === MessageSignatures::UNSIGNED && $signatures->strict())) {
+            return $dirty;
+        }
+
+        $row = $dirty + $stored;
+        $hash = isset($dirty['file_path']) || $status === MessageSignatures::UNSIGNED
+            ? $signatures->hashFile((string) $row['file_path']) : $stored['content_hash'];
+        $columns = $signatures->signAttachment($row, $hash);
+        $this->attributes = $columns + $this->attributes;
+
+        return $dirty + $columns;
     }
 
     #[\Override]

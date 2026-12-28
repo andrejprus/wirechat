@@ -27,6 +27,7 @@ use Wirechat\Wirechat\Support\AttachmentMeta;
 use Wirechat\Wirechat\Support\Enums\ToastType;
 use Wirechat\Wirechat\Support\ImageMetadata;
 use Wirechat\Wirechat\Support\MessageDelivery;
+use Wirechat\Wirechat\Support\MessageSignatures;
 
 /** Sending what is in the composer: text, attachments and the heart. */
 trait SendsMessages
@@ -385,6 +386,9 @@ trait SendsMessages
                     && (str_starts_with((string) $mimeType, 'image/') || str_starts_with((string) $mimeType, 'video/'))) {
                     $tiles[] = count($attachments);
                 }
+
+                // Read now, so that signing does not hash under the write lock.
+                app(MessageSignatures::class)->hashFile($path);
 
                 $attachments[] = [
                     'file_path' => $path,

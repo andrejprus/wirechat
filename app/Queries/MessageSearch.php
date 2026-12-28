@@ -5,6 +5,7 @@ namespace Wirechat\Wirechat\Queries;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Wirechat\Wirechat\Models\Message;
+use Wirechat\Wirechat\Services\WirechatEncryption;
 use Wirechat\Wirechat\Support\Like;
 
 /**
@@ -34,7 +35,7 @@ final class MessageSearch
     {
         if ($term !== null && $term !== '') {
             $this->messages->where(function (Builder $query) use ($term): void {
-                Like::orWhereContains($query, 'body', $term);
+                Like::orWhereContains($query, 'body', $term, [app(WirechatEncryption::class), WirechatEncryption::PREFIX, 'meta']);
                 $query->orWhereHas('attachment', fn (Builder $file) => $file->scopes(['nameContains' => [$term]]));
             });
         }

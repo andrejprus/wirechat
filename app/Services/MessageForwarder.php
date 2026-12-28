@@ -23,6 +23,7 @@ use Wirechat\Wirechat\Panel;
 use Wirechat\Wirechat\Queries\ConversationMedia;
 use Wirechat\Wirechat\Support\Access;
 use Wirechat\Wirechat\Support\MessageDelivery;
+use Wirechat\Wirechat\Support\MessageSignatures;
 
 /**
  * Sends copies of messages a person can see to chats that person may write to.
@@ -62,6 +63,8 @@ class MessageForwarder
         $messages = $conversation->messages()->with(['attachment', 'participant.participantable'])->whereKey($ids)->get();
         abort_unless($messages->count() === count($ids), 404);
         abort_if($messages->contains(fn (Message $message): bool => isset($message->meta['service'])), 403);
+        // A copy would be signed anew, so nothing that fails its check is passed on.
+        abort_if($messages->contains(fn (Message $message): bool => $message->isTampered()), 403);
 
         $files = $messages->filter(fn (Message $message): bool => $message->isAttachment())->values()->all();
         abort_if($files !== [] && $conversation->hidesAttachmentsFrom($user, $panel), 403);
@@ -125,6 +128,10 @@ class MessageForwarder
     public function accepts(Model $user, ?Model $peer, Panel $panel, EloquentCollection $sources): bool
     {
         foreach ($sources as $source) {
+            if ($source->isTampered()) {
+                return false;
+            }
+
             if (! $source->isAttachment()) {
                 continue;
             }
@@ -328,9 +335,17 @@ class MessageForwarder
         $path = trim(Wirechat::storage()->attachmentsDirectory().'/'.$name, '/');
         $paths[] = $path;
 
+        $signatures = app(MessageSignatures::class);
+        if (! $signatures->fileIntact($source)) {
+            throw new RuntimeException('The file failed its signature check.');
+        }
+
         if (! $disk->copy($source->file_path, $path)) {
             throw new RuntimeException('The storage disk could not copy the file.');
         }
+
+        // Hashed here, outside the transaction that stores the copy.
+        $signatures->hashFile($path);
 
         return [
             'file_path' => $path,

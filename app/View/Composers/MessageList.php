@@ -364,14 +364,16 @@ class MessageList extends Composer
         $canDeleteForEveryone = $canUse && $context['deleteEnabled']
             && ($message->ownedBy($auth) || ($authIsAdmin && $isGroup) || $context['deletesPeer']);
         $canDeleteForMe = $canUse && $context['deleteEnabled'] && ! $isGroup;
-        $origin = $message->meta['forwarded'] ?? null;
+        // What fails its signature is shown as a notice and can only be removed.
+        $tampered = $message->isTampered();
+        $origin = $tampered ? null : ($message->meta['forwarded'] ?? null);
         // Forwarding only reads, but a file held back from the viewer cannot be passed on.
-        $canForward = $context['forwardEnabled'] && $context['authParticipant']
+        $canForward = ! $tampered && $context['forwardEnabled'] && $context['authParticipant']
             && ! ($context['hidesAttachments'] && $message->isAttachment());
         // What can be picked in the history, to forward or delete several at once.
         $canSelect = $canForward || $canDeleteForEveryone || $canDeleteForMe;
         // "X pinned a message" and its like are not messages to act on.
-        $service = $message->meta['service'] ?? null;
+        $service = $tampered ? null : ($message->meta['service'] ?? null);
         if ($message->isMembershipMessage()) {
             $service['text'] = app(MembershipMessages::class)->describe($message, $auth);
         }
@@ -385,9 +387,9 @@ class MessageList extends Composer
         $canMarkImportant = $context['importantEnabled'] && $context['authParticipant'] && $service === null;
         $isImportant = $canMarkImportant && isset($context['important'][(int) $message->getKey()]);
         // Copying and downloading only read, so they do not need send permission.
-        $canCopy = $context['copyEnabled'] && filled($message->body);
-        $canDownload = $context['downloadEnabled'] && ! $context['hidesAttachments'] && $attachment && $context['authParticipant'];
-        $canEdit = $context['editEnabled'] && $context['canPostMessages'] && $belongsToAuth
+        $canCopy = ! $tampered && $context['copyEnabled'] && filled($message->body);
+        $canDownload = ! $tampered && $context['downloadEnabled'] && ! $context['hidesAttachments'] && $attachment && $context['authParticipant'];
+        $canEdit = ! $tampered && $context['editEnabled'] && $context['canPostMessages'] && $belongsToAuth
             && ! $message->isAttachment() && filled($message->body);
         $canReact = $context['canPostMessages'] && $context['reactionEmojis'] !== [];
         $canSeeReactors = $context['hasReactions'] && $context['authParticipant'] && $message->reactions->isNotEmpty();
@@ -411,7 +413,7 @@ class MessageList extends Composer
             $context['deletesBoth'] && ($canDeleteForEveryone || $canDeleteForMe),
             $canPin, $canUnpin, $canForward, $canSelect, $canMarkImportant,
             $canAskForReply, $canRemoveReplyMark,
-            $canReply && $context['quoteEnabled'] && filled($message->body) && ! $message->isEmoji(),
+            $canReply && $context['quoteEnabled'] && ! $tampered && filled($message->body) && ! $message->isEmoji(),
         ]));
         if ($menuEntries === 1 && $canReply && ! $canShowReadInfo) {
             $hasDropdown = false;
@@ -447,7 +449,7 @@ class MessageList extends Composer
             // The text of a message deleted for both must not live on in a quote.
             'quotesDeleted' => $cleared || (($context['deletesBoth'] || $quote !== null) && $parent?->trashed() === true),
             'quote' => $quote,
-            'canQuoteMessage' => $canReply && $context['quoteEnabled'] && filled($message->body) && ! $message->isEmoji(),
+            'canQuoteMessage' => $canReply && $context['quoteEnabled'] && ! $tampered && filled($message->body) && ! $message->isEmoji(),
             'canCopyMessage' => $canCopy,
             'canForwardMessage' => $canForward,
             'canSelectMessage' => $canSelect,

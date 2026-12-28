@@ -170,6 +170,8 @@ final class Manifest
     {
         $fields = (array) $row;
         unset($fields['updated_at']);
+        // Signatures follow the other columns, and rows recorded before them were signed later.
+        unset($fields['uid'], $fields['signature'], $fields['signature_key'], $fields['signed_facts'], $fields['content_hash']);
         if ($kind === 'user') {
             unset($fields['remember_token']);
         } elseif ($kind === 'participant') {

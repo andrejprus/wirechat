@@ -10,7 +10,7 @@ class WirechatEncryption
 {
     private const int VERSION = 1;
 
-    private const string PREFIX = 'wcenc:v'.self::VERSION.':';
+    public const string PREFIX = 'wcenc:v'.self::VERSION.':';
 
     private const string COMPRESSION_NONE = 'none';
 

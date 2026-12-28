@@ -152,6 +152,22 @@ return [
     ],
 
     /*
+     |--------------------------------------------------------------------------
+     | Message Signatures
+     |--------------------------------------------------------------------------
+     |
+     | Every message and attachment is signed with a key derived from APP_KEY,
+     | and one that was changed outside the application is not shown. Strict
+     | mode treats unsigned rows the same way: turn it on only after
+     | `wirechat:sign-messages` has run and `wirechat:verify-messages --strict`
+     | passes. Keep old keys in APP_PREVIOUS_KEYS when you change APP_KEY.
+     |
+     */
+    'signatures' => [
+        'strict' => env('WIRECHAT_STRICT_SIGNATURES', false),
+    ],
+
+    /*
     |--------------------------------------------------------------------------
      | Message URL Parsing
      |--------------------------------------------------------------------------

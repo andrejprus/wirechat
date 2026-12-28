@@ -3,6 +3,7 @@
 return [
 
     'labels' => [
+        'tampered' => 'Impossibile mostrare questo messaggio: non ha superato il controllo di sicurezza.',
         'self_read_only' => 'Messaggi salvati è un archivio: inoltra qui i messaggi da conservare.',
         'only_admins_can_send' => 'Solo gli amministratori possono inviare messaggi',
         'video_unsupported' => 'Il tuo browser non supporta i video HTML5.',

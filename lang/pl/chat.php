@@ -3,6 +3,7 @@
 return [
 
     'labels' => [
+        'tampered' => 'Nie można wyświetlić tej wiadomości: nie przeszła kontroli bezpieczeństwa.',
         'self_read_only' => 'Zapisane wiadomości to magazyn: przekaż tu wiadomości, które chcesz zachować.',
         'only_admins_can_send' => 'Tylko administratorzy mogą wysyłać wiadomości',
         'video_unsupported' => 'Twoja przeglądarka nie obsługuje wideo HTML5.',

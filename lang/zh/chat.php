@@ -3,6 +3,7 @@
 return [
 
     'labels' => [
+        'tampered' => '无法显示此消息：未通过安全检查。',
         'self_read_only' => '收藏夹仅用于保存：将消息转发到这里即可保留。',
         'only_admins_can_send' => '仅管理员可发送消息',
         'video_unsupported' => '你的浏览器不支持 HTML5 视频',

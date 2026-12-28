@@ -1347,7 +1347,8 @@ class Chat extends Component
      */
     public function openForwardAuthor(string $id): mixed
     {
-        $origin = data_get($this->resolveActionableMessage($id)->meta, 'forwarded');
+        $message = $this->resolveActionableMessage($id);
+        $origin = $message->isTampered() ? null : data_get($message->meta, 'forwarded');
         $author = is_array($origin) ? app(MessageForwarder::class)->author($origin) : null;
 
         abort_unless($author !== null && $this->panel()->hasMessageForwarding(), 404);
@@ -2292,6 +2293,7 @@ class Chat extends Component
                 hash_update($signature, serialize([
                     $message->getKey(), $row['body'] ?? null, $row['meta'] ?? null,
                     $row['reply_id'] ?? null, $row['participant_id'] ?? null, $row['created_at'] ?? null,
+                    $row['signature'] ?? null,
                 ]));
             }
         }

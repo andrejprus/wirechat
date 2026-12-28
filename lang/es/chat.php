@@ -3,6 +3,7 @@
 return [
 
     'labels' => [
+        'tampered' => 'No se puede mostrar este mensaje: no ha superado la comprobación de seguridad.',
         'self_read_only' => 'Mensajes guardados es un almacén: reenvía aquí los mensajes que quieras conservar.',
         'only_admins_can_send' => 'Solo los administradores pueden enviar mensajes',
         'video_unsupported' => 'Tu navegador no admite vídeos HTML5.',

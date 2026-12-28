@@ -3,6 +3,7 @@
 return [
 
     'labels' => [
+        'tampered' => 'Det här meddelandet kan inte visas: det klarade inte säkerhetskontrollen.',
         'self_read_only' => 'Sparade meddelanden är en förvaring: vidarebefordra meddelanden hit för att behålla dem.',
         'only_admins_can_send' => 'Bara administratörer kan skicka meddelanden',
         'video_unsupported' => 'Din webbläsare har inte stöd för HTML5-video.',

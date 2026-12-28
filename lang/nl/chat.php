@@ -3,6 +3,7 @@
 return [
 
     'labels' => [
+        'tampered' => 'Dit bericht kan niet worden getoond: het is niet door de beveiligingscontrole gekomen.',
         'self_read_only' => 'Opgeslagen berichten is een opslagplek: stuur berichten hierheen door om ze te bewaren.',
         'only_admins_can_send' => 'Alleen beheerders kunnen berichten sturen',
         'video_unsupported' => 'Je browser ondersteunt geen HTML5-video.',

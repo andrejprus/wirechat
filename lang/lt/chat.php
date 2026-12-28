@@ -6,6 +6,7 @@ return [
      * Chat
      *------------------------*/
     'labels' => [
+        'tampered' => 'Šio pranešimo parodyti negalima: jis neperėjo saugumo patikros.',
         'self_read_only' => 'Įrašytos žinutės yra tik saugykla: persiųskite čia žinutes, kurias norite pasilikti.',
         'only_admins_can_send' => 'Žinutes siųsti gali tik administratoriai',
         'video_unsupported' => 'jūsų naršyklė nepalaiko HTML5 vaizdo įrašų',

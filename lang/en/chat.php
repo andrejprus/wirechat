@@ -6,6 +6,7 @@ return [
      * Chat
      *------------------------*/
     'labels' => [
+        'tampered' => 'This message cannot be shown: it failed its security check.',
         'self_read_only' => 'Saved Messages is storage: forward messages here to keep them.',
         'only_admins_can_send' => 'Only admins can send messages',
         'video_unsupported' => 'your browser does not support html5 video',

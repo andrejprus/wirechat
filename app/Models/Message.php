@@ -30,6 +30,7 @@ use Wirechat\Wirechat\Services\ReplyMarks;
 use Wirechat\Wirechat\Support\InviteLookups;
 use Wirechat\Wirechat\Support\Mentions;
 use Wirechat\Wirechat\Support\MessageMeta;
+use Wirechat\Wirechat\Support\MessageSignatures;
 use Wirechat\Wirechat\Traits\Actionable;
 
 /**
@@ -109,6 +110,16 @@ class Message extends Model
         'meta' => 'array',
         'kept_at' => 'datetime',
     ];
+
+    /** @var list<string> */
+    #[\Override]
+    protected $hidden = ['signature', 'signature_key', 'signed_facts'];
+
+    /** The columns whose change needs a new signature. */
+    private const array SIGNED = ['uid', 'conversation_id', 'participant_id', 'reply_id', 'type', 'body', 'meta', 'created_at'];
+
+    /** The verdict on the stored row, kept until it changes. */
+    private ?string $signatureStatus = null;
 
     /** Whether `body` holds plain text assigned since the row was read or written. */
     private bool $bodyAssigned = false;
@@ -216,7 +227,12 @@ class Message extends Model
         static::addGlobalScope(WithoutRemovedMessages::class);
 
         static::saving(function (Message $message) {
-            $body = $message->body;
+            // What fails its check stays exactly as stored.
+            if (! $message->bodyAssigned && $message->isTampered()) {
+                return;
+            }
+
+            $body = $message->plainBody($message->attributes['body'] ?? null);
 
             if ($message->type !== MessageType::ATTACHMENT) {
                 $trimmedBody = trim((string) $body);
@@ -260,7 +276,142 @@ class Message extends Model
         });
     }
 
+    /** A stored text that fails its signature is never shown. */
     public function getBodyAttribute(?string $value): ?string
+    {
+        if (! $this->bodyAssigned && $this->isTampered()) {
+            return __('wirechat::chat.labels.tampered');
+        }
+
+        return $this->plainBody($value);
+    }
+
+    /**
+     * Whether the stored row was changed outside the application. A row read
+     * without all signed columns cannot be judged and counts as unchanged.
+     */
+    public function isTampered(): bool
+    {
+        if (! $this->exists) {
+            return false;
+        }
+
+        $signatures = app(MessageSignatures::class);
+        $status = $this->signatureStatus ??= $signatures->messageStatus($this->original);
+
+        $tampered = match ($status) {
+            MessageSignatures::FAILED => true,
+            MessageSignatures::UNSIGNED => $signatures->strict(),
+            MessageSignatures::OK => $this->senderReplaced($signatures),
+            default => false,
+        };
+
+        if ($tampered) {
+            $signatures->report('message', $this->getKey());
+        }
+
+        return $tampered;
+    }
+
+    /** Whether the participant row now names somebody else. Only asked when it is loaded anyway. */
+    private function senderReplaced(MessageSignatures $signatures): bool
+    {
+        $participant = $this->relations['participant'] ?? null;
+
+        if (! $participant instanceof Model) {
+            return false;
+        }
+
+        $row = $participant->getAttributes();
+
+        return isset($row['participantable_type'], $row['participantable_id'])
+            && $signatures->signedSender($this->original) !== [(string) $row['participantable_type'], (string) $row['participantable_id']];
+    }
+
+    #[\Override]
+    protected function getAttributesForInsert()
+    {
+        $signatures = app(MessageSignatures::class);
+
+        if ($signatures->ready($this)) {
+            // The column's default, written out so that what is signed is what is stored.
+            $this->attributes += ['type' => MessageType::TEXT->value];
+
+            // A copied model must not copy the identity of another message.
+            $row = ['uid' => null] + $this->attributes + ['conversation_id' => null, 'participant_id' => null,
+                'reply_id' => null, 'body' => null, 'meta' => null, 'created_at' => null];
+
+            $this->attributes = $signatures->signMessage($row, $this->senderFacts($signatures, $row['participant_id'])) + $this->attributes;
+        }
+
+        return parent::getAttributesForInsert();
+    }
+
+    /**
+     * Sign a changed message again, but never one that already failed its
+     * check: saving it must not approve what somebody else wrote.
+     */
+    #[\Override]
+    protected function getDirtyForUpdate()
+    {
+        $dirty = parent::getDirtyForUpdate();
+        $signatures = app(MessageSignatures::class);
+
+        if (array_intersect_key($dirty, array_flip(self::SIGNED)) === [] || ! $signatures->ready($this)) {
+            return $dirty;
+        }
+
+        $stored = $this->newQueryWithoutScopes()->whereKey($this->getKey())->toBase()->first();
+
+        if ($stored === null) {
+            return $dirty;
+        }
+
+        $stored = (array) $stored;
+        $status = $signatures->messageStatus($stored);
+        $row = $dirty + $stored;
+        $sender = $status === MessageSignatures::OK ? $signatures->signedSender($stored) : null;
+
+        if ($status === MessageSignatures::FAILED
+            || ($status === MessageSignatures::UNSIGNED && $signatures->strict())
+            || ($sender !== null && $sender !== $signatures->sender($this, $stored['participant_id']))) {
+            return $dirty;
+        }
+
+        $columns = $signatures->signMessage($row, $signatures->sender($this, $row['participant_id']));
+        $this->attributes = $columns + $this->attributes;
+
+        return $dirty + $columns;
+    }
+
+    /** @return array{0: string, 1: string} */
+    private function senderFacts(MessageSignatures $signatures, mixed $participantId): array
+    {
+        $participant = $this->relations['participant'] ?? null;
+
+        return $participant instanceof Model && (string) $participant->getKey() === (string) $participantId
+            ? [(string) $participant->getAttribute('participantable_type'), (string) $participant->getAttribute('participantable_id')]
+            : $signatures->sender($this, $participantId);
+    }
+
+    #[\Override]
+    public function syncOriginal()
+    {
+        $this->signatureStatus = null;
+
+        return parent::syncOriginal();
+    }
+
+    #[\Override]
+    public function syncOriginalAttributes($attributes)
+    {
+        $this->signatureStatus = null;
+
+        return parent::syncOriginalAttributes(is_array($attributes) ? $attributes : func_get_args());
+    }
+
+    /** The text without the check, for writing it back and signing it. */
+    private function plainBody(?string $value): ?string
     {
         if ($this->bodyAssigned) {
             return $value;
@@ -286,6 +437,7 @@ class Message extends Model
     public function setRawAttributes(array $attributes, $sync = false)
     {
         $this->bodyAssigned = false;
+        $this->signatureStatus = null;
 
         return parent::setRawAttributes($attributes, $sync);
     }
@@ -358,6 +510,10 @@ class Message extends Model
      */
     public function editBody(string $body, array $mentions = []): bool
     {
+        if ($this->isTampered()) {
+            return false;
+        }
+
         $this->typed_meta = $this->typed_meta->edited(now());
         $this->body = $body;
 
@@ -448,7 +604,7 @@ class Message extends Model
     /** A line about a member, such as who joined. */
     public function isMembershipMessage(): bool
     {
-        return is_string($this->meta['service']['event'] ?? null);
+        return is_string($this->meta['service']['event'] ?? null) && ! $this->isTampered();
     }
 
     /** Without the lines about members: they are not somebody writing. */
@@ -612,7 +768,7 @@ class Message extends Model
         $body = str_replace("\r\n", "\n", (string) $this->body);
         $text = mb_substr(str_replace("\r\n", "\n", $text), 0, self::QUOTE_LIMIT);
 
-        if (trim($text) === '') {
+        if (trim($text) === '' || $this->isTampered()) {
             return null;
         }
 
@@ -648,7 +804,7 @@ class Message extends Model
     {
         $quote = is_array($this->meta) ? ($this->meta['quote'] ?? null) : null;
 
-        if (! is_array($quote) || ! is_string($quote['text'] ?? null)) {
+        if ($this->isTampered() || ! is_array($quote) || ! is_string($quote['text'] ?? null)) {
             return null;
         }
 

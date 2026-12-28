@@ -36,7 +36,7 @@ trait EditsMessages
                 ->where('type', MessageType::TEXT)
                 ->latest('created_at')->latest('id')->limit(20)->get()
                 // Bodies may be encrypted, so they are checked after reading.
-                ->first(fn (Message $message): bool => filled($message->body) && ! isset($message->meta['service']))
+                ->first(fn (Message $message): bool => ! $message->isTampered() && filled($message->body) && ! isset($message->meta['service']))
             : null;
 
         if (! $message instanceof Message) {
@@ -127,7 +127,7 @@ trait EditsMessages
         $this->resolvePostingParticipant();
 
         abort_unless($message->ownedBy($this->auth), 403);
-        abort_if($message->isAttachment() || blank($message->body), 403);
+        abort_if($message->isAttachment() || $message->isTampered() || blank($message->body), 403);
 
         return $message;
     }
