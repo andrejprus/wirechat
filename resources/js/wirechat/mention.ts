@@ -65,7 +65,9 @@ export function wirechatMentions() {
                     // Only the answer to what is still typed.
                     if (request !== asked || !input.isConnected) return;
                     this.show(found);
-                }, () => this.close()), 150);
+                }, () => {
+                    if (request === asked) this.close();
+                }), 150);
             };
             // Captured on the form, so these keys reach neither sending nor the chat.
             const keys = (event: KeyboardEvent) => {

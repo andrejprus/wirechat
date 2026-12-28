@@ -128,13 +128,20 @@ export function paintDrafts(list: HTMLElement, scope: string, label: string) {
             if (slot.hidden === Boolean(value)) slot.hidden = !value;
         }
     };
-    const observer = new MutationObserver(paint);
+    const slots = '[data-wc-draft]';
+    // Typing and presence rewrite other texts of the rows all the time.
+    const observer = new MutationObserver(records => {
+        if (records.some(({ target, addedNodes }) => (target as Element).closest?.(slots)
+            || Array.from(addedNodes).some(node => node instanceof Element && (node.matches(slots) || node.querySelector(slots))))) paint();
+    });
     observer.observe(list, { childList: true, subtree: true });
     const stops = disposer();
     stops.add(() => observer.disconnect());
-    stops.on(window, draftEvent, paint);
+    const own = draftKey(scope, '');
+    stops.on<CustomEvent<{ key: string }>>(window, draftEvent, ({ detail }) => { if (detail.key.startsWith(own)) paint(); });
     stops.on(window, privateEvent, paint);
-    stops.on(window, 'storage', paint);
+    // Another tab: no key means the whole storage was cleared.
+    stops.on<StorageEvent>(window, 'storage', ({ key }) => { if (key === null || key.startsWith(own)) paint(); });
     paint();
 
     return stops.dispose;

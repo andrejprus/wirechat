@@ -49,6 +49,8 @@ export function wirechatReadInfo() {
                     avatar: reader.avatar,
                     time: reader.at ? date(new Date(reader.at)) + ', ' + time(new Date(reader.at)) : '',
                 }));
+            }, () => {
+                // The failure has its own notice: the menu just has no line.
             });
         },
         toggle() {
