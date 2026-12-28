@@ -40,7 +40,6 @@ return [
     ],
     'sections' => ['reach' => 'Quién puede contactarte', 'visibility' => 'Lo que ven los demás'],
     'none' => 'Ninguno',
-    'saved' => 'Guardado',
     'save_failed' => 'No se pudo guardar. Inténtalo de nuevo.',
     'add_exception' => 'Añadir excepción',
     'always_allow' => 'Permitir siempre',

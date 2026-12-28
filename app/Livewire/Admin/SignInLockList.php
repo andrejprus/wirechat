@@ -10,11 +10,13 @@ use App\Moderation\ViewerZone;
 use Illuminate\Support\Carbon;
 use Illuminate\View\View;
 use Livewire\Component;
+use Wirechat\Wirechat\Livewire\Concerns\SendsToasts;
 
 /** The sign-in locks in force, and lifting one. */
 class SignInLockList extends Component
 {
     use AuthorizesAdministrator;
+    use SendsToasts;
 
     protected function ability(): string
     {
@@ -36,6 +38,7 @@ class SignInLockList extends Component
 
         $locks->lift((int) $lock->id);
         $journal->record($administrator, 'sign_in_lock_lifted', $user, ['scope' => $lock->scope]);
+        $this->notifyDone(__('account::usercard.done'));
     }
 
     public function render(SignInLocks $locks): View

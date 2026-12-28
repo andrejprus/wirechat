@@ -77,6 +77,12 @@ export function wirechatToast() {
                 }
             };
             window.addEventListener('pagehide', keep);
+            // Read once: a morph or a visit back must not say it again.
+            const flashed = this.$el.dataset.flashed;
+            if (flashed) {
+                this.$el.removeAttribute('data-flashed');
+                this.$nextTick(() => this.announce(JSON.parse(flashed) as ToastDetail));
+            }
         },
 
         /** The toasts still to be read, with the time each has left. */

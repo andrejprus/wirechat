@@ -10,6 +10,7 @@ use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
 use Wirechat\Wirechat\Livewire\Concerns\ModalComponent;
 use Wirechat\Wirechat\Livewire\Concerns\ReauthorizesDialog;
 use Wirechat\Wirechat\Livewire\Concerns\ReceivesLiveUpdates;
+use Wirechat\Wirechat\Livewire\Concerns\SendsToasts;
 use Wirechat\Wirechat\Livewire\Concerns\Widget;
 use Wirechat\Wirechat\Models\ContactList;
 use Wirechat\Wirechat\Models\Conversation;
@@ -24,6 +25,7 @@ class Info extends ModalComponent
     use HasPanel;
     use ReauthorizesDialog;
     use ReceivesLiveUpdates;
+    use SendsToasts;
     use Widget;
 
     #[Locked]
@@ -59,6 +61,7 @@ class Info extends ModalComponent
             ]
         );
 
+        $this->notifyDone(__('wirechat::toasts.chat_deleted'));
     }
 
     /** Puts the person of this private chat into one of the user's lists, or takes them out. */
@@ -83,6 +86,7 @@ class Info extends ModalComponent
         }
 
         $this->dispatch('wirechat-lists-changed');
+        $this->notifyDone(__('wirechat::toasts.chat_listed'));
     }
 
     protected function liveScopes(): array

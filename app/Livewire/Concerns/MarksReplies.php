@@ -12,6 +12,8 @@ use Wirechat\Wirechat\Services\ReplyMarks;
  */
 trait MarksReplies
 {
+    use SendsToasts;
+
     /**
      * The marked messages of the loaded page, read once for the list and its signature.
      *
@@ -42,6 +44,7 @@ trait MarksReplies
         $this->rateLimit();
         $marks->mark($message);
         unset($this->replyMarkedIds);
+        $this->notifyDone(__('wirechat::toasts.marked_reply'));
     }
 
     /** The author may take the mark back also after others can no longer write. */

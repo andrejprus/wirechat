@@ -2,9 +2,6 @@
     @include('app::admin.loading', ['target' => 'back'])
     @include('app::admin.group-head')
 
-    @if ($this->saved)
-        <x-wirechat::notice>{{ __('account::usercard.done') }}</x-wirechat::notice>
-    @endif
 
     @if ($tab === 'overview')
         @include('app::admin.group-overview')

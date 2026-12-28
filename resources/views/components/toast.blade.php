@@ -1,6 +1,7 @@
 {{-- The one message of the product: what was saved, what failed. Any component sends a "wirechat-toast"
      event, see Concerns\SendsToasts. Printed by @wirechatAssets and by the back office. --}}
-<div x-data="wirechatToast" x-on:wirechat-toast.window="announce($event.detail)">
+<div x-data="wirechatToast" x-on:wirechat-toast.window="announce($event.detail)"
+    @if ($flashedToast) data-flashed="{{ json_encode($flashedToast) }}" @endif>
     @include('wirechat::livewire.scripts')
     <div role="status" aria-live="polite" aria-atomic="true" class="sr-only" x-text="polite"></div>
     <div role="alert" aria-live="assertive" aria-atomic="true" class="sr-only" x-text="assertive"></div>

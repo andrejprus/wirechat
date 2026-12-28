@@ -40,7 +40,6 @@ return [
     ],
     'sections' => ['reach' => 'Kas var ar jums sazināties', 'visibility' => 'Ko redz citi'],
     'none' => 'Neviens',
-    'saved' => 'Saglabāts',
     'save_failed' => 'Neizdevās saglabāt. Mēģiniet vēlreiz.',
     'add_exception' => 'Pievienot izņēmumu',
     'always_allow' => 'Vienmēr atļaut',

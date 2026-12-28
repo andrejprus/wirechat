@@ -8,6 +8,7 @@ use App\Moderation\RecipientLocale;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use Wirechat\Wirechat\Support\Toast;
 
 class LocaleController
 {
@@ -24,6 +25,8 @@ class LocaleController
         } else {
             $request->session()->put(SetLocale::PICKED, true);
         }
+
+        Toast::flash(__('wirechat::toasts.language_saved', [], $locale));
 
         $response = back()->withCookie(cookie()->forever(SetLocale::KEY, $locale));
         // Inside the Android app with a language of its own, this pick replaces it.

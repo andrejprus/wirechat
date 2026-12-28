@@ -22,6 +22,7 @@ use Illuminate\View\View;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
 use Wirechat\Wirechat\Livewire\Attributes\FlatInput;
+use Wirechat\Wirechat\Livewire\Concerns\SendsToasts;
 use Wirechat\Wirechat\Support\Like;
 
 /** Appeals against restrictions, the waiting ones first. */
@@ -29,6 +30,8 @@ class Appeals extends Component
 {
     /** @use ListsRecords<Appeal> */
     use AuthorizesAdministrator, ListsRecords;
+
+    use SendsToasts;
 
     private const array DECISIONS = ['upheld', 'shortened', 'replaced', 'revoked'];
 
@@ -97,6 +100,7 @@ class Appeals extends Component
         }
 
         $this->reset('openId', 'answer', 'newEnd', 'newType');
+        $this->notifyDone(__('account::usercard.done'));
     }
 
     /** Fills the answer with a saved template, in the language of the appellant. */

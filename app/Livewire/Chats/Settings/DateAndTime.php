@@ -8,6 +8,7 @@ use Wirechat\Wirechat\Enums\DateFormat;
 use Wirechat\Wirechat\Enums\TimeFormat;
 use Wirechat\Wirechat\Enums\UserSetting;
 use Wirechat\Wirechat\Facades\Wirechat;
+use Wirechat\Wirechat\Livewire\Concerns\SendsToasts;
 use Wirechat\Wirechat\Services\DateFormats;
 use Wirechat\Wirechat\Services\WirechatSettingsManager;
 use Wirechat\Wirechat\Support\DateFormatter;
@@ -15,6 +16,8 @@ use Wirechat\Wirechat\Support\ViewerTime;
 
 class DateAndTime extends SettingsPage
 {
+    use SendsToasts;
+
     #[Locked]
     public string $date = 'auto';
 
@@ -67,6 +70,8 @@ class DateAndTime extends SettingsPage
     {
         app(WirechatSettingsManager::class)->updateFor($this->settingsOwner(), [$setting->value => $value]);
         app(DateFormats::class)->forget();
+
+        $this->notifyDone(__('wirechat::toasts.format_saved'));
 
         // Dates are all over the page, written by the server and by scripts.
         $this->js('window.location.reload()');

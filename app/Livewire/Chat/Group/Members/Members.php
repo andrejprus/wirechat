@@ -19,6 +19,7 @@ use Wirechat\Wirechat\Livewire\Concerns\NormalizesSearch;
 use Wirechat\Wirechat\Livewire\Concerns\RateLimitsActions;
 use Wirechat\Wirechat\Livewire\Concerns\ReauthorizesDialog;
 use Wirechat\Wirechat\Livewire\Concerns\ReceivesLiveUpdates;
+use Wirechat\Wirechat\Livewire\Concerns\SendsToasts;
 use Wirechat\Wirechat\Livewire\Concerns\ShowsPresence;
 use Wirechat\Wirechat\Livewire\Concerns\Widget;
 use Wirechat\Wirechat\Models\Conversation;
@@ -40,6 +41,7 @@ class Members extends ModalComponent
     use RateLimitsActions;
     use ReauthorizesDialog;
     use ReceivesLiveUpdates;
+    use SendsToasts;
     use ShowsPresence;
     use Widget;
     use WithFileUploads;
@@ -181,6 +183,7 @@ class Members extends ModalComponent
 
         if ($participant->role !== $role) {
             $participant->update(['role' => $role]);
+            $this->notifyDone(__($role === ParticipantRole::ADMIN ? 'wirechat::toasts.admin_added' : 'wirechat::toasts.admin_removed'));
         }
 
         // Also when nothing changed, so that a stale dialog shows the real role.
@@ -250,6 +253,7 @@ class Members extends ModalComponent
         $this->dispatch('participantsCountUpdated', $this->totalMembersCount)->to('wirechat.chat.group.info');
         // Broadcasts skip this tab, so the header under the dialog is told here.
         $this->announceMemberCount($this->conversation);
+        $this->notifyDone(__('wirechat::toasts.member_removed'));
     }
 
     public function blockMember(int|string $participantId)
@@ -267,6 +271,7 @@ class Members extends ModalComponent
         $this->dispatch('participantsCountUpdated', $this->totalMembersCount)->to('wirechat.chat.group.info');
         // Broadcasts skip this tab, so the header under the dialog is told here.
         $this->announceMemberCount($this->conversation);
+        $this->notifyDone(__('wirechat::toasts.member_blocked'));
     }
 
     public function banMember(int|string $participantId)

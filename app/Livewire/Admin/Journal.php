@@ -19,6 +19,8 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\View\View;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
+use Wirechat\Wirechat\Livewire\Concerns\SendsToasts;
+use Wirechat\Wirechat\Support\Enums\ToastType;
 use Wirechat\Wirechat\Support\Like;
 
 class Journal extends Component
@@ -26,15 +28,13 @@ class Journal extends Component
     /** @use ListsRecords<JournalEntry> */
     use AuthorizesAdministrator, ConfirmsPassword, HoldsPassword, ListsRecords;
 
+    use SendsToasts;
+
     public const array SUBJECTS = ['user', 'group', 'report', 'role', 'setting', 'reason', 'announcement'];
 
     /** The entry the viewer was asked to confirm taking back. */
     #[Locked]
     public ?int $undoing = null;
-
-    /** "undone" or "cannot_undo" after the confirmation. */
-    #[Locked]
-    public ?string $outcome = null;
 
     public function askUndo(mixed $id, Undo $undo): void
     {
@@ -42,7 +42,7 @@ class Journal extends Component
         $entry = JournalEntry::query()->findOrFail($this->recordId($id));
         abort_unless($undo->offered($administrator, $entry), 403);
         $this->undoing = (int) $entry->id;
-        $this->reset('password', 'outcome');
+        $this->reset('password');
         $this->resetValidation();
     }
 
@@ -61,7 +61,8 @@ class Journal extends Component
             $this->confirmPassword($administrator, $this->password, 'password', 'action_undone');
         }
 
-        $this->outcome = $undo->run($administrator, $entry) ? 'undone' : 'cannot_undo';
+        $undone = $undo->run($administrator, $entry);
+        $this->notifyDone(__($undone ? 'account::extras.undone' : 'account::extras.cannot_undo'), type: $undone ? ToastType::Success : ToastType::Error);
         $this->reset('undoing', 'password');
     }
 

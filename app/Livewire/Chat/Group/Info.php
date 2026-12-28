@@ -15,6 +15,7 @@ use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
 use Wirechat\Wirechat\Livewire\Concerns\ModalComponent;
 use Wirechat\Wirechat\Livewire\Concerns\ReauthorizesDialog;
 use Wirechat\Wirechat\Livewire\Concerns\ReceivesLiveUpdates;
+use Wirechat\Wirechat\Livewire\Concerns\SendsToasts;
 use Wirechat\Wirechat\Livewire\Concerns\Widget;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Participant;
@@ -35,6 +36,7 @@ class Info extends ModalComponent
     use HasPanel;
     use ReauthorizesDialog;
     use ReceivesLiveUpdates;
+    use SendsToasts;
     use Widget;
     use WithFileUploads;
 
@@ -171,6 +173,7 @@ class Info extends ModalComponent
         }
 
         $this->storedDetails['description'] = $value;
+        $this->notifyDone(__('wirechat::toasts.group_saved'));
     }
 
     public function saveDescription(?string $value = null): void
@@ -201,6 +204,7 @@ class Info extends ModalComponent
         $this->storedDetails['name'] = $this->groupName;
 
         $this->refreshViewsOfTheGroup();
+        $this->notifyDone(__('wirechat::toasts.group_saved'));
     }
 
     /**
@@ -218,6 +222,7 @@ class Info extends ModalComponent
         $this->cover_url = null;
 
         $this->refreshViewsOfTheGroup();
+        $this->notifyDone(__('wirechat::toasts.photo_removed'));
     }
 
     /**
@@ -249,6 +254,7 @@ class Info extends ModalComponent
         $this->reset('photo');
 
         $this->refreshViewsOfTheGroup();
+        $this->notifyDone(__('wirechat::toasts.photo_saved'));
     }
 
     /** The chat and the chat list show the name and photo; this dialog renders anyway. */
@@ -309,6 +315,7 @@ class Info extends ModalComponent
         // This is done to not hold up page for user incase of long running prcoess and to also give time for widget to settle avoiding 404 livewire hydrate errors
         DeleteConversationJob::dispatch($this->conversation, $this->panel);
 
+        $this->notifyDone(__('wirechat::toasts.group_deleted'));
     }
 
     public function exitConversation()
@@ -330,6 +337,7 @@ class Info extends ModalComponent
                 Chats::class => ['chat-exited',  [$this->conversation->id]],
             ]
         );
+        $this->notifyDone(__('wirechat::toasts.group_left'));
     }
 
     public function placeholder()

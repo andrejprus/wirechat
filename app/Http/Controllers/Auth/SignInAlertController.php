@@ -7,6 +7,7 @@ use App\Auth\TrustedDevices;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Wirechat\Wirechat\Support\Toast;
 
 /** The owner's answer to a sign-in from a new device. */
 class SignInAlertController
@@ -17,6 +18,7 @@ class SignInAlertController
     {
         $user = $this->user($request);
         $this->alerts->confirm($user, $alert, $this->devices->current($request, $user));
+        Toast::flash(__('wirechat::toasts.saved'));
 
         return back();
     }
@@ -25,6 +27,7 @@ class SignInAlertController
     {
         $user = $this->user($request);
         $this->alerts->reject($user, $alert, $this->devices->current($request, $user));
+        Toast::flash(__('wirechat::toasts.saved'));
 
         return back();
     }

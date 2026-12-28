@@ -40,7 +40,6 @@ return [
     ],
     'sections' => ['reach' => 'Qui peut vous joindre', 'visibility' => 'Ce que les autres voient'],
     'none' => 'Aucun',
-    'saved' => 'Enregistré',
     'save_failed' => 'Échec de l’enregistrement. Réessayez.',
     'add_exception' => 'Ajouter une exception',
     'always_allow' => 'Toujours autoriser',

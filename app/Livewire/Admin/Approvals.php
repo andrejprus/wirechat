@@ -16,6 +16,7 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Lang;
 use Illuminate\View\View;
 use Livewire\Component;
+use Wirechat\Wirechat\Livewire\Concerns\SendsToasts;
 use Wirechat\Wirechat\Support\Like;
 
 /** Removals and permanent bans waiting for a second administrator. */
@@ -23,6 +24,8 @@ class Approvals extends Component
 {
     /** @use ListsRecords<Approval> */
     use AuthorizesAdministrator, ConfirmsPassword, HoldsPassword, ListsRecords;
+
+    use SendsToasts;
 
     private const array KINDS = ['account_remove', 'group_remove', 'group_merge', 'restrict', 'appeal'];
 
@@ -32,6 +35,7 @@ class Approvals extends Component
         abort_unless(is_bool($approve), 422);
         $this->confirmPassword($administrator, $this->password, 'password', 'approval_granted');
         $queue->decide($administrator, $this->recordId($id), $approve);
+        $this->notifyDone(__('account::usercard.done'));
     }
 
     protected function ability(): string

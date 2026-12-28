@@ -17,6 +17,7 @@ use Wirechat\Wirechat\Livewire\Concerns\ProtectsGroupAddPrivacy;
 use Wirechat\Wirechat\Livewire\Concerns\ReauthorizesDialog;
 use Wirechat\Wirechat\Livewire\Concerns\ResolvesPanelSearchResults;
 use Wirechat\Wirechat\Livewire\Concerns\RestoresSelectedMembers;
+use Wirechat\Wirechat\Livewire\Concerns\SendsToasts;
 use Wirechat\Wirechat\Livewire\Concerns\ShowsPresence;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Participant;
@@ -44,6 +45,7 @@ class AddMembers extends ModalComponent
         panelSearchModels as private queryPanelSearchModels;
     }
     use RestoresSelectedMembers;
+    use SendsToasts;
     use ShowsPresence;
     use WithFileUploads;
 
@@ -315,6 +317,7 @@ class AddMembers extends ModalComponent
         $this->dispatch('participantsCountUpdated', $this->newTotalCount)->to('wirechat.chat.group.info');
         // Broadcasts skip this tab, so the header under the dialog is told here.
         $this->announceMemberCount($this->conversation);
+        $this->notifyDone(__('wirechat::toasts.members_added'));
     }
 
     public function mount()

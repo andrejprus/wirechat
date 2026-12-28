@@ -13,6 +13,7 @@ use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
 use Wirechat\Wirechat\Livewire\Concerns\ModalComponent;
 use Wirechat\Wirechat\Livewire\Concerns\OffersEmojiCatalog;
 use Wirechat\Wirechat\Livewire\Concerns\ReauthorizesDialog;
+use Wirechat\Wirechat\Livewire\Concerns\SendsToasts;
 use Wirechat\Wirechat\Livewire\Concerns\Widget;
 use Wirechat\Wirechat\Models\ContactList;
 use Wirechat\Wirechat\Models\ContactListMember;
@@ -32,6 +33,7 @@ class Lists extends ModalComponent
     use HasPanel;
     use OffersEmojiCatalog;
     use ReauthorizesDialog;
+    use SendsToasts;
     use Widget;
 
     /** How many group chats outside the list are offered at once; the search finds the others. */
@@ -179,6 +181,7 @@ class Lists extends ModalComponent
 
     public function save(): void
     {
+        $new = $this->editing === null;
         $list = $this->lists()->save($this->owner(), [
             'name' => $this->name, 'icon' => $this->icon, 'colour' => $this->colour, 'description' => $this->description,
             'shows_chip' => (bool) $this->showsChip, 'is_default' => (bool) $this->isDefault,
@@ -187,6 +190,7 @@ class Lists extends ModalComponent
 
         $this->changed();
         $this->edit($list->getKey());
+        $this->notifyDone(__($new ? 'wirechat::toasts.list_created' : 'wirechat::toasts.list_saved'));
     }
 
     public function deleteList(mixed $withInner = false): void
@@ -196,6 +200,7 @@ class Lists extends ModalComponent
         $this->lists()->delete($this->owner(), $withInner, $this->current());
         $this->back();
         $this->changed();
+        $this->notifyDone(__('wirechat::toasts.list_deleted'));
     }
 
     /** A list dragged to another place. */
@@ -214,6 +219,7 @@ class Lists extends ModalComponent
 
         $this->lists()->step($this->owner(), $this->lists()->find($this->owner(), $list), $step);
         $this->changed();
+        $this->notifyDone(__('wirechat::toasts.lists_ordered'));
     }
 
     public function duplicate(): void
@@ -237,6 +243,7 @@ class Lists extends ModalComponent
 
         $this->lists()->delete($this->owner(), false, ...$lists);
         $this->finishSelecting($lists);
+        $this->notifyDone(__('wirechat::toasts.lists_deleted'));
     }
 
     /** Merges the picked lists into the first of them. */
@@ -254,6 +261,7 @@ class Lists extends ModalComponent
     {
         app(ListChats::class)->markRead($this->owner(), $this->panel(), $this->current());
         $this->changed();
+        $this->notifyDone(__('wirechat::toasts.lists_read'));
     }
 
     public function muteAll(mixed $muted): void
@@ -262,6 +270,7 @@ class Lists extends ModalComponent
 
         app(ListChats::class)->mute($this->owner(), $this->panel(), $this->current(), $muted ? 'forever' : null);
         $this->changed();
+        $this->notifyDone(__($muted ? 'wirechat::toasts.lists_muted' : 'wirechat::toasts.chat_unmuted'));
     }
 
     public function archiveAll(mixed $archived): void
@@ -271,6 +280,7 @@ class Lists extends ModalComponent
 
         app(ListChats::class)->archive($this->owner(), $this->panel(), $this->current(), $archived);
         $this->changed();
+        $this->notifyDone(__($archived ? 'wirechat::toasts.lists_archived' : 'wirechat::toasts.chat_unarchived'));
     }
 
     /** Takes a group or one's own chat out of the open list, or puts it in. */
@@ -311,6 +321,7 @@ class Lists extends ModalComponent
 
         $this->reset('pickedGroups');
         $this->changed();
+        $this->notifyDone(__('wirechat::toasts.list_changed'));
     }
 
     public function addChosenPeople(): void
@@ -329,12 +340,14 @@ class Lists extends ModalComponent
 
         $this->reset('adding', 'search');
         $this->changed();
+        $this->notifyDone(__('wirechat::toasts.list_changed'));
     }
 
     public function removePerson(mixed $member): void
     {
         $this->lists()->remove($this->current(), $member);
         $this->changed();
+        $this->notifyDone(__('wirechat::toasts.list_changed'));
     }
 
     public function removePicked(): void
@@ -342,6 +355,7 @@ class Lists extends ModalComponent
         $this->lists()->removeMany($this->current(), $this->ids($this->picked));
         $this->reset('picked');
         $this->changed();
+        $this->notifyDone(__('wirechat::toasts.list_changed'));
     }
 
     public function copyPicked(mixed $move): void
@@ -361,6 +375,7 @@ class Lists extends ModalComponent
 
         $this->reset('picked', 'target');
         $this->changed();
+        $this->notifyDone(__('wirechat::toasts.list_changed'));
     }
 
     /** Picks every member that the search and the filter leave. */

@@ -40,7 +40,6 @@ return [
     ],
     'sections' => ['reach' => 'Cine vă poate contacta', 'visibility' => 'Ce văd ceilalți'],
     'none' => 'Nimeni',
-    'saved' => 'Salvat',
     'save_failed' => 'Salvarea a eșuat. Încercați din nou.',
     'add_exception' => 'Adaugă excepție',
     'always_allow' => 'Permite întotdeauna',

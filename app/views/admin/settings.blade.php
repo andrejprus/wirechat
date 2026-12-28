@@ -11,9 +11,6 @@
 
         <div class="flex min-w-0 max-w-3xl flex-col gap-3">
             @include('app::admin.loading', ['target' => 'open', 'except' => 'open'])
-            @if ($this->notice)
-                <x-wirechat::notice>{{ __('account::settings.notices.'.$this->notice) }}</x-wirechat::notice>
-            @endif
 
             <form wire:submit="save" wire:loading.delay.remove wire:target="open">
                 <x-wirechat::card :title="__('account::settings.groups.'.$this->group)" icon="sliders" flush>

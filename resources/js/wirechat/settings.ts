@@ -6,7 +6,7 @@ interface PrivacyWire {
     interceptMessage(callback: (hooks: {
         message: { actions: Iterable<{ name: string }> };
         onSuccess(handler: (response: {
-            payload: { effects: { dispatches?: { name: string }[] } };
+            payload: { effects: { dispatches?: { name: string; params?: { type?: string } }[] } };
             onMorphed(handler: Stop): void;
         }) => void): void;
         onError(handler: (error: { response: Response; preventDefault: Stop }) => void): void;
@@ -21,44 +21,36 @@ export function wirechatPrivacy() {
     return component<PrivacyWire>()({
         opened: '',
         picking: '',
-        notice: '' as '' | 'saved' | 'failed',
         removal: null as { screen: string; index: number } | null,
-        noticeTimer: undefined as number | undefined,
         stopWatching: undefined as Stop | undefined,
         init() {
             this.stopWatching = this.$wire.interceptMessage(({ message, onSuccess, onError, onFailure }) => {
                 const writes = [...message.actions].map(action => action.name).filter(name => privacyWrites.test(name));
                 if (!writes.length) return;
-                this.announce('');
 
                 onSuccess(({ payload, onMorphed }) => {
-                    // A busy database answers with a toast instead of saving.
-                    const busy = payload.effects.dispatches?.some(event => event.name === 'wirechat-toast');
+                    // A busy database answers with an error toast instead of saving.
+                    const busy = payload.effects.dispatches?.some(event => event.name === 'wirechat-toast' && event.params?.type !== 'success');
                     onMorphed(() => {
-                        if (busy) return;
-                        this.announce('saved');
-                        this.restoreFocus(writes);
+                        if (!busy) this.restoreFocus(writes);
                     });
                 });
                 onError(({ response, preventDefault }) => {
                     // Lost access is handled for the whole panel.
                     if ([401, 403, 404, 419].includes(response.status)) return;
-                    // A published earlier window has no notice: leave Livewire's own.
-                    if (!this.$root.querySelector('[data-wc-notice]')) return;
+                    // A published earlier window has no text for it: leave Livewire's own.
+                    if (!this.$root.dataset.failed) return;
                     preventDefault();
-                    this.announce('failed');
+                    this.announceFailure();
                 });
-                onFailure(() => this.announce('failed'));
+                onFailure(() => this.announceFailure());
             });
         },
         destroy() {
             this.stopWatching?.();
-            window.clearTimeout(this.noticeTimer);
         },
-        announce(notice: '' | 'saved' | 'failed') {
-            window.clearTimeout(this.noticeTimer);
-            this.notice = notice;
-            if (notice === 'saved') this.noticeTimer = window.setTimeout(() => { this.notice = ''; }, 2000);
+        announceFailure() {
+            this.$dispatch('wirechat-toast', { type: 'error', message: this.$root.dataset.failed });
         },
         isOpen(name: string) {
             return this.opened === name;
@@ -203,6 +195,8 @@ export function wirechatPreferences() {
         },
         setMode(value: string) {
             window.WirechatAppearance?.setMode(value);
+            const message = this.$root.dataset.saved;
+            if (window.WirechatAppearance && message) this.$dispatch('wirechat-toast', { type: 'success', message });
         },
     });
 }

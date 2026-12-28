@@ -11,11 +11,13 @@ use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 use Livewire\Component;
 use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
+use Wirechat\Wirechat\Livewire\Concerns\SendsToasts;
 
 /** The current account's deletion requests, inside Security and privacy. */
 class AccountDeletion extends Component
 {
     use HasPanel;
+    use SendsToasts;
 
     public function requestDeletion(): void
     {
@@ -26,6 +28,7 @@ class AccountDeletion extends Component
                 'deletion' => __('app::auth.errors.throttle', ['seconds' => RateLimiter::availableIn($key)]),
             ]);
         }
+        $this->notifyDone(__('wirechat::toasts.deletion_requested'));
     }
 
     public function render(): View

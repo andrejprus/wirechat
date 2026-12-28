@@ -24,6 +24,7 @@ use Wirechat\Wirechat\Livewire\Concerns\RateLimitsActions;
 use Wirechat\Wirechat\Livewire\Concerns\ReauthorizesDialog;
 use Wirechat\Wirechat\Livewire\Concerns\ResolvesPanelSearchResults;
 use Wirechat\Wirechat\Livewire\Concerns\RestoresSelectedMembers;
+use Wirechat\Wirechat\Livewire\Concerns\SendsToasts;
 use Wirechat\Wirechat\Livewire\Concerns\ShowsPresence;
 use Wirechat\Wirechat\Livewire\Concerns\ValidatesGroupPassword;
 use Wirechat\Wirechat\Livewire\Concerns\Widget;
@@ -50,6 +51,7 @@ class Group extends ModalComponent
     use ReauthorizesDialog;
     use ResolvesPanelSearchResults;
     use RestoresSelectedMembers;
+    use SendsToasts;
     use ShowsPresence;
     use ValidatesGroupPassword;
     use Widget;
@@ -541,6 +543,7 @@ class Group extends ModalComponent
             return $conversation;
         });
 
+        $this->notifyDone(__('wirechat::toasts.group_created'));
         $this->sealedPassword = null;
         $this->createdInviteUrl = $invite ? $this->panel()->inviteRouteIfRegistered($invite->token) : null;
 

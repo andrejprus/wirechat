@@ -13,6 +13,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schema;
 use Livewire\Component;
+use Wirechat\Wirechat\Livewire\Concerns\SendsToasts;
 use Wirechat\Wirechat\Support\Like;
 
 /** The failed jobs, to retry or delete. */
@@ -21,12 +22,15 @@ class Jobs extends Component
     /** @use ListsRecords<FailedJob> */
     use AuthorizesAdministrator, ListsRecords;
 
+    use SendsToasts;
+
     public function retry(mixed $id, Journal $journal): void
     {
         $administrator = $this->administrator();
         $job = FailedJob::query()->findOrFail($this->recordId($id));
         Artisan::call('queue:retry', ['id' => [$job->uuid]]);
         $journal->record($administrator, 'job_retried', null, null, ['job' => $job->id]);
+        $this->notifyDone(__('account::usercard.done'));
     }
 
     public function forget(mixed $id, Journal $journal): void
@@ -35,6 +39,7 @@ class Jobs extends Component
         $job = FailedJob::query()->findOrFail($this->recordId($id));
         $job->delete();
         $journal->record($administrator, 'job_deleted', null, null, ['job' => $job->id]);
+        $this->notifyDone(__('account::usercard.done'));
     }
 
     protected function ability(): string

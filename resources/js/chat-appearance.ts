@@ -90,14 +90,21 @@ function wirechatChatAppearance(labels: Partial<Record<Background, string>>) {
             this.background = current.background;
             this.temporary = temporary;
         },
+        announceSaved() {
+            // What this browser refuses to keep is said on the page instead.
+            if (!temporary) this.$dispatch('wirechat-toast', { type: 'success', message: this.$root.dataset.saved });
+        },
         setSize(size: number) {
             save(preferences(size, current.background));
         },
         setBackground(background: string) {
             save(preferences(current.size, background));
+            this.announceSaved();
         },
         reset() {
-            if (!this.isDefault) save(defaults);
+            if (this.isDefault) return;
+            save(defaults);
+            this.announceSaved();
         },
     });
 }

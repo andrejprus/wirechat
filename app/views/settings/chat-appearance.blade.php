@@ -1,10 +1,10 @@
-<x-wirechat::settings-page x-data="wirechatChatAppearance(JSON.parse($el.dataset.backgrounds))" data-backgrounds="{{ json_encode($chatBackgroundLabels) }}"
+<x-wirechat::settings-page x-data="wirechatChatAppearance(JSON.parse($el.dataset.backgrounds))" data-saved="{{ __('wirechat::toasts.appearance_saved') }}" data-backgrounds="{{ json_encode($chatBackgroundLabels) }}"
     x-on:wc-chat-appearance-changed.window="sync()" :title="$themeHeading"
     :title-id="'wc-title-'.$this->getId()" heading-dusk="settings-chat-appearance-heading">
 
     <div class="wc-settings-body app-chat-content grid grid-cols-1 auto-rows-max content-start gap-4">
         @if ($themeModes)
-            <fieldset class="wc-settings-group grid min-w-0 gap-2 p-2" x-data="wirechatPreferences" x-cloak
+            <fieldset class="wc-settings-group grid min-w-0 gap-2 p-2" x-data="wirechatPreferences" data-saved="{{ __('wirechat::toasts.appearance_saved') }}" x-cloak
                 x-show="available" x-on:wc-appearance-changed.window="mode = $event.detail">
                 <legend class="sr-only">{{ $themeHeading }}</legend>
                 @foreach ($themeModes as $mode => $label)
@@ -57,7 +57,7 @@
                 <div class="flex items-center gap-3">
                     <span aria-hidden="true" class="text-xs font-medium text-zinc-600 dark:text-zinc-400">A</span>
                     <x-wirechat::input type="range" min="12" max="20" step="1" id="wc-chat-size-{{ $this->getId() }}"
-                        dusk="settings-text-size" x-bind:value="size" x-on:input="setSize($el.valueAsNumber)"
+                        dusk="settings-text-size" x-bind:value="size" x-on:input="setSize($el.valueAsNumber)" x-on:change="announceSaved()"
                         class="h-11 min-w-0 flex-1 cursor-pointer rounded-lg accent-primary-600 focus-visible:outline-2 focus-visible:outline-primary-500 dark:accent-primary-400" />
                     <span aria-hidden="true" class="text-[22px] font-medium text-zinc-600 dark:text-zinc-400">A</span>
                 </div>

@@ -40,7 +40,6 @@ return [
     ],
     'sections' => ['reach' => 'Kuka voi tavoittaa sinut', 'visibility' => 'Mitä muut näkevät'],
     'none' => 'Ei ketään',
-    'saved' => 'Tallennettu',
     'save_failed' => 'Tallennus epäonnistui. Yritä uudelleen.',
     'add_exception' => 'Lisää poikkeus',
     'always_allow' => 'Salli aina',

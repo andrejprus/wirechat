@@ -12,6 +12,8 @@ use Wirechat\Wirechat\Support\Mentions;
 /** Changing a sent message in the composer. The draft in `body` stays apart from the text in `editBody`. */
 trait EditsMessages
 {
+    use SendsToasts;
+
     /** The start of the text being changed, shown above the composer. */
     #[Locked]
     public ?string $editingPreview = null;
@@ -116,6 +118,7 @@ trait EditsMessages
         $this->syncLoadedMessage($message);
         $this->refreshConversationList();
         $this->broadcastMessageChange(new MessageUpdated($message, $this->panel()->getId()));
+        $this->notifyDone(__('wirechat::toasts.message_updated'));
     }
 
     private function resolveEditableMessage(string $id): Message

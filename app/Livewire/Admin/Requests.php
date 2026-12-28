@@ -13,12 +13,15 @@ use App\Moderation\ViewerZone;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Livewire\Component;
+use Wirechat\Wirechat\Livewire\Concerns\SendsToasts;
 
 /** Account deletion requests awaiting review and their outcomes. */
 class Requests extends Component
 {
     /** @use ListsRecords<AccountRequest> */
     use AuthorizesAdministrator, ListsRecords;
+
+    use SendsToasts;
 
     private const array STATUSES = ['new', 'done', 'rejected'];
 
@@ -28,6 +31,7 @@ class Requests extends Component
         abort_unless(in_array($status, ['done', 'rejected'], true), 422);
         $answered = AccountRequest::answerPending($administrator, [$this->recordId($id)], $status, $journal);
         abort_if($answered === 0, 404);
+        $this->notifyDone(__('account::usercard.done'));
     }
 
     protected function ability(): string

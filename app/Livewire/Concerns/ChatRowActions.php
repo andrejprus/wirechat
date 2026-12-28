@@ -19,6 +19,8 @@ use Wirechat\Wirechat\Support\Mute;
  */
 trait ChatRowActions
 {
+    use SendsToasts;
+
     /** @return array{actions: list<string>, lists: list<array{id: int, icon: string, name: string, depth: int, in: bool}>}|null */
     public function chatMenu(mixed $id): ?array
     {
@@ -40,6 +42,7 @@ trait ChatRowActions
         $lists = app(ContactLists::class);
         $lists->toggleChat($this->viewer(), $lists->find($this->viewer(), $list), $chat);
         $this->contactListsChanged();
+        $this->notifyDone(__('wirechat::toasts.chat_listed'));
     }
 
     private function viewer(): Model
@@ -69,6 +72,7 @@ trait ChatRowActions
     {
         $this->chatFor($id, 'read')->markAsRead();
         $this->refreshLoadedChats();
+        $this->notifyDone(__('wirechat::toasts.chat_read'));
     }
 
     public function markChatUnread(mixed $id): mixed
@@ -78,6 +82,8 @@ trait ChatRowActions
         $this->refreshLoadedChats();
 
         // The open chat would read itself again with the next message.
+        $this->notifyDone(__('wirechat::toasts.chat_unread'));
+
         return $this->leaveOpenChat($chat);
     }
 
@@ -86,11 +92,13 @@ trait ChatRowActions
         abort_unless(in_array($duration, Mute::DURATIONS, true), 422);
 
         $this->setMute($this->chatFor($id, 'mute'), $duration);
+        $this->notifyDone(__('wirechat::toasts.chat_muted'));
     }
 
     public function unmuteChat(mixed $id): void
     {
         $this->setMute($this->chatFor($id, 'unmute'), null);
+        $this->notifyDone(__('wirechat::toasts.chat_unmuted'));
     }
 
     private function setMute(Conversation $chat, ?string $duration): void
@@ -105,11 +113,13 @@ trait ChatRowActions
     public function archiveChat(mixed $id): void
     {
         $this->setArchived($this->chatFor($id, 'archive'), true);
+        $this->notifyDone(__('wirechat::toasts.chat_archived'));
     }
 
     public function unarchiveChat(mixed $id): void
     {
         $this->setArchived($this->chatFor($id, 'unarchive'), false);
+        $this->notifyDone(__('wirechat::toasts.chat_unarchived'));
     }
 
     private function setArchived(Conversation $chat, bool $archived): void
@@ -129,6 +139,7 @@ trait ChatRowActions
 
         app(AwaitingReply::class)->dismiss($participant);
         $this->refreshLoadedChats();
+        $this->notifyDone(__('wirechat::toasts.reply_dismissed'));
     }
 
     private function waitsForReply(Conversation $chat): bool
@@ -144,6 +155,8 @@ trait ChatRowActions
         $chat->clearFor($this->auth);
         $this->refreshLoadedChats();
 
+        $this->notifyDone(__('wirechat::toasts.chat_cleared'));
+
         return $this->leaveOpenChat($chat);
     }
 
@@ -153,6 +166,8 @@ trait ChatRowActions
         $chat->deleteFor($this->auth);
         $this->chatDeleted($chat->getKey());
 
+        $this->notifyDone(__('wirechat::toasts.chat_deleted'));
+
         return $this->leaveOpenChat($chat);
     }
 
@@ -161,6 +176,8 @@ trait ChatRowActions
         $chat = $this->chatFor($id, 'leave');
         $this->auth->exitConversation($chat);
         $this->chatDeleted($chat->getKey());
+
+        $this->notifyDone(__('wirechat::toasts.chat_left'));
 
         return $this->leaveOpenChat($chat);
     }

@@ -18,7 +18,7 @@
             <span class="wc-settings-symbol bg-violet-500"><x-wirechat::settings-icon name="appearance" /></span>
             <span class="min-w-0 flex-1">
                 {{ $themeHeading }}
-                <small x-data="wirechatPreferences" x-show="available" x-on:wc-appearance-changed.window="mode = $event.detail">
+                <small x-data="wirechatPreferences" data-saved="{{ __('wirechat::toasts.appearance_saved') }}" x-show="available" x-on:wc-appearance-changed.window="mode = $event.detail">
                     @foreach ($themeModes as $mode => $label)
                         <span x-show="mode === '{{ $mode }}'">{{ $label }}</span>
                     @endforeach

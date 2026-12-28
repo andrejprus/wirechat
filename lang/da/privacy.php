@@ -40,7 +40,6 @@ return [
     ],
     'sections' => ['reach' => 'Hvem kan nå dig', 'visibility' => 'Hvad andre ser'],
     'none' => 'Ingen',
-    'saved' => 'Gemt',
     'save_failed' => 'Kunne ikke gemme. Prøv igen.',
     'add_exception' => 'Tilføj undtagelse',
     'always_allow' => 'Tillad altid',

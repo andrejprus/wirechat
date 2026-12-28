@@ -10,6 +10,8 @@ use Wirechat\Wirechat\Services\ImportantMessages;
  */
 trait MarksImportantMessages
 {
+    use SendsToasts;
+
     public function markImportant(string $id): void
     {
         $this->setImportant($id, true);
@@ -33,5 +35,6 @@ trait MarksImportantMessages
 
         $marks = app(ImportantMessages::class);
         $important ? $marks->mark($participant, $message) : $marks->unmark($participant, $message);
+        $this->notifyDone(__($important ? 'wirechat::toasts.marked_important' : 'wirechat::toasts.unmarked_important'));
     }
 }

@@ -8,6 +8,7 @@ use Wirechat\Wirechat\Enums\AutoArchivePeriod;
 use Wirechat\Wirechat\Enums\UserSetting;
 use Wirechat\Wirechat\Enums\WaitingReplyDelay;
 use Wirechat\Wirechat\Facades\Wirechat;
+use Wirechat\Wirechat\Livewire\Concerns\SendsToasts;
 use Wirechat\Wirechat\Services\AutoArchive;
 use Wirechat\Wirechat\Services\WirechatSettingsManager;
 use Wirechat\Wirechat\Settings\UserSettings;
@@ -15,6 +16,8 @@ use Wirechat\Wirechat\Settings\UserSettings;
 /** How the chat list arranges itself: unanswered chats back on top, inactive ones into the archive. */
 class ChatList extends SettingsPage
 {
+    use SendsToasts;
+
     /** Most drafts one browser reports at once. */
     private const int DRAFTS = 500;
 
@@ -48,6 +51,7 @@ class ChatList extends SettingsPage
             UserSetting::WAITING_REPLY_AFTER->value => $delay->value,
         ]));
         $this->dispatch('refresh-chats');
+        $this->notifyDone(__('wirechat::toasts.reminder_saved'));
     }
 
     /**
@@ -65,6 +69,8 @@ class ChatList extends SettingsPage
         $this->showSettings(app(WirechatSettingsManager::class)->updateFor($owner, [
             UserSetting::AUTO_ARCHIVE_AFTER->value => $period->value,
         ]));
+
+        $this->notifyDone(__('wirechat::toasts.archiving_saved'));
 
         if ($period === AutoArchivePeriod::OFF) {
             return;

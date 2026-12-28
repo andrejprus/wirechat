@@ -44,6 +44,7 @@ use Illuminate\View\View;
 use Livewire\Attributes\Locked;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Livewire\Attributes\FlatInput;
+use Wirechat\Wirechat\Livewire\Concerns\SendsToasts;
 use Wirechat\Wirechat\Services\Statuses;
 use Wirechat\Wirechat\Support\MediaOptimizer;
 
@@ -51,12 +52,10 @@ use Wirechat\Wirechat\Support\MediaOptimizer;
 trait ShowsUserCard
 {
     use ConfirmsPassword;
+    use SendsToasts;
 
     #[Locked]
     public ?int $cardId = null;
-
-    #[Locked]
-    public bool $done = false;
 
     #[Locked]
     public bool $failed = false;
@@ -90,7 +89,6 @@ trait ShowsUserCard
 
         $user = User::query()->findOrFail($this->recordId($id));
         $this->cardId = (int) $user->getKey();
-        $this->done = false;
         $this->failed = false;
         $this->fill($this->cardFields($user));
         $this->photo = null;
@@ -195,7 +193,7 @@ trait ShowsUserCard
             rescue(static fn () => $user->sendEmailVerificationNotification());
         }
 
-        $this->done = true;
+        $this->notifyDone(__('account::usercard.done'));
     }
 
     /** Takes one entry out of the open form; saving the form makes it final. */
@@ -222,7 +220,7 @@ trait ShowsUserCard
             $journal->record($administrator, 'user_edited', $user, null, ['fields' => ['birth_date']]);
         });
         $this->birthDate = '';
-        $this->done = true;
+        $this->notifyDone(__('account::usercard.done'));
     }
 
     /** A new photo is cropped to the middle square, as the owner's own editor does. */
@@ -267,7 +265,7 @@ trait ShowsUserCard
             app(Statuses::class)->clear($user);
             $journal->record($administrator, 'status_removed', $user);
         });
-        $this->done = true;
+        $this->notifyDone(__('account::usercard.done'));
     }
 
     public function endSession(mixed $id, SessionRegistry $sessions, Journal $journal): void
@@ -309,7 +307,7 @@ trait ShowsUserCard
             }
         }
 
-        $this->done = true;
+        $this->notifyDone(__('account::usercard.done'));
     }
 
     private function endSessionsOf(?int $id, SessionRegistry $sessions, Journal $journal): void
@@ -319,7 +317,7 @@ trait ShowsUserCard
         $this->guardAccount($administrator, $user);
         $sessions->end($user, $id);
         $journal->record($administrator, 'sessions_ended', $user, null, ['all' => $id === null]);
-        $this->done = true;
+        $this->notifyDone(__('account::usercard.done'));
     }
 
     /** Only an ADMIN_EMAILS administrator changes the account of another staff member. */
@@ -338,7 +336,7 @@ trait ShowsUserCard
         }
 
         $journal->record($administrator, 'user_edited', $user, null, ['fields' => ['photo']]);
-        $this->done = true;
+        $this->notifyDone(__('account::usercard.done'));
     }
 
     /** For an owner who cannot receive the letter. */
@@ -358,7 +356,7 @@ trait ShowsUserCard
             $journal->record($administrator, 'user_verified', $user);
         }
 
-        $this->done = true;
+        $this->notifyDone(__('account::usercard.done'));
     }
 
     /** The password is never seen or set here: the owner gets the usual link. */
@@ -398,7 +396,9 @@ trait ShowsUserCard
             App::setLocale($own);
         }
 
-        $this->done = $sent;
+        if ($sent) {
+            $this->notifyDone(__('account::usercard.done'));
+        }
         $this->failed = ! $sent;
 
         if ($sent) {

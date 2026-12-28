@@ -27,6 +27,7 @@ use Livewire\Attributes\Locked;
 use Livewire\Component;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Livewire\Attributes\FlatInput;
+use Wirechat\Wirechat\Livewire\Concerns\SendsToasts;
 use Wirechat\Wirechat\Support\Like;
 
 /** The queue of reports. Only what a reporter attached is shown of any message. */
@@ -34,6 +35,8 @@ class Reports extends Component
 {
     /** @use ListsRecords<Model> */
     use AuthorizesAdministrator, ListsRecords;
+
+    use SendsToasts;
 
     private const array SORTS = ['priority', 'due', 'newest', 'oldest'];
 
@@ -127,7 +130,7 @@ class Reports extends Component
         }
 
         $this->show($report->id);
-        session()->flash('report-saved', true);
+        $this->notifyDone(__('account::usercard.done'));
     }
 
     /** Fills the decision and the answers with a saved template. */

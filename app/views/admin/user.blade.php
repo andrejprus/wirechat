@@ -18,10 +18,6 @@
             </x-slot:actions>
         </x-wirechat::subject-header>
 
-        @if ($this->done)
-            <x-wirechat::notice>{{ __('account::usercard.done') }}</x-wirechat::notice>
-        @endif
-
         @if ($this->failed)
             <x-wirechat::field-error>{{ __('account::usercard.not_sent') }}</x-wirechat::field-error>
         @endif

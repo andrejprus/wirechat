@@ -1,7 +1,4 @@
 <div class="flex flex-col gap-3">
-    @if ($outcome !== null)
-        <x-wirechat::notice icon="info">{{ __('account::extras.'.$outcome) }}</x-wirechat::notice>
-    @endif
     @if ($undoEntry !== null)
         <form wire:submit="undo">
             <x-wirechat::card :title="__('account::extras.undo').': '.$undoLabel" icon="reply">

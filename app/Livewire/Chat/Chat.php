@@ -53,6 +53,7 @@ use Wirechat\Wirechat\Livewire\Concerns\ReceivesLiveUpdates;
 use Wirechat\Wirechat\Livewire\Concerns\RechecksOpenChat;
 use Wirechat\Wirechat\Livewire\Concerns\SendsMessages;
 use Wirechat\Wirechat\Livewire\Concerns\SendsRecordings;
+use Wirechat\Wirechat\Livewire\Concerns\SendsToasts;
 use Wirechat\Wirechat\Livewire\Concerns\ShowsReadTimes;
 use Wirechat\Wirechat\Livewire\Concerns\Widget;
 use Wirechat\Wirechat\Models\Attachment;
@@ -107,6 +108,7 @@ class Chat extends Component
     use RechecksOpenChat;
     use SendsMessages;
     use SendsRecordings;
+    use SendsToasts;
     use ShowsReadTimes;
     use Widget;
     use WithFileUploads;
@@ -444,6 +446,7 @@ class Chat extends Component
                 Chats::class => ['chat-deleted',  [$this->conversation->id]],
             ]
         );
+        $this->notifyDone(__('wirechat::toasts.chat_deleted'));
     }
 
     public function muteConversation(mixed $duration): void
@@ -451,11 +454,13 @@ class Chat extends Component
         abort_unless(in_array($duration, Mute::DURATIONS, true), 422);
 
         $this->setMute($duration);
+        $this->notifyDone(__('wirechat::toasts.chat_muted'));
     }
 
     public function unmuteConversation(): void
     {
         $this->setMute(null);
+        $this->notifyDone(__('wirechat::toasts.chat_unmuted'));
     }
 
     private function setMute(?string $duration): void
@@ -494,6 +499,7 @@ class Chat extends Component
                 Chats::class => 'refresh',
             ]
         );
+        $this->notifyDone(__('wirechat::toasts.chat_cleared'));
     }
 
     public function messages(): array
@@ -528,6 +534,8 @@ class Chat extends Component
 
         // delete conversation
         $auth->exitConversation($this->conversation);
+
+        $this->notifyDone(__('wirechat::toasts.chat_left'));
 
         return $this->handleComponentTermination(
             redirectRoute: $this->panel()->chatsUrl(),
@@ -649,6 +657,7 @@ class Chat extends Component
         $this->authorizeDeletion($message, false, $this->authParticipant);
 
         $this->deleteAuthorized(collect([$message]), false);
+        $this->notifyDone(__('wirechat::toasts.message_deleted'));
     }
 
     public function deleteForEveryone(string $id): void
@@ -657,6 +666,7 @@ class Chat extends Component
         $this->authorizeDeletion($message, true, $this->conversation->participant($this->auth));
 
         $this->deleteAuthorized(collect([$message]), true);
+        $this->notifyDone(__('wirechat::toasts.message_deleted'));
     }
 
     /** Deletes the messages picked in the history: every one of them may be deleted, or none is. */
@@ -678,6 +688,7 @@ class Chat extends Component
         $messages->each(fn (Message $message) => $this->authorizeDeletion($message, $forEveryone, $participant));
 
         $this->deleteAuthorized($messages, $forEveryone);
+        $this->notifyDone(__($messages->count() > 1 ? 'wirechat::toasts.messages_deleted' : 'wirechat::toasts.message_deleted'));
     }
 
     /**

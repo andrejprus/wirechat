@@ -11,6 +11,7 @@ use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
 use Wirechat\Wirechat\Livewire\Concerns\ModalComponent;
 use Wirechat\Wirechat\Livewire\Concerns\ReauthorizesDialog;
 use Wirechat\Wirechat\Livewire\Concerns\ReceivesLiveUpdates;
+use Wirechat\Wirechat\Livewire\Concerns\SendsToasts;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Participant;
 use Wirechat\Wirechat\Panel;
@@ -22,6 +23,7 @@ class Permissions extends ModalComponent
     use HasPanel;
     use ReauthorizesDialog;
     use ReceivesLiveUpdates;
+    use SendsToasts;
     use WithFileUploads;
 
     #[Locked]
@@ -100,6 +102,7 @@ class Permissions extends ModalComponent
         }
 
         $this->dispatch('refreshGroupInvites');
+        $this->notifyDone(__('wirechat::toasts.permissions_saved'));
     }
 
     public function mount()

@@ -1,4 +1,4 @@
-<x-wirechat::settings-page x-data="wirechatPrivacy" x-on:keydown.escape="closeLayer($event)"
+<x-wirechat::settings-page x-data="wirechatPrivacy" data-failed="{{ __('wirechat::privacy.save_failed') }}" x-on:keydown.escape="closeLayer($event)"
     x-on:wc-setting-focus="reveal($event)" :title="__('wirechat::chats.settings.security_privacy.heading')"
     :title-id="'wc-title-'.$this->getId()" heading-dusk="settings-security-privacy-heading">
 
@@ -124,12 +124,4 @@
         @endisset
     </div>
 
-    <div role="status" data-wc-notice class="shrink-0 px-4 text-center text-[13px] font-semibold">
-        <p x-show="notice === 'saved'" style="display: none;" class="py-2 text-emerald-700 dark:text-emerald-400" wire:ignore.self>
-            {{ __('wirechat::privacy.saved') }}
-        </p>
-        <x-wirechat::field-error x-show="notice === 'failed'" style="display: none;" class="py-2" wire:ignore.self>
-            {{ __('wirechat::privacy.save_failed') }}
-        </x-wirechat::field-error>
-    </div>
 </x-wirechat::settings-page>

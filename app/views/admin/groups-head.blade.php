@@ -1,6 +1,3 @@
-@if ($this->deleted)
-    <x-wirechat::notice icon="trash">{{ __('account::groups.removal.done') }}</x-wirechat::notice>
-@endif
 
 @if ($canCreate)
     <x-wirechat::disclosure :title="__('account::groups.manage.create')" icon="plus" wire:key="create-group">

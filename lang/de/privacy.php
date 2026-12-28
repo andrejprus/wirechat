@@ -40,7 +40,6 @@ return [
     ],
     'sections' => ['reach' => 'Wer dich erreichen kann', 'visibility' => 'Was andere sehen'],
     'none' => 'Keine',
-    'saved' => 'Gespeichert',
     'save_failed' => 'Speichern fehlgeschlagen. Versuche es erneut.',
     'add_exception' => 'Ausnahme hinzufügen',
     'always_allow' => 'Immer erlauben',

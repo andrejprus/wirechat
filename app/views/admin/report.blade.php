@@ -6,9 +6,6 @@
                 <x-wirechat::button size="sm" variant="subtle" icon="previous" wire:click="back" wire:loading.attr="disabled">{{ __('account::reports.back') }}</x-wirechat::button>
             </x-slot:back>
         </x-wirechat::subject-header>
-        @if (session('report-saved'))
-            <x-wirechat::notice>{{ __('account::usercard.done') }}</x-wirechat::notice>
-        @endif
 
         @if ($busy)
             @include('app::admin.busy')

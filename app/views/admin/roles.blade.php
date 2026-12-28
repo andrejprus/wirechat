@@ -1,6 +1,3 @@
-@if ($this->saved)
-    <x-wirechat::notice>{{ __('account::usercard.done') }}</x-wirechat::notice>
-@endif
 
 <x-wirechat::card>
     <div class="max-w-sm">@include('app::admin.field', ['name' => 'password', 'label' => __('account::roles.password'), 'long' => false, 'inputType' => 'password'])</div>

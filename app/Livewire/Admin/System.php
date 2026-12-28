@@ -20,11 +20,13 @@ use Livewire\Attributes\Locked;
 use Livewire\Component;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Livewire\Attributes\FlatInput;
+use Wirechat\Wirechat\Livewire\Concerns\SendsToasts;
 
 /** Space taken, cleanup, failed jobs and the services. */
 class System extends Component
 {
     use AuthorizesAdministrator, ConfirmsPassword, HoldsPassword;
+    use SendsToasts;
 
     #[FlatInput]
     public string $days = '365';
@@ -50,9 +52,6 @@ class System extends Component
     #[Locked]
     public array $missingFiles = [];
 
-    #[Locked]
-    public string $notice = '';
-
     public function updated(string $property): void
     {
         if (in_array($property, ['days', 'kind'], true)) {
@@ -77,7 +76,7 @@ class System extends Component
         $count = $report->clean((int) $this->days, $this->kind);
         $journal->record($administrator, 'storage_cleared', null, null, ['kind' => $this->kind, 'older_than_days' => (int) $this->days, 'files' => $count]);
         $this->preview = null;
-        $this->notice = 'cleaned';
+        $this->notifyDone(__('account::usercard.done'));
     }
 
     public function findOrphans(SystemReport $report): void
@@ -98,7 +97,7 @@ class System extends Component
 
         if (DB::table('jobs')->where('id', $this->recordId($id))->whereNull('reserved_at')->delete() > 0) {
             $journal->record($administrator, 'job_deleted', null, null, ['job' => (int) $id]);
-            $this->notice = 'cleaned';
+            $this->notifyDone(__('account::usercard.done'));
         }
     }
 
@@ -114,7 +113,7 @@ class System extends Component
         $journal->record($administrator, 'storage_cleared', null, null, ['lost_files' => count($orphans)]);
         $this->orphanCount = null;
         $this->orphanFiles = [];
-        $this->notice = 'cleaned';
+        $this->notifyDone(__('account::usercard.done'));
     }
 
     /** Either right opens the page; each part asks for its own. */

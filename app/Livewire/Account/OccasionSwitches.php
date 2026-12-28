@@ -9,10 +9,13 @@ use App\Services\Account\Occasions;
 use Illuminate\View\View;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
+use Wirechat\Wirechat\Livewire\Concerns\SendsToasts;
 
 /** The switches of the reminders, on the two settings screens they belong to. */
 class OccasionSwitches extends Component
 {
+    use SendsToasts;
+
     /** Which screen: "privacy" or "notifications". */
     #[Locked]
     public string $screen = 'privacy';
@@ -24,6 +27,7 @@ class OccasionSwitches extends Component
         $occasions = app(Occasions::class);
         $occasions->set($this->account(), $setting, ! $occasions->settings($this->account())[$setting]);
         $this->dispatch('wc-occasions-changed');
+        $this->notifyDone(__('wirechat::toasts.saved'));
     }
 
     public function render(): View

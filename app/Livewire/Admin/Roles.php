@@ -24,12 +24,15 @@ use Illuminate\View\View;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
 use Wirechat\Wirechat\Livewire\Attributes\FlatInput;
+use Wirechat\Wirechat\Livewire\Concerns\SendsToasts;
 
 /** Who may do what in the administration. */
 class Roles extends Component
 {
     /** @use ListsRecords<Role> */
     use AuthorizesAdministrator, ConfirmsPassword, HoldsPassword, ListsRecords;
+
+    use SendsToasts;
 
     /** The role being edited; 0 is a new one. */
     #[Locked]
@@ -47,16 +50,12 @@ class Roles extends Component
     #[FlatInput]
     public array $rights = [];
 
-    #[Locked]
-    public bool $saved = false;
-
     public function edit(mixed $id): void
     {
         $this->administrator();
         $id = $id === 0 ? 0 : $this->recordId($id);
         $role = $id === 0 ? null : Role::query()->findOrFail($id);
         $this->editingId = $id;
-        $this->saved = false;
         $this->form = [
             'name' => (string) $role?->label(),
             'description' => (string) $role?->description,
@@ -96,7 +95,7 @@ class Roles extends Component
         });
 
         $this->editingId = null;
-        $this->saved = true;
+        $this->notifyDone(__('account::usercard.done'));
     }
 
     public function removeRole(mixed $id, Journal $journal): void
@@ -147,7 +146,7 @@ class Roles extends Component
         });
 
         $this->assign = [];
-        $this->saved = true;
+        $this->notifyDone(__('account::usercard.done'));
     }
 
     public function revoke(mixed $id, Journal $journal): void

@@ -23,6 +23,8 @@ use Wirechat\Wirechat\Support\MessageDelivery;
  */
 trait PinsMessages
 {
+    use SendsToasts;
+
     /** Which pin the bar shows: each press on it moves to an older one. */
     #[Locked]
     public int $pinIndex = 0;
@@ -119,6 +121,7 @@ trait PinsMessages
                 $this->sendPinnedLine($participant, $message);
             }
         }
+        $this->notifyDone(__('wirechat::toasts.message_pinned'));
     }
 
     public function unpinMessage(string $id): void
@@ -146,6 +149,7 @@ trait PinsMessages
             unset($this->pinState, $this->pinnedMessages);
             $this->pinIndex = 0;
             $this->announcePins();
+            $this->notifyDone(__($messages === null ? 'wirechat::toasts.messages_unpinned' : 'wirechat::toasts.message_unpinned'));
         }
     }
 

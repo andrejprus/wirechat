@@ -41,7 +41,7 @@
             <div data-wc-content class="relative mx-auto flex w-full max-w-[100rem] flex-col gap-4 px-3 py-4 @2xl:px-6 @2xl:py-6">
                 <h1 class="text-2xl font-semibold tracking-tight wrap-anywhere">{{ $heading }}</h1>
 
-                <x-wirechat::toast />
+                <x-wirechat::failure-notice page />
 
                 <div class="min-w-0">
                     @livewire($component, $arguments)

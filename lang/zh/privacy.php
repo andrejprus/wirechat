@@ -40,7 +40,6 @@ return [
     ],
     'sections' => ['reach' => '谁可以联系你', 'visibility' => '其他人能看到什么'],
     'none' => '无',
-    'saved' => '已保存',
     'save_failed' => '保存失败，请重试。',
     'add_exception' => '添加例外',
     'always_allow' => '总是允许',

@@ -18,6 +18,7 @@ use Illuminate\View\View;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
 use Wirechat\Wirechat\Facades\Wirechat;
+use Wirechat\Wirechat\Livewire\Concerns\SendsToasts;
 use Wirechat\Wirechat\Support\Like;
 
 /** What waits in the bin. */
@@ -25,6 +26,8 @@ class Bin extends Component
 {
     /** @use ListsRecords<Removal> */
     use AuthorizesAdministrator, ConfirmsAction, ListsRecords;
+
+    use SendsToasts;
 
     /** The entry about to be purged, waiting for its confirmation. */
     #[Locked]
@@ -35,6 +38,7 @@ class Bin extends Component
         $removal = Removal::query()->scopes(['open'])->findOrFail($this->recordId($id));
         $administrator = $this->administrator($this->rightFor($removal));
         $removal->kind === 'group' ? $groups->restore($administrator, $removal) : $accounts->restore($administrator, $removal);
+        $this->notifyDone(__('account::usercard.done'));
     }
 
     public function askPurge(mixed $id): void
@@ -65,6 +69,7 @@ class Bin extends Component
 
         $this->purgingId = null;
         $this->resetConfirmation();
+        $this->notifyDone(__('account::usercard.done'));
     }
 
     private function rightFor(Removal $removal): string

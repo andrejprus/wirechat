@@ -1,8 +1,5 @@
 <div class="flex min-w-0 flex-col gap-4 text-sm wrap-anywhere">
     @include('app::admin.loading', ['except' => 'look, findOrphans'])
-    @if ($this->notice)
-        <x-wirechat::notice>{{ __('account::usercard.done') }}</x-wirechat::notice>
-    @endif
 
     @if ($canStorage)
         <x-wirechat::card :title="__('account::system.space')" icon="database">

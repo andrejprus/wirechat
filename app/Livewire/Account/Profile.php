@@ -19,12 +19,15 @@ use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 use Throwable;
 use Wirechat\Wirechat\Livewire\Attributes\FlatInput;
 use Wirechat\Wirechat\Livewire\Chats\Settings\SettingsPage;
+use Wirechat\Wirechat\Livewire\Concerns\SendsToasts;
 use Wirechat\Wirechat\Queries\PresenceAudience;
 use Wirechat\Wirechat\Services\Statuses;
 use Wirechat\Wirechat\Support\Enums\ToastType;
 
 class Profile extends SettingsPage
 {
+    use SendsToasts;
+
     // Let validation handle malformed Livewire input before it reaches the model.
     #[FlatInput]
     public mixed $name = '';
@@ -101,6 +104,7 @@ class Profile extends SettingsPage
         }
 
         $this->dispatch('wc-profile-updated');
+        $this->notifyDone(__('wirechat::toasts.saved'));
         $this->closeChatListDrawer();
         // A successful save destroys this editor. Errors still render in place.
         $this->skipRender();

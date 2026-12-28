@@ -8,11 +8,14 @@ use Wirechat\Wirechat\Enums\NotificationContent;
 use Wirechat\Wirechat\Enums\NotificationSetting;
 use Wirechat\Wirechat\Enums\UserSetting;
 use Wirechat\Wirechat\Facades\Wirechat;
+use Wirechat\Wirechat\Livewire\Concerns\SendsToasts;
 use Wirechat\Wirechat\Services\WirechatSettingsManager;
 use Wirechat\Wirechat\Settings\UserSettings;
 
 class Notifications extends SettingsPage
 {
+    use SendsToasts;
+
     #[Locked]
     public bool $enabled = true;
 
@@ -80,6 +83,7 @@ class Notifications extends SettingsPage
             $values[UserSetting::NOTIFICATION_CONTENT->value] = ($this->previews ? NotificationContent::NAME : NotificationContent::NAME_AND_TEXT)->value;
         }
         $this->showSettings(app(WirechatSettingsManager::class)->updateFor($owner, $values));
+        $this->notifyDone(__('wirechat::toasts.notifications_saved'));
     }
 
     public function setNotificationContent(mixed $content): void
@@ -100,6 +104,7 @@ class Notifications extends SettingsPage
             UserSetting::NOTIFICATION_CONTENT->value => $content->value,
             UserSetting::NOTIFICATION_PREVIEWS->value => $content->showsText(),
         ]));
+        $this->notifyDone(__('wirechat::toasts.notifications_saved'));
     }
 
     protected function settingsOwner(): Model

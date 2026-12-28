@@ -34,6 +34,7 @@ use Livewire\Attributes\Locked;
 use Wirechat\Wirechat\Enums\ParticipantRole;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Livewire\Attributes\FlatInput;
+use Wirechat\Wirechat\Livewire\Concerns\SendsToasts;
 use Wirechat\Wirechat\Models\Group;
 use Wirechat\Wirechat\Models\Participant;
 use Wirechat\Wirechat\Services\AgeRestrictions;
@@ -44,6 +45,8 @@ use Wirechat\Wirechat\Support\Like;
 /** The card of one group: its fields, members, invitations, requests, statistics and actions. */
 trait ManagesGroup
 {
+    use SendsToasts;
+
     private const array TABS = ['overview', 'members', 'invites', 'requests', 'statistics'];
 
     /** The group whose card is open. */
@@ -52,9 +55,6 @@ trait ManagesGroup
 
     #[FlatInput]
     public string $tab = 'overview';
-
-    #[Locked]
-    public bool $deleted = false;
 
     /** The group about to be removed, waiting for its confirmation. */
     #[Locked]
@@ -98,9 +98,6 @@ trait ManagesGroup
     #[FlatInput]
     public string $rejectReason = '';
 
-    #[Locked]
-    public bool $saved = false;
-
     public function show(mixed $id): void
     {
         $this->administrator();
@@ -108,7 +105,6 @@ trait ManagesGroup
         $group = $this->group($this->recordId($id));
         $this->groupId = (int) $group->getKey();
         $this->tab = 'overview';
-        $this->deleted = false;
         $this->resetListState();
         $this->fillForm($group);
     }
@@ -128,7 +124,6 @@ trait ManagesGroup
         abort_unless(in_array($tab, self::TABS, true), 422);
 
         $this->tab = $tab;
-        $this->saved = false;
         $this->resetListState();
         $this->resetValidation();
     }
@@ -187,7 +182,7 @@ trait ManagesGroup
             $this->cover,
         );
         $this->cover = null;
-        $this->saved = true;
+        $this->notifyDone(__('account::usercard.done'));
         $this->fillForm($group->refresh());
     }
 
@@ -238,7 +233,7 @@ trait ManagesGroup
         $this->validate(['message' => ['required', 'string', 'max:2000']]);
         $groups->tell($administrator, $this->openGroup(), $event, trim($this->message));
         $this->message = '';
-        $this->saved = true;
+        $this->notifyDone(__('account::usercard.done'));
     }
 
     public function merge(GroupManagement $groups, GroupRemoval $removal): void
@@ -289,7 +284,7 @@ trait ManagesGroup
         $groups->clear($administrator, $group, Carbon::parse($this->clearFrom, $zone)->startOfDay()->utc(), Carbon::parse($this->clearTo, $zone)->endOfDay()->utc(), $reason, $comment);
         $this->reset('clearFrom', 'clearTo');
         $this->resetConfirmation();
-        $this->saved = true;
+        $this->notifyDone(__('account::usercard.done'));
     }
 
     public function revokeInvite(mixed $id): void
@@ -330,7 +325,6 @@ trait ManagesGroup
     {
         $this->administrator('groups.remove');
         $this->removingId = (int) $this->group($this->recordId($id))->getKey();
-        $this->deleted = false;
         $this->confirmName = '';
         $this->notifyMembers = false;
         $this->resetConfirmation();
@@ -354,7 +348,7 @@ trait ManagesGroup
 
         $this->removingId = null;
         $this->groupId = null;
-        $this->deleted = true;
+        $this->notifyDone(__('account::groups.removal.done'));
         $this->resetConfirmation();
     }
 

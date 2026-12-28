@@ -40,7 +40,6 @@ return [
     ],
     'sections' => ['reach' => 'Who can reach you', 'visibility' => 'What others see'],
     'none' => 'None',
-    'saved' => 'Saved',
     'save_failed' => 'Couldn’t save. Try again.',
     'add_exception' => 'Add exception',
     'always_allow' => 'Always allow',

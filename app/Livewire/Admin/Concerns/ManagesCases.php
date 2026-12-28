@@ -23,6 +23,7 @@ use Illuminate\View\View;
 use Livewire\Attributes\Locked;
 use Livewire\WithFileUploads;
 use Wirechat\Wirechat\Livewire\Attributes\FlatInput;
+use Wirechat\Wirechat\Livewire\Concerns\SendsToasts;
 use Wirechat\Wirechat\Models\Group;
 use Wirechat\Wirechat\Support\MediaOptimizer;
 
@@ -30,6 +31,7 @@ use Wirechat\Wirechat\Support\MediaOptimizer;
 trait ManagesCases
 {
     use ConfirmsPassword, HoldsPassword, WithFileUploads;
+    use SendsToasts;
 
     private const array DURATIONS = ['1h' => 1, '1d' => 24, '3d' => 72, '7d' => 168, '30d' => 720, '90d' => 2160, '1y' => 8760, 'date' => null];
 
@@ -262,6 +264,7 @@ trait ManagesCases
         rescue(static fn () => $file?->delete(), report: false);
 
         $this->resetForm();
+        $this->notifyDone(__('account::usercard.done'));
     }
 
     public function lift(Restrictions $restrictions, mixed $case): void
@@ -275,6 +278,7 @@ trait ManagesCases
         $this->confirmPassword($administrator, $this->password, 'password', 'user_unblocked');
         $restrictions->lift($administrator, $subject, (int) $this->recordId($case), trim($this->liftReason));
         $this->resetForm();
+        $this->notifyDone(__('account::usercard.done'));
     }
 
     /** @return list<array{kind: string, value: string}> */

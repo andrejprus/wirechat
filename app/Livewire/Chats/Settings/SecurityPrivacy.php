@@ -9,6 +9,7 @@ use Wirechat\Wirechat\Enums\PrivacySetting;
 use Wirechat\Wirechat\Enums\UserSetting;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Livewire\Attributes\FlatInput;
+use Wirechat\Wirechat\Livewire\Concerns\SendsToasts;
 use Wirechat\Wirechat\Services\Presence;
 use Wirechat\Wirechat\Services\Privacy;
 use Wirechat\Wirechat\Services\WirechatSettingsManager;
@@ -18,6 +19,8 @@ use Wirechat\Wirechat\View\Composers\ComponentViewData;
 
 class SecurityPrivacy extends SettingsPage
 {
+    use SendsToasts;
+
     #[Locked]
     public bool $groupsCanAddMe = true;
 
@@ -71,6 +74,7 @@ class SecurityPrivacy extends SettingsPage
         app(Presence::class)->setVisibility($this->settingsOwner(), $choice);
         $this->lastSeenVisibility = $choice->value;
         $this->dispatch('wirechat-presence-refresh');
+        $this->notifyDone(__('wirechat::toasts.privacy_saved'));
     }
 
     /** "Always share with" (true) or "Never share with" one of the people found. */
@@ -85,6 +89,7 @@ class SecurityPrivacy extends SettingsPage
         app(Presence::class)->setException($this->settingsOwner(), $peer, $allowed);
         $this->lastSeenSearch = '';
         $this->dispatch('wirechat-presence-refresh');
+        $this->notifyDone(__('wirechat::toasts.privacy_saved'));
     }
 
     public function removeLastSeenException(mixed $exception): void
@@ -93,6 +98,7 @@ class SecurityPrivacy extends SettingsPage
 
         app(Presence::class)->removeException($this->settingsOwner(), (int) $exception);
         $this->dispatch('wirechat-presence-refresh');
+        $this->notifyDone(__('wirechat::toasts.privacy_saved'));
     }
 
     public function setPrivacyAudience(mixed $setting, mixed $audience): void
@@ -106,6 +112,7 @@ class SecurityPrivacy extends SettingsPage
 
         app(Privacy::class)->setAudience($this->settingsOwner(), $setting, $audience);
         $this->showSettings(Wirechat::settings($this->settingsOwner()));
+        $this->notifyDone(__('wirechat::toasts.privacy_saved'));
     }
 
     public function openPrivacyList(mixed $list): void
@@ -132,6 +139,7 @@ class SecurityPrivacy extends SettingsPage
         $this->privacySearch = '';
         // A block hides online and last seen.
         $this->dispatch('wirechat-presence-refresh');
+        $this->notifyDone(__('wirechat::toasts.privacy_saved'));
     }
 
     public function removePrivacyException(mixed $exception): void
@@ -141,6 +149,7 @@ class SecurityPrivacy extends SettingsPage
 
         app(Privacy::class)->removeException($this->settingsOwner(), (int) $exception);
         $this->dispatch('wirechat-presence-refresh');
+        $this->notifyDone(__('wirechat::toasts.privacy_saved'));
     }
 
     private function showSettings(UserSettings $settings): void
@@ -155,6 +164,7 @@ class SecurityPrivacy extends SettingsPage
         $this->showSettings(app(WirechatSettingsManager::class)->updateFor($this->settingsOwner(), [
             UserSetting::GROUPS_CAN_ADD_ME->value => ! $this->groupsCanAddMe,
         ]));
+        $this->notifyDone(__('wirechat::toasts.privacy_saved'));
     }
 
     public function toggleReadReceipts(): void
@@ -162,6 +172,7 @@ class SecurityPrivacy extends SettingsPage
         $this->showSettings(app(WirechatSettingsManager::class)->updateFor($this->settingsOwner(), [
             UserSetting::READ_RECEIPTS->value => ! $this->readReceipts,
         ]));
+        $this->notifyDone(__('wirechat::toasts.privacy_saved'));
     }
 
     public function toggleTypingIndicator(): void
@@ -172,6 +183,7 @@ class SecurityPrivacy extends SettingsPage
             UserSetting::TYPING_INDICATOR->value => ! $this->typingIndicator,
         ]));
         $this->dispatch('wirechat-presence-refresh');
+        $this->notifyDone(__('wirechat::toasts.privacy_saved'));
     }
 
     /** Whether the panel tells others what a member is typing at all. */

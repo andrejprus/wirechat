@@ -127,6 +127,7 @@ use Wirechat\Wirechat\View\Composers\RecordingPlayer;
 use Wirechat\Wirechat\View\Composers\ReplyPreview;
 use Wirechat\Wirechat\View\Composers\SelectGlyphs;
 use Wirechat\Wirechat\View\Composers\SharedMediaData;
+use Wirechat\Wirechat\View\Composers\Toast;
 use Wirechat\Wirechat\View\Composers\UploadEdit;
 use Wirechat\Wirechat\View\Composers\UserStatus;
 use Wirechat\Wirechat\View\Composers\VideoPlayer;
@@ -468,6 +469,7 @@ class WirechatServiceProvider extends ServiceProvider
             'components.icon' => Icon::class,
             'components.recording-player' => RecordingPlayer::class,
             'components.select' => SelectGlyphs::class,
+            'components.toast' => Toast::class,
             'components.user-status' => UserStatus::class,
             'components.video' => VideoPlayer::class,
             'layouts.app' => AppLayout::class,

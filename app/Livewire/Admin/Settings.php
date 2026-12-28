@@ -19,19 +19,21 @@ use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
-use Livewire\Attributes\Locked;
 use Livewire\Component;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 use Livewire\WithFileUploads;
 use Symfony\Component\HttpFoundation\IpUtils;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Livewire\Attributes\FlatInput;
+use Wirechat\Wirechat\Livewire\Concerns\SendsToasts;
+use Wirechat\Wirechat\Support\Enums\ToastType;
 use Wirechat\Wirechat\Support\MediaOptimizer;
 
 /** The application's settings: current and standard value, who changed what, and back to standard. */
 class Settings extends Component
 {
     use AuthorizesAdministrator, ConfirmsPassword, HoldsPassword, WithFileUploads;
+    use SendsToasts;
 
     /** The picture of each group in the menu of the page. */
     private const array GROUP_ICONS = [
@@ -50,9 +52,6 @@ class Settings extends Component
     /** @var array<mixed> uploaded pictures, by field */
     public array $uploads = [];
 
-    #[Locked]
-    public string $notice = '';
-
     public function mount(): void
     {
         $this->fill_form();
@@ -63,7 +62,6 @@ class Settings extends Component
         $this->administrator();
         abort_unless(in_array($group, $this->groups(), true), 422);
         $this->group = $group;
-        $this->notice = '';
         $this->resetValidation();
         $this->fill_form();
     }
@@ -133,7 +131,7 @@ class Settings extends Component
         }
 
         $this->uploads = [];
-        $this->notice = 'saved';
+        $this->notifyDone(__('account::settings.notices.saved'));
         $this->fill_form();
     }
 
@@ -149,7 +147,7 @@ class Settings extends Component
         $before = $store->get($key);
         $store->forget($key);
         $journal->record($administrator, 'setting_reset', null, [$key => $before]);
-        $this->notice = 'saved';
+        $this->notifyDone(__('account::settings.notices.saved'));
         $this->fill_form();
     }
 
@@ -162,7 +160,7 @@ class Settings extends Component
 
             return true;
         }, false);
-        $this->notice = $sent ? 'mail_sent' : 'mail_failed';
+        $this->notifyDone(__($sent ? 'account::settings.notices.mail_sent' : 'account::settings.notices.mail_failed'), type: $sent ? ToastType::Success : ToastType::Error);
     }
 
     protected function ability(): string

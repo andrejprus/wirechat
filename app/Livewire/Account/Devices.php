@@ -23,11 +23,14 @@ use Illuminate\View\View;
 use Livewire\Attributes\Locked;
 use Wirechat\Wirechat\Livewire\Attributes\FlatInput;
 use Wirechat\Wirechat\Livewire\Chats\Settings\SettingsPage;
+use Wirechat\Wirechat\Livewire\Concerns\SendsToasts;
 use Wirechat\Wirechat\Support\Enums\ToastType;
 
 /** The account's own signed-in devices, and its password. */
 class Devices extends SettingsPage
 {
+    use SendsToasts;
+
     /** The device whose name is being edited. */
     #[Locked]
     public ?int $editing = null;
@@ -80,6 +83,7 @@ class Devices extends SettingsPage
 
         $this->editing = null;
         $this->name = '';
+        $this->notifyDone(__('wirechat::toasts.device_renamed'));
     }
 
     public function end(mixed $id): void

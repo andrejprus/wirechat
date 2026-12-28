@@ -18,12 +18,15 @@ use Illuminate\View\View;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
 use Wirechat\Wirechat\Livewire\Attributes\FlatInput;
+use Wirechat\Wirechat\Livewire\Concerns\SendsToasts;
 
 /** The catalogue of reasons. It is not a table, so the list reads the codes itself. */
 class Reasons extends Component
 {
     /** @use ListsRecords<ReasonEntry> */
     use AuthorizesAdministrator, ListsRecords;
+
+    use SendsToasts;
 
     private const array TYPES = ['warning', 'temporary', 'partial', 'read_only', 'permanent'];
 
@@ -125,6 +128,7 @@ class Reasons extends Component
             $journal->record($administrator, 'reason_saved', null, null, ['code' => $code, 'enabled' => $row['enabled']]);
         });
         $this->editing = null;
+        $this->notifyDone(__('account::usercard.done'));
     }
 
     /** Back to the built-in values; an added reason that was never used goes. */
@@ -148,6 +152,7 @@ class Reasons extends Component
             $journal->record($administrator, 'reason_reset', null, null, ['code' => $code]);
         });
         $this->editing = null;
+        $this->notifyDone(__('account::usercard.done'));
     }
 
     protected function ability(): string

@@ -13,6 +13,8 @@ use Wirechat\Wirechat\Facades\Wirechat;
  */
 trait ExtendsReactions
 {
+    use SendsToasts;
+
     /** Stored beside the typed settings, which keeps keys it does not know. */
     private const QUICK_REACTION = 'quick_reaction';
 
@@ -48,6 +50,7 @@ trait ExtendsReactions
         $settings->save();
         $person->unsetRelation('wirechatSettings');
         unset($this->quickReaction);
+        $this->notifyDone(__('wirechat::toasts.reaction_saved'));
     }
 
     /**
