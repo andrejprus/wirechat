@@ -86,6 +86,7 @@ class AttachmentController extends Controller
             $response = response()->file($path, $headers);
             $response->setContentDisposition($disposition, $name, str_replace(['%', '/', '\\'], '_', Str::ascii($name)));
             $response->setPrivate();
+            $response->headers->set('Cache-Control', $headers['Cache-Control']);
 
             return $response;
         }

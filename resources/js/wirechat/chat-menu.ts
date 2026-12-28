@@ -1,4 +1,5 @@
 import { focusInPlace, containingWidget } from './dom';
+import { widgetOwner } from './actions';
 import { component, type Id } from './alpine';
 import { positionMessageMenu } from './message-menu';
 import { openPopup } from './popups';

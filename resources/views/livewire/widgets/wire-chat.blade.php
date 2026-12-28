@@ -55,7 +55,7 @@
                          data-wc-pane="{{ $id }}"
                          class="relative z-[1] h-full">
 
-                        @livewire($component['name'], ['conversation' => $component['conversation'], 'widget' => true, 'panel' => $this->panel, 'class' => $this->chatClass, 'styles' => $this->chatStyles], key($id))
+                        @livewire($component['name'], ['conversation' => $component['conversation'], 'widget' => true, 'panel' => $this->panel, 'class' => $this->chatClass, 'styles' => $this->chatStyles], key($id.'-'.$component['name']))
                     </div>
                 @endforeach
             </div>

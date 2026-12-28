@@ -1,6 +1,7 @@
 {{-- One menu for every row and for the open chat. It lives in the body, so it
      also opens where the list itself is hidden, as on a phone. --}}
-<div x-data="wirechatChatMenu" data-wc-chat-menu-owner="{{ $this->wirechatElementId('chat-menu') }}">
+<div x-data="wirechatChatMenu" data-wc-chat-menu-owner="{{ $this->wirechatElementId('chat-menu') }}"
+    data-panel="{{ $this->panel()->getId() }}" data-widget="{{ $this->isWidget() ? '1' : '0' }}">
     <template x-teleport="body">
         <div data-wc-chat-menu="{{ $this->wirechatElementId('chat-menu') }}" role="menu" tabindex="-1" dusk="chat-menu"
             aria-label="{{ __('wirechat::chat.accessibility.chat_options') }}" style="display: none"
