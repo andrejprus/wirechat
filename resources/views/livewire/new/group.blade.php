@@ -102,7 +102,7 @@
             class="px-7 relative h-full overflow-x-hidden ">
 
             <header class=" sticky top-0 bg-[var(--wc-light-primary)] dark:bg-[var(--wc-dark-primary)] z-10 py-2">
-                <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-2 pb-2 [&>:first-child]:justify-self-start [&>:last-child]:justify-self-end">
+                <x-wirechat::header-grid>
 
                     <x-wirechat::back-button @click="$wire.showAddMembers=false" />
 
@@ -112,7 +112,7 @@
                         @lang('wirechat::new.group.actions.create.label')
                     </x-wirechat::header-action>
 
-                </div>
+                </x-wirechat::header-grid>
 
                 <x-wirechat::member-limit-error>
                     @lang('wirechat::new.group.messages.members_limit_error', ['count' => $maxGroupMembers])
@@ -161,11 +161,7 @@
                                             <p class="group-hover:underline transition-all truncate">
                                                 {{ $user['wirechat_name'] }}</p>
 
-                                            @if (filled($user['wirechat_subtitle'] ?? null))
-                                                <p class="truncate text-sm text-gray-500 dark:text-gray-400">
-                                                    {{ $user['wirechat_subtitle'] }}</p>
-                                            @endif
-                                            <x-wirechat::person-status :status="$user['presence'] ?? null" />
+                                            <x-wirechat::person-about :subtitle="$user['wirechat_subtitle'] ?? null" :status="$user['presence'] ?? null" />
 
                                             @if ($needsContact)
                                                 <span class="text-sm text-gray-600 dark:text-gray-400">{{ __('wirechat::chat.group.add_members.messages.contacts_only_label') }}</span>

@@ -59,9 +59,7 @@
                                 :group="false" :src="$receiver?->wirechat_avatar_url ?? null"
                                 class="h-8 w-8 lg:w-10 lg:h-10 " />
                             <span class="min-w-0 flex-1 truncate text-[15px] leading-5 font-semibold text-zinc-900 dark:text-white">
-                                {{ $receiver?->wirechat_name }} @if ($conversation->isSelfConversation())
-                                    ({{ __('wirechat::chat.labels.you') }})
-                                @endif
+                                @include('wirechat::livewire.chat.partials.receiver-name')
                             </span>
                         </div>
                     @else
@@ -80,9 +78,7 @@
                                 </span>
                                 <span class="block min-w-0 flex-1 text-start">
                                     <span class="block w-full truncate text-[15px] leading-5 font-semibold text-zinc-900 dark:text-white">
-                                        {{ $receiver?->wirechat_name }} @if ($conversation->isSelfConversation())
-                                            ({{ __('wirechat::chat.labels.you') }})
-                                        @endif
+                                        @include('wirechat::livewire.chat.partials.receiver-name')
                                     </span>
                                     @include('wirechat::livewire.chat.partials.status')
                                 </span>

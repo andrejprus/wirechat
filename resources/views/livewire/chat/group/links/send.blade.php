@@ -1,6 +1,6 @@
 <div class="h-[calc(100vh_-_10rem)] sm:h-[450px] bg-[var(--wc-light-primary)] dark:bg-[var(--wc-dark-primary)] dark:text-white border border-[var(--wc-light-secondary)] dark:border-[var(--wc-dark-secondary)] overflow-y-auto overflow-x-hidden rounded-2xl">
     <header class="sticky top-0 bg-[var(--wc-light-primary)] dark:bg-[var(--wc-dark-primary)] z-10 p-2">
-        <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-2 pb-2 [&>:first-child]:justify-self-start [&>:last-child]:justify-self-end">
+        <x-wirechat::header-grid>
             <x-wirechat::actions.close-modal>
                 <x-wirechat::back-button />
             </x-wirechat::actions.close-modal>
@@ -10,7 +10,7 @@
             <x-wirechat::header-action wire:click="save" wire:loading.attr="disabled" wire:target="save" :inactive="count($selectedMembers) == 0" icon="send" :icon-mirror="true">
                 {{ __('wirechat::chat.group.invite_link.send_via_chat.actions.send.label') }}
             </x-wirechat::header-action>
-        </div>
+        </x-wirechat::header-grid>
 
         <section class="flex flex-wrap items-center px-0 border-b border-[var(--wc-light-secondary)] dark:border-[var(--wc-dark-secondary)]">
             <x-wirechat::search-input :label="__('wirechat::chat.group.invite_link.send_via_chat.inputs.search.placeholder')"
@@ -36,10 +36,7 @@
                                 <div class="min-w-0 flex-1">
                                     <p class="transition-all truncate group-hover:underline">{{ $user['wirechat_name'] }}</p>
 
-                                    @if (filled($user['wirechat_subtitle'] ?? null))
-                                        <p class="truncate text-sm text-gray-500 dark:text-gray-400">
-                                            {{ $user['wirechat_subtitle'] }}</p>
-                                    @endif
+                                    <x-wirechat::person-about :subtitle="$user['wirechat_subtitle'] ?? null" />
                                 </div>
 
                                 <div class="ml-auto shrink-0">

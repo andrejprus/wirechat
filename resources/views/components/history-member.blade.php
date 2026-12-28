@@ -7,9 +7,7 @@
 
         <div class="min-w-0 flex-1">
             <p class="truncate font-medium">{{ $member?->wirechat_name }}</p>
-            @if (filled($member?->wirechat_subtitle))
-                <p class="truncate text-sm text-gray-500 dark:text-gray-400">{{ $member->wirechat_subtitle }}</p>
-            @endif
+            <x-wirechat::person-about :subtitle="$member?->wirechat_subtitle" />
             {{ $slot }}
         </div>
 

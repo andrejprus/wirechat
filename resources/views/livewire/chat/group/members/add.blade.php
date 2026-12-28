@@ -1,7 +1,7 @@
 <div class="h-[calc(100vh_-_10rem)] rounded-2xl  sm:h-[450px] bg-[var(--wc-light-primary)] dark:bg-[var(--wc-dark-primary)] dark:text-white border border-zinc-200 dark:border-zinc-700 overflow-y-auto overflow-x-hidden  ">
 
 <header class=" sticky top-0 bg-[var(--wc-light-primary)] dark:bg-[var(--wc-dark-primary)] z-10 p-2">
-    <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-2 pb-2 [&>:first-child]:justify-self-start [&>:last-child]:justify-self-end">
+    <x-wirechat::header-grid>
 
         <x-wirechat::actions.close-modal>
         <x-wirechat::back-button />
@@ -13,7 +13,7 @@
             {{ __('wirechat::chat.group.add_members.actions.save.label') }}
         </x-wirechat::header-action>
 
-    </div>
+    </x-wirechat::header-grid>
 
     <x-wirechat::member-limit-error>
         @lang('wirechat::chat.group.add_members.messages.members_limit_error', ['count' => $maxGroupMembers])
@@ -92,11 +92,7 @@
                             @class(['transition-all truncate', 'group-hover:underline ' => !$isAlreadyAParticipant && ! $needsContact])>
                                 {{ $user['wirechat_name'] }}</p>
 
-                            @if (filled($user['wirechat_subtitle'] ?? null))
-                                <p class="truncate text-sm text-gray-500 dark:text-gray-400">
-                                    {{ $user['wirechat_subtitle'] }}</p>
-                            @endif
-                            <x-wirechat::person-status :status="$user['presence'] ?? null" />
+                            <x-wirechat::person-about :subtitle="$user['wirechat_subtitle'] ?? null" :status="$user['presence'] ?? null" />
 
                              <span
                              @class(['text-gray-600 dark:text-gray-400 text-sm'])>

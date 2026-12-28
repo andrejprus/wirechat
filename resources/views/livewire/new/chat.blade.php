@@ -67,11 +67,7 @@
                                         <span class="block group-hover:underline transition-all truncate">
                                             {{ $user['wirechat_name'] }}</span>
 
-                                        @if (filled($user['wirechat_subtitle'] ?? null))
-                                            <span class="block truncate text-sm text-gray-500 dark:text-gray-400">
-                                                {{ $user['wirechat_subtitle'] }}</span>
-                                        @endif
-                                        <x-wirechat::person-status :status="$user['presence'] ?? null" />
+                                        <x-wirechat::person-about :subtitle="$user['wirechat_subtitle'] ?? null" :status="$user['presence'] ?? null" />
                                     </span>
                                 </x-wirechat::button>
 

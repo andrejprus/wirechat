@@ -26,12 +26,9 @@
                 </ul>
 
                 @if ($canLoadMore)
-                    <section class="w-full justify-center flex my-3">
-                        <x-wirechat::button variant="plain" wire:click="loadMore" wire:loading.attr="disabled" wire:target="loadMore"
-                            class="text-sm dark:text-white hover:text-gray-700 transition-colors dark:hover:text-gray-400" icon="down">
-                            {{ __('wirechat::chat.group.members.actions.load_more.label') }}
-                        </x-wirechat::button>
-                    </section>
+                    <x-wirechat::load-more wire:click="loadMore" wire:loading.attr="disabled" wire:target="loadMore">
+                        {{ __('wirechat::chat.group.members.actions.load_more.label') }}
+                    </x-wirechat::load-more>
                 @endif
             @endif
         </section>

@@ -14,7 +14,7 @@
                 <x-wirechat::input type="checkbox" name="remember" value="1" class="size-4 accent-primary-600" :checked="(bool) old('remember')" />
                 {{ __('app::auth.login.remember') }}
             </x-wirechat::label>
-            <x-wirechat::link href="{{ route('password.request') }}" class="inline-flex items-center gap-1 align-bottom font-medium text-primary-600 hover:underline dark:text-primary-400">@include('app::auth.icon', ['name' => 'question', 'class' => 'size-4']){{ __('app::auth.login.forgot') }}</x-wirechat::link>
+            @include('app::auth.link', ['href' => route('password.request'), 'icon' => 'question', 'label' => __('app::auth.login.forgot')])
         </div>
 
         @include('app::auth.submit', ['label' => __('app::auth.login.submit'), 'icon' => 'login'])
@@ -23,6 +23,6 @@
 
 @section('links')
     <p>{{ __('app::auth.login.no_account') }}
-        <x-wirechat::link href="{{ route('register') }}" class="inline-flex items-center gap-1 align-bottom font-medium text-primary-600 hover:underline dark:text-primary-400">@include('app::auth.icon', ['name' => 'user-plus', 'class' => 'size-4']){{ __('app::auth.register.title') }}</x-wirechat::link>
+        @include('app::auth.link', ['href' => route('register'), 'icon' => 'user-plus', 'label' => __('app::auth.register.title')])
     </p>
 @endsection

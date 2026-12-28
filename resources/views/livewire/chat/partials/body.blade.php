@@ -90,6 +90,7 @@
                 'nextMessage' => $nextMessage,
                 'sender' => $sender,
                 'receiver' => $receiver,
+                'replyLabel' => $replyLabel,
                 'videoWidth' => $videoWidth,
                 'videoHeight' => $videoHeight,
                 'videoFrameOrientation' => $videoFrameOrientation,
@@ -113,7 +114,7 @@
                     dusk="message-date-separator"
                     data-wirechat-local-date-separator
                     data-wirechat-local-date="{{ $message->created_at?->toIso8601String() }}"
-                    @if ($this->panel()->hasMessageSearch())
+                    @if ($searchesMessages)
                         role="button" tabindex="0" title="{{ __('wirechat::chat.search.calendar') }}"
                         x-on:click="$dispatch('wc-calendar', { date: $el.dataset.wirechatLocalDate })"
                         x-on:keydown.enter="$dispatch('wc-calendar', { date: $el.dataset.wirechatLocalDate })"
@@ -186,87 +187,7 @@
 
                             {{-- Show parent/reply message --}}
                             @if ($parent != null)
-                                <div @if ($hasDropdownMessageActions && ! $isEditing) data-wc-message-content @endif @class([
-                                    'max-w-fit   flex flex-col gap-y-2',
-                                    'ml-auto' => $belongsToAuth,
-                                ])>
-
-
-
-                                    <x-wirechat::wallpaper-chip tag="p" @class(['w-fit rounded-xl px-2.5 py-0.5 text-xs', 'self-end' => $belongsToAuth])>
-                                        @if ($parent?->ownedBy($this->auth) && $message?->ownedBy($this->auth))
-                                            {{ __('wirechat::chat.labels.you_replied_to_yourself') }}
-                                        @elseif ($parent?->ownedBy($this->auth))
-                                            {{ __('wirechat::chat.labels.participant_replied_to_you', ['sender' => $sender]) }}
-                                        @elseif ($message?->ownedBy($parent->sendable))
-                                            {{ __('wirechat::chat.labels.participant_replied_to_themself', ['sender' => $sender]) }}
-                                        @else
-                                            {{ __('wirechat::chat.labels.participant_replied_other_participant', ['sender' => $sender, 'receiver' => $receiver]) }}
-                                        @endif
-                                    </x-wirechat::wallpaper-chip>
-
-
-
-                                    {{-- The quoted text sits on a plain element: a component tag would trim its edge spaces. --}}
-                                    <div data-wc-quote @if ($quote && ! $quotesDeleted) data-wc-quote-id="{{ $parent->id }}" data-wc-quote-offset="{{ $quote['offset'] }}" data-wc-quote-text="{{ $quote['text'] }}" @endif @class([
-                                        'relative px-1 border-[var(--wc-light-secondary)] dark:border-[var(--wc-dark-accent)] overflow-hidden ',
-                                        ' border-r-4 ml-auto' => $belongsToAuth,
-                                        ' border-l-4 mr-auto ' => !$belongsToAuth,
-                                    ])>
-                                        @if ($quotesDeleted)
-                                            <x-wirechat::wallpaper-chip tag="p" dusk="deleted-quote" class="max-w-fit rounded-full px-3 py-1 text-sm italic">
-                                                {{ __('wirechat::chat.actions.delete_message.deleted_quote') }}
-                                            </x-wirechat::wallpaper-chip>
-                                        @elseif ($quote)
-                                            <x-wirechat::button variant="plain" dusk="reply-quote" x-on:click="jumpToQuote($event)"
-                                                title="{{ __('wirechat::chat.actions.quote.jump') }}"
-                                                class="block max-w-full cursor-pointer rounded-lg bg-zinc-100 px-3 py-1.5 text-start text-sm text-zinc-900 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-500 dark:bg-zinc-800 dark:text-white" icon="quote">
-                                                <span class="line-clamp-4 whitespace-pre-wrap wrap-anywhere"><span aria-hidden="true" class="me-1 font-serif text-base leading-none text-primary-600 dark:text-primary-400">&ldquo;</span>{{ $quote['text'] }}</span>
-                                            </x-wirechat::button>
-                                        @elseif (isset($replyPhotos[$parent->id]))
-                                            <x-wirechat::button variant="plain" data-wc-view="{{ $parent->attachment->getKey() }}" aria-label="{{ $parent->attachment->isVideo() ? __('wirechat::media.open_video') : __('wirechat::media.open_photo') }}"
-                                                class="relative block cursor-pointer overflow-hidden rounded-lg focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-500">
-                                                @if ($parent->attachment->isVideo())
-                                                    <video dusk="reply-video-quote" width="128" height="128"
-                                                        wire:ignore wire:key="quoted-video-{{ $message->id }}-{{ $parent->attachment->getKey() }}"
-                                                        data-wc-media-src="{{ $replyPhotos[$parent->id] }}#t=0.1" x-bind:src="$el.dataset.wcMediaSrc"
-                                                        muted playsinline preload="metadata" tabindex="-1" draggable="false" disablepictureinpicture disableremoteplayback
-                                                        aria-label="{{ $parent->attachment->original_name ?: __('wirechat::chat.labels.attachment') }}"
-                                                        class="pointer-events-none block size-32 bg-black object-cover"></video>
-                                                    <span aria-hidden="true" class="pointer-events-none absolute inset-0 grid place-items-center">
-                                                        <span class="grid size-10 place-items-center rounded-full bg-black/60 text-white">
-                                                            <x-wirechat::icons.play-solid class="size-5" />
-                                                        </span>
-                                                    </span>
-                                                @else
-                                                    <img dusk="reply-photo-quote" draggable="false" loading="lazy" decoding="async" width="128" height="128"
-                                                        class="size-32 object-cover" src="{{ $replyPhotos[$parent->id] }}"
-                                                        alt="{{ $parent->attachment->original_name ?: __('wirechat::media.open_photo') }}">
-                                                @endif
-                                            </x-wirechat::button>
-                                            {{-- The photo opens the viewer. Keep the jump distinct even without a caption. --}}
-                                            <x-wirechat::button variant="plain" wire:click="jumpToMessage({{ (int) $parent->id }})"
-                                                title="{{ __('wirechat::media.show_original') }}"
-                                                aria-label="{{ __('wirechat::media.show_original') }}"
-                                                @class([
-                                                    'flex max-w-full cursor-pointer items-center justify-center gap-1.5 rounded-full focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-500',
-                                                    'mt-1 min-h-9 bg-zinc-100 px-3 py-1 text-start text-sm text-zinc-900 dark:bg-zinc-800 dark:text-white' => filled($parent->body),
-                                                    'absolute end-2 bottom-1 size-9 bg-black/60 text-white hover:bg-black/80' => blank($parent->body),
-                                                ])>
-                                                <x-wirechat::icons.arrow-turn-back class="size-4 shrink-0 rtl:-scale-x-100" />
-                                                @if (filled($parent->body))
-                                                    <span class="truncate">{{ $parent->body }}</span>
-                                                @endif
-                                            </x-wirechat::button>
-                                        @else
-                                            <p class="bg-[var(--wc-light-secondary)] dark:text-white break-all dark:bg-[var(--wc-dark-secondary)] text-black line-clamp-1 text-sm rounded-full max-w-fit px-3 py-1">
-                                                {{ $quoteText($parent) }}
-                                            </p>
-                                        @endif
-                                    </div>
-
-
-                                </div>
+                                @include('wirechat::livewire.chat.partials.reply')
                             @endif
 
 
@@ -380,31 +301,7 @@
 
                                     {{-- if message is emoji then don't show the styled messagebody layout --}}
                                     @if ($isEditing)
-                                        <form wire:submit="updateMessage" wire:key="edit-{{ $message->id }}" dusk="edit_message_form"
-                                            class="wc-shadow flex w-64 max-w-full flex-col gap-2 rounded-xl border border-zinc-200 bg-zinc-50 p-2 sm:w-96 dark:border-zinc-700 dark:bg-zinc-800">
-                                            @if ($isGroup)
-                                                @include('wirechat::livewire.chat.partials.mention-list', ['field' => 'editMentionIds', 'class' => 'relative'])
-                                            @endif
-                                            <x-wirechat::textarea wire:model="editBody" rows="3" data-wc-mention-input maxlength="{{ $this->panel()->getMaxMessageLength() }}"
-                                                aria-label="{{ __('wirechat::chat.actions.edit_message.heading') }}"
-                                                :aria-invalid="$errors->has('editBody') ? 'true' : null"
-                                                :aria-describedby="$errors->has('editBody') ? 'wc-edit-error-'.$this->getId() : null"
-                                                x-data="wirechatEditor({{ json_encode($focusMessageEditor ?? true) }})"
-                                                x-on:keydown.enter="saveOnEnter($event)"
-                                                x-on:keydown.escape.stop.prevent="$wire.cancelEditingMessage()"
-                                                class="wc-gradient-surface w-full resize-none rounded-lg border border-zinc-200 bg-white text-base text-zinc-900 focus:border-primary-500 focus:ring-primary-500 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100"></x-wirechat::textarea>
-                                            @error('editBody')
-                                                <x-wirechat::field-error id="wc-edit-error-{{ $this->getId() }}">{{ $message }}</x-wirechat::field-error>
-                                            @enderror
-                                            <div class="flex justify-end gap-2 text-sm">
-                                                <x-wirechat::button variant="plain" wire:click="cancelEditingMessage" class="rounded-md px-3 py-1 text-zinc-600 hover:bg-zinc-200 dark:text-zinc-300 dark:hover:bg-zinc-700" icon="x">
-                                                    @lang('wirechat::chat.actions.edit_message.cancel')
-                                                </x-wirechat::button>
-                                                <x-wirechat::button variant="plain" type="submit" class="wc-gradient rounded-md bg-primary-600 px-3 py-1 font-medium text-white hover:bg-primary-700" icon="check">
-                                                    @lang('wirechat::chat.actions.edit_message.save')
-                                                </x-wirechat::button>
-                                            </div>
-                                        </form>
+                                        @include('wirechat::livewire.chat.partials.edit-form')
                                     @elseif ($isEmoji)
                                         <p class="text-5xl dark:text-white ">
                                             {{ $message->body }}
@@ -428,27 +325,7 @@
                                     @endif
 
                                     @if ($hasReactions && $message->reactions->isNotEmpty())
-                                        <fieldset dusk="message_reactions" wire:key="reactions-{{ $message->id }}"
-                                            aria-label="{{ __('wirechat::chat.accessibility.emoji') }}"
-                                            wire:loading.attr="disabled" wire:target="reactToMessage"
-                                            @class(['flex min-w-0 flex-wrap gap-1', 'justify-end' => $belongsToAuth])>
-                                            @foreach ($reactionGroups as ['emoji' => $emoji, 'reactions' => $reactions, 'reactedByAuth' => $reactedByAuth, 'reactorNames' => $reactorNames])
-                                                <x-wirechat::button variant="plain" wire:key="reaction-{{ $message->id }}-{{ $emoji }}" data-wc-reaction="{{ $emoji }}"
-                                                    :wire:click="$canReactToMessage && in_array($emoji, $reactionEmojis, true) ? 'reactToMessage(messageToken($event), '.json_encode($emoji).')' : null"
-                                                    :disabled="! ($canReactToMessage && in_array($emoji, $reactionEmojis, true))"
-                                                    title="{{ $reactorNames }}"
-                                                    aria-label="{{ $emoji }} {{ $reactions->count() }} {{ $reactorNames }}"
-                                                    aria-pressed="{{ $reactedByAuth ? 'true' : 'false' }}"
-                                                    @class([
-                                                        'wc-shadow inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-sm',
-                                                        'border-primary-500 bg-primary-50 dark:bg-primary-950' => $reactedByAuth,
-                                                        'border-zinc-200 bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-800' => ! $reactedByAuth,
-                                                    ])>
-                                                    <span>{{ $emoji }}</span>
-                                                    <span class="text-xs text-zinc-600 dark:text-zinc-400">{{ $reactions->count() }}</span>
-                                                </x-wirechat::button>
-                                            @endforeach
-                                        </fieldset>
+                                        @include('wirechat::livewire.chat.partials.reactions')
                                     @endif
 
                                 </div>
