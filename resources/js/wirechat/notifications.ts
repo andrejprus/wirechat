@@ -1,3 +1,4 @@
+import { announce, openChat, prepareAlertSound, registerTab, watching, type ChatTarget } from './alerts';
 import { component, type Id, type Stop } from './alpine';
 
 interface Settings {
@@ -24,6 +25,7 @@ interface ParticipantEvent {
         conversation_avatar_url?: string | null;
     };
     message?: {
+        id: Id;
         body?: string | null;
         attachment?: { recording?: 'voice' | 'video_message' };
         conversation_id: Id;
@@ -40,6 +42,10 @@ const eventName = '.Wirechat\\Wirechat\\Events\\NotifyParticipant';
 export function wirechatNotificationPermission() {
     return component()({
         available: false,
+        /** Denied: only the browser's own settings can allow it again. */
+        blocked: false,
+        /** iPhone and iPad offer notifications to installed web apps only. */
+        install: false,
         pending: false,
         init() { this.refresh(); },
         refresh() {
@@ -47,6 +53,10 @@ export function wirechatNotificationPermission() {
             this.available = Boolean(window.isSecureContext && window.Echo?.private
                 && window.Notification?.permission === 'default'
                 && typeof Notification.requestPermission === 'function');
+            this.blocked = window.Notification?.permission === 'denied';
+            const { userAgent = '', maxTouchPoints = 0 } = window.navigator ?? {};
+            this.install = !window.Notification
+                && (/iP(hone|ad|od)/.test(userAgent) || (/Macintosh/.test(userAgent) && maxTouchPoints > 1));
         },
         async request() {
             this.refresh();
@@ -71,6 +81,7 @@ export function wirechatNotificationPermission() {
 
 export function wirechatNotifications(settings: Settings) {
     const { channel: key, panelId, serviceWorkerPath } = settings;
+    const tab = panelId + '-wirechat-tab';
     let unsubscribe: Stop | undefined;
     let disposed = false;
 
@@ -90,7 +101,7 @@ export function wirechatNotifications(settings: Settings) {
             subscription = { owners, stop: () => channel.stopListening(eventName, deliver) };
             subscriptions.set(key, subscription);
 
-            navigator.serviceWorker?.register(serviceWorkerPath)
+            navigator.serviceWorker?.register(serviceWorkerPath, { updateViaCache: 'none' })
                 .catch(() => console.warn('Wirechat Service Worker registration failed'));
         }
 
@@ -104,8 +115,14 @@ export function wirechatNotifications(settings: Settings) {
         };
     }
 
+    // A clicked notification asks this tab to show its chat.
+    function clicked({ data }: MessageEvent<(ChatTarget & { type?: string }) | null>) {
+        if (data?.type === 'WIRECHAT_OPEN_CHAT' && data.tab === tab) openChat(data);
+    }
+
     function stop() {
         disposed = true;
+        navigator.serviceWorker?.removeEventListener?.('message', clicked);
         document.removeEventListener('DOMContentLoaded', start);
         document.removeEventListener('livewire:navigating', stop);
         unsubscribe?.();
@@ -117,45 +134,46 @@ export function wirechatNotifications(settings: Settings) {
         window.Livewire?.dispatch(event.is_request ? 'refresh-requests' : 'refresh-chats');
 
         const { message, redirect_url: url, notification } = event;
-        if (window.Notification?.permission !== 'granted' || !url || event.is_request || notification?.enabled === false
-            || url === window.location.href || !message?.conversation) return;
+        // Requests wait quietly; muted chats and switched-off notifications arrive as disabled.
+        if (!url || event.is_request || notification?.enabled === false || !message?.conversation) return;
 
-        try {
-            const sender = message.sendable?.wirechat_name || settings.user;
-            const preview = notification?.show_preview !== false;
-            const tag = 'wirechat-notification-' + key + '-' + message.conversation_id;
-            const group = message.conversation.group;
-            let title = preview ? sender : settings.privateTitle;
-            const recording = message.attachment?.recording;
-            const text = message.body || (recording === 'voice' ? settings.voiceMessage
-                : recording === 'video_message' ? settings.videoMessage : '');
-            let body = preview ? text : settings.privateBody.replace(':sender', () => sender);
-            let icon = message.sendable?.wirechat_avatar_url;
+        const sender = message.sendable?.wirechat_name || settings.user;
+        const preview = notification?.show_preview !== false;
+        const tag = 'wirechat-notification-' + key + '-' + message.conversation_id;
+        const group = message.conversation.group;
+        let title = preview ? sender : settings.privateTitle;
+        const recording = message.attachment?.recording;
+        const text = message.body || (recording === 'voice' ? settings.voiceMessage
+            : recording === 'video_message' ? settings.videoMessage : '');
+        let body = preview ? text : settings.privateBody.replace(':sender', () => sender);
+        let icon = message.sendable?.wirechat_avatar_url;
 
-            if (message.conversation.type === 'group') {
-                title = notification?.conversation_name || group?.name || settings.group;
-                body = preview ? sender + ': ' + text : settings.groupBody.replace(':sender', () => sender);
-                icon = notification?.conversation_avatar_url || group?.cover_url;
-            }
+        if (message.conversation.type === 'group') {
+            title = notification?.conversation_name || group?.name || settings.group;
+            body = preview ? sender + ': ' + text : settings.groupBody.replace(':sender', () => sender);
+            icon = notification?.conversation_avatar_url || group?.cover_url;
+        }
 
-            const options = {
+        // The returned promise settles once this tab has decided what to do.
+        return announce({
+            entry: key + ':' + message.id,
+            watching: watching(message.conversation_id, url),
+            sound: notification?.sound !== false,
+            title,
+            options: {
                 body, tag, renotify: true,
                 ...(icon ? { icon } : {}),
-                data: { url, type: 'SHOW_NOTIFICATION', tab: panelId + '-wirechat-tab', tag },
-                ...(notification?.sound === false ? { silent: true } : { vibrate: [200, 100, 200] }),
-            };
-            const worker = navigator.serviceWorker?.controller;
-            if (worker) worker.postMessage({ type: 'SHOW_NOTIFICATION', title, options });
-            else new Notification(title, options);
-        } catch {
-            // Some browsers support notifications only through a service worker.
-            console.warn('Wirechat notification unavailable');
-        }
+                data: { url, conversation: message.conversation_id, panel: panelId, tab },
+            },
+        });
     }
 
     return {
         init() {
             document.addEventListener('livewire:navigating', stop, { once: true });
+            prepareAlertSound();
+            registerTab(tab);
+            navigator.serviceWorker?.addEventListener?.('message', clicked);
             if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true });
             else start();
         },

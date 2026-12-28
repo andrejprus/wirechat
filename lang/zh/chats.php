@@ -111,6 +111,8 @@ return [
                 ],
             ],
             'allow_browser' => '允许在此浏览器中显示通知',
+            'blocked_browser' => '通知已被屏蔽。请在浏览器设置中允许此网站发送通知。',
+            'install_to_notify' => '要接收通知，请将此应用添加到主屏幕，并从那里打开。',
             'preview_disabled' => [
                 'private_title' => '新消息',
                 'private_body' => ':sender 给你发了一条消息',

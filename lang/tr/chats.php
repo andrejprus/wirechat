@@ -116,6 +116,8 @@ return [
                 ],
             ],
             'allow_browser' => 'Bu tarayıcıda bildirimlere izin ver',
+            'blocked_browser' => 'Bildirimler engellendi. Tarayıcı ayarlarından bu site için izin verin.',
+            'install_to_notify' => 'Bildirim almak için uygulamayı Ana Ekran\'a ekleyip oradan açın.',
             'preview_disabled' => [
                 'private_title' => 'Yeni mesaj',
                 'private_body' => ':sender sana bir mesaj gönderdi',

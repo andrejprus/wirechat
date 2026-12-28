@@ -116,6 +116,8 @@ return [
                 ],
             ],
             'allow_browser' => 'Leisti pranešimus šioje naršyklėje',
+            'blocked_browser' => 'Pranešimai užblokuoti. Leiskite juos šiai svetainei naršyklės nustatymuose.',
+            'install_to_notify' => 'Norėdami gauti pranešimus, pridėkite programą prie pradžios ekrano ir atidarykite ją iš ten.',
             'preview_disabled' => [
                 'private_title' => 'Nauja žinutė',
                 'private_body' => ':sender atsiuntė jums žinutę',

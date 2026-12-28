@@ -108,6 +108,8 @@ return [
                 ],
             ],
             'allow_browser' => 'Értesítések engedélyezése ebben a böngészőben',
+            'blocked_browser' => 'Az értesítések le vannak tiltva. Engedélyezze őket ehhez a webhelyhez a böngésző beállításaiban.',
+            'install_to_notify' => 'Az értesítésekhez adja hozzá az alkalmazást a Főképernyőhöz, és onnan nyissa meg.',
             'preview_disabled' => [
                 'private_title' => 'Új üzenet',
                 'private_body' => ':sender üzenetet küldött neked',

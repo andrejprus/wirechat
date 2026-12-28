@@ -108,6 +108,8 @@ return [
                 ],
             ],
             'allow_browser' => 'Povoliť upozornenia v tomto prehliadači',
+            'blocked_browser' => 'Upozornenia sú zablokované. Povoľte ich pre tento web v nastaveniach prehliadača.',
+            'install_to_notify' => 'Ak chcete dostávať upozornenia, pridajte si aplikáciu na plochu a otvorte ju odtiaľ.',
             'preview_disabled' => [
                 'private_title' => 'Nová správa',
                 'private_body' => 'Máte správu od používateľa :sender',

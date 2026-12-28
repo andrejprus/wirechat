@@ -111,6 +111,8 @@ return [
                 ],
             ],
             'allow_browser' => 'Tillåt aviseringar i den här webbläsaren',
+            'blocked_browser' => 'Aviseringar är blockerade. Tillåt dem för den här webbplatsen i webbläsarens inställningar.',
+            'install_to_notify' => 'Lägg till appen på hemskärmen och öppna den därifrån för att få aviseringar.',
             'preview_disabled' => [
                 'private_title' => 'Nytt meddelande',
                 'private_body' => ':sender har skickat ett meddelande till dig',

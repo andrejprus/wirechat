@@ -28,9 +28,16 @@
     </div>
 
     @if ($offerBrowserNotifications ?? false)
-        <x-wirechat::settings-footer x-data="wirechatNotificationPermission" x-show="available" x-cloak>
-            <x-wirechat::button full-width variant="secondary" dusk="settings-allow-browser-notifications"
-                x-on:focus.window="refresh" x-on:click="request" x-bind:aria-disabled="pending" icon="bell">
+        <x-wirechat::settings-footer x-data="wirechatNotificationPermission" x-show="available || blocked || install"
+            x-on:focus.window="refresh" x-cloak>
+            <p x-show="blocked" class="text-center text-sm text-zinc-500 dark:text-zinc-400">
+                {{ __('wirechat::chats.settings.notifications.blocked_browser') }}
+            </p>
+            <p x-show="install" class="text-center text-sm text-zinc-500 dark:text-zinc-400">
+                {{ __('wirechat::chats.settings.notifications.install_to_notify') }}
+            </p>
+            <x-wirechat::button full-width variant="secondary" dusk="settings-allow-browser-notifications" x-show="available"
+                x-on:click="request" x-bind:aria-disabled="pending" icon="bell">
                 {{ __('wirechat::chats.settings.notifications.allow_browser') }}
             </x-wirechat::button>
         </x-wirechat::settings-footer>

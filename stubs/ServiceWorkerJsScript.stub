@@ -43,10 +43,22 @@ self.addEventListener('notificationclick', event => {
                 const open = panel.find(exact) ?? windows.find(client => !chatClients.has(client.id) && exact(client));
                 if (open) return open.focus();
 
-                const other = panel.find(client => 'navigate' in client);
+                // The page opens the chat itself: a widget stays on its host page
+                // and the tab keeps its permission to play sound.
+                const other = panel.find(client => 'postMessage' in client || 'navigate' in client);
                 if (other) {
-                    const destination = await other.navigate(targetUrl);
-                    return destination?.focus();
+                    try {
+                        if ('postMessage' in other) {
+                            const client = await other.focus();
+                            client.postMessage({ ...event.notification.data, url: targetUrl, type: 'WIRECHAT_OPEN_CHAT' });
+                            return client;
+                        }
+
+                        const destination = await other.navigate(targetUrl);
+                        return destination?.focus();
+                    } catch (error) {
+                        console.error('Wirechat could not reuse the chat window:', error);
+                    }
                 }
 
                 return clients.openWindow?.(targetUrl);

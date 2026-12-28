@@ -108,6 +108,8 @@ return [
                 ],
             ],
             'allow_browser' => 'Permite notificările în acest browser',
+            'blocked_browser' => 'Notificările sunt blocate. Permite-le pentru acest site în setările browserului.',
+            'install_to_notify' => 'Pentru a primi notificări, adaugă aplicația pe ecranul principal și deschide-o de acolo.',
             'preview_disabled' => [
                 'private_title' => 'Mesaj nou',
                 'private_body' => ':sender ți-a trimis un mesaj',

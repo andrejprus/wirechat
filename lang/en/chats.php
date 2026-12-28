@@ -116,6 +116,8 @@ return [
                 ],
             ],
             'allow_browser' => 'Allow notifications in this browser',
+            'blocked_browser' => 'Notifications are blocked. Allow them for this site in your browser\'s settings.',
+            'install_to_notify' => 'To get notifications, add this app to your Home Screen and open it from there.',
             'preview_disabled' => [
                 'private_title' => 'New message',
                 'private_body' => ':sender sent you a message',

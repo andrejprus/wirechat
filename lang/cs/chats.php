@@ -108,6 +108,8 @@ return [
                 ],
             ],
             'allow_browser' => 'Povolit oznámení v tomto prohlížeči',
+            'blocked_browser' => 'Oznámení jsou zablokovaná. Povolte je pro tento web v nastavení prohlížeče.',
+            'install_to_notify' => 'Chcete-li dostávat oznámení, přidejte si aplikaci na plochu a otevřete ji odtud.',
             'preview_disabled' => [
                 'private_title' => 'Nová zpráva',
                 'private_body' => 'Máte zprávu od uživatele :sender',

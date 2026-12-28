@@ -111,6 +111,8 @@ return [
                 ],
             ],
             'allow_browser' => 'Tillad notifikationer i denne browser',
+            'blocked_browser' => 'Notifikationer er blokeret. Tillad dem for dette websted i browserens indstillinger.',
+            'install_to_notify' => 'Føj appen til hjemmeskærmen, og åbn den derfra, for at få notifikationer.',
             'preview_disabled' => [
                 'private_title' => 'Ny besked',
                 'private_body' => ':sender har sendt dig en besked',

@@ -111,6 +111,8 @@ return [
                 ],
             ],
             'allow_browser' => 'Izinkan notifikasi di browser ini',
+            'blocked_browser' => 'Notifikasi diblokir. Izinkan untuk situs ini di setelan browser Anda.',
+            'install_to_notify' => 'Untuk menerima notifikasi, tambahkan aplikasi ini ke Layar Utama lalu buka dari sana.',
             'preview_disabled' => [
                 'private_title' => 'Pesan baru',
                 'private_body' => ':sender mengirimi Anda pesan',

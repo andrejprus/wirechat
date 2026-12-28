@@ -108,6 +108,8 @@ return [
                 ],
             ],
             'allow_browser' => 'Atļaut paziņojumus šajā pārlūkprogrammā',
+            'blocked_browser' => 'Paziņojumi ir bloķēti. Atļaujiet tos šai vietnei pārlūka iestatījumos.',
+            'install_to_notify' => 'Lai saņemtu paziņojumus, pievienojiet lietotni sākuma ekrānam un atveriet to no turienes.',
             'preview_disabled' => [
                 'private_title' => 'Jauna ziņa',
                 'private_body' => ':sender nosūtīja tev ziņu',

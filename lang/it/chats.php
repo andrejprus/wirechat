@@ -111,6 +111,8 @@ return [
                 ],
             ],
             'allow_browser' => 'Consenti le notifiche in questo browser',
+            'blocked_browser' => 'Le notifiche sono bloccate. Consentile per questo sito nelle impostazioni del browser.',
+            'install_to_notify' => 'Per ricevere le notifiche, aggiungi l’app alla schermata Home e aprila da lì.',
             'preview_disabled' => [
                 'private_title' => 'Nuovo messaggio',
                 'private_body' => ':sender ti ha inviato un messaggio',

@@ -111,6 +111,8 @@ return [
                 ],
             ],
             'allow_browser' => 'Salli ilmoitukset tässä selaimessa',
+            'blocked_browser' => 'Ilmoitukset on estetty. Salli ne tälle sivustolle selaimen asetuksissa.',
+            'install_to_notify' => 'Saat ilmoitukset lisäämällä sovelluksen aloitusnäyttöön ja avaamalla sen sieltä.',
             'preview_disabled' => [
                 'private_title' => 'Uusi viesti',
                 'private_body' => ':sender lähetti sinulle viestin',

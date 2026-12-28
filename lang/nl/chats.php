@@ -111,6 +111,8 @@ return [
                 ],
             ],
             'allow_browser' => 'Meldingen in deze browser toestaan',
+            'blocked_browser' => 'Meldingen zijn geblokkeerd. Sta ze voor deze site toe in de instellingen van je browser.',
+            'install_to_notify' => 'Zet de app op je beginscherm en open haar daar om meldingen te ontvangen.',
             'preview_disabled' => [
                 'private_title' => 'Nieuw bericht',
                 'private_body' => ':sender heeft je een bericht gestuurd',

@@ -111,6 +111,8 @@ return [
                 ],
             ],
             'allow_browser' => 'このブラウザーで通知を許可',
+            'blocked_browser' => '通知はブロックされています。ブラウザーの設定でこのサイトの通知を許可してください。',
+            'install_to_notify' => '通知を受け取るには、このアプリをホーム画面に追加して、そこから開いてください。',
             'preview_disabled' => [
                 'private_title' => '新しいメッセージ',
                 'private_body' => ':senderさんからメッセージが届きました',

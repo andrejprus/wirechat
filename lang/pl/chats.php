@@ -108,6 +108,8 @@ return [
                 ],
             ],
             'allow_browser' => 'Zezwól na powiadomienia w tej przeglądarce',
+            'blocked_browser' => 'Powiadomienia są zablokowane. Zezwól na nie dla tej witryny w ustawieniach przeglądarki.',
+            'install_to_notify' => 'Aby otrzymywać powiadomienia, dodaj aplikację do ekranu początkowego i otwórz ją stamtąd.',
             'preview_disabled' => [
                 'private_title' => 'Nowa wiadomość',
                 'private_body' => 'Masz wiadomość od użytkownika :sender',

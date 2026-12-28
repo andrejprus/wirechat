@@ -111,6 +111,8 @@ return [
                 ],
             ],
             'allow_browser' => 'Permitir notificaciones en este navegador',
+            'blocked_browser' => 'Las notificaciones están bloqueadas. Permítelas para este sitio en los ajustes del navegador.',
+            'install_to_notify' => 'Para recibir notificaciones, añade la aplicación a la pantalla de inicio y ábrela desde allí.',
             'preview_disabled' => [
                 'private_title' => 'Nuevo mensaje',
                 'private_body' => ':sender te ha enviado un mensaje',

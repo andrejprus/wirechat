@@ -111,6 +111,8 @@ return [
                 ],
             ],
             'allow_browser' => '이 브라우저에서 알림 허용',
+            'blocked_browser' => '알림이 차단되어 있습니다. 브라우저 설정에서 이 사이트의 알림을 허용하세요.',
+            'install_to_notify' => '알림을 받으려면 이 앱을 홈 화면에 추가하고 거기에서 여세요.',
             'preview_disabled' => [
                 'private_title' => '새 메시지',
                 'private_body' => ':sender님이 나에게 메시지를 보냈습니다',

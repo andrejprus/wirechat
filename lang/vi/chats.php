@@ -111,6 +111,8 @@ return [
                 ],
             ],
             'allow_browser' => 'Cho phép thông báo trong trình duyệt này',
+            'blocked_browser' => 'Thông báo đang bị chặn. Hãy cho phép thông báo cho trang này trong cài đặt trình duyệt.',
+            'install_to_notify' => 'Để nhận thông báo, hãy thêm ứng dụng này vào Màn hình chính rồi mở từ đó.',
             'preview_disabled' => [
                 'private_title' => 'Tin nhắn mới',
                 'private_body' => ':sender đã gửi tin nhắn cho bạn',

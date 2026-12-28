@@ -116,6 +116,8 @@ return [
                 ],
             ],
             'allow_browser' => 'Benachrichtigungen in diesem Browser erlauben',
+            'blocked_browser' => 'Benachrichtigungen sind blockiert. Erlaube sie für diese Website in den Browsereinstellungen.',
+            'install_to_notify' => 'Füge die App zum Home-Bildschirm hinzu und öffne sie dort, um Benachrichtigungen zu erhalten.',
             'preview_disabled' => [
                 'private_title' => 'Neue Nachricht',
                 'private_body' => ':sender hat dir eine Nachricht gesendet',
