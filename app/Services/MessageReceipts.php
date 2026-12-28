@@ -3,10 +3,12 @@
 namespace Wirechat\Wirechat\Services;
 
 use Carbon\CarbonInterface;
+use Generator;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Lottery;
 use Wirechat\Wirechat\Enums\MessageRequestStatus;
 use Wirechat\Wirechat\Events\ReceiptsChanged;
@@ -121,21 +123,44 @@ class MessageReceipts
                 continue;
             }
 
-            $messages = Wirechat::messageModelClass()::withoutGlobalScopes()->where(function ($query) use ($reached, $mine, $kind) {
-                foreach ($reached as $conversation => $mark) {
-                    $query->orWhere(fn ($own) => $own->where('conversation_id', $conversation)
-                        ->where('participant_id', $mine[$conversation] ?? 0)
-                        ->where('created_at', '<=', $mark[$kind]));
+            foreach ($this->newestCovered($reached, $mine, $kind) as $message) {
+                if ($message->sent !== null) {
+                    $covered[(string) $message->conversation_id][$kind] = Wirechat::messageModel()
+                        ->forceFill(['created_at' => $message->sent])->created_at->getTimestamp();
                 }
-            })->groupBy('conversation_id')->toBase()->select('conversation_id')->selectRaw('max(created_at) as sent')->get();
-
-            foreach ($messages as $message) {
-                $covered[(string) $message->conversation_id][$kind] = Wirechat::messageModel()
-                    ->forceFill(['created_at' => $message->sent])->created_at->getTimestamp();
             }
         }
 
         return $covered;
+    }
+
+    /**
+     * The viewer's newest message up to the mark in each chat, deleted ones
+     * counting too. Each chat is its own short walk down the history index, as
+     * the browser asks often and one grouped query would read every message.
+     *
+     * @param  array<int|string, array{delivered: ?Carbon, read: ?Carbon}>  $reached
+     * @param  Collection<int|string, mixed>  $mine  The viewer's member ids by conversation.
+     * @return Generator<object{conversation_id: mixed, sent: ?string}>
+     */
+    private function newestCovered(array $reached, Collection $mine, string $kind): Generator
+    {
+        $model = Wirechat::messageModel();
+        $connection = $model->getConnection();
+        $table = $connection->getQueryGrammar()->wrapTable($model->getTable());
+        $one = "select ? as conversation_id, (select created_at from {$table}"
+            .' where conversation_id = ? and participant_id = ? and created_at <= ?'
+            .' order by created_at desc limit 1) as sent';
+
+        // SQLite takes no more than 500 selects in one union.
+        foreach (array_chunk($reached, 200, true) as $chunk) {
+            $bindings = [];
+            foreach ($chunk as $conversation => $mark) {
+                array_push($bindings, $conversation, $conversation, $mine[$conversation] ?? 0, $mark[$kind]);
+            }
+
+            yield from $connection->select(implode(' union all ', array_fill(0, count($chunk), $one)), $bindings);
+        }
     }
 
     /**
