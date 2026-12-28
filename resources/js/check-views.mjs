@@ -225,6 +225,46 @@ test('every dropdown is the styled one', () => {
     }
 });
 
+// The hosts that Livewire windows open in, and a question asked in place inside the composer.
+const windowHosts = ['resources/views/livewire/modals/modal.blade.php', 'resources/views/livewire/chats/drawer.blade.php',
+    'resources/views/livewire/chat/drawer.blade.php'];
+const inlineQuestions = ['resources/views/livewire/chat/partials/recorder.blade.php'];
+
+function checkWindows(source, file) {
+    const path = file.replaceAll('\\', '/');
+    if (/components\/(native-dialog|side-sheet)\.blade\.php$/.test(path)) return;
+    // What a caller passes on to the dialog component is that component's business.
+    const markup = source.replace(/\{\{--[\s\S]*?--\}\}/g, '').replace(/<x-wirechat::native-dialog\b(?:"[^"]*"|'[^']*'|[^>"'])*>/g, '');
+    assert.doesNotMatch(markup, /<dialog[\s>]/i, path + ': use x-wirechat::native-dialog');
+    if (windowHosts.some(host => path.endsWith(host))) return;
+    if (!inlineQuestions.some(view => path.endsWith(view))) {
+        assert.doesNotMatch(markup, /role=["'](?:alert)?dialog["']|aria-modal/,
+            path + ': open a window with x-wirechat::native-dialog, side-sheet or a Livewire modal or drawer');
+    }
+    for (const [classes] of markup.matchAll(/class="[^"]*"/g)) {
+        if (/(?<![\w:-])fixed(?![\w-])/.test(classes) && /(?<![\w:-])inset-(?:0|y-0)(?![\w-])/.test(classes)) {
+            assert.match(classes, /pointer-events-none|wc-side-menu/, path + ': an overlay over the screen belongs to a window component');
+        }
+    }
+}
+
+test('every window is one of the shared ones', () => {
+    assert.throws(() => checkWindows('<dialog></dialog>', 'resources/views/components/x.blade.php'), /native-dialog/);
+    assert.throws(() => checkWindows('<div role="dialog">', 'resources/views/livewire/x.blade.php'), /window/);
+    assert.throws(() => checkWindows('<div class="fixed inset-0 z-50">', 'app/views/x.blade.php'), /overlay/);
+    checkWindows('<x-wirechat::native-dialog role="alertdialog" x-ref="d">', 'resources/views/livewire/x.blade.php');
+    for (const root of ['resources/views', 'app/views']) {
+        for (const file of readdirSync(root, { recursive: true }).filter(name => name.endsWith('.blade.php'))) {
+            checkWindows(readFileSync(join(root, file), 'utf8'), join(root, file));
+        }
+    }
+    // The phone's Back closes a dialog only when whoever opens it says so.
+    for (const file of readdirSync('resources/js', { recursive: true }).filter(name => name.endsWith('.ts'))) {
+        const source = readFileSync(join('resources/js', file), 'utf8');
+        if (source.includes('.showModal(')) assert.match(source, /from '\.\/(?:layers|dialog-layer)'/, file + ' opens a dialog that Back cannot close');
+    }
+});
+
 test('every choice of a dropdown or a menu has a picture', () => {
     // The dropdown draws "glyph" or "glyphs" for each choice; a menu entry brings its own.
     const picture = /(?:\s|:)icon=|<x-wirechat::(?:settings-icon|user-status|list-mark)\b|<x-wirechat::glyph\b(?![^>]*text-wc-brand)/;
@@ -385,10 +425,9 @@ test('checks named Alpine providers against the TypeScript entries', async t => 
     const shared = await registeredProviders('resources/js/wirechat.ts');
     const profile = await registeredProviders('resources/js/profile.ts');
     const appearance = await registeredProviders('resources/js/chat-appearance.ts');
-    const admin = await registeredProviders('resources/js/admin.ts');
     const occasions = await registeredProviders('resources/js/occasions.ts');
-    const application = new Map([...shared, ...profile, ...appearance, ...admin, ...occasions]);
-    assert.equal(application.size, shared.size + profile.size + appearance.size + admin.size + occasions.size, 'Application shadows a package provider');
+    const application = new Map([...shared, ...profile, ...appearance, ...occasions]);
+    assert.equal(application.size, shared.size + profile.size + appearance.size + occasions.size, 'Application shadows a package provider');
     assert.throws(() => checkView('<div x-data="wirechatChatt()">', 'example', shared), /unknown Alpine provider/);
     const editor = '<form x-data="WirechatProfileEditor()">';
     assert.throws(() => checkView(editor, 'package', shared), /unknown Alpine provider/);

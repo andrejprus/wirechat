@@ -1,8 +1,8 @@
 {{-- Search of all chats. --}}
 <div x-data="wirechatGlobalSearch" wire:ignore data-url="{{ $searchUrl }}" data-chat-url="{{ $chatUrl }}" data-widget="{{ $isWidget ? '1' : '0' }}"
     data-results="{{ __('wirechat::search.results') }}" x-on:wc-search-all.window="requested($event)">
-    <dialog x-ref="dialog" dusk="message-search" x-on:close="closed()" x-on:cancel="cancelled($event)" x-on:click="closeOnBackdrop($event)" aria-label="{{ __('wirechat::chat.search.title') }}"
-        class="wc-dialog-fade wc-gradient-surface m-auto h-dvh max-h-none w-screen max-w-none flex-col overflow-hidden border-zinc-200 bg-white p-0 text-zinc-900 wc-shadow-raised backdrop:bg-black/50 open:flex sm:h-[min(44rem,calc(100dvh-2rem))] sm:w-[min(32rem,calc(100vw-1rem))] sm:rounded-2xl sm:border dark:border-zinc-700 dark:bg-zinc-900 dark:text-white">
+    <x-wirechat::native-dialog :surface="false" x-ref="dialog" dusk="message-search" x-on:close="closed()" x-on:cancel="cancelled($event)" x-on:click="closeOnBackdrop($event)" aria-label="{{ __('wirechat::chat.search.title') }}"
+        class="wc-window-screen wc-gradient-surface m-auto h-dvh max-h-none w-screen max-w-none flex-col overflow-hidden border-zinc-200 bg-white p-0 text-zinc-900 wc-shadow-raised backdrop:bg-black/50 open:flex sm:h-[min(44rem,calc(100dvh-2rem))] sm:w-[min(32rem,calc(100vw-1rem))] sm:rounded-2xl sm:border dark:border-zinc-700 dark:bg-zinc-900 dark:text-white">
         <div class="border-b border-zinc-200 p-2 dark:border-zinc-700">
             <div class="flex items-center gap-1">
                 <x-wirechat::search.field :label="__('wirechat::chat.search.title')" :placeholder="__('wirechat::chat.search.placeholder')" :clear="true"
@@ -25,5 +25,5 @@
                 <p class="p-4 text-center text-sm text-zinc-500 dark:text-zinc-400">{{ __('wirechat::chat.search.hint') }}</p>
             </x-wirechat::search.results>
         </div>
-    </dialog>
+    </x-wirechat::native-dialog>
 </div>

@@ -41,6 +41,7 @@ import { wirechatActivity, wirechatPresence } from './wirechat/presence';
 import { wirechatPlayer } from './wirechat/player';
 import { wirechatRecorder } from './wirechat/recorder';
 import { smoothMouseWheel } from './wirechat/scroll';
+import { wirechatSheet } from './wirechat/sheet';
 import { wirechatScrollLatest } from './wirechat/scroll-latest';
 import { wirechatSecretChat } from './wirechat/secret-loader';
 import { wirechatQuote } from './wirechat/quote';
@@ -104,7 +105,7 @@ register({
     wirechatStatusExpiry,
     wirechatActivity,
     wirechatRecorder,
-    wirechatScrollLatest,
+    wirechatScrollLatest, wirechatSheet,
     wirechatSecretChat,
     wirechatAutoLoad,
     wirechatGroupField,

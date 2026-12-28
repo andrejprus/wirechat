@@ -2808,6 +2808,27 @@ header[dusk="header"] {
     to { transform: rotate(1turn); }
 }
 
+/* What every window has: it never outgrows the visible screen, and its scrolling stays inside. */
+@layer components {
+    .wc-window {
+        max-height: calc(100dvh - #{safe(top)} - #{safe(bottom)} - 1rem);
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        scrollbar-width: thin;
+    }
+}
+
+/* A window that fills a phone's screen keeps to its safe area. */
+@media #{map.get($media, 'below-tablet')} {
+    .wc-window-screen {
+        padding-block: safe(top) safe(bottom);
+    }
+}
+
+.wc-sheet {
+    padding-block: safe(top, 1rem) safe(bottom, 1rem);
+}
+
 /* The administration's menu is a popover only on narrow screens; wide ones always show it. */
 @media #{map.get($media, 'motion')} and (width < 64rem) {
     .wc-side-menu {

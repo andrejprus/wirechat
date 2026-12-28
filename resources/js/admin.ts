@@ -1,26 +1,4 @@
-import { component, register, type Stop } from './wirechat/alpine';
-
-/** The side card of an administration list: focus moves into it and back to what opened it. */
-function adminPeek() {
-    let opener: HTMLElement | null = null;
-
-    return component<{ close(): void }>()({
-        init() {
-            opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-            this.$nextTick(() => this.$refs.close?.focus());
-        },
-        destroy() {
-            if (opener?.isConnected) opener.focus();
-        },
-        /** The server removes the panel, so it slides away first. */
-        close() {
-            const panel = this.$root;
-            panel.dataset.wcClosing = '';
-            void Promise.allSettled(panel.getAnimations().map(animation => animation.finished))
-                .then(() => this.$wire.close());
-        },
-    });
-}
+import type { Stop } from './wirechat/alpine';
 
 /**
  * `<wc-admin-chart>`: its code and Google's are fetched only where one is shown. A chart that
@@ -47,6 +25,5 @@ function defineAdminChart() {
     });
 }
 
-register({ adminPeek });
 // The view checks read this module without a document.
 if (typeof customElements !== 'undefined') defineAdminChart();
