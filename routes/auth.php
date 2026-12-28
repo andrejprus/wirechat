@@ -4,6 +4,7 @@
  * Sign-in pages (see AuthServiceProvider).
  */
 
+use App\Http\Controllers\AnnouncementReadController;
 use App\Http\Controllers\Auth\AccountRequestController;
 use App\Http\Controllers\Auth\LocaleController;
 use App\Http\Controllers\Auth\PasswordResetController;
@@ -78,4 +79,5 @@ Route::middleware('auth')->group(function (): void {
     Route::get('/two-factor', [TwoFactorController::class, 'show'])->name('two-factor');
     Route::post('/two-factor', [TwoFactorController::class, 'store'])->name('two-factor.store');
     Route::delete('/two-factor', [TwoFactorController::class, 'destroy'])->name('two-factor.destroy');
+    Route::post('/announcements/{announcement}/read', AnnouncementReadController::class)->whereNumber('announcement')->name('announcements.read');
 });

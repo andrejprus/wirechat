@@ -37,6 +37,10 @@ class Roles extends Component
     #[FlatInput]
     public array $assign = [];
 
+    /** @var array<mixed> the rights ticked for the edited role */
+    #[FlatInput]
+    public array $rights = [];
+
     #[FlatInput]
     public string $password = '';
 
@@ -58,8 +62,8 @@ class Roles extends Component
         $this->form = [
             'name' => (string) $role?->label(),
             'description' => (string) $role?->description,
-            'abilities' => $role->abilities ?? [],
         ];
+        $this->rights = $role->abilities ?? [];
         $this->resetValidation();
     }
 
@@ -70,12 +74,12 @@ class Roles extends Component
         $this->validate([
             'form.name' => ['required', 'string', 'max:60'],
             'form.description' => ['nullable', 'string', 'max:500'],
-            'form.abilities' => ['array'],
-            'form.abilities.*' => [Rule::in(Abilities::ALL)],
+            'rights' => ['array'],
+            'rights.*' => [Rule::in(Abilities::ALL)],
         ]);
         $this->confirmPassword($administrator, $this->password, 'password', 'role_saved');
         $role = $this->editingId === 0 ? new Role : Role::query()->findOrFail($this->editingId);
-        $abilities = array_values(array_unique($this->form['abilities'] ?? []));
+        $abilities = array_values(array_unique($this->rights));
 
         // The full role stays full, and nobody hands out what they do not hold.
         abort_if($role->key === 'administrator', 403);

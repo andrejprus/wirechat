@@ -5,6 +5,7 @@ return [
     'subjects' => ['user' => 'Account', 'group' => 'Group', 'report' => 'Report', 'role' => 'Role', 'setting' => 'Setting', 'reason' => 'Reason', 'announcement' => 'Announcement'],
     'actions' => [
         'sessions_ended' => 'Sessions ended',
+        'announcement_saved' => 'Announcement saved', 'announcement_sent' => 'Announcement sent', 'announcement_withdrawn' => 'Announcement withdrawn',
         'role_saved' => 'Role saved', 'role_removed' => 'Role deleted', 'role_assigned' => 'Role given', 'role_revoked' => 'Role taken away',
         'approval_granted' => 'Second approval given', 'approval_refused' => 'Request refused', 'setting_changed' => 'Setting changed', 'setting_reset' => 'Setting set back to standard', 'report_taken' => 'Report taken', 'report_updated' => 'Report updated', 'report_resolved' => 'Report resolved', 'report_rejected' => 'Report rejected',
         'group_created' => 'Group created', 'group_edited' => 'Group edited', 'group_warning' => 'Group warned', 'group_announcement' => 'Announcement sent to a group',

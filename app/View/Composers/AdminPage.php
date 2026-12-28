@@ -20,6 +20,7 @@ class AdminPage
         'journal' => ['account::moderation.nav.journal', 'list', 'journal.view'],
         'sign-ins' => ['account::moderation.nav.signins', 'login', 'users.view'],
         'bin' => ['account::removal.nav', 'trash', 'users.view'],
+        'announcements' => ['account::announcements.nav', 'megaphone', 'announcements.manage'],
         'approvals' => ['account::approvals.nav', 'check', 'users.restrict'],
         'roles' => ['account::roles.nav', 'shield', 'roles.manage'],
         'settings' => ['account::settings.nav', 'sliders', 'settings.manage'],

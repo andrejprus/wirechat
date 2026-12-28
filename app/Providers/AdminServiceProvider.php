@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Livewire\Admin\Announcements;
 use App\Livewire\Admin\Appeals;
 use App\Livewire\Admin\Approvals as ApprovalsPage;
 use App\Livewire\Admin\Bin;
@@ -47,6 +48,7 @@ class AdminServiceProvider extends ServiceProvider
         Livewire::component('app.admin.journal', Journal::class);
         Livewire::component('app.admin.reports', Reports::class);
         Livewire::component('app.admin.roles', Roles::class);
+        Livewire::component('app.admin.announcements', Announcements::class);
         Livewire::component('app.admin.approvals', ApprovalsPage::class);
         Livewire::component('app.admin.settings', SettingsPage::class);
         Livewire::component('app.admin.sign-ins', SignIns::class);

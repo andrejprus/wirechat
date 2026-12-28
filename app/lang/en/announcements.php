@@ -1,0 +1,25 @@
+<?php
+
+return [
+    'nav' => 'Announcements',
+    'create' => 'New announcement',
+    'language' => 'Language of the text',
+    'title' => 'Title',
+    'body' => 'Text',
+    'audience_value' => 'Language code, country code or group number',
+    'audiences' => ['all' => 'Everybody', 'locale' => 'One language', 'country' => 'One country', 'group' => 'One group'],
+    'channels' => ['banner' => 'Banner', 'chat' => 'Chat message', 'mail' => 'Email'],
+    'columns' => ['audience' => 'Recipients', 'channels' => 'Channels', 'starts' => 'Start', 'ends' => 'End', 'recipients' => 'Sent to', 'read' => 'Read'],
+    'importance' => 'Importance',
+    'importances' => ['1' => 'Normal', '2' => 'Important', '3' => 'Urgent'],
+    'needs_confirmation' => 'Readers must confirm',
+    'draft' => 'Draft',
+    'sent' => 'Sent',
+    'send' => 'Send',
+    'stop' => 'Stop showing',
+    'discard' => 'Discard draft',
+    'password' => 'Your password, needed to send',
+    'confirm' => 'I have read it',
+    'close' => 'Close',
+    'cancel' => 'Cancel',
+];

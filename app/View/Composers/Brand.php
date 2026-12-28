@@ -5,14 +5,27 @@ declare(strict_types=1);
 namespace App\View\Composers;
 
 use App\Admin\SettingsCatalogue;
+use App\Models\User;
+use App\Moderation\Announcement;
 use App\Services\Admin\Settings;
+use App\Services\Banners;
 use Illuminate\Support\Carbon;
 use Illuminate\View\View;
 
 /** The name's pictures and the notice every page carries. */
 class Brand
 {
-    public function __construct(private readonly Settings $settings) {}
+    public function __construct(private readonly Settings $settings, private readonly Banners $banners) {}
+
+    /** @return list<array{id: int, title: string, body: string, confirm: bool, urgent: bool}> */
+    private function announcements(): array
+    {
+        $user = auth()->user();
+
+        return $user instanceof User ? array_map(static fn (Announcement $one): array => [
+            'id' => $one->id, 'title' => $one->title(), 'body' => $one->body(), 'confirm' => $one->needs_confirmation, 'urgent' => $one->importance === 3,
+        ], $this->banners->for($user)) : [];
+    }
 
     public function compose(View $view): void
     {
@@ -27,6 +40,7 @@ class Brand
         $view->with([
             'brandLogo' => $picture('interface.logo'),
             'brandIcon' => $picture('interface.icon'),
+            'announcements' => $this->announcements(),
             'banner' => $banner !== '' && ($until === '' || Carbon::parse($until)->endOfDay()->isFuture()) ? $banner : null,
         ]);
     }

@@ -51,7 +51,7 @@
                 <legend class="mb-1 font-medium">{{ __('account::roles.rights') }}</legend>
                 @foreach ($abilities as $ability => $label)
                     <x-wirechat::label wire:key="ability-{{ $ability }}" class="flex items-center gap-2">
-                        <x-wirechat::input type="checkbox" value="{{ $ability }}" wire:model="form.abilities" class="size-4 accent-primary-600" />
+                        <x-wirechat::input type="checkbox" value="{{ $ability }}" wire:model="rights" class="size-4 accent-primary-600" />
                         {{ $label }}
                     </x-wirechat::label>
                 @endforeach

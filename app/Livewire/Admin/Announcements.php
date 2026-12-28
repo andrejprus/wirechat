@@ -1,0 +1,233 @@
+<?php
+
+namespace App\Livewire\Admin;
+
+use App\Http\Middleware\SetLocale;
+use App\Jobs\DeliverAnnouncement;
+use App\Livewire\Admin\Concerns\AuthorizesAdministrator;
+use App\Livewire\Admin\Concerns\ConfirmsPassword;
+use App\Livewire\Admin\Concerns\ListsRecords;
+use App\Moderation\Announcement;
+use App\Moderation\Journal;
+use App\Moderation\ViewerZone;
+use App\Services\Banners;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Carbon;
+use Illuminate\Validation\Rule;
+use Illuminate\View\View;
+use Livewire\Attributes\Locked;
+use Livewire\Component;
+use Wirechat\Wirechat\Livewire\Attributes\FlatInput;
+
+class Announcements extends Component
+{
+    /** @use ListsRecords<Model> */
+    use AuthorizesAdministrator, ConfirmsPassword, ListsRecords;
+
+    /** The announcement being written; 0 is a new one. */
+    #[Locked]
+    public ?int $editingId = null;
+
+    /** @var array<mixed> */
+    #[FlatInput]
+    public array $form = [];
+
+    /** @var array<mixed> language => title */
+    #[FlatInput]
+    public array $titles = [];
+
+    /** @var array<mixed> language => text */
+    #[FlatInput]
+    public array $bodies = [];
+
+    /** @var array<mixed> */
+    #[FlatInput]
+    public array $channels = [];
+
+    #[FlatInput]
+    public string $language = '';
+
+    #[FlatInput]
+    public string $password = '';
+
+    public function dehydrate(): void
+    {
+        $this->password = '';
+    }
+
+    public function edit(mixed $id): void
+    {
+        $this->administrator();
+        $id = $id === 0 ? 0 : $this->recordId($id);
+        $one = $id === 0 ? null : Announcement::query()->whereNull('sent_at')->findOrFail($id);
+        $zone = ViewerZone::of($this->administrator());
+        $time = static fn (?Carbon $at): string => (string) $at?->copy()->setTimezone($zone)->format('Y-m-d\\TH:i');
+        $this->editingId = $id;
+        $this->language = (string) config('app.fallback_locale', 'en');
+        $this->titles = $one->titles ?? [];
+        $this->bodies = $one->bodies ?? [];
+        $this->channels = $one->channels ?? ['banner'];
+        $this->form = [
+            'audience' => $one->audience ?? 'all', 'audience_value' => (string) $one?->audience_value,
+            'starts' => $time($one?->starts_at), 'ends' => $time($one?->ends_at),
+            'importance' => $one->importance ?? 1, 'needs_confirmation' => $one->needs_confirmation ?? false,
+        ];
+        $this->resetValidation();
+    }
+
+    public function cancel(): void
+    {
+        $this->administrator();
+        $this->editingId = null;
+    }
+
+    public function save(Journal $journal): void
+    {
+        $administrator = $this->administrator();
+        abort_if($this->editingId === null, 409);
+        $fallback = (string) config('app.fallback_locale', 'en');
+        $this->validate([
+            "titles.{$fallback}" => ['required', 'string', 'max:150'],
+            "bodies.{$fallback}" => ['required', 'string', 'max:4000'],
+            'titles.*' => ['nullable', 'string', 'max:150'],
+            'bodies.*' => ['nullable', 'string', 'max:4000'],
+            'form.audience' => ['required', Rule::in(Announcement::AUDIENCES)],
+            'form.audience_value' => ['nullable', 'required_unless:form.audience,all', 'string', 'max:40'],
+            'channels' => ['required', 'array'],
+            'channels.*' => [Rule::in(Announcement::CHANNELS)],
+            'form.starts' => ['nullable', 'date'],
+            'form.ends' => ['nullable', 'date', 'after:now'],
+            'form.importance' => ['required', 'integer', 'between:1,3'],
+        ]);
+        $zone = ViewerZone::of($administrator);
+        $time = fn (string $field): ?Carbon => trim((string) ($this->form[$field] ?? '')) === '' ? null : Carbon::parse((string) $this->form[$field], $zone)->utc();
+        $texts = static fn (array $values): array => array_filter(array_intersect_key(array_map(static fn (mixed $text): string => trim((string) $text), $values), SetLocale::LOCALES));
+        $one = $this->editingId === 0 ? new Announcement(['created_by' => $administrator->getKey()]) : Announcement::query()->whereNull('sent_at')->findOrFail($this->editingId);
+        $one->fill([
+            'titles' => $texts($this->titles), 'bodies' => $texts($this->bodies), 'audience' => $this->form['audience'],
+            'audience_value' => $this->form['audience'] === 'all' ? null : trim((string) $this->form['audience_value']),
+            'channels' => array_values($this->channels), 'starts_at' => $time('starts'), 'ends_at' => $time('ends'),
+            'importance' => (int) $this->form['importance'], 'needs_confirmation' => filter_var($this->form['needs_confirmation'] ?? false, FILTER_VALIDATE_BOOL),
+        ])->save();
+        $journal->record($administrator, 'announcement_saved', $one);
+        $this->editingId = null;
+    }
+
+    /** Sending cannot be taken back, so the password is asked for. */
+    public function send(mixed $id, Banners $banners, Journal $journal): void
+    {
+        $administrator = $this->administrator();
+        $one = Announcement::query()->whereNull('sent_at')->findOrFail($this->recordId($id));
+        $this->confirmPassword($administrator, $this->password, 'password', 'announcement_sent');
+        $one->forceFill(['sent_at' => now(), 'recipients' => $one->audienceQuery()->count()])->save();
+        $journal->record($administrator, 'announcement_sent', $one, null, ['recipients' => $one->recipients, 'channels' => $one->channels]);
+        $banners->changed();
+
+        if (array_intersect($one->channels, ['chat', 'mail']) !== []) {
+            DeliverAnnouncement::dispatch($one, $administrator);
+        }
+    }
+
+    /** Ends a banner, or throws a draft away. */
+    public function withdraw(mixed $id, Banners $banners, Journal $journal): void
+    {
+        $administrator = $this->administrator();
+        $one = Announcement::query()->findOrFail($this->recordId($id));
+        $journal->record($administrator, 'announcement_withdrawn', $one);
+
+        if ($one->sent_at === null) {
+            $one->delete();
+        } else {
+            $one->forceFill(['ends_at' => now()])->save();
+        }
+
+        $banners->changed();
+    }
+
+    protected function ability(): string
+    {
+        return 'announcements.manage';
+    }
+
+    protected function listKey(): string
+    {
+        return 'announcements';
+    }
+
+    protected function filterFields(): array
+    {
+        return [
+            'state' => ['label' => __('account::users.status'), 'type' => 'select', 'options' => ['draft' => __('account::announcements.draft'), 'sent' => __('account::announcements.sent')]],
+            ...$this->dateFilters(),
+        ];
+    }
+
+    protected function columns(): array
+    {
+        return collect(['audience', 'channels', 'starts', 'ends', 'recipients', 'read'])->mapWithKeys(static fn (string $column): array => [$column => __('account::announcements.columns.'.$column)])->all();
+    }
+
+    /** @return Builder<covariant Model> */
+    protected function listQuery(): Builder
+    {
+        $needle = $this->needle();
+        $query = Announcement::query()
+            ->when($needle !== '', static fn (Builder $all) => $all->where('titles', 'like', '%'.$needle.'%'))
+            ->when($this->filterValue('state') === 'draft', static fn (Builder $all) => $all->whereNull('sent_at'))
+            ->when($this->filterValue('state') === 'sent', static fn (Builder $all) => $all->whereNotNull('sent_at'));
+        $this->betweenFilterDates($query);
+
+        return $this->sorting() === 'oldest' ? $query->oldest('id') : $query->latest('id');
+    }
+
+    /** @param Collection<int, Model> $records */
+    protected function listRows(Collection $records): array
+    {
+        $zone = ViewerZone::of($this->administrator());
+        $date = static fn (?Carbon $at): ?string => $at?->copy()->setTimezone($zone)->isoFormat('LLL');
+
+        return $records->map(function (Model $record) use ($date): array {
+            abort_unless($record instanceof Announcement, 404);
+            $draft = $record->sent_at === null;
+            $actions = [];
+
+            if ($draft) {
+                $actions[] = ['label' => __('account::roles.edit'), 'icon' => 'edit', 'click' => "edit({$record->id})"];
+                $actions[] = ['label' => __('account::announcements.send'), 'icon' => 'send', 'click' => "send({$record->id})"];
+            }
+
+            if ($draft || $record->ends_at === null || $record->ends_at->isFuture()) {
+                $actions[] = ['label' => __($draft ? 'account::announcements.discard' : 'account::announcements.stop'), 'icon' => $draft ? 'trash' : 'stop', 'click' => "withdraw({$record->id})", 'danger' => true];
+            }
+
+            return [
+                'id' => $record->id,
+                'title' => $record->title(),
+                'subtitle' => mb_strimwidth($record->body(), 0, 160, '…'),
+                'icon' => 'megaphone',
+                'badges' => array_filter([
+                    $draft ? ['label' => __('account::announcements.draft'), 'icon' => 'edit', 'tone' => 'muted'] : ['label' => __('account::announcements.sent').' '.$date($record->sent_at), 'icon' => 'check', 'tone' => 'accent'],
+                    $record->importance === 3 ? ['label' => __('account::announcements.importances.3'), 'icon' => 'warning', 'tone' => 'danger'] : null,
+                ]),
+                'cells' => [
+                    'audience' => __('account::announcements.audiences.'.$record->audience).($record->audience_value === null ? '' : ': '.$record->audience_value),
+                    'channels' => implode(', ', array_map(static fn (string $channel): string => __('account::announcements.channels.'.$channel), $record->channels)),
+                    'starts' => $date($record->starts_at),
+                    'ends' => $date($record->ends_at),
+                    'recipients' => $draft ? null : $record->recipients,
+                    'read' => $draft ? null : $record->reads(),
+                ],
+                'actions' => $actions,
+            ];
+        })->all();
+    }
+
+    public function render(): View
+    {
+        $this->administrator();
+
+        return $this->listView(['before' => 'app::admin.announcement-form', 'locales' => SetLocale::LOCALES]);
+    }
+}

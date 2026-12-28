@@ -4,3 +4,23 @@
         <span class="whitespace-pre-line wrap-anywhere" dir="auto">{{ $banner }}</span>
     </p>
 @endif
+@if ($announcements)
+    <div class="pointer-events-none fixed inset-x-2 bottom-2 z-50 mx-auto flex max-h-[60vh] max-w-xl flex-col gap-2 overflow-y-auto">
+        @foreach ($announcements as $announcement)
+            <section role="{{ $announcement['urgent'] ? 'alert' : 'status' }}" dusk="announcement-{{ $announcement['id'] }}" @class([
+                'pointer-events-auto rounded-xl border p-3 text-sm shadow-lg wrap-anywhere',
+                'border-red-300 bg-red-50 text-red-900 dark:border-red-800 dark:bg-red-950 dark:text-red-100' => $announcement['urgent'],
+                'border-zinc-200 bg-white text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100' => ! $announcement['urgent'],
+            ])>
+                <h2 class="flex items-center gap-2 font-semibold" dir="auto"><x-wirechat::glyph name="megaphone" />{{ $announcement['title'] }}</h2>
+                <p class="mt-1 whitespace-pre-line" dir="auto">{{ $announcement['body'] }}</p>
+                <form method="POST" action="{{ route('announcements.read', $announcement['id']) }}" class="mt-2 flex justify-end">
+                    @csrf
+                    <x-wirechat::button variant="plain" type="submit" class="rounded-lg px-3 py-1.5 font-medium underline">
+                        {{ __($announcement['confirm'] ? 'account::announcements.confirm' : 'account::announcements.close') }}
+                    </x-wirechat::button>
+                </form>
+            </section>
+        @endforeach
+    </div>
+@endif
