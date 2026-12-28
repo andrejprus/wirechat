@@ -265,7 +265,7 @@ return [
                 'label' => 'О группе',
             ],
             'labels' => [
-                'members' => 'Участников:',
+                'members' => 'Участники',
                 'add_description' => 'Добавьте описание группы',
             ],
             'inputs' => [

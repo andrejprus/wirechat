@@ -4,7 +4,7 @@
     @endif
     class="w-full sticky inset-x-0 top-0 z-10 flex flex-col bg-[var(--wc-light-primary)] dark:bg-[var(--wc-dark-secondary)]">
 
-    <div class="border-b border-zinc-200/80 dark:border-zinc-700/60 flex w-full items-center px-4 py-3 gap-2 md:gap-4">
+    <div class="border-b border-zinc-200/80 dark:border-zinc-700/60 flex w-full items-center px-2 py-3 gap-1 sm:px-4 sm:gap-2 md:gap-4">
 
         @if ($this->isWidget() || $chatsRoute === null)
             <x-wirechat::button

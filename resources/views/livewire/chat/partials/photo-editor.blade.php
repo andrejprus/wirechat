@@ -110,7 +110,7 @@
             <x-wirechat::dialog-bar :close-label="__('wirechat::media.close')">
                 <h2 tabindex="-1" autofocus class="text-base font-semibold outline-hidden">{{ __('wirechat::media.editor.all_emoji') }}</h2>
             </x-wirechat::dialog-bar>
-            <div class="wc-emoji-panel relative flex min-h-0 w-full flex-1 py-2 sm:px-3">
+            <div class="wc-emoji-panel relative flex min-h-0 w-full flex-1 py-2 sm:px-3 [--wc-picker-background:#fff] dark:[--wc-picker-background:var(--color-zinc-800)]">
                 @include('wirechat::livewire.chat.partials.emoji-catalog', ['pickerDusk' => 'photo-emoji-picker'])
             </div>
         </div>
