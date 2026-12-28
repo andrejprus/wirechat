@@ -8,6 +8,7 @@ use App\Application;
 use App\Http\Middleware\RequireAppUpdate;
 use App\Http\Middleware\SecurityHeaders;
 use App\Security\AppKeyFile;
+use Illuminate\Database\ConcurrencyErrorDetector;
 use Illuminate\Foundation\Bootstrap\LoadConfiguration;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -40,6 +41,13 @@ $app = Application::configure(basePath: dirname(__DIR__))
         // Passwords are left out already. A reset token and a second-step code
         // must not wait in the session with the rest of a refused form either.
         $exceptions->dontFlash(['token', 'code']);
+
+        // Another writer held the database for longer than the busy timeout. The
+        // lock at the start of a transaction throws PDOException, a statement its
+        // subclass QueryException.
+        $exceptions->render(static fn (PDOException $e) => (new ConcurrencyErrorDetector)->causedByConcurrencyError($e)
+            ? response('', 503, ['Retry-After' => '2'])
+            : null);
     })->create();
 
 $app->afterBootstrapping(LoadConfiguration::class, AppKeyFile::apply(...));

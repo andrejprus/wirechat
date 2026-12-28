@@ -112,6 +112,9 @@ class AppServiceProvider extends ServiceProvider
         config([
             'database.connections.sqlite.journal_mode' => 'wal',
             'database.connections.sqlite.transaction_mode' => 'IMMEDIATE',
+            // PHP's own wait is a minute, longer than a request may run: a writer
+            // gives up well before that and is told to try again (bootstrap/app.php).
+            'database.connections.sqlite.busy_timeout' => 5000,
         ]);
     }
 
