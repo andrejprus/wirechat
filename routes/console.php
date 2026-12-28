@@ -9,8 +9,10 @@ use App\Services\Admin\AccountRemoval;
 use App\Services\Admin\Alerts;
 use App\Services\Admin\GroupRemoval;
 use App\Services\Admin\Settings;
+use App\Services\Admin\SystemReport;
 use Database\Seeders\Demo\Commands;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schedule;
 use Illuminate\Support\Facades\Schema;
@@ -64,6 +66,31 @@ Artisan::command('admin:digest', function (Settings $settings, Alerts $alerts): 
 })->purpose('Mail the administrators the daily summary, when switched on');
 
 Schedule::command('admin:digest')->dailyAt('07:00')->withoutOverlapping();
+
+// The administration shows when the scheduler last ran.
+Schedule::call(static fn () => Cache::forever('scheduler-seen', now()->timestamp))->everyMinute()->name('admin:heartbeat');
+
+// Warnings about space and the queue, at most once a day.
+Artisan::command('admin:watch', function (Settings $settings, SystemReport $report, Alerts $alerts): void {
+    $lines = [];
+
+    if (($percent = $report->usedPercent()) >= (int) $settings->get('storage.warn_disk_percent', 90)) {
+        $lines[] = ['account::system.warning_disk', ['percent' => $percent]];
+    }
+
+    if (($waiting = (int) $report->waitingJobs()) >= (int) $settings->get('storage.warn_queue', 1000)) {
+        $lines[] = ['account::system.warning_queue', ['count' => $waiting]];
+    }
+
+    // Only to the address saved for it: without one nothing is sent.
+    $address = (string) $settings->get('storage.warn_email', '');
+
+    if ($lines !== [] && $address !== '' && Cache::add('admin-warned', true, now()->addDay())) {
+        $alerts->sendTo($address, 'account::system.warning_subject', $lines);
+    }
+})->purpose('Mail a warning when space or the queue passes its limit');
+
+Schedule::command('admin:watch')->hourly()->withoutOverlapping();
 
 if (class_exists(Commands::class)) {
     Commands::register();

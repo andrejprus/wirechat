@@ -7,6 +7,7 @@ use App\Moderation\AdminNotice;
 use App\Moderation\RecipientLocale;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Notification;
 
 /** Mail to the administrators. Every kind of it is off until switched on in the settings. */
 class Alerts
@@ -17,6 +18,12 @@ class Alerts
         return User::query()->where('is_staff', true)
             ->orWhereIn(DB::raw('lower(email)'), array_map(mb_strtolower(...), (array) config('admin.emails')))
             ->get()->filter(static fn (User $user): bool => $user->canAdminister($ability))->values();
+    }
+
+    /** @param list<array{string, array<string, string|int>}> $lines */
+    public function sendTo(string $address, string $subject, array $lines): void
+    {
+        rescue(static fn () => Notification::route('mail', $address)->notify(new AdminNotice($subject, $lines)));
     }
 
     /** @param list<array{string, array<string, string|int>}> $lines */

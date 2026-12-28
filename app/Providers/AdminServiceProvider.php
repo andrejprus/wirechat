@@ -13,6 +13,7 @@ use App\Livewire\Admin\Roles;
 use App\Livewire\Admin\Settings as SettingsPage;
 use App\Livewire\Admin\SignIns;
 use App\Livewire\Admin\Statistics;
+use App\Livewire\Admin\System;
 use App\Livewire\Admin\Users;
 use App\Models\User;
 use App\Moderation\Restrictions;
@@ -48,6 +49,7 @@ class AdminServiceProvider extends ServiceProvider
         Livewire::component('app.admin.journal', Journal::class);
         Livewire::component('app.admin.reports', Reports::class);
         Livewire::component('app.admin.roles', Roles::class);
+        Livewire::component('app.admin.system', System::class);
         Livewire::component('app.admin.announcements', Announcements::class);
         Livewire::component('app.admin.approvals', ApprovalsPage::class);
         Livewire::component('app.admin.settings', SettingsPage::class);
