@@ -355,6 +355,22 @@ class Chats extends Component
             ->count();
     }
 
+    /** Requests waiting for this user's answer, which the header announces. */
+    public function incomingMessageRequestsCount(): int
+    {
+        $user = $this->auth;
+
+        if (! $user || ! $this->panel()->hasMessageRequests()) {
+            return 0;
+        }
+
+        return Wirechat::messageRequestModelClass()::query()
+            ->whereHas('conversation')
+            ->pending()
+            ->whereRecipient($user)
+            ->count();
+    }
+
     /**
      * Computed conversations:
      * - avoids ModelSynth per-model refetch

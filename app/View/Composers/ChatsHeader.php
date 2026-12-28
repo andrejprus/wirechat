@@ -60,13 +60,18 @@ class ChatsHeader extends Composer
         $hasMessageRequests = $panel->hasMessageRequests();
         $canCreateGroups = $panel->hasGroups() && $panel->hasCreateGroupAction() && Access::createGroups(auth()->user());
 
+        $incoming = $hasMessageRequests ? $component->incomingMessageRequestsCount() : 0;
+        // While requests wait they have a button of their own; a menu must not only repeat it.
+        $requestsInMenu = $hasMessageRequests && ($incoming === 0 || $hasSettings || $canCreateGroups);
+        $menuActions = count(array_filter([$hasSettings, $requestsInMenu, $canCreateGroups]));
+
         return [
             'hasSettings' => $hasSettings,
             'hasMessageRequests' => $hasMessageRequests,
-            'pendingMessageRequestsCount' => $hasMessageRequests ? $component->pendingMessageRequestsCount() : 0,
+            'pendingMessageRequestsCount' => $incoming,
             'canCreateGroups' => $canCreateGroups,
-            'hasHeaderMenuActions' => $hasSettings || $hasMessageRequests || $canCreateGroups,
-            'hasSingleHeaderMenuAction' => count(array_filter([$hasSettings, $hasMessageRequests, $canCreateGroups])) === 1,
+            'hasHeaderMenuActions' => $menuActions > 0,
+            'hasSingleHeaderMenuAction' => $menuActions === 1,
             'homeUrl' => $panel->getHomeUrl(),
         ];
     }
