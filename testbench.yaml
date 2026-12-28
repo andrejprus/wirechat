@@ -1,6 +1,0 @@
-providers:
-  - Livewire\LivewireServiceProvider
-  - Wirechat\Wirechat\WirechatServiceProvider
-migrations:
-  - database/app-migrations
-  - database/migrations

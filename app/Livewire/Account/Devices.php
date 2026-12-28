@@ -6,6 +6,7 @@ use App\Admin\PasswordRules;
 use App\Admin\SessionRegistry;
 use App\Auth\TrustedDevices;
 use App\Models\User;
+use App\Moderation\SignIn;
 use App\Moderation\ViewerZone;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
@@ -173,6 +174,13 @@ class Devices extends SettingsPage
         $date = ViewerZone::dates(ViewerZone::of($user), 'LL LT');
 
         return view('app::settings.devices', [
+            'signIns' => SignIn::query()->where('user_id', $user->getKey())->where('succeeded', true)->latest('id')->limit(10)->get()
+                ->map(static fn (SignIn $entry): array => [
+                    'id' => $entry->id,
+                    'title' => TrustedDevices::label($entry->device) ?? __('account::devices.unknown'),
+                    'ip' => $entry->ip,
+                    'time' => $date($entry->created_at),
+                ])->all(),
             'devices' => array_map(static fn (array $device): array => [
                 ...$device,
                 'title' => $device['name'] ?? $device['label'] ?? __('account::devices.unknown'),

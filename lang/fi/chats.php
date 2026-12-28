@@ -101,10 +101,6 @@ return [
                     'label' => 'Ryhmät',
                     'description' => 'Ilmoita ryhmien uusista tapahtumista.',
                 ],
-                'previews' => [
-                    'label' => 'Näytä esikatselut',
-                    'description' => 'Näytä viestin alku ilmoituksessa.',
-                ],
                 'sound' => [
                     'label' => 'Ääni',
                     'description' => 'Käytä ääntä ja värinää uusissa ilmoituksissa.',
@@ -113,6 +109,17 @@ return [
             'allow_browser' => 'Salli ilmoitukset tässä selaimessa',
             'blocked_browser' => 'Ilmoitukset on estetty. Salli ne tälle sivustolle selaimen asetuksissa.',
             'install_to_notify' => 'Saat ilmoitukset lisäämällä sovelluksen aloitusnäyttöön ja avaamalla sen sieltä.',
+            'content' => [
+                'label' => 'Mitä ilmoitukset näyttävät',
+                'description' => 'Koskee myös lukitusnäyttöä.',
+                'name_text' => 'Nimi ja viesti',
+                'name' => 'Vain nimi',
+                'count' => 'Vain viestien määrä',
+                'generic' => 'Vain ”Uusi viesti”',
+                'hidden' => 'Piilota lukitusnäytöllä',
+                'hidden_hint' => 'Android-sovellus ei näytä niitä lukitusnäytöllä; puhelimen selain ei näytä niitä lainkaan.',
+                'new_messages' => 'Uusia viestejä: :count',
+            ],
             'preview_disabled' => [
                 'private_title' => 'Uusi viesti',
                 'private_body' => ':sender lähetti sinulle viestin',

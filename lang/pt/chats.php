@@ -101,10 +101,6 @@ return [
                     'label' => 'Grupos',
                     'description' => 'Avisar quando houver atividade nos grupos.',
                 ],
-                'previews' => [
-                    'label' => 'Mostrar pré-visualizações',
-                    'description' => 'Mostrar uma pré-visualização do texto das mensagens nas notificações.',
-                ],
                 'sound' => [
                     'label' => 'Som',
                     'description' => 'Reproduzir um som e vibrar ao receber novas notificações.',
@@ -113,6 +109,17 @@ return [
             'allow_browser' => 'Permitir notificações neste navegador',
             'blocked_browser' => 'As notificações estão bloqueadas. Permita-as para este site nas definições do navegador.',
             'install_to_notify' => 'Para receber notificações, adicione a aplicação ao ecrã principal e abra-a a partir daí.',
+            'content' => [
+                'label' => 'O que as notificações mostram',
+                'description' => 'Vale também na tela bloqueada.',
+                'name_text' => 'Nome e mensagem',
+                'name' => 'Só o nome',
+                'count' => 'Só o número de mensagens',
+                'generic' => 'Só “Nova mensagem”',
+                'hidden' => 'Ocultar na tela bloqueada',
+                'hidden_hint' => 'O app Android não as mostra na tela bloqueada; o navegador do telefone não mostra nenhuma.',
+                'new_messages' => 'Novas mensagens: :count',
+            ],
             'preview_disabled' => [
                 'private_title' => 'Nova mensagem',
                 'private_body' => ':sender enviou-te uma mensagem',

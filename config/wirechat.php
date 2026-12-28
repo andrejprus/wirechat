@@ -209,7 +209,6 @@ return [
     'stylesheet' => 'resources/css/app.css',
     'javascript' => 'resources/js/app.js',
 
-
     /*
     |--------------------------------------------------------------------------
     | Media optimisation

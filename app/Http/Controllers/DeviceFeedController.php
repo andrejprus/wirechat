@@ -5,6 +5,7 @@ namespace Wirechat\Wirechat\Http\Controllers;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Wirechat\Wirechat\Enums\NotificationContent;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Helpers\MorphClassResolver;
 use Wirechat\Wirechat\Models\Conversation;
@@ -35,6 +36,11 @@ class DeviceFeedController
 
         $settings = Wirechat::settings($user);
         $chats = $settings->notifications_enabled ? $this->chats($panel, $user, $settings) : [];
+        $content = $settings->notificationContent();
+        if ($content->isAnonymous() && $chats !== []) {
+            // Keeping it off a locked screen is up to the app: it says that it can.
+            $chats = [$this->anonymous($panel, $chats, $content, $request->boolean('lockscreen'))];
+        }
 
         return response()->json([
             'channel' => 'private-'.$panel->getId().'.participant.'
@@ -89,6 +95,40 @@ class DeviceFeedController
         return $chats;
     }
 
+    /**
+     * One notification for all unread chats, naming no person, chat or text.
+     *
+     * @param  non-empty-list<array<string, mixed>>  $chats
+     * @return array<string, mixed>
+     */
+    private function anonymous(Panel $panel, array $chats, NotificationContent $content, bool $keepsOffLockScreen): array
+    {
+        $unread = $content === NotificationContent::COUNT ? array_sum(array_column($chats, 'unread')) : 1;
+        $latest = collect($chats)->flatMap(fn (array $chat): array => $chat['messages'])->sortBy('at')->last();
+        $app = (string) config('app.name');
+
+        return [
+            'id' => 'account',
+            'path' => parse_url((string) $panel->chatsUrl(), PHP_URL_PATH),
+            'title' => $app,
+            'group' => false,
+            'unread' => $unread,
+            'sound' => $chats[0]['sound'],
+            'avatar' => null,
+            'secret' => $content === NotificationContent::HIDDEN && $keepsOffLockScreen,
+            'mode' => $content->value,
+            'messages' => [[
+                'id' => $latest['id'],
+                'sender' => $app,
+                'avatar' => null,
+                'text' => $content === NotificationContent::COUNT
+                    ? __('wirechat::chats.settings.notifications.content.new_messages', ['count' => $unread])
+                    : __('wirechat::chats.settings.notifications.preview_disabled.private_title'),
+                'at' => $latest['at'],
+            ]],
+        ];
+    }
+
     private function announces(Conversation $conversation, UserSettings $settings): bool
     {
         // A first contact waits quietly in Requests, as in the browser.
@@ -128,7 +168,7 @@ class DeviceFeedController
         $title = $group
             ? ($conversation->group?->name ?: __('wirechat::chat.group.invite_link.page.labels.group_fallback'))
             : $this->name($latest->first());
-        $preview = $settings->notification_previews_enabled;
+        $preview = $settings->notificationContent()->showsText();
 
         return [
             'id' => (string) $conversation->getKey(),
@@ -136,6 +176,7 @@ class DeviceFeedController
             'title' => $title,
             'group' => $group,
             'unread' => $muted ? $latest->count() : $unread,
+            'mode' => $settings->notificationContent()->value,
             'sound' => $settings->sound_enabled,
             'avatar' => $group ? $conversation->group?->cover_url : $latest->first()->sendable?->wirechat_avatar_url,
             'messages' => $latest->take(self::MESSAGES)->reverse()->values()->map(fn (Message $message): array => [

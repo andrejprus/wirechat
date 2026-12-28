@@ -44,7 +44,11 @@ final class Attachments
         $source = $this->library->source($id);
         $file = new UploadedFile($source['path'], "cover-{$topic}.jpg", 'image/jpeg', test: true);
         $cover = $group->storeCoverPhoto($file);
-        $cover->meta = $this->meta($source);
+        // The application may recompress a cover, so its size is read from the stored file.
+        $disk = Storage::disk(Wirechat::storage()->disk());
+        $cover->meta = AttachmentMeta::fromLocalPath(
+            $disk->path($cover->file_path), $cover->mime_type, $disk->size($cover->file_path)
+        )->toArray();
         $cover->saveOrFail();
         $this->m->own('attachment', "cover/{$number}", $cover);
         $this->m->file("cover/{$number}", Wirechat::storage()->disk(), $cover->file_path, $id,

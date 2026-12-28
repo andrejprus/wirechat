@@ -98,10 +98,6 @@ return [
                     'label' => 'Grupas',
                     'description' => 'Paziņot par jaunumiem grupās.',
                 ],
-                'previews' => [
-                    'label' => 'Rādīt priekšskatījumus',
-                    'description' => 'Rādīt ziņas teksta priekšskatījumu paziņojumos.',
-                ],
                 'sound' => [
                     'label' => 'Skaņa',
                     'description' => 'Atskaņot skaņu un ieslēgt vibrāciju, saņemot jaunu paziņojumu.',
@@ -110,6 +106,17 @@ return [
             'allow_browser' => 'Atļaut paziņojumus šajā pārlūkprogrammā',
             'blocked_browser' => 'Paziņojumi ir bloķēti. Atļaujiet tos šai vietnei pārlūka iestatījumos.',
             'install_to_notify' => 'Lai saņemtu paziņojumus, pievienojiet lietotni sākuma ekrānam un atveriet to no turienes.',
+            'content' => [
+                'label' => 'Ko rādīt paziņojumos',
+                'description' => 'Attiecas arī uz bloķētu ekrānu.',
+                'name_text' => 'Vārdu un tekstu',
+                'name' => 'Tikai vārdu',
+                'count' => 'Tikai ziņu skaitu',
+                'generic' => 'Tikai “Jauna ziņa”',
+                'hidden' => 'Slēpt bloķētā ekrānā',
+                'hidden_hint' => 'Android lietotne tos nerāda bloķētā ekrānā; tālruņa pārlūks nerāda nemaz.',
+                'new_messages' => 'Jaunas ziņas: :count',
+            ],
             'preview_disabled' => [
                 'private_title' => 'Jauna ziņa',
                 'private_body' => ':sender nosūtīja tev ziņu',

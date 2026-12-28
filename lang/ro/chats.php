@@ -98,10 +98,6 @@ return [
                     'label' => 'Grupuri',
                     'description' => 'Anunță-mă când apare o activitate nouă în grupuri.',
                 ],
-                'previews' => [
-                    'label' => 'Arată previzualizări',
-                    'description' => 'Arată o parte din textul mesajului în notificări.',
-                ],
                 'sound' => [
                     'label' => 'Sunet',
                     'description' => 'Redă un sunet și activează vibrațiile pentru notificări noi.',
@@ -110,6 +106,17 @@ return [
             'allow_browser' => 'Permite notificările în acest browser',
             'blocked_browser' => 'Notificările sunt blocate. Permite-le pentru acest site în setările browserului.',
             'install_to_notify' => 'Pentru a primi notificări, adaugă aplicația pe ecranul principal și deschide-o de acolo.',
+            'content' => [
+                'label' => 'Ce arată notificările',
+                'description' => 'Se aplică și pe ecranul blocat.',
+                'name_text' => 'Numele și mesajul',
+                'name' => 'Doar numele',
+                'count' => 'Doar numărul de mesaje',
+                'generic' => 'Doar „Mesaj nou”',
+                'hidden' => 'Ascunde pe ecranul blocat',
+                'hidden_hint' => 'Aplicația Android nu le arată pe ecranul blocat; browserul telefonului nu arată niciuna.',
+                'new_messages' => 'Mesaje noi: :count',
+            ],
             'preview_disabled' => [
                 'private_title' => 'Mesaj nou',
                 'private_body' => ':sender ți-a trimis un mesaj',

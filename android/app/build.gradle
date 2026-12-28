@@ -23,6 +23,24 @@ if (pinned) {
     }
 }
 
+// The server's public identity key, taken for one origin. Empty: the app does not check.
+def serverKey = ''
+def identityFile = rootProject.file('.local/identity')
+if (identityFile.isFile()) {
+    def origin = ''
+    if (localSite) {
+        origin = 'https://wirechat.test'
+    } else if (pinned) {
+        def uri = new URI(server)
+        origin = 'https://' + uri.host.toLowerCase(Locale.ROOT) + (uri.port in [-1, 443] ? '' : ":${uri.port}")
+    }
+    def lines = identityFile.readLines()
+    if (lines.size() != 2 || lines[0] != origin || !(lines[1] ==~ /[A-Za-z0-9+\/]+=*/)) {
+        throw new GradleException('The identity key is not of this server. Run ./build.sh with --local or --server again.')
+    }
+    serverKey = lines[1]
+}
+
 // The one place the version is written: x.xx, and x * 100 + xx is its code.
 def appVersion = rootProject.file('version').text.trim()
 if (!(appVersion ==~ /[0-9]{1,4}\.[0-9]{2}/)) {
@@ -42,6 +60,7 @@ android {
         versionName = appVersion
         buildConfigField 'String', 'DEFAULT_SERVER', '"' + server + '"'
         buildConfigField 'boolean', 'LOCAL_SITE', localSite.toString()
+        buildConfigField 'String', 'SERVER_KEY', '"' + serverKey + '"'
     }
     sourceSets {
         main {

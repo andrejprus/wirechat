@@ -98,10 +98,6 @@ return [
                     'label' => 'Csoportok',
                     'description' => 'Értesítés a csoportok új eseményeiről.',
                 ],
-                'previews' => [
-                    'label' => 'Előnézetek megjelenítése',
-                    'description' => 'Az üzenetek szövegének előnézete az értesítésekben.',
-                ],
                 'sound' => [
                     'label' => 'Hang',
                     'description' => 'Hangjelzés és rezgés új értesítés érkezésekor.',
@@ -110,6 +106,17 @@ return [
             'allow_browser' => 'Értesítések engedélyezése ebben a böngészőben',
             'blocked_browser' => 'Az értesítések le vannak tiltva. Engedélyezze őket ehhez a webhelyhez a böngésző beállításaiban.',
             'install_to_notify' => 'Az értesítésekhez adja hozzá az alkalmazást a Főképernyőhöz, és onnan nyissa meg.',
+            'content' => [
+                'label' => 'Mit mutassanak az értesítések',
+                'description' => 'A zárolt képernyőn is érvényes.',
+                'name_text' => 'Nevet és üzenetet',
+                'name' => 'Csak a nevet',
+                'count' => 'Csak az üzenetek számát',
+                'generic' => 'Csak „Új üzenet”',
+                'hidden' => 'Elrejtés a zárolt képernyőn',
+                'hidden_hint' => 'Az Android-alkalmazás nem mutatja őket a zárolt képernyőn; a telefon böngészője egyáltalán nem.',
+                'new_messages' => 'Új üzenetek: :count',
+            ],
             'preview_disabled' => [
                 'private_title' => 'Új üzenet',
                 'private_body' => ':sender üzenetet küldött neked',

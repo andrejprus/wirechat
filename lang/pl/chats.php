@@ -98,10 +98,6 @@ return [
                     'label' => 'Grupy',
                     'description' => 'Powiadamiaj o nowej aktywności w grupach.',
                 ],
-                'previews' => [
-                    'label' => 'Pokazuj podgląd',
-                    'description' => 'Pokazuj treść wiadomości w powiadomieniach.',
-                ],
                 'sound' => [
                     'label' => 'Dźwięk',
                     'description' => 'Odtwarzaj dźwięk i włączaj wibracje przy nowych powiadomieniach.',
@@ -110,6 +106,17 @@ return [
             'allow_browser' => 'Zezwól na powiadomienia w tej przeglądarce',
             'blocked_browser' => 'Powiadomienia są zablokowane. Zezwól na nie dla tej witryny w ustawieniach przeglądarki.',
             'install_to_notify' => 'Aby otrzymywać powiadomienia, dodaj aplikację do ekranu początkowego i otwórz ją stamtąd.',
+            'content' => [
+                'label' => 'Co pokazują powiadomienia',
+                'description' => 'Dotyczy też zablokowanego ekranu.',
+                'name_text' => 'Imię i treść',
+                'name' => 'Tylko imię',
+                'count' => 'Tylko liczbę wiadomości',
+                'generic' => 'Tylko „Nowa wiadomość”',
+                'hidden' => 'Ukrywaj na zablokowanym ekranie',
+                'hidden_hint' => 'Aplikacja na Androida nie pokazuje ich na zablokowanym ekranie; przeglądarka w telefonie nie pokazuje ich wcale.',
+                'new_messages' => 'Nowe wiadomości: :count',
+            ],
             'preview_disabled' => [
                 'private_title' => 'Nowa wiadomość',
                 'private_body' => 'Masz wiadomość od użytkownika :sender',

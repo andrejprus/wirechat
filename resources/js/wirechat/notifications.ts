@@ -9,6 +9,7 @@ interface Settings {
     group: string;
     privateTitle: string;
     privateBody: string;
+    newMessages: string;
     groupBody: string;
     voiceMessage: string;
     videoMessage: string;
@@ -23,6 +24,8 @@ interface ParticipantEvent {
         sound?: boolean;
         conversation_name?: string | null;
         conversation_avatar_url?: string | null;
+        content?: 'name_text' | 'name' | 'count' | 'generic' | 'hidden';
+        count?: number | null;
     };
     message?: {
         id: Id;
@@ -138,9 +141,15 @@ export function wirechatNotifications(settings: Settings) {
         // Requests wait quietly; muted chats and switched-off notifications arrive as disabled.
         if (!url || event.is_request || notification?.enabled === false || !message?.conversation) return;
 
+        const content = notification?.content;
+        // A browser cannot tell whether the screen is locked, so a phone shows nothing.
+        if (content === 'hidden' && window.matchMedia?.('(pointer: coarse)').matches) return;
+        const anonymous = content === 'count' || content === 'generic' || content === 'hidden';
+
         const sender = message.sendable?.wirechat_name || settings.user;
         const preview = notification?.show_preview !== false;
-        const tag = 'wirechat-notification-' + key + '-' + message.conversation_id;
+        // Anonymous notifications replace each other, so they do not even show how many chats wrote.
+        const tag = 'wirechat-notification-' + key + (anonymous ? '' : '-' + message.conversation_id);
         const group = message.conversation.group;
         let title = preview ? sender : settings.privateTitle;
         const recording = message.attachment?.recording;
@@ -153,6 +162,12 @@ export function wirechatNotifications(settings: Settings) {
             title = notification?.conversation_name || group?.name || settings.group;
             body = preview ? sender + ': ' + text : settings.groupBody.replace(':sender', () => sender);
             icon = notification?.conversation_avatar_url || group?.cover_url;
+        }
+
+        if (anonymous) {
+            title = content === 'count' ? settings.newMessages.replace(':count', String(notification?.count ?? 1)) : settings.privateTitle;
+            body = '';
+            icon = undefined;
         }
 
         // The returned promise settles once this tab has decided what to do.

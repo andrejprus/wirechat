@@ -104,10 +104,6 @@ return [
                     'label' => 'Groupes',
                     'description' => 'Recevoir une notification pour les nouvelles activités de groupe.',
                 ],
-                'previews' => [
-                    'label' => 'Afficher les aperçus',
-                    'description' => 'Afficher le texte du message dans les notifications.',
-                ],
                 'sound' => [
                     'label' => 'Son',
                     'description' => 'Émettre un son et vibrer pour les nouvelles notifications.',
@@ -116,6 +112,17 @@ return [
             'allow_browser' => 'Autoriser les notifications dans ce navigateur',
             'blocked_browser' => 'Les notifications sont bloquées. Autorisez-les pour ce site dans les réglages du navigateur.',
             'install_to_notify' => 'Pour recevoir des notifications, ajoutez l’application à l’écran d’accueil et ouvrez-la depuis celui-ci.',
+            'content' => [
+                'label' => 'Contenu des notifications',
+                'description' => 'S’applique aussi à l’écran verrouillé.',
+                'name_text' => 'Nom et message',
+                'name' => 'Nom seulement',
+                'count' => 'Nombre de messages seulement',
+                'generic' => 'Seulement « Nouveau message »',
+                'hidden' => 'Masquer sur l’écran verrouillé',
+                'hidden_hint' => 'L’application Android ne les affiche pas sur l’écran verrouillé ; un navigateur mobile n’en affiche aucune.',
+                'new_messages' => 'Nouveaux messages : :count',
+            ],
             'preview_disabled' => [
                 'private_title' => 'Nouveau message',
                 'private_body' => ':sender vous a envoyé un message',

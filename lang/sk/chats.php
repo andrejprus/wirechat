@@ -98,10 +98,6 @@ return [
                     'label' => 'Skupiny',
                     'description' => 'Upozorňovať na novú aktivitu v skupinách.',
                 ],
-                'previews' => [
-                    'label' => 'Zobrazovať ukážky',
-                    'description' => 'Zobrazovať ukážku textu správy v upozorneniach.',
-                ],
                 'sound' => [
                     'label' => 'Zvuk',
                     'description' => 'Pri novom upozornení prehrať zvuk a zavibrovať.',
@@ -110,6 +106,17 @@ return [
             'allow_browser' => 'Povoliť upozornenia v tomto prehliadači',
             'blocked_browser' => 'Upozornenia sú zablokované. Povoľte ich pre tento web v nastaveniach prehliadača.',
             'install_to_notify' => 'Ak chcete dostávať upozornenia, pridajte si aplikáciu na plochu a otvorte ju odtiaľ.',
+            'content' => [
+                'label' => 'Čo zobrazujú upozornenia',
+                'description' => 'Platí aj na uzamknutej obrazovke.',
+                'name_text' => 'Meno a správu',
+                'name' => 'Len meno',
+                'count' => 'Len počet správ',
+                'generic' => 'Len „Nová správa“',
+                'hidden' => 'Skryť na uzamknutej obrazovke',
+                'hidden_hint' => 'Aplikácia pre Android ich na uzamknutej obrazovke nezobrazí; prehliadač v telefóne ich nezobrazí vôbec.',
+                'new_messages' => 'Nové správy: :count',
+            ],
             'preview_disabled' => [
                 'private_title' => 'Nová správa',
                 'private_body' => 'Máte správu od používateľa :sender',

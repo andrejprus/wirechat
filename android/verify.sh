@@ -102,6 +102,14 @@ if origin.startswith('https://'):
     require(host == [urlsplit(origin).hostname] and pins, 'The HTTPS origin is not pinned')
     require(pins == sorted(re.findall(r'<pin digest="SHA-256">([^<]+)</pin>', generated))
             and re.search(r'expiration="?\d{4}-\d\d-\d\d', config), 'Stale certificate pins')
+
+# A profile with an identity key ships that key. Private keys are refused above.
+identity = Path('.local/identity')
+if identity.is_file():
+    key = identity.read_text().split()[1].encode()
+    with zipfile.ZipFile(sys.argv[1]) as apk:
+        require(any(key in apk.read(name) for name in apk.namelist() if name.endswith('.dex')),
+                'The server identity key is not in the APK')
 PY
 shasum -a 256 "$file"
 echo 'Wirechat APK contents and signature verified'

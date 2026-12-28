@@ -101,10 +101,6 @@ return [
                     'label' => 'Grupper',
                     'description' => 'Giv besked om ny aktivitet i grupper.',
                 ],
-                'previews' => [
-                    'label' => 'Vis forhåndsvisninger',
-                    'description' => 'Vis et uddrag af beskedteksten i notifikationer.',
-                ],
                 'sound' => [
                     'label' => 'Lyd',
                     'description' => 'Afspil en lyd, og aktivér vibration ved nye notifikationer.',
@@ -113,6 +109,17 @@ return [
             'allow_browser' => 'Tillad notifikationer i denne browser',
             'blocked_browser' => 'Notifikationer er blokeret. Tillad dem for dette websted i browserens indstillinger.',
             'install_to_notify' => 'Føj appen til hjemmeskærmen, og åbn den derfra, for at få notifikationer.',
+            'content' => [
+                'label' => 'Hvad notifikationer viser',
+                'description' => 'Gælder også på låseskærmen.',
+                'name_text' => 'Navn og besked',
+                'name' => 'Kun navn',
+                'count' => 'Kun antal beskeder',
+                'generic' => 'Kun “Ny besked”',
+                'hidden' => 'Skjul på låseskærmen',
+                'hidden_hint' => 'Android-appen viser dem ikke på låseskærmen; en mobilbrowser viser ingen.',
+                'new_messages' => 'Nye beskeder: :count',
+            ],
             'preview_disabled' => [
                 'private_title' => 'Ny besked',
                 'private_body' => ':sender har sendt dig en besked',

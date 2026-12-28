@@ -95,7 +95,7 @@ class WirechatSettingsManager
     }
 
     /**
-     * @return array<string, bool>
+     * @return array<string, bool|string>
      */
     protected function changedData(UserSettings $settings): array
     {

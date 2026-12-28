@@ -101,10 +101,6 @@ return [
                     'label' => 'Grup',
                     'description' => 'Beri tahu saat ada aktivitas baru di grup.',
                 ],
-                'previews' => [
-                    'label' => 'Tampilkan pratinjau',
-                    'description' => 'Tampilkan isi pesan dalam notifikasi.',
-                ],
                 'sound' => [
                     'label' => 'Suara',
                     'description' => 'Putar suara dan aktifkan getaran saat ada notifikasi baru.',
@@ -113,6 +109,17 @@ return [
             'allow_browser' => 'Izinkan notifikasi di browser ini',
             'blocked_browser' => 'Notifikasi diblokir. Izinkan untuk situs ini di setelan browser Anda.',
             'install_to_notify' => 'Untuk menerima notifikasi, tambahkan aplikasi ini ke Layar Utama lalu buka dari sana.',
+            'content' => [
+                'label' => 'Isi notifikasi',
+                'description' => 'Berlaku juga di layar terkunci.',
+                'name_text' => 'Nama dan pesan',
+                'name' => 'Nama saja',
+                'count' => 'Jumlah pesan saja',
+                'generic' => 'Hanya “Pesan baru”',
+                'hidden' => 'Sembunyikan di layar terkunci',
+                'hidden_hint' => 'Aplikasi Android tidak menampilkannya di layar terkunci; browser ponsel tidak menampilkan apa pun.',
+                'new_messages' => 'Pesan baru: :count',
+            ],
             'preview_disabled' => [
                 'private_title' => 'Pesan baru',
                 'private_body' => ':sender mengirimi Anda pesan',

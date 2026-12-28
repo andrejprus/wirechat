@@ -4,7 +4,9 @@ namespace Wirechat\Wirechat\Livewire\Chats\Settings;
 
 use Illuminate\Database\Eloquent\Model;
 use Livewire\Attributes\Locked;
+use Wirechat\Wirechat\Enums\NotificationContent;
 use Wirechat\Wirechat\Enums\NotificationSetting;
+use Wirechat\Wirechat\Enums\UserSetting;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Services\WirechatSettingsManager;
 use Wirechat\Wirechat\Settings\UserSettings;
@@ -26,10 +28,13 @@ class Notifications extends SettingsPage
     #[Locked]
     public bool $sound = true;
 
+    #[Locked]
+    public string $content = 'name_text';
+
     #[\Override]
     protected function toastsWhenBusy(string $methodName): bool
     {
-        return $methodName === 'toggleNotificationSetting';
+        return in_array($methodName, ['toggleNotificationSetting', 'setNotificationContent'], true);
     }
 
     #[\Override]
@@ -47,6 +52,7 @@ class Notifications extends SettingsPage
         $this->groups = $settings->group_message_notifications_enabled;
         $this->previews = $settings->notification_previews_enabled;
         $this->sound = $settings->sound_enabled;
+        $this->content = $settings->notificationContent()->value;
     }
 
     public function toggleNotificationSetting(NotificationSetting|string $setting): void
@@ -69,8 +75,30 @@ class Notifications extends SettingsPage
         }
 
         // Apply the intent shown by this switch, then display the saved values.
+        $values = [$setting->setting()->value => ! $this->{$setting->value}];
+        if ($setting === NotificationSetting::PREVIEWS) {
+            $values[UserSetting::NOTIFICATION_CONTENT->value] = ($this->previews ? NotificationContent::NAME : NotificationContent::NAME_AND_TEXT)->value;
+        }
+        $this->showSettings(app(WirechatSettingsManager::class)->updateFor($owner, $values));
+    }
+
+    public function setNotificationContent(mixed $content): void
+    {
+        $content = is_string($content) ? NotificationContent::tryFrom($content) : null;
+
+        abort_unless($content !== null, 422);
+
+        $owner = $this->settingsOwner();
+        $current = Wirechat::settings($owner);
+        if (! $current->notifications_enabled) {
+            $this->showSettings($current);
+
+            return;
+        }
+
         $this->showSettings(app(WirechatSettingsManager::class)->updateFor($owner, [
-            $setting->setting()->value => ! $this->{$setting->value},
+            UserSetting::NOTIFICATION_CONTENT->value => $content->value,
+            UserSetting::NOTIFICATION_PREVIEWS->value => $content->showsText(),
         ]));
     }
 
@@ -88,6 +116,7 @@ class Notifications extends SettingsPage
         $panel = $this->panel();
 
         return view('wirechat::livewire.chats.settings.notifications', [
+            'contentChoices' => array_column(NotificationContent::cases(), 'value'),
             'offerBrowserNotifications' => $this->enabled && $panel?->hasWebPushNotifications() && $panel->hasBroadcasting(),
         ]);
     }

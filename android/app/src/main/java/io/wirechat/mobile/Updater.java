@@ -169,6 +169,7 @@ final class Updater {
                 writing.fsync(output);
             }
             session = id;
+            // Written at once: the update ends this process.
             preferences(context).edit().putBoolean("updating", true).commit();
             // Mutable, as Android adds the result to this intent. It names our own receiver.
             PendingIntent result = PendingIntent.getBroadcast(context, id,

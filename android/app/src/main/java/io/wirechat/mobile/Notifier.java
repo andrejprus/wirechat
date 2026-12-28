@@ -94,7 +94,8 @@ final class Notifier {
             if (messages.length() == 0) continue;
             wanted.add(id);
             String last = messages.getJSONObject(messages.length() - 1).getString("id");
-            String signature = last + "|" + chat.getInt("unread");
+            // With the mode, so that a changed privacy choice redraws what is shown.
+            String signature = last + "|" + chat.getInt("unread") + "|" + chat.optString("mode");
             String before = state.getString(id, "");
             boolean fresh = !before.startsWith(last + "|");
             editor.putString(id, signature);
@@ -163,6 +164,8 @@ final class Notifier {
                 .setNumber(unread)
                 .setBadgeIconType(Notification.BADGE_ICON_SMALL)
                 .setSubText(unread > 1 ? String.valueOf(unread) : null)
+                // The account keeps these off a locked screen altogether.
+                .setVisibility(chat.optBoolean("secret") ? Notification.VISIBILITY_SECRET : Notification.VISIBILITY_PRIVATE)
                 .setCategory(Notification.CATEGORY_MESSAGE)
                 .setOnlyAlertOnce(!alert)
                 .setAutoCancel(true)

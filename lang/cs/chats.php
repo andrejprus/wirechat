@@ -98,10 +98,6 @@ return [
                     'label' => 'Skupiny',
                     'description' => 'Upozorňovat na novou aktivitu ve skupinách.',
                 ],
-                'previews' => [
-                    'label' => 'Zobrazovat náhledy',
-                    'description' => 'Zobrazovat v oznámeních náhled textu zprávy.',
-                ],
                 'sound' => [
                     'label' => 'Zvuk',
                     'description' => 'Při novém oznámení přehrát zvuk a zavibrovat.',
@@ -110,6 +106,17 @@ return [
             'allow_browser' => 'Povolit oznámení v tomto prohlížeči',
             'blocked_browser' => 'Oznámení jsou zablokovaná. Povolte je pro tento web v nastavení prohlížeče.',
             'install_to_notify' => 'Chcete-li dostávat oznámení, přidejte si aplikaci na plochu a otevřete ji odtud.',
+            'content' => [
+                'label' => 'Co zobrazují oznámení',
+                'description' => 'Platí i na zamčené obrazovce.',
+                'name_text' => 'Jméno a zprávu',
+                'name' => 'Jen jméno',
+                'count' => 'Jen počet zpráv',
+                'generic' => 'Jen „Nová zpráva“',
+                'hidden' => 'Skrýt na zamčené obrazovce',
+                'hidden_hint' => 'Aplikace pro Android je na zamčené obrazovce nezobrazí; prohlížeč v telefonu je nezobrazí vůbec.',
+                'new_messages' => 'Nové zprávy: :count',
+            ],
             'preview_disabled' => [
                 'private_title' => 'Nová zpráva',
                 'private_body' => 'Máte zprávu od uživatele :sender',

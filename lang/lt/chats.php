@@ -106,10 +106,6 @@ return [
                     'label' => 'Grupės',
                     'description' => 'Pranešti, kai grupėse atsiranda naujos veiklos.',
                 ],
-                'previews' => [
-                    'label' => 'Rodyti peržiūras',
-                    'description' => 'Pranešimuose rodyti žinutės teksto peržiūrą.',
-                ],
                 'sound' => [
                     'label' => 'Garsas',
                     'description' => 'Gavus naują pranešimą, leisti garsą ir vibruoti.',
@@ -118,6 +114,17 @@ return [
             'allow_browser' => 'Leisti pranešimus šioje naršyklėje',
             'blocked_browser' => 'Pranešimai užblokuoti. Leiskite juos šiai svetainei naršyklės nustatymuose.',
             'install_to_notify' => 'Norėdami gauti pranešimus, pridėkite programą prie pradžios ekrano ir atidarykite ją iš ten.',
+            'content' => [
+                'label' => 'Ką rodyti pranešimuose',
+                'description' => 'Galioja ir užrakintame ekrane.',
+                'name_text' => 'Vardą ir tekstą',
+                'name' => 'Tik vardą',
+                'count' => 'Tik žinučių skaičių',
+                'generic' => 'Tik „Nauja žinutė“',
+                'hidden' => 'Slėpti užrakintame ekrane',
+                'hidden_hint' => '„Android“ programa nerodo jų užrakintame ekrane; telefono naršyklė nerodo visai.',
+                'new_messages' => 'Naujų žinučių: :count',
+            ],
             'preview_disabled' => [
                 'private_title' => 'Nauja žinutė',
                 'private_body' => ':sender atsiuntė jums žinutę',

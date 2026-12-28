@@ -11,6 +11,7 @@ enum UserSetting: string
     case DIRECT_MESSAGE_NOTIFICATIONS = 'direct_message_notifications_enabled';
     case GROUP_MESSAGE_NOTIFICATIONS = 'group_message_notifications_enabled';
     case NOTIFICATION_PREVIEWS = 'notification_previews_enabled';
+    case NOTIFICATION_CONTENT = 'notification_content';
     case SOUND = 'sound_enabled';
     case READ_RECEIPTS = 'read_receipts_enabled';
     case GROUPS_CAN_ADD_ME = 'groups_can_add_me';

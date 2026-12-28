@@ -101,10 +101,6 @@ return [
                     'label' => 'Grupper',
                     'description' => 'Meddela mig om ny aktivitet i grupper.',
                 ],
-                'previews' => [
-                    'label' => 'Visa förhandsvisningar',
-                    'description' => 'Visa en förhandsvisning av meddelandetexten i aviseringar.',
-                ],
                 'sound' => [
                     'label' => 'Ljud',
                     'description' => 'Spela upp ett ljud och vibrera vid nya aviseringar.',
@@ -113,6 +109,17 @@ return [
             'allow_browser' => 'Tillåt aviseringar i den här webbläsaren',
             'blocked_browser' => 'Aviseringar är blockerade. Tillåt dem för den här webbplatsen i webbläsarens inställningar.',
             'install_to_notify' => 'Lägg till appen på hemskärmen och öppna den därifrån för att få aviseringar.',
+            'content' => [
+                'label' => 'Vad aviseringar visar',
+                'description' => 'Gäller även på låsskärmen.',
+                'name_text' => 'Namn och meddelande',
+                'name' => 'Endast namn',
+                'count' => 'Endast antal meddelanden',
+                'generic' => 'Endast ”Nytt meddelande”',
+                'hidden' => 'Dölj på låsskärmen',
+                'hidden_hint' => 'Android-appen visar dem inte på låsskärmen; en mobilwebbläsare visar inga.',
+                'new_messages' => 'Nya meddelanden: :count',
+            ],
             'preview_disabled' => [
                 'private_title' => 'Nytt meddelande',
                 'private_body' => ':sender har skickat ett meddelande till dig',

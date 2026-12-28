@@ -5,12 +5,17 @@ declare(strict_types=1);
 namespace App\Auth;
 
 use Carbon\CarbonImmutable;
+use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Queue\ShouldBeEncrypted;
+use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
 /** The letter about a sign-in from a device the account has not used (Notification::locale()). */
-final class NewDeviceSignIn extends Notification
+final class NewDeviceSignIn extends Notification implements ShouldBeEncrypted, ShouldQueue
 {
+    use Queueable;
+
     public function __construct(
         private readonly ?string $device,
         private readonly ?string $ip,

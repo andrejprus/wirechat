@@ -106,10 +106,6 @@ return [
                     'label' => 'Gruppen',
                     'description' => 'Benachrichtigen, wenn Gruppen neue Aktivitäten haben.',
                 ],
-                'previews' => [
-                    'label' => 'Vorschauen anzeigen',
-                    'description' => 'Nachrichtentext in Benachrichtigungen anzeigen.',
-                ],
                 'sound' => [
                     'label' => 'Ton',
                     'description' => 'Bei neuen Benachrichtigungen Ton abspielen und vibrieren.',
@@ -118,6 +114,17 @@ return [
             'allow_browser' => 'Benachrichtigungen in diesem Browser erlauben',
             'blocked_browser' => 'Benachrichtigungen sind blockiert. Erlaube sie für diese Website in den Browsereinstellungen.',
             'install_to_notify' => 'Füge die App zum Home-Bildschirm hinzu und öffne sie dort, um Benachrichtigungen zu erhalten.',
+            'content' => [
+                'label' => 'Inhalt der Benachrichtigungen',
+                'description' => 'Gilt auch auf dem Sperrbildschirm.',
+                'name_text' => 'Name und Nachricht',
+                'name' => 'Nur Name',
+                'count' => 'Nur Anzahl der Nachrichten',
+                'generic' => 'Nur „Neue Nachricht“',
+                'hidden' => 'Auf dem Sperrbildschirm ausblenden',
+                'hidden_hint' => 'Die Android-App zeigt sie nicht auf dem Sperrbildschirm; ein Handy-Browser zeigt keine.',
+                'new_messages' => 'Neue Nachrichten: :count',
+            ],
             'preview_disabled' => [
                 'private_title' => 'Neue Nachricht',
                 'private_body' => ':sender hat dir eine Nachricht gesendet',

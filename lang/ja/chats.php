@@ -101,10 +101,6 @@ return [
                     'label' => 'グループ',
                     'description' => 'グループに新しい動きがあると通知します。',
                 ],
-                'previews' => [
-                    'label' => 'プレビューを表示',
-                    'description' => '通知にメッセージの本文を表示します。',
-                ],
                 'sound' => [
                     'label' => 'サウンド',
                     'description' => '新しい通知を音と振動でお知らせします。',
@@ -113,6 +109,17 @@ return [
             'allow_browser' => 'このブラウザーで通知を許可',
             'blocked_browser' => '通知はブロックされています。ブラウザーの設定でこのサイトの通知を許可してください。',
             'install_to_notify' => '通知を受け取るには、このアプリをホーム画面に追加して、そこから開いてください。',
+            'content' => [
+                'label' => '通知に表示する内容',
+                'description' => 'ロック画面にも適用されます。',
+                'name_text' => '名前とメッセージ',
+                'name' => '名前のみ',
+                'count' => 'メッセージ数のみ',
+                'generic' => '「新着メッセージ」のみ',
+                'hidden' => 'ロック画面では非表示',
+                'hidden_hint' => 'Android アプリはロック画面に表示しません。スマートフォンのブラウザは通知を表示しません。',
+                'new_messages' => '新着メッセージ: :count',
+            ],
             'preview_disabled' => [
                 'private_title' => '新しいメッセージ',
                 'private_body' => ':senderさんからメッセージが届きました',

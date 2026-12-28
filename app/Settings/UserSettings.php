@@ -3,6 +3,7 @@
 namespace Wirechat\Wirechat\Settings;
 
 use Wirechat\Wirechat\Contracts\TypedColumn;
+use Wirechat\Wirechat\Enums\NotificationContent;
 
 final class UserSettings implements TypedColumn
 {
@@ -14,7 +15,16 @@ final class UserSettings implements TypedColumn
         public bool $sound_enabled = true,
         public bool $read_receipts_enabled = true,
         public bool $groups_can_add_me = true,
+        public string $notification_content = 'name_text',
     ) {}
+
+    /** Without a choice of its own, the older previews switch decides. */
+    public function notificationContent(): NotificationContent
+    {
+        $content = NotificationContent::from($this->notification_content);
+
+        return $content->showsText() && ! $this->notification_previews_enabled ? NotificationContent::NAME : $content;
+    }
 
     /**
      * @param  array<string, mixed>  $data
@@ -29,11 +39,13 @@ final class UserSettings implements TypedColumn
             sound_enabled: (bool) ($data['sound_enabled'] ?? true),
             read_receipts_enabled: (bool) ($data['read_receipts_enabled'] ?? true),
             groups_can_add_me: (bool) ($data['groups_can_add_me'] ?? true),
+            notification_content: (NotificationContent::tryFrom(is_string($data['notification_content'] ?? null) ? $data['notification_content'] : '')
+                ?? NotificationContent::NAME_AND_TEXT)->value,
         );
     }
 
     /**
-     * @return array<string, bool>
+     * @return array<string, bool|string>
      */
     public function toArray(): array
     {
@@ -45,13 +57,14 @@ final class UserSettings implements TypedColumn
             'sound_enabled' => $this->sound_enabled,
             'read_receipts_enabled' => $this->read_receipts_enabled,
             'groups_can_add_me' => $this->groups_can_add_me,
+            'notification_content' => $this->notification_content,
         ];
     }
 
     /**
      * The settings that differ from their defaults, which is all that gets stored.
      *
-     * @return array<string, bool>
+     * @return array<string, bool|string>
      */
     public function changed(): array
     {
@@ -59,7 +72,7 @@ final class UserSettings implements TypedColumn
 
         return array_filter(
             $this->toArray(),
-            fn (bool $value, string $key): bool => $value !== $defaults[$key],
+            fn (bool|string $value, string $key): bool => $value !== $defaults[$key],
             ARRAY_FILTER_USE_BOTH,
         );
     }
@@ -81,7 +94,7 @@ final class UserSettings implements TypedColumn
     }
 
     /**
-     * @return array<string, bool>
+     * @return array<string, bool|string>
      */
     public function jsonSerialize(): array
     {

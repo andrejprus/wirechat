@@ -101,10 +101,6 @@ return [
                     'label' => 'Nhóm',
                     'description' => 'Thông báo khi có hoạt động mới trong nhóm.',
                 ],
-                'previews' => [
-                    'label' => 'Hiện bản xem trước',
-                    'description' => 'Hiển thị nội dung tin nhắn trong thông báo.',
-                ],
                 'sound' => [
                     'label' => 'Âm thanh',
                     'description' => 'Phát âm thanh và rung khi có thông báo mới.',
@@ -113,6 +109,17 @@ return [
             'allow_browser' => 'Cho phép thông báo trong trình duyệt này',
             'blocked_browser' => 'Thông báo đang bị chặn. Hãy cho phép thông báo cho trang này trong cài đặt trình duyệt.',
             'install_to_notify' => 'Để nhận thông báo, hãy thêm ứng dụng này vào Màn hình chính rồi mở từ đó.',
+            'content' => [
+                'label' => 'Nội dung thông báo',
+                'description' => 'Áp dụng cả trên màn hình khóa.',
+                'name_text' => 'Tên và tin nhắn',
+                'name' => 'Chỉ tên',
+                'count' => 'Chỉ số tin nhắn',
+                'generic' => 'Chỉ “Tin nhắn mới”',
+                'hidden' => 'Ẩn trên màn hình khóa',
+                'hidden_hint' => 'Ứng dụng Android không hiện chúng trên màn hình khóa; trình duyệt điện thoại không hiện thông báo nào.',
+                'new_messages' => 'Tin nhắn mới: :count',
+            ],
             'preview_disabled' => [
                 'private_title' => 'Tin nhắn mới',
                 'private_body' => ':sender đã gửi tin nhắn cho bạn',

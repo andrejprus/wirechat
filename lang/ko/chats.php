@@ -101,10 +101,6 @@ return [
                     'label' => '그룹',
                     'description' => '그룹에 새 활동이 있으면 알려 드립니다.',
                 ],
-                'previews' => [
-                    'label' => '미리보기 표시',
-                    'description' => '알림에 메시지 내용을 표시합니다.',
-                ],
                 'sound' => [
                     'label' => '소리',
                     'description' => '새 알림이 오면 소리와 진동으로 알려 드립니다.',
@@ -113,6 +109,17 @@ return [
             'allow_browser' => '이 브라우저에서 알림 허용',
             'blocked_browser' => '알림이 차단되어 있습니다. 브라우저 설정에서 이 사이트의 알림을 허용하세요.',
             'install_to_notify' => '알림을 받으려면 이 앱을 홈 화면에 추가하고 거기에서 여세요.',
+            'content' => [
+                'label' => '알림에 표시할 내용',
+                'description' => '잠금 화면에도 적용됩니다.',
+                'name_text' => '이름과 메시지',
+                'name' => '이름만',
+                'count' => '메시지 수만',
+                'generic' => '‘새 메시지’만',
+                'hidden' => '잠금 화면에서 숨기기',
+                'hidden_hint' => 'Android 앱은 잠금 화면에 표시하지 않으며, 휴대전화 브라우저는 알림을 표시하지 않습니다.',
+                'new_messages' => '새 메시지: :count',
+            ],
             'preview_disabled' => [
                 'private_title' => '새 메시지',
                 'private_body' => ':sender님이 나에게 메시지를 보냈습니다',

@@ -8,6 +8,7 @@ use App\Admin\Device;
 use App\Admin\SessionRegistry;
 use App\Models\User;
 use App\Moderation\RecipientLocale;
+use App\Moderation\ViewerZone;
 use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Http\Request;
@@ -92,8 +93,10 @@ final class TrustedDevices
                 $this->of($user)->where('id', $device->id)->update(['remember' => false, 'nonce' => Str::random(40)]);
             }
 
-            if ($new && ! $user->wasRecentlyCreated && $user->hasVerifiedEmail()) {
+            if ($new && ! $user->wasRecentlyCreated && $user->hasVerifiedEmail()
+                && ! app(SignInAlerts::class)->claim($user, $request->userAgent())) {
                 $this->announce($request, $user);
+                app(SignInAlerts::class)->record($user, (int) $device->id, $request);
             }
         }
 
@@ -121,6 +124,8 @@ final class TrustedDevices
         $request->session()->put($this->key($user), (int) $device->id);
         $this->identify($user, $device);
         $this->rewriteSessionRow($request);
+        // Noted now, so it is no longer expected.
+        app(SignInAlerts::class)->claim($user, $request->userAgent());
     }
 
     /**
@@ -376,7 +381,7 @@ final class TrustedDevices
 
     private function announce(Request $request, User $user): void
     {
-        $notice = (new NewDeviceSignIn(self::label((string) $request->userAgent()), $request->ip(), now()->toImmutable()))
+        $notice = (new NewDeviceSignIn(self::label((string) $request->userAgent()), $request->ip(), now()->toImmutable()->setTimezone(ViewerZone::of($user))))
             ->locale(RecipientLocale::of($user));
 
         // A mail server that is slow or down never holds up a sign-in.

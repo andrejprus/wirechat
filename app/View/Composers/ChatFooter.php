@@ -101,7 +101,7 @@ class ChatFooter extends Composer
     /**
      * Null when photos are uploaded as they are.
      *
-     * @return array{side: int, hdSide: int, quality: float}|null
+     * @return array{side: int, quality: float}|null
      */
     private function compression(Panel $panel): ?array
     {

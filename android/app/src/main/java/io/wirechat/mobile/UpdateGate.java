@@ -147,10 +147,9 @@ final class UpdateGate {
         if (apk == null) {
             download();
         } else if (!activity.getPackageManager().canRequestPackageInstalls()) {
-            boolean asked = permission;
             permission = true;
             show(R.string.update_permission, R.string.update_settings);
-            if (!asked || MainActivity.visible) openSources();
+            openSources();
         } else {
             install();
         }

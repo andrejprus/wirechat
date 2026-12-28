@@ -106,10 +106,6 @@ return [
                     'label' => 'Gruplar',
                     'description' => 'Gruplarda yeni etkinlik olduğunda bildir.',
                 ],
-                'previews' => [
-                    'label' => 'Önizlemeleri göster',
-                    'description' => 'Bildirimlerde mesaj metnini önizle.',
-                ],
                 'sound' => [
                     'label' => 'Ses',
                     'description' => 'Yeni bildirimlerde ses çal ve titret.',
@@ -118,6 +114,17 @@ return [
             'allow_browser' => 'Bu tarayıcıda bildirimlere izin ver',
             'blocked_browser' => 'Bildirimler engellendi. Tarayıcı ayarlarından bu site için izin verin.',
             'install_to_notify' => 'Bildirim almak için uygulamayı Ana Ekran\'a ekleyip oradan açın.',
+            'content' => [
+                'label' => 'Bildirimlerde ne gösterilsin',
+                'description' => 'Kilit ekranında da geçerlidir.',
+                'name_text' => 'Ad ve mesaj',
+                'name' => 'Yalnızca ad',
+                'count' => 'Yalnızca mesaj sayısı',
+                'generic' => 'Yalnızca “Yeni mesaj”',
+                'hidden' => 'Kilit ekranında gizle',
+                'hidden_hint' => 'Android uygulaması bunları kilit ekranında göstermez; telefon tarayıcısı hiç göstermez.',
+                'new_messages' => 'Yeni mesajlar: :count',
+            ],
             'preview_disabled' => [
                 'private_title' => 'Yeni mesaj',
                 'private_body' => ':sender sana bir mesaj gönderdi',

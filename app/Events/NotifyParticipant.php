@@ -9,6 +9,7 @@ use Illuminate\Contracts\Broadcasting\ShouldBroadcastNow;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Foundation\Events\Dispatchable;
 use Illuminate\Queue\SerializesModels;
+use Wirechat\Wirechat\Enums\NotificationContent;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Helpers\MorphClassResolver;
 use Wirechat\Wirechat\Http\Resources\MessageResource;
@@ -16,6 +17,7 @@ use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Message;
 use Wirechat\Wirechat\Models\Participant;
 use Wirechat\Wirechat\PanelRegistry;
+use Wirechat\Wirechat\Queries\UnreadMessages;
 use Wirechat\Wirechat\Support\Access;
 use Wirechat\Wirechat\Support\Mute;
 use Wirechat\Wirechat\Traits\InteractsWithPanel;
@@ -147,9 +149,13 @@ class NotifyParticipant implements ShouldBroadcastNow
             $message = (clone $this->message)->unsetRelation('attachment');
         }
 
+        // What the recipient does not want on the screen does not leave the server.
+        $content = Wirechat::settings($recipient)->notificationContent();
+        if (! $content->showsText()) {
+            $message = (clone $message)->unsetRelation('attachment');
+        }
         $resource = (new MessageResource($message))->for($recipient);
-        // No preview wanted: the text does not leave the server.
-        if (! Wirechat::settings($recipient)->notification_previews_enabled) {
+        if (! $content->showsText()) {
             $resource->withoutBody();
         }
         $connection = config('broadcasting.default');
@@ -159,7 +165,12 @@ class NotifyParticipant implements ShouldBroadcastNow
         }
 
         return [
-            'message' => $resource,
+            'message' => $content->isAnonymous() ? [
+                'id' => $message->getKey(),
+                'conversation_id' => $conversationId,
+                'body' => null,
+                'conversation' => ['id' => $conversationId, 'type' => $conversation?->type],
+            ] : $resource,
             'redirect_url' => $conversationId !== null
                 ? $this->getPanel()->chatUrl($conversationId)
                 : null,
@@ -169,7 +180,7 @@ class NotifyParticipant implements ShouldBroadcastNow
     }
 
     /**
-     * @return array{enabled: bool, show_preview: bool, sound: bool, conversation_name: string|null, conversation_avatar_url: string|null}
+     * @return array{enabled: bool, show_preview: bool, sound: bool, conversation_name: string|null, conversation_avatar_url: string|null, content: string, count: int|null}
      */
     protected function notificationPreferences($conversation): array
     {
@@ -180,6 +191,8 @@ class NotifyParticipant implements ShouldBroadcastNow
             : $this->participant;
 
         $settings = Wirechat::settings($recipient);
+        $content = $settings->notificationContent();
+        $named = $conversation?->isGroup() && ! $content->isAnonymous();
         $conversationNotificationsEnabled = $conversation?->isGroup()
             ? $settings->group_message_notifications_enabled
             : $settings->direct_message_notifications_enabled;
@@ -188,13 +201,17 @@ class NotifyParticipant implements ShouldBroadcastNow
             // "X pinned a message" only updates the list: there is nothing to show.
             'enabled' => $settings->notifications_enabled && $conversationNotificationsEnabled && ! isset($this->message->meta['service'])
                 && ! ($this->participant instanceof Participant && Mute::silences($this->participant, $this->message)),
-            'show_preview' => $settings->notification_previews_enabled,
+            'show_preview' => $content->showsText(),
             'sound' => $settings->sound_enabled,
-            'conversation_name' => $conversation?->isGroup()
+            'conversation_name' => $named
                 ? ($conversation->group?->name ?: __('wirechat::chat.group.invite_link.page.labels.group_fallback'))
                 : null,
-            'conversation_avatar_url' => $conversation?->isGroup()
+            'conversation_avatar_url' => $named
                 ? $conversation->group?->cover_url
+                : null,
+            'content' => $content->value,
+            'count' => $content === NotificationContent::COUNT && $recipient instanceof Model
+                ? (new UnreadMessages($recipient))->forTotal()->count()
                 : null,
         ];
     }

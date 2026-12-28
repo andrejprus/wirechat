@@ -101,10 +101,6 @@ return [
                     'label' => 'Gruppi',
                     'description' => 'Avvisami quando ci sono novità nei gruppi.',
                 ],
-                'previews' => [
-                    'label' => 'Mostra anteprime',
-                    'description' => 'Mostra un’anteprima del testo dei messaggi nelle notifiche.',
-                ],
                 'sound' => [
                     'label' => 'Suono',
                     'description' => 'Riproduci un suono e attiva la vibrazione per le nuove notifiche.',
@@ -113,6 +109,17 @@ return [
             'allow_browser' => 'Consenti le notifiche in questo browser',
             'blocked_browser' => 'Le notifiche sono bloccate. Consentile per questo sito nelle impostazioni del browser.',
             'install_to_notify' => 'Per ricevere le notifiche, aggiungi l’app alla schermata Home e aprila da lì.',
+            'content' => [
+                'label' => 'Cosa mostrano le notifiche',
+                'description' => 'Vale anche sulla schermata di blocco.',
+                'name_text' => 'Nome e messaggio',
+                'name' => 'Solo il nome',
+                'count' => 'Solo il numero di messaggi',
+                'generic' => 'Solo «Nuovo messaggio»',
+                'hidden' => 'Nascondi sulla schermata di blocco',
+                'hidden_hint' => 'L’app Android non le mostra sulla schermata di blocco; il browser del telefono non ne mostra.',
+                'new_messages' => 'Nuovi messaggi: :count',
+            ],
             'preview_disabled' => [
                 'private_title' => 'Nuovo messaggio',
                 'private_body' => ':sender ti ha inviato un messaggio',

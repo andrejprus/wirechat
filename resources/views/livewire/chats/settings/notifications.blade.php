@@ -2,7 +2,7 @@
     heading-dusk="settings-notifications-heading">
 
     <div class="wc-settings-body space-y-4">
-        @foreach ([['enabled'], ['messages', 'groups'], ['previews', 'sound']] as $group)
+        @foreach ([['enabled'], ['messages', 'groups'], ['sound']] as $group)
             <div class="wc-settings-group divide-y divide-zinc-100 dark:divide-zinc-800">
                 @foreach ($group as $key)
                     <x-wirechat::label data-wc-setting="{{ $key }}" wire:key="notification-{{ $key }}" tabindex="-1"
@@ -25,6 +25,29 @@
                 @endforeach
             </div>
         @endforeach
+
+        <div class="wc-settings-group">
+            <x-wirechat::label data-wc-setting="content" tabindex="-1"
+                @class(['wc-settings-row flex-wrap', 'opacity-50' => ! $this->enabled])>
+                <span class="min-w-0 flex-1">
+                    {{ __('wirechat::chats.settings.notifications.content.label') }}
+                    <small id="wc-{{ $this->getId() }}-content">
+                        {{ __('wirechat::chats.settings.notifications.content.'.($content === 'hidden' ? 'hidden_hint' : 'description')) }}
+                    </small>
+                </span>
+                <x-wirechat::select dusk="settings-notifications-content" :disabled="! $this->enabled"
+                    wire:change="setNotificationContent($event.target.value)"
+                    wire:loading.attr="disabled" wire:target="setNotificationContent"
+                    aria-describedby="wc-{{ $this->getId() }}-content"
+                    class="min-h-11 w-full rounded-lg border border-zinc-200 bg-white p-2 text-base outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500 dark:border-zinc-700 dark:bg-zinc-900 dark:text-white">
+                    @foreach ($contentChoices as $choice)
+                        <option value="{{ $choice }}" wire:key="content-{{ $choice }}" @selected($content === $choice)>
+                            {{ __('wirechat::chats.settings.notifications.content.'.$choice) }}
+                        </option>
+                    @endforeach
+                </x-wirechat::select>
+            </x-wirechat::label>
+        </div>
     </div>
 
     @if ($offerBrowserNotifications ?? false)

@@ -32,7 +32,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
  */
 public final class MessageService extends Service {
     private static final String TAG = "Wirechat";
-    private static final String FEED = "/wirechat/device/chats";
+    private static final String FEED = "/wirechat/device/chats?lockscreen=1";
     private static final int LISTENING = 2;
     private static final long UPDATE_EVERY = AlarmManager.INTERVAL_FIFTEEN_MINUTES;
 
@@ -192,6 +192,11 @@ public final class MessageService extends Service {
                 if (preferences.getBoolean("listening", false) && !MainActivity.visible) notifier.signedOut();
                 preferences.edit().remove("listening").apply();
                 stopSelf();
+            } else if (response.code == 426
+                    && SystemClock.elapsedRealtime() - updateChecked >= AlarmManager.INTERVAL_FIFTEEN_MINUTES / 15) {
+                // The site no longer serves this version: no reason to wait for the next look.
+                updateChecked = -UPDATE_EVERY;
+                lookForUpdate(current);
             }
         } catch (IOException | JSONException | RuntimeException failed) {
             // Never the payload: it holds messages.

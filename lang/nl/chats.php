@@ -101,10 +101,6 @@ return [
                     'label' => 'Groepen',
                     'description' => 'Geef een melding bij nieuwe activiteit in groepen.',
                 ],
-                'previews' => [
-                    'label' => 'Voorvertoningen tonen',
-                    'description' => 'Toon een voorbeeld van de berichttekst in meldingen.',
-                ],
                 'sound' => [
                     'label' => 'Geluid',
                     'description' => 'Speel een geluid af en tril bij nieuwe meldingen.',
@@ -113,6 +109,17 @@ return [
             'allow_browser' => 'Meldingen in deze browser toestaan',
             'blocked_browser' => 'Meldingen zijn geblokkeerd. Sta ze voor deze site toe in de instellingen van je browser.',
             'install_to_notify' => 'Zet de app op je beginscherm en open haar daar om meldingen te ontvangen.',
+            'content' => [
+                'label' => 'Wat meldingen tonen',
+                'description' => 'Geldt ook op het vergrendelscherm.',
+                'name_text' => 'Naam en bericht',
+                'name' => 'Alleen de naam',
+                'count' => 'Alleen het aantal berichten',
+                'generic' => 'Alleen ‘Nieuw bericht’',
+                'hidden' => 'Verbergen op het vergrendelscherm',
+                'hidden_hint' => 'De Android-app toont ze niet op het vergrendelscherm; een telefoonbrowser toont er geen.',
+                'new_messages' => 'Nieuwe berichten: :count',
+            ],
             'preview_disabled' => [
                 'private_title' => 'Nieuw bericht',
                 'private_body' => ':sender heeft je een bericht gestuurd',

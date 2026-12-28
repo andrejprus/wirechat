@@ -56,6 +56,25 @@
         </x-wirechat::button>
 
         <fieldset class="min-w-0">
+            <legend class="wc-settings-label">{{ __('account::signins.recent') }}</legend>
+            <ul class="wc-settings-group divide-y divide-zinc-100 dark:divide-zinc-800" dusk="recent-sign-ins">
+                @forelse ($signIns as $signIn)
+                    <li class="p-4" wire:key="sign-in-{{ $signIn['id'] }}">
+                        <p class="font-medium break-words">{{ $signIn['title'] }}</p>
+                        <p class="text-xs text-zinc-600 dark:text-zinc-400">
+                            {{ $signIn['time'] }}
+                            @if ($signIn['ip'])
+                                · <span dir="ltr">{{ $signIn['ip'] }}</span>
+                            @endif
+                        </p>
+                    </li>
+                @empty
+                    <li class="p-4 text-sm">{{ __('account::signins.none') }}</li>
+                @endforelse
+            </ul>
+        </fieldset>
+
+        <fieldset class="min-w-0">
             <legend class="wc-settings-label">{{ __('account::devices.password') }}</legend>
             <form wire:submit="changePassword" class="wc-settings-group space-y-3 p-4">
                 <x-wirechat::label class="flex flex-col gap-1 text-sm">

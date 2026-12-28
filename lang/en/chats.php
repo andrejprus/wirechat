@@ -106,10 +106,6 @@ return [
                     'label' => 'Groups',
                     'description' => 'Notify when groups have new activity.',
                 ],
-                'previews' => [
-                    'label' => 'Show previews',
-                    'description' => 'Preview message text inside notifications.',
-                ],
                 'sound' => [
                     'label' => 'Sound',
                     'description' => 'Play sound and vibrate for new notifications.',
@@ -118,6 +114,17 @@ return [
             'allow_browser' => 'Allow notifications in this browser',
             'blocked_browser' => 'Notifications are blocked. Allow them for this site in your browser\'s settings.',
             'install_to_notify' => 'To get notifications, add this app to your Home Screen and open it from there.',
+            'content' => [
+                'label' => 'What notifications show',
+                'description' => 'Applies on the locked screen too.',
+                'name_text' => 'Name and message',
+                'name' => 'Name only',
+                'count' => 'Number of messages only',
+                'generic' => 'Only "New message"',
+                'hidden' => 'Hide on the locked screen',
+                'hidden_hint' => 'The Android app keeps them off the locked screen; a phone browser shows none.',
+                'new_messages' => 'New messages: :count',
+            ],
             'preview_disabled' => [
                 'private_title' => 'New message',
                 'private_body' => ':sender sent you a message',

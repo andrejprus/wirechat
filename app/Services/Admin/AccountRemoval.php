@@ -270,7 +270,7 @@ class AccountRemoval
         Wirechat::inviteModelClass()::query()->withoutGlobalScopes()->where('created_by_id', $id)->where('created_by_type', $type)
             ->scopes(['unrevoked'])->toBase()->update(['revoked_at' => now()]);
 
-        foreach (['sign_ins', 'admin_notes', 'sessions', 'user_sessions', 'two_factor', 'role_user'] as $table) {
+        foreach (['sign_ins', 'admin_notes', 'sessions', 'user_sessions', 'two_factor', 'role_user', 'trusted_devices', 'sign_in_alerts', 'sign_in_baseline'] as $table) {
             $delete($table, 'user_id');
         }
 
