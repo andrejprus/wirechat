@@ -311,13 +311,13 @@ class Hub {
                 action,
                 timer: window.setTimeout(() => {
                     remove();
-                    this.#paint();
+                    this.#paintTyping();
                 }, EXPIRE_MS),
             });
             this.#typing.set(conversation, actors);
         }
 
-        this.#paint();
+        this.#paintTyping();
     }
 
     #typingText(conversation: string, group: boolean) {
@@ -359,6 +359,11 @@ class Hub {
                 : receipt.delivered !== null && sent <= receipt.delivered ? 'delivered' : 'sent';
             if (TICKS.indexOf(state) > TICKS.indexOf(element.dataset.state ?? 'sent')) element.dataset.state = state;
         });
+        this.#paintTyping();
+    }
+
+    /** All a typing signal can change: they come far more often than the rest. */
+    #paintTyping() {
         this.#targets('[data-wc-typing]').forEach(element => {
             const text = this.#typingText(element.dataset.wcTyping ?? '', element.dataset.wcGroup === '1');
             if (element.textContent !== text) element.textContent = text;
