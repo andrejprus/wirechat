@@ -37,3 +37,6 @@ yarn-error.log
 /tests/
 /scripts/
 /database/seeders/Demo/Tests/
+/android/tests/
+/android/app/src/test/
+/android/app/src/androidTest/
