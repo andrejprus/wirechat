@@ -12,7 +12,8 @@ use Uri\WhatWg\Url;
  */
 final class SocialLinks
 {
-    public const int LENGTH = 200;
+    /** For what is typed and for what is stored, so that a saved link stays valid. */
+    public const int LENGTH = 500;
 
     public const array NETWORKS = ['telegram', 'whatsapp', 'instagram', 'facebook', 'x', 'vk', 'youtube', 'tiktok', 'linkedin', 'github', 'discord', 'website', 'other'];
 
@@ -72,7 +73,7 @@ final class SocialLinks
 
         if ($scheme === null) {
             $first = strtolower((string) strtok($value, '/?#'));
-            if ($hosts !== null && ! in_array($first, $hosts, true)) {
+            if ($hosts !== null && ! self::isOwnHost($network, $first)) {
                 [$pattern, $base] = self::HANDLES[$network];
                 $handle = $network === 'whatsapp' ? $value : (string) preg_replace('/\A@/', '', $value);
                 if (! preg_match('/\A'.$pattern.'\z/u', $handle)) {
@@ -96,7 +97,7 @@ final class SocialLinks
         }
 
         if ($hosts !== null) {
-            if (! in_array($host, $hosts, true) || trim($url->getPath(), '/') === '') {
+            if (! self::isOwnHost($network, $host) || trim($url->getPath(), '/') === '') {
                 return null;
             }
         } elseif (! preg_match('/\A([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+([a-z]{2,}|xn--[a-z0-9-]+)\z/', $host)) {
@@ -105,6 +106,13 @@ final class SocialLinks
 
         $address = $url->withScheme('https')->toAsciiString();
 
-        return strlen($address) > 500 ? null : $address;
+        return strlen($address) > self::LENGTH ? null : $address;
+    }
+
+    private static function isOwnHost(string $network, string $host): bool
+    {
+        // LinkedIn also serves profiles from a host for each country.
+        return in_array($host, self::HOSTS[$network], true)
+            || ($network === 'linkedin' && preg_match('/\A[a-z]{2}\.linkedin\.com\z/', $host) === 1);
     }
 }
