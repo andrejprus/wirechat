@@ -7,8 +7,8 @@
     @if ($canStorage)
         <x-wirechat::card :title="__('account::system.space')" icon="database">
             <div class="flex flex-col gap-2">
-                <p @class(['text-base font-semibold', 'text-amber-700 dark:text-amber-300' => $used >= 90, 'text-red-700 dark:text-red-400' => $used >= 97])>{{ __('account::system.used', ['percent' => $used]) }}</p>
-                <x-wirechat::meter :value="$used" :label="__('account::system.used', ['percent' => $used])" :tone="$used >= 97 ? 'danger' : ($used >= 90 ? 'warning' : 'accent')" />
+                <p @class(['text-base font-semibold', 'text-amber-700 dark:text-amber-300' => $diskTone === 'warning'])>{{ __('account::system.used', ['percent' => $used]) }}</p>
+                <x-wirechat::meter :value="$used" :label="__('account::system.used', ['percent' => $used])" :tone="$diskTone" />
             </div>
             <x-wirechat::facts>
                 @foreach ($space as $label => $value)

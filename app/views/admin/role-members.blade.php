@@ -6,8 +6,7 @@
                 <span class="block text-xs text-zinc-500 dark:text-zinc-400">
                     {{ __('account::roles.assigned', ['name' => $member['by'] ?? '—', 'date' => $member['at']]) }}
                     @include('app::admin.ref', ['ref' => $member['assigner']])
-                    @if ($member['until']) , {{ __('account::roles.until', ['date' => $member['until']]) }} @endif
-                    @if ($member['expired']) , {{ __('account::roles.expired') }} @endif
+                    {{ $member['until'] ? ', '.__('account::roles.until', ['date' => $member['until']]) : '' }}{{ $member['expired'] ? ', '.__('account::roles.expired') : '' }}
                 </span>
             </span>
             <x-wirechat::button size="sm" icon="user-minus" wire:click="revoke({{ $member['id'] }})" wire:loading.attr="disabled">{{ __('account::roles.revoke') }}</x-wirechat::button>

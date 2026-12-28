@@ -134,13 +134,15 @@
                                                     {{ $row['title'] }}
                                                 @endif
                                             </p>
-                                            @if ($row['subtitle'] ?? null)
+                                            @if (($row['subtitle'] ?? null) && ! in_array($row['subtitle'], array_intersect_key($row['cells'] ?? [], $shown), true))
                                                 <p class="text-zinc-500 dark:text-zinc-400" dir="auto">{{ $row['subtitle'] }}</p>
                                             @endif
                                             @if ($row['links'] ?? [])
                                                 <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
                                                     @foreach ($row['links'] as $ref)
-                                                        @include('app::admin.ref')
+                                                        @unless ($ref && $ref['label'] === $row['title'] && ($row['actions'] ?? []))
+                                                            @include('app::admin.ref')
+                                                        @endunless
                                                     @endforeach
                                                 </div>
                                             @endif

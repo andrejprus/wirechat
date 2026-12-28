@@ -2,7 +2,7 @@
     <x-wirechat::button size="sm" variant="primary" icon="plus" class="self-start" wire:click="editTemplate(0)">{{ __('account::templates.add') }}</x-wirechat::button>
 @else
     <form wire:submit="saveTemplate">
-        <x-wirechat::card :title="__('account::templates.add')" icon="copy">
+        <x-wirechat::card :title="$this->templateId === 0 ? __('account::templates.add') : __('account::roles.edit')" icon="copy">
             <div class="flex max-w-3xl flex-col gap-3">
                 <div class="grid gap-3 @lg:grid-cols-2">
                     <x-wirechat::field :label="__('account::templates.kind')">

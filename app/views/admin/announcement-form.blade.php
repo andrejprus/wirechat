@@ -6,7 +6,7 @@
     <x-wirechat::button size="sm" variant="primary" icon="plus" class="self-start" wire:click="edit(0)">{{ __('account::announcements.create') }}</x-wirechat::button>
 @else
     <form wire:submit="save" class="text-sm">
-        <x-wirechat::card :title="__('account::announcements.create')" icon="megaphone">
+        <x-wirechat::card :title="$this->editingId === 0 ? __('account::announcements.create') : __('account::roles.edit')" icon="megaphone">
             <div class="flex max-w-3xl flex-col gap-3">
                 <div class="max-w-xs">
                     <x-wirechat::field :label="__('account::announcements.language')">

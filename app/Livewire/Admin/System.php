@@ -6,6 +6,7 @@ use App\Livewire\Admin\Concerns\AuthorizesAdministrator;
 use App\Livewire\Admin\Concerns\ConfirmsPassword;
 use App\Models\User;
 use App\Moderation\Journal;
+use App\Services\Admin\Settings;
 use App\Services\Admin\SystemReport;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -142,6 +143,8 @@ class System extends Component
                 __('account::system.all_files') => $size(array_sum(array_column($report->byKind(), 1))),
             ] + collect($report->byKind())->mapWithKeys(static fn (array $kind, string $name): array => [__('account::users.file_kinds.'.$name) => $kind[0].' · '.$size($kind[1])])->all(),
             'used' => $report->usedPercent(),
+            // The same limit as the warning of the statistics page.
+            'diskTone' => $report->usedPercent() >= (int) app(Settings::class)->get('storage.warn_disk_percent', 90) ? 'warning' : 'accent',
             'byUser' => array_map(static fn (array $row): array => [$row['user']->name ?? '—', $size($row['bytes'])], $report->byUser()),
             'byGroup' => array_map(static fn (array $row): array => [$row['group'] ?? '—', $size($row['bytes'])], $report->byGroup()),
             'largest' => array_map(static fn (array $row): array => [$row['name'], $row['type'].' · '.$size($row['bytes'])], $report->largest()),
