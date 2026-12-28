@@ -4,8 +4,10 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Requests\Auth\RegisterRequest;
 use App\Models\User;
+use App\Moderation\RegistrationBan;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class RegisterController extends AuthController
@@ -18,6 +20,10 @@ class RegisterController extends AuthController
     public function store(RegisterRequest $request): RedirectResponse
     {
         $data = $request->validated();
+
+        if (RegistrationBan::refuses($data['email'], $request->ip())) {
+            throw ValidationException::withMessages(['email' => __('account::restrictions.registration_refused')]);
+        }
 
         $user = User::create($data);
 

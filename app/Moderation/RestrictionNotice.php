@@ -29,6 +29,10 @@ class RestrictionNotice extends Notification
             ->line(__('account::restrictions.reason').': '.$restriction->reason())
             ->line(__('account::restrictions.ends').': '.$until);
 
+        if ($forbidden = $restriction->forbidden()) {
+            $mail->line(__('account::restrictions.forbidden_actions').': '.implode(', ', array_map(static fn (string $action): string => __('account::restrictions.actions.'.$action), $forbidden)));
+        }
+
         if (filled($restriction->comment)) {
             $mail->line(__('account::restrictions.comment').': '.$restriction->comment);
         }

@@ -2,6 +2,7 @@
 
 return [
     'nav' => [
+        'appeals' => 'Contestații',
         'journal' => 'Jurnal',
         'signins' => 'Autentificări',
     ],
@@ -28,6 +29,9 @@ return [
         'result' => 'Rezultat',
     ],
     'actions' => [
+        'group_blocked' => 'Grup restricționat',
+        'group_unblocked' => 'Restricția grupului ridicată',
+        'appeal_decided' => 'Contestație soluționată',
         'user_blocked' => 'Utilizator blocat',
         'user_unblocked' => 'Utilizator deblocat',
         'group_deleted' => 'Grup șters',

@@ -2,6 +2,7 @@
 
 return [
     'nav' => [
+        'appeals' => 'Odwołania',
         'journal' => 'Dziennik',
         'signins' => 'Logowania',
     ],
@@ -28,6 +29,9 @@ return [
         'result' => 'Wynik',
     ],
     'actions' => [
+        'group_blocked' => 'Grupa ograniczona',
+        'group_unblocked' => 'Zdjęto ograniczenie grupy',
+        'appeal_decided' => 'Rozpatrzono odwołanie',
         'user_blocked' => 'Użytkownik zablokowany',
         'user_unblocked' => 'Użytkownik odblokowany',
         'group_deleted' => 'Grupa usunięta',

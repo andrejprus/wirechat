@@ -3,18 +3,29 @@
 namespace App\Livewire\Admin;
 
 use App\Livewire\Admin\Concerns\AuthorizesAdministrator;
+use App\Livewire\Admin\Concerns\ManagesCases;
 use App\Livewire\Admin\Concerns\PagesResults;
-use App\Livewire\Admin\Concerns\RestrictsAccounts;
 use App\Models\User;
 use App\Moderation\Restriction;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\View\View;
 use Livewire\Component;
+use Wirechat\Wirechat\Models\Group;
 use Wirechat\Wirechat\Support\Like;
 
 class Users extends Component
 {
-    use AuthorizesAdministrator, PagesResults, RestrictsAccounts;
+    use AuthorizesAdministrator, ManagesCases, PagesResults;
+
+    protected function caseSubject(int $id): User|Group|null
+    {
+        return User::query()->find($id);
+    }
+
+    protected function caseTypes(): array
+    {
+        return Restriction::TYPES;
+    }
 
     public function render(): View
     {
@@ -34,7 +45,7 @@ class Users extends Component
             Like::orWhereContains($match, 'name', $needle);
             Like::orWhereContains($match, 'email', $needle);
             (new User)->applyWirechatUsernameSearch($match, $needle);
-        }))->when(Restriction::available(), fn (Builder $users) => $users->with('blockingRestrictions'))->latest('id');
+        }))->when(Restriction::available(), fn (Builder $users) => $users->with('liveRestrictions'))->latest('id');
 
         ['rows' => $users, 'pager' => $pager] = $this->pageOf($query);
 

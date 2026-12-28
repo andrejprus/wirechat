@@ -2,6 +2,7 @@
 
 return [
     'nav' => [
+        'appeals' => 'अपीलें',
         'journal' => 'कार्य लॉग',
         'signins' => 'साइन-इन',
     ],
@@ -28,6 +29,9 @@ return [
         'result' => 'परिणाम',
     ],
     'actions' => [
+        'group_blocked' => 'समूह पर प्रतिबंध',
+        'group_unblocked' => 'समूह का प्रतिबंध हटा',
+        'appeal_decided' => 'अपील पर निर्णय',
         'user_blocked' => 'उपयोगकर्ता ब्लॉक किया गया',
         'user_unblocked' => 'उपयोगकर्ता अनब्लॉक किया गया',
         'group_deleted' => 'समूह हटाया गया',

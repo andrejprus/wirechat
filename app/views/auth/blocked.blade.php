@@ -1,30 +1,60 @@
-@extends('app::auth.layout', ['title' => __('account::restrictions.blocked_title')])
+@extends('app::auth.layout', ['title' => __($blocked ? 'account::restrictions.blocked_title' : 'account::restrictions.notice_title')])
 
 @section('form')
-    <dl class="mt-6 space-y-3 text-sm wrap-anywhere">
-        @foreach ([
-            __('account::restrictions.type') => __('account::restrictions.types.'.$type),
-            __('account::restrictions.reason') => $reason,
-            __('account::restrictions.comment') => $comment,
-            __('account::restrictions.started') => $starts,
-            __('account::restrictions.ends') => $ends ?? __('account::restrictions.forever'),
-            __('account::restrictions.remaining') => $remaining,
-        ] as $label => $value)
-            @if (filled($value))
-                <div>
-                    <dt class="text-zinc-500 dark:text-zinc-400">{{ $label }}</dt>
-                    <dd class="font-medium" dir="auto">{{ $value }}</dd>
-                </div>
+    @foreach ($cases as $case)
+        <section class="mt-6 flex flex-col gap-3 text-sm wrap-anywhere">
+            <dl class="space-y-3">
+                @foreach ([
+                    __('account::restrictions.type') => __('account::restrictions.types.'.$case['type']),
+                    __('account::restrictions.reason') => $case['reason'],
+                    __('account::restrictions.comment') => $case['comment'],
+                    __('account::restrictions.forbidden_actions') => implode(', ', array_map(fn (string $action): string => __('account::restrictions.actions.'.$action), $case['actions'])),
+                    __('account::restrictions.started') => $case['starts'],
+                    __('account::restrictions.ends') => $case['ends'] ?? ($case['type'] === 'warning' ? null : __('account::restrictions.forever')),
+                    __('account::restrictions.remaining') => $case['remaining'],
+                ] as $label => $value)
+                    @if (filled($value))
+                        <div>
+                            <dt class="text-zinc-500 dark:text-zinc-400">{{ $label }}</dt>
+                            <dd class="font-medium" dir="auto">{{ $value }}</dd>
+                        </div>
+                    @endif
+                @endforeach
+            </dl>
+            <p class="text-xs text-zinc-500 dark:text-zinc-400">{{ __('account::restrictions.case', ['number' => $case['number']]) }}</p>
+
+            @if ($case['appeal'])
+                <p class="font-medium">{{ __('account::restrictions.appeal') }}: {{ __('account::restrictions.appeal_states.'.$case['appeal']) }}</p>
+                @if ($case['answer'])
+                    <p dir="auto">{{ $case['answer'] }}</p>
+                @endif
+            @elseif ($case['appealable'])
+                <form method="POST" action="{{ route('account.restriction.appeal', ['case' => $case['number']]) }}" class="flex flex-col gap-2">
+                    @csrf
+                    <x-wirechat::label for="appeal-{{ $case['number'] }}">{{ __('account::restrictions.appeal_text') }}</x-wirechat::label>
+                    <x-wirechat::textarea id="appeal-{{ $case['number'] }}" name="body" rows="3" maxlength="3000" required
+                        class="rounded-lg border border-zinc-200 bg-white px-2 py-1.5 text-sm text-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100"></x-wirechat::textarea>
+                    <x-wirechat::button type="submit" size="sm" class="self-start">{{ __('account::restrictions.send_appeal') }}</x-wirechat::button>
+                </form>
             @endif
-        @endforeach
-    </dl>
-    <p class="mt-4 text-xs text-zinc-500 dark:text-zinc-400">{{ __('account::restrictions.case', ['number' => $number]) }}</p>
+        </section>
+    @endforeach
+
+    @if (! $blocked)
+        <form method="POST" action="{{ route('account.restriction.acknowledge') }}" class="mt-6">
+            @csrf
+            <x-wirechat::button type="submit">{{ __('account::restrictions.understood') }}</x-wirechat::button>
+        </form>
+    @endif
 @endsection
 
 @section('links')
-    @if ($type === 'password')
+    @if (array_any($cases, fn (array $case): bool => $case['type'] === 'password'))
         <p>@include('app::auth.link', ['href' => route('password.request'), 'icon' => 'question', 'label' => __('account::restrictions.reset_password')])</p>
     @endif
     <p>@include('app::auth.link', ['href' => route('rules'), 'icon' => 'question', 'label' => __('account::restrictions.rules')])</p>
-    <p>@include('app::auth.link', ['href' => route('login'), 'icon' => 'arrow-left', 'label' => __('app::auth.back')])</p>
+    <p>@include('app::auth.link', ['href' => route('account.export'), 'icon' => 'question', 'label' => __('account::restrictions.export')])</p>
+    @if ($blocked)
+        <p>@include('app::auth.link', ['href' => route('login'), 'icon' => 'arrow-left', 'label' => __('app::auth.back')])</p>
+    @endif
 @endsection

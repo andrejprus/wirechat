@@ -2,6 +2,7 @@
 
 return [
     'nav' => [
+        'appeals' => 'Appeals',
         'journal' => 'Journal',
         'signins' => 'Sign-ins',
     ],
@@ -28,6 +29,9 @@ return [
         'result' => 'Result',
     ],
     'actions' => [
+        'group_blocked' => 'Group restricted',
+        'group_unblocked' => 'Group restriction lifted',
+        'appeal_decided' => 'Appeal decided',
         'user_blocked' => 'User blocked',
         'user_unblocked' => 'User unblocked',
         'group_deleted' => 'Group deleted',

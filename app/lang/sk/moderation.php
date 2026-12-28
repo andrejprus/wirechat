@@ -2,6 +2,7 @@
 
 return [
     'nav' => [
+        'appeals' => 'Odvolania',
         'journal' => 'Protokol',
         'signins' => 'Prihlásenia',
     ],
@@ -28,6 +29,9 @@ return [
         'result' => 'Výsledok',
     ],
     'actions' => [
+        'group_blocked' => 'Skupina obmedzená',
+        'group_unblocked' => 'Obmedzenie skupiny zrušené',
+        'appeal_decided' => 'Rozhodnuté o odvolaní',
         'user_blocked' => 'Používateľ zablokovaný',
         'user_unblocked' => 'Používateľ odblokovaný',
         'group_deleted' => 'Skupina odstránená',

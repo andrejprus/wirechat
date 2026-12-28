@@ -15,6 +15,9 @@
                 <x-wirechat::button size="sm" wire:click="show({{ $group['id'] }})" wire:loading.attr="disabled">
                     {{ __('account::admin.groups.members') }}
                 </x-wirechat::button>
+                <x-wirechat::button size="sm" wire:click="manage({{ $group['id'] }})" wire:loading.attr="disabled">
+                    {{ __('account::restrictions.manage') }}
+                </x-wirechat::button>
                 <x-wirechat::button size="sm" class="!text-red-700 dark:!text-red-400" wire:click="delete({{ $group['id'] }})" wire:loading.attr="disabled"
                     wire:confirm="{{ __('account::admin.groups.confirm_delete', ['name' => $group['name']]) }}">
                     {{ __('account::admin.groups.delete') }}

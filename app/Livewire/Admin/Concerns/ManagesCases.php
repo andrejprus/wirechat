@@ -1,0 +1,330 @@
+<?php
+
+namespace App\Livewire\Admin\Concerns;
+
+use App\Models\User;
+use App\Moderation\Ladder;
+use App\Moderation\Reasons;
+use App\Moderation\RegistrationBan;
+use App\Moderation\Restriction;
+use App\Moderation\Restrictions;
+use App\Moderation\SignIn;
+use App\Moderation\ViewerZone;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
+use Illuminate\View\View;
+use Livewire\Attributes\Locked;
+use Livewire\WithFileUploads;
+use Wirechat\Wirechat\Livewire\Attributes\FlatInput;
+use Wirechat\Wirechat\Models\Group;
+
+/** The form and history of the cases of one account or group. */
+trait ManagesCases
+{
+    use WithFileUploads;
+
+    private const array DURATIONS = ['1h' => 1, '1d' => 24, '3d' => 72, '7d' => 168, '30d' => 720, '90d' => 2160, '1y' => 8760, 'date' => null];
+
+    #[Locked]
+    public ?int $managingId = null;
+
+    #[FlatInput]
+    public string $type = '';
+
+    #[FlatInput]
+    public string $duration = '7d';
+
+    #[FlatInput]
+    public string $until = '';
+
+    #[FlatInput]
+    public string $startsOn = '';
+
+    #[FlatInput]
+    public string $reasonSearch = '';
+
+    #[FlatInput]
+    public string $reason = '';
+
+    #[FlatInput]
+    public string $customReason = '';
+
+    #[FlatInput]
+    public string $comment = '';
+
+    #[FlatInput]
+    public string $note = '';
+
+    #[FlatInput]
+    public bool $notify = true;
+
+    #[FlatInput]
+    public bool $appealable = true;
+
+    #[FlatInput]
+    public string $appealUntil = '';
+
+    #[FlatInput]
+    public bool $banEmail = false;
+
+    #[FlatInput]
+    public bool $banDomain = false;
+
+    #[FlatInput]
+    public bool $banIp = false;
+
+    /** @var array<mixed> */
+    public array $forbidden = [];
+
+    /** @var mixed an uploaded file */
+    public $evidence = null;
+
+    #[FlatInput]
+    public string $password = '';
+
+    #[FlatInput]
+    public string $liftReason = '';
+
+    abstract protected function caseSubject(int $id): User|Group|null;
+
+    /** @return list<string> */
+    abstract protected function caseTypes(): array;
+
+    /** The password never goes back to the browser, whatever the request was for. */
+    public function dehydrateManagesCases(): void
+    {
+        $this->password = '';
+    }
+
+    public function manage(mixed $id): void
+    {
+        $this->administrator();
+
+        $id = (int) $this->recordId($id);
+        abort_if($this->caseSubject($id) === null, 404);
+        $this->resetForm();
+        $this->managingId = $id;
+    }
+
+    public function closeCase(): void
+    {
+        $this->administrator();
+
+        $this->resetForm();
+        $this->managingId = null;
+    }
+
+    /** A chosen reason suggests the type and how long. */
+    public function updatedReason(): void
+    {
+        if (! Reasons::has($this->reason)) {
+            return;
+        }
+
+        // A hijacked account is its owner's: locked until the password changes.
+        if (in_array($this->reason, ['account.compromised', 'account.suspicious_sign_in'], true) && in_array('password', $this->caseTypes(), true)) {
+            $this->type = 'password';
+
+            return;
+        }
+
+        $days = Reasons::suggestedDays($this->reason);
+        $type = $days === null ? 'permanent' : 'temporary';
+
+        if (in_array($type, $this->caseTypes(), true)) {
+            $this->type = $type;
+            $this->duration = $days === null ? $this->duration : $days.'d';
+        }
+    }
+
+    /** Fills in the next step of the penalty ladder. */
+    public function applyStep(): void
+    {
+        $this->administrator();
+        $subject = $this->managingId === null ? null : $this->caseSubject($this->managingId);
+
+        if ($subject instanceof User) {
+            [$this->type, $duration] = Ladder::next($subject);
+            $this->duration = $duration ?? $this->duration;
+        }
+    }
+
+    public function restrict(Restrictions $restrictions): void
+    {
+        $administrator = $this->administrator();
+        $subject = $this->caseSubject((int) $this->managingId);
+        abort_if($subject === null, 404);
+        $timed = in_array($this->type, Restriction::TIMED, true);
+
+        $this->validate([
+            'type' => ['required', Rule::in($this->caseTypes())],
+            'duration' => [Rule::requiredIf($timed), Rule::in(array_keys(self::DURATIONS))],
+            'until' => [Rule::requiredIf($timed && $this->duration === 'date'), 'nullable', 'date_format:Y-m-d', 'after:today'],
+            'startsOn' => ['nullable', 'date_format:Y-m-d', 'after:today'],
+            'reason' => ['required', Rule::in(Reasons::codes())],
+            'customReason' => [Rule::requiredIf($this->reason === Reasons::OTHER), 'string', 'max:500'],
+            'comment' => ['string', 'max:2000'],
+            'note' => ['string', 'max:2000'],
+            'forbidden' => [Rule::requiredIf($this->type === 'partial'), 'array'],
+            'forbidden.*' => ['string', Rule::in(Restriction::ACTIONS)],
+            'appealUntil' => ['nullable', 'date_format:Y-m-d', 'after:today'],
+            'evidence' => ['nullable', 'file', 'max:10240', 'mimes:jpg,jpeg,png,webp,gif,pdf,txt'],
+            'password' => ['required', 'string'],
+        ]);
+        $this->confirmPassword($administrator);
+
+        $zone = ViewerZone::of($administrator);
+        $day = static fn (string $value): Carbon => Carbon::parse($value, $zone);
+        $starts = $this->startsOn === '' ? now() : $day($this->startsOn)->startOfDay()->utc();
+        $hours = self::DURATIONS[$this->duration] ?? null;
+        $ends = ! $timed ? null : ($hours === null ? $day($this->until)->endOfDay()->utc() : $starts->copy()->addHours($hours));
+
+        if ($ends !== null && $ends <= $starts) {
+            throw ValidationException::withMessages(['until' => __('account::restrictions.ends_before_start')]);
+        }
+
+        $bans = $subject instanceof User && in_array($this->type, Restriction::BLOCKING, true) ? $this->bans($subject) : [];
+        $file = $this->evidence;
+
+        $restrictions->restrict($administrator, $subject, [
+            'type' => $this->type,
+            'reason_code' => $this->reason,
+            'custom_reason' => $this->reason === Reasons::OTHER ? trim($this->customReason) : null,
+            'comment' => trim($this->comment) ?: null,
+            'note' => trim($this->note) ?: null,
+            'actions' => $this->type === 'partial' ? array_values($this->forbidden) : null,
+            'starts_at' => $starts,
+            'ends_at' => $ends,
+            'appealable' => $subject instanceof User && $this->appealable,
+            'appeal_until' => $this->appealUntil === '' ? null : $day($this->appealUntil)->endOfDay()->utc(),
+            'evidence_path' => $file?->store('moderation/evidence', 'local') ?: null,
+            'evidence_name' => $file ? mb_substr($file->getClientOriginalName(), -120) : null,
+        ], $this->notify, $bans);
+
+        $this->resetForm();
+    }
+
+    public function lift(Restrictions $restrictions, mixed $case): void
+    {
+        $administrator = $this->administrator();
+        $this->validate(['liftReason' => ['required', 'string', 'max:500']]);
+        $subject = $this->caseSubject((int) $this->managingId);
+        abort_if($subject === null, 404);
+
+        $restrictions->lift($administrator, $subject, (int) $this->recordId($case), trim($this->liftReason));
+        $this->resetForm();
+    }
+
+    /** @return list<array{kind: string, value: string}> */
+    private function bans(User $user): array
+    {
+        $email = mb_strtolower($user->email);
+        $domain = (string) substr((string) strrchr($email, '@'), 1);
+        $bans = $this->banEmail ? [['kind' => 'email', 'value' => $email]] : [];
+
+        if ($this->banDomain) {
+            if (in_array($domain, RegistrationBan::PUBLIC_DOMAINS, true)) {
+                throw ValidationException::withMessages(['banDomain' => __('account::restrictions.public_domain')]);
+            }
+
+            $bans[] = ['kind' => 'domain', 'value' => $domain];
+        }
+
+        if ($this->banIp && ($ip = $this->lastAddress($user)) !== null) {
+            $bans[] = ['kind' => 'ip', 'value' => $ip];
+        }
+
+        return $bans;
+    }
+
+    private function lastAddress(User $user): ?string
+    {
+        return SignIn::query()->where('user_id', $user->getKey())->where('succeeded', true)->latest('id')->value('ip');
+    }
+
+    private function confirmPassword(User $administrator): void
+    {
+        $key = 'admin-password:'.$administrator->getKey();
+
+        if (RateLimiter::tooManyAttempts($key, 5) || ! Hash::check($this->password, $administrator->getAuthPassword())) {
+            RateLimiter::hit($key);
+
+            throw ValidationException::withMessages(['password' => __('account::restrictions.wrong_password')]);
+        }
+
+        RateLimiter::clear($key);
+    }
+
+    private function resetForm(): void
+    {
+        $this->reset('type', 'duration', 'until', 'startsOn', 'reasonSearch', 'reason', 'customReason', 'comment', 'note', 'notify',
+            'appealable', 'appealUntil', 'banEmail', 'banDomain', 'banIp', 'forbidden', 'evidence', 'password', 'liftReason');
+        $this->resetValidation();
+    }
+
+    private function caseView(User|Group $subject): View
+    {
+        $administrator = $this->administrator();
+        $zone = ViewerZone::of($administrator);
+        $needle = trim(mb_substr($this->reasonSearch, 0, 100));
+        $labels = static fn (array $codes): array => collect($codes)->filter(fn (string $code): bool => Reasons::has($code))
+            ->mapWithKeys(fn (string $code): array => [$code => Reasons::label($code)])->all();
+        $frequent = $needle !== '' ? [] : $labels(array_merge(
+            // The last used by this administrator first, then the most used.
+            Restriction::query()->where('created_by', $administrator->getKey())->latest('id')->limit(3)->pluck('reason_code')->all(),
+            Restriction::query()->selectRaw('reason_code, count(*) as uses')->groupBy('reason_code')->orderByDesc('uses')->limit(5)->pluck('reason_code')->all(),
+        ));
+        $groups = Reasons::grouped($needle);
+
+        // The chosen reason stays in the list while the search changes.
+        if (Reasons::has($this->reason) && ! array_any($groups, fn (array $items): bool => isset($items[$this->reason]))) {
+            $frequent = $labels([$this->reason]) + $frequent;
+        }
+
+        $isUser = $subject instanceof User;
+        $type = $this->type !== '' ? $this->type : $this->caseTypes()[0];
+        $cases = Restriction::query()->where('subject_type', $isUser ? 'user' : 'group')->where('subject_id', $subject->getKey())
+            ->with('appeals')->latest('id')->limit(50)->get();
+        $date = static fn (?Carbon $at): ?string => $at?->copy()->setTimezone($zone)->isoFormat('LLL');
+
+        return view('app::admin.restrict', [
+            'name' => $subject->name,
+            'email' => $isUser ? $subject->email : null,
+            'isUser' => $isUser,
+            'zone' => $zone,
+            'restrictable' => ! $isUser || (! $subject->is($administrator) && ! $subject->isAdministrator()),
+            'types' => $this->caseTypes(),
+            'selected' => $type,
+            'timed' => in_array($type, Restriction::TIMED, true),
+            'blocking' => $isUser && in_array($type, Restriction::BLOCKING, true),
+            'durations' => array_keys(self::DURATIONS),
+            'forbiddable' => Restriction::ACTIONS,
+            'address' => $isUser ? $this->lastAddress($subject) : null,
+            'step' => $isUser ? Ladder::next($subject) : null,
+            'frequent' => $frequent,
+            'groups' => $groups,
+            'custom' => $this->reason === Reasons::OTHER,
+            'cases' => $cases->map(fn (Restriction $case): array => [
+                'id' => $case->id,
+                'state' => $case->state(),
+                'open' => in_array($case->state(), ['active', 'scheduled'], true),
+                'type' => $case->type,
+                'reason' => $case->reason(),
+                'actions' => $case->forbidden(),
+                'comment' => $case->comment,
+                'note' => $case->note,
+                'starts' => $date($case->starts_at),
+                'ends' => $date($case->ends_at),
+                'lifted' => $date($case->lifted_at),
+                'liftReason' => $case->lift_reason,
+                'seen' => $date($case->acknowledged_at),
+                'evidence' => $case->evidence_path ? route('admin.evidence', ['case' => $case->id]) : null,
+                'evidenceName' => $case->evidence_name,
+                'appeal' => $case->appeals->first()?->status,
+            ])->all(),
+        ]);
+    }
+}

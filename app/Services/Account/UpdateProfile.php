@@ -23,6 +23,8 @@ final class UpdateProfile
 
     public function handle(User $account, string $version, string $name, mixed $photo, ?array $details = null): void
     {
+        abort_if($account->isForbidden('profile'), 403, __('account::restrictions.forbidden'));
+
         $jpeg = $photo === null || $photo === 'remove' ? null : ProfilePhoto::encode($photo);
         $connection = $account->getConnection();
 

@@ -2,6 +2,7 @@
 
 return [
     'nav' => [
+        'appeals' => '異議申し立て',
         'journal' => '操作ログ',
         'signins' => 'ログイン履歴',
     ],
@@ -28,6 +29,9 @@ return [
         'result' => '結果',
     ],
     'actions' => [
+        'group_blocked' => 'グループを制限',
+        'group_unblocked' => 'グループの制限を解除',
+        'appeal_decided' => '異議申し立てを処理',
         'user_blocked' => 'ユーザーをブロックしました',
         'user_unblocked' => 'ユーザーのブロックを解除しました',
         'group_deleted' => 'グループを削除しました',

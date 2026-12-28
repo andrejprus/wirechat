@@ -3,7 +3,10 @@
 namespace App\Livewire\Admin;
 
 use App\Livewire\Admin\Concerns\AuthorizesAdministrator;
+use App\Livewire\Admin\Concerns\ManagesCases;
 use App\Livewire\Admin\Concerns\PagesResults;
+use App\Models\User;
+use App\Moderation\Restriction;
 use App\Services\Admin\GroupRemoval;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -16,7 +19,7 @@ use Wirechat\Wirechat\Models\Participant;
 
 class Groups extends Component
 {
-    use AuthorizesAdministrator, PagesResults;
+    use AuthorizesAdministrator, ManagesCases, PagesResults;
 
     /** The group whose members are shown. */
     #[Locked]
@@ -50,9 +53,27 @@ class Groups extends Component
         $this->deleted = true;
     }
 
+    protected function caseSubject(int $id): User|Group|null
+    {
+        return $this->groups()->find($id);
+    }
+
+    protected function caseTypes(): array
+    {
+        return Restriction::GROUP_TYPES;
+    }
+
     public function render(): View
     {
         $this->administrator();
+
+        if ($this->managingId !== null) {
+            if ($managed = $this->groups()->find($this->managingId)) {
+                return $this->caseView($managed);
+            }
+
+            $this->managingId = null;
+        }
 
         $group = $this->groupId === null ? null : $this->groups()->find($this->groupId);
 

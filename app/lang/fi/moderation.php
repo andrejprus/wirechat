@@ -2,6 +2,7 @@
 
 return [
     'nav' => [
+        'appeals' => 'Valitukset',
         'journal' => 'Loki',
         'signins' => 'Kirjautumiset',
     ],
@@ -28,6 +29,9 @@ return [
         'result' => 'Tulos',
     ],
     'actions' => [
+        'group_blocked' => 'Ryhmää rajoitettu',
+        'group_unblocked' => 'Ryhmän rajoitus kumottu',
+        'appeal_decided' => 'Valitus ratkaistu',
         'user_blocked' => 'Käyttäjä estetty',
         'user_unblocked' => 'Käyttäjän esto poistettu',
         'group_deleted' => 'Ryhmä poistettu',

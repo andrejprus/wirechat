@@ -2,16 +2,18 @@
 
 namespace App\Http\Middleware;
 
-use App\Http\Controllers\Auth\BlockedController;
+use App\Http\Controllers\Auth\RestrictionController;
 use App\Models\User;
+use App\Moderation\Restriction;
 use Closure;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Symfony\Component\HttpFoundation\Response;
+use Wirechat\Wirechat\Facades\Wirechat;
 
 /**
- * Ends the sessions of a blocked account, remembered ones too. In the web group,
+ * Ends the sessions of a blocked account, remembered ones too, and shows a new case. In the web group,
  * so pages, Livewire updates and broadcasting authorization all pass through it.
  */
 class SignOutBlockedUsers
@@ -25,9 +27,16 @@ class SignOutBlockedUsers
             $guard->logoutCurrentDevice();
             $request->session()->invalidate();
             $request->session()->regenerateToken();
-            BlockedController::remember($request, $user);
+            RestrictionController::remember($request, $user);
 
-            throw new AuthenticationException('Unauthenticated.', ['web'], route('account.blocked'));
+            throw new AuthenticationException('Unauthenticated.', ['web'], route('account.restriction'));
+        }
+
+        // A warning or a limit is shown before the chats, until it was read.
+        if ($user instanceof User && $request->isMethod('GET') && ! $request->expectsJson() && ! $request->hasHeader('X-Livewire')
+            && $request->routeIs(Wirechat::getDefaultPanel()->getPath().'.chat*') && Restriction::available()
+            && $user->liveRestrictions->contains(static fn (Restriction $case): bool => $case->type !== 'email' && $case->acknowledged_at === null)) {
+            return redirect()->route('account.restriction');
         }
 
         return $next($request);

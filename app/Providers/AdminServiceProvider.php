@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Livewire\Admin\Appeals;
 use App\Livewire\Admin\Groups;
 use App\Livewire\Admin\Journal;
 use App\Livewire\Admin\SignIns;
@@ -27,6 +28,8 @@ class AdminServiceProvider extends ServiceProvider
 {
     public function boot(): void
     {
+        $this->app->register(ModerationServiceProvider::class);
+        Livewire::component('app.admin.appeals', Appeals::class);
         Livewire::component('app.admin.statistics', Statistics::class);
         Livewire::component('app.admin.users', Users::class);
         Livewire::component('app.admin.groups', Groups::class);

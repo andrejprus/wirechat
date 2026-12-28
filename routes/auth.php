@@ -4,11 +4,11 @@
  * Sign-in pages (see AuthServiceProvider).
  */
 
-use App\Http\Controllers\Auth\BlockedController;
 use App\Http\Controllers\Auth\LocaleController;
 use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\Auth\ProfilePhotoController;
 use App\Http\Controllers\Auth\RegisterController;
+use App\Http\Controllers\Auth\RestrictionController;
 use App\Http\Controllers\Auth\SessionController;
 use App\Http\Controllers\Auth\VerificationController;
 use App\Services\Account\ProfileOptions;
@@ -56,8 +56,13 @@ Route::middleware('auth')->group(function () {
     Route::post('/email/verification-notification', [VerificationController::class, 'send'])->name('verification.send');
 });
 
-// Why a restricted account cannot sign in.
-Route::get('/blocked', BlockedController::class)->name('account.blocked');
+// Why an account is restricted, for the signed-in and the blocked alike.
+Route::controller(RestrictionController::class)->group(function (): void {
+    Route::get('/restriction', 'show')->name('account.restriction');
+    Route::post('/restriction/acknowledge', 'acknowledge')->name('account.restriction.acknowledge');
+    Route::post('/restriction/{case}/appeal', 'appeal')->whereNumber('case')->middleware('throttle:6,1')->name('account.restriction.appeal');
+    Route::get('/restriction/export', 'export')->middleware('throttle:6,1')->name('account.export');
+});
 
 Route::post('/locale', [LocaleController::class, 'update'])->name('locale.update');
 

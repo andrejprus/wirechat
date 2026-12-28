@@ -112,6 +112,7 @@ class MessageForwarder
 
         return $conversation->acceptsPostsFrom($participant)
             && Access::conversation($user, 'sendMessage', $conversation, $participant, $peer)
+            && Access::conversation($user, 'forwardMessages', $conversation, $participant)
             && $this->accepts($user, $peer, $panel, $sources);
     }
 

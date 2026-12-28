@@ -2,6 +2,7 @@
 
 return [
     'nav' => [
+        'appeals' => 'Apeliacijos',
         'journal' => 'Žurnalas',
         'signins' => 'Prisijungimai',
     ],
@@ -28,6 +29,9 @@ return [
         'result' => 'Rezultatas',
     ],
     'actions' => [
+        'group_blocked' => 'Grupė apribota',
+        'group_unblocked' => 'Grupės apribojimas panaikintas',
+        'appeal_decided' => 'Priimtas sprendimas dėl apeliacijos',
         'user_blocked' => 'Naudotojas užblokuotas',
         'user_unblocked' => 'Naudotojas atblokuotas',
         'group_deleted' => 'Grupė ištrinta',

@@ -2,6 +2,7 @@
 
 return [
     'nav' => [
+        'appeals' => 'Apelaciones',
         'journal' => 'Registro',
         'signins' => 'Accesos',
     ],
@@ -28,6 +29,9 @@ return [
         'result' => 'Resultado',
     ],
     'actions' => [
+        'group_blocked' => 'Grupo restringido',
+        'group_unblocked' => 'Restricción del grupo levantada',
+        'appeal_decided' => 'Apelación resuelta',
         'user_blocked' => 'Usuario bloqueado',
         'user_unblocked' => 'Usuario desbloqueado',
         'group_deleted' => 'Grupo eliminado',

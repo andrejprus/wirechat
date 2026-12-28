@@ -2,6 +2,7 @@
 
 return [
     'nav' => [
+        'appeals' => '이의 제기',
         'journal' => '작업 기록',
         'signins' => '로그인 기록',
     ],
@@ -28,6 +29,9 @@ return [
         'result' => '결과',
     ],
     'actions' => [
+        'group_blocked' => '그룹 제한됨',
+        'group_unblocked' => '그룹 제한 해제됨',
+        'appeal_decided' => '이의 제기 처리됨',
         'user_blocked' => '사용자 차단됨',
         'user_unblocked' => '사용자 차단 해제됨',
         'group_deleted' => '그룹 삭제됨',

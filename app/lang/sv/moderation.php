@@ -2,6 +2,7 @@
 
 return [
     'nav' => [
+        'appeals' => 'Överklaganden',
         'journal' => 'Logg',
         'signins' => 'Inloggningar',
     ],
@@ -28,6 +29,9 @@ return [
         'result' => 'Resultat',
     ],
     'actions' => [
+        'group_blocked' => 'Grupp begränsad',
+        'group_unblocked' => 'Gruppbegränsning hävd',
+        'appeal_decided' => 'Överklagande avgjort',
         'user_blocked' => 'Användare blockerad',
         'user_unblocked' => 'Användare avblockerad',
         'group_deleted' => 'Grupp borttagen',

@@ -4,12 +4,13 @@ namespace App\Moderation;
 
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * One case of restricting an account. Whether it applies follows from its dates,
- * so nothing has to run when it ends.
+ * One case of restricting an account or a group. Whether it applies follows
+ * from its dates, so nothing has to run when it starts or ends.
  *
  * @property int $id
  * @property string $subject_type
@@ -19,25 +20,47 @@ use Illuminate\Support\Facades\Schema;
  * @property string|null $custom_reason
  * @property string|null $comment
  * @property string|null $note
+ * @property list<string>|null $actions
  * @property Carbon $starts_at
  * @property Carbon|null $ends_at
  * @property int|null $created_by
  * @property Carbon|null $lifted_at
  * @property int|null $lifted_by
  * @property string|null $lift_reason
+ * @property Carbon|null $acknowledged_at
+ * @property bool $appealable
+ * @property Carbon|null $appeal_until
+ * @property string|null $evidence_path
+ * @property string|null $evidence_name
  */
 class Restriction extends Model
 {
-    public const array TYPES = ['temporary', 'permanent', 'password'];
+    /** The types of an account. */
+    public const array TYPES = ['warning', 'read_only', 'partial', 'temporary', 'permanent', 'password', 'email'];
+
+    /** The types of a group. */
+    public const array GROUP_TYPES = ['read_only', 'closed'];
 
     /** The types that keep the account from signing in. A new type is added here only if it does. */
     public const array BLOCKING = ['temporary', 'permanent', 'password'];
+
+    /** The types that end on a date the administrator chooses. */
+    public const array TIMED = ['temporary', 'read_only', 'partial', 'closed'];
+
+    /** What a partial restriction can forbid. */
+    public const array ACTIONS = ['messages', 'attachments', 'voice', 'video', 'reactions', 'forwarding', 'new_chats', 'groups', 'invitations', 'profile'];
+
+    /** A new case replaces the live ones of its own kind only. */
+    private const array KINDS = [['temporary', 'permanent', 'password'], ['read_only', 'partial', 'closed'], ['email']];
 
     #[\Override]
     protected $guarded = [];
 
     #[\Override]
-    protected $casts = ['starts_at' => 'datetime', 'ends_at' => 'datetime', 'lifted_at' => 'datetime'];
+    protected $casts = [
+        'starts_at' => 'datetime', 'ends_at' => 'datetime', 'lifted_at' => 'datetime', 'acknowledged_at' => 'datetime',
+        'appeal_until' => 'datetime', 'appealable' => 'boolean', 'actions' => 'array',
+    ];
 
     /** An installation without the application's migrations has no restrictions. */
     public static function available(): bool
@@ -45,10 +68,34 @@ class Restriction extends Model
         return once(static fn (): bool => Schema::hasTable('restrictions'));
     }
 
+    /** @return list<string> The types a new case of this type takes the place of: warnings replace nothing. */
+    public static function replacedBy(string $type): array
+    {
+        foreach (self::KINDS as $kind) {
+            if (in_array($type, $kind, true)) {
+                return $kind;
+            }
+        }
+
+        return [];
+    }
+
+    /** @return HasMany<Appeal, $this> */
+    public function appeals(): HasMany
+    {
+        return $this->hasMany(Appeal::class);
+    }
+
     /** @param Builder<Restriction> $query */
     public function scopeActive(Builder $query): void
     {
-        $query->whereNull('lifted_at')->where('starts_at', '<=', now())
+        $query->scopes(['unfinished'])->where('starts_at', '<=', now());
+    }
+
+    /** Active, or still to start. @param Builder<Restriction> $query */
+    public function scopeUnfinished(Builder $query): void
+    {
+        $query->whereNull('lifted_at')
             ->where(fn (Builder $ends) => $ends->whereNull('ends_at')->orWhere('ends_at', '>', now()));
     }
 
@@ -58,14 +105,32 @@ class Restriction extends Model
         $query->scopes(['active'])->whereIn('type', self::BLOCKING);
     }
 
-    /** "active", "ended" or "lifted". */
+    /** "active", "scheduled", "ended" or "lifted". */
     public function state(): string
     {
         return match (true) {
             $this->lifted_at !== null => 'lifted',
             $this->ends_at?->isPast() === true => 'ended',
+            $this->starts_at->isFuture() => 'scheduled',
             default => 'active',
         };
+    }
+
+    /** @return list<string> What the account may not do under this case. */
+    public function forbidden(): array
+    {
+        return match ($this->type) {
+            'read_only' => array_values(array_diff(self::ACTIONS, ['profile'])),
+            'partial' => array_values(array_intersect(self::ACTIONS, $this->actions ?? [])),
+            default => [],
+        };
+    }
+
+    public function mayBeAppealed(): bool
+    {
+        return $this->appealable && $this->state() === 'active'
+            && ($this->appeal_until === null || $this->appeal_until->isFuture())
+            && ! $this->appeals()->exists();
     }
 
     /** The reason in the given language; a text of the administrator's own is not translated. */

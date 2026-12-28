@@ -2,6 +2,7 @@
 
 return [
     'nav' => [
+        'appeals' => 'Апеляції',
         'journal' => 'Журнал',
         'signins' => 'Входи',
     ],
@@ -28,6 +29,9 @@ return [
         'result' => 'Результат',
     ],
     'actions' => [
+        'group_blocked' => 'Групу обмежено',
+        'group_unblocked' => 'Обмеження групи знято',
+        'appeal_decided' => 'Рішення щодо апеляції',
         'user_blocked' => 'Користувача заблоковано',
         'user_unblocked' => 'Користувача розблоковано',
         'group_deleted' => 'Групу видалено',

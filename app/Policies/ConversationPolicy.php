@@ -34,6 +34,14 @@ class ConversationPolicy
     }
 
     /**
+     * Pass messages of other chats on into this one.
+     */
+    public function forwardMessages($user, Conversation $conversation): bool
+    {
+        return true;
+    }
+
+    /**
      * Send a message or like from the chat screen.
      */
     public function sendMessage($user, Conversation $conversation, ?Model $receiver = null): bool

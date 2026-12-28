@@ -2,6 +2,7 @@
 
 return [
     'nav' => [
+        'appeals' => 'Fellebbezések',
         'journal' => 'Napló',
         'signins' => 'Bejelentkezések',
     ],
@@ -28,6 +29,9 @@ return [
         'result' => 'Eredmény',
     ],
     'actions' => [
+        'group_blocked' => 'Csoport korlátozva',
+        'group_unblocked' => 'Csoportkorlátozás feloldva',
+        'appeal_decided' => 'Fellebbezés elbírálva',
         'user_blocked' => 'Felhasználó letiltva',
         'user_unblocked' => 'Felhasználó tiltása feloldva',
         'group_deleted' => 'Csoport törölve',

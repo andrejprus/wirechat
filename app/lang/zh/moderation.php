@@ -2,6 +2,7 @@
 
 return [
     'nav' => [
+        'appeals' => '申诉',
         'journal' => '操作日志',
         'signins' => '登录记录',
     ],
@@ -28,6 +29,9 @@ return [
         'result' => '结果',
     ],
     'actions' => [
+        'group_blocked' => '群组已限制',
+        'group_unblocked' => '群组限制已解除',
+        'appeal_decided' => '申诉已处理',
         'user_blocked' => '已封禁用户',
         'user_unblocked' => '已解封用户',
         'group_deleted' => '已删除群组',

@@ -2,6 +2,7 @@
 
 return [
     'nav' => [
+        'appeals' => 'İtirazlar',
         'journal' => 'Günlük',
         'signins' => 'Girişler',
     ],
@@ -28,6 +29,9 @@ return [
         'result' => 'Sonuç',
     ],
     'actions' => [
+        'group_blocked' => 'Grup kısıtlandı',
+        'group_unblocked' => 'Grup kısıtlaması kaldırıldı',
+        'appeal_decided' => 'İtiraz karara bağlandı',
         'user_blocked' => 'Kullanıcı engellendi',
         'user_unblocked' => 'Kullanıcının engeli kaldırıldı',
         'group_deleted' => 'Grup silindi',

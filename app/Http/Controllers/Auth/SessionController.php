@@ -40,9 +40,9 @@ class SessionController extends AuthController
         if (! Auth::attemptWhen($credentials, $allowed, $request->boolean('remember'))) {
             if ($blocked) {
                 $request->session()->regenerate();
-                BlockedController::remember($request, $blocked);
+                RestrictionController::remember($request, $blocked);
 
-                return redirect()->route('account.blocked');
+                return redirect()->route('account.restriction');
             }
 
             throw ValidationException::withMessages(['email' => __('app::auth.errors.failed')]);

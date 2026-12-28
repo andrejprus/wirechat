@@ -2,6 +2,7 @@
 
 return [
     'nav' => [
+        'appeals' => 'Beroepen',
         'journal' => 'Logboek',
         'signins' => 'Aanmeldingen',
     ],
@@ -28,6 +29,9 @@ return [
         'result' => 'Resultaat',
     ],
     'actions' => [
+        'group_blocked' => 'Groep beperkt',
+        'group_unblocked' => 'Groepsbeperking opgeheven',
+        'appeal_decided' => 'Beroep beoordeeld',
         'user_blocked' => 'Gebruiker geblokkeerd',
         'user_unblocked' => 'Gebruiker gedeblokkeerd',
         'group_deleted' => 'Groep verwijderd',

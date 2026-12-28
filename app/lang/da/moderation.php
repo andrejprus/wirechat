@@ -2,6 +2,7 @@
 
 return [
     'nav' => [
+        'appeals' => 'Anker',
         'journal' => 'Log',
         'signins' => 'Logins',
     ],
@@ -28,6 +29,9 @@ return [
         'result' => 'Resultat',
     ],
     'actions' => [
+        'group_blocked' => 'Gruppe begrænset',
+        'group_unblocked' => 'Gruppebegrænsning ophævet',
+        'appeal_decided' => 'Anke afgjort',
         'user_blocked' => 'Bruger blokeret',
         'user_unblocked' => 'Brugerblokering fjernet',
         'group_deleted' => 'Gruppe slettet',

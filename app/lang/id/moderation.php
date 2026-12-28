@@ -2,6 +2,7 @@
 
 return [
     'nav' => [
+        'appeals' => 'Banding',
         'journal' => 'Log',
         'signins' => 'Riwayat masuk',
     ],
@@ -28,6 +29,9 @@ return [
         'result' => 'Hasil',
     ],
     'actions' => [
+        'group_blocked' => 'Grup dibatasi',
+        'group_unblocked' => 'Pembatasan grup dicabut',
+        'appeal_decided' => 'Banding diputuskan',
         'user_blocked' => 'Pengguna diblokir',
         'user_unblocked' => 'Blokir pengguna dibuka',
         'group_deleted' => 'Grup dihapus',

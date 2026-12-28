@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Moderation\Enforcement;
 use App\Moderation\Restrictable;
 use App\Services\Account\Nicknames;
 use App\Services\Account\ProfileDetails;
@@ -16,6 +17,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Str;
 use Wirechat\Wirechat\Contracts\WirechatUser;
+use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Panel;
 use Wirechat\Wirechat\Services\Privacy;
 use Wirechat\Wirechat\Traits\InteractsWithWirechat;
@@ -27,7 +29,9 @@ use Wirechat\Wirechat\Traits\InteractsWithWirechat;
 class User extends Authenticatable implements MustVerifyEmail, WirechatUser
 {
     use HasFactory, Notifiable;
-    use InteractsWithWirechat;
+    use InteractsWithWirechat {
+        canAccessConversation as private canAccessOwnConversation;
+    }
     use Restrictable;
 
     /** @var array<string, array<int, string>> */
@@ -91,6 +95,12 @@ class User extends Authenticatable implements MustVerifyEmail, WirechatUser
                 $user->getConnection()->afterCommit(static fn () => ProfilePhoto::delete($path));
             }
         });
+    }
+
+    /** A group closed by an administrator opens to nobody. */
+    public function canAccessConversation(Conversation $conversation): bool
+    {
+        return ! app(Enforcement::class)->closed($conversation) && $this->canAccessOwnConversation($conversation);
     }
 
     public function getCoverUrlAttribute(): ?string

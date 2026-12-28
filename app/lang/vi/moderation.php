@@ -2,6 +2,7 @@
 
 return [
     'nav' => [
+        'appeals' => 'Khiếu nại',
         'journal' => 'Nhật ký',
         'signins' => 'Lượt đăng nhập',
     ],
@@ -28,6 +29,9 @@ return [
         'result' => 'Kết quả',
     ],
     'actions' => [
+        'group_blocked' => 'Đã hạn chế nhóm',
+        'group_unblocked' => 'Đã gỡ hạn chế nhóm',
+        'appeal_decided' => 'Đã quyết định khiếu nại',
         'user_blocked' => 'Đã chặn người dùng',
         'user_unblocked' => 'Đã bỏ chặn người dùng',
         'group_deleted' => 'Đã xóa nhóm',
