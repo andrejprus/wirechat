@@ -244,11 +244,16 @@ class Reasons extends Component
         return ['rows' => $all->forPage($this->page, $size)->values(), 'pager' => ['page' => $this->page, 'pages' => $pages]];
     }
 
+    protected function recordChunks(array $ids): iterable
+    {
+        return $this->allRecords($ids)->chunk(200)->map(static fn (Collection $chunk): Collection => $chunk->values());
+    }
+
     /**
      * @param  list<int|string>  $ids
      * @return Collection<int, ReasonEntry>
      */
-    protected function allRecords(array $ids): Collection
+    private function allRecords(array $ids): Collection
     {
         $needle = mb_strtolower($this->needle());
         $category = $this->filterValue('category');

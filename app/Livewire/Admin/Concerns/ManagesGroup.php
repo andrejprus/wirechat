@@ -624,6 +624,7 @@ trait ManagesGroup
                 Chart::of(__('account::groups.statistics.space'), array_map(static fn (array $kind): int => $kind[1], $files), 'bar', $written),
             ];
             $refs = Refs::for($administrator);
+            $refs->prime('user', array_map(static fn (array $entry): mixed => $entry['user']?->getKey(), $statistics['active']));
             $data['active'] = array_map(static fn (array $entry): array => ['ref' => $refs->one('user', $entry['user']?->getKey()), 'name' => $entry['user']?->name, 'avatar' => Avatars::user($entry['user']), 'total' => $entry['total']], $statistics['active']);
             $data['files'] = $written;
             $data['space'] = Number::fileSize(array_sum(array_column($statistics['files'], 1)), 1);
@@ -653,7 +654,10 @@ trait ManagesGroup
         $data['slowModes'] = GroupSettings::SLOW_MODES;
         $data['lifetimes'] = GroupManagement::LIFETIMES;
         $data['maxMembers'] = Wirechat::getDefaultPanel()->getMaxGroupMembers();
-        $data['history'] = JournalEntry::query()->where('subject_type', 'group')->where('subject_id', $group->getKey())->latest('id')->limit(15)->get()
+        $history = JournalEntry::query()->where('subject_type', 'group')->where('subject_id', $group->getKey())->latest('id')->limit(15)->get();
+        $refs->prime('entry', $history->modelKeys());
+        $refs->prime('user', $history->pluck('actor_id'));
+        $data['history'] = $history
             ->map(static fn (JournalEntry $entry): array => ['time' => $date($entry->created_at), 'ref' => $refs->one('entry', $entry->id), 'by' => $refs->one('user', $entry->actor_id), 'actor' => $entry->actor_label])->all();
 
         return view('app::admin.group', $data);

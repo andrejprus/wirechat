@@ -139,7 +139,7 @@ class Users extends Component
     {
         $filters = [];
 
-        foreach (array_keys($this->filterFields()) as $name) {
+        foreach (array_keys($this->fields()) as $name) {
             $filters[$name] = $this->filterValue($name);
         }
 

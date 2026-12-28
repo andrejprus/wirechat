@@ -248,7 +248,9 @@ class Announcements extends Component
         $refs->prime('user', $records->pluck('created_by'));
         $refs->prime('group', $records->where('audience', 'group')->pluck('audience_value')->map(static fn (mixed $id): int => (int) $id));
 
-        return $records->map(function (Model $record) use ($date, $refs): array {
+        $reads = Announcement::readNumbers(array_values($records->whereNotNull('sent_at')->modelKeys()));
+
+        return $records->map(function (Model $record) use ($date, $refs, $reads): array {
             abort_unless($record instanceof Announcement, 404);
             $draft = $record->sent_at === null;
             $actions = [];
@@ -283,20 +285,24 @@ class Announcements extends Component
                     'starts' => $date($record->starts_at),
                     'ends' => $date($record->ends_at),
                     'recipients' => $draft ? null : $record->recipients,
-                    'read' => $draft ? null : $this->readLine($record),
-                    'confirmed' => $draft || ! $record->needs_confirmation ? null : $record->confirmations(),
+                    'read' => $draft ? null : $this->readLine($record, $reads[$record->id]),
+                    'confirmed' => $draft || ! $record->needs_confirmation ? null : $reads[$record->id]['confirmations'],
                 ],
                 'actions' => $actions,
             ];
         })->all();
     }
 
-    /** The total, then each channel. A letter's opening cannot be seen, only its button. */
-    private function readLine(Announcement $one): string
+    /**
+     * The total, then each channel. A letter's opening cannot be seen, only its button.
+     *
+     * @param  array{readers: int, channels: array<string, int>}  $reads
+     */
+    private function readLine(Announcement $one, array $reads): string
     {
-        $channels = collect($one->readsByChannel())->map(static fn (int $total, string $channel): string => __('account::announcements.channels.'.$channel).': '.$total)->implode(', ');
+        $channels = implode(', ', array_map(static fn (string $channel): string => __('account::announcements.channels.'.$channel).': '.($reads['channels'][$channel] ?? 0), $one->channels));
 
-        return $one->reads().' ('.$channels.')'.(in_array('mail', $one->channels, true) ? '. '.__('account::extras.mail_opens') : '');
+        return $reads['readers'].' ('.$channels.')'.(in_array('mail', $one->channels, true) ? '. '.__('account::extras.mail_opens') : '');
     }
 
     public function render(): View

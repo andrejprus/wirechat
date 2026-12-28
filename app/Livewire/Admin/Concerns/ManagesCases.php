@@ -343,6 +343,8 @@ trait ManagesCases
             ->with('appeals')->latest('id')->limit(50)->get();
         $date = static fn (?Carbon $at): ?string => $at?->copy()->setTimezone($zone)->isoFormat('LLL');
         $refs = Refs::for($this->administrator());
+        $refs->prime('case', $cases->modelKeys());
+        $refs->prime('user', $cases->pluck('created_by')->merge($cases->pluck('lifted_by')));
 
         return view('app::admin.restrict', [
             'busy' => Editing::open(($isUser ? 'user:' : 'group:').$subject->getKey(), $administrator),

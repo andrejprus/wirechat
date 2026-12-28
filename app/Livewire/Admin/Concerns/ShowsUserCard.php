@@ -333,17 +333,14 @@ trait ShowsUserCard
     private function profileFacts(User $user): array
     {
         $fields = $this->cardFields($user);
-        $names = ['countries' => 'country_code', 'occupations' => 'occupation', 'timezones' => 'timezone'];
         $facts = [];
 
         foreach (['username', 'bio', 'occupation', 'interests', 'country_code', 'city', 'timezone', 'locale'] as $name) {
             $value = $fields['card'][$name] ?? '';
-            $list = array_search($name, $names, true);
             $facts[__('account::users.profile.'.($name === 'bio' ? 'about' : $name))] = match (true) {
                 $value === '' => '',
                 $name === 'locale' => SetLocale::LOCALES[$value] ?? $value,
-                $list !== false => array_column(ProfileOptions::list($list), 'label', 'value')[$value] ?? $value,
-                default => $value,
+                default => ProfileOptions::label($name, $value),
             };
         }
 
@@ -368,6 +365,22 @@ trait ShowsUserCard
         $cases = Restriction::query()->where('subject_type', 'user')->where('subject_id', $id)->with('appeals')->latest('id')->limit(20)->get();
         $verified = $user->hasVerifiedEmail();
 
+        $sessions = app(SessionRegistry::class)->of($user);
+        $signIns = SignIn::query()->where('user_id', $id)->latest('id')->limit(10)->get();
+        $actions = JournalEntry::query()->where('subject_type', 'user')->where('subject_id', $id)->latest('id')->limit(20)->get();
+
+        // Each kind of reference is looked up once, not once a row.
+        $refs->prime('session', array_column($sessions, 'id'));
+        $refs->prime('group', $groups->modelKeys());
+        $refs->prime('signin', $signIns->modelKeys());
+        $refs->prime('case', $cases->modelKeys());
+        $refs->prime('report', $reports->modelKeys());
+        $refs->prime('entry', $actions->modelKeys());
+        $refs->prime('user', $actions->pluck('actor_id'));
+
+        $canEdit = $administrator->canAdminister('users.edit') && ($user->is($administrator) || ! $user->isStaff() || $administrator->isAdministrator());
+        // Hundreds of choices, only the form needs them.
+        $choices = static fn (string $list): array => $canEdit ? ProfileOptions::list($list) : [];
         $files = [];
 
         foreach ($directory->filesByKind($user) as $kind => [$count, $bytes]) {
@@ -377,7 +390,7 @@ trait ShowsUserCard
         return view('app::admin.user', [
             'id' => $id,
             'avatar' => Avatars::user($user),
-            'canEdit' => $administrator->canAdminister('users.edit') && ($user->is($administrator) || ! $user->isStaff() || $administrator->isAdministrator()),
+            'canEdit' => $canEdit,
             'canPhoto' => ProfilePhoto::supported() && ProfilePhoto::canEdit($user),
             'hasPhoto' => ProfilePhoto::path($user) !== null,
             'removable' => ! $user->isStaff() && $administrator->canAdminister('users.remove') && ! $held,
@@ -392,9 +405,9 @@ trait ShowsUserCard
             },
             'verified' => $verified,
             'verifiedAt' => $date($user->email_verified_at),
-            'countries' => ProfileOptions::list('countries'),
-            'occupations' => ProfileOptions::list('occupations'),
-            'zones' => ProfileOptions::list('timezones'),
+            'countries' => $choices('countries'),
+            'occupations' => $choices('occupations'),
+            'zones' => $choices('timezones'),
             'locales' => SetLocale::LOCALES,
             'facts' => array_filter([
                 __('account::usercard.registered') => $date($user->created_at),
@@ -408,7 +421,7 @@ trait ShowsUserCard
                 'id' => $session->id, 'ip' => $session->ip, 'device' => Device::describe($session->device),
                 'ref' => $refs->one('session', $session->id),
                 'started' => $date($session->created_at), 'seen' => $date($session->last_seen_at),
-            ], app(SessionRegistry::class)->of($user)),
+            ], $sessions),
             'records' => array_filter([
                 __('account::removal.nav') => array_values($refs->many('removal', Removal::query()->scopes(['ofKind' => ['user']])->where('subject_id', $id)->latest('id')->limit(5)->pluck('id'))),
                 __('account::removal.requests') => array_values($refs->many('request', AccountRequest::query()->where('user_id', $id)->latest('id')->limit(10)->pluck('id'))),
@@ -423,7 +436,7 @@ trait ShowsUserCard
                 'avatar' => Avatars::group($group),
                 'role' => __('account::admin.roles.'.$roles[$group->conversation_id]->role->value),
             ])->all(),
-            'signIns' => SignIn::query()->where('user_id', $id)->latest('id')->limit(10)->get()->map(fn (SignIn $entry): array => [
+            'signIns' => $signIns->map(fn (SignIn $entry): array => [
                 'ref' => $refs->one('signin', $entry->id),
                 'time' => $date($entry->created_at), 'ok' => $entry->succeeded, 'ip' => $entry->ip, 'device' => Device::describe($entry->device),
             ])->all(),
@@ -442,15 +455,14 @@ trait ShowsUserCard
                     .' · '.(Reasons::has($report->reason_code) ? Reasons::label($report->reason_code) : $report->reason_code),
                 'status' => __('account::users.report_states.'.$report->status),
             ])->all(),
-            'actions' => JournalEntry::query()->where('subject_type', 'user')->where('subject_id', $id)->latest('id')->limit(20)->get()
-                ->map(fn (JournalEntry $entry): array => [
-                    'ref' => $refs->one('entry', $entry->id),
-                    'by' => $refs->one('user', $entry->actor_id),
-                    'time' => $date($entry->created_at),
-                    'action' => JournalEntry::label($entry->action),
-                    'actor' => $entry->actor_label,
-                    'reason' => $entry->reason_code !== null && Reasons::has($entry->reason_code) ? Reasons::label($entry->reason_code) : null,
-                ])->all(),
+            'actions' => $actions->map(fn (JournalEntry $entry): array => [
+                'ref' => $refs->one('entry', $entry->id),
+                'by' => $refs->one('user', $entry->actor_id),
+                'time' => $date($entry->created_at),
+                'action' => JournalEntry::label($entry->action),
+                'actor' => $entry->actor_label,
+                'reason' => $entry->reason_code !== null && Reasons::has($entry->reason_code) ? Reasons::label($entry->reason_code) : null,
+            ])->all(),
         ]);
     }
 }

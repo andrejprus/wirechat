@@ -118,7 +118,7 @@ class PeriodStatistics
     {
         $users = User::query();
 
-        if (ProfileDetails::available()) {
+        if ($language.$country !== '' && ProfileDetails::available()) {
             $users->when($language !== '', static fn (Builder $all) => $all->whereHas('profile', static fn (Builder $profile) => $profile->where('locale', $language)))
                 ->when($country !== '', static fn (Builder $all) => $all->whereHas('profile', static fn (Builder $profile) => $profile->where('country_code', $country)));
         }

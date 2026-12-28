@@ -291,6 +291,8 @@ class Reports extends Component
         })->latest('id')->limit(20)->get();
 
         $refs = Refs::for($this->administrator());
+        $refs->prime('user', [$report->assignee_id, $report->handled_by, $report->reporter_id, $report->reported_user_id]);
+        $refs->prime('case', $history->pluck('id'));
 
         return view('app::admin.report', [
             'people' => array_filter([

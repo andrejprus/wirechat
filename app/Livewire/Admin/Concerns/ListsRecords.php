@@ -57,6 +57,9 @@ trait ListsRecords
     #[FlatInput]
     public string $viewName = '';
 
+    /** @var array<string, array<string, array{label: string, type: string, options?: array<int|string, string>}>> list => its filters, for this request */
+    private array $builtFields = [];
+
     abstract protected function listKey(): string;
 
     /**
@@ -82,6 +85,16 @@ trait ListsRecords
     protected function filterFields(): array
     {
         return [];
+    }
+
+    /**
+     * The filters, built once a request: their options are read from the database.
+     *
+     * @return array<string, array{label: string, type: string, options?: array<int|string, string>}>
+     */
+    protected function fields(): array
+    {
+        return $this->builtFields[$this->listKey()] ??= $this->filterFields();
     }
 
     /** @return array<string, string> column => label */
@@ -137,7 +150,7 @@ trait ListsRecords
     public function selectPage(): void
     {
         $this->administrator();
-        $ids = array_column($this->listRows($this->pageRecords($this->size())['rows']), 'id');
+        $ids = $this->pageRecords($this->size())['rows']->modelKeys();
         $this->selected = array_values(array_unique(array_merge($this->selectedIds(), $ids)));
     }
 
@@ -195,8 +208,8 @@ trait ListsRecords
         $ids = $this->selectedIds();
         $columns = $this->shownColumns();
         $rows = (function () use ($ids, $columns) {
-            foreach ($this->allRecords($ids)->chunk(200) as $chunk) {
-                foreach ($this->listRows($chunk->values()) as $row) {
+            foreach ($this->recordChunks($ids) as $chunk) {
+                foreach ($this->listRows($chunk) as $row) {
                     yield array_merge(
                         [$row['id'], $row['title'], $row['subtitle'] ?? null],
                         [implode(', ', array_column($row['badges'] ?? [], 'label'))],
@@ -216,7 +229,7 @@ trait ListsRecords
     /** A chosen filter value, or "" when none or not offered. */
     protected function filterValue(string $name): string
     {
-        $field = $this->filterFields()[$name] ?? null;
+        $field = $this->fields()[$name] ?? null;
         $value = $this->filters[$name] ?? '';
 
         if ($field === null || ! is_scalar($value)) {
@@ -295,23 +308,31 @@ trait ListsRecords
     }
 
     /**
-     * Everything the list shows, or the chosen ones.
+     * Everything the list shows, or the chosen ones, a few at a time and in its order.
      *
      * @param  list<int|string>  $ids
-     * @return Collection<int, TRecord>
+     * @return iterable<Collection<int, TRecord>>
      */
-    protected function allRecords(array $ids): Collection
+    protected function recordChunks(array $ids): iterable
     {
         $query = $this->listQuery();
 
-        return $ids === [] ? $query->get() : $query->whereKey($ids)->get();
+        if ($ids !== []) {
+            $query->whereKey($ids);
+        }
+
+        $keys = (clone $query)->pluck($query->getModel()->getQualifiedKeyName())->all();
+
+        foreach (array_chunk($keys, 200) as $chunk) {
+            yield (clone $query)->whereKey($chunk)->get();
+        }
     }
 
     /** @param array<string, mixed> $extra */
     protected function listView(array $extra = []): View
     {
         ['rows' => $records, 'pager' => $pager] = $this->pageRecords($this->size());
-        $applied = count(array_filter(array_keys($this->filterFields()), fn (string $name): bool => $this->filterValue($name) !== ''));
+        $applied = count(array_filter(array_keys($this->fields()), fn (string $name): bool => $this->filterValue($name) !== ''));
 
         return view('app::admin.list', $extra + [
             'pager' => $pager,
@@ -319,7 +340,7 @@ trait ListsRecords
             'peekKind' => self::KINDS_OF_LISTS[$this->listKey()] ?? null,
             'sorts' => $this->sorts(),
             'sizes' => self::PAGE_SIZES,
-            'fields' => $this->filterFields(),
+            'fields' => $this->fields(),
             'columns' => $this->columns(),
             'shown' => $this->shownColumns(),
             'bulkActions' => $this->bulkActions(),

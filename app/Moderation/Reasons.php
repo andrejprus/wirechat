@@ -181,15 +181,16 @@ class Reasons
 
     public static function forget(): void
     {
-        Cache::forget(self::CACHE);
-        DB::afterCommit(static fn () => Cache::forget(self::CACHE));
+        Cache::memo()->forget(self::CACHE);
+        DB::afterCommit(static fn () => Cache::memo()->forget(self::CACHE));
     }
 
     /** @return array<string, array<string, mixed>> */
     private static function settings(): array
     {
         return rescue(static function (): array {
-            $settings = Cache::get(self::CACHE);
+            // Asked for hundreds of times a page: the store is read once a request or job.
+            $settings = Cache::memo()->get(self::CACHE);
 
             if ($settings === null) {
                 if (! Schema::hasTable('reason_settings')) {
@@ -209,7 +210,7 @@ class Reasons
                     'position' => (int) $row->position,
                     'custom' => (bool) $row->custom,
                 ]])->all();
-                Cache::forever(self::CACHE, $settings);
+                Cache::memo()->forever(self::CACHE, $settings);
             }
 
             return $settings;

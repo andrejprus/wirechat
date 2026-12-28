@@ -126,9 +126,11 @@ class GroupDirectory
         }
 
         // Grouped in the viewer's zone, so in PHP.
-        $byDay = static function (iterable $times) use ($days, $zone): array {
+        $local = static fn (mixed $time): Carbon => Carbon::parse($time, 'UTC')->setTimezone($zone);
+        /** @param iterable<Carbon> $times */
+        $byDay = static function (iterable $times) use ($days): array {
             foreach ($times as $time) {
-                $key = Carbon::parse($time, 'UTC')->setTimezone($zone)->toDateString();
+                $key = $time->toDateString();
 
                 if (isset($days[$key])) {
                     $days[$key]++;
@@ -144,11 +146,11 @@ class GroupDirectory
             ->whereIn('actionable_id', $joined->keys()->all())->where('type', Actions::REMOVED_BY_ADMIN)->toBase()->pluck('created_at', 'actionable_id');
         $gone = (clone $everyone)->scopes(['exited'])->toBase()->pluck('exited_at', 'id')->union($removed);
         $messages = $this->messages()->where('conversation_id', $conversation);
-        $recent = (clone $messages)->where('created_at', '>=', $since->copy()->utc())->toBase()->pluck('created_at');
+        $recent = (clone $messages)->where('created_at', '>=', $since->copy()->utc())->toBase()->pluck('created_at')->map($local);
         $perHour = array_fill(0, 24, 0);
 
         foreach ($recent as $time) {
-            $perHour[Carbon::parse($time, 'UTC')->setTimezone($zone)->hour]++;
+            $perHour[$time->hour]++;
         }
 
         $message = new (Wirechat::messageModelClass());
@@ -164,7 +166,7 @@ class GroupDirectory
 
         return [
             'members' => $this->membersByDay($joined, $gone, array_keys($days), $zone),
-            'left' => $byDay($gone->values()),
+            'left' => $byDay($gone->values()->map($local)),
             'perDay' => $byDay($recent),
             'perHour' => $perHour,
             'active' => $top->map(static fn (mixed $total, mixed $id): array => ['user' => $accounts->get($id), 'total' => (int) $total])->values()->all(),

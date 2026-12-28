@@ -65,50 +65,60 @@ class Announcement extends Model
         };
     }
 
-    /** Accounts that read it on any channel, each counted once. */
-    public function reads(): int
+    /**
+     * Who read each of the sent announcements, with three queries for all of them.
+     * "readers" counts each account once, whatever the channels; "chat" those whose
+     * read mark passed the message; the others are what pressed the button there.
+     *
+     * @param  list<int>  $ids
+     * @return array<int, array{readers: int, confirmations: int, channels: array<string, int>}>
+     */
+    public static function readNumbers(array $ids): array
     {
-        $said = DB::table('announcement_reads')->where('announcement_id', $this->id)->select('user_id');
+        $numbers = array_fill_keys($ids, ['readers' => 0, 'confirmations' => 0, 'channels' => []]);
 
-        return DB::query()->fromSub($said->union($this->readInChat()), 'readers')->count();
-    }
-
-    /** Those who pressed the button, on a banner or a letter's page. */
-    public function confirmations(): int
-    {
-        return DB::table('announcement_reads')->where('announcement_id', $this->id)->count();
-    }
-
-    /** @return array<string, int> channel => accounts, for the channels that can be counted */
-    public function readsByChannel(): array
-    {
-        $said = DB::table('announcement_reads')->where('announcement_id', $this->id)->selectRaw('channel, count(*) as total')->groupBy('channel')->pluck('total', 'channel');
-        $counts = [];
-
-        foreach ($this->channels as $channel) {
-            $counts[$channel] = $channel === 'chat' ? $this->readInChat()->count() : (int) ($said[$channel] ?? 0);
+        if ($ids === []) {
+            return $numbers;
         }
 
-        return $counts;
+        $reads = static fn (): QueryBuilder => DB::table('announcement_reads')->whereIn('announcement_id', $ids);
+
+        foreach ($reads()->selectRaw('announcement_id, channel, count(*) as total')->groupBy('announcement_id', 'channel')->get() as $row) {
+            $numbers[$row->announcement_id]['channels'][$row->channel] = (int) $row->total;
+            $numbers[$row->announcement_id]['confirmations'] += (int) $row->total;
+        }
+
+        foreach (self::readInChat($ids)->selectRaw('delivery.announcement_id as id, count(*) as total')->groupBy('delivery.announcement_id')->get() as $row) {
+            $numbers[$row->id]['channels']['chat'] = (int) $row->total;
+        }
+
+        $readers = $reads()->select('announcement_id', 'user_id')->union(self::readInChat($ids)->select('delivery.announcement_id', 'delivery.user_id'));
+
+        foreach (DB::query()->fromSub($readers, 'readers')->selectRaw('announcement_id, count(*) as total')->groupBy('announcement_id')->get() as $row) {
+            $numbers[$row->announcement_id]['readers'] = (int) $row->total;
+        }
+
+        return $numbers;
     }
 
     /**
      * Recipients whose read mark in the chat passed the message. Those who switched
      * read receipts off are left out: nobody is told when they read.
+     *
+     * @param  list<int>  $ids
      */
-    private function readInChat(): QueryBuilder
+    private static function readInChat(array $ids): QueryBuilder
     {
         $message = new (Wirechat::messageModelClass());
         $member = new (Wirechat::participantModelClass());
         $type = (new User)->getMorphClass();
 
-        return DB::table('announcement_messages as delivery')->where('delivery.announcement_id', $this->id)
+        return DB::table('announcement_messages as delivery')->whereIn('delivery.announcement_id', $ids)
             ->join($message->getTable().' as sent', 'sent.id', '=', 'delivery.message_id')
             ->join($member->getTable().' as reader', static fn ($join) => $join->on('reader.conversation_id', '=', 'sent.conversation_id')
                 ->on('reader.participantable_id', '=', 'delivery.user_id')->where('reader.participantable_type', $type))
             ->whereColumn('reader.conversation_read_at', '>=', 'sent.created_at')
-            ->whereNotExists(Setting::query()->scopes(['withReadReceiptsOff'])->where('owner_type', $type)->whereColumn('owner_id', 'delivery.user_id')->toBase())
-            ->select('delivery.user_id');
+            ->whereNotExists(Setting::query()->scopes(['withReadReceiptsOff'])->where('owner_type', $type)->whereColumn('owner_id', 'delivery.user_id')->toBase());
     }
 
     /** @param array<string, string> $texts */

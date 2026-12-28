@@ -117,6 +117,7 @@ class Cases extends Component
         $zone = ViewerZone::of($this->administrator());
         $users = $refs->many('user', $records->where('subject_type', 'user')->pluck('subject_id')->merge($records->pluck('created_by')));
         $groups = $refs->many('group', $records->where('subject_type', 'group')->pluck('subject_id'));
+        $refs->prime('report', $records->pluck('report_id'));
         $time = static fn (mixed $at): ?string => $at === null ? null : Carbon::parse($at)->setTimezone($zone)->isoFormat('LLL');
 
         return $records->map(function (Model $record) use ($refs, $users, $groups, $time): array {

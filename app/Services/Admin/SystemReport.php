@@ -17,6 +17,8 @@ class SystemReport
 {
     public const array KINDS = ['images', 'videos', 'audio', 'documents'];
 
+    private const string CACHE = 'admin-system-report';
+
     private const string SIZE = "coalesce(sum(json_extract(file.meta, '$.size')), 0)";
 
     private const string KIND = "case when file.mime_type like 'image/%' then 'images' when file.mime_type like 'video/%' then 'videos' when file.mime_type like 'audio/%' then 'audio' else 'documents' end";
@@ -41,6 +43,24 @@ class SystemReport
         return $disk['total'] === 0 ? 0 : (int) round(100 - $disk['free'] * 100 / $disk['total']);
     }
 
+    /**
+     * What goes through every file and probes the socket, kept for a minute: the
+     * page asks again on every click.
+     *
+     * @return array{byKind: array<string, array{int, int}>, byUser: list<array{name: ?string, bytes: int}>, byGroup: list<array{group: ?string, bytes: int}>, largest: list<array{name: string, bytes: int, type: string}>, reverb: ?string}
+     */
+    public function overview(): array
+    {
+        return Cache::remember(self::CACHE, 60, fn (): array => [
+            'byKind' => $this->byKind(), 'byUser' => $this->byUser(), 'byGroup' => $this->byGroup(), 'largest' => $this->largest(), 'reverb' => $this->reverb(),
+        ]);
+    }
+
+    public function forgetOverview(): void
+    {
+        Cache::forget(self::CACHE);
+    }
+
     /** @return array<string, array{int, int}> kind => files and bytes */
     public function byKind(): array
     {
@@ -48,7 +68,7 @@ class SystemReport
             ->mapWithKeys(static fn (object $row): array => [$row->kind => [(int) $row->total, (int) $row->bytes]])->all();
     }
 
-    /** @return list<array{user: ?User, bytes: int}> */
+    /** @return list<array{name: ?string, bytes: int}> */
     public function byUser(): array
     {
         $message = new (Wirechat::messageModelClass());
@@ -57,9 +77,9 @@ class SystemReport
             ->join($participant->getTable().' as member', 'member.id', '=', 'message.participant_id')
             ->where('file.attachable_type', $message->getMorphClass())->where('member.participantable_type', (new User)->getMorphClass())
             ->groupBy('member.participantable_id')->selectRaw('member.participantable_id as id, '.self::SIZE.' as bytes')->orderByDesc('bytes')->limit(10)->get();
-        $users = User::query()->whereKey($rows->pluck('id')->all())->get()->keyBy('id');
+        $names = User::query()->whereKey($rows->pluck('id')->all())->pluck('name', 'id');
 
-        return $rows->map(static fn (object $row): array => ['user' => $users->get($row->id), 'bytes' => (int) $row->bytes])->all();
+        return $rows->map(static fn (object $row): array => ['name' => $names->get($row->id), 'bytes' => (int) $row->bytes])->all();
     }
 
     /** @return list<array{group: ?string, bytes: int}> */
@@ -140,6 +160,8 @@ class SystemReport
             $count++;
         }
 
+        $this->forgetOverview();
+
         return $count;
     }
 
@@ -148,27 +170,36 @@ class SystemReport
         return rescue(static fn (): int => Queue::size(), null, false);
     }
 
+    /** "up" or "down"; null when broadcasting does not go through Reverb. */
+    private function reverb(): ?string
+    {
+        $reverb = config('broadcasting.connections.reverb.options');
+
+        if (config('broadcasting.default') !== 'reverb' || ! is_array($reverb)) {
+            return null;
+        }
+
+        $socket = @fsockopen((string) $reverb['host'], (int) $reverb['port'], $code, $error, 1.0);
+
+        if ($socket === false) {
+            return 'down';
+        }
+
+        fclose($socket);
+
+        return 'up';
+    }
+
     /** @return array<string, string|null> what runs; null when it cannot be told */
-    public function services(): array
+    public function services(?string $reverb): array
     {
         $seen = Cache::get('scheduler-seen');
-        $reverb = config('broadcasting.connections.reverb.options');
-        $reachable = null;
-
-        if (config('broadcasting.default') === 'reverb' && is_array($reverb)) {
-            $socket = @fsockopen((string) $reverb['host'], (int) $reverb['port'], $code, $error, 1.0);
-            $reachable = $socket === false ? 'down' : 'up';
-
-            if ($socket !== false) {
-                fclose($socket);
-            }
-        }
 
         return [
             'queue' => (string) config('queue.default'),
             'scheduler' => $seen === null ? null : Carbon::createFromTimestamp($seen)->diffForHumans(),
             'worker' => ($worked = Cache::get('worker-seen')) === null ? null : Carbon::createFromTimestamp($worked)->diffForHumans(),
-            'reverb' => $reachable,
+            'reverb' => $reverb,
             'mail' => (string) config('mail.default'),
             'php' => PHP_VERSION,
             'laravel' => app()->version(),

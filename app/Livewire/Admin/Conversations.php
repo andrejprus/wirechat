@@ -62,12 +62,17 @@ class Conversations extends Component
     {
         $refs = Refs::for($this->administrator());
         $zone = ViewerZone::of($this->administrator());
-        $members = Wirechat::participantModelClass()::query()->withoutGlobalScopes()->whereIn('conversation_id', $records->modelKeys())
-            ->where('participantable_type', (new User)->getMorphClass())->get(['conversation_id', 'participantable_id'])->groupBy('conversation_id');
+        $members = static fn (array $ids) => Wirechat::participantModelClass()::query()->withoutGlobalScopes()->whereIn('conversation_id', $ids)
+            ->where('participantable_type', (new User)->getMorphClass());
+        $counts = $members($records->modelKeys())->toBase()->groupBy('conversation_id')->selectRaw('conversation_id, count(*) as total')->pluck('total', 'conversation_id');
+        // Who is in it is only named for chats that are not groups.
+        $people = $members($records->filter(static fn (Model $record): bool => $record->getAttribute('type') !== ConversationType::GROUP)->modelKeys())
+            ->get(['conversation_id', 'participantable_id']);
+        $refs->prime('user', $people->pluck('participantable_id'));
+        $people = $people->groupBy('conversation_id');
 
-        return $records->map(function (Model $record) use ($refs, $zone, $members): array {
+        return $records->map(function (Model $record) use ($refs, $zone, $counts, $people): array {
             $type = $record->getAttribute('type')->value;
-            $people = $members->get($record->getKey(), collect());
 
             return [
                 'id' => $record->getKey(),
@@ -76,9 +81,9 @@ class Conversations extends Component
                 'subtitle' => __('account::records.conversation_types.'.$type),
                 'icon' => 'chat',
                 // A group may have thousands of members: its own page lists them.
-                'links' => $type === ConversationType::GROUP->value ? [] : array_values($refs->many('user', $people->pluck('participantable_id'))),
+                'links' => array_values($refs->many('user', $people->get($record->getKey())?->pluck('participantable_id') ?? [])),
                 'cells' => [
-                    'participants' => $people->count(),
+                    'participants' => (int) $counts->get($record->getKey(), 0),
                     'created' => Carbon::parse($record->getAttribute('created_at'))->setTimezone($zone)->isoFormat('LLL'),
                 ],
             ];

@@ -115,6 +115,7 @@ class System extends Component
         $this->confirmPassword($administrator, $this->password, 'password', 'storage_cleared');
         $orphans = $report->orphans();
         Storage::disk(Wirechat::storage()->disk())->delete($orphans);
+        $report->forgetOverview();
         $journal->record($administrator, 'storage_cleared', null, null, ['lost_files' => count($orphans)]);
         $this->orphanCount = null;
         $this->orphanFiles = [];
@@ -136,7 +137,8 @@ class System extends Component
         $disk = $report->disk();
         $canJobs = $administrator->canAdminister('jobs.manage');
         $canStorage = $administrator->canAdminister('storage.manage');
-        $kinds = collect($report->byKind())->mapWithKeys(static fn (array $kind, string $name): array => [__('account::users.file_kinds.'.$name) => $kind])->all();
+        $overview = $report->overview();
+        $kinds = collect($overview['byKind'])->mapWithKeys(static fn (array $kind, string $name): array => [__('account::users.file_kinds.'.$name) => $kind])->all();
         $written = array_map(static fn (array $kind): string => $kind[0].' · '.$size($kind[1]), $kinds);
         $bytes = array_map(static fn (array $kind): int => $kind[1], $kinds);
 
@@ -150,12 +152,12 @@ class System extends Component
             'used' => $report->usedPercent(),
             // The same limit as the warning of the statistics page.
             'diskTone' => $report->usedPercent() >= (int) app(Settings::class)->get('storage.warn_disk_percent', 90) ? 'warning' : 'accent',
-            'byUser' => array_map(static fn (array $row): array => [$row['user']->name ?? '—', $size($row['bytes'])], $report->byUser()),
-            'byGroup' => array_map(static fn (array $row): array => [$row['group'] ?? '—', $size($row['bytes'])], $report->byGroup()),
-            'largest' => array_map(static fn (array $row): array => [$row['name'], $row['type'].' · '.$size($row['bytes'])], $report->largest()),
+            'byUser' => array_map(static fn (array $row): array => [$row['name'] ?? '—', $size($row['bytes'])], $overview['byUser']),
+            'byGroup' => array_map(static fn (array $row): array => [$row['group'] ?? '—', $size($row['bytes'])], $overview['byGroup']),
+            'largest' => array_map(static fn (array $row): array => [$row['name'], $row['type'].' · '.$size($row['bytes'])], $overview['largest']),
             'kinds' => SystemReport::KINDS,
             'found' => $this->preview === null ? null : __('account::system.would_delete', ['count' => $this->preview[0], 'size' => $size($this->preview[1])]),
-            'services' => $report->services(),
+            'services' => $report->services($overview['reverb']),
             'waiting' => $report->waitingJobs(),
             'canJobs' => $canJobs,
             'pending' => $canJobs ? array_map(static fn (object $job): array => [
