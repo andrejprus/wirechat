@@ -86,7 +86,7 @@
                             @endif
 
                             <div class="flex cursor-pointer gap-2 items-center w-full min-w-0">
-                                <x-wirechat::avatar src="{{ $participant->participantable?->wirechat_avatar_url }}"
+                                <x-wirechat::avatar :src="$participant->participantable?->wirechat_avatar_url"
                                     class="w-10 h-10 shrink-0" />
 
                                 <div class="grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)_auto] gap-x-2">

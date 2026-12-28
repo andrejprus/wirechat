@@ -94,7 +94,7 @@
                                 'cursor-not-allowed' => $isBanned || $needsContact || $outsideLimits,
                                 'cursor-pointer' => ! $isBanned && ! $needsContact && ! $outsideLimits,
                             ])>
-                            <x-wirechat::avatar src="{{$user['wirechat_avatar_url']}}" class="w-10 h-10 shrink-0" />
+                            <x-wirechat::avatar :src="$user['wirechat_avatar_url']" class="w-10 h-10 shrink-0" />
 
                            <div @class(['min-w-0 flex-1', 'opacity-70' => $isAlreadyAParticipant || $isBanned]) >
                             <p

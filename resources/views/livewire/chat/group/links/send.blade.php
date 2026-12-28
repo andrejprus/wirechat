@@ -32,7 +32,7 @@
                             <x-wirechat::button variant="plain" wire:click="toggleMember({{ json_encode((string) $user['id']) }}, {{ json_encode($user['type']) }})"
                                 aria-pressed="{{ $isSelected ? 'true' : 'false' }}"
                                 class="flex cursor-pointer gap-2 items-center w-full min-w-0 text-start rounded-lg outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500">
-                                <x-wirechat::avatar src="{{ $user['wirechat_avatar_url'] }}" class="w-10 h-10 shrink-0" />
+                                <x-wirechat::avatar :src="$user['wirechat_avatar_url']" class="w-10 h-10 shrink-0" />
 
                                 <div class="min-w-0 flex-1">
                                     <p class="transition-all truncate group-hover:underline">{{ $user['wirechat_name'] }}</p>

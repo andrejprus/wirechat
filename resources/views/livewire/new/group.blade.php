@@ -258,7 +258,7 @@
                                         :aria-pressed="! $needsContact && ! $outsideLimits ? ($isSelected ? 'true' : 'false') : null"
                                         :aria-disabled="$needsContact || $outsideLimits ? 'true' : null"
                                         @class(['flex gap-2 items-center w-full text-start rounded-lg outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500', 'cursor-pointer' => ! $needsContact && ! $outsideLimits, 'cursor-not-allowed' => $needsContact || $outsideLimits])>
-                                        <x-wirechat::avatar  src="{{ $user['wirechat_avatar_url'] }}" class="w-10 h-10" />
+                                        <x-wirechat::avatar  :src="$user['wirechat_avatar_url']" class="w-10 h-10" />
 
                                         <div class="min-w-0 flex-1">
                                             <p class="group-hover:underline transition-all truncate">

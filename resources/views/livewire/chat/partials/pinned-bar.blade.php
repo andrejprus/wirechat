@@ -26,7 +26,7 @@
 
     <x-wirechat::native-dialog x-ref="list" dusk="pinned-list" aria-label="{{ __('wirechat::chat.pins.all') }}"
         class="wc-gradient-surface w-[min(28rem,calc(100vw-2rem))] p-0 dark:bg-zinc-900 dark:text-white">
-        <x-wirechat::dialog-bar close-label="{{ __('wirechat::chat.pins.close') }}">
+        <x-wirechat::dialog-bar :close-label="__('wirechat::chat.pins.close')">
             <h2 class="text-sm font-semibold">{{ __('wirechat::chat.pins.all') }}</h2>
         </x-wirechat::dialog-bar>
         <ul class="max-h-[50vh] overflow-y-auto overscroll-contain p-2">

@@ -162,7 +162,7 @@
                             // One avatar per run, next to its first message
                             'invisible' => ! $startsRun,
                         ])>
-                            <x-wirechat::avatar src="{{ $message->sendable?->wirechat_avatar_url ?? null }}" class="h-8 w-8" />
+                            <x-wirechat::avatar :src="$message->sendable?->wirechat_avatar_url ?? null" class="h-8 w-8" />
                         </div>
                     @endif
 
@@ -290,7 +290,7 @@
                                             {{-- Attachment is video --}}
                                             @elseif ($attachment->isVideo())
                                                 <x-wirechat::video
-                                                    source="{{ $attachment?->url }}"
+                                                    :source="$attachment?->url"
                                                     :media-width="$videoWidth > 0 ? $videoWidth : null"
                                                     :media-height="$videoHeight > 0 ? $videoHeight : null"
                                                     :frame-orientation="$videoFrameOrientation"

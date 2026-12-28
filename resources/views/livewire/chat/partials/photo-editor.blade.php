@@ -112,7 +112,7 @@
         stop-escape x-on:paste="$event.stopPropagation()"
         class="max-h-[calc(100dvh-1rem)] w-[min(32rem,calc(100vw-1rem))] max-w-none overflow-hidden p-0 text-start dark:bg-zinc-800 dark:text-zinc-100">
         <div class="flex h-[min(34rem,calc(100dvh-1.25rem))] flex-col">
-            <x-wirechat::dialog-bar close-label="{{ __('wirechat::media.close') }}">
+            <x-wirechat::dialog-bar :close-label="__('wirechat::media.close')">
                 <h2 tabindex="-1" autofocus class="text-base font-semibold outline-hidden">{{ __('wirechat::media.editor.all_emoji') }}</h2>
             </x-wirechat::dialog-bar>
             <div class="wc-emoji-panel relative flex min-h-0 w-full flex-1 py-2 sm:px-3">

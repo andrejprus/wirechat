@@ -19,7 +19,7 @@
             <li wire:key="forward-{{ md5($key) }}">
                 <x-wirechat::button variant="plain" wire:click="toggle({{ json_encode($key) }})" dusk="forward-target" aria-pressed="{{ isset($selected[$key]) ? 'true' : 'false' }}"
                     class="flex w-full min-w-0 cursor-pointer items-center gap-3 rounded-lg p-2 text-start hover:bg-zinc-100 focus-visible:ring-2 focus-visible:ring-primary-500 dark:hover:bg-zinc-800">
-                    <x-wirechat::avatar :group="$target['group']" src="{{ $target['avatar'] }}" class="h-10 w-10 shrink-0" />
+                    <x-wirechat::avatar :group="$target['group']" :src="$target['avatar']" class="h-10 w-10 shrink-0" />
                     <span class="min-w-0 flex-1 truncate">{{ $target['name'] }}</span>
                     <span class="shrink-0" aria-hidden="true"><x-wirechat::selection-mark :selected="isset($selected[$key])" /></span>
                 </x-wirechat::button>

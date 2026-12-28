@@ -3,7 +3,7 @@
     x-on:wc-react-more="more($event)" x-on:wc-reactors="who($event)" x-on:wc-reacted.window="pop($event)">
     <x-wirechat::native-dialog x-ref="picker" dusk="reaction-picker" aria-label="{{ __('wirechat::chat.reactions.more') }}"
         class="wc-gradient-surface w-[min(24rem,calc(100vw-2rem))] p-0 dark:bg-zinc-900 dark:text-white">
-        <x-wirechat::dialog-bar close-label="{{ __('wirechat::chat.reactions.close') }}">
+        <x-wirechat::dialog-bar :close-label="__('wirechat::chat.reactions.close')">
             <h2 class="text-sm font-semibold" x-show="!choosingQuick">{{ __('wirechat::chat.reactions.title') }}</h2>
             <h2 class="text-sm font-semibold" x-show="choosingQuick" x-cloak>{{ __('wirechat::chat.reactions.choose') }}</h2>
         </x-wirechat::dialog-bar>
@@ -26,7 +26,7 @@
 
     <x-wirechat::native-dialog x-ref="reactors" dusk="reactors-dialog" aria-label="{{ __('wirechat::chat.reactions.title') }}"
         class="wc-gradient-surface w-[min(22rem,calc(100vw-2rem))] p-0 dark:bg-zinc-900 dark:text-white">
-        <x-wirechat::dialog-bar close-label="{{ __('wirechat::chat.reactions.close') }}">
+        <x-wirechat::dialog-bar :close-label="__('wirechat::chat.reactions.close')">
             <h2 class="text-sm font-semibold">{{ __('wirechat::chat.reactions.title') }}</h2>
         </x-wirechat::dialog-bar>
         <div x-show="loading" class="wc-delay-in"><x-wirechat::skeleton shape="rows" :count="3" /></div>
