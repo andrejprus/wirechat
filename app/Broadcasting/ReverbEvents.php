@@ -14,8 +14,18 @@ final class ReverbEvents extends EventHandler
     {
         // Refuse public, presence and cache channels before allocating them.
         // Reverb verifies every private subscription against this socket.
-        if (! ReverbAccess::acceptsChannel($channel) || $data !== null) {
+        $identity = ReverbSession::grantIdentity($data);
+        if (! ReverbAccess::acceptsChannel($channel) || $identity === null || empty($auth)) {
             $this->sendSubscriptionError($connection, '', 'Forbidden', 'Private channel required');
+
+            return;
+        }
+
+        // A socket belongs to a single login even when several tabs or
+        // widgets subscribe to the same conversation.
+        $current = $connection->channels()[0] ?? null;
+        if ($current !== null && $this->channels->for($connection->app())->find($current)?->find($connection)?->data('user_id') !== $identity) {
+            $this->sendSubscriptionError($connection, $channel, 'Forbidden', 'Session mismatch');
 
             return;
         }

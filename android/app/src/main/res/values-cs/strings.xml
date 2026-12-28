@@ -19,4 +19,12 @@
     <string name="saved">Soubor uložen</string>
     <string name="media">Povolit tomuto serveru pro tuto nahrávku použít mikrofon nebo kameru?</string>
     <string name="error_link">Tento odkaz nemůže otevřít žádná aplikace</string>
+    <string name="notifications">Oznámení</string>
+    <string name="channel_messages">Zprávy</string>
+    <string name="channel_silent">Zprávy bez zvuku</string>
+    <string name="channel_connection">Připojení na pozadí</string>
+    <string name="listening">Čekání na nové zprávy</string>
+    <string name="sign_in_again">Pro příjem zpráv se znovu přihlaste</string>
+    <string name="notifications_off">Oznámení Wirechat jsou vypnutá</string>
+    <string name="you">Vy</string>
 </resources>

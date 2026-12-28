@@ -17,8 +17,8 @@ final class AuthorizeChannel
         $socket = $request->input('socket_id');
 
         if (count($origins) !== 1 || ! ReverbAccess::acceptsOrigin($origins[0])
-            || $request->query->count() !== 0 || $request->has('callback')
-            || ! is_string($socket) || ! preg_match('/\A[0-9]{1,10}\.[0-9]{1,10}\z/', $socket)
+            || $request->query->count() !== 0 || $request->hasAny(['callback', 'channel_data', 'auth', 'user_id'])
+            || ! is_string($socket) || ! preg_match('/\A[1-9][0-9]{0,9}\.[1-9][0-9]{0,9}\z/', $socket)
             || ! ReverbAccess::acceptsChannel($request->input('channel_name'))) {
             return response('', 403);
         }

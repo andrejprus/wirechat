@@ -19,4 +19,12 @@
     <string name="saved">Файл збережено</string>
     <string name="media">Дозволити цьому серверу використовувати мікрофон або камеру для цього запису?</string>
     <string name="error_link">Жодна програма не може відкрити це посилання</string>
+    <string name="notifications">Сповіщення</string>
+    <string name="channel_messages">Повідомлення</string>
+    <string name="channel_silent">Повідомлення без звуку</string>
+    <string name="channel_connection">Фонове зʼєднання</string>
+    <string name="listening">Очікування нових повідомлень</string>
+    <string name="sign_in_again">Увійдіть знову, щоб отримувати повідомлення</string>
+    <string name="notifications_off">Сповіщення Wirechat вимкнено</string>
+    <string name="you">Ви</string>
 </resources>

@@ -19,4 +19,12 @@
     <string name="saved">Đã lưu tệp</string>
     <string name="media">Cho phép máy chủ này dùng micrô hoặc máy ảnh để ghi lần này?</string>
     <string name="error_link">Không có ứng dụng nào mở được liên kết này</string>
+    <string name="notifications">Thông báo</string>
+    <string name="channel_messages">Tin nhắn</string>
+    <string name="channel_silent">Tin nhắn không âm thanh</string>
+    <string name="channel_connection">Kết nối nền</string>
+    <string name="listening">Đang chờ tin nhắn mới</string>
+    <string name="sign_in_again">Đăng nhập lại để nhận tin nhắn</string>
+    <string name="notifications_off">Thông báo của Wirechat đang tắt</string>
+    <string name="you">Bạn</string>
 </resources>

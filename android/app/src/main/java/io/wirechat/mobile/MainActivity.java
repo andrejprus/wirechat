@@ -12,6 +12,8 @@ import android.graphics.Insets;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.PowerManager;
+import android.provider.Settings;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.WindowInsets;
@@ -45,6 +47,10 @@ import java.util.Collections;
 public final class MainActivity extends Activity {
     private static final String SETUP = "io.wirechat.mobile.SERVER";
     private static final int NETWORK = 100;
+    private static final int NOTIFY = 101;
+    private static final String NOTIFICATIONS = "io.wirechat.mobile.NOTIFICATIONS";
+    /** On screen, so a signed-out session is plain to see. */
+    static volatile boolean visible;
     private SharedPreferences preferences;
     private ScrollView setup;
     private EditText address;
@@ -57,6 +63,8 @@ public final class MainActivity extends Activity {
     private Server server;
     private int generation;
     private boolean loading;
+    private boolean asked;
+    private String chat;
     private final Runnable timeout = () -> showSetup(R.string.error_connect);
 
     @Override protected void onCreate(Bundle state) {
@@ -110,6 +118,8 @@ public final class MainActivity extends Activity {
             return false;
         });
         address.setText(preferences.getString("address", BuildConfig.DEFAULT_SERVER));
+        Notifier.channels(this);
+        if (state == null) handle(getIntent());
         if (SETUP.equals(getIntent().getAction()) || address.length() == 0) showSetup(0);
         else connect();
     }
@@ -120,8 +130,81 @@ public final class MainActivity extends Activity {
 
     @Override protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
-        // No incoming URL, IP or intent extras are trusted as a user selection.
+        // No incoming URL or IP is trusted as a user selection.
         if (SETUP.equals(intent.getAction())) showSetup(0);
+        else {
+            handle(intent);
+            if (web != null && !loading) openChat();
+            else if (web == null && !loading && chat != null) connect();
+        }
+    }
+
+    private void handle(Intent intent) {
+        if (NOTIFICATIONS.equals(intent.getAction())) {
+            notificationSettings();
+            return;
+        }
+        // Only the path of a chat on the site the user chose, whoever sent the intent.
+        String path = intent.getStringExtra(Notifier.CHAT);
+        if (path != null && path.matches("/chats/[A-Za-z0-9-]{1,64}")) chat = path;
+    }
+
+    private void openChat() {
+        if (chat == null || server == null) return;
+        String path = chat;
+        chat = null;
+        web.loadUrl(server.origin + path);
+    }
+
+    private void notificationSettings() {
+        Intent settings = new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                .putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName());
+        try {
+            startActivity(settings);
+        } catch (ActivityNotFoundException missing) {
+            Toast.makeText(this, R.string.notifications_off, Toast.LENGTH_LONG).show();
+        }
+    }
+
+    /** Tells the service which chat is read right now, and whether there is a session to listen with. */
+    private void follow(String url) {
+        if (server == null || !server.owns(url)) return;
+        String path = Uri.parse(url).getPath();
+        if (path == null) return;
+        MessageService.openPath = visible ? path : null;
+        if (path.equals("/chats") || path.startsWith("/chats/")) {
+            MessageService.start(this);
+            askForNotifications();
+        }
+        MessageService.poke();
+    }
+
+    private void askForNotifications() {
+        if (asked || !visible) return;
+        asked = true;
+        if (Build.VERSION.SDK_INT >= 33
+                && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+                && !preferences.getBoolean("notifications_asked", false)) {
+            preferences.edit().putBoolean("notifications_asked", true).apply();
+            requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, NOTIFY);
+            return;
+        }
+        if (Notifier.blocked(this)) Toast.makeText(this, R.string.notifications_off, Toast.LENGTH_LONG).show();
+        askForBackground();
+    }
+
+    /** Without the exemption Doze cuts the network of a sleeping phone. */
+    @SuppressLint("BatteryLife")
+    private void askForBackground() {
+        if (preferences.getBoolean("battery_asked", false)
+                || getSystemService(PowerManager.class).isIgnoringBatteryOptimizations(getPackageName())) return;
+        try {
+            startActivity(new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
+                    Uri.fromParts("package", getPackageName(), null)));
+            preferences.edit().putBoolean("battery_asked", true).apply();
+        } catch (ActivityNotFoundException missing) {
+            // Some builds have no such screen. The alarm still checks in while dozing.
+        }
     }
 
     private void showSetup(int error) {
@@ -180,6 +263,7 @@ public final class MainActivity extends Activity {
         }
         String previous = preferences.getString("origin", null);
         if (previous != null && !previous.equals(server.origin)) {
+            MessageService.stop(this);
             // Different installations can share a parent domain or use different ports.
             web.clearCache(true);
             WebStorage.getInstance().deleteAllData();
@@ -224,7 +308,10 @@ public final class MainActivity extends Activity {
         browser.addView(view, FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT);
 
         Runnable start = () -> {
-            if (web == view) view.loadUrl(site.origin + "/");
+            if (web != view) return;
+            String path = chat == null ? "/" : chat;
+            chat = null;
+            view.loadUrl(site.origin + path);
         };
         if (site.lanIp == null) {
             if (WebViewFeature.isFeatureSupported(WebViewFeature.PROXY_OVERRIDE)) {
@@ -313,6 +400,12 @@ public final class MainActivity extends Activity {
             loading = false;
             setup.setVisibility(View.GONE);
             preferences.edit().putString("address", site.address).apply();
+            follow(url);
+        }
+
+        @Override public void doUpdateVisitedHistory(WebView view, String url, boolean isReload) {
+            // Chats opened inside the page change the address without loading one.
+            if (view == web && !loading) follow(url);
         }
 
         @Override public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
@@ -342,7 +435,11 @@ public final class MainActivity extends Activity {
 
     @Override public void onRequestPermissionsResult(int code, String[] permissions, int[] grants) {
         super.onRequestPermissionsResult(code, permissions, grants);
-        if (code == NETWORK && loading && web == null) {
+        if (code == NOTIFY) {
+            if (Notifier.blocked(this)) Toast.makeText(this, R.string.notifications_off, Toast.LENGTH_LONG).show();
+            askForBackground();
+            MessageService.poke();
+        } else if (code == NETWORK && loading && web == null) {
             if (grants.length == 1 && grants[0] == PackageManager.PERMISSION_GRANTED) open();
             else showSetup(R.string.error_network);
         } else if (chrome != null) chrome.onPermissions(code);
@@ -374,12 +471,19 @@ public final class MainActivity extends Activity {
             web.onPause();
             CookieManager.getInstance().flush();
         }
+        visible = false;
+        MessageService.openPath = null;
+        MessageService.poke();
         super.onPause();
     }
 
     @Override protected void onResume() {
         super.onResume();
-        if (web != null) web.onResume();
+        visible = true;
+        if (web != null) {
+            web.onResume();
+            follow(web.getUrl());
+        }
     }
 
     private void dispose() {

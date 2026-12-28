@@ -1,0 +1,24 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Broadcasting;
+
+use Illuminate\Broadcasting\Broadcasters\PusherBroadcaster;
+use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
+
+class ReverbBroadcaster extends PusherBroadcaster
+{
+    /** Laravel has authorized the channel. Sign the socket, channel and login together. */
+    #[\Override]
+    public function validAuthenticationResponse($request, $result)
+    {
+        if (! $request->hasSession() || ! ReverbAccess::acceptsChannel($request->channel_name)) {
+            throw new AccessDeniedHttpException;
+        }
+
+        return $this->decodePusherResponse($request, $this->getPusher()->authorizeChannel(
+            $request->channel_name, $request->socket_id, ReverbSession::grantData($request->session()->getId())
+        ));
+    }
+}

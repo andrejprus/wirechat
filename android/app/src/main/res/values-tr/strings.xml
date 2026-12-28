@@ -19,4 +19,12 @@
     <string name="saved">Dosya kaydedildi</string>
     <string name="media">Bu sunucunun kayıt için mikrofonu veya kamerayı kullanmasına izin verilsin mi?</string>
     <string name="error_link">Bu bağlantıyı açabilecek uygulama yok</string>
+    <string name="notifications">Bildirimler</string>
+    <string name="channel_messages">Mesajlar</string>
+    <string name="channel_silent">Sessiz mesajlar</string>
+    <string name="channel_connection">Arka plan bağlantısı</string>
+    <string name="listening">Yeni mesajlar bekleniyor</string>
+    <string name="sign_in_again">Mesaj almak için tekrar giriş yapın</string>
+    <string name="notifications_off">Wirechat bildirimleri kapalı</string>
+    <string name="you">Siz</string>
 </resources>

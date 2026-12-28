@@ -19,4 +19,12 @@
     <string name="saved">Ficheiro guardado</string>
     <string name="media">Permitir que este servidor use o microfone ou a câmara nesta gravação?</string>
     <string name="error_link">Nenhuma aplicação pode abrir esta ligação</string>
+    <string name="notifications">Notificações</string>
+    <string name="channel_messages">Mensagens</string>
+    <string name="channel_silent">Mensagens sem som</string>
+    <string name="channel_connection">Ligação em segundo plano</string>
+    <string name="listening">À espera de novas mensagens</string>
+    <string name="sign_in_again">Inicie sessão novamente para receber mensagens</string>
+    <string name="notifications_off">As notificações do Wirechat estão desativadas</string>
+    <string name="you">Você</string>
 </resources>

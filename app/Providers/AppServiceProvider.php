@@ -2,16 +2,28 @@
 
 namespace App\Providers;
 
+use App\Broadcasting\AuthorizeChannel;
+use App\Broadcasting\ReverbBroadcaster;
+use App\Broadcasting\ReverbEvents;
+use App\Broadcasting\ReverbServer;
+use App\Broadcasting\ReverbSession;
 use App\Broadcasting\TolerantPusherBroadcaster;
 use App\Models\User;
 use App\Services\Account\DemoHistory;
+use Illuminate\Auth\Events\CurrentDeviceLogout;
 use Illuminate\Auth\Events\Login;
+use Illuminate\Auth\Events\Logout;
 use Illuminate\Broadcasting\BroadcastManager;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Broadcast;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Vite;
 use Illuminate\Support\ServiceProvider;
+use Laravel\Reverb\Protocols\Pusher\EventHandler;
+use Laravel\Reverb\Protocols\Pusher\Server;
 use Livewire\Drawer\Utils;
 use Livewire\Livewire;
 use Livewire\Mechanisms\HandleRequests\EndpointResolver;
@@ -41,13 +53,7 @@ class AppServiceProvider extends ServiceProvider
         $this->letSqliteReadWhileWriting();
         $this->fallBackWithoutRedis();
 
-        $this->disableRealtimeWithoutPusher();
-
-        // With a queue worker a failed publish has to fail its job, so it is
-        // retried. A web request still must not fail with Reverb.
-        if (config('broadcasting.default') === 'reverb' && (config('queue.default') === 'sync' || ! $this->app->runningInConsole())) {
-            $this->tolerateUnreachableReverb();
-        }
+        $this->registerRealtime();
     }
 
     /**
@@ -100,12 +106,22 @@ class AppServiceProvider extends ServiceProvider
      * laravel/reverb, a development dependency of this repository. After
      * `composer install --no-dev` the application runs without realtime updates.
      */
-    protected function disableRealtimeWithoutPusher(): void
+    protected function registerRealtime(): void
     {
         $driver = config('broadcasting.connections.'.config('broadcasting.default').'.driver');
 
-        if (in_array($driver, ['reverb', 'pusher'], true) && ! class_exists(Pusher::class)) {
+        if ($this->app->runningInConsole() && class_exists(Server::class)) {
+            $this->app->bind(Server::class, ReverbServer::class);
+            $this->app->bind(EventHandler::class, ReverbEvents::class);
+        }
+
+        if (($driver === 'reverb' && ! config('reverb.apps.apps'))
+            || (in_array($driver, ['reverb', 'pusher'], true) && ! class_exists(Pusher::class))) {
             config(['broadcasting.default' => 'null']);
+        }
+
+        if (config('broadcasting.default') === 'reverb') {
+            $this->registerReverbBroadcaster();
         }
     }
 
@@ -113,15 +129,20 @@ class AppServiceProvider extends ServiceProvider
      * Registered early: the package resolves the broadcaster while booting, to
      * attach its channels, so the replacement has to be in place before that.
      */
-    protected function tolerateUnreachableReverb(): void
+    protected function registerReverbBroadcaster(): void
     {
-        // Do not hold up a request for long when Reverb is down.
-        config(['broadcasting.connections.reverb.client_options' => ['connect_timeout' => 1, 'timeout' => 3]]);
+        // A queue worker must propagate failures so its job can be retried.
+        $inRequest = config('queue.default') === 'sync' || ! $this->app->runningInConsole();
+        if ($inRequest) {
+            config(['broadcasting.connections.reverb.client_options' => ['connect_timeout' => 1, 'timeout' => 3]]);
+        }
 
-        $this->callAfterResolving(BroadcastManager::class, function (BroadcastManager $manager) {
-            $manager->extend('reverb', fn ($app, array $config) => new TolerantPusherBroadcaster(
-                $app->make(BroadcastManager::class)->pusher($config)
-            ));
+        $this->callAfterResolving(BroadcastManager::class, function (BroadcastManager $manager) use ($inRequest) {
+            $manager->extend('reverb', function ($app, array $config) use ($inRequest) {
+                $pusher = $app->make(BroadcastManager::class)->pusher($config);
+
+                return $inRequest ? new TolerantPusherBroadcaster($pusher) : new ReverbBroadcaster($pusher);
+            });
         });
     }
 
@@ -183,12 +204,32 @@ class AppServiceProvider extends ServiceProvider
      */
     protected function configureBroadcasting(): void
     {
-        // Reverb accepts browsers on the application's own host only.
-        if (is_string($host = parse_url((string) config('app.url'), PHP_URL_HOST))) {
-            config(['reverb.apps.apps.0.allowed_origins' => [$host]]);
+        if (config('broadcasting.default') !== 'reverb') {
+            Broadcast::routes(['middleware' => ['web', 'auth']]);
+
+            return;
         }
 
-        // The application registers no /broadcasting/auth route otherwise.
-        Broadcast::routes(['middleware' => ['web', 'auth']]);
+        Event::listen([Logout::class, CurrentDeviceLogout::class], static function (Logout|CurrentDeviceLogout $event): void {
+            if ($event->guard === 'web' && request()->hasSession()) {
+                ReverbSession::revoke(hash('sha256', request()->session()->getId()));
+            }
+        });
+
+        RateLimiter::for('wirechat-reverb', static function (Request $request): array {
+            $user = $request->user();
+
+            return [
+                Limit::perMinute(config('reverb.auth_per_ip'))->by('ip:'.$request->ip()),
+                Limit::perMinute(config('reverb.auth_per_minute'))->by('account:'.$user::class.':'.$user->getAuthIdentifier()),
+            ];
+        });
+
+        // Keep the web group's request forgery protection. Laravel's default
+        // broadcasting endpoint also accepts GET and excludes that middleware.
+        if (! $this->app->routesAreCached()) {
+            Route::post('/broadcasting/auth', AuthorizeChannel::class)
+                ->middleware(['web', 'auth', 'verified', 'throttle:wirechat-reverb']);
+        }
     }
 }

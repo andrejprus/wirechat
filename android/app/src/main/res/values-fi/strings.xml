@@ -19,4 +19,12 @@
     <string name="saved">Tiedosto tallennettu</string>
     <string name="media">Saako tämä palvelin käyttää mikrofonia tai kameraa tähän tallenteeseen?</string>
     <string name="error_link">Mikään sovellus ei voi avata tätä linkkiä</string>
+    <string name="notifications">Ilmoitukset</string>
+    <string name="channel_messages">Viestit</string>
+    <string name="channel_silent">Äänettömät viestit</string>
+    <string name="channel_connection">Taustayhteys</string>
+    <string name="listening">Odotetaan uusia viestejä</string>
+    <string name="sign_in_again">Kirjaudu uudelleen saadaksesi viestit</string>
+    <string name="notifications_off">Wirechatin ilmoitukset ovat pois päältä</string>
+    <string name="you">Sinä</string>
 </resources>

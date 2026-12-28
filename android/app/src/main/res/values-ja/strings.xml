@@ -19,4 +19,12 @@
     <string name="saved">ファイルを保存しました</string>
     <string name="media">今回の録音または録画のために、このサーバーにマイクまたはカメラの使用を許可しますか？</string>
     <string name="error_link">このリンクを開けるアプリがありません</string>
+    <string name="notifications">通知</string>
+    <string name="channel_messages">メッセージ</string>
+    <string name="channel_silent">音なしのメッセージ</string>
+    <string name="channel_connection">バックグラウンド接続</string>
+    <string name="listening">新しいメッセージを待っています</string>
+    <string name="sign_in_again">メッセージを受信するには再度ログインしてください</string>
+    <string name="notifications_off">Wirechatの通知はオフです</string>
+    <string name="you">自分</string>
 </resources>

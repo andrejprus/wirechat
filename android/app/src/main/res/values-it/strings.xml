@@ -19,4 +19,12 @@
     <string name="saved">File salvato</string>
     <string name="media">Consentire al server di usare il microfono o la fotocamera per questa registrazione?</string>
     <string name="error_link">Nessuna app può aprire questo link</string>
+    <string name="notifications">Notifiche</string>
+    <string name="channel_messages">Messaggi</string>
+    <string name="channel_silent">Messaggi senza suono</string>
+    <string name="channel_connection">Connessione in background</string>
+    <string name="listening">In attesa di nuovi messaggi</string>
+    <string name="sign_in_again">Accedi di nuovo per ricevere i messaggi</string>
+    <string name="notifications_off">Le notifiche di Wirechat sono disattivate</string>
+    <string name="you">Tu</string>
 </resources>

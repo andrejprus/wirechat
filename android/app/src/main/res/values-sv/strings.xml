@@ -19,4 +19,12 @@
     <string name="saved">Filen har sparats</string>
     <string name="media">Vill du tillåta att den här servern använder mikrofonen eller kameran för inspelningen?</string>
     <string name="error_link">Ingen app kan öppna den här länken</string>
+    <string name="notifications">Aviseringar</string>
+    <string name="channel_messages">Meddelanden</string>
+    <string name="channel_silent">Meddelanden utan ljud</string>
+    <string name="channel_connection">Anslutning i bakgrunden</string>
+    <string name="listening">Väntar på nya meddelanden</string>
+    <string name="sign_in_again">Logga in igen för att ta emot meddelanden</string>
+    <string name="notifications_off">Aviseringar för Wirechat är avstängda</string>
+    <string name="you">Du</string>
 </resources>

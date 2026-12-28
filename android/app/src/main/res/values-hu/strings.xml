@@ -19,4 +19,12 @@
     <string name="saved">Fájl mentve</string>
     <string name="media">Használhatja a kiszolgáló a mikrofont vagy a kamerát ehhez a felvételhez?</string>
     <string name="error_link">Nincs olyan alkalmazás, amely meg tudná nyitni ezt a hivatkozást</string>
+    <string name="notifications">Értesítések</string>
+    <string name="channel_messages">Üzenetek</string>
+    <string name="channel_silent">Néma üzenetek</string>
+    <string name="channel_connection">Háttérkapcsolat</string>
+    <string name="listening">Várakozás új üzenetekre</string>
+    <string name="sign_in_again">Jelentkezz be újra az üzenetek fogadásához</string>
+    <string name="notifications_off">A Wirechat értesítései ki vannak kapcsolva</string>
+    <string name="you">Te</string>
 </resources>

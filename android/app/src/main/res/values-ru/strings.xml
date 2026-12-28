@@ -19,4 +19,12 @@
     <string name="saved">Файл сохранён</string>
     <string name="media">Разрешить этому серверу использовать микрофон или камеру для записи сообщения?</string>
     <string name="error_link">Нет приложения для открытия этой ссылки</string>
+    <string name="notifications">Уведомления</string>
+    <string name="channel_messages">Сообщения</string>
+    <string name="channel_silent">Сообщения без звука</string>
+    <string name="channel_connection">Фоновое соединение</string>
+    <string name="listening">Ожидание новых сообщений</string>
+    <string name="sign_in_again">Войдите снова, чтобы получать сообщения</string>
+    <string name="notifications_off">Уведомления Wirechat выключены</string>
+    <string name="you">Вы</string>
 </resources>

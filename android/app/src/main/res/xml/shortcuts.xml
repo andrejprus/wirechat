@@ -5,4 +5,9 @@
         <intent android:action="io.wirechat.mobile.SERVER"
             android:targetPackage="io.wirechat.mobile" android:targetClass="io.wirechat.mobile.MainActivity" />
     </shortcut>
+    <shortcut android:shortcutId="notifications" android:icon="@drawable/ic_bell"
+        android:shortcutShortLabel="@string/notifications">
+        <intent android:action="io.wirechat.mobile.NOTIFICATIONS"
+            android:targetPackage="io.wirechat.mobile" android:targetClass="io.wirechat.mobile.MainActivity" />
+    </shortcut>
 </shortcuts>

@@ -19,4 +19,12 @@
     <string name="saved">File disimpan</string>
     <string name="media">Izinkan server ini menggunakan mikrofon atau kamera untuk rekaman ini?</string>
     <string name="error_link">Tidak ada aplikasi yang dapat membuka tautan ini</string>
+    <string name="notifications">Notifikasi</string>
+    <string name="channel_messages">Pesan</string>
+    <string name="channel_silent">Pesan tanpa suara</string>
+    <string name="channel_connection">Koneksi latar belakang</string>
+    <string name="listening">Menunggu pesan baru</string>
+    <string name="sign_in_again">Masuk lagi untuk menerima pesan</string>
+    <string name="notifications_off">Notifikasi Wirechat dimatikan</string>
+    <string name="you">Anda</string>
 </resources>

@@ -5,7 +5,8 @@
         stop-escape x-on:paste="$event.stopPropagation()" x-on:drop.prevent="$event.stopPropagation()"
         class="max-h-[calc(100dvh-1rem)] w-[min(40rem,calc(100vw-1rem))] overflow-y-auto p-0 text-start dark:bg-zinc-800 dark:text-zinc-100">
         <div class="flex flex-col gap-3 p-4">
-            <h2 id="{{ $this->wirechatElementId('photo-editor-title') }}" class="text-base font-semibold">{{ __('wirechat::media.editor.title') }}</h2>
+            {{-- Focus starts here: on a phone a focused field would open the keyboard over the photo. --}}
+            <h2 id="{{ $this->wirechatElementId('photo-editor-title') }}" tabindex="-1" autofocus class="text-base font-semibold outline-hidden">{{ __('wirechat::media.editor.title') }}</h2>
 
             <div class="flex justify-center">
                 <div x-ref="stage" class="relative inline-block max-w-full select-none overflow-hidden" dir="ltr">
@@ -15,7 +16,7 @@
                             x-bind:class="layer.id === selectedId && 'outline-2 outline-dashed outline-primary-500'"
                             x-on:pointerdown="grab($event, layer.id)" x-on:pointermove="drag($event)" x-on:pointerup="drop()" x-on:pointercancel="drop()"
                             x-on:focus="select(layer.id)" x-on:keydown="nudge($event, layer.id)"
-                            class="absolute -translate-x-1/2 -translate-y-1/2 cursor-move touch-none whitespace-pre rounded-sm leading-tight"></x-wirechat::button>
+                            class="absolute -translate-x-1/2 -translate-y-1/2 cursor-move touch-none! whitespace-pre rounded-sm leading-tight"></x-wirechat::button>
                     </template>
                 </div>
             </div>

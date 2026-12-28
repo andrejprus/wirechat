@@ -19,4 +19,12 @@
     <string name="saved">Fișier salvat</string>
     <string name="media">Permiți acestui server să folosească microfonul sau camera pentru această înregistrare?</string>
     <string name="error_link">Nicio aplicație nu poate deschide acest link</string>
+    <string name="notifications">Notificări</string>
+    <string name="channel_messages">Mesaje</string>
+    <string name="channel_silent">Mesaje fără sunet</string>
+    <string name="channel_connection">Conexiune în fundal</string>
+    <string name="listening">Se așteaptă mesaje noi</string>
+    <string name="sign_in_again">Autentifică-te din nou pentru a primi mesaje</string>
+    <string name="notifications_off">Notificările Wirechat sunt dezactivate</string>
+    <string name="you">Tu</string>
 </resources>

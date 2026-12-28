@@ -35,6 +35,7 @@
 /config/admin.php export-ignore
 /config/demo.php export-ignore
 /config/livewire.php export-ignore
+/config/reverb.php export-ignore
 /config/view.php export-ignore
 /database/app-migrations export-ignore
 /database/check-sqlite.php export-ignore

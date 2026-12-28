@@ -2,14 +2,13 @@
 
 namespace App\Broadcasting;
 
-use Illuminate\Broadcasting\Broadcasters\PusherBroadcaster;
 use Illuminate\Broadcasting\BroadcastException;
 
 /**
- * Used by the application while its queue is "sync": an unreachable Reverb
- * would otherwise fail the request that sends or deletes a message.
+ * The web application and synchronous jobs can still send or delete a
+ * message while Reverb is unavailable. Queue workers retry failed jobs.
  */
-class TolerantPusherBroadcaster extends PusherBroadcaster
+class TolerantPusherBroadcaster extends ReverbBroadcaster
 {
     #[\Override]
     public function broadcast(array $channels, $event, array $payload = [])

@@ -19,4 +19,12 @@
     <string name="saved">Bestand opgeslagen</string>
     <string name="media">Mag deze server de microfoon of camera gebruiken voor deze opname?</string>
     <string name="error_link">Geen enkele app kan deze link openen</string>
+    <string name="notifications">Meldingen</string>
+    <string name="channel_messages">Berichten</string>
+    <string name="channel_silent">Berichten zonder geluid</string>
+    <string name="channel_connection">Verbinding op de achtergrond</string>
+    <string name="listening">Wachten op nieuwe berichten</string>
+    <string name="sign_in_again">Log opnieuw in om berichten te ontvangen</string>
+    <string name="notifications_off">Meldingen van Wirechat staan uit</string>
+    <string name="you">Jij</string>
 </resources>

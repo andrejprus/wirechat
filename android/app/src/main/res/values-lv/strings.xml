@@ -19,4 +19,12 @@
     <string name="saved">Fails saglabāts</string>
     <string name="media">Vai atļaut šim serverim izmantot mikrofonu vai kameru šim ierakstam?</string>
     <string name="error_link">Neviena lietotne nevar atvērt šo saiti</string>
+    <string name="notifications">Paziņojumi</string>
+    <string name="channel_messages">Ziņas</string>
+    <string name="channel_silent">Ziņas bez skaņas</string>
+    <string name="channel_connection">Fona savienojums</string>
+    <string name="listening">Gaida jaunas ziņas</string>
+    <string name="sign_in_again">Pierakstieties vēlreiz, lai saņemtu ziņas</string>
+    <string name="notifications_off">Wirechat paziņojumi ir izslēgti</string>
+    <string name="you">Jūs</string>
 </resources>

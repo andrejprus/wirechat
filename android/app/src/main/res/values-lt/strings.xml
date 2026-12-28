@@ -19,4 +19,12 @@
     <string name="saved">Failas įrašytas</string>
     <string name="media">Ar leisti šiam serveriui naudoti mikrofoną arba kamerą šiam įrašui?</string>
     <string name="error_link">Jokia programa negali atidaryti šios nuorodos</string>
+    <string name="notifications">Pranešimai</string>
+    <string name="channel_messages">Žinutės</string>
+    <string name="channel_silent">Žinutės be garso</string>
+    <string name="channel_connection">Foninis ryšys</string>
+    <string name="listening">Laukiama naujų žinučių</string>
+    <string name="sign_in_again">Prisijunkite iš naujo, kad gautumėte žinutes</string>
+    <string name="notifications_off">Wirechat pranešimai išjungti</string>
+    <string name="you">Jūs</string>
 </resources>

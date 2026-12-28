@@ -77,6 +77,11 @@
         max-height: var(--wc-menu-height);
         outline: none;
     }
+    /* A menu taller than a short screen, such as a phone held sideways, scrolls. */
+    .wc-dropdown-panel {
+        @apply overflow-x-hidden overflow-y-auto overscroll-contain;
+        max-height: calc(100dvh - 4.5rem - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    }
     /* A message window can include hundreds of these menu buttons. */
     .wc-dropdown-item {
         @apply flex w-full cursor-pointer items-center gap-2 rounded-md px-2 py-2 text-start text-sm text-gray-700 dark:text-gray-300;

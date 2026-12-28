@@ -19,4 +19,12 @@
     <string name="saved">文件已保存</string>
     <string name="media">允许此服务器使用麦克风或摄像头进行本次录制吗？</string>
     <string name="error_link">没有可打开此链接的应用</string>
+    <string name="notifications">通知</string>
+    <string name="channel_messages">消息</string>
+    <string name="channel_silent">无声消息</string>
+    <string name="channel_connection">后台连接</string>
+    <string name="listening">正在等待新消息</string>
+    <string name="sign_in_again">请重新登录以接收消息</string>
+    <string name="notifications_off">Wirechat 通知已关闭</string>
+    <string name="you">我</string>
 </resources>

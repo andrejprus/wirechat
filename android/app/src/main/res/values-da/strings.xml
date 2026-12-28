@@ -19,4 +19,12 @@
     <string name="saved">Filen er gemt</string>
     <string name="media">Må denne server bruge mikrofonen eller kameraet til denne optagelse?</string>
     <string name="error_link">Ingen app kan åbne dette link</string>
+    <string name="notifications">Notifikationer</string>
+    <string name="channel_messages">Beskeder</string>
+    <string name="channel_silent">Beskeder uden lyd</string>
+    <string name="channel_connection">Forbindelse i baggrunden</string>
+    <string name="listening">Venter på nye beskeder</string>
+    <string name="sign_in_again">Log ind igen for at modtage beskeder</string>
+    <string name="notifications_off">Notifikationer fra Wirechat er slået fra</string>
+    <string name="you">Dig</string>
 </resources>

@@ -14,6 +14,10 @@
         if (!email || !password || !submit || !token) return;
         form.dataset.wirechatAndroid = 'true';
 
+        // A personal phone stays signed in, so messages keep arriving after a day offline.
+        const remember = form.querySelector('input[name=remember]');
+        if (remember) remember.checked = true;
+
         // WebView resizes for the IME. Keep the form anchored at its original
         // height instead of re-centering it every time a key panel changes.
         let width, height;

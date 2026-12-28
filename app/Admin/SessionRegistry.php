@@ -2,6 +2,7 @@
 
 namespace App\Admin;
 
+use App\Broadcasting\ReverbSession;
 use App\Models\User;
 use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Http\Request;
@@ -79,6 +80,7 @@ class SessionRegistry
             }
 
             Cache::forget('session-seen:'.$session->token);
+            ReverbSession::revoke($session->token);
         }
 
         $sessions->delete();

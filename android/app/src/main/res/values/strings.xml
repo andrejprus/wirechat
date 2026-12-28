@@ -20,4 +20,12 @@
     <string name="saved">File saved</string>
     <string name="media">Allow this server to use the microphone or camera for this recording?</string>
     <string name="error_link">No app can open this link</string>
+    <string name="notifications">Notifications</string>
+    <string name="channel_messages">Messages</string>
+    <string name="channel_silent">Messages without sound</string>
+    <string name="channel_connection">Background connection</string>
+    <string name="listening">Waiting for new messages</string>
+    <string name="sign_in_again">Sign in again to receive messages</string>
+    <string name="notifications_off">Notifications for Wirechat are turned off</string>
+    <string name="you">You</string>
 </resources>

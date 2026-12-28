@@ -19,4 +19,12 @@
     <string name="saved">Zapisano plik</string>
     <string name="media">Zezwolić serwerowi na użycie mikrofonu lub aparatu do tego nagrania?</string>
     <string name="error_link">Żadna aplikacja nie może otworzyć tego linku</string>
+    <string name="notifications">Powiadomienia</string>
+    <string name="channel_messages">Wiadomości</string>
+    <string name="channel_silent">Wiadomości bez dźwięku</string>
+    <string name="channel_connection">Połączenie w tle</string>
+    <string name="listening">Oczekiwanie na nowe wiadomości</string>
+    <string name="sign_in_again">Zaloguj się ponownie, aby otrzymywać wiadomości</string>
+    <string name="notifications_off">Powiadomienia Wirechat są wyłączone</string>
+    <string name="you">Ty</string>
 </resources>

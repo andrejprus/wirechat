@@ -19,4 +19,12 @@
     <string name="saved">फ़ाइल सेव हो गई</string>
     <string name="media">क्या इस रिकॉर्डिंग के लिए इस सर्वर को माइक्रोफ़ोन या कैमरे का इस्तेमाल करने दें?</string>
     <string name="error_link">इस लिंक को खोलने के लिए कोई ऐप नहीं है</string>
+    <string name="notifications">सूचनाएँ</string>
+    <string name="channel_messages">संदेश</string>
+    <string name="channel_silent">बिना ध्वनि के संदेश</string>
+    <string name="channel_connection">पृष्ठभूमि कनेक्शन</string>
+    <string name="listening">नए संदेशों की प्रतीक्षा</string>
+    <string name="sign_in_again">संदेश पाने के लिए फिर से साइन इन करें</string>
+    <string name="notifications_off">Wirechat की सूचनाएँ बंद हैं</string>
+    <string name="you">आप</string>
 </resources>

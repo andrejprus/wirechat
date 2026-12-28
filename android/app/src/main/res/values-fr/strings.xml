@@ -19,4 +19,12 @@
     <string name="saved">Fichier enregistré</string>
     <string name="media">Autoriser ce serveur à utiliser le micro ou la caméra pour cet enregistrement ?</string>
     <string name="error_link">Aucune application ne peut ouvrir ce lien</string>
+    <string name="notifications">Notifications</string>
+    <string name="channel_messages">Messages</string>
+    <string name="channel_silent">Messages sans son</string>
+    <string name="channel_connection">Connexion en arrière-plan</string>
+    <string name="listening">En attente de nouveaux messages</string>
+    <string name="sign_in_again">Reconnectez-vous pour recevoir les messages</string>
+    <string name="notifications_off">Les notifications de Wirechat sont désactivées</string>
+    <string name="you">Vous</string>
 </resources>
