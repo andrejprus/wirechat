@@ -15,6 +15,7 @@ use Database\Seeders\Demo\DemoRunner;
 use Database\Seeders\Demo\Directory;
 use Database\Seeders\Demo\Episodes;
 use Database\Seeders\Demo\HistoryChecks;
+use Database\Seeders\Demo\Manifest;
 use Database\Seeders\Demo\Reports;
 use Database\Seeders\Demo\SocialGraph;
 use Database\Seeders\Demo\Statistics;
@@ -598,29 +599,58 @@ it('refuses cleanup when an unowned host morph references an account or message'
     expect(DB::table('reading_lists')->count())->toBe(1)->and(User::count())->toBe(0);
 });
 
-it('removes the invitation notes of its own members and preserves those of anyone else', function () {
+it('preserves deliberate host work that names a demo record without a key or morph type', function (string $table, array $row) {
     $runner = new DemoRunner;
     $runner->run('seed', $this->micro());
     $m = $this->manifest();
-    $member = $m->rows('participant')->value('id');
-    $inviter = [
-        'invited_by_type' => $m->models['user']->getMorphClass(),
-        'invited_by_id' => $m->rows('user')->value('id'),
+    $row = array_map(fn ($value) => in_array($value, Manifest::KINDS, true) ? $m->rows($value)->value('id') : $value, $row);
+    DB::table($table)->insert($row);
+
+    expect(fn () => $runner->run('cleanup'))->toThrow(InvalidArgumentException::class, $table)
+        ->and($m->rows('user')->count())->toBe(4);
+    DB::table($table)->delete();
+    $runner->run('cleanup');
+})->with([
+    'data request' => ['account_requests', ['user_id' => 'user', 'type' => 'export', 'due_at' => '2026-01-01']],
+    'administrator note' => ['admin_notes', ['user_id' => 'user']],
+    'saved view' => ['admin_saved_views', ['user_id' => 'user', 'list' => 'users', 'name' => 'Mine', 'state' => '[]']],
+    'member added by a demo account' => ['group_member_adds', ['participant_id' => 999_999, 'added_by' => 'user']],
+    'member limit in a demo chat' => ['group_member_limits', ['conversation_id' => 'conversation', 'user_id' => 999_999]],
+    'member limit on a demo account' => ['group_member_limits', ['conversation_id' => 999_999, 'user_id' => 'user']],
+    'group settings' => ['group_settings', ['group_id' => 'group', 'conversation_id' => 999_999]],
+    'report by a demo account' => ['reports', ['reporter_id' => 'user', 'target_type' => 'user', 'target_id' => 999_999, 'reason_code' => 'other.other']],
+    'report about a demo group' => ['reports', ['reporter_id' => 999_999, 'target_type' => 'group', 'target_id' => 999_999, 'reported_group_id' => 'group', 'reason_code' => 'other.other']],
+    'role' => ['role_user', ['user_id' => 'user', 'role_id' => 1]],
+    'second sign-in step' => ['two_factor', ['user_id' => 'user', 'secret' => 'x', 'recovery_codes' => '[]']],
+    'invitation note of another member' => ['group_member_invites', ['participant_id' => 999_999, 'invited_by_type' => User::class, 'invited_by_id' => 1]],
+]);
+
+it('removes what was only recorded about its own records and keeps the rest', function () {
+    $runner = new DemoRunner;
+    $runner->run('seed', $this->micro());
+    $m = $this->manifest();
+    $rows = [
+        'group_member_adds' => ['participant_id', $m->rows('participant')->value('id'), ['added_by' => 999_999]],
+        'group_member_invites' => ['participant_id', $m->rows('participant')->value('id'), [
+            'invited_by_type' => User::class, 'invited_by_id' => $m->rows('user')->value('id'),
+        ]],
+        'sign_ins' => ['user_id', $m->rows('user')->value('id'), ['email' => 'someone@example.test', 'succeeded' => true, 'created_at' => now()]],
+        'user_sessions' => ['user_id', $m->rows('user')->value('id'), ['session_id' => 'x', 'created_at' => now(), 'last_seen_at' => now()]],
+        'announcement_reads' => ['user_id', $m->rows('user')->value('id'), ['announcement_id' => 1, 'read_at' => now()]],
+        'announcement_messages' => ['user_id', $m->rows('user')->value('id'), ['announcement_id' => 1, 'message_id' => 999_999]],
     ];
-    foreach ([['group_member_invites', $inviter], ['group_member_adds', ['added_by' => $inviter['invited_by_id']]]] as [$table, $note]) {
-        DB::table($table)->updateOrInsert(['participant_id' => $member], $note);
+    foreach ($rows as $table => [$key, $owned, $values]) {
+        foreach ([$owned, 999_999] as $id) {
+            $token = $table === 'user_sessions' ? ['token' => "token-{$id}"] : [];
+            DB::table($table)->updateOrInsert([$key => $id], $token + ($id === 999_999 && $table === 'group_member_invites'
+                ? ['invited_by_type' => null, 'invited_by_id' => null] : $values));
+        }
     }
 
-    // Somebody else's membership that names a demo inviter.
-    DB::table('group_member_invites')->insert(['participant_id' => 999_999] + $inviter);
-    expect(fn () => $runner->run('cleanup'))->toThrow(InvalidArgumentException::class, 'group_member_invites')
-        ->and($m->rows('participant')->where('id', $member)->exists())->toBeTrue();
-    DB::table('group_member_invites')->where('participant_id', 999_999)->delete();
-
-    DB::table('group_member_adds')->insert(['participant_id' => 999_999, 'added_by' => $inviter['invited_by_id']]);
     $runner->run('cleanup');
-    expect(DB::table('group_member_invites')->count())->toBe(0)
-        ->and(DB::table('group_member_adds')->pluck('participant_id')->all())->toBe([999_999]);
+    foreach ($rows as $table => [$key]) {
+        expect(DB::table($table)->pluck($key)->all())->toBe([999_999]);
+    }
 });
 
 it('limits the extra group capacity to an individual demo request and restores it after errors', function () {

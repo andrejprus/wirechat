@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Database\Seeders\Demo;
 
+use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
@@ -31,10 +32,34 @@ final readonly class Ownership
     ];
 
     /**
-     * Host notes about a membership, without ownership rows of their own. A note
-     * on an owned participant is removed with it; any other note is host data.
+     * Host tables without ownership rows whose rows only record what happened to
+     * an owned record (column => kind). Those rows are removed with it.
      */
-    private const array PARTICIPANT_NOTES = ['group_member_adds', 'group_member_invites'];
+    private const array BY_PRODUCTS = [
+        'group_member_adds' => ['participant_id' => 'participant'],
+        'group_member_invites' => ['participant_id' => 'participant'],
+        'sign_ins' => ['user_id' => 'user'],
+        'user_sessions' => ['user_id' => 'user'],
+        'announcement_reads' => ['user_id' => 'user'],
+        'announcement_messages' => ['user_id' => 'user'],
+    ];
+
+    /**
+     * Deliberate work in host tables, pointing here without a foreign key or a
+     * morph type. Cases, appeals, the journal and the bin are history that is
+     * meant to outlive its subject, so they are not listed.
+     */
+    private const array HOST_KEYS = [
+        'account_requests' => ['user_id' => 'user'],
+        'admin_notes' => ['user_id' => 'user'],
+        'admin_saved_views' => ['user_id' => 'user'],
+        'group_member_adds' => ['added_by' => 'user'],
+        'group_member_limits' => ['conversation_id' => 'conversation', 'user_id' => 'user'],
+        'group_settings' => ['group_id' => 'group', 'conversation_id' => 'conversation'],
+        'reports' => ['reporter_id' => 'user', 'reported_user_id' => 'user', 'reported_group_id' => 'group'],
+        'role_user' => ['user_id' => 'user'],
+        'two_factor' => ['user_id' => 'user'],
+    ];
 
     public function __construct(private Manifest $m) {}
 
@@ -115,15 +140,17 @@ final readonly class Ownership
                     if (! array_intersect($names, $types)) {
                         continue;
                     }
-                    $ref = DB::table($table)->whereIn($type, $names)->whereIn($id, $m->ids($kind))
-                        ->when(in_array($table, self::PARTICIPANT_NOTES, true),
-                            fn ($query) => $query->whereNotIn('participant_id', $m->ids('participant')))
-                        ->value($id);
+                    $ref = $this->hostRows($table)->whereIn($type, $names)
+                        ->whereIn($id, $m->ids($kind))->value($id);
                     if ($ref !== null) {
                         $fixture = $m->records($kind)->where('record_id', $ref)->value('fixture');
                         Dataset::ensure(false, "Host table {$table}.{$id} references {$kind} #{$ref} at {$fixture}. Preserving the dataset.");
                     }
                 }
+            }
+            foreach (self::HOST_KEYS[$table] ?? [] as $column => $kind) {
+                $ref = $this->hostRows($table)->whereIn($column, $m->ids($kind))->value($column);
+                Dataset::ensure($ref === null, "Host table {$table}.{$column} references {$kind} #{$ref}. Preserving the dataset.");
             }
             foreach (Schema::getForeignKeys($table) as $fk) {
                 $target = $tables[$fk['foreign_table']] ?? null;
@@ -137,6 +164,17 @@ final readonly class Ownership
             Dataset::ensure(! DB::table('password_reset_tokens')->whereIn('email', $m->rows('user')->select('email'))->exists(),
                 'An active password reset references a demo account.');
         }
+    }
+
+    /** Rows of a host table that are not merely a by-product of an owned record. */
+    private function hostRows(string $table): Builder
+    {
+        $query = DB::table($table);
+        foreach (self::BY_PRODUCTS[$table] ?? [] as $column => $kind) {
+            $query->whereNotIn($column, $this->m->ids($kind));
+        }
+
+        return $query;
     }
 
     public function checkSharedFiles(): void
@@ -218,9 +256,11 @@ final readonly class Ownership
                 return;
             }
             $this->preflight();
-            foreach (self::PARTICIPANT_NOTES as $table) {
-                if (Schema::hasTable($table)) {
-                    DB::table($table)->whereIn('participant_id', $m->ids('participant'))->delete();
+            foreach (self::BY_PRODUCTS as $table => $keys) {
+                foreach ($keys as $column => $kind) {
+                    if (Schema::hasTable($table)) {
+                        DB::table($table)->whereIn($column, $m->ids($kind))->delete();
+                    }
                 }
             }
             foreach (Manifest::KINDS as $kind) {
