@@ -1766,7 +1766,7 @@ $online: #22c55e;
 /* A long press opens the menu, so the buttons beside a message take no room on touch.
    They stay in the page for screen readers and come back with keyboard focus. */
 @media (hover: none) and (pointer: coarse) {
-    .wc-message-actions:not(:focus-within, :has([data-wc-context-open])) {
+    .wc-message-actions:not(:has(:focus-visible), :has([data-wc-context-open])) {
         @apply absolute size-px overflow-hidden;
         clip-path: inset(50%);
     }
@@ -1783,6 +1783,11 @@ $online: #22c55e;
 
 [data-wc-composer] {
     padding-bottom: safe(bottom);
+}
+
+/* A phone held sideways has its notch and rounded corners at the sides. */
+[data-wc-page] {
+    padding-inline: safe(left) safe(right);
 }
 
 /* The hint of an empty field stays on one line, however narrow the field is. */

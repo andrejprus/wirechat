@@ -34,7 +34,7 @@
     <div class="min-h-dvh bg-[var(--wc-light-primary)] dark:bg-[var(--wc-dark-primary)]">
 
         <!-- Page Content -->
-        <main class="h-dvh">
+        <main data-wc-page class="h-dvh">
              @yield('content',$slot??null)
         </main>
 
