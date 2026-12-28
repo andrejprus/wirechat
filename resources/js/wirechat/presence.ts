@@ -42,9 +42,10 @@ interface TypingPayload {
 
 const BEAT_MS = 20_000;
 /** A signal is repeated while the activity lasts and forgotten when it stops coming. */
-const REPEAT_MS = 4_000;
+const REPEAT_MS = 2_500;
+/** Longer than REPEAT_MS + IDLE_MS, or pauses between keys would make it flicker. */
 const EXPIRE_MS = 6_000;
-const IDLE_MS = 5_000;
+const IDLE_MS = 2_500;
 // Bound the history of expired and cancelled hints used to reject late duplicates.
 const RECENT_HINTS = 1024;
 const TARGETS = '[data-wc-status], [data-wc-online], [data-wc-typing], [data-wc-tick]';
@@ -213,8 +214,8 @@ class Hub {
         return fetch(url, {
             method: 'POST',
             // Navigation can interrupt an active heartbeat just before the
-            // away signal. Let both finish when the document is replaced.
-            keepalive: url === this.#config.beat,
+            // away signal, or end a page before "cancel" left it. Let them finish.
+            keepalive: true,
             credentials: 'same-origin',
             headers: {
                 'Accept': 'application/json',
@@ -400,6 +401,8 @@ export function wirechatActivity(conversation: string) {
     let idle: number | undefined;
     let sentAt = 0;
     let media = 'photo';
+    /** The text on its way to the server. It stays in the field until the answer. */
+    let submitted: string | undefined;
     const stops = disposer();
 
     function set(action: string | null) {
@@ -449,12 +452,18 @@ export function wirechatActivity(conversation: string) {
             listen('input', event => {
                 const field = message(event);
                 if (!field || (current !== null && current !== 'typing')) return;
+                // A keyboard can report the sent text once more, after "cancel".
+                if (this.sending && field.value === submitted) return;
                 if (!field.value.trim()) return set(null);
                 set('typing');
                 idle = window.setTimeout(() => set(null), IDLE_MS);
             });
             listen('focusout', event => {
                 if (message(event) && current === 'typing') set(null);
+            });
+            // Leaving the app keeps the focus, and pauses the idle timer on phones.
+            stops.on(document, 'visibilitychange', () => {
+                if (document.hidden && current === 'typing') set(null);
             });
             listen('change', event => {
                 if (event.target instanceof HTMLInputElement && event.target.type === 'file') chosen(event.target.files);
@@ -469,6 +478,9 @@ export function wirechatActivity(conversation: string) {
             const kind = this.kind;
             const field = this.transfer?.field;
             const sending = this.sending;
+            submitted = sending
+                ? this.$el.closest('[data-wc-composer]')?.querySelector<HTMLTextAreaElement>('textarea[name=message]')?.value
+                : undefined;
 
             if (stage === 'recording' && kind) keep(kind);
             else if (field) keep(field === 'files' ? 'file' : media);
